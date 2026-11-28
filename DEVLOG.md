@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-28 22:40 UTC — phase430: test material for Neighborhood Spotlight, on percho.co
+
+**Objective**: owner, about to test Spotlight on dev client 1.1.2 (22): 「给我几张照片视频做测试用」. Files cannot be sent from this session, so they are a page: `https://www.percho.co/demos/spotlight-test` (noindex).
+**Actions**: `apps/web/public/demos/spotlight-test/` — stills from Edinburgh's film (`bbcc652c…`, 1080×1576) with an Exif block written by a small dependency-free script (DateTimeOriginal + GPS; read back with Apple's ImageIO): four inside Edinburgh (entrance, clubhouse, pool, tennis), two by the river ~1.8 km south-west (`match_community` → The River Club), two with no location; a 12 s clip (720 wide, ~4 MB) tagged `com.apple.quicktime.location.ISO6709` inside Edinburgh; all of it as one zip. Checked with the RPC: the five tagged inside match Edinburgh by boundary, so a pick of all seven located items should name Edinburgh, 5 of 7.
+**Not verified**: that iOS keeps the location when a file is saved to Photos from Safari / Files. If it does not, "Where is this?" falls back to typing the name.
+
 ## 2026-11-28 22:10 UTC — phase429: expo-updates — JS changes can reach store users without App Review (configured, not yet in a store build)
 
 **Objective**: owner 2026-11-28, after asking which changes need a new build: 「做expo updates」. Until now every store build had its JS frozen in (no `expo-updates`), so a one-word change waited for review.

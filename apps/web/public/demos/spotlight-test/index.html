@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="/demos/spotlight-test/">
+<title>Spotlight 测试素材</title>
+<style>
+body{margin:0;padding:20px 16px 60px;background:#F7F5F0;font:15px/1.6 -apple-system,"PingFang SC",sans-serif;color:#2B2116}
+h1{font:600 22px/1.3 ui-serif,Georgia,"Songti SC",serif;color:#0E6B57;margin:0 0 8px}
+p{margin:6px 0;color:#5A4E40}
+b{color:#2B2116}
+.zip{display:block;margin:16px 0 22px;padding:14px;border-radius:14px;background:#2B2116;color:#fff;text-align:center;font-weight:600;text-decoration:none}
+h2{font:600 15px -apple-system,sans-serif;margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid a{display:block;text-decoration:none;color:#5A4E40;font-size:11px;line-height:1.3}
+.grid img,.grid video{width:100%;aspect-ratio:1080/1576;object-fit:cover;border-radius:10px;background:#E8E2D8;display:block;margin-bottom:4px}
+.note{background:#fff;border-radius:14px;padding:12px 14px;margin-top:18px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Neighborhood Spotlight 测试素材</h1>
+<p>画面取自 Edinburgh 的影片。照片和视频都写进了<b>拍摄地点</b>,和手机自己拍的一样,app 靠它认出小区。</p>
+
+<a class="zip" href="spotlight-test.zip" download>一次下载全部(zip,6 MB)</a>
+<p>下载后在「文件」app 里点开 zip 解压,进文件夹,右上角「选择」→ 全选 → 分享 →「存储 N 个项目」,就都进相册了。</p>
+
+<h2>在 Edinburgh 里面拍的(地点在小区里)</h2>
+<div class="grid">
+  <a href="Edinburgh-1-entrance.jpg"><img src="Edinburgh-1-entrance.jpg" alt="">入口</a>
+  <a href="Edinburgh-2-clubhouse.jpg"><img src="Edinburgh-2-clubhouse.jpg" alt="">会所</a>
+  <a href="Edinburgh-3-pool.jpg"><img src="Edinburgh-3-pool.jpg" alt="">泳池</a>
+  <a href="Edinburgh-4-tennis.jpg"><img src="Edinburgh-4-tennis.jpg" alt="">网球场</a>
+  <a href="Edinburgh-clubhouse-pool.mov"><video src="Edinburgh-clubhouse-pool.mov#t=0.5" muted playsinline preload="metadata"></video>视频 12 秒</a>
+</div>
+
+<h2>附近,但不在小区里</h2>
+<div class="grid">
+  <a href="Edinburgh-5-river-nearby.jpg"><img src="Edinburgh-5-river-nearby.jpg" alt="">河边</a>
+  <a href="Edinburgh-6-trail-nearby.jpg"><img src="Edinburgh-6-trail-nearby.jpg" alt="">步道</a>
+</div>
+
+<h2>没有拍摄地点</h2>
+<div class="grid">
+  <a href="NoLocation-1.jpg"><img src="NoLocation-1.jpg" alt="">无地点 1</a>
+  <a href="NoLocation-2.jpg"><img src="NoLocation-2.jpg" alt="">无地点 2</a>
+</div>
+
+<div class="note">
+  <p><b>怎么测</b></p>
+  <p>1. 选「Edinburgh 里面」的 5 件加上「附近」的 2 张:app 应该说 <b>Edinburgh</b>,"5 of your 7 were taken here"。</p>
+  <p>2. 只选「没有拍摄地点」的 2 张:app 应该让你打名字。</p>
+  <p>单张也可以存:点开图片,长按 →「存储到照片」。</p>
+</div>
+</body>
+</html>
