@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { INSIDE_RADIUS_M, MIN_ITEMS, filmLine, isInside, missing, pickPlace } from './rules';
+
+describe('pickPlace', () => {
+  it('names the community most located items match', () => {
+    const v = pickPlace([
+      { communityId: 'a' },
+      { communityId: 'b' },
+      { communityId: 'b' },
+      { communityId: null },
+    ]);
+    expect(v).toEqual({ communityId: 'b', count: 2, located: 4 });
+  });
+
+  it('breaks a tie toward the community met first', () => {
+    expect(pickPlace([{ communityId: 'a' }, { communityId: 'b' }])?.communityId).toBe('a');
+  });
+
+  it('names nobody when nothing matched', () => {
+    expect(pickPlace([{ communityId: null }])).toBeNull();
+    expect(pickPlace([])).toBeNull();
+  });
+});
+
+describe('isInside', () => {
+  const point = { lat: 34.05, lng: -84.07 };
+  // ~111 m per 0.001° of latitude.
+  const near = { lat: 34.05 + (INSIDE_RADIUS_M - 50) / 111_000, lng: -84.07 };
+  const far = { lat: 34.05 + (INSIDE_RADIUS_M + 100) / 111_000, lng: -84.07 };
+
+  it('is inside when the matcher named the film’s community', () => {
+    expect(
+      isInside({ matchedCommunityId: 'c', filmCommunityId: 'c', item: far, communityPoint: point }),
+    ).toBe(true);
+  });
+
+  it('falls back to distance from the community’s point', () => {
+    const base = { matchedCommunityId: null, filmCommunityId: 'c', communityPoint: point };
+    expect(isInside({ ...base, item: near })).toBe(true);
+    expect(isInside({ ...base, item: far })).toBe(false);
+  });
+
+  it('is not inside with no location to measure', () => {
+    expect(
+      isInside({
+        matchedCommunityId: null,
+        filmCommunityId: 'c',
+        item: null,
+        communityPoint: point,
+      }),
+    ).toBe(false);
+    expect(
+      isInside({ matchedCommunityId: 'x', filmCommunityId: 'c', item: near, communityPoint: null }),
+    ).toBe(false);
+  });
+});
+
+describe('missing', () => {
+  it('asks for the number still short of the minimum', () => {
+    expect(missing({ usable: MIN_ITEMS - 2, located: 3, inside: 1 }, 'Edinburgh')).toBe(
+      'Add 2 more photos or videos',
+    );
+    expect(missing({ usable: MIN_ITEMS - 1, located: 0, inside: 0 }, 'Edinburgh')).toBe(
+      'Add 1 more photo or video',
+    );
+  });
+
+  it('asks for one photo from inside when every located item is outside', () => {
+    expect(missing({ usable: MIN_ITEMS, located: 5, inside: 0 }, 'Edinburgh')).toBe(
+      'Add one photo taken inside Edinburgh',
+    );
+  });
+
+  it('lets unlocated material through — Percho checks it by eye', () => {
+    expect(missing({ usable: MIN_ITEMS, located: 0, inside: 0 }, 'Edinburgh')).toBeNull();
+    expect(missing({ usable: MIN_ITEMS, located: 3, inside: 1 }, 'Edinburgh')).toBeNull();
+  });
+});
+
+describe('filmLine', () => {
+  const enough = { usable: MIN_ITEMS, located: 5, inside: 2 };
+
+  it('says what a draft still needs, or that it is ready', () => {
+    expect(filmLine('draft', { usable: 1, located: 1, inside: 1 }, 'X', null)).toEqual({
+      state: 'needs_material',
+      detail: 'Add 4 more photos or videos',
+    });
+    expect(filmLine('draft', enough, 'X', null).detail).toBe('Ready — tap to ask for your film');
+  });
+
+  it('gives a refused film its reason, and a default when there is none', () => {
+    expect(filmLine('rejected', enough, 'X', 'Every photo shows a single home')).toEqual({
+      state: 'not_published',
+      detail: 'Every photo shows a single home',
+    });
+    expect(filmLine('rejected', enough, 'X', null).detail).toBe('Percho could not publish it');
+  });
+
+  it('maps submitted and live', () => {
+    expect(filmLine('submitted', enough, 'X', null).state).toBe('checking');
+    expect(filmLine('live', enough, 'X', null).state).toBe('live');
+  });
+});

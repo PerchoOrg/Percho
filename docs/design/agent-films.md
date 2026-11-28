@@ -123,6 +123,16 @@ What moving into the app adds:
 3. **An agent identity in the app** — a change to the auth model, which
    CLAUDE.md §8 puts to the owner.
 
+## Built so far — phase426 (2026-11-28)
+
+The word is **Neighborhood Spotlight** (`apps/mobile/lib/agent/words.ts`).
+Sign-up asks for a phone or an email; the licence is optional (owner:
+「手机邮箱也可以」). Step 1 is on main: sign up as an agent, pick material,
+"Where is this?", upload, ask for the film — tables `agent_films` /
+`agent_film_media`, routes `/api/mobile/agent/*`, You tab and `app/agent/*`.
+The cut, review, push, the agent's link and the paid extras are not built;
+see DEVLOG phase426.
+
 ## Why
 
 Every film today is cut by Percho from photos Percho found. That is the cold

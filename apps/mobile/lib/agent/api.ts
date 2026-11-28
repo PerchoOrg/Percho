@@ -1,0 +1,194 @@
+/**
+ * The app's calls to `/api/mobile/agent/*` (phase426) — becoming an agent,
+ * reading where picked photos were taken, and an agent's films. Every call
+ * carries the session token; the server acts only for the user it names.
+ * Shapes mirror `apps/web/lib/agent-films/server.ts`.
+ */
+import { apiBase } from "../api/base";
+import { supabase } from "../supabase";
+
+export type AgentCard = {
+	id: string;
+	name: string;
+	brokerage: string | null;
+	phone: string | null;
+	email: string;
+	licence: string | null;
+	photoUrl: string | null;
+};
+
+export type Place = {
+	id: string;
+	name: string;
+	city: string | null;
+	state: string;
+};
+
+export type FoundPlace = Place & {
+	/** Picked items taken there. */
+	count: number;
+	/** Picked items with a location at all. */
+	located: number;
+	/** It already has Percho's film — the agent's is then a version of it. */
+	hasFilm: boolean;
+};
+
+export type FilmState =
+	| "needs_material"
+	| "checking"
+	| "live"
+	| "not_published";
+
+export type FilmListItem = {
+	id: string;
+	community: Place;
+	status: "draft" | "submitted" | "live" | "rejected";
+	line: { state: FilmState; detail: string };
+	items: number;
+	coverUrl: string | null;
+};
+
+export type FilmMedia = {
+	id: string;
+	kind: "photo" | "video";
+	status: "uploaded" | "ready" | "not_used";
+	reason: string | null;
+	inCommunity: boolean;
+	durationS: number | null;
+	url: string | null;
+};
+
+export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
+	missing: string | null;
+	media: FilmMedia[];
+};
+
+/** One item's upload, as the server prepared it. */
+export type UploadTarget =
+	| {
+			mediaId: string;
+			kind: "photo";
+			url: string;
+			method: "PUT";
+			contentType: string;
+	  }
+	| {
+			mediaId: string;
+			kind: "video";
+			url: string;
+			method: "POST";
+			field: string;
+	  };
+
+export type NewMedia = {
+	kind: "photo" | "video";
+	mime?: string;
+	bytes: number;
+	durationS?: number;
+	width?: number | null;
+	height?: number | null;
+	takenAt?: string | null;
+	lat?: number | null;
+	lng?: number | null;
+};
+
+export type Result<T> =
+	| { ok: true; data: T }
+	| { ok: false; status: number; error: string };
+
+async function call<T>(
+	path: string,
+	init?: { method?: string; body?: unknown },
+): Promise<Result<T>> {
+	const { data } = await supabase()
+		.auth.getSession()
+		.catch(() => ({ data: { session: null } }));
+	const token = data.session?.access_token;
+	if (!token) return { ok: false, status: 401, error: "sign_in_required" };
+	try {
+		const res = await fetch(`${apiBase()}/api/mobile/agent${path}`, {
+			method: init?.method ?? "GET",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				...(init?.body !== undefined
+					? { "Content-Type": "application/json" }
+					: {}),
+			},
+			...(init?.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+		});
+		const json = (await res.json().catch(() => ({}))) as Record<
+			string,
+			unknown
+		>;
+		if (!res.ok) {
+			const error =
+				typeof json.missing === "string"
+					? json.missing
+					: String(json.error ?? res.status);
+			return { ok: false, status: res.status, error };
+		}
+		return { ok: true, data: json as T };
+	} catch {
+		return { ok: false, status: 0, error: "offline" };
+	}
+}
+
+export const getAgent = () => call<{ agent: AgentCard }>("");
+
+export const joinAsAgent = (card: {
+	name: string;
+	brokerage: string;
+	phone: string | null;
+	email: string | null;
+	licence: string | null;
+}) => call<{ agent: AgentCard }>("", { method: "POST", body: card });
+
+export const placeFromPoints = (points: { lat: number; lng: number }[]) =>
+	call<{ place: FoundPlace | null }>("/places", {
+		method: "POST",
+		body: { points },
+	});
+
+export const searchPlaces = (q: string) =>
+	call<{ places: Place[] }>(`/places?q=${encodeURIComponent(q)}`);
+
+export const listFilms = () => call<{ films: FilmListItem[] }>("/films");
+
+export const createFilm = (
+	body:
+		| { communityId: string }
+		| { newPlace: { name: string; lat: number; lng: number } },
+) =>
+	call<{ filmId: string; created: boolean }>("/films", {
+		method: "POST",
+		body,
+	});
+
+export const getFilm = (id: string) =>
+	call<{ film: FilmDetail }>(`/films/${id}`);
+
+export const addMedia = (filmId: string, items: NewMedia[]) =>
+	call<{ uploads: UploadTarget[] }>(`/films/${filmId}/media`, {
+		method: "POST",
+		body: { rightsConfirmed: true, items },
+	});
+
+export const markUploaded = (filmId: string, mediaIds: string[]) =>
+	call<{ uploaded: number }>(`/films/${filmId}/media`, {
+		method: "PATCH",
+		body: { mediaIds },
+	});
+
+export const submitFilm = (filmId: string) =>
+	call<{ status: "submitted" }>(`/films/${filmId}/submit`, { method: "POST" });
+
+/** What a failed call says to the agent. */
+export function problem(r: { status: number; error: string }): string {
+	if (r.status === 0)
+		return "Couldn’t reach Percho. Check your connection and try again.";
+	if (r.status === 401) return "Sign in again to continue.";
+	if (r.error.startsWith("Add ")) return r.error;
+	if (r.error === "too_many_items")
+		return "That’s more than one spotlight can hold. Pick fewer.";
+	return "Something went wrong. Please try again.";
+}
