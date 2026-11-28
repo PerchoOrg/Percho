@@ -10,7 +10,13 @@
  * the app needs updating, instead of the app crashing on launch.
  */
 import type { NewMedia, UploadTarget } from "./api";
-import { type PickedAsset, type Shaped, type Taken, shape } from "./material";
+import {
+	type PickedAsset,
+	type Shaped,
+	type Taken,
+	shape,
+	takenFromInfo,
+} from "./material";
 
 export type Picked =
 	| {
@@ -33,12 +39,9 @@ async function takenOf(assetId: string | null | undefined): Promise<Taken> {
 	if (!assetId) return NOWHERE;
 	try {
 		const library = await import("expo-media-library/legacy");
+		// Resolves null for an asset the app may not see (limited access).
 		const info = await library.getAssetInfoAsync(assetId);
-		return {
-			lat: info.location?.latitude ?? null,
-			lng: info.location?.longitude ?? null,
-			at: info.creationTime ? new Date(info.creationTime).toISOString() : null,
-		};
+		return info ? takenFromInfo(info) : NOWHERE;
 	} catch {
 		return NOWHERE;
 	}
