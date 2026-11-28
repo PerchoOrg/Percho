@@ -122,15 +122,24 @@
  * whole point of the design, and a `scaleX` would distort the photographs.
  */
 import { LinearGradient } from "expo-linear-gradient";
+import { useEffect } from "react";
 import { Image, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import Animated, {
 	type AnimatedStyle,
 	type SharedValue,
 	interpolate,
 	useAnimatedStyle,
+	useDerivedValue,
+	useSharedValue,
+	withTiming,
 } from "react-native-reanimated";
 import type { TradeoffCardV3, TradeoffSideV3 } from "../../lib/feed/card-types";
 import { SWIPE_THRESHOLD_RATIO } from "../../lib/gesture/decide-swipe";
+import {
+	DOOR_LEFT_TAP_TARGET,
+	DOOR_RIGHT_TAP_TARGET,
+	type TapSlot,
+} from "../../lib/gesture/tap-slot";
 import {
 	cardSurfaces,
 	colors,
@@ -337,10 +346,48 @@ interface TradeoffFaceProps {
 	card: TradeoffCardV3;
 	tx: SharedValue<number>;
 	cardWidth: number;
+	/**
+	 * The deck's tap slot (phase427). A touch on a door arms that door, and the
+	 * feed answers the question — a swipe turns the page since phase414, so it
+	 * can no longer be the answer. Absent → the doors do not answer.
+	 */
+	tapSlot?: SharedValue<TapSlot>;
+	/** The side already chosen: its door opens and stays open. */
+	chosen?: "left" | "right" | undefined;
 }
 
-export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
+/** How long the doors take to open on a tap. */
+const OPEN_MS = 280;
+
+export function TradeoffFace({
+	card,
+	tx,
+	cardWidth,
+	tapSlot,
+	chosen,
+}: TradeoffFaceProps) {
 	const span = cardWidth * SWIPE_THRESHOLD_RATIO;
+
+	/*
+	 * The doors open by the same arithmetic the drag used to drive: a chosen
+	 * side holds the split where a full-threshold drag would have put it.
+	 * Answered by a tap, the drag does not move them at all — a drag turns the
+	 * page, and a door opening under it would read as an answer.
+	 */
+	const picked = useSharedValue(
+		chosen === "left" ? -span : chosen === "right" ? span : 0,
+	);
+	useEffect(() => {
+		picked.value = withTiming(
+			chosen === "left" ? -span : chosen === "right" ? span : 0,
+			{ duration: OPEN_MS },
+		);
+	}, [chosen, span, picked]);
+	const byTap = tapSlot !== undefined;
+	const lean = useDerivedValue(() => (byTap ? picked.value : tx.value));
+	const arm = (target: string) => () => {
+		if (tapSlot) tapSlot.value = { target };
+	};
 
 	/** Shared measures, so the two feet mirror — see the header. */
 	const supportLines =
@@ -351,28 +398,28 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 	 * LEFT door — the same sign convention the opacity crossfade used before.
 	 */
 	const leftDoorStyle = useAnimatedStyle(() => {
-		const t = span === 0 ? 0 : tx.value / span;
+		const t = span === 0 ? 0 : lean.value / span;
 		const basis = 0.5 - Math.max(-1, Math.min(1, t)) * LEAN;
 		return { width: cardWidth * basis };
 	});
 
 	const splitStyle = useAnimatedStyle(() => {
-		const t = span === 0 ? 0 : tx.value / span;
+		const t = span === 0 ? 0 : lean.value / span;
 		const basis = 0.5 - Math.max(-1, Math.min(1, t)) * LEAN;
 		return { left: cardWidth * basis };
 	});
 
 	/** The discarded door dims; the chosen one never does. */
 	const leftVeil = useAnimatedStyle(() => ({
-		opacity: interpolate(tx.value, [0, span], [0, 0.62], "clamp"),
+		opacity: interpolate(lean.value, [0, span], [0, 0.62], "clamp"),
 	}));
 	const rightVeil = useAnimatedStyle(() => ({
-		opacity: interpolate(tx.value, [-span, 0], [0.62, 0], "clamp"),
+		opacity: interpolate(lean.value, [-span, 0], [0.62, 0], "clamp"),
 	}));
 
 	const leftGreen = useAnimatedStyle(() => ({
 		opacity: interpolate(
-			tx.value,
+			lean.value,
 			[-span, -span * CONFIRM_AT],
 			[0.9, 0],
 			"clamp",
@@ -380,7 +427,7 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 	}));
 	const rightGreen = useAnimatedStyle(() => ({
 		opacity: interpolate(
-			tx.value,
+			lean.value,
 			[span * CONFIRM_AT, span],
 			[0, 0.9],
 			"clamp",
@@ -389,7 +436,7 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 
 	const leftCheck = useAnimatedStyle(() => ({
 		opacity: interpolate(
-			tx.value,
+			lean.value,
 			[-span, -span * CONFIRM_AT],
 			[1, 0],
 			"clamp",
@@ -397,7 +444,7 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 		transform: [
 			{
 				scale: interpolate(
-					tx.value,
+					lean.value,
 					[-span, -span * CONFIRM_AT],
 					[1, 0.6],
 					"clamp",
@@ -406,11 +453,16 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 		],
 	}));
 	const rightCheck = useAnimatedStyle(() => ({
-		opacity: interpolate(tx.value, [span * CONFIRM_AT, span], [0, 1], "clamp"),
+		opacity: interpolate(
+			lean.value,
+			[span * CONFIRM_AT, span],
+			[0, 1],
+			"clamp",
+		),
 		transform: [
 			{
 				scale: interpolate(
-					tx.value,
+					lean.value,
 					[span * CONFIRM_AT, span],
 					[0.6, 1],
 					"clamp",
@@ -422,7 +474,10 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 	return (
 		<View style={styles.face}>
 			<View style={styles.doors}>
-				<Animated.View style={[styles.door, leftDoorStyle]}>
+				<Animated.View
+					style={[styles.door, leftDoorStyle]}
+					{...(tapSlot ? { onTouchStart: arm(DOOR_LEFT_TAP_TARGET) } : {})}
+				>
 					<Door
 						side={card.left}
 						tone="tradeoff"
@@ -432,7 +487,10 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 						greenStyle={leftGreen}
 					/>
 				</Animated.View>
-				<View style={[styles.door, styles.doorRight]}>
+				<View
+					style={[styles.door, styles.doorRight]}
+					{...(tapSlot ? { onTouchStart: arm(DOOR_RIGHT_TAP_TARGET) } : {})}
+				>
 					<Door
 						side={card.right}
 						tone="tradeoffAlt"
@@ -471,7 +529,9 @@ export function TradeoffFace({ card, tx, cardWidth }: TradeoffFaceProps) {
 			<Text style={styles.ask} numberOfLines={3}>
 				{card.prompt}
 			</Text>
-			<Text style={styles.hint}>swipe either way</Text>
+			<Text style={styles.hint}>
+				{tapSlot ? "tap one" : "swipe either way"}
+			</Text>
 		</View>
 	);
 }

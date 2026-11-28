@@ -48,6 +48,13 @@ export interface TradeoffAnswer {
 	/** Which question, so its sides can be re-read as the bank grows. */
 	cardId: string;
 	chose: "left" | "right";
+	/**
+	 * The figure a dealt-time side stood for — the budget question's
+	 * "Around $675K" (phase427). Absent for every other question.
+	 */
+	value?: number;
+	/** When it was answered, epoch ms (phase427). Absent on older answers. */
+	at?: number;
 }
 
 export interface SignalState {
@@ -107,6 +114,12 @@ export interface SignalState {
 	 * state rehydrates without it.
 	 */
 	interest?: Readonly<Record<string, number>>;
+	/**
+	 * How many times each question was swiped past unanswered (phase427). Once
+	 * and it may come back in a later session; twice and it is not asked
+	 * again. Optional: older state rehydrates without it.
+	 */
+	questionSkips?: Readonly<Record<string, number>>;
 }
 
 export const EMPTY_SIGNALS: SignalState = {
@@ -220,6 +233,8 @@ export function applySwipe(
 	card: FeedCardV3,
 	verdict: SwipeVerdict,
 	engagement?: SwipeEngagement,
+	/** When, epoch ms — kept with a question's answer. */
+	at?: number,
 ): SignalState {
 	/*
 	 * The weight touches only the GEO tallies. The liked/passed lists are sets
@@ -307,6 +322,11 @@ export function applySwipe(
 						axis: card.axis,
 						cardId: card.id,
 						chose: verdict === "right" ? "right" : "left",
+						...(chosen.place?.field === "priceNear" &&
+						chosen.place.value !== undefined
+							? { value: chosen.place.value }
+							: {}),
+						...(at !== undefined ? { at } : {}),
 					},
 				],
 			};
@@ -428,6 +448,22 @@ export function applySkip(signals: SignalState, card: FeedCardV3): SignalState {
 			? { geo: addGeo(signals.geo, unit.id, unit.level, "left", SKIP_WEIGHT) }
 			: {}),
 		interest: addInterest(signals.interest, card.id, -SKIP_WEIGHT),
+	};
+}
+
+/**
+ * A question swiped past without an answer (phase427): counted, so that it can
+ * come back once and then stops (`generate-feed.ts`). Says nothing about the
+ * places — not answering is not a preference.
+ */
+export function applyQuestionSkip(
+	signals: SignalState,
+	questionId: string,
+): SignalState {
+	const skips = signals.questionSkips ?? {};
+	return {
+		...signals,
+		questionSkips: { ...skips, [questionId]: (skips[questionId] ?? 0) + 1 },
 	};
 }
 

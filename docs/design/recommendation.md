@@ -1,8 +1,8 @@
 # Recommendation — Design
 
-> Status: **Approved 2026-11-28; phase A built in phase425 except its question
-> cards** (designed in phase421; the owner's answers are in §11; what phase425
-> did and did not build is in §8). The owner-facing version, in
+> Status: **Approved 2026-11-28; phase A built** — phase425, and its question
+> cards in phase427 (designed in phase421; the owner's answers are in §11;
+> what was and was not built is in §8). The owner-facing version, in
 > Chinese with a playable simulator, is `/demos/recommendation-v1`
 > (`apps/web/public/demos/recommendation-v1/index.html`) — the simulator's
 > script is a working sketch of §4–§6 over the 28 live films.
@@ -236,6 +236,30 @@ slots draw from outside it.
 
 No new service and no new spend in any phase.
 
+**Phase B is deferred, on evidence (phase427).** Reading the pool path:
+under `videosOnly`, which the phone always sends, `/api/mobile/feed` returns
+EVERY filmed community and city on its first page — the phone already holds
+the whole catalogue, and phase425's re-deal ranks all of it. So today nothing
+sits out of reach. And four screens (Feed, Saved, Search, You) read that same
+whole-catalogue response, so a ranked 12-card feed endpoint alone would not
+stop the phone downloading everything. Phase B belongs with listings: the
+listing path (`fetchBrowseCardsVideosOnly(offset, limit)`) is the one that
+pages a fixed order, and the other screens' reads need reshaping at the same
+time.
+
+**Question cards (phase427)**, as `/demos/question-cards-v1` showed them:
+answered by a tap on a door (`DOOR_LEFT_TAP_TARGET` / `…RIGHT…`), the door
+opening as the old drag opened it and the page turning 850 ms later; a drag
+no longer moves the doors. Swiped past: counted (`questionSkips`), may return
+in a later session, retired at two. Asked at the 4th card and every 9th
+(`isQuestionPosition`) — the question whose two sides split what is left most
+evenly, none when no side has two places, at most one a day after three
+answers or five likes, never one the likes have settled. Scored by `place`
+matchers (`placeMatches`), +1 / −0.5; the budget counts once, through the
+price. A question is no longer kept in `seenIds`. You → "You said" lists the
+doors chosen.
+
+
 **What phase425 built** (`apps/mobile/lib/feed/place-score.ts`, and the edits
 around it): the score's `place`, `price`, `stated`, `tags`, `answers` and
 `level` parts for communities and city films; Map and Share as signals, and
@@ -247,7 +271,7 @@ only).
 
 **What it left for later**, each for a reason:
 
-- Question cards — waiting on the owner's answer to `/demos/question-cards-v1`.
+- ~~Question cards~~ — built in phase427, as the demo showed them (below).
 - The `film` part — no completion data worth reading yet.
 - Fading (the 60-day half-life) and the 14-day return of an unreacted card —
   signals carry no dates today; adding them is a persisted-state change that
@@ -303,8 +327,10 @@ lets the owner judge on his phone.
 
 ## 11. The owner's answers (2026-11-28)
 
-1. Question cards — 「给我看demo」: `/demos/question-cards-v1`. **Open** until he
-   answers it; question cards are the one part of phase A that waits.
+1. Question cards — 「给我看demo」: `/demos/question-cards-v1`. He replied
+   「接着做」 without answering its three points, so phase427 built them as the
+   demo drew them, for him to judge on the phone — the copy, the tap and the
+   half-lit doors are each a small change if he wants another way.
 2. After a liked city, four or five of its communities in the next batch, not
    a switch — 「行」.
 3. School grade ranks only when the buyer states it — 「同意」.

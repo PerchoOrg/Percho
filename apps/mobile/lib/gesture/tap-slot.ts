@@ -82,6 +82,14 @@ export const HIDE_TAP_TARGET = "hide";
  */
 export const DECK_TAP_TARGET = "deck";
 
+/**
+ * A question card's two doors (phase427): since a swipe only turns the page
+ * (phase414), a question is answered by tapping one. Here for the same reason
+ * as the corner controls.
+ */
+export const DOOR_LEFT_TAP_TARGET = "door-left";
+export const DOOR_RIGHT_TAP_TARGET = "door-right";
+
 /** The exclusive-tap gesture's slot; never read by the card faces. */
 export interface TapSlot {
 	/** Latest tap-target id, or `null` when the last release was not a tap. */

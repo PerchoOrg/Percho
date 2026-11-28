@@ -71,7 +71,7 @@ import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { cardBehavior } from "../../lib/feed/behavior";
-import type { FeedCardV3 } from "../../lib/feed/card-types";
+import type { FeedCardV3, TradeoffCardV3 } from "../../lib/feed/card-types";
 import { cityFilmCard } from "../../lib/feed/city-film-card";
 import { deckKeys } from "../../lib/feed/deck-key";
 import { buildSamplerDeck, samplerEnabled } from "../../lib/feed/dev-sampler";
@@ -110,6 +110,8 @@ import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	CARD_TAP_TARGET,
 	DECK_TAP_TARGET,
+	DOOR_LEFT_TAP_TARGET,
+	DOOR_RIGHT_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
@@ -235,6 +237,9 @@ const DECK_STILLS_AHEAD = 2;
 /** Left sooner than this, a card was not looked at (`applySkip`). */
 const QUICK_SKIP_MS = 2000;
 
+/** How long an answered question stays up, its door open, before the page turns. */
+const ANSWERED_HOLD_MS = 850;
+
 /** Where each tab of a place's own bar goes. */
 const TAB_HREF = {
 	feed: "/(tabs)/feed",
@@ -292,6 +297,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	const hideForGood = useFeedSession((s) => s.hide);
 	const recordInterest = useFeedSession((s) => s.recordInterest);
 	const recordSkip = useFeedSession((s) => s.recordSkip);
+	const recordQuestionSkip = useFeedSession((s) => s.recordQuestionSkip);
 	const bringBack = useFeedSession((s) => s.bringBack);
 	const beginSession = useFeedSession((s) => s.beginSession);
 
@@ -593,6 +599,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			rotate: 0,
 			listings: LISTINGS_IN_APP,
 			priorities: usePriorityStore.getState().weights,
+			now: Date.now(),
 		});
 		rotate.current = result.nextRotate;
 		setDeck(result.cards);
@@ -655,6 +662,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			rotate: rotate.current,
 			listings: LISTINGS_IN_APP,
 			priorities: usePriorityStore.getState().weights,
+			now: Date.now(),
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
@@ -761,6 +769,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					seenIds: useFeedSession.getState().seenIds,
 					listings: LISTINGS_IN_APP,
 					priorities: usePriorityStore.getState().weights,
+					now: Date.now(),
 					rotateEnd: rotate.current,
 				}),
 			);
@@ -847,6 +856,14 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		(step: PageStep, card: FeedCardV3) => {
 			// Going on from a card is having seen it. Nothing more: a swipe is not
 			// a verdict (phase414), and going back says nothing at all.
+			if (step === 1 && card.kind === "tradeoff") {
+				// A question swiped past without an answer comes back once, in a
+				// later session, and then stops (phase427).
+				const answered = (useFeedSession.getState().signals.answers ?? []).some(
+					(a) => a.cardId === card.id,
+				);
+				if (!answered) recordQuestionSkip(card.id);
+			}
 			if (step === 1) {
 				// Unless the card was left almost at once, the first time it came
 				// up, with nothing done to it: that is a small "not this"
@@ -866,7 +883,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			}
 			setActiveIndex(activeIndex + step);
 		},
-		[activeIndex, recordView, recordSkip, inPlace],
+		[activeIndex, recordView, recordSkip, recordQuestionSkip, inPlace],
 	);
 
 	/** Turns the page, or takes the card in front out, for a control (`SwipeStack`). */
@@ -902,6 +919,42 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			pager.current?.dismiss();
 		},
 		[recordVerdict],
+	);
+
+	/**
+	 * A question answered by a tap on one of its doors (phase427). The answer
+	 * is recorded at once and the tail dealt again with it; the door stays
+	 * open a moment so the choice is seen, then the page turns — unless the
+	 * buyer has already turned it.
+	 */
+	const answerQuestion = useCallback(
+		(card: TradeoffCardV3, side: "left" | "right") => {
+			const already = (useFeedSession.getState().signals.answers ?? []).some(
+				(a) => a.cardId === card.id,
+			);
+			if (already) return;
+			const at = Date.now();
+			const index = activeIndexRef.current;
+			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
+			enqueue(
+				buildSwipeEvent({
+					seq: takeSeq(),
+					at,
+					card,
+					verdict: side,
+					funnelStage: stage,
+					sessionN,
+					activeIndex: index,
+					...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+				}),
+			);
+			haptics.cardSettle();
+			redealTail(recordSwipe(card, side, at));
+			setTimeout(() => {
+				if (activeIndexRef.current === index) pager.current?.page(1);
+			}, ANSWERED_HOLD_MS);
+		},
+		[enqueue, takeSeq, stage, sessionN, recordSwipe, redealTail],
 	);
 
 	/**
@@ -1016,6 +1069,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
 	const held = !focused || paused || showTutorial;
 
+	/** The questions answered — a question card draws its chosen door open. */
+	const answers = signals.answers;
+
 	const renderCard = useCallback(
 		(card: FeedCardV3, args: CardRenderArgs) => {
 			const isTop = args.role === "top";
@@ -1127,7 +1183,13 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					);
 				case "tradeoff":
 					return (
-						<TradeoffFace card={card} tx={args.tx} cardWidth={args.cardWidth} />
+						<TradeoffFace
+							card={card}
+							tx={args.tx}
+							cardWidth={args.cardWidth}
+							tapSlot={args.tapSlot}
+							chosen={answers?.find((a) => a.cardId === card.id)?.chose}
+						/>
 					);
 			}
 		},
@@ -1143,6 +1205,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			hideCard,
 			noteInterest,
 			shareCard,
+			answers,
 		],
 	);
 
@@ -1205,6 +1268,16 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				}
 				return;
 			}
+			if (target === DOOR_LEFT_TAP_TARGET || target === DOOR_RIGHT_TAP_TARGET) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "tradeoff") {
+					answerQuestion(
+						top,
+						target === DOOR_LEFT_TAP_TARGET ? "left" : "right",
+					);
+				}
+				return;
+			}
 			if (target === HIDE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top && top.kind !== "tradeoff") hideCard(top);
@@ -1257,6 +1330,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			hideCard,
 			noteInterest,
 			shareCard,
+			answerQuestion,
 		],
 	);
 

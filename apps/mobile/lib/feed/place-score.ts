@@ -33,7 +33,8 @@
  */
 import type { PriorityWeights } from "@percho/shared/priorities";
 import { GRADES, dollars, minutes } from "../you/liked-facts";
-import type { CommunityCardV3, FeedCardV3 } from "./card-types";
+import type { CommunityCardV3, FeedCardV3, PlaceMatch } from "./card-types";
+import { TRADEOFFS } from "./content";
 import type { GeoUnit } from "./geo-unit";
 import type { SignalState } from "./signals";
 
@@ -64,6 +65,13 @@ const PRICE_FLOOR = -0.6;
 /** Two likes' worth of evidence before the price part speaks at full voice. */
 const PRICE_CONFIDENCE = 2;
 const TAG_CAP = 2;
+/** What a budget answer counts for in the liked price, a like being 1. */
+const BUDGET_WEIGHT = 2;
+/** "Around $675K" is within a fifth of it either way. */
+const PRICE_NEAR_SPAN = 0.2;
+/** An answer counts this much for the side chosen, and half against the other. */
+const ANSWER_FOR = 1;
+const ANSWER_AGAINST = 0.5;
 const ANSWER_SPAN = 2;
 
 /**
@@ -116,9 +124,49 @@ function cellFigures(
 	};
 }
 
+/**
+ * What a neighbourhood is like, in the words the place questions use
+ * (phase427) — on top of its own dims:
+ *
+ *   `new_build` — its price line is "new homes from".
+ *   `club`      — a country club by name, or its film has its own golf course.
+ *   `trails`    — outdoors in its dims, or its film has its own lake or trail.
+ *   `dining`    — lively in its dims, or its chips count the restaurants near.
+ *
+ * "Its own" is a tour segment named after the neighbourhood — "White Columns
+ * Golf Course" — not the public course the film drives to.
+ */
+function placeTags(card: CommunityCardV3, newBuild: boolean): string[] {
+	const dims = card.dims ?? [];
+	const own = (card.tourSegments ?? [])
+		.filter((s) => s.name.startsWith(card.name))
+		.map((s) => s.name);
+	const tags = new Set<string>(
+		dims.filter((d) => !NOT_A_TAG.has(d)) as string[],
+	);
+	if (newBuild) tags.add("new_build");
+	if (/country club/i.test(card.name) || own.some((n) => /golf/i.test(n))) {
+		tags.add("club");
+	}
+	if (
+		dims.includes("outdoors") ||
+		dims.includes("trails") ||
+		own.some((n) => /lake|trail/i.test(n))
+	) {
+		tags.add("trails");
+	}
+	if (
+		dims.includes("hip") ||
+		dims.includes("nightlife") ||
+		(card.signals ?? []).some((s) => /restaurant/i.test(s.label))
+	) {
+		tags.add("dining");
+	}
+	return [...tags];
+}
+
 export function communityFeatures(card: CommunityCardV3): PlaceFeatures {
 	const { newBuild, ...figures } = cellFigures(card.glance?.cells ?? []);
-	const tags = (card.dims ?? []).filter((d) => !NOT_A_TAG.has(d)) as string[];
 	return {
 		id: card.id,
 		kind: "community",
@@ -127,7 +175,7 @@ export function communityFeatures(card: CommunityCardV3): PlaceFeatures {
 			? { point: { lat: card.lat, lng: card.lng } }
 			: {}),
 		...figures,
-		tags: newBuild ? [...tags, "new_build"] : tags,
+		tags: placeTags(card, newBuild),
 	};
 }
 
@@ -184,6 +232,13 @@ export function tasteOf(
 		}
 	}
 
+	// A budget answered is said outright: as strong as two likes at that figure.
+	for (const answer of signals.answers ?? []) {
+		if (answer.value === undefined || answer.value <= 0) continue;
+		priceSum += Math.log(answer.value) * BUDGET_WEIGHT;
+		priceWeight += BUDGET_WEIGHT;
+	}
+
 	return {
 		...(priceWeight > 0
 			? { price: { centre: priceSum / priceWeight, weight: priceWeight } }
@@ -203,6 +258,8 @@ export interface ScoreContext {
 	/** 0–1 standing among places of its kind: 1 is the cheapest, the closest. */
 	cheap: ReadonlyMap<string, number>;
 	close: ReadonlyMap<string, number>;
+	/** Each filmed city's drive downtown, by unit id — `cityDrive` reads it. */
+	cityMinutes: ReadonlyMap<string, number>;
 }
 
 /**
@@ -260,6 +317,12 @@ export function scoreContext(
 		},
 		cheap,
 		close,
+		cityMinutes: new Map(
+			pool.geoUnits.flatMap((u) => {
+				const m = areaFeatures(u).minutes;
+				return m === undefined ? [] : [[u.id, m] as const];
+			}),
+		),
 	};
 }
 
@@ -360,9 +423,66 @@ function tagsPart(f: PlaceFeatures, ctx: ScoreContext): number {
 	return clamp(sum / Math.sqrt(f.tags.length), -1, 1);
 }
 
-function answersPart(dims: readonly string[], ctx: ScoreContext): number {
+/** Whether a place falls on one side of a place question. */
+export function placeMatches(
+	f: PlaceFeatures,
+	match: PlaceMatch,
+	ctx: Pick<ScoreContext, "cityMinutes">,
+): boolean {
+	switch (match.field) {
+		case "priceNear":
+			// A city's figure is a median over everything in it, not a price.
+			if (f.kind === "area" || f.price === undefined || !match.value) {
+				return false;
+			}
+			return (
+				Math.abs(Math.log(f.price) - Math.log(match.value)) <= PRICE_NEAR_SPAN
+			);
+		case "minutes":
+			// A city's minutes are to downtown, not to the highway.
+			if (f.kind === "area" || f.minutes === undefined) return false;
+			return match.op === "lte"
+				? f.minutes <= match.value
+				: f.minutes >= match.value;
+		case "cityDrive": {
+			const m =
+				f.kind === "area"
+					? f.minutes
+					: f.unitId === undefined
+						? undefined
+						: ctx.cityMinutes.get(f.unitId);
+			if (m === undefined) return false;
+			return match.op === "lte" ? m <= match.value : m >= match.value;
+		}
+		case "tag":
+			return f.tags.includes(match.tag);
+		case "notTag":
+			// A city's film carries no tags: it is on neither side.
+			return f.kind !== "area" && !f.tags.includes(match.tag);
+	}
+}
+
+/**
+ * The place questions answered, read against this place at ranking time — the
+ * answer is the fact, the matcher is read now, as `TradeoffAnswer` has it.
+ * Only place questions count here: a question about the inside of a house
+ * says nothing about a neighbourhood.
+ */
+function answersPart(f: PlaceFeatures, ctx: ScoreContext): number {
 	let sum = 0;
-	for (const dim of dims) sum += ctx.signals.dims[dim] ?? 0;
+	for (const answer of ctx.signals.answers ?? []) {
+		const q = TRADEOFFS.find((t) => t.id === answer.cardId);
+		if (!q?.places) continue;
+		const chosen = answer.chose === "left" ? q.left : q.right;
+		const other = answer.chose === "left" ? q.right : q.left;
+		// The budget speaks through the price part (`tasteOf`); counting it here
+		// as well would let one answer outweigh every like.
+		if (chosen.place?.field === "priceNear") continue;
+		if (chosen.place && placeMatches(f, chosen.place, ctx)) sum += ANSWER_FOR;
+		else if (other.place && placeMatches(f, other.place, ctx)) {
+			sum -= ANSWER_AGAINST;
+		}
+	}
 	return clamp(sum / ANSWER_SPAN, -1, 1);
 }
 
@@ -371,21 +491,13 @@ export interface PlaceScore {
 	parts: ScoreParts;
 }
 
-/**
- * `dims` are the card's own, untrimmed — a trade-off answer names a dim the
- * buyer chose, which is a different thing from inferring one.
- */
-export function scorePlace(
-	f: PlaceFeatures,
-	dims: readonly string[],
-	ctx: ScoreContext,
-): PlaceScore {
+export function scorePlace(f: PlaceFeatures, ctx: ScoreContext): PlaceScore {
 	const parts: ScoreParts = {
 		place: SCORE_WEIGHTS.place * placePart(f, ctx),
 		price: SCORE_WEIGHTS.price * pricePart(f, ctx),
 		stated: SCORE_WEIGHTS.stated * statedPart(f, ctx),
 		tags: SCORE_WEIGHTS.tags * tagsPart(f, ctx),
-		answers: SCORE_WEIGHTS.answers * answersPart(dims, ctx),
+		answers: SCORE_WEIGHTS.answers * answersPart(f, ctx),
 		level:
 			f.kind === "community" &&
 			f.unitId !== undefined &&
@@ -590,16 +702,13 @@ export function scoreSheet(
 	for (const card of cards.slice(from)) {
 		if (card.kind === "community") {
 			lines.push(
-				explainScore(
-					card.name,
-					scorePlace(communityFeatures(card), card.dims ?? [], ctx),
-				),
+				explainScore(card.name, scorePlace(communityFeatures(card), ctx)),
 			);
 		} else if (card.kind === "area") {
 			lines.push(
 				explainScore(
 					`${card.unit.name} (city)`,
-					scorePlace(areaFeatures(card.unit), [], ctx),
+					scorePlace(areaFeatures(card.unit), ctx),
 				),
 			);
 		}

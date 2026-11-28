@@ -38,6 +38,7 @@ import {
 	communityFeatures,
 	hasStatedForFeed,
 	interleave,
+	placeMatches,
 	scoreContext,
 	scorePlace,
 	spread,
@@ -111,6 +112,12 @@ export interface GenerateFeedInput {
 	 * (`place-score.ts`). Absent → nothing stated.
 	 */
 	priorities?: PriorityWeights;
+	/**
+	 * Now, epoch ms — only the place questions read it, for their one-a-day
+	 * rule once the buyer has said enough. Absent → that rule never holds a
+	 * question back.
+	 */
+	now?: number;
 }
 
 export interface GenerateFeedResult {
@@ -182,7 +189,7 @@ function rankGeoUnits(
 	score: ScoreContext,
 ): GeoUnit[] {
 	const total = new Map(
-		units.map((u) => [u.id, scorePlace(areaFeatures(u), [], score).total]),
+		units.map((u) => [u.id, scorePlace(areaFeatures(u), score).total]),
 	);
 	return [...units].sort((a, b) => {
 		const d = (total.get(b.id) ?? 0) - (total.get(a.id) ?? 0);
@@ -220,7 +227,7 @@ function rankCommunities(
 				features,
 				total:
 					(passed.has(item.id) ? PLACE_PASSED : 0) +
-					scorePlace(features, item.dims ?? [], score).total +
+					scorePlace(features, score).total +
 					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE,
 			};
 		}),
@@ -595,6 +602,8 @@ interface FillContext {
 	 * done or said something (`knowsBuyer`). False → rotation, as before.
 	 */
 	knows: boolean;
+	/** The place score's context — the place questions read it too. */
+	score: ScoreContext;
 	loopedIds: string[];
 	/** The rotation this call STARTED at — the looped cursors' cross-page base. */
 	rotate0: number;
@@ -916,6 +925,181 @@ function grounding(card: TradeoffCardV3): number {
 	);
 }
 
+/**
+ * A question the deck WITH homes may ask: not dealt yet, not answered (a
+ * question is no longer kept in `seenIds`, phase427), and not the budget
+ * question, whose figures only the place deck fills in.
+ */
+function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
+	if (ctx.seen.has(card.id)) return false;
+	if (card.left.place?.field === "priceNear") return false;
+	return !(ctx.signals.answers ?? []).some((a) => a.cardId === card.id);
+}
+
+// ─── Place questions (phase427) ──────────────────────────────────────────────
+
+/**
+ * Where in a deck the build without homes asks: the 4th card, then every 9th
+ * (`docs/design/recommendation.md` §6). Positions count from the start of the
+ * deck, so a tail dealt again keeps its question where it was.
+ */
+export function isQuestionPosition(position: number): boolean {
+	return position === 3 || (position > 3 && (position - 3) % 9 === 0);
+}
+
+/** Answers, or likes, past which a question comes at most once a day. */
+const ENOUGH_ANSWERS = 3;
+const ENOUGH_LIKES = 5;
+const QUESTION_REST_MS = 20 * 60 * 60 * 1000;
+/** A question is worth asking only if each side still has this many places. */
+const SIDE_MIN = 2;
+/** Swiped past this often, a question is not asked again. */
+const SKIPS_MAX = 2;
+
+/** "$675K", "$1.2M" — as the cards print a price. */
+export function priceLabel(value: number): string {
+	return value >= 1_000_000
+		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
+		: `$${Math.round(value / 1000)}K`;
+}
+
+/**
+ * The budget question with its two figures: the quarter points of the prices
+ * still to be shown, to the nearest $25K. Null when what is left does not
+ * spread far enough for two figures to mean two different places.
+ */
+function budgetCard(
+	card: TradeoffCardV3,
+	prices: readonly number[],
+): TradeoffCardV3 | null {
+	if (prices.length < SIDE_MIN * 2) return null;
+	const sorted = [...prices].sort((a, b) => a - b);
+	const round = (v: number) => Math.round(v / 25_000) * 25_000;
+	const lo = round(sorted[Math.floor(sorted.length / 4)] as number);
+	const hi = round(sorted[Math.floor((sorted.length * 3) / 4)] as number);
+	if (lo <= 0 || hi / lo < 1.25) return null;
+	return {
+		...card,
+		left: {
+			...card.left,
+			label: `Around ${priceLabel(lo)}`,
+			place: { field: "priceNear", value: lo },
+		},
+		right: {
+			...card.right,
+			label: `Around ${priceLabel(hi)}`,
+			place: { field: "priceNear", value: hi },
+		},
+	};
+}
+
+/**
+ * The place question to ask now, or none (`docs/design/recommendation.md` §6).
+ *
+ *   · never one answered, one swiped past twice, or one already in this deck;
+ *   · once three are answered or five places liked, at most one a day;
+ *   · never one the likes have already answered — the budget once three likes
+ *     have placed the price, a character question once its tag is settled;
+ *   · of the rest, the one whose two sides split what is left to show most
+ *     evenly, so the answer moves the most — and none at all when no question
+ *     has two places on each side.
+ */
+function pickPlaceQuestion(
+	ctx: FillContext,
+	now: number | undefined,
+): TradeoffCardV3 | null {
+	const { signals, score } = ctx;
+	const answers = signals.answers ?? [];
+	const likes =
+		signals.likedCommunityIds.length + (signals.likedAreaIds?.length ?? 0);
+	if (
+		now !== undefined &&
+		(answers.length >= ENOUGH_ANSWERS || likes >= ENOUGH_LIKES)
+	) {
+		const last = Math.max(0, ...answers.map((a) => a.at ?? 0));
+		if (now - last < QUESTION_REST_MS) return null;
+	}
+
+	const passed = new Set(signals.passedCommunityIds);
+	const left = [
+		...ctx.communityRanked
+			.filter((c) => !ctx.seen.has(c.id) && !passed.has(c.id))
+			.map(communityFeatures),
+		...ctx.geoRanked
+			.filter((u) => !ctx.seen.has(`area-${u.id}`))
+			.map(areaFeatures),
+	];
+	if (left.length === 0) return null;
+	const settled = (tag: string) => Math.abs(score.taste.tags[tag] ?? 0) >= 2;
+
+	let best: TradeoffCardV3 | null = null;
+	let bestGain = 0;
+	for (const question of TRADEOFFS) {
+		if (!question.places || ctx.seen.has(question.id)) continue;
+		if (answers.some((a) => a.cardId === question.id)) continue;
+		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
+
+		let card: TradeoffCardV3 | null = question;
+		let l = 0;
+		let r = 0;
+		if (question.left.place?.field === "priceNear") {
+			if ((score.taste.price?.weight ?? 0) >= 3) continue;
+			const prices = left
+				.filter((f) => f.kind === "community" && f.price !== undefined)
+				.map((f) => f.price as number);
+			card = budgetCard(question, prices);
+			if (card === null) continue;
+			const mid = [...prices].sort((a, b) => a - b)[
+				Math.floor(prices.length / 2)
+			] as number;
+			l = prices.filter((p) => p < mid).length;
+			r = prices.length - l;
+		} else {
+			const sides = [question.left.place, question.right.place];
+			if (
+				sides.some(
+					(m) =>
+						(m?.field === "tag" || m?.field === "notTag") && settled(m.tag),
+				)
+			) {
+				continue;
+			}
+			for (const f of left) {
+				if (question.left.place && placeMatches(f, question.left.place, score))
+					l += 1;
+				else if (
+					question.right.place &&
+					placeMatches(f, question.right.place, score)
+				) {
+					r += 1;
+				}
+			}
+		}
+		if (Math.min(l, r) < SIDE_MIN) continue;
+		// Even, and about most of what is left: a split of two against two in a
+		// pool of thirty moves little.
+		const gain =
+			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / left.length) * 1.5);
+		if (gain > bestGain) {
+			bestGain = gain;
+			best = card;
+		}
+	}
+	return best === null ? null : withFrames(best);
+}
+
+/** A place question's doors: its hand-picked frames, three at most a side. */
+function withFrames(card: TradeoffCardV3): TradeoffCardV3 {
+	const light = (side: TradeoffSideV3): TradeoffSideV3 =>
+		side.frames && side.frames.length > 0
+			? {
+					...side,
+					photos: side.frames.slice(0, DOOR_PLATES).map((url) => ({ url })),
+				}
+			: side;
+	return { ...card, left: light(card.left), right: light(card.right) };
+}
+
 function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 	if (poolIsBare(ctx)) return null;
 
@@ -923,7 +1107,7 @@ function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 	const fresh: TradeoffCardV3[] = [];
 	for (let i = 0; i < TRADEOFFS.length; i++) {
 		const card = TRADEOFFS[(rotate + i) % TRADEOFFS.length];
-		if (card === undefined || ctx.seen.has(card.id)) continue;
+		if (card === undefined || !askableForHomes(ctx, card)) continue;
 		if (asked.has(card.axis)) continue;
 		fresh.push(card);
 	}
@@ -931,7 +1115,7 @@ function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 	const pool =
 		fresh.length > 0
 			? fresh
-			: TRADEOFFS.filter((card) => !ctx.seen.has(card.id));
+			: TRADEOFFS.filter((card) => askableForHomes(ctx, card));
 	if (pool.length === 0) return null;
 
 	let best: TradeoffCardV3 | null = null;
@@ -1275,6 +1459,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		communityRanked: rankCommunities(pool.communities, score, seen, knows),
 		listingRanked: rankListings(pool, signals),
 		knows,
+		score,
 		loopedIds: [],
 		rotate0,
 	};
@@ -1285,6 +1470,15 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 
 	for (let i = 0; i < count; i++) {
 		const wanted = rotate0 + i;
+		// The build without homes asks about places at fixed positions.
+		if (input.listings === false && isQuestionPosition(wanted)) {
+			const question = pickPlaceQuestion(ctx, input.now);
+			if (question !== null) {
+				cards.push(question);
+				seen.add(question.id);
+				continue;
+			}
+		}
 		const picked = pickSlot(mix, wanted, cards, runLimit);
 		if (picked === null) continue;
 		const { slot, rotate } = picked;
