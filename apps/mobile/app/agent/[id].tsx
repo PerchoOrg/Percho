@@ -6,6 +6,7 @@
  * The finished film, its numbers and the share sheet join this page when
  * the first one is live; until then "live" is a state Percho sets.
  */
+import * as Haptics from "expo-haptics";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -26,8 +27,9 @@ import {
 	problem,
 	submitFilm,
 } from "../../lib/agent/api";
-import { SPOTLIGHT } from "../../lib/agent/words";
+import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
+import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -38,6 +40,7 @@ export default function SpotlightScreen() {
 		failed?: string;
 	}>();
 	const reload = useAgentStore((s) => s.load);
+	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -58,8 +61,21 @@ export default function SpotlightScreen() {
 			Alert.alert("Not yet", problem(r));
 			return;
 		}
+		// Show the answer at once, then read it back (owner, 2026-11-29: 「点击之后
+		// 没有反应」 — the only change used to be a badge's colour).
+		void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+		setFilm((f) =>
+			f
+				? {
+						...f,
+						status: "submitted",
+						missing: null,
+						line: { state: "checking", detail: "" },
+					}
+				: f,
+		);
 		load();
-		void reload();
+		if (userId) void reload(userId);
 	};
 
 	return (
@@ -100,6 +116,8 @@ export default function SpotlightScreen() {
 							{failed === "1" ? "it" : "them"} again.
 						</Text>
 					) : null}
+
+					<Steps film={film} />
 
 					<Text style={styles.head}>YOUR MATERIAL · {film.media.length}</Text>
 					<View style={styles.grid}>
@@ -159,10 +177,7 @@ export default function SpotlightScreen() {
 									<Text style={styles.ctaTxt}>{SPOTLIGHT.ask}</Text>
 								)}
 							</Pressable>
-							<Text style={styles.foot}>
-								Percho cuts the film from your material and the schools and
-								parks nearby, and watches it before buyers see it.
-							</Text>
+							<Text style={styles.foot}>{CONSENT}</Text>
 						</>
 					) : null}
 				</ScrollView>
@@ -171,8 +186,110 @@ export default function SpotlightScreen() {
 	);
 }
 
+/**
+ * What happens to a Spotlight, step by step, with where this one is (phase434).
+ * Fills the page with the thing the agent is waiting for instead of white
+ * space (owner, 2026-11-29: 「这个页面有大量空白 点击之后没有反应」).
+ */
+function Steps({ film }: { film: FilmDetail }) {
+	const usable = film.media.filter((m) => m.status !== "not_used");
+	const inside = usable.filter((m) => m.inCommunity).length;
+	const at =
+		film.status === "draft"
+			? 0
+			: film.status === "submitted"
+				? 1
+				: film.status === "live"
+					? 3
+					: -1;
+	const steps = [
+		{
+			title: "Your material",
+			line:
+				film.status === "draft" && film.missing
+					? film.missing
+					: `${usable.length} ${usable.length === 1 ? "item" : "items"}, ${inside} inside ${film.community.name}`,
+		},
+		{
+			title: "Percho makes the film",
+			line: "Your shots first, then the schools and parks nearby.",
+		},
+		{
+			title: "Percho watches it",
+			line: "Before any buyer sees it — usually within a day.",
+		},
+		{
+			title: "Live in the app",
+			line: "Buyers see it with your name, and your link opens it.",
+		},
+	];
+	if (film.status === "rejected") {
+		return (
+			<View style={styles.steps}>
+				<Text style={styles.stepTitle}>Not published</Text>
+				<Text style={styles.stepLine}>{film.line.detail}</Text>
+			</View>
+		);
+	}
+	return (
+		<View style={styles.steps}>
+			{steps.map((st, i) => {
+				const done =
+					i < at ||
+					(film.status === "draft" && i === 0 && !film.missing) ||
+					film.status === "live";
+				const now = i === at && !done;
+				return (
+					<View key={st.title} style={styles.step}>
+						<View
+							style={[styles.dot, done && styles.dotDone, now && styles.dotNow]}
+						>
+							{done ? <Text style={styles.dotTick}>✓</Text> : null}
+						</View>
+						<View style={styles.stepText}>
+							<Text
+								style={[styles.stepTitle, !done && !now && styles.stepLater]}
+							>
+								{st.title}
+							</Text>
+							<Text style={styles.stepLine}>{st.line}</Text>
+						</View>
+					</View>
+				);
+			})}
+		</View>
+	);
+}
+
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	steps: {
+		backgroundColor: colors.surface,
+		borderRadius: radii.tile,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		padding: 14,
+		gap: 14,
+		marginTop: 18,
+	},
+	step: { flexDirection: "row", gap: 12 },
+	dot: {
+		width: 22,
+		height: 22,
+		borderRadius: 11,
+		borderWidth: 1.5,
+		borderColor: colors.border,
+		alignItems: "center",
+		justifyContent: "center",
+		marginTop: 1,
+	},
+	dotDone: { backgroundColor: colors.pos, borderColor: colors.pos },
+	dotNow: { borderColor: colors.accent, borderWidth: 6 },
+	dotTick: { color: colors.onCard, fontSize: 12, fontWeight: "700" },
+	stepText: { flex: 1 },
+	stepTitle: { ...textStyles.headline, color: colors.ink },
+	stepLater: { color: colors.ink2 },
+	stepLine: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
 	bar: { height: 44, justifyContent: "center", paddingHorizontal: 20 },
 	back: { ...textStyles.headline, color: colors.accent },
 	center: {
@@ -199,9 +316,11 @@ const styles = StyleSheet.create({
 		marginBottom: 10,
 	},
 	grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+	// Four across, square: the material is a check that it all arrived, not
+	// the page's subject — the steps above are.
 	cell: {
-		width: "31.8%",
-		aspectRatio: 3 / 4,
+		width: "23.6%",
+		aspectRatio: 1,
 		borderRadius: 10,
 		overflow: "hidden",
 		backgroundColor: colors.surface2,

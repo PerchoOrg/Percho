@@ -177,6 +177,8 @@ export default function YouTab() {
 
 	const session = useAuthStore((s) => s.session);
 	const agentKnown = useAgentStore((s) => s.known);
+	const agentFor = useAgentStore((s) => s.userId);
+	const agentOwn = agentFor !== null && agentFor === session?.user.id;
 	const agent = useAgentStore((s) => s.agent);
 	const spotlights = useAgentStore((s) => s.films);
 	const loadAgent = useAgentStore((s) => s.load);
@@ -185,7 +187,7 @@ export default function YouTab() {
 	// server (Percho checks it, makes it live) while the app is elsewhere.
 	useFocusEffect(
 		useCallback(() => {
-			if (session) void loadAgent();
+			if (session) void loadAgent(session.user.id);
 			else clearAgent();
 		}, [session, loadAgent, clearAgent]),
 	);
@@ -283,50 +285,55 @@ export default function YouTab() {
 		>
 			<Text style={styles.title}>You</Text>
 
-			{/* An agent's Spotlights come first — see the header. */}
-			{session && agent ? (
+			{/* An agent's Spotlights come first — see the header. One white card,
+			    "New spotlight" its first row, so it reads as its own block and
+			    not as part of the dark persona card under it (owner, 2026-11-29:
+			    「spotlight和那个type应该分开」). */}
+			{session && agentOwn && agent ? (
 				<>
 					<Text style={[styles.sectionHead, styles.sectionHeadFirst]}>
 						{SPOTLIGHT.section}
 					</Text>
-					<Pressable
-						style={styles.newSpotlight}
-						onPress={() => router.push("/agent/new")}
-						accessibilityRole="button"
-					>
-						<Text style={styles.newSpotlightTxt}>＋ {SPOTLIGHT.create}</Text>
-					</Pressable>
-					{spotlights.map((f) => (
+					<View style={[styles.card, styles.spotCard]}>
 						<Pressable
-							key={f.id}
-							style={styles.spot}
-							onPress={() =>
-								router.push({ pathname: "/agent/[id]", params: { id: f.id } })
-							}
+							style={[styles.row, styles.rowFirst]}
+							onPress={() => router.push("/agent/new")}
 							accessibilityRole="button"
 						>
-							<View style={styles.spotThumb}>
-								{f.coverUrl ? (
-									<Image
-										source={{ uri: f.coverUrl }}
-										style={StyleSheet.absoluteFill}
-									/>
-								) : null}
-							</View>
-							<View style={styles.spotText}>
-								<Text style={styles.spotName} numberOfLines={1}>
-									{f.community.name}
-								</Text>
-								<View style={styles.spotBadge}>
-									<StateBadge state={f.line.state} />
-								</View>
-								<Text style={styles.rowSub} numberOfLines={2}>
-									{f.line.detail}
-								</Text>
-							</View>
-							<Text style={styles.chevron}>›</Text>
+							<Text style={styles.newSpotlightTxt}>＋ {SPOTLIGHT.create}</Text>
 						</Pressable>
-					))}
+						{spotlights.map((f) => (
+							<Pressable
+								key={f.id}
+								style={styles.spot}
+								onPress={() =>
+									router.push({ pathname: "/agent/[id]", params: { id: f.id } })
+								}
+								accessibilityRole="button"
+							>
+								<View style={styles.spotThumb}>
+									{f.coverUrl ? (
+										<Image
+											source={{ uri: f.coverUrl }}
+											style={StyleSheet.absoluteFill}
+										/>
+									) : null}
+								</View>
+								<View style={styles.spotText}>
+									<Text style={styles.spotName} numberOfLines={1}>
+										{f.community.name}
+									</Text>
+									<View style={styles.spotBadge}>
+										<StateBadge state={f.line.state} />
+									</View>
+									<Text style={styles.rowSub} numberOfLines={2}>
+										{f.line.detail}
+									</Text>
+								</View>
+								<Text style={styles.chevron}>›</Text>
+							</Pressable>
+						))}
+					</View>
 				</>
 			) : null}
 
@@ -477,7 +484,7 @@ export default function YouTab() {
 								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						) : null}
-						{agentKnown ? (
+						{agentOwn && agentKnown ? (
 							<Pressable
 								style={styles.row}
 								onPress={() => router.push("/agent/join")}
@@ -705,23 +712,16 @@ const styles = StyleSheet.create({
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
 	sectionHeadFirst: { marginTop: 8 },
-	newSpotlight: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.btn,
-		minHeight: 46,
-		alignItems: "center",
-		justifyContent: "center",
-		marginBottom: 8,
-	},
-	newSpotlightTxt: { ...textStyles.headline, color: colors.onCard },
+	// The gap under it is what keeps it apart from the persona card.
+	spotCard: { marginBottom: 26 },
+	newSpotlightTxt: { ...textStyles.headline, color: colors.accent },
 	spot: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 12,
-		backgroundColor: colors.surface,
-		borderRadius: radii.tile,
-		padding: 10,
-		marginBottom: 8,
+		paddingVertical: 10,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
 	},
 	spotThumb: {
 		width: 52,

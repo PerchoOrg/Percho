@@ -23,6 +23,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 01:40 UTC — phase434: Spotlight on the phone, round 1 — instant list, its own card, no extra pick page, a page that says what happens next
+
+**Objective**: owner's first full run on dev client 1.1.2 (22). phase433's debug lines showed the location fix works (10 of 10 St. Ives, one via the file's EXIF because the library returned `info=null`); his Spotlight `23116ba5` went in with 10 photos and was submitted. Then: 「进入you new spotlight 隔了一秒才出现 / spotlight和那个type应该分开 / 进入以后又让我选择照片 / make my spotlight这个页面有大量空白 点击之后没有反应可能在后台制作？」
+**Actions** (`apps/mobile`):
+- **A second's wait**: `state/agent.ts` persists the last answer (AsyncStorage, `percho-v3:agent:v1`) keyed by user id; the You tab draws it at once and refreshes behind it. Another account never sees it; `load(userId)` / `setAgent(userId, …)`.
+- **Apart from the type**: MY SPOTLIGHTS is now one white card — "＋ New spotlight" its first row in the accent, the films as rows under hairlines — with 26 pt before the dark YOUR PERCHO TYPE card. Before, the ink "New spotlight" button sat straight on the ink persona card and read as one block. Read as visual separation; a page of its own is the other reading, not built.
+- **Asked twice**: "New spotlight" opens the photo library on arrival; backing out of the library leaves. The page with the rights box is gone — the box is now a line, `CONSENT` in `lib/agent/words.ts`, under the place step and the Spotlight page's buttons ("By continuing you confirm…").
+- **Blank, no reaction**: the Spotlight page leads with four steps — Your material (count, how many inside, or what is missing) · Percho makes the film · Percho watches it · Live in the app — with done / current / later dots; tapping Make my spotlight gives a success haptic and moves the page to step 2 at once, then reads it back. The material grid is four across, square.
+**Verified**: mobile tsc, 1051 tests, biome, `expo export --platform ios`. **Not verified**: on the phone.
+**Still on**: the DEBUG box on the place step (dev builds only) — remove once he is done testing.
+
 ## 2026-11-29 01:00 UTC — phase433: Spotlight location — on-screen debug lines, and the file's own GPS as a fallback
 
 **Objective**: owner after phase432: 「还是不行 你在app里显示每个图的地址 然后debug」.
