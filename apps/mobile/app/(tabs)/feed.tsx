@@ -34,7 +34,14 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
-import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
+import {
+	Alert,
+	Image,
+	Pressable,
+	StyleSheet,
+	View,
+	useWindowDimensions,
+} from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -74,7 +81,7 @@ import {
 	type FeedPool,
 	RERANK_HOLD,
 	generateFeed,
-	rerankTail,
+	recomposeTail,
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
@@ -90,8 +97,14 @@ import {
 	placeWithin,
 	withoutSwipedAway,
 } from "../../lib/feed/place-deck";
+import { scoreContext, scoreSheet } from "../../lib/feed/place-score";
 import { FIRST_PAGE_SIZE, PREFETCH_DISTANCE } from "../../lib/feed/ratios";
 import { preferScope } from "../../lib/feed/scope";
+import {
+	INTEREST_WEIGHTS,
+	type InterestKind,
+	type SignalState,
+} from "../../lib/feed/signals";
 import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
@@ -117,6 +130,7 @@ import { releaseSplash } from "../../lib/splash-gate";
 import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
+import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { useTutorialStore } from "../../state/tutorial";
@@ -218,6 +232,9 @@ const DISLIKE_STAMP = <DislikeStamp />;
 /** How many of a deck's first stills are fetched before it is opened. */
 const DECK_STILLS_AHEAD = 2;
 
+/** Left sooner than this, a card was not looked at (`applySkip`). */
+const QUICK_SKIP_MS = 2000;
+
 /** Where each tab of a place's own bar goes. */
 const TAB_HREF = {
 	feed: "/(tabs)/feed",
@@ -274,6 +291,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	const recordView = useFeedSession((s) => s.recordView);
 	const hideForGood = useFeedSession((s) => s.hide);
 	const recordInterest = useFeedSession((s) => s.recordInterest);
+	const recordSkip = useFeedSession((s) => s.recordSkip);
 	const bringBack = useFeedSession((s) => s.bringBack);
 	const beginSession = useFeedSession((s) => s.beginSession);
 
@@ -574,6 +592,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			count: FIRST_PAGE_SIZE,
 			rotate: 0,
 			listings: LISTINGS_IN_APP,
+			priorities: usePriorityStore.getState().weights,
 		});
 		rotate.current = result.nextRotate;
 		setDeck(result.cards);
@@ -635,6 +654,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			count: FIRST_PAGE_SIZE,
 			rotate: rotate.current,
 			listings: LISTINGS_IN_APP,
+			priorities: usePriorityStore.getState().weights,
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
@@ -716,6 +736,49 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	);
 
 	/**
+	 * Deal the deck's unmounted tail again with the signals something the buyer
+	 * just did produced, so the NEXT cards follow it instead of waiting for the
+	 * next appended page (`recomposeTail`). It never touches the mounted window
+	 * — the card in front, its neighbours and some slack — and deals the tail
+	 * on the slots it already had, so the deck-key invariant and the mix both
+	 * hold.
+	 *
+	 * Until phase425 this only reordered what the deck already held, and only
+	 * after a verdict; a place the buyer had just shown interest in could sit a
+	 * page away.
+	 */
+	const redealTail = useCallback(
+		(fresh: SignalState) => {
+			// Not on a place's own page: its order is the place's. Nor the dev
+			// sampler's deck, which the composer did not deal.
+			if (inPlace || samplerEnabled()) return;
+			const from = activeIndexRef.current + 1 + RERANK_HOLD;
+			setDeck((d) =>
+				recomposeTail(d, from, {
+					stage,
+					signals: fresh,
+					pool: dealPool(),
+					seenIds: useFeedSession.getState().seenIds,
+					listings: LISTINGS_IN_APP,
+					priorities: usePriorityStore.getState().weights,
+					rotateEnd: rotate.current,
+				}),
+			);
+		},
+		[inPlace, stage, dealPool],
+	);
+
+	/**
+	 * What the buyer says matters, on the You tab: a change there re-deals the
+	 * tail when they come back, as a like would.
+	 */
+	const stated = usePriorityStore((s) => s.weights);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `stated` is the trigger; the re-deal reads the store itself
+	useEffect(() => {
+		redealTail(useFeedSession.getState().signals);
+	}, [stated, redealTail]);
+
+	/**
 	 * A VERDICT on a card: the heart ("right") or the thumbs-down ("left").
 	 *
 	 * Until phase414 this ran on every swipe. What it does is unchanged — the
@@ -748,38 +811,35 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					? recordSwipe(card, "right", at, engagement)
 					: hideForGood(card, at, engagement);
 
-			/*
-			 * Re-rank the deck's unseen tail with the signals this verdict just
-			 * produced, so the NEXT cards follow it instead of waiting for the next
-			 * appended page. `rerankTail` never touches the mounted window (the
-			 * card in front, its neighbours and some slack) and reorders each kind
-			 * only among its own slots, so the deck-key invariant and the mix
-			 * rhythm both hold by construction.
-			 */
-			// Not on a place's own page: its order is the place's.
-			if (!inPlace) {
-				setDeck((d) =>
-					rerankTail(d, index + 1 + RERANK_HOLD, fresh, poolRef.current),
-				);
-			}
+			redealTail(fresh);
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, hideForGood, inPlace],
+		[enqueue, takeSeq, stage, sessionN, recordSwipe, hideForGood, redealTail],
 	);
 
 	/**
 	 * Interest short of a like (`applyInterest`): the film watched through, the
-	 * card's Explore page or one of its figures opened, its own deck entered.
-	 * Once per card per visit, so a buyer going in and out of a page is not
-	 * counted as liking it more each time.
+	 * card's Explore page, one of its figures or its map opened, its own deck
+	 * entered, the place shared. Each once per card per visit, so a buyer going
+	 * in and out of a page is not counted as liking it more each time.
 	 */
 	const interested = useRef(new Set<string>());
 	const noteInterest = useCallback(
-		(card: FeedCardV3) => {
-			if (interested.current.has(card.id)) return;
-			interested.current.add(card.id);
-			recordInterest(card);
+		(card: FeedCardV3, kind: InterestKind) => {
+			const key = `${card.id}:${kind}`;
+			if (interested.current.has(key)) return;
+			interested.current.add(key);
+			redealTail(recordInterest(card, INTEREST_WEIGHTS[kind]));
 		},
-		[recordInterest],
+		[recordInterest, redealTail],
+	);
+
+	/** Share a card's place; a share that goes through is interest in it. */
+	const shareCard = useCallback(
+		(card: FeedCardV3) => {
+			const target = shareTargetForCard(card);
+			if (target) openShareSheet(target, () => noteInterest(card, "share"));
+		},
+		[noteInterest],
 	);
 
 	/** The page turned, by a swipe or by `pager`. `card` was in front. */
@@ -787,10 +847,26 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		(step: PageStep, card: FeedCardV3) => {
 			// Going on from a card is having seen it. Nothing more: a swipe is not
 			// a verdict (phase414), and going back says nothing at all.
-			if (step === 1) recordView(card);
+			if (step === 1) {
+				// Unless the card was left almost at once, the first time it came
+				// up, with nothing done to it: that is a small "not this"
+				// (`applySkip`). On a place's own page the buyer is leafing
+				// through what they asked for, and it says nothing.
+				const untouched =
+					!useFeedSession.getState().seenIds.includes(card.id) &&
+					![...interested.current].some((k) => k.startsWith(`${card.id}:`));
+				if (
+					!inPlace &&
+					untouched &&
+					Date.now() - shownAt.current < QUICK_SKIP_MS
+				) {
+					recordSkip(card);
+				}
+				recordView(card);
+			}
 			setActiveIndex(activeIndex + step);
 		},
-		[activeIndex, recordView],
+		[activeIndex, recordView, recordSkip, inPlace],
 	);
 
 	/** Turns the page, or takes the card in front out, for a control (`SwipeStack`). */
@@ -906,7 +982,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 
 	const emitGesture = useCallback(
 		(type: "explore_tap" | "datapoint_tap", card: FeedCardV3) => {
-			noteInterest(card);
+			noteInterest(card, type === "explore_tap" ? "explore" : "figure");
 			enqueue(
 				buildGestureEvent({
 					seq: takeSeq(),
@@ -945,9 +1021,8 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			const isTop = args.role === "top";
 			// The corner's share (phase335, owner: "feed卡右上角分享按键") — a
 			// community, or a city with a page; no cell on any other card.
-			const shareTarget = shareTargetForCard(card);
-			const share = shareTarget
-				? { onShare: () => openShareSheet(shareTarget) }
+			const share = shareTargetForCard(card)
+				? { onShare: () => shareCard(card) }
 				: {};
 			switch (card.kind) {
 				case "area": {
@@ -974,7 +1049,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 								{...deckOf(card)}
 								{...share}
 								onHide={() => hideCard(card)}
-								onWatched={() => noteInterest(card)}
+								onWatched={() => noteInterest(card, "watched")}
 							/>
 						);
 					}
@@ -1009,7 +1084,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							}}
 							{...share}
 							onHide={() => hideCard(card)}
-							onWatched={() => noteInterest(card)}
+							onWatched={() => noteInterest(card, "watched")}
 						/>
 					);
 				}
@@ -1026,7 +1101,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							{...deckOf(card)}
 							{...share}
 							onHide={() => hideCard(card)}
-							onWatched={() => noteInterest(card)}
+							onWatched={() => noteInterest(card, "watched")}
 							/*
 							 * "Why people love it →" now has a destination (owner,
 							 * 2026-08-02: 「最后还有why people love it的跳转button」).
@@ -1067,6 +1142,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			deckOf,
 			hideCard,
 			noteInterest,
+			shareCard,
 		],
 	);
 
@@ -1136,8 +1212,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			}
 			if (target === SHARE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
-				const shareTarget = top ? shareTargetForCard(top) : null;
-				if (shareTarget) openShareSheet(shareTarget);
+				if (top) shareCard(top);
 				return;
 			}
 			if (target === DECK_TAP_TARGET) {
@@ -1146,7 +1221,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				const around = poolAround(poolRef.current, top, testHomesRef.current);
 				const place = placeWithin(top, around);
 				if (place) {
-					noteInterest(top);
+					noteInterest(top, "deck");
 					openPlace(place, around);
 				}
 				return;
@@ -1181,6 +1256,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			bringBack,
 			hideCard,
 			noteInterest,
+			shareCard,
 		],
 	);
 
@@ -1225,7 +1301,31 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				 * block — the card and the block sit low on the page (owner,
 				 * 2026-11-24: "card下方空隙多了 整体向下", then "整体向上再一点点").
 				 */}
-				<View style={styles.room} />
+				{__DEV__ ? (
+					// A development bundle only: hold the empty room above the card
+					// to read the ranking — each card from here on, its score and
+					// the parts it is made of (`place-score.ts`).
+					<Pressable
+						style={styles.room}
+						delayLongPress={600}
+						onLongPress={() =>
+							Alert.alert(
+								"Scores from this card on",
+								scoreSheet(
+									deck,
+									activeIndex,
+									scoreContext(
+										signals,
+										dealPool(),
+										usePriorityStore.getState().weights,
+									),
+								),
+							)
+						}
+					/>
+				) : (
+					<View style={styles.room} />
+				)}
 				{/*
 				 * The place block (phase378; above the card since phase379; set down
 				 * on it in phase380): where the place is, Map, and three figures the
@@ -1254,7 +1354,8 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							// that community or home on map, not just the county area") —
 							// the city unit only for a card that carries no coordinates.
 							mapPoint !== null
-								? () =>
+								? () => {
+										if (topCard) noteInterest(topCard, "map");
 										router.navigate({
 											pathname: "/(tabs)/search",
 											params: {
@@ -1262,13 +1363,16 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 												focusLng: String(mapPoint.lng),
 												focusKind: mapPoint.kind,
 											},
-										})
+										});
+									}
 								: mapUnitId !== null
-									? () =>
+									? () => {
+											if (topCard) noteInterest(topCard, "map");
 											router.navigate({
 												pathname: "/(tabs)/search",
 												params: { focus: mapUnitId },
-											})
+											});
+										}
 									: undefined
 						}
 						onOpenCell={

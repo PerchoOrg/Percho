@@ -213,10 +213,10 @@ td.neg{font-weight:600;color:var(--clay);white-space:nowrap}
 <tr><td colspan="4"><b>做出来的</b></td></tr>
 <tr><td>点喜欢</td><td class="n">+3</td><td>它的城市、价位、特点，以及下一层的内容</td><td>只算城市</td></tr>
 <tr><td>分享、加进对比</td><td class="n">+2</td><td>同上</td><td>不算</td></tr>
-<tr><td>点进 Explore、点 Communities ›、点 Map、点卡片上的数字</td><td class="n">+1.5</td><td>同上；点的是哪个数字还说明他在意哪一项</td><td>不算</td></tr>
-<tr><td>点不喜欢</td><td class="neg">−3</td><td>这一张永远不再出现；城市和特点减分，但<b>只算一半</b></td><td>只隐藏这一张</td></tr>
+<tr><td>点进 Explore、点 Communities ›、点 Map、点卡片上的数字</td><td class="n">+1.5</td><td>同上；点的是哪个数字还说明他在意哪一项</td><td>只给城市加半个喜欢（Map 不算）</td></tr>
+<tr><td>点不喜欢</td><td class="neg">−3</td><td>这一张永远不再出现；城市和特点减分，但<b>只算一半</b></td><td>隐藏这一张，城市按整个扣</td></tr>
 <tr><td colspan="4"><b>看出来的</b>——最弱，单独一次几乎不算数</td></tr>
-<tr><td>看完片子的四分之三以上，或者重看</td><td class="n">+1</td><td>城市、价位、特点</td><td>不算</td></tr>
+<tr><td>看完片子的四分之三以上，或者重看</td><td class="n">+1</td><td>城市、价位、特点</td><td>只给城市加半个喜欢</td></tr>
 <tr><td>城市片里跳到某一章（比如 Schools）</td><td class="n">+0.5</td><td>他在意的是哪一项</td><td>不算</td></tr>
 <tr><td>2 秒内划走</td><td class="neg">−0.5</td><td>城市、特点</td><td>不算</td></tr>
 <tr><td>正常划过</td><td class="n">0</td><td>什么都不改——你说过“滑走不一定不喜欢”</td><td>一样</td></tr>
@@ -228,7 +228,7 @@ td.neg{font-weight:600;color:var(--clay);white-space:nowrap}
 <li><b>旧的会淡。</b>买房是几个月的事，想法会变。两个月前的喜欢分量减半；当天的动作分量加倍。</li>
 <li><b>每一项都有上限。</b>喜欢十个 Suwanee 的社区，Suwanee 也只能加到满分，不会把别的城市全挤出去。</li>
 </ul>
-<div class="box"><p><b>更正上一条回复：</b>我说“浏览时长在排序里没有用”，不准确。现在的代码会用时长放大或缩小一次喜欢／不喜欢对所在城市的分量（0.5 到 2 倍）。但“看了很久却什么都没点”确实不算数，这是这次要补的。</p></div>
+<div class="box"><p><b>更正（11 月 28 日两次）：</b>“现在”这一列我最初写错了两处。一，浏览时长不是没用：它会放大或缩小一次喜欢／不喜欢对所在城市的分量（0.5 到 2 倍）。二，看完片子、点进 Explore、点数字、点 Communities › 也不是不算：11 月 28 日上午那次改动之后，它们各给所在城市加半个喜欢。上表已经改对。真正没有的是：这些动作都只看“城市”，不看价位和特点；Map 和分享完全不算。</p></div>
 </section>
 
 <section id="s6">
@@ -253,8 +253,8 @@ td.neg{font-weight:600;color:var(--clay);white-space:nowrap}
 <p>买家感觉不到“组”，他看到的是一条不断的流。背后是这样：</p>
 <ul>
 <li><b>一次取 12 张</b>，看到还剩 5 张时取下一批。和现在一样。</li>
-<li><b>眼前这张后面的 2 张定死</b>，因为视频已经在预加载。</li>
-<li><b>第 3 张开始，每有一个信号就重排一次。</b>所以点了喜欢，再划两三张就能看到变化。这是让人觉得“它懂我”的关键，等一整批刷完才变就太慢了。</li>
+<li><b>眼前这张后面的 3 张定死</b>：两张的视频已经在预加载，再留一张给划得快的时候。（这里原来写 2 张，以代码里的 3 张为准。）</li>
+<li><b>第 4 张开始，每有一个信号就从全部片子里重新发一次。</b>所以点了喜欢，再划三四张就能看到变化。这是让人觉得“它懂我”的关键，等一整批刷完才变就太慢了。</li>
 <li><b>12 张的配比是 7 + 3 + 2：</b>7 张分数最高的；3 张“相近”——价位和特点合适，但在他还没表过态的城市；2 张“探索”——他完全没看过的城市或价位。</li>
 <li><b>刚来的时候探索多一张</b>（6 + 3 + 3），了解够了再降到 2 张。</li>
 <li><b>同一个城市最多连着 2 张</b>，一批里最多 5 张；而且同一个城市每多放一张，下一张的分数打八五折——所以喜欢了两个城市，两个都会出现，不会被分高的那个占满。</li>
@@ -351,7 +351,7 @@ td.neg{font-weight:600;color:var(--clay);white-space:nowrap}
 <h2><i>十一</i>分三步建</h2>
 <table>
 <tr><th>步</th><th>做什么</th><th>你在手机上看到什么</th><th>什么时候</th></tr>
-<tr><td><b>第一步</b></td><td>补上不算数的信号（时长、点进去、分享）；新的打分表；7 + 3 + 2 的配比；社区问题卡回到流里；测试版里长按卡片能看到这张的分数和每一项</td><td>点喜欢之后两三张内出现同城市、同价位的；偶尔一张问题卡；片子少，变化不会很大</td><td>现在就能做，不依赖房源</td></tr>
+<tr><td><b>第一步</b></td><td>补上不算数的信号（时长、点进去、分享）；新的打分表；7 + 3 + 2 的配比；社区问题卡回到流里；测试版里按住卡片上方的空白，能看到后面每张卡的分数和每一项</td><td>点喜欢之后三四张内出现同城市、同价位的；偶尔一张问题卡；片子少，变化不会很大</td><td><b>11 月 28 日已做完，问题卡除外</b>（等你看完问题卡的 demo）</td></tr>
 <tr><td><b>第二步</b></td><td>排序搬到服务器，每批从全部片子里挑；刷完了有结束的一句话</td><td>看不出区别——这一步是为一万个片子铺路</td><td>房源上线之前</td></tr>
 <tr><td><b>第三步</b></td><td>“喜欢这个的人还喜欢”；片子的看完率进分数；按日志调那张加分表</td><td>推荐里出现你没表过态、但和你口味相近的人喜欢的地方</td><td>大约有一千个各自喜欢过 5 个以上地方的买家之后。现在开了只会是噪音</td></tr>
 </table>
@@ -565,7 +565,7 @@ function nextQuestion(){
 
 function refill(reorder){
   const before=new Map(S.queue.map((x,i)=>[x.p?x.p.id:'q'+x.q.id,i]));
-  const keep=reorder?S.queue.slice(0,3):S.queue.slice();
+  const keep=reorder?S.queue.slice(0,4):S.queue.slice();
   const need=13-keep.length;
   let add=need>0?compose(need,keep):[];
   S.queue=keep.concat(add);
@@ -575,7 +575,7 @@ function refill(reorder){
     if(q){S.queue.splice(Math.min(3,S.queue.length),0,{q,slot:'ask'});S.queue=S.queue.slice(0,13)}
   }
   S.moved=new Set();
-  if(reorder)S.queue.forEach((x,i)=>{const id=x.p?x.p.id:'q'+x.q.id;const was=before.get(id);if(i>=3&&(was===undefined||was-i>=2))S.moved.add(id)});
+  if(reorder)S.queue.forEach((x,i)=>{const id=x.p?x.p.id:'q'+x.q.id;const was=before.get(id);if(i>=4&&(was===undefined||was-i>=2))S.moved.add(id)});
 }
 
 function learn(p,w){
@@ -610,7 +610,7 @@ function advance(msg,reorder){
   if(cur.p){S.seen.add(cur.p.id);const c=cell(cur.p);S.shown[c]=(S.shown[c]||0)+1}
   S.sinceQ++;S.exploreUsed=false;
   refill(reorder);
-  S.log=msg+(reorder&&S.moved.size?' 第 3 张起重排，'+S.moved.size+' 张挤了上来（黄色）。':'');
+  S.log=msg+(reorder&&S.moved.size?' 第 4 张起重排，'+S.moved.size+' 张挤了上来（黄色）。':'');
   render();
 }
 function answer(side){
@@ -664,7 +664,7 @@ function render(){
   $('log').innerHTML=S.log;
   // the queue
   const rows=S.queue.slice(1,13).map((x,i)=>{
-    const lock=i<2,id=x.p?x.p.id:'q'+x.q.id,up=S.moved.has(id);
+    const lock=i<3,id=x.p?x.p.id:'q'+x.q.id,up=S.moved.has(id);
     if(x.q)return '<div class="q-row'+(up?' up':'')+'"><span class="i">'+(i+1)+'</span><span class="s ask">问题</span><span class="t"><b>'+esc(x.q.q)+'</b><span>'+esc(x.q.l)+' · '+esc(x.q.r)+'</span></span><span class="mv">'+(up?'↑':'')+'</span><span class="bar"></span><span class="pos"></span></div>';
     const p=x.p;const s=S.n?score(p):0;const slot=lock?'lock':x.slot;
     const label={lock:'定好',fit:'匹配',near:'相近',exp:'探索'}[slot];

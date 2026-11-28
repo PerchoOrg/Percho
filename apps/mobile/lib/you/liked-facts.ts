@@ -37,7 +37,19 @@ export interface LikedFacts {
 const WHERE_MAX = 2;
 
 /** School letters, best first — the scale the cards print (none below B−). */
-const GRADES = ["A+", "A", "A−", "B+", "B", "B−", "C+", "C", "C−", "D", "F"];
+export const GRADES = [
+	"A+",
+	"A",
+	"A−",
+	"B+",
+	"B",
+	"B−",
+	"C+",
+	"C",
+	"C−",
+	"D",
+	"F",
+];
 
 /** "$1.4M" → 1400000, "$640K" → 640000; null for anything else. */
 export function dollars(value: string): number | null {
@@ -49,7 +61,7 @@ export function dollars(value: string): number | null {
 }
 
 /** "16 min" → 16; null for anything else. */
-function minutes(value: string): number | null {
+export function minutes(value: string): number | null {
 	const m = /^(\d+)\s*min$/.exec(value.trim());
 	return m ? Number(m[1]) : null;
 }

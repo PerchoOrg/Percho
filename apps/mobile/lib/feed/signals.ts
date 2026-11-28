@@ -89,6 +89,24 @@ export interface SignalState {
 	 * which reads as "no scope picked" — the correct default.
 	 */
 	scope?: { unitId: string; name: string };
+	/**
+	 * Cities hearted on their OWN card (phase425), by unit id. `geo` cannot say
+	 * this: a city's tally also rises with every one of its communities liked.
+	 * The ranking lifts a liked city's neighbourhoods as the next step down
+	 * (`place-score.ts`). Optional: older state rehydrates without it.
+	 */
+	likedAreaIds?: readonly string[];
+	/**
+	 * What looking into a card was worth, by card id (phase425): the sum of
+	 * `INTEREST_WEIGHTS` for what the buyer did with it, less `SKIP_WEIGHT` if
+	 * they left it at once. Held between `INTEREST_FLOOR` and 1 — looking is
+	 * never worth more than a like.
+	 *
+	 * A FACT keyed by card, like `answers`: the place's price and character
+	 * are read at ranking time, so nothing here goes stale. Optional: older
+	 * state rehydrates without it.
+	 */
+	interest?: Readonly<Record<string, number>>;
 }
 
 export const EMPTY_SIGNALS: SignalState = {
@@ -219,9 +237,11 @@ export function applySwipe(
 			// Soft ordering: a left swipe downweights the unit, it never removes
 			// it from the pool. Hard filtering under a swipe rhythm produces an
 			// empty feed.
+			const liked = withoutId(next.likedAreaIds ?? [], card.unit.id);
 			next = {
 				...next,
 				geo: addGeo(next.geo, card.unit.id, card.unit.level, verdict, weight),
+				likedAreaIds: verdict === "right" ? [...liked, card.unit.id] : liked,
 			};
 			break;
 		}
@@ -327,29 +347,87 @@ export function applySwipe(
 export const INTEREST_WEIGHT = 0.5;
 
 /**
+ * What each way of looking into a card is worth, a like being 1 (phase425).
+ *
+ * Sharing a place is the strongest thing short of the heart. Opening its
+ * page, one of its figures, its own deck or its map is half a like, as
+ * phase414 set it. Watching the film through is the weakest: it is the one a
+ * buyer can do by putting the phone down.
+ */
+export const INTEREST_WEIGHTS = {
+	share: 2 / 3,
+	explore: INTEREST_WEIGHT,
+	figure: INTEREST_WEIGHT,
+	deck: INTEREST_WEIGHT,
+	map: INTEREST_WEIGHT,
+	watched: 1 / 3,
+} as const;
+
+export type InterestKind = keyof typeof INTEREST_WEIGHTS;
+
+/** Leaving a card within two seconds: a sixth of a like, against. */
+export const SKIP_WEIGHT = 1 / 6;
+const INTEREST_FLOOR = -0.5;
+
+function cardUnit(card: FeedCardV3): { id: string; level: GeoLevel } | null {
+	return card.kind === "area"
+		? { id: card.unit.id, level: card.unit.level }
+		: (card.kind === "community" || card.kind === "listing") && card.geoUnitId
+			? { id: card.geoUnitId, level: "city" as const }
+			: null;
+}
+
+function addInterest(
+	interest: Readonly<Record<string, number>> | undefined,
+	cardId: string,
+	delta: number,
+): Record<string, number> {
+	const now = (interest?.[cardId] ?? 0) + delta;
+	return { ...interest, [cardId]: Math.max(INTEREST_FLOOR, Math.min(1, now)) };
+}
+
+/**
  * Interest short of a like (phase414): the buyer watched a film to its end,
  * opened the card's Explore page, or went into the place's own deck.
  *
  * Since phase414 a swipe only turns the page, so the heart and the thumbs-down are
  * the only verdicts — and a buyer taps those far less often than they used to
  * swipe. Without this the ranking would hear almost nothing. It credits the
- * card's PLACE only: the liked lists stay what the buyer said with the heart,
- * and nothing here counts as a swipe (`swipesInStage`, the fatigue streaks).
+ * card's PLACE, and since phase425 the card itself (`interest`), so that the
+ * place's price and character count as well as its city. The liked lists stay
+ * what the buyer said with the heart, and nothing here counts as a swipe
+ * (`swipesInStage`, the fatigue streaks).
  */
 export function applyInterest(
 	signals: SignalState,
 	card: FeedCardV3,
+	weight: number = INTEREST_WEIGHT,
 ): SignalState {
-	const unit =
-		card.kind === "area"
-			? { id: card.unit.id, level: card.unit.level }
-			: (card.kind === "community" || card.kind === "listing") && card.geoUnitId
-				? { id: card.geoUnitId, level: "city" as const }
-				: null;
-	if (unit === null) return signals;
+	if (card.kind === "tradeoff") return signals;
+	const unit = cardUnit(card);
 	return {
 		...signals,
-		geo: addGeo(signals.geo, unit.id, unit.level, "right", INTEREST_WEIGHT),
+		...(unit
+			? { geo: addGeo(signals.geo, unit.id, unit.level, "right", weight) }
+			: {}),
+		interest: addInterest(signals.interest, card.id, weight),
+	};
+}
+
+/**
+ * The buyer left a card almost as soon as it came up (phase425). The weakest
+ * signal there is, and a negative one, so it is small: six of these weigh
+ * what one like does, and the ranking halves it again (`place-score.ts`).
+ */
+export function applySkip(signals: SignalState, card: FeedCardV3): SignalState {
+	if (card.kind === "tradeoff") return signals;
+	const unit = cardUnit(card);
+	return {
+		...signals,
+		...(unit
+			? { geo: addGeo(signals.geo, unit.id, unit.level, "left", SKIP_WEIGHT) }
+			: {}),
+		interest: addInterest(signals.interest, card.id, -SKIP_WEIGHT),
 	};
 }
 
@@ -420,6 +498,11 @@ export function revertSwipe(
 			...next,
 			likedListingIds: withoutId(next.likedListingIds, card.id),
 		};
+	} else if (card.geoUnitId !== undefined && next.likedAreaIds) {
+		next = {
+			...next,
+			likedAreaIds: withoutId(next.likedAreaIds, card.geoUnitId),
+		};
 	}
 
 	if (card.geoUnitId !== undefined) {
@@ -472,6 +555,13 @@ export function applyRecorded(
 		next = {
 			...next,
 			likedListingIds: swipe.verdict === "right" ? [...liked, swipe.id] : liked,
+		};
+	} else if (swipe.geoUnitId !== undefined) {
+		const liked = withoutId(next.likedAreaIds ?? [], swipe.geoUnitId);
+		next = {
+			...next,
+			likedAreaIds:
+				swipe.verdict === "right" ? [...liked, swipe.geoUnitId] : liked,
 		};
 	}
 

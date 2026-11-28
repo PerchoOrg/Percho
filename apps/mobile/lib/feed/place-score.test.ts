@@ -1,0 +1,493 @@
+/**
+ * The place score and the order a deck reads it in (phase425). The fixtures
+ * are the figures real cards print, so a rule that reads a card wrongly fails
+ * here rather than on a phone.
+ */
+import { defaultWeights } from "@percho/shared/priorities";
+import { describe, expect, it } from "vitest";
+import type { CommunityCardV3 } from "./card-types";
+import { generateFeed, recomposeTail } from "./generate-feed";
+import type { GeoUnit } from "./geo-unit";
+import {
+	type Ranked,
+	SCORE_WEIGHTS,
+	areaFeatures,
+	communityFeatures,
+	explainScore,
+	hasStatedForFeed,
+	interleave,
+	scoreContext,
+	scorePlace,
+	spread,
+	tasteOf,
+} from "./place-score";
+import {
+	EMPTY_SIGNALS,
+	INTEREST_WEIGHTS,
+	type SignalState,
+	applyInterest,
+	applySkip,
+	applySwipe,
+} from "./signals";
+
+function city(
+	slug: string,
+	lat: number,
+	lng: number,
+	median: string,
+	grade: string,
+	downtown: number,
+): GeoUnit {
+	return {
+		id: `city:${slug}`,
+		level: "city",
+		name: slug,
+		state: "GA",
+		centroid: { lat, lng },
+		videoUrl: `https://films/${slug}.m3u8`,
+		citySlug: slug,
+		communityCount: 10,
+		sampleCommunityNames: [],
+		stats: {},
+		glance: {
+			place: { lead: slug },
+			cells: [
+				{ value: median, label: "median home value", topic: "cost" },
+				{ value: grade, label: "school grade", topic: "schools" },
+				{
+					value: `${downtown} min`,
+					label: "drive to downtown",
+					topic: "convenience",
+				},
+			],
+		},
+	};
+}
+
+const ALPHARETTA = city("alpharetta", 34.085, -84.269, "$649K", "A+", 55);
+const JOHNS_CREEK = city("johns-creek", 34.039, -84.196, "$629K", "A+", 62);
+const CUMMING = city("cumming", 34.212, -84.148, "$550K", "A", 68);
+const BUFORD = city("buford", 34.098, -83.969, "$369K", "A−", 69);
+const UNITS = [ALPHARETTA, JOHNS_CREEK, CUMMING, BUFORD];
+
+function place(
+	id: string,
+	unit: GeoUnit,
+	price: string,
+	grade: string,
+	highway: number,
+	dims: readonly string[] = [],
+	priceLabel = "est. home value",
+): CommunityCardV3 {
+	return {
+		kind: "community",
+		id,
+		slug: id,
+		name: id,
+		city: unit.name,
+		state: "GA",
+		heroUrl: `hero-${id}`,
+		videoUrl: `https://films/${id}.m3u8`,
+		geoUnitId: unit.id,
+		lat: unit.centroid.lat,
+		lng: unit.centroid.lng,
+		dims: dims as CommunityCardV3["dims"] & readonly string[],
+		glance: {
+			place: { lead: unit.name },
+			cells: [
+				{ value: price, label: priceLabel, topic: "cost" },
+				{ value: grade, label: "school grade", topic: "schools" },
+				{ value: `${highway} min`, label: "to GA-400", topic: "convenience" },
+			],
+		},
+	} as CommunityCardV3;
+}
+
+const windward = place("windward", ALPHARETTA, "$910K", "A+", 3, [
+	"family",
+	"quiet",
+	"walkable",
+]);
+const whiteColumns = place("white-columns", ALPHARETTA, "$1.4M", "A+", 20, [
+	"family",
+	"quiet",
+	"outdoors",
+]);
+const ashley = place("ashley-crossing", ALPHARETTA, "$620K", "B+", 9, [
+	"hip",
+	"outdoors",
+	"walkable",
+]);
+const medlock = place("medlock-bridge", JOHNS_CREEK, "$890K", "A+", 15, [
+	"family",
+	"schools",
+	"move_in",
+]);
+const wards = place(
+	"wards-crossing",
+	JOHNS_CREEK,
+	"$675K",
+	"A+",
+	11,
+	[],
+	"new homes from",
+);
+const windermere = place("windermere", CUMMING, "$810K", "A+", 13, [
+	"family",
+	"quiet",
+	"walkable",
+]);
+const sawnee = place("sawnee-village", CUMMING, "$670K", "B+", 4);
+const hedgerows = place("hedgerows", BUFORD, "$800K", "A", 6, [
+	"family",
+	"quiet",
+	"move_in",
+]);
+const arbors = place("arbors", BUFORD, "$525K", "A−", 12, [], "new homes from");
+const PLACES = [
+	windward,
+	whiteColumns,
+	ashley,
+	medlock,
+	wards,
+	windermere,
+	sawnee,
+	hedgerows,
+	arbors,
+];
+const POOL = { communities: PLACES, geoUnits: UNITS, listings: [] };
+
+const like = (s: SignalState, card: CommunityCardV3) =>
+	applySwipe(s, card, "right");
+const total = (
+	card: CommunityCardV3,
+	signals: SignalState,
+	priorities = defaultWeights(),
+) =>
+	scorePlace(
+		communityFeatures(card),
+		card.dims ?? [],
+		scoreContext(signals, POOL, priorities),
+	);
+
+describe("communityFeatures — a card's figures, as numbers", () => {
+	it("reads the price, the grade and the minutes the card prints", () => {
+		expect(communityFeatures(windward)).toMatchObject({
+			price: 910_000,
+			grade: 0,
+			minutes: 3,
+			unitId: "city:alpharetta",
+		});
+		expect(communityFeatures(whiteColumns).price).toBe(1_400_000);
+	});
+
+	it("leaves out the dims that describe people or a school", () => {
+		expect(communityFeatures(windward).tags).toEqual(["quiet", "walkable"]);
+		expect(communityFeatures(medlock).tags).toEqual(["move_in"]);
+	});
+
+	it("knows a new-build community by its price line", () => {
+		expect(communityFeatures(wards).tags).toEqual(["new_build"]);
+	});
+
+	it("reads a city film's own figures", () => {
+		expect(areaFeatures(ALPHARETTA)).toMatchObject({
+			id: "area-city:alpharetta",
+			price: 649_000,
+			minutes: 55,
+			tags: [],
+		});
+	});
+});
+
+describe("tasteOf — what the liked places have in common", () => {
+	it("is empty for a buyer who has done nothing", () => {
+		const t = tasteOf(EMPTY_SIGNALS, PLACES);
+		expect(t.price).toBeUndefined();
+		expect(t.tags).toEqual({});
+	});
+
+	it("puts the price between the places liked", () => {
+		const t = tasteOf(like(like(EMPTY_SIGNALS, windward), windermere), PLACES);
+		expect(Math.exp(t.price?.centre ?? 0)).toBeGreaterThan(810_000);
+		expect(Math.exp(t.price?.centre ?? 0)).toBeLessThan(910_000);
+		expect(t.price?.weight).toBe(2);
+		expect(t.tags).toEqual({ quiet: 2, walkable: 2 });
+	});
+
+	it("lets a turned-down place count against its character, never its price", () => {
+		const t = tasteOf(applySwipe(EMPTY_SIGNALS, ashley, "left"), PLACES);
+		expect(t.price).toBeUndefined();
+		expect(t.tags).toEqual({ hip: -0.5, outdoors: -0.5, walkable: -0.5 });
+	});
+
+	it("counts a place looked into for what the look was worth", () => {
+		const t = tasteOf(
+			applyInterest(EMPTY_SIGNALS, windward, INTEREST_WEIGHTS.explore),
+			PLACES,
+		);
+		expect(t.price?.weight).toBe(0.5);
+		expect(t.tags.quiet).toBe(0.5);
+	});
+});
+
+describe("scorePlace", () => {
+	it("says nothing about anything for a buyer who has done nothing", () => {
+		for (const card of PLACES) expect(total(card, EMPTY_SIGNALS).total).toBe(0);
+	});
+
+	it("lifts the liked city, the liked price and the liked character", () => {
+		const s = like(like(EMPTY_SIGNALS, windward), windermere);
+		// Same city as a like, far in price.
+		const far = total(whiteColumns, s);
+		expect(far.parts.place).toBeGreaterThan(0);
+		expect(far.parts.price).toBeLessThan(far.parts.place);
+		// Another city, the liked price, the liked character.
+		const twin = total(hedgerows, s);
+		expect(twin.parts.price).toBeCloseTo(SCORE_WEIGHTS.price);
+		expect(twin.parts.tags).toBeGreaterThan(0);
+		// Neither.
+		expect(total(arbors, s).total).toBeLessThan(twin.total);
+	});
+
+	it("gives a city next to a liked one some of its lift, and a far one none", () => {
+		const s = like(EMPTY_SIGNALS, windward);
+		const near = total(medlock, s).parts.place;
+		expect(near).toBeGreaterThan(0);
+		expect(near).toBeLessThan(total(whiteColumns, s).parts.place);
+		expect(total(hedgerows, s).parts.place).toBe(0);
+	});
+
+	it("counts a thumbs-down half: two of them undo one like in a city", () => {
+		let s = like(EMPTY_SIGNALS, windward);
+		s = applySwipe(s, whiteColumns, "left");
+		expect(total(ashley, s).parts.place).toBeGreaterThan(0);
+		s = applySwipe(s, ashley, "left");
+		expect(total(windward, s).parts.place).toBe(0);
+	});
+
+	it("does not sink a city for one quick skip", () => {
+		const s = applySkip(like(EMPTY_SIGNALS, windward), whiteColumns);
+		expect(total(ashley, s).parts.place).toBeGreaterThan(0);
+	});
+
+	it("ranks on school grade only when the buyer raised Schools", () => {
+		const s = like(EMPTY_SIGNALS, windward);
+		expect(total(sawnee, s).parts.stated).toBe(0);
+		expect(hasStatedForFeed(scoreContext(s, POOL, defaultWeights()))).toBe(
+			false,
+		);
+		const schools = { ...defaultWeights(), schools: 3 };
+		expect(total(windermere, s, schools).parts.stated).toBeCloseTo(
+			SCORE_WEIGHTS.stated,
+		);
+		expect(total(sawnee, s, schools).parts.stated).toBeLessThan(
+			total(windermere, s, schools).parts.stated,
+		);
+	});
+
+	it("puts the cheapest first for Cost and the closest first for Convenience", () => {
+		const cost = { ...defaultWeights(), cost: 3 };
+		expect(total(arbors, EMPTY_SIGNALS, cost).parts.stated).toBeCloseTo(
+			SCORE_WEIGHTS.stated,
+		);
+		expect(total(whiteColumns, EMPTY_SIGNALS, cost).parts.stated).toBeCloseTo(
+			-SCORE_WEIGHTS.stated,
+		);
+		const near = { ...defaultWeights(), commute: 2 };
+		expect(total(windward, EMPTY_SIGNALS, near).parts.stated).toBeGreaterThan(
+			total(whiteColumns, EMPTY_SIGNALS, near).parts.stated,
+		);
+	});
+
+	it("lifts the neighbourhoods of a city hearted on its own card", () => {
+		const s = applySwipe(
+			EMPTY_SIGNALS,
+			{ kind: "area", id: "area-city:cumming", unit: CUMMING },
+			"right",
+		);
+		expect(total(sawnee, s).parts.level).toBe(SCORE_WEIGHTS.level);
+		expect(total(windward, s).parts.level).toBe(0);
+		// A liked neighbourhood alone is not a liked city.
+		expect(total(sawnee, like(EMPTY_SIGNALS, windermere)).parts.level).toBe(0);
+	});
+
+	it("does not price a city film against a neighbourhood", () => {
+		const s = like(EMPTY_SIGNALS, windward);
+		const ctx = scoreContext(s, POOL, defaultWeights());
+		expect(scorePlace(areaFeatures(ALPHARETTA), [], ctx).parts.price).toBe(0);
+		expect(
+			scorePlace(areaFeatures(ALPHARETTA), [], ctx).parts.place,
+		).toBeGreaterThan(0);
+	});
+
+	it("can be read back as a line", () => {
+		const s = like(EMPTY_SIGNALS, windward);
+		expect(explainScore("White Columns", total(whiteColumns, s))).toMatch(
+			/White Columns {2}\(place \+\d+/,
+		);
+	});
+});
+
+function ranked(signals: SignalState): Ranked<CommunityCardV3>[] {
+	const ctx = scoreContext(signals, POOL, defaultWeights());
+	return PLACES.map((item) => {
+		const features = communityFeatures(item);
+		return {
+			item,
+			features,
+			total: scorePlace(features, item.dims ?? [], ctx).total,
+		};
+	}).sort((a, b) => b.total - a.total);
+}
+
+describe("interleave — fit, near and explore", () => {
+	const s = like(like(EMPTY_SIGNALS, windward), whiteColumns);
+	const ctx = scoreContext(s, POOL, defaultWeights());
+	const order = interleave(
+		ranked(s),
+		ctx,
+		new Set([windward.id, whiteColumns.id]),
+	);
+
+	it("deals every place once, the ones already seen last", () => {
+		expect(new Set(order.map((c) => c.id)).size).toBe(PLACES.length);
+		expect(order.slice(-2).map((c) => c.id)).toEqual([
+			"windward",
+			"white-columns",
+		]);
+	});
+
+	it("carries the pattern on from what has been dealt", () => {
+		// Two places dealt, so the next slot is the pattern's third — "near": a
+		// city the buyer has not reacted to. Then the best fit of what is left.
+		expect(order[0]?.geoUnitId).not.toBe("city:alpharetta");
+		const best = ranked(s).filter(
+			(r) =>
+				r.item.id !== order[0]?.id &&
+				r.item.id !== windward.id &&
+				r.item.id !== whiteColumns.id,
+		)[0];
+		expect(order[1]?.id).toBe(best?.item.id);
+	});
+
+	it("reaches a city the score has nothing to say for within a hand", () => {
+		const firstEight = order.slice(0, 8).map((c) => c.geoUnitId);
+		expect(firstEight).toContain("city:buford");
+	});
+
+	it("never deals three in a row from one city while another is left", () => {
+		const cities = order.slice(0, 7).map((c) => c.geoUnitId);
+		for (let i = 2; i < cities.length; i++) {
+			expect(cities[i] === cities[i - 1] && cities[i] === cities[i - 2]).toBe(
+				false,
+			);
+		}
+	});
+});
+
+describe("spread — the opening hand", () => {
+	it("starts where the pool starts and then goes furthest away", () => {
+		const order = spread(ranked(EMPTY_SIGNALS));
+		expect(order.length).toBe(PLACES.length);
+		const first = order.slice(0, 4).map((c) => c.geoUnitId);
+		expect(new Set(first).size).toBe(4);
+	});
+});
+
+describe("the deck follows a like (generateFeed, recomposeTail)", () => {
+	const deal = (signals: SignalState, seenIds: readonly string[] = []) =>
+		generateFeed({
+			stage: 4,
+			signals,
+			pool: POOL,
+			seenIds,
+			count: 6,
+			listings: false,
+		});
+
+	it("deals a cold buyer one place per city before a second from any", () => {
+		const places = deal(EMPTY_SIGNALS).cards.filter(
+			(c) => c.kind === "community",
+		) as CommunityCardV3[];
+		expect(new Set(places.slice(0, 4).map((c) => c.geoUnitId)).size).toBe(4);
+	});
+
+	it("reads the city films from the top of the ranking once there is one", () => {
+		const s = like(EMPTY_SIGNALS, windermere);
+		expect(deal(s, [windermere.id]).cards[0]?.id).toBe("area-city:cumming");
+	});
+
+	it("re-deals the tail from the whole pool, and leaves the head as it was", () => {
+		const cold = generateFeed({
+			stage: 4,
+			signals: EMPTY_SIGNALS,
+			pool: POOL,
+			seenIds: [],
+			count: 8,
+			listings: false,
+		});
+		const deck = cold.cards;
+		const liked = like(EMPTY_SIGNALS, hedgerows);
+		const next = recomposeTail(deck, 4, {
+			stage: 4,
+			signals: liked,
+			pool: POOL,
+			seenIds: [hedgerows.id],
+			listings: false,
+			rotateEnd: cold.nextRotate,
+		});
+		for (let i = 0; i < 4; i++) expect(next[i]).toBe(deck[i]);
+		expect(next.length).toBe(deck.length);
+		expect(next.map((c) => c.kind)).toEqual(deck.map((c) => c.kind));
+		expect(new Set(next.map((c) => c.id)).size).toBe(next.length);
+		// Buford's film and its other neighbourhood come to the front of the tail.
+		const tail = next.slice(4).map((c) => c.id);
+		const head = deck.slice(0, 4).map((c) => c.id);
+		for (const id of ["area-city:buford", "arbors"]) {
+			if (!head.includes(id)) expect(tail.slice(0, 3)).toContain(id);
+		}
+	});
+
+	it("hands the deck back untouched when nothing would move", () => {
+		const liked = like(EMPTY_SIGNALS, hedgerows);
+		const input = {
+			stage: 4 as const,
+			signals: liked,
+			pool: POOL,
+			seenIds: [hedgerows.id],
+			listings: false,
+			rotateEnd: 8,
+		};
+		const cold = generateFeed({ ...input, signals: EMPTY_SIGNALS, count: 8 });
+		const once = recomposeTail(cold.cards, 4, input);
+		expect(recomposeTail(once, 4, input)).toBe(once);
+	});
+
+	it("falls back to a reorder when the pool cannot fill the tail afresh", () => {
+		const all = generateFeed({
+			stage: 4,
+			signals: EMPTY_SIGNALS,
+			pool: POOL,
+			seenIds: [],
+			count: 13,
+			listings: false,
+		});
+		expect(all.exhausted).toBe(false);
+		const liked = like(EMPTY_SIGNALS, hedgerows);
+		// Every card is in the deck and one of them is the like: the tail cannot
+		// be dealt again without repeating a card.
+		const next = recomposeTail(all.cards, 3, {
+			stage: 4,
+			signals: liked,
+			pool: POOL,
+			seenIds: [hedgerows.id],
+			listings: false,
+			rotateEnd: all.nextRotate,
+		});
+		expect(next.length).toBe(all.cards.length);
+		expect([...next].map((c) => c.id).sort()).toEqual(
+			all.cards.map((c) => c.id).sort(),
+		);
+	});
+});

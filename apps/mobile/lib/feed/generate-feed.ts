@@ -16,6 +16,7 @@
  *
  * Pure: no react/react-native/expo/zustand imports.
  */
+import type { PriorityWeights } from "@percho/shared/priorities";
 import type { DimKey } from "@percho/shared/types";
 import type {
 	CommunityCardV3,
@@ -30,6 +31,17 @@ import type {
 import { TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
+import {
+	type Ranked,
+	type ScoreContext,
+	areaFeatures,
+	communityFeatures,
+	hasStatedForFeed,
+	interleave,
+	scoreContext,
+	scorePlace,
+	spread,
+} from "./place-score";
 import type { Slot } from "./ratios";
 import { CITY_FILM_MIX, COMMUNITY_ONLY_MIX, STAGE_MIX } from "./ratios";
 import {
@@ -93,6 +105,12 @@ export interface GenerateFeedInput {
 	 * `lib/listings-in-app.ts`. Defaults to `true`.
 	 */
 	listings?: boolean;
+	/**
+	 * What the buyer said matters, from the You tab (`state/priorities.ts`).
+	 * Only a priority raised above its neutral default orders anything here
+	 * (`place-score.ts`). Absent → nothing stated.
+	 */
+	priorities?: PriorityWeights;
 }
 
 export interface GenerateFeedResult {
@@ -155,46 +173,67 @@ function slotOrdinal(
 }
 
 /**
- * Soft geo ordering: a left-swiped unit sinks but is never removed, and dim
- * affinity lifts units whose sample communities match. Stable sort on id keeps
- * it deterministic.
+ * Soft geo ordering: a turned-down unit sinks but is never removed. A city
+ * with a film is scored as its communities are (`place-score.ts`); stable sort
+ * on id keeps it deterministic.
  */
 function rankGeoUnits(
 	units: readonly GeoUnit[],
-	signals: SignalState,
+	score: ScoreContext,
 ): GeoUnit[] {
-	const score = (u: GeoUnit): number => {
-		const sig = signals.geo.find((g) => g.unitId === u.id);
-		return sig === undefined ? 0 : sig.right - sig.left;
-	};
+	const total = new Map(
+		units.map((u) => [u.id, scorePlace(areaFeatures(u), [], score).total]),
+	);
 	return [...units].sort((a, b) => {
-		const d = score(b) - score(a);
+		const d = (total.get(b.id) ?? 0) - (total.get(a.id) ?? 0);
 		return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 	});
 }
 
+/** A thumbs-down outranks everything the score can say for a place. */
+const PLACE_PASSED = -1000;
+
+/**
+ * The communities in the order the deck deals them (phase425).
+ *
+ * Scored by `place-score.ts`, then laid out by slot — seven that fit, three
+ * near, two to explore (`interleave`) — because a deck that only ever dealt
+ * the best fit would never show a buyer the place they did not know to want.
+ * A buyer who has shown nothing gets the opening hand instead (`spread`).
+ *
+ * `seen` is what the buyer has already been shown: those follow, best first,
+ * and are what the deck loops through past the pool's end.
+ */
 function rankCommunities(
 	communities: readonly CommunityCardV3[],
-	signals: SignalState,
+	score: ScoreContext,
+	seen: ReadonlySet<string>,
+	knows: boolean,
 ): CommunityCardV3[] {
+	const { signals } = score;
 	const passed = new Set(signals.passedCommunityIds);
-	/**
-	 * A community has no `yearBuilt` or `sqft`, so the structured matchers say
-	 * nothing about it. The five questions whose sides carry a `dim` still do:
-	 * choosing "A quiet street" should move quiet communities up.
-	 */
-	const dims = signals.dims;
-	const dimScore = (c: CommunityCardV3): number => {
-		let s = 0;
-		for (const dim of c.dims ?? []) s += dims[dim] ?? 0;
-		return Math.max(-ANSWER_CAP, Math.min(ANSWER_CAP, s));
-	};
-	const score = (c: CommunityCardV3): number =>
-		(passed.has(c.id) ? -100 : 0) +
-		dimScore(c) +
-		geoAffinity(signals, c.geoUnitId) +
-		scopeAffinity(signals, c.geoUnitId);
-	return stableRank(communities, score);
+	const ranked: Ranked<CommunityCardV3>[] = stableRank(
+		communities.map((item) => {
+			const features = communityFeatures(item);
+			return {
+				item,
+				features,
+				total:
+					(passed.has(item.id) ? PLACE_PASSED : 0) +
+					scorePlace(features, item.dims ?? [], score).total +
+					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE,
+			};
+		}),
+		(r) => r.total,
+	);
+	const open = ranked.filter((r) => !passed.has(r.item.id));
+	const down = ranked.filter((r) => passed.has(r.item.id)).map((r) => r.item);
+	if (knows) return [...interleave(open, score, seen), ...down];
+	return [
+		...spread(open.filter((r) => !seen.has(r.item.id))),
+		...open.filter((r) => seen.has(r.item.id)).map((r) => r.item),
+		...down,
+	];
 }
 
 /**
@@ -223,6 +262,11 @@ function stableRank<T>(items: readonly T[], score: (item: T) => number): T[] {
  * sort promptly discarded.
  */
 const SCOPE_BOOST = 20;
+/**
+ * The same rule on the place score's scale, where everything inferred sums to
+ * 95 rather than 19: the pick is still worth more than all of it.
+ */
+const PLACE_SCOPE_SCALE = 6;
 
 function scopeAffinity(
 	signals: SignalState,
@@ -546,6 +590,11 @@ interface FillContext {
 	geoRanked: readonly GeoUnit[];
 	communityRanked: readonly CommunityCardV3[];
 	listingRanked: readonly ListingCardV3[];
+	/**
+	 * Whether the place ranking is worth reading from the top — the buyer has
+	 * done or said something (`knowsBuyer`). False → rotation, as before.
+	 */
+	knows: boolean;
 	loopedIds: string[];
 	/** The rotation this call STARTED at — the looped cursors' cross-page base. */
 	rotate0: number;
@@ -904,17 +953,20 @@ function pickGeo(ctx: FillContext, rotate: number): FeedCardV3 | null {
 	const units = unitsAtLevel(ctx.geoRanked, ctx.level).filter(
 		(u) => !isLayerSuppressed(ctx.signals, u.level),
 	);
-	const unit = firstUnseen(units, (u) => `area-${u.id}`, ctx.seen, rotate);
+	// Read from the top once the ranking says something, as `pickCommunity`
+	// does — rotation handed the second geo slot the fifth-ranked city.
+	const cursor = ctx.knows ? 0 : rotate;
+	const unit = firstUnseen(units, (u) => `area-${u.id}`, ctx.seen, cursor);
 	if (unit === null) return null;
 	return { kind: "area", id: `area-${unit.id}`, unit };
 }
 
-function pickCommunity(
-	ctx: FillContext,
-	rotate: number,
-): CommunityCardV3 | null {
-	const cursor = hasPreferenceSignal(ctx.signals) ? 0 : rotate;
-	return firstUnseen(ctx.communityRanked, (c) => c.id, ctx.seen, cursor);
+function pickCommunity(ctx: FillContext): CommunityCardV3 | null {
+	// Always from the top (phase425): the list is laid out for the deck to
+	// read in order — the opening hand for a buyer who has shown nothing
+	// (`spread`), fit / near / explore after that. Rotating into it skipped
+	// every fourth place of the opening hand.
+	return firstUnseen(ctx.communityRanked, (c) => c.id, ctx.seen, 0);
 }
 
 /**
@@ -952,6 +1004,11 @@ function hasPreferenceSignal(signals: SignalState): boolean {
 	);
 }
 
+/** A signal, or a priority raised on the You tab: either is something to rank on. */
+function knowsBuyer(score: ScoreContext): boolean {
+	return hasPreferenceSignal(score.signals) || hasStatedForFeed(score);
+}
+
 function pickListing(ctx: FillContext, rotate: number): ListingCardV3 | null {
 	const cursor = hasPreferenceSignal(ctx.signals) ? 0 : rotate;
 	return firstUnseen(ctx.listingRanked, (x) => x.id, ctx.seen, cursor);
@@ -968,7 +1025,7 @@ function fillSlot(
 		case "geo":
 			return pickGeo(ctx, rotate);
 		case "community":
-			return pickCommunity(ctx, rotate);
+			return pickCommunity(ctx);
 		case "listing":
 			return pickListing(ctx, rotate);
 	}
@@ -1206,15 +1263,18 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 				: [...COMMUNITY_ONLY_MIX]
 			: mixFor(stage, level);
 
+	const score = scoreContext(signals, pool, input.priorities);
+	const knows = knowsBuyer(score);
 	const ctx: FillContext = {
 		stage,
 		signals,
 		pool,
 		seen,
 		level,
-		geoRanked: rankGeoUnits(geoUnits, signals),
-		communityRanked: rankCommunities(pool.communities, signals),
+		geoRanked: rankGeoUnits(geoUnits, score),
+		communityRanked: rankCommunities(pool.communities, score, seen, knows),
 		listingRanked: rankListings(pool, signals),
+		knows,
 		loopedIds: [],
 		rotate0,
 	};
@@ -1305,20 +1365,27 @@ export function rerankTail(
 	from: number,
 	signals: SignalState,
 	pool: FeedPool,
+	opts: { priorities?: PriorityWeights; seenIds?: readonly string[] } = {},
 ): readonly FeedCardV3[] {
 	if (from < 0 || from >= deck.length) return deck;
 	const ids = deck.map((c) => c.id);
 	if (new Set(ids).size !== ids.length) return deck;
 
+	const score = scoreContext(signals, pool, opts.priorities);
+	// What sits before `from` has been dealt, so it is not competing for a slot.
+	const seen = new Set([...(opts.seenIds ?? []), ...ids.slice(0, from)]);
 	const rankOf = new Map<string, number>();
 	rankListings(pool, signals).forEach((l, i) => rankOf.set(l.id, i));
-	rankCommunities(pool.communities, signals).forEach((c, i) =>
-		rankOf.set(c.id, i),
+	rankCommunities(pool.communities, score, seen, knowsBuyer(score)).forEach(
+		(c, i) => rankOf.set(c.id, i),
+	);
+	rankGeoUnits(pool.geoUnits, score).forEach((u, i) =>
+		rankOf.set(`area-${u.id}`, i),
 	);
 
 	const next = [...deck];
 	let moved = false;
-	for (const kind of ["listing", "community"] as const) {
+	for (const kind of ["listing", "community", "area"] as const) {
 		const at: number[] = [];
 		for (let i = from; i < deck.length; i++) {
 			if (deck[i]?.kind === kind) at.push(i);
@@ -1339,4 +1406,48 @@ export function rerankTail(
 		}
 	}
 	return moved ? next : deck;
+}
+
+/**
+ * Deal the deck's unmounted tail again, from the WHOLE pool (phase425).
+ *
+ * `rerankTail` can only reorder cards the deck already holds, and a page is
+ * twelve of them: a buyer who hearted Alpharetta's film on the first card got
+ * its neighbourhoods a page later, if they were not among those twelve. This
+ * is the same composition `appendPage` runs, over the tail's own slots — so a
+ * place the last signal lifted arrives a few cards on, wherever it sat.
+ *
+ * `rotateEnd` is the rotation the deck's END stands at (the screen's
+ * `rotate` cursor): the tail is re-dealt on the slots it already occupied,
+ * and the cursor is left where it was.
+ *
+ * Falls back to the reorder when the pool cannot fill the tail without
+ * repeating a card — past its end there is nothing new to deal — and leaves a
+ * looping deck alone, as `rerankTail` does.
+ */
+export function recomposeTail(
+	deck: readonly FeedCardV3[],
+	from: number,
+	input: Omit<GenerateFeedInput, "count" | "rotate"> & { rotateEnd: number },
+): readonly FeedCardV3[] {
+	if (from < 0 || from >= deck.length) return deck;
+	const ids = deck.map((c) => c.id);
+	if (new Set(ids).size !== ids.length) return deck;
+
+	const { rotateEnd, ...rest } = input;
+	const count = deck.length - from;
+	const fresh = generateFeed({
+		...rest,
+		seenIds: [...input.seenIds, ...ids.slice(0, from)],
+		count,
+		rotate: rotateEnd - count,
+	});
+	if (fresh.exhausted || fresh.cards.length !== count) {
+		return rerankTail(deck, from, input.signals, input.pool, {
+			seenIds: input.seenIds,
+			...(input.priorities ? { priorities: input.priorities } : {}),
+		});
+	}
+	if (fresh.cards.every((c, i) => c.id === deck[from + i]?.id)) return deck;
+	return [...deck.slice(0, from), ...fresh.cards];
 }

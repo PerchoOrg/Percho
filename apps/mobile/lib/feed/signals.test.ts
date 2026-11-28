@@ -17,10 +17,13 @@ import {
 	EMPTY_SIGNALS,
 	FATIGUE_WINDOW,
 	INTEREST_WEIGHT,
+	INTEREST_WEIGHTS,
+	SKIP_WEIGHT,
 	applyDimRemoval,
 	applyInterest,
 	applyRecorded,
 	applyScope,
+	applySkip,
 	applySkipLayer,
 	applySwipe,
 	geoSignalFor,
@@ -446,10 +449,61 @@ describe("applyInterest — a look inside a card, short of a like (phase414)", (
 		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(1 + INTEREST_WEIGHT);
 	});
 
-	it("leaves a card with no place, and a trade-off, alone", () => {
+	it("credits no tally for a card with no place, and leaves a trade-off alone", () => {
 		const { geoUnitId: _none, ...nowhere } = community;
-		expect(applyInterest(EMPTY_SIGNALS, nowhere)).toBe(EMPTY_SIGNALS);
+		expect(applyInterest(EMPTY_SIGNALS, nowhere).geo).toEqual([]);
 		expect(applyInterest(EMPTY_SIGNALS, tradeoff)).toBe(EMPTY_SIGNALS);
+	});
+});
+
+describe("interest by card, the quick skip and liked cities (phase425)", () => {
+	it("remembers which card was looked into, and how much", () => {
+		const s = applyInterest(EMPTY_SIGNALS, community, INTEREST_WEIGHTS.share);
+		expect(s.interest).toEqual({ [community.id]: INTEREST_WEIGHTS.share });
+		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(
+			INTEREST_WEIGHTS.share,
+		);
+	});
+
+	it("never lets looking be worth more than a like", () => {
+		let s = EMPTY_SIGNALS;
+		for (const kind of ["share", "explore", "figure", "deck"] as const) {
+			s = applyInterest(s, community, INTEREST_WEIGHTS[kind]);
+		}
+		expect(s.interest?.[community.id]).toBe(1);
+	});
+
+	it("counts a quick skip a sixth of a like against the card and its city", () => {
+		const s = applySkip(EMPTY_SIGNALS, community);
+		expect(s.interest?.[community.id]).toBe(-SKIP_WEIGHT);
+		expect(geoSignalFor(s, "city:decatur-ga")).toMatchObject({
+			right: 0,
+			left: SKIP_WEIGHT,
+		});
+		expect(s.swipesInStage).toBe(0);
+		expect(applySkip(EMPTY_SIGNALS, tradeoff)).toBe(EMPTY_SIGNALS);
+	});
+
+	it("keeps a city hearted on its own card apart from its tally", () => {
+		const liked = applySwipe(EMPTY_SIGNALS, city, "right");
+		expect(liked.likedAreaIds).toEqual(["city:decatur-ga"]);
+		// A liked community raises the same tally and is not a liked city.
+		expect(
+			applySwipe(EMPTY_SIGNALS, community, "right").likedAreaIds,
+		).toBeUndefined();
+		expect(applySwipe(liked, city, "left").likedAreaIds).toEqual([]);
+	});
+
+	it("takes a liked city back with its heart, and records one given away from the deck", () => {
+		const swipe = {
+			id: city.id,
+			kind: "area" as const,
+			verdict: "right" as const,
+			geoUnitId: "city:decatur-ga",
+		};
+		const given = applyRecorded(EMPTY_SIGNALS, swipe);
+		expect(given.likedAreaIds).toEqual(["city:decatur-ga"]);
+		expect(revertSwipe(given, swipe).likedAreaIds).toEqual([]);
 	});
 });
 
