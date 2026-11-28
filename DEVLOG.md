@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-28 18:40 UTC — phase428: dev client 1.1.1 (22) with the photo picker (build started)
+
+**Objective**: owner 2026-11-28: 「出」 — a new dev client so Neighborhood Spotlight (phase426) can be tried on the phone. Dev client 21 lacks expo-image-picker, expo-media-library and expo-file-system.
+**Actions**: `app.json` buildNumber 21 → **22** (version stays 1.1.1). No new entitlement — the three modules add Info.plist strings only (photo library; camera and microphone declined) — so no App ID capability change. `eas build --platform ios --profile development-testflight --non-interactive`, then submit to TestFlight and add to `Internal`. Never attach 22 to a store version; the next store build must be 23 or higher.
+
 ## 2026-11-28 18:20 UTC — phase426.1: Spotlight verified in production; a new place keeps the name the agent typed
 
 **Objective**: check phase426's routes against production before saying they work.
