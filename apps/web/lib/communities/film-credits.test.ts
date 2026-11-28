@@ -18,6 +18,22 @@ describe('googleAuthorNames', () => {
     expect(googleAuthorNames(rows, ['p1', 'p2'])).toEqual(['Ann', 'Bo']);
   });
 
+  it('credits an agent’s Spotlight photos like Google ones', () => {
+    const rows = [
+      {
+        id: 'a1',
+        source: 'agent_upload',
+        attribution: { authorAttributions: [{ displayName: 'Dana Cole' }] },
+      },
+      {
+        id: 'g1',
+        source: 'google_places',
+        attribution: { authorAttributions: [{ displayName: 'Ann' }] },
+      },
+    ];
+    expect(googleAuthorNames(rows, ['a1', 'g1'])).toEqual(['Dana Cole', 'Ann']);
+  });
+
   it('skips photos with no Google author: community-site rows, blanks, bad shapes', () => {
     const rows = [
       { id: 'p1', source: 'community_site', attribution: { source_page: 'https://x.test' } },

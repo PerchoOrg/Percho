@@ -28,7 +28,9 @@ interface PhotoRow {
 /**
  * Display names of the Google authors among `rows`, in the order the film
  * shows their photos (`ids`), without repeats. `community_site` photos carry
- * no author and add nothing.
+ * no author and add nothing. An agent's Spotlight photos (`agent_upload`,
+ * phase435) carry their author the same way — the agent, or whoever
+ * `ingest-agent-film.ts --authors` named — and are credited alike.
  */
 export function googleAuthorNames(rows: readonly PhotoRow[], ids: readonly string[]): string[] {
   const at = (id: string) => {
@@ -38,7 +40,7 @@ export function googleAuthorNames(rows: readonly PhotoRow[], ids: readonly strin
   const names: string[] = [];
   const seen = new Set<string>();
   for (const row of [...rows].sort((a, b) => at(a.id) - at(b.id))) {
-    if (row.source !== 'google_places') continue;
+    if (row.source !== 'google_places' && row.source !== 'agent_upload') continue;
     const authors = (row.attribution as { authorAttributions?: unknown } | null)
       ?.authorAttributions;
     if (!Array.isArray(authors)) continue;
