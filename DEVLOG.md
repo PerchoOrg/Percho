@@ -23,6 +23,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 02:10 UTC — phase435: the first film from a Neighborhood Spotlight — St. Ives Country Club, from the owner's test upload
+
+**Objective**: owner: 「直接用这个 不要删」 — make a film from his submitted St. Ives Spotlight (`agent_films` `23116ba5`, 10 photos, all located inside) rather than delete it. This is the operator side of a Spotlight, done by hand for the first one.
+**Actions**:
+- Migration `20261129020000_poi_photos_source_agent_upload.sql` (pushed: "Applying migration … Finished"): `poi_photos.source` admits `agent_upload`.
+- `scripts/admin/ingest-agent-film.ts <filmId> [--authors] [--source-note]`: a place per Spotlight (`percho:agent-film:<id>`, named for the community, linked as its amenities), each uploaded photo copied from `agent-uploads` into `listing-photos` as an `agent_upload` row, pending, queued for enhance; `agent_film_media.poi_photo_id` set; the agent credited in `attribution.authorAttributions` (`film-credits.ts` now credits `agent_upload` like `google_places`, 1 test). Run with `--authors` naming the nine Google contributors, since these test photos are theirs. Admin review shows `agent_upload` photos uncapped, like site photos.
+- `pnpm tour st-ives` (run `080d21c3`): research, 27 places resolved, photos, 52 site photos from stivescountryclub.org (38 pages), 86 tagged. The tagger refused two of his pool photos (identifiable children).
+- Editorial pass (film-only, `community_pois.status = rejected`): **the community act is the agent's own material** (the Spotlight design) — every club-website page place and Google's three club places out; nearby out: Newtown Dream Dog Park (no dogs), Atlanta Athletic Club (another private club), Chick-fil-A, Mazaj Atlanta, H Mart (no usable photo). Photos rejected (`reject-photos.ts`, "editorial:"): his clubhouse lounge (no clubhouse interiors), Sugo pasta, two Rushing coffee cups, a Forum pastry case (food close-ups), bare winter woods at Medlock Bridge and a Forum furniture display (informationless). Three plans.
+- Generate (17 clips, 2 Seedance: his fairway and Autrey Mill, ≈ $0.28) and assemble: **assembly `096dba19`, stream `8d84607c…`, 78.5 s**, 29 shots, the first seven his (gatehouse, entrance sign, fairway, aerial, clubhouse at dusk, two terraces). Audio present. Live at `/watch/c/st-ives` and in `/api/mobile/community/st-ives`.
+**Issue**: a ready assembly for an unfilmed community is its public film at once — so it went live before the owner saw it, contrary to "first batch watched by us". Hiding the community until he approved (`status = inactive`) was refused by the permission classifier and not attempted another way. The agent film rule needs a hold: readers should skip assemblies an `agent_films` row points at until it is `live`.
+**Not done**: `agent_films` stays `submitted` with no `assembly_id` until the owner approves; the agent credit line on the card is not built.
+
 ## 2026-11-29 01:40 UTC — phase434: Spotlight on the phone, round 1 — instant list, its own card, no extra pick page, a page that says what happens next
 
 **Objective**: owner's first full run on dev client 1.1.2 (22). phase433's debug lines showed the location fix works (10 of 10 St. Ives, one via the file's EXIF because the library returned `info=null`); his Spotlight `23116ba5` went in with 10 photos and was submitted. Then: 「进入you new spotlight 隔了一秒才出现 / spotlight和那个type应该分开 / 进入以后又让我选择照片 / make my spotlight这个页面有大量空白 点击之后没有反应可能在后台制作？」
