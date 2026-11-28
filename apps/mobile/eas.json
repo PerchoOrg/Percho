@@ -6,17 +6,21 @@
 	"build": {
 		"development": {
 			"developmentClient": true,
+			"channel": "development",
 			"distribution": "internal"
 		},
 		"development-testflight": {
 			"developmentClient": true,
+			"channel": "development",
 			"distribution": "store"
 		},
 		"preview": {
+			"channel": "preview",
 			"distribution": "internal"
 		},
 		"production": {
-			"autoIncrement": true
+			"autoIncrement": true,
+			"channel": "production"
 		}
 	},
 	"submit": {

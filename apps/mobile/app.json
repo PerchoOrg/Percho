@@ -5,6 +5,14 @@
     "scheme": "percho",
     "version": "1.1.2",
     "orientation": "portrait",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7e6cc487-2c4c-4006-aadc-6e9816d96513",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "ios": {

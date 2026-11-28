@@ -23,6 +23,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-28 22:10 UTC — phase429: expo-updates — JS changes can reach store users without App Review (configured, not yet in a store build)
+
+**Objective**: owner 2026-11-28, after asking which changes need a new build: 「做expo updates」. Until now every store build had its JS frozen in (no `expo-updates`), so a one-word change waited for review.
+**Actions** (`apps/mobile`):
+- `expo-updates` ~57.0.26 (resolved 57.0.29), added from the repo root.
+- `app.json`: `runtimeVersion: { policy: "fingerprint" }` — the runtime is a hash of the native project (modules, plugins, icons, `eas.json`), so an update is only offered to builds whose native code matches it; a JS change that needs a new native module can never reach a build without it. `updates.url` = `u.expo.dev/<projectId>`, `checkAutomatically: ON_LOAD`, `fallbackToCacheTimeout: 0` — launch never waits; a new update downloads in the background and applies on the next cold start.
+- `eas.json`: channels — `production` (store), `preview`, `development` (both dev-client profiles; they load JS from Metro anyway).
+- No JS imports `expo-updates`, so dev client 22, which does not have it, is unaffected.
+**Cost** (expo.dev/pricing, read today): Free plan 1,000 monthly active users for updates, no overage (updates stop past it); Starter $19/mo 3,000 MAU then $0.005/MAU; Production $199/mo 50,000 MAU. Build and Update share one plan. Which plan the `percho` account is on was not checked.
+**Verified**: `expo-updates runtimeversion:resolve --platform ios` → `f98d6bfd…`; mobile tsc; 1045 tests; `expo export --platform ios`.
+**Not done**: it reaches users only with the next store build (1.1.2, build ≥ 23), which also ships everything else on main — including Neighborhood Spotlight, not yet tried on a phone. Publishing (`eas update --channel production`) sends JS to every user with no review: it is a release, done only when the owner says so.
+
 ## 2026-11-28 21:40 UTC — phase428.1: the dev client moves to 1.1.2 (22) — Apple closed the 1.1.1 train
 
 **Issue**: EAS build `90c74ac4` (1.1.1 (22), FINISHED) was uploaded by `eas submit` and never appeared in App Store Connect. Apple's mail of 21:15 UTC: **ITMS-90186** "The train version '1.1.1' is closed for new build submissions" and **ITMS-90062** "must contain a higher version than that of the previously approved version [1.1.1]" — 1.1.1 has been approved, so no build can join it. Also a warning: ITMS-90725, apps must be built with the iOS 27 SDK from April 2027.
