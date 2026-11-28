@@ -62,6 +62,8 @@ export default function NewSpotlight() {
 	const [rights, setRights] = useState(false);
 	const [material, setMaterial] = useState<Material>([]);
 	const [note, setNote] = useState<string | null>(null);
+	// Dev builds only: what the library and the file said about each item (phase433).
+	const [debug, setDebug] = useState<string[]>([]);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [sent, setSent] = useState(0);
@@ -90,6 +92,7 @@ export default function NewSpotlight() {
 		}
 		if (r.items.length === 0) return;
 		setMaterial(r.items);
+		setDebug(r.debug);
 		if (existingFilm) await send(existingFilm, r.items);
 		else setStep("where");
 	};
@@ -212,6 +215,7 @@ export default function NewSpotlight() {
 					busy={busy}
 					error={error}
 					note={note}
+					debug={debug}
 					bottom={insets.bottom}
 					onChoose={(communityId) => void startFilm({ communityId })}
 					onAdd={(newPlace) => void startFilm({ newPlace })}
@@ -239,6 +243,7 @@ function Where(props: {
 	busy: boolean;
 	error: string | null;
 	note: string | null;
+	debug: string[];
 	bottom: number;
 	onChoose: (communityId: string) => void;
 	onAdd: (p: { name: string; lat: number; lng: number }) => void;
@@ -259,6 +264,7 @@ function Where(props: {
 	const [q, setQ] = useState("");
 	const [hits, setHits] = useState<Place[]>([]);
 	const [pin, setPin] = useState(centre);
+	const [serverLine, setServerLine] = useState<string>("");
 
 	useEffect(() => {
 		if (points.length === 0) {
@@ -268,6 +274,9 @@ function Where(props: {
 		}
 		void placeFromPoints(points).then((r) => {
 			const place = r.ok ? r.data.place : null;
+			const line = `places → ${r.ok ? `200 ${place ? `${place.name} ${place.count}/${place.located}` : "no place"}` : `${r.status} ${r.error}`} (sent ${points.length} points)`;
+			setServerLine(line);
+			if (__DEV__) console.warn(`[spotlight] ${line}`);
 			setFound(place);
 			if (!place) setSearching(true);
 		});
@@ -306,6 +315,18 @@ function Where(props: {
 		>
 			<Text style={styles.title}>Where is this?</Text>
 			{props.note ? <Text style={styles.note}>{props.note}</Text> : null}
+			{__DEV__ ? (
+				<View style={styles.debug}>
+					<Text style={styles.debugHead}>
+						DEBUG · {points.length} of {props.material.length} located
+					</Text>
+					{[...props.debug, serverLine].filter(Boolean).map((l) => (
+						<Text key={l} style={styles.debugLine} selectable>
+							{l}
+						</Text>
+					))}
+				</View>
+			) : null}
 
 			{found && !searching ? (
 				<View style={styles.found}>
@@ -516,6 +537,20 @@ const styles = StyleSheet.create({
 	},
 	hitName: { ...textStyles.headline, color: colors.ink },
 	hitWhere: { ...textStyles.footnote, color: colors.ink2 },
+	debug: {
+		backgroundColor: colors.surface2,
+		borderRadius: radii.tile,
+		padding: 10,
+		marginTop: 12,
+	},
+	debugHead: { ...textStyles.caption, color: colors.ink2, marginBottom: 4 },
+	debugLine: {
+		fontFamily: "Menlo",
+		fontSize: 10,
+		lineHeight: 14,
+		color: colors.ink,
+		marginBottom: 3,
+	},
 	mapHint: {
 		...textStyles.footnote,
 		color: colors.ink2,

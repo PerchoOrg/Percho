@@ -23,6 +23,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 01:00 UTC — phase433: Spotlight location — on-screen debug lines, and the file's own GPS as a fallback
+
+**Objective**: owner after phase432: 「还是不行 你在app里显示每个图的地址 然后debug」.
+**Actions** (`apps/mobile`):
+- `lib/agent/device.ts`: per picked item a line — type, asset id (8 chars) or `assetId=null`, what `getAssetInfoAsync` returned (`location` raw, `info=null`, or the error), the EXIF GPS block, the coordinates used — plus the library access level (`all` / `limited`). Logged to Metro as `[spotlight] …` in dev.
+- The picker now asks for `exif: true`; `takenFromExif` (`lib/agent/material.ts`, 3 tests) reads iOS's nested `{GPS}` (Latitude + Ref) and flat `GPSLatitude` keys, south/west negative. Used when the library gives no location.
+- `app/agent/new.tsx`: in a dev build "Where is this?" shows a DEBUG box with those lines and the places call's answer (status, place, points sent).
+**Verified**: mobile tsc, 1051 tests, biome. **Not verified**: on the phone — that is what the box is for.
+
 ## 2026-11-29 00:30 UTC — phase432: Spotlight read no location from any photo — iOS sends the coordinates as strings
 
 **Objective**: owner on dev client 1.1.2 (22) with the St. Ives material: 「保存到本地 看到地址了 但是上传后还是要手动输入地址」 — Photos showed the location, the app still asked for the name.
