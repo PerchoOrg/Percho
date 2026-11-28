@@ -13,3 +13,11 @@ export const SPOTLIGHT = {
 	create: "New spotlight",
 	ask: "Make my spotlight",
 } as const;
+
+/**
+ * What sending material agrees to. It was a box to tick before the library
+ * opened (phase426); since phase434 it is this line beside the button that
+ * sends — choosing the place, or adding to a Spotlight.
+ */
+export const CONSENT =
+	"By continuing you confirm you took these or have the right to use them, and that they are not MLS listing photos.";

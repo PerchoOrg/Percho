@@ -1,11 +1,18 @@
 /**
  * The signed-in user as an agent, and their Spotlights (phase426).
  *
- * Not persisted: the server is the record, and the You tab reloads it each
- * time it is shown. `known` is false until the first answer, so the tab can
- * tell "not an agent" from "not asked yet" and draw neither row meanwhile.
+ * The server is the record; the You tab asks it again each time it is shown.
+ * The last answer is kept on the phone (phase434) so MY SPOTLIGHTS is drawn
+ * at once instead of a second later (owner, 2026-11-29: 「进入you new
+ * spotlight 隔了一秒才出现」). It is kept per user: another account signed in
+ * on the same phone never sees it, and signing out clears it.
+ *
+ * `known` is false until there is an answer for this user, so the tab can tell
+ * "not an agent" from "not asked yet" and draw neither row meanwhile.
  */
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import {
 	type AgentCard,
 	type FilmListItem,
@@ -14,34 +21,57 @@ import {
 } from "../lib/agent/api";
 
 interface AgentState {
+	/** Whose answer `agent` and `films` are. */
+	userId: string | null;
 	known: boolean;
 	agent: AgentCard | null;
 	films: FilmListItem[];
-	load: () => Promise<void>;
-	setAgent: (a: AgentCard) => void;
+	load: (userId: string) => Promise<void>;
+	setAgent: (userId: string, a: AgentCard) => void;
 	clear: () => void;
 }
 
-export const useAgentStore = create<AgentState>((set) => ({
-	known: false,
-	agent: null,
-	films: [],
-	load: async () => {
-		const me = await getAgent();
-		if (!me.ok) {
-			// 403 is the answer "not an agent". Anything else (offline, a server
-			// error) keeps what was known rather than hiding an agent's films.
-			if (me.status === 403 || me.status === 401)
-				set({ known: true, agent: null, films: [] });
-			return;
-		}
-		const films = await listFilms();
-		set({
-			known: true,
-			agent: me.data.agent,
-			films: films.ok ? films.data.films : [],
-		});
-	},
-	setAgent: (agent) => set({ known: true, agent }),
-	clear: () => set({ known: false, agent: null, films: [] }),
-}));
+export const useAgentStore = create<AgentState>()(
+	persist(
+		(set, get) => ({
+			userId: null,
+			known: false,
+			agent: null,
+			films: [],
+			load: async (userId) => {
+				// Another account's answer is never shown, even for a moment.
+				if (get().userId !== userId) {
+					set({ userId, known: false, agent: null, films: [] });
+				}
+				const me = await getAgent();
+				if (!me.ok) {
+					// 403 is the answer "not an agent". Anything else (offline, a
+					// server error) keeps what was known rather than hiding films.
+					if (me.status === 403 || me.status === 401) {
+						set({ userId, known: true, agent: null, films: [] });
+					}
+					return;
+				}
+				const films = await listFilms();
+				set({
+					userId,
+					known: true,
+					agent: me.data.agent,
+					films: films.ok ? films.data.films : get().films,
+				});
+			},
+			setAgent: (userId, agent) => set({ userId, known: true, agent }),
+			clear: () => set({ userId: null, known: false, agent: null, films: [] }),
+		}),
+		{
+			name: "percho-v3:agent:v1",
+			storage: createJSONStorage(() => AsyncStorage),
+			partialize: (s) => ({
+				userId: s.userId,
+				known: s.known,
+				agent: s.agent,
+				films: s.films,
+			}),
+		},
+	),
+);

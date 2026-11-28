@@ -4,8 +4,9 @@
  *
  * Material first, place second (owner 2026-11-28: 「如何快速定义并且上传一个
  * 社区 而不是找现有的社区」):
- *   1. Pick — the phone's own library, photos and videos together, behind the
- *      rights box.
+ *   1. Pick — "New spotlight" opens the phone's own library at once, photos
+ *      and videos together (phase434; until then a page with a rights box
+ *      came first and the owner read it as being asked twice).
  *   2. Where is this? — read from where the picked items were taken; one tap
  *      confirms. Otherwise type a name and pick a suggestion, or add the place
  *      as new with a pin. Skipped when adding to an existing Spotlight.
@@ -13,7 +14,7 @@
  *      Spotlight's own page.
  */
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
@@ -40,8 +41,9 @@ import {
 } from "../../lib/agent/api";
 import { type Picked, pickMaterial, uploadAll } from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
-import { SPOTLIGHT } from "../../lib/agent/words";
+import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
+import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -57,9 +59,9 @@ export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
 	const { film: existingFilm } = useLocalSearchParams<{ film?: string }>();
 	const reload = useAgentStore((s) => s.load);
+	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 
 	const [step, setStep] = useState<Step>("pick");
-	const [rights, setRights] = useState(false);
 	const [material, setMaterial] = useState<Material>([]);
 	const [note, setNote] = useState<string | null>(null);
 	// Dev builds only: what the library and the file said about each item (phase433).
@@ -84,7 +86,12 @@ export default function NewSpotlight() {
 			);
 			return;
 		}
-		if (r.kind === "cancelled") return;
+		// "New spotlight" IS the pick (owner, 2026-11-29: 「进入以后又让我选择照片」):
+		// backing out of the library backs out of the whole thing.
+		if (r.kind === "cancelled") {
+			router.back();
+			return;
+		}
 		if (r.refused.length > 0) {
 			setNote(
 				`${r.refused.length} not added: ${[...new Set(r.refused)].join("; ")}.`,
@@ -116,7 +123,7 @@ export default function NewSpotlight() {
 			setSent,
 		);
 		if (arrived.length > 0) await markUploaded(filmId, arrived);
-		void reload();
+		if (userId) void reload(userId);
 		router.replace({
 			pathname: "/agent/[id]",
 			params: {
@@ -127,6 +134,15 @@ export default function NewSpotlight() {
 			},
 		});
 	};
+
+	// Open the library at once; the screen behind it only shows if something
+	// goes wrong (no permission, an old build).
+	const opened = useRef(false);
+	useEffect(() => {
+		if (opened.current) return;
+		opened.current = true;
+		void pick();
+	});
 
 	const startFilm = async (
 		body:
@@ -168,34 +184,21 @@ export default function NewSpotlight() {
 						{ paddingBottom: insets.bottom + 24 },
 					]}
 				>
-					<Text style={styles.title}>Add your photos and videos</Text>
-					<Text style={styles.sub}>
-						The pool, the clubhouse, the entrance, the streets — what you would
-						show a buyer on a drive through. Five or more; at least one from
-						inside the neighborhood.
-					</Text>
-					<Pressable
-						style={styles.check}
-						onPress={() => setRights(!rights)}
-						accessibilityRole="checkbox"
-						accessibilityState={{ checked: rights }}
-					>
-						<View style={[styles.box, rights && styles.boxOn]}>
-							{rights ? <Text style={styles.tick}>✓</Text> : null}
+					{error ? null : (
+						<View style={styles.opening}>
+							<ActivityIndicator color={colors.ink} />
+							<Text style={styles.sendingSub}>Opening your photos…</Text>
 						</View>
-						<Text style={styles.checkTxt}>
-							I took these or have the right to use them. They are not MLS
-							listing photos.
-						</Text>
-					</Pressable>
-					<Pressable
-						style={[styles.cta, !rights && styles.ctaDisabled]}
-						disabled={!rights}
-						onPress={pick}
-						accessibilityRole="button"
-					>
-						<Text style={styles.ctaTxt}>Choose from your photos</Text>
-					</Pressable>
+					)}
+					{error ? (
+						<Pressable
+							style={styles.cta}
+							onPress={pick}
+							accessibilityRole="button"
+						>
+							<Text style={styles.ctaTxt}>Choose from your photos</Text>
+						</Pressable>
+					) : null}
 					{note ? <Text style={styles.note}>{note}</Text> : null}
 					{error ? <Text style={styles.error}>{error}</Text> : null}
 					{error?.startsWith("Percho needs access") ? (
@@ -431,6 +434,9 @@ function Where(props: {
 				<ActivityIndicator style={{ marginTop: 16 }} color={colors.ink} />
 			) : null}
 			{props.error ? <Text style={styles.error}>{props.error}</Text> : null}
+			{/* The rights box became this line (phase434): choosing the place is
+			    the moment the material is sent, so that is where it is agreed to. */}
+			<Text style={styles.consent}>{CONSENT}</Text>
 			{props.material.length > 0 ? (
 				<ScrollView
 					horizontal
@@ -470,25 +476,6 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 		marginBottom: 18,
 	},
-	check: {
-		flexDirection: "row",
-		gap: 10,
-		alignItems: "flex-start",
-		marginBottom: 18,
-	},
-	box: {
-		width: 22,
-		height: 22,
-		borderRadius: 6,
-		borderWidth: 1.5,
-		borderColor: colors.ink3,
-		alignItems: "center",
-		justifyContent: "center",
-		marginTop: 1,
-	},
-	boxOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-	tick: { color: colors.onCard, fontSize: 13, fontWeight: "700" },
-	checkTxt: { ...textStyles.footnote, color: colors.ink, flex: 1 },
 	cta: {
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,
@@ -579,6 +566,13 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	sendingTxt: { ...textStyles.headline, color: colors.ink },
+	opening: { alignItems: "center", gap: 10, marginTop: 120 },
+	consent: {
+		...textStyles.footnote,
+		fontSize: 12,
+		color: colors.ink2,
+		marginTop: 16,
+	},
 	sendingSub: {
 		...textStyles.footnote,
 		color: colors.ink2,

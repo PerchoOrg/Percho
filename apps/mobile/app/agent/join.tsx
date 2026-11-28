@@ -85,7 +85,7 @@ export default function JoinScreen() {
 			);
 			return;
 		}
-		setAgent(r.data.agent);
+		if (session) setAgent(session.user.id, r.data.agent);
 		// A first sign-up goes straight on to the first Spotlight; an edit
 		// goes back to where it came from.
 		if (current) router.back();
