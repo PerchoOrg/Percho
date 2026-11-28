@@ -14,7 +14,9 @@ import {
 	type PickedAsset,
 	type Shaped,
 	type Taken,
+	gpsOf,
 	shape,
+	takenFromExif,
 	takenFromInfo,
 } from "./material";
 
@@ -23,6 +25,8 @@ export type Picked =
 			kind: "picked";
 			items: { uri: string; item: NewMedia }[];
 			refused: string[];
+			/** One line per picked item: what the library and the file said. Dev builds show it. */
+			debug: string[];
 	  }
 	| { kind: "cancelled" }
 	| { kind: "no_permission" }
@@ -35,15 +39,25 @@ const NOWHERE: Taken = { lat: null, lng: null, at: null };
  * access; without it — or for a file that came from another app and carries
  * no location — the item is simply unlocated.
  */
-async function takenOf(assetId: string | null | undefined): Promise<Taken> {
-	if (!assetId) return NOWHERE;
+async function takenOf(
+	assetId: string | null | undefined,
+): Promise<{ taken: Taken; note: string }> {
+	if (!assetId) return { taken: NOWHERE, note: "assetId=null" };
 	try {
 		const library = await import("expo-media-library/legacy");
 		// Resolves null for an asset the app may not see (limited access).
 		const info = await library.getAssetInfoAsync(assetId);
-		return info ? takenFromInfo(info) : NOWHERE;
-	} catch {
-		return NOWHERE;
+		if (!info)
+			return { taken: NOWHERE, note: `asset ${assetId.slice(0, 8)} info=null` };
+		return {
+			taken: takenFromInfo(info),
+			note: `asset ${assetId.slice(0, 8)} location=${JSON.stringify(info.location ?? null)} created=${info.creationTime ?? "?"}`,
+		};
+	} catch (err) {
+		return {
+			taken: NOWHERE,
+			note: `asset ${assetId.slice(0, 8)} error=${(err as Error).message}`,
+		};
 	}
 }
 
@@ -73,17 +87,29 @@ export async function pickMaterial(limit: number): Promise<Picked> {
 			picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
 		videoExportPreset: picker.VideoExportPreset.H264_1920x1080,
 		quality: 0.9,
+		// The file's own GPS block: the fallback when the library will not say.
+		exif: true,
 	});
 	if (res.canceled) return { kind: "cancelled" };
 
 	const items: { uri: string; item: NewMedia }[] = [];
 	const refused: string[] = [];
-	for (const a of res.assets) {
-		const s: Shaped = shape(a as PickedAsset, await takenOf(a.assetId));
+	const debug = [`access=${perm.accessPrivileges ?? "?"}`];
+	for (const [i, a] of res.assets.entries()) {
+		const fromLibrary = await takenOf(a.assetId);
+		const fromFile = takenFromExif(a.exif);
+		const taken =
+			fromLibrary.taken.lat !== null
+				? fromLibrary.taken
+				: { ...fromFile, at: fromFile.at ?? fromLibrary.taken.at };
+		const line = `#${i + 1} ${a.type} ${fromLibrary.note} exifGPS=${JSON.stringify(gpsOf(a.exif))} → ${taken.lat ?? "-"},${taken.lng ?? "-"}`;
+		debug.push(line);
+		if (__DEV__) console.warn(`[spotlight] ${line}`);
+		const s: Shaped = shape(a as PickedAsset, taken);
 		if (s.ok) items.push({ uri: s.uri, item: s.item });
 		else refused.push(s.reason);
 	}
-	return { kind: "picked", items, refused };
+	return { kind: "picked", items, refused, debug };
 }
 
 /**

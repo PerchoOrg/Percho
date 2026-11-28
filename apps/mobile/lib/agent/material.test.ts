@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { VIDEO_MAX_SECONDS, pointsOf, shape, takenFromInfo } from "./material";
+import {
+	VIDEO_MAX_SECONDS,
+	pointsOf,
+	shape,
+	takenFromExif,
+	takenFromInfo,
+} from "./material";
 
 const here = { lat: 34.05, lng: -84.07, at: "2026-11-20T15:00:00.000Z" };
 const nowhere = { lat: null, lng: null, at: null };
@@ -134,5 +140,41 @@ describe("takenFromInfo", () => {
 		expect(
 			takenFromInfo({ location: { latitude: "0", longitude: "0" } }),
 		).toEqual(none);
+	});
+});
+
+describe("takenFromExif", () => {
+	it("reads the iOS nested GPS block, west and south negative", () => {
+		const t = takenFromExif({
+			"{GPS}": {
+				Latitude: 34.0311,
+				LatitudeRef: "N",
+				Longitude: 84.1831,
+				LongitudeRef: "W",
+			},
+			"{Exif}": { DateTimeOriginal: "2026:11:29 10:33:00" },
+		});
+		expect(t.lat).toBe(34.0311);
+		expect(t.lng).toBe(-84.1831);
+		expect(t.at).not.toBeNull();
+	});
+
+	it("reads flat GPS keys", () => {
+		const t = takenFromExif({
+			GPSLatitude: 33.9,
+			GPSLatitudeRef: "S",
+			GPSLongitude: "151.2",
+			GPSLongitudeRef: "E",
+		});
+		expect([t.lat, t.lng]).toEqual([-33.9, 151.2]);
+	});
+
+	it("is unlocated with no GPS", () => {
+		expect(takenFromExif({ "{Exif}": {} })).toEqual({
+			lat: null,
+			lng: null,
+			at: null,
+		});
+		expect(takenFromExif(null).lat).toBeNull();
 	});
 });

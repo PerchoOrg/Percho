@@ -65,6 +65,65 @@ export function takenFromInfo(info: {
 	};
 }
 
+/** The GPS part of a picked image's EXIF, whichever shape the picker gave it in. */
+export function gpsOf(
+	exif: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | null {
+	if (!exif) return null;
+	const nested = exif["{GPS}"];
+	if (nested && typeof nested === "object")
+		return nested as Record<string, unknown>;
+	const flat = Object.fromEntries(
+		Object.entries(exif).filter(([k]) => k.startsWith("GPS")),
+	);
+	return Object.keys(flat).length ? flat : null;
+}
+
+/**
+ * Where and when, from the file's own EXIF — the fallback when the photo
+ * library gives no location. iOS nests GPS under "{GPS}" with Latitude /
+ * LatitudeRef; other writers use flat GPSLatitude / GPSLatitudeRef. A
+ * southern or western Ref makes the value negative.
+ */
+export function takenFromExif(
+	exif: Record<string, unknown> | null | undefined,
+): Taken {
+	const g = gpsOf(exif);
+	const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
+	const lat0 = num(g?.Latitude ?? g?.GPSLatitude);
+	const lng0 = num(g?.Longitude ?? g?.GPSLongitude);
+	const latRef = String(
+		g?.LatitudeRef ?? g?.GPSLatitudeRef ?? "N",
+	).toUpperCase();
+	const lngRef = String(
+		g?.LongitudeRef ?? g?.GPSLongitudeRef ?? "E",
+	).toUpperCase();
+	const lat = latRef === "S" ? -Math.abs(lat0) : lat0;
+	const lng = lngRef === "W" ? -Math.abs(lng0) : lng0;
+	const exifObj = (exif?.["{Exif}"] ?? exif) as
+		| Record<string, unknown>
+		| undefined;
+	const raw = exifObj?.DateTimeOriginal;
+	const m =
+		typeof raw === "string"
+			? raw.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/)
+			: null;
+	// EXIF time has no zone; it is read as the phone's local time.
+	const at = m
+		? (() => {
+				const [y, mo, d, h, mi, se] = m.slice(1, 7).map(Number);
+				return new Date(y ?? 0, (mo ?? 1) - 1, d, h, mi, se).toISOString();
+			})()
+		: null;
+	const ok =
+		Number.isFinite(lat) &&
+		Number.isFinite(lng) &&
+		Math.abs(lat) <= 90 &&
+		Math.abs(lng) <= 180 &&
+		!(lat === 0 && lng === 0);
+	return { lat: ok ? lat : null, lng: ok ? lng : null, at };
+}
+
 export type Shaped =
 	| { ok: true; uri: string; item: NewMedia }
 	| { ok: false; reason: string };
