@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-28 21:40 UTC — phase428.1: the dev client moves to 1.1.2 (22) — Apple closed the 1.1.1 train
+
+**Issue**: EAS build `90c74ac4` (1.1.1 (22), FINISHED) was uploaded by `eas submit` and never appeared in App Store Connect. Apple's mail of 21:15 UTC: **ITMS-90186** "The train version '1.1.1' is closed for new build submissions" and **ITMS-90062** "must contain a higher version than that of the previously approved version [1.1.1]" — 1.1.1 has been approved, so no build can join it. Also a warning: ITMS-90725, apps must be built with the iOS 27 SDK from April 2027.
+**Actions**: `app.json` version 1.1.1 → **1.1.2**, buildNumber stays 22; rebuild with `development-testflight` and submit. The next store version is therefore 1.1.2 or later, with a build of 23 or higher.
+
 ## 2026-11-28 18:40 UTC — phase428: dev client 1.1.1 (22) with the photo picker (build started)
 
 **Objective**: owner 2026-11-28: 「出」 — a new dev client so Neighborhood Spotlight (phase426) can be tried on the phone. Dev client 21 lacks expo-image-picker, expo-media-library and expo-file-system.
