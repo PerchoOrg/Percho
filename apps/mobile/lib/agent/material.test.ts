@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { VIDEO_MAX_SECONDS, pointsOf, shape } from "./material";
+import { VIDEO_MAX_SECONDS, pointsOf, shape, takenFromInfo } from "./material";
 
 const here = { lat: 34.05, lng: -84.07, at: "2026-11-20T15:00:00.000Z" };
 const nowhere = { lat: null, lng: null, at: null };
@@ -102,5 +102,37 @@ describe("pointsOf", () => {
 				{ kind: "video", bytes: 1, durationS: 3 },
 			]),
 		).toEqual([{ lat: 1, lng: 2 }]);
+	});
+});
+
+describe("takenFromInfo", () => {
+	it("parses the strings iOS sends", () => {
+		expect(
+			takenFromInfo({
+				location: { latitude: "34.0311", longitude: "-84.1831" },
+				creationTime: Date.UTC(2026, 10, 29, 15, 33),
+			}),
+		).toEqual({ lat: 34.0311, lng: -84.1831, at: "2026-11-29T15:33:00.000Z" });
+	});
+
+	it("takes numbers too", () => {
+		expect(
+			takenFromInfo({ location: { latitude: 34, longitude: -84 } }).lat,
+		).toBe(34);
+	});
+
+	it("treats missing or nonsense coordinates as unlocated", () => {
+		const none = { lat: null, lng: null, at: null };
+		expect(takenFromInfo({ location: null })).toEqual(none);
+		expect(takenFromInfo({})).toEqual(none);
+		expect(
+			takenFromInfo({ location: { latitude: "", longitude: "" } }),
+		).toEqual(none);
+		expect(
+			takenFromInfo({ location: { latitude: "abc", longitude: "1" } }),
+		).toEqual(none);
+		expect(
+			takenFromInfo({ location: { latitude: "0", longitude: "0" } }),
+		).toEqual(none);
 	});
 });

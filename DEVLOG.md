@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 00:30 UTC — phase432: Spotlight read no location from any photo — iOS sends the coordinates as strings
+
+**Objective**: owner on dev client 1.1.2 (22) with the St. Ives material: 「保存到本地 看到地址了 但是上传后还是要手动输入地址」 — Photos showed the location, the app still asked for the name.
+**Investigation**: no `agent_films` row existed, so it failed before any upload, at "Where is this?". Metro had loaded both native modules; `takenOf` swallows its errors. expo-media-library's `getAssetInfoAsync` on iOS builds `location` with `exportLocation` (`ios/MediaLibraryUtilities.swift`): `"latitude": "\(location.coordinate.latitude)"` — strings. `lib/agent/device.ts` passed them through; the server's zod (`z.number()`) refused the points (400), `placeFromPoints` came back without a place, and the screen fell back to typing. The phase426.1 production check sent numbers, so it could not see this.
+**Fix**: `takenFromInfo` (`lib/agent/material.ts`, 3 tests) parses both strings and numbers, drops non-finite, out-of-range and 0,0 coordinates; `takenOf` also treats a null asset info (an asset hidden by limited photo access) as unlocated instead of throwing.
+**Learnings**: a native module's JS types are not its wire format — `AssetInfo.location` is typed as numbers. Test the device path on a device before calling it done.
+
 ## 2026-11-29 00:00 UTC — phase431: Spotlight test material for an unfilmed community — St. Ives Country Club, from Google Places
 
 **Objective**: owner: 「找一个没有影片的社区 从google里找几张 我下载以后可以用」 — test the decided case, an agent filming a community Percho has no film of.

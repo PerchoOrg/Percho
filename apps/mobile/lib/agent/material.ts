@@ -37,6 +37,34 @@ export type Taken = {
 	at: string | null;
 };
 
+/**
+ * Where and when, from the photo library's asset info. iOS hands the
+ * coordinates over as STRINGS ("34.0311" — `exportLocation` in
+ * expo-media-library's MediaLibraryUtilities.swift). Sent on as they were,
+ * every point failed the server's number check and every pick read as
+ * "no location" (phase432); they are parsed here and anything that is not
+ * a real coordinate is dropped.
+ */
+export function takenFromInfo(info: {
+	location?: { latitude?: unknown; longitude?: unknown } | null;
+	creationTime?: number | null;
+}): Taken {
+	const lat = Number(info.location?.latitude);
+	const lng = Number(info.location?.longitude);
+	const located =
+		info.location != null &&
+		Number.isFinite(lat) &&
+		Number.isFinite(lng) &&
+		Math.abs(lat) <= 90 &&
+		Math.abs(lng) <= 180 &&
+		!(lat === 0 && lng === 0);
+	return {
+		lat: located ? lat : null,
+		lng: located ? lng : null,
+		at: info.creationTime ? new Date(info.creationTime).toISOString() : null,
+	};
+}
+
 export type Shaped =
 	| { ok: true; uri: string; item: NewMedia }
 	| { ok: false; reason: string };
