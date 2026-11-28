@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 00:00 UTC — phase431: Spotlight test material for an unfilmed community — St. Ives Country Club, from Google Places
+
+**Objective**: owner: 「找一个没有影片的社区 从google里找几张 我下载以后可以用」 — test the decided case, an agent filming a community Percho has no film of.
+**Finding the community**: only one unfilmed community already had pipeline photos (Settingdown Farms — pulled 2026-11-22 for having no in-community footage), so Google Places it was. Windermere (Cumming) was tried first and dropped: it IS filmed (`tour_assemblies` `0da27e81`), one of the 20 — check `status='ready'` assemblies by the MATCHED community id before picking. St Ives: the places Google returns match **"St. Ives Country Club"** (`e2a87c0b…`, boundary), a different row from "St Ives Country Club"; that one has no film.
+**Actions**: Places API (New) — 6 text searches and 54 photos across both attempts (~$0.40 at list price). `apps/web/public/demos/spotlight-test-st-ives/` → `https://www.percho.co/demos/spotlight-test-st-ives`: ten photos without people in the foreground (entrance sign, clubhouse, aerial, terrace, lounge, pool deck, pool, fairway, gatehouse) with GPS at their Google place's location ± a few metres; two with none; an 8 s clip panned from the clubhouse photo, tagged inside; a zip; the Google contributors credited at the foot. All eleven tagged points match St. Ives by boundary. Test material only — the page says so; not for a published film (they are other people's photos; the rights box says otherwise).
+
 ## 2026-11-28 22:40 UTC — phase430: test material for Neighborhood Spotlight, on percho.co
 
 **Objective**: owner, about to test Spotlight on dev client 1.1.2 (22): 「给我几张照片视频做测试用」. Files cannot be sent from this session, so they are a page: `https://www.percho.co/demos/spotlight-test` (noindex).
