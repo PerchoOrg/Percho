@@ -12,7 +12,6 @@
  * watched and approved (owner 2026-11-28).
  */
 import { listFilms, requireAgent } from '@/lib/agent-films/server';
-import { cleanName } from '@/lib/communities/naming';
 import { createServiceClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { FilmCreate } from '@/lib/zod/agent-films';
@@ -53,7 +52,9 @@ export async function POST(req: Request) {
     communityId = data.id;
   } else {
     const { name: typed, lat, lng } = parsed.data.newPlace;
-    const name = cleanName(typed) ?? typed;
+    // The name as the agent typed it, spaces tidied. Not `cleanName`: that
+    // is for county recorder strings, and upper-cases what it returns.
+    const name = typed.replace(/\s+/g, ' ');
     // The random tail keeps two agents' "Brookstone" apart until Percho
     // reviews them; the slug is renamed with the community if it goes live.
     const slug = `${slugify(name, { fallback: 'neighborhood' }).slice(0, 56)}-${Math.random().toString(36).slice(2, 8)}`;

@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-28 18:20 UTC — phase426.1: Spotlight verified in production; a new place keeps the name the agent typed
+
+**Objective**: check phase426's routes against production before saying they work.
+**Actions**: `echo | pnpm db:push` from the reference worktree — "Applying migration 20261128100000_agent_films.sql… Finished supabase db push." Reference worktree pulled and `pnpm install`ed. Then a throwaway user (`spotlight-e2e-…@percho-test.invalid`, created and deleted with the admin API) drove every route on www.percho.co: buyer → 403 `not_agent`; sign-up with no phone or email → 400; with a phone → 200; two points by Edinburgh's clubhouse and one downtown → Edinburgh, 2 of 3, `hasFilm: true`; `?q=Edinbu` → Edinburgh, Edinburgh Commons, Edinburgh Estates; film created, second ask returns the same one; media without the rights box → 400; a photo PUT to its signed URL → 200, marked uploaded, read back with `inCommunity: true` and a signed URL; submit with one item → 409 "Add 4 more photos or videos"; RLS — the user's own anon-key read sees their films, a direct insert is refused (42501). Everything removed afterwards (storage object, films, community, agents row, user).
+**Issue found**: a new place was stored as "SPOTLIGHT E2E TEST PLACE" — the films route ran the agent's typed name through `cleanName`, which is for county recorder strings and upper-cases. The test row was deleted by hand. `app/api/mobile/agent/films/route.ts` now keeps the typed name with its spaces tidied.
+**Not verified**: video upload to Stream (it would create a real Stream video), and anything on a phone.
+
 ## 2026-11-28 18:07 UTC — phase426: Neighborhood Spotlight, step 1 — an agent signs up, picks material and sends it, all in the iOS app
 
 **Objective**: owner on `/demos/agent-film-v4`: 「开始做 / 给make a film换个名字？ / 手机邮箱也可以」. Read as: build it; name the thing; the agent card needs a phone OR an email, and the licence number is optional. The paid extras (photo, moving portrait, own voice) and the in-app purchase are not in this step.
