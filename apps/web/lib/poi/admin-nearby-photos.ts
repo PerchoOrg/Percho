@@ -208,7 +208,8 @@ export async function loadNearbyPhotos(scope: Scope): Promise<NearbyPhotoRow[]> 
   const byPoi = new Map<string, NearbyPhotoRow[]>();
   const handPicked: NearbyPhotoRow[] = [];
   for (const row of full) {
-    if (row.source === 'community_site') {
+    // An agent's Spotlight photos (phase435) were chosen by hand the same way.
+    if (row.source === 'community_site' || row.source === 'agent_upload') {
       handPicked.push(row);
       continue;
     }
