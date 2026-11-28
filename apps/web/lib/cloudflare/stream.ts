@@ -64,6 +64,31 @@ export async function createDirectUpload(opts: {
 }
 
 /**
+ * Create a one-shot direct upload URL: the client POSTs the whole file to it
+ * as multipart/form-data (field `file`). Cloudflare takes up to 200 MB this
+ * way. The iOS app uses it (phase426) because a phone's file-upload API
+ * sends one request from disk, which TUS's chunked PATCHes do not fit.
+ */
+export async function createBasicDirectUpload(opts: {
+  maxDurationSeconds: number;
+  meta?: Record<string, string>;
+}): Promise<{ uploadUrl: string; videoId: string }> {
+  const res = await fetch(`${CF_API_BASE}/accounts/${accountId()}/stream/direct_upload`, {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ maxDurationSeconds: opts.maxDurationSeconds, meta: opts.meta }),
+  });
+  if (!res.ok) {
+    throw new Error(`Cloudflare Stream direct_upload failed: ${res.status} ${await res.text()}`);
+  }
+  const json = (await res.json()) as { result?: { uploadURL?: string; uid?: string } };
+  const uploadUrl = json.result?.uploadURL;
+  const videoId = json.result?.uid;
+  if (!uploadUrl || !videoId) throw new Error('Cloudflare Stream did not return uploadURL or uid');
+  return { uploadUrl, videoId };
+}
+
+/**
  * HLS playback URL for hls.js / video.js.
  *
  * Requires the customer subdomain — exposed publicly via

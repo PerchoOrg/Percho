@@ -28,6 +28,21 @@
       "expo-router",
       "expo-video",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Percho opens your photos when you choose material for a Neighborhood Spotlight.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Percho reads where the photos you choose were taken, to know which neighborhood your Spotlight is of.",
+          "savePhotosPermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

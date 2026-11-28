@@ -39,6 +39,145 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_film_media: {
+        Row: {
+          bytes: number | null
+          cf_video_id: string | null
+          created_at: string
+          duration_s: number | null
+          film_id: string
+          height: number | null
+          id: string
+          in_community: boolean
+          kind: string
+          lat: number | null
+          lng: number | null
+          poi_photo_id: string | null
+          reason: string | null
+          rights_confirmed_at: string
+          status: string
+          storage_path: string | null
+          taken_at: string | null
+          width: number | null
+        }
+        Insert: {
+          bytes?: number | null
+          cf_video_id?: string | null
+          created_at?: string
+          duration_s?: number | null
+          film_id: string
+          height?: number | null
+          id?: string
+          in_community?: boolean
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          poi_photo_id?: string | null
+          reason?: string | null
+          rights_confirmed_at: string
+          status?: string
+          storage_path?: string | null
+          taken_at?: string | null
+          width?: number | null
+        }
+        Update: {
+          bytes?: number | null
+          cf_video_id?: string | null
+          created_at?: string
+          duration_s?: number | null
+          film_id?: string
+          height?: number | null
+          id?: string
+          in_community?: boolean
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          poi_photo_id?: string | null
+          reason?: string | null
+          rights_confirmed_at?: string
+          status?: string
+          storage_path?: string | null
+          taken_at?: string | null
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_film_media_film_id_fkey"
+            columns: ["film_id"]
+            isOneToOne: false
+            referencedRelation: "agent_films"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_film_media_poi_photo_id_fkey"
+            columns: ["poi_photo_id"]
+            isOneToOne: false
+            referencedRelation: "poi_photos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_films: {
+        Row: {
+          agent_id: string
+          assembly_id: string | null
+          community_id: string
+          created_at: string
+          id: string
+          live_at: string | null
+          rejection_reason: string | null
+          status: string
+          submitted_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          assembly_id?: string | null
+          community_id: string
+          created_at?: string
+          id?: string
+          live_at?: string | null
+          rejection_reason?: string | null
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          assembly_id?: string | null
+          community_id?: string
+          created_at?: string
+          id?: string
+          live_at?: string | null
+          rejection_reason?: string | null
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_films_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_films_assembly_id_fkey"
+            columns: ["assembly_id"]
+            isOneToOne: false
+            referencedRelation: "tour_assemblies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_films_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_waitlist_signups: {
         Row: {
           brokerage: string

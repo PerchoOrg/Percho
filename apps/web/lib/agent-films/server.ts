@@ -1,0 +1,245 @@
+/**
+ * The reads and writes behind the app's agent routes (`/api/mobile/agent/*`,
+ * phase426). Every caller is the iOS app with its session token; the token
+ * names the only user a call may act for, and every write then goes through
+ * the service role — the tables have no client write policies (migration
+ * 20261128100000).
+ *
+ * The service role is used only after `requireAgent` / `requireUser` has
+ * verified the token (CLAUDE.md §3 rule 7).
+ */
+import type { Row } from '@/lib/supabase/rows';
+import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
+import { NextResponse } from 'next/server';
+import { type FilmLine, type FilmStatus, type MediaSummary, filmLine, missing } from './rules';
+
+export type MobileUser = { id: string; email: string | null };
+export type AgentRow = Pick<
+  Row<'agents'>,
+  'id' | 'name' | 'brokerage' | 'phone' | 'email' | 'license_no' | 'headshot_url'
+>;
+
+const AGENT_COLUMNS = 'id,name,brokerage,phone,email,license_no,headshot_url';
+
+/** The signed-in user behind a request's bearer token, or null. */
+export async function mobileUser(req: Request): Promise<MobileUser | null> {
+  const header = req.headers.get('authorization') ?? '';
+  if (!header.startsWith('Bearer ')) return null;
+  const { data, error } = await createAnonClient().auth.getUser(header.slice('Bearer '.length));
+  if (error || !data.user) return null;
+  return { id: data.user.id, email: data.user.email ?? null };
+}
+
+export async function agentOf(userId: string): Promise<AgentRow | null> {
+  const { data } = await createServiceClient()
+    .from('agents')
+    .select(AGENT_COLUMNS)
+    .eq('user_id', userId)
+    .maybeSingle();
+  return (data as AgentRow | null) ?? null;
+}
+
+export const unauthorized = () => NextResponse.json({ error: 'sign_in_required' }, { status: 401 });
+export const notAgent = () => NextResponse.json({ error: 'not_agent' }, { status: 403 });
+
+/** The calling agent, or the response to send instead. */
+export async function requireAgent(
+  req: Request,
+): Promise<{ user: MobileUser; agent: AgentRow } | { response: NextResponse }> {
+  const user = await mobileUser(req);
+  if (!user) return { response: unauthorized() };
+  const agent = await agentOf(user.id);
+  if (!agent) return { response: notAgent() };
+  return { user, agent };
+}
+
+/** The agent as the app shows them: their card. */
+export function agentCard(a: AgentRow) {
+  return {
+    id: a.id,
+    name: a.name,
+    brokerage: a.brokerage,
+    phone: a.phone,
+    email: a.email,
+    licence: a.license_no,
+    photoUrl: a.headshot_url,
+  };
+}
+
+export type MatchedPlace = Pick<Row<'communities'>, 'id' | 'name' | 'city' | 'state'>;
+
+/** `match_community` for one point: the community it is in, or null. */
+export async function matchPoint(lat: number, lng: number): Promise<MatchedPlace | null> {
+  const { data } = await createServiceClient().rpc('match_community', { p_lat: lat, p_lng: lng });
+  const m = data?.[0];
+  return m ? { id: m.community_id, name: m.name, city: m.city, state: m.state } : null;
+}
+
+/** Whether the community already has a ready film (Percho's own). */
+export async function hasFilm(communityId: string): Promise<boolean> {
+  const { count } = await createServiceClient()
+    .from('tour_assemblies')
+    .select('id', { count: 'exact', head: true })
+    .eq('community_id', communityId)
+    .eq('status', 'ready');
+  return (count ?? 0) > 0;
+}
+
+type FilmRow = Pick<
+  Row<'agent_films'>,
+  'id' | 'community_id' | 'status' | 'rejection_reason' | 'submitted_at' | 'live_at' | 'created_at'
+>;
+type MediaRow = Pick<
+  Row<'agent_film_media'>,
+  | 'id'
+  | 'film_id'
+  | 'kind'
+  | 'status'
+  | 'reason'
+  | 'storage_path'
+  | 'cf_video_id'
+  | 'in_community'
+  | 'lat'
+  | 'duration_s'
+  | 'created_at'
+>;
+
+const FILM_COLUMNS = 'id,community_id,status,rejection_reason,submitted_at,live_at,created_at';
+const MEDIA_COLUMNS =
+  'id,film_id,kind,status,reason,storage_path,cf_video_id,in_community,lat,duration_s,created_at';
+
+export function summarise(media: readonly MediaRow[]): MediaSummary {
+  const usable = media.filter((m) => m.status === 'uploaded' || m.status === 'ready');
+  return {
+    usable: usable.length,
+    located: usable.filter((m) => m.lat !== null).length,
+    inside: usable.filter((m) => m.in_community).length,
+  };
+}
+
+export type FilmListItem = {
+  id: string;
+  community: { id: string; name: string; city: string | null; state: string };
+  status: FilmStatus;
+  line: FilmLine;
+  items: number;
+  coverUrl: string | null;
+};
+
+/** A photo the app may show for an hour. */
+async function signedUrls(paths: readonly string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (paths.length === 0) return out;
+  const { data } = await createServiceClient()
+    .storage.from('agent-uploads')
+    .createSignedUrls([...paths], 3600);
+  for (const d of data ?? []) if (d.path && d.signedUrl) out.set(d.path, d.signedUrl);
+  return out;
+}
+
+function videoThumb(uid: string): string {
+  return `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=1s&height=480`;
+}
+
+async function loadMedia(filmIds: readonly string[]): Promise<MediaRow[]> {
+  if (filmIds.length === 0) return [];
+  const { data } = await createServiceClient()
+    .from('agent_film_media')
+    .select(MEDIA_COLUMNS)
+    .in('film_id', [...filmIds])
+    .order('created_at', { ascending: true });
+  return (data as MediaRow[] | null) ?? [];
+}
+
+async function loadCommunities(ids: readonly string[]) {
+  if (ids.length === 0) return new Map<string, MatchedPlace>();
+  const { data } = await createServiceClient()
+    .from('communities')
+    .select('id,name,city,state')
+    .in('id', [...ids]);
+  return new Map(((data as MatchedPlace[] | null) ?? []).map((c) => [c.id, c]));
+}
+
+/** The agent's films, newest first, as the You tab lists them. */
+export async function listFilms(agentId: string): Promise<FilmListItem[]> {
+  const { data } = await createServiceClient()
+    .from('agent_films')
+    .select(FILM_COLUMNS)
+    .eq('agent_id', agentId)
+    .order('created_at', { ascending: false });
+  const films = (data as FilmRow[] | null) ?? [];
+  const [media, places] = await Promise.all([
+    loadMedia(films.map((f) => f.id)),
+    loadCommunities(films.map((f) => f.community_id)),
+  ]);
+  // One cover per film: its first photo, else its first video's frame.
+  const firstPhoto = new Map<string, string>();
+  const firstVideo = new Map<string, string>();
+  for (const m of media) {
+    if (m.status === 'uploading' || m.status === 'not_used') continue;
+    if (m.storage_path && !firstPhoto.has(m.film_id)) firstPhoto.set(m.film_id, m.storage_path);
+    if (m.cf_video_id && !firstVideo.has(m.film_id)) firstVideo.set(m.film_id, m.cf_video_id);
+  }
+  const urls = await signedUrls([...firstPhoto.values()]);
+
+  return films.flatMap((f) => {
+    const c = places.get(f.community_id);
+    if (!c) return [];
+    const own = media.filter((m) => m.film_id === f.id);
+    const photo = firstPhoto.get(f.id);
+    const video = firstVideo.get(f.id);
+    return [
+      {
+        id: f.id,
+        community: c,
+        status: f.status as FilmStatus,
+        line: filmLine(f.status as FilmStatus, summarise(own), c.name, f.rejection_reason),
+        items: summarise(own).usable,
+        coverUrl: photo ? (urls.get(photo) ?? null) : video ? videoThumb(video) : null,
+      },
+    ];
+  });
+}
+
+/** One film with its material, or null when it is not this agent's. */
+export async function filmDetail(agentId: string, filmId: string) {
+  const { data } = await createServiceClient()
+    .from('agent_films')
+    .select(FILM_COLUMNS)
+    .eq('id', filmId)
+    .eq('agent_id', agentId)
+    .maybeSingle();
+  const film = data as FilmRow | null;
+  if (!film) return null;
+  const [media, places] = await Promise.all([
+    loadMedia([film.id]),
+    loadCommunities([film.community_id]),
+  ]);
+  const c = places.get(film.community_id);
+  if (!c) return null;
+  const shown = media.filter((m) => m.status !== 'uploading');
+  const urls = await signedUrls(shown.flatMap((m) => (m.storage_path ? [m.storage_path] : [])));
+  const summary = summarise(media);
+  const status = film.status as FilmStatus;
+  return {
+    id: film.id,
+    community: c,
+    status,
+    line: filmLine(status, summary, c.name, film.rejection_reason),
+    /** Null when the agent may ask for the film now. */
+    missing: status === 'draft' ? missing(summary, c.name) : null,
+    media: shown.map((m) => ({
+      id: m.id,
+      kind: m.kind as 'photo' | 'video',
+      status: m.status as 'uploaded' | 'ready' | 'not_used',
+      reason: m.reason,
+      inCommunity: m.in_community,
+      durationS: m.duration_s,
+      url: m.storage_path
+        ? (urls.get(m.storage_path) ?? null)
+        : m.cf_video_id
+          ? videoThumb(m.cf_video_id)
+          : null,
+    })),
+  };
+}

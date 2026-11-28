@@ -1,0 +1,91 @@
+/**
+ * Request bodies of the app's agent routes (`/api/mobile/agent/*`, phase426).
+ * The rules they enforce are the owner's (docs/design/agent-films.md): an
+ * agent's card needs a name, a brokerage and a way to reach them — phone or
+ * email, 「手机邮箱也可以」 — and the licence number is optional.
+ */
+import { MAX_ITEMS } from '@/lib/agent-films/rules';
+import { z } from 'zod';
+
+// Same loose match as the leads form, so a number the card shows is one a
+// lead could have been written with.
+const PHONE_RE = /^[\d+\-\s()]{7,}$/;
+
+export const AgentJoin = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    brokerage: z.string().trim().min(2).max(160),
+    phone: z.string().trim().regex(PHONE_RE).max(40).nullable().optional(),
+    email: z.string().trim().email().max(200).nullable().optional(),
+    licence: z.string().trim().max(40).nullable().optional(),
+  })
+  .refine((d) => Boolean(d.phone) || Boolean(d.email), {
+    message: 'phone or email required',
+    path: ['phone'],
+  });
+export type AgentJoin = z.infer<typeof AgentJoin>;
+
+const Point = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
+export const PlaceFromPoints = z.object({
+  points: z.array(Point).max(MAX_ITEMS),
+});
+
+export const FilmCreate = z.union([
+  z.object({ communityId: z.string().uuid() }),
+  z.object({
+    newPlace: z.object({
+      name: z.string().trim().min(2).max(120),
+      lat: Point.shape.lat,
+      lng: Point.shape.lng,
+    }),
+  }),
+]);
+export type FilmCreate = z.infer<typeof FilmCreate>;
+
+/** 30 MB — the `agent-uploads` bucket's own limit. */
+export const PHOTO_MAX_BYTES = 31_457_280;
+/** Cloudflare's one-shot direct upload takes up to 200 MB. */
+export const VIDEO_MAX_BYTES = 200 * 1024 * 1024;
+/** Five minutes, the Stream duration cap of CLAUDE.md §7. */
+export const VIDEO_MAX_SECONDS = 300;
+
+export const PHOTO_MIME = ['image/jpeg', 'image/png', 'image/heic', 'image/webp'] as const;
+
+const MediaItem = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('photo'),
+    mime: z.enum(PHOTO_MIME),
+    bytes: z.number().int().positive().max(PHOTO_MAX_BYTES),
+    width: z.number().int().positive().max(20_000).nullable().optional(),
+    height: z.number().int().positive().max(20_000).nullable().optional(),
+    takenAt: z.string().datetime().nullable().optional(),
+    lat: Point.shape.lat.nullable().optional(),
+    lng: Point.shape.lng.nullable().optional(),
+  }),
+  z.object({
+    kind: z.literal('video'),
+    bytes: z.number().int().positive().max(VIDEO_MAX_BYTES),
+    durationS: z.number().positive().max(VIDEO_MAX_SECONDS),
+    width: z.number().int().positive().max(20_000).nullable().optional(),
+    height: z.number().int().positive().max(20_000).nullable().optional(),
+    takenAt: z.string().datetime().nullable().optional(),
+    lat: Point.shape.lat.nullable().optional(),
+    lng: Point.shape.lng.nullable().optional(),
+  }),
+]);
+export type MediaItem = z.infer<typeof MediaItem>;
+
+export const MediaAdd = z.object({
+  // The rights box: "I took these or have the right to use them. They are
+  // not MLS listing photos." Nothing is accepted without it.
+  rightsConfirmed: z.literal(true),
+  items: z.array(MediaItem).min(1).max(MAX_ITEMS),
+});
+
+export const MediaUploaded = z.object({
+  mediaIds: z.array(z.string().uuid()).min(1).max(MAX_ITEMS),
+});

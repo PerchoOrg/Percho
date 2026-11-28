@@ -43,6 +43,11 @@
  *   · Account — the iOS grouped-list shape (identity row, "Change password ›",
  *     Sign out) and nothing that is not the account. Session state from
  *     `state/auth.ts`; the actions live in `lib/auth.ts`.
+ *   · MY SPOTLIGHTS (phase426) — only for an account that is an agent: their
+ *     Neighborhood Spotlights and "New spotlight", first on the page because
+ *     for an agent it is what the app is for (owner, 2026-11-28: 「全部管理
+ *     操作都应该在手机上完成」). Any other signed-in account gets one row in
+ *     ACCOUNT, "I'm an agent", and a buyer never sees more of it.
  *   · The policy pages, the version and account deletion are references,
  *     not settings — plain text under the last card, no heading. Deletion
  *     stays because App Review 5.1.1(v) requires it in-app.
@@ -50,8 +55,8 @@
 import { TECHNICAL_ENTITY_STATEMENT } from "@percho/shared/fmls";
 import { PRIORITIES, WEIGHT_LABELS } from "@percho/shared/priorities";
 import Constants from "expo-constants";
-import { router } from "expo-router";
-import { useMemo } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useMemo } from "react";
 import {
 	Alert,
 	Image,
@@ -63,14 +68,17 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StateBadge } from "../../components/agent/StateBadge";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { SPOTLIGHT } from "../../lib/agent/words";
 import { deleteAccount, signOut } from "../../lib/auth";
 import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
+import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
@@ -167,6 +175,19 @@ export default function YouTab() {
 	const toggleSound = useSoundStore((s) => s.toggle);
 
 	const session = useAuthStore((s) => s.session);
+	const agentKnown = useAgentStore((s) => s.known);
+	const agent = useAgentStore((s) => s.agent);
+	const spotlights = useAgentStore((s) => s.films);
+	const loadAgent = useAgentStore((s) => s.load);
+	const clearAgent = useAgentStore((s) => s.clear);
+	// Asked each time the tab is shown: a Spotlight's state moves on the
+	// server (Percho checks it, makes it live) while the app is elsewhere.
+	useFocusEffect(
+		useCallback(() => {
+			if (session) void loadAgent();
+			else clearAgent();
+		}, [session, loadAgent, clearAgent]),
+	);
 
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
@@ -254,6 +275,53 @@ export default function YouTab() {
 			}}
 		>
 			<Text style={styles.title}>You</Text>
+
+			{/* An agent's Spotlights come first — see the header. */}
+			{session && agent ? (
+				<>
+					<Text style={[styles.sectionHead, styles.sectionHeadFirst]}>
+						{SPOTLIGHT.section}
+					</Text>
+					<Pressable
+						style={styles.newSpotlight}
+						onPress={() => router.push("/agent/new")}
+						accessibilityRole="button"
+					>
+						<Text style={styles.newSpotlightTxt}>＋ {SPOTLIGHT.create}</Text>
+					</Pressable>
+					{spotlights.map((f) => (
+						<Pressable
+							key={f.id}
+							style={styles.spot}
+							onPress={() =>
+								router.push({ pathname: "/agent/[id]", params: { id: f.id } })
+							}
+							accessibilityRole="button"
+						>
+							<View style={styles.spotThumb}>
+								{f.coverUrl ? (
+									<Image
+										source={{ uri: f.coverUrl }}
+										style={StyleSheet.absoluteFill}
+									/>
+								) : null}
+							</View>
+							<View style={styles.spotText}>
+								<Text style={styles.spotName} numberOfLines={1}>
+									{f.community.name}
+								</Text>
+								<View style={styles.spotBadge}>
+									<StateBadge state={f.line.state} />
+								</View>
+								<Text style={styles.rowSub} numberOfLines={2}>
+									{f.line.detail}
+								</Text>
+							</View>
+							<Text style={styles.chevron}>›</Text>
+						</Pressable>
+					))}
+				</>
+			) : null}
 
 			{/* Persona card */}
 			<View style={styles.personaCard}>
@@ -391,6 +459,25 @@ export default function YouTab() {
 								accessibilityRole="button"
 							>
 								<Text style={styles.rowLabel}>Change password</Text>
+								<Text style={styles.chevron}>›</Text>
+							</Pressable>
+						) : null}
+						{agentKnown ? (
+							<Pressable
+								style={styles.row}
+								onPress={() => router.push("/agent/join")}
+								accessibilityRole="button"
+							>
+								<View style={styles.rowGrow}>
+									<Text style={styles.rowLabel}>
+										{agent ? "Your agent card" : "I’m an agent"}
+									</Text>
+									<Text style={styles.rowSub}>
+										{agent
+											? "What buyers see under your spotlights"
+											: `Make a ${SPOTLIGHT.full} of a place you know`}
+									</Text>
+								</View>
 								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						) : null}
@@ -601,6 +688,36 @@ const styles = StyleSheet.create({
 		borderTopColor: colors.border,
 	},
 	rowFirst: { borderTopWidth: 0 },
+	rowGrow: { flex: 1 },
+	sectionHeadFirst: { marginTop: 8 },
+	newSpotlight: {
+		backgroundColor: colors.cta,
+		borderRadius: radii.btn,
+		minHeight: 46,
+		alignItems: "center",
+		justifyContent: "center",
+		marginBottom: 8,
+	},
+	newSpotlightTxt: { ...textStyles.headline, color: colors.onCard },
+	spot: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		backgroundColor: colors.surface,
+		borderRadius: radii.tile,
+		padding: 10,
+		marginBottom: 8,
+	},
+	spotThumb: {
+		width: 52,
+		height: 70,
+		borderRadius: 9,
+		overflow: "hidden",
+		backgroundColor: colors.surface2,
+	},
+	spotText: { flex: 1, minWidth: 0 },
+	spotName: { ...textStyles.headline, color: colors.ink },
+	spotBadge: { flexDirection: "row", marginTop: 4, marginBottom: 3 },
 	rowStack: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
