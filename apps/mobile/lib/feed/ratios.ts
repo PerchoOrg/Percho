@@ -66,9 +66,11 @@ export const STAGE_MIX: Record<FunnelStage, readonly Slot[]> = {
 /**
  * The communities-only build's mix (`lib/listings-in-app.ts`, phase308).
  *
- * No listing slots, and no trade-off either: its questions are about the
- * house ("a home office", "newer build"), its answers rank listings, and its
- * door photos were listing photos. What is left is the neighbourhood deck.
+ * No listing slots, and no trade-off slot either: the bank's questions are
+ * mostly about the house ("a home office", "newer build"), and its door photos
+ * were listing photos. The questions this build does ask are about the place,
+ * and they are not a slot in the mix: `generateFeed` puts one at the 4th card
+ * and every 9th after (`isQuestionPosition`, phase427).
  */
 export const COMMUNITY_ONLY_MIX: readonly Slot[] = [{ fill: "community" }];
 

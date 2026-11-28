@@ -333,6 +333,24 @@ export type SideMatch =
 			op: "aboveMedian" | "belowMedian";
 	  };
 
+/**
+ * How to test a PLACE — a neighbourhood, or a city's film — against one side of
+ * a question (phase427). The place-question twin of `SideMatch`, and data for
+ * the same reason. Read by `place-score.ts` against a place's own figures.
+ *
+ *   `priceNear` — within about a fifth of `value`. The budget question's two
+ *                 figures are chosen when it is dealt, so `value` is filled
+ *                 in then (`generate-feed.ts`) and recorded with the answer.
+ *   `minutes`   — a neighbourhood's own drive to the highway.
+ *   `cityDrive` — the drive downtown from the place's city, as its city's
+ *                 film prints it.
+ *   `tag` / `notTag` — a character tag (`placeTags` in `place-score.ts`).
+ */
+export type PlaceMatch =
+	| { field: "priceNear"; value?: number }
+	| { field: "minutes" | "cityDrive"; op: "lte" | "gte"; value: number }
+	| { field: "tag" | "notTag"; tag: string };
+
 export interface TradeoffSideV3 {
 	/** What the door says. 2-4 words — it is a headline, not a sentence. */
 	label: string;
@@ -366,6 +384,16 @@ export interface TradeoffSideV3 {
 	 * ranks a claiming listing first.
 	 */
 	rooms?: readonly string[];
+
+	/** How to test a place against this side — the place questions only. */
+	place?: PlaceMatch;
+	/**
+	 * Hand-picked frames of Percho's own films that depict this side, for a
+	 * place question's door (phase427, as `/demos/question-cards-v1` showed
+	 * them). A side no frame can depict — a budget figure, "No club" — has
+	 * none and keeps its unlit field.
+	 */
+	frames?: readonly string[];
 
 	/**
 	 * What this door shows: up to three DETAIL photos, never a listing hero
@@ -412,6 +440,12 @@ export interface TradeoffCardV3 {
 	prompt: string;
 	left: TradeoffSideV3;
 	right: TradeoffSideV3;
+	/**
+	 * A question about the PLACE rather than the house (phase427): the only
+	 * kind the build without homes deals, scored against neighbourhoods and
+	 * city films by `place` matchers.
+	 */
+	places?: boolean;
 }
 
 export type FeedCardV3 =

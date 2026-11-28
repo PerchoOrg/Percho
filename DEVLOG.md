@@ -30,6 +30,26 @@ rotation, not on the way in.
 **Issue found**: a new place was stored as "SPOTLIGHT E2E TEST PLACE" — the films route ran the agent's typed name through `cleanName`, which is for county recorder strings and upper-cases. The test row was deleted by hand. `app/api/mobile/agent/films/route.ts` now keeps the typed name with its spaces tidied.
 **Not verified**: video upload to Stream (it would create a real Stream video), and anything on a phone.
 
+## 2026-11-28 18:12 UTC — phase427: place questions in the feed; phase B deferred on evidence
+
+**Objective**: Owner 2026-11-28: 「接着做 注意另一个agent在做用户上传的feature 你新开一个ws做不要冲突了」. Worked in ws3; phase426 (the upload work) merged while I worked — only `you.tsx` was touched by both, and it rebased clean.
+**Decisions**:
+- **Phase B (server ranking) is not built.** I set out to build it and stopped after reading the pool path: under `videosOnly`, which the phone always sends, `/api/mobile/feed` returns every filmed community and city on its first page. The phone already holds the whole catalogue, and phase425 ranks and re-deals all of it — the "10,000th film" is reachable today. Feed, Saved, Search and You all read that one response, so a ranked feed endpoint alone would not stop the phone downloading everything. It belongs with listings, whose path does page a fixed order. Recorded in the spec's §8.
+- **Question cards built as the demo drew them.** He replied 「接着做」 without answering the demo's three points (tap to answer; the four new questions' wording; one door lit, one not). He reviews mobile work on the phone, so I built them as shown and said each is a small change. One wording differs from the demo: the budget doors' second line is "The lower half of what is here" / "The upper half of what is here" — the demo's "Most of what you liked sits here" is false for a buyer who has liked nothing.
+**Actions** (`apps/mobile`):
+- `content.ts`: four new place questions (`to-budget`, `to-highway`, `to-club`, `to-outside-the-gate`); three old ones gain `place` matchers (`to-quiet-vs-walkable`, `to-trees-vs-new-streets`, `to-closer-vs-more`); `places: true` marks the seven. `card-types.ts`: `PlaceMatch`, `frames`, `places`. `question-frames.ts`: the demo's 24 hand-picked film frames — Cloudflare thumbnails, so a re-cut film's frame stops loading; city-film frames are not used (burned-in figures).
+- `place-score.ts`: tags `club` (a country club by name, or a golf course in its own film), `trails` (outdoors dims, or its own lake or trail), `dining` (lively dims, or a restaurants chip); `placeMatches`; the answers part reads place questions' matchers (+1 chosen, −0.5 other) instead of trade-off dims; a budget answer counts once, as price evidence worth two likes. `scorePlace` loses its `dims` argument.
+- `generate-feed.ts`: in the build without homes, a question at the 4th card and every 9th (`isQuestionPosition`); `pickPlaceQuestion` — never answered, swiped past twice, or already in the deck; one a day after three answers or five likes (`now` input); skips the budget once three likes place the price, and a character question once its tag is settled; picks the most even split of what is left, none if a side has fewer than two places; budget figures are the quarter points of what is left, to $25K. The deck with homes no longer asks the budget question, and no longer re-asks an answered one.
+- `signals.ts`: `TradeoffAnswer.value` / `.at`; `questionSkips` + `applyQuestionSkip`. `feed-session.ts`: a question is not kept in `seenIds`.
+- `TradeoffFace`: doors arm `DOOR_LEFT/RIGHT_TAP_TARGET`; a chosen side opens over 280 ms; a drag no longer moves the doors; "tap one". `feed.tsx`: `answerQuestion` — event, answer, re-deal, page turns after 850 ms if the buyer has not turned it; a question swiped past unanswered is counted.
+- You: "You said" — the doors chosen (`lib/you/answered.ts`).
+**Live pool, dry run**: tags as expected (clubs: White Columns, Sugarloaf, Windermere, St Marlo). Sides: quiet 9 / walkable 4; closer 6 / further 10; mature 17 / new 3; highway 5 / tucked 7; club 4 / none 16; trails 6 / dining 2. A fresh deck asks the budget first (Around $675K / $900K), then Closer-in at card 13, the highway at card 22.
+**Verified**: mobile tsc; 1,045 tests; biome (pre-existing warnings only); `expo export --platform ios`; all 24 frames 200 image/jpeg. On the rebased tree.
+**Not verified**: on a device — the tap on a door, the door opening, the page turn.
+**Next steps**: his word on the cards from the phone. Phase B when listings are scheduled.
+
+---
+
 ## 2026-11-28 18:07 UTC — phase426: Neighborhood Spotlight, step 1 — an agent signs up, picks material and sends it, all in the iOS app
 
 **Objective**: owner on `/demos/agent-film-v4`: 「开始做 / 给make a film换个名字？ / 手机邮箱也可以」. Read as: build it; name the thing; the agent card needs a phone OR an email, and the licence number is optional. The paid extras (photo, moving portrait, own voice) and the in-app purchase are not in this step.

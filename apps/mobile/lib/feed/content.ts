@@ -64,6 +64,7 @@
  * whose labels name no room of their own.
  */
 import type { TradeoffCardV3 } from "./card-types";
+import { QUESTION_FRAMES } from "./question-frames";
 
 /**
  * The bank, grouped by theme. Order inside a theme is the order the engine
@@ -380,18 +381,23 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		id: "to-quiet-vs-walkable",
 		theme: "location",
 		axis: "density",
+		places: true,
 		prompt: "Quiet, or in the middle of it?",
 		left: {
 			label: "A quiet street",
 			support: "Nobody drives past",
 			icon: "moon",
 			dim: "quiet",
+			place: { field: "tag", tag: "quiet" },
+			frames: QUESTION_FRAMES.quietStreet,
 		},
 		right: {
 			label: "Walk to everything",
 			support: "Coffee without the car",
 			icon: "walk",
 			dim: "walkable",
+			place: { field: "tag", tag: "walkable" },
+			frames: QUESTION_FRAMES.walkable,
 		},
 	},
 	{
@@ -399,16 +405,19 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		id: "to-closer-vs-more",
 		theme: "location",
 		axis: "commute",
+		places: true,
 		prompt: "Closer in, or more house?",
 		left: {
 			label: "Closer in",
 			support: "Twenty minutes back every day",
 			icon: "car",
+			place: { field: "cityDrive", op: "lte", value: 55 },
 		},
 		right: {
 			label: "More house for it",
 			support: "The same money goes further out",
 			icon: "expand",
+			place: { field: "cityDrive", op: "gte", value: 65 },
 		},
 	},
 	{
@@ -416,18 +425,23 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		id: "to-trees-vs-new-streets",
 		theme: "location",
 		axis: "neighborhood-age",
+		places: true,
 		prompt: "Grown in, or brand new?",
 		left: {
 			label: "Mature trees",
 			support: "Forty years of shade",
 			icon: "tree",
 			dim: "trails",
+			place: { field: "notTag", tag: "new_build" },
+			frames: QUESTION_FRAMES.matureTrees,
 		},
 		right: {
 			label: "Brand-new streets",
 			support: "Nothing has worn out yet",
 			icon: "sparkle",
 			dim: "move_in",
+			place: { field: "tag", tag: "new_build" },
+			frames: QUESTION_FRAMES.newStreets,
 		},
 	},
 	{
@@ -672,6 +686,98 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			label: "Something nobody has seen",
 			support: "You are the first through it",
 			icon: "sparkle",
+		},
+	},
+	// ── Place questions (phase427) ──────────────────────────────────────────
+	//
+	// About the neighbourhood rather than the house, so the build without homes
+	// can ask them: each side is decided by a figure or a tag the place's own
+	// card carries (`place`). The four below are new; three above also carry
+	// `place` matchers. The owner saw all seven on `/demos/question-cards-v1`.
+	{
+		kind: "tradeoff",
+		id: "to-budget",
+		theme: "money",
+		axis: "budget",
+		places: true,
+		prompt: "Where does your budget sit?",
+		// The two figures are the quarter points of what is left to show,
+		// filled in when the card is dealt (`generate-feed.ts`).
+		left: {
+			label: "A lower budget",
+			support: "The lower half of what is here",
+			icon: "check",
+			place: { field: "priceNear" },
+		},
+		right: {
+			label: "A higher budget",
+			support: "The upper half of what is here",
+			icon: "expand",
+			place: { field: "priceNear" },
+		},
+	},
+	{
+		kind: "tradeoff",
+		id: "to-highway",
+		theme: "location",
+		axis: "highway",
+		places: true,
+		prompt: "On the highway, or tucked away?",
+		left: {
+			label: "Minutes from the highway",
+			support: "On the road in five",
+			icon: "car",
+			place: { field: "minutes", op: "lte", value: 8 },
+		},
+		right: {
+			label: "Tucked further back",
+			support: "Past the last traffic light",
+			icon: "tree",
+			place: { field: "minutes", op: "gte", value: 13 },
+			frames: QUESTION_FRAMES.tuckedAway,
+		},
+	},
+	{
+		kind: "tradeoff",
+		id: "to-club",
+		theme: "money",
+		axis: "club",
+		places: true,
+		prompt: "A club, or no club?",
+		left: {
+			label: "Golf, pool and tennis",
+			support: "The course is the back yard",
+			icon: "sparkle",
+			place: { field: "tag", tag: "club" },
+			frames: QUESTION_FRAMES.club,
+		},
+		right: {
+			label: "No club, lower dues",
+			support: "Pay for the house, not the fairway",
+			icon: "check",
+			place: { field: "notTag", tag: "club" },
+		},
+	},
+	{
+		kind: "tradeoff",
+		id: "to-outside-the-gate",
+		theme: "daily",
+		axis: "outside",
+		places: true,
+		prompt: "What's outside the gate?",
+		left: {
+			label: "Trails and water",
+			support: "A lake loop before work",
+			icon: "path",
+			place: { field: "tag", tag: "trails" },
+			frames: QUESTION_FRAMES.trailsAndWater,
+		},
+		right: {
+			label: "Restaurants nearby",
+			support: "Dinner five minutes away",
+			icon: "cup",
+			place: { field: "tag", tag: "dining" },
+			frames: QUESTION_FRAMES.restaurants,
 		},
 	},
 ];

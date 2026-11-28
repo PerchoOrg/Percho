@@ -37,6 +37,7 @@ import {
 	type SwipeEngagement,
 	applyDimRemoval,
 	applyInterest,
+	applyQuestionSkip,
 	applyRecorded,
 	applyScope,
 	applySkip,
@@ -106,6 +107,8 @@ interface FeedSessionState {
 	recordInterest: (card: FeedCardV3, weight?: number) => SignalState;
 	/** The card was left almost at once — see `applySkip`. */
 	recordSkip: (card: FeedCardV3) => void;
+	/** A question swiped past unanswered — see `applyQuestionSkip`. */
+	recordQuestionSkip: (questionId: string) => void;
 	/**
 	 * A verdict given away from the deck (phase416) — an Explore page's
 	 * thumbs-down, a heart in the You tab — on a place known by its snapshot.
@@ -158,7 +161,13 @@ export const useFeedSession = create<FeedSessionState>()(
 			hydrated: false,
 
 			recordSwipe: (card, verdict, at, engagement) => {
-				const signals = applySwipe(get().signals, card, verdict, engagement);
+				const signals = applySwipe(
+					get().signals,
+					card,
+					verdict,
+					engagement,
+					at,
+				);
 				// `null` for the kinds the You tab does not list (§1.8: an answer
 				// is not revertible), so nothing unrevertible reaches RECENT.
 				// The entry snapshots the same weight `applySwipe` used, so a
@@ -185,15 +194,22 @@ export const useFeedSession = create<FeedSessionState>()(
 			},
 
 			recordView: (card) =>
-				set((s) => ({
-					swipedThisRun: [...s.swipedThisRun, card.id],
-					seenIds: s.seenIds.includes(card.id)
-						? s.seenIds
-						: [...s.seenIds, card.id],
-					...(card.kind === "listing" && !s.seenListingIds.includes(card.id)
-						? { seenListingIds: [...s.seenListingIds, card.id] }
-						: {}),
-				})),
+				// A question is not inventory: whether it is asked again is
+				// `answers` and `questionSkips`, not this list (phase427).
+				set((s) =>
+					card.kind === "tradeoff"
+						? { swipedThisRun: [...s.swipedThisRun, card.id] }
+						: {
+								swipedThisRun: [...s.swipedThisRun, card.id],
+								seenIds: s.seenIds.includes(card.id)
+									? s.seenIds
+									: [...s.seenIds, card.id],
+								...(card.kind === "listing" &&
+								!s.seenListingIds.includes(card.id)
+									? { seenListingIds: [...s.seenListingIds, card.id] }
+									: {}),
+							},
+				),
 
 			hide: (card, at, engagement) => {
 				const signals = get().recordSwipe(card, "left", at, engagement);
@@ -213,6 +229,9 @@ export const useFeedSession = create<FeedSessionState>()(
 
 			recordSkip: (card) =>
 				set((s) => ({ signals: applySkip(s.signals, card) })),
+
+			recordQuestionSkip: (questionId) =>
+				set((s) => ({ signals: applyQuestionSkip(s.signals, questionId) })),
 
 			setVerdict: (place, verdict, at) =>
 				set((s) => {

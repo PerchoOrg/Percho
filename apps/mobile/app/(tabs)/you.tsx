@@ -77,6 +77,7 @@ import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
+import { answeredLabels } from "../../lib/you/answered";
 import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -228,6 +229,12 @@ export default function YouTab() {
 			places,
 		);
 	}, [savedItems, pool.communities, pool.geoUnits]);
+
+	/** The place questions answered, as the doors chosen read (phase427). */
+	const said = useMemo(
+		() => answeredLabels(signals.answers),
+		[signals.answers],
+	);
 
 	const confirmReset = () => {
 		// §5.3: no bare reset without a recap of what it erases.
@@ -411,6 +418,14 @@ export default function YouTab() {
 							liked.
 						</Text>
 					</>
+				)}
+				{said.length > 0 && (
+					<View style={styles.factRow}>
+						<Text style={styles.factLabel}>You said</Text>
+						<Text style={styles.factValue} numberOfLines={2}>
+							{said.join(" · ")}
+						</Text>
+					</View>
 				)}
 				{/* The reset lives with what it resets. The confirm carries the
 				    scope (§5.3: no bare reset without a recap). */}
