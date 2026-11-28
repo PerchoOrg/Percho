@@ -1,7 +1,8 @@
 # Recommendation — Design
 
-> Status: **Approved 2026-11-28, phase A to build** (designed in phase421; the
-> owner's answers are in §11). The owner-facing version, in
+> Status: **Approved 2026-11-28; phase A built in phase425 except its question
+> cards** (designed in phase421; the owner's answers are in §11; what phase425
+> did and did not build is in §8). The owner-facing version, in
 > Chinese with a playable simulator, is `/demos/recommendation-v1`
 > (`apps/web/public/demos/recommendation-v1/index.html`) — the simulator's
 > script is a working sketch of §4–§6 over the 28 live films.
@@ -23,10 +24,12 @@ It is a real hole, and it has already bitten once. Today:
   community sat ~280th alphabetically and never reached the phone.
 - Ranking happens on the phone (`generateFeed`, `rerankTail`), over the cards
   it has already downloaded. It cannot rank what it was never sent.
-- A like moves its city's tally and nothing else. Dwell scales that tally
-  (`swipeWeight`, 0.5–2×) but a film watched to the end with no tap says
-  nothing. Opening Explore, `Communities ›`, Map, a figure, or sharing says
-  nothing.
+- A like moves its city's tally and nothing else, and dwell scales that
+  (`swipeWeight`, 0.5–2×). A film watched through, the Explore page, a figure
+  or the place's own deck opened each add half a like to the same tally
+  (`applyInterest`, phase414) — phase421's first draft of this doc said they
+  counted for nothing, which was wrong. What none of it reads is the place's
+  price or character, and Map and Share say nothing.
 - Trade-off cards are out of the communities-only mix (`COMMUNITY_ONLY_MIX`,
   `CITY_FILM_MIX`).
 
@@ -73,18 +76,21 @@ price centre (weighted mean of log price over positive signals), per-tag
 tallies, and the level links (liked city → its communities, liked community →
 its homes).
 
-| Signal | `w` | Today |
+| Signal | `w` | Before phase425 |
 |---|---|---|
 | **Stated** — "What matters to you" (five, 0–3 each) | sets the weights inside the `stated` part of the score | orders Compare rows only |
 | **Stated** — a question card answered | +2 chosen side, −1 the other | off in this build |
 | Heart | +3 | city tally only |
 | Share, add to Compare | +2 | nothing |
-| Open Explore / `Communities ›` / Map / tap a figure | +1.5; a tapped figure also names its topic | nothing |
-| Thumbs-down | −3, and hidden for good | hides the one card |
-| Watched ≥ 75 % of the film, or replayed | +1 | nothing |
+| Open Explore / `Communities ›` / Map / tap a figure | +1.5; a tapped figure also names its topic | +1.5 to the city tally (not Map) |
+| Thumbs-down | −3, and hidden for good | hides the card; city tally at full weight |
+| Watched ≥ 75 % of the film, or replayed | +1 | +1.5 to the city tally |
 | City film: jumped to a chapter | +0.5 to that topic | nothing |
 | Left within 2 s | −0.5 | nothing |
 | Ordinary swipe past | 0 — 「滑走不一定不喜欢」 | same |
+
+In code a like is 1, so these are thirds: `INTEREST_WEIGHTS` and `SKIP_WEIGHT`
+in `apps/mobile/lib/feed/signals.ts`.
 
 Rules:
 
@@ -120,9 +126,12 @@ Behavioural data (`mobile_events`) is Percho's own.
 
 - **12 per request**, the next requested with 5 left (`FIRST_PAGE_SIZE`,
   `PREFETCH_DISTANCE` — unchanged).
-- **The 2 cards after the one in front are fixed** — their films are loading.
-- **From the 3rd on, every signal re-ranks.** The effect of a like must be
-  visible within two or three cards, not at the next batch.
+- **The 3 cards after the one in front are fixed** (`RERANK_HOLD`): two are
+  mounted with their films loading, the third is slack for a fast second
+  swipe. The first draft said 2; the code's number is the right one.
+- **From the 4th on, every signal re-deals** from the whole pool
+  (`recomposeTail`). The effect of a like must be visible within a few cards,
+  not at the next batch.
 - **7 fit + 3 near + 2 explore.** *Fit*: highest score. *Near*: good on price
   and tags, in a city with no evidence yet. *Explore*: the least-shown
   (city × price band) cells, in turn — this is the slot that reaches a film the
@@ -221,11 +230,34 @@ slots draw from outside it.
 
 | Phase | Work | Visible to the owner | When |
 |---|---|---|---|
-| A | The missing signals; the score table; 7 + 3 + 2; place questions back in the mix; in a dev bundle, long-press a card for its score and parts | A like shows in the next two or three cards; an occasional question; small, because 28 films | Now — needs no listings, no migration |
+| A | The missing signals; the score table; 7 + 3 + 2; place questions back in the mix; in a dev bundle, the score sheet | A like shows a few cards on; an occasional question; small, because 28 films | **Built in phase425, on the phone** — see below |
 | B | Server ranking over the whole catalogue; an item-feature table; the end-of-pool card | Nothing — this is the road for 10,000 | Before listings go live |
 | C | Co-like across places (`/api/mobile/similar` does it for listings today); film completion in the score; tune the table from the log | Places liked by buyers with similar likes | ~1,000 buyers with ≥ 5 likes each. Earlier it is noise |
 
 No new service and no new spend in any phase.
+
+**What phase425 built** (`apps/mobile/lib/feed/place-score.ts`, and the edits
+around it): the score's `place`, `price`, `stated`, `tags`, `answers` and
+`level` parts for communities and city films; Map and Share as signals, and
+each kind of interest at its own weight, remembered per card; the quick skip;
+negatives at half; the neighbour-city lift; fit / near / explore in the order
+the deck deals; the opening hand; the tail re-dealt from the whole pool after
+every signal; the score sheet (hold the empty room above the card, dev bundle
+only).
+
+**What it left for later**, each for a reason:
+
+- Question cards — waiting on the owner's answer to `/demos/question-cards-v1`.
+- The `film` part — no completion data worth reading yet.
+- Fading (the 60-day half-life) and the 14-day return of an unreacted card —
+  signals carry no dates today; adding them is a persisted-state change that
+  is better made once, with phase B's request shape.
+- A chapter jump and Compare as signals — the first has no topic weights to
+  feed until question cards land, the second is not on the feed.
+- The cap of five per city per batch — the 15 % step-down and the
+  no-three-in-a-row rule did the job on the live pool.
+- `stated` reads three of the five priorities (Schools, Cost, Convenience):
+  a card carries no Safety or Potential figure to rank on.
 
 **Is it working?** Too few users for an A/B test. Watch likes per 20 cards,
 the share of cards left within 2 s, and cards until the first like. The score
@@ -262,9 +294,9 @@ lets the owner judge on his phone.
 
 | Today | Becomes |
 |---|---|
-| `apps/mobile/lib/feed/signals.ts` `applySwipe` | takes every signal in §3, not only a verdict |
-| `generate-feed.ts` `rankCommunities` / `rankListings` | one shared score (§4) |
-| `ratios.ts` mix tables | slot kinds fit / near / explore / ask (§5) |
+| `apps/mobile/lib/feed/signals.ts` `applySwipe` | takes every signal in §3, not only a verdict — done for places (phase425) |
+| `generate-feed.ts` `rankCommunities` / `rankGeoUnits` | `place-score.ts` (§4) — done; `rankListings` keeps its own ledger until homes return |
+| `ratios.ts` mix tables | unchanged: fit / near / explore are the ORDER `rankCommunities` returns (`interleave`), so the slot machinery did not need to know (§5) |
 | `content.ts` `TRADEOFFS` | + place questions with matchers on place features |
 | `/api/mobile/feed` `offset`/`limit` | a ranked request (§7), phase B |
 | `/api/mobile/similar` | extended to places, phase C |

@@ -39,6 +39,7 @@ import {
 	applyInterest,
 	applyRecorded,
 	applyScope,
+	applySkip,
 	applySkipLayer,
 	applySwipe,
 	revertSwipe,
@@ -101,8 +102,10 @@ interface FeedSessionState {
 		at: number,
 		engagement?: SwipeEngagement,
 	) => SignalState;
-	/** Interest short of a like — see `applyInterest`. */
-	recordInterest: (card: FeedCardV3) => void;
+	/** Interest short of a like — see `applyInterest`. Returns the new signals. */
+	recordInterest: (card: FeedCardV3, weight?: number) => SignalState;
+	/** The card was left almost at once — see `applySkip`. */
+	recordSkip: (card: FeedCardV3) => void;
 	/**
 	 * A verdict given away from the deck (phase416) — an Explore page's
 	 * thumbs-down, a heart in the You tab — on a place known by its snapshot.
@@ -202,8 +205,14 @@ export const useFeedSession = create<FeedSessionState>()(
 				return signals;
 			},
 
-			recordInterest: (card) =>
-				set((s) => ({ signals: applyInterest(s.signals, card) })),
+			recordInterest: (card, weight) => {
+				const signals = applyInterest(get().signals, card, weight);
+				set({ signals });
+				return signals;
+			},
+
+			recordSkip: (card) =>
+				set((s) => ({ signals: applySkip(s.signals, card) })),
 
 			setVerdict: (place, verdict, at) =>
 				set((s) => {
