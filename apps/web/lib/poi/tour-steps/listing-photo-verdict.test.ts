@@ -62,3 +62,33 @@ describe('initialVerdict — residential scope', () => {
     ).toEqual({ ok: false, reason: 'tagger-unusable' });
   });
 });
+
+describe('initialVerdict — an agent’s own Spotlight photos', () => {
+  const agent = (tags: Record<string, unknown>) => ({
+    ai_tags: { description: 'x', ...tags },
+    width_px: 1600,
+    height_px: 1200,
+    storage_path: 'poi/x/y.jpg',
+    source: 'agent_upload',
+  });
+
+  it('keeps what the tagger called unusable and what reads as a listing photo', () => {
+    expect(initialVerdict(agent({ usable: false, reason: 'minors in frame' }))).toEqual({
+      ok: true,
+    });
+    expect(initialVerdict(agent({ usable: true, residential_scope: 'home_interior' }))).toEqual({
+      ok: true,
+    });
+  });
+
+  it('still refuses a missing file', () => {
+    expect(initialVerdict({ ...agent({ usable: true }), storage_path: null }).ok).toBe(false);
+  });
+
+  it('applies the usual rules to every other source', () => {
+    expect(initialVerdict({ ...agent({ usable: false }), source: 'google_places' })).toEqual({
+      ok: false,
+      reason: 'tagger-unusable',
+    });
+  });
+});
