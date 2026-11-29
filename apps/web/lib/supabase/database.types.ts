@@ -126,6 +126,7 @@ export type Database = {
           created_at: string
           id: string
           live_at: string | null
+          portrait: boolean
           rejection_reason: string | null
           status: string
           submitted_at: string | null
@@ -142,6 +143,7 @@ export type Database = {
           created_at?: string
           id?: string
           live_at?: string | null
+          portrait?: boolean
           rejection_reason?: string | null
           status?: string
           submitted_at?: string | null
@@ -158,6 +160,7 @@ export type Database = {
           created_at?: string
           id?: string
           live_at?: string | null
+          portrait?: boolean
           rejection_reason?: string | null
           status?: string
           submitted_at?: string | null
@@ -245,6 +248,7 @@ export type Database = {
           name: string
           phone: string | null
           slug: string
+          super_admin: boolean
           updated_at: string
           user_id: string
           voice_id: string | null
@@ -262,6 +266,7 @@ export type Database = {
           name: string
           phone?: string | null
           slug: string
+          super_admin?: boolean
           updated_at?: string
           user_id: string
           voice_id?: string | null
@@ -279,6 +284,7 @@ export type Database = {
           name?: string
           phone?: string | null
           slug?: string
+          super_admin?: boolean
           updated_at?: string
           user_id?: string
           voice_id?: string | null
@@ -3469,6 +3475,7 @@ export type Database = {
           narration_voice: string | null
           ordered_clips: Json
           photos_dropped: Json
+          portrait: boolean
           run_id: string
           status: string
           updated_at: string
@@ -3486,6 +3493,7 @@ export type Database = {
           narration_voice?: string | null
           ordered_clips?: Json
           photos_dropped?: Json
+          portrait?: boolean
           run_id: string
           status?: string
           updated_at?: string
@@ -3503,6 +3511,7 @@ export type Database = {
           narration_voice?: string | null
           ordered_clips?: Json
           photos_dropped?: Json
+          portrait?: boolean
           run_id?: string
           status?: string
           updated_at?: string

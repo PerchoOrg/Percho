@@ -110,8 +110,16 @@ export const FilmOptions = z
     narration: z.enum(['percho', 'agent']).optional(),
     /** Switch a live Spotlight off or on (phase451). */
     active: z.boolean().optional(),
+    /** The agent's photo speaks the narration in the corner (phase475). */
+    portrait: z.boolean().optional(),
   })
-  .refine((d) => d.showName !== undefined || d.narration !== undefined || d.active !== undefined, {
+  .refine(
+    (d) =>
+      d.showName !== undefined ||
+      d.narration !== undefined ||
+      d.active !== undefined ||
+      d.portrait !== undefined,
+    {
     message: 'nothing to change',
   });
 

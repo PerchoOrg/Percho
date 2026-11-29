@@ -52,6 +52,8 @@ export type FilmListItem = {
 	status: "draft" | "submitted" | "live" | "rejected";
 	line: { state: FilmState; detail: string };
 	items: number;
+	/** Another agent's Spotlight, listed for the super admin (phase475). */
+	agentName?: string;
 	coverUrl: string | null;
 };
 
@@ -68,7 +70,12 @@ export type FilmMedia = {
 	fullUrl?: string | null;
 };
 
-export type FilmOptions = { showName: boolean; narration: "percho" | "agent" };
+export type FilmOptions = {
+	showName: boolean;
+	narration: "percho" | "agent";
+	/** The agent's photo speaks the narration in the corner (phase475). */
+	portrait?: boolean;
+};
 
 /** Matches the server's MAX_ITEMS (`apps/web/lib/agent-films/rules.ts`). */
 export const MAX_ITEMS = 40;
@@ -84,6 +91,8 @@ export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
 	 * whether the agent has asked for it. Absent from an older server.
 	 */
 	remake?: { newItems: number; state: "none" | "available" | "requested" };
+	/** The Spotlight's agent — another one's for the super admin (phase475). */
+	owner?: AgentCard | null;
 	/** False when the agent switched it off (phase451). Absent from an older server. */
 	active?: boolean;
 	/** Each voice's cut: ready, being made, or never asked for (phase472). */

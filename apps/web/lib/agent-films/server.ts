@@ -36,9 +36,27 @@ export type AgentRow = Pick<
   | 'license_no'
   | 'headshot_url'
   | 'voice_id'
+  | 'super_admin'
 >;
 
-const AGENT_COLUMNS = 'id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id';
+const AGENT_COLUMNS =
+  'id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id,super_admin';
+
+/**
+ * Whose Spotlight a caller acts on (phase475): their own — or, for the super
+ * admin, the Spotlight's own agent, so the owner can open and manage an
+ * agent's test Spotlights from his phone (「把我设置super admin账号 可以access
+ * 她的测试数据」). Every per-Spotlight route reads the film through this id.
+ */
+export async function actingAgentId(agent: AgentRow, filmId: string): Promise<string> {
+  if (!agent.super_admin) return agent.id;
+  const { data } = await createServiceClient()
+    .from('agent_films')
+    .select('agent_id')
+    .eq('id', filmId)
+    .maybeSingle();
+  return data?.agent_id ?? agent.id;
+}
 
 /** The signed-in user behind a request's bearer token, or null. */
 export async function mobileUser(req: Request): Promise<MobileUser | null> {
@@ -167,6 +185,8 @@ type FilmRow = Pick<
   | 'narration'
   | 'remake_requested_at'
   | 'active'
+  | 'portrait'
+  | 'agent_id'
 >;
 type MediaRow = Pick<
   Row<'agent_film_media'>,
@@ -184,7 +204,7 @@ type MediaRow = Pick<
 >;
 
 const FILM_COLUMNS =
-  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration,remake_requested_at,active';
+  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration,remake_requested_at,active,portrait,agent_id';
 const MEDIA_COLUMNS =
   'id,film_id,kind,status,reason,storage_path,cf_video_id,in_community,lat,duration_s,created_at';
 
@@ -277,13 +297,23 @@ async function loadCommunities(ids: readonly string[]) {
 }
 
 /** The agent's films, newest first, as the You tab lists them. */
-export async function listFilms(agentId: string): Promise<FilmListItem[]> {
-  const { data } = await createServiceClient()
+/**
+ * The agent's films, newest first, as the You tab lists them. `everyone`
+ * (the super admin, phase475) lists every agent's, each not their own
+ * carrying `agentName`.
+ */
+export async function listFilms(agentId: string, everyone = false): Promise<FilmListItem[]> {
+  const query = createServiceClient()
     .from('agent_films')
     .select(FILM_COLUMNS)
-    .eq('agent_id', agentId)
     .order('created_at', { ascending: false });
+  const { data } = await (everyone ? query : query.eq('agent_id', agentId));
   const films = (data as FilmRow[] | null) ?? [];
+  const others = [...new Set(films.map((f) => f.agent_id).filter((id) => id !== agentId))];
+  const { data: names } = others.length
+    ? await createServiceClient().from('agents').select('id,name').in('id', others)
+    : { data: [] as { id: string; name: string }[] };
+  const nameOf = new Map((names ?? []).map((a) => [a.id, a.name]));
   const [media, places] = await Promise.all([
     loadMedia(films.map((f) => f.id)),
     loadCommunities(films.map((f) => f.community_id)),
@@ -322,6 +352,7 @@ export async function listFilms(agentId: string): Promise<FilmListItem[]> {
           f.active,
         ),
         items: summarise(own).usable,
+        ...(f.agent_id !== agentId ? { agentName: nameOf.get(f.agent_id) ?? 'Another agent' } : {}),
         coverUrl:
           posters.get(f.id) ??
           (photo ? (urls.get(photo) ?? null) : video ? videoThumb(video) : null),
@@ -351,7 +382,10 @@ export async function filmDetail(agentId: string, filmId: string) {
   const [urls, fullUrls] = await Promise.all([signedUrls(paths), signedUrls(paths, 'full')]);
   const summary = summarise(media);
   const status = film.status as FilmStatus;
-  const [cut, voices] = await Promise.all([filmVideo(film.assembly_id), voiceCuts(film.id)]);
+  const [cut, voices] = await Promise.all([
+    filmVideo(film.assembly_id),
+    voiceCuts(film.id, film.portrait),
+  ]);
   return {
     id: film.id,
     community: c,
@@ -362,7 +396,13 @@ export async function filmDetail(agentId: string, filmId: string) {
     voices,
     /** A new version: photos newer than the cut, and whether one is asked for. */
     remake: remakeState(cut?.cutAt ?? null, media, film.remake_requested_at),
-    options: { showName: film.show_name, narration: film.narration as 'percho' | 'agent' },
+    options: {
+      showName: film.show_name,
+      narration: film.narration as 'percho' | 'agent',
+      portrait: film.portrait,
+    },
+    /** The Spotlight's agent — the caller, or another agent for the super admin. */
+    owner: await ownerCard(film.agent_id),
     line: filmLine(status, summary, c.name, film.rejection_reason, film.active),
     /** Off: the agent switched it off; its cuts play nowhere (phase451). */
     active: film.active,
@@ -392,14 +432,32 @@ export async function filmDetail(agentId: string, filmId: string) {
 
 type CutState = 'ready' | 'making' | null;
 
-/** Whether a Spotlight has a cut in each voice: ready, being made, or none. */
-async function voiceCuts(filmId: string): Promise<{ percho: CutState; agent: CutState }> {
+/** The card of a Spotlight's agent, as its page shows it. */
+async function ownerCard(agentId: string) {
+  const { data } = await createServiceClient()
+    .from('agents')
+    .select(AGENT_COLUMNS)
+    .eq('id', agentId)
+    .maybeSingle();
+  return data ? agentCard(data as AgentRow) : null;
+}
+
+/**
+ * Whether a Spotlight has a cut in each voice — with its portrait setting as
+ * it stands — ready, being made, or none.
+ */
+async function voiceCuts(
+  filmId: string,
+  portrait: boolean,
+): Promise<{ percho: CutState; agent: CutState }> {
   const { data } = await createServiceClient()
     .from('tour_assemblies')
-    .select('status, narration_voice')
+    .select('status, narration_voice, portrait')
     .eq('agent_film_id', filmId);
   const state = (voice: 'percho' | 'agent'): CutState => {
-    const rows = (data ?? []).filter((c) => (c.narration_voice ?? 'percho') === voice);
+    const rows = (data ?? []).filter(
+      (c) => (c.narration_voice ?? 'percho') === voice && c.portrait === portrait,
+    );
     if (rows.some((c) => c.status === 'ready')) return 'ready';
     if (rows.some((c) => c.status === 'pending' || c.status === 'processing')) return 'making';
     return null;
@@ -408,40 +466,48 @@ async function voiceCuts(filmId: string): Promise<{ percho: CutState; agent: Cut
 }
 
 /**
- * Point a Spotlight at its cut in `voice`, or queue one (phase471; owner:
- * 「应该保持两个版本 随时切换」). The newest ready cut in that voice becomes
- * the one its page, share link and feed card play. With none ready and none
- * on the way, the cut is queued from the run its current cut came from —
+ * Point a Spotlight at its cut as it is set — its voice (or `voice`) and
+ * whether it carries the talking portrait — or queue one (phase471, phase475;
+ * owner: 「应该保持两个版本 随时切换」). The newest ready cut so set becomes the
+ * one its page, share link and feed card play. With none ready and none on
+ * the way, the cut is queued from the run its current cut came from —
  * assembling only, no clip is rendered — and the worker points the Spotlight
- * at it when it is done, if the Spotlight still wants that voice. `fresh`
+ * at it when it is done, if the Spotlight is still set that way. `fresh`
  * skips the ready cuts — a re-recorded voice makes the old ones stale; they
  * keep playing until the new cut replaces them. Returns what happened.
  */
 export async function useVoiceCut(
   filmId: string,
-  voice: 'percho' | 'agent',
+  voice?: 'percho' | 'agent',
   fresh = false,
 ): Promise<'playing' | 'queued' | 'none'> {
   const db = createServiceClient();
-  const { data: cuts } = await db
-    .from('tour_assemblies')
-    .select('id, status, narration_voice, run_id, created_at')
-    .eq('agent_film_id', filmId)
-    .order('created_at', { ascending: false });
+  const [{ data: film }, { data: cuts }] = await Promise.all([
+    db.from('agent_films').select('narration, portrait').eq('id', filmId).maybeSingle(),
+    db
+      .from('tour_assemblies')
+      .select('id, status, narration_voice, portrait, run_id, created_at')
+      .eq('agent_film_id', filmId)
+      .order('created_at', { ascending: false }),
+  ]);
+  const want = voice ?? ((film?.narration ?? 'percho') as 'percho' | 'agent');
+  const portrait = film?.portrait ?? false;
   const rows = cuts ?? [];
   // A cut from before phase471 names no voice; those were all Percho's but
   // one, which the backfill named.
-  const inVoice = rows.filter((c) => (c.narration_voice ?? 'percho') === voice);
-  const ready = fresh ? undefined : inVoice.find((c) => c.status === 'ready');
+  const matching = rows.filter(
+    (c) => (c.narration_voice ?? 'percho') === want && c.portrait === portrait,
+  );
+  const ready = fresh ? undefined : matching.find((c) => c.status === 'ready');
   if (ready) {
     await db.from('agent_films').update({ assembly_id: ready.id }).eq('id', filmId);
     return 'playing';
   }
-  if (inVoice.some((c) => c.status === 'pending' || c.status === 'processing')) return 'queued';
+  if (matching.some((c) => c.status === 'pending' || c.status === 'processing')) return 'queued';
   const runId = rows.find((c) => c.status === 'ready')?.run_id;
   if (!runId) return 'none';
   const run = await getRun(db, runId, COMMUNITY_TOUR);
   if (!run) return 'none';
-  const r = await runAssemble(db, run, undefined, undefined, true, filmId, [voice]);
+  const r = await runAssemble(db, run, undefined, undefined, true, filmId, [want]);
   return 'error' in r ? 'none' : 'queued';
 }

@@ -82,6 +82,9 @@ export async function runAssemble(
     const cuts: Array<'percho' | 'agent' | null> = spotlight
       ? [...(voices ?? (await spotlightVoices(sb, spotlight)))]
       : [null];
+    // The talking portrait (phase475) goes on every cut of a Spotlight that
+    // asked for it.
+    const portrait = spotlight ? await spotlightPortrait(sb, spotlight) : false;
     const { error: insErr } = await sb.from(assembliesTableOf(run.scope)).insert(
       cuts.map((voice) => ({
         ...ownerOf(run.scope, run.entity_id),
@@ -95,7 +98,7 @@ export async function runAssemble(
         // The planner's pick. Null leaves the worker to choose, which is what
         // every assembly written before this did.
         bgm: bgm ? asJson(bgm) : null,
-        ...(spotlight ? { agent_film_id: spotlight, narration_voice: voice } : {}),
+        ...(spotlight ? { agent_film_id: spotlight, narration_voice: voice, portrait } : {}),
       })),
     );
     if (insErr) return { error: 'insert_failed', message: (insErr as { message: string }).message };
@@ -135,6 +138,16 @@ async function spotlightVoices(
   ]);
   const asked = data?.narration === 'agent' || (count ?? 0) > 0;
   return data?.agents?.voice_id && asked ? ['percho', 'agent'] : ['percho'];
+}
+
+/** Whether a Spotlight asked for the talking portrait. */
+async function spotlightPortrait(sb: TourDb, agentFilmId: string): Promise<boolean> {
+  const { data } = await sb
+    .from('agent_films')
+    .select('portrait')
+    .eq('id', agentFilmId)
+    .maybeSingle();
+  return data?.portrait ?? false;
 }
 
 // ─── dispatcher ─────────────────────────────────────────────────────────────

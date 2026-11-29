@@ -121,6 +121,21 @@
         "sfha": false
       }
     },
+    "laurel-springs-2": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 2.6
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #10",
+        "miles": 0.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "medlock-bridge": {
       "hospital": {
         "name": "Emory Johns Creek Hospital",
