@@ -3,16 +3,28 @@
  *
  *   GET /api/mobile/agent/films/<id> → 200 { film } | 401 | 403 | 404
  *
- *   PATCH /api/mobile/agent/films/<id> body { showName?, narration? } → 200 { film } | 400 | 404 | 409
+ *   PATCH /api/mobile/agent/films/<id> body { showName?, narration?, active? } → 200 { film } | 400 | 404 | 409
+ *
+ *   DELETE /api/mobile/agent/films/<id> → 200 { deleted: true } | 401 | 403 | 404
  *
  * Another agent's film reads as 404, not 403: the id says nothing about
  * whether it exists. PATCH sets the Spotlight's two options (phase439):
  * whether the agent's name and photo ride on the video, and whose voice
  * narrates it — the agent's needs a recorded voice first (409 `no_voice`).
- * A change is picked up the next time Percho cuts the Spotlight.
+ * A change is picked up the next time Percho cuts the Spotlight. `active`
+ * switches a live Spotlight off and on at once (phase451; owner: 「状态管理
+ * 可以activate deactivate delete」): off, its cuts play nowhere — not in the
+ * feed, not on its share link. Only a live one can be switched (409
+ * `not_live`).
+ *
+ * DELETE removes the Spotlight for good: its row (its material's rows and its
+ * cuts go with it — `on delete cascade`), the uploaded files, the Stream
+ * videos of its material and of its cuts, and the copies Percho took into the community's photo pool are
+ * set rejected so no film of Percho's picks them up again.
  */
 import { filmDetail, requireAgent } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
+import { deleteVideo } from '@/lib/cloudflare/stream';
 import { FilmOptions } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
@@ -43,10 +55,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (parsed.data.narration === 'agent' && !auth.agent.voice_id) {
     return NextResponse.json({ error: 'no_voice' }, { status: 409 });
   }
+  if (parsed.data.active !== undefined) {
+    const film = await filmDetail(auth.agent.id, id);
+    if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (film.status !== 'live') return NextResponse.json({ error: 'not_live' }, { status: 409 });
+  }
 
   const patch = {
     ...(parsed.data.showName !== undefined ? { show_name: parsed.data.showName } : {}),
     ...(parsed.data.narration !== undefined ? { narration: parsed.data.narration } : {}),
+    ...(parsed.data.active !== undefined ? { active: parsed.data.active } : {}),
   };
   const { data, error } = await createServiceClient()
     .from('agent_films')
@@ -57,4 +75,46 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
   if (!data?.length) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   return NextResponse.json({ film: await filmDetail(auth.agent.id, id) });
+}
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAgent(req);
+  if ('response' in auth) return auth.response;
+  const { id } = await params;
+  const db = createServiceClient();
+
+  const { data: film } = await db
+    .from('agent_films')
+    .select('id')
+    .eq('id', id)
+    .eq('agent_id', auth.agent.id)
+    .maybeSingle();
+  if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+
+  const { data: media } = await db
+    .from('agent_film_media')
+    .select('storage_path, cf_video_id, poi_photo_id')
+    .eq('film_id', id);
+  const rows = media ?? [];
+  const { data: cuts } = await db
+    .from('tour_assemblies')
+    .select('cf_stream_uid')
+    .eq('agent_film_id', id);
+  const copies = rows.flatMap((m) => (m.poi_photo_id ? [m.poi_photo_id] : []));
+  if (copies.length > 0) await db.from('poi_photos').update({ status: 'rejected' }).in('id', copies);
+
+  const { error } = await db.from('agent_films').delete().eq('id', id);
+  if (error) return NextResponse.json({ error: 'delete_failed' }, { status: 500 });
+
+  // The files go after the rows: a file left behind is storage, a row left
+  // pointing at a missing file is a broken grid.
+  const paths = rows.flatMap((m) => (m.storage_path ? [m.storage_path] : []));
+  if (paths.length > 0) await db.storage.from('agent-uploads').remove(paths);
+  await Promise.all(
+    [
+      ...rows.flatMap((m) => (m.cf_video_id ? [m.cf_video_id] : [])),
+      ...(cuts ?? []).flatMap((c) => (c.cf_stream_uid ? [c.cf_stream_uid] : [])),
+    ].map((uid) => deleteVideo(uid)),
+  );
+  return NextResponse.json({ deleted: true });
 }

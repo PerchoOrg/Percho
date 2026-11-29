@@ -119,6 +119,7 @@ export type Database = {
       }
       agent_films: {
         Row: {
+          active: boolean
           agent_id: string
           assembly_id: string | null
           community_id: string
@@ -134,6 +135,7 @@ export type Database = {
           narration: string
         }
         Insert: {
+          active?: boolean
           agent_id: string
           assembly_id?: string | null
           community_id: string
@@ -149,6 +151,7 @@ export type Database = {
           narration?: string
         }
         Update: {
+          active?: boolean
           agent_id?: string
           assembly_id?: string | null
           community_id?: string

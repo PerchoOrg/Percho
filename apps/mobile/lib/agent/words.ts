@@ -33,13 +33,15 @@ export const CONSENT =
 	"By continuing you confirm you took these or have the right to use them, and that they are not MLS listing photos.";
 
 /**
- * The four states a Spotlight is ever in, as the agent reads them (phase439,
+ * The states a Spotlight is ever in, as the agent reads them (phase439,
  * owner 2026-11-29: 「就显示状态 设计几个状态」) — one label each, the same on
- * the You tab and the Spotlight's page.
+ * the You tab and the Spotlight's page. "Off" since phase451: a live one its
+ * agent switched off.
  */
 export const STATE_LABEL = {
 	needs_material: "Draft",
 	checking: "In production",
 	live: "Live",
 	not_published: "Needs changes",
+	off: "Off",
 } as const;

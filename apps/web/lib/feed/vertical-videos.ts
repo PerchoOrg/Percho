@@ -113,7 +113,7 @@ export async function fetchVerticalVideos(
    */
   supabase: TypedClient = createServiceClient(),
 ): Promise<HeroVideoIndex> {
-  const [listingRes, communityRes, assemblyRes] = await Promise.all([
+  const [listingRes, communityRes, assemblyRes, offRes] = await Promise.all([
     supabase
       .from('listing_videos')
       .select('listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, sort_order')
@@ -137,6 +137,8 @@ export async function fetchVerticalVideos(
       .select('community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id')
       .eq('status', 'ready')
       .order('created_at', { ascending: false }),
+    // Spotlights their agents switched off (phase451): their cuts play nowhere.
+    supabase.from('agent_films').select('id').eq('active', false),
   ]);
 
   const byListing = new Map<string, string>();
@@ -178,7 +180,12 @@ export async function fetchVerticalVideos(
   // whoever made it, so one agent's upload would have replaced a live film.
   let agentFilmByCommunity = new Map<string, string>();
   if (!assemblyRes.error) {
-    const won = pickCommunityAssemblies((assemblyRes.data ?? []) as AssemblyRow[]);
+    const off = new Set((offRes.data ?? []).map((r) => r.id));
+    const won = pickCommunityAssemblies(
+      ((assemblyRes.data ?? []) as AssemblyRow[]).filter(
+        (r) => !r.agent_film_id || !off.has(r.agent_film_id),
+      ),
+    );
     for (const [communityId, row] of won) {
       byCommunity.set(communityId, row.uid);
       // Read from the SAME row that won. Taking the structure from one

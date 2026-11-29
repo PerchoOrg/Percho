@@ -108,8 +108,10 @@ export const FilmOptions = z
   .object({
     showName: z.boolean().optional(),
     narration: z.enum(['percho', 'agent']).optional(),
+    /** Switch a live Spotlight off or on (phase451). */
+    active: z.boolean().optional(),
   })
-  .refine((d) => d.showName !== undefined || d.narration !== undefined, {
+  .refine((d) => d.showName !== undefined || d.narration !== undefined || d.active !== undefined, {
     message: 'nothing to change',
   });
 

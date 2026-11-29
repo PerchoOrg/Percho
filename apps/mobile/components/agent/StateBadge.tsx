@@ -25,10 +25,13 @@ const LOOK: Record<FilmState, { label: string; bg: string; ink: string }> = {
 		bg: colors.surface2,
 		ink: colors.neg,
 	},
+	off: { label: STATE_LABEL.off, bg: colors.surface2, ink: colors.ink3 },
 };
 
 export function StateBadge({ state }: { state: FilmState }) {
-	const look = LOOK[state];
+	// A state this build does not know (a newer server) reads as a draft's
+	// grey rather than crashing the list.
+	const look = LOOK[state] ?? LOOK.needs_material;
 	return (
 		<Text style={[styles.badge, { backgroundColor: look.bg, color: look.ink }]}>
 			{look.label}

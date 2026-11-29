@@ -49,6 +49,7 @@ const getSpotlight = cache(async (communityId: string, agentSlug: string | undef
     .eq('agent_id', agent.id)
     .eq('community_id', communityId)
     .eq('status', 'live')
+    .eq('active', true)
     .maybeSingle();
   if (!film?.assembly_id) return null;
   const { data: cut } = await db
