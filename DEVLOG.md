@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 01:30 UTC — phase438: Spotlight design v6 — the word, full names, watermark, the agent in the video, a card on the share, the agent's voice (demo only)
+
+**Objective**: owner on v5: 「用spotlight 不用film / 名字要写全 太长字可以小一点 / 增加水印 还有分享的时候agent名片 支持视频里agent头像 还有语音功能选项」.
+**Actions**: `apps/web/public/demos/spotlight-screens-v6/` → `https://www.percho.co/demos/spotlight-screens-v6` (Chinese, noindex; stock headshot for the example agent "Dana Cole"; stills from St. Ives). Drawn: in the video, the agent's photo + name + brokerage bottom-left all the way through (the watermark), a small "percho" top-right; an end card with the agent's large photo, name, brokerage, phone; the Spotlight page with the full name (two lines, 20 → 16 pt when long) and three options under IN YOUR SPOTLIGHT — Your photo, Your name on the video (switch), Narration (Percho / My voice); the line-by-line recording screen; the share sheet's link preview "<community> — a Neighborhood Spotlight by <agent>"; the watch page with the agent card and Contact. Wording: Make spotlight, We're making your spotlight.
+**Proposed, not ruled**: watermark on by default, burned into the video so it travels with a download; name watermark and share card free; photo / moving portrait / own voice were called paid by the owner — Apple's purchase rules are still unchecked, so all three are proposed open to every agent while testing; the moving portrait is left for the next step.
+
 ## 2026-11-29 01:00 UTC — phase437: Spotlight screens redesigned (demo only)
 
 **Objective**: owner on the phone: 「my spotlights 里不要有percho type / you里不要写percho making it那些字 就显示状态 设计几个状态 / 点开的draft页面很奇怪 已经有成品了 也没显示照片和视频 还说 make spoylisght啥的 / 有几个选项也不知道啥意思 简单一点 / 再设计一下」.

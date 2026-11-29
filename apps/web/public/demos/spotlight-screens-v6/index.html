@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spotlight 设计 v6 — 水印、头像、名片、语音</title>
+<style>
+:root{
+  --ink:#2B2116;--ink2:#76634B;--ink3:#9D8562;--bg:#F7F5F0;--surface:#fff;--surface2:#F3EDE4;--border:#EADFD0;
+  --accent:#0E6B57;--cta:#2B2116;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Songti SC", serif;
+  --ui: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 14px 80px}
+section,.nav{max-width:1000px;margin:0 auto}
+h1{font:600 26px/1.25 var(--serif);color:var(--accent);margin-bottom:8px}
+h2{font:600 20px/1.3 var(--ui);margin:0 0 6px}
+p,li{font:400 15px/1.65 var(--ui);color:#5A4E40}
+p{margin:6px 0;max-width:820px}
+b{color:#2B2116}
+section{margin-top:46px}
+ol{margin:4px 0 4px 22px;max-width:820px}
+.note{background:rgba(255,255,255,.55);border-radius:14px;padding:12px 18px;margin-top:14px;max-width:860px}
+.phones{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;margin-top:18px}
+.cap{width:270px;font:400 13px/1.5 var(--ui);color:#5A4E40;margin-top:9px}
+.cap b{color:#2B2116}
+
+.phone{width:270px;height:585px;border-radius:32px;background:var(--bg);overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(32,28,22,.06),0 16px 38px rgba(32,28,22,.16);display:flex;flex-direction:column;flex:none}
+.status{height:30px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:600 11px var(--ui);color:var(--ink)}
+.bar{height:36px;flex:none;display:flex;align-items:center;padding:0 16px;font:500 13.5px var(--ui);color:var(--accent)}
+.pg{flex:1;padding:4px 16px 14px;overflow:hidden;display:flex;flex-direction:column}
+.pg h5{font:700 24px/1.15 var(--serif);color:var(--ink)}
+.head{font:600 10.5px var(--ui);letter-spacing:1.1px;color:var(--ink2);margin:16px 0 7px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 12px}
+.newrow{height:44px;display:flex;align-items:center;font:600 14px var(--ui);color:var(--accent)}
+.row{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--border)}
+.th{flex:none;width:44px;height:58px;border-radius:8px;background:#20262A center/cover}
+.nm{flex:1;min-width:0;font:600 14px var(--ui);color:var(--ink)}
+.chev{color:var(--ink3);font-size:20px}
+.pill{display:inline-block;height:21px;padding:0 9px;border-radius:11px;font:600 11px/21px var(--ui);white-space:nowrap}
+.p-draft{background:var(--surface2);color:var(--ink2)}
+.p-making{background:#F6E7D6;color:#96551A}
+.p-live{background:#E2EDE7;color:#0E5C48}
+.p-fix{background:#F8E3DE;color:#B3402A}
+.dim{opacity:.35}
+.tabs{height:52px;flex:none;border-top:1px solid rgba(0,0,0,.07);display:flex;justify-content:space-around;padding-top:8px;font:500 9px/1.5 var(--ui);color:#8A8478;text-align:center}
+.tabs b{color:var(--accent);font-weight:600}
+.yrow{display:flex;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:11px 12px;font:400 13.5px var(--ui);color:var(--ink);margin-top:0}
+
+.film{position:relative;height:200px;border-radius:16px;background:#20262A center/cover;flex:none;margin-top:6px}
+.film::after{content:"▶";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:22px;background:rgba(14,13,11,.5);color:#fff;font:400 16px/44px var(--ui);text-align:center;padding-left:3px}
+.wait{height:200px;border-radius:16px;background:var(--surface2);flex:none;margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 22px}
+.wait b{font:600 15px var(--ui);color:var(--ink)}
+.wait span{font:400 12.5px/1.45 var(--ui);color:var(--ink2)}
+.ttl{display:flex;align-items:center;gap:8px;margin-top:12px}
+.ttl h6{flex:1;min-width:0;font:700 20px/1.15 var(--serif);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line{font:400 12.5px var(--ui);color:var(--ink2);margin-top:4px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:40px;border-radius:14px;background:var(--cta);color:#fff;font:600 13.5px/40px var(--ui);text-align:center}
+.btn.g{background:var(--surface2);color:var(--ink)}
+.btn.off{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.grid div{aspect-ratio:1;border-radius:6px;background:#20262A center/cover;position:relative}
+.grid u{position:absolute;right:3px;bottom:3px;text-decoration:none;font:600 8.5px var(--ui);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.grid .add{background:var(--surface2);color:var(--ink2);font:400 22px var(--ui);display:flex;align-items:center;justify-content:center}
+
+table{border-collapse:collapse;margin-top:12px;max-width:820px}
+td{padding:7px 12px 7px 0;font:400 14px/1.5 var(--ui);color:#5A4E40;vertical-align:top}
+td:first-child{white-space:nowrap}
+.ask{background:rgba(255,255,255,.62);border-radius:14px;padding:14px 20px;margin-top:12px;max-width:860px}
+.ask li{margin:7px 0}
+
+
+.ttl h6.long{font-size:16px;white-space:normal;overflow:visible;line-height:1.2}
+.nm.long{font-size:13px;line-height:1.25}
+/* the video frame */
+.vid{position:relative;width:270px;height:394px;border-radius:22px;background:#20262A center/cover;overflow:hidden;box-shadow:0 3px 10px rgba(32,28,22,.06),0 16px 38px rgba(32,28,22,.16);flex:none}
+.vid .wm{position:absolute;top:12px;right:12px;font:600 11px var(--serif);color:rgba(255,255,255,.85);letter-spacing:.3px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.vid .tag{position:absolute;left:10px;bottom:12px;display:flex;align-items:center;gap:7px;background:rgba(14,13,11,.45);border-radius:22px;padding:4px 11px 4px 4px}
+.av{width:30px;height:30px;border-radius:15px;background:#E0E9E3 center/cover;border:1.5px solid #fff;flex:none}
+.vid .tag b{display:block;font:600 11px var(--ui);color:#fff}
+.vid .tag span{display:block;font:400 9.5px var(--ui);color:rgba(255,255,255,.85)}
+.vid .chip{position:absolute;left:10px;top:12px;font:600 9px/20px var(--ui);color:#fff;background:rgba(14,13,11,.45);border-radius:10px;padding:0 8px}
+.endc{position:absolute;inset:0;background:rgba(14,13,11,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;padding:0 20px}
+.endc .big{width:78px;height:78px;border-radius:39px;background:#E0E9E3 center/cover;border:2px solid #fff;margin-bottom:6px}
+.endc b{font:600 17px var(--serif);color:#fff}
+.endc span{font:400 11.5px var(--ui);color:rgba(255,255,255,.9)}
+.endc i{font-style:normal;font:600 10px var(--ui);letter-spacing:1px;color:rgba(255,255,255,.7);margin-top:10px}
+/* options */
+.opt{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);font:500 13px var(--ui);color:var(--ink)}
+.opt:first-child{border-top:0}
+.opt .tx{flex:1;min-width:0}
+.opt small{display:block;font:400 11px var(--ui);color:var(--ink2);margin-top:1px}
+.sw{width:38px;height:23px;border-radius:12px;background:#34C759;position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:19px;height:19px;border-radius:10px;background:#fff}
+.sw.off{background:#E3DDD3}.sw.off::after{right:auto;left:2px}
+.seg{display:flex;background:var(--surface2);border-radius:9px;padding:2px;flex:none}
+.seg span{font:600 11px/24px var(--ui);padding:0 9px;border-radius:7px;color:var(--ink2)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.pro{font:600 9.5px/17px var(--ui);color:#fff;background:#A9781C;border-radius:9px;padding:0 6px;margin-left:5px;vertical-align:1px}
+/* share */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 22px;box-shadow:0 -6px 24px rgba(0,0,0,.15)}
+.lk{display:flex;gap:10px;background:var(--surface2);border-radius:12px;padding:8px}
+.lk .th{width:54px;height:72px}
+.lk b{display:block;font:600 12.5px/1.3 var(--ui);color:var(--ink)}
+.lk span{display:block;font:400 10.5px var(--ui);color:var(--ink2);margin-top:3px}
+.apps{display:flex;justify-content:space-between;margin-top:14px;font:400 9.5px var(--ui);color:var(--ink2);text-align:center}
+.apps i{display:block;width:44px;height:44px;border-radius:11px;background:#E3DDD3;margin:0 auto 4px}
+.dark{background:#0E0D0B}
+.watch{flex:1;position:relative;background:#20262A center/cover}
+.watch .scr{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.85))}
+.watch .inf{position:absolute;left:14px;right:14px;bottom:14px;color:#fff}
+.watch h6{font:700 19px/1.2 var(--serif)}
+.acard{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.16);border-radius:15px;padding:8px;margin-top:10px}
+.acard .tx{flex:1;font:600 12.5px/1.25 var(--ui)}
+.acard .tx span{display:block;font:400 10.5px var(--ui);color:rgba(255,255,255,.8)}
+.acard .go{background:#fff;color:var(--ink);font:600 11.5px/28px var(--ui);border-radius:14px;padding:0 12px}
+.getapp{margin-top:8px;height:38px;border-radius:19px;background:#0E6B57;color:#fff;font:600 13px/38px var(--ui);text-align:center}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>Spotlight 设计 · 第六版</h1>
+  <p>在上一版基础上改了你说的五件事:<b>界面上只说 spotlight,不说 film</b>;<b>名字写全</b>,太长就换行、字小一点;视频里加<b>水印</b>和 <b>agent 头像</b>;<b>分享出去带 agent 名片</b>;<b>旁白可以选 agent 自己的声音</b>。</p>
+  <p>示意的 agent 叫 Dana Cole,头像是图库照片;画面取自 St. Ives 的片子。</p>
+</div>
+
+<section>
+  <h2>一、视频里:水印和头像</h2>
+  <div class="phones">
+    <div>
+      <div class="vid" data-t="14">
+        <div class="chip">St. Ives Clubhouse</div>
+        <div class="wm">percho</div>
+        <div class="tag"><div class="av" style="background-image:url(https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop)"></div><div><b>Dana Cole</b><span>Keller Williams</span></div></div>
+      </div>
+      <div class="cap"><b>播放中</b>:左下角一直有 agent 的头像、名字和公司(就是水印);右上角一个小小的 percho。</div>
+    </div>
+    <div>
+      <div class="vid" data-t="1">
+        <div class="endc"><div class="big" style="background-image:url(https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop)"></div><b>Dana Cole</b><span>Keller Williams · (770) 555-0142</span><span>St. Ives Country Club</span><i>PERCHO</i></div>
+      </div>
+      <div class="cap"><b>片尾</b>:大头像、名字、公司、电话,停 3 秒。现在的片尾只有小区名和 Percho。</div>
+    </div>
+  </div>
+  <div class="note"><p>水印和头像是<b>烧进视频画面里的</b>,所以视频被下载、转发到别的平台,agent 的名字也跟着走。</p></div>
+</section>
+
+<section>
+  <h2>二、Spotlight 页面:全名,和三个选项</h2>
+  <div class="phones">
+    <div>
+      <div class="phone" style="height:640px">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar">‹ You</div>
+        <div class="pg">
+          <div class="film" data-t="14" style="height:170px"></div>
+          <div class="ttl"><h6 class="long">St. Ives Country Club</h6><span class="pill p-live">Live</span></div>
+          <div class="btns"><div class="btn">Share</div><div class="btn g">Add photos</div></div>
+          <div class="head">IN YOUR SPOTLIGHT</div>
+          <div class="card">
+            <div class="opt"><div class="av" style="background-image:url(https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop)"></div><div class="tx">Your photo<small>On the video and the last frame</small></div><span class="chev">›</span></div>
+            <div class="opt"><div class="tx">Your name on the video<small>Dana Cole · Keller Williams</small></div><div class="sw"></div></div>
+            <div class="opt"><div class="tx">Narration<small>Read the lines yourself</small></div><div class="seg"><span class="on">Percho</span><span>My voice</span></div></div>
+          </div>
+          <div class="head">YOUR PHOTOS & VIDEOS · 10</div>
+          <div class="grid"><div data-t="1"></div><div data-t="3"></div><div data-t="5"></div><div data-t="7"></div></div>
+        </div>
+      </div>
+      <div class="cap"><b>已上线的页面</b>。名字写全,长了就换行、字变小。三个选项:头像、视频上的名字(水印)开关、旁白用谁的声音。改了任何一项,spotlight 会重新做一版。</div>
+    </div>
+    <div>
+      <div class="phone" style="height:640px">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar">‹ You</div>
+        <div class="pg">
+          <div class="wait"><b>We're making your spotlight</b><span>We'll let you know when it's live.</span></div>
+          <div class="ttl"><h6 class="long">Country Club of the South, Pods D &amp; E</h6><span class="pill p-making">In production</span></div>
+          <div class="btns"><div class="btn g">Add photos</div></div>
+          <div class="head">YOUR PHOTOS & VIDEOS · 8</div>
+          <div class="grid"><div data-t="40"></div><div data-t="45"></div><div data-t="50"></div><div data-t="55"></div></div>
+        </div>
+      </div>
+      <div class="cap"><b>长名字</b>:换成两行、字号从 20 降到 16,不截断。</div>
+    </div>
+    <div>
+      <div class="phone dark" style="height:640px">
+        <div class="status" style="color:#fff"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar" style="color:#fff">Cancel<b style="flex:1;text-align:center;color:#fff;margin-right:50px">Narration</b></div>
+        <div class="pg">
+          <div style="font:600 10.5px var(--ui);letter-spacing:1px;color:rgba(255,255,255,.6);margin-top:20px">LINE 2 OF 7</div>
+          <div style="font:700 20px/1.4 var(--serif);color:#fff;margin-top:10px">“Residents gather at the pool, with its long water slide and the greens beyond.”</div>
+          <div style="flex:1"></div>
+          <div style="width:64px;height:64px;border-radius:32px;border:3px solid #fff;margin:0 auto;display:flex;align-items:center;justify-content:center"><div style="width:26px;height:26px;border-radius:6px;background:#C8402F"></div></div>
+          <div style="font:400 11.5px var(--ui);color:rgba(255,255,255,.7);text-align:center;margin-top:10px">Recording · tap to stop</div>
+        </div>
+      </div>
+      <div class="cap"><b>选 My voice 后</b>:一句一句念,念完替换掉合成旁白。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>三、分享出去带名片</h2>
+  <div class="phones">
+    <div>
+      <div class="phone" style="height:560px">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="pg" style="opacity:.35"><div class="film" data-t="14" style="height:240px"></div></div>
+        <div class="sheet">
+          <div class="lk"><div class="th" data-t="14"></div><div><b>St. Ives Country Club — a Neighborhood Spotlight by Dana Cole</b><span>Keller Williams · percho.co</span></div></div>
+          <div class="apps"><div><i></i>Messages</div><div><i></i>WhatsApp</div><div><i></i>WeChat</div><div><i></i>Mail</div><div><i></i>Copy</div></div>
+        </div>
+      </div>
+      <div class="cap"><b>点 Share</b>:系统分享面板,链接预览上就是 agent 的名字和公司。</div>
+    </div>
+    <div>
+      <div class="phone" style="height:560px">
+        <div class="status" style="background:#000;color:#fff"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="watch" data-t="14">
+          <div class="scr"></div>
+          <div class="inf">
+            <h6>St. Ives Country Club</h6>
+            <div class="acard"><div class="av" style="background-image:url(https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop);width:38px;height:38px;border-radius:19px"></div><div class="tx">Dana Cole<span>Keller Williams · (770) 555-0142</span></div><div class="go">Contact</div></div>
+            <div class="getapp">Get the app</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>对方打开链接</b>:放这个 spotlight,下面是 agent 名片,点 Contact 就是一条留给 agent 的线索。装了 app 的人在 app 里打开,也一样带名片。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>四、措辞</h2>
+  <p>界面上全部用 spotlight:<b>Make spotlight</b>(原来的 Make film)、<b>We're making your spotlight</b>、<b>IN YOUR SPOTLIGHT</b>。</p>
+</section>
+
+<section>
+  <h2>需要你定</h2>
+  <div class="ask">
+    <ol>
+      <li><b>水印</b>:左下角 agent 头像 + 名字 + 公司,右上角小 percho。默认打开,agent 可以关。</li>
+      <li><b>片尾</b>:换成 agent 的大头像、名字、公司、电话。</li>
+      <li><b>哪些收费</b>:之前你说照片、动态头像、自己的声音是付费功能。名字水印和分享名片我建议免费,不然 agent 没有理由用。苹果内购的规则我还没核对,收费这部分先不接,三个选项先对所有 agent 开放测试。</li>
+      <li><b>动态头像</b>(几秒的真人小视频)这版先没画,先做静态头像;要的话下一步加。</li>
+    </ol>
+    <p>回"按这个做",或者告诉我改哪里。</p>
+  </div>
+</section>
+
+<script>
+const UID = '2f128f9415e28dea3484a48ad0ab94ec';
+for (const el of document.querySelectorAll('[data-t]'))
+  el.style.backgroundImage = `url(https://videodelivery.net/${UID}/thumbnails/thumbnail.jpg?time=${el.dataset.t}s&height=${el.classList.contains('film') || el.classList.contains('vid') || el.classList.contains('watch') ? 800 : 240})`;
+</script>
+</body>
+</html>
