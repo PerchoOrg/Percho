@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-22",
+  "asOf": "2026-11-29",
   "communities": {
     "aberdeen-2": {
       "hospital": {
@@ -159,6 +159,21 @@
       "fire": {
         "name": "Forsyth County Fire Station #1",
         "miles": 1.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "st-ives": {
+      "hospital": {
+        "name": "Northside Hospital Duluth",
+        "miles": 2.1
+      },
+      "fire": {
+        "name": "Fire Station #61",
+        "miles": 0.6
       },
       "flood": {
         "zone": "X",

@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-27",
+  "asOf": "2026-11-29",
   "communities": {
     "aberdeen-2": {
       "county": "Forsyth",
@@ -66,6 +66,12 @@
       "homes": 110,
       "median": 674650,
       "taxYear": 2026
+    },
+    "st-ives": {
+      "county": "Fulton",
+      "homes": 656,
+      "median": 845400,
+      "taxYear": 2023
     },
     "st-marlo": {
       "county": "Forsyth",
