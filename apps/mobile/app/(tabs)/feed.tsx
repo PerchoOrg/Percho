@@ -71,6 +71,7 @@ import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
+import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
 import type { FeedCardV3, TradeoffCardV3 } from "../../lib/feed/card-types";
 import { cityFilmCard } from "../../lib/feed/city-film-card";
@@ -1068,6 +1069,29 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			if (poster) Image.prefetch(poster).catch(() => {});
 		}
 	}, [topCard, testHomes]);
+
+	/*
+	 * The first three of the card's "You may also like" (phase474), fetched
+	 * while it is on top, so its Explore page opens with their photos already
+	 * on the phone rather than filling in after.
+	 */
+	useEffect(() => {
+		if (topCard?.kind !== "community") return;
+		const s = useFeedSession.getState();
+		const first = batchOf(
+			alsoLike({
+				hereId: topCard.id,
+				pool: poolRef.current,
+				signals: s.signals,
+				hiddenIds: s.hiddenIds,
+				limit: BATCH,
+			}),
+			0,
+		);
+		for (const c of first) {
+			if (c.heroUrl) Image.prefetch(c.heroUrl).catch(() => {});
+		}
+	}, [topCard]);
 
 	const deckOf = useCallback(
 		(card: FeedCardV3) => {

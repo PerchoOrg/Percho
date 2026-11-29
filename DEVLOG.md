@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 22:34 UTC — phase474: You may also like arrives with the page
+
+**Objective**: Owner, 2026-11-29: 「这部分内容总是打开页面后过几秒才出来 可以pre load这部分做到和页面同时加载吗」.
+**Cause**: `AlsoLike` read the whole pool through its own `useFeedPool`, which started empty and waited for the pool endpoint — a second request for what the feed had read at launch.
+**Actions** (`apps/mobile`):
+- `use-feed-pool.ts`: `lastWhole` — the last whole (unfocused) pool any screen read; a screen asking for the whole pool starts from it, and its own request refreshes it as before. So the card is computed the moment the Explore page draws. You and Saved start from it too.
+- `feed.tsx`: while a neighbourhood's card is on top, its first three "You may also like" photos are prefetched, as the place deck's first stills already are — the page opens with them on the phone.
+- A page opened straight from a shared link, before any screen has read the pool, still waits for the request, as before.
+**Verified**: mobile tsc; 1,098 tests; biome (pre-existing warning only); `expo export --platform ios`.
+**Not verified**: on a device.
+
+---
+
 ## 2026-11-29 22:06 UTC — phase473: "Show others" on You may also like
 
 **Objective**: Owner, 2026-11-29: 「这个推荐可以支持换一批」.
