@@ -32,6 +32,7 @@
  * injected here. Mobile client owns ask interleaving").
  */
 
+import { spotlightCredits } from '@/lib/agent-films/server';
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { fetchAiTourVideoByCommunity } from '@/lib/feed/ai-tour-videos';
 import type { BrowseCard } from '@/lib/feed/browse-card';
@@ -498,6 +499,14 @@ export async function GET(request: Request) {
   // Attach vertical video to communities too. `CommunityFace` already renders
   // `CardVideo` when `videoUrl` is set; the DTO just never carried the field.
   // AI tour videos (Seedance) attach the same way; vertical wins if both exist.
+  // A community whose film is an agent's Spotlight credits the agent on its
+  // card (phase442) — one read for the page's communities.
+  const credits = await spotlightCredits(
+    communityRowsWithGeo.flatMap((c) => {
+      const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
+      return filmId ? [filmId] : [];
+    }),
+  );
   const communitiesWithVideo = communityRowsWithGeo.map((c) => {
     const uid = verticalVideos.byCommunity.get(c.id);
     if (uid) {
@@ -506,10 +515,13 @@ export async function GET(request: Request) {
       // uid. A bucket video has no shot list and the card falls back to a plain
       // bar rather than dashing it against a film it is not.
       const segments = verticalVideos.segmentsByCommunity.get(c.id);
+      const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
+      const spotlightBy = filmId ? credits.get(filmId) : undefined;
       return {
         ...c,
         videoUrl: streamManifestUrl(uid),
         ...(segments ? { tourSegments: segments } : {}),
+        ...(spotlightBy ? { spotlightBy } : {}),
       };
     }
     const aiUrl = aiTourVideos.get(c.id);

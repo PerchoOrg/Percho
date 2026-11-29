@@ -1,4 +1,4 @@
-"""The agent's watermark and end card (phase440) — drawn at the canvas size."""
+"""The agent's end card (phase440) — drawn at the canvas size."""
 import os
 import sys
 from pathlib import Path
@@ -16,15 +16,6 @@ FONT = next(
 )
 AGENT = {"name": "Dana Cole", "brokerage": "Keller Williams", "phone": "(770) 555-0142",
          "show_name": True}
-
-
-def test_watermark_is_transparent_canvas_with_the_pill_low_left(tmp_path):
-    out = tmp_path / "wm.png"
-    assert spotlight.render_watermark(AGENT, None, 1080, 1576, out, FONT)
-    img = Image.open(out)
-    assert img.size == (1080, 1576) and img.mode == "RGBA"
-    assert img.getpixel((540, 788))[3] == 0          # the middle is clear
-    assert img.getpixel((60, round(1576 * 0.75)))[3] > 0  # the pill is drawn
 
 
 def test_end_card_needs_the_first_frame(tmp_path):

@@ -1,15 +1,18 @@
 """An agent's Neighborhood Spotlight, as the render worker draws it (phase440).
 
 Owner 2026-11-29 (`/demos/spotlight-screens-v6`, 「按这个做到app里」): the
-agent's photo, name and brokerage ride on the video all the way through — the
-watermark, burned into the pixels so it travels with a download — with a small
-"percho" top-right; the last frame is the agent's card; and the narration can
-be in the agent's own voice (「agent提供声音 我们帮他自动生成」), a Gemini
-replicated voice made from the sample and consent the agent recorded.
+last frame is the agent's card, and the narration can be in the agent's own
+voice (「agent提供声音 我们帮他自动生成」), a Gemini replicated voice made from
+the sample and consent the agent recorded.
+
+phase440 also burned the agent's pill and a small "percho" over every clip.
+phase442 took both out: in the feed they sat under the card's own controls and
+read small (owner: 「在feed里不要显示percho在右上角 agent卡片左边又小又难找」),
+and the phone now draws the agent as a button on the card instead.
 
 An assembly is an agent's when `tour_assemblies.agent_film_id` is set; the
 worker reads that Spotlight's options and the agent's card through
-`load_agent` and hands the result to the three functions below. Percho's own
+`load_agent` and hands the result to the functions below. Percho's own
 films never come here.
 """
 
@@ -109,47 +112,6 @@ def _round_avatar(avatar: Path | None, name: str, d: int, sans_path: str | None)
     return out
 
 
-def render_watermark(agent: dict[str, Any], avatar: Path | None, w: int, h: int,
-                     dest: Path, sans_path: str | None) -> bool:
-    """A transparent w×h PNG: the agent's pill bottom-left, "percho" top-right.
-
-    Lower left, its foot at 79% of the height — not at the very bottom: the
-    phone's feed card draws the community's name and its pill over the bottom
-    fifth of the frame, and a pill there would sit under them. At 79% it is
-    clear of the card's text and still low on the shared page and in a
-    downloaded video.
-    """
-    from PIL import Image, ImageDraw
-
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    d = round(w * 0.078)
-    name_font, mark_font = _fonts(round(w * 0.030), round(w * 0.034), sans_path)
-    sub_font, _ = _fonts(round(w * 0.024), 10, sans_path)
-    name = agent["name"]
-    sub = agent.get("brokerage") or ""
-    pad = round(w * 0.012)
-    text_w = max(draw.textlength(name, font=name_font), draw.textlength(sub, font=sub_font))
-    pill_w = round(pad + d + pad * 1.4 + text_w + pad * 2.2)
-    pill_h = d + pad * 2
-    x0, y1 = round(w * 0.035), round(h * 0.79)
-    y0 = y1 - pill_h
-    draw.rounded_rectangle((x0, y0, x0 + pill_w, y1), radius=pill_h // 2, fill=(14, 13, 11, 120))
-    img.alpha_composite(_round_avatar(avatar, name, d, sans_path), (x0 + pad, y0 + pad))
-    tx = x0 + pad + d + round(pad * 1.4)
-    if sub:
-        draw.text((tx, y0 + pill_h / 2 - round(w * 0.004)), name, font=name_font,
-                  fill=(255, 255, 255, 255), anchor="ls")
-        draw.text((tx, y0 + pill_h / 2 + round(w * 0.004)), sub, font=sub_font,
-                  fill=(255, 255, 255, 215), anchor="lt")
-    else:
-        draw.text((tx, y0 + pill_h / 2), name, font=name_font, fill=(255, 255, 255, 255), anchor="lm")
-    draw.text((w - round(w * 0.04), round(h * 0.035)), "percho", font=mark_font,
-              fill=(255, 255, 255, 200), anchor="ra")
-    img.save(dest)
-    return True
-
-
 def render_agent_end_card(agent: dict[str, Any], community: str, avatar: Path | None,
                           hero: Path, w: int, h: int, dest: Path,
                           sans_path: str | None) -> bool:
@@ -230,6 +192,5 @@ __all__ = [
     "fetch_avatar",
     "load_agent",
     "render_agent_end_card",
-    "render_watermark",
     "tts_replicated",
 ]

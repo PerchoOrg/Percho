@@ -66,7 +66,11 @@ type GeneratedVideoRow = {
 };
 
 /** A `tour_assemblies` row: a bucket video plus the shot list it was cut from. */
-type AssemblyRow = GeneratedVideoRow & { ordered_clips: unknown };
+export type AssemblyRow = GeneratedVideoRow & {
+  ordered_clips: unknown;
+  /** Set when an agent's Spotlight was cut from it (phase440). */
+  agent_film_id: string | null;
+};
 
 export interface HeroVideoIndex {
   /** listing id → stream uid of that home's OWN tour. */
@@ -84,6 +88,12 @@ export interface HeroVideoIndex {
    * not know that video's structure and must not invent one.
    */
   segmentsByCommunity: Map<string, TourSegment[]>;
+  /**
+   * community id → the agent's Spotlight (`agent_films.id`) its film is, when
+   * the community has no film of Percho's own (phase442). Absent for every
+   * community whose film is Percho's.
+   */
+  agentFilmByCommunity: Map<string, string>;
 }
 
 /**
@@ -124,7 +134,7 @@ export async function fetchVerticalVideos(
     // the older bucket videos when it's ready.
     supabase
       .from('tour_assemblies')
-      .select('community_id, cf_stream_uid, created_at, ordered_clips')
+      .select('community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id')
       .eq('status', 'ready')
       .order('created_at', { ascending: false }),
   ]);
@@ -160,28 +170,52 @@ export async function fetchVerticalVideos(
   }
 
   // Assembled tour wins over bucket videos (owner 2026-08-17): the assembly IS
-  // the community's final video. Query is newest-first, so the LAST write per
-  // key is the OLDEST — keep the FIRST (latest), then overwrite bucket values.
+  // the community's final video, so it overwrites the bucket values.
+  //
+  // Percho's own cut wins over an agent's Spotlight however new the Spotlight
+  // is (phase442): an agent's film is the community's film only where Percho
+  // has none (owner's rule, phase426). Until phase442 the newest assembly won
+  // whoever made it, so one agent's upload would have replaced a live film.
+  let agentFilmByCommunity = new Map<string, string>();
   if (!assemblyRes.error) {
-    const byCommunityLatest = new Map<string, string>();
-    for (const row of (assemblyRes.data ?? []) as AssemblyRow[]) {
-      if (!row.cf_stream_uid || !row.community_id) continue;
-      if (!byCommunityLatest.has(row.community_id)) {
-        byCommunityLatest.set(row.community_id, row.cf_stream_uid);
-        // Read from the SAME row that won, inside the same guard. Taking the
-        // structure from one assembly and the uid from another would dash a
-        // film against a different film's shot list.
-        const segments = tourSegments(row.ordered_clips);
-        if (segments.length > 0) segmentsByCommunity.set(row.community_id, segments);
-      }
+    const won = pickCommunityAssemblies((assemblyRes.data ?? []) as AssemblyRow[]);
+    for (const [communityId, row] of won) {
+      byCommunity.set(communityId, row.uid);
+      // Read from the SAME row that won. Taking the structure from one
+      // assembly and the uid from another would dash a film against a
+      // different film's shot list.
+      const segments = tourSegments(row.orderedClips);
+      if (segments.length > 0) segmentsByCommunity.set(communityId, segments);
     }
-    for (const [id, uid] of byCommunityLatest) {
-      byCommunity.set(id, uid);
-    }
+    agentFilmByCommunity = new Map(
+      [...won].flatMap(([id, row]) => (row.agentFilmId ? [[id, row.agentFilmId] as const] : [])),
+    );
     await fillSegmentBuckets(supabase, segmentsByCommunity);
   }
 
-  return { byListing, byCommunity, segmentsByCommunity };
+  return { byListing, byCommunity, segmentsByCommunity, agentFilmByCommunity };
+}
+
+/**
+ * The assembly each community plays: its newest ready cut of Percho's own,
+ * else its newest agent's Spotlight (phase442). `rows` arrive newest-first.
+ */
+export function pickCommunityAssemblies(
+  rows: readonly AssemblyRow[],
+): Map<string, { uid: string; orderedClips: unknown; agentFilmId: string | null }> {
+  const won = new Map<string, { uid: string; orderedClips: unknown; agentFilmId: string | null }>();
+  for (const row of [
+    ...rows.filter((r) => !r.agent_film_id),
+    ...rows.filter((r) => r.agent_film_id),
+  ]) {
+    if (!row.cf_stream_uid || !row.community_id || won.has(row.community_id)) continue;
+    won.set(row.community_id, {
+      uid: row.cf_stream_uid,
+      orderedClips: row.ordered_clips,
+      agentFilmId: row.agent_film_id,
+    });
+  }
+  return won;
 }
 
 /**

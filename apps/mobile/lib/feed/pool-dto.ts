@@ -26,6 +26,7 @@ import type {
 	NeighborhoodScores,
 	ScoreDimension,
 	ScoreDimensionKey,
+	SpotlightBy,
 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import type { FeedPool } from "./generate-feed";
@@ -180,6 +181,21 @@ function glance(v: unknown): PlaceGlance | undefined {
 		if (cells.length === GLANCE_MAX_CELLS) break;
 	}
 	return { place: { lead, ...(rest ? { rest } : {}) }, cells };
+}
+
+/** The Spotlight's agent; dropped whole when the name or email is missing. */
+function spotlightBy(v: unknown): SpotlightBy | undefined {
+	const raw = rec(v);
+	const name = str(raw?.name);
+	const email = str(raw?.email);
+	if (!raw || !name || !email) return undefined;
+	return {
+		name,
+		brokerage: str(raw.brokerage) ?? null,
+		phone: str(raw.phone) ?? null,
+		email,
+		photoUrl: str(raw.photoUrl) ?? null,
+	};
 }
 
 function stats(v: unknown): GeoStats {
@@ -406,6 +422,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const signalList = signals(raw.signals);
 	const segments = tourSegments(raw.tourSegments);
 	const placeGlance = glance(raw.glance);
+	const by = spotlightBy(raw.spotlightBy);
 	return {
 		kind: "community",
 		id,
@@ -426,6 +443,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(signalList.length > 0 ? { signals: signalList } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
+		...(by ? { spotlightBy: by } : {}),
 	};
 }
 

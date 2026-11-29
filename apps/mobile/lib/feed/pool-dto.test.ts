@@ -204,6 +204,24 @@ describe("parseListing", () => {
 });
 
 describe("parseCommunity", () => {
+	it("carries the Spotlight's agent, and drops one with no email", () => {
+		const spotlightBy = {
+			name: "Qiaoxuan",
+			brokerage: "Keller Williams",
+			phone: "(919) 917-0625",
+			email: "agent@example.com",
+			photoUrl: null,
+		};
+		expect(parseCommunity({ ...COMMUNITY, spotlightBy })?.spotlightBy).toEqual(
+			spotlightBy,
+		);
+		expect(
+			parseCommunity({ ...COMMUNITY, spotlightBy: { name: "Qiaoxuan" } })
+				?.spotlightBy,
+		).toBeUndefined();
+		expect(parseCommunity(COMMUNITY)?.spotlightBy).toBeUndefined();
+	});
+
 	it("parses a full community", () => {
 		expect(parseCommunity(COMMUNITY)?.name).toBe("Oakhurst");
 	});

@@ -89,9 +89,19 @@
  * the same four since phase416 (owner: 「explore 里也应该有大拇指」); there the
  * thumbs-down is a switch — filled while the place is hidden — because the
  * page does not go anywhere when it is tapped.
+ *
+ * ── The agent, a row below (phase442) ───────────────────────────────────────
+ *
+ * When the card's film is an agent's Neighborhood Spotlight, the agent gets a
+ * button of their own on the next line, right under the heart: their photo
+ * and name on the same dark glass, the same height as a disc. Owner,
+ * 2026-11-29, off `/demos/spotlight-tag-v1`: 「名片放到右上角爱心下面一行 可点击
+ * 按钮」 — it replaced the pill the render worker burned into the film, which
+ * sat low left, read small, and could not be tapped.
  */
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { redline } from "../../theme/tokens";
+import { redlineText } from "../../theme/typography";
 import { RedlineIcon, type RedlineIconName } from "./redline/RedlineChrome";
 
 /** Glyph colour, shared with the label in the other corner. */
@@ -138,6 +148,8 @@ interface CardCornerProps {
 	 * so it has to show that the place IS hidden; a feed card just leaves.
 	 */
 	hide?: CornerControl & { on?: boolean };
+	/** Present when the film is an agent's Spotlight (phase442). */
+	agent?: CornerControl & { name: string; photoUrl: string | null };
 	/**
 	 * Lay the row out in place instead of pinning it to the card's top-right.
 	 * The explore page's hero puts the same row in its own nav bar
@@ -186,11 +198,13 @@ export function CardCorner({
 	save,
 	share,
 	hide,
+	agent,
 	inline = false,
 }: CardCornerProps) {
 	if (!sound && !save && !share && !hide) return null;
 	return (
-		<View style={[styles.row, !inline && styles.pinned]}>
+		<View style={[styles.stack, !inline && styles.pinned]}>
+		<View style={styles.row}>
 			{sound && (
 				<Disc
 					control={sound}
@@ -222,6 +236,35 @@ export function CardCorner({
 				/>
 			)}
 		</View>
+		{agent && (
+			<Pressable
+				onTouchStart={agent.onTouchStart}
+				onPress={agent.onTouchStart ? undefined : agent.onPress}
+				accessibilityRole="button"
+				accessibilityLabel={`Contact ${agent.name}`}
+				hitSlop={SLOP}
+				style={({ pressed }) => [styles.agent, pressed && styles.pressed]}
+			>
+				{agent.photoUrl ? (
+					<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
+				) : (
+					<View style={[styles.agentPhoto, styles.agentInitials]}>
+						<Text style={styles.agentInitialsText}>
+							{agent.name
+								.split(/\s+/)
+								.map((w) => w[0] ?? "")
+								.join("")
+								.slice(0, 2)
+								.toUpperCase()}
+						</Text>
+					</View>
+				)}
+				<Text style={styles.agentName} numberOfLines={1}>
+					{agent.name}
+				</Text>
+			</Pressable>
+		)}
+		</View>
 	);
 }
 
@@ -235,7 +278,11 @@ export const CORNER_DISC_STYLE = {
 	backgroundColor: redline.photoPill,
 } as const;
 
+/** The agent's photo: a disc's height less a 3pt rim of the glass. */
+const AGENT_PHOTO = CORNER_DISC - 6;
+
 const styles = StyleSheet.create({
+	stack: { alignItems: "flex-end", gap: CORNER_GAP },
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -252,5 +299,30 @@ const styles = StyleSheet.create({
 	 * blur — expo-blur red-screens Expo Go (DEVLOG 2026-07-30; f7680a62).
 	 */
 	disc: CORNER_DISC_STYLE,
+	agent: {
+		height: CORNER_DISC,
+		maxWidth: 180,
+		borderRadius: CORNER_DISC / 2,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 7,
+		paddingLeft: 3,
+		paddingRight: 13,
+		backgroundColor: redline.photoPill,
+	},
+	agentPhoto: {
+		width: AGENT_PHOTO,
+		height: AGENT_PHOTO,
+		borderRadius: AGENT_PHOTO / 2,
+		borderWidth: 1.5,
+		borderColor: INK,
+	},
+	agentInitials: {
+		alignItems: "center",
+		justifyContent: "center",
+		backgroundColor: redline.photoPill,
+	},
+	agentInitialsText: { ...redlineText.address, color: INK, fontSize: 12 },
+	agentName: { ...redlineText.address, color: INK, flexShrink: 1 },
 	pressed: { opacity: 0.7 },
 });

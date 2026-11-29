@@ -274,6 +274,20 @@ export interface CommunityCardV3 {
 	 * then names the place from `city` / `county` and prints no figures.
 	 */
 	glance?: PlaceGlance;
+	/**
+	 * The agent whose Neighborhood Spotlight `videoUrl` is (phase442) — the
+	 * button under the heart. Absent whenever the film is Percho's own.
+	 */
+	spotlightBy?: SpotlightBy;
+}
+
+/** An agent a card credits, and how a buyer reaches them (phase442). */
+export interface SpotlightBy {
+	name: string;
+	brokerage: string | null;
+	phone: string | null;
+	email: string;
+	photoUrl: string | null;
 }
 
 // ─── Trade-off (§1.6) ───────────────────────────────────────────────

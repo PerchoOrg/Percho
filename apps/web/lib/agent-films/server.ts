@@ -90,14 +90,56 @@ export async function matchPoint(lat: number, lng: number): Promise<MatchedPlace
   return m ? { id: m.community_id, name: m.name, city: m.city, state: m.state } : null;
 }
 
-/** Whether the community already has a ready film (Percho's own). */
+/**
+ * Whether the community already has a ready film of Percho's own — an
+ * agent's Spotlight cut there does not count (phase442).
+ */
 export async function hasFilm(communityId: string): Promise<boolean> {
   const { count } = await createServiceClient()
     .from('tour_assemblies')
     .select('id', { count: 'exact', head: true })
     .eq('community_id', communityId)
-    .eq('status', 'ready');
+    .eq('status', 'ready')
+    .is('agent_film_id', null);
   return (count ?? 0) > 0;
+}
+
+/** The agent a feed card credits, and how a buyer reaches them (phase442). */
+export type SpotlightBy = {
+  name: string;
+  brokerage: string | null;
+  phone: string | null;
+  email: string;
+  photoUrl: string | null;
+};
+
+/**
+ * Spotlight id → the agent to credit on the card, for the Spotlights that are
+ * a community's film (`HeroVideoIndex.agentFilmByCommunity`). A Spotlight
+ * whose agent turned "show my name" off is left out: the card then credits
+ * no one, as the film itself does.
+ */
+export async function spotlightCredits(
+  agentFilmIds: readonly string[],
+): Promise<Map<string, SpotlightBy>> {
+  const out = new Map<string, SpotlightBy>();
+  if (agentFilmIds.length === 0) return out;
+  const { data } = await createServiceClient()
+    .from('agent_films')
+    .select('id, show_name, agents(name, brokerage, phone, email, headshot_url)')
+    .in('id', [...agentFilmIds]);
+  for (const row of data ?? []) {
+    const a = row.agents;
+    if (!row.show_name || !a) continue;
+    out.set(row.id, {
+      name: a.name,
+      brokerage: a.brokerage,
+      phone: a.phone,
+      email: a.email,
+      photoUrl: a.headshot_url,
+    });
+  }
+  return out;
 }
 
 type FilmRow = Pick<
