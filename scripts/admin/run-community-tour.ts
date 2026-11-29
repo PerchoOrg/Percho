@@ -14,6 +14,8 @@
  *   pnpm tour <community-slug>            # research -> resolve -> photos, then STOPS
  *   pnpm tour aberdeen-2 --steps plan,generate,assemble   # after the manual review
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
+ *   pnpm tour st-ives --steps assemble --run <id> --agent-film <spotlight-id>
+ *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *
  * Steps run in the order given and stop at the first failure. `assemble`
  * enqueues the job; the render worker finishes it out of band.
@@ -61,13 +63,20 @@ function flagValue(argv: string[], name: string): string | undefined {
   return i >= 0 ? argv[i + 1] : undefined;
 }
 
-function parseArgs(): { slug: string; steps: Step[]; runId?: string; city: boolean } {
+function parseArgs(): {
+  slug: string;
+  steps: Step[];
+  runId?: string;
+  city: boolean;
+  agentFilm?: string;
+} {
   const argv = process.argv.slice(2);
   const slug = argv.find(
     (a) =>
       !a.startsWith('--') &&
       argv[argv.indexOf(a) - 1] !== '--steps' &&
-      argv[argv.indexOf(a) - 1] !== '--run',
+      argv[argv.indexOf(a) - 1] !== '--run' &&
+      argv[argv.indexOf(a) - 1] !== '--agent-film',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>]');
@@ -82,11 +91,18 @@ function parseArgs(): { slug: string; steps: Step[]; runId?: string; city: boole
   }
   // Newest-run is the wrong default once a community has several part-finished
   // runs — the newest may be the one that only got as far as research.
-  return { slug, steps, runId: flagValue(argv, 'run'), city: argv.includes('--city') };
+  const agentFilm = flagValue(argv, 'agent-film');
+  return {
+    slug,
+    steps,
+    runId: flagValue(argv, 'run'),
+    city: argv.includes('--city'),
+    ...(agentFilm ? { agentFilm } : {}),
+  };
 }
 
 async function main() {
-  const { slug, steps, runId: explicitRun, city } = parseArgs();
+  const { slug, steps, runId: explicitRun, city, agentFilm } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
   const { getRun } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
   const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
@@ -186,7 +202,7 @@ async function main() {
         await waitForClips(sb, runId);
         break;
       case 'assemble':
-        result = await runAssemble(sb, run, undefined, undefined, true);
+        result = await runAssemble(sb, run, undefined, undefined, true, agentFilm);
         break;
     }
     const secs = ((Date.now() - startedAt) / 1000).toFixed(0);
