@@ -8,6 +8,7 @@
  *   cardSettle     → impactAsync(Light)        (card flies out / flip / sheet)
  *   milestone      → notificationAsync(Success) (milestone · insight · persona · save)
  *   pass           → (nothing)                  (left swipe — negative feedback isn't rewarded)
+ *   press          → impactAsync(Light)        (a page's own button goes down — phase453)
  *
  * All calls are fire-and-forget; a rejected promise (e.g. simulator without a
  * Taptic engine) is swallowed so callers never need to await or try/catch.
@@ -38,4 +39,12 @@ function pass(): void {
 	// no-op by design — do not add feedback here.
 }
 
-export const haptics = { swipeThreshold, cardSettle, milestone, pass };
+/**
+ * A button on a page goes down (phase453; owner, of the Spotlight page's
+ * buttons: 「点击button要有点效果」).
+ */
+function press(): void {
+	swallow(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
+}
+
+export const haptics = { swipeThreshold, cardSettle, milestone, pass, press };
