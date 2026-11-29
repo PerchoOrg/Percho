@@ -12,7 +12,9 @@
  *   - fires `onNearEnd` once when playback reaches 82–99%; the latch resets on
  *     every card swap so the next top card can fire again,
  *   - writes 0..1 playback progress into the caller's `progress` shared value,
- *     for a caller that wants to draw a progress bar (see `CommunityFace`).
+ *     for a caller that wants to draw a progress bar (see `CommunityFace`),
+ *   - a card that is not on top leaves the network to a top card that is
+ *     still starting cold (`lib/media/front-film.ts`).
  *
  * A no-video card is a first-class state elsewhere (task-1 renders a static
  * hero); this component assumes a real `url`.
@@ -42,7 +44,13 @@
  * So there is no dimension detection here at all. `contain` needs none.
  */
 import { VideoView, useVideoPlayer } from "expo-video";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { Image, StyleSheet, View } from "react-native";
 import {
 	type SharedValue,
@@ -50,6 +58,7 @@ import {
 	useAnimatedReaction,
 } from "react-native-reanimated";
 import { type MediaSize, mediaFit } from "../lib/media/fit";
+import { frontFilm } from "../lib/media/front-film";
 import { letGo, takeOver } from "../lib/media/one-player";
 import { useSoundStore } from "../state/sound";
 import { colors } from "../theme/tokens";
@@ -65,6 +74,10 @@ const TIME_UPDATE_INTERVAL_S = 0.25;
 const SEEK_SETTLE_S = TIME_UPDATE_INTERVAL_S + 0.15;
 /** Give up waiting for a seek to land, so a refused one cannot freeze the bar. */
 const SEEK_TIMEOUT_MS = 2000;
+/** How far into a film that started cold the cards around it may load theirs. */
+const UNDER_WAY_S = 1.5;
+/** The longest a card waits on a film in front that is not getting there. */
+const FRONT_FIRST_MS = 4000;
 
 interface CardVideoProps {
 	url: string;
@@ -194,7 +207,30 @@ export function CardVideo({
 	 */
 	const [size, setSize] = useState<MediaSize | null>(null);
 
-	const player = useVideoPlayer(url, (p) => {
+	/**
+	 * Whether this card's film is loaded. The top card's always is; a card
+	 * behind it waits while the one in front is starting cold, so the two do
+	 * not share the connection through the first seconds of sound
+	 * (`lib/media/front-film.ts`). Decided in an effect, not in render: on a
+	 * deck's first commit the top card's play-gate has to have spoken first.
+	 */
+	const frontStarting = useSyncExternalStore(
+		frontFilm.subscribe,
+		frontFilm.starting,
+	);
+	const [load, setLoad] = useState(isTop);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `frontStarting` is the trigger; the effect reads the store itself, because the snapshot this render took predates the top card's effect in the same commit
+	useEffect(() => {
+		if (load) return;
+		if (isTop || !frontFilm.starting()) {
+			setLoad(true);
+			return;
+		}
+		const timer = setTimeout(() => setLoad(true), FRONT_FIRST_MS);
+		return () => clearTimeout(timer);
+	}, [load, isTop, frontStarting]);
+
+	const player = useVideoPlayer(load || isTop ? url : null, (p) => {
 		p.loop = true;
 		p.muted = true;
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
@@ -255,11 +291,13 @@ export function CardVideo({
 		pendingSeek.current = null;
 		if (progress) progress.value = 0;
 		if (isTop) {
+			if (player.status !== "readyToPlay") frontFilm.start(player);
 			player.currentTime = 0;
 			player.muted = !soundOn;
 			takeOver(player, "feed card");
 			player.play();
 		} else {
+			frontFilm.settle(player);
 			player.pause();
 			player.muted = true;
 		}
@@ -281,8 +319,31 @@ export function CardVideo({
 		}
 	}, [suspended, isTop, player]);
 
-	// Let `one-player` forget it when `useVideoPlayer` releases it.
-	useEffect(() => () => letGo(player), [player]);
+	// Let `one-player` and `front-film` forget it when `useVideoPlayer` releases it.
+	useEffect(
+		() => () => {
+			letGo(player);
+			frontFilm.settle(player);
+		},
+		[player],
+	);
+
+	/**
+	 * Development only: when the top card's film stops and starts, to Metro's
+	 * log. A stall reads `stopped at 2.3s (loading)`; a pause somebody asked
+	 * for reads `(readyToPlay)`. The first card's sound was reported twice and
+	 * never heard on this host — this is what tells a starved buffer from
+	 * anything else.
+	 */
+	useEffect(() => {
+		if (!__DEV__ || !isTop) return;
+		const sub = player.addListener("playingChange", ({ isPlaying }) => {
+			console.warn(
+				`[film] ${isPlaying ? "playing" : "stopped"} at ${player.currentTime.toFixed(1)}s (${player.status})`,
+			);
+		});
+		return () => sub.remove();
+	}, [player, isTop]);
 
 	// Live audio follow without disturbing playback position.
 	useEffect(() => {
@@ -306,6 +367,7 @@ export function CardVideo({
 	useEffect(() => {
 		const sub = player.addListener("timeUpdate", ({ currentTime }) => {
 			if (!isTop) return;
+			if (currentTime >= UNDER_WAY_S) frontFilm.settle(player);
 			const dur = player.duration;
 			if (!dur || dur <= 0) return;
 			const ratio = currentTime / dur;
