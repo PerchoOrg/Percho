@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 08:20 UTC — phase444: the Spotlight page's grid finally shows; title "Community Spotlight"
+
+**Objective**: owner's screenshot — the grid under YOUR PHOTOS & VIDEOS · 10 is a stack of hairlines, nothing in them; 「点进去的title就写community spotlight」.
+**Issues**: the cells had a width and `aspectRatio: 1` and rendered at zero height on device — the hairlines in his screenshot are their top and bottom borders touching. phase441's thumbnails were not the cause (a signed 300px transform URL answers 200, image/jpeg, 17 KB).
+**Actions**: `app/agent/[id].tsx` — each cell gets an explicit `width` and `height` (`cellSide`), `aspectRatio` removed; the bar title is `SPOTLIGHT.page` = "Community Spotlight" (`lib/agent/words.ts`). The two option labels phase442 made untrue now say where the name and photo are: "Your photo — On your card and the video’s last frame", and the switch reads "Show your card" (it governs the feed button, the share page's card and the end card).
+**Learnings**: `aspectRatio` in a `flexWrap` row is not to be trusted on this RN; give tiles both sides.
+
 ## 2026-11-29 08:10 UTC — phase443: "Contact agent" as a white tag; the sheet without its subtitle; a shared Spotlight credits its agent on the web
 
 **Objective**: owner on phase442: 「agent右上角 换个形状？写名字有点不知道是干啥的 写点别的啥」, 「点开后去掉说明文字」, 「分享的视频 如果没有下载app 就看不到agent 卡片了」.

@@ -159,6 +159,9 @@ export default function SpotlightScreen() {
 	// The whole frame, as the feed card shows it (owner 2026-11-29: 「显示的video
 	// 应该和卡片一样大 或者等比列不然看不到全部」): films are 1080×1576.
 	const heroHeight = Math.round(((width - 40) * 1576) / 1080);
+	// Explicit on both sides: `aspectRatio` gave the cells no height at all in
+	// this wrapping row on device (owner's screenshot, phase444).
+	const cellSide = Math.floor((width - 40 - 15) / 4);
 
 	return (
 		<View style={[styles.screen, { paddingTop: insets.top + 4 }]}>
@@ -171,7 +174,7 @@ export default function SpotlightScreen() {
 				>
 					<Text style={styles.back}>‹ You</Text>
 				</Pressable>
-				<Text style={styles.barTitle}>{SPOTLIGHT.full}</Text>
+				<Text style={styles.barTitle}>{SPOTLIGHT.page}</Text>
 				<View style={styles.barSide} />
 			</View>
 			<ScrollView
@@ -293,7 +296,7 @@ export default function SpotlightScreen() {
 								<View style={styles.optText}>
 									<Text style={styles.optLabel}>Your photo</Text>
 									<Text style={styles.optSub}>
-										On the video and its last frame
+										On your card and the video’s last frame
 									</Text>
 								</View>
 								{busy === "photo" ? (
@@ -304,7 +307,7 @@ export default function SpotlightScreen() {
 							</Pressable>
 							<View style={styles.opt}>
 								<View style={styles.optText}>
-									<Text style={styles.optLabel}>Your name on the video</Text>
+									<Text style={styles.optLabel}>Show your card</Text>
 									<Text style={styles.optSub} numberOfLines={1}>
 										{[agent.name, agent.brokerage].filter(Boolean).join(" · ")}
 									</Text>
@@ -364,7 +367,7 @@ export default function SpotlightScreen() {
 					{film.media.map((m) => (
 						<View
 							key={m.id}
-							style={[styles.cell, { width: (width - 40 - 15) / 4 }]}
+							style={[styles.cell, { width: cellSide, height: cellSide }]}
 						>
 							{m.url ? (
 								<Image
@@ -514,7 +517,6 @@ const styles = StyleSheet.create({
 	},
 	grid: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
 	cell: {
-		aspectRatio: 1,
 		borderRadius: 8,
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
