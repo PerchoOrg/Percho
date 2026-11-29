@@ -293,8 +293,9 @@ export default function YouTab() {
 			    list, on its own (owner 2026-11-29: 「agent信息放到my spotlights上」). */}
 			{session && agentOwn && agent ? (
 				<>
+					<View style={[styles.card, styles.agentCardBox]}>
 					<Pressable
-						style={[styles.card, styles.agentCard]}
+						style={styles.agentCard}
 						onPress={() => router.push("/agent/join")}
 						accessibilityRole="button"
 						accessibilityLabel="Your agent card"
@@ -325,6 +326,20 @@ export default function YouTab() {
 						</View>
 						<Text style={styles.chevron}>›</Text>
 					</Pressable>
+					{/* The voice is the agent's, recorded once, and every Spotlight
+					    narrates in it (owner 2026-11-29: 「这个每个用户只用做一次
+					    而不是每个spotlight都做」). */}
+					<Pressable
+						style={styles.row}
+						onPress={() => router.push("/agent/voice")}
+						accessibilityRole="button"
+					>
+						<Text style={styles.rowLabel}>Your voice</Text>
+						<Text style={agent.hasVoice ? styles.voiceReady : styles.voiceRecord}>
+							{agent.hasVoice ? "Ready" : "Record ›"}
+						</Text>
+					</Pressable>
+					</View>
 					<Text style={styles.sectionHead}>{SPOTLIGHT.section}</Text>
 					<View style={[styles.card, styles.spotCard]}>
 						<Pressable
@@ -748,13 +763,15 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
+	agentCardBox: { marginTop: 8 },
 	agentCard: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 12,
 		paddingVertical: 12,
-		marginTop: 8,
 	},
+	voiceReady: { ...textStyles.body, color: colors.pos, fontWeight: "600" },
+	voiceRecord: { ...textStyles.body, color: colors.accent, fontWeight: "600" },
 	agentPhoto: { width: 44, height: 44, borderRadius: 22 },
 	agentPhotoEmpty: {
 		backgroundColor: colors.surface2,

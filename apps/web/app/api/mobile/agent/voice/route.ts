@@ -153,6 +153,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'save_failed' }, { status: 500 });
   }
   if (previous && previous !== voiceId) await deleteVoice(previous);
+  // Recorded once, the agent's voice narrates all their Spotlights (phase459);
+  // each can still be set back to Percho's on its own page.
+  await createServiceClient()
+    .from('agent_films')
+    .update({ narration: 'agent' })
+    .eq('agent_id', auth.agent.id);
 
   const agent = await agentOf(auth.user.id);
   return agent

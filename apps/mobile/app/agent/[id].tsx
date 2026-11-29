@@ -246,7 +246,7 @@ export default function SpotlightScreen() {
 		if (!film) return;
 		if (patch.narration === "agent" && !agent?.hasVoice) {
 			// No voice yet: record it first; that screen switches this Spotlight to it.
-			router.push({ pathname: "/agent/voice", params: { film: film.id } });
+			router.push("/agent/voice");
 			return;
 		}
 		setFilm({ ...film, options: { ...film.options, ...patch } });
