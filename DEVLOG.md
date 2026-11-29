@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 23:01 UTC — phase476: the place block above the feed follows the card
+
+**Objective**: Owner, 2026-11-29: 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」.
+**Cause**: the block (place line, Map, three figures) read the card in front from `activeIndex`, which moves when a turn has SETTLED — the page spring's ~270 ms and a React commit after the card had arrived.
+**Actions** (`apps/mobile`):
+- `SwipeStack`: `PagerHandle.position` — where the deck is, live on the UI thread, in `items`' numbering: `topAbs − shift − tx / pitch`, the same values the cards are drawn from, so it is exactly where they are, continuous through the handoff (which moves `topAbs` by one as it zeroes `tx`). The offset reaches the UI thread in the layout effect that already carries `topAbs`.
+- `feed.tsx`: the block for the card in front and for each neighbour (`placeBlockFor(card)`, the old JSX as a function of a card), stacked; `components/feed/FollowingBlock.tsx` shows each as much as its card is in front and slides it with the card (`lib/gesture/follow.ts` `followLook`, +tests: whole at 0, half at 0.3, gone by 0.6, so two never overlap fully; 28 pt of slide per place). The block in front holds the space and takes touches; the others lie over it and take none. Each block's index travels to the UI thread in a layout effect too, so when a hidden card leaves and every later card moves down one, index and offset arrive in the same commit.
+- `theme/card-aspect.test.ts`: its source-order check looks for `<FollowingBlock` (the block is now drawn through it).
+**Verified**: mobile tsc; 1,102 tests; biome (pre-existing warning only); `expo export --platform ios`.
+**Not verified**: on a device — the feel of the fade and slide, and the frame at a dismissal's handoff, need his phone.
+
+---
+
 ## 2026-11-29 22:40 UTC — phase475: the talking portrait (HeyGen via OpenRouter), a super admin, and Vivian's Laurel Springs test Spotlight
 
 **Objective**: owner: 「有没有可能用agent头像生成一段视频放在agent card的地方 像是在实时解说？」 → 「用Vivian的账号做测试 … 新加一个小区来做这个测试 还没有她的声音 暂时可以先用percho的 … 把我设置super admin账号 可以access她的测试数据」.

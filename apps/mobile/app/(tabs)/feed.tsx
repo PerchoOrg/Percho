@@ -44,6 +44,7 @@ import {
 } from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import type { SharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
 	type CardRenderArgs,
@@ -65,6 +66,7 @@ import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { DislikeStamp } from "../../components/feed/DislikeStamp";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
 import { FeedTutorial } from "../../components/feed/FeedTutorial";
+import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
 import { PlaceBlock } from "../../components/feed/PlaceBlock";
 import { useCfScores } from "../../hooks/use-cf-scores";
@@ -949,8 +951,13 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 
 	/** Turns the page, or takes the card in front out, for a control (`SwipeStack`). */
 	const pager = useRef<PagerHandle | null>(null);
+	/** Where the deck is, live — what the place block above it follows. */
+	const [deckPosition, setDeckPosition] = useState<SharedValue<number> | null>(
+		null,
+	);
 	const onPagerReady = useCallback((handle: PagerHandle) => {
 		pager.current = handle;
+		setDeckPosition(handle.position);
 	}, []);
 
 	/**
@@ -1426,7 +1433,76 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 
 	// Destructured so the two handlers below narrow: TypeScript drops a
 	// property's narrowing inside a closure, but keeps a `const`'s.
-	const { explore, mapUnitId, mapPoint } = block;
+	/**
+	 * The place block for one card: its place line, Map and figures, each
+	 * opening that card's own place. Drawn for the card in front and for its
+	 * neighbours, so the block can follow a card that is still moving.
+	 */
+	const placeBlockFor = (card: FeedCardV3 | undefined) => {
+		const model =
+			card === topCard
+				? block
+				: placeBlockModel({
+						card,
+						geoUnits: pool.geoUnits,
+						communities: pool.communities,
+					});
+		const { explore, mapUnitId, mapPoint } = model;
+		return (
+			<PlaceBlock
+				model={model}
+				facts={page.rows === "both"}
+				header={
+					focus
+						? { ...placeHeader(focus, pool), onBack: backOrFeed }
+						: undefined
+				}
+				onOpenMap={
+					// The card's own point first (owner, 2026-09-14: "redirected to
+					// that community or home on map, not just the county area") —
+					// the city unit only for a card that carries no coordinates.
+					mapPoint !== null
+						? () => {
+								if (card) noteInterest(card, "map");
+								router.navigate({
+									pathname: "/(tabs)/search",
+									params: {
+										focusLat: String(mapPoint.lat),
+										focusLng: String(mapPoint.lng),
+										focusKind: mapPoint.kind,
+									},
+								});
+							}
+						: mapUnitId !== null
+							? () => {
+									if (card) noteInterest(card, "map");
+									router.navigate({
+										pathname: "/(tabs)/search",
+										params: { focus: mapUnitId },
+									});
+								}
+							: undefined
+				}
+				onOpenCell={
+					explore !== null
+						? (cell) => {
+								if (card) emitGesture("datapoint_tap", card);
+								// The page opens on the part the figure belongs to.
+								const params = {
+									slug: explore.slug,
+									...(cell.topic ? { open: cell.topic } : {}),
+								};
+								router.push(
+									explore.kind === "community"
+										? { pathname: "/community/[slug]", params }
+										: { pathname: "/city/[slug]", params },
+								);
+							}
+						: undefined
+				}
+			/>
+		);
+	};
 
 	const atEnd = activeIndex >= deck.length;
 	// §1.9's terminal card is for a genuinely dry pool, not for a momentary gap:
@@ -1505,58 +1581,32 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				 * (phase404.9): back, the place and what the page holds, Map.
 				 */}
 				{page.rows !== "none" && (
-					<PlaceBlock
-						model={block}
-						facts={page.rows === "both"}
-						header={
-							focus
-								? { ...placeHeader(focus, pool), onBack: backOrFeed }
-								: undefined
-						}
-						onOpenMap={
-							// The card's own point first (owner, 2026-09-14: "redirected to
-							// that community or home on map, not just the county area") —
-							// the city unit only for a card that carries no coordinates.
-							mapPoint !== null
-								? () => {
-										if (topCard) noteInterest(topCard, "map");
-										router.navigate({
-											pathname: "/(tabs)/search",
-											params: {
-												focusLat: String(mapPoint.lat),
-												focusLng: String(mapPoint.lng),
-												focusKind: mapPoint.kind,
-											},
-										});
-									}
-								: mapUnitId !== null
-									? () => {
-											if (topCard) noteInterest(topCard, "map");
-											router.navigate({
-												pathname: "/(tabs)/search",
-												params: { focus: mapUnitId },
-											});
-										}
-									: undefined
-						}
-						onOpenCell={
-							explore !== null
-								? (cell) => {
-										if (topCard) emitGesture("datapoint_tap", topCard);
-										// The page opens on the part the figure belongs to.
-										const params = {
-											slug: explore.slug,
-											...(cell.topic ? { open: cell.topic } : {}),
-										};
-										router.push(
-											explore.kind === "community"
-												? { pathname: "/community/[slug]", params }
-												: { pathname: "/city/[slug]", params },
-										);
-									}
-								: undefined
-						}
-					/>
+					/*
+					 * The block follows the cards (phase476; owner, 2026-11-29:
+					 * 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」). It
+					 * used to change when a turn had settled — a beat after the
+					 * card. Now the block of the card in front and of each
+					 * neighbour are stacked, and each shows as much as its card
+					 * is in front: a drag halfway to the next card is the two
+					 * blocks half and half, and the block lands with its card.
+					 */
+					<View>
+						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
+							const card = deck[k];
+							if (card === undefined && k !== activeIndex) return null;
+							if (deckPosition === null && k !== activeIndex) return null;
+							return (
+								<FollowingBlock
+									key={card ? (keys[k] ?? `#${k}`) : "none"}
+									index={k}
+									position={deckPosition}
+									inFront={k === activeIndex}
+								>
+									{placeBlockFor(card)}
+								</FollowingBlock>
+							);
+						})}
+					</View>
 				)}
 				<View
 					style={[
