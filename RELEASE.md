@@ -18,7 +18,8 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-11-29
-- **You may also like.** At the bottom of every neighbourhood's page, three other neighbourhoods like it — similar price, similar feel, not far away. Tap one to open it. Arrives with the next app update.
+- **Simpler reviews.** Writing a review now asks for one overall rating and your own words — nothing else. Reviews show the same way.
+- **You may also like.** On every neighbourhood's page, just above its links, three other neighbourhoods like it — similar price, similar feel, not far away. Tap one to open it. Arrives with the next app update.
 - **The first film's sound should start cleanly.** The first film in the feed, or in a place's own list, could stutter for its first seconds because the next film began downloading at the same moment. The next one now waits until the first is under way. Arrives with the next app update.
 - **Saved opens straight away.** The Saved tab used to show spinners for a couple of seconds while it looked each place up. The phone now keeps what it showed last time and brings it up to date in the background as soon as the app starts, so your saved places are there the moment you tap the tab. Arrives with the next app update.
 - **What Percho has learned about you follows your account.** Sign in on a new phone and your likes, the places you hid, your answers and What matters to you come with you, instead of the feed starting over. Signing out takes them off the phone; deleting your account deletes them. Arrives with the next app update.

@@ -4,8 +4,8 @@
  * Real people, read by a person before they appear, shown without names. With
  * none yet it is a heading and a blank field (owner 2026-11-22: "comment可以加
  * 一个空白填文字的部分"); the field is the door to the review form, not an input
- * of its own — a review needs its four scores and a signed-in writer. With
- * some, the score, the four bars and the reviews come first and the field
+ * of its own — a review needs its rating and a signed-in writer. With
+ * some, the score and the reviews come first and the field
  * stays under them, so the way to add one is always there.
  *
  * It was the community page's own until the city page needed the same thing
@@ -16,7 +16,6 @@ import type { CommunityReviewsDTO } from "../../lib/community/detail-dto";
 import { type ReviewStatus, reviewMonth } from "../../lib/reviews/reviews";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-import { RatingBars } from "./RatingBars";
 
 export function ReviewsSection({
 	reviews,
@@ -42,7 +41,6 @@ export function ReviewsSection({
 							{reviews.count} {reviews.count === 1 ? "review" : "reviews"}
 						</Text>
 					</View>
-					<RatingBars dimensionAvgs={reviews.dimensionAvgs} />
 					{reviews.items.map((r) => (
 						<View key={r.id} style={styles.review}>
 							<View style={styles.reviewHead}>

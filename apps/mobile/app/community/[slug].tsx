@@ -299,6 +299,10 @@ export default function CommunityWhyScreen() {
 							profile={profile}
 							segments={data.tourSegments}
 							open={open}
+							// Above Resources (owner, 2026-11-29: 「放在resources上面」).
+							beforeResources={
+								<AlsoLike hereId={data.id} herePoint={data.center} />
+							}
 						/>
 					)}
 
@@ -376,8 +380,10 @@ export default function CommunityWhyScreen() {
 						</>
 					)}
 
-					{/* The three filmed neighbourhoods most like this one (phase469). */}
-					<AlsoLike hereId={data.id} herePoint={data.center} />
+					{/* The three filmed neighbourhoods most like this one (phase469) —
+					    above Resources when the page has its cards; a page without
+					    them has no Resources either, so it sits above the reviews. */}
+					{!profile && <AlsoLike hereId={data.id} herePoint={data.center} />}
 
 					{/* Reviews, always at the foot, so the door to write one is always
 					    visible — an empty section beats a generated one (phase E). */}
