@@ -893,9 +893,9 @@ export function interleave<T>(
 	};
 
 	/*
-	 * An explore slot reaches for what the buyer has NOT shown a taste for: the
-	 * least-shown corner first, and among those a corner in a city they have
-	 * not reacted to and a price band away from the one they like (phase462).
+	 * An explore slot reaches for what the buyer has NOT shown a taste for: a
+	 * corner in a city they have not reacted to and the price band furthest
+	 * from the one they like, the least-shown such corner first (phase462).
 	 * Picking merely the least-shown corner's best item landed it next to the
 	 * taste — after one liked neighbourhood every "explore" home on production
 	 * sat in the same $80K band as the fits.
@@ -919,9 +919,13 @@ export function interleave<T>(
 		let key = Number.POSITIVE_INFINITY;
 		for (const r of left) {
 			if (thirdInARow(r)) continue;
-			// Shown-ness first, familiarity second; `left` is best-first, so the
-			// first item found at the lowest key is that corner's best.
-			const k = (shown.get(cornerOf(r)) ?? 0) * 4 + familiarity(r);
+			// Unfamiliar first, then least shown among the unfamiliar (capped, so
+			// a corner shown twice is not buried under a familiar one); `left` is
+			// best-first, so the first item found at the lowest key is that
+			// corner's best. Shown-ness first put a never-shown corner just
+			// beside the taste ahead of a far one shown once (phase462.1).
+			const k =
+				familiarity(r) * 3 + Math.min(2, shown.get(cornerOf(r)) ?? 0);
 			if (k < key) {
 				key = k;
 				pick = r;
