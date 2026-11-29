@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "co.percho.app",
-      "buildNumber": "22",
+      "buildNumber": "23",
       "usesAppleSignIn": true,
       "associatedDomains": ["applinks:www.percho.co"],
       "infoPlist": {
@@ -40,7 +40,13 @@
         {
           "photosPermission": "Percho opens your photos when you choose material for a Neighborhood Spotlight.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Percho records your voice once, so your Neighborhood Spotlights can be narrated in it."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Percho records your voice once, so your Neighborhood Spotlights can be narrated in it."
         }
       ],
       [

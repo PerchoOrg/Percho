@@ -104,3 +104,13 @@ export const FilmOptions = z
 export const PhotoDone = z.object({
   path: z.string().regex(/^agents\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/),
 });
+
+/**
+ * The agent's voice: a 10–30 s sample and the spoken consent statement, both
+ * 16-bit mono WAV from the phone, base64 (phase440). The caps keep the body
+ * under Vercel's 4.5 MB: 35 s at 24 kHz is 1.7 MB, 2.3 MB as base64.
+ */
+export const VoiceCreate = z.object({
+  sample: z.string().min(1000).max(2_400_000),
+  consent: z.string().min(1000).max(1_200_000),
+});
