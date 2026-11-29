@@ -235,7 +235,8 @@ export function problem(r: { status: number; error: string }): string {
 	if (r.status === 0)
 		return "Couldn’t reach Percho. Check your connection and try again.";
 	if (r.status === 401) return "Sign in again to continue.";
-	if (r.error.startsWith("Add ")) return r.error;
+	if (r.error.startsWith("Add ") || r.error.startsWith("At least "))
+		return r.error;
 	if (r.error === "too_many_items")
 		return "That’s more than one spotlight can hold. Pick fewer.";
 	return "Something went wrong. Please try again.";
