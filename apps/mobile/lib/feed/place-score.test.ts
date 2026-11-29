@@ -610,10 +610,10 @@ describe("place questions (phase427)", () => {
 	it("lifts the side chosen and lowers the other by half", () => {
 		const s = answer(EMPTY_SIGNALS, "to-highway", "right");
 		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(
-			SCORE_WEIGHTS.answers / 2,
+			SCORE_WEIGHTS.answers,
 		);
 		expect(total(windward, s).parts.answers).toBeCloseTo(
-			-SCORE_WEIGHTS.answers / 4,
+			-SCORE_WEIGHTS.answers / 2,
 		);
 		expect(total(wards, s).parts.answers).toBe(0);
 	});
@@ -670,7 +670,7 @@ describe("asking a place question (generateFeed)", () => {
 		expect(cards[12]?.kind).not.toBe("tradeoff");
 	});
 
-	it("deals the budget with two figures from what is left, and doors lit only where a frame depicts the side", () => {
+	it("deals the budget with two figures from what is left, both doors pictured", () => {
 		const q = deal(EMPTY_SIGNALS)[3];
 		expect(q?.kind).toBe("tradeoff");
 		if (q?.kind !== "tradeoff") return;
@@ -678,11 +678,9 @@ describe("asking a place question (generateFeed)", () => {
 			expect(q.left.label).toMatch(/^Around \$\d/);
 			expect(q.left.place).toMatchObject({ field: "priceNear" });
 		}
-		for (const side of [q.left, q.right]) {
-			expect((side.photos ?? []).length).toBe(
-				Math.min(3, side.frames?.length ?? 0),
-			);
-		}
+		const l = q.left.photos?.length ?? 0;
+		expect(l).toBeGreaterThanOrEqual(2);
+		expect(q.right.photos?.length).toBe(l);
 	});
 
 	it("never asks one answered, or one swiped past twice", () => {

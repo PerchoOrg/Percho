@@ -728,6 +728,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			support: "On the road in five",
 			icon: "car",
 			place: { field: "minutes", op: "lte", value: 8 },
+			frames: QUESTION_FRAMES.nearHighway,
 		},
 		right: {
 			label: "Tucked further back",
