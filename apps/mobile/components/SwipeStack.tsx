@@ -74,6 +74,8 @@ import {
 import Animated, {
 	type SharedValue,
 	useAnimatedStyle,
+	useDerivedValue,
+	useSharedValue,
 } from "react-native-reanimated";
 import { useSwipeCard } from "../hooks/use-swipe-card";
 import {
@@ -105,6 +107,14 @@ export interface PagerHandle {
 	 * must remove it from `items` there.
 	 */
 	dismiss: () => void;
+	/**
+	 * Where the deck is, as an index into `items`, live on the UI thread
+	 * (phase476): the front card's index while it rests, and a fraction between
+	 * two cards while a finger or a spring moves them — 3.4 is the fourth card
+	 * four tenths of the way to the fifth. What sits above the stack can follow
+	 * the cards with it instead of waiting for the turn to settle.
+	 */
+	position: SharedValue<number>;
 }
 
 /** What a face needs to animate with the drag. `tx` is live on the UI thread. */
@@ -443,6 +453,17 @@ export function SwipeStack<T>({
 	});
 
 	/**
+	 * `PagerHandle.position`: the front card's UI index less the drag, back in
+	 * `items`' own numbering. The cards are drawn from the same two values, so
+	 * this is exactly where they are, frame for frame — through the handoff
+	 * too, which moves `topAbs` by one as it puts the drag back to 0.
+	 */
+	const shiftNow = useSharedValue(0);
+	const position = useDerivedValue(
+		() => topAbs.value - shiftNow.value - tx.value / pitch,
+	);
+
+	/**
 	 * Keep the UI-thread cursor in step with React.
 	 *
 	 * For a page turn or a dismissal this is idempotent: the handoff worklet
@@ -454,7 +475,8 @@ export function SwipeStack<T>({
 	 */
 	useLayoutEffect(() => {
 		topAbs.value = activeIndex + shift;
-	}, [activeIndex, shift, topAbs]);
+		shiftNow.value = shift;
+	}, [activeIndex, shift, topAbs, shiftNow]);
 
 	/**
 	 * The caller's list has caught up with a dismissal: every card left has
@@ -494,6 +516,7 @@ export function SwipeStack<T>({
 	// caller keeps the handle in a ref.
 	useEffect(() => {
 		onPagerReady?.({
+			position,
 			page,
 			dismiss: () => {
 				const front = inFront.current;
@@ -503,7 +526,7 @@ export function SwipeStack<T>({
 				dismiss();
 			},
 		});
-	}, [onPagerReady, page, dismiss]);
+	}, [onPagerReady, page, dismiss, position]);
 
 	/**
 	 * The FIXED stage (owner spec 2026-08-15: 「页面骨架固定, card 可以不同

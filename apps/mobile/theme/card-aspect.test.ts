@@ -183,8 +183,9 @@ describe("the shipping lineup", () => {
 	it("gives the stage the card's own height and the room above the block", () => {
 		expect(FEED).toContain("height: page.cardHeight");
 		expect(FEED).toContain("paddingBottom: CARD_FOOT");
+		// The block is drawn through `FollowingBlock` since phase476.
 		expect(FEED.indexOf("<View style={styles.room} />")).toBeLessThan(
-			FEED.indexOf("<PlaceBlock"),
+			FEED.indexOf("<FollowingBlock"),
 		);
 		expect(FEED.indexOf("<View style={styles.foot} />")).toBeGreaterThan(
 			FEED.indexOf("styles.stackWrap,"),
