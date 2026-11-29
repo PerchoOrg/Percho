@@ -156,7 +156,9 @@ export default function SpotlightScreen() {
 	const long = film.community.name.length > LONG_NAME;
 	const addPhotos = () =>
 		router.push({ pathname: "/agent/new", params: { film: film.id } });
-	const heroHeight = Math.round((width - 40) * 0.62);
+	// The whole frame, as the feed card shows it (owner 2026-11-29: 「显示的video
+	// 应该和卡片一样大 或者等比列不然看不到全部」): films are 1080×1576.
+	const heroHeight = Math.round(((width - 40) * 1576) / 1080);
 
 	return (
 		<View style={[styles.screen, { paddingTop: insets.top + 4 }]}>
@@ -165,9 +167,12 @@ export default function SpotlightScreen() {
 					onPress={() => router.back()}
 					hitSlop={8}
 					accessibilityRole="button"
+					style={styles.barSide}
 				>
 					<Text style={styles.back}>‹ You</Text>
 				</Pressable>
+				<Text style={styles.barTitle}>{SPOTLIGHT.full}</Text>
+				<View style={styles.barSide} />
 			</View>
 			<ScrollView
 				contentContainerStyle={[
@@ -398,7 +403,19 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		paddingHorizontal: 32,
 	},
-	bar: { height: 40, justifyContent: "center", paddingHorizontal: 20 },
+	bar: {
+		height: 44,
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 20,
+	},
+	barSide: { minWidth: 64 },
+	barTitle: {
+		...textStyles.headline,
+		color: colors.ink,
+		flex: 1,
+		textAlign: "center",
+	},
 	back: { ...textStyles.headline, color: colors.accent },
 	body: { paddingHorizontal: 20 },
 	panel: {
@@ -501,6 +518,8 @@ const styles = StyleSheet.create({
 		borderRadius: 8,
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
 	},
 	dim: { opacity: 0.35 },
 	vid: {

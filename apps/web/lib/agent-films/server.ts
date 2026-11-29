@@ -152,14 +152,23 @@ export type FilmListItem = {
 };
 
 /** A photo the app may show for an hour. */
+/**
+ * Square thumbnails the app may show for an hour (phase441). Storage resizes
+ * on the way out: a 300 px square is ~17 KB where the upload is up to 1 MB —
+ * ten originals on a phone network left the Spotlight page's grid blank
+ * (owner 2026-11-29: 「底下还是没有显示照片和视频」).
+ */
 async function signedUrls(paths: readonly string[]): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  if (paths.length === 0) return out;
-  const { data } = await createServiceClient()
-    .storage.from('agent-uploads')
-    .createSignedUrls([...paths], 3600);
-  for (const d of data ?? []) if (d.path && d.signedUrl) out.set(d.path, d.signedUrl);
-  return out;
+  const bucket = createServiceClient().storage.from('agent-uploads');
+  const signed = await Promise.all(
+    paths.map(async (path) => {
+      const { data } = await bucket.createSignedUrl(path, 3600, {
+        transform: { width: 300, height: 300, resize: 'cover' },
+      });
+      return [path, data?.signedUrl] as const;
+    }),
+  );
+  return new Map(signed.flatMap(([path, url]) => (url ? [[path, url] as const] : [])));
 }
 
 /**

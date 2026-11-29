@@ -32,7 +32,11 @@ export function SpotlightPlayer({
 		);
 		return () => {
 			sub.remove();
-			player.pause();
+			// The player may already be released when the page closes; pausing
+			// it then throws ("Calling the 'pause' function has failed").
+			try {
+				player.pause();
+			} catch {}
 			letGo(player);
 		};
 	}, [player]);
