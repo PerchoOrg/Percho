@@ -47,7 +47,6 @@ import type { TourSegment } from '@/lib/feed/tour-segments';
 import { fetchVerticalVideos, streamManifestUrl } from '@/lib/feed/vertical-videos';
 import {
   type TypedClient,
-  createAnonClient,
   createUncachedAnonClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
@@ -198,7 +197,10 @@ const COLUMNS =
  * carries an id, a shared link carries a slug.
  */
 export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityDetailDTO | null> {
-  const supabase = createAnonClient();
+  // Uncached (phase436.1): through Next's fetch cache the row was pinned to its
+  // first read — St. Ives' city, corrected from Duluth to Johns Creek, still
+  // read Duluth here while its profile (read uncached below) had already moved.
+  const supabase = createUncachedAnonClient();
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
 
   const { data, error } = await supabase

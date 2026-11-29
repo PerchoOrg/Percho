@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-27",
+  "asOf": "2026-11-29",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -60,6 +60,11 @@
       "road": "GA-400",
       "minutes": 4.3,
       "miles": 2.2
+    },
+    "st-ives": {
+      "road": "GA-400",
+      "minutes": 15.8,
+      "miles": 8.2
     },
     "st-marlo": {
       "road": "I-85",
