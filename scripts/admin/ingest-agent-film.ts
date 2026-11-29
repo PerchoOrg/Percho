@@ -14,7 +14,11 @@
  * which is what the film's credit line reads. `--authors "A, B"` names other
  * authors instead, for material the agent did not take themself.
  *
- * Videos are not ingested yet — cutting moments from them is a later step.
+ * A video comes in the same way (phase457): its middle frame, from Stream's
+ * thumbnail service, is the row's image — what Tag & Filter and the
+ * narration read — and `poi_photos.footage` names the video. The plan gives
+ * such a shot the `footage` engine and the render worker cuts it from the
+ * video itself (`scripts/render-worker/footage.py`).
  *
  * Usage, from apps/web with .env.local sourced:
  *   pnpm tsx ../../scripts/admin/ingest-agent-film.ts <agent-film-id> [--authors "A, B"] [--source-note "..."]
@@ -110,7 +114,9 @@ async function main() {
 
   const { data: media, error: mErr } = await sb
     .from('agent_film_media')
-    .select('id, kind, status, storage_path, rights_confirmed_at, taken_at, lat, lng, in_community')
+    .select(
+      'id, kind, status, storage_path, cf_video_id, duration_s, rights_confirmed_at, taken_at, lat, lng, in_community',
+    )
     .eq('film_id', film.id)
     .in('status', ['uploaded', 'ready'])
     .order('created_at');
@@ -119,15 +125,32 @@ async function main() {
   let added = 0;
   let skipped = 0;
   for (const m of media ?? []) {
-    if (m.kind !== 'photo' || !m.storage_path) {
+    const video = m.kind === 'video' && m.cf_video_id && m.duration_s;
+    if (!video && (m.kind !== 'photo' || !m.storage_path)) {
       skipped += 1;
       continue;
     }
-    const { data: blob, error: dErr } = await sb.storage
-      .from('agent-uploads')
-      .download(m.storage_path);
-    if (dErr || !blob) throw new Error(`Download failed for ${m.storage_path}: ${dErr?.message}`);
-    const bytes = Buffer.from(await blob.arrayBuffer());
+    let bytes: Buffer;
+    if (video) {
+      // The middle frame, at the canvas's height — the still that stands for
+      // the video wherever a photo is read.
+      const mid = Math.max(0.5, Number(m.duration_s) / 2).toFixed(1);
+      const res = await fetch(
+        `https://videodelivery.net/${m.cf_video_id}/thumbnails/thumbnail.jpg?time=${mid}s&height=1600`,
+      );
+      if (!res.ok) {
+        console.warn(`  ! ${m.id}: no frame from video ${m.cf_video_id} (${res.status}), skipped`);
+        skipped += 1;
+        continue;
+      }
+      bytes = Buffer.from(await res.arrayBuffer());
+    } else {
+      const { data: blob, error: dErr } = await sb.storage
+        .from('agent-uploads')
+        .download(m.storage_path as string);
+      if (dErr || !blob) throw new Error(`Download failed for ${m.storage_path}: ${dErr?.message}`);
+      bytes = Buffer.from(await blob.arrayBuffer());
+    }
     const contentHash = createHash('sha256').update(bytes).digest('hex');
 
     const { data: existing } = await sb
@@ -147,7 +170,9 @@ async function main() {
       console.warn(`  ! ${m.id}: unreadable image, skipped`);
       continue;
     }
-    const ext = m.storage_path.slice(m.storage_path.lastIndexOf('.')) || '.jpg';
+    const ext = video
+      ? '.jpg'
+      : (m.storage_path as string).slice((m.storage_path as string).lastIndexOf('.')) || '.jpg';
     const storagePath = `poi/${poi.id}/${contentHash.slice(0, 32)}${ext}`;
     const { error: upErr } = await sb.storage.from(PHOTO_BUCKET).upload(storagePath, bytes, {
       contentType: ext === '.png' ? 'image/png' : 'image/jpeg',
@@ -178,6 +203,9 @@ async function main() {
         },
         status: 'pending',
         enhanced_status: 'queued',
+        ...(video
+          ? { footage: { cf_video_id: m.cf_video_id, duration_s: Number(m.duration_s) } }
+          : {}),
       })
       .select('id')
       .single();
@@ -187,7 +215,7 @@ async function main() {
   }
 
   console.log(
-    `  ${community.name}: ${added} photo(s) added, ${skipped} skipped (already in, or video)`,
+    `  ${community.name}: ${added} item(s) added, ${skipped} skipped (already in, or unreadable)`,
   );
   console.log('Queued for enhancement; then run the tour with --steps tag (and the rest).');
 }

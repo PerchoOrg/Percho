@@ -2938,6 +2938,7 @@ export type Database = {
           enhanced_path: string | null
           enhanced_preset: string | null
           enhanced_status: string
+          footage: Json | null
           google_photo_name: string | null
           height_px: number | null
           id: string
@@ -2974,6 +2975,7 @@ export type Database = {
           enhanced_path?: string | null
           enhanced_preset?: string | null
           enhanced_status?: string
+          footage?: Json | null
           google_photo_name?: string | null
           height_px?: number | null
           id?: string
@@ -3010,6 +3012,7 @@ export type Database = {
           enhanced_path?: string | null
           enhanced_preset?: string | null
           enhanced_status?: string
+          footage?: Json | null
           google_photo_name?: string | null
           height_px?: number | null
           id?: string

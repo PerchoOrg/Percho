@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 14:10 UTC — phase457: an agent's video plays as itself in their Spotlight's film
+
+**Objective**: owner: 「加视频支持」 — agents could upload video since phase426, but `ingest-agent-film.ts` skipped it and the film was photos only.
+**Actions**: migration `20261129120000_agent_footage.sql` — `poi_photos.footage` jsonb (`{cf_video_id, duration_s}`), `photo_clips.engine` may be `footage`. `ingest-agent-film.ts` — a video comes in as a `poi_photos` row whose image is its middle frame (Stream thumbnail, 1600 high), so Tag & Filter and the narration read it like a photo, with `footage` naming the video. `plan.ts` — after `computeFinalShots`, `asFootage` (shots.ts, tested) turns those shots into engine `footage`: no move, no prompt, never AI, the planned length + 0.5 s, at most 4.5 s and never past the video less a second. `generate.ts` — a bulk Ken Burns / DepthFlow override leaves footage shots alone. Worker: `scripts/render-worker/footage.py` (tested on a synthetic clip) — the MP4 through Stream's downloads API, the steadiest window (least mean frame-to-frame change at 6 fps, half a second clear of each end), cut to the 1080×1576 canvas by cover-crop, 30 fps, no audio; `claim_photo_clip` takes `footage` rows and `process_photo_clip` uploads `clips/<photo>-footage.mp4` to `clip-renders`. The assembly needed nothing: it already takes any ready clip of a shot's photo.
+**Decisions**: one shot per video for now; a long video could give several. No face check on footage yet — the agent-photo rule (use unless something is seriously wrong) covers it until it matters. No stabilisation — the steadiest window instead.
+
 ## 2026-11-29 13:30 UTC — phase456: New spotlight is a viewfinder (owner's pick "B")
 
 **Objective**: owner: 「new spotlight页面也太丑哦」 → `/demos/spotlight-new-v1` (phase455, `aacabc18`): A two cards, B a viewfinder, C two picture cards → 「b」.
