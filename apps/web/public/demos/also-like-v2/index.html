@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<base href="/demos/also-like-v2/">
+<title>Percho — Explore 页加 You may also like（照现在的页面）</title>
+<style>
+:root{--green:#0E6B57;--ui:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;--serif:ui-serif,"New York",Georgia,"Songti SC",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 14px 80px}
+header,section{max-width:1000px;margin:0 auto}
+h1{font:600 25px/1.3 var(--serif);color:var(--green);margin-bottom:10px}
+h2{font:600 19px/1.35 var(--ui);margin:0 0 6px}
+p,li{font:400 15px/1.7 var(--ui);color:#5A4E40} p{margin:6px 0;max-width:800px} b{color:#2B2116}
+ul{margin:6px 0 6px 22px;max-width:800px} section{margin-top:36px}
+.phones{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;margin-top:18px}
+.colw{width:330px}
+.cap{font:400 13px/1.55 var(--ui);color:#5A4E40;margin-top:10px} .cap b{color:#2B2116}
+/* the phone shows a 428-pt page at 330 px */
+.phone{width:330px;height:714px;border-radius:40px;overflow:hidden;background:#F4F1EA;box-shadow:0 3px 10px rgba(32,28,22,.06),0 16px 38px rgba(32,28,22,.16)}
+.scroll{width:330px;height:714px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.page{width:428px;zoom:.771;background:#F4F1EA}
+.page img{display:block;width:428px}
+.same{margin:6px 18px 12px;padding:12px;border:1.5px dashed #C9BFAE;border-radius:16px;font:400 13px var(--ui);color:#8A7D6B;text-align:center}
+/* the new card, drawn to the page's own card */
+.card{margin:0 18px 12px;background:#fff;border-radius:18px;padding:15px 16px 12px;box-shadow:0 0 0 1px rgba(0,0,0,.035);outline:2.5px dashed #C86B3C;outline-offset:3px}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 11.5px var(--ui);letter-spacing:2px;color:#7B6A55;margin-bottom:11px}
+.chev{font:400 19px/1 var(--ui);color:#9A8F80;letter-spacing:0}
+.cols{display:flex;gap:10px} .col{flex:1;min-width:0}
+.col .ph{height:132px;border-radius:12px;background:#ccc center/cover}
+.col b{display:block;font:600 14px/1.25 var(--ui);color:#181B18;margin-top:7px}
+.col span{display:block;font:400 12px/1.35 var(--ui);color:#7B6A55;margin-top:2px}
+.r{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #EEE8DE}
+.r:first-of-type{border-top:0;padding-top:2px}
+.r .th{width:58px;height:58px;border-radius:10px;background:#ccc center/cover;flex:none}
+.r .t{flex:1;min-width:0}
+.r b{display:block;font:500 16px/1.25 var(--ui);color:#181B18}
+.r span{display:block;font:400 13px/1.35 var(--ui);color:#7B6A55;margin-top:2px}
+.r .v{font:600 16px var(--ui);color:#181B18}
+.end{height:34px}
+</style></head><body>
+<header>
+<h1>Explore 页加 “You may also like” — 照现在的页面</h1>
+<p>上一版是我凭印象画的，不对。这一版的底图是<b>你 11 月 27 日从手机上截的 Windward Explore 页</b>（真机截图），只在页面最下面加了一张新卡片（<b>橙色虚线框</b>），样式照着页面上现有的卡片画。手机里可以上下滑，打开时已经滑到最下面。</p>
+<p>推荐的三个地方和后面那句原因，是用今天的真实数据算的。</p>
+</header>
+<section>
+<div class="phones">
+ <div class="colw"><div class="phone"><div class="scroll" id="pb"><div class="page">
+<img src="top.jpg"><img src="mid.jpg">
+<div class="same">Dues 和它下面的内容和现在一样</div>
+<div class="card"><div class="lab">YOU MAY ALSO LIKE<span class="chev">›</span></div><div class="r"><div class="th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windermere.jpg')"></div><div class="t"><b>Windermere</b><span>Cumming · Similar price · also quiet, walkable</span></div><div class="v">$810K</div></div><div class="r"><div class="th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/wild-timber.jpg')"></div><div class="t"><b>Wild Timber</b><span>Sugar Hill · Similar price · also quiet</span></div><div class="v">$850K</div></div><div class="r"><div class="th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/medlock-bridge.jpg')"></div><div class="t"><b>Medlock Bridge</b><span>Johns Creek · 5 mi away · Similar price</span></div><div class="v">$890K</div></div></div>
+<div class="end"></div>
+</div></div></div>
+  <p class="cap"><b>B　一行一个地方（推荐）</b>：和上面 Convenience 卡片一样的排法。左边小图，中间名字和一句为什么像，右边价格。点一行进那个地方的 Explore；点右上角 › 看全部五个。</p></div>
+ <div class="colw"><div class="phone"><div class="scroll" id="pa"><div class="page">
+<img src="top.jpg"><img src="mid.jpg">
+<div class="same">Dues 和它下面的内容和现在一样</div>
+<div class="card"><div class="lab">YOU MAY ALSO LIKE<span class="chev">›</span></div><div class="cols"><div class="col"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windermere.jpg')"></div><b>Windermere</b><span>Similar price · also quiet, walkable</span></div><div class="col"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/wild-timber.jpg')"></div><b>Wild Timber</b><span>Similar price · also quiet</span></div><div class="col"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/medlock-bridge.jpg')"></div><b>Medlock Bridge</b><span>5 mi away · Similar price</span></div></div></div>
+<div class="end"></div>
+</div></div></div>
+  <p class="cap"><b>A　三张图并排</b>：图更大、更像在推荐，但一行字放不下城市和价格，原因只能挤成两行小字。</p></div>
+</div>
+</section>
+<section>
+<h2>推荐的地方怎么挑、原因怎么说</h2>
+<ul>
+<li>先看<b>和这个地方像不像</b>：价位、特点（安静、能走路、有步道、新盘……）、离得近不近；再用你喜欢过的地方微调顺序。</li>
+<li>原因只用大白话，最多三段，比如 “5 mi away · Similar price · also quiet”。如果是因为你喜欢过某个地方，写 “You liked Windermere”。</li>
+<li>不放你点过不喜欢的地方，也不放这个地方自己。城市的 Explore 页同样放一张，放和你口味最像的三个社区。</li>
+</ul>
+</section>
+<section><h2>需要你回</h2><p>回 <b>A</b> 或 <b>B</b>（我推荐 B）。说法要改的，直接说改成什么。</p></section>
+<script>for (const id of ['pa','pb']) { const el=document.getElementById(id); const go=()=>{el.scrollTop=el.scrollHeight}; addEventListener('load',go); setTimeout(go,300); }</script>
+</body></html>
