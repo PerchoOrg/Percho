@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spotlight 页面重新设计</title>
+<style>
+:root{
+  --ink:#2B2116;--ink2:#76634B;--ink3:#9D8562;--bg:#F7F5F0;--surface:#fff;--surface2:#F3EDE4;--border:#EADFD0;
+  --accent:#0E6B57;--cta:#2B2116;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Songti SC", serif;
+  --ui: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 14px 80px}
+section,.nav{max-width:1000px;margin:0 auto}
+h1{font:600 26px/1.25 var(--serif);color:var(--accent);margin-bottom:8px}
+h2{font:600 20px/1.3 var(--ui);margin:0 0 6px}
+p,li{font:400 15px/1.65 var(--ui);color:#5A4E40}
+p{margin:6px 0;max-width:820px}
+b{color:#2B2116}
+section{margin-top:46px}
+ol{margin:4px 0 4px 22px;max-width:820px}
+.note{background:rgba(255,255,255,.55);border-radius:14px;padding:12px 18px;margin-top:14px;max-width:860px}
+.phones{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;margin-top:18px}
+.cap{width:270px;font:400 13px/1.5 var(--ui);color:#5A4E40;margin-top:9px}
+.cap b{color:#2B2116}
+
+.phone{width:270px;height:585px;border-radius:32px;background:var(--bg);overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(32,28,22,.06),0 16px 38px rgba(32,28,22,.16);display:flex;flex-direction:column;flex:none}
+.status{height:30px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:600 11px var(--ui);color:var(--ink)}
+.bar{height:36px;flex:none;display:flex;align-items:center;padding:0 16px;font:500 13.5px var(--ui);color:var(--accent)}
+.pg{flex:1;padding:4px 16px 14px;overflow:hidden;display:flex;flex-direction:column}
+.pg h5{font:700 24px/1.15 var(--serif);color:var(--ink)}
+.head{font:600 10.5px var(--ui);letter-spacing:1.1px;color:var(--ink2);margin:16px 0 7px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 12px}
+.newrow{height:44px;display:flex;align-items:center;font:600 14px var(--ui);color:var(--accent)}
+.row{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--border)}
+.th{flex:none;width:44px;height:58px;border-radius:8px;background:#20262A center/cover}
+.nm{flex:1;min-width:0;font:600 14px var(--ui);color:var(--ink)}
+.chev{color:var(--ink3);font-size:20px}
+.pill{display:inline-block;height:21px;padding:0 9px;border-radius:11px;font:600 11px/21px var(--ui);white-space:nowrap}
+.p-draft{background:var(--surface2);color:var(--ink2)}
+.p-making{background:#F6E7D6;color:#96551A}
+.p-live{background:#E2EDE7;color:#0E5C48}
+.p-fix{background:#F8E3DE;color:#B3402A}
+.dim{opacity:.35}
+.tabs{height:52px;flex:none;border-top:1px solid rgba(0,0,0,.07);display:flex;justify-content:space-around;padding-top:8px;font:500 9px/1.5 var(--ui);color:#8A8478;text-align:center}
+.tabs b{color:var(--accent);font-weight:600}
+.yrow{display:flex;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:11px 12px;font:400 13.5px var(--ui);color:var(--ink);margin-top:0}
+
+.film{position:relative;height:200px;border-radius:16px;background:#20262A center/cover;flex:none;margin-top:6px}
+.film::after{content:"▶";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:22px;background:rgba(14,13,11,.5);color:#fff;font:400 16px/44px var(--ui);text-align:center;padding-left:3px}
+.wait{height:200px;border-radius:16px;background:var(--surface2);flex:none;margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 22px}
+.wait b{font:600 15px var(--ui);color:var(--ink)}
+.wait span{font:400 12.5px/1.45 var(--ui);color:var(--ink2)}
+.ttl{display:flex;align-items:center;gap:8px;margin-top:12px}
+.ttl h6{flex:1;min-width:0;font:700 20px/1.15 var(--serif);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line{font:400 12.5px var(--ui);color:var(--ink2);margin-top:4px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:40px;border-radius:14px;background:var(--cta);color:#fff;font:600 13.5px/40px var(--ui);text-align:center}
+.btn.g{background:var(--surface2);color:var(--ink)}
+.btn.off{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.grid div{aspect-ratio:1;border-radius:6px;background:#20262A center/cover;position:relative}
+.grid u{position:absolute;right:3px;bottom:3px;text-decoration:none;font:600 8.5px var(--ui);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.grid .add{background:var(--surface2);color:var(--ink2);font:400 22px var(--ui);display:flex;align-items:center;justify-content:center}
+
+table{border-collapse:collapse;margin-top:12px;max-width:820px}
+td{padding:7px 12px 7px 0;font:400 14px/1.5 var(--ui);color:#5A4E40;vertical-align:top}
+td:first-child{white-space:nowrap}
+.ask{background:rgba(255,255,255,.62);border-radius:14px;padding:14px 20px;margin-top:12px;max-width:860px}
+.ask li{margin:7px 0}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>Spotlight 页面重新设计</h1>
+  <p>按你说的四点改:<b>MY SPOTLIGHTS 下面不再出现 Percho type</b>;<b>列表只显示状态</b>,不写说明文字;<b>点进去先看到片子</b>,照片视频一定显示,已经做好的不会再出现 "Make my spotlight";<b>按钮只留两个,名字直白</b>。</p>
+  <p>画面里的图取自 St. Ives 的新片子。</p>
+</div>
+
+<section>
+  <h2>一、四个状态</h2>
+  <p>每个 Spotlight 任何时候只处在其中一个,列表上和详情页上用同一个颜色标签:</p>
+  <table>
+    <tr><td><span class="pill p-draft">Draft</span></td><td><b>草稿</b>:素材还没交上来,可以继续加。</td></tr>
+    <tr><td><span class="pill p-making">In production</span></td><td><b>制作中</b>:已经交了,我们在做片、在审看。</td></tr>
+    <tr><td><span class="pill p-live">Live</span></td><td><b>已上线</b>:买家在 app 里能看到,可以分享。</td></tr>
+    <tr><td><span class="pill p-fix">Needs changes</span></td><td><b>需要修改</b>:我们没法发布,写一句原因,比如"Add a photo taken inside the neighborhood"。</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>二、You 页</h2>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="pg">
+          <h5>You</h5>
+          <div class="head">MY SPOTLIGHTS</div>
+          <div class="card">
+            <div class="newrow">＋ New spotlight</div>
+            <div class="row"><div class="th" data-t="7"></div><div class="nm">St. Ives Country Club</div><span class="pill p-live">Live</span><span class="chev">›</span></div>
+            <div class="row"><div class="th" data-t="40"></div><div class="nm">Laurel Springs</div><span class="pill p-making">In production</span><span class="chev">›</span></div>
+            <div class="row"><div class="th" data-t="22"></div><div class="nm">Brookstone</div><span class="pill p-draft">Draft</span><span class="chev">›</span></div>
+          </div>
+          <div class="head">RECENT</div>
+          <div class="yrow">…</div>
+        </div>
+        <div class="tabs"><span>▶<br>Feed</span><span>⌕<br>Search</span><span>♡<br>Saved</span><b>☰<br>You</b></div>
+      </div>
+      <div class="cap"><b>agent 的 You 页</b>。每行只有图、名字、状态。下面直接接原来的 Recent 等,<b>不再有 YOUR PERCHO TYPE 那张深色卡</b>。</div>
+    </div>
+  </div>
+  <div class="note"><p>普通买家的 You 页不变,Percho type 照常显示。只有开通了 agent 的账号去掉它。</p></div>
+</section>
+
+<section>
+  <h2>三、点进一个 Spotlight</h2>
+  <p>结构都一样:最上面是片子(还没做好时是一块说明),下面是名字和状态,再下面是两个按钮,最后是你传的照片和视频。</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar">‹ You</div>
+        <div class="pg">
+          <div class="film" data-t="14"></div>
+          <div class="ttl"><h6>St. Ives Country Club</h6><span class="pill p-live">Live</span></div>
+          <div class="btns"><div class="btn">Share</div><div class="btn g">Add photos</div></div>
+          <div class="head">YOUR PHOTOS & VIDEOS · 10</div>
+          <div class="grid"><div data-t="1"></div><div data-t="3"></div><div data-t="5"></div><div data-t="7"></div><div data-t="9"></div><div data-t="11"></div><div data-t="13"></div><div data-t="15"></div></div>
+        </div>
+      </div>
+      <div class="cap"><b>已上线</b>:点片子就播放。主按钮是分享。</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar">‹ You</div>
+        <div class="pg">
+          <div class="wait"><b>We're making your film</b><span>We'll let you know when it's live.</span></div>
+          <div class="ttl"><h6>Laurel Springs</h6><span class="pill p-making">In production</span></div>
+          <div class="btns"><div class="btn g">Add photos</div></div>
+          <div class="head">YOUR PHOTOS & VIDEOS · 8</div>
+          <div class="grid"><div data-t="40"></div><div data-t="45"></div><div data-t="50"></div><div data-t="55"></div><div data-t="60"></div><div data-t="65"></div><div data-t="70"></div><div data-t="35"></div></div>
+        </div>
+      </div>
+      <div class="cap"><b>制作中</b>:还能补照片,补的会用进片子里。</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar">‹ You</div>
+        <div class="pg">
+          <div class="wait"><b>3 more to go</b><span>Add at least 5 photos or videos, one from inside the neighborhood.</span></div>
+          <div class="ttl"><h6>Brookstone</h6><span class="pill p-draft">Draft</span></div>
+          <div class="btns"><div class="btn g">Add photos</div><div class="btn off">Make film</div></div>
+          <div class="head">YOUR PHOTOS & VIDEOS · 2</div>
+          <div class="grid"><div data-t="22"></div><div data-t="27"></div><div class="add">＋</div></div>
+        </div>
+      </div>
+      <div class="cap"><b>草稿</b>:够 5 件之前 Make film 是灰的,上面写还差几件。</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar">‹ You</div>
+        <div class="pg">
+          <div class="wait"><b>Needs changes</b><span>Add a photo taken inside the neighborhood — the entrance, the pool or a street.</span></div>
+          <div class="ttl"><h6>Vinings Glen</h6><span class="pill p-fix">Needs changes</span></div>
+          <div class="btns"><div class="btn">Add photos</div></div>
+          <div class="head">YOUR PHOTOS & VIDEOS · 6</div>
+          <div class="grid"><div data-t="27"></div><div data-t="31"></div><div data-t="45"></div><div data-t="50"></div><div data-t="60"></div><div data-t="65"></div></div>
+        </div>
+      </div>
+      <div class="cap"><b>需要修改</b>:原因写在最上面,唯一的按钮就是去补。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>四、去掉的东西</h2>
+  <ol>
+    <li>列表上每行下面那句说明(比如 "Percho is making it — usually within a day")。</li>
+    <li>详情页的四步进度表(Your material / Percho makes the film / Percho watches it / Live in the app)。</li>
+    <li>按钮改名:"Add photos and videos" → <b>Add photos</b>;"Make my spotlight" → <b>Make film</b>;上线后多一个 <b>Share</b>。</li>
+    <li>素材格子里 "Inside" 之类的小字去掉,只显示图和视频时长。</li>
+  </ol>
+  <div class="note"><p><b>为什么你看到"已经有成品还让做片"</b>:St. Ives 的片子是我在后台做的,但你这个 Spotlight 在数据里还是"已提交",没有和片子连上,所以详情页不知道有片。按这版设计,片子一做好就连上,状态变 In production 或 Live,详情页直接放片子。照片没显示的原因我会在做的时候一起查。</p></div>
+</section>
+
+<section>
+  <h2>需要你定</h2>
+  <div class="ask">
+    <ol>
+      <li>四个状态和名字:Draft / In production / Live / Needs changes。</li>
+      <li>agent 账号的 You 页去掉 Percho type。</li>
+      <li>详情页:片子在上,两个按钮,素材在下。</li>
+    </ol>
+    <p>回"按这个做",或者告诉我改哪里。</p>
+  </div>
+</section>
+
+<script>
+const UID = '2f128f9415e28dea3484a48ad0ab94ec';
+for (const el of document.querySelectorAll('[data-t]'))
+  el.style.backgroundImage = `url(https://videodelivery.net/${UID}/thumbnails/thumbnail.jpg?time=${el.dataset.t}s&height=${el.classList.contains('film') ? 600 : 240})`;
+</script>
+</body>
+</html>

@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 01:00 UTC — phase437: Spotlight screens redesigned (demo only)
+
+**Objective**: owner on the phone: 「my spotlights 里不要有percho type / you里不要写percho making it那些字 就显示状态 设计几个状态 / 点开的draft页面很奇怪 已经有成品了 也没显示照片和视频 还说 make spoylisght啥的 / 有几个选项也不知道啥意思 简单一点 / 再设计一下」.
+**Actions**: `apps/web/public/demos/spotlight-screens-v5/` → `https://www.percho.co/demos/spotlight-screens-v5` (Chinese, noindex, stills from St. Ives' new film). Four states, one coloured label each, list and page alike: Draft · In production · Live · Needs changes. You tab for an agent: MY SPOTLIGHTS rows are picture + name + label only; the YOUR PERCHO TYPE card is not shown on an agent's You tab. A Spotlight's page: the film on top (a panel saying what is missing / that it is being made when there is none), name + label, at most two buttons (Live: Share · Add photos; In production: Add photos; Draft: Add photos · Make film, greyed until five; Needs changes: Add photos), then the photos and videos. Removed: the per-row detail lines, the four-step panel, "Inside" captions; "Add photos and videos" → Add photos, "Make my spotlight" → Make film.
+**Why "already made, still asks to make it"**: St. Ives' film was cut by hand and never linked to `agent_films` `23116ba5` (status `submitted`, `assembly_id` null), so the page did not know a film existed. The build will link a cut to its Spotlight and move the status. Why his photos did not show on the page is not yet known — to check in the build.
+**Next steps**: owner answers the three points on the page; then build.
+
 ## 2026-11-29 00:30 UTC — phase436: St. Ives again — all of the agent's photos, and the card and Explore page to the standard of the other twenty
 
 **Objective**: owner on the phase435 cut: 「那几张游泳的可以用 会所室内的也用 用户自上传的除非严重有问题都用 然后我们后台帮他补完整个视频」; the card read "Duluth home" at $430K (「看着很强豪华只有43万？」); Explore had no Safety and one link (「resources链接也没有不全无只有一个nextdoor」); 「重新来」.
