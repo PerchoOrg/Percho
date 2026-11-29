@@ -133,10 +133,6 @@ export default function SpotlightScreen() {
 			);
 			return;
 		}
-		if (r.kind === "no_permission") {
-			Alert.alert("Photos", "Percho needs access to your photos to add them.");
-			return;
-		}
 		if (r.kind === "cancelled" || r.items.length === 0) return;
 		const total = r.items.length;
 		setAdding({ done: 0, total });

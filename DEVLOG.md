@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 09:30 UTC — phase447: the DEBUG box is gone; refusing photo access no longer stops a Spotlight
+
+**Objective**: owner: 「去掉debug的界面」, and — same message — how to place a Spotlight whose photos have no location, or whose agent refused access, when a typed name alone gives no extent (answered in chat as a proposal; nothing built for it yet).
+**Actions**: `lib/agent/device.ts` — the per-item debug lines and `debug` on `Picked` are gone, with the `__DEV__` warnings; `takenOf` returns just the place. A refused library permission is no longer `no_permission`: the system picker needs none, so the photos still come, located only by their own GPS (`takenFromExif`), and the Where step asks for the name. `app/agent/new.tsx` — the DEBUG box, the "Percho needs access…" error and its Open Settings link removed; `app/agent/[id].tsx`'s + tile lost the same branch.
+**Learnings**: 22,731 of 22,732 communities carry a boundary (Nextdoor or county ArcGIS) — a name that matches one is fully placed. The open case is only a place Percho does not have: today it is a name and one pin (`communities.lat/lng`, `boundary` null), and `in_community` is 400 m around that pin.
+
 ## 2026-11-29 09:10 UTC — phase446: photos are added from the grid's + tile; "Make a new version" under them
 
 **Objective**: owner: 「照片这一块直接在当前页面照片后加一个加号 然后下面再加一个button 说create a new spotlight啥的 如果没有新的照片 就说已经都加进去了啥的 你设计设计 不要单独的tab」 — answering phase445's open question (adding photos to a live Spotlight did nothing until a hand re-cut).
