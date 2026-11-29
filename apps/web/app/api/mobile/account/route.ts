@@ -11,8 +11,9 @@
  * both validates the signature/expiry and names the ONLY user this call may
  * delete, so there is nothing else to check.
  *
- * The user's saves go with the row — `saved_listings.user_id` /
- * `saved_communities.user_id` reference `auth.users on delete cascade`.
+ * The user's saves and their feed taste go with the row —
+ * `saved_listings.user_id`, `saved_communities.user_id` and
+ * `buyer_tastes.user_id` reference `auth.users on delete cascade`.
  */
 
 import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
