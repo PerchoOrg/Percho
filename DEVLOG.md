@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 12:00 UTC — phase452: Spotlight on/off and delete as the page's own buttons; Laurel Springs test material
+
+**Objective**: owner: 「这个管理按钮不是很明显 并且button不像是app自己的 重新做一下 / 再给我找一个没做过的社区照片做测试」.
+**Actions**: `app/agent/[id].tsx` — the ••• and the system action sheet (phase451) are gone. Live: Share and a grey **Deactivate** side by side, the page's own button pair; Off: **Activate** in Share's place; every state: red **Delete spotlight** at the foot of the page (still the system confirm, the same as the You tab's Delete account). Test material at `apps/web/public/demos/spotlight-test-laurel-springs/` (→ percho.co/demos/spotlight-test-laurel-springs): Laurel Springs, Suwanee (`55647424`, county outline, no film). Places API: 4 + 1 text searches, 19 photos (~$0.25); 9 chosen without faces in front. Set A: 4 photos with GPS at the golf club ± 60 m + an 8 s clip (QuickTime ISO6709, same tags as the St. Ives clip) — all five `match_community` → Laurel Springs, Suwanee, by boundary. Set B: 5 photos with no location, for the name + pin + size step — "Laurel Springs" → Google "Laurel Springs Golf Club" → `scoreArea` 0.96 → Laurel Springs (not the three of that name in Marietta / Smyrna).
+**Learnings**: Hamilton Mill (Dacula) was tried first and dropped — its county plats split it into sections, and its golf club, amenity centre and tennis centre each match a different section row ("Millwater Crossing II at Hamilton Mill", "Hamiltom Mill South Amenity", "Villages at Hamilton Mill"), never the "Hamilton Mill" row. A master-planned community filed in sections will place an agent's photos on a section name; worth a parent/section fold in the matcher before real agents arrive.
+
 ## 2026-11-29 11:30 UTC — phase451: an agent can deactivate, activate and delete a Spotlight
 
 **Objective**: owner: 「状态管理 可以activate deactivate delete...」.

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="/demos/spotlight-test-laurel-springs/">
+<title>Spotlight 测试素材 · Laurel Springs</title>
+<style>
+body{margin:0;padding:20px 16px 60px;background:#F7F5F0;font:15px/1.6 -apple-system,"PingFang SC",sans-serif;color:#2B2116}
+h1{font:600 22px/1.3 ui-serif,Georgia,"Songti SC",serif;color:#0E6B57;margin:0 0 8px}
+p{margin:6px 0;color:#5A4E40}
+b{color:#2B2116}
+.zip{display:block;margin:16px 0 22px;padding:14px;border-radius:14px;background:#2B2116;color:#fff;text-align:center;font-weight:600;text-decoration:none}
+h2{font:600 15px -apple-system,sans-serif;margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid a{display:block;text-decoration:none;color:#5A4E40;font-size:11px;line-height:1.3}
+.grid img,.grid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#E8E2D8;display:block;margin-bottom:4px}
+.note{background:#fff;border-radius:14px;padding:12px 14px;margin-top:18px;font-size:14px}
+.credit{font-size:12px;color:#9D8562;margin-top:22px}
+</style>
+</head>
+<body>
+<h1>测试素材 · Laurel Springs</h1>
+<p>Suwanee（Forsyth 县）的一个高尔夫社区，<b>Percho 还没有它的影片</b>。照片来自 Google 地图上这个社区的照片。</p>
+
+<a class="zip" href="laurel-springs-test.zip" download>一次下载全部（zip，7.5 MB）</a>
+<p>下载后在「文件」app 里点开 zip 解压，进文件夹，右上角「选择」→ 全选 → 分享 →「存储 N 个项目」。</p>
+
+<h2>A 组 · 带拍摄地点（4 张照片 + 1 段视频）</h2>
+<div class="grid">
+  <a href="LaurelSprings-01-hole-aerial.jpg"><img src="LaurelSprings-01-hole-aerial.jpg" alt="">球洞航拍</a>
+  <a href="LaurelSprings-02-cart-path.jpg"><img src="LaurelSprings-02-cart-path.jpg" alt="">球车道</a>
+  <a href="LaurelSprings-03-pond-fairway.jpg"><img src="LaurelSprings-03-pond-fairway.jpg" alt="">湖边球道</a>
+  <a href="LaurelSprings-04-homes-on-course.jpg"><img src="LaurelSprings-04-homes-on-course.jpg" alt="">球场边的房子</a>
+  <a href="LaurelSprings-05-course-video.mov"><video src="LaurelSprings-05-course-video.mov#t=0.5" muted playsinline preload="metadata"></video>视频 8 秒</a>
+</div>
+
+<h2>B 组 · 没有拍摄地点（5 张）</h2>
+<div class="grid">
+  <a href="NoLocation-LaurelSprings-clubhouse.jpg"><img src="NoLocation-LaurelSprings-clubhouse.jpg" alt="">会所</a>
+  <a href="NoLocation-LaurelSprings-aerial-sunset.jpg"><img src="NoLocation-LaurelSprings-aerial-sunset.jpg" alt="">日落航拍</a>
+  <a href="NoLocation-LaurelSprings-dining-room.jpg"><img src="NoLocation-LaurelSprings-dining-room.jpg" alt="">会所餐厅</a>
+  <a href="NoLocation-LaurelSprings-fall-fairway.jpg"><img src="NoLocation-LaurelSprings-fall-fairway.jpg" alt="">秋天的球道</a>
+  <a href="NoLocation-LaurelSprings-pool.jpg"><img src="NoLocation-LaurelSprings-pool.jpg" alt="">泳池</a>
+</div>
+
+<div class="note">
+  <p><b>怎么测</b></p>
+  <p>1. <b>New spotlight</b>，只选 A 组 5 件：app 应该直接认出 <b>Laurel Springs</b>，并说它还没有影片。</p>
+  <p>2. 再新建一个，只选 B 组 5 张：app 会问你怎么称呼这个社区。打 "Laurel Springs"，地图会跳过去；选一个大小，点 Continue，应该问 "Is this it? Laurel Springs"。附近还有 Marietta、Smyrna 的同名社区，不该选到它们。</p>
+  <p>3. 也可以在第 2 步打一个不存在的名字、在地图上随便放个点，看它按新地方加进去。</p>
+  <p>只用于测试。这些是别人上传到 Google 的照片，不能用来发布。</p>
+</div>
+
+<p class="credit">Photos: Google Maps contributors — Eleanor B., James Foster, Julio Penaranda, Laurel Springs Golf Club, Rob Huey, Scott Joseph, jack jeffery.</p>
+</body>
+</html>
