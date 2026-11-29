@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 08:10 UTC — phase443: "Contact agent" as a white tag; the sheet without its subtitle; a shared Spotlight credits its agent on the web
+
+**Objective**: owner on phase442: 「agent右上角 换个形状？写名字有点不知道是干啥的 写点别的啥」, 「点开后去掉说明文字」, 「分享的视频 如果没有下载app 就看不到agent 卡片了」.
+**Actions**: `components/cards/CardCorner.tsx` — the agent's button is a white tag with 10pt corners (not the row's dark-glass pill), the photo in a rounded square and the words "Contact agent" instead of the name. `lib/agent/contact.ts` — the action sheet keeps its title (name · brokerage) and drops the "Neighborhood Spotlight" message. `app/watch/c/[slug]/page.tsx` — with no `?agent=`, when the community's film is an agent's Spotlight (`agentFilmByCommunity`) the page shows that agent's card and the link preview says "a Neighborhood Spotlight by …", through `spotlightCredits` (so "show my name" off still hides it). The app's share link is `/watch/c/<slug>` with no agent, which is why a buyer without the app saw no card.
+**Decisions**: fixed on the page, not by adding `?agent=` to the app's share: old links and links copied from anywhere now credit the agent too.
+**Next steps**: his eye on the tag on the phone.
+
 ## 2026-11-29 07:55 UTC — phase442.1: St. Ives re-cut — the aerial opens it, nothing over the clips
 
 **Actions**: the first shot was his gatehouse photo (a guard checking a car); owner: 「这个影评第一张图能换成别的吗」. Reordered run `080d21c3`'s `step_results.photos.shots` so the Golf Course place leads — his aerial of the clubhouse and greens, then the fairway clip — and the gatehouse follows; `sort_order` renumbered, nothing dropped, no clip re-rendered (the fairway Seedance clip is reused). Render workers restarted onto phase442 (`launchctl kickstart -k` ×3), then `pnpm tour st-ives --steps assemble --run 080d21c3 --agent-film 23116ba5` → **assembly `fd5a42ea`, stream `c07cf569…`**: aerial first, no pill and no "percho" over any clip, his card at the end. `agent_films.assembly_id` → `fd5a42ea`. Verified `/api/mobile/feed?community=st-ives` plays `c07cf569…` and carries `spotlightBy` (Qiaoxuan, Keller Williams, phone, email, photo).

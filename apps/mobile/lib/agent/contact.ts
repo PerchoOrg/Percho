@@ -21,7 +21,6 @@ export function contactAgent(by: SpotlightBy): void {
 		ActionSheetIOS.showActionSheetWithOptions(
 			{
 				title,
-				message: "Neighborhood Spotlight",
 				options: [...ways.map((w) => w.label), "Cancel"],
 				cancelButtonIndex: ways.length,
 			},

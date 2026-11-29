@@ -98,6 +98,12 @@
  * 2026-11-29, off `/demos/spotlight-tag-v1`: 「名片放到右上角爱心下面一行 可点击
  * 按钮」 — it replaced the pill the render worker burned into the film, which
  * sat low left, read small, and could not be tapped.
+ *
+ * phase443: the name alone did not say what the button does (「写名字有点不知道
+ * 是干啥的」), and the glass pill read as one more control of the row above
+ * (「换个形状」). It is a white tag with rounded corners now — white is what
+ * the card's buttons that GO somewhere are made of — with the photo and
+ * "Contact agent".
  */
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { redline } from "../../theme/tokens";
@@ -259,8 +265,8 @@ export function CardCorner({
 						</Text>
 					</View>
 				)}
-				<Text style={styles.agentName} numberOfLines={1}>
-					{agent.name}
+				<Text style={styles.agentLabel} numberOfLines={1}>
+					Contact agent
 				</Text>
 			</Pressable>
 		)}
@@ -278,8 +284,8 @@ export const CORNER_DISC_STYLE = {
 	backgroundColor: redline.photoPill,
 } as const;
 
-/** The agent's photo: a disc's height less a 3pt rim of the glass. */
-const AGENT_PHOTO = CORNER_DISC - 6;
+/** The agent's photo: the tag's height less a 4pt margin. */
+const AGENT_PHOTO = CORNER_DISC - 8;
 
 const styles = StyleSheet.create({
 	stack: { alignItems: "flex-end", gap: CORNER_GAP },
@@ -301,28 +307,25 @@ const styles = StyleSheet.create({
 	disc: CORNER_DISC_STYLE,
 	agent: {
 		height: CORNER_DISC,
-		maxWidth: 180,
-		borderRadius: CORNER_DISC / 2,
+		borderRadius: 10,
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 7,
-		paddingLeft: 3,
-		paddingRight: 13,
-		backgroundColor: redline.photoPill,
+		paddingLeft: 4,
+		paddingRight: 11,
+		backgroundColor: "#FFFFFF",
 	},
 	agentPhoto: {
 		width: AGENT_PHOTO,
 		height: AGENT_PHOTO,
-		borderRadius: AGENT_PHOTO / 2,
-		borderWidth: 1.5,
-		borderColor: INK,
+		borderRadius: 7,
 	},
 	agentInitials: {
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: redline.photoPill,
+		backgroundColor: redline.ctaDeep,
 	},
-	agentInitialsText: { ...redlineText.address, color: INK, fontSize: 12 },
-	agentName: { ...redlineText.address, color: INK, flexShrink: 1 },
+	agentInitialsText: { ...redlineText.address, color: INK, fontSize: 11 },
+	agentLabel: { ...redlineText.address, color: redline.ink, fontSize: 13 },
 	pressed: { opacity: 0.7 },
 });
