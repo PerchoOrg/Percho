@@ -60,6 +60,7 @@ from hero_prompt import choose_hero_prompt, fallback_hero, looks_aerial  # type:
 from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
 from film_timeline import played_timeline  # type: ignore  # noqa: E402
+import footage  # type: ignore  # noqa: E402
 import spotlight  # type: ignore  # noqa: E402
 
 
@@ -2063,13 +2064,13 @@ def approved_enhanced_path(row: dict[str, Any]) -> str | None:
 # watching), below the bigger interactive render jobs.
 
 def claim_photo_clip() -> dict[str, Any] | None:
-    """Claim the oldest pending depthflow/kenburns photo_clips row."""
+    """Claim the oldest pending depthflow/kenburns/footage photo_clips row."""
     rows = sb_get(
         "photo_clips",
         {
             "select": "id,photo_id,engine,duration_s,status,move",
             "status": "eq.pending",
-            "or": "(engine.eq.depthflow,engine.eq.kenburns)",
+            "or": "(engine.eq.depthflow,engine.eq.kenburns,engine.eq.footage)",
             "order": "created_at.asc",
             "limit": "1",
         },
@@ -2095,6 +2096,31 @@ def process_photo_clip(row: dict[str, Any]) -> None:
     print(f"[clip {clip_id}] photo={photo_id} engine={engine}", flush=True)
 
     try:
+        if engine == "footage":
+            # An agent's video (phase457): the shot is cut from the video the
+            # row's photo stands for, not drawn from the photo.
+            rows = sb_get("poi_photos", {"select": "footage", "id": f"eq.{photo_id}", "limit": "1"})
+            uid = ((rows[0] if rows else {}).get("footage") or {}).get("cf_video_id")
+            if not uid:
+                raise RuntimeError(f"poi_photo {photo_id} names no video")
+            out_path, start = footage.render_footage_clip(
+                uid,
+                float(row.get("duration_s") or 4.0),
+                TOUR_CANVAS_W,
+                TOUR_CANVAS_H,
+                workdir,
+                lambda u, dest: footage.download_stream_mp4(CF_ACCOUNT, CF_TOKEN, u, dest),
+            )
+            storage_path = f"clips/{photo_id}-footage.mp4"
+            storage_upload("clip-renders", storage_path, out_path, content_type="video/mp4")
+            sb_patch(
+                "photo_clips",
+                {"id": f"eq.{clip_id}"},
+                {"status": "ready", "storage_path": storage_path, "error": None, "updated_at": _now_iso()},
+            )
+            print(f"[clip {clip_id}] footage ready — {uid} from {start:.1f}s", flush=True)
+            return
+
         # 1. Fetch the photo (respect approved enhancement like other renders).
         photos = sb_get(
             "poi_photos",

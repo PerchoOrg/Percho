@@ -85,13 +85,12 @@ export async function runGenerate(sb: TourDb, run: RunRow, photoIds?: string[], 
   // would bill a generation for every photo in the run.
   const forceEngine = engine === 'depthflow' || engine === 'kenburns' ? engine : null;
   const shotsWithEngine = forceEngine
-    ? planned.map((s) => ({
-        ...s,
-        engine: forceEngine,
-        prompt: null,
-        ai_generated: false,
-        move: null,
-      }))
+    ? planned.map((s) =>
+        // An agent's footage is the video itself; no photo engine replaces it.
+        s.engine === 'footage'
+          ? s
+          : { ...s, engine: forceEngine, prompt: null, ai_generated: false, move: null },
+      )
     : planned;
 
   // Enqueue missing photo_clips — but a FAILED row is dead (expired TTL,

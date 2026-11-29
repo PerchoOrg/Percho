@@ -35,6 +35,30 @@ export interface PlannedShot {
   ai_generated: boolean;
 }
 
+/** The longest a shot cut from an agent's video runs, in seconds (phase457). */
+export const FOOTAGE_MAX_S = 4.5;
+
+/**
+ * Shots whose photo stands for an agent's video play the video itself
+ * (phase457): engine `footage`, no camera move or prompt (the footage moves on
+ * its own), never AI. As long as the plan gave the shot, up to
+ * `FOOTAGE_MAX_S` and no longer than the video less a second at each end —
+ * the first and last moments of a phone video are the hand reaching for the
+ * button. `footageS` maps a photo id to its video's length.
+ */
+export function asFootage<T extends { photo_id: string }>(
+  shots: readonly T[],
+  footageS: ReadonlyMap<string, number>,
+): Array<T | (T & { engine: 'footage'; move: null; prompt: null; ai_generated: false; duration_s: number })> {
+  return shots.map((s) => {
+    const videoS = footageS.get(s.photo_id);
+    if (videoS === undefined) return s;
+    const planned = (s as { duration_s?: number }).duration_s ?? 4;
+    const duration_s = Math.round(Math.max(1.5, Math.min(planned + 0.5, FOOTAGE_MAX_S, videoS - 1)) * 10) / 10;
+    return { ...s, engine: 'footage' as const, move: null, prompt: null, ai_generated: false as const, duration_s };
+  });
+}
+
 /** The shot list the photos step planned, or [] if it has not run. */
 export function plannedShots(run: RunRow): PlannedShot[] {
   const photos = run.step_results.photos as { shots?: PlannedShot[] } | undefined;

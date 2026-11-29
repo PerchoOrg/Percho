@@ -14,7 +14,7 @@ import { planCityFilm } from './city-plan';
 import { SURROUNDING_POI_BUDGET, preferNearPois, selectSurroundingPois } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { computeFinalShots } from './shots';
+import { asFootage, computeFinalShots } from './shots';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -195,10 +195,30 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     ];
   }
 
-  const { shots, dropped, plan } = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
+  const computed = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
     scope: run.scope,
     id: run.entity_id,
   });
+  const { dropped, plan } = computed;
+
+  // An agent's video plays as itself (phase457): the shots whose photo is a
+  // video's frame take the `footage` engine — see `asFootage`.
+  const shotIds = (computed.shots as Array<{ photo_id?: string }>)
+    .map((sh) => sh.photo_id)
+    .filter((id): id is string => Boolean(id));
+  const footageS = new Map<string, number>();
+  for (let i = 0; i < shotIds.length; i += 100) {
+    const { data: rows } = await sb
+      .from('poi_photos')
+      .select('id, footage')
+      .in('id', shotIds.slice(i, i + 100))
+      .not('footage', 'is', null);
+    for (const r of rows ?? []) {
+      const d = Number((r.footage as { duration_s?: unknown } | null)?.duration_s);
+      if (Number.isFinite(d) && d > 0) footageS.set(r.id, d);
+    }
+  }
+  const shots = asFootage(computed.shots as Array<{ photo_id: string }>, footageS);
 
   // NARRATION — written here, because the cut only exists here.
   //
