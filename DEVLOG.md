@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 20:26 UTC — phase467: "You may also like" on the Explore page — a demo of two placements
+
+**Objective**: the owner's question with phase466 — 「这个信息可以放到explore 里？you may also like？」.
+**Actions**: `/demos/also-like-v1` (Chinese, noindex), Windward as the example: (A) a full-width row of three thumbnails under the tiles, each opening its place; (B, recommended) a "More like this" tile with three stacked stills that opens a sheet of five places, each with a plain reason — "5 mi away · Similar price · also quiet", or "You liked …" when a heart is the reason. The five and their reasons are computed from today's pool (Windermere, Wild Timber, Medlock Bridge, Hedgerows, Edinburgh); the tiles' own figures are marked as a sketch.
+**Decisions**: B recommended — it keeps the Explore page to one screen (his 2026-11 rule) and leaves room for the reason, which A cannot fit under three thumbnails.
+**Next steps**: his A or B; then build on `lib/feed/because.ts` (kept from phase463) and the shared score.
+
+---
+
 ## 2026-11-29 20:24 UTC — phase466: the reason line comes off the cards; COMMUNITY / CITY back
 
 **Objective**: Owner on the phone after phase463 (2026-11-29): 「去掉这个because文字 我大致看了太多都是这个 还是恢复community city tag 这个信息可以放到explore 里？you may also like？」.

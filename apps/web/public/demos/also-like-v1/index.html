@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Percho — Explore 页的 You may also like（两种放法）</title>
+<style>
+:root{--green:#0E6B57;--ink:#181B18;--ink2:#5A4E40;--paper:#F6F3EC;--tile:#FFFFFF;--line:rgba(0,0,0,.08);
+--serif:ui-serif,"New York","Iowan Old Style",Georgia,"Songti SC",serif;--ui:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 14px 80px}
+header,section{max-width:1000px;margin:0 auto}
+h1{font:600 25px/1.3 var(--serif);color:var(--green);margin-bottom:10px}
+h2{font:600 19px/1.35 var(--ui);margin:0 0 6px}
+p,li{font:400 15px/1.7 var(--ui);color:var(--ink2)} p{margin:6px 0;max-width:800px} b{color:#2B2116}
+ol,ul{margin:6px 0 6px 22px;max-width:800px}
+section{margin-top:40px}
+.phones{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;margin-top:18px}
+.col{width:300px}
+.cap{font:400 13px/1.55 var(--ui);color:var(--ink2);margin-top:10px}
+.cap b{color:#2B2116}
+.phone{width:300px;height:640px;border-radius:34px;background:var(--paper);overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(32,28,22,.06),0 16px 38px rgba(32,28,22,.16)}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hero{height:210px;background:#20262A center/cover;position:relative}
+.hero .back{position:absolute;top:34px;left:12px;width:30px;height:30px;border-radius:15px;background:rgba(14,13,11,.5)}
+.body{padding:12px 12px 24px}
+.head{display:flex;align-items:baseline;gap:8px;margin:2px 2px 10px}
+.head b{font:600 22px/1.2 var(--serif);color:var(--ink)}
+.head span{font:400 12px var(--ui);color:var(--ink2)}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.tile{background:var(--tile);border-radius:14px;padding:10px 11px;width:calc(50% - 4px);min-height:92px;border:1px solid var(--line)}
+.tile.wide{width:100%}
+.tile h5{font:600 10px var(--ui);letter-spacing:.8px;color:#8A8478;text-transform:uppercase;margin-bottom:6px}
+.tile .n{font:600 20px/1.1 var(--ui);color:var(--ink)}
+.tile .s{font:400 10px/1.4 var(--ui);color:var(--ink2);margin-top:3px}
+.bar{height:6px;border-radius:3px;background:#E7E1D6;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.also{display:flex;gap:6px;margin-top:2px}
+.also a{flex:1;text-decoration:none;color:inherit;cursor:pointer}
+.also .ph{height:74px;border-radius:9px;background:#ccc center/cover}
+.also b{display:block;font:600 10.5px/1.25 var(--ui);color:var(--ink);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.also span{display:block;font:400 9.5px var(--ui);color:var(--ink2)}
+.stack{display:flex;margin-top:4px}.stack i{width:30px;height:30px;border-radius:15px;background:#ccc center/cover;border:2px solid #fff;margin-right:-8px}
+.tile.tap{cursor:pointer;outline:2px dashed #C86B3C;outline-offset:2px}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:72%;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding:10px 14px;overflow-y:auto}
+.sheet.on{transform:none}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s}
+.dim.on{opacity:1;pointer-events:auto}
+.grab{width:36px;height:4px;border-radius:2px;background:#DDD;margin:0 auto 10px}
+.sheet h4{font:600 17px var(--serif);color:var(--ink);margin-bottom:2px}
+.sheet .sub{font:400 11px var(--ui);color:#8A8478;margin-bottom:8px}
+.row{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.row .ph{width:62px;height:62px;border-radius:10px;background:#ccc center/cover;flex:none}
+.row b{display:block;font:600 14px/1.25 var(--serif);color:var(--ink)}
+.row span{display:block;font:400 11px/1.45 var(--ui);color:var(--ink2)}
+.row em{display:block;font-style:normal;font:500 11px/1.45 var(--ui);color:var(--green);margin-top:2px}
+.x{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:13px;background:#F0ECE4;font:600 13px/26px var(--ui);text-align:center;color:#5A4E40;cursor:pointer}
+.fold{position:absolute;left:0;right:0;top:640px;border-top:2px dashed rgba(200,107,60,.9)}
+</style></head><body>
+<header>
+<h1>Explore 页的 You may also like — 两种放法</h1>
+<p>卡片上那句“Because you liked …”已经撤掉，COMMUNITY / CITY 已恢复，main 上是 <b>49ac3f0e</b>，你重新打开 App 就能看到。</p>
+<p>下面是“和这里像的地方”放进 Explore 的两种做法，都以 <b>Windward</b> 为例。<b>推荐的五个地方和原因是用今天的真实数据算的；上面五个方块里的数字只是示意</b>，不是 Windward 页面现在的样子。手机里可以上下滑。<b>右边那个可以点</b>（点虚线框的方块）。</p>
+</header>
+<section>
+<div class="phones">
+ <div class="col">
+  <div class="phone"><div class="scroll"><div class="hero" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windward.jpg')"><div class="back"></div></div>
+<div class="body"><div class="head"><b>Windward</b><span>Alpharetta, GA</span></div>
+<div class="grid">
+<div class="tile"><h5>Safety</h5><div class="n">Low</div><div class="s">flood risk · fire station 1.2 mi</div></div>
+<div class="tile"><h5>Schools</h5><div class="n">A+</div><div class="s">best school nearby</div><div class="bar"><i style="width:92%"></i></div></div>
+<div class="tile"><h5>Convenience</h5><div class="n">3 min</div><div class="s">to GA-400</div></div>
+<div class="tile"><h5>Potential</h5><div class="n">+6%</div><div class="s">home values, 3 yrs</div></div>
+<div class="tile"><h5>Cost</h5><div class="n">$910K</div><div class="s">est. home value</div></div>
+<div class="tile wide"><h5>You may also like</h5><div class="also"><a><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windermere.jpg')"></div><b>Windermere</b><span>Cumming · $810K</span></a><a><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/wild-timber.jpg')"></div><b>Wild Timber</b><span>Sugar Hill · $850K</span></a><a><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/medlock-bridge.jpg')"></div><b>Medlock Bridge</b><span>Johns Creek · $890K</span></a></div></div>
+</div></div></div></div>
+  <p class="cap"><b>A　最下面加一整行</b>：三张小图并排，点哪张直接进那个地方的 Explore。好处是一眼就看到；问题是这页会比一屏长，你之前定过 Explore 要一屏放下，而且三张小图下面放不下“为什么像”。</p>
+ </div>
+ <div class="col">
+  <div class="phone" id="pb"><div class="scroll"><div class="hero" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windward.jpg')"><div class="back"></div></div>
+<div class="body"><div class="head"><b>Windward</b><span>Alpharetta, GA</span></div>
+<div class="grid">
+<div class="tile"><h5>Safety</h5><div class="n">Low</div><div class="s">flood risk · fire station 1.2 mi</div></div>
+<div class="tile"><h5>Schools</h5><div class="n">A+</div><div class="s">best school nearby</div><div class="bar"><i style="width:92%"></i></div></div>
+<div class="tile"><h5>Convenience</h5><div class="n">3 min</div><div class="s">to GA-400</div></div>
+<div class="tile"><h5>Potential</h5><div class="n">+6%</div><div class="s">home values, 3 yrs</div></div>
+<div class="tile"><h5>Cost</h5><div class="n">$910K</div><div class="s">est. home value</div></div>
+<div class="tile tap" id="more"><h5>More like this</h5><div class="stack"><i style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windermere.jpg')"></i><i style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/wild-timber.jpg')"></i><i style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/medlock-bridge.jpg')"></i></div><div class="s" style="margin-top:6px">5 places like Windward</div></div>
+</div></div></div><div class="dim" id="dim"></div><div class="sheet" id="sheet"><div class="grab"></div><div class="x" id="x">✕</div><h4>More like Windward</h4><div class="sub">Places close to it in price and feel</div><div class="row"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windermere.jpg')"></div><div><b>Windermere</b><span>Cumming, GA · $810K · Schools A+</span><em>Similar price · also quiet and walkable</em></div></div><div class="row"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/wild-timber.jpg')"></div><div><b>Wild Timber</b><span>Sugar Hill, GA · $850K · Schools A+</span><em>Similar price · also quiet</em></div></div><div class="row"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/medlock-bridge.jpg')"></div><div><b>Medlock Bridge</b><span>Johns Creek, GA · $890K · Schools A+</span><em>5 mi away · Similar price</em></div></div><div class="row"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/hedgerows.jpg')"></div><div><b>Hedgerows</b><span>Buford, GA · $800K · Schools A</span><em>Similar price · also quiet</em></div></div><div class="row"><div class="ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/edinburgh.jpg')"></div><div><b>Edinburgh</b><span>Suwanee, GA · $1.2M · Schools A+</span><em>Pricier · also quiet</em></div></div></div></div>
+  <p class="cap"><b>B　加一个方块 “More like this”（推荐）</b>：和其他方块一样大，上面叠着三个小圆图。点开从底部弹出五个地方，每个配一句它为什么像这里。页面还是一屏，“为什么”有地方说。</p>
+ </div>
+</div>
+</section>
+<section>
+<h2>推荐的地方怎么挑、原因怎么说</h2>
+<ul>
+<li>先看<b>和这个地方像不像</b>：价位、特点（安静、能走路、有步道、新盘……）、离得近不近。</li>
+<li>再用<b>你喜欢过的</b>微调顺序，你没喜欢过任何地方时也有结果。</li>
+<li>原因只用大白话，最多三段：<b>“5 mi away · Similar price · also quiet”</b>。如果是因为你喜欢过某个地方，就写 <b>“You liked Windermere”</b>。原来卡片上那句话就移到了这里。</li>
+<li>不放你点过不喜欢的地方，也不放这个地方自己。</li>
+<li>城市页同样处理：放和这个城市像的城市，或者城市里和你口味最像的三个社区（做的时候再定）。</li>
+</ul>
+</section>
+<section>
+<h2>需要你回</h2>
+<p>回 <b>A</b> 或 <b>B</b>（我推荐 B）。说法要改的，直接说改成什么。</p>
+</section>
+<script>
+const sheet=document.getElementById('sheet'),dim=document.getElementById('dim');
+document.getElementById('more').onclick=()=>{sheet.classList.add('on');dim.classList.add('on')};
+const close=()=>{sheet.classList.remove('on');dim.classList.remove('on')};
+dim.onclick=close;document.getElementById('x').onclick=close;
+</script>
+</body></html>
