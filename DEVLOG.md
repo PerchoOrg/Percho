@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 15:00 UTC — phase457.1: dev client 1.1.2 (23) in TestFlight — camera, location, voice recording
+
+**Actions**: owner upgraded the Expo account to Starter. From the reference worktree at `e4f85eea`: `eas build --platform ios --profile development-testflight --non-interactive` with the `EXPO_ASC_*` / `EXPO_APPLE_TEAM_*` env (key `P68W57U2G9`, team `5C84L6M8HT`) → EAS `4cb29472-7bde-44c8-972b-08036f9b09f2`, FINISHED, **1.1.2 (23)**. ("Failed to upload metadata" during upload is a warning; the build ran.) `eas submit --id 4cb29472… --profile production` (ASC key in `eas.json` locally, reverted) → ASC build `d65b5a44-ef86-45d9-a374-ce66271ebd85` `VALID`, added to `Internal` (`747516ea…`, 204). No new App ID capability — camera, microphone and location are Info.plist strings only.
+**What it unlocks**: the camera on New spotlight and the ＋ tile (phase454/456), the phone's position for those shots (expo-location), and the voice recorder (expo-audio, phase440). Never attach 23 to a store version; the next store build must be 24 or higher.
+
 ## 2026-11-29 14:10 UTC — phase457: an agent's video plays as itself in their Spotlight's film
 
 **Objective**: owner: 「加视频支持」 — agents could upload video since phase426, but `ingest-agent-film.ts` skipped it and the film was photos only.
