@@ -14,7 +14,6 @@ import {
 	type PickedAsset,
 	type Shaped,
 	type Taken,
-	gpsOf,
 	shape,
 	takenFromExif,
 	takenFromInfo,
@@ -25,11 +24,8 @@ export type Picked =
 			kind: "picked";
 			items: { uri: string; item: NewMedia }[];
 			refused: string[];
-			/** One line per picked item: what the library and the file said. Dev builds show it. */
-			debug: string[];
 	  }
 	| { kind: "cancelled" }
-	| { kind: "no_permission" }
 	| { kind: "unavailable" };
 
 const NOWHERE: Taken = { lat: null, lng: null, at: null };
@@ -39,25 +35,15 @@ const NOWHERE: Taken = { lat: null, lng: null, at: null };
  * access; without it — or for a file that came from another app and carries
  * no location — the item is simply unlocated.
  */
-async function takenOf(
-	assetId: string | null | undefined,
-): Promise<{ taken: Taken; note: string }> {
-	if (!assetId) return { taken: NOWHERE, note: "assetId=null" };
+async function takenOf(assetId: string | null | undefined): Promise<Taken> {
+	if (!assetId) return NOWHERE;
 	try {
 		const library = await import("expo-media-library/legacy");
 		// Resolves null for an asset the app may not see (limited access).
 		const info = await library.getAssetInfoAsync(assetId);
-		if (!info)
-			return { taken: NOWHERE, note: `asset ${assetId.slice(0, 8)} info=null` };
-		return {
-			taken: takenFromInfo(info),
-			note: `asset ${assetId.slice(0, 8)} location=${JSON.stringify(info.location ?? null)} created=${info.creationTime ?? "?"}`,
-		};
-	} catch (err) {
-		return {
-			taken: NOWHERE,
-			note: `asset ${assetId.slice(0, 8)} error=${(err as Error).message}`,
-		};
+		return info ? takenFromInfo(info) : NOWHERE;
+	} catch {
+		return NOWHERE;
 	}
 }
 
@@ -73,8 +59,11 @@ export async function pickMaterial(limit: number): Promise<Picked> {
 
 	// Full library access is what lets the app read each photo's location —
 	// the step that names the neighbourhood without the agent searching for it.
+	// Refusing it no longer stops anything (phase447): the picker itself needs
+	// no permission, so the photos still come, located only by their own GPS,
+	// and the agent names the place.
 	const perm = await library.requestPermissionsAsync(false).catch(() => null);
-	if (!perm?.granted) return { kind: "no_permission" };
+	const canRead = perm?.granted === true;
 
 	const res = await picker.launchImageLibraryAsync({
 		mediaTypes: ["images", "videos"],
@@ -94,22 +83,18 @@ export async function pickMaterial(limit: number): Promise<Picked> {
 
 	const items: { uri: string; item: NewMedia }[] = [];
 	const refused: string[] = [];
-	const debug = [`access=${perm.accessPrivileges ?? "?"}`];
-	for (const [i, a] of res.assets.entries()) {
-		const fromLibrary = await takenOf(a.assetId);
+	for (const a of res.assets) {
+		const fromLibrary = canRead ? await takenOf(a.assetId) : NOWHERE;
 		const fromFile = takenFromExif(a.exif);
 		const taken =
-			fromLibrary.taken.lat !== null
-				? fromLibrary.taken
-				: { ...fromFile, at: fromFile.at ?? fromLibrary.taken.at };
-		const line = `#${i + 1} ${a.type} ${fromLibrary.note} exifGPS=${JSON.stringify(gpsOf(a.exif))} → ${taken.lat ?? "-"},${taken.lng ?? "-"}`;
-		debug.push(line);
-		if (__DEV__) console.warn(`[spotlight] ${line}`);
+			fromLibrary.lat !== null
+				? fromLibrary
+				: { ...fromFile, at: fromFile.at ?? fromLibrary.at };
 		const s: Shaped = shape(a as PickedAsset, taken);
 		if (s.ok) items.push({ uri: s.uri, item: s.item });
 		else refused.push(s.reason);
 	}
-	return { kind: "picked", items, refused, debug };
+	return { kind: "picked", items, refused };
 }
 
 /**
