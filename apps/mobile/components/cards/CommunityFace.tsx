@@ -171,16 +171,16 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from "react-native-reanimated";
-import { contactAgent } from "../../lib/agent/contact";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
-	AGENT_TAP_TARGET,
 	DECK_TAP_TARGET,
+	AGENT_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
 } from "../../lib/gesture/tap-slot";
+import { contactAgent } from "../../lib/agent/contact";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { redline, redlineRadii } from "../../theme/tokens";
@@ -883,17 +883,7 @@ export function CommunityFace({
 			    it takes no width from the row, so the name keeps all of it. */}
 			<View style={styles.info}>
 				<View style={styles.tagRow}>
-					{/* One line: since phase463 it can say why the card is here
-					    ("BECAUSE YOU LIKED ST. IVES COUNTRY CLUB"), and a long name
-					    gives size, not letters — the card's own rule for names. */}
-					<Text
-						style={styles.badgeLabel}
-						numberOfLines={1}
-						adjustsFontSizeToFit
-						minimumFontScale={0.8}
-					>
-						{tag}
-					</Text>
+					<Text style={styles.badgeLabel}>{tag}</Text>
 				</View>
 				<View style={styles.infoRow}>
 					<View style={styles.infoLeft}>
@@ -1288,8 +1278,6 @@ const styles = StyleSheet.create({
 	tagRow: {
 		alignSelf: "flex-start",
 		marginBottom: 6,
-		// Clear of the city card's rail of parts down the right edge.
-		maxWidth: "72%",
 	},
 	/**
 	 * The rail of parts — down the card's right edge, between the top-right
