@@ -49,12 +49,14 @@ import {
 import {
 	pickMaterial,
 	pickPhoto,
+	takeMaterial,
 	uploadAll,
 	uploadJpeg,
 } from "../../lib/agent/device";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { haptics } from "../../lib/haptics";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -92,6 +94,8 @@ export default function SpotlightScreen() {
 		null,
 	);
 	const [viewing, setViewing] = useState<FilmMedia | null>(null);
+	// The + tile, open: it is two tiles, the camera and the library (phase454).
+	const [addOpen, setAddOpen] = useState(false);
 
 	const load = useCallback(() => {
 		void getFilm(id).then((r) => {
@@ -127,12 +131,14 @@ export default function SpotlightScreen() {
 	 * The grid's + tile (phase446): the library opens over this page and the
 	 * picked photos go up here, the tile counting them — no screen of its own.
 	 */
-	const addMore = async () => {
-		const r = await pickMaterial(MAX_ITEMS);
+	const addMore = async (from: "camera" | "library") => {
+		setAddOpen(false);
+		const r =
+			from === "camera" ? await takeMaterial() : await pickMaterial(MAX_ITEMS);
 		if (r.kind === "unavailable") {
 			Alert.alert(
 				"Update Percho",
-				"This version can’t open your photos yet. Update the app from TestFlight or the App Store.",
+				"This version can’t do that yet. Update the app from TestFlight or the App Store.",
 			);
 			return;
 		}
@@ -483,26 +489,64 @@ export default function SpotlightScreen() {
 							) : null}
 						</Pressable>
 					))}
-					{/* + — more material, added right here (phase446). */}
-					<Pressable
-						onPress={() => void addMore()}
-						disabled={adding !== null}
-						accessibilityRole="button"
-						accessibilityLabel="Add photos or videos"
-						style={[
-							styles.cell,
-							styles.addCell,
-							{ width: cellSide, height: cellSide },
-						]}
-					>
-						{adding ? (
-							<Text style={styles.addCount}>
-								{adding.done}/{adding.total}
-							</Text>
-						) : (
-							<Text style={styles.addPlus}>＋</Text>
-						)}
-					</Pressable>
+					{/* + — more material, added right here (phase446); opened, it
+					    is the camera and the library side by side (phase454). */}
+					{addOpen && !adding ? (
+						<>
+							<Pressable
+								onPress={() => void addMore("camera")}
+								onPressIn={() => haptics.press()}
+								accessibilityRole="button"
+								accessibilityLabel="Take a photo or video"
+								style={({ pressed }) => [
+									styles.cell,
+									styles.addCell,
+									styles.addCam,
+									{ width: cellSide, height: cellSide },
+									pressed && styles.btnDown,
+								]}
+							>
+								<RedlineIcon name="camera" size={24} color={colors.onCard} />
+								<Text style={styles.addLabelOn}>Camera</Text>
+							</Pressable>
+							<Pressable
+								onPress={() => void addMore("library")}
+								onPressIn={() => haptics.press()}
+								accessibilityRole="button"
+								accessibilityLabel="Choose from your photos"
+								style={({ pressed }) => [
+									styles.cell,
+									styles.addCell,
+									{ width: cellSide, height: cellSide },
+									pressed && styles.btnDown,
+								]}
+							>
+								<Text style={styles.addLabel}>Photos</Text>
+							</Pressable>
+						</>
+					) : (
+						<Pressable
+							onPress={() => setAddOpen(true)}
+							onPressIn={() => haptics.press()}
+							disabled={adding !== null}
+							accessibilityRole="button"
+							accessibilityLabel="Add photos or videos"
+							style={({ pressed }) => [
+								styles.cell,
+								styles.addCell,
+								{ width: cellSide, height: cellSide },
+								pressed && styles.btnDown,
+							]}
+						>
+							{adding ? (
+								<Text style={styles.addCount}>
+									{adding.done}/{adding.total}
+								</Text>
+							) : (
+								<Text style={styles.addPlus}>＋</Text>
+							)}
+						</Pressable>
+					)}
 				</View>
 				{/* A new version, once there is a cut to renew (phase446): the
 				    button only when there is something new to put in it. */}
@@ -715,6 +759,9 @@ const styles = StyleSheet.create({
 		backgroundColor: "transparent",
 	},
 	addPlus: { fontSize: 28, lineHeight: 32, color: colors.ink2 },
+	addCam: { backgroundColor: colors.cta, borderColor: colors.cta, gap: 4 },
+	addLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
+	addLabelOn: { ...textStyles.footnote, fontWeight: "600", color: colors.onCard },
 	addCount: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
 	remake: { flex: 0, marginTop: 16, paddingVertical: 10 },
 	remakeSub: { ...textStyles.footnote, color: colors.onCard, opacity: 0.75 },
