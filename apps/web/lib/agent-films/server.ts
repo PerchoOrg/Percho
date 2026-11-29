@@ -193,20 +193,25 @@ export type FilmListItem = {
   coverUrl: string | null;
 };
 
-/** A photo the app may show for an hour. */
 /**
  * Square thumbnails the app may show for an hour (phase441). Storage resizes
  * on the way out: a 300 px square is ~17 KB where the upload is up to 1 MB —
  * ten originals on a phone network left the Spotlight page's grid blank
- * (owner 2026-11-29: 「底下还是没有显示照片和视频」).
+ * (owner 2026-11-29: 「底下还是没有显示照片和视频」). `full` signs the same
+ * photos at screen size instead, for the viewer a tap opens (phase445).
  */
-async function signedUrls(paths: readonly string[]): Promise<Map<string, string>> {
+async function signedUrls(
+  paths: readonly string[],
+  size: 'thumb' | 'full' = 'thumb',
+): Promise<Map<string, string>> {
   const bucket = createServiceClient().storage.from('agent-uploads');
+  const transform =
+    size === 'thumb'
+      ? { width: 300, height: 300, resize: 'cover' as const }
+      : { width: 1600, resize: 'contain' as const };
   const signed = await Promise.all(
     paths.map(async (path) => {
-      const { data } = await bucket.createSignedUrl(path, 3600, {
-        transform: { width: 300, height: 300, resize: 'cover' },
-      });
+      const { data } = await bucket.createSignedUrl(path, 3600, { transform });
       return [path, data?.signedUrl] as const;
     }),
   );
@@ -321,7 +326,8 @@ export async function filmDetail(agentId: string, filmId: string) {
   const c = places.get(film.community_id);
   if (!c) return null;
   const shown = media.filter((m) => m.status !== 'uploading');
-  const urls = await signedUrls(shown.flatMap((m) => (m.storage_path ? [m.storage_path] : [])));
+  const paths = shown.flatMap((m) => (m.storage_path ? [m.storage_path] : []));
+  const [urls, fullUrls] = await Promise.all([signedUrls(paths), signedUrls(paths, 'full')]);
   const summary = summarise(media);
   const status = film.status as FilmStatus;
   return {
@@ -345,6 +351,12 @@ export async function filmDetail(agentId: string, filmId: string) {
         ? (urls.get(m.storage_path) ?? null)
         : m.cf_video_id
           ? videoThumb(m.cf_video_id)
+          : null,
+      /** What a tap opens: the photo at screen size, or the video's stream. */
+      fullUrl: m.storage_path
+        ? (fullUrls.get(m.storage_path) ?? null)
+        : m.cf_video_id
+          ? streamManifestUrl(m.cf_video_id)
           : null,
     })),
   };
