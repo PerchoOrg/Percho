@@ -17,6 +17,11 @@ export const SPOTLIGHT = {
 	ask: "Make spotlight",
 	making: "We're making your spotlight",
 	options: "IN YOUR SPOTLIGHT",
+	// Under the photos on a live Spotlight (phase446; owner 2026-11-29:
+	// 「下面再加一个button 说create a new spotlight啥的 如果没有新的照片 就说已经都加进去了」).
+	remake: "Make a new version",
+	remaking: "New version in production",
+	allIn: "All your photos are in this spotlight",
 } as const;
 
 /**

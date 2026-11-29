@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { INSIDE_RADIUS_M, MIN_ITEMS, filmLine, isInside, missing, pickPlace } from './rules';
+import {
+  INSIDE_RADIUS_M,
+  MIN_ITEMS,
+  filmLine,
+  isInside,
+  missing,
+  pickPlace,
+  remakeState,
+} from './rules';
 
 describe('pickPlace', () => {
   it('names the community most located items match', () => {
@@ -99,5 +107,35 @@ describe('filmLine', () => {
   it('maps submitted and live', () => {
     expect(filmLine('submitted', enough, 'X', null).state).toBe('checking');
     expect(filmLine('live', enough, 'X', null).state).toBe('live');
+  });
+});
+
+describe('remakeState', () => {
+  const cut = '2026-11-29T08:00:00Z';
+  const item = (at: string, status = 'uploaded') => ({ status, created_at: at });
+
+  it('offers a new version only for usable material newer than the cut', () => {
+    expect(remakeState(cut, [item('2026-11-29T07:00:00Z')], null)).toEqual({
+      newItems: 0,
+      state: 'none',
+    });
+    expect(
+      remakeState(
+        cut,
+        [
+          item('2026-11-29T09:00:00Z'),
+          item('2026-11-29T09:01:00Z', 'uploading'),
+          item('2026-11-29T09:02:00Z', 'not_used'),
+        ],
+        null,
+      ),
+    ).toEqual({ newItems: 1, state: 'available' });
+  });
+
+  it('is requested once asked after the cut, and nothing before a first cut', () => {
+    const media = [item('2026-11-29T09:00:00Z')];
+    expect(remakeState(cut, media, '2026-11-29T09:30:00Z').state).toBe('requested');
+    expect(remakeState(cut, media, '2026-11-29T07:30:00Z').state).toBe('available');
+    expect(remakeState(null, media, null)).toEqual({ newItems: 0, state: 'none' });
   });
 });

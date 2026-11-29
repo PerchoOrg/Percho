@@ -12,7 +12,14 @@ import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import type { Row } from '@/lib/supabase/rows';
 import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
-import { type FilmLine, type FilmStatus, type MediaSummary, filmLine, missing } from './rules';
+import {
+  type FilmLine,
+  type FilmStatus,
+  type MediaSummary,
+  filmLine,
+  missing,
+  remakeState,
+} from './rules';
 
 export type MobileUser = { id: string; email: string | null };
 export type AgentRow = Pick<
@@ -154,6 +161,7 @@ type FilmRow = Pick<
   | 'assembly_id'
   | 'show_name'
   | 'narration'
+  | 'remake_requested_at'
 >;
 type MediaRow = Pick<
   Row<'agent_film_media'>,
@@ -171,7 +179,7 @@ type MediaRow = Pick<
 >;
 
 const FILM_COLUMNS =
-  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration';
+  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration,remake_requested_at';
 const MEDIA_COLUMNS =
   'id,film_id,kind,status,reason,storage_path,cf_video_id,in_community,lat,duration_s,created_at';
 
@@ -224,19 +232,21 @@ async function signedUrls(
  */
 async function filmVideo(
   assemblyId: string | null,
-): Promise<{ url: string; poster: string } | null> {
+): Promise<{ url: string; poster: string; cutAt: string } | null> {
   if (!assemblyId) return null;
   const { data } = await createServiceClient()
     .from('tour_assemblies')
-    .select('cf_stream_uid,status')
+    .select('cf_stream_uid,status,created_at')
     .eq('id', assemblyId)
     .maybeSingle();
   if (!data?.cf_stream_uid || data.status !== 'ready') return null;
   return {
     url: streamManifestUrl(data.cf_stream_uid),
     poster: streamPosterUrl(data.cf_stream_uid),
+    cutAt: data.created_at,
   };
 }
+
 
 function videoThumb(uid: string): string {
   return `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=1s&height=480`;
@@ -330,12 +340,15 @@ export async function filmDetail(agentId: string, filmId: string) {
   const [urls, fullUrls] = await Promise.all([signedUrls(paths), signedUrls(paths, 'full')]);
   const summary = summarise(media);
   const status = film.status as FilmStatus;
+  const cut = await filmVideo(film.assembly_id);
   return {
     id: film.id,
     community: c,
     status,
     /** The finished Spotlight, when Percho has made one. */
-    film: await filmVideo(film.assembly_id),
+    film: cut ? { url: cut.url, poster: cut.poster } : null,
+    /** A new version: photos newer than the cut, and whether one is asked for. */
+    remake: remakeState(cut?.cutAt ?? null, media, film.remake_requested_at),
     options: { showName: film.show_name, narration: film.narration as 'percho' | 'agent' },
     line: filmLine(status, summary, c.name, film.rejection_reason),
     /** Null when the agent may ask for the film now. */

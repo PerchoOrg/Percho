@@ -68,12 +68,20 @@ export type FilmMedia = {
 
 export type FilmOptions = { showName: boolean; narration: "percho" | "agent" };
 
+/** Matches the server's MAX_ITEMS (`apps/web/lib/agent-films/rules.ts`). */
+export const MAX_ITEMS = 40;
+
 export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
 	missing: string | null;
 	media: FilmMedia[];
 	/** The finished Spotlight, once Percho has made one. */
 	film: { url: string; poster: string } | null;
 	options: FilmOptions;
+	/**
+	 * A new version (phase446): material added since the current cut, and
+	 * whether the agent has asked for it. Absent from an older server.
+	 */
+	remake?: { newItems: number; state: "none" | "available" | "requested" };
 };
 
 /** One item's upload, as the server prepared it. */
@@ -193,6 +201,10 @@ export const markUploaded = (filmId: string, mediaIds: string[]) =>
 		method: "PATCH",
 		body: { mediaIds },
 	});
+
+/** Ask for a new version of a live Spotlight, with the material added since (phase446). */
+export const remakeFilm = (filmId: string) =>
+	call<{ film: FilmDetail }>(`/films/${filmId}/remake`, { method: "POST" });
 
 export const submitFilm = (filmId: string) =>
 	call<{ status: "submitted" }>(`/films/${filmId}/submit`, { method: "POST" });

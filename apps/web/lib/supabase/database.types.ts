@@ -129,6 +129,7 @@ export type Database = {
           status: string
           submitted_at: string | null
           updated_at: string
+          remake_requested_at: string | null
           show_name: boolean
           narration: string
         }
@@ -143,6 +144,7 @@ export type Database = {
           status?: string
           submitted_at?: string | null
           updated_at?: string
+          remake_requested_at?: string | null
           show_name?: boolean
           narration?: string
         }
@@ -157,6 +159,7 @@ export type Database = {
           status?: string
           submitted_at?: string | null
           updated_at?: string
+          remake_requested_at?: string | null
           show_name?: boolean
           narration?: string
         }
