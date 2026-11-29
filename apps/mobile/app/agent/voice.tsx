@@ -13,7 +13,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import { type ComponentType, useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createVoice, problem, setFilmOptions } from "../../lib/agent/api";
+import {
+	createVoice,
+	problem,
+	setFilmOptions,
+	voiceSlots,
+} from "../../lib/agent/api";
+import { voiceLog } from "../../lib/agent/voice-log";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors } from "../../theme/tokens";
@@ -26,9 +32,30 @@ type RecorderProps = {
 	onDone: (sample: Take, consent: Take) => void;
 };
 
-async function base64Of(uri: string): Promise<string> {
+/**
+ * Both takes to their signed URLs, by the phone's own uploader — no base64
+ * in JavaScript (phase458: on 1.1.2 (23) the app restarted at that step and
+ * the request never left). True when both arrived.
+ */
+async function upload(
+	takes: { url: string; uri: string }[],
+): Promise<boolean> {
 	const fs = await import("expo-file-system/legacy");
-	return fs.readAsStringAsync(uri, { encoding: fs.EncodingType.Base64 });
+	for (const t of takes) {
+		const r = await fs
+			.uploadAsync(t.url, t.uri, {
+				httpMethod: "PUT",
+				uploadType: fs.FileSystemUploadType.BINARY_CONTENT,
+				headers: { "Content-Type": "audio/wav" },
+			})
+			.catch((e: unknown) => {
+				voiceLog(`upload threw ${String(e)}`);
+				return null;
+			});
+		voiceLog(`upload ${t.uri.split("/").pop()} → ${r?.status ?? "none"}`);
+		if (!r || r.status < 200 || r.status >= 300) return false;
+	}
+	return true;
 }
 
 export default function VoiceScreen() {
@@ -54,10 +81,28 @@ export default function VoiceScreen() {
 
 	const done = async (sample: Take, consent: Take) => {
 		setBusy(true);
+		voiceLog("asking for upload slots");
+		const slots = await voiceSlots();
+		const sent =
+			slots.ok &&
+			(await upload([
+				{ url: slots.data.sample.url, uri: sample.uri },
+				{ url: slots.data.consent.url, uri: consent.uri },
+			]));
+		if (!slots.ok || !sent) {
+			setBusy(false);
+			Alert.alert(
+				"Couldn’t send your recording",
+				slots.ok ? "Check your connection and try again." : problem(slots),
+			);
+			return;
+		}
+		voiceLog("making the voice");
 		const r = await createVoice(
-			await base64Of(sample.uri),
-			await base64Of(consent.uri),
+			slots.data.sample.path,
+			slots.data.consent.path,
 		);
+		voiceLog(r.ok ? "voice made" : `voice failed ${r.status} ${r.error}`);
 		if (!r.ok) {
 			setBusy(false);
 			Alert.alert(

@@ -1,7 +1,8 @@
 /**
  * The agent's own voice for their Spotlights' narration (phase440).
  *
- *   POST   /api/mobile/agent/voice  { sample, consent }  → 200 { agent } | 400 | 422 { error } | 502
+ *   POST   /api/mobile/agent/voice  { samplePath, consentPath } | { sample, consent }
+ *                                                         → 200 { agent } | 400 | 422 { error } | 502
  *   DELETE /api/mobile/agent/voice                        → 200 { agent }
  *
  * Owner 2026-11-29: 「一句一句自己念不好 agent提供声音 我们帮他自动生成」. The
@@ -14,7 +15,10 @@
  * Google's reason. A new recording replaces the old voice, and DELETE removes
  * it from Google and from the agent.
  *
- * The recordings themselves are not kept by Percho.
+ * The recordings themselves are not kept by Percho. Since phase458 the phone
+ * uploads them first (`voice/slots`) and names their paths, which must be
+ * under the caller's own `voice/<agentId>/`; they are read here and deleted
+ * whatever Google answers. The inline base64 body of phase440 still works.
  */
 import { agentCard, agentOf, requireAgent } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -59,6 +63,32 @@ function voiceIdOf(json: Record<string, unknown>): string | null {
   return null;
 }
 
+/**
+ * Both recordings as base64: inline, or read from the caller's own uploads —
+ * which are then deleted, Percho keeps no recording. Null when a path is not
+ * the caller's or a file is missing.
+ */
+async function recordingsOf(
+  body: VoiceCreate,
+  agentId: string,
+): Promise<{ sample: string; consent: string } | null> {
+  if ('sample' in body) return body;
+  const own = `voice/${agentId}/`;
+  const paths = [body.samplePath, body.consentPath];
+  if (!paths.every((p) => p.startsWith(own) && !p.includes('..'))) return null;
+  const bucket = createServiceClient().storage.from('agent-uploads');
+  try {
+    const files = await Promise.all(paths.map((p) => bucket.download(p)));
+    if (files.some((f) => !f.data)) return null;
+    const [sample, consent] = await Promise.all(
+      files.map(async (f) => Buffer.from(await (f.data as Blob).arrayBuffer()).toString('base64')),
+    );
+    return sample && consent ? { sample, consent } : null;
+  } finally {
+    await bucket.remove(paths).catch(() => {});
+  }
+}
+
 export async function POST(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
@@ -70,7 +100,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
   const parsed = VoiceCreate.safeParse(body);
-  if (!parsed.success || !isWav(parsed.data.sample) || !isWav(parsed.data.consent)) {
+  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+  const audio = await recordingsOf(parsed.data, auth.agent.id);
+  if (!audio || !isWav(audio.sample) || !isWav(audio.consent)) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
   }
 
@@ -84,8 +116,8 @@ export async function POST(req: Request) {
         type: 'replicated',
         display_name: `percho-agent-${auth.agent.id}`,
         replicated: {
-          source_audio: { mime_type: 'audio/wav', data: parsed.data.sample },
-          consent_audio: { mime_type: 'audio/wav', data: parsed.data.consent },
+          source_audio: { mime_type: 'audio/wav', data: audio.sample },
+          consent_audio: { mime_type: 'audio/wav', data: audio.consent },
         },
       },
     }),

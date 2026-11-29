@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 18:50 UTC — phase458: voice recordings travel as files; the Spotlight page says whether the voice exists
+
+**Objective**: owner on dev client 23: 「声音已经录了 录完之后它重启动了app然后我没法看到状态」.
+**Investigation**: `agents.voice_id` still null. Production logs (`vercel logs --project percho`, 2 h) hold only GETs on `/api/mobile/agent*` — no POST to `/voice` ever arrived. Metro's log: `VoiceRecorder` loaded, then `expo-file-system/legacy` loaded (the import inside `base64Of`, reached only after both takes), then the app bundle again — the app restarted at or right after reading the recordings into base64, before the request. Cause not proven (no device log); the step is the suspect, and the second take may also have reused the first one's file (one recorder, prepared twice).
+**Actions**: migration `20261129130000_agent_uploads_voice.sql` — `agent-uploads` also takes `audio/wav` / `x-wav` / `wave`. `POST /api/mobile/agent/voice/slots` → two signed upload URLs under `voice/<agentId>/`. `POST /voice` also takes `{ samplePath, consentPath }` (must be the caller's own folder), reads both, deletes both whatever Google answers; the base64 body still works. Phone: `VoiceRecorder` copies each finished take to `documentDirectory/voice-<step>-<ts>.wav` before the recorder is prepared again; `voice.tsx` uploads both with `FileSystem.uploadAsync` (native, binary) and then names the paths — no base64 in JS. `lib/agent/voice-log.ts` writes each step to Metro in dev builds (record / stop / kept / upload status / making / made or failed), so a second failure shows where. Spotlight page, Narration row: "Your voice is ready" / "Your voice: not recorded".
+
 ## 2026-11-29 15:00 UTC — phase457.1: dev client 1.1.2 (23) in TestFlight — camera, location, voice recording
 
 **Actions**: owner upgraded the Expo account to Starter. From the reference worktree at `e4f85eea`: `eas build --platform ios --profile development-testflight --non-interactive` with the `EXPO_ASC_*` / `EXPO_APPLE_TEAM_*` env (key `P68W57U2G9`, team `5C84L6M8HT`) → EAS `4cb29472-7bde-44c8-972b-08036f9b09f2`, FINISHED, **1.1.2 (23)**. ("Failed to upload metadata" during upload is a warning; the build ran.) `eas submit --id 4cb29472… --profile production` (ASC key in `eas.json` locally, reverted) → ASC build `d65b5a44-ef86-45d9-a374-ce66271ebd85` `VALID`, added to `Internal` (`747516ea…`, 204). No new App ID capability — camera, microphone and location are Info.plist strings only.
