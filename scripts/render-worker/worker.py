@@ -2287,7 +2287,7 @@ def claim_assembly() -> dict[str, Any] | None:
             {
                 # `agent_film_id` (phase440) exists on community assemblies only.
                 "select": f"id,{fk},run_id,ordered_clips,narration,bgm,status,place:{owner}(name)"
-                + (",agent_film_id" if table == "tour_assemblies" else ""),
+                + (",agent_film_id,narration_voice" if table == "tour_assemblies" else ""),
                 "status": "eq.pending",
                 "order": "created_at.asc",
                 "limit": "1",
@@ -2687,7 +2687,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                 clip_start_times(durs, xfade),
                 workdir,
                 total,
-                replicated_voice=(agent or {}).get("voice_id"),
+                replicated_voice=spotlight.voice_for(agent, row.get("narration_voice")),
             )
         if bgm or placed:
             print(
@@ -2722,9 +2722,15 @@ def process_assembly(row: dict[str, Any]) -> None:
             },
         )
         # A Spotlight's new cut becomes the one its page and share link play
-        # (phase459) — until now each was pointed at by hand.
+        # (phase459) — when it speaks in the voice the Spotlight is set to; the
+        # cut in the other voice waits for a switch (phase471).
         if row.get("agent_film_id"):
-            sb_patch("agent_films", {"id": f"eq.{row['agent_film_id']}"}, {"assembly_id": assembly_id})
+            spoken = row.get("narration_voice") or (agent or {}).get("narration") or "percho"
+            sb_patch(
+                "agent_films",
+                {"id": f"eq.{row['agent_film_id']}", "narration": f"eq.{spoken}"},
+                {"assembly_id": assembly_id},
+            )
         print(f"[assembly {assembly_id}] ready", flush=True)
     except Exception as e:
         err = f"{type(e).__name__}: {e}"

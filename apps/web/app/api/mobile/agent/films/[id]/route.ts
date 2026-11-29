@@ -22,7 +22,7 @@
  * videos of its material and of its cuts, and the copies Percho took into the community's photo pool are
  * set rejected so no film of Percho's picks them up again.
  */
-import { filmDetail, requireAgent } from '@/lib/agent-films/server';
+import { filmDetail, requireAgent, useVoiceCut } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { deleteVideo } from '@/lib/cloudflare/stream';
 import { FilmOptions } from '@/lib/zod/agent-films';
@@ -74,6 +74,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .select('id');
   if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
   if (!data?.length) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  // The voice switches the cut that plays, at once when it exists (phase471).
+  if (parsed.data.narration) await useVoiceCut(id, parsed.data.narration);
   return NextResponse.json({ film: await filmDetail(auth.agent.id, id) });
 }
 

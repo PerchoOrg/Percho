@@ -6,11 +6,17 @@
  *
  * The owner's rules (2026-11-28): name and brokerage, and a phone OR an email
  * — 「手机邮箱也可以」 — with the licence number optional.
+ *
+ * The agent's photo is edited here too (phase471): it is the card's, not a
+ * Spotlight's — 「照片是系统设置」 — so it left the Spotlight page. It shows
+ * once the card exists, since the photo is stored against it.
  */
 import { router } from "expo-router";
 import { useState } from "react";
 import {
 	ActivityIndicator,
+	Alert,
+	Image,
 	KeyboardAvoidingView,
 	Platform,
 	Pressable,
@@ -22,7 +28,13 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { joinAsAgent, problem } from "../../lib/agent/api";
+import {
+	finishPhoto,
+	joinAsAgent,
+	problem,
+	startPhoto,
+} from "../../lib/agent/api";
+import { pickPhoto, uploadJpeg } from "../../lib/agent/device";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -58,7 +70,23 @@ export default function JoinScreen() {
 	);
 	const [licence, setLicence] = useState(current?.licence ?? "");
 	const [busy, setBusy] = useState(false);
+	const [photoBusy, setPhotoBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+
+	const changePhoto = async () => {
+		const uri = await pickPhoto();
+		if (!uri) return;
+		setPhotoBusy(true);
+		const slot = await startPhoto();
+		const sent = slot.ok ? await uploadJpeg(slot.data.url, uri) : false;
+		const done = slot.ok && sent ? await finishPhoto(slot.data.path) : null;
+		setPhotoBusy(false);
+		if (!done?.ok) {
+			Alert.alert("Couldn’t save the photo", "Please try again.");
+			return;
+		}
+		if (session) setAgent(session.user.id, done.data.agent);
+	};
 
 	const save = async () => {
 		if (name.trim().length < 2 || brokerage.trim().length < 2) {
@@ -112,6 +140,36 @@ export default function JoinScreen() {
 				>
 					<Text style={styles.cancelTxt}>Cancel</Text>
 				</Pressable>
+
+				{current ? (
+					<Pressable
+						style={styles.photoWrap}
+						onPress={() => void changePhoto()}
+						disabled={photoBusy}
+						accessibilityRole="button"
+						accessibilityLabel="Change your photo"
+					>
+						{current.photoUrl ? (
+							<Image source={{ uri: current.photoUrl }} style={styles.photo} />
+						) : (
+							<View style={[styles.photo, styles.photoEmpty]}>
+								<Text style={styles.photoInitials}>
+									{current.name
+										.split(/\s+/)
+										.map((w) => w[0] ?? "")
+										.join("")
+										.slice(0, 2)
+										.toUpperCase()}
+								</Text>
+							</View>
+						)}
+						{photoBusy ? (
+							<ActivityIndicator color={colors.ink} />
+						) : (
+							<Text style={styles.photoLink}>Change photo</Text>
+						)}
+					</Pressable>
+				) : null}
 
 				<Text style={styles.title}>Tell buyers who you are</Text>
 				<Text style={styles.sub}>
@@ -176,6 +234,15 @@ export default function JoinScreen() {
 }
 
 const styles = StyleSheet.create({
+	photoWrap: { alignItems: "center", gap: 8, marginTop: 4, marginBottom: 14 },
+	photo: { width: 84, height: 84, borderRadius: 42 },
+	photoEmpty: {
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	photoInitials: { ...textStyles.title2, color: colors.ink2 },
+	photoLink: { ...textStyles.headline, color: colors.accent },
 	screen: { flex: 1, backgroundColor: colors.bg },
 	cancel: {
 		alignSelf: "flex-end",

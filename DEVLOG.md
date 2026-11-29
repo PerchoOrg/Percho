@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 21:50 UTC — phase471: a Spotlight keeps a cut in each voice and switches at once; the photo is the agent card's
+
+**Objective**: owner, having heard St. Ives in his voice: 「现在切回默认 我选了percho voice feed里没有变化 应该保持两个版本 随时切换 / in your spotlight几个选项有点乱 照片是系统设置 card 和 voice是feature」.
+**Actions**: migration `20261129140000_assembly_narration_voice.sql` — `tour_assemblies.narration_voice` (`percho` | `agent`, null for Percho films and older cuts). `runAssemble` cuts a Spotlight once per voice: Percho's, and the agent's when recorded (one row each). Worker: `spotlight.voice_for(agent, cut_voice)` (tested) voices a cut in its own voice; `load_agent` now returns the voice id always plus the setting; on ready it points `agent_films.assembly_id` at the cut only when the cut's voice is the one the Spotlight is set to. `useVoiceCut(film, voice, fresh)` (agent-films/server): the newest ready cut in that voice becomes the playing one, else one is queued from the current cut's run (assemble only — no clip renders, only the narration). PATCH narration calls it, so a switch is instant when both cuts exist; making a voice calls it for every Spotlight (fresh when a voice is re-recorded). `fetchVerticalVideos` plays, for a Spotlight, only the cut `assembly_id` names (and nothing while it is off) — before, the newest cut won, which is why the switch changed nothing in the feed. Phone: the Spotlight page's card holds two features, **Your card** (switch) and **Voice** (Percho / Mine; "Yours: not recorded" when there is none); the photo row went to the agent card editor (`/agent/join`, "Change photo" over the photo, shown once the card exists).
+**Numbering**: phase469 was used twice on main (this session's voice-once and another session's also-like); 470 was taken by the time this merged, hence 471.
+
+
 ## 2026-11-29 21:44 UTC — phase470: "You may also like" above Resources; a review is a rating and words
 
 **Objective**: Owner on the phone after phase469 (2026-11-29): 「放在resources上面 评论里只需要overall和文字 不需要specifics太复杂」.

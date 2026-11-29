@@ -28,11 +28,21 @@ def test_end_card_needs_the_first_frame(tmp_path):
     assert Image.open(out).size == (1080, 1576)
 
 
-def test_load_agent_reads_options_and_voice_only_when_chosen():
+def test_load_agent_reads_options_and_the_voice():
     def sb_get(_table, _params):
         return [{"id": "f", "show_name": False, "narration": "percho",
                  "agents": {"name": "Dana", "brokerage": None, "phone": None,
                             "headshot_url": None, "voice_id": "voice_x"}}]
     a = spotlight.load_agent(sb_get, "f")
-    assert a["show_name"] is False and a["voice_id"] is None
+    assert a["show_name"] is False and a["voice_id"] == "voice_x" and a["narration"] == "percho"
     assert spotlight.load_agent(lambda t, p: [], "f") is None
+
+
+def test_voice_for_follows_the_cut_then_the_setting():
+    agent = {"voice_id": "voice_x", "narration": "percho"}
+    assert spotlight.voice_for(agent, "agent") == "voice_x"
+    assert spotlight.voice_for(agent, "percho") is None
+    assert spotlight.voice_for(agent, None) is None  # an old cut: the setting
+    assert spotlight.voice_for({**agent, "narration": "agent"}, None) == "voice_x"
+    assert spotlight.voice_for({"voice_id": None, "narration": "agent"}, "agent") is None
+    assert spotlight.voice_for(None, "agent") is None
