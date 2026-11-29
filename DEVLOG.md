@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 20:54 UTC — phase469: "You may also like" at the foot of a neighbourhood's Explore page
+
+**Objective**: Owner on `/demos/also-like-v2` (2026-11-29): 「不用给原因 选a」.
+**Actions** (`apps/mobile`):
+- `lib/community/also-like.ts` (+tests): the three filmed neighbourhoods most like this one — close in price (counts for nothing past ~2×), sharing character tags, within 12 mi — with the buyer's own score (shared table, ÷50) ordering near-equals. Never this place, one turned down, or one hidden. A neighbourhood with no film (not in the pool) gets the three nearest. On today's pool Windward gets Windermere, Wild Timber, Medlock Bridge — the demo's three.
+- `components/community/AlsoLike.tsx`: a card in the page's own style ("You may also like", no ›), three photos side by side, the name on one line (shrinking to 0.75 before it would cut) and the city under it; a tap opens that place's Explore. On `app/community/[slug].tsx` after the profile cards, before Reviews. Reads the filmed pool through `useFeedPool` (the CDN-cached pool endpoint, as You and the place link do).
+- `lib/feed/because.ts` and its tests deleted — kept since phase466 only for a reason line, which he has now declined in both places.
+**Decisions**: the city under the name is a fact, not a reason, and tells the three apart at a glance; say so if he wants the name alone. City pages are not changed — the demo showed a neighbourhood page only.
+**Verified**: mobile tsc; 1,096 tests (the 9 reason-line tests went with their module); biome; `expo export --platform ios`.
+**Not verified**: on a device.
+
+---
+
 ## 2026-11-29 20:44 UTC — phase468: "You may also like" demo redrawn on the real Explore page
 
 **Objective**: Owner on `/demos/also-like-v1`: 「你这个demo里其他地方和现在app里完全不一样」. He was right — v1 drew the Explore page from memory as a two-column grid of tiles; the page is a stack of full-width cards (Safety, Schools, Convenience, Potential, Cost, Dues), each a small-caps label with a ›.
