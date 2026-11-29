@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 07:40 UTC — phase440.2: St. Ives re-cut as the owner's Spotlight — watermark and agent end card live; the dev client waits on EAS
+
+**Actions**: render workers restarted onto phase440 (`launchctl kickstart -k` ×3; none was mid-job). `scripts/admin/run-community-tour.ts --agent-film <id>` (phase440.1, main `6e23c148`) writes `tour_assemblies.agent_film_id` at insert, so the worker sees the Spotlight from the start. `pnpm tour st-ives --steps assemble --run 080d21c3 --agent-film 23116ba5` → **assembly `5cf56173`, stream `35745be9…`, 77 s**: his pill (photo, "Qiaoxuan", Keller Williams) low left and "percho" top right on every clip, his card at the end (photo, name, Keller Williams · phone, St. Ives Country Club). Percho's voice (no voice recorded). `agent_films.assembly_id` → `5cf56173`; `/watch/c/st-ives?agent=royxue812` and `/api/mobile/community/st-ives` both play it — St. Ives has no Percho film, so the agent's cut is the community's film (owner's rule).
+**Blocked**: dev client 1.1.2 (23) with expo-audio — `eas build` refused: the account's Free-plan iOS builds for November are used; they reset Tue 2026-12-01. No Xcode on the Mac mini for a local build. Owner to choose: wait, or EAS Starter ($19/month, which also carries the over-the-air update quota).
+
 ## 2026-11-29 07:00 UTC — phase440: the agent's voice, their name on the video, their end card; dev client 1.1.2 (23)
 
 **Objective**: the rest of `/demos/spotlight-screens-v6` (owner: 「按这个做到app里」) — 「增加水印 … 支持视频里agent头像 还有语音功能选项」, the voice made from the agent's own recording (「agent提供声音 我们帮他自动生成」). The Gemini API project is Tier 1 (owner).
