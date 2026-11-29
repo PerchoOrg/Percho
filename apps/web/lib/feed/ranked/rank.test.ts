@@ -119,6 +119,12 @@ describe('rankCatalogue over 10,000 homes', () => {
     // Explore and near slots: homes from cities the buyer has said nothing about.
     const elsewhere = first.filter((h) => h.geoUnitId !== windward.geoUnitId).length;
     expect(elsewhere).toBeGreaterThanOrEqual(3);
+    // And the explore slots really explore: away from the liked price too.
+    const wwPrice = 910_000;
+    const away = first.filter(
+      (h) => h.geoUnitId !== windward.geoUnitId && Math.abs(Math.log((h.price as number) / wwPrice)) > 0.35,
+    ).length;
+    expect(away).toBeGreaterThanOrEqual(2);
   });
 
   it('deals the best fit first wherever it sits — the 10,001st home', () => {

@@ -56,6 +56,14 @@ rotation, not on the way in.
 **Actions**: `app/agent/[id].tsx` — the ••• and the system action sheet (phase451) are gone. Live: Share and a grey **Deactivate** side by side, the page's own button pair; Off: **Activate** in Share's place; every state: red **Delete spotlight** at the foot of the page (still the system confirm, the same as the You tab's Delete account). Test material at `apps/web/public/demos/spotlight-test-laurel-springs/` (→ percho.co/demos/spotlight-test-laurel-springs): Laurel Springs, Suwanee (`55647424`, county outline, no film). Places API: 4 + 1 text searches, 19 photos (~$0.25); 9 chosen without faces in front. Set A: 4 photos with GPS at the golf club ± 60 m + an 8 s clip (QuickTime ISO6709, same tags as the St. Ives clip) — all five `match_community` → Laurel Springs, Suwanee, by boundary. Set B: 5 photos with no location, for the name + pin + size step — "Laurel Springs" → Google "Laurel Springs Golf Club" → `scoreArea` 0.96 → Laurel Springs (not the three of that name in Marietta / Smyrna).
 **Learnings**: Hamilton Mill (Dacula) was tried first and dropped — its county plats split it into sections, and its golf club, amenity centre and tennis centre each match a different section row ("Millwater Crossing II at Hamilton Mill", "Hamiltom Mill South Amenity", "Villages at Hamilton Mill"), never the "Hamilton Mill" row. A master-planned community filed in sections will place an agent's photos on a section name; worth a parent/section fold in the matcher before real agents arrive.
 
+## 2026-11-29 11:50 UTC — phase462: explore slots explore
+
+**Objective**: the production run after phase461 showed every one of 12 homes for a buyer who liked Windward within $775K–$925K — the two "explore" slots included. The design's explore slot is "a city or a price the buyer has not looked at"; it was picking the least-shown corner's best-scoring home, which sat next to the taste.
+**Actions**: `interleave` (`@percho/shared/recommend`): an explore slot now takes the least-shown corner, and among those the one in a city with no reaction AND in the price third furthest from the liked one; within it, the corner's best. Applies to neighbourhoods and homes alike. Test: after a liked neighbourhood, at least 2 of the first 12 homes are outside its city and more than ~40% away from its price.
+**Verified**: shared tsc; web ranking tests 15; mobile 1,068 (the question-effect tests on the live pool unchanged).
+
+---
+
 ## 2026-11-29 11:30 UTC — phase461: the phone asks the server for its homes; question cards pictured on both doors everywhere
 
 **Objective**: step 4 of the owner's 2026-11-29 ask — 「fmls接入后无缝衔接」 — and the last of the four.
