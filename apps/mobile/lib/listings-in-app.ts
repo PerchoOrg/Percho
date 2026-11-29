@@ -39,3 +39,21 @@ export const TEST_HOMES =
 	typeof __DEV__ !== "undefined" &&
 	__DEV__ &&
 	process.env.EXPO_PUBLIC_TEST_HOMES === "1";
+
+/**
+ * Homes ranked by the server (phase461): the feed asks
+ * `POST /api/mobile/feed/ranked` for its homes — the best of the whole
+ * catalogue for this buyer — instead of paging the pool's fixed order.
+ *
+ * On wherever homes are on: the build that turns `LISTINGS_IN_APP` on for
+ * FMLS gets it with no other change. Before then, a development bundle started
+ * with `EXPO_PUBLIC_RANKED_HOMES=synthetic` turns it on against the server's
+ * made-up homes, to try the whole path with homes on a phone. `__DEV__` keeps
+ * that out of every release bundle, as `TEST_HOMES` is kept out.
+ */
+export const RANKED_HOMES_FIXTURE =
+	typeof __DEV__ !== "undefined" &&
+	__DEV__ &&
+	process.env.EXPO_PUBLIC_RANKED_HOMES === "synthetic";
+
+export const RANKED_HOMES = LISTINGS_IN_APP || RANKED_HOMES_FIXTURE;

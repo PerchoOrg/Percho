@@ -49,8 +49,17 @@ async function poolPage(stage: number, offset: number, homes: boolean): Promise<
   return (await res.json()) as PoolBody;
 }
 
+/** The first page, tried twice: a database read can time out under load. */
+async function firstPage(stage: number, homes: boolean): Promise<PoolBody> {
+  try {
+    return await poolPage(stage, 0, homes);
+  } catch {
+    return poolPage(stage, 0, homes);
+  }
+}
+
 async function read(stage: number, homes: boolean): Promise<Catalogue> {
-  const first = await poolPage(stage, 0, homes);
+  const first = await firstPage(stage, homes);
   const all = [...first.pool.listings];
   let done = first.done || !homes;
   for (let page = 1; !done && page < MAX_PAGES; page++) {
@@ -89,8 +98,17 @@ export async function loadCatalogue(opts: {
   }
   const catalogue = await entry.catalogue;
   if (opts.synthetic === undefined) return catalogue;
-  return {
-    ...catalogue,
-    homes: syntheticHomes(opts.synthetic, catalogue.communities, catalogue.cities),
-  };
+  // Made once per catalogue and count, not on every request.
+  const made = `${key}|${opts.synthetic}`;
+  let homes = synthetic.get(made);
+  if (homes === undefined || homes.of !== catalogue) {
+    homes = {
+      of: catalogue,
+      homes: syntheticHomes(opts.synthetic, catalogue.communities, catalogue.cities),
+    };
+    synthetic.set(made, homes);
+  }
+  return { ...catalogue, homes: homes.homes };
 }
+
+const synthetic = new Map<string, { of: Catalogue; homes: PoolListingDTO[] }>();

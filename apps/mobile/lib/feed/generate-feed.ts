@@ -58,7 +58,7 @@ import {
 	trailingRun,
 } from "./rhythm";
 import type { SignalState } from "./signals";
-import { isLayerSuppressed } from "./signals";
+import { EMPTY_SIGNALS, isLayerSuppressed } from "./signals";
 
 /** Server-supplied inventory. */
 export interface FeedPool {
@@ -348,6 +348,8 @@ interface FillContext {
 	knows: boolean;
 	/** The place score's context — the place questions read it too. */
 	score: ScoreContext;
+	/** `GenerateFeedInput.now`, for the questions' one-a-day rule. */
+	now?: number;
 	loopedIds: string[];
 	/** The rotation this call STARTED at — the looped cursors' cross-page base. */
 	rotate0: number;
@@ -485,8 +487,8 @@ function onSide(
  *
  * NOT rendered — the card printed "18 homes · median $342,000" under each door
  * until the owner cut it on 2026-09-12 (「no need to show that, just asking
- * preference」). It survives as the input to `grounding`, which prefers
- * questions this pool can actually act on.
+ * preference」). Kept on the card for the tests that check which homes a
+ * side stands for; nothing ranks by it.
  */
 function homesOnSide(
 	ctx: FillContext,
@@ -620,6 +622,43 @@ function evenPlates(
 }
 
 /** Lights both doors. See `lightSide` and `evenPlates`. */
+/**
+ * A house question's doors as the deck would light them from `pool` — the
+ * photographs each side would show, and how many homes fall on it — whether
+ * or not the question would then be asked (it is asked only with both doors
+ * pictured). For the door tests; the deck lights through the same code.
+ */
+export function lightHouseQuestion(
+	pool: FeedPool,
+	card: TradeoffCardV3,
+	signals: SignalState = EMPTY_SIGNALS,
+): TradeoffCardV3 {
+	const score = scoreContext(signals, pool);
+	return withLitDoors(
+		{
+			stage: 4,
+			signals,
+			pool,
+			seen: new Set(),
+			level: null,
+			geoRanked: [],
+			communityRanked: rankCommunities(
+				pool.communities,
+				signals,
+				score,
+				new Set(),
+				false,
+			),
+			listingRanked: rankListings(pool, signals, score),
+			knows: false,
+			score,
+			loopedIds: [],
+			rotate0: 0,
+		},
+		card,
+	);
+}
+
 function withLitDoors(ctx: FillContext, card: TradeoffCardV3): TradeoffCardV3 {
 	const medians = poolMedians(ctx.listingRanked);
 	const lit = lightSide(ctx, card.left, new Set(), medians);
@@ -648,25 +687,6 @@ function axesAsked(seen: ReadonlySet<string>): Set<string> {
 		if (seen.has(card.id)) out.add(card.axis);
 	}
 	return out;
-}
-
-/**
- * How much a question can say today: 2 when both doors carry real numbers, 1
- * when one does, 0 when it is copy alone.
- *
- * The bank is deliberately larger than the data (owner: 「if no data it is fine
- * for now」), so this is what keeps the deck showing its best questions first
- * without ever removing the others.
- */
-function grounding(card: TradeoffCardV3): number {
-	return (
-		(card.left.homes !== undefined || (card.left.photos?.length ?? 0) > 0
-			? 1
-			: 0) +
-		(card.right.homes !== undefined || (card.right.photos?.length ?? 0) > 0
-			? 1
-			: 0)
-	);
 }
 
 /**
@@ -894,8 +914,17 @@ function withDoors(
 	return { ...card, left: l, right: r };
 }
 
-function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
+function pickTradeoff(
+	ctx: FillContext,
+	rotate: number,
+	now?: number,
+): TradeoffCardV3 | null {
 	if (poolIsBare(ctx)) return null;
+	// A question about the place first, when one can be asked (phase461): its
+	// doors are pictured from the places it leads to. The deck with homes asks
+	// them too.
+	const place = pickPlaceQuestion(ctx, now);
+	if (place !== null) return place;
 
 	const asked = axesAsked(ctx.seen);
 	const fresh: TradeoffCardV3[] = [];
@@ -912,18 +941,18 @@ function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 			: TRADEOFFS.filter((card) => askableForHomes(ctx, card));
 	if (pool.length === 0) return null;
 
-	let best: TradeoffCardV3 | null = null;
-	let bestScore = -1;
+	// Both doors pictured, or the question is not asked (owner, 2026-11-29:
+	// 「问题卡要确保两边都有图像」) — the slot takes a real card instead.
 	for (const card of pool) {
 		const lit = withLitDoors(ctx, card);
-		const score = grounding(lit);
-		if (score > bestScore) {
-			best = lit;
-			bestScore = score;
+		if (
+			(lit.left.photos?.length ?? 0) > 0 &&
+			(lit.right.photos?.length ?? 0) > 0
+		) {
+			return lit;
 		}
-		if (score === 2) break;
 	}
-	return best;
+	return null;
 }
 
 function pickGeo(ctx: FillContext, rotate: number): FeedCardV3 | null {
@@ -999,7 +1028,7 @@ function fillSlot(
 ): FeedCardV3 | null {
 	switch (slot.fill) {
 		case "tradeoff":
-			return pickTradeoff(ctx, rotate);
+			return pickTradeoff(ctx, rotate, ctx.now);
 		case "geo":
 			return pickGeo(ctx, rotate);
 		case "community":
@@ -1260,6 +1289,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		listingRanked: rankListings(pool, signals, score),
 		knows,
 		score,
+		...(input.now !== undefined ? { now: input.now } : {}),
 		loopedIds: [],
 		rotate0,
 	};

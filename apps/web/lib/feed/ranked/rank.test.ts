@@ -81,6 +81,14 @@ describe('synthetic homes', () => {
     }
   });
 
+  it("are in their neighbourhood's own city", () => {
+    for (const h of homes.filter((x) => x.communityId).slice(0, 500)) {
+      const c = communities.find((x) => x.slug === h.communityId) as PoolCommunityDTO;
+      expect(h.geoUnitId).toBe(c.geoUnitId);
+      expect(h.city).toBe(cities.find((u) => u.id === c.geoUnitId)?.name);
+    }
+  });
+
   it('spread over every filmed city, most inside a neighbourhood', () => {
     expect(new Set(homes.map((h) => h.geoUnitId)).size).toBe(cities.length);
     const inside = homes.filter((h) => h.communityId).length / homes.length;

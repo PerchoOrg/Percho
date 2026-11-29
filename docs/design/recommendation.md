@@ -231,21 +231,18 @@ slots draw from outside it.
 | Phase | Work | Visible to the owner | When |
 |---|---|---|---|
 | A | The missing signals; the score table; 7 + 3 + 2; place questions back in the mix; in a dev bundle, the score sheet | A like shows a few cards on; an occasional question; small, because 28 films | **Built in phase425, on the phone** — see below |
-| B | Server ranking over the whole catalogue; an item-feature table; the end-of-pool card | Nothing — this is the road for 10,000 | Before listings go live |
+| B | Server ranking over the whole catalogue; ~~an item-feature table~~; ~~the end-of-pool card~~ | Nothing — this is the road for 10,000 | **Built 2026-11-29, phases 459–461** (below) |
 | C | Co-like across places (`/api/mobile/similar` does it for listings today); film completion in the score; tune the table from the log | Places liked by buyers with similar likes | ~1,000 buyers with ≥ 5 likes each. Earlier it is noise |
 
 No new service and no new spend in any phase.
 
-**Phase B is deferred, on evidence (phase427).** Reading the pool path:
-under `videosOnly`, which the phone always sends, `/api/mobile/feed` returns
-EVERY filmed community and city on its first page — the phone already holds
-the whole catalogue, and phase425's re-deal ranks all of it. So today nothing
-sits out of reach. And four screens (Feed, Saved, Search, You) read that same
-whole-catalogue response, so a ranked 12-card feed endpoint alone would not
-stop the phone downloading everything. Phase B belongs with listings: the
-listing path (`fetchBrowseCardsVideosOnly(offset, limit)`) is the one that
-pages a fixed order, and the other screens' reads need reshaping at the same
-time.
+**Phase B, built on 2026-11-29 (phases 459–461)** — the owner: 「服务器端也要做 假设你有一些测试数据 不要被block 我们的目的是fmls接入后无缝衔接」. Phase427 had deferred it; he overruled that.
+
+- **One score** (`@percho/shared/recommend`, phase459): neighbourhoods, city films AND homes, read from rows or cards by the same functions (`communityItem`, `cityItem`, `homeItem`). The buyer is a `Profile` the phone builds (`profileOf`) and sends; answers travel as matchers, so the server needs no question bank. The phone ranks homes by it too; phase303's separate home ledger and its photo-style term (vision tagger — out of bounds for FMLS photos) are gone.
+- **The endpoint** (`POST /api/mobile/feed/ranked`, phase460): the next `limit` of each kind from the whole catalogue, in deal order; `pool` shaped as the pool endpoint's. The catalogue is read through the pool endpoint in process (same DTOs, same §0.2 gate), homes paged to the end, held 5 min. No feature table: at 10,000 homes the in-process read is enough — revisit `MAX_PAGES` and the hold when FMLS brings more.
+- **Test data** (`synthetic-homes.ts`): `fixture: "synthetic"` ranks against up to 20,000 made-up homes on the real neighbourhoods, shaped as `PoolListingDTO`. Verified on production: a page in ~0.8 s; a cold buyer's 12 homes from 8 cities; after a liked neighbourhood 7 of 12 there and the rest near in price; after a budget answer the page moves to the figure.
+- **The phone** (phase461): `RANKED_HOMES` = `LISTINGS_IN_APP` || a dev bundle with `EXPO_PUBLIC_RANKED_HOMES=synthetic`. On, the pool hook takes the pool endpoint's places with `listings=0` and its homes from the ranked endpoint, page after page; every signal asks for a fresh page 400 ms after the last one, and homes that arrive are dealt into the tail. Off — today's store build, and the owner's dev client — nothing changes. **Turning `LISTINGS_IN_APP` on for FMLS turns this on with it: no other change.**
+- Not built: an end-of-pool card (the deck still loops; with 28 films a buyer would meet it daily) and the 14-day return (signals carry no dates).
 
 **Question cards (phase427)**, as `/demos/question-cards-v1` showed them:
 answered by a tap on a door (`DOOR_LEFT_TAP_TARGET` / `…RIGHT…`), the door

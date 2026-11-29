@@ -60,7 +60,9 @@ export function syntheticHomes(
   for (let i = 0; i < count; i++) {
     const inside = communities.length > 0 && r() < 0.6;
     const c = inside ? communities[Math.floor(r() * communities.length)] : undefined;
-    const city = filmed[Math.floor(r() * filmed.length)];
+    // A home in a neighbourhood is in that neighbourhood's city.
+    const drawn = filmed[Math.floor(r() * filmed.length)];
+    const city = (c?.geoUnitId ? cities.find((u) => u.id === c.geoUnitId) : undefined) ?? drawn;
     const base =
       (c ? dollarsOf(c.glance?.cells[0]?.value ?? '') : undefined) ??
       (city ? dollarsOf(city.glance?.cells[0]?.value ?? '') : undefined) ??

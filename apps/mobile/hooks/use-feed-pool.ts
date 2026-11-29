@@ -14,11 +14,12 @@
  * so far instead of only the newest slice.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { feedPoolUrl } from "../lib/api/base";
+import { feedPoolUrl, feedRankedUrl } from "../lib/api/base";
 import type { FunnelStage } from "../lib/feed/card-types";
 import { samplerEnabled } from "../lib/feed/dev-sampler";
 import { EMPTY_POOL, type FeedPool } from "../lib/feed/generate-feed";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
+import type { RankedBody } from "../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PAGE_RETRIES } from "../lib/feed/ratios";
 
 /** The feed endpoint's own ceiling (`lib/zod/feed-pool.ts`). */
@@ -41,6 +42,13 @@ interface UseFeedPoolArgs {
 	 * does.
 	 */
 	focus?: { kind: "city" | "community"; id: string } | undefined;
+	/**
+	 * Homes ranked by the server (phase461, `RANKED_HOMES`): the request body
+	 * for the next ranked page, read when it is sent so it carries the buyer as
+	 * they are now. Absent → homes come from the pool endpoint's pages, as
+	 * before. Ignored on a place's own page, whose homes are that place's.
+	 */
+	ranked?: (() => RankedBody) | undefined;
 }
 
 interface UseFeedPoolResult {
@@ -53,6 +61,11 @@ interface UseFeedPoolResult {
 	fetchMore: () => void;
 	/** Retry after an offline stretch. Clears the failure streak. */
 	retry: () => void;
+	/**
+	 * Ask the server for the best homes again, for the buyer as they are now —
+	 * after a like, an answer, a look. A no-op without `ranked`.
+	 */
+	refreshRanked: () => void;
 }
 
 /**
@@ -94,12 +107,30 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 	};
 }
 
+/**
+ * One ranked page of homes, merged into `pool` by the caller. Returns `done`:
+ * the server had nothing left to deal.
+ */
+async function rankedPage(
+	body: RankedBody,
+): Promise<{ pool: FeedPool; done: boolean }> {
+	const res = await fetch(feedRankedUrl(), {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify(body),
+	});
+	if (!res.ok) throw new Error(`feed ranked: HTTP ${res.status}`);
+	const parsed = parsePoolResponse(await res.json());
+	return { pool: parsed.pool, done: parsed.done };
+}
+
 export function useFeedPool({
 	stage,
 	cities,
 	likedCommunityIds,
 	enabled,
 	focus,
+	ranked,
 }: UseFeedPoolArgs): UseFeedPoolResult {
 	// A place's page starts from what its opener handed over; the request
 	// below still runs and its answer takes over.
@@ -150,6 +181,11 @@ export function useFeedPool({
 	const focusKind = focus?.kind;
 	const focusId = focus?.id;
 
+	const rankedRef = useRef(ranked);
+	rankedRef.current = ranked;
+	/** Ranked homes are on for this pool: never on a place's own page. */
+	const rankedMode = ranked !== undefined && focusKind === undefined;
+
 	const load = useCallback(
 		async (reset: boolean) => {
 			if (inFlight.current) return;
@@ -159,6 +195,20 @@ export function useFeedPool({
 			if (reset || offset === 0) setLoading(true);
 
 			try {
+				// Ranked: the pool endpoint gave every neighbourhood and city on its
+				// first page (`videosOnly`), so a later page is homes only — asked of
+				// the ranking, not read off the pool's fixed order.
+				if (rankedMode && offset > 0) {
+					const body = rankedRef.current?.();
+					if (!body) return;
+					const page = await rankedPage(body);
+					if (mine !== token.current) return;
+					failures.current = 0;
+					setOffline(false);
+					setExhausted(page.done);
+					setPool((prev) => mergePool(prev, page.pool));
+					return;
+				}
 				const scopedCities = citiesRef.current;
 				const scopedLiked = likedRef.current;
 				const res = await fetch(
@@ -201,6 +251,8 @@ export function useFeedPool({
 						...(focusKind && focusId
 							? { focus: { kind: focusKind, id: focusId } }
 							: {}),
+						// Ranked: no homes from the pool's pages — the ranking sends them.
+						...(rankedMode ? { listings: false } : {}),
 					}),
 				);
 				if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
@@ -211,8 +263,25 @@ export function useFeedPool({
 				setOffline(false);
 				offsetRef.current =
 					offset + (samplerEnabled() ? SAMPLER_PAGE_SIZE : FIRST_PAGE_SIZE);
-				setExhausted(parsed.done);
-				setPool((prev) => (reset ? parsed.pool : mergePool(prev, parsed.pool)));
+				let next = parsed.pool;
+				let done = parsed.done;
+				if (rankedMode) {
+					const body = rankedRef.current?.();
+					if (body) {
+						// A ranked page that fails leaves the places standing: the feed
+						// works without homes, as the store build does.
+						try {
+							const page = await rankedPage(body);
+							next = mergePool(next, page.pool);
+							done = page.done;
+						} catch {
+							done = false;
+						}
+					}
+					if (mine !== token.current) return;
+				}
+				setExhausted(done);
+				setPool((prev) => (reset ? next : mergePool(prev, next)));
 			} catch {
 				if (mine !== token.current) return;
 				failures.current += 1;
@@ -225,7 +294,7 @@ export function useFeedPool({
 				inFlight.current = false;
 			}
 		},
-		[stage, focusKind, focusId],
+		[stage, focusKind, focusId, rankedMode],
 	);
 
 	// ONLY a stage change rebuilds the pool: the server gates its listing rows by
@@ -252,5 +321,36 @@ export function useFeedPool({
 		void load(offsetRef.current === 0);
 	}, [load]);
 
-	return { pool, loading, offline, exhausted, fetchMore, retry };
+	/*
+	 * A fresh ranked page for the buyer as they are now. Not through `load`:
+	 * it must not wait behind, or be dropped by, a page already in flight —
+	 * a like should reach the server even while the next page is loading.
+	 */
+	const refreshing = useRef(false);
+	const refreshRanked = useCallback(() => {
+		if (!rankedMode || refreshing.current) return;
+		const body = rankedRef.current?.();
+		if (!body) return;
+		refreshing.current = true;
+		const mine = token.current;
+		rankedPage(body)
+			.then((page) => {
+				if (mine !== token.current) return;
+				setPool((prev) => mergePool(prev, page.pool));
+			})
+			.catch(() => {})
+			.finally(() => {
+				refreshing.current = false;
+			});
+	}, [rankedMode]);
+
+	return {
+		pool,
+		loading,
+		offline,
+		exhausted,
+		fetchMore,
+		retry,
+		refreshRanked,
+	};
 }

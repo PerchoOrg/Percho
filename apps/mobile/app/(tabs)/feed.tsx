@@ -99,6 +99,7 @@ import {
 	withoutSwipedAway,
 } from "../../lib/feed/place-deck";
 import { scoreContext, scoreSheet } from "../../lib/feed/place-score";
+import { rankedBody } from "../../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PREFETCH_DISTANCE } from "../../lib/feed/ratios";
 import { preferScope } from "../../lib/feed/scope";
 import {
@@ -109,18 +110,22 @@ import {
 import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
+	AGENT_TAP_TARGET,
 	CARD_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
-	AGENT_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 } from "../../lib/gesture/tap-slot";
 import { haptics } from "../../lib/haptics";
 import { launchDone } from "../../lib/launch-ready";
-import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
+import {
+	LISTINGS_IN_APP,
+	RANKED_HOMES,
+	RANKED_HOMES_FIXTURE,
+} from "../../lib/listings-in-app";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
@@ -235,6 +240,15 @@ const DISLIKE_STAMP = <DislikeStamp />;
 
 /** How many of a deck's first stills are fetched before it is opened. */
 const DECK_STILLS_AHEAD = 2;
+
+/**
+ * Whether the deck deals homes: the build with listings, or a development
+ * bundle trying the ranked path against synthetic homes (`RANKED_HOMES`).
+ */
+const DEAL_HOMES = LISTINGS_IN_APP || RANKED_HOMES;
+
+/** After a signal, how long to wait for the next before asking for fresh homes. */
+const RANKED_REFRESH_MS = 400;
 
 /** Left sooner than this, a card was not looked at (`applySkip`). */
 const QUICK_SKIP_MS = 2000;
@@ -428,13 +442,34 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		[signals.geo],
 	);
 
-	const { pool, loading, offline, exhausted, fetchMore } = useFeedPool({
-		stage,
-		cities,
-		likedCommunityIds: signals.likedCommunityIds,
-		enabled: hydrated,
-		focus,
-	});
+	/**
+	 * The ids the deck holds, for the ranked request's `seen` — kept in a ref
+	 * so the request built later carries the deck as it is then.
+	 */
+	const deckIds = useRef<readonly string[]>([]);
+	/** The next ranked page's body: the buyer as they are when it is sent. */
+	const rankedRequest = useCallback(() => {
+		const s = useFeedSession.getState();
+		return rankedBody({
+			stage,
+			signals: s.signals,
+			priorities: usePriorityStore.getState().weights,
+			seen: [...s.seenIds, ...deckIds.current],
+			hidden: s.hiddenIds,
+			limit: FIRST_PAGE_SIZE,
+			synthetic: RANKED_HOMES_FIXTURE,
+		});
+	}, [stage]);
+
+	const { pool, loading, offline, exhausted, fetchMore, refreshRanked } =
+		useFeedPool({
+			stage,
+			cities,
+			likedCommunityIds: signals.likedCommunityIds,
+			enabled: hydrated,
+			focus,
+			...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
+		});
 
 	// A place's page is the same visit to the app, not another one.
 	useEffect(() => {
@@ -599,7 +634,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			seenIds: s.seenIds,
 			count: FIRST_PAGE_SIZE,
 			rotate: 0,
-			listings: LISTINGS_IN_APP,
+			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			now: Date.now(),
 		});
@@ -639,6 +674,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	 */
 	const deckRef = useRef(deck);
 	deckRef.current = deck;
+	deckIds.current = deck.map((c) => c.id);
 	activeIndexRef.current = activeIndex;
 
 	const appendPage = useCallback(() => {
@@ -662,7 +698,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			seenIds: [...s.seenIds, ...current.map((c) => c.id)],
 			count: FIRST_PAGE_SIZE,
 			rotate: rotate.current,
-			listings: LISTINGS_IN_APP,
+			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			now: Date.now(),
 		});
@@ -769,7 +805,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					signals: fresh,
 					pool: dealPool(),
 					seenIds: useFeedSession.getState().seenIds,
-					listings: LISTINGS_IN_APP,
+					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
 					now: Date.now(),
 					rotateEnd: rotate.current,
@@ -778,6 +814,28 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		},
 		[inPlace, stage, dealPool],
 	);
+
+	/*
+	 * Ranked homes (phase461): a signal also asks the server for the best homes
+	 * for the buyer as they are now — the ones the phone holds were chosen
+	 * before it. Once the last of a quick run of signals has settled, so a
+	 * buyer hearting three places in a row sends one request, not three.
+	 */
+	const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const afterSignal = useCallback(
+		(fresh: SignalState) => {
+			redealTail(fresh);
+			if (!RANKED_HOMES || inPlace) return;
+			if (refreshTimer.current) clearTimeout(refreshTimer.current);
+			refreshTimer.current = setTimeout(refreshRanked, RANKED_REFRESH_MS);
+		},
+		[redealTail, refreshRanked, inPlace],
+	);
+	// The homes that answer arrives with are dealt into the tail as they land.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the count of homes is the trigger; the re-deal reads the pool itself
+	useEffect(() => {
+		if (RANKED_HOMES) redealTail(useFeedSession.getState().signals);
+	}, [pool.listings.length, redealTail]);
 
 	/**
 	 * What the buyer says matters, on the You tab: a change there re-deals the
@@ -822,9 +880,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					? recordSwipe(card, "right", at, engagement)
 					: hideForGood(card, at, engagement);
 
-			redealTail(fresh);
+			afterSignal(fresh);
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, hideForGood, redealTail],
+		[enqueue, takeSeq, stage, sessionN, recordSwipe, hideForGood, afterSignal],
 	);
 
 	/**
@@ -839,9 +897,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			const key = `${card.id}:${kind}`;
 			if (interested.current.has(key)) return;
 			interested.current.add(key);
-			redealTail(recordInterest(card, INTEREST_WEIGHTS[kind]));
+			afterSignal(recordInterest(card, INTEREST_WEIGHTS[kind]));
 		},
-		[recordInterest, redealTail],
+		[recordInterest, afterSignal],
 	);
 
 	/** Share a card's place; a share that goes through is interest in it. */
@@ -951,12 +1009,12 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				}),
 			);
 			haptics.cardSettle();
-			redealTail(recordSwipe(card, side, at));
+			afterSignal(recordSwipe(card, side, at));
 			setTimeout(() => {
 				if (activeIndexRef.current === index) pager.current?.page(1);
 			}, ANSWERED_HOLD_MS);
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, redealTail],
+		[enqueue, takeSeq, stage, sessionN, recordSwipe, afterSignal],
 	);
 
 	/**

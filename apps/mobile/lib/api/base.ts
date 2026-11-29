@@ -160,6 +160,11 @@ export function mapUrl(b: {
  * scored 0..1 per listing id (phase303). Caller caps the id count; the
  * server re-caps at 50 regardless.
  */
+/** `POST /api/mobile/feed/ranked` — a page of the whole catalogue for one buyer. */
+export function feedRankedUrl(): string {
+	return `${apiBase()}/api/mobile/feed/ranked`;
+}
+
 export function similarUrl(likedIds: readonly string[]): string {
 	return `${apiBase()}/api/mobile/similar?likedIds=${likedIds
 		.map(encodeURIComponent)

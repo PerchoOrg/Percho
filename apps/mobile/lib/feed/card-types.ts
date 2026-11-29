@@ -429,8 +429,8 @@ export interface TradeoffSideV3 {
 	 * $342,000" under each door; the owner cut it on 2026-09-12 (「no need to
 	 * show that, just asking preference」): a trade-off asks what the buyer
 	 * wants, and a market statistic under the choice answers a question nobody
-	 * asked. `grounding()` still reads it to prefer questions this pool can
-	 * actually act on.
+	 * asked. Nothing reads it since phase461, which asks a house question only
+	 * when both its doors are pictured.
 	 */
 	homes?: number;
 }

@@ -7,7 +7,12 @@ import type {
 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import type { FeedPool } from "./generate-feed";
-import { generateFeed, mixFor, rerankTail } from "./generate-feed";
+import {
+	generateFeed,
+	lightHouseQuestion,
+	mixFor,
+	rerankTail,
+} from "./generate-feed";
 import type { GeoUnit } from "./geo-unit";
 import { homeFeatures, scoreContext, scorePlace } from "./place-score";
 import { STAGE_MIX, WINDOW } from "./ratios";
@@ -446,27 +451,30 @@ describe("the v2 trade-off bank", () => {
 			count,
 		}).cards.filter((c): c is TradeoffCardV3 => c.kind === "tradeoff");
 
+	const question = (id: string) =>
+		TRADEOFFS.find((q) => q.id === id) as TradeoffCardV3;
+
 	it("counts each side from the structured axis, not from prose", () => {
 		// `to-era` splits on `yearBuilt`, which no dim and no agent adjective can
 		// supply. The count is never drawn (the owner cut the market line on
-		// 2026-09-12) — it is what `grounding` ranks the question bank by.
-		const card = firstTradeoff(ERA_POOL, EXCEPT_ERA);
-		expect(card?.id).toBe("to-era");
-		expect(card?.left.homes).toBe(3);
-		expect(card?.right.homes).toBe(5);
+		// 2026-09-12).
+		const card = lightHouseQuestion(ERA_POOL, question("to-era"));
+		expect(card.left.homes).toBe(3);
+		expect(card.right.homes).toBe(5);
 	});
 
 	it("NEVER falls back to a listing hero", () => {
 		// The regression the whole photo rewrite exists for (owner, 2026-08-29):
 		// a front-elevation shot cannot depict "move-in ready".
-		const card = firstTradeoff(ERA_POOL);
-		expect(card).toBeDefined();
 		const heroes = ERA_POOL.listings.map((l) => l.heroUrl);
-		for (const photo of [
-			...(card?.left.photos ?? []),
-			...(card?.right.photos ?? []),
-		]) {
-			expect(heroes).not.toContain(photo.url);
+		for (const q of TRADEOFFS.filter((t) => !t.places)) {
+			const card = lightHouseQuestion(ERA_POOL, q);
+			for (const photo of [
+				...(card.left.photos ?? []),
+				...(card.right.photos ?? []),
+			]) {
+				expect(heroes).not.toContain(photo.url);
+			}
 		}
 	});
 
@@ -481,15 +489,17 @@ describe("the v2 trade-off bank", () => {
 			},
 		};
 		// `to-spread-vs-upkeep`'s left side carries dim `space`.
-		const card = firstTradeoff(lit, EXCEPT_SPREAD);
-		expect(card?.id).toBe("to-spread-vs-upkeep");
-		expect(card?.left.photos?.map((p) => p.url)).toEqual([
+		const card = lightHouseQuestion(lit, question("to-spread-vs-upkeep"));
+		expect(card.left.photos?.map((p) => p.url)).toEqual([
 			LIVING,
 			`${LIVING}?2`,
 		]);
-		// Its right side has no dim at all — copy only, and that is fine.
-		expect(card?.right.photos).toBeUndefined();
-		expect(card?.right.support.length).toBeGreaterThan(0);
+		// Its right side has no dim and no room: nothing lights it…
+		expect(card.right.photos).toBeUndefined();
+		// …so it is not asked (owner, 2026-11-29: 「问题卡要确保两边都有图像」).
+		expect(firstTradeoff(lit, EXCEPT_SPREAD)?.id).not.toBe(
+			"to-spread-vs-upkeep",
+		);
 	});
 
 	it("lights a PLACE dim with a community hero and no caption", () => {
@@ -518,11 +528,11 @@ describe("the v2 trade-off bank", () => {
 			communities: [community("c-both", ["quiet", "walkable"])],
 			dimPhotos: {},
 		};
-		const card = firstTradeoff(shared, EXCEPT_DENSITY);
-		expect(card?.left.photos?.map((p) => p.url)).toEqual([
+		const card = lightHouseQuestion(shared, question("to-quiet-vs-walkable"));
+		expect(card.left.photos?.map((p) => p.url)).toEqual([
 			"https://img/c-both.jpg",
 		]);
-		expect(card?.right.photos).toBeUndefined();
+		expect(card.right.photos).toBeUndefined();
 	});
 
 	it("shows the same number of plates on both doors", () => {
@@ -547,8 +557,9 @@ describe("the v2 trade-off bank", () => {
 	});
 
 	it("leaves an unlit door alone rather than blanking a good one", () => {
-		// An unlit field is a designed treatment, not a short stack — levelling
-		// to it would throw away the only picture the card has.
+		// Levelling the plates to an unlit side would throw away the only
+		// picture the card has — and an unlit side now keeps the card from
+		// being asked at all, rather than showing it half-empty.
 		const oneSided: FeedPool = {
 			...ERA_POOL,
 			communities: [community("c1")],
@@ -556,10 +567,9 @@ describe("the v2 trade-off bank", () => {
 				space: [{ url: "https://img/s1.jpg" }, { url: "https://img/s2.jpg" }],
 			},
 		};
-		const card = firstTradeoff(oneSided, EXCEPT_SPREAD);
-		expect(card?.id).toBe("to-spread-vs-upkeep");
-		expect(card?.left.photos).toHaveLength(2);
-		expect(card?.right.photos).toBeUndefined();
+		const card = lightHouseQuestion(oneSided, question("to-spread-vs-upkeep"));
+		expect(card.left.photos).toHaveLength(2);
+		expect(card.right.photos).toBeUndefined();
 	});
 
 	it("gives a PLACE dim three posters from three different communities", () => {
@@ -640,21 +650,22 @@ describe("the v2 trade-off bank", () => {
 
 	it("leaves the door unlit when the match rules every room photo out", () => {
 		// No fallback to the unfiltered room: the unfiltered photo is the WRONG
-		// photo, and an unlit field is the honest answer.
+		// photo.
 		const allOld: FeedPool = {
 			...ERA_POOL,
 			roomPhotos: {
 				kitchen: [{ url: "https://img/k-old.jpg", listingId: "a-old-1978" }],
 			},
 		};
-		const card = firstTradeoff(allOld, EXCEPT_ERA);
-		expect(card?.id).toBe("to-era");
-		expect(card?.left.photos).toBeUndefined();
+		expect(
+			lightHouseQuestion(allOld, question("to-era")).left.photos,
+		).toBeUndefined();
 	});
 
 	it("never lights a side whose choice no photograph can depict", () => {
 		// "No pool to look after" names no room on purpose — no frame depicts an
-		// absence — so publishing every room in the pool must not light it.
+		// absence — so publishing every room in the pool must not light it, and
+		// the question then is not asked.
 		const pooled: FeedPool = {
 			geoUnits: CITIES,
 			listings: [listing("l1"), listing("l2")],
@@ -666,12 +677,12 @@ describe("the v2 trade-off bank", () => {
 				living: [{ url: "https://img/living.jpg", listingId: "l2" }],
 			},
 		};
-		const card = firstTradeoff(pooled, except("to-pool"));
-		expect(card?.id).toBe("to-pool");
-		expect(card?.left.photos?.map((p) => p.url)).toEqual([
+		const card = lightHouseQuestion(pooled, question("to-pool"));
+		expect(card.left.photos?.map((p) => p.url)).toEqual([
 			"https://img/pool.jpg",
 		]);
-		expect(card?.right.photos).toBeUndefined();
+		expect(card.right.photos).toBeUndefined();
+		expect(firstTradeoff(pooled, except("to-pool"))?.id).not.toBe("to-pool");
 	});
 
 	it("never draws two frames of the same home on one door", () => {
@@ -686,14 +697,16 @@ describe("the v2 trade-off bank", () => {
 				living: [{ url: "https://img/lv.jpg", listingId: "l1" }],
 			},
 		};
-		const card = firstTradeoff(sameHome, except("to-topofbudget-vs-room"));
-		expect(card?.id).toBe("to-topofbudget-vs-room");
+		const card = lightHouseQuestion(
+			sameHome,
+			question("to-topofbudget-vs-room"),
+		);
 		const urls = [
-			...(card?.left.photos ?? []),
-			...(card?.right.photos ?? []),
+			...(card.left.photos ?? []),
+			...(card.right.photos ?? []),
 		].map((p) => p.url);
 		expect(new Set(urls).size).toBe(urls.length);
-		expect(card?.left.photos?.length ?? 0).toBeLessThanOrEqual(1);
+		expect(card.left.photos?.length ?? 0).toBeLessThanOrEqual(1);
 	});
 
 	it("asks at most one question per axis in a session", () => {
@@ -708,20 +721,37 @@ describe("the v2 trade-off bank", () => {
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 
-	it("holds the mix's one-in-nine rate over a long session", () => {
+	it("never asks more than one in nine, and every question it asks is pictured on both doors", () => {
 		// A trade-off fills its own slot and no other: it is not `findAlt`
 		// filler and not loop material. Before that rule a 120-card session
 		// came back with 32 of them.
+		const pictured: FeedPool = {
+			...ERA_POOL,
+			communities: [
+				community("c-q1", ["quiet"]),
+				community("c-q2", ["quiet"]),
+				community("c-q3", ["quiet"]),
+				community("c-w1", ["walkable"]),
+				community("c-w2", ["walkable"]),
+				community("c-w3", ["walkable"]),
+			],
+		};
 		const { cards } = generateFeed({
 			stage: 4,
 			signals: EMPTY_SIGNALS,
-			pool: ERA_POOL,
+			pool: pictured,
 			seenIds: [],
 			count: 120,
 		});
-		const n = cards.filter((c) => c.kind === "tradeoff").length;
-		expect(n).toBeLessThanOrEqual(15);
-		expect(n).toBeGreaterThanOrEqual(10);
+		const asked = cards.filter(
+			(c): c is TradeoffCardV3 => c.kind === "tradeoff",
+		);
+		expect(asked.length).toBeGreaterThanOrEqual(1);
+		expect(asked.length).toBeLessThanOrEqual(15);
+		for (const q of asked) {
+			expect(q.left.photos?.length ?? 0, q.id).toBeGreaterThan(0);
+			expect(q.right.photos?.length ?? 0, q.id).toBeGreaterThan(0);
+		}
 	});
 
 	it("an answer actually reorders the feed — rule 03, enforced", () => {
