@@ -29,7 +29,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     if (!detail) {
       return NextResponse.json({ error: 'community not found' }, { status: 404 });
     }
-    return NextResponse.json(detail);
+    // Public and the same for everyone, and ~2 s to build: let the CDN hold it
+    // (phase465). Shared-cache only, as on the feed — no `max-age`, so the
+    // phone always asks and a rebuilt film shows within the minute.
+    return NextResponse.json(detail, {
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 500 });

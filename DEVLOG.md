@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 19:35 UTC — phase465: Saved opens drawn — rows kept on the phone and fetched before the tab
+
+**Objective**: owner: 「点击saved 页面要加载几秒 能不能从服务器端先缓存部分saved可以不影响第一次浏览」.
+**Investigation**: the saved store keeps ids only; `saved.tsx` resolved every id from its detail endpoint when the tab first mounted. Production, timed with curl: `/api/mobile/community/<slug>` 1.5–2.5 s a request, `x-vercel-cache: MISS` every time (`max-age=0, must-revalidate`). Saved areas wait on the feed pool (another ~1.5 s). So the tab opened on spinners for 2 s or more.
+**Actions**: new `apps/mobile/state/saved-rows.ts` — the resolved rows (`fetchRow` moved here from the screen) in a persisted store; `refreshSavedRows` runs on every saved-list change (launch rehydrate, sign-in sync, a new save) and on the tab's mount: drops rows whose save is gone (removal, sign-out), fetches what is missing or older than 5 min. A kept row stays on screen until its refresh lands and through a failed one; only `ready` rows are written to the device. Saved areas: the tab hands each resolved area entry to `keepArea` and draws the kept one until the pool answers. `app/_layout.tsx` imports the store so the subscription exists from launch. `saved.tsx` reads the store instead of local state. Server: the community detail route answers `Cache-Control: public, s-maxage=60, stale-while-revalidate=120` (the feed's values) — it is public and identical for everyone. Tests: `state/saved-rows.test.ts` (7).
+**Decisions**: no new batch endpoint — the fetches now happen in the background at launch, where 2 s costs nothing, and the phone's own copy is what makes the tab instant. CDN cache kept short so a rebuilt film or profile shows within a minute or so; with few users it is often cold, which is why it is the lesser half of the fix. Kept rows are refetched once per launch (freshness is in memory), so a price or photo change still shows the first session after it.
+**Risks**: when verifying a community's API after a rebuild (new-film checklist), the first answer inside ~3 min can be the CDN's old copy — ask twice or wait. Not seen on a device by me.
+**Next steps**: owner opens Saved on the dev client after a reload — the second launch onward should show cards at once; the first launch after the update fills them in the background before he gets to the tab.
+
+---
+
 ## 2026-11-29 19:25 UTC — phase464: `buyer_tastes` — the table a signed-in buyer's taste is kept in
 
 **Objective**: item 5 of 「要做2 and 5」: a buyer's taste follows their account. Merged alone, before any code reads it, so the table exists first (as phase340 did with `communities.profile`).
