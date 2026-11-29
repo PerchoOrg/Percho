@@ -60,7 +60,10 @@ export type FilmMedia = {
 	reason: string | null;
 	inCommunity: boolean;
 	durationS: number | null;
+	/** The grid's square thumbnail (a video's frame). */
 	url: string | null;
+	/** What a tap opens: the photo at screen size, or the video's stream (phase445). */
+	fullUrl?: string | null;
 };
 
 export type FilmOptions = { showName: boolean; narration: "percho" | "agent" };

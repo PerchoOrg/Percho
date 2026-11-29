@@ -25,10 +25,12 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MediaViewer } from "../../components/agent/MediaViewer";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { StateBadge } from "../../components/agent/StateBadge";
 import {
 	type FilmDetail,
+	type FilmMedia,
 	type FilmOptions,
 	finishPhoto,
 	getFilm,
@@ -71,6 +73,7 @@ export default function SpotlightScreen() {
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<null | "make" | "photo" | "option">(null);
+	const [viewing, setViewing] = useState<FilmMedia | null>(null);
 
 	const load = useCallback(() => {
 		void getFilm(id).then((r) => {
@@ -365,8 +368,10 @@ export default function SpotlightScreen() {
 				</Text>
 				<View style={styles.grid}>
 					{film.media.map((m) => (
-						<View
+						<Pressable
 							key={m.id}
+							onPress={() => setViewing(m)}
+							accessibilityRole="imagebutton"
 							style={[styles.cell, { width: cellSide, height: cellSide }]}
 						>
 							{m.url ? (
@@ -390,11 +395,12 @@ export default function SpotlightScreen() {
 									▶ {m.durationS ? `${Math.round(m.durationS)}s` : ""}
 								</Text>
 							) : null}
-						</View>
+						</Pressable>
 					))}
 				</View>
 				<Text style={styles.consent}>{CONSENT}</Text>
 			</ScrollView>
+			<MediaViewer item={viewing} onClose={() => setViewing(null)} />
 		</View>
 	);
 }

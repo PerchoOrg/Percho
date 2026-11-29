@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 08:40 UTC — phase445: a tap on a Spotlight photo opens it; the feed's agent tag sits lower
+
+**Objective**: owner: 「可以看到照片了但是点击不能打开」; 「feed里右上角的agent card稍微向下一点」. Same message asked for an analytics tab and what "Add photos" does — answered in chat, nothing built (below).
+**Actions**: `lib/agent-films/server.ts` — `signedUrls(paths, 'thumb' | 'full')`; each media item gains `fullUrl` (photo signed at 1600 px wide, `contain`; a video's Stream manifest). `components/agent/MediaViewer.tsx` — a full-screen modal: the photo fitted to the screen (tap or Done closes), a video in `SpotlightPlayer`. Grid tiles in `app/agent/[id].tsx` are `Pressable`s that open it. `CardCorner` — the agent tag has `marginTop: CORNER_GAP`, twice the gap under the disc row.
+**Learnings**: for St. Ives the event log holds only `explore_tap` (5, all the owner's) — no impressions, plays, contact taps, shares or web visits are recorded per card. An analytics tab needs those events first; proposed to the owner, not started.
+**Open**: "Add photos" on a live Spotlight stores the material but nothing re-cuts the film — today a re-cut is run by hand. Asked the owner whether adding should start a new cut automatically (tagging and clip renders cost money; a Seedance clip ~$0.14).
+
 ## 2026-11-29 08:20 UTC — phase444: the Spotlight page's grid finally shows; title "Community Spotlight"
 
 **Objective**: owner's screenshot — the grid under YOUR PHOTOS & VIDEOS · 10 is a stack of hairlines, nothing in them; 「点进去的title就写community spotlight」.
