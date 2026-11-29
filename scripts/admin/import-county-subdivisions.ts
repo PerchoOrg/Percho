@@ -58,65 +58,9 @@ import {
   pointInBbox,
   pointInPolygon,
 } from '../../apps/web/lib/geo/point-in-polygon.js';
+import { type CountyLayer, LAYERS } from '../../apps/web/lib/communities/county-plats.js';
 import { slugify } from '../../apps/web/lib/utils/slug.js';
 
-/**
- * One county's plat layer. All six metro counties publish ArcGIS REST, so the
- * only thing that varies is the URL, which field holds the name, and how the
- * layer marks a polygon as residential.
- *
- * Verified 2026-09-07; feature counts are that day's.
- */
-type CountyLayer = {
-  county: string;
-  url: string;
-  nameField: string;
-  /** Values of `codeField` that are somewhere a person lives. */
-  residential?: { codeField: string; keep: string[] };
-};
-
-const LAYERS: Record<string, CountyLayer> = {
-  // 8,796 polygons. The only county that pre-splits name from phase (DEVNAME +
-  // DEVDESC), which is why it is the reference implementation.
-  gwinnett: {
-    county: 'Gwinnett',
-    url: 'https://gis3.gwinnettcounty.com/mapvis/rest/services/accela/agis_gwinnett/MapServer/23',
-    nameField: 'DEVNAME',
-    // Drops APARTMENT (rentals), OFFICE/CONDO, OTHER (commercial centres),
-    // Mobilehome and the 138 uncoded rows: 8,796 → 8,492 phases.
-    residential: { codeField: 'LCODE', keep: ['SUBDIV', 'TOWNHOME', 'CONDO'] },
-  },
-  // 8,719 polygons. No land-use code; the junk is names like '1ST FLOOR' and
-  // '2ND FLOOR', condo floors recorded as subdivisions, which `cleanName`
-  // drops for being under three characters of real name — they are caught by
-  // the numeric-name guard instead.
-  cobb: {
-    county: 'Cobb',
-    url: 'https://gis.cobbcounty.gov/gisserver/rest/services/cobbpublic/Parcels/MapServer/2',
-    nameField: 'SUBDIVNAME',
-  },
-  // 6,281 polygons, phase inside the name ('CREEK PARK HILLS UNIT 9').
-  dekalb: {
-    county: 'DeKalb',
-    url: 'https://dcgis.dekalbcountyga.gov/mapping/rest/services/Subdivision/FeatureServer/0',
-    nameField: 'SUBDIV_NAME',
-  },
-  // 3,964 polygons, mostly whole subdivisions already. Its service says the
-  // data is for 'your personal use'; owner accepted that wording 2026-09-07.
-  fulton: {
-    county: 'Fulton',
-    url: 'https://services1.arcgis.com/AQDHTHDrZzfsFsB5/arcgis/rest/services/LandBase_Subdivisions/FeatureServer/0',
-    nameField: 'SubdivName',
-  },
-  // 2,743 polygons, phase inside the name.
-  forsyth: {
-    county: 'Forsyth',
-    url: 'https://geo.forsythco.com/gisworkflow/rest/services/Public/Subdivisions/FeatureServer/0',
-    nameField: 'CNVYNAME',
-  },
-  // NOT Cherokee: its polygon layer has 1,011 rows against 94,657 parcels
-  // carrying a subdivision name, so it needs a parcel dissolve, not this.
-};
 
 const APPLY = process.argv.includes('--apply');
 const countyArg = process.argv[process.argv.indexOf('--county') + 1];

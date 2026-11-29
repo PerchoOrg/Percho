@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 10:50 UTC — phase449: a new place takes the county's plat outline by itself
+
+**Objective**: owner: 「这一步也要自动做」 — replace an agent's circle with the county's real subdivision outline without anyone running it.
+**Actions**: `lib/communities/county-plats.ts` — the five metro plat layers (Gwinnett, Cobb, DeKalb, Fulton, Forsyth) moved here from `scripts/admin/import-county-subdivisions.ts`, which now imports them (still loads: `--county <gwinnett|cobb|dekalb|fulton|forsyth> required`). `platOutline(name, pin)` asks every layer at once for plats intersecting a 4 km square around the pin (6 s timeout each, failures skipped); `pickPlat` (tested) groups phases and pods by `cleanName`, punctuation ignored, keeps a group only when all the typed words are in it and are ≥ half its words, skips "X at/of Y" sections of what was typed, then takes the closest name, then the largest outline, as one MultiPolygon. `POST /api/mobile/agent/films` with `newPlace`: plat outline (`boundary_source 'arcgis'`) → else the agent's circle (`'manual'`) → else none.
+**Result** (live layers, under 0.6 s each): St Ives → ST. IVES COUNTRY CLUB, 6 pods joined (not "The Pearl at St. Ives", not St. Ives Memory Care) · Windermere → WINDERMERE, 33 polygons · Sugarloaf → SUGARLOAF (not "Stonebrier at Sugarloaf") · Hidden Pines → none, the circle stays.
+**Learnings**: Cherokee and counties outside the five have no plat layer here, so their new places keep the circle. A first pass that ranked by name precision alone picked "Pearl at St. Ives"; ranking by size alone picked "Stonebrier at Sugarloaf" — the section rule is what both needed.
+
 ## 2026-11-29 10:20 UTC — phase448.1: place matching tuned on real names
 
 **Actions**: ran typed names through Google → `communities_in_area` (now live, `db push`: "Applying migration 20261129100000_communities_in_area.sql… Finished") → `scoreArea`. Two faults: "Windermere" matched the section "Orchards Muirfield at Windermere" (both names contain the word; the circle covers the small one whole), and "Brookstone" went to Columbus, GA — a 50 km bias is only a preference. `scoreArea` now weighs recall × 0.45 + precision × 0.25 + overlap × 0.3 (threshold 0.45, tested); `locateText` takes a `locationRestriction` rectangle, metro Atlanta (33.25,-85.1 → 34.6,-83.6).
