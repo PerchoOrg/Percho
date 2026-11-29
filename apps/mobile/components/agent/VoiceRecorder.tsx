@@ -26,6 +26,7 @@ import {
 	Text,
 	View,
 } from "react-native";
+import { voiceLog } from "../../lib/agent/voice-log";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -58,6 +59,14 @@ const WAV: RecordingOptions = {
 
 type Take = { uri: string; seconds: number };
 
+/** A copy of a finished take in the app's documents, named for its step. */
+async function keep(uri: string, step: "sample" | "consent"): Promise<string> {
+	const fs = await import("expo-file-system/legacy");
+	const to = `${fs.documentDirectory}voice-${step}-${Date.now()}.wav`;
+	await fs.copyAsync({ from: uri, to });
+	return to;
+}
+
 export function VoiceRecorder(props: {
 	sampleText: string;
 	busy: boolean;
@@ -86,16 +95,18 @@ export function VoiceRecorder(props: {
 
 	const start = async () => {
 		setError(null);
+		voiceLog(`record ${step}`);
 		await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
 		await recorder.prepareToRecordAsync();
 		recorder.record();
 	};
 
 	const stop = async () => {
+		voiceLog(`stop ${step} at ${seconds}s`);
 		await recorder.stop();
 		await setAudioModeAsync({ allowsRecording: false });
-		const uri = recorder.uri;
-		if (!uri) {
+		const recorded = recorder.uri;
+		if (!recorded) {
 			setError("Nothing was recorded. Try again.");
 			return;
 		}
@@ -103,6 +114,10 @@ export function VoiceRecorder(props: {
 			setError(`A little longer, please — at least ${limits.min} seconds.`);
 			return;
 		}
+		// Kept under a name of its own before the recorder is prepared again:
+		// the second take may reuse the first one's file (phase458).
+		const uri = await keep(recorded, step);
+		voiceLog(`kept ${step} → ${uri.split("/").pop()}`);
 		const take = { uri, seconds };
 		if (step === "sample") {
 			setSample(take);

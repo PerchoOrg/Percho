@@ -275,11 +275,18 @@ export function shareUrl(communitySlug: string, agentSlug: string): string {
 	return `https://www.percho.co/watch/c/${encodeURIComponent(communitySlug)}?agent=${encodeURIComponent(agentSlug)}`;
 }
 
-/** Make the agent's voice from two WAV recordings, base64 (phase440). */
-export const createVoice = (sample: string, consent: string) =>
+/** Where to upload the two voice recordings (phase458). */
+export const voiceSlots = () =>
+	call<{
+		sample: { url: string; path: string };
+		consent: { url: string; path: string };
+	}>("/voice/slots", { method: "POST" });
+
+/** Make the agent's voice from the two uploaded recordings (phase458). */
+export const createVoice = (samplePath: string, consentPath: string) =>
 	call<{ agent: AgentCard }>("/voice", {
 		method: "POST",
-		body: { sample, consent },
+		body: { samplePath, consentPath },
 	});
 
 export const deleteVoice = () =>

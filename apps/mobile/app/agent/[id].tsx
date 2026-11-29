@@ -419,10 +419,10 @@ export default function SpotlightScreen() {
 							<View style={styles.opt}>
 								<View style={styles.optText}>
 									<Text style={styles.optLabel}>Narration</Text>
+									{/* Whether the voice exists, said plainly (owner 2026-11-29,
+									    after the app restarted mid-recording: 「我没法看到状态」). */}
 									<Text style={styles.optSub}>
-										{agent.hasVoice
-											? "In your voice, or Percho’s"
-											: "Percho’s voice, or yours"}
+										{agent.hasVoice ? "Your voice is ready" : "Your voice: not recorded"}
 									</Text>
 								</View>
 								<View style={styles.seg}>
