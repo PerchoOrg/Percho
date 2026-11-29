@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 20:24 UTC — phase466: the reason line comes off the cards; COMMUNITY / CITY back
+
+**Objective**: Owner on the phone after phase463 (2026-11-29): 「去掉这个because文字 我大致看了太多都是这个 还是恢复community city tag 这个信息可以放到explore 里？you may also like？」.
+**Actions**: phase463's changes to `feed.tsx` and `CommunityFace.tsx` reversed exactly (`git show 352c5dc8 -- … | git apply -R`): the label is COMMUNITY / CITY / the home's neighbourhood again, as it was. Its release note is withdrawn — it never reached a store build.
+**Kept**: `lib/feed/because.ts` and its tests, unwired — the reasons it computes are what a "You may also like" on the Explore page would say, which he asked about; designed next, not built. If he does not want it, the module goes.
+**Learnings**: half the place cards carried the line after one heart — what read as evidence on a dry run read as repetition on the phone. A reason belongs where a buyer goes looking for it, not on every second card.
+**Verified**: mobile tsc; 1,098 tests.
+
+---
+
 ## 2026-11-29 19:35 UTC — phase465: Saved opens drawn — rows kept on the phone and fetched before the tab
 
 **Objective**: owner: 「点击saved 页面要加载几秒 能不能从服务器端先缓存部分saved可以不影响第一次浏览」.

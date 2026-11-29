@@ -71,7 +71,6 @@ import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
-import { becauseLine, namedLikes } from "../../lib/feed/because";
 import { cardBehavior } from "../../lib/feed/behavior";
 import type { FeedCardV3, TradeoffCardV3 } from "../../lib/feed/card-types";
 import { cityFilmCard } from "../../lib/feed/city-film-card";
@@ -1133,23 +1132,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
 
-	/**
-	 * Why a card is in the deck, when a like or an answer is the reason
-	 * (phase463, `lib/feed/because.ts`) — said in the card's small label, in
-	 * place of COMMUNITY / CITY. Never on a place's own page: everything there
-	 * is there because the buyer opened it.
-	 */
-	const recent = useFeedSession((s) => s.recent);
-	const likes = useMemo(() => namedLikes(recent), [recent]);
-	const because = useCallback(
-		(card: FeedCardV3): string | undefined => {
-			if (inPlace) return undefined;
-			const line = becauseLine(card, signals, poolRef.current, likes);
-			return line?.toUpperCase();
-		},
-		[inPlace, signals, likes],
-	);
-
 	const renderCard = useCallback(
 		(card: FeedCardV3, args: CardRenderArgs) => {
 			const isTop = args.role === "top";
@@ -1173,7 +1155,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 						return (
 							<CommunityFace
 								card={film}
-								tag={because(card) ?? "CITY"}
+								tag="CITY"
 								saveKind="area"
 								isTop={isTop}
 								suspended={held}
@@ -1205,14 +1187,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					return (
 						<CommunityFace
 							card={home.card}
-							// A home keeps its neighbourhood's name unless the reason is
-							// that very neighbourhood.
-							tag={
-								because(card) ===
-								`Because you liked ${card.communityName ?? ""}`.toUpperCase()
-									? (because(card) ?? home.tag)
-									: home.tag
-							}
+							tag={home.tag}
 							lines={home.lines}
 							saveKind="listing"
 							isTop={isTop}
@@ -1233,7 +1208,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					return (
 						<CommunityFace
 							card={card}
-							{...(because(card) ? { tag: because(card) } : {})}
 							isTop={isTop}
 							suspended={held}
 							tapSlot={args.tapSlot}
@@ -1292,7 +1266,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			noteInterest,
 			shareCard,
 			answers,
-			because,
 		],
 	);
 
