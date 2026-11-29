@@ -13,6 +13,7 @@
  */
 import { AREA_RADIUS_M, circleBoundary } from '@/lib/agent-films/rules';
 import { listFilms, requireAgent } from '@/lib/agent-films/server';
+import { platOutline } from '@/lib/communities/county-plats';
 import { createServiceClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { FilmCreate } from '@/lib/zod/agent-films';
@@ -59,6 +60,15 @@ export async function POST(req: Request) {
     // The random tail keeps two agents' "Brookstone" apart until Percho
     // reviews them; the slug is renamed with the community if it goes live.
     const slug = `${slugify(name, { fallback: 'neighborhood' }).slice(0, 56)}-${Math.random().toString(36).slice(2, 8)}`;
+    // Its outline: the county's recorded plat of that name near the pin when
+    // there is one (phase449), else the agent's circle, else (an older build,
+    // no size) none — a pin, as before phase448.
+    const plat = await platOutline(name, { lat, lng });
+    const outline = plat
+      ? { boundary: plat.boundary, boundary_source: 'arcgis' }
+      : size
+        ? { boundary: circleBoundary(lat, lng, AREA_RADIUS_M[size]), boundary_source: 'manual' }
+        : {};
     const { data, error } = await db
       .from('communities')
       .insert({
@@ -68,11 +78,8 @@ export async function POST(req: Request) {
         lng,
         state: 'GA',
         kind: 'subdivision',
-        // The agent's circle is its outline until a county one replaces it
-        // (phase448), so the next agent's photos taken there match it.
-        ...(size
-          ? { boundary: circleBoundary(lat, lng, AREA_RADIUS_M[size]), boundary_source: 'manual' }
-          : {}),
+        // So the next agent's photos taken there match it (phase448).
+        ...outline,
         source: 'agent',
         status: 'inactive',
         created_by: auth.agent.id,
