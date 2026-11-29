@@ -11,6 +11,12 @@ export async function runAssemble(
   _photoIds?: string[],
   _engine?: string,
   approve?: boolean,
+  /**
+   * The Neighborhood Spotlight this cut is for (phase440): the worker draws
+   * that agent's watermark and end card and, when chosen, voices it in the
+   * agent's own voice. Community films only.
+   */
+  agentFilmId?: string,
 ) {
   // Final shot list is computed + persisted by the photos step (owner 2026-08-17).
   const photosStep = run.step_results.photos as
@@ -75,6 +81,7 @@ export async function runAssemble(
       // The planner's pick. Null leaves the worker to choose, which is what
       // every assembly written before this did.
       bgm: bgm ? asJson(bgm) : null,
+      ...(agentFilmId && run.scope.kind === 'community' ? { agent_film_id: agentFilmId } : {}),
     });
     if (insErr) return { error: 'insert_failed', message: (insErr as { message: string }).message };
     await setRunStatus(sb, run, 'assembled');
