@@ -6,7 +6,10 @@ import {
   isInside,
   missing,
   pickPlace,
+  circleBoundary,
+  nameScore,
   remakeState,
+  scoreArea,
 } from './rules';
 
 describe('pickPlace', () => {
@@ -137,5 +140,41 @@ describe('remakeState', () => {
     expect(remakeState(cut, media, '2026-11-29T09:30:00Z').state).toBe('requested');
     expect(remakeState(cut, media, '2026-11-29T07:30:00Z').state).toBe('available');
     expect(remakeState(null, media, null)).toEqual({ newItems: 0, state: 'none' });
+  });
+});
+
+describe('nameScore', () => {
+  it('reads the agent\'s spelling against ours', () => {
+    expect(nameScore('St Ives', 'St. Ives Country Club')).toBe(1);
+    expect(nameScore('Saint Ives', 'St. Ives Country Club')).toBe(1);
+    expect(nameScore('the Windermere neighborhood', 'Windermere')).toBe(1);
+    expect(nameScore('Windermere', 'Winder Park')).toBe(0);
+    expect(nameScore('Brookstone Lakes', 'Brookstone')).toBe(0.5);
+  });
+});
+
+describe('scoreArea', () => {
+  const c = (id: string, name: string, overlap: number) => ({ id, name, overlap, distance_m: 0 });
+
+  it('takes a matching name beside the circle, even with no overlap', () => {
+    expect(scoreArea('St Ives', [c('a', 'Abbotts Bridge', 1), c('b', 'St. Ives Country Club', 0)])?.id).toBe('b');
+  });
+
+  it('takes the subdivision under a well-placed circle when the name half-matches', () => {
+    expect(scoreArea('Brookstone Lakes', [c('a', 'Brookstone', 0.9)])?.id).toBe('a');
+  });
+
+  it('is a new place when neither the name nor the circle says which', () => {
+    expect(scoreArea('Hidden Creek', [c('a', 'Abbotts Bridge', 0.9)])).toBeNull();
+    expect(scoreArea('Hidden Creek', [])).toBeNull();
+  });
+});
+
+describe('circleBoundary', () => {
+  it('closes a ring of 32 sides around the pin', () => {
+    const ring = circleBoundary(34, -84.2, 500).coordinates[0] ?? [];
+    expect(ring).toHaveLength(33);
+    expect(ring[0]).toEqual(ring[32]);
+    expect(ring[8]?.[1]).toBeCloseTo(34 + 500 / 111_320, 4);
   });
 });

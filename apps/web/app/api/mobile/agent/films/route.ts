@@ -11,6 +11,7 @@
  * agent as its creator, and only appears in the app once its film has been
  * watched and approved (owner 2026-11-28).
  */
+import { AREA_RADIUS_M, circleBoundary } from '@/lib/agent-films/rules';
 import { listFilms, requireAgent } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
     if (!data) return NextResponse.json({ error: 'place_not_found' }, { status: 404 });
     communityId = data.id;
   } else {
-    const { name: typed, lat, lng } = parsed.data.newPlace;
+    const { name: typed, lat, lng, size } = parsed.data.newPlace;
     // The name as the agent typed it, spaces tidied. Not `cleanName`: that
     // is for county recorder strings, and upper-cases what it returns.
     const name = typed.replace(/\s+/g, ' ');
@@ -67,6 +68,11 @@ export async function POST(req: Request) {
         lng,
         state: 'GA',
         kind: 'subdivision',
+        // The agent's circle is its outline until a county one replaces it
+        // (phase448), so the next agent's photos taken there match it.
+        ...(size
+          ? { boundary: circleBoundary(lat, lng, AREA_RADIUS_M[size]), boundary_source: 'manual' }
+          : {}),
         source: 'agent',
         status: 'inactive',
         created_by: auth.agent.id,

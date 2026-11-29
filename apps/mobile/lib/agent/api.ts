@@ -172,15 +172,36 @@ export const placeFromPoints = (points: { lat: number; lng: number }[]) =>
 		body: { points },
 	});
 
-export const searchPlaces = (q: string) =>
-	call<{ places: Place[] }>(`/places?q=${encodeURIComponent(q)}`);
+/** The sizes of `AREA_RADIUS_M` (`apps/web/lib/agent-films/rules.ts`), in metres. */
+export const AREA_RADIUS_M = { small: 250, medium: 500, large: 1000 } as const;
+export type AreaSize = keyof typeof AREA_RADIUS_M;
+
+/** Where Google puts a typed name (phase448). */
+export const locatePlace = (q: string) =>
+	call<{ at: { lat: number; lng: number; label: string } | null }>(
+		`/places/locate?q=${encodeURIComponent(q)}`,
+	);
+
+/** The community a name, a pin and a size describe, or null for a new place (phase448). */
+export const placeFromArea = (area: {
+	name: string;
+	lat: number;
+	lng: number;
+	size: AreaSize;
+}) =>
+	call<{ place: (Place & { hasFilm: boolean }) | null }>("/places/area", {
+		method: "POST",
+		body: area,
+	});
 
 export const listFilms = () => call<{ films: FilmListItem[] }>("/films");
 
 export const createFilm = (
 	body:
 		| { communityId: string }
-		| { newPlace: { name: string; lat: number; lng: number } },
+		| {
+				newPlace: { name: string; lat: number; lng: number; size?: AreaSize };
+		  },
 ) =>
 	call<{ filmId: string; created: boolean }>("/films", {
 		method: "POST",

@@ -219,6 +219,44 @@ export async function searchText(
   return data.places ?? [];
 }
 
+/**
+ * Where a typed place name is, for an agent's Spotlight (phase448): the first
+ * Text Search hit's point, biased to a circle. The mask asks for the location
+ * and name only — the cheapest tier that carries a location — because nothing
+ * else of the place is used.
+ */
+export async function locateText(
+  query: string,
+  bias: { center: { lat: number; lng: number }; radiusMeters: number },
+): Promise<{ lat: number; lng: number; label: string } | null> {
+  const res = await fetch(`${PLACES_BASE}/places:searchText`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': apiKey(),
+      'X-Goog-FieldMask': 'places.location,places.displayName',
+    },
+    body: JSON.stringify({
+      textQuery: query,
+      maxResultCount: 1,
+      locationBias: {
+        circle: {
+          center: { latitude: bias.center.lat, longitude: bias.center.lng },
+          radius: Math.min(bias.radiusMeters, 50_000),
+        },
+      },
+    }),
+    signal: AbortSignal.timeout(JSON_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Places searchText failed: ${res.status}`);
+  const data = (await res.json()) as {
+    places?: { location?: { latitude: number; longitude: number }; displayName?: { text?: string } }[];
+  };
+  const hit = data.places?.[0];
+  if (!hit?.location) return null;
+  return { lat: hit.location.latitude, lng: hit.location.longitude, label: hit.displayName?.text ?? query };
+}
+
 export type PhotoBlob = {
   bytes: Buffer;
   contentType: string;

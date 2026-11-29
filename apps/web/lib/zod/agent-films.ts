@@ -34,6 +34,17 @@ export const PlaceFromPoints = z.object({
   points: z.array(Point).max(MAX_ITEMS),
 });
 
+/** The size an agent gives a place on the map (phase448), `AREA_RADIUS_M`. */
+export const AreaSize = z.enum(['small', 'medium', 'large']);
+
+/** A name, a pin and a size — what an agent says about a place (phase448). */
+export const PlaceFromArea = z.object({
+  name: z.string().trim().min(2).max(120),
+  lat: Point.shape.lat,
+  lng: Point.shape.lng,
+  size: AreaSize,
+});
+
 export const FilmCreate = z.union([
   z.object({ communityId: z.string().uuid() }),
   z.object({
@@ -41,6 +52,8 @@ export const FilmCreate = z.union([
       name: z.string().trim().min(2).max(120),
       lat: Point.shape.lat,
       lng: Point.shape.lng,
+      // Older builds send none: the place is then a pin, as before phase448.
+      size: AreaSize.optional(),
     }),
   }),
 ]);

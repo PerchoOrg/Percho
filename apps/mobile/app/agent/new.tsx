@@ -26,19 +26,22 @@ import {
 	TextInput,
 	View,
 } from "react-native";
-import MapView, { Marker } from "react-native-maps";
+import MapView, { Circle, Marker } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+	AREA_RADIUS_M,
+	type AreaSize,
 	type FoundPlace,
+	MAX_ITEMS,
 	type NewMedia,
 	type Place,
 	addMedia,
 	createFilm,
+	locatePlace,
 	markUploaded,
+	placeFromArea,
 	placeFromPoints,
 	problem,
-	MAX_ITEMS,
-	searchPlaces,
 } from "../../lib/agent/api";
 import { type Picked, pickMaterial, uploadAll } from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
@@ -53,6 +56,7 @@ const METRO = { lat: 34.02, lng: -84.17 };
 
 type Step = "pick" | "where" | "sending";
 type Material = { uri: string; item: NewMedia }[];
+type NewPlace = { name: string; lat: number; lng: number; size: AreaSize };
 
 export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
@@ -135,7 +139,7 @@ export default function NewSpotlight() {
 	const startFilm = async (
 		body:
 			| { communityId: string }
-			| { newPlace: { name: string; lat: number; lng: number } },
+			| { newPlace: NewPlace },
 	) => {
 		setBusy(true);
 		const r = await createFilm(body);
@@ -225,7 +229,7 @@ function Where(props: {
 	note: string | null;
 	bottom: number;
 	onChoose: (communityId: string) => void;
-	onAdd: (p: { name: string; lat: number; lng: number }) => void;
+	onAdd: (p: NewPlace) => void;
 }) {
 	const points = useMemo(
 		() => pointsOf(props.material.map((m) => m.item)),
@@ -240,9 +244,6 @@ function Where(props: {
 
 	const [found, setFound] = useState<FoundPlace | null | undefined>(undefined);
 	const [searching, setSearching] = useState(false);
-	const [q, setQ] = useState("");
-	const [hits, setHits] = useState<Place[]>([]);
-	const [pin, setPin] = useState(centre);
 
 	useEffect(() => {
 		if (points.length === 0) {
@@ -256,18 +257,6 @@ function Where(props: {
 			if (!place) setSearching(true);
 		});
 	}, [points]);
-
-	useEffect(() => {
-		const typed = q.trim();
-		if (typed.length < 2) {
-			setHits([]);
-			return;
-		}
-		const t = setTimeout(() => {
-			void searchPlaces(typed).then((r) => setHits(r.ok ? r.data.places : []));
-		}, 250);
-		return () => clearTimeout(t);
-	}, [q]);
 
 	if (found === undefined) {
 		return (
@@ -292,103 +281,22 @@ function Where(props: {
 			{props.note ? <Text style={styles.note}>{props.note}</Text> : null}
 
 			{found && !searching ? (
-				<View style={styles.found}>
-					<Text style={styles.foundSmall}>
-						{found.count} of your {props.material.length} were taken here
-					</Text>
-					<Text style={styles.foundName}>{found.name}</Text>
-					<Text style={styles.foundSmall}>
-						{[found.city, found.state].filter(Boolean).join(", ")}
-						{found.hasFilm
-							? " · it has a Percho film — yours will be your own version"
-							: " · no film yet — yours will be the one buyers see"}
-					</Text>
-					<View style={styles.two}>
-						<Pressable
-							style={[styles.cta, styles.half]}
-							onPress={() => props.onChoose(found.id)}
-							disabled={props.busy}
-							accessibilityRole="button"
-						>
-							<Text style={styles.ctaTxt}>Yes</Text>
-						</Pressable>
-						<Pressable
-							style={[styles.ghost, styles.half]}
-							onPress={() => setSearching(true)}
-							accessibilityRole="button"
-						>
-							<Text style={styles.ghostTxt}>Somewhere else</Text>
-						</Pressable>
-					</View>
-				</View>
+				<PlaceCard
+					place={found}
+					lead={`${found.count} of your ${props.material.length} were taken here`}
+					busy={props.busy}
+					onYes={() => props.onChoose(found.id)}
+					no="Somewhere else"
+					onNo={() => setSearching(true)}
+				/>
 			) : (
-				<>
-					<Text style={styles.sub}>
-						{points.length === 0
-							? "Your photos don’t say where they were taken. Type the neighborhood’s name."
-							: "Type the neighborhood’s name."}
-					</Text>
-					<TextInput
-						style={styles.input}
-						value={q}
-						onChangeText={setQ}
-						placeholder="Neighborhood name"
-						placeholderTextColor={colors.ink3}
-						autoCorrect={false}
-						autoFocus
-					/>
-					{hits.map((h) => (
-						<Pressable
-							key={h.id}
-							style={styles.hit}
-							onPress={() => props.onChoose(h.id)}
-							disabled={props.busy}
-							accessibilityRole="button"
-						>
-							<Text style={styles.hitName}>{h.name}</Text>
-							<Text style={styles.hitWhere}>
-								{[h.city, h.state].filter(Boolean).join(", ")}
-							</Text>
-						</Pressable>
-					))}
-					{q.trim().length >= 2 ? (
-						<>
-							<Text style={styles.mapHint}>
-								Not listed? Drag the pin to its entrance and add it.
-							</Text>
-							<MapView
-								style={styles.map}
-								initialRegion={{
-									latitude: centre.lat,
-									longitude: centre.lng,
-									latitudeDelta: points.length ? 0.02 : 0.4,
-									longitudeDelta: points.length ? 0.02 : 0.4,
-								}}
-							>
-								<Marker
-									draggable
-									coordinate={{ latitude: pin.lat, longitude: pin.lng }}
-									onDragEnd={(e) =>
-										setPin({
-											lat: e.nativeEvent.coordinate.latitude,
-											lng: e.nativeEvent.coordinate.longitude,
-										})
-									}
-								/>
-							</MapView>
-							<Pressable
-								style={[styles.cta, props.busy && styles.ctaDisabled]}
-								disabled={props.busy}
-								onPress={() =>
-									props.onAdd({ name: q.trim(), lat: pin.lat, lng: pin.lng })
-								}
-								accessibilityRole="button"
-							>
-								<Text style={styles.ctaTxt}>Add “{q.trim()}” as new</Text>
-							</Pressable>
-						</>
-					) : null}
-				</>
+				<MarkPlace
+					centre={centre}
+					located={points.length > 0}
+					busy={props.busy}
+					onChoose={props.onChoose}
+					onAdd={props.onAdd}
+				/>
 			)}
 			{props.busy ? (
 				<ActivityIndicator style={{ marginTop: 16 }} color={colors.ink} />
@@ -409,6 +317,208 @@ function Where(props: {
 				</ScrollView>
 			) : null}
 		</ScrollView>
+	);
+}
+
+/** One community Percho has, to confirm. */
+function PlaceCard(props: {
+	place: Place & { hasFilm: boolean };
+	lead: string;
+	busy: boolean;
+	onYes: () => void;
+	no: string;
+	onNo: () => void;
+}) {
+	const { place } = props;
+	return (
+		<View style={styles.found}>
+			<Text style={styles.foundSmall}>{props.lead}</Text>
+			<Text style={styles.foundName}>{place.name}</Text>
+			<Text style={styles.foundSmall}>
+				{[place.city, place.state].filter(Boolean).join(", ")}
+				{place.hasFilm
+					? " · it has a Percho film — yours will be your own version"
+					: " · no film yet — yours will be the one buyers see"}
+			</Text>
+			<View style={styles.two}>
+				<Pressable
+					style={[styles.cta, styles.half]}
+					onPress={props.onYes}
+					disabled={props.busy}
+					accessibilityRole="button"
+				>
+					<Text style={styles.ctaTxt}>Yes</Text>
+				</Pressable>
+				<Pressable
+					style={[styles.ghost, styles.half]}
+					onPress={props.onNo}
+					disabled={props.busy}
+					accessibilityRole="button"
+				>
+					<Text style={styles.ghostTxt}>{props.no}</Text>
+				</Pressable>
+			</View>
+		</View>
+	);
+}
+
+const SIZES: { key: AreaSize; label: string }[] = [
+	{ key: "small", label: "A street or two" },
+	{ key: "medium", label: "A subdivision" },
+	{ key: "large", label: "Several" },
+];
+
+/**
+ * The place in the agent's own words, on the map (phase448; owner
+ * 2026-11-29: 「不要期待别人会知道我们库里的名字 要根据他的输入以及地图上的标记和
+ * 大小去匹配我们的社区」): the name they use — the map jumps to where Google
+ * puts it — the pin where it is, and how big. Percho then matches all three
+ * to its communities; no list of our names to pick from.
+ */
+function MarkPlace(props: {
+	centre: { lat: number; lng: number };
+	located: boolean;
+	busy: boolean;
+	onChoose: (communityId: string) => void;
+	onAdd: (p: NewPlace) => void;
+}) {
+	const map = useRef<MapView>(null);
+	const [q, setQ] = useState("");
+	const [pin, setPin] = useState(props.centre);
+	// Once the agent has put the pin somewhere, a name no longer moves it.
+	const [placed, setPlaced] = useState(false);
+	const [size, setSize] = useState<AreaSize>("medium");
+	const [matching, setMatching] = useState(false);
+	const [match, setMatch] = useState<(Place & { hasFilm: boolean }) | null>(
+		null,
+	);
+	const name = q.trim();
+
+	const moveTo = (at: { lat: number; lng: number }) => {
+		setPin(at);
+		map.current?.animateToRegion(
+			{ latitude: at.lat, longitude: at.lng, latitudeDelta: 0.025, longitudeDelta: 0.025 },
+			400,
+		);
+	};
+
+	useEffect(() => {
+		setMatch(null);
+		if (name.length < 3 || placed) return;
+		const t = setTimeout(() => {
+			void locatePlace(name).then((r) => {
+				if (r.ok && r.data.at) moveTo(r.data.at);
+			});
+		}, 700);
+		return () => clearTimeout(t);
+	}, [name, placed]);
+
+	const area = { name, lat: pin.lat, lng: pin.lng, size };
+	const next = async () => {
+		setMatching(true);
+		const r = await placeFromArea(area);
+		setMatching(false);
+		if (r.ok && r.data.place) setMatch(r.data.place);
+		else props.onAdd(area);
+	};
+
+	if (match) {
+		return (
+			<PlaceCard
+				place={match}
+				lead="Is this it?"
+				busy={props.busy}
+				onYes={() => props.onChoose(match.id)}
+				no={`No, add “${name}”`}
+				onNo={() => props.onAdd(area)}
+			/>
+		);
+	}
+
+	return (
+		<>
+			<Text style={styles.sub}>
+				{props.located
+					? "What do you call it? Then put the pin on it."
+					: "Your photos don’t say where they were taken. What do you call this neighborhood? Then put the pin on it."}
+			</Text>
+			<TextInput
+				style={styles.input}
+				value={q}
+				onChangeText={setQ}
+				placeholder="Neighborhood name"
+				placeholderTextColor={colors.ink3}
+				autoCorrect={false}
+				autoFocus
+			/>
+			<MapView
+				ref={map}
+				style={styles.map}
+				initialRegion={{
+					latitude: props.centre.lat,
+					longitude: props.centre.lng,
+					latitudeDelta: props.located ? 0.025 : 0.4,
+					longitudeDelta: props.located ? 0.025 : 0.4,
+				}}
+				onPress={(e) => {
+					setPlaced(true);
+					setMatch(null);
+					setPin({
+						lat: e.nativeEvent.coordinate.latitude,
+						lng: e.nativeEvent.coordinate.longitude,
+					});
+				}}
+			>
+				<Circle
+					center={{ latitude: pin.lat, longitude: pin.lng }}
+					radius={AREA_RADIUS_M[size]}
+					strokeColor={colors.accent}
+					strokeWidth={2}
+					fillColor="rgba(14,107,87,0.15)"
+				/>
+				<Marker
+					draggable
+					coordinate={{ latitude: pin.lat, longitude: pin.lng }}
+					onDragEnd={(e) => {
+						setPlaced(true);
+						setPin({
+							lat: e.nativeEvent.coordinate.latitude,
+							lng: e.nativeEvent.coordinate.longitude,
+						});
+					}}
+				/>
+			</MapView>
+			<View style={styles.sizes}>
+				{SIZES.map((s) => (
+					<Pressable
+						key={s.key}
+						onPress={() => setSize(s.key)}
+						style={[styles.size, size === s.key && styles.sizeOn]}
+						accessibilityRole="button"
+						accessibilityState={{ selected: size === s.key }}
+					>
+						<Text style={[styles.sizeTxt, size === s.key && styles.sizeTxtOn]}>
+							{s.label}
+						</Text>
+					</Pressable>
+				))}
+			</View>
+			<Pressable
+				style={[
+					styles.cta,
+					(name.length < 2 || matching || props.busy) && styles.ctaDisabled,
+				]}
+				disabled={name.length < 2 || matching || props.busy}
+				onPress={() => void next()}
+				accessibilityRole="button"
+			>
+				{matching ? (
+					<ActivityIndicator color={colors.onCard} />
+				) : (
+					<Text style={styles.ctaTxt}>Continue</Text>
+				)}
+			</Pressable>
+		</>
 	);
 }
 
@@ -476,25 +586,23 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		paddingVertical: 13,
 	},
-	hit: {
-		paddingVertical: 12,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: colors.border,
-	},
-	hitName: { ...textStyles.headline, color: colors.ink },
-	hitWhere: { ...textStyles.footnote, color: colors.ink2 },
-	mapHint: {
-		...textStyles.footnote,
-		color: colors.ink2,
-		marginTop: 16,
-		marginBottom: 8,
-	},
 	map: {
 		height: 190,
 		borderRadius: radii.tile,
 		overflow: "hidden",
 		marginBottom: 6,
 	},
+	sizes: { flexDirection: "row", gap: 6, marginTop: 4, marginBottom: 14 },
+	size: {
+		flex: 1,
+		paddingVertical: 8,
+		borderRadius: radii.btn,
+		alignItems: "center",
+		backgroundColor: colors.surface2,
+	},
+	sizeOn: { backgroundColor: colors.cta },
+	sizeTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
+	sizeTxtOn: { color: colors.onCard },
 	strip: { marginTop: 22 },
 	thumb: {
 		width: 64,

@@ -3826,6 +3826,18 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      communities_in_area: {
+        Args: { p_lat: number; p_lng: number; p_radius_m: number }
+        Returns: {
+          city: string
+          distance_m: number
+          id: string
+          name: string
+          overlap: number
+          slug: string
+          state: string
+        }[]
+      }
       disablelongtransactions: { Args: never; Returns: string }
       dropgeometrycolumn:
         | {
