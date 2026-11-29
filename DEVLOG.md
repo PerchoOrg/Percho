@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 23:30 UTC — phase479: iOS 1.1.2 is now build 25 in review (carries phase477)
+
+**Objective**: owner, on hearing that build 24 (phase478) was cut from `7f0b251e` and so lacks phase477's thumbs-down fix: 「换25」 — replace the build in review rather than ship the fix later as an OTA update.
+**Actions**: from ws3 at `9e0931b3` (main, includes phase477): `eas build --platform ios --profile production --non-interactive` → EAS `431a5188-fa98-40e3-a6f2-314d6ce0a2f7`, **1.1.2 (25)** (autoIncrement 24 → 25; only the number is committed — `biome format` would re-indent `app.json`, which main keeps at two spaces). `eas submit` (ASC key in `eas.json` locally, reverted) → ASC build `24c4c41c-e41b-4a4f-8b0f-1e95340b8274` `VALID`, `usesNonExemptEncryption: false`, added to `Internal`. Review submission `5e78e294…` (build 24) cancelled → version `DEVELOPER_REJECTED`; build 25 attached to version `80af5f6f…`; new review submission `7f6fd110-cdc2-4cc5-a0ed-2cf6d0e25eed` submitted 23:28 UTC → `WAITING_FOR_REVIEW`, release type still **MANUAL**. What's New, review notes and screenshots carried over unchanged.
+**Decisions**: the alternative was to let 24 through and ship phase477 by `eas update --channel production` after release; the owner chose the rebuilt binary. The cost is the review queue starting again.
+**Open**: as in phase478 — the App Privacy labels still describe 1.1.1 and may draw a 5.1.2 rejection; the owner releases by hand once approved.
+
 ## 2026-11-29 23:15 UTC — phase478: iOS 1.1.2 (24) submitted for review — Neighborhood Spotlight in the store app, release MANUAL
 
 **Objective**: owner: Vivian cannot see her test Spotlight — the store app predates Spotlight and she is no TestFlight tester (Internal holds only the owner; she is not an App Store Connect user). Rather than invite her: 「现在你把当前版本发布到ios 她就可以用了对吧」.
