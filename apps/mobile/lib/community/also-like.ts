@@ -1,6 +1,7 @@
 /**
- * "You may also like" on a neighbourhood's Explore page (phase469): the three
- * filmed neighbourhoods most like this one. Owner, 2026-11-29, on
+ * "You may also like" on a neighbourhood's Explore page (phase469): the filmed
+ * neighbourhoods most like this one, best first — the card shows three and
+ * "Show others" pages through the rest (phase473). Owner, 2026-11-29, on
  * `/demos/also-like-v2`: 「不用给原因 选a」 — three photos side by side, no
  * reason under them.
  *
@@ -16,7 +17,8 @@ import type { CommunityCardV3 } from "../feed/card-types";
 import { communityFeatures, scoreContext } from "../feed/place-score";
 import type { SignalState } from "../feed/signals";
 
-const SHOW = 3;
+/** How many a buyer can page through with "Show others", best first. */
+const RANKED = 12;
 /** A price this far apart, in log terms (~2×), counts for nothing. */
 const PRICE_SPAN = 0.75;
 /** Past this distance, nearness counts for nothing. */
@@ -55,6 +57,8 @@ export function alsoLike(input: {
 	};
 	signals: SignalState;
 	hiddenIds: readonly string[];
+	/** How many to return, best first. */
+	limit?: number;
 }): CommunityCardV3[] {
 	const { pool, signals } = input;
 	const card = pool.communities.find((c) => c.id === input.hereId);
@@ -81,6 +85,22 @@ export function alsoLike(input: {
 			return { c, s: likeness(here, f) + scoreItem(f, ctx).total / 50 };
 		})
 		.sort((a, b) => b.s - a.s)
-		.slice(0, SHOW)
+		.slice(0, input.limit ?? RANKED)
 		.map((x) => x.c);
+}
+
+/** How many the card shows at once. */
+export const BATCH = 3;
+
+/**
+ * The `n`th three of `items` for "Show others": three at a time, round to the
+ * start again, so every press shows three and none is skipped.
+ */
+export function batchOf<T>(items: readonly T[], n: number): T[] {
+	if (items.length <= BATCH) return [...items];
+	const start = (n * BATCH) % items.length;
+	return Array.from(
+		{ length: BATCH },
+		(_, i) => items[(start + i) % items.length] as T,
+	);
 }

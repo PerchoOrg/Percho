@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CommunityCardV3 } from "../feed/card-types";
 import { parsePoolResponse } from "../feed/pool-dto";
 import { EMPTY_SIGNALS, applySwipe } from "../feed/signals";
-import { alsoLike } from "./also-like";
+import { alsoLike, batchOf } from "./also-like";
 
 const pool = parsePoolResponse(
 	JSON.parse(
@@ -29,6 +29,7 @@ describe("alsoLike", () => {
 					pool,
 					signals: EMPTY_SIGNALS,
 					hiddenIds: [],
+					limit: 3,
 				}),
 			),
 		).toEqual(["Windermere", "Wild Timber", "Medlock Bridge"]);
@@ -44,7 +45,7 @@ describe("alsoLike", () => {
 				hiddenIds: [byName("Wild Timber").id],
 			}),
 		);
-		expect(got).toHaveLength(3);
+		expect(got.length).toBeGreaterThanOrEqual(3);
 		expect(got).not.toContain("Windward");
 		expect(got).not.toContain("Windermere");
 		expect(got).not.toContain("Wild Timber");
@@ -57,8 +58,36 @@ describe("alsoLike", () => {
 			pool,
 			signals: EMPTY_SIGNALS,
 			hiddenIds: [],
+			limit: 3,
 		});
 		expect(got).toHaveLength(3);
 		expect(got[0]?.city).toBe("Alpharetta");
+	});
+
+	it("ranks a dozen to page through, best first, each once", () => {
+		const all = alsoLike({
+			hereId: windward.id,
+			pool,
+			signals: EMPTY_SIGNALS,
+			hiddenIds: [],
+		});
+		expect(all).toHaveLength(12);
+		expect(new Set(all.map((c) => c.id)).size).toBe(12);
+		expect(names(all.slice(0, 3))).toEqual([
+			"Windermere",
+			"Wild Timber",
+			"Medlock Bridge",
+		]);
+	});
+});
+
+describe("batchOf", () => {
+	const ids = ["a", "b", "c", "d", "e", "f", "g"];
+	it("takes three at a time and wraps round to the start", () => {
+		expect(batchOf(ids, 0)).toEqual(["a", "b", "c"]);
+		expect(batchOf(ids, 1)).toEqual(["d", "e", "f"]);
+		expect(batchOf(ids, 2)).toEqual(["g", "a", "b"]);
+		expect(batchOf(ids, 3)).toEqual(["c", "d", "e"]);
+		expect(batchOf(["a", "b"], 5)).toEqual(["a", "b"]);
 	});
 });

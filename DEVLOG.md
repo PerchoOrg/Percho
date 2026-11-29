@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 22:06 UTC — phase473: "Show others" on You may also like
+
+**Objective**: Owner, 2026-11-29: 「这个推荐可以支持换一批」.
+**Actions** (`apps/mobile`): `alsoLike` returns the dozen most alike, best first (`limit`, default 12); `batchOf` takes three at a time and wraps round to the start, so every press shows three and none is skipped (+tests). `AlsoLike` keeps the batch in state and draws "Show others" in the card's corner, in the accent (it is something to press), only when there are more than three to show. The first three are unchanged — Windward still opens on Windermere, Wild Timber, Medlock Bridge.
+**Verified**: mobile tsc; 1,098 tests; biome; `expo export --platform ios`.
+**Not verified**: on a device.
+
+---
+
 ## 2026-11-29 22:05 UTC — phase472: the agent's voice is opt-in per Spotlight (a paid feature)
 
 **Objective**: owner on phase471: 「这是收费的 不是所有的都出两版 每个都需要用户手动选择才会生成 生成后保留两个版本可以切换」.
