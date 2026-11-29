@@ -98,6 +98,31 @@ export async function pickMaterial(limit: number): Promise<Picked> {
 }
 
 /**
+ * The newest photos in the library, as file URIs, for the New spotlight
+ * screen (phase456: its viewfinder and the library row show the agent's own
+ * pictures). Only when access is ALREADY granted — opening the screen never
+ * asks; without access, or on any failure, none.
+ */
+export async function recentPhotos(n: number): Promise<string[]> {
+	try {
+		const library = await import("expo-media-library/legacy");
+		const perm = await library.getPermissionsAsync(false);
+		if (!perm.granted) return [];
+		const page = await library.getAssetsAsync({
+			first: n,
+			mediaType: library.MediaType.photo,
+			sortBy: [[library.SortBy.creationTime, false]],
+		});
+		const infos = await Promise.all(
+			page.assets.map((a) => library.getAssetInfoAsync(a).catch(() => null)),
+		);
+		return infos.flatMap((i) => (i?.localUri ? [i.localUri] : []));
+	} catch {
+		return [];
+	}
+}
+
+/**
  * One photo or video from the camera, placed where the phone is (phase454;
  * owner 2026-11-29: 「new spotlight默认是选择已有的？要支持拍摄」).
  *
