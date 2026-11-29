@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 06:55 UTC — phase441: Spotlight round 2 — You tab trimmed, agent card on top, a title and a full-frame video on the Spotlight page, thumbnails for the grid
+
+**Objective**: the owner's screenshot round on dev client 22 — the You tab says too much ("Signed in with email" and the like), the agent card should sit at the top, the Spotlight page needs a title, the video should show its whole frame, and the photos and videos under it still did not show.
+**Actions**: `app/(tabs)/you.tsx` — the account sub-lines are gone; "I'm an agent" shows only to non-agents; an agent's card (photo or initials, name, brokerage, › to edit) heads MY SPOTLIGHTS. `app/agent/[id].tsx` — a centred "Neighborhood Spotlight" title in the nav bar; the video is sized at the cut's own 1080×1576 to the screen width, so nothing is cropped; grid cells get a hairline edge so an unloaded cell still reads. `components/agent/SpotlightPlayer.tsx` — the unmount `pause()` is guarded (it threw "Calling the 'pause' function has failed" once the native player was released). `lib/agent-films/server.ts` — `signedUrls` signs each upload with a 300×300 cover transform instead of the original.
+**Issues**: the grid's URLs were all HTTP 200 from the server, so the blank cells were the phone, not the API — the originals are ~1 MB photos and 30 at once in a 3-column grid did not paint. Thumbnails fix the load; whether that was the whole cause is checked on his phone.
+**Next steps**: the watermark redesign the same round asked for (no "percho" top right; the agent's tag bigger and easier to find) — options on real St. Ives frames first, then `spotlight.py` and a re-cut. Dev client 23 still waits on EAS.
+
 ## 2026-11-29 07:40 UTC — phase440.2: St. Ives re-cut as the owner's Spotlight — watermark and agent end card live; the dev client waits on EAS
 
 **Actions**: render workers restarted onto phase440 (`launchctl kickstart -k` ×3; none was mid-job). `scripts/admin/run-community-tour.ts --agent-film <id>` (phase440.1, main `6e23c148`) writes `tour_assemblies.agent_film_id` at insert, so the worker sees the Spotlight from the start. `pnpm tour st-ives --steps assemble --run 080d21c3 --agent-film 23116ba5` → **assembly `5cf56173`, stream `35745be9…`, 77 s**: his pill (photo, "Qiaoxuan", Keller Williams) low left and "percho" top right on every clip, his card at the end (photo, name, Keller Williams · phone, St. Ives Country Club). Percho's voice (no voice recorded). `agent_films.assembly_id` → `5cf56173`; `/watch/c/st-ives?agent=royxue812` and `/api/mobile/community/st-ives` both play it — St. Ives has no Percho film, so the agent's cut is the community's film (owner's rule).

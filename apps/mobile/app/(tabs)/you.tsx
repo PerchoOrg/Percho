@@ -297,8 +297,45 @@ export default function YouTab() {
 						{SPOTLIGHT.section}
 					</Text>
 					<View style={[styles.card, styles.spotCard]}>
+						{/* The agent's own card first — what buyers see under every
+						    Spotlight (owner 2026-11-29: 「把agent card提到上面」). */}
 						<Pressable
-							style={[styles.row, styles.rowFirst]}
+							style={[styles.row, styles.rowFirst, styles.agentRow]}
+							onPress={() => router.push("/agent/join")}
+							accessibilityRole="button"
+							accessibilityLabel="Your agent card"
+						>
+							{agent.photoUrl ? (
+								<Image
+									source={{ uri: agent.photoUrl }}
+									style={styles.agentPhoto}
+								/>
+							) : (
+								<View style={[styles.agentPhoto, styles.agentPhotoEmpty]}>
+									<Text style={styles.agentInitials}>
+										{agent.name
+											.split(/\s+/)
+											.map((w) => w[0] ?? "")
+											.join("")
+											.slice(0, 2)
+											.toUpperCase()}
+									</Text>
+								</View>
+							)}
+							<View style={styles.rowGrow}>
+								<Text style={styles.spotName} numberOfLines={1}>
+									{agent.name}
+								</Text>
+								{agent.brokerage ? (
+									<Text style={styles.rowSub} numberOfLines={1}>
+										{agent.brokerage}
+									</Text>
+								) : null}
+							</View>
+							<Text style={styles.chevron}>›</Text>
+						</Pressable>
+						<Pressable
+							style={styles.row}
 							onPress={() => router.push("/agent/new")}
 							accessibilityRole="button"
 						>
@@ -472,12 +509,11 @@ export default function YouTab() {
 			<View style={styles.card}>
 				{session ? (
 					<>
-						<View style={[styles.row, styles.rowFirst, styles.rowStack]}>
+						{/* The account, and nothing explaining it (owner 2026-11-29:
+						    「很多废话说明 去掉 比如signed in with email」). */}
+						<View style={[styles.row, styles.rowFirst]}>
 							<Text style={styles.rowLabel} numberOfLines={1}>
 								{session.user.email ?? "Apple ID"}
-							</Text>
-							<Text style={styles.rowSub}>
-								Signed in with {session.user.email ? "email" : "Apple"}
 							</Text>
 						</View>
 						{/* Email accounts only. An Apple account has no password —
@@ -493,22 +529,15 @@ export default function YouTab() {
 								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						) : null}
-						{agentOwn && agentKnown ? (
+						{/* An agent's card sits at the top of MY SPOTLIGHTS; everyone
+						    else gets the one way in. */}
+						{agentOwn && agentKnown && !agent ? (
 							<Pressable
 								style={styles.row}
 								onPress={() => router.push("/agent/join")}
 								accessibilityRole="button"
 							>
-								<View style={styles.rowGrow}>
-									<Text style={styles.rowLabel}>
-										{agent ? "Your agent card" : "I’m an agent"}
-									</Text>
-									<Text style={styles.rowSub}>
-										{agent
-											? "What buyers see under your spotlights"
-											: `Make a ${SPOTLIGHT.full} of a place you know`}
-									</Text>
-								</View>
+								<Text style={styles.rowLabel}>I’m an agent</Text>
 								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						) : null}
@@ -526,12 +555,7 @@ export default function YouTab() {
 						onPress={() => router.push("/auth")}
 						accessibilityRole="button"
 					>
-						<View>
-							<Text style={styles.rowLabel}>Sign in</Text>
-							<Text style={styles.rowSub}>
-								Keep what you save on every device
-							</Text>
-						</View>
+						<Text style={styles.rowLabel}>Sign in</Text>
 						<Text style={styles.chevron}>›</Text>
 					</Pressable>
 				)}
@@ -720,6 +744,18 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
+	agentRow: { gap: 12, paddingVertical: 12 },
+	agentPhoto: { width: 44, height: 44, borderRadius: 22 },
+	agentPhotoEmpty: {
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	agentInitials: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink2,
+	},
 	sectionHeadFirst: { marginTop: 8 },
 	// The gap under it is what keeps it apart from the persona card.
 	spotCard: { marginBottom: 26 },
@@ -742,7 +778,6 @@ const styles = StyleSheet.create({
 	spotText: { flex: 1, minWidth: 0 },
 	spotName: { ...textStyles.headline, color: colors.ink },
 	spotNameLong: { fontSize: 13, lineHeight: 17 },
-	rowStack: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
 	rowDanger: { ...textStyles.body, color: colors.neg },
