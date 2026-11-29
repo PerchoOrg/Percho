@@ -1,8 +1,8 @@
 /**
  * "Buyers who liked these also liked" — the feed's one cross-user signal
  * (phase303). Fetches `/api/mobile/similar` for the buyer's liked homes and
- * hands back a `{listingId: 0..1}` map that `swipeScore` folds in as one
- * bounded term.
+ * hands back a `{listingId: 0..1}` map that `rankListings` folds in as one
+ * bounded term (up to 15 of the score, `generate-feed.ts`).
  *
  * Failure is silent BY DESIGN: the scores are an enrichment on top of a
  * ranking that works without them, and a spinner or an error for a taste

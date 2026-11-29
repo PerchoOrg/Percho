@@ -1,5 +1,6 @@
+import { dollarsOf as dollars } from "@percho/shared/glance";
 import { describe, expect, it } from "vitest";
-import { type LikedPlace, dollars, likedFacts } from "./liked-facts";
+import { type LikedPlace, likedFacts } from "./liked-facts";
 
 const community = (
 	id: string,

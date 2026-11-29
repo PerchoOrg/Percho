@@ -74,6 +74,19 @@ rotation, not on the way in.
 **Result** (live layers, under 0.6 s each): St Ives → ST. IVES COUNTRY CLUB, 6 pods joined (not "The Pearl at St. Ives", not St. Ives Memory Care) · Windermere → WINDERMERE, 33 polygons · Sugarloaf → SUGARLOAF (not "Stonebrier at Sugarloaf") · Hidden Pines → none, the circle stays.
 **Learnings**: Cherokee and counties outside the five have no plat layer here, so their new places keep the circle. A first pass that ranked by name precision alone picked "Pearl at St. Ives"; ranking by size alone picked "Stonebrier at Sugarloaf" — the section rule is what both needed.
 
+## 2026-11-29 10:25 UTC — phase459: one score for the phone and the server, homes included
+
+**Objective**: step 2 of the owner's 2026-11-29 ask (see phase458): the score the server will rank by must be the one the phone re-deals by, and it must score homes before FMLS arrives.
+**Actions**:
+- `packages/shared/src/recommend.ts` (`@percho/shared/recommend`): the score, the taste, the matchers, fit / near / explore and the opening hand, moved from `apps/mobile/lib/feed/place-score.ts` and generalised. An item is a neighbourhood, a city film or a HOME (`ItemFeatures`: its own price, beds, size, year; its neighbourhood's grade, minutes and character). The buyer is a `Profile` — city tallies, a weight per item reacted to, cities and neighbourhoods liked and turned down, answers carried AS MATCHERS, stated priorities — the shape the phone will send the server, so the server needs neither the phone's state nor its question bank. `interleave` and `spread` take a `limit`, for a page of a big catalogue. `glance.ts` gains the figure parsers (`dollarsOf`, `minutesOf`, `gradeIndexOf`, `SCHOOL_GRADES`) that `liked-facts.ts` had.
+- Homes in the score: `level` +10 for a home in a liked neighbourhood, −10 in a turned-down one, +5 in a liked city; house questions (`to-era`, beds, size, price) score homes through `homeMatches` against the catalogue's medians; three liked homes make a beds-and-size taste (`fit.ts`'s floor), read in `tags`.
+- `apps/mobile/lib/feed/place-score.ts` is now the adapter: cards → features (`homeFeatures` resolves a home's neighbourhood by id OR slug — the wire carries the slug, a like the id), signals → `profileOf`.
+- `rankListings` uses the shared score plus "buyers who liked yours also liked" (`cfScores`, up to 15). Phase303's own ledger (`answerScore`, `swipeAffinity`, `swipeScore`, `movedUpCount`) is gone; its tests were rewritten to the same behaviours on the new score — a liked neighbourhood's homes lead, a turned-down one's sink but stay, a city like lifts its homes, ten city likes cannot outvote one liked neighbourhood, liked homes promote similar ones, missing data scores zero.
+**Decisions**: the liked-home STYLE term is dropped, not ported — it came from the vision tagger run over listing photos, which the FMLS agreement (§3.7) rules out for FMLS listings. Two style tests went with it.
+**Verified**: mobile tsc and 1,065 tests; shared tsc; web tsc; `expo export --platform ios`. No behaviour change on the phone today: the communities-only deck scores exactly as phase458 did (its tests pass unchanged).
+
+---
+
 ## 2026-11-29 10:20 UTC — phase458: both doors of every question pictured; an answer moves the feed
 
 **Objective**: Owner 2026-11-29: 「问题卡要确保两边都有图像 并且答案可以帮助推荐 … 服务器端也要做 假设你有一些测试数据 不要被block 我们的目的是fmls接入后无缝衔接 … 接下来几个小时你就代替我做决策和测试 完成整个推荐系统的搭建」. The plan for the hours, each step merged on its own: (1) this; (2) the score moved to `packages/shared` and taught homes; (3) a server ranking endpoint over the whole catalogue, tested on 10,000 synthetic homes; (4) the phone wired to it for homes, behind the existing listings switch.

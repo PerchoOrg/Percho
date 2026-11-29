@@ -8,11 +8,12 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { placeMatches } from "@percho/shared/recommend";
 import { describe, expect, it } from "vitest";
 import type { CommunityCardV3, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import { generateFeed } from "./generate-feed";
-import { communityFeatures, placeMatches, scoreContext } from "./place-score";
+import { communityFeatures, scoreContext } from "./place-score";
 import { parsePoolResponse } from "./pool-dto";
 import { EMPTY_SIGNALS, type SignalState } from "./signals";
 

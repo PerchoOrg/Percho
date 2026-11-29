@@ -17,6 +17,14 @@
  * Pure: no react/react-native/expo/zustand imports.
  */
 import type { PriorityWeights } from "@percho/shared/priorities";
+import {
+	type ItemFeatures,
+	type Ranked,
+	type ScoreContext,
+	interleave,
+	placeMatches,
+	spread,
+} from "@percho/shared/recommend";
 import type { DimKey } from "@percho/shared/types";
 import type {
 	CommunityCardV3,
@@ -32,17 +40,13 @@ import { TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import {
-	type PlaceFeatures,
-	type Ranked,
-	type ScoreContext,
 	areaFeatures,
 	communityFeatures,
+	communityLookup,
 	hasStatedForFeed,
-	interleave,
-	placeMatches,
+	homeFeatures,
 	scoreContext,
 	scorePlace,
-	spread,
 } from "./place-score";
 import type { Slot } from "./ratios";
 import { CITY_FILM_MIX, COMMUNITY_ONLY_MIX, STAGE_MIX } from "./ratios";
@@ -54,7 +58,7 @@ import {
 	trailingRun,
 } from "./rhythm";
 import type { SignalState } from "./signals";
-import { geoSignalFor, isLayerSuppressed } from "./signals";
+import { isLayerSuppressed } from "./signals";
 
 /** Server-supplied inventory. */
 export interface FeedPool {
@@ -214,11 +218,11 @@ const PLACE_PASSED = -1000;
  */
 function rankCommunities(
 	communities: readonly CommunityCardV3[],
+	signals: SignalState,
 	score: ScoreContext,
 	seen: ReadonlySet<string>,
 	knows: boolean,
 ): CommunityCardV3[] {
-	const { signals } = score;
 	const passed = new Set(signals.passedCommunityIds);
 	const ranked: Ranked<CommunityCardV3>[] = stableRank(
 		communities.map((item) => {
@@ -285,300 +289,39 @@ function scopeAffinity(
 }
 
 /**
- * What one answered trade-off is worth when ordering a house.
+ * The homes in the order the deck deals them (phase459): the shared score
+ * (`@percho/shared/recommend`) — the same table the server ranks a page by —
+ * plus "buyers who liked yours also liked" (`cfScores`), the one cross-user
+ * term, worth up to 15 as the design has it.
  *
- * `+1` for the side the buyer chose, `−0.5` against the side they discarded —
- * the same ratio the `dims` bump has always used, so the deck does not grow a
- * second tuning scale. A house that matches NEITHER side scores 0: it is
- * neutral on that axis, and a listing whose `yearBuilt` is simply missing must
- * not be buried for our lack of data.
+ * It replaced phase303's ledger of its own (+4 for a liked community, a city
+ * tally capped at 3, a liked-home profile of price, size, beds and the
+ * vision tagger's style). The score covers the first three as `level`,
+ * `place`, `price` and `tags`. The style is dropped on purpose: it came from
+ * running a model over listing photos, which the FMLS agreement (§3.7) rules
+ * out for FMLS listings.
  */
-const ANSWER_FOR = 1;
-const ANSWER_AGAINST = 0.5;
+const CF_WEIGHT = 15;
+/** An already-liked home is out of the way whatever else it scores. */
+const HOME_LIKED = -1000;
 
-/**
- * The most the whole ledger may move a house.
- *
- * An explicit swipe is worth `-100`; answers live inside ±8 so a stated
- * preference can reorder the deck but can never outrank what the buyer did with
- * their own thumb. Without a cap, a buyer eight questions in would see a feed
- * shaped more by an interview than by the houses they actually liked.
- */
-const ANSWER_CAP = 8;
-
-/**
- * How strongly the answers so far favour this house.
- *
- * Deliberately a REORDER and not a filter. The buyer said "more of this", not
- * "never that": the matchers are coarse (median splits), a filter can empty the
- * feed, and every house stays reachable this way. See `TradeoffAnswer` for why
- * the matchers are read here rather than frozen at vote time.
- */
-export function answerScore(
-	listing: ListingCardV3,
+function rankListings(
+	pool: FeedPool,
 	signals: SignalState,
-	medians: PoolMedians,
-): number {
-	let score = 0;
-	for (const answer of signals.answers ?? []) {
-		const card = TRADEOFFS.find((q) => q.id === answer.cardId);
-		if (card === undefined) continue;
-		const chosen = answer.chose === "right" ? card.right : card.left;
-		const discarded = answer.chose === "right" ? card.left : card.right;
-		if (
-			chosen.match !== undefined &&
-			matchesSide(listing, chosen.match, medians)
-		) {
-			score += ANSWER_FOR;
-		} else if (
-			discarded.match !== undefined &&
-			matchesSide(listing, discarded.match, medians)
-		) {
-			score -= ANSWER_AGAINST;
-		}
-	}
-	return Math.max(-ANSWER_CAP, Math.min(ANSWER_CAP, score));
-}
-
-/** How many loaded homes fall on the side just chosen — the echo's number. */
-export function movedUpCount(
-	listings: readonly ListingCardV3[],
-	card: TradeoffCardV3,
-	chose: "left" | "right",
-): number {
-	const side = chose === "right" ? card.right : card.left;
-	if (side.match === undefined) return 0;
-	const medians = poolMedians(listings);
-	let n = 0;
-	for (const row of listings) {
-		if (matchesSide(row, side.match, medians)) n += 1;
-	}
-	return n;
-}
-
-/**
- * What the swipe ledger is worth when ordering a house. Three place signals
- * and one house-shape signal, each on the scale its specificity earns:
- *
- *   · a swiped COMMUNITY is the most specific place statement a thumb can
- *     make, so it moves the most: `+4` for a home inside a liked community,
- *     `−2` inside a passed one — the same 2:1 for/against ratio every other
- *     weight here uses.
- *   · the CITY tally (`right − left` across every swipe that credited the
- *     unit) is the coarsest, so it is clamped tightest. Without a cap a
- *     buyer's tenth Atlanta right-swipe would drown every other signal —
- *     tallies grow without bound, preferences do not.
- *   · the LIKED-HOME PROFILE: once three homes are liked (the same floor
- *     `lib/listing/fit.ts` uses before it claims a pattern), a home earns
- *     `+1` apiece for landing inside the liked-median price band (±8%),
- *     sqft band (±10%), on the liked-median bed count, or on the liked
- *     homes' plurality visual style — the bands are `fit.ts`'s, so the deck
- *     and the FitCard tell one story.
- *
- * All of it is a REORDER, never a filter, for the same reason `answerScore`
- * is: a left swipe said "less of this", not "never again", and a hard filter
- * under a swipe rhythm empties the feed.
- */
-const COMMUNITY_LIKED = 4;
-const COMMUNITY_PASSED = 2;
-const GEO_CAP = 3;
-const PROFILE_MIN_LIKES = 3;
-const PROFILE_PRICE_BAND = 0.08;
-const PROFILE_SQFT_BAND = 0.1;
-
-/** The city tally's contribution, shared by listing and community ranking. */
-function geoAffinity(signals: SignalState, unitId: string | undefined): number {
-	if (unitId === undefined) return 0;
-	const g = geoSignalFor(signals, unitId);
-	if (g === undefined) return 0;
-	return Math.max(-GEO_CAP, Math.min(GEO_CAP, g.right - g.left));
-}
-
-/** The medians of the homes the buyer right-swiped, when there are enough. */
-export interface LikedHomeProfile {
-	price?: number;
-	sqft?: number;
-	beds?: number;
-	/**
-	 * The PLURALITY visual style among the liked homes (`styleTag`, the vision
-	 * tagger's five-word vocabulary) — present only when at least two liked
-	 * homes share it, because one tagged home is an anecdote, not a taste.
-	 */
-	styleTag?: string;
-}
-
-/**
- * Everything `swipeScore` needs that is derived from the POOL rather than
- * from the listing under scoring — built once per rank, not once per compare.
- *
- * `likedCommunityIds` records the community CARD's id (the row uuid) while a
- * listing carries its community's SLUG (see `ListingCardV3.communityId`), so
- * the liked/passed sets are resolved to slugs through the pool's communities.
- * A liked community that later drops out of the pool simply stops boosting —
- * soft by construction, like every other signal here.
- */
-export interface SwipeAffinity {
-	likedCommunitySlugs: ReadonlySet<string>;
-	passedCommunitySlugs: ReadonlySet<string>;
-	profile: LikedHomeProfile | null;
-	/** See `FeedPool.cfScores`. Absent when the server had nothing to say. */
-	cf?: Readonly<Record<string, number>>;
-}
-
-/**
- * What one co-like point is worth. The server's scores live in 0..1, so the
- * whole term stays inside ±2 — a taste hint from OTHER buyers ranks below
- * every statement this buyer made themselves (community ±4, scope +20).
- */
-const CF_WEIGHT = 2;
-
-export function swipeAffinity(
-	listings: readonly ListingCardV3[],
-	communities: readonly CommunityCardV3[],
-	signals: SignalState,
-	cfScores?: Readonly<Record<string, number>>,
-): SwipeAffinity {
-	const likedIds = new Set(signals.likedCommunityIds);
-	const passedIds = new Set(signals.passedCommunityIds);
-	const likedCommunitySlugs = new Set<string>();
-	const passedCommunitySlugs = new Set<string>();
-	for (const c of communities) {
-		if (likedIds.has(c.id)) likedCommunitySlugs.add(c.slug);
-		if (passedIds.has(c.id)) passedCommunitySlugs.add(c.slug);
-	}
-
-	const likedListings = new Set(signals.likedListingIds);
-	const rows = listings.filter((l) => likedListings.has(l.id));
-	let profile: LikedHomeProfile | null = null;
-	if (rows.length >= PROFILE_MIN_LIKES) {
-		profile = {};
-		const price = median(
-			rows.flatMap((l) => (l.price === undefined ? [] : [l.price])),
-		);
-		const sqft = median(
-			rows.flatMap((l) => (l.sqft === undefined ? [] : [l.sqft])),
-		);
-		const beds = median(
-			rows.flatMap((l) => (l.beds === undefined ? [] : [l.beds])),
-		);
-		if (price !== undefined) profile.price = price;
-		if (sqft !== undefined) profile.sqft = sqft;
-		if (beds !== undefined) profile.beds = beds;
-		const style = pluralityStyle(rows);
-		if (style !== undefined) profile.styleTag = style;
-	}
-
-	return {
-		likedCommunitySlugs,
-		passedCommunitySlugs,
-		profile,
-		...(cfScores === undefined ? {} : { cf: cfScores }),
-	};
-}
-
-/**
- * The style the liked homes lean toward: most common `styleTag`, ties broken
- * by nothing — a tie means no lean, and claiming one would be invention.
- * Requires two homes agreeing; see `LikedHomeProfile.styleTag`.
- */
-function pluralityStyle(rows: readonly ListingCardV3[]): string | undefined {
-	const counts = new Map<string, number>();
-	for (const row of rows) {
-		if (row.styleTag === undefined) continue;
-		counts.set(row.styleTag, (counts.get(row.styleTag) ?? 0) + 1);
-	}
-	let best: string | undefined;
-	let bestN = 1; // floor of 2: beats 1, so a lone tagged home never leads
-	let tied = false;
-	for (const [style, n] of counts) {
-		if (n > bestN) {
-			best = style;
-			bestN = n;
-			tied = false;
-		} else if (n === bestN && best !== undefined) {
-			tied = true;
-		}
-	}
-	return tied ? undefined : best;
-}
-
-/** Inside the profile band? Missing data on either side is neutral, never a demotion. */
-function inBand(
-	value: number | undefined,
-	center: number | undefined,
-	band: number,
-): boolean {
-	if (value === undefined || center === undefined || center === 0) return false;
-	return Math.abs(value - center) / center <= band;
-}
-
-/**
- * How strongly the swipes so far favour this house. See the weight table
- * above `COMMUNITY_LIKED` for what each term is worth and why.
- */
-export function swipeScore(
-	listing: ListingCardV3,
-	signals: SignalState,
-	affinity: SwipeAffinity,
-): number {
-	let score = 0;
-
-	if (listing.communityId !== undefined) {
-		if (affinity.likedCommunitySlugs.has(listing.communityId))
-			score += COMMUNITY_LIKED;
-		if (affinity.passedCommunitySlugs.has(listing.communityId))
-			score -= COMMUNITY_PASSED;
-	}
-
-	score += geoAffinity(signals, listing.geoUnitId);
-
-	// The lifestyle dims the trade-off swipes accumulated, on the same clamp
-	// `rankCommunities` has always used for them.
-	let dims = 0;
-	for (const dim of listing.dims ?? []) dims += signals.dims[dim] ?? 0;
-	score += Math.max(-ANSWER_CAP, Math.min(ANSWER_CAP, dims));
-
-	const p = affinity.profile;
-	if (p !== null) {
-		if (inBand(listing.price, p.price, PROFILE_PRICE_BAND)) score += 1;
-		if (inBand(listing.sqft, p.sqft, PROFILE_SQFT_BAND)) score += 1;
-		if (
-			listing.beds !== undefined &&
-			p.beds !== undefined &&
-			listing.beds === p.beds
-		)
-			score += 1;
-		if (
-			listing.styleTag !== undefined &&
-			p.styleTag !== undefined &&
-			listing.styleTag === p.styleTag
-		)
-			score += 1;
-	}
-
-	score += CF_WEIGHT * (affinity.cf?.[listing.id] ?? 0);
-
-	return score;
-}
-
-function rankListings(pool: FeedPool, signals: SignalState): ListingCardV3[] {
-	const listings = pool.listings;
+	score: ScoreContext,
+): ListingCardV3[] {
 	const liked = new Set(signals.likedListingIds);
-	const medians = poolMedians(listings);
-	const affinity = swipeAffinity(
-		listings,
-		pool.communities,
-		signals,
-		pool.cfScores,
+	const community = communityLookup(pool.communities);
+	const total = new Map(
+		pool.listings.map((l) => [
+			l.id,
+			(liked.has(l.id) ? HOME_LIKED : 0) +
+				scorePlace(homeFeatures(l, community(l.communityId)), score).total +
+				CF_WEIGHT * (pool.cfScores?.[l.id] ?? 0) +
+				scopeAffinity(signals, l.geoUnitId) * PLACE_SCOPE_SCALE,
+		]),
 	);
-	// `-100` keeps an already-liked house out of the way whatever the answers
-	// say; the answer and swipe scores only order everything else.
-	const score = (l: ListingCardV3): number =>
-		(liked.has(l.id) ? -100 : 0) +
-		answerScore(l, signals, medians) +
-		swipeScore(l, signals, affinity) +
-		scopeAffinity(signals, l.geoUnitId);
-	return stableRank(listings, score);
+	return stableRank(pool.listings, (l) => total.get(l.id) ?? 0);
 }
 
 /**
@@ -1063,8 +806,8 @@ function pickPlaceQuestion(
 		) {
 			continue;
 		}
-		const onLeft: PlaceFeatures[] = [];
-		const onRight: PlaceFeatures[] = [];
+		const onLeft: ItemFeatures[] = [];
+		const onRight: ItemFeatures[] = [];
 		for (const f of left) {
 			if (placeMatches(f, lm, score)) onLeft.push(f);
 			else if (placeMatches(f, rm, score)) onRight.push(f);
@@ -1103,14 +846,14 @@ function pickPlaceQuestion(
  */
 function withDoors(
 	card: TradeoffCardV3,
-	onLeft: readonly PlaceFeatures[],
-	onRight: readonly PlaceFeatures[],
+	onLeft: readonly ItemFeatures[],
+	onRight: readonly ItemFeatures[],
 	byId: ReadonlyMap<string, CommunityCardV3>,
 ): TradeoffCardV3 | null {
 	const taken = new Set<string>();
 	const light = (
 		side: TradeoffSideV3,
-		places: readonly PlaceFeatures[],
+		places: readonly ItemFeatures[],
 	): TradeoffSideV3 => {
 		if (side.frames && side.frames.length > 0) {
 			const photos = side.frames.slice(0, DOOR_PLATES).map((url) => ({ url }));
@@ -1240,8 +983,8 @@ function hasPreferenceSignal(signals: SignalState): boolean {
 }
 
 /** A signal, or a priority raised on the You tab: either is something to rank on. */
-function knowsBuyer(score: ScoreContext): boolean {
-	return hasPreferenceSignal(score.signals) || hasStatedForFeed(score);
+function knowsBuyer(signals: SignalState, score: ScoreContext): boolean {
+	return hasPreferenceSignal(signals) || hasStatedForFeed(score);
 }
 
 function pickListing(ctx: FillContext, rotate: number): ListingCardV3 | null {
@@ -1499,7 +1242,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 			: mixFor(stage, level);
 
 	const score = scoreContext(signals, pool, input.priorities);
-	const knows = knowsBuyer(score);
+	const knows = knowsBuyer(signals, score);
 	const ctx: FillContext = {
 		stage,
 		signals,
@@ -1507,8 +1250,14 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		seen,
 		level,
 		geoRanked: rankGeoUnits(geoUnits, score),
-		communityRanked: rankCommunities(pool.communities, score, seen, knows),
-		listingRanked: rankListings(pool, signals),
+		communityRanked: rankCommunities(
+			pool.communities,
+			signals,
+			score,
+			seen,
+			knows,
+		),
+		listingRanked: rankListings(pool, signals, score),
 		knows,
 		score,
 		loopedIds: [],
@@ -1620,10 +1369,14 @@ export function rerankTail(
 	// What sits before `from` has been dealt, so it is not competing for a slot.
 	const seen = new Set([...(opts.seenIds ?? []), ...ids.slice(0, from)]);
 	const rankOf = new Map<string, number>();
-	rankListings(pool, signals).forEach((l, i) => rankOf.set(l.id, i));
-	rankCommunities(pool.communities, score, seen, knowsBuyer(score)).forEach(
-		(c, i) => rankOf.set(c.id, i),
-	);
+	rankListings(pool, signals, score).forEach((l, i) => rankOf.set(l.id, i));
+	rankCommunities(
+		pool.communities,
+		signals,
+		score,
+		seen,
+		knowsBuyer(signals, score),
+	).forEach((c, i) => rankOf.set(c.id, i));
 	rankGeoUnits(pool.geoUnits, score).forEach((u, i) =>
 		rankOf.set(`area-${u.id}`, i),
 	);

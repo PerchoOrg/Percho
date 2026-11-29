@@ -1,0 +1,865 @@
+/**
+ * The recommendation score — one table for the phone and the server
+ * (phase459; the design is `docs/design/recommendation.md` §2–§7).
+ *
+ * The phone ranks what it holds after every signal; the server ranks the whole
+ * catalogue for each page (`/api/mobile/feed/ranked`). Both call this file, so
+ * the order a page arrives in and the order the phone re-deals it in are the
+ * same order.
+ *
+ * ── What is scored ─────────────────────────────────────────────────────────
+ *
+ * An ITEM: a neighbourhood, a city's film, or a home. Each is reduced to its
+ * figures (`ItemFeatures`) by whoever holds it — the phone from its cards
+ * (`apps/mobile/lib/feed/place-score.ts`), the server from its rows
+ * (`apps/web/lib/feed/ranked/catalogue.ts`). A home carries its own price,
+ * beds and size, and takes its neighbourhood's grade, minutes and character.
+ *
+ * ── Who is scored for ──────────────────────────────────────────────────────
+ *
+ * A `Profile`: what the buyer did and said, as facts — which items they liked,
+ * turned down or looked into, their city tallies, their answers WITH the
+ * matchers those answers stand for. It is what the phone sends the server, so
+ * the server needs neither the phone's state nor its question bank.
+ *
+ * ── A sum of named parts, not a model ──────────────────────────────────────
+ *
+ * Each part is one plain reason. Hand-written arithmetic on purpose: there is
+ * no data to train on, and the FMLS agreement (§3.7) forbids running Licensed
+ * Data through AI. A sum of stored figures is arithmetic.
+ *
+ * ── What never enters it ───────────────────────────────────────────────────
+ *
+ * Who lives in a place, and who the buyer is: no resident words in the tags,
+ * no app language or locale anywhere in `Profile`. School grade counts only
+ * when the buyer raised Schools themselves.
+ *
+ * Pure: no clock, no I/O.
+ */
+import {
+	type GlanceCell,
+	SCHOOL_GRADES,
+	dollarsOf,
+	gradeIndexOf,
+	minutesOf,
+} from "./glance";
+
+/** The most each part can add; they sum to 100. */
+export const SCORE_WEIGHTS = {
+	place: 28,
+	price: 22,
+	stated: 13,
+	tags: 12,
+	answers: 15,
+	level: 10,
+} as const;
+
+export type ScorePart = keyof typeof SCORE_WEIGHTS;
+export type ScoreParts = Readonly<Record<ScorePart, number>>;
+
+/** A tally past this says no more. */
+const TALLY_CAP = 3;
+/** A thumbs-down, or a quick swipe past, counts half. */
+export const NEGATIVE_SHARE = 0.5;
+/** A city this close to a liked one shares some of its lift. */
+const NEIGHBOUR_MILES = 9;
+const NEIGHBOUR_SHARE = 0.4;
+/** Within 15% of the liked price is a full match; past ~2× it counts against. */
+const PRICE_NEAR = 0.15;
+const PRICE_FAR = 0.75;
+const PRICE_FLOOR = -0.6;
+/** Two likes' worth of evidence before the price part speaks at full voice. */
+const PRICE_CONFIDENCE = 2;
+const TAG_CAP = 2;
+/** What a budget answer counts for in the liked price, a like being 1. */
+const BUDGET_WEIGHT = 2;
+/** "Around $675K" is within a fifth of it either way. */
+const PRICE_NEAR_SPAN = 0.2;
+/** An answer counts this much for the side chosen, and half against the other. */
+const ANSWER_FOR = 1;
+const ANSWER_AGAINST = 0.5;
+/** One answer on a side is the whole of the answers part. */
+const ANSWER_SPAN = 1;
+/** A home's beds within one, its size within a fifth, of the homes liked. */
+const HOME_SQFT_SPAN = 0.2;
+/** Liked homes before their beds and size are read as a taste — `fit.ts`'s floor. */
+const HOME_PROFILE_MIN = 3;
+
+// ─── Items ───────────────────────────────────────────────────────────────────
+
+export type ItemKind = "community" | "area" | "home";
+
+export interface ItemFeatures {
+	/** The id the deck deals it under: a community's, `area-<unit>`, a listing's. */
+	id: string;
+	kind: ItemKind;
+	/** The city unit it is in (`city:suwanee-ga`) — its own, for a city. */
+	unitId?: string;
+	point?: { lat: number; lng: number };
+	/** Dollars: a neighbourhood's printed value, a city's median, a home's price. */
+	price?: number;
+	/** Index into `GRADES`: 0 is the best letter. */
+	grade?: number;
+	/** A neighbourhood's (or a home's neighbourhood's) drive to the highway; a city's downtown. */
+	minutes?: number;
+	/** Character, in the place questions' words (`placeTags`). */
+	tags: readonly string[];
+	/** A home's neighbourhood. */
+	communityId?: string;
+	beds?: number;
+	sqft?: number;
+	yearBuilt?: number;
+}
+
+/** What a glance's cells say as numbers, and whether its price is a new-build "from". */
+export function glanceFigures(
+	cells: readonly Pick<GlanceCell, "value" | "label" | "topic">[],
+): { price?: number; grade?: number; minutes?: number; newBuild: boolean } {
+	let price: number | undefined;
+	let grade: number | undefined;
+	let mins: number | undefined;
+	let newBuild = false;
+	for (const cell of cells) {
+		const d = dollarsOf(cell.value);
+		if (d !== null && price === undefined) {
+			price = d;
+			newBuild = cell.label.startsWith("new homes");
+			continue;
+		}
+		const g = cell.topic === "schools" ? gradeIndexOf(cell.value) : null;
+		if (g !== null) {
+			grade = g;
+			continue;
+		}
+		const m = minutesOf(cell.value);
+		if (m !== null && mins === undefined) mins = m;
+	}
+	return {
+		...(price !== undefined ? { price } : {}),
+		...(grade !== undefined ? { grade } : {}),
+		...(mins !== undefined ? { minutes: mins } : {}),
+		newBuild,
+	};
+}
+
+/** Dims that describe who lives somewhere, or a school — never a taste to infer. */
+const NOT_A_TAG = new Set(["family", "schools"]);
+
+/**
+ * What a neighbourhood is like, in the words the place questions use — on top
+ * of its own dims:
+ *
+ *   `new_build` — its price line is "new homes from".
+ *   `club`      — a country club by name, or its film has its own golf course.
+ *   `trails`    — outdoors in its dims, or its film has its own lake or trail.
+ *   `dining`    — lively in its dims, or its chips count the restaurants near.
+ *
+ * "Its own" is a tour segment named after the neighbourhood — "White Columns
+ * Golf Course" — not the public course the film drives to.
+ */
+export function placeTags(place: {
+	name: string;
+	dims?: readonly string[];
+	segmentNames?: readonly string[];
+	chips?: readonly string[];
+	newBuild: boolean;
+}): string[] {
+	const dims = place.dims ?? [];
+	const own = (place.segmentNames ?? []).filter((n) =>
+		n.startsWith(place.name),
+	);
+	const tags = new Set<string>(dims.filter((d) => !NOT_A_TAG.has(d)));
+	if (place.newBuild) tags.add("new_build");
+	if (/country club/i.test(place.name) || own.some((n) => /golf/i.test(n)))
+		tags.add("club");
+	if (
+		dims.includes("outdoors") ||
+		dims.includes("trails") ||
+		own.some((n) => /lake|trail/i.test(n))
+	) {
+		tags.add("trails");
+	}
+	if (
+		dims.includes("hip") ||
+		dims.includes("nightlife") ||
+		(place.chips ?? []).some((c) => /restaurant/i.test(c))
+	) {
+		tags.add("dining");
+	}
+	return [...tags];
+}
+
+// ─── Questions' matchers ─────────────────────────────────────────────────────
+
+/** A place question's side, as data (`apps/mobile/lib/feed/content.ts`). */
+export type PlaceMatch =
+	| { field: "priceNear"; value?: number }
+	| { field: "minutes" | "cityDrive"; op: "lte" | "gte"; value: number }
+	| { field: "tag" | "notTag"; tag: string };
+
+/** A house question's side, as data — tested against the catalogue's medians. */
+export type HomeMatch =
+	| { field: "yearBuilt"; op: "gte" | "lte"; value: number }
+	| { field: "beds"; op: "gte" | "lte"; value: number }
+	| {
+			field: "sqft" | "price" | "sqftPerBed";
+			op: "aboveMedian" | "belowMedian";
+	  };
+
+export interface SideMatch {
+	place?: PlaceMatch;
+	home?: HomeMatch;
+}
+
+/** One answered question: the side chosen, the side not, as matchers. */
+export interface ProfileAnswer {
+	chosen: SideMatch;
+	other?: SideMatch;
+	/** The budget question's figure. */
+	value?: number;
+}
+
+// ─── The buyer ───────────────────────────────────────────────────────────────
+
+export interface Profile {
+	/** City tallies: likes and looks for, turn-downs and quick skips against. */
+	units: Readonly<Record<string, { right: number; left: number }>>;
+	/**
+	 * What each item the buyer reacted to is worth to their taste: 1 a like,
+	 * −0.5 a thumbs-down, a looked-into item between (−0.5 … 1).
+	 */
+	weights: Readonly<Record<string, number>>;
+	/** Cities hearted on their own card. */
+	likedUnits: readonly string[];
+	/** Neighbourhoods hearted — their homes are the next step. */
+	likedPlaces: readonly string[];
+	/** Neighbourhoods turned down — their homes step back. */
+	downPlaces: readonly string[];
+	answers: readonly ProfileAnswer[];
+	/** Schools, Cost and Convenience as raised above neutral, 0 … 1. */
+	stated: { schools: number; cost: number; commute: number };
+}
+
+export const EMPTY_PROFILE: Profile = {
+	units: {},
+	weights: {},
+	likedUnits: [],
+	likedPlaces: [],
+	downPlaces: [],
+	answers: [],
+	stated: { schools: 0, cost: 0, commute: 0 },
+};
+
+/** What the reacted-to items have in common. */
+export interface Taste {
+	/** The liked items' price, as a weighted mean of log dollars. */
+	price?: { centre: number; weight: number };
+	tags: Readonly<Record<string, number>>;
+	/** The liked homes' beds and size, once there are enough of them. */
+	home?: { beds?: number; sqft?: number };
+}
+
+function median(values: readonly number[]): number | undefined {
+	if (values.length === 0) return undefined;
+	const s = [...values].sort((a, b) => a - b);
+	const mid = Math.floor(s.length / 2);
+	return s.length % 2 === 1
+		? (s[mid] as number)
+		: ((s[mid - 1] as number) + (s[mid] as number)) / 2;
+}
+
+export function tasteOf(
+	profile: Profile,
+	items: readonly ItemFeatures[],
+): Taste {
+	const tags: Record<string, number> = {};
+	let priceSum = 0;
+	let priceWeight = 0;
+	const beds: number[] = [];
+	const sqft: number[] = [];
+	for (const f of items) {
+		const w = profile.weights[f.id];
+		if (w === undefined || w === 0) continue;
+		for (const tag of f.tags) tags[tag] = (tags[tag] ?? 0) + w;
+		// Only what drew the buyer says where their price sits: a place turned
+		// down for its streets says nothing about the money. A city's median is
+		// not a price anyone pays.
+		if (w > 0 && f.price !== undefined && f.kind !== "area") {
+			priceSum += Math.log(f.price) * w;
+			priceWeight += w;
+		}
+		if (w >= 1 && f.kind === "home") {
+			if (f.beds !== undefined) beds.push(f.beds);
+			if (f.sqft !== undefined) sqft.push(f.sqft);
+		}
+	}
+	// A budget answered is said outright: as strong as two likes at that figure.
+	for (const answer of profile.answers) {
+		if (answer.value === undefined || answer.value <= 0) continue;
+		priceSum += Math.log(answer.value) * BUDGET_WEIGHT;
+		priceWeight += BUDGET_WEIGHT;
+	}
+	const homeBeds = beds.length >= HOME_PROFILE_MIN ? median(beds) : undefined;
+	const homeSqft = sqft.length >= HOME_PROFILE_MIN ? median(sqft) : undefined;
+	return {
+		...(priceWeight > 0
+			? { price: { centre: priceSum / priceWeight, weight: priceWeight } }
+			: {}),
+		tags,
+		...(homeBeds !== undefined || homeSqft !== undefined
+			? {
+					home: {
+						...(homeBeds !== undefined ? { beds: homeBeds } : {}),
+						...(homeSqft !== undefined ? { sqft: homeSqft } : {}),
+					},
+				}
+			: {}),
+	};
+}
+
+// ─── Context ─────────────────────────────────────────────────────────────────
+
+/** What a score needs that is not the item under scoring. Build once per rank. */
+export interface ScoreContext {
+	profile: Profile;
+	taste: Taste;
+	/** Each city's centre and its drive downtown, by unit id. */
+	centres: ReadonlyMap<string, { lat: number; lng: number }>;
+	cityMinutes: ReadonlyMap<string, number>;
+	/** 0–1 standing among items of its kind: 1 is the cheapest, the closest. */
+	cheap: ReadonlyMap<string, number>;
+	close: ReadonlyMap<string, number>;
+	/** The catalogue's home medians, for the house questions' matchers. */
+	medians: { price?: number; sqft?: number; sqftPerBed?: number };
+	likedUnits: ReadonlySet<string>;
+	likedPlaces: ReadonlySet<string>;
+	downPlaces: ReadonlySet<string>;
+}
+
+function standing(
+	items: readonly ItemFeatures[],
+	figure: (f: ItemFeatures) => number | undefined,
+	into: Map<string, number>,
+): void {
+	const having = items.filter((f) => figure(f) !== undefined);
+	if (having.length < 2) return;
+	const values = having.map((f) => figure(f) as number).sort((a, b) => a - b);
+	const span = values.length - 1;
+	for (const f of having)
+		into.set(f.id, 1 - values.indexOf(figure(f) as number) / span);
+}
+
+export interface CityUnit {
+	id: string;
+	centroid: { lat: number; lng: number };
+	/** Its drive downtown, when its film prints one. */
+	minutes?: number;
+}
+
+/**
+ * `items` is everything being ranked AND everything the buyer reacted to that
+ * is still known — the taste is read off the latter.
+ */
+export function scoreContext(
+	profile: Profile,
+	items: readonly ItemFeatures[],
+	cities: readonly CityUnit[],
+): ScoreContext {
+	const cheap = new Map<string, number>();
+	const close = new Map<string, number>();
+	// Each kind stands among its own: a city's median and a home's price are
+	// different measures, and "to downtown" is a different trip.
+	for (const kind of ["community", "area", "home"] as const) {
+		const own = items.filter((f) => f.kind === kind);
+		standing(own, (f) => f.price, cheap);
+		standing(own, (f) => f.minutes, close);
+	}
+	const homes = items.filter((f) => f.kind === "home");
+	const perBed = homes
+		.filter((h) => h.sqft !== undefined && h.beds !== undefined && h.beds > 0)
+		.map((h) => (h.sqft as number) / (h.beds as number));
+	const medians = {
+		...(() => {
+			const p = median(
+				homes.flatMap((h) => (h.price === undefined ? [] : [h.price])),
+			);
+			return p === undefined ? {} : { price: p };
+		})(),
+		...(() => {
+			const s = median(
+				homes.flatMap((h) => (h.sqft === undefined ? [] : [h.sqft])),
+			);
+			return s === undefined ? {} : { sqft: s };
+		})(),
+		...(() => {
+			const b = median(perBed);
+			return b === undefined ? {} : { sqftPerBed: b };
+		})(),
+	};
+	return {
+		profile,
+		taste: tasteOf(profile, items),
+		centres: new Map(cities.map((c) => [c.id, c.centroid])),
+		cityMinutes: new Map(
+			cities.flatMap((c) =>
+				c.minutes === undefined ? [] : [[c.id, c.minutes] as const],
+			),
+		),
+		cheap,
+		close,
+		medians,
+		likedUnits: new Set(profile.likedUnits),
+		likedPlaces: new Set(profile.likedPlaces),
+		downPlaces: new Set(profile.downPlaces),
+	};
+}
+
+/** Whether the buyer raised any priority the feed can rank on. */
+export function hasStated(profile: Profile): boolean {
+	return (
+		profile.stated.schools + profile.stated.cost + profile.stated.commute > 0
+	);
+}
+
+/** Whether the profile says anything at all — else the deck deals its opening hand. */
+export function knowsBuyer(profile: Profile): boolean {
+	return (
+		Object.keys(profile.units).length > 0 ||
+		Object.keys(profile.weights).length > 0 ||
+		profile.likedUnits.length > 0 ||
+		profile.answers.length > 0 ||
+		hasStated(profile)
+	);
+}
+
+// ─── Parts ───────────────────────────────────────────────────────────────────
+
+function clamp(v: number, lo: number, hi: number): number {
+	return Math.max(lo, Math.min(hi, v));
+}
+
+function miles(
+	a: { lat: number; lng: number },
+	b: { lat: number; lng: number },
+): number {
+	const x = (a.lng - b.lng) * 57.2;
+	const y = (a.lat - b.lat) * 69;
+	return Math.sqrt(x * x + y * y);
+}
+
+/** A city's standing with the buyer: likes less half the turn-downs. */
+function unitNet(profile: Profile, unitId: string): number | undefined {
+	const g = profile.units[unitId];
+	return g === undefined ? undefined : g.right - g.left * NEGATIVE_SHARE;
+}
+
+/** Whether the buyer has reacted to this item's city at all. */
+export function hasCityEvidence(f: ItemFeatures, ctx: ScoreContext): boolean {
+	return f.unitId !== undefined && unitNet(ctx.profile, f.unitId) !== undefined;
+}
+
+function placePart(f: ItemFeatures, ctx: ScoreContext): number {
+	const own =
+		f.unitId === undefined ? undefined : unitNet(ctx.profile, f.unitId);
+	if (own !== undefined && own !== 0)
+		return clamp(own, -TALLY_CAP, TALLY_CAP) / TALLY_CAP;
+	const at = f.point ?? (f.unitId ? ctx.centres.get(f.unitId) : undefined);
+	if (at === undefined) return 0;
+	let best = 0;
+	for (const [unitId, g] of Object.entries(ctx.profile.units)) {
+		if (unitId === f.unitId) continue;
+		const net = g.right - g.left * NEGATIVE_SHARE;
+		if (net <= 0) continue;
+		const centre = ctx.centres.get(unitId);
+		if (centre === undefined || miles(at, centre) > NEIGHBOUR_MILES) continue;
+		best = Math.max(
+			best,
+			(NEIGHBOUR_SHARE * Math.min(net, TALLY_CAP)) / TALLY_CAP,
+		);
+	}
+	return best;
+}
+
+function pricePart(f: ItemFeatures, ctx: ScoreContext): number {
+	// A city's film is not priced: its figure is a median over everything in it.
+	if (f.kind === "area" || f.price === undefined) return 0;
+	const liked = ctx.taste.price;
+	if (liked === undefined) return 0;
+	const gap = Math.abs(Math.log(f.price) - liked.centre);
+	const fit =
+		gap <= PRICE_NEAR
+			? 1
+			: gap >= PRICE_FAR
+				? PRICE_FLOOR
+				: 1 -
+					((gap - PRICE_NEAR) / (PRICE_FAR - PRICE_NEAR)) * (1 - PRICE_FLOOR);
+	return fit * Math.min(1, liked.weight / PRICE_CONFIDENCE);
+}
+
+function statedPart(f: ItemFeatures, ctx: ScoreContext): number {
+	const { schools, cost, commute } = ctx.profile.stated;
+	let said = 0;
+	let sum = 0;
+	const add = (weight: number, at: number | undefined) => {
+		if (weight === 0 || at === undefined) return;
+		said += weight;
+		sum += weight * (at * 2 - 1);
+	};
+	add(
+		schools,
+		f.grade === undefined
+			? undefined
+			: 1 - f.grade / (SCHOOL_GRADES.length - 1),
+	);
+	add(cost, ctx.cheap.get(f.id));
+	add(commute, ctx.close.get(f.id));
+	return said === 0 ? 0 : sum / Math.max(1, said);
+}
+
+function tagsPart(f: ItemFeatures, ctx: ScoreContext): number {
+	let sum = 0;
+	let n = 0;
+	for (const tag of f.tags) {
+		sum += clamp(ctx.taste.tags[tag] ?? 0, -TAG_CAP, TAG_CAP) / TAG_CAP;
+		n += 1;
+	}
+	// A home is also like the homes liked, or not: its beds and its size.
+	const home = ctx.taste.home;
+	if (f.kind === "home" && home !== undefined) {
+		if (home.beds !== undefined && f.beds !== undefined) {
+			sum += Math.abs(f.beds - home.beds) <= 1 ? 1 : -0.5;
+			n += 1;
+		}
+		if (home.sqft !== undefined && f.sqft !== undefined) {
+			sum +=
+				Math.abs(Math.log(f.sqft / home.sqft)) <= HOME_SQFT_SPAN ? 1 : -0.5;
+			n += 1;
+		}
+	}
+	// √n, so an item with five tags is not five times the match of one with one.
+	return n === 0 ? 0 : clamp(sum / Math.sqrt(n), -1, 1);
+}
+
+/** Whether an item falls on one side of a place question. */
+export function placeMatches(
+	f: ItemFeatures,
+	match: PlaceMatch,
+	ctx: Pick<ScoreContext, "cityMinutes">,
+): boolean {
+	switch (match.field) {
+		case "priceNear":
+			if (f.kind === "area" || f.price === undefined || !match.value)
+				return false;
+			return (
+				Math.abs(Math.log(f.price) - Math.log(match.value)) <= PRICE_NEAR_SPAN
+			);
+		case "minutes":
+			// A city's minutes are to downtown, not to the highway.
+			if (f.kind === "area" || f.minutes === undefined) return false;
+			return match.op === "lte"
+				? f.minutes <= match.value
+				: f.minutes >= match.value;
+		case "cityDrive": {
+			const m =
+				f.kind === "area"
+					? f.minutes
+					: f.unitId === undefined
+						? undefined
+						: ctx.cityMinutes.get(f.unitId);
+			if (m === undefined) return false;
+			return match.op === "lte" ? m <= match.value : m >= match.value;
+		}
+		case "tag":
+			return f.tags.includes(match.tag);
+		case "notTag":
+			// A city's film carries no tags: it is on neither side.
+			return f.kind !== "area" && !f.tags.includes(match.tag);
+	}
+}
+
+/** Whether a home falls on one side of a house question. */
+export function homeMatches(
+	f: ItemFeatures,
+	match: HomeMatch,
+	medians: ScoreContext["medians"],
+): boolean {
+	if (f.kind !== "home") return false;
+	if (match.field === "yearBuilt") {
+		if (f.yearBuilt === undefined) return false;
+		return match.op === "gte"
+			? f.yearBuilt >= match.value
+			: f.yearBuilt <= match.value;
+	}
+	if (match.field === "beds") {
+		if (f.beds === undefined) return false;
+		return match.op === "gte" ? f.beds >= match.value : f.beds <= match.value;
+	}
+	const threshold = medians[match.field];
+	const value =
+		match.field === "sqft"
+			? f.sqft
+			: match.field === "price"
+				? f.price
+				: f.sqft !== undefined && f.beds !== undefined && f.beds > 0
+					? f.sqft / f.beds
+					: undefined;
+	if (threshold === undefined || value === undefined) return false;
+	return match.op === "aboveMedian" ? value > threshold : value < threshold;
+}
+
+function sideMatches(
+	f: ItemFeatures,
+	side: SideMatch | undefined,
+	ctx: ScoreContext,
+): boolean {
+	if (side === undefined) return false;
+	if (side.place !== undefined && placeMatches(f, side.place, ctx)) return true;
+	return side.home !== undefined && homeMatches(f, side.home, ctx.medians);
+}
+
+function answersPart(f: ItemFeatures, ctx: ScoreContext): number {
+	let sum = 0;
+	for (const answer of ctx.profile.answers) {
+		// The budget speaks through the price part (`tasteOf`); counting it here
+		// as well would let one answer outweigh every like.
+		if (answer.chosen.place?.field === "priceNear") continue;
+		if (sideMatches(f, answer.chosen, ctx)) sum += ANSWER_FOR;
+		else if (sideMatches(f, answer.other, ctx)) sum -= ANSWER_AGAINST;
+	}
+	return clamp(sum / ANSWER_SPAN, -1, 1);
+}
+
+/** The next step down from a like: a liked city's neighbourhoods, a liked neighbourhood's homes. */
+function levelPart(f: ItemFeatures, ctx: ScoreContext): number {
+	if (f.kind === "community") {
+		return f.unitId !== undefined && ctx.likedUnits.has(f.unitId) ? 1 : 0;
+	}
+	if (f.kind === "home") {
+		if (f.communityId !== undefined && ctx.downPlaces.has(f.communityId))
+			return -1;
+		if (f.communityId !== undefined && ctx.likedPlaces.has(f.communityId))
+			return 1;
+		return f.unitId !== undefined && ctx.likedUnits.has(f.unitId) ? 0.5 : 0;
+	}
+	return 0;
+}
+
+export interface ItemScore {
+	total: number;
+	parts: ScoreParts;
+}
+
+export function scoreItem(f: ItemFeatures, ctx: ScoreContext): ItemScore {
+	const parts: ScoreParts = {
+		place: SCORE_WEIGHTS.place * placePart(f, ctx),
+		price: SCORE_WEIGHTS.price * pricePart(f, ctx),
+		stated: SCORE_WEIGHTS.stated * statedPart(f, ctx),
+		tags: SCORE_WEIGHTS.tags * tagsPart(f, ctx),
+		answers: SCORE_WEIGHTS.answers * answersPart(f, ctx),
+		level: SCORE_WEIGHTS.level * levelPart(f, ctx),
+	};
+	let total = 0;
+	for (const key of Object.keys(parts) as ScorePart[]) total += parts[key];
+	return { total, parts };
+}
+
+// ─── The order a deck reads them in ──────────────────────────────────────────
+
+/**
+ * Twelve items as the deck wants them: seven that fit best, three that fit in
+ * a city the buyer has not reacted to, two from the corner of the catalogue
+ * they have been shown least.
+ *
+ * The explore slots are the answer to 「最感兴趣的是第10000个怎么办」 for an
+ * item the buyer could not have asked for: every corner comes round.
+ */
+type SlotKind = "fit" | "near" | "explore";
+const PATTERN: readonly SlotKind[] = [
+	"fit",
+	"fit",
+	"near",
+	"fit",
+	"explore",
+	"fit",
+	"near",
+	"fit",
+	"fit",
+	"explore",
+	"near",
+	"fit",
+];
+/** Each further item from one city counts this much less, so two liked cities both show. */
+const SAME_CITY_DISCOUNT = 0.85;
+const DISCOUNT_WINDOW = PATTERN.length;
+
+export interface Ranked<T> {
+	item: T;
+	features: ItemFeatures;
+	total: number;
+}
+
+/** Which third of the prices an item sits in — an explore corner's second axis. */
+function priceBand(
+	price: number | undefined,
+	cuts: readonly [number, number],
+): string {
+	if (price === undefined) return "none";
+	return price < cuts[0] ? "low" : price < cuts[1] ? "mid" : "high";
+}
+
+/**
+ * `ranked` best first. `seen` are the ids the buyer has already been shown —
+ * what makes a corner "shown least"; those follow, best first, for the loop
+ * past the catalogue's end. `limit` stops early: the server asks for a page
+ * of a large catalogue, not all of it.
+ */
+export function interleave<T>(
+	ranked: readonly Ranked<T>[],
+	ctx: ScoreContext,
+	seen: ReadonlySet<string>,
+	limit = Number.POSITIVE_INFINITY,
+): T[] {
+	const prices = ranked
+		.map((r) => r.features.price)
+		.filter((p): p is number => p !== undefined)
+		.sort((a, b) => a - b);
+	const cuts: [number, number] = [
+		prices[Math.floor(prices.length / 3)] ?? 0,
+		prices[Math.floor((prices.length * 2) / 3)] ?? 0,
+	];
+	const cornerOf = (r: Ranked<T>) =>
+		`${r.features.unitId ?? ""}|${priceBand(r.features.price, cuts)}`;
+
+	const shown = new Map<string, number>();
+	const left: Ranked<T>[] = [];
+	const again: Ranked<T>[] = [];
+	for (const r of ranked) {
+		if (seen.has(r.features.id)) {
+			shown.set(cornerOf(r), (shown.get(cornerOf(r)) ?? 0) + 1);
+			again.push(r);
+		} else {
+			left.push(r);
+		}
+	}
+
+	const out: Ranked<T>[] = [];
+	const cityOf = (r: Ranked<T> | undefined) => r?.features.unitId;
+	const recentFrom = (unitId: string | undefined) =>
+		unitId === undefined
+			? 0
+			: out.slice(-DISCOUNT_WINDOW).filter((r) => cityOf(r) === unitId).length;
+	const thirdInARow = (r: Ranked<T>) => {
+		const city = cityOf(r);
+		return (
+			city !== undefined &&
+			out.length >= 2 &&
+			cityOf(out[out.length - 1]) === city &&
+			cityOf(out[out.length - 2]) === city
+		);
+	};
+
+	// Only the head of a long list can win a fit slot after the city step-down;
+	// looking further is wasted work on a catalogue of thousands.
+	const HEAD = 400;
+	const best = (allowed: (r: Ranked<T>) => boolean): Ranked<T> | undefined => {
+		for (const pass of [true, false]) {
+			let pick: Ranked<T> | undefined;
+			let value = Number.NEGATIVE_INFINITY;
+			let looked = 0;
+			for (const r of left) {
+				if (!allowed(r)) continue;
+				if (pass && thirdInARow(r)) continue;
+				if (++looked > HEAD) break;
+				const v =
+					r.total > 0
+						? r.total * SAME_CITY_DISCOUNT ** recentFrom(cityOf(r))
+						: r.total;
+				if (v > value) {
+					value = v;
+					pick = r;
+				}
+			}
+			if (pick !== undefined) return pick;
+		}
+		return undefined;
+	};
+
+	const least = (): Ranked<T> | undefined => {
+		let pick: Ranked<T> | undefined;
+		let count = Number.POSITIVE_INFINITY;
+		for (const r of left) {
+			if (thirdInARow(r)) continue;
+			const n = shown.get(cornerOf(r)) ?? 0;
+			// `left` is best-first, so the first item found in the least-shown
+			// corner is that corner's best.
+			if (n < count) {
+				count = n;
+				pick = r;
+				if (n === 0) break;
+			}
+		}
+		return pick;
+	};
+
+	// The pattern carries on from what has been dealt, so a deck re-dealt after
+	// every signal still reaches its near and explore slots.
+	for (let i = again.length; left.length > 0 && out.length < limit; i++) {
+		const slot = PATTERN[i % PATTERN.length];
+		const pick =
+			(slot === "near"
+				? best((r) => !hasCityEvidence(r.features, ctx))
+				: slot === "explore"
+					? least()
+					: undefined) ?? best(() => true);
+		if (pick === undefined) break;
+		left.splice(left.indexOf(pick), 1);
+		out.push(pick);
+		shown.set(cornerOf(pick), (shown.get(cornerOf(pick)) ?? 0) + 1);
+	}
+	const rest = out.length < limit ? again.slice(0, limit - out.length) : [];
+	return [...out, ...rest].map((r) => r.item);
+}
+
+/**
+ * The opening hand, for a buyer who has shown nothing yet: each item the one
+ * furthest — in city and in price — from those already dealt, so that every
+ * reaction rules out the most.
+ */
+export function spread<T>(
+	items: readonly Ranked<T>[],
+	limit = Number.POSITIVE_INFINITY,
+): T[] {
+	const left = [...items];
+	const out: Ranked<T>[] = [];
+	const gap = (a: ItemFeatures, b: ItemFeatures): number =>
+		(a.unitId === b.unitId ? 0 : 1) +
+		(a.price !== undefined && b.price !== undefined
+			? Math.min(1, Math.abs(Math.log(a.price) - Math.log(b.price)))
+			: 0.5);
+	while (left.length > 0 && out.length < limit) {
+		let pick = 0;
+		let far = -1;
+		for (let i = 0; i < left.length && out.length > 0; i++) {
+			const f = (left[i] as Ranked<T>).features;
+			let nearest = Number.POSITIVE_INFINITY;
+			for (const o of out) nearest = Math.min(nearest, gap(f, o.features));
+			if (nearest > far) {
+				far = nearest;
+				pick = i;
+			}
+		}
+		out.push(...left.splice(pick, 1));
+	}
+	return out.map((r) => r.item);
+}
+
+/** A score as a line a person can read — the dev bundle's score sheet. */
+export function explainScore(name: string, score: ItemScore): string {
+	const parts = (Object.keys(score.parts) as ScorePart[])
+		.filter((k) => Math.abs(score.parts[k]) >= 0.5)
+		.map(
+			(k) =>
+				`${k} ${score.parts[k] > 0 ? "+" : ""}${score.parts[k].toFixed(0)}`,
+		);
+	return `${score.total.toFixed(0).padStart(3)}  ${name}${parts.length > 0 ? `  (${parts.join(", ")})` : ""}`;
+}
