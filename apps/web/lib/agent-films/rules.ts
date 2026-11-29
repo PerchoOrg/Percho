@@ -172,16 +172,27 @@ function nameTokens(name: string): string[] {
  * — "Lake" / "Lakes" — but not "Winder" inside "Windermere".
  */
 export function nameScore(typed: string, candidate: string): number {
+  return nameMatch(typed, candidate).recall;
+}
+
+/**
+ * `recall`: the share of the agent's words in our name (`nameScore`).
+ * `precision`: the share of our name's words the agent said — what tells
+ * "Windermere" from "Orchards Muirfield at Windermere" when both contain it.
+ */
+function nameMatch(typed: string, candidate: string): { recall: number; precision: number } {
   const want = nameTokens(typed);
   const have = nameTokens(candidate);
-  if (want.length === 0 || have.length === 0) return 0;
-  const hit = (w: string) =>
-    have.some((h) => {
-      if (h === w) return true;
-      const [short, long] = w.length < h.length ? [w, h] : [h, w];
-      return short.length >= 4 && short.length / long.length >= 0.75 && long.startsWith(short);
-    });
-  return want.filter(hit).length / want.length;
+  if (want.length === 0 || have.length === 0) return { recall: 0, precision: 0 };
+  const same = (a: string, b: string) => {
+    if (a === b) return true;
+    const [short, long] = a.length < b.length ? [a, b] : [b, a];
+    return short.length >= 4 && short.length / long.length >= 0.75 && long.startsWith(short);
+  };
+  return {
+    recall: want.filter((w) => have.some((h) => same(w, h))).length / want.length,
+    precision: have.filter((h) => want.some((w) => same(w, h))).length / have.length,
+  };
 }
 
 export type AreaCandidate = {
@@ -197,11 +208,12 @@ export type AreaCandidate = {
  * Percho does not have (phase448; owner: 「根据他的输入以及地图上的标记和大小去
  * 匹配我们的社区」). Neither signal is trusted alone: a name is a guess at our
  * spelling, and a circle on a dense map covers several subdivisions. Each
- * candidate scores name × 0.6 + overlap × 0.4; the best must reach 0.45 —
- * so a full name match next to the circle wins, and an unnamed subdivision
- * wins only when the circle sits almost wholly on it (overlap ≥ 0.9 with no
- * name support is 0.36 and is NOT enough: the agent may be naming a new
- * section of it).
+ * candidate scores recall × 0.45 + precision × 0.25 + overlap × 0.3, and the
+ * best must reach 0.45. A full name match beside the circle wins with no
+ * overlap; the exact name beats a longer one that contains it ("Windermere"
+ * over "Orchards Muirfield at Windermere", whose section the circle covers
+ * whole); a subdivision with no name support never wins (overlap 1 alone is
+ * 0.3 — the agent may be naming a new section of it).
  */
 export function scoreArea(
   typed: string,
@@ -209,7 +221,8 @@ export function scoreArea(
 ): { id: string; score: number } | null {
   let best: { id: string; score: number } | null = null;
   for (const c of candidates) {
-    const score = nameScore(typed, c.name) * 0.6 + Math.min(1, c.overlap) * 0.4;
+    const { recall, precision } = nameMatch(typed, c.name);
+    const score = recall * 0.45 + precision * 0.25 + Math.min(1, c.overlap) * 0.3;
     if (!best || score > best.score) best = { id: c.id, score };
   }
   return best && best.score >= 0.45 ? best : null;
