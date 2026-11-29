@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-11-29
+- **The feed says why.** When a place is in your feed because of something you liked or answered, the small label above its name now says so — "Because you liked Windward", "Because you chose A quiet street", "Around your budget". Places shown just to widen your search say nothing. Arrives with the next app update.
 - **Every question card now has pictures on both sides.** Where one side couldn't be photographed — a budget figure, "no club", "minutes from the highway" — it now shows the neighbourhoods that answer would lead you to, or (for the highway) photos of the highways themselves. Your answers also count for more: the places that follow lean clearly towards what you picked. Arrives with the next app update.
 - **Ready for homes.** When home listings come to the app, the feed will pick each batch of homes from every home on the market, in the order that fits you — not page through a fixed list. Nothing to see yet.
 ### 2026-11-28
