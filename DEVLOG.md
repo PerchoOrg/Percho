@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 13:30 UTC — phase456: New spotlight is a viewfinder (owner's pick "B")
+
+**Objective**: owner: 「new spotlight页面也太丑哦」 → `/demos/spotlight-new-v1` (phase455, `aacabc18`): A two cards, B a viewfinder, C two picture cards → 「b」.
+**Actions**: `app/agent/new.tsx` — `Start`: most of the screen a rounded viewfinder (the agent's newest photo behind a 38% shade, else plain ink), four corner marks, a white 84 pt shutter that sinks when pressed, "Take photos or video"; under it one row, "Choose from your photos", its icon the two newest photos as a tilted stack (blank cards without access). `Taken` (after a shot): "N taken" in the serif, the strip with a dashed ＋ to shoot again, Next, and the library as a quiet button. `lib/agent/device.ts` `recentPhotos(n)` reads the library only when access is ALREADY granted — opening the screen never asks. phase454's tile styles removed.
+**Open**: owner asked whether agents' videos can be used — answered in chat: they upload today (Stream) but `ingest-agent-film.ts` skips them, and the assembly has no footage clip type.
+
 ## 2026-11-29 12:50 UTC — phase454: Spotlight material from the camera — needs the next build
 
 **Objective**: owner: 「new spotlight默认是选择已有的？要支持拍摄」.

@@ -9,7 +9,9 @@
  *      after another, or choose from the library, photos and videos together.
  *      The library opened at once from phase434 to phase453 (a page with a
  *      rights box before it read as being asked twice); with two sources there
- *      is a choice to make, so it is these two tiles and nothing else.
+ *      is a choice to make. Its look is the owner's pick "B" off
+ *      `/demos/spotlight-new-v1` (phase456; the tiles of phase454 were
+ *      「也太丑」): a viewfinder with a shutter, the library a row beneath.
  *   2. Where is this? — read from where the picked items were taken; one tap
  *      confirms. Otherwise type a name and pick a suggestion, or add the place
  *      as new with a pin. Photos with no location, or no photo-library access
@@ -49,13 +51,13 @@ import {
 import {
 	type Picked,
 	pickMaterial,
+	recentPhotos,
 	takeMaterial,
 	uploadAll,
 } from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
 import { haptics } from "../../lib/haptics";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
-import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
@@ -174,63 +176,26 @@ export default function NewSpotlight() {
 				<View style={styles.barSpacer} />
 			</View>
 
-			{step === "pick" && (
-				<ScrollView
-					contentContainerStyle={[
-						styles.body,
-						{ paddingBottom: insets.bottom + 24 },
-					]}
-				>
-					<View style={styles.sources}>
-						<Pressable
-							onPress={() => void shoot()}
-							onPressIn={() => haptics.press()}
-							accessibilityRole="button"
-							style={({ pressed }) => [
-								styles.source,
-								styles.sourceMain,
-								pressed && styles.sourceDown,
-							]}
-						>
-							<RedlineIcon name="camera" size={30} color={colors.onCard} />
-							<Text style={styles.sourceMainTxt}>
-								{material.length > 0 ? "Take another" : "Take photos or video"}
-							</Text>
-						</Pressable>
-						<Pressable
-							onPress={() => void pick()}
-							onPressIn={() => haptics.press()}
-							accessibilityRole="button"
-							style={({ pressed }) => [styles.source, pressed && styles.sourceDown]}
-						>
-							<Text style={styles.sourceTxt}>Choose from your photos</Text>
-						</Pressable>
-					</View>
-					{material.length > 0 ? (
-						<>
-							<ScrollView
-								horizontal
-								style={styles.strip}
-								showsHorizontalScrollIndicator={false}
-							>
-								{material.map((m) => (
-									<Image key={m.uri} source={{ uri: m.uri }} style={styles.thumb} />
-								))}
-							</ScrollView>
-							<Pressable
-								style={({ pressed }) => [styles.cta, styles.next, pressed && styles.sourceDown]}
-								onPressIn={() => haptics.press()}
-								onPress={() => setStep("where")}
-								accessibilityRole="button"
-							>
-								<Text style={styles.ctaTxt}>Next · {material.length}</Text>
-							</Pressable>
-						</>
-					) : null}
-					{note ? <Text style={styles.note}>{note}</Text> : null}
-					{error ? <Text style={styles.error}>{error}</Text> : null}
-				</ScrollView>
-			)}
+			{step === "pick" &&
+				(material.length === 0 ? (
+					<Start
+						bottom={insets.bottom}
+						note={note}
+						error={error}
+						onShoot={() => void shoot()}
+						onPick={() => void pick()}
+					/>
+				) : (
+					<Taken
+						material={material}
+						bottom={insets.bottom}
+						note={note}
+						error={error}
+						onShoot={() => void shoot()}
+						onPick={() => void pick()}
+						onNext={() => setStep("where")}
+					/>
+				))}
 
 			{step === "where" && (
 				<Where
@@ -255,6 +220,131 @@ export default function NewSpotlight() {
 					</Text>
 				</View>
 			)}
+		</View>
+	);
+}
+
+/**
+ * The first screen (phase456, design "B"): most of it a viewfinder — the
+ * agent's newest photo behind it when the library is already open to Percho,
+ * else plain ink — with corner marks and a white shutter; under it one row
+ * for the library, its icon the two newest photos.
+ */
+function Start(props: {
+	bottom: number;
+	note: string | null;
+	error: string | null;
+	onShoot: () => void;
+	onPick: () => void;
+}) {
+	const [recent, setRecent] = useState<string[]>([]);
+	useEffect(() => {
+		void recentPhotos(2).then(setRecent);
+	}, []);
+	const [back, front] = recent;
+	return (
+		<View style={[styles.start, { paddingBottom: props.bottom + 14 }]}>
+			<Pressable
+				onPress={props.onShoot}
+				onPressIn={() => haptics.press()}
+				accessibilityRole="button"
+				accessibilityLabel="Take photos or video"
+				style={styles.finder}
+			>
+				{({ pressed }) => (
+					<>
+						{back ? (
+							<Image source={{ uri: back }} style={StyleSheet.absoluteFill} />
+						) : null}
+						<View style={[StyleSheet.absoluteFill, styles.finderShade]} />
+						<View style={[styles.corner, styles.cornerTL]} />
+						<View style={[styles.corner, styles.cornerTR]} />
+						<View style={[styles.corner, styles.cornerBL]} />
+						<View style={[styles.corner, styles.cornerBR]} />
+						<View style={styles.shootWrap}>
+							<View style={styles.shutter}>
+								<View style={[styles.shutterDisc, pressed && styles.shutterDown]} />
+							</View>
+							<Text style={styles.shootTxt}>Take photos or video</Text>
+						</View>
+					</>
+				)}
+			</Pressable>
+			<Pressable
+				onPress={props.onPick}
+				onPressIn={() => haptics.press()}
+				accessibilityRole="button"
+				style={({ pressed }) => [styles.libRow, pressed && styles.down]}
+			>
+				<View style={styles.stack}>
+					{back && front ? (
+						<>
+							<Image source={{ uri: back }} style={[styles.stackPic, styles.stackBack]} />
+							<Image source={{ uri: front }} style={[styles.stackPic, styles.stackFront]} />
+						</>
+					) : (
+						// No library access yet: the same two cards, blank.
+						<>
+							<View style={[styles.stackPic, styles.stackBack, styles.stackBlank]} />
+							<View style={[styles.stackPic, styles.stackFront, styles.stackBlankFront]} />
+						</>
+					)}
+				</View>
+				<Text style={styles.libTxt}>Choose from your photos</Text>
+				<Text style={styles.chev}>›</Text>
+			</Pressable>
+			{props.note ? <Text style={styles.note}>{props.note}</Text> : null}
+			{props.error ? <Text style={styles.error}>{props.error}</Text> : null}
+		</View>
+	);
+}
+
+/** After a shot: what has been taken, another, the library, and on. */
+function Taken(props: {
+	material: Material;
+	bottom: number;
+	note: string | null;
+	error: string | null;
+	onShoot: () => void;
+	onPick: () => void;
+	onNext: () => void;
+}) {
+	return (
+		<View style={[styles.start, { paddingBottom: props.bottom + 14 }]}>
+			<Text style={styles.takenTitle}>{props.material.length} taken</Text>
+			<ScrollView horizontal showsHorizontalScrollIndicator={false}>
+				{props.material.map((m) => (
+					<Image key={m.uri} source={{ uri: m.uri }} style={styles.thumb} />
+				))}
+				<Pressable
+					onPress={props.onShoot}
+					onPressIn={() => haptics.press()}
+					accessibilityRole="button"
+					accessibilityLabel="Take another"
+					style={({ pressed }) => [styles.thumb, styles.more, pressed && styles.down]}
+				>
+					<Text style={styles.morePlus}>＋</Text>
+				</Pressable>
+			</ScrollView>
+			{props.note ? <Text style={styles.note}>{props.note}</Text> : null}
+			{props.error ? <Text style={styles.error}>{props.error}</Text> : null}
+			<View style={styles.spacer} />
+			<Pressable
+				onPress={props.onNext}
+				onPressIn={() => haptics.press()}
+				accessibilityRole="button"
+				style={({ pressed }) => [styles.cta, pressed && styles.down]}
+			>
+				<Text style={styles.ctaTxt}>Next</Text>
+			</Pressable>
+			<Pressable
+				onPress={props.onPick}
+				onPressIn={() => haptics.press()}
+				accessibilityRole="button"
+				style={({ pressed }) => [styles.ghost, styles.ghostBelow, pressed && styles.down]}
+			>
+				<Text style={styles.ghostTxt}>Choose from your photos</Text>
+			</Pressable>
 		</View>
 	);
 }
@@ -642,20 +732,76 @@ const styles = StyleSheet.create({
 	sizeTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
 	sizeTxtOn: { color: colors.onCard },
 	strip: { marginTop: 22 },
-	sources: { gap: 12, marginTop: 24 },
-	source: {
-		minHeight: 64,
-		borderRadius: radii.tile,
+	start: { flex: 1, paddingHorizontal: 20, paddingTop: 6 },
+	finder: {
+		flex: 1,
+		borderRadius: 22,
+		overflow: "hidden",
+		backgroundColor: colors.cta,
+	},
+	finderShade: { backgroundColor: "rgba(20,15,10,0.38)" },
+	corner: {
+		position: "absolute",
+		width: 26,
+		height: 26,
+		borderColor: "rgba(255,255,255,0.85)",
+	},
+	cornerTL: { top: 18, left: 18, borderTopWidth: 2.5, borderLeftWidth: 2.5, borderTopLeftRadius: 7 },
+	cornerTR: { top: 18, right: 18, borderTopWidth: 2.5, borderRightWidth: 2.5, borderTopRightRadius: 7 },
+	cornerBL: { bottom: 18, left: 18, borderBottomWidth: 2.5, borderLeftWidth: 2.5, borderBottomLeftRadius: 7 },
+	cornerBR: { bottom: 18, right: 18, borderBottomWidth: 2.5, borderRightWidth: 2.5, borderBottomRightRadius: 7 },
+	shootWrap: { position: "absolute", left: 0, right: 0, bottom: 44, alignItems: "center", gap: 12 },
+	shutter: {
+		width: 84,
+		height: 84,
+		borderRadius: 42,
+		borderWidth: 5,
+		borderColor: colors.onCard,
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: colors.surface2,
-		paddingHorizontal: 16,
 	},
-	sourceMain: { minHeight: 140, backgroundColor: colors.cta, gap: 10 },
-	sourceDown: { opacity: 0.82, transform: [{ scale: 0.98 }] },
-	sourceMainTxt: { ...textStyles.headline, color: colors.onCard },
-	sourceTxt: { ...textStyles.headline, color: colors.ink },
-	next: { marginTop: 18 },
+	shutterDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.onCard },
+	shutterDown: { transform: [{ scale: 0.86 }], opacity: 0.85 },
+	shootTxt: { ...textStyles.headline, color: colors.onCard },
+	libRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 14,
+		marginTop: 12,
+		padding: 12,
+		borderRadius: radii.tile,
+		backgroundColor: colors.surface,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+	},
+	stack: { width: 50, height: 50 },
+	stackPic: {
+		position: "absolute",
+		width: 40,
+		height: 40,
+		borderRadius: 9,
+		borderWidth: 2,
+		borderColor: colors.surface,
+	},
+	stackBack: { left: 0, top: 7, transform: [{ rotate: "-8deg" }] },
+	stackFront: { left: 9, top: 1, transform: [{ rotate: "6deg" }] },
+	stackBlank: { backgroundColor: colors.surface2 },
+	stackBlankFront: { backgroundColor: colors.border },
+	libTxt: { ...textStyles.headline, color: colors.ink, flex: 1 },
+	chev: { fontSize: 24, color: colors.ink3 },
+	down: { opacity: 0.82, transform: [{ scale: 0.98 }] },
+	takenTitle: { ...textStyles.title1, color: colors.ink, marginTop: 8, marginBottom: 16 },
+	more: {
+		alignItems: "center",
+		justifyContent: "center",
+		borderWidth: 1.5,
+		borderStyle: "dashed",
+		borderColor: colors.ink3,
+		backgroundColor: "transparent",
+	},
+	morePlus: { fontSize: 26, color: colors.ink2 },
+	spacer: { flex: 1 },
+	ghostBelow: { marginTop: 10 },
 	thumb: {
 		width: 64,
 		height: 86,
