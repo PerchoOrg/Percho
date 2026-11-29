@@ -4,7 +4,6 @@
 > Historical entries below preserve the original name in-place — the DEVLOG is
 > a record of what was worked on under the product's name at the time.
 
-
 ## Archive
 
 Older entries are split by month so this file stays readable in one
@@ -20,20 +19,6 @@ rotation, not on the way in.
 - [`docs/devlog/2026-08.md`](docs/devlog/2026-08.md) — 208 entries
 - [`docs/devlog/2026-07.md`](docs/devlog/2026-07.md) — 168 entries
 - [`docs/devlog/2026-06.md`](docs/devlog/2026-06.md) — 54 entries
-
----
-
-## 2026-11-29 10:20 UTC — phase458: both doors of every question pictured; an answer moves the feed
-
-**Objective**: Owner 2026-11-29: 「问题卡要确保两边都有图像 并且答案可以帮助推荐 … 服务器端也要做 假设你有一些测试数据 不要被block 我们的目的是fmls接入后无缝衔接 … 接下来几个小时你就代替我做决策和测试 完成整个推荐系统的搭建」. The plan for the hours, each step merged on its own: (1) this; (2) the score moved to `packages/shared` and taught homes; (3) a server ranking endpoint over the whole catalogue, tested on 10,000 synthetic homes; (4) the phone wired to it for homes, behind the existing listings switch.
-**Actions** (`apps/mobile`):
-- `withDoors` (`generate-feed.ts`): a side's own frames first; a side with none — a budget figure, "No club", "Closer in", "More house for it" — shows the stills of up to three places that answer would bring, best-ranked first, one per city where it can (the same `heroUrl` still those places' own cards open on). Both doors get the same number of plates, never fewer than two; a question that cannot be pictured on both sides is not asked.
-- "Minutes from the highway": three CC0 Wikimedia photographs of I-985, GA-141 and GA-140, hosted at `percho.co/question-doors/` with `CREDITS.md` — no film frame depicts a highway, and city-film frames carry burned-in figures. Google Places photos of the same roads were in `poi_photos` and not used (their terms want attribution in the UI).
-- `SCORE_WEIGHTS.answers` 10 → 15 (the parts now sum to 100) and `ANSWER_SPAN` 2 → 1: one answer moved a place by 5 points, now by 15 for, 7.5 against.
-- `fixtures/live-pool-2026-11-29.json`: today's filmed pool (21 neighbourhoods, 8 city films), trimmed to what ranking reads. `question-effect.test.ts`: on it, every question asked has ≥2 pictures a door and the same count each side; for all 7 questions × both sides, the first four neighbourhoods dealt after the answer hold more of the side chosen than before (or all four already did) — 14 of 14 pass.
-**Decisions**: a door showing the places it leads to rather than a picture of the idea is the honest fallback — the photograph is real and it is exactly what the answer brings. Checked by eye on a contact sheet of all doors as dealt from the live pool.
-**Verified**: mobile tsc; 1,067 tests; `expo export --platform ios`. Lint: my files clean; 10 errors (format / import order) sit in Spotlight files from phase439–457 — not touched here.
-**Not verified**: on a device.
 
 ---
 
@@ -88,6 +73,20 @@ rotation, not on the way in.
 **Actions**: `lib/communities/county-plats.ts` — the five metro plat layers (Gwinnett, Cobb, DeKalb, Fulton, Forsyth) moved here from `scripts/admin/import-county-subdivisions.ts`, which now imports them (still loads: `--county <gwinnett|cobb|dekalb|fulton|forsyth> required`). `platOutline(name, pin)` asks every layer at once for plats intersecting a 4 km square around the pin (6 s timeout each, failures skipped); `pickPlat` (tested) groups phases and pods by `cleanName`, punctuation ignored, keeps a group only when all the typed words are in it and are ≥ half its words, skips "X at/of Y" sections of what was typed, then takes the closest name, then the largest outline, as one MultiPolygon. `POST /api/mobile/agent/films` with `newPlace`: plat outline (`boundary_source 'arcgis'`) → else the agent's circle (`'manual'`) → else none.
 **Result** (live layers, under 0.6 s each): St Ives → ST. IVES COUNTRY CLUB, 6 pods joined (not "The Pearl at St. Ives", not St. Ives Memory Care) · Windermere → WINDERMERE, 33 polygons · Sugarloaf → SUGARLOAF (not "Stonebrier at Sugarloaf") · Hidden Pines → none, the circle stays.
 **Learnings**: Cherokee and counties outside the five have no plat layer here, so their new places keep the circle. A first pass that ranked by name precision alone picked "Pearl at St. Ives"; ranking by size alone picked "Stonebrier at Sugarloaf" — the section rule is what both needed.
+
+## 2026-11-29 10:20 UTC — phase458: both doors of every question pictured; an answer moves the feed
+
+**Objective**: Owner 2026-11-29: 「问题卡要确保两边都有图像 并且答案可以帮助推荐 … 服务器端也要做 假设你有一些测试数据 不要被block 我们的目的是fmls接入后无缝衔接 … 接下来几个小时你就代替我做决策和测试 完成整个推荐系统的搭建」. The plan for the hours, each step merged on its own: (1) this; (2) the score moved to `packages/shared` and taught homes; (3) a server ranking endpoint over the whole catalogue, tested on 10,000 synthetic homes; (4) the phone wired to it for homes, behind the existing listings switch.
+**Actions** (`apps/mobile`):
+- `withDoors` (`generate-feed.ts`): a side's own frames first; a side with none — a budget figure, "No club", "Closer in", "More house for it" — shows the stills of up to three places that answer would bring, best-ranked first, one per city where it can (the same `heroUrl` still those places' own cards open on). Both doors get the same number of plates, never fewer than two; a question that cannot be pictured on both sides is not asked.
+- "Minutes from the highway": three CC0 Wikimedia photographs of I-985, GA-141 and GA-140, hosted at `percho.co/question-doors/` with `CREDITS.md` — no film frame depicts a highway, and city-film frames carry burned-in figures. Google Places photos of the same roads were in `poi_photos` and not used (their terms want attribution in the UI).
+- `SCORE_WEIGHTS.answers` 10 → 15 (the parts now sum to 100) and `ANSWER_SPAN` 2 → 1: one answer moved a place by 5 points, now by 15 for, 7.5 against.
+- `fixtures/live-pool-2026-11-29.json`: today's filmed pool (21 neighbourhoods, 8 city films), trimmed to what ranking reads. `question-effect.test.ts`: on it, every question asked has ≥2 pictures a door and the same count each side; for all 7 questions × both sides, the first four neighbourhoods dealt after the answer hold more of the side chosen than before (or all four already did) — 14 of 14 pass.
+**Decisions**: a door showing the places it leads to rather than a picture of the idea is the honest fallback — the photograph is real and it is exactly what the answer brings. Checked by eye on a contact sheet of all doors as dealt from the live pool.
+**Verified**: mobile tsc; 1,067 tests; `expo export --platform ios`. Lint: my files clean; 10 errors (format / import order) sit in Spotlight files from phase439–457 — not touched here.
+**Not verified**: on a device.
+
+---
 
 ## 2026-11-29 10:20 UTC — phase448.1: place matching tuned on real names
 
