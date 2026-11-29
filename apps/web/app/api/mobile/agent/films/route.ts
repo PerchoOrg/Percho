@@ -103,12 +103,8 @@ export async function POST(req: Request) {
 
   const { data: film, error } = await db
     .from('agent_films')
-    // A new Spotlight speaks in the agent's voice when there is one (phase459).
-    .insert({
-      agent_id: auth.agent.id,
-      community_id: communityId,
-      narration: auth.agent.voice_id ? 'agent' : 'percho',
-    })
+    // Percho's voice until the agent chooses theirs on this Spotlight (phase472).
+    .insert({ agent_id: auth.agent.id, community_id: communityId })
     .select('id')
     .single();
   if (error || !film) {

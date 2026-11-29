@@ -18,10 +18,12 @@ export async function runAssemble(
    */
   agentFilmId?: string,
   /**
-   * Which voices to cut a Spotlight in (phase471). Default: Percho's, and the
-   * agent's too when they have recorded one — one assembly row each, so the
-   * Spotlight can switch between them at once (owner: 「应该保持两个版本
-   * 随时切换」).
+   * Which voices to cut a Spotlight in (phase471), one assembly row each so
+   * the Spotlight switches between them at once (owner: 「应该保持两个版本
+   * 随时切换」). Default: Percho's, plus the agent's ONLY where the agent
+   * has asked for it on this Spotlight — set to their voice, or already cut
+   * in it. The agent's voice is a paid feature (owner 2026-11-29: 「这是收费的
+   * 不是所有的都出两版 每个都需要用户手动选择才会生成」, phase472).
    */
   voices?: ReadonlyArray<'percho' | 'agent'>,
 ) {
@@ -117,12 +119,22 @@ async function spotlightVoices(
   sb: TourDb,
   agentFilmId: string,
 ): Promise<Array<'percho' | 'agent'>> {
-  const { data } = (await sb
-    .from('agent_films')
-    .select('agents(voice_id)')
-    .eq('id', agentFilmId)
-    .maybeSingle()) as { data: { agents: { voice_id: string | null } | null } | null };
-  return data?.agents?.voice_id ? ['percho', 'agent'] : ['percho'];
+  const [{ data }, { count }] = await Promise.all([
+    sb
+      .from('agent_films')
+      .select('narration, agents(voice_id)')
+      .eq('id', agentFilmId)
+      .maybeSingle() as unknown as Promise<{
+      data: { narration: string; agents: { voice_id: string | null } | null } | null;
+    }>,
+    sb
+      .from('tour_assemblies')
+      .select('id', { count: 'exact', head: true })
+      .eq('agent_film_id', agentFilmId)
+      .eq('narration_voice', 'agent'),
+  ]);
+  const asked = data?.narration === 'agent' || (count ?? 0) > 0;
+  return data?.agents?.voice_id && asked ? ['percho', 'agent'] : ['percho'];
 }
 
 // ─── dispatcher ─────────────────────────────────────────────────────────────

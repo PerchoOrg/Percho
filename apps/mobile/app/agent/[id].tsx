@@ -10,7 +10,7 @@
  * the agent's name on the video, their photo, and narration in their voice.
  */
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
 	ActivityIndicator,
 	Alert,
@@ -91,6 +91,14 @@ export default function SpotlightScreen() {
 		});
 	}, [id]);
 	useFocusEffect(load);
+	// While a cut in a voice is being made, look again every 10 s so the switch
+	// shows it the moment it is ready (phase472).
+	const making = film?.voices?.agent === "making" || film?.voices?.percho === "making";
+	useEffect(() => {
+		if (!making) return;
+		const t = setInterval(load, 10_000);
+		return () => clearInterval(t);
+	}, [making, load]);
 
 	const make = async () => {
 		setBusy("make");
@@ -370,9 +378,12 @@ export default function SpotlightScreen() {
 									<Text style={styles.optLabel}>Voice</Text>
 									{/* Both versions are kept and switch at once (phase471); the
 									    line says only what cannot be seen from the switch. */}
-									{agent.hasVoice ? null : (
+									{!agent.hasVoice ? (
 										<Text style={styles.optSub}>Yours: not recorded</Text>
-									)}
+									) : film.options.narration === "agent" &&
+										film.voices?.agent === "making" ? (
+										<Text style={styles.optSub}>Making yours…</Text>
+									) : null}
 								</View>
 								<View style={styles.seg}>
 									{(["percho", "agent"] as const).map((v) => (

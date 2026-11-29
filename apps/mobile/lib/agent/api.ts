@@ -86,6 +86,11 @@ export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
 	remake?: { newItems: number; state: "none" | "available" | "requested" };
 	/** False when the agent switched it off (phase451). Absent from an older server. */
 	active?: boolean;
+	/** Each voice's cut: ready, being made, or never asked for (phase472). */
+	voices?: {
+		percho: "ready" | "making" | null;
+		agent: "ready" | "making" | null;
+	};
 };
 
 /** One item's upload, as the server prepared it. */

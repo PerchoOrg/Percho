@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 22:05 UTC — phase472: the agent's voice is opt-in per Spotlight (a paid feature)
+
+**Objective**: owner on phase471: 「这是收费的 不是所有的都出两版 每个都需要用户手动选择才会生成 生成后保留两个版本可以切换」.
+**Actions**: `runAssemble`'s default voices: Percho's, plus the agent's only where the agent asked for it on that Spotlight — narration set to theirs, or a cut in their voice already exists (`spotlightVoices`). `POST /voice` no longer switches every Spotlight to the agent's voice nor queues cuts; a RE-recording remakes, fresh, only the Spotlights that already have a cut in the agent's voice. `POST /films` creates every Spotlight in Percho's voice (phase469's default to the agent's voice undone). Choosing **Mine** on a Spotlight (PATCH narration) is the one trigger: `useVoiceCut` plays the ready cut or queues one; both are then kept and switch at once. `filmDetail.voices` says each voice's cut is ready / making / never asked; the Voice row reads "Making yours…" while it is made, and the page looks again every 10 s until it is ready.
+**Open**: nothing charges yet — billing is dark (Stripe plan, phase341) and an in-app purchase would need App Store review; the feature is opt-in only.
+
+
 ## 2026-11-29 21:50 UTC — phase471: a Spotlight keeps a cut in each voice and switches at once; the photo is the agent card's
 
 **Objective**: owner, having heard St. Ives in his voice: 「现在切回默认 我选了percho voice feed里没有变化 应该保持两个版本 随时切换 / in your spotlight几个选项有点乱 照片是系统设置 card 和 voice是feature」.
