@@ -56,6 +56,21 @@ rotation, not on the way in.
 **Actions**: `app/agent/[id].tsx` — the ••• and the system action sheet (phase451) are gone. Live: Share and a grey **Deactivate** side by side, the page's own button pair; Off: **Activate** in Share's place; every state: red **Delete spotlight** at the foot of the page (still the system confirm, the same as the You tab's Delete account). Test material at `apps/web/public/demos/spotlight-test-laurel-springs/` (→ percho.co/demos/spotlight-test-laurel-springs): Laurel Springs, Suwanee (`55647424`, county outline, no film). Places API: 4 + 1 text searches, 19 photos (~$0.25); 9 chosen without faces in front. Set A: 4 photos with GPS at the golf club ± 60 m + an 8 s clip (QuickTime ISO6709, same tags as the St. Ives clip) — all five `match_community` → Laurel Springs, Suwanee, by boundary. Set B: 5 photos with no location, for the name + pin + size step — "Laurel Springs" → Google "Laurel Springs Golf Club" → `scoreArea` 0.96 → Laurel Springs (not the three of that name in Marietta / Smyrna).
 **Learnings**: Hamilton Mill (Dacula) was tried first and dropped — its county plats split it into sections, and its golf club, amenity centre and tennis centre each match a different section row ("Millwater Crossing II at Hamilton Mill", "Hamiltom Mill South Amenity", "Villages at Hamilton Mill"), never the "Hamilton Mill" row. A master-planned community filed in sections will place an agent's photos on a section name; worth a parent/section fold in the matcher before real agents arrive.
 
+## 2026-11-29 11:30 UTC — phase461: the phone asks the server for its homes; question cards pictured on both doors everywhere
+
+**Objective**: step 4 of the owner's 2026-11-29 ask — 「fmls接入后无缝衔接」 — and the last of the four.
+**Actions** (`apps/mobile`):
+- `RANKED_HOMES` (`lib/listings-in-app.ts`) = `LISTINGS_IN_APP` || (`__DEV__` && `EXPO_PUBLIC_RANKED_HOMES=synthetic`). `useFeedPool` takes a `ranked` body builder: the first load reads the pool endpoint with `listings=0` (every neighbourhood and city) and merges a ranked page of homes; later pages are ranked pages only; a failed ranked page leaves the places standing. `refreshRanked` asks again outside the page queue.
+- `lib/feed/ranked-request.ts`: the body — the `Profile` from `profileOf`, seen (newest 5,000), hidden, bounded to the server's schema.
+- `feed.tsx`: `DEAL_HOMES` replaces `LISTINGS_IN_APP` in the three deals; every signal goes through `afterSignal` — the tail re-dealt at once, and with ranked homes a fresh page asked for 400 ms after the last signal of a run; homes arriving are dealt into the tail.
+- Questions: the deck WITH homes now asks the place questions first too (`pickTradeoff` → `pickPlaceQuestion`), and a house question is asked only when both its doors are pictured — the owner's rule now holds in both decks. `lightHouseQuestion` exposes the door lighting to its tests; eight tests that asserted a half-pictured question was dealt now assert its doors' lighting and that it is not dealt. `grounding` is gone with the rule it served.
+- Web: synthetic homes now sit in their neighbourhood's own city (the first live run showed "Windward … Duluth"); they are made once per catalogue, not per request; the catalogue's first read is tried twice.
+**Live**: the first production calls 500'd — `city_geo_units read failed: canceling statement due to statement timeout`, read from `vercel logs`. The same query took 0.3 s minutes later; it was load on the database, not the code, and the pool endpoint only survives it on its cache. Worth knowing: when that view's cache entry expires under load, the feed's own endpoint would fail the same way.
+**Verified**: production — the real catalogue ranked in 0.2 s; synthetic 10,000 in ~0.8 s; real responses fed through the phone's parser and `generateFeed` deal homes, places and both-door-pictured place questions in mix. Mobile tsc, 1,068 tests, biome (pre-existing warning only), `expo export --platform ios`; web tsc, 15 ranking/endpoint tests.
+**Not verified**: on a device — nothing a buyer sees changes until homes are on.
+
+---
+
 ## 2026-11-29 11:30 UTC — phase451: an agent can deactivate, activate and delete a Spotlight
 
 **Objective**: owner: 「状态管理 可以activate deactivate delete...」.

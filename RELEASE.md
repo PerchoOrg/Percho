@@ -16,6 +16,10 @@ picture in the preview. If they have the Percho app, the link opens straight
 into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
+
+### 2026-11-29
+- **Every question card now has pictures on both sides.** Where one side couldn't be photographed — a budget figure, "no club", "minutes from the highway" — it now shows the neighbourhoods that answer would lead you to, or (for the highway) photos of the highways themselves. Your answers also count for more: the places that follow lean clearly towards what you picked. Arrives with the next app update.
+- **Ready for homes.** When home listings come to the app, the feed will pick each batch of homes from every home on the market, in the order that fits you — not page through a fixed list. Nothing to see yet.
 ### 2026-11-28
 - **The feed asks the occasional question about where you want to live.** Every so often a card asks one thing — your budget, close to the highway or tucked away, a club or no club, trails or restaurants, quiet or walkable, brand new or grown in, closer in or more house. Tap the side you prefer; the places that follow lean that way. Swipe past and nothing is recorded. Your answers show under You → "You said". Arrives with the next app update.
 - **The feed pays attention to more than the heart.** Until now, liking a place brought up more from the same city and nothing else. Now it also notices what the places you like cost and what they are like — quiet streets, walkable, trails — and brings up places that match, in other cities too. Opening a place's page, its map, one of its figures, or sending it to someone all count as interest, a little less than a heart. What you set under You → "What matters to you" now shapes the feed as well: raise Schools, Cost or Convenience and places that do well on it come sooner. And a few cards in every dozen are deliberately from somewhere you have not looked yet, so nothing stays out of reach. Arrives with the next app update.
