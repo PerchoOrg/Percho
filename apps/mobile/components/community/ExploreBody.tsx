@@ -81,11 +81,14 @@ export function ExploreBody({
 	profile,
 	segments,
 	open,
+	beforeResources,
 }: {
 	profile: CommunityProfile;
 	segments: readonly TourSegment[] | undefined;
 	/** A feed figure's topic: the page opens on that tile's sheet. */
 	open?: string | undefined;
+	/** Drawn between the cards and Resources — "You may also like" (phase470). */
+	beforeResources?: React.ReactNode;
 }) {
 	const { width: screenW } = useWindowDimensions();
 	// Floored, so two halves and their gap never round up past the row.
@@ -392,6 +395,8 @@ export function ExploreBody({
 					</Tile>
 				)}
 			</View>
+
+			{beforeResources}
 
 			<Resources groups={resources} />
 

@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 21:44 UTC — phase470: "You may also like" above Resources; a review is a rating and words
+
+**Objective**: Owner on the phone after phase469 (2026-11-29): 「放在resources上面 评论里只需要overall和文字 不需要specifics太复杂」.
+**Actions** (`apps/mobile`):
+- `ExploreBody` takes `beforeResources`, drawn between its cards and Resources; the community page passes `AlsoLike` there. A page without profile cards has no Resources, so there it stays above the reviews.
+- The review form (`app/community/review.tsx`, communities and cities) asks only the overall rating and the words — the "IF YOU LIKE — A FEW SPECIFICS" block is gone. An earlier review's specifics are carried through untouched when it is edited, not wiped by a form that no longer shows them.
+- `ReviewsSection` shows the score, the count and the reviews — the specifics' bars are gone; `RatingBars.tsx`, used nowhere else, deleted.
+**Not changed**: the server still averages the specifics it has (`apps/web/lib/communities/reviews.ts`) and the columns stay — no data is dropped; nothing on the phone reads them now.
+**Verified**: mobile tsc; 1,096 tests; biome; `expo export --platform ios`.
+**Not verified**: on a device.
+
+---
+
 ## 2026-11-29 20:54 UTC — phase469: "You may also like" at the foot of a neighbourhood's Explore page
 
 **Objective**: Owner on `/demos/also-like-v2` (2026-11-29): 「不用给原因 选a」.

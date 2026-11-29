@@ -1,8 +1,4 @@
-import {
-	REVIEW_DIMENSIONS,
-	REVIEW_DIMENSION_LABELS,
-	type ReviewDimension,
-} from "@percho/shared/review-dimensions";
+import type { ReviewDimension } from "@percho/shared/review-dimensions";
 /**
  * `/community/review?id=<communityId>&name=<community name>` — write or edit
  * the signed-in user's resident review (phase E).
@@ -39,7 +35,7 @@ import { textStyles } from "../../theme/typography";
 
 const SCORES = [1, 2, 3, 4, 5] as const;
 
-/** Five tappable dots — the same control for the overall rating and each dimension. */
+/** Five tappable dots — the overall rating. */
 function ScoreRow({
 	value,
 	onChange,
@@ -90,6 +86,12 @@ export default function ReviewScreen() {
 	const uid = useAuthStore((s) => s.session?.user.id);
 
 	const [rating, setRating] = useState<number | undefined>(undefined);
+	/*
+	 * A review is the overall rating and the words (owner, 2026-11-29:
+	 * 「评论里只需要overall和文字 不需要specifics太复杂」). The specifics are no
+	 * longer asked; an earlier review's are kept as they were when it is
+	 * edited, rather than wiped by a form that no longer shows them.
+	 */
 	const [dims, setDims] = useState<Partial<Record<ReviewDimension, number>>>(
 		{},
 	);
@@ -188,25 +190,6 @@ export default function ReviewScreen() {
 
 						<Text style={styles.sectionHead}>OVERALL</Text>
 						<ScoreRow label="Rating" value={rating} onChange={setRating} />
-
-						<Text style={styles.sectionHead}>
-							IF YOU LIKE — A FEW SPECIFICS
-						</Text>
-						{REVIEW_DIMENSIONS.map((k) => (
-							<ScoreRow
-								key={k}
-								label={REVIEW_DIMENSION_LABELS[k]}
-								value={dims[k]}
-								onChange={(n) =>
-									setDims((d) => {
-										const next = { ...d };
-										if (n === undefined) delete next[k];
-										else next[k] = n;
-										return next;
-									})
-								}
-							/>
-						))}
 
 						<Text style={styles.sectionHead}>IN YOUR WORDS</Text>
 						<TextInput
