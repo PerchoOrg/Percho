@@ -1,4 +1,7 @@
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
+import { runAssemble } from '@/lib/poi/tour-steps/assemble';
+import { COMMUNITY_TOUR } from '@/lib/poi/tour-steps/scope';
+import { getRun } from '@/lib/poi/tour-steps/shared';
 /**
  * The reads and writes behind the app's agent routes (`/api/mobile/agent/*`,
  * phase426). Every caller is the iOS app with its session token; the token
@@ -383,4 +386,43 @@ export async function filmDetail(agentId: string, filmId: string) {
           : null,
     })),
   };
+}
+
+/**
+ * Point a Spotlight at its cut in `voice`, or queue one (phase471; owner:
+ * 「应该保持两个版本 随时切换」). The newest ready cut in that voice becomes
+ * the one its page, share link and feed card play. With none ready and none
+ * on the way, the cut is queued from the run its current cut came from —
+ * assembling only, no clip is rendered — and the worker points the Spotlight
+ * at it when it is done, if the Spotlight still wants that voice. `fresh`
+ * skips the ready cuts — a re-recorded voice makes the old ones stale; they
+ * keep playing until the new cut replaces them. Returns what happened.
+ */
+export async function useVoiceCut(
+  filmId: string,
+  voice: 'percho' | 'agent',
+  fresh = false,
+): Promise<'playing' | 'queued' | 'none'> {
+  const db = createServiceClient();
+  const { data: cuts } = await db
+    .from('tour_assemblies')
+    .select('id, status, narration_voice, run_id, created_at')
+    .eq('agent_film_id', filmId)
+    .order('created_at', { ascending: false });
+  const rows = cuts ?? [];
+  // A cut from before phase471 names no voice; those were all Percho's but
+  // one, which the backfill named.
+  const inVoice = rows.filter((c) => (c.narration_voice ?? 'percho') === voice);
+  const ready = fresh ? undefined : inVoice.find((c) => c.status === 'ready');
+  if (ready) {
+    await db.from('agent_films').update({ assembly_id: ready.id }).eq('id', filmId);
+    return 'playing';
+  }
+  if (inVoice.some((c) => c.status === 'pending' || c.status === 'processing')) return 'queued';
+  const runId = rows.find((c) => c.status === 'ready')?.run_id;
+  if (!runId) return 'none';
+  const run = await getRun(db, runId, COMMUNITY_TOUR);
+  if (!run) return 'none';
+  const r = await runAssemble(db, run, undefined, undefined, true, filmId, [voice]);
+  return 'error' in r ? 'none' : 'queued';
 }

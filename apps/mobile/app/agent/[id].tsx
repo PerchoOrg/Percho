@@ -35,7 +35,6 @@ import {
 	MAX_ITEMS,
 	addMedia,
 	deleteFilm,
-	finishPhoto,
 	getFilm,
 	markUploaded,
 	problem,
@@ -43,15 +42,12 @@ import {
 	setFilmActive,
 	setFilmOptions,
 	shareUrl,
-	startPhoto,
 	submitFilm,
 } from "../../lib/agent/api";
 import {
 	pickMaterial,
-	pickPhoto,
 	takeMaterial,
 	uploadAll,
-	uploadJpeg,
 } from "../../lib/agent/device";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
@@ -64,14 +60,6 @@ import { textStyles } from "../../theme/typography";
 /** Past this many characters a name drops from 22 pt to 17 and may take two lines. */
 const LONG_NAME = 22;
 
-function initials(name: string): string {
-	return name
-		.split(/\s+/)
-		.map((w) => w[0] ?? "")
-		.join("")
-		.slice(0, 2)
-		.toUpperCase();
-}
 
 export default function SpotlightScreen() {
 	const insets = useSafeAreaInsets();
@@ -82,12 +70,11 @@ export default function SpotlightScreen() {
 	}>();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const agent = useAgentStore((s) => s.agent);
-	const setAgent = useAgentStore((s) => s.setAgent);
 	const reload = useAgentStore((s) => s.load);
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<
-		null | "make" | "photo" | "option" | "remake" | "active"
+		null | "make" | "option" | "remake" | "active"
 	>(null);
 	// Material going up from the grid's + tile: done of total.
 	const [adding, setAdding] = useState<{ done: number; total: number } | null>(
@@ -227,20 +214,6 @@ export default function SpotlightScreen() {
 		});
 	};
 
-	const changePhoto = async () => {
-		const uri = await pickPhoto();
-		if (!uri) return;
-		setBusy("photo");
-		const slot = await startPhoto();
-		const sent = slot.ok ? await uploadJpeg(slot.data.url, uri) : false;
-		const done = slot.ok && sent ? await finishPhoto(slot.data.path) : null;
-		setBusy(null);
-		if (!done?.ok) {
-			Alert.alert("Couldn’t save the photo", "Please try again.");
-			return;
-		}
-		if (userId) setAgent(userId, done.data.agent);
-	};
 
 	const setOption = async (patch: Partial<FilmOptions>) => {
 		if (!film) return;
@@ -376,36 +349,12 @@ export default function SpotlightScreen() {
 					<>
 						<Text style={styles.head}>{SPOTLIGHT.options}</Text>
 						<View style={styles.card}>
-							<Pressable
-								style={[styles.opt, styles.optFirst]}
-								onPress={changePhoto}
-								accessibilityRole="button"
-							>
-								{agent.photoUrl ? (
-									<Image
-										source={{ uri: agent.photoUrl }}
-										style={styles.avatar}
-									/>
-								) : (
-									<View style={[styles.avatar, styles.avatarEmpty]}>
-										<Text style={styles.avatarTxt}>{initials(agent.name)}</Text>
-									</View>
-								)}
+							{/* Two features, nothing else (owner 2026-11-29: 「照片是系统设置
+							    card 和 voice是feature」): the photo is the agent's, edited
+							    with their card from the You tab. */}
+							<View style={[styles.opt, styles.optFirst]}>
 								<View style={styles.optText}>
-									<Text style={styles.optLabel}>Your photo</Text>
-									<Text style={styles.optSub}>
-										On your card and the video’s last frame
-									</Text>
-								</View>
-								{busy === "photo" ? (
-									<ActivityIndicator color={colors.ink} />
-								) : (
-									<Text style={styles.chevron}>›</Text>
-								)}
-							</Pressable>
-							<View style={styles.opt}>
-								<View style={styles.optText}>
-									<Text style={styles.optLabel}>Show your card</Text>
+									<Text style={styles.optLabel}>Your card</Text>
 									<Text style={styles.optSub} numberOfLines={1}>
 										{[agent.name, agent.brokerage].filter(Boolean).join(" · ")}
 									</Text>
@@ -418,12 +367,12 @@ export default function SpotlightScreen() {
 							</View>
 							<View style={styles.opt}>
 								<View style={styles.optText}>
-									<Text style={styles.optLabel}>Narration</Text>
-									{/* Whether the voice exists, said plainly (owner 2026-11-29,
-									    after the app restarted mid-recording: 「我没法看到状态」). */}
-									<Text style={styles.optSub}>
-										{agent.hasVoice ? "Your voice is ready" : "Your voice: not recorded"}
-									</Text>
+									<Text style={styles.optLabel}>Voice</Text>
+									{/* Both versions are kept and switch at once (phase471); the
+									    line says only what cannot be seen from the switch. */}
+									{agent.hasVoice ? null : (
+										<Text style={styles.optSub}>Yours: not recorded</Text>
+									)}
 								</View>
 								<View style={styles.seg}>
 									{(["percho", "agent"] as const).map((v) => (
@@ -445,7 +394,7 @@ export default function SpotlightScreen() {
 													film.options.narration === v && styles.segTxtOn,
 												]}
 											>
-												{v === "percho" ? "Percho" : "My voice"}
+												{v === "percho" ? "Percho" : "Mine"}
 											</Text>
 										</Pressable>
 									))}
@@ -726,14 +675,6 @@ const styles = StyleSheet.create({
 	optText: { flex: 1, minWidth: 0 },
 	optLabel: { ...textStyles.body, color: colors.ink },
 	optSub: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
-	avatar: { width: 36, height: 36, borderRadius: 18 },
-	avatarEmpty: {
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	avatarTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
-	chevron: { fontSize: 22, lineHeight: 24, color: colors.ink3 },
 	seg: {
 		flexDirection: "row",
 		backgroundColor: colors.surface2,

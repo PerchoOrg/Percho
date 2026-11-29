@@ -17,6 +17,13 @@ export async function runAssemble(
    * agent's own voice. Community films only.
    */
   agentFilmId?: string,
+  /**
+   * Which voices to cut a Spotlight in (phase471). Default: Percho's, and the
+   * agent's too when they have recorded one — one assembly row each, so the
+   * Spotlight can switch between them at once (owner: 「应该保持两个版本
+   * 随时切换」).
+   */
+  voices?: ReadonlyArray<'percho' | 'agent'>,
 ) {
   // Final shot list is computed + persisted by the photos step (owner 2026-08-17).
   const photosStep = run.step_results.photos as
@@ -69,20 +76,26 @@ export async function runAssemble(
   const notReady = planned.filter((sh) => !haveSomething.has(sh.photo_id)).length;
 
   if (approve) {
-    const { error: insErr } = await sb.from(assembliesTableOf(run.scope)).insert({
-      ...ownerOf(run.scope, run.entity_id),
-      run_id: run.id,
-      status: 'pending',
-      ordered_clips: asJson(shots),
-      photos_dropped: asJson(dropped),
-      // Carried, not recomputed: the script belongs to the cut it was written
-      // against, and `shots` above is that same cut.
-      narration: narration ? asJson(narration) : null,
-      // The planner's pick. Null leaves the worker to choose, which is what
-      // every assembly written before this did.
-      bgm: bgm ? asJson(bgm) : null,
-      ...(agentFilmId && run.scope.kind === 'community' ? { agent_film_id: agentFilmId } : {}),
-    });
+    const spotlight = agentFilmId && run.scope.kind === 'community' ? agentFilmId : null;
+    const cuts: Array<'percho' | 'agent' | null> = spotlight
+      ? [...(voices ?? (await spotlightVoices(sb, spotlight)))]
+      : [null];
+    const { error: insErr } = await sb.from(assembliesTableOf(run.scope)).insert(
+      cuts.map((voice) => ({
+        ...ownerOf(run.scope, run.entity_id),
+        run_id: run.id,
+        status: 'pending',
+        ordered_clips: asJson(shots),
+        photos_dropped: asJson(dropped),
+        // Carried, not recomputed: the script belongs to the cut it was written
+        // against, and `shots` above is that same cut.
+        narration: narration ? asJson(narration) : null,
+        // The planner's pick. Null leaves the worker to choose, which is what
+        // every assembly written before this did.
+        bgm: bgm ? asJson(bgm) : null,
+        ...(spotlight ? { agent_film_id: spotlight, narration_voice: voice } : {}),
+      })),
+    );
     if (insErr) return { error: 'insert_failed', message: (insErr as { message: string }).message };
     await setRunStatus(sb, run, 'assembled');
     await saveStep(sb, run, 'assemble', { approved: true, ordered: shots, dropped, notReady });
@@ -97,6 +110,19 @@ export async function runAssemble(
 
   await saveStep(sb, run, 'assemble', { approved: false, ordered: shots, dropped, notReady });
   return { approved: false, ordered: shots, dropped, notReady };
+}
+
+/** Percho's voice, and the agent's when they have recorded one. */
+async function spotlightVoices(
+  sb: TourDb,
+  agentFilmId: string,
+): Promise<Array<'percho' | 'agent'>> {
+  const { data } = (await sb
+    .from('agent_films')
+    .select('agents(voice_id)')
+    .eq('id', agentFilmId)
+    .maybeSingle()) as { data: { agents: { voice_id: string | null } | null } | null };
+  return data?.agents?.voice_id ? ['percho', 'agent'] : ['percho'];
 }
 
 // ─── dispatcher ─────────────────────────────────────────────────────────────

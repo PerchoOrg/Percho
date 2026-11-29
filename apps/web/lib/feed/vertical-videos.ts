@@ -67,6 +67,7 @@ type GeneratedVideoRow = {
 
 /** A `tour_assemblies` row: a bucket video plus the shot list it was cut from. */
 export type AssemblyRow = GeneratedVideoRow & {
+  id?: string;
   ordered_clips: unknown;
   /** Set when an agent's Spotlight was cut from it (phase440). */
   agent_film_id: string | null;
@@ -113,7 +114,7 @@ export async function fetchVerticalVideos(
    */
   supabase: TypedClient = createServiceClient(),
 ): Promise<HeroVideoIndex> {
-  const [listingRes, communityRes, assemblyRes, offRes] = await Promise.all([
+  const [listingRes, communityRes, assemblyRes, spotlightRes] = await Promise.all([
     supabase
       .from('listing_videos')
       .select('listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, sort_order')
@@ -134,11 +135,13 @@ export async function fetchVerticalVideos(
     // the older bucket videos when it's ready.
     supabase
       .from('tour_assemblies')
-      .select('community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id')
+      .select('id, community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id')
       .eq('status', 'ready')
       .order('created_at', { ascending: false }),
-    // Spotlights their agents switched off (phase451): their cuts play nowhere.
-    supabase.from('agent_films').select('id').eq('active', false),
+    // Every Spotlight's switch and the cut it points at: one switched off plays
+    // nowhere (phase451), and one that is on plays only its pointed cut — it
+    // keeps a cut in each voice and switches between them (phase471).
+    supabase.from('agent_films').select('id, active, assembly_id'),
   ]);
 
   const byListing = new Map<string, string>();
@@ -180,10 +183,12 @@ export async function fetchVerticalVideos(
   // whoever made it, so one agent's upload would have replaced a live film.
   let agentFilmByCommunity = new Map<string, string>();
   if (!assemblyRes.error) {
-    const off = new Set((offRes.data ?? []).map((r) => r.id));
+    const playing = new Map(
+      (spotlightRes.data ?? []).map((f) => [f.id, f.active ? f.assembly_id : null] as const),
+    );
     const won = pickCommunityAssemblies(
       ((assemblyRes.data ?? []) as AssemblyRow[]).filter(
-        (r) => !r.agent_film_id || !off.has(r.agent_film_id),
+        (r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id,
       ),
     );
     for (const [communityId, row] of won) {

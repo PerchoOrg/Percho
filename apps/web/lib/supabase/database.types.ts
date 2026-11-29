@@ -3466,6 +3466,7 @@ export type Database = {
           error: string | null
           id: string
           narration: Json | null
+          narration_voice: string | null
           ordered_clips: Json
           photos_dropped: Json
           run_id: string
@@ -3482,6 +3483,7 @@ export type Database = {
           error?: string | null
           id?: string
           narration?: Json | null
+          narration_voice?: string | null
           ordered_clips?: Json
           photos_dropped?: Json
           run_id: string
@@ -3498,6 +3500,7 @@ export type Database = {
           error?: string | null
           id?: string
           narration?: Json | null
+          narration_voice?: string | null
           ordered_clips?: Json
           photos_dropped?: Json
           run_id?: string

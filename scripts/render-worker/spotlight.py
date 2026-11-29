@@ -57,8 +57,26 @@ def load_agent(
         "phone": agent.get("phone") or "",
         "photo_url": agent.get("headshot_url"),
         "show_name": bool(film.get("show_name", True)),
-        "voice_id": agent.get("voice_id") if film.get("narration") == "agent" else None,
+        # The agent's voice whenever they have one, and the voice the
+        # Spotlight is set to: since phase471 a cut names its own voice
+        # (`tour_assemblies.narration_voice`) and the worker picks with
+        # `voice_for`; the setting decides only for a cut that names none.
+        "voice_id": agent.get("voice_id"),
+        "narration": film.get("narration") or "percho",
     }
+
+
+def voice_for(agent: dict[str, Any] | None, cut_voice: str | None) -> str | None:
+    """The replicated voice a Spotlight cut is narrated in, or None for Percho's.
+
+    `cut_voice` is the cut's own `narration_voice`; without one (a cut from
+    before phase471) the Spotlight's setting decides. The agent's voice is
+    used only if they have one.
+    """
+    if not agent:
+        return None
+    wanted = cut_voice or agent.get("narration") or "percho"
+    return agent.get("voice_id") if wanted == "agent" else None
 
 
 def fetch_avatar(url: str | None, dest: Path) -> Path | None:
@@ -193,4 +211,5 @@ __all__ = [
     "load_agent",
     "render_agent_end_card",
     "tts_replicated",
+    "voice_for",
 ]

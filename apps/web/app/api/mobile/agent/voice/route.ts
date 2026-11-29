@@ -20,7 +20,7 @@
  * under the caller's own `voice/<agentId>/`; they are read here and deleted
  * whatever Google answers. The inline base64 body of phase440 still works.
  */
-import { agentCard, agentOf, requireAgent } from '@/lib/agent-films/server';
+import { agentCard, agentOf, requireAgent, useVoiceCut } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { VoiceCreate } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
@@ -155,10 +155,15 @@ export async function POST(req: Request) {
   if (previous && previous !== voiceId) await deleteVoice(previous);
   // Recorded once, the agent's voice narrates all their Spotlights (phase459);
   // each can still be set back to Percho's on its own page.
-  await createServiceClient()
+  const { data: films } = await createServiceClient()
     .from('agent_films')
     .update({ narration: 'agent' })
-    .eq('agent_id', auth.agent.id);
+    .eq('agent_id', auth.agent.id)
+    .select('id');
+  // ...and each one already cut gets its version in that voice (phase471) —
+  // made anew when this voice replaces an earlier one.
+  for (const f of films ?? [])
+    await useVoiceCut(f.id, 'agent', Boolean(previous)).catch(() => 'none');
 
   const agent = await agentOf(auth.user.id);
   return agent
