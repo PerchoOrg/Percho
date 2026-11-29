@@ -77,6 +77,21 @@ interface UseFeedPoolResult {
  */
 const primed = new Map<string, FeedPool>();
 
+/**
+ * The last whole pool any screen read (phase474) — every filmed neighbourhood
+ * and city, as the pool endpoint sends them on every page. A screen that asks
+ * for the whole pool starts from it, and its own request then refreshes it:
+ * "You may also like" on an Explore page was blank for the seconds that
+ * request took, though the feed had read the same pool at launch (owner,
+ * 2026-11-29: 「这部分内容总是打开页面后过几秒才出来」).
+ */
+let lastWhole: FeedPool | null = null;
+
+/** The whole pool as last read, or null before any screen has read it. */
+export function wholePool(): FeedPool | null {
+	return lastWhole;
+}
+
 export function primePlacePool(
 	focus: { kind: "city" | "community"; id: string },
 	pool: FeedPool,
@@ -135,7 +150,9 @@ export function useFeedPool({
 	// A place's page starts from what its opener handed over; the request
 	// below still runs and its answer takes over.
 	const [pool, setPool] = useState<FeedPool>(
-		() => (focus && primed.get(`${focus.kind}:${focus.id}`)) || EMPTY_POOL,
+		() =>
+			(focus ? primed.get(`${focus.kind}:${focus.id}`) : lastWhole) ||
+			EMPTY_POOL,
 	);
 	const [loading, setLoading] = useState(false);
 	const [offline, setOffline] = useState(false);
@@ -180,6 +197,13 @@ export function useFeedPool({
 	// By value, for the same reason: the caller builds the object per render.
 	const focusKind = focus?.kind;
 	const focusId = focus?.id;
+
+	// What this screen read of the whole pool is what the next one starts from.
+	useEffect(() => {
+		if (focusKind === undefined && pool.communities.length > 0) {
+			lastWhole = pool;
+		}
+	}, [pool, focusKind]);
 
 	const rankedRef = useRef(ranked);
 	rankedRef.current = ranked;
