@@ -2721,6 +2721,10 @@ def process_assembly(row: dict[str, Any]) -> None:
                 ),
             },
         )
+        # A Spotlight's new cut becomes the one its page and share link play
+        # (phase459) — until now each was pointed at by hand.
+        if row.get("agent_film_id"):
+            sb_patch("agent_films", {"id": f"eq.{row['agent_film_id']}"}, {"assembly_id": assembly_id})
         print(f"[assembly {assembly_id}] ready", flush=True)
     except Exception as e:
         err = f"{type(e).__name__}: {e}"

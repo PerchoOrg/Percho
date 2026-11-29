@@ -1,22 +1,22 @@
 /**
- * `/agent/voice?film=<id>` — the agent records their voice once; Percho then
- * narrates their Spotlights in it (phase440; owner 2026-11-29: 「一句一句自己
- * 念不好 agent提供声音 我们帮他自动生成」).
+ * `/agent/voice` — the agent records their voice once; Percho then narrates
+ * their Spotlights in it (phase440; owner 2026-11-29: 「一句一句自己念不好
+ * agent提供声音 我们帮他自动生成」).
  *
  * Two recordings (`components/agent/VoiceRecorder.tsx`): a short passage, then
  * Google's consent statement. They go to `/api/mobile/agent/voice`, which
- * makes a Gemini replicated voice; with `film` set, that Spotlight's narration
- * switches to it. The recorder is a native module loaded on demand, so a
- * build without it says to update rather than failing.
+ * makes a Gemini replicated voice and switches every one of the agent's
+ * Spotlights to it (phase459: 「每个用户只用做一次 而不是每个spotlight都做」 —
+ * the way in is the You tab's "Your voice" row). The recorder is a native
+ * module loaded on demand, so a build without it says to update.
  */
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { type ComponentType, useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	createVoice,
 	problem,
-	setFilmOptions,
 	voiceSlots,
 } from "../../lib/agent/api";
 import { voiceLog } from "../../lib/agent/voice-log";
@@ -60,7 +60,6 @@ async function upload(
 
 export default function VoiceScreen() {
 	const insets = useSafeAreaInsets();
-	const { film } = useLocalSearchParams<{ film?: string }>();
 	const agent = useAgentStore((s) => s.agent);
 	const setAgent = useAgentStore((s) => s.setAgent);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
@@ -114,7 +113,6 @@ export default function VoiceScreen() {
 			return;
 		}
 		if (userId) setAgent(userId, r.data.agent);
-		if (film) await setFilmOptions(film, { narration: "agent" });
 		setBusy(false);
 		router.back();
 	};

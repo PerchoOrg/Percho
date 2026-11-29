@@ -30,6 +30,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 20:45 UTC — phase469: the voice is recorded once per agent; a Spotlight's finished cut is pointed at by the worker
+
+**Objective**: owner, after his voice was made: 「怎么看新视频？这个每个用户只用做一次 而不是每个spotlight都做」.
+**Findings**: the first try of phase458's flow reached Google and was refused ("Consent flow failed", 422 — the consent read did not match); the second made `voice_0vlj16tgo8rz` (20:41 UTC). Metro's `[voice]` lines showed every step, both uploads 200. St. Ives was already set to his voice; a re-cut was queued (assemble, run `080d21c3`, `--agent-film 23116ba5`).
+**Actions**: You tab — the agent's card now has a second row, "Your voice · Ready / Record ›", the one way to record. `POST /api/mobile/agent/voice` switches every Spotlight of the agent to `narration = 'agent'` once the voice is made; `POST /films` creates a new Spotlight in the agent's voice when there is one. `voice.tsx` no longer takes `?film=` (the Spotlight page's My voice goes to the same screen when no voice exists). Worker: when an assembly with `agent_film_id` is ready it sets `agent_films.assembly_id` to it, so a new cut reaches the Spotlight's page and share link without a hand edit.
+
+
 ## 2026-11-29 20:27 UTC — phase468: the first film of a deck loads alone until it is under way
 
 **Objective**: owner, 2026-11-29: 「feed里第一个视频声音总是卡顿」. The second report of this — 2026-11-26 was a place's first card (「声音颤抖」, phase404.6, not reproduced).
