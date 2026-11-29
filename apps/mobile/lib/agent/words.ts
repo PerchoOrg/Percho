@@ -9,6 +9,8 @@
 export const SPOTLIGHT = {
 	one: "Spotlight",
 	full: "Neighborhood Spotlight",
+	/** The Spotlight page's own title (owner 2026-11-29: 「title就写community spotlight」). */
+	page: "Community Spotlight",
 	section: "MY SPOTLIGHTS",
 	create: "New spotlight",
 	// "spotlight", never "film", on screen (owner 2026-11-29: 「用spotlight 不用film」).
