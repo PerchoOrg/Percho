@@ -22,6 +22,9 @@ import { createEventsTransport } from "../lib/events-transport";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { initAuth } from "../state/auth";
 import { shouldAutoDrain, useEventQueue } from "../state/event-queue";
+// For its subscription: the Saved tab's rows are fetched as soon as the saved
+// list is known, not when the tab is first opened (phase465).
+import "../state/saved-rows";
 
 import { DM_SERIF_FONT } from "../theme/fonts";
 import { colors } from "../theme/tokens";

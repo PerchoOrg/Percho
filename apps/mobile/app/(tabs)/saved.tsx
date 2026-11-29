@@ -43,11 +43,11 @@ import {
  * a saved area is a tile of its own there — and each tile carries a line of
  * what its page found. Filter and Select work the same in all four.
  *
- * Rows re-fetch from the detail endpoints on every mount — the store keeps
- * ids only, so a price change shows the moment the server knows it.
+ * Rows come from `state/saved-rows.ts` (phase465): what each save resolved to
+ * is kept on the device and fetched as soon as the saved list is known, so the
+ * tab opens drawn; a kept row is fetched again each launch.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
-import type { PlaceGlance } from "@percho/shared/glance";
 import type { Area } from "@percho/shared/lenses";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -70,7 +70,6 @@ import {
 } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
-import { communityDetailUrl, listingDetailUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import {
 	AREA_COMPARE_MAX,
@@ -84,12 +83,7 @@ import {
 } from "../../lib/city/compare-visuals";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
-import {
-	areaUnitId,
-	formatPrice,
-	glanceFact,
-	specsLine,
-} from "../../lib/saved/rows";
+import { areaUnitId, glanceFact } from "../../lib/saved/rows";
 import {
 	type SavedTile,
 	type Shelf,
@@ -101,7 +95,14 @@ import {
 } from "../../lib/saved/shelves";
 import { useAuthStore } from "../../state/auth";
 import { useFunnelStore } from "../../state/funnel";
-import { type SavedItem, useSavedStore } from "../../state/saved";
+import { useSavedStore } from "../../state/saved";
+import {
+	type SavedRow,
+	keepArea,
+	loadSavedRow,
+	refreshSavedRows,
+	useSavedRowsStore,
+} from "../../state/saved-rows";
 import {
 	SAVED_VIEWS,
 	SAVED_VIEW_LABEL,
@@ -109,25 +110,6 @@ import {
 } from "../../state/saved-view";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-
-/** What one saved id resolved to. */
-type Row =
-	| { status: "loading" }
-	| {
-			status: "ready";
-			title: string;
-			sub: string;
-			/** The city — the shelf this save belongs on. */
-			place: string;
-			thumbUrl?: string;
-			href: string;
-			mlsNumber?: string;
-			/** Its card's figures, for the flat views. Communities only. */
-			fact?: string;
-			center?: { lat: number; lng: number };
-	  }
-	| { status: "gone" }
-	| { status: "error" };
 
 /** Which kinds the filter can narrow to. `all` is the default and the norm. */
 type Filter = "all" | "listing" | "community" | "area";
@@ -158,84 +140,6 @@ const BOUNDS = {
 	area: { min: AREA_COMPARE_MIN, max: AREA_COMPARE_MAX, noun: "cities" },
 } as const;
 
-/**
- * The shelf a save lands on.
- *
- * A blank `city` is rare but real, and without this it would produce an
- * unnamed shelf — or worse, fall into `unplaced` and sit under a spinner that
- * never resolves, because the row IS ready. One named bucket is honest and
- * keeps the save reachable.
- */
-function placeOf(city: string | undefined): string {
-	return city?.trim() || "Elsewhere";
-}
-
-/** Resolve one saved listing/community id to a row via its detail endpoint. */
-async function fetchRow(item: SavedItem): Promise<Row> {
-	const url =
-		item.kind === "listing"
-			? listingDetailUrl(item.id)
-			: communityDetailUrl(item.id);
-	try {
-		const res = await fetch(url);
-		if (res.status === 404) return { status: "gone" };
-		if (!res.ok) return { status: "error" };
-		if (item.kind === "listing") {
-			const d = (await res.json()) as {
-				id: string;
-				address: string;
-				city: string;
-				state: string;
-				price?: number;
-				beds?: number;
-				baths?: number;
-				sqft?: number;
-				photos: { url: string }[];
-				mlsNumber?: string;
-			};
-			const price = formatPrice(d.price);
-			const specs = specsLine(d.beds, d.baths, d.sqft);
-			return {
-				status: "ready",
-				title: price ?? d.address,
-				// The card is already under its town, so the sub-line spends its
-				// width on what distinguishes this home from the one beside it.
-				sub: specs ?? d.address,
-				place: placeOf(d.city),
-				thumbUrl: d.photos[0]?.url,
-				href: `/listing/${d.id}`,
-				...(d.mlsNumber ? { mlsNumber: d.mlsNumber } : {}),
-			};
-		}
-		const d = (await res.json()) as {
-			slug: string;
-			name: string;
-			city: string;
-			state: string;
-			heroUrl: string;
-			center?: { lat: number; lng: number };
-			glance?: PlaceGlance;
-		};
-		const fact = glanceFact(d.glance);
-		const place = d.glance?.place;
-		return {
-			status: "ready",
-			title: d.name,
-			// The line above its feed card, "Suwanee, GA · Forsyth County".
-			sub: place
-				? [place.lead, place.rest].filter(Boolean).join(" · ")
-				: [d.city, d.state].filter(Boolean).join(", "),
-			place: placeOf(d.city),
-			thumbUrl: d.heroUrl,
-			href: `/community/${d.slug}`,
-			...(fact ? { fact } : {}),
-			...(d.center ? { center: d.center } : {}),
-		};
-	} catch {
-		return { status: "error" };
-	}
-}
-
 export default function SavedTab() {
 	const insets = useSafeAreaInsets();
 	const allItems = useSavedStore((s) => s.items);
@@ -262,7 +166,9 @@ export default function SavedTab() {
 		enabled: items.some((i) => i.kind === "area"),
 	});
 
-	const [rows, setRows] = useState<Record<string, Row>>({});
+	// What each save resolved to, kept across launches (`state/saved-rows.ts`).
+	const rows = useSavedRowsStore((s) => s.rows);
+	const keptAreas = useSavedRowsStore((s) => s.areas);
 	const [filter, setFilter] = useState<Filter>("all");
 	const view = useSavedViewStore((s) => s.view);
 	const setView = useSavedViewStore((s) => s.setView);
@@ -311,19 +217,9 @@ export default function SavedTab() {
 		[pool.geoUnits, countyOf],
 	);
 
-	const load = useCallback(async (item: SavedItem) => {
-		setRows((r) => ({ ...r, [item.id]: { status: "loading" } }));
-		const row = await fetchRow(item);
-		setRows((r) => ({ ...r, [item.id]: row }));
-	}, []);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `rows` is read as a cache, not a trigger — depending on it would refetch every row each time one lands. `items` growing is the trigger.
-	useEffect(() => {
-		for (const item of items) {
-			if (item.kind === "area") continue;
-			if (!(item.id in rows)) void load(item);
-		}
-	}, [items, load]);
+	// The rows are fetched as soon as the saved list is known; opening the tab
+	// only refreshes the ones that have gone old.
+	useEffect(refreshSavedRows, []);
 
 	/** Every save, flattened to what the shelf builder needs. */
 	const entries = useMemo((): ShelfEntry[] => {
@@ -333,6 +229,9 @@ export default function SavedTab() {
 				const geo = pool.geoUnits.find((u) => u.id === unit);
 				const key = countyOf(unit)?.key;
 				const placeLine = placeLineFor(unit);
+				// The pool has not answered yet: what this area was last time.
+				const kept = keptAreas[item.id];
+				if (!geo && kept) return kept;
 				const fact = glanceFact(geo?.glance);
 				return {
 					id: item.id,
@@ -361,7 +260,13 @@ export default function SavedTab() {
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
-	}, [items, rows, pool.geoUnits, countyOf, placeLineFor]);
+	}, [items, rows, keptAreas, pool.geoUnits, countyOf, placeLineFor]);
+
+	useEffect(() => {
+		for (const e of entries) {
+			if (e.kind === "area" && e.place) keepArea(e);
+		}
+	}, [entries]);
 
 	const shownEntries = useMemo(
 		() =>
@@ -646,7 +551,7 @@ export default function SavedTab() {
 									row={rows[e.id] ?? { status: "loading" }}
 									onRetry={() => {
 										const item = items.find((i) => i.id === e.id);
-										if (item) void load(item);
+										if (item) void loadSavedRow(item);
 									}}
 									onRemove={() => toggle(e.id, e.kind)}
 								/>
@@ -899,7 +804,7 @@ function LooseRow({
 	onRetry,
 	onRemove,
 }: {
-	row: Row;
+	row: SavedRow;
 	onRetry: () => void;
 	onRemove: () => void;
 }) {
