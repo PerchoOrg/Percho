@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 07:55 UTC — phase442.1: St. Ives re-cut — the aerial opens it, nothing over the clips
+
+**Actions**: the first shot was his gatehouse photo (a guard checking a car); owner: 「这个影评第一张图能换成别的吗」. Reordered run `080d21c3`'s `step_results.photos.shots` so the Golf Course place leads — his aerial of the clubhouse and greens, then the fairway clip — and the gatehouse follows; `sort_order` renumbered, nothing dropped, no clip re-rendered (the fairway Seedance clip is reused). Render workers restarted onto phase442 (`launchctl kickstart -k` ×3), then `pnpm tour st-ives --steps assemble --run 080d21c3 --agent-film 23116ba5` → **assembly `fd5a42ea`, stream `c07cf569…`**: aerial first, no pill and no "percho" over any clip, his card at the end. `agent_films.assembly_id` → `fd5a42ea`. Verified `/api/mobile/feed?community=st-ives` plays `c07cf569…` and carries `spotlightBy` (Qiaoxuan, Keller Williams, phone, email, photo).
+**Issues**: `lib/docs/devlog-order.test.ts` fails on main, for entries written by earlier sessions (phase395.1 below phase396; phase435 at 02:10 below phase436–438 at 00:30–01:30). Not retimed here — it rewrites other sessions' history; flagged for the owner. The feed answered 500 for a few minutes while the phase442 deploy swapped in, then 200 throughout.
+
 ## 2026-11-29 07:50 UTC — phase442: the agent as a button under the heart; nothing burned over a Spotlight; Percho's own film wins; You tab account line
 
 **Objective**: owner's reply to `/demos/spotlight-tag-v1`: 「名片放到右上角爱心下面一行 可点击按钮」; the St. Ives film's first picture changed; on You, the agent card above MY SPOTLIGHTS, the email straight after ACCOUNT, no arrow on Change password.
