@@ -351,13 +351,15 @@ export async function filmDetail(agentId: string, filmId: string) {
   const [urls, fullUrls] = await Promise.all([signedUrls(paths), signedUrls(paths, 'full')]);
   const summary = summarise(media);
   const status = film.status as FilmStatus;
-  const cut = await filmVideo(film.assembly_id);
+  const [cut, voices] = await Promise.all([filmVideo(film.assembly_id), voiceCuts(film.id)]);
   return {
     id: film.id,
     community: c,
     status,
     /** The finished Spotlight, when Percho has made one. */
     film: cut ? { url: cut.url, poster: cut.poster } : null,
+    /** Each voice's cut: ready to switch to, being made, or never asked for (phase472). */
+    voices,
     /** A new version: photos newer than the cut, and whether one is asked for. */
     remake: remakeState(cut?.cutAt ?? null, media, film.remake_requested_at),
     options: { showName: film.show_name, narration: film.narration as 'percho' | 'agent' },
@@ -386,6 +388,23 @@ export async function filmDetail(agentId: string, filmId: string) {
           : null,
     })),
   };
+}
+
+type CutState = 'ready' | 'making' | null;
+
+/** Whether a Spotlight has a cut in each voice: ready, being made, or none. */
+async function voiceCuts(filmId: string): Promise<{ percho: CutState; agent: CutState }> {
+  const { data } = await createServiceClient()
+    .from('tour_assemblies')
+    .select('status, narration_voice')
+    .eq('agent_film_id', filmId);
+  const state = (voice: 'percho' | 'agent'): CutState => {
+    const rows = (data ?? []).filter((c) => (c.narration_voice ?? 'percho') === voice);
+    if (rows.some((c) => c.status === 'ready')) return 'ready';
+    if (rows.some((c) => c.status === 'pending' || c.status === 'processing')) return 'making';
+    return null;
+  };
+  return { percho: state('percho'), agent: state('agent') };
 }
 
 /**

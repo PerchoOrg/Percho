@@ -153,17 +153,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'save_failed' }, { status: 500 });
   }
   if (previous && previous !== voiceId) await deleteVoice(previous);
-  // Recorded once, the agent's voice narrates all their Spotlights (phase459);
-  // each can still be set back to Percho's on its own page.
-  const { data: films } = await createServiceClient()
-    .from('agent_films')
-    .update({ narration: 'agent' })
-    .eq('agent_id', auth.agent.id)
-    .select('id');
-  // ...and each one already cut gets its version in that voice (phase471) —
-  // made anew when this voice replaces an earlier one.
-  for (const f of films ?? [])
-    await useVoiceCut(f.id, 'agent', Boolean(previous)).catch(() => 'none');
+  // Recorded once; no Spotlight changes voice by itself — each is the agent's
+  // choice, a paid one (phase472). A NEW recording remakes only the cuts the
+  // agent already has in their voice, which would otherwise speak in the old.
+  if (previous) {
+    const db = createServiceClient();
+    const { data: own } = await db.from('agent_films').select('id').eq('agent_id', auth.agent.id);
+    const ids = (own ?? []).map((f) => f.id);
+    const { data: voiced } = ids.length
+      ? await db
+          .from('tour_assemblies')
+          .select('agent_film_id')
+          .eq('narration_voice', 'agent')
+          .in('agent_film_id', ids)
+      : { data: [] };
+    const films = new Set(
+      (voiced ?? []).flatMap((r) => (r.agent_film_id ? [r.agent_film_id] : [])),
+    );
+    for (const f of films) await useVoiceCut(f, 'agent', true).catch(() => 'none');
+  }
 
   const agent = await agentOf(auth.user.id);
   return agent
