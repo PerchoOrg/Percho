@@ -12,11 +12,9 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-	ActionSheetIOS,
 	ActivityIndicator,
 	Alert,
 	Image,
-	Platform,
 	Pressable,
 	ScrollView,
 	Share,
@@ -86,7 +84,7 @@ export default function SpotlightScreen() {
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<
-		null | "make" | "photo" | "option" | "remake"
+		null | "make" | "photo" | "option" | "remake" | "active"
 	>(null);
 	// Material going up from the grid's + tile: done of total.
 	const [adding, setAdding] = useState<{ done: number; total: number } | null>(
@@ -176,47 +174,16 @@ export default function SpotlightScreen() {
 	};
 
 	/**
-	 * The ••• menu (phase451; owner 2026-11-29: 「状态管理 可以activate
-	 * deactivate delete」): a live Spotlight switches off and on; any can be
-	 * deleted, after a second ask.
+	 * On and off, and delete (phase451; owner 2026-11-29: 「状态管理 可以
+	 * activate deactivate delete」). The first version hid them behind a •••
+	 * and the system's action sheet — 「不是很明显 并且button不像是app自己的」 —
+	 * so they are the page's own buttons now (phase452): Deactivate beside
+	 * Share, Activate in Share's place while off, Delete at the foot.
 	 */
-	const manage = () => {
-		if (!film) return;
-		const live = film.status === "live";
-		const on = film.active !== false;
-		const options = [
-			...(live ? [on ? "Deactivate" : "Activate"] : []),
-			"Delete",
-			"Cancel",
-		];
-		const pick = (i: number) => {
-			if (options[i] === "Delete") confirmDelete();
-			else if (options[i] === "Deactivate") void switchTo(false);
-			else if (options[i] === "Activate") void switchTo(true);
-		};
-		if (Platform.OS === "ios") {
-			ActionSheetIOS.showActionSheetWithOptions(
-				{
-					options,
-					destructiveButtonIndex: options.indexOf("Delete"),
-					cancelButtonIndex: options.length - 1,
-				},
-				pick,
-			);
-			return;
-		}
-		Alert.alert(film.community.name, undefined, [
-			...options.slice(0, -1).map((text, i) => ({
-				text,
-				onPress: () => pick(i),
-				...(text === "Delete" ? { style: "destructive" as const } : {}),
-			})),
-			{ text: "Cancel", style: "cancel" as const },
-		]);
-	};
-
 	const switchTo = async (active: boolean) => {
+		setBusy("active");
 		const r = await setFilmActive(id, active);
+		setBusy(null);
 		if (r.ok) setFilm(r.data.film);
 		else Alert.alert("Couldn’t change it", problem(r));
 		if (userId) void reload(userId);
@@ -316,15 +283,7 @@ export default function SpotlightScreen() {
 					<Text style={styles.back}>‹ You</Text>
 				</Pressable>
 				<Text style={styles.barTitle}>{SPOTLIGHT.page}</Text>
-				<Pressable
-					onPress={manage}
-					hitSlop={10}
-					accessibilityRole="button"
-					accessibilityLabel="Manage this spotlight"
-					style={[styles.barSide, styles.barRight]}
-				>
-					<Text style={styles.more}>•••</Text>
-				</Pressable>
+				<View style={styles.barSide} />
 			</View>
 			<ScrollView
 				contentContainerStyle={[
@@ -377,12 +336,36 @@ export default function SpotlightScreen() {
 
 				<View style={styles.buttons}>
 					{state === "live" ? (
+						<>
+							<Pressable
+								style={[styles.btn, styles.btnMain]}
+								onPress={share}
+								accessibilityRole="button"
+							>
+								<Text style={styles.btnMainTxt}>Share</Text>
+							</Pressable>
+							<Pressable
+								style={[styles.btn, styles.btnGhost]}
+								onPress={() => void switchTo(false)}
+								disabled={busy === "active"}
+								accessibilityRole="button"
+							>
+								<Text style={styles.btnGhostTxt}>Deactivate</Text>
+							</Pressable>
+						</>
+					) : null}
+					{state === "off" ? (
 						<Pressable
 							style={[styles.btn, styles.btnMain]}
-							onPress={share}
+							onPress={() => void switchTo(true)}
+							disabled={busy === "active"}
 							accessibilityRole="button"
 						>
-							<Text style={styles.btnMainTxt}>Share</Text>
+							{busy === "active" ? (
+								<ActivityIndicator color={colors.onCard} />
+							) : (
+								<Text style={styles.btnMainTxt}>Activate</Text>
+							)}
 						</Pressable>
 					) : null}
 					{state === "needs_material" ? (
@@ -575,6 +558,14 @@ export default function SpotlightScreen() {
 						</View>
 					)
 				) : null}
+
+				<Pressable
+					onPress={confirmDelete}
+					style={styles.delete}
+					accessibilityRole="button"
+				>
+					<Text style={styles.deleteTxt}>Delete spotlight</Text>
+				</Pressable>
 			</ScrollView>
 			<MediaViewer item={viewing} onClose={() => setViewing(null)} />
 		</View>
@@ -595,8 +586,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 20,
 	},
 	barSide: { minWidth: 64 },
-	barRight: { alignItems: "flex-end" },
-	more: { ...textStyles.headline, color: colors.accent, letterSpacing: 1 },
+	delete: { alignSelf: "center", marginTop: 28, paddingVertical: 10 },
+	deleteTxt: { ...textStyles.body, color: colors.neg },
 	barTitle: {
 		...textStyles.headline,
 		color: colors.ink,
