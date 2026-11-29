@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 20:44 UTC — phase468: "You may also like" demo redrawn on the real Explore page
+
+**Objective**: Owner on `/demos/also-like-v1`: 「你这个demo里其他地方和现在app里完全不一样」. He was right — v1 drew the Explore page from memory as a two-column grid of tiles; the page is a stack of full-width cards (Safety, Schools, Convenience, Potential, Cost, Dues), each a small-caps label with a ›.
+**Actions**: `/demos/also-like-v2`: his own device captures of Windward's Explore page (2026-11-27, `/tmp/shots2/src/3.png` and `4.png`, the store-screenshot originals) cut at the Schools/Convenience join and after Cost, a dashed note that Dues and below are unchanged (the captures stop there), and the new card drawn to the page's card style under it — B (recommended): three rows like Convenience's, thumbnail · name · city and a plain reason · price, › for all five; A: three photos side by side. The places and reasons are from today's pool; nothing else on the page is invented.
+**Learnings**: draw a demo of an existing screen from a capture of that screen, not from memory or from a component's name. My memory note "Explore pages fit one screen (tiles)" did not describe this page — corrected.
+
+---
+
 ## 2026-11-29 20:27 UTC — phase468: the first film of a deck loads alone until it is under way
 
 **Objective**: owner, 2026-11-29: 「feed里第一个视频声音总是卡顿」. The second report of this — 2026-11-26 was a place's first card (「声音颤抖」, phase404.6, not reproduced).
