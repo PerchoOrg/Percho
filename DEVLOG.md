@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 10:00 UTC — phase448: an unlocated Spotlight is placed by the agent's name, pin and size — matched to our communities, never picked from our names
+
+**Objective**: owner: 「不要期待别人会知道我们库里的名字 要根据他的输入以及地图上的标记和大小去匹配我们的社区 做！」 — for photos with no location or an agent who refused access.
+**Actions**: migration `20261129100000_communities_in_area.sql` — `communities_in_area(lat, lng, radius_m)`: communities within the circle + 1.5 km, with `overlap` (shared area over the smaller shape) and distance; service role only. `lib/agent-films/rules.ts` (tested): `nameScore` (share of the agent's words in our name; "Saint"→"St", generic words dropped, a prefix counts only at ≥75% length so "Winder" ≠ "Windermere"), `scoreArea` (name × 0.6 + overlap × 0.4, best ≥ 0.45, else a new place), `AREA_RADIUS_M` (250 / 500 / 1000 m), `circleBoundary` (32-gon GeoJSON). Routes: `GET /api/mobile/agent/places/locate?q=` (Google Text Search, mask `location,displayName`, biased to metro Atlanta) and `POST /api/mobile/agent/places/area`. A new place created with a `size` gets the agent's circle as `boundary` (`boundary_source = 'manual'`), so a later agent's photos taken there match it. The name-prefix search (`GET /places?q=`, `searchPlaces`) is gone. Phone `app/agent/new.tsx`: `MarkPlace` — the name as they say it (the map flies to Google's spot after 0.7 s, until they place the pin themselves), the map with a draggable pin (or tap to place) and the circle, three sizes ("A street or two" / "A subdivision" / "Several"), Continue → "Is this it? <our community>" Yes / No, add "<their name>"; or straight to a new place. "Somewhere else" after a photo match lands here too, centred on the photos.
+**Decisions**: neither signal alone decides: an overlap ≥ 0.9 with no name support scores 0.36 and is a new place (the agent may be naming a new section of a big subdivision); a full name match within 1.5 km wins with no overlap.
+**Next steps**: on review of a new place, look its name up in the county subdivision layers and replace the circle when one is found (by hand for now).
+
 ## 2026-11-29 09:30 UTC — phase447: the DEBUG box is gone; refusing photo access no longer stops a Spotlight
 
 **Objective**: owner: 「去掉debug的界面」, and — same message — how to place a Spotlight whose photos have no location, or whose agent refused access, when a typed name alone gives no extent (answered in chat as a proposal; nothing built for it yet).

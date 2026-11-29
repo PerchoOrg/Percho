@@ -141,3 +141,98 @@ export function remakeState(
   if (requestedAt && Date.parse(requestedAt) > cut) return { newItems, state: 'requested' };
   return { newItems, state: newItems > 0 ? 'available' : 'none' };
 }
+
+/**
+ * The sizes an agent picks for a place Percho may not have (phase448), as the
+ * radius of the circle drawn on the map: a street or two, a subdivision,
+ * several. Medium is the default.
+ */
+export const AREA_RADIUS_M = { small: 250, medium: 500, large: 1000 } as const;
+
+/** Words that say nothing about WHICH place it is. */
+const GENERIC = new Set([
+  'the', 'at', 'of', 'and', 'neighborhood', 'neighbourhood', 'community', 'subdivision',
+  'sub', 'hoa', 'area', 'homes',
+]);
+
+function nameTokens(name: string): string[] {
+  return name
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .map((w) => (w === 'saint' ? 'st' : w === 'mount' ? 'mt' : w))
+    .filter((w) => w.length > 0 && !GENERIC.has(w));
+}
+
+/**
+ * How much of what the agent typed is in a community's name, 0–1: the share
+ * of their words found there. "St Ives" against "St. Ives Country Club" is 1.
+ * A word also counts when one is the start of the other and covers most of it
+ * — "Lake" / "Lakes" — but not "Winder" inside "Windermere".
+ */
+export function nameScore(typed: string, candidate: string): number {
+  const want = nameTokens(typed);
+  const have = nameTokens(candidate);
+  if (want.length === 0 || have.length === 0) return 0;
+  const hit = (w: string) =>
+    have.some((h) => {
+      if (h === w) return true;
+      const [short, long] = w.length < h.length ? [w, h] : [h, w];
+      return short.length >= 4 && short.length / long.length >= 0.75 && long.startsWith(short);
+    });
+  return want.filter(hit).length / want.length;
+}
+
+export type AreaCandidate = {
+  id: string;
+  name: string;
+  /** Shared area over the smaller shape (`communities_in_area`). */
+  overlap: number;
+  distance_m: number;
+};
+
+/**
+ * The community an agent's name, pin and size describe, or null for a place
+ * Percho does not have (phase448; owner: 「根据他的输入以及地图上的标记和大小去
+ * 匹配我们的社区」). Neither signal is trusted alone: a name is a guess at our
+ * spelling, and a circle on a dense map covers several subdivisions. Each
+ * candidate scores name × 0.6 + overlap × 0.4; the best must reach 0.45 —
+ * so a full name match next to the circle wins, and an unnamed subdivision
+ * wins only when the circle sits almost wholly on it (overlap ≥ 0.9 with no
+ * name support is 0.36 and is NOT enough: the agent may be naming a new
+ * section of it).
+ */
+export function scoreArea(
+  typed: string,
+  candidates: readonly AreaCandidate[],
+): { id: string; score: number } | null {
+  let best: { id: string; score: number } | null = null;
+  for (const c of candidates) {
+    const score = nameScore(typed, c.name) * 0.6 + Math.min(1, c.overlap) * 0.4;
+    if (!best || score > best.score) best = { id: c.id, score };
+  }
+  return best && best.score >= 0.45 ? best : null;
+}
+
+/**
+ * A circle as a GeoJSON polygon (32 sides) — the boundary a new place gets
+ * from the agent's pin and size, until a county outline replaces it.
+ */
+export function circleBoundary(
+  lat: number,
+  lng: number,
+  radiusM: number,
+): { type: 'Polygon'; coordinates: number[][][] } {
+  const dLat = radiusM / 111_320;
+  const dLng = radiusM / (111_320 * Math.cos((lat * Math.PI) / 180));
+  const ring: number[][] = [];
+  for (let i = 0; i <= 32; i++) {
+    const a = ((i % 32) / 32) * 2 * Math.PI;
+    ring.push([
+      Math.round((lng + dLng * Math.cos(a)) * 1e6) / 1e6,
+      Math.round((lat + dLat * Math.sin(a)) * 1e6) / 1e6,
+    ]);
+  }
+  return { type: 'Polygon', coordinates: [ring] };
+}
