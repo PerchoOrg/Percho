@@ -38,13 +38,17 @@ import { TRADEOFFS } from "./content";
 import type { GeoUnit } from "./geo-unit";
 import type { SignalState } from "./signals";
 
-/** The most each part can add. They sum to 95; a film-quality part is to come. */
+/**
+ * The most each part can add; they sum to 100. `answers` was 10 until phase428
+ * and one answer moved a place by 5 — the owner asked that an answer visibly
+ * help the feed (2026-11-29), so one answer now moves it by the full 15.
+ */
 export const SCORE_WEIGHTS = {
 	place: 28,
 	price: 22,
 	stated: 13,
 	tags: 12,
-	answers: 10,
+	answers: 15,
 	level: 10,
 } as const;
 
@@ -72,7 +76,8 @@ const PRICE_NEAR_SPAN = 0.2;
 /** An answer counts this much for the side chosen, and half against the other. */
 const ANSWER_FOR = 1;
 const ANSWER_AGAINST = 0.5;
-const ANSWER_SPAN = 2;
+/** One answer on a side is the whole of the answers part. */
+const ANSWER_SPAN = 1;
 
 /**
  * Dims that describe who lives somewhere, or a school — never a taste to

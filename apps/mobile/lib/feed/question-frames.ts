@@ -9,9 +9,18 @@
  * new cut when that happens; nothing else depends on these.
  *
  * City films are not used: every one of their frames carries a burned-in
- * figure.
+ * figure. A side with no frames here shows the stills of the places it would
+ * bring (`withDoors` in `generate-feed.ts`).
  */
 export const QUESTION_FRAMES = {
+	// Not film frames: three CC0 photographs of the highways themselves,
+	// hosted on percho.co (`apps/web/public/question-doors/CREDITS.md`) — no
+	// frame of a neighbourhood film depicts "minutes from the highway".
+	nearHighway: [
+		"https://www.percho.co/question-doors/highway-1.jpg",
+		"https://www.percho.co/question-doors/highway-2.jpg",
+		"https://www.percho.co/question-doors/highway-3.jpg",
+	],
 	quietStreet: [
 		"https://videodelivery.net/0436a569bc50fcba010e51551324d35b/thumbnails/thumbnail.jpg?time=13.7s&height=640",
 		"https://videodelivery.net/809d31c3659cb2c81e7b86f9f70f7789/thumbnails/thumbnail.jpg?time=9.5s&height=640",

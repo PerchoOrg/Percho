@@ -32,6 +32,7 @@ import { TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import {
+	type PlaceFeatures,
 	type Ranked,
 	type ScoreContext,
 	areaFeatures,
@@ -1032,6 +1033,8 @@ function pickPlaceQuestion(
 	if (left.length === 0) return null;
 	const settled = (tag: string) => Math.abs(score.taste.tags[tag] ?? 0) >= 2;
 
+	const byId = new Map(ctx.communityRanked.map((c) => [c.id, c]));
+
 	let best: TradeoffCardV3 | null = null;
 	let bestGain = 0;
 	for (const question of TRADEOFFS) {
@@ -1040,64 +1043,112 @@ function pickPlaceQuestion(
 		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
 
 		let card: TradeoffCardV3 | null = question;
-		let l = 0;
-		let r = 0;
 		if (question.left.place?.field === "priceNear") {
 			if ((score.taste.price?.weight ?? 0) >= 3) continue;
-			const prices = left
-				.filter((f) => f.kind === "community" && f.price !== undefined)
-				.map((f) => f.price as number);
-			card = budgetCard(question, prices);
+			card = budgetCard(
+				question,
+				left
+					.filter((f) => f.kind === "community" && f.price !== undefined)
+					.map((f) => f.price as number),
+			);
 			if (card === null) continue;
-			const mid = [...prices].sort((a, b) => a - b)[
-				Math.floor(prices.length / 2)
-			] as number;
-			l = prices.filter((p) => p < mid).length;
-			r = prices.length - l;
-		} else {
-			const sides = [question.left.place, question.right.place];
-			if (
-				sides.some(
-					(m) =>
-						(m?.field === "tag" || m?.field === "notTag") && settled(m.tag),
-				)
-			) {
-				continue;
-			}
-			for (const f of left) {
-				if (question.left.place && placeMatches(f, question.left.place, score))
-					l += 1;
-				else if (
-					question.right.place &&
-					placeMatches(f, question.right.place, score)
-				) {
-					r += 1;
-				}
-			}
 		}
+		const lm = card.left.place;
+		const rm = card.right.place;
+		if (lm === undefined || rm === undefined) continue;
+		if (
+			[lm, rm].some(
+				(m) => (m.field === "tag" || m.field === "notTag") && settled(m.tag),
+			)
+		) {
+			continue;
+		}
+		const onLeft: PlaceFeatures[] = [];
+		const onRight: PlaceFeatures[] = [];
+		for (const f of left) {
+			if (placeMatches(f, lm, score)) onLeft.push(f);
+			else if (placeMatches(f, rm, score)) onRight.push(f);
+		}
+		const l = onLeft.length;
+		const r = onRight.length;
 		if (Math.min(l, r) < SIDE_MIN) continue;
+		const lit = withDoors(card, onLeft, onRight, byId);
+		if (lit === null) continue;
 		// Even, and about most of what is left: a split of two against two in a
 		// pool of thirty moves little.
 		const gain =
 			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / left.length) * 1.5);
 		if (gain > bestGain) {
 			bestGain = gain;
-			best = card;
+			best = lit;
 		}
 	}
-	return best === null ? null : withFrames(best);
+	return best;
 }
 
-/** A place question's doors: its hand-picked frames, three at most a side. */
-function withFrames(card: TradeoffCardV3): TradeoffCardV3 {
-	const light = (side: TradeoffSideV3): TradeoffSideV3 =>
-		side.frames && side.frames.length > 0
-			? {
-					...side,
-					photos: side.frames.slice(0, DOOR_PLATES).map((url) => ({ url })),
-				}
-			: side;
-	return { ...card, left: light(card.left), right: light(card.right) };
+/**
+ * Both doors of a place question with pictures (owner, 2026-11-29: 「问题卡要
+ * 确保两边都有图像」), or null — and then the question is not asked.
+ *
+ * A side's own frames first: hand-picked from Percho's films because they
+ * depict the choice itself — a golf course, a lake trail (`question-frames.ts`).
+ * A side no frame can depict — a budget figure, "Minutes from the highway",
+ * "No club" — shows the places that answer would bring instead: the stills of
+ * up to three neighbourhoods on that side, best-ranked first and one per city
+ * where it can, the same stills their own cards open on. Those are real and
+ * they are exactly what choosing the door leads to.
+ *
+ * Both doors show the same number of plates (`evenPlates`), never fewer than
+ * two.
+ */
+function withDoors(
+	card: TradeoffCardV3,
+	onLeft: readonly PlaceFeatures[],
+	onRight: readonly PlaceFeatures[],
+	byId: ReadonlyMap<string, CommunityCardV3>,
+): TradeoffCardV3 | null {
+	const taken = new Set<string>();
+	const light = (
+		side: TradeoffSideV3,
+		places: readonly PlaceFeatures[],
+	): TradeoffSideV3 => {
+		if (side.frames && side.frames.length > 0) {
+			const photos = side.frames.slice(0, DOOR_PLATES).map((url) => ({ url }));
+			for (const p of photos) taken.add(p.url);
+			return { ...side, photos };
+		}
+		const stills = places
+			.map((f) => byId.get(f.id))
+			.filter(
+				(c): c is CommunityCardV3 =>
+					c !== undefined && c.heroUrl !== "" && !taken.has(c.heroUrl),
+			);
+		// One per city first, then whatever is left, best-ranked first throughout.
+		const cities = new Set<string>();
+		const picked: CommunityCardV3[] = [];
+		for (const pass of [true, false]) {
+			for (const c of stills) {
+				if (picked.length === DOOR_PLATES) break;
+				if (picked.includes(c)) continue;
+				if (pass && cities.has(c.city)) continue;
+				cities.add(c.city);
+				picked.push(c);
+			}
+		}
+		for (const c of picked) taken.add(c.heroUrl);
+		return { ...side, photos: picked.map((c) => ({ url: c.heroUrl })) };
+	};
+	const [l, r] = evenPlates(
+		light(card.left, onLeft),
+		light(card.right, onRight),
+	);
+	if (
+		(l.photos?.length ?? 0) < SIDE_MIN ||
+		(r.photos?.length ?? 0) < SIDE_MIN
+	) {
+		return null;
+	}
+	return { ...card, left: l, right: r };
 }
 
 function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
