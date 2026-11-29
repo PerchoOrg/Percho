@@ -127,6 +127,15 @@ describe('rankCatalogue over 10,000 homes', () => {
     expect(away).toBeGreaterThanOrEqual(2);
   });
 
+  it('explores away from the taste on a second page too, when the first covered much', () => {
+    const cold = page(EMPTY_PROFILE).home;
+    const next = page(likesWindward, { seen: cold }).home.map((id) => byId.get(id) as PoolListingDTO);
+    const away = next.filter(
+      (h) => h.geoUnitId !== windward.geoUnitId && Math.abs(Math.log((h.price as number) / 910_000)) > 0.35,
+    ).length;
+    expect(away).toBeGreaterThanOrEqual(2);
+  });
+
   it('deals the best fit first wherever it sits — the 10,001st home', () => {
     // Three liked homes in one neighbourhood, close in price, describe a
     // taste; the one home that sits at its middle is appended after all 10,000.

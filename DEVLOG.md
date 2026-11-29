@@ -50,6 +50,14 @@ rotation, not on the way in.
 **Objective**: owner: 「deactivate 黄色？ act绿色 delete红色实体？点击button要有点效果」.
 **Actions**: `app/agent/[id].tsx` — one `PageButton` for every button on the page, with four looks: ink (Share, Make spotlight, Make a new version), amber `#F2B33D` with ink text (Deactivate), green `colors.pos` (Activate), solid red `colors.neg` full width (Delete spotlight, was red text). Pressed: 0.97 scale and 0.82 opacity, plus `haptics.press()` on press-in — a new entry in `lib/haptics.ts`'s table (Light impact), so the page does not reach for expo-haptics itself. Orphaned `btnMain` / `btnMainTxt` / `btnGhostTxt` styles removed.
 
+## 2026-11-29 12:05 UTC — phase462.1: explore slots put "far from the taste" before "not shown yet"
+
+**Objective**: on production after phase462, the first explore slot of a second page went far ($540K against a $910K taste) but the second did not ($785K): the cold first page had shown most low-price corners once, and "least shown" came before "unfamiliar", so a never-shown corner beside the taste won.
+**Actions**: `interleave`'s explore key is now familiarity × 3 + times shown (capped at 2). Test: a second page after a cold first one still holds ≥2 homes outside the liked city and >~40% from its price.
+**Verified**: web ranking tests 16; mobile 1,068.
+
+---
+
 ## 2026-11-29 12:00 UTC — phase452: Spotlight on/off and delete as the page's own buttons; Laurel Springs test material
 
 **Objective**: owner: 「这个管理按钮不是很明显 并且button不像是app自己的 重新做一下 / 再给我找一个没做过的社区照片做测试」.
