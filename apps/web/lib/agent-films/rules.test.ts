@@ -69,10 +69,10 @@ describe('isInside', () => {
 describe('missing', () => {
   it('asks for the number still short of the minimum', () => {
     expect(missing({ usable: MIN_ITEMS - 2, located: 3, inside: 1 }, 'Edinburgh')).toBe(
-      'Add 2 more photos or videos',
+      'At least 5 photos are required to create a spotlight',
     );
     expect(missing({ usable: MIN_ITEMS - 1, located: 0, inside: 0 }, 'Edinburgh')).toBe(
-      'Add 1 more photo or video',
+      'At least 5 photos are required to create a spotlight',
     );
   });
 
@@ -94,7 +94,7 @@ describe('filmLine', () => {
   it('says what a draft still needs, or that it is ready', () => {
     expect(filmLine('draft', { usable: 1, located: 1, inside: 1 }, 'X', null)).toEqual({
       state: 'needs_material',
-      detail: 'Add 4 more photos or videos',
+      detail: 'At least 5 photos are required to create a spotlight',
     });
     expect(filmLine('draft', enough, 'X', null).detail).toBe('Ready — tap to ask for your film');
   });

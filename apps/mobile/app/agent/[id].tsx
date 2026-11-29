@@ -50,7 +50,7 @@ import {
 	uploadAll,
 	uploadJpeg,
 } from "../../lib/agent/device";
-import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
+import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
@@ -265,15 +265,15 @@ export default function SpotlightScreen() {
 									? "Needs changes"
 									: (film.missing ?? "Ready to make")}
 						</Text>
-						<Text style={styles.panelLine}>
-							{state === "checking"
-								? "We’ll let you know when it’s live."
-								: state === "not_published"
-									? film.line.detail
-									: film.missing
-										? "At least 5 photos or videos, one from inside the neighborhood."
-										: `Tap ${SPOTLIGHT.ask}.`}
-						</Text>
+						{/* One line under it only when it says something the title
+						    does not (owner 2026-11-29: 「很多废话」). */}
+						{state === "checking" || state === "not_published" ? (
+							<Text style={styles.panelLine}>
+								{state === "checking"
+									? "We’ll let you know when it’s live."
+									: film.line.detail}
+							</Text>
+						) : null}
 					</View>
 				)}
 
@@ -403,9 +403,6 @@ export default function SpotlightScreen() {
 								</View>
 							</View>
 						</View>
-						<Text style={styles.note}>
-							A change shows the next time we make your spotlight.
-						</Text>
 					</>
 				) : null}
 
@@ -496,7 +493,6 @@ export default function SpotlightScreen() {
 						</View>
 					)
 				) : null}
-				<Text style={styles.consent}>{CONSENT}</Text>
 			</ScrollView>
 			<MediaViewer item={viewing} onClose={() => setViewing(null)} />
 		</View>
@@ -613,12 +609,6 @@ const styles = StyleSheet.create({
 		color: colors.ink2,
 	},
 	segTxtOn: { color: colors.ink },
-	note: {
-		...textStyles.footnote,
-		fontSize: 12,
-		color: colors.ink3,
-		marginTop: 6,
-	},
 	grid: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
 	addCell: {
 		alignItems: "center",
@@ -649,12 +639,6 @@ const styles = StyleSheet.create({
 		fontSize: 10,
 		fontWeight: "600",
 		color: colors.onCard,
-	},
-	consent: {
-		...textStyles.footnote,
-		fontSize: 11,
-		color: colors.ink3,
-		marginTop: 14,
 	},
 	error: { ...textStyles.footnote, color: colors.neg, marginTop: 10 },
 });

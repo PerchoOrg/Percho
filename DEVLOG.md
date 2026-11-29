@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 11:00 UTC — phase450: a draft Spotlight says one sentence; two notes gone from its page
+
+**Objective**: owner, on a draft's screenshots: 「很多废话 say at least 5 photos are required to create a spotlight / Remove that by continuing... / A change show that...」.
+**Actions**: `lib/agent-films/rules.ts` `missing` — "At least 5 photos are required to create a spotlight" instead of "Add N more photos or videos" (tests updated; the app's `problem` passes it through). `app/agent/[id].tsx` — the panel's second line only for In production / Needs changes (gone: "At least 5 photos or videos, one from inside the neighborhood." and "Tap Make spotlight."); "A change shows the next time we make your spotlight." and the CONSENT line removed from the page. The CONSENT line still shows once, on the Where step of a new Spotlight, where material is first sent.
+
 ## 2026-11-29 10:50 UTC — phase449: a new place takes the county's plat outline by itself
 
 **Objective**: owner: 「这一步也要自动做」 — replace an agent's circle with the county's real subdivision outline without anyone running it.

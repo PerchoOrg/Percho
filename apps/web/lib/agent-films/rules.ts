@@ -83,10 +83,9 @@ export type MediaSummary = {
 
 /** What stands between a draft and asking for the film, in the agent's words. Null: nothing. */
 export function missing(m: MediaSummary, communityName: string): string | null {
-  if (m.usable < MIN_ITEMS) {
-    const n = MIN_ITEMS - m.usable;
-    return `Add ${n} more photo${n === 1 ? '' : 's'} or video${n === 1 ? '' : 's'}`;
-  }
+  // One sentence, the rule itself (owner 2026-11-29: 「很多废话 say at least 5
+  // photos are required to create a spotlight」); the grid shows how many.
+  if (m.usable < MIN_ITEMS) return `At least ${MIN_ITEMS} photos are required to create a spotlight`;
   // Material with no location at all (a screenshot, a forwarded file) cannot
   // be placed; Percho checks those films by eye rather than refusing them.
   if (m.located > 0 && m.inside === 0) return `Add one photo taken inside ${communityName}`;
