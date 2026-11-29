@@ -134,7 +134,9 @@ async function call<T>(
 			const error =
 				typeof json.missing === "string"
 					? json.missing
-					: String(json.error ?? res.status);
+					: json.error === "voice_refused" && typeof json.message === "string"
+						? `voice: ${json.message}`
+						: String(json.error ?? res.status);
 			return { ok: false, status: res.status, error };
 		}
 		return { ok: true, data: json as T };
@@ -220,3 +222,13 @@ export const finishPhoto = (path: string) =>
 export function shareUrl(communitySlug: string, agentSlug: string): string {
 	return `https://www.percho.co/watch/c/${encodeURIComponent(communitySlug)}?agent=${encodeURIComponent(agentSlug)}`;
 }
+
+/** Make the agent's voice from two WAV recordings, base64 (phase440). */
+export const createVoice = (sample: string, consent: string) =>
+	call<{ agent: AgentCard }>("/voice", {
+		method: "POST",
+		body: { sample, consent },
+	});
+
+export const deleteVoice = () =>
+	call<{ agent: AgentCard }>("/voice", { method: "DELETE" });

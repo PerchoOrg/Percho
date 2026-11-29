@@ -128,10 +128,8 @@ export default function SpotlightScreen() {
 	const setOption = async (patch: Partial<FilmOptions>) => {
 		if (!film) return;
 		if (patch.narration === "agent" && !agent?.hasVoice) {
-			Alert.alert(
-				"Your voice",
-				"Recording your voice comes with the next update of the app.",
-			);
+			// No voice yet: record it first; that screen switches this Spotlight to it.
+			router.push({ pathname: "/agent/voice", params: { film: film.id } });
 			return;
 		}
 		setFilm({ ...film, options: { ...film.options, ...patch } });

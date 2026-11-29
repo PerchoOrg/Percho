@@ -23,6 +23,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 07:00 UTC — phase440: the agent's voice, their name on the video, their end card; dev client 1.1.2 (23)
+
+**Objective**: the rest of `/demos/spotlight-screens-v6` (owner: 「按这个做到app里」) — 「增加水印 … 支持视频里agent头像 还有语音功能选项」, the voice made from the agent's own recording (「agent提供声音 我们帮他自动生成」). The Gemini API project is Tier 1 (owner).
+**Actions**:
+- **Voice** — `POST/DELETE /api/mobile/agent/voice`: two base64 WAVs (a 10–30 s sample, Google's consent statement read aloud) → Gemini `POST /v1beta/voices` (`store: true`, model `gemini-3.8-flash-tts`, type `replicated`); the id goes to `agents.voice_id`, a re-record replaces and deletes the old one, DELETE removes it from Google and puts the agent's Spotlights back on Percho's voice. Google's refusal reason is passed to the phone (422). Percho keeps no recording. iOS: `app/agent/voice.tsx` + `components/agent/VoiceRecorder.tsx` (expo-audio ~57.0.5, 24 kHz mono 16-bit LPCM WAV; loaded by dynamic import so older builds say "update"); "My voice" with no voice opens it, and the Spotlight switches to it after. Microphone permission text set (the picker's `microphonePermission: false` had been suppressing `NSMicrophoneUsageDescription` — both plugins now carry the same sentence).
+- **Render worker** — `scripts/render-worker/spotlight.py` (3 tests): `load_agent` (the Spotlight's options + the agent's card, the voice only when narration is 'agent'), `render_watermark` (transparent canvas PNG: the agent's round photo or initials, name, brokerage in a pill, its foot at 79% of the height — clear of the feed card's name block — and "percho" top-right), `render_agent_end_card` (the film's first frame blurred and darkened; large photo, name, brokerage · phone, community, PERCHO), `tts_replicated` (Interactions API; the reply is `steps[].content[]` audio/wav — probed with a stock voice). `worker.py`: community assemblies read `agent_film_id`; with an agent the watermark is overlaid on the cross-faded clips before the end card, the agent's card replaces Percho's, and narration uses the replicated voice on its one model.
+- `app.json` buildNumber 22 → 23 (version 1.1.2) for a dev client with expo-audio.
+**Verified**: web + mobile tsc, mobile 1051 tests, worker tests (spotlight 3), biome, `expo export --platform ios`, iOS usage descriptions read back from `expo config --type introspect`. Sample watermark and end card drawn from St. Ives' frames and looked at.
+**Not verified**: a real voice — Google needs a person's recording and consent, so the first real test is the owner's on the phone; a full agent assembly with the overlay (next: re-cut St. Ives with his card).
+
 ## 2026-11-29 02:30 UTC — phase439: Spotlight screens to the v6 design — four states, full names, the video on its page, the agent's photo and name option, a share link with the agent's card
 
 **Objective**: owner: 「上面的只是demo 按这个做到app里」 (`/demos/spotlight-screens-v6`), and on narration: 「一句一句自己念不好 agent提供声音 我们帮他自动生成」. Gemini API project confirmed Tier 1 by the owner. This step is the screens and the server; the agent's voice (Gemini voice replication, a native recorder → new dev client) and the watermark / agent end card in the render worker follow.

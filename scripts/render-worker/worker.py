@@ -60,6 +60,7 @@ from hero_prompt import choose_hero_prompt, fallback_hero, looks_aerial  # type:
 from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
 from film_timeline import played_timeline  # type: ignore  # noqa: E402
+import spotlight  # type: ignore  # noqa: E402
 
 
 def _now_iso() -> str:
@@ -515,14 +516,35 @@ def _speed_up(src: Path, tempo: float, dest: Path) -> bool:
 
 
 def render_narration(
-    narration: dict[str, Any], starts: list[float], workdir: Path, total: float
+    narration: dict[str, Any],
+    starts: list[float],
+    workdir: Path,
+    total: float,
+    replicated_voice: str | None = None,
 ) -> list[tuple[Path, float]]:
     """Synthesise each segment and place it. Overruns are resolved in
     `narration_timing.plan_narration_starts`, where the true durations are
     finally known — the plan can only estimate them.
+
+    `replicated_voice` (phase440): an agent's own voice for their Spotlight —
+    every line on the one model that speaks a replicated voice, no fallback
+    chain (another model would be a different narrator).
     """
-    voice = narration.get("voice") or "Kore"
+    voice = replicated_voice or narration.get("voice") or "Kore"
     made: list[dict[str, Any]] = []
+    if replicated_voice:
+        for seg in narration.get("segments") or []:
+            text = (seg.get("text") or "").strip()
+            idx = seg.get("startClip")
+            if not text or not isinstance(idx, int) or not (0 <= idx < len(starts)):
+                continue
+            wav = workdir / f"vo-{idx}.wav"
+            if spotlight.tts_replicated(text, replicated_voice, wav):
+                made.append({"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)})
+        made.sort(key=lambda m: m["start"])
+        kept, _shifted, _sped, _dropped = plan_narration_starts(made, total, _speed_up)
+        print(f"[narration] {len(kept)} line(s) in the agent's voice", flush=True)
+        return [(m["wav"], m["start"]) for m in kept]
     # One model voices the whole film. When the one in use runs out mid-film,
     # the film starts over on the next — two models reading alternate lines
     # would be two slightly different narrators.
@@ -2237,7 +2259,9 @@ def claim_assembly() -> dict[str, Any] | None:
         rows = sb_get(
             table,
             {
-                "select": f"id,{fk},run_id,ordered_clips,narration,bgm,status,place:{owner}(name)",
+                # `agent_film_id` (phase440) exists on community assemblies only.
+                "select": f"id,{fk},run_id,ordered_clips,narration,bgm,status,place:{owner}(name)"
+                + (",agent_film_id" if table == "tour_assemblies" else ""),
                 "status": "eq.pending",
                 "order": "created_at.asc",
                 "limit": "1",
@@ -2527,6 +2551,32 @@ def process_assembly(row: dict[str, Any]) -> None:
         total = crossfade_total(durs, xfade)
         end_card_s = 0.0
 
+        # AN AGENT'S SPOTLIGHT (phase440): their pill and "percho" over every
+        # clip — burned in, so it travels with a download — and their card at
+        # the end. Percho's own films have no agent_film_id and skip this.
+        agent = (
+            spotlight.load_agent(sb_get, row["agent_film_id"])
+            if row.get("agent_film_id")
+            else None
+        )
+        avatar = (
+            spotlight.fetch_avatar(agent.get("photo_url"), workdir / "avatar.img")
+            if agent
+            else None
+        )
+        wm_inputs: list[str] = []
+        if agent and agent["show_name"]:
+            wm_png = workdir / "watermark.png"
+            if spotlight.render_watermark(
+                agent, avatar, scale_to[0], scale_to[1], wm_png, _label_font()
+            ):
+                wm_idx = len(clip_paths)
+                wm_inputs = ["-loop", "1", "-t", f"{total:.2f}", "-i", str(wm_png)]
+                filters.append(f"[{wm_idx}:v]format=rgba[wm]")
+                filters.append(f"{prev}[wm]overlay=0:0:format=auto[wmd]")
+                prev = "[wmd]"
+                print(f"[assembly {assembly_id}] watermark for {agent['name']}", flush=True)
+
         # No place labels are drawn into the film any more (phase174) — the
         # phone draws them over the video instead. See the note above
         # `_label_font`.
@@ -2545,10 +2595,17 @@ def process_assembly(row: dict[str, Any]) -> None:
             check=False, timeout=60,
         )
         card_png = workdir / "end_card.png"
-        if community_name and _render_end_card(
-            community_name, hero, scale_to[0], scale_to[1], card_png
-        ):
-            card_idx = len(clip_paths)
+        card_made = (
+            spotlight.render_agent_end_card(
+                agent, community_name, avatar, hero, scale_to[0], scale_to[1], card_png,
+                _label_font(),
+            )
+            if agent and agent["show_name"]
+            else bool(community_name)
+            and _render_end_card(community_name, hero, scale_to[0], scale_to[1], card_png)
+        )
+        if card_made:
+            card_idx = len(clip_paths) + (1 if wm_inputs else 0)
             card_inputs = ["-loop", "1", "-t", f"{END_CARD_S:.2f}", "-i", str(card_png)]
             filters.append(
                 f"[{card_idx}:v]fps=30,scale={scale_to[0]}:{scale_to[1]},setsar=1,"
@@ -2567,6 +2624,7 @@ def process_assembly(row: dict[str, Any]) -> None:
         cmd = [
             "ffmpeg", "-y",
             *inputs,
+            *wm_inputs,
             *card_inputs,
             "-filter_complex", vf,
             "-c:v", "libx264", "-preset", "medium", "-crf", "20",
@@ -2611,7 +2669,11 @@ def process_assembly(row: dict[str, Any]) -> None:
         narration = row.get("narration") or {}
         if narration.get("segments"):
             placed = render_narration(
-                narration, clip_start_times(durs, xfade), workdir, total
+                narration,
+                clip_start_times(durs, xfade),
+                workdir,
+                total,
+                replicated_voice=(agent or {}).get("voice_id"),
             )
         if bgm or placed:
             print(
