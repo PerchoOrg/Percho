@@ -33,6 +33,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 19:28 UTC — phase464.1: a signed-in buyer's taste follows the account
+
+**Objective**: the rest of item 5 of 「要做2 and 5」, on the table phase464 added (`echo | pnpm db:push`: "Applying migration 20261129200000_buyer_tastes.sql... Finished supabase db push."; an anonymous read returns `[]`, an anonymous write `42501 new row violates row-level security policy`).
+**Actions** (`apps/mobile`):
+- `lib/feed/taste-merge.ts` (+tests): the taste kept — `signals`, `hiddenIds`, RECENT, the stated priorities; not `seenIds`, which is this phone's leafing. `readTaste` reads a row back defensively (wrong version or shape → nothing). `mergeTaste`: everything either side knows; on one place the newer verdict in RECENT wins (a heart an hour ago, a thumbs-down now → thumbs-down; hidden only if the newest verdict is not a heart); city tallies by the larger; a look by the stronger; an answer by the newer; this phone's stated priorities stand, else the account's.
+- `state/taste-sync.ts` (+tests): at sign-in, and on a signed-in cold start once the stores have read back, read the account's row — a blank phone takes it whole, a used one merges — and write the result up; then every change goes up 4 s after the last and at once when the app goes to the background; at sign-out the taste leaves the phone (signals cleared, priorities back to neutral), as Saved's list does. A failed read or write changes nothing locally. Loaded at the app root.
+- Web: the account-deletion route's note names `buyer_tastes` among what cascades with the user.
+**Verified**: mobile tsc; 1,091 tests (14 new); biome (pre-existing warning); `expo export --platform ios`.
+**Not verified**: on a device with two phones and one account.
+
+---
+
 ## 2026-11-29 19:25 UTC — phase464: `buyer_tastes` — the table a signed-in buyer's taste is kept in
 
 **Objective**: item 5 of 「要做2 and 5」: a buyer's taste follows their account. Merged alone, before any code reads it, so the table exists first (as phase340 did with `communities.profile`).

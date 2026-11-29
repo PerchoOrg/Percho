@@ -21,6 +21,8 @@ import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { initAuth } from "../state/auth";
+// Loaded for its subscriptions: a signed-in buyer's taste follows the account.
+import "../state/taste-sync";
 import { shouldAutoDrain, useEventQueue } from "../state/event-queue";
 // For its subscription: the Saved tab's rows are fetched as soon as the saved
 // list is known, not when the tab is first opened (phase465).
