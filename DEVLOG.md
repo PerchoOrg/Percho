@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 19:25 UTC — phase464: `buyer_tastes` — the table a signed-in buyer's taste is kept in
+
+**Objective**: item 5 of 「要做2 and 5」: a buyer's taste follows their account. Merged alone, before any code reads it, so the table exists first (as phase340 did with `communities.profile`).
+**Actions**: `supabase/migrations/20261129200000_buyer_tastes.sql` — one row per account (`user_id` → `auth.users`, cascade on delete), `state jsonb` capped at 256 KB, `updated_at`. RLS on; the four own-row policies (`user_id = auth.uid()`) for `authenticated`, and the grants. `database.types.ts` edited by hand for the table — `db:types` reads a local database this host does not run.
+**Decisions**: written by the phone with the anon key under RLS, as `saved_*` are — no API route, no service-role reader. It holds ids and weights, not who the buyer is.
+**Next steps**: `echo | pnpm db:push` from the reference worktree; then the sync (phase464.1).
+
+---
+
 ## 2026-11-29 19:24 UTC — phase463: "Because you liked Windward" on the cards a like brought
 
 **Objective**: Owner 2026-11-29, to my list of what would let a buyer feel the feed following them: 「要做2 and 5」. This is 2; 5 (taste kept with the account) is the next entry.

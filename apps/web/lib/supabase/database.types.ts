@@ -467,6 +467,24 @@ export type Database = {
           },
         ]
       }
+      buyer_tastes: {
+        Row: {
+          state: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          state: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          state?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       buyers: {
         Row: {
           avatar_url: string | null
