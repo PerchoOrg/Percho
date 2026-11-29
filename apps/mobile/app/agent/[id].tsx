@@ -55,6 +55,7 @@ import {
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { haptics } from "../../lib/haptics";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -337,54 +338,31 @@ export default function SpotlightScreen() {
 				<View style={styles.buttons}>
 					{state === "live" ? (
 						<>
-							<Pressable
-								style={[styles.btn, styles.btnMain]}
-								onPress={share}
-								accessibilityRole="button"
-							>
-								<Text style={styles.btnMainTxt}>Share</Text>
-							</Pressable>
-							<Pressable
-								style={[styles.btn, styles.btnGhost]}
+							<PageButton look="main" label="Share" onPress={share} />
+							<PageButton
+								look="caution"
+								label="Deactivate"
 								onPress={() => void switchTo(false)}
-								disabled={busy === "active"}
-								accessibilityRole="button"
-							>
-								<Text style={styles.btnGhostTxt}>Deactivate</Text>
-							</Pressable>
+								busy={busy === "active"}
+							/>
 						</>
 					) : null}
 					{state === "off" ? (
-						<Pressable
-							style={[styles.btn, styles.btnMain]}
+						<PageButton
+							look="go"
+							label="Activate"
 							onPress={() => void switchTo(true)}
-							disabled={busy === "active"}
-							accessibilityRole="button"
-						>
-							{busy === "active" ? (
-								<ActivityIndicator color={colors.onCard} />
-							) : (
-								<Text style={styles.btnMainTxt}>Activate</Text>
-							)}
-						</Pressable>
+							busy={busy === "active"}
+						/>
 					) : null}
 					{state === "needs_material" ? (
-						<Pressable
-							style={[
-								styles.btn,
-								styles.btnMain,
-								(film.missing !== null || busy === "make") && styles.btnOff,
-							]}
-							disabled={film.missing !== null || busy === "make"}
+						<PageButton
+							look="main"
+							label={SPOTLIGHT.ask}
 							onPress={make}
-							accessibilityRole="button"
-						>
-							{busy === "make" ? (
-								<ActivityIndicator color={colors.onCard} />
-							) : (
-								<Text style={styles.btnMainTxt}>{SPOTLIGHT.ask}</Text>
-							)}
-						</Pressable>
+							busy={busy === "make"}
+							disabled={film.missing !== null}
+						/>
 					) : null}
 				</View>
 
@@ -530,24 +508,14 @@ export default function SpotlightScreen() {
 				    button only when there is something new to put in it. */}
 				{film.film && film.remake ? (
 					film.remake.state === "available" ? (
-						<Pressable
-							style={[styles.btn, styles.btnMain, styles.remake]}
+						<PageButton
+							look="main"
+							label={SPOTLIGHT.remake}
+							sub={`${film.remake.newItems} new ${film.remake.newItems === 1 ? "photo" : "photos"}`}
 							onPress={() => void remake()}
-							disabled={busy === "remake"}
-							accessibilityRole="button"
-						>
-							{busy === "remake" ? (
-								<ActivityIndicator color={colors.onCard} />
-							) : (
-								<>
-									<Text style={styles.btnMainTxt}>{SPOTLIGHT.remake}</Text>
-									<Text style={styles.remakeSub}>
-										{film.remake.newItems} new{" "}
-										{film.remake.newItems === 1 ? "photo" : "photos"}
-									</Text>
-								</>
-							)}
-						</Pressable>
+							busy={busy === "remake"}
+							style={styles.remake}
+						/>
 					) : (
 						<View style={[styles.btn, styles.btnGhost, styles.remake]}>
 							<Text style={styles.remakeDone}>
@@ -559,16 +527,71 @@ export default function SpotlightScreen() {
 					)
 				) : null}
 
-				<Pressable
+				<PageButton
+					look="danger"
+					label="Delete spotlight"
 					onPress={confirmDelete}
 					style={styles.delete}
-					accessibilityRole="button"
-				>
-					<Text style={styles.deleteTxt}>Delete spotlight</Text>
-				</Pressable>
+				/>
 			</ScrollView>
 			<MediaViewer item={viewing} onClose={() => setViewing(null)} />
 		</View>
+	);
+}
+
+/**
+ * The page's own buttons (phase452–453). Each look says what it does
+ * (owner 2026-11-29: 「deactivate 黄色？ act绿色 delete红色实体？」): ink for
+ * the next step, amber to switch off, green to switch on, solid red to
+ * delete. Going down they shrink a little and dim, with a light tap
+ * (「点击button要有点效果」).
+ */
+const LOOKS = {
+	main: { bg: colors.cta, ink: colors.onCard },
+	caution: { bg: "#F2B33D", ink: colors.ink },
+	go: { bg: colors.pos, ink: colors.onCard },
+	danger: { bg: colors.neg, ink: colors.onCard },
+} as const;
+
+function PageButton(props: {
+	look: keyof typeof LOOKS;
+	label: string;
+	sub?: string;
+	onPress: () => void;
+	busy?: boolean;
+	disabled?: boolean;
+	style?: object;
+}) {
+	const look = LOOKS[props.look];
+	const off = props.disabled || props.busy;
+	return (
+		<Pressable
+			onPressIn={() => haptics.press()}
+			onPress={props.onPress}
+			disabled={off}
+			accessibilityRole="button"
+			accessibilityState={{ disabled: !!off, busy: !!props.busy }}
+			style={({ pressed }) => [
+				styles.btn,
+				{ backgroundColor: look.bg },
+				props.disabled && styles.btnOff,
+				pressed && styles.btnDown,
+				props.style,
+			]}
+		>
+			{props.busy ? (
+				<ActivityIndicator color={look.ink} />
+			) : (
+				<>
+					<Text style={[styles.btnTxt, { color: look.ink }]}>{props.label}</Text>
+					{props.sub ? (
+						<Text style={[styles.remakeSub, { color: look.ink }]}>
+							{props.sub}
+						</Text>
+					) : null}
+				</>
+			)}
+		</Pressable>
 	);
 }
 
@@ -586,8 +609,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 20,
 	},
 	barSide: { minWidth: 64 },
-	delete: { alignSelf: "center", marginTop: 28, paddingVertical: 10 },
-	deleteTxt: { ...textStyles.body, color: colors.neg },
+	delete: { flex: 0, marginTop: 28 },
 	barTitle: {
 		...textStyles.headline,
 		color: colors.ink,
@@ -631,11 +653,10 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	btnMain: { backgroundColor: colors.cta },
-	btnMainTxt: { ...textStyles.headline, color: colors.onCard },
 	btnGhost: { backgroundColor: colors.surface2 },
-	btnGhostTxt: { ...textStyles.headline, color: colors.ink },
 	btnOff: { opacity: 0.4 },
+	btnDown: { opacity: 0.82, transform: [{ scale: 0.97 }] },
+	btnTxt: { ...textStyles.headline },
 	head: {
 		...textStyles.caption,
 		color: colors.ink2,
