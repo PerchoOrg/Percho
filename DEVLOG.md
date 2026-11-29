@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 19:24 UTC — phase463: "Because you liked Windward" on the cards a like brought
+
+**Objective**: Owner 2026-11-29, to my list of what would let a buyer feel the feed following them: 「要做2 and 5」. This is 2; 5 (taste kept with the account) is the next entry.
+**Actions** (`apps/mobile`):
+- `lib/feed/because.ts`: the reason a card is in the deck, first that holds — a home in a hearted neighbourhood; a neighbourhood in a hearted city; a place in the same city as a hearted neighbourhood (newest); a place within 15% of a hearted one's price sharing its character; a place on the side of an answered place question ("Because you chose A quiet street", "Around your budget"). Nothing on any other card. Names come from RECENT, which keeps each heart with its title.
+- Shown in the card's small label above the name, in place of COMMUNITY / CITY — one line, shrinking to 0.8 before it would cut, no wider than 72% of the card (clear of the city card's rail). A home keeps its neighbourhood's name unless the reason is that neighbourhood. Never on a place's own page.
+**Decisions**: I had offered "after the place line above the card". It went on the card instead: the place line drops its second half whole when it does not fit, so on a long name the reason would vanish — the one thing the line is for.
+**Live pool dry run**: after a heart on Windward, 6 of the next 12 place cards carry "Because you liked Windward" (Alpharetta's film, Ashley Crossing, White Columns by city; Windermere, Hedgerows, Wild Timber by price and character); the explore and near cards carry nothing.
+**Verified**: mobile tsc; 1,077 tests (9 new); biome (pre-existing warning); `expo export --platform ios`.
+**Not verified**: on a device — the label's fit on a long name ("BECAUSE YOU LIKED ST. IVES COUNTRY CLUB").
+
+---
+
 ## 2026-11-29 18:50 UTC — phase458: voice recordings travel as files; the Spotlight page says whether the voice exists
 
 **Objective**: owner on dev client 23: 「声音已经录了 录完之后它重启动了app然后我没法看到状态」.
