@@ -59,6 +59,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { AlsoLike } from "../../components/community/AlsoLike";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
 import { NearbyChart } from "../../components/community/NearbyChart";
@@ -374,6 +375,9 @@ export default function CommunityWhyScreen() {
 							</View>
 						</>
 					)}
+
+					{/* The three filmed neighbourhoods most like this one (phase469). */}
+					<AlsoLike hereId={data.id} herePoint={data.center} />
 
 					{/* Reviews, always at the foot, so the door to write one is always
 					    visible — an empty section beats a generated one (phase E). */}
