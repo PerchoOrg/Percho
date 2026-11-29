@@ -123,6 +123,7 @@ export function initialVerdict(p: {
   enhanced_status?: string | null;
   enhanced_meta?: { width?: number; height?: number } | null;
   storage_path?: string | null;
+  source?: string | null;
 }): { ok: true } | { ok: false; reason: string } {
   const tags = (p.ai_tags ?? {}) as {
     description?: string;
@@ -133,10 +134,18 @@ export function initialVerdict(p: {
   if (isReligiousPhoto({ description: tags.description, tags: tags.tags })) {
     return { ok: false, reason: RELIGIOUS_PHOTO_DROP_REASON };
   }
-  if (tags.usable === false) return { ok: false, reason: 'tagger-unusable' };
+  // An agent's own Spotlight photo is used unless something is seriously
+  // wrong with it (owner 2026-11-29: 「用户自上传的除非严重有问题都用 然后我们
+  // 后台帮他补完整个视频」) — the tagger refused two pool photos for children
+  // in the frame and the editorial pass a clubhouse interior, and he wanted all
+  // three. The serious problems stay: religious content above, a missing file
+  // below. Our own taste — interiors, listing-style shots, the tagger's
+  // "unusable" — is not applied to what the agent chose to show.
+  const agentOwn = p.source === 'agent_upload';
+  if (tags.usable === false && !agentOwn) return { ok: false, reason: 'tagger-unusable' };
   // Defaults to 'none' when the tagger did not say, so photos tagged before
   // `residential_scope` existed keep whatever verdict they already had.
-  if (LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
+  if (!agentOwn && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
     return { ok: false, reason: LISTING_PHOTO_DROP_REASON };
   }
   const enhanced = p.enhanced_status === 'approved' ? p.enhanced_meta : null;
@@ -399,7 +408,11 @@ export async function computeFinalShots(
     // 应该以实际情况为准 该放什么就放什么 互相独立"). phase366.1 ranked frames
     // already in another live film behind fresh ones; that is withdrawn.
     const ownerApproved = (r: (typeof ranked)[number]) =>
-      !!r.reviewed_by && r.status === 'approved';
+      (!!r.reviewed_by && r.status === 'approved') ||
+      // An agent's Spotlight photos are all used (owner 2026-11-29: 「都用」) —
+      // like his own approvals, the per-place and per-amenity caps do not
+      // apply; only a rejection takes one out.
+      (r.source === 'agent_upload' && r.status !== 'rejected');
     const handPicked = (r: (typeof ranked)[number]) =>
       ownerApproved(r) || (r.source === 'community_site' && r.status !== 'rejected');
     const groupAmenity = amenityOfKey(groupKey);
