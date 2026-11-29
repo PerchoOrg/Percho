@@ -67,6 +67,20 @@ rotation, not on the way in.
 **Objective**: owner, on a draft's screenshots: 「很多废话 say at least 5 photos are required to create a spotlight / Remove that by continuing... / A change show that...」.
 **Actions**: `lib/agent-films/rules.ts` `missing` — "At least 5 photos are required to create a spotlight" instead of "Add N more photos or videos" (tests updated; the app's `problem` passes it through). `app/agent/[id].tsx` — the panel's second line only for In production / Needs changes (gone: "At least 5 photos or videos, one from inside the neighborhood." and "Tap Make spotlight."); "A change shows the next time we make your spotlight." and the CONSENT line removed from the page. The CONSENT line still shows once, on the Where step of a new Spotlight, where material is first sent.
 
+## 2026-11-29 10:55 UTC — phase460: the server ranks the whole catalogue — tested on 10,000 synthetic homes
+
+**Objective**: step 3 of the owner's 2026-11-29 ask: 「服务器端也要做 假设你有一些测试数据 不要被block 我们的目的是fmls接入后无缝衔接」.
+**Actions**:
+- `POST /api/mobile/feed/ranked` (`app/api/mobile/feed/ranked/route.ts`): body = the buyer's `Profile` + what they have seen and hidden (`lib/zod/feed-ranked.ts`, every list and map bounded); answer = the next `limit` of each kind — neighbourhoods, city films, homes — chosen from EVERYTHING by `rankCatalogue`, in the deck's own order (fit / near / explore, or the opening hand), with `pool` shaped as `GET /api/mobile/feed`'s so the phone parses it with the same code. Stateless, `no-store`, nothing about the buyer kept.
+- `lib/feed/ranked/catalogue.ts`: the catalogue is read THROUGH the pool endpoint, in process — the same DTOs, films and §0.2 stage gate, so the two cannot drift; homes page by page to the end (cap 250 pages = 10,000); held 5 min per instance.
+- `lib/feed/ranked/synthetic-homes.ts`: deterministic made-up homes on the real neighbourhoods and cities, shaped exactly as `PoolListingDTO` (price, beds, sqft, year, the neighbourhood's slug, its still as the picture), every one "Test home N" and described as not real. Used only when a request names `fixture: "synthetic"` — the app never does. No real home is read in that mode.
+- `@percho/shared/recommend`: `rankCatalogue`; rows → items (`communityItem`, `cityItem`, `homeItem`) moved here so server and phone read a card the same way. Two changes from ranking 10,000: inside a "near" band the nearer now scores up to a tenth more (`NEAR_SLOPE`) — a flat band made dozens of ties and a tie fell to catalogue order, so the last home lost every one; and a home's beds-and-size fit is its own half of the character part — the liked neighbourhood's character filled the part alone and the shape changed nothing.
+**Tests** (`lib/feed/ranked/rank.test.ts`, `app/api/mobile/feed/ranked/route.test.ts`; today's 21 neighbourhoods + 8 city films + 10,000 synthetic homes): a page ranks in well under 400 ms; a new buyer opens on homes from ≥6 cities, not the first rows; a liked neighbourhood fills ≥5 of 12 while ≥3 still come from elsewhere; **the best fit appended as the 10,001st home is dealt in the first three**; seen, hidden and turned-down never come back; paging by what was seen walks every home of a 300-home catalogue; a budget answer puts ≥6 of 12 near the figure; the endpoint refuses bad JSON and an oversized profile, sends no homes when `listings: false`, returns cards in the order it ranked them.
+**Verified**: web tsc, 1,493 web tests (the one failure is the dev log's old order complaint at phase435/436), `next build`; mobile 1,065 tests.
+**Decisions**: not a separate catalogue table yet — the pool endpoint already builds every card, and at 10,000 homes the in-process read is cached. When FMLS lands with more, the cap and the cache are the two numbers to revisit (`catalogue.ts`).
+
+---
+
 ## 2026-11-29 10:50 UTC — phase449: a new place takes the county's plat outline by itself
 
 **Objective**: owner: 「这一步也要自动做」 — replace an agent's circle with the county's real subdivision outline without anyone running it.

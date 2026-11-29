@@ -68,6 +68,8 @@ const NEIGHBOUR_SHARE = 0.4;
 const PRICE_NEAR = 0.15;
 const PRICE_FAR = 0.75;
 const PRICE_FLOOR = -0.6;
+/** How much less the edge of a "near" band scores than its centre. */
+const NEAR_SLOPE = 0.1;
 /** Two likes' worth of evidence before the price part speaks at full voice. */
 const PRICE_CONFIDENCE = 2;
 const TAG_CAP = 2;
@@ -187,6 +189,100 @@ export function placeTags(place: {
 		tags.add("dining");
 	}
 	return [...tags];
+}
+
+// ─── Rows → items ────────────────────────────────────────────────────────────
+//
+// The server's pool rows and the phone's cards carry these fields under the
+// same names (`apps/mobile/lib/feed/pool-dto.ts` parses one into the other),
+// so one reading serves both.
+
+/** What a neighbourhood row or card carries that the score reads. */
+export interface PlaceRow {
+  id: string;
+  name: string;
+  geoUnitId?: string | undefined;
+  lat?: number | undefined;
+  lng?: number | undefined;
+  dims?: readonly string[] | undefined;
+  glance?: { cells: readonly Pick<GlanceCell, 'value' | 'label' | 'topic'>[] } | undefined;
+  tourSegments?: readonly { name: string }[] | undefined;
+  signals?: readonly { label: string }[] | undefined;
+}
+
+export function communityItem(row: PlaceRow): ItemFeatures {
+  const { newBuild, ...figures } = glanceFigures(row.glance?.cells ?? []);
+  return {
+    id: row.id,
+    kind: 'community',
+    ...(row.geoUnitId ? { unitId: row.geoUnitId } : {}),
+    ...(row.lat !== undefined && row.lng !== undefined ? { point: { lat: row.lat, lng: row.lng } } : {}),
+    ...figures,
+    tags: placeTags({
+      name: row.name,
+      ...(row.dims ? { dims: row.dims } : {}),
+      segmentNames: (row.tourSegments ?? []).map((s) => s.name),
+      chips: (row.signals ?? []).map((s) => s.label),
+      newBuild,
+    }),
+  };
+}
+
+/** What a city row or card carries that the score reads. */
+export interface CityRow {
+  id: string;
+  centroid: { lat: number; lng: number };
+  glance?: { cells: readonly Pick<GlanceCell, 'value' | 'label' | 'topic'>[] } | undefined;
+}
+
+export function cityItem(row: CityRow): ItemFeatures {
+  const { newBuild: _unused, ...figures } = glanceFigures(row.glance?.cells ?? []);
+  return { id: `area-${row.id}`, kind: 'area', unitId: row.id, point: row.centroid, ...figures, tags: [] };
+}
+
+export function cityUnitOf(row: CityRow): CityUnit {
+  const m = cityItem(row).minutes;
+  return { id: row.id, centroid: row.centroid, ...(m !== undefined ? { minutes: m } : {}) };
+}
+
+/** What a home row or card carries that the score reads. */
+export interface HomeRow {
+  id: string;
+  geoUnitId?: string | undefined;
+  lat?: number | undefined;
+  lng?: number | undefined;
+  price?: number | undefined;
+  beds?: number | undefined;
+  sqft?: number | undefined;
+  yearBuilt?: number | undefined;
+  /** The wire carries the neighbourhood's slug here. */
+  communityId?: string | undefined;
+}
+
+/**
+ * A home: its own price, beds, size and year; its neighbourhood's grade,
+ * minutes and character when the neighbourhood is in hand (`community`, with
+ * its id — the buyer's likes are by id, the wire's join is by slug).
+ */
+export function homeItem(row: HomeRow, community?: ItemFeatures): ItemFeatures {
+  return {
+    id: row.id,
+    kind: 'home',
+    ...(row.geoUnitId ? { unitId: row.geoUnitId } : community?.unitId ? { unitId: community.unitId } : {}),
+    ...(row.lat !== undefined && row.lng !== undefined
+      ? { point: { lat: row.lat, lng: row.lng } }
+      : community?.point
+        ? { point: community.point }
+        : {}),
+    ...(row.price !== undefined ? { price: row.price } : {}),
+    ...(community?.grade !== undefined ? { grade: community.grade } : {}),
+    ...(community?.minutes !== undefined ? { minutes: community.minutes } : {}),
+    tags: community?.tags.filter((t) => t !== 'new_build') ?? [],
+    ...(community ? { communityId: community.id } : row.communityId ? { communityId: row.communityId } : {}),
+    ...(row.beds !== undefined ? { beds: row.beds } : {}),
+    ...(row.sqft !== undefined ? { sqft: row.sqft } : {}),
+    ...(row.yearBuilt !== undefined ? { yearBuilt: row.yearBuilt } : {}),
+  };
 }
 
 // ─── Questions' matchers ─────────────────────────────────────────────────────
@@ -486,13 +582,18 @@ function pricePart(f: ItemFeatures, ctx: ScoreContext): number {
 	const liked = ctx.taste.price;
 	if (liked === undefined) return 0;
 	const gap = Math.abs(Math.log(f.price) - liked.centre);
+	// Inside the band the nearer still scores a little more: among 10,000 homes
+	// dozens fall inside it, and a flat 1 left the order of a tie to the
+	// catalogue's own order — the last home lost every tie (phase460).
 	const fit =
 		gap <= PRICE_NEAR
-			? 1
+			? 1 - NEAR_SLOPE * (gap / PRICE_NEAR)
 			: gap >= PRICE_FAR
 				? PRICE_FLOOR
 				: 1 -
-					((gap - PRICE_NEAR) / (PRICE_FAR - PRICE_NEAR)) * (1 - PRICE_FLOOR);
+					NEAR_SLOPE -
+					((gap - PRICE_NEAR) / (PRICE_FAR - PRICE_NEAR)) *
+						(1 - NEAR_SLOPE - PRICE_FLOOR);
 	return fit * Math.min(1, liked.weight / PRICE_CONFIDENCE);
 }
 
@@ -523,21 +624,28 @@ function tagsPart(f: ItemFeatures, ctx: ScoreContext): number {
 		sum += clamp(ctx.taste.tags[tag] ?? 0, -TAG_CAP, TAG_CAP) / TAG_CAP;
 		n += 1;
 	}
-	// A home is also like the homes liked, or not: its beds and its size.
-	const home = ctx.taste.home;
-	if (f.kind === "home" && home !== undefined) {
-		if (home.beds !== undefined && f.beds !== undefined) {
-			sum += Math.abs(f.beds - home.beds) <= 1 ? 1 : -0.5;
-			n += 1;
-		}
-		if (home.sqft !== undefined && f.sqft !== undefined) {
-			sum +=
-				Math.abs(Math.log(f.sqft / home.sqft)) <= HOME_SQFT_SPAN ? 1 : -0.5;
-			n += 1;
-		}
-	}
 	// √n, so an item with five tags is not five times the match of one with one.
-	return n === 0 ? 0 : clamp(sum / Math.sqrt(n), -1, 1);
+	const character = n === 0 ? 0 : clamp(sum / Math.sqrt(n), -1, 1);
+
+	// A home is also like the homes liked, or not: its beds and its size. Kept
+	// as its own half rather than added to the tags — the character of a liked
+	// neighbourhood fills the part on its own, and a shape added to it would
+	// change nothing (phase460).
+	const home = ctx.taste.home;
+	if (f.kind !== "home" || home === undefined) return character;
+	let fit = 0;
+	let k = 0;
+	if (home.beds !== undefined && f.beds !== undefined) {
+		const off = Math.abs(f.beds - home.beds);
+		fit += off <= 1 ? 1 - NEAR_SLOPE * off : -0.5;
+		k += 1;
+	}
+	if (home.sqft !== undefined && f.sqft !== undefined) {
+		const off = Math.abs(Math.log(f.sqft / home.sqft));
+		fit += off <= HOME_SQFT_SPAN ? 1 - NEAR_SLOPE * (off / HOME_SQFT_SPAN) : -0.5;
+		k += 1;
+	}
+	return k === 0 ? character : (character + fit / k) / 2;
 }
 
 /** Whether an item falls on one side of a place question. */
@@ -862,4 +970,60 @@ export function explainScore(name: string, score: ItemScore): string {
 				`${k} ${score.parts[k] > 0 ? "+" : ""}${score.parts[k].toFixed(0)}`,
 		);
 	return `${score.total.toFixed(0).padStart(3)}  ${name}${parts.length > 0 ? `  (${parts.join(", ")})` : ""}`;
+}
+
+// ─── A page of the whole catalogue ───────────────────────────────────────────
+
+export interface RankRequest {
+  profile: Profile;
+  /** Items the buyer has been shown: never dealt again here, but counted for explore. */
+  seen: readonly string[];
+  /** Items the buyer turned down for good. */
+  hidden: readonly string[];
+  /** How many of each kind to return. */
+  limit: number;
+  /** Which kinds to rank. Absent → all. */
+  kinds?: readonly ItemKind[];
+}
+
+/**
+ * The next items to deal from a whole catalogue, per kind, best first in the
+ * deck's own order — seven that fit, three near, two to explore — or the
+ * opening hand for a buyer who has shown nothing.
+ *
+ * This is what lets the 10,000th home be dealt: every page is chosen from
+ * everything, not read off a fixed list (`docs/design/recommendation.md` §9).
+ * Nothing seen or hidden is returned; a neighbourhood turned down is not
+ * dealt, and its homes sink (`level`).
+ */
+export function rankCatalogue(
+  items: readonly ItemFeatures[],
+  cities: readonly CityUnit[],
+  request: RankRequest,
+): Record<ItemKind, string[]> {
+  const ctx = scoreContext(request.profile, items, cities);
+  const seen = new Set(request.seen);
+  const hidden = new Set(request.hidden);
+  const down = new Set(request.profile.downPlaces);
+  const knows = knowsBuyer(request.profile);
+  const out: Record<ItemKind, string[]> = { community: [], area: [], home: [] };
+  for (const kind of request.kinds ?? (['community', 'area', 'home'] as const)) {
+    const ranked: Ranked<ItemFeatures>[] = [];
+    for (const f of items) {
+      if (f.kind !== kind || hidden.has(f.id) || down.has(f.id)) continue;
+      ranked.push({ item: f, features: f, total: scoreItem(f, ctx).total });
+    }
+    ranked.sort((a, b) => b.total - a.total);
+    const order = knows
+      ? interleave(ranked, ctx, seen, request.limit + seen.size)
+      : spread(
+          ranked.filter((r) => !seen.has(r.features.id)),
+          request.limit,
+        );
+    out[kind] = order
+      .filter((f) => !seen.has(f.id))
+      .slice(0, request.limit)
+      .map((f) => f.id);
+  }
+  return out;
 }

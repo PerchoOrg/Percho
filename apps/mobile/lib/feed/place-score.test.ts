@@ -255,7 +255,8 @@ describe("scorePlace", () => {
 		expect(far.parts.price).toBeLessThan(far.parts.place);
 		// Another city, the liked price, the liked character.
 		const twin = total(hedgerows, s);
-		expect(twin.parts.price).toBeCloseTo(SCORE_WEIGHTS.price);
+		// Inside the near band: within a tenth of the whole part.
+		expect(twin.parts.price).toBeGreaterThan(SCORE_WEIGHTS.price * 0.9);
 		expect(twin.parts.tags).toBeGreaterThan(0);
 		// Neither.
 		expect(total(arbors, s).total).toBeLessThan(twin.total);
