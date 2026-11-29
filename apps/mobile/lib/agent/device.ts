@@ -98,6 +98,76 @@ export async function pickMaterial(limit: number): Promise<Picked> {
 }
 
 /**
+ * One photo or video from the camera, placed where the phone is (phase454;
+ * owner 2026-11-29: 「new spotlight默认是选择已有的？要支持拍摄」).
+ *
+ * The camera writes no GPS into what it hands back, so the phone's own
+ * position stands in — asked for while the camera is open, so it is ready
+ * when the shot is. Location refused or unknown: the item is unlocated and
+ * the Where step asks for the name, as for any unlocated photo.
+ *
+ * Needs the camera's usage text and expo-location, both new in 1.1.2 (23).
+ * A build without them would crash on opening the camera, so the location
+ * module doubles as the test: no module → `unavailable`, and the screen says
+ * to update.
+ */
+export async function takeMaterial(): Promise<Picked> {
+	let picker: typeof import("expo-image-picker");
+	let location: typeof import("expo-location");
+	try {
+		picker = await import("expo-image-picker");
+		location = await import("expo-location");
+		await location.getForegroundPermissionsAsync();
+	} catch {
+		return { kind: "unavailable" };
+	}
+
+	const cam = await picker.requestCameraPermissionsAsync().catch(() => null);
+	if (!cam?.granted) return { kind: "cancelled" };
+
+	const here = location
+		.requestForegroundPermissionsAsync()
+		.then((p) =>
+			p.granted
+				? location.getCurrentPositionAsync({
+						accuracy: location.Accuracy.Balanced,
+					})
+				: null,
+		)
+		.catch(() => null);
+
+	const res = await picker.launchCameraAsync({
+		mediaTypes: ["images", "videos"],
+		videoMaxDuration: 300,
+		quality: 0.9,
+	});
+	if (res.canceled) return { kind: "cancelled" };
+
+	const pos = await here;
+	const taken: Taken = {
+		lat: pos?.coords.latitude ?? null,
+		lng: pos?.coords.longitude ?? null,
+		at: new Date().toISOString(),
+	};
+	const fs = await import("expo-file-system/legacy");
+	const items: { uri: string; item: NewMedia }[] = [];
+	const refused: string[] = [];
+	for (const a of res.assets) {
+		// A capture can come back without its size; the file knows.
+		const size =
+			a.fileSize ??
+			(await fs
+				.getInfoAsync(a.uri)
+				.then((i) => (i.exists ? i.size : 0))
+				.catch(() => 0));
+		const s: Shaped = shape({ ...(a as PickedAsset), fileSize: size }, taken);
+		if (s.ok) items.push({ uri: s.uri, item: s.item });
+		else refused.push(s.reason);
+	}
+	return { kind: "picked", items, refused };
+}
+
+/**
  * Send each file where the server said, one at a time (a phone on a cell
  * network does worse with several large uploads at once). Returns the ids
  * that arrived; `onProgress` counts files, not bytes.

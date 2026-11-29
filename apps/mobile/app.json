@@ -39,14 +39,14 @@
         "expo-image-picker",
         {
           "photosPermission": "Percho opens your photos when you choose material for a Neighborhood Spotlight.",
-          "cameraPermission": false,
-          "microphonePermission": "Percho records your voice once, so your Neighborhood Spotlights can be narrated in it."
+          "cameraPermission": "Percho opens the camera when you take photos or video for a Neighborhood Spotlight.",
+          "microphonePermission": "Percho uses the microphone when you record video for a Spotlight, or your voice for its narration."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Percho records your voice once, so your Neighborhood Spotlights can be narrated in it."
+          "microphonePermission": "Percho uses the microphone when you record video for a Spotlight, or your voice for its narration."
         }
       ],
       [
@@ -66,7 +66,13 @@
         }
       ],
       "expo-font",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Percho reads where you are when you take photos for a Spotlight, to know which neighborhood it is."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

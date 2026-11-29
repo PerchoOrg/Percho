@@ -4,9 +4,12 @@
  *
  * Material first, place second (owner 2026-11-28: 「如何快速定义并且上传一个
  * 社区 而不是找现有的社区」):
- *   1. Pick — "New spotlight" opens the phone's own library at once, photos
- *      and videos together (phase434; until then a page with a rights box
- *      came first and the owner read it as being asked twice).
+ *   1. Pick — two ways in (phase454; owner 2026-11-29: 「new spotlight默认是
+ *      选择已有的？要支持拍摄」): take photos and video with the camera, one
+ *      after another, or choose from the library, photos and videos together.
+ *      The library opened at once from phase434 to phase453 (a page with a
+ *      rights box before it read as being asked twice); with two sources there
+ *      is a choice to make, so it is these two tiles and nothing else.
  *   2. Where is this? — read from where the picked items were taken; one tap
  *      confirms. Otherwise type a name and pick a suggestion, or add the place
  *      as new with a pin. Photos with no location, or no photo-library access
@@ -43,9 +46,16 @@ import {
 	placeFromPoints,
 	problem,
 } from "../../lib/agent/api";
-import { type Picked, pickMaterial, uploadAll } from "../../lib/agent/device";
+import {
+	type Picked,
+	pickMaterial,
+	takeMaterial,
+	uploadAll,
+} from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
+import { haptics } from "../../lib/haptics";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
+import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
@@ -70,30 +80,36 @@ export default function NewSpotlight() {
 	const [busy, setBusy] = useState(false);
 	const [sent, setSent] = useState(0);
 
-	const pick = async () => {
+	/** What a pick or a shot brought back, added to what is there. */
+	const took = (r: Picked): Material | null => {
 		setError(null);
 		setNote(null);
-		const r: Picked = await pickMaterial(MAX_ITEMS);
 		if (r.kind === "unavailable") {
 			setError(
-				"This version of Percho can’t open your photos yet. Update the app from TestFlight or the App Store.",
+				"This version of Percho can’t do that yet. Update the app from TestFlight or the App Store.",
 			);
-			return;
+			return null;
 		}
-		// "New spotlight" IS the pick (owner, 2026-11-29: 「进入以后又让我选择照片」):
-		// backing out of the library backs out of the whole thing.
-		if (r.kind === "cancelled") {
-			router.back();
-			return;
-		}
+		if (r.kind === "cancelled") return null;
 		if (r.refused.length > 0) {
 			setNote(
 				`${r.refused.length} not added: ${[...new Set(r.refused)].join("; ")}.`,
 			);
 		}
-		if (r.items.length === 0) return;
-		setMaterial(r.items);
-		setStep("where");
+		const all = [...material, ...r.items].slice(0, MAX_ITEMS);
+		setMaterial(all);
+		return all;
+	};
+
+	// The library is a batch: once chosen, on to where it is.
+	const pick = async () => {
+		const all = took(await pickMaterial(MAX_ITEMS - material.length));
+		if (all && all.length > 0) setStep("where");
+	};
+
+	// The camera is one shot at a time: back here to take another or go on.
+	const shoot = async () => {
+		took(await takeMaterial());
 	};
 
 	const send = async (filmId: string, items: Material) => {
@@ -126,15 +142,6 @@ export default function NewSpotlight() {
 			},
 		});
 	};
-
-	// Open the library at once; the screen behind it only shows if something
-	// goes wrong (no permission, an old build).
-	const opened = useRef(false);
-	useEffect(() => {
-		if (opened.current) return;
-		opened.current = true;
-		void pick();
-	});
 
 	const startFilm = async (
 		body:
@@ -174,20 +181,51 @@ export default function NewSpotlight() {
 						{ paddingBottom: insets.bottom + 24 },
 					]}
 				>
-					{error ? null : (
-						<View style={styles.opening}>
-							<ActivityIndicator color={colors.ink} />
-							<Text style={styles.sendingSub}>Opening your photos…</Text>
-						</View>
-					)}
-					{error ? (
+					<View style={styles.sources}>
 						<Pressable
-							style={styles.cta}
-							onPress={pick}
+							onPress={() => void shoot()}
+							onPressIn={() => haptics.press()}
 							accessibilityRole="button"
+							style={({ pressed }) => [
+								styles.source,
+								styles.sourceMain,
+								pressed && styles.sourceDown,
+							]}
 						>
-							<Text style={styles.ctaTxt}>Choose from your photos</Text>
+							<RedlineIcon name="camera" size={30} color={colors.onCard} />
+							<Text style={styles.sourceMainTxt}>
+								{material.length > 0 ? "Take another" : "Take photos or video"}
+							</Text>
 						</Pressable>
+						<Pressable
+							onPress={() => void pick()}
+							onPressIn={() => haptics.press()}
+							accessibilityRole="button"
+							style={({ pressed }) => [styles.source, pressed && styles.sourceDown]}
+						>
+							<Text style={styles.sourceTxt}>Choose from your photos</Text>
+						</Pressable>
+					</View>
+					{material.length > 0 ? (
+						<>
+							<ScrollView
+								horizontal
+								style={styles.strip}
+								showsHorizontalScrollIndicator={false}
+							>
+								{material.map((m) => (
+									<Image key={m.uri} source={{ uri: m.uri }} style={styles.thumb} />
+								))}
+							</ScrollView>
+							<Pressable
+								style={({ pressed }) => [styles.cta, styles.next, pressed && styles.sourceDown]}
+								onPressIn={() => haptics.press()}
+								onPress={() => setStep("where")}
+								accessibilityRole="button"
+							>
+								<Text style={styles.ctaTxt}>Next · {material.length}</Text>
+							</Pressable>
+						</>
 					) : null}
 					{note ? <Text style={styles.note}>{note}</Text> : null}
 					{error ? <Text style={styles.error}>{error}</Text> : null}
@@ -604,6 +642,20 @@ const styles = StyleSheet.create({
 	sizeTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
 	sizeTxtOn: { color: colors.onCard },
 	strip: { marginTop: 22 },
+	sources: { gap: 12, marginTop: 24 },
+	source: {
+		minHeight: 64,
+		borderRadius: radii.tile,
+		alignItems: "center",
+		justifyContent: "center",
+		backgroundColor: colors.surface2,
+		paddingHorizontal: 16,
+	},
+	sourceMain: { minHeight: 140, backgroundColor: colors.cta, gap: 10 },
+	sourceDown: { opacity: 0.82, transform: [{ scale: 0.98 }] },
+	sourceMainTxt: { ...textStyles.headline, color: colors.onCard },
+	sourceTxt: { ...textStyles.headline, color: colors.ink },
+	next: { marginTop: 18 },
 	thumb: {
 		width: 64,
 		height: 86,
@@ -619,7 +671,6 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	sendingTxt: { ...textStyles.headline, color: colors.ink },
-	opening: { alignItems: "center", gap: 10, marginTop: 120 },
 	consent: {
 		...textStyles.footnote,
 		fontSize: 12,

@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 12:50 UTC — phase454: Spotlight material from the camera — needs the next build
+
+**Objective**: owner: 「new spotlight默认是选择已有的？要支持拍摄」.
+**Actions**: `lib/agent/device.ts` `takeMaterial()` — `launchCameraAsync` (photos and video, ≤ 5 min), placed by the phone's position (`expo-location`, Balanced, asked while the camera is open): the camera writes no GPS into what it returns. Refused or unknown → unlocated, and the Where step asks for the name. `app/agent/new.tsx` — the library no longer opens by itself: two tiles, **Take photos or video** (ink, camera glyph) and **Choose from your photos**; a shot returns here ("Take another", the strip, **Next · N**), a library pick goes straight on to Where. `app/agent/[id].tsx` — tapping ＋ opens it into two tiles in place, Camera and Photos. `app.json`: image-picker `cameraPermission` text (was `false`), one microphone text for video and voice on both plugins, `expo-location` plugin with a when-in-use text; `expo-location@~57.0.24` added.
+**Issues**: camera and location are native — dev client 22 has neither, and opening the camera without its usage text would kill the app. `takeMaterial` imports `expo-location` first and asks its permission state; no native module → `unavailable` → "This version can't do that yet. Update the app…". So on 22 the library works and the camera tile says to update. Both land in 1.1.2 (23) with expo-audio — still waiting on the EAS quota (resets 2026-12-01) or the owner's go for Starter.
+
 ## 2026-11-29 12:20 UTC — phase453: the Spotlight page's buttons say what they do in colour, and go down when pressed
 
 **Objective**: owner: 「deactivate 黄色？ act绿色 delete红色实体？点击button要有点效果」.
