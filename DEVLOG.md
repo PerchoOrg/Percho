@@ -23,6 +23,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 00:30 UTC — phase436: St. Ives again — all of the agent's photos, and the card and Explore page to the standard of the other twenty
+
+**Objective**: owner on the phase435 cut: 「那几张游泳的可以用 会所室内的也用 用户自上传的除非严重有问题都用 然后我们后台帮他补完整个视频」; the card read "Duluth home" at $430K (「看着很强豪华只有43万？」); Explore had no Safety and one link (「resources链接也没有不全无只有一个nextdoor」); 「重新来」.
+**Actions**:
+- **Rule in code** (phase436, main `20e5d9c1`): `initialVerdict` does not apply the tagger's "unusable" or the listing-scope rule to `agent_upload` photos (religious content and a missing file still refuse; 3 tests); the filter step selects `source`; plan treats every non-rejected agent photo like an owner approval — kept past the per-place and per-amenity caps. His three photos (two pool shots the tagger refused for children, the clubhouse lounge I rejected) back to `pending`.
+- **St. Ives to standard** (phase436.1, main `8c5c3d67`): `communities.city` Duluth → **Johns Creek** (its address; the Nextdoor row had the neighbouring city). `community:values` → 656 homes, Fulton 2023 median $845,400 → **$1.4M est.**; `community:highway` → **16 min to GA-400** (8.2 mi); `community:safety` → Northside Hospital Duluth 2.1 mi, Fire Station #61 0.6 mi, flood zone X; `community:profile st-ives --apply` → estimate, highway, safety and **19 links** in five groups (Community, Homes, Schools, Safety, City). Data files commit only St. Ives' entries.
+- **Bug found**: `fetchCommunityDetail` read the community row through Next's fetch cache (`createAnonClient`), pinning it to its first read — the API kept "Duluth" after the city was corrected while the profile (read uncached) had moved. Now `createUncachedAnonClient`; the API reads Johns Creek.
+- **Re-cut**: plan → 32 shots, the first ten all his (gatehouse, entrance sign, clubhouse lounge, two pool shots on Ken Burns — people, so no DepthFlow — fairway, aerial, clubhouse at dusk, two terraces), then the same surroundings; generate + assemble → **assembly `c689500b`, stream `2f128f94…`, 77 s**, audio present. `/api/mobile/community/st-ives` now: Johns Creek, GA · $1.4M est. home value · A+ · 16 min to GA-400, and this film.
+**Learnings**: a first film needs the full checklist (city, values, highway, safety, profile) before it is shown — the batch of 20 had it run, this one did not. Saved as a memory checklist.
+**Still open**: `agent_films` `23116ba5` is `submitted` until the owner approves this cut; the hold that keeps an agent film off the app until approval is not built.
+
 ## 2026-11-29 02:10 UTC — phase435: the first film from a Neighborhood Spotlight — St. Ives Country Club, from the owner's test upload
 
 **Objective**: owner: 「直接用这个 不要删」 — make a film from his submitted St. Ives Spotlight (`agent_films` `23116ba5`, 10 photos, all located inside) rather than delete it. This is the operator side of a Spotlight, done by hand for the first one.
