@@ -5,10 +5,14 @@
  * city, no reason). Each opens its own Explore page.
  *
  * The same white card as the page's others, without a › — there is nothing
- * behind it to open. Nothing at all while the pool is loading or when no
- * other place qualifies.
+ * behind it to open. "Show others" in its corner swaps in the next three of
+ * the dozen most alike (owner, 2026-11-29: 「这个推荐可以支持换一批」), round
+ * to the first three again after the last; it is not drawn when there are no
+ * others to show. Nothing at all while the pool is loading or when no other
+ * place qualifies.
  */
 import { router } from "expo-router";
+import { useState } from "react";
 import {
 	Image,
 	Pressable,
@@ -18,7 +22,7 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
-import { alsoLike } from "../../lib/community/also-like";
+import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -45,15 +49,30 @@ export function AlsoLike({
 	});
 	const signals = useFeedSession((s) => s.signals);
 	const hiddenIds = useFeedSession((s) => s.hiddenIds);
-	const places = alsoLike({ hereId, herePoint, pool, signals, hiddenIds });
-	if (places.length === 0) return null;
+	const [batch, setBatch] = useState(0);
+	const ranked = alsoLike({ hereId, herePoint, pool, signals, hiddenIds });
+	if (ranked.length === 0) return null;
+	const places = batchOf(ranked, batch);
 
 	const photoW = Math.floor(
-		(width - PAGE_PAD * 2 - PAD * 2 - BETWEEN * (places.length - 1)) / 3,
+		(width - PAGE_PAD * 2 - PAD * 2 - BETWEEN * (BATCH - 1)) / BATCH,
 	);
 	return (
 		<View style={styles.card}>
-			<Text style={parts.tileLabel}>You may also like</Text>
+			<View style={styles.head}>
+				<Text style={parts.tileLabel}>You may also like</Text>
+				{ranked.length > BATCH && (
+					<Pressable
+						onPress={() => setBatch((b) => b + 1)}
+						hitSlop={10}
+						accessibilityRole="button"
+						accessibilityLabel="Show other places like this one"
+						style={({ pressed }) => pressed && styles.pressed}
+					>
+						<Text style={styles.others}>Show others</Text>
+					</Pressable>
+				)}
+			</View>
 			<View style={styles.row}>
 				{places.map((c) => (
 					<Pressable
@@ -103,6 +122,17 @@ const styles = StyleSheet.create({
 		paddingHorizontal: PAD,
 		paddingTop: 10,
 		paddingBottom: 12,
+	},
+	head: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+	},
+	others: {
+		...textStyles.footnote,
+		fontSize: 12,
+		fontWeight: "600",
+		color: colors.accent,
 	},
 	row: { flexDirection: "row", gap: BETWEEN, marginTop: 9 },
 	photo: { borderRadius: 10, backgroundColor: colors.border },
