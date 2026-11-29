@@ -892,18 +892,40 @@ export function interleave<T>(
 		return undefined;
 	};
 
+	/*
+	 * An explore slot reaches for what the buyer has NOT shown a taste for: the
+	 * least-shown corner first, and among those a corner in a city they have
+	 * not reacted to and a price band away from the one they like (phase462).
+	 * Picking merely the least-shown corner's best item landed it next to the
+	 * taste — after one liked neighbourhood every "explore" home on production
+	 * sat in the same $80K band as the fits.
+	 */
+	const likedBand =
+		ctx.taste.price === undefined
+			? undefined
+			: priceBand(Math.exp(ctx.taste.price.centre), cuts);
+	const BANDS = ["low", "mid", "high"];
+	/** 0 for the band furthest from the liked one, 2 for the liked band itself. */
+	const bandNearness = (r: Ranked<T>) => {
+		if (likedBand === undefined) return 0;
+		const at = BANDS.indexOf(priceBand(r.features.price, cuts));
+		if (at === -1) return 1;
+		return 2 - Math.abs(at - BANDS.indexOf(likedBand));
+	};
+	const familiarity = (r: Ranked<T>) =>
+		(hasCityEvidence(r.features, ctx) ? 1 : 0) + bandNearness(r);
 	const least = (): Ranked<T> | undefined => {
 		let pick: Ranked<T> | undefined;
-		let count = Number.POSITIVE_INFINITY;
+		let key = Number.POSITIVE_INFINITY;
 		for (const r of left) {
 			if (thirdInARow(r)) continue;
-			const n = shown.get(cornerOf(r)) ?? 0;
-			// `left` is best-first, so the first item found in the least-shown
-			// corner is that corner's best.
-			if (n < count) {
-				count = n;
+			// Shown-ness first, familiarity second; `left` is best-first, so the
+			// first item found at the lowest key is that corner's best.
+			const k = (shown.get(cornerOf(r)) ?? 0) * 4 + familiarity(r);
+			if (k < key) {
+				key = k;
 				pick = r;
-				if (n === 0) break;
+				if (k === 0) break;
 			}
 		}
 		return pick;
