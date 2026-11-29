@@ -23,6 +23,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 10:20 UTC — phase448.1: place matching tuned on real names
+
+**Actions**: ran typed names through Google → `communities_in_area` (now live, `db push`: "Applying migration 20261129100000_communities_in_area.sql… Finished") → `scoreArea`. Two faults: "Windermere" matched the section "Orchards Muirfield at Windermere" (both names contain the word; the circle covers the small one whole), and "Brookstone" went to Columbus, GA — a 50 km bias is only a preference. `scoreArea` now weighs recall × 0.45 + precision × 0.25 + overlap × 0.3 (threshold 0.45, tested); `locateText` takes a `locationRestriction` rectangle, metro Atlanta (33.25,-85.1 → 34.6,-83.6).
+**Result**: St Ives → St. Ives Country Club 0.87 · Windermere → Windermere 0.90 · Brookstone → Brookstone (Lithia Springs) 0.92 · Sugarloaf Country Club → Sugarloaf Country Club 0.89 · Bridgemill → Bridgemill 0.94 · Hidden Pines Johns Creek → new place · Abbotts Bridge Station (a shopping centre) → asks "Is this Abbotts Bridge Place?", which the agent can refuse.
+
 ## 2026-11-29 10:00 UTC — phase448: an unlocated Spotlight is placed by the agent's name, pin and size — matched to our communities, never picked from our names
 
 **Objective**: owner: 「不要期待别人会知道我们库里的名字 要根据他的输入以及地图上的标记和大小去匹配我们的社区 做！」 — for photos with no location or an agent who refused access.

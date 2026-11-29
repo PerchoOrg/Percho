@@ -221,13 +221,13 @@ export async function searchText(
 
 /**
  * Where a typed place name is, for an agent's Spotlight (phase448): the first
- * Text Search hit's point, biased to a circle. The mask asks for the location
+ * Text Search hit's point inside a rectangle. The mask asks for the location
  * and name only — the cheapest tier that carries a location — because nothing
  * else of the place is used.
  */
 export async function locateText(
   query: string,
-  bias: { center: { lat: number; lng: number }; radiusMeters: number },
+  within: { low: { lat: number; lng: number }; high: { lat: number; lng: number } },
 ): Promise<{ lat: number; lng: number; label: string } | null> {
   const res = await fetch(`${PLACES_BASE}/places:searchText`, {
     method: 'POST',
@@ -239,10 +239,12 @@ export async function locateText(
     body: JSON.stringify({
       textQuery: query,
       maxResultCount: 1,
-      locationBias: {
-        circle: {
-          center: { latitude: bias.center.lat, longitude: bias.center.lng },
-          radius: Math.min(bias.radiusMeters, 50_000),
+      // A hard limit, not a bias: biased to Atlanta, "Brookstone" still
+      // answered with the one in Columbus (phase448.1).
+      locationRestriction: {
+        rectangle: {
+          low: { latitude: within.low.lat, longitude: within.low.lng },
+          high: { latitude: within.high.lat, longitude: within.high.lng },
         },
       },
     }),

@@ -164,6 +164,15 @@ describe('scoreArea', () => {
     expect(scoreArea('Brookstone Lakes', [c('a', 'Brookstone', 0.9)])?.id).toBe('a');
   });
 
+  it('prefers the exact name to a longer one that contains it', () => {
+    expect(
+      scoreArea('Windermere', [
+        c('a', 'Orchards Muirfield at Windermere', 1),
+        c('b', 'Windermere', 0.67),
+      ])?.id,
+    ).toBe('b');
+  });
+
   it('is a new place when neither the name nor the circle says which', () => {
     expect(scoreArea('Hidden Creek', [c('a', 'Abbotts Bridge', 0.9)])).toBeNull();
     expect(scoreArea('Hidden Creek', [])).toBeNull();

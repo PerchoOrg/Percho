@@ -5,7 +5,7 @@
  *
  * The Where step's map jumps to it when an agent's photos say nothing about
  * where they were taken. The name is the agent's own — any spelling — and
- * Google is asked, biased to the metro Percho covers; matching it to one of
+ * Google is asked, within the metro Percho covers; matching it to one of
  * our communities is `places/area`'s job, with the pin and size added.
  */
 import { requireAgent } from '@/lib/agent-films/server';
@@ -14,8 +14,8 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-/** Metro Atlanta, where every community so far is. */
-const METRO = { center: { lat: 33.95, lng: -84.2 }, radiusMeters: 50_000 };
+/** Metro Atlanta, where every community so far is: roughly Cartersville to Griffin, Carrollton to Monroe. */
+const METRO = { low: { lat: 33.25, lng: -85.1 }, high: { lat: 34.6, lng: -83.6 } };
 
 export async function GET(req: Request) {
   const auth = await requireAgent(req);
