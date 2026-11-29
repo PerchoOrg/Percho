@@ -32,15 +32,24 @@ import {
 	type FilmDetail,
 	type FilmMedia,
 	type FilmOptions,
+	MAX_ITEMS,
+	addMedia,
 	finishPhoto,
 	getFilm,
+	markUploaded,
 	problem,
+	remakeFilm,
 	setFilmOptions,
 	shareUrl,
 	startPhoto,
 	submitFilm,
 } from "../../lib/agent/api";
-import { pickPhoto, uploadJpeg } from "../../lib/agent/device";
+import {
+	pickMaterial,
+	pickPhoto,
+	uploadAll,
+	uploadJpeg,
+} from "../../lib/agent/device";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -72,7 +81,13 @@ export default function SpotlightScreen() {
 	const reload = useAgentStore((s) => s.load);
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	const [busy, setBusy] = useState<null | "make" | "photo" | "option">(null);
+	const [busy, setBusy] = useState<
+		null | "make" | "photo" | "option" | "remake"
+	>(null);
+	// Material going up from the grid's + tile: done of total.
+	const [adding, setAdding] = useState<{ done: number; total: number } | null>(
+		null,
+	);
 	const [viewing, setViewing] = useState<FilmMedia | null>(null);
 
 	const load = useCallback(() => {
@@ -103,6 +118,61 @@ export default function SpotlightScreen() {
 		);
 		load();
 		if (userId) void reload(userId);
+	};
+
+	/**
+	 * The grid's + tile (phase446): the library opens over this page and the
+	 * picked photos go up here, the tile counting them — no screen of its own.
+	 */
+	const addMore = async () => {
+		const r = await pickMaterial(MAX_ITEMS);
+		if (r.kind === "unavailable") {
+			Alert.alert(
+				"Update Percho",
+				"This version can’t open your photos yet. Update the app from TestFlight or the App Store.",
+			);
+			return;
+		}
+		if (r.kind === "no_permission") {
+			Alert.alert("Photos", "Percho needs access to your photos to add them.");
+			return;
+		}
+		if (r.kind === "cancelled" || r.items.length === 0) return;
+		const total = r.items.length;
+		setAdding({ done: 0, total });
+		const added = await addMedia(
+			id,
+			r.items.map((m) => m.item),
+		);
+		if (!added.ok) {
+			setAdding(null);
+			Alert.alert("Couldn’t add them", problem(added));
+			return;
+		}
+		const arrived = await uploadAll(
+			added.data.uploads,
+			r.items.map((m) => m.uri),
+			(done) => setAdding({ done, total }),
+		);
+		if (arrived.length > 0) await markUploaded(id, arrived);
+		setAdding(null);
+		if (arrived.length < total) {
+			const n = total - arrived.length;
+			Alert.alert(
+				`${n} ${n === 1 ? "file" : "files"} didn’t arrive`,
+				"Add again.",
+			);
+		}
+		load();
+		if (userId) void reload(userId);
+	};
+
+	const remake = async () => {
+		setBusy("remake");
+		const r = await remakeFilm(id);
+		setBusy(null);
+		if (r.ok) setFilm(r.data.film);
+		else load();
 	};
 
 	const share = () => {
@@ -157,8 +227,6 @@ export default function SpotlightScreen() {
 
 	const state = film.line.state;
 	const long = film.community.name.length > LONG_NAME;
-	const addPhotos = () =>
-		router.push({ pathname: "/agent/new", params: { film: film.id } });
 	// The whole frame, as the feed card shows it (owner 2026-11-29: 「显示的video
 	// 应该和卡片一样大 或者等比列不然看不到全部」): films are 1080×1576.
 	const heroHeight = Math.round(((width - 40) * 1576) / 1080);
@@ -239,24 +307,6 @@ export default function SpotlightScreen() {
 							<Text style={styles.btnMainTxt}>Share</Text>
 						</Pressable>
 					) : null}
-					<Pressable
-						style={[
-							styles.btn,
-							state === "not_published" ? styles.btnMain : styles.btnGhost,
-						]}
-						onPress={addPhotos}
-						accessibilityRole="button"
-					>
-						<Text
-							style={
-								state === "not_published"
-									? styles.btnMainTxt
-									: styles.btnGhostTxt
-							}
-						>
-							Add photos
-						</Text>
-					</Pressable>
 					{state === "needs_material" ? (
 						<Pressable
 							style={[
@@ -397,7 +447,59 @@ export default function SpotlightScreen() {
 							) : null}
 						</Pressable>
 					))}
+					{/* + — more material, added right here (phase446). */}
+					<Pressable
+						onPress={() => void addMore()}
+						disabled={adding !== null}
+						accessibilityRole="button"
+						accessibilityLabel="Add photos or videos"
+						style={[
+							styles.cell,
+							styles.addCell,
+							{ width: cellSide, height: cellSide },
+						]}
+					>
+						{adding ? (
+							<Text style={styles.addCount}>
+								{adding.done}/{adding.total}
+							</Text>
+						) : (
+							<Text style={styles.addPlus}>＋</Text>
+						)}
+					</Pressable>
 				</View>
+				{/* A new version, once there is a cut to renew (phase446): the
+				    button only when there is something new to put in it. */}
+				{film.film && film.remake ? (
+					film.remake.state === "available" ? (
+						<Pressable
+							style={[styles.btn, styles.btnMain, styles.remake]}
+							onPress={() => void remake()}
+							disabled={busy === "remake"}
+							accessibilityRole="button"
+						>
+							{busy === "remake" ? (
+								<ActivityIndicator color={colors.onCard} />
+							) : (
+								<>
+									<Text style={styles.btnMainTxt}>{SPOTLIGHT.remake}</Text>
+									<Text style={styles.remakeSub}>
+										{film.remake.newItems} new{" "}
+										{film.remake.newItems === 1 ? "photo" : "photos"}
+									</Text>
+								</>
+							)}
+						</Pressable>
+					) : (
+						<View style={[styles.btn, styles.btnGhost, styles.remake]}>
+							<Text style={styles.remakeDone}>
+								{film.remake.state === "requested"
+									? SPOTLIGHT.remaking
+									: SPOTLIGHT.allIn}
+							</Text>
+						</View>
+					)
+				) : null}
 				<Text style={styles.consent}>{CONSENT}</Text>
 			</ScrollView>
 			<MediaViewer item={viewing} onClose={() => setViewing(null)} />
@@ -522,6 +624,19 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 	},
 	grid: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
+	addCell: {
+		alignItems: "center",
+		justifyContent: "center",
+		borderStyle: "dashed",
+		borderWidth: 1.5,
+		borderColor: colors.ink3,
+		backgroundColor: "transparent",
+	},
+	addPlus: { fontSize: 28, lineHeight: 32, color: colors.ink2 },
+	addCount: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
+	remake: { flex: 0, marginTop: 16, paddingVertical: 10 },
+	remakeSub: { ...textStyles.footnote, color: colors.onCard, opacity: 0.75 },
+	remakeDone: { ...textStyles.body, color: colors.ink2 },
 	cell: {
 		borderRadius: 8,
 		overflow: "hidden",

@@ -122,3 +122,22 @@ export function filmLine(
     }
   }
 }
+
+/**
+ * Whether a new version of a live Spotlight can be asked for (phase446): the
+ * photos and videos added since its current cut, and whether the agent has
+ * already asked. Before the first cut there is no version to renew.
+ */
+export function remakeState(
+  cutAt: string | null,
+  media: readonly { status: string; created_at: string }[],
+  requestedAt: string | null,
+): { newItems: number; state: 'none' | 'available' | 'requested' } {
+  if (!cutAt) return { newItems: 0, state: 'none' };
+  const cut = Date.parse(cutAt);
+  const newItems = media.filter(
+    (m) => m.status !== 'uploading' && m.status !== 'not_used' && Date.parse(m.created_at) > cut,
+  ).length;
+  if (requestedAt && Date.parse(requestedAt) > cut) return { newItems, state: 'requested' };
+  return { newItems, state: newItems > 0 ? 'available' : 'none' };
+}

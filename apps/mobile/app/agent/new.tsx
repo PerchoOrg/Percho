@@ -1,6 +1,6 @@
 /**
- * `/agent/new` — a new Spotlight, or `/agent/new?film=<id>` — more material
- * for one (phase426).
+ * `/agent/new` — a new Spotlight (phase426). More material for an existing
+ * one is added on its own page, from the grid's + tile (phase446).
  *
  * Material first, place second (owner 2026-11-28: 「如何快速定义并且上传一个
  * 社区 而不是找现有的社区」):
@@ -13,7 +13,7 @@
  *   3. Send — straight from the phone to storage, one file at a time; then the
  *      Spotlight's own page.
  */
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -37,6 +37,7 @@ import {
 	markUploaded,
 	placeFromPoints,
 	problem,
+	MAX_ITEMS,
 	searchPlaces,
 } from "../../lib/agent/api";
 import { type Picked, pickMaterial, uploadAll } from "../../lib/agent/device";
@@ -47,8 +48,6 @@ import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-/** Matches the server's MAX_ITEMS (`apps/web/lib/agent-films/rules.ts`). */
-const MAX_ITEMS = 40;
 /** North Fulton / Gwinnett, where every film so far is — the map's start without a photo to centre on. */
 const METRO = { lat: 34.02, lng: -84.17 };
 
@@ -57,7 +56,6 @@ type Material = { uri: string; item: NewMedia }[];
 
 export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
-	const { film: existingFilm } = useLocalSearchParams<{ film?: string }>();
 	const reload = useAgentStore((s) => s.load);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 
@@ -100,8 +98,7 @@ export default function NewSpotlight() {
 		if (r.items.length === 0) return;
 		setMaterial(r.items);
 		setDebug(r.debug);
-		if (existingFilm) await send(existingFilm, r.items);
-		else setStep("where");
+		setStep("where");
 	};
 
 	const send = async (filmId: string, items: Material) => {
@@ -171,9 +168,7 @@ export default function NewSpotlight() {
 						{step === "where" ? "‹ Back" : "Cancel"}
 					</Text>
 				</Pressable>
-				<Text style={styles.barTitle}>
-					{existingFilm ? "Add photos" : SPOTLIGHT.create}
-				</Text>
+				<Text style={styles.barTitle}>{SPOTLIGHT.create}</Text>
 				<View style={styles.barSpacer} />
 			</View>
 

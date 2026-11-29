@@ -23,6 +23,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 09:10 UTC — phase446: photos are added from the grid's + tile; "Make a new version" under them
+
+**Objective**: owner: 「照片这一块直接在当前页面照片后加一个加号 然后下面再加一个button 说create a new spotlight啥的 如果没有新的照片 就说已经都加进去了啥的 你设计设计 不要单独的tab」 — answering phase445's open question (adding photos to a live Spotlight did nothing until a hand re-cut).
+**Actions**: migration `20261129090000_agent_films_remake.sql` — `agent_films.remake_requested_at` (nullable, nothing backfilled), types hand-edited. `lib/agent-films/rules.ts` `remakeState(cutAt, media, requestedAt)` (tested): usable items newer than the current cut, and `none | available | requested`. `filmDetail` returns `remake`; `POST /api/mobile/agent/films/<id>/remake` stamps the request (409 unless `available`). Phone, `app/agent/[id].tsx`: the "Add photos" button beside Share is gone; the grid ends in a dashed + tile that opens the library over the page and uploads there, counting "3/5" on the tile; under the grid, on a Spotlight with a cut: "Make a new version · N new photos" when there is something new, "New version in production" once asked, "All your photos are in this spotlight" otherwise. `app/agent/new.tsx` lost its `?film=` path (only the old button used it); `MAX_ITEMS` moved to `lib/agent/api.ts`.
+**Decisions**: "version", not "new spotlight": a new Spotlight is another community from the You tab; this renews the same one, and the owner's own question was 「新的版本吗」. The current cut stays live until the new one replaces it. Read "不要单独的tab" as: no screen of its own for adding.
+**Issues**: a request is a timestamp — the cut is still made by hand (ingest → tag → generate → assemble, as St. Ives was), so "In production" waits on us. Automating it spends money per request and needs the owner's word.
+
 ## 2026-11-29 08:40 UTC — phase445: a tap on a Spotlight photo opens it; the feed's agent tag sits lower
 
 **Objective**: owner: 「可以看到照片了但是点击不能打开」; 「feed里右上角的agent card稍微向下一点」. Same message asked for an analytics tab and what "Add photos" does — answered in chat, nothing built (below).
