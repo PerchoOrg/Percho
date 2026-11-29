@@ -40,11 +40,12 @@
  *     stated answer. "Reset preferences" is the card's last row — it lives
  *     with what it clears (owner, 2026-09-11).
  *   · Settings — the one switch that exists (sound autoplay).
- *   · Account — the iOS grouped-list shape (identity row, "Change password ›",
- *     Sign out) and nothing that is not the account. Session state from
+ *   · Account — the email beside the heading, then "Change password" and
+ *     Sign out (phase442), and nothing that is not the account. Session state from
  *     `state/auth.ts`; the actions live in `lib/auth.ts`.
  *   · MY SPOTLIGHTS (phase426) — only for an account that is an agent: their
- *     Neighborhood Spotlights and "New spotlight", first on the page because
+ *     card above it (phase442), then their Neighborhood Spotlights and "New
+ *     spotlight", first on the page because
  *     for an agent it is what the app is for (owner, 2026-11-28: 「全部管理
  *     操作都应该在手机上完成」). Each row is the picture, the whole name and
  *     the state (phase439). An agent's tab has no persona card. Any other
@@ -287,55 +288,47 @@ export default function YouTab() {
 		>
 			<Text style={styles.title}>You</Text>
 
-			{/* An agent's Spotlights come first — see the header. One white card,
-			    "New spotlight" its first row, so it reads as its own block and
-			    not as part of the dark persona card under it (owner, 2026-11-29:
-			    「spotlight和那个type应该分开」). */}
+			{/* An agent's card, then their Spotlights — see the header. The card
+			    is what buyers see under every Spotlight, so it sits above the
+			    list, on its own (owner 2026-11-29: 「agent信息放到my spotlights上」). */}
 			{session && agentOwn && agent ? (
 				<>
-					<Text style={[styles.sectionHead, styles.sectionHeadFirst]}>
-						{SPOTLIGHT.section}
-					</Text>
-					<View style={[styles.card, styles.spotCard]}>
-						{/* The agent's own card first — what buyers see under every
-						    Spotlight (owner 2026-11-29: 「把agent card提到上面」). */}
-						<Pressable
-							style={[styles.row, styles.rowFirst, styles.agentRow]}
-							onPress={() => router.push("/agent/join")}
-							accessibilityRole="button"
-							accessibilityLabel="Your agent card"
-						>
-							{agent.photoUrl ? (
-								<Image
-									source={{ uri: agent.photoUrl }}
-									style={styles.agentPhoto}
-								/>
-							) : (
-								<View style={[styles.agentPhoto, styles.agentPhotoEmpty]}>
-									<Text style={styles.agentInitials}>
-										{agent.name
-											.split(/\s+/)
-											.map((w) => w[0] ?? "")
-											.join("")
-											.slice(0, 2)
-											.toUpperCase()}
-									</Text>
-								</View>
-							)}
-							<View style={styles.rowGrow}>
-								<Text style={styles.spotName} numberOfLines={1}>
-									{agent.name}
+					<Pressable
+						style={[styles.card, styles.agentCard]}
+						onPress={() => router.push("/agent/join")}
+						accessibilityRole="button"
+						accessibilityLabel="Your agent card"
+					>
+						{agent.photoUrl ? (
+							<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
+						) : (
+							<View style={[styles.agentPhoto, styles.agentPhotoEmpty]}>
+								<Text style={styles.agentInitials}>
+									{agent.name
+										.split(/\s+/)
+										.map((w) => w[0] ?? "")
+										.join("")
+										.slice(0, 2)
+										.toUpperCase()}
 								</Text>
-								{agent.brokerage ? (
-									<Text style={styles.rowSub} numberOfLines={1}>
-										{agent.brokerage}
-									</Text>
-								) : null}
 							</View>
-							<Text style={styles.chevron}>›</Text>
-						</Pressable>
+						)}
+						<View style={styles.rowGrow}>
+							<Text style={styles.spotName} numberOfLines={1}>
+								{agent.name}
+							</Text>
+							{agent.brokerage ? (
+								<Text style={styles.rowSub} numberOfLines={1}>
+									{agent.brokerage}
+								</Text>
+							) : null}
+						</View>
+						<Text style={styles.chevron}>›</Text>
+					</Pressable>
+					<Text style={styles.sectionHead}>{SPOTLIGHT.section}</Text>
+					<View style={[styles.card, styles.spotCard]}>
 						<Pressable
-							style={styles.row}
+							style={[styles.row, styles.rowFirst]}
 							onPress={() => router.push("/agent/new")}
 							accessibilityRole="button"
 						>
@@ -505,35 +498,41 @@ export default function YouTab() {
 
 			{/* Account — an iOS grouped list: identity row, navigation rows with a
 			    chevron, plain ink for the rest, red only on the one deletion. */}
-			<Text style={styles.sectionHead}>ACCOUNT</Text>
+			{/* The account's email follows the word itself, and the rows under
+			    it are what can be done (owner 2026-11-29: 「account 后紧跟邮箱信息
+			    然后change password后面不用加箭头」). */}
+			<Text style={styles.sectionHead}>
+				ACCOUNT
+				{session ? (
+					<Text style={styles.sectionHeadAccount}>
+						{"  "}
+						{session.user.email ?? "Apple ID"}
+					</Text>
+				) : null}
+			</Text>
 			<View style={styles.card}>
 				{session ? (
 					<>
-						{/* The account, and nothing explaining it (owner 2026-11-29:
-						    「很多废话说明 去掉 比如signed in with email」). */}
-						<View style={[styles.row, styles.rowFirst]}>
-							<Text style={styles.rowLabel} numberOfLines={1}>
-								{session.user.email ?? "Apple ID"}
-							</Text>
-						</View>
 						{/* Email accounts only. An Apple account has no password —
 						    Apple IS the credential, and offering one would imply the
 						    Apple button could be replaced by it. */}
 						{session.user.email ? (
 							<Pressable
-								style={styles.row}
+								style={[styles.row, styles.rowFirst]}
 								onPress={() => router.push("/set-password")}
 								accessibilityRole="button"
 							>
 								<Text style={styles.rowLabel}>Change password</Text>
-								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						) : null}
-						{/* An agent's card sits at the top of MY SPOTLIGHTS; everyone
+						{/* An agent's card sits above MY SPOTLIGHTS; everyone
 						    else gets the one way in. */}
 						{agentOwn && agentKnown && !agent ? (
 							<Pressable
-								style={styles.row}
+								style={[
+									styles.row,
+									!session.user.email && styles.rowFirst,
+								]}
 								onPress={() => router.push("/agent/join")}
 								accessibilityRole="button"
 							>
@@ -542,7 +541,12 @@ export default function YouTab() {
 							</Pressable>
 						) : null}
 						<Pressable
-							style={styles.row}
+							style={[
+								styles.row,
+								!session.user.email &&
+									!(agentOwn && agentKnown && !agent) &&
+									styles.rowFirst,
+							]}
 							onPress={() => void signOut()}
 							accessibilityRole="button"
 						>
@@ -744,7 +748,13 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
-	agentRow: { gap: 12, paddingVertical: 12 },
+	agentCard: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 12,
+		marginTop: 8,
+	},
 	agentPhoto: { width: 44, height: 44, borderRadius: 22 },
 	agentPhotoEmpty: {
 		backgroundColor: colors.surface2,
@@ -756,7 +766,7 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.ink2,
 	},
-	sectionHeadFirst: { marginTop: 8 },
+	sectionHeadAccount: { ...textStyles.footnote, color: colors.ink },
 	// The gap under it is what keeps it apart from the persona card.
 	spotCard: { marginBottom: 26 },
 	newSpotlightTxt: { ...textStyles.headline, color: colors.accent },

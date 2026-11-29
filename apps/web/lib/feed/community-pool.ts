@@ -18,6 +18,7 @@
  * photo-first — a community card with no photo is not a card.
  */
 
+import type { SpotlightBy } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import type { TourSegment } from '@/lib/feed/tour-segments';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
@@ -122,6 +123,11 @@ export interface PoolCommunityDTO {
    * not come from an assembly, or came from one whose shot list is unreadable.
    */
   tourSegments?: TourSegment[];
+  /**
+   * The agent whose Spotlight `videoUrl` is (phase442) — the card's button
+   * under the heart. Absent whenever the film is Percho's own.
+   */
+  spotlightBy?: SpotlightBy;
   /** The place line and figures the phone prints above the card (phase378). */
   glance?: PlaceGlance;
 }

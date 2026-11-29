@@ -70,6 +70,7 @@ import { PlaceBlock } from "../../components/feed/PlaceBlock";
 import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
+import { contactAgent } from "../../lib/agent/contact";
 import { cardBehavior } from "../../lib/feed/behavior";
 import type { FeedCardV3, TradeoffCardV3 } from "../../lib/feed/card-types";
 import { cityFilmCard } from "../../lib/feed/city-film-card";
@@ -112,6 +113,7 @@ import {
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
+	AGENT_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
@@ -1286,6 +1288,12 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			if (target === SHARE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top) shareCard(top);
+				return;
+			}
+			if (target === AGENT_TAP_TARGET) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "community" && top.spotlightBy)
+					contactAgent(top.spotlightBy);
 				return;
 			}
 			if (target === DECK_TAP_TARGET) {

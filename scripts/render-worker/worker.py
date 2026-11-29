@@ -2551,9 +2551,10 @@ def process_assembly(row: dict[str, Any]) -> None:
         total = crossfade_total(durs, xfade)
         end_card_s = 0.0
 
-        # AN AGENT'S SPOTLIGHT (phase440): their pill and "percho" over every
-        # clip — burned in, so it travels with a download — and their card at
-        # the end. Percho's own films have no agent_film_id and skip this.
+        # AN AGENT'S SPOTLIGHT (phase440): their card at the end. Nothing rides
+        # over the clips since phase442 — the phone draws the agent's button on
+        # the card instead (owner: 「名片放到右上角爱心下面一行 可点击按钮」).
+        # Percho's own films have no agent_film_id and skip this.
         agent = (
             spotlight.load_agent(sb_get, row["agent_film_id"])
             if row.get("agent_film_id")
@@ -2564,18 +2565,6 @@ def process_assembly(row: dict[str, Any]) -> None:
             if agent
             else None
         )
-        wm_inputs: list[str] = []
-        if agent and agent["show_name"]:
-            wm_png = workdir / "watermark.png"
-            if spotlight.render_watermark(
-                agent, avatar, scale_to[0], scale_to[1], wm_png, _label_font()
-            ):
-                wm_idx = len(clip_paths)
-                wm_inputs = ["-loop", "1", "-t", f"{total:.2f}", "-i", str(wm_png)]
-                filters.append(f"[{wm_idx}:v]format=rgba[wm]")
-                filters.append(f"{prev}[wm]overlay=0:0:format=auto[wmd]")
-                prev = "[wmd]"
-                print(f"[assembly {assembly_id}] watermark for {agent['name']}", flush=True)
 
         # No place labels are drawn into the film any more (phase174) — the
         # phone draws them over the video instead. See the note above
@@ -2605,7 +2594,7 @@ def process_assembly(row: dict[str, Any]) -> None:
             and _render_end_card(community_name, hero, scale_to[0], scale_to[1], card_png)
         )
         if card_made:
-            card_idx = len(clip_paths) + (1 if wm_inputs else 0)
+            card_idx = len(clip_paths)
             card_inputs = ["-loop", "1", "-t", f"{END_CARD_S:.2f}", "-i", str(card_png)]
             filters.append(
                 f"[{card_idx}:v]fps=30,scale={scale_to[0]}:{scale_to[1]},setsar=1,"
@@ -2624,7 +2613,6 @@ def process_assembly(row: dict[str, Any]) -> None:
         cmd = [
             "ffmpeg", "-y",
             *inputs,
-            *wm_inputs,
             *card_inputs,
             "-filter_complex", vf,
             "-c:v", "libx264", "-preset", "medium", "-crf", "20",

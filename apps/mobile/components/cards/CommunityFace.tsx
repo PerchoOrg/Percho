@@ -174,11 +174,13 @@ import Animated, {
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
 	DECK_TAP_TARGET,
+	AGENT_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
 } from "../../lib/gesture/tap-slot";
+import { contactAgent } from "../../lib/agent/contact";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { redline, redlineRadii } from "../../theme/tokens";
@@ -718,6 +720,9 @@ export function CommunityFace({
 		tapSlot.value = { target };
 	};
 
+	/** The agent whose Spotlight this film is, for the button under the heart. */
+	const spotlightBy = card.spotlightBy;
+
 	return (
 		<View style={styles.face}>
 			{/* Media — fills the ENTIRE card (owner 2026-08-16: full-image style) */}
@@ -834,6 +839,16 @@ export function CommunityFace({
 							hide: {
 								onPress: onHide,
 								...(tapSlot ? { onTouchStart: arm(HIDE_TAP_TARGET) } : {}),
+							},
+						}
+					: {})}
+				{...(spotlightBy
+					? {
+							agent: {
+								name: spotlightBy.name,
+								photoUrl: spotlightBy.photoUrl,
+								onPress: () => contactAgent(spotlightBy),
+								...(tapSlot ? { onTouchStart: arm(AGENT_TAP_TARGET) } : {}),
 							},
 						}
 					: {})}

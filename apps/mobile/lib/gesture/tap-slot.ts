@@ -76,6 +76,12 @@ export const SHARE_TAP_TARGET = "share";
 export const HIDE_TAP_TARGET = "hide";
 
 /**
+ * The agent's button under the heart (phase442), on a card whose film is an
+ * agent's Spotlight. Here for the same reason as the other corner controls.
+ */
+export const AGENT_TAP_TARGET = "agent";
+
+/**
  * The card's way into its own deck — "Communities ›", "Homes ›" at the bottom
  * right (phase404.9). Here for the same reason: the face arms it, the feed
  * screen answers it.
