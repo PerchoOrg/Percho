@@ -16,6 +16,7 @@
     "./insights": "./src/insights.ts",
     "./lenses": "./src/lenses.ts",
     "./priorities": "./src/priorities.ts",
+    "./recommend": "./src/recommend.ts",
     "./property-tax": "./src/property-tax.ts",
     "./rank-share": "./src/rank-share.ts",
     "./review-dimensions": "./src/review-dimensions.ts",

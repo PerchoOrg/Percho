@@ -7,15 +7,9 @@ import type {
 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import type { FeedPool } from "./generate-feed";
-import {
-	answerScore,
-	generateFeed,
-	mixFor,
-	rerankTail,
-	swipeAffinity,
-	swipeScore,
-} from "./generate-feed";
+import { generateFeed, mixFor, rerankTail } from "./generate-feed";
 import type { GeoUnit } from "./geo-unit";
+import { homeFeatures, scoreContext, scorePlace } from "./place-score";
 import { STAGE_MIX, WINDOW } from "./ratios";
 import type { SignalState } from "./signals";
 import { EMPTY_SIGNALS, applyScope, applySwipe } from "./signals";
@@ -815,8 +809,27 @@ describe("the v2 trade-off bank", () => {
 			TRADEOFFS.find((q) => q.id === "to-era") as TradeoffCardV3,
 			"left",
 		);
-		const medians = { sqft: 1600, price: 350_000, sqftPerBed: 500 };
-		expect(answerScore(listing("blank"), answered, medians)).toBe(0);
+		const pool = {
+			geoUnits: CITIES,
+			communities: [],
+			listings: [
+				{ ...listing("old"), yearBuilt: 1980 },
+				{ ...listing("new"), yearBuilt: 2015 },
+			],
+		};
+		const ctx = scoreContext(answered, pool);
+		expect(scorePlace(homeFeatures(listing("blank")), ctx).parts.answers).toBe(
+			0,
+		);
+		// "Newer build" was chosen: a 2015 home rises, a 1975 home steps back.
+		expect(
+			scorePlace(homeFeatures({ ...listing("n"), yearBuilt: 2015 }), ctx).parts
+				.answers,
+		).toBeGreaterThan(0);
+		expect(
+			scorePlace(homeFeatures({ ...listing("o"), yearBuilt: 1975 }), ctx).parts
+				.answers,
+		).toBeLessThan(0);
 	});
 
 	it("asks nothing at all when the pool is bare", () => {
@@ -916,29 +929,32 @@ describe("swipe-history ranking", () => {
 		expect(ids.indexOf("d1")).toBeGreaterThan(ids.indexOf("m1"));
 	});
 
+	/** One home's score for the buyer, as the deck ranks it. */
+	const homeScore = (
+		signals: SignalState,
+		home: ListingCardV3,
+		pool: FeedPool = SWIPE_POOL,
+	) => {
+		const c = pool.communities.find(
+			(x) => x.slug === home.communityId || x.id === home.communityId,
+		);
+		return scorePlace(homeFeatures(home, c), scoreContext(signals, pool)).total;
+	};
+
 	it("a runaway city tally cannot outvote a liked community", () => {
-		// Ten Atlanta right-swipes clamp to GEO_CAP; the one community the buyer
-		// actually said yes to still leads.
+		// Ten Atlanta right-swipes clamp; the one community the buyer actually
+		// said yes to still leads.
 		let signals = applySwipe(EMPTY_SIGNALS, vinB, "right");
 		const atlanta = { ...listing("atl"), geoUnitId: "city:atlanta-ga" };
 		for (let i = 0; i < 10; i++) {
 			signals = applySwipe(signals, { ...atlanta, id: `atl-${i}` }, "right");
 		}
-		const affinity = swipeAffinity(
-			SWIPE_POOL.listings,
-			SWIPE_POOL.communities,
-			signals,
+		expect(homeScore(signals, listing("x", "vinings-walk"))).toBeGreaterThan(
+			homeScore(signals, atlanta),
 		);
-		const inVinings = swipeScore(
-			listing("x", "vinings-walk"),
-			signals,
-			affinity,
-		);
-		const inAtlanta = swipeScore(atlanta, signals, affinity);
-		expect(inVinings).toBeGreaterThan(inAtlanta);
 	});
 
-	it("three liked homes form a profile that promotes similar ones", () => {
+	it("three liked homes form a taste that promotes similar ones", () => {
 		const home = (id: string, price: number, sqft: number): ListingCardV3 => ({
 			...listing(id),
 			price,
@@ -950,33 +966,35 @@ describe("swipe-history ranking", () => {
 			home("l2", 410_000, 1950),
 			home("l3", 390_000, 2100),
 		];
+		const pool: FeedPool = { ...SWIPE_POOL, listings: rows };
 		const signals: SignalState = {
 			...EMPTY_SIGNALS,
 			likedListingIds: ["l1", "l2", "l3"],
 		};
-		const affinity = swipeAffinity(rows, [], signals);
-		// Inside every band: price ±8%, sqft ±10%, the median bed count.
-		expect(swipeScore(home("near", 405_000, 2050), signals, affinity)).toBe(3);
-		// A home outside every band scores 0 — never demoted for being unlike.
 		const far: ListingCardV3 = {
 			...listing("far"),
 			price: 900_000,
 			sqft: 4500,
 			beds: 5,
 		};
-		expect(swipeScore(far, signals, affinity)).toBe(0);
+		expect(
+			homeScore(signals, home("near", 405_000, 2050), pool),
+		).toBeGreaterThan(homeScore(signals, far, pool));
 	});
 
-	it("two likes are not a pattern — no profile below three", () => {
-		const rows = [
-			{ ...listing("l1"), price: 400_000 },
-			{ ...listing("l2"), price: 410_000 },
-		];
-		const signals: SignalState = {
-			...EMPTY_SIGNALS,
-			likedListingIds: ["l1", "l2"],
-		};
-		expect(swipeAffinity(rows, [], signals).profile).toBeNull();
+	it("two likes are a price, not yet a shape — beds and size wait for three", () => {
+		const two = scoreContext(
+			{ ...EMPTY_SIGNALS, likedListingIds: ["l1", "l2"] },
+			{
+				...SWIPE_POOL,
+				listings: [
+					{ ...listing("l1"), price: 400_000, beds: 3, sqft: 2000 },
+					{ ...listing("l2"), price: 410_000, beds: 3, sqft: 2000 },
+				],
+			},
+		);
+		expect(two.taste.home).toBeUndefined();
+		expect(two.taste.price).toBeDefined();
 	});
 
 	it("missing data is neutral, never a demotion", () => {
@@ -984,14 +1002,16 @@ describe("swipe-history ranking", () => {
 			...EMPTY_SIGNALS,
 			likedListingIds: ["l1", "l2", "l3"],
 		};
-		const rows = [
-			{ ...listing("l1"), price: 400_000 },
-			{ ...listing("l2"), price: 410_000 },
-			{ ...listing("l3"), price: 390_000 },
-		];
-		const affinity = swipeAffinity(rows, [], signals);
+		const pool: FeedPool = {
+			...SWIPE_POOL,
+			listings: [
+				{ ...listing("l1"), price: 400_000 },
+				{ ...listing("l2"), price: 410_000 },
+				{ ...listing("l3"), price: 390_000 },
+			],
+		};
 		// No price, no sqft, no beds, no community, no geo: exactly zero.
-		expect(swipeScore(listing("blank"), signals, affinity)).toBe(0);
+		expect(homeScore(signals, listing("blank"), pool)).toBe(0);
 	});
 
 	it("swipe signals alone switch the listing cursor to ranked order", () => {
@@ -1143,55 +1163,33 @@ describe("rerankTail and scope", () => {
 			.map((c) => c.id);
 		expect(ids).toEqual(["a1", "a2", "b1", "b2", "b3", "b4"]);
 	});
-
-	it("the liked-home profile learns a plurality style", () => {
-		const styled = (id: string, styleTag?: string): ListingCardV3 => ({
-			...listing(id),
-			...(styleTag === undefined ? {} : { styleTag }),
-		});
-		const rows = [
-			styled("l1", "modern"),
-			styled("l2", "modern"),
-			styled("l3", "cozy"),
-		];
-		const signals: SignalState = {
-			...EMPTY_SIGNALS,
-			likedListingIds: ["l1", "l2", "l3"],
-		};
-		const affinity = swipeAffinity(rows, [], signals);
-		expect(affinity.profile?.styleTag).toBe("modern");
-		expect(swipeScore(styled("x", "modern"), signals, affinity)).toBe(1);
-		expect(swipeScore(styled("y", "rural"), signals, affinity)).toBe(0);
-	});
-
-	it("a style tie claims no style at all", () => {
-		const styled = (id: string, styleTag: string): ListingCardV3 => ({
-			...listing(id),
-			styleTag,
-		});
-		const rows = [styled("l1", "modern"), styled("l2", "cozy"), listing("l3")];
-		const signals: SignalState = {
-			...EMPTY_SIGNALS,
-			likedListingIds: ["l1", "l2", "l3"],
-		};
-		expect(swipeAffinity(rows, [], signals).profile?.styleTag).toBeUndefined();
-	});
 });
 
 // ─── Collaborative filtering (server co-likes) ────────────────────────────────
 
 describe("cf scores", () => {
-	it("a co-like lifts a home, bounded to ±2 and below every own-thumb term", () => {
-		const rows = [listing("x"), listing("y")];
-		const signals = EMPTY_SIGNALS;
-		const affinity = swipeAffinity(rows, [], signals, { x: 1, y: 0.25 });
-		expect(swipeScore(listing("x"), signals, affinity)).toBe(2);
-		expect(swipeScore(listing("y"), signals, affinity)).toBe(0.5);
-		expect(swipeScore(listing("z"), signals, affinity)).toBe(0);
+	const rows = [listing("x"), listing("y"), listing("z")];
+	const order = (cfScores?: Readonly<Record<string, number>>) =>
+		generateFeed({
+			stage: 4,
+			signals: EMPTY_SIGNALS,
+			pool: {
+				geoUnits: CITIES,
+				communities: [],
+				listings: rows,
+				...(cfScores ? { cfScores } : {}),
+			},
+			seenIds: [],
+			count: 9,
+		})
+			.cards.filter((c) => c.kind === "listing")
+			.map((c) => c.id);
+
+	it("a co-like lifts a home, as much as its strength", () => {
+		expect(order({ z: 1, y: 0.25 }).slice(0, 3)).toEqual(["z", "y", "x"]);
 	});
 
-	it("no cf map means no term — offline ranks exactly as before", () => {
-		const affinity = swipeAffinity([listing("x")], [], EMPTY_SIGNALS);
-		expect(swipeScore(listing("x"), EMPTY_SIGNALS, affinity)).toBe(0);
+	it("no cf map means no term — the pool's own order", () => {
+		expect(order().slice(0, 3)).toEqual(["x", "y", "z"]);
 	});
 });

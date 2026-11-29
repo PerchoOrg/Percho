@@ -15,7 +15,12 @@
  *
  * Pure: the caller hands over what is saved and the pool it has.
  */
-import type { PlaceGlance } from "@percho/shared/glance";
+import {
+	SCHOOL_GRADES as GRADES,
+	type PlaceGlance,
+	dollarsOf as dollars,
+	minutesOf as minutes,
+} from "@percho/shared/glance";
 
 /** A place a fact can be read off: a community, or a city with a film. */
 export interface LikedPlace {
@@ -35,36 +40,6 @@ export interface LikedFacts {
 
 /** How many city names "Where" lists before it counts the rest. */
 const WHERE_MAX = 2;
-
-/** School letters, best first — the scale the cards print (none below B−). */
-export const GRADES = [
-	"A+",
-	"A",
-	"A−",
-	"B+",
-	"B",
-	"B−",
-	"C+",
-	"C",
-	"C−",
-	"D",
-	"F",
-];
-
-/** "$1.4M" → 1400000, "$640K" → 640000; null for anything else. */
-export function dollars(value: string): number | null {
-	const m = /^\$([\d.]+)\s*([KM])?$/.exec(value.trim());
-	if (!m) return null;
-	const n = Number(m[1]);
-	if (!Number.isFinite(n)) return null;
-	return n * (m[2] === "M" ? 1_000_000 : m[2] === "K" ? 1_000 : 1);
-}
-
-/** "16 min" → 16; null for anything else. */
-export function minutes(value: string): number | null {
-	const m = /^(\d+)\s*min$/.exec(value.trim());
-	return m ? Number(m[1]) : null;
-}
 
 /** The lowest and highest of `items` by `rank`, as the values were printed. */
 function span<T>(
@@ -122,10 +97,14 @@ export function likedFacts(
 
 	// Schools: the letters, from the lowest liked to the highest.
 	const grades = cells.filter(
-		(c) => c.topic === "schools" && GRADES.includes(c.value),
+		(c) =>
+			c.topic === "schools" && (GRADES as readonly string[]).includes(c.value),
 	);
 	// Ranked so that a better letter is "higher".
-	const grade = span(grades, (c) => -GRADES.indexOf(c.value));
+	const grade = span(
+		grades,
+		(c) => -(GRADES as readonly string[]).indexOf(c.value),
+	);
 	if (grade) {
 		rows.push({
 			label: "Schools",

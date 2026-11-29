@@ -42,3 +42,27 @@ export interface PlaceGlance {
 }
 
 export const GLANCE_MAX_CELLS = 3;
+
+/** School letters, best first — the scale the cards print (none below B−). */
+export const SCHOOL_GRADES = ['A+', 'A', 'A−', 'B+', 'B', 'B−', 'C+', 'C', 'C−', 'D', 'F'] as const;
+
+/** "$1.4M" → 1400000, "$640K" → 640000; null for anything else. */
+export function dollarsOf(value: string): number | null {
+  const m = /^\$([\d.]+)\s*([KM])?$/.exec(value.trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isFinite(n)) return null;
+  return n * (m[2] === 'M' ? 1_000_000 : m[2] === 'K' ? 1_000 : 1);
+}
+
+/** "16 min" → 16; null for anything else. */
+export function minutesOf(value: string): number | null {
+  const m = /^(\d+)\s*min$/.exec(value.trim());
+  return m ? Number(m[1]) : null;
+}
+
+/** "A−" → 2; null for anything that is not a printed letter. */
+export function gradeIndexOf(value: string): number | null {
+  const i = (SCHOOL_GRADES as readonly string[]).indexOf(value);
+  return i === -1 ? null : i;
+}

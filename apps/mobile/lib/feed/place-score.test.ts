@@ -4,6 +4,14 @@
  * here rather than on a phone.
  */
 import { defaultWeights } from "@percho/shared/priorities";
+import {
+	type Ranked,
+	SCORE_WEIGHTS,
+	explainScore,
+	interleave,
+	placeMatches,
+	spread,
+} from "@percho/shared/recommend";
 import { describe, expect, it } from "vitest";
 import type { CommunityCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
@@ -14,17 +22,11 @@ import {
 } from "./generate-feed";
 import type { GeoUnit } from "./geo-unit";
 import {
-	type Ranked,
-	SCORE_WEIGHTS,
 	areaFeatures,
 	communityFeatures,
-	explainScore,
 	hasStatedForFeed,
-	interleave,
-	placeMatches,
 	scoreContext,
 	scorePlace,
-	spread,
 	tasteOf,
 } from "./place-score";
 import {
