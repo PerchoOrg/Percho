@@ -1,22 +1,27 @@
 /**
- * Where a Spotlight stands, as a small badge (phase426): the same four
- * states on the You tab's list and on the Spotlight's own page.
+ * Where a Spotlight stands, as a small badge (phase426; labels phase439):
+ * the same four states on the You tab's list and on the Spotlight's page.
  */
 import { StyleSheet, Text } from "react-native";
 import type { FilmState } from "../../lib/agent/api";
+import { STATE_LABEL } from "../../lib/agent/words";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 const LOOK: Record<FilmState, { label: string; bg: string; ink: string }> = {
-	needs_material: { label: "Draft", bg: colors.surface2, ink: colors.ink2 },
+	needs_material: {
+		label: STATE_LABEL.needs_material,
+		bg: colors.surface2,
+		ink: colors.ink2,
+	},
 	checking: {
-		label: "Percho is checking it",
+		label: STATE_LABEL.checking,
 		bg: explore.negBg,
 		ink: explore.negInk,
 	},
-	live: { label: "Live", bg: explore.posBg, ink: explore.posInk },
+	live: { label: STATE_LABEL.live, bg: explore.posBg, ink: explore.posInk },
 	not_published: {
-		label: "Not published",
+		label: STATE_LABEL.not_published,
 		bg: colors.surface2,
 		ink: colors.neg,
 	},

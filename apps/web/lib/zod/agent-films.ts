@@ -89,3 +89,18 @@ export const MediaAdd = z.object({
 export const MediaUploaded = z.object({
   mediaIds: z.array(z.string().uuid()).min(1).max(MAX_ITEMS),
 });
+
+/** A Spotlight's two options (phase439). */
+export const FilmOptions = z
+  .object({
+    showName: z.boolean().optional(),
+    narration: z.enum(['percho', 'agent']).optional(),
+  })
+  .refine((d) => d.showName !== undefined || d.narration !== undefined, {
+    message: 'nothing to change',
+  });
+
+/** The agent's photo, after the phone has uploaded it to the path it was given. */
+export const PhotoDone = z.object({
+  path: z.string().regex(/^agents\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/),
+});

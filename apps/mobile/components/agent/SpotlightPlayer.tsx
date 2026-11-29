@@ -1,0 +1,95 @@
+/**
+ * A finished Spotlight on its own page (phase439): the poster with a play
+ * button; a tap plays it with sound, another pauses. One film at a time,
+ * app-wide (`lib/media/one-player.ts`) — it takes over before it plays and
+ * lets go when the page closes.
+ */
+import { VideoView, useVideoPlayer } from "expo-video";
+import { useEffect, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { letGo, takeOver } from "../../lib/media/one-player";
+import { colors, explore, radii } from "../../theme/tokens";
+
+export function SpotlightPlayer({
+	url,
+	poster,
+	height,
+}: {
+	url: string;
+	poster: string;
+	height: number;
+}) {
+	const [playing, setPlaying] = useState(false);
+	const [started, setStarted] = useState(false);
+	const player = useVideoPlayer(url, (p) => {
+		p.loop = true;
+		p.muted = false;
+	});
+
+	useEffect(() => {
+		const sub = player.addListener("playingChange", (e) =>
+			setPlaying(e.isPlaying),
+		);
+		return () => {
+			sub.remove();
+			player.pause();
+			letGo(player);
+		};
+	}, [player]);
+
+	const toggle = () => {
+		if (player.playing) {
+			player.pause();
+			return;
+		}
+		takeOver(player, "spotlight page");
+		player.muted = false;
+		setStarted(true);
+		player.play();
+	};
+
+	return (
+		<Pressable
+			onPress={toggle}
+			style={[styles.box, { height }]}
+			accessibilityRole="button"
+			accessibilityLabel={
+				playing ? "Pause the spotlight" : "Play the spotlight"
+			}
+		>
+			<VideoView
+				player={player}
+				style={StyleSheet.absoluteFill}
+				contentFit="cover"
+				nativeControls={false}
+			/>
+			{started ? null : (
+				<Image source={{ uri: poster }} style={StyleSheet.absoluteFill} />
+			)}
+			{playing ? null : (
+				<View style={styles.play}>
+					<Text style={styles.playGlyph}>▶</Text>
+				</View>
+			)}
+		</Pressable>
+	);
+}
+
+const styles = StyleSheet.create({
+	box: {
+		borderRadius: radii.tile,
+		overflow: "hidden",
+		backgroundColor: colors.ink,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	play: {
+		width: 54,
+		height: 54,
+		borderRadius: 27,
+		backgroundColor: explore.scrim,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	playGlyph: { color: colors.onCard, fontSize: 20, marginLeft: 4 },
+});

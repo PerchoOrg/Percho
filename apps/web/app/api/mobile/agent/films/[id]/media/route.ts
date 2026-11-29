@@ -63,9 +63,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
   const film = await ownDraft(auth.agent.id, id);
   if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  // Material is added to a draft. A submitted film is being made from what
-  // it has; a recut is a later feature.
-  if (film.status !== 'draft') return NextResponse.json({ error: 'not_a_draft' }, { status: 409 });
+  // Material can be added in any state (phase439): to a draft, to one being
+  // made (it goes into the cut), to a live one (the next cut uses it), and to
+  // one that needs changes — that is the fix.
 
   const db = createServiceClient();
   const { count } = await db

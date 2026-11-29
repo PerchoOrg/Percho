@@ -11,7 +11,10 @@ export const SPOTLIGHT = {
 	full: "Neighborhood Spotlight",
 	section: "MY SPOTLIGHTS",
 	create: "New spotlight",
-	ask: "Make my spotlight",
+	// "spotlight", never "film", on screen (owner 2026-11-29: 「用spotlight 不用film」).
+	ask: "Make spotlight",
+	making: "We're making your spotlight",
+	options: "IN YOUR SPOTLIGHT",
 } as const;
 
 /**
@@ -21,3 +24,15 @@ export const SPOTLIGHT = {
  */
 export const CONSENT =
 	"By continuing you confirm you took these or have the right to use them, and that they are not MLS listing photos.";
+
+/**
+ * The four states a Spotlight is ever in, as the agent reads them (phase439,
+ * owner 2026-11-29: 「就显示状态 设计几个状态」) — one label each, the same on
+ * the You tab and the Spotlight's page.
+ */
+export const STATE_LABEL = {
+	needs_material: "Draft",
+	checking: "In production",
+	live: "Live",
+	not_published: "Needs changes",
+} as const;

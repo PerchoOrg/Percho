@@ -172,7 +172,7 @@ export default function NewSpotlight() {
 					</Text>
 				</Pressable>
 				<Text style={styles.barTitle}>
-					{existingFilm ? "Add material" : SPOTLIGHT.create}
+					{existingFilm ? "Add photos" : SPOTLIGHT.create}
 				</Text>
 				<View style={styles.barSpacer} />
 			</View>

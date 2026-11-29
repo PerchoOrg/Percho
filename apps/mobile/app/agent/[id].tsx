@@ -1,12 +1,14 @@
 /**
- * `/agent/<filmId>` — one Spotlight (phase426): where it stands, the material
- * it has, and the two things an agent does with a draft — add more, and ask
- * for the film.
+ * `/agent/<filmId>` — one Neighborhood Spotlight (phase426; redrawn phase439
+ * from `/demos/spotlight-screens-v6`, owner 2026-11-29: 「按这个做到app里」).
  *
- * The finished film, its numbers and the share sheet join this page when
- * the first one is live; until then "live" is a state Percho sets.
+ * Top to bottom: the finished Spotlight when Percho has made one (else a panel
+ * saying what is missing or that it is being made), the full name with its
+ * state, at most two buttons, the agent's options, then the photos and videos.
+ * The owner's notes behind it: one label per state and no explanatory lines
+ * (「就显示状态」); "spotlight", never "film"; names in full, smaller when long;
+ * the agent's name on the video, their photo, and narration in their voice.
  */
-import * as Haptics from "expo-haptics";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -15,35 +17,60 @@ import {
 	Image,
 	Pressable,
 	ScrollView,
+	Share,
 	StyleSheet,
+	Switch,
 	Text,
 	View,
+	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { StateBadge } from "../../components/agent/StateBadge";
 import {
 	type FilmDetail,
+	type FilmOptions,
+	finishPhoto,
 	getFilm,
 	problem,
+	setFilmOptions,
+	shareUrl,
+	startPhoto,
 	submitFilm,
 } from "../../lib/agent/api";
+import { pickPhoto, uploadJpeg } from "../../lib/agent/device";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
+/** Past this many characters a name drops from 22 pt to 17 and may take two lines. */
+const LONG_NAME = 22;
+
+function initials(name: string): string {
+	return name
+		.split(/\s+/)
+		.map((w) => w[0] ?? "")
+		.join("")
+		.slice(0, 2)
+		.toUpperCase();
+}
+
 export default function SpotlightScreen() {
 	const insets = useSafeAreaInsets();
+	const { width } = useWindowDimensions();
 	const { id, failed } = useLocalSearchParams<{
 		id: string;
 		failed?: string;
 	}>();
-	const reload = useAgentStore((s) => s.load);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
+	const agent = useAgentStore((s) => s.agent);
+	const setAgent = useAgentStore((s) => s.setAgent);
+	const reload = useAgentStore((s) => s.load);
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	const [busy, setBusy] = useState(false);
+	const [busy, setBusy] = useState<null | "make" | "photo" | "option">(null);
 
 	const load = useCallback(() => {
 		void getFilm(id).then((r) => {
@@ -53,17 +80,14 @@ export default function SpotlightScreen() {
 	}, [id]);
 	useFocusEffect(load);
 
-	const ask = async () => {
-		setBusy(true);
+	const make = async () => {
+		setBusy("make");
 		const r = await submitFilm(id);
-		setBusy(false);
+		setBusy(null);
 		if (!r.ok) {
 			Alert.alert("Not yet", problem(r));
 			return;
 		}
-		// Show the answer at once, then read it back (owner, 2026-11-29: 「点击之后
-		// 没有反应」 — the only change used to be a badge's colour).
-		void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 		setFilm((f) =>
 			f
 				? {
@@ -78,8 +102,66 @@ export default function SpotlightScreen() {
 		if (userId) void reload(userId);
 	};
 
+	const share = () => {
+		if (!film?.community.slug || !agent) return;
+		void Share.share({
+			url: shareUrl(film.community.slug, agent.slug),
+			message: `${film.community.name} — a Neighborhood Spotlight by ${agent.name}`,
+		});
+	};
+
+	const changePhoto = async () => {
+		const uri = await pickPhoto();
+		if (!uri) return;
+		setBusy("photo");
+		const slot = await startPhoto();
+		const sent = slot.ok ? await uploadJpeg(slot.data.url, uri) : false;
+		const done = slot.ok && sent ? await finishPhoto(slot.data.path) : null;
+		setBusy(null);
+		if (!done?.ok) {
+			Alert.alert("Couldn’t save the photo", "Please try again.");
+			return;
+		}
+		if (userId) setAgent(userId, done.data.agent);
+	};
+
+	const setOption = async (patch: Partial<FilmOptions>) => {
+		if (!film) return;
+		if (patch.narration === "agent" && !agent?.hasVoice) {
+			Alert.alert(
+				"Your voice",
+				"Recording your voice comes with the next update of the app.",
+			);
+			return;
+		}
+		setFilm({ ...film, options: { ...film.options, ...patch } });
+		setBusy("option");
+		const r = await setFilmOptions(film.id, patch);
+		setBusy(null);
+		if (r.ok) setFilm(r.data.film);
+		else load();
+	};
+
+	if (!film) {
+		return (
+			<View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
+				{error ? (
+					<Text style={styles.error}>{error}</Text>
+				) : (
+					<ActivityIndicator color={colors.ink} />
+				)}
+			</View>
+		);
+	}
+
+	const state = film.line.state;
+	const long = film.community.name.length > LONG_NAME;
+	const addPhotos = () =>
+		router.push({ pathname: "/agent/new", params: { film: film.id } });
+	const heroHeight = Math.round((width - 40) * 0.62);
+
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+		<View style={[styles.screen, { paddingTop: insets.top + 4 }]}>
 			<View style={styles.bar}>
 				<Pressable
 					onPress={() => router.back()}
@@ -89,292 +171,354 @@ export default function SpotlightScreen() {
 					<Text style={styles.back}>‹ You</Text>
 				</Pressable>
 			</View>
-			{!film ? (
-				<View style={styles.center}>
-					{error ? (
-						<Text style={styles.error}>{error}</Text>
-					) : (
-						<ActivityIndicator color={colors.ink} />
-					)}
-				</View>
-			) : (
-				<ScrollView
-					contentContainerStyle={[
-						styles.body,
-						{ paddingBottom: insets.bottom + 28 },
-					]}
-				>
-					<Text style={styles.eyebrow}>{SPOTLIGHT.full.toUpperCase()}</Text>
-					<Text style={styles.title}>{film.community.name}</Text>
-					<View style={styles.stateRow}>
-						<StateBadge state={film.line.state} />
-						<Text style={styles.detail}>{film.line.detail}</Text>
-					</View>
-					{failed ? (
-						<Text style={styles.error}>
-							{failed} {failed === "1" ? "file" : "files"} didn’t arrive. Add{" "}
-							{failed === "1" ? "it" : "them"} again.
+			<ScrollView
+				contentContainerStyle={[
+					styles.body,
+					{ paddingBottom: insets.bottom + 28 },
+				]}
+			>
+				{film.film ? (
+					<SpotlightPlayer
+						url={film.film.url}
+						poster={film.film.poster}
+						height={heroHeight}
+					/>
+				) : (
+					<View style={[styles.panel, { height: heroHeight }]}>
+						<Text style={styles.panelTitle}>
+							{state === "checking"
+								? SPOTLIGHT.making
+								: state === "not_published"
+									? "Needs changes"
+									: (film.missing ?? "Ready to make")}
 						</Text>
-					) : null}
-
-					<Steps film={film} />
-
-					<Text style={styles.head}>YOUR MATERIAL · {film.media.length}</Text>
-					<View style={styles.grid}>
-						{film.media.map((m) => (
-							<View key={m.id} style={styles.cell}>
-								{m.url ? (
-									<Image
-										source={{ uri: m.url }}
-										style={[
-											StyleSheet.absoluteFill,
-											m.status === "not_used" && styles.dim,
-										]}
-									/>
-								) : null}
-								{m.kind === "video" ? (
-									<Text style={styles.vid}>
-										▶ {m.durationS ? `${Math.round(m.durationS)}s` : ""}
-									</Text>
-								) : null}
-								{m.status === "not_used" ? (
-									<Text style={styles.reason} numberOfLines={2}>
-										{m.reason ?? "Not used"}
-									</Text>
-								) : m.inCommunity ? (
-									<Text style={styles.inside}>Inside</Text>
-								) : null}
-							</View>
-						))}
+						<Text style={styles.panelLine}>
+							{state === "checking"
+								? "We’ll let you know when it’s live."
+								: state === "not_published"
+									? film.line.detail
+									: film.missing
+										? "At least 5 photos or videos, one from inside the neighborhood."
+										: `Tap ${SPOTLIGHT.ask}.`}
+						</Text>
 					</View>
+				)}
 
-					{film.status === "draft" ? (
-						<>
+				<View style={styles.titleRow}>
+					<Text
+						style={[styles.title, long && styles.titleLong]}
+						numberOfLines={3}
+					>
+						{film.community.name}
+					</Text>
+					<StateBadge state={state} />
+				</View>
+				{failed ? (
+					<Text style={styles.error}>
+						{failed} {failed === "1" ? "file" : "files"} didn’t arrive. Add{" "}
+						{failed === "1" ? "it" : "them"} again.
+					</Text>
+				) : null}
+
+				<View style={styles.buttons}>
+					{state === "live" ? (
+						<Pressable
+							style={[styles.btn, styles.btnMain]}
+							onPress={share}
+							accessibilityRole="button"
+						>
+							<Text style={styles.btnMainTxt}>Share</Text>
+						</Pressable>
+					) : null}
+					<Pressable
+						style={[
+							styles.btn,
+							state === "not_published" ? styles.btnMain : styles.btnGhost,
+						]}
+						onPress={addPhotos}
+						accessibilityRole="button"
+					>
+						<Text
+							style={
+								state === "not_published"
+									? styles.btnMainTxt
+									: styles.btnGhostTxt
+							}
+						>
+							Add photos
+						</Text>
+					</Pressable>
+					{state === "needs_material" ? (
+						<Pressable
+							style={[
+								styles.btn,
+								styles.btnMain,
+								(film.missing !== null || busy === "make") && styles.btnOff,
+							]}
+							disabled={film.missing !== null || busy === "make"}
+							onPress={make}
+							accessibilityRole="button"
+						>
+							{busy === "make" ? (
+								<ActivityIndicator color={colors.onCard} />
+							) : (
+								<Text style={styles.btnMainTxt}>{SPOTLIGHT.ask}</Text>
+							)}
+						</Pressable>
+					) : null}
+				</View>
+
+				{agent ? (
+					<>
+						<Text style={styles.head}>{SPOTLIGHT.options}</Text>
+						<View style={styles.card}>
 							<Pressable
-								style={styles.ghost}
-								onPress={() =>
-									router.push({
-										pathname: "/agent/new",
-										params: { film: film.id },
-									})
-								}
+								style={[styles.opt, styles.optFirst]}
+								onPress={changePhoto}
 								accessibilityRole="button"
 							>
-								<Text style={styles.ghostTxt}>Add photos and videos</Text>
-							</Pressable>
-							<Pressable
-								style={[
-									styles.cta,
-									(film.missing !== null || busy) && styles.ctaDisabled,
-								]}
-								disabled={film.missing !== null || busy}
-								onPress={ask}
-								accessibilityRole="button"
-							>
-								{busy ? (
-									<ActivityIndicator color={colors.onCard} />
+								{agent.photoUrl ? (
+									<Image
+										source={{ uri: agent.photoUrl }}
+										style={styles.avatar}
+									/>
 								) : (
-									<Text style={styles.ctaTxt}>{SPOTLIGHT.ask}</Text>
+									<View style={[styles.avatar, styles.avatarEmpty]}>
+										<Text style={styles.avatarTxt}>{initials(agent.name)}</Text>
+									</View>
+								)}
+								<View style={styles.optText}>
+									<Text style={styles.optLabel}>Your photo</Text>
+									<Text style={styles.optSub}>
+										On the video and its last frame
+									</Text>
+								</View>
+								{busy === "photo" ? (
+									<ActivityIndicator color={colors.ink} />
+								) : (
+									<Text style={styles.chevron}>›</Text>
 								)}
 							</Pressable>
-							<Text style={styles.foot}>{CONSENT}</Text>
-						</>
-					) : null}
-				</ScrollView>
-			)}
-		</View>
-	);
-}
+							<View style={styles.opt}>
+								<View style={styles.optText}>
+									<Text style={styles.optLabel}>Your name on the video</Text>
+									<Text style={styles.optSub} numberOfLines={1}>
+										{[agent.name, agent.brokerage].filter(Boolean).join(" · ")}
+									</Text>
+								</View>
+								<Switch
+									value={film.options.showName}
+									onValueChange={(v) => void setOption({ showName: v })}
+									trackColor={{ true: colors.pos }}
+								/>
+							</View>
+							<View style={styles.opt}>
+								<View style={styles.optText}>
+									<Text style={styles.optLabel}>Narration</Text>
+									<Text style={styles.optSub}>
+										{agent.hasVoice
+											? "In your voice, or Percho’s"
+											: "Percho’s voice, or yours"}
+									</Text>
+								</View>
+								<View style={styles.seg}>
+									{(["percho", "agent"] as const).map((v) => (
+										<Pressable
+											key={v}
+											onPress={() => void setOption({ narration: v })}
+											style={[
+												styles.segItem,
+												film.options.narration === v && styles.segOn,
+											]}
+											accessibilityRole="button"
+											accessibilityState={{
+												selected: film.options.narration === v,
+											}}
+										>
+											<Text
+												style={[
+													styles.segTxt,
+													film.options.narration === v && styles.segTxtOn,
+												]}
+											>
+												{v === "percho" ? "Percho" : "My voice"}
+											</Text>
+										</Pressable>
+									))}
+								</View>
+							</View>
+						</View>
+						<Text style={styles.note}>
+							A change shows the next time we make your spotlight.
+						</Text>
+					</>
+				) : null}
 
-/**
- * What happens to a Spotlight, step by step, with where this one is (phase434).
- * Fills the page with the thing the agent is waiting for instead of white
- * space (owner, 2026-11-29: 「这个页面有大量空白 点击之后没有反应」).
- */
-function Steps({ film }: { film: FilmDetail }) {
-	const usable = film.media.filter((m) => m.status !== "not_used");
-	const inside = usable.filter((m) => m.inCommunity).length;
-	const at =
-		film.status === "draft"
-			? 0
-			: film.status === "submitted"
-				? 1
-				: film.status === "live"
-					? 3
-					: -1;
-	const steps = [
-		{
-			title: "Your material",
-			line:
-				film.status === "draft" && film.missing
-					? film.missing
-					: `${usable.length} ${usable.length === 1 ? "item" : "items"}, ${inside} inside ${film.community.name}`,
-		},
-		{
-			title: "Percho makes the film",
-			line: "Your shots first, then the schools and parks nearby.",
-		},
-		{
-			title: "Percho watches it",
-			line: "Before any buyer sees it — usually within a day.",
-		},
-		{
-			title: "Live in the app",
-			line: "Buyers see it with your name, and your link opens it.",
-		},
-	];
-	if (film.status === "rejected") {
-		return (
-			<View style={styles.steps}>
-				<Text style={styles.stepTitle}>Not published</Text>
-				<Text style={styles.stepLine}>{film.line.detail}</Text>
-			</View>
-		);
-	}
-	return (
-		<View style={styles.steps}>
-			{steps.map((st, i) => {
-				const done =
-					i < at ||
-					(film.status === "draft" && i === 0 && !film.missing) ||
-					film.status === "live";
-				const now = i === at && !done;
-				return (
-					<View key={st.title} style={styles.step}>
+				<Text style={styles.head}>
+					YOUR PHOTOS & VIDEOS · {film.media.length}
+				</Text>
+				<View style={styles.grid}>
+					{film.media.map((m) => (
 						<View
-							style={[styles.dot, done && styles.dotDone, now && styles.dotNow]}
+							key={m.id}
+							style={[styles.cell, { width: (width - 40 - 15) / 4 }]}
 						>
-							{done ? <Text style={styles.dotTick}>✓</Text> : null}
+							{m.url ? (
+								<Image
+									source={{ uri: m.url }}
+									style={[
+										StyleSheet.absoluteFill,
+										m.status === "not_used" && styles.dim,
+									]}
+									onError={(e) => {
+										if (__DEV__) {
+											console.warn(
+												`[spotlight] photo ${m.id.slice(0, 8)} failed: ${e.nativeEvent.error}`,
+											);
+										}
+									}}
+								/>
+							) : null}
+							{m.kind === "video" ? (
+								<Text style={styles.vid}>
+									▶ {m.durationS ? `${Math.round(m.durationS)}s` : ""}
+								</Text>
+							) : null}
 						</View>
-						<View style={styles.stepText}>
-							<Text
-								style={[styles.stepTitle, !done && !now && styles.stepLater]}
-							>
-								{st.title}
-							</Text>
-							<Text style={styles.stepLine}>{st.line}</Text>
-						</View>
-					</View>
-				);
-			})}
+					))}
+				</View>
+				<Text style={styles.consent}>{CONSENT}</Text>
+			</ScrollView>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	steps: {
-		backgroundColor: colors.surface,
-		borderRadius: radii.tile,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		padding: 14,
-		gap: 14,
-		marginTop: 18,
-	},
-	step: { flexDirection: "row", gap: 12 },
-	dot: {
-		width: 22,
-		height: 22,
-		borderRadius: 11,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-		marginTop: 1,
-	},
-	dotDone: { backgroundColor: colors.pos, borderColor: colors.pos },
-	dotNow: { borderColor: colors.accent, borderWidth: 6 },
-	dotTick: { color: colors.onCard, fontSize: 12, fontWeight: "700" },
-	stepText: { flex: 1 },
-	stepTitle: { ...textStyles.headline, color: colors.ink },
-	stepLater: { color: colors.ink2 },
-	stepLine: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
-	bar: { height: 44, justifyContent: "center", paddingHorizontal: 20 },
-	back: { ...textStyles.headline, color: colors.accent },
 	center: {
-		flex: 1,
 		alignItems: "center",
 		justifyContent: "center",
 		paddingHorizontal: 32,
 	},
+	bar: { height: 40, justifyContent: "center", paddingHorizontal: 20 },
+	back: { ...textStyles.headline, color: colors.accent },
 	body: { paddingHorizontal: 20 },
-	eyebrow: { ...textStyles.caption, color: colors.ink2 },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 4 },
-	stateRow: {
+	panel: {
+		borderRadius: radii.tile,
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 28,
+		gap: 6,
+	},
+	panelTitle: {
+		...textStyles.headline,
+		fontSize: 17,
+		color: colors.ink,
+		textAlign: "center",
+	},
+	panelLine: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		textAlign: "center",
+	},
+	titleRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 8,
-		marginTop: 10,
-		flexWrap: "wrap",
+		gap: 10,
+		marginTop: 14,
 	},
-	detail: { ...textStyles.footnote, color: colors.ink2, flexShrink: 1 },
+	title: { ...textStyles.title2, fontSize: 22, color: colors.ink, flex: 1 },
+	titleLong: { fontSize: 17, lineHeight: 21 },
+	buttons: { flexDirection: "row", gap: 10, marginTop: 14 },
+	btn: {
+		flex: 1,
+		minHeight: 46,
+		borderRadius: radii.btn,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	btnMain: { backgroundColor: colors.cta },
+	btnMainTxt: { ...textStyles.headline, color: colors.onCard },
+	btnGhost: { backgroundColor: colors.surface2 },
+	btnGhostTxt: { ...textStyles.headline, color: colors.ink },
+	btnOff: { opacity: 0.4 },
 	head: {
 		...textStyles.caption,
 		color: colors.ink2,
-		marginTop: 26,
-		marginBottom: 10,
+		marginTop: 24,
+		marginBottom: 8,
 	},
-	grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-	// Four across, square: the material is a check that it all arrived, not
-	// the page's subject — the steps above are.
+	card: {
+		backgroundColor: colors.surface,
+		borderRadius: radii.tile,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		paddingHorizontal: 14,
+	},
+	opt: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 12,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
+	optFirst: { borderTopWidth: 0 },
+	optText: { flex: 1, minWidth: 0 },
+	optLabel: { ...textStyles.body, color: colors.ink },
+	optSub: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
+	avatar: { width: 36, height: 36, borderRadius: 18 },
+	avatarEmpty: {
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	avatarTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
+	chevron: { fontSize: 22, lineHeight: 24, color: colors.ink3 },
+	seg: {
+		flexDirection: "row",
+		backgroundColor: colors.surface2,
+		borderRadius: 9,
+		padding: 2,
+	},
+	segItem: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 7 },
+	segOn: { backgroundColor: colors.surface },
+	segTxt: {
+		...textStyles.footnote,
+		fontSize: 12,
+		fontWeight: "600",
+		color: colors.ink2,
+	},
+	segTxtOn: { color: colors.ink },
+	note: {
+		...textStyles.footnote,
+		fontSize: 12,
+		color: colors.ink3,
+		marginTop: 6,
+	},
+	grid: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
 	cell: {
-		width: "23.6%",
 		aspectRatio: 1,
-		borderRadius: 10,
+		borderRadius: 8,
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
 	},
 	dim: { opacity: 0.35 },
 	vid: {
 		position: "absolute",
-		right: 6,
-		top: 6,
+		right: 4,
+		bottom: 3,
 		...textStyles.footnote,
-		fontSize: 11,
-		color: colors.onCard,
-		textShadowColor: "rgba(0,0,0,0.6)",
-		textShadowRadius: 3,
-	},
-	inside: {
-		position: "absolute",
-		left: 6,
-		bottom: 6,
-		...textStyles.footnote,
-		fontSize: 11,
+		fontSize: 10,
 		fontWeight: "600",
 		color: colors.onCard,
-		textShadowColor: "rgba(0,0,0,0.6)",
-		textShadowRadius: 3,
 	},
-	reason: {
-		position: "absolute",
-		left: 6,
-		right: 6,
-		bottom: 6,
+	consent: {
 		...textStyles.footnote,
 		fontSize: 11,
-		color: colors.ink,
+		color: colors.ink3,
+		marginTop: 14,
 	},
-	ghost: {
-		backgroundColor: colors.surface2,
-		borderRadius: radii.btn,
-		minHeight: 48,
-		alignItems: "center",
-		justifyContent: "center",
-		marginTop: 22,
-	},
-	ghostTxt: { ...textStyles.headline, color: colors.ink },
-	cta: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.btn,
-		minHeight: 48,
-		alignItems: "center",
-		justifyContent: "center",
-		marginTop: 10,
-	},
-	ctaDisabled: { opacity: 0.45 },
-	ctaTxt: { ...textStyles.headline, color: colors.onCard },
-	foot: { ...textStyles.footnote, color: colors.ink2, marginTop: 12 },
 	error: { ...textStyles.footnote, color: colors.neg, marginTop: 10 },
 });

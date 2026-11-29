@@ -129,6 +129,8 @@ export type Database = {
           status: string
           submitted_at: string | null
           updated_at: string
+          show_name: boolean
+          narration: string
         }
         Insert: {
           agent_id: string
@@ -141,6 +143,8 @@ export type Database = {
           status?: string
           submitted_at?: string | null
           updated_at?: string
+          show_name?: boolean
+          narration?: string
         }
         Update: {
           agent_id?: string
@@ -153,6 +157,8 @@ export type Database = {
           status?: string
           submitted_at?: string | null
           updated_at?: string
+          show_name?: boolean
+          narration?: string
         }
         Relationships: [
           {
@@ -235,6 +241,8 @@ export type Database = {
           slug: string
           updated_at: string
           user_id: string
+          voice_id: string | null
+          voice_created_at: string | null
         }
         Insert: {
           bio?: string | null
@@ -250,6 +258,8 @@ export type Database = {
           slug: string
           updated_at?: string
           user_id: string
+          voice_id?: string | null
+          voice_created_at?: string | null
         }
         Update: {
           bio?: string | null
@@ -265,6 +275,8 @@ export type Database = {
           slug?: string
           updated_at?: string
           user_id?: string
+          voice_id?: string | null
+          voice_created_at?: string | null
         }
         Relationships: []
       }
@@ -3433,6 +3445,7 @@ export type Database = {
           status: string
           updated_at: string
           video_url: string | null
+          agent_film_id: string | null
         }
         Insert: {
           bgm?: Json | null
@@ -3448,6 +3461,7 @@ export type Database = {
           status?: string
           updated_at?: string
           video_url?: string | null
+          agent_film_id?: string | null
         }
         Update: {
           bgm?: Json | null
@@ -3463,6 +3477,7 @@ export type Database = {
           status?: string
           updated_at?: string
           video_url?: string | null
+          agent_film_id?: string | null
         }
         Relationships: [
           {
