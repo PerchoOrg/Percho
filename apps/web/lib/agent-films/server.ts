@@ -1,3 +1,4 @@
+import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 /**
  * The reads and writes behind the app's agent routes (`/api/mobile/agent/*`,
  * phase426). Every caller is the iOS app with its session token; the token
@@ -16,10 +17,18 @@ import { type FilmLine, type FilmStatus, type MediaSummary, filmLine, missing } 
 export type MobileUser = { id: string; email: string | null };
 export type AgentRow = Pick<
   Row<'agents'>,
-  'id' | 'name' | 'brokerage' | 'phone' | 'email' | 'license_no' | 'headshot_url'
+  | 'id'
+  | 'slug'
+  | 'name'
+  | 'brokerage'
+  | 'phone'
+  | 'email'
+  | 'license_no'
+  | 'headshot_url'
+  | 'voice_id'
 >;
 
-const AGENT_COLUMNS = 'id,name,brokerage,phone,email,license_no,headshot_url';
+const AGENT_COLUMNS = 'id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id';
 
 /** The signed-in user behind a request's bearer token, or null. */
 export async function mobileUser(req: Request): Promise<MobileUser | null> {
@@ -57,16 +66,22 @@ export async function requireAgent(
 export function agentCard(a: AgentRow) {
   return {
     id: a.id,
+    /** For the Spotlight's share link: `/watch/c/<community>?agent=<slug>`. */
+    slug: a.slug,
     name: a.name,
     brokerage: a.brokerage,
     phone: a.phone,
     email: a.email,
     licence: a.license_no,
     photoUrl: a.headshot_url,
+    /** The agent has recorded a voice; their Spotlights may be narrated in it. */
+    hasVoice: a.voice_id !== null,
   };
 }
 
-export type MatchedPlace = Pick<Row<'communities'>, 'id' | 'name' | 'city' | 'state'>;
+export type MatchedPlace = Pick<Row<'communities'>, 'id' | 'name' | 'city' | 'state'> & {
+  slug?: string;
+};
 
 /** `match_community` for one point: the community it is in, or null. */
 export async function matchPoint(lat: number, lng: number): Promise<MatchedPlace | null> {
@@ -87,7 +102,16 @@ export async function hasFilm(communityId: string): Promise<boolean> {
 
 type FilmRow = Pick<
   Row<'agent_films'>,
-  'id' | 'community_id' | 'status' | 'rejection_reason' | 'submitted_at' | 'live_at' | 'created_at'
+  | 'id'
+  | 'community_id'
+  | 'status'
+  | 'rejection_reason'
+  | 'submitted_at'
+  | 'live_at'
+  | 'created_at'
+  | 'assembly_id'
+  | 'show_name'
+  | 'narration'
 >;
 type MediaRow = Pick<
   Row<'agent_film_media'>,
@@ -104,7 +128,8 @@ type MediaRow = Pick<
   | 'created_at'
 >;
 
-const FILM_COLUMNS = 'id,community_id,status,rejection_reason,submitted_at,live_at,created_at';
+const FILM_COLUMNS =
+  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration';
 const MEDIA_COLUMNS =
   'id,film_id,kind,status,reason,storage_path,cf_video_id,in_community,lat,duration_s,created_at';
 
@@ -137,6 +162,26 @@ async function signedUrls(paths: readonly string[]): Promise<Map<string, string>
   return out;
 }
 
+/**
+ * The cut a Spotlight names (`assembly_id`), when it is ready: what its page
+ * plays. Null until Percho has made one.
+ */
+async function filmVideo(
+  assemblyId: string | null,
+): Promise<{ url: string; poster: string } | null> {
+  if (!assemblyId) return null;
+  const { data } = await createServiceClient()
+    .from('tour_assemblies')
+    .select('cf_stream_uid,status')
+    .eq('id', assemblyId)
+    .maybeSingle();
+  if (!data?.cf_stream_uid || data.status !== 'ready') return null;
+  return {
+    url: streamManifestUrl(data.cf_stream_uid),
+    poster: streamPosterUrl(data.cf_stream_uid),
+  };
+}
+
 function videoThumb(uid: string): string {
   return `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=1s&height=480`;
 }
@@ -155,7 +200,7 @@ async function loadCommunities(ids: readonly string[]) {
   if (ids.length === 0) return new Map<string, MatchedPlace>();
   const { data } = await createServiceClient()
     .from('communities')
-    .select('id,name,city,state')
+    .select('id,slug,name,city,state')
     .in('id', [...ids]);
   return new Map(((data as MatchedPlace[] | null) ?? []).map((c) => [c.id, c]));
 }
@@ -181,6 +226,11 @@ export async function listFilms(agentId: string): Promise<FilmListItem[]> {
     if (m.cf_video_id && !firstVideo.has(m.film_id)) firstVideo.set(m.film_id, m.cf_video_id);
   }
   const urls = await signedUrls([...firstPhoto.values()]);
+  const posters = new Map(
+    (
+      await Promise.all(films.map(async (f) => [f.id, await filmVideo(f.assembly_id)] as const))
+    ).flatMap(([id, v]) => (v ? [[id, v.poster] as const] : [])),
+  );
 
   return films.flatMap((f) => {
     const c = places.get(f.community_id);
@@ -195,7 +245,9 @@ export async function listFilms(agentId: string): Promise<FilmListItem[]> {
         status: f.status as FilmStatus,
         line: filmLine(f.status as FilmStatus, summarise(own), c.name, f.rejection_reason),
         items: summarise(own).usable,
-        coverUrl: photo ? (urls.get(photo) ?? null) : video ? videoThumb(video) : null,
+        coverUrl:
+          posters.get(f.id) ??
+          (photo ? (urls.get(photo) ?? null) : video ? videoThumb(video) : null),
       },
     ];
   });
@@ -225,6 +277,9 @@ export async function filmDetail(agentId: string, filmId: string) {
     id: film.id,
     community: c,
     status,
+    /** The finished Spotlight, when Percho has made one. */
+    film: await filmVideo(film.assembly_id),
+    options: { showName: film.show_name, narration: film.narration as 'percho' | 'agent' },
     line: filmLine(status, summary, c.name, film.rejection_reason),
     /** Null when the agent may ask for the film now. */
     missing: status === 'draft' ? missing(summary, c.name) : null,

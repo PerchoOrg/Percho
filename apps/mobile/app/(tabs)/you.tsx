@@ -46,8 +46,10 @@
  *   · MY SPOTLIGHTS (phase426) — only for an account that is an agent: their
  *     Neighborhood Spotlights and "New spotlight", first on the page because
  *     for an agent it is what the app is for (owner, 2026-11-28: 「全部管理
- *     操作都应该在手机上完成」). Any other signed-in account gets one row in
- *     ACCOUNT, "I'm an agent", and a buyer never sees more of it.
+ *     操作都应该在手机上完成」). Each row is the picture, the whole name and
+ *     the state (phase439). An agent's tab has no persona card. Any other
+ *     signed-in account gets one row in ACCOUNT, "I'm an agent", and a buyer
+ *     never sees more of it.
  *   · The policy pages, the version and account deletion are references,
  *     not settings — plain text under the last card, no heading. Deletion
  *     stays because App Review 5.1.1(v) requires it in-app.
@@ -319,17 +321,21 @@ export default function YouTab() {
 										/>
 									) : null}
 								</View>
+								{/* Picture, the whole name (smaller when long, never cut) and
+								    the state — nothing else (owner 2026-11-29: 「就显示状态」,
+								    「名字要写全 太长字可以小一点」). */}
 								<View style={styles.spotText}>
-									<Text style={styles.spotName} numberOfLines={1}>
+									<Text
+										style={[
+											styles.spotName,
+											f.community.name.length > 22 && styles.spotNameLong,
+										]}
+										numberOfLines={3}
+									>
 										{f.community.name}
 									</Text>
-									<View style={styles.spotBadge}>
-										<StateBadge state={f.line.state} />
-									</View>
-									<Text style={styles.rowSub} numberOfLines={2}>
-										{f.line.detail}
-									</Text>
 								</View>
+								<StateBadge state={f.line.state} />
 								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						))}
@@ -337,17 +343,20 @@ export default function YouTab() {
 				</>
 			) : null}
 
-			{/* Persona card */}
-			<View style={styles.personaCard}>
-				<Text style={styles.eyebrow}>YOUR PERCHO TYPE</Text>
-				<Text style={styles.personaName}>{name}</Text>
-				{rankedDims(signals.dims).length === 0 && (
-					<Text style={styles.line}>
-						{/* A swipe says nothing since phase414; a heart does. */}
-						Like a few places and Percho starts learning.
-					</Text>
-				)}
-			</View>
+			{/* Persona card — a buyer's; not on an agent's You tab (owner
+			    2026-11-29: 「my spotlights 里不要有percho type」). */}
+			{session && agentOwn && agent ? null : (
+				<View style={styles.personaCard}>
+					<Text style={styles.eyebrow}>YOUR PERCHO TYPE</Text>
+					<Text style={styles.personaName}>{name}</Text>
+					{rankedDims(signals.dims).length === 0 && (
+						<Text style={styles.line}>
+							{/* A swipe says nothing since phase414; a heart does. */}
+							Like a few places and Percho starts learning.
+						</Text>
+					)}
+				</View>
+			)}
 
 			{/*
 			 * RECENT — what the buyer just did, and where to choose again.
@@ -732,7 +741,7 @@ const styles = StyleSheet.create({
 	},
 	spotText: { flex: 1, minWidth: 0 },
 	spotName: { ...textStyles.headline, color: colors.ink },
-	spotBadge: { flexDirection: "row", marginTop: 4, marginBottom: 3 },
+	spotNameLong: { fontSize: 13, lineHeight: 17 },
 	rowStack: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },

@@ -23,6 +23,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 02:30 UTC — phase439: Spotlight screens to the v6 design — four states, full names, the video on its page, the agent's photo and name option, a share link with the agent's card
+
+**Objective**: owner: 「上面的只是demo 按这个做到app里」 (`/demos/spotlight-screens-v6`), and on narration: 「一句一句自己念不好 agent提供声音 我们帮他自动生成」. Gemini API project confirmed Tier 1 by the owner. This step is the screens and the server; the agent's voice (Gemini voice replication, a native recorder → new dev client) and the watermark / agent end card in the render worker follow.
+**Actions**:
+- Migration `20261129040000_agent_films_options.sql`: `agent_films.show_name` (default true), `agent_films.narration` ('percho' | 'agent'); `agents.voice_id`, `voice_created_at`; `tour_assemblies.agent_film_id` (which Spotlight a cut was made for). Types by hand.
+- Server: `filmDetail` returns `film` (the ready cut `assembly_id` names — HLS + poster) and `options`; the list's cover prefers that cut's poster; agent card carries `slug` and `hasVoice`. `PATCH /api/mobile/agent/films/<id>` (show name, narration; 'agent' needs a recorded voice → 409 `no_voice`). `/api/mobile/agent/photo` (POST a signed upload into `avatars/agents/<agentId>/`, PATCH to set `headshot_url`). Material may now be added in any state.
+- `/watch/c/<slug>?agent=<agent-slug>`: when that agent has a live Spotlight of the community, the page plays its cut, shows the agent's card (photo or initials, name, brokerage · phone, Contact = tel/mailto) and the link card reads "<community> — a Neighborhood Spotlight by <agent>".
+- iOS: You tab — MY SPOTLIGHTS rows are picture, whole name (13 pt past 22 characters, up to three lines) and state; no persona card on an agent's tab. Labels: Draft · In production · Live · Needs changes (`STATE_LABEL`). Spotlight page rewritten: the video (`SpotlightPlayer`, one-player rules) or a panel; full name; buttons by state (Live: Share · Add photos; Draft: Add photos · Make spotlight; In production: Add photos; Needs changes: Add photos); IN YOUR SPOTLIGHT — Your photo (square crop, upload), Your name on the video (switch), Narration Percho / My voice (My voice says it comes with the next app update until a voice exists); photos and videos four across; consent line. Words: "spotlight", never "film". Photo load failures log `[spotlight] photo … failed` to Metro.
+**Verified**: web + mobile tsc, mobile 1051 tests, biome, `expo export --platform ios`.
+
 ## 2026-11-29 01:30 UTC — phase438: Spotlight design v6 — the word, full names, watermark, the agent in the video, a card on the share, the agent's voice (demo only)
 
 **Objective**: owner on v5: 「用spotlight 不用film / 名字要写全 太长字可以小一点 / 增加水印 还有分享的时候agent名片 支持视频里agent头像 还有语音功能选项」.

@@ -32,9 +32,28 @@ export type WatchFilmProps = {
    * city films have none.
    */
   footnote?: ReactNode;
+  /**
+   * The agent whose Neighborhood Spotlight this is (phase439, `?agent=`):
+   * their card under the title, with one way to reach them.
+   */
+  agent?: {
+    name: string;
+    brokerage: string | null;
+    phone: string | null;
+    email: string;
+    photoUrl: string | null;
+  };
 };
 
-export function WatchFilm({ eyebrow, name, line, film, appStoreUrl, footnote }: WatchFilmProps) {
+export function WatchFilm({
+  eyebrow,
+  name,
+  line,
+  film,
+  appStoreUrl,
+  footnote,
+  agent,
+}: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
   /**
@@ -163,6 +182,40 @@ export function WatchFilm({ eyebrow, name, line, film, appStoreUrl, footnote }: 
         <p className="font-medium text-white/70 text-xs uppercase tracking-[0.14em]">{eyebrow}</p>
         <h1 className="mt-1 font-semibold text-3xl tracking-tight">{name}</h1>
         {line ? <p className="mt-1 text-sm text-white/85 leading-snug">{line}</p> : null}
+        {agent ? (
+          <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/15 p-2.5">
+            {agent.photoUrl ? (
+              <img
+                src={agent.photoUrl}
+                alt=""
+                className="h-11 w-11 shrink-0 rounded-full border border-white/80 object-cover"
+              />
+            ) : (
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/80 font-semibold text-ink text-sm">
+                {agent.name
+                  .split(/\s+/)
+                  .map((w) => w[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
+            )}
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block font-semibold text-sm">{agent.name}</span>
+              <span className="block text-white/80 text-xs">
+                {[agent.brokerage, agent.phone].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            <a
+              href={
+                agent.phone ? `tel:${agent.phone.replace(/[^\d+]/g, '')}` : `mailto:${agent.email}`
+              }
+              className="shrink-0 rounded-full bg-white px-3.5 py-1.5 font-semibold text-ink text-xs"
+            >
+              Contact
+            </a>
+          </div>
+        ) : null}
         <a
           href={appStoreUrl}
           className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-ink"

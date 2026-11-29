@@ -9,16 +9,21 @@ import { supabase } from "../supabase";
 
 export type AgentCard = {
 	id: string;
+	/** For the share link: `/watch/c/<community>?agent=<slug>`. */
+	slug: string;
 	name: string;
 	brokerage: string | null;
 	phone: string | null;
 	email: string;
 	licence: string | null;
 	photoUrl: string | null;
+	/** A recorded voice exists; "My voice" narration may be chosen. */
+	hasVoice: boolean;
 };
 
 export type Place = {
 	id: string;
+	slug?: string;
 	name: string;
 	city: string | null;
 	state: string;
@@ -58,9 +63,14 @@ export type FilmMedia = {
 	url: string | null;
 };
 
+export type FilmOptions = { showName: boolean; narration: "percho" | "agent" };
+
 export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
 	missing: string | null;
 	media: FilmMedia[];
+	/** The finished Spotlight, once Percho has made one. */
+	film: { url: string; poster: string } | null;
+	options: FilmOptions;
 };
 
 /** One item's upload, as the server prepared it. */
@@ -191,4 +201,22 @@ export function problem(r: { status: number; error: string }): string {
 	if (r.error === "too_many_items")
 		return "That’s more than one spotlight can hold. Pick fewer.";
 	return "Something went wrong. Please try again.";
+}
+
+export const setFilmOptions = (filmId: string, options: Partial<FilmOptions>) =>
+	call<{ film: FilmDetail }>(`/films/${filmId}`, {
+		method: "PATCH",
+		body: options,
+	});
+
+/** Where to PUT the agent's photo, and the path to report back. */
+export const startPhoto = () =>
+	call<{ url: string; path: string }>("/photo", { method: "POST" });
+
+export const finishPhoto = (path: string) =>
+	call<{ agent: AgentCard }>("/photo", { method: "PATCH", body: { path } });
+
+/** The link an agent shares: their Spotlight, their card under it. */
+export function shareUrl(communitySlug: string, agentSlug: string): string {
+	return `https://www.percho.co/watch/c/${encodeURIComponent(communitySlug)}?agent=${encodeURIComponent(agentSlug)}`;
 }

@@ -149,3 +149,40 @@ export async function uploadAll(
 	}
 	return arrived;
 }
+
+/**
+ * The agent's photo for their card and their Spotlights (phase439): one
+ * picture from the library, cropped square on the phone, sent as JPEG.
+ * Null when cancelled or on a build without the picker.
+ */
+export async function pickPhoto(): Promise<string | null> {
+	try {
+		const picker = await import("expo-image-picker");
+		const res = await picker.launchImageLibraryAsync({
+			mediaTypes: ["images"],
+			allowsEditing: true,
+			aspect: [1, 1],
+			quality: 0.85,
+			preferredAssetRepresentationMode:
+				picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+		});
+		return res.canceled ? null : (res.assets[0]?.uri ?? null);
+	} catch {
+		return null;
+	}
+}
+
+/** PUT one JPEG to a signed upload URL. */
+export async function uploadJpeg(url: string, uri: string): Promise<boolean> {
+	try {
+		const fs = await import("expo-file-system/legacy");
+		const r = await fs.uploadAsync(url, uri, {
+			httpMethod: "PUT",
+			uploadType: fs.FileSystemUploadType.BINARY_CONTENT,
+			headers: { "Content-Type": "image/jpeg" },
+		});
+		return r.status >= 200 && r.status < 300;
+	} catch {
+		return false;
+	}
+}
