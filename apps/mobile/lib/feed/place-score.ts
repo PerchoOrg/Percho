@@ -21,10 +21,12 @@ import {
 	type ProfileAnswer,
 	type ScoreContext,
 	type SideMatch,
+	cityItem,
+	cityUnitOf,
+	communityItem,
 	explainScore,
-	glanceFigures,
 	hasStated,
-	placeTags,
+	homeItem,
 	scoreItem,
 	scoreContext as sharedScoreContext,
 	tasteOf as sharedTasteOf,
@@ -43,77 +45,19 @@ import type { SignalState } from "./signals";
 const DOWN_WEIGHT = -0.5;
 
 export function communityFeatures(card: CommunityCardV3): ItemFeatures {
-	const { newBuild, ...figures } = glanceFigures(card.glance?.cells ?? []);
-	return {
-		id: card.id,
-		kind: "community",
-		...(card.geoUnitId ? { unitId: card.geoUnitId } : {}),
-		...(card.lat !== undefined && card.lng !== undefined
-			? { point: { lat: card.lat, lng: card.lng } }
-			: {}),
-		...figures,
-		tags: placeTags({
-			name: card.name,
-			...(card.dims ? { dims: card.dims } : {}),
-			segmentNames: (card.tourSegments ?? []).map((s) => s.name),
-			chips: (card.signals ?? []).map((s) => s.label),
-			newBuild,
-		}),
-	};
+	return communityItem(card);
 }
 
 export function areaFeatures(unit: GeoUnit): ItemFeatures {
-	const { newBuild: _unused, ...figures } = glanceFigures(
-		unit.glance?.cells ?? [],
-	);
-	return {
-		id: `area-${unit.id}`,
-		kind: "area",
-		unitId: unit.id,
-		point: unit.centroid,
-		...figures,
-		tags: [],
-	};
+	return cityItem(unit);
 }
 
-/**
- * A home: its own price, beds, size and year; its neighbourhood's grade,
- * minutes and character when the neighbourhood is in hand.
- */
+/** A home, with its neighbourhood's figures when the neighbourhood is in hand. */
 export function homeFeatures(
 	listing: ListingCardV3,
 	community?: CommunityCardV3,
 ): ItemFeatures {
-	const around = community ? communityFeatures(community) : undefined;
-	return {
-		id: listing.id,
-		kind: "home",
-		...(listing.geoUnitId
-			? { unitId: listing.geoUnitId }
-			: around?.unitId
-				? { unitId: around.unitId }
-				: {}),
-		...(listing.lat !== undefined && listing.lng !== undefined
-			? { point: { lat: listing.lat, lng: listing.lng } }
-			: around?.point
-				? { point: around.point }
-				: {}),
-		...(listing.price !== undefined ? { price: listing.price } : {}),
-		...(around?.grade !== undefined ? { grade: around.grade } : {}),
-		...(around?.minutes !== undefined ? { minutes: around.minutes } : {}),
-		tags: around?.tags.filter((t) => t !== "new_build") ?? [],
-		// The wire names a home's community by slug; the buyer's likes are by id.
-		...(community
-			? { communityId: community.id }
-			: listing.communityId
-				? { communityId: listing.communityId }
-				: {}),
-		...(listing.beds !== undefined ? { beds: listing.beds } : {}),
-		...(listing.sqft !== undefined ? { sqft: listing.sqft } : {}),
-		...(listing.yearBuilt !== undefined
-			? { yearBuilt: listing.yearBuilt }
-			: {}),
-	};
+	return homeItem(listing, community ? communityItem(community) : undefined);
 }
 
 /**
@@ -225,14 +169,7 @@ export function poolItems(pool: {
 				homeFeatures(l, community(l.communityId)),
 			),
 		],
-		cities: pool.geoUnits.map((u) => {
-			const m = areaFeatures(u).minutes;
-			return {
-				id: u.id,
-				centroid: u.centroid,
-				...(m !== undefined ? { minutes: m } : {}),
-			};
-		}),
+		cities: pool.geoUnits.map(cityUnitOf),
 	};
 }
 
