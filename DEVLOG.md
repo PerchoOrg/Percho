@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 23:15 UTC — phase478: iOS 1.1.2 (24) submitted for review — Neighborhood Spotlight in the store app, release MANUAL
+
+**Objective**: owner: Vivian cannot see her test Spotlight — the store app predates Spotlight and she is no TestFlight tester (Internal holds only the owner; she is not an App Store Connect user). Rather than invite her: 「现在你把当前版本发布到ios 她就可以用了对吧」.
+**Actions**: from the reference worktree at `7f0b251e` (phase476 — phase477 is NOT in this build): `eas build --platform ios --profile production` → EAS `9fb942ec-b820-4c55-8724-d45c1fd1e31f`, **1.1.2 (24)** (autoIncrement 23 → 24; committed here). `eas submit` (ASC key in `eas.json` locally, reverted) → ASC build `f0a4985e-db91-4961-aade-3e62917f2e6c` `VALID`, `usesNonExemptEncryption: false`, also added to `Internal`. App Store version **1.1.2** (`80af5f6f…`) created with release type **MANUAL**; What's New describes Spotlight (features, no places); review notes rewritten from 1.1.1's — the old line "The app never requests location" is no longer true and was replaced by the permission list (camera/microphone/photo library/location-while-using, each only when a feature is used), plus how to reach Spotlight with the demo account, that agent uploads are reviewed by staff before anyone sees them, and the voice-consent statement. Review submission → `WAITING_FOR_REVIEW` (23:14 UTC).
+**Open**: App Privacy labels in App Store Connect (web only, no API) still describe 1.1.1 — 1.1.2 adds user content (photos, video, voice recordings), precise location for camera shots and the agent's contact card; Apple may reject on 5.1.2 until they are updated. Once approved, the owner releases by hand; then Vivian updates from the App Store and signs in. This store build carries expo-updates (runtime by fingerprint, channel `production`), so later JS reaches store users by `eas update --channel production` — only on the owner's word.
+
+
 ## 2026-11-29 23:10 UTC — phase477: a thumbs-down no longer blinks the place block
 
 **Objective**: owner, 2026-11-29: 「点不喜欢 会闪两次」 — on a thumbs-down the place block above the feed (phase476) flashed twice as the card fell away.
