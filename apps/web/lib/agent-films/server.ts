@@ -134,7 +134,8 @@ export async function spotlightCredits(
   const { data } = await createServiceClient()
     .from('agent_films')
     .select('id, show_name, agents(name, brokerage, phone, email, headshot_url)')
-    .in('id', [...agentFilmIds]);
+    .in('id', [...agentFilmIds])
+    .eq('active', true);
   for (const row of data ?? []) {
     const a = row.agents;
     if (!row.show_name || !a) continue;
@@ -162,6 +163,7 @@ type FilmRow = Pick<
   | 'show_name'
   | 'narration'
   | 'remake_requested_at'
+  | 'active'
 >;
 type MediaRow = Pick<
   Row<'agent_film_media'>,
@@ -179,7 +181,7 @@ type MediaRow = Pick<
 >;
 
 const FILM_COLUMNS =
-  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration,remake_requested_at';
+  'id,community_id,status,rejection_reason,submitted_at,live_at,created_at,assembly_id,show_name,narration,remake_requested_at,active';
 const MEDIA_COLUMNS =
   'id,film_id,kind,status,reason,storage_path,cf_video_id,in_community,lat,duration_s,created_at';
 
@@ -309,7 +311,13 @@ export async function listFilms(agentId: string): Promise<FilmListItem[]> {
         id: f.id,
         community: c,
         status: f.status as FilmStatus,
-        line: filmLine(f.status as FilmStatus, summarise(own), c.name, f.rejection_reason),
+        line: filmLine(
+          f.status as FilmStatus,
+          summarise(own),
+          c.name,
+          f.rejection_reason,
+          f.active,
+        ),
         items: summarise(own).usable,
         coverUrl:
           posters.get(f.id) ??
@@ -350,7 +358,9 @@ export async function filmDetail(agentId: string, filmId: string) {
     /** A new version: photos newer than the cut, and whether one is asked for. */
     remake: remakeState(cut?.cutAt ?? null, media, film.remake_requested_at),
     options: { showName: film.show_name, narration: film.narration as 'percho' | 'agent' },
-    line: filmLine(status, summary, c.name, film.rejection_reason),
+    line: filmLine(status, summary, c.name, film.rejection_reason, film.active),
+    /** Off: the agent switched it off; its cuts play nowhere (phase451). */
+    active: film.active,
     /** Null when the agent may ask for the film now. */
     missing: status === 'draft' ? missing(summary, c.name) : null,
     media: shown.map((m) => ({

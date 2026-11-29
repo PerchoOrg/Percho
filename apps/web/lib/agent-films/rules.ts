@@ -94,7 +94,7 @@ export function missing(m: MediaSummary, communityName: string): string | null {
 
 export type FilmLine = {
   /** The badge on the film's row. */
-  state: 'needs_material' | 'checking' | 'live' | 'not_published';
+  state: 'needs_material' | 'checking' | 'live' | 'not_published' | 'off';
   /** The line under the badge. */
   detail: string;
 };
@@ -105,10 +105,14 @@ export function filmLine(
   m: MediaSummary,
   communityName: string,
   rejectionReason: string | null,
+  /** False when the agent switched it off (phase451). */
+  active = true,
 ): FilmLine {
   switch (status) {
     case 'live':
-      return { state: 'live', detail: 'Buyers can see it in the app' };
+      return active
+        ? { state: 'live', detail: 'Buyers can see it in the app' }
+        : { state: 'off', detail: 'Switched off — buyers do not see it' };
     case 'submitted':
       return { state: 'checking', detail: 'Percho is making it — usually within a day' };
     case 'rejected':

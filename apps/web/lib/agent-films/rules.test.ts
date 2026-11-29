@@ -187,3 +187,12 @@ describe('circleBoundary', () => {
     expect(ring[8]?.[1]).toBeCloseTo(34 + 500 / 111_320, 4);
   });
 });
+
+describe('filmLine — switched off', () => {
+  it('reads Off for a live Spotlight its agent switched off, and nothing else changes', () => {
+    const m = { usable: 6, located: 6, inside: 6 };
+    expect(filmLine('live', m, 'X', null, false).state).toBe('off');
+    expect(filmLine('live', m, 'X', null).state).toBe('live');
+    expect(filmLine('submitted', m, 'X', null, false).state).toBe('checking');
+  });
+});

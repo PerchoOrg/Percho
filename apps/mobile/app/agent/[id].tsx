@@ -12,9 +12,11 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
+	ActionSheetIOS,
 	ActivityIndicator,
 	Alert,
 	Image,
+	Platform,
 	Pressable,
 	ScrollView,
 	Share,
@@ -34,11 +36,13 @@ import {
 	type FilmOptions,
 	MAX_ITEMS,
 	addMedia,
+	deleteFilm,
 	finishPhoto,
 	getFilm,
 	markUploaded,
 	problem,
 	remakeFilm,
+	setFilmActive,
 	setFilmOptions,
 	shareUrl,
 	startPhoto,
@@ -171,6 +175,76 @@ export default function SpotlightScreen() {
 		else load();
 	};
 
+	/**
+	 * The ••• menu (phase451; owner 2026-11-29: 「状态管理 可以activate
+	 * deactivate delete」): a live Spotlight switches off and on; any can be
+	 * deleted, after a second ask.
+	 */
+	const manage = () => {
+		if (!film) return;
+		const live = film.status === "live";
+		const on = film.active !== false;
+		const options = [
+			...(live ? [on ? "Deactivate" : "Activate"] : []),
+			"Delete",
+			"Cancel",
+		];
+		const pick = (i: number) => {
+			if (options[i] === "Delete") confirmDelete();
+			else if (options[i] === "Deactivate") void switchTo(false);
+			else if (options[i] === "Activate") void switchTo(true);
+		};
+		if (Platform.OS === "ios") {
+			ActionSheetIOS.showActionSheetWithOptions(
+				{
+					options,
+					destructiveButtonIndex: options.indexOf("Delete"),
+					cancelButtonIndex: options.length - 1,
+				},
+				pick,
+			);
+			return;
+		}
+		Alert.alert(film.community.name, undefined, [
+			...options.slice(0, -1).map((text, i) => ({
+				text,
+				onPress: () => pick(i),
+				...(text === "Delete" ? { style: "destructive" as const } : {}),
+			})),
+			{ text: "Cancel", style: "cancel" as const },
+		]);
+	};
+
+	const switchTo = async (active: boolean) => {
+		const r = await setFilmActive(id, active);
+		if (r.ok) setFilm(r.data.film);
+		else Alert.alert("Couldn’t change it", problem(r));
+		if (userId) void reload(userId);
+	};
+
+	const confirmDelete = () =>
+		Alert.alert(
+			"Delete this spotlight?",
+			"Its video and your photos are removed. This can’t be undone.",
+			[
+				{ text: "Cancel", style: "cancel" },
+				{
+					text: "Delete",
+					style: "destructive",
+					onPress: () => {
+						void deleteFilm(id).then((r) => {
+							if (!r.ok) {
+								Alert.alert("Couldn’t delete it", problem(r));
+								return;
+							}
+							if (userId) void reload(userId);
+							router.back();
+						});
+					},
+				},
+			],
+		);
+
 	const share = () => {
 		if (!film?.community.slug || !agent) return;
 		void Share.share({
@@ -242,7 +316,15 @@ export default function SpotlightScreen() {
 					<Text style={styles.back}>‹ You</Text>
 				</Pressable>
 				<Text style={styles.barTitle}>{SPOTLIGHT.page}</Text>
-				<View style={styles.barSide} />
+				<Pressable
+					onPress={manage}
+					hitSlop={10}
+					accessibilityRole="button"
+					accessibilityLabel="Manage this spotlight"
+					style={[styles.barSide, styles.barRight]}
+				>
+					<Text style={styles.more}>•••</Text>
+				</Pressable>
 			</View>
 			<ScrollView
 				contentContainerStyle={[
@@ -513,6 +595,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 20,
 	},
 	barSide: { minWidth: 64 },
+	barRight: { alignItems: "flex-end" },
+	more: { ...textStyles.headline, color: colors.accent, letterSpacing: 1 },
 	barTitle: {
 		...textStyles.headline,
 		color: colors.ink,

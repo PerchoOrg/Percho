@@ -42,7 +42,9 @@ export type FilmState =
 	| "needs_material"
 	| "checking"
 	| "live"
-	| "not_published";
+	| "not_published"
+	/** A live Spotlight its agent switched off (phase451). */
+	| "off";
 
 export type FilmListItem = {
 	id: string;
@@ -82,6 +84,8 @@ export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
 	 * whether the agent has asked for it. Absent from an older server.
 	 */
 	remake?: { newItems: number; state: "none" | "available" | "requested" };
+	/** False when the agent switched it off (phase451). Absent from an older server. */
+	active?: boolean;
 };
 
 /** One item's upload, as the server prepared it. */
@@ -247,6 +251,17 @@ export const setFilmOptions = (filmId: string, options: Partial<FilmOptions>) =>
 		method: "PATCH",
 		body: options,
 	});
+
+/** Switch a live Spotlight off or on (phase451). */
+export const setFilmActive = (filmId: string, active: boolean) =>
+	call<{ film: FilmDetail }>(`/films/${filmId}`, {
+		method: "PATCH",
+		body: { active },
+	});
+
+/** Delete a Spotlight with its material and its cuts, for good (phase451). */
+export const deleteFilm = (filmId: string) =>
+	call<{ deleted: true }>(`/films/${filmId}`, { method: "DELETE" });
 
 /** Where to PUT the agent's photo, and the path to report back. */
 export const startPhoto = () =>

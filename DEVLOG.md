@@ -23,6 +23,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 11:30 UTC — phase451: an agent can deactivate, activate and delete a Spotlight
+
+**Objective**: owner: 「状态管理 可以activate deactivate delete...」.
+**Actions**: migration `20261129110000_agent_films_active.sql` — `agent_films.active` (default true, every existing Spotlight on), and `tour_assemblies.agent_film_id` now `on delete cascade` (it was `set null`, which would have turned a deleted agent's cut into an un-credited film of Percho's own — the feed prefers those). Off means plays nowhere: `fetchVerticalVideos` drops cuts of inactive Spotlights before `pickCommunityAssemblies`, `spotlightCredits` and the share page's `getSpotlight` read `active = true`. `filmLine(…, active)` → state `off` ("Off" badge, grey; tested); `filmDetail` returns `active`. `PATCH /api/mobile/agent/films/<id>` takes `active` (live only, else 409 `not_live`); `DELETE` removes the row (media rows and cuts cascade), the uploaded files, the Stream videos of the material and of the cuts, and sets the copies in `poi_photos` rejected so no film of Percho's reuses them. Phone: ••• at the right of the Spotlight page's bar → iOS action sheet: Deactivate / Activate (live only), Delete (red) → "Delete this spotlight? Its video and your photos are removed. This can't be undone." `StateBadge` falls back to the draft look for a state it does not know.
+**Decisions**: a deleted community the agent created stays as the inactive row it already is. Share stays hidden while Off (the button shows for Live only).
+
 ## 2026-11-29 11:00 UTC — phase450: a draft Spotlight says one sentence; two notes gone from its page
 
 **Objective**: owner, on a draft's screenshots: 「很多废话 say at least 5 photos are required to create a spotlight / Remove that by continuing... / A change show that...」.
