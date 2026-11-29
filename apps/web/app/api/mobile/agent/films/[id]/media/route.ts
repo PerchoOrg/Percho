@@ -17,7 +17,7 @@
  * whether an item was taken inside the film's community.
  */
 import { MAX_ITEMS, isInside } from '@/lib/agent-films/rules';
-import { matchPoint, requireAgent } from '@/lib/agent-films/server';
+import { actingAgentId, matchPoint, requireAgent } from '@/lib/agent-films/server';
 import { createBasicDirectUpload } from '@/lib/cloudflare/stream';
 import { createServiceClient } from '@/lib/supabase/server';
 import { MediaAdd, type MediaItem, MediaUploaded, VIDEO_MAX_SECONDS } from '@/lib/zod/agent-films';
@@ -61,7 +61,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     );
   }
 
-  const film = await ownDraft(auth.agent.id, id);
+  const film = await ownDraft(await actingAgentId(auth.agent, id), id);
   if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   // Material can be added in any state (phase439): to a draft, to one being
   // made (it goes into the cut), to a live one (the next cut uses it), and to
@@ -177,7 +177,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const parsed = MediaUploaded.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
-  const film = await ownDraft(auth.agent.id, id);
+  const film = await ownDraft(await actingAgentId(auth.agent, id), id);
   if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
   const { data, error } = await createServiceClient()

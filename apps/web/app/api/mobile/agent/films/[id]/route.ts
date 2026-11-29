@@ -22,7 +22,12 @@
  * videos of its material and of its cuts, and the copies Percho took into the community's photo pool are
  * set rejected so no film of Percho's picks them up again.
  */
-import { filmDetail, requireAgent, useVoiceCut } from '@/lib/agent-films/server';
+import {
+  actingAgentId,
+  filmDetail,
+  requireAgent,
+  useVoiceCut,
+} from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { deleteVideo } from '@/lib/cloudflare/stream';
 import { FilmOptions } from '@/lib/zod/agent-films';
@@ -34,7 +39,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   const { id } = await params;
-  const film = await filmDetail(auth.agent.id, id);
+  const film = await filmDetail(await actingAgentId(auth.agent, id), id);
   if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   return NextResponse.json({ film });
 }
@@ -52,11 +57,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
   const parsed = FilmOptions.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-  if (parsed.data.narration === 'agent' && !auth.agent.voice_id) {
-    return NextResponse.json({ error: 'no_voice' }, { status: 409 });
+  const owner = await actingAgentId(auth.agent, id);
+  if (parsed.data.narration === 'agent') {
+    // The Spotlight's agent's voice — the caller's unless the super admin acts for them.
+    const { data: who } = await createServiceClient()
+      .from('agents')
+      .select('voice_id')
+      .eq('id', owner)
+      .maybeSingle();
+    if (!who?.voice_id) return NextResponse.json({ error: 'no_voice' }, { status: 409 });
   }
   if (parsed.data.active !== undefined) {
-    const film = await filmDetail(auth.agent.id, id);
+    const film = await filmDetail(owner, id);
     if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     if (film.status !== 'live') return NextResponse.json({ error: 'not_live' }, { status: 409 });
   }
@@ -65,31 +77,34 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     ...(parsed.data.showName !== undefined ? { show_name: parsed.data.showName } : {}),
     ...(parsed.data.narration !== undefined ? { narration: parsed.data.narration } : {}),
     ...(parsed.data.active !== undefined ? { active: parsed.data.active } : {}),
+    ...(parsed.data.portrait !== undefined ? { portrait: parsed.data.portrait } : {}),
   };
   const { data, error } = await createServiceClient()
     .from('agent_films')
     .update(patch)
     .eq('id', id)
-    .eq('agent_id', auth.agent.id)
+    .eq('agent_id', owner)
     .select('id');
   if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
   if (!data?.length) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   // The voice switches the cut that plays, at once when it exists (phase471).
-  if (parsed.data.narration) await useVoiceCut(id, parsed.data.narration);
-  return NextResponse.json({ film: await filmDetail(auth.agent.id, id) });
+  // ...and so does the talking portrait (phase475).
+  if (parsed.data.narration || parsed.data.portrait !== undefined) await useVoiceCut(id);
+  return NextResponse.json({ film: await filmDetail(owner, id) });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   const { id } = await params;
+  const owner = await actingAgentId(auth.agent, id);
   const db = createServiceClient();
 
   const { data: film } = await db
     .from('agent_films')
     .select('id')
     .eq('id', id)
-    .eq('agent_id', auth.agent.id)
+    .eq('agent_id', owner)
     .maybeSingle();
   if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 

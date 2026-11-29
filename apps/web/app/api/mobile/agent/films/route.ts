@@ -24,7 +24,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
-  return NextResponse.json({ films: await listFilms(auth.agent.id) });
+  return NextResponse.json({
+    films: await listFilms(auth.agent.id, auth.agent.super_admin),
+  });
 }
 
 export async function POST(req: Request) {

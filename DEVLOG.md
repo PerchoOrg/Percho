@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 22:40 UTC — phase475: the talking portrait (HeyGen via OpenRouter), a super admin, and Vivian's Laurel Springs test Spotlight
+
+**Objective**: owner: 「有没有可能用agent头像生成一段视频放在agent card的地方 像是在实时解说？」 → 「用Vivian的账号做测试 … 新加一个小区来做这个测试 还没有她的声音 暂时可以先用percho的 … 把我设置super admin账号 可以access她的测试数据」.
+**Actions**:
+- Migration `20261129220000_portrait_and_super_admin.sql`: `agent_films.portrait`, `tour_assemblies.portrait` (a Spotlight keeps cuts with and without, as with voices), `agents.super_admin` (not `is_admin`, which all three staff agents hold for the web admin).
+- `scripts/render-worker/portrait.py` (tested): `narration_track` lays the cut's lines at their starts on one silent track the film's length; `talking_portrait` sends the agent's photo and that track (signed URL) to **HeyGen Avatar 6 Turbo** through OpenRouter's `/videos` (`input_references` image_url + audio_url, 1080p, $0.05/s per the models endpoint); `overlay_portrait` cuts it to a 24%-wide circle with a white ring at the top right, 17% down — under the phone's corner controls, where "Contact agent" sits — and drops it before the end card. Worker: on a cut with `portrait`, any failure logs and ships the cut without it. `storage_signed_url` added.
+- `runAssemble` stamps `portrait` from the Spotlight; `useVoiceCut` now matches voice AND portrait, so a switch either way plays the kept cut or queues one. PATCH takes `portrait`.
+- Super admin: `actingAgentId(agent, film)` — every per-Spotlight route acts for the film's own agent when the caller is `super_admin`; `GET /films` lists everyone's, others' rows carrying `agentName`; `filmDetail.owner` is that agent's card. Phone: the Spotlight page shows the film's agent (card line, voice, share link — "Mine" on someone else's Spotlight without a voice says so instead of opening the recorder), a third feature **Live portrait** (switch; "Add a photo to your card first" without one; "Making it…"), and the You tab labels others' Spotlights with the agent's name.
+- Vivian (`6b018021`, vivzh123@gmail.com): her photo (the owner's screenshot, cropped to 512² head-and-shoulders) as `headshot_url`. Spotlight `696545d7` on **Laurel Springs, Suwanee** (`55647424`, unfilmed) with the nine Laurel Springs test photos and the 8 s clip (Stream `f315c5e7…`), submitted; `ingest-agent-film` → 10 items, the clip as footage, credited to the Google contributors with a not-for-publication note.
+- Laurel Springs to the new-film standard: `community:values` 498 homes, Forsyth median $1,216,400; `community:highway` 11.9 min / 5.6 mi to GA-400; `community:safety` Emory Johns Creek Hospital 2.6 mi, Forsyth Fire Station #10 0.7 mi, zone X; `community:profile --apply`. Data files gain only its entries.
+- Tour run `297caf87`: research, 26 places resolved, photos (48 shots), then tag → plan → generate in progress.
+**Decisions**: the test photos are other people's (Google Maps) — the Spotlight is switched off once cut, so it plays nowhere public; the owner sees it in the app as super admin. The portrait is burned into the cut, not a second player: the feed plays one video at a time, and a burned portrait travels to the share page and downloads.
+
+
 ## 2026-11-29 22:34 UTC — phase474: You may also like arrives with the page
 
 **Objective**: Owner, 2026-11-29: 「这部分内容总是打开页面后过几秒才出来 可以pre load这部分做到和页面同时加载吗」.

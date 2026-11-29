@@ -69,7 +69,7 @@ export default function SpotlightScreen() {
 		failed?: string;
 	}>();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
-	const agent = useAgentStore((s) => s.agent);
+	const me = useAgentStore((s) => s.agent);
 	const reload = useAgentStore((s) => s.load);
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -215,19 +215,22 @@ export default function SpotlightScreen() {
 		);
 
 	const share = () => {
-		if (!film?.community.slug || !agent) return;
+		const who = film?.owner ?? me;
+		if (!film?.community.slug || !who) return;
 		void Share.share({
-			url: shareUrl(film.community.slug, agent.slug),
-			message: `${film.community.name} — a Neighborhood Spotlight by ${agent.name}`,
+			url: shareUrl(film.community.slug, who.slug),
+			message: `${film.community.name} — a Neighborhood Spotlight by ${who.name}`,
 		});
 	};
 
 
 	const setOption = async (patch: Partial<FilmOptions>) => {
 		if (!film) return;
-		if (patch.narration === "agent" && !agent?.hasVoice) {
-			// No voice yet: record it first; that screen switches this Spotlight to it.
-			router.push("/agent/voice");
+		const who = film.owner ?? me;
+		if (patch.narration === "agent" && !who?.hasVoice) {
+			// No voice yet: the agent records it once, from their own phone.
+			if (who?.id === me?.id) router.push("/agent/voice");
+			else Alert.alert("No voice yet", `${who?.name ?? "This agent"} hasn’t recorded one.`);
 			return;
 		}
 		setFilm({ ...film, options: { ...film.options, ...patch } });
@@ -250,6 +253,8 @@ export default function SpotlightScreen() {
 		);
 	}
 
+	// The Spotlight's agent: the caller, or — for the super admin — whoever made it.
+	const owner = film.owner ?? me;
 	const state = film.line.state;
 	const long = film.community.name.length > LONG_NAME;
 	// The whole frame, as the feed card shows it (owner 2026-11-29: 「显示的video
@@ -353,7 +358,7 @@ export default function SpotlightScreen() {
 					) : null}
 				</View>
 
-				{agent ? (
+				{owner ? (
 					<>
 						<Text style={styles.head}>{SPOTLIGHT.options}</Text>
 						<View style={styles.card}>
@@ -364,7 +369,7 @@ export default function SpotlightScreen() {
 								<View style={styles.optText}>
 									<Text style={styles.optLabel}>Your card</Text>
 									<Text style={styles.optSub} numberOfLines={1}>
-										{[agent.name, agent.brokerage].filter(Boolean).join(" · ")}
+										{[owner.name, owner.brokerage].filter(Boolean).join(" · ")}
 									</Text>
 								</View>
 								<Switch
@@ -378,7 +383,7 @@ export default function SpotlightScreen() {
 									<Text style={styles.optLabel}>Voice</Text>
 									{/* Both versions are kept and switch at once (phase471); the
 									    line says only what cannot be seen from the switch. */}
-									{!agent.hasVoice ? (
+									{!owner.hasVoice ? (
 										<Text style={styles.optSub}>Yours: not recorded</Text>
 									) : film.options.narration === "agent" &&
 										film.voices?.agent === "making" ? (
@@ -410,6 +415,26 @@ export default function SpotlightScreen() {
 										</Pressable>
 									))}
 								</View>
+							</View>
+							{/* The agent's photo speaking the narration in the corner
+							    (phase475, owner: 「用agent头像生成一段视频放在agent card的
+							    地方 像是在实时解说」). Paid, off until chosen; the cuts
+							    with and without are both kept. */}
+							<View style={styles.opt}>
+								<View style={styles.optText}>
+									<Text style={styles.optLabel}>Live portrait</Text>
+									{!owner.photoUrl ? (
+										<Text style={styles.optSub}>Add a photo to your card first</Text>
+									) : film.options.portrait && making ? (
+										<Text style={styles.optSub}>Making it…</Text>
+									) : null}
+								</View>
+								<Switch
+									value={film.options.portrait ?? false}
+									disabled={!owner.photoUrl}
+									onValueChange={(v) => void setOption({ portrait: v })}
+									trackColor={{ true: colors.pos }}
+								/>
 							</View>
 						</View>
 					</>

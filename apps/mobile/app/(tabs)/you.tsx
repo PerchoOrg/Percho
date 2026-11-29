@@ -379,6 +379,12 @@ export default function YouTab() {
 									>
 										{f.community.name}
 									</Text>
+									{/* Someone else's, listed for the super admin (phase475). */}
+									{f.agentName ? (
+										<Text style={styles.rowSub} numberOfLines={1}>
+											{f.agentName}
+										</Text>
+									) : null}
 								</View>
 								<StateBadge state={f.line.state} />
 								<Text style={styles.chevron}>›</Text>

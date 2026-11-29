@@ -49,6 +49,12 @@
       "homes": 368,
       "median": 797600
     },
+    "laurel-springs-2": {
+      "county": "Forsyth",
+      "homes": 498,
+      "median": 1216400,
+      "taxYear": 2026
+    },
     "medlock-bridge": {
       "county": "Fulton",
       "homes": 637,

@@ -61,6 +61,7 @@ from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
 from film_timeline import played_timeline  # type: ignore  # noqa: E402
 import footage  # type: ignore  # noqa: E402
+import portrait  # type: ignore  # noqa: E402
 import spotlight  # type: ignore  # noqa: E402
 
 
@@ -251,6 +252,18 @@ def storage_download(bucket: str, path: str, dest: Path) -> None:
         with dest.open("wb") as f:
             for chunk in r.iter_content(chunk_size=1 << 15):
                 f.write(chunk)
+
+
+def storage_signed_url(bucket: str, path: str, expires_s: int) -> str:
+    """A time-limited URL to a private object, for a provider to fetch it."""
+    r = requests.post(
+        f"{STORAGE}/object/sign/{bucket}/{path}",
+        headers={"apikey": SERVICE_KEY, "Authorization": f"Bearer {SERVICE_KEY}"},
+        json={"expiresIn": expires_s},
+        timeout=30,
+    )
+    r.raise_for_status()
+    return f"{STORAGE}{r.json()['signedURL']}"
 
 
 def storage_upload(bucket: str, path: str, src: Path, content_type: str = "image/jpeg") -> None:
@@ -2287,7 +2300,7 @@ def claim_assembly() -> dict[str, Any] | None:
             {
                 # `agent_film_id` (phase440) exists on community assemblies only.
                 "select": f"id,{fk},run_id,ordered_clips,narration,bgm,status,place:{owner}(name)"
-                + (",agent_film_id,narration_voice" if table == "tour_assemblies" else ""),
+                + (",agent_film_id,narration_voice,portrait" if table == "tour_assemblies" else ""),
                 "status": "eq.pending",
                 "order": "created_at.asc",
                 "limit": "1",
@@ -2689,6 +2702,27 @@ def process_assembly(row: dict[str, Any]) -> None:
                 total,
                 replicated_voice=spotlight.voice_for(agent, row.get("narration_voice")),
             )
+        # The agent's photo speaking the narration, top right (phase475) —
+        # only on a cut of a Spotlight that asked for it. Any failure leaves
+        # the cut without it rather than without a film.
+        if row.get("portrait") and agent and agent.get("photo_url") and placed:
+            try:
+                track = portrait.narration_track(placed, total, workdir / "portrait-track.wav")
+                track_path = f"portrait/{assembly_id}.wav"
+                storage_upload("agent-uploads", track_path, track, content_type="audio/wav")
+                clip, cost = portrait.talking_portrait(
+                    agent["photo_url"],
+                    storage_signed_url("agent-uploads", track_path, 3600),
+                    workdir / "portrait.mp4",
+                    os.environ["OPENROUTER_API_KEY"],
+                )
+                until = total - end_card_s - (END_CARD_FADE if end_card_s else 0.0)
+                out_path = portrait.overlay_portrait(
+                    out_path, clip, scale_to[0], scale_to[1], until, workdir / "with-portrait.mp4"
+                )
+                print(f"[assembly {assembly_id}] talking portrait on (cost {cost})", flush=True)
+            except Exception as exc:  # noqa: BLE001 — the film matters more
+                print(f"[assembly {assembly_id}] portrait failed, cut goes out without it: {exc}", flush=True)
         if bgm or placed:
             print(
                 f"[assembly {assembly_id}] muxing "
