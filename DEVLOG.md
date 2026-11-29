@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 23:10 UTC — phase477: a thumbs-down no longer blinks the place block
+
+**Objective**: owner, 2026-11-29: 「点不喜欢 会闪两次」 — on a thumbs-down the place block above the feed (phase476) flashed twice as the card fell away.
+**Actions**: `components/SwipeStack.tsx` — `PagerHandle.position` (an index into `items`) replaced by `PagerHandle.follow: DeckFollow`: `at` = `topAbs − tx/pitch` (the stack's own UI numbering, no shift) and `uiIndexOf`, a shared map key → UI index written in a layout effect whenever a mounted key or its UI index changes; `shiftNow` removed. `components/feed/FollowingBlock.tsx` — takes `cardKey` + `follow` and reads its card's UI index by key; a key the stack has not placed yet shows only if it is in front. `app/(tabs)/feed.tsx` passes the key and the handle's `follow`.
+**Decisions**: The phase476 block worked in `items`' numbering. A dismissal removes a card, so every later card's index drops by one and the stack's offset rises by one — the follower learned both through separate writes, and a block newly mounted at that commit computed its first frame against the old offset (the card after next showed at full for a frame). In UI numbering a mounted card's index never changes, which is how the cards themselves are placed, so nothing the follower reads moves at that commit.
+**Issues**: none in typecheck / 1102 tests / `expo export`. The `useExhaustiveDependencies` error at `feed.tsx` (`takeSeq`) is on main already, not this change.
+**Resolution**: not seen on a device by me — the owner checks the thumbs-down on his phone.
+**Next steps**: if a blink remains, it is the dismissed card's own block (its key leaves the map at the same commit) — log `follow.at` and the map per frame before changing more.
+
 ## 2026-11-29 23:01 UTC — phase476: the place block above the feed follows the card
 
 **Objective**: Owner, 2026-11-29: 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」.

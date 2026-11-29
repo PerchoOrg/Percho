@@ -2,51 +2,46 @@
  * One card's place block, shown as much as its card is in front (phase476).
  *
  * The feed stacks the block of the card in front with those of its
- * neighbours; each reads the deck's live position (`PagerHandle.position`)
- * and fades and slides with its card — so the place line, Map and figures
- * move with the drag and land with the card, instead of changing a beat after
- * the turn has settled.
+ * neighbours; each reads where the deck is (`PagerHandle.follow`) and fades
+ * and slides with its card — so the place line, Map and figures move with the
+ * drag and land with the card, instead of changing a beat after the turn has
+ * settled.
  *
  * The block of the card in front holds the space; the others lie over it and
  * take no touches.
  */
-import { type ReactNode, useLayoutEffect } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
-import Animated, {
-	type SharedValue,
-	useAnimatedStyle,
-	useSharedValue,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { followLook } from "../../lib/gesture/follow";
+import type { DeckFollow } from "../SwipeStack";
 
 export function FollowingBlock({
-	index,
-	position,
+	cardKey,
+	follow,
 	inFront,
 	children,
 }: {
-	/** Its card's index in the deck. */
-	index: number;
-	position: SharedValue<number> | null;
+	/** Its card's key in the stack (`keyExtractor`). */
+	cardKey: string;
+	follow: DeckFollow | null;
 	/** The card in front as React last drew it: holds the space, takes touches. */
 	inFront: boolean;
 	children: ReactNode;
 }) {
 	/*
-	 * The index travels to the UI thread the way the stack's own cursor does:
-	 * written in a layout effect, in the commit that changed it. When a hidden
-	 * card leaves, every card after it moves down one in `items` and the stack
-	 * moves its offset in that same commit — read from props, the index would
-	 * arrive a frame before the offset and the block would blink.
+	 * Found by key, in the stack's UI numbering (phase477): a card keeps its UI
+	 * index while it is mounted, so the commit that takes a hidden card out
+	 * changes nothing this reads. A card the stack has not placed yet — a
+	 * neighbour that has just come into range — is shown only if it is the one
+	 * in front.
 	 */
-	const at = useSharedValue(index);
-	useLayoutEffect(() => {
-		at.value = index;
-	}, [index, at]);
 	const style = useAnimatedStyle(() => {
-		if (position === null)
-			return { opacity: 1, transform: [{ translateX: 0 }] };
-		const look = followLook(position.value - at.value);
+		const ui = follow === null ? undefined : follow.uiIndexOf.value[cardKey];
+		if (follow === null || ui === undefined) {
+			return { opacity: inFront ? 1 : 0, transform: [{ translateX: 0 }] };
+		}
+		const look = followLook(follow.at.value - ui);
 		return {
 			opacity: look.opacity,
 			transform: [{ translateX: look.translateX }],

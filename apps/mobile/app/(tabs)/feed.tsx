@@ -44,10 +44,10 @@ import {
 } from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import type { SharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
 	type CardRenderArgs,
+	type DeckFollow,
 	type PagerHandle,
 	SwipeStack,
 } from "../../components/SwipeStack";
@@ -952,12 +952,10 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	/** Turns the page, or takes the card in front out, for a control (`SwipeStack`). */
 	const pager = useRef<PagerHandle | null>(null);
 	/** Where the deck is, live — what the place block above it follows. */
-	const [deckPosition, setDeckPosition] = useState<SharedValue<number> | null>(
-		null,
-	);
+	const [deckFollow, setDeckFollow] = useState<DeckFollow | null>(null);
 	const onPagerReady = useCallback((handle: PagerHandle) => {
 		pager.current = handle;
-		setDeckPosition(handle.position);
+		setDeckFollow(handle.follow);
 	}, []);
 
 	/**
@@ -1594,12 +1592,13 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
 							const card = deck[k];
 							if (card === undefined && k !== activeIndex) return null;
-							if (deckPosition === null && k !== activeIndex) return null;
+							if (deckFollow === null && k !== activeIndex) return null;
+							const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
 							return (
 								<FollowingBlock
-									key={card ? (keys[k] ?? `#${k}`) : "none"}
-									index={k}
-									position={deckPosition}
+									key={cardKey}
+									cardKey={cardKey}
+									follow={deckFollow}
 									inFront={k === activeIndex}
 								>
 									{placeBlockFor(card)}

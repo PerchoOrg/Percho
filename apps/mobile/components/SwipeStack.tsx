@@ -63,6 +63,7 @@ import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -107,14 +108,26 @@ export interface PagerHandle {
 	 * must remove it from `items` there.
 	 */
 	dismiss: () => void;
-	/**
-	 * Where the deck is, as an index into `items`, live on the UI thread
-	 * (phase476): the front card's index while it rests, and a fraction between
-	 * two cards while a finger or a spring moves them — 3.4 is the fourth card
-	 * four tenths of the way to the fifth. What sits above the stack can follow
-	 * the cards with it instead of waiting for the turn to settle.
-	 */
-	position: SharedValue<number>;
+	/** Where the deck is, live — for what sits above it to follow (phase476). */
+	follow: DeckFollow;
+}
+
+/**
+ * Where the deck is, live on the UI thread, in the stack's own UI numbering
+ * (phase476, reworked phase477): `at` is the UI index in front while the
+ * cards rest and a fraction between two while a finger or a spring moves them;
+ * `uiIndexOf` names each mounted card's UI index by its key.
+ *
+ * UI numbering, not `items`' — because a card's UI index never changes while
+ * it is mounted. When a hidden card leaves, every later card moves down one in
+ * `items`; read in that numbering, a follower had to learn the new index and
+ * the new offset in two writes, and between them it blinked (owner,
+ * 2026-11-29: 「点不喜欢 会闪两次」). In UI numbering nothing it reads changes
+ * at that commit: the cards themselves are placed this way.
+ */
+export interface DeckFollow {
+	at: SharedValue<number>;
+	uiIndexOf: SharedValue<Readonly<Record<string, number>>>;
 }
 
 /** What a face needs to animate with the drag. `tx` is live on the UI thread. */
@@ -453,14 +466,25 @@ export function SwipeStack<T>({
 	});
 
 	/**
-	 * `PagerHandle.position`: the front card's UI index less the drag, back in
-	 * `items`' own numbering. The cards are drawn from the same two values, so
-	 * this is exactly where they are, frame for frame — through the handoff
-	 * too, which moves `topAbs` by one as it puts the drag back to 0.
+	 * `PagerHandle.follow`: the front card's UI index less the drag. The cards
+	 * are drawn from the same two values, so this is exactly where they are,
+	 * frame for frame — through a turn's handoff and a dismissal's, which each
+	 * move `topAbs` by one as they put the drag back to 0.
 	 */
-	const shiftNow = useSharedValue(0);
-	const position = useDerivedValue(
-		() => topAbs.value - shiftNow.value - tx.value / pitch,
+	const followAt = useDerivedValue(() => topAbs.value - tx.value / pitch);
+	const uiIndexLive = useSharedValue<Readonly<Record<string, number>>>({});
+	const mountedUi = mounted
+		.map((m) => `${m.key}\u0000${m.absIndex + shift}`)
+		.join("\u0001");
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `mountedUi` is the trigger — it changes exactly when a key or its UI index does
+	useLayoutEffect(() => {
+		uiIndexLive.value = Object.fromEntries(
+			mounted.map((m) => [m.key, m.absIndex + shift]),
+		);
+	}, [mountedUi, uiIndexLive]);
+	const follow = useMemo(
+		(): DeckFollow => ({ at: followAt, uiIndexOf: uiIndexLive }),
+		[followAt, uiIndexLive],
 	);
 
 	/**
@@ -475,8 +499,7 @@ export function SwipeStack<T>({
 	 */
 	useLayoutEffect(() => {
 		topAbs.value = activeIndex + shift;
-		shiftNow.value = shift;
-	}, [activeIndex, shift, topAbs, shiftNow]);
+	}, [activeIndex, shift, topAbs]);
 
 	/**
 	 * The caller's list has caught up with a dismissal: every card left has
@@ -516,7 +539,7 @@ export function SwipeStack<T>({
 	// caller keeps the handle in a ref.
 	useEffect(() => {
 		onPagerReady?.({
-			position,
+			follow,
 			page,
 			dismiss: () => {
 				const front = inFront.current;
@@ -526,7 +549,7 @@ export function SwipeStack<T>({
 				dismiss();
 			},
 		});
-	}, [onPagerReady, page, dismiss, position]);
+	}, [onPagerReady, page, dismiss, follow]);
 
 	/**
 	 * The FIXED stage (owner spec 2026-08-15: 「页面骨架固定, card 可以不同
