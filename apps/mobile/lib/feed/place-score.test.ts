@@ -5,11 +5,16 @@
  */
 import { defaultWeights } from "@percho/shared/priorities";
 import {
+	EMPTY_PROFILE,
+	type ItemFeatures,
+	type Profile,
 	type Ranked,
 	SCORE_WEIGHTS,
 	explainScore,
 	interleave,
 	placeMatches,
+	scoreItem,
+	scoreContext as sharedScoreContext,
 	spread,
 } from "@percho/shared/recommend";
 import { describe, expect, it } from "vitest";
@@ -286,19 +291,34 @@ describe("scorePlace", () => {
 		expect(total(ashley, s).parts.place).toBeGreaterThan(0);
 	});
 
-	it("ranks on school grade only when the buyer raised Schools", () => {
-		const s = like(EMPTY_SIGNALS, windward);
-		expect(total(sawnee, s).parts.stated).toBe(0);
+	it("reads school grade from the likes, and more when Schools is raised", () => {
+		// Nothing liked, nothing said: grade does not move the order.
+		expect(total(sawnee, EMPTY_SIGNALS).parts.schools).toBe(0);
+		// Two A+ places liked (owner, 2026-11-30, "B"): an A+ place is a full
+		// match, a B+ one counts against.
+		const s = like(like(EMPTY_SIGNALS, windward), medlock);
 		expect(hasStatedForFeed(scoreContext(s, POOL, defaultWeights()))).toBe(
 			false,
 		);
+		expect(total(windermere, s).parts.schools).toBeCloseTo(
+			SCORE_WEIGHTS.schools,
+		);
+		expect(total(sawnee, s).parts.schools).toBeLessThan(0);
+		// Schools raised, with nothing liked: the better grade the higher.
 		const schools = { ...defaultWeights(), schools: 3 };
-		expect(total(windermere, s, schools).parts.stated).toBeCloseTo(
-			SCORE_WEIGHTS.stated,
+		expect(total(windermere, EMPTY_SIGNALS, schools).parts.schools).toBeCloseTo(
+			SCORE_WEIGHTS.schools,
 		);
-		expect(total(sawnee, s, schools).parts.stated).toBeLessThan(
-			total(windermere, s, schools).parts.stated,
+		expect(total(sawnee, EMPTY_SIGNALS, schools).parts.schools).toBeLessThan(
+			total(arbors, EMPTY_SIGNALS, schools).parts.schools,
 		);
+		expect(total(sawnee, EMPTY_SIGNALS, schools).parts.stated).toBe(0);
+	});
+
+	it("weighs price, place and schools above a place's character", () => {
+		const { price, place, schools, tags, answers } = SCORE_WEIGHTS;
+		expect(price + place + schools).toBeGreaterThanOrEqual(65);
+		expect(tags + answers).toBeLessThan(Math.min(price, place));
 	});
 
 	it("puts the cheapest first for Cost and the closest first for Convenience", () => {
@@ -339,7 +359,7 @@ describe("scorePlace", () => {
 	it("can be read back as a line", () => {
 		const s = like(EMPTY_SIGNALS, windward);
 		expect(explainScore("White Columns", total(whiteColumns, s))).toMatch(
-			/White Columns {2}\(place \+\d+/,
+			/White Columns {2}\(.*place \+\d+/,
 		);
 	});
 });
@@ -526,6 +546,41 @@ describe("place questions (phase427)", () => {
 		at?: number,
 	) => applySwipe(s, question(id), side, undefined, at);
 	const ctx = (s: SignalState) => scoreContext(s, POOL, defaultWeights());
+
+	it("still deals the side not chosen within a hand", () => {
+		// Owner, 2026-11-30: 「如果用户选择了brand new street 我们还推其他类型的吗？
+		// 我觉得应该还是要推的」. Thirty new-build places score above the one
+		// street of mature trees; the "other" slot still deals it in the hand.
+		const items: ItemFeatures[] = Array.from({ length: 30 }, (_, i) => ({
+			id: `new-${i}`,
+			kind: "community" as const,
+			unitId: "city:one",
+			tags: ["new_build"],
+		}));
+		const trees: ItemFeatures = {
+			id: "trees",
+			kind: "community",
+			unitId: "city:one",
+			tags: [],
+		};
+		const profile: Profile = {
+			...EMPTY_PROFILE,
+			answers: [
+				{
+					chosen: { place: { field: "tag", tag: "new_build" } },
+					other: { place: { field: "notTag", tag: "new_build" } },
+				},
+			],
+		};
+		const all = [...items, trees];
+		const c = sharedScoreContext(profile, all, []);
+		const rankedAll = all
+			.map((f) => ({ item: f, features: f, total: scoreItem(f, c).total }))
+			.sort((a, b) => b.total - a.total);
+		expect(rankedAll.at(-1)?.item.id).toBe("trees");
+		const order = interleave(rankedAll, c, new Set()).map((f) => f.id);
+		expect(order.indexOf("trees")).toBeLessThan(12);
+	});
 
 	it("are the seven the owner was shown", () => {
 		expect(

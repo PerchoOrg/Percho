@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 18:28 UTC — phase486: price, place and schools first; the side not chosen still dealt
+
+**Objective**: owner: 「如果用户选择了brand new street 我们还推其他类型的吗？我觉得应该还是要推的 最后用户决定去哪买租 价格影响很大 还有别的因素 剩余的包括community都是次要的 我们的平台要open 要展示另一个维度 不要尝试去做决策 要给空间」, then 「价格 学区 位置等等都是重要考虑因素」, then on whether to learn schools from likes: 「b」.
+**Actions**: `packages/shared/src/recommend.ts` — `SCORE_WEIGHTS` price 27, place 26, schools 14 (new), stated 8, tags 7, answers 8, level 10 (was place 28, price 22, stated 13, tags 12, answers 15, level 10). `Taste.grade` = the liked items' weighted mean grade index; `schoolsPart` scores a grade against it (at or above → full, −0.4 per letter below, floor −0.6, scaled by two likes' confidence) plus Schools-raised on the absolute scale; Schools left `statedPart` (now Cost + Convenience). `interleave` PATTERN gains an `other` slot (one fit becomes it): the best item on the `other` side of an answered question, rotating through answers; none → a fit. Header and `docs/design/recommendation.md` §4/§5 record the owner's words. Tests: schools from likes and from Schools raised; the weights order; a constructed 31-place case where the other side ranks last and is still dealt within 12 (fails with the slot switched off — checked).
+**Decisions**: Schools learned from likes is the owner's call ("B") after being told the fair-housing reason it had been Schools-raised only; no schools QUESTION is added (bank rule 6 stands). The budget answer has no other side kept, so the explore slots (far price band) remain the price counterpart.
+**Issues**: `biome format` re-indents the whole of `recommend.ts` (its tail is two-space; main is already off-format there) — edits applied without formatting the file. `apps/web` DEVLOG ordering test fails on main already (phase483 below phase484), not this change.
+**Next steps**: the owner reads the order on his phone; the server ranking (`/api/mobile/feed/ranked`) uses the same file and picks this up on deploy.
+
 ## 2026-11-30 06:40 UTC — phase485: question cards are asked while we do not know the answer
 
 **Objective**: owner: 「怎么看不到问题卡了？」, then on the cause: 「这个题是general的 帮助我们了解preference就行 有图更好 不用实际的图也可以（但是要有图）」 and 「不用固定时间 或者卡片数量 如果我们觉得还不够了解用户想要的 我们就可以问」.
