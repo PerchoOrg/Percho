@@ -205,6 +205,7 @@ const styles = StyleSheet.create({
 	},
 	badgeLabel: {
 		...redlineText.listingCard.badge,
+		fontSize: 12,
 		color: redline.onPhoto,
 	},
 	/**
@@ -226,15 +227,15 @@ const styles = StyleSheet.create({
 	/** City name — largest, serif. 27/600 keeps long names on one line. */
 	name: {
 		...redlineText.place,
-		fontSize: 27,
-		lineHeight: 29,
+		fontSize: 30,
+		lineHeight: 32,
 		fontWeight: "600",
 		color: "#FFFFFF",
 	},
 	/** Community count — the card's only fact line. */
 	stats: {
 		...redlineText.listingCard.specs,
-		fontSize: 11,
+		fontSize: 13,
 		fontWeight: "500",
 		color: "rgba(255,255,255,0.72)",
 		marginTop: 3,
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
 	},
 	ctaLabel: {
 		...redlineText.listingCard.cta,
-		fontSize: 15,
+		fontSize: 17,
 		fontWeight: "500",
 		color: "rgba(255,255,255,0.92)",
 	},

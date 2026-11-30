@@ -170,13 +170,13 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 
 		// Same explore CTA — label copy, size, weight, colour.
 		expect(LISTING).toContain(
-			'fontSize: 15,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
+			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
 		);
 		expect(AREA).toContain(
-			'fontSize: 15,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
+			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
 		);
 		expect(COMMUNITY).toContain(
-			'fontSize: 15,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
+			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
 		);
 		expect(LISTING).toContain("Explore\n");
 	});

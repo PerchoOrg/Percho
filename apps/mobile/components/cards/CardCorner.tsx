@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		backgroundColor: redline.ctaDeep,
 	},
-	agentInitialsText: { ...redlineText.address, color: INK, fontSize: 11 },
-	agentLabel: { ...redlineText.address, color: redline.ink, fontSize: 13 },
+	agentInitialsText: { ...redlineText.address, color: INK, fontSize: 13 },
+	agentLabel: { ...redlineText.address, color: redline.ink, fontSize: 15 },
 	pressed: { opacity: 0.7 },
 });

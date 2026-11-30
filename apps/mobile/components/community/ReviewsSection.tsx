@@ -91,7 +91,7 @@ export function ReviewsSection({
 
 const styles = StyleSheet.create({
 	block: { marginTop: 20, gap: 8 },
-	head: { ...textStyles.caption, fontSize: 10.5, color: colors.ink2 },
+	head: { ...textStyles.sectionHead, color: colors.ink },
 	card: {
 		backgroundColor: colors.surface,
 		borderRadius: radii.btn,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
 		fontVariant: ["tabular-nums"],
 	},
 	scoreOf: { ...textStyles.footnote, color: colors.ink2 },
-	count: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
+	count: { ...textStyles.footnote, fontSize: 16, color: colors.ink2 },
 	review: {
 		paddingVertical: 13,
 		borderTopWidth: StyleSheet.hairlineWidth,
@@ -126,18 +126,18 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 	},
-	stars: { fontSize: 14, color: colors.accent, letterSpacing: 1 },
+	stars: { fontSize: 16, color: colors.accent, letterSpacing: 1 },
 	starsOff: { color: colors.border },
-	meta: { ...textStyles.caption, fontSize: 12, color: colors.ink3 },
+	meta: { ...textStyles.caption, fontSize: 14, color: colors.ink3 },
 	body: {
 		...textStyles.footnote,
-		fontSize: 15,
+		fontSize: 17,
 		color: colors.ink,
-		lineHeight: 22,
+		lineHeight: 25,
 	},
 	report: {
 		...textStyles.caption,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink3,
 		marginTop: 2,
 	},

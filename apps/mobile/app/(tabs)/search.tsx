@@ -1503,7 +1503,7 @@ const styles = StyleSheet.create({
 	// the next complaint.
 	schoolName: {
 		...textStyles.caption,
-		fontSize: 10.5,
+		fontSize: 12,
 		fontWeight: "600",
 		color: colors.ink2,
 		textShadowColor: colors.surface,
@@ -1568,8 +1568,8 @@ const styles = StyleSheet.create({
 	// legible and the smaller face fits more of a name per line.
 	communityName: {
 		...textStyles.caption,
-		fontSize: 11,
-		lineHeight: 13,
+		fontSize: 12,
+		lineHeight: 14,
 		fontWeight: "700",
 		textAlign: "center",
 		color: colors.ink,
@@ -1593,7 +1593,7 @@ const styles = StyleSheet.create({
 	// ── Geography labels: county and city names, never controls ───────────────
 	countyName: {
 		...textStyles.caption,
-		fontSize: 11,
+		fontSize: 12,
 		fontWeight: "700",
 		letterSpacing: 1.2,
 		textTransform: "uppercase",

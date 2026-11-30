@@ -431,19 +431,34 @@ const styles = StyleSheet.create({
 	backTxt: { ...textStyles.footnote, color: colors.surface },
 
 	body: { paddingHorizontal: 18, paddingTop: 20 },
-	/** Name left, place right, on one baseline — the listing headline's row. */
+	/**
+	 * The page's name, on the band (phase492): the film, then a block of the
+	 * green with the name in white, then the page. Bled to the screen's edges
+	 * out of `body`'s padding.
+	 */
 	headline: {
 		flexDirection: "row",
 		alignItems: "baseline",
 		justifyContent: "space-between",
 		gap: 10,
+		marginHorizontal: -18,
+		marginTop: -20,
+		paddingHorizontal: 18,
+		paddingTop: 16,
+		paddingBottom: 15,
+		backgroundColor: colors.band,
 	},
-	name: { ...textStyles.title1, color: colors.ink, flexShrink: 1 },
-	place: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
+	name: {
+		...textStyles.title1,
+		fontWeight: "800",
+		color: colors.onBand,
+		flexShrink: 1,
+	},
+	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
 	bandWrap: { marginTop: 16 },
 	sectionHead: {
 		...textStyles.caption,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
 		marginTop: 26,
 		marginBottom: 10,
@@ -475,7 +490,7 @@ const styles = StyleSheet.create({
 	rowLabel: { ...textStyles.headline, color: colors.ink },
 	rowFact: {
 		...textStyles.caption,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
 		marginTop: 3,
 	},
@@ -492,5 +507,5 @@ const styles = StyleSheet.create({
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
 	},
-	chipTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
+	chipTxt: { ...textStyles.footnote, fontSize: 16, color: colors.ink },
 });

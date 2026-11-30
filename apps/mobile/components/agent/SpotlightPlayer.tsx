@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	playGlyph: { color: colors.onCard, fontSize: 20, marginLeft: 4 },
+	playGlyph: { color: colors.onCard, fontSize: 22, marginLeft: 4 },
 });

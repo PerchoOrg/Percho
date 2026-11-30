@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
 		...textStyles.footnote,
 		color: colors.ink2,
 		marginTop: 10,
-		lineHeight: 18,
+		lineHeight: 21,
 	},
 	sectionHead: {
 		...textStyles.caption,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		paddingVertical: 14,
 		minHeight: 150,
-		lineHeight: 22,
+		lineHeight: 25,
 	},
 	counter: {
 		...textStyles.caption,

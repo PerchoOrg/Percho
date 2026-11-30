@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
 	step: { ...textStyles.caption, color: colors.onCardDim, marginTop: 18 },
 	read: {
 		...textStyles.title2,
-		fontSize: 22,
-		lineHeight: 31,
+		fontSize: 26,
+		lineHeight: 37,
 		color: colors.onCard,
 		marginTop: 12,
 	},

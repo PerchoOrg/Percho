@@ -622,8 +622,8 @@ const styles = StyleSheet.create({
 	},
 	heroKey: { position: "absolute", left: 0, right: 0, top: 0, height: 5 },
 	heroText: { padding: 10, gap: 2 },
-	heroName: { ...textStyles.title2, fontSize: 19, color: colors.onCard },
-	heroNameSm: { ...textStyles.headline, fontSize: 12.5, color: colors.onCard },
+	heroName: { ...textStyles.title2, fontSize: 21, color: colors.onCard },
+	heroNameSm: { ...textStyles.headline, fontSize: 14, color: colors.onCard },
 	heroPlace: { ...textStyles.note, color: colors.onCardDim },
 	vs: {
 		position: "absolute",
@@ -679,12 +679,12 @@ const styles = StyleSheet.create({
 		marginTop: 12,
 	},
 	cardHead: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-	cardTitle: { ...textStyles.headline, fontSize: 17, color: colors.ink },
+	cardTitle: { ...textStyles.headline, fontSize: 18, color: colors.ink },
 	cardNote: { ...textStyles.note, color: colors.ink2, flex: 1 },
 	group: { marginTop: 12, gap: 7 },
 	short: { marginTop: 10, gap: 9 },
 	shortDot: { marginTop: 5 },
-	shortText: { ...textStyles.body, color: colors.ink, flex: 1, lineHeight: 20 },
+	shortText: { ...textStyles.body, color: colors.ink, flex: 1, lineHeight: 23 },
 	shortName: { fontWeight: "600" },
 	groupLabel: { ...textStyles.caption, color: colors.ink2 },
 
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		marginTop: -3,
 	},
-	mileEnd: { ...textStyles.note, fontSize: 10.5, color: colors.ink2 },
+	mileEnd: { ...textStyles.note, fontSize: 12, color: colors.ink2 },
 
 	figures: { flexDirection: "row", gap: 10, marginTop: 4 },
 	// Straight under a card's head, with no group label between.
@@ -714,14 +714,14 @@ const styles = StyleSheet.create({
 		color: colors.ink,
 		textAlign: "center",
 	},
-	columnNote: { ...textStyles.note, fontSize: 11, color: colors.ink2 },
+	columnNote: { ...textStyles.note, fontSize: 13, color: colors.ink2 },
 	ringTop: {
 		...textStyles.note,
-		fontSize: 9.5,
-		lineHeight: 11,
+		fontSize: 12,
+		lineHeight: 14,
 		color: colors.ink2,
 	},
-	ringValue: { ...textStyles.headline, lineHeight: 18, color: colors.ink },
+	ringValue: { ...textStyles.headline, lineHeight: 20, color: colors.ink },
 
 	// Columns stand on one baseline; a part sits 2 pt off the next.
 	stacks: { alignItems: "flex-end", marginTop: 2 },

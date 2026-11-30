@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
 	},
 	others: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "600",
 		color: colors.accent,
 	},
@@ -138,14 +138,14 @@ const styles = StyleSheet.create({
 	photo: { borderRadius: 10, backgroundColor: colors.border },
 	name: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
 		marginTop: 7,
 	},
 	city: {
 		...textStyles.footnote,
-		fontSize: 11.5,
+		fontSize: 13,
 		color: colors.ink2,
 		marginTop: 1,
 	},

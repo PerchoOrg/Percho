@@ -45,7 +45,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
-import { explore, fonts, radii, redline } from "../../theme/tokens";
+import { colors, explore, fonts, radii, redline } from "../../theme/tokens";
 import {
 	CORNER_DISC_STYLE,
 	CORNER_INSET,
@@ -329,12 +329,12 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		justifyContent: "space-between",
 	},
-	backGlyph: { fontSize: 17, fontWeight: "600", color: redline.onPhoto },
+	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
 	jumpWrap: { position: "absolute", left: 0, right: 0, bottom: 0 },
 	jumpRow: { paddingHorizontal: 12, paddingBottom: 14, gap: 6 },
 	chip: {
-		height: 30,
+		height: 32,
 		paddingHorizontal: 11,
 		borderRadius: radii.pill,
 		backgroundColor: explore.jumpChip,
@@ -342,19 +342,21 @@ const styles = StyleSheet.create({
 		borderColor: explore.jumpChipBorder,
 		justifyContent: "center",
 	},
+	/** The lit chip is the bird's amber (phase492) — on film, where the amber
+	 * is allowed; it was white. */
 	chipActive: {
-		backgroundColor: explore.onMedia,
-		borderColor: explore.onMedia,
+		backgroundColor: colors.amber,
+		borderColor: colors.amber,
 	},
 	chipLabel: {
 		color: explore.onMedia,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "600",
 		fontFamily: fonts.ui,
 	},
-	chipLabelActive: { color: explore.ink },
+	chipLabelActive: { color: colors.onAmber },
 	chipCount: { color: explore.onMediaDim, fontWeight: "400" },
-	chipCountActive: { color: explore.muted, fontWeight: "400" },
+	chipCountActive: { color: colors.onAmber, fontWeight: "400", opacity: 0.7 },
 	// The no-media hero: the initial, large and quiet, on the overlay ground.
 	// Legible as a deliberate mark rather than a failed image load.
 	initialWrap: { alignItems: "center", justifyContent: "center" },

@@ -1,8 +1,23 @@
 /**
- * Typography scale — spec-v3 `00-overview.md` §0.4, transcribed verbatim as
- * RN `TextStyle` objects. Serif (New York → Georgia today) is reserved for
- * "worth reading slowly" content: price, ask questions, page/sheet titles.
- * Everything else (specs, buttons, nav) is SF Pro. See §0.4 note.
+ * Typography scale — spec-v3 `00-overview.md` §0.4 as RN `TextStyle` objects,
+ * one step larger since phase492. Serif (New York → Georgia today) is
+ * reserved for "worth reading slowly" content: price, ask questions,
+ * page/sheet titles. Everything else (specs, buttons, nav) is SF Pro.
+ *
+ * ── The scale (phase492; owner approved it off `/demos/visual-refresh-v1`) ──
+ *
+ * Outside readers found the type small: of 471 text styles, 244 were 13pt or
+ * under and 75 under 12, against iOS's own 17pt body. The rule now:
+ *
+ *   12  fine print only — a source line, a disclosure (`note`), a tag
+ *   13–15  labels and captions (`footnote` is 15)
+ *   16–17  what is read: rows, body, buttons (`body` / `headline` are 17)
+ *   19  a section's head, in sentence case — not tracked capitals
+ *   26–34  figures and names (`title2` 26, `title1` 32, `display` 34)
+ *
+ * Nothing is set under 12. A screen that needs a size between two steps
+ * takes the nearer step rather than adding one: the sizes had multiplied to
+ * twenty-seven because each screen tuned its own.
  *
  * Colors are NOT baked in here — callers layer `color` from `colors.*` so the
  * same style works on paper chrome (ink) and on a dark card face (onCard).
@@ -39,43 +54,56 @@ export const textStyles = {
 		fontWeight: "700",
 		letterSpacing: -1,
 	},
-	/** page title, detail price. New York 28 / bold. */
+	/** page title, detail price. New York 32 / bold. */
 	title1: {
 		fontFamily: serif,
-		fontSize: 28,
+		fontSize: 32,
 		fontWeight: "700",
 	},
-	/** sheet title, price on card. New York 22 / bold. */
+	/** sheet title, a figure. New York 26 / bold. */
 	title2: {
 		fontFamily: serif,
-		fontSize: 22,
+		fontSize: 26,
 		fontWeight: "700",
 	},
-	/** row title, button. SF Pro 15 / semibold. */
+	/** row title, button. SF Pro 17 / semibold. */
 	headline: {
 		fontFamily: fonts.ui,
-		fontSize: 15,
+		fontSize: 17,
 		fontWeight: "600",
 	},
-	/** body copy. SF Pro 15 / regular. */
+	/** body copy. SF Pro 17 / regular. */
 	body: {
 		fontFamily: fonts.ui,
+		fontSize: 17,
+		fontWeight: "400",
+	},
+	/** address, caption text. SF Pro 15 / regular. */
+	footnote: {
+		fontFamily: fonts.ui,
 		fontSize: 15,
 		fontWeight: "400",
 	},
-	/** address, caption text. SF Pro 13 / regular. */
-	footnote: {
-		fontFamily: fonts.ui,
-		fontSize: 13,
-		fontWeight: "400",
-	},
-	/** SECTION HEAD, kind chip, tag. SF Pro 11 / semibold, tracking +1.2, uppercase. */
+	/** Kind chip, tag. SF Pro 12 / semibold, tracking +0.8, uppercase. Two or
+	 * three words; a section's head is `sectionHead`, not this. */
 	caption: {
 		fontFamily: fonts.ui,
-		fontSize: 11,
+		fontSize: 12,
 		fontWeight: "600",
-		letterSpacing: 1.2,
+		letterSpacing: 0.8,
 		textTransform: "uppercase",
+	},
+	/**
+	 * A section's head on a page: "Safety", "Schools". SF Pro 19 / bold, in
+	 * sentence case (phase492). These were `caption` at 10.5 — the smallest
+	 * text on the page naming its largest parts; the compare pages already
+	 * wrote theirs this way.
+	 */
+	sectionHead: {
+		fontFamily: fonts.ui,
+		fontSize: 19,
+		fontWeight: "700",
+		letterSpacing: -0.2,
 	},
 	/**
 	 * Fine print — a source line, a footnote, a disclosure. SF Pro 12 / regular,
@@ -103,7 +131,7 @@ export const textStyles = {
 	 */
 	serifBody: {
 		fontFamily: serif,
-		fontSize: 17.5,
+		fontSize: 18,
 		fontWeight: "400",
 	},
 } as const satisfies Record<string, TextStyle>;

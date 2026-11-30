@@ -10,46 +10,63 @@
 
 // ─── Color (§0.3) ───────────────────────────────────────────────────
 export const colors = {
-	// App background (warm paper) — chrome base. 2026-08-14 follow-up pass:
-	// neutralised twice for a visible elevation: #F4EEE4 → #F8F7F3 →
-	// #F7F5F0 (owner: 「做一个明显可比较的 elevation」). The page is a warm
-	// off-white slightly darker than the pure-white card, so the card reads
-	// as lifted paper.
-	bg: "#F7F5F0",
-	surface: "#FFFFFF", // Cards, sheets, stat tiles
-	surface2: "#F3EDE4", // Recessed wells, inputs
-	border: "#EADFD0", // Hairline dividers
-	ink: "#2B2116", // Primary text
 	/**
-	 * Secondary and tertiary text (phase367). Three tiers a reader can tell
-	 * apart AND read: 14.5 / 5.3 / 3.2 against `bg`.
+	 * The page is white (phase492; owner picked "green and amber" off
+	 * `/demos/visual-refresh-v4`). Until then it was warm paper (#F7F5F0) under
+	 * brown text — every colour in the chrome a step of one beige, which
+	 * outside eyes read as machine-made. Now: white, near-black, one deep
+	 * green, and the icon bird's amber where the ground is green or film.
+	 * Nothing here is a tint of the green: wells and hairlines are neutral.
+	 */
+	bg: "#FFFFFF",
+	surface: "#FFFFFF", // Cards, sheets, stat tiles — told from the page by a hairline
+	surface2: "#F2F2F2", // Recessed wells, inputs
+	border: "#E2E2E2", // Hairline dividers
+	ink: "#111111", // Primary text
+	/**
+	 * Secondary and tertiary text. Three tiers a reader can tell apart AND
+	 * read: 18.9 / 6.5 / 4.7 against `bg` (phase492, neutral greys; the brown
+	 * tiers of phase367 measured 14.5 / 5.3 / 3.2 on the old paper).
 	 *
-	 * The spec's #8A7358 / #B9A88F were AA-checked against the first paper
-	 * (#FAF6F0). After the page was neutralised to #F7F5F0 they measured 4.1
-	 * and 2.1 — and #B9A88F, named for placeholders, had come to carry real
-	 * text: sources, footnotes, the compare table's notes. Same hues, lowered.
-	 * `ink2` is AA (≥ 4.5) on `bg`, `surface` and `surface2`; `ink3` is ≥ 3 on
-	 * all three, so anything a buyer must read to understand a figure is
+	 * Both are AA (≥ 4.5) on `bg` and `surface`; on `surface2` they are 5.8
+	 * and 4.2, so anything a buyer must read to understand a figure is still
 	 * `ink2`, never `ink3`.
 	 */
-	ink2: "#76634B",
-	ink3: "#9D8562",
+	ink2: "#5E5E5E",
+	ink3: "#737373",
 	/**
 	 * A chart's context series — the state beside the city, the metro beside
-	 * the ZIP, the cost lines that are not the largest. The value `ink3` had
-	 * before phase367: a context bar that darkened with the text would close on
-	 * the lead series it sits behind.
+	 * the ZIP, the cost lines that are not the largest. Lighter than `ink3` on
+	 * purpose: a context bar that darkened with the text would close on the
+	 * lead series it sits behind.
 	 */
-	seriesMuted: "#B9A88F",
+	seriesMuted: "#BDBDBD",
 	/**
-	 * The one accent (phase367.2, owner: 「都做」): something to press, or the
-	 * finding itself — a rank, the community's own line on a chart. Forest
-	 * green, the value `redline.accent` and the tab bar already wore; the
-	 * paper pages were amber (#B45309, spec-v3) until then, so a tap on Explore
-	 * changed the app's colour. Section heads are `ink2`, not this.
+	 * The one colour (phase492): a deep green, with pure white and black. It
+	 * is something to press, the finding itself — a rank, the community's own
+	 * line on a chart — and the band behind a page's name. It was a greyed
+	 * forest green (#0E6B57) from phase367.2 until then.
 	 */
-	accent: "#0E6B57",
-	accentDeep: "#0A5343", // Pressed accent
+	accent: "#0E4534",
+	accentDeep: "#0A3326", // Pressed accent
+	/**
+	 * The band: the solid green behind the feed's place block and under a
+	 * page's film, and what is written on it. `onBandDim` is 6.6:1 on the
+	 * band, `bandRule` the hairline between two figures.
+	 */
+	band: "#0E4534",
+	onBand: "#FFFFFF",
+	onBandDim: "#B9CEC5",
+	bandRule: "rgba(255,255,255,0.25)",
+	/**
+	 * The icon bird's amber. ONLY on the band or on film — the Map button, a
+	 * film's progress, the disc after a name, a selected chip — and only as a
+	 * small solid mark. It is 2:1 on white: never on a white ground, never as
+	 * text. `amberDeep` is its pressed state.
+	 */
+	amber: "#F0A94B",
+	amberDeep: "#D9963E",
+	onAmber: "#0E4534",
 	/**
 	 * "Watch" — the ! beside a verdict line, what the dues do NOT cover. A
 	 * meaning of its own, like `pos` and `neg`, and never the accent: it is the
@@ -58,9 +75,9 @@ export const colors = {
 	watch: "#B45309",
 	pos: "#1B7A4D", // match · yes
 	neg: "#B3402A", // no · destructive
-	cta: "#2B2116", // Primary CTA fill = ink block (the accent is never a fill)
+	cta: "#0E4534", // Primary CTA fill = the green, white label
 	/** Light chip/badge/button laid over a photo (§0.3). */
-	glass: "rgba(250,246,240,0.92)",
+	glass: "rgba(255,255,255,0.92)",
 	/**
 	 * Immersive card foot gradient (§0.3 note, value approved by owner
 	 * 2026-07-26): transparent → rgba(0,0,0,0.72) over the bottom ~45% of the
@@ -148,27 +165,28 @@ export const redline = {
 	 * warm off-white so the card reads as lifted paper. */
 	card: "#FFFFFF",
 	/** `--surface` — chip / recessed fill on the card. */
-	surface: "#F1F1EC",
+	surface: "#F2F2F2",
 	/** `--text-primary`. */
-	ink: "#171715",
+	ink: "#111111",
 	/** `--text-secondary`. */
-	ink2: "#6F6B65",
+	ink2: "#5E5E5E",
 	/** `--text-muted`. */
-	ink3: "#96918A",
-	/** Listing story copy — the redline names #57534D for it specifically. */
-	inkStory: "#57534D",
-	/** `--accent` — deep forest green. The ONLY accent on these faces. */
-	accent: "#0E6B57",
+	ink3: "#8A8A8A",
+	/** Listing story copy. */
+	inkStory: "#4D4D4D",
+	/** `--accent` — the green (`colors.accent` since phase492). */
+	accent: "#0E4534",
 	/**
 	 * CTA fill for the 2026-08-13 listing-card redesign — slightly deeper than
 	 * `accent` (#0E6B57) so the CTA reads as the primary action against the
 	 * green-tinted tag pills. Same family, AA on `--card` either way.
 	 */
-	ctaDeep: "#0E5C48",
+	ctaDeep: "#0E4534",
 	/** Pressed state for the accent fill. Darkening, never fading (see below). */
-	accentDeep: "#0A5343",
-	/** `--accent-soft` — the pale mint badge behind a choice / sparkle icon. */
-	accentSoft: "#EAF2EE",
+	accentDeep: "#0A3326",
+	/** `--accent-soft` — the badge behind a choice / sparkle icon. Neutral
+	 * since phase492: no tint of the green anywhere. */
+	accentSoft: "#EFEFEF",
 	/** `--border` — hairline dividers on a redline face. */
 	border: "rgba(23,23,21,0.08)",
 	/** White text/fills on a photo-led face. */
@@ -236,12 +254,12 @@ export const redline = {
 	 */
 	communityScrimTo: "rgba(7,12,9,0.55)",
 	/** Trade-off atmospheric wash over its landscape backdrop. */
-	tradeoffWashFrom: "rgba(249,245,238,0.10)",
-	tradeoffWashMid: "rgba(249,245,238,0.90)",
-	tradeoffWashTo: "rgba(249,245,238,1)",
-	/** Insight face gradient — `#FFFDF9` → `#F7F3EC`. */
-	insightFrom: "#FFFDF9",
-	insightTo: "#F7F3EC",
+	tradeoffWashFrom: "rgba(255,255,255,0.10)",
+	tradeoffWashMid: "rgba(255,255,255,0.90)",
+	tradeoffWashTo: "rgba(255,255,255,1)",
+	/** Insight face gradient — white into the well's grey. */
+	insightFrom: "#FFFFFF",
+	insightTo: "#F4F4F4",
 } as const;
 
 /**
@@ -261,16 +279,20 @@ export const redline = {
  * had none.
  */
 export const feedHeader = {
-	/** The main title — the card's place. */
-	title: "#181D1A",
-	/** The context row, and the title chevron. */
-	context: "#6B726D",
-	/** Map pill label + pin, and the uppercase card-type row. */
-	accent: "#08685D",
-	/** The pill's fill — the only filled control in the header. */
-	mapFill: "#E0E9E3",
+	/** The main title — the card's place — and the figures. White on the band. */
+	title: "#FFFFFF",
+	/** The context row and the figures' labels. */
+	context: "#B9CEC5",
+	/** Map pill label + pin: the green, on the amber pill. */
+	accent: "#0E4534",
+	/** The pill's fill — the bird's amber, the one amber thing in the header. */
+	mapFill: "#F0A94B",
 	/** Pressed: the fill DARKENS. A filled control must not fade. */
-	mapPressed: "#D2E0D7",
+	mapPressed: "#D9963E",
+	/** A place's page: the way back, a quiet disc so Map stays the one amber. */
+	backFill: "rgba(255,255,255,0.16)",
+	backPressed: "rgba(255,255,255,0.28)",
+	backArm: "#FFFFFF",
 } as const;
 
 /**
@@ -359,23 +381,23 @@ export type CardSurfaceVariant = keyof typeof cardSurfaces;
  */
 export const explore = {
 	/** `--bg` — page background (cream). */
-	bg: "#F6F1E8",
+	bg: "#FFFFFF",
 	/** `--surface` — raised card. */
-	surface: "#FFFDF9",
+	surface: "#FFFFFF",
 	/** `--ink` / `--ink-2` / `--muted`. */
-	ink: "#14181A",
-	ink2: "#4A524E",
-	muted: "#8A918C",
-	/** `--brand` — perch green. Same value as `redline.ctaDeep`, by design. */
-	brand: "#0E5C48",
+	ink: "#111111",
+	ink2: "#4A4A4A",
+	muted: "#737373",
+	/** `--brand` — the green. Same value as `redline.ctaDeep`, by design. */
+	brand: "#0E4534",
 	/** `--chip` — neutral chip fill (segmented track, facts labels). */
-	chip: "#EFE9DE",
+	chip: "#F2F2F2",
 	/** `--line` / `--line-strong` — hairlines. */
 	line: "rgba(20,24,26,0.08)",
 	lineStrong: "rgba(20,24,26,0.14)",
 	/** Fit rows: match (green) and trade-off (amber) dot fills. */
 	posBg: "#E2EDE7",
-	posInk: "#0E5C48",
+	posInk: "#0E4534",
 	negBg: "#F6E7D6",
 	negInk: "#96551A",
 	/** `--scrim` — dark glass chip over the hero media (counter, ⊞, 🔊). */
@@ -393,7 +415,7 @@ export const explore = {
 	 * backdrop blur without a native dep, so the fill runs nearly opaque instead
 	 * — a translucent bar with no blur just shows scrolling text through itself.
 	 */
-	appbar: "rgba(246,241,232,0.97)",
+	appbar: "rgba(255,255,255,0.97)",
 	/** Cost bars 2–4 (bar 1 is `brand`): the reference's green ramp. */
 	costBar2: "#5C9280",
 	costBar3: "#9DBDB0",

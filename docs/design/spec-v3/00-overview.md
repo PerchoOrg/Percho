@@ -47,38 +47,45 @@ Owner 定案:前期不上 listing feed,先充分了解 buyer,地理上从大到�
 
 ## 0.3 Design Tokens
 
-工程直接抄这张表(= _spec.css :root)。所有色值经过 WCAG AA 校验(ink on bg = 12.9:1,ink-2 on bg = 4.6:1)。
+工程直接抄这张表(= _spec.css :root)。
+
+> **phase492(2026-11-30)起整套换过**:白底、近黑字、一个深绿,外加图标里那只鸟的琥珀色——琥珀只出现在绿带和影片上。之前是暖纸色底、棕色字、灰绿强调色;外部反馈"像 AI 设计的",owner 在 `/demos/visual-refresh-v4` 选了"绿加琥珀"。对比度:ink / ink-2 / ink-3 on bg = 18.9 / 6.5 / 4.7。
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `--bg` | #FAF6F0 | App 背景(暖纸色)— chrome 主底 |
+| `--bg` | #FFFFFF | App 背景(纯白)— chrome 主底 |
 | `--surface` | #FFFFFF | 卡片、sheet、stat tile |
-| `--surface-2` | #F3EDE4 | 凹陷底、输入框、次级 well |
-| `--border` | #EADFD0 | hairline 分隔 |
-| `--ink` / `--ink-2` / `--ink-3` | #2B2116 / #76634B / #9D8562 | 主文 / 次文 / 三级(来源、脚注、占位)— phase367 起:对当前纸色 14.5 / 5.3 / 3.2,原值 #8A7358 / #B9A88F 实测只有 4.1 / 2.1 |
-| `--series-muted` | #B9A88F | 图表里的对照系列(州、都会区、非最大项)— 只用于图形,不用于文字(phase367) |
-| `--accent` / `--accent-deep` | #0E6B57 / #0A5343 | 唯一强调色(森林绿,与 tab bar / 卡片 redline 同值)— 可点的东西、结论本身(排名、图表主线)/ pressed。phase367.2 前是琥珀 #B45309;section head 改用 `--ink-2` |
+| `--surface-2` | #F2F2F2 | 凹陷底、输入框、次级 well(中性灰,不带绿) |
+| `--border` | #E2E2E2 | hairline 分隔 |
+| `--ink` / `--ink-2` / `--ink-3` | #111111 / #5E5E5E / #737373 | 主文 / 次文 / 三级(来源、脚注、占位)— 中性灰;读懂一个数字所需的文字用 ink-2,不用 ink-3 |
+| `--series-muted` | #BDBDBD | 图表里的对照系列(州、都会区、非最大项)— 只用于图形,不用于文字 |
+| `--accent` / `--accent-deep` | #0E4534 / #0A3326 | 唯一的颜色(深绿)— 可点的东西、结论本身(排名、图表主线)、按钮填充 / pressed |
+| `--band` / `--on-band` / `--on-band-dim` | #0E4534 / #FFFFFF / #B9CEC5 | 绿带:feed 上方地点和三个数字的底、社区页和城市页名字的底;带上的字 |
+| `--amber` / `--on-amber` | #F0A94B / #0E4534 | 图标里鸟的琥珀色 — **只在绿带或影片上**,只做小的实色记号(Map 按钮、影片进度、名字后的小圆点、选中的标签);白底上不出现,不做文字 |
 | `--watch` | #B45309 | 语义色"留意"(结论行的 !、物业费不含的项)— 不是强调色 |
 | `--pos` / `--neg` | #1B7A4D / #B3402A | match·yes / no·destructive |
-| `--cta` | #2B2116 | 主 CTA 填充 = 墨块(不是琥珀 — 琥珀只做点缀) |
-| `--glass` | rgba(250,246,240,0.92) | 叠在照片上的浅色 chip/badge/按钮 |
+| `--cta` | #0E4534 | 主 CTA 填充 = 深绿,白字 |
+| `--glass` | rgba(255,255,255,0.92) | 叠在照片上的浅色 chip/badge/按钮 |
 | `--font-display` | New York(serif), fallback Georgia | 价格、问题、页面标题、sheet 标题 |
 | `--font-ui` | SF Pro Text | 其余全部 |
 | `--r-card/-sheet/-tile/-btn/-pill` | 28 / 24 / 14 / 16 / 999 px | 圆角体系(只有这 5 档) |
 
-> **注:沉浸面不变量:**feed 卡片面(照片/视频全出血 + 底部黑渐变 `--card-grad`)在任何主题下都是深的。深色只存在于卡片内;卡片外 chrome 一律暖纸色。工程侧禁止给卡片面做 light variant。
+> **注:沉浸面不变量:**feed 卡片面(照片/视频全出血 + 底部黑渐变 `--card-grad`)在任何主题下都是深的。深色只存在于卡片内;卡片外 chrome 是白底(phase492 前是暖纸色),绿带除外。工程侧禁止给卡片面做 light variant。
 
 ## 0.4 Typography Scale
+
+> **phase492 起整体大一档**(owner 在 `/demos/visual-refresh-v1` 批准):没有小于 12 的字;12 只给来源、披露和标签;标签说明 13–15;要读的内容 16–17;数字和名字 26–34。屏幕里需要两档之间的字号时取相近的一档,不再新增。
 
 | Style | Font / size / weight | 用途 |
 |---|---|---|
 | Display | New York 34 / bold, tracking −1 | ask 问题(卡上) |
-| Title 1 | New York 28 / bold | 页面标题、detail 价格 |
-| Title 2 | New York 22 / bold | sheet 标题、卡上价格 |
-| Headline | SF Pro 15 / semibold | 行标题、按钮 |
-| Body | SF Pro 15 / regular | 正文 |
-| Footnote | SF Pro 13 / regular | 地址、说明 |
-| Caption | SF Pro 11 / semibold, tracking +1.2, uppercase | SECTION HEAD、kind chip、tag — 只用于两三个词的标签 |
+| Title 1 | New York 32 / bold | 页面标题、detail 价格 |
+| Title 2 | New York 26 / bold | sheet 标题、数字 |
+| Headline | SF Pro 17 / semibold | 行标题、按钮 |
+| Body | SF Pro 17 / regular | 正文 |
+| Footnote | SF Pro 15 / regular | 地址、说明 |
+| Caption | SF Pro 12 / semibold, tracking +0.8, uppercase | kind chip、tag — 只用于两三个词的标签;页面里一块的标题用 Section head |
+| Section head | SF Pro 19 / bold, sentence case | 社区页、城市页每一块的标题(Safety、Schools)— phase492 前是 10.5 的全大写 Caption |
 | Note | SF Pro 12 / regular, line 16, sentence case | 来源、脚注、披露等整句小字(phase367;整句不得用 Caption) |
 
 > **注:Serif 只用于"值得慢慢看"的内容:**价格、ask 问题、页面/sheet 标题。规格数据(bd/ba/sqft)、按钮、导航一律 SF Pro。这是 Warm Editorial 的核心手法 — serif 是重点照明,不是墙面漆。

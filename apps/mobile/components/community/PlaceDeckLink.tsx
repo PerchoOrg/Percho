@@ -30,7 +30,7 @@ import {
 	placeLinkLabel,
 } from "../../lib/feed/place-deck";
 import { placePool } from "../../lib/feed/test-homes";
-import { feedHeader } from "../../theme/tokens";
+import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 const NONE: readonly string[] = [];
@@ -79,14 +79,16 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 
 const styles = StyleSheet.create({
 	link: {
-		marginTop: 14,
-		minHeight: 44,
-		borderRadius: 22,
+		marginTop: 16,
+		minHeight: 50,
+		borderRadius: 25,
 		paddingHorizontal: 18,
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: feedHeader.mapFill,
+		// The page's one button: the green, white label (phase492). It was the
+		// feed header's sage pill, which is amber now and stays on the band.
+		backgroundColor: colors.cta,
 	},
-	pressed: { backgroundColor: feedHeader.mapPressed },
-	label: { ...textStyles.headline, color: feedHeader.accent },
+	pressed: { backgroundColor: colors.accentDeep },
+	label: { ...textStyles.headline, color: colors.onBand },
 });

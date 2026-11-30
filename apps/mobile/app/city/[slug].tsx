@@ -535,7 +535,7 @@ export default function CityScreen() {
 								{data.holding && (
 									<View style={parts.split}>
 										<Donut
-											size={88}
+											size={100}
 											parts={data.holding.rows.map((r, i) => ({
 												value: r.usd,
 												color: seriesColor(i),
@@ -876,7 +876,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 9,
 		paddingVertical: 8,
 	},
-	badgeName: { marginTop: 3, lineHeight: 15 },
+	badgeName: { marginTop: 3, lineHeight: 18 },
 	growth: {
 		flexDirection: "row",
 		alignItems: "flex-end",
@@ -898,7 +898,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		gap: 14,
 	},
-	err: { ...textStyles.footnote, fontSize: 15, color: colors.ink2 },
+	err: { ...textStyles.footnote, fontSize: 17, color: colors.ink2 },
 	backBtn: {
 		paddingHorizontal: 18,
 		paddingVertical: 10,
@@ -908,18 +908,34 @@ const styles = StyleSheet.create({
 	backTxt: { ...textStyles.footnote, color: colors.surface },
 
 	body: { paddingHorizontal: 18, paddingTop: 20 },
+	/**
+	 * The page's name, on the band (phase492): the film, then a block of the
+	 * green with the name in white, then the page. Bled to the screen's edges
+	 * out of `body`'s padding.
+	 */
 	headline: {
 		flexDirection: "row",
 		alignItems: "baseline",
 		justifyContent: "space-between",
 		gap: 10,
+		marginHorizontal: -18,
+		marginTop: -20,
+		paddingHorizontal: 18,
+		paddingTop: 16,
+		paddingBottom: 15,
+		backgroundColor: colors.band,
 	},
-	name: { ...textStyles.title1, color: colors.ink, flexShrink: 1 },
-	place: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
+	name: {
+		...textStyles.title1,
+		fontWeight: "800",
+		color: colors.onBand,
+		flexShrink: 1,
+	},
+	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
 	badges: { marginTop: 18, marginHorizontal: -18, paddingLeft: 18 },
 	sectionHead: {
 		...textStyles.caption,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
 		marginTop: 26,
 		marginBottom: 10,

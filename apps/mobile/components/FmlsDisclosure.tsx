@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
 	wrap: { gap: 6 },
 	text: {
 		...textStyles.footnote,
-		fontSize: 11,
-		lineHeight: 16,
+		fontSize: 13,
+		lineHeight: 19,
 		color: colors.ink2,
 	},
 	link: { textDecorationLine: "underline" },

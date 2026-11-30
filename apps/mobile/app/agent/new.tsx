@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
 	stackBlank: { backgroundColor: colors.surface2 },
 	stackBlankFront: { backgroundColor: colors.border },
 	libTxt: { ...textStyles.headline, color: colors.ink, flex: 1 },
-	chev: { fontSize: 24, color: colors.ink3 },
+	chev: { fontSize: 28, color: colors.ink3 },
 	down: { opacity: 0.82, transform: [{ scale: 0.98 }] },
 	takenTitle: { ...textStyles.title1, color: colors.ink, marginTop: 8, marginBottom: 16 },
 	more: {
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
 		borderColor: colors.ink3,
 		backgroundColor: "transparent",
 	},
-	morePlus: { fontSize: 26, color: colors.ink2 },
+	morePlus: { fontSize: 30, color: colors.ink2 },
 	spacer: { flex: 1 },
 	ghostBelow: { marginTop: 10 },
 	thumb: {
@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
 	sendingTxt: { ...textStyles.headline, color: colors.ink },
 	consent: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
 		marginTop: 16,
 	},

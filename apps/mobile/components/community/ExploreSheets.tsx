@@ -500,28 +500,28 @@ const styles = StyleSheet.create({
 	blockAfter: { marginTop: 12 },
 	group: {
 		...textStyles.caption,
-		fontSize: 10.5,
+		fontSize: 12,
 		color: colors.ink2,
 		marginTop: 6,
 		marginBottom: 2,
 	},
 	caption: {
 		...textStyles.footnote,
-		fontSize: 12,
-		lineHeight: 17,
+		fontSize: 14,
+		lineHeight: 20,
 		color: colors.ink2,
 		marginTop: 8,
 	},
 	rowTitle: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
 		color: colors.ink,
 	},
-	rowNote: { ...textStyles.footnote, fontSize: 11.5, color: colors.ink2 },
+	rowNote: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
 	link: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "500",
 		color: colors.accent,
 	},
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
 	},
 	gridLabel: {
 		...textStyles.footnote,
-		fontSize: 10,
+		fontSize: 12,
 		color: colors.ink2,
 		position: "absolute",
 		left: 0,
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
 	},
 	endValue: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "700",
 		color: colors.ink,
 		position: "absolute",
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
 	keyDot: { width: 10, height: 10, borderRadius: 5 },
 	keyGap: { marginLeft: 10 },
 
-	big: { ...textStyles.display, fontSize: 32, color: colors.ink },
+	big: { ...textStyles.display, fontSize: 34, color: colors.ink },
 	costBar: {
 		flexDirection: "row",
 		gap: 2,
@@ -624,13 +624,13 @@ const styles = StyleSheet.create({
 	},
 	costLabel: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		color: colors.ink,
 		flex: 1,
 	},
 	costValue: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
@@ -638,12 +638,12 @@ const styles = StyleSheet.create({
 
 	columns: { flexDirection: "row", gap: 10 },
 	column: { flex: 1, padding: 12 },
-	columnHead: { ...textStyles.caption, fontSize: 10.5 },
+	columnHead: { ...textStyles.caption, fontSize: 12 },
 	pos: { color: colors.pos },
 	watch: { color: colors.watch },
 	amount: {
 		...textStyles.title2,
-		fontSize: 20,
+		fontSize: 22,
 		color: colors.ink,
 		marginTop: 2,
 		marginBottom: 4,
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
 		borderTopColor: colors.border,
 		gap: 1,
 	},
-	itemLink: { fontSize: 12, marginTop: 2 },
+	itemLink: { fontSize: 14, marginTop: 2 },
 
 	event: {
 		flexDirection: "row",
@@ -677,9 +677,9 @@ const styles = StyleSheet.create({
 	},
 	dateMonth: {
 		...textStyles.caption,
-		fontSize: 9.5,
+		fontSize: 12,
 		letterSpacing: 0.8,
 		color: colors.ink2,
 	},
-	dateDay: { ...textStyles.title2, fontSize: 19, color: colors.ink },
+	dateDay: { ...textStyles.title2, fontSize: 21, color: colors.ink },
 });

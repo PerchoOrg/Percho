@@ -39,20 +39,20 @@ const styles = StyleSheet.create({
 		marginBottom: 20,
 	},
 	head: { ...textStyles.caption, color: colors.ink2 },
-	lead: { ...textStyles.serifBody, color: colors.ink, lineHeight: 25 },
+	lead: { ...textStyles.serifBody, color: colors.ink, lineHeight: 26 },
 	pointRow: { flexDirection: "row", gap: 8, paddingRight: 8 },
 	bullet: { ...textStyles.footnote, color: colors.ink3 },
 	point: {
 		...textStyles.footnote,
 		color: colors.ink2,
 		flex: 1,
-		lineHeight: 18,
+		lineHeight: 21,
 	},
 	caveat: {
 		...textStyles.footnote,
 		color: colors.ink2,
 		fontStyle: "italic",
-		lineHeight: 18,
+		lineHeight: 21,
 		marginTop: 2,
 	},
 });

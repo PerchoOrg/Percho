@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
 	stopRow: { flexDirection: "row", alignItems: "center" },
 	stopGroup: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "500",
 		color: colors.ink,
 		width: GROUP_W,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
 	stopAxis: { flex: 1, height: 18, marginHorizontal: STOP / 2 },
 	stopAxisLabel: {
 		...textStyles.footnote,
-		fontSize: 10.5,
+		fontSize: 12,
 		color: colors.ink2,
 		position: "absolute",
 		top: 3,
