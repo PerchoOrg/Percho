@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 19:30 UTC — phase490: the agent promotion test — a review pack for the two KW meetings (demo only)
+
+**Objective**: owner, boarding for Atlanta: 「明天跟vivian去 kw agent meeting 还有 后天下午 … 有个commercial group, 十几个人，可以做一下推广测试 帮我准备下 更大的问题是如何开始大面积推广」, then 「好展开来准备 结果都放到一起下飞机我可以审核」. Tue 2026-12-01 a KW agent meeting; Wed 2026-12-02 1 p.m. ET at KW North Atlanta, a CoStar/LoopNet lunch class (14 on the invite Vivian forwarded). The pitch is Neighborhood Spotlight.
+**Actions**: `apps/web/public/demos/agent-launch-v1/` — `index.html`, one page in Chinese: the six things he answers; where things stand; the three-minute run of show with the English lines; Wednesday's differences; the questions agents ask, answered; the handout and the proposed `/agents` page (a capture of the real page on branch `phase491/agents-spotlight-page`); how the test is counted; how a Spotlight gets made today and what that caps; how to start promotion at scale; what to build before a second office. `handout.html` + `handout-tue.pdf` / `handout-wed.pdf` — a letter-size leave-behind in English; the two QR codes carry `?src=kw-1201` / `kw-1202`. TestFlight: beta review contact, demo account (copied from the store review detail inside App Store Connect), tester description and what-to-test notes for build 26 are filled in.
+**Findings** (checked today):
+- 1.1.2 (25), the first store build with Spotlight, is still `IN_REVIEW`; the store serves 1.1.1. An agent who downloads the app tomorrow cannot make a Spotlight, and Vivian cannot install one either. The App Privacy labels are still 1.1.1's as far as phase478 records.
+- After an agent taps submit nothing happens by itself: no queue, no notice to us, no push to the agent; every step from `ingest-agent-film` to setting `live` is by hand. A ready cut plays publicly whatever `status` says. Anyone can add an agent card. Nothing records a share, a play of an agent's link or an "Ask" tap.
+- `/agents` on production is still the July page (upload a listing, join a waitlist, "we verify your FMLS membership").
+- Providence Group communities already filmed: Harvest Park and Ward's Crossing (`/watch/c/harvest-park`, `/watch/c/wards-crossing`, both 200). Vivian's two builder emails link Windward and Apremont instead.
+**Decisions**: advice given — agents before buyers (21 of 22,730 communities have a film, no listings), and scale through whoever already gathers agents (one office made dense, then its operating partner, then FMLS as a member benefit — Homesnap's and Rechat's documented routes), with the lunch class as the unit. A 30% submit-within-48-hours line for the test is my own figure; no published benchmark was found. Research with sources is in the page; figures seen only as search summaries are marked as not verified.
+**Issues**: creating the external TestFlight group with a public link and sending build 26 to Beta App Review was refused by the permission classifier — it waits for the owner's explicit word. No Playwright on this Mac; captures are headless Chrome over CDP with a device-metrics override (390 pt wide works that way).
+**Next steps**: his six answers. On "上线": merge `phase491/agents-spotlight-page` (re-number if main has moved), then the handouts can be printed. On "做": the TestFlight group and beta submission. After the meetings: the counts (came / left a number / agent card / submitted within 48 h).
+
 ## 2026-11-30 19:20 UTC — phase489: one colour, black and white — three directions (demo only)
 
 **Objective**: owner on phase488's five directions: 「还是太ai了 要那种历久弥新的颜色 让人一看就知道是我们重新设计下 不要彩色太乱」.
