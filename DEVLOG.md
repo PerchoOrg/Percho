@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 21:00 UTC — phase491: deep green, four ways to use it (demo only)
+
+**Objective**: owner on phase489's three single-colour directions: 「深绿好一点 主要的面对人群是20-50岁 再给我出几个设计方案」. The colour is deep green `#0E4534` with pure white and black; what is open is how it is used for a 20–50 audience.
+**Reading of it**: phase489 drew the green with heavy black rules and squared buttons — the most "old house" way to wear it. The age range asks for the same colour without that weight, and without turning childish.
+**Actions**: `apps/web/public/demos/visual-refresh-v4/` (built from v3's page), four designs on the feed, Windward and Suwanee, approved type sizes, no gradient or tint in any:
+1. **Band** — phase489's, kept as the reference: green band behind the feed's two rows and each page's name, heavy rules, squared buttons.
+2. **Green cinema** — the feed page is green edge to edge, tab bar included; the pages stay white as in 1.
+3. **White, green type** — no block of green; figures, place names, rank numerals, buttons and rings are green (`#0B5B3E`, a step brighter so small text does not read as black), hairlines, round buttons.
+4. **Green and amber** — the band of 1 with hairlines and round buttons, plus the icon bird's amber `#F0A94B` only on green or on film: the Map button, the film's progress, the disc after the name, the selected chip. None on white.
+**Decisions**: recommended 4 — the app wears exactly the icon's three colours (green, white, the bird's amber), and the amber gives the green some life without a second hue on the white pages. Fallback named in the page: 4 without the amber. Two things vary between the designs besides the green's area — rule weight and button shape (1, 2 squared and heavy; 3, 4 round and light) — so the page invites mixing ("4's colour, 1's corners").
+**Issues**: 2 changes the feed's ground and tab bar only; its pages are 1's. Amber on white is 2:1, which is why design 4 keeps it off white. Nothing seen on a device.
+**Next steps**: owner picks or mixes; then type and colour together, to TestFlight first.
+
 ## 2026-11-30 19:30 UTC — phase490: the agent promotion test — a review pack for the two KW meetings (demo only)
 
 **Objective**: owner, boarding for Atlanta: 「明天跟vivian去 kw agent meeting 还有 后天下午 … 有个commercial group, 十几个人，可以做一下推广测试 帮我准备下 更大的问题是如何开始大面积推广」, then 「好展开来准备 结果都放到一起下飞机我可以审核」. Tue 2026-12-01 a KW agent meeting; Wed 2026-12-02 1 p.m. ET at KW North Atlanta, a CoStar/LoopNet lunch class (14 on the invite Vivian forwarded). The pitch is Neighborhood Spotlight.
