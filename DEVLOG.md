@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 06:40 UTC — phase485: question cards are asked while we do not know the answer
+
+**Objective**: owner: 「怎么看不到问题卡了？」, then on the cause: 「这个题是general的 帮助我们了解preference就行 有图更好 不用实际的图也可以（但是要有图）」 and 「不用固定时间 或者卡片数量 如果我们觉得还不够了解用户想要的 我们就可以问」.
+**Actions**: `lib/feed/generate-feed.ts` — `pickPlaceQuestion` weighs and pictures a question against every place not thumbed down (seen or not), drops the two-places-a-side minimum and the once-a-day rule (`ENOUGH_ANSWERS`, `ENOUGH_LIKES`, `QUESTION_REST_MS`); a question still needs both doors pictured (≥2 plates). `isQuestionPosition` is now the 4th card and every 4th after — a spacing, not a quota: the slot is an ordinary card when no question is open. `now` removed from `GenerateFeedInput`, `FillContext`, `pickTradeoff` and the three callers in `app/(tabs)/feed.tsx` (only that rule read it). Tests: composition tests clear the place questions (`NO_QUESTIONS`); the house-path lighting tests call `lightHouseQuestion` directly, since the deck with homes now asks `to-quiet-vs-walkable` as a place question with its curated frames; new tests for asking after every place is seen and asking straight after an answer. `docs/design/recommendation.md` §6 rewritten.
+**Decisions**: why none showed — run against the live pool (21 community films, 8 city films): a fresh buyer got 3 questions in 40 cards, one who had seen half and liked five got 1, one who had seen everything got 0 (no question could find two unseen places a side), and after three answers or five likes the 20-hour rest held back the rest. After: 7 / 3 / 7, and 2 for a buyer who has seen everything, liked six and answered three an hour ago — every door 3/3 plates. "Know enough" is per question: answered, swiped past twice, or settled by the likes; the slot spacing stays so the deck is never questions back to back.
+**Issues**: the owner's own taste row could not be read (service-role read refused in auto mode), so which rule held his phone back is inferred, not seen.
+**Next steps**: the owner checks on his phone that a question comes at the 4th card again.
+
 ## 2026-11-30 00:10 UTC — phase484: Laurel Springs opens on the golf course; a failed portrait no longer passes for one
 
 **Objective**: owner: 「Laurel springs 第一个照片是室内的房间 替换掉」.

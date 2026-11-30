@@ -198,10 +198,23 @@ Needed:
 No schools question, now or later: rule 6 of the bank stands. School grade
 enters the score only through the buyer's own stated priority.
 
-When to ask: about 1 card in 9 after the first; the question whose two sides
-split the remaining candidates most evenly; never one the profile has already
-answered from likes; at most one a day once three are answered or five places
-are liked; none when no question would change the order.
+When to ask (phase485; owner, 2026-11-30: 「这个题是general的 帮助我们了解
+preference就行 有图更好 不用实际的图也可以（但是要有图）」 and 「不用固定时间
+或者卡片数量 如果我们觉得还不够了解用户想要的 我们就可以问」): a question is
+open until we know its answer — answered, swiped past twice, or already
+answered by the likes (the budget once three likes place the price, a
+character question once its tag is settled). While one is open it is asked
+at the next question slot — the 4th card, then every 4th, so three places
+always sit between two questions; when none is open the slots are ordinary
+cards. No clock and no daily cap. Of the open ones, the one whose two sides
+split the catalogue most evenly goes first. Both doors must be pictured
+(curated frames, else stills of places of that kind from the whole catalogue,
+seen or not), or the question waits.
+
+Before phase485 a question was weighed and pictured against the places not
+yet seen, needed two of them on each side, and came at most once a day after
+three answers or five likes. With 21 films a buyer who had seen them all
+never saw a question again.
 
 With 28 films a question reorders little. It is built now so the card, the
 record and the ranking are joined before listings arrive.

@@ -133,7 +133,13 @@ const except = (id: string): string[] =>
 	TRADEOFFS.filter((q) => q.id !== id).map((q) => q.id);
 const EXCEPT_ERA = except("to-era");
 const EXCEPT_SPREAD = except("to-spread-vs-upkeep");
-const EXCEPT_DENSITY = except("to-quiet-vs-walkable");
+
+/**
+ * The place questions, marked seen: a place question is open until it is
+ * answered (phase485) and pictured from the whole catalogue, so a test of the
+ * deck's composition clears them rather than count around them.
+ */
+const NO_QUESTIONS = TRADEOFFS.filter((q) => q.places).map((q) => q.id);
 
 const countKind = (cards: readonly FeedCardV3[], kind: string) =>
 	cards.filter((c) => c.kind === kind).length;
@@ -190,7 +196,8 @@ describe("§1.7 stage 4 mix", () => {
 // ─── the communities-only build (phase308) ────────────────────────────────────
 
 describe("listings: false — the communities-only deck", () => {
-	const deck = (count: number) => gen(4, { listings: false, count });
+	const deck = (count: number) =>
+		gen(4, { listings: false, count, seenIds: NO_QUESTIONS });
 
 	it("emits only community cards, even with listings in the pool", () => {
 		const { cards } = deck(8);
@@ -223,7 +230,7 @@ describe("listings: false — a city with a film", () => {
 	};
 	const pool: FeedPool = { ...POOL, geoUnits: [...CITIES, filmed] };
 	const deck = (count: number, over = {}) =>
-		gen(4, { listings: false, pool, count, ...over });
+		gen(4, { listings: false, pool, count, seenIds: NO_QUESTIONS, ...over });
 
 	it("opens on the city, then its communities", () => {
 		const { cards } = deck(5);
@@ -251,7 +258,11 @@ describe("listings: false — a city with a film", () => {
 	});
 
 	it("is the communities-only deck again when no city has a film", () => {
-		const { cards } = gen(4, { listings: false, count: 8 });
+		const { cards } = gen(4, {
+			listings: false,
+			count: 8,
+			seenIds: NO_QUESTIONS,
+		});
 		expect(cards.every((c) => c.kind === "community")).toBe(true);
 	});
 });
@@ -512,13 +523,12 @@ describe("the v2 trade-off bank", () => {
 			],
 			dimPhotos: {},
 		};
-		const card = firstTradeoff(places, EXCEPT_DENSITY);
-		expect(card?.id).toBe("to-quiet-vs-walkable");
-		expect(card?.left.photos?.map((p) => p.url)).toEqual([
+		const card = lightHouseQuestion(places, question("to-quiet-vs-walkable"));
+		expect(card.left.photos?.map((p) => p.url)).toEqual([
 			"https://img/c-quiet.jpg",
 		]);
 		// A tour poster carries no tagger sentence.
-		expect(card?.left.photos?.[0]?.caption).toBeUndefined();
+		expect(card.left.photos?.[0]?.caption).toBeUndefined();
 	});
 
 	it("never lets one photograph light both doors", () => {
@@ -549,11 +559,10 @@ describe("the v2 trade-off bank", () => {
 				],
 			},
 		};
-		const card = firstTradeoff(lopsided, EXCEPT_DENSITY);
-		expect(card?.id).toBe("to-quiet-vs-walkable");
+		const card = lightHouseQuestion(lopsided, question("to-quiet-vs-walkable"));
 		// `quiet` has one community poster; `walkable` has three room photos.
-		expect(card?.left.photos).toHaveLength(1);
-		expect(card?.right.photos).toHaveLength(1);
+		expect(card.left.photos).toHaveLength(1);
+		expect(card.right.photos).toHaveLength(1);
 	});
 
 	it("leaves an unlit door alone rather than blanking a good one", () => {
@@ -589,14 +598,13 @@ describe("the v2 trade-off bank", () => {
 			],
 			dimPhotos: {},
 		};
-		const card = firstTradeoff(many, EXCEPT_DENSITY);
-		expect(card?.id).toBe("to-quiet-vs-walkable");
-		expect(card?.left.photos?.map((p) => p.url)).toEqual([
+		const card = lightHouseQuestion(many, question("to-quiet-vs-walkable"));
+		expect(card.left.photos?.map((p) => p.url)).toEqual([
 			"https://img/c-q1.jpg",
 			"https://img/c-q2.jpg",
 			"https://img/c-q3.jpg",
 		]);
-		expect(card?.right.photos).toHaveLength(3);
+		expect(card.right.photos).toHaveLength(3);
 	});
 
 	it("lights a door that names a ROOM but carries no dim", () => {
