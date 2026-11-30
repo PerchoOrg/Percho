@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 18:35 UTC — phase487: a design proposal for larger type and a livelier palette (demo only)
+
+**Objective**: owner: 「今天收到反馈 有些地方字体太小不好看 整体颜色 色调看上去像是ai设计的 可以再出彩一些 你参考下别的app 给我出设计方案」. A proposal, not a change to the app.
+**Actions**: `apps/web/public/demos/visual-refresh-v1/` — one page, in Chinese: what is small and why the palette reads as machine-made, what six other apps do, a type scale drawn before/after on today's colours, three colour directions each drawn on the feed, a community page (Windward) and a city page (Suwanee), a title-face option, and the three things to answer. Phones are drawn at 1 pt = 1 px (390 × 844) so the page opened on his phone shows type at its real size.
+**Findings**:
+- Type, counted over `app/` + `components/` (leaf style objects, literal `fontSize` or the `textStyles` token it spreads): 471 text styles; 244 are 13 pt or smaller, 75 are under 12, the smallest 9.5 (the "Top" in a school ring, event dates). Body is 15. iOS body is 17 and its floor 11.
+- Colour: `bg` / `surface2` / `border` / `ink3` / `ink2` / `ink` are six steps of one warm brown; the only hue is a greyed forest green. With tracked-capital section heads and hairline rounded cards it is the stock "cream, serif, forest green" look.
+- The display serif never reaches the phone: `fonts.display` is `"New York"`, and the device captures (store screenshots, the 2026-11-27 Windward capture) show names and figures in the system sans. The proposal is drawn in the sans for that reason; nothing was changed.
+- References (current App Store screenshots of Zillow, Redfin, Realtor.com, Homes.com, Airbnb, Compass): white ground, near-black text, one saturated brand colour kept to buttons and a few marks, the key figure largest and heaviest, most with a title face of their own.
+**Proposal**:
+- Type: nothing under 12; labels 14–15; rows 16–17; figures 28–34 and heavier; names 32; section heads "Safety" 19 bold in sentence case (as the compare page already writes them) instead of 10.5 tracked capitals. Cost, measured on the drawing: Windward's first screen holds Safety and Schools where it holds Safety, Schools and Convenience today; the content under the film is about a fifth longer.
+- Colour A (recommended): white, near-black, the green one step brighter (`#00875A` for text and fills, 4.55:1 on white; `#00A86B` for marks), gold only on a rank; the pages lose their card borders. Icon, store page and website stand. B: black and white with gold as the one colour — needs a new icon. C: dark throughout with a mint accent — every chart re-tuned.
+- Title face, optional and second: Bricolage Grotesque or Plus Jakarta Sans for names and figures only.
+**Decisions**: the brand colours of the six apps are shown as swatches sampled from their store screenshots (Airbnb's from its brand colour), not as copies of the screenshots — a competitor's marketing image has no place on percho.co. The colour directions also carry the new type, so the type section is the only place the two can be judged apart.
+**Issues**: drawn from captures and the code, not from a device. Headless Chrome will not lay out narrower than 500 px, so the phone-width scaling (`fit()`) is checked by arithmetic only.
+**Next steps**: the owner answers type / colour (A, B or C) / title face. Then the type pass screen by screen and the palette in `theme/tokens.ts`, shipped to TestFlight for him to see before any release.
+
 ## 2026-11-30 18:28 UTC — phase486: price, place and schools first; the side not chosen still dealt
 
 **Objective**: owner: 「如果用户选择了brand new street 我们还推其他类型的吗？我觉得应该还是要推的 最后用户决定去哪买租 价格影响很大 还有别的因素 剩余的包括community都是次要的 我们的平台要open 要展示另一个维度 不要尝试去做决策 要给空间」, then 「价格 学区 位置等等都是重要考虑因素」, then on whether to learn schools from likes: 「b」.
