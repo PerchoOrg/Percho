@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho — 亚特兰大经纪人推广测试：准备包</title>
+<style>
+:root{--ui:-apple-system,BlinkMacSystemFont,system-ui,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;--ink:#1B1D1C;--ink2:#555B58;--green:#0E6B57;--warn:#9A5B00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E4E5E2;font-family:var(--ui);color:var(--ink);padding:22px 14px 90px;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto}
+h1{font:800 28px/1.25 var(--ui);letter-spacing:-.3px;margin-bottom:10px}
+h2{font:800 22px/1.3 var(--ui);margin:0 0 8px}
+h3{font:700 17px/1.4 var(--ui);margin:22px 0 4px}
+p,li,td,th,dd{font:400 16px/1.7 var(--ui);color:var(--ink2)}
+p{margin:6px 0}
+b{color:var(--ink)}
+a{color:var(--green)}
+ul,ol{margin:4px 0 4px 22px}
+li{margin:3px 0}
+section{margin-top:46px}
+.box{background:rgba(255,255,255,.75);border-radius:14px;padding:12px 16px;margin-top:12px}
+.todo{background:#fff;border-left:5px solid var(--green)}
+.warn{background:#FFF6E5;border-left:5px solid #E0A030}
+.say{background:#fff;border-radius:14px;padding:12px 16px;margin-top:10px;font:400 17px/1.6 Georgia,"Times New Roman",serif;color:#1f1f1f}
+.say i{display:block;font:700 12px/1.4 var(--ui);font-style:normal;letter-spacing:.8px;color:var(--green);text-transform:uppercase;margin-bottom:4px}
+.say u{text-decoration:none;font:400 14px/1.5 var(--ui);color:var(--ink2);display:block;margin-top:6px}
+table{border-collapse:collapse;margin-top:12px;width:100%;background:rgba(255,255,255,.75);border-radius:14px;overflow:hidden}
+td,th{font-size:15px;line-height:1.55;text-align:left;padding:8px 12px;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:top;overflow-wrap:anywhere}
+table{table-layout:fixed}
+.steps{table-layout:auto}
+@media(max-width:480px){td,th{padding:8px 9px;font-size:14.5px}}
+th{font-weight:700;color:var(--ink)}
+.tag{display:inline-block;font:700 12px/1 var(--ui);border-radius:9px;padding:4px 8px;color:#fff;background:var(--green);vertical-align:1px;white-space:nowrap}
+.tag.y{background:#C77700}.tag.r{background:#B3261E}.tag.g{background:#6B7370}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font:600 14px/1 var(--ui);background:#fff;border-radius:999px;padding:9px 13px;text-decoration:none;color:var(--ink)}
+.qa dt{font:700 16px/1.5 Georgia,serif;color:#1f1f1f;margin-top:14px}
+.qa dd{font:400 16px/1.6 Georgia,serif;color:#333;margin-top:2px}
+.qa dd small{display:block;font:400 14px/1.5 var(--ui);color:var(--ink2);margin-top:2px}
+.shots{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
+.shots figure{flex:1 1 300px;max-width:390px}
+.shots img,.shots iframe{width:100%;border-radius:14px;border:1px solid rgba(0,0,0,.12);background:#fff;display:block}
+.scroll{height:560px;overflow:auto;border-radius:14px;border:1px solid rgba(0,0,0,.12)}
+.scroll img{border:0;border-radius:0}
+figcaption{font:400 14px/1.5 var(--ui);color:var(--ink2);margin-top:8px}
+.src{font-size:13px;line-height:1.6;color:#777}
+.src a{color:#777}
+details{background:rgba(255,255,255,.75);border-radius:14px;padding:10px 16px;margin-top:12px}
+summary{font:700 16px/1.5 var(--ui);cursor:pointer;color:var(--ink)}
+.steps td:first-child{white-space:nowrap;font-weight:700;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>亚特兰大经纪人推广测试：准备包</h1>
+<p>周二、周三两场会是 Percho 第一次面向经纪人的测试。这一页放了：现在卡在哪、两场会怎么讲、现场发什么、结果怎么数、之后怎么放大。<b>除了这一页本身，没有任何东西对外上线</b>——新的经纪人页面在分支上，TestFlight 公开链接没提交，都等你一句话。</p>
+<p class="src">写于 2026-11-30，美东下午。App Store 状态查于美东 <span id="checked">14:29</span>。</p>
+
+<div class="toc">
+  <a href="#reply">要回我的 6 件事</a><a href="#status">现在的状态</a><a href="#tue">周二怎么讲</a><a href="#wed">周三商业组</a><a href="#qa">他们会问的</a><a href="#give">讲义和新页面</a><a href="#count">结果怎么数</a><a href="#ops">接片和产能</a><a href="#scale">大面积推广</a><a href="#build">放量前要补的</a>
+</div>
+
+<section id="reply">
+<h2>落地后回我这 6 件</h2>
+<div class="box todo">
+<ol>
+<li><b>App Privacy 标签改了吗？</b>只有你能在 App Store Connect 网页上改，<a href="#privacy">要加的四项在这</a>。这是唯一可能让 1.1.2 被拒的已知问题。</li>
+<li><b>TestFlight 公开链接：回"做"。</b>测试说明、联系人、演示账号我都填好了，最后一步（建公开链接、送 Beta 审核）被权限系统拦下，需要你明确说一句。Apple 说 Beta 审核多数在一天内完成，所以越早越好。</li>
+<li><b>新的经纪人页面：回"上线"，或告诉我改哪。</b><a href="#give">截图在这</a>。讲义上的二维码指向它，页面不上线讲义就不能印。</li>
+<li><b>周二的会：</b>几点、哪个办公室、多少人、给你们几分钟？</li>
+<li><b>两句现场承诺，能不能说：</b>①"这个月做第一条 Spotlight 的人，以后一直免费"；②"这间屋子里前 10 位，24 小时内出片"。</li>
+<li><b>接片的长期许可：</b>经纪人一提交我就开做，你在手机上看过我再设为上线；我每天美东 9、13、18、22 点各查一次有没有新提交。一条约 1 美元，带头像解说约 5 美元。回"可以"或改规则。</li>
+</ol>
+</div>
+</section>
+
+<section id="status">
+<h2>一、现在的状态</h2>
+<table>
+<tr><th>事情</th><th>状态</th><th>下一步</th></tr>
+<tr><td>商店里的 1.1.2（带 Spotlight）</td><td><span class="tag y">审核中</span> 商店现在是 1.1.1，没有 Spotlight</td><td>通过后<b>你</b>手动点发布，我随后推已批准的那次更新（"Ask 名字"标签）</td></tr>
+<tr><td id="privacy">App Privacy 标签</td><td><span class="tag r">可能被拒</span> 昨天的记录里还是 1.1.1 的内容</td><td><b>你</b>在网页上加四项，见下</td></tr>
+<tr><td>TestFlight 公开链接</td><td><span class="tag g">已备好，未提交</span></td><td>你回"做"，我提交 build 26</td></tr>
+<tr><td>Vivian 的手机</td><td><span class="tag r">装不了</span> 她不是测试员，商店版没有 Spotlight</td><td>1.1.2 发布或公开链接通过，二者其一</td></tr>
+<tr><td>你的手机</td><td>开发版要连家里 Mac</td><td>会前从 TestFlight 装 <b>1.1.2 (26)</b>，不依赖 Mac</td></tr>
+<tr><td>经纪人页面 percho.co/agents</td><td><span class="tag y">旧文案</span> 线上还是 7 月的版本：上传房源、等候名单</td><td>新版在分支上，等你看</td></tr>
+<tr><td>讲义（两张 PDF）</td><td><span class="tag">已做好</span></td><td>页面上线后再印</td></tr>
+</table>
+
+<div class="box warn">
+<p><b>App Privacy 要加的四项</b>（App Store Connect → Percho → App Privacy → Edit）。用途都选 App Functionality；都关联到用户身份；都不用于跟踪。</p>
+<ul>
+<li><b>User Content → Photos or Videos</b>：经纪人上传的照片和视频。</li>
+<li><b>User Content → Audio Data</b>：经纪人录的声音。</li>
+<li><b>Location → Precise Location</b>：相机拍摄时的位置、照片里的拍摄地点。</li>
+<li><b>Contact Info → Name、Email Address、Phone Number</b>：经纪人名片。已经申报过的不用重复。</li>
+</ul>
+<p>改完立即生效，不需要重新提交审核。</p>
+</div>
+
+<div class="box">
+<p><b>如果周二开会时 1.1.2 还没上线</b>，按这个顺序退：</p>
+<ol>
+<li>公开链接已通过：现场扫公开链接的码（先装 TestFlight，再装 Percho，多一步）。</li>
+<li>都没通过：现场只演示、只扫讲义的码留电话，上线当天我们逐个发短信。这样仍然数得出有多少人想要。</li>
+</ol>
+</div>
+</section>
+
+<section id="tue">
+<h2>二、周二 KW 会：三分钟</h2>
+<p><b>这场会要的结果不是"他们觉得不错"，是"今晚拍十张照片"。</b>所以只讲经纪人自己能得到什么，买家端一句带过。</p>
+
+<table class="steps">
+<tr><th>时间</th><th>做什么</th></tr>
+<tr><td>0:00</td><td>Vivian 开场，一个举手问题。同行开口比创业者开口管用。</td></tr>
+<tr><td>0:20</td><td>放 Windward 的片子 40 秒，开声音。Windward 在 Alpharetta，屋里多半有人卖过那里的房子。</td></tr>
+<tr><td>1:00</td><td>你在手机上走一遍：You → I'm an agent → New spotlight，停在 "Where is this?"，不真提交。</td></tr>
+<tr><td>1:40</td><td>打开 Vivian 的 Laurel Springs（You 页 → 她那条 Spotlight），放十秒：她的头像在片子角上解说。再到一张带经纪人标签的卡上点 "Ask …"，给他们看联系卡。</td></tr>
+<tr><td>2:10</td><td>两句话：先到先得；免费。</td></tr>
+<tr><td>2:30</td><td>提要求，举起二维码。</td></tr>
+</table>
+
+<h3>讲稿（英文，照着说就行）</h3>
+<div class="say"><i>Vivian · 开场</i>Quick show of hands — who's had a buyer ask, "But what's it actually like to live there?" … Right. We answer that with a drive-around, or a paragraph in an email. I've been working on something that answers it in one minute. Watch this.
+<u>放 Windward。放完不要解释片子，直接接下一句。</u></div>
+
+<div class="say"><i>你 · 这是给你们的</i>That's Windward. Percho made that one. Here's the part for you: you can have one of any neighborhood you work — from your phone. Open the app, tap "I'm an agent," take about ten photos. The entrance, the pool, the streets. By tomorrow you get a narrated film like that one, with your name on it. In your own voice, if you want.
+<u>这里在手机上走一遍三步。</u></div>
+
+<div class="say"><i>你 · 名片</i>When a buyer watches it, they see your name. They tap it, and it calls you. Nothing goes through us. Nothing is resold.
+<u>这里点卡片上的 "Ask …" 标签，弹出联系卡。</u></div>
+
+<div class="say"><i>你 · 两件事</i>Two things. One: for almost every neighborhood in Atlanta, Percho has no film yet. If you make the first one, yours is the one buyers see in the app. First agent in holds it. Two: it's free for everyone in this room.</div>
+
+<div class="say"><i>你 · 要求</i>So here's the ask. Tonight: one neighborhood, ten photos. Scan this code. The first ten from this room get their film back within twenty-four hours.
+<u>"免费"和"前十位 24 小时"这两句要你先点头（上面第 5 件）。没点头就改成 "free during the beta" 和 "usually within a day"。</u></div>
+
+<h3>现场别做的三件事</h3>
+<ul>
+<li><b>别打开地图搜索。</b>地图上点小区会偏，还没修好。</li>
+<li><b>别发 Laurel Springs 和 St. Ives 的链接。</b>那两条用的是测试照片（别人在 Google 上的照片），只在你手机上放。要发链接就发 Windward。</li>
+<li><b>别报买家数量。</b>被问到就说实话：我们刚上线，你们是第一批，所以小区都还空着。</li>
+</ul>
+
+<h3>会前十分钟</h3>
+<ul>
+<li>手机装的是 1.1.2 (26)，用你的账号登录（你是超级管理员，能看到 Vivian 的 Spotlight）。</li>
+<li>Windward 和 Laurel Springs 各完整放一遍，让片子缓存下来，防会议室网络差。</li>
+<li><b>今晚先确认两处能放出来：</b>You 页里 Vivian 那条 Spotlight 能播；首页有一张卡带 "Ask …" 标签（St. Ives 那张）。哪处不对告诉我，我今晚修。</li>
+<li>音量开到最大，静音键关掉。能接会议室音响更好。</li>
+<li>讲义每人一张，或者桌上立一张。</li>
+</ul>
+</section>
+
+<section id="wed">
+<h2>三、周三：David 的商业组</h2>
+<p>邮件里写的是：<b>周三 12 月 2 日下午 1 点（美东），KW North Atlanta</b>，CoStar/LoopNet 的培训课，CoStar 带午餐，名单 14 人。邮件没提 Percho 的环节，所以你是别人活动上的客人。</p>
+<ul>
+<li><b>抢开头，不要排最后。</b>人到齐、在拿午餐的那几分钟最好；课一结束人就散了。跟 David 说只要三分钟。</li>
+<li><b>讲的还是住宅小区。</b>David 的签名是 Residential · Luxury · Commercial，这组人多数两边都做。讲稿不用改。</li>
+<li><b>留心一个问题：</b>有没有人问"商业物业周边能不能也做一条"。有就记下是谁、什么物业，先不答应。这是一个我们还没验证的方向。</li>
+<li><b>这场真正的收获可能不是这 14 个人。</b>David 在 KW Chattahoochee North，是第二个办公室。会后问他和 Vivian 一个问题：<b>在 KW North Atlanta，谁决定哪家供应商可以来讲课？</b>周三你会亲眼看到 CoStar 怎么做：带午餐、讲一堂课。那就是我们要复制的做法（见<a href="#scale">第八节</a>）。</li>
+</ul>
+</section>
+
+<section id="qa">
+<h2>四、他们会问的</h2>
+<p>英文是可以直接说的回答，灰字是给你的备注。</p>
+<dl class="qa">
+<dt>Is it free? What will it cost later?</dt>
+<dd>Free now. Later the extras — your photo, your own voice, the live portrait — will be a paid plan. Agents who start this month keep them.<small>最后一句要你点头。后台已有的方案是每月约 149 美元、每个小区两个席位，没对外说过，现场不要报价。</small></dd>
+<dt>Can I use my listing photos?</dt>
+<dd>Not MLS listing photos — those belong to the photographer and the MLS. Use what you shoot on your phone. Ten photos from a walk around the amenities is enough.<small>App 里发送前也有这句确认。</small></dd>
+<dt>How many buyers are on it?</dt>
+<dd>We're brand new — you're the first agents, which is why the neighborhoods are still open. And your link works for anyone, with or without the app, so it reaches your own clients from day one.</dd>
+<dt>Where do the leads go?</dt>
+<dd>To you. The button calls or emails you directly. We don't sit in the middle and we don't sell leads.</dd>
+<dt>What if another agent films my neighborhood?</dt>
+<dd>The first one holds the spot buyers see in the app. A second agent still gets their own film and their own link.</dd>
+<dt>What if Percho already has a film of it?</dt>
+<dd>Then Percho's film stays in the feed, and yours plays, with your card, for everyone who opens your link.</dd>
+<dt>Do you have listings?</dt>
+<dd>Not yet. Percho is the step before a buyer picks a home — picking the neighborhood.<small>不要给上线日期。</small></dd>
+<dt>I'm on Android.</dt>
+<dd>iPhone only today. Leave your number on the page and we'll call you.</dd>
+<dt>Can I change the film?</dt>
+<dd>Yes. Add photos and tap "Make a new version." If a line in the narration is wrong, tell us and we fix it.</dd>
+<dt>Who owns my photos?</dt>
+<dd>You do. We use them for your Spotlight and for Percho's film of that neighborhood, credited to you. You can switch it off or delete it any time.</dd>
+<dt>Is it compliant?</dt>
+<dd>Your name, brokerage and phone are on your card and on the film's end card. The narration is facts about the place — schools as the state publishes them, drive times, amenities. Nothing about who lives there.<small>片尾卡确实带公司名和电话，我在代码里核过。</small></dd>
+<dt>How long does it take me?</dt>
+<dd>About ten minutes. The photos are the work; we do the rest.</dd>
+</dl>
+</section>
+
+<section id="give">
+<h2>五、发给他们的东西</h2>
+<h3>讲义（一页，Letter 纸）</h3>
+<p>两张内容一样，二维码不同，这样周二和周三的报名能分开数。Vivian 办公室的打印机直接打就行。</p>
+<p><a href="handout-tue.pdf"><b>周二那张 PDF</b></a> · <a href="handout-wed.pdf"><b>周三那张 PDF</b></a> · <a href="handout.html">网页版</a></p>
+
+<h3>新的经纪人页面（percho.co/agents）</h3>
+<p>扫码后看到的页面。<b>现在线上还是 7 月的旧文案</b>，说的是"上传房源、加入等候名单"，跟现在的产品对不上。下面是新版，在分支上，没上线。</p>
+<div class="shots">
+<figure><div class="scroll"><img src="agents-page.jpg" alt="新的经纪人页面，手机宽度"></div><figcaption>手机上的样子，框里可以往下滑。截自分支上的真实页面，不是画的。</figcaption></figure>
+<figure style="flex:1 1 260px">
+<p><b>页面上有什么</b></p>
+<ul>
+<li>标题：Ten photos of a neighborhood. A film with your name on it.</li>
+<li>两个按钮：去 App Store；看一条样片（Windward）。</li>
+<li>三张卡：是片子不是照片墙；你的名片在上面；先到的人占住小区。</li>
+<li>四步，用词跟 App 里一模一样。</li>
+<li>一句规矩：用自己拍的，不用 MLS 房源照片；每条上线前我们都看。</li>
+<li>一张表单：没有 iPhone 或想要人带着做的，留电话。记下是哪场会扫的码。</li>
+</ul>
+<p style="margin-top:10px"><b>请你特别看两句</b>，都是对外的承诺：</p>
+<ul>
+<li>"Free during the Atlanta beta."（旧页面还写过"测试期用户以后享受老价格"，新版去掉了，等你定。）</li>
+<li>"Percho uses it to make your Spotlight and its film of that neighborhood, with credit to you."（经纪人的素材也进我们自己的片子，这是你 11 月 28 日定的规则，这里第一次写给外人看。）</li>
+</ul>
+</figure>
+</div>
+</section>
+
+<section id="count">
+<h2>六、结果怎么数</h2>
+<p>这两场会的产出是下面这张表。我周四把两场的数字填好发你。</p>
+<table>
+<tr><th>哪一步</th><th>怎么数</th><th>现在数得出吗</th></tr>
+<tr><td>到场人数</td><td>你或 Vivian 现场数一下，告诉我</td><td>靠你</td></tr>
+<tr><td>扫码留电话</td><td>表单记下了是周二还是周三的码</td><td>能（新页面上线后）</td></tr>
+<tr><td>注册成经纪人</td><td>App 里填了名片的账号</td><td>能</td></tr>
+<tr><td>48 小时内提交一条</td><td>提交记录</td><td>能</td></tr>
+<tr><td>上线后转发了链接</td><td>—</td><td><b>不能</b>，转发没有记录</td></tr>
+<tr><td>买家打开了链接</td><td>—</td><td><b>不能</b>，播放没有记录</td></tr>
+</table>
+<p><b>我定的线</b>（是估计，没有行业数字可比——我找过，没找到任何"办公室演示后注册率"的公开数据）：到场的人里<b>三成以上</b>在 48 小时内提交，说明"拍十张照片"这个要求经纪人接得住；<b>不到一成</b>，说明要求太重或者好处没讲清，先改讲法再去下一个办公室。</p>
+<p><b>现场顺口问三句</b>，比数字更有用，记下原话：</p>
+<ul>
+<li>Which neighborhood would you do first?</li>
+<li>Would you send this to a client?</li>
+<li>What would stop you from doing it tonight?</li>
+</ul>
+</section>
+
+<section id="ops">
+<h2>七、接片和产能</h2>
+<p><b>现在每条 Spotlight 都是手工做的</b>：经纪人点提交之后，没有任何东西自动发生，也没人收到通知。App 里对经纪人写的是 "usually within a day"。</p>
+<table>
+<tr><th>限制</th><th>数字</th><th>这周怎么办</th></tr>
+<tr><td>配音额度</td><td>每天 100 行，一条片子 13–15 行，稳妥<b>一天 7 条</b>左右；另有两个备用声音模型各 100 行</td><td>现场说"前 10 位 24 小时"，其余"两三天内"</td></tr>
+<tr><td>经纪人自己的声音</td><td>只有一个模型，额度没测过</td><td>现场可以提，但别承诺当天</td></tr>
+<tr><td>头像解说</td><td>每条约 4 美元；OpenRouter 的在途额度上限 50 美元，昨天已经撞过一次</td><td>这周不主动推；要送就先充值</td></tr>
+<tr><td>每条成本（不带头像）</td><td>地点和照片约 0.3–0.4 美元，动态镜头两条约 0.3 美元，合计 1 美元上下</td><td>—</td></tr>
+<tr><td>没人把关的两处</td><td>谁下载了 App 都能注册成经纪人；片子一剪好就公开</td><td>这周靠我：先看素材再开做，剪好马上看，有问题就关掉</td></tr>
+</table>
+<p>你用超级管理员账号在 You 页能看到所有人的 Spotlight，包括刚提交的。</p>
+</section>
+
+<section id="scale">
+<h2>八、怎么开始大面积推广</h2>
+
+<h3>结论</h3>
+<div class="box todo">
+<p><b>先经纪人，后买家。</b>经纪人同时是内容和渠道：每条 Spotlight 给 App 多一个有片子的小区，经纪人又会带着自己的名片把链接发给自己的客户。买家端现在花钱拉人不划算——22,730 个小区里有片子的只有 21 个，没有房源，买家看完就没了。</p>
+<p><b>"大面积"不是靠一场一场讲课堆出来的，是靠已经把经纪人聚在一起的机构。</b>讲课是用来拿到头几十个真实案例，案例是用来敲开机构的门。</p>
+</div>
+
+<h3>为什么光讲课不够：算一下</h3>
+<ul>
+<li>一场 15–25 人。按三成提交算，一场出 5–7 条片子。</li>
+<li>北亚特兰大要到"搜一个小区多半有片子"，我估计要 150–200 个小区。差 130–180 条，就是 25 场左右，一周一场要半年。</li>
+<li>所以要三样东西一起推：<b>办公室层面的背书</b>（不是一场课，是这个办公室都在用）、<b>经纪人做第二条第三条</b>（要给他们看数字）、<b>我们自己继续出片</b>。</li>
+</ul>
+
+<h3>四级台阶</h3>
+<table>
+<tr><th>什么时候</th><th>做什么</th><th>过关的标志</th></tr>
+<tr><td><b>本周</b></td><td>两场会。拿到数字，拿到 3–5 条真实经纪人做的片子</td><td>三成提交；至少一个人主动转发</td></tr>
+<tr><td><b>12 月</b></td><td>把 KW North Atlanta 一个办公室做透：每周一堂"十分钟做出你的小区片"，照 CoStar 的做法带午餐。目标是办公室负责人点头</td><td>这个办公室 30–50 条片子；负责人愿意引荐下一个办公室</td></tr>
+<tr><td><b>1–2 月</b></td><td>带着这个办公室的案例去其它 KW 办公室和其它公司；赶两个行业活动</td><td>第二、第三个办公室不用我们上门就有人做</td></tr>
+<tr><td><b>之后</b></td><td>找 FMLS 谈"会员福利"。我们已经是它的签约方</td><td>一次谈话；前提是手里有 50 条以上经纪人的片子</td></tr>
+</table>
+
+<details open>
+<summary>这几级台阶背后查到的事实</summary>
+<ul>
+<li><b>KW North Atlanta 有多大：</b>它的团队博客（2025 年 9 月）说从 2017 年不到 200 人涨到"将近 700 人"。RealTrends 在同一个名字下记了 2,415 人，口径明显更大，包括哪些办公室我没能核实。</li>
+<li><b>两个办公室之间有一个人：</b>Andy Peters 是 KW North Atlanta 的 Operating Partner，他的 KW 个人页挂在 Chattahoochee North；他的团队网站说他同时是 "Legacy" 的 Operating Partner——一个覆盖佐治亚和卡罗来纳、近 3,000 名经纪人的 KW 加盟网络。两个办公室是否同一所有权，我没能核实。<b>如果 Vivian 能引荐他，这是这周最值得见的人。</b></li>
+<li><b>KW 怎么对待供应商：</b>全国有 National Vendor Program，不公布费用；每个办公室独立经营、自己定规矩。我搜到的别处样例是一年 750–2,000 美元的赞助费、午餐讲课另算，不是亚特兰大的，也没能打开原页核实。<b>直接问 Vivian 最快。</b></li>
+<li><b>市场有多大：</b>FMLS 有 57,000 多名订阅者；Georgia REALTORS 47,000 多会员；Atlanta REALTORS Association 约 11,600 人（后两个数字来自协会的 PDF，我只看到了摘要）。</li>
+<li><b>KW 以外的大公司：</b>Harry Norman、Atlanta Fine Homes Sotheby's、Metro Brokers（自称 2,000 多人）；BHHS Georgia、Ansley、Compass、eXp 的人数没查到。</li>
+<li><b>未来几个月的活动：</b>Atlanta REALTORS 的 Real Estate Outlook，1 月 27 日，Sandy Springs（年份没核实）；Georgia REALTORS 年初大会，2 月 15 日起，亚特兰大（日期来自转载站）；KW Family Reunion，2027 年 2 月 19–22 日，休斯敦。</li>
+</ul>
+</details>
+
+<h3>别人是怎么拿到头一千个经纪人的</h3>
+<p>我查了有据可查的几家，<b>没有一家是从投广告开始的</b>：</p>
+<ul>
+<li><b>Homesnap</b>：走 MLS，把产品做成会员福利。五年里让 100 万经纪人可用。这就是 FMLS 那一级台阶的先例。</li>
+<li><b>Rechat</b>：先拿一家公司当实验室，做透了再整家整家地卖。这就是"把 KW North Atlanta 做透"的先例。</li>
+<li><b>Follow Up Boss</b>：创始人在经纪人的 Facebook 群里回答问题，不投广告。早期很慢。</li>
+<li><b>BombBomb</b>：一个经纪人用了以后带来一波注册，之后才签下加盟品牌。</li>
+<li><b>Ylopo</b>：创始人自己做第一个销售，后来绑上了 Tom Ferry 的教练渠道。</li>
+</ul>
+
+<h3>收费放在什么位置</h3>
+<ul>
+<li><b>"先到先得、每个小区限名额"有先例：</b>Nextdoor 2017 年做过小区赞助，名额有限、先到先得，当时报道每月 100–500 美元，起初每个小区只许一个经纪人。<b>它的教训是 2019 年涨价招来骂声</b>——所以对第一批人的价格承诺要么不说，说了就守住。</li>
+<li><b>价位参照：</b>Homes.com 会员平均一年 3,400 美元（每月约 283）；Zillow Pro 每席每月 138；BombBomb 每月 36–70；AI 房源视频工具每月 19–59。我们后台那个 149 美元落在中间。</li>
+<li><b>怎么收：</b>美国区 App Store 现在允许在 App 里放按钮跳到网页付款，不必走苹果内购。但法院还在定苹果以后能不能对这种跳转抽成，结果没出。所以走网页付款，Stripe 后台已经有了，缺你开账户。</li>
+<li><b>什么时候收：</b>等经纪人回来做第二条的时候。在那之前收费只会让第一条更难做出来。</li>
+</ul>
+
+<h3>建商：换个敲门的方式</h3>
+<div class="box">
+<p>Vivian 给 Providence Group 的邮件两周没回，今天追了一封；给 Toll Brothers 的今天刚发。两封里放的样片都是 Suwanee、Windward 和 Apremont。</p>
+<p><b>我们其实已经有 Providence 自己小区的片子了</b>：<a href="https://www.percho.co/watch/c/harvest-park">Harvest Park（Suwanee）</a>和 <a href="https://www.percho.co/watch/c/wards-crossing">Ward's Crossing（Johns Creek）</a>，都在线上。（这两个是 Providence 的，按我们 11 月选片时的记录；发之前请 Vivian 确认一眼。）</p>
+<p>建议下一封只有一句话加一个链接："我们已经给你们的 Harvest Park 做了一条片子，在这。"收件人换成那个小区的驻场销售，而不是总部市场部。你这周人在当地，也可以直接带着手机去售楼处放给他们看。</p>
+</div>
+
+<h3>买家端：什么时候开始，之前能做什么</h3>
+<ul>
+<li><b>花钱的推广等两个条件：</b>北亚特兰大有片子的小区到 150–200 个；FMLS 房源上线（Vivian 今天在付那笔费用）。</li>
+<li><b>不花钱、现在就能做的：</b>把已有的 29 条片子发到短视频平台，每条本来就是竖屏一分钟。要你定用谁的账号、谁来发。</li>
+<li><b>7 月那套 Reddit 打法停在第一步了</b>（账号还是 0 积分）。要么捡起来，要么明确放掉，别挂着。</li>
+</ul>
+
+<h3>要先问律师的两件事</h3>
+<ul>
+<li><b>贷款、产权公司不能替经纪人出钱或联名。</b>联邦的 RESPA 第 8 条禁止为转介业务给好处。有人提这种合作，先别答应。</li>
+<li><b>旁白只说地方的事实。</b>经纪人用自己的声音念的也是我们写的稿子，这一点要保持——NAR 提醒过，对小区的主观评价可能被当成引导买家的证据。</li>
+</ul>
+
+<p class="src">出处：KW North Atlanta 人数 thepeterscompany.com（2025-09 博客、团队页）；RealTrends brokerage profile；KW National Vendor Program kwri.kw.com；FMLS 订阅数 realestatenews.com 2026-08-25；Georgia REALTORS 2026 Fact Sheet 与 Director Entitlement；Homesnap rismedia.com 2019-05-08；Rechat dallasnews.com 2023-08-23；Follow Up Boss first-mrr.com；BombBomb builtin.com；Ylopo prweb.com；Nextdoor about.nextdoor.com 与 inman.com 2019-01-08；Homes.com inman.com 2026-04-29；Zillow Pro inman.com 2025-10-15；BombBomb 定价页；App Store Review Guidelines 3.1.1(a)；macrumors.com 2025-12-11；NAR 的 RESPA 与 steering FAQ；数据库规模 RISMedia。标了"没能核实"的，是只看到转述、没能打开原页的。</p>
+</section>
+
+<section id="build">
+<h2>九、放量之前要补的</h2>
+<p>按先后排。这周两场会用不上，但去第二个办公室之前要有。都还没做，等你定先后。</p>
+<table>
+<tr><th>补什么</th><th>为什么</th><th>大小</th></tr>
+<tr><td><b>1. 提交后通知我们，并自动开工到"待看"为止</b></td><td>现在全靠人盯；一场课之后十几条同时进来会漏</td><td>中。只改服务器，不用发新版</td></tr>
+<tr><td><b>2. 片子剪好先不公开，看过再上线</b></td><td>陌生经纪人的片子不该未经看过就出现在 App 里</td><td>小</td></tr>
+<tr><td><b>3. 给经纪人看数字</b>：播放、链接被打开、被点了 "Ask"</td><td>这是他们做第二条、愿意付钱的理由；也是我们数"转发"的办法</td><td>中。能用不过审的更新送到手机</td></tr>
+<tr><td><b>4. 片子上线时推送通知经纪人</b></td><td>现在他们得自己回来看</td><td>大。要新的商店版本</td></tr>
+<tr><td><b>5. 核对经纪人执照</b></td><td>现在谁都能注册成经纪人</td><td>小。先人工查佐治亚的执照库</td></tr>
+</table>
+</section>
+
+</div>
+</body>
+</html>
