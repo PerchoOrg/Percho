@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 02:45 UTC — phase480: demo — four ways to put the agent's name on a Spotlight card
+
+**Objective**: owner: 「feed view "contact agent" - need to show agent name here for promotion purpose」, then 「给我一写demo看看 要有名字 但是不要太像传统卖房网站的广告」.
+**Actions**: `apps/web/public/demos/spotlight-name-v1/` (copies the St. Ives frames and photo from `spotlight-tag-v1`). Four options on the current card layout (four discs, the tag under the heart): A "Ask Qiaoxuan" in today's white tag; B a creator's round face under the heart with a chat badge and the name below; C a film credit "A SPOTLIGHT BY / Qiaoxuan" in the display serif on dark glass; D a byline under the community name ("Qiaoxuan's Spotlight · Ask ›") with the top-right left to the four discs. The contact sheet (name · brokerage, Call, Email) is drawn once, unchanged.
+**Decisions**: none of them shows a phone number, logo or brokerage on the card — the brokerage stays in the sheet's title. First name only: a full name would push the place pill. Recommended A (smallest change; the name is in the verb, which answers phase443's 「写名字有点不知道是干啥的」).
+**Next steps**: owner's pick, then `components/cards/CardCorner.tsx` (and `CommunityFace.tsx` for D).
+
 ## 2026-11-29 23:30 UTC — phase479: iOS 1.1.2 is now build 25 in review (carries phase477)
 
 **Objective**: owner, on hearing that build 24 (phase478) was cut from `7f0b251e` and so lacks phase477's thumbs-down fix: 「换25」 — replace the build in review rather than ship the fix later as an OTA update.
