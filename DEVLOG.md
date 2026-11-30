@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 19:10 UTC — phase488: five colour directions drawn from the product (demo only)
+
+**Objective**: owner on phase487's proposal: 「其他都按照你推荐的 颜色上我们还没有正式上线所以不存在保住绿色的说法 你打开脑洞根据我们的产品出几个方案」. Settled by that: the type scale of phase487 §3, and the title face stays the system one for now. Open: colour, with green no longer a constraint.
+**Actions**: `apps/web/public/demos/visual-refresh-v2/` — five directions, each with the app icon recoloured (from `scripts/app-icon/icon.svg`), its colours, where it comes from, what shows on the phone, and the feed / Windward / Suwanee screens at the approved type sizes:
+1. **Peach** — Georgia, Peachtree. Peach `#FF8A65` with ink text on it, leaf green `#22A45D` for school-rank rings, white ground.
+2. **Kingfisher** — the bird on the icon. Teal `#007C89`, orange `#FF9A3D` for ranks and the marks on the film; the icon's bird stays as it is.
+3. **Dusk** — the hour the films look best. Dusk navy `#0B1220` throughout with one sunset gradient (`#FFB23E → #FF6B4A → #F2457E`) on buttons, rings and rank numerals; the icon is the roof and bird in silhouette. Also drawn by day: the same sunset on white with navy text.
+4. **Porch light** — a block of yellow `#FFD23F` behind the feed's two rows and each page's name, black for everything else.
+5. **Five colours** — black and white chrome; Safety / Schools / Convenience / Potential / Cost each own a colour, worn by the section's icon, its rings and bars, and a tick over each feed figure.
+**Decisions**:
+- Recommended: 3 by day. It is about the films, warm colours stand out beside footage that is mostly blue sky and trees, and white pages keep the figures as readable as today. Named risk: an amber-to-rose gradient recalls Instagram. Second choice 1.
+- Not drawn: a colour per place taken from its own film. Tried on six films (ffmpeg `palettegen`, most saturated entry): four came out sky blue, two grey-green — suburban aerials do not tell places apart by colour.
+- On every direction the brand colour also goes onto the film's own controls (selected chip, the disc after the name, the progress dashes) — in phase487's drawings the feed had almost no colour of its own, since the film fills it.
+**Issues**: direction 5 collides with the compare page, where colour already means "which place" (`compareSeries`). Contrast was computed for the text pairs: primary, secondary and accent text are ≥ 4.5; the tertiary source line on a tinted rank tile is 4.0–4.4 in directions 1, 2, 3-by-day and 5 and has to be darkened when one is built; chart marks are ≥ 3 except peach `#FF7A52` (2.6) and the gold of direction 5. Nothing seen on a device.
+**Next steps**: owner picks a direction; then type and colour together, to TestFlight first.
+
 ## 2026-11-30 18:35 UTC — phase487: a design proposal for larger type and a livelier palette (demo only)
 
 **Objective**: owner: 「今天收到反馈 有些地方字体太小不好看 整体颜色 色调看上去像是ai设计的 可以再出彩一些 你参考下别的app 给我出设计方案」. A proposal, not a change to the app.
