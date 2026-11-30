@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 03:40 UTC — phase482: iOS 1.1.2 (26) in TestFlight with phase481; the store gets it by OTA
+
+**Objective**: owner: 「改了这个再发下一版ios app」 — ship phase481's "Ask <first name>" tag.
+**Actions**: 1.1.2 (25) was already `IN_REVIEW`, so asked how to ship; owner picked "25 照常审，上线后推 OTA". From ws3 at `0860bf3b`: `eas build --platform ios --profile production --non-interactive` → EAS `6ec30def-f5ba-4449-9b63-e63c46e3b77d`, **1.1.2 (26)** (only the number committed in `app.json`). `eas submit --id 6ec30def…` (ASC key in `eas.json` locally, reverted) → ASC build `c08a9936-271a-4196-8150-983eee068d9a` `VALID`, added to `Internal` → `IN_BETA_TESTING`. NOT attached to the 1.1.2 version; review submission `7f6fd110…` untouched.
+**Decisions**: phase481 is JS-only, so build 25's runtime fingerprint covers it — once 1.1.2 is released, `eas update --channel production` delivers it to every user without review. Not published now: an update on `production` would also reach Apple's reviewer mid-review. Build 26 was strictly not needed for that; it is the base for the next store version.
+**Next steps**: when the owner releases 1.1.2 by hand → `eas update --channel production` from main (owner has already said yes to this one update). Installing 26 from TestFlight replaces the dev client 1.1.2 (23) on his phone and freezes its JS.
+
 ## 2026-11-30 03:05 UTC — phase481: the Spotlight tag says "Ask <first name>"
 
 **Objective**: owner picked "A" off `/demos/spotlight-name-v1` (phase480): the agent named on the card, not like a listing-site ad.
