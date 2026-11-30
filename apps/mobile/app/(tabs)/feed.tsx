@@ -639,7 +639,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			rotate: 0,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
-			now: Date.now(),
 		});
 		rotate.current = result.nextRotate;
 		setDeck(result.cards);
@@ -703,7 +702,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			rotate: rotate.current,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
-			now: Date.now(),
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
@@ -810,7 +808,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					seenIds: useFeedSession.getState().seenIds,
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
-					now: Date.now(),
 					rotateEnd: rotate.current,
 				}),
 			);

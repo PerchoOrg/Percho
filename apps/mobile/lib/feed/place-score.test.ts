@@ -175,6 +175,9 @@ const total = (
 ) =>
 	scorePlace(communityFeatures(card), scoreContext(signals, POOL, priorities));
 
+/** The place questions, marked seen, for tests of the deck's order. */
+const NO_QUESTIONS = TRADEOFFS.filter((q) => q.places).map((q) => q.id);
+
 describe("communityFeatures — a card's figures, as numbers", () => {
 	it("reads the price, the grade and the minutes the card prints", () => {
 		expect(communityFeatures(windward)).toMatchObject({
@@ -486,8 +489,9 @@ describe("the deck follows a like (generateFeed, recomposeTail)", () => {
 			stage: 4,
 			signals: EMPTY_SIGNALS,
 			pool: POOL,
-			seenIds: [],
-			count: 14,
+			seenIds: NO_QUESTIONS,
+			// Every place in the pool, once — the questions cleared.
+			count: 13,
 			listings: false,
 		});
 		expect(all.exhausted).toBe(false);
@@ -498,7 +502,7 @@ describe("the deck follows a like (generateFeed, recomposeTail)", () => {
 			stage: 4,
 			signals: liked,
 			pool: POOL,
-			seenIds: [hedgerows.id],
+			seenIds: [...NO_QUESTIONS, hedgerows.id],
 			listings: false,
 			rotateEnd: all.nextRotate,
 		});
@@ -642,7 +646,7 @@ describe("place questions (phase427)", () => {
 });
 
 describe("asking a place question (generateFeed)", () => {
-	const deal = (signals: SignalState, now?: number, count = 6) =>
+	const deal = (signals: SignalState, count = 6) =>
 		generateFeed({
 			stage: 4,
 			signals,
@@ -650,11 +654,10 @@ describe("asking a place question (generateFeed)", () => {
 			seenIds: [],
 			count,
 			listings: false,
-			...(now !== undefined ? { now } : {}),
 		}).cards;
 
-	it("asks at the 4th card and every 9th after, never before", () => {
-		expect([0, 1, 2, 3, 4, 11, 12, 21].map(isQuestionPosition)).toEqual([
+	it("may ask at the 4th card and every 4th after, never before", () => {
+		expect([0, 1, 2, 3, 4, 6, 7, 11, 12].map(isQuestionPosition)).toEqual([
 			false,
 			false,
 			false,
@@ -663,14 +666,29 @@ describe("asking a place question (generateFeed)", () => {
 			false,
 			true,
 			true,
+			false,
 		]);
-		const cards = deal(EMPTY_SIGNALS, undefined, 13);
+		const cards = deal(EMPTY_SIGNALS, 13);
 		expect(cards[3]?.kind).toBe("tradeoff");
 		cards.forEach((c, i) => {
 			if (c.kind === "tradeoff") expect(isQuestionPosition(i)).toBe(true);
 		});
-		// By the 13th card too little is left for any question to split: none.
-		expect(cards[12]?.kind).not.toBe("tradeoff");
+	});
+
+	it("keeps asking after every place has been seen", () => {
+		const all = [
+			...POOL.communities.map((c) => c.id),
+			...POOL.geoUnits.map((u) => `area-${u.id}`),
+		];
+		const cards = generateFeed({
+			stage: 4,
+			signals: EMPTY_SIGNALS,
+			pool: POOL,
+			seenIds: all,
+			count: 6,
+			listings: false,
+		}).cards;
+		expect(cards.some((c) => c.kind === "tradeoff")).toBe(true);
 	});
 
 	it("deals the budget with two figures from what is left, both doors pictured", () => {
@@ -702,16 +720,16 @@ describe("asking a place question (generateFeed)", () => {
 		);
 	});
 
-	it("asks at most once a day after three answers", () => {
+	it("asks again straight after an answer while a question is open — no clock", () => {
 		let s = EMPTY_SIGNALS;
-		const day = 24 * 60 * 60 * 1000;
+		const asked = new Set<string>();
 		for (let i = 0; i < 3; i++) {
-			const q = deal(s, i * day)[3];
+			const q = deal(s)[3];
 			if (q?.kind !== "tradeoff") throw new Error("no question");
-			s = applySwipe(s, q, "left", undefined, i * day);
+			expect(asked.has(q.id)).toBe(false);
+			asked.add(q.id);
+			s = applySwipe(s, q, "left", undefined, i * 60_000);
 		}
-		const later = 2 * day;
-		expect(deal(s, later + 60_000)[3]?.kind).not.toBe("tradeoff");
-		expect(deal(s, later + day)[3]?.kind).toBe("tradeoff");
+		expect(deal(s)[3]?.kind).toBe("tradeoff");
 	});
 });

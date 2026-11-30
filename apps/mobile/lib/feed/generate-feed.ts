@@ -117,12 +117,6 @@ export interface GenerateFeedInput {
 	 * (`place-score.ts`). Absent → nothing stated.
 	 */
 	priorities?: PriorityWeights;
-	/**
-	 * Now, epoch ms — only the place questions read it, for their one-a-day
-	 * rule once the buyer has said enough. Absent → that rule never holds a
-	 * question back.
-	 */
-	now?: number;
 }
 
 export interface GenerateFeedResult {
@@ -348,8 +342,6 @@ interface FillContext {
 	knows: boolean;
 	/** The place score's context — the place questions read it too. */
 	score: ScoreContext;
-	/** `GenerateFeedInput.now`, for the questions' one-a-day rule. */
-	now?: number;
 	loopedIds: string[];
 	/** The rotation this call STARTED at — the looped cursors' cross-page base. */
 	rotate0: number;
@@ -703,19 +695,19 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 // ─── Place questions (phase427) ──────────────────────────────────────────────
 
 /**
- * Where in a deck the build without homes asks: the 4th card, then every 9th
- * (`docs/design/recommendation.md` §6). Positions count from the start of the
- * deck, so a tail dealt again keeps its question where it was.
+ * Where in a deck the build without homes may ask: the 4th card, then every
+ * 4th — so two questions always have three places between them. Whether it
+ * does ask is `pickPlaceQuestion`'s: while a question is open it is asked at
+ * the next of these, and once none is, these are ordinary cards (owner,
+ * 2026-11-30: 「不用固定时间 或者卡片数量 如果我们觉得还不够了解用户想要的
+ * 我们就可以问」). Positions count from the start of the deck, so a tail dealt
+ * again keeps its question where it was.
  */
 export function isQuestionPosition(position: number): boolean {
-	return position === 3 || (position > 3 && (position - 3) % 9 === 0);
+	return position >= 3 && (position - 3) % 4 === 0;
 }
 
-/** Answers, or likes, past which a question comes at most once a day. */
-const ENOUGH_ANSWERS = 3;
-const ENOUGH_LIKES = 5;
-const QUESTION_REST_MS = 20 * 60 * 60 * 1000;
-/** A question is worth asking only if each side still has this many places. */
+/** A door shows at least this many pictures, or the question is not asked. */
 const SIDE_MIN = 2;
 /** Swiped past this often, a question is not asked again. */
 const SKIPS_MAX = 2;
@@ -760,38 +752,31 @@ function budgetCard(
 /**
  * The place question to ask now, or none (`docs/design/recommendation.md` §6).
  *
+ * A question is a general one about what the buyer wants (owner, 2026-11-30:
+ * 「这个题是general的 帮助我们了解preference就行」), so it is open for as long
+ * as we do not know the answer — no clock, no count:
+ *
  *   · never one answered, one swiped past twice, or one already in this deck;
- *   · once three are answered or five places liked, at most one a day;
  *   · never one the likes have already answered — the budget once three likes
  *     have placed the price, a character question once its tag is settled;
- *   · of the rest, the one whose two sides split what is left to show most
- *     evenly, so the answer moves the most — and none at all when no question
- *     has two places on each side.
+ *   · never one whose doors cannot both be pictured (「但是要有图」);
+ *   · of the rest, the one whose two sides split the catalogue most evenly,
+ *     so the answer moves the most.
+ *
+ * The places it is weighed against, and pictured from, are every place not
+ * thumbed down — seen or not. They stand for the kind of place a door means;
+ * they need not be the places still to come.
  */
-function pickPlaceQuestion(
-	ctx: FillContext,
-	now: number | undefined,
-): TradeoffCardV3 | null {
+function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 	const { signals, score } = ctx;
 	const answers = signals.answers ?? [];
-	const likes =
-		signals.likedCommunityIds.length + (signals.likedAreaIds?.length ?? 0);
-	if (
-		now !== undefined &&
-		(answers.length >= ENOUGH_ANSWERS || likes >= ENOUGH_LIKES)
-	) {
-		const last = Math.max(0, ...answers.map((a) => a.at ?? 0));
-		if (now - last < QUESTION_REST_MS) return null;
-	}
 
 	const passed = new Set(signals.passedCommunityIds);
 	const left = [
 		...ctx.communityRanked
-			.filter((c) => !ctx.seen.has(c.id) && !passed.has(c.id))
+			.filter((c) => !passed.has(c.id))
 			.map(communityFeatures),
-		...ctx.geoRanked
-			.filter((u) => !ctx.seen.has(`area-${u.id}`))
-			.map(areaFeatures),
+		...ctx.geoRanked.map(areaFeatures),
 	];
 	if (left.length === 0) return null;
 	const settled = (tag: string) => Math.abs(score.taste.tags[tag] ?? 0) >= 2;
@@ -799,7 +784,7 @@ function pickPlaceQuestion(
 	const byId = new Map(ctx.communityRanked.map((c) => [c.id, c]));
 
 	let best: TradeoffCardV3 | null = null;
-	let bestGain = 0;
+	let bestGain = -1;
 	for (const question of TRADEOFFS) {
 		if (!question.places || ctx.seen.has(question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
@@ -834,13 +819,15 @@ function pickPlaceQuestion(
 		}
 		const l = onLeft.length;
 		const r = onRight.length;
-		if (Math.min(l, r) < SIDE_MIN) continue;
 		const lit = withDoors(card, onLeft, onRight, byId);
 		if (lit === null) continue;
 		// Even, and about most of what is left: a split of two against two in a
 		// pool of thirty moves little.
 		const gain =
-			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / left.length) * 1.5);
+			l + r === 0
+				? 0
+				: (Math.min(l, r) / (l + r)) *
+					Math.min(1, ((l + r) / left.length) * 1.5);
 		if (gain > bestGain) {
 			bestGain = gain;
 			best = lit;
@@ -914,16 +901,12 @@ function withDoors(
 	return { ...card, left: l, right: r };
 }
 
-function pickTradeoff(
-	ctx: FillContext,
-	rotate: number,
-	now?: number,
-): TradeoffCardV3 | null {
+function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 	if (poolIsBare(ctx)) return null;
 	// A question about the place first, when one can be asked (phase461): its
 	// doors are pictured from the places it leads to. The deck with homes asks
 	// them too.
-	const place = pickPlaceQuestion(ctx, now);
+	const place = pickPlaceQuestion(ctx);
 	if (place !== null) return place;
 
 	const asked = axesAsked(ctx.seen);
@@ -1028,7 +1011,7 @@ function fillSlot(
 ): FeedCardV3 | null {
 	switch (slot.fill) {
 		case "tradeoff":
-			return pickTradeoff(ctx, rotate, ctx.now);
+			return pickTradeoff(ctx, rotate);
 		case "geo":
 			return pickGeo(ctx, rotate);
 		case "community":
@@ -1289,7 +1272,6 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		listingRanked: rankListings(pool, signals, score),
 		knows,
 		score,
-		...(input.now !== undefined ? { now: input.now } : {}),
 		loopedIds: [],
 		rotate0,
 	};
@@ -1302,7 +1284,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		const wanted = rotate0 + i;
 		// The build without homes asks about places at fixed positions.
 		if (input.listings === false && isQuestionPosition(wanted)) {
-			const question = pickPlaceQuestion(ctx, input.now);
+			const question = pickPlaceQuestion(ctx);
 			if (question !== null) {
 				cards.push(question);
 				seen.add(question.id);
