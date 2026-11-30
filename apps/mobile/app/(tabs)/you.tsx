@@ -334,9 +334,14 @@ export default function YouTab() {
 						onPress={() => router.push("/agent/voice")}
 						accessibilityRole="button"
 					>
-						<Text style={styles.rowLabel}>Your voice</Text>
-						<Text style={agent.hasVoice ? styles.voiceReady : styles.voiceRecord}>
-							{agent.hasVoice ? "Ready" : "Record ›"}
+						<Text style={styles.rowLabel}>Personal Voice</Text>
+						{/* "Ready" alone read as a status, not something to tap (owner
+						    2026-11-29: 「不清楚能不能改」). */}
+						<Text style={styles.voiceRecord}>
+							{agent.hasVoice ? (
+								<Text style={styles.voiceReady}>Ready · </Text>
+							) : null}
+							{agent.hasVoice ? "Re-record ›" : "Record ›"}
 						</Text>
 					</Pressable>
 					</View>

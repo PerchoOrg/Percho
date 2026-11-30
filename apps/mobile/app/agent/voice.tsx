@@ -7,7 +7,7 @@
  * Google's consent statement. They go to `/api/mobile/agent/voice`, which
  * makes a Gemini replicated voice and switches every one of the agent's
  * Spotlights to it (phase459: 「每个用户只用做一次 而不是每个spotlight都做」 —
- * the way in is the You tab's "Your voice" row). The recorder is a native
+ * the way in is the You tab's "Personal Voice" row). The recorder is a native
  * module loaded on demand, so a build without it says to update.
  */
 import { router } from "expo-router";
@@ -132,7 +132,7 @@ export default function VoiceScreen() {
 				>
 					<Text style={styles.cancel}>Cancel</Text>
 				</Pressable>
-				<Text style={styles.title}>Your voice</Text>
+				<Text style={styles.title}>Personal Voice</Text>
 				<View style={styles.barSpacer} />
 			</View>
 			<View style={styles.body}>

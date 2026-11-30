@@ -17,6 +17,9 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-11-30
+- **Personal Voice.** For agents, the voice line on the You tab is now called "Personal Voice" and shows that it can be recorded again, instead of only saying "Ready". Arrives with the next app update.
+
 ### 2026-11-29
 - **A Spotlight names its agent.** On a neighbourhood film an agent made, the button under the heart now reads "Ask" and the agent's first name instead of "Contact agent". Tapping it still offers a call or an email. Arrives with the next app update.
 - **Simpler reviews.** Writing a review now asks for one overall rating and your own words — nothing else. Reviews show the same way.

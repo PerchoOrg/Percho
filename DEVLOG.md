@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 04:00 UTC — phase483: the You tab's voice row reads "Personal Voice" and says it can be re-recorded
+
+**Objective**: owner, on the You tab: 「Your voice ready 不清楚能不能改 可以设成Personal Voice ，show / record」 — a green "Ready" with no chevron read as a status, not a row to tap.
+**Actions**: `app/(tabs)/you.tsx` — the row's label is **Personal Voice**; with a voice it reads "Ready · Re-record ›" (Ready in green, the action in the accent colour), without one "Record ›" as before. `app/agent/voice.tsx` — the recorder's title is "Personal Voice". Copy only; the row already opened the recorder.
+**Decisions**: "show / record" read as "show the state, offer the recording"; no playback of the voice was added — Percho keeps no recording, so hearing it would mean a TTS request per tap (100 a day).
+**Verified**: mobile typecheck 0. biome reports only the formatting already failing on main in `you.tsx`. Not seen on a device.
+**Next steps**: if he meant a way to hear the voice, that is a separate piece (a kept sample line, made once when the voice is).
+
 ## 2026-11-30 03:40 UTC — phase482: iOS 1.1.2 (26) in TestFlight with phase481; the store gets it by OTA
 
 **Objective**: owner: 「改了这个再发下一版ios app」 — ship phase481's "Ask <first name>" tag.
