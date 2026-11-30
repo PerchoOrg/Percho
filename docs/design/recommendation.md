@@ -103,15 +103,23 @@ Rules:
 
 ## 4. Score
 
-Per buyer, per film, 0–100. Starting weights, to be tuned from the log:
+Per buyer, per film, 0–100. Starting weights, to be tuned from the log.
+
+Price, place and schools carry two thirds; a place's character (tags,
+answers) is a tie-breaker (phase486; owner, 2026-11-30: 「最后用户决定去哪买租
+价格影响很大 还有别的因素 剩余的包括community都是次要的」, 「价格 学区 位置等等都
+是重要考虑因素」). Schools are read from the likes too — the owner chose this
+("B") over Schools-raised-only, told of the fair-housing caution that had kept
+it there: the grade follows the buyer's own likes, never who lives anywhere.
 
 | Part | Max | Meaning |
 |---|---|---|
-| place | 28 | the city's tally; a city within 9 mi of a liked one gets 40 % of its lift |
-| price | 22 | within 15 % of the price centre → full; falls off to negative past ~2× away; scaled by evidence; not applied to city films (a city's median is a different measure) |
-| stated | 13 | the five stated priorities against the film's own figures |
-| tags | 12 | shared place tags |
-| answers | 10 | matches the chosen side of answered questions |
+| price | 27 | within 15 % of the price centre → full; falls off to negative past ~2× away; scaled by evidence; not applied to city films (a city's median is a different measure) |
+| place | 26 | the city's tally; a city within 9 mi of a liked one gets 40 % of its lift |
+| schools | 14 | the school grade against the liked places' (at or above → full, each letter below −0.4); plus, when Schools is raised, the grade on its own scale |
+| stated | 8 | Cost and Convenience as raised, against the film's own figures |
+| tags | 7 | shared place tags |
+| answers | 8 | matches the chosen side of answered questions |
 | level | 10 | a community of a liked city; a home of a liked community |
 | film | 5 | new, or finished by most who start it |
 | co-like (later) | up to 15 | "liked by people who liked yours" — §8 phase C |
@@ -132,7 +140,10 @@ Behavioural data (`mobile_events`) is Percho's own.
 - **From the 4th on, every signal re-deals** from the whole pool
   (`recomposeTail`). The effect of a like must be visible within a few cards,
   not at the next batch.
-- **7 fit + 3 near + 2 explore.** *Fit*: highest score. *Near*: good on price
+- **6 fit + 3 near + 2 explore + 1 other** (phase486; was 7 + 3 + 2). *Other*:
+  the best place on the side of an answered question the buyer did not
+  choose, in turn by question — 「我们的平台要open 要展示另一个维度 不要尝试去
+  做决策 要给空间」. No such answer, or no such place: a fit. *Fit*: highest score. *Near*: good on price
   and tags, in a city with no evidence yet. *Explore*: the least-shown
   (city × price band) cells, in turn — this is the slot that reaches a film the
   buyer could not have asked for. **6 + 3 + 3** until the profile has about two

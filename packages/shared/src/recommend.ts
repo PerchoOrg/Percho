@@ -31,8 +31,21 @@
  * ── What never enters it ───────────────────────────────────────────────────
  *
  * Who lives in a place, and who the buyer is: no resident words in the tags,
- * no app language or locale anywhere in `Profile`. School grade counts only
- * when the buyer raised Schools themselves.
+ * no app language or locale anywhere in `Profile`.
+ *
+ * ── What weighs most ───────────────────────────────────────────────────────
+ *
+ * Price, place and schools are what a buyer decides on; a place's character is
+ * a tie-breaker (owner, 2026-11-30: 「最后用户决定去哪买租 价格影响很大 … 剩余的
+ * 包括community都是次要的」, 「价格 学区 位置等等都是重要考虑因素」). School
+ * grade is read from the places the buyer liked as well as from Schools raised
+ * — the owner's choice ("B"), taken knowing the fair-housing caution that had
+ * kept it to Schools raised: a grade follows the buyer's own likes, never who
+ * lives anywhere.
+ *
+ * And the deck leaves room (「我们的平台要open … 不要尝试去做决策 要给空间」):
+ * besides the explore slots, every twelve carry a place from the side of an
+ * answered question the buyer did not choose.
  *
  * Pure: no clock, no I/O.
  */
@@ -46,11 +59,12 @@ import {
 
 /** The most each part can add; they sum to 100. */
 export const SCORE_WEIGHTS = {
-	place: 28,
-	price: 22,
-	stated: 13,
-	tags: 12,
-	answers: 15,
+	price: 27,
+	place: 26,
+	schools: 14,
+	stated: 8,
+	tags: 7,
+	answers: 8,
 	level: 10,
 } as const;
 
@@ -82,6 +96,14 @@ const ANSWER_FOR = 1;
 const ANSWER_AGAINST = 0.5;
 /** One answer on a side is the whole of the answers part. */
 const ANSWER_SPAN = 1;
+/**
+ * Schools: a grade at or above the liked places' is a full match; each letter
+ * step below (A to A−, A− to B+) takes off this much.
+ */
+const GRADE_STEP = 0.4;
+const GRADE_FLOOR = -0.6;
+/** Two likes' worth of evidence before the schools part speaks at full voice. */
+const GRADE_CONFIDENCE = 2;
 /** A home's beds within one, its size within a fifth, of the homes liked. */
 const HOME_SQFT_SPAN = 0.2;
 /** Liked homes before their beds and size are read as a taste — `fit.ts`'s floor. */
@@ -350,6 +372,8 @@ export const EMPTY_PROFILE: Profile = {
 export interface Taste {
 	/** The liked items' price, as a weighted mean of log dollars. */
 	price?: { centre: number; weight: number };
+	/** The liked items' school grade, as a weighted mean of `SCHOOL_GRADES` indexes. */
+	grade?: { centre: number; weight: number };
 	tags: Readonly<Record<string, number>>;
 	/** The liked homes' beds and size, once there are enough of them. */
 	home?: { beds?: number; sqft?: number };
@@ -371,6 +395,8 @@ export function tasteOf(
 	const tags: Record<string, number> = {};
 	let priceSum = 0;
 	let priceWeight = 0;
+	let gradeSum = 0;
+	let gradeWeight = 0;
 	const beds: number[] = [];
 	const sqft: number[] = [];
 	for (const f of items) {
@@ -383,6 +409,10 @@ export function tasteOf(
 		if (w > 0 && f.price !== undefined && f.kind !== "area") {
 			priceSum += Math.log(f.price) * w;
 			priceWeight += w;
+		}
+		if (w > 0 && f.grade !== undefined) {
+			gradeSum += f.grade * w;
+			gradeWeight += w;
 		}
 		if (w >= 1 && f.kind === "home") {
 			if (f.beds !== undefined) beds.push(f.beds);
@@ -400,6 +430,9 @@ export function tasteOf(
 	return {
 		...(priceWeight > 0
 			? { price: { centre: priceSum / priceWeight, weight: priceWeight } }
+			: {}),
+		...(gradeWeight > 0
+			? { grade: { centre: gradeSum / gradeWeight, weight: gradeWeight } }
 			: {}),
 		tags,
 		...(homeBeds !== undefined || homeSqft !== undefined
@@ -597,8 +630,32 @@ function pricePart(f: ItemFeatures, ctx: ScoreContext): number {
 	return fit * Math.min(1, liked.weight / PRICE_CONFIDENCE);
 }
 
+/**
+ * The item's schools: against the liked places' grade, and — when the buyer
+ * raised Schools — against the scale itself, a better grade the better.
+ * Index 0 is the best grade.
+ */
+function schoolsPart(f: ItemFeatures, ctx: ScoreContext): number {
+	if (f.grade === undefined) return 0;
+	let sum = 0;
+	const liked = ctx.taste.grade;
+	if (liked !== undefined) {
+		const below = f.grade - liked.centre;
+		const fit =
+			below <= 0
+				? 1 - NEAR_SLOPE * Math.min(1, -below / 3)
+				: Math.max(GRADE_FLOOR, 1 - below * GRADE_STEP);
+		sum += fit * Math.min(1, liked.weight / GRADE_CONFIDENCE);
+	}
+	const said = ctx.profile.stated.schools;
+	if (said > 0) {
+		sum += said * (1 - (2 * f.grade) / (SCHOOL_GRADES.length - 1));
+	}
+	return clamp(sum, -1, 1);
+}
+
 function statedPart(f: ItemFeatures, ctx: ScoreContext): number {
-	const { schools, cost, commute } = ctx.profile.stated;
+	const { cost, commute } = ctx.profile.stated;
 	let said = 0;
 	let sum = 0;
 	const add = (weight: number, at: number | undefined) => {
@@ -606,12 +663,6 @@ function statedPart(f: ItemFeatures, ctx: ScoreContext): number {
 		said += weight;
 		sum += weight * (at * 2 - 1);
 	};
-	add(
-		schools,
-		f.grade === undefined
-			? undefined
-			: 1 - f.grade / (SCHOOL_GRADES.length - 1),
-	);
 	add(cost, ctx.cheap.get(f.id));
 	add(commute, ctx.close.get(f.id));
 	return said === 0 ? 0 : sum / Math.max(1, said);
@@ -759,8 +810,9 @@ export interface ItemScore {
 
 export function scoreItem(f: ItemFeatures, ctx: ScoreContext): ItemScore {
 	const parts: ScoreParts = {
-		place: SCORE_WEIGHTS.place * placePart(f, ctx),
 		price: SCORE_WEIGHTS.price * pricePart(f, ctx),
+		place: SCORE_WEIGHTS.place * placePart(f, ctx),
+		schools: SCORE_WEIGHTS.schools * schoolsPart(f, ctx),
 		stated: SCORE_WEIGHTS.stated * statedPart(f, ctx),
 		tags: SCORE_WEIGHTS.tags * tagsPart(f, ctx),
 		answers: SCORE_WEIGHTS.answers * answersPart(f, ctx),
@@ -774,14 +826,16 @@ export function scoreItem(f: ItemFeatures, ctx: ScoreContext): ItemScore {
 // ─── The order a deck reads them in ──────────────────────────────────────────
 
 /**
- * Twelve items as the deck wants them: seven that fit best, three that fit in
+ * Twelve items as the deck wants them: six that fit best, three that fit in
  * a city the buyer has not reacted to, two from the corner of the catalogue
- * they have been shown least.
+ * they have been shown least, and one from the side of an answered question
+ * they did not choose — "Brand-new streets" chosen, a street of mature trees
+ * still comes (phase486). With no such answer that slot is a fit.
  *
  * The explore slots are the answer to 「最感兴趣的是第10000个怎么办」 for an
  * item the buyer could not have asked for: every corner comes round.
  */
-type SlotKind = "fit" | "near" | "explore";
+type SlotKind = "fit" | "near" | "explore" | "other";
 const PATTERN: readonly SlotKind[] = [
 	"fit",
 	"fit",
@@ -790,7 +844,7 @@ const PATTERN: readonly SlotKind[] = [
 	"explore",
 	"fit",
 	"near",
-	"fit",
+	"other",
 	"fit",
 	"explore",
 	"near",
@@ -935,8 +989,29 @@ export function interleave<T>(
 		return pick;
 	};
 
+	/*
+	 * The side not chosen, question by question in turn: the best place on the
+	 * other side of one answer. The budget is left out — its other figure is
+	 * not kept, and the explore slots already reach the far price band.
+	 */
+	const others = ctx.profile.answers
+		.map((a) => a.other)
+		.filter((o): o is SideMatch => o !== undefined);
+	let otherTurn = 0;
+	const otherSide = (): Ranked<T> | undefined => {
+		for (let k = 0; k < others.length; k++) {
+			const side = others[(otherTurn + k) % others.length];
+			const pick = best((r) => sideMatches(r.features, side, ctx));
+			if (pick !== undefined) {
+				otherTurn += k + 1;
+				return pick;
+			}
+		}
+		return undefined;
+	};
+
 	// The pattern carries on from what has been dealt, so a deck re-dealt after
-	// every signal still reaches its near and explore slots.
+	// every signal still reaches its near, explore and other slots.
 	for (let i = again.length; left.length > 0 && out.length < limit; i++) {
 		const slot = PATTERN[i % PATTERN.length];
 		const pick =
@@ -944,7 +1019,9 @@ export function interleave<T>(
 				? best((r) => !hasCityEvidence(r.features, ctx))
 				: slot === "explore"
 					? least()
-					: undefined) ?? best(() => true);
+					: slot === "other"
+						? otherSide()
+						: undefined) ?? best(() => true);
 		if (pick === undefined) break;
 		left.splice(left.indexOf(pick), 1);
 		out.push(pick);
@@ -1014,7 +1091,8 @@ export interface RankRequest {
 
 /**
  * The next items to deal from a whole catalogue, per kind, best first in the
- * deck's own order — seven that fit, three near, two to explore — or the
+ * deck's own order — six that fit, three near, two to explore, one from the
+ * side not chosen — or the
  * opening hand for a buyer who has shown nothing.
  *
  * This is what lets the 10,000th home be dealt: every page is chosen from
