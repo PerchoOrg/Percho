@@ -42,7 +42,7 @@ export function StateBadge({ state }: { state: FilmState }) {
 const styles = StyleSheet.create({
 	badge: {
 		...textStyles.footnote,
-		fontSize: 11,
+		fontSize: 13,
 		fontWeight: "600",
 		overflow: "hidden",
 		borderRadius: radii.pill,

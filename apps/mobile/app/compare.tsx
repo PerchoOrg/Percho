@@ -295,6 +295,6 @@ const styles = StyleSheet.create({
 		...textStyles.caption,
 		color: colors.ink3,
 		marginTop: 18,
-		lineHeight: 15,
+		lineHeight: 16,
 	},
 });

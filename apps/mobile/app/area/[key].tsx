@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
 	},
-	ringUnit: { ...textStyles.caption, fontSize: 10.5, color: colors.ink2 },
+	ringUnit: { ...textStyles.caption, fontSize: 12, color: colors.ink2 },
 
 	places: {
 		backgroundColor: colors.surface,
@@ -611,12 +611,12 @@ const styles = StyleSheet.create({
 	},
 	placeName: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
 		marginTop: 6,
 	},
-	placeKind: { ...textStyles.caption, fontSize: 11, color: colors.ink2 },
+	placeKind: { ...textStyles.caption, fontSize: 13, color: colors.ink2 },
 
 	tracks: { gap: 14, marginTop: 8 },
 	track: { gap: 6 },
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
 		borderColor: colors.surface,
 	},
 	trackEnds: { flexDirection: "row", justifyContent: "space-between" },
-	trackEnd: { ...textStyles.caption, fontSize: 10.5, color: colors.ink3 },
+	trackEnd: { ...textStyles.caption, fontSize: 12, color: colors.ink3 },
 
 	sheet: { paddingHorizontal: 20, paddingBottom: 40 },
 	sheetTitle: { ...textStyles.title2, color: colors.ink },

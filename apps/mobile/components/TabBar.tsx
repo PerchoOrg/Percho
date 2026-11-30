@@ -72,15 +72,23 @@ const BAR_HEIGHT = 62;
 const ICON_SIZE = 24;
 /** Icon ↔ label gap. */
 const ICON_LABEL_GAP = 5;
-/** The pill behind the active icon — 2× the icon wide, 1.36× tall (demo B). */
+/** The box the icon sits in — 2× the icon wide, 1.36× tall. It held a tinted
+ * pill behind the active icon until phase492; the roof marks the tab now. */
 const PILL_WIDTH = ICON_SIZE * 2;
 const PILL_HEIGHT = Math.round(ICON_SIZE * 1.36);
 /** Active tab colour — Percho green (redline accent, the only accent). */
 const ACTIVE_GREEN = redline.accent;
 /** Inactive — neutral gray (owner: NOT the warm beige ink). */
-const INACTIVE_GRAY = "#9B9B94";
-/** The active pill: the same green, at the weight of a tint rather than a fill. */
-const PILL_BG = "rgba(14,107,87,0.10)";
+const INACTIVE_GRAY = "#8C8C8C";
+/**
+ * The roofline of the app icon, over the tab you are on (phase492; it took
+ * the place of a tinted pill — the palette has no tint of the green). A
+ * square's top and left borders, turned 45° and pressed flat to the icon's
+ * own pitch.
+ */
+const ROOF_ARM = 9;
+const ROOF_STROKE = 2.5;
+const ROOF_PITCH = 0.77;
 /** Opacity of the fill glyph under the outline on the active tab. */
 const DUOTONE_OPACITY = 0.22;
 
@@ -176,7 +184,8 @@ function Tab({
 			accessibilityRole="tab"
 			accessibilityState={{ selected: active }}
 		>
-			<View style={[styles.pill, active && styles.pillActive]}>
+			<View style={styles.pill}>
+				{active ? <View style={styles.roof} /> : null}
 				<Animated.View
 					style={[
 						styles.iconBox,
@@ -225,11 +234,12 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.bg,
 		borderTopWidth: StyleSheet.hairlineWidth,
 		/**
-		 * 5% ink rather than `colors.border` (#EADFD0). The bar itself stays flat
+		 * A hairline of ink rather than `colors.border`. The bar itself stays flat
 		 * and container-less (owner, 2026-08-14); the rule above it only has to
-		 * say "the surface ends here", and the warm token read as a drawn line.
+		 * say "the surface ends here". 13% since phase492: the bar and the page
+		 * are both white now, so the rule is all that parts them.
 		 */
-		borderTopColor: "rgba(23,23,21,0.05)",
+		borderTopColor: "rgba(0,0,0,0.13)",
 	},
 	tab: {
 		flex: 1,
@@ -245,7 +255,16 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	pillActive: { backgroundColor: PILL_BG },
+	roof: {
+		position: "absolute",
+		top: -ROOF_ARM / 2,
+		width: ROOF_ARM,
+		height: ROOF_ARM,
+		borderTopWidth: ROOF_STROKE,
+		borderLeftWidth: ROOF_STROKE,
+		borderColor: ACTIVE_GREEN,
+		transform: [{ scaleY: ROOF_PITCH }, { rotate: "45deg" }],
+	},
 	iconBox: { alignItems: "center", justifyContent: "center" },
 	/**
 	 * Glyph text — the two duotone layers are absolutely positioned so they
@@ -257,12 +276,12 @@ const styles = StyleSheet.create({
 		includeFontPadding: false,
 		textAlign: "center",
 	},
-	/** Label — 12/500, no uppercase, no tracking; 600 when active. */
+	/** Label — 12/500, no uppercase, no tracking; 700 when active. */
 	label: {
 		fontFamily: "System",
 		fontSize: 12,
 		fontWeight: "500",
 	},
-	active: { color: ACTIVE_GREEN, fontWeight: "600" },
+	active: { color: ACTIVE_GREEN, fontWeight: "700" },
 	inactive: { color: INACTIVE_GRAY },
 });

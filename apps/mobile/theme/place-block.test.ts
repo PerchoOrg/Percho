@@ -42,15 +42,16 @@ function n(name: string): number {
 
 describe("the block's rows", () => {
 	/**
-	 * 100 at 390: a 44pt place row (the 16pt line and the handoff's 44pt Map
-	 * pill), 8, and a 48pt figures row (26pt figures over 13pt labels). The
+	 * 106 at 390: a 44pt place row (the 17pt line and the handoff's 44pt Map
+	 * pill), 8, and a 54pt figures row (30pt figures over 14pt labels; 48 for
+	 * 26 over 13 until phase492's larger type). The
 	 * rows are declared in `theme/feed-page.ts`, which finds room for them per
 	 * screen, so the two cannot drift.
 	 */
-	it("is 100 — two rows and the gap between", () => {
+	it("is 106 — two rows and the gap between", () => {
 		expect(PLACE_ROW).toBe(44);
 		expect(ROW_GAP).toBe(8);
-		expect(FACTS_ROW).toBe(48);
+		expect(FACTS_ROW).toBe(54);
 		expect(CODE).toContain("minHeight: PLACE_ROW * k");
 		expect(CODE).toContain("minHeight: FACTS_ROW * k");
 		expect(CODE).toContain("marginTop: ROW_GAP * k");
@@ -64,9 +65,11 @@ describe("the block's rows", () => {
 	 * before most of the real rows have to shrink.
 	 */
 	it("sets the text larger than phase379 did", () => {
-		expect(n("PLACE_SIZE")).toBe(16);
-		expect(n("FIGURE_SIZE")).toBe(26);
-		expect(n("LABEL_SIZE")).toBe(13);
+		// And larger again in phase492 (owner approved the scale off
+		// `/demos/visual-refresh-v1`): 17, 30, 14.
+		expect(n("PLACE_SIZE")).toBe(17);
+		expect(n("FIGURE_SIZE")).toBe(30);
+		expect(n("LABEL_SIZE")).toBe(14);
 	});
 
 	/**
@@ -135,9 +138,10 @@ describe("map control B", () => {
 	 * (owner, 2026-11-27: 「map 还是有点突兀可能是背景绿色太大？」). About half
 	 * that area now, and the row's height is still what a finger gets.
 	 */
-	it("is 64 x 30 at radius 15, a pill inside the row, and darkens when pressed", () => {
-		expect(n("MAP_WIDTH")).toBe(64);
-		expect(n("MAP_HEIGHT")).toBe(30);
+	it("is 68 x 32 at radius 16, a pill inside the row, and darkens when pressed", () => {
+		// 64 x 30 until phase492, which raised its word from 13 to 14.
+		expect(n("MAP_WIDTH")).toBe(68);
+		expect(n("MAP_HEIGHT")).toBe(32);
 		expect(n("MAP_HEIGHT")).toBeLessThan(PLACE_ROW);
 		expect(n("MAP_RADIUS")).toBe(n("MAP_HEIGHT") / 2);
 		expect(CODE).toContain("const MAP_SLOP = (PLACE_ROW - MAP_HEIGHT) / 2;");
@@ -193,8 +197,8 @@ describe("the place row is one size", () => {
 		);
 		// Owner, 2026-11-26: 「感觉map按键太突兀了」 — the pill's word had been
 		// raised to the line's 16; 14 again in phase404.10, 13 in the smaller
-		// pill of phase404.11.
-		expect(n("MAP_LABEL_SIZE")).toBe(13);
+		// pill of phase404.11; 14 beside the 17pt line of phase492.
+		expect(n("MAP_LABEL_SIZE")).toBe(14);
 		expect(n("MAP_LABEL_SIZE")).toBeLessThan(n("PLACE_SIZE"));
 	});
 
@@ -223,13 +227,14 @@ describe("the place row is one size", () => {
  * then option 1 of `/demos/feed-focus-v3`).
  */
 describe("a place's page: the row is its header", () => {
-	it("draws the way back in the Map pill's height, radius and fill", () => {
+	it("draws the way back in the Map pill's height and radius, in a quiet fill", () => {
 		const body = CODE.slice(CODE.indexOf("backDisc: {"));
 		const disc = body.slice(0, body.indexOf("},"));
 		expect(disc).toContain("width: MAP_HEIGHT * k");
 		expect(disc).toContain("minHeight: MAP_HEIGHT * k");
 		expect(disc).toContain("borderRadius: MAP_RADIUS * k");
-		expect(disc).toContain("backgroundColor: feedHeader.mapFill");
+		// Not Map's amber (phase492): Map is the one amber thing on the band.
+		expect(disc).toContain("backgroundColor: feedHeader.backFill");
 	});
 
 	it("centres the place on the screen, clear of both controls", () => {
@@ -265,14 +270,17 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("Scope");
 	});
 
-	/** No panel, no border, no shadow — the block is on the page's paper. */
+	/**
+	 * No panel, no border, no shadow — the block is on the page's own ground,
+	 * which is the green band since phase492 (the paper until then).
+	 */
 	it("draws no container", () => {
 		expect(CODE).not.toContain("shadow");
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
-			"backgroundColor: colors.bg",
+			"backgroundColor: colors.band",
 		]);
 	});
 

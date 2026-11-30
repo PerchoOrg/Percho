@@ -112,27 +112,30 @@ export function Resources({
 export const parts = StyleSheet.create({
 	grid: { flexDirection: "row", flexWrap: "wrap", gap: GAP, marginTop: 16 },
 	/**
-	 * `ink2`, not the accent (phase367). Six coloured labels were the loudest
-	 * thing in the grid, ahead of the figures they name. The accent on this
-	 * page is the finding itself — a rank, the community's line on a chart.
+	 * A section's head: "Safety", in sentence case at 19 bold (phase492). It
+	 * was `caption` at 10.5 in grey capitals — the smallest text on the page
+	 * naming its largest parts. Ink, not the accent (phase367): the accent on
+	 * this page is the finding itself — a rank, the community's line on a
+	 * chart.
 	 */
-	tileLabel: { ...textStyles.caption, fontSize: 10.5, color: colors.ink2 },
+	tileLabel: { ...textStyles.sectionHead, color: colors.ink },
 	figure: {
 		...textStyles.title2,
-		fontSize: 24,
+		fontSize: 28,
+		fontWeight: "800",
 		color: colors.ink,
 		marginTop: 4,
 	},
-	figureUnit: { ...textStyles.footnote, fontSize: 12, color: colors.ink2 },
+	figureUnit: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
 	foot: {
 		...textStyles.footnote,
-		fontSize: 11.5,
+		fontSize: 13,
 		color: colors.ink2,
 		marginTop: 5,
 	},
 	footSecond: {
 		...textStyles.footnote,
-		fontSize: 11.5,
+		fontSize: 13,
 		color: colors.ink2,
 		marginTop: 1,
 	},
@@ -154,11 +157,11 @@ export const parts = StyleSheet.create({
 	rowKind: {
 		...textStyles.footnote,
 		color: colors.ink2,
-		width: 84,
+		width: 96,
 	},
 	rowName: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		color: colors.ink,
 		flex: 1,
 		minWidth: 0,
@@ -172,14 +175,14 @@ export const parts = StyleSheet.create({
 	/** The row's finding: a distance, a rank, a time, a price. */
 	rowFigure: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
 		color: colors.ink,
 		textAlign: "right",
 		fontVariant: ["tabular-nums"],
 	},
 	/** A figure column wide enough for "Top 100%", so the distances before it line up. */
-	rowShare: { width: 68 },
+	rowShare: { width: 78 },
 
 	/**
 	 * A tile as columns rather than rows (phase390): one cell a thing — a
@@ -188,27 +191,28 @@ export const parts = StyleSheet.create({
 	cells: { flexDirection: "row", gap: 10, marginTop: 8 },
 	cell: { flex: 1, minWidth: 0, gap: 2 },
 	cellCenter: { alignItems: "center", gap: 4 },
-	cellLabel: { ...textStyles.footnote, fontSize: 11.5, color: colors.ink2 },
+	cellLabel: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
 	cellFigure: {
 		...textStyles.title2,
-		fontSize: 22,
+		fontSize: 26,
+		fontWeight: "800",
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
 	},
-	cellName: { ...textStyles.footnote, fontSize: 12, color: colors.ink },
-	cellNameCenter: { textAlign: "center", lineHeight: 15 },
+	cellName: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
+	cellNameCenter: { textAlign: "center", lineHeight: 18 },
 	/** Inside a ring: a small word over the figure. */
 	ringTop: {
 		...textStyles.footnote,
-		fontSize: 9.5,
-		lineHeight: 11,
+		fontSize: 12,
+		lineHeight: 14,
 		color: colors.ink2,
 	},
 	ringValue: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
-		lineHeight: 17,
+		lineHeight: 19,
 		color: colors.ink,
 	},
 	/** A row with a bar under it: the bar hangs off the row's own baseline. */
@@ -220,36 +224,40 @@ export const parts = StyleSheet.create({
 	swatch: { width: 9, height: 9, borderRadius: 2 },
 	splitLabel: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
 		flex: 1,
 	},
 	splitValue: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "600",
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
 	},
 	donutValue: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
 		color: colors.ink,
 	},
-	donutUnit: { ...textStyles.footnote, fontSize: 10, color: colors.ink2 },
+	donutUnit: { ...textStyles.footnote, fontSize: 12, color: colors.ink2 },
 });
 
 const styles = StyleSheet.create({
 	pressed: { opacity: 0.7 },
+	/**
+	 * A section of the page, not a card on it (phase492): a hairline under it
+	 * and nothing round the sides. The white-card-on-paper tile had lost its
+	 * ground when the page went white, and the card's own 12pt of padding is
+	 * what the larger type needed back. The rule closes a section rather than
+	 * opening it, so the first one starts clean under the page's band.
+	 */
 	tile: {
-		backgroundColor: colors.surface,
-		borderRadius: radii.btn,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		paddingHorizontal: 12,
-		paddingTop: 10,
-		paddingBottom: 12,
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: colors.border,
+		paddingTop: 6,
+		paddingBottom: 18,
 	},
 	tileHead: {
 		flexDirection: "row",
@@ -258,17 +266,17 @@ const styles = StyleSheet.create({
 	},
 	chevron: {
 		...textStyles.footnote,
-		fontSize: 18,
-		lineHeight: 18,
+		fontSize: 20,
+		lineHeight: 20,
 		color: colors.ink3,
 	},
 	resources: { marginTop: 18, gap: 8 },
 	resourceRow: { flexDirection: "row", alignItems: "center" },
 	resourceGroup: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
-		width: 76,
+		width: 88,
 	},
 	// A row of links runs to the screen's right edge; the heading keeps the
 	// page's inset.
@@ -287,7 +295,7 @@ const styles = StyleSheet.create({
 	},
 	pillText: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "500",
 		color: colors.ink,
 	},

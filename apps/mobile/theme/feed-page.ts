@@ -3,12 +3,13 @@
  * together low on the page, and whatever the screen has left over is shared
  * out — three quarters above the block, a quarter under the card (phase381).
  *
- *     status bar
- *     ── room: ¾ of what is left (22–41pt on the shipping phones) ──
- *     place row · 8 · figures row        ← `PlaceBlock`
- *     14
+ *     status bar                          ┐
+ *     ── room: ¾ of what is left ──       │ the green band (phase492)
+ *     place row · 8 · figures row         │ ← `PlaceBlock`
+ *     10, the band's foot                 ┘
+ *     10
  *     card, the film's own shape
- *     12 + ¼ of what is left (19–26pt)
+ *     12 + ¼ of what is left
  *     tab bar
  *
  * ── Why ─────────────────────────────────────────────────────────────────────
@@ -72,15 +73,28 @@ export const CARD_FOOT = 12;
 /** How the leftover is shared: above the block : under the card. */
 export const ROOM_ABOVE = 3;
 export const ROOM_BELOW = 1;
-/** Block → card. */
-export const BLOCK_GAP = 14;
+/**
+ * Block → card: the band's own foot under the figures, then white.
+ *
+ * The block sits on a green band since phase492 (owner's pick off
+ * `/demos/visual-refresh-v4`), so what was 14 of paper is 10 of band and 10
+ * of page: the band needs a foot or the figures' labels touch its edge.
+ */
+export const BAND_FOOT = 10;
+export const BLOCK_GAP = 10;
 /** Status bar → block, at least. */
 export const MIN_ROOM = 8;
 
-/** The block's rows at 390 wide; all three scale with `headerScale`. */
+/**
+ * The block's rows at 390 wide; all three scale with `headerScale`.
+ *
+ * The figures row is 54 since phase492 (30pt figures over 14pt labels; it was
+ * 48 for 26 over 13). 32 was drawn in the demo; 30 is what leaves every phone
+ * from the 13 mini up its room above the block.
+ */
 export const PLACE_ROW = 44;
 export const ROW_GAP = 8;
-export const FACTS_ROW = 48;
+export const FACTS_ROW = 54;
 
 /** Which of the block's rows the screen has room for. */
 export type BlockRows = "both" | "place" | "none";
@@ -92,11 +106,12 @@ export interface FeedPage {
 	rows: BlockRows;
 }
 
-/** The block's height at a screen width, for the rows given. */
+/** The block's height at a screen width, for the rows given — its band's
+ * foot included. */
 export function blockHeight(width: number, rows: BlockRows): number {
 	const k = headerScale(width);
-	if (rows === "both") return (PLACE_ROW + ROW_GAP + FACTS_ROW) * k;
-	if (rows === "place") return PLACE_ROW * k;
+	if (rows === "both") return (PLACE_ROW + ROW_GAP + FACTS_ROW) * k + BAND_FOOT;
+	if (rows === "place") return PLACE_ROW * k + BAND_FOOT;
 	return 0;
 }
 

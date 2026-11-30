@@ -167,9 +167,9 @@ const styles = StyleSheet.create({
 	// sentence length, and this note is the one short line a section gets.
 	blockNote: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink3,
-		lineHeight: 16,
+		lineHeight: 19,
 		flex: 1,
 	},
 	blockEmpty: { ...textStyles.footnote, color: colors.ink3, marginTop: 8 },
@@ -209,17 +209,17 @@ const styles = StyleSheet.create({
 	 */
 	note: {
 		...textStyles.footnote,
-		fontSize: 11,
+		fontSize: 13,
 		color: colors.ink3,
-		lineHeight: 14,
+		lineHeight: 17,
 		flex: 1,
 	},
 	/** In the compact row the note has no width to sit beside the label. */
 	noteStacked: {
 		...textStyles.footnote,
-		fontSize: 11,
+		fontSize: 13,
 		color: colors.ink3,
-		lineHeight: 13,
+		lineHeight: 15,
 		marginTop: 1,
 	},
 	cells: { flexDirection: "row", gap: 8, marginTop: 6 },

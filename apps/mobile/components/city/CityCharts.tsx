@@ -453,7 +453,7 @@ export function PlanList({
 
 const tiny = {
 	...textStyles.caption,
-	fontSize: 11,
+	fontSize: 13,
 	color: colors.ink3,
 	textTransform: "none",
 	letterSpacing: 0,
@@ -492,8 +492,8 @@ const styles = StyleSheet.create({
 	badgeScope: { ...tiny, color: colors.ink2 },
 	badgeTitle: {
 		...textStyles.footnote,
-		fontSize: 13,
-		lineHeight: 17,
+		fontSize: 15,
+		lineHeight: 20,
 		fontWeight: "600",
 		color: colors.ink,
 	},
@@ -512,21 +512,21 @@ const styles = StyleSheet.create({
 	},
 	tileLabel: {
 		...textStyles.footnote,
-		fontSize: 12,
-		lineHeight: 15,
+		fontSize: 14,
+		lineHeight: 18,
 		color: colors.ink2,
 	},
 	tileValue: {
 		...textStyles.title1,
-		fontSize: 22,
-		lineHeight: 27,
+		fontSize: 26,
+		lineHeight: 32,
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
 	},
 	tileTiny: tiny,
 	tileTakeaway: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "600",
 		color: colors.pos,
 	},
@@ -563,22 +563,22 @@ const styles = StyleSheet.create({
 
 	ladder: { flexDirection: "row", gap: 10 },
 	ladderCol: { flex: 1, gap: 8 },
-	ladderHead: { ...textStyles.caption, fontSize: 11, color: colors.ink2 },
+	ladderHead: { ...textStyles.caption, fontSize: 13, color: colors.ink2 },
 	ladderItem: { gap: 1 },
 	// Ink, not the accent: the owner asked for school standings in ordinary
 	// type, not as green headline figures (2026-11-22).
 	ladderRank: {
 		...textStyles.title1,
-		fontSize: 24,
-		lineHeight: 28,
+		fontSize: 28,
+		lineHeight: 33,
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
 	},
-	ladderRankNext: { fontSize: 18, lineHeight: 22, color: colors.ink },
+	ladderRankNext: { fontSize: 20, lineHeight: 24, color: colors.ink },
 	ladderName: {
 		...textStyles.footnote,
-		fontSize: 12,
-		lineHeight: 15,
+		fontSize: 14,
+		lineHeight: 18,
 		color: colors.ink,
 	},
 	college: {
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
 	},
 	collegeTag: {
 		...textStyles.caption,
-		fontSize: 10,
+		fontSize: 12,
 		color: colors.ink2,
 		borderWidth: 1,
 		borderColor: colors.ink2,
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
 	},
 	collegeName: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
 		color: colors.ink,
 		flexShrink: 1,
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
 	gradRow: { flexDirection: "row", alignItems: "center", gap: 8 },
 	gradName: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink,
 		width: 118,
 	},
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
 	},
 	gradValue: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "700",
 		color: colors.ink,
 		width: 50,
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
 	stop: { width: 104, gap: 6 },
 	stopYear: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "600",
 		color: colors.ink3,
 	},
@@ -680,16 +680,16 @@ const styles = StyleSheet.create({
 	},
 	stopLabel: {
 		...textStyles.footnote,
-		fontSize: 12,
-		lineHeight: 15,
+		fontSize: 14,
+		lineHeight: 18,
 		color: colors.ink2,
 		paddingRight: 8,
 	},
 	stopLabelOn: { color: colors.ink, fontWeight: "600" },
 	stopText: {
 		...textStyles.footnote,
-		fontSize: 14,
-		lineHeight: 20,
+		fontSize: 16,
+		lineHeight: 23,
 		color: colors.ink,
 		marginTop: 12,
 		paddingTop: 10,
@@ -701,13 +701,13 @@ const styles = StyleSheet.create({
 	driveHead: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
 	driveLabel: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		color: colors.ink,
 		flexShrink: 1,
 	},
 	driveValue: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "700",
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
@@ -751,13 +751,13 @@ const styles = StyleSheet.create({
 	note: { flexDirection: "row", justifyContent: "space-between", gap: 10 },
 	noteLabel: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		color: colors.ink,
 		flexShrink: 1,
 	},
 	noteValue: {
 		...textStyles.footnote,
-		fontSize: 13,
+		fontSize: 15,
 		color: colors.ink2,
 		flexShrink: 1,
 	},
@@ -771,13 +771,13 @@ const styles = StyleSheet.create({
 	},
 	foldTitle: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "600",
 		color: colors.ink,
 		flexShrink: 1,
 	},
 	foldChevron: {
-		fontSize: 18,
+		fontSize: 20,
 		color: colors.ink3,
 		width: 18,
 		textAlign: "center",
@@ -785,8 +785,8 @@ const styles = StyleSheet.create({
 	foldBody: { paddingBottom: 10, gap: 8 },
 	foldText: {
 		...textStyles.footnote,
-		fontSize: 13,
-		lineHeight: 19,
+		fontSize: 15,
+		lineHeight: 22,
 		color: colors.ink2,
 	},
 	pressed: { opacity: 0.6 },

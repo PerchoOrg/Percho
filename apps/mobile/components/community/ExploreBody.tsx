@@ -187,7 +187,7 @@ export function ExploreBody({
 						<View style={parts.cells}>
 							{schools.map((r) => (
 								<View key={r.label} style={[parts.cell, parts.cellCenter]}>
-									<Ring size={62} pct={100 - rankShare(r)}>
+									<Ring size={72} pct={100 - rankShare(r)}>
 										<Text style={parts.ringTop}>Top</Text>
 										<Text style={parts.ringValue}>{rankShare(r)}%</Text>
 									</Ring>
@@ -319,7 +319,7 @@ export function ExploreBody({
 						    (phase390). */}
 						<View style={parts.split}>
 							<Donut
-								size={88}
+								size={100}
 								parts={holding.rows.map((r, i) => ({
 									value: r.usd,
 									color: seriesColor(i),
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
 	covers: { marginTop: 7, gap: 3 },
 	cover: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "500",
 		color: colors.ink,
 	},
@@ -442,15 +442,15 @@ const styles = StyleSheet.create({
 	},
 	eventWhen: {
 		...textStyles.caption,
-		fontSize: 9.5,
+		fontSize: 12,
 		letterSpacing: 0.8,
 		color: colors.ink2,
 	},
 	eventTitle: {
 		...textStyles.footnote,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "600",
-		lineHeight: 15,
+		lineHeight: 18,
 		color: colors.ink,
 		marginTop: 1,
 	},

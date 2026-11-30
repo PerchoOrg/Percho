@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
 	},
 	support: {
 		...redlineText.subtext,
-		fontSize: 11.5,
+		fontSize: 12,
 		lineHeight: SUPPORT_LINE,
 		color: "rgba(255,255,255,0.78)",
 	},
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		zIndex: 6,
 	},
-	orLabel: { ...redlineText.nano, fontSize: 10, color: redline.onPhotoDim },
+	orLabel: { ...redlineText.nano, fontSize: 12, color: redline.onPhotoDim },
 
 	topScrim: {
 		position: "absolute",
@@ -677,7 +677,11 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 10,
 		overflow: "hidden",
 	},
-	badgeLabel: { ...redlineText.listingCard.badge, color: "#181B18" },
+	badgeLabel: {
+		...redlineText.listingCard.badge,
+		fontSize: 12,
+		color: "#181B18",
+	},
 
 	/**
 	 * The question, on the top scrim. 27/29 — the community name's size, not the
@@ -702,7 +706,7 @@ const styles = StyleSheet.create({
 		bottom: 13,
 		zIndex: 7,
 		...redlineText.micro,
-		fontSize: 10.5,
+		fontSize: 12,
 		color: "rgba(255,255,255,0.6)",
 		textAlign: "center",
 	},

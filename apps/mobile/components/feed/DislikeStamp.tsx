@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
 	},
 	label: {
 		fontFamily: fonts.ui,
-		fontSize: 13,
+		fontSize: 15,
 		fontWeight: "700",
 		letterSpacing: 1.5,
 		color: redline.onPhoto,

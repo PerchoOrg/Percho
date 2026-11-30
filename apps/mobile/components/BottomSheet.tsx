@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	closeGlyph: { fontSize: 14, fontWeight: "600", color: colors.ink2 },
+	closeGlyph: { fontSize: 16, fontWeight: "600", color: colors.ink2 },
 });

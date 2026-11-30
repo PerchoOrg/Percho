@@ -22,6 +22,34 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 23:55 UTC — phase492: the app is white, deep green and the bird's amber, and its type is a step larger
+
+**Objective**: owner picked design 4 off `/demos/visual-refresh-v4` (「4」), asked whether "hundreds of fonts" is normal and how good apps do it, and said 「想好了就动手改吧 接着做」. So: the colour of design 4 and the type scale he approved off v1 (phase487), built in `apps/mobile`.
+**His question, answered** (also in chat): the app has ONE typeface — the system's. What it had hundreds of was text STYLES: 471 definitions using 27 different sizes, because each screen tuned its own. iOS itself ships 11 text styles; that is the normal order of magnitude. Variety should come from a few sizes far enough apart to tell at a glance, and from weight — not from 13 / 13.5 / 14.
+**Actions**:
+- **Colour** (`theme/tokens.ts`): page `#FFFFFF`, ink `#111111`, `ink2` `#5E5E5E`, `ink3` `#737373`, wells `#F2F2F2`, hairlines `#E2E2E2`; `accent` and `cta` `#0E4534` (buttons are green with a white label — the CTA was an ink block); new `band` / `onBand` / `onBandDim` / `bandRule` and `amber` / `amberDeep` / `onAmber`. `redline`, `feedHeader` and `explore` follow: no cream, no mint, no tint of the green anywhere. `compareSeries`, `cardSurfaces`, `pos` / `neg` / `watch` are untouched — they are identities and meanings, not the palette.
+- **The band**: the feed's place block sits on solid green from the screen's top edge to a 10 pt foot under the figures (`feed.tsx` paints `screen`, `room` and the blocks' wrapper; `PlaceBlock` its own ground), white type on it, the clock white while the feed is in front (`StatusBar` light on focus). `BLOCK_GAP` 14 → `BAND_FOOT` 10 + `BLOCK_GAP` 10; `blockHeight` counts the foot. A community's and a city's name sit on the same green under the film.
+- **Amber, only on green or film**: the Map button (green label), a film's progress — dashes, the city rail's line and passed dots — the disc after a card's name, the lit chip on a page's film. `PlaceDeckLink` ("Communities ›") had been wearing the header's pill colour and would have turned amber on white; it is the page's green button now.
+- **Tab bar**: the tinted pill behind the active icon is gone; the icon's roofline — two borders of a square, turned and flattened to the icon's pitch — sits over the tab in front. Label 700 when active.
+- **Pages are sections, not cards** (`ExploreParts.Tile`): no fill, border or radius; a hairline closes each section. Heads are `textStyles.sectionHead` — 19 bold, sentence case — where they were 10.5 grey capitals ("Safety", "Resources", "You may also like").
+- **Type** (`theme/typography.ts` + a codemod over 39 screens and components): `title1` 28 → 32, `title2` 22 → 26, `headline` / `body` 15 → 17, `footnote` 13 → 15, `caption` 11 → 12 (tracking 1.2 → 0.8), `serifBody` 17.5 → 18, `note` stays 12. Literal sizes mapped 9.5–10.5 → 12, 11–11.5 → 13, 12–12.5 → 14, 13–13.5 → 15, 14 → 16, 15–16 → 17, 17–17.5 → 18, 18–21 → +2, 22 → 26, 24 → 28, 26–27 → 30, 28 → 32, 31–32 → 34, with the `lineHeight` beside each scaled by the same ratio. Nothing in the shipping screens is under 12.
+  - Feed block: place 16 → 17, figures 26 → 30 at 800, labels 13 → 14, Map 13 → 14 in a 68 × 32 pill, `FACTS_ROW` 48 → 54. The demo drew figures at 32; 30 is what `card-aspect.test.ts` allows — the 13 mini and the 15 / 16 keep 12.5 pt above the block.
+  - Card: name 27 → 30, place pill and tag 10.5 / 9.5 → 12. Rings 62 → 72 and donuts 88 → 100 so the larger figures fit inside them. Label columns widened (`rowKind` 84 → 96, `rowShare` 68 → 78, `resourceGroup` 76 → 88).
+- Tests updated where they pinned the old numbers or the paper ground: `place-block.test.ts` (rows, sizes, Map, the back disc's fill, the block's ground), `community-panel-fit.test.ts` (the disc is amber), `listing-layout.test.ts` (the shared 17 pt card label — `ListingFace` raised with the other two so the three stay one). `docs/design/spec-v3/00-overview.md` §0.3 / §0.4 rewritten to the new values.
+**Decisions**:
+- **Map markers keep their sizes** (`search.tsx`): only the three under 12 were raised to 12. Marker labels set the markers' geometry, and that map already has an unexplained tap offset (phase404) — not the place for a blind size change.
+- **Question cards keep their sizes** (`TradeoffFace`): the two doors are laid out from `LABEL_LINE` / `SUPPORT_LINE` and the question has to clear its badge; only what was under 12 was raised to 12.
+- **Listing screens** (`components/listing/**`, `app/listing/**`, `redlineText`) take the tokens only. They are not in the v1 build and their sizes are pinned by their own tests.
+- **Back disc on a place's page** is a quiet white-on-green disc, not amber: Map stays the one amber thing on the band. The owner had twice asked for a smaller, quieter Map button (phase404.6–404.11); it is 4 pt wider and 2 taller than he left it, for the 14 pt word.
+- **`app.json` is not touched** — the splash ground (`#F7F5F0`) and the icon are native, and `runtimeVersion.policy = fingerprint` means an edit there would strand OTA updates. The launch drawing's own layer is `colors.bg`, so the cream splash now hands over to a white one for a frame. Icon and splash go with the next store build.
+- The serif stays requested-and-absent (`fonts.display = "New York"` resolves to the system sans on device); owner: title face unchanged for now.
+**Verified**: mobile typecheck 0; vitest 98 files / 1105 tests; `expo export` builds the iOS bundle; biome reports the same 10 errors and 6 warnings as main (formatting and import order that predate this). **Not seen on a device or a simulator** — none on this host. Every layout change was made by arithmetic and by the tests.
+**Risks, named**:
+- Larger type in fixed-width places will wrap or auto-shrink more: the compare tables' columns, `gradName` (118), the feed's long figures ("Top 30–63%" was already at 86%). These are what the owner's look on the phone is for.
+- **main now carries the new look.** Any `eas update --channel production` or store build cut from main ships it. The OTA of phase481 he approved for after 1.1.2's release would now include this — it must wait for his look, or be cut from the commit before this merge.
+- The website (`apps/web`) is still cream and the old green.
+**Next steps**: owner looks on the phone (dev client via the running Metro tunnel, or a TestFlight build on his word); fix what is cramped; then icon ground + splash with the next store build, and the website.
+
 ## 2026-11-30 21:00 UTC — phase491: deep green, four ways to use it (demo only)
 
 **Objective**: owner on phase489's three single-colour directions: 「深绿好一点 主要的面对人群是20-50岁 再给我出几个设计方案」. The colour is deep green `#0E4534` with pure white and black; what is open is how it is used for a 20–50 audience.

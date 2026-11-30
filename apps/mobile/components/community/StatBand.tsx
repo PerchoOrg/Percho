@@ -52,8 +52,8 @@ const styles = StyleSheet.create({
 	},
 	label: {
 		...textStyles.caption,
-		fontSize: 12,
+		fontSize: 14,
 		color: colors.ink2,
-		lineHeight: 15,
+		lineHeight: 18,
 	},
 });

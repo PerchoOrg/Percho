@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	tagOnPhoto: { backgroundColor: colors.glass },
-	tagTxt: { ...textStyles.caption, fontSize: 10, color: colors.ink2 },
+	tagTxt: { ...textStyles.caption, fontSize: 12, color: colors.ink2 },
 
 	grid: {
 		flexDirection: "row",
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
 	},
 	gridText: { padding: 10, gap: 2 },
 	gridTag: { position: "absolute", left: 8, top: 8 },
-	gridTitle: { ...textStyles.title2, fontSize: 17, color: colors.onCard },
+	gridTitle: { ...textStyles.title2, fontSize: 18, color: colors.onCard },
 	gridSub: { ...textStyles.note, color: colors.onCardDim },
 	gridFact: {
 		...textStyles.note,

@@ -33,5 +33,5 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	pressed: { opacity: 0.7 },
-	glyph: { fontSize: 15 },
+	glyph: { fontSize: 17 },
 });

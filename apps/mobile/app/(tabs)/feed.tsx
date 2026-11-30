@@ -44,6 +44,7 @@ import {
 } from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
 	type CardRenderArgs,
@@ -148,6 +149,7 @@ import { useSoundStore } from "../../state/sound";
 import { useTutorialStore } from "../../state/tutorial";
 import { clearLike } from "../../state/verdict";
 import {
+	BAND_FOOT,
 	BLOCK_GAP,
 	CARD_FOOT,
 	CARD_GAP,
@@ -1526,6 +1528,11 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 
 	return (
 		<SafeAreaView style={styles.screen} edges={["top"]}>
+			{/*
+			 * The band runs up under the clock, so the clock is white while this
+			 * page is the one in front (phase492). The root's bar is dark.
+			 */}
+			{tabFocused && <StatusBar style="light" />}
 			{offline && <OfflineBar />}
 			<View
 				style={styles.page}
@@ -1585,7 +1592,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					 * is in front: a drag halfway to the next card is the two
 					 * blocks half and half, and the block lands with its card.
 					 */
-					<View>
+					<View style={styles.band}>
 						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
 							const card = deck[k];
 							if (card === undefined && k !== activeIndex) return null;
@@ -1698,7 +1705,12 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg },
+	/**
+	 * The band's green, not the page's white: this is what shows under the
+	 * status bar, and the band reads as one block from the screen's top edge to
+	 * the figures' foot (phase492). `page` paints the white under it.
+	 */
+	screen: { flex: 1, backgroundColor: colors.band },
 	/**
 	 * CardContainer (2026-08-13 redesign) — the card's only margin, now that
 	 * the card fills the available height. `flex: 1` + centering keeps the
@@ -1708,9 +1720,11 @@ const styles = StyleSheet.create({
 	 * Everything between the status bar (and the offline bar) and the tab bar,
 	 * the card `CARD_FOOT` above the bar. Measured: `feedPage` decides what fits.
 	 */
-	page: { flex: 1, paddingBottom: CARD_FOOT },
+	page: { flex: 1, paddingBottom: CARD_FOOT, backgroundColor: colors.bg },
 	/** The leftover, shared out: above the block, and under the card. */
-	room: { flex: ROOM_ABOVE },
+	room: { flex: ROOM_ABOVE, backgroundColor: colors.band },
+	/** The blocks' ground: the band, and its foot under the figures. */
+	band: { backgroundColor: colors.band, paddingBottom: BAND_FOOT },
 	foot: { flex: ROOM_BELOW },
 	/**
 	 * The stage: the card's own box and nothing more, so `SwipeStack` finds no

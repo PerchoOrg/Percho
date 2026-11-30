@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
 	phTag: { position: "absolute", left: 7, top: 7 },
 	cardBd: { paddingHorizontal: 9, paddingTop: 7, paddingBottom: 10 },
 	cardT: { ...textStyles.headline, color: colors.ink },
-	cardS: { ...textStyles.footnote, fontSize: 11.5, color: colors.ink2 },
+	cardS: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
 	dim: { opacity: 0.34 },
 
 	tick: {

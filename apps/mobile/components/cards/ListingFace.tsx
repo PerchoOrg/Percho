@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
 	ctaPressed: { opacity: 0.7 },
 	ctaLabel: {
 		...redlineText.listingCard.cta,
-		fontSize: 15,
+		fontSize: 17,
 		fontWeight: "500",
 		color: "rgba(255,255,255,0.92)",
 	},

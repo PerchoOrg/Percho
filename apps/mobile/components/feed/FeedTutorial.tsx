@@ -257,8 +257,8 @@ const styles = StyleSheet.create({
 	title: { ...textStyles.title2, color: "#FFFFFF" },
 	body: {
 		...textStyles.body,
-		fontSize: 17,
-		lineHeight: 24,
+		fontSize: 18,
+		lineHeight: 25,
 		color: "rgba(255,255,255,0.92)",
 		marginTop: 8,
 	},

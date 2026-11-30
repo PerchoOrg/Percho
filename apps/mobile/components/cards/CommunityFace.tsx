@@ -183,7 +183,7 @@ import {
 import { contactAgent } from "../../lib/agent/contact";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
-import { redline, redlineRadii } from "../../theme/tokens";
+import { colors, redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
@@ -1069,9 +1069,12 @@ export function CommunityFace({
 	);
 }
 
+/** A rail dot the film has passed: the progress line's own amber. */
+const RAIL_PASSED = colors.amber;
+
 /**
  * A dot on the rail's progress line, where one part of a city film hands over
- * to the next. White once the film has passed it. Its own component for the
+ * to the next. Amber once the film has passed it. Its own component for the
  * reason `ProgressDash` is: one `useAnimatedStyle` each.
  */
 function RailDot({
@@ -1082,7 +1085,7 @@ function RailDot({
 	at: number;
 }) {
 	const style = useAnimatedStyle(() => ({
-		backgroundColor: progress.value >= at ? "#FFFFFF" : "#8E918E",
+		backgroundColor: progress.value >= at ? RAIL_PASSED : "#8E918E",
 	}));
 	return (
 		<View
@@ -1219,6 +1222,7 @@ const styles = StyleSheet.create({
 	 */
 	placeName: {
 		...redlineText.listingCard.tag,
+		fontSize: 12,
 		color: redline.onPhoto,
 		flexShrink: 1,
 		minWidth: 0,
@@ -1241,12 +1245,14 @@ const styles = StyleSheet.create({
 	/** The distance, one step quieter than the name it qualifies. */
 	placeDistance: {
 		...redlineText.listingCard.tag,
+		fontSize: 12,
 		fontWeight: "400",
 		color: redline.onPhotoDim,
 	},
 	/** Plain capitals on the scrim — a label, so it wears no pill. */
 	badgeLabel: {
 		...redlineText.listingCard.badge,
+		fontSize: 12,
 		color: redline.onPhotoDim,
 	},
 	/**
@@ -1303,7 +1309,9 @@ const styles = StyleSheet.create({
 		borderRadius: 1,
 		backgroundColor: "rgba(255,255,255,0.26)",
 	},
-	railFill: { width: 2, borderRadius: 1, backgroundColor: "#FFFFFF" },
+	/** The film's progress is the bird's amber (phase492) — on film, where
+	 * the amber is allowed. */
+	railFill: { width: 2, borderRadius: 1, backgroundColor: colors.amber },
 	/** A part's cell: its word level with the middle of its stretch. */
 	railCell: {
 		flexBasis: 0,
@@ -1367,7 +1375,7 @@ const styles = StyleSheet.create({
 		// beside its disc and the pill.
 		fontFamily: redlineText.place.fontFamily,
 		letterSpacing: redlineText.place.letterSpacing,
-		fontSize: 27,
+		fontSize: 30,
 		fontWeight: "600",
 		color: "#FFFFFF",
 		flexShrink: 1,
@@ -1383,7 +1391,8 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		gap: 8,
 	},
-	/** The pill's white, as a 26pt disc. */
+	/** A 26pt disc in the bird's amber (phase492; the pill's white until
+	 * then): the one small mark that says the name opens something. */
 	nameDisc: {
 		width: 26,
 		height: 26,
@@ -1391,7 +1400,7 @@ const styles = StyleSheet.create({
 		flexShrink: 0,
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: "rgba(255,255,255,0.92)",
+		backgroundColor: colors.amber,
 	},
 	/** A chevron from two borders, pointing right; nudged to sit centred. */
 	nameDiscArm: {
@@ -1400,19 +1409,19 @@ const styles = StyleSheet.create({
 		marginRight: 2,
 		borderTopWidth: 2,
 		borderRightWidth: 2,
-		borderColor: "#181B18",
+		borderColor: colors.onAmber,
 		transform: [{ rotate: "45deg" }],
 	},
 	/** A home's lines under its price: the specs, then the quieter address. */
 	line: {
 		marginTop: 5,
-		fontSize: 14,
+		fontSize: 16,
 		fontWeight: "500",
 		color: "rgba(255,255,255,0.92)",
 	},
 	lineQuiet: {
 		marginTop: 3,
-		fontSize: 12,
+		fontSize: 14,
 		fontWeight: "400",
 		color: "rgba(255,255,255,0.7)",
 	},
@@ -1448,10 +1457,10 @@ const styles = StyleSheet.create({
 		borderRadius: 17,
 		backgroundColor: "rgba(255,255,255,0.92)",
 	},
-	ctaPillLabel: { fontSize: 13.5, fontWeight: "600", color: "#181B18" },
+	ctaPillLabel: { fontSize: 15, fontWeight: "600", color: "#181B18" },
 	ctaLabel: {
 		...redlineText.listingCard.cta,
-		fontSize: 15,
+		fontSize: 17,
 		fontWeight: "500",
 		color: "rgba(255,255,255,0.92)",
 	},
@@ -1507,6 +1516,7 @@ const styles = StyleSheet.create({
 	},
 	scrubLabelText: {
 		...redlineText.listingCard.tag,
+		fontSize: 12,
 		color: "#181B18",
 	},
 	/**
@@ -1525,7 +1535,7 @@ const styles = StyleSheet.create({
 	dashFill: {
 		height: PROGRESS_H,
 		borderRadius: PROGRESS_H / 2,
-		backgroundColor: "#FFFFFF",
+		backgroundColor: colors.amber,
 	},
 
 	// ─── Pin art (see `PinIcon`) ──────────────────────────────────────────

@@ -83,12 +83,12 @@ const CARD_EDGE_INSET = 8;
 const EDGE = GUTTER + CARD_EDGE_INSET;
 
 // ─── Type ────────────────────────────────────────────────────────────
-const PLACE_SIZE = 16;
+const PLACE_SIZE = 17;
 /** Wide enough to lay out any place line on one line, to learn its width. */
 const MEASURE_WIDTH = 1000;
-const FIGURE_SIZE = 26;
+const FIGURE_SIZE = 30;
 const FIGURE_MIN_SCALE = 0.75;
-const LABEL_SIZE = 13;
+const LABEL_SIZE = 14;
 const LABEL_MIN_SCALE = 0.8;
 /**
  * Between two figures: this much, a hairline, then this much.
@@ -102,14 +102,14 @@ const CELL_BEFORE_RULE = 6;
 const CELL_AFTER_RULE = 10;
 
 // ─── Map control B (handoff §4) ──────────────────────────────────────
-const MAP_WIDTH = 64;
-const MAP_HEIGHT = 30;
-const MAP_RADIUS = 15;
+const MAP_WIDTH = 68;
+const MAP_HEIGHT = 32;
+const MAP_RADIUS = 16;
 /**
  * Smaller than the line beside it (owner, 2026-11-26: 「感觉map按键太突兀了」
  * — phase404.6 had made the two one size).
  */
-const MAP_LABEL_SIZE = 13;
+const MAP_LABEL_SIZE = 14;
 /** Pin → "Map". */
 const MAP_GAP = 5;
 const MAP_PAD = 10;
@@ -119,8 +119,8 @@ const MAP_SLOP = (PLACE_ROW - MAP_HEIGHT) / 2;
 const PLACE_MAP_GAP = 12;
 
 // ─── A place's page: the header (phase404.9) ─────────────────────────
-const HEADER_NAME_SIZE = 18;
-const HEADER_SUB_SIZE = 12;
+const HEADER_NAME_SIZE = 20;
+const HEADER_SUB_SIZE = 13;
 /** A long place name gives up size before letters; it is alone on its line. */
 const HEADER_MIN_SCALE = 0.8;
 const BACK_ARM = 9;
@@ -201,7 +201,7 @@ export function PlaceBlock({
 							}}
 							style={({ pressed }) => [
 								styles.backDisc,
-								pressed && styles.mapPressed,
+								pressed && styles.backPressed,
 							]}
 						>
 							<View style={styles.backArm} />
@@ -394,12 +394,14 @@ function sheet(k: number) {
 		 * above the stage has out-ranked it at 100, and this block is the
 		 * header's successor.
 		 *
-		 * `backgroundColor` is the page's own paper: no panel, border or shadow.
+		 * `backgroundColor` is the band's green (phase492; the page's paper
+		 * until then): the feed draws the band from the status bar down to this
+		 * block's foot, and the block paints its own share of it.
 		 */
 		wrap: {
 			zIndex: 100,
 			paddingHorizontal: EDGE * k,
-			backgroundColor: colors.bg,
+			backgroundColor: colors.band,
 		},
 		placeRow: {
 			minHeight: PLACE_ROW * k,
@@ -420,7 +422,8 @@ function sheet(k: number) {
 		},
 		/** A place's page: what keeps Map at the far edge of its header. */
 		fill: { flex: 1 },
-		/** A place's page: the way back, in the Map pill's material and height. */
+		/** A place's page: the way back, at the Map pill's height — a quiet
+		 * disc, so Map stays the one amber thing on the band. */
 		backDisc: {
 			width: MAP_HEIGHT * k,
 			minHeight: MAP_HEIGHT * k,
@@ -428,8 +431,9 @@ function sheet(k: number) {
 			flexShrink: 0,
 			alignItems: "center",
 			justifyContent: "center",
-			backgroundColor: feedHeader.mapFill,
+			backgroundColor: feedHeader.backFill,
 		},
+		backPressed: { backgroundColor: feedHeader.backPressed },
 		/** A chevron from two borders, pointing left; nudged to sit centred. */
 		backArm: {
 			width: BACK_ARM * k,
@@ -437,7 +441,7 @@ function sheet(k: number) {
 			marginLeft: (BACK_ARM / 3) * k,
 			borderLeftWidth: BACK_STROKE * k,
 			borderBottomWidth: BACK_STROKE * k,
-			borderColor: feedHeader.accent,
+			borderColor: feedHeader.backArm,
 			transform: [{ rotate: "45deg" }],
 		},
 		/**
@@ -566,7 +570,7 @@ function sheet(k: number) {
 			marginLeft: CELL_BEFORE_RULE * k,
 			paddingLeft: CELL_AFTER_RULE * k,
 			borderLeftWidth: StyleSheet.hairlineWidth,
-			borderLeftColor: colors.border,
+			borderLeftColor: colors.bandRule,
 		},
 		/**
 		 * The Explore tiles' figure face (`ExploreParts`), so a number here and
@@ -579,6 +583,7 @@ function sheet(k: number) {
 		figure: {
 			...textStyles.title2,
 			fontSize: FIGURE_SIZE * k,
+			fontWeight: "800",
 			color: feedHeader.title,
 			fontVariant: ["tabular-nums"],
 		},
