@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlight 代理人名字 — 四个方案</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f3f1ec; color: #1b1a17; font: 15px/1.5 -apple-system, "PingFang SC", system-ui, sans-serif; padding: 28px 16px 60px; }
+  h1 { font-size: 22px; text-align: center; }
+  .lede { max-width: 780px; margin: 8px auto 26px; text-align: center; color: #5d5a53; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .opt { width: 340px; max-width: 100%; }
+  .opt h2 { font-size: 17px; margin-bottom: 4px; }
+  .rec { color: #0e6b57; font-size: 13px; font-weight: 600; }
+  .opt p { color: #5d5a53; font-size: 13.5px; margin: 6px 0 12px; min-height: 118px; }
+
+  /* The card, drawn at the phone's own point sizes. */
+  .card { position: relative; height: 560px; border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+  .top { position: absolute; inset: 0 0 auto 0; height: 160px; background: linear-gradient(rgba(0,0,0,.35), transparent); }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0,0,0,.5) 78%, rgba(0,0,0,.92)); }
+  .pin { position: absolute; top: 12px; left: 12px; height: 36px; display: flex; align-items: center; padding: 0 13px; border-radius: 99px; background: rgba(14,13,11,.42); font-size: 13px; font-weight: 600; }
+  .corner { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 2; }
+  .discs { display: flex; gap: 8px; }
+  .disc { width: 36px; height: 36px; border-radius: 50%; background: rgba(14,13,11,.42); display: grid; place-items: center; }
+  .disc svg { width: 19px; height: 19px; }
+  svg { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .info { position: absolute; left: 16px; right: 16px; bottom: 26px; }
+  .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; opacity: .85; margin-bottom: 3px; }
+  .name { display: flex; align-items: center; gap: 8px; font: 500 27px/1.1 "New York", "Iowan Old Style", Georgia, serif; }
+  .name i { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+  .name i svg { width: 13px; height: 13px; stroke: #171715; stroke-width: 2.4; }
+  .line { font-size: 13px; opacity: .8; margin-top: 4px; }
+  .bar { position: absolute; left: 16px; right: 16px; bottom: 10px; display: flex; gap: 4px; }
+  .bar b { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); }
+  .bar b:first-child { background: #fff; }
+  .tap { outline: 2px dashed #f0a94b; outline-offset: 4px; border-radius: 12px; }
+
+  /* A: the white tag, the name in the verb */
+  .a { height: 36px; margin-top: 8px; display: flex; align-items: center; gap: 7px; padding: 0 12px 0 4px; border-radius: 10px; background: #fff; color: #171715; font-size: 13px; font-weight: 600; }
+  .a img { width: 28px; height: 28px; border-radius: 7px; }
+
+  /* B: a creator's face under the heart */
+  .b { margin-top: 6px; width: 64px; display: flex; flex-direction: column; align-items: center; }
+  .b .face { position: relative; width: 46px; height: 46px; }
+  .b .face img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; display: block; }
+  .b .face span { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: #0e6b57; border: 2px solid #fff; display: grid; place-items: center; }
+  .b .face span svg { width: 10px; height: 10px; stroke-width: 2.4; }
+  .b em { font-style: normal; font-size: 12px; font-weight: 600; margin-top: 4px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+
+  /* C: a film credit */
+  .c { margin-top: 8px; display: flex; align-items: center; gap: 10px; padding: 7px 10px 8px 13px; border-radius: 12px; background: rgba(14,13,11,.42); border: 1px solid rgba(255,255,255,.28); }
+  .c small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; opacity: .8; }
+  .c b { display: block; font: 500 18px/1.1 "New York", "Iowan Old Style", Georgia, serif; margin-top: 1px; }
+  .c svg { width: 14px; height: 14px; stroke-width: 2.2; opacity: .85; }
+
+  /* D: a byline under the name */
+  .d { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 3px 11px 3px 3px; border-radius: 99px; background: rgba(255,255,255,.16); font-size: 13px; }
+  .d img { width: 24px; height: 24px; border-radius: 50%; }
+  .d b { font-weight: 600; }
+  .d u { text-decoration: none; opacity: .8; }
+
+  /* The sheet every option opens */
+  .sheetwrap { max-width: 780px; margin: 36px auto 0; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; justify-content: center; }
+  .sheet { width: 300px; font-size: 16px; }
+  .sheet .grp { background: rgba(250,250,250,.96); border-radius: 13px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  .sheet .t { padding: 13px; text-align: center; font-size: 13px; color: #8a8a8e; font-weight: 600; border-bottom: 1px solid #ddd; }
+  .sheet .o { padding: 15px; text-align: center; color: #007aff; border-bottom: 1px solid #ddd; }
+  .sheet .o:last-child { border-bottom: none; }
+  .sheet .x { margin-top: 8px; background: #fff; border-radius: 13px; padding: 15px; text-align: center; color: #007aff; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  .note { flex: 1; min-width: 280px; background: #fff; border-radius: 16px; padding: 18px 22px; color: #3b3934; }
+  .note h3 { font-size: 15px; margin-bottom: 6px; }
+  .note li { margin-left: 18px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12Z"/></symbol>
+</svg>
+
+<h1>Feed 卡片上的代理人名字 — 四个方案</h1>
+<p class="lede">画的是 St. Ives 那条 Spotlight 的卡片，按手机上的实际尺寸。四个方案都写出名字，但都不放电话号码、公司 logo、"REALTOR®"，也不写 "Call me today" 这种话。名字的感觉更像「这条片子是谁拍的」，而不是「卖房广告」。橙色虚线框是可以点的地方，点了都打开最下面那个联系菜单。</p>
+
+<div class="row">
+  <div class="opt">
+    <h2>A · "Ask Qiaoxuan" <span class="rec">推荐</span></h2>
+    <p>位置和形状都跟现在一样，还是爱心下面那个白标签，只是 "Contact agent" 换成 "Ask Qiaoxuan"。名字直接放进动作里，读起来像「去问问 Qiaoxuan」，不像「联系销售」。改动最小。</p>
+    <div class="card" style="background-image:url(lounge.jpg)">
+      <div class="top"></div><div class="scrim"></div>
+      <div class="pin">Johns Creek</div>
+      <div class="corner">
+        <div class="discs"><span class="disc"><svg><use href="#sound"/></svg></span><span class="disc"><svg><use href="#share"/></svg></span><span class="disc"><svg><use href="#down"/></svg></span><span class="disc"><svg><use href="#heart"/></svg></span></div>
+        <div class="a tap"><img src="agent.jpg" alt="">Ask Qiaoxuan</div>
+      </div>
+      <div class="info"><div class="eyebrow">COMMUNITY</div><div class="name">St. Ives Country Club <i><svg><use href="#arrow"/></svg></i></div></div>
+      <div class="bar"><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <h2>B · 创作者头像</h2>
+    <p>像 TikTok / Instagram 上的创作者：爱心下面一个圆头像，下面写名字，头像角上一个绿色的小对话泡泡，表示可以说话。没有框也没有底色，最像「这条片子是代理人自己拍的」，最不像广告。缺点是比 A 更依赖那个小泡泡来说明能点。</p>
+    <div class="card" style="background-image:url(lounge.jpg)">
+      <div class="top"></div><div class="scrim"></div>
+      <div class="pin">Johns Creek</div>
+      <div class="corner">
+        <div class="discs"><span class="disc"><svg><use href="#sound"/></svg></span><span class="disc"><svg><use href="#share"/></svg></span><span class="disc"><svg><use href="#down"/></svg></span><span class="disc"><svg><use href="#heart"/></svg></span></div>
+        <div class="b tap"><div class="face"><img src="agent.jpg" alt=""><span><svg><use href="#chat"/></svg></span></div><em>Qiaoxuan</em></div>
+      </div>
+      <div class="info"><div class="eyebrow">COMMUNITY</div><div class="name">St. Ives Country Club <i><svg><use href="#arrow"/></svg></i></div></div>
+      <div class="bar"><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <h2>C · 片头字幕</h2>
+    <p>像电影的署名："A SPOTLIGHT BY / Qiaoxuan"，名字用卡片上社区名的那款衬线字，深色玻璃底，不放照片。把名字跟「这部片子」绑在一起，最有作品感。右边一个小箭头表示能点。照片在点开后的菜单和片尾名片里才出现。</p>
+    <div class="card" style="background-image:url(barn.jpg)">
+      <div class="top"></div><div class="scrim"></div>
+      <div class="pin">Johns Creek</div>
+      <div class="corner">
+        <div class="discs"><span class="disc"><svg><use href="#sound"/></svg></span><span class="disc"><svg><use href="#share"/></svg></span><span class="disc"><svg><use href="#down"/></svg></span><span class="disc"><svg><use href="#heart"/></svg></span></div>
+        <div class="c tap"><div><small>A SPOTLIGHT BY</small><b>Qiaoxuan</b></div><svg><use href="#arrow"/></svg></div>
+      </div>
+      <div class="info"><div class="eyebrow">COMMUNITY</div><div class="name">St. Ives Country Club <i><svg><use href="#arrow"/></svg></i></div></div>
+      <div class="bar"><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <h2>D · 名字下面一行署名</h2>
+    <p>右上角只留四个按钮，代理人挪到底部社区名字下面：小头像 + "Qiaoxuan's Spotlight · Ask ›"，就像社交 app 里写在标题下面的作者。右上角最干净。缺点：位置换了（你之前选的是右上角），字也最小。</p>
+    <div class="card" style="background-image:url(barn.jpg)">
+      <div class="top"></div><div class="scrim"></div>
+      <div class="pin">Johns Creek</div>
+      <div class="corner">
+        <div class="discs"><span class="disc"><svg><use href="#sound"/></svg></span><span class="disc"><svg><use href="#share"/></svg></span><span class="disc"><svg><use href="#down"/></svg></span><span class="disc"><svg><use href="#heart"/></svg></span></div>
+      </div>
+      <div class="info"><div class="eyebrow">COMMUNITY</div><div class="name">St. Ives Country Club <i><svg><use href="#arrow"/></svg></i></div>
+        <div class="d tap"><img src="agent.jpg" alt=""><b>Qiaoxuan's Spotlight</b><u>· Ask ›</u></div>
+      </div>
+      <div class="bar"><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheetwrap">
+  <div class="sheet">
+    <div class="grp">
+      <div class="t">Qiaoxuan · Keller Williams</div>
+      <div class="o">Call (404) 555-0123</div>
+      <div class="o">Email qiaoxuan@example.com</div>
+    </div>
+    <div class="x">Cancel</div>
+  </div>
+  <div class="note">
+    <h3>点了之后（四个方案都一样，现在就是这样）</h3>
+    <ul>
+      <li>手机弹出系统菜单，标题是名字 · 公司，下面是打电话、发邮件。公司名放在这里，卡片上就不用写了。（菜单里的电话和邮箱是示意。）</li>
+      <li>名字只用名（first name），全名放在卡片上太长，会挤掉左上角的地名。</li>
+      <li>Percho 自己拍的片子不显示这些，只有代理人的 Spotlight 才有。</li>
+    </ul>
+    <h3 style="margin-top:12px">怎么回复</h3>
+    <ul>
+      <li>回 A / B / C / D 就行，也可以组合，比如「B 的头像 + A 的 Ask」。</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
