@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 19:20 UTC — phase489: one colour, black and white — three directions (demo only)
+
+**Objective**: owner on phase488's five directions: 「还是太ai了 要那种历久弥新的颜色 让人一看就知道是我们重新设计下 不要彩色太乱」.
+**Reading of it**: two faults, and only one was hue. Too many colours (a gradient, tinted fills, five hues on one page), and a soft way of using them — capsule buttons, pastel wells, tinted chips — which reads as machine-made in any colour.
+**Actions**: `apps/web/public/demos/visual-refresh-v3/`. Four rules all three directions keep: one colour plus black and white; solid only (no gradient, no tint); colour in a fixed list of places; a printed page's structure — a 2 pt black rule opening each section, square-cornered buttons (radius 12; Map 9), rank tiles as hairline boxes, square bar ends. One mark of Percho's own: the icon's roofline over the selected tab. Drawn on the feed, Windward and Suwanee at the approved type sizes, each with the icon recoloured:
+1. **Black and white, one orange point** — the icon bird's orange `#F25C05` on the bird, the tab's roof, the film's progress and rank numerals; nothing else is coloured.
+2. **Egg blue** `#7FD3C9` (a robin's egg) — only as a solid ground: the feed's two rows, each page's name band, the icon; black type and black buttons on it.
+3. **Deep green** `#0E4534` — the same bands with white type, and the colour of buttons, rings and rank numerals; the icon keeps its bird.
+**Decisions**: recommended 3 — the most durable of the three and the strongest beside the films; 2 if the change of colour itself must be seen at a glance. Said plainly in the page that 3 is still green and that its difference from today is the depth, the white ground and the blocks.
+**Issues**: egg blue is 1.7:1 on white, so it can only ever be a ground, never a line or a small mark (the tab's roof is black in that direction). Orange `#F25C05` is 3.3:1 on white — large numerals only. The section rule and squared buttons are a change of shape, beyond the colour he asked about; called out at the top of the page.
+**Next steps**: owner picks; then type and colour together, to TestFlight first.
+
 ## 2026-11-30 19:10 UTC — phase488: five colour directions drawn from the product (demo only)
 
 **Objective**: owner on phase487's proposal: 「其他都按照你推荐的 颜色上我们还没有正式上线所以不存在保住绿色的说法 你打开脑洞根据我们的产品出几个方案」. Settled by that: the type scale of phase487 §3, and the title face stays the system one for now. Open: colour, with green no longer a constraint.
