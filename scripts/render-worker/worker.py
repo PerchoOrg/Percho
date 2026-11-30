@@ -2723,6 +2723,10 @@ def process_assembly(row: dict[str, Any]) -> None:
                 print(f"[assembly {assembly_id}] talking portrait on (cost {cost})", flush=True)
             except Exception as exc:  # noqa: BLE001 — the film matters more
                 print(f"[assembly {assembly_id}] portrait failed, cut goes out without it: {exc}", flush=True)
+                # Say so on the row: a cut labelled with a portrait it does not
+                # carry would be played as the portrait version (phase484).
+                row["portrait"] = False
+                sb_patch(row.get("_table", "tour_assemblies"), {"id": f"eq.{assembly_id}"}, {"portrait": False})
         if bgm or placed:
             print(
                 f"[assembly {assembly_id}] muxing "
@@ -2762,7 +2766,12 @@ def process_assembly(row: dict[str, Any]) -> None:
             spoken = row.get("narration_voice") or (agent or {}).get("narration") or "percho"
             sb_patch(
                 "agent_films",
-                {"id": f"eq.{row['agent_film_id']}", "narration": f"eq.{spoken}"},
+                {
+                    "id": f"eq.{row['agent_film_id']}",
+                    "narration": f"eq.{spoken}",
+                    # ...and carries the portrait exactly when it is asked for.
+                    "portrait": f"eq.{str(bool(row.get('portrait'))).lower()}",
+                },
                 {"assembly_id": assembly_id},
             )
         print(f"[assembly {assembly_id}] ready", flush=True)

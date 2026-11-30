@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 00:10 UTC — phase484: Laurel Springs opens on the golf course; a failed portrait no longer passes for one
+
+**Objective**: owner: 「Laurel springs 第一个照片是室内的房间 替换掉」.
+**Actions**: run `297caf87`'s shot list reordered (no clip re-rendered): the golf-course group first — Vivian's aerial clip (footage) opens, then the Seedance green, the course shots — then the two pool shots, and the clubhouse dining room last of the amenities; lines travel with their shots. Re-assembled → `4789dc6a` (stream `74daafa9…`). Its portrait failed: OpenRouter answered 402 `in_flight_budget_exhausted` (balance $29.57 of $50 — the in-flight budget, not the balance), and the worker shipped the cut without it BUT still labelled `portrait: true` and pointed the Spotlight at it. Fixed by hand (label false, pointer back to `773c644a`, the earlier portrait cut) and in the worker: a failed portrait sets the row's `portrait` false, and a Spotlight is pointed at a new cut only when its `portrait` matches the Spotlight's setting as well as its voice.
+**Next**: re-assemble once in-flight jobs settle, for the new order with the portrait (~$3.7).
+
+
 ## 2026-11-30 04:00 UTC — phase483: the You tab's voice row reads "Personal Voice" and says it can be re-recorded
 
 **Objective**: owner, on the You tab: 「Your voice ready 不清楚能不能改 可以设成Personal Voice ，show / record」 — a green "Ready" with no chevron read as a status, not a row to tap.
