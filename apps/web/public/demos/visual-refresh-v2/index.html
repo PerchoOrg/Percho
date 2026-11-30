@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho — 颜色：五个方向（设计方案）</title>
+<style>
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,system-ui,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;
+  --page-ink:#1B1D1C;--page-ink2:#555B58;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E4E5E2;font-family:var(--ui);color:var(--page-ink);padding:24px 12px 90px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 30px/1.2 var(--ui);letter-spacing:-.4px;margin-bottom:10px}
+h2{font:700 23px/1.3 var(--ui);margin:0 0 8px}
+h3{font:800 24px/1.3 var(--ui);margin:0 0 4px}
+p,li{font:400 16px/1.7 var(--ui);color:var(--page-ink2)}
+p{margin:6px 0;max-width:820px}
+b{color:var(--page-ink)}
+ul{margin:4px 0 4px 22px;max-width:820px}
+section{margin-top:64px}
+.box{background:rgba(255,255,255,.7);border-radius:14px;padding:12px 18px;margin-top:12px;max-width:840px}
+.box p{margin:3px 0}
+.phones{display:flex;flex-wrap:wrap;gap:30px 26px;justify-content:center;margin-top:22px}
+.shot{width:390px}
+
+/* ── a direction's header: icon, colours, the story ──── */
+.dir{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-start}
+.dir .ic{flex:none;width:92px;height:92px;border-radius:21px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.dir .tx{flex:1 1 420px;min-width:0}
+.dir .from{font:400 16px/1.6 var(--ui);color:var(--page-ink2);margin:2px 0 8px}
+.sw{display:flex;gap:8px;margin:10px 0 2px}
+.sw i{display:block;width:54px;height:34px;border-radius:9px;border:1px solid rgba(0,0,0,.1)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 28px;max-width:1000px;margin-top:10px}
+.facts div{font:400 15px/1.6 var(--ui);color:var(--page-ink2)}
+
+/* ── themes ──────────────────────────────────────────── */
+.phone{--chipon:#FFFFFF;--onchip:#111111;--disc:rgba(255,255,255,.92);--ondisc:#181B18;--dash:#FFFFFF;--ringc:var(--mark);
+  --btnbg:var(--btn);--markbg:var(--mark);--band:transparent;--onband2:var(--ink2);--chev:var(--ink2)}
+.th-now{--bg:#F7F5F0;--card:#FFFFFF;--cardline:#EADFD0;--well:#F3EDE4;--line:#EADFD0;--ink:#2B2116;--ink2:#76634B;--ink3:#9D8562;
+  --accent:#0E6B57;--mark:#0E6B57;--btn:#E0E9E3;--onbtn:#0E6B57;--soft:#E0E9E3;--softink:#08685D;--hi:transparent;--onhi:#0E6B57;
+  --track:#F3EDE4;--tabon:#0E6B57;--tabpill:#E0E9E3;--taboff:#9B9B94;--tabline:rgba(23,23,21,.05)}
+/* 1 · peach */
+.th-1{--bg:#FFFFFF;--card:#FFFFFF;--cardline:transparent;--well:#FFF0E8;--line:rgba(26,22,20,.1);--ink:#1A1614;--ink2:#5F5955;--ink3:#75706C;
+  --accent:#C4441C;--mark:#FF7A52;--ringc:#22A45D;--btn:#FF8A65;--onbtn:#1A1614;--soft:#FFE3D6;--softink:#B23A14;--hi:#FF8A65;--onhi:#1A1614;
+  --track:#F1EAE6;--tabon:#C4441C;--tabpill:#FFE3D6;--taboff:#8E8884;--tabline:rgba(26,22,20,.08);
+  --chipon:#FF8A65;--onchip:#1A1614;--disc:#FF8A65;--ondisc:#1A1614;--dash:#FF9E80;--chev:#C4441C}
+/* 2 · kingfisher */
+.th-2{--bg:#FFFFFF;--card:#FFFFFF;--cardline:transparent;--well:#E6F5F6;--line:rgba(14,27,30,.1);--ink:#0E1B1E;--ink2:#55656A;--ink3:#6B7A7F;
+  --accent:#007682;--mark:#00A3B4;--btn:#007C89;--onbtn:#FFFFFF;--soft:#D6F0F2;--softink:#006874;--hi:#FF9A3D;--onhi:#2A1600;
+  --track:#E3ECED;--tabon:#007682;--tabpill:#D6F0F2;--taboff:#869398;--tabline:rgba(14,27,30,.08);
+  --chipon:#FF9A3D;--onchip:#2A1600;--disc:#FF9A3D;--ondisc:#2A1600;--dash:#FFB061;--chev:#007682}
+/* 3 · dusk */
+.th-3{--g:linear-gradient(90deg,#FFB23E,#FF6B4A 55%,#F2457E);
+  --bg:#0B1220;--card:#141C2E;--cardline:transparent;--well:#1B2438;--line:rgba(255,255,255,.1);--ink:#F4F6FA;--ink2:#A6AFC2;--ink3:#8791A6;
+  --accent:#FF9166;--mark:#FF6B4A;--btn:#FF6B4A;--btnbg:var(--g);--markbg:var(--g);--onbtn:#1A0F14;--soft:rgba(255,140,90,.17);--softink:#FFA57A;--hi:transparent;--onhi:#FF9166;
+  --track:rgba(255,255,255,.13);--tabon:#FF9166;--tabpill:rgba(255,140,90,.17);--taboff:#7C869B;--tabline:rgba(255,255,255,.08);
+  --chipon:var(--g);--onchip:#1A0F14;--disc:var(--g);--ondisc:#1A0F14;--dash:#FFB23E;--chev:#FF9166}
+/* 3, by day: the same sunset on white, dusk navy for the text */
+.th-3l{--g:linear-gradient(90deg,#FFA51F,#FF5E45 55%,#EC3A78);
+  --bg:#FFFFFF;--card:#FFFFFF;--cardline:transparent;--well:#FFF3EC;--line:rgba(16,24,43,.1);--ink:#10182B;--ink2:#566078;--ink3:#6C7489;
+  --accent:#D2401F;--mark:#FF5E45;--btn:#FF5E45;--btnbg:var(--g);--markbg:var(--g);--onbtn:#10182B;--soft:#FFE6DA;--softink:#B8361A;--hi:transparent;--onhi:#D2401F;
+  --track:#ECEEF2;--tabon:#D2401F;--tabpill:#FFE6DA;--taboff:#8A91A3;--tabline:rgba(16,24,43,.08);
+  --chipon:var(--g);--onchip:#10182B;--disc:var(--g);--ondisc:#10182B;--dash:#FFB23E;--chev:#D2401F}
+/* 4 · porch light */
+.th-4{--bg:#FFFFFF;--card:#FFFFFF;--cardline:transparent;--well:#FFF6D6;--line:rgba(20,20,20,.1);--ink:#141414;--ink2:#5C5C5C;--ink3:#707070;
+  --accent:#141414;--mark:#141414;--btn:#141414;--onbtn:#FFFFFF;--soft:#141414;--softink:#FFD23F;--hi:#FFD23F;--onhi:#141414;
+  --track:#FFE89A;--tabon:#141414;--tabpill:#FFD23F;--taboff:#8E8E8E;--tabline:rgba(0,0,0,.08);
+  --chipon:#FFD23F;--onchip:#141414;--disc:#FFD23F;--ondisc:#141414;--dash:#FFD23F;--band:#FFD23F;--onband2:#4D4420;--chev:#141414}
+/* 5 · five colours */
+.th-5{--safety:#12A150;--schools:#2F6BFF;--conv:#F26B0F;--potential:#D63A70;--cost:#E0A100;
+  --bg:#FFFFFF;--card:#FFFFFF;--cardline:transparent;--well:#F4F4F5;--line:rgba(17,18,20,.1);--ink:#111214;--ink2:#5D5F66;--ink3:#73757C;
+  --accent:#111214;--mark:#111214;--btn:#111214;--onbtn:#FFFFFF;--soft:#111214;--softink:#FFFFFF;--hi:#111214;--onhi:#FFFFFF;
+  --track:#EAEAEC;--tabon:#111214;--tabpill:#EAEAEC;--taboff:#8E9096;--tabline:rgba(0,0,0,.08);--chev:#111214}
+.th-5 [data-k=safety]{--mark:var(--safety)}
+.th-5 [data-k=schools]{--mark:var(--schools)}
+.th-5 [data-k=convenience]{--mark:var(--conv)}
+.th-5 [data-k=potential]{--mark:var(--potential)}
+.th-5 [data-k=cost]{--mark:var(--cost)}
+
+/* ── type: today's, and the approved scale ───────────── */
+.ty-old{--place:16px;--map:13px;--maph:30px;--fig:26px;--figl:13px;--figh:48px;--fpill:12px;--tag:10px;--name:27px;
+  --chip:13px;--title:28px;--loc:13px;--head:10.5px;--clabel:11.5px;--cfig:22px;--cname:12px;--row:14px;--rowl:13px;
+  --ring:62px;--ringtop:9.5px;--ringv:14px;--ringn:12px;--big:24px;--unit:12px;--foot:11.5px;
+  --rank:28px;--rankin:12px;--rankt:14px;--src:12px;--cta:15px;--ctah:44px;--w:700}
+.ty-new{--place:17px;--map:15px;--maph:34px;--fig:32px;--figl:14px;--figh:58px;--fpill:13px;--tag:12px;--name:32px;
+  --chip:15px;--title:32px;--loc:15px;--head:19px;--clabel:14px;--cfig:28px;--cname:15px;--row:16px;--rowl:15px;
+  --ring:78px;--ringtop:12px;--ringv:19px;--ringn:14px;--big:32px;--unit:15px;--foot:14px;
+  --rank:34px;--rankin:14px;--rankt:16px;--src:13px;--cta:17px;--ctah:50px;--w:800}
+
+/* ── phone, drawn at 1 pt = 1 px ─────────────────────── */
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg);color:var(--ink);overflow:hidden;position:relative;
+  box-shadow:0 3px 10px rgba(20,22,21,.08),0 18px 44px rgba(20,22,21,.2);display:flex;flex-direction:column;font-family:var(--ui)}
+.status{height:47px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 9px;font:600 16px var(--ui);color:var(--ink)}
+.status span:last-child{font-size:12px;letter-spacing:1px}
+.homebar{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;margin-left:-67px;background:var(--ink);opacity:.9}
+svg{display:block}
+
+/* feed */
+.hdr{flex:3 1 auto;display:flex;flex-direction:column;background:var(--band);padding-bottom:14px}
+.hdr .sp{flex:1}
+.prow{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 19px}
+.place{flex:0 1 auto;min-width:0;font:400 var(--place) var(--ui);color:var(--onband2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place b{font-weight:600;color:var(--ink)}
+.map{flex:none;height:var(--maph);padding:0 12px 0 10px;border-radius:17px;background:var(--soft);color:var(--softink);font:600 var(--map) var(--ui);display:flex;align-items:center;gap:5px}
+.figs{height:var(--figh);flex:none;display:flex;padding:0 19px;margin-top:8px}
+.figs div{flex:1 1 0;min-width:0;padding-left:12px;border-left:1px solid var(--line)}
+.figs div:first-child{padding-left:0;border-left:0;flex:1.25 1 0}
+.figs b{display:block;font:var(--w) var(--fig)/1.08 var(--ui);letter-spacing:-.5px;color:var(--ink)}
+.figs span{display:block;font:400 var(--figl)/1.3 var(--ui);color:var(--onband2);white-space:nowrap}
+.th-5 .figs{height:calc(var(--figh) + 9px)}
+.th-5 .figs div::before{content:"";display:block;width:24px;height:4px;border-radius:2px;margin-bottom:5px;background:var(--cost)}
+.th-5 .figs div:nth-child(2)::before{background:var(--schools)}
+.th-5 .figs div:nth-child(3)::before{background:var(--conv)}
+.stage{flex:none;height:537px;margin:0 11px;position:relative}
+.th-4 .stage{margin-top:12px}
+.fcard{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#20262A center/cover}
+.fcard .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,12,9,.28) 0,transparent 20%,transparent 58%,rgba(0,0,0,.72) 100%)}
+.fpill{position:absolute;top:12px;left:12px;height:calc(var(--fpill) + 18px);padding:0 11px 0 9px;border-radius:17px;background:rgba(14,13,11,.5);color:#fff;font:600 var(--fpill) var(--ui);display:flex;align-items:center;gap:5px}
+.fpill s{text-decoration:none;font-weight:400;opacity:.8;border-left:1px solid rgba(255,255,255,.4);padding-left:7px;margin-left:3px}
+.corner{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.disc{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;display:flex;align-items:center;justify-content:center}
+.info{position:absolute;left:22px;right:22px;bottom:26px;color:#fff}
+.tag{font:700 var(--tag) var(--ui);letter-spacing:1.2px;color:rgba(255,255,255,.86);margin-bottom:5px}
+.nm{display:flex;align-items:center;gap:9px;font:var(--w) var(--name)/1.1 var(--ui);letter-spacing:-.6px}
+.nm i{flex:none;width:28px;height:28px;border-radius:14px;background:var(--disc);color:var(--ondisc);display:flex;align-items:center;justify-content:center}
+.dashes{position:absolute;left:22px;right:22px;bottom:11px;display:flex;gap:3px}
+.dashes u{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.34)}
+.dashes u.on{background:var(--dash)}
+.gap{flex:1 1 0;min-height:12px}
+.tabs{height:83px;flex:none;border-top:1px solid var(--tabline);display:flex;padding:7px 8px 0;background:var(--bg)}
+.tabs div{flex:1;text-align:center;font:500 12px var(--ui);color:var(--taboff)}
+.tabs i{display:flex;width:44px;height:28px;border-radius:14px;margin:0 auto 4px;align-items:center;justify-content:center}
+.tabs .on{color:var(--tabon);font-weight:600}
+.tabs .on i{background:var(--tabpill)}
+
+/* explore pages */
+.hero{height:270px;flex:none;position:relative;background:#20262A center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,16,13,.3) 0,transparent 30%,transparent 62%,rgba(8,16,13,.62) 100%)}
+.hero .status{position:relative;z-index:1;color:#fff}
+.hero .top{position:absolute;z-index:1;top:52px;left:12px;right:12px;display:flex;gap:6px}
+.hero .top .sp{flex:1}
+.chips{position:absolute;z-index:1;left:12px;right:0;bottom:12px;display:flex;gap:6px;overflow:hidden}
+.chip{flex:none;height:calc(var(--chip) + 17px);padding:0 12px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font:600 var(--chip) var(--ui);display:flex;align-items:center;gap:6px}
+.chip s{text-decoration:none;font-weight:400;opacity:.75}
+.chip.on{background:var(--chipon);border-color:transparent;color:var(--onchip)}
+.body{flex:1;padding:0 18px;overflow:hidden}
+.trow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 0 14px}
+.th-4 .trow{background:var(--band);margin:0 -18px 14px;padding:18px 18px 16px}
+.trow b{font:var(--w) var(--title)/1.1 var(--ui);letter-spacing:-.5px;color:var(--ink)}
+.trow span{font:400 var(--loc) var(--ui);color:var(--onband2);white-space:nowrap}
+.tile{background:var(--card);border:1px solid var(--cardline);border-radius:20px;padding:12px 12px 13px;margin-bottom:10px}
+.flat .tile{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 18px;margin:0;background:none}
+.th-4 .trow + .tile{border-top:0;padding-top:4px}
+.th-3 .tile{padding:14px 14px 16px}
+.hd{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:var(--chev)}
+.hd b{flex:1}
+.hd .ti{display:none}
+.th-5 .hd .ti{display:flex;flex:none;width:28px;height:28px;border-radius:9px;background:var(--mark);color:#fff;align-items:center;justify-content:center}
+.ty-old .hd b{font:600 10.5px var(--ui);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink2)}
+.ty-new .hd b{font:700 var(--head) var(--ui);letter-spacing:-.2px;color:var(--ink)}
+.ty-new .hd{margin-bottom:10px}
+.cells{display:flex;gap:10px}
+.cells div{flex:1;min-width:0}
+.cl{font:400 var(--clabel) var(--ui);color:var(--ink2)}
+.cf{font:var(--w) var(--cfig)/1.2 var(--ui);letter-spacing:-.4px;color:var(--ink)}
+.cn{font:400 var(--cname)/1.3 var(--ui);color:var(--ink)}
+.row{display:flex;align-items:baseline;gap:8px;padding-top:7px;font:400 var(--row)/1.35 var(--ui);color:var(--ink)}
+.ty-new .row{padding-top:10px}
+.row .l{flex:none;width:84px;font-size:var(--rowl);color:var(--ink2)}
+.ty-new .row .l{width:90px}
+.row .m{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{flex:none;font-weight:700;white-space:nowrap}
+.bar{height:4px;border-radius:2px;background:var(--track);margin-top:4px;overflow:hidden}
+.ty-new .bar{height:6px;border-radius:3px;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--markbg)}
+.th-5 .bar i{background:var(--mark)}
+.rings{display:flex;gap:6px}
+.rings div{flex:1;min-width:0;text-align:center}
+.ring{width:var(--ring);height:var(--ring);border-radius:50%;margin:0 auto 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--ringc) var(--p),var(--track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--stroke)),#000 calc(100% - var(--stroke) + .5px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--stroke)),#000 calc(100% - var(--stroke) + .5px))}
+.th-3 .ring::before{background:conic-gradient(#FFB23E,#FF6B4A calc(var(--p) * .55),#F2457E var(--p),var(--track) 0)}
+.th-3l .ring::before{background:conic-gradient(#FFA51F,#FF5E45 calc(var(--p) * .55),#EC3A78 var(--p),var(--track) 0)}
+.th-5 .ring::before{background:conic-gradient(var(--mark) var(--p),var(--track) 0)}
+.ty-old .ring{--stroke:7px}
+.ty-new .ring{--stroke:9px}
+.ring s{text-decoration:none;font:400 var(--ringtop)/1.1 var(--ui);color:var(--ink2)}
+.ring b{font:700 var(--ringv)/1.1 var(--ui);color:var(--ink)}
+.rn{font:400 var(--ringn)/1.3 var(--ui);color:var(--ink)}
+
+/* city */
+.cta{height:var(--ctah);border-radius:25px;background:var(--btnbg);color:var(--onbtn);font:600 var(--cta) var(--ui);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ranks{display:flex;gap:8px;margin:0 -18px 12px 0;overflow:hidden}
+.rank{flex:none;width:148px;background:var(--card);border:1px solid var(--cardline);border-radius:18px;padding:12px}
+.ty-new .rank{width:172px;padding:14px}
+.flat .rank,.th-3 .rank{background:var(--well);border:0}
+.rank .n{display:flex;align-items:baseline;gap:7px;margin-bottom:5px}
+.rank .n b{font:var(--w) var(--rank)/1 var(--ui);letter-spacing:-.5px;color:var(--onhi);background:var(--hi);border-radius:9px}
+.flat .rank .n b{padding:3px 8px 4px}
+.th-3 .rank .n b,.th-3l .rank .n b{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0}
+.th-5 .rank[data-k] .n b{background:var(--mark)}
+.rank .n span{font:400 var(--rankin) var(--ui);color:var(--ink2);white-space:nowrap}
+.rank p{font:600 var(--rankt)/1.3 var(--ui);color:var(--ink);margin:0}
+.rank u{display:block;text-decoration:none;font:400 var(--src)/1.4 var(--ui);color:var(--ink3);margin-top:3px}
+.pips{flex:none;display:flex;gap:2px;align-self:center}
+.pips i{width:9px;height:5px;border-radius:2px;background:var(--track)}
+.ty-new .pips{gap:3px}
+.ty-new .pips i{width:13px;height:7px;border-radius:3px}
+.pips i.on{background:var(--ink)}
+.srow{display:flex;align-items:baseline;gap:8px;padding-top:7px;font:400 var(--row)/1.35 var(--ui);color:var(--ink)}
+.ty-new .srow{padding-top:10px}
+.srow .m{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.srow .r{font-weight:700;white-space:nowrap}
+.ty-new .srow .r{max-width:128px;text-align:right;white-space:normal;line-height:1.25}
+.wells{display:flex;gap:8px}
+.wells>div{flex:1;min-width:0;background:var(--well);border-radius:12px;padding:9px 10px 10px}
+@media (max-width:440px){ body{padding:20px 0 80px} .wrap{padding:0 14px} .phones{gap:26px 0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>颜色：五个方向</h1>
+  <p>字号按上一版第三节做，标题字体先不换，这两件已经定了。这一页只看颜色，而且不再守着绿色。</p>
+  <p>五个方向都是从 Percho 自己身上找的：<b>桃子州</b>、<b>屋顶上的那只鸟</b>、<b>傍晚的光</b>、<b>门廊的灯</b>、<b>看一个地方的五件事</b>。每个方向先看图标会变成什么样、用哪几个颜色，再看三屏：Feed、社区页、城市页。所有图都已经用了改后的字号。</p>
+  <div class="box"><p><b>建议用手机打开。</b>图里的手机按真实大小画。</p></div>
+
+  <section>
+    <h3>现在（对照）</h3>
+    <div class="phones" id="now"></div>
+  </section>
+
+  <div id="dirs"></div>
+
+  <section>
+    <h2>没画的一个想法</h2>
+    <p><b>每个社区用自己影片里的颜色。</b>我试了：从 6 部影片里取最鲜艳的颜色，4 部取出来都是天空的蓝，另外 2 部是灰绿。郊区的航拍画面都是蓝天和绿树，分不开，所以没有画。</p>
+  </section>
+
+  <section>
+    <h2>我的建议</h2>
+    <p id="rec"></p>
+  </section>
+
+  <section>
+    <h2>要你回复的</h2>
+    <div class="box"><p>选一个方向：<b>1 桃子、2 翠鸟、3 晚霞、4 门廊灯、5 五色</b>。也可以说"1 的颜色，但是要 5 的那种分色"这样的组合，或者哪个方向里哪一处不喜欢。</p></div>
+    <p style="margin-top:14px">定了之后，字号和颜色一起做，先出一个 TestFlight 版给你在手机上看。</p>
+  </section>
+</div>
+
+<script>
+const still = (uid, t) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=${t}s&height=1100`;
+const WINDWARD = 'ddffd15040c57e3ef063ff45604e4605';
+const SUWANEE = '324ac35659ec5a6e0a5218620575a57a';
+
+const I = {
+  pin: (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg>`,
+  pinFill: (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7.5-6.6 7.5-12.3a7.5 7.5 0 0 0-15 0C4.5 15.4 12 22 12 22zm0-9.4a2.8 2.8 0 1 1 0-5.600 2.800 2.800 0 0 1 0 5.600z"/></svg>`,
+  sound: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5v5M19.5 7.5v9"/></svg>`,
+  heart: (s = 19) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/></svg>`,
+  send: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.5 3.5 3.5 10l7 2.5 2.5 7z"/></svg>`,
+  back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`,
+  chev: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`,
+  play: `<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor" stroke="none"/></svg>`,
+  search: `<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`,
+  sliders: `<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8.5h9M19 8.5h1M4 15.5h1M11 15.5h9"/><circle cx="16" cy="8.5" r="2.5"/><circle cx="8" cy="15.5" r="2.5"/></svg>`,
+};
+/* The five things a place is read by, as a 16 px glyph on its colour (direction 5 only). */
+const TOPIC = {
+  safety: '<path d="M12 3l7 3v5.5c0 4.500-3 7.700-7 9.500-4-1.800-7-5-7-9.500V6z"/>',
+  schools: '<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11.500V16c0 1 2.200 2.500 5 2.500s5-1.500 5-2.500v-4.500"/>',
+  convenience: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  potential: '<path d="M4 17l5.500-5.500 3.500 3.500L20 8"/><path d="M15 8h5v5"/>',
+  cost: '<path d="M12 3v18"/><path d="M16.500 7.500c-.800-1.300-2.400-2-4.500-2-2.500 0-4.200 1.200-4.200 3.100 0 4.400 9.200 1.900 9.200 6.500 0 2-1.900 3.300-4.800 3.300-2.400 0-4.200-.900-5-2.400"/>',
+};
+const topic = (k) => `<i class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${TOPIC[k]}</svg></i>`;
+const status = '<div class="status"><span>9:41</span><span>●●● ▮</span></div>';
+const discs = `<div class="disc">${I.sound}</div><div class="disc">${I.heart()}</div><div class="disc">${I.send}</div>`;
+const head = (t, k) => `<div class="hd">${topic(k)}<b>${t}</b>${I.chev(13)}</div>`;
+
+function feed(cls) {
+  return `<div class="phone ${cls}"><div class="hdr">${status}<div class="sp"></div>
+    <div class="prow"><div class="place"><b>Alpharetta, GA</b> · Fulton County</div><div class="map">${I.pin(15)}Map</div></div>
+    <div class="figs"><div><b>$910K</b><span>est. home value</span></div><div><b>A+</b><span>school grade</span></div><div><b>3 min</b><span>to GA-400</span></div></div></div>
+    <div class="stage"><div class="fcard" style="background-image:url('${still(WINDWARD, 1)}')"><div class="scrim"></div>
+      <div class="fpill">${I.pinFill(13)}Windward Clubhouse<s>0 mi</s></div><div class="corner">${discs}</div>
+      <div class="info"><div class="tag">COMMUNITY</div><div class="nm">Windward<i>${I.chev(13)}</i></div></div>
+      <div class="dashes">${Array.from({ length: 16 }, (_, i) => `<u class="${i < 3 ? 'on' : ''}"></u>`).join('')}</div></div></div>
+    <div class="gap"></div>
+    <div class="tabs"><div class="on"><i>${I.play}</i>Feed</div><div><i>${I.search}</i>Search</div><div><i>${I.heart(25)}</i>Saved</div><div><i>${I.sliders}</i>You</div></div>
+    <div class="homebar"></div></div>`;
+}
+
+const hero = (img, chips, on) => `<div class="hero" style="background-image:url('${img}')">${status}
+  <div class="top"><div class="disc">${I.back}</div><div class="sp"></div>${discs}</div>
+  <div class="chips">${chips.map(([n, c], i) => `<div class="chip ${i === on ? 'on' : ''}">${n}<s>${c}</s></div>`).join('')}</div></div>`;
+const ring = (p, v, n) => `<div><div class="ring" style="--p:${p}%"><s>Top</s><b>${v}</b></div><div class="rn">${n}</div></div>`;
+const row = (l, m, r, bar) => `<div class="row"><span class="l">${l}</span><span class="m">${m}</span><span class="r">${r}</span></div>${bar ? `<div class="bar"><i style="width:${bar}%"></i></div>` : ''}`;
+
+function community(cls) {
+  return `<div class="phone ${cls}">${hero(still(WINDWARD, 20), [['Amenities', 5], ['Water', 1], ['Fitness', 1], ['Shopping', 2], ['Parks', 2]], 1)}
+    <div class="body"><div class="trow"><b>Windward</b><span>Alpharetta, GA</span></div>
+    <div class="tile" data-k="safety">${head('Safety', 'safety')}
+      <div class="cells"><div><div class="cl">Hospital</div><div class="cf">4.2 mi</div><div class="cn">Emory Johns Creek Hospital</div></div>
+      <div><div class="cl">Fire station</div><div class="cf">0.4 mi</div><div class="cn">Alpharetta Fire Station 82</div></div></div>
+      ${row('Flood zone', 'Minimal flood hazard', 'Zone X')}</div>
+    <div class="tile" data-k="schools">${head('Schools', 'schools')}<div class="rings">${ring(99, '1%', 'Elementary · two serve it')}${ring(98, '2%', 'Webb Bridge Middle School')}${ring(93, '7%', 'Alpharetta HS')}</div></div>
+    <div class="tile" data-k="convenience">${head('Convenience', 'convenience')}${row('Highway', 'GA-400', '3 min')}${row('Errands', "Trader Joe's", '1.4 mi', 74)}${row('Food & drink', 'Windward Tavern', '1.9 mi', 100)}${row('Outdoors', 'Lake Windward Drive', '0.9 mi', 47)}</div>
+    </div></div>`;
+}
+
+const pips = (n) => `<span class="pips">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const srow = (l, n, r) => `<div class="srow"><span class="m">${l}</span>${pips(n)}<span class="r">${r}</span></div>`;
+const rank = (n, where, t, src, k) => `<div class="rank"${k ? ` data-k="${k}"` : ''}><div class="n"><b>${n}</b><span>${where}</span></div><p>${t}</p><u>${src} ↗</u></div>`;
+
+function city(cls) {
+  return `<div class="phone ${cls}">${hero(still(SUWANEE, 6), [['Overview', 4], ['Schools', 5], ['Homes', 4], ['Commute', 3], ['Life', 7]], 0)}
+    <div class="body"><div class="trow"><b>Suwanee</b><span>Gwinnett County, GA</span></div>
+    <div class="cta">Communities ›</div>
+    <div class="ranks">${rank('#1', 'in Georgia', 'Best Places to Live for Families', 'Fortune · 2024')}${rank('#6', 'in Georgia', 'North Gwinnett Middle School', 'U.S. News · 2027', 'schools')}${rank('#9', 'in Georgia', 'Lambert High School', 'U.S. News · 2026–27', 'schools')}</div>
+    <div class="tile" data-k="safety">${head('Safety', 'safety')}${srow('Violent crime', 1, "Well below Georgia's rate")}${srow('Natural hazards, overall', 2, 'Low')}${srow('Flood', 3, 'Moderate')}${srow('Tornado', 3, 'Moderate')}${srow('Hail', 3, 'Moderate')}</div>
+    <div class="tile" data-k="schools">${head('Schools', 'schools')}<div class="wells"><div><div class="cl">Elementary</div><div class="cf">#11</div><div class="cn">Level Creek Elementary</div></div><div><div class="cl">Middle</div><div class="cf">#6</div><div class="cn">North Gwinnett Middle</div></div><div><div class="cl">High</div><div class="cf">#9</div><div class="cn">Lambert High</div></div></div></div>
+    </div></div>`;
+}
+
+/* The app icon (`scripts/app-icon/icon.svg`), recoloured. `bg` may be two stops, top to bottom. */
+function icon(bg, roof, bird, eye) {
+  const id = `g${Math.random().toString(36).slice(2, 8)}`;
+  const fill = Array.isArray(bg)
+    ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${bg.map((c, i) => `<stop offset="${i / (bg.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="1024" height="1024" fill="url(#${id})"/>`
+    : `<rect width="1024" height="1024" fill="${bg}"/>`;
+  return `<svg viewBox="0 0 1024 1024" width="92" height="92">${fill}
+    <polyline points="150,830 512,550 874,830" fill="none" stroke="${roof}" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(534 536) scale(1.3)"><path d="M222 -206 L156 -232 C140 -268 98 -288 58 -280 C6 -270 -52 -232 -104 -168 L-286 -44 L-262 -8 L-96 -66 C-60 -18 4 0 62 -10 C128 -22 170 -82 170 -150 C170 -168 164 -182 156 -188 Z" fill="${bird}"/><circle cx="108" cy="-226" r="13" fill="${eye}"/></g></svg>`;
+}
+
+const shot = (html) => `<div class="shot"><div class="fit">${html}</div></div>`;
+const three = (cls) => `${shot(feed(cls))}${shot(community(cls))}${shot(city(cls))}`;
+
+document.getElementById('now').innerHTML = three('th-now ty-old');
+
+const DIRS = [
+  { n: 1, name: '桃子', cls: 'th-1 ty-new flat',
+    icon: icon('#FF8A65', '#FFF7F2', '#1F5A3A', '#FF8A65'),
+    sw: ['#FF8A65', '#22A45D', '#1A1614', '#FFF0E8', '#FFFFFF'],
+    from: 'Georgia 是桃子州，Atlanta 满街都叫 Peachtree。桃子的颜色，加一片叶子的绿。',
+    see: '按钮、Map、影片上选中的标签和小圆点是桃子色；学校排名的圆环是叶子绿；底是纯白，字是黑的。',
+    good: '暖，亲切，一看就是"家"。影片里多是蓝天绿树，暖色放在旁边最跳。',
+    bad: '离 Airbnb 的珊瑚红、Homes.com 的橙不算远。以后出了 Georgia，"桃子"的说法就只剩一个暖色。' },
+  { n: 2, name: '翠鸟', cls: 'th-2 ty-new flat',
+    icon: icon('#007C89', '#FFFFFF', '#FF9A3D', '#00424A'),
+    sw: ['#007C89', '#FF9A3D', '#0E1B1E', '#E6F5F6', '#FFFFFF'],
+    from: 'Percho 的图标是一只落在屋顶上的鸟。翠鸟：蓝绿的背，橙色的胸。',
+    see: '按钮、Map、图表是蓝绿色；排名、影片上选中的标签和小圆点是橙色。图标里的鸟不用换，只是底从墨绿变成蓝绿。',
+    good: '离现在最近，改起来最顺；蓝绿配橙，六家房产 app 里没人用。',
+    bad: '蓝绿和影片里的蓝天绿树是同一类颜色，界面不如暖色显眼。' },
+  { n: 3, name: '晚霞', cls: 'th-3 ty-new',
+    icon: icon(['#F2457E', '#FF6B4A', '#FFB23E'], '#0B1220', '#0B1220', '#FF8A5C'),
+    sw: ['linear-gradient(90deg,#FFB23E,#FF6B4A 55%,#F2457E)', '#0B1220', '#141C2E', '#F4F6FA'],
+    from: '社区影片最好看的，是傍晚那一刻的光。深蓝的天，一道从金黄到玫红的晚霞。',
+    see: '整个 app 是傍晚天空的深蓝；按钮、Map、圆环、排名的数字是那道晚霞。图标是晚霞里屋顶和鸟的剪影。',
+    good: '最像在看电影，五个里最出彩；影片在深色里最亮。',
+    bad: '深色界面，白天在户外不如白底清楚；每张图表都要重调；渐变只能给很少几样东西，用多了就俗。金黄到玫红的渐变，有人会想到 Instagram。',
+    also: { t: '同一个方向的白天版：', p: '晚霞不变，底换成白的，字是傍晚天空的深蓝。深色看不清的问题没有了，代价是没有上面那一版像电影。', cls: 'th-3l ty-new flat' } },
+  { n: 4, name: '门廊灯', cls: 'th-4 ty-new flat',
+    icon: icon('#FFD23F', '#141414', '#141414', '#FFD23F'),
+    sw: ['#FFD23F', '#141414', '#FFF6D6', '#FFFFFF'],
+    from: '家里门廊的灯亮着。一整块暖黄，上面是黑字。',
+    see: 'Feed 上面那两行、每一页的名字，都放在一整块黄色上；按钮、圆环、条是黑的；Map 是黑底黄字。',
+    good: '一眼认得出，房产 app 里没有第二家；黄底黑字是最清楚的搭配。',
+    bad: '黄色面积大，很挑人，有人会觉得像工具类或外卖 app；紧挨着影片的一大块黄会抢影片。' },
+  { n: 5, name: '五色', cls: 'th-5 ty-new flat',
+    icon: icon('#111214', '#FFFFFF', '#F0A94B', '#111214'),
+    sw: ['#12A150', '#2F6BFF', '#F26B0F', '#D63A70', '#E0A100', '#111214'],
+    from: 'Percho 看一个地方，看的是五件事：Safety、Schools、Convenience、Potential、Cost。一件事一个颜色。',
+    see: '界面本身是黑白的。每一块前面有一个带颜色的小图标，这一块里的圆环和条都用这个颜色；Feed 上面三个数字头上各有一小段颜色；排名的小块按它讲的是哪件事上色。',
+    good: '颜色有用：看到蓝色就知道在讲学校。以后问偏好的卡片、搜索地图的图层都能用同一套。',
+    bad: '没有单一的品牌色，图标要另想（图里先放的黑底）。Compare 页现在用颜色区分地方，和这套冲突，要改。用不好会花。' },
+];
+
+document.getElementById('dirs').innerHTML = DIRS.map((d) => `<section>
+  <div class="dir"><div class="ic">${d.icon}</div><div class="tx"><h3>${d.n} · ${d.name}</h3>
+    <div class="from">${d.from}</div><div class="sw">${d.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</div></div></div>
+  <div class="facts"><div><b>手机上看到的：</b>${d.see}</div><div><b>好处：</b>${d.good}</div><div><b>代价：</b>${d.bad}</div></div>
+  <div class="phones">${three(d.cls)}</div>
+  ${d.also ? `<p style="margin-top:34px"><b>${d.also.t}</b>${d.also.p}</p><div class="phones">${three(d.also.cls)}</div>` : ''}</section>`).join('');
+
+document.getElementById('rec').innerHTML = '我推荐 <b>3 晚霞的白天版</b>。三个理由：它讲的就是 Percho 做的事，社区的影片，图标直接是晚霞里的屋顶和鸟；影片里多是蓝天绿树，暖色放在旁边最显眼；白底黑蓝字，数字读起来和现在一样清楚。要担心的是金黄到玫红的渐变会让人想到 Instagram。如果你在意这一点，第二选择是 <b>1 桃子</b>：同样是暖色，只有一个颜色，更稳。';
+
+/* A phone narrower than the drawing gets it scaled to fit. */
+function fit() {
+  const s = Math.min(1, (document.documentElement.clientWidth - 28) / 390);
+  for (const el of document.querySelectorAll('.shot')) {
+    el.style.width = `${390 * s}px`;
+    el.querySelector('.fit').style.zoom = s;
+  }
+}
+fit();
+addEventListener('resize', fit);
+</script>
+</body>
+</html>
