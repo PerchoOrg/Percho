@@ -11,7 +11,7 @@ const inputCls =
 
 const labelCls = 'block text-sm text-ink2';
 
-export function WaitlistForm({ presetEmail }: { presetEmail?: string }) {
+export function WaitlistForm({ presetEmail, source }: { presetEmail?: string; source?: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState(presetEmail ?? '');
   const [phone, setPhone] = useState('');
@@ -54,6 +54,7 @@ export function WaitlistForm({ presetEmail }: { presetEmail?: string }) {
           brokerage: brokerage.trim(),
           license_number: licenseNumber.trim() || undefined,
           mls_association: mls,
+          source,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -77,9 +78,7 @@ export function WaitlistForm({ presetEmail }: { presetEmail?: string }) {
       >
         <CheckCircle2 className="h-12 w-12 text-green-600" aria-hidden="true" />
         <p className="text-lg text-ink">Thanks — we'll be in touch this week.</p>
-        <p className="text-sm text-ink2">
-          Keep an eye on your inbox for a dashboard invite (usually 1–2 business days).
-        </p>
+        <p className="text-sm text-ink2">We'll call or text the number you gave us.</p>
       </div>
     );
   }
@@ -161,7 +160,7 @@ export function WaitlistForm({ presetEmail }: { presetEmail?: string }) {
           value={licenseNumber}
           onChange={(e) => setLicenseNumber(e.target.value)}
           disabled={disabled}
-          placeholder="GA license # (helps us verify faster)"
+          placeholder="GA license #"
           className={inputCls}
         />
       </label>

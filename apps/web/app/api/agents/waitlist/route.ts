@@ -4,7 +4,8 @@
  * Backs the /agents landing page (KW Atlanta meetup, 2026-07). Anonymously
  * callable. Zod-validates, rate-limits by IP (in-memory Map, 10/min), inserts
  * into `agent_waitlist_signups` via the service-role client. Returns 409 on
- * duplicate email.
+ * duplicate email. `source` is the page's `?src=` — the meeting a QR code
+ * was printed for (phase491).
  */
 
 import { createServiceClient } from '@/lib/supabase/server';
@@ -25,6 +26,12 @@ const WaitlistCreate = z.object({
     .optional()
     .transform((v) => (v && v.length > 0 ? v : undefined)),
   mls_association: z.enum(['FMLS', 'GAMLS', 'Both', 'Other']),
+  source: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9-]{1,40}$/)
+    .optional()
+    .catch(undefined),
 });
 
 // In-memory rate limiter: 10 submissions / 60s per IP. MVP only — resets
@@ -84,6 +91,7 @@ export async function POST(req: Request) {
     brokerage: parsed.data.brokerage,
     license_number: parsed.data.license_number ?? null,
     mls_association: parsed.data.mls_association,
+    source: parsed.data.source ?? 'agents-page',
     user_agent: userAgent,
     ip_address: ip,
   });
