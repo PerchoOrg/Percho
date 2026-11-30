@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-11-29
+- **A Spotlight names its agent.** On a neighbourhood film an agent made, the button under the heart now reads "Ask" and the agent's first name instead of "Contact agent". Tapping it still offers a call or an email. Arrives with the next app update.
 - **Simpler reviews.** Writing a review now asks for one overall rating and your own words — nothing else. Reviews show the same way.
 - **You may also like.** On every neighbourhood's page, just above its links, three other neighbourhoods like it — similar price, similar feel, not far away. Tap one to open it, or "Show others" for three more. Arrives with the next app update.
 - **The first film's sound should start cleanly.** The first film in the feed, or in a place's own list, could stutter for its first seconds because the next film began downloading at the same moment. The next one now waits until the first is under way. Arrives with the next app update.

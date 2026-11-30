@@ -104,6 +104,11 @@
  * (「换个形状」). It is a white tag with rounded corners now — white is what
  * the card's buttons that GO somewhere are made of — with the photo and
  * "Contact agent".
+ *
+ * phase481: the name is back, inside the verb — "Ask Qiaoxuan" (first name
+ * only, so the place pill keeps its room). Owner wanted the agent named for
+ * promotion but not like a listing-site ad; he picked "A" off
+ * `/demos/spotlight-name-v1`. The brokerage stays in the sheet's title.
  */
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { redline } from "../../theme/tokens";
@@ -266,7 +271,7 @@ export function CardCorner({
 					</View>
 				)}
 				<Text style={styles.agentLabel} numberOfLines={1}>
-					Contact agent
+					Ask {agent.name.trim().split(/\s+/)[0]}
 				</Text>
 			</Pressable>
 		)}

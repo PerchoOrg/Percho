@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-30 03:05 UTC — phase481: the Spotlight tag says "Ask <first name>"
+
+**Objective**: owner picked "A" off `/demos/spotlight-name-v1` (phase480): the agent named on the card, not like a listing-site ad.
+**Actions**: `apps/mobile/components/cards/CardCorner.tsx` — the white tag under the heart reads `Ask {first word of agent.name}` instead of "Contact agent"; photo, shape, position and the contact sheet unchanged. Header note added. RELEASE.md bullet.
+**Decisions**: first name only, so the place pill in the other corner keeps its room; the brokerage stays in the sheet's title. JS-only, so Metro shows it on the dev client; the store build (1.1.2 (25), in review) still says "Contact agent".
+**Issues**: `biome check` on this file already reported a formatter diff on main (the phase442 `View` nesting is under-indented) — left alone, this change adds nothing to it. `tsc --noEmit` in `apps/mobile` clean.
+**Next steps**: his eye on the tag on the phone.
+
 ## 2026-11-30 02:45 UTC — phase480: demo — four ways to put the agent's name on a Spotlight card
 
 **Objective**: owner: 「feed view "contact agent" - need to show agent name here for promotion purpose」, then 「给我一写demo看看 要有名字 但是不要太像传统卖房网站的广告」.
