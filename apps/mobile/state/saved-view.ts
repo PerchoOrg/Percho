@@ -6,20 +6,20 @@
  *   · grid  — photographs, two across, the default (phase404.25)
  *   · list  — one compact row a save, with what its page found
  *   · towns — a shelf per city (phase272), labelled "City"
- *   · map   — where the saves are, with a rail of them underneath
+ *
+ * A fourth, map, moved to the Search tab's map in phase502.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const SAVED_VIEWS = ["grid", "list", "towns", "map"] as const;
+export const SAVED_VIEWS = ["grid", "list", "towns"] as const;
 export type SavedView = (typeof SAVED_VIEWS)[number];
 
 export const SAVED_VIEW_LABEL: Record<SavedView, string> = {
 	towns: "City",
 	grid: "Grid",
 	list: "List",
-	map: "Map",
 };
 
 interface SavedViewState {
@@ -39,6 +39,12 @@ export const useSavedViewStore = create<SavedViewState>()(
 			name: "percho-v3:saved-view:v2",
 			storage: createJSONStorage(() => AsyncStorage),
 			partialize: (s) => ({ view: s.view }),
+			// A phone left on the Map view (removed in phase502) opens on Grid.
+			merge: (kept, current) => {
+				const view = (kept as { view?: unknown } | undefined)?.view;
+				const known = SAVED_VIEWS.find((v) => v === view);
+				return known ? { ...current, view: known } : current;
+			},
 		},
 	),
 );

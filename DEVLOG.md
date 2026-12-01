@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 08:40 UTC — phase502: the Saved tab's Map view moves onto the Search map
+
+**Objective**: owner: 「突然发现 saved里的map view其实可以移到search tab里 可以一边看地图 一边在下面看到preview 再点开 现在就搬过去」.
+**Actions**: Saved loses its fourth view (Grid / List / City remain; `state/saved-view.ts` sends a phone left on Map to Grid through the store's `merge`). Search gains a "Saved · N" button under the search box, shown only to a signed-in buyer with saves and hidden while the box is in use. On: the browse marks (community dots, home chips, their hit squares) and county taps go, each save gets a photo mark, the map frames them all, and a rail of their cards sits along the foot of the map. Swiping the rail moves the map; a mark tap brings its card up; the card opens the page (a city with no page is flown to). `components/saved/SavedMap.tsx` → `SavedOnMap.tsx` (`SavedMark`, `SavedRail`, no map of its own). The entries a save resolves to moved out of `saved.tsx` into `hooks/use-saved-entries.ts`, used by both tabs; each passes the pool and county data it already holds, so Search fetches nothing more.
+**Decisions**: a layer the buyer turns on, not always on — a permanent rail would cover the map's foot for everyone with a save, which is what he rejected three times in September. The saves REPLACE the browse marks while it is on: a saved community would otherwise wear two marks, and `claimTap` would open the browse one straight through the preview he asked for. A mark tap is resolved by `pickSavedAt` against `getMapBoundaries()` rather than `region`, because the framing flight leaves `region` at what was asked, not what iOS delivered. Compare/Remove picking, which the old Map view had, is not carried over — Grid, List and City still have it.
+**Issues**: not seen on a device — typecheck, lint on the touched files and the 1106 tests pass, nothing more. Unknown until he looks: whether the rail clears the tab bar at `bottom: 16`, whether the button at `top + 62` sits well under the box, and whether mark taps land (the 46 pt offset on the community marks is still unexplained; these marks are square and centre-anchored, so it may not apply).
+**Next steps**: his look on the phone (JS only — Metro, or an OTA on his word).
+
 ## 2026-12-01 09:20 UTC — phase501.4: the KW pitch film, third cut — Suwanee leads into its page, the recognition screen, St. Ives, then Vivian's portrait
 
 **Objective**: owner: 「这个结构做的非常好了」, five changes — drop the second Windward block (the heart), give Suwanee's film ten seconds and go into its page and an opened link from there, show the recognised-community screen after the photos are picked and then the St. Ives result, then Vivian's live portrait on its own, then end.

@@ -36,21 +36,21 @@ import {
  *     "gone" signal and renders as such, at the foot.
  *
  * ── Views, as of phase386 ───────────────────────────────────────────────────
- * Owner: "saved 重新设计一下 支持多种视图". The shelves above are one of four
+ * Owner: "saved 重新设计一下 支持多种视图". The shelves above are one of three
  * ways to lay the same shortlist out, switched under the title and remembered
- * (`state/saved-view.ts`): Towns (the shelves), Grid (photographs), List
- * (compact rows) and Map (`components/saved/`). The three new ones are flat —
- * a saved area is a tile of its own there — and each tile carries a line of
- * what its page found. Filter and Select work the same in all four.
+ * (`state/saved-view.ts`): Towns (the shelves), Grid (photographs) and List
+ * (compact rows). The two new ones are flat — a saved area is a tile of its
+ * own there — and each tile carries a line of what its page found. Filter and
+ * Select work the same in all three. The fourth, Map, moved to the Search
+ * tab's own map in phase502 (`components/saved/SavedOnMap.tsx`).
  *
  * Rows come from `state/saved-rows.ts` (phase465): what each save resolved to
  * is kept on the device and fetched as soon as the saved list is known, so the
  * tab opens drawn; a kept row is fetched again each launch.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
-import type { Area } from "@percho/shared/lenses";
 import { router } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
@@ -62,7 +62,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import { SavedMap } from "../../components/saved/SavedMap";
 import {
 	KindTag,
 	SavedGrid,
@@ -70,12 +69,14 @@ import {
 } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
-import { areasByKey } from "../../lib/areas/areas-dto";
+import {
+	useSavedEntries,
+	useShownSavedItems,
+} from "../../hooks/use-saved-entries";
 import {
 	AREA_COMPARE_MAX,
 	AREA_COMPARE_MIN,
 } from "../../lib/areas/compare-areas";
-import { countyKeyForPoint } from "../../lib/areas/locate";
 import {
 	CITY_COMPARE_MAX,
 	CITY_COMPARE_MIN,
@@ -83,7 +84,7 @@ import {
 } from "../../lib/city/compare-visuals";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
-import { areaUnitId, glanceFact } from "../../lib/saved/rows";
+import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type SavedTile,
 	type Shelf,
@@ -98,7 +99,6 @@ import { useFunnelStore } from "../../state/funnel";
 import { useSavedStore } from "../../state/saved";
 import {
 	type SavedRow,
-	keepArea,
 	loadSavedRow,
 	refreshSavedRows,
 	useSavedRowsStore,
@@ -142,15 +142,7 @@ const BOUNDS = {
 
 export default function SavedTab() {
 	const insets = useSafeAreaInsets();
-	const allItems = useSavedStore((s) => s.items);
-	// The communities-only build (`lib/listings-in-app.ts`) shows no homes. A
-	// home saved by an earlier build stays on the account; it is only not
-	// shown, so it comes back with the build that shows homes again.
-	const items = useMemo(
-		() =>
-			LISTINGS_IN_APP ? allItems : allItems.filter((i) => i.kind !== "listing"),
-		[allItems],
-	);
+	const items = useShownSavedItems();
 	const hydrated = useSavedStore((s) => s.hydrated);
 	const toggle = useSavedStore((s) => s.toggle);
 	const signedIn = useAuthStore((s) => s.session !== null);
@@ -168,7 +160,6 @@ export default function SavedTab() {
 
 	// What each save resolved to, kept across launches (`state/saved-rows.ts`).
 	const rows = useSavedRowsStore((s) => s.rows);
-	const keptAreas = useSavedRowsStore((s) => s.areas);
 	const [filter, setFilter] = useState<Filter>("all");
 	const view = useSavedViewStore((s) => s.view);
 	const setView = useSavedViewStore((s) => s.setView);
@@ -176,97 +167,13 @@ export default function SavedTab() {
 	const [selecting, setSelecting] = useState(false);
 	const [picked, setPicked] = useState<string[]>([]);
 
-	// Lens metrics for the saved AREAS. A saved area is a city; the numbers are
-	// per county, so each city is placed by its centroid — see `locate.ts` for
-	// what that resolution is and is not good enough for.
+	// Lens metrics for the saved AREAS come per county — see the hook.
 	const { areas: areaData } = useAreas();
-	const metricsByCounty = useMemo(
-		() => areasByKey(areaData.areas),
-		[areaData.areas],
-	);
-	const countyOf = useCallback(
-		(unitId: string): Area | undefined => {
-			const unit = pool.geoUnits.find((u) => u.id === unitId);
-			if (!unit) return undefined;
-			const key = countyKeyForPoint(
-				unit.centroid.lat,
-				unit.centroid.lng,
-				areaData.shapes,
-			);
-			return key ? metricsByCounty.get(key) : undefined;
-		},
-		[pool.geoUnits, areaData.shapes, metricsByCounty],
-	);
-
-	/**
-	 * "Suwanee, GA · Gwinnett County" — the line above the city's feed card
-	 * (phase404.24, owner: 「和卡保持一致 不要显示生活成本」). A city with no
-	 * film has no card line; it is said the same way from the unit and the
-	 * county its centre falls in.
-	 */
-	const placeLineFor = useCallback(
-		(unitId: string): string | undefined => {
-			const geo = pool.geoUnits.find((u) => u.id === unitId);
-			const place = geo?.glance?.place;
-			if (place) return [place.lead, place.rest].filter(Boolean).join(" · ");
-			const county = countyOf(unitId)?.name;
-			const city = geo ? `${geo.name}, ${geo.state}` : undefined;
-			const line = [city, county && `${county} County`].filter(Boolean);
-			return line.length > 0 ? line.join(" · ") : undefined;
-		},
-		[pool.geoUnits, countyOf],
-	);
+	const entries = useSavedEntries(items, pool.geoUnits, areaData);
 
 	// The rows are fetched as soon as the saved list is known; opening the tab
 	// only refreshes the ones that have gone old.
 	useEffect(refreshSavedRows, []);
-
-	/** Every save, flattened to what the shelf builder needs. */
-	const entries = useMemo((): ShelfEntry[] => {
-		return items.map((item): ShelfEntry => {
-			if (item.kind === "area") {
-				const unit = areaUnitId(item.id);
-				const geo = pool.geoUnits.find((u) => u.id === unit);
-				const key = countyOf(unit)?.key;
-				const placeLine = placeLineFor(unit);
-				// The pool has not answered yet: what this area was last time.
-				const kept = keptAreas[item.id];
-				if (!geo && kept) return kept;
-				const fact = glanceFact(geo?.glance);
-				return {
-					id: item.id,
-					kind: "area",
-					...(geo ? { place: geo.name, center: geo.centroid } : {}),
-					...(placeLine ? { placeLine } : {}),
-					...(key ? { areaKey: key } : {}),
-					...(fact ? { fact } : {}),
-					// The flat views draw an area as a tile: its photo, its page.
-					...(geo?.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
-					...(geo?.citySlug ? { href: `/city/${geo.citySlug}` } : {}),
-				};
-			}
-			const r = rows[item.id];
-			if (r?.status !== "ready") return { id: item.id, kind: item.kind };
-			return {
-				id: item.id,
-				kind: item.kind,
-				place: r.place,
-				title: r.title,
-				sub: r.sub,
-				...(r.thumbUrl ? { thumbUrl: r.thumbUrl } : {}),
-				href: r.href,
-				...(r.mlsNumber ? { mlsNumber: r.mlsNumber } : {}),
-				...(r.fact ? { fact: r.fact } : {}),
-				...(r.center ? { center: r.center } : {}),
-			};
-		});
-	}, [items, rows, keptAreas, pool.geoUnits, countyOf, placeLineFor]);
-
-	useEffect(() => {
-		for (const e of entries) {
-			if (e.kind === "area" && e.place) keepArea(e);
-		}
-	}, [entries]);
 
 	const shownEntries = useMemo(
 		() =>
@@ -277,7 +184,7 @@ export default function SavedTab() {
 		() => buildShelves(shownEntries),
 		[shownEntries],
 	);
-	/** The same saves, flat — what the grid, the list and the map draw. */
+	/** The same saves, flat — what the grid and the list draw. */
 	const tiles = useMemo(() => buildTiles(shownEntries), [shownEntries]);
 
 	/** The kind the first pick locked us into, if anything is picked. */
@@ -495,76 +402,58 @@ export default function SavedTab() {
 				))}
 			</View>
 
-			{view === "map" && tiles.length > 0 && (
-				<View
-					style={[
-						styles.list,
-						{ paddingBottom: selecting ? insets.bottom + 84 : 12 },
-					]}
-				>
-					<SavedMap {...flat} />
-					{fmlsShown && (
-						<FmlsDisclosure variant="results" style={styles.fmls} />
-					)}
-				</View>
-			)}
+			<ScrollView
+				style={styles.list}
+				contentContainerStyle={{
+					paddingBottom: insets.bottom + (selecting ? 108 : 24),
+				}}
+			>
+				{view === "towns" &&
+					shelves.map((shelf) => (
+						<ShelfBlock
+							key={shelf.place}
+							shelf={shelf}
+							selecting={selecting}
+							picked={picked}
+							lockedKind={lockedKind}
+							onPick={togglePick}
+						/>
+					))}
+				{view === "grid" && <SavedGrid {...flat} />}
+				{view === "list" && tiles.length > 0 && <SavedList {...flat} />}
 
-			{(view !== "map" || tiles.length === 0) && (
-				<ScrollView
-					style={styles.list}
-					contentContainerStyle={{
-						paddingBottom: insets.bottom + (selecting ? 108 : 24),
-					}}
-				>
-					{view === "towns" &&
-						shelves.map((shelf) => (
-							<ShelfBlock
-								key={shelf.place}
-								shelf={shelf}
-								selecting={selecting}
-								picked={picked}
-								lockedKind={lockedKind}
-								onPick={togglePick}
-							/>
-						))}
-					{view === "grid" && <SavedGrid {...flat} />}
-					{view === "list" && tiles.length > 0 && <SavedList {...flat} />}
-
-					{/* Only once nothing is still in flight — on a cold open every row
+				{/* Only once nothing is still in flight — on a cold open every row
 				    is loading and every shelf is empty, and saying "nothing saved"
 				    over a column of spinners would be a lie that corrects itself. */}
-					{shelves.length === 0 && unplaced.length === 0 && (
-						<Text style={styles.note}>
-							Nothing saved under {FILTER_LABEL[filter].toLowerCase()} yet.
-						</Text>
-					)}
+				{shelves.length === 0 && unplaced.length === 0 && (
+					<Text style={styles.note}>
+						Nothing saved under {FILTER_LABEL[filter].toLowerCase()} yet.
+					</Text>
+				)}
 
-					{/* Saves we can't shelve: still in flight, gone from the market, or
+				{/* Saves we can't shelve: still in flight, gone from the market, or
 				    a failed fetch. They keep their own retry/remove affordances —
 				    a row with no place cannot be grouped, and silently dropping it
 				    would lose the buyer's save. */}
-					{unplaced.length > 0 && (
-						<View style={styles.loose}>
-							{unplaced.map((e) => (
-								<LooseRow
-									key={e.id}
-									row={rows[e.id] ?? { status: "loading" }}
-									onRetry={() => {
-										const item = items.find((i) => i.id === e.id);
-										if (item) void loadSavedRow(item);
-									}}
-									onRemove={() => toggle(e.id, e.kind)}
-								/>
-							))}
-						</View>
-					)}
+				{unplaced.length > 0 && (
+					<View style={styles.loose}>
+						{unplaced.map((e) => (
+							<LooseRow
+								key={e.id}
+								row={rows[e.id] ?? { status: "loading" }}
+								onRetry={() => {
+									const item = items.find((i) => i.id === e.id);
+									if (item) void loadSavedRow(item);
+								}}
+								onRemove={() => toggle(e.id, e.kind)}
+							/>
+						))}
+					</View>
+				)}
 
-					{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
-					{fmlsShown && (
-						<FmlsDisclosure variant="results" style={styles.fmls} />
-					)}
-				</ScrollView>
-			)}
+				{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
+				{fmlsShown && <FmlsDisclosure variant="results" style={styles.fmls} />}
+			</ScrollView>
 
 			{popOpen && (
 				<>

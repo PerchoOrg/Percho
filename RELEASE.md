@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-01
+- **Your saved places on the Search map.** The map that used to be one of the Saved tab's views now lives on Search. Tap "Saved" under the search box: the map shows only the places you saved, with their cards in a row along the bottom. Swipe the row and the map follows; tap a place on the map and its card comes up; tap the card to open it. Tap "Saved" again to go back to browsing. Saved keeps Grid, List and City. Arrives with the next app update.
 - **Swipe through a Spotlight's photos.** For agents: on a Spotlight's page, a photo or video opened full screen can now be swiped left or right to see the others, without closing it first. Arrives with the next app update.
 
 ### 2026-11-30
