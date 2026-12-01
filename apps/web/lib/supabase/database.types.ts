@@ -247,6 +247,7 @@ export type Database = {
           license_no: string | null
           name: string
           phone: string | null
+          portrait_enabled: boolean
           slug: string
           super_admin: boolean
           updated_at: string
@@ -265,6 +266,7 @@ export type Database = {
           license_no?: string | null
           name: string
           phone?: string | null
+          portrait_enabled?: boolean
           slug: string
           super_admin?: boolean
           updated_at?: string
@@ -283,6 +285,7 @@ export type Database = {
           license_no?: string | null
           name?: string
           phone?: string | null
+          portrait_enabled?: boolean
           slug?: string
           super_admin?: boolean
           updated_at?: string
