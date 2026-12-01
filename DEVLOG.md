@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 09:05 UTC — phase503: the Search map gets a preview rail of its own marks (phase502's saved layer undone)
+
+**Objective**: owner on phase502: 「不是展示saved个数 是对地图上community等的横向滑动列表预览的补充」. I had read "move the Saved map view to Search" as "show the saves on the Search map"; he meant the PATTERN — a map with a swipeable row of preview cards under it — applied to what the Search map already shows.
+**Actions**: the "Saved · N" button, the saved marks and `hooks/use-saved-entries.ts` are gone (`saved.tsx` builds its entries inline again, as before phase502). `components/saved/SavedOnMap.tsx` → `components/search/MapRail.tsx`. In `search.tsx`, from the city band in and with nothing typed, the communities in view (plus homes from the homes band) are cards along the foot of the map. Every mark-tap wire (`claimTap`, `Marker.onPress`, `onMarkerPress`, the hit squares) now ends in `pressMark`, which brings the mark's card up instead of pushing its page; the card pushes the page. The mark whose card is up wears an ink ring (a home chip turns ink). Swiping the rail moves the ring, not the map. The Saved tab's Map view stays removed.
+**Decisions**: the rail does not fly the map — every card is already in view, and a flight re-asks the viewport feed and rebuilds the rail under the finger. Cards are limited to marks inside the visible region (the feed reads 20% past it). A mark with no card (edge of a stale `region`) and any mark during a typed search still open directly, so no tap is ever a dead end. The county pill hides while the rail has cards — they share the foot of the map.
+**Issues**: not seen on a device; typecheck, lint on the touched files and the 1106 tests pass. A tap on a community is now two taps to its page — that is the ask (「再点开」), but it is a change to the one behaviour September's seven rounds were about. Unknown: whether `bottom: 16` clears the tab bar, and how a busy viewport reads as a long rail (no cap on cards).
+**Learned**: "move X to Y" from him can mean the interaction, not the content — say which one I am building before building it.
+
 ## 2026-12-01 08:40 UTC — phase502: the Saved tab's Map view moves onto the Search map
 
 **Objective**: owner: 「突然发现 saved里的map view其实可以移到search tab里 可以一边看地图 一边在下面看到preview 再点开 现在就搬过去」.

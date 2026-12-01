@@ -87,15 +87,15 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * The only narrowing affordances are the search box and the viewport
  * (§4.1 铁律). There is no price/bed/bath picker on this screen.
  *
- * ── The saved layer (phase502) ──────────────────────────────────────────────
- * The Saved tab's Map view lives here now (owner, 2026-12-01: 「saved里的map
- * view其实可以移到search tab里 可以一边看地图 一边在下面看到preview 再点开」).
- * A "Saved" button under the search box — there only for a buyer who has
- * saves — swaps the browse marks for the saves and puts a rail of their cards
- * along the foot of the map (`components/saved/SavedOnMap.tsx`). A mark tap
- * brings its card up; the CARD opens the page. It is a layer the buyer turns
- * on, not a filter on what the map finds, and a typed search sets it aside
- * for as long as the words are there.
+ * ── The preview rail (phase503) ─────────────────────────────────────────────
+ * Owner, 2026-12-01: 「可以一边看地图 一边在下面看到preview 再点开」. From the
+ * city band in, the communities (and, from the homes band, the homes) in view
+ * are also a row of cards along the foot of the map
+ * (`components/search/MapRail.tsx`). A tap on a mark no longer opens its page:
+ * it brings its card up, and the CARD opens the page. Swiping the rail rings
+ * the mark each card belongs to. It is not the sheet the notes above are
+ * about — it is one card high, and the map stays the subject. A typed search
+ * keeps its sheet and its direct taps.
  *
  * ── No lens chips (phase411) ────────────────────────────────────────────────
  * From phase196 a chip row under the search pill recoloured the map by one
@@ -129,18 +129,10 @@ import MapView, {
 } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import {
-	SavedMark,
-	SavedRail,
-	savedCoord,
-} from "../../components/saved/SavedOnMap";
+import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useMapContent } from "../../hooks/use-map-content";
-import {
-	useSavedEntries,
-	useShownSavedItems,
-} from "../../hooks/use-saved-entries";
 import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
 import { familiarityFor } from "../../lib/area-familiarity";
@@ -148,7 +140,6 @@ import { areasByKey } from "../../lib/areas/areas-dto";
 import { savedCitiesByCounty, savedCityNote } from "../../lib/areas/locate";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import { areaUnitId, formatPrice, specsLine } from "../../lib/saved/rows";
-import { type SavedTile, buildTiles } from "../../lib/saved/shelves";
 import {
 	type MapRegion,
 	type SchoolPin,
@@ -158,7 +149,6 @@ import {
 	shouldLabel,
 	visibleSchools,
 } from "../../lib/schools/school-pins";
-import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useSavedStore } from "../../state/saved";
@@ -362,32 +352,6 @@ export default function SearchTab() {
 	);
 	const savedNoteFor = (key: string) => savedCityNote(savedByCounty.get(key));
 
-	// ── The saved layer ───────────────────────────────────────────────────────
-	// See the header. Signed out there are no saves to show — the Saved tab's
-	// own rule, since saves live on the account.
-	const signedIn = useAuthStore((s) => s.session !== null);
-	const savedEntries = useSavedEntries(
-		useShownSavedItems(),
-		pool.geoUnits,
-		areaData,
-	);
-	const savedTiles = useMemo(
-		() => (signedIn ? buildTiles(savedEntries) : []),
-		[signedIn, savedEntries],
-	);
-	const [savedOn, setSavedOn] = useState(false);
-	/** The save whose card is up on the rail. */
-	const [activeSaved, setActiveSaved] = useState<string | null>(null);
-	const savedLayer = savedOn && !searching && savedTiles.length > 0;
-	const savedMarks = useMemo(
-		() =>
-			savedTiles.flatMap((tile) => {
-				const coordinate = savedCoord(tile);
-				return coordinate ? [{ tile, coordinate }] : [];
-			}),
-		[savedTiles],
-	);
-
 	// ── The school layer ──────────────────────────────────────────────────────
 	// Icons for the schools themselves (owner,
 	// 2026-09-10: "School should be the top one, show school icons on map and
@@ -501,7 +465,21 @@ export default function SearchTab() {
 		tapLog("open", path);
 		router.push(path);
 	};
-	const openCommunity = (slug: string) => navigateTo(`/community/${slug}`);
+	/**
+	 * What a tap on a mark does, on every wire (phase503): browsing, it brings
+	 * the mark's card up on the rail — the card is what opens the page. A typed
+	 * search has the sheet where the rail would be, so there a mark opens as it
+	 * always did; so does a mark the rail holds no card for.
+	 */
+	const pressMark = (path: string) => {
+		if (searching || !railCards.some((c) => c.path === path)) {
+			navigateTo(path);
+			return;
+		}
+		tapLog("card up", path);
+		setActiveMark(path);
+	};
+	const openCommunity = (slug: string) => pressMark(`/community/${slug}`);
 
 	/**
 	 * Resolve a tap on the map to the mark nearest it, and OPEN that mark.
@@ -525,12 +503,6 @@ export default function SearchTab() {
 	 * zoom flipped a mark between working and not.
 	 */
 	const claimTap = (tap: LatLng | undefined, fallbackSlug?: string) => {
-		if (savedLayer) {
-			// The saves are the only marks up, and a tap on one brings its card
-			// up rather than opening anything.
-			if (tap) void pickSavedAt(tap);
-			return;
-		}
 		if (!shown || !(searching || cityBand)) {
 			tapLog("ignored", { marks: !!shown, searching, cityBand });
 			return;
@@ -597,36 +569,7 @@ export default function SearchTab() {
 			});
 			return;
 		}
-		navigateTo(best.path);
-	};
-
-	/**
-	 * The saved mark nearest a tap, if one is in reach: its card comes up.
-	 *
-	 * Measured against the map's real edges, asked for at the tap, rather than
-	 * `region` — the layer frames the saves with a programmatic flight, and
-	 * `region` is only what that flight asked for, not what iOS delivered.
-	 */
-	const pickSavedAt = async (tap: LatLng) => {
-		const edges = await mapRef.current?.getMapBoundaries().catch(() => null);
-		const latSpan = edges
-			? edges.northEast.latitude - edges.southWest.latitude
-			: region.latitudeDelta;
-		const lngSpan = edges
-			? edges.northEast.longitude - edges.southWest.longitude
-			: region.longitudeDelta;
-		let best: { id: string; d: number } | undefined;
-		for (const { tile, coordinate: c } of savedMarks) {
-			const d = Math.hypot(
-				((c.longitude - tap.longitude) / lngSpan) * mapSize.w,
-				((c.latitude - tap.latitude) / latSpan) * mapSize.h,
-			);
-			if (d <= MARK_TAP_RADIUS_PX && (!best || d < best.d)) {
-				best = { id: tile.id, d };
-			}
-		}
-		tapLog("saved mark", best);
-		if (best) setActiveSaved(best.id);
+		pressMark(best.path);
 	};
 
 	const onMapPress = (e: MapPressEvent) => {
@@ -714,48 +657,6 @@ export default function SearchTab() {
 		return () => clearTimeout(t);
 	}, [focusLat, focusLng, focusKind, mapReady]);
 
-	// Turning the saved layer on frames every save, with room above for the
-	// search box and below for the rail, and puts the first card up. Keyed on
-	// the set of marks, so a save resolving late re-frames and a re-render of
-	// the same set does not.
-	const savedMarksKey = savedMarks.map((m) => m.tile.id).join(",");
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `savedMarksKey` stands in for `savedMarks` and `savedTiles`
-	useEffect(() => {
-		if (!savedLayer || !mapReady) return;
-		setActiveSaved(savedTiles[0]?.id ?? null);
-		setOpenArea(null);
-		if (savedMarks.length === 0) return;
-		const lats = savedMarks.map((m) => m.coordinate.latitude);
-		const lngs = savedMarks.map((m) => m.coordinate.longitude);
-		const south = Math.min(...lats);
-		const north = Math.max(...lats);
-		const west = Math.min(...lngs);
-		const east = Math.max(...lngs);
-		const target = {
-			latitude: (south + north) / 2,
-			longitude: (west + east) / 2,
-			// One save would be framed down to a rooftop: a town's worth at least.
-			latitudeDelta: Math.max((north - south) * 1.9, 0.12),
-			longitudeDelta: Math.max((east - west) * 1.4, 0.1),
-		};
-		mapRef.current?.animateToRegion(target, 500);
-		// As in `flyTo`: the completion callback is not guaranteed.
-		setRegion(target);
-	}, [savedLayer, mapReady, savedMarksKey]);
-
-	/** Centre the map on a save without changing how far in it is. */
-	const flyToSaved = (tile: SavedTile) => {
-		const center = savedCoord(tile);
-		if (center) mapRef.current?.animateCamera({ center }, { duration: 450 });
-	};
-
-	/** A rail card opens its page; a city with no page is flown to instead. */
-	const openSaved = (tile: SavedTile) => {
-		if (tile.href) return navigateTo(tile.href);
-		const unit = pool.geoUnits.find((u) => u.id === areaUnitId(tile.id));
-		if (unit) flyTo(unit);
-	};
-
 	// biome-ignore lint/correctness/useExhaustiveDependencies: fam is rebuilt every render from `signals`, which is in the list
 	const units = useMemo(() => {
 		const q = query.trim().toLowerCase();
@@ -790,6 +691,50 @@ export default function SearchTab() {
 	/** What the marks draw from: a typed question shows what IT found, and
 	 *  browsing shows the viewport feed. */
 	const shown = searching ? hits : mapContent.result;
+
+	// ── The preview rail ──────────────────────────────────────────────────────
+	// The marks in view, as cards. The viewport feed reads 20% past each edge;
+	// a card for a mark that is off the glass would be a card for nothing.
+	const railCards = useMemo((): MapRailCard[] => {
+		const feed = mapContent.result;
+		if (searching || !cityBand || !feed) return [];
+		const inView = (lat?: number, lng?: number) =>
+			lat !== undefined &&
+			lng !== undefined &&
+			Math.abs(lat - region.latitude) <= region.latitudeDelta / 2 &&
+			Math.abs(lng - region.longitude) <= region.longitudeDelta / 2;
+		return [
+			...feed.communities
+				.filter((c) => inView(c.lat, c.lng))
+				.map((c) => ({
+					path: `/community/${c.slug}`,
+					title: c.name,
+					sub: `${c.city}, ${c.state}`,
+					...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
+				})),
+			...(homesBand ? feed.listings : [])
+				.filter((l) => inView(l.lat, l.lng))
+				.map((l) => ({
+					path: `/listing/${l.id}`,
+					title: [formatPrice(l.price), l.address].filter(Boolean).join(" · "),
+					sub: [
+						`${l.city}, ${l.state}${l.zip ? ` ${l.zip}` : ""}`,
+						specsLine(l.beds, l.baths, l.sqft),
+					]
+						.filter(Boolean)
+						.join(" · "),
+					...(l.coverUrl ? { thumbUrl: l.coverUrl } : {}),
+					...(l.mlsNumber ? { mlsNumber: l.mlsNumber } : {}),
+				})),
+		];
+	}, [mapContent.result, searching, cityBand, homesBand, region]);
+	/** The mark last tapped, or the card last swiped to. */
+	const [activeMark, setActiveMark] = useState<string | null>(null);
+	/** The card that is up: that one while it is still in view, else the
+	 *  first — so one mark is always ringed and says which card is whose. */
+	const upCard = railCards.some((c) => c.path === activeMark)
+		? activeMark
+		: (railCards[0]?.path ?? null);
 
 	/**
 	 * The tap path that does not go through react-native-maps at all.
@@ -953,9 +898,9 @@ export default function SearchTab() {
 									// fires every polygon whose ring contains the tap, gated
 									// only on `if (polygon.onPress)`) — phase277.3's lesson.
 									// The prop stays for Android, where it IS honoured.
-									tappable={!searching && !cityBand && !savedLayer}
+									tappable={!searching && !cityBand}
 									onPress={
-										!searching && !cityBand && !savedLayer
+										!searching && !cityBand
 											? () => selectArea(shape.key)
 											: undefined
 									}
@@ -1023,7 +968,7 @@ export default function SearchTab() {
 					    ~`MARK_TAP_RADIUS_PX` on the glass. Every path funnels
 					    through `claimTap`, so a square overlapping a home still
 					    yields to that home. */}
-						{!savedLayer && (searching || cityBand)
+						{searching || cityBand
 							? shown?.communities.map((c) =>
 									c.lat !== undefined && c.lng !== undefined ? (
 										<Polygon
@@ -1064,7 +1009,7 @@ export default function SearchTab() {
 					    shape, just the numbers", then "use k, m"). Community names
 					    come on past `MARK_LABEL_DELTA`. A typed search shows its
 					    hits at any zoom: a search must show what it found. */}
-						{!savedLayer && (searching || cityBand)
+						{searching || cityBand
 							? shown?.communities.map((c) =>
 									c.lat !== undefined && c.lng !== undefined ? (
 										<CommunityMark
@@ -1074,6 +1019,7 @@ export default function SearchTab() {
 											name={c.name}
 											{...(c.heroUrl ? { heroUrl: c.heroUrl } : {})}
 											labelled={marksLabelled}
+											active={upCard === `/community/${c.slug}`}
 											onPress={() => {
 												tapLog("wire: marker press", c.slug);
 												openCommunity(c.slug);
@@ -1082,7 +1028,7 @@ export default function SearchTab() {
 									) : null,
 								)
 							: null}
-						{!savedLayer && (searching || homesBand)
+						{searching || homesBand
 							? shown?.listings.map((l) =>
 									l.lat !== undefined && l.lng !== undefined ? (
 										<HomePin
@@ -1093,24 +1039,11 @@ export default function SearchTab() {
 											// Through the shared door: `claimTap` can now open
 											// a listing too, so this marker and the gesture tap
 											// would otherwise push the same screen twice.
-											onPress={() => navigateTo(`/listing/${l.id}`)}
+											active={upCard === `/listing/${l.id}`}
+											onPress={() => pressMark(`/listing/${l.id}`)}
 										/>
 									) : null,
 								)
-							: null}
-						{/* The saved layer: the saves instead of the browse marks. The
-					    marker's own press is one wire; the gesture tap reaches
-					    `pickSavedAt` when it does not arrive. */}
-						{savedLayer
-							? savedMarks.map(({ tile, coordinate }) => (
-									<SavedMark
-										key={`sv-${tile.id}`}
-										tile={tile}
-										coordinate={coordinate}
-										active={tile.id === activeSaved}
-										onPress={() => setActiveSaved(tile.id)}
-									/>
-								))
 							: null}
 					</MapView>
 				</GestureDetector>
@@ -1149,28 +1082,6 @@ export default function SearchTab() {
 					)}
 				</View>
 
-				{/* The saved layer's switch — only for a buyer with saves, and out of
-				    the way while the box is in use. */}
-				{savedTiles.length > 0 && !searching && !focused && (
-					<Pressable
-						style={[
-							styles.savedChip,
-							savedOn && styles.savedChipOn,
-							{ top: insets.top + 62 },
-						]}
-						onPress={() => setSavedOn((on) => !on)}
-						accessibilityRole="switch"
-						accessibilityState={{ checked: savedOn }}
-						accessibilityLabel="Show saved places on the map"
-					>
-						<Text
-							style={[styles.savedChipTxt, savedOn && styles.savedChipTxtOn]}
-						>
-							Saved · {savedTiles.length}
-						</Text>
-					</Pressable>
-				)}
-
 				{/* What the box finds, before anything is typed (owner 2026-11-27,
 				    on a "Try" chip row over the map: 「try看不清 重新设计」): a solid
 				    card under the box, one row per kind of answer with an example
@@ -1200,22 +1111,19 @@ export default function SearchTab() {
 					</View>
 				)}
 
-				{/* The saves' cards, along the foot of the map: swipe to move between
-				    them (the map follows), tap one to open it. */}
-				{savedLayer && (
-					<View style={styles.savedFoot}>
-						<SavedRail
-							tiles={savedTiles}
-							active={activeSaved}
-							onActive={(tile) => {
-								setActiveSaved(tile.id);
-								flyToSaved(tile);
-							}}
-							onOpen={openSaved}
+				{/* The marks in view, as cards: tap a mark and its card comes up,
+				    tap the card to open it. See "The preview rail" in the header. */}
+				{railCards.length > 0 && (
+					<View style={styles.railFoot}>
+						<MapRail
+							cards={railCards}
+							active={upCard}
+							onActive={setActiveMark}
+							onOpen={navigateTo}
 						/>
 						{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
-						{savedTiles.some((t) => t.mlsNumber) && (
-							<FmlsDisclosure variant="results" style={styles.savedFmls} />
+						{railCards.some((c) => fmlsNumberLabel(c.mlsNumber)) && (
+							<FmlsDisclosure variant="results" style={styles.railFmls} />
 						)}
 					</View>
 				)}
@@ -1223,7 +1131,7 @@ export default function SearchTab() {
 				{/* The county pill — kept by owner decision (2026-09-13, "保留").
 				    A metro-zoom county tap opens it; it never moves the map. Its
 				    body opens `/area/[key]`; the ‹ just puts it away. */}
-				{!searching && openedArea && (
+				{!searching && openedArea && railCards.length === 0 && (
 					<View style={[styles.contextBar, { bottom: insets.bottom + 16 }]}>
 						<View style={styles.contextPill}>
 							<Pressable onPress={() => setOpenArea(null)} hitSlop={12}>
@@ -1572,6 +1480,7 @@ function CommunityMark({
 	name,
 	heroUrl,
 	labelled,
+	active,
 	onPress,
 }: {
 	coordinate: LatLng;
@@ -1579,6 +1488,8 @@ function CommunityMark({
 	name: string;
 	heroUrl?: string;
 	labelled: boolean;
+	/** Its card is the one up on the rail. */
+	active: boolean;
 	onPress: () => void;
 }) {
 	return (
@@ -1596,12 +1507,14 @@ function CommunityMark({
 			coordinate={coordinate}
 			identifier={identifier}
 			anchor={COMMUNITY_ANCHOR}
+			// The mark whose card is up is drawn over its neighbours.
+			zIndex={active ? 2 : 1}
 			onPress={onPress}
 		>
 			<View style={styles.markWrap} accessibilityLabel={name}>
 				{/* The pad is the real tap target — transparent, finger-sized. */}
 				<View style={styles.markPad}>
-					<View style={styles.communityDot}>
+					<View style={[styles.communityDot, active && styles.communityDotOn]}>
 						{heroUrl ? (
 							<Image source={{ uri: heroUrl }} style={styles.communityPhoto} />
 						) : (
@@ -1637,17 +1550,23 @@ function HomePin({
 	coordinate,
 	price,
 	name,
+	active,
 	onPress,
 }: {
 	coordinate: LatLng;
 	price?: string;
 	name: string;
+	/** Its card is the one up on the rail. */
+	active: boolean;
 	onPress: () => void;
 }) {
 	return (
-		<Marker coordinate={coordinate} onPress={onPress}>
+		<Marker coordinate={coordinate} zIndex={active ? 2 : 1} onPress={onPress}>
 			<View style={styles.markWrap} accessibilityLabel={name}>
-				<Text style={styles.homePriceSolo} numberOfLines={1}>
+				<Text
+					style={[styles.homePriceSolo, active && styles.homePriceOn]}
+					numberOfLines={1}
+				>
 					{price ?? "—"}
 				</Text>
 			</View>
@@ -1733,6 +1652,9 @@ const styles = StyleSheet.create({
 		shadowRadius: 2,
 		shadowOffset: { width: 0, height: 1 },
 	},
+	// Same size as the rest — the anchor above is computed from it — in the ink
+	// the rail's active card is outlined in.
+	communityDotOn: { borderWidth: 3, borderColor: colors.ink },
 	communityPhoto: { width: "100%", height: "100%" },
 	communityInitial: {
 		...textStyles.caption,
@@ -1770,6 +1692,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 3,
 		overflow: "hidden",
 	},
+	homePriceOn: { backgroundColor: colors.ink },
 	// ── Geography labels: county and city names, never controls ───────────────
 	countyName: {
 		...textStyles.caption,
@@ -1933,31 +1856,9 @@ const styles = StyleSheet.create({
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
 	fmls: { paddingHorizontal: 16, paddingTop: 16 },
 
-	// ── The saved layer: its switch and the rail's place ──────────────────────
-	savedChip: {
-		position: "absolute",
-		left: 16,
-		minHeight: 36,
-		justifyContent: "center",
-		paddingHorizontal: 14,
-		borderRadius: radii.pill,
-		borderWidth: 1,
-		borderColor: colors.border,
-		backgroundColor: colors.glass,
-		shadowColor: "#000",
-		shadowOpacity: 0.08,
-		shadowRadius: 8,
-		shadowOffset: { width: 0, height: 2 },
-	},
-	savedChipOn: { backgroundColor: colors.cta, borderColor: colors.cta },
-	savedChipTxt: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink,
-	},
-	savedChipTxtOn: { color: colors.surface },
-	savedFoot: { position: "absolute", left: 0, right: 0, bottom: 16 },
-	savedFmls: {
+	// ── The preview rail's place, along the foot of the map ───────────────────
+	railFoot: { position: "absolute", left: 0, right: 0, bottom: 16 },
+	railFmls: {
 		marginTop: 8,
 		marginHorizontal: 16,
 		padding: 8,
