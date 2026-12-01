@@ -1343,7 +1343,11 @@ export default function SearchTab() {
 							))}
 
 							{hits && showRequestActions(hits) && (
-								<EmptySearchActions query={query} placeKind={hits.placeKind} />
+								<EmptySearchActions
+									query={query}
+									placeKind={hits.placeKind}
+									placeName={hits.placeName}
+								/>
 							)}
 
 							{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}

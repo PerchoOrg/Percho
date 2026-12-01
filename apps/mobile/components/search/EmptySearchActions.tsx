@@ -1,21 +1,24 @@
 /**
- * Under "Nothing matches …" (phase507): isCity
-							? "Request this city"
-							: "Request this community" and "Make
- * a Spotlight", side by side, for everyone — the owner ruled out telling
- * buyers and agents apart here (2026-12-01). The app says "community"
- * throughout, never "neighborhood".
+ * Under an empty search (phase507), for everyone — the owner ruled out
+ * telling buyers and agents apart here (2026-12-01). The app says
+ * "community" throughout, never "neighborhood".
+ *
+ *   "Request this community" — one tap; then "Requested ✓" for those words.
+ *     No promise of when: nothing makes a Spotlight on a clock yet.
+ *   "Take photos or videos of <community>" — the way to a new Spotlight,
+ *     named for what you do first (phase510; owner: 「要生动具体一点 make a
+ *     new spotlight take some photos」, then 「photo or video」). Its first
+ *     screen IS the camera's viewfinder, so the words match what opens. The
+ *     community is named when the server is sure which one the words meant.
  *
  * When the server says the words were a CITY (phase508; owner: 「有可能是
- * city？ 要确认好了」) the button reads "Request this city", and there is no
- * Spotlight — a Spotlight is one community, never a whole city.
- *
- * A request is one tap; the button then reads "Requested" for those words.
- * No promise of when — nothing makes the film on a clock yet.
+ * city？ 要确认好了」) the button reads "Request this city" and the camera
+ * button is gone — a Spotlight is one community, never a whole city.
  */
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import {
@@ -30,9 +33,12 @@ import { textStyles } from "../../theme/typography";
 export function EmptySearchActions({
 	query,
 	placeKind,
+	placeName,
 }: {
 	query: string;
 	placeKind?: "city" | "community";
+	/** The one community the words meant, when the server is sure. */
+	placeName?: string;
 }) {
 	const isCity = placeKind === "city";
 	const q = query.trim();
@@ -86,12 +92,36 @@ export function EmptySearchActions({
 					}
 					accessibilityRole="button"
 				>
-					<Text style={[styles.label, styles.secondaryLabel]}>
-						Make a {SPOTLIGHT.one}
+					<View style={styles.shootRow}>
+						<CameraGlyph />
+						<Text
+							style={[styles.label, styles.secondaryLabel, styles.shootLabel]}
+						>
+							{`Take photos or videos of ${placeName ?? "this community"}`}
+						</Text>
+					</View>
+					<Text style={styles.shootSub}>
+						Turn them into a {SPOTLIGHT.one} with your name on it
 					</Text>
 				</Pressable>
 			)}
 		</View>
+	);
+}
+
+/** Phosphor's "camera" outline, drawn at the label's size. */
+function CameraGlyph() {
+	return (
+		<Svg width={20} height={20} viewBox="0 0 256 256" fill="none">
+			<Path
+				d="M208 208H48a16 16 0 0 1-16-16V80a16 16 0 0 1 16-16h32l16-24h64l16 24h32a16 16 0 0 1 16 16v112a16 16 0 0 1-16 16Z"
+				stroke={colors.cta}
+				strokeWidth={20}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<Circle cx={128} cy={132} r={36} stroke={colors.cta} strokeWidth={20} />
+		</Svg>
 	);
 }
 
@@ -103,7 +133,21 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 	primary: { backgroundColor: colors.cta },
-	secondary: { borderWidth: 1, borderColor: colors.cta },
+	secondary: {
+		borderWidth: 1,
+		borderColor: colors.cta,
+		paddingHorizontal: 16,
+		borderRadius: radii.tile,
+	},
+	shootRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+	// A long community name wraps beside the camera instead of running off.
+	shootLabel: { flexShrink: 1, textAlign: "center" },
+	shootSub: {
+		...textStyles.caption,
+		color: colors.ink2,
+		marginTop: 2,
+		textAlign: "center",
+	},
 	doneBtn: { backgroundColor: colors.border },
 	label: { ...textStyles.body, fontWeight: "600" },
 	primaryLabel: { color: "#FFFFFF" },

@@ -79,4 +79,21 @@ describe("parseSearchResult", () => {
 		).toBeUndefined();
 		expect("placeKind" in parseSearchResult({})).toBe(false);
 	});
+	it("names the community only when the server bound one", () => {
+		expect(
+			parseSearchResult({
+				place: {
+					kind: "community",
+					name: "Hamilton Commons",
+					communityId: "e1",
+				},
+			}).placeName,
+		).toBe("Hamilton Commons");
+		expect(
+			parseSearchResult({ place: { kind: "community" } }).placeName,
+		).toBeUndefined();
+		expect(
+			parseSearchResult({ place: { kind: "city", name: "Roswell" } }).placeName,
+		).toBeUndefined();
+	});
 });
