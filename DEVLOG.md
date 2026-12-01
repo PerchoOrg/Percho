@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 21:40 UTC — phase509: FMLS logo and "Updated from FMLS" date on every FMLS listing (VOW rule 12.3)
+
+**Objective**: FMLS (data@fmls.com, 2026-12-01 20:45 UTC, licence thread), answering phase504's reply: "For the VOW part of your website: 12.3 … h) Any disclosure of a listing by Automated Means must indicate the date the data was last updated from FMLS. i) … a legible FMLS logo must appear within or immediately adjacent to each listing from the FMLS Content, and an explanation must be provided in the disclosure, that also includes a legible FMLS logo, stating "Listings marked with the FMLS logo come from FMLS." Owner supplied the logo (FMLS's attachment, 247×108 PNG) and said 做.
+**Actions**:
+- `packages/shared/src/fmls.ts`: `FMLS_LOGO_STATEMENT` (FMLS's wording) and `fmlsUpdatedLabel(iso)` → "Updated from FMLS Sep 26, 2026" (UTC); header maps 12.3(h)/(i). Pinned in `fmls-display-rules.test.ts`.
+- `apps/web/public/fmls-logo.png` (FMLS's file, unedited). `FmlsListingTag.tsx`: `FmlsLogo` + a two-line tag (logo · FMLS # / Updated from FMLS date). It replaces the bare "FMLS #" everywhere one was shown: `ListingGrid` (For You, search, Favorites, community page, nearby), `CaptionCard` (closed card and sheet), community feed `CommunityListingCarousel` and `CommunityListingsSheet`, `/watch/home/[id]`.
+- `FmlsDisclosure` opens with the logo + "Listings marked with the FMLS logo come from FMLS.", ahead of the 13.7(e) text (13.7(d)iii's "in priority" ordering).
+- Date plumbing: `fmlsUpdatedAt` beside `mlsNumber` in `BrowseCard.listing`, `ListingGrid` items, `CommunityListingItem`, `ListingDetail`; reads add `created_at` (browse-cards ×5 selects, feed-load ×3, search page, community feed page, detail). Value = the row's `created_at` — the importer writes an FMLS row once; `updated_at` is touched by unrelated bulk edits (all six read 2026-10-18).
+- `CommunityListingCarousel` slides had no detail disclosure (phase307 gap) — added, same as `CaptionCard`.
+- `VideoCard`: the "Full screen" pill sat at `bottom-[26%]`, on top of the now taller FMLS caption; on FMLS cards it moves to `top-6`.
+**Verification**: web/shared/mobile typecheck 0; vitest web 1509/1509; `next build` 0; biome — no new findings in touched files (the pre-existing a11y/deps errors remain). Local `next start`: `/browse` 15 logo images, 12× "Updated from FMLS", logo statement; `/v/fmls/d9e2c4cd…` logo + date + statement; `/search?q=Lost` same. Screenshots at 1280 and 600 px: the tag wraps onto two lines instead of truncating the date.
+**Decisions**: per-listing date rather than one page-level date — 12.3(h) says "any disclosure of a listing". `created_at` until a live sync exists; a live sync must write its own timestamp and this field should read it. Mobile API DTO gains the optional `fmlsUpdatedAt`; the app shows no listings yet.
+**Next steps**: owner replies to FMLS (draft in Gmail). Bridge was back on the 1,224-row test set at 20:18 UTC — live access still awaits FMLS's sign-off.
+
 ## 2026-12-01 20:50 UTC — phase508.2: community names match across punctuation ("st ives" finds St. Ives)
 
 **Objective**: verifying phase508.1 in production — roswell / milton / peachtree city / lawrenceville → city; hamilton commons, cresswind → the one community; zzqx → none; suwanee, johns creek → filmed results, no place (~0.9 s each) — turned up "st ives": no result, and a "Request this community" button, for a community that HAS a film. The search fold makes "St. Ives" "st ives", and `%st ives%` never matches the name "St. Ives". Pre-existing in search; phase507 made it visible as a wrong request.
