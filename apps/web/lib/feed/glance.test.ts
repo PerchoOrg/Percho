@@ -106,6 +106,17 @@ describe('communityGlance', () => {
     });
   });
 
+  it("prints a place's own figure in the schools slot, when it has one", () => {
+    const island = {
+      ...windward,
+      feature: { display: '3 mi', label: 'of beach', basis: 'Atlantic beachfront on the island' },
+    };
+    expect(communityGlance({ city: 'Fripp Island', ...at, profile: island })?.cells[1]).toEqual({
+      value: '3 mi',
+      label: 'of beach',
+    });
+  });
+
   it('leaves out what it has no figure for', () => {
     const glance = communityGlance({ city: 'Duluth', county: null, profile: null });
     expect(glance).toEqual({ place: { lead: 'Duluth' }, cells: [] });

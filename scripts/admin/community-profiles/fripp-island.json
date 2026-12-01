@@ -45,6 +45,11 @@
     "label": "median asking price",
     "basis": "Median asking price of the 75 homes and condos for sale on 1 December 2026"
   },
+  "feature": {
+    "display": "3 mi",
+    "label": "of beach",
+    "basis": "Atlantic beachfront on the island, about 3 miles"
+  },
   "highway": {
     "display": "40 min",
     "label": "to Beaufort",
@@ -85,6 +90,7 @@
     { "name": "South Carolina Association of Counties, 2025 property tax rates", "url": "https://www.sccounties.org/sites/default/files/uploads/publications/property-tax-rates-by-county-2025.pdf" },
     { "name": "Fripp Island Property Owners Association", "url": "https://www.frippislandliving.com/" },
     { "name": "FEMA National Flood Hazard Layer" },
-    { "name": "OpenStreetMap" }
+    { "name": "OpenStreetMap" },
+    { "name": "Fripp Island Resort — about the island", "url": "https://www.frippislandresort.com/faqs" }
   ]
 }

@@ -115,6 +115,20 @@ export interface CommunityProfile {
     /** "Drive to the nearest I-85 on-ramp, 3.4 mi, without traffic" */
     basis: string;
   };
+  /**
+   * A figure of the place's own that takes the schools slot on its card, for a
+   * place where schools are not what a buyer weighs — a beach island's second
+   * homes (Fripp Island, owner 2026-12-01: not a school grade). A fact about
+   * the PLACE, never about who should live there. The schools stay on the page.
+   */
+  feature?: {
+    /** "3 mi" */
+    display: string;
+    /** "of beach" */
+    label: string;
+    /** Where the figure comes from. */
+    basis: string;
+  };
   dues?: {
     /** "$824" */
     display: string;
