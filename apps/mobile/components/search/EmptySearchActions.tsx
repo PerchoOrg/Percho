@@ -5,11 +5,12 @@
  *
  *   "Request this community" — one tap; then "Requested ✓" for those words.
  *     No promise of when: nothing makes a Spotlight on a clock yet.
- *   "Take photos or videos of <community>" — the way to a new Spotlight,
- *     named for what you do first (phase510; owner: 「要生动具体一点 make a
- *     new spotlight take some photos」, then 「photo or video」). Its first
- *     screen IS the camera's viewfinder, so the words match what opens. The
- *     community is named when the server is sure which one the words meant.
+ *   "Take photos or videos of <community>" — named for what you do first
+ *     (phase510; owner: 「要生动具体一点 make a new spotlight take some
+ *     photos」, then 「photo or video」). An agent's become their Spotlight;
+ *     anyone else's are material for Percho's own video, sent from
+ *     `/contribute` (phase515). The line under it says which. The community
+ *     is named when the server is sure which one the words meant.
  *
  * When the server says the words were a CITY (phase508; owner: 「有可能是
  * city？ 要确认好了」) the button reads "Request this city" and the camera
@@ -23,7 +24,7 @@ import { SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import {
 	requestCommunity,
-	spotlightPath,
+	takePhotosRoute,
 } from "../../lib/search/empty-actions";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -34,11 +35,13 @@ export function EmptySearchActions({
 	query,
 	placeKind,
 	placeName,
+	placeCommunityId,
 }: {
 	query: string;
 	placeKind?: "city" | "community";
 	/** The one community the words meant, when the server is sure. */
 	placeName?: string;
+	placeCommunityId?: string;
 }) {
 	const isCity = placeKind === "city";
 	const q = query.trim();
@@ -88,7 +91,15 @@ export function EmptySearchActions({
 				<Pressable
 					style={[styles.btn, styles.secondary]}
 					onPress={() =>
-						router.push(spotlightPath({ signedIn: !!session, agent: isAgent }))
+						router.push(
+							takePhotosRoute({
+								signedIn: !!session,
+								agent: isAgent,
+								q,
+								communityId: placeCommunityId,
+								name: placeName,
+							}),
+						)
 					}
 					accessibilityRole="button"
 				>
@@ -101,7 +112,9 @@ export function EmptySearchActions({
 						</Text>
 					</View>
 					<Text style={styles.shootSub}>
-						Turn them into a {SPOTLIGHT.one} with your name on it
+						{isAgent
+							? `Turn them into a ${SPOTLIGHT.one} with your name on it`
+							: "Help Percho make its video"}
 					</Text>
 				</Pressable>
 			)}

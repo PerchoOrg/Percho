@@ -1,8 +1,8 @@
 /**
  * The two ways out of an empty search (phase507; owner 2026-12-01: shown to
- * everyone, buyer or agent): "Request this community" and "Make a
- * Spotlight". The request goes to `/api/mobile/community-request`; the
- * Spotlight button lands wherever the user's next step is.
+ * everyone, buyer or agent): "Request this community" and "Take photos or
+ * videos of …". The request goes to `/api/mobile/community-request`; the
+ * photos button lands wherever the user's next step is.
  */
 import { communityRequestUrl } from "../api/base";
 import { installId } from "../install-id";
@@ -21,19 +21,37 @@ export function showRequestActions(r: SearchResult): boolean {
 	);
 }
 
-export type SpotlightPath = "/auth" | "/agent/join" | "/agent/new";
-
 /**
- * Signed out → sign in (the "agent or buyer?" question follows it); signed
- * in without an agent card → the card, which goes on to the first
- * Spotlight; an agent → straight to a new Spotlight.
+ * Where "Take photos or videos of …" goes (phase515; owner 2026-12-01: a
+ * user's material is for Percho's own video, an agent's becomes their
+ * Spotlight). Signed out → sign in first (the "agent or buyer?" question
+ * follows); an agent → a new Spotlight; anyone else → `/contribute`, with
+ * the community when the search settled on one.
  */
-export function spotlightPath(s: {
+export function takePhotosRoute(s: {
 	signedIn: boolean;
 	agent: boolean;
-}): SpotlightPath {
+	q: string;
+	communityId?: string;
+	name?: string;
+}):
+	| "/auth"
+	| "/agent/new"
+	| {
+			pathname: "/contribute";
+			params: { q: string; communityId?: string; name?: string };
+	  } {
 	if (!s.signedIn) return "/auth";
-	return s.agent ? "/agent/new" : "/agent/join";
+	if (s.agent) return "/agent/new";
+	return {
+		pathname: "/contribute",
+		params: {
+			q: s.q,
+			...(s.communityId && s.name
+				? { communityId: s.communityId, name: s.name }
+				: {}),
+		},
+	};
 }
 
 /** True once the server has the request (a repeat is accepted too). */

@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 22:05 UTC — phase515: anyone can send photos and videos of a community; only an agent's become a Spotlight
+
+**Objective**: owner, on the empty-search "Take photos or videos of …" button sending buyers into the agent card (brokerage required): 「一般用户可以并且鼓励给community上传视频和照片素材 但是不做成平台的spotlight agent上传的会最终变成spotlight」, 「不用license 只要自己说是agent就行」, 「用户的 自己可以选择署不署名」.
+**Actions**:
+- Migration `20261202000000_community_contributions.sql`: `community_contributions` (user, community or null, the search words, `credit_name` null = no name, status submitted/used/declined) and `community_contribution_media` (the `agent_film_media` shape). RLS on, no policies.
+- `POST /api/mobile/contributions` (session checked first, then service role): places the send in the community the app named, else the one most located items fall in (`matchPoint` + `pickPlace`), else none with `q` kept; one row + signed target per item — photos to `agent-uploads/contributions/<id>/`, videos to a one-shot Stream upload (5 min cap); soft cap 10 sends per user per day. `PATCH /api/mobile/contributions/<id>` marks arrivals (owner only). Schema `lib/zod/contributions.ts` extends the agents' `MediaAdd` (same items, limits, rights line). Types hand-added.
+- App `app/contribute.tsx`: one screen — title "Photos or videos of <community>", take / choose (the Spotlight's own `lib/agent/device`), "Show my name with them" switch (off by default; name prefilled from the account's Google/Apple name), the rights line, Send N → progress → "Thank you! They’ll help us make <community>’s video". `lib/contribute/api.ts`.
+- Empty search: the photos button routes by who you are (`takePhotosRoute`): signed out → sign in; agent → `/agent/new`; anyone else → `/contribute` with the community when the search settled on one. Its small line reads "Turn them into a Spotlight with your name on it" for an agent, "Help Percho make its video" for everyone else.
+**Decisions**: no Where step for contributions — place from the search or the photos' own location, else the words, placed by us at review. Agents stay self-declared, no licence check (owner). Stream minutes for user videos are a new cost line; volume today is nil, capped per send and per day.
+**Not built**: a review queue view, any use of the material in a cut (we read the tables by hand), a "My uploads" list in the You tab, a way in other than the empty search.
+
 ## 2026-12-01 22:06 UTC — phase514: asking prices on the Westside and Harlow cards; Fripp Island researched as a South Carolina place
 
 **Objective**: owner on phase511's open points: 「标价是多少就是多少 以事实为准 不明白你说的换算系数」 and, of Fripp Island's empty card, 「你需要单独做南卡的 … 按照同样的调研来做 … 卡片要和亚特兰大的保持一致 但是内容完全不一样」 (an exception today, nationwide later).

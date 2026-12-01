@@ -4,18 +4,42 @@ vi.mock("../install-id", () => ({ installId: async () => "x" }));
 vi.mock("../supabase", () => ({ supabase: () => ({}) }));
 vi.mock("../api/base", () => ({ communityRequestUrl: () => "" }));
 
-import { showRequestActions, spotlightPath } from "./empty-actions";
+import { showRequestActions, takePhotosRoute } from "./empty-actions";
 import type { SearchResult } from "./search-dto";
 
-describe("spotlightPath", () => {
+describe("takePhotosRoute", () => {
+	const base = { q: "hamilton commons" };
 	it("sends a signed-out user to sign in", () => {
-		expect(spotlightPath({ signedIn: false, agent: false })).toBe("/auth");
+		expect(takePhotosRoute({ ...base, signedIn: false, agent: false })).toBe(
+			"/auth",
+		);
 	});
-	it("sends a signed-in user without a card to the card", () => {
-		expect(spotlightPath({ signedIn: true, agent: false })).toBe("/agent/join");
+	it("sends an agent to a new Spotlight", () => {
+		expect(takePhotosRoute({ ...base, signedIn: true, agent: true })).toBe(
+			"/agent/new",
+		);
 	});
-	it("sends an agent straight to a new Spotlight", () => {
-		expect(spotlightPath({ signedIn: true, agent: true })).toBe("/agent/new");
+	it("sends anyone else to contribute, with the community when it is known", () => {
+		expect(
+			takePhotosRoute({
+				...base,
+				signedIn: true,
+				agent: false,
+				communityId: "e1",
+				name: "Hamilton Commons",
+			}),
+		).toEqual({
+			pathname: "/contribute",
+			params: {
+				q: "hamilton commons",
+				communityId: "e1",
+				name: "Hamilton Commons",
+			},
+		});
+		expect(takePhotosRoute({ ...base, signedIn: true, agent: false })).toEqual({
+			pathname: "/contribute",
+			params: { q: "hamilton commons" },
+		});
 	});
 });
 
