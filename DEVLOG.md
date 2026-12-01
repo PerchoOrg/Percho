@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 02:30 UTC — phase495: no roof over the active tab
+
+**Objective**: owner on the phone: 「不要下面 那个箭头」 — the icon's roofline drawn over the tab in front (phase492) reads as an arrow.
+**Actions**: `TabBar` — the roof and its constants removed. The tab in front is the green, its icon filled, its label bold; the rest grey. Release note line dropped.
+**Verified**: typecheck 0, vitest 1105, biome unchanged. Not seen on a device.
+
 ## 2026-12-01 02:10 UTC — phase494: the feed is white again, its figures green
 
 **Objective**: owner on phase493's green tab bar and green feed page: 「全包围太深了 不好不好」. With phase492's band already judged top-heavy, what is left is the third way to wear the green — design 3 of `/demos/visual-refresh-v4`, for the feed.

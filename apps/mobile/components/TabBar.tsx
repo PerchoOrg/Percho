@@ -73,7 +73,9 @@ const ICON_SIZE = 24;
 /** Icon ↔ label gap. */
 const ICON_LABEL_GAP = 5;
 /** The box the icon sits in — 2× the icon wide, 1.36× tall. It held a tinted
- * pill behind the active icon until phase492; the roof marks the tab now. */
+ * pill behind the active icon until phase492. The tab in front is told by
+ * its colour, its filled icon and its bold label alone: a roofline drawn
+ * over it (phase492–494) read as an arrow — owner: 「不要下面那个箭头」. */
 const PILL_WIDTH = ICON_SIZE * 2;
 const PILL_HEIGHT = Math.round(ICON_SIZE * 1.36);
 /** Active tab colour — the green, on a white bar (a green bar for a few
@@ -81,15 +83,6 @@ const PILL_HEIGHT = Math.round(ICON_SIZE * 1.36);
 const ACTIVE_GREEN = colors.accent;
 /** Inactive — neutral gray. */
 const INACTIVE_GRAY = "#8C8C8C";
-/**
- * The roofline of the app icon, over the tab you are on (phase492; it took
- * the place of a tinted pill — the palette has no tint of the green). A
- * square's top and left borders, turned 45° and pressed flat to the icon's
- * own pitch.
- */
-const ROOF_ARM = 9;
-const ROOF_STROKE = 2.5;
-const ROOF_PITCH = 0.77;
 /** Opacity of the fill glyph under the outline on the active tab. */
 const DUOTONE_OPACITY = 0.22;
 
@@ -186,7 +179,6 @@ function Tab({
 			accessibilityState={{ selected: active }}
 		>
 			<View style={styles.pill}>
-				{active ? <View style={styles.roof} /> : null}
 				<Animated.View
 					style={[
 						styles.iconBox,
@@ -255,16 +247,6 @@ const styles = StyleSheet.create({
 		borderRadius: PILL_HEIGHT / 2,
 		alignItems: "center",
 		justifyContent: "center",
-	},
-	roof: {
-		position: "absolute",
-		top: -ROOF_ARM / 2,
-		width: ROOF_ARM,
-		height: ROOF_ARM,
-		borderTopWidth: ROOF_STROKE,
-		borderLeftWidth: ROOF_STROKE,
-		borderColor: ACTIVE_GREEN,
-		transform: [{ scaleY: ROOF_PITCH }, { rotate: "45deg" }],
 	},
 	iconBox: { alignItems: "center", justifyContent: "center" },
 	/**
