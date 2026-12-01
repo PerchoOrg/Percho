@@ -25,6 +25,7 @@
 import {
   actingAgentId,
   filmDetail,
+  portraitAllowed,
   requireAgent,
   useVoiceCut,
 } from '@/lib/agent-films/server';
@@ -66,6 +67,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       .eq('id', owner)
       .maybeSingle();
     if (!who?.voice_id) return NextResponse.json({ error: 'no_voice' }, { status: 409 });
+  }
+  // The talking portrait is a paid cut: only for agents it is switched on for
+  // (phase505). Switching it off is always allowed.
+  if (parsed.data.portrait === true && !(await portraitAllowed(owner))) {
+    return NextResponse.json({ error: 'portrait_not_enabled' }, { status: 403 });
   }
   if (parsed.data.active !== undefined) {
     const film = await filmDetail(owner, id);

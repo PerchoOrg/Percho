@@ -400,6 +400,8 @@ export async function filmDetail(agentId: string, filmId: string) {
       showName: film.show_name,
       narration: film.narration as 'percho' | 'agent',
       portrait: film.portrait,
+      /** False: this agent cannot switch the portrait on (phase505). */
+      portraitAllowed: await portraitAllowed(film.agent_id),
     },
     /** The Spotlight's agent — the caller, or another agent for the super admin. */
     owner: await ownerCard(film.agent_id),
@@ -433,6 +435,20 @@ export async function filmDetail(agentId: string, filmId: string) {
 type CutState = 'ready' | 'making' | null;
 
 /** The card of a Spotlight's agent, as its page shows it. */
+/**
+ * Whether an agent may switch on the talking portrait (phase505, owner:
+ * 「live portrait很贵 暂时不能让所有人用」) — each cut with it is a paid HeyGen
+ * call. `agents.portrait_enabled`, set by hand.
+ */
+export async function portraitAllowed(agentId: string): Promise<boolean> {
+  const { data } = await createServiceClient()
+    .from('agents')
+    .select('portrait_enabled')
+    .eq('id', agentId)
+    .maybeSingle();
+  return data?.portrait_enabled === true;
+}
+
 async function ownerCard(agentId: string) {
   const { data } = await createServiceClient()
     .from('agents')

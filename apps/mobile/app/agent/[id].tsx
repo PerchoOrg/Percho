@@ -422,7 +422,9 @@ export default function SpotlightScreen() {
 							<View style={styles.opt}>
 								<View style={styles.optText}>
 									<Text style={styles.optLabel}>Live portrait</Text>
-									{!owner.photoUrl ? (
+									{film.options.portraitAllowed === false ? (
+										<Text style={styles.optSub}>Not available yet</Text>
+									) : !owner.photoUrl ? (
 										<Text style={styles.optSub}>Add a photo to your card first</Text>
 									) : film.options.portrait && making ? (
 										<Text style={styles.optSub}>Making it…</Text>
@@ -430,7 +432,7 @@ export default function SpotlightScreen() {
 								</View>
 								<Switch
 									value={film.options.portrait ?? false}
-									disabled={!owner.photoUrl}
+									disabled={!owner.photoUrl || film.options.portraitAllowed === false}
 									onValueChange={(v) => void setOption({ portrait: v })}
 									trackColor={{ true: colors.pos }}
 								/>
