@@ -22,6 +22,7 @@
  * `q` MUST be `mobileSearchQuerySchema`'s output — `[a-z0-9 -]`, so it is
  * safe inside `ilike` (no `%` / `_`).
  */
+import { nameLike } from '@/lib/listings/search';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 
 export type SearchPlaceKind = 'city' | 'community';
@@ -35,6 +36,15 @@ export interface SearchPlaceDTO {
   communityId?: string;
 }
 
+/** The search's own fold (`lib/zod/mobile-search.ts`), so "St. Ives" equals "st ives". */
+function fold(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9 -]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 type NamedRow = { id: string; name: string; city: string | null };
 
 export function pickSearchPlace(
@@ -46,7 +56,7 @@ export function pickSearchPlace(
   if (city) return { kind: 'city', name: city };
 
   if (nameRows.length === 0) return null;
-  const exact = nameRows.filter((r) => r.name.toLowerCase() === q);
+  const exact = nameRows.filter((r) => fold(r.name) === q);
   const one = exact.length === 1 ? exact[0] : nameRows.length === 1 ? nameRows[0] : undefined;
   if (!one) return { kind: 'community' };
   return {
@@ -65,7 +75,7 @@ export async function resolveSearchPlace(q: string): Promise<SearchPlaceDTO | nu
   const active = () => supabase.from('communities').select('id, name, city').eq('status', 'active');
   const [cityRes, nameRes] = await Promise.all([
     active().ilike('city', q).limit(1),
-    active().ilike('name', `%${q}%`).order('name', { ascending: true }).limit(NAME_ROWS),
+    active().ilike('name', nameLike(q)).order('name', { ascending: true }).limit(NAME_ROWS),
   ]);
   if (cityRes.error) throw new Error(`search place: city read failed: ${cityRes.error.message}`);
   if (nameRes.error) throw new Error(`search place: name read failed: ${nameRes.error.message}`);

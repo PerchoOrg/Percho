@@ -1,6 +1,6 @@
 import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
 import { describe, expect, it } from 'vitest';
-import { projectSearchCommunities, projectSearchListings } from './search';
+import { nameLike, projectSearchCommunities, projectSearchListings } from './search';
 
 describe('mobileSearchQuerySchema', () => {
   it('folds to the ilike-safe alphabet and trims', () => {
@@ -129,5 +129,12 @@ describe('projectSearchListings — FMLS number (IDX rule 13.7.b)', () => {
     expect(fmls?.mlsNumber).toBe('7404568');
     expect(blank && 'mlsNumber' in blank).toBe(false);
     expect(own && 'mlsNumber' in own).toBe(false);
+  });
+});
+
+describe('nameLike', () => {
+  it('lets anything stand between the words, so "st ives" finds "St. Ives"', () => {
+    expect(nameLike('st ives')).toBe('%st%ives%');
+    expect(nameLike('suwanee')).toBe('%suwanee%');
   });
 });

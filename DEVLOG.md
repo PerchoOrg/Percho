@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 20:50 UTC — phase508.2: community names match across punctuation ("st ives" finds St. Ives)
+
+**Objective**: verifying phase508.1 in production — roswell / milton / peachtree city / lawrenceville → city; hamilton commons, cresswind → the one community; zzqx → none; suwanee, johns creek → filmed results, no place (~0.9 s each) — turned up "st ives": no result, and a "Request this community" button, for a community that HAS a film. The search fold makes "St. Ives" "st ives", and `%st ives%` never matches the name "St. Ives". Pre-existing in search; phase507 made it visible as a wrong request.
+**Actions**: `nameLike(q)` in `lib/listings/search.ts` — `%st%ives%`, any run of characters between the words — for the community NAME in search and in the place read; `pickSearchPlace` compares names through the same fold. Tests for both. City and listing patterns unchanged.
+
 ## 2026-12-01 20:46 UTC — phase508.1: the place check also runs when only schools matched; trigram indexes stop its timeouts
 
 **Objective**: verifying phase508 in production showed two holes. (1) "roswell", "milton", "peachtree city" each find a few SCHOOLS (Roswell High School), so the result is not empty — no buttons at all, for exactly the city searches the owner asked about. (2) The city read (`city ilike q`, a sequential scan of 22,731 rows) hit the anon statement timeout four times in 15 minutes; the search then fell back to no place.
