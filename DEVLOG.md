@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 03:06 UTC — phase496: a RECENT tile opens its place
+
+**Objective**: owner: 「you里面history的小区也要能点击进去」 — the You tab's RECENT strip showed a place's picture and name but led nowhere.
+**Actions**: `you.tsx` — `RecentTile` is a `Pressable` with an `href`; `recentHref` gives a community `/community/<id>` (the mobile community endpoint takes an id or a slug), a city `/city/<citySlug>` read off the feed pool's unit, a listing `/listing/<id>` (only reachable with `LISTINGS_IN_APP`). The heart and thumbs-down on the picture keep their own taps.
+**Decisions**: cities too, not only communities — same strip, and a tile that opens beside one that does not reads as broken. A city with no film has no page, so its tile stays still (same rule as Saved's area tiles).
+**Verified**: typecheck 0, vitest 1105; biome on `you.tsx` reports only the agent card's pre-existing format diffs. Not seen on a device.
+
 ## 2026-12-01 02:30 UTC — phase495: no roof over the active tab
 
 **Objective**: owner on the phone: 「不要下面 那个箭头」 — the icon's roofline drawn over the tab in front (phase492) reads as an arrow.
