@@ -30,6 +30,7 @@ rotation, not on the way in.
 **Decisions**: captions above the screen rather than over it — the recordings are small and the app's own type would fight them. No claim that an agent sees a buyer's preferences (nothing shares them). St. Ives ("Ask Qiao") left out in favour of Vivian's film.
 **Issues**: the Drive connector had no read scope and the folder needed sign-in; the owner opened it to anyone with the link. This Mac's ffmpeg has no `drawtext` — captions and cards are HTML rendered by headless Chrome to PNG and overlaid. Joining segments with stream copy dropped the two opening cards on decode; the join is a full re-encode.
 **Risks**: the Laurel Springs segment is the test Spotlight (other people's Google photos) — the film is for playing in the room, not for sending. The QR lands on `/agents`, which is still the July page until `phase491/agents-spotlight-page` is merged on his word. Sources and the build script are in the session scratchpad only.
+**Correction (07:58 UTC)**: the first merge (`ba5663e5`) shipped the page without the film — `*.mp4` is gitignored. Added a named exception for this one file, as phase134 did for the customer-study demo; 13 MB in git, to be moved to storage if the film is kept.
 **Next steps**: his look; recuts on request.
 
 ## 2026-12-01 04:58 UTC — phase500: on a portrait film the circle is the agent's tag
