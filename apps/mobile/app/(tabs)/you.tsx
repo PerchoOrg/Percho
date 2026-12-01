@@ -105,8 +105,12 @@ import { textStyles } from "../../theme/typography";
  * Lit is read off the ROW, not off Saved or the hidden list: a like or a pass
  * swiped before phase414 saved and hid nothing, and it is still the verdict
  * this row is showing.
+ *
+ * The rest of the tile opens the place's page (phase496; owner: 「you里面
+ * history的小区也要能点击进去」). A city is a page only once it has a film
+ * (`citySlug`); without one its tile stays still.
  */
-function RecentTile({ entry }: { entry: RecentEntry }) {
+function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 	const bringBack = useFeedSession((s) => s.bringBack);
 	const liked = entry.verdict === "right";
 	const place: RecentPlace = {
@@ -118,7 +122,15 @@ function RecentTile({ entry }: { entry: RecentEntry }) {
 		...(entry.geoUnitId ? { geoUnitId: entry.geoUnitId } : {}),
 	};
 	return (
-		<View style={styles.recentCard}>
+		<Pressable
+			style={styles.recentCard}
+			disabled={!href}
+			onPress={() => {
+				if (href) router.push(href as never);
+			}}
+			accessibilityRole={href ? "link" : undefined}
+			accessibilityLabel={entry.title}
+		>
 			<View style={styles.recentThumb}>
 				{entry.thumbUrl ? (
 					<Image
@@ -153,8 +165,19 @@ function RecentTile({ entry }: { entry: RecentEntry }) {
 			>
 				{entry.title}
 			</Text>
-		</View>
+		</Pressable>
 	);
+}
+
+/** The page a RECENT tile opens, if the place has one. */
+function recentHref(
+	entry: RecentEntry,
+	citySlugOf: (unitId: string) => string | undefined,
+): string | undefined {
+	if (entry.kind === "community") return `/community/${entry.id}`;
+	if (entry.kind === "listing") return `/listing/${entry.id}`;
+	const slug = entry.geoUnitId ? citySlugOf(entry.geoUnitId) : undefined;
+	return slug ? `/city/${slug}` : undefined;
 }
 
 export default function YouTab() {
@@ -431,7 +454,14 @@ export default function YouTab() {
 						contentContainerStyle={styles.stripContent}
 					>
 						{recent.slice(0, RECENT_SHOWN).map((e) => (
-							<RecentTile key={e.id} entry={e} />
+							<RecentTile
+								key={e.id}
+								entry={e}
+								href={recentHref(
+									e,
+									(unit) => pool.geoUnits.find((u) => u.id === unit)?.citySlug,
+								)}
+							/>
 						))}
 					</ScrollView>
 				</>
