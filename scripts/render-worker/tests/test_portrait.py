@@ -46,3 +46,14 @@ def test_overlay_draws_a_circle_top_right_until_the_end_card(tmp_path):
     assert b > r  # the square's corner is outside the circle: the film shows
     r, g, b = px(3.5, cx, cy)
     assert b > r  # gone before the end card
+
+
+def test_the_circle_starts_below_the_feed_cards_agent_tag():
+    # `CardCorner` on the phone: discs 12 + 36, gap 8, the tag's margin 8 and
+    # height 36 — the tag ends 100 pt from the card's top. The card is the
+    # film whole (1080 × 1576) at the window less 22 pt of gutter; the
+    # narrowest phone, 375, gives the least room. Owner 2026-11-30: the tag
+    # sat on the circle at 17%.
+    tag_bottom = 12 + 36 + 8 + 8 + 36
+    film_height = (375 - 22) * 1576 / 1080
+    assert portrait.TOP * film_height >= tag_bottom + 8

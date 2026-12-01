@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 03:35 UTC — phase497: the talking portrait sits below the agent's tag
+
+**Objective**: owner: 「agent card和agent portrait 位置重合了」 — on a Spotlight with the talking portrait, the feed card's "Ask <name>" tag (`CardCorner`, under the heart row) lies over the top of the portrait burned into the film (phase475).
+**Measured**: the tag ends 100 pt below the card's top (discs 12 + 36, gap 8, margin 8, tag 36). The card is the 1080×1576 film whole at the window less 22 pt; at 390 wide that is 537 pt tall, so the circle's top at 17% is 91 pt — the tag covered its top ~9 pt. phase475's comment said the circle sat below the "Contact agent" button; it never did once the tag moved down («稍微向下一点»).
+**Asked**: two ways — the portrait stands in for the tag (tag hidden on portrait films, tap the circle to contact; free, works on the existing film) or the tag stays and the portrait moves down (new cuts only; the existing Laurel Springs cut needs a re-cut, ~$3.7 HeyGen). Owner: **tag stays, portrait moves down**. (My first question's option labels contradicted their descriptions; asked again before building.)
+**Actions**: `portrait.TOP` 0.17 → 0.22: 113 pt on a 375-wide phone, the narrowest, against the tag's 100. New test `test_the_circle_starts_below_the_feed_cards_agent_tag` (fails at 0.17, passes at 0.22). A line on `CardCorner`'s tag style pointing at `portrait.TOP`.
+**Not done**: the Laurel Springs re-cut. The talking-portrait clip is not kept anywhere (only in the worker's workdir), so moving the circle on an existing cut means a new HeyGen call. Reading `agent_films` / `tour_assemblies` with the service key was refused in auto mode, so I could not see which cut plays or queue one.
+**Verified**: render-worker pytest 166 passed (`test_pick_bgm.py` needs `.env.local`, not run from this worktree). Not seen on a device.
+**Learned**: toggling a constant with `sed -i` to the same-length value within one second leaves the old `.pyc` valid (same size, same mtime) — the suite read 0.17 from a 0.22 file. Delete `__pycache__` after such a check.
+
 ## 2026-12-01 03:06 UTC — phase496: a RECENT tile opens its place
 
 **Objective**: owner: 「you里面history的小区也要能点击进去」 — the You tab's RECENT strip showed a place's picture and name but led nowhere.

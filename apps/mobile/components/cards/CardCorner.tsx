@@ -314,6 +314,8 @@ const styles = StyleSheet.create({
 		height: CORNER_DISC,
 		// Twice the row's gap below the discs, so the tag reads as its own
 		// thing and not a fifth control (owner 2026-11-29: 「稍微向下一点」).
+		// A Spotlight's talking portrait is burned into the film just below
+		// this tag — moving it down means moving `portrait.TOP` with it.
 		marginTop: CORNER_GAP,
 		borderRadius: 10,
 		flexDirection: "row",
