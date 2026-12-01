@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 19:58 UTC — phase506.1: the first over-the-air update to store users — main `60b3001e` on build 25's runtime
+
+**Objective**: owner, with 1.1.2 (25) released at ~17:15 UTC and asked whether the sign-in question should ship with or without the new look: 「一起推」.
+**Actions**: from a clean checkout of main with `ios.buildNumber` set to "25" (not committed), `expo-updates fingerprint:generate` gave `e762540b147b5bd9491fc8179fa8b763edfaab22` — build 25's runtime exactly, so nothing on main since that build needs native code it lacks. `eas update --channel production --environment production --platform ios` → update `01a2332f-c1f9-7f85-a362-d988326b218d` (group `e2c7cdc8`), 19:58 UTC.
+**What it carries** (everything JS on main since build 25): the "Ask <first name>" tag and its place under a talking portrait (481, 497–500), question cards asked while unknown and the recommendation order (485–486), the white / deep-green look and larger type (492–495), RECENT tiles that open (496), a Spotlight's photos swiping (499), the Search map's preview rail (502–503), "Not available yet" on Live portrait (505), the agent-or-buyer question after sign-in (506).
+**Verified**: the update server answers a request with build 25's runtime and channel `production` with this update's id; a request with build 26's runtime gets none (26 is TestFlight-only and its runtime differs by the build number). Not seen on a phone running the store build.
+**How it arrives**: `checkAutomatically: ON_LOAD`, `fallbackToCacheTimeout: 0` — a phone downloads it on one launch and runs it from the NEXT cold start, so two opens.
+**Undo**: `eas update:rollback --channel production` (back to the JS inside build 25), or publish again from a fixed main the same way.
+**Learned**: `eas update --non-interactive` needs `--environment`. The buildNumber-in-fingerprint finding (2026-11-30) holds: publish for a store build from a checkout carrying THAT build's number and check the hash first.
+
 ## 2026-12-01 19:33 UTC — phase506: "agent or buyer?" is asked right after sign-in
 
 **Objective**: owner, after the first agent meet-up: 「这两天注册的人都是agents 但是他们不知道还要点击这个button成为agent 这里有friction 我觉得应该在注册的时候把这个确定下来 然后拿到所有需要的信息 做！」. The only way to become an agent was the You tab's "I'm an agent" row; the one outside account that signed up after the meeting (a Google sign-in from a KW team's domain) never opened it.
