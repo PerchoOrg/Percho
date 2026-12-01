@@ -10,9 +10,14 @@
  * and how many of each kind came back — so "what are people looking for
  * that we don't have" has an answer. A failed write is a warning, never a
  * failed search.
+ *
+ * An empty result also says what the words named — a city or a community
+ * we hold without a film (phase508, `lib/listings/search-place.ts`) — and
+ * the log keeps that kind.
  */
 
 import { type SearchResultDTO, searchEntities } from '@/lib/listings/search';
+import { resolveSearchPlace } from '@/lib/listings/search-place';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
 import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
@@ -31,6 +36,14 @@ export async function GET(req: Request) {
     const result = await searchEntities(parsed.data, {
       listings: parseMobileListingsFlag(new URL(req.url)),
     });
+    const empty =
+      result.cities.length +
+        result.communities.length +
+        result.listings.length +
+        result.schools.length ===
+      0;
+    const place = empty ? await placeOrNull(result.q) : null;
+    if (place) result.place = place;
     await logSearch(result);
     return NextResponse.json(result);
   } catch (err) {
@@ -40,12 +53,25 @@ export async function GET(req: Request) {
 }
 
 async function logSearch(r: SearchResultDTO): Promise<void> {
-  const { error } = await createUncachedServiceClient().from('search_log').insert({
-    q: r.q,
-    cities: r.cities.length,
-    communities: r.communities.length,
-    listings: r.listings.length,
-    schools: r.schools.length,
-  });
+  const { error } = await createUncachedServiceClient()
+    .from('search_log')
+    .insert({
+      q: r.q,
+      cities: r.cities.length,
+      communities: r.communities.length,
+      listings: r.listings.length,
+      schools: r.schools.length,
+      place_kind: r.place?.kind ?? null,
+    });
   if (error) console.warn('[mobile-search] log write failed', error.message);
+}
+
+/** What the words named is extra: a failed read leaves the search as it was. */
+async function placeOrNull(q: string) {
+  try {
+    return await resolveSearchPlace(q);
+  } catch (err) {
+    console.warn('[mobile-search] place read failed', err instanceof Error ? err.message : err);
+    return null;
+  }
 }

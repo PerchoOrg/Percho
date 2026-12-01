@@ -1,8 +1,14 @@
 /**
- * Under "Nothing matches …" (phase507): "Request this community" and "Make
+ * Under "Nothing matches …" (phase507): isCity
+							? "Request this city"
+							: "Request this community" and "Make
  * a Spotlight", side by side, for everyone — the owner ruled out telling
  * buyers and agents apart here (2026-12-01). The app says "community"
  * throughout, never "neighborhood".
+ *
+ * When the server says the words were a CITY (phase508; owner: 「有可能是
+ * city？ 要确认好了」) the button reads "Request this city", and there is no
+ * Spotlight — a Spotlight is one community, never a whole city.
  *
  * A request is one tap; the button then reads "Requested" for those words.
  * No promise of when — nothing makes the film on a clock yet.
@@ -21,7 +27,14 @@ import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-export function EmptySearchActions({ query }: { query: string }) {
+export function EmptySearchActions({
+	query,
+	placeKind,
+}: {
+	query: string;
+	placeKind?: "city" | "community";
+}) {
+	const isCity = placeKind === "city";
 	const q = query.trim();
 	const session = useAuthStore((s) => s.session);
 	const agentFor = useAgentStore((s) => s.userId);
@@ -60,20 +73,24 @@ export function EmptySearchActions({ query }: { query: string }) {
 						? "Requested ✓"
 						: sending
 							? "Sending…"
-							: "Request this community"}
+							: isCity
+								? "Request this city"
+								: "Request this community"}
 				</Text>
 			</Pressable>
-			<Pressable
-				style={[styles.btn, styles.secondary]}
-				onPress={() =>
-					router.push(spotlightPath({ signedIn: !!session, agent: isAgent }))
-				}
-				accessibilityRole="button"
-			>
-				<Text style={[styles.label, styles.secondaryLabel]}>
-					Make a {SPOTLIGHT.one}
-				</Text>
-			</Pressable>
+			{isCity ? null : (
+				<Pressable
+					style={[styles.btn, styles.secondary]}
+					onPress={() =>
+						router.push(spotlightPath({ signedIn: !!session, agent: isAgent }))
+					}
+					accessibilityRole="button"
+				>
+					<Text style={[styles.label, styles.secondaryLabel]}>
+						Make a {SPOTLIGHT.one}
+					</Text>
+				</Pressable>
+			)}
 		</View>
 	);
 }

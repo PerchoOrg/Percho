@@ -70,4 +70,13 @@ describe("parseSearchResult", () => {
 		expect(r.schools.map((x) => x.id)).toEqual(["s1"]);
 		expect(r.schools[0]?.zip).toBe("30024");
 	});
+	it("reads what an empty search named, and nothing else of `place`", () => {
+		expect(
+			parseSearchResult({ place: { kind: "city", name: "Roswell" } }).placeKind,
+		).toBe("city");
+		expect(
+			parseSearchResult({ place: { kind: "county" } }).placeKind,
+		).toBeUndefined();
+		expect("placeKind" in parseSearchResult({})).toBe(false);
+	});
 });

@@ -1214,7 +1214,10 @@ export default function SearchTab() {
 									<Text style={styles.empty}>
 										{`Nothing matches "${query.trim()}" yet.`}
 									</Text>
-									<EmptySearchActions query={query} />
+									<EmptySearchActions
+										query={query}
+										placeKind={hits.placeKind}
+									/>
 								</>
 							)}
 

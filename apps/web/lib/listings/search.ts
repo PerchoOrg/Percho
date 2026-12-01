@@ -50,6 +50,7 @@
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchCommunityListCards } from '@/lib/communities/list';
+import type { SearchPlaceDTO } from '@/lib/listings/search-place';
 import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
 
 const SEARCH_LIMIT = 24;
@@ -120,6 +121,11 @@ export interface SearchResultDTO {
   schools: SearchSchoolDTO[];
   listings: SearchListingDTO[];
   communities: SearchCommunityDTO[];
+  /**
+   * Only on an EMPTY result (phase508): the city or community the words
+   * named, so the app can say "Request this city" — `search-place.ts`.
+   */
+  place?: SearchPlaceDTO;
 }
 
 type ListingRow = {
