@@ -15,7 +15,7 @@ export const colors = {
 	 * `/demos/visual-refresh-v4`). Until then it was warm paper (#F7F5F0) under
 	 * brown text — every colour in the chrome a step of one beige, which
 	 * outside eyes read as machine-made. Now: white, near-black, one deep
-	 * green, and the icon bird's amber where the ground is green or film.
+	 * green.
 	 * Nothing here is a tint of the green: wells and hairlines are neutral.
 	 */
 	bg: "#FFFFFF",
@@ -58,15 +58,6 @@ export const colors = {
 	onBand: "#FFFFFF",
 	onBandDim: "#B9CEC5",
 	bandRule: "rgba(255,255,255,0.25)",
-	/**
-	 * The icon bird's amber. ONLY on the band or on film — the Map button, a
-	 * film's progress, the disc after a name, a selected chip — and only as a
-	 * small solid mark. It is 2:1 on white: never on a white ground, never as
-	 * text. `amberDeep` is its pressed state.
-	 */
-	amber: "#F0A94B",
-	amberDeep: "#D9963E",
-	onAmber: "#0E4534",
 	/**
 	 * "Watch" — the ! beside a verdict line, what the dues do NOT cover. A
 	 * meaning of its own, like `pos` and `neg`, and never the accent: it is the
@@ -283,13 +274,17 @@ export const feedHeader = {
 	title: "#FFFFFF",
 	/** The context row and the figures' labels. */
 	context: "#B9CEC5",
-	/** Map pill label + pin: the green, on the amber pill. */
+	/** Map pill label + pin: the green, on the white pill. */
 	accent: "#0E4534",
-	/** The pill's fill — the bird's amber, the one amber thing in the header. */
-	mapFill: "#F0A94B",
+	/**
+	 * The pill's fill — white (phase493). It was the icon bird's amber for a
+	 * day; owner on the phone: 「这个琥珀色太跳脱了」. The app's amber is the
+	 * icon's alone now.
+	 */
+	mapFill: "#FFFFFF",
 	/** Pressed: the fill DARKENS. A filled control must not fade. */
-	mapPressed: "#D9963E",
-	/** A place's page: the way back, a quiet disc so Map stays the one amber. */
+	mapPressed: "#D5E0DB",
+	/** A place's page: the way back, a quiet disc beside the white Map pill. */
 	backFill: "rgba(255,255,255,0.16)",
 	backPressed: "rgba(255,255,255,0.28)",
 	backArm: "#FFFFFF",

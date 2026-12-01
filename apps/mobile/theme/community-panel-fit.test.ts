@@ -163,11 +163,13 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		// Explore any more.
 		expect(SRC).not.toMatch(/>\s*Explore\s*<\/Text>/);
 		expect(SRC).toContain("accessibilityLabel={`Explore ${card.name}`}");
-		// A disc after the name says it opens something (phase404.10: a thin
-		// `›` in the name's own ink did not). The bird's amber since phase492
-		// — on film, where the amber is allowed; white until then.
+		// A white disc after the name says it opens something (phase404.10:
+		// a thin `›` in the name's own ink did not). Amber for a day in
+		// phase492; the owner found it too loud on the phone.
 		expect(SRC).toContain("styles.nameDisc");
-		expect(SRC).toMatch(/nameDisc: \{[^}]*backgroundColor: colors\.amber/);
+		expect(SRC).toMatch(
+			/nameDisc: \{[^}]*backgroundColor: "rgba\(255,255,255,0\.92\)"/,
+		);
 		const name = SRC.indexOf("arm(EXPLORE_TAP_TARGET)");
 		const pill = SRC.indexOf("arm(DECK_TAP_TARGET)");
 		expect(name).toBeGreaterThan(-1);

@@ -183,7 +183,7 @@ import {
 import { contactAgent } from "../../lib/agent/contact";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
-import { colors, redline, redlineRadii } from "../../theme/tokens";
+import { redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
@@ -1069,12 +1069,9 @@ export function CommunityFace({
 	);
 }
 
-/** A rail dot the film has passed: the progress line's own amber. */
-const RAIL_PASSED = colors.amber;
-
 /**
  * A dot on the rail's progress line, where one part of a city film hands over
- * to the next. Amber once the film has passed it. Its own component for the
+ * to the next. White once the film has passed it. Its own component for the
  * reason `ProgressDash` is: one `useAnimatedStyle` each.
  */
 function RailDot({
@@ -1085,7 +1082,7 @@ function RailDot({
 	at: number;
 }) {
 	const style = useAnimatedStyle(() => ({
-		backgroundColor: progress.value >= at ? RAIL_PASSED : "#8E918E",
+		backgroundColor: progress.value >= at ? "#FFFFFF" : "#8E918E",
 	}));
 	return (
 		<View
@@ -1309,9 +1306,7 @@ const styles = StyleSheet.create({
 		borderRadius: 1,
 		backgroundColor: "rgba(255,255,255,0.26)",
 	},
-	/** The film's progress is the bird's amber (phase492) — on film, where
-	 * the amber is allowed. */
-	railFill: { width: 2, borderRadius: 1, backgroundColor: colors.amber },
+	railFill: { width: 2, borderRadius: 1, backgroundColor: "#FFFFFF" },
 	/** A part's cell: its word level with the middle of its stretch. */
 	railCell: {
 		flexBasis: 0,
@@ -1391,8 +1386,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		gap: 8,
 	},
-	/** A 26pt disc in the bird's amber (phase492; the pill's white until
-	 * then): the one small mark that says the name opens something. */
+	/** The pill's white, as a 26pt disc. */
 	nameDisc: {
 		width: 26,
 		height: 26,
@@ -1400,7 +1394,7 @@ const styles = StyleSheet.create({
 		flexShrink: 0,
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: colors.amber,
+		backgroundColor: "rgba(255,255,255,0.92)",
 	},
 	/** A chevron from two borders, pointing right; nudged to sit centred. */
 	nameDiscArm: {
@@ -1409,7 +1403,7 @@ const styles = StyleSheet.create({
 		marginRight: 2,
 		borderTopWidth: 2,
 		borderRightWidth: 2,
-		borderColor: colors.onAmber,
+		borderColor: "#181B18",
 		transform: [{ rotate: "45deg" }],
 	},
 	/** A home's lines under its price: the specs, then the quieter address. */
@@ -1535,7 +1529,7 @@ const styles = StyleSheet.create({
 	dashFill: {
 		height: PROGRESS_H,
 		borderRadius: PROGRESS_H / 2,
-		backgroundColor: colors.amber,
+		backgroundColor: "#FFFFFF",
 	},
 
 	// ─── Pin art (see `PinIcon`) ──────────────────────────────────────────

@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 01:30 UTC — phase493: the amber is gone; the tab bar and the feed's ground are green
+
+**Objective**: owner, first look at phase492 on the dev client: 「这个琥珀色太跳脱了 feed 主页上方大面积的绿 下方是浅色 感觉头重脚轻」.
+**Actions**:
+- **Amber removed everywhere** (`colors.amber` / `amberDeep` / `onAmber` deleted): the Map pill is white with the green label, the film's progress (dashes, the city rail and its passed dots), the disc after a card's name and the lit chip on a page's film are white again, as before phase492. The app's amber is the icon's alone.
+- **A foot for the green**: `TabBar` is the band's green on every tab — white icon, label and roof for the tab in front, 60% white for the rest, a 16% white hairline above. The feed's `page` is green behind the card as well, so the film sits in one green frame from the clock to the bar instead of under a green block with white below.
+- `community-panel-fit.test.ts` back to the white disc; spec §0.3 and the release note reworded.
+**Decisions**: two ways to cure top-heavy — take the green off the top (design 3 of v4, white with green type) or put green at the bottom (design 2, "green cinema"). Took the second: he chose the deep green for its weight, and his complaint was the balance, not the amount. The bar is green on all tabs rather than on the feed alone — one bar that changed colour between tabs would be a new inconsistency.
+**Verified**: typecheck 0, vitest 1105, biome unchanged (10 / 6). Not seen on a device.
+**Next steps**: owner looks again. If the green is now too much, the fallback is design 3 for the feed.
+
 ## 2026-11-30 23:55 UTC — phase492: the app is white, deep green and the bird's amber, and its type is a step larger
 
 **Objective**: owner picked design 4 off `/demos/visual-refresh-v4` (「4」), asked whether "hundreds of fonts" is normal and how good apps do it, and said 「想好了就动手改吧 接着做」. So: the colour of design 4 and the type scale he approved off v1 (phase487), built in `apps/mobile`.

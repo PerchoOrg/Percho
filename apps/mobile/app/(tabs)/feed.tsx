@@ -1720,7 +1720,9 @@ const styles = StyleSheet.create({
 	 * Everything between the status bar (and the offline bar) and the tab bar,
 	 * the card `CARD_FOOT` above the bar. Measured: `feedPage` decides what fits.
 	 */
-	page: { flex: 1, paddingBottom: CARD_FOOT, backgroundColor: colors.bg },
+	/** Green behind the card too (phase493): the film sits in one frame of
+	 * the band's colour, from the clock to the tab bar. */
+	page: { flex: 1, paddingBottom: CARD_FOOT, backgroundColor: colors.band },
 	/** The leftover, shared out: above the block, and under the card. */
 	room: { flex: ROOM_ABOVE, backgroundColor: colors.band },
 	/** The blocks' ground: the band, and its foot under the figures. */
