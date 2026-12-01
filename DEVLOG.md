@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 18:50 UTC — phase504: listings back on the web so FMLS can see the Rule 13 disclosures; FMLS review account
+
+**Objective**: FMLS (data@fmls.com, 2026-12-01 18:31 UTC, licence thread): "We are ready to grant your access to live data, but you must demonstrate Rule 13 display rules. We noticed that they are no longer implemented on your website… Also, we need to be able to log in to your website and see what the data looks like." The disclosures were built in phase307 but hidden since phase311 turned `LISTINGS_ON_WEB` off. Owner chose: show listings on the whole site again, and only the test data ("只用测试").
+**Context**: owner paid FMLS invoice #20230 ($5,000) 2026-12-01 15:50 UTC. At 17:54 UTC the existing Bridge token already returned the live `fmls` feed (2,472,325 records, 38,988 Active; Suwanee 379, Johns Creek 213, Alpharetta 653 active) — no new credentials. Nothing is imported from it: `listings` still holds only the six `fmls_bridge` test rows (MLS #5893300, 7404568, 7049147, 6826677, 5303661, 6755168).
+**Actions**:
+- `apps/web/lib/listings/listings-on-web.ts`: `LISTINGS_ON_WEB = true`; header rewritten (why it was off, why it is on, iOS keeps its own switch).
+- `CaptionCard.tsx` (the full-screen card on `/v/fmls/<id>` and the For You feed): for FMLS listings the closed caption now ends with "Listed by {agent} · {office}" and the 13.7(e)2 detail disclosure + 13.8 Technical Entity statement. Before, they were only inside the "More" sheet, so a reviewer loading a listing page saw neither.
+- FMLS review account `fmls-review@percho.co` (user `ec043190…`) created with the Supabase admin API, email confirmed, buyer; password sign-in 200. Password given to the owner for the FMLS reply only; not in any repo file.
+**Verification**: web typecheck 0; `next build` 0; vitest 1496/1497 — the one failure is `devlog-order.test.ts` on the existing phase501.5/phase502 order, not this change; biome 16 errors / 180 warnings, all in files this change does not touch (same on main). Local `next start` of the build: `/browse` 200 with six `FMLS #` labels, the 13.7(e)i results disclosure, DMCA link and Technical Entity; `/search?q=Lost` the same; `/v/fmls/d9e2c4cd…` shows the listing brokerage, detail disclosure and Technical Entity on the card without opening it (desktop screenshot; Chrome on the Mac won't render a 390 px window, so the phone shot was cropped).
+**Decisions**: whole-site on, not a reviewer-only gate — owner's pick. Disclosure on the card rather than auto-opening the sheet: the sheet hides the photo. Kept the in-sheet copy (rule says every detail view).
+**Issues**: "Full screen" pill on the card now sits beside "More ↑" on desktop because the caption is taller; cosmetic. The test rows say "No street address" for four of six — FMLS will see that.
+**Next steps**: owner sends the reply to FMLS with the review login. Before any live listing is imported: owner's word on which listings, and the iOS Vendor System amendment before homes reach the app. Recheck the Bridge counts after FMLS answers.
+
 ## 2026-12-01 09:05 UTC — phase503: the Search map gets a preview rail of its own marks (phase502's saved layer undone)
 
 **Objective**: owner on phase502: 「不是展示saved个数 是对地图上community等的横向滑动列表预览的补充」. I had read "move the Saved map view to Search" as "show the saves on the Search map"; he meant the PATTERN — a map with a swipeable row of preview cards under it — applied to what the Search map already shows.

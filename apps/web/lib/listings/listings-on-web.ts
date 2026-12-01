@@ -1,11 +1,12 @@
 /**
  * Whether the public web shows home listings at all.
  *
- * Off since phase311 (owner, 2026-11-14: "web上不要显示房子"). The web follows
- * the iOS v1.0 rule — communities only (`apps/mobile/lib/listings-in-app.ts`,
- * DEVLOG phase308). The FMLS rows on the site are demo data, and the licence
- * fee falls due when live listings are first displayed (Appendix B), so
- * nothing listing-shaped reaches a buyer until the owner turns this back on.
+ * On again since phase504 (owner, 2026-12-01). It was off from phase311
+ * (2026-11-14, "web上不要显示房子"), which also hid the FMLS Rule 13
+ * disclosures; FMLS then held live access until they could see them on the
+ * site. The licence fee is paid. The listings shown are still the six FMLS
+ * test rows — no live import yet (owner: "只用测试"). iOS keeps its own switch
+ * (`apps/mobile/lib/listings-in-app.ts`) and still shows none.
  *
  * Off means: every buyer-facing listing route redirects to the neighbourhood
  * grid (`isListingRoute`, enforced in the middleware), and the surfaces that
@@ -17,7 +18,7 @@
  * 「加房子分享」): `/watch/home/<id>`, what a home shared from the app opens.
  * Nothing links to it and it is not indexed; see its header.
  */
-export const LISTINGS_ON_WEB = false;
+export const LISTINGS_ON_WEB = true;
 
 /**
  * The buyer's home surface — where the landing page, sign-in and empty states

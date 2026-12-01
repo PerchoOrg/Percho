@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-01
+- **Homes are back on the website.** percho.co shows home listings again: the For You grid, search, listing pages, Favorites and the homes on a neighbourhood page. They are still FMLS sample listings, not homes for sale. Every listing shows its FMLS number and listing brokerage, and every page with listings carries FMLS's required notice, now also at the bottom of a listing page without opening its details. The iOS app still shows no homes.
 - **Preview places on the Search map.** Zoom in on the Search map and the neighbourhoods in view now also appear as a row of cards along the bottom. Tap a neighbourhood on the map and its card comes up, with its mark outlined in black; swipe the row to move through the others; tap a card to open that place. (Tapping a place on the map used to open it straight away.) The Saved tab no longer has its own Map view — it keeps Grid, List and City. Arrives with the next app update.
 - **Swipe through a Spotlight's photos.** For agents: on a Spotlight's page, a photo or video opened full screen can now be swiped left or right to see the others, without closing it first. Arrives with the next app update.
 
