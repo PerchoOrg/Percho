@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 07:50 UTC — phase501: a 90-second pitch film for the KW meet-up, cut from the owner's screen recordings (demo only)
+
+**Objective**: owner, the night before Tuesday's 10 a.m. KW agent meet-up: a ~60 s demo, then 「要展示percho app的功能 最好是录屏的模式」, then a four-layer structure (Problem / Vision / Product demo / Value for agents) at 90 s with his line "Find where you belong — discover neighborhoods before you search for homes", and 「把电量那一行截掉」.
+**Material**: six screen recordings from his phone (Drive folder, 592×1280, one 448×960; 383 s in all): the feed with a thumbs-down, Suwanee's city film and page, Windward / White Columns / St. Ives, Vivian's Laurel Springs with the talking portrait, Windermere through Search, Saved → Compare, You → New spotlight → the photo picker. Not recorded: the share sheet, a tap on "Ask Vivian", the You tab's preferences, the map's Schools layer, the place-recognised step.
+**Actions**: `apps/web/public/demos/kw-pitch-v1/` — `percho-kw-90s.mp4` (1080×1920, 90.8 s, 13 MB), `index.html` (player + download, noindex), `poster.jpg`. Cut: problem card 9 s → vision card 8 s → Windward film 7 s → swipes and a thumbs-down 8.5 s → Suwanee city film 8 s → Search 6 s → Windermere's page 11.5 s → Saved and Compare 12 s → Vivian's Laurel Springs 8.5 s → New spotlight at 2× 5 s → end card with Tuesday's QR (`?src=kw-1201`) 7 s. Each recording sits in a rounded window on the green with its caption above; the status row (clock, signal, battery, the red recording pill) is cropped off every shot. Film sound is kept where a film plays.
+**Decisions**: captions above the screen rather than over it — the recordings are small and the app's own type would fight them. No claim that an agent sees a buyer's preferences (nothing shares them). St. Ives ("Ask Qiao") left out in favour of Vivian's film.
+**Issues**: the Drive connector had no read scope and the folder needed sign-in; the owner opened it to anyone with the link. This Mac's ffmpeg has no `drawtext` — captions and cards are HTML rendered by headless Chrome to PNG and overlaid. Joining segments with stream copy dropped the two opening cards on decode; the join is a full re-encode.
+**Risks**: the Laurel Springs segment is the test Spotlight (other people's Google photos) — the film is for playing in the room, not for sending. The QR lands on `/agents`, which is still the July page until `phase491/agents-spotlight-page` is merged on his word. Sources and the build script are in the session scratchpad only.
+**Next steps**: his look; recuts on request.
+
 ## 2026-12-01 04:58 UTC — phase500: on a portrait film the circle is the agent's tag
 
 **Objective**: owner's screenshot of Laurel Springs, tag and talking portrait both at the top right: 「两个同时出现 太冗余 把ask vivian放在头像下面并且把头像那部分都做成可以点击的」.
