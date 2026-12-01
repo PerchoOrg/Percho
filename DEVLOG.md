@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 08:45 UTC — phase501.3: the KW pitch film recut — white, three seconds of vision, features, the agent's path, value for agents
+
+**Objective**: owner on the first cut: 「15秒前都不要 只留3秒vision - 背景太绿了 简单点」; show the basics (swipe, Explore and its nested pages, like, dislike, compare, search), then the agent's branded community film from uploading photos to the recognised community to the full film, then value for agents — 「dont say 先到先得那句」.
+**Actions**: `percho-kw-v2.mp4` replaces `percho-kw-90s.mp4` (new name so no phone or CDN plays the old one), 87 s, white ground, dark captions, a hairline round each recording. Order: vision card 3 s → Windward film → heart → thumbs-down → Suwanee's page → its schools list → the Fortune source → Search → Windermere's page → Saved and Compare → New spotlight photo picker (1.6×) → a held frame of My Spotlights for the recognition line → Vivian's Laurel Springs film 12 s → end card "For agents" (name and face on the film / a link for relocating clients / buyers tap your name) with Tuesday's QR. The problem card and "First agent in holds the neighborhood" are gone.
+**Issues**: the recognition step was not recorded — the line "Percho reads where they were taken and names the community" sits over the My Spotlights list (Laurel Springs · Live), not over the real "Where is this?" screen. The schools list and the heart come from the 448-wide recording and are softer than the rest.
+**Next steps**: if he records the recognition screen (and sends originals rather than compressed copies), swap them in.
+
 ## 2026-12-01 07:50 UTC — phase501: a 90-second pitch film for the KW meet-up, cut from the owner's screen recordings (demo only)
 
 **Objective**: owner, the night before Tuesday's 10 a.m. KW agent meet-up: a ~60 s demo, then 「要展示percho app的功能 最好是录屏的模式」, then a four-layer structure (Problem / Vision / Product demo / Value for agents) at 90 s with his line "Find where you belong — discover neighborhoods before you search for homes", and 「把电量那一行截掉」.

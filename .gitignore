@@ -50,7 +50,7 @@ package-lock.json
 # The hosted customer-study demo is a deliberate static asset (phase134).
 !apps/web/public/research/percho-demo-*-720p.mp4
 # The KW pitch film is played from this page on the owner's phone (phase501).
-!apps/web/public/demos/kw-pitch-v1/percho-kw-90s.mp4
+!apps/web/public/demos/kw-pitch-v1/percho-kw-v2.mp4
 *.webm
 *.mkv
 
