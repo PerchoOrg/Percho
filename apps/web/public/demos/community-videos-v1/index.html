@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一个小区的多个视频 — 放在小区页里</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f3f1ec; color: #1b1a17; font: 15px/1.5 -apple-system, "PingFang SC", system-ui, sans-serif; padding: 28px 16px 60px; }
+  h1 { font-size: 22px; text-align: center; }
+  .lede { max-width: 720px; margin: 8px auto 26px; text-align: center; color: #5d5a53; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+  .opt { width: 330px; }
+  .opt h2 { font-size: 17px; margin-bottom: 4px; }
+  .opt p { color: #5d5a53; font-size: 13.5px; margin: 6px 0 12px; min-height: 84px; }
+  .phone { background: #fff; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .hero { position: relative; height: 300px; background-size: cover; background-position: center; }
+  .hero .top { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+  .hero .top i { width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.38); display: inline-block; margin-left: 6px; }
+  .hero .bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 4px; }
+  .hero .bar b { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.45); }
+  .hero .bar b.on { background: #fff; }
+  .tag { position: absolute; left: 12px; bottom: 26px; display: flex; align-items: center; gap: 8px; background: rgba(14,13,11,.5); color: #fff; border-radius: 99px; padding: 4px 12px 4px 4px; }
+  .tag img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; }
+  .tag b { display: block; font-size: 13.5px; } .tag span { display: block; font-size: 11px; opacity: .85; }
+  .body { padding: 16px 16px 20px; }
+  .headline { display: flex; justify-content: space-between; align-items: baseline; }
+  .name { font: 25px/1.1 Georgia, serif; color: #0E4534; }
+  .place { font-size: 13px; color: #6d6a63; }
+  .head { font-size: 11px; font-weight: 700; letter-spacing: .09em; color: #6d6a63; margin: 18px 0 8px; }
+  .strip { display: flex; gap: 10px; overflow: hidden; }
+  .v { width: 92px; flex: none; }
+  .v .pic { position: relative; height: 122px; border-radius: 12px; background-size: cover; background-position: center; border: 2.5px solid transparent; }
+  .v.on .pic { border-color: #0E4534; }
+  .v .pic img { position: absolute; left: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; }
+  .v .pic u { position: absolute; left: 6px; bottom: 6px; text-decoration: none; background: #0E4534; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 99px; }
+  .v .pic u.ini { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #5d5a53; text-align: center; line-height: 26px; }
+  .v .pic em { position: absolute; right: 6px; top: 6px; font-style: normal; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 99px; }
+  .v b { display: block; font-size: 12.5px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v span { display: block; font-size: 11px; color: #6d6a63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .by { display: flex; align-items: center; gap: 10px; margin-top: 12px; background: #f2f5f3; border-radius: 14px; padding: 8px 10px 8px 8px; }
+  .by img { width: 40px; height: 40px; border-radius: 50%; }
+  .by .t { flex: 1; line-height: 1.25; }
+  .by b { display: block; font-size: 14.5px; } .by em { display: block; font-style: normal; font-size: 12px; color: #6d6a63; }
+  .by .go { font-size: 13px; font-weight: 600; background: #0E4534; color: #fff; border-radius: 99px; padding: 6px 13px; }
+  .cardx { margin-top: 16px; border: 1px solid #e6e3dc; border-radius: 16px; padding: 14px; color: #6d6a63; font-size: 13px; }
+  .cardx b { display: block; color: #1b1a17; font-size: 15px; }
+  .note { max-width: 720px; margin: 34px auto 0; background: #fff; border-radius: 16px; padding: 18px 22px; color: #3b3934; }
+  .note h3 { font-size: 15px; margin: 10px 0 6px; } .note h3:first-child { margin-top: 0; }
+  .note li { margin-left: 18px; }
+  .small { text-align: center; color: #8a867d; font-size: 12.5px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<h1>同一个小区的多个视频 — 放在小区页里</h1>
+<p class="lede">画的是 Westside Commons 的小区页（从 feed 卡片点 Explore 进来的那一页）。画面是它现在这条片子的真实画面；两位 agent 的版本是示意 —— 现在还没有哪个小区同时有 Percho 和 agent 的片子。</p>
+
+<div class="row">
+  <div class="opt">
+    <h2>① 刚进来</h2>
+    <p>顶上放的还是 Percho 的片子。小区名字下面多一排「VIDEOS」：第一个是 Percho 的，后面每位 agent 一个，带她的头像和名字。只有一条片子的小区不出现这一排。</p>
+    <div class="phone">
+      <div class="hero" style="background-image:url(w3.jpg)">
+        <div class="top"><i></i><span><i></i><i></i><i></i></span></div>
+        <div class="bar"><b class="on"></b><b></b><b></b><b></b><b></b></div>
+      </div>
+      <div class="body">
+        <div class="headline"><div class="name">Westside Commons</div><div class="place">Alpharetta, GA</div></div>
+        <div class="head">VIDEOS · 3</div>
+        <div class="strip">
+          <div class="v on"><div class="pic" style="background-image:url(w3.jpg)"><u>Percho</u><em>1:13</em></div><b>Percho</b><span>Playing</span></div>
+          <div class="v"><div class="pic" style="background-image:url(w7.jpg)"><img src="agent.jpg" alt=""><em>0:58</em></div><b>Vivian</b><span>Keller Williams</span></div>
+          <div class="v"><div class="pic" style="background-image:url(w15.jpg)"><u class="ini">SY</u><em>1:05</em></div><b>Stanley Yorker</b><span>Keller Williams</span></div>
+        </div>
+        <div class="cardx"><b>Schools</b>下面的内容（学校、房价、安全…）和现在一样，不动。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <h2>② 点了 Vivian 那一格</h2>
+    <p>顶上换成她的版本，从头播放，画面上有她的标签。那一排下面出现她的名片和 Contact（点了打电话 / 发邮件，和 feed 上一样）。点回 Percho 那一格，名片消失。</p>
+    <div class="phone">
+      <div class="hero" style="background-image:url(w7.jpg)">
+        <div class="top"><i></i><span><i></i><i></i><i></i></span></div>
+        <div class="tag"><img src="agent.jpg" alt=""><div><b>Vivian</b><span>Keller Williams</span></div></div>
+        <div class="bar"><b class="on"></b><b></b><b></b><b></b></div>
+      </div>
+      <div class="body">
+        <div class="headline"><div class="name">Westside Commons</div><div class="place">Alpharetta, GA</div></div>
+        <div class="head">VIDEOS · 3</div>
+        <div class="strip">
+          <div class="v"><div class="pic" style="background-image:url(w3.jpg)"><u>Percho</u><em>1:13</em></div><b>Percho</b><span>&nbsp;</span></div>
+          <div class="v on"><div class="pic" style="background-image:url(w7.jpg)"><img src="agent.jpg" alt=""><em>0:58</em></div><b>Vivian</b><span>Playing</span></div>
+          <div class="v"><div class="pic" style="background-image:url(w15.jpg)"><u class="ini">SY</u><em>1:05</em></div><b>Stanley Yorker</b><span>Keller Williams</span></div>
+        </div>
+        <div class="by"><img src="agent.jpg" alt=""><div class="t"><b>Vivian</b><em>Keller Williams</em></div><span class="go">Contact</span></div>
+        <div class="cardx"><b>Schools</b>下面的内容不随版本变化 —— 小区的数据只有一份。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <h3>规则</h3>
+  <ul>
+    <li>Feed 不变：每个小区一张卡。有 Percho 的片子就放 Percho 的；没有，才放 agent 的（和现在一样）。</li>
+    <li>这一排的顺序：Percho 第一，agent 按上线时间，早的在前。agent 关掉的、还没上线的不出现。</li>
+    <li>agent 自己的分享链接照旧，打开直接是她的版本。</li>
+    <li>Percho 的片子 agent 不能改；头像、名字、声音这些只在她自己那一格里。</li>
+    <li>要发一次 app 更新（OTA）才能看到。</li>
+  </ul>
+  <h3>回复</h3>
+  <ul>
+    <li>「可以」—— 我就照这个做。</li>
+    <li>或者告诉我哪里要改：位置（现在在名字下面）、格子大小、名片要不要。</li>
+  </ul>
+</div>
+<p class="small">community-videos-v1 · 2026-12-01</p>
+</body>
+</html>
