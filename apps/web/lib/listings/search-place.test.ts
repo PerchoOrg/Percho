@@ -40,4 +40,13 @@ describe('pickSearchPlace', () => {
   it('is null when nothing matches', () => {
     expect(pickSearchPlace('zzqx', [], [])).toBeNull();
   });
+  it('matches a name across the punctuation the search fold removed', () => {
+    expect(
+      pickSearchPlace(
+        'st ives',
+        [],
+        [row('s', 'St. Ives', 'Johns Creek'), row('t', 'St. Ives Lake')],
+      ),
+    ).toMatchObject({ kind: 'community', communityId: 's' });
+  });
 });

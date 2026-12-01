@@ -218,6 +218,15 @@ export async function searchCities(q: string): Promise<SearchCityDTO[]> {
     }));
 }
 
+/**
+ * A NAME pattern that survives the fold (phase508.1): `mobileSearchQuerySchema`
+ * turns "St. Ives" into "st ives", which `%st ives%` never finds in the name
+ * "St. Ives". Any run of characters may stand between the words instead.
+ */
+export function nameLike(q: string): string {
+  return `%${q.split(' ').join('%')}%`;
+}
+
 /** A five-digit query is a ZIP (phase410): it matches `zip` exactly, not names. */
 export function isZipQuery(q: string): boolean {
   return /^\d{5}$/.test(q);
@@ -326,7 +335,10 @@ export async function searchEntities(
     opts.listings ? listingSearch(supabase, like) : NO_LISTINGS,
     // A ZIP is the community's own (`backfill-community-zip.ts`, from the
     // Census's ZIP areas), so 30024 finds Suwanee's communities exactly.
-    (zip ? communityRead.eq('zip', q) : communityRead.or(`name.ilike.${like},city.ilike.${like}`))
+    (zip
+      ? communityRead.eq('zip', q)
+      : communityRead.or(`name.ilike.${nameLike(q)},city.ilike.${like}`)
+    )
       .order('name', { ascending: true })
       .limit(COMMUNITY_LIMIT),
     schoolSearch(supabase, q),
