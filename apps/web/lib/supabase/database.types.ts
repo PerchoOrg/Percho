@@ -1223,23 +1223,32 @@ export type Database = {
       }
       community_requests: {
         Row: {
+          community_id: string | null
           created_at: string
           id: number
           install_id: string
+          place_kind: string | null
+          place_name: string | null
           q: string
           user_id: string | null
         }
         Insert: {
+          community_id?: string | null
           created_at?: string
           id?: never
           install_id: string
+          place_kind?: string | null
+          place_name?: string | null
           q: string
           user_id?: string | null
         }
         Update: {
+          community_id?: string | null
           created_at?: string
           id?: never
           install_id?: string
+          place_kind?: string | null
+          place_name?: string | null
           q?: string
           user_id?: string | null
         }
@@ -3473,6 +3482,7 @@ export type Database = {
           created_at: string
           id: number
           listings: number
+          place_kind: string | null
           q: string
           schools: number
         }
@@ -3482,6 +3492,7 @@ export type Database = {
           created_at?: string
           id?: never
           listings?: number
+          place_kind?: string | null
           q: string
           schools?: number
         }
@@ -3491,6 +3502,7 @@ export type Database = {
           created_at?: string
           id?: never
           listings?: number
+          place_kind?: string | null
           q?: string
           schools?: number
         }

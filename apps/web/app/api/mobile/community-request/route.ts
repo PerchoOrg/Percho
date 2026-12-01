@@ -8,11 +8,15 @@
  * and agents alike). A repeat of the same words from the same install is
  * the same request — the insert ignores the (install_id, q) duplicate.
  *
+ * What the words named is settled here, not taken from the app (phase508):
+ * a city or a community, and which one when that is certain.
+ *
  * Attribution and rate limiting follow `/api/mobile/events`: the session
  * token, when sent, stamps the user id (a bad one does not reject); the
  * per-install cap is a soft in-memory ceiling, not a security boundary.
  */
 
+import { resolveSearchPlace } from '@/lib/listings/search-place';
 import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
 import { mobileCommunityRequestSchema } from '@/lib/zod/mobile-community-request';
 import { NextResponse } from 'next/server';
@@ -59,10 +63,25 @@ export async function POST(req: Request) {
     userId = data.user?.id ?? null;
   }
 
+  let place: Awaited<ReturnType<typeof resolveSearchPlace>> = null;
+  try {
+    place = await resolveSearchPlace(parsed.data.q);
+  } catch (err) {
+    // The words are the request; what they named can be settled later.
+    console.warn('[community-request] place read failed', err instanceof Error ? err.message : err);
+  }
+
   const { error } = await createServiceClient()
     .from('community_requests')
     .upsert(
-      { q: parsed.data.q, install_id: parsed.data.installId, user_id: userId },
+      {
+        q: parsed.data.q,
+        install_id: parsed.data.installId,
+        user_id: userId,
+        place_kind: place?.kind ?? null,
+        place_name: place?.name ?? null,
+        community_id: place?.communityId ?? null,
+      },
       { onConflict: 'install_id,q', ignoreDuplicates: true },
     );
 

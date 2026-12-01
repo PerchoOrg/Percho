@@ -60,6 +60,12 @@ export interface SearchResult {
 	schools: SearchSchool[];
 	listings: SearchListing[];
 	communities: SearchCommunity[];
+	/**
+	 * Only on an empty result (phase508): whether the words named a city or a
+	 * community we hold without a film. Absent when neither, or from an older
+	 * server.
+	 */
+	placeKind?: "city" | "community";
 }
 
 const str = (v: unknown): string | undefined =>
@@ -167,5 +173,12 @@ export function parseSearchResult(json: unknown): SearchResult {
 		communities: communities
 			.map(parseCommunity)
 			.filter((x): x is SearchCommunity => x !== null),
+		...placeKindOf(o.place),
 	};
+}
+
+function placeKindOf(v: unknown): Pick<SearchResult, "placeKind"> {
+	const kind =
+		v && typeof v === "object" ? (v as { kind?: unknown }).kind : undefined;
+	return kind === "city" || kind === "community" ? { placeKind: kind } : {};
 }

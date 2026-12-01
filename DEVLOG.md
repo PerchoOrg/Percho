@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 20:33 UTC — phase508: an empty search says whether the words were a city or a community
+
+**Objective**: owner, on phase507's "Request this community" under every empty search: 「有可能是city？ 要确认好了」. Only the 8 filmed cities have a `cities` row; every other Georgia city exists only as `communities.city` (22,731 active rows). So "roswell" came back empty and was offered — and recorded — as a community request.
+**Actions**:
+- `lib/listings/search-place.ts` — `resolveSearchPlace(q)` reads the WHOLE communities table (anon client, ~0.1 s): `city ilike q` → **city** (checked first: "roswell" is also inside "Enclave at East Roswell"); else `name ilike %q%` → **community**, bound to an id/name only when one is meant (a single match, or exactly one name equal to the words); else null. `pickSearchPlace` is the pure rule, 6 tests.
+- `/api/mobile/search` adds `place` to an EMPTY result only, and `search_log.place_kind`; a failed place read is a warning, not a failed search. `/api/mobile/community-request` settles the place itself (never trusts the app) into `place_kind` / `place_name` / `community_id`.
+- Migration `20261201220000_search_place_kind.sql` adds those columns; types hand-edited.
+- App: `parseSearchResult` reads `place.kind` → `placeKind`; `EmptySearchActions` says "Request this city" and drops "Make a Spotlight" for a city (a Spotlight is one community, never a city); otherwise unchanged ("Request this community" also when nothing matched — typo or a place we do not hold).
+**Decisions**: hiding Spotlight on a city is my call — reversible in one line. Old clients (phase507 OTA) ignore `place`, so until the next OTA they still read "Request this community" for a city, but the request row is already recorded as `city` server-side.
+**Known gap**: the search fold drops punctuation, so "st. ives" → "st ives" does not match the name "St. Ives" — same limit as search itself.
+**Next steps**: an OTA for the label (his word).
+
 ## 2026-12-01 20:28 UTC — phase507.1: OTA of phase507 to store users
 
 **Objective**: owner: 「推ota」.
