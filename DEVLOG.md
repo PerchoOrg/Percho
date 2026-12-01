@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 21:42 UTC — phase512: Westside Commons re-cut without the "pets" shot
+
+**Objective**: owner on phase511's Westside Commons film: 「westside 的最后pets 照片不对 删掉」 — shot 22, Fetch Park's neon "BARK" sign over an Airstream bar, narrated "Pet-friendly parks provide open social areas nearby."
+**Actions**: Fetch Park Alpharetta (`adc91248`) set `rejected` in `community_pois` for Westside only (film-only — the photo itself is not wrong). Re-plan: the same 23 shots in the same order, minus that one. The re-plan's narration said Hembree Springs Elementary sits "within the heart of the community" (3.2 km away); `rewrite-narration.ts --apply` twice — the first draft put the playground "beside the water" and Big Creek Park "under two miles" (2.1 mi); the second is accurate ("two parks within two and a half miles"). Generate reused both Seedance clips (no spend); assemble → **`d3502cba`, stream `e0d177a5…`, 70.5 s**, 23 shots, audio present.
+**Verified**: frames every 3 s show no Fetch Park; `/api/mobile/community/westside-commons` serves `e0d177a5`, not the old `fa364bca`.
+
 ## 2026-12-01 21:25 UTC — phase511: three community films asked for at the KW meeting — Westside Commons, Harlow East, Fripp Island (SC)
 
 **Objective**: owner after the 2026-12-01 KW agent meeting: 「做新的community需求」 — Westside Commons Condominiums (1955/1965/1975 Nocturne Dr, Alpharetta; agent Stanley Yorker), Harlow (1099 Heyward Way 30009; agent Kelly), and a lender's beach house at 352 Tarpon Blvd, Fripp Island SC: 「做 我们要在community 层级有求必应 外州单点支持可以」.
