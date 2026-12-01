@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 22:39 UTC — phase518: Fripp Island's card says "3 mi of beach" where the school grade was
+
+**Objective**: owner asked for a "retire grade" in place of Fripp's school grade. I advised against: a rating of who a place suits is an age-based statement (Fair Housing) and has no public source. I proposed a fact about the place instead; owner: 「好换」.
+**Actions**: `CommunityProfile.feature` (`@percho/shared/community-profile`, zod in `lib/zod/community-profile.ts`): `{ display, label, basis }`, optional. `communityGlance` prints it in the schools slot when present (`featureCell`, no topic — text, not a way into a tile); every other community is unchanged. Test added. Fripp's research file: `feature` = **3 mi · of beach** — Wikipedia and the resort's own FAQ say about three miles of Atlantic beachfront; the resort's front page says 3.5, the lower figure was taken. The schools stay on Fripp's Explore page.
+**Decisions**: a profile block, not a Fripp special case in code — the next second-home or resort place can use it. The data is written after the deploy, not before (phase366.2: an older reader dropped profiles it did not expect).
+
 ## 2026-12-01 22:34 UTC — phase517.1: Harlow West folded into Harlow
 
 **Objective**: owner: 「合并west」 (phase517 had left the merge waiting on his word).

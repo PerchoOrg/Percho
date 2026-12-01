@@ -121,6 +121,16 @@ function schoolsCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell |
 }
 
 /**
+ * A place's own figure in the schools slot — "3 mi" over "of beach" on Fripp
+ * Island, where the owner did not want a school grade (2026-12-01). Text, not
+ * a way in: no Explore tile is about it.
+ */
+function featureCell(feature: CommunityProfile['feature'] | undefined): GlanceCell | null {
+  if (!feature) return null;
+  return { value: feature.display, label: feature.label };
+}
+
+/**
  * The drive to the nearest highway on-ramp — "6 min" over "to I-85" — as the
  * community's Convenience tile prints it. It took the straight-line distance
  * to Atlanta's place (owner 2026-11-27: 「好就写上高速时长」): that figure was
@@ -174,7 +184,7 @@ export function communityGlance(
     },
     cells: present([
       homesCell(c.profile),
-      schoolsCell(c.profile?.ranks),
+      featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
       highwayCell(c.profile?.highway) ?? distanceCell(pointOf(c)),
     ]),
   };
