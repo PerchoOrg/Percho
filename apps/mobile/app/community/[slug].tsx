@@ -60,6 +60,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AlsoLike } from "../../components/community/AlsoLike";
+import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
 import { NearbyChart } from "../../components/community/NearbyChart";
@@ -67,11 +68,13 @@ import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
+import { contactAgent } from "../../lib/agent/contact";
 import { apiBase } from "../../lib/api/base";
 import type {
 	CommunityDetailDTO,
 	CommunityReasonDTO,
 } from "../../lib/community/detail-dto";
+import { listedFilms, playingFilm } from "../../lib/community/films";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { LISTINGS_IN_APP, TEST_HOMES } from "../../lib/listings-in-app";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
@@ -120,6 +123,9 @@ export default function CommunityWhyScreen() {
 	const { width, height: screenH } = useWindowDimensions();
 	const [data, setData] = useState<CommunityDetailDTO | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	// The film the buyer picked from the page's VIDEOS row (phase515); null
+	// until they pick, and the page plays the feed card's.
+	const [pickedFilm, setPickedFilm] = useState<string | null>(null);
 
 	// The listing hero's height rule (reference §3.1): clamp(340, 46vh, 460).
 	const heroH = Math.min(Math.max(340, screenH * 0.46), 460);
@@ -221,6 +227,12 @@ export default function CommunityWhyScreen() {
 		subtitle: place,
 		...(data.heroUrl ? { thumbUrl: data.heroUrl } : {}),
 	};
+	// More than one film (phase515): the hero plays the one picked.
+	const films = listedFilms(data);
+	const film = playingFilm(films, pickedFilm, data.videoUrl);
+	const videoUrl = film?.videoUrl ?? data.videoUrl;
+	const segments = film ? (film.tourSegments ?? []) : (data.tourSegments ?? []);
+	const filmBy = film?.by;
 	// A researched community gets the one-screen page (phase339); the rest keep
 	// the sections below, which need nothing but the row.
 	const profile = data.profile;
@@ -248,12 +260,23 @@ export default function CommunityWhyScreen() {
 				 * structure is known.
 				 */}
 				<TourHero
+					// A picked film starts from its own first place.
+					key={videoUrl ?? "none"}
 					width={width}
 					height={heroH}
-					{...(data.videoUrl ? { videoUrl: data.videoUrl } : {})}
+					{...(videoUrl ? { videoUrl } : {})}
 					{...(data.heroUrl ? { heroUrl: data.heroUrl } : {})}
 					initial={data.name.trim().charAt(0).toUpperCase()}
-					segments={data.tourSegments ?? []}
+					segments={segments}
+					{...(filmBy
+						? {
+								agent: {
+									name: filmBy.name,
+									photoUrl: filmBy.photoUrl,
+									onPress: () => contactAgent(filmBy),
+								},
+							}
+						: {})}
 					saved={saved}
 					hidden={hidden}
 					onBack={backOrFeed}
@@ -288,6 +311,14 @@ export default function CommunityWhyScreen() {
 
 					{/* Into the neighbourhood's own deck (phase404.4) — its homes. A
 					    build without homes does not ask whether there are any. */}
+					{film && (
+						<CommunityFilms
+							films={films}
+							playing={film}
+							onPick={(f) => setPickedFilm(f.videoUrl)}
+						/>
+					)}
+
 					{(LISTINGS_IN_APP || TEST_HOMES) && (
 						<PlaceDeckLink
 							focus={{ kind: "community", id: data.slug, name: data.name }}

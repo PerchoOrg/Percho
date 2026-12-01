@@ -37,6 +37,7 @@
  * placeholder for it: it is the honest page for the button the card actually has.
  */
 
+import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
@@ -44,7 +45,11 @@ import { type CommunityReviewsDTO, fetchCommunityReviews } from '@/lib/communiti
 import { fetchPoiCounts } from '@/lib/feed/community-pool';
 import { communityGlance } from '@/lib/feed/glance';
 import type { TourSegment } from '@/lib/feed/tour-segments';
-import { fetchVerticalVideos, streamManifestUrl } from '@/lib/feed/vertical-videos';
+import {
+  fetchVerticalVideos,
+  streamManifestUrl,
+  streamPosterUrl,
+} from '@/lib/feed/vertical-videos';
 import {
   type TypedClient,
   createUncachedAnonClient,
@@ -85,6 +90,17 @@ export interface CommunityNearbyDTO {
  */
 const NEARBY_BUCKET_DENYLIST = new Set(['other', 'asian_community']);
 
+/** One of a community's films, as its page lists it (phase515). */
+export interface CommunityFilmDTO {
+  videoUrl: string;
+  posterUrl: string;
+  tourSegments?: TourSegment[];
+  /** True for an agent's Spotlight; absent for Percho's own film. */
+  spotlight?: true;
+  /** The Spotlight's agent — absent when they keep their name off it. */
+  by?: SpotlightBy;
+}
+
 export interface CommunityDetailDTO {
   id: string;
   slug: string;
@@ -117,6 +133,13 @@ export interface CommunityDetailDTO {
    * made of.
    */
   tourSegments?: TourSegment[];
+  /**
+   * Every film of the community when it has more than one (phase515): Percho's
+   * own first, then each agent's Spotlight, the earliest live first. The page
+   * lists them under the name and plays the one tapped; it opens on the one
+   * whose `videoUrl` is the page's. Absent for a community with one film.
+   */
+  films?: CommunityFilmDTO[];
   /** `communities.description` — authored prose. Omitted when absent. */
   blurb?: string;
   /**
@@ -226,10 +249,23 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   // would let this page and the feed card disagree about which film is "the"
   // tour. `ai_tour_videos` stays as the fallback, same as the feed route.
   const uid = videos.byCommunity.get(row.id);
-  const [videoUrl, photoCredits] = await Promise.all([
+  const all = videos.filmsByCommunity.get(row.id) ?? [];
+  const listed = all.length > 1 ? all : [];
+  const [videoUrl, photoCredits, credits] = await Promise.all([
     uid ? streamManifestUrl(uid) : fetchLatestAiTourVideo(supabase, row.id),
     fetchFilmPhotoCredits(row.id, uid),
+    spotlightCredits(listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : []))),
   ]);
+  const films = listed.map((f): CommunityFilmDTO => {
+    const by = f.agentFilmId ? credits.get(f.agentFilmId) : undefined;
+    return {
+      videoUrl: streamManifestUrl(f.uid),
+      posterUrl: streamPosterUrl(f.uid),
+      ...(f.segments.length > 0 ? { tourSegments: f.segments } : {}),
+      ...(f.agentFilmId ? { spotlight: true as const } : {}),
+      ...(by ? { by } : {}),
+    };
+  });
   const segments = uid ? videos.segmentsByCommunity.get(row.id) : undefined;
   const detail = projectCommunityDetail(row, poiCounts[row.id], videoUrl, segments);
   if (!detail) return detail;
@@ -246,6 +282,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     ...(reviews ? { reviews } : {}),
     ...(profile ? { profile } : {}),
     ...(glance ? { glance } : {}),
+    ...(films.length > 0 ? { films } : {}),
     // A credit with no film on the page would credit nothing the buyer sees.
     ...(detail.videoUrl && photoCredits.length > 0 ? { photoCredits } : {}),
   };

@@ -102,7 +102,23 @@ export interface HeroVideoIndex {
    * at the top right (phase498): the card moves the agent's tag below it.
    */
   portraitCommunities: Set<string>;
+  /**
+   * community id → every film it has (phase515, owner: 「同一个小区可以允许多个
+   * 视频 包括平台的」): Percho's own first, then each agent's Spotlight, the
+   * earliest live first. The community page lists them; the feed card still
+   * plays the one `byCommunity` names.
+   */
+  filmsByCommunity: Map<string, CommunityFilm[]>;
 }
+
+/** One of a community's films, as `filmsByCommunity` lists it. */
+export type CommunityFilm = {
+  uid: string;
+  segments: TourSegment[];
+  /** Null for Percho's own film. */
+  agentFilmId: string | null;
+  portrait: boolean;
+};
 
 /**
  * Hero video per listing and per community, from the two correct sources.
@@ -148,7 +164,9 @@ export async function fetchVerticalVideos(
     // Every Spotlight's switch and the cut it points at: one switched off plays
     // nowhere (phase451), and one that is on plays only its pointed cut — it
     // keeps a cut in each voice and switches between them (phase471).
-    supabase.from('agent_films').select('id, active, assembly_id'),
+    supabase
+      .from('agent_films')
+      .select('id, active, assembly_id, live_at'),
   ]);
 
   const byListing = new Map<string, string>();
@@ -190,15 +208,15 @@ export async function fetchVerticalVideos(
   // whoever made it, so one agent's upload would have replaced a live film.
   let agentFilmByCommunity = new Map<string, string>();
   const portraitCommunities = new Set<string>();
+  const filmsByCommunity = new Map<string, CommunityFilm[]>();
   if (!assemblyRes.error) {
     const playing = new Map(
       (spotlightRes.data ?? []).map((f) => [f.id, f.active ? f.assembly_id : null] as const),
     );
-    const won = pickCommunityAssemblies(
-      ((assemblyRes.data ?? []) as AssemblyRow[]).filter(
-        (r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id,
-      ),
+    const playable = ((assemblyRes.data ?? []) as AssemblyRow[]).filter(
+      (r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id,
     );
+    const won = pickCommunityAssemblies(playable);
     for (const [communityId, row] of won) {
       byCommunity.set(communityId, row.uid);
       // Read from the SAME row that won. Taking the structure from one
@@ -212,9 +230,37 @@ export async function fetchVerticalVideos(
       [...won].flatMap(([id, row]) => (row.agentFilmId ? [[id, row.agentFilmId] as const] : [])),
     );
     await fillSegmentBuckets(supabase, segmentsByCommunity);
+
+    const liveAt = new Map((spotlightRes.data ?? []).map((f) => [f.id, f.live_at] as const));
+    for (const [communityId, rows] of listCommunityFilms(playable, liveAt)) {
+      filmsByCommunity.set(
+        communityId,
+        rows.map((row) => ({
+          uid: row.cf_stream_uid as string,
+          segments: tourSegments(row.ordered_clips),
+          agentFilmId: row.agent_film_id,
+          portrait: row.portrait === true,
+        })),
+      );
+    }
+    // Only a community with more than one film is listed anywhere, so only
+    // those pay for the bucket join.
+    const several = new Map(
+      [...filmsByCommunity]
+        .filter(([, films]) => films.length > 1)
+        .map(([id, films]) => [id, films.flatMap((f) => f.segments)] as const),
+    );
+    await fillSegmentBuckets(supabase, several);
   }
 
-  return { byListing, byCommunity, segmentsByCommunity, agentFilmByCommunity, portraitCommunities };
+  return {
+    byListing,
+    byCommunity,
+    segmentsByCommunity,
+    agentFilmByCommunity,
+    portraitCommunities,
+    filmsByCommunity,
+  };
 }
 
 /**
@@ -244,6 +290,31 @@ export function pickCommunityAssemblies(
     });
   }
   return won;
+}
+
+/**
+ * Every film each community has (phase515): its newest cut of Percho's own,
+ * then each Spotlight's playing cut, the earliest live Spotlight first.
+ * `rows` arrive newest-first and already hold only playable cuts.
+ */
+export function listCommunityFilms(
+  rows: readonly AssemblyRow[],
+  liveAt: ReadonlyMap<string, string | null>,
+): Map<string, AssemblyRow[]> {
+  const when = (r: AssemblyRow) =>
+    (r.agent_film_id ? liveAt.get(r.agent_film_id) : null) ?? r.created_at;
+  const out = new Map<string, AssemblyRow[]>();
+  const usable = rows.filter((r) => r.cf_stream_uid && r.community_id);
+  for (const row of [
+    ...usable.filter((r) => !r.agent_film_id),
+    ...usable.filter((r) => r.agent_film_id).sort((a, b) => when(a).localeCompare(when(b))),
+  ]) {
+    const films = out.get(row.community_id as string) ?? [];
+    // One film of Percho's own (the newest), one per Spotlight.
+    if (films.some((f) => f.agent_film_id === row.agent_film_id)) continue;
+    out.set(row.community_id as string, [...films, row]);
+  }
+  return out;
 }
 
 /**

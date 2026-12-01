@@ -24,6 +24,7 @@ import type { TourSegment } from "@percho/shared/tour-buckets";
 // (see vitest.config.ts — no React Native runtime), and the component file
 // pulls in react-native through its own imports.
 import type { RedlineIconName } from "../../components/cards/redline/icon-font";
+import type { SpotlightBy } from "../feed/card-types";
 
 export interface CommunityReasonDTO {
 	label: string;
@@ -45,6 +46,17 @@ export interface CommunityReviewsDTO {
 	}[];
 }
 
+/** One of a community's films, as its page lists it (phase515). */
+export interface CommunityFilmDTO {
+	videoUrl: string;
+	posterUrl: string;
+	tourSegments?: TourSegment[];
+	/** True for an agent's Spotlight; absent for Percho's own film. */
+	spotlight?: true;
+	/** The Spotlight's agent — absent when they keep their name off it. */
+	by?: SpotlightBy;
+}
+
 export interface CommunityDetailDTO {
 	id: string;
 	slug: string;
@@ -60,6 +72,12 @@ export interface CommunityDetailDTO {
 	videoUrl?: string;
 	/** Present only when `videoUrl` is the assembled tour. */
 	tourSegments?: TourSegment[];
+	/**
+	 * Every film of the community when it has more than one (phase515) —
+	 * Percho's own first, then each agent's Spotlight. Absent for a community
+	 * with one film, and on an older API. Read through `lib/community/films.ts`.
+	 */
+	films?: CommunityFilmDTO[];
 	/** Prose description. Fetched but no longer shown — see the screen header. */
 	blurb?: string;
 	topReasons: CommunityReasonDTO[];
