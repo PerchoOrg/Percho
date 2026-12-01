@@ -150,6 +150,7 @@ import {
 	shouldLabel,
 	visibleSchools,
 } from "../../lib/schools/school-pins";
+import { showRequestActions } from "../../lib/search/empty-actions";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useSavedStore } from "../../state/saved";
@@ -1210,15 +1211,9 @@ export default function SearchTab() {
 								<Text style={styles.empty}>Searching…</Text>
 							)}
 							{hits && hitCount === 0 && (
-								<>
-									<Text style={styles.empty}>
-										{`Nothing matches "${query.trim()}" yet.`}
-									</Text>
-									<EmptySearchActions
-										query={query}
-										placeKind={hits.placeKind}
-									/>
-								</>
+								<Text style={styles.empty}>
+									{`Nothing matches "${query.trim()}" yet.`}
+								</Text>
 							)}
 
 							{/* Cities first: a city's page is the widest answer to a
@@ -1346,6 +1341,10 @@ export default function SearchTab() {
 									</View>
 								</Pressable>
 							))}
+
+							{hits && showRequestActions(hits) && (
+								<EmptySearchActions query={query} placeKind={hits.placeKind} />
+							)}
 
 							{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
 							{hits?.listings.some((l) => fmlsNumberLabel(l.mlsNumber)) && (

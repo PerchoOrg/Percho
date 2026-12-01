@@ -96,7 +96,7 @@ export function EmptySearchActions({
 }
 
 const styles = StyleSheet.create({
-	box: { gap: 10, paddingHorizontal: 20, paddingBottom: 16 },
+	box: { gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
 	btn: {
 		borderRadius: radii.pill,
 		paddingVertical: 12,

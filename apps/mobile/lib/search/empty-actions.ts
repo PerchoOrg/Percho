@@ -7,6 +7,19 @@
 import { communityRequestUrl } from "../api/base";
 import { installId } from "../install-id";
 import { supabase } from "../supabase";
+import type { SearchResult } from "./search-dto";
+
+/**
+ * When the request buttons show: no city and no community came back, and
+ * either nothing at all did or the words named a place we hold without a
+ * film (phase508.1 — "roswell" finds two schools and nothing to watch).
+ */
+export function showRequestActions(r: SearchResult): boolean {
+	if (r.cities.length + r.communities.length > 0) return false;
+	return (
+		r.listings.length + r.schools.length === 0 || r.placeKind !== undefined
+	);
+}
 
 export type SpotlightPath = "/auth" | "/agent/join" | "/agent/new";
 

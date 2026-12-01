@@ -11,9 +11,9 @@
  * that we don't have" has an answer. A failed write is a warning, never a
  * failed search.
  *
- * An empty result also says what the words named — a city or a community
- * we hold without a film (phase508, `lib/listings/search-place.ts`) — and
- * the log keeps that kind.
+ * A result with no city and no community also says what the words named —
+ * a city or a community we hold without a film (phase508,
+ * `lib/listings/search-place.ts`) — and the log keeps that kind.
  */
 
 import { type SearchResultDTO, searchEntities } from '@/lib/listings/search';
@@ -36,13 +36,10 @@ export async function GET(req: Request) {
     const result = await searchEntities(parsed.data, {
       listings: parseMobileListingsFlag(new URL(req.url)),
     });
-    const empty =
-      result.cities.length +
-        result.communities.length +
-        result.listings.length +
-        result.schools.length ===
-      0;
-    const place = empty ? await placeOrNull(result.q) : null;
+    // No filmed place came back — schools or homes may have ("roswell"
+    // finds Roswell High School), but the buyer asked for a place.
+    const noPlace = result.cities.length + result.communities.length === 0;
+    const place = noPlace ? await placeOrNull(result.q) : null;
     if (place) result.place = place;
     await logSearch(result);
     return NextResponse.json(result);

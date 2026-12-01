@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 20:46 UTC — phase508.1: the place check also runs when only schools matched; trigram indexes stop its timeouts
+
+**Objective**: verifying phase508 in production showed two holes. (1) "roswell", "milton", "peachtree city" each find a few SCHOOLS (Roswell High School), so the result is not empty — no buttons at all, for exactly the city searches the owner asked about. (2) The city read (`city ilike q`, a sequential scan of 22,731 rows) hit the anon statement timeout four times in 15 minutes; the search then fell back to no place.
+**Actions**:
+- `/api/mobile/search` resolves the place whenever no city and no community came back (schools / homes may have). App: `showRequestActions` (`lib/search/empty-actions.ts`, 4 tests) — no city, no community, and either nothing else or a named place; the buttons moved to the END of the sheet's list, under any schools.
+- Migration `20261201230000_communities_name_city_trgm.sql`: pg_trgm GIN indexes on `communities.name` and `.city` (operator class schema looked up, in case pg_trgm already lives outside `extensions`). The queries are unchanged.
+**Checked before the fix** (production, phase508): "hamilton commons" → community, bound to Hamilton Commons (Roswell); "cresswind" → Cresswind (Peachtree City); "oak crossing" → community, unbound (two in Roswell and Loganville, plus "Ashton Oak Crossing"); "zzqx nowhere" → none.
+
 ## 2026-12-01 20:33 UTC — phase508: an empty search says whether the words were a city or a community
 
 **Objective**: owner, on phase507's "Request this community" under every empty search: 「有可能是city？ 要确认好了」. Only the 8 filmed cities have a `cities` row; every other Georgia city exists only as `communities.city` (22,731 active rows). So "roswell" came back empty and was offered — and recorded — as a community request.
