@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-12-01",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -35,6 +35,11 @@
       "road": "I-85",
       "minutes": 16.1,
       "miles": 8
+    },
+    "harlow-east": {
+      "road": "GA-400",
+      "minutes": 4.9,
+      "miles": 2.1
     },
     "harvest-park": {
       "road": "I-85",
@@ -90,6 +95,11 @@
       "road": "GA-400",
       "minutes": 10.7,
       "miles": 5.9
+    },
+    "westside-commons": {
+      "road": "GA-400",
+      "minutes": 4.1,
+      "miles": 1.9
     },
     "white-columns": {
       "road": "GA-400",

@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-12-01",
   "communities": {
     "aberdeen-2": {
       "hospital": {
@@ -84,6 +84,36 @@
       "fire": {
         "name": "Forsyth County Fire Station #10",
         "miles": 2.2
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "fripp-island": {
+      "hospital": {
+        "name": "Beaufort Memorial Hospital",
+        "miles": 13.8
+      },
+      "fire": {
+        "name": "Fripp Island Fire Department",
+        "miles": 0.4
+      },
+      "flood": {
+        "zone": "AE",
+        "subtype": "",
+        "sfha": true
+      }
+    },
+    "harlow-east": {
+      "hospital": {
+        "name": "WellStar North Fulton Hospital",
+        "miles": 0.9
+      },
+      "fire": {
+        "name": "Alpharetta Fire Station 83",
+        "miles": 0.5
       },
       "flood": {
         "zone": "X",
@@ -234,6 +264,21 @@
       "fire": {
         "name": "Gwinnett Fire Station #26",
         "miles": 0.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "westside-commons": {
+      "hospital": {
+        "name": "WellStar North Fulton Hospital",
+        "miles": 1.2
+      },
+      "fire": {
+        "name": "Alpharetta Fire Station 83",
+        "miles": 0.3
       },
       "flood": {
         "zone": "X",
