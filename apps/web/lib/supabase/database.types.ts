@@ -1221,6 +1221,30 @@ export type Database = {
           },
         ]
       }
+      community_requests: {
+        Row: {
+          created_at: string
+          id: number
+          install_id: string
+          q: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          install_id: string
+          q: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          install_id?: string
+          q?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       community_reviews: {
         Row: {
           body: string
@@ -3441,6 +3465,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      search_log: {
+        Row: {
+          cities: number
+          communities: number
+          created_at: string
+          id: number
+          listings: number
+          q: string
+          schools: number
+        }
+        Insert: {
+          cities?: number
+          communities?: number
+          created_at?: string
+          id?: never
+          listings?: number
+          q: string
+          schools?: number
+        }
+        Update: {
+          cities?: number
+          communities?: number
+          created_at?: string
+          id?: never
+          listings?: number
+          q?: string
+          schools?: number
+        }
+        Relationships: []
       }
       spatial_ref_sys: {
         Row: {

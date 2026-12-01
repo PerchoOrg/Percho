@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 20:20 UTC — phase507: searches are logged; an empty search offers "Request this community" and "Make a Spotlight"
+
+**Objective**: owner asked whether anyone had searched for a community by name. Nothing could answer: `GET /api/mobile/search` wrote no log line, the app queued no search event, and `vercel logs` returns about an hour of runtime output and only for requests that print something (18 rows, none for search). He then asked for, on an empty search, "Request this community" / "Make a Spotlight" — shown to everyone, buyer or agent alike, and in the app's own word, "community" (not "neighborhood").
+**Actions**:
+- Migration `20261201210000_search_log_and_community_requests.sql`: `search_log` (folded query + counts of cities / communities / listings / schools) and `community_requests` (query, install id, user id when signed in; unique per install + query). RLS on, no policies — the `mobile_events` posture: only the service role behind the validated routes writes. Types added by hand to `database.types.ts` (`db:types` reads a local stack that is not running).
+- `app/api/mobile/search/route.ts` writes one `search_log` row per answered search; a failed write is a `console.warn`, never a failed search. Server-side on purpose: every app version is counted at once, including 1.1.1 which no OTA reaches.
+- `app/api/mobile/community-request/route.ts` (POST `{ installId, q }`, optional Bearer → user id, 10/min per install, duplicate ignored); schema `lib/zod/mobile-community-request.ts` reuses the search fold.
+- App: `components/search/EmptySearchActions.tsx` under "Nothing matches …" in the Search sheet — "Request this community" (green; becomes "Requested ✓" for those words) and "Make a Spotlight" (outline) → `/auth` signed out, `/agent/join` without an agent card, `/agent/new` for an agent (`lib/search/empty-actions.ts`).
+**Decisions**: no time promise on screen — the owner first said 24 h, but films are made in a session by hand and many communities have no in-community photos; he did not answer the question, so the button promises nothing. No notification when a requested film is ready: push is not built and a signed-out request has no address. A request is the words, not a community id — `search.ts` only searches communities with a video, so the id is resolved when someone works the queue.
+**Issues**: `pnpm lint` fails on main already (feed.tsx, you.tsx, agent/*, TopBar.tsx …, untouched here); every file in this change passes `biome check`. Typecheck clean; tests mobile 1116 / web 1500 pass.
+**Next steps**: `db push` the migration; the app part reaches store users only by an OTA (his word). Read the queue: `select q, count(*) from community_requests group by q order by 2 desc`; searches that found nothing: `search_log where cities+communities+listings+schools = 0` — one search is several prefix rows (350 ms debounce), keep the longest per burst.
+
 ## 2026-12-01 19:58 UTC — phase506.1: the first over-the-air update to store users — main `60b3001e` on build 25's runtime
 
 **Objective**: owner, with 1.1.2 (25) released at ~17:15 UTC and asked whether the sign-in question should ship with or without the new look: 「一起推」.

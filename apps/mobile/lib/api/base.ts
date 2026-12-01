@@ -137,6 +137,11 @@ export function searchUrl(q: string): string {
 	return `${apiBase()}/api/mobile/search?q=${encodeURIComponent(q)}${LISTINGS_FLAG}`;
 }
 
+/** `/api/mobile/community-request` — "Request this community" (phase507). */
+export function communityRequestUrl(): string {
+	return `${apiBase()}/api/mobile/community-request`;
+}
+
 /** `/api/mobile/map?minLat=…` — communities + homes in the viewport
  *  (phase281, the zoom-band map). */
 export function mapUrl(b: {
