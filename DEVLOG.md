@@ -31,6 +31,7 @@ rotation, not on the way in.
 **Issues**: the Drive connector had no read scope and the folder needed sign-in; the owner opened it to anyone with the link. This Mac's ffmpeg has no `drawtext` — captions and cards are HTML rendered by headless Chrome to PNG and overlaid. Joining segments with stream copy dropped the two opening cards on decode; the join is a full re-encode.
 **Risks**: the Laurel Springs segment is the test Spotlight (other people's Google photos) — the film is for playing in the room, not for sending. The QR lands on `/agents`, which is still the July page until `phase491/agents-spotlight-page` is merged on his word. Sources and the build script are in the session scratchpad only.
 **Correction (07:58 UTC)**: the first merge (`ba5663e5`) shipped the page without the film — `*.mp4` is gitignored. Added a named exception for this one file, as phase134 did for the customer-study demo; 13 MB in git, to be moved to storage if the film is kept.
+**Correction (08:15 UTC)**: owner: 「打不开视频」. The site serves a demo folder without its trailing slash (`/demos/kw-pitch-v1`), so the page's relative `percho-kw-90s.mp4` resolved to `/demos/percho-kw-90s.mp4` — 404. The page now uses absolute paths. I had checked the file's own URL, not the page playing it.
 **Next steps**: his look; recuts on request.
 
 ## 2026-12-01 04:58 UTC — phase500: on a portrait film the circle is the agent's tag
