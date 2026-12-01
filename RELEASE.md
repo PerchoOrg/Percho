@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-01
+- **Ask for a community that isn’t there yet.** When a search in the app finds nothing, two buttons now appear under it: "Request this community" tells Percho someone wants that place covered, and "Make a Spotlight" takes you to make one yourself (signing in first if needed). Percho now also keeps a record of what people search for, so we can see which places are wanted. In the App Store version now, after the app is opened twice.
 - **Agents are asked up front.** Right after signing in, the app now asks one question: are you a real estate agent, or looking for a home? Agents go straight on to their card (name, brokerage, phone or email) and then to their first Neighborhood Spotlight, instead of having to find "I’m an agent" on the You tab. People already signed in are asked once, the next time they open the app. Arrives with the next app update.
 - **Live portrait is by invitation for now.** The talking portrait on a Spotlight can only be switched on for agents Percho has enabled it for.
 - **Homes are back on the website.** percho.co shows home listings again: the For You grid, search, listing pages, Favorites and the homes on a neighbourhood page. They are still FMLS sample listings, not homes for sale. Every listing shows its FMLS number and listing brokerage, and every page with listings carries FMLS's required notice, now also at the bottom of a listing page without opening its details. The iOS app still shows no homes.

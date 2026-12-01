@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 20:28 UTC — phase507.1: OTA of phase507 to store users
+
+**Objective**: owner: 「推ota」.
+**Actions**: detached checkout of main `f054f782`, `ios.buildNumber` set to "25" (not committed); `expo-updates fingerprint:generate --platform ios` = `e762540b147b5bd9491fc8179fa8b763edfaab22` (build 25's runtime). `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive` → update group `4f74dd28-3a47-4a1e-ab2f-b18137249485`, iOS update `01a2334a-8b87-77de-8dee-44f3bd785d63`. The only app change since the previous OTA (`60b3001e`) is phase507's empty-search buttons.
+**Learned**: `eas` is not on PATH on this Mac and `npx eas` fails ("could not determine executable"); `npx -y eas-cli …` works.
+**Undo**: `npx -y eas-cli update:rollback --channel production`.
+
 ## 2026-12-01 20:20 UTC — phase507: searches are logged; an empty search offers "Request this community" and "Make a Spotlight"
 
 **Objective**: owner asked whether anyone had searched for a community by name. Nothing could answer: `GET /api/mobile/search` wrote no log line, the app queued no search event, and `vercel logs` returns about an hour of runtime output and only for requests that print something (18 rows, none for search). He then asked for, on an empty search, "Request this community" / "Make a Spotlight" — shown to everyone, buyer or agent alike, and in the app's own word, "community" (not "neighborhood").
