@@ -53,5 +53,21 @@ export function typicalShare(schools: ReadonlyArray<{ share: number }>): number 
 }
 
 /** How a page that prints a letter explains it. */
-export const SCHOOL_GRADE_NOTE =
-  "Percho's letter for a standing among Georgia's schools: A+ is the top 5%, A the top 10%, A− the top 20%, B+ the top 30%.";
+export const SCHOOL_GRADE_NOTE = schoolGradeNote();
+
+/** The same note for a place ranked among another state's schools. */
+export function schoolGradeNote(state = 'Georgia'): string {
+  return `Percho's letter for a standing among ${state}'s schools: A+ is the top 5%, A the top 10%, A− the top 20%, B+ the top 30%.`;
+}
+
+const STATE_NAMES: Record<string, string> = { GA: 'Georgia', SC: 'South Carolina' };
+
+/**
+ * The state a rank row counts within, from its "of 676 in SC" — a community
+ * outside Georgia (Fripp Island, phase514) is ranked among its own state's
+ * schools, and the page has to say which.
+ */
+export function rankState(of: string | undefined): string {
+  const code = /\bin ([A-Z]{2})$/.exec(of ?? '')?.[1];
+  return (code && STATE_NAMES[code]) || 'Georgia';
+}
