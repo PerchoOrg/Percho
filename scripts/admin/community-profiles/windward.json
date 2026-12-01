@@ -52,6 +52,11 @@
       ]
     }
   },
+  "estimate": {
+    "display": "$1M",
+    "label": "median asking price",
+    "basis": "Median asking price of the 12 homes for sale here on 1 December 2026"
+  },
   "dues": {
     "display": "$824",
     "period": "a year",
@@ -99,6 +104,7 @@
     { "name": "Zillow Home Value Index" },
     { "name": "Windward Community Services Association", "url": "https://www.windwardhomesga.com/" },
     { "name": "Percho county estimates" },
-    { "name": "Awesome Alpharetta", "url": "https://www.awesomealpharetta.com/" }
+    { "name": "Awesome Alpharetta", "url": "https://www.awesomealpharetta.com/" },
+    { "name": "Homes for sale in Windward (FMLS listings)", "url": "https://www.southmark-properties.com/listings/subdivision/Windward/" }
   ]
 }

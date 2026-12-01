@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$1.7M",
+    "label": "median asking price",
+    "basis": "Median asking price of the 4 homes for sale here on 1 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in St Ives (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/St-Ives/"
+    }
+  ]
+}
