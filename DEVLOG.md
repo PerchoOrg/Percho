@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 22:34 UTC — phase517.1: Harlow West folded into Harlow
+
+**Objective**: owner: 「合并west」 (phase517 had left the merge waiting on his word).
+**Actions**: `merge-communities.ts harlow harlow-east --apply` — the "Harlow West" row (`harlow`) is inactive, Harlow (`harlow-east`) carries both boundaries (5 rings); no POIs to move. The West row's Nextdoor page and member count (156) copied onto Harlow, profile rebuilt.
+**Verified**: `match_community` at 10171 Windalier Way (west side) → Harlow. Undo: set `harlow` active again; it kept its own boundary.
+
 ## 2026-12-01 22:10 UTC — phase517: asking prices on 17 more community cards; Harlow is one community; OTA of the state wording
 
 **Objective**: owner: the other communities' prices are to be the facts too (「其他小区的价格也要更新 实事求是」), the Schools wording is to say South Carolina (「要更新成南卡」), and Kelly's reply forwarded: "It's actually called just Harlow and there is an east and west side. We share amenities. Two pools. One clubhouse, tennis courts, pickleball, putting green, bocce ball."
