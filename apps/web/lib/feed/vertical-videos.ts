@@ -71,6 +71,8 @@ export type AssemblyRow = GeneratedVideoRow & {
   ordered_clips: unknown;
   /** Set when an agent's Spotlight was cut from it (phase440). */
   agent_film_id: string | null;
+  /** The agent's talking portrait is burned into it (phase475). */
+  portrait?: boolean | null;
 };
 
 export interface HeroVideoIndex {
@@ -95,6 +97,11 @@ export interface HeroVideoIndex {
    * community whose film is Percho's.
    */
   agentFilmByCommunity: Map<string, string>;
+  /**
+   * Communities whose playing cut has the agent's talking portrait burned in
+   * at the top right (phase498): the card moves the agent's tag below it.
+   */
+  portraitCommunities: Set<string>;
 }
 
 /**
@@ -135,7 +142,7 @@ export async function fetchVerticalVideos(
     // the older bucket videos when it's ready.
     supabase
       .from('tour_assemblies')
-      .select('id, community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id')
+      .select('id, community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id, portrait')
       .eq('status', 'ready')
       .order('created_at', { ascending: false }),
     // Every Spotlight's switch and the cut it points at: one switched off plays
@@ -182,6 +189,7 @@ export async function fetchVerticalVideos(
   // has none (owner's rule, phase426). Until phase442 the newest assembly won
   // whoever made it, so one agent's upload would have replaced a live film.
   let agentFilmByCommunity = new Map<string, string>();
+  const portraitCommunities = new Set<string>();
   if (!assemblyRes.error) {
     const playing = new Map(
       (spotlightRes.data ?? []).map((f) => [f.id, f.active ? f.assembly_id : null] as const),
@@ -198,6 +206,7 @@ export async function fetchVerticalVideos(
       // different film's shot list.
       const segments = tourSegments(row.orderedClips);
       if (segments.length > 0) segmentsByCommunity.set(communityId, segments);
+      if (row.portrait) portraitCommunities.add(communityId);
     }
     agentFilmByCommunity = new Map(
       [...won].flatMap(([id, row]) => (row.agentFilmId ? [[id, row.agentFilmId] as const] : [])),
@@ -205,7 +214,7 @@ export async function fetchVerticalVideos(
     await fillSegmentBuckets(supabase, segmentsByCommunity);
   }
 
-  return { byListing, byCommunity, segmentsByCommunity, agentFilmByCommunity };
+  return { byListing, byCommunity, segmentsByCommunity, agentFilmByCommunity, portraitCommunities };
 }
 
 /**
@@ -214,8 +223,14 @@ export async function fetchVerticalVideos(
  */
 export function pickCommunityAssemblies(
   rows: readonly AssemblyRow[],
-): Map<string, { uid: string; orderedClips: unknown; agentFilmId: string | null }> {
-  const won = new Map<string, { uid: string; orderedClips: unknown; agentFilmId: string | null }>();
+): Map<
+  string,
+  { uid: string; orderedClips: unknown; agentFilmId: string | null; portrait: boolean }
+> {
+  const won = new Map<
+    string,
+    { uid: string; orderedClips: unknown; agentFilmId: string | null; portrait: boolean }
+  >();
   for (const row of [
     ...rows.filter((r) => !r.agent_film_id),
     ...rows.filter((r) => r.agent_film_id),
@@ -225,6 +240,7 @@ export function pickCommunityAssemblies(
       uid: row.cf_stream_uid,
       orderedClips: row.ordered_clips,
       agentFilmId: row.agent_film_id,
+      portrait: row.portrait === true,
     });
   }
   return won;

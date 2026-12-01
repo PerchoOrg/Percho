@@ -128,6 +128,11 @@ export interface PoolCommunityDTO {
    * under the heart. Absent whenever the film is Percho's own.
    */
   spotlightBy?: SpotlightBy;
+  /**
+   * The Spotlight's cut has the agent's talking portrait burned in at the top
+   * right (phase498) — the card puts `spotlightBy`'s tag below it.
+   */
+  spotlightPortrait?: true;
   /** The place line and figures the phone prints above the card (phase378). */
   glance?: PlaceGlance;
 }

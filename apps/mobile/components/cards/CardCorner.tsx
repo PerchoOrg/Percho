@@ -109,6 +109,12 @@
  * only, so the place pill keeps its room). Owner wanted the agent named for
  * promotion but not like a listing-site ad; he picked "A" off
  * `/demos/spotlight-name-v1`. The brokerage stays in the sheet's title.
+ *
+ * phase498: a Spotlight cut with the agent's talking portrait (phase475) has
+ * it burned into the film at the top right, and the tag lay over its top
+ * (「agent card和agent portrait 位置重合了」). The circle is in the pixels and
+ * moving it means paying HeyGen again, so the tag moves: under the circle,
+ * at `PORTRAIT_FOOT` (「头像是固定在视频里的 那就改card位置」).
  */
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { redline } from "../../theme/tokens";
@@ -120,6 +126,15 @@ const INK = redline.onPhoto;
 
 /** One control's disc. Under Apple's 44pt on its own; the slop makes it up. */
 export const CORNER_DISC = 36;
+/**
+ * Where the talking portrait's circle ends, as a share of the card's height:
+ * `portrait.py`'s TOP (0.17) plus its DIAMETER (0.24 of the width) on the
+ * 1080 × 1576 film, which the feed card shows whole. Where a short screen
+ * caps the card, `cover` trims the film top and bottom alike and the circle
+ * rises against this line, so the tag still clears it.
+ */
+const PORTRAIT_FOOT = 0.17 + (0.24 * 1080) / 1576;
+
 /** The row's distance from the card's top and right edges. */
 export const CORNER_INSET = 12;
 /** Air between two discs; half of it is each disc's horizontal hit slop. */
@@ -159,8 +174,15 @@ interface CardCornerProps {
 	 * so it has to show that the place IS hidden; a feed card just leaves.
 	 */
 	hide?: CornerControl & { on?: boolean };
-	/** Present when the film is an agent's Spotlight (phase442). */
-	agent?: CornerControl & { name: string; photoUrl: string | null };
+	/**
+	 * Present when the film is an agent's Spotlight (phase442). `belowPortrait`
+	 * when the film carries the agent's talking portrait (phase498).
+	 */
+	agent?: CornerControl & {
+		name: string;
+		photoUrl: string | null;
+		belowPortrait?: boolean;
+	};
 	/**
 	 * Lay the row out in place instead of pinning it to the card's top-right.
 	 * The explore page's hero puts the same row in its own nav bar
@@ -213,69 +235,77 @@ export function CardCorner({
 	inline = false,
 }: CardCornerProps) {
 	if (!sound && !save && !share && !hide) return null;
+	const tag = agent && (
+		<Pressable
+			onTouchStart={agent.onTouchStart}
+			onPress={agent.onTouchStart ? undefined : agent.onPress}
+			accessibilityRole="button"
+			accessibilityLabel={`Contact ${agent.name}`}
+			hitSlop={SLOP}
+			style={({ pressed }) => [
+				styles.agent,
+				agent.belowPortrait && styles.agentBelowPortrait,
+				pressed && styles.pressed,
+			]}
+		>
+			{agent.photoUrl ? (
+				<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
+			) : (
+				<View style={[styles.agentPhoto, styles.agentInitials]}>
+					<Text style={styles.agentInitialsText}>
+						{agent.name
+							.split(/\s+/)
+							.map((w) => w[0] ?? "")
+							.join("")
+							.slice(0, 2)
+							.toUpperCase()}
+					</Text>
+				</View>
+			)}
+			<Text style={styles.agentLabel} numberOfLines={1}>
+				Ask {agent.name.trim().split(/\s+/)[0]}
+			</Text>
+		</Pressable>
+	);
 	return (
-		<View style={[styles.stack, !inline && styles.pinned]}>
-		<View style={styles.row}>
-			{sound && (
-				<Disc
-					control={sound}
-					label={sound.on ? "Mute" : "Unmute"}
-					name={sound.on ? "soundOn" : "soundOff"}
-				/>
-			)}
-			{share && <Disc control={share} label="Share" name="share" />}
-			{hide && (
-				<Disc
-					control={hide}
-					label={hide.on ? "Hidden — tap to undo" : "Not for me"}
-					name="thumbsDown"
-					weight={hide.on ? "fill" : "outline"}
-				/>
-			)}
-			{/* Saved fills the heart — outline → fill is the bit `SaveGlyph`
+		<>
+			<View style={[styles.stack, !inline && styles.pinned]}>
+				<View style={styles.row}>
+					{sound && (
+						<Disc
+							control={sound}
+							label={sound.on ? "Mute" : "Unmute"}
+							name={sound.on ? "soundOn" : "soundOff"}
+						/>
+					)}
+					{share && <Disc control={share} label="Share" name="share" />}
+					{hide && (
+						<Disc
+							control={hide}
+							label={hide.on ? "Hidden — tap to undo" : "Not for me"}
+							name="thumbsDown"
+							weight={hide.on ? "fill" : "outline"}
+						/>
+					)}
+					{/* Saved fills the heart — outline → fill is the bit `SaveGlyph`
 			    signals with everywhere else — and turns it red (gold until the
 			    owner's 「爱心是红色」). Heart and the
 			    paper-plane share since phase395 (owner pick off
 			    `/demos/card-icons-v2`). Last in the row since phase415. */}
-			{save && (
-				<Disc
-					control={save}
-					label={save.saved ? "Saved" : "Save"}
-					name="heart"
-					weight={save.saved ? "fill" : "outline"}
-					{...(save.saved ? { color: redline.saved } : {})}
-				/>
-			)}
-		</View>
-		{agent && (
-			<Pressable
-				onTouchStart={agent.onTouchStart}
-				onPress={agent.onTouchStart ? undefined : agent.onPress}
-				accessibilityRole="button"
-				accessibilityLabel={`Contact ${agent.name}`}
-				hitSlop={SLOP}
-				style={({ pressed }) => [styles.agent, pressed && styles.pressed]}
-			>
-				{agent.photoUrl ? (
-					<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
-				) : (
-					<View style={[styles.agentPhoto, styles.agentInitials]}>
-						<Text style={styles.agentInitialsText}>
-							{agent.name
-								.split(/\s+/)
-								.map((w) => w[0] ?? "")
-								.join("")
-								.slice(0, 2)
-								.toUpperCase()}
-						</Text>
-					</View>
-				)}
-				<Text style={styles.agentLabel} numberOfLines={1}>
-					Ask {agent.name.trim().split(/\s+/)[0]}
-				</Text>
-			</Pressable>
-		)}
-		</View>
+					{save && (
+						<Disc
+							control={save}
+							label={save.saved ? "Saved" : "Save"}
+							name="heart"
+							weight={save.saved ? "fill" : "outline"}
+							{...(save.saved ? { color: redline.saved } : {})}
+						/>
+					)}
+				</View>
+				{agent && !agent.belowPortrait && tag}
+			</View>
+			{agent?.belowPortrait && tag}
+		</>
 	);
 }
 
@@ -315,7 +345,8 @@ const styles = StyleSheet.create({
 		// Twice the row's gap below the discs, so the tag reads as its own
 		// thing and not a fifth control (owner 2026-11-29: 「稍微向下一点」).
 		// A Spotlight's talking portrait is burned into the film just below
-		// this tag — moving it down means moving `portrait.TOP` with it.
+		// this line, from 17% down; a film with one moves the tag under it
+		// (`agentBelowPortrait`). Lower this tag and it lands on the circle.
 		marginTop: CORNER_GAP,
 		borderRadius: 10,
 		flexDirection: "row",
@@ -324,6 +355,13 @@ const styles = StyleSheet.create({
 		paddingLeft: 4,
 		paddingRight: 11,
 		backgroundColor: "#FFFFFF",
+	},
+	/** Out of the row, pinned to the card under the portrait's circle. */
+	agentBelowPortrait: {
+		position: "absolute",
+		top: `${PORTRAIT_FOOT * 100}%`,
+		right: CORNER_INSET,
+		zIndex: 2,
 	},
 	agentPhoto: {
 		width: AGENT_PHOTO,

@@ -522,6 +522,9 @@ export async function GET(request: Request) {
         videoUrl: streamManifestUrl(uid),
         ...(segments ? { tourSegments: segments } : {}),
         ...(spotlightBy ? { spotlightBy } : {}),
+        ...(spotlightBy && verticalVideos.portraitCommunities.has(c.id)
+          ? { spotlightPortrait: true as const }
+          : {}),
       };
     }
     const aiUrl = aiTourVideos.get(c.id);

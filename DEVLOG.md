@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 04:35 UTC — phase498: the agent's tag moves under the talking portrait (phase497 undone)
+
+**Objective**: owner on phase497: 「no！ 我忘记了头像是固定在视频里的 那就改card位置！不要重新生成花这个钱」 — keep the portrait where the existing cut has it, move the tag.
+**Actions**:
+- `portrait.TOP` back to 0.17 (phase497's 0.22 never cut a film; workers restarted on it at 03:34 and again on this). Its test now pins the circle's foot, 0.3345 of the card, to the phone's constant.
+- `fetchVerticalVideos` reads `tour_assemblies.portrait` of the cut that plays; `portraitCommunities` → the feed route sends `spotlightPortrait: true` beside `spotlightBy`; `pool-dto` parses it (only with an agent).
+- `CardCorner`: `agent.belowPortrait` takes the tag out of the corner's column and pins it to the card at `PORTRAIT_FOOT` (17% + 24% × 1080/1576 = 33.45% of the card) + the 8 pt gap, right inset 12 — on a 390 phone the circle is 91–179 pt, the tag 188–224. `CommunityFace` passes it from `card.spotlightPortrait`. A Spotlight without the portrait keeps the tag under the heart.
+**Decisions**: percentage, not measured pixels — the feed card is the film whole, so the circle's foot is a fixed share of it; where a short screen caps the card, `cover` trims top and bottom alike and the circle rises against the line, so the tag only gets further from it. The flag is the PLAYING cut's `portrait`, not `agent_films.portrait`: while a portrait cut renders, the old cut without one still plays.
+**Verified**: mobile typecheck 0, vitest 1106; web typecheck 0, vitest 1496 + 1 failing — `devlog-order` on main already (phase483 at 04:00 sits below phase484 at 00:10; not mine, not touched); biome clean on `CardCorner` (the other touched files' reports are pre-existing lines); render-worker pytest 166. Not seen on a device.
+**Next steps**: owner looks at Laurel Springs in the feed on the dev client.
+
 ## 2026-12-01 03:35 UTC — phase497: the talking portrait sits below the agent's tag
 
 **Objective**: owner: 「agent card和agent portrait 位置重合了」 — on a Spotlight with the talking portrait, the feed card's "Ask <name>" tag (`CardCorner`, under the heart row) lies over the top of the portrait burned into the film (phase475).

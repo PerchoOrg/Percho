@@ -12,8 +12,8 @@ cuts made with it (`tour_assemblies.portrait`).
      Avatar 6 Turbo through OpenRouter's video API (1080p, $0.05 a second,
      checked 2026-11-29 against /api/v1/videos/models) and waits for the clip;
   3. `overlay_portrait` puts it on the film as a circle with a white ring at
-     the top right — under the phone's corner controls and the card's
-     "Ask <name>" tag — and takes it away before the end card,
+     the top right — under the phone's corner controls, with the card's
+     "Ask <name>" tag moved below it — and takes it away before the end card,
      which is the agent's card already.
 
 Each step raises on failure; the worker catches it and the cut goes out
@@ -36,14 +36,13 @@ PROMPT = (
 )
 
 #: The circle's diameter and where it sits, as fractions of the canvas width
-#: and height: right edge clear by 3%, top at 22% — below the feed card's
-#: corner discs and the "Ask <name>" tag under them (`CardCorner`), which end
-#: 100 pt down: 19.4% of the film on a 375-wide phone. At 17% (phase475) the
-#: tag sat on the circle's top (owner 2026-11-30: 「agent card和agent portrait
-#: 位置重合了」).
+#: and height: right edge clear by 3%, top at 17% — below the feed card's
+#: corner discs. Burned into every portrait cut, so it does not move: the
+#: phone puts the "Ask <name>" tag under the circle instead (`CardCorner`'s
+#: `PORTRAIT_FOOT`, phase498 — owner: 「头像是固定在视频里的 那就改card位置」).
 DIAMETER = 0.24
 RIGHT = 0.03
-TOP = 0.22
+TOP = 0.17
 
 
 def narration_track(placed: list[tuple[Path, float]], total: float, out: Path) -> Path:
