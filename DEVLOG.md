@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 22:42 UTC — phase519: OTA of main `2d1c254e` to store users (phase508–518)
+
+**Objective**: owner, told an OTA from main would also carry other agents' app work (phase515's VIDEOS row on a community page, the school-grade and FMLS shared code): 「都推上去」.
+**Actions**: detached checkout of main `2d1c254e`, `ios.buildNumber` "25" (not committed); fingerprint `e762540b147b5bd9491fc8179fa8b763edfaab22` = build 25's runtime. `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive` → group `1ffc108e-91f8-4f28-9ee1-af632203e8d3`, iOS update `01a233c5-5cb4-7a3a-880a-d857ddb910ec`.
+**What it carries** (app side, since the phase507 OTA `f054f782`): "Request this city" vs community and the buttons under school-only results (508–508.2); "Take photos or videos of <community>" (510); `/contribute` for non-agents (516); the community page's VIDEOS row (515); `packages/shared` school-grade, FMLS and community-profile changes (509, 517–518).
+**Not verified on a phone**: the contribution upload end to end (needs a signed-in non-agent account). RELEASE.md's phase507 bullet rewritten to what shipped.
+**Undo**: `npx -y eas-cli update:rollback --channel production`.
+
 ## 2026-12-01 22:39 UTC — phase518: Fripp Island's card says "3 mi of beach" where the school grade was
 
 **Objective**: owner asked for a "retire grade" in place of Fripp's school grade. I advised against: a rating of who a place suits is an age-based statement (Fair Housing) and has no public source. I proposed a fact about the place instead; owner: 「好换」.
