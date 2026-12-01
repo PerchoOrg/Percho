@@ -7,7 +7,8 @@
  *   · list  — one compact row a save, with what its page found
  *   · towns — a shelf per city (phase272), labelled "City"
  *
- * A fourth, map, moved to the Search tab's map in phase502.
+ * A fourth, map, was taken out in phase502; its rail of cards under a map is
+ * the Search map's preview now (phase503).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
