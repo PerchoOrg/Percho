@@ -61,9 +61,9 @@ export interface SearchResult {
 	listings: SearchListing[];
 	communities: SearchCommunity[];
 	/**
-	 * Only on an empty result (phase508): whether the words named a city or a
-	 * community we hold without a film. Absent when neither, or from an older
-	 * server.
+	 * Only when no city and no community came back (phase508): whether the
+	 * words named a city or a community we hold without a film. Absent when
+	 * neither, or from an older server.
 	 */
 	placeKind?: "city" | "community";
 }

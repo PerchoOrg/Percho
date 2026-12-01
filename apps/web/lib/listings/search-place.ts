@@ -1,5 +1,7 @@
 /**
- * What an EMPTY search named — a city or a community (phase508).
+ * What a search with no filmed place named — a city or a community
+ * (phase508). Schools and homes may still have matched: "roswell" finds
+ * Roswell High School.
  *
  * Owner 2026-12-01, on "Request this community" under every empty search:
  * 「有可能是city？ 要确认好了」. Search finds only places with a film (8
