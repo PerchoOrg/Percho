@@ -1,0 +1,90 @@
+{
+  "asOf": "2026-12-01",
+  "verdict": {
+    "good": ["Gated island on the Atlantic", "Golf carts share the roads", "Fire station on the island"],
+    "watch": ["Hospital is a 41-min drive", "In a FEMA flood zone (AE)", "Second-home tax is about 3×"]
+  },
+  "ranks": {
+    "rows": [
+      { "group": "Schools", "label": "Elementary", "note": "St. Helena", "distance": "7.4 mi", "rank": "#614", "of": "of 676 in SC", "percentile": 9.2, "tile": "#614" },
+      { "group": "Schools", "label": "Middle", "note": "Lady's Island", "distance": "11.5 mi", "rank": "#196", "of": "of 349 in SC", "percentile": 43.8, "tile": "#196" },
+      { "group": "Schools", "label": "High", "note": "Beaufort", "distance": "12.4 mi", "rank": "#118", "of": "of 242 in SC", "percentile": 51.2, "tile": "#118" }
+    ],
+    "note": "Nearby schools at each level — not an attendance zone."
+  },
+  "homeValue": {
+    "area": "ZIP 29920",
+    "display": "$594K",
+    "change": "+82% since 2020",
+    "headline": "Up 82% since 2020. Up 5% since 2024.",
+    "baseline": "Hilton Head metro",
+    "series": [
+      { "year": 2016, "value": 296875, "baseline": 284742 },
+      { "year": 2017, "value": 299034, "baseline": 291837 },
+      { "year": 2018, "value": 303681, "baseline": 301774 },
+      { "year": 2019, "value": 308716, "baseline": 311687 },
+      { "year": 2020, "value": 326732, "baseline": 327966 },
+      { "year": 2021, "value": 406778, "baseline": 398911 },
+      { "year": 2022, "value": 497560, "baseline": 481596 },
+      { "year": 2023, "value": 526952, "baseline": 507423 },
+      { "year": 2024, "value": 566098, "baseline": 522933 },
+      { "year": 2025, "value": 580966, "baseline": 516776 },
+      { "year": 2026, "value": 593777, "baseline": 519623 }
+    ],
+    "holding": {
+      "display": "≈ $470",
+      "basis": "a month on an $829K home lived in full-time, before mortgage and POA dues",
+      "rows": [
+        { "label": "Property tax", "usd": 389, "note": "0.56% resident" },
+        { "label": "Sewer project fees", "usd": 84, "note": "$1,002 / yr" }
+      ]
+    }
+  },
+  "estimate": {
+    "display": "$829K",
+    "label": "median asking price",
+    "basis": "Median asking price of the 75 homes and condos for sale on 1 December 2026"
+  },
+  "highway": {
+    "display": "40 min",
+    "label": "to Beaufort",
+    "basis": "Drive to downtown Beaufort, 22.6 mi, without traffic. I-95 is over an hour."
+  },
+  "safety": {
+    "rows": [
+      { "label": "Hospital", "name": "Beaufort Memorial Hospital", "note": "13.8 mi" },
+      { "label": "Fire station", "name": "Fripp Island Fire Department", "note": "0.4 mi" },
+      { "label": "Flood zone", "name": "Part is in a flood zone", "note": "Zone AE" }
+    ]
+  },
+  "links": [
+    { "label": "Property owners", "url": "https://www.frippislandliving.com/", "group": "Community" },
+    { "label": "Resort and club", "url": "https://frippislandresort.com/", "group": "Community" },
+    { "label": "Water and fire", "url": "https://www.fipsd.org/", "group": "Community" },
+    { "label": "Google Maps", "url": "https://www.google.com/maps/search/?api=1&query=Fripp%20Island%2C%20SC", "group": "Community" },
+    { "label": "YouTube", "url": "https://www.youtube.com/results?search_query=Fripp%20Island%20SC", "group": "Community" },
+    { "label": "Reddit", "url": "https://www.reddit.com/search/?q=%22Fripp%20Island%22", "group": "Community" },
+    { "label": "Homes for sale", "url": "https://www.frippislandrealestate.com/homes-for-sale-on-fripp-island", "group": "Homes" },
+    { "label": "Homes on Zillow", "url": "https://www.zillow.com/homes/Fripp-Island-SC_rb/", "group": "Homes" },
+    { "label": "Tax rates", "url": "https://beaufortcountysc.gov/auditor/millage-info.html", "group": "Homes" },
+    { "label": "St. Helena ES", "url": "https://www.greatschools.org/search/search.page?q=St.%20Helena%20Elementary%20School&state=SC", "group": "Schools" },
+    { "label": "Lady's Island MS", "url": "https://www.greatschools.org/search/search.page?q=Lady%27s%20Island%20Middle%20School&state=SC", "group": "Schools" },
+    { "label": "Beaufort HS", "url": "https://www.greatschools.org/search/search.page?q=Beaufort%20High%20School&state=SC", "group": "Schools" },
+    { "label": "School district", "url": "https://www.beaufortschools.net/", "group": "Schools" },
+    { "label": "SC report cards", "url": "https://screportcards.com/", "group": "Schools" },
+    { "label": "Crime map", "url": "https://communitycrimemap.com/?address=Fripp%20Island%2C%20SC", "group": "Safety" },
+    { "label": "FEMA flood map", "url": "https://hazards-fema.maps.arcgis.com/apps/webappviewer/index.html?id=8b0adb51996444d4879338b5529aa9cd&center=-80.483644,32.315928&level=15", "group": "Safety" },
+    { "label": "Hurricane zones", "url": "https://www.scemd.org/prepare/know-your-zone/", "group": "Safety" },
+    { "label": "Beaufort County", "url": "https://www.beaufortcountysc.gov/", "group": "City" },
+    { "label": "Walk Score", "url": "https://www.walkscore.com/score/loc/lat=32.315928/lng=-80.483644", "group": "City" }
+  ],
+  "sources": [
+    { "name": "South Carolina School Report Cards, 2025", "url": "https://screportcards.com/" },
+    { "name": "Zillow Home Value Index" },
+    { "name": "Fripp Island Real Estate (Beaufort County MLS listings)", "url": "https://www.frippislandrealestate.com/homes-for-sale-on-fripp-island" },
+    { "name": "South Carolina Association of Counties, 2025 property tax rates", "url": "https://www.sccounties.org/sites/default/files/uploads/publications/property-tax-rates-by-county-2025.pdf" },
+    { "name": "Fripp Island Property Owners Association", "url": "https://www.frippislandliving.com/" },
+    { "name": "FEMA National Flood Hazard Layer" },
+    { "name": "OpenStreetMap" }
+  ]
+}

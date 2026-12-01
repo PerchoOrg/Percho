@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$775K",
+    "label": "median asking price",
+    "basis": "Median asking price of the 4 Harlow homes for sale on 1 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in Harlow (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/Harlow/"
+    }
+  ]
+}

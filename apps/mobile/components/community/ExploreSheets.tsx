@@ -10,7 +10,11 @@ import type {
 	CommunityRank,
 } from "@percho/shared/community-profile";
 import { rankShare, topShare } from "@percho/shared/rank-share";
-import { SCHOOL_GRADE_NOTE, schoolGrade } from "@percho/shared/school-grade";
+import {
+	rankState,
+	schoolGrade,
+	schoolGradeNote,
+} from "@percho/shared/school-grade";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
@@ -85,6 +89,7 @@ function Schools({ ranks }: { ranks: NonNullable<CommunityProfile["ranks"]> }) {
 	const rest = rankGroups(otherRanks(ranks));
 	const best = Math.min(...schools.map(rankShare));
 	const bestGrade = schools.length > 0 ? schoolGrade(best) : null;
+	const state = rankState(schools[0]?.of);
 	return (
 		<>
 			<Text style={styles.title}>Schools nearby</Text>
@@ -92,14 +97,14 @@ function Schools({ ranks }: { ranks: NonNullable<CommunityProfile["ranks"]> }) {
 				<View style={styles.block}>
 					<RankRows rows={schools} named />
 					<Text style={styles.caption}>
-						Among Georgia schools at that level, by state test results.
+						Among {state} schools at that level, by state test results.
 					</Text>
 					{/* The feed card's schools letter (phase404.17), with what it
 					    is a letter for. */}
 					{bestGrade && (
 						<Text style={styles.caption}>
 							The best of them is in the top {best}% — {bestGrade}.{" "}
-							{SCHOOL_GRADE_NOTE}
+							{schoolGradeNote(state)}
 						</Text>
 					)}
 				</View>

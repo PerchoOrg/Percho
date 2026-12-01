@@ -1,4 +1,4 @@
-import { schoolGrade, typicalShare } from '@percho/shared/school-grade';
+import { rankState, schoolGrade, schoolGradeNote, typicalShare } from '@percho/shared/school-grade';
 import { describe, expect, it } from 'vitest';
 
 describe('schoolGrade', () => {
@@ -29,5 +29,15 @@ describe('typicalShare', () => {
     // Between two middles, rounded: Suwanee's twenty sit at 4 and 7.
     expect(typicalShare([{ share: 1 }, { share: 4 }, { share: 7 }, { share: 43 }])).toBe(6);
     expect(typicalShare([])).toBeNull();
+  });
+});
+
+describe('rankState', () => {
+  it("names the state a rank row counts within, Georgia when it doesn't say", () => {
+    expect(rankState('of 676 in SC')).toBe('South Carolina');
+    expect(rankState('of 1,220 in GA')).toBe('Georgia');
+    expect(rankState('of 146 metro cities')).toBe('Georgia');
+    expect(rankState(undefined)).toBe('Georgia');
+    expect(schoolGradeNote('South Carolina')).toContain("South Carolina's schools");
   });
 });
