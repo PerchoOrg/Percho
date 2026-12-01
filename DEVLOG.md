@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 22:05 UTC — phase513: several videos of one community — a mock-up of the community page (demo only)
+
+**Objective**: owner, answering the agent who wanted his logo on Percho's Westside Commons film: 「如果是平台生成的 agent不能改 只有agent自己的她才能customize 同一个小区可以允许多个视频 包括平台的」. Asked how buyers should meet the extra films — each as its own feed card, or inside the community page — he answered 「放小区页里」.
+**State found**: rule 1 already holds — agents write only `agent_films`; nothing lets one touch a Percho cut. Rule 2 holds in the data (one Spotlight per agent per community) but not for buyers: the feed, the community page and `/watch/c/<slug>` play one film per community (`pickCommunityAssemblies`: Percho's, else the newest Spotlight); any other Spotlight plays only on its agent's share link. No community has both a Percho film and a live Spotlight today (Spotlights: St. Ives, Laurel Springs — both the only film there).
+**Actions**: `apps/web/public/demos/community-videos-v1/` — the community page of Westside Commons in two states, drawn on its film's own frames: a VIDEOS row under the name (Percho first, then each agent's Spotlight with their face and name; absent when the community has one film), and the page after an agent's tile is tapped (the hero plays that version, the agent's card with Contact appears under the row). The two agent versions are illustration.
+**Decisions**: the feed stays one card per community with today's rule. Not built: nothing in the app or the API changed.
+**Next steps**: on his 「可以」 — `GET /api/mobile/community/<slug>` lists the community's films (Percho's + active live Spotlights with a ready cut, each with its credit), the page draws the row and swaps the hero; ships by OTA. An agent logo on a Spotlight is still not built.
+
 ## 2026-12-01 21:42 UTC — phase512: Westside Commons re-cut without the "pets" shot
 
 **Objective**: owner on phase511's Westside Commons film: 「westside 的最后pets 照片不对 删掉」 — shot 22, Fetch Park's neon "BARK" sign over an Airstream bar, narrated "Pet-friendly parks provide open social areas nearby."
