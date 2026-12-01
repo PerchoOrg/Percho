@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 04:57 UTC — phase499: a Spotlight's photos swipe left and right when opened
+
+**Objective**: owner: 「允许 my spotlight photos点开后左右滑动看别的」 — the full-screen viewer on a Spotlight's page (phase445) showed one item; to see the next, you closed it and tapped another tile.
+**Actions**: `MediaViewer` takes the whole `film.media` list and the tapped index instead of one item; it is a horizontal paging `FlatList` (`initialScrollIndex` + `getItemLayout`), one screen-wide page per photo or video. `agent/[id].tsx` keeps the index in `viewing`.
+**Decisions**: only the page on screen mounts a `SpotlightPlayer`; other video pages show the poster. A swipe away unmounts the player, which pauses it (its cleanup already does that), so two videos never play at once. A tap on a photo still closes, Done still closes. No counter or dots — not asked.
+**Verified**: mobile typecheck 0, vitest 1106, biome clean on `MediaViewer`. Not seen on a device.
+
 ## 2026-12-01 04:35 UTC — phase498: the agent's tag moves under the talking portrait (phase497 undone)
 
 **Objective**: owner on phase497: 「no！ 我忘记了头像是固定在视频里的 那就改card位置！不要重新生成花这个钱」 — keep the portrait where the existing cut has it, move the tag.

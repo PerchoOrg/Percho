@@ -30,7 +30,6 @@ import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { StateBadge } from "../../components/agent/StateBadge";
 import {
 	type FilmDetail,
-	type FilmMedia,
 	type FilmOptions,
 	MAX_ITEMS,
 	addMedia,
@@ -80,7 +79,7 @@ export default function SpotlightScreen() {
 	const [adding, setAdding] = useState<{ done: number; total: number } | null>(
 		null,
 	);
-	const [viewing, setViewing] = useState<FilmMedia | null>(null);
+	const [viewing, setViewing] = useState<number | null>(null);
 	// The + tile, open: it is two tiles, the camera and the library (phase454).
 	const [addOpen, setAddOpen] = useState(false);
 
@@ -444,10 +443,10 @@ export default function SpotlightScreen() {
 					YOUR PHOTOS & VIDEOS · {film.media.length}
 				</Text>
 				<View style={styles.grid}>
-					{film.media.map((m) => (
+					{film.media.map((m, i) => (
 						<Pressable
 							key={m.id}
-							onPress={() => setViewing(m)}
+							onPress={() => setViewing(i)}
 							accessibilityRole="imagebutton"
 							style={[styles.cell, { width: cellSide, height: cellSide }]}
 						>
@@ -563,7 +562,11 @@ export default function SpotlightScreen() {
 					style={styles.delete}
 				/>
 			</ScrollView>
-			<MediaViewer item={viewing} onClose={() => setViewing(null)} />
+			<MediaViewer
+				items={film?.media ?? []}
+				index={viewing}
+				onClose={() => setViewing(null)}
+			/>
 		</View>
 	);
 }
