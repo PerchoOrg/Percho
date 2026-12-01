@@ -222,6 +222,22 @@ describe("parseCommunity", () => {
 		expect(parseCommunity(COMMUNITY)?.spotlightBy).toBeUndefined();
 	});
 
+	it("says when the Spotlight's film carries the talking portrait", () => {
+		const spotlightBy = { name: "Vivian", email: "agent@example.com" };
+		expect(
+			parseCommunity({ ...COMMUNITY, spotlightBy, spotlightPortrait: true })
+				?.spotlightPortrait,
+		).toBe(true);
+		expect(
+			parseCommunity({ ...COMMUNITY, spotlightBy })?.spotlightPortrait,
+		).toBeUndefined();
+		// No agent, no tag to move.
+		expect(
+			parseCommunity({ ...COMMUNITY, spotlightPortrait: true })
+				?.spotlightPortrait,
+		).toBeUndefined();
+	});
+
 	it("parses a full community", () => {
 		expect(parseCommunity(COMMUNITY)?.name).toBe("Oakhurst");
 	});

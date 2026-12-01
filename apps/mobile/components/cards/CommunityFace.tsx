@@ -847,6 +847,7 @@ export function CommunityFace({
 							agent: {
 								name: spotlightBy.name,
 								photoUrl: spotlightBy.photoUrl,
+								...(card.spotlightPortrait ? { belowPortrait: true } : {}),
 								onPress: () => contactAgent(spotlightBy),
 								...(tapSlot ? { onTouchStart: arm(AGENT_TAP_TARGET) } : {}),
 							},

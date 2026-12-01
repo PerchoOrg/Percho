@@ -28,4 +28,13 @@ describe('pickCommunityAssemblies', () => {
     ]);
     expect(won.get('c')?.uid).toBe('newest');
   });
+
+  it('says whether the playing cut carries the talking portrait', () => {
+    const won = pickCommunityAssemblies([
+      { ...row('d', 'with', 'f3'), portrait: true },
+      row('e', 'without', 'f4'),
+    ]);
+    expect(won.get('d')?.portrait).toBe(true);
+    expect(won.get('e')?.portrait).toBe(false);
+  });
 });

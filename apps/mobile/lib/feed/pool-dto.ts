@@ -444,6 +444,9 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(by ? { spotlightBy: by } : {}),
+		...(by && raw.spotlightPortrait === true
+			? { spotlightPortrait: true as const }
+			: {}),
 	};
 }
 
