@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$1.2M",
+    "label": "asking price",
+    "basis": "Asking price of the one home for sale here on 1 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in White Columns (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/White-Columns/"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$1.5M",
+    "label": "median asking price",
+    "basis": "Median asking price of the 10 homes for sale here on 1 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in Edinburgh (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/Edinburgh/"
+    }
+  ]
+}
