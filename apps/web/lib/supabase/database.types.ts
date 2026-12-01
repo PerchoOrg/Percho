@@ -935,6 +935,106 @@ export type Database = {
           },
         ]
       }
+      community_contribution_media: {
+        Row: {
+          bytes: number | null
+          cf_video_id: string | null
+          contribution_id: string
+          created_at: string
+          duration_s: number | null
+          height: number | null
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          rights_confirmed_at: string
+          status: string
+          storage_path: string | null
+          taken_at: string | null
+          width: number | null
+        }
+        Insert: {
+          bytes?: number | null
+          cf_video_id?: string | null
+          contribution_id: string
+          created_at?: string
+          duration_s?: number | null
+          height?: number | null
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          rights_confirmed_at: string
+          status?: string
+          storage_path?: string | null
+          taken_at?: string | null
+          width?: number | null
+        }
+        Update: {
+          bytes?: number | null
+          cf_video_id?: string | null
+          contribution_id?: string
+          created_at?: string
+          duration_s?: number | null
+          height?: number | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          rights_confirmed_at?: string
+          status?: string
+          storage_path?: string | null
+          taken_at?: string | null
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_contribution_media_contribution_id_fkey"
+            columns: ["contribution_id"]
+            isOneToOne: false
+            referencedRelation: "community_contributions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_contributions: {
+        Row: {
+          community_id: string | null
+          created_at: string
+          credit_name: string | null
+          id: string
+          q: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          community_id?: string | null
+          created_at?: string
+          credit_name?: string | null
+          id?: string
+          q?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string | null
+          created_at?: string
+          credit_name?: string | null
+          id?: string
+          q?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_contributions_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_likes: {
         Row: {
           community_id: string
