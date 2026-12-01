@@ -68,6 +68,8 @@ export interface SearchResult {
 	placeKind?: "city" | "community";
 	/** The one community the words meant, when the server is sure (phase510). */
 	placeName?: string;
+	/** That community's id (phase516: a contribution is placed in it). */
+	placeCommunityId?: string;
 }
 
 const str = (v: unknown): string | undefined =>
@@ -181,12 +183,16 @@ export function parseSearchResult(json: unknown): SearchResult {
 
 function placeKindOf(
 	v: unknown,
-): Pick<SearchResult, "placeKind" | "placeName"> {
+): Pick<SearchResult, "placeKind" | "placeName" | "placeCommunityId"> {
 	if (!v || typeof v !== "object") return {};
 	const { kind, name, communityId } = v as Record<string, unknown>;
 	if (kind === "city") return { placeKind: kind };
 	if (kind !== "community") return {};
 	// A community's name only when it is ONE community (it carries the id).
-	const one = str(communityId) ? str(name) : undefined;
-	return { placeKind: kind, ...(one ? { placeName: one } : {}) };
+	const id = str(communityId);
+	const one = id ? str(name) : undefined;
+	return {
+		placeKind: kind,
+		...(id && one ? { placeName: one, placeCommunityId: id } : {}),
+	};
 }

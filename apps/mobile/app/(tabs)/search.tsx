@@ -1347,6 +1347,7 @@ export default function SearchTab() {
 									query={query}
 									placeKind={hits.placeKind}
 									placeName={hits.placeName}
+									placeCommunityId={hits.placeCommunityId}
 								/>
 							)}
 

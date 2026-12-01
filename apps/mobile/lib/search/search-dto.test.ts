@@ -90,6 +90,15 @@ describe("parseSearchResult", () => {
 			}).placeName,
 		).toBe("Hamilton Commons");
 		expect(
+			parseSearchResult({
+				place: {
+					kind: "community",
+					name: "Hamilton Commons",
+					communityId: "e1",
+				},
+			}).placeCommunityId,
+		).toBe("e1");
+		expect(
 			parseSearchResult({ place: { kind: "community" } }).placeName,
 		).toBeUndefined();
 		expect(
