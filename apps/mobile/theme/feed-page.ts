@@ -3,11 +3,10 @@
  * together low on the page, and whatever the screen has left over is shared
  * out — three quarters above the block, a quarter under the card (phase381).
  *
- *     status bar                          ┐
- *     ── room: ¾ of what is left ──       │ the green band (phase492)
- *     place row · 8 · figures row         │ ← `PlaceBlock`
- *     10, the band's foot                 ┘
- *     10
+ *     status bar
+ *     ── room: ¾ of what is left ──
+ *     place row · 8 · figures row         ← `PlaceBlock`
+ *     14
  *     card, the film's own shape
  *     12 + ¼ of what is left
  *     tab bar
@@ -74,13 +73,11 @@ export const CARD_FOOT = 12;
 export const ROOM_ABOVE = 3;
 export const ROOM_BELOW = 1;
 /**
- * Block → card: the band's own foot under the figures, then white.
- *
- * The block sits on a green band since phase492 (owner's pick off
- * `/demos/visual-refresh-v4`), so what was 14 of paper is 10 of band and 10
- * of page: the band needs a foot or the figures' labels touch its edge.
+ * Block → card: 14, as two parts. The block sat on a green band for a day
+ * (phase492–493) and `BAND_FOOT` was the band's own foot; the feed is white
+ * again (phase494) and it is plain room.
  */
-export const BAND_FOOT = 10;
+export const BAND_FOOT = 4;
 export const BLOCK_GAP = 10;
 /** Status bar → block, at least. */
 export const MIN_ROOM = 8;
@@ -106,8 +103,8 @@ export interface FeedPage {
 	rows: BlockRows;
 }
 
-/** The block's height at a screen width, for the rows given — its band's
- * foot included. */
+/** The block's height at a screen width, for the rows given — the room
+ * under it included. */
 export function blockHeight(width: number, rows: BlockRows): number {
 	const k = headerScale(width);
 	if (rows === "both") return (PLACE_ROW + ROW_GAP + FACTS_ROW) * k + BAND_FOOT;

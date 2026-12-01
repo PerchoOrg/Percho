@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 02:10 UTC — phase494: the feed is white again, its figures green
+
+**Objective**: owner on phase493's green tab bar and green feed page: 「全包围太深了 不好不好」. With phase492's band already judged top-heavy, what is left is the third way to wear the green — design 3 of `/demos/visual-refresh-v4`, for the feed.
+**Actions**: `feed.tsx` — screen, page, room and the blocks' wrapper back to white; the light status bar removed. `PlaceBlock` — white ground; place line in ink, labels grey, the three figures in the green at 800 (`feedHeader.figure`); Map is an outlined pill (1.5 pt green stroke, green word and pin) rather than a fill; hairlines between figures are `colors.border`; a place's page gets a neutral back disc with a green arm. `TabBar` — white, green for the tab in front with its green roof, grey for the rest. `BAND_FOOT` 10 → 4, so block → card is 14 as it was before the band. `colors.bandRule` removed; `band` now belongs to the community and city pages' name band only.
+**Decisions**: the pages' name bands stay — a film above, a strip of green, then white is not the proportion he objected to (a third of the feed in green over a white foot). No amber came back.
+**Verified**: typecheck 0, vitest 1105, biome unchanged (10 / 6). Not seen on a device.
+**Learned**: on this app a large field of the green reads heavy on the phone in a way the 390 px demo did not show; he approved the band and the "cinema" as drawings and rejected both in the hand. Green as type and small marks first; fields of it only where a film sits above.
+
 ## 2026-12-01 01:30 UTC — phase493: the amber is gone; the tab bar and the feed's ground are green
 
 **Objective**: owner, first look at phase492 on the dev client: 「这个琥珀色太跳脱了 feed 主页上方大面积的绿 下方是浅色 感觉头重脚轻」.

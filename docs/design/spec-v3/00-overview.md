@@ -49,7 +49,7 @@ Owner 定案:前期不上 listing feed,先充分了解 buyer,地理上从大到�
 
 工程直接抄这张表(= _spec.css :root)。
 
-> **phase492(2026-11-30)起整套换过**:白底、近黑字、一个深绿;底部栏和 feed 整页是深绿(phase493)。之前是暖纸色底、棕色字、灰绿强调色;外部反馈"像 AI 设计的",owner 在 `/demos/visual-refresh-v4` 选了"绿加琥珀"。对比度:ink / ink-2 / ink-3 on bg = 18.9 / 6.5 / 4.7。
+> **phase492(2026-11-30)起整套换过**:白底、近黑字、一个深绿。feed 是白底,三个数字是绿字(phase494);绿带只在社区页、城市页名字下面。之前是暖纸色底、棕色字、灰绿强调色;外部反馈"像 AI 设计的",owner 在 `/demos/visual-refresh-v4` 选了"绿加琥珀"。对比度:ink / ink-2 / ink-3 on bg = 18.9 / 6.5 / 4.7。
 
 | Token | 值 | 用途 |
 |---|---|---|
@@ -60,7 +60,7 @@ Owner 定案:前期不上 listing feed,先充分了解 buyer,地理上从大到�
 | `--ink` / `--ink-2` / `--ink-3` | #111111 / #5E5E5E / #737373 | 主文 / 次文 / 三级(来源、脚注、占位)— 中性灰;读懂一个数字所需的文字用 ink-2,不用 ink-3 |
 | `--series-muted` | #BDBDBD | 图表里的对照系列(州、都会区、非最大项)— 只用于图形,不用于文字 |
 | `--accent` / `--accent-deep` | #0E4534 / #0A3326 | 唯一的颜色(深绿)— 可点的东西、结论本身(排名、图表主线)、按钮填充 / pressed |
-| `--band` / `--on-band` / `--on-band-dim` | #0E4534 / #FFFFFF / #B9CEC5 | 绿带:feed 上方地点和三个数字的底、社区页和城市页名字的底;带上的字 |
+| `--band` / `--on-band` / `--on-band-dim` | #0E4534 / #FFFFFF / #B9CEC5 | 绿带:社区页和城市页名字的底;带上的字 |
 | (琥珀色) | — | phase492 用过一天(Map 按钮、影片进度等),owner 真机上觉得太跳,phase493 拿掉;琥珀只留在图标上 |
 | `--watch` | #B45309 | 语义色"留意"(结论行的 !、物业费不含的项)— 不是强调色 |
 | `--pos` / `--neg` | #1B7A4D / #B3402A | match·yes / no·destructive |

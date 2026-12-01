@@ -18,7 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-11-30
-- **A new look.** Percho is now white, black and one deep green. The feed is green around the film — the place and its three figures above it, the tab bar below — and the name on every neighbourhood's and city's page sits on a band of the same green. Text is larger throughout: nothing is smaller than fine print any more, the figures are bigger and bolder, and each part of a page has a plain, readable heading ("Safety", "Schools") instead of small grey capitals. The tab you are on is marked with a small white roof, the same one as on the icon. (In testing — not yet in the App Store version.)
+- **A new look.** Percho is now white, black and one deep green. Above each film in the feed, the three figures are in the green; the name on every neighbourhood's and city's page sits on a band of it. Text is larger throughout: nothing is smaller than fine print any more, the figures are bigger and bolder, and each part of a page has a plain, readable heading ("Safety", "Schools") instead of small grey capitals. The tab you are on is marked with a small roof, the same one as on the icon. (In testing — not yet in the App Store version.)
 - **Personal Voice.** For agents, the voice line on the You tab is now called "Personal Voice" and shows that it can be recorded again, instead of only saying "Ready". Arrives with the next app update.
 
 ### 2026-11-29
