@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 21:06 UTC — phase510: the Spotlight button says what you do — "Take photos or videos of <community>"
+
+**Objective**: owner on the empty-search buttons: 「Request this community 没问题 / 另外一半 要生动具体一点 make a new spotlight take some photos 有什么想法？」; of the options offered (A camera-first with the community named, B question-led, C outcome-led) he answered 「photo or video」 — A, in those words. ("Film" stays off screen: 「用spotlight 不用film」, 2026-11-29.)
+**Actions**: `components/search/EmptySearchActions.tsx` — second button is a camera glyph (Phosphor "camera" path via react-native-svg, already in the store binary for the launch animation) + "Take photos or videos of Hamilton Commons" ("of this community" when the server did not bind one), under it "Turn them into a Spotlight with your name on it". Same target as before (sign-in → agent card → `/agent/new`, whose first screen is the viewfinder). `parseSearchResult` reads `place.name` into `placeName` only when `place.communityId` is present (2 tests). Also repaired that file's header comment, which phase508's string replace had mangled.
+**Not done**: the community is NOT handed to `/agent/new` — the photos' own location still picks the place; a preset would mean changing the 831-line Where step. Buyers who tap it still meet the agent card (brokerage required) — raised with the owner, unanswered.
+
 ## 2026-12-01 21:40 UTC — phase509: FMLS logo and "Updated from FMLS" date on every FMLS listing (VOW rule 12.3)
 
 **Objective**: FMLS (data@fmls.com, 2026-12-01 20:45 UTC, licence thread), answering phase504's reply: "For the VOW part of your website: 12.3 … h) Any disclosure of a listing by Automated Means must indicate the date the data was last updated from FMLS. i) … a legible FMLS logo must appear within or immediately adjacent to each listing from the FMLS Content, and an explanation must be provided in the disclosure, that also includes a legible FMLS logo, stating "Listings marked with the FMLS logo come from FMLS." Owner supplied the logo (FMLS's attachment, 247×108 PNG) and said 做.
