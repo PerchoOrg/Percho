@@ -129,6 +129,7 @@ import MapView, {
 } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { EmptySearchActions } from "../../components/search/EmptySearchActions";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
@@ -1209,9 +1210,12 @@ export default function SearchTab() {
 								<Text style={styles.empty}>Searching…</Text>
 							)}
 							{hits && hitCount === 0 && (
-								<Text style={styles.empty}>
-									{`Nothing matches "${query.trim()}" yet.`}
-								</Text>
+								<>
+									<Text style={styles.empty}>
+										{`Nothing matches "${query.trim()}" yet.`}
+									</Text>
+									<EmptySearchActions query={query} />
+								</>
 							)}
 
 							{/* Cities first: a city's page is the widest answer to a
