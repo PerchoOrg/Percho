@@ -75,6 +75,8 @@ export type FilmOptions = {
 	narration: "percho" | "agent";
 	/** The agent's photo speaks the narration in the corner (phase475). */
 	portrait?: boolean;
+	/** False: the portrait is not switched on for this agent (phase505). Absent from an older server. */
+	portraitAllowed?: boolean;
 };
 
 /** Matches the server's MAX_ITEMS (`apps/web/lib/agent-films/rules.ts`). */

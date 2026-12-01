@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 18:52 UTC — phase505: the talking portrait is switched on per agent
+
+**Objective**: owner, an hour after releasing 1.1.2: 「live portrait很贵 暂时不能让所有人用 有什么办法？」 → 「做 名单里不加别人」 (himself and Vivian).
+**Finding**: the store build shows a "Live portrait" switch on every Spotlight. PATCH `/api/mobile/agent/films/[id]` saved `portrait` and called `useVoiceCut`, which queues a cut when none matches — so any agent with a live Spotlight and a photo could start a ~$4 HeyGen call, twice per Spotlight (one per voice), again on every new version. The only stop was OpenRouter's $50 credit ceiling.
+**Actions**: migration `20261201180000_agents_portrait_enabled.sql` — `agents.portrait_enabled` (default false; true for the super admin), pushed (`Applying migration 20261201180000_agents_portrait_enabled.sql... Finished`) before the code that reads it; Vivian's row set true by hand (three agents exist: owner and Vivian on, the third off). `portraitAllowed(agentId)` in `lib/agent-films/server.ts`; the PATCH answers 403 `portrait_not_enabled` to `portrait: true` for anyone else — switching off is always allowed; `filmDetail.options.portraitAllowed`. App: the row reads "Not available yet" and the switch is disabled when the server says false.
+**Decisions**: a flag on the Spotlight's agent, not on the caller — the super admin acting on another agent's Spotlight does not lend them the portrait. No free quota and no purchase: Apple's in-app purchase is not built or priced.
+**On the store build (1.1.2 (25))**: nothing to install — its switch flips, the server refuses, the page reloads and the switch is off again, with no words. The "Not available yet" line needs an OTA or a build.
+**Also**: `DEVLOG.md`'s entries are back in time order — my phase501.3–501.5 entries (08:45–09:50) had been inserted under phase502 (08:40), which failed `devlog-order.test.ts`.
+**Verified**: web and mobile typecheck 0; mobile vitest 1106; web vitest all passing after the reorder; biome reports the same five pre-existing format / import-order errors on the touched files as main. The 403 itself was not exercised against production (no agent token for a non-enabled account here).
+**Next steps**: to give an agent the portrait, set `agents.portrait_enabled` for them. Own voice is the other paid option and is still open to everyone.
+
 ## 2026-12-01 18:50 UTC — phase504: listings back on the web so FMLS can see the Rule 13 disclosures; FMLS review account
 
 **Objective**: FMLS (data@fmls.com, 2026-12-01 18:31 UTC, licence thread): "We are ready to grant your access to live data, but you must demonstrate Rule 13 display rules. We noticed that they are no longer implemented on your website… Also, we need to be able to log in to your website and see what the data looks like." The disclosures were built in phase307 but hidden since phase311 turned `LISTINGS_ON_WEB` off. Owner chose: show listings on the whole site again, and only the test data ("只用测试").
@@ -34,22 +45,6 @@ rotation, not on the way in.
 **Decisions**: whole-site on, not a reviewer-only gate — owner's pick. Disclosure on the card rather than auto-opening the sheet: the sheet hides the photo. Kept the in-sheet copy (rule says every detail view).
 **Issues**: "Full screen" pill on the card now sits beside "More ↑" on desktop because the caption is taller; cosmetic. The test rows say "No street address" for four of six — FMLS will see that.
 **Next steps**: owner sends the reply to FMLS with the review login. Before any live listing is imported: owner's word on which listings, and the iOS Vendor System amendment before homes reach the app. Recheck the Bridge counts after FMLS answers.
-
-## 2026-12-01 09:05 UTC — phase503: the Search map gets a preview rail of its own marks (phase502's saved layer undone)
-
-**Objective**: owner on phase502: 「不是展示saved个数 是对地图上community等的横向滑动列表预览的补充」. I had read "move the Saved map view to Search" as "show the saves on the Search map"; he meant the PATTERN — a map with a swipeable row of preview cards under it — applied to what the Search map already shows.
-**Actions**: the "Saved · N" button, the saved marks and `hooks/use-saved-entries.ts` are gone (`saved.tsx` builds its entries inline again, as before phase502). `components/saved/SavedOnMap.tsx` → `components/search/MapRail.tsx`. In `search.tsx`, from the city band in and with nothing typed, the communities in view (plus homes from the homes band) are cards along the foot of the map. Every mark-tap wire (`claimTap`, `Marker.onPress`, `onMarkerPress`, the hit squares) now ends in `pressMark`, which brings the mark's card up instead of pushing its page; the card pushes the page. The mark whose card is up wears an ink ring (a home chip turns ink). Swiping the rail moves the ring, not the map. The Saved tab's Map view stays removed.
-**Decisions**: the rail does not fly the map — every card is already in view, and a flight re-asks the viewport feed and rebuilds the rail under the finger. Cards are limited to marks inside the visible region (the feed reads 20% past it). A mark with no card (edge of a stale `region`) and any mark during a typed search still open directly, so no tap is ever a dead end. The county pill hides while the rail has cards — they share the foot of the map.
-**Issues**: not seen on a device; typecheck, lint on the touched files and the 1106 tests pass. A tap on a community is now two taps to its page — that is the ask (「再点开」), but it is a change to the one behaviour September's seven rounds were about. Unknown: whether `bottom: 16` clears the tab bar, and how a busy viewport reads as a long rail (no cap on cards).
-**Learned**: "move X to Y" from him can mean the interaction, not the content — say which one I am building before building it.
-
-## 2026-12-01 08:40 UTC — phase502: the Saved tab's Map view moves onto the Search map
-
-**Objective**: owner: 「突然发现 saved里的map view其实可以移到search tab里 可以一边看地图 一边在下面看到preview 再点开 现在就搬过去」.
-**Actions**: Saved loses its fourth view (Grid / List / City remain; `state/saved-view.ts` sends a phone left on Map to Grid through the store's `merge`). Search gains a "Saved · N" button under the search box, shown only to a signed-in buyer with saves and hidden while the box is in use. On: the browse marks (community dots, home chips, their hit squares) and county taps go, each save gets a photo mark, the map frames them all, and a rail of their cards sits along the foot of the map. Swiping the rail moves the map; a mark tap brings its card up; the card opens the page (a city with no page is flown to). `components/saved/SavedMap.tsx` → `SavedOnMap.tsx` (`SavedMark`, `SavedRail`, no map of its own). The entries a save resolves to moved out of `saved.tsx` into `hooks/use-saved-entries.ts`, used by both tabs; each passes the pool and county data it already holds, so Search fetches nothing more.
-**Decisions**: a layer the buyer turns on, not always on — a permanent rail would cover the map's foot for everyone with a save, which is what he rejected three times in September. The saves REPLACE the browse marks while it is on: a saved community would otherwise wear two marks, and `claimTap` would open the browse one straight through the preview he asked for. A mark tap is resolved by `pickSavedAt` against `getMapBoundaries()` rather than `region`, because the framing flight leaves `region` at what was asked, not what iOS delivered. Compare/Remove picking, which the old Map view had, is not carried over — Grid, List and City still have it.
-**Issues**: not seen on a device — typecheck, lint on the touched files and the 1106 tests pass, nothing more. Unknown until he looks: whether the rail clears the tab bar at `bottom: 16`, whether the button at `top + 62` sits well under the box, and whether mark taps land (the 46 pt offset on the community marks is still unexplained; these marks are square and centre-anchored, so it may not apply).
-**Next steps**: his look on the phone (JS only — Metro, or an OTA on his word).
 
 ## 2026-12-01 09:50 UTC — phase501.5: the KW pitch film ends on the owner's poster; the page is the film alone
 
@@ -65,12 +60,28 @@ rotation, not on the way in.
 **Issues**: I had told him the recognition screen was not recorded. It was — the last 1.3 s of the New spotlight recording; my first contact sheet sampled every 2 s and stepped over it. No tap on a heart is left in the film (the only one recorded was the Windward block he cut). The St. Ives shot shows his own phone number and email in the contact sheet for about a second.
 **Learned**: sample screen recordings at 2–3 frames a second before saying a step is missing.
 
+## 2026-12-01 09:05 UTC — phase503: the Search map gets a preview rail of its own marks (phase502's saved layer undone)
+
+**Objective**: owner on phase502: 「不是展示saved个数 是对地图上community等的横向滑动列表预览的补充」. I had read "move the Saved map view to Search" as "show the saves on the Search map"; he meant the PATTERN — a map with a swipeable row of preview cards under it — applied to what the Search map already shows.
+**Actions**: the "Saved · N" button, the saved marks and `hooks/use-saved-entries.ts` are gone (`saved.tsx` builds its entries inline again, as before phase502). `components/saved/SavedOnMap.tsx` → `components/search/MapRail.tsx`. In `search.tsx`, from the city band in and with nothing typed, the communities in view (plus homes from the homes band) are cards along the foot of the map. Every mark-tap wire (`claimTap`, `Marker.onPress`, `onMarkerPress`, the hit squares) now ends in `pressMark`, which brings the mark's card up instead of pushing its page; the card pushes the page. The mark whose card is up wears an ink ring (a home chip turns ink). Swiping the rail moves the ring, not the map. The Saved tab's Map view stays removed.
+**Decisions**: the rail does not fly the map — every card is already in view, and a flight re-asks the viewport feed and rebuilds the rail under the finger. Cards are limited to marks inside the visible region (the feed reads 20% past it). A mark with no card (edge of a stale `region`) and any mark during a typed search still open directly, so no tap is ever a dead end. The county pill hides while the rail has cards — they share the foot of the map.
+**Issues**: not seen on a device; typecheck, lint on the touched files and the 1106 tests pass. A tap on a community is now two taps to its page — that is the ask (「再点开」), but it is a change to the one behaviour September's seven rounds were about. Unknown: whether `bottom: 16` clears the tab bar, and how a busy viewport reads as a long rail (no cap on cards).
+**Learned**: "move X to Y" from him can mean the interaction, not the content — say which one I am building before building it.
+
 ## 2026-12-01 08:45 UTC — phase501.3: the KW pitch film recut — white, three seconds of vision, features, the agent's path, value for agents
 
 **Objective**: owner on the first cut: 「15秒前都不要 只留3秒vision - 背景太绿了 简单点」; show the basics (swipe, Explore and its nested pages, like, dislike, compare, search), then the agent's branded community film from uploading photos to the recognised community to the full film, then value for agents — 「dont say 先到先得那句」.
 **Actions**: `percho-kw-v2.mp4` replaces `percho-kw-90s.mp4` (new name so no phone or CDN plays the old one), 87 s, white ground, dark captions, a hairline round each recording. Order: vision card 3 s → Windward film → heart → thumbs-down → Suwanee's page → its schools list → the Fortune source → Search → Windermere's page → Saved and Compare → New spotlight photo picker (1.6×) → a held frame of My Spotlights for the recognition line → Vivian's Laurel Springs film 12 s → end card "For agents" (name and face on the film / a link for relocating clients / buyers tap your name) with Tuesday's QR. The problem card and "First agent in holds the neighborhood" are gone.
 **Issues**: the recognition step was not recorded — the line "Percho reads where they were taken and names the community" sits over the My Spotlights list (Laurel Springs · Live), not over the real "Where is this?" screen. The schools list and the heart come from the 448-wide recording and are softer than the rest.
 **Next steps**: if he records the recognition screen (and sends originals rather than compressed copies), swap them in.
+
+## 2026-12-01 08:40 UTC — phase502: the Saved tab's Map view moves onto the Search map
+
+**Objective**: owner: 「突然发现 saved里的map view其实可以移到search tab里 可以一边看地图 一边在下面看到preview 再点开 现在就搬过去」.
+**Actions**: Saved loses its fourth view (Grid / List / City remain; `state/saved-view.ts` sends a phone left on Map to Grid through the store's `merge`). Search gains a "Saved · N" button under the search box, shown only to a signed-in buyer with saves and hidden while the box is in use. On: the browse marks (community dots, home chips, their hit squares) and county taps go, each save gets a photo mark, the map frames them all, and a rail of their cards sits along the foot of the map. Swiping the rail moves the map; a mark tap brings its card up; the card opens the page (a city with no page is flown to). `components/saved/SavedMap.tsx` → `SavedOnMap.tsx` (`SavedMark`, `SavedRail`, no map of its own). The entries a save resolves to moved out of `saved.tsx` into `hooks/use-saved-entries.ts`, used by both tabs; each passes the pool and county data it already holds, so Search fetches nothing more.
+**Decisions**: a layer the buyer turns on, not always on — a permanent rail would cover the map's foot for everyone with a save, which is what he rejected three times in September. The saves REPLACE the browse marks while it is on: a saved community would otherwise wear two marks, and `claimTap` would open the browse one straight through the preview he asked for. A mark tap is resolved by `pickSavedAt` against `getMapBoundaries()` rather than `region`, because the framing flight leaves `region` at what was asked, not what iOS delivered. Compare/Remove picking, which the old Map view had, is not carried over — Grid, List and City still have it.
+**Issues**: not seen on a device — typecheck, lint on the touched files and the 1106 tests pass, nothing more. Unknown until he looks: whether the rail clears the tab bar at `bottom: 16`, whether the button at `top + 62` sits well under the box, and whether mark taps land (the 46 pt offset on the community marks is still unexplained; these marks are square and centre-anchored, so it may not apply).
+**Next steps**: his look on the phone (JS only — Metro, or an OTA on his word).
 
 ## 2026-12-01 07:50 UTC — phase501: a 90-second pitch film for the KW meet-up, cut from the owner's screen recordings (demo only)
 
@@ -266,13 +277,6 @@ rotation, not on the way in.
 **Issues**: the owner's own taste row could not be read (service-role read refused in auto mode), so which rule held his phone back is inferred, not seen.
 **Next steps**: the owner checks on his phone that a question comes at the 4th card again.
 
-## 2026-11-30 00:10 UTC — phase484: Laurel Springs opens on the golf course; a failed portrait no longer passes for one
-
-**Objective**: owner: 「Laurel springs 第一个照片是室内的房间 替换掉」.
-**Actions**: run `297caf87`'s shot list reordered (no clip re-rendered): the golf-course group first — Vivian's aerial clip (footage) opens, then the Seedance green, the course shots — then the two pool shots, and the clubhouse dining room last of the amenities; lines travel with their shots. Re-assembled → `4789dc6a` (stream `74daafa9…`). Its portrait failed: OpenRouter answered 402 `in_flight_budget_exhausted` (balance $29.57 of $50 — the in-flight budget, not the balance), and the worker shipped the cut without it BUT still labelled `portrait: true` and pointed the Spotlight at it. Fixed by hand (label false, pointer back to `773c644a`, the earlier portrait cut) and in the worker: a failed portrait sets the row's `portrait` false, and a Spotlight is pointed at a new cut only when its `portrait` matches the Spotlight's setting as well as its voice.
-**Next**: re-assemble once in-flight jobs settle, for the new order with the portrait (~$3.7).
-
-
 ## 2026-11-30 04:00 UTC — phase483: the You tab's voice row reads "Personal Voice" and says it can be re-recorded
 
 **Objective**: owner, on the You tab: 「Your voice ready 不清楚能不能改 可以设成Personal Voice ，show / record」 — a green "Ready" with no chevron read as a status, not a row to tap.
@@ -302,6 +306,13 @@ rotation, not on the way in.
 **Actions**: `apps/web/public/demos/spotlight-name-v1/` (copies the St. Ives frames and photo from `spotlight-tag-v1`). Four options on the current card layout (four discs, the tag under the heart): A "Ask Qiaoxuan" in today's white tag; B a creator's round face under the heart with a chat badge and the name below; C a film credit "A SPOTLIGHT BY / Qiaoxuan" in the display serif on dark glass; D a byline under the community name ("Qiaoxuan's Spotlight · Ask ›") with the top-right left to the four discs. The contact sheet (name · brokerage, Call, Email) is drawn once, unchanged.
 **Decisions**: none of them shows a phone number, logo or brokerage on the card — the brokerage stays in the sheet's title. First name only: a full name would push the place pill. Recommended A (smallest change; the name is in the verb, which answers phase443's 「写名字有点不知道是干啥的」).
 **Next steps**: owner's pick, then `components/cards/CardCorner.tsx` (and `CommunityFace.tsx` for D).
+
+## 2026-11-30 00:10 UTC — phase484: Laurel Springs opens on the golf course; a failed portrait no longer passes for one
+
+**Objective**: owner: 「Laurel springs 第一个照片是室内的房间 替换掉」.
+**Actions**: run `297caf87`'s shot list reordered (no clip re-rendered): the golf-course group first — Vivian's aerial clip (footage) opens, then the Seedance green, the course shots — then the two pool shots, and the clubhouse dining room last of the amenities; lines travel with their shots. Re-assembled → `4789dc6a` (stream `74daafa9…`). Its portrait failed: OpenRouter answered 402 `in_flight_budget_exhausted` (balance $29.57 of $50 — the in-flight budget, not the balance), and the worker shipped the cut without it BUT still labelled `portrait: true` and pointed the Spotlight at it. Fixed by hand (label false, pointer back to `773c644a`, the earlier portrait cut) and in the worker: a failed portrait sets the row's `portrait` false, and a Spotlight is pointed at a new cut only when its `portrait` matches the Spotlight's setting as well as its voice.
+**Next**: re-assemble once in-flight jobs settle, for the new order with the portrait (~$3.7).
+
 
 ## 2026-11-29 23:30 UTC — phase479: iOS 1.1.2 is now build 25 in review (carries phase477)
 
@@ -415,6 +426,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-11-29 20:45 UTC — phase469: the voice is recorded once per agent; a Spotlight's finished cut is pointed at by the worker
+
+**Objective**: owner, after his voice was made: 「怎么看新视频？这个每个用户只用做一次 而不是每个spotlight都做」.
+**Findings**: the first try of phase458's flow reached Google and was refused ("Consent flow failed", 422 — the consent read did not match); the second made `voice_0vlj16tgo8rz` (20:41 UTC). Metro's `[voice]` lines showed every step, both uploads 200. St. Ives was already set to his voice; a re-cut was queued (assemble, run `080d21c3`, `--agent-film 23116ba5`).
+**Actions**: You tab — the agent's card now has a second row, "Your voice · Ready / Record ›", the one way to record. `POST /api/mobile/agent/voice` switches every Spotlight of the agent to `narration = 'agent'` once the voice is made; `POST /films` creates a new Spotlight in the agent's voice when there is one. `voice.tsx` no longer takes `?film=` (the Spotlight page's My voice goes to the same screen when no voice exists). Worker: when an assembly with `agent_film_id` is ready it sets `agent_films.assembly_id` to it, so a new cut reaches the Spotlight's page and share link without a hand edit.
+
+
 ## 2026-11-29 20:44 UTC — phase468: "You may also like" demo redrawn on the real Explore page
 
 **Objective**: Owner on `/demos/also-like-v1`: 「你这个demo里其他地方和现在app里完全不一样」. He was right — v1 drew the Explore page from memory as a two-column grid of tiles; the page is a stack of full-width cards (Safety, Schools, Convenience, Potential, Cost, Dues), each a small-caps label with a ›.
@@ -422,13 +440,6 @@ rotation, not on the way in.
 **Learnings**: draw a demo of an existing screen from a capture of that screen, not from memory or from a component's name. My memory note "Explore pages fit one screen (tiles)" did not describe this page — corrected.
 
 ---
-
-## 2026-11-29 20:45 UTC — phase469: the voice is recorded once per agent; a Spotlight's finished cut is pointed at by the worker
-
-**Objective**: owner, after his voice was made: 「怎么看新视频？这个每个用户只用做一次 而不是每个spotlight都做」.
-**Findings**: the first try of phase458's flow reached Google and was refused ("Consent flow failed", 422 — the consent read did not match); the second made `voice_0vlj16tgo8rz` (20:41 UTC). Metro's `[voice]` lines showed every step, both uploads 200. St. Ives was already set to his voice; a re-cut was queued (assemble, run `080d21c3`, `--agent-film 23116ba5`).
-**Actions**: You tab — the agent's card now has a second row, "Your voice · Ready / Record ›", the one way to record. `POST /api/mobile/agent/voice` switches every Spotlight of the agent to `narration = 'agent'` once the voice is made; `POST /films` creates a new Spotlight in the agent's voice when there is one. `voice.tsx` no longer takes `?film=` (the Spotlight page's My voice goes to the same screen when no voice exists). Worker: when an assembly with `agent_film_id` is ready it sets `agent_films.assembly_id` to it, so a new cut reaches the Spotlight's page and share link without a hand edit.
-
 
 ## 2026-11-29 20:27 UTC — phase468: the first film of a deck loads alone until it is under way
 
@@ -725,30 +736,6 @@ rotation, not on the way in.
 - iOS: You tab — MY SPOTLIGHTS rows are picture, whole name (13 pt past 22 characters, up to three lines) and state; no persona card on an agent's tab. Labels: Draft · In production · Live · Needs changes (`STATE_LABEL`). Spotlight page rewritten: the video (`SpotlightPlayer`, one-player rules) or a panel; full name; buttons by state (Live: Share · Add photos; Draft: Add photos · Make spotlight; In production: Add photos; Needs changes: Add photos); IN YOUR SPOTLIGHT — Your photo (square crop, upload), Your name on the video (switch), Narration Percho / My voice (My voice says it comes with the next app update until a voice exists); photos and videos four across; consent line. Words: "spotlight", never "film". Photo load failures log `[spotlight] photo … failed` to Metro.
 **Verified**: web + mobile tsc, mobile 1051 tests, biome, `expo export --platform ios`.
 
-## 2026-11-29 01:30 UTC — phase438: Spotlight design v6 — the word, full names, watermark, the agent in the video, a card on the share, the agent's voice (demo only)
-
-**Objective**: owner on v5: 「用spotlight 不用film / 名字要写全 太长字可以小一点 / 增加水印 还有分享的时候agent名片 支持视频里agent头像 还有语音功能选项」.
-**Actions**: `apps/web/public/demos/spotlight-screens-v6/` → `https://www.percho.co/demos/spotlight-screens-v6` (Chinese, noindex; stock headshot for the example agent "Dana Cole"; stills from St. Ives). Drawn: in the video, the agent's photo + name + brokerage bottom-left all the way through (the watermark), a small "percho" top-right; an end card with the agent's large photo, name, brokerage, phone; the Spotlight page with the full name (two lines, 20 → 16 pt when long) and three options under IN YOUR SPOTLIGHT — Your photo, Your name on the video (switch), Narration (Percho / My voice); the line-by-line recording screen; the share sheet's link preview "<community> — a Neighborhood Spotlight by <agent>"; the watch page with the agent card and Contact. Wording: Make spotlight, We're making your spotlight.
-**Proposed, not ruled**: watermark on by default, burned into the video so it travels with a download; name watermark and share card free; photo / moving portrait / own voice were called paid by the owner — Apple's purchase rules are still unchecked, so all three are proposed open to every agent while testing; the moving portrait is left for the next step.
-
-## 2026-11-29 01:00 UTC — phase437: Spotlight screens redesigned (demo only)
-
-**Objective**: owner on the phone: 「my spotlights 里不要有percho type / you里不要写percho making it那些字 就显示状态 设计几个状态 / 点开的draft页面很奇怪 已经有成品了 也没显示照片和视频 还说 make spoylisght啥的 / 有几个选项也不知道啥意思 简单一点 / 再设计一下」.
-**Actions**: `apps/web/public/demos/spotlight-screens-v5/` → `https://www.percho.co/demos/spotlight-screens-v5` (Chinese, noindex, stills from St. Ives' new film). Four states, one coloured label each, list and page alike: Draft · In production · Live · Needs changes. You tab for an agent: MY SPOTLIGHTS rows are picture + name + label only; the YOUR PERCHO TYPE card is not shown on an agent's You tab. A Spotlight's page: the film on top (a panel saying what is missing / that it is being made when there is none), name + label, at most two buttons (Live: Share · Add photos; In production: Add photos; Draft: Add photos · Make film, greyed until five; Needs changes: Add photos), then the photos and videos. Removed: the per-row detail lines, the four-step panel, "Inside" captions; "Add photos and videos" → Add photos, "Make my spotlight" → Make film.
-**Why "already made, still asks to make it"**: St. Ives' film was cut by hand and never linked to `agent_films` `23116ba5` (status `submitted`, `assembly_id` null), so the page did not know a film existed. The build will link a cut to its Spotlight and move the status. Why his photos did not show on the page is not yet known — to check in the build.
-**Next steps**: owner answers the three points on the page; then build.
-
-## 2026-11-29 00:30 UTC — phase436: St. Ives again — all of the agent's photos, and the card and Explore page to the standard of the other twenty
-
-**Objective**: owner on the phase435 cut: 「那几张游泳的可以用 会所室内的也用 用户自上传的除非严重有问题都用 然后我们后台帮他补完整个视频」; the card read "Duluth home" at $430K (「看着很强豪华只有43万？」); Explore had no Safety and one link (「resources链接也没有不全无只有一个nextdoor」); 「重新来」.
-**Actions**:
-- **Rule in code** (phase436, main `20e5d9c1`): `initialVerdict` does not apply the tagger's "unusable" or the listing-scope rule to `agent_upload` photos (religious content and a missing file still refuse; 3 tests); the filter step selects `source`; plan treats every non-rejected agent photo like an owner approval — kept past the per-place and per-amenity caps. His three photos (two pool shots the tagger refused for children, the clubhouse lounge I rejected) back to `pending`.
-- **St. Ives to standard** (phase436.1, main `8c5c3d67`): `communities.city` Duluth → **Johns Creek** (its address; the Nextdoor row had the neighbouring city). `community:values` → 656 homes, Fulton 2023 median $845,400 → **$1.4M est.**; `community:highway` → **16 min to GA-400** (8.2 mi); `community:safety` → Northside Hospital Duluth 2.1 mi, Fire Station #61 0.6 mi, flood zone X; `community:profile st-ives --apply` → estimate, highway, safety and **19 links** in five groups (Community, Homes, Schools, Safety, City). Data files commit only St. Ives' entries.
-- **Bug found**: `fetchCommunityDetail` read the community row through Next's fetch cache (`createAnonClient`), pinning it to its first read — the API kept "Duluth" after the city was corrected while the profile (read uncached) had moved. Now `createUncachedAnonClient`; the API reads Johns Creek.
-- **Re-cut**: plan → 32 shots, the first ten all his (gatehouse, entrance sign, clubhouse lounge, two pool shots on Ken Burns — people, so no DepthFlow — fairway, aerial, clubhouse at dusk, two terraces), then the same surroundings; generate + assemble → **assembly `c689500b`, stream `2f128f94…`, 77 s**, audio present. `/api/mobile/community/st-ives` now: Johns Creek, GA · $1.4M est. home value · A+ · 16 min to GA-400, and this film.
-**Learnings**: a first film needs the full checklist (city, values, highway, safety, profile) before it is shown — the batch of 20 had it run, this one did not. Saved as a memory checklist.
-**Still open**: `agent_films` `23116ba5` is `submitted` until the owner approves this cut; the hold that keeps an agent film off the app until approval is not built.
-
 ## 2026-11-29 02:10 UTC — phase435: the first film from a Neighborhood Spotlight — St. Ives Country Club, from the owner's test upload
 
 **Objective**: owner: 「直接用这个 不要删」 — make a film from his submitted St. Ives Spotlight (`agent_films` `23116ba5`, 10 photos, all located inside) rather than delete it. This is the operator side of a Spotlight, done by hand for the first one.
@@ -772,6 +759,19 @@ rotation, not on the way in.
 **Verified**: mobile tsc, 1051 tests, biome, `expo export --platform ios`. **Not verified**: on the phone.
 **Still on**: the DEBUG box on the place step (dev builds only) — remove once he is done testing.
 
+## 2026-11-29 01:30 UTC — phase438: Spotlight design v6 — the word, full names, watermark, the agent in the video, a card on the share, the agent's voice (demo only)
+
+**Objective**: owner on v5: 「用spotlight 不用film / 名字要写全 太长字可以小一点 / 增加水印 还有分享的时候agent名片 支持视频里agent头像 还有语音功能选项」.
+**Actions**: `apps/web/public/demos/spotlight-screens-v6/` → `https://www.percho.co/demos/spotlight-screens-v6` (Chinese, noindex; stock headshot for the example agent "Dana Cole"; stills from St. Ives). Drawn: in the video, the agent's photo + name + brokerage bottom-left all the way through (the watermark), a small "percho" top-right; an end card with the agent's large photo, name, brokerage, phone; the Spotlight page with the full name (two lines, 20 → 16 pt when long) and three options under IN YOUR SPOTLIGHT — Your photo, Your name on the video (switch), Narration (Percho / My voice); the line-by-line recording screen; the share sheet's link preview "<community> — a Neighborhood Spotlight by <agent>"; the watch page with the agent card and Contact. Wording: Make spotlight, We're making your spotlight.
+**Proposed, not ruled**: watermark on by default, burned into the video so it travels with a download; name watermark and share card free; photo / moving portrait / own voice were called paid by the owner — Apple's purchase rules are still unchecked, so all three are proposed open to every agent while testing; the moving portrait is left for the next step.
+
+## 2026-11-29 01:00 UTC — phase437: Spotlight screens redesigned (demo only)
+
+**Objective**: owner on the phone: 「my spotlights 里不要有percho type / you里不要写percho making it那些字 就显示状态 设计几个状态 / 点开的draft页面很奇怪 已经有成品了 也没显示照片和视频 还说 make spoylisght啥的 / 有几个选项也不知道啥意思 简单一点 / 再设计一下」.
+**Actions**: `apps/web/public/demos/spotlight-screens-v5/` → `https://www.percho.co/demos/spotlight-screens-v5` (Chinese, noindex, stills from St. Ives' new film). Four states, one coloured label each, list and page alike: Draft · In production · Live · Needs changes. You tab for an agent: MY SPOTLIGHTS rows are picture + name + label only; the YOUR PERCHO TYPE card is not shown on an agent's You tab. A Spotlight's page: the film on top (a panel saying what is missing / that it is being made when there is none), name + label, at most two buttons (Live: Share · Add photos; In production: Add photos; Draft: Add photos · Make film, greyed until five; Needs changes: Add photos), then the photos and videos. Removed: the per-row detail lines, the four-step panel, "Inside" captions; "Add photos and videos" → Add photos, "Make my spotlight" → Make film.
+**Why "already made, still asks to make it"**: St. Ives' film was cut by hand and never linked to `agent_films` `23116ba5` (status `submitted`, `assembly_id` null), so the page did not know a film existed. The build will link a cut to its Spotlight and move the status. Why his photos did not show on the page is not yet known — to check in the build.
+**Next steps**: owner answers the three points on the page; then build.
+
 ## 2026-11-29 01:00 UTC — phase433: Spotlight location — on-screen debug lines, and the file's own GPS as a fallback
 
 **Objective**: owner after phase432: 「还是不行 你在app里显示每个图的地址 然后debug」.
@@ -780,6 +780,17 @@ rotation, not on the way in.
 - The picker now asks for `exif: true`; `takenFromExif` (`lib/agent/material.ts`, 3 tests) reads iOS's nested `{GPS}` (Latitude + Ref) and flat `GPSLatitude` keys, south/west negative. Used when the library gives no location.
 - `app/agent/new.tsx`: in a dev build "Where is this?" shows a DEBUG box with those lines and the places call's answer (status, place, points sent).
 **Verified**: mobile tsc, 1051 tests, biome. **Not verified**: on the phone — that is what the box is for.
+
+## 2026-11-29 00:30 UTC — phase436: St. Ives again — all of the agent's photos, and the card and Explore page to the standard of the other twenty
+
+**Objective**: owner on the phase435 cut: 「那几张游泳的可以用 会所室内的也用 用户自上传的除非严重有问题都用 然后我们后台帮他补完整个视频」; the card read "Duluth home" at $430K (「看着很强豪华只有43万？」); Explore had no Safety and one link (「resources链接也没有不全无只有一个nextdoor」); 「重新来」.
+**Actions**:
+- **Rule in code** (phase436, main `20e5d9c1`): `initialVerdict` does not apply the tagger's "unusable" or the listing-scope rule to `agent_upload` photos (religious content and a missing file still refuse; 3 tests); the filter step selects `source`; plan treats every non-rejected agent photo like an owner approval — kept past the per-place and per-amenity caps. His three photos (two pool shots the tagger refused for children, the clubhouse lounge I rejected) back to `pending`.
+- **St. Ives to standard** (phase436.1, main `8c5c3d67`): `communities.city` Duluth → **Johns Creek** (its address; the Nextdoor row had the neighbouring city). `community:values` → 656 homes, Fulton 2023 median $845,400 → **$1.4M est.**; `community:highway` → **16 min to GA-400** (8.2 mi); `community:safety` → Northside Hospital Duluth 2.1 mi, Fire Station #61 0.6 mi, flood zone X; `community:profile st-ives --apply` → estimate, highway, safety and **19 links** in five groups (Community, Homes, Schools, Safety, City). Data files commit only St. Ives' entries.
+- **Bug found**: `fetchCommunityDetail` read the community row through Next's fetch cache (`createAnonClient`), pinning it to its first read — the API kept "Duluth" after the city was corrected while the profile (read uncached) had moved. Now `createUncachedAnonClient`; the API reads Johns Creek.
+- **Re-cut**: plan → 32 shots, the first ten all his (gatehouse, entrance sign, clubhouse lounge, two pool shots on Ken Burns — people, so no DepthFlow — fairway, aerial, clubhouse at dusk, two terraces), then the same surroundings; generate + assemble → **assembly `c689500b`, stream `2f128f94…`, 77 s**, audio present. `/api/mobile/community/st-ives` now: Johns Creek, GA · $1.4M est. home value · A+ · 16 min to GA-400, and this film.
+**Learnings**: a first film needs the full checklist (city, values, highway, safety, profile) before it is shown — the batch of 20 had it run, this one did not. Saved as a memory checklist.
+**Still open**: `agent_films` `23116ba5` is `submitted` until the owner approves this cut; the hold that keeps an agent film off the app until approval is not built.
 
 ## 2026-11-29 00:30 UTC — phase432: Spotlight read no location from any photo — iOS sends the coordinates as strings
 
@@ -1827,6 +1838,12 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Verified**: screenshotted in headless Chrome.
 **Next steps**: owner replies with codes ("F3 S2 Y2") and a weight. A tab-bar change needs a new build to reach the store — 1.1.0 (13) is in TestFlight, not yet submitted, so it can still go into this release as build 14.
 
+## 2026-11-25 05:45 UTC — phase395.1: a saved heart is red
+
+**Objective**: owner 2026-11-25: 「爱心是红色」, on phase395's heart (which turned gold when saved, from phase394.1).
+**Actions**: `theme/tokens.ts` `redline.saved` #FF3B4E. `CardCorner.tsx` drops its gold `SAVED_INK` for it; `SaveGlyph.tsx` draws a saved heart in it on all four explore surfaces (the caller's `color` is now the unsaved outline only), so the card and the pages agree.
+**Verified**: mobile typecheck 0, vitest 918, biome clean.
+
 ## 2026-11-25 05:33 UTC — phase396.4: the new icon ships; iOS 1.1.0 (13) built and in TestFlight
 
 **Objective**: owner picked "s2 line roof" off `/demos/app-icon-v5`. Make it the app icon and build the release the proposal described.
@@ -1838,6 +1855,18 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Decisions**: age rating stays 4+ (owner). The web has no favicon; adding one from the same mark was offered, not done.
 **Open before submitting**: the two screenshot sets are still the four 1.0.0 captures — the owner captures six from build 13, the captioned versions go to him before upload; the demo account's password (printed once into a session in phase342) is to be rotated; seller name still the individual's — the owner applies for a D-U-N-S, then Apple converts the membership.
 **Next steps**: owner installs 1.1.0 (13) from TestFlight (it replaces dev client 11 — reinstall 11 from Previous Builds afterwards), sends the six captures; then frame, upload, rotate the password, submit.
+
+## 2026-11-25 05:20 UTC — phase395: the save mark is a heart, share is a paper plane
+
+**Objective**: owner, off `/demos/card-icons-v2`: "Heart paper plane and small speaker" — S3 heart, H2 (the tilted plane, the one the v1 demo showed), M1 (unchanged). No weight named, so the thin line stays.
+**Actions**:
+- `scripts/icon-fonts/build-icon-font.py`: `bookmark` (bookmark-simple-fill) → `heart` (heart-fill, \ue2a8); `share` export-fill → paper-plane-tilt-fill (\ue398). Both fonts rebuilt (fill 7.2 KB, outline 8.5 KB, 22 glyphs); the old bookmark and export glyphs are no longer in them.
+- `icon-font.ts`: `RedlineIconName` `bookmark` → `heart`; codepoints and art widths (0.875 both, measured with fontTools).
+- `CardCorner.tsx` and `SaveGlyph.tsx` draw `heart`, so every save control — card corner and the four explore surfaces — changes together (phase260's one-mark rule). Saved is still fill + gold on the card.
+- Tests: `save-glyph.test.ts`, `listing-layout.test.ts` name the heart.
+**Decisions**: phase260 chose the bookmark because the web's rose heart is Like. The owner's pick overrides that; the phone has no drawn Like (it is the swipe), and the Saved tab is already a heart, so the save and the tab it fills now match.
+**Verified**: mobile typecheck 0, vitest 918, biome clean; the two fonts rendered in headless Chrome show the speaker, heart (outline / gold fill) and plane (outline / fill).
+**Next steps**: a font asset changed — the dev client needs a full close and reopen to pick it up, not just a reload.
 
 ## 2026-11-25 05:13 UTC — phase396.3: icon round 5 — a simpler bird on the roof
 
@@ -1865,6 +1894,12 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Verified**: both colourways screenshotted in headless Chrome.
 **Next steps**: owner replies with a code and a colour → final art, `icon.png` / `splash-icon.png`, then build 1.1.0 (13). Seller name: owner applies for a D-U-N-S for the registered entity, then asks Apple Developer Support to convert the individual membership to an organisation.
 
+## 2026-11-25 04:40 UTC — phase394.2: demo of other shapes for mute, save and share
+
+**Objective**: owner, off `/demos/card-icons-v1`: 「换形状 还有别的选择吗」 — more shapes than G's heart + paper plane.
+**Actions**: `apps/web/public/demos/card-icons-v2/` — a picker: a live card pinned at the top wears whatever is tapped below. Save S1–S6 (bookmark now, folded bookmark, heart, star, pin, house), share H1–H7 (box-and-arrow now, tilted / flat paper plane, Android's three dots, solid / line forward arrow, link), mute M1–M4. A Thin / Bold / Solid switch; saved is gold throughout. Phosphor SVGs from jsDelivr, inlined.
+**Next steps**: owner replies with codes ("S3 H2 M1"); each new glyph is a re-subset of the icon fonts (`icon-font.ts`), no new dependency.
+
 ## 2026-11-25 04:31 UTC — phase396: app icon choices (demo) and the 1.1.0 store proposal
 
 **Objective**: owner: release the current version to iOS — change What's New, the preview screenshots, the age rating and the developer name (to the company); propose first, then publish. Then: 「还要设计app的logo 现在就是一个p」.
@@ -1875,30 +1910,6 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Decisions**: the icon ships inside the build, so it is picked before 1.1.0 (13) is built. The developer name cannot change through App Store Connect: an individual membership shows the person's name; showing "Percho, Inc." needs a registered entity, a D-U-N-S number and Apple Developer Support converting the membership — independent of this release.
 **Verified**: demo screenshotted in headless Chrome.
 **Next steps**: owner picks an icon code and answers the proposal (age rating, captions on screenshots, entity status). Then: refine the picked icon, export `icon.png` (1024², no alpha) and `splash-icon.png`, bump `app.json` to 1.1.0 / 13, `eas build` + submit to TestFlight.
-
-## 2026-11-25 05:45 UTC — phase395.1: a saved heart is red
-
-**Objective**: owner 2026-11-25: 「爱心是红色」, on phase395's heart (which turned gold when saved, from phase394.1).
-**Actions**: `theme/tokens.ts` `redline.saved` #FF3B4E. `CardCorner.tsx` drops its gold `SAVED_INK` for it; `SaveGlyph.tsx` draws a saved heart in it on all four explore surfaces (the caller's `color` is now the unsaved outline only), so the card and the pages agree.
-**Verified**: mobile typecheck 0, vitest 918, biome clean.
-
-## 2026-11-25 05:20 UTC — phase395: the save mark is a heart, share is a paper plane
-
-**Objective**: owner, off `/demos/card-icons-v2`: "Heart paper plane and small speaker" — S3 heart, H2 (the tilted plane, the one the v1 demo showed), M1 (unchanged). No weight named, so the thin line stays.
-**Actions**:
-- `scripts/icon-fonts/build-icon-font.py`: `bookmark` (bookmark-simple-fill) → `heart` (heart-fill, \ue2a8); `share` export-fill → paper-plane-tilt-fill (\ue398). Both fonts rebuilt (fill 7.2 KB, outline 8.5 KB, 22 glyphs); the old bookmark and export glyphs are no longer in them.
-- `icon-font.ts`: `RedlineIconName` `bookmark` → `heart`; codepoints and art widths (0.875 both, measured with fontTools).
-- `CardCorner.tsx` and `SaveGlyph.tsx` draw `heart`, so every save control — card corner and the four explore surfaces — changes together (phase260's one-mark rule). Saved is still fill + gold on the card.
-- Tests: `save-glyph.test.ts`, `listing-layout.test.ts` name the heart.
-**Decisions**: phase260 chose the bookmark because the web's rose heart is Like. The owner's pick overrides that; the phone has no drawn Like (it is the swipe), and the Saved tab is already a heart, so the save and the tab it fills now match.
-**Verified**: mobile typecheck 0, vitest 918, biome clean; the two fonts rendered in headless Chrome show the speaker, heart (outline / gold fill) and plane (outline / fill).
-**Next steps**: a font asset changed — the dev client needs a full close and reopen to pick it up, not just a reload.
-
-## 2026-11-25 04:40 UTC — phase394.2: demo of other shapes for mute, save and share
-
-**Objective**: owner, off `/demos/card-icons-v1`: 「换形状 还有别的选择吗」 — more shapes than G's heart + paper plane.
-**Actions**: `apps/web/public/demos/card-icons-v2/` — a picker: a live card pinned at the top wears whatever is tapped below. Save S1–S6 (bookmark now, folded bookmark, heart, star, pin, house), share H1–H7 (box-and-arrow now, tilted / flat paper plane, Android's three dots, solid / line forward arrow, link), mute M1–M4. A Thin / Bold / Solid switch; saved is gold throughout. Phosphor SVGs from jsDelivr, inlined.
-**Next steps**: owner replies with codes ("S3 H2 M1"); each new glyph is a re-subset of the icon fonts (`icon-font.ts`), no new dependency.
 
 ## 2026-11-25 04:10 UTC — phase394.1: saved turns gold; a demo of icon styles for the corner
 
@@ -1970,32 +1981,6 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Verified**: frames every 2 s; production feed serves the uid (19 community films); `/watch/c/white-columns` 200.
 **Next steps**: one more to reach twenty.
 
-## 2026-11-24 10:00 UTC — phase366.23: Ward's Crossing (Johns Creek builder slot)
-
-**Objective**: owner 2026-11-24: "做下一个community". The open question (phase366.22) was the Johns Creek builder slot; I went to Ward's Crossing after finding, before building, that it has footage from inside the community: The Providence Group's live page (`/new-homes/ga/johns-creek/wards-crossing/10421/`) shows the entrance and the pool, Google's "Ward's Crossing by The Providence Group" has the pool in 3840 px, and an FMLS listing has the neighbourhood from the air.
-**Actions**: `communities` row `wards-crossing` (county_gis): name "Wards Crossing" → "Ward's Crossing" (the builder's spelling), city Alpharetta → Johns Creek (builder and listings: Johns Creek 30022; its home value now reads Johns Creek's series), `website` → the builder's live page (research had written a 404). Run `f08e36d8` with `--steps research,resolve,photos` — no site `ingest`: the builder page is 107 images, nearly all kitchens, single homes and other places (Peachtree Corners, Medlock Bridge's clubhouse, a rendering of the amenity centre). Four photos ingested by hand with provenance: the entrance monument (builder, 1920 px), the pool (builder, 640 px — later rejected for the 3840 px Google pair), the green (builder), the neighbourhood aerial (FMLS, 167 Wards Crossing Way, The Promise Realty Group).
-- Editorial, film-only: The Home Depot, Crunch, Chick-fil-A, Target, Newtown Dream Dog Park, Peach Coffee Roasters (a latte close-up and a counter). Photos rejected by what they tell a buyer: a third angle on the pool, store aisles and produce (3), food close-ups (2), a 1200 px Life Time front.
-- Assembly `121b8f72`, `cf_stream_uid 809d31c3659cb2c81e7b86f9f70f7789`, 74.5 s, 25 clips; community act 4 clips (entrance, pool from the air, pool and cabana, the neighbourhood from the air). **Spend: none** (Autrey Mill and Cauley Creek Seedance clips reused). Cover uploaded (the entrance). Profile written.
-**Verified**: frames every 2 s; production feed serves the uid (18 community films); `/watch/c/wards-crossing` 200.
-**Next steps**: two more to reach twenty — confirm community footage before each pitch.
-## 2026-11-24 10:05 UTC — phase392: the music credit moves to percho.co/credits
-
-**Objective**: owner on phase391: "不要单独写music by这部分".
-**What the phone shows**: the You tab footer is two lines — `Privacy · Terms · Contact & support · Credits · Delete account` and the version. "Credits" opens percho.co/credits in the browser, like the other links.
-**Actions**: `apps/mobile/app/(tabs)/you.tsx` — the music/photo line and `CC_BY_4` removed, a `Credits` entry added to `LINKS`. `apps/web/app/(public)/credits/page.tsx` (new, `LegalLayout`) — the full CC BY 4.0 credit (ten titles, author, incompetech, licence link) and the photo note.
-**Decisions**: the credit is moved, not dropped — the tracks are CC BY 4.0 and the licence requires attribution; §3(a)(2) lets it be a link to a page that carries it. The track list now lives on the web page; keep it in step with `KML_TRACKS` in `scripts/render-worker/bgm/fetch.sh`.
-**Verified**: mobile typecheck 0, lint 0 errors / 5 warnings; web typecheck 0, lint 0 errors, `next build` lists `/credits`. **Not seen on a device**; the page is live once Vercel deploys main.
-**Next steps**: owner looks on the dev client.
-
-## 2026-11-24 09:44 UTC — phase391: a shorter footer on the You tab
-
-**Objective**: owner: "you tab底部的声明 简化一下". The footer under the Account card was the links, a four-line music credit naming ten tracks with the licence URL spelled out, a photo-credit line and the version.
-**What the phone shows**: three short lines — `Privacy · Terms · Contact & support · Delete account`; `Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Photo credits on each neighbourhood page.` ("CC BY 4.0" opens the licence); `Percho <version> (build n)`.
-**Actions**: `apps/mobile/app/(tabs)/you.tsx` — `MUSIC_CREDIT` removed, the credit and the photo line merged into one centred sentence.
-**Decisions**: the credit stays, shortened rather than removed — the tracks are CC BY 4.0, which asks for the author, the source and the licence with a link, and (unlike 3.0) not the titles. The ten titles were incompetech's suggested wording, not a licence term. The FMLS technical-entity line is untouched (only shown when `LISTINGS_IN_APP`, which is off).
-**Verified**: mobile typecheck 0, lint 0 errors / 5 warnings (unchanged). **Not seen on a device.**
-**Next steps**: owner looks on the dev client. If he wants it shorter still, the music credit could move to a page on percho.co and the footer keep only a "Credits" link.
-
 ## 2026-11-24 10:20 UTC — phase390: the Explore tiles draw their figures — community and city
 
 **Objective**: owner on the phase389 compare: "不错 把多样的可视化推广到community和city card里的explore界面里". Both pages' tiles were rows of text since phase382 (one pattern: a plain name, one bold figure at the right); only the community's Potential had a chart.
@@ -2014,6 +1999,32 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 4. **Height**: the tiles grow — Schools by about 30 pt, Convenience by 6 pt a row, the city's Potential and Cost by about 40–60 pt each. The page is still one tile a direction with the detail in sheets, but the city page in particular is longer than it was. His call whether that is too long ("explore pages fit one screen").
 **Verified**: mobile typecheck 0, lint 0 errors / 5 warnings, vitest 918. The ring and the donut were drawn in headless Chrome with the same boxes, clips and rotations (Duluth's holding rows for the donut) and read correctly. **Not seen on a device.**
 **Next steps**: owner looks at a community page and a city page on the dev client. Open: tile heights; hospital distance in the comparison (asked three times, unanswered).
+
+## 2026-11-24 10:05 UTC — phase392: the music credit moves to percho.co/credits
+
+**Objective**: owner on phase391: "不要单独写music by这部分".
+**What the phone shows**: the You tab footer is two lines — `Privacy · Terms · Contact & support · Credits · Delete account` and the version. "Credits" opens percho.co/credits in the browser, like the other links.
+**Actions**: `apps/mobile/app/(tabs)/you.tsx` — the music/photo line and `CC_BY_4` removed, a `Credits` entry added to `LINKS`. `apps/web/app/(public)/credits/page.tsx` (new, `LegalLayout`) — the full CC BY 4.0 credit (ten titles, author, incompetech, licence link) and the photo note.
+**Decisions**: the credit is moved, not dropped — the tracks are CC BY 4.0 and the licence requires attribution; §3(a)(2) lets it be a link to a page that carries it. The track list now lives on the web page; keep it in step with `KML_TRACKS` in `scripts/render-worker/bgm/fetch.sh`.
+**Verified**: mobile typecheck 0, lint 0 errors / 5 warnings; web typecheck 0, lint 0 errors, `next build` lists `/credits`. **Not seen on a device**; the page is live once Vercel deploys main.
+**Next steps**: owner looks on the dev client.
+
+## 2026-11-24 10:00 UTC — phase366.23: Ward's Crossing (Johns Creek builder slot)
+
+**Objective**: owner 2026-11-24: "做下一个community". The open question (phase366.22) was the Johns Creek builder slot; I went to Ward's Crossing after finding, before building, that it has footage from inside the community: The Providence Group's live page (`/new-homes/ga/johns-creek/wards-crossing/10421/`) shows the entrance and the pool, Google's "Ward's Crossing by The Providence Group" has the pool in 3840 px, and an FMLS listing has the neighbourhood from the air.
+**Actions**: `communities` row `wards-crossing` (county_gis): name "Wards Crossing" → "Ward's Crossing" (the builder's spelling), city Alpharetta → Johns Creek (builder and listings: Johns Creek 30022; its home value now reads Johns Creek's series), `website` → the builder's live page (research had written a 404). Run `f08e36d8` with `--steps research,resolve,photos` — no site `ingest`: the builder page is 107 images, nearly all kitchens, single homes and other places (Peachtree Corners, Medlock Bridge's clubhouse, a rendering of the amenity centre). Four photos ingested by hand with provenance: the entrance monument (builder, 1920 px), the pool (builder, 640 px — later rejected for the 3840 px Google pair), the green (builder), the neighbourhood aerial (FMLS, 167 Wards Crossing Way, The Promise Realty Group).
+- Editorial, film-only: The Home Depot, Crunch, Chick-fil-A, Target, Newtown Dream Dog Park, Peach Coffee Roasters (a latte close-up and a counter). Photos rejected by what they tell a buyer: a third angle on the pool, store aisles and produce (3), food close-ups (2), a 1200 px Life Time front.
+- Assembly `121b8f72`, `cf_stream_uid 809d31c3659cb2c81e7b86f9f70f7789`, 74.5 s, 25 clips; community act 4 clips (entrance, pool from the air, pool and cabana, the neighbourhood from the air). **Spend: none** (Autrey Mill and Cauley Creek Seedance clips reused). Cover uploaded (the entrance). Profile written.
+**Verified**: frames every 2 s; production feed serves the uid (18 community films); `/watch/c/wards-crossing` 200.
+**Next steps**: two more to reach twenty — confirm community footage before each pitch.
+## 2026-11-24 09:44 UTC — phase391: a shorter footer on the You tab
+
+**Objective**: owner: "you tab底部的声明 简化一下". The footer under the Account card was the links, a four-line music credit naming ten tracks with the licence URL spelled out, a photo-credit line and the version.
+**What the phone shows**: three short lines — `Privacy · Terms · Contact & support · Delete account`; `Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Photo credits on each neighbourhood page.` ("CC BY 4.0" opens the licence); `Percho <version> (build n)`.
+**Actions**: `apps/mobile/app/(tabs)/you.tsx` — `MUSIC_CREDIT` removed, the credit and the photo line merged into one centred sentence.
+**Decisions**: the credit stays, shortened rather than removed — the tracks are CC BY 4.0, which asks for the author, the source and the licence with a link, and (unlike 3.0) not the titles. The ten titles were incompetech's suggested wording, not a licence term. The FMLS technical-entity line is untouched (only shown when `LISTINGS_IN_APP`, which is off).
+**Verified**: mobile typecheck 0, lint 0 errors / 5 warnings (unchanged). **Not seen on a device.**
+**Next steps**: owner looks on the dev client. If he wants it shorter still, the music credit could move to a page on percho.co and the footer keep only a "Credits" link.
 
 ## 2026-11-24 09:35 UTC — phase389: a different chart for each compare card
 
