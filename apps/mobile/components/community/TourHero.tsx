@@ -45,7 +45,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
-import { colors, explore, fonts, radii, redline } from "../../theme/tokens";
+import { explore, fonts, radii, redline } from "../../theme/tokens";
 import {
 	CORNER_DISC_STYLE,
 	CORNER_INSET,
@@ -342,11 +342,9 @@ const styles = StyleSheet.create({
 		borderColor: explore.jumpChipBorder,
 		justifyContent: "center",
 	},
-	/** The lit chip is the bird's amber (phase492) — on film, where the amber
-	 * is allowed; it was white. */
 	chipActive: {
-		backgroundColor: colors.amber,
-		borderColor: colors.amber,
+		backgroundColor: explore.onMedia,
+		borderColor: explore.onMedia,
 	},
 	chipLabel: {
 		color: explore.onMedia,
@@ -354,9 +352,9 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		fontFamily: fonts.ui,
 	},
-	chipLabelActive: { color: colors.onAmber },
+	chipLabelActive: { color: explore.ink },
 	chipCount: { color: explore.onMediaDim, fontWeight: "400" },
-	chipCountActive: { color: colors.onAmber, fontWeight: "400", opacity: 0.7 },
+	chipCountActive: { color: explore.muted, fontWeight: "400" },
 	// The no-media hero: the initial, large and quiet, on the overlay ground.
 	// Legible as a deliberate mark rather than a failed image load.
 	initialWrap: { alignItems: "center", justifyContent: "center" },
