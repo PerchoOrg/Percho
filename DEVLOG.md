@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 19:33 UTC — phase506: "agent or buyer?" is asked right after sign-in
+
+**Objective**: owner, after the first agent meet-up: 「这两天注册的人都是agents 但是他们不知道还要点击这个button成为agent 这里有friction 我觉得应该在注册的时候把这个确定下来 然后拿到所有需要的信息 做！」. The only way to become an agent was the You tab's "I'm an agent" row; the one outside account that signed up after the meeting (a Google sign-in from a KW team's domain) never opened it.
+**Actions**:
+- `app/welcome.tsx` — one screen, two answers, no cancel and no swipe-back: "I'm a real estate agent" → `/agent/join` (the existing card form: name, brokerage, phone or email, licence optional), which already leads on to `/agent/new`; "I'm looking for a home" → back to where they were.
+- `components/RoleGate.tsx`, mounted in the root layout — loads the account's agent state on sign-in (only the You tab did) and pushes `/welcome` when `shouldAskRole` says so.
+- `lib/agent/role-ask.ts` — the rule (signed in, the server has answered "no agent card" for THIS account, not answered on this phone, and not on sign-in / set-password / an agent screen) and the per-phone list of answered accounts; `state/role-ask.ts` holds that list in memory so the answer is known the moment the screen leaves. Seven tests on the rule.
+**Decisions**:
+- **After sign-in, not inside the sign-up form.** Apple and Google create an account from the "Sign in" screen too (the meet-up account came that way), so a control on the Create-account form would have missed it. One rule after any sign-in covers email, Apple, Google and password reset alike.
+- **Accounts from before are asked once too**, the next time the app is open — the people he means have already signed up.
+- **No new fields.** "All the information needed" is the card the join screen already asks for; the photo and voice stay where they are, after the card exists.
+- The answer is kept on the phone only. A buyer's answer is not sent to the server — nothing reads it.
+**Verified**: mobile typecheck 0; vitest 99 files / 1113; biome clean on the new files; `expo export` bundles iOS. **Not seen on a device.** The first draft re-read the answer from disk on each navigation and would have pushed the question again behind itself for a buyer; caught on reading, hence the in-memory store.
+**Reach**: JS only — on the owner's dev client through Metro now; store users need an OTA (from a build-25 checkout, and main carries the phase492–494 restyle) or a new build, on his word.
+**Next steps**: his look on the phone; then how it ships.
+
 ## 2026-12-01 18:52 UTC — phase505: the talking portrait is switched on per agent
 
 **Objective**: owner, an hour after releasing 1.1.2: 「live portrait很贵 暂时不能让所有人用 有什么办法？」 → 「做 名单里不加别人」 (himself and Vivian).
