@@ -76,15 +76,11 @@ const ICON_LABEL_GAP = 5;
  * pill behind the active icon until phase492; the roof marks the tab now. */
 const PILL_WIDTH = ICON_SIZE * 2;
 const PILL_HEIGHT = Math.round(ICON_SIZE * 1.36);
-/**
- * The bar is the band's green, its marks white (phase493). Owner on the
- * phone, the day the feed's top went green over a white foot:
- * 「上方大面积的绿 下方是浅色 感觉头重脚轻」. The bar is the foot now, on
- * every tab.
- */
-const ACTIVE_GREEN = colors.onBand;
-/** Inactive — the band's quieter white. */
-const INACTIVE_GRAY = "rgba(255,255,255,0.6)";
+/** Active tab colour — the green, on a white bar (a green bar for a few
+ * hours in phase493; owner: 「全包围太深了」). */
+const ACTIVE_GREEN = colors.accent;
+/** Inactive — neutral gray. */
+const INACTIVE_GRAY = "#8C8C8C";
 /**
  * The roofline of the app icon, over the tab you are on (phase492; it took
  * the place of a tinted pill — the palette has no tint of the green). A
@@ -236,7 +232,7 @@ function Tab({
 const styles = StyleSheet.create({
 	bar: {
 		flexDirection: "row",
-		backgroundColor: colors.band,
+		backgroundColor: colors.bg,
 		borderTopWidth: StyleSheet.hairlineWidth,
 		/**
 		 * A hairline of ink rather than `colors.border`. The bar itself stays flat
@@ -244,7 +240,7 @@ const styles = StyleSheet.create({
 		 * say "the surface ends here". 13% since phase492: the bar and the page
 		 * are both white now, so the rule is all that parts them.
 		 */
-		borderTopColor: "rgba(255,255,255,0.16)",
+		borderTopColor: "rgba(0,0,0,0.13)",
 	},
 	tab: {
 		flex: 1,

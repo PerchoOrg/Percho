@@ -113,6 +113,8 @@ const MAP_LABEL_SIZE = 14;
 /** Pin → "Map". */
 const MAP_GAP = 5;
 const MAP_PAD = 10;
+/** The pill's outline — it has no fill of its own on the white page. */
+const MAP_STROKE = 1.5;
 /** What the pill no longer covers of the row, given back to the finger. */
 const MAP_SLOP = (PLACE_ROW - MAP_HEIGHT) / 2;
 /** Place line → Map. */
@@ -394,14 +396,12 @@ function sheet(k: number) {
 		 * above the stage has out-ranked it at 100, and this block is the
 		 * header's successor.
 		 *
-		 * `backgroundColor` is the band's green (phase492; the page's paper
-		 * until then): the feed draws the band from the status bar down to this
-		 * block's foot, and the block paints its own share of it.
+		 * `backgroundColor` is the page's own white: no panel, border or shadow.
 		 */
 		wrap: {
 			zIndex: 100,
 			paddingHorizontal: EDGE * k,
-			backgroundColor: colors.band,
+			backgroundColor: colors.bg,
 		},
 		placeRow: {
 			minHeight: PLACE_ROW * k,
@@ -423,7 +423,7 @@ function sheet(k: number) {
 		/** A place's page: what keeps Map at the far edge of its header. */
 		fill: { flex: 1 },
 		/** A place's page: the way back, at the Map pill's height — a quiet
-		 * disc, so Map stays the one amber thing on the band. */
+		 * neutral disc beside Map's outline. */
 		backDisc: {
 			width: MAP_HEIGHT * k,
 			minHeight: MAP_HEIGHT * k,
@@ -510,6 +510,8 @@ function sheet(k: number) {
 			flexShrink: 0,
 			paddingHorizontal: MAP_PAD * k,
 			borderRadius: MAP_RADIUS * k,
+			borderWidth: MAP_STROKE * k,
+			borderColor: feedHeader.accent,
 			backgroundColor: feedHeader.mapFill,
 			flexDirection: "row",
 			alignItems: "center",
@@ -570,7 +572,7 @@ function sheet(k: number) {
 			marginLeft: CELL_BEFORE_RULE * k,
 			paddingLeft: CELL_AFTER_RULE * k,
 			borderLeftWidth: StyleSheet.hairlineWidth,
-			borderLeftColor: colors.bandRule,
+			borderLeftColor: colors.border,
 		},
 		/**
 		 * The Explore tiles' figure face (`ExploreParts`), so a number here and
@@ -584,7 +586,7 @@ function sheet(k: number) {
 			...textStyles.title2,
 			fontSize: FIGURE_SIZE * k,
 			fontWeight: "800",
-			color: feedHeader.title,
+			color: feedHeader.figure,
 			fontVariant: ["tabular-nums"],
 		},
 		label: {

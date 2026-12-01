@@ -233,7 +233,6 @@ describe("a place's page: the row is its header", () => {
 		expect(disc).toContain("width: MAP_HEIGHT * k");
 		expect(disc).toContain("minHeight: MAP_HEIGHT * k");
 		expect(disc).toContain("borderRadius: MAP_RADIUS * k");
-		// Not Map's amber (phase492): Map is the one amber thing on the band.
 		expect(disc).toContain("backgroundColor: feedHeader.backFill");
 	});
 
@@ -270,17 +269,14 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("Scope");
 	});
 
-	/**
-	 * No panel, no border, no shadow — the block is on the page's own ground,
-	 * which is the green band since phase492 (the paper until then).
-	 */
+	/** No panel, no border, no shadow — the block is on the page's white. */
 	it("draws no container", () => {
 		expect(CODE).not.toContain("shadow");
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
-			"backgroundColor: colors.band",
+			"backgroundColor: colors.bg",
 		]);
 	});
 

@@ -44,7 +44,6 @@ import {
 } from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
 	type CardRenderArgs,
@@ -1528,11 +1527,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 
 	return (
 		<SafeAreaView style={styles.screen} edges={["top"]}>
-			{/*
-			 * The band runs up under the clock, so the clock is white while this
-			 * page is the one in front (phase492). The root's bar is dark.
-			 */}
-			{tabFocused && <StatusBar style="light" />}
 			{offline && <OfflineBar />}
 			<View
 				style={styles.page}
@@ -1705,12 +1699,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 }
 
 const styles = StyleSheet.create({
-	/**
-	 * The band's green, not the page's white: this is what shows under the
-	 * status bar, and the band reads as one block from the screen's top edge to
-	 * the figures' foot (phase492). `page` paints the white under it.
-	 */
-	screen: { flex: 1, backgroundColor: colors.band },
+	screen: { flex: 1, backgroundColor: colors.bg },
 	/**
 	 * CardContainer (2026-08-13 redesign) — the card's only margin, now that
 	 * the card fills the available height. `flex: 1` + centering keeps the
@@ -1720,13 +1709,11 @@ const styles = StyleSheet.create({
 	 * Everything between the status bar (and the offline bar) and the tab bar,
 	 * the card `CARD_FOOT` above the bar. Measured: `feedPage` decides what fits.
 	 */
-	/** Green behind the card too (phase493): the film sits in one frame of
-	 * the band's colour, from the clock to the tab bar. */
-	page: { flex: 1, paddingBottom: CARD_FOOT, backgroundColor: colors.band },
+	page: { flex: 1, paddingBottom: CARD_FOOT },
 	/** The leftover, shared out: above the block, and under the card. */
-	room: { flex: ROOM_ABOVE, backgroundColor: colors.band },
-	/** The blocks' ground: the band, and its foot under the figures. */
-	band: { backgroundColor: colors.band, paddingBottom: BAND_FOOT },
+	room: { flex: ROOM_ABOVE },
+	/** The blocks, and the little room under the figures. */
+	band: { paddingBottom: BAND_FOOT },
 	foot: { flex: ROOM_BELOW },
 	/**
 	 * The stage: the card's own box and nothing more, so `SwipeStack` finds no

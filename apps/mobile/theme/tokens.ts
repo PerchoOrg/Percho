@@ -50,14 +50,13 @@ export const colors = {
 	accent: "#0E4534",
 	accentDeep: "#0A3326", // Pressed accent
 	/**
-	 * The band: the solid green behind the feed's place block and under a
-	 * page's film, and what is written on it. `onBandDim` is 6.6:1 on the
-	 * band, `bandRule` the hairline between two figures.
+	 * The band: the solid green under a community's or a city's film, behind
+	 * the page's name, and what is written on it. `onBandDim` is 6.6:1 on it.
+	 * (The feed's place block wore it for a day, phase492–493.)
 	 */
 	band: "#0E4534",
 	onBand: "#FFFFFF",
 	onBandDim: "#B9CEC5",
-	bandRule: "rgba(255,255,255,0.25)",
 	/**
 	 * "Watch" — the ! beside a verdict line, what the dues do NOT cover. A
 	 * meaning of its own, like `pos` and `neg`, and never the accent: it is the
@@ -270,24 +269,28 @@ export const redline = {
  * had none.
  */
 export const feedHeader = {
-	/** The main title — the card's place — and the figures. White on the band. */
-	title: "#FFFFFF",
-	/** The context row and the figures' labels. */
-	context: "#B9CEC5",
-	/** Map pill label + pin: the green, on the white pill. */
-	accent: "#0E4534",
 	/**
-	 * The pill's fill — white (phase493). It was the icon bird's amber for a
-	 * day; owner on the phone: 「这个琥珀色太跳脱了」. The app's amber is the
-	 * icon's alone now.
+	 * White again, with the green in the type (phase494). The block sat on a
+	 * green band in phase492 (「头重脚轻」) and inside a green page in phase493
+	 * (「全包围太深了」); now the page is white and the three figures are what
+	 * is green.
 	 */
+	/** The main title — the card's place. */
+	title: "#111111",
+	/** The figures. */
+	figure: "#0E4534",
+	/** The context row and the figures' labels. */
+	context: "#5E5E5E",
+	/** Map pill label, pin and outline. */
+	accent: "#0E4534",
+	/** The pill is an outline on the page: white inside. */
 	mapFill: "#FFFFFF",
 	/** Pressed: the fill DARKENS. A filled control must not fade. */
-	mapPressed: "#D5E0DB",
-	/** A place's page: the way back, a quiet disc beside the white Map pill. */
-	backFill: "rgba(255,255,255,0.16)",
-	backPressed: "rgba(255,255,255,0.28)",
-	backArm: "#FFFFFF",
+	mapPressed: "#E3EAE7",
+	/** A place's page: the way back, a neutral disc. */
+	backFill: "#F2F2F2",
+	backPressed: "#E2E2E2",
+	backArm: "#0E4534",
 } as const;
 
 /**
