@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 09:20 UTC — phase501.4: the KW pitch film, third cut — Suwanee leads into its page, the recognition screen, St. Ives, then Vivian's portrait
+
+**Objective**: owner: 「这个结构做的非常好了」, five changes — drop the second Windward block (the heart), give Suwanee's film ten seconds and go into its page and an opened link from there, show the recognised-community screen after the photos are picked and then the St. Ives result, then Vivian's live portrait on its own, then end.
+**Actions**: `percho-kw-v3.mp4` replaces v2, 98.6 s. Vision 3 s → Windward 5.5 → thumbs-down 5.5 → Suwanee's film 10 → its page 6.5 → the Fortune source 5.5 → schools list 4.5 → Search 6.2 → Windermere's page 6 → Saved / Compare 9 → photo picker at 1.6× → "Reading where your photos were taken…" → "Where is this? · St. Ives Country Club" held 2.6 s → St. Ives film with the "Ask Qiao" tag and its Call / Email sheet 10 → Vivian's Laurel Springs with the talking portrait 9 → end card 7. Cards fade through white, not black.
+**Issues**: I had told him the recognition screen was not recorded. It was — the last 1.3 s of the New spotlight recording; my first contact sheet sampled every 2 s and stepped over it. No tap on a heart is left in the film (the only one recorded was the Windward block he cut). The St. Ives shot shows his own phone number and email in the contact sheet for about a second.
+**Learned**: sample screen recordings at 2–3 frames a second before saying a step is missing.
+
 ## 2026-12-01 08:45 UTC — phase501.3: the KW pitch film recut — white, three seconds of vision, features, the agent's path, value for agents
 
 **Objective**: owner on the first cut: 「15秒前都不要 只留3秒vision - 背景太绿了 简单点」; show the basics (swipe, Explore and its nested pages, like, dislike, compare, search), then the agent's branded community film from uploading photos to the recognised community to the full film, then value for agents — 「dont say 先到先得那句」.
