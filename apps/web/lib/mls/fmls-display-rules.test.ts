@@ -1,10 +1,12 @@
 import {
   FMLS_DMCA_URL,
+  FMLS_LOGO_STATEMENT,
   FMLS_RESULTS_DISCLOSURE,
   type LinkedText,
   TECHNICAL_ENTITY_STATEMENT,
   fmlsDetailDisclosure,
   fmlsNumberLabel,
+  fmlsUpdatedLabel,
 } from '@percho/shared/fmls';
 import { describe, expect, it } from 'vitest';
 
@@ -46,5 +48,25 @@ describe('fmlsNumberLabel (13.7.b)', () => {
     expect(fmlsNumberLabel(null)).toBeUndefined();
     expect(fmlsNumberLabel(undefined)).toBeUndefined();
     expect(fmlsNumberLabel('   ')).toBeUndefined();
+  });
+});
+
+// FMLS Data Services, 2026-12-01, VOW rule 12.3(h) and (i).
+describe('VOW rules 12.3(h)/(i)', () => {
+  it('12.3(i) — the logo sentence is FMLS’s wording', () => {
+    expect(FMLS_LOGO_STATEMENT).toBe('Listings marked with the FMLS logo come from FMLS.');
+  });
+
+  it('12.3(h) — dates the last update from FMLS, in UTC', () => {
+    expect(fmlsUpdatedLabel('2026-09-26T08:04:54.507355+00:00')).toBe(
+      'Updated from FMLS Sep 26, 2026',
+    );
+    expect(fmlsUpdatedLabel('2026-12-01T23:30:00-05:00')).toBe('Updated from FMLS Dec 2, 2026');
+  });
+
+  it('is undefined without a usable date', () => {
+    expect(fmlsUpdatedLabel(null)).toBeUndefined();
+    expect(fmlsUpdatedLabel(undefined)).toBeUndefined();
+    expect(fmlsUpdatedLabel('not a date')).toBeUndefined();
   });
 });

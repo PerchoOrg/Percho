@@ -137,6 +137,11 @@ export interface ListingDetailDTO {
    */
   mlsNumber?: string;
   /**
+   * When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)): the
+   * row's creation, since the import writes FMLS rows once. FMLS listings only.
+   */
+  fmlsUpdatedAt?: string;
+  /**
    * The listing agent and brokerage of an FMLS listing (`external_agent_name`,
    * `external_office`). FMLS's detail disclosure promises "the listing
    * brokerage is identified in any listing details" — this is that line.
@@ -201,6 +206,7 @@ type ListingRow = {
   source?: string | null;
   source_id?: string | null;
   mls_number?: string | null;
+  created_at?: string | null;
   external_agent_name?: string | null;
   external_office?: string | null;
   /** PostgREST embed of the owning agent's slug; null for FMLS imports. */
@@ -331,6 +337,9 @@ export function projectDetail(
       ? { lotSizeAcres: mls.lot_size_acres }
       : {}),
     ...(listing.mls_number?.trim() ? { mlsNumber: listing.mls_number.trim() } : {}),
+    ...(listing.mls_number?.trim() && listing.created_at
+      ? { fmlsUpdatedAt: listing.created_at }
+      : {}),
     ...(listing.external_agent_name?.trim()
       ? { listAgentName: listing.external_agent_name.trim() }
       : {}),
@@ -427,7 +436,7 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
   const supabase = createUncachedAnonClient();
   // `agents(slug)` embeds the owning agent for the share link; null for FMLS rows.
   const columns =
-    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, external_agent_name, external_office, agents(slug)';
+    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, external_agent_name, external_office, agents(slug)';
 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: rows, error } = await supabase

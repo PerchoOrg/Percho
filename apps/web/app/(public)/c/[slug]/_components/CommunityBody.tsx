@@ -301,6 +301,7 @@ function ListingsGrid({ listings }: { listings: BrowseCard[] }) {
       state: card.listing.state,
       zip: card.listing.zip,
       mlsNumber: card.listing.mlsNumber ?? null,
+      fmlsUpdatedAt: card.listing.fmlsUpdatedAt ?? null,
     };
   });
   return <ListingGrid items={items} />;

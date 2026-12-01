@@ -64,6 +64,8 @@ type ListingHit = {
   source: string | null;
   sourceId: string | null;
   mlsNumber: string | null;
+  /** FMLS listings: creation is the import, the last update from FMLS (VOW 12.3(h)). */
+  fmlsUpdatedAt: string | null;
 };
 
 type ListingScope = 'public' | 'agent_inactive';
@@ -87,7 +89,7 @@ async function searchListings(
   let query = supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, neighborhood, price, beds, baths, sqft, agent_id, status, cover_url, source, source_id, mls_number',
+      'id, slug, address, city, state, zip, neighborhood, price, beds, baths, sqft, agent_id, status, cover_url, source, source_id, mls_number, created_at',
     )
     .or(orFields)
     .order('created_at', { ascending: false })
@@ -120,6 +122,7 @@ async function searchListings(
       source: string | null;
       source_id: string | null;
       mls_number: string | null;
+      created_at: string;
     }> | null;
   };
 
@@ -194,6 +197,7 @@ async function searchListings(
       source: l.source,
       sourceId: l.source_id,
       mlsNumber: l.mls_number,
+      fmlsUpdatedAt: l.mls_number ? l.created_at : null,
     };
   });
 }
@@ -232,6 +236,7 @@ function listingHitsToItems(
       badge: inactive ? { label: 'Inactive', tone: 'light' } : null,
       dimmed: inactive && opts.dimInactive,
       mlsNumber: hit.mlsNumber,
+      fmlsUpdatedAt: hit.fmlsUpdatedAt,
     };
   });
 }

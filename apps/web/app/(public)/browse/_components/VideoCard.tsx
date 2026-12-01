@@ -732,7 +732,9 @@ export function VideoCard({
             setIsFullscreen(true);
           }}
           aria-label="View landscape fullscreen"
-          className="-translate-x-1/2 absolute bottom-[26%] left-1/2 z-20 flex items-center gap-2 rounded-full border border-surface/30 bg-ink/70 px-4 py-2 text-surface text-sm backdrop-blur transition-colors hover:border-surface hover:bg-ink/85"
+          // An FMLS card's caption carries the FMLS disclosures and runs taller
+          // than 26% of the card, so its pill moves to the top, clear of them.
+          className={`-translate-x-1/2 absolute ${card.listing.mlsNumber ? 'top-6' : 'bottom-[26%]'} left-1/2 z-20 flex items-center gap-2 rounded-full border border-surface/30 bg-ink/70 px-4 py-2 text-surface text-sm backdrop-blur transition-colors hover:border-surface hover:bg-ink/85`}
           style={{ touchAction: 'manipulation' }}
         >
           {/* corner-arrows expand icon */}

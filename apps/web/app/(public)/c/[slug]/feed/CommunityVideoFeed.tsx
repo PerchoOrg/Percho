@@ -83,6 +83,8 @@ export type CommunityListingItem = {
   agentSlug: string | null;
   /** FMLS listing number; set only on FMLS listings (IDX rule 13.7.b). */
   mlsNumber: string | null;
+  /** When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)). */
+  fmlsUpdatedAt: string | null;
 };
 
 export type CommunityFeedCommunity = {
