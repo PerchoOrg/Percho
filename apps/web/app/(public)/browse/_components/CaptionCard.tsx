@@ -145,6 +145,23 @@ export function CaptionCard({
             More <span aria-hidden>↑</span>
           </button>
         )}
+        {/* IDX rules 13.7(e)2 and 13.8 on the card itself, not only inside the
+         * sheet: FMLS reviews the page as it loads and must see the listing
+         * brokerage and the disclosure without opening anything. */}
+        {mlsLabel && (
+          <>
+            {agent.isExternal && (
+              <div className="mt-1.5 text-[12px] text-surface/90 leading-snug">
+                Listed by {agent.name}
+                {agent.office ? ` · ${agent.office}` : ''}
+              </div>
+            )}
+            <FmlsDisclosure
+              variant="detail"
+              className="!text-[10px] !leading-[1.45] !text-surface/75 mt-2"
+            />
+          </>
+        )}
       </div>
 
       {open && (
