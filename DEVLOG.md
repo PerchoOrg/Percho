@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 04:58 UTC — phase500: on a portrait film the circle is the agent's tag
+
+**Objective**: owner's screenshot of Laurel Springs, tag and talking portrait both at the top right: 「两个同时出现 太冗余 把ask vivian放在头像下面并且把头像那部分都做成可以点击的」.
+**Actions**: `CardCorner` — `agent.portrait` (was `belowPortrait`) drops the photo tag; instead a clear `Pressable` lies over the film's circle (top 17%, 24% of the width, 3% in — `portrait.py`'s numbers, as `PORTRAIT_TOP` / `PORTRAIT_SIZE` / `PORTRAIT_RIGHT`) with a white "Ask <first name>" label 6 pt under it; the whole thing is one target (Call / Email sheet, `AGENT_TAP_TARGET` as before). The button is the circle's width plus its 3% margin each side (30% of the card), centred on the circle, so the label has ~110 pt before it truncates. `PORTRAIT_FOOT` gone. The worker test now pins TOP / DIAMETER / RIGHT to the phone's constants.
+**Issues**: his screenshot still showed the tag in its OLD place, under the heart — so phase498's move did not reach him. Production was deployed 12 min before; I could not find Laurel Springs in the public `/api/mobile/feed` pool from here (stage 1 returns no communities), and reading `tour_assemblies` is refused in auto mode, so whether its playing cut has `portrait = true` is unchecked. If the circle still shows no "Ask Vivian" under it after a reload, that flag is the first thing to look at (phase484 hand-set rows).
+**Verified**: mobile typecheck 0, vitest 1106; biome clean on `CardCorner`; render-worker pytest 166. Not seen on a device; short screens (card capped) put the button a few points below the circle.
+
 ## 2026-12-01 04:57 UTC — phase499: a Spotlight's photos swipe left and right when opened
 
 **Objective**: owner: 「允许 my spotlight photos点开后左右滑动看别的」 — the full-screen viewer on a Spotlight's page (phase445) showed one item; to see the next, you closed it and tapped another tile.

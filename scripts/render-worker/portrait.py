@@ -38,8 +38,9 @@ PROMPT = (
 #: The circle's diameter and where it sits, as fractions of the canvas width
 #: and height: right edge clear by 3%, top at 17% — below the feed card's
 #: corner discs. Burned into every portrait cut, so it does not move: the
-#: phone puts the "Ask <name>" tag under the circle instead (`CardCorner`'s
-#: `PORTRAIT_FOOT`, phase498 — owner: 「头像是固定在视频里的 那就改card位置」).
+#: phone lays a clear button over the circle with "Ask <name>" under it
+#: (`CardCorner`'s PORTRAIT_* constants, phase500 — owner: 「头像是固定在视频里的
+#: 那就改card位置」).
 DIAMETER = 0.24
 RIGHT = 0.03
 TOP = 0.17

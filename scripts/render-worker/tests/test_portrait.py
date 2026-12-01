@@ -49,8 +49,7 @@ def test_overlay_draws_a_circle_top_right_until_the_end_card(tmp_path):
 
 
 
-def test_the_phone_puts_the_agent_tag_where_the_circle_ends():
-    # `CardCorner.PORTRAIT_FOOT` is this circle's foot as a share of the card
-    # (the 1080 × 1576 film whole): the tag goes under it. A change to TOP or
-    # DIAMETER here has to move that constant too.
-    assert round(portrait.TOP + portrait.DIAMETER * 1080 / 1576, 4) == 0.3345
+def test_the_phone_draws_its_button_over_this_circle():
+    # `CardCorner`'s PORTRAIT_TOP / PORTRAIT_SIZE / PORTRAIT_RIGHT lay the
+    # agent's button over this circle (phase500). Change these and move those.
+    assert (portrait.TOP, portrait.DIAMETER, portrait.RIGHT) == (0.17, 0.24, 0.03)
