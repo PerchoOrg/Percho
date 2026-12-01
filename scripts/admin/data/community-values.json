@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-12-01",
   "communities": {
     "aberdeen-2": {
       "county": "Forsyth",
@@ -38,6 +38,12 @@
       "county": "Gwinnett",
       "homes": 393,
       "median": 1215000
+    },
+    "harlow-east": {
+      "county": "Fulton",
+      "homes": 97,
+      "median": 555600,
+      "taxYear": 2023
     },
     "harvest-park": {
       "county": "Gwinnett",
@@ -94,6 +100,12 @@
       "county": "Gwinnett",
       "homes": 7,
       "median": 247800
+    },
+    "westside-commons": {
+      "county": "Fulton",
+      "homes": 120,
+      "median": 238200,
+      "taxYear": 2023
     },
     "white-columns": {
       "county": "Fulton",
