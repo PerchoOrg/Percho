@@ -30,6 +30,13 @@ rotation, not on the way in.
 **Issues**: not seen on a device — typecheck, lint on the touched files and the 1106 tests pass, nothing more. Unknown until he looks: whether the rail clears the tab bar at `bottom: 16`, whether the button at `top + 62` sits well under the box, and whether mark taps land (the 46 pt offset on the community marks is still unexplained; these marks are square and centre-anchored, so it may not apply).
 **Next steps**: his look on the phone (JS only — Metro, or an OTA on his word).
 
+## 2026-12-01 09:50 UTC — phase501.5: the KW pitch film ends on the owner's poster; the page is the film alone
+
+**Objective**: owner on the third cut: 「好」 — remove the download link and the "for playing in the room only" note from the page, and use his poster ("Experience Your Next Home. Feel the neighborhood first.") as the last card.
+**Actions**: `percho-kw-v4.mp4` replaces v3 (98.6 s, only the end card differs): the poster (1024×1536) at full width, bottom-aligned, the band above it filled by stretching the poster's top edge. `index.html` is the player only.
+**Issues**: the poster's own QR code does not scan — CoreImage's detector reads nothing from it and reads our code from the previous end card, so it is a drawing of a code, not one. I laid Tuesday's code (`/agents?src=kw-1201`) over it and checked the film's last frame decodes. The poster also says "FMLS Real Home Source" and "Download on the App Store": the app has no listings, FMLS's Vendor System covers percho.co only, and the store build has no Spotlight until 1.1.2 is released — told the owner, his call.
+**Next steps**: a printed copy of this poster carries the dead code; it needs the real one before printing.
+
 ## 2026-12-01 09:20 UTC — phase501.4: the KW pitch film, third cut — Suwanee leads into its page, the recognition screen, St. Ives, then Vivian's portrait
 
 **Objective**: owner: 「这个结构做的非常好了」, five changes — drop the second Windward block (the heart), give Suwanee's film ten seconds and go into its page and an opened link from there, show the recognised-community screen after the photos are picked and then the St. Ives result, then Vivian's live portrait on its own, then end.
