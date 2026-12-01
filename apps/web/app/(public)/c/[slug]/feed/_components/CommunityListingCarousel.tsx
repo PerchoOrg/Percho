@@ -18,6 +18,8 @@
 
 import { attachHls } from '@/app/(public)/_components/feed/attach-hls';
 import { listSavedListingIds, saveListing, unsaveListing } from '@/app/_actions/saved-listings';
+import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
+import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
 import { currentPath, loginHref } from '@/lib/auth/login-href';
 import { getOrCreateDeviceId } from '@/lib/buyer/device-id';
 import { listLiked, toggleLike as toggleLikeAction } from '@/lib/buyer/likes';
@@ -527,9 +529,16 @@ function ListingSlide({
           {`${listing.address}, ${listing.city}, ${listing.state}${listing.zip ? ` ${listing.zip}` : ''}`}
         </div>
         {fmlsNumberLabel(listing.mlsNumber) && (
-          <div className="mt-1 text-[12px] text-surface/90 leading-snug">
-            {fmlsNumberLabel(listing.mlsNumber)}
-          </div>
+          <>
+            <div className="mt-1 text-[12px] text-surface/90 leading-snug">
+              <FmlsListingTag mlsNumber={listing.mlsNumber} updatedAt={listing.fmlsUpdatedAt} />
+            </div>
+            {/* Each slide is one listing's view: IDX 13.7(e)2 and 13.8 close it. */}
+            <FmlsDisclosure
+              variant="detail"
+              className="!text-[10px] !leading-[1.45] !text-surface/75 mt-2"
+            />
+          </>
         )}
       </div>
     </section>

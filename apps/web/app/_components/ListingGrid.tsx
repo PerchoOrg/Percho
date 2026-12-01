@@ -14,6 +14,7 @@ import { fmlsNumberLabel } from '@percho/shared/fmls';
 
 import { EmptyHubState } from './EmptyHubState';
 import { FmlsDisclosure } from './FmlsDisclosure';
+import { FmlsListingTag } from './FmlsListingTag';
 import { GridCard, GridCardBadgeDark, GridCardBadgeLight, GridCardCaption } from './GridCard';
 import { GridFrame } from './GridFrame';
 
@@ -49,6 +50,8 @@ export type ListingGridItem = {
    * one puts the FMLS results disclosure under the grid (13.7(e)i).
    */
   mlsNumber?: string | null;
+  /** When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)). */
+  fmlsUpdatedAt?: string | null;
 };
 
 function fmtPrice(n: number | null): string {
@@ -147,7 +150,11 @@ export function ListingGrid({
                   title={fmtPrice(item.price)}
                   sub={specs || null}
                   sub2={formatFullAddress(item)}
-                  sub3={fmlsNumberLabel(item.mlsNumber) ?? null}
+                  sub3={
+                    fmlsNumberLabel(item.mlsNumber) ? (
+                      <FmlsListingTag mlsNumber={item.mlsNumber} updatedAt={item.fmlsUpdatedAt} />
+                    ) : null
+                  }
                 />
               }
             />

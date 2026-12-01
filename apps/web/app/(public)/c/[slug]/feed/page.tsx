@@ -253,6 +253,8 @@ export default async function CommunityFeedPage({
         heroPhotoUrl: heroPhotoPath ? photoPublicUrl(heroPhotoPath) : null,
         agentSlug: agentSlugById.get(l.agent_id) ?? null,
         mlsNumber: l.mls_number,
+        // FMLS rows are written once, by the import: creation is the last update from FMLS.
+        fmlsUpdatedAt: l.mls_number ? l.created_at : null,
       };
     })
     .filter((x): x is CommunityListingItem => x !== null);

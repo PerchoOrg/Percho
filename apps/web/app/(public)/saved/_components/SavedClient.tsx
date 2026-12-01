@@ -171,6 +171,7 @@ function ListingsView({ cards }: { cards: BrowseCard[] }) {
     state: card.listing.state,
     zip: card.listing.zip,
     mlsNumber: card.listing.mlsNumber ?? null,
+    fmlsUpdatedAt: card.listing.fmlsUpdatedAt ?? null,
   }));
   return (
     <GridPageShell>

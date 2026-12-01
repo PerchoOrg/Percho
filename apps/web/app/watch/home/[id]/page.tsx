@@ -15,6 +15,7 @@
  * words its import wrote (`scripts/admin/import-bridge-listings.ts`).
  */
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
+import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
 import { fetchListingDetail } from '@/lib/listings/detail';
 import { APP_STORE_URL, sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
@@ -80,10 +81,11 @@ export default async function WatchHomePage({ params }: { params: Promise<PagePa
       footnote={
         <div className="space-y-1.5 text-[11px] text-white/70 leading-[1.5]">
           {notice ? <p className="font-medium text-white/90">{notice}</p> : null}
-          <p>
-            {[fmlsNumberLabel(home.mlsNumber), courtesy ? `Listing courtesy of ${courtesy}` : null]
-              .filter(Boolean)
-              .join(' · ')}
+          <p className="flex flex-wrap items-center gap-x-1.5">
+            <FmlsListingTag mlsNumber={home.mlsNumber} updatedAt={home.fmlsUpdatedAt} />
+            {courtesy ? (
+              <span>{`${fmlsNumberLabel(home.mlsNumber) ? '· ' : ''}Listing courtesy of ${courtesy}`}</span>
+            ) : null}
           </p>
           {home.mlsNumber ? (
             <FmlsDisclosure variant="detail" className="!text-white/60 !leading-[1.45]" />

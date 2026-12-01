@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-01
+- **FMLS logo and date on every home.** Each home listing on the website now carries the FMLS logo and the date it was last updated from FMLS, next to its FMLS number, and the notice under listings opens with "Listings marked with the FMLS logo come from FMLS." On a home's full-screen page, the Full screen button moved to the top so it no longer covers the notice.
 - **Ask for a community that isn’t there yet.** When a search in the app finds nothing, two buttons now appear under it: "Request this community" tells Percho someone wants that place covered, and "Make a Spotlight" takes you to make one yourself (signing in first if needed). Percho now also keeps a record of what people search for, so we can see which places are wanted. In the App Store version now, after the app is opened twice.
 - **Agents are asked up front.** Right after signing in, the app now asks one question: are you a real estate agent, or looking for a home? Agents go straight on to their card (name, brokerage, phone or email) and then to their first Neighborhood Spotlight, instead of having to find "I’m an agent" on the You tab. People already signed in are asked once, the next time they open the app. Arrives with the next app update.
 - **Live portrait is by invitation for now.** The talking portrait on a Spotlight can only be switched on for agents Percho has enabled it for.

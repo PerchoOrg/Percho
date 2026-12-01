@@ -11,6 +11,7 @@
  */
 
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
+import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -27,6 +28,8 @@ type Listing = {
   description: string[];
   /** FMLS listing number; set only on FMLS listings (IDX rule 13.7.b). */
   mlsNumber?: string | null;
+  /** When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)). */
+  fmlsUpdatedAt?: string | null;
 };
 
 type Agent = {
@@ -118,7 +121,9 @@ export function CaptionCard({
         <div className="mt-1.5 text-[13px] leading-snug">{specs}</div>
         <div className="mt-1 text-[13px] leading-snug">{addressLine}</div>
         {mlsLabel && (
-          <div className="mt-1 text-[12px] text-surface/90 leading-snug">{mlsLabel}</div>
+          <div className="mt-1 text-[12px] text-surface/90 leading-snug">
+            <FmlsListingTag mlsNumber={listing.mlsNumber} updatedAt={listing.fmlsUpdatedAt} />
+          </div>
         )}
         {hasDescription && preview.length > 0 && (
           <div className="mt-1.5 text-[13px] text-surface/95 leading-snug">
@@ -206,7 +211,11 @@ export function CaptionCard({
             <div className="flex-1 overflow-auto px-5 pt-4 pb-8">
               <div className="text-[15px] leading-snug">{specs}</div>
               <div className="mt-2 text-[15px] leading-snug">{addressLine}</div>
-              {mlsLabel && <div className="mt-1 text-[13px] text-black/60">{mlsLabel}</div>}
+              {mlsLabel && (
+                <div className="mt-1 text-[13px] text-black/60">
+                  <FmlsListingTag mlsNumber={listing.mlsNumber} updatedAt={listing.fmlsUpdatedAt} />
+                </div>
+              )}
 
               {hasDescription && (
                 <section className="mt-5">

@@ -18,6 +18,7 @@
 'use client';
 
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
+import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
 import { thumbnailUrl } from '@/lib/cloudflare/stream';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import { useEffect } from 'react';
@@ -172,7 +173,7 @@ export function CommunityListingsSheet({
                         </div>
                         {fmlsNumberLabel(l.mlsNumber) && (
                           <div className="mt-0.5 truncate text-[11px] text-ink2 tracking-wide">
-                            {fmlsNumberLabel(l.mlsNumber)}
+                            <FmlsListingTag mlsNumber={l.mlsNumber} updatedAt={l.fmlsUpdatedAt} />
                           </div>
                         )}
                       </div>

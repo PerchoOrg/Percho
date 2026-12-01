@@ -1,7 +1,8 @@
 /**
- * FmlsDisclosure — the FMLS IDX disclosure (rule 13.7(e)) plus the
- * Technical Entity statement (rule 13.8). Wording lives in
- * `@percho/shared/fmls`; this only lays it out.
+ * FmlsDisclosure — the FMLS disclosures: the logo line (VOW rule 12.3(i)),
+ * first and on its own; the IDX disclosure (rule 13.7(e)); the Technical
+ * Entity statement (rule 13.8). Wording lives in `@percho/shared/fmls`; this
+ * only lays it out.
  *
  *   variant="results"  under any grid / list of listing previews
  *   variant="detail"   at the bottom of a single-listing view
@@ -12,11 +13,13 @@
 
 import {
   FMLS_DMCA_URL,
+  FMLS_LOGO_STATEMENT,
   FMLS_RESULTS_DISCLOSURE,
   type LinkedText,
   TECHNICAL_ENTITY_STATEMENT,
   fmlsDetailDisclosure,
 } from '@percho/shared/fmls';
+import { FmlsLogo } from './FmlsListingTag';
 
 export function FmlsDisclosure({
   variant,
@@ -29,6 +32,10 @@ export function FmlsDisclosure({
     variant === 'detail' ? fmlsDetailDisclosure(new Date().getFullYear()) : FMLS_RESULTS_DISCLOSURE;
   return (
     <div className={`space-y-1.5 text-[11px] leading-[1.6] text-ink2 ${className}`}>
+      <p className="flex items-center gap-1.5">
+        <FmlsLogo height={14} />
+        <span>{FMLS_LOGO_STATEMENT}</span>
+      </p>
       <p>
         {text.before}
         <a

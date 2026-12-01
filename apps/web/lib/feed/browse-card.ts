@@ -164,6 +164,8 @@ export type BrowseCard = {
      * and its presence is what puts the FMLS disclosure on screen.
      */
     mlsNumber?: string | null;
+    /** When the listing was last updated from FMLS (VOW rule 12.3(h)); FMLS listings only. */
+    fmlsUpdatedAt?: string | null;
   };
   agent: {
     /**
