@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-01 22:08 UTC — phase515: a community's page lists every film it has — Percho's and each agent's Spotlight
+
+**Objective**: owner's 「可以」 to `/demos/community-videos-v1` (phase513): 「同一个小区可以允许多个视频 包括平台的」, shown 「放小区页里」. Percho's film stays untouchable by agents; an agent's own Spotlight sits beside it.
+**Actions**:
+- `lib/feed/vertical-videos.ts`: `HeroVideoIndex.filmsByCommunity` — per community, Percho's newest ready cut, then each active Spotlight's playing cut, the earliest `live_at` first (`listCommunityFilms`, pure, 2 tests). Built from the same playable rows the feed's winner is picked from; the winner rule (`pickCommunityAssemblies`) is unchanged. Segment buckets are joined only for communities with more than one film.
+- `lib/communities/detail.ts`: `GET /api/mobile/community/<slug>` carries `films` when the community has more than one: `videoUrl`, `posterUrl`, `tourSegments`, `spotlight`, and `by` (the agent's credit from `spotlightCredits`; absent when they keep their name off). Absent otherwise, so every page today answers exactly as before.
+- App: `lib/community/films.ts` (`listedFilms`, `playingFilm`, `filmCaption`; 5 tests), `components/community/CommunityFilms.tsx` — the VIDEOS row under the page's name (poster tiles, "Percho" badge or the agent's face, the playing one outlined) and, under it, the playing agent's card with Contact (`contactAgent`, the feed's sheet). `app/community/[slug].tsx` plays the picked film in `TourHero` (keyed by URL so it starts from its first place, chips from that film's own segments); `TourHero` passes an `agent` to `CardCorner` — the feed card's tag — while a Spotlight plays.
+**Decisions**: the page opens on the film the feed card plays (Percho's where there is one), so card and page still agree. The Explore figures, reviews and photo credits do not follow the picked film — the community's data is one; the credits foot still lists the opening film's Google authors (a Spotlight's photos are the agent's own). No duration on the tiles (the mock-up showed one): `tour_assemblies` stores no length. `/watch/c/<slug>` unchanged: Percho's film, or the agent's with `?agent=`.
+**Verified**: typecheck clean; tests mobile 1127 / web 1512 pass, plus one failure that is on main already (`devlog-order`: the phase509 entry is stamped 21:40 under phase510's 21:06). Changed files pass `biome check`.
+**Not verified**: the row itself on a device — no community has two films yet (Spotlights exist only at St. Ives and Laurel Springs, each the only film there). It appears the first time a Spotlight goes live in a community Percho has filmed.
+**Next steps**: the app part reaches store users only by an OTA (his word). Still not built: an agent's logo on a Spotlight.
+
 ## 2026-12-01 22:06 UTC — phase514: asking prices on the Westside and Harlow cards; Fripp Island researched as a South Carolina place
 
 **Objective**: owner on phase511's open points: 「标价是多少就是多少 以事实为准 不明白你说的换算系数」 and, of Fripp Island's empty card, 「你需要单独做南卡的 … 按照同样的调研来做 … 卡片要和亚特兰大的保持一致 但是内容完全不一样」 (an exception today, nationwide later).

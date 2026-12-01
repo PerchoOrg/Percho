@@ -74,6 +74,11 @@ export interface TourHeroProps {
 	onToggleHide: () => void;
 	/** Absent for a page with no public link to share. Every page has one since phase335. */
 	onShare?: () => void;
+	/**
+	 * The agent whose Spotlight is playing (phase515) — the feed card's tag,
+	 * under the row. Absent for Percho's own film.
+	 */
+	agent?: { name: string; photoUrl: string | null; onPress: () => void };
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -200,6 +205,7 @@ export function TourHero(props: TourHeroProps) {
 		onToggleSave,
 		onToggleHide,
 		onShare,
+		agent,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -304,6 +310,7 @@ export function TourHero(props: TourHeroProps) {
 					save={{ saved, onPress: onToggleSave }}
 					{...(onShare ? { share: { onPress: onShare } } : {})}
 					hide={{ on: hidden, onPress: onToggleHide }}
+					{...(agent ? { agent } : {})}
 				/>
 			</View>
 
