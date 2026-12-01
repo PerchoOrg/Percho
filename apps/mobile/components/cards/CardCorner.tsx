@@ -110,11 +110,14 @@
  * promotion but not like a listing-site ad; he picked "A" off
  * `/demos/spotlight-name-v1`. The brokerage stays in the sheet's title.
  *
- * phase498: a Spotlight cut with the agent's talking portrait (phase475) has
- * it burned into the film at the top right, and the tag lay over its top
- * (「agent card和agent portrait 位置重合了」). The circle is in the pixels and
- * moving it means paying HeyGen again, so the tag moves: under the circle,
- * at `PORTRAIT_FOOT` (「头像是固定在视频里的 那就改card位置」).
+ * phase498–500: a Spotlight cut with the agent's talking portrait (phase475)
+ * has it burned into the film at the top right, and the tag lay over its top
+ * (「agent card和agent portrait 位置重合了」). The circle is in the pixels —
+ * moving it means paying HeyGen again — so the tag gives way. phase498 put
+ * the whole tag under the circle; the owner, seeing the face twice:
+ * 「两个同时出现 太冗余 把ask vivian放在头像下面并且把头像那部分都做成可以点击的」.
+ * So on such a film the circle IS the tag: a clear button over it, "Ask
+ * <name>" under it, no photo.
  */
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { redline } from "../../theme/tokens";
@@ -127,13 +130,16 @@ const INK = redline.onPhoto;
 /** One control's disc. Under Apple's 44pt on its own; the slop makes it up. */
 export const CORNER_DISC = 36;
 /**
- * Where the talking portrait's circle ends, as a share of the card's height:
- * `portrait.py`'s TOP (0.17) plus its DIAMETER (0.24 of the width) on the
- * 1080 × 1576 film, which the feed card shows whole. Where a short screen
- * caps the card, `cover` trims the film top and bottom alike and the circle
- * rises against this line, so the tag still clears it.
+ * The talking portrait's circle on the card, from `portrait.py`: top at 17%
+ * of the height, 24% of the width across, 3% in from the right. The feed card
+ * shows the 1080 × 1576 film whole, so the shares carry over; where a short
+ * screen caps the card, `cover` trims the film top and bottom and the circle
+ * sits a few points higher than the button over it.
  */
-const PORTRAIT_FOOT = 0.17 + (0.24 * 1080) / 1576;
+const PORTRAIT_TOP = 0.17;
+const PORTRAIT_SIZE = 0.24;
+const PORTRAIT_RIGHT = 0.03;
+const PORTRAIT_SPAN = PORTRAIT_SIZE + 2 * PORTRAIT_RIGHT;
 
 /** The row's distance from the card's top and right edges. */
 export const CORNER_INSET = 12;
@@ -175,13 +181,13 @@ interface CardCornerProps {
 	 */
 	hide?: CornerControl & { on?: boolean };
 	/**
-	 * Present when the film is an agent's Spotlight (phase442). `belowPortrait`
-	 * when the film carries the agent's talking portrait (phase498).
+	 * Present when the film is an agent's Spotlight (phase442). `portrait`
+	 * when the film carries the agent's talking portrait (phase500).
 	 */
 	agent?: CornerControl & {
 		name: string;
 		photoUrl: string | null;
-		belowPortrait?: boolean;
+		portrait?: boolean;
 	};
 	/**
 	 * Lay the row out in place instead of pinning it to the card's top-right.
@@ -235,18 +241,15 @@ export function CardCorner({
 	inline = false,
 }: CardCornerProps) {
 	if (!sound && !save && !share && !hide) return null;
-	const tag = agent && (
+	const ask = agent && `Ask ${agent.name.trim().split(/\s+/)[0]}`;
+	const tag = agent && !agent.portrait && (
 		<Pressable
 			onTouchStart={agent.onTouchStart}
 			onPress={agent.onTouchStart ? undefined : agent.onPress}
 			accessibilityRole="button"
 			accessibilityLabel={`Contact ${agent.name}`}
 			hitSlop={SLOP}
-			style={({ pressed }) => [
-				styles.agent,
-				agent.belowPortrait && styles.agentBelowPortrait,
-				pressed && styles.pressed,
-			]}
+			style={({ pressed }) => [styles.agent, pressed && styles.pressed]}
 		>
 			{agent.photoUrl ? (
 				<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
@@ -263,8 +266,26 @@ export function CardCorner({
 				</View>
 			)}
 			<Text style={styles.agentLabel} numberOfLines={1}>
-				Ask {agent.name.trim().split(/\s+/)[0]}
+				{ask}
 			</Text>
+		</Pressable>
+	);
+	// The film's own circle is the photo: a clear button over it, the words
+	// under it, one target for both.
+	const portraitTag = agent?.portrait && (
+		<Pressable
+			onTouchStart={agent.onTouchStart}
+			onPress={agent.onTouchStart ? undefined : agent.onPress}
+			accessibilityRole="button"
+			accessibilityLabel={`Contact ${agent.name}`}
+			style={({ pressed }) => [styles.portrait, pressed && styles.pressed]}
+		>
+			<View style={styles.portraitCircle} />
+			<View style={styles.portraitLabel}>
+				<Text style={styles.agentLabel} numberOfLines={1}>
+					{ask}
+				</Text>
+			</View>
 		</Pressable>
 	);
 	return (
@@ -302,9 +323,9 @@ export function CardCorner({
 						/>
 					)}
 				</View>
-				{agent && !agent.belowPortrait && tag}
+				{tag}
 			</View>
-			{agent?.belowPortrait && tag}
+			{portraitTag}
 		</>
 	);
 }
@@ -345,8 +366,8 @@ const styles = StyleSheet.create({
 		// Twice the row's gap below the discs, so the tag reads as its own
 		// thing and not a fifth control (owner 2026-11-29: 「稍微向下一点」).
 		// A Spotlight's talking portrait is burned into the film just below
-		// this line, from 17% down; a film with one moves the tag under it
-		// (`agentBelowPortrait`). Lower this tag and it lands on the circle.
+		// this line, from 17% down; on a film with one the circle takes the
+		// tag's place (`portrait`). Lower this tag and it lands on the circle.
 		marginTop: CORNER_GAP,
 		borderRadius: 10,
 		flexDirection: "row",
@@ -356,12 +377,30 @@ const styles = StyleSheet.create({
 		paddingRight: 11,
 		backgroundColor: "#FFFFFF",
 	},
-	/** Out of the row, pinned to the card under the portrait's circle. */
-	agentBelowPortrait: {
+	/**
+	 * Over the film's portrait circle, with the words hanging under it. As
+	 * wide as the circle plus its margin on both sides, centred on it, so
+	 * "Ask <name>" has more than the circle's width before it truncates.
+	 */
+	portrait: {
 		position: "absolute",
-		top: `${PORTRAIT_FOOT * 100}%`,
-		right: CORNER_INSET,
+		top: `${PORTRAIT_TOP * 100}%`,
+		right: 0,
+		width: `${PORTRAIT_SPAN * 100}%`,
+		alignItems: "center",
 		zIndex: 2,
+	},
+	portraitCircle: {
+		width: `${(PORTRAIT_SIZE / PORTRAIT_SPAN) * 100}%`,
+		aspectRatio: 1,
+	},
+	portraitLabel: {
+		height: 30,
+		marginTop: 6,
+		borderRadius: 10,
+		paddingHorizontal: 11,
+		justifyContent: "center",
+		backgroundColor: "#FFFFFF",
 	},
 	agentPhoto: {
 		width: AGENT_PHOTO,
