@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 21:10 UTC — phase576: demo — the Explore film's categories and switch, four ways
+
+**Objective**: Owner, after the twenty-first OTA: 「photo video不要圆角button」 and 「底下的categories换一种样式 给我demo」.
+**Actions**: `apps/web/public/demos/explore-film-controls-v1/` — the top of Rivermoore Park's Explore page at phone size, over a real frame of its film (Stream thumbnail at 19 s, Chattahoochee Pointe Park's orchard) with its five classes; the shipped pills for comparison and four options, all tappable, text in Chinese: A text with an underline (switch in the same text), B a segmented progress bar with the names under it, C square dark tags, D the categories off the picture on the green band above the name. In B / C / D the switch is a square two-cell box.
+**Decisions**: The switch is in the demo with the chips rather than changed on its own — "not rounded" has more than one answer and the two sit on the same two lines. No app code changed.
+**Resolution**: Demo on main; checked in headless Chrome at 1320 px (B's labels overlapped at equal widths — cells now size to their text).
+**Next steps**: his pick, then build it for the community and city pages.
+
 ## 2026-12-02 20:55 UTC — phase575.1: the twenty-first production OTA
 
 **Objective**: Owner: 「Ota」, after phase573–575 — the place label at the film's lower left, the Video / Photos switch in place of the photos page, a tapped still opening whole, the same switch on the city page, and the community film's chips as classes — to store build 25.
