@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:15 UTC — phase528: county names and outlines leave the map when zoomed far out
+
+**Objective**: Owner (screenshot, continent zoom): 「缩小了以后地图黑黢黢的 都是亚特兰大county的名字 不好看」 — ~20 county names stacked into one black knot over Atlanta.
+**Actions**: `apps/mobile/app/(tabs)/search.tsx` — `COUNTY_NAME_MAX_DELTA = 1.2` (names drawn only while `latitudeDelta` ≤ 1.2; the opening frame is 0.55) and `COUNTY_LINE_MAX_DELTA = 3` (outlines put away past state zoom). Nothing else in the bands changed.
+**Decisions**: Names had only a lower cut-off (`homesBand`), never an upper one. Hide rather than shrink/cluster — at that zoom a county name says nothing a buyer needs. Outlines kept a little further than names since thin lines still read as structure at state zoom.
+**Issues**: None. tsc + biome clean on the file. Not seen on a device by me.
+**Next steps**: Owner checks on the phone via Metro; if 1.2 still shows a pile at some zoom, lower it.
+
 ## 2026-12-02 07:20 UTC — phase523.3: the app meets FMLS's web rules for review; two more live homes; sandbox rows off
 
 **Objective**: owner: 「现在就补 并且再去查查还有别的要求需要满足的 争取一遍过」 — the app's listing screens lacked VOW 12.3(h)/(i), and FMLS is to review the app with a few test homes before anything else goes live (「放了几个测试数据 让他们去验收一下」).

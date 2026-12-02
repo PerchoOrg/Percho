@@ -180,6 +180,12 @@ const MARK_TAP_RADIUS_PX = 64;
 const CITY_DELTA = 0.3;
 const HOME_DELTA = 0.12;
 const MARK_LABEL_DELTA = 0.06;
+/** Zoomed out past the metro, the counties shrink to a smudge: their names
+ *  pile into one black knot over Atlanta and the outlines into a grey one
+ *  (owner, 2026-12-01: 「缩小了以后地图黑黢黢的」). Names go first — they
+ *  stop fitting a little past the opening frame (0.55) — outlines later. */
+const COUNTY_NAME_MAX_DELTA = 1.2;
+const COUNTY_LINE_MAX_DELTA = 3;
 
 /**
  * What a tap on the map did, to Metro, in a development bundle only.
@@ -879,7 +885,10 @@ export default function SearchTab() {
 						{/* County OUTLINES, always — the areas are a boundary, not a pin,
 					    and they are the map's structure whether or not a lens is on.
 					    Never filled: see "Lenses" in the header. */}
-						{areaData.shapes.map((shape) => {
+						{(region.latitudeDelta <= COUNTY_LINE_MAX_DELTA
+							? areaData.shapes
+							: []
+						).map((shape) => {
 							const open = openArea === shape.key;
 							return shape.rings.map((ring, i) => (
 								<Polygon
@@ -927,7 +936,7 @@ export default function SearchTab() {
 					    names retire once the houses band starts (the map is about
 					    its content by then) and the city labels once the marks put
 					    their own words on. */}
-						{!homesBand
+						{!homesBand && region.latitudeDelta <= COUNTY_NAME_MAX_DELTA
 							? areaData.shapes.map((shape) => (
 									<Marker
 										key={`cn-${shape.key}`}
