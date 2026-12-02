@@ -24,6 +24,10 @@
  * brokerage with the FMLS number. The community's name is the title over the
  * card (`PlaceBlock`'s header), with Map and Share behind its "more".
  *
+ * The foot is the app's green with white type (phase546). White on a white
+ * page over a white tab bar, the card had no bottom: 「卡片整体下端是白色的和下面
+ * 的tab混在一起 看不出是一整张卡」, and 「为啥在home这边没有看到绿色的主题颜色？」.
+ *
  * FMLS on the card, as Redfin's and Zillow's result cards carry it (his
  * captures, 2026-12-02): the logo on the photo, the number and the brokerage
  * in the last line. The notice paragraph is at the foot of the home's page,
@@ -390,17 +394,18 @@ export function HomePhotoFace({
 }
 
 const PILL = "rgba(14,13,11,0.55)";
+/** Type on the green foot, in three steps: the price and address, the
+ * highlights, the source line. */
+const ON_GREEN = "#FFFFFF";
+const ON_GREEN_2 = "rgba(255,255,255,0.84)";
+const ON_GREEN_3 = "rgba(255,255,255,0.72)";
 
 const styles = StyleSheet.create({
-	/** The stack's card box is dark behind every face; this one is white, so
-	 * it draws its own edge to be told from the white page. */
 	face: {
 		flex: 1,
-		backgroundColor: colors.surface,
+		backgroundColor: colors.accent,
 		overflow: "hidden",
 		borderRadius: radii.card,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
 	},
 	strip: { flex: 1, overflow: "hidden", backgroundColor: colors.surface2 },
 	reel: { position: "absolute", left: 0, right: 0, top: 0 },
@@ -455,8 +460,7 @@ const styles = StyleSheet.create({
 		paddingTop: 12,
 		paddingBottom: 14,
 		gap: 4,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
+		backgroundColor: colors.accent,
 	},
 	priceRow: {
 		flexDirection: "row",
@@ -469,16 +473,16 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 		fontSize: 28,
 		fontWeight: "800",
-		color: colors.ink,
+		color: ON_GREEN,
 		fontVariant: ["tabular-nums"],
 	},
 	specs: {
 		...textStyles.footnote,
 		flexShrink: 0,
 		fontWeight: "500",
-		color: colors.ink,
+		color: ON_GREEN,
 	},
-	address: { ...textStyles.footnote, color: colors.ink },
-	highlights: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
-	source: { ...textStyles.note, marginTop: 2, color: colors.ink3 },
+	address: { ...textStyles.footnote, color: ON_GREEN },
+	highlights: { ...textStyles.footnote, fontSize: 14, color: ON_GREEN_2 },
+	source: { ...textStyles.note, marginTop: 2, color: ON_GREEN_3 },
 });

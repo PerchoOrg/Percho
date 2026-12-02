@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:54 UTC — phase546: the home card and page after the owner's first look — six points
+
+**Objective**: owner on the phone after the phase543 OTA: 「好很多不过有几点可以改进」 — (1) blank between the title and the card, (2) the card's white foot runs into the tab bar, (3) a saved home is not in Saved, (4) no green on the home screens, (5) no Map in the card's corner, a hint that more homes follow instead, (6) the page's sections and their heads do not stand apart.
+**Found**: homes reach him only inside a neighbourhood's own deck (`placePool`), never the main feed — so phase543's title with back and "more" has not been on a screen yet; what he saw was the place page's header (back · name · Map) over the figures row I had emptied. That empty row is (1) and that Map is (5).
+**Actions**
+- (1) `theme/feed-page.ts` `homesPage`: on a neighbourhood's page whose cards are all photo homes, no figures row and the card takes its height. One box for every card still holds — it is the whole page that changes, not one card.
+- (2)(4) `HomePhotoFace`: the foot is the app's green with white type; the hairline edge is gone.
+- (3) `saved.tsx`: a home tester's account sees its saved homes and the Homes filter (`useHomesOn`); `compare.tsx` opens for it too.
+- (5) `PlaceBlock` header `onNext`: "More homes ›" where Map sat, while another home follows; a tap turns the page. No Map over a photo home.
+- (4)(6) Home page: grey page under white cards; each card's head ruled off from its rows with a green mark beside its name; the price in green; the highlights as green-outlined chips; row values a step heavier than their labels.
+**Decisions**: a green foot rather than a border or a grey foot — it answers (2) and (4) together and a white-on-white edge had already failed. Large green fields were turned down before on headers (phase492–494); this is a foot of ~105 pt and is his to turn down again.
+**Verification**: mobile tsc 0, vitest 1160 (two new for `homesPage`; the block's pinned control count 4 → 5), biome clean on the touched files. Not seen on a device.
+**Open**: OTA on his word.
+
 ## 2026-12-02 14:46 UTC — phase544: 1.1.3 (27) submitted for review
 
 **Objective**: owner, after the What's New draft and the review notes: 「提交」.

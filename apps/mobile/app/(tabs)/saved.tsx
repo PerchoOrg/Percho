@@ -71,6 +71,7 @@ import {
 } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { useHomesOn } from "../../hooks/use-test-homes";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import {
 	AREA_COMPARE_MAX,
@@ -122,13 +123,14 @@ const FILTER_LABEL: Record<Filter, string> = {
 	area: "Cities",
 };
 
-/** The filter's rows. The communities-only build has no Homes row. */
-const FILTERS: readonly Filter[] = LISTINGS_IN_APP
-	? ["all", "listing", "community", "area"]
-	: ["all", "community", "area"];
-
-/** What the empty state promises to keep. */
-const SAVED_NOUN = LISTINGS_IN_APP ? "Homes" : "Communities";
+/** The filter's rows. Without homes there is no Homes row. */
+const FILTERS_WITH_HOMES: readonly Filter[] = [
+	"all",
+	"listing",
+	"community",
+	"area",
+];
+const FILTERS_NO_HOMES: readonly Filter[] = ["all", "community", "area"];
 
 /** Per-kind compare bounds, so the action bar can speak in the right units. */
 const BOUNDS = {
@@ -146,11 +148,16 @@ export default function SavedTab() {
 	const allItems = useSavedStore((s) => s.items);
 	// The communities-only build (`lib/listings-in-app.ts`) shows no homes. A
 	// home saved by an earlier build stays on the account; it is only not
-	// shown, so it comes back with the build that shows homes again.
+	// shown, so it comes back with the build that shows homes again. A home
+	// tester's account sees homes, so it sees the ones it saved (phase546;
+	// owner: 「saved home 在saved里没显示」).
+	const showHomes = useHomesOn() === true || LISTINGS_IN_APP;
+	const FILTERS = showHomes ? FILTERS_WITH_HOMES : FILTERS_NO_HOMES;
+	/** What the empty state promises to keep. */
+	const SAVED_NOUN = showHomes ? "Homes" : "Communities";
 	const items = useMemo(
-		() =>
-			LISTINGS_IN_APP ? allItems : allItems.filter((i) => i.kind !== "listing"),
-		[allItems],
+		() => (showHomes ? allItems : allItems.filter((i) => i.kind !== "listing")),
+		[allItems, showHomes],
 	);
 	const hydrated = useSavedStore((s) => s.hydrated);
 	const toggle = useSavedStore((s) => s.toggle);
