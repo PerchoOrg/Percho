@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:20 UTC — phase560: Hillbrooke — a film for the community Diane Kelly asked for
+
+**Objective**: Diane E. Kelly (KW North Atlanta, the mentor from the 2026-12-01 meeting) registered as an agent at 16:49 UTC and tapped "Request this community" for Hillbrooke, where she lives, at 16:51 (`community_requests`, matched to `hillbrooke`). Owner, offered a Spotlight by her or a platform film by us: 「2 现在就开始做」. Standing rule: 「community 层级有求必应」.
+**Actions**:
+- `pnpm tour:batch hillbrooke --triage` (run `ef5f9a81`): 0 in-community photos from 1 own place; no HOA site found.
+- Community footage from two public MLS listing galleries on southmark-properties.realgeeks.com (FMLS feed images, 1024 px), ingested with `ingest-community-photos.ts` and a per-listing `--source-note`: 5300 Johns View Street (HomeSmart, 7844790) — entrance monument "Hillbrooke Swim and Tennis Club", clubhouse, clubhouse deck, pool, tennis courts; 5715 N Hillbrooke (Harry Norman, 7853390) — clubhouse from the air, courts and pool from the air. Pool open in every frame. The third listing (5325 Hillgate Crossing) has no community photos.
+- `communities.city` Alpharetta → Johns Creek: the post office says Alpharetta 30005, the Census geocoder puts 5325 Hillgate Crossing in Johns Creek city (the Nextdoor row carried the postal city, as St. Ives' did).
+- `pnpm tour:batch hillbrooke` (run `5968e39a`): 29 shots, 7 in the community (the first seven), 2 Seedance (Autrey Mill, Webb Bridge Park — neither an FMLS photo). Assembly `6839e6f3`, Stream `c54ffa55…`, ready 18:11 UTC; `/watch/c/hillbrooke` 200.
+- Card: `scripts/admin/community-profiles/hillbrooke.json` — median asking price of the 3 homes for sale ($565K / $667K / $769K) in place of the county figure ($760K); `community:profile hillbrooke --apply`. Production API reads Johns Creek · $667K median asking price · A+ · 10 min to GA-400; Safety three rows; 28 links.
+**Issues**: the explore step warned `empty "In short"` (verdict has no good/watch rows) — a warning, not a gate; the page shows no "In short" block. Not looked into.
+**Decisions**: the FMLS-photo question (tag + Real-ESRGAN + DepthFlow on listing photos vs licence §3.7) is the same as Westside Commons / Harlow on 2026-12-01 and was told to the owner again; he had been told the footage would come from MLS galleries when he said go. Diane's own photos (a Spotlight) or the owner's would replace them.
+**Not done**: frames not looked at (batch rule — owner reviews the finished film); no OTA needed, the film is server data.
+**Next steps**: owner watches it; reply to Diane (draft given in chat — the photo is optional, You tab → agent card → Change photo); if she uploads, her Spotlight is a separate film.
+
 ## 2026-12-02 17:40 UTC — phase559.1: both Nottingham Gate Spotlights re-cut; fourteenth production OTA
 
 **Objective**: owner, told what phase559 changed and asked about Vivian's film: 「按照你建议的做 上线视频 然后ota」.
