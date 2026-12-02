@@ -276,6 +276,7 @@ export default function CommunityWhyScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					showPlace
+					chipClasses
 					photos={photos}
 					onOpenPhoto={setViewing}
 					{...(filmBy

@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- The buttons under a neighbourhood's video are now a few broad groups — Community, Outdoors, Schools, Food & shops, Activities — instead of ten small ones
 - Tap a photo on a neighbourhood's or city's page to see the whole picture, full screen
 - A city's page has the same Video / Photos switch as a neighbourhood's
 - A neighbourhood's page has a Video / Photos switch on its video: Photos shows every photo of the place as a still, right where the video plays — swipe through them, each with its place and distance — including photos the video does not use

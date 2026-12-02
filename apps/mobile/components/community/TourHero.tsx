@@ -105,6 +105,12 @@ export interface TourHeroProps {
 	 * the whole photo over itself (`PhotoViewer`).
 	 */
 	onOpenPhoto?: (index: number) => void;
+	/**
+	 * One chip per class of place — Community, Outdoors, Schools, Food &
+	 * shops, Activities — instead of one per bucket (phase575). For a
+	 * community's film; a city's chapters are already that broad.
+	 */
+	chipClasses?: boolean;
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -235,6 +241,7 @@ export function TourHero(props: TourHeroProps) {
 		showPlace = false,
 		photos,
 		onOpenPhoto,
+		chipClasses = false,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -243,7 +250,9 @@ export function TourHero(props: TourHeroProps) {
 	const seekRef = useRef<((index: number) => void) | null>(null);
 	const pageFocused = useIsFocused();
 
-	const { groups, keyByIndex } = buildTourGroups(segments);
+	const { groups, keyByIndex } = buildTourGroups(segments, {
+		classes: chipClasses,
+	});
 	/** The lit chip: the group the place now on screen belongs to. */
 	const activeKey = keyByIndex[activeIndex] ?? null;
 	// The switch needs both halves; without a film there is nothing to switch.

@@ -136,3 +136,38 @@ describe("buildTourChapters", () => {
 		).toEqual([]);
 	});
 });
+
+describe("buildTourGroups with classes", () => {
+	// Rivermoore Park's film, 2026-12-02: ten chips, six of them a single place.
+	const film = [
+		"amenities",
+		"outdoor",
+		"waterfront",
+		"schools",
+		"dining",
+		"asian_community",
+		"other",
+		"civic",
+		"shopping",
+		"daily_errands",
+		"outdoor",
+	].map((bucket, i) => seg(`place ${i}`, (i + 1) / 11, bucket));
+
+	it("makes one chip per class of place, in film order", () => {
+		const { groups, keyByIndex } = buildTourGroups(film, { classes: true });
+		expect(groups.map((g) => [g.label, g.count, g.firstSegmentIndex])).toEqual([
+			["Community", 1, 0],
+			["Outdoors", 3, 1],
+			["Schools", 1, 3],
+			["Food & shops", 3, 4],
+			["More", 3, 5],
+		]);
+		// The lit chip follows the class, also on a later return to it.
+		expect(keyByIndex[2]).toBe("outdoors");
+		expect(keyByIndex[10]).toBe("outdoors");
+	});
+
+	it("leaves the buckets alone unless asked", () => {
+		expect(buildTourGroups(film).groups).toHaveLength(9);
+	});
+});
