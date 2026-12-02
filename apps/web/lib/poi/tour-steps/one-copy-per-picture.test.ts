@@ -63,4 +63,26 @@ describe('oneCopyPerPicture', () => {
     ]);
     expect(kept.map((r) => r.id)).toEqual(['1', '2', 'other-folder', 'sq', 'places']);
   });
+
+  it('keeps one of a Places photo fetched twice, and both of two different photos', () => {
+    const places = (
+      id: string,
+      bytes: number,
+      author = 'https://maps.google.com/maps/contrib/1',
+    ) => ({
+      ...row(id, null, 4800, 3200),
+      poi_id: 'halcyon',
+      source: 'google_places',
+      bytes,
+      attribution: { authorAttributions: [{ uri: author }] },
+    });
+    const { kept, copies } = oneCopyPerPicture([
+      places('august', 1029014),
+      places('november', 1026799),
+      places('another-shot', 1431302),
+      places('someone-else', 1029014, 'https://maps.google.com/maps/contrib/2'),
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['august', 'another-shot', 'someone-else']);
+    expect(copies.map((r) => r.id)).toEqual(['november']);
+  });
 });
