@@ -20,6 +20,7 @@ import type { GeoUnit } from "./geo-unit";
 import {
 	type PlaceBlockInput,
 	cellAccessibilityLabel,
+	homeCells,
 	isLetterFigure,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
@@ -341,5 +342,27 @@ describe("accessibility labels", () => {
 		expect(
 			cellAccessibilityLabel({ value: "$412K", label: "Canton homes" }),
 		).toBe("$412K, Canton homes");
+	});
+});
+
+describe("home figures", () => {
+	it("prints price, beds · baths and square feet", () => {
+		expect(
+			homeCells(listing({ bedBathSqft: "4 bd · 3 ba · 2,910 sqft" })),
+		).toEqual([
+			{ value: "$540,000", label: "list price" },
+			{ value: "4 · 3", label: "beds · baths" },
+			{ value: "2,910", label: "sqft" },
+		]);
+		expect(model({ card: listing() }).cells).toHaveLength(2);
+	});
+
+	it("leaves out what the listing does not have", () => {
+		expect(homeCells(listing({ priceLabel: "", bedBathSqft: "3 bd" }))).toEqual(
+			[{ value: "3", label: "beds" }],
+		);
+		expect(homeCells(listing({ bedBathSqft: "" }))).toEqual([
+			{ value: "$540,000", label: "list price" },
+		]);
 	});
 });

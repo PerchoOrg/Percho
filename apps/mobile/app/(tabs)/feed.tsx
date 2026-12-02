@@ -58,6 +58,7 @@ import {
 	CHAPTER_TAP_TARGET,
 	CommunityFace,
 } from "../../components/cards/CommunityFace";
+import { HomePhotoFace } from "../../components/cards/HomePhotoFace";
 import {
 	EXPLORE_TAP_TARGET,
 	FMLS_DMCA_TAP_TARGET,
@@ -117,6 +118,7 @@ import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	AGENT_TAP_TARGET,
 	CARD_TAP_TARGET,
+	COMMUNITY_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
@@ -1211,6 +1213,22 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					);
 				}
 				case "listing": {
+					// A home with a gallery is its photos, whole, drifting up
+					// (phase537; owner: 「匀速滑动 直至手动控制」).
+					if (card.photos && card.photos.length > 1) {
+						return (
+							<HomePhotoFace
+								card={card}
+								photos={card.photos}
+								isTop={isTop}
+								suspended={held}
+								tapSlot={args.tapSlot}
+								deckGesture={args.deckGesture}
+								{...share}
+								onHide={() => hideCard(card)}
+							/>
+						);
+					}
 					// A home wears the community card's face too (phase404.10): the
 					// price where the name is, its community over it.
 					const home = homeFilmCard(card);
@@ -1308,9 +1326,11 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				const hasVideo =
 					top?.kind === "area"
 						? !!top.unit.videoUrl
-						: top?.kind === "listing" || top?.kind === "community"
-							? !!top.videoUrl
-							: false;
+						: top?.kind === "listing"
+							? !!top.videoUrl && !(top.photos && top.photos.length > 1)
+							: top?.kind === "community"
+								? !!top.videoUrl
+								: false;
 				if (hasVideo) setPaused((p) => !p);
 				return;
 			}
@@ -1386,6 +1406,15 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				const top = deckRef.current[activeIndex];
 				if (top?.kind === "community" && top.spotlightBy)
 					contactAgent(top.spotlightBy);
+				return;
+			}
+			if (target === COMMUNITY_TAP_TARGET) {
+				// A home card's community name (phase537).
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "listing" && top.communityId) {
+					emitGesture("explore_tap", top);
+					router.push(`/community/${top.communityId}`);
+				}
 				return;
 			}
 			if (target === DECK_TAP_TARGET) {

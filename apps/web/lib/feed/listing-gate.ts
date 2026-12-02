@@ -11,6 +11,7 @@
  */
 
 import type { DimKey } from '@percho/shared/types';
+import type { GalleryPhoto } from './browse-card';
 import type { NeighborhoodScores } from './neighborhood-score';
 
 /** §1.7: one tease listing per ten cards in stages 1–2. */
@@ -103,6 +104,17 @@ export interface PoolListingDTO {
    * whole promise is that there is a gallery behind the hero.
    */
   photoCount?: number;
+  /**
+   * Every photo, whole and in the listing's order, for the phone's home card:
+   * a strip that drifts up until the buyer takes it over (phase537). More than
+   * one photo only.
+   */
+  photos?: GalleryPhoto[];
+  /**
+   * The card's music: the track the home's tour was cut to, as a public mp3.
+   * Absent when the home has no finished tour.
+   */
+  musicUrl?: string;
   /** City unit this listing sits in — a tease swipe credits it (§1.7). */
   geoUnitId?: string;
   /**

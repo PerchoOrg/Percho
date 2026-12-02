@@ -46,7 +46,7 @@
  * the city card's only (and correct) target.
  */
 import type { GlanceCell } from "@percho/shared/glance";
-import type { CommunityCardV3, FeedCardV3 } from "./card-types";
+import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
 
 /**
@@ -163,6 +163,29 @@ const EMPTY: PlaceBlockModel = {
 	mapPoint: null,
 };
 
+/**
+ * A home's figures over its card (phase537): price, beds · baths, square
+ * feet — what `/demos/home-photos-v2` drew there. The photo card carries no
+ * price of its own. Read off the card's own fields; a part the listing does
+ * not have is left out, never filled.
+ */
+export function homeCells(card: ListingCardV3): GlanceCell[] {
+	const parts = card.bedBathSqft.split(" · ").map((p) => p.trim());
+	const part = (unit: string) =>
+		parts.find((p) => p.endsWith(` ${unit}`))?.slice(0, -unit.length - 1);
+	const beds = part("bd");
+	const baths = part("ba");
+	const sqft = part("sqft");
+	const cells: GlanceCell[] = [];
+	if (card.priceLabel)
+		cells.push({ value: card.priceLabel, label: "list price" });
+	if (beds && baths)
+		cells.push({ value: `${beds} · ${baths}`, label: "beds · baths" });
+	else if (beds) cells.push({ value: beds, label: "beds" });
+	if (sqft) cells.push({ value: sqft, label: "sqft" });
+	return cells;
+}
+
 export function placeBlockModel({
 	card,
 	geoUnits,
@@ -243,6 +266,7 @@ export function placeBlockModel({
 				kind: "home-tour",
 				lead: cityState(unit?.name, unit?.state) ?? "",
 				rest: unit === undefined ? "" : joined(county),
+				cells: homeCells(card),
 				mapName: communityName ?? unit?.name ?? "this home",
 				mapUnitId: unit?.id ?? null,
 				mapPoint:

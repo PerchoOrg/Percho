@@ -177,6 +177,20 @@ export interface ListingCardV3 {
 	/** Listing agent and brokerage, verbatim from FMLS; FMLS listings only. */
 	listAgentName?: string;
 	listOfficeName?: string;
+	/**
+	 * Every photo, in the listing's order, with its pixel size — the home card
+	 * draws them whole as one strip (phase537). Two or more, or absent.
+	 */
+	photos?: readonly ListingPhoto[];
+	/** The card's music, a public mp3: the track the home's tour was cut to. */
+	musicUrl?: string;
+}
+
+/** One listing photo: its URL and pixel size (null when not recorded). */
+export interface ListingPhoto {
+	url: string;
+	w: number | null;
+	h: number | null;
 }
 
 /** One "why people love it" tile. Mirrors `CommunityReason` on the server. */

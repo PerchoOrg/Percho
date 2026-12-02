@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:35 UTC — phase537: the home card shows every photo whole, drifting up; music; touch takes over
+
+**Objective**: owner on `/demos/home-photos-v2`: 「快一点？给点背景音乐 要给个hint 碰一下就手动 / 开始做吧 线上的三套」.
+**Actions**:
+- Server: `BrowseCard.gallery` (every photo, listing order, with `width`/`height`, read in the existing photo query); `PoolListingDTO.photos` (2+ only) and `musicUrl` — the track the home's tour was cut to, from `listing_tour_assemblies.bgm` (new pure `lib/feed/listing-music.ts`, one query on the gated ids, degrades to silent).
+- App: `components/cards/HomePhotoFace.tsx` — the photos whole (own aspect, portrait capped at 1.25× width, `contain`), stacked with a 3 pt gap into an endless strip that drifts up at 80 pt/s (`lib/feed/photo-strip.ts`, was 50 in the demo) on `useFrameCallback`; only photos within a screen of the window are mounted. Any touch stops the drift for that card; a vertical drag moves the strip (with decay) and blocks the deck's pan, a sideways one still turns the page. A card that comes back on top starts again from photo 1, drifting. Music through an expo-video player (same one-player rule as films; mute disc in the corner). "Touch to browse at your own pace" until the buyer has once dragged a strip (`state/strip-hint.ts`, persisted). "n / N" and a progress line. Foot: address (opens the home) · community name › (new `COMMUNITY_TAP_TARGET` → its page), `FmlsListingTag`, "Listed by", and the 13.7(e)i notice with 12.3(i)'s sentence (whole notice opens the DMCA page).
+- Place block over a home: price / beds · baths / sqft (`homeCells`).
+- `feed.tsx`: a listing with 2+ photos renders `HomePhotoFace`; a bare tap on it does not pause anything.
+- DEVLOG: phase535's heading said 08:40, later than phase536 above it (the order test failed on main); set to its commit time, 08:20.
+**Found**: the home card in production (since phase404.10 a `CommunityFace`) carries the FMLS number only — phase523.3 put the logo, the update date, the brokerage and the 13.7(e)i notice on `ListingFace`, which nothing renders. FMLS's reviewer has been looking at a card without them; the listing page has them. This card carries all of them.
+**Verification**: mobile typecheck 0, vitest 1149 (new `photo-strip.test.ts`, `homeCells`); web typecheck 0, vitest 1592 (new `listing-music.test.ts`); biome clean on the new files (the four web files were not biome-formatted on main either; left). Not seen on a device — no simulator here; I did not look at the photos (FMLS, no model).
+**Open**: reaches the owner's phone only by OTA (production build 25), and FMLS's reviewer account sees it too — publish only on his word. The tester fetch still asks `videosOnly`, so a home without a film would not reach the card yet; the home page (landscape hero, community block, all photos by hand) is not built.
+
 ## 2026-12-02 08:23 UTC — phase536: seventh production OTA
 
 **Objective**: owner: 「ota go」.
@@ -34,7 +47,7 @@ rotation, not on the way in.
 **Objective**: owner: 「做点一下圆点就自动放大到那」 — explicit exception to the 2026-09-13 rule that a tap never re-frames the map, for the phase531/534 count marks only.
 **Actions**: `lib/search/map-places.ts` — clusters carry their members' span; `clusterAt` (nearest mark within 44 pt) and `zoomRegionFor` (fit the members ×1.6, at least 3× closer than now, never closer than Δ 0.2 so a lone place lands among the community dots; keeps aspect); tests. `search.tsx` — `zoomToPlace` runs first in `claimTap` (so the gesture tap, map press and every other wire reach it) and in the county polygons' `onPress` (a tap on a mark in the metro band zooms instead of opening the county pill); an 800 ms window keeps several wires to one flight; `setRegion(target)` as `flyTo` does.
 **Verification**: mobile tsc 0, vitest 1135, biome clean. Not seen on a device.
-## 2026-12-02 08:40 UTC — phase535: design page v2 — the home card's photos drift up as one strip, a touch takes over
+## 2026-12-02 08:20 UTC — phase535: design page v2 — the home card's photos drift up as one strip, a touch takes over
 
 **Objective**: owner on `/demos/home-photos-v1` (phase532): 「我想要连贯一些不要两张两张 就匀速滑动 直至手动控制 explore里完全手动」. He had floated three modes (all manual / auto + scrub / all auto) with a button for the buyer; I advised one behaviour instead of a mode switch, and this is that behaviour as he restated it.
 **Actions**: `apps/web/public/demos/home-photos-v2/index.html` (photos reused from v1's folder). Feed home card: every photo, whole (3:2), stacked into one strip that drifts up at a constant 50 px/s (≈ one photo every 5 s) and wraps to the first without a stop; any touch, drag or wheel stops it for good on that card and the strip follows the finger; a thin progress line on the right and "n / 6". A "自动 / 手动" label shows the state for the demo only. Mute disc removed (a photo card has no sound). Home page: everything by hand — landscape hero swiped sideways, "Living in <community>" plays on tap, all photos whole in a column.

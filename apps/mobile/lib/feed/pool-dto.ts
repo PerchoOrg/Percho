@@ -23,6 +23,7 @@ import type {
 	CommunitySignalV3,
 	DoorPhoto,
 	ListingCardV3,
+	ListingPhoto,
 	NeighborhoodScores,
 	ScoreDimension,
 	ScoreDimensionKey,
@@ -312,6 +313,26 @@ function scores(v: unknown): NeighborhoodScores | undefined {
 	return { overall: overall === undefined ? null : overall, dims };
 }
 
+/** The home card's photos: entries without a URL are dropped, sizes kept when real. */
+function listingPhotos(v: unknown): ListingPhoto[] {
+	if (!Array.isArray(v)) return [];
+	return v.flatMap((p): ListingPhoto[] => {
+		if (typeof p !== "object" || p === null) return [];
+		const r = p as Record<string, unknown>;
+		const url = str(r.url);
+		if (!url) return [];
+		const w = num(r.w);
+		const h = num(r.h);
+		return [
+			{
+				url,
+				w: w !== undefined && w > 0 ? w : null,
+				h: h !== undefined && h > 0 ? h : null,
+			},
+		];
+	});
+}
+
 export function parseListing(v: unknown): ListingCardV3 | null {
 	const raw = rec(v);
 	if (!raw) return null;
@@ -345,6 +366,7 @@ export function parseListing(v: unknown): ListingCardV3 | null {
 	const d = dims(raw.dims);
 	// >1 guard repeated client-side: a stale/hand-rolled server must not be able
 	// to make the pill read "1 Photos".
+	const photos = listingPhotos(raw.photos);
 	const pc = num(raw.photoCount);
 	const photoCount = pc !== undefined && pc > 1 ? Math.floor(pc) : undefined;
 	return {
@@ -396,6 +418,8 @@ export function parseListing(v: unknown): ListingCardV3 | null {
 		...(str(raw.listOfficeName)
 			? { listOfficeName: str(raw.listOfficeName) as string }
 			: {}),
+		...(photos.length > 1 ? { photos } : {}),
+		...(str(raw.musicUrl) ? { musicUrl: str(raw.musicUrl) as string } : {}),
 		// The server flags the gate variant; the client engine re-applies its own
 		// gate on top, so these are carried through verbatim rather than inferred.
 		...(raw.tease === true ? { tease: true as const } : {}),

@@ -83,6 +83,12 @@ export type BrowseCard = {
    */
   photoCount?: number;
   /**
+   * Every photo in the listing's own order, with its size, whatever the media
+   * kind — the phone's home card shows them whole, one under another
+   * (phase537). Unlike `photos`, set for video-led listings too.
+   */
+  gallery?: GalleryPhoto[];
+  /**
    * Optional richer hero pool — when set, the 'hero' source cycles through
    * these videos (horizontal swipe / repeat-tap Hero source on the rail).
    * Used by `/v/[agent]/[listing]` to expose multi-walkthrough listings;
@@ -241,4 +247,12 @@ export function pickVideo(card: BrowseCard, source: Source, cycleIdx: number): B
     line1: card.listing.address,
     line2: `${card.listing.city}, ${card.listing.state}`,
   };
+}
+
+/** One listing photo as the phone's home card draws it: whole, at its own shape. */
+export interface GalleryPhoto {
+  url: string;
+  /** Pixels; null when the import did not record them. */
+  w: number | null;
+  h: number | null;
 }

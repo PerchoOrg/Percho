@@ -112,6 +112,8 @@ type ListingPhotoRow = {
   enhanced_path: string | null;
   enhanced_status: string | null;
   sort_order: number;
+  width: number | null;
+  height: number | null;
 };
 
 type CommunityVideoRow = {
@@ -180,7 +182,7 @@ async function assembleCards(
     // client revisions that throw.
     supabase
       .from('listing_photos')
-      .select('listing_id, storage_path, enhanced_path, enhanced_status, sort_order')
+      .select('listing_id, storage_path, enhanced_path, enhanced_status, sort_order, width, height')
       .in('listing_id', listingIds)
       .eq('status', 'ready')
       .order('sort_order', { ascending: true })
@@ -409,6 +411,15 @@ async function assembleCards(
       // the redline's hero pill shows "N Photos" on every listing card.
       ...(photosByListing.has(l.id)
         ? { photoCount: (photosByListing.get(l.id) as ListingPhotoRow[]).length }
+        : {}),
+      ...(photosByListing.has(l.id)
+        ? {
+            gallery: (photosByListing.get(l.id) as ListingPhotoRow[]).map((p) => ({
+              url: photoPublicUrl(preferredPhotoPath(p)),
+              w: p.width,
+              h: p.height,
+            })),
+          }
         : {}),
       // grid thumbnail honours the agent's
       // explicit `cover_url`. Grid consumers prefer this over the
