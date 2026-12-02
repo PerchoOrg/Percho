@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 06:50 UTC — phase525: Twin Lakes without the sales house; one copy of each site photo
+
+**Objective**: owner: 「twin lakes 不应该出现一个单独的房子 并且三次 fix it」 — the batch film of `twin-lakes-2` (Hoschton, assembly `941800de`, phase522 batch) played the builder's sales house (a single home with balloons) as shots 2–4.
+**Cause**: (1) the tagger called the sales house "Information Center" / "sales office" with `primary_category: storefront`, `residential_scope: none`, so the single-home rule never saw it; (2) twinlakesgeorgia.com is WordPress and links each upload at up to five sizes (`-900x600`, `-768x512`, `-sm`, `-1024x682`, original) across pages and upload folders — different bytes, so the content-hash dedupe kept them all: 89 site photos were 38 pictures, and three copies of the sales house were 'approved'.
+**Actions**:
+- `ingest-page-photos.ts`: `variantKey` (file name with WordPress `-WxH`, `-sm/-scaled/…` and the known `_920`-style widths taken off) and `sameImage` (same key + aspect within 3%); `ingestPagePhotos` takes the page's images largest first and skips another size of any site photo the community already holds (`communityKnownPhotos`, which replaces `communityContentHashes`). Tests added.
+- `vision-tagger.ts` prompt: a model home or sales office / information center that is itself a house is `single_home`.
+- Data, `twin-lakes-2` only: 51 smaller copies → `rejected` ("another size of a photo already ingested"); the kept 2048px pool aerial inherited its 1536px copy's 'approved'. The sales house's kept copy (1400px) was already rejected, so the house is out entirely.
+- `pnpm tour twin-lakes-2 --steps plan,generate,assemble --run 1a7b364e…`: 5 new clips, Seedance reused; assembly `b3ee265e` (CF `cd29edb8…`, 68.5 s, 23 shots) — `/api/mobile/community/twin-lakes-2` and `/watch/c/twin-lakes-2` serve it.
+**Verification**: vitest `lib/poi` 98 passed, web typecheck 0, biome clean on the touched files; frames of the first 30 s: entrance ×2, Cresswind sign, Club Cresswind lawn, depot, pool aerial, playground, lakes, town aerial, Hoschton Park — no house.
+**Decisions**: the prompt, not a keyword rule in `isEditorialReject`: "sales office" also describes Great Sky's Community House and Sterling on the Lake's sales center, which are community buildings, not one home. The tagger fix applies to newly tagged photos only.
+**Open**: other phase522 batch communities on WordPress builder sites likely carry the same size copies (only Twin Lakes cleaned); shot 4 chips "Twin Lakes Clubhouse" over the Hoschton train depot (a site photo filed under the Clubhouse page).
+
 ## 2026-12-02 06:45 UTC — phase524: faster community batch; CPU-only render workers
 
 **Objective**: owner 2026-12-02, watching the 30-community batch (phase522) run at ~17 min a community: 「每一个都有提升的空间吧 抓照片 打tag 拼接 渲染」.
