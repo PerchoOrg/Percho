@@ -6,6 +6,7 @@
  */
 
 import { RELIGIOUS_PHOTO_DROP_REASON, isReligiousPhoto } from '@/lib/poi/religious-content';
+import { sameImage, variantKey } from '@/lib/poi/same-image';
 import {
   AMENITY_LABEL,
   type Amenity,
@@ -251,6 +252,65 @@ export function homesLast<T extends { photo_id: string; sort_order?: number }>(
 /** Shared: build the final shot list for a set of POIs. Photos step computes
  *  and persists this; assemble consumes it. Clips per POI vary by kind of
  *  place — see CLIPS_BY_BUCKET. */
+export const COPY_DROP_REASON = 'another copy of a picture already in the plan';
+
+/**
+ * One row per PICTURE. PURE.
+ *
+ * The table holds the same picture several times — a builder's site at five
+ * WordPress sizes, the same file on two POIs — and each row competed for a slot
+ * on its own, so Twin Lakes played its sales house three times and Millwater
+ * opened on three pictures shown twice each (phase525/527). Cleaning the rows
+ * can't keep up with every new ingest (owner 2026-12-02: 「删除不能从根本上杜绝」),
+ * so the plan keeps one copy of each, whatever the table holds.
+ *
+ * Same bytes (`content_hash`), or a site photo whose file name minus its size
+ * markers and whose shape match (`sameImage`). The copy that speaks for the
+ * picture is the owner's approval if there is one, else the largest — and its
+ * verdict is the picture's: a rejected largest copy keeps its approved
+ * thumbnails out too (Twin Lakes' sales house).
+ */
+export function oneCopyPerPicture<
+  T extends {
+    id: string;
+    status: string | null;
+    reviewed_by: string | null;
+    content_hash: string | null;
+    attribution: unknown;
+    width_px: number | null;
+    height_px: number | null;
+  },
+>(rows: readonly T[]): { kept: T[]; copies: T[] } {
+  const area = (r: T) => (r.width_px ?? 0) * (r.height_px ?? 0);
+  const ownerPick = (r: T) => (r.reviewed_by && r.status === 'approved' ? 1 : 0);
+  const preferred = [...rows].sort((a, b) => ownerPick(b) - ownerPick(a) || area(b) - area(a));
+  const hashes = new Set<string>();
+  const byKey = new Map<string, Array<{ url: string; width: number; height: number }>>();
+  const copyIds = new Set<string>();
+  for (const r of preferred) {
+    if (r.content_hash && hashes.has(r.content_hash)) {
+      copyIds.add(r.id);
+      continue;
+    }
+    const url = (r.attribution as { source_image?: unknown } | null)?.source_image;
+    const img =
+      typeof url === 'string' && r.width_px && r.height_px
+        ? { url, width: r.width_px, height: r.height_px }
+        : null;
+    const key = img ? variantKey(img.url) : null;
+    if (img && key && (byKey.get(key) ?? []).some((k) => sameImage(k, img))) {
+      copyIds.add(r.id);
+      continue;
+    }
+    if (r.content_hash) hashes.add(r.content_hash);
+    if (img && key) byKey.set(key, [...(byKey.get(key) ?? []), img]);
+  }
+  return {
+    kept: rows.filter((r) => !copyIds.has(r.id)),
+    copies: rows.filter((r) => copyIds.has(r.id)),
+  };
+}
+
 export async function computeFinalShots(
   sb: TourDb,
   poiIds: string[],
@@ -265,7 +325,7 @@ export async function computeFinalShots(
   const { data: photosRaw } = (await sb
     .from('poi_photos')
     .select(
-      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version',
+      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution',
     )
     .in('poi_id', poiIds)
     .order('created_at', { ascending: false, nullsFirst: false })) as {
@@ -286,6 +346,8 @@ export async function computeFinalShots(
       height_px: number | null;
       curator_tags: Record<string, unknown> | null;
       curator_version: number | null;
+      content_hash: string | null;
+      attribution: unknown;
     }> | null;
   };
 
@@ -344,7 +406,11 @@ export async function computeFinalShots(
   /** photo id → the POI it hangs from, for the amenity photos only. */
   const photoPoi = new Map<string, string>();
   const byPoi = new Map<string, NonNullable<typeof photosRaw>>();
-  for (const p of photosRaw ?? []) {
+  const { kept, copies } = oneCopyPerPicture(photosRaw ?? []);
+  for (const p of copies) {
+    dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: COPY_DROP_REASON });
+  }
+  for (const p of kept) {
     // Religious subject matter, checked on the PHOTO — first, because it is a
     // policy gate rather than a quality one. The place-level filter cannot see
     // this: Riverwatch Middle School is a school by every Places signal, and it

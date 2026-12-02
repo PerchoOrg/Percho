@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  extractImageUrls,
-  filenameWidth,
-  isFurniture,
-  redirectedAway,
-  sameImage,
-  variantKey,
-} from './ingest-page-photos';
+import { extractImageUrls, isFurniture, redirectedAway } from './ingest-page-photos';
+import { filenameWidth, sameImage, variantKey } from './same-image';
 
 const PAGE = 'https://www.aberdeencommunity.org/photo-album/';
 
@@ -225,24 +219,32 @@ describe('redirectedAway', () => {
 });
 
 describe('variantKey / sameImage', () => {
-  const WP = 'https://twinlakesgeorgia.com/wp-content/uploads';
+  const WP = 'https://twinlakesgeorgia.com/wp-content/uploads/2020/09';
 
-  it("collapses WordPress's sizes of one upload, across folders and formats", () => {
-    // Twin Lakes' sales house, linked from two pages at five sizes (phase524).
-    const key = variantKey(`${WP}/2020/09/twinlakes-001.png`);
-    expect(key).toBe('twinlakes-001');
-    expect(variantKey(`${WP}/2020/09/twinlakes-001-900x600.png`)).toBe(key);
-    expect(variantKey(`${WP}/2021/07/twinlakes-001-sm.jpg`)).toBe(key);
-    expect(variantKey(`${WP}/2020/09/TwinLakes-001-768x512.png?ver=2`)).toBe(key);
+  it("collapses WordPress's sizes of one upload, whatever the format", () => {
+    // Twin Lakes' sales house (phase525).
+    const key = variantKey(`${WP}/twinlakes-001.png`);
+    expect(key).toBe('twinlakesgeorgia.com/wp-content/uploads/2020/09/twinlakes-001');
+    expect(variantKey(`${WP}/twinlakes-001-900x600.png`)).toBe(key);
+    expect(variantKey(`${WP}/twinlakes-001-sm.jpg`)).toBe(key);
+    expect(variantKey(`${WP}/TwinLakes-001-768x512.png?ver=2`)).toBe(key);
     expect(variantKey('https://x.com/Pool_7_1920.jpg')).toBe(
       variantKey('https://x.com/Pool_7_920.jpg'),
     );
   });
 
-  it('keeps different pictures apart', () => {
+  it('keeps different pictures apart, including one name in different folders', () => {
     expect(variantKey(`${WP}/twinlakes-001.png`)).not.toBe(variantKey(`${WP}/twinlakes-002.png`));
     expect(variantKey('https://x.com/IMG_1080.jpg')).not.toBe(
       variantKey('https://x.com/IMG_1024.jpg'),
+    );
+    // The Providence Group and Toll Brothers reuse one file name (phase529).
+    const pg = 'https://media.theprovidencegroup.com/259/2026';
+    expect(variantKey(`${pg}/11/23/83dcefb7.jpeg?width=1024`)).not.toBe(
+      variantKey(`${pg}/6/18/83dcefb7.jpeg?width=1024`),
+    );
+    expect(variantKey('https://t.com/model/XTpqcZH7jhM/image')).not.toBe(
+      variantKey('https://t.com/model/vhVzqXzxPFv/image'),
     );
   });
 

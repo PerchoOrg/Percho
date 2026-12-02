@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:20 UTC — phase529: the plan plays one copy of each picture; same-picture rule keeps the folder
+
+**Objective**: owner, on cleaning up the size copies in the table: 「删除不能从根本上杜绝 如何才能在编排的时候确保没有重复？」. Great Sky's Community House stays (「不删」).
+**Actions**:
+- `lib/poi/same-image.ts` (new, pure): `filenameWidth` (moved from ingest-page-photos), `variantKey`, `sameImage` — shared by the site ingest and the shot list.
+- `computeFinalShots` (shots.ts): `oneCopyPerPicture` runs on the candidates before any grouping — same `content_hash`, or the same picture at another size (`sameImage`) → one row. The copy kept is the owner's approval, else the largest, and its verdict is the picture's (a rejected largest copy keeps its approved thumbnails out — Twin Lakes' sales house). The others go to `dropped` as "another copy of a picture already in the plan". Rows are no longer cleaned up; the plan ignores the copies.
+- `variantKey` now keeps the folder. On the file name alone (phase525) it called different photos one: The Providence Group names uploads `83dcefb7.jpeg` in dated folders (Millcroft, Waterside), Toll Brothers' tours are all `model/<id>/image` (Northbrooke). That rule was live in the site ingest since phase525's merge (06:50 UTC); no ingest ran in between (`/tmp/tour-batch` logs end 06:48 UTC), so no photo was lost.
+**Verification**: vitest `lib/poi` 459 passed (new `one-copy-per-picture.test.ts`), web typecheck 0, biome clean on the new files. Over the 57 filmed communities' 10,310 candidate photos the plan now drops 279 copies — Great Sky 48, Martin's Landing 39, Northbrooke 78 (Toll's `_920`/`_1920`), River Club 12, Bellmoore 5, Apremont 3 (identical bytes); none across folders.
+**Open**: a picture re-uploaded under another folder or name, or the same photo posted to Google by two people, is not caught — neither the URL nor the bytes match. Catching those needs a picture fingerprint (perceptual hash) stored per photo: a new column, filled by the tagger (which already downloads each photo) and once for the ~10k existing photos — asked the owner. No live film was re-planned for this change.
+
 ## 2026-12-02 07:15 UTC — phase528: county names and outlines leave the map when zoomed far out
 
 **Objective**: Owner (screenshot, continent zoom): 「缩小了以后地图黑黢黢的 都是亚特兰大county的名字 不好看」 — ~20 county names stacked into one black knot over Atlanta.
