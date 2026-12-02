@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- Agents: a video opened from a Spotlight's photos and videos now fills the screen and plays, instead of showing as a thin strip
 - A home from FMLS that is under contract or pending now says so on its card and its page ("Under contract" / "Pending"), beside its FMLS number
 - Homes from FMLS now check back with FMLS four times a day: a price change shows up on its own, a home that sells or comes off the market is taken down, and the "Updated from FMLS" date on each home is the date of the last check
 - The website now points to the iPhone app: a "Get the iPhone app" link on the front page, and on an iPhone Safari shows an "Open / Get" bar for Percho at the top of every page

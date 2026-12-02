@@ -14,10 +14,16 @@ export function SpotlightPlayer({
 	url,
 	poster,
 	height,
+	width,
+	fit = "cover",
 }: {
 	url: string;
 	poster: string;
 	height: number;
+	/** Set where the parent does not stretch it — alone it is only as wide as its play button. */
+	width?: number;
+	/** "contain" shows the whole frame, for material of any shape. */
+	fit?: "cover" | "contain";
 }) {
 	const [playing, setPlaying] = useState(false);
 	const [started, setStarted] = useState(false);
@@ -55,7 +61,7 @@ export function SpotlightPlayer({
 	return (
 		<Pressable
 			onPress={toggle}
-			style={[styles.box, { height }]}
+			style={[styles.box, { height, width }]}
 			accessibilityRole="button"
 			accessibilityLabel={
 				playing ? "Pause the spotlight" : "Play the spotlight"
@@ -64,11 +70,15 @@ export function SpotlightPlayer({
 			<VideoView
 				player={player}
 				style={StyleSheet.absoluteFill}
-				contentFit="cover"
+				contentFit={fit}
 				nativeControls={false}
 			/>
 			{started ? null : (
-				<Image source={{ uri: poster }} style={StyleSheet.absoluteFill} />
+				<Image
+					source={{ uri: poster }}
+					style={StyleSheet.absoluteFill}
+					resizeMode={fit}
+				/>
 			)}
 			{playing ? null : (
 				<View style={styles.play}>
