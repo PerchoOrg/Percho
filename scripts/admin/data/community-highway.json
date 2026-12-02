@@ -16,6 +16,11 @@
       "minutes": 11.5,
       "miles": 5.5
     },
+    "arden-on-lanier": {
+      "road": "GA-400",
+      "minutes": 6.9,
+      "miles": 3.9
+    },
     "ashley-crossing": {
       "road": "GA-400",
       "minutes": 9,
@@ -26,10 +31,30 @@
       "minutes": 17,
       "miles": 8.2
     },
+    "berkeley-mill-cumming": {
+      "road": "GA-400",
+      "minutes": 6.1,
+      "miles": 2.2
+    },
+    "bridgetowne": {
+      "road": "GA-400",
+      "minutes": 3.2,
+      "miles": 1
+    },
     "cardinal-lake": {
       "road": "I-85",
       "minutes": 8.2,
       "miles": 3.5
+    },
+    "chattahoochee-river-club-phase-3a2": {
+      "road": "GA-400",
+      "minutes": 12.5,
+      "miles": 5.7
+    },
+    "echelon": {
+      "road": "GA-400",
+      "minutes": 20.4,
+      "miles": 9.5
     },
     "edinburgh": {
       "road": "I-85",
@@ -40,6 +65,11 @@
       "road": "GA-400",
       "minutes": 13.4,
       "miles": 7.3
+    },
+    "halcyon-garden-homes": {
+      "road": "GA-400",
+      "minutes": 2.5,
+      "miles": 0.9
     },
     "harlow-east": {
       "road": "GA-400",
@@ -55,6 +85,26 @@
       "road": "I-85",
       "minutes": 6.3,
       "miles": 2
+    },
+    "hemingway-farm": {
+      "road": "GA-400",
+      "minutes": 2.1,
+      "miles": 0.6
+    },
+    "hillshire-commons": {
+      "road": "GA-400",
+      "minutes": 15.1,
+      "miles": 7.3
+    },
+    "iveybrooke-townhomes": {
+      "road": "GA-400",
+      "minutes": 3.4,
+      "miles": 0.9
+    },
+    "james-creek-2": {
+      "road": "GA-400",
+      "minutes": 8.7,
+      "miles": 4.6
     },
     "laurel-springs-2": {
       "road": "GA-400",
@@ -76,10 +126,25 @@
       "minutes": 12,
       "miles": 6
     },
+    "overlook-at-peachtree-corners": {
+      "road": "I-285",
+      "minutes": 9.4,
+      "miles": 5.5
+    },
+    "palisades-at-sawnee-village": {
+      "road": "GA-400",
+      "minutes": 4,
+      "miles": 2.2
+    },
     "river-club-gwinnett": {
       "road": "I-85",
       "minutes": 12.7,
       "miles": 5.4
+    },
+    "rivermoore-park": {
+      "road": "I-85",
+      "minutes": 9.9,
+      "miles": 4.7
     },
     "sawnee-village": {
       "road": "GA-400",
@@ -106,10 +171,20 @@
       "minutes": 10.7,
       "miles": 6
     },
+    "vickery-land-company-phase-4a-5a": {
+      "road": "GA-400",
+      "minutes": 11.5,
+      "miles": 5.3
+    },
     "wards-crossing": {
       "road": "GA-400",
       "minutes": 10.7,
       "miles": 5.9
+    },
+    "waterhaven": {
+      "road": "GA-400",
+      "minutes": 3.1,
+      "miles": 1.6
     },
     "waterside-norcross": {
       "road": "I-285",
@@ -140,6 +215,81 @@
       "road": "GA-400",
       "minutes": 2.8,
       "miles": 0.9
+    },
+    "beacon-at-old-peachtree": {
+      "road": "I-85",
+      "minutes": 4.7,
+      "miles": 2.6
+    },
+    "del-webb-at-chateau-elan": {
+      "road": "I-85",
+      "minutes": 10.4,
+      "miles": 5
+    },
+    "governors-preserve": {
+      "road": "I-575",
+      "minutes": 13.3,
+      "miles": 6.1
+    },
+    "great-sky": {
+      "road": "I-575",
+      "minutes": 11.6,
+      "miles": 4.2
+    },
+    "heritage-at-roswell": {
+      "road": "GA-400",
+      "minutes": 10,
+      "miles": 5.3
+    },
+    "martin-s-landing-2": {
+      "road": "GA-400",
+      "minutes": 5.4,
+      "miles": 2.4
+    },
+    "martin-springs": {
+      "road": "GA-316",
+      "minutes": 5.4,
+      "miles": 2.7
+    },
+    "millwater-crossing-at-hamilton-mill": {
+      "road": "I-85",
+      "minutes": 5.8,
+      "miles": 2.4
+    },
+    "reunion-country-club": {
+      "road": "I-985",
+      "minutes": 10.9,
+      "miles": 5.8
+    },
+    "river-green": {
+      "road": "I-575",
+      "minutes": 7.1,
+      "miles": 3.6
+    },
+    "sterling-on-the-lake": {
+      "road": "I-985",
+      "minutes": 7.4,
+      "miles": 3.3
+    },
+    "twin-lakes-2": {
+      "road": "I-85",
+      "minutes": 9.4,
+      "miles": 4.2
+    },
+    "water-oak-estates": {
+      "road": "GA-316",
+      "minutes": 6.6,
+      "miles": 2.7
+    },
+    "woodlands-at-chateau-elan": {
+      "road": "I-85",
+      "minutes": 8.1,
+      "miles": 3.8
+    },
+    "woodmont": {
+      "road": "I-575",
+      "minutes": 19.3,
+      "miles": 9.8
     }
   }
 }

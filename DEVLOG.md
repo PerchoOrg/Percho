@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 06:55 UTC — phase526: the 30 batch-filmed communities get their card data and full Resources links
+
+**Objective**: owner: 「新加的很多community包括rivermoore resource link 都只有一个，为什么？explore 页面好好检查下还缺了什么」.
+**Cause**: (1) the first `tour:batch` run (`/tmp/tour-batch`: rivermoore-park, vickery-land-company-phase-4a-5a, waterhaven, palisades-at-sawnee-village, james-creek-2, chattahoochee-river-club-phase-3a2, hemingway-farm, iveybrooke-townhomes, overlook-at-peachtree-corners, halcyon-garden-homes, bridgetowne, berkeley-mill-cumming, hillshire-commons, arden-on-lanier, echelon) never reached its card-data step (no `_card-data.log`), so the 15 pages kept the 2026-11-16 profile: one ungrouped Nextdoor link, no Safety, no estimate, no highway, stale school ranks. (2) The second batch (Hoschton, Braselton, Canton, Lawrenceville, Dacula, Flowery Branch, Roswell) ran the step, but `local-links.ts` only knew three counties and eight cities, so those pages had 11–15 links: no Redfin/Trulia/Homes.com, no city site, and in Cherokee/Hall/Jackson no county site, property records or school district. (3) wards-crossing, white-columns, cardinal-lake had never had `community:safety`.
+**Actions**:
+- `local-links.ts`: counties Cherokee, Hall, Jackson; city sites and Redfin ids for the seven cities. Each URL answered 200 except cantonga.gov and cherokeek12.net (403 to a script; confirmed official by search); Redfin ids read off Redfin's indexed city pages.
+- `community:values` (one slug at a time — Gwinnett's 403 aborts a multi-slug run), `:highway`, `:safety` for batch 1 + the three; batch 2's highway/safety entries copied unchanged from the batch session's uncommitted data files. `community:profile --apply` over all 57 filmed communities (25 changed).
+**Result**: every filmed community has Safety and highway minutes; links 18–19 (Iveybrooke 14, Echelon 16 — no Nextdoor/website). Own estimate still missing for 24 of the 57: Gwinnett's parcel service 403 (Rivermoore, Overlook, River Club, Waterside, Millcroft, Lawrenceville/Dacula/Braselton ones), no parcel source for Cherokee/Hall/Jackson, no homes on record in new-build boundaries (Waterhaven, Iveybrooke, Halcyon), too few lots (Hillshire, Chattahoochee River Club). Their card reads "<city> homes" (Zillow city value).
+**Issues**: the batch session re-ran `community:profile` from its worktree right after this apply and put batch 2 back to 12 links; messaged it. Re-apply from main after merge.
+**Next steps**: the card price for the 24 (asking price per the owner's rule, or FMLS sold — licence question); fix `run-community-batch.ts` so a failing `community:values` is visible and the step runs even when the summary ends early.
+
 ## 2026-12-02 06:50 UTC — phase525: Twin Lakes without the sales house; one copy of each site photo
 
 **Objective**: owner: 「twin lakes 不应该出现一个单独的房子 并且三次 fix it」 — the batch film of `twin-lakes-2` (Hoschton, assembly `941800de`, phase522 batch) played the builder's sales house (a single home with balloons) as shots 2–4.

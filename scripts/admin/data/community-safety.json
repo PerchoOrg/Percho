@@ -46,6 +46,21 @@
         "sfha": false
       }
     },
+    "arden-on-lanier": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 4.3
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #5",
+        "miles": 2.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "ashley-crossing": {
       "hospital": {
         "name": "WellStar North Fulton Hospital",
@@ -69,6 +84,81 @@
       "fire": {
         "name": "Fire Station #62",
         "miles": 1.5
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "berkeley-mill-cumming": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 4.2
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #5",
+        "miles": 1.6
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "bridgetowne": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 6.4
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #12",
+        "miles": 0.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "cardinal-lake": {
+      "hospital": {
+        "name": "Northside Hospital Duluth",
+        "miles": 2.4
+      },
+      "fire": {
+        "name": "Gwinnett Fire Station 07",
+        "miles": 1.8
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "chattahoochee-river-club-phase-3a2": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 3.3
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #15",
+        "miles": 1.6
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "echelon": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 8.9
+      },
+      "fire": {
+        "name": "Cherokee County Fire Station #25 - Holbrook Campground",
+        "miles": 1.8
       },
       "flood": {
         "zone": "X",
@@ -121,6 +211,21 @@
         "sfha": false
       }
     },
+    "halcyon-garden-homes": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 3.8
+      },
+      "fire": {
+        "name": "Alpharetta Fire Station 82",
+        "miles": 1.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "harlow-east": {
       "hospital": {
         "name": "WellStar North Fulton Hospital",
@@ -159,6 +264,66 @@
       "fire": {
         "name": "Gwinnett County Station 18 Fire Station",
         "miles": 2.9
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "hemingway-farm": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 8.2
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #12",
+        "miles": 1.5
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "hillshire-commons": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 6.6
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #13",
+        "miles": 2
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "iveybrooke-townhomes": {
+      "hospital": {
+        "name": "WellStar North Fulton Hospital",
+        "miles": 1.5
+      },
+      "fire": {
+        "name": "Alpharetta Fire Station 83",
+        "miles": 0.6
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "james-creek-2": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 3.5
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #10",
+        "miles": 1.9
       },
       "flood": {
         "zone": "X",
@@ -226,6 +391,36 @@
         "sfha": false
       }
     },
+    "overlook-at-peachtree-corners": {
+      "hospital": {
+        "name": "Northside Hospital Duluth",
+        "miles": 4.4
+      },
+      "fire": {
+        "name": "Gwinnett County Station 4",
+        "miles": 0.5
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "palisades-at-sawnee-village": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 2.8
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #1",
+        "miles": 1.9
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "river-club-gwinnett": {
       "hospital": {
         "name": "Emory Johns Creek Hospital",
@@ -234,6 +429,21 @@
       "fire": {
         "name": "Gwinnett County Station 13 Fire Station",
         "miles": 1.9
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "rivermoore-park": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 4.3
+      },
+      "fire": {
+        "name": "Gwinnett County Station 13 Fire Station",
+        "miles": 1.8
       },
       "flood": {
         "zone": "X",
@@ -316,6 +526,51 @@
         "sfha": false
       }
     },
+    "vickery-land-company-phase-4a-5a": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 4.8
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #11",
+        "miles": 1.5
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "wards-crossing": {
+      "hospital": {
+        "name": "Northside Hospital Duluth",
+        "miles": 2.7
+      },
+      "fire": {
+        "name": "Fire Station #61",
+        "miles": 0.6
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "waterhaven": {
+      "hospital": {
+        "name": "Northside Hospital Forsyth",
+        "miles": 2
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #1",
+        "miles": 1.6
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "waterside-norcross": {
       "hospital": {
         "name": "Northside Hospital Duluth",
@@ -339,6 +594,21 @@
       "fire": {
         "name": "Alpharetta Fire Station 83",
         "miles": 0.3
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "white-columns": {
+      "hospital": {
+        "name": "WellStar North Fulton Hospital",
+        "miles": 6
+      },
+      "fire": {
+        "name": "Milton Fire Station 43 & Fire Administration",
+        "miles": 1.4
       },
       "flood": {
         "zone": "X",
@@ -384,6 +654,231 @@
       "fire": {
         "name": "Alpharetta Fire Station 82",
         "miles": 0.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "beacon-at-old-peachtree": {
+      "hospital": {
+        "name": "Northside Hospital Gwinnett",
+        "miles": 5.6
+      },
+      "fire": {
+        "name": "Gwinnett County Fire Station 31",
+        "miles": 3.9
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "del-webb-at-chateau-elan": {
+      "hospital": {
+        "name": "Northeast Georgia Medical Center Braselton",
+        "miles": 1.3
+      },
+      "fire": {
+        "name": "Hall County Fire Station 14",
+        "miles": 1.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "governors-preserve": {
+      "hospital": {
+        "name": "Northside Hospital Cherokee",
+        "miles": 4.1
+      },
+      "fire": {
+        "name": "Cherokee County Fire Station #5 - Circle 5",
+        "miles": 3.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "great-sky": {
+      "hospital": {
+        "name": "Northside Hospital Cherokee",
+        "miles": 3.9
+      },
+      "fire": {
+        "name": "Cherokee County Station 16 Canton Fire Station",
+        "miles": 3
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "heritage-at-roswell": {
+      "hospital": {
+        "name": "WellStar North Fulton Hospital",
+        "miles": 4.1
+      },
+      "fire": {
+        "name": "Roswell Fire Station 3",
+        "miles": 1.1
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "martin-s-landing-2": {
+      "hospital": {
+        "name": "WellStar North Fulton Hospital",
+        "miles": 3.9
+      },
+      "fire": {
+        "name": "Sandy Springs Fire Station #1",
+        "miles": 2.9
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "martin-springs": {
+      "hospital": {
+        "name": "Northside Hospital Gwinnett",
+        "miles": 3.8
+      },
+      "fire": {
+        "name": "Gwinnett County Fire Station 15",
+        "miles": 2.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "millwater-crossing-at-hamilton-mill": {
+      "hospital": {
+        "name": "Northeast Georgia Medical Center Braselton",
+        "miles": 6
+      },
+      "fire": {
+        "name": "Gwinnett County Station 18 Fire Station",
+        "miles": 1.1
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "reunion-country-club": {
+      "hospital": {
+        "name": "Northeast Georgia Medical Center Braselton",
+        "miles": 1.7
+      },
+      "fire": {
+        "name": "Hall County Fire Station 14",
+        "miles": 0.5
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "river-green": {
+      "hospital": {
+        "name": "Northside Hospital Cherokee",
+        "miles": 3.9
+      },
+      "fire": {
+        "name": "Cherokee County FIre & Emergency Services Station 11",
+        "miles": 1.8
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "sterling-on-the-lake": {
+      "hospital": {
+        "name": "Northeast Georgia Medical Center Braselton",
+        "miles": 4.3
+      },
+      "fire": {
+        "name": "Hall County Fire Station 14",
+        "miles": 2.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "twin-lakes-2": {
+      "hospital": {
+        "name": "Northeast Georgia Medical Center Barrow",
+        "miles": 5.4
+      },
+      "fire": {
+        "name": "West Jackson Fire Station 1",
+        "miles": 2
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "water-oak-estates": {
+      "hospital": {
+        "name": "Northside Hospital Gwinnett",
+        "miles": 5.8
+      },
+      "fire": {
+        "name": "Gwinnett County Station 16 Fire Station",
+        "miles": 3.1
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "woodlands-at-chateau-elan": {
+      "hospital": {
+        "name": "Northeast Georgia Medical Center Braselton",
+        "miles": 0.9
+      },
+      "fire": {
+        "name": "Hall County Fire Station 14",
+        "miles": 2.2
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "woodmont": {
+      "hospital": {
+        "name": "Northside Hospital Cherokee",
+        "miles": 6.7
+      },
+      "fire": {
+        "name": "Cherokee County Fire Station #5 - Circle 5",
+        "miles": 1.9
       },
       "flood": {
         "zone": "X",
