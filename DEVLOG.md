@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:10 UTC — phase567: past the last new film, every film comes round once before any twice
+
+**Objective**: Owner on the phone: 「feed swipe的时候有很多重复的卡 比如city fix it」.
+**Actions**: `apps/mobile/lib/feed/generate-feed.ts` — `loopedFallback` hands back the card of each kind dealt longest ago (`FillContext.lastDealt`, built from the order of `seenIds` plus the composition's own cards) instead of walking a per-kind cursor (`slotOrdinal`, `anyItem`, `rotate0` removed); new `loopMixFor`: the films deck loops on a table with one city slot per `communities / cities` community slots, read at the card's own position, and communities are not held to the short table's run limit there. `apps/mobile/state/feed-session.ts` — `recordSwipe` / `recordView` move a card shown again to the end of `seenIds` (`seenLast`), so the order is oldest-shown first across runs of the app. Tests in `generate-feed.test.ts` (2) and `feed-session.test.ts` (1); a stale comment in `ratios.ts`.
+**Decisions**: Reproduced before touching anything, by composing 14 pages from production's pool (`/api/mobile/feed?videosOnly=1&listings=0`: 8 city films, 56 community films). The first 71 cards are all new. After that the loop kept `CITY_FILM_MIX`'s one city in four, so each city returned every 32 cards and each community every 75 — and the owner, whose phone has seen every film (`seenIds` is persisted and never cleared), was in that loop from card 0: a city he had seen every fourth card. The seam was worse: the cursor counted slots the fresh deal had not followed, and James Creek came back 3 cards after it was first shown. After: fresh run's closest repeat is 58 cards; a buyer who has seen everything gets every film exactly 64 apart, a city every eighth card. Not done: hiding seen films for good — with 64 films the deck would end, and the loop is the owner's own rule (2026-08-23).
+**Issues**: None. `pnpm typecheck` clean, biome clean on the touched files, `pnpm test` 1165/1165; the new loop test fails on the old code.
+**Resolution**: On main; not seen on a device by me. JS only — reaches build 25 with an OTA, on the owner's word.
+**Learnings**: `seenIds` was first-seen order, so every run of the app for a buyer past the pool's end began on the same cards; a loop needs last-shown order, not a set.
+**Next steps**: The real cure for repeats is more films; the loop only spaces them. The listings mix (`STAGE_MIX`) loops on its own table as before, now also oldest-first.
+
 ## 2026-12-02 19:05 UTC — phase566.1: the eighteenth production OTA
 
 **Objective**: Owner: 「ota」 — phase566 (a home's first photos fetched before its deck opens) to store build 25.

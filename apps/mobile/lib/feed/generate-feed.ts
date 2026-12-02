@@ -148,36 +148,6 @@ function firstUnseen<T>(
 	return null;
 }
 
-/** Same rotation, but ignores `seen` — the loop-with-badge path. */
-function anyItem<T>(items: readonly T[], rotate: number): T | null {
-	if (items.length === 0) return null;
-	return items[rotate % items.length] ?? null;
-}
-
-/**
- * How many slots of `fill` the mix schedules before `rotate` — the per-kind
- * ordinal of a slot position. `loopedFallback` indexes each kind's list by
- * this rather than by the shared `rotate`: the community slots sit 5 apart in
- * the 9-slot table, so with 5 communities in the pool `rotate % 5` handed both
- * slots of a cycle the SAME row (owner 2026-09-08: the deck repeated one
- * community back-to-back and Windward surfaced ~37 cards deep). The ordinal
- * advances by exactly one per slot of the kind, so each list is a strict
- * round-robin whatever its length — no coprimality condition on the table.
- */
-function slotOrdinal(
-	mix: readonly Slot[],
-	rotate: number,
-	fill: Slot["fill"],
-): number {
-	if (mix.length === 0) return 0;
-	const perCycle = mix.filter((s) => s.fill === fill).length;
-	let partial = 0;
-	for (let i = 0; i < rotate % mix.length; i++) {
-		if (mix[i]?.fill === fill) partial += 1;
-	}
-	return Math.floor(rotate / mix.length) * perCycle + partial;
-}
-
 /**
  * Soft geo ordering: a turned-down unit sinks but is never removed. A city
  * with a film is scored as its communities are (`place-score.ts`); stable sort
@@ -343,8 +313,12 @@ interface FillContext {
 	/** The place score's context — the place questions read it too. */
 	score: ScoreContext;
 	loopedIds: string[];
-	/** The rotation this call STARTED at — the looped cursors' cross-page base. */
-	rotate0: number;
+	/**
+	 * When each card was last dealt: its last place in the caller's `seenIds`
+	 * (oldest first, the deck's own ids at the end), then this composition's
+	 * own cards. What the loop reads to hand back the card shown longest ago.
+	 */
+	lastDealt: Map<string, number>;
 }
 
 /** How many plates a door shows at most. The server's `DIM_PICKS`, client-side. */
@@ -645,7 +619,7 @@ export function lightHouseQuestion(
 			knows: false,
 			score,
 			loopedIds: [],
-			rotate0: 0,
+			lastDealt: new Map(),
 		},
 		card,
 	);
@@ -1053,43 +1027,47 @@ function fillSlot(
  * Indexing every kind's list by the same `rotate` aliased when the pool grew to
  * 5 communities: the table's community slots are 5 apart, so `rotate % 5` gave
  * both slots of a cycle the same row — the owner saw one community twice in a
- * row and Windward not at all until ~card 37. Each kind's cursor is now the
- * slot ORDINAL (how many slots of that kind the table scheduled before this
- * rotation, based at the call's `rotate0`) plus how many cards of that kind
- * this composition has already emitted — a strict round-robin over each list,
- * whatever its length, that still threads across pages via `rotate0`.
+ * row and Windward not at all until ~card 37.
+ *
+ * ── 2026-12-02: the card shown longest ago, and cities at their own share ────
+ *
+ * Owner: 「feed swipe的时候有很多重复的卡 比如city」. Two causes. The films deck
+ * gives a city one card in four, which is right while there are cities to
+ * show; looping kept that rate, so with 8 city films among 56 communities a
+ * city came back every 32 cards and a community every 75. And each kind
+ * walked its list by a cursor counted from the mix, which the fresh phase
+ * does not follow (a dry city slot goes to a community) — at the seam a place
+ * could return three cards after it was first shown.
+ *
+ * So: each kind hands back the card dealt longest ago (`lastDealt`), which
+ * needs no cursor; and the films deck loops on a stretched table
+ * (`loopMixFor`) that gives cities their share of the films, so every film
+ * comes round once before any comes round twice.
  */
 function loopedFallback(
 	ctx: FillContext,
 	rotate: number,
+	position: number,
 	mix: readonly Slot[],
 	emitted: readonly FeedCardV3[],
 	limits: ReadonlyMap<string, number>,
 ): FeedCardV3 | null {
 	const permitted = new Set(mix.map((s) => s.fill));
+	const loopMix = loopMixFor(ctx, mix);
+	const stretched = loopMix !== mix;
 
-	// See the 2026-09-08 header note: the cursor is per KIND, not the shared
-	// rotate, so each list is walked one row per emission of that kind.
-	const cursor = (fill: Slot["fill"], kind: FeedCardV3["kind"]): number =>
-		slotOrdinal(mix, ctx.rotate0, fill) +
-		emitted.filter((c) => c.kind === kind).length;
-
-	// The fresh phase entered each list at `firstUnseen`'s rotation, not at the
-	// cursor, so the loop's first pick can land on the very card just shown —
-	// step one past it. With a single-row list the repeat stands: a repeat is
-	// bad, a blank is worse.
-	const nextLooped = <T extends { id: string }>(
+	const stalest = <T>(
 		items: readonly T[],
-		fill: Slot["fill"],
-		kind: FeedCardV3["kind"],
+		idOf: (item: T) => string,
 	): T | null => {
-		const at = cursor(fill, kind);
-		const pick = anyItem(items, at);
-		if (pick === null) return null;
-		for (let i = emitted.length - 1; i >= 0; i--) {
-			const prev = emitted[i];
-			if (prev === undefined || prev.kind !== kind) continue;
-			return prev.id === pick.id ? anyItem(items, at + 1) : pick;
+		let pick: T | null = null;
+		let at = Number.POSITIVE_INFINITY;
+		for (const item of items) {
+			const dealt = ctx.lastDealt.get(idOf(item)) ?? -1;
+			if (dealt < at) {
+				pick = item;
+				at = dealt;
+			}
 		}
 		return pick;
 	};
@@ -1098,10 +1076,10 @@ function loopedFallback(
 	const candidates: (FeedCardV3 | null)[] = [];
 
 	if (permitted.has("listing")) {
-		candidates.push(nextLooped(ctx.listingRanked, "listing", "listing"));
+		candidates.push(stalest(ctx.listingRanked, (l) => l.id));
 	}
 	if (permitted.has("community")) {
-		const c = nextLooped(ctx.communityRanked, "community", "community");
+		const c = stalest(ctx.communityRanked, (x) => x.id);
 		if (c !== null && !isLayerSuppressed(ctx.signals, "community")) {
 			candidates.push(c);
 		}
@@ -1111,9 +1089,9 @@ function loopedFallback(
 		ctx.level !== null &&
 		!isLayerSuppressed(ctx.signals, ctx.level)
 	) {
-		const u = anyItem(
+		const u = stalest(
 			unitsAtLevel(ctx.geoRanked, ctx.level),
-			cursor("geo", "area"),
+			(x) => `area-${x.id}`,
 		);
 		if (u !== null) {
 			candidates.push({ kind: "area", id: `area-${u.id}`, unit: u });
@@ -1136,7 +1114,14 @@ function loopedFallback(
 	// not a fixed preference order (the thing the staleness note rules out);
 	// it is the same rotation that governs every FRESH card, applied to the
 	// looped tail so the tail keeps the deck's shape.
-	const wantedKind = kindForFill(mix[rotate % mix.length]?.fill ?? "");
+	// The stretched table is read at the card's own position: `rotate` may
+	// have been walked forward past a run the short table would not allow.
+	const wantedKind = kindForFill(
+		(stretched
+			? loopMix[position % loopMix.length]
+			: mix[rotate % mix.length]
+		)?.fill ?? "",
+	);
 	const ordered = [
 		...real.filter((c) => c.kind === wantedKind),
 		// Least-recently-seen kind for the rest: once the finite tables are
@@ -1149,9 +1134,39 @@ function loopedFallback(
 	];
 	// Prefer a loop that also respects the run limit; fall back to the stalest
 	// real card rather than emitting nothing (a repeat is bad, a blank is worse).
-	const legal = ordered.find((c) => rhythmAllows(emitted, c, limits));
+	// On the stretched table communities run as long as it says: the limit
+	// was derived from the short one, and would hand every fourth card back to
+	// a city.
+	const legal = ordered.find(
+		(c) =>
+			(stretched && c.kind === "community") ||
+			rhythmAllows(emitted, c, limits),
+	);
 	if (legal !== undefined) return legal;
 	return null;
+}
+
+/**
+ * The table the films deck LOOPS on. Dealing fresh, a city takes one card in
+ * four (`CITY_FILM_MIX`); once every film has been shown, that rate would
+ * bring the few city films round several times for each lap of the
+ * communities. So the loop's table has one city slot per `communities /
+ * cities` community slots — a lap of it is a lap of every film. The mix
+ * itself when it is any other deck, or when cities are already no more than
+ * their share of it.
+ */
+function loopMixFor(ctx: FillContext, mix: readonly Slot[]): readonly Slot[] {
+	if (ctx.level === null) return mix;
+	if (mix.some((s) => s.fill !== "geo" && s.fill !== "community")) return mix;
+	const citySlots = mix.filter((s) => s.fill === "geo").length;
+	const cities = unitsAtLevel(ctx.geoRanked, ctx.level).length;
+	if (citySlots === 0 || cities === 0) return mix;
+	const perCity = Math.round(ctx.communityRanked.length / cities);
+	if (perCity <= (mix.length - citySlots) / citySlots) return mix;
+	return [
+		{ fill: "geo", level: "finest" },
+		...Array.from({ length: perCity }, (): Slot => ({ fill: "community" })),
+	];
 }
 
 /**
@@ -1273,7 +1288,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		knows,
 		score,
 		loopedIds: [],
-		rotate0,
+		lastDealt: new Map(input.seenIds.map((id, i) => [id, i])),
 	};
 
 	const cards: FeedCardV3[] = [];
@@ -1315,18 +1330,15 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		}
 
 		if (card === null) {
-			card = loopedFallback(ctx, rotate, mix, cards, runLimit);
+			card = loopedFallback(ctx, rotate, wanted, mix, cards, runLimit);
 			if (card === null) break;
-			if (!rhythmAllows(cards, card, runLimit)) {
-				exhausted = true;
-				break;
-			}
 			exhausted = true;
 			ctx.loopedIds.push(card.id);
 		}
 
 		cards.push(card);
 		seen.add(card.id);
+		ctx.lastDealt.set(card.id, input.seenIds.length + cards.length);
 	}
 
 	return {

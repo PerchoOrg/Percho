@@ -60,6 +60,19 @@ describe("recordSwipe", () => {
 	});
 });
 
+describe("seenIds order — oldest shown first", () => {
+	// The deck that has run out of new films starts again from the one shown
+	// longest ago; a card shown again must stop being the oldest.
+	it("moves a card shown again to the end", () => {
+		s().recordView(listing("l1"));
+		s().recordView(listing("l2"));
+		s().recordView(listing("l1"));
+		expect(s().seenIds).toEqual(["l2", "l1"]);
+		s().recordSwipe(listing("l2"), "right", 1);
+		expect(s().seenIds).toEqual(["l1", "l2"]);
+	});
+});
+
 describe("markSeen", () => {
 	it("merges a page of ids without duplicating", () => {
 		s().markSeen(["a", "b"]);

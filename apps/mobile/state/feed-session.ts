@@ -148,6 +148,18 @@ function recorded(entry: RecentEntry): RevertibleSwipe {
 	};
 }
 
+/**
+ * `seenIds` with `id` at the end, whether or not it was there: the list is
+ * oldest-shown first, which is what lets a deck that has run out of new films
+ * start again from the one shown longest ago (`loopedFallback`) — in the next
+ * run of the app too, not from the same first cards every time.
+ */
+function seenLast(seenIds: readonly string[], id: string): readonly string[] {
+	return seenIds[seenIds.length - 1] === id
+		? seenIds
+		: [...seenIds.filter((x) => x !== id), id];
+}
+
 export const useFeedSession = create<FeedSessionState>()(
 	persist(
 		(set, get) => ({
@@ -183,9 +195,7 @@ export const useFeedSession = create<FeedSessionState>()(
 					lastSwipeAt: at,
 					swipedThisRun: [...s.swipedThisRun, card.id],
 					...(entry ? { recent: pushRecent(s.recent, entry) } : {}),
-					seenIds: s.seenIds.includes(card.id)
-						? s.seenIds
-						: [...s.seenIds, card.id],
+					seenIds: seenLast(s.seenIds, card.id),
 					...(card.kind === "listing" && !s.seenListingIds.includes(card.id)
 						? { seenListingIds: [...s.seenListingIds, card.id] }
 						: {}),
@@ -201,9 +211,7 @@ export const useFeedSession = create<FeedSessionState>()(
 						? { swipedThisRun: [...s.swipedThisRun, card.id] }
 						: {
 								swipedThisRun: [...s.swipedThisRun, card.id],
-								seenIds: s.seenIds.includes(card.id)
-									? s.seenIds
-									: [...s.seenIds, card.id],
+								seenIds: seenLast(s.seenIds, card.id),
 								...(card.kind === "listing" &&
 								!s.seenListingIds.includes(card.id)
 									? { seenListingIds: [...s.seenListingIds, card.id] }
