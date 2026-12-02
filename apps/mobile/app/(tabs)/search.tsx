@@ -152,7 +152,11 @@ import {
 	visibleSchools,
 } from "../../lib/schools/school-pins";
 import { showRequestActions } from "../../lib/search/empty-actions";
-import { clusterPlaces } from "../../lib/search/map-places";
+import {
+	clusterAt,
+	clusterPlaces,
+	zoomRegionFor,
+} from "../../lib/search/map-places";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useSavedStore } from "../../state/saved";
@@ -513,6 +517,7 @@ export default function SearchTab() {
 	 * zoom flipped a mark between working and not.
 	 */
 	const claimTap = (tap: LatLng | undefined, fallbackSlug?: string) => {
+		if (tap && zoomToPlace(tap)) return;
 		if (!shown || !(searching || cityBand)) {
 			tapLog("ignored", { marks: !!shown, searching, cityBand });
 			return;
@@ -605,8 +610,9 @@ export default function SearchTab() {
 	 *  at the county-name band and left the metro empty between the two (owner,
 	 *  2026-12-02: 「突然就都没了 然后再放大 会出现之前的那种社区圆圈」,
 	 *  phase534). A lone place is named only past the county names, so the
-	 *  metro is not words again. The marks take no tap — a tap never re-frames
-	 *  the map (owner, 2026-09-13). */
+	 *  metro is not words again. A tap on a mark flies in to it — the one
+	 *  exception to "a tap never re-frames the map" (2026-09-13), by the
+	 *  owner's word (phase536, `zoomToPlace`). */
 	const livePlaces = useMapPlaces();
 	const placeClusters = useMemo(
 		() =>
@@ -614,6 +620,24 @@ export default function SearchTab() {
 		[searching, cityBand, region, mapSize, livePlaces],
 	);
 	const placesNamed = region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
+
+	/** A tap on a live-place mark flies in to it (phase536) — true when one
+	 *  was hit, so the county under it does not also open its pill. One tap
+	 *  reaches several wires; the window keeps it one flight. */
+	const lastPlaceZoom = useRef(0);
+	const zoomToPlace = (tap: LatLng): boolean => {
+		if (Date.now() - lastPlaceZoom.current < 800) return true;
+		const hit = clusterAt(placeClusters, tap, region, mapSize);
+		if (!hit) return false;
+		lastPlaceZoom.current = Date.now();
+		tapLog("place mark: zoom in", { count: hit.count });
+		const target = zoomRegionFor(hit, region);
+		mapRef.current?.animateToRegion(target, 600);
+		// As `flyTo`: the bands key off `region`, and the completion event
+		// is not guaranteed after a programmatic animation.
+		setRegion(target);
+		return true;
+	};
 
 	// `?focus=<unitId>` — the You tab's familiarity rows, the Saved tab's area
 	// rows and the §5.5 deep link all land here. Handled once per distinct
@@ -931,7 +955,11 @@ export default function SearchTab() {
 									tappable={!searching && !cityBand}
 									onPress={
 										!searching && !cityBand
-											? () => selectArea(shape.key)
+											? (e) => {
+													const at = e.nativeEvent.coordinate;
+													if (at && zoomToPlace(at)) return;
+													selectArea(shape.key);
+												}
 											: undefined
 									}
 								/>
