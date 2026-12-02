@@ -131,6 +131,38 @@ export function filenameWidth(pathname: string): { width: number; key: string } 
   return { width, key: `${dir}${stem}${ext}` };
 }
 
+/**
+ * One picture's name with every size marker taken off — `twinlakes-001` for
+ * `/2020/09/twinlakes-001-900x600.png`, `/2021/07/twinlakes-001-sm.jpg` and
+ * the 1400px original `twinlakes-001.png`.
+ *
+ * WordPress stores each upload at five sizes and a builder's pages link
+ * different ones, often from different upload folders and in different
+ * formats, so neither the URL nor the bytes match. Twin Lakes' 89 site photos
+ * were 38 pictures, and its sales house played three times in a row
+ * (owner 2026-12-02: 「并且三次」). Keyed on the file name alone; `sameImage`
+ * also asks for the same shape before calling two files one picture.
+ */
+export function variantKey(url: string): string {
+  let name = (url.split('?')[0] ?? '').split('/').pop() ?? '';
+  name = name.toLowerCase().replace(/\.[a-z0-9]+$/, '');
+  name = name.replace(/-\d{2,5}x\d{2,5}$/, '');
+  name = name.replace(/-(scaled|sm|small|md|medium|lg|large|thumb|thumbnail)$/, '');
+  const named = filenameWidth(`/${name}.x`);
+  return named ? named.key.slice(1, -2) : name;
+}
+
+/** Same name without size markers, and the same shape within 3%. */
+export function sameImage(
+  a: { url: string; width: number; height: number },
+  b: { url: string; width: number; height: number },
+): boolean {
+  if (variantKey(a.url) !== variantKey(b.url)) return false;
+  const ra = a.width / a.height;
+  const rb = b.width / b.height;
+  return Math.abs(ra - rb) / Math.max(ra, rb) < 0.03;
+}
+
 /** The declared pixel width of a variant, or null if it does not claim one. */
 function declaredWidth(url: URL, descriptor: number | undefined): number | null {
   if (descriptor !== undefined) return descriptor;
@@ -415,30 +447,48 @@ export function extensionFor(contentType: string): string {
   return '.jpg';
 }
 
-/** Content hashes of every photo on every POI linked to the community. */
-async function communityContentHashes(
+/**
+ * Content hashes of every photo on every POI linked to the community, and the
+ * site photos it holds (source URL and size), for `sameImage`.
+ */
+async function communityKnownPhotos(
   sb: ReturnType<typeof createServiceClient>,
   communityId: string,
-): Promise<Set<string>> {
+): Promise<{
+  hashes: Set<string>;
+  sitePhotos: Array<{ url: string; width: number; height: number }>;
+}> {
   const links = await readAllPages<{ poi_id: string }>((from, to) =>
     sb.from('community_pois').select('poi_id').eq('community_id', communityId).range(from, to),
   );
   const poiIds = links.map((l) => l.poi_id);
   const hashes = new Set<string>();
+  const sitePhotos: Array<{ url: string; width: number; height: number }> = [];
   // Chunked: a long `in (...)` list overruns the request URL.
   for (let i = 0; i < poiIds.length; i += 100) {
     const chunk = poiIds.slice(i, i + 100);
-    const rows = await readAllPages<{ content_hash: string | null }>((from, to) =>
+    const rows = await readAllPages<{
+      content_hash: string | null;
+      attribution: unknown;
+      width_px: number | null;
+      height_px: number | null;
+    }>((from, to) =>
       sb
         .from('poi_photos')
-        .select('content_hash')
+        .select('content_hash, attribution, width_px, height_px')
         .in('poi_id', chunk)
         .not('content_hash', 'is', null)
         .range(from, to),
     );
-    for (const r of rows) if (r.content_hash) hashes.add(r.content_hash);
+    for (const r of rows) {
+      if (r.content_hash) hashes.add(r.content_hash);
+      const source = (r.attribution as { source_image?: unknown } | null)?.source_image;
+      if (typeof source === 'string' && r.width_px && r.height_px) {
+        sitePhotos.push({ url: source, width: r.width_px, height: r.height_px });
+      }
+    }
   }
-  return hashes;
+  return { hashes, sitePhotos };
 }
 
 export async function ingestPagePhotos(
@@ -501,15 +551,22 @@ export async function ingestPagePhotos(
   // Every photo this COMMUNITY already holds, not just this page's POI
   // (phase313). A builder's main, event and quick-move-in pages share one
   // gallery; deduping per POI let Northbrooke store each picture 3–5 times.
-  const known = await communityContentHashes(sb, community.id);
+  const { hashes: known, sitePhotos } = await communityKnownPhotos(sb, community.id);
 
-  for (const image of harvest.images) {
+  // Largest first, so of one picture's sizes the biggest is the one kept.
+  const bySize = [...harvest.images].sort((a, b) => b.width * b.height - a.width * a.height);
+  for (const image of bySize) {
     const { url, bytes, contentType, contentHash } = image;
     if (known.has(contentHash)) {
       skipped.push({ url, reason: 'already ingested' });
       continue;
     }
+    if (sitePhotos.some((p) => sameImage(p, image))) {
+      skipped.push({ url, reason: 'another size of a photo already ingested' });
+      continue;
+    }
     known.add(contentHash);
+    sitePhotos.push(image);
 
     const storagePath = `poi/${poi.id}/${contentHash.slice(0, 32)}${extensionFor(contentType)}`;
     const { error: upErr } = await sb.storage

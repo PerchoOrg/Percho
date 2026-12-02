@@ -134,6 +134,9 @@ RESIDENTIAL_SCOPE — judge the SUBJECT of the frame, not the background:
 - single_home   : ONE house is the subject. An exterior portrait of a single
                   facade, a driveway-and-garage shot, an architectural
                   rendering of one home, a floor plan or a site/plot map.
+                  A builder's model home or sales office / information
+                  center that is itself a house is single_home too —
+                  balloons and a sales sign do not make it a clubhouse.
 - home_interior : inside a house — kitchen, bathroom, bedroom, living room,
                   closet, staircase, a model-home vignette, a finishes or
                   cabinetry close-up. Whether it is styled or occupied does not

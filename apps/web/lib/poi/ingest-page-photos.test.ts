@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { extractImageUrls, filenameWidth, isFurniture, redirectedAway } from './ingest-page-photos';
+import {
+  extractImageUrls,
+  filenameWidth,
+  isFurniture,
+  redirectedAway,
+  sameImage,
+  variantKey,
+} from './ingest-page-photos';
 
 const PAGE = 'https://www.aberdeencommunity.org/photo-album/';
 
@@ -213,6 +220,40 @@ describe('redirectedAway', () => {
         'http://www.edinburghhoa.org',
         'https://community.dwellinglive.com/edinburghhoa.aspx',
       ),
+    ).toBe(false);
+  });
+});
+
+describe('variantKey / sameImage', () => {
+  const WP = 'https://twinlakesgeorgia.com/wp-content/uploads';
+
+  it("collapses WordPress's sizes of one upload, across folders and formats", () => {
+    // Twin Lakes' sales house, linked from two pages at five sizes (phase524).
+    const key = variantKey(`${WP}/2020/09/twinlakes-001.png`);
+    expect(key).toBe('twinlakes-001');
+    expect(variantKey(`${WP}/2020/09/twinlakes-001-900x600.png`)).toBe(key);
+    expect(variantKey(`${WP}/2021/07/twinlakes-001-sm.jpg`)).toBe(key);
+    expect(variantKey(`${WP}/2020/09/TwinLakes-001-768x512.png?ver=2`)).toBe(key);
+    expect(variantKey('https://x.com/Pool_7_1920.jpg')).toBe(
+      variantKey('https://x.com/Pool_7_920.jpg'),
+    );
+  });
+
+  it('keeps different pictures apart', () => {
+    expect(variantKey(`${WP}/twinlakes-001.png`)).not.toBe(variantKey(`${WP}/twinlakes-002.png`));
+    expect(variantKey('https://x.com/IMG_1080.jpg')).not.toBe(
+      variantKey('https://x.com/IMG_1024.jpg'),
+    );
+  });
+
+  it('asks for the same shape as well as the same name', () => {
+    const big = { url: `${WP}/twinlakes-001.png`, width: 1400, height: 933 };
+    expect(sameImage(big, { url: `${WP}/twinlakes-001-sm.jpg`, width: 700, height: 467 })).toBe(
+      true,
+    );
+    // A square crop of the same upload is a different frame.
+    expect(
+      sameImage(big, { url: `${WP}/twinlakes-001-150x150.png`, width: 150, height: 150 }),
     ).toBe(false);
   });
 });
