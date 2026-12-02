@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:35 UTC — phase571: Vickery's film gets its pool, playground and fire pit from listing galleries; a fire pit is a green space
+
+**Objective**: owner, to the open point of phase568 (the 19:25 entry: no open-pool, playground or fire-pit shot outside the MLS galleries): 「用 MLS 的」.
+**Actions**:
+- Production data, `vickery` only: thirteen amenity photos from five FMLS listing galleries on southmark-properties.realgeeks.com, ingested with `ingest-community-photos.ts`, one source note per listing (address, broker, page): 6645 Will Allen Rd (Atlanta Fine Homes Sotheby's, `/property/7835408/`), 7040 Vickery Creek Rd (KW Peachtree Rd, `7844332`), 7405 Samples Field Rd (Harry Norman, `7847889`), 7510 Cordery Rd (KW North Georgia Partners, `7863852`), 7260 Samples Field Rd (KW Rlty Consultants, `7857320`). All pools looked at full size: open, no cover. Files are 800–1024 px and went through the enhance pass.
+- `tag,plan,generate,explore,assemble` on run `8d7e0788`. Community act now: entrance planter → aerial of the lake, courts and pool → pool from above → tennis / pickleball complex from above → basketball court → playground → lake at sunset → fire pit. Assembly `d5d4151c`, Stream uid `2cdf8bdf9cd5ec072d3224091e579e39`, 79 s; `84744828` (phase568) and `1ebac2cc` kept. No Seedance.
+- One photo set `rejected` by hand: the lake aerial `8c4bf877` (7510 Cordery #74) — its tags mention the courts beside the lake, so the plan gave it the second "Vickery Courts" slot.
+- `apps/web/lib/poi/tour-orchestrator/amenity.ts`: fire pit joins the `green_space` rule. It matched nothing, came out "Amenities" and got no slot in the act's eight.
+**Verification**: production `/api/mobile/community/vickery` returns the new uid; eight frames from the stream's first 25 s show the aerial, the pool, the basketball court, the playground and the fire pit. `vitest run lib/poi` 469 passed, typecheck 0.
+**Risks**: these are FMLS listing photos run through the tagger, the upscaler and (one of them) DepthFlow — the same open licence point as Harvest Park, Edinburgh, Arbors and Medlock Bridge (§3.7); used on the owner's word. An amenity is named from every word of a photo's tags, so a wide aerial takes the label of whatever the rule list meets first (the overview plays as "Vickery Pool") — not fixed here.
+**Next steps**: none owed; `heroUrl` on the detail endpoint is still the imported street image (phase568).
+
 ## 2026-12-02 19:25 UTC — phase570: the Explore page's film names its place and distance
 
 **Objective**: Owner: buyers who get an agent's share link mostly end up on the Explore page, and the place and distance the feed card shows over the film are not there; he also wants a way to see all of a community's photos, including ones not in the film.
