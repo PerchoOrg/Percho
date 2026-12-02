@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 05:55 UTC — phase523: first live FMLS home — 914 Meadow Club Court (Rivermoore Park), filmed with no AI
+
+**Objective**: owner asked for an active listing in a filmed Suwanee community for the home card, picked Rivermoore Park's 914 Meadow Club Court (MLS #7866306, $1.1M, KW Realty Atlanta Partners), and asked for the usual home-tour template, no narration, tagged and arranged, Seedance on the first photo. I stopped before running: `tag` is Gemini, the plan builds on its tags and gives the hero to Seedance, and DepthFlow uses a depth model — signed FMLS licence §3.7 (no AI on Licensed Data) and §3.4 (no third parties); FMLS approved only pan and zoom over unmodified photos (2026-10-08). Owner: 「按合规开始」.
+**Context**: live feed snapshot 2026-12-02: Suwanee 387 Active; in the six filmed Suwanee communities 46 for sale (Grand Cascades 9, Rivermoore Park 11, Edinburgh 9, Harvest Park 5, Aberdeen 2, The River Club 11) plus two leases ($3,400 / $3,600) and a River Club lot.
+**Actions**:
+- `import-bridge-listings.ts 7866306 --apply` — listing `9e177ed8…`, `/v/fmls/2575f09a7c1a9694bb2442f3ccb5db13`, 57 photos as-is (`enhanced_status = 'rejected'`). The script's sandbox-era rules hold on the live feed: both Internet display flags true, Media inline on Property.
+- Community: `match_community` returns the county-GIS subdivision row `rivermoore-park-suwanee`; the film lives on the Nextdoor row `rivermoore-park` (`1106d1f4…`). Set by hand (`community_match = 'manual'`), following the MLS-subdivision rule (phase517). Both rows are the same place — a merge is open.
+- `scripts/admin/fmls-home-tour.ts <listing-id> [--dry-run]`: writes the plan itself — 15 photos evenly spaced through the FMLS gallery order (first always in), Ken Burns on both canvases, the opening 5 s `push_in_slow` where other tours have Seedance, 3 s per shot with the moves cycled — then the shared `runGenerateAllSurfaces` / `runAssembleAllSurfaces`. Refuses a non-`fmls_bridge` listing and any photo that was tagged or not `rejected` for enhancement. No tag or plan job is queued, so the worker's Gemini paths never see the photos.
+- Run `07cf0010…`: 30 clips in ~3 min; assemblies iOS `2966c444` (CF `9564830f…`) and web `fc9b7aa3` (CF `c3c39029…`), 40.0 s each (crossfades), music `acoustic/70-nastelbom…`; `listing_videos` walkthrough `a51a18c3`.
+**Verification**: no photo of the listing has `tagged_at` or a non-`rejected` enhance state after the run; ffprobe on both HLS manifests (40 s; 1080×1576-family and 1920×1080 ladders); production `/v/fmls/2575f…` 200 with the web stream, the FMLS logo statement, "Updated from FMLS Dec 2, 2026" and the KW brokerage; `/c/rivermoore-park` lists the home. I did not look at the frames — viewing listing photos with a model is itself AI use of the data; the owner reviews the film by eye.
+**Decisions**: evenly spaced, not "first 15" — the agent's first photos are usually all front/living rooms; spacing reaches the bedrooms, terrace level and the amenity shots at the end. A rule rather than a choice, so no model is needed. Website only: the iOS Vendor System amendment is still unsigned.
+**Open**: photos are 1024 px, so the iOS canvas's cover-crop upscales ~2.3× — expect softness on the phone cut. The `rivermoore-park` / `rivermoore-park-suwanee` duplicate. Listing is a snapshot — nothing updates price/status until a live sync exists; it must be withdrawn by hand if it goes under contract.
+**Next steps**: owner watches the film on `/v/fmls/2575f…`; more homes go through `import-bridge-listings.ts` + `fmls-home-tour.ts`, never the normal tag/plan pipeline.
+
 ## 2026-12-02 03:30 UTC — phase522: community films in batch without a Claude editorial pass — `pnpm tour:batch`
 
 **Objective**: owner 2026-12-02, on why the 50-community expansion burnt so many tokens: 「用现有的管线调用不同的api就好了 最后我再审核」.

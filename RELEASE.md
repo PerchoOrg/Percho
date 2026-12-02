@@ -17,6 +17,9 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-12-02
+- **The first real home for sale.** 914 Meadow Club Court in Rivermoore Park, Suwanee ($1.1M, six bedrooms, listed by Keller Williams Realty Atlanta Partners) is on percho.co with a 40-second home tour, and it appears among the homes on Rivermoore Park's page. The tour is the listing's own photos in the order the agent posted them, slowly panned and zoomed — no voice-over, and nothing in the photos is changed, as the FMLS licence requires. Website only; the iOS app still shows no homes.
+
 ### 2026-12-01
 - **Card prices are what homes are listed at.** Seventeen more neighbourhood cards now show the median asking price of the homes for sale there today instead of an estimate from county records (for example Windward $1M, Edinburgh $1.5M, Harvest Park $538K). Two places with nothing for sale keep their estimate. Harlow is now one neighbourhood under its own name, and a place outside Georgia is described against its own state's schools.
 - **More than one video for a neighbourhood.** A neighbourhood can now have Percho's video and agents' own Neighborhood Spotlights side by side. When it does, its page shows a row of videos under the name — Percho's first, then each agent's with their face and name. Tap one to watch that version; an agent's version shows their card with a Contact button. The feed still shows one card per neighbourhood. Percho's own videos can't be changed by agents — an agent's name, photo and voice go only on their own Spotlight. Arrives with the next app update.
