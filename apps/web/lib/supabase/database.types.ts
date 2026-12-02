@@ -2580,6 +2580,7 @@ export type Database = {
           external_agent_name: string | null
           external_agent_phone: string | null
           external_office: string | null
+          fmls_synced_at: string | null
           hoa: string | null
           home_details: Json | null
           id: string
@@ -2621,6 +2622,7 @@ export type Database = {
           external_agent_name?: string | null
           external_agent_phone?: string | null
           external_office?: string | null
+          fmls_synced_at?: string | null
           hoa?: string | null
           home_details?: Json | null
           id?: string
@@ -2662,6 +2664,7 @@ export type Database = {
           external_agent_name?: string | null
           external_agent_phone?: string | null
           external_office?: string | null
+          fmls_synced_at?: string | null
           hoa?: string | null
           home_details?: Json | null
           id?: string
