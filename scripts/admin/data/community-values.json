@@ -52,6 +52,12 @@
       "homes": 498,
       "median": 426650
     },
+    "chattahoochee-river-club": {
+      "county": "Forsyth",
+      "homes": 525,
+      "median": 781890,
+      "taxYear": 2026
+    },
     "chattahoochee-river-club-phase-3a2": {
       "county": "Forsyth",
       "homes": 13,
@@ -166,6 +172,12 @@
       "county": "Gwinnett",
       "homes": 7,
       "median": 247800
+    },
+    "vickery": {
+      "county": "Forsyth",
+      "homes": 513,
+      "median": 1020870,
+      "taxYear": 2026
     },
     "vickery-land-company-phase-4a-5a": {
       "county": "Forsyth",

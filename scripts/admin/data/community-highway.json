@@ -26,6 +26,11 @@
       "minutes": 9,
       "miles": 4.8
     },
+    "beacon-at-old-peachtree": {
+      "road": "I-85",
+      "minutes": 4.7,
+      "miles": 2.6
+    },
     "bellmoore-park": {
       "road": "GA-400",
       "minutes": 17,
@@ -46,10 +51,20 @@
       "minutes": 8.2,
       "miles": 3.5
     },
+    "chattahoochee-river-club": {
+      "road": "GA-400",
+      "minutes": 13.7,
+      "miles": 4.9
+    },
     "chattahoochee-river-club-phase-3a2": {
       "road": "GA-400",
       "minutes": 12.5,
       "miles": 5.7
+    },
+    "del-webb-at-chateau-elan": {
+      "road": "I-85",
+      "minutes": 10.4,
+      "miles": 5
     },
     "echelon": {
       "road": "GA-400",
@@ -61,10 +76,20 @@
       "minutes": 16.1,
       "miles": 8
     },
+    "governors-preserve": {
+      "road": "I-575",
+      "minutes": 13.3,
+      "miles": 6.1
+    },
     "grand-cascades": {
       "road": "GA-400",
       "minutes": 13.4,
       "miles": 7.3
+    },
+    "great-sky": {
+      "road": "I-575",
+      "minutes": 11.6,
+      "miles": 4.2
     },
     "halcyon-garden-homes": {
       "road": "GA-400",
@@ -91,6 +116,11 @@
       "minutes": 2.1,
       "miles": 0.6
     },
+    "heritage-at-roswell": {
+      "road": "GA-400",
+      "minutes": 10,
+      "miles": 5.3
+    },
     "hillshire-commons": {
       "road": "GA-400",
       "minutes": 15.1,
@@ -111,6 +141,16 @@
       "minutes": 11.9,
       "miles": 5.6
     },
+    "martin-s-landing-2": {
+      "road": "GA-400",
+      "minutes": 5.4,
+      "miles": 2.4
+    },
+    "martin-springs": {
+      "road": "GA-316",
+      "minutes": 5.4,
+      "miles": 2.7
+    },
     "medlock-bridge": {
       "road": "GA-400",
       "minutes": 14.7,
@@ -120,6 +160,11 @@
       "road": "I-985",
       "minutes": 6.1,
       "miles": 3.3
+    },
+    "millwater-crossing-at-hamilton-mill": {
+      "road": "I-85",
+      "minutes": 5.8,
+      "miles": 2.4
     },
     "northbrooke-cumming": {
       "road": "GA-400",
@@ -136,10 +181,20 @@
       "minutes": 4,
       "miles": 2.2
     },
+    "reunion-country-club": {
+      "road": "I-985",
+      "minutes": 10.9,
+      "miles": 5.8
+    },
     "river-club-gwinnett": {
       "road": "I-85",
       "minutes": 12.7,
       "miles": 5.4
+    },
+    "river-green": {
+      "road": "I-575",
+      "minutes": 7.1,
+      "miles": 3.6
     },
     "rivermoore-park": {
       "road": "I-85",
@@ -161,6 +216,11 @@
       "minutes": 13.7,
       "miles": 6.8
     },
+    "sterling-on-the-lake": {
+      "road": "I-985",
+      "minutes": 7.4,
+      "miles": 3.3
+    },
     "sugarloaf-country-club": {
       "road": "I-85",
       "minutes": 10.5,
@@ -171,6 +231,16 @@
       "minutes": 10.7,
       "miles": 6
     },
+    "twin-lakes-2": {
+      "road": "I-85",
+      "minutes": 9.4,
+      "miles": 4.2
+    },
+    "vickery": {
+      "road": "GA-400",
+      "minutes": 11.1,
+      "miles": 4.9
+    },
     "vickery-land-company-phase-4a-5a": {
       "road": "GA-400",
       "minutes": 11.5,
@@ -180,6 +250,11 @@
       "road": "GA-400",
       "minutes": 10.7,
       "miles": 5.9
+    },
+    "water-oak-estates": {
+      "road": "GA-316",
+      "minutes": 6.6,
+      "miles": 2.7
     },
     "waterhaven": {
       "road": "GA-400",
@@ -215,71 +290,6 @@
       "road": "GA-400",
       "minutes": 2.8,
       "miles": 0.9
-    },
-    "beacon-at-old-peachtree": {
-      "road": "I-85",
-      "minutes": 4.7,
-      "miles": 2.6
-    },
-    "del-webb-at-chateau-elan": {
-      "road": "I-85",
-      "minutes": 10.4,
-      "miles": 5
-    },
-    "governors-preserve": {
-      "road": "I-575",
-      "minutes": 13.3,
-      "miles": 6.1
-    },
-    "great-sky": {
-      "road": "I-575",
-      "minutes": 11.6,
-      "miles": 4.2
-    },
-    "heritage-at-roswell": {
-      "road": "GA-400",
-      "minutes": 10,
-      "miles": 5.3
-    },
-    "martin-s-landing-2": {
-      "road": "GA-400",
-      "minutes": 5.4,
-      "miles": 2.4
-    },
-    "martin-springs": {
-      "road": "GA-316",
-      "minutes": 5.4,
-      "miles": 2.7
-    },
-    "millwater-crossing-at-hamilton-mill": {
-      "road": "I-85",
-      "minutes": 5.8,
-      "miles": 2.4
-    },
-    "reunion-country-club": {
-      "road": "I-985",
-      "minutes": 10.9,
-      "miles": 5.8
-    },
-    "river-green": {
-      "road": "I-575",
-      "minutes": 7.1,
-      "miles": 3.6
-    },
-    "sterling-on-the-lake": {
-      "road": "I-985",
-      "minutes": 7.4,
-      "miles": 3.3
-    },
-    "twin-lakes-2": {
-      "road": "I-85",
-      "minutes": 9.4,
-      "miles": 4.2
-    },
-    "water-oak-estates": {
-      "road": "GA-316",
-      "minutes": 6.6,
-      "miles": 2.7
     },
     "woodlands-at-chateau-elan": {
       "road": "I-85",

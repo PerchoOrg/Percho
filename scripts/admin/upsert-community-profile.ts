@@ -31,6 +31,12 @@
  *   pnpm --filter @percho/web community:profile --all --apply
  *
  * DRY RUN BY DEFAULT. Nothing is written without --apply.
+ *
+ * A run that would take Safety, the highway minutes or the estimate off a
+ * page that has them — or a quarter of its links — writes nothing unless
+ * `--allow-drop` is passed (phase527). That is what a checkout whose data
+ * files or link tables are behind looks like: on 2026-12-02 a run from an
+ * older worktree put fifteen pages back from 19 links to 12.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -58,6 +64,7 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const APPLY = process.argv.includes('--apply');
 const ALL = process.argv.includes('--all');
+const ALLOW_DROP = process.argv.includes('--allow-drop');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
 /** PostgREST caps a read at 1000 rows whatever the range asks for; page everything. */
@@ -313,6 +320,18 @@ async function main() {
     if (strip(profile) !== strip(c.profile)) writes.push({ id: c.id, slug: c.slug, profile });
   }
 
+  const drops = writes.flatMap((w) => {
+    const was = targets.find((c) => c.id === w.id)?.profile as StoredCommunityProfile | null;
+    if (!was) return [];
+    const lost = (['safety', 'highway', 'estimate'] as const).filter(
+      (b) => was[b] && !w.profile?.[b],
+    ) as string[];
+    const before = was.links?.length ?? 0;
+    const after = w.profile?.links?.length ?? 0;
+    if (after < before * 0.75) lost.push(`links ${before} → ${after}`);
+    return lost.length > 0 ? [`  ${w.slug}: loses ${lost.join(', ')}`] : [];
+  });
+
   for (const [k, n] of tally) console.log(`  ${k}: ${n}`);
   if (invalid > 0) console.warn(`  did not fit the schema, left as they are: ${invalid}`);
   console.log(`${writes.length} of ${targets.length} differ from what is stored`);
@@ -325,6 +344,12 @@ async function main() {
   // Fail the run on a profile that would not fit rather than write the rest
   // and leave some pages on yesterday's figures unannounced.
   if (invalid > 0) throw new Error(`${invalid} profiles do not fit the schema; nothing written`);
+  if (drops.length > 0 && !ALLOW_DROP) {
+    for (const line of drops.slice(0, 20)) console.error(line);
+    throw new Error(
+      `${drops.length} pages would lose what they have — is this checkout behind main? Nothing written (--allow-drop to write anyway)`,
+    );
+  }
 
   let done = 0;
   const queue = [...writes];

@@ -173,10 +173,12 @@ export const communityProfileSchema = z.object({
         .max(4),
     })
     .optional(),
-  // Up to 24 since phase370, under headings: own site, Nextdoor, Reddit, Maps,
-  // YouTube; Zillow, Redfin, Trulia, Homes.com, property records; three
-  // schools and the district; the crime map and the flood map; the city, the
-  // county and Walk Score — and a researched page or two.
+  // Up to 40 since phase527 (24 from phase370), under headings: own site,
+  // Nextdoor, Reddit, Maps, YouTube, Facebook groups, news; Zillow, Redfin,
+  // Trulia, Homes.com, Realtor.com, property records; three schools, the
+  // district and its zone lookup; the crime map and the flood map; the city,
+  // the county and Walk Score; Street View, the drives and what is nearby —
+  // and a researched page or two.
   links: z
     .array(
       z.object({
@@ -185,7 +187,7 @@ export const communityProfileSchema = z.object({
         group: z.string().min(1).max(12).optional(),
       }),
     )
-    .max(24)
+    .max(40)
     .optional(),
   sources: z.array(z.object({ name: z.string().min(1).max(80), url: link.optional() })).min(1),
 });
