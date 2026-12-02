@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { oneCopyPerPicture } from './shots';
+
+const WP = 'https://twinlakesgeorgia.com/wp-content/uploads';
+const row = (
+  id: string,
+  file: string | null,
+  width: number,
+  height: number,
+  extra: { status?: string; reviewed_by?: string; content_hash?: string } = {},
+) => ({
+  id,
+  status: extra.status ?? 'approved',
+  reviewed_by: extra.reviewed_by ?? null,
+  content_hash: extra.content_hash ?? id,
+  attribution: file ? { source_image: `${WP}/${file}` } : null,
+  width_px: width,
+  height_px: height,
+});
+
+describe('oneCopyPerPicture', () => {
+  it("keeps the largest of a site's sizes of one picture", () => {
+    const { kept, copies } = oneCopyPerPicture([
+      row('sm', '2020/09/twinlakes-001-sm.jpg', 700, 467),
+      row('big', '2020/09/twinlakes-001.png', 1400, 933),
+      row('mid', '2020/09/twinlakes-001-900x600.png', 900, 600),
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['big']);
+    expect(copies.map((r) => r.id).sort()).toEqual(['mid', 'sm']);
+  });
+
+  it("lets a rejected largest copy speak for the picture — the approved thumbnails don't sneak in", () => {
+    const { kept } = oneCopyPerPicture([
+      row('thumb', 'twinlakes-001-768x512.png', 768, 512),
+      row('big', 'twinlakes-001.png', 1400, 933, { status: 'rejected' }),
+    ]);
+    expect(kept.map((r) => [r.id, r.status])).toEqual([['big', 'rejected']]);
+  });
+
+  it("prefers the owner's own approval over a larger copy", () => {
+    const { kept } = oneCopyPerPicture([
+      row('big', 'pool.jpg', 2048, 1365, { status: 'pending' }),
+      row('mine', 'pool-1536x1024.jpg', 1536, 1024, { reviewed_by: 'owner' }),
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['mine']);
+  });
+
+  it('drops the same bytes on two places, with or without a source URL', () => {
+    const { kept } = oneCopyPerPicture([
+      row('a', null, 1200, 800, { content_hash: 'h' }),
+      row('b', null, 1200, 800, { content_hash: 'h' }),
+    ]);
+    expect(kept).toHaveLength(1);
+  });
+
+  it('keeps different pictures, and a crop of one picture to another shape', () => {
+    const { kept } = oneCopyPerPicture([
+      row('1', 'twinlakes-001.png', 1400, 933),
+      row('2', 'twinlakes-002.png', 1400, 933),
+      row('other-folder', '2021/07/twinlakes-001.png', 1400, 933),
+      row('sq', 'twinlakes-001-150x150.png', 600, 600),
+      row('places', null, 1200, 800),
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['1', '2', 'other-folder', 'sq', 'places']);
+  });
+});
