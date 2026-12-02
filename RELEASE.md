@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- The screen for sending photos or videos of a community now says what happens to them — they go into that community's video, with your name if you like
 - When a search finds no community, the "Take photos or videos" button now tells an agent what they get for it — a Spotlight with their name on it — instead of asking them to help Percho
 - Agents: a Spotlight can now be asked for with a single photo or video — it used to need five
 - Agents: a video opened from a Spotlight's photos and videos now fills the screen and plays, instead of showing as a thin strip

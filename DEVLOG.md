@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:27 UTC — phase554.2: `/contribute` says what the sender gets
+
+**Objective**: owner, after phase554.1 pointed out that `/contribute` still said "They help Percho make its video": 「那一页也改 从user角度出发」.
+**Actions**: `apps/mobile/app/contribute.tsx` — under the title: "… what it’s like to live there. Yours go into <community>’s video on Percho — with your name, if you like." (was "They help Percho make its video."). The thanks: "They’ll go into <community>’s video[, with your name — …]." (was "They’ll help us make …").
+**Decisions**: the benefit named is the one the screen already delivers — their material in the community's video, credited if they switch the name on. Nothing promised about when.
+**Verification**: mobile `tsc --noEmit` 0, biome clean on the file. Not seen on a device; no OTA sent.
+
 ## 2026-12-02 16:20 UTC — phase554.1: the agent's line under take-photos for a signed-in buyer too
 
 **Objective**: phase554 left a signed-in non-agent on "Help Percho make its video" and asked the owner; his answer: 「改」.
