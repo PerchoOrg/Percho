@@ -2156,14 +2156,16 @@ def approved_enhanced_path(row: dict[str, Any]) -> str | None:
 # Priority: above photo enhancement (owner clicked Generate and is
 # watching), below the bigger interactive render jobs.
 
-def claim_photo_clip() -> dict[str, Any] | None:
-    """Claim the oldest pending depthflow/kenburns/footage photo_clips row."""
+def claim_photo_clip(
+    engines: tuple[str, ...] = ("depthflow", "kenburns", "footage"),
+) -> dict[str, Any] | None:
+    """Claim the oldest pending photo_clips row of one of `engines`."""
     rows = sb_get(
         "photo_clips",
         {
             "select": "id,photo_id,engine,duration_s,status,move",
             "status": "eq.pending",
-            "or": "(engine.eq.depthflow,engine.eq.kenburns,engine.eq.footage)",
+            "or": "(" + ",".join(f"engine.eq.{e}" for e in engines) + ")",
             "order": "created_at.asc",
             "limit": "1",
         },
@@ -2527,6 +2529,17 @@ def process_assembly(row: dict[str, Any]) -> None:
     assembly_id = row["id"]
     ordered = row.get("ordered_clips") or []
     print(f"[assembly {assembly_id}] {len(ordered)} clips", flush=True)
+    # Seconds per stage, printed on the ready line (phase524): the batch saw
+    # ~170s per assembly and nothing said where it went.
+    t_mark = time.monotonic()
+    timings: dict[str, float] = {}
+
+    def lap(stage: str) -> None:
+        nonlocal t_mark
+        now = time.monotonic()
+        timings[stage] = round(now - t_mark, 1)
+        t_mark = now
+
     workdir = Path(tempfile.mkdtemp(prefix=f"assembly-{assembly_id[:8]}-"))
     try:
         if len(ordered) < 2:
@@ -2695,6 +2708,7 @@ def process_assembly(row: dict[str, Any]) -> None:
         # last label's span ran to `total` and would have been worn across the
         # card. With the labels gone it simply follows the xfade chain.
         card_inputs: list[str] = []
+        lap("download")
         community_name = (row.get("place") or {}).get("name") or ""
         hero = workdir / "hero.png"
         subprocess.run(
@@ -2742,6 +2756,7 @@ def process_assembly(row: dict[str, Any]) -> None:
         subprocess.run(cmd, check=True, cwd=str(REPO_ROOT), timeout=600)
         if not out_path.exists():
             raise RuntimeError("concat produced no output")
+        lap("concat")
 
         # Owner 2026-08-17: "assemble要加音乐" — mux a warm-acoustic BGM track
         # (same library + fade + volume as listing/bucket renders, generate.py
@@ -2807,6 +2822,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                 # carry would be played as the portrait version (phase484).
                 row["portrait"] = False
                 sb_patch(row.get("_table", "tour_assemblies"), {"id": f"eq.{assembly_id}"}, {"portrait": False})
+        lap("narration")
         if bgm or placed:
             print(
                 f"[assembly {assembly_id}] muxing "
@@ -2821,7 +2837,9 @@ def process_assembly(row: dict[str, Any]) -> None:
             "scope": f"{row.get('_kind', 'community')}_tour_assemble",
             "tour_assembly_id": assembly_id,
         }
+        lap("mux")
         cf_uid = cf_upload(out_path, meta=cf_meta)
+        lap("upload")
         print(f"[assembly {assembly_id}] uploaded to CF: {cf_uid}", flush=True)
 
         sb_patch(
@@ -2854,7 +2872,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                 },
                 {"assembly_id": assembly_id},
             )
-        print(f"[assembly {assembly_id}] ready", flush=True)
+        print(f"[assembly {assembly_id}] ready {timings}", flush=True)
     except Exception as e:
         err = f"{type(e).__name__}: {e}"
         print(f"[assembly {assembly_id}] FAILED: {err}", flush=True)
@@ -4096,7 +4114,36 @@ def reclaim_stale_jobs() -> None:
         traceback.print_exc()
 
 
+# A worker that takes only the work the GPU plays no part in (phase524): Ken
+# Burns and footage clips, and assemblies. Batch runs had the GPU at 97-99%
+# (enhance, DepthFlow) with 40% of the CPU idle, and every general worker
+# queued behind the GPU jobs, CPU work included.
+CPU_ONLY = os.environ.get("RENDER_WORKER_CPU_ONLY") == "1"
+
+
+def cpu_only_loop() -> None:
+    print(f"[worker] CPU-only, polling every {POLL_IDLE_SEC}s", flush=True)
+    sync_bgm_if_due(force=True)
+    while True:
+        sync_bgm_if_due()
+        try:
+            assembly = claim_assembly()
+            if assembly is not None:
+                process_assembly(assembly)
+                continue
+            clip_row = claim_photo_clip(("kenburns", "footage"))
+            if clip_row is not None:
+                process_photo_clip(clip_row)
+                continue
+        except Exception:
+            traceback.print_exc()
+        time.sleep(POLL_IDLE_SEC)
+
+
 def main() -> None:
+    if CPU_ONLY:
+        cpu_only_loop()
+        return
     print(f"[worker] starting, polling every {POLL_IDLE_SEC}s", flush=True)
     try:
         requeue_stale_assemblies()

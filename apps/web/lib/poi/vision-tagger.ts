@@ -191,7 +191,10 @@ async function callVision(opts: {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY not set');
 
-  const res = await fetch(API_BASE(VISION_MODEL), {
+  // Tag runs eight photos at a time (phase524), so a per-minute limit is
+  // reachable: back off and retry a 429/503 instead of failing the photo.
+  const call = () =>
+    fetch(API_BASE(VISION_MODEL), {
     method: 'POST',
     headers: {
       'x-goog-api-key': key,
@@ -215,12 +218,17 @@ async function callVision(opts: {
       ],
       generationConfig: { maxOutputTokens: 512 },
     }),
-    // The photos step tags one photo at a time in a serial loop, so a call
-    // that never answers stops the whole run silently — the same way the
+    // A call that never answers would hold its slot in the tag loop for ever
+    // and stop the run silently — the same way the
     // un-deadlined Places calls did (see google-places.ts, owner 2026-08-23).
     // tagPoiPhoto already reports a throw as `{ ok: false }` and moves on.
     signal: AbortSignal.timeout(60_000),
   });
+  let res = await call();
+  for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < 3; attempt += 1) {
+    await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
+    res = await call();
+  }
   if (!res.ok) {
     throw new Error(`Gemini vision ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }

@@ -19,7 +19,9 @@
  *     `:highway`, `:safety`, `:profile --apply`, and a cover from the film's
  *     first shot when the community has none (the feed skips coverless rows).
  *
- * Options: --parallel N (default 3), --logs <dir> (default /tmp/tour-batch).
+ * Options: --parallel N (default 3) for plan → assemble, which the render
+ * workers bound; --api-parallel N (default 6) for research → tag, which only
+ * waits on Gemini and Places; --logs <dir> (default /tmp/tour-batch).
  * Each community's full output goes to <logs>/<slug>.log; read it only when
  * its line says FAILED.
  *
@@ -31,7 +33,7 @@ import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
 const FIRST_HALF = 'research,resolve,photos,ingest,tag';
-const WHOLE = `${FIRST_HALF},plan,generate,assemble`;
+const SECOND_HALF = 'plan,generate,assemble';
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -72,11 +74,12 @@ async function main() {
   const argv = process.argv.slice(2);
   const triage = argv.includes('--triage');
   const parallel = Number(flag(argv, 'parallel') ?? 3);
+  const apiParallel = Number(flag(argv, 'api-parallel') ?? 6);
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
-  const valued = new Set([flag(argv, 'parallel'), flag(argv, 'logs')]);
+  const valued = new Set([flag(argv, 'parallel'), flag(argv, 'api-parallel'), flag(argv, 'logs')]);
   const slugs = argv.filter((a) => !a.startsWith('--') && !valued.has(a));
   if (slugs.length === 0) {
-    console.error('Usage: pnpm tour:batch <slug…> [--triage] [--parallel N] [--logs dir]');
+    console.error('Usage: pnpm tour:batch <slug…> [--triage] [--parallel N] [--api-parallel N] [--logs dir]');
     process.exit(1);
   }
   mkdirSync(logs, { recursive: true });
@@ -86,28 +89,52 @@ async function main() {
   );
 
   const results = new Map<string, { ok: boolean; line: string }>();
-  const queue = [...slugs];
-  const worker = async () => {
-    for (let slug = queue.shift(); slug; slug = queue.shift()) {
-      const log = path.join(logs, `${slug}.log`);
-      const code = await run(
-        'pnpm',
-        ['--silent', 'tour', slug, '--steps', triage ? FIRST_HALF : WHOLE],
-        log,
-      );
-      const s = stepLines(log);
-      const failed = Object.entries(s).find(([, v]) => v.startsWith('FAILED'));
-      const ok = code === 0 && !failed;
-      const line = ok
-        ? triage
-          ? `tag ${s.tag ?? '?'}`
-          : `plan ${s.plan ?? '?'} | ${s.assemble ?? '?'}`
-        : `FAILED at ${failed?.[0] ?? 'start'}: ${(failed?.[1] ?? `exit ${code}`).slice(0, 160)}`;
-      results.set(slug, { ok, line });
-      console.log(`${ok ? 'ok  ' : 'FAIL'} ${slug} — ${line}`);
+  const finish = (slug: string, code: number, stage: 'first' | 'second') => {
+    const s = stepLines(path.join(logs, `${slug}.log`));
+    const failed = Object.entries(s).find(([, v]) => v.startsWith('FAILED'));
+    const ok = code === 0 && !failed;
+    if (ok && stage === 'first' && !triage) return true;
+    const line = ok
+      ? triage
+        ? `tag ${s.tag ?? '?'}`
+        : `plan ${s.plan ?? '?'} | ${s.assemble ?? '?'}`
+      : `FAILED at ${failed?.[0] ?? 'start'}: ${(failed?.[1] ?? `exit ${code}`).slice(0, 160)}`;
+    results.set(slug, { ok, line });
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${slug} — ${line}`);
+    return ok;
+  };
+  const tour = (slug: string, steps: string) =>
+    run('pnpm', ['--silent', 'tour', slug, '--steps', steps], path.join(logs, `${slug}.log`));
+
+  // Two stages, pipelined (phase524). The first half waits on Gemini and
+  // Places, so it runs `apiParallel` wide; plan → assemble competes for the
+  // render workers, so it runs `parallel` wide, picking up each community as
+  // its first half lands.
+  const firstQueue = [...slugs];
+  const secondQueue: string[] = [];
+  let firstRunning = Math.min(apiParallel, slugs.length);
+  const first = async () => {
+    for (let slug = firstQueue.shift(); slug; slug = firstQueue.shift()) {
+      const code = await tour(slug, FIRST_HALF);
+      if (finish(slug, code, 'first')) secondQueue.push(slug);
+    }
+    firstRunning -= 1;
+  };
+  const second = async () => {
+    for (;;) {
+      const slug = secondQueue.shift();
+      if (slug) {
+        finish(slug, await tour(slug, SECOND_HALF), 'second');
+        continue;
+      }
+      if (firstRunning === 0) return;
+      await new Promise((r) => setTimeout(r, 2_000));
     }
   };
-  await Promise.all(Array.from({ length: Math.min(parallel, slugs.length) }, worker));
+  await Promise.all([
+    ...Array.from({ length: firstRunning }, first),
+    ...(triage ? [] : Array.from({ length: Math.min(parallel, slugs.length) }, second)),
+  ]);
 
   const done = slugs.filter((s) => results.get(s)?.ok);
 
