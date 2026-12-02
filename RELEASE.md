@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- Homes for sale now show in the app for everyone, in the four neighbourhoods that have them: Hillbrooke (three homes, new today), Harvest Park, Grand Cascades and Rivermoore Park
 - New community video: Hillbrooke in Johns Creek, requested by an agent who lives there
 - A video an agent shoots for their Spotlight now plays in full (up to 20 seconds) instead of a three-second excerpt
 - Fixed the same photo of a nearby place sometimes playing twice in a row in a community video
