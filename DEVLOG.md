@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 21:35 UTC — phase578: the Explore film's categories are a segmented progress bar; the Video / Photos switch is square
+
+**Objective**: Owner: 「b」 off `/demos/explore-film-controls-v1` (phase576) — after 「photo video不要圆角button」 and 「底下的categories换一种样式」.
+**Actions**: `apps/mobile/components/community/TourHero.tsx` — the scrolling row of pills is one row of cells across the film's foot, each a 3 pt track that fills as its part of the film plays, its name under it, the one playing in white bold; no counts. A tap seeks to the group's first place, as before. The switch is a 34 pt box with 6 pt corners, the half in use white. `packages/shared/src/tour-buckets.ts` `tourGroupProgress` (+ tests): each group's fill is the share of ITS time that has played, so a class the film returns to later (Rivermoore's Food & shops) is part full until it has. `TourVideo` now reports the film's position with the place on screen.
+**Decisions**: Community (five or six classes) and city (five chapters on all eight films) get the same bar — the hero is shared. Cells size to their names. The hero re-renders on each 0.25 s tick for the fill; the photos list is not mounted while the film plays.
+**Resolution**: On main. `pnpm typecheck` clean, mobile community suite passes, edited files lint clean. Not seen on a device. No OTA sent.
+**Next steps**: his word for the OTA.
+
 ## 2026-12-02 21:15 UTC — phase577: The Providence Group's seven films checked for a demo; Bellmoore Park and Waterhaven re-cut
 
 **Objective**: Owner: 「province group我们有房子吗 准备去跟他们demo」, then 「检查这7个film」, then "Continue" to my offer to re-cut the two that failed the check.

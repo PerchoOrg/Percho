@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- The groups under a neighbourhood's or city's video are now a progress bar in sections — each fills as its part of the video plays, tap one to jump there — and the Video / Photos switch has square corners
 - The buttons under a neighbourhood's video are now a few broad groups — Community, Outdoors, Schools, Food & shops, Activities — instead of ten small ones
 - Tap a photo on a neighbourhood's or city's page to see the whole picture, full screen
 - A city's page has the same Video / Photos switch as a neighbourhood's
