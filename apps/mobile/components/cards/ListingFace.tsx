@@ -1,4 +1,8 @@
-import { fmlsNumberLabel } from "@percho/shared/fmls";
+import {
+	FMLS_DMCA_URL,
+	FMLS_LOGO_STATEMENT,
+	FMLS_RESULTS_DISCLOSURE,
+} from "@percho/shared/fmls";
 import { LinearGradient } from "expo-linear-gradient";
 import { Fragment } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -6,12 +10,14 @@ import type { SharedValue } from "react-native-reanimated";
 import { abbreviateAddress } from "../../lib/feed/abbreviate-address";
 import type { ListingCardV3 } from "../../lib/feed/card-types";
 import { SOUND_TAP_TARGET, type TapSlot } from "../../lib/gesture/tap-slot";
+import { openLink } from "../../lib/open-link";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
+import { FmlsListingTag } from "../FmlsListingTag";
 import { CardCorner } from "./CardCorner";
 
 /**
@@ -77,6 +83,8 @@ const PRICE_LONG_CHARS = 12;
 
 /** The bookmark disc's target id, written into `tapSlot` on touch start. */
 export const SAVE_TAP_TARGET = "save";
+/** The FMLS notice's DMCA link, written into `tapSlot` on touch start. */
+export const FMLS_DMCA_TAP_TARGET = "fmls-dmca";
 /** The explore link's target id, written into `tapSlot` on touch start. */
 export const EXPLORE_TAP_TARGET = "explore";
 
@@ -120,8 +128,10 @@ export function ListingFace({
 	const place = [abbreviateAddress(card.address), card.locality, card.zip]
 		.filter(Boolean)
 		.join(" · ");
-	/** IDX rule 13.7.b — the FMLS number rides with every FMLS listing. */
-	const mlsLabel = fmlsNumberLabel(card.mlsNumber);
+	/** The listing brokerage, as FMLS gives it — named with the listing. */
+	const listedBy = [card.listAgentName, card.listOfficeName]
+		.filter(Boolean)
+		.join(" · ");
 
 	const saved = useSavedStore((s) => s.isSaved(card.id));
 	const toggleSaved = useSavedStore((s) => s.toggle);
@@ -213,9 +223,17 @@ export function ListingFace({
 						{place}
 					</Text>
 				)}
-				{!!mlsLabel && (
+				{/* IDX 13.7.b + VOW 12.3(h)/(i): logo, number, date; and the
+				    brokerage (phase523.3, for FMLS's review of the app). */}
+				<FmlsListingTag
+					mlsNumber={card.mlsNumber}
+					updatedAt={card.fmlsUpdatedAt}
+					tone="light"
+					style={styles.fmlsTag}
+				/>
+				{!!card.mlsNumber && !!listedBy && (
 					<Text style={styles.mlsNumber} numberOfLines={1}>
-						{mlsLabel}
+						{`Listed by ${listedBy}`}
 					</Text>
 				)}
 				<View style={styles.bottomRow}>
@@ -257,6 +275,23 @@ export function ListingFace({
 						</View>
 					)}
 				</View>
+				{/* IDX 13.7(e)i on a preview, with 12.3(i)'s sentence — FMLS's
+				    words verbatim. "click here" opens the DMCA page: through the
+				    stack's tap slot in the feed, directly elsewhere. */}
+				{!!card.mlsNumber && (
+					<Text style={styles.fmlsNotice}>
+						{`${FMLS_LOGO_STATEMENT} ${FMLS_RESULTS_DISCLOSURE.before}`}
+						<Text
+							style={styles.fmlsLink}
+							accessibilityRole="link"
+							onPressIn={arm(FMLS_DMCA_TAP_TARGET)}
+							onPress={tapSlot ? undefined : () => void openLink(FMLS_DMCA_URL)}
+						>
+							{FMLS_RESULTS_DISCLOSURE.link}
+						</Text>
+						{FMLS_RESULTS_DISCLOSURE.after}
+					</Text>
+				)}
 			</View>
 		</View>
 	);
@@ -378,6 +413,14 @@ const styles = StyleSheet.create({
 		...redlineText.listingCard.address,
 		color: "rgba(255,255,255,0.72)",
 		marginTop: 6,
+	},
+	fmlsTag: { marginTop: 6 },
+	fmlsLink: { textDecorationLine: "underline" },
+	fmlsNotice: {
+		fontSize: 10,
+		lineHeight: 13,
+		color: "rgba(255,255,255,0.6)",
+		marginTop: 10,
 	},
 	mlsNumber: {
 		...redlineText.listingCard.address,

@@ -116,6 +116,8 @@ export interface ListingDetailDTO {
 	neighborhood?: string;
 	/** The FMLS listing number (`listings.mls_number`), FMLS listings only. */
 	mlsNumber?: string;
+	/** When it was last updated from FMLS (VOW 12.3(h)); FMLS listings only. */
+	fmlsUpdatedAt?: string;
 	/**
 	 * Listing agent and brokerage of an FMLS listing. FMLS's detail disclosure
 	 * says "the listing brokerage is identified in any listing details".

@@ -110,6 +110,11 @@ export interface PoolListingDTO {
    * 13.7.b: the card shows it. Omitted for every other listing.
    */
   mlsNumber?: string;
+  /** When the listing was last updated from FMLS (VOW 12.3(h)); FMLS listings only. */
+  fmlsUpdatedAt?: string;
+  /** The listing agent and brokerage, verbatim from FMLS; FMLS listings only. */
+  listAgentName?: string;
+  listOfficeName?: string;
   /** Set in stages 1–2: likeable, weighted 0.5×, match badge suppressed. */
   tease?: true;
   /** Set in stage 3: preview inside an already-liked community. */

@@ -19,22 +19,28 @@ let read: Promise<readonly ListingCardV3[]> | null = null;
 let loaded: readonly ListingCardV3[] = NONE;
 
 /**
- * The one account that sees homes, now that a live FMLS home is among them
- * (owner, 2026-12-02: 「只给我一个人的账号看做测试」, then 「直接推到正式版里
- * 只对我一个人的账户显示」). The app is not yet a Vendor System under the FMLS
- * agreement, so this is the owner's own test, not a display.
+ * The accounts that see homes, now that live FMLS homes are among them. The
+ * app is not yet a Vendor System under the FMLS agreement, so these are a
+ * test, not a display:
+ *   - the owner (2026-12-02: 「只给我一个人的账号看做测试」, then 「直接推到正式版
+ *     里 只对我一个人的账户显示」);
+ *   - `fmls-review@percho.co`, the account FMLS was given to review the web
+ *     (phase504), so FMLS can review the app before it shows homes to anyone.
  */
-const HOME_TESTER = "ebd08ce2-78a1-4150-8243-484bacc0b46c";
+const HOME_TESTERS: ReadonlySet<string> = new Set([
+	"ebd08ce2-78a1-4150-8243-484bacc0b46c",
+	"ec043190-ffd9-40c8-afa2-afba3fd48514",
+]);
 
 /**
- * Whether this phone shows homes: true only for the tester's account.
+ * Whether this phone shows homes: true only for a tester's account.
  * `undefined` until the session has been read, so a screen can wait instead
  * of redirecting away on its first render.
  */
 export function useHomesOn(): boolean | undefined {
 	const hydrated = useAuthStore((s) => s.hydrated);
 	const userId = useAuthStore((s) => s.session?.user.id);
-	return hydrated ? userId === HOME_TESTER : undefined;
+	return hydrated ? !!userId && HOME_TESTERS.has(userId) : undefined;
 }
 
 async function fetchTestHomes(): Promise<readonly ListingCardV3[]> {

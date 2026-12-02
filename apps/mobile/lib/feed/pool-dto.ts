@@ -387,6 +387,15 @@ export function parseListing(v: unknown): ListingCardV3 | null {
 		...(d.length > 0 ? { dims: d } : {}),
 		...(photoCount !== undefined ? { photoCount } : {}),
 		...(str(raw.mlsNumber) ? { mlsNumber: str(raw.mlsNumber) as string } : {}),
+		...(str(raw.fmlsUpdatedAt)
+			? { fmlsUpdatedAt: str(raw.fmlsUpdatedAt) as string }
+			: {}),
+		...(str(raw.listAgentName)
+			? { listAgentName: str(raw.listAgentName) as string }
+			: {}),
+		...(str(raw.listOfficeName)
+			? { listOfficeName: str(raw.listOfficeName) as string }
+			: {}),
 		// The server flags the gate variant; the client engine re-applies its own
 		// gate on top, so these are carried through verbatim rather than inferred.
 		...(raw.tease === true ? { tease: true as const } : {}),

@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- **Three real homes, and the sample listings are gone.** Besides 914 Meadow Club Court, two more homes for sale now have their own home tours on percho.co and appear on their neighbourhood pages: 802 Lakeglen Drive in Grand Cascades and 3383 Acorn Harvest Lane in Harvest Park. The FMLS sample listings that were on the site — none of them for sale — have been taken down. Every home shows the FMLS logo, its FMLS number, the date it was last updated from FMLS and its listing brokerage.
 - **The first real home for sale.** 914 Meadow Club Court in Rivermoore Park, Suwanee ($1.1M, six bedrooms, listed by Keller Williams Realty Atlanta Partners) is on percho.co with a 40-second home tour, and it appears among the homes on Rivermoore Park's page. The tour is the listing's own photos in the order the agent posted them, slowly panned and zoomed — no voice-over, and nothing in the photos is changed, as the FMLS licence requires. Website only; the iOS app still shows no homes.
 
 ### 2026-12-01

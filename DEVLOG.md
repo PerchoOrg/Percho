@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:20 UTC — phase523.3: the app meets FMLS's web rules for review; two more live homes; sandbox rows off
+
+**Objective**: owner: 「现在就补 并且再去查查还有别的要求需要满足的 争取一遍过」 — the app's listing screens lacked VOW 12.3(h)/(i), and FMLS is to review the app with a few test homes before anything else goes live (「放了几个测试数据 让他们去验收一下」).
+**Audit — what FMLS asked for (licence thread + `packages/shared/src/fmls.ts`) against the app's listing surfaces (feed / place-deck card, listing page):**
+- 13.7.b FMLS number with each listing — had it. 12.3(h) date last updated from FMLS — missing. 12.3(i) logo with each listing + logo sentence in the disclosure — missing. 13.7(e)i disclosure on results/preview views — on Search/Saved/Compare (all off) but NOT on the feed card, the one preview a tester sees. 13.7(e)2 detail disclosure + 13.8 technical entity — had them. Brokerage named in details — had it ("Listed by"), not on the card.
+- Live-data reminder (FMLS 2026-12-01 21:42): only Active / AUC / Pending / Hold / Sold displayable, others removed; Allow Internet Display = No removed. The six `fmls_bridge` sandbox rows were five Expired/Closed and one (5893300) no longer in the live dataset, all still `active` on the web.
+**Actions**:
+- Server: `PoolListingDTO` + `projectListing` gain `fmlsUpdatedAt`, `listAgentName`, `listOfficeName` (FMLS listings only).
+- Mobile: `components/FmlsListingTag.tsx` (FMLS's logo file on a white chip + "FMLS #… · Updated from FMLS …"); `FmlsDisclosure` opens with the logo and `FMLS_LOGO_STATEMENT`; `ListingFace` shows the tag, "Listed by agent · office" and the logo sentence + 13.7(e)i disclosure verbatim, its "click here" opening the DMCA page (new tap target `fmls-dmca`, handled in `feed.tsx`); the listing page shows the tag. DTO types/parsing extended. `assets/fmls-logo.png` copied unedited from the web.
+- `HOME_TESTERS`: the owner and `fmls-review@percho.co` (`ec043190…`).
+- Data: the six sandbox rows set `inactive` (not deleted — rows and films kept; `purge-fmls-listings.ts` if the owner wants them gone). Two more Active homes, imported as-is and filmed by `fmls-home-tour.ts` (no AI; no photo tagged or enhanced): **802 Lakeglen Drive**, Grand Cascades (MLS #7870254, KW North Atlanta, assemblies web `6e32f5d3…` / iOS `0e212daf…`) and **3383 Acorn Harvest Lane**, Harvest Park (MLS #7865593, Atlanta Communities, web `59fac884…` / iOS `cbe04d41…`). Both linked by hand; `match_community` agrees (boundary).
+**Verification**: web vitest 1541, mobile 1128, typecheck 0 both; biome clean on touched files (feed.tsx keeps its one pre-existing warning). The feed API now lists exactly the three live homes.
+**Open**: listings are snapshots — no refresh job yet; before the wider launch, a daily re-read from Bridge that updates fields, re-dates 12.3(h) and drops rows whose status or display flag no longer allows them. Not seen on a phone.
+
 ## 2026-12-02 06:40 UTC — phase523.2: the Rivermoore Park home in the store app, owner's account only; OTA
 
 **Objective**: owner: 「你们直接推到正式版里 只对我一个人的账户显示」.

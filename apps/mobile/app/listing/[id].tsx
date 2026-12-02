@@ -38,6 +38,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
 import {
 	type AppBarTab,
@@ -397,11 +398,12 @@ function ListingExploreScreen() {
 					</Text>
 					{/* IDX rule 13.7.b: the FMLS number with the listing; 13.7(e)2's
 					    disclosure promises the brokerage is named in the details. */}
-					{!!fmlsNumberLabel(detail.mlsNumber) && (
-						<Text style={styles.listedBy}>
-							{fmlsNumberLabel(detail.mlsNumber)}
-						</Text>
-					)}
+					<FmlsListingTag
+						mlsNumber={detail.mlsNumber}
+						updatedAt={detail.fmlsUpdatedAt}
+						tone="dark"
+						style={styles.fmlsTag}
+					/>
 					{(!!detail.listAgentName || !!detail.listOfficeName) && (
 						<Text style={styles.listedBy}>
 							{`Listed by ${[detail.listAgentName, detail.listOfficeName]
@@ -727,6 +729,7 @@ const styles = StyleSheet.create({
 		marginTop: 7,
 		fontFamily: fonts.ui,
 	},
+	fmlsTag: { marginTop: 6 },
 	listedBy: {
 		fontSize: 13,
 		color: explore.muted,

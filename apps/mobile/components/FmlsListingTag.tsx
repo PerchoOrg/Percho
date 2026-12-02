@@ -1,0 +1,79 @@
+/**
+ * FmlsListingTag — what every FMLS listing carries wherever the app shows it,
+ * as on the web (`apps/web/.../FmlsListingTag.tsx`): the FMLS logo (VOW rule
+ * 12.3(i)), the FMLS number (IDX 13.7.b) and the date the listing was last
+ * updated from FMLS (VOW 12.3(h)). Renders nothing without an FMLS number.
+ *
+ *   tone="light"  white text, on a card's dark scrim
+ *   tone="dark"   ink text, on a page
+ */
+import { fmlsNumberLabel, fmlsUpdatedLabel } from "@percho/shared/fmls";
+import {
+	Image,
+	type StyleProp,
+	StyleSheet,
+	Text,
+	View,
+	type ViewStyle,
+} from "react-native";
+import { colors } from "../theme/tokens";
+import { textStyles } from "../theme/typography";
+
+const LOGO = require("../assets/fmls-logo.png");
+/** FMLS's file is 247 × 108. */
+const LOGO_RATIO = 247 / 108;
+
+/**
+ * The FMLS logo as FMLS supplied it, on a white chip so it stays legible over
+ * a photo as well as on a page.
+ */
+export function FmlsLogo({ height = 14 }: { height?: number }) {
+	return (
+		<View style={styles.chip}>
+			<Image
+				source={LOGO}
+				style={{ height, width: Math.round(height * LOGO_RATIO) }}
+				resizeMode="contain"
+				accessibilityLabel="FMLS"
+			/>
+		</View>
+	);
+}
+
+export function FmlsListingTag({
+	mlsNumber,
+	updatedAt,
+	tone,
+	style,
+}: {
+	mlsNumber: string | null | undefined;
+	updatedAt: string | null | undefined;
+	tone: "light" | "dark";
+	style?: StyleProp<ViewStyle>;
+}) {
+	const number = fmlsNumberLabel(mlsNumber);
+	if (!number) return null;
+	const updated = fmlsUpdatedLabel(updatedAt);
+	const text = tone === "light" ? styles.light : styles.dark;
+	return (
+		<View style={[styles.row, style]}>
+			<FmlsLogo />
+			<Text style={[styles.text, text]} numberOfLines={1}>
+				{updated ? `${number} · ${updated}` : number}
+			</Text>
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	row: { flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
+	chip: {
+		backgroundColor: "#FFFFFF",
+		borderRadius: 3,
+		paddingHorizontal: 3,
+		paddingVertical: 2,
+	},
+	text: { ...textStyles.footnote, fontSize: 13, lineHeight: 18, flexShrink: 1 },
+	light: { color: "rgba(255,255,255,0.8)" },
+	dark: { color: colors.ink2 },
+});

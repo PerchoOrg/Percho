@@ -172,6 +172,11 @@ export interface ListingCardV3 {
 	photoCount?: number;
 	/** FMLS listing number, FMLS listings only — IDX rule 13.7.b puts it on the card. */
 	mlsNumber?: string;
+	/** When it was last updated from FMLS (VOW 12.3(h)); FMLS listings only. */
+	fmlsUpdatedAt?: string;
+	/** Listing agent and brokerage, verbatim from FMLS; FMLS listings only. */
+	listAgentName?: string;
+	listOfficeName?: string;
 }
 
 /** One "why people love it" tile. Mirrors `CommunityReason` on the server. */
