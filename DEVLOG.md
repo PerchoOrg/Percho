@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:30 UTC — phase550: design page v7 — a named back button, no centred title
+
+**Objective**: owner: the title over a community card is its city, over a home card its community, with a bare arrow to go back — confusing; he proposed the title name the current card and the arrow become "Back to City/Community". Asked what I thought.
+**My answer**: the named back, yes; the title as the current card, no — the community's name is already on its film and a home's address on its foot (his own 2026-11-23 rule against the block repeating the card), three things do not fit one 352 pt row once "More homes ›" is there, and a fixed title that changes on every swipe pulls the eye. Proposed instead: no centred title; the left says where back goes ("‹ Suwanee, GA", "‹ Edinburgh"), the card says what it is. He: 「好按照你说的出demo」.
+**Actions**: `apps/web/public/demos/home-design-v7/index.html` — a city's communities and a neighbourhood's homes, each with the named back. Proposal only; `PlaceBlock`'s header is unchanged.
+**Open — his answers**: both levels as drawn; whether the home page's bar becomes "‹ Edinburgh" too. Lost if built: the header's second line ("Communities", "Homes · city").
+
 ## 2026-12-02 15:23 UTC — phase549: the home card gets an Explore button and loses two lines
 
 **Objective**: owner on `/demos/home-design-v6`: 「房子卡片没有一个明显的button可以看详情 / 卡片下方的primary on main那一行移到详情 listed by 那块一定要有吗？」.
