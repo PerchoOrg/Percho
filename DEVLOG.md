@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:33 UTC — phase563: agent sign-up ends on the You tab; no library photos on New Spotlight
+
+**Objective**: owner, watching an agent register: 「点击i am agent 之后出现了拍照的画面 - 这个是单独的步骤和按钮， 不要直接打开。并且拍照的画面里自动出现photo里的最新一张照片 不要这个 打开相机就好了」.
+**Actions**:
+- `app/agent/join.tsx`: a first sign-up no longer `router.replace("/agent/new")`; it dismisses the stack and lands on the You tab, where the new card and "＋ New Spotlight" are. Editing the card still goes back. `app/welcome.tsx` header comment follows.
+- `app/agent/new.tsx` `Start`: the viewfinder is plain ink and the library row's icon is the two blank cards — neither shows the newest library photos. `recentPhotos` removed from `lib/agent/device.ts` (no other caller).
+**Decisions**: read "打开相机就好了" as "the tile opens the camera, with nothing of theirs behind it" — the screen's two ways in (camera / library, his pick "B", phase456) stay. A live camera preview in the tile would need expo-camera, a native module and so a new build; not done, not asked.
+**Verification**: mobile typecheck 0, vitest 1160 passed. Biome on `new.tsx` reports the same three findings as on main (import order, format, an effect's dependencies at the `MarkPlace` effect) — none from this change. Not seen on a device.
+**Next steps**: JS only — reaches the dev client through Metro once the reference worktree is pulled; store builds need an OTA, on the owner's word.
+
 ## 2026-12-02 18:40 UTC — phase562: Hillbrooke's three homes in; homes shown to every account; fifteenth production OTA
 
 **Objective**: owner, after Hillbrooke's film (phase560): 「这个社区有active 房子吗？有的话放进去」, then 「现在让房源信息对所有人都能看 没几套 现在是小范围demo」.

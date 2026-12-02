@@ -51,7 +51,6 @@ import {
 import {
 	type Picked,
 	pickMaterial,
-	recentPhotos,
 	takeMaterial,
 	uploadAll,
 } from "../../lib/agent/device";
@@ -225,10 +224,10 @@ export default function NewSpotlight() {
 }
 
 /**
- * The first screen (phase456, design "B"): most of it a viewfinder — the
- * agent's newest photo behind it when the library is already open to Percho,
- * else plain ink — with corner marks and a white shutter; under it one row
- * for the library, its icon the two newest photos.
+ * The first screen (phase456, design "B"): most of it a viewfinder — plain
+ * ink, corner marks and a white shutter; under it one row for the library.
+ * Neither shows the agent's own newest photos any more (owner 2026-12-02:
+ * 「自动出现photo里的最新一张照片 不要这个 打开相机就好了」).
  */
 function Start(props: {
 	bottom: number;
@@ -237,11 +236,6 @@ function Start(props: {
 	onShoot: () => void;
 	onPick: () => void;
 }) {
-	const [recent, setRecent] = useState<string[]>([]);
-	useEffect(() => {
-		void recentPhotos(2).then(setRecent);
-	}, []);
-	const [back, front] = recent;
 	return (
 		<View style={[styles.start, { paddingBottom: props.bottom + 14 }]}>
 			<Pressable
@@ -253,9 +247,6 @@ function Start(props: {
 			>
 				{({ pressed }) => (
 					<>
-						{back ? (
-							<Image source={{ uri: back }} style={StyleSheet.absoluteFill} />
-						) : null}
 						<View style={[StyleSheet.absoluteFill, styles.finderShade]} />
 						<View style={[styles.corner, styles.cornerTL]} />
 						<View style={[styles.corner, styles.cornerTR]} />
@@ -277,18 +268,8 @@ function Start(props: {
 				style={({ pressed }) => [styles.libRow, pressed && styles.down]}
 			>
 				<View style={styles.stack}>
-					{back && front ? (
-						<>
-							<Image source={{ uri: back }} style={[styles.stackPic, styles.stackBack]} />
-							<Image source={{ uri: front }} style={[styles.stackPic, styles.stackFront]} />
-						</>
-					) : (
-						// No library access yet: the same two cards, blank.
-						<>
-							<View style={[styles.stackPic, styles.stackBack, styles.stackBlank]} />
-							<View style={[styles.stackPic, styles.stackFront, styles.stackBlankFront]} />
-						</>
-					)}
+					<View style={[styles.stackPic, styles.stackBack, styles.stackBlank]} />
+					<View style={[styles.stackPic, styles.stackFront, styles.stackBlankFront]} />
 				</View>
 				<Text style={styles.libTxt}>Choose from your photos</Text>
 				<Text style={styles.chev}>›</Text>
