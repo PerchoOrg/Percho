@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho — 房子卡：照片匀速滑过，一碰就归你（设计方案 v2）</title>
+<style>
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,system-ui,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;
+  --ink:#111111;--ink2:#5E5E5E;--ink3:#737373;--line:rgba(0,0,0,.13);--green:#0E4534;--mark:#C86B3C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E6E6E3;font-family:var(--ui);color:#161616;padding:24px 12px 90px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 30px/1.2 var(--ui);letter-spacing:-.4px;margin-bottom:10px}
+h2{font:700 23px/1.3 var(--ui);margin:0 0 8px}
+p,li{font:400 16px/1.7 var(--ui);color:#555}
+p{margin:6px 0;max-width:820px}
+b{color:#161616}
+ul{margin:6px 0 6px 22px;max-width:820px}
+section{margin-top:60px}
+.box{background:rgba(255,255,255,.7);border-radius:10px;padding:12px 18px;margin-top:12px;max-width:840px}
+.box p{margin:3px 0}
+.phones{display:flex;flex-wrap:wrap;gap:34px 30px;justify-content:center;margin-top:22px}
+.shot{width:390px}
+.lab{font:800 20px/1.3 var(--ui);margin-bottom:10px}
+.cap{font:400 15px/1.6 var(--ui);color:#555;margin-top:12px}
+.cap li{font-size:15px;line-height:1.6}
+.again{display:inline-block;margin-top:12px;height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--green);color:#fff;font:600 15px var(--ui);cursor:pointer}
+
+/* ── phone, drawn at 1 pt = 1 px ─────────────────────── */
+.phone{width:390px;height:844px;border-radius:44px;background:#fff;color:var(--ink);overflow:hidden;position:relative;
+  box-shadow:0 3px 10px rgba(20,22,21,.08),0 18px 44px rgba(20,22,21,.2);display:flex;flex-direction:column}
+.status{height:47px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 9px;font:600 16px var(--ui)}
+.status span:last-child{font-size:12px;letter-spacing:1px}
+.homebar{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;margin-left:-67px;background:#111;opacity:.9;pointer-events:none;z-index:5}
+.prow{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 19px}
+.place{font:400 17px var(--ui);color:var(--ink2);white-space:nowrap}
+.place b{font-weight:600;color:var(--ink)}
+.map{height:30px;padding:0 12px;border-radius:15px;background:var(--green);color:#fff;font:600 14px/30px var(--ui)}
+.figs{height:58px;flex:none;display:flex;padding:0 19px;margin:6px 0 14px}
+.figs div{flex:1 1 0;min-width:0;padding-left:12px;border-left:1px solid var(--line)}
+.figs div:first-child{padding-left:0;border-left:0;flex:1.5 1 0}
+.figs b{display:block;font:800 26px/1.2 var(--ui);letter-spacing:-.5px;color:var(--ink)}
+.figs span{display:block;font:400 14px/1.3 var(--ui);color:var(--ink2);white-space:nowrap}
+.stage{flex:none;height:537px;margin:0 11px;position:relative}
+.corner{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:3}
+.disc{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;display:flex;align-items:center;justify-content:center;font:400 17px var(--ui)}
+.disc.red{color:#FF5A5F}
+.gap{flex:1 1 0}
+.tabs{height:83px;flex:none;border-top:1px solid var(--line);display:flex;padding:12px 8px 0;background:#fff}
+.tabs div{flex:1;text-align:center;font:500 12px var(--ui);color:#8C8C8C}
+.tabs div.on{color:var(--green);font-weight:700}
+.tabs i{display:block;font:400 19px/24px var(--ui);font-style:normal}
+
+/* the card: a strip of whole photos that drifts up, a fixed foot */
+.pcard{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.strip{flex:1;min-height:0;overflow-y:scroll;scrollbar-width:none;cursor:grab;touch-action:pan-y;position:relative}
+.strip::-webkit-scrollbar{display:none}
+.strip.drag{cursor:grabbing}
+.strip img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:3px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.count{position:absolute;right:10px;bottom:68px;height:26px;padding:0 10px;border-radius:13px;background:rgba(14,13,11,.55);color:#fff;font:600 13px/26px var(--ui);z-index:3}
+.mode{position:absolute;left:10px;bottom:68px;height:26px;padding:0 10px;border-radius:13px;background:rgba(14,13,11,.55);color:#fff;font:600 12px/26px var(--ui);z-index:3;transition:opacity .4s}
+.track{position:absolute;right:4px;top:56px;bottom:104px;width:3px;border-radius:2px;background:rgba(255,255,255,.35);z-index:3}
+.track i{position:absolute;left:0;width:3px;height:36px;border-radius:2px;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.4)}
+.foot{flex:none;height:58px;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:0 16px;background:#fff}
+.foot b{font:700 15px/1.3 var(--ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot b u{text-decoration:none;color:var(--green)}
+.foot span{font:400 12px/1.35 var(--ui);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* home page: everything by hand */
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.top{position:absolute;top:56px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.pad{padding:16px 18px 0}
+.price{font:800 32px/1.1 var(--ui);letter-spacing:-.6px}
+.spec{font:400 16px/1.5 var(--ui);color:var(--ink);margin-top:4px}
+.addr{font:400 14px/1.5 var(--ui);color:var(--ink2)}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sec h4{font:700 19px var(--ui);letter-spacing:-.2px;margin-bottom:10px}
+.hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hero::-webkit-scrollbar{display:none}
+.hero img{flex:none;width:390px;aspect-ratio:3/2;object-fit:cover;scroll-snap-align:start}
+.comm{display:flex;gap:12px;align-items:center}
+.comm .th{flex:none;width:112px;height:150px;border-radius:14px;background:#20262A center/cover;position:relative}
+.comm .th::after{content:"▶";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:19px;background:rgba(255,255,255,.92);color:#111;font:400 15px/38px var(--ui);text-align:center;text-indent:2px}
+.comm .tx{flex:1;min-width:0}
+.comm .tx b{display:block;font:700 18px/1.25 var(--ui)}
+.comm .tx span{display:block;font:400 14px/1.5 var(--ui);color:var(--ink2)}
+.cf{display:flex;gap:14px;margin-top:8px}
+.cf div b{font:800 20px/1.1 var(--ui)}
+.cf div span{font-size:12px}
+.fit{display:flex;justify-content:space-between;font:400 15px/1.5 var(--ui);padding:5px 0}
+.fit b{font-weight:700;color:var(--green)}
+.all{margin:0 -18px}
+.all img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>房子卡：照片匀速滑过，一碰就归你</h1>
+  <p>按你说的改了：不再两张两张地换。卡上是这套房<b>所有照片</b>，每张都是整张，上下接成一条，<b>匀速往上走</b>，像看一卷胶片。手指一碰，它就停下，之后上下拖由你控制。点进去的房子页完全手动，什么都不自动走。</p>
+  <div class="box"><p>照片是免费图库的示意图，不是真实房源，也不是 FMLS 的照片；价格、地址、编号都是假的。线上什么都没有改。</p></div>
+
+  <section>
+    <h2>一、Feed 里的房子卡</h2>
+    <p>电脑上：等它自己走几秒，然后用鼠标在照片上拖、或者滚轮，它就停下归你。手机上：直接用手指拖。</p>
+    <div class="phones">
+      <div class="shot">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="prow"><div class="place"><b>Suwanee, GA</b> · Gwinnett County</div><div class="map">Map</div></div>
+          <div class="figs"><div><b>$735,000</b><span>list price</span></div><div><b>4 · 3</b><span>beds · baths</span></div><div><b>2,910</b><span>sqft</span></div></div>
+          <div class="stage"><div class="pcard">
+            <div class="corner"><div class="disc">↗</div><div class="disc">👎</div><div class="disc red">♥</div></div>
+            <div class="strip" id="strip"></div>
+            <div class="track"><i id="thumb"></i></div>
+            <div class="mode" id="mode">自动</div>
+            <div class="count" id="count">1 / 6</div>
+            <div class="foot"><b>1234 Sample Ln · <u>Edinburgh ›</u></b><span>FMLS #0000000 · Updated Dec 2 · Listed by Sample Realty</span></div>
+          </div></div>
+          <div class="gap"></div>
+          <div class="tabs"><div class="on"><i>▶</i>Feed</div><div><i>⌕</i>Search</div><div><i>♡</i>Saved</div><div><i>☰</i>You</div></div>
+          <div class="homebar"></div>
+        </div>
+        <button class="again" id="again">重新开始（模拟翻到这张卡）</button>
+      </div>
+      <div class="shot">
+        <ul class="cap" style="margin-top:0">
+          <li><b>翻到这张卡</b>：照片从第一张开始，匀速往上走，大约每 5 秒走过一张。放到最后一张，接着从第一张再来，不停顿。</li>
+          <li><b>手指一碰</b>（上下拖、点住）：马上停下。之后拖到哪里就停在哪里，这张卡不会再自己走。左下角的小字从「自动」变成「手动」，只是给你看清状态的，真实 app 里要不要留这行字你定。</li>
+          <li><b>左右滑</b>还是翻到下一张卡，和现在一样。下一张房子卡重新从自动开始。</li>
+          <li><b>右边一条细线</b>是进度，右下角是第几张。</li>
+          <li><b>点照片</b>进房子页；<b>点 Edinburgh ›</b> 去这个 community。</li>
+          <li>上面那一行地点和三个数字、右上角的按钮、底部的栏，都不动。静音按钮去掉了：照片卡没有声音。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、点进去的房子页：完全手动</h2>
+    <p>手机里可以上下滑，顶部照片可以左右滑。</p>
+    <div class="phones">
+      <div class="shot">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="top"><div class="disc">‹</div><div class="disc red">♥</div></div>
+          <div class="scroll">
+            <div class="hero" id="hero"></div>
+            <div class="pad">
+              <div class="price">$735,000</div>
+              <div class="spec">4 bd · 3 ba · 2,910 sqft</div>
+              <div class="addr">1234 Sample Ln, Suwanee, GA · FMLS #0000000</div>
+              <div class="sec"><h4>Living in Edinburgh</h4>
+                <div class="comm">
+                  <div class="th" id="cth"></div>
+                  <div class="tx"><b>Edinburgh</b><span>Suwanee · Gwinnett County</span>
+                    <div class="cf"><div><b>A+</b><span>schools</span></div><div><b>9 min</b><span>to I-85</span></div><div><b>11</b><span>homes for sale</span></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="sec"><h4>How it fits you</h4>
+                <div class="fit"><span>Budget</span><b>Within range</b></div>
+                <div class="fit"><span>Schools</span><b>A+</b></div>
+                <div class="fit"><span>Commute</span><b>9 min to I-85</b></div>
+              </div>
+              <div class="sec"><h4>Monthly cost</h4><div class="fit"><span>Estimated payment</span><b>$4,620</b></div></div>
+              <div class="sec"><h4>All 6 photos</h4><div class="all" id="all"></div></div>
+              <div style="height:60px"></div>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="shot">
+        <ul class="cap" style="margin-top:0">
+          <li><b>顶部</b>：照片整张显示，左右滑看下一张，不自动换。</li>
+          <li><b>Living in Edinburgh</b>：这套房所在 community 的片子和三个数字，点了才播。</li>
+          <li><b>All 6 photos</b>：全部照片整张、按经纪人的顺序竖着排，自己往下滑着看。和 feed 卡上那一条是同一组照片、同一个顺序，只是这里不会自己走。</li>
+          <li>How it fits you、Monthly cost 是现有的。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>没画出来、但你要知道的</h2>
+    <ul>
+      <li><b>速度</b>：现在是每 5 秒左右走过一张。快了慢了告诉我一个感觉就行，比如「再慢一点」。</li>
+      <li><b>FMLS 的长声明</b>：卡底部只有两行位置放编号、更新日期、经纪公司；长的那段放哪，要和 FMLS 对 app 的审核一起定。审完之前线上的房子卡不动。</li>
+      <li>这样做不用给每套房渲染视频，FMLS 每天同步一次，新房当天就能出现。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>要你回复的</h2>
+    <div class="box"><p><b>1. 房子卡</b>：就这样做 / 要改哪里。</p></div>
+    <div class="box"><p><b>2. 速度</b>：合适 / 快一点 / 慢一点。</p></div>
+    <div class="box"><p><b>3. 「自动 / 手动」那行小字</b>：留着 / 去掉。我推荐<b>去掉</b>，碰一下就停已经说明了一切。</p></div>
+    <p style="margin-top:14px">回一句比如「就这样，慢一点，去掉小字」就行。</p>
+  </section>
+</div>
+
+<script>
+const P = [1, 2, 3, 4, 5, 6].map((n) => `../home-photos-v1/p${n}.jpg`);
+const imgs = P.map((src) => `<img src="${src}" alt="" draggable="false">`).join('');
+
+// ── the card ──────────────────────────────────────────────
+const strip = document.getElementById('strip');
+const count = document.getElementById('count');
+const thumb = document.getElementById('thumb');
+const mode = document.getElementById('mode');
+// Two copies of the gallery so the drift wraps without a jump.
+strip.innerHTML = imgs + imgs;
+
+const SPEED = 50; // px a second: one 3:2 photo (≈248 px) every ~5 s
+let auto = true;
+let pos = 0;
+let last = 0;
+const loopH = () => strip.scrollHeight / 2;
+
+function frame(t) {
+  if (auto) {
+    if (last) pos += ((t - last) / 1000) * SPEED;
+    if (pos >= loopH()) pos -= loopH();
+    strip.scrollTop = pos;
+  }
+  last = t;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function takeOver() {
+  if (!auto) return;
+  auto = false;
+  mode.textContent = '手动';
+}
+strip.addEventListener('wheel', takeOver, { passive: true });
+strip.addEventListener('touchstart', takeOver, { passive: true });
+
+// Mouse drag, as a finger would.
+let dragY = null;
+strip.addEventListener('pointerdown', (e) => {
+  takeOver();
+  if (e.pointerType !== 'mouse') return;
+  dragY = e.clientY;
+  strip.classList.add('drag');
+  strip.setPointerCapture(e.pointerId);
+});
+strip.addEventListener('pointermove', (e) => {
+  if (dragY === null) return;
+  strip.scrollTop -= e.clientY - dragY;
+  dragY = e.clientY;
+});
+const endDrag = () => { dragY = null; strip.classList.remove('drag'); };
+strip.addEventListener('pointerup', endDrag);
+strip.addEventListener('pointercancel', endDrag);
+
+// Wrap by hand too, so a manual scroll also never hits an end.
+strip.addEventListener('scroll', () => {
+  const h = loopH();
+  if (!auto && h) {
+    if (strip.scrollTop >= h) strip.scrollTop -= h;
+    else if (strip.scrollTop <= 0) strip.scrollTop += h;
+  }
+  const photoH = h / P.length;
+  const top = ((strip.scrollTop % h) + h) % h;
+  count.textContent = `${Math.min(P.length, Math.floor((top + photoH * 0.35) / photoH) % P.length + 1)} / ${P.length}`;
+  const track = thumb.parentElement.clientHeight - thumb.clientHeight;
+  thumb.style.top = `${(top / h) * track}px`;
+});
+
+document.getElementById('again').addEventListener('click', () => {
+  auto = true;
+  pos = 0;
+  strip.scrollTop = 0;
+  mode.textContent = '自动';
+});
+
+// ── the home page ─────────────────────────────────────────
+document.getElementById('hero').innerHTML = imgs;
+document.getElementById('all').innerHTML = imgs;
+document.getElementById('cth').style.backgroundImage =
+  "url('https://videodelivery.net/bbcc652c5781ea1227d705a6661fbe68/thumbnails/thumbnail.jpg?time=5s&height=600')";
+</script>
+</body>
+</html>
