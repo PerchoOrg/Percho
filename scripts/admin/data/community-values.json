@@ -91,6 +91,12 @@
       "median": 493690,
       "taxYear": 2026
     },
+    "heritage-at-roswell": {
+      "county": "Fulton",
+      "homes": 313,
+      "median": 386400,
+      "taxYear": 2023
+    },
     "hillshire-commons": {
       "county": "Forsyth",
       "homes": 15,
@@ -108,6 +114,12 @@
       "homes": 498,
       "median": 1216400,
       "taxYear": 2026
+    },
+    "martin-s-landing-2": {
+      "county": "Fulton",
+      "homes": 1829,
+      "median": 377800,
+      "taxYear": 2023
     },
     "medlock-bridge": {
       "county": "Fulton",
