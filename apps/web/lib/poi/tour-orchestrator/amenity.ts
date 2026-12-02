@@ -91,7 +91,12 @@ const AMENITY_RULES: Array<[Amenity, RegExp]> = [
   // lake photo labelled green space reads as a mistake.
   ['lake', /\b(lake|lakes|pond|ponds|lakeside|lakefront|dock|fishing)\b/i],
   ['trails', /\b(trail|trails|greenway|walking-path|walking path|nature-trail|boardwalk)\b/i],
-  ['green_space', /\b(green-space|greenspace|lawn|pavilion|dog-park|dog park|garden|courtyard)\b/i],
+  // A fire pit is a place residents name; Vickery's came out "Amenities" and
+  // got no slot (phase571).
+  [
+    'green_space',
+    /\b(green-space|greenspace|lawn|pavilion|fire-pit|fire pit|firepit|dog-park|dog park|garden|courtyard)\b/i,
+  ],
 ];
 
 /**
