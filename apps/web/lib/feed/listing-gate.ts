@@ -129,6 +129,8 @@ export interface PoolListingDTO {
   mlsNumber?: string;
   /** When the listing was last updated from FMLS (VOW 12.3(h)); FMLS listings only. */
   fmlsUpdatedAt?: string;
+  /** The feed's status, sent only when the card must mark it (Pending, Active Under Contract). */
+  fmlsStatus?: string;
   /** The listing agent and brokerage, verbatim from FMLS; FMLS listings only. */
   listAgentName?: string;
   listOfficeName?: string;

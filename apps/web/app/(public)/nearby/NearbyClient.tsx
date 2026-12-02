@@ -259,6 +259,7 @@ export function NearbyClient() {
       distanceMi: typeof card.distance === 'number' ? card.distance : null,
       mlsNumber: card.listing.mlsNumber ?? null,
       fmlsUpdatedAt: card.listing.fmlsUpdatedAt ?? null,
+      fmlsStatus: card.listing.fmlsStatus ?? null,
     };
   });
 

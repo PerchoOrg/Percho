@@ -172,6 +172,8 @@ export type BrowseCard = {
     mlsNumber?: string | null;
     /** When the listing was last updated from FMLS (VOW rule 12.3(h)); FMLS listings only. */
     fmlsUpdatedAt?: string | null;
+    /** The feed's status for an FMLS listing ("Pending"…); the card marks one that is not plain Active. */
+    fmlsStatus?: string | null;
   };
   agent: {
     /**

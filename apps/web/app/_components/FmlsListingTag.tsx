@@ -1,11 +1,12 @@
 /**
  * FmlsListingTag — what every FMLS listing carries wherever it is shown:
  * the FMLS logo (VOW rule 12.3(i)), the FMLS number (IDX 13.7.b) and the date
- * the listing was last updated from FMLS (VOW 12.3(h)). Renders nothing for a
+ * the listing was last updated from FMLS (VOW 12.3(h)) — and, ahead of them,
+ * its status when it is under contract or pending. Renders nothing for a
  * listing with no FMLS number. No hooks, so it works in server and client trees.
  */
 
-import { fmlsNumberLabel, fmlsUpdatedLabel } from '@percho/shared/fmls';
+import { fmlsNumberLabel, fmlsStatusLabel, fmlsUpdatedLabel } from '@percho/shared/fmls';
 
 /** The FMLS logo as FMLS supplied it (2026-12-01 email), at `height` px. */
 export function FmlsLogo({ height = 12, className = '' }: { height?: number; className?: string }) {
@@ -23,18 +24,27 @@ export function FmlsLogo({ height = 12, className = '' }: { height?: number; cla
 export function FmlsListingTag({
   mlsNumber,
   updatedAt,
+  status,
   className = '',
 }: {
   mlsNumber: string | null | undefined;
   updatedAt: string | null | undefined;
+  status?: string | null;
   className?: string;
 }) {
   const number = fmlsNumberLabel(mlsNumber);
   if (!number) return null;
   const updated = fmlsUpdatedLabel(updatedAt);
+  const mark = fmlsStatusLabel(status);
   // Two lines: a card is often too narrow for the number and the date on one.
   return (
     <span className={`flex min-w-0 flex-col ${className}`}>
+      {mark && (
+        // Solid, so it reads on a page and over a film alike.
+        <span className="mb-1 self-start rounded bg-white px-1.5 py-0.5 font-semibold text-neutral-900 ring-1 ring-neutral-900/15">
+          {mark}
+        </span>
+      )}
       <span className="flex min-w-0 items-center gap-1.5">
         <FmlsLogo />
         <span className="truncate">{number}</span>

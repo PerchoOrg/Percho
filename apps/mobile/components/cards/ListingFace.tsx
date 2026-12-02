@@ -228,6 +228,7 @@ export function ListingFace({
 				<FmlsListingTag
 					mlsNumber={card.mlsNumber}
 					updatedAt={card.fmlsUpdatedAt}
+					status={card.fmlsStatus}
 					tone="light"
 					style={styles.fmlsTag}
 				/>

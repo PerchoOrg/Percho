@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:02 UTC — phase548: a status mark on FMLS homes that are pending or under contract
+
+**Objective**: owner: 「加状态标记」 — phase545 keeps Pending and Active Under Contract homes on display, and their cards looked like any home for sale.
+**Actions**:
+- `packages/shared/src/fmls.ts` `fmlsStatusLabel`: "Pending" → `Pending`, "Active Under Contract" → `Under contract`, anything else (plain Active included) → nothing.
+- The mark is drawn by `FmlsListingTag` on both sides (web `app/_components`, mobile `components`), ahead of the FMLS logo and number: a white chip with ink text, the logo chip's treatment, so it reads over a film and on a page. Every FMLS surface already carries the tag, so every one gets the mark: web grid, browse caption card, community carousel and sheet, saved, nearby, search, `/watch/home`; app feed card and listing page.
+- Data: the status is `home_details.status`, which the refresh rewrites every six hours — no new column. Ten list selects read it as `fmls_status:home_details->>status` (each run against the database); `detail.ts` reads the parsed object. `fmlsStatus` travels beside `fmlsUpdatedAt` through the card types; the mobile feed sends it only when there is something to mark.
+- `listing-refresh.ts`: the `FMLS status: Pending.` description line of phase545 is gone (`keptStatusNote` deleted) — the card says it now. The importer keeps its sandbox line for statuses that are not kept.
+- DEVLOG order: the phase545 entry (14:45) had landed below phase544's 14:40 entry and `devlog-order.test.ts` was failing on main; moved into place.
+**Decisions**: in the tag rather than beside each card's price — one component per side instead of eight layouts, and no surface can be missed. No colour: amber was turned down on the phone in the restyle; white-on-film matches the logo chip.
+**Verification**: web typecheck 0, vitest 1622 passed; mobile typecheck 0, vitest 1160 passed; biome clean on touched files except two pre-existing errors (`detail.ts` format, feed `route.ts` import order). The three live homes are all Active, so **the mark has not been seen on a real card** — on web or on a phone.
+**Open**: app side reaches phones with the next OTA or build (not sent). Nothing watches the refresh job (phase545).
+**Next steps**: look at the mark on the first home that goes under contract; move it beside the price if the tag is too quiet a place.
+
 ## 2026-12-02 14:57 UTC — phase547: design page v6 — the home card and page as phase546 built them
 
 **Objective**: owner, on the phase546 summary, before any OTA: 「给我看个demo」.
@@ -48,16 +62,6 @@ rotation, not on the way in.
 **Objective**: owner, after the What's New draft and the review notes: 「提交」.
 **Actions**: reviewSubmission `1519077d-859f-4fa7-8b81-b3041a477a48` with version `d41d6de1…` → `WAITING_FOR_REVIEW`, submitted 2026-12-02T14:45:35Z; release type MANUAL. (The build entry below was stamped 15:20 by mistake; corrected to 14:40.)
 **Next steps**: when it is approved, the owner releases by hand; then search the US store for `perche` and `percho` and report where Percho stands. Until then OTAs for store 1.1.2 (25) need the reverts in the 14:35 entry; do not publish to a runtime that is in review.
-## 2026-12-02 14:40 UTC — phase544: 1.1.3 (27) built, uploaded and attached — not submitted
-
-**Objective**: the store build for the new search fields (see the 14:35 entry).
-**Actions**:
-- `eas build --platform ios --profile production --non-interactive` from main `57e56027` → `5365f940-a2af-4317-bece-f126f9f6b647`, FINISHED, **1.1.3 (27)**. `eas submit --id 5365f940… --profile production` (ASC key in `eas.json` locally, reverted) → submission `50b8b940…`; ASC build `43d7b34a-78fd-4606-bbb8-b7e53f2195f7` `VALID`, `usesNonExemptEncryption: false`; added to `Internal`. `app.json` buildNumber 27 committed here (the number only — autoIncrement re-indents the file).
-- ASC version 1.1.3 `d41d6de1-9251-4c8d-9b67-60619ac07771`, `PREPARE_FOR_SUBMISSION`, MANUAL, build 27 attached. en-US: name `Percho: Neighborhood Films`, subtitle `Home buying & real estate` (appInfo `38e5b41a…`), the keywords of the 14:35 entry, description (American spelling + agents paragraph), promotional text, What's New drafted from RELEASE since 1.1.2. Both screenshot sets (9 each) carried over.
-- Review notes (`058148e7…`) rewritten for 1.1.3: what changed, background audio mode gone, the agent question after sign-in, card price as asking price or estimate, and — stated plainly — that a home-listing screen under development is limited to two named test accounts (`HOME_TESTERS`) and the demo account does not see it.
-**Evidence for the cause**: the owner's screenshot of the store — a search for "percho" answers "Showing results for *perche* · Search for percho instead?", an ad, then "Perche | On-demand car rentals". The correction is Apple's, server-side; the `perche` keyword is the direct answer to it.
-**Web, live**: `www.percho.co/` carries `apple-itunes-app` (`app-id=6806748456`) and the "Get the iPhone app" link; `/watch/c/northbrooke` still has exactly one tag, with its `app-argument`.
-**Open**: owner's word on the What's New draft, then the review submission (`~/.asc-tools/submit.mjs` pattern with the new version id). Installing 27 from TestFlight replaces the dev client on a phone.
 ## 2026-12-02 14:45 UTC — phase545: live FMLS listings re-read from the feed every six hours
 
 **Objective**: owner: 「对于房子信息的更新 比如每天定时下架inactive的房子 做一个scheduling service？」 then 「do it」 on the proposal (a script on a launchd schedule rather than a new service; every 6 h; Pending stays, Sold goes; one additive column). Closes the open item of 2026-12-01 ("listings are snapshots — no refresh job yet").
@@ -83,6 +87,16 @@ rotation, not on the way in.
 - `mls_sync_state` / `sync-worker.ts` remain built and unrun.
 **Next steps**: owner's word on a status mark for Pending / Under Contract; a staleness alert when listings go beyond a handful.
 
+## 2026-12-02 14:40 UTC — phase544: 1.1.3 (27) built, uploaded and attached — not submitted
+
+**Objective**: the store build for the new search fields (see the 14:35 entry).
+**Actions**:
+- `eas build --platform ios --profile production --non-interactive` from main `57e56027` → `5365f940-a2af-4317-bece-f126f9f6b647`, FINISHED, **1.1.3 (27)**. `eas submit --id 5365f940… --profile production` (ASC key in `eas.json` locally, reverted) → submission `50b8b940…`; ASC build `43d7b34a-78fd-4606-bbb8-b7e53f2195f7` `VALID`, `usesNonExemptEncryption: false`; added to `Internal`. `app.json` buildNumber 27 committed here (the number only — autoIncrement re-indents the file).
+- ASC version 1.1.3 `d41d6de1-9251-4c8d-9b67-60619ac07771`, `PREPARE_FOR_SUBMISSION`, MANUAL, build 27 attached. en-US: name `Percho: Neighborhood Films`, subtitle `Home buying & real estate` (appInfo `38e5b41a…`), the keywords of the 14:35 entry, description (American spelling + agents paragraph), promotional text, What's New drafted from RELEASE since 1.1.2. Both screenshot sets (9 each) carried over.
+- Review notes (`058148e7…`) rewritten for 1.1.3: what changed, background audio mode gone, the agent question after sign-in, card price as asking price or estimate, and — stated plainly — that a home-listing screen under development is limited to two named test accounts (`HOME_TESTERS`) and the demo account does not see it.
+**Evidence for the cause**: the owner's screenshot of the store — a search for "percho" answers "Showing results for *perche* · Search for percho instead?", an ad, then "Perche | On-demand car rentals". The correction is Apple's, server-side; the `perche` keyword is the direct answer to it.
+**Web, live**: `www.percho.co/` carries `apple-itunes-app` (`app-id=6806748456`) and the "Get the iPhone app" link; `/watch/c/northbrooke` still has exactly one tag, with its `app-argument`.
+**Open**: owner's word on the What's New draft, then the review submission (`~/.asc-tools/submit.mjs` pattern with the new version id). Installing 27 from TestFlight replaces the dev client on a phone.
 ## 2026-12-02 14:35 UTC — phase544: findable in the App Store — site banner and app link; 1.1.3 for new store search fields
 
 **Objective**: follow-up to phase541. Owner: Vivian hit the same wall — the App Store's search corrects "percho" to **"perche"**; a search for `perche` returns 47 apps (first: "Perche | On-demand car rentals") and not Percho. Owner approved the whole proposal (「都听你的建议」).

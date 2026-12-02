@@ -1,3 +1,4 @@
+import { fmlsStatusLabel } from '@percho/shared/fmls';
 import { describe, expect, it } from 'vitest';
 import { type BridgeListingRow, decideRefresh, feedFieldsFromBridge } from './listing-refresh';
 
@@ -40,11 +41,24 @@ describe('decideRefresh', () => {
     expect(d.fields.home_details.status).toBe('Active');
   });
 
-  it.each(['Active Under Contract', 'Pending'])('keeps %s and says so first', (status) => {
-    const d = decideRefresh(row({ StandardStatus: status }));
-    expect(d.action).toBe('update');
-    if (d.action !== 'update') return;
-    expect(d.fields.description).toEqual([`FMLS status: ${status}.`, 'A home on the green.']);
+  it.each(['Active Under Contract', 'Pending'])(
+    'keeps %s, its status in home_details for the card to mark',
+    (status) => {
+      const d = decideRefresh(row({ StandardStatus: status }));
+      expect(d.action).toBe('update');
+      if (d.action !== 'update') return;
+      expect(d.fields.home_details.status).toBe(status);
+      expect(fmlsStatusLabel(d.fields.home_details.status)).toBeDefined();
+      expect(d.fields.description).toEqual(['A home on the green.']);
+    },
+  );
+
+  it('marks nothing on a plain Active home, and only the two kept statuses', () => {
+    expect(fmlsStatusLabel('Active')).toBeUndefined();
+    expect(fmlsStatusLabel('Pending')).toBe('Pending');
+    expect(fmlsStatusLabel('Active Under Contract')).toBe('Under contract');
+    expect(fmlsStatusLabel('Closed')).toBeUndefined();
+    expect(fmlsStatusLabel(null)).toBeUndefined();
   });
 
   it.each(['Hold', 'Closed', 'Expired', 'Withdrawn', 'Canceled', 'Coming Soon', null])(

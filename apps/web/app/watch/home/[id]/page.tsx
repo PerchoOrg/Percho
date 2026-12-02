@@ -82,7 +82,11 @@ export default async function WatchHomePage({ params }: { params: Promise<PagePa
         <div className="space-y-1.5 text-[11px] text-white/70 leading-[1.5]">
           {notice ? <p className="font-medium text-white/90">{notice}</p> : null}
           <p className="flex flex-wrap items-center gap-x-1.5">
-            <FmlsListingTag mlsNumber={home.mlsNumber} updatedAt={home.fmlsUpdatedAt} />
+            <FmlsListingTag
+              mlsNumber={home.mlsNumber}
+              updatedAt={home.fmlsUpdatedAt}
+              status={home.fmlsStatus}
+            />
             {courtesy ? (
               <span>{`${fmlsNumberLabel(home.mlsNumber) ? '· ' : ''}Listing courtesy of ${courtesy}`}</span>
             ) : null}

@@ -531,7 +531,11 @@ function ListingSlide({
         {fmlsNumberLabel(listing.mlsNumber) && (
           <>
             <div className="mt-1 text-[12px] text-surface/90 leading-snug">
-              <FmlsListingTag mlsNumber={listing.mlsNumber} updatedAt={listing.fmlsUpdatedAt} />
+              <FmlsListingTag
+                mlsNumber={listing.mlsNumber}
+                updatedAt={listing.fmlsUpdatedAt}
+                status={listing.fmlsStatus}
+              />
             </div>
             {/* Each slide is one listing's view: IDX 13.7(e)2 and 13.8 close it. */}
             <FmlsDisclosure

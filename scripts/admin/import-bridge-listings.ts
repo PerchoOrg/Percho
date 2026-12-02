@@ -49,8 +49,8 @@ import { createClient } from '@supabase/supabase-js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import {
   type BridgeListingRow,
+  FMLS_KEPT_STATUSES,
   feedFieldsFromBridge,
-  keptStatusNote,
 } from '../../apps/web/lib/mls/listing-refresh.js';
 import { imageSizeOf } from '../../apps/web/lib/poi/image-size.js';
 import {
@@ -103,13 +103,11 @@ async function importOne(listingId: string) {
   if (!city || !row.StateOrProvince) {
     throw new Error(`${listingId}: missing city/county/state — refusing to write`);
   }
-  // A status the refresh keeps on display is said as the refresh says it, so
-  // the two never rewrite each other's line. Anything else is a sandbox row.
-  const statusNote =
-    row.StandardStatus === 'Active'
-      ? null
-      : (keptStatusNote(row.StandardStatus) ??
-        `FMLS test listing — status ${row.StandardStatus ?? 'unknown'}, not for sale.`);
+  // A status the refresh keeps on display is marked on the card, not written
+  // here (the refresh would drop the line). Anything else is a sandbox row.
+  const statusNote = FMLS_KEPT_STATUSES.includes(row.StandardStatus ?? '')
+    ? null
+    : `FMLS test listing — status ${row.StandardStatus ?? 'unknown'}, not for sale.`;
 
   const photos = (row.Media ?? [])
     .filter((m) => m.MediaCategory === 'Photo')

@@ -171,6 +171,8 @@ export interface ListingDetailDTO {
 	mlsNumber?: string;
 	/** When it was last updated from FMLS (VOW 12.3(h)); FMLS listings only. */
 	fmlsUpdatedAt?: string;
+	/** The feed's status, FMLS listings only; marked when not plain Active. */
+	fmlsStatus?: string;
 	/**
 	 * Listing agent and brokerage of an FMLS listing. FMLS's detail disclosure
 	 * says "the listing brokerage is identified in any listing details".

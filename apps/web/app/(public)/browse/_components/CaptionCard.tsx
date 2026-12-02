@@ -30,6 +30,8 @@ type Listing = {
   mlsNumber?: string | null;
   /** When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)). */
   fmlsUpdatedAt?: string | null;
+  /** The feed's status for an FMLS listing; marked on the card when not plain Active. */
+  fmlsStatus?: string | null;
 };
 
 type Agent = {
@@ -122,7 +124,11 @@ export function CaptionCard({
         <div className="mt-1 text-[13px] leading-snug">{addressLine}</div>
         {mlsLabel && (
           <div className="mt-1 text-[12px] text-surface/90 leading-snug">
-            <FmlsListingTag mlsNumber={listing.mlsNumber} updatedAt={listing.fmlsUpdatedAt} />
+            <FmlsListingTag
+              mlsNumber={listing.mlsNumber}
+              updatedAt={listing.fmlsUpdatedAt}
+              status={listing.fmlsStatus}
+            />
           </div>
         )}
         {hasDescription && preview.length > 0 && (
@@ -213,7 +219,11 @@ export function CaptionCard({
               <div className="mt-2 text-[15px] leading-snug">{addressLine}</div>
               {mlsLabel && (
                 <div className="mt-1 text-[13px] text-black/60">
-                  <FmlsListingTag mlsNumber={listing.mlsNumber} updatedAt={listing.fmlsUpdatedAt} />
+                  <FmlsListingTag
+                    mlsNumber={listing.mlsNumber}
+                    updatedAt={listing.fmlsUpdatedAt}
+                    status={listing.fmlsStatus}
+                  />
                 </div>
               )}
 
