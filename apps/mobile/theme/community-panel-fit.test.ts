@@ -127,11 +127,6 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		// size, not a cut). It wrapped to two lines from 2026-08-22.
 		expect(SRC).not.toContain("numberOfLines={2}");
 		expect(SRC).toContain("minimumFontScale={NAME_MIN_SCALE}");
-		// The pill sits outside the name's column.
-		const left = SRC.indexOf("styles.infoLeft");
-		const cta = SRC.indexOf("styles.ctaRow");
-		expect(left).toBeGreaterThan(-1);
-		expect(cta).toBeGreaterThan(left);
 	});
 
 	it("has no pill row left", () => {
@@ -157,29 +152,26 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		expect(SRC).not.toContain("styles.blurb");
 	});
 
-	it("makes the NAME the way to Explore, and the pill the way into the deck", () => {
-		// Owner, 2026-11-26 (phase404.9): 「把卡片左下角的title做成链接button 功能
-		// 替换explore … 把新的communities或者homes 放到右下方」. No pill says
-		// Explore any more.
-		expect(SRC).not.toMatch(/>\s*Explore\s*<\/Text>/);
-		expect(SRC).toContain("accessibilityLabel={`Explore ${card.name}`}");
-		// A white disc after the name says it opens something (phase404.10:
-		// a thin `›` in the name's own ink did not). Amber for a day in
-		// phase492; the owner found it too loud on the phone.
-		expect(SRC).toContain("styles.nameDisc");
+	it("makes Explore and the deck two round buttons over the name's right end", () => {
+		// Owner, 2026-12-02 (phase580): 「explore page 太隐蔽了 根本找不到 单独
+		// 做成button和另外一个button放在右下角」, then "b" off
+		// `/demos/card-explore-button-v1`. The name still opens the page
+		// (phase404.9) but its disc is gone.
+		expect(SRC).not.toContain("styles.nameDisc");
+		expect(SRC).not.toContain("styles.ctaPill");
+		expect(SRC).toContain("styles.actions");
+		expect(SRC).toMatch(/>\s*Explore\s*<\/Text>/);
+		// Explore is the white one, and above the deck.
 		expect(SRC).toMatch(
-			/nameDisc: \{[^}]*backgroundColor: "rgba\(255,255,255,0\.92\)"/,
+			/actionDiscWhite: \{ backgroundColor: "rgba\(255,255,255,0\.92\)" \}/,
 		);
-		const name = SRC.indexOf("arm(EXPLORE_TAP_TARGET)");
-		const pill = SRC.indexOf("arm(DECK_TAP_TARGET)");
-		expect(name).toBeGreaterThan(-1);
-		expect(pill).toBeGreaterThan(name);
-		// The name's link sits in the name's column; the pill outside it.
-		expect(name).toBeGreaterThan(SRC.indexOf("styles.infoLeft"));
-		expect(name).toBeLessThan(SRC.indexOf("styles.ctaRow"));
-		// A card with nothing one level down draws no pill at all.
+		const explore = SRC.lastIndexOf("arm(EXPLORE_TAP_TARGET)");
+		const deck = SRC.indexOf("arm(DECK_TAP_TARGET)");
+		expect(explore).toBeGreaterThan(SRC.indexOf("styles.actions"));
+		expect(deck).toBeGreaterThan(explore);
+		// A card with nothing one level down draws no second button.
 		expect(SRC).toContain("{!!deck && (");
-		// And the feed answers the pill's tap.
+		// And the feed answers the deck's tap.
 		const screen = readFileSync("app/(tabs)/feed.tsx", "utf8");
 		expect(screen).toContain("target === DECK_TAP_TARGET");
 	});

@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 22:40 UTC — phase580: the card's Explore and deck are two round buttons on the right
+
+**Objective**: Owner: 「b但是城市卡会不会oveelap？」 off `/demos/card-explore-button-v1` (phase579), then, to my answer that the city card's rail of parts would have to end above the buttons: 「先不改视频里的进度条 做出来 buttons ota我看看」.
+**Actions** (`apps/mobile`): `components/cards/CommunityFace.tsx` — a column over the name's right end (`right` 8, `bottom` 88, 72 pt wide): Explore, a 46 pt white disc with a compass and its word under it, and under it the place's deck (`Homes` / `Communities`) on the corner discs' glass with a house or a pair of houses (`react-native-svg`, already in the build). The name keeps its line to itself and still opens the page, without the 26 pt disc; the white pill beside it is gone. The 82% breath is Explore's. A home's lines under the name lift the column 22 pt each. `components/feed/FeedTutorial.tsx` + `lib/feed/tutorial.ts` — the fourth step points at Explore ("Tap Explore for…"), the fifth at the button under it, from the card's own constants. Tests in `theme/community-panel-fit.test.ts`, `theme/listing-layout.test.ts`, `lib/feed/tutorial.test.ts` moved with it.
+**Decisions**: The city rail is NOT touched, on his word: it still runs from 58 pt under the top to 92 pt over the foot, so on a city card the two buttons lie over its lower stretch — the track and the last one or two part names — and take the touch there. The column is drawn over the rail (`zIndex` 3) so the buttons read whole. The disc is 46 pt, not the demo's 50, to stay clear of a callout's sub-line.
+**Resolution**: `pnpm typecheck` clean, mobile vitest 1171 pass, `expo export --platform ios` builds, edited files lint clean but for `CommunityFace`'s import order, as on main. Not seen on a device.
+**Risks**: on a city card a tap meant for "Homes"/"Commute" on the rail may land on a button. A Spotlight's portrait tag ends about 216 pt down a 527 pt card and the column starts about 295 pt down; on a much shorter card they would close up.
+**Next steps**: OTA on his word (given with the request); then his look, and the rail.
+
+
 ## 2026-12-02 21:25 UTC — phase579: demo — Explore as its own button on the card, four ways
 
 **Objective**: Owner: 「explore page 太隐蔽了 根本找不到 单独做成button和另外一个button放在右下角 先给我你的想法 和设计」. Since phase404.9 the card's name is the way into the Explore page (a 26 pt white disc after it) and the bottom right holds only the deck pill (`Homes ›` / `Communities ›`). My first answer, in words — two pills stacked at the bottom right, Explore white over the deck pill in glass — he turned down: 「不太好 给我再设计一下别的方案」.

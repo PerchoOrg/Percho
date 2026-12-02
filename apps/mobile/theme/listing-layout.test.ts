@@ -164,7 +164,7 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 		expect(COMMUNITY).toContain(glass);
 		expect(AREA).toContain(glass);
 		expect(COMMUNITY).toMatch(
-			/ctaPill: \{[^}]*backgroundColor: "rgba\(255,255,255,0\.92\)"/,
+			/actionDiscWhite: \{ backgroundColor: "rgba\(255,255,255,0\.92\)" \}/,
 		);
 		expect(COMMUNITY).not.toContain(disc);
 
@@ -175,9 +175,8 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 		expect(AREA).toContain(
 			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
 		);
-		expect(COMMUNITY).toContain(
-			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
-		);
+		// The community card's Explore is a round button with its word under it
+		// since phase580; it no longer carries the text link's style.
 		expect(LISTING).toContain("Explore\n");
 	});
 
