@@ -19,3 +19,21 @@ export function cardPoster(card: FeedCardV3): string | undefined {
 			return undefined;
 	}
 }
+
+/** A home's strip shows two photos at once and draws a window more below. */
+const STRIP_PHOTOS_AHEAD = 4;
+
+/**
+ * Every picture a card shows the moment it arrives on top: its poster — or,
+ * for a home dealt as its photos (`HomePhotoFace`, two or more), the first
+ * of the strip. Two of those are in view at once, and the strip starts
+ * drifting straight away, so the poster alone left the second one blank
+ * while it downloaded (owner, 2026-12-02: 「第二张照片会有短暂空白」).
+ */
+export function cardStills(card: FeedCardV3): string[] {
+	if (card.kind === "listing" && card.photos && card.photos.length > 1) {
+		return card.photos.slice(0, STRIP_PHOTOS_AHEAD).map((p) => p.url);
+	}
+	const poster = cardPoster(card);
+	return poster ? [poster] : [];
+}

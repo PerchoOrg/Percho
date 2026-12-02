@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:51 UTC — phase566: a home's first photos are fetched before its deck opens
+
+**Objective**: Owner on the phone: 「打开homes button 自动开始滚动 但是第二张照片会有短暂空白 做preloading」. A community card's Homes pill opens its homes; the first home's strip starts drifting at once and its second photo was a grey box for a moment.
+**Actions**: `apps/mobile/lib/feed/first-poster.ts` — new `cardStills(card)`: the first four strip photos of a home dealt as `HomePhotoFace`, the poster of any other card (+ tests). `apps/mobile/app/(tabs)/feed.tsx` — the "stills a card's deck opens on" effect prefetches `cardStills` instead of `cardPoster` for the deck's first two cards.
+**Decisions**: The effect already fetched `heroUrl` while the community card was on top, but the strip draws `photos[n].url` and shows two photos at once, so the second (and, when `heroUrl` is a different URL, the first) only began downloading when the card mounted. Four = the two in view plus the window `stripItems` draws below. Homes further down an open deck need nothing: the card under the top one is mounted and loads its own first window.
+**Issues**: None. `pnpm typecheck` clean, biome clean on the touched files, `first-poster.test.ts` 5/5.
+**Resolution**: On main; not seen on a device by me. Reaches build 25 only with an OTA, which waits on the owner's word.
+**Learnings**: `Image.prefetch` only helps if the URL is the one the `<Image>` draws — a poster prefetch is not a gallery prefetch.
+**Next steps**: Owner checks on the phone via Metro; say the word for an OTA.
+
 ## 2026-12-02 18:55 UTC — phase565.1: the seventeenth production OTA
 
 **Objective**: owner, after phase565: 「ota」.

@@ -89,7 +89,7 @@ import { cityFilmCard } from "../../lib/feed/city-film-card";
 import { deckKeys } from "../../lib/feed/deck-key";
 import { buildSamplerDeck, samplerEnabled } from "../../lib/feed/dev-sampler";
 import { buildGestureEvent, buildSwipeEvent } from "../../lib/feed/events";
-import { cardPoster } from "../../lib/feed/first-poster";
+import { cardPoster, cardStills } from "../../lib/feed/first-poster";
 import {
 	type FeedPool,
 	RERANK_HOLD,
@@ -1087,8 +1087,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			swipeHistory(),
 		).slice(0, DECK_STILLS_AHEAD);
 		for (const card of first) {
-			const poster = cardPoster(card);
-			if (poster) Image.prefetch(poster).catch(() => {});
+			for (const still of cardStills(card)) {
+				Image.prefetch(still).catch(() => {});
+			}
 		}
 	}, [topCard, testHomes]);
 
