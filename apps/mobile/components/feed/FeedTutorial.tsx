@@ -46,7 +46,7 @@ export interface TutorialBox {
 interface FeedTutorialProps {
 	/** The card in front, in the coordinates of the view this fills. */
 	card: TutorialBox;
-	/** The button under Explore, when the card has one. */
+	/** The button over Explore, when the card has one. */
 	deckLabel?: string;
 	/** The last step's button, or Skip. */
 	onDone: () => void;
@@ -62,7 +62,6 @@ const SCRIM = "rgba(14,13,11,0.78)";
 function windowFor(
 	target: TutorialTarget,
 	card: TutorialBox,
-	hasDeck: boolean,
 ): TutorialBox | null {
 	const disc = (fromRight: number): TutorialBox => ({
 		x:
@@ -76,7 +75,7 @@ function windowFor(
 		width: CORNER_DISC + WINDOW_PAD * 2,
 		height: CORNER_DISC + WINDOW_PAD * 2,
 	});
-	// The column over the name's right end: Explore, and the deck under it
+	// The column at the card's lower right: Explore, and the deck over it
 	// when the card has one. `fromBottom` counts buttons up from the lowest.
 	const action = (fromBottom: number): TutorialBox => ({
 		x: card.x + card.width - ACTIONS_RIGHT - ACTIONS_WIDTH,
@@ -99,9 +98,9 @@ function windowFor(
 		case "dislike":
 			return disc(1);
 		case "explore":
-			return action(hasDeck ? 1 : 0);
-		case "deck":
 			return action(0);
+		case "deck":
+			return action(1);
 	}
 }
 
@@ -117,7 +116,7 @@ export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
 	const step = steps[Math.min(index, steps.length - 1)];
 	if (!step) return null;
 	const last = index >= steps.length - 1;
-	const hole = windowFor(step.target, card, !!deckLabel);
+	const hole = windowFor(step.target, card);
 	// The caption goes on whichever side of the window has the room.
 	const captionBelow =
 		hole !== null && hole.y + hole.height / 2 < page.height / 2;

@@ -978,31 +978,12 @@ export function CommunityFace({
 
 			{/* Explore and the place's own deck: round buttons with their words,
 			    one over the other at the lower right, standing on the progress
-			    bar (phase580–581). Explore is the white one, and what breathes
-			    at 82%. A card with one button has it at the foot. */}
+			    bar (phase580–581). Explore is the white one, what breathes at
+			    82%, and the LOWER of the two (phase583; owner: 「explore在下」),
+			    so it is in the same place on a card with one button and a card
+			    with two. */}
 			{(!!onExplore || !!deck) && (
 				<View style={styles.actions}>
-					{!!onExplore && (
-						<Animated.View style={breathing}>
-							<Pressable
-								onTouchStart={arm(EXPLORE_TAP_TARGET)}
-								onPress={tapSlot ? undefined : onExplore}
-								accessibilityRole="button"
-								accessibilityLabel={`Explore ${card.name}`}
-								style={({ pressed }) => [
-									styles.action,
-									pressed && styles.ctaPressed,
-								]}
-							>
-								<View style={[styles.actionDisc, styles.actionDiscWhite]}>
-									<ActionGlyph name="explore" color="#181B18" />
-								</View>
-								<Text style={styles.actionLabel} numberOfLines={1}>
-									Explore
-								</Text>
-							</Pressable>
-						</Animated.View>
-					)}
 					{!!deck && (
 						<Pressable
 							onTouchStart={arm(DECK_TAP_TARGET)}
@@ -1024,6 +1005,27 @@ export function CommunityFace({
 								{deck.label}
 							</Text>
 						</Pressable>
+					)}
+					{!!onExplore && (
+						<Animated.View style={breathing}>
+							<Pressable
+								onTouchStart={arm(EXPLORE_TAP_TARGET)}
+								onPress={tapSlot ? undefined : onExplore}
+								accessibilityRole="button"
+								accessibilityLabel={`Explore ${card.name}`}
+								style={({ pressed }) => [
+									styles.action,
+									pressed && styles.ctaPressed,
+								]}
+							>
+								<View style={[styles.actionDisc, styles.actionDiscWhite]}>
+									<ActionGlyph name="explore" color="#181B18" />
+								</View>
+								<Text style={styles.actionLabel} numberOfLines={1}>
+									Explore
+								</Text>
+							</Pressable>
+						</Animated.View>
 					)}
 				</View>
 			)}
