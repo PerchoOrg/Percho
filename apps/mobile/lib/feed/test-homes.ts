@@ -49,6 +49,11 @@ export function standInHomes(
 /**
  * `pool` with the test homes as `community`'s. The pool itself, by identity,
  * when there are none to add or no neighbourhood to give them to.
+ *
+ * A neighbourhood with live FMLS homes of its own (phase523: 914 Meadow Club
+ * Court in Rivermoore Park) gets those, as they are. Every other one gets the
+ * sandbox rows — the homes with no neighbourhood — and never another
+ * neighbourhood's real home.
  */
 export function withTestHomes(
 	pool: FeedPool,
@@ -56,7 +61,11 @@ export function withTestHomes(
 	homes: readonly ListingCardV3[],
 ): FeedPool {
 	if (community === undefined || homes.length === 0) return pool;
-	return { ...pool, listings: standInHomes(homes, community) };
+	const own = homes.filter((h) => h.communityId === community.slug);
+	if (own.length > 0) return { ...pool, listings: own };
+	const sandbox = homes.filter((h) => !h.communityId);
+	if (sandbox.length === 0) return pool;
+	return { ...pool, listings: standInHomes(sandbox, community) };
 }
 
 /** The pool as `card` sees it: a neighbourhood's card, with the test homes as its own. */

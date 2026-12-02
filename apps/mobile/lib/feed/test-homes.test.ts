@@ -133,4 +133,22 @@ describe("withTestHomes / poolAround / placePool", () => {
 			communityName: "Edinburgh",
 		});
 	});
+
+	it("gives a neighbourhood its own live home, as it is, and nobody else's", () => {
+		const meadowClub: ListingCardV3 = {
+			...sandbox,
+			id: "l-real",
+			address: "914 Meadow Club Court",
+			communityId: "rivermoore-park",
+			communityName: "Rivermoore Park",
+		};
+		const rivermoore = { slug: "rivermoore-park", name: "Rivermoore Park" };
+		const own = withTestHomes(pool, rivermoore, [sandbox, meadowClub]);
+		expect(own.listings).toEqual([meadowClub]);
+		// Edinburgh still gets the sandbox stand-in, never Rivermoore's home.
+		const other = withTestHomes(pool, edinburgh, [sandbox, meadowClub]);
+		expect(other.listings.map((h) => h.id)).toEqual(["l-1"]);
+		// With only real homes, a neighbourhood without one gets none.
+		expect(withTestHomes(pool, edinburgh, [meadowClub])).toBe(pool);
+	});
 });

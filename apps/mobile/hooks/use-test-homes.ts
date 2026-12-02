@@ -11,13 +11,28 @@ import { feedPoolUrl } from "../lib/api/base";
 import type { ListingCardV3 } from "../lib/feed/card-types";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
 import { TEST_HOMES } from "../lib/listings-in-app";
+import { supabase } from "../lib/supabase";
 
 const NONE: readonly ListingCardV3[] = [];
 let read: Promise<readonly ListingCardV3[]> | null = null;
 /** What `read` resolved to, so a screen opened later has them on its first render. */
 let loaded: readonly ListingCardV3[] = NONE;
 
+/**
+ * The one account that sees homes, now that a live FMLS home is among them
+ * (owner, 2026-12-02: 「只给我一个人的账号看做测试」). The app is not yet a
+ * Vendor System under the FMLS agreement, so this is the owner's own test,
+ * not a display: signed out or signed in as anyone else, no request is made.
+ */
+const HOME_TESTER = "ebd08ce2-78a1-4150-8243-484bacc0b46c";
+
 async function fetchTestHomes(): Promise<readonly ListingCardV3[]> {
+	const { data } = await supabase().auth.getSession();
+	if (data.session?.user.id !== HOME_TESTER) {
+		// Not cached: signing in as the tester later should find the homes.
+		read = null;
+		return NONE;
+	}
 	const res = await fetch(
 		feedPoolUrl({
 			stage: 4,
