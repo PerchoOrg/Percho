@@ -33,8 +33,9 @@ export type WatchFilmProps = {
    */
   footnote?: ReactNode;
   /**
-   * The agent whose Neighborhood Spotlight this is (phase439, `?agent=`):
-   * their card under the title, with one way to reach them.
+   * The agent whose Neighborhood Spotlight this is (phase439, `?agent=`), or
+   * who shared Percho's film (phase558): their card under the title, with
+   * one way to reach them.
    */
   agent?: {
     name: string;

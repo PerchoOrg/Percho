@@ -30,6 +30,24 @@ describe("shareUrl", () => {
 		).toBe("https://www.percho.co/watch/city/suwanee-ga");
 	});
 
+	it("names the agent who shares a community or a city, never on a home", () => {
+		expect(
+			shareUrl(
+				{ kind: "community", slug: "northbrooke", name: "Northbrooke" },
+				"jane-doe",
+			),
+		).toBe("https://www.percho.co/watch/c/northbrooke?agent=jane-doe");
+		expect(
+			shareUrl(
+				{ kind: "city", slug: "suwanee-ga", name: "Suwanee" },
+				"jane-doe",
+			),
+		).toBe("https://www.percho.co/watch/city/suwanee-ga?agent=jane-doe");
+		expect(
+			shareUrl({ kind: "home", id: "l-1", name: "$685,000" }, "jane-doe"),
+		).toBe("https://www.percho.co/watch/home/l-1");
+	});
+
 	it("escapes a slug that is not URL-safe", () => {
 		expect(shareUrl({ kind: "community", slug: "a b", name: "A" })).toBe(
 			"https://www.percho.co/watch/c/a%20b",

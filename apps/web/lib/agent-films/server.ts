@@ -13,7 +13,11 @@ import { getRun } from '@/lib/poi/tour-steps/shared';
  * verified the token (CLAUDE.md §3 rule 7).
  */
 import type { Row } from '@/lib/supabase/rows';
-import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
+import {
+  createAnonClient,
+  createServiceClient,
+  createUncachedServiceClient,
+} from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import {
   type FilmLine,
@@ -169,6 +173,30 @@ export async function spotlightCredits(
     });
   }
   return out;
+}
+
+/**
+ * The agent a shared link names (`/watch/…?agent=<slug>`), as the card under
+ * the film — or null for a value that names no agent.
+ */
+export async function sharingAgent(
+  slug: string | undefined,
+): Promise<(SpotlightBy & { id: string }) | null> {
+  if (!slug || !/^[a-z0-9-]{1,64}$/.test(slug)) return null;
+  const { data: a } = await createUncachedServiceClient()
+    .from('agents')
+    .select('id,name,brokerage,phone,email,headshot_url')
+    .eq('slug', slug)
+    .maybeSingle();
+  if (!a) return null;
+  return {
+    id: a.id,
+    name: a.name,
+    brokerage: a.brokerage,
+    phone: a.phone,
+    email: a.email,
+    photoUrl: a.headshot_url,
+  };
 }
 
 type FilmRow = Pick<

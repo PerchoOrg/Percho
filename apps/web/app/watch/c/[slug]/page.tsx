@@ -8,15 +8,22 @@
  * `?agent=<slug>` (phase439): an agent sharing their Neighborhood Spotlight.
  * When that agent has a live Spotlight of this community, the page plays the
  * cut it names and shows the agent's card under the title — and the link
- * card says whose Spotlight it is. Any other value is ignored.
+ * card says whose Spotlight it is.
+ *
+ * An agent sharing Percho's own film (phase558, owner: 「agent分享平台的视频
+ * 没有agent的card … 网页里加一个button」): the app adds the same `?agent=` to
+ * every link an agent shares, and the page shows their card under Percho's
+ * film. The film and the link card's title stay Percho's — only a Spotlight
+ * is "by" its agent. A value that names no agent is ignored.
  *
  * Without it (phase443): when the community's film IS an agent's Spotlight —
  * a community Percho has not filmed — the page credits that agent the same
  * way. The app's share sends no `?agent=`, and a buyer without the app
  * otherwise never saw whose film it was (owner: 「分享的视频 如果没有下载app
- * 就看不到agent 卡片了」).
+ * 就看不到agent 卡片了」). That film is its maker's: another agent sharing it
+ * does not put their card under it.
  */
-import { spotlightCredits } from '@/lib/agent-films/server';
+import { sharingAgent, spotlightCredits } from '@/lib/agent-films/server';
 import { fetchAiTourVideoByCommunity } from '@/lib/feed/ai-tour-videos';
 import {
   fetchVerticalVideos,
@@ -33,16 +40,14 @@ import { WatchFilm } from '../../_components/WatchFilm';
 type PageParams = { slug: string };
 type PageSearch = { agent?: string | string[] };
 
-/** A live Spotlight of this community by the agent named in the link, or null. */
-const getSpotlight = cache(async (communityId: string, agentSlug: string | undefined) => {
-  if (!agentSlug || !/^[a-z0-9-]{1,64}$/.test(agentSlug)) return null;
-  const db = createUncachedServiceClient();
-  const { data: agent } = await db
-    .from('agents')
-    .select('id,name,brokerage,phone,email,headshot_url')
-    .eq('slug', agentSlug)
-    .maybeSingle();
+/**
+ * The agent named in the link, and the cut of their live Spotlight of this
+ * community when they have one — or null when the link names no agent.
+ */
+const getSharer = cache(async (communityId: string, agentSlug: string | undefined) => {
+  const agent = await sharingAgent(agentSlug);
   if (!agent) return null;
+  const db = createUncachedServiceClient();
   const { data: film } = await db
     .from('agent_films')
     .select('assembly_id')
@@ -51,23 +56,14 @@ const getSpotlight = cache(async (communityId: string, agentSlug: string | undef
     .eq('status', 'live')
     .eq('active', true)
     .maybeSingle();
-  if (!film?.assembly_id) return null;
+  if (!film?.assembly_id) return { agent, filmUid: null };
   const { data: cut } = await db
     .from('tour_assemblies')
     .select('cf_stream_uid')
     .eq('id', film.assembly_id)
     .eq('status', 'ready')
     .maybeSingle();
-  return {
-    agent: {
-      name: agent.name,
-      brokerage: agent.brokerage,
-      phone: agent.phone,
-      email: agent.email,
-      photoUrl: agent.headshot_url,
-    },
-    filmUid: cut?.cf_stream_uid ?? null,
-  };
+  return { agent, filmUid: cut?.cf_stream_uid ?? null };
 });
 
 const agentParam = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -98,13 +94,13 @@ export async function generateMetadata({
   const hit = await getCommunity(slug);
   if (!hit) return { title: 'Community not found' };
   const { community } = hit;
-  const spotlight = await getSpotlight(community.id, agentParam((await searchParams).agent));
-  const filmUid = spotlight?.filmUid ?? hit.filmUid;
-  const agent = spotlight?.agent ?? hit.credit;
+  const sharer = await getSharer(community.id, agentParam((await searchParams).agent));
+  const filmUid = sharer?.filmUid ?? hit.filmUid;
+  const spotlightBy = sharer?.filmUid ? sharer.agent : hit.credit;
   const where = community.city ? `${community.city}, ${community.state}` : community.state;
   return sharedPageMetadata({
-    title: agent
-      ? `${community.name} — a Neighborhood Spotlight by ${agent.name}`
+    title: spotlightBy
+      ? `${community.name} — a Neighborhood Spotlight by ${spotlightBy.name}`
       : `${community.name} · ${where}`,
     description:
       community.description?.trim() || `Watch ${community.name}'s neighborhood film on Percho.`,
@@ -125,9 +121,10 @@ export default async function WatchCommunityPage({
   const hit = await getCommunity(slug);
   if (!hit) notFound();
   const { community } = hit;
-  const spotlight = await getSpotlight(community.id, agentParam((await searchParams).agent));
-  const filmUid = spotlight?.filmUid ?? hit.filmUid;
-  const agent = spotlight?.agent ?? hit.credit;
+  const sharer = await getSharer(community.id, agentParam((await searchParams).agent));
+  const filmUid = sharer?.filmUid ?? hit.filmUid;
+  // Their own Spotlight, else the film's maker, else whoever shared Percho's film.
+  const agent = (sharer?.filmUid ? sharer.agent : hit.credit) ?? sharer?.agent;
 
   const url = filmUid
     ? streamManifestUrl(filmUid)

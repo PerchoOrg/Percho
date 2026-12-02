@@ -3,6 +3,7 @@
  * from `share-link.ts` so that file's tests never load react-native.
  */
 import { Share } from "react-native";
+import { useAgentStore } from "../../state/agent";
 import { type ShareTarget, shareContent } from "./share-link";
 
 export function openShareSheet(
@@ -12,7 +13,9 @@ export function openShareSheet(
 ): void {
 	// A dismissed sheet resolves; a rejection here is the sheet failing to open,
 	// which leaves nothing for the buyer to retry from a toast.
-	void Share.share(shareContent(target))
+	// An agent's link carries who they are; the page shows their card (phase558).
+	const agentSlug = useAgentStore.getState().agent?.slug;
+	void Share.share(shareContent(target, agentSlug))
 		.then((result) => {
 			if (result.action === Share.sharedAction) onShared?.();
 		})

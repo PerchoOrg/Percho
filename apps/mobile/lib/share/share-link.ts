@@ -42,15 +42,22 @@ export function shareTargetForCard(card: FeedCardV3): ShareTarget | null {
 	return null;
 }
 
-/** The page a shared card opens — on the web, and in the app when installed. */
-export function shareUrl(target: ShareTarget): string {
+/**
+ * The page a shared card opens — on the web, and in the app when installed.
+ *
+ * `agentSlug` (phase558): the sharer is an agent, and the page then shows
+ * their card under the film (owner: 「agent分享平台的视频没有agent的card」).
+ * Not on a home — its page names the listing brokerage, nobody else.
+ */
+export function shareUrl(target: ShareTarget, agentSlug?: string): string {
 	if (target.kind === "home") {
 		return `${SHARE_HOST}/watch/home/${encodeURIComponent(target.id)}`;
 	}
 	const slug = encodeURIComponent(target.slug);
+	const by = agentSlug ? `?agent=${encodeURIComponent(agentSlug)}` : "";
 	return target.kind === "community"
-		? `${SHARE_HOST}/watch/c/${slug}`
-		: `${SHARE_HOST}/watch/city/${slug}`;
+		? `${SHARE_HOST}/watch/c/${slug}${by}`
+		: `${SHARE_HOST}/watch/city/${slug}${by}`;
 }
 
 /**
@@ -59,8 +66,11 @@ export function shareUrl(target: ShareTarget): string {
  * (owner: "发送message 会有两个链接"). Alone, it draws one card from the
  * page's own title and film frame.
  */
-export function shareContent(target: ShareTarget): { url: string } {
-	return { url: shareUrl(target) };
+export function shareContent(
+	target: ShareTarget,
+	agentSlug?: string,
+): { url: string } {
+	return { url: shareUrl(target, agentSlug) };
 }
 
 /** A shared card as the feed's `shared` param carries it: `community:<slug>`. */
