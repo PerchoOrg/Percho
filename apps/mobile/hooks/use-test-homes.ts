@@ -1,7 +1,7 @@
 /**
- * Homes for one account (phase523.2), in any bundle — and, in a development
- * bundle, the six FMLS test listings' films as stand-ins (`TEST_HOMES`,
- * `lib/feed/test-homes.ts`). For anyone else: none, and no request is made.
+ * The filmed homes (phase523.2; for every account since phase562), in any
+ * bundle — and, in a development bundle, the six FMLS test listings' films as
+ * stand-ins (`TEST_HOMES`, `lib/feed/test-homes.ts`).
  *
  * Read once for the whole app: the feed, a place's page and the Explore
  * page's link all ask, and the answer does not change while the app is open.
@@ -11,7 +11,6 @@ import { feedPoolUrl } from "../lib/api/base";
 import type { ListingCardV3 } from "../lib/feed/card-types";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
 import { TEST_HOMES } from "../lib/listings-in-app";
-import { useAuthStore } from "../state/auth";
 
 const NONE: readonly ListingCardV3[] = [];
 let read: Promise<readonly ListingCardV3[]> | null = null;
@@ -19,28 +18,18 @@ let read: Promise<readonly ListingCardV3[]> | null = null;
 let loaded: readonly ListingCardV3[] = NONE;
 
 /**
- * The accounts that see homes, now that live FMLS homes are among them. The
- * app is not yet a Vendor System under the FMLS agreement, so these are a
- * test, not a display:
- *   - the owner (2026-12-02: 「只给我一个人的账号看做测试」, then 「直接推到正式版
- *     里 只对我一个人的账户显示」);
- *   - `fmls-review@percho.co`, the account FMLS was given to review the web
- *     (phase504), so FMLS can review the app before it shows homes to anyone.
- */
-const HOME_TESTERS: ReadonlySet<string> = new Set([
-	"ebd08ce2-78a1-4150-8243-484bacc0b46c",
-	"ec043190-ffd9-40c8-afa2-afba3fd48514",
-]);
-
-/**
- * Whether this phone shows homes: true only for a tester's account.
- * `undefined` until the session has been read, so a screen can wait instead
- * of redirecting away on its first render.
+ * Whether this phone shows homes. Everyone's does, signed in or not, since
+ * phase562 — owner, 2026-12-02: 「现在让房源信息对所有人都能看 没几套 现在是
+ * 小范围demo」, then 「放开，发 OTA」 after being told the app is not yet a
+ * Vendor System under the FMLS agreement and that 1.1.3's review notes say
+ * the screen is limited to two accounts. Until then it was two accounts
+ * (the owner's and FMLS's review login).
+ *
+ * Still a hook, and still `boolean | undefined`, so the screens that wait on
+ * it need no change if the answer depends on the session again.
  */
 export function useHomesOn(): boolean | undefined {
-	const hydrated = useAuthStore((s) => s.hydrated);
-	const userId = useAuthStore((s) => s.session?.user.id);
-	return hydrated ? !!userId && HOME_TESTERS.has(userId) : undefined;
+	return true;
 }
 
 async function fetchTestHomes(): Promise<readonly ListingCardV3[]> {
