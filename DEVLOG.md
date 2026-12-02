@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:55 UTC — phase565.1: the seventeenth production OTA
+
+**Objective**: owner, after phase565: 「ota」.
+**OTA**: this worktree, detached main `585ed2b1`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `8b1a3b06-efcd-4658-bb5d-fd7bf21db64a`, iOS update `01a23811-9aed-73af-a783-526aaec61c9f`. **Carries** (`git diff c202263c 585ed2b1 -- apps/mobile packages`): phase565 only — Map in the home card's corner with the home marked at its own address, the whole address, year built over the card. Not published to the 1.1.3 runtime (in review).
+**Risks**: published without a device look. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-02 18:45 UTC — phase565: a home card's corner is Map again, on the home's own address; whole address; year built over the card
 
 **Objective**: owner, on the home card: 「去掉房子卡片右上角的 more homes 有点不协调 还是显示map - 注意要精准定位到这个房子的地址而不是小区的」, 「房子卡片下的地址如果太长要分行显示 不能省略」, 「我在想把 built in year也放到卡片上方」.
