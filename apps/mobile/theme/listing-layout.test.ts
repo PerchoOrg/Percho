@@ -191,7 +191,7 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 		// RNGH #3172).
 		const feed = readFileSync("app/(tabs)/feed.tsx", "utf8");
 		expect(feed).toContain('top.kind === "listing"');
-		expect(feed).toContain("router.push(`/listing/${top.id}`)");
+		expect(feed).toContain('pathname: "/listing/[id]"');
 		expect(feed).toContain("tapSlot={args.tapSlot}");
 	});
 });

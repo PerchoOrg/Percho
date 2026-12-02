@@ -89,13 +89,6 @@ export const AGENT_TAP_TARGET = "agent";
 export const DECK_TAP_TARGET = "deck";
 
 /**
- * A home card's community name, "Edinburgh ›" (phase537): opens the
- * community's page. Here for the same reason: the face arms it, the feed
- * screen answers it.
- */
-export const COMMUNITY_TAP_TARGET = "community";
-
-/**
  * A question card's two doors (phase427): since a swipe only turns the page
  * (phase414), a question is answered by tapping one. Here for the same reason
  * as the corner controls.

@@ -27,6 +27,59 @@ export interface DetailPhotoDTO {
 	url: string;
 	/** Present only for photos the vision tagger has processed. */
 	tags?: PhotoTagsDTO;
+	/** The file's pixel size, when recorded — the page draws photos whole. */
+	width?: number;
+	height?: number;
+}
+
+/** One floor of the home, as the FMLS feed counts it. */
+export interface HomeLevelDTO {
+	beds?: number;
+	fullBaths?: number;
+	halfBaths?: number;
+}
+
+/**
+ * What the FMLS feed says about a home beyond price, beds and baths
+ * (phase543). Mirrors `HomeDetails` in `apps/web/lib/listings/home-details.ts`
+ * — every member optional, each one real or absent. Feature lists are FMLS's
+ * own wording, keyed by where they came from ("kitchen", "flooring"…); the
+ * keys the page knows are in `lib/listing/home.ts`, and an unknown one is
+ * simply not drawn.
+ */
+export interface HomeDetailsDTO {
+	status?: string;
+	/** YYYY-MM-DD. */
+	listedOn?: string;
+	originalPrice?: number;
+	previousPrice?: number;
+	/** YYYY-MM-DD. */
+	priceChangedOn?: string;
+	daysOnMarket?: number;
+	bathsFull?: number;
+	bathsHalf?: number;
+	levels?: { upper?: HomeLevelDTO; main?: HomeLevelDTO; lower?: HomeLevelDTO };
+	aboveGradeSqft?: number;
+	belowGradeSqft?: number;
+	taxAnnualUsd?: number;
+	taxYear?: number;
+	hoa?: {
+		annualUsd?: number;
+		includes?: string[];
+		initiationFeeUsd?: number;
+		rentRestrictions?: boolean;
+	};
+	garageSpaces?: number;
+	fireplaces?: number;
+	privatePool?: boolean;
+	features?: Record<string, string[] | undefined>;
+	schools?: { elementary?: string; middle?: string; high?: string };
+	subdivision?: string;
+	communityFeatures?: string[];
+	communityUnits?: number;
+	agentPhone?: string;
+	officePhone?: string;
+	virtualTourUrl?: string;
 }
 
 export interface CompsCohortDTO {
@@ -124,6 +177,10 @@ export interface ListingDetailDTO {
 	 */
 	listAgentName?: string;
 	listOfficeName?: string;
+	/** The FMLS feed's facts about the home. Absent for a listing without them. */
+	home?: HomeDetailsDTO;
+	/** Up to three lines by fixed rules over `home` — the feed card's own. */
+	highlights?: string[];
 	video?: ListingVideoDTO;
 	/** Approved "After you move in" cards. Absent when the listing has none. */
 	insights?: InsightDTO[];

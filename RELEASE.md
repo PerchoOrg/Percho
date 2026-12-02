@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- **A home's card and page, redone** (test accounts only for now). The card is one white card that carries its price, address and up to three highlights, under a title with the neighbourhood's name; its map and share are behind a "more" button. The home's page opens on its photos, shown whole, and now says far more about the home: the layout floor by floor, the actual tax bill and HOA dues, what the kitchen, baths and lot have, the schools the listing names, the neighbourhood's amenities, the price history and who has the listing
 - **percho.co/app** now takes anyone straight to Percho in the App Store — an address that can be said aloud or printed, for when searching the store by name does not find it
 - The music on a home's photo card now stops when you leave the app, instead of playing on over the home screen
 - The place markers on the zoomed-out map now stay until the neighbourhood dots appear, and tapping one zooms straight in to it

@@ -35,6 +35,7 @@ import { fetchNeighborhoodScores } from '@/lib/feed/fetch-neighborhood-scores';
 import type { NeighborhoodScores } from '@/lib/feed/neighborhood-score';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
+import { type HomeDetails, homeHighlights, parseHomeDetails } from '@/lib/listings/home-details';
 import { type RentEstimateDTO, rentEstimateForZip } from '@/lib/listings/rent-index';
 import { type NearestSchoolRow, type SchoolDTO, projectSchools } from '@/lib/listings/schools';
 import type { Database } from '@/lib/supabase/database.types';
@@ -57,6 +58,9 @@ export interface DetailPhotoDTO {
   url: string;
   /** Present only for photos the vision tagger has actually processed. */
   tags?: PhotoTagsDTO;
+  /** The file's pixel size, when the row has it — the page draws photos whole. */
+  width?: number;
+  height?: number;
 }
 
 /** The comps cohort. `pricesUsd` drives the §2.1 #5 / §2.4 #3 histogram. */
@@ -148,6 +152,14 @@ export interface ListingDetailDTO {
    */
   listAgentName?: string;
   listOfficeName?: string;
+  /**
+   * What the FMLS feed says about the home beyond the columns above
+   * (`listings.home_details`, phase543): floors, tax, HOA, feature lists,
+   * school names, price history. Absent for a listing not imported from it.
+   */
+  home?: HomeDetails;
+  /** Up to three lines by fixed rules over `home` — the feed card's own. */
+  highlights?: string[];
   video?: ListingVideoDTO;
   /** Approved "After you move in" cards. Absent when the listing has none. */
   insights?: InsightDTO[];
@@ -209,6 +221,7 @@ type ListingRow = {
   created_at?: string | null;
   external_agent_name?: string | null;
   external_office?: string | null;
+  home_details?: unknown;
   /** PostgREST embed of the owning agent's slug; null for FMLS imports. */
   agents?: { slug: string | null } | null;
 };
@@ -276,6 +289,8 @@ type PhotoRow = {
   storage_path: string;
   ai_tags: PhotoTagsDTO | null;
   sort_order: number | null;
+  width?: number | null;
+  height?: number | null;
 };
 
 type CompRow = { price: number | null; sqft: number | null };
@@ -300,6 +315,7 @@ export function projectDetail(
   const insights = projectInsights(extras.insights ?? []);
   const schools = projectSchools(extras.schools ?? []);
   const rentEstimate = rentEstimateForZip(listing.zip ?? undefined);
+  const home = parseHomeDetails(listing.home_details);
   const shareUrl = listingShareUrl({
     slug: listing.slug,
     agentSlug: listing.agents?.slug,
@@ -344,6 +360,8 @@ export function projectDetail(
       ? { listAgentName: listing.external_agent_name.trim() }
       : {}),
     ...(listing.external_office?.trim() ? { listOfficeName: listing.external_office.trim() } : {}),
+    ...(home ? { home } : {}),
+    ...(home && homeHighlights(home).length > 0 ? { highlights: homeHighlights(home) } : {}),
     ...(video ? { video } : {}),
     ...(insights.length > 0 ? { insights } : {}),
     ...(rentEstimate ? { rentEstimate } : {}),
@@ -390,6 +408,7 @@ export function projectPhotos(rows: PhotoRow[]): DetailPhotoDTO[] {
       // Omitted entirely when untagged. `tags: {}` would make a hotspot builder
       // think it had data and produce a titleless pin.
       ...(r.ai_tags ? { tags: r.ai_tags } : {}),
+      ...(r.width && r.height ? { width: r.width, height: r.height } : {}),
     }));
 }
 
@@ -436,7 +455,7 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
   const supabase = createUncachedAnonClient();
   // `agents(slug)` embeds the owning agent for the share link; null for FMLS rows.
   const columns =
-    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, external_agent_name, external_office, agents(slug)';
+    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, external_agent_name, external_office, home_details, agents(slug)';
 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: rows, error } = await supabase
@@ -456,7 +475,7 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
     [
       supabase
         .from('listing_photos')
-        .select('id, storage_path, enhanced_path, enhanced_status, ai_tags, sort_order')
+        .select('id, storage_path, enhanced_path, enhanced_status, ai_tags, sort_order, width, height')
         .eq('listing_id', row.id)
         .eq('status', 'ready'),
       supabase
