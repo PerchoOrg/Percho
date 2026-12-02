@@ -1,3 +1,4 @@
+import { FMLS_DMCA_URL } from "@percho/shared/fmls";
 /**
  * The discovery feed (spec-v3 `01-feed.md`) — the app's only main consumption
  * surface, and deliberately THIN.
@@ -59,6 +60,7 @@ import {
 } from "../../components/cards/CommunityFace";
 import {
 	EXPLORE_TAP_TARGET,
+	FMLS_DMCA_TAP_TARGET,
 	SAVE_TAP_TARGET,
 } from "../../components/cards/ListingFace";
 import { TradeoffFace } from "../../components/cards/TradeoffFace";
@@ -129,6 +131,7 @@ import {
 	RANKED_HOMES,
 	RANKED_HOMES_FIXTURE,
 } from "../../lib/listings-in-app";
+import { openLink } from "../../lib/open-link";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
@@ -1315,6 +1318,10 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				// A word in a city card's band: the card has already sought the
 				// film; a paused film has to play or the jump looks like nothing.
 				setPaused(false);
+				return;
+			}
+			if (target === FMLS_DMCA_TAP_TARGET) {
+				void openLink(FMLS_DMCA_URL);
 				return;
 			}
 			if (target === SOUND_TAP_TARGET) {

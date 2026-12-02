@@ -227,6 +227,12 @@ function projectListing(card: BrowseCard, verticalUid?: string): PoolListingDTO 
       ? { geoUnitId: cityUnitId(card.listing.city, card.listing.state) }
       : {}),
     ...(card.listing.mlsNumber?.trim() ? { mlsNumber: card.listing.mlsNumber.trim() } : {}),
+    // VOW 12.3(h) and the listing brokerage, beside the number on the card.
+    ...(card.listing.mlsNumber?.trim() && card.listing.fmlsUpdatedAt
+      ? { fmlsUpdatedAt: card.listing.fmlsUpdatedAt }
+      : {}),
+    ...(card.agent.isExternal && card.agent.name ? { listAgentName: card.agent.name } : {}),
+    ...(card.agent.isExternal && card.agent.office ? { listOfficeName: card.agent.office } : {}),
   };
 }
 
