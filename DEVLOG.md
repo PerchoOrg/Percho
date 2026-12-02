@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 20:55 UTC — phase575.1: the twenty-first production OTA
+
+**Objective**: Owner: 「Ota」, after phase573–575 — the place label at the film's lower left, the Video / Photos switch in place of the photos page, a tapped still opening whole, the same switch on the city page, and the community film's chips as classes — to store build 25.
+**Actions**: ws6, detached main `3739d9bd`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `db72976e-1d99-45ca-a238-39e96a57dbc0`, iOS update `01a23866-b7ab-7afc-9b4c-53697bd391f3`.
+**Decisions**: From main: the only app changes since the twentieth OTA (`963afdb8`) are these three phases' ten files (`git diff --stat 963afdb8 3739d9bd -- apps/mobile packages`).
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. The data both halves read is live: production returns `photos` for `/api/mobile/community/vickery` (35) and `/api/mobile/city/suwanee-ga` (24). Undo: `eas update:rollback --channel production`.
+**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released. Open: listing-gallery photos as stills (phase572).
+
 ## 2026-12-02 20:45 UTC — phase575: the community film's chips are classes of place, not buckets
 
 **Objective**: Owner, on the chip strip under the Explore film: 「下面的标签太零散 做大类就好」.
