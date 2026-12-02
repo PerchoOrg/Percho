@@ -158,7 +158,7 @@ export default function Contribute() {
 				<View style={styles.center}>
 					<Text style={styles.title}>Thank you!</Text>
 					<Text style={[styles.sub, styles.centerTxt]}>
-						{`They’ll help us make ${placed ? `${placed}’s` : "the community’s"} video${
+						{`They’ll go into ${placed ? `${placed}’s` : "the community’s"} video${
 							named ? `, with your name — ${credit.trim()}` : ""
 						}.`}
 					</Text>
@@ -189,8 +189,9 @@ export default function Contribute() {
 						{`Photos or videos of ${params.name ?? "this community"}`}
 					</Text>
 					<Text style={styles.sub}>
-						Streets, parks, the pool, the entrance — what it’s like to live
-						there. They help Percho make its video.
+						{`Streets, parks, the pool, the entrance — what it’s like to live there. Yours go into ${
+							params.name ? `${params.name}’s` : "the community’s"
+						} video on Percho — with your name, if you like.`}
 					</Text>
 
 					{material.length > 0 && (
