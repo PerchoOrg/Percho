@@ -17,6 +17,12 @@
       "homes": 8,
       "median": 251400
     },
+    "arden-on-lanier": {
+      "county": "Forsyth",
+      "homes": 37,
+      "median": 909450,
+      "taxYear": 2026
+    },
     "ashley-crossing": {
       "county": "Fulton",
       "homes": 61,
@@ -29,10 +35,28 @@
       "median": 1008600,
       "taxYear": 2023
     },
+    "berkeley-mill-cumming": {
+      "county": "Forsyth",
+      "homes": 99,
+      "median": 635870,
+      "taxYear": 2026
+    },
+    "bridgetowne": {
+      "county": "Forsyth",
+      "homes": 754,
+      "median": 440630,
+      "taxYear": 2026
+    },
     "cardinal-lake": {
       "county": "Gwinnett",
       "homes": 498,
       "median": 426650
+    },
+    "chattahoochee-river-club-phase-3a2": {
+      "county": "Forsyth",
+      "homes": 13,
+      "median": 796340,
+      "taxYear": 2026
     },
     "edinburgh": {
       "county": "Gwinnett",
@@ -61,6 +85,24 @@
       "homes": 368,
       "median": 797600
     },
+    "hemingway-farm": {
+      "county": "Forsyth",
+      "homes": 73,
+      "median": 493690,
+      "taxYear": 2026
+    },
+    "hillshire-commons": {
+      "county": "Forsyth",
+      "homes": 15,
+      "median": 736480,
+      "taxYear": 2026
+    },
+    "james-creek-2": {
+      "county": "Forsyth",
+      "homes": 594,
+      "median": 722280,
+      "taxYear": 2026
+    },
     "laurel-springs-2": {
       "county": "Forsyth",
       "homes": 498,
@@ -78,6 +120,12 @@
       "homes": 77,
       "median": 795010,
       "taxYear": 2026
+    },
+    "palisades-at-sawnee-village": {
+      "county": "Forsyth",
+      "homes": 33,
+      "median": 643520,
+      "taxYear": 2027
     },
     "sawnee-village": {
       "county": "Forsyth",
@@ -106,6 +154,12 @@
       "county": "Gwinnett",
       "homes": 7,
       "median": 247800
+    },
+    "vickery-land-company-phase-4a-5a": {
+      "county": "Forsyth",
+      "homes": 22,
+      "median": 1154340,
+      "taxYear": 2026
     },
     "westside-commons": {
       "county": "Fulton",

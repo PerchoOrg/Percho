@@ -7,8 +7,11 @@
  * A table, not a guess. Each URL here was opened and answered on 2026-11-22
  * (the Redfin paths were read off Redfin's own indexed pages);
  * a county or city that is not listed gets no link rather than a search that
- * may land nowhere. It covers the three counties and eight cities that have a
- * community film today — add a row when a film is made somewhere new.
+ * may land nowhere. It covers the counties and cities that have a community
+ * film today — add a row when a film is made somewhere new. Cherokee, Hall,
+ * Jackson and the seven cities of the 2026-12-02 batch were added on that date
+ * (phase525); cantonga.gov and cherokeek12.net refuse a script (403) and were
+ * confirmed as the official sites by search instead.
  *
  * Keys are lower-case, as `profile-build.ts` keys everything else.
  */
@@ -16,6 +19,11 @@
 export const COUNTY_LINKS: Readonly<
   Record<string, { site: string; assessor: string; district: string }>
 > = {
+  cherokee: {
+    site: 'https://www.cherokeecountyga.gov/',
+    assessor: 'https://www.cherokeecountyga.gov/Tax-Assessors-Office/',
+    district: 'https://www.cherokeek12.net/',
+  },
   forsyth: {
     site: 'https://www.forsythco.com/',
     assessor: 'https://www.forsythco.com/government/departments/board-of-assessors/',
@@ -31,6 +39,16 @@ export const COUNTY_LINKS: Readonly<
     assessor: 'https://www.gwinnettcounty.com/government/departments/county-administrator/assessor',
     district: 'https://www.gcpsk12.org/',
   },
+  hall: {
+    site: 'https://www.hallcounty.org/',
+    assessor: 'https://www.hallcounty.org/239/Tax-Assessors',
+    district: 'https://www.hallco.org/',
+  },
+  jackson: {
+    site: 'https://www.jacksoncountygov.com/',
+    assessor: 'https://www.qpublic.net/ga/jackson/',
+    district: 'https://www.jacksonschoolsga.org/',
+  },
 };
 
 /** A city that runs its own schools, apart from its county's district. */
@@ -40,11 +58,18 @@ export const CITY_DISTRICTS: Readonly<Record<string, string>> = {
 
 export const CITY_SITES: Readonly<Record<string, string>> = {
   alpharetta: 'https://www.alpharetta.ga.us/',
+  braselton: 'https://www.braselton.gov/',
   buford: 'https://www.cityofbuford.com/',
+  canton: 'https://www.cantonga.gov/',
   cumming: 'https://www.cityofcumming.net/',
+  dacula: 'https://www.daculaga.gov/',
   duluth: 'https://www.duluthga.net/',
+  'flowery branch': 'https://www.flowerybranchga.org/',
+  hoschton: 'https://www.cityofhoschton.com/',
   'johns creek': 'https://johnscreekga.gov/',
+  lawrenceville: 'https://www.lawrencevillega.org/',
   'peachtree corners': 'https://www.peachtreecornersga.gov/',
+  roswell: 'https://www.roswellgov.com/',
   'sugar hill': 'https://cityofsugarhill.com/',
   suwanee: 'https://www.suwanee.com/',
 };
@@ -52,11 +77,18 @@ export const CITY_SITES: Readonly<Record<string, string>> = {
 /** `https://www.redfin.com/city/<id>/GA/<Name>` — the id is Redfin's own. */
 export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   alpharetta: 'https://www.redfin.com/city/438/GA/Alpharetta',
+  braselton: 'https://www.redfin.com/city/30763/GA/Braselton',
   buford: 'https://www.redfin.com/city/30771/GA/Buford',
+  canton: 'https://www.redfin.com/city/3379/GA/Canton',
   cumming: 'https://www.redfin.com/city/5394/GA/Cumming',
+  dacula: 'https://www.redfin.com/city/5457/GA/Dacula',
   duluth: 'https://www.redfin.com/city/6333/GA/Duluth',
+  'flowery branch': 'https://www.redfin.com/city/7738/GA/Flowery-Branch',
+  hoschton: 'https://www.redfin.com/city/10216/GA/Hoschton',
   'johns creek': 'https://www.redfin.com/city/33537/GA/Johns-Creek',
+  lawrenceville: 'https://www.redfin.com/city/11598/GA/Lawrenceville',
   'peachtree corners': 'https://www.redfin.com/city/35853/GA/Peachtree-Corners',
+  roswell: 'https://www.redfin.com/city/17232/GA/Roswell',
   'sugar hill': 'https://www.redfin.com/city/18846/GA/Sugar-Hill',
   suwanee: 'https://www.redfin.com/city/18994/GA/Suwanee',
 };
