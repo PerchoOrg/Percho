@@ -70,6 +70,7 @@ type ListingRow = {
   source_id: string | null;
   mls_number: string | null;
   created_at: string;
+  fmls_synced_at: string | null;
 };
 
 /**
@@ -449,7 +450,7 @@ async function assembleCards(
         sourceId: l.source_id,
         mlsNumber: l.mls_number,
         // FMLS rows are written once, by the import, so creation is the last update from FMLS.
-        fmlsUpdatedAt: l.mls_number ? l.created_at : null,
+        fmlsUpdatedAt: l.mls_number ? (l.fmls_synced_at ?? l.created_at) : null,
       },
       agent: {
         slug: agent.slug,
@@ -503,7 +504,7 @@ export async function fetchBrowseCards(
   let query = supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, lat, lng, map_url',
+      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, lat, lng, map_url',
     )
     .eq('status', 'active');
   if (place && 'communityId' in place) query = query.eq('community_id', place.communityId);
@@ -551,7 +552,7 @@ export async function fetchBrowseCardsVideosOnly(
   let query = supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, lat, lng, map_url',
+      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, lat, lng, map_url',
     )
     .in('id', ids)
     .eq('status', 'active');
@@ -589,7 +590,7 @@ export async function fetchBrowseCardsByCommunitySlug(slug: string): Promise<Bro
   const { data: rawListings } = (await supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, lat, lng, map_url',
+      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, lat, lng, map_url',
     )
     .eq('status', 'active')
     .eq('community_id', community.id)
@@ -611,7 +612,7 @@ export async function fetchBrowseCardsByIds(ids: string[]): Promise<BrowseCard[]
   const { data: rawListings } = (await supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, lat, lng, map_url',
+      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, lat, lng, map_url',
     )
     .in('id', ids)
     .eq('status', 'active')) as { data: ListingRow[] | null };
@@ -643,7 +644,7 @@ export async function fetchNearbyCards(args: {
     const r = (await supabase
       .from('listings')
       .select(
-        'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, lat, lng, map_url',
+        'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, lat, lng, map_url',
       )
       .eq('status', 'active')
       .not('lat', 'is', null)

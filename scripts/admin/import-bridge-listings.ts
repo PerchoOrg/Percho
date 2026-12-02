@@ -47,7 +47,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
-import { homeDetailsFromReso } from '../../apps/web/lib/listings/home-details.js';
+import {
+  type BridgeListingRow,
+  feedFieldsFromBridge,
+  keptStatusNote,
+} from '../../apps/web/lib/mls/listing-refresh.js';
 import { imageSizeOf } from '../../apps/web/lib/poi/image-size.js';
 import {
   LISTING_PHOTOS_BUCKET,
@@ -83,40 +87,9 @@ if (!url || !key) {
 const sb = createClient(url, key, { auth: { persistSession: false } });
 const bridge = new BridgeClient();
 
-/** The Property fields this import reads. `ResoProperty` predates them. */
-interface BridgeRow {
-  ListingKey: string;
-  ListingId: string;
-  StandardStatus: string | null;
-  InternetEntireListingDisplayYN: boolean | null;
-  InternetAddressDisplayYN: boolean | null;
-  UnparsedAddress: string | null;
-  City: string | null;
-  CountyOrParish: string | null;
-  StateOrProvince: string | null;
-  PostalCode: string | null;
-  Latitude: number | null;
-  Longitude: number | null;
-  ListPrice: number | null;
-  BedroomsTotal: number | null;
-  BathroomsTotalInteger: number | null;
-  BathroomsFull: number | null;
-  LivingArea: number | null;
-  BuildingAreaTotal: number | null;
-  YearBuilt: number | null;
-  LotSizeAcres: number | null;
-  PublicRemarks: string | null;
-  ListAgentFullName: string | null;
-  ListOfficeName: string | null;
-  Media: Array<{ MediaURL: string; MediaCategory: string | null; Order: number | null }> | null;
-}
-
-/** Zero is how the sandbox says "unknown" for areas; the card must not print "0 sqft". */
-const positive = (n: number | null | undefined) => (n && n > 0 ? n : null);
-
 async function importOne(listingId: string) {
   const res = await bridge.listProperties({ raw: `ListingId eq '${listingId}'` }, 1, 0);
-  const row = res.value[0] as unknown as BridgeRow | undefined;
+  const row = res.value[0] as unknown as BridgeListingRow | undefined;
   if (!row) throw new Error(`${listingId}: not in the Bridge dataset`);
   if (row.InternetEntireListingDisplayYN !== true) {
     throw new Error(`${listingId}: InternetEntireListingDisplayYN is not true — may not be displayed`);
@@ -130,10 +103,13 @@ async function importOne(listingId: string) {
   if (!city || !row.StateOrProvince) {
     throw new Error(`${listingId}: missing city/county/state — refusing to write`);
   }
+  // A status the refresh keeps on display is said as the refresh says it, so
+  // the two never rewrite each other's line. Anything else is a sandbox row.
   const statusNote =
     row.StandardStatus === 'Active'
-      ? []
-      : [`FMLS test listing — status ${row.StandardStatus ?? 'unknown'}, not for sale.`];
+      ? null
+      : (keptStatusNote(row.StandardStatus) ??
+        `FMLS test listing — status ${row.StandardStatus ?? 'unknown'}, not for sale.`);
 
   const photos = (row.Media ?? [])
     .filter((m) => m.MediaCategory === 'Photo')
@@ -146,19 +122,9 @@ async function importOne(listingId: string) {
     zip: row.PostalCode,
     lat: row.Latitude,
     lng: row.Longitude,
-    price: positive(row.ListPrice),
-    beds: row.BedroomsTotal,
-    baths: row.BathroomsTotalInteger ?? row.BathroomsFull,
-    sqft: positive(row.LivingArea) ?? positive(row.BuildingAreaTotal),
-    year_built: row.YearBuilt,
-    lot_size: row.LotSizeAcres ? `${row.LotSizeAcres} acres` : null,
-    description: [...statusNote, ...(row.PublicRemarks?.trim() ? [row.PublicRemarks.trim()] : [])],
-    external_agent_name: row.ListAgentFullName ?? row.ListOfficeName ?? 'FMLS',
-    external_office: row.ListOfficeName,
-    // The number IDX rule 13.7.b says to show with the listing — not ListingKey.
-    mls_number: row.ListingId,
-    // What the home page shows beyond the eight columns above (phase543).
-    home_details: homeDetailsFromReso(row as unknown as Record<string, unknown>),
+    ...feedFieldsFromBridge(row, statusNote),
+    // This write is a read of the feed too — the date VOW 12.3(h) shows.
+    fmls_synced_at: new Date().toISOString(),
   };
 
   console.log(`\n${listingId} (${row.ListingKey}) — ${row.StandardStatus}, ${photos.length} photo(s)`);
