@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 22:50 UTC — phase580.1: the twenty-third production OTA
+
+**Objective**: Owner: 「做出来 buttons ota我看看」 — phase580's two round buttons on the card, to store build 25.
+**Actions**: ws6, detached main `62749b78`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `1591f527-35b8-49f3-9ff7-29b8f19bc975`, iOS update `01a238e7-be87-77ca-91ec-7fbf578b4c43`.
+**Decisions**: From main: the only app change since the twenty-second OTA (`3b4ad539`) is phase580 (`git diff --stat 3b4ad539 141e72ed -- apps/mobile packages` is empty).
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: his look at the buttons, on a city card above all — they lie over the foot of its rail of parts. 1.1.3 (27) still gets nothing from these updates.
+
+
 ## 2026-12-02 22:40 UTC — phase580: the card's Explore and deck are two round buttons on the right
 
 **Objective**: Owner: 「b但是城市卡会不会oveelap？」 off `/demos/card-explore-button-v1` (phase579), then, to my answer that the city card's rail of parts would have to end above the buttons: 「先不改视频里的进度条 做出来 buttons ota我看看」.
