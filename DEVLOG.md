@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:05 UTC — phase530: seven films with nothing from the community withdrawn; owner shoots them himself
+
+**Objective**: owner, on the phase530 scan: 「撤 没有社区镜头的全部撤掉 然后给我一个名单我明天去手动拍摄」.
+**Actions** (data only, production):
+- `tour_assemblies`: every ready Percho row of Halcyon Garden Homes (3), Bridgetowne (1), Berkeley Mill (2), Woodlands at Chateau Elan (1), Chattahoochee River Club (1), Apremont – Highcroft (8), Ashley Crossing (2) → `failed`, `error` = "withdrawn 2026-12-02 by the owner (phase530)…". 18 rows; `cf_stream_uid` kept, so restoring one is setting it back to `ready`. No agent film touched (none existed).
+- Ashley Crossing then fell back to a July/August bucket slideshow (`generated_videos`, uid `a80692eb…`, nearby parks only) — `fetchVerticalVideos` plays the newest ready one when no assembly is. Its six ready rows → `superseded` (ids 8f671119, 092d40ee, b41e3a9e, f1e3c7ac, 56802250, 1385ee1a).
+**Verification**: `/api/mobile/community/<slug>` for all seven returns no `videoUrl` and no `films`; none of the seven is in `/api/mobile/feed`.
+**Learnings**: withdrawing an assembly is not enough where a community still has ready `generated_videos` rows — check the fallback. Chattahoochee River Club and Berkeley Mill do have own places, but their only photos are a group portrait, a kitchen and a builder's logo; nothing to rescue without a shoot.
+**Next steps**: owner shoots the seven on 2026-12-03 (list given in chat: entrance, a street with several homes, pool/clubhouse, trail or green; 10–15 landscape photos each). Then `ingest-community-photos.ts <slug> <dir>` and a fresh `pnpm tour` per community. Still open from the entry below: `research` taking a shopping centre's site for a community's.
+
 ## 2026-12-02 07:55 UTC — phase532: design page — homes as whole photos, not a film cut from them
 
 **Objective**: owner: 「房子内容究竟应该以什么形式呈现在我们的平台？」 (FMLS's no-AI rule limits the film; landscape photos crop in a portrait film; which of city / community / home is the focus; why no portal films homes), then 「给我demo看看」.

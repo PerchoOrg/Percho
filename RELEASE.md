@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- Seven neighbourhood films that showed only the surrounding area and nothing of the neighbourhood itself were taken down (Halcyon Garden Homes, Bridgetowne, Berkeley Mill, Woodlands at Chateau Elan, Chattahoochee River Club, Apremont – Highcroft, Ashley Crossing). They return once each has been photographed in person. New films are now held back automatically when there is no picture from inside the neighbourhood
 - Zoom the map out past Atlanta and green markers show every place with a Percho film, each with a count; zoom in to see them one by one
 - **More places to go from a neighbourhood's page.** Resources now has about 28 links per neighbourhood: Facebook groups and local news for the neighbourhood, Realtor.com, the school district's own "which schools is this address zoned for" lookup (five of six counties), and a new Nearby row — Street View, the drive to downtown Atlanta and to the airport, restaurants and groceries around it
 - The newest 30 neighbourhoods now have complete pages — Safety, the drive to the highway and the full set of links were missing on many of them
