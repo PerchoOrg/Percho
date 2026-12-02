@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:21 UTC — phase536: tap a live-place mark to zoom in to it
+
+**Objective**: owner: 「做点一下圆点就自动放大到那」 — explicit exception to the 2026-09-13 rule that a tap never re-frames the map, for the phase531/534 count marks only.
+**Actions**: `lib/search/map-places.ts` — clusters carry their members' span; `clusterAt` (nearest mark within 44 pt) and `zoomRegionFor` (fit the members ×1.6, at least 3× closer than now, never closer than Δ 0.2 so a lone place lands among the community dots; keeps aspect); tests. `search.tsx` — `zoomToPlace` runs first in `claimTap` (so the gesture tap, map press and every other wire reach it) and in the county polygons' `onPress` (a tap on a mark in the metro band zooms instead of opening the county pill); an 800 ms window keeps several wires to one flight; `setRegion(target)` as `flyTo` does.
+**Verification**: mobile tsc 0, vitest 1135, biome clean. Not seen on a device.
 ## 2026-12-02 08:40 UTC — phase535: design page v2 — the home card's photos drift up as one strip, a touch takes over
 
 **Objective**: owner on `/demos/home-photos-v1` (phase532): 「我想要连贯一些不要两张两张 就匀速滑动 直至手动控制 explore里完全手动」. He had floated three modes (all manual / auto + scrub / all auto) with a button for the buyer; I advised one behaviour instead of a mode switch, and this is that behaviour as he restated it.

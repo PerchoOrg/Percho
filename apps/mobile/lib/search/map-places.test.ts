@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { clusterPlaces, parseMapPlaces } from "./map-places";
+import {
+	clusterAt,
+	clusterPlaces,
+	parseMapPlaces,
+	zoomRegionFor,
+} from "./map-places";
 
 const US = {
 	latitude: 37,
@@ -90,5 +95,41 @@ describe("clusterPlaces", () => {
 
 	it("draws nothing before the map has a size", () => {
 		expect(clusterPlaces(atlanta, US, { w: 0, h: 0 })).toEqual([]);
+	});
+});
+
+describe("tapping a mark", () => {
+	const places = [
+		{ kind: "community" as const, slug: "a", name: "A", lat: 34.0, lng: -84.0 },
+		{ kind: "community" as const, slug: "b", name: "B", lat: 34.3, lng: -84.4 },
+		{ kind: "community" as const, slug: "c", name: "C", lat: 32.3, lng: -80.5 },
+	];
+	const clusters = clusterPlaces(places, US, SIZE);
+	const metro = clusters.find((c) => c.count === 2);
+
+	it("finds the mark under the finger and nothing far from one", () => {
+		expect(
+			clusterAt(clusters, { latitude: 34.1, longitude: -84.2 }, US, SIZE)
+				?.count,
+		).toBe(2);
+		expect(
+			clusterAt(clusters, { latitude: 45, longitude: -110 }, US, SIZE),
+		).toBeUndefined();
+	});
+
+	it("zooms to the group's members, at least 3x closer", () => {
+		if (!metro) throw new Error("no metro mark");
+		const r = zoomRegionFor(metro, US);
+		expect(r.latitudeDelta).toBeLessThanOrEqual(US.latitudeDelta / 3);
+		expect(r.latitudeDelta).toBeGreaterThanOrEqual(0.3 * 1.6);
+		expect(r.longitudeDelta / r.latitudeDelta).toBeCloseTo(0.75);
+	});
+
+	it("takes a lone place down to the community dots", () => {
+		const lone = clusters.find((c) => c.count === 1);
+		if (!lone) throw new Error("no lone mark");
+		expect(
+			zoomRegionFor(lone, { ...US, latitudeDelta: 0.5 }).latitudeDelta,
+		).toBe(0.2);
 	});
 });
