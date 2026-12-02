@@ -5,13 +5,13 @@
  *
  * Owner decisions behind them (docs/design/agent-films.md): an agent starts
  * with the material, not by finding a community — the place is read from
- * where the photos were taken; a film needs five usable items, at least one
+ * where the photos were taken; a film needs one usable item (a photo or a video), at least one
  * from inside the community; one film per agent per community.
  */
 import { type LatLng, haversineMeters } from '@/lib/geo/distance';
 
 /** A film needs this many items before the agent can ask for it. */
-export const MIN_ITEMS = 5;
+export const MIN_ITEMS = 1;
 
 /** More than this in one film is a phone's whole camera roll, not a film. */
 export const MAX_ITEMS = 40;
@@ -85,7 +85,8 @@ export type MediaSummary = {
 export function missing(m: MediaSummary, communityName: string): string | null {
   // One sentence, the rule itself (owner 2026-11-29: 「很多废话 say at least 5
   // photos are required to create a spotlight」); the grid shows how many.
-  if (m.usable < MIN_ITEMS) return `At least ${MIN_ITEMS} photos are required to create a spotlight`;
+  // One is enough, a photo or a video (owner 2026-12-02: 「改成一张！照片或视频」).
+  if (m.usable < MIN_ITEMS) return 'Add a photo or video to create a spotlight';
   // Material with no location at all (a screenshot, a forwarded file) cannot
   // be placed; Percho checks those films by eye rather than refusing them.
   if (m.located > 0 && m.inside === 0) return `Add one photo taken inside ${communityName}`;

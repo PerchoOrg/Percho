@@ -4,7 +4,7 @@
  *   POST /api/mobile/agent/films/<id>/submit → 200 { status: 'submitted' } | 401 | 403 | 404 | 409 { error, missing? }
  *
  * Allowed once the draft has what a film needs (`missing` in rules.ts:
- * five items, one from inside the community where any is located). The
+ * one item, one from inside the community where any is located). The
  * film is then Percho's to make and to watch before it goes live — the
  * owner's "first batch is watched by us" (2026-11-27).
  */
