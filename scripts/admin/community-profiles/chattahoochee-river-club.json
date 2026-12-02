@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$837K",
+    "label": "median asking price",
+    "basis": "Median asking price of the 10 homes for sale here on 2 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in Chattahoochee River Club (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/Chattahoochee-River-Club/"
+    }
+  ]
+}

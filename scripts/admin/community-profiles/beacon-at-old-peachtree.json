@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$430K",
+    "label": "median asking price",
+    "basis": "Median asking price of the 16 homes for sale here on 2 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in Beacon At Old Peachtree (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/Beacon-At-Old-Peachtree/"
+    }
+  ]
+}
