@@ -22,6 +22,37 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:35 UTC — phase564: community covers from each film's own shots
+
+**Objective**: owner, on the Explore page's "You may also like": 「3张preview照片总是很像 怎么回事？」, then 「做」.
+**Cause**: not the ranking — the covers. All 56 filmed communities' `cover_storage_path` pulled from production and laid side by side: 34 were `nextdoor/<slug>.jpg`, the hero image imported with the community, and nearly every one is the same empty tree-lined street; the 22 newer ones were the film's first shot (`ensureCover`), which is the entrance sign. `alsoLike` ranks by price, shared tags and distance, so its three are usually three of the 34. Two pairs were the same picture outright: Waterhaven / Palisades at Sawnee Village (byte-identical, a Sawnee Mountain overlook) and Bellmoore Park / Medlock Bridge (byte-identical aerial); Arden on Lanier / Hillshire Commons both showed the Sawnee Mountain Preserve visitor-centre sign.
+**Actions**:
+- `apps/web/lib/communities/cover-pick.ts` (+ test): `pickCoverPhotoId` — one of the community's own shots (`bucket === 'amenities'`), water/greens/pool before a building, never a sign, interior, street, row of homes, an "Entrance"/"Neighborhood" label or people at mid-distance or closer; the first shot only when nothing qualifies.
+- `scripts/admin/community-explore-step.ts`: `ensureCover` now uses that pick instead of the first shot (split into `coverPick` + `coverFromPhoto`), so new films stop arriving with a sign.
+- `scripts/admin/set-community-cover.ts` (`pnpm community:cover <slug> [--shot N] [--apply]`, `--path` to restore): re-covers a community that already has one, from its live Percho film.
+- Production data: 38 covers replaced, each chosen by eye from contact sheets of the film's own shots (not by the rule — the rule would have made most of them pools; the picks spread across lakes, clubhouses, golf, greens, pavilions). Verified on `https://www.percho.co/api/mobile/feed?stage=4&videosOnly=1`: 38 changed, no two covers byte-identical. Old files are still in the bucket.
+- Before/after page: `apps/web/public/demos/community-covers/`.
+**Decisions**:
+- 18 left alone. 11 were already distinct and not a sign (Arbors at Richland Creek, Fripp Island, Harlow East, Harvest Park, Martin Springs, Millwater Crossing, Northbrooke, Overlook at Peachtree Corners, Palisades, Sawnee Village, Towne Village). Apremont-Highcroft has no ready assembly to pick from. Six still show a street: Laurel Springs, St. Ives, Nottingham Gate, Park Meadows have only an agent's Spotlight and its shots are `agent_upload` — the agent's material, not taken for the community's cover without the owner's word; Vickery's own shots are insurance storefronts and a site map; Heritage at Roswell's one own shot is a kerb.
+- No variety pass in `alsoLike` itself: the photos were the problem, and a rule that reorders recommendations to look different would trade likeness for looks.
+**Issues**: found on the sheets, not fixed here —
+- Vickery's film carries "Vickery Land Company Phase 4a 5a" as its own place: State Farm and Allstate shopfronts and a plan in the `amenities` bucket.
+- Arden on Lanier and Hillshire Commons share the same own shots (amphitheatre, mini-golf, the Sawnee Mountain Preserve sign labelled "Entrance", a Lake Lanier aerial) — one POI's photos under two communities.
+- Twin Lakes' "Entrance" includes a Cresswind sign; Great Sky's is a "City of Canton Historic Downtown" sign.
+- `pnpm lint` fails on main before this change (format / import order in `lib/zod/agent-films.ts`, `app/api/mobile/agent/films/[id]/route.ts`); the files touched here are clean.
+**Restore**: `pnpm community:cover <slug> --path <old> --apply`. The 27 imported ones were `nextdoor/<slug>.jpg`; the other eleven:
+  - `arden-on-lanier` ← `788e26cf-4212-4d17-a7f0-b4fdcf30c426/dbb2f093-8455-4f1e-9d55-de4e6249622f.jpg`
+  - `beacon-at-old-peachtree` ← `38ca8cd7-d091-4bbe-9eb8-0bbb726a72ff/7758f899-cfdf-4a87-ba9f-fb7b5137c830.jpg`
+  - `hemingway-farm` ← `df7c27ec-2605-4b48-8e8b-c3721bdb8889/9b44b870-3587-4539-bfa6-50a09b93c25b.jpg`
+  - `hillshire-commons` ← `1170f737-a95d-44a8-a88a-5d9eaf29e26e/6548298a-a83a-4b1b-971b-9733840e3572.jpg`
+  - `iveybrooke-townhomes` ← `29b87dd0-6320-42a4-8c12-cce9756cb0b8/430e1bfa-30ea-49ed-a9f9-1fa5c15c5d31.jpg`
+  - `millcroft` ← `37efc228-e601-4482-9074-0cbca59d7fbb/9831146f-b89d-48c1-8362-9f24f138a474.jpg`
+  - `river-club-gwinnett` ← `5fe482f0-fa0b-46b3-bec3-3c7642c32731/170587b4-0730-41d7-b25d-cc751a9eb117.jpg`
+  - `wards-crossing` ← `4583437f-c06d-42e7-8f40-e36d48dfba2f/5c66a991-bbfd-40aa-b52c-5691b6c8ab9c.jpg`
+  - `water-oak-estates` ← `37ffab21-7677-4431-b26e-c60d07d4cfe4/08648894-a915-4f3e-be29-27a97502cc79.jpg`
+  - `waterhaven` ← `1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/d90ae4fe-67a4-4f97-a1f3-40d1c74ba8bf.jpg`
+  - `waterside-norcross` ← `d48b7d41-e9e8-4786-ae63-10a5ae0fef63/a730861d-da94-459f-b7ee-37e94d0c89f2.jpg`
+**Next steps**: owner's word on using an agent's Spotlight shot as the cover for the four Spotlight-only communities; the mislabelled own places above want the pipeline's guard, not hand edits.
 ## 2026-12-02 18:33 UTC — phase563: agent sign-up ends on the You tab; no library photos on New Spotlight
 
 **Objective**: owner, watching an agent register: 「点击i am agent 之后出现了拍照的画面 - 这个是单独的步骤和按钮， 不要直接打开。并且拍照的画面里自动出现photo里的最新一张照片 不要这个 打开相机就好了」.

@@ -12,7 +12,7 @@
  * What it does, for one community:
  *   1. `community:values`, `:highway`, `:safety` — the three data files
  *   2. `community:profile --apply`
- *   3. a cover from the film's first shot when the community has none
+ *   3. a cover from one of the film's own shots when the community has none
  *   4. `exploreIssues` — a blocking issue fails the step
  *
  * The data files are shared JSON, so the batch's parallel tours take turns
@@ -25,6 +25,11 @@ import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  type CoverPhotoTags,
+  type CoverShot,
+  pickCoverPhotoId,
+} from '../../apps/web/lib/communities/cover-pick.js';
 import { exploreIssues } from '../../apps/web/lib/communities/explore-audit.js';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '../../apps/web');
@@ -65,10 +70,62 @@ function script(name: string, args: string[]): { ok: boolean; tail: string } {
   };
 }
 
+/** Copy one photo, byte for byte, into the public covers bucket; its new path. */
+export async function coverFromPhoto(
+  sb: SupabaseClient,
+  communityId: string,
+  photoId: string,
+): Promise<{ path: string } | { error: string }> {
+  const { data: p } = await sb
+    .from('poi_photos')
+    .select('storage_path, enhanced_path')
+    .eq('id', photoId)
+    .single();
+  const src = (p?.enhanced_path ?? p?.storage_path) as string | null | undefined;
+  if (!src) return { error: 'photo has no file' };
+  const { data: blob, error: dl } = await sb.storage.from('listing-photos').download(src);
+  if (dl || !blob) return { error: `download failed: ${dl?.message}` };
+  const ext = (src.split('.').pop() ?? 'jpg').toLowerCase();
+  const path = `${communityId}/${crypto.randomUUID()}.${ext}`;
+  const { error: up } = await sb.storage.from('community-covers').upload(path, blob, {
+    contentType: blob.type || `image/${ext === 'jpg' ? 'jpeg' : ext}`,
+  });
+  if (up) return { error: `upload failed: ${up.message}` };
+  return { path };
+}
+
+/** The shots of a run, and the one `pickCoverPhotoId` takes for the cover. */
+export async function coverPick(
+  sb: SupabaseClient,
+  runId: string,
+): Promise<{ shots: CoverShot[]; pick: string | null }> {
+  const { data: runRow } = await sb
+    .from('community_tour_runs')
+    .select('step_results')
+    .eq('id', runId)
+    .single();
+  const shots =
+    (runRow?.step_results as { photos?: { shots?: CoverShot[] } } | undefined)?.photos?.shots ?? [];
+  const ids = shots
+    .filter((s) => s.bucket === 'amenities')
+    .map((s) => s.photo_id)
+    .filter((id): id is string => Boolean(id));
+  const tags = new Map<string, CoverPhotoTags>();
+  if (ids.length > 0) {
+    const { data } = await sb.from('poi_photos').select('id, curator_tags, ai_tags').in('id', ids);
+    for (const p of data ?? []) {
+      tags.set(p.id as string, {
+        ...(p.curator_tags as CoverPhotoTags | null),
+        primary_category: (p.ai_tags as CoverPhotoTags | null)?.primary_category,
+      });
+    }
+  }
+  return { shots, pick: pickCoverPhotoId(shots, (id) => tags.get(id)) };
+}
+
 /**
- * The film's first shot becomes the cover when the community has none (the
- * feed skips a coverless row). Copied byte for byte from the photos bucket
- * into the public covers bucket.
+ * One of the film's own shots becomes the cover when the community has none
+ * (the feed skips a coverless row) — which one is `pickCoverPhotoId`'s call.
  */
 export async function ensureCover(sb: SupabaseClient, communityId: string): Promise<string> {
   const { data: c } = await sb
@@ -79,36 +136,21 @@ export async function ensureCover(sb: SupabaseClient, communityId: string): Prom
   if (c?.cover_storage_path) return 'already has one';
   const { data: runRow } = await sb
     .from('community_tour_runs')
-    .select('step_results')
+    .select('id')
     .eq('community_id', communityId)
     .order('created_at', { ascending: false })
     .limit(1)
     .single();
-  const first = (
-    runRow?.step_results as { photos?: { shots?: Array<{ photo_id: string }> } } | undefined
-  )?.photos?.shots?.[0]?.photo_id;
-  if (!first) return 'no shots';
-  const { data: p } = await sb
-    .from('poi_photos')
-    .select('storage_path, enhanced_path')
-    .eq('id', first)
-    .single();
-  const src = (p?.enhanced_path ?? p?.storage_path) as string | null | undefined;
-  if (!src) return 'first shot has no file';
-  const { data: blob, error: dl } = await sb.storage.from('listing-photos').download(src);
-  if (dl || !blob) return `download failed: ${dl?.message}`;
-  const ext = (src.split('.').pop() ?? 'jpg').toLowerCase();
-  const target = `${communityId}/${crypto.randomUUID()}.${ext}`;
-  const { error: up } = await sb.storage.from('community-covers').upload(target, blob, {
-    contentType: blob.type || `image/${ext === 'jpg' ? 'jpeg' : ext}`,
-  });
-  if (up) return `upload failed: ${up.message}`;
+  const { pick } = runRow ? await coverPick(sb, runRow.id as string) : { pick: null };
+  if (!pick) return 'no shots';
+  const copied = await coverFromPhoto(sb, communityId, pick);
+  if ('error' in copied) return copied.error;
   await sb
     .from('communities')
-    .update({ cover_storage_path: target })
+    .update({ cover_storage_path: copied.path })
     .eq('id', communityId)
     .is('cover_storage_path', null);
-  return target;
+  return copied.path;
 }
 
 export type ExploreResult =
