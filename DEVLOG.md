@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 01:55 UTC — phase520: a film's narration in ONE TTS request; batch of 50 communities + 6 cities chosen from live FMLS counts
+
+**Objective**: owner 2026-12-01, after FMLS granted live access (21:42 UTC email): pick the next cities and ~50 communities by active listings, then build them in a day, in parallel. The TTS quota (100 requests a day per model, one request per narration line) was the bottleneck; he chose "一部片一次请求".
+**Selection (FMLS snapshot 2026-12-02 00:05 UTC, read-only, scratch files only, no model run on it)**: 28,414 Active Residential, 28,169 displayable; grouped by normalised `SubdivisionName` + county and matched to `communities` with `match_community`. New cities approved: Hoschton/Braselton → Canton → Lawrenceville → Dacula → Flowery Branch → Roswell (Milton deferred: 140 active; Marietta fragmented; Atlanta proper a separate decision). 50 communities: 28 in covered cities with ≥8 active + 22 flagships in the new ones.
+**Actions**:
+- `narration_timing.py`: `film_script` joins a film's lines with `[long pause]`; `split_film_audio` takes the N-1 longest pauses as the gaps and refuses (→ line by line, as before) unless every gap is ≥0.9 s, ≥1.3× the longest pause inside a line, and each line's pace fits its word count.
+- `worker.py`: `tts_film` (one request, silencedetect, cut into `vo-<clip>.wav`); `render_narration` tries it first per model and falls back to `tts_line`; the log line says "one request" or "line by line".
+- Tests `test_film_in_one_request.py` (7). Measured on a real 11-line city narration (voice Vindemiatrix, `gemini-3.1-flash-tts-preview`): with the mark, 10 pauses of 1.1–1.7 s against 0.45–0.65 s inside lines → 11 lines of 4.5–8.6 s; without the mark the split is refused. A transcript of the one-request audio has no "pause" in it.
+**Decisions**: the mark rather than paragraphs alone (paragraph pauses were 0.5–0.8 s, indistinguishable from breaths). Fallback kept, so a bad split costs requests, not a film. The agent's replicated-voice path is untouched.
+**Open**: owner wants FMLS listing photos used for community footage ("如果里面有社区的照片就可以用"). §3.7 (no AI on Licensed Content) stands: such photos must skip the tagger, the enhancer, Seedance and DepthFlow — unmodified pan/zoom only — and the film plays in the iOS app, which is not the Vendor System (percho.co). Not built yet; raised with the owner.
+**Next steps**: merge, pull the reference worktree, restart the render workers; add workers 4–6; three pilot films; the research workflow (56 agents) was cut short by the session limit at 24/56 and is resumed.
+
 ## 2026-12-01 22:42 UTC — phase519: OTA of main `2d1c254e` to store users (phase508–518)
 
 **Objective**: owner, told an OTA from main would also carry other agents' app work (phase515's VIDEOS row on a community page, the school-grade and FMLS shared code): 「都推上去」.

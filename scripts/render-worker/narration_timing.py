@@ -141,3 +141,65 @@ def plan_narration_starts(
         kept.append(cur)
         cursor = start + cur["dur"] + NARRATION_MIN_GAP_S
     return kept, shifted, sped, dropped
+
+
+# ── One request per film (phase510) ─────────────────────────────────────────
+#
+# A TTS request is one unit of the 100-a-day quota however long its text, so a
+# film voiced line by line spends 6-15 and a film voiced in one request spends
+# 1. The whole script goes in with `FILM_PAUSE_MARK` between lines; the model
+# reads the mark as a pause of a second or more (measured 2026-12-01: 1.1-1.7 s,
+# against 0.45-0.65 s for the pauses inside a line), and the audio is cut back
+# into lines at those pauses.
+
+#: What goes between two lines of a film-in-one-request script.
+FILM_PAUSE_MARK = "\n\n[long pause]\n\n"
+#: A between-lines pause must be at least this long…
+FILM_PAUSE_MIN_S = 0.9
+#: …and this many times the longest pause inside a line.
+FILM_PAUSE_MARGIN = 1.3
+#: A line's seconds-per-word may differ from the film's median by this factor.
+FILM_PACE_TOLERANCE = 1.8
+
+
+def film_script(lines: list[str]) -> str:
+    """The text of a film's narration as one TTS request."""
+    return FILM_PAUSE_MARK.join(lines)
+
+
+def split_film_audio(
+    silences: list[tuple[float, float]], total: float, lines: list[str]
+) -> list[tuple[float, float]] | None:
+    """Where each line sits in a film voiced in one request, or None.
+
+    `silences` are (start, end) of every pause in the audio. The N-1 longest
+    are taken as the gaps between N lines. None — the caller then voices the
+    film line by line — when the audio does not clearly hold N lines: too few
+    pauses, a between-lines pause no longer than one inside a line, or a line
+    whose length does not fit its word count (a swallowed or merged line).
+    """
+    n = len(lines)
+    if n == 0:
+        return None
+    # Leading and trailing silence are not gaps between lines.
+    inner = [(s, e) for s, e in silences if s > 0.05 and e < total - 0.05]
+    if n == 1:
+        return [(0.0, total)]
+    if len(inner) < n - 1:
+        return None
+    by_len = sorted(inner, key=lambda p: p[1] - p[0], reverse=True)
+    gaps, rest = by_len[: n - 1], by_len[n - 1 :]
+    shortest_gap = min(e - s for s, e in gaps)
+    longest_rest = max((e - s for s, e in rest), default=0.0)
+    if shortest_gap < FILM_PAUSE_MIN_S or shortest_gap < longest_rest * FILM_PAUSE_MARGIN:
+        return None
+    gaps.sort()
+    bounds = [0.0] + [t for s, e in gaps for t in (s, e)] + [total]
+    spans = [(bounds[2 * i], bounds[2 * i + 1]) for i in range(n)]
+    paces = sorted(
+        (e - s) / max(1, len(line.split())) for (s, e), line in zip(spans, lines)
+    )
+    median = paces[len(paces) // 2]
+    if median <= 0 or paces[0] < median / FILM_PACE_TOLERANCE or paces[-1] > median * FILM_PACE_TOLERANCE:
+        return None
+    return spans
