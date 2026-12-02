@@ -42,6 +42,8 @@ describe('initialVerdict — the editorial rejects', () => {
       'Logo for Tutu School, a dance studio for children.',
       "A digital flyer or announcement for a 'Letters to Santa' event.",
       'A poster for the summer concert series.',
+      "Trader Joe's logo on a black background",
+      "The Trader Joe's logo in red text against a black background.",
     ]) {
       expect(initialVerdict(photo({ primary_category: 'signage', description }))).toEqual({
         ok: false,
@@ -52,6 +54,8 @@ describe('initialVerdict — the editorial rejects', () => {
       'A welcoming sign at Harvest Farm with the park logo in the center.',
       'Bus stop shelter with a movie poster advertisement.',
       'Stone entrance sign for Little Mulberry Park.',
+      'Brick entrance wall with the community logo and a fountain.',
+      'A storefront sign with the Kroger logo above the doors.',
     ]) {
       expect(initialVerdict(photo({ primary_category: 'signage', description }))).toEqual({
         ok: true,

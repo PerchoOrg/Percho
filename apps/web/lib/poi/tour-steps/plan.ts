@@ -201,6 +201,22 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   });
   const { dropped, plan } = computed;
 
+  // No film without the community in it (owner 2026-11-22). The rule was the
+  // batch's to remember and nothing enforced it: Halcyon Garden Homes' own
+  // shots were a shopping centre's page banners, and with those gone the cut
+  // would have been 24 nearby storefronts under the community's name
+  // (phase530). Stops before narration is written or a clip rendered.
+  const ownShots = (computed.shots as Array<{ bucket?: string | null }>).filter(
+    (sh) => sh.bucket === 'amenities',
+  ).length;
+  if (ownShots === 0) {
+    return {
+      error: 'no_community_footage',
+      message:
+        'no shot from the community itself — every photo of its own places was dropped; find footage of the community before filming it',
+    };
+  }
+
   // An agent's video plays as itself (phase457): the shots whose photo is a
   // video's frame take the `footage` engine — see `asFootage`.
   const shotIds = (computed.shots as Array<{ photo_id?: string }>)
@@ -306,6 +322,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     dropped: dropped.length,
     approved: promote.length,
     unapproved: demote.length,
+    ownShots,
     plan,
     narration: { lines: narration.segments.length, voice: narration.voice, error: narration.error },
     bgm,

@@ -72,12 +72,13 @@ describe('upscaleFactor / isTooLowRes', () => {
     }
   });
 
-  it('measures a panorama by its letterbox fit, not by a cover crop', () => {
-    // 2000x947 is padded top/bottom, never enlarged to fill the height —
-    // judging it as a cover crop would drop a frame that renders downscaled.
+  it('measures a panorama by the cover crop the worker renders', () => {
+    // 2000x947 fills the canvas height at 1.83x — soft, but inside the limit.
     expect(isPanorama(2000, 947)).toBe(true);
-    expect(upscaleFactor(2000, 947)).toBeLessThan(1);
+    expect(upscaleFactor(2000, 947)).toBeCloseTo(1.83, 2);
     expect(isTooLowRes(2000, 947)).toBe(false);
+    // A site's page banner is not: 400px has to become 1576.
+    expect(isTooLowRes(1650, 400)).toBe(true);
   });
 
   it('treats a missing size as unusable rather than as fine', () => {
