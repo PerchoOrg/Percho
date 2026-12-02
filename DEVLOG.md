@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:15 UTC — phase567.1: the nineteenth production OTA
+
+**Objective**: Owner: 「ota」, after asking why Medlock Bridge never comes up in the feed and choosing "every film once round before any repeats" over ending the deck — phase567 (already on main from another session) to store build 25.
+**Actions**: ws7, detached main `84eb8e54`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `f3dfd2da-0b5a-457a-b683-e9a6874a3b9c`, iOS update `01a2382e-ca3c-7e91-9fc7-a942b8fa72b8`.
+**Decisions**: From main: the only app change since the eighteenth OTA (`42088a0c`) is phase567's five files (`git diff --stat 42088a0c 84eb8e54 -- apps/mobile packages`). Homes stay out of the main feed (owner: 「先不加home在主feed里」) — the six are reached from "Homes ›" on their four communities.
+**Issues**: My first answer to him was wrong: I composed the deck with `listings: true` and told him homes took six cards in ten. The store bundle deals `listings: false` (`DEAL_HOMES`); the repeats were the eight city films, one slot in four. A read of his `buyer_tastes` row with the service key was refused by the auto-mode classifier, so whether Medlock Bridge is passed or hidden on his phone is not known.
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Checked on production's pool (56 community films, 8 city films) with every film seen: 63 different films in the first 64, closest repeat 57 cards. Undo: `eas update:rollback --channel production`.
+**Learnings**: Why he never reached Medlock Bridge: the old loop began on the same cards at every launch, and it sat about 70 cards in. Compose with the flags the store bundle uses before quoting a deck to the owner.
+**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released.
+
 ## 2026-12-02 19:25 UTC — phase568: Vickery re-filmed from its own places; a shopfront or a site map is never a community's own shot
 
 **Objective**: owner on Vickery's film: 「vickery 质量不好 刚开始几张照片不是amenities 你再research一下」.
