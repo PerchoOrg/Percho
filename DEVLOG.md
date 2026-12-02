@@ -22,7 +22,12 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-02 15:20 UTC — phase544: 1.1.3 (27) built, uploaded and attached — not submitted
+## 2026-12-02 14:46 UTC — phase544: 1.1.3 (27) submitted for review
+
+**Objective**: owner, after the What's New draft and the review notes: 「提交」.
+**Actions**: reviewSubmission `1519077d-859f-4fa7-8b81-b3041a477a48` with version `d41d6de1…` → `WAITING_FOR_REVIEW`, submitted 2026-12-02T14:45:35Z; release type MANUAL. (The build entry below was stamped 15:20 by mistake; corrected to 14:40.)
+**Next steps**: when it is approved, the owner releases by hand; then search the US store for `perche` and `percho` and report where Percho stands. Until then OTAs for store 1.1.2 (25) need the reverts in the 14:35 entry; do not publish to a runtime that is in review.
+## 2026-12-02 14:40 UTC — phase544: 1.1.3 (27) built, uploaded and attached — not submitted
 
 **Objective**: the store build for the new search fields (see the 14:35 entry).
 **Actions**:
