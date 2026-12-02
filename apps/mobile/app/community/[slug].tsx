@@ -68,6 +68,7 @@ import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
+import { useHomesOn } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
 import { apiBase } from "../../lib/api/base";
 import type {
@@ -76,7 +77,7 @@ import type {
 } from "../../lib/community/detail-dto";
 import { listedFilms, playingFilm } from "../../lib/community/films";
 import type { RecentPlace } from "../../lib/feed/recent";
-import { LISTINGS_IN_APP, TEST_HOMES } from "../../lib/listings-in-app";
+import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
@@ -120,6 +121,7 @@ export default function CommunityWhyScreen() {
 		open?: string;
 	}>();
 	const insets = useSafeAreaInsets();
+	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
 	const [data, setData] = useState<CommunityDetailDTO | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -319,7 +321,7 @@ export default function CommunityWhyScreen() {
 						/>
 					)}
 
-					{(LISTINGS_IN_APP || TEST_HOMES) && (
+					{(LISTINGS_IN_APP || homesOn) && (
 						<PlaceDeckLink
 							focus={{ kind: "community", id: data.slug, name: data.name }}
 						/>
