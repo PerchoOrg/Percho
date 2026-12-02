@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- When a search finds no community, the "Take photos or videos" button now tells an agent what they get for it — a Spotlight with their name on it — instead of asking them to help Percho
 - Agents: a Spotlight can now be asked for with a single photo or video — it used to need five
 - Agents: a video opened from a Spotlight's photos and videos now fills the screen and plays, instead of showing as a thin strip
 - A home from FMLS that is under contract or pending now says so on its card and its page ("Under contract" / "Pending"), beside its FMLS number

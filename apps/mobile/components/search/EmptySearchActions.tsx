@@ -9,8 +9,10 @@
  *     (phase510; owner: 「要生动具体一点 make a new spotlight take some
  *     photos」, then 「photo or video」). An agent's become their Spotlight;
  *     anyone else's are material for Percho's own video, sent from
- *     `/contribute` (phase516). The line under it says which. The community
- *     is named when the server is sure which one the words meant.
+ *     `/contribute` (phase516). The line under it says which; signed out,
+ *     it speaks to the agent (phase554; owner: 「要从agent角度讲benefit」) —
+ *     sign-in and "agent or buyer?" come next. The community is named when
+ *     the server is sure which one the words meant.
  *
  * When the server says the words were a CITY (phase508; owner: 「有可能是
  * city？ 要确认好了」) the button reads "Request this city" and the camera
@@ -114,7 +116,9 @@ export function EmptySearchActions({
 					<Text style={styles.shootSub}>
 						{isAgent
 							? `Turn them into a ${SPOTLIGHT.one} with your name on it`
-							: "Help Percho make its video"}
+							: session
+								? "Help Percho make its video"
+								: `Agents: turn them into a ${SPOTLIGHT.one} with your name on it`}
 					</Text>
 				</Pressable>
 			)}
