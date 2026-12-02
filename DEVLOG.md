@@ -61,7 +61,7 @@ rotation, not on the way in.
 - `app/agent/new.tsx` `Start`: the viewfinder is plain ink and the library row's icon is the two blank cards — neither shows the newest library photos. `recentPhotos` removed from `lib/agent/device.ts` (no other caller).
 **Decisions**: read "打开相机就好了" as "the tile opens the camera, with nothing of theirs behind it" — the screen's two ways in (camera / library, his pick "B", phase456) stay. A live camera preview in the tile would need expo-camera, a native module and so a new build; not done, not asked.
 **Verification**: mobile typecheck 0, vitest 1160 passed. Biome on `new.tsx` reports the same three findings as on main (import order, format, an effect's dependencies at the `MarkPlace` effect) — none from this change. Not seen on a device.
-**Next steps**: JS only — reaches the dev client through Metro once the reference worktree is pulled; store builds need an OTA, on the owner's word.
+**OTA** (owner: 「ota」, 2026-12-02 ~18:50 UTC — the sixteenth to production): ws6, detached main `c202263c`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `41749494-0f51-4fe0-abf2-a249c26abe88`, iOS update `01a2380d-b1a1-7d43-965d-60a4db60bad1`. **Carries** (`git diff 37360b1c c202263c -- apps/mobile packages`): this phase's four files only; phase564 does not touch the app. Not published to the 1.1.3 runtime (in review). Not seen on a device. **Undo**: `eas update:rollback --channel production`.
 
 ## 2026-12-02 18:40 UTC — phase562: Hillbrooke's three homes in; homes shown to every account; fifteenth production OTA
 
