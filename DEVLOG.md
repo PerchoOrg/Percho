@@ -22,6 +22,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:30 UTC — phase527: `explore` is a pipeline step; a page audit; no plat names; Resources grows to ~28 links
+
+**Objective**: owner, after phase526: 「如何避免出现类似的情况？explore page 怎么能保证基础的数据是完整和准确的 这个非常重要」; then 「要在管线里加一道explore page步骤 而不是每次单独跑」, on links 「都要 这是一个resource hub 有价值的链接都可以放」, on the three plat names 「做 - 并且take the learning and make this rule somewhere in the pipeline」.
+**Actions**:
+- `lib/communities/explore-audit.ts` (+ test): `exploreIssues` — blocking: plat-like name, no city, no cover, no/invalid profile, no schools, no Safety, no highway, under 12 links or a missing Community/Homes/Schools/Safety heading; warnings: no own estimate, city not in `local-links.ts`, empty "In short". `communityNameIssue`: Phase/Unit/Section/Pod/Tract/LLC/"Land Company", sheet codes ("3a2"), "<side> Townhomes".
+- `scripts/admin/community-explore-step.ts` + tour step **`explore`** (`run-community-tour.ts`, between `generate` and `assemble`): values → highway → safety → `community:profile --apply` (under a lock directory, the data files are shared JSON), a cover from the first shot, then the audit. A blocking issue fails the step, so the film is never assembled. A failing `community:values` is a warning. The tour also refuses a plat name before `research`.
+- `run-community-batch.ts`: second half is `plan,generate,explore,assemble`; the trailing card-data loop and `ensureCover` are gone (moved into the step); the batch ends with `community:audit` over what it built.
+- `pnpm community:audit [slug…] [--links]` (`audit-community-explore.ts`): the same rules over every community with a ready film; `--links` opens every link (404/410/no answer twice = dead; 403/429 counted as "refused a script"). Exit 1 on any incomplete page or dead link.
+- `upsert-community-profile.ts`: a run that would remove Safety / highway / estimate from a page that has them, or a quarter of its links, writes nothing without `--allow-drop` — the phase526 overwrite from a stale worktree.
+- Links (`profile-build.ts`, `local-links.ts`): + Facebook groups, Local news (Google News search), Realtor.com (city), School zones (the district's own lookup: Fulton, Forsyth, Cherokee, Hall, Jackson; Gwinnett's could not be opened — left out), and a new heading **Nearby**: Street View, To downtown ATL, To ATL airport (metro counties only), Restaurants, Groceries (Maps at the community's point). Trulia and Homes.com stay. Schema cap 24 → 40. Not added, could not be verified: FCC broadband map (Access Denied to a script), Georgia school report cards.
+**Data fixed**:
+- Films were cut on plat-fragment rows while the whole community had a Nextdoor row: `vickery-land-company-phase-4a-5a` → **`vickery`**, `chattahoochee-river-club-phase-3a2` → **`chattahoochee-river-club`** — `community_pois`, `community_poi_photos`, `community_photo_sources`, `community_tour_runs`, `tour_assemblies` re-pointed; own-place POI names and the assemblies' `poi_name` (the progress bar's segment names) cleaned; the fragments' covers and websites cleared so they are not cards. `heritage-at-roswell` renamed "Heritage at Roswell" (was "… North Townhomes"). `/watch/c/<old-slug>` of the two fragments no longer has a film.
+- From the first `--links` run: Hemingway Farm → "Hemingway" with Meritage's live page; Iveybrooke's city Roswell → **Alpharetta** (builder's own address) and live page; dead websites removed from River Green, Woodmont, James Creek.
+- All 57 profiles rebuilt: 57 complete, 0 dead links of 1,043 (151 refuse a script).
+**Issues**: I applied the 27–28-link profiles before the schema change was deployed: production's `parseCommunityProfile` (max 24) returned null, so `/api/mobile/community/<slug>` had no `profile` for the filmed communities from about 07:15 UTC until the deploy of `ffdaffe0`. **Learning: a profile-schema widening must be live before `community:profile --apply` writes to it.**
+**Not done**: the audit does not hide an already-live film (the gate is the pipeline step; live pages are checked by `community:audit`, which nothing runs on a schedule yet). Chattahoochee River Club's film has no in-community footage and Heritage's one shot — film quality, for the owner's review. 24 cards still without an own estimate. "In short" is empty on 35 pages.
+**Next steps**: schedule `community:audit --links` daily if the owner wants it; the card price for the 24; Gwinnett's school-zone lookup URL.
+
 ## 2026-12-02 07:18 UTC — phase528: fifth production OTA
 
 **Objective**: owner: 「ota now」 after phase528.
