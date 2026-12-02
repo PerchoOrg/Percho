@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-01",
+  "asOf": "2026-12-02",
   "communities": {
     "aberdeen-2": {
       "county": "Forsyth",
@@ -38,6 +38,12 @@
       "county": "Gwinnett",
       "homes": 393,
       "median": 1215000
+    },
+    "grand-cascades": {
+      "county": "Forsyth",
+      "homes": 396,
+      "median": 787075,
+      "taxYear": 2026
     },
     "harlow-east": {
       "county": "Fulton",
