@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:10 UTC — phase568: the audit no longer warns about an empty "In short"
+
+**Objective**: owner, on a pre-demo check of the live communities that listed 31 pages with `empty "In short"`: 「为啥有in short section？每个community 都需要吗？」, then 「好删掉」.
+**Actions**: `apps/web/lib/communities/explore-audit.ts` — the warning on an empty `profile.verdict` is gone. Nothing else: `profile.verdict` is still built and stored.
+**Decisions**: the lines it checked have not been drawn on the community page since 2026-11-22 (`ExploreBody`: "去掉 … explore下面的简介"); only build 12 reads them, and an empty block draws nothing there. The compare page's "In short" is computed on the phone from the two profiles and never read this field. A warning about something no page shows only hides the three that matter (no own estimate, city not in `local-links.ts`).
+**Verification**: web typecheck 0, `explore-audit.test.ts` passes; `pnpm community:audit` over production prints only the remaining warnings.
+**Open, from the same check**: Apremont – Highcroft (withdrawn in phase530) is on the feed again through an August `ai_tour_videos` row (`eee951c5…`, `ready`) — setting it to `failed` was refused by the auto-mode classifier and awaits the owner's word. The River Club, Millcroft and Waterside cards still show their city's figure, not an asking price.
+
 ## 2026-12-02 19:10 UTC — phase567: past the last new film, every film comes round once before any twice
 
 **Objective**: Owner on the phone: 「feed swipe的时候有很多重复的卡 比如city fix it」.

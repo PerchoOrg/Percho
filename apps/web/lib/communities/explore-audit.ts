@@ -81,6 +81,5 @@ export function exploreIssues(
   if (!p.estimate) warnings.push('no own home-value estimate');
   if (!links.some((l) => l.group === 'Homes' && l.label === 'Redfin'))
     warnings.push('city not in local-links.ts (no Redfin / city site)');
-  if (p.verdict.good.length + p.verdict.watch.length === 0) warnings.push('empty "In short"');
   return { blocking, warnings };
 }
