@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 21:25 UTC — phase579: demo — Explore as its own button on the card, four ways
+
+**Objective**: Owner: 「explore page 太隐蔽了 根本找不到 单独做成button和另外一个button放在右下角 先给我你的想法 和设计」. Since phase404.9 the card's name is the way into the Explore page (a 26 pt white disc after it) and the bottom right holds only the deck pill (`Homes ›` / `Communities ›`). My first answer, in words — two pills stacked at the bottom right, Explore white over the deck pill in glass — he turned down: 「不太好 给我再设计一下别的方案」.
+**Actions**: `apps/web/public/demos/card-explore-button-v1/` — four drawings, each on a neighbourhood card and a city card, the card as it is now at the foot; copy in Chinese. A: a row of its own under the name, two pills side by side. B: two large round buttons with words, stacked on the right edge. C: two equal buttons across the foot. D: two icon tiles beside the name. Explore is white and the deck button glass in all four. No app code.
+**Decisions**: Drawn rather than described a second time — every earlier card-button round was picked off a page. D is drawn with its cost showing: beside two tiles a long name ("Cardinal Lake Estates") drops to about 14 pt. B shortens the city card's rail of parts to about 40 pt a part, under the 56 pt the planner's 15% floor assumes.
+**Resolution**: On main; page checked in headless Chrome. Nothing built in the app.
+**Next steps**: his letter; then `CommunityFace` (name stops carrying the disc, the 82% breath moves to Explore), the city rail's foot, and the tutorial's last step, which points at the deck pill.
+
+
 ## 2026-12-02 21:45 UTC — phase578.1: the twenty-second production OTA
 
 **Objective**: Owner: 「ota」, after phase578 — the Explore film's categories as a segmented progress bar and the square Video / Photos switch — to store build 25.
