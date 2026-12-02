@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 17:16 UTC — phase557: thirteenth production OTA
+
+**Objective**: owner: 「ota」, after being told what it carries.
+**Actions**: ws6, detached main `9e204a45`; `app.json` put back to the store build uncommitted (`version` "1.1.2", `buildNumber` "25", the `enableBackgroundPlayback` line removed) — fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `ba36cdd7-51c7-4105-b6ea-a1c77584e64b`, iOS update `01a237b1-2fb0-7cb9-ba53-70ea39abe5fb`.
+**Carries** (`git diff 6caa7ade 9e204a45 -- apps/mobile packages`): phase555/557 (the super admin's Activate button on a submitted Spotlight with its film made) and another session's phase554–554.2 (the take-photos line and `/contribute` copy).
+**Not published to the 1.1.3 runtime** (in review). **Not seen on a device before publishing.**
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 17:10 UTC — phase557: the super admin's button reads "Activate"
 
 **Objective**: owner: 「在app里加一个activate button」; asked which he meant, he chose "Publish renamed Activate, and it is the gate".
