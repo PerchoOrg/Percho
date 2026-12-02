@@ -89,7 +89,7 @@ async function searchListings(
   let query = supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, neighborhood, price, beds, baths, sqft, agent_id, status, cover_url, source, source_id, mls_number, created_at',
+      'id, slug, address, city, state, zip, neighborhood, price, beds, baths, sqft, agent_id, status, cover_url, source, source_id, mls_number, created_at, fmls_synced_at',
     )
     .or(orFields)
     .order('created_at', { ascending: false })
@@ -123,6 +123,7 @@ async function searchListings(
       source_id: string | null;
       mls_number: string | null;
       created_at: string;
+      fmls_synced_at: string | null;
     }> | null;
   };
 
@@ -197,7 +198,7 @@ async function searchListings(
       source: l.source,
       sourceId: l.source_id,
       mlsNumber: l.mls_number,
-      fmlsUpdatedAt: l.mls_number ? l.created_at : null,
+      fmlsUpdatedAt: l.mls_number ? (l.fmls_synced_at ?? l.created_at) : null,
     };
   });
 }

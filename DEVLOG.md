@@ -22,6 +22,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:45 UTC — phase545: live FMLS listings re-read from the feed every six hours
+
+**Objective**: owner: 「对于房子信息的更新 比如每天定时下架inactive的房子 做一个scheduling service？」 then 「do it」 on the proposal (a script on a launchd schedule rather than a new service; every 6 h; Pending stays, Sold goes; one additive column). Closes the open item of 2026-12-01 ("listings are snapshots — no refresh job yet").
+**Actions**:
+- Migration `20261202180000_listings_fmls_synced_at.sql` — `listings.fmls_synced_at timestamptz`, nullable, no backfill. Merged alone (`ef106c1d`) and pushed to the database before any code that selects it.
+- `apps/web/lib/mls/listing-refresh.ts` (pure, 15 tests): `BridgeListingRow` and the feed → column mapping moved here from the importer (`feedFieldsFromBridge` — price, beds, baths, area, year, lot, remarks, listing agent and office, MLS number, `home_details`; never address or position), `decideRefresh(row | null)` → update or withdraw with a reason, `keptStatusNote`.
+- `scripts/admin/refresh-fmls-listings.ts` (`pnpm --filter @percho/web fmls:refresh [--apply]`, dry run by default): every `source = 'fmls_bridge'`, `status = 'active'` listing is re-read by `ListingKey`. Kept: Active / Active Under Contract / Pending with both Internet display flags true → columns rewritten, `fmls_synced_at` stamped. Anything else, or gone from the feed → `status = 'inactive'` (row, photos and films kept).
+- `scripts/admin/com.percho.fmls-refresh.plist` — launchd, 01:17 / 07:17 / 13:17 / 19:17 local, `--apply`, log at `~/Library/Logs/percho-fmls-refresh.log`. Runs from the reference worktree like the render workers.
+- The "Updated from FMLS" date (VOW 12.3(h)) reads `fmls_synced_at ?? created_at` at all five places that build it (`detail.ts`, `feed-load.ts`, `browse-cards.ts`, `search/page.tsx`, `c/[slug]/feed/page.tsx` — 11 select strings, each run against the database after the push).
+- `import-bridge-listings.ts` uses the shared mapping and stamps `fmls_synced_at` too.
+**Decisions**:
+- Not the mirror sync (`sync-worker.ts`, ~39k rows) — three homes are live; a per-listing read is three requests. When listings go wide the schedule moves to the mirror's incremental mode and `decideRefresh` still decides.
+- launchd on this Mac, not Vercel cron (300 s cap once the list grows) and not a new hosted service (§8).
+- Narrower than FMLS allows: Hold and Closed are withdrawn although displayable — nothing on the page says "sold" or "off market". Coming Soon is not on FMLS's list at all.
+- One-way: the job reads active rows only, so a wrong or temporary withdrawal is undone by `import-bridge-listings.ts <id> --apply`. Chosen over tracking "withdrawn by the job" — the owner and the sandbox clean-up also set rows inactive by hand.
+- Two guards against a mass takedown, both exit 1 with nothing written: the feed must have ≥ 10,000 Active rows (the token has served FMLS's 1,224-row test set before), and if all of several listings read as gone it is treated as a wrong dataset. The second was added after a dry run with `BRIDGE_DATASET_ID=test` passed the first (Bridge's public test set is large) and proposed withdrawing all three.
+- A kept status other than Active opens the description with `FMLS status: Pending.` — the feed's own word, not copy.
+**Verification**: web typecheck 0, vitest 1621 passed, biome clean on touched files (the repo's pre-existing import-order/format errors are untouched). Dry runs: live feed → 3 Active, 0 withdrawn; wrong dataset → refused; bad token → `Bridge 403`, nothing written. First `--apply` 2026-12-02 14:39 UTC: #7866306 $1.1M, #7870254 $645K, #7865593 $538K, all Active, all stamped.
+**Issues / open**:
+- **No status on cards.** A Pending home's card looks like any other; only its page says so, in the description's first line. A status mark on the card (web and app) is unbuilt.
+- **Nothing watches the watcher.** If this Mac is off, nothing runs and nothing says so; the visible symptom is the "Updated from FMLS" date going stale. A missed run fires on wake. An alert needs something off this machine.
+- Photos are not refreshed — films are cut from the imported gallery.
+- `mls_sync_state` / `sync-worker.ts` remain built and unrun.
+**Next steps**: owner's word on a status mark for Pending / Under Contract; a staleness alert when listings go beyond a handful.
+
 ## 2026-12-02 14:35 UTC — phase544: findable in the App Store — site banner and app link; 1.1.3 for new store search fields
 
 **Objective**: follow-up to phase541. Owner: Vivian hit the same wall — the App Store's search corrects "percho" to **"perche"**; a search for `perche` returns 47 apps (first: "Perche | On-demand car rentals") and not Percho. Owner approved the whole proposal (「都听你的建议」).

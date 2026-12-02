@@ -157,7 +157,7 @@ export default async function CommunityFeedPage({
       ? await supabase
           .from('listings')
           .select(
-            'id, slug, address, city, state, zip, price, beds, baths, sqft, agent_id, created_at, mls_number',
+            'id, slug, address, city, state, zip, price, beds, baths, sqft, agent_id, created_at, fmls_synced_at, mls_number',
           )
           .eq('community_id', community.id)
           .eq('status', 'active')
@@ -177,6 +177,7 @@ export default async function CommunityFeedPage({
       sqft: number | null;
       agent_id: string;
       created_at: string;
+      fmls_synced_at: string | null;
       mls_number: string | null;
     }> | null;
   };
@@ -254,7 +255,7 @@ export default async function CommunityFeedPage({
         agentSlug: agentSlugById.get(l.agent_id) ?? null,
         mlsNumber: l.mls_number,
         // FMLS rows are written once, by the import: creation is the last update from FMLS.
-        fmlsUpdatedAt: l.mls_number ? l.created_at : null,
+        fmlsUpdatedAt: l.mls_number ? (l.fmls_synced_at ?? l.created_at) : null,
       };
     })
     .filter((x): x is CommunityListingItem => x !== null);

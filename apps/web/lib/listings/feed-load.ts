@@ -61,6 +61,7 @@ export type ListingForFeed = {
   source_id?: string | null;
   mls_number?: string | null;
   created_at?: string | null;
+  fmls_synced_at?: string | null;
 };
 
 type Community = { id: string; name: string; description: string | null };
@@ -232,7 +233,7 @@ export async function loadListingFeedBySource(
   const { data: listing } = (await supabase
     .from('listings')
     .select(
-      'id, slug, agent_id, community_id, address, city, state, zip, price, beds, baths, sqft, cover_url, description, status, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at',
+      'id, slug, agent_id, community_id, address, city, state, zip, price, beds, baths, sqft, cover_url, description, status, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at',
     )
     .eq('source', source)
     .eq('source_id', sourceId)
@@ -275,7 +276,7 @@ export async function loadListingFeedBySlug(
   const { data: listing } = (await supabase
     .from('listings')
     .select(
-      'id, slug, agent_id, community_id, address, city, state, zip, price, beds, baths, sqft, cover_url, description, status, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at',
+      'id, slug, agent_id, community_id, address, city, state, zip, price, beds, baths, sqft, cover_url, description, status, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at',
     )
     .eq('agent_id', agent.id)
     .eq('slug', listingSlug)
@@ -296,7 +297,7 @@ export async function loadListingFeedById(listingId: string): Promise<ListingFee
   const { data: listing } = (await supabase
     .from('listings')
     .select(
-      'id, slug, agent_id, community_id, address, city, state, zip, price, beds, baths, sqft, cover_url, description, status, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at',
+      'id, slug, agent_id, community_id, address, city, state, zip, price, beds, baths, sqft, cover_url, description, status, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at',
     )
     .eq('id', listingId)
     .maybeSingle()) as { data: ListingForFeed | null };
@@ -395,7 +396,9 @@ export async function buildListingCards(
         sourceId: listing.source_id ?? null,
         mlsNumber: listing.mls_number ?? null,
         // FMLS rows are written once, by the import: creation is the last update from FMLS.
-        fmlsUpdatedAt: listing.mls_number ? (listing.created_at ?? null) : null,
+        fmlsUpdatedAt: listing.mls_number
+          ? (listing.fmls_synced_at ?? listing.created_at ?? null)
+          : null,
       },
       agent: {
         slug: agent.slug,
@@ -446,7 +449,9 @@ export async function buildListingCards(
       sourceId: listing.source_id ?? null,
       mlsNumber: listing.mls_number ?? null,
       // FMLS rows are written once, by the import: creation is the last update from FMLS.
-      fmlsUpdatedAt: listing.mls_number ? (listing.created_at ?? null) : null,
+      fmlsUpdatedAt: listing.mls_number
+        ? (listing.fmls_synced_at ?? listing.created_at ?? null)
+        : null,
     },
     agent: {
       slug: agent.slug,

@@ -142,7 +142,8 @@ export interface ListingDetailDTO {
   mlsNumber?: string;
   /**
    * When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)): the
-   * row's creation, since the import writes FMLS rows once. FMLS listings only.
+   * scheduled refresh's last read (`fmls_synced_at`), or the row's creation
+   * for one it has not reached. FMLS listings only.
    */
   fmlsUpdatedAt?: string;
   /**
@@ -219,6 +220,7 @@ type ListingRow = {
   source_id?: string | null;
   mls_number?: string | null;
   created_at?: string | null;
+  fmls_synced_at?: string | null;
   external_agent_name?: string | null;
   external_office?: string | null;
   home_details?: unknown;
@@ -316,6 +318,7 @@ export function projectDetail(
   const schools = projectSchools(extras.schools ?? []);
   const rentEstimate = rentEstimateForZip(listing.zip ?? undefined);
   const home = parseHomeDetails(listing.home_details);
+  const fmlsUpdatedAt = listing.fmls_synced_at ?? listing.created_at;
   const shareUrl = listingShareUrl({
     slug: listing.slug,
     agentSlug: listing.agents?.slug,
@@ -353,9 +356,7 @@ export function projectDetail(
       ? { lotSizeAcres: mls.lot_size_acres }
       : {}),
     ...(listing.mls_number?.trim() ? { mlsNumber: listing.mls_number.trim() } : {}),
-    ...(listing.mls_number?.trim() && listing.created_at
-      ? { fmlsUpdatedAt: listing.created_at }
-      : {}),
+    ...(listing.mls_number?.trim() && fmlsUpdatedAt ? { fmlsUpdatedAt } : {}),
     ...(listing.external_agent_name?.trim()
       ? { listAgentName: listing.external_agent_name.trim() }
       : {}),
@@ -455,7 +456,7 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
   const supabase = createUncachedAnonClient();
   // `agents(slug)` embeds the owning agent for the share link; null for FMLS rows.
   const columns =
-    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, external_agent_name, external_office, home_details, agents(slug)';
+    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, fmls_synced_at, external_agent_name, external_office, home_details, agents(slug)';
 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: rows, error } = await supabase
