@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- Agents: when you send a buyer one of Percho's neighbourhood or city videos, the page they open now shows your card under the video — your photo, name, brokerage and a Contact button (after the next app update)
 - An agent's Spotlight video now starts being made within minutes of asking for it, instead of waiting for someone at Percho to start it
 - A Spotlight video is shown to buyers only after Percho has watched and published it
 - When two agents make a Spotlight of the same community, each video shows only that agent's own photos and videos of it

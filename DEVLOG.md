@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 17:30 UTC — phase558: an agent's card under Percho's film on a shared link
+
+**Objective**: owner: 「现在agent分享平台的视频没有agent的card 不够吸引他们 我们能不能加一个agent contact button在视频下面 不是写死在video里 是网页里加一个button」.
+**State found**: the card already existed on `/watch/c/<slug>` (`WatchFilm`'s `agent` prop, phase439/443) but only for a Spotlight — `?agent=` was ignored unless that agent had a live Spotlight of the community, and the app's ordinary share (deck card, community page, city page) sent no `?agent=` at all. `/watch/city/<slug>` took no agent.
+**Actions**:
+- Web: `sharingAgent(slug)` in `lib/agent-films/server.ts` (any `agents` row by slug, uncached). `/watch/c/[slug]` — `?agent=` now shows that agent's card under Percho's film; their own live Spotlight still plays instead when they have one. `/watch/city/[slug]` — takes `?agent=` the same way. No change to `WatchFilm`'s card: photo, name, brokerage · phone, Contact (`tel:`, else `mailto:`).
+- App: `shareUrl` / `shareContent` take an agent slug; `openShareSheet` passes the signed-in agent's (`useAgentStore`), so every community or city link an agent shares names them. A buyer's link is unchanged.
+**Decisions**:
+- The link card's title stays the place's ("Northbrooke · Suwanee, GA") for Percho's film — "a Neighborhood Spotlight by …" only when the film is that agent's.
+- A community whose only film is ANOTHER agent's Spotlight keeps its maker's card; the sharer's card does not go under someone else's film.
+- Not on a shared home (`/watch/home`): that page names the listing brokerage, and a second agent's card beside an FMLS listing is a question for the licence, not for this change.
+- Any agent row qualifies — there is no approval state on `agents`; the page shows what the agent entered in the app.
+**Limits**: a buyer who HAS the app is taken into the deck by the universal link and sees no agent there — the card is for the buyer without the app, as in phase443. The app half needs an OTA; until then only a hand-written `?agent=` link shows it.
+**Verification**: typecheck 0 (web, mobile, shared); `lib/share` tests 21/21; lint clean on the touched files (the repo-wide lint was already failing on main — 18 web / 8 mobile errors, none in these files).
+
 ## 2026-12-02 17:20 UTC — phase556.1: the first two automatic Spotlights — Nottingham Gate, the owner's and Vivian's
 
 **Objective**: the end-to-end run phase556 left open, and the Explore data it wrote.

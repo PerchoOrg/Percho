@@ -1,7 +1,11 @@
 /**
  * /watch/city/[slug] — a shared city: its film, then the app (phase336; see
  * `WatchFilm`). The full page stays at `/city/<slug>` for the website.
+ *
+ * `?agent=<slug>` (phase558): the agent who shared it — their card under the
+ * film, as on `/watch/c/[slug]`.
  */
+import { sharingAgent } from '@/lib/agent-films/server';
 import { fetchCityDetail } from '@/lib/cities/detail';
 import { APP_STORE_URL, sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
 import type { Metadata } from 'next';
@@ -10,6 +14,7 @@ import { cache } from 'react';
 import { WatchFilm } from '../../_components/WatchFilm';
 
 type PageParams = { slug: string };
+type PageSearch = { agent?: string | string[] };
 
 const getCity = cache(fetchCityDetail);
 
@@ -30,10 +35,18 @@ export async function generateMetadata({
   });
 }
 
-export default async function WatchCityPage({ params }: { params: Promise<PageParams> }) {
+export default async function WatchCityPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<PageParams>;
+  searchParams: Promise<PageSearch>;
+}) {
   const { slug } = await params;
   const city = await getCity(slug);
   if (!city) notFound();
+  const named = (await searchParams).agent;
+  const agent = await sharingAgent(Array.isArray(named) ? named[0] : named);
 
   const where = [city.county ? `${city.county} County` : null, city.state]
     .filter(Boolean)
@@ -45,6 +58,7 @@ export default async function WatchCityPage({ params }: { params: Promise<PagePa
       line={city.tagline}
       film={city.videoUrl ? { url: city.videoUrl, poster: city.posterUrl ?? null } : null}
       appStoreUrl={APP_STORE_URL}
+      {...(agent ? { agent } : {})}
     />
   );
 }
