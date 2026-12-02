@@ -7,9 +7,11 @@ the video itself:
 
   1. the MP4 from Cloudflare Stream (downloads are switched on per video, and
      take a few seconds to prepare the first time);
-  2. the steadiest stretch of the planned length — a phone video's worst
-     seconds are the shake of a hand, so the window with the least
-     frame-to-frame change wins, its first and last half second excluded;
+  2. the whole video where the plan asks for it (phase559, owner: 「尽量完整
+     保留 除非是像素或者抖动的原因需要截取」) — less the half second at each
+     end, and less any further seconds at an end that shake far more than the
+     rest (`steady_span`); a video longer than the plan's cap gives its
+     steadiest stretch of that length instead (`steadiest_start`);
   3. cut, cropped to fill the canvas (a horizontal video loses its sides, as
      every photo does), at 30 fps, with no sound — the film's narration and
      music play over it.
@@ -34,6 +36,13 @@ SAMPLE_FPS = 6
 SAMPLE_W = 96
 #: Seconds kept clear at each end of the video.
 EDGE_S = 0.5
+#: An end second is shake when it changes this many times more than the video's
+#: median second — a walk or a pan changes evenly (five real uploads measured
+#: 0.6–1.7x at every second) — and at least SHAKE_FLOOR in absolute terms.
+SHAKE_RATIO = 2.0
+SHAKE_FLOOR = 8.0
+#: Never trimmed for shake to less than this.
+MIN_KEPT_S = 3.0
 
 
 def download_stream_mp4(account: str, token: str, uid: str, dest: Path,
@@ -124,6 +133,29 @@ def steadiest_start(changes: np.ndarray, video_s: float, clip_s: float) -> float
     return round(best_t, 2)
 
 
+def steady_span(changes: np.ndarray, video_s: float) -> tuple[float, float]:
+    """The video less its edges and less whole seconds of shake at either end.
+
+    Only the ends: a shaky second in the middle cannot be taken out without a
+    jump. Returns (start, length).
+    """
+    start = EDGE_S if video_s > 2 * EDGE_S + 0.5 else 0.0
+    end = video_s - start
+    if changes.size == 0:
+        return round(start, 2), round(end - start, 2)
+    limit = max(SHAKE_FLOOR, SHAKE_RATIO * float(np.median(changes)))
+
+    def second(t: float) -> float:
+        seg = changes[int(round(t * SAMPLE_FPS)) : int(round((t + 1) * SAMPLE_FPS))]
+        return float(seg.mean()) if seg.size else 0.0
+
+    while end - start - 1 >= MIN_KEPT_S and second(start) > limit:
+        start += 1
+    while end - start - 1 >= MIN_KEPT_S and second(end - 1) > limit:
+        end -= 1
+    return round(start, 2), round(end - start, 2)
+
+
 def cut(src: Path, start: float, duration: float, w: int, h: int, out: Path) -> None:
     """`duration` seconds from `start`, filling w×h, 30 fps, silent, H.264."""
     subprocess.run(
@@ -148,7 +180,12 @@ def render_footage_clip(
     src = fetch(uid, workdir / "source.mp4")
     video_s = probe_duration(src)
     clip_s = min(duration, max(0.5, video_s))
-    start = steadiest_start(frame_changes(src), video_s, clip_s)
+    changes = frame_changes(src)
+    if video_s - clip_s <= 2 * EDGE_S + 0.1:
+        # The plan asked for all of it.
+        start, clip_s = steady_span(changes, video_s)
+    else:
+        start = steadiest_start(changes, video_s, clip_s)
     out = workdir / "clip.mp4"
     cut(src, start, clip_s, w, h, out)
     return out, start
@@ -161,4 +198,5 @@ __all__ = [
     "probe_duration",
     "render_footage_clip",
     "steadiest_start",
+    "steady_span",
 ]

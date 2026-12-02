@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 17:50 UTC — phase559: an agent's video plays whole; a Places photo fetched twice plays once
+
+**Objective**: owner, after watching his Nottingham Gate Spotlight: 「我建的那个里面有重复的照片 还有 如果是用户拍的视频尽量完整保留 除非是像素或者抖动的原因需要截取」.
+**Findings** (frames sampled every 2 s from Stream `b3bb048a…`; the film is 72 s):
+- **The repeat** is Halcyon, shots 7–8, 7.5 s of one picture. Two `poi_photos` rows on the Halcyon place — `6952148b` (fetched 2026-08-19, 1,029,014 bytes) and `93b54069` (2026-11-19, 1,026,799 bytes), both 4800×3200, same contributor — are the same photograph: Places re-encodes on each fetch and renames the photo, so neither `content_hash` nor the name catches it, and `oneCopyPerPicture` passed both. No photo id or hash repeats in the shot list; nothing of his own was doubled.
+- **His video** (9.9 s, 1080×1920) played for 3 s: `asFootage` gave a video shot the length the plan gives a photo, capped at 4.5 s, and the worker took the steadiest window of that length.
+**Actions**:
+- `tour-steps/shots.ts` `oneCopyPerPicture`: a `google_places` row on the same place, by the same contributor, at the same pixel size, with a file within 0.3% of one already kept, is a copy (1 test, on the two Halcyon sizes). Measured over the 5,406 Places photos: 1,910 same-place/size/contributor pairs, 103 within 0.3% against ~15 expected from the even spread beyond it. `computeFinalShots` reads `bytes`.
+- `asFootage`: a video shot runs the video's length less 0.5 s at each end, up to `FOOTAGE_MAX_S` = 20 (was 4.5); tests rewritten.
+- `scripts/render-worker/footage.py` `steady_span`: when the plan asks for the whole video, the clip is all of it less the edges, less whole seconds at an END that change more than 2× the video's median second (and ≥ 8), never to under 3 s. A longer video still gives its steadiest 20 s (`steadiest_start`). 3 tests.
+**Decisions**: only the ends are trimmed for shake — a middle second cannot go without a jump. The 2× rule is deliberately slow to fire: the measure is frame change, which a walk or a pan raises as much as a shaking hand; the five uploaded videos read 0.6–1.7× at every second, so all five now play whole. **The 20 s cap is mine** — uploads may be 5 minutes and he gave no figure. **"像素" is not built**: every upload so far is 1080×1920; nothing measures a video's sharpness.
+**Not done**: the duplicate rows stay in the table (the plan guards, per 「删除不能从根本上杜绝」); the Places fetch still adds a re-encoded copy on each refetch.
+**Verification**: web tsc 0, vitest `lib/poi` 461 passed; `pytest tests/test_footage.py` 6 passed. Re-cuts: next entry.
+
 ## 2026-12-02 17:30 UTC — phase558: an agent's card under Percho's film on a shared link
 
 **Objective**: owner: 「现在agent分享平台的视频没有agent的card 不够吸引他们 我们能不能加一个agent contact button在视频下面 不是写死在video里 是网页里加一个button」.

@@ -22,6 +22,27 @@ def test_steadiest_start_on_a_video_too_short_for_the_edges():
     assert footage.steadiest_start(np.zeros(0), 8.0, 3.0) == 0.5
 
 
+def test_steady_span_keeps_an_even_video_whole():
+    # A 10 s walk: every second changes about as much as the next.
+    assert footage.steady_span(np.full(59, 24.0), 10.0) == (0.5, 9.0)
+    assert footage.steady_span(np.zeros(0), 8.0) == (0.5, 7.0)
+
+
+def test_steady_span_takes_a_shaking_end_off_but_never_the_middle():
+    changes = np.full(59, 10.0)
+    changes[0:12] = 60.0   # the first two seconds
+    changes[30:36] = 60.0  # one second in the middle
+    start, length = footage.steady_span(changes, 10.0)
+    assert start == 2.5 and length == 7.0
+
+
+def test_steady_span_leaves_three_seconds():
+    changes = np.full(29, 10.0)
+    changes[0:14] = 60.0
+    start, length = footage.steady_span(changes, 5.0)
+    assert length >= footage.MIN_KEPT_S
+
+
 def test_cut_fills_the_canvas_without_sound(tmp_path):
     src = tmp_path / "wide.mp4"
     subprocess.run(

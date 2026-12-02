@@ -36,27 +36,42 @@ export interface PlannedShot {
   ai_generated: boolean;
 }
 
-/** The longest a shot cut from an agent's video runs, in seconds (phase457). */
-export const FOOTAGE_MAX_S = 4.5;
+/**
+ * The longest a shot cut from an agent's video runs, in seconds. 4.5 until
+ * phase559; a longer video now gives its steadiest stretch of this length.
+ */
+export const FOOTAGE_MAX_S = 20;
 
 /**
  * Shots whose photo stands for an agent's video play the video itself
  * (phase457): engine `footage`, no camera move or prompt (the footage moves on
- * its own), never AI. As long as the plan gave the shot, up to
- * `FOOTAGE_MAX_S` and no longer than the video less a second at each end —
- * the first and last moments of a phone video are the hand reaching for the
- * button. `footageS` maps a photo id to its video's length.
+ * its own), never AI.
+ *
+ * The whole video (owner 2026-12-02: 「如果是用户拍的视频尽量完整保留 除非是像素
+ * 或者抖动的原因需要截取」) — his 9.9 s walk through Nottingham Gate had played
+ * for 3 s, because the shot took the length the plan gives a photo. Less half
+ * a second at each end, the hand reaching for the button; the worker may take
+ * more off an end that shakes (`footage.py`). `footageS` maps a photo id to
+ * its video's length.
  */
 export function asFootage<T extends { photo_id: string }>(
   shots: readonly T[],
   footageS: ReadonlyMap<string, number>,
-): Array<T | (T & { engine: 'footage'; move: null; prompt: null; ai_generated: false; duration_s: number })> {
+): Array<
+  T | (T & { engine: 'footage'; move: null; prompt: null; ai_generated: false; duration_s: number })
+> {
   return shots.map((s) => {
     const videoS = footageS.get(s.photo_id);
     if (videoS === undefined) return s;
-    const planned = (s as { duration_s?: number }).duration_s ?? 4;
-    const duration_s = Math.round(Math.max(1.5, Math.min(planned + 0.5, FOOTAGE_MAX_S, videoS - 1)) * 10) / 10;
-    return { ...s, engine: 'footage' as const, move: null, prompt: null, ai_generated: false as const, duration_s };
+    const duration_s = Math.round(Math.max(1.5, Math.min(FOOTAGE_MAX_S, videoS - 1)) * 10) / 10;
+    return {
+      ...s,
+      engine: 'footage' as const,
+      move: null,
+      prompt: null,
+      ai_generated: false as const,
+      duration_s,
+    };
   });
 }
 
@@ -274,7 +289,8 @@ export const COPY_DROP_REASON = 'another copy of a picture already in the plan';
  * so the plan keeps one copy of each, whatever the table holds.
  *
  * Same bytes (`content_hash`), or a site photo whose file name minus its size
- * markers and whose shape match (`sameImage`). The copy that speaks for the
+ * markers and whose shape match (`sameImage`), or a Places photo fetched twice
+ * (`refetched`). The copy that speaks for the
  * picture is the owner's approval if there is one, else the largest — and its
  * verdict is the picture's: a rejected largest copy keeps its approved
  * thumbnails out too (Twin Lakes' sales house).
@@ -288,8 +304,27 @@ export function oneCopyPerPicture<
     attribution: unknown;
     width_px: number | null;
     height_px: number | null;
+    poi_id?: string;
+    source?: string | null;
+    bytes?: number | null;
   },
 >(rows: readonly T[]): { kept: T[]; copies: T[] } {
+  // A Places photo fetched again months later comes back re-encoded: other
+  // bytes, so another hash, and a new photo name — Halcyon's patio played
+  // twice running in the owner's Nottingham Gate Spotlight (phase559). The
+  // same place, contributor and pixel size with a file within 0.3% is that
+  // photo again: of 1,910 such pairs in the table, 103 sit inside 0.3% where
+  // chance would put about 15.
+  const refetchKey = (r: T) => {
+    const author = (r.attribution as { authorAttributions?: Array<{ uri?: unknown }> } | null)
+      ?.authorAttributions?.[0]?.uri;
+    return r.source === 'google_places' && r.poi_id && r.bytes && typeof author === 'string'
+      ? `${r.poi_id}|${r.width_px}x${r.height_px}|${author}`
+      : null;
+  };
+  const fetched = new Map<string, number[]>();
+  const refetched = (key: string, bytes: number) =>
+    (fetched.get(key) ?? []).some((b) => Math.abs(b - bytes) / Math.max(b, bytes) <= 0.003);
   const area = (r: T) => (r.width_px ?? 0) * (r.height_px ?? 0);
   const ownerPick = (r: T) => (r.reviewed_by && r.status === 'approved' ? 1 : 0);
   const preferred = [...rows].sort((a, b) => ownerPick(b) - ownerPick(a) || area(b) - area(a));
@@ -311,6 +346,12 @@ export function oneCopyPerPicture<
       copyIds.add(r.id);
       continue;
     }
+    const again = refetchKey(r);
+    if (again && refetched(again, r.bytes as number)) {
+      copyIds.add(r.id);
+      continue;
+    }
+    if (again) fetched.set(again, [...(fetched.get(again) ?? []), r.bytes as number]);
     if (r.content_hash) hashes.add(r.content_hash);
     if (img && key) byKey.set(key, [...(byKey.get(key) ?? []), img]);
   }
@@ -334,7 +375,7 @@ export async function computeFinalShots(
   const { data: photosRaw } = (await sb
     .from('poi_photos')
     .select(
-      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution',
+      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes',
     )
     .in('poi_id', poiIds)
     .order('created_at', { ascending: false, nullsFirst: false })) as {
@@ -357,6 +398,7 @@ export async function computeFinalShots(
       curator_version: number | null;
       content_hash: string | null;
       attribution: unknown;
+      bytes: number | null;
     }> | null;
   };
 

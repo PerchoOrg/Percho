@@ -13,14 +13,22 @@ const shot = (photo_id: string, duration_s = 3) => ({
 describe('asFootage', () => {
   it('plays a video frame as its video, and leaves photos alone', () => {
     const [video, photo] = asFootage([shot('v', 3), shot('p', 3)], new Map([['v', 12]]));
-    expect(video).toMatchObject({ engine: 'footage', move: null, prompt: null, ai_generated: false });
-    expect(video?.duration_s).toBe(3.5);
-    expect(photo).toMatchObject({ engine: 'seedance', move: 'push_in' });
+    expect(video).toMatchObject({
+      engine: 'footage',
+      move: null,
+      prompt: null,
+      ai_generated: false,
+    });
+    expect(photo).toMatchObject({ engine: 'seedance', move: 'push_in', duration_s: 3 });
   });
 
-  it('never runs past the video, less a second, nor past the cap', () => {
+  it('keeps the whole video, less half a second at each end, whatever the plan gave the shot', () => {
+    expect(asFootage([shot('v', 3)], new Map([['v', 9.93]]))[0]?.duration_s).toBe(8.9);
     expect(asFootage([shot('v', 4)], new Map([['v', 3.2]]))[0]?.duration_s).toBe(2.2);
-    expect(asFootage([shot('v', 6)], new Map([['v', 60]]))[0]?.duration_s).toBe(FOOTAGE_MAX_S);
     expect(asFootage([shot('v', 4)], new Map([['v', 1.2]]))[0]?.duration_s).toBe(1.5);
+  });
+
+  it('caps a long video', () => {
+    expect(asFootage([shot('v', 6)], new Map([['v', 60]]))[0]?.duration_s).toBe(FOOTAGE_MAX_S);
   });
 });
