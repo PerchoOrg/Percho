@@ -14,7 +14,7 @@
  *   2. `ingest-agent-film.ts`
  *   3. `pnpm tour <slug> --run … --agent-film …` through to `assemble`
  * The render worker points the Spotlight at the finished cut. It stays
- * `submitted`: buyers see nothing until the super admin presses Publish
+ * `submitted`: buyers see nothing until the super admin presses Activate
  * (phase555; `playingCuts` in lib/feed/vertical-videos.ts is the gate).
  *
  * One attempt per Spotlight. A run that fails stays as it is for a person to
@@ -93,15 +93,19 @@ async function createRun(filmId: string, communityId: string): Promise<string> {
     .eq('community_id', communityId)
     .not('step_results->agent_research', 'is', null)
     .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(5);
+  // Only a research that worked: the step refuses a failed one and pays again
+  // (Nottingham Gate's second Spotlight, phase556.1).
+  const research = (earlier ?? [])
+    .map((r) => r.research as { agents?: Record<string, { ok?: boolean }> } | null)
+    .find((r) => Object.values(r?.agents ?? {}).some((a) => a?.ok));
   const { data, error } = await sb
     .from('community_tour_runs')
     .insert({
       community_id: communityId,
       step_results: {
         spotlight: { agent_film_id: filmId },
-        ...(earlier?.research ? { agent_research: earlier.research } : {}),
+        ...(research ? { agent_research: research } : {}),
       },
     })
     .select('id')
@@ -148,7 +152,7 @@ async function main() {
       pnpm(['tour', community.slug, '--run', runId, '--agent-film', film.id, '--steps', STEPS]);
     say(
       ok
-        ? `${community.name}: cut queued — it waits for Publish on its Spotlight page`
+        ? `${community.name}: cut queued — it waits for Activate on its Spotlight page`
         : `${community.name}: FAILED — not retried; fix, then pnpm spotlights --film ${film.id}`,
     );
   }

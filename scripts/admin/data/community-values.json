@@ -139,6 +139,12 @@
       "median": 795010,
       "taxYear": 2026
     },
+    "nottingham-gate": {
+      "county": "Fulton",
+      "homes": 87,
+      "median": 401900,
+      "taxYear": 2023
+    },
     "palisades-at-sawnee-village": {
       "county": "Forsyth",
       "homes": 33,

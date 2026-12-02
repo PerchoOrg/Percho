@@ -526,6 +526,21 @@
         "sfha": false
       }
     },
+    "nottingham-gate": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 2.7
+      },
+      "fire": {
+        "name": "Johns Creek Fire Station 64",
+        "miles": 0.5
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "overlook-at-peachtree-corners": {
       "hospital": {
         "name": "Northside Hospital Duluth",
