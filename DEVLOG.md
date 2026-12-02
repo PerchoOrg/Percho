@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 17:20 UTC — phase556.1: the first two automatic Spotlights — Nottingham Gate, the owner's and Vivian's
+
+**Objective**: the end-to-end run phase556 left open, and the Explore data it wrote.
+**Run** (launchd `com.percho.spotlights`, installed 16:40 UTC with `launchctl bootstrap`; log `~/Library/Logs/percho-spotlights.log`):
+- Owner's `b07a0c17` → run `51c047ba`: 6 items ingested, 21 places, plan 25 shots (6 in the community, 2 Seedance ≈ $0.28), `explore` ran (the community's first film: 27 links, 695 s), assembly `45ad1fc0` **ready**, Stream `b3bb048a…`, ~83 s. 22 min from start to queued.
+- Vivian's `41f24691` → run `5355676a`: 24 places, plan 27 shots (5 in the community — her five items, none of his), `explore` skipped (a film existed by then), assembly `a9bc0748` rendering at the time of writing. 9 min to queued.
+- Both stay `submitted`. `GET /api/mobile/community/nottingham-gate` returns no `videoUrl` and no `films` with the owner's cut ready — the gate holds. After the deploy `park-meadows` likewise returns no `videoUrl` until its Spotlight is published.
+**Findings**:
+- The owner's run stored `agent_research.agents.gemini_a.ok = false` ("fetch failed" at the 300 s mark) while the step printed "done" and `resolve` still produced 21 places; the shot list reads normally (Halcyon, Avalon, Webb Bridge Park…). Not investigated — where those places came from when research failed is worth a look.
+- Because that research was a failed one, the carry-over handed Vivian's run a result the reuse check rightly refused, and research ran again (267 s). `createRun` now carries only a research that worked.
+- As predicted, `explore` left `scripts/admin/data/community-{values,highway,safety}.json` modified in the reference worktree; committed here (Nottingham Gate: Emory Johns Creek Hospital, Johns Creek Fire Station 64, zone X, and its value and highway entries).
+**Next steps**: owner watches both on their Spotlight pages and presses Activate (phase557, in the 17:16 UTC OTA). Remakes and a "cut is waiting" notice are still not built.
+
 ## 2026-12-02 17:16 UTC — phase557: thirteenth production OTA
 
 **Objective**: owner: 「ota」, after being told what it carries.

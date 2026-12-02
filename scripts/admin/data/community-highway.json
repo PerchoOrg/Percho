@@ -171,6 +171,11 @@
       "minutes": 12,
       "miles": 6
     },
+    "nottingham-gate": {
+      "road": "GA-400",
+      "minutes": 8.2,
+      "miles": 3.9
+    },
     "overlook-at-peachtree-corners": {
       "road": "I-285",
       "minutes": 9.4,
