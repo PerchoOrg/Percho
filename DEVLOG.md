@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:12 UTC — phase552: twelfth production OTA
+
+**Objective**: owner: 「ota」.
+**Actions**: ws6, detached main `6caa7ade`; `app.json` put back to the store build uncommitted (`version` "1.1.2", `buildNumber` "25", the `enableBackgroundPlayback` line removed) — fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `4d907b8a-3a8c-4f66-8098-f510898a71de`, iOS update `01a2377d-fb0c-7578-b9df-9c702bf4929c`.
+**Carries** (`git diff 52636e5a 6caa7ade -- apps/mobile packages`): phase552 only — `MediaViewer.tsx`, `SpotlightPlayer.tsx`.
+**Not published to the 1.1.3 runtime** (in review). **Not seen on a device before publishing.**
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 16:03 UTC — phase553: one photo or video is enough to ask for a Spotlight
 
 **Objective**: owner, on his three-item Park Meadows draft with "Make spotlight" greyed: 「最少照片从5张改成3张」, then 「改成一张！」「照片或视频」.
