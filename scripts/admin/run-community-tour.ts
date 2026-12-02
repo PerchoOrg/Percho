@@ -170,15 +170,6 @@ async function main() {
         break;
       case 'photos':
         result = await runPhotos(sb, run, 'service');
-        // The step queues enhancement and returns; the render worker does the
-        // work out of band. Until an enhanced file is APPROVED, shots.ts still
-        // measures the original — and a fresh Places photo is 1024-1300px,
-        // which needs 2.4-2.8x for the 9:16 canvas and gets dropped. That is
-        // why an unattended run produced 30 photos and zero shots.
-        //
-        // The photo table auto-approves 'ready' rows when an admin opens it,
-        // so this is the same policy, not a new one.
-        result = await settleEnhancements(sb, scope, community.id, runId as string, result);
         break;
       case 'ingest':
         // Community only; a city film's photos all come from Places.
@@ -195,6 +186,16 @@ async function main() {
           if (!again) throw new Error(`run ${runId} vanished`);
           result = await runTag(sb, again);
         }
+        // `tag` queues enhancement for the photos its filter kept (phase524);
+        // the render worker does the work out of band. Until an enhanced file
+        // is APPROVED, shots.ts still measures the original — and a fresh
+        // Places photo is 1024-1300px, which needs 2.4-2.8x for the 9:16
+        // canvas and gets dropped. That is why an unattended run once produced
+        // 30 photos and zero shots. The photo table auto-approves 'ready' rows
+        // when an admin opens it, so this is the same policy, not a new one.
+        if (!(result as { error?: unknown }).error) {
+          await settleEnhancements(sb, scope, community.id, runId as string, undefined);
+        }
         break;
       case 'plan':
         result = await runPlan(sb, run);
@@ -205,7 +206,7 @@ async function main() {
         // `--steps generate,assemble` used to assemble while clips were still
         // rendering: the assembly skips a shot whose clip is not ready, and
         // the film comes up short with no error anywhere.
-        await waitForClips(sb, runId);
+        await waitForClips(sb, runId as string, scope);
         break;
       case 'assemble':
         result = await runAssemble(sb, run, undefined, undefined, true, agentFilm);
@@ -226,22 +227,41 @@ async function waitForClips(
   // biome-ignore lint/suspicious/noExplicitAny: service client
   sb: any,
   runId: string,
+  scope: import('../../apps/web/lib/poi/tour-steps/scope.js').TourScope,
 ): Promise<void> {
+  // THIS film's clips only (phase524). Waiting on every pending clip in the
+  // table made each of a batch's parallel runs wait for the others' renders.
+  const { data: run } = await sb
+    .from(scope.runsTable)
+    .select('step_results')
+    .eq('id', runId)
+    .single();
+  const photoIds: string[] = [
+    ...new Set(
+      ((run?.step_results?.photos?.shots ?? []) as Array<{ photo_id: string }>).map(
+        (s) => s.photo_id,
+      ),
+    ),
+  ];
   const deadline = Date.now() + 40 * 60_000;
   for (;;) {
-    const { data: pending } = await sb
-      .from('photo_clips')
-      .select('id')
-      .in('status', ['pending', 'processing']);
-    if (!pending?.length) break;
+    let pending = 0;
+    for (let i = 0; i < photoIds.length; i += 100) {
+      const { count } = await sb
+        .from('photo_clips')
+        .select('id', { count: 'exact', head: true })
+        .in('photo_id', photoIds.slice(i, i + 100))
+        .in('status', ['pending', 'processing']);
+      pending += count ?? 0;
+    }
+    if (!pending) break;
     if (Date.now() > deadline) {
-      console.log(`\n  (${pending.length} clip(s) still rendering after 40 min — continuing)`);
+      console.log(`\n  (${pending} clip(s) still rendering after 40 min — continuing)`);
       break;
     }
-    process.stdout.write(`\r  rendering ${pending.length} clip(s)…      `);
-    await new Promise((r) => setTimeout(r, 15_000));
+    process.stdout.write(`\r  rendering ${pending} clip(s)…      `);
+    await new Promise((r) => setTimeout(r, 5_000));
   }
-  void runId;
 }
 
 /**
@@ -298,7 +318,7 @@ async function settleEnhancements(
       break;
     }
     process.stdout.write(`\r  enhancing ${pending.length} photo(s)…      `);
-    await new Promise((r) => setTimeout(r, 15_000));
+    await new Promise((r) => setTimeout(r, 5_000));
   }
 
   const { data: approved } = await sb

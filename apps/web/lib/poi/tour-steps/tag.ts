@@ -22,8 +22,10 @@
  * keep `remaining` above zero for ever and the review gate would never open.
  */
 import { tourPoiIds } from '../tour-poi-set';
+import { mapLimit } from '@/lib/utils/map-limit';
 import { runFilter } from './filter';
-import { type RunRow, type TourDb, getRun, saveStep, setRunStatus } from './shared';
+import { enhanceTargets } from './photos';
+import { type RunRow, type TourDb, getRun, mustWrite, saveStep, setRunStatus } from './shared';
 
 /**
  * How long the tag loop may run before it stops and asks to be clicked again.
@@ -74,13 +76,15 @@ export async function runTag(sb: TourDb, run: RunRow) {
   const errors: Record<string, string> = {};
   let tagged = 0;
   let attempted = 0;
-  for (const id of untagged) {
-    if (Date.now() - startedAt > TAG_BUDGET_MS) break;
+  // Eight at a time (phase524): one at a time, ~3.5s a photo, was up to 13
+  // minutes of a batch run. A slot that finds the budget spent takes no more.
+  await mapLimit(untagged, 8, async (id) => {
+    if (Date.now() - startedAt > TAG_BUDGET_MS) return;
     attempted += 1;
     const r = await tagPoiPhoto(id);
     if (r.ok) tagged += 1;
     else if (r.error) errors[id] = r.error;
-  }
+  });
 
   // UNREACHED, not UNSUCCESSFUL. These are the two questions the old
   // `remaining` was answering at once, and only the first should stop the
@@ -132,8 +136,34 @@ export async function runTag(sb: TourDb, run: RunRow) {
     return filtered;
   }
 
+  // Enhance what the filter kept — queued here, not at fetch, so the render
+  // worker never upscales a photo the filter is about to reject (phase524).
+  // `enhanceTargets` leaves rows already queued, processing or settled alone.
+  const kept: Array<{ id: string; enhanced_status: string }> = [];
+  for (let i = 0; i < poiIds.length; i += 100) {
+    const { data } = (await sb
+      .from('poi_photos')
+      .select('id, enhanced_status')
+      .in('poi_id', poiIds.slice(i, i + 100))
+      .neq('status', 'rejected')) as {
+      data: Array<{ id: string; enhanced_status: string }> | null;
+    };
+    kept.push(...(data ?? []));
+  }
+  const toEnhance = enhanceTargets(kept);
+  if (toEnhance.length > 0) {
+    await mustWrite(
+      `queue ${toEnhance.length} photo(s) for enhancement`,
+      sb
+        .from('poi_photos')
+        .update({ enhanced_status: 'queued', enhanced_error: null })
+        .in('id', toEnhance),
+    );
+  }
+
   await saveStep(sb, fresh, 'tag', {
     phase: 'done',
+    enhance_queued: toEnhance.length,
     tagged,
     total: untagged.length,
     unreached: 0,

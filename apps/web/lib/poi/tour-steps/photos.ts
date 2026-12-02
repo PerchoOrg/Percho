@@ -10,8 +10,9 @@
  * admin surface reads it from there.
  */
 import { type PoiActor, fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
+import { mapLimit } from '@/lib/utils/map-limit';
 import { idColumnOf, ownerOf, poisTableOf } from './scope';
-import { type RunRow, type TourDb, asJson, mustWrite, saveStep, setRunStatus } from './shared';
+import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
 /**
  * How many places outside the community a film may visit.
@@ -242,7 +243,11 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
   const bucketByPoiId = new Map<string, string>();
   // resolve keys its scores by place_id; the budget below needs them by poi_id.
   const placeIdToPoiId = new Map<string, string>();
-  for (const poi of resolve.resolved) {
+  // Six places at a time: each is an upsert, a link and a Places download,
+  // and one at a time they were ~130s of a community's batch run (phase524).
+  // The ids are written by index so the order is the resolve order, as before.
+  const idsInOrder: Array<string | null> = resolve.resolved.map(() => null);
+  await mapLimit(resolve.resolved, 6, async (poi, idx) => {
     // Agent-discovered POIs may not be in nearby scope yet — upsert `pois` by
     // google_place_id and link to this community before fetching photos.
     //
@@ -301,10 +306,10 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
       results[poi.place_id] = {
         skipped: `poi upsert failed: ${(insErr as { message?: string })?.message ?? 'unknown'}`,
       };
-      continue;
+      return;
     }
     const poiId: string = upserted.id;
-    resolvedPoiIds.push(poiId!);
+    idsInOrder[idx] = poiId;
     placeIdToPoiId.set(poi.place_id, poiId!);
     if (poi.bucket) bucketByPoiId.set(poiId!, poi.bucket);
     // Ensure community link (candidate status — admin reviews later).
@@ -334,7 +339,7 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
         results[poi.place_id] = {
           skipped: `community link failed: ${(linkErr as { message?: string })?.message ?? 'unknown'}`,
         };
-        continue;
+        return;
       }
     }
     const r = await fetchPhotosForPoi(run.scope.poiScope, run.entity_id, poiId!, {
@@ -344,7 +349,8 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
       actor,
     });
     results[poi.place_id] = r;
-  }
+  });
+  resolvedPoiIds.push(...idsInOrder.filter((id): id is string => id !== null));
 
   // Resolve is how most of the community's POIs got here, but not the only
   // way: amenity POIs are ingested from the community's own site
@@ -446,28 +452,9 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
     scopePhotos.push(...(data ?? []));
   }
 
-  // Auto-enhance (owner 2026-08-17): the enhance QUEUE is
-  // poi_photos.enhanced_status itself — render-worker claims `queued` rows.
-  // Thumbnails and clips then pick up the enhanced file automatically
-  // (approved → enhanced_path).
-  //
-  // Queueing stays HERE rather than moving to its own step: it costs two DB
-  // writes and hands the work to a different process entirely, so it is part
-  // of fetching a photo, not a stage of the pipeline the owner would ever want
-  // to run on its own. `enhanceTargets` is what keeps it idempotent — a row
-  // already 'queued' or 'processing' is left alone, because re-stamping one
-  // the worker has claimed hands the same photo out twice and a re-run is
-  // meant to cost nothing (owner 2026-08-23).
-  const toEnhance = enhanceTargets(scopePhotos);
-  if (toEnhance.length > 0) {
-    await mustWrite(
-      `queue ${toEnhance.length} photo(s) for enhancement`,
-      sb
-        .from('poi_photos')
-        .update({ enhanced_status: 'queued', enhanced_error: null })
-        .in('id', toEnhance),
-    );
-  }
+  // Enhancement is queued by `tag`, after the filter (phase524): queued here
+  // it upscaled every photo fetched, about half of which the filter then
+  // rejected, and the batch waited on all of them.
 
   // STOP HERE — and this is now a much earlier stop than it used to be.
   //
@@ -486,7 +473,6 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
     phase: 'done',
     results,
     resolved_poi_ids: resolvedPoiIds,
-    enhance_queued: toEnhance.length,
     shots: [],
     dropped: [],
   });
@@ -495,6 +481,5 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
     ok: true,
     poiCount: Object.keys(results).length,
     photoCount: scopePhotos.length,
-    enhanceQueued: toEnhance.length,
   };
 }

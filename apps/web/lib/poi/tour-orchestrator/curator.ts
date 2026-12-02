@@ -18,6 +18,7 @@
  * keeps "one generateContent call for the batch" true at any batch size.
  */
 
+import { mapLimit } from '@/lib/utils/map-limit';
 import { normalizeAnnotations } from './annotations';
 import type { PhotoAnnotation, PlanWarning } from './types';
 
@@ -361,8 +362,8 @@ export async function curateBatch(photos: CuratorPhoto[]): Promise<CuratorResult
   // JSON array in reply". Larger sets go in chunks; `buildTourPlan`
   // re-normalises the merged batch, so batch-level rules still hold.
   if (photos.length > CURATOR_CHUNK) {
-    const parts: CuratorResult[] = [];
-    for (const chunk of curatorChunks(photos)) parts.push(await curateBatch(chunk));
+    // In parallel, in order (phase524): each chunk is its own model call.
+    const parts = await mapLimit(curatorChunks(photos), 3, (chunk) => curateBatch(chunk));
     return {
       annotations: parts.flatMap((r) => r.annotations),
       warnings: parts.flatMap((r) => r.warnings),
@@ -389,8 +390,9 @@ export async function curateBatch(photos: CuratorPhoto[]): Promise<CuratorResult
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY not set');
 
-  const files: UploadedFile[] = [];
-  for (const photo of photos) files.push(await uploadFile(photo, apiKey));
+  // Eight uploads at a time, in order (phase524); one at a time was most of
+  // the plan step's ~75s.
+  const files: UploadedFile[] = await mapLimit(photos, 8, (photo) => uploadFile(photo, apiKey));
 
   const ids = photos.map((p) => p.photo_id);
   const prompt = buildCuratorPrompt(photos);
