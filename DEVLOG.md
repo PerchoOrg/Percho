@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:55 UTC — phase532: design page — homes as whole photos, not a film cut from them
+
+**Objective**: owner: 「房子内容究竟应该以什么形式呈现在我们的平台？」 (FMLS's no-AI rule limits the film; landscape photos crop in a portrait film; which of city / community / home is the focus; why no portal films homes), then 「给我demo看看」.
+**Position given**: places (city, community) are films; a home is its photos shown whole, in the agent's order, attached to its community's film and figures. Community is the focus, city the door, home the shelf. No per-home render for FMLS homes; a home film only from an agent's own upload.
+**Numbers behind it** (our pipeline): the iOS canvas is 1080×1576, so a 3:2 photo filling it shows ~46% at any instant and FMLS's 1024 px photos are upscaled 2.3×; 914 Meadow Club Court's film used 15 of 57 photos; two whole 3:2 photos stack into one canvas (1080×1440). The listing page hero (`MediaCarousel`, 46% of the screen, `cover`) shows about two thirds of a photo.
+**Actions**: `apps/web/public/demos/home-photos-v1/` — Chinese design page, phones at 1 pt = 1 px, moving: the feed home card today (one photo panned) beside the proposal (two whole photos, pairs changing, a two-line foot), and the home page today beside the proposal (landscape hero, a new "Living in <community>" block). Six free-licence Unsplash photos stand in; no FMLS photo is on the page and none was viewed. No app or pipeline code changed.
+**Open — the owner's rulings**: photo card / film re-laid as two photos a screen / no change; landscape hero; the community block. It would relax the 2026-08-21 "deck is videos-only" rule for homes only. FMLS's 13.7(e)i disclosure has no room in the card's two-line foot — to settle with FMLS's review of the app, which is running on three live homes; the live home card stays as it is until that passes.
+**Not done**: Homes.com's neighbourhood pages could not be read (the site refuses automated fetches); what is reported to the owner comes from search results only.
+
 ## 2026-12-02 07:37 UTC — phase531: the zoomed-out map shows where Percho is live
 
 **Objective**: owner: 「地图缩小以后 应该能看到全美哪些地方有已经activated 的community 或者 city 然后你可以zoom in to see more」 — follow-up to phase528, which left the far-out map empty.
