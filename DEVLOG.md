@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:40 UTC — phase535: design page v2 — the home card's photos drift up as one strip, a touch takes over
+
+**Objective**: owner on `/demos/home-photos-v1` (phase532): 「我想要连贯一些不要两张两张 就匀速滑动 直至手动控制 explore里完全手动」. He had floated three modes (all manual / auto + scrub / all auto) with a button for the buyer; I advised one behaviour instead of a mode switch, and this is that behaviour as he restated it.
+**Actions**: `apps/web/public/demos/home-photos-v2/index.html` (photos reused from v1's folder). Feed home card: every photo, whole (3:2), stacked into one strip that drifts up at a constant 50 px/s (≈ one photo every 5 s) and wraps to the first without a stop; any touch, drag or wheel stops it for good on that card and the strip follows the finger; a thin progress line on the right and "n / 6". A "自动 / 手动" label shows the state for the demo only. Mute disc removed (a photo card has no sound). Home page: everything by hand — landscape hero swiped sideways, "Living in <community>" plays on tap, all photos whole in a column.
+**Open — his answers**: build as drawn or what to change; speed; keep or drop the state label (I recommend drop). FMLS's long disclosure on the card and FMLS's app review still stand as in phase532.
+
 ## 2026-12-02 08:15 UTC — phase534: live-place marks run down to the community dots
 
 **Objective**: owner on the phone after the phase531 OTA: 「圆点放大 变多 但是突然就都没了 然后再放大 会出现之前的那种社区圆圈」 — the count marks stopped at `latitudeDelta` 1.2, the community dots start at 0.3; the metro between showed nothing.
