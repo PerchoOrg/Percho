@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 13:58 UTC — phase541: `percho.co/app` goes to the App Store
+
+**Objective**: a KW agent (Diane) texted the owner that her group "could not locate the app in the App Store" while she was promoting Percho on a morning call. Owner: 「做」 to a short, sayable download address.
+**Finding**: the app is live and first for the exact term — iTunes Search API, US store: `percho` → rank 1 (1.1.2, `co.percho.app`). It is absent from the first 50 for `perch`, and from the results for `purcho` and `percha`, which is what a name heard on a call gets typed as. Also iPhone-only (`supportsTablet: false`, so hidden on an iPad without the "iPhone Only" filter) and no Android app. `percho.co/app`, `/download`, `/get`, `/ios` were all 404 and the home page carries no App Store link.
+**Actions**: `apps/web/app/app/route.ts` — `GET` answers 307 to `APP_STORE_URL` (`lib/share/app-links.ts`); `route.test.ts` beside it. 307, not 308, so the address can later point at a landing page (Android, agents) without browsers having cached it.
+**Decisions**: a route handler over a `redirects()` entry in `next.config.mjs` — the config cannot import the TypeScript constant, and the store id should live in one place. Only `/app`; no `/download` or `/get` aliases until someone asks.
+**Verification**: test passes; `tsc --noEmit` clean; biome clean on the two new files (`pnpm lint` on main already reports 18 errors in other files — browse/feed components, untouched here).
+**Open**: the home page still has no download button — offered to the owner, not built.
 ## 2026-12-02 13:47 UTC — phase540: design page v4 — no FMLS terms on the card; a home page built on the feed's fields
 
 **Objective**: owner on `/demos/home-design-v3`, with Zillow and Redfin captures: 「主要的照片浏览上没有fmls的条款 都是在详情页的底部 或者similar home下面 点击去的详情页房子的信息也太少了 你看看fmls传回来的data里有什么可以显示的 重新设计」. (First: 「网页里我看不到图片没加载」 — v3 and phase535's v2 loaded the photos by `../home-photos-v1/…`, which resolves under `/` from the no-slash URL; both now use `/demos/home-photos-v1/…`, `28ecb853`, checked by counting loaded images on the live pages.)
