@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore 视频下方：分类和 Video / Photos 开关</title>
+<style>
+@font-face{font-family:PIconO;src:url(PerchoIconsOutline.ttf)}
+:root{
+  --ui:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  --glass:rgba(14,13,11,.5);
+  --green:#0E4534;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 12px 70px}
+.nav{max-width:840px;margin:0 auto 6px;font:400 15px/1.6 var(--ui)}
+.nav h1{font:700 23px var(--ui);color:var(--green);margin-bottom:6px}
+.nav p{color:#5A4E40;margin:6px 0}
+.grid{display:flex;flex-wrap:wrap;gap:38px 28px;justify-content:center;max-width:1300px;margin:26px auto 0}
+.opt{width:393px}
+.opt h2{font:700 19px/1.3 var(--ui)}
+.opt h2 em{font-style:normal;font-weight:600;font-size:12px;color:#fff;background:var(--green);border-radius:4px;padding:2px 7px;margin-right:8px;vertical-align:2px}
+.opt h2 em.now{background:#8A8073}
+.opt p{font:400 14px/1.5 var(--ui);color:#5A4E40;margin:5px 0 12px;min-height:63px}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+
+/* the top of the Explore page, at the phone's own size */
+.phone{width:393px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 3px 10px rgba(32,28,22,.05),0 16px 38px rgba(32,28,22,.16)}
+.hero{position:relative;width:393px;height:452px;background:#0B0F11 url(film.jpg) center 38%/cover}
+.hero:before{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(rgba(8,16,13,.45),rgba(8,16,13,0))}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:150px;background:linear-gradient(rgba(8,16,13,0),rgba(8,16,13,.78));pointer-events:none}
+.top{position:absolute;z-index:2;top:58px;left:24px;right:24px;display:flex;justify-content:space-between}
+.discs{display:flex;gap:8px}
+.d{width:36px;height:36px;border-radius:50%;background:var(--glass);color:#fff;display:flex;align-items:center;justify-content:center;font:19px/1 PIconO}
+.d.back{font:600 18px var(--ui)}
+.foot{position:absolute;z-index:2;left:12px;right:12px;bottom:56px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.place{background:var(--glass);border-radius:12px;padding:6px 10px;color:#fff;font:600 12px/1.3 var(--ui);min-width:0}
+.place b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50% 50% 50% 0;background:#fff;transform:rotate(-45deg);margin:0 6px 1px 1px}
+.place span{display:block;font-weight:400;color:rgba(255,255,255,.72);padding-left:15px}
+.cats{position:absolute;z-index:2;left:0;right:0;bottom:0}
+.band{background:var(--green);color:#fff;padding:16px 18px 15px;display:flex;align-items:baseline;justify-content:space-between}
+.band b{font:800 28px var(--ui)}
+.band span{font:400 16px var(--ui);color:#B9CEC5}
+.homes{margin:16px 18px 20px;height:50px;border-radius:25px;background:var(--green);color:#fff;font:600 17px var(--ui);display:flex;align-items:center;justify-content:center}
+.photoline{position:absolute;z-index:2;left:12px;right:12px;bottom:14px;height:32px;display:none;align-items:center;gap:10px;color:#fff;font:600 14px var(--ui)}
+.photoline i{font-style:normal;font-weight:400;font-size:13px;color:rgba(255,255,255,.72)}
+.photos .photoline{display:flex}
+.photos .cats{display:none}
+.photos .hero{background-position:center 70%}
+
+/* ── 现在：胶囊 ─────────────────────────────────────────── */
+.now .cats{display:flex;gap:6px;padding:0 12px 14px;overflow-x:auto;scrollbar-width:none}
+.now .cats button{flex:none;height:32px;padding:0 11px;border-radius:16px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font:600 14px var(--ui);white-space:nowrap}
+.now .cats button s{text-decoration:none;font-weight:400;color:rgba(255,255,255,.72);margin-left:7px}
+.now .cats button.on{background:#fff;border-color:#fff;color:#181B18}
+.now .cats button.on s{color:#6B716C}
+.now .sw{display:flex;height:36px;padding:2px;border-radius:18px;background:var(--glass)}
+.now .sw button{padding:0 12px;border-radius:16px;color:#fff;font:600 14px var(--ui);white-space:nowrap}
+.now .sw button.on{background:#fff;color:#181B18}
+
+/* ── A：文字 + 下划线 ───────────────────────────────────── */
+.a .cats{display:flex;gap:20px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none}
+.a .cats button{flex:none;padding:6px 0 7px;color:rgba(255,255,255,.72);font:500 15px var(--ui);white-space:nowrap;border-bottom:2px solid transparent}
+.a .cats button s{display:none}
+.a .cats button.on{color:#fff;font-weight:700;border-bottom-color:#fff}
+.a .sw{display:flex;gap:16px;padding:0 4px 1px}
+.a .sw button{padding:5px 0 6px;color:rgba(255,255,255,.72);font:500 15px var(--ui);border-bottom:2px solid transparent;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.a .sw button.on{color:#fff;font-weight:700;border-bottom-color:#fff}
+.a .foot{bottom:54px}
+
+/* ── B：分段进度条 ──────────────────────────────────────── */
+.b .cats{display:flex;gap:5px;padding:0 12px 12px}
+.b .cats button{flex:1 1 auto;min-width:0;padding-top:9px;color:rgba(255,255,255,.72);font:500 12.5px var(--ui);white-space:nowrap;text-align:left;position:relative}
+.b .cats button:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.b .cats button:after{content:"";position:absolute;left:0;top:0;height:3px;border-radius:2px;background:#fff;width:0}
+.b .cats button.done:after{width:100%}
+.b .cats button.on:after{width:45%}
+.b .cats button.on{color:#fff;font-weight:700}
+.b .cats button s{display:none}
+.b .foot{bottom:50px}
+.sq .sw,.b .sw,.c .sw,.d2 .sw{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--glass)}
+.b .sw button,.c .sw button,.d2 .sw button{padding:0 12px;color:#fff;font:600 14px var(--ui);white-space:nowrap}
+.b .sw button.on,.c .sw button.on,.d2 .sw button.on{background:#fff;color:#181B18}
+
+/* ── C：方角标签 ────────────────────────────────────────── */
+.c .cats{display:flex;gap:6px;padding:0 12px 14px;overflow-x:auto;scrollbar-width:none}
+.c .cats button{flex:none;height:32px;padding:0 11px;border-radius:6px;background:var(--glass);color:#fff;font:600 14px var(--ui);white-space:nowrap}
+.c .cats button s{text-decoration:none;font-weight:400;color:rgba(255,255,255,.72);margin-left:7px}
+.c .cats button.on{background:#fff;color:#181B18}
+.c .cats button.on s{color:#6B716C}
+
+/* ── D：画面外一行 ──────────────────────────────────────── */
+.d2 .hero .cats{display:none}
+.d2 .foot{bottom:14px}
+.d2 .photoline{bottom:auto;top:0}
+.d2 .tabs{display:flex;gap:22px;padding:0 18px;background:var(--green);border-bottom:1px solid rgba(255,255,255,.14);overflow-x:auto;scrollbar-width:none}
+.d2 .tabs button{flex:none;padding:13px 0 11px;color:#B9CEC5;font:500 15px var(--ui);white-space:nowrap;border-bottom:2px solid transparent}
+.d2 .tabs button s{display:none}
+.d2 .tabs button.on{color:#fff;font-weight:700;border-bottom-color:#fff}
+.d2.photos .tabs{visibility:hidden}
+.note{max-width:840px;margin:40px auto 0;font:400 15px/1.6 var(--ui);color:#5A4E40}
+.note b{color:#2B2116}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>Explore 视频下方：分类按钮 和 Video / Photos 开关</h1>
+  <p>画面是 Rivermoore Park 影片的真实一帧，分类是它现在的五个大类。每个方案都可以点：点分类会换高亮，点 Video / Photos 会切换。</p>
+  <p>四个方案里 Video / Photos 都不再是圆角胶囊：A 是文字，B / C / D 是方角。分类和开关可以混搭，比如「A 的分类 + C 的开关」。</p>
+</div>
+<div class="grid" id="grid"></div>
+<p class="note"><b>回复一个字母就行</b>，或者「A 的分类 + C 的开关」这样的组合。city 页会跟着用同一种样式。</p>
+
+<script>
+const G = { sound: "", share: "", down: "", heart: "" };
+const CATS = [["Community", 3], ["Outdoors", 7], ["Schools", 1], ["Food & shops", 4], ["More", 3]];
+const OPTS = [
+  { k: "now", tag: "现在", title: "圆角胶囊", text: "商店版现在的样子，放在这里做对比：每个分类一个圆角胶囊，开关也是胶囊。" },
+  { k: "a", tag: "A", title: "文字 + 下划线", text: "没有框，只有字。当前分类是白色粗体加一条下划线，其余是淡白色。开关也是同样的文字样式。画面被挡住的最少。" },
+  { k: "b", tag: "B", title: "分段进度条", text: "五段横条铺满一行，名字在条下面。播到哪一类，那一段就亮起来并往前走，像进度条；点一段跳到那一类。开关是方角。" },
+  { k: "c", tag: "C", title: "方角标签", text: "和现在一样是一排标签，但改成方角、深色底、没有描边，当前的一个是白底。开关是同样的方角。" },
+  { k: "d2", tag: "D", title: "放到画面外", text: "分类不压在视频上，挪到视频和小区名字之间的绿色条上，文字加下划线。视频上只留地点和方角开关。" },
+];
+const cats = (on) => CATS.map(([name, n], i) =>
+  `<button class="${i === on ? "on" : i < on ? "done" : ""}" data-i="${i}">${name}<s>${n}</s></button>`).join("");
+const grid = document.getElementById("grid");
+grid.innerHTML = OPTS.map((o) => `
+<section class="opt">
+  <h2><em class="${o.k === "now" ? "now" : ""}">${o.tag}</em>${o.title}</h2>
+  <p>${o.text}</p>
+  <div class="phone ${o.k}">
+    <div class="hero">
+      <div class="top">
+        <span class="d back">←</span>
+        <div class="discs"><span class="d">${G.sound}</span><span class="d">${G.share}</span><span class="d">${G.down}</span><span class="d">${G.heart}</span></div>
+      </div>
+      <div class="foot">
+        <div class="place"><b>Chattahoochee Pointe Park</b><span>1.1 mi</span></div>
+        <div class="sw"><button class="on" data-m="video">Video</button><button data-m="photos">Photos${o.k === "a" ? " 29" : "&nbsp; 29"}</button></div>
+      </div>
+      <div class="cats">${cats(1)}</div>
+      <div class="photoline">5 / 29 <i>Photo: Maps contributor</i></div>
+    </div>
+    ${o.k === "d2" ? `<div class="tabs cats2">${cats(1)}</div>` : ""}
+    <div class="band"><b>Rivermoore Park</b><span>Suwanee, GA</span></div>
+    <div class="homes">Homes ›</div>
+  </div>
+</section>`).join("");
+
+grid.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const phone = b.closest(".phone");
+  if (b.dataset.m) {
+    phone.classList.toggle("photos", b.dataset.m === "photos");
+    for (const x of b.parentNode.children) x.classList.toggle("on", x === b);
+    return;
+  }
+  const on = Number(b.dataset.i);
+  [...b.parentNode.children].forEach((x, i) => {
+    x.classList.toggle("on", i === on);
+    x.classList.toggle("done", i < on);
+  });
+});
+</script>
+</body>
+</html>
