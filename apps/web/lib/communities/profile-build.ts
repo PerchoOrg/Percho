@@ -663,6 +663,19 @@ function profileLinks(
       label: 'YouTube',
       url: `https://www.youtube.com/results?search_query=${q(`${name} ${c.city ?? ''} GA`.replace(/\s+/g, ' '))}`,
     });
+    // Where a neighbourhood's own talk lives when it is not on Nextdoor, and
+    // what has been written about it (owner 2026-12-02: the page is a resource
+    // hub — "有价值的链接都可以放").
+    links.push({
+      group: 'Community',
+      label: 'Facebook groups',
+      url: `https://www.facebook.com/search/groups/?q=${q(`${name} ${c.city ?? ''}`.trim())}`,
+    });
+    links.push({
+      group: 'Community',
+      label: 'Local news',
+      url: `https://news.google.com/search?q=${q(`"${name}" ${c.city ?? 'Georgia'}`)}`,
+    });
     const zillowSlug = `${name} ${c.city ?? ''} GA`
       .replace(/[^A-Za-z0-9 ]+/g, ' ')
       .trim()
@@ -688,6 +701,11 @@ function profileLinks(
       label: 'Homes.com',
       url: `https://www.homes.com/${c.city.trim().toLowerCase().replace(/\s+/g, '-')}-ga/`,
     });
+    links.push({
+      group: 'Homes',
+      label: 'Realtor.com',
+      url: `https://www.realtor.com/realestateandhomes-search/${c.city.trim().replace(/\s+/g, '-')}_GA`,
+    });
   }
   if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
   for (const { level, school } of schools) {
@@ -700,6 +718,11 @@ function profileLinks(
   }
   const district = CITY_DISTRICTS[key(c.city)] ?? county?.district;
   if (district) links.push({ group: 'Schools', label: 'School district', url: district });
+  // The page's schools are the nearby ones; the district's own lookup is where
+  // an address's zoned schools are confirmed. Not for a city with its own
+  // schools (Buford), whose zones are not the county's.
+  if (county?.zones && !CITY_DISTRICTS[key(c.city)])
+    links.push({ group: 'Schools', label: 'School zones', url: county.zones });
   // Crime figures are not on the page; the agencies' own map is one tap away
   // (owner 2026-11-22). LexisNexis' Community Crime Map is where Georgia's
   // police departments and sheriffs publish theirs, searched by place.
@@ -732,6 +755,37 @@ function profileLinks(
       label: 'Walk Score',
       url: `https://www.walkscore.com/score/loc/lat=${c.lat}/lng=${c.lng}`,
     });
+  // What it is like on the ground and getting out of it, from the community's
+  // own point. The drives are for the Atlanta metro only — the counties in
+  // `COUNTY_LINKS` — and an out-of-state community gets neither.
+  if (c.lat !== null && c.lng !== null) {
+    const at = `${c.lat},${c.lng}`;
+    links.push({
+      group: 'Nearby',
+      label: 'Street View',
+      url: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${at}`,
+    });
+    if (county) {
+      const drive = (to: string) =>
+        `https://www.google.com/maps/dir/?api=1&origin=${at}&destination=${encodeURIComponent(to)}`;
+      links.push({ group: 'Nearby', label: 'To downtown ATL', url: drive('Downtown Atlanta, GA') });
+      links.push({
+        group: 'Nearby',
+        label: 'To ATL airport',
+        url: drive('Hartsfield-Jackson Atlanta International Airport'),
+      });
+    }
+    links.push({
+      group: 'Nearby',
+      label: 'Restaurants',
+      url: `https://www.google.com/maps/search/restaurants/@${at},14z`,
+    });
+    links.push({
+      group: 'Nearby',
+      label: 'Groceries',
+      url: `https://www.google.com/maps/search/grocery+stores/@${at},14z`,
+    });
+  }
   return links;
 }
 
@@ -897,7 +951,7 @@ export function mergeProfile(
   // Links are the one block that adds up rather than replaces: a researched
   // page (Windward's dues rules) sits beside the computed search links, not
   // instead of them (phase366). Researched first; a repeat by url or label,
-  // and anything past the schema's twenty-four, is left out.
+  // and anything past the schema's forty, is left out.
   const seen = new Set<string>();
   const links = [...(researched.links ?? []), ...(base.links ?? [])]
     .filter((l) => {
@@ -906,7 +960,7 @@ export function mergeProfile(
       seen.add(l.label);
       return true;
     })
-    .slice(0, 24);
+    .slice(0, 40);
   const merged = { ...base, ...researched, sources, ...(links.length > 0 ? { links } : {}) };
   if (!merged.asOf || !merged.verdict || sources.length === 0) return null;
   return { ...merged, asOf: merged.asOf, verdict: merged.verdict, sources };

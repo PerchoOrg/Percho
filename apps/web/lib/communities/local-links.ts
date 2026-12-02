@@ -13,26 +13,34 @@
  * (phase525); cantonga.gov and cherokeek12.net refuse a script (403) and were
  * confirmed as the official sites by search instead.
  *
+ * `zones` is the district's own attendance-zone lookup (phase527) — where a
+ * buyer confirms which schools an address is zoned for, since the page's
+ * schools are the nearby ones. Each was reached from the district's own site on
+ * 2026-12-02; Gwinnett's locator could not be opened and is left out.
+ *
  * Keys are lower-case, as `profile-build.ts` keys everything else.
  */
 
 export const COUNTY_LINKS: Readonly<
-  Record<string, { site: string; assessor: string; district: string }>
+  Record<string, { site: string; assessor: string; district: string; zones?: string }>
 > = {
   cherokee: {
     site: 'https://www.cherokeecountyga.gov/',
     assessor: 'https://www.cherokeecountyga.gov/Tax-Assessors-Office/',
     district: 'https://www.cherokeek12.net/',
+    zones: 'https://www.cherokeek12.net/fs/pages/7243',
   },
   forsyth: {
     site: 'https://www.forsythco.com/',
     assessor: 'https://www.forsythco.com/government/departments/board-of-assessors/',
     district: 'https://www.forsyth.k12.ga.us/',
+    zones: 'https://www.forsyth.k12.ga.us/district-services/facilities/gis-boundary-planning',
   },
   fulton: {
     site: 'https://www.fultoncountyga.gov/',
     assessor: 'https://fultonassessor.org/',
     district: 'https://www.fultonschools.org/',
+    zones: 'https://www4.fultonschools.org/webmaps/address/',
   },
   gwinnett: {
     site: 'https://www.gwinnettcounty.com/',
@@ -43,11 +51,13 @@ export const COUNTY_LINKS: Readonly<
     site: 'https://www.hallcounty.org/',
     assessor: 'https://www.hallcounty.org/239/Tax-Assessors',
     district: 'https://www.hallco.org/',
+    zones: 'https://www.hallco.org/web/school-attendance-zones/',
   },
   jackson: {
     site: 'https://www.jacksoncountygov.com/',
     assessor: 'https://www.qpublic.net/ga/jackson/',
     district: 'https://www.jacksonschoolsga.org/',
+    zones: 'https://www.jacksonschoolsga.org/school-attendance-zones',
   },
 };
 

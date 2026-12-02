@@ -12,7 +12,7 @@
  *
  * Usage, from apps/web:
  *   pnpm tour <community-slug>            # research -> resolve -> photos, then STOPS
- *   pnpm tour aberdeen-2 --steps plan,generate,assemble   # after the manual review
+ *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble   # after the manual review
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
  *   pnpm tour st-ives --steps assemble --run <id> --agent-film <spotlight-id>
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
@@ -37,6 +37,10 @@ const ALL_STEPS = [
   'tag',
   'plan',
   'generate',
+  // The Explore page and the card's figures, and the check that they are all
+  // there (`community-explore-step.ts`, phase527). Before `assemble` on
+  // purpose: a film whose page is incomplete is never cut.
+  'explore',
   'assemble',
 ] as const;
 type Step = (typeof ALL_STEPS)[number];
@@ -46,7 +50,7 @@ type Step = (typeof ALL_STEPS)[number];
  *
  * It stops at the review gate rather than driving through to a film. The owner
  * reviews the approved AND rejected photos by hand between `photos` and `plan`
- * (2026-08-19); resume with `--steps plan,generate,assemble`.
+ * (2026-08-19); resume with `--steps plan,generate,explore,assemble`.
  */
 const DEFAULT_STEPS: readonly Step[] = ['research', 'resolve', 'photos', 'ingest'];
 
@@ -120,6 +124,19 @@ async function main() {
   if (!community) throw new Error(`No ${scope.kind} with slug "${slug}"`);
   console.log(`${community.name} (${community.city ?? 'city'}, ${community.state})\n`);
 
+  // A county plat or one side of a community is not what a buyer calls the
+  // place (phase527: three films were cut under "… Phase 4a 5a" names while
+  // the whole community had a row of its own). Refused before any API is
+  // called; film the community's own row, or rename this one first.
+  if (!city && steps.includes('research')) {
+    const { communityNameIssue } = await import('../../apps/web/lib/communities/explore-audit.js');
+    const issue = communityNameIssue(community.name);
+    if (issue) {
+      console.error(`name … FAILED ${issue}`);
+      process.exit(1);
+    }
+  }
+
   // Reuse the newest run so a partial pipeline can be continued; `research`
   // makes a fresh one, matching what the Run button does on the page.
   let runId: string | undefined = explicitRun;
@@ -152,6 +169,7 @@ async function main() {
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runGenerate } = await import('../../apps/web/lib/poi/tour-steps/generate.js');
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
+  const { runExplore } = await import('./community-explore-step.js');
 
   for (const step of steps) {
     // Re-read: every step reads what the previous one persisted.
@@ -207,6 +225,11 @@ async function main() {
         // rendering: the assembly skips a shot whose clip is not ready, and
         // the film comes up short with no error anywhere.
         await waitForClips(sb, runId as string, scope);
+        break;
+      case 'explore':
+        // Community only: a city's page is built by its own scripts, and an
+        // agent's Spotlight plays on a community whose page already exists.
+        result = city || agentFilm ? { skipped: true } : await runExplore(sb, slug);
         break;
       case 'assemble':
         result = await runAssemble(sb, run, undefined, undefined, true, agentFilm);
@@ -386,6 +409,12 @@ function summarise(step: Step, result: unknown): string {
     }
     case 'generate':
       return `${r.created} clips queued, ${r.requeued} requeued`;
+    case 'explore':
+      return r.skipped
+        ? 'skipped'
+        : `${r.links} links${((r.warnings as string[] | undefined) ?? [])
+            .map((w) => `\n  WARNING ${w}`)
+            .join('')}`;
     case 'assemble':
       return r.approved
         ? `enqueued ${(r.ordered as unknown[] | undefined)?.length ?? 0} clips — worker renders it`

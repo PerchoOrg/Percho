@@ -354,22 +354,42 @@ describe('buildProfile', () => {
       'Reddit',
       'Google Maps',
       'YouTube',
+      'Facebook groups',
+      'Local news',
       'Homes on Zillow',
       'Redfin',
       'Trulia',
       'Homes.com',
+      'Realtor.com',
       'Property records',
       'Near ES',
       'Near MS',
       'Near HS',
       'School district',
+      'School zones',
       'Crime map',
       'FEMA flood map',
       'City of Sugar Hill',
       'Fulton County',
       'Walk Score',
+      'Street View',
+      'To downtown ATL',
+      'To ATL airport',
+      'Restaurants',
+      'Groceries',
     ]);
     const at = (label: string) => links.find((l) => l.label === label)?.url;
+    expect(at('Realtor.com')).toBe(
+      'https://www.realtor.com/realestateandhomes-search/Sugar-Hill_GA',
+    );
+    // The district's own lookup, since the schools above are the nearby ones.
+    expect(at('School zones')).toBe('https://www4.fultonschools.org/webmaps/address/');
+    expect(at('Street View')).toBe(
+      'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=34.07,-84.25',
+    );
+    expect(at('To ATL airport')).toBe(
+      'https://www.google.com/maps/dir/?api=1&origin=34.07,-84.25&destination=Hartsfield-Jackson%20Atlanta%20International%20Airport',
+    );
     // Redfin by its own city id; Trulia and Homes.com by the city's name.
     expect(at('Redfin')).toBe('https://www.redfin.com/city/18846/GA/Sugar-Hill');
     expect(at('Trulia')).toBe('https://www.trulia.com/GA/Sugar_Hill/');
@@ -385,6 +405,7 @@ describe('buildProfile', () => {
       'Schools',
       'Safety',
       'City',
+      'Nearby',
     ]);
     // Crime is a link out to the agencies' own map, never a figure here; the
     // flood map opens on the community's own point.
@@ -451,16 +472,23 @@ describe('mergeProfile', () => {
       'Redfin',
       'Trulia',
       'Homes.com',
+      'Realtor.com',
       'Property records',
       'Near ES',
       'Near MS',
       'Near HS',
       'School district',
+      'School zones',
       'Crime map',
       'FEMA flood map',
       'City of Alpharetta',
       'Fulton County',
       'Walk Score',
+      'Street View',
+      'To downtown ATL',
+      'To ATL airport',
+      'Restaurants',
+      'Groceries',
     ]);
     expect(mergeProfile(profile, null)).toBe(profile);
     expect(mergeProfile(null, { links: [] })).toBeNull();
