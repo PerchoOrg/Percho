@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 20:45 UTC — phase575: the community film's chips are classes of place, not buckets
+
+**Objective**: Owner, on the chip strip under the Explore film: 「下面的标签太零散 做大类就好」.
+**Cause**: one chip per `intent_bucket`. Twelve live films read from production carry 8–12 chips each, most of them a single place — Rivermoore Park: Amenities 3, Parks 6, Water 1, Schools 1, Food 2, More 2, Civic 1, Shopping 1, Errands 1.
+**Actions**: `packages/shared/src/tour-buckets.ts` — `BUCKET_CLASS` and `buildTourGroups(segments, { classes })`: Community (amenities) · Outdoors (outdoor, waterfront, pets) · Schools · Food & shops (dining, shopping, daily_errands, nightlife) · Activities (kids, fitness) · More (civic, healthcare, transit, faith, work hubs, and the two buckets the page will not name). `TourHero` `chipClasses`, passed by the community page. Test on Rivermoore's order (+2).
+**Decisions**: Opt-in, so the city page and the web city page keep their chapters, which are already that broad. Chips stay in the order the film first reaches each class; a chip seeks to the class's first place and stays lit on a later return to it, as before. The counts stay — now 3 / 7 / 1 / 4 / 3 on Rivermoore instead of mostly 1s. `bucketLabel` and the Explore page's nearby chart are untouched.
+**Resolution**: On main. `pnpm typecheck` clean, mobile tests pass. Not seen on a device. No OTA sent.
+**Next steps**: the class names are mine — "Food & shops", "Activities" — and are one table to change.
+
 ## 2026-12-02 20:30 UTC — phase574: a tapped still opens whole; the city film gets the Video / Photos switch
 
 **Objective**: Owner, on phase573: 「点一下看大图 city也做一样的」.
