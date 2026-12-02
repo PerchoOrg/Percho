@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho 卡片 — Explore 按钮</title>
+<style>
+@font-face{font-family:PIconO;src:url(PerchoIconsOutline.ttf)}
+:root{
+  --card-ink:#181B18;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --ui: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --dark: rgba(14,13,11,.5);
+  --white: rgba(255,255,255,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 12px 60px}
+.nav{max-width:760px;margin:0 auto 8px;font:400 14px/1.6 var(--ui)}
+.nav h1{font:600 24px var(--ui);color:#0E4534;margin-bottom:4px}
+.nav p{color:#5A4E40;margin:6px 0}
+.variant{max-width:760px;margin:34px auto 0}
+.variant h2{font:600 19px/1.25 var(--ui)}
+.variant h2 em{font-style:normal;font-weight:500;font-size:12px;color:#fff;background:#0E4534;border-radius:9px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.variant p{font:400 13.5px/1.5 var(--ui);color:#5A4E40;margin:4px 0 14px;max-width:700px}
+.pair{display:flex;flex-wrap:wrap;gap:20px 24px;justify-content:center}
+.card{position:relative;width:361px;height:527px;border-radius:28px;overflow:hidden;background:#20262A center/cover;box-shadow:0 3px 10px rgba(32,28,22,.05),0 16px 38px rgba(32,28,22,.16)}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.5) 74%,rgba(0,0,0,.92) 100%);pointer-events:none}
+.city .scrim{background:linear-gradient(to left,rgba(0,0,0,.5) 0%,rgba(0,0,0,.22) 20%,transparent 38%),linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.5) 74%,rgba(0,0,0,.92) 100%)}
+button{font-family:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.7}
+.place{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:5px;background:var(--dark);border-radius:13px;height:26px;padding:0 10px;font:600 10.5px var(--ui);color:#fff;white-space:nowrap;max-width:160px}
+.place span{overflow:hidden;text-overflow:ellipsis}
+.d{width:36px;height:36px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font:19px/1 PIconO;flex:none}
+.corner{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+/* bottom block */
+.info{position:absolute;left:24px;right:24px;bottom:24px;color:#fff}
+.tag{display:block;font:700 9.5px var(--ui);letter-spacing:1px;color:rgba(255,255,255,.86);margin-bottom:6px}
+.row{display:flex;align-items:center;gap:12px}
+.left{flex:1;min-width:0}
+.name{font:600 30px/34px var(--serif);white-space:nowrap}
+.name.s{font-size:18px}
+.name.xs{font-size:14px}
+.pill{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--white);color:var(--card-ink);font:600 15px var(--ui);white-space:nowrap}
+.pill.glass{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38)}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* community progress dashes */
+.dashes{position:absolute;left:24px;right:24px;bottom:12px;display:flex;gap:3px}
+.dashes u{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.dashes u.on{background:#fff}
+/* city rail */
+.rail{position:absolute;right:0;top:58px;bottom:92px;width:112px}
+.rail .track{position:absolute;right:15px;top:0;bottom:0;width:2px;border-radius:1px;background:rgba(255,255,255,.26)}
+.rail .track b{display:block;width:100%;height:36%;border-radius:1px;background:#fff}
+.rail .track s{position:absolute;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#8E918E;box-shadow:0 0 0 2px rgba(18,20,18,.45)}
+.rail .track s.on{background:#fff}
+.rail span{position:absolute;right:28px;display:flex;align-items:center;font:500 12px var(--ui);color:rgba(255,255,255,.66);text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.rail span.on{color:#fff;font-weight:700}
+
+/* 现在 — the name is the link */
+.namelink{display:inline-flex;align-items:center;gap:8px}
+.disc{width:26px;height:26px;border-radius:50%;background:var(--white);color:var(--card-ink);display:flex;align-items:center;justify-content:center;flex:none}
+
+/* A — a row of its own under the name */
+.bar{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.bar .pill{height:38px;border-radius:19px;padding:0 18px}
+.VA .rail{bottom:144px}
+
+/* B — a column of round buttons with words */
+.col{position:absolute;right:16px;bottom:84px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.col button{background:none;color:#fff;font:600 11.5px var(--ui);display:flex;flex-direction:column;align-items:center;gap:5px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.col i{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--white);color:var(--card-ink)}
+.col .glass i{background:rgba(14,13,11,.5);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38)}
+.VB .rail{bottom:250px}
+
+/* C — two equal buttons across the foot */
+.wide{display:flex;gap:10px;margin-top:14px}
+.wide .pill{flex:1;height:44px;border-radius:14px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:7px}
+.VC .rail{bottom:152px}
+
+/* D — two tiles beside the name */
+.tiles{display:flex;gap:8px;flex:none}
+.tiles button{width:72px;height:58px;border-radius:14px;background:var(--white);color:var(--card-ink);font:600 10.5px var(--ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tiles .glass{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38)}
+.VD .row{align-items:flex-end}
+.VD .rail{bottom:106px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>卡片上的 Explore 按钮</h1>
+  <p>现在 Explore 的入口是左下角的名字,不容易发现。下面四种画法都把 Explore 做成单独的按钮,和 Homes / Communities 按钮放在一起。每种画在一张社区卡(左)和一张城市卡(右)上,最下面是手机上现在的样子。</p>
+  <p>白色的是 Explore,半透明的是 Homes / Communities。没有房子的社区卡只会有 Explore 一个按钮。</p>
+  <p>回复一个字母 — A、B、C 或 D — 或者混着说(「B 但是两个都白色」)。</p>
+</div>
+<div id="out"></div>
+<script>
+const still = (uid, t) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=${t}s&height=1054`;
+const CARDS = [
+  { kind:'community', tag:'COMMUNITY', name:'Cardinal Lake Estates', deck:'Homes', place:'Cardinal Lake Pool And Clubhouse', img:still('552c9b530d95220a60fd297e0bd3e630', 3) },
+  { kind:'city', tag:'CITY', name:'Buford', deck:'Communities', place:'Buford High', img:still('f5f455fb2683c28899d6ffaef5a9b5af', 26) },
+];
+const SECTIONS = [["Overview",0.1938],["Schools",0.4317],["Life",0.6388],["Homes",0.8282],["Commute",1]];
+const ICON = {
+  explore:'<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-1.9 5.3-5.3 1.9 1.9-5.3z"/></svg>',
+  Homes:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>',
+  Communities:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M2.5 12.5L8 8l5.5 4.5"/><path d="M4 11.5V19h8v-7.5"/><path d="M12 9l3.5-3 6 5"/><path d="M15 19h5v-8.8"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 12 12" style="stroke-width:2"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>',
+};
+
+const corner = `<div class="corner">${['','','',''].map((g) => `<span class="d">${g}</span>`).join('')}</div>`;
+const place = (c) => `<div class="place"><span>${c.place}</span></div>`;
+const rail = () => {
+  let prev = 0;
+  const words = SECTIONS.map(([n, e], i) => { const s = `<span class="${i === 1 ? 'on' : ''}" style="top:${prev * 100}%;height:${(e - prev) * 100}%">${n}</span>`; prev = e; return s; }).join('');
+  const dots = SECTIONS.slice(0, -1).map(([, e], i) => `<s class="${i === 0 ? 'on' : ''}" style="top:${e * 100}%"></s>`).join('');
+  return `<div class="rail"><div class="track"><b></b>${dots}</div>${words}</div>`;
+};
+const dashes = `<div class="dashes">${Array.from({ length: 9 }, (_, i) => `<u class="${i < 3 ? 'on' : ''}"></u>`).join('')}</div>`;
+const foot = (c) => (c.kind === 'city' ? rail() : dashes);
+const name = (c, small) => `<div class="name${small && c.name.length > 12 ? ` ${small}` : ''}">${c.name}</div>`;
+const info = (c, { small = false, right = '', under = '' } = {}) =>
+  `<div class="info"><div class="row"><div class="left"><span class="tag">${c.tag}</span>${name(c, small)}</div>${right}</div>${under}</div>`;
+
+const VARIANTS = [
+  { id:'VA', title:'A · 名字下面单独一行,两个按钮并排',
+    note:'名字独占一行,不会被挤小。两个按钮在名字下面靠右并排,比现在的按钮大一号。',
+    draw:(c) => info(c, { under:`<div class="bar"><button class="pill">Explore ›</button><button class="pill glass">${c.deck} ›</button></div>` }) },
+  { id:'VB', title:'B · 右边竖排两个大圆按钮,带字',
+    note:'短视频 app 的做法:右边一上一下两个大圆按钮,图标下面写字。最显眼,但占画面最多;城市卡右边的章节条要缩短一截。',
+    draw:(c) => `<div class="col"><button><i>${ICON.explore}</i>Explore</button><button class="glass"><i>${ICON[c.deck]}</i>${c.deck}</button></div>${info(c)}` },
+  { id:'VC', title:'C · 底部通栏,两个一样宽的大按钮',
+    note:'卡片最下面一整行分成两半,一半 Explore,一半 Homes / Communities。按钮最大、最好点;卡片底部会比现在高一截。',
+    draw:(c) => info(c, { under:`<div class="wide"><button class="pill">${ICON.explore.replace(/24"/g, '20"')}Explore</button><button class="pill glass">${ICON[c.deck].replace(/24"/g, '20"')}${c.deck}</button></div>` }) },
+  { id:'VD', title:'D · 右下角两个方块按钮,图标加字',
+    note:'两个方块并排在右下角,和名字同一行,卡片底部不变高。代价是名字的位置:长名字会被挤得很小(左边这张就是)。',
+    draw:(c) => info(c, { small:'xs', right:`<div class="tiles"><button>${ICON.explore}Explore</button><button class="glass">${ICON[c.deck]}${c.deck}</button></div>` }) },
+  { id:'V0', title:'现在', now:true,
+    note:'名字本身是 Explore 的入口,后面跟一个小白点;右下角只有 Homes / Communities。',
+    draw:(c) => `<div class="info"><span class="tag">${c.tag}</span><div class="row"><div class="left"><span class="namelink">${name(c, 's')}<span class="disc">${ICON.chev}</span></span></div><button class="pill">${c.deck} ›</button></div></div>` },
+];
+
+const out = document.getElementById('out');
+for (const v of VARIANTS) {
+  const el = document.createElement('section');
+  el.className = 'variant';
+  el.innerHTML = `<h2>${v.title}${v.now ? '<em>手机上现在的样子</em>' : ''}</h2><p>${v.note}</p><div class="pair">${CARDS.map((c) =>
+    `<div class="card ${v.id} ${c.kind}" style="background-image:url('${c.img}')"><div class="scrim"></div>${place(c)}${corner}${v.draw(c)}${foot(c)}</div>`).join('')}</div>`;
+  out.appendChild(el);
+}
+</script>
+</body>
+</html>
