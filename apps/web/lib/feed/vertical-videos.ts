@@ -27,8 +27,12 @@
  *                   (`cf_video_id` is NULL on every row, `cf_video_id_landscape`
  *                   is set), which is fine now that the card letterboxes
  *                   landscape media properly (`apps/mobile/lib/media/fit.ts`).
- *   COMMUNITY hero ← `generated_videos` with `scope = 'community_intent_bucket'`.
- *                   Neighbourhood footage on a neighbourhood card is correct.
+ *   COMMUNITY hero ← `tour_assemblies` with `status = 'ready'`, and nothing
+ *                   else (owner 2026-12-02). The older bucket videos
+ *                   (`generated_videos`) and AI tours (`ai_tour_videos`) used
+ *                   to play where a community had no ready assembly, so a
+ *                   withdrawn film was replaced by whatever older one was
+ *                   left — Apremont - Highcroft's August AI tour (phase530).
  *
  * `listing_intent_bucket` rows are deliberately NOT used as any card's hero.
  * They are legitimate content — the "Nearby" rail on web `/browse` — but they
@@ -59,14 +63,11 @@ type ListingVideoRow = {
   sort_order: number | null;
 };
 
-type GeneratedVideoRow = {
+/** A `tour_assemblies` row: a community's film plus the shot list it was cut from. */
+export type AssemblyRow = {
   community_id: string | null;
   cf_stream_uid: string | null;
   created_at: string;
-};
-
-/** A `tour_assemblies` row: a bucket video plus the shot list it was cut from. */
-export type AssemblyRow = GeneratedVideoRow & {
   id?: string;
   ordered_clips: unknown;
   /** Set when an agent's Spotlight was cut from it (phase440). */
@@ -84,11 +85,9 @@ export interface HeroVideoIndex {
    * community id → one entry per PLACE in that neighbourhood's film, for the
    * card's dashed progress bar.
    *
-   * Only ever populated from `tour_assemblies`, and only for the assembly whose
-   * uid actually WON above: it is the one source that records what the film is
-   * made of. A community playing an older `generated_videos` bucket video is
-   * absent here and the card draws a plain bar — the right answer, since we do
-   * not know that video's structure and must not invent one.
+   * Read from the assembly whose uid actually WON above. A community whose
+   * assembly has no usable shot list is absent here and the card draws a plain
+   * bar — we must not invent a structure for it.
    */
   segmentsByCommunity: Map<string, TourSegment[]>;
   /**
@@ -123,8 +122,7 @@ export type CommunityFilm = {
 /**
  * Hero video per listing and per community, from the two correct sources.
  *
- * Unfiltered by id: 10 listing_videos rows and 15 generated_videos rows exist in
- * total, so this is two small queries. Revisit when either table reaches a few
+ * Unfiltered by id: both tables are small. Revisit when either reaches a few
  * hundred rows.
  */
 export async function fetchVerticalVideos(
@@ -137,7 +135,7 @@ export async function fetchVerticalVideos(
    */
   supabase: TypedClient = createServiceClient(),
 ): Promise<HeroVideoIndex> {
-  const [listingRes, communityRes, assemblyRes, spotlightRes] = await Promise.all([
+  const [listingRes, assemblyRes, spotlightRes] = await Promise.all([
     supabase
       .from('listing_videos')
       .select('listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, sort_order')
@@ -147,15 +145,9 @@ export async function fetchVerticalVideos(
       // immediately (owner 2026-08-03 — the manual approve step was removed).
       // `status='ready'` (set by the worker / CF webhook) is the only gate.
       .order('sort_order', { ascending: true }),
-    supabase
-      .from('generated_videos')
-      .select('community_id, cf_stream_uid, created_at')
-      .eq('status', 'ready')
-      .eq('scope', 'community_intent_bucket')
-      .order('created_at', { ascending: false }),
     // Owner 2026-08-17: the assembled community tour (ffmpeg concat of the
-    // Selected Photos clips) IS the community's video — it takes priority over
-    // the older bucket videos when it's ready.
+    // Selected Photos clips) IS the community's video. Owner 2026-12-02: a
+    // ready one is the only video a community plays.
     supabase
       .from('tour_assemblies')
       .select('id, community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id, portrait')
@@ -189,19 +181,6 @@ export async function fetchVerticalVideos(
     }
   }
 
-  if (!communityRes.error) {
-    for (const row of (communityRes.data ?? []) as GeneratedVideoRow[]) {
-      if (!row.cf_stream_uid || !row.community_id) continue;
-      // Newest first from the query, so the first write per key wins.
-      if (!byCommunity.has(row.community_id)) {
-        byCommunity.set(row.community_id, row.cf_stream_uid);
-      }
-    }
-  }
-
-  // Assembled tour wins over bucket videos (owner 2026-08-17): the assembly IS
-  // the community's final video, so it overwrites the bucket values.
-  //
   // Percho's own cut wins over an agent's Spotlight however new the Spotlight
   // is (phase442): an agent's film is the community's film only where Percho
   // has none (owner's rule, phase426). Until phase442 the newest assembly won

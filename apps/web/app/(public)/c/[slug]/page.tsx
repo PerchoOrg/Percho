@@ -12,7 +12,6 @@
 
 import { resolveCommunityCoverWithCfIds } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
-import { fetchAiTourVideoByCommunity } from '@/lib/feed/ai-tour-videos';
 import { fetchBrowseCardsByCommunitySlug } from '@/lib/feed/browse-cards';
 import {
   fetchVerticalVideos,
@@ -137,14 +136,12 @@ export default async function CommunityPage({
   // so a re-cut reaches this page (see `fetchVerticalVideos`).
   const films = await getFilms();
   const filmUid = films.byCommunity.get(community.id);
-  const filmUrl = filmUid
-    ? streamManifestUrl(filmUid)
-    : ((await fetchAiTourVideoByCommunity()).get(community.id) ?? null);
+  const filmUrl = filmUid ? streamManifestUrl(filmUid) : null;
   const film = filmUrl
     ? {
         url: filmUrl,
         poster: filmUid ? streamPosterUrl(filmUid) : null,
-        credits: await fetchFilmPhotoCredits(community.id, filmUid),
+        credits: await fetchFilmPhotoCredits(filmUid),
       }
     : null;
 

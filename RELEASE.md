@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- A neighbourhood whose video has been taken down no longer shows an older video in its place — Apremont - Highcroft had gone back to one from August
 - Swiping past the last new video no longer brings the same city videos back every few cards: every video now comes round once before any is shown a second time, starting with the one you saw longest ago
 - A home's card has its Map button back in the top corner (in place of "More homes"), and the map now opens on that home's own address, marked with its price — tap the mark to open the home
 - A long address under a home's photos now wraps onto a second line instead of being cut off

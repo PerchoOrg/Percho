@@ -1,6 +1,8 @@
+import type { TypedClient } from '@/lib/supabase/server';
 import { describe, expect, it } from 'vitest';
 import {
   type AssemblyRow,
+  fetchVerticalVideos,
   listCommunityFilms,
   pickCommunityAssemblies,
   playingCuts,
@@ -83,5 +85,41 @@ describe('playingCuts', () => {
 
   it('plays nothing of a Spotlight its agent switched off', () => {
     expect(playingCuts([film('a', 'live', false)]).get('a')).toBeNull();
+  });
+});
+
+describe('fetchVerticalVideos', () => {
+  // A stand-in client: every query on a table resolves to that table's rows.
+  const clientWith = (tables: Record<string, unknown[]>) => {
+    const read: string[] = [];
+    const query = (table: string) => {
+      const q: Record<string, unknown> = {
+        // biome-ignore lint/suspicious/noThenProperty: a Supabase query is awaited, so its stand-in must be too.
+        then: (done: (r: { data: unknown[]; error: null }) => void) =>
+          done({ data: tables[table] ?? [], error: null }),
+      };
+      for (const step of ['select', 'eq', 'order', 'in']) q[step] = () => q;
+      return q;
+    };
+    const client = {
+      from: (table: string) => {
+        read.push(table);
+        return query(table);
+      },
+    } as unknown as TypedClient;
+    return { client, read };
+  };
+
+  it('plays a community only its ready assembly — no older video stands in', async () => {
+    const { client, read } = clientWith({
+      tour_assemblies: [{ ...row('a', 'film'), id: '1', ordered_clips: [] }],
+      // What a withdrawn community is left with (phase530): neither may play.
+      generated_videos: [{ community_id: 'b', cf_stream_uid: 'bucket', created_at: '2026-08-01' }],
+      ai_tour_videos: [{ community_id: 'b', storage_path: 'b/old.mp4', created_at: '2026-08-15' }],
+    });
+    const videos = await fetchVerticalVideos(client);
+    expect([...videos.byCommunity]).toEqual([['a', 'film']]);
+    expect(read).not.toContain('generated_videos');
+    expect(read).not.toContain('ai_tour_videos');
   });
 });
