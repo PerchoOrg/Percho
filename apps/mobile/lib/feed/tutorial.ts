@@ -17,7 +17,7 @@ export interface TutorialStep {
 }
 
 /**
- * @param deckLabel the button under Explore ("Communities"), when
+ * @param deckLabel the button over Explore ("Communities"), when
  * the card in front has one.
  */
 export function tutorialSteps(deckLabel?: string): TutorialStep[] {

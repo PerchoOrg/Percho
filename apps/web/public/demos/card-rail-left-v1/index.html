@@ -104,7 +104,12 @@ const rail = () => {
   return `<div class="rail"><div class="track"><b></b>${dots}</div>${words}</div>`;
 };
 const dashes = `<div class="dashes">${Array.from({ length: 14 }, (_, i) => `<u class="${i < 1 ? 'on' : ''}"></u>`).join('')}</div>`;
-const col = (where, deck) => `<div class="col ${where}"><div><i>${ICON.explore}</i>Explore</div>${deck ? `<div class="glass"><i>${ICON[deck]}</i>${deck}</div>` : ''}</div>`;
+const col = (where, deck) => {
+  const e = `<div><i>${ICON.explore}</i>Explore</div>`;
+  const d = deck ? `<div class="glass"><i>${ICON[deck]}</i>${deck}</div>` : '';
+  // On the phone now Explore is the upper one; from phase583 it is the lower.
+  return `<div class="col ${where}">${where === 'low' ? d + e : e + d}</div>`;
+};
 const info = (tag, name, short) => `<div class="info${short ? ' short' : ''}"><span class="tag">${tag}</span><div class="name">${name}</div></div>`;
 const card = (cls, img, inner) => `<div class="card ${cls}" style="background-image:url('${img}')"><div class="scrim"></div>${inner}</div>`;
 const fig = (cap, now, body) => `<figure><figcaption>${now ? `<em>${cap}</em>` : cap}</figcaption>${body}</figure>`;
@@ -118,8 +123,8 @@ const GROUPS = [
     note:'Explore 按钮下移到底部进度条上方,下面不再空着。左上角标签变成一行,距离在名字前面;一行放不下时截短的是名字(图上就是)。',
     draw:() => fig('手机上现在', true, card('', 'community.jpg', `${placeTwo('Bellmoore Park Entrance', '0 mi')}${corner}${col('high')}${info('COMMUNITY', 'Bellmoore Park')}${dashes}`))
       + fig('改后', false, card('', 'community.jpg', `${placeOne('Bellmoore Park Entrance', '0 mi')}${corner}${col('low')}${info('COMMUNITY', 'Bellmoore Park', true)}${dashes}`)) },
-  { title:'3 · 社区卡:有两个按钮时,从底部往上叠',
-    note:'有房子的社区多一个 Homes 按钮,在最底下;Explore 叠在它上面。名字在按钮左边停住,太长时自动缩小。',
+  { title:'3 · 社区卡:有两个按钮时,Explore 在下',
+    note:'Explore 始终在最底下,和只有一个按钮时位置一样;有房子的社区多一个 Homes 按钮,叠在它上面。城市卡的 Communities 同理。名字在按钮左边停住,太长时自动缩小。',
     draw:() => fig('手机上现在', true, card('', 'community.jpg', `${placeTwo('Bellmoore Park Entrance', '0 mi')}${corner}${col('high', 'Homes')}${info('COMMUNITY', 'Bellmoore Park')}${dashes}`))
       + fig('改后', false, card('', 'community.jpg', `${placeOne('Bellmoore Park Entrance', '0 mi')}${corner}${col('low', 'Homes')}${info('COMMUNITY', 'Bellmoore Park', true)}${dashes}`)) },
   { title:'4 · Explore 页的影片:标签同样改成一行',

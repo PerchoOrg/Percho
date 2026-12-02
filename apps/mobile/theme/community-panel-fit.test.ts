@@ -161,14 +161,14 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		expect(SRC).not.toContain("styles.ctaPill");
 		expect(SRC).toContain("styles.actions");
 		expect(SRC).toMatch(/>\s*Explore\s*<\/Text>/);
-		// Explore is the white one, and above the deck.
+		// Explore is the white one, and the lower of the two (phase583).
 		expect(SRC).toMatch(
 			/actionDiscWhite: \{ backgroundColor: "rgba\(255,255,255,0\.92\)" \}/,
 		);
 		const explore = SRC.lastIndexOf("arm(EXPLORE_TAP_TARGET)");
 		const deck = SRC.indexOf("arm(DECK_TAP_TARGET)");
-		expect(explore).toBeGreaterThan(SRC.indexOf("styles.actions"));
-		expect(deck).toBeGreaterThan(explore);
+		expect(deck).toBeGreaterThan(SRC.indexOf("styles.actions"));
+		expect(explore).toBeGreaterThan(deck);
 		// A card with nothing one level down draws no second button.
 		expect(SRC).toContain("{!!deck && (");
 		// And the feed answers the deck's tap.

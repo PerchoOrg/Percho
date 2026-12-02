@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:10 UTC — phase583: Explore is the lower of the card's two buttons
+
+**Objective**: Owner, off `/demos/card-rail-left-v1`: 「explore在下」.
+**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — in the column at the lower right the deck (`Homes` / `Communities`) is drawn first and Explore under it, so Explore stands on the progress bar on every card, with one button or two. `components/feed/FeedTutorial.tsx` — the Explore step points at the lowest button, the deck step at the one over it. The order test in `theme/community-panel-fit.test.ts` and the demo page follow.
+**Resolution**: On main. `pnpm typecheck` clean, mobile vitest 1171 pass. Not seen on a device. Still no worker restart, no city film re-cut, no OTA.
+**Next steps**: his word for the eight re-cuts and the OTA (phase581).
+
+
 ## 2026-12-02 23:55 UTC — phase582: demo — phase581's card, before and after; which films carry burned figures
 
 **Objective**: Owner, to my asking for his word on the re-cut and the OTA: 「给我demo看看 有多少community要重做？」.
