@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 03:30 UTC — phase522: community films in batch without a Claude editorial pass — `pnpm tour:batch`
+
+**Objective**: owner 2026-12-02, on why the 50-community expansion burnt so many tokens: 「用现有的管线调用不同的api就好了 最后我再审核」.
+**Token breakdown of phase520–521** (session transcripts, weighted at cache-read 0.1× / cache-write 1.25× / output 5×): the 56-agent Claude research workflow ≈ 15.5M input-equivalent (921 turns, 628 WebFetch + 399 WebSearch, ~150K a community; 32 of 103 agent runs failed on the session limit ≈ 11%); the main session ≈ 14M (277 turns carrying ~395K tokens of context each — FMLS selection, VOW screenshots, Gmail, 24 photos and contact sheets viewed for the editorial pass).
+**Actions**:
+- `initialVerdict` (shots.ts) now rejects what the editorial pass rejected by eye every batch: the tagger's `food` and `interior` (inside a business) categories and descriptions naming a dog or cat. Agent uploads exempt. Only `filter` calls it, so live films are untouched; the owner can promote any rejected photo. Test `editorial-verdict.test.ts`.
+- `run-community-tour.ts`: `tag` goes round until every photo is tried (no second invocation).
+- `scripts/admin/run-community-batch.ts` (`pnpm tour:batch <slug…>`): runs the existing pipeline per slug (default 3 in parallel), logs to `/tmp/tour-batch/<slug>.log`, prints one line per community; then `community:values/highway/safety/profile --apply` and a cover from the first shot when there is none. `--triage` stops after `tag` and counts the photos kept from the community's own places — the in-community footage answer the research workflow was used for, from Gemini grounding + Places instead of Claude agents.
+**Decisions**: no new research prompt — the pipeline's own grounded `research` step plus the own-place photo count answers "build or skip". The city check of the new-community checklist stays a review item: the batch prints nothing about it, so review each film's city on the card.
+**Next steps**: trial on `grand-cascades`; owner reviews; then the remaining batch.
+
 ## 2026-12-02 03:10 UTC — phase521: three pilot films of the 50-community batch — Waterside, Millcroft, The River Club
 
 **Objective**: owner 2026-12-02 「同意 先出几个看看」 — show a few finished films before the batch runs. Picked the three with the strongest in-community footage from the research workflow (56 agents, all done: 20 build, 25 build_with_risk, 5 skip — Hayden Brook, Shady Shores, Rose Creek, River Manor, Oakcrest).

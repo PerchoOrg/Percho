@@ -140,6 +140,17 @@ function clipsAllowedFor(bucket: string | null | undefined): number {
 const LISTING_SCOPES = new Set(['single_home', 'home_interior']);
 export const LISTING_PHOTO_DROP_REASON = 'listing photo — one home, not the community';
 
+/**
+ * What the editorial pass rejected by eye on every batch — food and drink
+ * close-ups, the inside of shops, gyms and cafés, dogs (phase511: 21 + 31 + 3;
+ * phase521: ~100 more) — now rejected by the tagger's own words, so a batch
+ * runs without anyone looking at contact sheets (owner 2026-12-02: run the
+ * pipeline, he reviews at the end). The owner can still promote any of them.
+ */
+const EDITORIAL_CATEGORIES = new Set(['food', 'interior']);
+const PET_WORDS = /\b(dog|dogs|puppy|puppies|cat|cats)\b/i;
+export const EDITORIAL_DROP_REASON = 'food, a business interior or a pet — nothing for a buyer';
+
 export function initialVerdict(p: {
   ai_tags?: Record<string, unknown> | null;
   width_px?: number | null;
@@ -154,6 +165,7 @@ export function initialVerdict(p: {
     tags?: string[];
     usable?: boolean;
     residential_scope?: string;
+    primary_category?: string;
   };
   if (isReligiousPhoto({ description: tags.description, tags: tags.tags })) {
     return { ok: false, reason: RELIGIOUS_PHOTO_DROP_REASON };
@@ -171,6 +183,13 @@ export function initialVerdict(p: {
   // `residential_scope` existed keep whatever verdict they already had.
   if (!agentOwn && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
     return { ok: false, reason: LISTING_PHOTO_DROP_REASON };
+  }
+  if (
+    !agentOwn &&
+    (EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
+      PET_WORDS.test(tags.description ?? ''))
+  ) {
+    return { ok: false, reason: EDITORIAL_DROP_REASON };
   }
   const enhanced = p.enhanced_status === 'approved' ? p.enhanced_meta : null;
   const w = enhanced?.width ?? p.width_px ?? 0;
