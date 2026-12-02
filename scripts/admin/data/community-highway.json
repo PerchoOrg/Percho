@@ -121,6 +121,11 @@
       "minutes": 10,
       "miles": 5.3
     },
+    "hillbrooke": {
+      "road": "GA-400",
+      "minutes": 9.8,
+      "miles": 4.9
+    },
     "hillshire-commons": {
       "road": "GA-400",
       "minutes": 15.1,

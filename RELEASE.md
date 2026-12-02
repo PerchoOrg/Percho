@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- New community video: Hillbrooke in Johns Creek, requested by an agent who lives there
 - A video an agent shoots for their Spotlight now plays in full (up to 20 seconds) instead of a three-second excerpt
 - Fixed the same photo of a nearby place sometimes playing twice in a row in a community video
 - Agents: when you send a buyer one of Percho's neighbourhood or city videos, the page they open now shows your card under the video — your photo, name, brokerage and a Contact button (after the next app update)

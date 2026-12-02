@@ -376,6 +376,21 @@
         "sfha": false
       }
     },
+    "hillbrooke": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 1.4
+      },
+      "fire": {
+        "name": "Johns Creek Fire Station 64",
+        "miles": 1.1
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "hillshire-commons": {
       "hospital": {
         "name": "Northside Hospital Forsyth",

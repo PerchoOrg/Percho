@@ -103,6 +103,12 @@
       "median": 386400,
       "taxYear": 2023
     },
+    "hillbrooke": {
+      "county": "Fulton",
+      "homes": 263,
+      "median": 456000,
+      "taxYear": 2023
+    },
     "hillshire-commons": {
       "county": "Forsyth",
       "homes": 15,
