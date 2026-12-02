@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type AssemblyRow, listCommunityFilms, pickCommunityAssemblies } from './vertical-videos';
+import {
+  type AssemblyRow,
+  listCommunityFilms,
+  pickCommunityAssemblies,
+  playingCuts,
+} from './vertical-videos';
 
 const row = (community: string, uid: string, agentFilm: string | null = null): AssemblyRow => ({
   community_id: community,
@@ -59,5 +64,24 @@ describe('listCommunityFilms', () => {
       new Map(),
     );
     expect(uids(films.get('b'))).toEqual(['only']);
+  });
+});
+
+describe('playingCuts', () => {
+  const film = (id: string, status: string, active = true) => ({
+    id,
+    active,
+    status,
+    assembly_id: `cut-${id}`,
+  });
+
+  it('plays a published Spotlight and holds one still waiting to be watched', () => {
+    const playing = playingCuts([film('a', 'live'), film('b', 'submitted')]);
+    expect(playing.get('a')).toBe('cut-a');
+    expect(playing.get('b')).toBeNull();
+  });
+
+  it('plays nothing of a Spotlight its agent switched off', () => {
+    expect(playingCuts([film('a', 'live', false)]).get('a')).toBeNull();
   });
 });

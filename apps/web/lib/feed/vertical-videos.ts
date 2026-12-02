@@ -166,7 +166,7 @@ export async function fetchVerticalVideos(
     // keeps a cut in each voice and switches between them (phase471).
     supabase
       .from('agent_films')
-      .select('id, active, assembly_id, live_at'),
+      .select('id, active, status, assembly_id, live_at'),
   ]);
 
   const byListing = new Map<string, string>();
@@ -210,9 +210,7 @@ export async function fetchVerticalVideos(
   const portraitCommunities = new Set<string>();
   const filmsByCommunity = new Map<string, CommunityFilm[]>();
   if (!assemblyRes.error) {
-    const playing = new Map(
-      (spotlightRes.data ?? []).map((f) => [f.id, f.active ? f.assembly_id : null] as const),
-    );
+    const playing = playingCuts(spotlightRes.data ?? []);
     const playable = ((assemblyRes.data ?? []) as AssemblyRow[]).filter(
       (r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id,
     );
@@ -290,6 +288,28 @@ export function pickCommunityAssemblies(
     });
   }
   return won;
+}
+
+/**
+ * The cut each Spotlight plays to buyers: the one it points at, once Percho
+ * has published it and while its agent has it switched on.
+ *
+ * `live` is the gate (phase556). Cuts are now made without anyone asking
+ * (`scripts/admin/run-spotlights.ts`), and a ready cut of a `submitted`
+ * Spotlight used to play the moment it rendered — the community's film, where
+ * Percho had none, before anyone had watched it (phase435, phase555).
+ */
+export function playingCuts(
+  spotlights: ReadonlyArray<{
+    id: string;
+    active: boolean;
+    status: string;
+    assembly_id: string | null;
+  }>,
+): Map<string, string | null> {
+  return new Map(
+    spotlights.map((f) => [f.id, f.active && f.status === 'live' ? f.assembly_id : null] as const),
+  );
 }
 
 /**
