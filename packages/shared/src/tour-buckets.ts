@@ -169,6 +169,34 @@ export function buildTourGroups(
   return { groups, keyByIndex };
 }
 
+/**
+ * How much of each group has played at `ratio` (0..1 of the film), by group
+ * key — the fill of the hero's segmented bar (phase578). By time, not by
+ * order: a class the film returns to later is part played until it has.
+ */
+export function tourGroupProgress(
+  segments: readonly TourSegment[],
+  keyByIndex: readonly string[],
+  ratio: number,
+): Record<string, number> {
+  const total: Record<string, number> = {};
+  const played: Record<string, number> = {};
+  let start = 0;
+  segments.forEach((seg, i) => {
+    const key = keyByIndex[i] ?? 'more';
+    const span = Math.max(0, seg.endFraction - start);
+    total[key] = (total[key] ?? 0) + span;
+    played[key] = (played[key] ?? 0) + Math.min(span, Math.max(0, ratio - start));
+    start = seg.endFraction;
+  });
+  const out: Record<string, number> = {};
+  for (const key of Object.keys(total)) {
+    const t = total[key] ?? 0;
+    out[key] = t > 0 ? (played[key] ?? 0) / t : 0;
+  }
+  return out;
+}
+
 /** One chapter of a city film on the card's progress bar. */
 export interface TourChapter {
   key: string;

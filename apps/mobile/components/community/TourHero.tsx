@@ -1,4 +1,8 @@
-import { type TourSegment, buildTourGroups } from "@percho/shared/tour-buckets";
+import {
+	type TourSegment,
+	buildTourGroups,
+	tourGroupProgress,
+} from "@percho/shared/tour-buckets";
 /**
  * TourHero — the community explore page's hero, built like the listing page's
  * `MediaCarousel` (owner, 2026-09-04: the community page's first section
@@ -18,6 +22,12 @@ import { type TourSegment, buildTourGroups } from "@percho/shared/tour-buckets";
  * number and it stays — it measures the neighbourhood, where an ordinal only
  * counted the chips.
  *
+ * Since phase578 the strip is not chips: it is the film as a bar in
+ * segments, one per group, each filling as its part plays, the names under
+ * it and no counts (owner's pick "B" off `/demos/explore-film-controls-v1`,
+ * after 「下面的标签太零散」 and 「底下的categories换一种样式」). A tap still
+ * seeks to the group's first place.
+ *
  * The strip hides itself when the film's structure is unknown (a legacy AI
  * video, or no tour at all) — no empty chrome.
  *
@@ -32,14 +42,19 @@ import { type TourSegment, buildTourGroups } from "@percho/shared/tour-buckets";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "expo-router";
 import { VideoView, useVideoPlayer } from "expo-video";
-import { type MutableRefObject, useEffect, useRef, useState } from "react";
+import {
+	type MutableRefObject,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import {
 	FlatList,
 	Image,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
 	Pressable,
-	ScrollView,
 	StyleSheet,
 	Text,
 	View,
@@ -49,7 +64,7 @@ import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
-import { explore, fonts, radii, redline } from "../../theme/tokens";
+import { explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import {
 	CORNER_DISC_STYLE,
@@ -145,8 +160,8 @@ function TourVideo({
 	width: number;
 	height: number;
 	segments: readonly TourSegment[];
-	/** Called on every tick; the parent's setState ignores repeats. */
-	onActiveChange: (index: number) => void;
+	/** Called on every tick with the place on screen and the film's 0..1 position. */
+	onActiveChange: (index: number, ratio: number) => void;
 	seekRef: MutableRefObject<((index: number) => void) | null>;
 	/** Another page is over this one: the film and its sound wait. */
 	suspended: boolean;
@@ -190,7 +205,7 @@ function TourVideo({
 			const start = index === 0 ? 0 : (segments[index - 1]?.endFraction ?? 0);
 			player.seekBy(Math.min(start, 0.999) * dur - player.currentTime);
 			hold.current = { index, until: Date.now() + SEEK_HOLD_MS };
-			onActiveChange(index);
+			onActiveChange(index, start);
 		};
 		return () => {
 			seekRef.current = null;
@@ -208,7 +223,7 @@ function TourVideo({
 				if (Date.now() < h.until && next !== h.index) return;
 				hold.current = null;
 			}
-			onActiveChange(next);
+			onActiveChange(next, currentTime / dur);
 		});
 		return () => sub.remove();
 	}, [player, segments, onActiveChange]);
@@ -247,6 +262,11 @@ export function TourHero(props: TourHeroProps) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const toggleSound = useSoundStore((s) => s.toggle);
 	const [activeIndex, setActiveIndex] = useState(0);
+	const [ratio, setRatio] = useState(0);
+	const onTick = useCallback((index: number, at: number) => {
+		setActiveIndex(index);
+		setRatio(at);
+	}, []);
 	const seekRef = useRef<((index: number) => void) | null>(null);
 	const pageFocused = useIsFocused();
 
@@ -275,14 +295,13 @@ export function TourHero(props: TourHeroProps) {
 		}
 	};
 
+	// The film as a bar in segments, one per group, each filling as its part
+	// plays, with the names under it (phase578, owner's pick "B" off
+	// `/demos/explore-film-controls-v1`). It was a scrolling row of pills.
+	const progress = tourGroupProgress(segments, keyByIndex, ratio);
 	const strip =
 		videoUrl && groups.length > 0 ? (
-			<ScrollView
-				horizontal
-				showsHorizontalScrollIndicator={false}
-				style={styles.jumpWrap}
-				contentContainerStyle={styles.jumpRow}
-			>
+			<View style={styles.jumpRow}>
 				{groups.map((g) => {
 					const active = g.key === activeKey;
 					return (
@@ -290,23 +309,29 @@ export function TourHero(props: TourHeroProps) {
 							key={g.key}
 							accessibilityRole="button"
 							accessibilityLabel={`Play the tour from ${g.label}`}
+							accessibilityState={{ selected: active }}
 							onPress={() => seekRef.current?.(g.firstSegmentIndex)}
-							style={[styles.chip, active && styles.chipActive]}
+							hitSlop={{ top: 10, bottom: 12 }}
+							style={styles.jumpCell}
 						>
+							<View style={styles.jumpTrack}>
+								<View
+									style={[
+										styles.jumpFill,
+										{ width: `${(progress[g.key] ?? 0) * 100}%` },
+									]}
+								/>
+							</View>
 							<Text
-								style={[styles.chipLabel, active && styles.chipLabelActive]}
+								style={[styles.jumpLabel, active && styles.jumpLabelActive]}
+								numberOfLines={1}
 							>
 								{g.label}
-								<Text
-									style={active ? styles.chipCountActive : styles.chipCount}
-								>
-									{`  ${g.count}`}
-								</Text>
 							</Text>
 						</Pressable>
 					);
 				})}
-			</ScrollView>
+			</View>
 		) : null;
 
 	return (
@@ -317,7 +342,7 @@ export function TourHero(props: TourHeroProps) {
 					width={width}
 					height={height}
 					segments={segments}
-					onActiveChange={setActiveIndex}
+					onActiveChange={onTick}
 					seekRef={seekRef}
 					// The film and its sound wait under the photos too.
 					suspended={!pageFocused || showingPhotos}
@@ -409,7 +434,7 @@ export function TourHero(props: TourHeroProps) {
 			{/* Over the strip's line: the place at the left, the switch at the
 			    right. Both stay put when the switch is thrown. */}
 			<View
-				style={[styles.foot, { bottom: strip ? 56 : 14 }]}
+				style={[styles.foot, { bottom: strip ? 50 : 14 }]}
 				pointerEvents="box-none"
 			>
 				{/* The card's two-line label: the place, its distance under it. */}
@@ -497,7 +522,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		justifyContent: "space-between",
 	},
-	/** The line over the chip strip (32 + 14 below it). */
+	/** The line over the segmented bar (its 38 with the 12 below it). */
 	foot: {
 		position: "absolute",
 		left: 12,
@@ -533,17 +558,19 @@ const styles = StyleSheet.create({
 	},
 	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
-	/** Video | Photos: the label's glass, the half in use in the chips' white. */
+	/**
+	 * Video | Photos: a square two-cell box on the label's glass, the half in
+	 * use in white (phase578, owner: 「photo video不要圆角button」).
+	 */
 	switch: {
 		flexDirection: "row",
-		height: 36,
-		padding: 2,
-		borderRadius: radii.pill,
+		height: 34,
+		borderRadius: 6,
+		overflow: "hidden",
 		backgroundColor: redline.photoPill,
 	},
 	switchCell: {
 		paddingHorizontal: 12,
-		borderRadius: radii.pill,
 		justifyContent: "center",
 	},
 	switchCellOn: { backgroundColor: explore.onMedia },
@@ -577,30 +604,31 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		fontFamily: fonts.ui,
 	},
-	jumpWrap: { position: "absolute", left: 0, right: 0, bottom: 0 },
-	jumpRow: { paddingHorizontal: 12, paddingBottom: 14, gap: 6 },
-	chip: {
-		height: 32,
-		paddingHorizontal: 11,
-		borderRadius: radii.pill,
-		backgroundColor: explore.jumpChip,
-		borderWidth: 1,
-		borderColor: explore.jumpChipBorder,
-		justifyContent: "center",
+	jumpRow: {
+		position: "absolute",
+		left: 12,
+		right: 12,
+		bottom: 12,
+		flexDirection: "row",
+		gap: 5,
 	},
-	chipActive: {
-		backgroundColor: explore.onMedia,
-		borderColor: explore.onMedia,
+	/** Sized to its name, so "Food & shops" is not cut to fit "More". */
+	jumpCell: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+	jumpTrack: {
+		height: 3,
+		borderRadius: 2,
+		backgroundColor: "rgba(255,255,255,0.3)",
+		overflow: "hidden",
 	},
-	chipLabel: {
-		color: explore.onMedia,
-		fontSize: 14,
-		fontWeight: "600",
+	jumpFill: { height: 3, backgroundColor: explore.onMedia },
+	jumpLabel: {
+		marginTop: 6,
+		color: explore.onMediaDim,
+		fontSize: 12.5,
+		fontWeight: "500",
 		fontFamily: fonts.ui,
 	},
-	chipLabelActive: { color: explore.ink },
-	chipCount: { color: explore.onMediaDim, fontWeight: "400" },
-	chipCountActive: { color: explore.muted, fontWeight: "400" },
+	jumpLabelActive: { color: explore.onMedia, fontWeight: "700" },
 	// The no-media hero: the initial, large and quiet, on the overlay ground.
 	// Legible as a deliberate mark rather than a failed image load.
 	initialWrap: { alignItems: "center", justifyContent: "center" },

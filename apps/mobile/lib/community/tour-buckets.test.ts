@@ -3,6 +3,7 @@ import {
 	bucketLabel,
 	buildTourChapters,
 	buildTourGroups,
+	tourGroupProgress,
 } from "@percho/shared/tour-buckets";
 import { describe, expect, it } from "vitest";
 
@@ -169,5 +170,32 @@ describe("buildTourGroups with classes", () => {
 
 	it("leaves the buckets alone unless asked", () => {
 		expect(buildTourGroups(film).groups).toHaveLength(9);
+	});
+});
+
+describe("tourGroupProgress", () => {
+	const film = [
+		seg("a", 0.2, "amenities"),
+		seg("b", 0.5, "dining"),
+		seg("c", 0.6, "schools"),
+		seg("d", 1, "shopping"),
+	];
+	const { keyByIndex } = buildTourGroups(film, { classes: true });
+
+	it("fills each group by the time of it that has played", () => {
+		const at = tourGroupProgress(film, keyByIndex, 0.55);
+		expect(at.community).toBe(1);
+		// Food & shops: 0.2–0.5 played, 0.6–1 still to come.
+		expect(at.food_shops).toBeCloseTo(0.3 / 0.7);
+		expect(at.schools).toBeCloseTo(0.5);
+	});
+
+	it("is empty at the start and full at the end", () => {
+		expect(tourGroupProgress(film, keyByIndex, 0).community).toBe(0);
+		expect(
+			Object.values(tourGroupProgress(film, keyByIndex, 1)).every(
+				(v) => Math.abs(v - 1) < 1e-9,
+			),
+		).toBe(true);
 	});
 });
