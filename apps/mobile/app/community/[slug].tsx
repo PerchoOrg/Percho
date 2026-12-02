@@ -76,6 +76,7 @@ import type {
 	CommunityReasonDTO,
 } from "../../lib/community/detail-dto";
 import { listedFilms, playingFilm } from "../../lib/community/films";
+import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
@@ -235,6 +236,7 @@ export default function CommunityWhyScreen() {
 	const videoUrl = film?.videoUrl ?? data.videoUrl;
 	const segments = film ? (film.tourSegments ?? []) : (data.tourSegments ?? []);
 	const filmBy = film?.by;
+	const photos = wallPhotos(data);
 	// A researched community gets the one-screen page (phase339); the rest keep
 	// the sections below, which need nothing but the row.
 	const profile = data.profile;
@@ -271,6 +273,18 @@ export default function CommunityWhyScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					showPlace
+					{...(photos.length > 0
+						? {
+								photos: {
+									count: photos.length,
+									onPress: () =>
+										router.push({
+											pathname: "/community/photos",
+											params: { slug: data.slug, name: data.name },
+										}),
+								},
+							}
+						: {})}
 					{...(filmBy
 						? {
 								agent: {

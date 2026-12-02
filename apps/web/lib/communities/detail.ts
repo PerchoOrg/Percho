@@ -41,6 +41,7 @@ import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
+import { type CommunityPhotoDTO, fetchCommunityPhotos } from '@/lib/communities/photos';
 import { type CommunityReviewsDTO, fetchCommunityReviews } from '@/lib/communities/reviews';
 import { fetchPoiCounts } from '@/lib/feed/community-pool';
 import { communityGlance } from '@/lib/feed/glance';
@@ -175,6 +176,11 @@ export interface CommunityDetailDTO {
    */
   photoCredits?: string[];
   /**
+   * The community's photos as stills (phase572): the film's own, then the
+   * chosen ones it left out — `lib/communities/photos.ts`. Absent when none.
+   */
+  photos?: CommunityPhotoDTO[];
+  /**
    * What the explore page says (`communities.profile`, phase339): the verdict
    * and the tiles. Absent for a community nobody has researched yet — the
    * phone then draws the page it always drew.
@@ -248,8 +254,9 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   const all = videos.filmsByCommunity.get(row.id) ?? [];
   const listed = all.length > 1 ? all : [];
   const videoUrl = uid ? streamManifestUrl(uid) : null;
-  const [photoCredits, credits] = await Promise.all([
+  const [photoCredits, photos, credits] = await Promise.all([
     fetchFilmPhotoCredits(uid),
+    fetchCommunityPhotos(row.id, uid),
     spotlightCredits(listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : []))),
   ]);
   const films = listed.map((f): CommunityFilmDTO => {
@@ -281,6 +288,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     ...(films.length > 0 ? { films } : {}),
     // A credit with no film on the page would credit nothing the buyer sees.
     ...(detail.videoUrl && photoCredits.length > 0 ? { photoCredits } : {}),
+    ...(photos.length > 0 ? { photos } : {}),
   };
 }
 

@@ -18,6 +18,8 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- A neighbourhood's page has a Photos button on its video: every photo of the place as a still, grouped by where it was taken with the distance, and a tap opens the whole photo — including photos the video does not use
+- A city's page now names the place its video is showing, like a neighbourhood's
 - A neighbourhood's page now names the place its video is showing and how far away it is, under the back button — the same label the card has
 - A neighbourhood whose video has been taken down no longer shows an older video in its place — Apremont - Highcroft had gone back to one from August
 - Swiping past the last new video no longer brings the same city videos back every few cards: every video now comes round once before any is shown a second time, starting with the one you saw longest ago

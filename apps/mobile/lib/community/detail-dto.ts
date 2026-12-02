@@ -46,6 +46,23 @@ export interface CommunityReviewsDTO {
 	}[];
 }
 
+/** One photo on the community's Photos wall (phase572). */
+export interface CommunityPhotoDTO {
+	id: string;
+	/** The whole photo. */
+	url: string;
+	/** A square crop for the grid. */
+	thumbUrl: string;
+	/** The place it shows; empty when unknown. */
+	name: string;
+	/** "1.4 mi"; "0 mi" for the community's own places. */
+	distance?: string;
+	/** The author to credit beside the photo. */
+	credit?: string;
+	width?: number;
+	height?: number;
+}
+
 /** One of a community's films, as its page lists it (phase515). */
 export interface CommunityFilmDTO {
 	videoUrl: string;
@@ -99,6 +116,11 @@ export interface CommunityDetailDTO {
 	reviews?: CommunityReviewsDTO;
 	/** Google authors of the film's photos, in film order. Absent when none. */
 	photoCredits?: string[];
+	/**
+	 * The community's photos as stills (phase572) — the film's own first, then
+	 * the chosen ones it left out. Absent when none, and on an older API.
+	 */
+	photos?: CommunityPhotoDTO[];
 	/**
 	 * What the explore page says (`communities.profile`, phase339). Absent for a
 	 * community nobody has researched — the screen then draws the page it

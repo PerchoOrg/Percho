@@ -295,6 +295,7 @@ export default function CityScreen() {
 					{...(data.posterUrl ? { heroUrl: data.posterUrl } : {})}
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={data.tourSegments ?? []}
+					showPlace
 					saved={saved}
 					hidden={hidden}
 					onBack={backOrFeed}
