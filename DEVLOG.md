@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:18 UTC — phase528: fifth production OTA
+
+**Objective**: owner: 「ota now」 after phase528.
+**Actions**: detached checkout of main `b2487ad7` in ws6, `ios.buildNumber` "25" (uncommitted), fingerprint `e762540b…` = store 1.1.2 (25); `npx -y eas-cli update --channel production --environment production --platform ios`. Group `c0c19c9d-ac5c-443f-96d2-29aeda73e609`.
+**Carries** (app changes since the fourth OTA `e8150613`): phase528 (county names/outlines off when zoomed far out) and phase523.3 (FMLS logo/date/notice on listing card + page; `fmls-review@percho.co` added to `HOME_TESTERS`) — the latter visible only to the two tester accounts.
+**Quota** (owner asked): Starter plan, 2 / 3,000 update MAU, 11 MiB / 100 GiB this period, no overage.
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 07:20 UTC — phase529: the plan plays one copy of each picture; same-picture rule keeps the folder
 
 **Objective**: owner, on cleaning up the size copies in the table: 「删除不能从根本上杜绝 如何才能在编排的时候确保没有重复？」. Great Sky's Community House stays (「不删」).
