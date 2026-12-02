@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 17:10 UTC — phase557: the super admin's button reads "Activate"
+
+**Objective**: owner: 「在app里加一个activate button」; asked which he meant, he chose "Publish renamed Activate, and it is the gate".
+**State found**: the gate landed minutes earlier in another session's phase556 (`playingCuts`: buyers get a Spotlight's cut only when it is `live` and active) — nothing to add there.
+**Actions**: `app/agent/[id].tsx` — phase555's button label "Publish" → "Activate" (its failure alert "Not activated"). Same route, same rule: super admin only, submitted with its film made → `live`. A live Spotlight's own Deactivate / Activate switch (phase451) is unchanged; the two never show together.
+**Verification**: mobile tsc 0. Not seen on a device; needs an OTA (the button has not shipped under either name).
+
 ## 2026-12-02 16:40 UTC — phase556: a submitted Spotlight is cut by itself; `live` is what buyers see
 
 **Objective**: owner and Vivian each submitted a Nottingham Gate Spotlight (16:19 / 16:21 UTC) and nothing started. Owner: 「为啥不自动开始跑？」 — offered (1) cut automatically, publish still by a person, or (2) straight to live; he chose 1.

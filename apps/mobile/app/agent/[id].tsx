@@ -122,13 +122,14 @@ export default function SpotlightScreen() {
 		if (userId) void reload(userId);
 	};
 
-	// The super admin's button on a Spotlight Percho has made (phase555).
+	// The super admin's button on a Spotlight Percho has made (phase555) —
+	// "Activate" (owner 2026-12-02); until it is pressed buyers do not see it.
 	const publish = async () => {
 		setBusy("publish");
 		const r = await publishFilm(id);
 		setBusy(null);
 		if (!r.ok) {
-			Alert.alert("Not published", problem(r));
+			Alert.alert("Not activated", problem(r));
 			return;
 		}
 		load();
@@ -363,7 +364,7 @@ export default function SpotlightScreen() {
 					{film.canPublish ? (
 						<PageButton
 							look="go"
-							label="Publish"
+							label="Activate"
 							onPress={() => void publish()}
 							busy={busy === "publish"}
 						/>
