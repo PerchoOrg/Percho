@@ -49,6 +49,7 @@ rotation, not on the way in.
 - Not on a shared home (`/watch/home`): that page names the listing brokerage, and a second agent's card beside an FMLS listing is a question for the licence, not for this change.
 - Any agent row qualifies — there is no approval state on `agents`; the page shows what the agent entered in the app.
 **Limits**: a buyer who HAS the app is taken into the deck by the universal link and sees no agent there — the card is for the buyer without the app, as in phase443. The app half needs an OTA; until then only a hand-written `?agent=` link shows it.
+**Production** (main `37a00460`, read over HTTP after the deploy): `/watch/c/northbrooke?agent=royxue812` and `/watch/city/suwanee-ga?agent=royxue812` carry the card and a `tel:` Contact with the place's own title; no `?agent=` or an unknown one → no card; `/watch/c/st-ives?agent=royxue812` still reads "a Neighborhood Spotlight by". Not looked at in a browser — no screenshot.
 **Verification**: typecheck 0 (web, mobile, shared); `lib/share` tests 21/21; lint clean on the touched files (the repo-wide lint was already failing on main — 18 web / 8 mobile errors, none in these files).
 
 ## 2026-12-02 17:20 UTC — phase556.1: the first two automatic Spotlights — Nottingham Gate, the owner's and Vivian's
