@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CommunityPhotoDTO } from "./detail-dto";
-import { wallPhotos } from "./photos";
+import { photoCaption, wallPhotos } from "./photos";
 
 const photo = (
 	id: string,
@@ -20,5 +20,13 @@ describe("wallPhotos", () => {
 		const ok = photo("a", "Pool", "0 mi");
 		const broken = { ...photo("b", "Pool"), thumbUrl: "" };
 		expect(wallPhotos({ photos: [ok, broken] })).toEqual([ok]);
+	});
+});
+
+describe("photoCaption", () => {
+	it("joins the place and its distance, and stands without either", () => {
+		expect(photoCaption(photo("a", "Pool", "0 mi"))).toBe("Pool · 0 mi");
+		expect(photoCaption(photo("a", "Pool"))).toBe("Pool");
+		expect(photoCaption(photo("a", ""))).toBe("");
 	});
 });

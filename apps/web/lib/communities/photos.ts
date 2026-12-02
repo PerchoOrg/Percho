@@ -29,6 +29,7 @@
  * URL in a public bucket, a place name, a distance and an author's name.
  */
 
+import { isLegalRejection } from '@/lib/cities/photo-verdict';
 import { clipLabel } from '@/lib/poi/tour-orchestrator/clip-label';
 import { initialVerdict, isNotOwnPlace, oneCopyPerPicture } from '@/lib/poi/tour-steps/shots';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -63,6 +64,7 @@ export interface GalleryPhotoRow {
   id: string;
   poi_id: string;
   status: string | null;
+  rejection_reason?: string | null;
   reviewed_by: string | null;
   source: string | null;
   storage_path: string | null;
@@ -110,6 +112,14 @@ export function filmClips(orderedClips: unknown): FilmClip[] {
 }
 
 function credit(row: GalleryPhotoRow): string | undefined {
+  // A Commons file under CC BY asks for the author and the licence beside it;
+  // the link to the file is in the page's credits (`cityFilmCredits`).
+  if (row.source === 'wikimedia_commons') {
+    const a = row.attribution as { author?: unknown; licence?: unknown } | null;
+    const author = typeof a?.author === 'string' && a.author.trim() ? a.author.trim() : '';
+    const licence = typeof a?.licence === 'string' ? a.licence.trim() : '';
+    return [author, licence].filter(Boolean).join(' · ') || undefined;
+  }
   if (row.source !== 'google_places' && row.source !== 'agent_upload') return undefined;
   const authors = (row.attribution as { authorAttributions?: unknown } | null)?.authorAttributions;
   const first = Array.isArray(authors) ? (authors[0] as { displayName?: unknown }) : null;
@@ -145,7 +155,14 @@ export function galleryPhotos(input: {
   orderedClips: unknown;
   links: readonly GalleryLink[];
   rows: readonly GalleryPhotoRow[];
+  /**
+   * Whether a photo the film uses may be shown as a still. A community goes
+   * by the photo's own status; a city's verdicts are its own (phase343), so
+   * it passes a rule that only minds a rejection that holds everywhere.
+   */
+  filmPhotoOk?: (row: GalleryPhotoRow) => boolean;
 }): CommunityPhotoDTO[] {
+  const filmPhotoOk = input.filmPhotoOk ?? ((r: GalleryPhotoRow) => r.status !== 'rejected');
   const rowById = new Map(input.rows.map((r) => [r.id, r]));
   const linkByPoi = new Map(input.links.map((l) => [l.poi_id, l]));
   const toDto = (row: GalleryPhotoRow, name: string, distance: string): CommunityPhotoDTO => {
@@ -170,7 +187,7 @@ export function galleryPhotos(input: {
   const film: Array<{ row: GalleryPhotoRow; clip: FilmClip }> = [];
   for (const clip of filmClips(input.orderedClips)) {
     const row = rowById.get(clip.photoId);
-    if (row?.storage_path && row.status !== 'rejected') film.push({ row, clip });
+    if (row?.storage_path && filmPhotoOk(row)) film.push({ row, clip });
   }
   const inFilm = new Set(film.map((f) => f.row.id));
   const filmHashes = new Set(film.map((f) => f.row.content_hash).filter(Boolean));
@@ -218,7 +235,7 @@ export function galleryPhotos(input: {
 }
 
 const ROW_COLUMNS =
-  'id, poi_id, status, reviewed_by, source, storage_path, content_hash, attribution, width_px, height_px, bytes, tagged_at, ai_tags, ai_score, enhanced_status, enhanced_meta';
+  'id, poi_id, status, rejection_reason, reviewed_by, source, storage_path, content_hash, attribution, width_px, height_px, bytes, tagged_at, ai_tags, ai_score, enhanced_status, enhanced_meta';
 
 /** `.in()` lists are chunked: PostgREST sits behind an 8 KB header limit. */
 const CHUNK = 50;
@@ -297,6 +314,47 @@ export async function fetchCommunityPhotos(
     });
   } catch (err) {
     console.warn('[community] photos unavailable', err);
+    return [];
+  }
+}
+
+/**
+ * A CITY film's photos as stills, in film order (phase574) — the film's own
+ * and nothing else: a city's `approved` is "in the cut" too, and its plan
+ * clears any hand approval it does not use (`city-plan.ts`). A shot the script
+ * left unnamed takes its place's name. Never throws.
+ */
+export async function fetchCityFilmPhotos(orderedClips: unknown): Promise<CommunityPhotoDTO[]> {
+  try {
+    const sb = createServiceClient();
+    const ids = filmClips(orderedClips).map((c) => c.photoId);
+    const rows: GalleryPhotoRow[] = [];
+    for (let i = 0; i < ids.length; i += CHUNK) {
+      const { data } = await sb
+        .from('poi_photos')
+        .select(ROW_COLUMNS)
+        .in('id', ids.slice(i, i + CHUNK));
+      rows.push(...((data ?? []) as GalleryPhotoRow[]));
+    }
+    const poiIds = [...new Set(rows.map((r) => r.poi_id))];
+    const links: GalleryLink[] = [];
+    for (let i = 0; i < poiIds.length; i += CHUNK) {
+      const { data } = await sb
+        .from('pois')
+        .select('id, display_name')
+        .in('id', poiIds.slice(i, i + CHUNK));
+      for (const p of data ?? []) {
+        links.push({ poi_id: p.id, intent_bucket: null, distance_m: null, name: p.display_name });
+      }
+    }
+    return galleryPhotos({
+      orderedClips,
+      links,
+      rows,
+      filmPhotoOk: (r) => !(r.status === 'rejected' && isLegalRejection(r.rejection_reason)),
+    });
+  } catch (err) {
+    console.warn('[city] photos unavailable', err);
     return [];
   }
 }

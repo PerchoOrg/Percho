@@ -133,6 +133,21 @@ export interface CityDetailDTO extends CityFundamentals {
     /** The city's own name for its `signature` chapter. */
     bucketLabel?: string;
   }>;
+  /**
+   * The film's photos as stills, in film order (phase574) — the other half of
+   * the hero's Video / Photos switch. The community page's shape
+   * (`apps/web/lib/communities/photos.ts`). Absent when there are none.
+   */
+  photos?: Array<{
+    id: string;
+    url: string;
+    thumbUrl: string;
+    name: string;
+    distance?: string;
+    credit?: string;
+    width?: number;
+    height?: number;
+  }>;
   credits: CityFilmCredits;
   /**
    * Natural-hazard exposure, never crime (see the header): the FEMA rating

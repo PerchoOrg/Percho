@@ -70,6 +70,7 @@ import {
 	parts,
 } from "../../components/community/ExploreParts";
 import { HoldingCost } from "../../components/community/ExploreSheets";
+import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { TourHero } from "../../components/community/TourHero";
@@ -88,6 +89,7 @@ import {
 	schoolsByLevel,
 } from "../../lib/city/page";
 import { linkGroups } from "../../lib/community/explore";
+import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { openLink } from "../../lib/open-link";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
@@ -163,6 +165,8 @@ export default function CityScreen() {
 	const [data, setData] = useState<CityDetailDTO | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [sheet, setSheet] = useState<SheetKey | null>(null);
+	// The still open full screen, by its place in the page's photos (phase574).
+	const [viewing, setViewing] = useState<number | null>(null);
 	// The signed-in person's own review of the city, in any status — as on the
 	// community page, so the field can say "waiting to be read".
 	const uid = useAuthStore((st) => st.session?.user.id);
@@ -278,6 +282,7 @@ export default function CityScreen() {
 	const allSchools = data.allSchools ?? [];
 	const typical = typicalShare(allSchools);
 	const typicalGrade = typical === null ? null : schoolGrade(typical);
+	const photos = wallPhotos(data);
 
 	return (
 		<View style={styles.root}>
@@ -296,6 +301,8 @@ export default function CityScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={data.tourSegments ?? []}
 					showPlace
+					photos={photos}
+					onOpenPhoto={setViewing}
 					saved={saved}
 					hidden={hidden}
 					onBack={backOrFeed}
@@ -841,6 +848,13 @@ export default function CityScreen() {
 					)}
 				</ScrollView>
 			</BottomSheet>
+			{viewing !== null && (
+				<PhotoViewer
+					photos={photos}
+					initialIndex={viewing}
+					onClose={() => setViewing(null)}
+				/>
+			)}
 		</View>
 	);
 }

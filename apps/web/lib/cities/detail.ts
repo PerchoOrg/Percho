@@ -22,6 +22,7 @@
  */
 
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
+import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import {
@@ -234,6 +235,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   let video: { videoUrl: string; posterUrl: string } | undefined;
   let segments: CityDetailDTO['tourSegments'] = [];
   let credits: CityFilmCredits = { google: [], commons: [] };
+  let stills: CityDetailDTO['photos'] = [];
   try {
     const service = createUncachedServiceClient();
     const { data: assembly } = await service
@@ -267,6 +269,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
           .in('id', ids);
         credits = cityFilmCredits((photos ?? []) as PhotoRow[], ids);
       }
+      stills = await fetchCityFilmPhotos(row.ordered_clips);
     }
   } catch (err) {
     // The page is worth showing without its film; a credit line must not take it down.
@@ -296,6 +299,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     ...(city.geo_unit_id ? { geoUnitId: city.geo_unit_id } : {}),
     ...(video ?? {}),
     tourSegments: segments,
+    ...(stills && stills.length > 0 ? { photos: stills } : {}),
     ...shared,
     education: {
       ...shared.education,

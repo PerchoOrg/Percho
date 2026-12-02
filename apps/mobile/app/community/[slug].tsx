@@ -64,6 +64,7 @@ import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
 import { NearbyChart } from "../../components/community/NearbyChart";
+import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { StatBand } from "../../components/community/StatBand";
@@ -129,6 +130,8 @@ export default function CommunityWhyScreen() {
 	// The film the buyer picked from the page's VIDEOS row (phase515); null
 	// until they pick, and the page plays the feed card's.
 	const [pickedFilm, setPickedFilm] = useState<string | null>(null);
+	// The still open full screen, by its place in the page's photos (phase574).
+	const [viewing, setViewing] = useState<number | null>(null);
 
 	// The listing hero's height rule (reference §3.1): clamp(340, 46vh, 460).
 	const heroH = Math.min(Math.max(340, screenH * 0.46), 460);
@@ -274,6 +277,7 @@ export default function CommunityWhyScreen() {
 					segments={segments}
 					showPlace
 					photos={photos}
+					onOpenPhoto={setViewing}
 					{...(filmBy
 						? {
 								agent: {
@@ -440,6 +444,13 @@ export default function CommunityWhyScreen() {
 					/>
 				</View>
 			</ScrollView>
+			{viewing !== null && (
+				<PhotoViewer
+					photos={photos}
+					initialIndex={viewing}
+					onClose={() => setViewing(null)}
+				/>
+			)}
 		</View>
 	);
 }

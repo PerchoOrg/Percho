@@ -104,4 +104,18 @@ describe('galleryPhotos', () => {
     ]);
     expect(out.map((p) => p.id).slice(2)).toEqual(['own', 'far']);
   });
+
+  it("credits a Commons file with its author and licence, and takes a city's rule for film photos", () => {
+    const commons = row({
+      id: 'f1',
+      status: 'rejected',
+      rejection_reason: 'a community said no',
+      source: 'wikimedia_commons',
+      attribution: { author: 'Jane Doe', licence: 'CC BY-SA 4.0' },
+    });
+    const input = { orderedClips: clips, links, rows: [commons] };
+    expect(galleryPhotos(input)).toEqual([]);
+    const out = galleryPhotos({ ...input, filmPhotoOk: () => true });
+    expect(out.map((p) => [p.id, p.credit])).toEqual([['f1', 'Jane Doe · CC BY-SA 4.0']]);
+  });
 });
