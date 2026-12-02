@@ -54,6 +54,7 @@ import { PhotoViewer } from "../../components/listing/explore/PhotoViewer";
 import { RoiBlock } from "../../components/listing/explore/RoiBlock";
 import { SchoolsBlock } from "../../components/listing/explore/SchoolsBlock";
 import { TourRequestSheet } from "../../components/listing/explore/TourRequestSheet";
+import { useHomesOn } from "../../hooks/use-test-homes";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
 import {
@@ -79,7 +80,7 @@ import {
 import { useRates } from "../../lib/listing/rates";
 import { buildRoomGroups } from "../../lib/listing/rooms";
 import { useListingSummaries } from "../../lib/listing/summaries";
-import { LISTINGS_IN_APP, TEST_HOMES } from "../../lib/listings-in-app";
+import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { useAuthStore } from "../../state/auth";
 import { useEventQueue } from "../../state/event-queue";
@@ -109,9 +110,12 @@ function cityGeoUnitId(city: string, state: string): string {
  * the feed instead of opening one.
  */
 export default function ListingRoute() {
-	// A development bundle's test homes (phase404.4) have a page to open.
-	if (!LISTINGS_IN_APP && !TEST_HOMES) return <Redirect href="/feed" />;
-	return <ListingExploreScreen />;
+	// The home tester's homes (phase523.2) have a page to open — once the
+	// session is read; until then, nothing rather than a redirect away.
+	const homesOn = useHomesOn();
+	if (LISTINGS_IN_APP || homesOn) return <ListingExploreScreen />;
+	if (homesOn === undefined) return null;
+	return <Redirect href="/feed" />;
 }
 
 function ListingExploreScreen() {
