@@ -166,6 +166,7 @@ import {
 	ROOM_ABOVE,
 	ROOM_BELOW,
 	feedPage,
+	homesPage,
 } from "../../theme/feed-page";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -551,9 +552,18 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	 * paid for.
 	 */
 	const [contentHeight, setContentHeight] = useState(0);
+	// A neighbourhood's homes, every one shown as its photos: the card takes
+	// the figures row's height (`homesPage`).
+	const homesDeck =
+		focus?.kind === "community" &&
+		deck.length > 0 &&
+		deck.every((c) => c.kind === "listing" && (c.photos?.length ?? 0) > 1);
 	const page = useMemo(
-		() => feedPage(width, contentHeight),
-		[width, contentHeight],
+		() =>
+			homesDeck
+				? homesPage(width, contentHeight)
+				: feedPage(width, contentHeight),
+		[width, contentHeight, homesDeck],
 	);
 	const cardWidth = page.cardWidth;
 
@@ -1529,6 +1539,12 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							});
 						}
 					: undefined;
+		// "More homes ›" — only while there is another home after this one.
+		const next = card ? deck[deck.indexOf(card) + 1] : undefined;
+		const moreHomes =
+			photoHome && focus && next?.kind === "listing"
+				? () => pager.current?.page(1)
+				: undefined;
 		const homeTitle =
 			photoHome && titled
 				? {
@@ -1546,11 +1562,18 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				facts={page.rows === "both"}
 				header={
 					focus
-						? { ...placeHeader(focus, pool), onBack: backOrFeed }
+						? {
+								...placeHeader(focus, pool),
+								onBack: backOrFeed,
+								...(moreHomes ? { onNext: moreHomes } : {}),
+							}
 						: homeTitle
 				}
-				// A home's map is behind its title's "more".
-				onOpenMap={homeTitle ? undefined : openMap}
+				// A home's map is behind its title's "more" on the feed; on its
+				// neighbourhood's page the corner says there are more homes
+				// instead (owner, 2026-12-02: 「home card右上角不要显示map了 可以
+				// 给一个hint右滑看更多的homes」).
+				onOpenMap={homeTitle || photoHome ? undefined : openMap}
 				onOpenCell={
 					explore !== null
 						? (cell) => {

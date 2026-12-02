@@ -49,6 +49,7 @@ export function HomeCard({
 }) {
 	const head = (
 		<View style={styles.head}>
+			<View style={styles.mark} />
 			<Text style={styles.title}>{title}</Text>
 			{onPress && <Text style={styles.chevron}>›</Text>}
 		</View>
@@ -109,7 +110,7 @@ export function RowsCard({
 			{open && (
 				<BottomSheet visible detent="large" onClose={() => setOpen(false)}>
 					<ScrollView contentContainerStyle={styles.sheet}>
-						<Text style={styles.title}>{title}</Text>
+						<Text style={styles.sheetTitle}>{title}</Text>
 						<Rows rows={rows} />
 					</ScrollView>
 				</BottomSheet>
@@ -387,25 +388,37 @@ export function Chips({ items }: { items: readonly string[] }) {
 }
 
 const styles = StyleSheet.create({
+	/**
+	 * White on the page's grey (phase546; owner: 「explore页面里板块不明显 每个板块
+	 * 的title和内容也不分明」) — white cards with a hairline on a white page were
+	 * one sheet. The head is ruled off from what it heads, with the app's green
+	 * beside its name.
+	 */
 	card: {
 		marginHorizontal: 12,
-		marginTop: 10,
+		marginTop: 12,
 		paddingHorizontal: 16,
-		paddingTop: 14,
 		paddingBottom: 15,
 		borderRadius: radii.tile + 4,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
 		backgroundColor: colors.surface,
 	},
-	pressed: { backgroundColor: colors.surface2 },
+	pressed: { opacity: 0.7 },
 	head: {
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
-		marginBottom: 8,
+		gap: 9,
+		minHeight: 50,
+		marginBottom: 10,
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: colors.border,
 	},
-	title: { ...textStyles.sectionHead, color: colors.ink },
+	mark: {
+		width: 4,
+		height: 18,
+		borderRadius: 2,
+		backgroundColor: colors.accent,
+	},
+	title: { ...textStyles.sectionHead, flex: 1, color: colors.ink },
 	chevron: { fontSize: 22, lineHeight: 22, color: colors.ink3 },
 	row: {
 		flexDirection: "row",
@@ -417,6 +430,7 @@ const styles = StyleSheet.create({
 	rowValue: {
 		...textStyles.footnote,
 		fontSize: 16,
+		fontWeight: "500",
 		flex: 1,
 		color: colors.ink,
 	},
@@ -441,6 +455,7 @@ const styles = StyleSheet.create({
 	},
 	note: { ...textStyles.note, fontSize: 13, color: colors.ink2, marginTop: 9 },
 	sheet: { paddingHorizontal: 20, paddingBottom: 40, gap: 6 },
+	sheetTitle: { ...textStyles.sectionHead, color: colors.ink },
 	floor: {
 		minHeight: 42,
 		flexDirection: "row",
@@ -487,11 +502,16 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 11,
 		borderRadius: 14,
 		justifyContent: "center",
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
+		borderWidth: 1,
+		borderColor: colors.accent,
 		backgroundColor: colors.surface,
 	},
-	chipText: { ...textStyles.note, fontSize: 13, color: colors.ink },
+	chipText: {
+		...textStyles.note,
+		fontSize: 13,
+		fontWeight: "600",
+		color: colors.accent,
+	},
 	event: {
 		flexDirection: "row",
 		alignItems: "center",

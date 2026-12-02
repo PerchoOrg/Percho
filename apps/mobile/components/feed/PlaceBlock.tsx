@@ -175,6 +175,12 @@ interface PlaceBlockProps {
 				 * its card.
 				 */
 				onMore?: (() => void) | undefined;
+				/**
+				 * A neighbourhood's homes (phase546): "More homes ›" where Map
+				 * sits, while there is another home to turn to. It says the
+				 * cards go on, and a tap turns the page.
+				 */
+				onNext?: (() => void) | undefined;
 		  }
 		| undefined;
 	/** Open the Explore page on a figure's part. Absent → figures are text. */
@@ -262,6 +268,25 @@ export function PlaceBlock({
 							room={rowWidth - mapRoom}
 						/>
 					</View>
+				)}
+
+				{header?.onNext !== undefined && (
+					<Pressable
+						onPress={header.onNext}
+						accessibilityRole="button"
+						accessibilityLabel="Next home"
+						hitSlop={{
+							top: MAP_SLOP + TOUCH_SLOP,
+							bottom: MAP_SLOP + TOUCH_SLOP,
+							left: MAP_SLOP,
+							right: EDGE * k,
+						}}
+						style={({ pressed }) => pressed && styles.dim}
+					>
+						<Text style={styles.next} numberOfLines={1}>
+							More homes ›
+						</Text>
+					</Pressable>
 				)}
 
 				{header?.onMore !== undefined && (
@@ -478,6 +503,13 @@ function sheet(k: number) {
 			backgroundColor: feedHeader.backFill,
 		},
 		backPressed: { backgroundColor: feedHeader.backPressed },
+		/** "More homes ›": the Map label's size and green, with no pill around it. */
+		next: {
+			fontFamily: fonts.ui,
+			fontSize: MAP_LABEL_SIZE * k,
+			fontWeight: "600",
+			color: feedHeader.accent,
+		},
 		/** "More": the back disc's twin at the other end, three dots across. */
 		moreDisc: { flexDirection: "row", gap: MORE_GAP * k },
 		moreDot: {

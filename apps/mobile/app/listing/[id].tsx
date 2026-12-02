@@ -663,7 +663,8 @@ function ListingExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: explore.bg },
+	/** Grey under white cards, so each card is its own (phase546). */
+	screen: { flex: 1, backgroundColor: colors.surface2 },
 	center: {
 		flex: 1,
 		alignItems: "center",
@@ -693,7 +694,12 @@ const styles = StyleSheet.create({
 		color: explore.ink,
 		fontFamily: fonts.ui,
 	},
-	head: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 6 },
+	head: {
+		paddingHorizontal: 18,
+		paddingTop: 16,
+		paddingBottom: 16,
+		backgroundColor: colors.surface,
+	},
 	priceRow: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -704,7 +710,8 @@ const styles = StyleSheet.create({
 		fontSize: 32,
 		fontWeight: "700",
 		letterSpacing: -1.1,
-		color: explore.ink,
+		// The app's green, as the figures over a feed card are (phase546).
+		color: colors.accent,
 		fontFamily: fonts.ui,
 		fontVariant: ["tabular-nums"],
 	},
@@ -729,7 +736,7 @@ const styles = StyleSheet.create({
 		marginTop: 3,
 		fontFamily: fonts.ui,
 	},
-	fit: { paddingHorizontal: 12, paddingTop: 10 },
+	fit: { paddingHorizontal: 12, paddingTop: 12 },
 	costNote: {
 		...textStyles.note,
 		fontSize: 13,

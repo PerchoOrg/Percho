@@ -144,3 +144,26 @@ export function feedPage(width: number, contentHeight: number): FeedPage {
 		rows: "none",
 	};
 }
+
+/**
+ * A neighbourhood's homes (phase546): every card on the page is a home shown
+ * as its photos, which carries its own price and figures, so the figures row
+ * is not drawn and the card takes its height. Owner on the phone, of the
+ * empty row over a home card: 「title 和下面的卡片有空白 如何填补」.
+ *
+ * Only for a page whose cards are ALL such homes — one box for every card is
+ * what the stack is built on, and a film in a taller box would lose its
+ * sides. A screen too short for the figures row had none to give.
+ */
+export function homesPage(width: number, contentHeight: number): FeedPage {
+	const page = feedPage(width, contentHeight);
+	if (page.rows !== "both") return page;
+	return {
+		...page,
+		rows: "place",
+		cardHeight:
+			page.cardHeight +
+			blockHeight(width, "both") -
+			blockHeight(width, "place"),
+	};
+}

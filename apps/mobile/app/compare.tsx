@@ -36,6 +36,7 @@ import {
 	CompareBlock,
 } from "../components/compare/CompareSection";
 import { TakeCard } from "../components/compare/TakeCard";
+import { useHomesOn } from "../hooks/use-test-homes";
 import { listingDetailUrl } from "../lib/api/base";
 import {
 	COMPARE_MAX,
@@ -61,8 +62,11 @@ type State =
  * lands on the feed.
  */
 export default function CompareRoute() {
-	if (!LISTINGS_IN_APP) return <Redirect href="/feed" />;
-	return <CompareScreen />;
+	// A home tester's Saved shows homes, so its compare has homes to open on.
+	const homesOn = useHomesOn();
+	if (LISTINGS_IN_APP || homesOn) return <CompareScreen />;
+	if (homesOn === undefined) return null;
+	return <Redirect href="/feed" />;
 }
 
 function CompareScreen() {
