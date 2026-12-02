@@ -403,8 +403,16 @@ function summarise(step: Step, result: unknown): string {
   const r = (result ?? {}) as Record<string, unknown>;
   if (r.error) return `FAILED ${String(r.message ?? r.error)}`;
   switch (step) {
-    case 'research':
-      return r.started ? 'done' : 'reused previous result';
+    case 'research': {
+      const fell = r.fellBack as { to: 'memory' | 'map'; why: string } | undefined;
+      if (!r.started) return 'reused previous result';
+      if (!fell) return 'done';
+      return `done\n  WARNING the web search gave no places (${fell.why}) — ${
+        fell.to === 'memory'
+          ? "they come from the model's memory, checked against the map"
+          : 'the film gets nearby map places only'
+      }`;
+    }
     case 'resolve':
       return `${r.resolved} resolved, ${r.dropped} dropped`;
     case 'photos':

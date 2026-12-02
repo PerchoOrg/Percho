@@ -3,13 +3,103 @@
  *
  * Runs INLINE on Vercel: plain HTTP to Gemini, no local CLI. ~5-10s total,
  * comfortably under the platform function timeout.
+ *
+ * (That was the two-agent version. The one grounded call it became takes
+ * 100-330 s — see `researchWithFallback`.)
  */
+import { request } from 'node:https';
 import { buildCityResearchPrompt, buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+/**
+ * How long the grounded call may take. `fetch` gave it 300 s — undici's limit
+ * on waiting for response headers, which a non-streaming call only sends when
+ * it is finished — and the owner's Nottingham Gate Spotlight lost its research
+ * twice to it: replayed, Gemini answered at 300.3 s and 332 s (12k tokens of
+ * search results read, 14k of thinking, for a 1.5k answer). phase561.
+ * On Vercel the function itself ends at 300 s, so the search gives way sooner
+ * and leaves time for the fallback.
+ */
+const GROUNDED_TIMEOUT_MS = process.env.VERCEL ? 240_000 : 600_000;
+const MEMORY_TIMEOUT_MS = 50_000;
+
+export type ResearchMode = 'grounded' | 'from_memory';
+export interface ResearchAttempt {
+  ok: boolean;
+  text: string;
+  error?: string;
+  usage?: { input_tokens?: number; output_tokens?: number };
+}
+
+/**
+ * The grounded search, and when it fails or names no place, the same question
+ * answered from the model's memory. PURE but for `call`.
+ *
+ * The second answer takes ~23 s (thinking capped, no search) and may name a
+ * place that has closed; `resolve` looks every name up on Google Maps and
+ * drops what is not there. Before this a failed search was reported as "done"
+ * and the film was cut from `fillSurroundings` alone — 21 map places, none
+ * chosen for the community.
+ */
+export async function researchWithFallback(
+  call: (mode: ResearchMode) => Promise<ResearchAttempt>,
+): Promise<
+  ResearchAttempt & {
+    mode: ResearchMode;
+    parsed: ReturnType<typeof parseResearchJson>;
+    grounded_error?: string;
+  }
+> {
+  const named = (a: ResearchAttempt) => {
+    const parsed = a.ok ? parseResearchJson(a.text) : null;
+    return parsed?.pois?.length ? parsed : null;
+  };
+  const grounded = await call('grounded');
+  const groundedParsed = named(grounded);
+  if (groundedParsed) return { ...grounded, mode: 'grounded', parsed: groundedParsed };
+  const groundedError = grounded.error ?? 'the answer named no place';
+
+  const memory = await call('from_memory');
+  const memoryParsed = named(memory);
+  return {
+    ...memory,
+    ok: memoryParsed !== null,
+    error: memoryParsed ? undefined : (memory.error ?? 'the answer named no place'),
+    mode: 'from_memory',
+    parsed: memoryParsed,
+    grounded_error: groundedError,
+  };
+}
+
+/** POST JSON over node:https — no limit but the one given. */
+function postJson(
+  url: string,
+  headers: Record<string, string>,
+  body: string,
+  timeoutMs: number,
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const req = request(url, { method: 'POST', headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c: Buffer) => chunks.push(c));
+      res.on('end', () =>
+        resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString('utf8') }),
+      );
+      res.on('error', reject);
+    });
+    const timer = setTimeout(
+      () => req.destroy(new Error(`no answer after ${Math.round(timeoutMs / 1000)} s`)),
+      timeoutMs,
+    );
+    req.on('error', reject);
+    req.on('close', () => clearTimeout(timer));
+    req.end(body);
+  });
+}
 
 async function geminiResearch(opts: {
   prompt: string;
@@ -77,40 +167,50 @@ async function geminiResearch(opts: {
   const results: Record<string, unknown> = {};
   const agentsDone: string[] = [];
   for (const { name, temperature } of AGENTS) {
-    let ok = false;
-    let text = '';
-    let error: string | undefined;
-    let usage: { input_tokens?: number; output_tokens?: number } | undefined;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature, maxOutputTokens: 8000 },
-        }),
-      });
-      if (!res.ok) {
-        error = `Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 400)}`;
-      } else {
-        const data = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: { text?: string }[] } }>;
-          usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-        };
-        text = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ?? '';
-        if (!text) error = 'Gemini returned no text content';
-        else {
-          ok = true;
-          usage = {
-            input_tokens: data.usageMetadata?.promptTokenCount ?? 0,
-            output_tokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+    const call = async (mode: ResearchMode): Promise<ResearchAttempt> => {
+      try {
+        const res = await postJson(
+          url,
+          { 'x-goog-api-key': key, 'content-type': 'application/json' },
+          JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            ...(mode === 'grounded' ? { tools: [{ google_search: {} }] } : {}),
+            generationConfig: {
+              temperature,
+              maxOutputTokens: 8000,
+              ...(mode === 'from_memory' ? { thinkingConfig: { thinkingBudget: 2048 } } : {}),
+            },
+          }),
+          mode === 'grounded' ? GROUNDED_TIMEOUT_MS : MEMORY_TIMEOUT_MS,
+        );
+        if (res.status < 200 || res.status >= 300) {
+          return {
+            ok: false,
+            text: '',
+            error: `Gemini HTTP ${res.status}: ${res.text.slice(0, 400)}`,
           };
         }
+        const data = JSON.parse(res.text) as {
+          candidates?: Array<{ content?: { parts?: { text?: string; thought?: boolean }[] } }>;
+          usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+        };
+        const answer =
+          data.candidates?.[0]?.content?.parts?.find((p) => p.text && !p.thought)?.text ?? '';
+        if (!answer) return { ok: false, text: '', error: 'Gemini returned no text content' };
+        return {
+          ok: true,
+          text: answer,
+          usage: {
+            input_tokens: data.usageMetadata?.promptTokenCount ?? 0,
+            output_tokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+          },
+        };
+      } catch (err) {
+        return { ok: false, text: '', error: (err as Error).message.slice(0, 500) };
       }
-    } catch (err) {
-      error = (err as Error).message.slice(0, 500);
-    }
+    };
+    const attempt = await researchWithFallback(call);
+    const { ok, text, error, usage } = attempt;
     agentsDone.push(name);
     await patchProgress({
       research_progress: {
@@ -124,9 +224,12 @@ async function geminiResearch(opts: {
     results[name] = {
       ok,
       raw: ok ? text.slice(0, 20_000) : null,
-      parsed: ok ? parseResearchJson(text) : null,
+      parsed: attempt.parsed,
       error: error ?? null,
       usage: usage ?? null,
+      // How the places were found, and why the search was not used (phase561).
+      mode: attempt.mode,
+      grounded_error: attempt.grounded_error ?? null,
     };
   }
   return {
@@ -153,7 +256,14 @@ function parseResearchJson(raw: string): { narrative_angle?: string; pois?: unkn
 export async function runResearch(
   sb: TourDb,
   run: RunRow,
-): Promise<{ ok: boolean; started: boolean; error?: string; communitySite?: string | null }> {
+): Promise<{
+  ok: boolean;
+  started: boolean;
+  error?: string;
+  communitySite?: string | null;
+  /** Set when the grounded search did not supply the places (phase561). */
+  fellBack?: { to: 'memory' | 'map'; why: string };
+}> {
   // Reuse a previous result — agents cost money. But only a SUCCESSFUL one: a
   // failed attempt still writes agent_research (with the error on it), and the
   // old check saw that field and refused to retry, so a transient 404 or
@@ -261,5 +371,24 @@ export async function runResearch(
     }
   }
 
-  return { ok: true, started: true, communitySite: site ?? null };
+  // Said out loud: the step goes on either way (`resolve` fills from the map),
+  // and "done" over a failed search is how a film was cut from map places
+  // alone with nobody the wiser.
+  const agent = (
+    parsed as Record<
+      string,
+      { ok?: boolean; mode?: string; error?: string | null; grounded_error?: string | null }
+    >
+  ).gemini_a;
+  const fellBack = !agent?.ok
+    ? { to: 'map' as const, why: agent?.error ?? 'research failed' }
+    : agent.mode === 'from_memory'
+      ? { to: 'memory' as const, why: agent.grounded_error ?? 'search failed' }
+      : undefined;
+  return {
+    ok: true,
+    started: true,
+    communitySite: site ?? null,
+    ...(fellBack ? { fellBack } : {}),
+  };
 }
