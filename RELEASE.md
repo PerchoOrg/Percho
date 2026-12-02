@@ -21,6 +21,7 @@ on its own, with a button to see more in the app.
 - Signing up as an agent now ends on your You page, with your card and the New Spotlight button — it no longer opens the Spotlight screen by itself
 - The New Spotlight screen no longer shows your latest photos behind the camera button
 - Homes for sale now show in the app for everyone, in the four neighbourhoods that have them: Hillbrooke (three homes, new today), Harvest Park, Grand Cascades and Rivermoore Park
+- The small photo next to each neighbourhood — under "You may also like", in search, in your saved list and when comparing — now shows that neighbourhood itself (its lake, clubhouse, pool or green) instead of a near-identical tree-lined street; 38 neighbourhoods have a new one
 - New community video: Hillbrooke in Johns Creek, requested by an agent who lives there
 - A video an agent shoots for their Spotlight now plays in full (up to 20 seconds) instead of a three-second excerpt
 - Fixed the same photo of a nearby place sometimes playing twice in a row in a community video
