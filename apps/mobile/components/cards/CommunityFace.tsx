@@ -1147,7 +1147,7 @@ const PIN_TAIL = PIN_SIZE * 0.44;
 /** White, on the place pill's dark glass. */
 const PIN_INK = redline.onPhoto;
 
-function PinIcon() {
+export function PinIcon() {
 	return (
 		<View style={styles.pinBox}>
 			<View style={styles.pinTail} />

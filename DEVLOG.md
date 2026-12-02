@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:25 UTC — phase570: the Explore page's film names its place and distance
+
+**Objective**: Owner: buyers who get an agent's share link mostly end up on the Explore page, and the place and distance the feed card shows over the film are not there; he also wants a way to see all of a community's photos, including ones not in the film.
+**Actions**: `apps/mobile/components/community/TourHero.tsx` — `showPlace`: under the back button, the feed card's two-line label (pin, place name, distance under it) for the segment now playing, from the `tourSegments` the hero already follows for its chips. `app/community/[slug].tsx` passes it. `CommunityFace.tsx`: `PinIcon` exported, nothing else.
+**Decisions**: Under the back button, not beside it: the four discs leave ~125 pt on that line. Community page only — the city page shares the hero and was not asked for. The label is drawn in the hero rather than lifted out of `CommunityFace`, whose source `community-panel-fit.test.ts` reads. Share links still open the deck with the card on top (phase337); not changed.
+**Issues**: The photo page is NOT built. Read on production for Vickery and Medlock Bridge: approved photos are 28 and 27, the films use 28 and 31 — every approved photo of a place is already in its film (Medlock Bridge has 2 that are not). What is outside the film is `pending` (33 / 69, never reviewed) or `rejected` (55 / 70) Google Places photos. So "all the photos" as the data stands is the film's own stills, or it means showing unreviewed ones.
+**Resolution**: Label on main. `pnpm typecheck` clean, 1165 mobile tests pass; `biome` reports 9 errors on main before and after, none in the two files edited here (`CommunityFace.tsx`'s is its import order, already there). Not seen on a device.
+**Next steps**: Owner's ruling on what the photo page holds. No OTA sent — store users get the label only with one.
+
 ## 2026-12-02 19:15 UTC — phase567.1: the nineteenth production OTA
 
 **Objective**: Owner: 「ota」, after asking why Medlock Bridge never comes up in the feed and choosing "every film once round before any repeats" over ending the deck — phase567 (already on main from another session) to store build 25.

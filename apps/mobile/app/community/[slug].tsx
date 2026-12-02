@@ -270,6 +270,7 @@ export default function CommunityWhyScreen() {
 					{...(data.heroUrl ? { heroUrl: data.heroUrl } : {})}
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
+					showPlace
 					{...(filmBy
 						? {
 								agent: {
