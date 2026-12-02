@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:12 UTC — phase531: sixth production OTA
+
+**Objective**: owner: 「推ota」 after phase531.
+**Actions**: ws6, detached main `0f4d9c67`, `ios.buildNumber` "25" uncommitted, fingerprint `e762540b…` (store 1.1.2 build 25); `npx -y eas-cli update --channel production --environment production --platform ios`. Group `d36b3b57-123f-47b4-bfe4-cee43143df53`.
+**Carries**: only phase531 (live-place count marks on the zoomed-out map) — no other app change since the fifth OTA `b2487ad7`.
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 08:05 UTC — phase530: seven films with nothing from the community withdrawn; owner shoots them himself
 
 **Objective**: owner, on the phase530 scan: 「撤 没有社区镜头的全部撤掉 然后给我一个名单我明天去手动拍摄」.
