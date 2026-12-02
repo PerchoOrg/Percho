@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- **percho.co/app** now takes anyone straight to Percho in the App Store — an address that can be said aloud or printed, for when searching the store by name does not find it
 - The music on a home's photo card now stops when you leave the app, instead of playing on over the home screen
 - The place markers on the zoomed-out map now stay until the neighbourhood dots appear, and tapping one zooms straight in to it
 - The 30 newest neighbourhood cards now show what homes there are actually listed for, instead of an estimate or the city's average; five of them also go by cleaner names (Martin's Landing, Sterling on the Lake, IveyBrooke, Hillshire, Reunion)
