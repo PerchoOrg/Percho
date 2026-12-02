@@ -6,6 +6,7 @@ import {
   LANDING_TAGLINE,
 } from '@/lib/copy/landing';
 import { BUYER_HOME } from '@/lib/listings/listings-on-web';
+import { APP_STORE_URL } from '@/lib/share/app-links';
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -86,6 +87,12 @@ export default async function HomePage() {
               Sign In
             </Link>
           </div>
+          <a
+            href={APP_STORE_URL}
+            className="mt-6 text-[12px] font-medium uppercase tracking-[0.22em] text-white underline decoration-white/50 underline-offset-[6px] drop-shadow-[0_1px_12px_rgba(0,0,0,0.4)] transition hover:decoration-white"
+          >
+            Get the iPhone app
+          </a>
         </div>
       </section>
 
