@@ -364,7 +364,9 @@ export function HomePhotoFace({
 						{card.priceLabel || abbreviateAddress(card.address)}
 					</Text>
 					{!!card.priceLabel && (
-						<Text style={styles.address} numberOfLines={1}>
+						// Whole, on as many lines as it takes (owner, 2026-12-02:
+						// 「地址如果太长要分行显示 不能省略」).
+						<Text style={styles.address}>
 							{[abbreviateAddress(card.address), card.locality]
 								.filter(Boolean)
 								.join(", ")}

@@ -642,11 +642,22 @@ export default function SearchTab() {
 	// `?focus=<unitId>` — the You tab's familiarity rows, the Saved tab's area
 	// rows and the §5.5 deep link all land here. Handled once per distinct
 	// value: the pool refreshing must not re-fly a map the buyer has panned.
-	const { focus, focusLat, focusLng, focusKind } = useLocalSearchParams<{
+	const {
+		focus,
+		focusLat,
+		focusLng,
+		focusKind,
+		focusId,
+		focusName,
+		focusPrice,
+	} = useLocalSearchParams<{
 		focus?: string;
 		focusLat?: string;
 		focusLng?: string;
 		focusKind?: string;
+		focusId?: string;
+		focusName?: string;
+		focusPrice?: string;
 	}>();
 	/**
 	 * The native map's own ready signal, and the gate BOTH deep-link effects
@@ -1106,6 +1117,29 @@ export default function SearchTab() {
 									) : null,
 								)
 							: null}
+						{/* The home a card's Map button came from, at its own address.
+						    The viewport feed carries no homes while listings are off,
+						    and without this the nearest mark was the home's community
+						    (owner, 2026-12-02: 「要精准定位到这个房子的地址而不是小区的」). */}
+						{focusKind === "home" &&
+						focusId &&
+						Number.isFinite(Number(focusLat)) &&
+						Number.isFinite(Number(focusLng)) &&
+						!shown?.listings.some((l) => l.id === focusId) ? (
+							<HomePin
+								key={`focus-${focusId}`}
+								coordinate={{
+									latitude: Number(focusLat),
+									longitude: Number(focusLng),
+								}}
+								price={compactPrice(
+									focusPrice ? Number(focusPrice) : undefined,
+								)}
+								name={focusName ?? "Home"}
+								active
+								onPress={() => navigateTo(`/listing/${focusId}`)}
+							/>
+						) : null}
 						{searching || homesBand
 							? shown?.listings.map((l) =>
 									l.lat !== undefined && l.lng !== undefined ? (

@@ -1517,6 +1517,17 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 								focusLat: String(mapPoint.lat),
 								focusLng: String(mapPoint.lng),
 								focusKind: mapPoint.kind,
+								// A home is not among the map's marks while listings
+								// are off, so the map is told which one to mark.
+								...(card?.kind === "listing"
+									? {
+											focusId: card.id,
+											focusName: card.address,
+											...(card.price !== undefined
+												? { focusPrice: String(card.price) }
+												: {}),
+										}
+									: {}),
 							},
 						});
 					}
@@ -1529,12 +1540,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							});
 						}
 					: undefined;
-		// "More homes ›" — only while there is another home after this one.
-		const next = card ? deck[deck.indexOf(card) + 1] : undefined;
-		const moreHomes =
-			photoHome && focus && next?.kind === "listing"
-				? () => pager.current?.page(1)
-				: undefined;
 		const homeTitle =
 			photoHome && titled
 				? {
@@ -1556,18 +1561,14 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				facts={page.rows === "both"}
 				header={
 					focus
-						? {
-								...placeHeader(focus, pool),
-								onBack: backOrFeed,
-								...(moreHomes ? { onNext: moreHomes } : {}),
-							}
+						? { ...placeHeader(focus, pool), onBack: backOrFeed }
 						: homeTitle
 				}
 				// A home's map is behind its title's "more" on the feed; on its
-				// neighbourhood's page the corner says there are more homes
-				// instead (owner, 2026-12-02: 「home card右上角不要显示map了 可以
-				// 给一个hint右滑看更多的homes」).
-				onOpenMap={homeTitle || photoHome ? undefined : openMap}
+				// neighbourhood's page the corner is Map again, on the home's own
+				// address ("More homes ›" stood there for a day — owner,
+				// 2026-12-02: 「more homes 有点不协调 还是显示map」).
+				onOpenMap={homeTitle ? undefined : openMap}
 				onOpenCell={
 					explore !== null
 						? (cell) => {
