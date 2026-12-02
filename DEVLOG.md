@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:50 UTC — phase572.1: the twentieth production OTA
+
+**Objective**: Owner: 「ota」, after phase570 and phase572 — the place label on the Explore film (community and city) and the community Photos wall, to store build 25.
+**Actions**: ws6, detached main `963afdb8`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `dbd35e00-d0b7-4546-9642-c2ae06717cf9`, iOS update `01a23850-6688-762e-8d6e-9106fc24f601`.
+**Decisions**: From main: the only app change since the nineteenth OTA (`84eb8e54`) is these two phases' eight files (`git diff --stat 84eb8e54 963afdb8 -- apps/mobile packages`).
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. The wall's data is live: production `/api/mobile/community/vickery` returns 35 photos, a thumbnail and a whole photo both load. Undo: `eas update:rollback --channel production`.
+**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released. Open from phase572: his word on listing-gallery photos as stills.
+
 ## 2026-12-02 19:40 UTC — phase572: a community's Photos wall; the place label on the city page
 
 **Objective**: Owner, on phase570's two open points: 「做这个」 for the Photos entry (all approved photos, each with its place and distance, tap for the whole photo) and 「做city」 for the place label.
