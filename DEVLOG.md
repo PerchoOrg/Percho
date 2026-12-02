@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:05 UTC — phase566.1: the eighteenth production OTA
+
+**Objective**: Owner: 「ota」 — phase566 (a home's first photos fetched before its deck opens) to store build 25.
+**Actions**: Detached checkout of main `42088a0c`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `e317e4f6-4158-437c-85f2-015799b10a29`.
+**Decisions**: From main: the only app change since the seventeenth OTA (`585ed2b1`) is phase566's three files.
+**Issues**: None.
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released.
+
 ## 2026-12-02 18:51 UTC — phase566: a home's first photos are fetched before its deck opens
 
 **Objective**: Owner on the phone: 「打开homes button 自动开始滚动 但是第二张照片会有短暂空白 做preloading」. A community card's Homes pill opens its homes; the first home's strip starts drifting at once and its second photo was a grey box for a moment.
