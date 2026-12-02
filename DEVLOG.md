@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 06:40 UTC — phase523.2: the Rivermoore Park home in the store app, owner's account only; OTA
+
+**Objective**: owner: 「你们直接推到正式版里 只对我一个人的账户显示」.
+**Actions**:
+- `hooks/use-test-homes.ts`: `useHomesOn()` — true only when the signed-in user is `HOME_TESTER` (`ebd08ce2…`), `undefined` until the auth store is hydrated; read from `state/auth.ts`, so signing in/out takes effect without a restart. Homes are fetched only then, in ANY bundle; outside a dev bundle only homes with a `communityId` (real ones) are kept — the sandbox stand-ins stay dev-only (`TEST_HOMES`).
+- `app/community/[slug].tsx`: "Homes ›" (`PlaceDeckLink`) on `LISTINGS_IN_APP || homesOn` instead of `TEST_HOMES` — no extra request for anyone else. `app/listing/[id].tsx`: the page opens for the tester, renders nothing while the session loads, redirects everyone else as before. `LISTINGS_IN_APP` stays false; every other listing surface (Search, Saved, map, ranked homes) is unchanged.
+- OTA from main `e8150613` (app changes since phase519's OTA: only phase523.1 and .2): detached worktree, `buildNumber` 25 (uncommitted), fingerprint `e762540b…` = build 25; `npx -y eas-cli update --channel production` → group `4602f61f-2d79-4e26-87bc-d5062ec88996`, iOS update `01a2356e-c783-727d-a139-e1638c09d9e5`.
+**Verification**: mobile typecheck 0, vitest 1128, biome clean on the touched files; `/api/mobile/listing/9e177ed8…` returns the home with brokerage and `fmlsUpdatedAt`. Not seen on a phone.
+**Risks**: a dormant feature unlocked for one account sits in a store binary's JS (App Review 2.3.1) — owner's call; and the app is still not a Vendor System, so this must stay one account until the FMLS amendment. The app's listing page has not been checked for the FMLS logo / Rule 13 disclosures the web carries — needed before anyone else sees it.
+**Undo**: `npx -y eas-cli update:rollback --channel production`.
+
 ## 2026-12-02 06:25 UTC — phase523.1: the Rivermoore Park home on the owner's phone only
 
 **Objective**: owner: 「把这个房子接入社区」, then, told the app is not a Vendor System under the FMLS agreement yet: 「你加进去让我看下效果 只给我一个人的账号看做测试」.
