@@ -37,6 +37,28 @@ describe('initialVerdict — the editorial rejects', () => {
     ).toEqual({ ok: true });
   });
 
+  it('drops logos and event flyers, keeps signs that merely show one', () => {
+    for (const description of [
+      'Logo for Tutu School, a dance studio for children.',
+      "A digital flyer or announcement for a 'Letters to Santa' event.",
+      'A poster for the summer concert series.',
+    ]) {
+      expect(initialVerdict(photo({ primary_category: 'signage', description }))).toEqual({
+        ok: false,
+        reason: EDITORIAL_DROP_REASON,
+      });
+    }
+    for (const description of [
+      'A welcoming sign at Harvest Farm with the park logo in the center.',
+      'Bus stop shelter with a movie poster advertisement.',
+      'Stone entrance sign for Little Mulberry Park.',
+    ]) {
+      expect(initialVerdict(photo({ primary_category: 'signage', description }))).toEqual({
+        ok: true,
+      });
+    }
+  });
+
   it("leaves an agent's own upload alone", () => {
     expect(initialVerdict(photo({ primary_category: 'interior' }, 'agent_upload'))).toEqual({
       ok: true,

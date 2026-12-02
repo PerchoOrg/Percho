@@ -149,13 +149,24 @@ export const LISTING_PHOTO_DROP_REASON = 'listing photo — one home, not the co
  */
 const EDITORIAL_CATEGORIES = new Set(['food', 'interior']);
 const PET_WORDS = /\b(dog|dogs|puppy|puppies|cat|cats)\b/i;
-export const EDITORIAL_DROP_REASON = 'food, a business interior or a pet — nothing for a buyer';
+/**
+ * A logo or an event flyer from a site's news page — the tagger files both as
+ * `signage`, next to the entrance monuments it should keep. Judged on how the
+ * description STARTS ("Logo for Tutu School", "A digital flyer for 'Letters to
+ * Santa'"), so "a welcome sign with the park logo" and "a bus shelter with a
+ * movie poster" stay (phase527: Halcyon and Millwater re-plans).
+ */
+const GRAPHIC_START =
+  /^(an? |the )?(digital |printed |promotional |event )?(flyer|logo|poster|announcement|advertisement|graphic|illustration)\b/i;
+export const EDITORIAL_DROP_REASON =
+  'food, a business interior, a pet, a logo or a flyer — nothing for a buyer';
 
 /** PURE. Shared by the filter and the shot list, so the two cannot disagree. */
 export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
   return (
     EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
-    PET_WORDS.test(tags.description ?? '')
+    PET_WORDS.test(tags.description ?? '') ||
+    GRAPHIC_START.test((tags.description ?? '').trim())
   );
 }
 
