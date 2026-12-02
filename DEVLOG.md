@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 06:25 UTC — phase523.1: the Rivermoore Park home on the owner's phone only
+
+**Objective**: owner: 「把这个房子接入社区」, then, told the app is not a Vendor System under the FMLS agreement yet: 「你加进去让我看下效果 只给我一个人的账号看做测试」.
+**Already true**: on the web the home is under Rivermoore Park (`/c/rivermoore-park` → "Live here →"); the mobile feed API returns it with `communityId: 'rivermoore-park'`.
+**Actions**:
+- `lib/feed/test-homes.ts` `withTestHomes`: a neighbourhood with homes of its own gets those, unchanged; any other gets the sandbox rows (no `communityId`) re-addressed as before, and never another neighbourhood's real home. Test added.
+- `hooks/use-test-homes.ts`: no request unless the signed-in user is `ebd08ce2…` (the owner's account) — on top of `TEST_HOMES`, which is `__DEV__` + `EXPO_PUBLIC_TEST_HOMES=1`, so no TestFlight/App Store bundle can show it. Signed out or another account: nothing, not cached, so signing in later finds the homes.
+**Verification**: mobile typecheck 0, vitest 1128, biome clean on the three files.
+**Decisions**: client gate, not a server one: the data is already public on percho.co (the Vendor System); what the owner asked to limit is the app showing it. The ranked-homes path (`RANKED_HOMES`) is untouched — it stays off with `LISTINGS_IN_APP = false`.
+**Next steps**: the FMLS amendment adding the iOS app as a Vendor System before any build shows homes to anyone else.
+
 ## 2026-12-02 05:55 UTC — phase523: first live FMLS home — 914 Meadow Club Court (Rivermoore Park), filmed with no AI
 
 **Objective**: owner asked for an active listing in a filmed Suwanee community for the home card, picked Rivermoore Park's 914 Meadow Club Court (MLS #7866306, $1.1M, KW Realty Atlanta Partners), and asked for the usual home-tour template, no narration, tagged and arranged, Seedance on the first photo. I stopped before running: `tag` is Gemini, the plan builds on its tags and gives the hero to Seedance, and DepthFlow uses a depth model — signed FMLS licence §3.7 (no AI on Licensed Data) and §3.4 (no third parties); FMLS approved only pan and zoom over unmodified photos (2026-10-08). Owner: 「按合规开始」.
