@@ -22,7 +22,17 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-02 17:50 UTC — phase559: an agent's video plays whole; a Places photo fetched twice plays once
+## 2026-12-02 17:40 UTC — phase559.1: both Nottingham Gate Spotlights re-cut; fourteenth production OTA
+
+**Objective**: owner, told what phase559 changed and asked about Vivian's film: 「按照你建议的做 上线视频 然后ota」.
+**Re-cuts** (by hand — both Spotlights were already `live`, activated by him, and `pnpm spotlights --film` only takes `submitted` ones): render workers restarted onto phase559 first (`launchctl kickstart -k` ×9, queues empty; two `processing` enhancement rows are August leftovers). `pnpm tour nottingham-gate --run <run> --agent-film <id> --steps research,resolve,photos,tag,plan,generate,assemble` for each.
+- Owner's `b07a0c17`: assembly `35a5d01b`, Stream `2589d607…`, 27 shots. His video runs 8.9 s (was 3). Halcyon's two shots are now two pictures (`6a8ec155` at night, `6952148b` the patio); the refetched copy `93b54069` is out. Seen on frames sampled every 2 s.
+- Vivian's `41f24691`: assembly `058941db`, Stream `cc1da340…`, 27 shots; her video runs 4.8 s of its 5.8. Shot list read, frames not looked at.
+- The worker repointed both Spotlights; `GET /api/mobile/community/nottingham-gate` serves the new cut and lists two films. A live Spotlight's re-cut plays without a second look (phase556's "not covered").
+**Noticed, not changed**: the owner's cut gained Webb Bridge Middle School, one shot of which is a view through a window with paper snowflakes — weak; research on his run took 302 s both times (the first stored "fetch failed").
+**OTA**: ws6, detached main `cf938aea`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; mobile tsc 0; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `5a3cf430-a64c-4ecf-93cf-27116c647211`, iOS update `01a237d8-06c4-7930-a7fb-4f39a33c9a70`. **Carries** (`git diff 9e204a45 cf938aea -- apps/mobile packages`): phase558's app half only — a link an agent shares names them. Nothing of phase556/559 is in the app. Not published to the 1.1.3 runtime. Not seen on a device. **Undo**: `eas update:rollback --channel production`. ws6 reset and released.
+
+## 2026-12-02 17:30 UTC — phase559: an agent's video plays whole; a Places photo fetched twice plays once
 
 **Objective**: owner, after watching his Nottingham Gate Spotlight: 「我建的那个里面有重复的照片 还有 如果是用户拍的视频尽量完整保留 除非是像素或者抖动的原因需要截取」.
 **Findings** (frames sampled every 2 s from Stream `b3bb048a…`; the film is 72 s):
