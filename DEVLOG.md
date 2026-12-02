@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:08 UTC — phase527: the other batch films checked — size copies, a flyer and logos out
+
+**Objective**: owner, after phase525 (Twin Lakes): 「查一下别的」.
+**Scan** (latest ready Percho film of each of the 57 communities, agent films excluded): two films played one picture twice through WordPress size copies — Millwater Crossing at Hamilton Mill (shots 1–6 were 3 pictures: the mill, the Lakeview clubhouse, the slide) and Halcyon Garden Homes (an "Elf Upstairs PopUp" poster, twice). No other single home or sales house. Sterling on the Lake opens on its Sales Center and Great Sky shows its Community House with a sales sign — both community buildings, kept; Great Sky's looks like one house, asked the owner.
+**Actions**:
+- Data, those two communities only (as phase525): 22 + 27 smaller copies → `rejected`; the Halcyon poster's five sizes → `rejected` ("a promotional poster, not the place"). A run over all 16 communities with copies (305 rows, 10 approved, none owner-reviewed) was refused by the auto-mode classifier as a bulk production write — not done; needs the owner's word.
+- The re-plans then pulled in a "Letters to Santa" flyer (Millwater) and two logos (Halcyon: Tutu School, RW Design) — all tagged `signage` and approved by the filter. `isEditorialReject` (shots.ts) now also rejects a description that STARTS with logo / flyer / poster / announcement / advertisement / graphic / illustration; over all approved signage/other photos it matches 5 and leaves "a welcome sign with the park logo" and "a bus shelter with a movie poster". Tests added. The same rule found a logo in two more live films: Reunion Country Club (Cherokee Bluff Bears) and Berkeley Mill (Pulte Homes).
+- Re-planned on their existing runs: Millwater `fc1ceddf` (CF `d9fabc83…`, 27 shots), Halcyon `b9635b7a` (`beba9d54…`, 31), Reunion Country Club `7ea3cb87` (`4ba63ab6…`, 22), Berkeley Mill `d3f7dcaf` (`1c313efd…`, 21).
+**Verification**: for the four plus Twin Lakes: 0 editorial rejects, 0 same-picture pairs, `/api/mobile/community/<slug>` serves the new stream. Frames of Millwater and Halcyon's first 48 s: no flyer, logo or repeat. Vitest `lib/poi/tour-steps` 73 passed.
+**Issues**: Berkeley Mill's re-plan moved a Seedance pick (Indian Seats → Sawnee Mt. Preserve): one new Seedance clip, ≈ $0.14. The other Seedance clips were reused. A re-plan can move Seedance picks whenever a planned photo drops out.
+**Open**: the 16-community size-copy cleanup (above); Great Sky's Community House.
+
 ## 2026-12-02 06:55 UTC — phase526: the 30 batch-filmed communities get their card data and full Resources links
 
 **Objective**: owner: 「新加的很多community包括rivermoore resource link 都只有一个，为什么？explore 页面好好检查下还缺了什么」.
