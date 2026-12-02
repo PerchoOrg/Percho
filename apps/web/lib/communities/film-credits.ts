@@ -8,9 +8,7 @@
  *
  * The film is found the way `fetchVerticalVideos` / `fetchCommunityDetail`
  * pick it, by the stream uid that won: an assembled tour (`tour_assemblies`,
- * photo ids in `ordered_clips`), else a bucket video (`generated_videos.
- * input_photo_ids`); with no stream uid, the AI tour (`ai_tour_videos`).
- * Every one of those ids is a `poi_photos.id`.
+ * photo ids in `ordered_clips`). Every one of those ids is a `poi_photos.id`.
  *
  * Service role, as in `vertical-videos.ts`: RLS lets only admins read
  * `tour_assemblies` and only agents read `poi_photos`. What leaves this
@@ -66,33 +64,15 @@ export function clipPhotoIds(orderedClips: unknown): string[] {
   return ids;
 }
 
-async function filmPhotoIds(communityId: string, streamUid: string | undefined): Promise<string[]> {
-  const supabase = createServiceClient();
-  if (streamUid) {
-    const { data: assembly } = await supabase
-      .from('tour_assemblies')
-      .select('ordered_clips')
-      .eq('cf_stream_uid', streamUid)
-      .limit(1)
-      .maybeSingle();
-    if (assembly) return clipPhotoIds(assembly.ordered_clips);
-    const { data: bucket } = await supabase
-      .from('generated_videos')
-      .select('input_photo_ids')
-      .eq('cf_stream_uid', streamUid)
-      .limit(1)
-      .maybeSingle();
-    return bucket?.input_photo_ids ?? [];
-  }
-  const { data: ai } = await supabase
-    .from('ai_tour_videos')
-    .select('input_photo_ids')
-    .eq('community_id', communityId)
-    .eq('status', 'ready')
-    .order('created_at', { ascending: false })
+async function filmPhotoIds(streamUid: string | undefined): Promise<string[]> {
+  if (!streamUid) return [];
+  const { data: assembly } = await createServiceClient()
+    .from('tour_assemblies')
+    .select('ordered_clips')
+    .eq('cf_stream_uid', streamUid)
     .limit(1)
     .maybeSingle();
-  return ai?.input_photo_ids ?? [];
+  return assembly ? clipPhotoIds(assembly.ordered_clips) : [];
 }
 
 /**
@@ -100,12 +80,9 @@ async function filmPhotoIds(communityId: string, streamUid: string | undefined):
  * no film, or none of its photos came from Google. Never throws: a credit
  * line must not take the page down.
  */
-export async function fetchFilmPhotoCredits(
-  communityId: string,
-  streamUid: string | undefined,
-): Promise<string[]> {
+export async function fetchFilmPhotoCredits(streamUid: string | undefined): Promise<string[]> {
   try {
-    const ids = await filmPhotoIds(communityId, streamUid);
+    const ids = await filmPhotoIds(streamUid);
     if (ids.length === 0) return [];
     const { data } = await createServiceClient()
       .from('poi_photos')

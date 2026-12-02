@@ -27,7 +27,6 @@
 
 import { resolveCommunityCoverWithCfIds } from '@/lib/communities/cover';
 import { COMMUNITY_STUB_NAMES_FILTER } from '@/lib/communities/naming';
-import { fetchAiTourVideoByCommunity } from '@/lib/feed/ai-tour-videos';
 import { fetchVerticalVideoCommunityIds } from '@/lib/feed/vertical-videos';
 import { startTimer } from '@/lib/perf/timing';
 import { readAllPages } from '@/lib/supabase/paginate';
@@ -264,8 +263,8 @@ async function activeRowsByIds(
  * seeds, a 14 MB page.)
  *
  * "A video" is either a playable uploaded community video (`videoCount`) or a
- * community film — the assembled tour / bucket video or an AI tour, the same
- * sources the community page and the iOS `videosOnly` feed play.
+ * community film — a ready assembled tour, the same source the community page
+ * and the iOS feed play.
  *
  * Errors throw, so `unstable_cache` does not keep an empty grid for a minute.
  */
@@ -274,12 +273,11 @@ async function fetchActiveCommunitiesImpl(): Promise<CommunityListCard[]> {
   const supabase = createAnonClient();
   t.mark('createClient');
 
-  const [uploadIds, heroIds, aiTours] = await Promise.all([
+  const [uploadIds, heroIds] = await Promise.all([
     idsWithVideos(supabase),
     fetchVerticalVideoCommunityIds(),
-    fetchAiTourVideoByCommunity(),
   ]);
-  const filmIds = new Set([...heroIds, ...aiTours.keys()]);
+  const filmIds = new Set(heroIds);
   const rows = await activeRowsByIds(supabase, [...new Set([...uploadIds, ...filmIds])]);
   t.mark('query');
 

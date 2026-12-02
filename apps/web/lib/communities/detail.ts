@@ -50,11 +50,7 @@ import {
   streamManifestUrl,
   streamPosterUrl,
 } from '@/lib/feed/vertical-videos';
-import {
-  type TypedClient,
-  createUncachedAnonClient,
-  createUncachedServiceClient,
-} from '@/lib/supabase/server';
+import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
@@ -120,10 +116,10 @@ export interface CommunityDetailDTO {
   center?: { lat: number; lng: number };
   /**
    * The community's video, chosen by the SAME priority the feed card uses
-   * (`fetchVerticalVideos`): the assembled tour / bucket video on Cloudflare
-   * Stream (HLS manifest URL) first, else the latest READY `ai_tour_videos`
-   * mp4. The card and this page must play the same film — a buyer who taps
-   * Explore mid-tour and lands on a different video reads it as a bug.
+   * (`fetchVerticalVideos`): its ready assembled tour on Cloudflare Stream
+   * (HLS manifest URL), and nothing else. The card and this page must play
+   * the same film — a buyer who taps Explore mid-tour and lands on a
+   * different video reads it as a bug.
    */
   videoUrl?: string;
   /**
@@ -247,13 +243,13 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   ]);
   // The winning-uid rule lives in `fetchVerticalVideos`; re-deciding it here
   // would let this page and the feed card disagree about which film is "the"
-  // tour. `ai_tour_videos` stays as the fallback, same as the feed route.
+  // tour.
   const uid = videos.byCommunity.get(row.id);
   const all = videos.filmsByCommunity.get(row.id) ?? [];
   const listed = all.length > 1 ? all : [];
-  const [videoUrl, photoCredits, credits] = await Promise.all([
-    uid ? streamManifestUrl(uid) : fetchLatestAiTourVideo(supabase, row.id),
-    fetchFilmPhotoCredits(row.id, uid),
+  const videoUrl = uid ? streamManifestUrl(uid) : null;
+  const [photoCredits, credits] = await Promise.all([
+    fetchFilmPhotoCredits(uid),
     spotlightCredits(listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : []))),
   ]);
   const films = listed.map((f): CommunityFilmDTO => {
@@ -310,24 +306,6 @@ async function fetchCommunityProfile(communityId: string): Promise<CommunityProf
     console.warn('[community] profile unavailable', err);
     return null;
   }
-}
-
-/** Latest READY AI community-tour video for a community, or null. */
-async function fetchLatestAiTourVideo(
-  supabase: TypedClient,
-  communityId: string,
-): Promise<string | null> {
-  const { data } = (await supabase
-    .from('ai_tour_videos')
-    .select('storage_path')
-    .eq('community_id', communityId)
-    .eq('status', 'ready')
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()) as { data: { storage_path: string } | null };
-  if (!data?.storage_path) return null;
-  const { data: urlData } = supabase.storage.from('ai-videos').getPublicUrl(data.storage_path);
-  return (urlData as { publicUrl: string }).publicUrl;
 }
 
 /** Pure projection, exported for direct testing. */

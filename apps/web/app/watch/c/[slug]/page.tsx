@@ -24,7 +24,6 @@
  * does not put their card under it.
  */
 import { sharingAgent, spotlightCredits } from '@/lib/agent-films/server';
-import { fetchAiTourVideoByCommunity } from '@/lib/feed/ai-tour-videos';
 import {
   fetchVerticalVideos,
   streamManifestUrl,
@@ -126,9 +125,7 @@ export default async function WatchCommunityPage({
   // Their own Spotlight, else the film's maker, else whoever shared Percho's film.
   const agent = (sharer?.filmUid ? sharer.agent : hit.credit) ?? sharer?.agent;
 
-  const url = filmUid
-    ? streamManifestUrl(filmUid)
-    : ((await fetchAiTourVideoByCommunity()).get(community.id) ?? null);
+  const url = filmUid ? streamManifestUrl(filmUid) : null;
   const where = community.city ? `${community.city}, ${community.state}` : community.state;
 
   return (

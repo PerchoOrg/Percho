@@ -34,7 +34,6 @@
 
 import { spotlightCredits } from '@/lib/agent-films/server';
 import { fetchCityFilms } from '@/lib/cities/detail';
-import { fetchAiTourVideoByCommunity } from '@/lib/feed/ai-tour-videos';
 import type { BrowseCard } from '@/lib/feed/browse-card';
 import {
   fetchBrowseCards,
@@ -280,41 +279,32 @@ export async function GET(request: Request) {
   const needsVideoCommunityIds = needsCommunities && (videosOnly || videoFirst);
   const filmsClient = createUncachedServiceClient();
 
-  const [
-    pageRows,
-    cityUnits,
-    communities,
-    verticalVideos,
-    aiTourVideos,
-    videoCommunityIds,
-    cityFilms,
-  ] = await Promise.all([
-    needsListingRows
-      ? videosOnly
-        ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
-        : fetchBrowseCards(offset, limit, listingPlace)
-      : Promise.resolve([] as BrowseCard[]),
-    fetchCityGeoUnits(),
-    needsCommunities
-      ? focus?.kind === 'community'
-        ? fetchCommunityPoolByIds([focus.communityId])
-        : // A focused city pages its own communities, not the metro's.
-          fetchCommunityPool({
-            offset,
-            limit,
-            cities: focus?.kind === 'city' ? [focus.city] : cities,
-          })
-      : Promise.resolve([] as PoolCommunityDTO[]),
-    // Cheap (15 ready rows) and needed for both listings and communities.
-    // Uncached, so a new or re-cut film reaches the phone (phase312).
-    fetchVerticalVideos(filmsClient),
-    // AI-generated community tours (Seedance); only communities have these.
-    needsCommunities ? fetchAiTourVideoByCommunity() : Promise.resolve(new Map<string, string>()),
-    needsVideoCommunityIds
-      ? fetchVerticalVideoCommunityIds(filmsClient)
-      : Promise.resolve([] as string[]),
-    fetchCityFilms(filmsClient),
-  ]);
+  const [pageRows, cityUnits, communities, verticalVideos, videoCommunityIds, cityFilms] =
+    await Promise.all([
+      needsListingRows
+        ? videosOnly
+          ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
+          : fetchBrowseCards(offset, limit, listingPlace)
+        : Promise.resolve([] as BrowseCard[]),
+      fetchCityGeoUnits(),
+      needsCommunities
+        ? focus?.kind === 'community'
+          ? fetchCommunityPoolByIds([focus.communityId])
+          : // A focused city pages its own communities, not the metro's.
+            fetchCommunityPool({
+              offset,
+              limit,
+              cities: focus?.kind === 'city' ? [focus.city] : cities,
+            })
+        : Promise.resolve([] as PoolCommunityDTO[]),
+      // Cheap (15 ready rows) and needed for both listings and communities.
+      // Uncached, so a new or re-cut film reaches the phone (phase312).
+      fetchVerticalVideos(filmsClient),
+      needsVideoCommunityIds
+        ? fetchVerticalVideoCommunityIds(filmsClient)
+        : Promise.resolve([] as string[]),
+      fetchCityFilms(filmsClient),
+    ]);
 
   /**
    * `videoFirst` has to FETCH the video-bearing listings, not just sort the page.
@@ -485,8 +475,8 @@ export async function GET(request: Request) {
      */
     (async (): Promise<PoolCommunityDTO[]> => {
       if (!needsCommunities || !(videosOnly || videoFirst)) return communities;
-      const allVideoIds = [...new Set([...videoCommunityIds, ...aiTourVideos.keys()])];
-      const withVideo = allVideoIds.length > 0 ? await fetchCommunityPoolByIds(allVideoIds) : [];
+      const withVideo =
+        videoCommunityIds.length > 0 ? await fetchCommunityPoolByIds(videoCommunityIds) : [];
       // `videosOnly` keeps ONLY those; `videoFirst` keeps the rest behind them.
       if (videosOnly) return withVideo;
       const seen = new Set(withVideo.map((c) => c.id));
@@ -536,7 +526,6 @@ export async function GET(request: Request) {
   });
   // Attach vertical video to communities too. `CommunityFace` already renders
   // `CardVideo` when `videoUrl` is set; the DTO just never carried the field.
-  // AI tour videos (Seedance) attach the same way; vertical wins if both exist.
   // A community whose film is an agent's Spotlight credits the agent on its
   // card (phase442) — one read for the page's communities.
   const credits = await spotlightCredits(
@@ -548,10 +537,8 @@ export async function GET(request: Request) {
   const communitiesWithVideo = communityRowsWithGeo.map((c) => {
     const uid = verticalVideos.byCommunity.get(c.id);
     if (uid) {
-      // The dashed progress bar's structure, and ONLY for the assembly path —
-      // `segmentsByCommunity` is populated from the same row that produced this
-      // uid. A bucket video has no shot list and the card falls back to a plain
-      // bar rather than dashing it against a film it is not.
+      // The dashed progress bar's structure — `segmentsByCommunity` is
+      // populated from the same row that produced this uid.
       const segments = verticalVideos.segmentsByCommunity.get(c.id);
       const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
       const spotlightBy = filmId ? credits.get(filmId) : undefined;
@@ -565,8 +552,7 @@ export async function GET(request: Request) {
           : {}),
       };
     }
-    const aiUrl = aiTourVideos.get(c.id);
-    return aiUrl ? { ...c, videoUrl: aiUrl } : c;
+    return c;
   });
   // Belt and braces: the id lists above come from two different tables, and a
   // row can be listed there and still resolve to no playable URL. `videosOnly`

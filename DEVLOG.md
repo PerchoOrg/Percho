@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:25 UTC — phase569: a community plays only its ready assembly; the two older fallbacks are gone
+
+**Objective**: owner: 「feed里怎么会有很早的apremont highcroft 的video？？」, then, on the cause: 「tour_assemblies 只show这个ready的」.
+**Diagnosis** (production's public endpoints; no data read or written directly): a community's film had three sources, each standing in for the one before — a ready `tour_assemblies` row, else the newest ready `generated_videos` bucket video, else the newest ready `ai_tour_videos` mp4. phase530 withdrew Apremont - Highcroft's eight assemblies and checked the second source; the third still held a Seedance tour from 2026-08-15 (`ai-videos/646ff814…/eee951c5….v2.mp4`), which then played in the Peachtree Corners feed, the community's own feed and on `/c/apremont-highcroft` and `/watch/c/apremont-highcroft`. A scan of every city's focused feed: 56 communities with a film, Apremont the only one not playing an assembly.
+**Actions** (`apps/web`, no schema or data change):
+- `lib/feed/vertical-videos.ts`: `fetchVerticalVideos` no longer reads `generated_videos`; `byCommunity` holds ready assemblies only (+ a test with a stand-in client).
+- `app/api/mobile/feed/route.ts`, `app/(public)/c/[slug]/page.tsx`, `app/watch/c/[slug]/page.tsx`, `lib/communities/list.ts`, `lib/communities/detail.ts`: the `ai_tour_videos` fallback removed; `lib/feed/ai-tour-videos.ts` deleted.
+- `lib/communities/film-credits.ts`: credits are read from the assembly only; `fetchFilmPhotoCredits(streamUid)`.
+**Decisions**: fixed in the read path, not by marking the August row — a status flip would have left the next withdrawal open to the same thing. The tables, the admin Community Tour AI-video route and the bucket pipeline are untouched; their rows simply no longer reach a buyer. Listing-scope `generated_videos` (the Nearby rail) are a different read and unchanged.
+**Issues**: a direct read of production with the service key was refused by the auto-mode classifier; everything above comes from the public API. Phase number raced with the feed-loop fix (phase567) — and again with the audit fix (phase568) — renumbered twice before merging.
+**Verification**: web typecheck 0, biome clean on the touched files, vitest `lib/feed lib/communities app/api/mobile` 327 passed.
+**Learnings**: "withdrawn" has to be checked on what the buyer is served under a FOCUSED feed (`?community=<slug>`), not the default pool — phase530's check of the default feed could not have seen this card.
+**Next steps**: none for this. Apremont - Highcroft's `ai_tour_videos` row is still `ready` and still on storage; it plays nowhere.
+
+---
+
 ## 2026-12-02 19:10 UTC — phase568: the audit no longer warns about an empty "In short"
 
 **Objective**: owner, on a pre-demo check of the live communities that listed 31 pages with `empty "In short"`: 「为啥有in short section？每个community 都需要吗？」, then 「好删掉」.
