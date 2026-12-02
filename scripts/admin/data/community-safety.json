@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-01",
+  "asOf": "2026-12-02",
   "communities": {
     "aberdeen-2": {
       "hospital": {
@@ -181,6 +181,21 @@
         "sfha": false
       }
     },
+    "millcroft": {
+      "hospital": {
+        "name": "Northside Hospital Gwinnett",
+        "miles": 8.2
+      },
+      "fire": {
+        "name": "Gwinnett County Station 14 Fire Station",
+        "miles": 1.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "northbrooke-cumming": {
       "hospital": {
         "name": "Northside Hospital Forsyth",
@@ -189,6 +204,21 @@
       "fire": {
         "name": "Forsyth County Fire Station #3",
         "miles": 2.2
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "river-club-gwinnett": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 4.3
+      },
+      "fire": {
+        "name": "Gwinnett County Station 13 Fire Station",
+        "miles": 1.9
       },
       "flood": {
         "zone": "X",
@@ -264,6 +294,21 @@
       "fire": {
         "name": "Gwinnett Fire Station #26",
         "miles": 0.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "waterside-norcross": {
+      "hospital": {
+        "name": "Northside Hospital Duluth",
+        "miles": 3.6
+      },
+      "fire": {
+        "name": "Gwinnett County Station 4",
+        "miles": 2.1
       },
       "flood": {
         "zone": "X",
