@@ -8,7 +8,7 @@
  */
 
 /** What a step points at on the card; `none` for the one about the card itself. */
-export type TutorialTarget = "none" | "heart" | "dislike" | "name" | "deck";
+export type TutorialTarget = "none" | "heart" | "dislike" | "explore" | "deck";
 
 export interface TutorialStep {
 	target: TutorialTarget;
@@ -17,7 +17,7 @@ export interface TutorialStep {
 }
 
 /**
- * @param deckLabel the pill at the card's bottom right ("Communities"), when
+ * @param deckLabel the button under Explore ("Communities"), when
  * the card in front has one.
  */
 export function tutorialSteps(deckLabel?: string): TutorialStep[] {
@@ -38,9 +38,9 @@ export function tutorialSteps(deckLabel?: string): TutorialStep[] {
 			body: "Tap the thumbs-down and it won’t be shown again.",
 		},
 		{
-			target: "name",
+			target: "explore",
 			title: "See what it’s like to live there",
-			body: "Tap the name for schools, home prices and the commute.",
+			body: "Tap Explore for schools, home prices and the commute.",
 		},
 	];
 	if (deckLabel) {

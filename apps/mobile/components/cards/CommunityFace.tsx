@@ -171,6 +171,7 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from "react-native-reanimated";
+import Svg, { Circle, Path } from "react-native-svg";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
 	DECK_TAP_TARGET,
@@ -240,6 +241,26 @@ export const CHAPTER_TAP_TARGET = "chapter";
 const RAIL_TOP = 58;
 const RAIL_BOTTOM = 92;
 /**
+ * The card's two ways on — Explore, and the place's own deck — as round
+ * buttons with their words, one over the other on the right edge above the
+ * name (phase580; owner off `/demos/card-explore-button-v1`, pick "B", after
+ * 「explore page 太隐蔽了 根本找不到」 of the name-as-link). `FeedTutorial`
+ * points at them with these.
+ */
+export const ACTIONS_RIGHT = 8;
+export const ACTIONS_BOTTOM = 88;
+/** The column: wide enough for "Communities" under its disc. */
+export const ACTIONS_WIDTH = 72;
+export const ACTION_DISC = 46;
+const ACTION_LABEL_GAP = 5;
+const ACTION_LABEL_LINE = 14;
+/** One button: its disc and its word. */
+export const ACTION_CELL = ACTION_DISC + ACTION_LABEL_GAP + ACTION_LABEL_LINE;
+export const ACTION_GAP = 14;
+/** A home's lines under its name lift the column by this much each. */
+const ACTIONS_LINE_LIFT = 22;
+
+/**
  * The place pill's right edge: clear of the corner discs and 8pt of air.
  * A card with fewer controls than its kind allows keeps the same edge, so the
  * pill does not change width from one card to the next.
@@ -276,19 +297,16 @@ interface CommunityFaceProps {
 	/** The feed screen is not in front (see `CardVideoProps.suspended`). */
 	suspended?: boolean;
 	/**
-	 * Opens the place's Explore page. The NAME is the link (phase404.9; owner,
-	 * 2026-11-26: 「把卡片左下角的title做成链接button 功能替换explore」) and the
-	 * `Explore` pill is gone. It ends in a small white disc with a chevron
-	 * (phase404.10): a thin `›` in the name's own ink did not read as
-	 * something to press (「卡片左下角的链接有点不明显」), and white is what the
-	 * card's other button is made of.
+	 * Opens the place's Explore page: the white round button on the right
+	 * (phase580). The name opens it too, as it has since phase404.9, but no
+	 * longer wears a disc — as the only way in it could not be found (owner,
+	 * 2026-12-02: 「explore page 太隐蔽了 根本找不到」).
 	 */
 	onExplore?: () => void;
 	/**
 	 * The way into the place's own deck — a city's neighbourhoods, a
-	 * neighbourhood's homes — as the one pill at the bottom right, where
-	 * `Explore` was (same message: 「把新的communities或者homes 放到右下方」).
-	 * Absent for a card with nothing one level down: the corner is then empty.
+	 * neighbourhood's homes — as the glass button under Explore. Absent for a
+	 * card with nothing one level down.
 	 */
 	deck?: { label: string; accessibilityLabel: string; onPress: () => void };
 	/**
@@ -332,6 +350,50 @@ interface CommunityFaceProps {
 	onHide?: () => void;
 	/** The film passed `CardVideo`'s 82% mark — the buyer watched it through. */
 	onWatched?: () => void;
+}
+
+/** The action buttons' drawings: a compass, one house, a pair of houses. */
+function ActionGlyph({
+	name,
+	color,
+}: {
+	name: "explore" | "home" | "homes";
+	color: string;
+}) {
+	return (
+		<Svg
+			width={24}
+			height={24}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke={color}
+			strokeWidth={1.9}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		>
+			{name === "explore" && (
+				<>
+					<Circle cx={12} cy={12} r={9} />
+					<Path d="M15.6 8.4l-1.9 5.3-5.3 1.9 1.9-5.3z" />
+				</>
+			)}
+			{name === "home" && (
+				<>
+					<Path d="M3.5 11L12 4l8.5 7" />
+					<Path d="M5.5 9.8V20h13V9.8" />
+					<Path d="M10 20v-5.5h4V20" />
+				</>
+			)}
+			{name === "homes" && (
+				<>
+					<Path d="M2.5 12.5L8 8l5.5 4.5" />
+					<Path d="M4 11.5V19h8v-7.5" />
+					<Path d="M12 9l3.5-3 6 5" />
+					<Path d="M15 19h5v-8.8" />
+				</>
+			)}
+		</Svg>
+	);
 }
 
 export function CommunityFace({
@@ -867,12 +929,9 @@ export function CommunityFace({
 				pointerEvents="none"
 			/>
 
-			{/* Bottom info — ONE line: the community name and, on its right, the
-			    pill into the place's own deck, on a shared centre line (owner
-			    2026-08-22: "community and explore should be aligned" — said of
-			    `Explore`, whose place the pill took in phase404.9; the name is
-			    the link to the Explore page now). The signal glyphs that sat
-			    beside the name are gone (owner 2026-11-21).
+			{/* Bottom info — the community name on a line of its own; the two
+			    buttons that shared it are the column above its right end
+			    (phase580).
 
 			    The name is the only thing that gives when space runs out —
 			    `flexShrink: 0` on the link, `minWidth: 0` on the name. It gives
@@ -915,10 +974,6 @@ export function CommunityFace({
 								>
 									{card.name}
 								</Text>
-								{/* With no pill beside it, this is what breathes at 82%. */}
-								<Animated.View style={[styles.nameDisc, !deck && breathing]}>
-									<View style={styles.nameDiscArm} />
-								</Animated.View>
 							</Pressable>
 						) : (
 							<Text
@@ -931,29 +986,6 @@ export function CommunityFace({
 							</Text>
 						)}
 					</View>
-					{!!deck && (
-						<Animated.View style={[styles.ctaRow, breathing]}>
-							<Pressable
-								onTouchStart={arm(DECK_TAP_TARGET)}
-								onPress={tapSlot ? undefined : deck.onPress}
-								accessibilityRole="link"
-								accessibilityLabel={deck.accessibilityLabel}
-								hitSlop={12}
-								style={({ pressed }) => [
-									styles.ctaLink,
-									styles.ctaPill,
-									pressed && styles.ctaPressed,
-								]}
-							>
-								<Text
-									style={[styles.ctaLabel, styles.ctaPillLabel]}
-									numberOfLines={1}
-								>
-									{deck.label} ›
-								</Text>
-							</Pressable>
-						</Animated.View>
-					)}
 				</View>
 				{lines?.map((line, i) => (
 					<Text
@@ -965,6 +997,66 @@ export function CommunityFace({
 					</Text>
 				))}
 			</View>
+
+			{/* Explore and the place's own deck: round buttons with their words,
+			    one over the other above the name's right end (phase580). Explore
+			    is the white one, and what breathes at 82%. A city card's rail of
+			    parts still runs down behind them — the owner's call, to see the
+			    buttons on the phone first. */}
+			{(!!onExplore || !!deck) && (
+				<View
+					style={[
+						styles.actions,
+						{
+							bottom: ACTIONS_BOTTOM + (lines?.length ?? 0) * ACTIONS_LINE_LIFT,
+						},
+					]}
+				>
+					{!!onExplore && (
+						<Animated.View style={breathing}>
+							<Pressable
+								onTouchStart={arm(EXPLORE_TAP_TARGET)}
+								onPress={tapSlot ? undefined : onExplore}
+								accessibilityRole="button"
+								accessibilityLabel={`Explore ${card.name}`}
+								style={({ pressed }) => [
+									styles.action,
+									pressed && styles.ctaPressed,
+								]}
+							>
+								<View style={[styles.actionDisc, styles.actionDiscWhite]}>
+									<ActionGlyph name="explore" color="#181B18" />
+								</View>
+								<Text style={styles.actionLabel} numberOfLines={1}>
+									Explore
+								</Text>
+							</Pressable>
+						</Animated.View>
+					)}
+					{!!deck && (
+						<Pressable
+							onTouchStart={arm(DECK_TAP_TARGET)}
+							onPress={tapSlot ? undefined : deck.onPress}
+							accessibilityRole="button"
+							accessibilityLabel={deck.accessibilityLabel}
+							style={({ pressed }) => [
+								styles.action,
+								pressed && styles.ctaPressed,
+							]}
+						>
+							<View style={[styles.actionDisc, styles.actionDiscGlass]}>
+								<ActionGlyph
+									name={deck.label === "Homes" ? "home" : "homes"}
+									color="#FFFFFF"
+								/>
+							</View>
+							<Text style={styles.actionLabel} numberOfLines={1}>
+								{deck.label}
+							</Text>
+						</Pressable>
+					)}
+				</View>
+			)}
 
 			{/* Tour progress — one dash per PLACE when the film's structure came
 			    down with it, one continuous bar when it did not, and draggable
@@ -1387,26 +1479,6 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		gap: 8,
 	},
-	/** The pill's white, as a 26pt disc. */
-	nameDisc: {
-		width: 26,
-		height: 26,
-		borderRadius: 13,
-		flexShrink: 0,
-		alignItems: "center",
-		justifyContent: "center",
-		backgroundColor: "rgba(255,255,255,0.92)",
-	},
-	/** A chevron from two borders, pointing right; nudged to sit centred. */
-	nameDiscArm: {
-		width: 7,
-		height: 7,
-		marginRight: 2,
-		borderTopWidth: 2,
-		borderRightWidth: 2,
-		borderColor: "#181B18",
-		transform: [{ rotate: "45deg" }],
-	},
 	/** A home's lines under its price: the specs, then the quieter address. */
 	line: {
 		marginTop: 5,
@@ -1420,44 +1492,40 @@ const styles = StyleSheet.create({
 		fontWeight: "400",
 		color: "rgba(255,255,255,0.7)",
 	},
-	/**
-	 * The pill at the right of the info row (Explore until phase404.9, the
-	 * place's deck since), sized by its own content and
-	 * never squeezed. `flexShrink: 0` because the left column is the one that
-	 * gives: a truncated community name is readable, a truncated CTA is not.
-	 */
-	ctaRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		flexShrink: 0,
-	},
-	ctaLink: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "flex-end",
-		gap: 6,
-		minHeight: 32, // §0.5 touch floor
-		paddingHorizontal: 2,
-	},
 	ctaPressed: { opacity: 0.7 },
-	/**
-	 * The deck pill (Explore until phase404.9): a solid pill, the one white thing at the foot. City cards had it
-	 * since phase352; community cards too since phase366 (owner 2026-11-21:
-	 * "explore button和city card保持一致").
-	 */
-	ctaPill: {
-		height: 34,
-		minHeight: 34,
-		paddingHorizontal: 14,
-		borderRadius: 17,
-		backgroundColor: "rgba(255,255,255,0.92)",
+	/** The column of action buttons; `bottom` is set inline. */
+	actions: {
+		position: "absolute",
+		right: ACTIONS_RIGHT,
+		width: ACTIONS_WIDTH,
+		alignItems: "center",
+		gap: ACTION_GAP,
+		zIndex: 3,
 	},
-	ctaPillLabel: { fontSize: 15, fontWeight: "600", color: "#181B18" },
-	ctaLabel: {
-		...redlineText.listingCard.cta,
-		fontSize: 17,
-		fontWeight: "500",
-		color: "rgba(255,255,255,0.92)",
+	action: { width: ACTIONS_WIDTH, alignItems: "center", gap: ACTION_LABEL_GAP },
+	actionDisc: {
+		width: ACTION_DISC,
+		height: ACTION_DISC,
+		borderRadius: ACTION_DISC / 2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	/** Explore: the one white thing on the card. */
+	actionDiscWhite: { backgroundColor: "rgba(255,255,255,0.92)" },
+	/** The deck: the corner discs' glass, with a hairline to hold its edge. */
+	actionDiscGlass: {
+		backgroundColor: redline.photoPill,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: "rgba(255,255,255,0.45)",
+	},
+	actionLabel: {
+		fontSize: 11.5,
+		lineHeight: ACTION_LABEL_LINE,
+		fontWeight: "600",
+		color: "#FFFFFF",
+		textShadowColor: "rgba(0,0,0,0.6)",
+		textShadowOffset: { width: 0, height: 1 },
+		textShadowRadius: 3,
 	},
 
 	/**

@@ -27,6 +27,13 @@ import { type TutorialTarget, tutorialSteps } from "../../lib/feed/tutorial";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { CORNER_DISC, CORNER_GAP, CORNER_INSET } from "../cards/CardCorner";
+import {
+	ACTIONS_BOTTOM,
+	ACTIONS_RIGHT,
+	ACTIONS_WIDTH,
+	ACTION_CELL,
+	ACTION_GAP,
+} from "../cards/CommunityFace";
 
 /** A box on the page, in the tutorial's own coordinates. */
 export interface TutorialBox {
@@ -39,7 +46,7 @@ export interface TutorialBox {
 interface FeedTutorialProps {
 	/** The card in front, in the coordinates of the view this fills. */
 	card: TutorialBox;
-	/** The pill at the card's bottom right, when it has one. */
+	/** The button under Explore, when the card has one. */
 	deckLabel?: string;
 	/** The last step's button, or Skip. */
 	onDone: () => void;
@@ -47,9 +54,6 @@ interface FeedTutorialProps {
 
 /** Air between a control and the window's edge. */
 const WINDOW_PAD = 8;
-/** The card's bottom row: its inset from the card's edges, and its height. */
-const INFO_INSET = 24;
-const INFO_ROW = 36;
 /** Caption → window. */
 const CAPTION_GAP = 18;
 const SCRIM = "rgba(14,13,11,0.78)";
@@ -58,6 +62,7 @@ const SCRIM = "rgba(14,13,11,0.78)";
 function windowFor(
 	target: TutorialTarget,
 	card: TutorialBox,
+	hasDeck: boolean,
 ): TutorialBox | null {
 	const disc = (fromRight: number): TutorialBox => ({
 		x:
@@ -71,10 +76,20 @@ function windowFor(
 		width: CORNER_DISC + WINDOW_PAD * 2,
 		height: CORNER_DISC + WINDOW_PAD * 2,
 	});
-	const row = {
-		y: card.y + card.height - INFO_INSET - INFO_ROW - WINDOW_PAD,
-		height: INFO_ROW + WINDOW_PAD * 2,
-	};
+	// The column over the name's right end: Explore, and the deck under it
+	// when the card has one. `fromBottom` counts buttons up from the lowest.
+	const action = (fromBottom: number): TutorialBox => ({
+		x: card.x + card.width - ACTIONS_RIGHT - ACTIONS_WIDTH,
+		y:
+			card.y +
+			card.height -
+			ACTIONS_BOTTOM -
+			(fromBottom + 1) * ACTION_CELL -
+			fromBottom * ACTION_GAP -
+			WINDOW_PAD,
+		width: ACTIONS_WIDTH,
+		height: ACTION_CELL + WINDOW_PAD * 2,
+	});
 	switch (target) {
 		case "none":
 			return null;
@@ -83,20 +98,10 @@ function windowFor(
 			return disc(0);
 		case "dislike":
 			return disc(1);
-		case "name":
-			return {
-				...row,
-				x: card.x + INFO_INSET - WINDOW_PAD,
-				width: Math.round(card.width * 0.56),
-			};
-		case "deck": {
-			const width = Math.round(card.width * 0.42);
-			return {
-				...row,
-				x: card.x + card.width - INFO_INSET + WINDOW_PAD - width,
-				width,
-			};
-		}
+		case "explore":
+			return action(hasDeck ? 1 : 0);
+		case "deck":
+			return action(0);
 	}
 }
 
@@ -112,7 +117,7 @@ export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
 	const step = steps[Math.min(index, steps.length - 1)];
 	if (!step) return null;
 	const last = index >= steps.length - 1;
-	const hole = windowFor(step.target, card);
+	const hole = windowFor(step.target, card, !!deckLabel);
 	// The caption goes on whichever side of the window has the room.
 	const captionBelow =
 		hole !== null && hole.y + hole.height / 2 < page.height / 2;

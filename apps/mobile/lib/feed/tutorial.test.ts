@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { tutorialSteps } from "./tutorial";
 
 describe("tutorialSteps", () => {
-	it("starts with the swipe and covers both verdicts and the name", () => {
+	it("starts with the swipe and covers both verdicts and Explore", () => {
 		expect(tutorialSteps().map((s) => s.target)).toEqual([
 			"none",
 			"heart",
 			"dislike",
-			"name",
+			"explore",
 		]);
 	});
 
