@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:35 UTC — phase544: findable in the App Store — site banner and app link; 1.1.3 for new store search fields
+
+**Objective**: follow-up to phase541. Owner: Vivian hit the same wall — the App Store's search corrects "percho" to **"perche"**; a search for `perche` returns 47 apps (first: "Perche | On-demand car rentals") and not Percho. Owner approved the whole proposal (「都听你的建议」).
+**Store fields as found** (ASC, 1.1.2): name `Percho`, subtitle `Feel the neighbourhood first`, keywords `neighborhood,atlanta,relocate,moving,home buying,suburbs,schools,cost of living,community,area guide` — no misspelling, no "real estate"/"homes" (a search for `percho real estate` does not list us in 22).
+**Approved for 1.1.3**: name `Percho: Neighborhood Films`; subtitle `Home buying & real estate`; keywords `perch,porch,perche,purcho,homes,house,realtor,agent,atlanta,georgia,relocate,moving,schools,suburbs` (99/100; words in the name and subtitle not repeated); description in American spelling plus a "FOR REAL ESTATE AGENTS" paragraph on Neighborhood Spotlight; promotional text in American spelling. Screenshots, rating, category unchanged. Keywords, name and subtitle only change with a new version, hence the build.
+**Actions (this commit)**:
+- `apps/web/app/layout.tsx` — `apple-itunes-app` on every page (Safari's Smart App Banner). Shared pages keep their own tag with `app-argument` (`sharedPageMetadata` sets `other`, which replaces the root's).
+- `apps/web/app/page.tsx` — "Get the iPhone app" under the landing's two buttons, to `APP_STORE_URL`.
+- `apps/mobile/app.json` — version **1.1.3**; `expo-audio` plugin `enableBackgroundPlayback: false` (owed since phase539: the build declared `UIBackgroundModes: audio` with nothing that plays in the background — also a review risk under 2.5.4). `expo config --type introspect` no longer lists `UIBackgroundModes`.
+**⚠ OTA to the store build changes**: both edits change the fingerprint (main now `13e9931d…` at buildNumber 26). Until 1.1.3 is released, an OTA for store **1.1.2 (25)** must be published from a checkout with `version` "1.1.2", `buildNumber` "25" AND the `enableBackgroundPlayback` line removed — the fingerprint must still read `e762540b…` before publishing. After 1.1.3 is out there are two runtimes to publish to.
+**Verification**: web `tsc` clean, `lib/share` + `app/app` tests pass, biome clean on the touched files; mobile `tsc` clean.
+**Next steps**: production build from main, upload, ASC version 1.1.3 with the fields above; What's New and the final copy go to the owner before the review submission. The build carries every app change on main, including phase543's home card/page (account-gated to testers).
 ## 2026-12-02 14:21 UTC — phase543: the home card and the home page rebuilt — white card with its own facts, a title bar, a page on the FMLS feed's fields
 
 **Objective**: owner on `/demos/home-design-v5` (phase542): 「做！」. The three asks behind it: the card and what sits over and under it were a mess and did not read as a card (after the phase537 OTA); no FMLS terms on the photo browsing, as Zillow and Redfin have it; the home page was thin and still not photos.
