@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 20:10 UTC — phase573: the Explore film's Video / Photos switch; the place label at the lower left
+
+**Objective**: Owner, with a screenshot of Rivermoore Park after the twentieth OTA: 「地址放到左下角？」 and 「photos 和video可以自由切换button？不要到另一个页面了」.
+**Actions**: `apps/mobile/components/community/TourHero.tsx` — the place label moves from under the back button to the lower left, on the line over the chip strip; at the lower right the "Photos N" pill becomes a two-cell switch, Video | Photos N. Photos pages through the stills in the film's own frame (`cover`), the label names each photo's place and distance, and the chip strip's line shows "3 / 29" and the Google author. The film pauses under the photos and resumes where it was. `app/community/[slug].tsx` hands the hero the photos; `app/community/photos.tsx` (phase572's wall page) and its `photoSections` / `photoCaption` helpers are deleted.
+**Decisions**: The label and the switch keep their place in both modes, so the switch does not move under the thumb. No full-screen viewer: he asked for no other page, and a still is cropped to the hero the way the film is. The switch needs a film; a community with photos and no film shows none (none exists today). City page: the label moves with the hero, no switch.
+**Issues**: The API still sends `thumbUrl`, now unused by the app; the twentieth OTA's bundle opens `/community/photos`, which exists only in that bundle — the next OTA replaces both.
+**Resolution**: On main. `pnpm typecheck` clean, 1166 mobile tests pass, the edited files lint clean. Not seen on a device.
+**Next steps**: No OTA sent — store users keep phase572's page until he says so.
+
 ## 2026-12-02 19:50 UTC — phase572.1: the twentieth production OTA
 
 **Objective**: Owner: 「ota」, after phase570 and phase572 — the place label on the Explore film (community and city) and the community Photos wall, to store build 25.

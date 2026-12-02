@@ -34,7 +34,10 @@ import { useIsFocused } from "expo-router";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import {
+	FlatList,
 	Image,
+	type NativeScrollEvent,
+	type NativeSyntheticEvent,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -42,6 +45,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
@@ -83,17 +87,19 @@ export interface TourHeroProps {
 	 */
 	agent?: { name: string; photoUrl: string | null; onPress: () => void };
 	/**
-	 * Name the place the film is on, and how far it is, under the back button
-	 * — the feed card's top-left label (phase570). A buyer who opens a shared
-	 * link on this page never saw the card.
+	 * Name the place on screen, and how far it is, at the film's lower left —
+	 * the feed card's label (phase570; lower left since phase573, owner:
+	 * 「地址放到左下角」). A buyer who opens a shared link on this page never
+	 * saw the card.
 	 */
 	showPlace?: boolean;
 	/**
-	 * The way to the place's photos as stills (phase572): a count on the
-	 * film's lower right, the listing hero's grid button for a community.
-	 * Absent when there are none.
+	 * The place's photos as stills (phase572). With a film they are the other
+	 * half of a Video / Photos switch at the lower right, and are paged
+	 * through here, in the film's own frame (phase573, owner: 「photos 和video
+	 * 可以自由切换… 不要到另一个页面了」). Absent or empty when there are none.
 	 */
-	photos?: { count: number; onPress: () => void };
+	photos?: readonly CommunityPhotoDTO[];
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -234,7 +240,25 @@ export function TourHero(props: TourHeroProps) {
 	const { groups, keyByIndex } = buildTourGroups(segments);
 	/** The lit chip: the group the place now on screen belongs to. */
 	const activeKey = keyByIndex[activeIndex] ?? null;
-	const place = showPlace && videoUrl ? segments[activeIndex] : undefined;
+	// The switch needs both halves; without a film there is nothing to switch.
+	const stills = videoUrl && photos && photos.length > 0 ? photos : null;
+	const [mode, setMode] = useState<"video" | "photos">("video");
+	const [photoIndex, setPhotoIndex] = useState(0);
+	const showingPhotos = !!stills && mode === "photos";
+	const photo = showingPhotos ? stills[photoIndex] : undefined;
+	const place = !showPlace
+		? undefined
+		: showingPhotos
+			? photo
+			: videoUrl
+				? segments[activeIndex]
+				: undefined;
+	const onPhotoScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+		const next = Math.round(e.nativeEvent.contentOffset.x / width);
+		if (stills && next !== photoIndex && next >= 0 && next < stills.length) {
+			setPhotoIndex(next);
+		}
+	};
 
 	const strip =
 		videoUrl && groups.length > 0 ? (
@@ -280,7 +304,8 @@ export function TourHero(props: TourHeroProps) {
 					segments={segments}
 					onActiveChange={setActiveIndex}
 					seekRef={seekRef}
-					suspended={!pageFocused}
+					// The film and its sound wait under the photos too.
+					suspended={!pageFocused || showingPhotos}
 				/>
 			) : heroUrl ? (
 				<Image
@@ -292,6 +317,34 @@ export function TourHero(props: TourHeroProps) {
 				<View style={[styles.initialWrap, { width, height }]}>
 					<Text style={styles.initialGlyph}>{initial}</Text>
 				</View>
+			)}
+
+			{showingPhotos && (
+				<FlatList
+					style={StyleSheet.absoluteFill}
+					data={stills as CommunityPhotoDTO[]}
+					keyExtractor={(p) => p.id}
+					horizontal
+					pagingEnabled
+					showsHorizontalScrollIndicator={false}
+					initialScrollIndex={photoIndex}
+					getItemLayout={(_, i) => ({
+						length: width,
+						offset: width * i,
+						index: i,
+					})}
+					initialNumToRender={1}
+					windowSize={3}
+					onScroll={onPhotoScroll}
+					scrollEventThrottle={32}
+					renderItem={({ item }) => (
+						<Image
+							source={{ uri: item.url }}
+							style={{ width, height, backgroundColor: explore.overlayBg }}
+							resizeMode="cover"
+						/>
+					)}
+				/>
 			)}
 
 			<LinearGradient
@@ -306,38 +359,18 @@ export function TourHero(props: TourHeroProps) {
 			/>
 
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
-				<View style={styles.navLeft}>
-					<Pressable
-						onPress={onBack}
-						hitSlop={10}
-						style={({ pressed }) => [
-							CORNER_DISC_STYLE,
-							pressed && styles.pressed,
-						]}
-						accessibilityRole="button"
-						accessibilityLabel="Back"
-					>
-						<Text style={styles.backGlyph}>←</Text>
-					</Pressable>
-					{/* The card's two-line label: the place, its distance under it. */}
-					{!!place?.name && (
-						<View style={styles.placePill}>
-							<View style={styles.placePin}>
-								<PinIcon />
-							</View>
-							<View style={styles.placeLines}>
-								<Text style={styles.placeName} numberOfLines={1}>
-									{place.name}
-								</Text>
-								{!!place.distance && (
-									<Text style={styles.placeDistance} numberOfLines={1}>
-										{place.distance}
-									</Text>
-								)}
-							</View>
-						</View>
-					)}
-				</View>
+				<Pressable
+					onPress={onBack}
+					hitSlop={10}
+					style={({ pressed }) => [
+						CORNER_DISC_STYLE,
+						pressed && styles.pressed,
+					]}
+					accessibilityRole="button"
+					accessibilityLabel="Back"
+				>
+					<Text style={styles.backGlyph}>←</Text>
+				</Pressable>
 				{/* The feed card's row. Sound is the global setting, so muting
 				    here mutes the feed too, as before; only a film has one. */}
 				<CardCorner
@@ -352,23 +385,76 @@ export function TourHero(props: TourHeroProps) {
 				/>
 			</View>
 
-			{photos && (
-				<Pressable
-					onPress={photos.onPress}
-					hitSlop={8}
-					accessibilityRole="button"
-					accessibilityLabel={`See all ${photos.count} photos`}
-					style={({ pressed }) => [
-						styles.photosBtn,
-						{ bottom: strip ? 56 : 14 },
-						pressed && styles.pressed,
-					]}
-				>
-					<Text style={styles.photosLabel}>{`Photos  ${photos.count}`}</Text>
-				</Pressable>
-			)}
+			{/* Over the strip's line: the place at the left, the switch at the
+			    right. Both stay put when the switch is thrown. */}
+			<View
+				style={[styles.foot, { bottom: strip ? 56 : 14 }]}
+				pointerEvents="box-none"
+			>
+				{/* The card's two-line label: the place, its distance under it. */}
+				{place?.name ? (
+					<View style={styles.placePill}>
+						<View style={styles.placePin}>
+							<PinIcon />
+						</View>
+						<View style={styles.placeLines}>
+							<Text style={styles.placeName} numberOfLines={1}>
+								{place.name}
+							</Text>
+							{!!place.distance && (
+								<Text style={styles.placeDistance} numberOfLines={1}>
+									{place.distance}
+								</Text>
+							)}
+						</View>
+					</View>
+				) : (
+					<View />
+				)}
+				{stills && (
+					<View style={styles.switch}>
+						{(["video", "photos"] as const).map((m) => {
+							const on = mode === m;
+							return (
+								<Pressable
+									key={m}
+									onPress={() => setMode(m)}
+									hitSlop={{ top: 8, bottom: 8 }}
+									accessibilityRole="button"
+									accessibilityState={{ selected: on }}
+									accessibilityLabel={
+										m === "video" ? "Video" : `${stills.length} photos`
+									}
+									style={[styles.switchCell, on && styles.switchCellOn]}
+								>
+									<Text
+										style={[styles.switchLabel, on && styles.switchLabelOn]}
+									>
+										{m === "video" ? "Video" : `Photos  ${stills.length}`}
+									</Text>
+								</Pressable>
+							);
+						})}
+					</View>
+				)}
+			</View>
 
-			{strip}
+			{showingPhotos ? (
+				// Where the film's chips were: which photo this is, and whose —
+				// Google asks for the author wherever its photo is shown.
+				<View style={styles.photoLine} pointerEvents="none">
+					<Text style={styles.photoCount}>
+						{photoIndex + 1} / {stills.length}
+					</Text>
+					{!!photo?.credit && (
+						<Text style={styles.photoCredit} numberOfLines={1}>
+							Photo: {photo.credit}
+						</Text>
+					)}
+				</View>
+			) : (
+				strip
+			)}
 		</View>
 	);
 }
@@ -389,17 +475,21 @@ const styles = StyleSheet.create({
 		right: GUTTER + CORNER_INSET,
 		flexDirection: "row",
 		justifyContent: "space-between",
-		gap: CORNER_GAP,
 	},
-	navLeft: {
-		flexShrink: 1,
-		minWidth: 0,
-		alignItems: "flex-start",
+	/** The line over the chip strip (32 + 14 below it). */
+	foot: {
+		position: "absolute",
+		left: 12,
+		right: 12,
+		flexDirection: "row",
+		alignItems: "flex-end",
+		justifyContent: "space-between",
 		gap: CORNER_GAP,
 	},
 	/** The feed card's place label (`CommunityFace`), same glass and type. */
 	placePill: {
-		maxWidth: "100%",
+		flexShrink: 1,
+		minWidth: 0,
 		flexDirection: "row",
 		gap: 5,
 		backgroundColor: redline.photoPill,
@@ -422,20 +512,48 @@ const styles = StyleSheet.create({
 	},
 	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
-	/** Over the chip strip (32 + 14 below it), on the place label's glass. */
-	photosBtn: {
-		position: "absolute",
-		right: 12,
-		height: 32,
-		paddingHorizontal: 12,
+	/** Video | Photos: the label's glass, the half in use in the chips' white. */
+	switch: {
+		flexDirection: "row",
+		height: 36,
+		padding: 2,
 		borderRadius: radii.pill,
 		backgroundColor: redline.photoPill,
+	},
+	switchCell: {
+		paddingHorizontal: 12,
+		borderRadius: radii.pill,
 		justifyContent: "center",
 	},
-	photosLabel: {
+	switchCellOn: { backgroundColor: explore.onMedia },
+	switchLabel: {
 		color: explore.onMedia,
 		fontSize: 14,
 		fontWeight: "600",
+		fontFamily: fonts.ui,
+	},
+	switchLabelOn: { color: explore.ink },
+	photoLine: {
+		position: "absolute",
+		left: 12,
+		right: 12,
+		bottom: 14,
+		height: 32,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+	},
+	photoCount: {
+		color: explore.onMedia,
+		fontSize: 14,
+		fontWeight: "600",
+		fontVariant: ["tabular-nums"],
+		fontFamily: fonts.ui,
+	},
+	photoCredit: {
+		flexShrink: 1,
+		color: explore.onMediaDim,
+		fontSize: 13,
 		fontFamily: fonts.ui,
 	},
 	jumpWrap: { position: "absolute", left: 0, right: 0, bottom: 0 },

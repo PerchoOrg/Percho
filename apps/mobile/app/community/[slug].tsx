@@ -273,18 +273,7 @@ export default function CommunityWhyScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					showPlace
-					{...(photos.length > 0
-						? {
-								photos: {
-									count: photos.length,
-									onPress: () =>
-										router.push({
-											pathname: "/community/photos",
-											params: { slug: data.slug, name: data.name },
-										}),
-								},
-							}
-						: {})}
+					photos={photos}
 					{...(filmBy
 						? {
 								agent: {
