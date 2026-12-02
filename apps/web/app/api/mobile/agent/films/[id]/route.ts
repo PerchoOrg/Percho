@@ -2,6 +2,7 @@
  * One of the agent's films, with its material (phase426).
  *
  *   GET /api/mobile/agent/films/<id> → 200 { film } | 401 | 403 | 404
+ *     (`film.canPublish`: the caller is the super admin and may publish it — phase555)
  *
  *   PATCH /api/mobile/agent/films/<id> body { showName?, narration?, active? } → 200 { film } | 400 | 404 | 409
  *
@@ -22,6 +23,7 @@
  * videos of its material and of its cuts, and the copies Percho took into the community's photo pool are
  * set rejected so no film of Percho's picks them up again.
  */
+import { canPublish } from '@/lib/agent-films/rules';
 import {
   actingAgentId,
   filmDetail,
@@ -42,7 +44,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const film = await filmDetail(await actingAgentId(auth.agent, id), id);
   if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  return NextResponse.json({ film });
+  // The super admin's Publish button (phase555).
+  const publishable = auth.agent.super_admin && canPublish(film.status, film.film !== null);
+  return NextResponse.json({ film: { ...film, canPublish: publishable } });
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

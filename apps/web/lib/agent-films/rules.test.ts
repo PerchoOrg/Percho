@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   INSIDE_RADIUS_M,
   MIN_ITEMS,
+  canPublish,
   filmLine,
   isInside,
   missing,
@@ -195,5 +196,15 @@ describe('filmLine — switched off', () => {
     expect(filmLine('live', m, 'X', null, false).state).toBe('off');
     expect(filmLine('live', m, 'X', null).state).toBe('live');
     expect(filmLine('submitted', m, 'X', null, false).state).toBe('checking');
+  });
+});
+
+describe('canPublish', () => {
+  it('takes a submitted Spotlight whose film is made, and nothing else', () => {
+    expect(canPublish('submitted', true)).toBe(true);
+    expect(canPublish('submitted', false)).toBe(false);
+    expect(canPublish('draft', true)).toBe(false);
+    expect(canPublish('live', true)).toBe(false);
+    expect(canPublish('rejected', true)).toBe(false);
   });
 });

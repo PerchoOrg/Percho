@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:58 UTC — phase555: the super admin publishes a Spotlight from its page; Park Meadows' first Spotlight made
+
+**Objective**: owner submitted his Park Meadows Spotlight (two videos, one photo), then: 「这个如何发布？给我admin一个button」.
+**Park Meadows run** (by hand, as every Spotlight still is): `ingest-agent-film 25f9961d…` → 3 items; `pnpm tour park-meadows --steps research,resolve,photos,ingest,tag,plan,generate,assemble --agent-film 25f9961d…` → run `f7d39e66`, 24 places, 26 shots, assembly `7bcb45d4` ready (Stream `931b0362…`, 74 s). His three items open the film (footage 4 s, photo 3.5 s, footage 3 s). Then `--steps explore` (skipped when `--agent-film` is given, but this community had no page): 27 links, 686 s; `scripts/admin/data/community-{values,highway,safety}.json` gain its entries (69 homes, Forsyth median $674,690; 7.8 min to GA-400; Emory Johns Creek 1.6 mi, Fire Station #6 0.4 mi, zone X).
+**Finding**: a one-item minimum (phase553) does not make a short film — the surroundings carry the length; only the in-community part shrinks.
+**Actions (button)**: `POST /api/mobile/agent/films/<id>/publish` — super admin only (403 otherwise); `canPublish` (rules.ts, tested): submitted and its film made → `status: live`, `live_at` now. `GET …/films/<id>` adds `film.canPublish` for the super admin. App: a green "Publish" button on the Spotlight page when the server says so.
+**Open — a ready cut already plays before it is published**: `vertical-videos.ts` plays any active Spotlight's pointed cut whatever its `status` (noted 2026-11-30). Park Meadows had no Percho film, so this cut became the community's film the moment it rendered. Publish today changes the badge, the Share button and `live_at`'s place in a community's film list — not who can see it. Making `live` the gate is a one-line change he has not ruled on.
+**Blocked**: owner: 「最后一张照片没有任何信息量 删掉」 (the Publix storefront, last shot). The re-cut was prepared — the same assembly less that shot, its narration line trimmed — but the write to `tour_assemblies` / `community_pois` was refused by the session's permission classifier. Not done.
+**Verification**: web tsc 0, `lib/agent-films` vitest 23; mobile tsc 0. Biome's complaints on the touched files are lines main already has. Button not seen on a device; needs an OTA.
+
 ## 2026-12-02 16:27 UTC — phase554.2: `/contribute` says what the sender gets
 
 **Objective**: owner, after phase554.1 pointed out that `/contribute` still said "They help Percho make its video": 「那一页也改 从user角度出发」.
