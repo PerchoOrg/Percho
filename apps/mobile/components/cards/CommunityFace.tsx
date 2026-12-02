@@ -242,13 +242,15 @@ const RAIL_TOP = 58;
 const RAIL_BOTTOM = 92;
 /**
  * The card's two ways on — Explore, and the place's own deck — as round
- * buttons with their words, one over the other on the right edge above the
- * name (phase580; owner off `/demos/card-explore-button-v1`, pick "B", after
+ * buttons with their words, one over the other at the card's lower right, beside
+ * the name (phase580; down from above the name in phase581 —
+ * 「右下角button移到靠近下方的进度条上 如果有一个button 不要留出空位」; owner off `/demos/card-explore-button-v1`, pick "B", after
  * 「explore page 太隐蔽了 根本找不到」 of the name-as-link). `FeedTutorial`
  * points at them with these.
  */
 export const ACTIONS_RIGHT = 8;
-export const ACTIONS_BOTTOM = 88;
+/** Just over the progress bar: the lowest button is level with the name. */
+export const ACTIONS_BOTTOM = 22;
 /** The column: wide enough for "Communities" under its disc. */
 export const ACTIONS_WIDTH = 72;
 export const ACTION_DISC = 46;
@@ -257,8 +259,8 @@ const ACTION_LABEL_LINE = 14;
 /** One button: its disc and its word. */
 export const ACTION_CELL = ACTION_DISC + ACTION_LABEL_GAP + ACTION_LABEL_LINE;
 export const ACTION_GAP = 14;
-/** A home's lines under its name lift the column by this much each. */
-const ACTIONS_LINE_LIFT = 22;
+/** What the name's block keeps clear on its right when the column is there. */
+const INFO_RIGHT_WITH_ACTIONS = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
 
 /**
  * The place pill's right edge: clear of the corner discs and 8pt of air.
@@ -270,20 +272,6 @@ const placeRight = (discs: number) =>
 const PLACE_RIGHT = placeRight(3);
 /** With the feed's fourth disc, the thumbs-down (phase414). */
 const PLACE_RIGHT_WITH_HIDE = placeRight(4);
-/**
- * Longest place name that still shows its distance. The pill has ~205pt on a
- * 361pt card; past ~22 characters of 10.5pt label the name and the distance
- * do not both fit, and the name is the one a buyer needs (owner pick "C",
- * phase394: drop the distance before cutting the name).
- *
- * That is the three-disc pill. The feed's fourth disc takes 44pt of it — about
- * eight characters — which left room for the distance beside only one name in
- * five (phase414 dropped it past 14 characters; owner, 2026-11-28: 「左上角的
- * 地址为啥没有距离了？加上」). A feed card therefore sets the distance UNDER
- * the name, always: every place says how far it is, and the name keeps the
- * whole line. A name past ~24 characters still ends in an ellipsis there.
- */
-const PLACE_NAME_WITH_DISTANCE = 22;
 /**
  * How far a long name may shrink to stay on one line: 27pt → 16pt, which
  * keeps "Sugarloaf Country Club" whole beside its disc and a pill on the
@@ -835,36 +823,21 @@ export function CommunityFace({
 						!!onHide && { right: PLACE_RIGHT_WITH_HIDE },
 					]}
 				>
-					{onHide && !!place.distance ? (
-						// Four discs beside it: the distance under the name.
-						<View style={[styles.placePill, styles.placePillStacked]}>
-							<View style={styles.placePinStacked}>
-								<PinIcon />
-							</View>
-							<View style={styles.placeLines}>
-								<Text style={styles.placeName} numberOfLines={1}>
-									{place.name}
-								</Text>
-								<Text style={styles.placeDistance} numberOfLines={1}>
-									{place.distance}
-								</Text>
-							</View>
-						</View>
-					) : (
-						<View style={styles.placePill}>
-							<PinIcon />
-							<Text style={styles.placeName} numberOfLines={1}>
-								{place.name}
-							</Text>
-							{!!place.distance &&
-								place.name.length <= PLACE_NAME_WITH_DISTANCE && (
-									<>
-										<View style={styles.placeRule} />
-										<Text style={styles.placeDistance}>{place.distance}</Text>
-									</>
-								)}
-						</View>
-					)}
+					{/* One line, the distance first (phase581; owner: 「左上角的
+					    距离number放到location前面 一行就够」). Leading, it is
+					    always whole, and a long name is what gets cut. */}
+					<View style={styles.placePill}>
+						<PinIcon />
+						{!!place.distance && (
+							<>
+								<Text style={styles.placeDistance}>{place.distance}</Text>
+								<View style={styles.placeRule} />
+							</>
+						)}
+						<Text style={styles.placeName} numberOfLines={1}>
+							{place.name}
+						</Text>
+					</View>
 				</View>
 			)}
 
@@ -941,7 +914,12 @@ export function CommunityFace({
 			    community label on top of the community name"). It came down from
 			    the top-left corner, which the place pill now owns. As an eyebrow
 			    it takes no width from the row, so the name keeps all of it. */}
-			<View style={styles.info}>
+			<View
+				style={[
+					styles.info,
+					(!!onExplore || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
+				]}
+			>
 				<View style={styles.tagRow}>
 					<Text style={styles.badgeLabel}>{tag}</Text>
 				</View>
@@ -999,19 +977,11 @@ export function CommunityFace({
 			</View>
 
 			{/* Explore and the place's own deck: round buttons with their words,
-			    one over the other above the name's right end (phase580). Explore
-			    is the white one, and what breathes at 82%. A city card's rail of
-			    parts still runs down behind them — the owner's call, to see the
-			    buttons on the phone first. */}
+			    one over the other at the lower right, standing on the progress
+			    bar (phase580–581). Explore is the white one, and what breathes
+			    at 82%. A card with one button has it at the foot. */}
 			{(!!onExplore || !!deck) && (
-				<View
-					style={[
-						styles.actions,
-						{
-							bottom: ACTIONS_BOTTOM + (lines?.length ?? 0) * ACTIONS_LINE_LIFT,
-						},
-					]}
-				>
+				<View style={styles.actions}>
 					{!!onExplore && (
 						<Animated.View style={breathing}>
 							<Pressable
@@ -1061,7 +1031,8 @@ export function CommunityFace({
 			{/* Tour progress — one dash per PLACE when the film's structure came
 			    down with it, one continuous bar when it did not, and draggable
 			    either way. Only for a card that actually plays something. */}
-			{/* A city film's parts: a rail down the card's right edge, and a
+			{/* A city film's parts: a rail down the card's left edge (the right
+			    until phase581, when Explore's buttons took that side), and a
 			    timeline read top to bottom. The line is the film's progress, a
 			    dot marks where one part hands over to the next, and each part's
 			    name sits level beside its own stretch (the owner's pick of
@@ -1078,8 +1049,8 @@ export function CommunityFace({
 					<LinearGradient
 						colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.22)", "transparent"]}
 						locations={[0, 0.2, 0.38]}
-						start={{ x: 1, y: 0 }}
-						end={{ x: 0, y: 0 }}
+						start={{ x: 0, y: 0 }}
+						end={{ x: 1, y: 0 }}
 						style={styles.scrim}
 						pointerEvents="none"
 					/>
@@ -1317,15 +1288,6 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 		minWidth: 0,
 	},
-	/** The two-line pill: the pin stays with the name, and the corners are a
-	 *  rounded box's rather than a capsule's. */
-	placePillStacked: {
-		alignItems: "flex-start",
-		paddingVertical: 6,
-		borderRadius: 12,
-	},
-	placePinStacked: { paddingTop: 1 },
-	placeLines: { flexShrink: 1, minWidth: 0, gap: 1 },
 	/** Hairline between the place and its distance — the burned pill's rule. */
 	placeRule: {
 		width: 1,
@@ -1376,14 +1338,15 @@ const styles = StyleSheet.create({
 		marginBottom: 6,
 	},
 	/**
-	 * The rail of parts — down the card's right edge, between the top-right
-	 * capsule and the name row. Its cells stack top to bottom, each as tall as
+	 * The rail of parts — down the card's LEFT edge since phase581 (owner,
+	 * with the round buttons on the right: 「把城市的进度条移到左边」), between
+	 * the place pill and the name row. Its cells stack top to bottom, each as tall as
 	 * its part's share of the film (`flexGrow`, inline). Wide enough for the
 	 * longest word and the line; the whole of it takes the touch.
 	 */
 	rail: {
 		position: "absolute",
-		right: 0,
+		left: 0,
 		top: RAIL_TOP,
 		bottom: RAIL_BOTTOM,
 		width: 112,
@@ -1392,7 +1355,7 @@ const styles = StyleSheet.create({
 	/** The film's progress: a 2pt line, 15pt in from the card's edge. */
 	railTrack: {
 		position: "absolute",
-		right: 15,
+		left: 15,
 		top: 0,
 		bottom: 0,
 		width: 2,
@@ -1404,10 +1367,10 @@ const styles = StyleSheet.create({
 	railCell: {
 		flexBasis: 0,
 		minHeight: 0,
-		alignItems: "flex-end",
+		alignItems: "flex-start",
 		justifyContent: "center",
-		paddingRight: 28,
-		paddingLeft: 8,
+		paddingLeft: 28,
+		paddingRight: 8,
 	},
 	/**
 	 * The dot's dark ring, centred on the line: 10pt across, so its centre is
@@ -1415,7 +1378,7 @@ const styles = StyleSheet.create({
 	 */
 	railDotRing: {
 		position: "absolute",
-		right: 11,
+		left: 11,
 		marginTop: -5,
 		width: 10,
 		height: 10,
@@ -1493,10 +1456,11 @@ const styles = StyleSheet.create({
 		color: "rgba(255,255,255,0.7)",
 	},
 	ctaPressed: { opacity: 0.7 },
-	/** The column of action buttons; `bottom` is set inline. */
+	/** The column of action buttons, standing on the progress bar. */
 	actions: {
 		position: "absolute",
 		right: ACTIONS_RIGHT,
+		bottom: ACTIONS_BOTTOM,
 		width: ACTIONS_WIDTH,
 		alignItems: "center",
 		gap: ACTION_GAP,

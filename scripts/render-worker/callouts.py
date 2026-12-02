@@ -56,10 +56,15 @@ COUNT_REST_S = 2.4
 #: with room to spare: a card capped by a short screen crops the film's top
 #: and bottom, and the owner asked for figures well clear of the name
 #: ("不要和底部的city名字重合 向上移动", 2026-11-15).
-FIGURE_BOTTOM = 0.69
-#: Nothing reaches past this, from the left: a city card names its parts down
-#: its right edge (phase360), the words starting at about 77% of the width.
-RIGHT_EDGE = 0.725
+FIGURE_BOTTOM = 0.67
+#: Nothing starts left of this: a city card names its parts down its LEFT edge
+#: (phase581; the right edge from phase360 until then), the words ending at
+#: about 23% of the width.
+LEFT_EDGE = 0.26
+#: Nor reaches past this. Explore and the deck are round buttons at the card's
+#: lower right (phase580), from about 78% across and 68% down — which is also
+#: why `FIGURE_BOTTOM` came up from 0.69.
+RIGHT_EDGE = 0.90
 
 WHITE = (255, 255, 255)
 AMBER = (240, 169, 75)  # `accentOnCard` in apps/mobile/theme/tokens.ts
@@ -253,7 +258,7 @@ def _scrim(c: _Canvas, a: float) -> None:
 def _figure_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
     """`stat`: a large figure, a rule, a label and a source."""
     w, h = c.w, c.h
-    mx = round(w * 0.085)
+    mx = round(w * LEFT_EDGE)
     inner = round(w * RIGHT_EDGE) - mx
     big = str(callout.get("big", ""))
     bfont = _fit(big, _serif, round(w * 0.165), inner, round(w * 0.033))
@@ -295,7 +300,7 @@ def _figure_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
 def _count_block(c: _Canvas, callout: dict[str, Any], t: float, clip_seconds: float) -> None:
     """`count`: a small line chart, the counter under it, then what it counts."""
     w, h = c.w, c.h
-    mx = round(w * 0.085)
+    mx = round(w * LEFT_EDGE)
     pad = round(w * 0.036)
     series = callout.get("series") or []
     lo, hi = float(callout.get("from") or 0), float(callout.get("to") or 0)

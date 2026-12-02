@@ -437,22 +437,19 @@ export function TourHero(props: TourHeroProps) {
 				style={[styles.foot, { bottom: strip ? 50 : 14 }]}
 				pointerEvents="box-none"
 			>
-				{/* The card's two-line label: the place, its distance under it. */}
+				{/* The card's label: the distance, then the place, on one line. */}
 				{place?.name ? (
 					<View style={styles.placePill}>
-						<View style={styles.placePin}>
-							<PinIcon />
-						</View>
-						<View style={styles.placeLines}>
-							<Text style={styles.placeName} numberOfLines={1}>
-								{place.name}
-							</Text>
-							{!!place.distance && (
-								<Text style={styles.placeDistance} numberOfLines={1}>
-									{place.distance}
-								</Text>
-							)}
-						</View>
+						<PinIcon />
+						{!!place.distance && (
+							<>
+								<Text style={styles.placeDistance}>{place.distance}</Text>
+								<View style={styles.placeRule} />
+							</>
+						)}
+						<Text style={styles.placeName} numberOfLines={1}>
+							{place.name}
+						</Text>
 					</View>
 				) : (
 					<View />
@@ -537,18 +534,24 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 		minWidth: 0,
 		flexDirection: "row",
+		alignItems: "center",
 		gap: 5,
 		backgroundColor: redline.photoPill,
 		borderRadius: 12,
-		paddingVertical: 6,
+		paddingVertical: 7,
 		paddingHorizontal: 10,
 	},
-	placePin: { paddingTop: 1 },
-	placeLines: { flexShrink: 1, minWidth: 0, gap: 1 },
+	placeRule: {
+		width: 1,
+		height: 12,
+		backgroundColor: "rgba(255,255,255,0.35)",
+	},
 	placeName: {
 		...redlineText.listingCard.tag,
 		fontSize: 12,
 		color: redline.onPhoto,
+		flexShrink: 1,
+		minWidth: 0,
 	},
 	placeDistance: {
 		...redlineText.listingCard.tag,
