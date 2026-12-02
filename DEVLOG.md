@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 19:35 UTC — phase572: a community's Photos wall; the place label on the city page
+
+**Objective**: Owner, on phase570's two open points: 「做这个」 for the Photos entry (all approved photos, each with its place and distance, tap for the whole photo) and 「做city」 for the place label.
+**Actions**:
+- `apps/web/lib/communities/photos.ts` (+ test): `fetchCommunityPhotos` / pure `galleryPhotos`; `detail.ts` adds `photos` to `GET /api/mobile/community/<slug>`. Stills are the original file through Supabase's image render (480 square thumb, 1600 wide whole), with the Google author per photo.
+- Mobile: `TourHero` `photos` — a "Photos  N" pill on the film's lower right, over the chip strip; `app/community/photos.tsx` — the wall (one section per place, distance beside the name, three across) and its viewer (caption, "Photo: <author>"); `lib/community/photos.ts` (+ test) groups; `detail-dto.ts` mirrors the type. `app/city/[slug].tsx` passes `showPlace`.
+**Decisions**:
+- What "approved" had to become. I told the owner the photos outside a film were unreviewed or rejected; that was a misreading. `poi_photos.status = 'approved'` means "in the current cut" — `plan` demotes everything else to `pending` — so approved IS the film, and `pending` holds both never-judged and passed-the-filter rows. The wall is therefore: the film's photos in film order, then photos a PERSON chose that the film left out — the owner's hand approval (`reviewed_by`), or a file hand-ingested into the community's own places (`source_note`), once tagged and past `initialVerdict` / `isNotOwnPlace`, one copy per picture.
+- Left out, after contact sheets of Great Sky, Arden on Lanier and Sugarloaf: what the page reader scraped from community sites (event calendars, lot maps, a town's shopfronts, one aerial three times) and Google's pending photos of nearby places. Another agent's uploads appear only if Percho's film uses them.
+- Held back: hand-ingested files whose note names a home's listing gallery (`LISTING_MATERIAL`) — Vickery's 6 pool/pavilion shots, Windward's 16 lake shots. They are the best extras and FMLS material he has not ruled on showing outside a film.
+- A route, not an overlay, so the Explore film pauses under it. Photos of a film photo later rejected are not shown.
+**Issues**: `lib/docs/devlog-order.test.ts` fails on main before this branch — phase567.1 (19:15) sits above phase568 (19:25); another session's entries, left as they are. City segments carry a name on about half their shots and no distance, so the city label shows a name or nothing.
+**Resolution**: On production data: Vickery 35 photos (28 film + 7), Windward 30, Great Sky 27, Millcroft 28 (27 + 1 hand-approved); 100–700 ms uncached, inside the detail call's 60 s CDN cache. `pnpm typecheck` clean; 1168 mobile and 1649 web tests pass, the one failure is the DEVLOG order above. Not seen on a device.
+**Learnings**: Read what writes a status before describing it to the owner. Supabase bills image renders per distinct source image a month — about 1,700 if every wall were opened.
+**Next steps**: Owner's word on the listing-gallery photos; a wall for cities was not asked for. No OTA sent.
+
 ## 2026-12-02 19:25 UTC — phase570: the Explore page's film names its place and distance
 
 **Objective**: Owner: buyers who get an agent's share link mostly end up on the Explore page, and the place and distance the feed card shows over the film are not there; he also wants a way to see all of a community's photos, including ones not in the film.

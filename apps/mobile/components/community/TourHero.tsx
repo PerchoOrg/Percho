@@ -88,6 +88,12 @@ export interface TourHeroProps {
 	 * link on this page never saw the card.
 	 */
 	showPlace?: boolean;
+	/**
+	 * The way to the place's photos as stills (phase572): a count on the
+	 * film's lower right, the listing hero's grid button for a community.
+	 * Absent when there are none.
+	 */
+	photos?: { count: number; onPress: () => void };
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -216,6 +222,7 @@ export function TourHero(props: TourHeroProps) {
 		onShare,
 		agent,
 		showPlace = false,
+		photos,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -345,6 +352,22 @@ export function TourHero(props: TourHeroProps) {
 				/>
 			</View>
 
+			{photos && (
+				<Pressable
+					onPress={photos.onPress}
+					hitSlop={8}
+					accessibilityRole="button"
+					accessibilityLabel={`See all ${photos.count} photos`}
+					style={({ pressed }) => [
+						styles.photosBtn,
+						{ bottom: strip ? 56 : 14 },
+						pressed && styles.pressed,
+					]}
+				>
+					<Text style={styles.photosLabel}>{`Photos  ${photos.count}`}</Text>
+				</Pressable>
+			)}
+
 			{strip}
 		</View>
 	);
@@ -399,6 +422,22 @@ const styles = StyleSheet.create({
 	},
 	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
+	/** Over the chip strip (32 + 14 below it), on the place label's glass. */
+	photosBtn: {
+		position: "absolute",
+		right: 12,
+		height: 32,
+		paddingHorizontal: 12,
+		borderRadius: radii.pill,
+		backgroundColor: redline.photoPill,
+		justifyContent: "center",
+	},
+	photosLabel: {
+		color: explore.onMedia,
+		fontSize: 14,
+		fontWeight: "600",
+		fontFamily: fonts.ui,
+	},
 	jumpWrap: { position: "absolute", left: 0, right: 0, bottom: 0 },
 	jumpRow: { paddingHorizontal: 12, paddingBottom: 14, gap: 6 },
 	chip: {
