@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 06:45 UTC — phase524: faster community batch; CPU-only render workers
+
+**Objective**: owner 2026-12-02, watching the 30-community batch (phase522) run at ~17 min a community: 「每一个都有提升的空间吧 抓照片 打tag 拼接 渲染」.
+**Measured before** (15 batch logs): research 109 s, photos 290 s (≈130 s Places fetch one place at a time + ≈180 s waiting on enhancement of every fetched photo, half of which the filter then rejected), tag 240 s (max 782, one Gemini call at a time), plan ≈75 s, generate 101 s (waiting on every pending clip in the table, 15 s polls), assembly render 168 s.
+**Actions**:
+- `photos`: Places fetch 6 places at a time (`lib/utils/map-limit.ts`, order kept). Enhancement is no longer queued here.
+- `tag`: 8 photos at a time; queues enhancement after the filter for kept photos only. `vision-tagger` retries 429/503 with backoff.
+- Curator (`plan`): Files API uploads 8 at a time, chunks in parallel.
+- `run-community-tour.ts`: waits for enhancement after `tag` (5 s polls); `generate` waits for its own film's clips only.
+- `run-community-batch.ts`: research → tag runs `--api-parallel` (6) wide and hands each community to plan → assemble at `--parallel` (3).
+- `worker.py`: seconds per assembly stage on the ready line; `RENDER_WORKER_CPU_ONLY=1` takes only Ken Burns/footage clips and assemblies.
+**Measured after** (15 remaining communities, relaunched 05:33 from the phase524 worktree): photos 4–17 s; first film at 17 min (was 42); steady state still ≈5–6 min a film. tag-with-enhancement 488–580 s — the wait moved to the render workers.
+**Why the render side is the limit**: load average 33–40 looked like a saturated CPU but the CPU was 40% idle; the GPU was 97–99% (Real-ESRGAN enhance, DepthFlow). Generic workers queue CPU work (Ken Burns, assembly) behind GPU work, so more generic workers would only split the GPU. Hence CPU-only workers.
+**Decisions**: the 3 communities mid-run were stopped and re-run (photos, tags and clips reused; one extra research call each). Phase number: phase523 was taken on main by the FMLS-home work, so this is phase524.
+**Next steps**: start 3 CPU-only workers (launchd copies of render-worker with the env var), compare film intervals; restart the general workers for the timing line after the batch.
+
 ## 2026-12-02 06:40 UTC — phase523.2: the Rivermoore Park home in the store app, owner's account only; OTA
 
 **Objective**: owner: 「你们直接推到正式版里 只对我一个人的账户显示」.
