@@ -3,7 +3,7 @@
  * rule is in `lib/agent/role-ask.ts`, the push in `components/RoleGate.tsx`).
  *
  * Two answers and no way round them: an agent goes straight on to their card
- * (`/agent/join`, which leads to their first Spotlight); a buyer goes back to
+ * (`/agent/join`, which ends on the You tab); a buyer goes back to
  * where they were. The You tab's "I'm an agent" row stays for a change of mind.
  */
 import { Stack, router } from "expo-router";
