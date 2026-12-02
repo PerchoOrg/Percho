@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:20 UTC — phase554.1: the agent's line under take-photos for a signed-in buyer too
+
+**Objective**: phase554 left a signed-in non-agent on "Help Percho make its video" and asked the owner; his answer: 「改」.
+**Actions**: `apps/mobile/components/search/EmptySearchActions.tsx` — everyone who is not a signed-in agent now reads "Agents: turn them into a Spotlight with your name on it"; "Help Percho make its video" is gone from the button.
+**Known mismatch**: a signed-in buyer's tap still opens `/contribute`, which says "They help Percho make its video" and makes no Spotlight. An agent on a buyer account switches from the You tab's "I'm an agent" row. Routing untouched.
+**Verification**: mobile `tsc --noEmit` 0, biome clean on the file. Not seen on a device; no OTA sent.
+
 ## 2026-12-02 16:13 UTC — phase554: signed out, the take-photos line speaks to the agent
 
 **Objective**: owner, on the camera button under an empty search: 「take photos button不要说make percho better 要从agent角度讲benefit」. The line he means is "Help Percho make its video", shown under "Take photos or videos of …" to everyone who is not a signed-in agent.
