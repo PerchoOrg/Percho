@@ -142,6 +142,12 @@ export function communityRequestUrl(): string {
 	return `${apiBase()}/api/mobile/community-request`;
 }
 
+/** `/api/mobile/map/places` — every live place as a point, for the
+ *  zoomed-out map (phase531). */
+export function mapPlacesUrl(): string {
+	return `${apiBase()}/api/mobile/map/places`;
+}
+
 /** `/api/mobile/map?minLat=…` — communities + homes in the viewport
  *  (phase281, the zoom-band map). */
 export function mapUrl(b: {

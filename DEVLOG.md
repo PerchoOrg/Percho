@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:37 UTC — phase531: the zoomed-out map shows where Percho is live
+
+**Objective**: owner: 「地图缩小以后 应该能看到全美哪些地方有已经activated 的community 或者 city 然后你可以zoom in to see more」 — follow-up to phase528, which left the far-out map empty.
+**Actions**:
+- Web: `mapPlaces()` in `lib/listings/search.ts` + `GET /api/mobile/map/places` → `{ places: [{kind, slug, name, lat, lng}] }`. Communities = the same video gate as `mapEntities` (`fetchCommunityListCards`); cities = `fetchCityFilms` (service client, as `searchCities` already does — assemblies are admin-only under RLS; only names and points leave). CDN `s-maxage=300`.
+- Mobile: `lib/search/map-places.ts` (parser + world-anchored grid clustering, 72 pt cells, tests), `hooks/use-map-places.ts` (one read per mount), `search.tsx` draws one green count mark per cluster once `latitudeDelta > COUNTY_NAME_MAX_DELTA` (1.2) and nothing is typed; a lone place also shows its name.
+**Decisions**: The viewport endpoint can't serve it (bounds capped at 2°). Marks take no tap — the standing rule that a tap never re-frames the map (2026-09-13); "zoom in to see more" is the buyer's pinch. Metro band (0.3–1.2) unchanged: county names there, dots from 0.3 in.
+**Verification**: mobile tsc 0, vitest 1132; web tsc 0; biome clean on touched files. Not seen on a device.
+**Next steps**: if he wants tap-to-zoom on a mark, it's an exception to the 09-13 rule — ask.
 ## 2026-12-02 07:40 UTC — phase530: Halcyon Garden Homes' film was the shopping centre; three plan rules; not yet withdrawn
 
 **Objective**: owner: 「halcyon garden homes 太差了 根本不达目标」, then 「做」 on: rules in the plan, rebuild Halcyon from in-community footage, withdraw the film meanwhile, list the other films the rules touch.
