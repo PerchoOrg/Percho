@@ -21,6 +21,7 @@ import {
 	type PlaceBlockInput,
 	cellAccessibilityLabel,
 	homeCells,
+	homeSpecCells,
 	isLetterFigure,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
@@ -355,6 +356,20 @@ describe("home figures", () => {
 			{ value: "2,910", label: "sqft" },
 		]);
 		expect(model({ card: listing() }).cells).toHaveLength(2);
+	});
+
+	it("gives a photo home beds, baths and square feet, one to a cell", () => {
+		expect(
+			homeSpecCells(listing({ bedBathSqft: "4 bd · 3.5 ba · 2,910 sqft" })),
+		).toEqual([
+			{ value: "4", label: "beds" },
+			{ value: "3.5", label: "baths" },
+			{ value: "2,910", label: "sqft" },
+		]);
+		expect(homeSpecCells(listing({ bedBathSqft: "3 bd" }))).toEqual([
+			{ value: "3", label: "beds" },
+		]);
+		expect(homeSpecCells(listing({ bedBathSqft: "" }))).toEqual([]);
 	});
 
 	it("leaves out what the listing does not have", () => {

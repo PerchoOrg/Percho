@@ -44,7 +44,6 @@ import {
 	blockHeight,
 	cardWidthFor,
 	feedPage,
-	homesPage,
 } from "./feed-page";
 
 const FEED = readFileSync("app/(tabs)/feed.tsx", "utf8");
@@ -91,28 +90,6 @@ describe("cardFrameHeight", () => {
 		// Pre-layout: the cards must not paint a wrong frame and then jump.
 		expect(cardFrameHeight(0, 396)).toBe(0);
 		expect(cardFrameHeight(700, 0)).toBe(0);
-	});
-});
-
-describe("a neighbourhood's homes", () => {
-	/** The card takes the figures row's height; nothing else on the page moves. */
-	it("gives the figures row to the card", () => {
-		for (const [name, w, h, top, bottom] of DEVICES) {
-			const content = contentOf(h, top, bottom);
-			const feed = feedPage(w, content);
-			const homes = homesPage(w, content);
-			expect(homes.rows, `${name}: rows`).toBe("place");
-			expect(homes.cardWidth).toBe(feed.cardWidth);
-			expect(
-				homes.cardHeight + blockHeight(w, "place"),
-				`${name}: card + block`,
-			).toBeCloseTo(feed.cardHeight + blockHeight(w, "both"), 6);
-		}
-	});
-
-	it("leaves a screen with no figures row as it is", () => {
-		const content = contentOf(667, 20, 0);
-		expect(homesPage(375, content)).toEqual(feedPage(375, content));
 	});
 });
 
