@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:23 UTC — phase536: seventh production OTA
+
+**Objective**: owner: 「ota go」.
+**Actions**: ws6, detached main `4b4528d5`, `ios.buildNumber` "25" uncommitted, fingerprint `e762540b…` (store 1.1.2 build 25); `npx -y eas-cli update --channel production --environment production --platform ios`. Group `2db080c1-ed8c-420f-8435-9229fa295f0d`.
+**Carries**: phase534 (count marks down to the community dots) + phase536 (tap a mark to zoom in) — the only app changes since the sixth OTA `0f4d9c67`.
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 08:21 UTC — phase536: tap a live-place mark to zoom in to it
 
 **Objective**: owner: 「做点一下圆点就自动放大到那」 — explicit exception to the 2026-09-13 rule that a tap never re-frames the map, for the phase531/534 count marks only.
