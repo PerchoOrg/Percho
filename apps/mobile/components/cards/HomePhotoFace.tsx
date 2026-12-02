@@ -11,20 +11,30 @@
  * tour was cut to (「给点背景音乐」) — and until the buyer has once dragged a
  * strip, each one says it can be (「要给个hint 碰一下就手动」).
  *
- * Price, beds · baths and square feet sit over the card, in the place block
- * (`homeCells`). The foot carries what FMLS requires with every listing: the
- * logo, number and update date (`FmlsListingTag`), the brokerage, and the
- * 13.7(e)i notice with 12.3(i)'s sentence.
+ * ── One white card that carries its own facts (phase543) ────────────────────
+ *
+ * phase537 put price, beds · baths and square feet over the card and a foot of
+ * address, community, FMLS tag, brokerage and the 13.7(e)i notice under the
+ * photos. Owner on the phone: 「home card 以及上下部分现在感觉很乱 也不像一个卡片
+ * 可以做滑动的」 — the facts sat in three places and only the photos moved on
+ * a swipe. Off `/demos/home-design-v5` (「做！」): the card is white with a
+ * hairline (a dark one 「和app整体的风格不搭」) and its foot is four lines that
+ * travel with it — price and beds · baths · sqft, the address, up to three
+ * highlights the server derives from the FMLS feed's fields, and the
+ * brokerage with the FMLS number. The community's name is the title over the
+ * card (`PlaceBlock`'s header), with Map and Share behind its "more".
+ *
+ * FMLS on the card, as Redfin's and Zillow's result cards carry it (his
+ * captures, 2026-12-02): the logo on the photo, the number and the brokerage
+ * in the last line. The notice paragraph is at the foot of the home's page,
+ * not here (「主要的照片浏览上没有fmls的条款」).
  *
  * Taps go through the stack's tap slot, like every face: a still tap on a
- * photo or the address opens the home's page, the community name opens the
- * community's. The strip's own drag blocks the deck's pan (as a film's scrub
- * does), so a vertical drag never turns the page and a sideways one still does.
+ * photo or the foot opens the home's page. The strip's own drag blocks the
+ * deck's pan (as a film's scrub does), so a vertical drag never turns the
+ * page and a sideways one still does.
  */
-import {
-	FMLS_LOGO_STATEMENT,
-	FMLS_RESULTS_DISCLOSURE,
-} from "@percho/shared/fmls";
+import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { useVideoPlayer } from "expo-video";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -59,7 +69,6 @@ import {
 	stripLayout,
 } from "../../lib/feed/photo-strip";
 import {
-	COMMUNITY_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
@@ -69,15 +78,11 @@ import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { useStripHintStore } from "../../state/strip-hint";
-import { colors } from "../../theme/tokens";
+import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-import { FmlsListingTag } from "../FmlsListingTag";
+import { FmlsLogo } from "../FmlsListingTag";
 import { CardCorner } from "./CardCorner";
-import {
-	EXPLORE_TAP_TARGET,
-	FMLS_DMCA_TAP_TARGET,
-	SAVE_TAP_TARGET,
-} from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
 
 /** The JS side redraws the strip's window each time it moves this far. */
 const WINDOW_STEP = 120;
@@ -99,6 +104,7 @@ interface HomePhotoFaceProps {
 	tapSlot?: SharedValue<TapSlot>;
 	/** The deck's pan, which the strip's drag blocks. */
 	deckGesture?: GestureType;
+	/** Absent when the title over the card has "more", which holds Share. */
 	onShare?: () => void;
 	onHide?: () => void;
 }
@@ -256,8 +262,15 @@ export function HomePhotoFace({
 
 	const items = box ? stripItems(layout, at, box.h, box.h) : [];
 	const current = box ? stripCurrent(layout, at, box.h) : 0;
-	const listedBy = [card.listAgentName, card.listOfficeName]
-		.filter(Boolean)
+	// The brokerage is what FMLS's disclosure promises with a listing; the
+	// agent's name is on the home's page.
+	const source = [
+		(card.listOfficeName ?? card.listAgentName)
+			? `Listed by ${card.listOfficeName ?? card.listAgentName}`
+			: null,
+		fmlsNumberLabel(card.mlsNumber) ?? null,
+	]
+		.filter((part): part is string => part !== null)
 		.join(" · ");
 
 	return (
@@ -293,6 +306,13 @@ export function HomePhotoFace({
 							<Text style={styles.hintText}>
 								Touch to browse at your own pace
 							</Text>
+						</View>
+					)}
+					{/* VOW 12.3(i): the FMLS logo with the listing — on the photo,
+					    where a results card carries it. */}
+					{!!card.mlsNumber && (
+						<View style={styles.logo} pointerEvents="none">
+							<FmlsLogo />
 						</View>
 					)}
 				</View>
@@ -331,52 +351,38 @@ export function HomePhotoFace({
 					: {})}
 			/>
 
-			<View style={styles.foot}>
-				<View style={styles.addressRow}>
-					<View
-						style={styles.addressCell}
-						onTouchStart={arm(EXPLORE_TAP_TARGET)}
+			<View style={styles.foot} onTouchStart={arm(EXPLORE_TAP_TARGET)}>
+				<View style={styles.priceRow}>
+					<Text
+						style={styles.price}
+						numberOfLines={1}
+						adjustsFontSizeToFit
+						minimumFontScale={0.8}
 					>
-						<Text style={styles.address} numberOfLines={1}>
-							{abbreviateAddress(card.address)}
+						{card.priceLabel || abbreviateAddress(card.address)}
+					</Text>
+					{!!card.bedBathSqft && (
+						<Text style={styles.specs} numberOfLines={1}>
+							{card.bedBathSqft}
 						</Text>
-					</View>
-					{!!card.communityName && (
-						<View
-							style={styles.communityCell}
-							onTouchStart={arm(COMMUNITY_TAP_TARGET)}
-							accessibilityRole="link"
-							accessibilityLabel={`Open ${card.communityName}`}
-						>
-							<Text style={styles.community} numberOfLines={1}>
-								{`${card.communityName} ›`}
-							</Text>
-						</View>
 					)}
 				</View>
-				<FmlsListingTag
-					mlsNumber={card.mlsNumber}
-					updatedAt={card.fmlsUpdatedAt}
-					tone="dark"
-					style={styles.fmlsTag}
-				/>
-				{!!card.mlsNumber && !!listedBy && (
-					<Text style={styles.fine} numberOfLines={1}>
-						{`Listed by ${listedBy}`}
+				{!!card.priceLabel && (
+					<Text style={styles.address} numberOfLines={1}>
+						{[abbreviateAddress(card.address), card.locality]
+							.filter(Boolean)
+							.join(", ")}
 					</Text>
 				)}
-				{/* IDX 13.7(e)i on a preview, with 12.3(i)'s sentence — FMLS's
-				    words verbatim. The whole notice is the way to the DMCA page. */}
-				{!!card.mlsNumber && (
-					<View onTouchStart={arm(FMLS_DMCA_TAP_TARGET)}>
-						<Text style={styles.notice}>
-							{`${FMLS_LOGO_STATEMENT} ${FMLS_RESULTS_DISCLOSURE.before}`}
-							<Text style={styles.noticeLink} accessibilityRole="link">
-								{FMLS_RESULTS_DISCLOSURE.link}
-							</Text>
-							{FMLS_RESULTS_DISCLOSURE.after}
-						</Text>
-					</View>
+				{!!card.highlights?.length && (
+					<Text style={styles.highlights} numberOfLines={1}>
+						{card.highlights.join(" · ")}
+					</Text>
+				)}
+				{!!source && (
+					<Text style={styles.source} numberOfLines={1}>
+						{source}
+					</Text>
 				)}
 			</View>
 		</View>
@@ -386,7 +392,16 @@ export function HomePhotoFace({
 const PILL = "rgba(14,13,11,0.55)";
 
 const styles = StyleSheet.create({
-	face: { flex: 1, backgroundColor: colors.surface, overflow: "hidden" },
+	/** The stack's card box is dark behind every face; this one is white, so
+	 * it draws its own edge to be told from the white page. */
+	face: {
+		flex: 1,
+		backgroundColor: colors.surface,
+		overflow: "hidden",
+		borderRadius: radii.card,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+	},
 	strip: { flex: 1, overflow: "hidden", backgroundColor: colors.surface2 },
 	reel: { position: "absolute", left: 0, right: 0, top: 0 },
 	photo: { position: "absolute", left: 0, backgroundColor: colors.surface2 },
@@ -423,6 +438,7 @@ const styles = StyleSheet.create({
 		bottom: 14,
 		alignItems: "center",
 	},
+	logo: { position: "absolute", right: 14, bottom: 12 },
 	hintText: {
 		...textStyles.footnote,
 		fontSize: 14,
@@ -436,28 +452,33 @@ const styles = StyleSheet.create({
 	},
 	foot: {
 		paddingHorizontal: 16,
-		paddingTop: 10,
-		paddingBottom: 12,
+		paddingTop: 12,
+		paddingBottom: 14,
 		gap: 4,
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
-	addressRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-	addressCell: { flexShrink: 1, minWidth: 0 },
-	address: { ...textStyles.headline, fontSize: 16, color: colors.ink },
-	communityCell: { flexShrink: 0, maxWidth: "55%" },
-	community: {
-		...textStyles.headline,
-		fontSize: 16,
-		color: colors.accent,
+	priceRow: {
+		flexDirection: "row",
+		alignItems: "baseline",
+		justifyContent: "space-between",
+		gap: 10,
 	},
-	fmlsTag: { marginTop: 2 },
-	fine: { ...textStyles.note, color: colors.ink2 },
-	notice: {
-		...textStyles.note,
-		fontSize: 10,
-		lineHeight: 13,
-		color: colors.ink3,
+	price: {
+		...textStyles.title2,
+		flexShrink: 1,
+		fontSize: 28,
+		fontWeight: "800",
+		color: colors.ink,
+		fontVariant: ["tabular-nums"],
 	},
-	noticeLink: { textDecorationLine: "underline" },
+	specs: {
+		...textStyles.footnote,
+		flexShrink: 0,
+		fontWeight: "500",
+		color: colors.ink,
+	},
+	address: { ...textStyles.footnote, color: colors.ink },
+	highlights: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
+	source: { ...textStyles.note, marginTop: 2, color: colors.ink3 },
 });

@@ -115,6 +115,11 @@ export interface PoolListingDTO {
    * Absent when the home has no finished tour.
    */
   musicUrl?: string;
+  /**
+   * Up to three lines for the home card ("Primary on main", "3-car garage"),
+   * by fixed rules over the FMLS feed's fields (`lib/listings/home-details.ts`).
+   */
+  highlights?: string[];
   /** City unit this listing sits in — a tease swipe credits it (§1.7). */
   geoUnitId?: string;
   /**

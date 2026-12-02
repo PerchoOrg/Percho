@@ -40,12 +40,14 @@ import {
 	Image,
 	Pressable,
 	StyleSheet,
+	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BottomSheet } from "../../components/BottomSheet";
 import {
 	type CardRenderArgs,
 	type DeckFollow,
@@ -78,7 +80,11 @@ import { useTestHomes } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
-import type { FeedCardV3, TradeoffCardV3 } from "../../lib/feed/card-types";
+import type {
+	FeedCardV3,
+	ListingCardV3,
+	TradeoffCardV3,
+} from "../../lib/feed/card-types";
 import { cityFilmCard } from "../../lib/feed/city-film-card";
 import { deckKeys } from "../../lib/feed/deck-key";
 import { buildSamplerDeck, samplerEnabled } from "../../lib/feed/dev-sampler";
@@ -118,7 +124,6 @@ import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	AGENT_TAP_TARGET,
 	CARD_TAP_TARGET,
-	COMMUNITY_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
@@ -415,6 +420,15 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	 * not inherit a pause either.
 	 */
 	const [paused, setPaused] = useState(false);
+	/**
+	 * A home card's "more" (phase543): the sheet behind the three dots over
+	 * it — its map, its share, its community. `openMap` is absent for a home
+	 * with nowhere on the map to go.
+	 */
+	const [more, setMore] = useState<{
+		card: ListingCardV3;
+		openMap?: () => void;
+	} | null>(null);
 	/**
 	 * When the card in front came to the front. A verdict's weight is how long
 	 * the buyer had been looking at it (`swipeWeight`).
@@ -1164,6 +1178,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
 
+	/** A home card's title — back, its community, more — is drawn over it. */
+	const titled = !inPlace && page.rows !== "none";
+
 	const renderCard = useCallback(
 		(card: FeedCardV3, args: CardRenderArgs) => {
 			const isTop = args.role === "top";
@@ -1224,7 +1241,10 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 								suspended={held}
 								tapSlot={args.tapSlot}
 								deckGesture={args.deckGesture}
-								{...share}
+								// Share is behind the title's "more" — except where
+								// that title is not drawn: a place's own page, and a
+								// screen with no room for the block.
+								{...(titled ? {} : share)}
 								onHide={() => hideCard(card)}
 							/>
 						);
@@ -1314,6 +1334,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			noteInterest,
 			shareCard,
 			answers,
+			titled,
 		],
 	);
 
@@ -1408,15 +1429,6 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					contactAgent(top.spotlightBy);
 				return;
 			}
-			if (target === COMMUNITY_TAP_TARGET) {
-				// A home card's community name (phase537).
-				const top = deckRef.current[activeIndex];
-				if (top?.kind === "listing" && top.communityId) {
-					emitGesture("explore_tap", top);
-					router.push(`/community/${top.communityId}`);
-				}
-				return;
-			}
 			if (target === DECK_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (!top) return;
@@ -1480,41 +1492,57 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 						communities: pool.communities,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
+		// A home shown as its photos carries its own price and figures, and
+		// its community is the title over it (phase543).
+		const photoHome =
+			card?.kind === "listing" && (card.photos?.length ?? 0) > 1 ? card : null;
+		const openMap =
+			// The card's own point first (owner, 2026-09-14: "redirected to
+			// that community or home on map, not just the county area") —
+			// the city unit only for a card that carries no coordinates.
+			mapPoint !== null
+				? () => {
+						if (card) noteInterest(card, "map");
+						router.navigate({
+							pathname: "/(tabs)/search",
+							params: {
+								focusLat: String(mapPoint.lat),
+								focusLng: String(mapPoint.lng),
+								focusKind: mapPoint.kind,
+							},
+						});
+					}
+				: mapUnitId !== null
+					? () => {
+							if (card) noteInterest(card, "map");
+							router.navigate({
+								pathname: "/(tabs)/search",
+								params: { focus: mapUnitId },
+							});
+						}
+					: undefined;
+		const homeTitle =
+			photoHome && titled
+				? {
+						title: photoHome.communityName ?? photoHome.locality ?? "",
+						subtitle: photoHome.communityName ? (photoHome.locality ?? "") : "",
+						// Back is the card before this one; the first card has none.
+						onBack: canGoBack ? () => pager.current?.page(-1) : undefined,
+						onMore: () =>
+							setMore({ card: photoHome, ...(openMap ? { openMap } : {}) }),
+					}
+				: undefined;
 		return (
 			<PlaceBlock
-				model={model}
+				model={photoHome ? { ...model, cells: [] } : model}
 				facts={page.rows === "both"}
 				header={
 					focus
 						? { ...placeHeader(focus, pool), onBack: backOrFeed }
-						: undefined
+						: homeTitle
 				}
-				onOpenMap={
-					// The card's own point first (owner, 2026-09-14: "redirected to
-					// that community or home on map, not just the county area") —
-					// the city unit only for a card that carries no coordinates.
-					mapPoint !== null
-						? () => {
-								if (card) noteInterest(card, "map");
-								router.navigate({
-									pathname: "/(tabs)/search",
-									params: {
-										focusLat: String(mapPoint.lat),
-										focusLng: String(mapPoint.lng),
-										focusKind: mapPoint.kind,
-									},
-								});
-							}
-						: mapUnitId !== null
-							? () => {
-									if (card) noteInterest(card, "map");
-									router.navigate({
-										pathname: "/(tabs)/search",
-										params: { focus: mapUnitId },
-									});
-								}
-							: undefined
-				}
+				// A home's map is behind its title's "more".
+				onOpenMap={homeTitle ? undefined : openMap}
 				onOpenCell={
 					explore !== null
 						? (cell) => {
@@ -1730,7 +1758,68 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			{inPlace && (
 				<TabBar tabs={APP_TABS} activeKey="feed" onSelect={leaveToTab} />
 			)}
+			{/* A home card's "more" (phase543). Mounted only while open. */}
+			{more && (
+				<BottomSheet visible onClose={() => setMore(null)}>
+					<View style={styles.moreList}>
+						{more.openMap && (
+							<MoreRow
+								label="Show on map"
+								onPress={() => {
+									setMore(null);
+									more.openMap?.();
+								}}
+							/>
+						)}
+						{shareTargetForCard(more.card) && (
+							<MoreRow
+								label="Share this home"
+								onPress={() => {
+									setMore(null);
+									shareCard(more.card);
+								}}
+							/>
+						)}
+						{!!more.card.communityId && (
+							<MoreRow
+								label={`About ${more.card.communityName ?? "the community"}`}
+								onPress={() => {
+									setMore(null);
+									emitGesture("explore_tap", more.card);
+									router.push(`/community/${more.card.communityId}`);
+								}}
+							/>
+						)}
+						<MoreRow
+							label="Report a problem"
+							onPress={() => {
+								setMore(null);
+								void openLink(
+									`mailto:hello@percho.co?subject=${encodeURIComponent(
+										`Problem with ${more.card.address}`,
+									)}`,
+								);
+							}}
+						/>
+					</View>
+				</BottomSheet>
+			)}
 		</SafeAreaView>
+	);
+}
+
+/** One line of a home card's "more" sheet. */
+function MoreRow({ label, onPress }: { label: string; onPress: () => void }) {
+	return (
+		<Pressable
+			onPress={onPress}
+			accessibilityRole="button"
+			style={({ pressed }) => [styles.moreRow, pressed && styles.morePressed]}
+		>
+			<Text style={styles.moreLabel} numberOfLines={1}>
+				{label}
+			</Text>
+		</Pressable>
 	);
 }
 
@@ -1794,6 +1883,15 @@ const styles = StyleSheet.create({
 		borderBottomColor: "transparent",
 		borderLeftColor: colors.ink,
 	},
+	moreList: { paddingHorizontal: 20, paddingTop: 4 },
+	moreRow: {
+		minHeight: 54,
+		justifyContent: "center",
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: colors.border,
+	},
+	morePressed: { opacity: 0.6 },
+	moreLabel: { ...textStyles.body, color: colors.ink },
 	sheet: { paddingHorizontal: 20, paddingTop: 8, gap: 8 },
 	sheetEyebrow: { ...textStyles.caption, color: colors.ink2 },
 	sheetTitle: { ...textStyles.title2, color: colors.ink },

@@ -47,6 +47,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
+import { homeDetailsFromReso } from '../../apps/web/lib/listings/home-details.js';
 import { imageSizeOf } from '../../apps/web/lib/poi/image-size.js';
 import {
   LISTING_PHOTOS_BUCKET,
@@ -156,6 +157,8 @@ async function importOne(listingId: string) {
     external_office: row.ListOfficeName,
     // The number IDX rule 13.7.b says to show with the listing — not ListingKey.
     mls_number: row.ListingId,
+    // What the home page shows beyond the eight columns above (phase543).
+    home_details: homeDetailsFromReso(row as unknown as Record<string, unknown>),
   };
 
   console.log(`\n${listingId} (${row.ListingKey}) — ${row.StandardStatus}, ${photos.length} photo(s)`);

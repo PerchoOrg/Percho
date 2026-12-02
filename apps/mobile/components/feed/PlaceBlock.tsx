@@ -127,6 +127,8 @@ const HEADER_SUB_SIZE = 13;
 const HEADER_MIN_SCALE = 0.8;
 const BACK_ARM = 9;
 const BACK_STROKE = 2;
+const MORE_DOT = 4;
+const MORE_GAP = 3;
 
 // ─── The pin (handoff §4: outlined; 14 tall since phase404.11) ───────
 //
@@ -159,7 +161,22 @@ interface PlaceBlockProps {
 	 * line is not drawn: every card on the page is in that place. One row at
 	 * the place row's height, so the page is laid out exactly as the feed is.
 	 */
-	header?: { title: string; subtitle: string; onBack: () => void } | undefined;
+	header?:
+		| {
+				title: string;
+				subtitle: string;
+				/** Absent: no way back from here, and the disc is not drawn. */
+				onBack?: (() => void) | undefined;
+				/**
+				 * A home card's title (phase543; owner off `/demos/home-design-v5`:
+				 * 「顶部title要怎么居中显示community名字 以及左返回 右more」): a "more"
+				 * disc where Map sits, and the row set down on the card — the
+				 * figures' room is left above it, since a home's figures are on
+				 * its card.
+				 */
+				onMore?: (() => void) | undefined;
+		  }
+		| undefined;
 	/** Open the Explore page on a figure's part. Absent → figures are text. */
 	onOpenCell?: (cell: GlanceCell) => void;
 }
@@ -183,8 +200,10 @@ export function PlaceBlock({
 			? 0
 			: (mapWidth || MAP_WIDTH * k) + PLACE_MAP_GAP * k;
 
+	const onCard = header?.onMore !== undefined;
 	return (
 		<View style={styles.wrap}>
+			{onCard && facts && <View style={styles.factsRoom} />}
 			<View
 				style={styles.placeRow}
 				onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
@@ -193,6 +212,7 @@ export function PlaceBlock({
 					<>
 						<Pressable
 							onPress={header.onBack}
+							disabled={header.onBack === undefined}
 							accessibilityRole="button"
 							accessibilityLabel="Back"
 							hitSlop={{
@@ -204,6 +224,7 @@ export function PlaceBlock({
 							style={({ pressed }) => [
 								styles.backDisc,
 								pressed && styles.backPressed,
+								header.onBack === undefined && styles.unseen,
 							]}
 						>
 							<View style={styles.backArm} />
@@ -243,6 +264,29 @@ export function PlaceBlock({
 					</View>
 				)}
 
+				{header?.onMore !== undefined && (
+					<Pressable
+						onPress={header.onMore}
+						accessibilityRole="button"
+						accessibilityLabel="More"
+						hitSlop={{
+							top: MAP_SLOP + TOUCH_SLOP,
+							bottom: MAP_SLOP + TOUCH_SLOP,
+							left: MAP_SLOP,
+							right: EDGE * k,
+						}}
+						style={({ pressed }) => [
+							styles.backDisc,
+							styles.moreDisc,
+							pressed && styles.backPressed,
+						]}
+					>
+						<View style={styles.moreDot} />
+						<View style={styles.moreDot} />
+						<View style={styles.moreDot} />
+					</Pressable>
+				)}
+
 				{onOpenMap !== undefined && (
 					<Pressable
 						onPress={onOpenMap}
@@ -268,7 +312,7 @@ export function PlaceBlock({
 				)}
 			</View>
 
-			{facts && (
+			{facts && !onCard && (
 				<View style={styles.factsRow}>
 					{model.cells.map((cell, i) =>
 						onOpenCell !== undefined ? (
@@ -434,6 +478,18 @@ function sheet(k: number) {
 			backgroundColor: feedHeader.backFill,
 		},
 		backPressed: { backgroundColor: feedHeader.backPressed },
+		/** Kept in the row so the title stays centred; nothing to see or press. */
+		unseen: { opacity: 0 },
+		/** "More": the back disc's twin at the other end, three dots across. */
+		moreDisc: { flexDirection: "row", gap: MORE_GAP * k },
+		moreDot: {
+			width: MORE_DOT * k,
+			height: MORE_DOT * k,
+			borderRadius: (MORE_DOT / 2) * k,
+			backgroundColor: feedHeader.backArm,
+		},
+		/** The figures row's room, left empty over a home card's title. */
+		factsRoom: { minHeight: FACTS_ROW * k, marginBottom: ROW_GAP * k },
 		/** A chevron from two borders, pointing left; nudged to sit centred. */
 		backArm: {
 			width: BACK_ARM * k,

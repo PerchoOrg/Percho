@@ -31,6 +31,8 @@ export interface CostInput {
 	annualRate: number;
 	downFraction: number;
 	hoaMonthlyUsd?: number;
+	/** The home's own tax bill for a year, when the listing gives it. */
+	annualTaxUsd?: number;
 }
 
 export interface CostBreakdown {
@@ -44,12 +46,13 @@ export interface CostBreakdown {
 }
 
 export function buildCost(input: CostInput): CostBreakdown {
-	const { priceUsd, annualRate, downFraction, hoaMonthlyUsd } = input;
+	const { priceUsd, annualRate, downFraction, hoaMonthlyUsd, annualTaxUsd } =
+		input;
 	const monthly = computeMonthly({
 		priceUsd,
 		annualRate,
 		downFraction,
-		annualTaxUsd: priceUsd * DEFAULT_TAX_RATE,
+		annualTaxUsd: annualTaxUsd ?? priceUsd * DEFAULT_TAX_RATE,
 		...(hoaMonthlyUsd !== undefined ? { hoaMonthlyUsd } : {}),
 	});
 	const insuranceUsd = Math.round((priceUsd * DEFAULT_INSURANCE_RATE) / 12);
@@ -73,6 +76,8 @@ export function assumptionLine(input: {
 	/** Survey week of the rate; adds a dated caveat once it is stale. */
 	rateAsOf?: string;
 	now?: Date;
+	/** The tax bar is the home's own bill, not the default rate. */
+	ownTax?: boolean;
 }): string {
 	const down = Math.round(input.downFraction * 100);
 	const pct = (r: number) => (r * 100).toFixed(2).replace(/0$/, "");
@@ -80,5 +85,6 @@ export function assumptionLine(input: {
 		input.rateAsOf !== undefined
 			? `${formatRate(input.annualRate)} 30-yr fixed (Freddie Mac, ${formatAsOf(input.rateAsOf)}${isRateStale(input.rateAsOf, input.now) ? " — may be out of date" : ""})`
 			: `${formatRate(input.annualRate)} 30-yr fixed`;
-	return `Assumes ${down}% down, ${rate}, ${pct(DEFAULT_TAX_RATE)}% property tax, ${pct(DEFAULT_INSURANCE_RATE)}% insurance, ${pct(DEFAULT_MAINTENANCE_RATE)}%/yr upkeep. Not a lending offer.`;
+	const tax = input.ownTax ? "" : ` ${pct(DEFAULT_TAX_RATE)}% property tax,`;
+	return `Assumes ${down}% down, ${rate},${tax} ${pct(DEFAULT_INSURANCE_RATE)}% insurance, ${pct(DEFAULT_MAINTENANCE_RATE)}%/yr upkeep. Not a lending offer.`;
 }
