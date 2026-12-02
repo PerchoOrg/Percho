@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:13 UTC — phase554: signed out, the take-photos line speaks to the agent
+
+**Objective**: owner, on the camera button under an empty search: 「take photos button不要说make percho better 要从agent角度讲benefit」. The line he means is "Help Percho make its video", shown under "Take photos or videos of …" to everyone who is not a signed-in agent.
+**Actions**: `apps/mobile/components/search/EmptySearchActions.tsx` — signed out, the line is now "Agents: turn them into a Spotlight with your name on it". A signed-in agent's line is unchanged ("Turn them into a Spotlight with your name on it").
+**Decisions**: a signed-in non-agent still reads "Help Percho make its video" — their tap goes to `/contribute`, where no Spotlight comes of it (phase516), so the agent's benefit there would promise what the next screen does not do. Signed out the promise holds: sign-in, then "agent or buyer?", then `/agent/join`. Raised with the owner rather than guessed.
+**Verification**: mobile `tsc --noEmit` 0, biome clean on the file. Not seen on a device.
+**Next steps**: owner's word on the signed-in buyer's line; reaches phones with the next OTA or build, not before.
 ## 2026-12-02 16:12 UTC — phase552: twelfth production OTA
 
 **Objective**: owner: 「ota」.
