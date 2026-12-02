@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDITORIAL_DROP_REASON, initialVerdict } from './shots';
+import { EDITORIAL_DROP_REASON, initialVerdict, isNotOwnPlace } from './shots';
 
 const photo = (tags: Record<string, unknown>, source?: string) => ({
   ai_tags: { description: 'x', usable: true, residential_scope: 'none', ...tags },
@@ -67,5 +67,78 @@ describe('initialVerdict — the editorial rejects', () => {
     expect(initialVerdict(photo({ primary_category: 'interior' }, 'agent_upload'))).toEqual({
       ok: true,
     });
+  });
+});
+
+describe("isNotOwnPlace — the community's own act", () => {
+  const storefront = (description: string) =>
+    isNotOwnPlace({ primary_category: 'storefront', description });
+
+  it("drops a business's shopfront from a shopping centre's page", () => {
+    expect(
+      storefront('Exterior entrance to an Allstate insurance office located in a brick building.'),
+    ).toBe(true);
+    expect(
+      storefront(
+        'Storefront exterior of a State Farm insurance agency featuring classical columns and brick architecture.',
+      ),
+    ).toBe(true);
+    expect(
+      storefront('The front entrance and signage for Bryan White Art located in a brick building.'),
+    ).toBe(true);
+  });
+
+  it('drops a site map, whatever the category', () => {
+    expect(
+      isNotOwnPlace({
+        primary_category: 'other',
+        description: 'A map of Vickery Village, illustrating the layout of buildings.',
+      }),
+    ).toBe(true);
+    expect(
+      isNotOwnPlace({
+        primary_category: 'other',
+        description:
+          'A digital plot map/site plan of the Governors Preserve Paxton residential community.',
+      }),
+    ).toBe(true);
+  });
+
+  it("keeps the community's own buildings, which the tagger also files as storefronts", () => {
+    expect(
+      storefront(
+        'Exterior view of the Aberdeen Clubhouse featuring stone architecture, a tower, and manicured landscaping.',
+      ),
+    ).toBe(false);
+    expect(
+      storefront(
+        'The stone-faced entrance gatehouse of St Marlo Country Club with landscaping and guard booths.',
+      ),
+    ).toBe(false);
+    expect(
+      storefront(
+        'Exterior view of the Medlock Bridge community amenity building with a large front porch and lawn.',
+      ),
+    ).toBe(false);
+    expect(
+      storefront(
+        'The entrance to The Lodge at Village Center in Windermere, featuring a wooden pergola over the doorway.',
+      ),
+    ).toBe(false);
+  });
+
+  it('leaves everything that is not a storefront or a plan alone', () => {
+    expect(
+      isNotOwnPlace({
+        primary_category: 'landscape',
+        description: 'A pond with two chairs on the bank.',
+      }),
+    ).toBe(false);
+    expect(
+      isNotOwnPlace({
+        primary_category: 'signage',
+        description: 'A stone monument with a map pin logo.',
+      }),
+    ).toBe(false);
   });
 });

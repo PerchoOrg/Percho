@@ -195,6 +195,29 @@ export function isEditorialReject(tags: { primary_category?: string; description
   );
 }
 
+/**
+ * In the community's own act, a shopfront or a site map is not the community.
+ * Vickery's "community site" was its shopping centre's merchant directory, and
+ * the film opened on an art dealer's door, the centre's plan and two insurance
+ * offices, labelled Entrance and Amenities (owner 2026-12-02: 「刚开始几张照片
+ * 不是amenities」). The tagger files a clubhouse and a gatehouse as `storefront`
+ * too, so a storefront stays only when its description reads as the community's
+ * own building. PURE.
+ */
+const OWN_BUILDING =
+  /\b(club ?house|club|amenity|amenities|community|gate|gated|gatehouse|monument|pavilion|lodge|pool|cabana|townho\w+|homes|residential|hoa)\b/i;
+const PLAN_START = /^(an? |the )?(\w+ ){0,3}(map|site ?plan|master ?plan|plat)\b/i;
+export const NOT_OWN_PLACE_DROP_REASON =
+  "a business's shopfront or a site map — not the community's own place";
+
+export function isNotOwnPlace(tags: { primary_category?: string; description?: string }) {
+  const description = (tags.description ?? '').trim();
+  return (
+    (tags.primary_category === 'storefront' && !OWN_BUILDING.test(description)) ||
+    PLAN_START.test(description)
+  );
+}
+
 export function initialVerdict(p: {
   ai_tags?: Record<string, unknown> | null;
   width_px?: number | null;
@@ -517,6 +540,10 @@ export async function computeFinalShots(
       const ownerPick = !!p.reviewed_by && p.status === 'approved';
       if (!ownerPick && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: LISTING_PHOTO_DROP_REASON });
+        continue;
+      }
+      if (!ownerPick && p.source !== 'agent_upload' && isNotOwnPlace(tags)) {
+        dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: NOT_OWN_PLACE_DROP_REASON });
         continue;
       }
       const amenity = amenityOf(tags);
