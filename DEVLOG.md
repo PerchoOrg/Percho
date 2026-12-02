@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:32 UTC — phase543: tenth production OTA
+
+**Objective**: owner: 「ota」.
+**Actions**: ws6, detached main `434762bd`, `ios.buildNumber` "25" uncommitted, fingerprint `e762540b…` (store 1.1.2 build 25); `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `2cd9d4e1-6df6-4cfb-9e9b-e49543adbfb1`, iOS update `01a2372b-4072-7c73-8d80-93288802364e`.
+**Carries**: phase543 only — `git diff cc4a2ad4 434762bd -- apps/mobile packages` is its fifteen files (the home card, the title over it, the home page). Homes stay behind `HOME_TESTERS` (owner + FMLS review account); `PlaceBlock` and the feed screen changed for everyone, but only a photo home takes the new title.
+**Not seen on a device before publishing** — the owner's phone is the first look.
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 14:21 UTC — phase543: the home card and the home page rebuilt — white card with its own facts, a title bar, a page on the FMLS feed's fields
 
 **Objective**: owner on `/demos/home-design-v5` (phase542): 「做！」. The three asks behind it: the card and what sits over and under it were a mess and did not read as a card (after the phase537 OTA); no FMLS terms on the photo browsing, as Zillow and Redfin have it; the home page was thin and still not photos.
