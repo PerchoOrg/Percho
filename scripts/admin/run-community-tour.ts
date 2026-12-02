@@ -187,8 +187,14 @@ async function main() {
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
         // which is what fills the statuses the review gate is about. Bounded
-        // internally at 220s, so a large pile needs the step run twice.
+        // internally at 220s, so a large pile needs the step run twice — the
+        // script goes round itself, so a batch needs no second invocation.
         result = await runTag(sb, run);
+        while ((result as { unreached?: number }).unreached) {
+          const again = await getRun(sb, runId as string, scope);
+          if (!again) throw new Error(`run ${runId} vanished`);
+          result = await runTag(sb, again);
+        }
         break;
       case 'plan':
         result = await runPlan(sb, run);

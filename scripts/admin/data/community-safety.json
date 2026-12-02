@@ -106,6 +106,21 @@
         "sfha": true
       }
     },
+    "grand-cascades": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 4.7
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #10",
+        "miles": 1.7
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "harlow-east": {
       "hospital": {
         "name": "WellStar North Fulton Hospital",
