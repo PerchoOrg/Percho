@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:15 UTC — phase533: asking prices on the 30 batch cards; five cleaner names
+
+**Objective**: owner on the 2026-12-02 batch cards: 「要修 价格也得修」 — the raw names, and prices that were county estimates or the city's Zillow value.
+**Prices** (`scripts/admin/community-profiles/<slug>.json`, `estimate` block, phase517's rule and source): homes for sale under each community's MLS subdivision name on southmark-properties.com's search (rendered with headless Chrome — the subdivision page stops at 12; Twin Lakes has 59), filtered to the community's own city, lots without bedrooms dropped (Echelon listed three). Counts match the FMLS snapshot of 2026-12-02 00:05 within one or two. Median of each: Waterhaven $679K (14) · Vickery $1.2M (12) · Rivermoore Park $1.1M (11) · Palisades $571K (11) · Chattahoochee River Club $837K (10) · James Creek $555K (10) · Hemingway $430K (10) · IveyBrooke $556K (10, Alpharetta) · Halcyon $775K (9) · Overlook $581K (9) · Bridgetowne $469K (7) · Berkeley Mill $584K (8) · Hillshire $694K (8) · Arden on Lanier $985K (8) · Echelon $3.5M (8) · Twin Lakes $470K (56) · Reunion $650K (22) · Del Webb Chateau Elan $577K (20) · Chateau Elan $1.2M (20) · Great Sky $579K (28) · River Green $472K (16) · Woodmont $792K (18) · Governors Preserve $870K (13) · Martin Springs $429K (18) · Beacon $430K (16) · Water Oak Estates $503K (9) · Hamilton Mill $599K (32) · Sterling on the Lake $517K (22) · Heritage at Roswell $565K (13) · Martin's Landing $595K (12). The two plat-fragment films live on `vickery` / `chattahoochee-river-club` since phase527, so their files carry those slugs. The site's search is case-sensitive ("Sterling On The Lake" finds 23, "Sterling on the Lake" 0).
+**Names** (rows, the community's own place names, and the run's shot labels, then `--steps assemble` so the end card follows): "Martins Landing/lakeview Homes" → Martin's Landing (14 places), "Sterling on The Lake" → Sterling on the Lake (6), "Iveybrooke Townhomes" → IveyBrooke, "Hillshire Commons" → Hillshire, "Reunion Country Club" → Reunion (its club and golf course keep "Reunion Country Club"), and Hemingway's places and labels after phase527's rename. Narration left as voiced.
+**Issues**: Halcyon, Bridgetowne, Berkeley Mill, Chateau Elan and Chattahoochee River Club are withdrawn (phase530); their cards get the price anyway. Asking prices are a snapshot dated in `basis`.
+**Next steps**: `community:profile --apply` for these slugs from main; `community:audit`.
+
 ## 2026-12-02 08:12 UTC — phase531: sixth production OTA
 
 **Objective**: owner: 「推ota」 after phase531.
