@@ -18,6 +18,8 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- Tap a photo on a neighbourhood's or city's page to see the whole picture, full screen
+- A city's page has the same Video / Photos switch as a neighbourhood's
 - A neighbourhood's page has a Video / Photos switch on its video: Photos shows every photo of the place as a still, right where the video plays — swipe through them, each with its place and distance — including photos the video does not use
 - A city's page now names the place its video is showing, like a neighbourhood's
 - A neighbourhood's page now names the place its video is showing and how far away it is, at the video's lower left — the same label the card has

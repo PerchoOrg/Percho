@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 20:30 UTC — phase574: a tapped still opens whole; the city film gets the Video / Photos switch
+
+**Objective**: Owner, on phase573: 「点一下看大图 city也做一样的」.
+**Actions**:
+- Mobile: `components/community/PhotoViewer.tsx` (new) — the whole photo (`contain`) over the page, swipe to the next, place · distance and "Photo: <author>" underneath, ✕ to close; an absolute View the screen mounts while open, not a route. `TourHero` `onOpenPhoto`: a tap on a still. `app/community/[slug].tsx` and `app/city/[slug].tsx` hold the open photo and mount the viewer; the city page now passes its `photos` to the hero, so it has the same switch.
+- Web: `lib/communities/photos.ts` `fetchCityFilmPhotos` (+ test) and `photos` on `GET /api/mobile/city/<slug>` (`@percho/shared/city`). A city's stills are its film's photos in film order and nothing else: a city's `approved` is "in the cut" too, and its plan clears a hand approval it does not use. A shot the script left unnamed takes its place's name. A Commons file is credited "author · licence" beside the photo; the file's link stays in the page's credits.
+**Decisions**: `galleryPhotos` takes `filmPhotoOk`: a community skips a film photo whose status is `rejected`; a city's verdicts are its own (phase343), so it skips only a rejection that holds everywhere (`isLegalRejection`). The viewer opens on the tapped photo; closing it leaves the hero where it was.
+**Resolution**: On production data all eight filmed cities return every film photo (22–29 each), none unnamed, every one credited. `pnpm typecheck` clean; mobile and web community/city suites pass; edited files lint clean. Not seen on a device.
+**Next steps**: No OTA sent. Still open: listing-gallery photos as stills (phase572).
+
 ## 2026-12-02 20:10 UTC — phase573: the Explore film's Video / Photos switch; the place label at the lower left
 
 **Objective**: Owner, with a screenshot of Rivermoore Park after the twentieth OTA: 「地址放到左下角？」 and 「photos 和video可以自由切换button？不要到另一个页面了」.

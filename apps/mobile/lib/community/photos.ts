@@ -10,9 +10,9 @@ import type { CommunityDetailDTO, CommunityPhotoDTO } from "./detail-dto";
  * The photos to show. The page is cast from JSON, not parsed, so an entry
  * without its two URLs is dropped here rather than drawn as a blank tile.
  */
-export function wallPhotos(
-	data: Pick<CommunityDetailDTO, "photos">,
-): CommunityPhotoDTO[] {
+export function wallPhotos(data: {
+	photos?: CommunityDetailDTO["photos"];
+}): CommunityPhotoDTO[] {
 	return (Array.isArray(data.photos) ? data.photos : []).filter(
 		(p) =>
 			typeof p?.id === "string" &&
@@ -21,4 +21,13 @@ export function wallPhotos(
 			typeof p.thumbUrl === "string" &&
 			p.thumbUrl !== "",
 	);
+}
+
+/** "Vickery Pool · 0 mi" — what the viewer prints under a photo. */
+export function photoCaption(
+	photo: Pick<CommunityPhotoDTO, "name" | "distance">,
+): string {
+	return [(photo.name ?? "").trim(), photo.distance ?? ""]
+		.filter(Boolean)
+		.join(" · ");
 }

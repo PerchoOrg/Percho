@@ -100,6 +100,11 @@ export interface TourHeroProps {
 	 * 可以自由切换… 不要到另一个页面了」). Absent or empty when there are none.
 	 */
 	photos?: readonly CommunityPhotoDTO[];
+	/**
+	 * A still was tapped (phase574, owner: 「点一下看大图」): the page opens
+	 * the whole photo over itself (`PhotoViewer`).
+	 */
+	onOpenPhoto?: (index: number) => void;
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -229,6 +234,7 @@ export function TourHero(props: TourHeroProps) {
 		agent,
 		showPlace = false,
 		photos,
+		onOpenPhoto,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -337,12 +343,18 @@ export function TourHero(props: TourHeroProps) {
 					windowSize={3}
 					onScroll={onPhotoScroll}
 					scrollEventThrottle={32}
-					renderItem={({ item }) => (
-						<Image
-							source={{ uri: item.url }}
-							style={{ width, height, backgroundColor: explore.overlayBg }}
-							resizeMode="cover"
-						/>
+					renderItem={({ item, index }) => (
+						<Pressable
+							onPress={() => onOpenPhoto?.(index)}
+							accessibilityRole="imagebutton"
+							accessibilityLabel="See the whole photo"
+						>
+							<Image
+								source={{ uri: item.url }}
+								style={{ width, height, backgroundColor: explore.overlayBg }}
+								resizeMode="cover"
+							/>
+						</Pressable>
 					)}
 				/>
 			)}
