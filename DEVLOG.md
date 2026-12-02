@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:15 UTC — phase534: live-place marks run down to the community dots
+
+**Objective**: owner on the phone after the phase531 OTA: 「圆点放大 变多 但是突然就都没了 然后再放大 会出现之前的那种社区圆圈」 — the count marks stopped at `latitudeDelta` 1.2, the community dots start at 0.3; the metro between showed nothing.
+**Actions**: `search.tsx` — count marks now drawn whenever `!cityBand` (Δ > 0.3), not only past 1.2. A lone place's name only past 1.2 (`placesNamed`), so the metro band is dots, not a field of words again; the naming flag is in the marker key (`tracksViewChanges={false}`).
+**Verification**: mobile tsc 0, vitest 1132, biome clean. Not seen on a device.
+
 ## 2026-12-02 08:15 UTC — phase533: asking prices on the 30 batch cards; five cleaner names
 
 **Objective**: owner on the 2026-12-02 batch cards: 「要修 价格也得修」 — the raw names, and prices that were county estimates or the city's Zillow value.
