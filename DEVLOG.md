@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 21:45 UTC — phase578.1: the twenty-second production OTA
+
+**Objective**: Owner: 「ota」, after phase578 — the Explore film's categories as a segmented progress bar and the square Video / Photos switch — to store build 25.
+**Actions**: ws6, detached main `3b4ad539`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `ca314131-4b81-4864-bd3e-222af26d3ec5`, iOS update `01a23894-9c5e-7e09-8851-6214c9ca3cfd`.
+**Decisions**: From main: the only app change since the twenty-first OTA (`3739d9bd`) is phase578's three files (`git diff --stat 3739d9bd 3b4ad539 -- apps/mobile packages`).
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released. Open: listing-gallery photos as stills (phase572).
+
 ## 2026-12-02 21:35 UTC — phase578: the Explore film's categories are a segmented progress bar; the Video / Photos switch is square
 
 **Objective**: Owner: 「b」 off `/demos/explore-film-controls-v1` (phase576) — after 「photo video不要圆角button」 and 「底下的categories换一种样式」.
