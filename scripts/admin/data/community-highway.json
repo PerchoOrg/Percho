@@ -181,6 +181,11 @@
       "minutes": 4,
       "miles": 2.2
     },
+    "park-meadows": {
+      "road": "GA-400",
+      "minutes": 7.8,
+      "miles": 5.3
+    },
     "reunion-country-club": {
       "road": "I-985",
       "minutes": 10.9,

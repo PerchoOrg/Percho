@@ -556,6 +556,21 @@
         "sfha": false
       }
     },
+    "park-meadows": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 1.6
+      },
+      "fire": {
+        "name": "Forsyth County Fire Station #6",
+        "miles": 0.4
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "reunion-country-club": {
       "hospital": {
         "name": "Northeast Georgia Medical Center Braselton",

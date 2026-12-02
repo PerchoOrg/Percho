@@ -93,6 +93,15 @@ export function missing(m: MediaSummary, communityName: string): string | null {
   return null;
 }
 
+/**
+ * Whether Percho can publish a Spotlight (phase555): the agent has asked for
+ * it and its film is made. A draft is still the agent's; a live or rejected
+ * one has had its verdict.
+ */
+export function canPublish(status: FilmStatus, hasCut: boolean): boolean {
+  return status === 'submitted' && hasCut;
+}
+
 export type FilmLine = {
   /** The badge on the film's row. */
   state: 'needs_material' | 'checking' | 'live' | 'not_published' | 'off';

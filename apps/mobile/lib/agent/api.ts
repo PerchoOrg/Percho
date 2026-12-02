@@ -97,6 +97,8 @@ export type FilmDetail = Omit<FilmListItem, "items" | "coverUrl"> & {
 	owner?: AgentCard | null;
 	/** False when the agent switched it off (phase451). Absent from an older server. */
 	active?: boolean;
+	/** The super admin may publish it: submitted, its film made (phase555). */
+	canPublish?: boolean;
 	/** Each voice's cut: ready, being made, or never asked for (phase472). */
 	voices?: {
 		percho: "ready" | "making" | null;
@@ -249,6 +251,10 @@ export const remakeFilm = (filmId: string) =>
 
 export const submitFilm = (filmId: string) =>
 	call<{ status: "submitted" }>(`/films/${filmId}/submit`, { method: "POST" });
+
+/** Percho publishes a Spotlight it has made — the super admin only (phase555). */
+export const publishFilm = (filmId: string) =>
+	call<{ status: "live" }>(`/films/${filmId}/publish`, { method: "POST" });
 
 /** What a failed call says to the agent. */
 export function problem(r: { status: number; error: string }): string {

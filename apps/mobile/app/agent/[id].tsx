@@ -37,6 +37,7 @@ import {
 	getFilm,
 	markUploaded,
 	problem,
+	publishFilm,
 	remakeFilm,
 	setFilmActive,
 	setFilmOptions,
@@ -73,7 +74,7 @@ export default function SpotlightScreen() {
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<
-		null | "make" | "option" | "remake" | "active"
+		null | "make" | "option" | "remake" | "active" | "publish"
 	>(null);
 	// Material going up from the grid's + tile: done of total.
 	const [adding, setAdding] = useState<{ done: number; total: number } | null>(
@@ -117,6 +118,19 @@ export default function SpotlightScreen() {
 					}
 				: f,
 		);
+		load();
+		if (userId) void reload(userId);
+	};
+
+	// The super admin's button on a Spotlight Percho has made (phase555).
+	const publish = async () => {
+		setBusy("publish");
+		const r = await publishFilm(id);
+		setBusy(null);
+		if (!r.ok) {
+			Alert.alert("Not published", problem(r));
+			return;
+		}
 		load();
 		if (userId) void reload(userId);
 	};
@@ -344,6 +358,14 @@ export default function SpotlightScreen() {
 							label="Activate"
 							onPress={() => void switchTo(true)}
 							busy={busy === "active"}
+						/>
+					) : null}
+					{film.canPublish ? (
+						<PageButton
+							look="go"
+							label="Publish"
+							onPress={() => void publish()}
+							busy={busy === "publish"}
 						/>
 					) : null}
 					{state === "needs_material" ? (
