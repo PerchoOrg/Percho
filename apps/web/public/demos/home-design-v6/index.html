@@ -191,6 +191,15 @@ td.n{color:#A24B2A;font-weight:700;white-space:nowrap}
 .cb em{margin-left:auto;font-style:normal;color:var(--ink3)}
 .dock .x{flex:none;width:50px;border:1px solid rgba(0,0,0,.14);color:#111;font-weight:400}
 .dock .sv{width:50px}
+.b2{display:flex;align-items:center;gap:12px}
+.bt{flex:1;min-width:0}
+.r2s{margin-top:3px;font:500 15px/1.4 var(--ui);color:#fff;white-space:nowrap}
+.r2a{margin-top:3px;font:400 15px/1.4 var(--ui);color:rgba(255,255,255,.84);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go2{flex:none;height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--green);font:600 16px/44px var(--ui)}
+.hint{bottom:48px}
+.wm2{position:absolute;right:12px;bottom:12px;z-index:3;height:24px;padding:0 8px 0 3px;border-radius:6px;background:rgba(255,255,255,.94);display:flex;align-items:center;gap:5px}
+.wm2 .fmls{background:transparent;padding:0 3px}
+.wm2 b{font:600 11px var(--ui);color:#111}
 .fitc{background:#fff;border-radius:20px;margin:12px 12px 0;padding:16px}
 .fitc h5{font:700 17px var(--ui);margin-bottom:8px}
 .fitc div{display:flex;gap:10px;align-items:center;font:400 15px/1.5 var(--ui);padding:3px 0}
@@ -226,13 +235,15 @@ td.n{color:#A24B2A;font-weight:700;white-space:nowrap}
                 </div>
                 <div class="track"><i id="thumb"></i></div>
                 <div class="hint" id="hint"><span>Touch to browse at your own pace</span></div>
-                <span class="fmls wm">FMLS<sup>IDX</sup></span>
+                <span class="wm2"><span class="fmls">FMLS<sup>IDX</sup></span><b id="num">FMLS #0000000</b></span>
               </div>
-              <div class="band">
-                <div class="r1"><b id="price">$735,000</b><span id="spec">4 bd · 3 ba · 2,910 sqft</span></div>
-                <div class="r2"><span id="addr">1234 Sample Ln, Suwanee, GA</span></div>
-                <div class="r3" id="tags">Primary on main · Finished basement · 3-car garage</div>
-                <div class="r4" id="src">Listed by Sample Realty · FMLS #0000000</div>
+              <div class="band b2">
+                <div class="bt">
+                  <div class="r1"><b id="price">$735,000</b></div>
+                  <div class="r2s" id="spec">4 bd · 3 ba · 2,910 sqft</div>
+                  <div class="r2a" id="addr">1234 Sample Ln, Suwanee, GA</div>
+                </div>
+                <div class="go2">Explore ›</div>
               </div>
             </div>
           </div>
@@ -243,9 +254,11 @@ td.n{color:#A24B2A;font-weight:700;white-space:nowrap}
       <div class="shot">
         <ol class="cap">
           <li><b>标题和卡之间没有空白了</b>：原来放三个数字的那一行不留了，卡往上长高，照片多露出一截。（你的第 1 点）</li>
-          <li><b>卡底是深绿色、白字</b>：价格、地址、亮点、经纪公司和 FMLS 编号四行。卡的下沿和下面白色的 tab 栏分得开。（第 2、4 点）</li>
+          <li><b>卡底是深绿色、白字</b>，只有三行：价格、几房几卫多大、地址。卡的下沿和下面白色的 tab 栏分得开。</li>
+          <li><b>右边一个白色的「Explore ›」按钮</b>，点了进房子页。点照片、点卡底别的地方也一样进。</li>
+          <li><b>「Primary on main…」那一行不在卡上了</b>，在房子页价格下面。<b>「Listed by…」也不在卡上了</b>：经纪人和经纪公司在房子页的 Listed by 那张卡里。FMLS 的编号挪到照片右下角，和 FMLS 标志放在一个小白块里——标志和编号是 FMLS 要求每套房都带的两样。</li>
           <li><b>右上角是「More homes ›」</b>，不再是 Map。只有后面还有房子时才出现，点一下也能翻到下一套；最后一套房上它不显示。（第 5 点）</li>
-          <li>卡右上角四个按钮（声音、分享、不喜欢、喜欢）、照片右下角的 FMLS 标志、照片匀速往上一碰就归你，都和你手机上现在的一样。</li>
+          <li>卡右上角四个按钮（声音、分享、不喜欢、喜欢）、照片匀速往上一碰就归你，都和你手机上现在的一样。</li>
         </ol>
       </div>
     </div>
@@ -379,7 +392,7 @@ td.n{color:#A24B2A;font-weight:700;white-space:nowrap}
 
   <section>
     <h2>要你回复的</h2>
-    <div class="box"><p><b>1. 卡底整块绿色</b>：可以 / 太重（我换成白底加深色边框）。</p></div>
+    <div class="box"><p><b>1. 卡底</b>：绿底、三行字、一个 Explore 按钮，这样可以 / 要改哪里。</p></div>
     <div class="box"><p><b>2. 其余</b>：没问题就回「ota」，我发到你手机上；要改哪里直接说。</p></div>
   </section>
 </div>
@@ -387,8 +400,8 @@ td.n{color:#A24B2A;font-weight:700;white-space:nowrap}
 <script>
 const P = [1, 2, 3, 4, 5, 6].map((n) => `/demos/home-photos-v1/p${n}.jpg`);
 const HOMES = [
-  { price: '$735,000', spec: '4 bd · 3 ba · 2,910 sqft', addr: '1234 Sample Ln, Suwanee, GA', comm: 'Edinburgh', tags: 'Primary on main · Finished basement · 3-car garage', src: 'Listed by Sample Realty · FMLS #0000000', from: 0 },
-  { price: '$589,000', spec: '3 bd · 2.5 ba · 2,140 sqft', addr: '56 Example Ct, Suwanee, GA', comm: 'Morningview', tags: 'New construction · Fenced yard · 2-car garage', src: 'Listed by Example Homes · FMLS #0000001', from: 3 },
+  { price: '$735,000', spec: '4 bd · 3 ba · 2,910 sqft', addr: '1234 Sample Ln, Suwanee, GA', comm: 'Edinburgh', num: 'FMLS #0000000', from: 0 },
+  { price: '$589,000', spec: '3 bd · 2.5 ba · 2,140 sqft', addr: '56 Example Ct, Suwanee, GA', comm: 'Morningview', num: 'FMLS #0000001', from: 3 },
 ];
 const order = (from) => P.map((_, i) => P[(i + from) % P.length]);
 const tags = (list) => list.map((src) => `<img src="${src}" alt="" draggable="false">`).join('');
@@ -409,7 +422,7 @@ function deal() {
   const h = HOMES[home];
   // Two copies of the gallery so the strip wraps without a jump.
   reel.innerHTML = tags(order(h.from)) + tags(order(h.from));
-  for (const k of ['price', 'spec', 'addr', 'tags', 'src']) $(k).textContent = h[k];
+  for (const k of ['price', 'spec', 'addr', 'num']) $(k).textContent = h[k];
   $('under').style.backgroundImage = `url('${order(HOMES[(home + 1) % HOMES.length].from)[0]}')`;
   pos = 0;
   vel = 0;
