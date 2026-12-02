@@ -159,6 +159,14 @@ const PET_WORDS = /\b(dog|dogs|puppy|puppies|cat|cats)\b/i;
  */
 const GRAPHIC_START =
   /^(an? |the )?(digital |printed |promotional |event )?(flyer|logo|poster|announcement|advertisement|graphic|illustration)\b/i;
+/**
+ * A brand's logo named first: "Trader Joe's logo on a black background" was the
+ * second shot of Halcyon Garden Homes' film (phase530). The logo has to be the
+ * SUBJECT — nothing before it but the brand — so a sign, wall or building that
+ * carries one still passes.
+ */
+const BRAND_LOGO_START =
+  /^(an? |the )?((?!sign|signage|wall|building|entrance|with|and|featuring|showing)[^\s,.]+ ){1,4}(logo|wordmark)\b/i;
 export const EDITORIAL_DROP_REASON =
   'food, a business interior, a pet, a logo or a flyer — nothing for a buyer';
 
@@ -167,7 +175,8 @@ export function isEditorialReject(tags: { primary_category?: string; description
   return (
     EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
     PET_WORDS.test(tags.description ?? '') ||
-    GRAPHIC_START.test((tags.description ?? '').trim())
+    GRAPHIC_START.test((tags.description ?? '').trim()) ||
+    BRAND_LOGO_START.test((tags.description ?? '').trim())
   );
 }
 

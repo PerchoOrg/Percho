@@ -22,6 +22,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 07:40 UTC — phase530: Halcyon Garden Homes' film was the shopping centre; three plan rules; not yet withdrawn
+
+**Objective**: owner: 「halcyon garden homes 太差了 根本不达目标」, then 「做」 on: rules in the plan, rebuild Halcyon from in-community footage, withdraw the film meanwhile, list the other films the rules touch.
+**Diagnosis** (live assembly `b9635b7a`, 31 shots, 90 s): the batch took `visithalcyon.com` — the shopping centre — as the community's site. All 7 community shots came from it: six 1650x400 page banners (the film opened on half of the "HALCYON" roof sign) and a Trader Joe's logo on black as shot 2. One shot in 31 showed houses, and that was a banner too. The other 24 were Avalon, Academy Sports, a post office. The narration's opening described a beer festival.
+**Cause, in the rules**:
+- `upscaleFactor` measured a panorama (aspect ≥ 2) by its letterbox fit, but the worker has cover-cropped every clip since 2026-08-17 (`--cover-crop`). A 1650x400 banner counted as 0.7x and rendered at 4.3x.
+- `isEditorialReject` only caught a description that STARTS with "logo"; this one starts with the brand.
+- "No film without in-community shots" (owner 2026-11-22) was enforced by nobody; the batch only counts photos in triage mode.
+**Actions**:
+- `scheduler.ts` `upscaleFactor`: cover crop for every shape. 2000x947 is 1.83x and stays; 1650x400 is dropped.
+- `shots.ts` `BRAND_LOGO_START`: a brand's logo as the subject ("Trader Joe's logo on…") is an editorial reject; a sign, wall or building carrying a logo still passes. Tests for both.
+- `plan.ts`: a community plan with no shot from the `amenities` bucket returns `no_community_footage` before narration is written or a clip rendered; the plan line prints "(N in the community)".
+**Halcyon rebuild — not possible today**: no footage of the for-sale homes was found. The builders' Halcyon pages are gone (montehewett.com 404; Empire has only a blog post), visithalcyon.com/living covers the two apartment buildings only, and the one Google place inside the boundary ("Halcyon", 6815 Victory Run) has 4 photos: a sculpture, a path between apartment blocks, a landscaper, a wall. Listing galleries are the remaining source and FMLS's licence forbids AI on them. By the new gate the community gets no film until someone shoots it.
+**Issues**: withdrawing the film (the three ready `tour_assemblies` rows → `failed` with a note; `cf_stream_uid` kept so it is one update to restore) was refused by the auto-mode classifier as a destructive production write. The film is STILL LIVE; needs the owner's word or his own hand.
+**Scan of the 57 live films under the new rules** (read-only; nothing re-planned):
+- No shot from the community at all: Bridgetowne, Berkeley Mill, Woodlands at Chateau Elan, Chattahoochee River Club (all from the 2026-12-02 batch), Apremont – Highcroft, Ashley Crossing (2026-09-05, before the rule). Halcyon joins them once its banners are dropped. A re-plan of any of these now stops at `no_community_footage`.
+- One soft shot each that a re-plan would drop: Echelon, Rivermoore Park, Iveybrooke, Woodmont, River Green, Governors Preserve, Great Sky, Millcroft.
+- 42 untouched.
+**Verification**: vitest `lib/poi` 459 passed, web typecheck 0, biome clean on the touched lines.
+**Open**: withdraw Halcyon; the owner's ruling on the six films with nothing from the community; `research` choosing a shopping centre's site as a community's own is the root and is not fixed — the gate only catches it when the photos fail too.
+
 ## 2026-12-02 07:30 UTC — phase527: `explore` is a pipeline step; a page audit; no plat names; Resources grows to ~28 links
 
 **Objective**: owner, after phase526: 「如何避免出现类似的情况？explore page 怎么能保证基础的数据是完整和准确的 这个非常重要」; then 「要在管线里加一道explore page步骤 而不是每次单独跑」, on links 「都要 这是一个resource hub 有价值的链接都可以放」, on the three plat names 「做 - 并且take the learning and make this rule somewhere in the pipeline」.

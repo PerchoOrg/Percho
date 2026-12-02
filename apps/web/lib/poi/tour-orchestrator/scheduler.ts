@@ -227,12 +227,12 @@ const ZOOM_HEADROOM = 1.1;
  */
 export function upscaleFactor(widthPx: number, heightPx: number): number {
   if (!(widthPx > 0) || !(heightPx > 0)) return Number.POSITIVE_INFINITY;
-  // A panorama is letterboxed, not cropped, so it only has to reach the
-  // canvas WIDTH — measuring it like a cover crop would condemn a 2000x947
-  // frame that actually renders downscaled.
-  const scale = isPanorama(widthPx, heightPx)
-    ? Math.min(CANVAS_W / widthPx, CANVAS_H / heightPx)
-    : Math.max(CANVAS_W / widthPx, CANVAS_H / heightPx);
+  // Every clip is cover-cropped to the canvas — the worker renders all of
+  // them with `--cover-crop` (owner 2026-08-17: no bars), panoramas included.
+  // A panorama used to be measured by its letterbox fit here, so a 1650x400
+  // site banner counted as 0.7x when the render enlarged it 4.3x: six of them
+  // opened Halcyon Garden Homes' film (phase530).
+  const scale = Math.max(CANVAS_W / widthPx, CANVAS_H / heightPx);
   return scale * ZOOM_HEADROOM;
 }
 

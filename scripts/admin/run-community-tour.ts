@@ -403,7 +403,7 @@ function summarise(step: Step, result: unknown): string {
             ? w
             : `${(w as { code?: string }).code ?? ''}: ${(w as { detail?: string }).detail ?? ''}`,
       );
-      return `${r.shots} shots, ${r.approved} approved, ${r.unapproved} unapproved${warnings
+      return `${r.shots} shots${r.ownShots === undefined ? '' : ` (${r.ownShots} in the community)`}, ${r.approved} approved, ${r.unapproved} unapproved${warnings
         .map((w) => `\n  WARNING ${w}`)
         .join('')}`;
     }
