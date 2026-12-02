@@ -28,6 +28,7 @@ import {
 import { useVideoPlayer } from "expo-video";
 import { useEffect, useMemo, useState } from "react";
 import {
+	AppState,
 	Image,
 	type LayoutChangeEvent,
 	StyleSheet,
@@ -217,10 +218,23 @@ export function HomePhotoFace({
 		p.loop = true;
 		p.muted = true;
 	});
+	// The app put away. expo-video pauses a player only through its VideoView
+	// when the app leaves the screen, and this one has none — and the build may
+	// play audio in the background (expo-audio's plugin default), so the track
+	// went on over the home screen (owner, 2026-12-02: 「退出app后 home card的
+	// 音乐还在背景播放」).
+	const [away, setAway] = useState(AppState.currentState === "background");
+	useEffect(() => {
+		const sub = AppState.addEventListener("change", (state) =>
+			setAway(state === "background"),
+		);
+		return () => sub.remove();
+	}, []);
+	const playing = isTop && !suspended && !away;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: soundOn read once here on purpose — the effect below follows it without restarting the track
 	useEffect(() => {
 		if (!musicUrl) return;
-		if (isTop && !suspended) {
+		if (playing) {
 			player.muted = !soundOn;
 			takeOver(player, "home card");
 			player.play();
@@ -228,10 +242,10 @@ export function HomePhotoFace({
 			player.pause();
 			player.muted = true;
 		}
-	}, [isTop, suspended, player, musicUrl]);
+	}, [playing, player, musicUrl]);
 	useEffect(() => {
-		if (musicUrl && isTop && !suspended) player.muted = !soundOn;
-	}, [soundOn, isTop, suspended, player, musicUrl]);
+		if (musicUrl && playing) player.muted = !soundOn;
+	}, [soundOn, playing, player, musicUrl]);
 	useEffect(() => () => letGo(player), [player]);
 
 	/** See `ListingFace.arm` — the tap decision happens at release. */

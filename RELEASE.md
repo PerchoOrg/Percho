@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- The music on a home's photo card now stops when you leave the app, instead of playing on over the home screen
 - The place markers on the zoomed-out map now stay until the neighbourhood dots appear, and tapping one zooms straight in to it
 - The 30 newest neighbourhood cards now show what homes there are actually listed for, instead of an estimate or the city's average; five of them also go by cleaner names (Martin's Landing, Sterling on the Lake, IveyBrooke, Hillshire, Reunion)
 - Seven neighbourhood films that showed only the surrounding area and nothing of the neighbourhood itself were taken down (Halcyon Garden Homes, Bridgetowne, Berkeley Mill, Woodlands at Chateau Elan, Chattahoochee River Club, Apremont – Highcroft, Ashley Crossing). They return once each has been photographed in person. New films are now held back automatically when there is no picture from inside the neighbourhood

@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 13:45 UTC — phase539: the home card's music stops when the app is put away
+
+**Objective**: owner: 「退出app后 home card的音乐还在背景播放」.
+**Cause**: two things together. (1) expo-video pauses players on backgrounding only through their `VideoView` (`VideoManager.onAppBackgrounded` walks `videoViews`); the home card's music player (phase537) is an expo-video player with no view, so nothing paused it. (2) The build may play audio in the background at all: `expo-audio`'s config plugin, added for the Spotlight voice recorder, defaults `enableBackgroundPlayback` to true and puts `audio` into `UIBackgroundModes`. Films never showed it because each has a view.
+**Actions**: `apps/mobile/components/cards/HomePhotoFace.tsx` — an `AppState` listener; the track plays only while the card is on top, the feed is in front AND the app is not in the background. Back in the app it resumes (same effect as coming back from a covered feed).
+**Decisions**: fixed in JS, so it can go by OTA. Not changed: the plugin default (`enableBackgroundPlayback: false` would take `audio` out of `UIBackgroundModes`) — that is a native change and needs a store build; worth doing with the next one, since nothing in the app should play in the background. `inactive` (control centre, app switcher) does not pause, as films do not.
+**Verification**: mobile typecheck 0, vitest 1147, biome clean on the file. Not heard on a device. Every other `useVideoPlayer` in the app has a `VideoView` (checked: CardVideo, SpotlightPlayer, MediaCarousel, TourHero).
+**Next steps**: OTA on the owner's word; `enableBackgroundPlayback: false` with the next native build.
+
+
 ## 2026-12-02 13:05 UTC — phase538: design page v3 — the home card as one dark card, the home page as photos + four cards
 
 **Objective**: owner, after the phase537 OTA reached his phone: 「home card 以及上下部分现在感觉很乱 也不像一个卡片可以做滑动的 home explore页面也很零散 还没有改成照片 你给我一个新的关于home的设计方案」.
