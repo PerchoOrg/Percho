@@ -46,9 +46,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ken-burns"))
 from xfade import crossfade_offsets, crossfade_total  # type: ignore  # noqa: E402
 from narration_timing import (  # type: ignore  # noqa: E402
     TtsDailyQuota,
+    film_script,
     is_daily_quota,
     plan_narration_starts,
     retry_after_s,
+    split_film_audio,
     usable_tts_models,
 )
 from photo_selector import build_plan  # type: ignore  # noqa: E402
@@ -447,7 +449,7 @@ def clip_start_times(durs: list[float], xfade: float) -> list[float]:
 TTS_RETRY_DELAYS_S: tuple[float, ...] = (5, 10, 20, 30, 45, 60)
 
 
-def _tts_post(text: str, voice: str, model: str) -> requests.Response:
+def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> requests.Response:
     r = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={
@@ -463,7 +465,7 @@ def _tts_post(text: str, voice: str, model: str) -> requests.Response:
                 },
             },
         },
-        timeout=120,
+        timeout=timeout,
     )
     if is_daily_quota(r.status_code, r.text):
         raise TtsDailyQuota(
@@ -504,6 +506,72 @@ def tts_line(text: str, voice: str, out_wav: Path, model: str = TTS_MODEL) -> bo
         check=True, capture_output=True, timeout=60,
     )
     return out_wav.exists()
+
+
+def _silences(wav: Path) -> list[tuple[float, float]]:
+    """(start, end) of every pause of 0.4 s or more in a narration wav."""
+    err = subprocess.run(
+        ["ffmpeg", "-i", str(wav), "-af", "silencedetect=noise=-38dB:d=0.4",
+         "-f", "null", "-"],
+        capture_output=True, text=True, timeout=120,
+    ).stderr
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", err)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", err)]
+    return list(zip(starts, ends))
+
+
+def tts_film(
+    lines: list[tuple[int, str]], voice: str, workdir: Path, model: str
+) -> dict[int, Path] | None:
+    """Speak a whole film in ONE request and cut it back into its lines.
+
+    One request is one unit of the daily quota whatever its length, so this is
+    1 where line-by-line is 6-15 (phase510). `lines` are (clip index, text).
+    None when the request fails or the audio does not clearly hold every line
+    (`split_film_audio`) — the caller then voices the film line by line, as
+    before. A spent daily quota is raised, as in `tts_line`.
+    """
+    texts = [t for _, t in lines]
+    whole = workdir / "vo-film.wav"
+    try:
+        resp = with_retry(
+            "tts",
+            lambda: _tts_post(film_script(texts), voice, model, timeout=300),
+            transient=_TRANSIENT,
+            delays=TTS_RETRY_DELAYS_S,
+        )
+        resp.raise_for_status()
+        parts = resp.json()["candidates"][0]["content"]["parts"]
+        b64 = next(p["inlineData"]["data"] for p in parts if p.get("inlineData"))
+        pcm = whole.with_suffix(".pcm")
+        pcm.write_bytes(base64.b64decode(b64))
+        subprocess.run(
+            ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
+             "-i", str(pcm), str(whole)],
+            check=True, capture_output=True, timeout=60,
+        )
+        spans = split_film_audio(_silences(whole), _wav_seconds(whole), texts)
+        if spans is None:
+            print("[narration] one-request audio did not split into its lines", flush=True)
+            return None
+        out: dict[int, Path] = {}
+        for (idx, _), (start, end) in zip(lines, spans):
+            wav = workdir / f"vo-{idx}.wav"
+            # A breath of silence either side, so a cut never clips a consonant.
+            a, b = max(0.0, start - 0.05), end + 0.05
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}",
+                 "-i", str(whole), "-af", "silenceremove=start_periods=1:start_threshold=-45dB",
+                 str(wav)],
+                check=True, capture_output=True, timeout=60,
+            )
+            out[idx] = wav
+        return out
+    except TtsDailyQuota:
+        raise
+    except Exception as exc:  # noqa: BLE001 — fall back to line by line
+        print(f"[narration] one-request tts failed: {exc}", flush=True)
+        return None
 
 
 def _wav_seconds(path: Path) -> float:
@@ -563,14 +631,26 @@ def render_narration(
     # the film starts over on the next — two models reading alternate lines
     # would be two slightly different narrators.
     model = ""
+    lines: list[tuple[int, str]] = []
+    for seg in narration.get("segments") or []:
+        text = (seg.get("text") or "").strip()
+        idx = seg.get("startClip")
+        if text and isinstance(idx, int) and 0 <= idx < len(starts):
+            lines.append((idx, text))
+    how = "one request"
     for model in usable_tts_models(TTS_MODELS, _TTS_SPENT_UNTIL, time.time()):
         made = []
         try:
-            for seg in narration.get("segments") or []:
-                text = (seg.get("text") or "").strip()
-                idx = seg.get("startClip")
-                if not text or not isinstance(idx, int) or not (0 <= idx < len(starts)):
-                    continue
+            # The whole film in one request first: 1 of the day's 100, not 6-15.
+            film = tts_film(lines, voice, workdir, model) if lines else {}
+            if film is not None:
+                made = [
+                    {"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)}
+                    for idx, wav in film.items()
+                ]
+                break
+            how = "line by line"
+            for idx, text in lines:
                 wav = workdir / f"vo-{idx}.wav"
                 if tts_line(text, voice, wav, model):
                     made.append({"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)})
@@ -591,7 +671,7 @@ def render_narration(
         note = f" ({sped} sped up, {shifted} shifted, {dropped} dropped)"
     print(
         f"[narration] {len(kept)}/{len(narration.get('segments') or [])} line(s) "
-        f"in voice {voice} on {model}{note}",
+        f"in voice {voice} on {model}, {how}{note}",
         flush=True,
     )
     return [(m["wav"], m["start"]) for m in kept]
