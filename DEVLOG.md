@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:03 UTC — phase553: one photo or video is enough to ask for a Spotlight
+
+**Objective**: owner, on his three-item Park Meadows draft with "Make spotlight" greyed: 「最少照片从5张改成3张」, then 「改成一张！」「照片或视频」.
+**Actions**: `apps/web/lib/agent-films/rules.ts` — `MIN_ITEMS` 5 → 1; the line a draft with nothing shows is "Add a photo or video to create a spotlight" (was "At least 5 photos are required…"). Tests rewritten for it. Server only: the app shows the server's line and enables the button on `missing === null`, and `problem()` already passes through errors starting "Add " — no OTA needed.
+**Unchanged**: where any item has a location, one must be inside the community.
+**Verification**: web tsc 0, `lib/agent-films` vitest 22. Biome's format complaints on the two files are on lines main already has.
+**Risk, not tested**: what `spotlight.py` cuts from one photo or one short video — the scheduler warns `tour_duration_off_target` under ~10 clips, and a single item may give a film of a few seconds. Percho still watches each first cut before it goes live.
+**Next steps**: watch the first one-item or three-item submission through the cut (his Park Meadows draft is the first).
+
 ## 2026-12-02 15:58 UTC — phase552: a video opened from a Spotlight's grid fills the screen
 
 **Objective**: owner, on a new Park Meadows draft (two videos, one photo): a tapped video opens as a strip about 50 pt wide and 「播放不了」.
