@@ -18,20 +18,25 @@
  * photos. Owner on the phone: 「home card 以及上下部分现在感觉很乱 也不像一个卡片
  * 可以做滑动的」 — the facts sat in three places and only the photos moved on
  * a swipe. Off `/demos/home-design-v5` (「做！」): the card is white with a
- * hairline (a dark one 「和app整体的风格不搭」) and its foot is four lines that
- * travel with it — price and beds · baths · sqft, the address, up to three
- * highlights the server derives from the FMLS feed's fields, and the
- * brokerage with the FMLS number. The community's name is the title over the
- * card (`PlaceBlock`'s header), with Map and Share behind its "more".
+ * hairline (a dark one 「和app整体的风格不搭」) and its foot travels with it —
+ * the price, beds · baths · sqft, the address, and an "Explore ›" button
+ * (phase549). The community's name is the title over the card (`PlaceBlock`'s
+ * header).
+ *
+ * The foot carried two more lines until phase549: up to three highlights and
+ * "Listed by <brokerage> · FMLS #". Owner on `/demos/home-design-v6`:
+ * 「primary on main那一行移到详情 listed by 那块一定要有吗？」 — the highlights
+ * are on the home's page; the brokerage is named there too, which is where
+ * FMLS's disclosure says it is ("identified in any listing details").
  *
  * The foot is the app's green with white type (phase546). White on a white
  * page over a white tab bar, the card had no bottom: 「卡片整体下端是白色的和下面
  * 的tab混在一起 看不出是一整张卡」, and 「为啥在home这边没有看到绿色的主题颜色？」.
  *
- * FMLS on the card, as Redfin's and Zillow's result cards carry it (his
- * captures, 2026-12-02): the logo on the photo, the number and the brokerage
- * in the last line. The notice paragraph is at the foot of the home's page,
- * not here (「主要的照片浏览上没有fmls的条款」).
+ * FMLS on the card, as a results card carries it (his Redfin and Zillow
+ * captures, 2026-12-02): the logo and the listing's number on the photo —
+ * the two things FMLS asks for with each listing. The notice paragraph is at
+ * the foot of the home's page, not here (「主要的照片浏览上没有fmls的条款」).
  *
  * Taps go through the stack's tap slot, like every face: a still tap on a
  * photo or the foot opens the home's page. The strip's own drag blocks the
@@ -266,16 +271,7 @@ export function HomePhotoFace({
 
 	const items = box ? stripItems(layout, at, box.h, box.h) : [];
 	const current = box ? stripCurrent(layout, at, box.h) : 0;
-	// The brokerage is what FMLS's disclosure promises with a listing; the
-	// agent's name is on the home's page.
-	const source = [
-		(card.listOfficeName ?? card.listAgentName)
-			? `Listed by ${card.listOfficeName ?? card.listAgentName}`
-			: null,
-		fmlsNumberLabel(card.mlsNumber) ?? null,
-	]
-		.filter((part): part is string => part !== null)
-		.join(" · ");
+	const fmlsNumber = fmlsNumberLabel(card.mlsNumber);
 
 	return (
 		<View style={styles.face}>
@@ -312,11 +308,12 @@ export function HomePhotoFace({
 							</Text>
 						</View>
 					)}
-					{/* VOW 12.3(i): the FMLS logo with the listing — on the photo,
-					    where a results card carries it. */}
-					{!!card.mlsNumber && (
-						<View style={styles.logo} pointerEvents="none">
+					{/* With the listing, on its photo: FMLS's logo (VOW 12.3(i)) and
+					    its number (IDX 13.7.b). */}
+					{!!fmlsNumber && (
+						<View style={styles.fmls} pointerEvents="none">
 							<FmlsLogo />
+							<Text style={styles.fmlsNumber}>{fmlsNumber}</Text>
 						</View>
 					)}
 				</View>
@@ -356,7 +353,7 @@ export function HomePhotoFace({
 			/>
 
 			<View style={styles.foot} onTouchStart={arm(EXPLORE_TAP_TARGET)}>
-				<View style={styles.priceRow}>
+				<View style={styles.footText}>
 					<Text
 						style={styles.price}
 						numberOfLines={1}
@@ -370,35 +367,33 @@ export function HomePhotoFace({
 							{card.bedBathSqft}
 						</Text>
 					)}
+					{!!card.priceLabel && (
+						<Text style={styles.address} numberOfLines={1}>
+							{[abbreviateAddress(card.address), card.locality]
+								.filter(Boolean)
+								.join(", ")}
+						</Text>
+					)}
 				</View>
-				{!!card.priceLabel && (
-					<Text style={styles.address} numberOfLines={1}>
-						{[abbreviateAddress(card.address), card.locality]
-							.filter(Boolean)
-							.join(", ")}
-					</Text>
-				)}
-				{!!card.highlights?.length && (
-					<Text style={styles.highlights} numberOfLines={1}>
-						{card.highlights.join(" · ")}
-					</Text>
-				)}
-				{!!source && (
-					<Text style={styles.source} numberOfLines={1}>
-						{source}
-					</Text>
-				)}
+				{/* The way into the home's page, said as a button (owner,
+				    2026-12-02: 「房子卡片没有一个明显的button可以看详情」). The
+				    whole foot is armed; this is what says so. */}
+				<View
+					style={styles.explore}
+					accessibilityRole="button"
+					accessibilityLabel="Explore this home"
+				>
+					<Text style={styles.exploreLabel}>Explore ›</Text>
+				</View>
 			</View>
 		</View>
 	);
 }
 
 const PILL = "rgba(14,13,11,0.55)";
-/** Type on the green foot, in three steps: the price and address, the
- * highlights, the source line. */
+/** Type on the green foot: the price and figures, then the address. */
 const ON_GREEN = "#FFFFFF";
 const ON_GREEN_2 = "rgba(255,255,255,0.84)";
-const ON_GREEN_3 = "rgba(255,255,255,0.72)";
 
 const styles = StyleSheet.create({
 	face: {
@@ -440,10 +435,24 @@ const styles = StyleSheet.create({
 		position: "absolute",
 		left: 0,
 		right: 0,
-		bottom: 14,
+		// Clear of the FMLS mark in the photo's corner.
+		bottom: 46,
 		alignItems: "center",
 	},
-	logo: { position: "absolute", right: 14, bottom: 12 },
+	fmls: {
+		position: "absolute",
+		right: 12,
+		bottom: 12,
+		height: 24,
+		paddingLeft: 3,
+		paddingRight: 8,
+		borderRadius: 6,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		backgroundColor: "rgba(255,255,255,0.94)",
+	},
+	fmlsNumber: { ...textStyles.note, fontWeight: "600", color: colors.ink },
 	hintText: {
 		...textStyles.footnote,
 		fontSize: 14,
@@ -456,33 +465,31 @@ const styles = StyleSheet.create({
 		paddingVertical: 7,
 	},
 	foot: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
 		paddingHorizontal: 16,
 		paddingTop: 12,
 		paddingBottom: 14,
-		gap: 4,
 		backgroundColor: colors.accent,
 	},
-	priceRow: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		justifyContent: "space-between",
-		gap: 10,
-	},
+	footText: { flex: 1, minWidth: 0, gap: 3 },
 	price: {
 		...textStyles.title2,
-		flexShrink: 1,
 		fontSize: 28,
 		fontWeight: "800",
 		color: ON_GREEN,
 		fontVariant: ["tabular-nums"],
 	},
-	specs: {
-		...textStyles.footnote,
-		flexShrink: 0,
-		fontWeight: "500",
-		color: ON_GREEN,
+	specs: { ...textStyles.footnote, fontWeight: "500", color: ON_GREEN },
+	address: { ...textStyles.footnote, color: ON_GREEN_2 },
+	/** The one white thing on the green: what to press. */
+	explore: {
+		minHeight: 44,
+		paddingHorizontal: 18,
+		borderRadius: 22,
+		justifyContent: "center",
+		backgroundColor: "#FFFFFF",
 	},
-	address: { ...textStyles.footnote, color: ON_GREEN },
-	highlights: { ...textStyles.footnote, fontSize: 14, color: ON_GREEN_2 },
-	source: { ...textStyles.note, marginTop: 2, color: ON_GREEN_3 },
+	exploreLabel: { ...textStyles.headline, fontSize: 16, color: colors.accent },
 });

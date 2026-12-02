@@ -186,8 +186,6 @@ export interface ListingCardV3 {
 	photos?: readonly ListingPhoto[];
 	/** The card's music, a public mp3: the track the home's tour was cut to. */
 	musicUrl?: string;
-	/** Up to three lines for the card ("Primary on main"), set by the server. */
-	highlights?: readonly string[];
 }
 
 /** One listing photo: its URL and pixel size (null when not recorded). */

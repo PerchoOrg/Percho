@@ -52,7 +52,6 @@ import {
   pickDimPhotos,
   pickRoomPhotos,
 } from '@/lib/feed/dim-photos';
-import { homeHighlights, parseHomeDetails } from '@/lib/listings/home-details';
 import { fetchNeighborhoodScores } from '@/lib/feed/fetch-neighborhood-scores';
 import { type GeoUnitDTO, fetchCityGeoUnits } from '@/lib/feed/geo-units';
 import { cityGlance } from '@/lib/feed/glance';
@@ -520,42 +519,10 @@ export async function GET(request: Request) {
     })(),
   ]);
 
-  /**
-   * The home card's highlights (phase543): up to three, by fixed rules over
-   * the facts stored from the FMLS feed. Decoration, like the music — a
-   * failed read ships the card without the line.
-   */
-  const highlightsByListing = new Map<string, string[]>();
-  if (gated.length > 0) {
-    try {
-      const { data } = await filmsClient
-        .from('listings')
-        .select('id, home_details')
-        .in(
-          'id',
-          gated.map((l) => l.id),
-        )
-        .not('home_details', 'is', null);
-      for (const row of data ?? []) {
-        const home = parseHomeDetails(row.home_details);
-        const highlights = home ? homeHighlights(home) : [];
-        if (highlights.length > 0) highlightsByListing.set(row.id, highlights);
-      }
-    } catch (err) {
-      console.warn('[feed] home highlights unavailable', err);
-    }
-  }
-
   const listings = gated.map((l) => {
     const s = scoresByListing.get(l.id);
     const musicUrl = musicByListing.get(l.id);
-    const highlights = highlightsByListing.get(l.id);
-    return {
-      ...l,
-      ...(s ? { scores: s } : {}),
-      ...(musicUrl ? { musicUrl } : {}),
-      ...(highlights ? { highlights } : {}),
-    };
+    return { ...l, ...(s ? { scores: s } : {}), ...(musicUrl ? { musicUrl } : {}) };
   });
 
   // The community's city unit, derived exactly as a listing's is above. The

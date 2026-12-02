@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:23 UTC — phase549: the home card gets an Explore button and loses two lines
+
+**Objective**: owner on `/demos/home-design-v6`: 「房子卡片没有一个明显的button可以看详情 / 卡片下方的primary on main那一行移到详情 listed by 那块一定要有吗？」.
+**Answer on "Listed by"**: not on the card. What FMLS asked for with each listing is its number (13.7.b) and its logo (12.3(i)); the brokerage is promised "in any listing details" by FMLS's own disclosure, and the home's page names it.
+**Actions**: `HomePhotoFace` — the foot is three lines (price, beds · baths · sqft, address) beside a white "Explore ›" button; the highlights line and "Listed by · FMLS #" are gone from it; the FMLS number sits with the logo in one chip on the photo, and the first-time hint moved up clear of it. The feed no longer reads or sends `highlights` (route, `PoolListingDTO`, `ListingCardV3`) — the home's page still gets them from its own payload. `/demos/home-design-v6` redrawn to match.
+**Verification**: mobile tsc 0, vitest 1160; web tsc 0, vitest 1622; biome clean on the touched app files. Not seen on a device.
+**Open**: OTA on his word.
+
 ## 2026-12-02 15:02 UTC — phase548: a status mark on FMLS homes that are pending or under contract
 
 **Objective**: owner: 「加状态标记」 — phase545 keeps Pending and Active Under Contract homes on display, and their cards looked like any home for sale.
