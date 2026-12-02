@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:20 UTC — phase539: ninth production OTA
+
+**Objective**: owner: 「ota」.
+**Actions**: ws6, detached main `cc4a2ad4`, `ios.buildNumber` "25" uncommitted, fingerprint `e762540b…` (store 1.1.2 build 25); `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `2f19b22d-db06-413b-a5d6-04dcb334c5c2`, iOS update `01a23713-a232-7be0-a01a-a31437bda0d8`.
+**Carries**: phase539 only (the home card's music pauses when the app goes to the background) — `git diff 42f1f0d1 cc4a2ad4 -- apps/mobile packages` is that one file; phase538–542 were design pages on the web.
+**Undo**: `eas update:rollback --channel production`.
+
+
 ## 2026-12-02 14:02 UTC — phase542: design page v5 — the home card in white, a title bar with the community's name
 
 **Objective**: owner on `/demos/home-design-v4`: 「feed黑色的框和app整体的风格不搭 顶部title要怎么居中显示community名字 以及左返回 右more」.
