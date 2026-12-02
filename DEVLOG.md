@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:20 UTC — phase544: 1.1.3 (27) built, uploaded and attached — not submitted
+
+**Objective**: the store build for the new search fields (see the 14:35 entry).
+**Actions**:
+- `eas build --platform ios --profile production --non-interactive` from main `57e56027` → `5365f940-a2af-4317-bece-f126f9f6b647`, FINISHED, **1.1.3 (27)**. `eas submit --id 5365f940… --profile production` (ASC key in `eas.json` locally, reverted) → submission `50b8b940…`; ASC build `43d7b34a-78fd-4606-bbb8-b7e53f2195f7` `VALID`, `usesNonExemptEncryption: false`; added to `Internal`. `app.json` buildNumber 27 committed here (the number only — autoIncrement re-indents the file).
+- ASC version 1.1.3 `d41d6de1-9251-4c8d-9b67-60619ac07771`, `PREPARE_FOR_SUBMISSION`, MANUAL, build 27 attached. en-US: name `Percho: Neighborhood Films`, subtitle `Home buying & real estate` (appInfo `38e5b41a…`), the keywords of the 14:35 entry, description (American spelling + agents paragraph), promotional text, What's New drafted from RELEASE since 1.1.2. Both screenshot sets (9 each) carried over.
+- Review notes (`058148e7…`) rewritten for 1.1.3: what changed, background audio mode gone, the agent question after sign-in, card price as asking price or estimate, and — stated plainly — that a home-listing screen under development is limited to two named test accounts (`HOME_TESTERS`) and the demo account does not see it.
+**Evidence for the cause**: the owner's screenshot of the store — a search for "percho" answers "Showing results for *perche* · Search for percho instead?", an ad, then "Perche | On-demand car rentals". The correction is Apple's, server-side; the `perche` keyword is the direct answer to it.
+**Web, live**: `www.percho.co/` carries `apple-itunes-app` (`app-id=6806748456`) and the "Get the iPhone app" link; `/watch/c/northbrooke` still has exactly one tag, with its `app-argument`.
+**Open**: owner's word on the What's New draft, then the review submission (`~/.asc-tools/submit.mjs` pattern with the new version id). Installing 27 from TestFlight replaces the dev client on a phone.
 ## 2026-12-02 14:45 UTC — phase545: live FMLS listings re-read from the feed every six hours
 
 **Objective**: owner: 「对于房子信息的更新 比如每天定时下架inactive的房子 做一个scheduling service？」 then 「do it」 on the proposal (a script on a launchd schedule rather than a new service; every 6 h; Pending stays, Sold goes; one additive column). Closes the open item of 2026-12-01 ("listings are snapshots — no refresh job yet").
