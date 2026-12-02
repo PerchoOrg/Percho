@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 08:50 UTC — phase537: eighth production OTA
+
+**Objective**: owner: 「ota go」.
+**Actions**: ws6, detached main `42f1f0d1`, `ios.buildNumber` "25" uncommitted, fingerprint `e762540b…` (store 1.1.2 build 25); `npx -y eas-cli update --channel production --environment production --platform ios`. Group `f08e35bc-c0ec-4bd6-ac1f-968818eb29f1`, iOS update `01a235ed-a801-76ca-97e5-5a6bb700f68a`.
+**Carries**: phase537 only (the home photo card) — the one app change since the seventh OTA `4b4528d5`. Homes stay behind `HOME_TESTERS` (owner + FMLS review account); everyone else's feed is unchanged.
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 08:35 UTC — phase537: the home card shows every photo whole, drifting up; music; touch takes over
 
 **Objective**: owner on `/demos/home-photos-v2`: 「快一点？给点背景音乐 要给个hint 碰一下就手动 / 开始做吧 线上的三套」.
