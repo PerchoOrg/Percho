@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:40 UTC — phase551: the home card at the size of every card; beds, baths and sqft as the figures over it
+
+**Objective**: owner on `/demos/home-design-v7` (the named back button): 「不好看 还是v6 但是能不能把home card的大小和别的统一一下？」.
+**Actions**: v7's header is not built — the centred title stays. `homesPage` (phase546's taller card on a neighbourhood's homes) removed with its tests: one page geometry again. The row that left empty is the figures row every card has: `homeSpecCells` gives a photo home beds / baths / sqft, one to a cell, and the card's foot keeps the price, the address and "Explore ›" (the beds · baths · sqft line left it — said once). `PlaceBlock` no longer special-cases a home's title (no empty room over it; figures under it as under any title). `/demos/home-design-v6` redrawn to match.
+**Verification**: mobile tsc 0, vitest 1159 (−2 `homesPage`, +1 `homeSpecCells`), biome clean on the touched files. Not seen on a device.
+**Open**: OTA on his word — it would carry phase546, 549 and this.
+
 ## 2026-12-02 15:30 UTC — phase550: design page v7 — a named back button, no centred title
 
 **Objective**: owner: the title over a community card is its city, over a home card its community, with a bare arrow to go back — confusing; he proposed the title name the current card and the arrow become "Back to City/Community". Asked what I thought.

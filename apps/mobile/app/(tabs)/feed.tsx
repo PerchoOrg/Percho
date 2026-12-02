@@ -98,7 +98,7 @@ import {
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
-import { placeBlockModel } from "../../lib/feed/place-block";
+import { homeSpecCells, placeBlockModel } from "../../lib/feed/place-block";
 import {
 	type PlaceFocus,
 	type SwipeHistory,
@@ -166,7 +166,6 @@ import {
 	ROOM_ABOVE,
 	ROOM_BELOW,
 	feedPage,
-	homesPage,
 } from "../../theme/feed-page";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -552,18 +551,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 	 * paid for.
 	 */
 	const [contentHeight, setContentHeight] = useState(0);
-	// A neighbourhood's homes, every one shown as its photos: the card takes
-	// the figures row's height (`homesPage`).
-	const homesDeck =
-		focus?.kind === "community" &&
-		deck.length > 0 &&
-		deck.every((c) => c.kind === "listing" && (c.photos?.length ?? 0) > 1);
 	const page = useMemo(
-		() =>
-			homesDeck
-				? homesPage(width, contentHeight)
-				: feedPage(width, contentHeight),
-		[width, contentHeight, homesDeck],
+		() => feedPage(width, contentHeight),
+		[width, contentHeight],
 	);
 	const cardWidth = page.cardWidth;
 
@@ -1510,8 +1500,8 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 						communities: pool.communities,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
-		// A home shown as its photos carries its own price and figures, and
-		// its community is the title over it (phase543).
+		// A home shown as its photos carries its own price, and its
+		// community is the title over it (phase543).
 		const photoHome =
 			card?.kind === "listing" && (card.photos?.length ?? 0) > 1 ? card : null;
 		const openMap =
@@ -1558,7 +1548,11 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				: undefined;
 		return (
 			<PlaceBlock
-				model={photoHome ? { ...model, cells: [] } : model}
+				// Its price is on the card; the figures over it are the three
+				// the card leaves out.
+				model={
+					photoHome ? { ...model, cells: homeSpecCells(photoHome) } : model
+				}
 				facts={page.rows === "both"}
 				header={
 					focus

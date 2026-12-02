@@ -19,9 +19,10 @@
  * 可以做滑动的」 — the facts sat in three places and only the photos moved on
  * a swipe. Off `/demos/home-design-v5` (「做！」): the card is white with a
  * hairline (a dark one 「和app整体的风格不搭」) and its foot travels with it —
- * the price, beds · baths · sqft, the address, and an "Explore ›" button
- * (phase549). The community's name is the title over the card (`PlaceBlock`'s
- * header).
+ * the price, the address, and an "Explore ›" button (phase549). The
+ * community's name is the title over the card (`PlaceBlock`'s header), and
+ * beds, baths and square feet are the three figures under that title, as
+ * every card has three (phase551) — the card is the size every card is.
  *
  * The foot carried two more lines until phase549: up to three highlights and
  * "Listed by <brokerage> · FMLS #". Owner on `/demos/home-design-v6`:
@@ -362,11 +363,6 @@ export function HomePhotoFace({
 					>
 						{card.priceLabel || abbreviateAddress(card.address)}
 					</Text>
-					{!!card.bedBathSqft && (
-						<Text style={styles.specs} numberOfLines={1}>
-							{card.bedBathSqft}
-						</Text>
-					)}
 					{!!card.priceLabel && (
 						<Text style={styles.address} numberOfLines={1}>
 							{[abbreviateAddress(card.address), card.locality]
@@ -391,7 +387,7 @@ export function HomePhotoFace({
 }
 
 const PILL = "rgba(14,13,11,0.55)";
-/** Type on the green foot: the price and figures, then the address. */
+/** Type on the green foot: the price, then the address. */
 const ON_GREEN = "#FFFFFF";
 const ON_GREEN_2 = "rgba(255,255,255,0.84)";
 
@@ -481,7 +477,6 @@ const styles = StyleSheet.create({
 		color: ON_GREEN,
 		fontVariant: ["tabular-nums"],
 	},
-	specs: { ...textStyles.footnote, fontWeight: "500", color: ON_GREEN },
 	address: { ...textStyles.footnote, color: ON_GREEN_2 },
 	/** The one white thing on the green: what to press. */
 	explore: {

@@ -170,9 +170,7 @@ interface PlaceBlockProps {
 				/**
 				 * A home card's title (phase543; owner off `/demos/home-design-v5`:
 				 * 「顶部title要怎么居中显示community名字 以及左返回 右more」): a "more"
-				 * disc where Map sits, and the row set down on the card — the
-				 * figures' room is left above it, since a home's figures are on
-				 * its card.
+				 * disc where Map sits.
 				 */
 				onMore?: (() => void) | undefined;
 				/**
@@ -206,10 +204,8 @@ export function PlaceBlock({
 			? 0
 			: (mapWidth || MAP_WIDTH * k) + PLACE_MAP_GAP * k;
 
-	const onCard = header?.onMore !== undefined;
 	return (
 		<View style={styles.wrap}>
-			{onCard && facts && <View style={styles.factsRoom} />}
 			<View
 				style={styles.placeRow}
 				onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
@@ -337,7 +333,7 @@ export function PlaceBlock({
 				)}
 			</View>
 
-			{facts && !onCard && (
+			{facts && (
 				<View style={styles.factsRow}>
 					{model.cells.map((cell, i) =>
 						onOpenCell !== undefined ? (
@@ -518,8 +514,6 @@ function sheet(k: number) {
 			borderRadius: (MORE_DOT / 2) * k,
 			backgroundColor: feedHeader.backArm,
 		},
-		/** The figures row's room, left empty over a home card's title. */
-		factsRoom: { minHeight: FACTS_ROW * k, marginBottom: ROW_GAP * k },
 		/** A chevron from two borders, pointing left; nudged to sit centred. */
 		backArm: {
 			width: BACK_ARM * k,
