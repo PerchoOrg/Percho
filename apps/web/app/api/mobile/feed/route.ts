@@ -57,6 +57,7 @@ import { type GeoUnitDTO, fetchCityGeoUnits } from '@/lib/feed/geo-units';
 import { cityGlance } from '@/lib/feed/glance';
 import { type LikedCommunityRef, type PoolListingDTO, gateListings } from '@/lib/feed/listing-gate';
 import { listingHighlightDims } from '@/lib/feed/listing-highlights';
+import { listingMusic } from '@/lib/feed/listing-music';
 import type { NeighborhoodScores } from '@/lib/feed/neighborhood-score';
 import {
   cityUnitId,
@@ -223,6 +224,7 @@ function projectListing(card: BrowseCard, verticalUid?: string): PoolListingDTO 
     ...(card.photoCount !== undefined && card.photoCount > 1
       ? { photoCount: card.photoCount }
       : {}),
+    ...(card.gallery && card.gallery.length > 1 ? { photos: card.gallery } : {}),
     ...(cityUnitId(card.listing.city, card.listing.state)
       ? { geoUnitId: cityUnitId(card.listing.city, card.listing.state) }
       : {}),
@@ -378,7 +380,7 @@ export async function GET(request: Request) {
    * payload, so a failed POI or photo read must never turn a cosmetic panel
    * into a blank feed.
    */
-  const [scoresByListing, doorPhotos, communityRows] = await Promise.all([
+  const [scoresByListing, doorPhotos, communityRows, musicByListing] = await Promise.all([
     (async (): Promise<Map<string, NeighborhoodScores>> => {
       if (!needsListingRows || gated.length === 0) return new Map();
       try {
@@ -486,11 +488,37 @@ export async function GET(request: Request) {
       const seen = new Set(withVideo.map((c) => c.id));
       return [...withVideo, ...communities.filter((c) => !seen.has(c.id))];
     })(),
+    /**
+     * The home card's music (phase537): the track each home's tour was cut
+     * to. The card shows photos now, not the film, but the film's choice of
+     * music (`chooseListingBgm`: price and year built) still fits the home.
+     * Decoration — a failed read ships the card silent.
+     */
+    (async (): Promise<Map<string, string>> => {
+      if (gated.length === 0) return new Map();
+      try {
+        const { data } = await filmsClient
+          .from('listing_tour_assemblies')
+          .select('listing_id, bgm, created_at')
+          .in(
+            'listing_id',
+            gated.map((l) => l.id),
+          )
+          .eq('status', 'ready')
+          .not('bgm', 'is', null)
+          .order('created_at', { ascending: false });
+        return listingMusic(data ?? []);
+      } catch (err) {
+        console.warn('[feed] listing music unavailable', err);
+        return new Map();
+      }
+    })(),
   ]);
 
   const listings = gated.map((l) => {
     const s = scoresByListing.get(l.id);
-    return s ? { ...l, scores: s } : l;
+    const musicUrl = musicByListing.get(l.id);
+    return { ...l, ...(s ? { scores: s } : {}), ...(musicUrl ? { musicUrl } : {}) };
   });
 
   // The community's city unit, derived exactly as a listing's is above. The
