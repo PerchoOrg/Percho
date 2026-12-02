@@ -46,11 +46,14 @@ import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
 import { explore, fonts, radii, redline } from "../../theme/tokens";
+import { redlineText } from "../../theme/typography";
 import {
 	CORNER_DISC_STYLE,
+	CORNER_GAP,
 	CORNER_INSET,
 	CardCorner,
 } from "../cards/CardCorner";
+import { PinIcon } from "../cards/CommunityFace";
 
 export interface TourHeroProps {
 	width: number;
@@ -79,6 +82,12 @@ export interface TourHeroProps {
 	 * under the row. Absent for Percho's own film.
 	 */
 	agent?: { name: string; photoUrl: string | null; onPress: () => void };
+	/**
+	 * Name the place the film is on, and how far it is, under the back button
+	 * — the feed card's top-left label (phase570). A buyer who opens a shared
+	 * link on this page never saw the card.
+	 */
+	showPlace?: boolean;
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -206,6 +215,7 @@ export function TourHero(props: TourHeroProps) {
 		onToggleHide,
 		onShare,
 		agent,
+		showPlace = false,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -217,6 +227,7 @@ export function TourHero(props: TourHeroProps) {
 	const { groups, keyByIndex } = buildTourGroups(segments);
 	/** The lit chip: the group the place now on screen belongs to. */
 	const activeKey = keyByIndex[activeIndex] ?? null;
+	const place = showPlace && videoUrl ? segments[activeIndex] : undefined;
 
 	const strip =
 		videoUrl && groups.length > 0 ? (
@@ -288,18 +299,38 @@ export function TourHero(props: TourHeroProps) {
 			/>
 
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
-				<Pressable
-					onPress={onBack}
-					hitSlop={10}
-					style={({ pressed }) => [
-						CORNER_DISC_STYLE,
-						pressed && styles.pressed,
-					]}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					<Text style={styles.backGlyph}>←</Text>
-				</Pressable>
+				<View style={styles.navLeft}>
+					<Pressable
+						onPress={onBack}
+						hitSlop={10}
+						style={({ pressed }) => [
+							CORNER_DISC_STYLE,
+							pressed && styles.pressed,
+						]}
+						accessibilityRole="button"
+						accessibilityLabel="Back"
+					>
+						<Text style={styles.backGlyph}>←</Text>
+					</Pressable>
+					{/* The card's two-line label: the place, its distance under it. */}
+					{!!place?.name && (
+						<View style={styles.placePill}>
+							<View style={styles.placePin}>
+								<PinIcon />
+							</View>
+							<View style={styles.placeLines}>
+								<Text style={styles.placeName} numberOfLines={1}>
+									{place.name}
+								</Text>
+								{!!place.distance && (
+									<Text style={styles.placeDistance} numberOfLines={1}>
+										{place.distance}
+									</Text>
+								)}
+							</View>
+						</View>
+					)}
+				</View>
 				{/* The feed card's row. Sound is the global setting, so muting
 				    here mutes the feed too, as before; only a film has one. */}
 				<CardCorner
@@ -335,6 +366,36 @@ const styles = StyleSheet.create({
 		right: GUTTER + CORNER_INSET,
 		flexDirection: "row",
 		justifyContent: "space-between",
+		gap: CORNER_GAP,
+	},
+	navLeft: {
+		flexShrink: 1,
+		minWidth: 0,
+		alignItems: "flex-start",
+		gap: CORNER_GAP,
+	},
+	/** The feed card's place label (`CommunityFace`), same glass and type. */
+	placePill: {
+		maxWidth: "100%",
+		flexDirection: "row",
+		gap: 5,
+		backgroundColor: redline.photoPill,
+		borderRadius: 12,
+		paddingVertical: 6,
+		paddingHorizontal: 10,
+	},
+	placePin: { paddingTop: 1 },
+	placeLines: { flexShrink: 1, minWidth: 0, gap: 1 },
+	placeName: {
+		...redlineText.listingCard.tag,
+		fontSize: 12,
+		color: redline.onPhoto,
+	},
+	placeDistance: {
+		...redlineText.listingCard.tag,
+		fontSize: 12,
+		fontWeight: "400",
+		color: redline.onPhotoDim,
 	},
 	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
