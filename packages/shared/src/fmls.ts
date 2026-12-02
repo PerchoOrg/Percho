@@ -84,6 +84,18 @@ export function fmlsUpdatedLabel(iso: string | null | undefined): string | undef
   return `Updated from FMLS ${day}`;
 }
 
+/**
+ * What a card says about an FMLS listing's status, from the feed's
+ * `StandardStatus`. Plain Active says nothing; the two statuses Percho keeps
+ * on display while a sale is under way are marked. Anything else is not on
+ * display at all (`apps/web/lib/mls/listing-refresh.ts`).
+ */
+export function fmlsStatusLabel(status: string | null | undefined): string | undefined {
+  if (status === 'Pending') return 'Pending';
+  if (status === 'Active Under Contract') return 'Under contract';
+  return undefined;
+}
+
 /** 13.7.b — "FMLS #7404568". Undefined when the listing has no FMLS number. */
 export function fmlsNumberLabel(mlsNumber: string | null | undefined): string | undefined {
   const n = mlsNumber?.trim();

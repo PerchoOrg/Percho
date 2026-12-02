@@ -412,6 +412,9 @@ export function parseListing(v: unknown): ListingCardV3 | null {
 		...(str(raw.fmlsUpdatedAt)
 			? { fmlsUpdatedAt: str(raw.fmlsUpdatedAt) as string }
 			: {}),
+		...(str(raw.fmlsStatus)
+			? { fmlsStatus: str(raw.fmlsStatus) as string }
+			: {}),
 		...(str(raw.listAgentName)
 			? { listAgentName: str(raw.listAgentName) as string }
 			: {}),

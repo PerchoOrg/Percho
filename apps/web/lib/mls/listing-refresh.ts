@@ -54,9 +54,9 @@ const positive = (n: number | null | undefined) => (n && n > 0 ? n : null);
  * The `listings` columns that follow the feed on every read. Address and
  * position are the importer's alone — a listing does not move.
  *
- * `statusNote` opens the description when the status needs saying: the page
- * has no status badge, and a home under contract must not read as plainly
- * for sale.
+ * `statusNote` opens the description — the importer's line for a sandbox
+ * row that is not for sale. A kept status is marked on the card instead
+ * (`fmlsStatusLabel`, read from `home_details.status`).
  */
 export function feedFieldsFromBridge(
   row: BridgeListingRow,
@@ -92,13 +92,6 @@ export function feedFieldsFromBridge(
   };
 }
 
-/** The description's opening line for a kept status that is not plain Active. */
-export function keptStatusNote(status: string | null): string | null {
-  return status && status !== 'Active' && FMLS_KEPT_STATUSES.includes(status)
-    ? `FMLS status: ${status}.`
-    : null;
-}
-
 export type RefreshDecision =
   | { action: 'update'; fields: ReturnType<typeof feedFieldsFromBridge> }
   | { action: 'withdraw'; reason: string };
@@ -121,6 +114,6 @@ export function decideRefresh(row: BridgeListingRow | null): RefreshDecision {
   }
   return {
     action: 'update',
-    fields: feedFieldsFromBridge(row, keptStatusNote(status)),
+    fields: feedFieldsFromBridge(row, null),
   };
 }

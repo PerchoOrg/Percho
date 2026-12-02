@@ -174,6 +174,8 @@ export interface ListingCardV3 {
 	mlsNumber?: string;
 	/** When it was last updated from FMLS (VOW 12.3(h)); FMLS listings only. */
 	fmlsUpdatedAt?: string;
+	/** The feed's status, present only when the card marks it (Pending, Active Under Contract). */
+	fmlsStatus?: string;
 	/** Listing agent and brokerage, verbatim from FMLS; FMLS listings only. */
 	listAgentName?: string;
 	listOfficeName?: string;

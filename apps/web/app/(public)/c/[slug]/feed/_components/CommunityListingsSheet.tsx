@@ -173,7 +173,11 @@ export function CommunityListingsSheet({
                         </div>
                         {fmlsNumberLabel(l.mlsNumber) && (
                           <div className="mt-0.5 truncate text-[11px] text-ink2 tracking-wide">
-                            <FmlsListingTag mlsNumber={l.mlsNumber} updatedAt={l.fmlsUpdatedAt} />
+                            <FmlsListingTag
+                              mlsNumber={l.mlsNumber}
+                              updatedAt={l.fmlsUpdatedAt}
+                              status={l.fmlsStatus}
+                            />
                           </div>
                         )}
                       </div>

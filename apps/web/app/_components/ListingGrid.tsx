@@ -52,6 +52,8 @@ export type ListingGridItem = {
   mlsNumber?: string | null;
   /** When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)). */
   fmlsUpdatedAt?: string | null;
+  /** The feed's status for an FMLS listing; marked on the card when not plain Active. */
+  fmlsStatus?: string | null;
 };
 
 function fmtPrice(n: number | null): string {
@@ -152,7 +154,11 @@ export function ListingGrid({
                   sub2={formatFullAddress(item)}
                   sub3={
                     fmlsNumberLabel(item.mlsNumber) ? (
-                      <FmlsListingTag mlsNumber={item.mlsNumber} updatedAt={item.fmlsUpdatedAt} />
+                      <FmlsListingTag
+                        mlsNumber={item.mlsNumber}
+                        updatedAt={item.fmlsUpdatedAt}
+                        status={item.fmlsStatus}
+                      />
                     ) : null
                   }
                 />

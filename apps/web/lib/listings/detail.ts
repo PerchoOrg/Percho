@@ -146,6 +146,8 @@ export interface ListingDetailDTO {
    * for one it has not reached. FMLS listings only.
    */
   fmlsUpdatedAt?: string;
+  /** The feed's status (`home_details.status`), FMLS listings only; marked when not plain Active. */
+  fmlsStatus?: string;
   /**
    * The listing agent and brokerage of an FMLS listing (`external_agent_name`,
    * `external_office`). FMLS's detail disclosure promises "the listing
@@ -357,6 +359,7 @@ export function projectDetail(
       : {}),
     ...(listing.mls_number?.trim() ? { mlsNumber: listing.mls_number.trim() } : {}),
     ...(listing.mls_number?.trim() && fmlsUpdatedAt ? { fmlsUpdatedAt } : {}),
+    ...(listing.mls_number?.trim() && home?.status ? { fmlsStatus: home.status } : {}),
     ...(listing.external_agent_name?.trim()
       ? { listAgentName: listing.external_agent_name.trim() }
       : {}),

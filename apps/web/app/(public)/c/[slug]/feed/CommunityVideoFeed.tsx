@@ -85,6 +85,8 @@ export type CommunityListingItem = {
   mlsNumber: string | null;
   /** When an FMLS listing was last updated from FMLS (VOW rule 12.3(h)). */
   fmlsUpdatedAt: string | null;
+  /** The feed's status for an FMLS listing; marked on the card when not plain Active. */
+  fmlsStatus: string | null;
 };
 
 export type CommunityFeedCommunity = {

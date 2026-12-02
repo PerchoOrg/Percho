@@ -565,6 +565,7 @@ function ListingExploreScreen() {
 						<FmlsListingTag
 							mlsNumber={detail.mlsNumber}
 							updatedAt={detail.fmlsUpdatedAt}
+							status={detail.fmlsStatus}
 							tone="dark"
 							style={styles.fmlsTag}
 						/>

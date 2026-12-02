@@ -91,6 +91,7 @@ async function RecommendedGrid({ communitySlug }: { communitySlug: string | null
       badge: null,
       mlsNumber: card.listing.mlsNumber ?? null,
       fmlsUpdatedAt: card.listing.fmlsUpdatedAt ?? null,
+      fmlsStatus: card.listing.fmlsStatus ?? null,
     };
   });
 

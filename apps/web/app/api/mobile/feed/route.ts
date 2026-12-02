@@ -80,6 +80,7 @@ import {
 } from '@/lib/supabase/server';
 import { parseFeedPoolQuery } from '@/lib/zod/feed-pool';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
+import { fmlsStatusLabel } from '@percho/shared/fmls';
 import type { DimKey } from '@percho/shared/types';
 import { NextResponse } from 'next/server';
 
@@ -233,6 +234,9 @@ function projectListing(card: BrowseCard, verticalUid?: string): PoolListingDTO 
     // VOW 12.3(h) and the listing brokerage, beside the number on the card.
     ...(card.listing.mlsNumber?.trim() && card.listing.fmlsUpdatedAt
       ? { fmlsUpdatedAt: card.listing.fmlsUpdatedAt }
+      : {}),
+    ...(card.listing.mlsNumber?.trim() && fmlsStatusLabel(card.listing.fmlsStatus)
+      ? { fmlsStatus: card.listing.fmlsStatus as string }
       : {}),
     ...(card.agent.isExternal && card.agent.name ? { listAgentName: card.agent.name } : {}),
     ...(card.agent.isExternal && card.agent.office ? { listOfficeName: card.agent.office } : {}),
