@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 03:10 UTC — phase521: three pilot films of the 50-community batch — Waterside, Millcroft, The River Club
+
+**Objective**: owner 2026-12-02 「同意 先出几个看看」 — show a few finished films before the batch runs. Picked the three with the strongest in-community footage from the research workflow (56 agents, all done: 20 build, 25 build_with_risk, 5 skip — Hayden Brook, Shady Shores, Rose Creek, River Manor, Oakcrest).
+**Actions**:
+- Rows fixed: `waterside-norcross` city Norcross → Peachtree Corners, website = builder's townhomes page, builder = The Providence Group; `river-club-gwinnett` name → "The River Club", city Suwanee, website theriverclub-ga.com (riverclub.com, also crawled, is the same community's developer site); `millcroft` website + builder.
+- Pipeline `research,resolve,photos,ingest,tag` (tag repeated until every photo was tagged), then my editorial pass on contact sheets of every own-place candidate and every plan pick: Waterside 25 + River Club 32 + Millcroft 71 own-place rejections (interiors, construction, pre-construction drone, off-site photos filed as the community's, The Heights at Millcroft apartments next door, maps, duplicates); a keyword sweep of the three communities' surroundings rejected 100 more (food/drink close-ups, store/gym interiors, unrecognisable school shots). Three plan rounds; the last added only storefronts.
+- `generate,assemble`: assemblies Waterside `1988782d` (CF `eeac437b…`, 77.6 s, 26 clips), Millcroft `a171def4` (`560b61c3…`, 73.0 s, 27 clips), River Club `a3c1a8cc` (`1535840d…`, 77.6 s, 31 clips). All three narrations voiced in ONE request each (phase520), 9/6/5 lines, none dropped; a transcript of each film's audio matches its script.
+- `community:highway` + `community:safety` (data files committed), `community:profile --apply`; covers uploaded from each film's opening shot (all three were county_gis rows with no cover, so the feed skipped them). `/api/mobile/community/<slug>` shows city, glance, safety, 18 links.
+**Issues**: `community:values` fails: Gwinnett's parcel MapServer (`gis3.gwinnettcounty.com/.../GC_Parcel/MapServer/6`) now answers 403 to every request; the county's public AGOL "Land Parcels" layer has no appraisal fields. The three cards fall back to the city's Zillow value, labelled "<city> homes". Not worked around.
+**Next steps**: owner reviews the three; decide the price cell for Gwinnett communities (FMLS sold prices are now available but are FMLS Licensed Content on an iOS card). FMLS-photo path (ImageOf categories, no AI) still to build.
+
 ## 2026-12-02 01:55 UTC — phase520: a film's narration in ONE TTS request; batch of 50 communities + 6 cities chosen from live FMLS counts
 
 **Objective**: owner 2026-12-01, after FMLS granted live access (21:42 UTC email): pick the next cities and ~50 communities by active listings, then build them in a day, in parallel. The TTS quota (100 requests a day per model, one request per narration line) was the bottleneck; he chose "一部片一次请求".

@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-01",
+  "asOf": "2026-12-02",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -61,10 +61,20 @@
       "minutes": 14.7,
       "miles": 7.5
     },
+    "millcroft": {
+      "road": "I-985",
+      "minutes": 6.1,
+      "miles": 3.3
+    },
     "northbrooke-cumming": {
       "road": "GA-400",
       "minutes": 12,
       "miles": 6
+    },
+    "river-club-gwinnett": {
+      "road": "I-85",
+      "minutes": 12.7,
+      "miles": 5.4
     },
     "sawnee-village": {
       "road": "GA-400",
@@ -95,6 +105,11 @@
       "road": "GA-400",
       "minutes": 10.7,
       "miles": 5.9
+    },
+    "waterside-norcross": {
+      "road": "I-285",
+      "minutes": 14.3,
+      "miles": 8.2
     },
     "westside-commons": {
       "road": "GA-400",
