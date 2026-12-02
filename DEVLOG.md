@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:58 UTC — phase552: a video opened from a Spotlight's grid fills the screen
+
+**Objective**: owner, on a new Park Meadows draft (two videos, one photo): a tapped video opens as a strip about 50 pt wide and 「播放不了」.
+**Cause**: `MediaViewer` (phase499) centres each page with `alignItems: "center"`, and `SpotlightPlayer`'s box has a height but no width — its only in-flow child is the 54 pt play button, so that is how wide it is. On the Spotlight page the ScrollView stretches the same box, which is why the finished film never showed it. Any video opened from the grid has drawn this way since phase499; the play tap landed only on the strip.
+**Checked, not the cause**: both Stream uids (`34c8c898…`, `7735ed83…`) return a full HLS manifest (240p–1080p, H.264 + AAC); the `agent_film_media` rows are `uploaded`, 1080×1920, located inside the community.
+**Actions**: `SpotlightPlayer` takes `width` and `fit` (default `cover`, as the page uses it); the viewer passes the window width and `contain`, so an agent's video of any shape is shown whole, poster and playback alike.
+**Verification**: mobile tsc 0, biome clean on the two files. Not seen on a device — playback in the viewer is not confirmed.
+**Not a fault**: the empty grey panel in his first screenshot is the top panel scrolled half off — its line ("At least 5 photos are required…") is above the fold.
+**Next steps**: OTA on his word.
+
 ## 2026-12-02 15:43 UTC — phase551: eleventh production OTA
 
 **Objective**: owner: 「ota」.

@@ -79,6 +79,8 @@ export function MediaViewer({
 													url={item.fullUrl}
 													poster={item.url ?? ""}
 													height={Math.round(height * 0.7)}
+													width={width}
+													fit="contain"
 												/>
 											) : item.url ? (
 												<Image
