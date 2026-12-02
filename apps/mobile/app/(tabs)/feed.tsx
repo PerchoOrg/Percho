@@ -1444,7 +1444,15 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				const top = deckRef.current[activeIndex];
 				if (top && top.kind === "listing") {
 					emitGesture("explore_tap", top);
-					router.push(`/listing/${top.id}`);
+					// The community's name goes along, so the page's title does
+					// not wait for its own fetch.
+					router.push({
+						pathname: "/listing/[id]",
+						params: {
+							id: top.id,
+							...(top.communityName ? { community: top.communityName } : {}),
+						},
+					});
 				}
 				// The community card's "Why people love it →" link, rebuilt on
 				// 2026-08-14 to the listing card's design system, fires through the

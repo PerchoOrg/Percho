@@ -1,27 +1,37 @@
 /**
- * Listing explore page (phase119 redesign) — `/listing/[id]`.
+ * The home's page — `/listing/[id]` (phase119; rebuilt in phase543).
  *
- * The owner's `percho-explore-reference.html` is the visual truth source; the
- * accompanying spec's one-line brief for this page: answer "does this home fit
- * ME", not "here are the MLS fields". Structure, top to bottom:
+ * Owner, 2026-12-02, with Zillow and Redfin beside it: 「home explore页面也很
+ * 零散 还没有改成照片」, 「详情页房子的信息也太少了 你看看fmls传回来的data里有什么
+ * 可以显示的」. Off `/demos/home-design-v5` (「做！」), top to bottom:
  *
- *   MediaCarousel   video slide 0 + every photo, room-jump strip
- *   Headline        price / specs / address / days·$psf·built
- *   FitCard         ★ locally-derived match & trade-off rows (`lib/listing/fit`)
- *   CostBlock       monthly payment split, stated assumptions
- *   RoiBlock        "if you rented it out" on the same figures (phase D)
- *   SchoolsBlock    nearest public school per level, state proficiency (phase D)
- *   FactsBlock      ≤6 real fields; the long tail is P1's Ask entry
- *   CompareRail     this home next to the buyer's SAVES (not recommendations)
- *   ActionDock      ✕ / save / Request a tour
+ *   HomeTitleBar   back · the community over the city · save · more
+ *   PhotoHero      every photo whole, by hand; the next two and "all photos"
+ *   Head           price and its last cut, beds · baths · sqft, address,
+ *                  the feed card's highlights
+ *   FitCard        ★ locally-derived match & trade-off rows (`lib/listing/fit`)
+ *   About          the agent's remarks, as written
+ *   Layout         beds and baths floor by floor
+ *   Monthly cost   on the home's own tax bill and HOA when the listing has them
+ *   Inside         kitchen, primary bath, floors, fireplaces, appliances
+ *   Outside        lot, porch, parking, heating and cooling
+ *   Schools        the three the listing names
+ *   Living in …    the home's community, and what the listing says it has
+ *   Price history  listed, and the last change
+ *   Listed by      agent, brokerage, their numbers
+ *   FMLS           logo, number, update date and the detail disclosure — the
+ *                  only place the page carries FMLS's terms
+ *   ActionDock     ✕ / save / Request a tour
  *
- * Every section can be independently absent (fit underivable → no card; no
- * saves → no rail; no price → no cost) — absence over placeholder, always.
+ * Every card can be independently absent — absence over placeholder, always.
+ * A listing with no FMLS facts (`detail.home`) keeps the head, fit, remarks,
+ * cost and the nearest-schools block it always had.
  *
- * This replaced the tour/hotspot explore page (owner decision 2026-08-23,
- * "直接替换"). The tour machinery (`TourStop`, `HotspotSheet`, `build-hotspots`)
- * stays in the repo unmounted; `?focus=` deep links land here harmlessly as
- * plain opens (no live caller emits them today).
+ * Left out, their components still in the repo: the film slide and the
+ * cover-cropped carousel (`MediaCarousel`), the rent-out block (`RoiBlock`),
+ * the saved-homes rail (`CompareRail`), the six-fact grid (`FactsBlock`), the
+ * collapsed bar with its tabs (`CollapsedAppBar`) and the placement-fee
+ * paragraph.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import type { InsightTheme } from "@percho/shared/insights";
@@ -37,24 +47,32 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSheet } from "../../components/BottomSheet";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
-import {
-	type AppBarTab,
-	CollapsedAppBar,
-} from "../../components/listing/explore/CollapsedAppBar";
-import { CompareRail } from "../../components/listing/explore/CompareRail";
 import { CostBlock } from "../../components/listing/explore/CostBlock";
-import { FactsBlock } from "../../components/listing/explore/FactsBlock";
 import { FitCard } from "../../components/listing/explore/FitCard";
 import { InsightRail } from "../../components/listing/explore/InsightRail";
-import { MediaCarousel } from "../../components/listing/explore/MediaCarousel";
-import { PhotoGrid } from "../../components/listing/explore/PhotoGrid";
-import { PhotoViewer } from "../../components/listing/explore/PhotoViewer";
-import { RoiBlock } from "../../components/listing/explore/RoiBlock";
 import { SchoolsBlock } from "../../components/listing/explore/SchoolsBlock";
 import { TourRequestSheet } from "../../components/listing/explore/TourRequestSheet";
+import {
+	AboutCard,
+	Chips,
+	HistoryCard,
+	HomeCard,
+	LayoutCard,
+	ListedByCard,
+	LivingInCard,
+	RowsCard,
+	SchoolsCard,
+	useCommunity,
+} from "../../components/listing/home/HomeCards";
+import {
+	PhotoColumn,
+	PhotoHero,
+} from "../../components/listing/home/HomePhotos";
+import { HomeTitleBar } from "../../components/listing/home/HomeTitleBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
@@ -67,11 +85,20 @@ import {
 	buildInsightVerifyTapEvent,
 	buildMediaSwipeEvent,
 	buildPhotoFullscreenEvent,
-	buildRoomJumpEvent,
 	buildTradeoffVoteEvent,
 } from "../../lib/listing/explore-events";
-import { buildFacts } from "../../lib/listing/facts";
 import { deriveFit } from "../../lib/listing/fit";
+import {
+	areaLine,
+	bathsLabel,
+	costNotes,
+	historyRows,
+	insideRows,
+	layoutRows,
+	outsideRows,
+	priceCut,
+	schoolRows,
+} from "../../lib/listing/home";
 import { rankInsights, summarizeKinds } from "../../lib/listing/insights";
 import {
 	DEFAULT_DOWN_FRACTION,
@@ -89,10 +116,8 @@ import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useInsightAffinity } from "../../state/insight-affinity";
 import { useSavedStore } from "../../state/saved";
-import { explore, fonts } from "../../theme/tokens";
-
-/** Scroll offset (pt below a section's top) a tab jump lands at. */
-const TAB_LANDING = 96;
+import { colors, explore, fonts } from "../../theme/tokens";
+import { textStyles } from "../../theme/typography";
 
 /**
  * The feed's geo-unit id for a city — MUST mirror the server's `citySlug`
@@ -120,14 +145,16 @@ export default function ListingRoute() {
 }
 
 function ListingExploreScreen() {
-	const params = useLocalSearchParams<{ id?: string }>();
+	// `community` is the name the feed card already showed, so the title does
+	// not wait for the community's own fetch.
+	const params = useLocalSearchParams<{ id?: string; community?: string }>();
 	const insets = useSafeAreaInsets();
 	const { width, height: screenH } = useWindowDimensions();
 	const state = useListingDetail(params.id);
 	const rate = useRates();
-
-	// Reference §3.1: clamp(340, screenHeight * 0.46, 460) — 388pt on iPhone 15.
-	const heroH = Math.min(Math.max(340, screenH * 0.46), 460);
+	const community = useCommunity(
+		state.status === "ready" ? state.detail.communityId : undefined,
+	);
 
 	// ——— stores ———
 	const enqueue = useEventQueue((s) => s.enqueue);
@@ -168,17 +195,13 @@ function ListingExploreScreen() {
 
 	// ——— overlays ———
 	const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-	const [gridOpen, setGridOpen] = useState(false);
+	const [moreOpen, setMoreOpen] = useState(false);
 	const [tourOpen, setTourOpen] = useState(false);
 
 	// ——— vote (optimistic; the offline-durable queue reports behind it) ———
 	const [vote, setVote] = useState<"worth" | "not" | null>(null);
 
-	// ——— scroll bookkeeping: app bar, tabs, fit dwell ———
-	const scrollRef = useRef<ScrollView>(null);
-	const [barVisible, setBarVisible] = useState(false);
-	const [activeTab, setActiveTab] = useState<string | null>(null);
-	const offsets = useRef<Record<string, number | undefined>>({});
+	// ——— scroll bookkeeping: fit dwell ———
 
 	const fitSpan = useRef<{ y: number; h: number } | null>(null);
 	const fitShownAt = useRef<number | null>(null);
@@ -207,26 +230,9 @@ function ListingExploreScreen() {
 	useEffect(() => () => emitFitDwell.current(), []);
 
 	const handleScroll = (y: number) => {
-		setBarVisible(y > heroH - 120);
-		// Which tab: the last section whose top has cleared the bar.
-		let current: string | null = null;
-		for (const id of ["home", "cost"]) {
-			const top = offsets.current[id];
-			if (top !== undefined && top - 140 <= y) current = id;
-		}
-		setActiveTab(current);
 		// Fit dwell: visible while any part of the card is inside the viewport.
 		const span = fitSpan.current;
 		if (span) settleFitDwell(span.y < y + screenH && span.y + span.h > y);
-	};
-
-	const scrollToTab = (id: string) => {
-		const y = offsets.current[id];
-		if (y === undefined) return;
-		scrollRef.current?.scrollTo({
-			y: Math.max(y - TAB_LANDING, 0),
-			animated: true,
-		});
 	};
 
 	if (state.status === "loading") {
@@ -261,6 +267,7 @@ function ListingExploreScreen() {
 	}
 
 	const { detail } = state;
+	const home = detail.home;
 	const saved = savedItems.some((item) => item.id === detail.id);
 	const rooms = buildRoomGroups(detail.photos);
 
@@ -282,7 +289,13 @@ function ListingExploreScreen() {
 			: {}),
 	});
 
-	const hoaMonthlyUsd = parseHoaMonthlyUsd(detail.hoaRaw);
+	// The home's own HOA and tax bill when the listing has them; the parsed
+	// text and the default rate when it does not.
+	const hoaMonthlyUsd =
+		home?.hoa?.annualUsd !== undefined
+			? home.hoa.annualUsd / 12
+			: parseHoaMonthlyUsd(detail.hoaRaw);
+	const ownTax = home?.taxAnnualUsd !== undefined;
 	const cost =
 		detail.price !== undefined
 			? buildCost({
@@ -290,10 +303,12 @@ function ListingExploreScreen() {
 					annualRate: rate.annualRate,
 					downFraction: DEFAULT_DOWN_FRACTION,
 					...(hoaMonthlyUsd !== undefined ? { hoaMonthlyUsd } : {}),
+					...(home?.taxAnnualUsd !== undefined
+						? { annualTaxUsd: home.taxAnnualUsd }
+						: {}),
 				})
 			: null;
 
-	const facts = buildFacts(detail);
 	// "After you move in" (phase130): approved cards, ranked by weight and this
 	// buyer's theme affinity. Empty → the section is absent.
 	const insights = rankInsights(detail.insights ?? [], insightAffinity);
@@ -301,7 +316,7 @@ function ListingExploreScreen() {
 
 	const specs = [
 		detail.beds !== undefined ? `${detail.beds} bd` : null,
-		detail.baths !== undefined ? `${detail.baths} ba` : null,
+		bathsLabel(detail) ?? null,
 		detail.sqft !== undefined
 			? `${detail.sqft.toLocaleString("en-US")} sqft`
 			: null,
@@ -313,18 +328,35 @@ function ListingExploreScreen() {
 		detail.price !== undefined && detail.sqft !== undefined && detail.sqft > 0
 			? Math.round(detail.price / detail.sqft)
 			: undefined;
-
-	const tabs: AppBarTab[] = [
-		{ id: "home", label: "HOME" },
-		...(cost ? [{ id: "cost", label: "COST" }] : []),
-	];
+	const daysOnMarket = home?.daysOnMarket ?? detail.daysOnMarket;
+	const cut = priceCut(detail);
 
 	const priceTitle =
 		detail.price !== undefined ? formatUsd(detail.price) : detail.address;
-	const barTitle =
-		detail.beds !== undefined
-			? `${priceTitle} · ${detail.beds} bd`
-			: priceTitle;
+	const cityLine = `${detail.city}, ${detail.state}`;
+	const communityName = community?.name ?? params.community;
+
+	const lot =
+		detail.lotSizeRaw ??
+		(detail.lotSizeAcres !== undefined
+			? `${detail.lotSizeAcres} acres`
+			: undefined);
+	const outside = [
+		...(lot ? [{ label: "Lot size", value: lot }] : []),
+		...(detail.yearBuilt !== undefined
+			? [{ label: "Built", value: String(detail.yearBuilt) }]
+			: []),
+		...outsideRows(home),
+	];
+	const listingSchools = schoolRows(detail);
+	const marketLine = [
+		daysOnMarket !== undefined
+			? `${daysOnMarket} ${daysOnMarket === 1 ? "day" : "days"} on the market`
+			: null,
+		pricePerSqft !== undefined ? `$${pricePerSqft} per sqft` : null,
+	]
+		.filter((s): s is string => s !== null)
+		.join(" · ");
 
 	const toggleSave = (surface: "dock" | "hero") => {
 		const nowSaved = toggleSaved(detail.id, "listing");
@@ -335,112 +367,74 @@ function ListingExploreScreen() {
 		}
 	};
 
-	const sectionLayout = (id: string) => (y: number) => {
-		offsets.current[id] = y;
+	const openPhotos = (photoIndex: number) => {
+		setViewerIndex(photoIndex);
+		enqueue(
+			buildPhotoFullscreenEvent(ctx(), {
+				index: photoIndex,
+				room: rooms.keyByIndex[photoIndex] ?? "other",
+			}),
+		);
 	};
+	const shareUrl = detail.shareUrl;
 
 	return (
 		<View style={styles.screen}>
+			<HomeTitleBar
+				title={communityName ?? cityLine}
+				{...(communityName ? { subtitle: cityLine } : {})}
+				saved={saved}
+				topInset={insets.top}
+				onBack={() => router.back()}
+				onToggleSave={() => toggleSave("hero")}
+				onMore={() => setMoreOpen(true)}
+			/>
 			<ScrollView
-				ref={scrollRef}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}
 				showsVerticalScrollIndicator={false}
 				scrollEventThrottle={64}
 				onScroll={(e) => handleScroll(e.nativeEvent.contentOffset.y)}
 			>
-				<MediaCarousel
-					width={width}
-					height={heroH}
-					{...(detail.video ? { video: detail.video } : {})}
+				<PhotoHero
 					photos={detail.photos}
-					rooms={rooms}
-					saved={saved}
-					onBack={() => router.back()}
-					onToggleSave={() => toggleSave("hero")}
-					{...(detail.shareUrl
-						? {
-								onShare: () => {
-									Share.share({
-										message: `${detail.address}, ${detail.city} — ${detail.shareUrl}`,
-										url: detail.shareUrl,
-									}).catch(() => {});
-								},
-							}
-						: {})}
-					onOpenGrid={() => setGridOpen(true)}
-					onOpenViewer={(photoIndex) => {
-						setViewerIndex(photoIndex);
+					width={width}
+					{...(home?.status ? { status: home.status } : {})}
+					onOpen={openPhotos}
+					onSwipe={(index) =>
 						enqueue(
-							buildPhotoFullscreenEvent(ctx(), {
-								index: photoIndex,
-								room: rooms.keyByIndex[photoIndex] ?? "other",
+							buildMediaSwipeEvent(ctx(), {
+								index,
+								room: rooms.keyByIndex[index] ?? "other",
+								dwellMs: 0,
 							}),
-						);
-					}}
-					onSlideChange={(index, room, dwellMs) =>
-						enqueue(buildMediaSwipeEvent(ctx(), { index, room, dwellMs }))
+						)
 					}
-					onRoomJump={(room) => enqueue(buildRoomJumpEvent(ctx(), { room }))}
 				/>
 
-				{/* ——— Headline (§3.3) ——— */}
-				<View
-					style={styles.section}
-					onLayout={(e) => sectionLayout("home")(e.nativeEvent.layout.y)}
-				>
-					<View style={styles.headline}>
+				{/* ——— Head ——— */}
+				<View style={styles.head}>
+					<View style={styles.priceRow}>
 						<Text style={styles.price}>{priceTitle}</Text>
-						{!!specs && <Text style={styles.specs}>{specs}</Text>}
+						{cut && (
+							<View style={styles.cut}>
+								<Text style={styles.cutText}>
+									{`↓ ${formatUsd(cut.amountUsd)}${cut.on ? ` · ${cut.on}` : ""}`}
+								</Text>
+							</View>
+						)}
 					</View>
+					{!!specs && <Text style={styles.specs}>{specs}</Text>}
 					<Text style={styles.address}>
-						{detail.address} · {detail.city}, {detail.state}
+						{detail.address}, {cityLine}
 						{detail.zip ? ` ${detail.zip}` : ""}
 					</Text>
-					{/* IDX rule 13.7.b: the FMLS number with the listing; 13.7(e)2's
-					    disclosure promises the brokerage is named in the details. */}
-					<FmlsListingTag
-						mlsNumber={detail.mlsNumber}
-						updatedAt={detail.fmlsUpdatedAt}
-						tone="dark"
-						style={styles.fmlsTag}
-					/>
-					{(!!detail.listAgentName || !!detail.listOfficeName) && (
-						<Text style={styles.listedBy}>
-							{`Listed by ${[detail.listAgentName, detail.listOfficeName]
-								.filter(Boolean)
-								.join(" · ")}`}
-						</Text>
-					)}
-					{(detail.daysOnMarket !== undefined ||
-						pricePerSqft !== undefined ||
-						detail.yearBuilt !== undefined) && (
-						<View style={styles.meta}>
-							{detail.daysOnMarket !== undefined && (
-								<Text style={styles.metaItem}>
-									<Text style={styles.metaStrong}>{detail.daysOnMarket}</Text>
-									{" days listed"}
-								</Text>
-							)}
-							{pricePerSqft !== undefined && (
-								<Text style={styles.metaItem}>
-									<Text style={styles.metaStrong}>{`$${pricePerSqft}`}</Text>
-									/sqft
-								</Text>
-							)}
-							{detail.yearBuilt !== undefined && (
-								<Text style={styles.metaItem}>
-									Built{" "}
-									<Text style={styles.metaStrong}>{detail.yearBuilt}</Text>
-								</Text>
-							)}
-						</View>
-					)}
+					<Chips items={detail.highlights ?? []} />
 				</View>
 
-				{/* ——— FitCard (§3.4) — absent when underivable, never faked ——— */}
+				{/* ——— FitCard — absent when underivable, never faked ——— */}
 				{fit && (
 					<View
-						style={styles.section}
+						style={styles.fit}
 						onLayout={(e) => {
 							fitSpan.current = {
 								y: e.nativeEvent.layout.y,
@@ -466,51 +460,59 @@ function ListingExploreScreen() {
 					</View>
 				)}
 
-				{/* ——— Cost (§3.7) ——— */}
+				<AboutCard paragraphs={detail.description ?? []} />
+
+				<LayoutCard
+					rows={layoutRows(home)}
+					{...(areaLine(home) ? { areaLine: areaLine(home) } : {})}
+				/>
+
 				{cost && (
-					<View
-						style={[styles.section, styles.sectionRuled]}
-						onLayout={(e) => sectionLayout("cost")(e.nativeEvent.layout.y)}
-					>
-						<Text style={styles.eyebrow}>WHAT YOU'D ACTUALLY PAY</Text>
+					<HomeCard title="Monthly cost">
 						<CostBlock
 							cost={cost}
 							assumptionLine={assumptionLine({
 								downFraction: DEFAULT_DOWN_FRACTION,
 								annualRate: rate.annualRate,
 								rateAsOf: rate.asOf,
+								...(ownTax ? { ownTax } : {}),
 							})}
 						/>
-					</View>
+						{costNotes(home).map((line) => (
+							<Text key={line} style={styles.costNote}>
+								{line}
+							</Text>
+						))}
+					</HomeCard>
 				)}
 
-				{/* ——— ROI (phase D) — same cost figures, rent is the buyer's input ——— */}
-				{cost && detail.price !== undefined && (
-					<View style={[styles.section, styles.sectionRuled]}>
-						<Text style={styles.eyebrow}>IF YOU RENTED IT OUT</Text>
-						<RoiBlock
-							priceUsd={detail.price}
-							downFraction={DEFAULT_DOWN_FRACTION}
-							cost={cost}
-							{...(detail.rentEstimate
-								? { rentEstimate: detail.rentEstimate }
-								: {})}
-						/>
-					</View>
+				<RowsCard title="Inside" rows={insideRows(home)} />
+				<RowsCard title="Outside & parking" rows={outside} />
+
+				{/* The schools the listing names; without them, the nearest ones. */}
+				{listingSchools.length > 0 ? (
+					<SchoolsCard rows={listingSchools} />
+				) : (
+					detail.schools &&
+					detail.schools.length > 0 && (
+						<HomeCard title="Schools">
+							<SchoolsBlock schools={detail.schools} />
+						</HomeCard>
+					)
 				)}
 
-				{/* ——— Schools (phase D) — absent when the home has no coordinate ——— */}
-				{detail.schools && detail.schools.length > 0 && (
-					<View style={[styles.section, styles.sectionRuled]}>
-						<Text style={styles.eyebrow}>SCHOOLS</Text>
-						<SchoolsBlock schools={detail.schools} />
-					</View>
-				)}
+				<LivingInCard
+					community={community}
+					{...(home?.communityFeatures
+						? { features: home.communityFeatures }
+						: {})}
+					{...(home?.communityUnits ? { units: home.communityUnits } : {})}
+					onOpen={(slug) => router.push(`/community/${slug}`)}
+				/>
 
 				{/* ——— After you move in (phase130) — absent when no approved card ——— */}
 				{insights.length > 0 && (
-					<View style={[styles.section, styles.sectionRuled]}>
-						<Text style={styles.eyebrow}>AFTER YOU MOVE IN</Text>
+					<HomeCard title="After you move in">
 						<InsightRail
 							insights={insights}
 							summary={insightSummary}
@@ -539,61 +541,36 @@ function ListingExploreScreen() {
 								void openLink(url);
 							}}
 						/>
-					</View>
+					</HomeCard>
 				)}
 
-				{/* ——— Facts (§3.8) ——— */}
-				{facts.length > 0 && (
-					<View style={[styles.section, styles.sectionRuled]}>
-						<Text style={styles.eyebrow}>THE REST OF IT</Text>
-						<FactsBlock facts={facts} />
-					</View>
-				)}
+				<HistoryCard
+					rows={historyRows(detail)}
+					{...(marketLine ? { footLine: marketLine } : {})}
+				/>
 
-				{/* ——— Compare (§3.9) — saves only, never recommendations ——— */}
-				{otherSaves.length > 0 && (
-					<View style={[styles.section, styles.sectionRuled]}>
-						<Text style={styles.eyebrow}>NEXT TO WHAT YOU'VE SAVED</Text>
-						<CompareRail
-							current={{
-								...(detail.price !== undefined ? { price: detail.price } : {}),
-								city: detail.city,
-								...(detail.photos[0] ? { thumbUrl: detail.photos[0].url } : {}),
-							}}
-							saves={otherSaves}
+				<ListedByCard
+					{...(detail.listAgentName ? { agent: detail.listAgentName } : {})}
+					{...(detail.listOfficeName ? { office: detail.listOfficeName } : {})}
+					{...(home?.agentPhone ? { agentPhone: home.agentPhone } : {})}
+					{...(home?.officePhone ? { officePhone: home.officePhone } : {})}
+					{...(home?.virtualTourUrl ? { tourUrl: home.virtualTourUrl } : {})}
+				/>
+
+				{/* ——— FMLS: the number and update date with the listing (13.7.b,
+				    12.3(h)) and the detail disclosure (13.7(e)2) — closes the page ——— */}
+				{!!fmlsNumberLabel(detail.mlsNumber) && (
+					<View style={styles.fmls}>
+						<FmlsDisclosure variant="detail" />
+						<FmlsListingTag
+							mlsNumber={detail.mlsNumber}
+							updatedAt={detail.fmlsUpdatedAt}
+							tone="dark"
+							style={styles.fmlsTag}
 						/>
 					</View>
 				)}
-
-				{/* ——— Trust line (phase D) — copy pending owner review ——— */}
-				<View style={[styles.section, styles.sectionRuled]}>
-					<Text style={styles.trust}>
-						Percho doesn't take placement fees. No home, agent or neighbourhood
-						pays to appear here or to rank higher; what you see is ordered by
-						what you've told us you care about. Figures name their source, and
-						anything we can't source stays blank.
-					</Text>
-				</View>
-
-				{/* ——— FMLS disclosure (IDX rule 13.7(e)2) — closes the page ——— */}
-				{!!fmlsNumberLabel(detail.mlsNumber) && (
-					<View style={[styles.section, styles.sectionRuled]}>
-						<FmlsDisclosure variant="detail" />
-					</View>
-				)}
 			</ScrollView>
-
-			<CollapsedAppBar
-				visible={barVisible}
-				title={barTitle}
-				subtitle={`${detail.address}, ${detail.city}`}
-				saved={saved}
-				tabs={tabs}
-				activeTab={activeTab ?? tabs[0]?.id ?? null}
-				onTab={scrollToTab}
-				onBack={() => router.back()}
-				onToggleSave={() => toggleSave("hero")}
-			/>
 
 			<ActionDock
 				saved={saved}
@@ -616,22 +593,54 @@ function ListingExploreScreen() {
 			/>
 
 			{/* Overlays — mounted only while open (see DEVLOG 2026-07-27). */}
-			{gridOpen && (
-				<PhotoGrid
-					photos={detail.photos}
-					rooms={rooms}
-					onClose={() => setGridOpen(false)}
-					onPick={(photoIndex) => {
-						setGridOpen(false);
-						setViewerIndex(photoIndex);
-						enqueue(
-							buildPhotoFullscreenEvent(ctx(), {
-								index: photoIndex,
-								room: rooms.keyByIndex[photoIndex] ?? "other",
-							}),
-						);
-					}}
-				/>
+			{moreOpen && (
+				<BottomSheet visible onClose={() => setMoreOpen(false)}>
+					<View style={styles.moreList}>
+						{!!shareUrl && (
+							<Pressable
+								style={styles.moreRow}
+								accessibilityRole="button"
+								onPress={() => {
+									setMoreOpen(false);
+									Share.share({
+										message: `${detail.address}, ${detail.city} — ${shareUrl}`,
+										url: shareUrl,
+									}).catch(() => {});
+								}}
+							>
+								<Text style={styles.moreLabel}>Share this home</Text>
+							</Pressable>
+						)}
+						{community && (
+							<Pressable
+								style={styles.moreRow}
+								accessibilityRole="button"
+								onPress={() => {
+									setMoreOpen(false);
+									router.push(`/community/${community.slug}`);
+								}}
+							>
+								<Text style={styles.moreLabel} numberOfLines={1}>
+									{`About ${community.name}`}
+								</Text>
+							</Pressable>
+						)}
+						<Pressable
+							style={styles.moreRow}
+							accessibilityRole="button"
+							onPress={() => {
+								setMoreOpen(false);
+								void openLink(
+									`mailto:hello@percho.co?subject=${encodeURIComponent(
+										`Problem with ${detail.address}`,
+									)}`,
+								);
+							}}
+						>
+							<Text style={styles.moreLabel}>Report a problem</Text>
+						</Pressable>
+					</View>
+				</BottomSheet>
 			)}
 			{tourOpen && (
 				<TourRequestSheet
@@ -640,11 +649,11 @@ function ListingExploreScreen() {
 					onClose={() => setTourOpen(false)}
 				/>
 			)}
-
 			{viewerIndex !== null && (
-				<PhotoViewer
+				<PhotoColumn
 					photos={detail.photos}
-					rooms={rooms}
+					width={width}
+					topInset={insets.top}
 					initialIndex={viewerIndex}
 					onClose={() => setViewerIndex(null)}
 				/>
@@ -684,29 +693,11 @@ const styles = StyleSheet.create({
 		color: explore.ink,
 		fontFamily: fonts.ui,
 	},
-	section: { paddingHorizontal: 18, paddingVertical: 20 },
-	sectionRuled: {
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: explore.line,
-	},
-	eyebrow: {
-		fontSize: 11,
-		fontWeight: "700",
-		letterSpacing: 1.5,
-		color: explore.muted,
-		marginBottom: 12,
-		fontFamily: fonts.ui,
-	},
-	trust: {
-		fontSize: 13,
-		lineHeight: 19,
-		color: explore.ink2,
-		fontFamily: fonts.ui,
-	},
-	headline: {
+	head: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 6 },
+	priceRow: {
 		flexDirection: "row",
-		alignItems: "baseline",
-		justifyContent: "space-between",
+		alignItems: "center",
+		flexWrap: "wrap",
 		gap: 10,
 	},
 	price: {
@@ -717,26 +708,43 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 		fontVariant: ["tabular-nums"],
 	},
+	cut: {
+		minHeight: 24,
+		paddingHorizontal: 9,
+		borderRadius: 12,
+		justifyContent: "center",
+		backgroundColor: explore.posBg,
+	},
+	cutText: { ...textStyles.note, fontWeight: "600", color: explore.posInk },
 	specs: {
-		fontSize: 15,
+		fontSize: 16,
 		fontWeight: "600",
-		color: explore.ink2,
+		color: explore.ink,
+		marginTop: 6,
 		fontFamily: fonts.ui,
 	},
 	address: {
 		fontSize: 15,
-		color: explore.muted,
-		marginTop: 7,
+		color: explore.ink2,
+		marginTop: 3,
 		fontFamily: fonts.ui,
 	},
-	fmlsTag: { marginTop: 6 },
-	listedBy: {
+	fit: { paddingHorizontal: 12, paddingTop: 10 },
+	costNote: {
+		...textStyles.note,
 		fontSize: 13,
-		color: explore.muted,
-		marginTop: 4,
-		fontFamily: fonts.ui,
+		lineHeight: 18,
+		color: colors.ink2,
+		marginTop: 8,
 	},
-	meta: { flexDirection: "row", gap: 16, marginTop: 13 },
-	metaItem: { fontSize: 13, color: explore.ink2, fontFamily: fonts.ui },
-	metaStrong: { fontWeight: "600", color: explore.ink },
+	fmls: { paddingHorizontal: 18, paddingTop: 22, gap: 8 },
+	fmlsTag: { marginTop: 2 },
+	moreList: { paddingHorizontal: 20, paddingTop: 4 },
+	moreRow: {
+		minHeight: 54,
+		justifyContent: "center",
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: colors.border,
+	},
+	moreLabel: { ...textStyles.body, color: colors.ink },
 });

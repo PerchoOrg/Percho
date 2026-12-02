@@ -96,11 +96,17 @@ export const homeDetailsSchema = z.object({
   /** `StandardStatus`, as FMLS says it ("Active", "Pending"…). */
   status: z.string().min(1).optional(),
   /** `ListingContractDate`, YYYY-MM-DD. */
-  listedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  listedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   originalPrice: z.number().positive().optional(),
   previousPrice: z.number().positive().optional(),
   /** `PriceChangeTimestamp`'s day, YYYY-MM-DD. */
-  priceChangedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  priceChangedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   daysOnMarket: count.optional(),
   bathsFull: count.optional(),
   bathsHalf: count.optional(),

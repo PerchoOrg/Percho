@@ -210,25 +210,25 @@ export function PlaceBlock({
 			>
 				{header !== undefined ? (
 					<>
-						<Pressable
-							onPress={header.onBack}
-							disabled={header.onBack === undefined}
-							accessibilityRole="button"
-							accessibilityLabel="Back"
-							hitSlop={{
-								top: MAP_SLOP + TOUCH_SLOP,
-								bottom: MAP_SLOP + TOUCH_SLOP,
-								left: EDGE * k,
-								right: MAP_SLOP,
-							}}
-							style={({ pressed }) => [
-								styles.backDisc,
-								pressed && styles.backPressed,
-								header.onBack === undefined && styles.unseen,
-							]}
-						>
-							<View style={styles.backArm} />
-						</Pressable>
+						{header.onBack !== undefined && (
+							<Pressable
+								onPress={header.onBack}
+								accessibilityRole="button"
+								accessibilityLabel="Back"
+								hitSlop={{
+									top: MAP_SLOP + TOUCH_SLOP,
+									bottom: MAP_SLOP + TOUCH_SLOP,
+									left: EDGE * k,
+									right: MAP_SLOP,
+								}}
+								style={({ pressed }) => [
+									styles.backDisc,
+									pressed && styles.backPressed,
+								]}
+							>
+								<View style={styles.backArm} />
+							</Pressable>
+						)}
 						<View
 							style={styles.headerTitle}
 							pointerEvents="none"
@@ -478,8 +478,6 @@ function sheet(k: number) {
 			backgroundColor: feedHeader.backFill,
 		},
 		backPressed: { backgroundColor: feedHeader.backPressed },
-		/** Kept in the row so the title stays centred; nothing to see or press. */
-		unseen: { opacity: 0 },
 		/** "More": the back disc's twin at the other end, three dots across. */
 		moreDisc: { flexDirection: "row", gap: MORE_GAP * k },
 		moreDot: {
