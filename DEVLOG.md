@@ -22,6 +22,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:22 UTC — phase561: research waits ten minutes, then answers from memory, and says which
+
+**Objective**: owner, on his Nottingham Gate run's research storing "fetch failed" while the log said done: 「查原因」, then 「为啥变慢 怎么fix 有没有fallback」, then 「做 但是有必要重新调研吗」.
+**Cause** (his exact request replayed with curl, model `gemini-3.7-flash`):
+- As sent: HTTP 200 at **300.3 s** — 12,126 prompt tokens (ours is ~900; the rest is search results), 13,569 thinking tokens, 1,587 of answer, 15 places. Node's `fetch` stops waiting for headers at 300 s (undici's default), and a non-streaming call sends none until it is finished: his run lost a good answer by a third of a second, twice (300 s, 302 s).
+- `thinkingBudget: 6000`: 332 s, 14,754 thinking tokens — the budget does not bind once the model searches. `thinkingBudget: 2048`: **23 s**, 898 prompt tokens — no search at all, 14 places from memory.
+- Streaming (`streamGenerateContent?alt=sse`): nothing for five minutes, then 124 chunks in 8 s — it would not have kept a client alive.
+- Why slower than the night batch (59 stored runs: median ~105 s at 01–10 UTC with 3–8k prompt tokens; 182 s, 278 s, then two over 300 s at 16–17 UTC with 9–12k): more search material read for these communities, or Google slower at that hour — not separated, the sample is too small.
+- The silent fallback: `geminiResearch` returned `ok: true` whatever the agent did, the script printed "done", and `resolve`'s `fillSurroundings` supplied all 21 places of his first cut from the map.
+**Actions** (`tour-steps/research.ts`):
+- `postJson` over `node:https` in place of `fetch`; the grounded call may take 600 s (240 s on Vercel, whose function ends at 300).
+- `researchWithFallback` (exported, 4 tests): the grounded search; when it errors, times out or names no place, the same prompt without the search tool and with thinking capped at 2048, 50 s. Each stored agent result gains `mode` (`grounded` / `from_memory`) and `grounded_error`. `resolve` already checks every name against Google Maps, which is what makes a memory answer safe to use.
+- `runResearch` returns `fellBack: { to: 'memory' | 'map', why }`; `run-community-tour.ts` prints it as a WARNING under "done" (a line starting FAILED would stop the batch's parser treating the community as built). The pipeline still goes on with map places when both fail — an agent's film late and plain beats none, and it waits for Activate.
+**Answer to "need to research again?"**: no — his and Vivian's films are live and were not touched. One real call on a scratch run (inserted, then deleted) to prove the long wait.
+**Verification**: web tsc 0; vitest `lib/poi/tour-steps` 84 passed; biome clean on the two files. Live: `runResearch` on the scratch Nottingham Gate run — **363 s**, `mode: grounded`, 15 places, 10,095 prompt tokens: an answer the old code could not have received. The from-memory request was exercised by the 23 s curl above, not through the new code path end to end (no natural failure to hand).
+**Side effect**: that call stored the community's site (`https://www.nghoa.com`) on `communities.website`, as any research does.
+**Left**: thinking is still uncapped on the grounded call — the time is Gemini's; a film's research can now take six minutes or more.
+
 ## 2026-12-02 18:20 UTC — phase560: Hillbrooke — a film for the community Diane Kelly asked for
 
 **Objective**: Diane E. Kelly (KW North Atlanta, the mentor from the 2026-12-01 meeting) registered as an agent at 16:49 UTC and tapped "Request this community" for Hillbrooke, where she lives, at 16:51 (`community_requests`, matched to `hillbrooke`). Owner, offered a Spotlight by her or a platform film by us: 「2 现在就开始做」. Standing rule: 「community 层级有求必应」.
