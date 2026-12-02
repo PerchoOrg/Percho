@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 15:43 UTC — phase551: eleventh production OTA
+
+**Objective**: owner: 「ota」.
+**Actions**: ws6, detached main `52636e5a`; `app.json` put back to the store build uncommitted — `version` "1.1.2", `buildNumber` "25", the `enableBackgroundPlayback` line removed — fingerprint `e762540b…` (store 1.1.2 build 25); `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `b03cf3d6-4c69-4505-889e-fd26fb6b9f29`, iOS update `01a2376c-2a18-7145-9b82-74eae4dce9e8`.
+**Carries** (`git diff 434762bd 52636e5a -- apps/mobile packages`): phase546 (green foot, "More homes ›", saved homes for testers, the home page's marked sections), phase549 (Explore button; highlights and Listed-by off the card; FMLS number with the logo), phase551 (one card size; beds / baths / sqft over a home) — and another session's phase548 (a status mark on pending and under-contract FMLS homes). All of it shows only to `HOME_TESTERS`, except the Saved tab's gate, which reads the same list.
+**Not published to the 1.1.3 runtime** (in review). When 1.1.3 is released it needs its own update from plain main.
+**Not seen on a device before publishing.**
+**Undo**: `eas update:rollback --channel production`.
+
 ## 2026-12-02 15:40 UTC — phase551: the home card at the size of every card; beds, baths and sqft as the figures over it
 
 **Objective**: owner on `/demos/home-design-v7` (the named back button): 「不好看 还是v6 但是能不能把home card的大小和别的统一一下？」.
