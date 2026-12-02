@@ -370,6 +370,12 @@ describe("home figures", () => {
 			{ value: "3", label: "beds" },
 		]);
 		expect(homeSpecCells(listing({ bedBathSqft: "" }))).toEqual([]);
+		expect(
+			homeSpecCells(listing({ bedBathSqft: "3 bd", yearBuilt: 1991 })),
+		).toEqual([
+			{ value: "3", label: "beds" },
+			{ value: "1991", label: "built" },
+		]);
 	});
 
 	it("leaves out what the listing does not have", () => {

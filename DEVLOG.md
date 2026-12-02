@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 18:45 UTC — phase565: a home card's corner is Map again, on the home's own address; whole address; year built over the card
+
+**Objective**: owner, on the home card: 「去掉房子卡片右上角的 more homes 有点不协调 还是显示map - 注意要精准定位到这个房子的地址而不是小区的」, 「房子卡片下的地址如果太长要分行显示 不能省略」, 「我在想把 built in year也放到卡片上方」.
+**Actions** (all `apps/mobile`, JS only):
+- `app/(tabs)/feed.tsx`, `components/feed/PlaceBlock.tsx`: "More homes ›" (phase546, on a neighbourhood's homes) removed with its `onNext` prop and style; the Map pill is back in that corner. On the feed the home card's corner is still the "more" disc (phase543), whose sheet has "Show on map".
+- `app/(tabs)/search.tsx`: the map already flew to the home's own `lat`/`lng` (`focusKind=home`), but drew nothing there — with `LISTINGS_IN_APP` false the viewport feed asks for `listings=0`, so the nearest mark at landing was the home's community. The feed now also sends `focusId`, `focusName`, `focusPrice`, and the map draws that home's price chip at the point (dark, as the mark whose card is up); a tap opens the home's page. Skipped when the viewport feed already has that listing, for the day listings are on.
+- `components/cards/HomePhotoFace.tsx`: the foot's address is no longer held to one line; the foot grows and the photo strip gives up the height.
+- `lib/feed/place-block.ts` `homeSpecCells`: a fourth cell, `built`, from the card's `yearBuilt`; absent when the listing has none.
+**Verification**: production's `/api/mobile/feed?stage=4&videosOnly=1&listings=1` read — all six homes carry their own coordinates (the three in Hillbrooke are three different points) and a `yearBuilt` (1988–2022). Mobile typecheck 0, vitest 1160 passed, biome on the seven files: the one `useExhaustiveDependencies` warning `feed.tsx` has on main. Not seen on a device.
+**Decisions**: "built" was said as a thought (「我在想」); done because it is one cell and he judges on the phone. Four figures in the row instead of three — the widest today is "5 · 3 · 3,482 · 1991", well inside the row at 390.
+**Risks**: the pin stays on the map until Map is opened from another card (the route's params are what hold it). The swipe hint "More homes ›" gave is gone with it; nothing replaces it.
+**Next steps**: JS only — the dev client gets it through Metro once the reference worktree is pulled; store builds need an OTA, on the owner's word.
+
 ## 2026-12-02 18:35 UTC — phase564: community covers from each film's own shots
 
 **Objective**: owner, on the Explore page's "You may also like": 「3张preview照片总是很像 怎么回事？」, then 「做」.

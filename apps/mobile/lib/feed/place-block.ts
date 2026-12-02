@@ -187,8 +187,8 @@ export function homeCells(card: ListingCardV3): GlanceCell[] {
 }
 
 /**
- * The figures over a home shown as its photos (phase551): beds, baths and
- * square feet, one to a cell — the block every card has, at the size every
+ * The figures over a home shown as its photos (phase551): beds, baths,
+ * square feet and the year it was built (phase565), one to a cell — the block every card has, at the size every
  * card is. The card took the figures row's height for a few hours (phase546)
  * and the owner asked for one card size: 「能不能把home card的大小和别的统一
  * 一下？」. The price is on the card itself, so it is not said here.
@@ -206,6 +206,8 @@ export function homeSpecCells(card: ListingCardV3): GlanceCell[] {
 			?.slice(0, -unit.length - 1);
 		if (value) cells.push({ value, label });
 	}
+	if (card.yearBuilt !== undefined)
+		cells.push({ value: String(card.yearBuilt), label: "built" });
 	return cells;
 }
 

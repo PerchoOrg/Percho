@@ -18,6 +18,9 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- A home's card has its Map button back in the top corner (in place of "More homes"), and the map now opens on that home's own address, marked with its price — tap the mark to open the home
+- A long address under a home's photos now wraps onto a second line instead of being cut off
+- The year a home was built now shows above its card, next to beds, baths and square feet
 - Signing up as an agent now ends on your You page, with your card and the New Spotlight button — it no longer opens the Spotlight screen by itself
 - The New Spotlight screen no longer shows your latest photos behind the camera button
 - Homes for sale now show in the app for everyone, in the four neighbourhoods that have them: Hillbrooke (three homes, new today), Harvest Park, Grand Cascades and Rivermoore Park
