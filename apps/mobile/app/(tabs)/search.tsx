@@ -598,19 +598,22 @@ export default function SearchTab() {
 	const hitLatDeg = (region.latitudeDelta * MARK_TAP_RADIUS_PX) / mapSize.h;
 	const hitLngDeg = (region.longitudeDelta * MARK_TAP_RADIUS_PX) / mapSize.w;
 
-	/** Where the county names stop, the live places take over (phase531): one
-	 *  green mark per cluster of filmed communities and cities, so a buyer
-	 *  zoomed out to the country sees where Percho is and pinches in for the
-	 *  rest. The marks take no tap — a tap never re-frames the map (owner,
-	 *  2026-09-13). */
+	/** The live places (phase531): one green mark per cluster of filmed
+	 *  communities and cities, so a buyer zoomed out to the country sees where
+	 *  Percho is and pinches in for the rest. They run all the way down to the
+	 *  city band, where the community dots take over — phase531 stopped them
+	 *  at the county-name band and left the metro empty between the two (owner,
+	 *  2026-12-02: 「突然就都没了 然后再放大 会出现之前的那种社区圆圈」,
+	 *  phase534). A lone place is named only past the county names, so the
+	 *  metro is not words again. The marks take no tap — a tap never re-frames
+	 *  the map (owner, 2026-09-13). */
 	const livePlaces = useMapPlaces();
 	const placeClusters = useMemo(
 		() =>
-			!searching && region.latitudeDelta > COUNTY_NAME_MAX_DELTA
-				? clusterPlaces(livePlaces, region, mapSize)
-				: [],
-		[searching, region, mapSize, livePlaces],
+			!searching && !cityBand ? clusterPlaces(livePlaces, region, mapSize) : [],
+		[searching, cityBand, region, mapSize, livePlaces],
 	);
+	const placesNamed = region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
 
 	// `?focus=<unitId>` — the You tab's familiarity rows, the Saved tab's area
 	// rows and the §5.5 deep link all land here. Handled once per distinct
@@ -968,9 +971,9 @@ export default function SearchTab() {
 							: null}
 						{placeClusters.map((p) => (
 							<Marker
-								// The count is in the key: `tracksViewChanges={false}` would keep
-								// a stale number drawn if the same cell's count changed.
-								key={`pl-${p.key}-${p.count}`}
+								// Count and naming are in the key: `tracksViewChanges={false}`
+								// would keep a stale drawing if either changed in place.
+								key={`pl-${p.key}-${p.count}-${placesNamed}`}
 								coordinate={{ latitude: p.lat, longitude: p.lng }}
 								tracksViewChanges={false}
 							>
@@ -978,7 +981,7 @@ export default function SearchTab() {
 									<View style={styles.placeDot}>
 										<Text style={styles.placeCount}>{p.count}</Text>
 									</View>
-									{p.name ? (
+									{p.name && placesNamed ? (
 										<Text style={styles.placeName} numberOfLines={1}>
 											{p.name}
 										</Text>
