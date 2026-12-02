@@ -158,7 +158,21 @@ export async function runPlan(sb: TourDb, run: RunRow) {
 
   // THE BUDGET, applied HERE so the owner's review counts toward it. Amenities
   // are the community's own and never compete; the surrounding places do.
-  const amenityIds = resolvedPoiIds.filter((id) => bucketByPoiId.get(id) === 'amenities');
+  // A Spotlight's community act is its agent's own material (the Spotlight
+  // design, phase435) — not the community's website, and not another agent's
+  // upload: two agents filming one community each hold an approved place
+  // there, and each film is its agent's own version.
+  const spotlightId = (run.step_results.spotlight as { agent_film_id?: string } | undefined)
+    ?.agent_film_id;
+  let amenityIds = resolvedPoiIds.filter((id) => bucketByPoiId.get(id) === 'amenities');
+  if (spotlightId) {
+    const { data: own } = await sb
+      .from('pois')
+      .select('id')
+      .eq('google_place_id', `percho:agent-film:${spotlightId}`)
+      .maybeSingle();
+    amenityIds = amenityIds.filter((id) => id === own?.id);
+  }
   // Near places first, on every plan — see `preferNearPois`.
   const distanceByPoiId = new Map(links.map((l) => [l.poi_id, l.distance_m]));
   const surrounding = preferNearPois({

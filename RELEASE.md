@@ -18,6 +18,9 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- An agent's Spotlight video now starts being made within minutes of asking for it, instead of waiting for someone at Percho to start it
+- A Spotlight video is shown to buyers only after Percho has watched and published it
+- When two agents make a Spotlight of the same community, each video shows only that agent's own photos and videos of it
 - Percho staff can now publish an agent's finished Spotlight with one button on its page in the app
 - The screen for sending photos or videos of a community now says what happens to them — they go into that community's video, with your name if you like
 - When a search finds no community, the "Take photos or videos" button now tells an agent what they get for it — a Spotlight with their name on it — instead of asking them to help Percho

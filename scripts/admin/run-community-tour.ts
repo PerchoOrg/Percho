@@ -16,6 +16,7 @@
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
  *   pnpm tour st-ives --steps assemble --run <id> --agent-film <spotlight-id>
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
+ *                      # — `pnpm spotlights` runs these by itself (phase556)
  *
  * Steps run in the order given and stop at the first failure. `assemble`
  * enqueues the job; the render worker finishes it out of band.
@@ -153,7 +154,12 @@ async function main() {
   if (!runId) {
     const { data: created, error } = await sb
       .from(scope.runsTable)
-      .insert({ [scope.idColumn]: community.id, step_results: {} })
+      // A Spotlight's run says whose it is: the plan keeps the community act to
+      // that agent's own material (phase556).
+      .insert({
+        [scope.idColumn]: community.id,
+        step_results: agentFilm ? { spotlight: { agent_film_id: agentFilm } } : {},
+      })
       .select('id')
       .single();
     if (error || !created) throw new Error(`Could not create run: ${error?.message}`);
@@ -228,8 +234,13 @@ async function main() {
         break;
       case 'explore':
         // Community only: a city's page is built by its own scripts, and an
-        // agent's Spotlight plays on a community whose page already exists.
-        result = city || agentFilm ? { skipped: true } : await runExplore(sb, slug);
+        // agent's Spotlight plays on a community whose page already exists —
+        // unless it is the community's first film (phase555: Park Meadows'
+        // page had to be built by a second command).
+        result =
+          city || (agentFilm && (await hasReadyFilm(sb, community.id)))
+            ? { skipped: true }
+            : await runExplore(sb, slug);
         break;
       case 'assemble':
         result = await runAssemble(sb, run, undefined, undefined, true, agentFilm);
@@ -243,6 +254,17 @@ async function main() {
       process.exit(1);
     }
   }
+}
+
+/** Whether any film of the community has been cut — Percho's or an agent's. */
+// biome-ignore lint/suspicious/noExplicitAny: service client
+async function hasReadyFilm(sb: any, communityId: string): Promise<boolean> {
+  const { count } = await sb
+    .from('tour_assemblies')
+    .select('id', { count: 'exact', head: true })
+    .eq('community_id', communityId)
+    .eq('status', 'ready');
+  return (count ?? 0) > 0;
 }
 
 /** Block until no clip is pending or processing. */

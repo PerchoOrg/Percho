@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 16:40 UTC — phase556: a submitted Spotlight is cut by itself; `live` is what buyers see
+
+**Objective**: owner and Vivian each submitted a Nottingham Gate Spotlight (16:19 / 16:21 UTC) and nothing started. Owner: 「为啥不自动开始跑？」 — offered (1) cut automatically, publish still by a person, or (2) straight to live; he chose 1.
+**Why nothing ran**: `POST …/films/<id>/submit` only sets `status = submitted` (phase426: "the first batch is made by us"); the cut was `ingest-agent-film.ts` + `pnpm tour … --agent-film` by whoever was told. No job watched the table.
+**Actions**:
+- `scripts/admin/run-spotlights.ts` (`pnpm spotlights`) + `scripts/admin/com.percho.spotlights.plist` (launchd, every 5 min, log `~/Library/Logs/percho-spotlights.log`, runs from the reference worktree like the other jobs). For each `submitted` Spotlight with no cut, oldest first, one at a time: a run of its own stamped `step_results.spotlight.agent_film_id` (the community's last `agent_research` carried over), ingest, then `research,resolve,photos,tag,plan,generate,explore,assemble` with `--agent-film`. No site `ingest` — a Spotlight's film does not use the community's website.
+- **One attempt per Spotlight**: a Spotlight that already has a stamped run (or any assembly) is skipped, so a failing one is not re-billed every five minutes. `pnpm spotlights --film <id>` runs one again on its run. **At most 6 automatic films in 24 h** (`MAX_PER_DAY`) — any signed-up agent can submit, and each film spends Gemini, Places, narration lines (100/day) and possibly Seedance.
+- **`live` is the gate** — `lib/feed/vertical-videos.ts` `playingCuts` (pure, 2 tests): buyers get a Spotlight's cut only when it is `live` and active. Until now a ready cut of a `submitted` Spotlight played at once (phase435 issue, phase555 "Open"). Option 1 is that ruling. The agent's own Spotlight page still plays the cut while `submitted` — that is where the super admin watches it and presses Publish (phase555).
+- **Each agent's own version** — `tour-steps/plan.ts`: in a run stamped as a Spotlight's, the community act is only that Spotlight's place (`percho:agent-film:<id>`). Before, every approved amenity place of the community went in — the website's, Google's, and any other agent's upload; two Spotlights of one community would each have shown both agents' photos. (St. Ives did this by hand-rejecting places, phase435.)
+- `run-community-tour.ts`: a run created with `--agent-film` carries the stamp; `explore` now runs for a Spotlight when the community has no ready film at all (Park Meadows needed a second command, phase555), and is still skipped otherwise.
+**Decisions**: polling from this Mac rather than a trigger from the submit route — the pipeline and render workers live here, and Vercel's 300 s cap cannot hold a film. Failure is recorded by the run's existence rather than a new column (no migration).
+**Consequences to know**: Park Meadows' Spotlight (`25f9961d`, `submitted`, cut ready) stops showing to buyers on deploy until Publish is pressed — the button needs the OTA phase555 asked for, or the dev client. Percho's own film of a community still includes agents' uploaded places (unchanged, not asked).
+**Not covered**: "Make a new version" on a live Spotlight (`remake_requested_at`) is still a hand re-cut, and a re-cut of a live Spotlight plays without a second look. Nothing tells the owner a cut is waiting — he sees it on the Spotlight page. The `explore` step writes `scripts/admin/data/community-*.json` in the reference worktree; a first-film Spotlight leaves those uncommitted there.
+**Verification**: web tsc 0; vitest `lib/feed lib/poi/tour-steps lib/agent-films` 326 passed; biome clean on the new file (the tour script's `console.log` warnings are main's). The runner's four queries run read-only against production: queue = exactly the two Nottingham Gate Spotlights. End-to-end run: see the next entry.
+
 ## 2026-12-02 16:58 UTC — phase555: the super admin publishes a Spotlight from its page; Park Meadows' first Spotlight made
 
 **Objective**: owner submitted his Park Meadows Spotlight (two videos, one photo), then: 「这个如何发布？给我admin一个button」.
