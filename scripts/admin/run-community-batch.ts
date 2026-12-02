@@ -61,7 +61,9 @@ function stepLines(log: string): Record<string, string> {
     // Progress (`rendering 3 clip(s)…`) is drawn over with \r on the same
     // line; the step's verdict is what was drawn last.
     const m = raw.match(/^(\w+) … (.*)$/);
-    if (m?.[1] && m[2] !== undefined) lines[m[1]] = (m[2].split('\r').pop() ?? '').trim();
+    if (m?.[1] && m[2] !== undefined) lines[m[1]] = (m[2].split('\r').pop() ?? '')
+        .replace(/^\s*(rendering|enhancing|approved) [^…]*…\s*/, '')
+        .trim();
   }
   return lines;
 }

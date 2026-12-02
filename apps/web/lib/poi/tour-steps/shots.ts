@@ -151,6 +151,14 @@ const EDITORIAL_CATEGORIES = new Set(['food', 'interior']);
 const PET_WORDS = /\b(dog|dogs|puppy|puppies|cat|cats)\b/i;
 export const EDITORIAL_DROP_REASON = 'food, a business interior or a pet — nothing for a buyer';
 
+/** PURE. Shared by the filter and the shot list, so the two cannot disagree. */
+export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
+  return (
+    EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
+    PET_WORDS.test(tags.description ?? '')
+  );
+}
+
 export function initialVerdict(p: {
   ai_tags?: Record<string, unknown> | null;
   width_px?: number | null;
@@ -184,11 +192,7 @@ export function initialVerdict(p: {
   if (!agentOwn && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
     return { ok: false, reason: LISTING_PHOTO_DROP_REASON };
   }
-  if (
-    !agentOwn &&
-    (EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
-      PET_WORDS.test(tags.description ?? ''))
-  ) {
+  if (!agentOwn && isEditorialReject(tags)) {
     return { ok: false, reason: EDITORIAL_DROP_REASON };
   }
   const enhanced = p.enhanced_status === 'approved' ? p.enhanced_meta : null;
@@ -342,6 +346,19 @@ export async function computeFinalShots(
     };
     if (isReligiousPhoto({ description: tags.description, tags: tags.tags })) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: RELIGIOUS_PHOTO_DROP_REASON });
+      continue;
+    }
+    // The filter only judges 'pending' rows, and photo status is global: a
+    // café's latte or a school gym approved into some other community's cut
+    // arrives here 'approved' and walked into Grand Cascades' film
+    // (phase522). Judged on the photo, every time; only the owner's own
+    // approval or an agent's upload overrides.
+    if (
+      !(p.reviewed_by && p.status === 'approved') &&
+      p.source !== 'agent_upload' &&
+      isEditorialReject(tags)
+    ) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: EDITORIAL_DROP_REASON });
       continue;
     }
     // Measure the file the render will actually read. The worker reads the
