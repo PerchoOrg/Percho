@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 13:05 UTC — phase538: design page v3 — the home card as one dark card, the home page as photos + four cards
+
+**Objective**: owner, after the phase537 OTA reached his phone: 「home card 以及上下部分现在感觉很乱 也不像一个卡片可以做滑动的 home explore页面也很零散 还没有改成照片 你给我一个新的关于home的设计方案」.
+**Diagnosis** (from the code, not a device): the home's facts sit in three places — the place row and a price / beds·baths / sqft row above the card, and a white foot under the photos with address, community, FMLS tag, brokerage and the 13.7(e)i notice. Only the photo panel moves on a swipe; the price stays put. The home page (`app/listing/[id].tsx`) is still the phase119 layout: film + cover-cropped photos, then nine ruled sections.
+**Actions**: `apps/web/public/demos/home-design-v3/index.html` (stock photos from `home-photos-v1`). Proposal only, nothing in the app changed.
+- Card: place row only above it (figures row dropped for homes, the card takes its height); one dark card like a film card — the phase537 strip unchanged, fading into a band that carries price + beds/baths/sqft, address · community ›, then FMLS logo / number / date / brokerage and the notice as two lines of dim type. Every required FMLS element stays on the card. The demo card drags sideways whole, with the next card under it.
+- Page: whole landscape photos swiped by hand, a thumbnail rail and "All photos"; price head; four cards in the community page's style (How it fits you, Monthly cost, The home, Living in <community>); FMLS detail disclosure; Save / Request a tour. Proposed off the page: the film slide, the rent-out block (into the cost sheet), the schools block (the community's), the saved-compare rail, the trust paragraph.
+**Verification**: headless Chrome over CDP — both phones rendered, sideways drag deals the next home, vertical drag moves the strip and clears the hint, no console or network errors.
+**Open — his answers**: card as drawn or changes; page as drawn or changes. Flagged to him: a home card taller than place cards; FMLS's review account sees any change; homes without a film still cannot reach the feed (`videosOnly`).
+
 ## 2026-12-02 08:50 UTC — phase537: eighth production OTA
 
 **Objective**: owner: 「ota go」.
