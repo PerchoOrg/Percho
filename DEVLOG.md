@@ -79,6 +79,7 @@ rotation, not on the way in.
 **Decisions**: The viewport endpoint can't serve it (bounds capped at 2°). Marks take no tap — the standing rule that a tap never re-frames the map (2026-09-13); "zoom in to see more" is the buyer's pinch. Metro band (0.3–1.2) unchanged: county names there, dots from 0.3 in.
 **Verification**: mobile tsc 0, vitest 1132; web tsc 0; biome clean on touched files. Not seen on a device.
 **Next steps**: if he wants tap-to-zoom on a mark, it's an exception to the 09-13 rule — ask.
+
 ## 2026-12-02 07:30 UTC — phase527: `explore` is a pipeline step; a page audit; no plat names; Resources grows to ~28 links
 
 **Objective**: owner, after phase526: 「如何避免出现类似的情况？explore page 怎么能保证基础的数据是完整和准确的 这个非常重要」; then 「要在管线里加一道explore page步骤 而不是每次单独跑」, on links 「都要 这是一个resource hub 有价值的链接都可以放」, on the three plat names 「做 - 并且take the learning and make this rule somewhere in the pipeline」.
@@ -97,14 +98,6 @@ rotation, not on the way in.
 **Not done**: the audit does not hide an already-live film (the gate is the pipeline step; live pages are checked by `community:audit`, which nothing runs on a schedule yet). Chattahoochee River Club's film has no in-community footage and Heritage's one shot — film quality, for the owner's review. 24 cards still without an own estimate. "In short" is empty on 35 pages.
 **Next steps**: schedule `community:audit --links` daily if the owner wants it; the card price for the 24; Gwinnett's school-zone lookup URL.
 
-## 2026-12-02 07:18 UTC — phase528: fifth production OTA
-
-**Objective**: owner: 「ota now」 after phase528.
-**Actions**: detached checkout of main `b2487ad7` in ws6, `ios.buildNumber` "25" (uncommitted), fingerprint `e762540b…` = store 1.1.2 (25); `npx -y eas-cli update --channel production --environment production --platform ios`. Group `c0c19c9d-ac5c-443f-96d2-29aeda73e609`.
-**Carries** (app changes since the fourth OTA `e8150613`): phase528 (county names/outlines off when zoomed far out) and phase523.3 (FMLS logo/date/notice on listing card + page; `fmls-review@percho.co` added to `HOME_TESTERS`) — the latter visible only to the two tester accounts.
-**Quota** (owner asked): Starter plan, 2 / 3,000 update MAU, 11 MiB / 100 GiB this period, no overage.
-**Undo**: `eas update:rollback --channel production`.
-
 ## 2026-12-02 07:20 UTC — phase529: the plan plays one copy of each picture; same-picture rule keeps the folder
 
 **Objective**: owner, on cleaning up the size copies in the table: 「删除不能从根本上杜绝 如何才能在编排的时候确保没有重复？」. Great Sky's Community House stays (「不删」).
@@ -114,14 +107,6 @@ rotation, not on the way in.
 - `variantKey` now keeps the folder. On the file name alone (phase525) it called different photos one: The Providence Group names uploads `83dcefb7.jpeg` in dated folders (Millcroft, Waterside), Toll Brothers' tours are all `model/<id>/image` (Northbrooke). That rule was live in the site ingest since phase525's merge (06:50 UTC); no ingest ran in between (`/tmp/tour-batch` logs end 06:48 UTC), so no photo was lost.
 **Verification**: vitest `lib/poi` 459 passed (new `one-copy-per-picture.test.ts`), web typecheck 0, biome clean on the new files. Over the 57 filmed communities' 10,310 candidate photos the plan now drops 279 copies — Great Sky 48, Martin's Landing 39, Northbrooke 78 (Toll's `_920`/`_1920`), River Club 12, Bellmoore 5, Apremont 3 (identical bytes); none across folders.
 **Open**: a picture re-uploaded under another folder or name, or the same photo posted to Google by two people, is not caught — neither the URL nor the bytes match. Catching those needs a picture fingerprint (perceptual hash) stored per photo: a new column, filled by the tagger (which already downloads each photo) and once for the ~10k existing photos — asked the owner. No live film was re-planned for this change.
-
-## 2026-12-02 07:15 UTC — phase528: county names and outlines leave the map when zoomed far out
-
-**Objective**: Owner (screenshot, continent zoom): 「缩小了以后地图黑黢黢的 都是亚特兰大county的名字 不好看」 — ~20 county names stacked into one black knot over Atlanta.
-**Actions**: `apps/mobile/app/(tabs)/search.tsx` — `COUNTY_NAME_MAX_DELTA = 1.2` (names drawn only while `latitudeDelta` ≤ 1.2; the opening frame is 0.55) and `COUNTY_LINE_MAX_DELTA = 3` (outlines put away past state zoom). Nothing else in the bands changed.
-**Decisions**: Names had only a lower cut-off (`homesBand`), never an upper one. Hide rather than shrink/cluster — at that zoom a county name says nothing a buyer needs. Outlines kept a little further than names since thin lines still read as structure at state zoom.
-**Issues**: None. tsc + biome clean on the file. Not seen on a device by me.
-**Next steps**: Owner checks on the phone via Metro; if 1.2 still shows a pile at some zoom, lower it.
 
 ## 2026-12-02 07:20 UTC — phase523.3: the app meets FMLS's web rules for review; two more live homes; sandbox rows off
 
@@ -136,6 +121,23 @@ rotation, not on the way in.
 - Data: the six sandbox rows set `inactive` (not deleted — rows and films kept; `purge-fmls-listings.ts` if the owner wants them gone). Two more Active homes, imported as-is and filmed by `fmls-home-tour.ts` (no AI; no photo tagged or enhanced): **802 Lakeglen Drive**, Grand Cascades (MLS #7870254, KW North Atlanta, assemblies web `6e32f5d3…` / iOS `0e212daf…`) and **3383 Acorn Harvest Lane**, Harvest Park (MLS #7865593, Atlanta Communities, web `59fac884…` / iOS `cbe04d41…`). Both linked by hand; `match_community` agrees (boundary).
 **Verification**: web vitest 1541, mobile 1128, typecheck 0 both; biome clean on touched files (feed.tsx keeps its one pre-existing warning). The feed API now lists exactly the three live homes.
 **Open**: listings are snapshots — no refresh job yet; before the wider launch, a daily re-read from Bridge that updates fields, re-dates 12.3(h) and drops rows whose status or display flag no longer allows them. Not seen on a phone.
+
+## 2026-12-02 07:18 UTC — phase528: fifth production OTA
+
+**Objective**: owner: 「ota now」 after phase528.
+**Actions**: detached checkout of main `b2487ad7` in ws6, `ios.buildNumber` "25" (uncommitted), fingerprint `e762540b…` = store 1.1.2 (25); `npx -y eas-cli update --channel production --environment production --platform ios`. Group `c0c19c9d-ac5c-443f-96d2-29aeda73e609`.
+**Carries** (app changes since the fourth OTA `e8150613`): phase528 (county names/outlines off when zoomed far out) and phase523.3 (FMLS logo/date/notice on listing card + page; `fmls-review@percho.co` added to `HOME_TESTERS`) — the latter visible only to the two tester accounts.
+**Quota** (owner asked): Starter plan, 2 / 3,000 update MAU, 11 MiB / 100 GiB this period, no overage.
+**Undo**: `eas update:rollback --channel production`.
+
+## 2026-12-02 07:15 UTC — phase528: county names and outlines leave the map when zoomed far out
+
+**Objective**: Owner (screenshot, continent zoom): 「缩小了以后地图黑黢黢的 都是亚特兰大county的名字 不好看」 — ~20 county names stacked into one black knot over Atlanta.
+**Actions**: `apps/mobile/app/(tabs)/search.tsx` — `COUNTY_NAME_MAX_DELTA = 1.2` (names drawn only while `latitudeDelta` ≤ 1.2; the opening frame is 0.55) and `COUNTY_LINE_MAX_DELTA = 3` (outlines put away past state zoom). Nothing else in the bands changed.
+**Decisions**: Names had only a lower cut-off (`homesBand`), never an upper one. Hide rather than shrink/cluster — at that zoom a county name says nothing a buyer needs. Outlines kept a little further than names since thin lines still read as structure at state zoom.
+**Issues**: None. tsc + biome clean on the file. Not seen on a device by me.
+**Next steps**: Owner checks on the phone via Metro; if 1.2 still shows a pile at some zoom, lower it.
+
 ## 2026-12-02 07:08 UTC — phase527: the other batch films checked — size copies, a flyer and logos out
 
 **Objective**: owner, after phase525 (Twin Lakes): 「查一下别的」.
@@ -1634,6 +1636,7 @@ rotation, not on the way in.
 **Cost**: two new Seedance clips (~$0.28). 22 TTS requests. Google Places ~24 searches; Routes 16 calls.
 **Not verified**: on a phone; the section shares on the card's rail.
 **Next steps**: owner watches Peachtree Corners; then Roswell. The city gets its second and third community films in the next community round.
+
 ## 2026-11-27 09:50 UTC — phase406: agents upload material and get their own film — design and demo only
 
 **Objective**: owner 2026-11-27: 「现在都是自动生成的视频 属于冷启动 之后要支持用户自己上传社区视频和照片生成定制的视频 才能丰富内容 形成飞轮 这一部分怎么做？」. Asked who uploads first, what "custom" means and whether video is in scope, he ruled: 「agents！/ 自己的版本 / 都支持 / 你出设计方案和demo先」. Nothing is built.
@@ -1712,6 +1715,7 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 - A city tile's sub-line is still its county and true-cost figure — not on the card, but not asked about.
 **Risks**: the mobile half needs Metro / the next store build; an installed build keeps the old line until then. A community saved before its profile has an estimate or highway shows what its card shows — fewer figures.
 **Next steps**: none owed.
+
 ## 2026-11-27 08:16 UTC — phase404.22: the schools figure is the letter alone again, over "school grade"
 
 **Objective**: owner on phase404.21's "Grade A+": 「改回去 简单点 地下小字可以写school grade啥的」.
@@ -2443,6 +2447,7 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 - Assembly `121b8f72`, `cf_stream_uid 809d31c3659cb2c81e7b86f9f70f7789`, 74.5 s, 25 clips; community act 4 clips (entrance, pool from the air, pool and cabana, the neighbourhood from the air). **Spend: none** (Autrey Mill and Cauley Creek Seedance clips reused). Cover uploaded (the entrance). Profile written.
 **Verified**: frames every 2 s; production feed serves the uid (18 community films); `/watch/c/wards-crossing` 200.
 **Next steps**: two more to reach twenty — confirm community footage before each pitch.
+
 ## 2026-11-24 09:44 UTC — phase391: a shorter footer on the You tab
 
 **Objective**: owner: "you tab底部的声明 简化一下". The footer under the Account card was the links, a four-line music credit naming ten tracks with the licence URL spelled out, a photo-credit line and the version.
@@ -2822,6 +2827,7 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Open, raised with the owner**: `pos` (#1B7A4D, meters / ✓ / the switch) and the accent (#0E6B57) are two different greens that now meet on the You tab and the community page. Rank figures in green read as praise whatever the rank.
 **Verified**: `pnpm typecheck`, `pnpm lint`, `pnpm test` (74 files, 880 tests — phase368.1 removed one while this was in flight) on the rebased branch. A composite of the three screens was rendered from the demo's CSS in headless Chrome. NOT verified on a phone — no simulator here; the dark glass over a bright sky is the thing to look at on device.
 **Next steps**: owner looks on dev client 1.0.1 (11). Pending his word: idle tab grey; one green or two; the name shown twice on the swipe page (header + card).
+
 ## 2026-11-22 19:00 UTC — phase368.1: Explore — the dot lines go; the count of schools stays in the sheet
 
 **Objective**: owner on phase368's demo: "百分比排名好 点线意图图没有必要 总学校数可以留在details页面里 给我看新的demo".
@@ -2839,6 +2845,7 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 **Decisions**: a share, not the test score itself — the percentile is already on every one of the 22,730 profiles, the proficiency figure is not, and the bulk rebuild is the owner's to run. "Top N%" for every row, never "bottom": the page states standing neutrally and does not tell a buyer to think twice about a school (the rule in `profile-build.ts`). `CommunityRank.tile` stays in the schema — build 12's frozen JS still reads it.
 **Verified**: mobile typecheck 0, vitest 881 (explore 20, 3 new), lint clean. NOT seen on a device; an HTML recreation with Sawnee Village's real figures was rendered and sent to the owner.
 **Next steps**: owner looks on the dev client. Open: the schools sheet's "of 146 metro cities" wraps to two lines in its 86 px column, as it did before.
+
 ## 2026-11-22 10:40 UTC — phase367.1: one accent, and the swipe page — a demo of three choices (nothing built)
 
 **Objective**: owner sent a Rednote post on site palettes ("两个颜色和平相处,一个唱反调,唱反调的那个只放在按钮上") and asked what to borrow, then: "给demo看看 对上面两个改进方向主swipe页面有空间吗". Follows phase367 (entry below).
@@ -2863,6 +2870,7 @@ Order and captions: 1 Every neighbourhood, on film (Windward card) · 2 A whole 
 - Assembly `63b4b672`, `cf_stream_uid a3cbfd977470fb1c9d6ed635adc598cf`, 78.5 s, 29 clips; community act 6 clips. **Spend: none** — both Seedance clips (Mary Alice beach, Sawnee summit) already existed. Cover uploaded (`community-covers/cbcdb3ac…/cd59756a….jpg`, the clubhouse). Profile written.
 **Verified**: frames every 2 s; production feed serves the uid (17 community films, Settingdown Farms absent); `/watch/c/sawnee-village` 200.
 **Next steps**: pitch the Johns Creek builder slot, footage confirmed first.
+
 ## 2026-11-22 10:10 UTC — phase367: iOS visual hierarchy — three readable text tiers, amber for findings and taps, fine print out of the label style
 
 **Objective**: owner 2026-11-22: "Percho iOS app 优化UI视觉层级". No screen named, so I read every screen the communities-only build shows (You, Saved, community page, city page, side-by-side, area page, search sheet) and looked for places where the order things read in is not the order they matter in. Before/after, side by side: `https://www.percho.co/demos/ui-hierarchy-v1`.
@@ -3997,4 +4005,3 @@ The white Explore pill beside the name is the same in all four.
 **Resolution**: Index migration; needs `pnpm db:push` after merge.
 **Learnings**: `vercel logs --environment production --query <digest> --since 24h` finds a Next.js digest directly. `vercel link` writes the project's env into a `.env.local` in the linked dir — delete it.
 **Next steps**: Separate task — shrink the grid payload (logo SVGs) so it fits the data cache and the page is not 14 MB.
-
