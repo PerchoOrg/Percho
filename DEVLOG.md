@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:57 UTC — phase547: design page v6 — the home card and page as phase546 built them
+
+**Objective**: owner, on the phase546 summary, before any OTA: 「给我看个demo」.
+**Actions**: `apps/web/public/demos/home-design-v6/index.html` — drawn from the code on main, not a proposal: the neighbourhood's homes header (back · name over "Homes · city" · "More homes ›"), the taller card with its green foot, and the home page on grey with ruled, green-marked card heads. Closer to the app than v5 was: the cost's five bars, schools as three named rows, the dock's ✕ / save / tour. Saved is described, not drawn (its layout did not change).
+**Verification**: headless Chrome at the site's paths — renders, drags and "More homes ›" turn the card, no failed image.
+**Open — his answers**: the green foot or a white one with a dark edge; then 「ota」.
+
 ## 2026-12-02 14:54 UTC — phase546: the home card and page after the owner's first look — six points
 
 **Objective**: owner on the phone after the phase543 OTA: 「好很多不过有几点可以改进」 — (1) blank between the title and the card, (2) the card's white foot runs into the tab bar, (3) a saved home is not in Saved, (4) no green on the home screens, (5) no Map in the card's corner, a hint that more homes follow instead, (6) the page's sections and their heads do not stand apart.
