@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 23:55 UTC — phase582: demo — phase581's card, before and after; which films carry burned figures
+
+**Objective**: Owner, to my asking for his word on the re-cut and the OTA: 「给我demo看看 有多少community要重做？」.
+**Answer**: no community film. Figures are burned only into city films: `tour_assemblies` has 0 rows whose `ordered_clips` hold a `callout` (142 ready), and the live cut of each of the eight cities has 14–18 — Peachtree Corners 16, Sugar Hill 14, Suwanee 16, Cumming 18, Buford 16, Alpharetta 17, Duluth 15, Johns Creek 18; 130 in all. Eight films to re-assemble, about four minutes each, no paid engine.
+**Actions**: `apps/web/public/demos/card-rail-left-v1/` — four pairs, the phone now beside phase581: the city card (rail left, figure moved right), a community card with one button, with two, and the Explore film's label. Frames are the live films' own (Buford `fcb80782…` at 24 s with its burned figure; the same shot at 22 s, before the figure arrives, with the figure drawn by `callouts.py` as merged; Bellmoore Park `30b35289…`). Copy in Chinese. No app code.
+**Decisions**: The page shows the one-line label's cost as it is: with four discs beside it the pill has about 160 pt, and "0 mi | Bellmoore Park Entrance" cuts the name to "Bellmoore Par…".
+**Resolution**: On main; checked in headless Chrome. Still no worker restart, no re-cut, no OTA.
+**Next steps**: his word.
+
+
 ## 2026-12-02 23:20 UTC — phase581: the city rail on the left, the buttons on the progress bar, a one-line place label; callouts moved right
 
 **Objective**: Owner, on the phone with phase580 (a screenshot of Bellmoore Park's card): 「把城市的进度条移到左边 如果overlap with some numbers please move them to right a little bit. / 右下角button移到靠近下方的进度条上 如果有一个button 不要留出空位 / 左上角的距离number放到location前面 一行就够 同样改动在explore里也有」.

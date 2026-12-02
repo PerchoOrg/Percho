@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho 卡片 — 章节条在左,按钮在下</title>
+<style>
+@font-face{font-family:PIconO;src:url(PerchoIconsOutline.ttf)}
+:root{
+  --card-ink:#181B18;
+  --ui: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --dark: rgba(14,13,11,.5);
+  --white: rgba(255,255,255,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD7CE;font-family:var(--ui);color:#2B2116;padding:24px 12px 60px}
+.nav{max-width:760px;margin:0 auto 8px;font:400 14px/1.6 var(--ui)}
+.nav h1{font:600 24px var(--ui);color:#0E4534;margin-bottom:4px}
+.nav p{color:#5A4E40;margin:6px 0}
+.variant{max-width:760px;margin:34px auto 0}
+.variant h2{font:600 19px/1.25 var(--ui)}
+.variant p{font:400 13.5px/1.5 var(--ui);color:#5A4E40;margin:4px 0 14px;max-width:700px}
+.pair{display:flex;flex-wrap:wrap;gap:20px 24px;justify-content:center}
+figure{display:flex;flex-direction:column;gap:8px;align-items:center}
+figcaption{font:600 13px var(--ui);color:#5A4E40}
+figcaption em{font-style:normal;font-weight:500;font-size:12px;color:#fff;background:#0E4534;border-radius:9px;padding:2px 8px}
+.card{position:relative;width:361px;height:527px;border-radius:28px;overflow:hidden;background:#20262A center/cover;box-shadow:0 3px 10px rgba(32,28,22,.05),0 16px 38px rgba(32,28,22,.16)}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%);pointer-events:none}
+.railR .scrim{background:linear-gradient(to left,rgba(0,0,0,.5) 0%,rgba(0,0,0,.22) 20%,transparent 38%),linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.railL .scrim{background:linear-gradient(to right,rgba(0,0,0,.5) 0%,rgba(0,0,0,.22) 20%,transparent 38%),linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* place label */
+.place{position:absolute;top:12px;left:12px;max-width:165px;display:inline-flex;align-items:center;gap:5px;background:var(--dark);border-radius:12px;padding:7px 10px;font:600 12px/14px var(--ui);color:#fff;white-space:nowrap}
+.place.two{align-items:flex-start;padding:6px 10px}
+.place .lines{display:flex;flex-direction:column;gap:1px;min-width:0}
+.place span{overflow:hidden;text-overflow:ellipsis}
+.place b{font-weight:400;color:rgba(255,255,255,.86);flex:none}
+.place i{width:1px;height:12px;background:rgba(255,255,255,.35);flex:none}
+.pin{width:9px;height:11px;flex:none;fill:#fff;stroke:none}
+.d{width:36px;height:36px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font:19px/1 PIconO;flex:none}
+.corner{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+/* bottom block */
+.info{position:absolute;left:24px;right:24px;bottom:24px;color:#fff}
+.info.short{right:88px}
+.tag{display:block;font:700 12px var(--ui);letter-spacing:1px;color:rgba(255,255,255,.86);margin-bottom:6px}
+.name{font:600 30px/34px var(--ui);letter-spacing:-.3px;white-space:nowrap}
+.dashes{position:absolute;left:24px;right:24px;bottom:12px;display:flex;gap:3px}
+.dashes u{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.dashes u.on{background:#fff}
+/* the two buttons */
+.col{position:absolute;right:8px;width:72px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.col.high{bottom:88px}
+.col.low{bottom:22px}
+.col div{color:#fff;font:600 11.5px/14px var(--ui);display:flex;flex-direction:column;align-items:center;gap:5px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.col i{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--white);color:var(--card-ink)}
+.col .glass i{background:var(--dark);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45)}
+/* city rail */
+.rail{position:absolute;top:58px;bottom:92px;width:112px}
+.rail .track{position:absolute;top:0;bottom:0;width:2px;border-radius:1px;background:rgba(255,255,255,.26)}
+.rail .track b{display:block;width:100%;height:36%;border-radius:1px;background:#fff}
+.rail .track s{position:absolute;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#8E918E;box-shadow:0 0 0 2px rgba(18,20,18,.45)}
+.rail .track s.on{background:#fff}
+.rail span{position:absolute;display:flex;align-items:center;font:500 12px var(--ui);color:rgba(255,255,255,.66);text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.rail span.on{color:#fff;font-weight:700}
+.railR .rail{right:0}.railR .rail .track{right:15px}.railR .rail span{right:28px}
+.railL .rail{left:0}.railL .rail .track{left:15px}.railL .rail span{left:28px}
+/* explore film */
+.hero{position:relative;width:361px;height:440px;border-radius:0 0 18px 18px;overflow:hidden;background:#20262A center/cover}
+.hero .foot{position:absolute;left:12px;right:12px;bottom:50px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.hero .place{position:static;max-width:230px}
+.switch{display:flex;height:34px;border-radius:6px;background:var(--dark);padding:2px;font:600 12px var(--ui);color:#fff;flex:none}
+.switch span{display:flex;align-items:center;padding:0 10px;border-radius:4px}
+.switch .on{background:#fff;color:var(--card-ink)}
+.strip{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px}
+.strip div{flex:1;font:500 10.5px var(--ui);color:rgba(255,255,255,.7);text-align:center}
+.strip div u{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.3);margin-bottom:5px}
+.strip .on{color:#fff;font-weight:700}.strip .on u{background:linear-gradient(to right,#fff 45%,rgba(255,255,255,.3) 45%)}
+.strip .done u{background:#fff}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>章节条在左,按钮在下,标签一行</h1>
+  <p>这页画的是已经写好、还没发到手机上的改动。每组左边是手机上现在的样子,右边是改后。画面是真实影片的截图,右边城市卡里的数字是用正式的合成程序画上去的。</p>
+</div>
+<div id="out"></div>
+<script>
+const ICON = {
+  explore:'<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-1.9 5.3-5.3 1.9 1.9-5.3z"/></svg>',
+  Homes:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>',
+  Communities:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M2.5 12.5L8 8l5.5 4.5"/><path d="M4 11.5V19h8v-7.5"/><path d="M12 9l3.5-3 6 5"/><path d="M15 19h5v-8.8"/></svg>',
+};
+const PIN = '<svg class="pin" viewBox="0 0 9 11"><path d="M4.5 0a4 4 0 0 0-4 4c0 3 4 7 4 7s4-4 4-7a4 4 0 0 0-4-4zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>';
+const SECTIONS = [["Overview",0.1938],["Schools",0.4317],["Life",0.6388],["Homes",0.8282],["Commute",1]];
+
+const corner = `<div class="corner">${['','','',''].map((g) => `<span class="d">${g}</span>`).join('')}</div>`;
+const placeTwo = (name, dist) => `<div class="place two">${PIN}<div class="lines"><span>${name}</span>${dist ? `<b>${dist}</b>` : ''}</div></div>`;
+const placeOne = (name, dist) => `<div class="place">${PIN}${dist ? `<b>${dist}</b><i></i>` : ''}<span>${name}</span></div>`;
+const rail = () => {
+  let prev = 0;
+  const words = SECTIONS.map(([n, e], i) => { const s = `<span class="${i === 1 ? 'on' : ''}" style="top:${prev * 100}%;height:${(e - prev) * 100}%">${n}</span>`; prev = e; return s; }).join('');
+  const dots = SECTIONS.slice(0, -1).map(([, e], i) => `<s class="${i === 0 ? 'on' : ''}" style="top:${e * 100}%"></s>`).join('');
+  return `<div class="rail"><div class="track"><b></b>${dots}</div>${words}</div>`;
+};
+const dashes = `<div class="dashes">${Array.from({ length: 14 }, (_, i) => `<u class="${i < 1 ? 'on' : ''}"></u>`).join('')}</div>`;
+const col = (where, deck) => `<div class="col ${where}"><div><i>${ICON.explore}</i>Explore</div>${deck ? `<div class="glass"><i>${ICON[deck]}</i>${deck}</div>` : ''}</div>`;
+const info = (tag, name, short) => `<div class="info${short ? ' short' : ''}"><span class="tag">${tag}</span><div class="name">${name}</div></div>`;
+const card = (cls, img, inner) => `<div class="card ${cls}" style="background-image:url('${img}')"><div class="scrim"></div>${inner}</div>`;
+const fig = (cap, now, body) => `<figure><figcaption>${now ? `<em>${cap}</em>` : cap}</figcaption>${body}</figure>`;
+
+const GROUPS = [
+  { title:'1 · 城市卡:章节条到左边,数字右移',
+    note:'章节条从右边换到左边。影片里的数字原来贴着左边,会被章节条压住,所以整体右移,并略微上提,避开右下角的两个按钮。数字是烧在影片里的,八部城市影片要重新合成后才是右边的样子。',
+    draw:() => fig('手机上现在', true, card('railR', 'city-now.jpg', `${placeTwo('Buford High')}${corner}${col('high', 'Communities')}${info('CITY', 'Buford')}${rail()}`))
+      + fig('改后', false, card('railL', 'city-new.jpg', `${placeOne('Buford High')}${corner}${col('low', 'Communities')}${info('CITY', 'Buford', true)}${rail()}`)) },
+  { title:'2 · 社区卡:只有一个按钮时,它在最底下',
+    note:'Explore 按钮下移到底部进度条上方,下面不再空着。左上角标签变成一行,距离在名字前面;一行放不下时截短的是名字(图上就是)。',
+    draw:() => fig('手机上现在', true, card('', 'community.jpg', `${placeTwo('Bellmoore Park Entrance', '0 mi')}${corner}${col('high')}${info('COMMUNITY', 'Bellmoore Park')}${dashes}`))
+      + fig('改后', false, card('', 'community.jpg', `${placeOne('Bellmoore Park Entrance', '0 mi')}${corner}${col('low')}${info('COMMUNITY', 'Bellmoore Park', true)}${dashes}`)) },
+  { title:'3 · 社区卡:有两个按钮时,从底部往上叠',
+    note:'有房子的社区多一个 Homes 按钮,在最底下;Explore 叠在它上面。名字在按钮左边停住,太长时自动缩小。',
+    draw:() => fig('手机上现在', true, card('', 'community.jpg', `${placeTwo('Bellmoore Park Entrance', '0 mi')}${corner}${col('high', 'Homes')}${info('COMMUNITY', 'Bellmoore Park')}${dashes}`))
+      + fig('改后', false, card('', 'community.jpg', `${placeOne('Bellmoore Park Entrance', '0 mi')}${corner}${col('low', 'Homes')}${info('COMMUNITY', 'Bellmoore Park', true)}${dashes}`)) },
+  { title:'4 · Explore 页的影片:标签同样改成一行',
+    note:'影片左下角的地点标签,和卡片上一样:距离在前,一行。',
+    draw:() => {
+      const strip = `<div class="strip"><div class="done"><u></u>Community</div><div class="on"><u></u>Schools</div><div><u></u>Parks</div><div><u></u>Food &amp; shops</div></div>`;
+      const sw = `<div class="switch"><span class="on">Video</span><span>Photos</span></div>`;
+      const hero = (label) => `<div class="hero" style="background-image:url('community.jpg')"><div class="scrim"></div><div class="foot">${label}${sw}</div>${strip}</div>`;
+      return fig('手机上现在', true, hero(placeTwo('Bellmoore Park Entrance', '0 mi'))) + fig('改后', false, hero(placeOne('Bellmoore Park Entrance', '0 mi')));
+    } },
+];
+
+const out = document.getElementById('out');
+for (const g of GROUPS) {
+  const el = document.createElement('section');
+  el.className = 'variant';
+  el.innerHTML = `<h2>${g.title}</h2><p>${g.note}</p><div class="pair">${g.draw()}</div>`;
+  out.appendChild(el);
+}
+</script>
+</body>
+</html>
