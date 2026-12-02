@@ -21,8 +21,9 @@
  * kind's list by the shared rotation, which reached every pool row only when
  * the table length and the pool size were coprime — hence nine rather than the
  * eight that inserting one slot would give. Since 2026-09-08 the loop walks
- * each kind's list with its own per-kind cursor (see `slotOrdinal` in
- * `generate-feed.ts`), so coverage no longer depends on the length; nine is
+ * each kind's list on its own (`loopedFallback` in `generate-feed.ts`; since
+ * 2026-12-02 by which card was dealt longest ago), so coverage no longer
+ * depends on the length; nine is
  * kept because it is the shipped rhythm and keeps the deck listing-dominant.
  *
  * The ninth slot is a listing, so the mix goes 5:2 → 6:2 rather than dropping a

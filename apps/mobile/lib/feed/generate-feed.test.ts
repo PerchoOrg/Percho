@@ -257,6 +257,68 @@ describe("listings: false — a city with a film", () => {
 		expect(exhausted).toBe(false);
 	});
 
+	// Owner 2026-12-02: 「feed swipe的时候有很多重复的卡 比如city」. Looping at the
+	// mix's one-in-four brought each of a few city films back several times for
+	// one lap of the communities.
+	it("past the last new film, every film comes round once before any twice", () => {
+		const cities = ["suwanee-ga", "buford-ga"].map(
+			(slug): GeoUnit => ({ ...filmed, id: `city:${slug}`, citySlug: slug }),
+		);
+		const loopPool: FeedPool = {
+			...POOL,
+			geoUnits: cities,
+			communities: Array.from({ length: 14 }, (_, i) => community(`lc${i}`)),
+		};
+		const films = cities.length + loopPool.communities.length;
+		// The screen's own paging: twelve at a time, the deck so far as seen.
+		const dealt: string[] = [];
+		for (let page = 0; page < 6; page++) {
+			const { cards } = generateFeed({
+				stage: 4,
+				signals: EMPTY_SIGNALS,
+				pool: loopPool,
+				seenIds: [...NO_QUESTIONS, ...dealt],
+				count: 12,
+				rotate: page * 12,
+				listings: false,
+			});
+			dealt.push(...cards.map((c) => c.id));
+		}
+		expect(dealt).toHaveLength(72);
+		const last = new Map<string, number>();
+		dealt.forEach((id, i) => {
+			const before = last.get(id);
+			// A lap of the films, give or take the seam where the fresh deal
+			// (cities one in four) hands over to the loop (cities at their share).
+			if (before !== undefined) {
+				expect(i - before).toBeGreaterThanOrEqual(films - cities.length);
+			}
+			last.set(id, i);
+		});
+		// And once looping, a city is one card in eight here, not one in four.
+		const loop = dealt.slice(films);
+		const cityCards = loop.filter((id) => id.startsWith("area-")).length;
+		expect(cityCards).toBeLessThanOrEqual(Math.ceil(loop.length / 8) + 1);
+	});
+
+	it("a buyer who has seen it all starts from the film shown longest ago", () => {
+		const { cards } = deck(3, {
+			seenIds: [
+				...NO_QUESTIONS,
+				"c3",
+				"area-city:suwanee-ga",
+				...POOL.communities.map((c) => c.id).filter((id) => id !== "c3"),
+				// Shown again since: no longer the oldest.
+				"c3",
+			],
+		});
+		expect(cards.map((c) => c.id)).toEqual([
+			"area-city:suwanee-ga",
+			"c1",
+			"c2",
+		]);
+	});
+
 	it("is the communities-only deck again when no city has a film", () => {
 		const { cards } = gen(4, {
 			listings: false,
