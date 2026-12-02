@@ -22,6 +22,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 21:15 UTC — phase577: The Providence Group's seven films checked for a demo; Bellmoore Park and Waterhaven re-cut
+
+**Objective**: Owner: 「province group我们有房子吗 准备去跟他们demo」, then 「检查这7个film」, then "Continue" to my offer to re-cut the two that failed the check.
+**Findings**:
+- Homes: none of ours. `listings` holds six active rows, all other brokerages' resales. The FMLS feed has 151 Active rows under "The Providence Group Realty, LLC." (all displayable, addresses shown, 21–103 photos): Waterside 27, Waterhaven 14, Aberdeen + Villas at Aberdeen 21, the three Sawnee Village sections 27, IveyBrooke 10, Oakcrest 8, Brookside Reserve 8, Millcroft 7, Park Walke 7, Byers Park 7, Townes 333 6, Ward's Crossing 5, Bellwyn 2, Bellmoore Park 1. Nothing imported.
+- Films (each live cut downloaded, one frame per shot against its narration): Waterside, Millcroft, Sawnee Village and Ward's Crossing open on the community and are fit to show. IveyBrooke has four community shots and weak surroundings (a bus shelter, a parking lot). Waterhaven had ONE community shot, the last of 22, a rendering. Bellmoore Park (cut 2026-09-05) said "the Apremont community" in its first line and carried "Highcroft Entrance / Clubhouse / Pool / Courts" as chip labels, with three plates of food, two grocery aisles and three dogs.
+**Actions** (production data; no code):
+- `bellmoore-park`: the photos are its own (`pois.google_place_id` `percho:community:f00f6784…:bellmoore-park`); the wrong names were August's annotations. `curator_tags` set to null on the six photos whose `chip_label` held "Highcroft" (none elsewhere), then `tag,plan,generate,explore,assemble` on run `797dfe47`. Assembly `69e6ab42`, Stream uid `30b35289c344f163279f254d6ac0c2db`, 69 s, 23 shots, 8 in the community. The September cut `3f2e0b63` is still `ready` behind it.
+- `waterhaven`: fifteen amenity photos from six of the builder's own FMLS listings, read from the Bridge feed's `Media` and ingested with `ingest-community-photos.ts`, one source note per listing (#7817389 1505 Southbend Cove, #7843946 1257 Northwyn Drive, #7792597 1268 Waterhaven Boulevard, #7863833 1288 Tributary Drive, #7828986 1523 Westend Way, #7860986 1521 Westend Way): entrance sign, clubhouse, pool, pickleball courts, fire pit, a row of townhomes. Chosen from a contact sheet of the 70 photos whose captions name an amenity. Then `tag,plan,generate,explore,assemble` on run `86e1e88c`. Assembly `8d911d5a`, uid `129f7910c55cbad17cd265e5d93bc28c`, 79 s, 30 shots, 8 in the community, all first.
+**Verification**: production `/api/mobile/community/{waterhaven,bellmoore-park}` return the new uids and not the old; both new cuts downloaded and looked at shot by shot. Not heard, not seen on a device.
+**Issues**:
+- Waterhaven's first line calls a new community "established"; its entrance sign is cropped to "ATERHAVE" in the portrait frame; the Forsyth Central High shot at dusk is nearly black and plays twice. Its `explore` step logged `community:safety failed: Overpass unreachable` (a warning; the page was built).
+- Bellmoore Park: Northview High's second shot has students in it and plays under DepthFlow; one single home is the Neighborhood shot.
+- Left as they are in the four good films: a false "within the community" line about a school (Ward's Crossing, IveyBrooke), a plate of food (Ward's Crossing, Sawnee Village), Indian Seats three times (Sawnee Village), "gated entrance" over a clubhouse (Waterside), "waterfront" over a pool (Millcroft).
+**Risks**: Waterhaven's community act is FMLS listing photos through the tagger, the upscaler and DepthFlow — the same open licence point as Vickery (phase571), Harvest Park and Sawnee Village (§3.7). They are the builder's own listings, shown to the builder.
+**Next steps**: his word on importing Providence Group listings for the demo (which communities, how many); the demo's date.
+
+
 ## 2026-12-02 21:10 UTC — phase576: demo — the Explore film's categories and switch, four ways
 
 **Objective**: Owner, after the twenty-first OTA: 「photo video不要圆角button」 and 「底下的categories换一种样式 给我demo」.
