@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 14:02 UTC — phase542: design page v5 — the home card in white, a title bar with the community's name
+
+**Objective**: owner on `/demos/home-design-v4`: 「feed黑色的框和app整体的风格不搭 顶部title要怎么居中显示community名字 以及左返回 右more」.
+**Actions**: `apps/web/public/demos/home-design-v5/index.html` (v4 with these changes; the home page's ten cards and the feed-field table are unchanged).
+- Card: white, hairline border, soft shadow; price in ink, one address line, highlights, "Listed by · FMLS #" — no dark band. Share leaves the card's corner (sound, thumbs-down, heart stay).
+- Above the card: `PlaceBlock`'s existing header form — back disc, the community's name centred over the city — with a "more" disc where Map was; more opens a sheet (Show on map, Share this home, About <community>, Report a problem). The place line and Map pill are gone for a home card. The same bar tops the home page (heart + more on the right), no longer discs over the photo.
+**Assumption, put to him**: "back" on the main feed returns to the previous card. Also asked: whether community and city cards take the same bar (only the home card is drawn).
+**Verification**: headless Chrome at the site's paths — renders, drags work, no failed image.
+
 ## 2026-12-02 13:58 UTC — phase541: `percho.co/app` goes to the App Store
 
 **Objective**: a KW agent (Diane) texted the owner that her group "could not locate the app in the App Store" while she was promoting Percho on a morning call. Owner: 「做」 to a short, sayable download address.
