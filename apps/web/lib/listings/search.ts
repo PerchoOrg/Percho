@@ -416,3 +416,47 @@ export async function mapEntities(
     communities: projectSearchCommunities((communityRes.data ?? []) as CommunityRow[]),
   };
 }
+
+/** One live place on the zoomed-out map: a filmed community or a filmed city. */
+export interface MapPlaceDTO {
+  kind: 'community' | 'city';
+  slug: string;
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * Every live place, nationwide, as a point (phase531). Past the metro the map
+ * shows where Percho has films — "缩小以后 应该能看到全美哪些地方有已经
+ * activated 的 community 或者 city" — and the buyer zooms in for the rest.
+ * The viewport query above cannot serve that (its bounds are capped at 2°),
+ * and the set is small: the filmed communities (the same gate as
+ * `mapEntities`) and the filmed cities (the same service read as
+ * `searchCities`, names and points only).
+ */
+export async function mapPlaces(): Promise<MapPlaceDTO[]> {
+  const [videoIds, films] = await Promise.all([
+    videoCommunityIds(),
+    fetchCityFilms(createUncachedServiceClient()),
+  ]);
+  const { data, error } = videoIds.length
+    ? await createUncachedAnonClient()
+        .from('communities')
+        .select('slug, name, lat, lng')
+        .eq('status', 'active')
+        .in('id', videoIds)
+    : { data: [], error: null };
+  if (error) throw new Error(`map places: communities read failed: ${error.message}`);
+
+  const places: MapPlaceDTO[] = [];
+  for (const c of data ?? []) {
+    const at = coord(c.lat, c.lng);
+    if (at) places.push({ kind: 'community', slug: c.slug, name: c.name, ...at });
+  }
+  for (const f of films.values()) {
+    const at = coord(f.place.lat, f.place.lng);
+    if (at) places.push({ kind: 'city', slug: f.slug, name: f.place.name, ...at });
+  }
+  return places;
+}

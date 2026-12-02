@@ -134,6 +134,7 @@ import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useMapContent } from "../../hooks/use-map-content";
+import { useMapPlaces } from "../../hooks/use-map-places";
 import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
 import { familiarityFor } from "../../lib/area-familiarity";
@@ -151,6 +152,7 @@ import {
 	visibleSchools,
 } from "../../lib/schools/school-pins";
 import { showRequestActions } from "../../lib/search/empty-actions";
+import { clusterPlaces } from "../../lib/search/map-places";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useSavedStore } from "../../state/saved";
@@ -596,6 +598,20 @@ export default function SearchTab() {
 	const hitLatDeg = (region.latitudeDelta * MARK_TAP_RADIUS_PX) / mapSize.h;
 	const hitLngDeg = (region.longitudeDelta * MARK_TAP_RADIUS_PX) / mapSize.w;
 
+	/** Where the county names stop, the live places take over (phase531): one
+	 *  green mark per cluster of filmed communities and cities, so a buyer
+	 *  zoomed out to the country sees where Percho is and pinches in for the
+	 *  rest. The marks take no tap — a tap never re-frames the map (owner,
+	 *  2026-09-13). */
+	const livePlaces = useMapPlaces();
+	const placeClusters = useMemo(
+		() =>
+			!searching && region.latitudeDelta > COUNTY_NAME_MAX_DELTA
+				? clusterPlaces(livePlaces, region, mapSize)
+				: [],
+		[searching, region, mapSize, livePlaces],
+	);
+
 	// `?focus=<unitId>` — the You tab's familiarity rows, the Saved tab's area
 	// rows and the §5.5 deep link all land here. Handled once per distinct
 	// value: the pool refreshing must not re-fly a map the buyer has panned.
@@ -950,6 +966,26 @@ export default function SearchTab() {
 									</Marker>
 								))
 							: null}
+						{placeClusters.map((p) => (
+							<Marker
+								// The count is in the key: `tracksViewChanges={false}` would keep
+								// a stale number drawn if the same cell's count changed.
+								key={`pl-${p.key}-${p.count}`}
+								coordinate={{ latitude: p.lat, longitude: p.lng }}
+								tracksViewChanges={false}
+							>
+								<View style={styles.placeMark}>
+									<View style={styles.placeDot}>
+										<Text style={styles.placeCount}>{p.count}</Text>
+									</View>
+									{p.name ? (
+										<Text style={styles.placeName} numberOfLines={1}>
+											{p.name}
+										</Text>
+									) : null}
+								</View>
+							</Marker>
+						))}
 						{cityLabels.map((u) => (
 							<Marker
 								key={`cl-${u.id}`}
@@ -1721,6 +1757,33 @@ const styles = StyleSheet.create({
 		letterSpacing: 1.2,
 		textTransform: "uppercase",
 		color: withAlpha(colors.ink, 0.55),
+	},
+	placeMark: { alignItems: "center" },
+	placeDot: {
+		minWidth: 28,
+		height: 28,
+		paddingHorizontal: 7,
+		borderRadius: 14,
+		backgroundColor: colors.accent,
+		borderWidth: 2,
+		borderColor: colors.surface,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	placeCount: {
+		...textStyles.caption,
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.surface,
+	},
+	placeName: {
+		...textStyles.caption,
+		marginTop: 2,
+		maxWidth: 140,
+		fontWeight: "700",
+		color: colors.accent,
+		textShadowColor: withAlpha(colors.surface, 0.9),
+		textShadowRadius: 2,
 	},
 	cityLabel: {
 		...textStyles.caption,
