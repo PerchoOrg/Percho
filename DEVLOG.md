@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-02 23:20 UTC — phase581: the city rail on the left, the buttons on the progress bar, a one-line place label; callouts moved right
+
+**Objective**: Owner, on the phone with phase580 (a screenshot of Bellmoore Park's card): 「把城市的进度条移到左边 如果overlap with some numbers please move them to right a little bit. / 右下角button移到靠近下方的进度条上 如果有一个button 不要留出空位 / 左上角的距离number放到location前面 一行就够 同样改动在explore里也有」.
+**Actions**:
+- `apps/mobile/components/cards/CommunityFace.tsx` — the city card's rail of parts is mirrored to the left edge (track 15 pt in, words after it, the side scrim from the left). The Explore / deck column stands on the progress bar (`ACTIONS_BOTTOM` 22, from 88): one button is at the foot, two stack up from it; the name's block stops 8 pt short of the column (`right` 88) and a long name shrinks as before. The place pill is one line on every card — pin, distance, hairline, name — so the distance is always whole and a long name is what is cut; the two-line pill and `PLACE_NAME_WITH_DISTANCE` are gone.
+- `apps/mobile/components/community/TourHero.tsx` — the Explore film's place label, the same one line.
+- `scripts/render-worker/callouts.py` (+ test) — a city film's burned figures start at `LEFT_EDGE` 0.26 of the width (was 0.085) and end by `RIGHT_EDGE` 0.90 (was 0.725); `FIGURE_BOTTOM` 0.67 (was 0.69), which clears the top of the two buttons at the lower right on a full-height card.
+**Decisions**: The figures DO collide with a left rail: they began 8.5% in and the rail's words end about 23% in, between the same heights. They are in the film's pixels, drawn at assembly, so moving them means re-assembling the eight city films — not done here. Films and phones have to change together: a re-cut film on a phone with the old rail runs its figures under the right rail, and the new rail over an old film covers the figures' first letters. Both wait on his word for the OTA.
+**Resolution**: On main. `pnpm typecheck` clean, mobile vitest 1171 pass, `pytest tests/test_callouts.py` 11 pass, a stat and a count callout rendered and looked at. Not seen on a device. Workers not restarted, no film re-cut, no OTA.
+**Risks**: on a card cut short by a small screen the film is cropped top and bottom and a full-width count panel can touch the Explore disc. 1.1.3 (27) keeps the right rail until it gets an update of its own.
+**Next steps**: on his word — pull the reference worktree, restart the three render workers, check each city film's clip durations against `photo_clips` (shared clips drift), re-assemble the eight, then the OTA.
+
+
 ## 2026-12-02 22:50 UTC — phase580.1: the twenty-third production OTA
 
 **Objective**: Owner: 「做出来 buttons ota我看看」 — phase580's two round buttons on the card, to store build 25.
