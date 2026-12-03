@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 09:10 UTC — phase630: 1.1.4 (28) built, uploaded and attached — not submitted
+
+**Objective**: Owner, 2026-12-03: 「28是要的 等今天做完所有feature了再做」, then 「打28」. A store build that carries everything in its own bundle: since 1.1.3 (27) was released a fresh install's first session has run phase545-era code with no usage events (phase586.1) — an OTA only lands on the second cold start.
+**Actions**:
+- `apps/mobile/app.json`: `version` **1.1.4** (1.1.3 is released, so the store needs a higher one), `buildNumber` 28 (the two values only — autoIncrement re-indents the file).
+- `eas build --platform ios --profile production --non-interactive` from main `a28b3ca6` → `bdda1edf-c59f-4702-94ed-97a26267325c`, FINISHED, **1.1.4 (28)**, runtime `3139eea09c07…`. `eas submit --id bdda1edf…` (ASC key in `eas.json` locally, reverted) → submission `a3f41ce7…`; ASC build `04fbb91c-2516-4b02-a643-91e6a92a6aeb` `VALID`, `usesNonExemptEncryption: false`; added to `Internal`.
+- ASC version 1.1.4 `23cbf75a-2667-40b3-9550-ea638b7106dc`, `PREPARE_FOR_SUBMISSION`, MANUAL, build 28 attached. en-US What's New drafted (homes inside neighborhoods, Video / Photos, the progress bar, the two card buttons, community requests, the share closing screen, one-photo Spotlights). Name, subtitle, keywords, description, screenshots as 1.1.3.
+- Review notes (`256ab0e9…`, 3,966 of 4,000 characters) rewritten from 1.1.3's where they had become untrue: **homes** — six filmed FMLS homes are shown to every account in four neighborhoods, no home search (1.1.3 said two test accounts); **reviews** — live when written since phase603, with the Report link on each (`ReviewsSection.tsx`) and staff Hide (1.1.3 said held until approved); **Spotlights** — made automatically, shown after staff publish. Dropped to fit: the letter scale's percentages, "Nothing is tracked in the background".
+**Decisions**: Not submitted. As with 1.1.3, the What's New and the notes go to him first — and two of the notes' changes are things App Review may weigh: homes in the app while the FMLS agreement's Vendor System is still percho.co alone, and user reviews published with no approval step (guideline 1.2 asks for filtering, reporting and blocking; the app has reporting and staff removal, no block).
+**Resolution**: `pnpm typecheck` clean and mobile vitest 1201 pass on `a28b3ca6` before the build. Build 28 not opened on a device by me.
+**⚠ OTA**: main's fingerprint is now `3139eea0…`. Until 1.1.4 is released nothing is published to it (do not publish to a runtime in review). The two live runtimes need: **1.1.2 (25)** — `version` 1.1.2, `buildNumber` 25, no `enableBackgroundPlayback` line → `e762540b…`; **1.1.3 (27)** — `version` 1.1.3, `buildNumber` 27 → `d4a72525…`. Check the fingerprint before every publish.
+**Next steps**: his word on the What's New and the notes, then the review submission (`~/.asc-tools/submit.mjs` pattern with version `23cbf75a…`); he releases by hand. Installing 28 from TestFlight replaces the dev client on a phone.
+
+
 ## 2026-12-03 08:50 UTC — phase629: Percho's logo and name at the upper left of the share cut's closing page
 
 **Objective**: Owner, on the Providence pack's sample (phase624): 「Percho logo和名字要么左上角 要么中间上方」 — they sat in the middle of the page, under the sharer's card.
