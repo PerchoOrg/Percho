@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:55 UTC — phase628: the "ready" email's replies go to the owner; the job is installed
+
+**Objective**: Owner, shown the draft for the one request waiting (Hillbrooke): 「回复地址设成我的 现在就用短版自动的」.
+**Actions**: `notify-community-requests.ts` sends `reply_to` from `RESEND_REPLY_TO_EMAIL` when set; `.env.example` says what it is. The address itself is in the Mac's `.env.local`, not in the repo.
+**Decisions**: An env value, not a constant — a person's address does not belong in the code. The email text is unchanged (the short one).
+**Next steps**: on the Mac — the env line, `--dry`, the plist into `~/Library/LaunchAgents`, bootstrap and kickstart; read the log for the first send.
+
 ## 2026-12-03 08:45 UTC — phase627.1: the thirty-fourth production OTA — a request says which community
 
 **Objective**: Owner, on phase625 and the email: 「完了一起ota」.

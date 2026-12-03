@@ -14,6 +14,8 @@
  *   · once: `notified_at` is set BEFORE the send, by an update that only
  *     takes a row still empty, and cleared again if the send fails.
  *   · at most MAX_PER_PASS emails a pass, one at a time (CLAUDE.md §7).
+ *   · a reply goes to `RESEND_REPLY_TO_EMAIL` when that is set (phase628;
+ *     owner: 「回复地址设成我的」) — the sender's own box is read by nobody.
  *
  * launchd keeps this running (`com.percho.request-notify.plist`). As with
  * `run-share-cuts.ts`, it never ends and each look is `--once` in a process
@@ -50,6 +52,7 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const resendKey = process.env.RESEND_API_KEY;
 const from = process.env.RESEND_FROM_EMAIL;
+const replyTo = process.env.RESEND_REPLY_TO_EMAIL;
 if (!url || !key || !resendKey || !from) {
   console.error(
     'NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / RESEND_API_KEY / RESEND_FROM_EMAIL not found in .env.local',
@@ -73,6 +76,7 @@ async function send(to: string, mail: { subject: string; text: string }): Promis
     body: JSON.stringify({
       from: from?.includes('<') ? from : `Percho <${from}>`,
       to: [to],
+      ...(replyTo ? { reply_to: replyTo } : {}),
       subject: mail.subject,
       text: mail.text,
     }),
