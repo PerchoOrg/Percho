@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 06:45 UTC — phase618: both card action buttons are white
+
+**Objective**: Owner asked why Explore is white when the other buttons are not, then: 「都白色」.
+**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — the deck button (Homes / Communities) wears `actionDiscWhite` with a dark glyph, as Explore does; `actionDiscGlass` removed. Comments brought in line.
+**Decisions**: Only the two lower-right buttons. The corner discs (mute, save, share, hide) stay glass — he was offered "all white" for the lower-right pair, and that is what he chose. Explore still breathes at 82%, so it is still the one that asks to be pressed.
+**Issues**: This worktree has no `node_modules`; checks ran against the reference worktree's by symlink (removed after). `biome check` reports 10 errors in `apps/mobile`, all there before this change (formatting, `organizeImports`, `scripts/probe-session.ts`).
+**Resolution**: typecheck clean, 1197 tests pass. Not seen on a device.
+**Next steps**: On his phone through Metro only. No OTA sent — that is his word to give.
+
+
 ## 2026-12-03 10:30 UTC — phase617: the subject proposal goes back to the cheap model; seven models compared first
 
 **Objective**: Owner: 「强模型是啥 旧模型是啥 改进prompt可以用旧的吗 有没有其他新的好用的强的但是便宜的选择？」, then, shown the comparison: 「改 不用重跑」.
