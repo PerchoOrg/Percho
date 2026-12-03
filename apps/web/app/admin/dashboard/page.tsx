@@ -40,6 +40,7 @@ import { readHostAlerts, readHostStatus } from '@/lib/worker-hub/status';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { AutoRefresh } from './AutoRefresh';
 import { ReviewList, type ReviewListRow } from './ReviewList';
 import { BRAND_GREEN, SERIES_COLORS } from './chart-colors';
 import { ColumnChart, LineChart } from './charts';
@@ -560,6 +561,7 @@ export default async function DashboardPage({
           </Link>
         ))}
         <span className="text-muted text-xs">Days are Eastern time.</span>
+        <AutoRefresh />
         <Link
           href={href({ team: !showTeam })}
           className="ml-auto flex items-center gap-2 text-ink2 text-xs"
