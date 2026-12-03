@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 18:10 UTC — phase643: River Walk (Johns Creek) filmed, for the reply to the Hillbrooke email
+
+**Objective**: The "ready" email to Diane E. Kelly (Hillbrooke, phase628) drew a reply the owner pasted: 「Hii, 490 Lahontan pass Johns creek」. The Census geocoder puts that address inside `riverwalk-3` (River Walk, boundary match), the community the unplaceable "rivewalk" request most likely meant. Owner: 「开始做 做完我审核 完事发邮件」.
+**Actions**:
+- `communities.city` Suwanee → **Johns Creek** (Census incorporated place for 490 Lahontan Pass; Fulton; the Nextdoor row carried the postal city).
+- `pnpm tour:batch riverwalk-3 --triage` (run `0091f481`): 2 in-community photos from 1 own place. `--steps listings,tag --listings-anyway`: 19 photos from 4 FMLS listings, tag rejected 2 (a single home, the clubhouse interior). Contact sheet looked at (phase641's lesson): every frame is River Walk — the RiverWalk monument, clubhouse, pool, courts, the river from the air. Two more out of this film by hand: the pool under its winter cover, and a close aerial of one house.
+- `--steps plan,generate,explore,assemble`: 33 shots, 8 in the community and first (entrance, clubhouse, pool ×2, courts ×2, lake, neighbourhood), then Rogers Bridge, Chattahoochee Pointe, Sims Lake, Cauley Creek, Shakerag, Town Center Park, Town Center on Main, Shakerag ES / River Trail MS / Northview HS, Southeastern Railway Museum, a post office, Publix, CafeFoam, DanMooJi. 2 Seedance (Chattahoochee Pointe, Sims Lake — neither an FMLS photo). Explore 27 links.
+- The first assembly (`c546710e`) failed on a 403 for the lake clip, which the worker had written two minutes before; re-running `assemble` alone (no new renders) gave `4d852b53`, ready 18:04 UTC, Stream `2be5e352c23c02bfd2ce5ff84072ed64`, ~72 s. `/watch/c/riverwalk-3` 200.
+- Card: `scripts/admin/community-profiles/riverwalk-3.json` — the one River Walk home for sale in the FMLS feed, $890K (his rule: 「标价是多少就是多少」), in place of the county figure ($800K est.); `community:profile --apply`. Production reads Johns Creek · $890K asking price · A+ · 8 min to I-85; Safety three rows. Data files carry River Walk's new entries only.
+**Issues**: the 403 on a clip already written looks like a race between the clip upload and the assembler; not looked into.
+**Decisions**: The "rivewalk" request came from a different install with no account (2026-12-02 19:40), so nobody can be emailed for it; the email goes to Diane on the owner's word after he has watched the film, by hand, not through `requests:notify` (she has no River Walk request row).
+**Next steps**: owner watches; then the email to Diane. Worth his look: the railway museum (Duluth) and the post office near the end.
+
 ## 2026-12-03 17:40 UTC — phase642.1: thirty-seventh production OTA — the search examples card can be put away, both live runtimes
 
 **Objective**: Owner: 「ota」, right after phase642.

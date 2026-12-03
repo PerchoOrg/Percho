@@ -661,6 +661,21 @@
         "sfha": false
       }
     },
+    "riverwalk-3": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 3.9
+      },
+      "fire": {
+        "name": "Fire Station #62",
+        "miles": 1.1
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "sawnee-village": {
       "hospital": {
         "name": "Northside Hospital Forsyth",
