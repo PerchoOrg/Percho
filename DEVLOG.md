@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 14:30 UTC — phase635: demo — an agent's share panel (link or download), drawn, not built
+
+**Objective**: Owner, on the "Share link / Share video" menu an agent gets (phase592): 「这是测试用的 重新设计这个workflow」, no download button on the feed, and to my two ways (Percho's own panel by OTA; a button inside iOS's sheet in a new build): 「喜欢ota这个版本 给我看个demo」.
+**Actions**: `apps/web/public/demos/agent-share-sheet-v1/` → `percho.co/demos/agent-share-sheet-v1`: four screens on a frame of Waterside's film — the share disc; the panel (the place's picture and name, "Send link" and "Download video" as two tiles, Cancel); the "Preparing video…" notice; iOS's sheet holding the file (a sketch).
+**Told him**: a carded cut is made on an agent's first share of a film (16–38 s in today's log), only the cut everyone shares is ready beforehand; proposed cutting the film's body once and joining a per-agent closing page to it. Not answered.
+**Next steps**: his word on the panel and its words; then the app change and an OTA on both runtimes.
+
 ## 2026-12-03 14:05 UTC — phase633.1: thirty-fifth production OTA — the "Human review" bar, both live runtimes
 
 **Objective**: Owner, after phase633: 「ota」.
