@@ -101,8 +101,10 @@ const CLIPS_BY_BUCKET: Record<string, number> = {
   // to talk about it"). Schools are the one bucket he has called #1.
   schools: 3,
   outdoor: 2,
-  dining: 2,
-  shopping: 2,
+  // One: a restaurant's or a shop's second photo is its front again (owner
+  // 2026-12-03, Tequila Mama twice in Suwanee Green: 「重复了」).
+  dining: 1,
+  shopping: 1,
   kids: 2,
   waterfront: 2,
   asian_community: 2,
@@ -217,6 +219,124 @@ export function isNotOwnPlace(tags: { primary_category?: string; description?: s
     PLAN_START.test(description)
   );
 }
+
+/**
+ * Two photos of one place that show the same thing — the entrance monument
+ * shot by two listing agents, a taqueria's front from two Google contributors
+ * — read as the film repeating itself (owner 2026-12-03, Suwanee Green:
+ * 「跟第一个重复了」, 「重复了」). Neither the bytes nor the file name match, so
+ * `oneCopyPerPicture` cannot see it; the tagger's description can.
+ *
+ * The SUBJECT is the description's head — what it names before "with",
+ * "featuring", a comma… — less the words that say how it was shot. Two heads
+ * sharing at least half the words of EACH are one subject — of the shorter
+ * alone, a football field from the air and a game on it were one. The place's
+ * own name is not a subject: every photo of Lambert High names Lambert High,
+ * and its front and its cafeteria are not one thing. PURE.
+ */
+const HEAD_END =
+  /\s(?:with|featuring|showing|surrounded|along|under|during|at|in|against|beside|next to|near|where|that|which)\b|[,.;:(]/i;
+const SHOT_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'of',
+  'and',
+  'in',
+  'on',
+  'at',
+  'to',
+  'for',
+  'from',
+  'by',
+  'view',
+  'aerial',
+  'close',
+  'up',
+  'closeup',
+  'wide',
+  'angle',
+  'shot',
+  'photo',
+  'image',
+  'exterior',
+  'facade',
+  'front',
+  'storefront',
+  'side',
+  'top',
+  'down',
+  'overhead',
+  'drone',
+  'daytime',
+  'sunny',
+  'scenic',
+  'large',
+  'small',
+  'modern',
+  'beautiful',
+  'well',
+  'maintained',
+  'landscaped',
+  'its',
+  'this',
+  'looking',
+]);
+const wordsOf = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/['’]s\b/g, '')
+    .split(/[^a-z0-9-]+/)
+    .filter((w) => w.length > 1);
+export function subjectWords(description: string | undefined, placeName = ''): Set<string> {
+  const head = (description ?? '').trim().split(HEAD_END)[0] ?? '';
+  const name = new Set(wordsOf(placeName));
+  return new Set(wordsOf(head).filter((w) => !SHOT_WORDS.has(w) && !name.has(w)));
+}
+export function sameSubject(a: string | undefined, b: string | undefined, placeName = ''): boolean {
+  const x = subjectWords(a, placeName);
+  const y = subjectWords(b, placeName);
+  if (x.size === 0 || y.size === 0) return false;
+  let shared = 0;
+  for (const w of x) if (y.has(w)) shared += 1;
+  return shared >= 2 && shared / Math.max(x.size, y.size) >= 0.5;
+}
+export const SAME_SUBJECT_DROP_REASON =
+  'shows the same thing as a photo already kept for this place';
+
+/**
+ * In the community's own act, a photo the tagger describes as some OTHER named
+ * place — "Signage for Martin Farm Park along the Suwanee Creek Greenway" in
+ * Suwanee Green's, Cumming City Center's amphitheatre in Palisades' — is the
+ * town, not the community. Listing agents label those `Community` (owner
+ * 2026-12-03: 「park不应该在community amenities」). A name counts as another
+ * place when it ends in a kind of place and shares no word with the
+ * community's own name — and a description that names the community itself
+ * ("Sterling on the Lake Sales Center", "the Universal Tennis Academy at James
+ * Creek") is about the community. PURE.
+ */
+const NAMED_PLACE =
+  /\b((?:[A-Z][\w'’.&-]*\s+){1,4}(?:Park|Greenway|Trail|Lake|Marina|Center|Centre|Plaza|Library|School|Elementary|Academy|Church|Brewing|Brewery|Grill|Market|Mall|Square|Hospital|Stadium|Field|Fields|Preserve|Reservoir|Beach))\b/g;
+const NAME_FILLER = new Set(['the', 'at', 'of', 'park', 'lake', 'village', 'center', 'square']);
+export function namesOtherPlace(description: string | undefined, communityName: string): boolean {
+  if (!communityName) return false;
+  if ((description ?? '').toLowerCase().includes(communityName.toLowerCase())) return false;
+  const own = new Set(
+    communityName
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 1 && !NAME_FILLER.has(w)),
+  );
+  for (const m of (description ?? '').matchAll(NAMED_PLACE)) {
+    const words = (m[1] ?? '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+    if (!words.some((w) => own.has(w))) return true;
+  }
+  return false;
+}
+export const OTHER_PLACE_DROP_REASON = "names another place — the town's, not the community's own";
 
 export function initialVerdict(p: {
   ai_tags?: Record<string, unknown> | null;
@@ -480,6 +600,23 @@ export async function computeFinalShots(
   /** photo id → the POI it hangs from, for the amenity photos only. */
   const photoPoi = new Map<string, string>();
   const byPoi = new Map<string, NonNullable<typeof photosRaw>>();
+  // The community's own name, for `namesOtherPlace` in its act.
+  let ownName = '';
+  if (owner?.scope.kind === 'community' && buckets && [...buckets.values()].includes('amenities')) {
+    const { data: own } = (await sb
+      .from('communities')
+      .select('name')
+      .eq('id', owner.id)
+      .maybeSingle()) as { data: { name: string | null } | null };
+    ownName = own?.name ?? '';
+  }
+  const { data: poiRows } = (await sb
+    .from('pois')
+    .select('id, display_name, primary_type')
+    .in('id', poiIds)) as {
+    data: Array<{ id: string; display_name: string | null; primary_type: string | null }> | null;
+  };
+  const poiName = new Map((poiRows ?? []).map((p) => [p.id, p.display_name ?? '']));
   const { kept, copies } = oneCopyPerPicture(photosRaw ?? []);
   for (const p of copies) {
     dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: COPY_DROP_REASON });
@@ -544,6 +681,10 @@ export async function computeFinalShots(
       }
       if (!ownerPick && p.source !== 'agent_upload' && isNotOwnPlace(tags)) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: NOT_OWN_PLACE_DROP_REASON });
+        continue;
+      }
+      if (!ownerPick && p.source !== 'agent_upload' && namesOtherPlace(tags.description, ownName)) {
+        dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: OTHER_PLACE_DROP_REASON });
         continue;
       }
       const amenity = amenityOf(tags);
@@ -654,10 +795,24 @@ export async function computeFinalShots(
     // has no business overruling someone who looked at the frame and said yes.
     const mine = ranked.filter(ownerApproved);
     const rest = [...ranked.filter((r) => handPicked(r) && !ownerApproved(r))];
-    const kept = [
-      ...mine,
-      ...[...rest, ...(lead ? [lead] : []), ...places].slice(0, Math.max(0, allowed - mine.length)),
-    ];
+    // Filled in rank order, a photo that shows what one already kept shows
+    // being passed over for the next (`sameSubject`).
+    const describe = (r: (typeof ranked)[number]) =>
+      ((r.ai_tags ?? {}) as { description?: string }).description;
+    const kept = [...mine];
+    const repeats = new Set<string>();
+    for (const r of [...rest, ...(lead ? [lead] : []), ...places]) {
+      if (kept.length - mine.length >= Math.max(0, allowed - mine.length)) break;
+      const name = groupAmenity ? ownName : (poiName.get(r.poi_id) ?? '');
+      if (
+        r.status !== 'rejected' &&
+        kept.some((k) => sameSubject(describe(k), describe(r), name))
+      ) {
+        repeats.add(r.id);
+        continue;
+      }
+      kept.push(r);
+    }
     if (groupAmenity) {
       const spent = kept.filter((r) => r.status !== 'rejected' && !ownerApproved(r)).length;
       slotsLeft.set(groupAmenity, Math.max(0, allowed - spent));
@@ -672,24 +827,18 @@ export async function computeFinalShots(
       const reason =
         row.status === 'rejected'
           ? 'rejected in Review'
-          : tags.usable === false
-            ? 'tagger-unusable'
-            : groupAmenity
-              ? allowed === 0
-                ? `${AMENITY_LABEL[groupAmenity]} got no slot in the community act's ${COMMUNITY_ACT_CLIP_BUDGET} clips`
-                : `not in the top ${allowed} for ${AMENITY_LABEL[groupAmenity]}`
-              : `not in the top ${clipsAllowedFor(buckets?.get(row.poi_id))} for this place`;
+          : repeats.has(row.id)
+            ? SAME_SUBJECT_DROP_REASON
+            : tags.usable === false
+              ? 'tagger-unusable'
+              : groupAmenity
+                ? allowed === 0
+                  ? `${AMENITY_LABEL[groupAmenity]} got no slot in the community act's ${COMMUNITY_ACT_CLIP_BUDGET} clips`
+                  : `not in the top ${allowed} for ${AMENITY_LABEL[groupAmenity]}`
+                : `not in the top ${clipsAllowedFor(buckets?.get(row.poi_id))} for this place`;
       dropped.push({ photo_id: row.id, poi_id: row.poi_id, reason });
     }
   }
-
-  const { data: poiRows } = (await sb
-    .from('pois')
-    .select('id, display_name, primary_type')
-    .in('id', poiIds)) as {
-    data: Array<{ id: string; display_name: string | null; primary_type: string | null }> | null;
-  };
-  const poiName = new Map((poiRows ?? []).map((p) => [p.id, p.display_name ?? '']));
 
   // The community's POI is named after the PAGE the ingest was pointed at, and
   // that name is now wrong in two ways at once: it says the same thing for
