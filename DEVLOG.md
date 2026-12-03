@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 13:43 UTC — phase631.1: 1.1.4 (29) replaces 28 on the version — not submitted
+
+**Objective**: Build 28's bundle tells a reviewer "Thanks — your review is up… It shows on this page now"; since phase631 it does not. A store build has to say what the app does.
+**Actions**: `eas build --platform ios --profile production --non-interactive` from main `e175b800` → `eea87ada-408c-43f4-bf9d-11a6c8013466`, FINISHED, **1.1.4 (29)**, runtime `a6a412739de22c0e111d3e739107f758def80f4f`. `eas submit` → submission `b7efceec…`; ASC build `2c01dd65-9866-456d-8748-6c1db8f4f0c4` `VALID`; added to `Internal`; attached to version 1.1.4 (`23cbf75a…`) in place of 28, still `PREPARE_FOR_SUBMISSION`, MANUAL. `app.json` buildNumber 29. Review notes: the reviews paragraph is 1.1.3's again (held until a person approves, Report link); What's New has no line about homes (owner: 「低调」) — the notes still describe the six homes, as they must.
+**Resolution**: Not submitted; build 29 not opened on a device by me. Build 28 stays in TestFlight, unused.
+**⚠ OTA**: main's fingerprint moved with the build number, to `a6a41273…`. Nothing goes to it until 1.1.4 is released. Live runtimes are unchanged: 1.1.2 (25) `e762540b…` and 1.1.3 (27) `d4a72525…`, each from its own `version` / `buildNumber` (phase630). Both still carry phase603's "your review is up" copy — an OTA of phase631's copy awaits his word.
+**Next steps**: his 「提交」; the OTA; whether a new review should send an email.
+
+
 ## 2026-12-03 13:45 UTC — phase630: the share cut's closing page in three levels, fewer words
 
 **Objective**: Owner, on the four closing pages in the Providence pack: 「页面种类没问题 但是每个看上去层次感不够 文字有点多」.
