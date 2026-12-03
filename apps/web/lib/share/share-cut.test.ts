@@ -56,7 +56,7 @@ describe('the drawings', () => {
     expect(html).toContain('Suwanee, GA');
     expect(html).toContain('Feel the neighborhood first, then find your home.');
     expect(html).toContain('Free on the App Store');
-    expect(html).toContain('Scan, or search &ldquo;Percho&rdquo;');
+    expect(html).not.toContain('Scan');
     expect(html).toContain('<svg id="qr"></svg>');
     expect(html).not.toContain('percho.co');
     expect(html).not.toContain('Shared by');
