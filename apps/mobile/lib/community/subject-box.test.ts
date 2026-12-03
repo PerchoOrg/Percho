@@ -97,20 +97,16 @@ describe("proposalFrames", () => {
 		expect((p?.end?.x ?? 0) + (p?.end?.w ?? 0)).toBeCloseTo(0.8, 3);
 	});
 
-	it("moves onto the middle of a wide building without panning", () => {
+	it("pans across a wide place too", () => {
 		const p = proposalFrames([0.4, 0.3, 0.6, 0.4], "place", 1500, 1000);
-		expect(p?.change).toBe("shift");
-		expect(p?.end).toBeUndefined();
-		expect((p?.next.x ?? 0) + (p?.next.w ?? 0) / 2).toBeCloseTo(0.7, 3);
+		expect(p?.change).toBe("pan");
+		expect(p?.next.x).toBeCloseTo(0.4, 3);
 	});
 
-	it("pans a box a person drew as soon as it is too wide", () => {
-		expect(
-			proposalFrames([0.25, 0.3, 0.5, 0.4], "text", 1500, 1000)?.change,
-		).toBe("shift");
-		expect(
-			proposalFrames([0.25, 0.3, 0.5, 0.4], "always", 1500, 1000)?.change,
-		).toBe("pan");
+	it("moves onto the middle of a place too tall for the frame", () => {
+		const p = proposalFrames([0.3, 0, 0.3, 1], "place", 800, 1600);
+		expect(p?.change).toBe("shift");
+		expect(p?.end).toBeUndefined();
 	});
 
 	it("is null without the photo's size", () => {

@@ -409,11 +409,13 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     .update({
       subject_box: box,
       subject_box_kind: box ? kindFromModel(parsed.subject_kind) : null,
+      subject_box_model: VISION_MODEL,
       subject_box_source: 'ai',
       subject_box_at: new Date().toISOString(),
     })
     .eq('id', poiPhotoId)
-    .or('subject_box_source.is.null,subject_box_source.neq.manual');
+    .or('subject_box_source.is.null,subject_box_source.neq.manual')
+    .is('subject_box_by', null);
   if (boxErr) console.warn(`[vision-tagger] subject box not saved for ${poiPhotoId}:`, boxErr);
   return { ok: true };
 }

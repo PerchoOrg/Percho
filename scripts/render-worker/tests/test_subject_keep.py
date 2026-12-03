@@ -137,34 +137,54 @@ def test_parallax_is_cropped_about_the_subject_or_not_used():
     assert parallax_aim(None, *PHOTO, *CANVAS) is None
 
 
-# ── what the box holds decides whether it is worth a pan (phase602) ──────────
+# ── what the box holds decides how it is panned (phase602, phase608) ─────────
 #
-# Holding every box whole made 30% of the clips in the 52 live films pans, and
-# 13 of those 404 were signs. Owner: the words and the doorway whole; a
-# building, a pool or a playground aimed at.
+# phase602 stopped panning places; with the subjects found properly nearly
+# half of all clips have one wider than the frame. Owner: a shop's name whole;
+# a pool, a lake, courts as a big picture, panned, but not fast.
 
-from generate import SWEEP_FROM, centred_aim, sweeps  # noqa: E402
+from generate import (  # noqa: E402
+    EASE_PEAK_FACTOR,
+    PLACE_PAN_PER_S,
+    SUBJECT_SWEEP_PER_S,
+    centred_aim,
+    sweeps,
+)
 
 WIDE = [0.20, 0.3, 0.60, 0.4]      # 1.31x the frame
-JUST_OVER = [0.25, 0.3, 0.50, 0.4]  # 1.10x the frame
+FULL = [0.0, 0.3, 1.0, 0.4]        # the whole width: 2.19x the frame
+WIN = 0.4565
 
 
-def test_a_place_is_never_panned():
-    assert not sweeps(WIDE, *PHOTO, *CANVAS, "place")
-    assert keep_plan(WIDE, *PHOTO, *CANVAS, 3.0, "place") is None
+@pytest.mark.parametrize("keep", ["place", "text", "always"])
+def test_anything_wider_than_the_frame_is_panned(keep):
+    assert sweeps(WIDE, *PHOTO, *CANVAS, keep)
+    assert keep_plan(WIDE, *PHOTO, *CANVAS, 3.0, keep)["sweep"]
+    assert not sweeps(WIDE, *PHOTO, *CANVAS, False)
 
 
-def test_lettering_is_panned_only_when_well_wider_than_the_frame():
-    assert sweeps(WIDE, *PHOTO, *CANVAS, "text")
-    assert keep_plan(WIDE, *PHOTO, *CANVAS, 3.0, "text")["sweep"]
-    assert JUST_OVER[2] / 0.4565 < SWEEP_FROM
-    assert not sweeps(JUST_OVER, *PHOTO, *CANVAS, "text")
-    assert keep_plan(JUST_OVER, *PHOTO, *CANVAS, 3.0, "text") is None
+def test_a_place_is_panned_at_half_the_pace_of_lettering():
+    place = keep_plan(FULL, *PHOTO, *CANVAS, 3.0, "place")
+    text = keep_plan(FULL, *PHOTO, *CANVAS, 3.0, "text")
+    assert place["x"][1] == pytest.approx(PLACE_PAN_PER_S * WIN * 3.0 / EASE_PEAK_FACTOR, abs=1e-3)
+    assert text["x"][1] == pytest.approx(SUBJECT_SWEEP_PER_S * WIN * 3.0 / EASE_PEAK_FACTOR, abs=1e-3)
+    assert place["shown"] < text["shown"] < 1.0
+    # What a place does show is about its middle.
+    start, travel, _ = place["x"]
+    assert start + (travel + WIN) / 2 == pytest.approx(0.5, abs=1e-3)
 
 
-def test_a_box_a_person_drew_is_panned_whenever_it_is_too_wide():
-    assert sweeps(JUST_OVER, *PHOTO, *CANVAS, "always")
-    assert keep_plan(JUST_OVER, *PHOTO, *CANVAS, 3.0, "always")["sweep"]
+def test_a_place_that_a_slow_pan_can_cross_is_shown_whole():
+    plan = keep_plan(WIDE, *PHOTO, *CANVAS, 3.5, "place")
+    assert plan["shown"] == 1.0
+    assert plan["x"][0] == pytest.approx(0.20, abs=1e-6)
+
+
+def test_a_place_is_never_panned_up_and_down():
+    tall = [0.3, 0.0, 0.3, 1.0]
+    portrait = (800, 1600)  # narrower than the frame: the height overflows
+    assert not sweeps(tall, *portrait, *CANVAS, "place")
+    assert sweeps(tall, *portrait, *CANVAS, "text")
 
 
 @pytest.mark.parametrize("keep", ["place", "text", "always"])
@@ -173,11 +193,7 @@ def test_a_box_that_fits_is_held_whatever_it_holds(keep):
     assert plan is not None and not plan["sweep"]
 
 
-def test_a_place_too_wide_is_framed_as_before_about_its_middle():
-    args = ("push_in", 2.5, *CANVAS, *CANVAS)
-    kw = dict(cover=True, src="x.jpg", src_w=PHOTO[0], src_h=PHOTO[1], bbox=WIDE)
-    assert kenburns_filter_v2(*args, keep="place", **kw) == kenburns_filter_v2(*args, **kw)
-    # The parallax crop sits about the box's middle, inside the photo.
+def test_the_parallax_crop_for_a_box_it_cannot_hold_sits_about_its_middle():
     x, _ = centred_aim([0.0, 0.3, 0.7, 0.4], *PHOTO, *CANVAS)
-    assert x == pytest.approx(0.35 - 0.4565 / 2, abs=1e-3)
+    assert x == pytest.approx(0.35 - WIN / 2, abs=1e-3)
     assert centred_aim([0.0, 0.3, 0.3, 0.4], *PHOTO, *CANVAS)[0] == 0.0

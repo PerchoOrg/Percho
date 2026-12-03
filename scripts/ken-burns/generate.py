@@ -420,37 +420,40 @@ def keep_axis(lo: float, hi: float, win: float, eff: float,
     return start, travel, anchor
 
 
-# A subject this much wider than the frame is still held on its middle rather
-# than panned: a pan to recover a sliver at each edge costs more than it shows
-# (owner 2026-12-03: 「可以接受不平移」).
-SWEEP_FROM = 1.15
+# How fast the frame travels across a PLACE that is wider than it — a pool, a
+# lake, a row of courts, a building front. Owner 2026-12-03, after phase602
+# had stopped panning places altogether: 「平移又是不可缺少… 湖景游泳池 网球场要big
+# pictures 尽量多包括一点 但不要移动太快」. Half the pace allowed for lettering:
+# words have to be read to the last letter, a pool has only to be seen wide,
+# so a place shows as much as this pace reaches and no more.
+PLACE_PAN_PER_S = 0.22
 
 
 def sweeps(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
            keep: str | bool) -> bool:
     """Is this subject panned across because it does not fit the frame? PURE.
 
-    How hard a box is kept depends on what it is (phase602). Measured on the 52
-    live community films, a box that always panned when too wide turned 30% of
-    all clips into pans, and only 13 of those 404 were signs — the rest were
-    whole buildings, playgrounds and pools, which a model boxes edge to edge
-    and which are wider than a tall frame by nature. The owner's rule:
+    Any kept box that is wider (or taller) than the frame is. What differs by
+    what the box holds is how the pan is paced (`keep_plan`):
 
-      "always"  a person drew it — shown whole, panned whenever it is too wide
-      "text"    a sign, or the name on a building or gate — panned when it is
-                more than SWEEP_FROM times the frame
-      "place"   a building, a pool, a playground — never panned
+      "always"  a person drew it        whole, at up to SUBJECT_SWEEP_PER_S
+      "text"    a shop's name, a sign   every letter, at up to SUBJECT_SWEEP_PER_S
+      "place"   a pool, a lake, courts, a building: as much as PLACE_PAN_PER_S
+                reaches, about its middle, and never up and down
 
-    A box that is not panned and does not fit is not held at all: the clip
-    falls back to its ordinary framing, aimed at the box's centre.
+    phase602 did not pan places at all, to keep pans rare. With the subjects
+    found properly (phase607) nearly half of all clips have one wider than a
+    tall frame, and holding the frame on its middle showed neither the name
+    nor the place.
     """
     box = subject_box(bbox)
-    if box is None or not (src_w and src_h) or keep in (False, None, "place"):
+    if box is None or not (src_w and src_h) or not keep:
         return False
     x0, y0, x1, y1 = box
     src_ar, out_ar = src_w / src_h, w / h
-    over = max((x1 - x0) / min(1.0, out_ar / src_ar), (y1 - y0) / min(1.0, src_ar / out_ar))
-    return over > (1.0 if keep in (True, "always") else SWEEP_FROM)
+    wide = (x1 - x0) > min(1.0, out_ar / src_ar)
+    tall = (y1 - y0) > min(1.0, src_ar / out_ar)
+    return wide or (tall and keep != "place")
 
 
 def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
@@ -465,7 +468,7 @@ def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
       2. It fits the frame but not the push. The push is capped at the zoom
          that still holds it, down to none at all.
       3. It is wider than the frame. The window pans from one edge of the
-         subject to the other with no zoom, at up to SUBJECT_SWEEP_PER_S; if
+         subject to the other with no zoom, at the pace its kind allows; if
          the clip is too short for that it pans the middle of the subject and
          `shown` says how much of it was seen. Only for a box `sweeps` says is
          worth a pan.
@@ -498,22 +501,28 @@ def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
     if not sweeps(bbox, src_w, src_h, w, h, keep):
         return None
 
-    # Wider (or taller) than the frame itself: pan across it, no zoom.
-    def sweep(lo: float, hi: float, win: float) -> tuple[tuple[float, float, float], float]:
+    # Wider (or taller) than the frame itself: pan across it, no zoom. A place
+    # is panned slowly and only sideways (owner 2026-08-10 on big vertical
+    # sweeps: 「之前上下大幅度滑动不好」); lettering and a hand-drawn box at the pace
+    # that shows all of them.
+    place = keep == "place"
+
+    def sweep(lo: float, hi: float, win: float,
+              pace: float) -> tuple[tuple[float, float, float], float]:
         held = keep_axis(lo, hi, win, win, 0.0)
         if held is not None:
             return held, 1.0
         first = max(0.0, min(1.0 - win, lo))
         last = max(0.0, min(1.0 - win, hi - win))
         travel = last - first
-        cap = SUBJECT_SWEEP_PER_S * win * duration / EASE_PEAK_FACTOR
+        cap = pace * win * duration / EASE_PEAK_FACTOR
         if travel > cap:
             first += (travel - cap) / 2
             travel = cap
         return (first, travel, 0.5), min(1.0, (win + travel) / (hi - lo))
 
-    sx, shown_x = sweep(x0, x1, win_x)
-    sy, shown_y = sweep(y0, y1, win_y)
+    sx, shown_x = sweep(x0, x1, win_x, PLACE_PAN_PER_S if place else SUBJECT_SWEEP_PER_S)
+    sy, shown_y = sweep(y0, y1, win_y, 0.0 if place else SUBJECT_SWEEP_PER_S)
     return {"zoom": 1.0, "x": sx, "y": sy, "sweep": True, "shown": min(shown_x, shown_y)}
 
 

@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 05:05 UTC — phase608: big pictures — every wide subject is panned, a place slowly; the strong model finds the subject of a cut's photos
+
+**Objective**: Owner, with two screenshots of Hillshire's film ("The U" of The UPS Store filling the card): 「主体识别是第第一步 第二部要有big pictures 平移又是不可缺少 举个例子 店面要是有字要展示全 其他部分不一定都要 湖景游泳池 网球场要big pictures 尽量多包括一点 但不要移动太快」, and asked what the strong model costs for tagging too. Told the measured figures and the proposal — cheap model tags, strong model only for the photos of a cut; three framing rules — he said 「按照你说的来做」.
+**Cost, measured on six photos** (tag + box in one call, 2,917 tokens in): flash-lite 144 out, about $0.001 a photo; gemini-3.1-pro-preview 179 out + 790 thinking billed as output, about $0.009–0.018 depending on which published rate applies ($1/$6 or $2/$12 per million). My earlier "$0.004 a photo, $4 for the library" was low: the box call alone is about $0.01, the library about $10, and phase607's three-film test about $1.
+**Actions**:
+- `generate.py` — `sweeps`: any kept box wider than the frame is panned. `keep_plan` paces it by what the box holds: lettering and a hand-drawn box end to end at up to `SUBJECT_SWEEP_PER_S` (0.45); a place at `PLACE_PAN_PER_S` (0.22), about its middle, as far as the clip's length reaches, and never up and down. `SWEEP_FROM` and phase602's "a place is never panned" are gone.
+- `SUBJECT_RULES` — a business with its name on its front: box the whole name and no more than the name needs (kind text). A pool, lake, courts, playground, field: all of it, edge to edge. Any other building: its front with its entrance.
+- `supabase/migrations/20261203120000_poi_photos_subject_box_model.sql` — `subject_box_model`. The tag call stamps flash-lite; `generate` asks `SUBJECT_MODEL_STRONG` for the cut's photos it has not answered (`mayAskModel(p, model)`), about $0.30 a film. An approval now stamps `subject_box_by`, and no model run — tag or strong — writes over a box a person drew or approved.
+- TS `sweeps` and the app's `proposalFrames` follow the renderer.
+**Verification**: pytest 207, web `lib/poi` 499, mobile `lib/community` 100, tsc 0 both.
+**Next steps**: db push, restart workers, Hillshire as the sample (strong boxes, changed clips rendered beside the shipped ones); his look at the pace. The app change rides the next OTA with phase606's.
+
 ## 2026-12-03 04:20 UTC — phase607: the subject box — the place is named and a stronger model asked, on three films
 
 **Objective**: Owner, after scanning the review page (phase603): 「大致看了很多是需要平移的 新主体也不对」; then, offered the stronger model: 「换强模型小范围测一下」.
