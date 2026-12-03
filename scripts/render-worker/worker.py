@@ -51,6 +51,7 @@ from narration_timing import (  # type: ignore  # noqa: E402
     plan_narration_starts,
     retry_after_s,
     split_film_audio,
+    narration_line_path,
     usable_tts_models,
 )
 from photo_selector import build_plan  # type: ignore  # noqa: E402
@@ -597,6 +598,28 @@ def _speed_up(src: Path, tempo: float, dest: Path) -> bool:
         return False
 
 
+#: Voiced lines are kept here, one file a line (`narration_line_path`).
+NARRATION_BUCKET = "clip-renders"
+
+
+def _narration_cached(voice: str, text: str, wav: Path) -> bool:
+    """Fetch a line voiced before. False when it never was, or cannot be read."""
+    try:
+        storage_download(NARRATION_BUCKET, narration_line_path(voice, text), wav)
+        return _wav_seconds(wav) > 0
+    except Exception:  # noqa: BLE001 — a miss is the ordinary case
+        wav.unlink(missing_ok=True)
+        return False
+
+
+def _narration_keep(voice: str, text: str, wav: Path) -> None:
+    """Keep a newly voiced line. A failed upload costs a later TTS call, not the film."""
+    try:
+        storage_upload(NARRATION_BUCKET, narration_line_path(voice, text), wav, "audio/wav")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[narration] line not kept: {exc}", flush=True)
+
+
 def render_narration(
     narration: dict[str, Any],
     starts: list[float],
@@ -637,31 +660,56 @@ def render_narration(
         idx = seg.get("startClip")
         if text and isinstance(idx, int) and 0 <= idx < len(starts):
             lines.append((idx, text))
+    # Lines voiced before are read back, not voiced again (phase594): a re-cut
+    # that changes only the picture — a figure's place, the end card — is the
+    # same words in the same voice, and used to spend the day's TTS quota on a
+    # second take of a film nobody had asked to re-voice.
+    text_of = dict(lines)
+    kept_lines: list[dict[str, Any]] = []
+    missing: list[tuple[int, str]] = []
+    for idx, text in lines:
+        wav = workdir / f"vo-{idx}.wav"
+        if _narration_cached(voice, text, wav):
+            kept_lines.append({"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)})
+        else:
+            missing.append((idx, text))
+    if kept_lines:
+        print(f"[narration] {len(kept_lines)}/{len(lines)} line(s) voiced before", flush=True)
+    lines = missing
+    made = []
     how = "one request"
-    for model in usable_tts_models(TTS_MODELS, _TTS_SPENT_UNTIL, time.time()):
-        made = []
-        try:
-            # The whole film in one request first: 1 of the day's 100, not 6-15.
-            film = tts_film(lines, voice, workdir, model) if lines else {}
-            if film is not None:
-                made = [
-                    {"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)}
-                    for idx, wav in film.items()
-                ]
+    if lines:
+        for model in usable_tts_models(TTS_MODELS, _TTS_SPENT_UNTIL, time.time()):
+            made = []
+            try:
+                # The whole film in one request first: 1 of the day's 100, not 6-15.
+                film = tts_film(lines, voice, workdir, model)
+                if film is not None:
+                    made = [
+                        {"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav), "idx": idx}
+                        for idx, wav in film.items()
+                    ]
+                    break
+                how = "line by line"
+                for idx, text in lines:
+                    wav = workdir / f"vo-{idx}.wav"
+                    if tts_line(text, voice, wav, model):
+                        made.append(
+                            {"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav), "idx": idx}
+                        )
                 break
-            how = "line by line"
-            for idx, text in lines:
-                wav = workdir / f"vo-{idx}.wav"
-                if tts_line(text, voice, wav, model):
-                    made.append({"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)})
-            break
-        except TtsDailyQuota as spent:
-            _TTS_SPENT_UNTIL[model] = time.time() + spent.retry_after_s
-            print(f"[narration] {spent}; voicing the film on the next model", flush=True)
+            except TtsDailyQuota as spent:
+                _TTS_SPENT_UNTIL[model] = time.time() + spent.retry_after_s
+                print(f"[narration] {spent}; voicing the film on the next model", flush=True)
+        else:
+            raise TtsDailyQuota(
+                "every narration model's daily quota is spent — assemble again after they reset"
+            )
+        for m in made:
+            _narration_keep(voice, text_of[m["idx"]], m["wav"])
     else:
-        raise TtsDailyQuota(
-            "every narration model's daily quota is spent — assemble again after they reset"
-        )
+        model, how = "no model", "every line voiced before"
+    made = kept_lines + made
 
     made.sort(key=lambda m: m["start"])
     kept, shifted, sped, dropped = plan_narration_starts(made, total, _speed_up)

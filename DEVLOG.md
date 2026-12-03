@@ -22,6 +22,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:25 UTC — phase594: a voiced narration line is kept and read back; a re-cut no longer re-voices a film
+
+**Objective**: Owner, on learning that re-assembling the eight city films had re-voiced them: 「为啥重新合成需要配音？顺序都不变 只是ui上的变化」, then 「修！ decouple this make all building blocks separate so they don't depend on each other」.
+**Cause**: `process_assembly` had one path: every assembly sent the script to TTS again and mixed the answer; no voiced line outlived its temp directory. A picture-only change cost a film's worth of the 100-a-day quota and replaced the take the owner had heard.
+**Actions**: `scripts/render-worker/narration_timing.py` `narration_line_path(voice, text)` — `narration/<voice>/<sha256 of voice + words>.wav` in the `clip-renders` bucket (+ test). `worker.py` `render_narration`: each line is looked up first (`_narration_cached`); only the lines not found go to TTS, in one request or line by line as before, and each new line is uploaded (`_narration_keep`). A film whose lines are all there calls no model and logs "every line voiced before". The key has no film, clip index or model in it, so two films that say the same sentence in the same voice share the file, and an edited script re-voices only its changed lines.
+**Decisions**: House voices only; an agent's replicated voice is not kept (the bucket is public, and their voice is theirs). A failed upload is logged and costs a later TTS call, never the film. Not done, and the other half of "don't depend on each other": a clip file is still one per (photo, engine), shared by every film that uses the photo, so one film's re-render changes what another's re-assembly picks up (the drift below). That needs the clip keyed by its render key — schema and both sides — and is proposed to the owner, not built.
+**Resolution**: On main. Worker suite 182 pass; a test line stored, read back byte-for-byte and deleted against production storage. Workers restarted. The eight live city films were voiced before this existed, so their lines are NOT in the store: the next re-cut of each voices once more and is free from then on.
+**Next steps**: his word on the clip half.
+
+## 2026-12-03 01:20 UTC — phase588 / phase590: the eight city films re-cut twice; the twenty-fourth production OTA
+
+**Objective**: Owner: 「重新合成然后 OTA」 (phase581's rail on the left needs the films' figures moved), then, seeing Buford's first re-cut: 「稍等 这个数字稍微靠下一点不要完全遮住画面」.
+**Actions**:
+- **Drift first.** Fifteen shots across seven films no longer matched their clip rows — community batches on 2026-12-02 had re-rendered shared photos shorter (Cumming #10: 7 s → 2 s). Thirteen Ken Burns / DepthFlow rows set back to each film's own duration (`duration_s`, `render_key` d=, `pending`), all ready in 80 s. The other two were Seedance clips made since for photos the city films play as Ken Burns / DepthFlow.
+- **phase588** `worker.py` — a city assembly plays the engine its shot names; the AI-first pick ("有ai 选ai") stays for community films. Without it Alpharetta would have gone to four Seedance shots and Peachtree Corners to two.
+- **phase590** `callouts.py` — `FIGURE_BOTTOM` 0.77 (0.67 in phase581, 0.69 before), `RIGHT_EDGE` 0.76 (0.90), so a figure is lower, narrower and, when long, smaller; a credit shrinks to 0.019 of the width before it is cut; `_wrap`'s ellipsis no longer overruns. All 130 live callouts measured: none out of the band, no credit cut.
+- **Re-cuts** (a pending `city_tour_assemblies` row copied from each city's latest ready one; nine workers restarted before each round). Round one at phase581's placement: Buford alone, checked, then the other seven — queued by a command the owner interrupted after its inserts had run. Round two at phase590's, all eight, ready 00:54–00:58 UTC, every film its full clip count and length, 11–12 of 11–12 lines voiced, no shot skipped: Buford `1f522c57…`, Peachtree Corners `aa84a735…`, Sugar Hill `0a1c46ce…`, Suwanee `df2726a6…`, Cumming `83d3861b…`, Alpharetta `bf3e6a7e…`, Duluth `6f4b6005…`, Johns Creek `2088b1a9…`. One frame of each looked at.
+- **OTA** (twenty-fourth): ws7, detached main `e4009e2c`, the usual `app.json` (1.1.2 / 25 / no `enableBackgroundPlayback`), fingerprint `e762540b…`; group `0342d5f1-d85b-4864-8277-94e2e74afe36`, iOS update `01a23959-f2e4-772f-a5bc-f4f357041da9`. Carries phase581, 583, 587 and another session's phase586 (usage events), which the owner was told of.
+**Issues**: Each assembly re-voices its film. Sixteen assemblies spent the primary TTS model's day and one fallback's; seven of the eight live films are now read by `gemini-2.5-flash-preview-tts` (Peachtree Corners by the primary), a new take of the same words. I saw this in Buford's log and queued the other seven without raising it. Fixed forward in phase594.
+**Resolution**: Films and phones agree. Not seen on a device.
+**Risks**: on a card capped under about 460 pt a figure's last line nears the name. 1.1.3 (27) keeps the right rail until it has an update of its own, and there the narrower figures still clear it.
+
+
+
 ## 2026-12-03 01:00 UTC — phase592.1: the twenty-fifth production OTA — Share video; the switch is on for the owner and Vivian
 
 **Objective**: Owner: 「Ota」, after phase592.

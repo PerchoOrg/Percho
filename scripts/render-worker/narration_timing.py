@@ -15,6 +15,7 @@ overlaps").
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Any, Callable
 
@@ -203,3 +204,17 @@ def split_film_audio(
     if median <= 0 or paces[0] < median / FILM_PACE_TOLERANCE or paces[-1] > median * FILM_PACE_TOLERANCE:
         return None
     return spans
+
+
+def narration_line_path(voice: str, text: str) -> str:
+    """Where one voiced line is kept in Storage (phase594).
+
+    A line is a building block of its own, like a clip: the same words in the
+    same voice are the same file, whichever film or re-cut asks for them. The
+    key is the voice and the words only — not the film, the clip index or the
+    model — so a picture-only re-assembly finds every line and calls no TTS,
+    and an edited script re-voices only the lines that changed.
+    """
+    words = " ".join(text.split())
+    digest = hashlib.sha256(f"{voice}\n{words}".encode()).hexdigest()[:40]
+    return f"narration/{voice}/{digest}.wav"
