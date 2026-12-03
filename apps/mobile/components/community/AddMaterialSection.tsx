@@ -8,9 +8,8 @@
  * Agents land there too: from here the place is fixed, and an agent's
  * Spotlight starts from its own screen. Signed out → sign in first.
  *
- * Heading "Add more community photos" / "Add more city photos" (owner,
- * phase646.1: 「title变成 Add more community/city photos」); the button
- * says "Contribute" (phase646.2: 「改成contribute吧」).
+ * Heading "Upload yours", button "Upload" (owner, phase646.3: 「标题改成
+ * Upload yours 按钮就说Upload就好」).
  */
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -44,7 +43,7 @@ export function AddMaterialSection({
 
 	return (
 		<View style={styles.block}>
-			<Text style={styles.head}>{`Add more ${kind} photos`}</Text>
+			<Text style={styles.head}>Upload yours</Text>
 			<Pressable
 				onPress={open}
 				onPressIn={() => haptics.press()}
@@ -53,7 +52,7 @@ export function AddMaterialSection({
 			>
 				<View style={styles.row}>
 					<CameraGlyph />
-					<Text style={styles.label}>{`Contribute photos or videos of ${name}`}</Text>
+					<Text style={styles.label}>Upload</Text>
 				</View>
 				<Text style={styles.sub}>
 					{`They go into ${name}’s video on Percho — with your name, if you like.`}

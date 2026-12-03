@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:43 UTC — phase646.3: the Explore block reads "Upload yours" / "Upload"
+
+**Objective**: Owner, on the demo: 「标题改成Upload yours 按钮就说Upload就好」 (after phase646.1 "Add more community/city photos" and phase646.2 "Contribute photos or videos of <place>", which this replaces).
+**Actions**: `components/community/AddMaterialSection.tsx` heading "Upload yours", button "Upload" beside the camera glyph; the line under it ("They go into <place>’s video on Percho — with your name, if you like.") and `/contribute` unchanged. Demo page updated.
+**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent.
+
 ## 2026-12-03 20:45 UTC — phase650: the share cut's mark — icon and name at top centre, "Percho" large across the middle
 
 **Objective**: Owner approved "B" on `/demos/share-watermark-v1` (after 「现在的水印太小 很容易被截掉」, 「倾向大的」, 「再大一点？再深一点？」, 「上面的logo和字移到正中间上方」; phase647–648.4).
