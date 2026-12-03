@@ -46,6 +46,21 @@ rotation, not on the way in.
 **Resolution**: On main; no clip rendered, no film re-cut, no OTA. The other 49 films keep flash-lite's boxes.
 **Next steps**: his verdict on the three films' boxes; then the strong model as the default (and the box taken back out of the tag call, or kept there as the free fallback), the default for wide subjects, the OTA for the in-app proposal.
 
+## 2026-12-03 04:02 UTC — phase609: the Dashboard — headline figures, DAU / WAU / MAU, retention, and the rest of the business on one page
+
+**Objective**: step 3 of the admin console. Owner on the mock (`/demos/admin-dashboard-v1`): 「看着不错 需要再加dau wau retention active users等基本的 graphs」.
+**Actions**:
+- `lib/usage/growth.ts` (pure, 21 tests with `summary`'s): `activeSeries` (DAU, and WAU / MAU as the 7 and 30 days ending each day), `activeIn`, `retentionCurve` (day-N: of installs whose Nth day is over, how many used the app on it; the curve stops where the data does), `cohortRows` (by install week, weeks 1–4 counted from each person's own first day), `share`. `summary.ts` exports `shiftDay`.
+- `app/admin/dashboard/page.tsx` rewritten: eight tiles (new installs, active people, active today, active this week, came back next day, film watches, places saved, sign-ups — each against the stretch before); Active people (three lines); Retention (curve + day 1 / 3 / 7 / 14 in words); new installs and film watches per day; who stays by install week; what new people did; where they came from; films watched (by name); searches that found nothing (`search_log`); places asked for; agents; what is in the app; film making over 7 days; the Mac mini's state with a link. Below, as before: reviews with Hide, day by day, installs and one install's steps. 7 / 30 / 90 days, default 30.
+- Team devices hidden by default (`?team=1` shows them): an install that ever sent an event signed in as an admin agent — 8 of 27 today. Saves come from `saved_communities` (the `save` event only exists since phase586) less admin users'; sign-ups from `buyers`.
+- `charts.tsx` (client): `LineChart` with a crosshair and every series at the pointer, `ColumnChart` with a per-column tip; inline SVG and divs, no chart library. `chart-colors.ts`: the three line colours are the first three slots of the validated categorical palette, run through `validate_palette.js` against the card surface `#fbf8f3` (all gates pass; the third is under 3:1 on the surface, so each line carries its name and latest figure in words). One scale per chart.
+**Decisions**: "withdrawn" is read off the assembly's error text (`^withdrawn|^pulled`) until step 4 gives it a status. Retention and cohorts use only installs first seen inside the events that were read, so a person is never counted as gone for days that were not loaded. A failed read throws rather than drawing a zero.
+**Issues**:
+- **Two sessions in one worktree.** `ws claim` handed me ws6; the session that had held it before kept using the path after being handed ws7, and its `git add -A` committed my five uncommitted files with its own (local `2112afba`, never pushed), then its checkout took them off disk. Recovered from that commit into ws8; the other session was told through a cross-session message and merged its phase608 without them. Nothing reached main mixed. The lesson is the one already in memory (use the path `ws claim` prints), and a second: commit early in a claimed worktree.
+- First render failed two ways that typecheck and `next build` both pass: a constant exported from a `'use client'` module read by the server page, and a function (`format`) passed from the page to a client chart. Found by serving the build locally before pushing.
+- `search_log` carries no device, so the team's searches cannot be taken out of "found nothing".
+**Verification**: web typecheck 0, `next build` 0, vitest for `lib/usage` 21/21; the built page served locally and opened signed in as the owner — 200, no page errors, 1440 px, crosshair checked. Production check in the next entry.
+
 ## 2026-12-03 03:41 UTC — phase605.2: the Community tab's 500 was the sort, not the count — an index on `communities.updated_at`
 
 **Objective**: on the last signed-in pass `/admin/pipeline/community-nearby` answered 500 again — `community index query failed: canceling statement due to statement timeout` — after phase603.1 had made its count an estimate.

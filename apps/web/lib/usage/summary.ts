@@ -45,7 +45,7 @@ export function lastDays(n: number, today: Date): string[] {
   return [...new Set(out)];
 }
 
-function shiftDay(day: string, by: number): string {
+export function shiftDay(day: string, by: number): string {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + by);
   return d.toISOString().slice(0, 10);
