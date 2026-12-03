@@ -292,6 +292,34 @@ describe('scheduleClips — golden fixture', () => {
     expect(runs).toEqual(['entrance', 'clubhouse', 'pool', 'streetscape']);
   });
 
+  it('opens on a video that reads the community name, ahead of the opener', () => {
+    // The Shiloh Ridge gate video (phase655): two entrance shots, the Curator's
+    // opener a photo of the drive — the video with the sign still plays first.
+    const base = GOLDEN_PHOTOS.slice(0, 4);
+    const layout: Amenity[] = ['streetscape', 'entrance', 'pool', 'entrance'];
+    const photos: PhotoMeta[] = base.map((p, i) => ({
+      ...p,
+      bucket: 'amenities',
+      poi_id: 'one-synthetic-poi',
+      poi_name: 'The View at Shiloh Ridge',
+      amenity: layout[i]!,
+      ...(i === 3 ? { names_community: true } : {}),
+    }));
+    const ids = new Set(photos.map((p) => p.photo_id));
+    const annotations: PhotoAnnotation[] = GOLDEN_ANNOTATIONS.filter((a) =>
+      ids.has(a.photo_id),
+    ).map((a) => ({
+      ...a,
+      poi_pair_with: null,
+      pair_role: null,
+      narrative_role: a.photo_id === base[1]!.photo_id ? 'opener' : 'detail',
+    }));
+
+    const { clips } = scheduleClips(annotations, photos);
+    expect(clips[0]!.photo_id).toBe(base[3]!.photo_id);
+    expect(clips[1]!.photo_id).toBe(base[1]!.photo_id);
+  });
+
   it('leaves the opener alone on a tour with no amenities bucket', () => {
     // The listing path must be untouched by the community bias.
     const { clips } = plan();

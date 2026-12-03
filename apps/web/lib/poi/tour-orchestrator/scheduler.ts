@@ -505,7 +505,11 @@ function orderCommunityAct(units: Unit[]): Unit[] {
   // Inside one amenity: the widest, most inviting frame introduces it, then
   // the rest by time of day. That is the Curator's own definition of
   // 'establishing' — "introduces a POI at wide framing".
+  // A video reading the community's name leads its group — the entrance,
+  // which plays first (owner 2026-12-03, of the Shiloh Ridge gate: 「应该是第
+  // 一个」).
   const leadRank = (u: Unit): number => {
+    if (u.entries.some((e) => e.meta.names_community)) return -1;
     if (u.role === 'opener') return 0;
     if (u.role === 'establishing') return 1;
     return 2;
