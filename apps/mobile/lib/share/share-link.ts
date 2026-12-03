@@ -19,9 +19,19 @@ import type { FeedPool } from "../feed/generate-feed";
 
 export const SHARE_HOST = "https://www.percho.co";
 
+/**
+ * `image` and `where` are for an agent's share panel (phase637), which shows
+ * what is being shared: the place's picture and the line under its name.
+ */
 export type ShareTarget =
-	| { kind: "community"; slug: string; name: string }
-	| { kind: "city"; slug: string; name: string }
+	| {
+			kind: "community";
+			slug: string;
+			name: string;
+			image?: string;
+			where?: string;
+	  }
+	| { kind: "city"; slug: string; name: string; image?: string; where?: string }
 	/** A home, by its listing id (phase404.12, owner: 「加房子分享」). */
 	| { kind: "home"; id: string; name: string };
 
@@ -31,7 +41,13 @@ export type ShareTarget =
  */
 export function shareTargetForCard(card: FeedCardV3): ShareTarget | null {
 	if (card.kind === "community") {
-		return { kind: "community", slug: card.slug, name: card.name };
+		return {
+			kind: "community",
+			slug: card.slug,
+			name: card.name,
+			...(card.heroUrl ? { image: card.heroUrl } : {}),
+			where: `${card.city}, ${card.state}`,
+		};
 	}
 	if (card.kind === "listing") {
 		return { kind: "home", id: card.id, name: card.priceLabel || card.address };

@@ -22,7 +22,15 @@
  *   4. upload to `ai-videos/share-cuts/<film uid>.mp4` — or
  *      `<film uid>/<agent>.mp4` when the card names an agent — row `ready`
  *
- * A cut takes about half a minute. One that fails is marked `failed` with the
+ * Steps 1 and 3's first half are done once per film (phase637): the film
+ * under the mark and the cut's sound are kept in
+ * `~/Library/Caches/percho-share-cuts/`, and a cut is the closing page drawn,
+ * encoded (five seconds of a still) and joined to them without re-encoding.
+ * So the first cut of a film takes about half a minute and every other —
+ * each carded agent's — a few seconds. The kept parts are this job's own work and
+ * may be deleted at any time; they are made again when missing.
+ *
+ * A first cut takes about half a minute. One that fails is marked `failed` with the
  * reason and the app is told to try later (the next ask after a minute
  * requests it again); `--retry` asks for the failed ones again.
  *
@@ -40,22 +48,34 @@
  * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
 import { requestDownload } from '../../apps/web/lib/cloudflare/stream.js';
 import {
+  BODY_VERSION,
   type CutDetails,
   type Frame,
-  cutArgs,
+  bodyArgs,
   cutKey,
   cutPath,
   cutQrUrl,
   endCardHtml,
   endCardTrim,
+  joinArgs,
   markHtml,
+  soundArgs,
+  tailArgs,
 } from '../../apps/web/lib/share/share-cut.js';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -173,18 +193,61 @@ async function photoData(photoUrl: string | null): Promise<string | null> {
 
 type Waiting = { id: string; film_uid: string; agent_id: string | null; details: unknown };
 
+const run = (args: string[]) =>
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...args], {
+    stdio: ['ignore', 'ignore', 'inherit'],
+    timeout: 600_000,
+  });
+
+const KEPT = join(homedir(), 'Library', 'Caches', 'percho-share-cuts');
+
+type Body = ReturnType<typeof probe> & { dir: string };
+
+/**
+ * The parts of a cut that are the same whoever shares it — the film under
+ * the mark (`body.mp4`), the sound (`sound.m4a`), a picture of the place
+ * (`place.jpg`) — made once and kept. Built beside its place and moved in
+ * whole, so a half-made one is never read.
+ */
+async function body(filmUid: string, trimS: number): Promise<Body> {
+  const dir = join(KEPT, `${filmUid}-b${BODY_VERSION}-t${trimS}`);
+  const facts = join(dir, 'probe.json');
+  if (existsSync(facts)) return { ...JSON.parse(readFileSync(facts, 'utf8')), dir };
+
+  mkdirSync(KEPT, { recursive: true });
+  const work = mkdtempSync(join(KEPT, 'making-'));
+  try {
+    const film = join(work, 'film.mp4');
+    const res = await fetch(await filmUrl(filmUid));
+    if (!res.ok) throw new Error(`film download ${res.status}`);
+    writeFileSync(film, Buffer.from(await res.arrayBuffer()));
+    const p = probe(film);
+    const mark = shoot(markHtml(p), p, work, 'mark');
+    run(bodyArgs({ film, mark, out: join(work, 'body.mp4'), ...p, trimS }));
+    run(soundArgs({ film, out: join(work, 'sound.m4a'), ...p, trimS }));
+    // The picture beside the place's name: the film a second in, past any fade.
+    spawnSync('ffmpeg', [
+      ...['-y', '-v', 'error', '-ss', '1', '-i', film],
+      ...['-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', join(work, 'place.jpg')],
+    ]);
+    for (const made of ['film.mp4', 'mark.html', 'mark.png'])
+      rmSync(join(work, made), { force: true });
+    writeFileSync(join(work, 'probe.json'), JSON.stringify(p));
+    rmSync(dir, { recursive: true, force: true });
+    renameSync(work, dir);
+    return { ...p, dir };
+  } catch (e) {
+    rmSync(work, { recursive: true, force: true });
+    throw e;
+  }
+}
+
 async function cut(row: Waiting): Promise<string> {
   const details = row.details as CutDetails | null;
   if (!details?.place) throw new Error('row has no details');
+  const kept = await body(row.film_uid, details.trimS);
   const dir = mkdtempSync(join(tmpdir(), 'share-cut-'));
   try {
-    const film = join(dir, 'film.mp4');
-    const res = await fetch(await filmUrl(row.film_uid));
-    if (!res.ok) throw new Error(`film download ${res.status}`);
-    writeFileSync(film, Buffer.from(await res.arrayBuffer()));
-
-    const p = probe(film);
-    const mark = shoot(markHtml(p), p, dir, 'mark');
     const qr = await QRCode.toString(cutQrUrl(details.sharer?.slug), {
       type: 'svg',
       margin: 0,
@@ -192,27 +255,17 @@ async function cut(row: Waiting): Promise<string> {
       color: { dark: '#111111', light: '#FFFFFF' },
     });
     const photo = await photoData(details.sharer?.photoUrl ?? null);
-    // The picture beside the place's name: the film a second in, past any fade.
-    const still = join(dir, 'place.jpg');
-    spawnSync('ffmpeg', [
-      ...['-y', '-v', 'error', '-ss', '1', '-i', film],
-      ...['-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', still],
-    ]);
+    const still = join(kept.dir, 'place.jpg');
     const placePhoto = existsSync(still)
       ? `data:image/jpeg;base64,${readFileSync(still).toString('base64')}`
       : null;
-    const card = shoot(endCardHtml(p, qr, details, photo, placePhoto), p, dir, 'card');
+    const card = shoot(endCardHtml(kept, qr, details, photo, placePhoto), kept, dir, 'card');
+    const tail = join(dir, 'tail.mp4');
+    run(tailArgs({ card, out: tail, ...kept, trimS: details.trimS }));
+    const list = join(dir, 'parts.txt');
+    writeFileSync(list, `file '${join(kept.dir, 'body.mp4')}'\nfile '${tail}'\n`);
     const out = join(dir, 'cut.mp4');
-    execFileSync(
-      'ffmpeg',
-      [
-        '-hide_banner',
-        '-loglevel',
-        'error',
-        ...cutArgs({ film, mark, card, out, ...p, trimS: details.trimS }),
-      ],
-      { stdio: ['ignore', 'ignore', 'inherit'], timeout: 600_000 },
-    );
+    run(joinArgs({ list, sound: join(kept.dir, 'sound.m4a'), out }));
 
     const path = cutPath(row.film_uid, row.agent_id);
     const { error } = await sb.storage
