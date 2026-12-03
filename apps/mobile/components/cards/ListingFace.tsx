@@ -157,6 +157,7 @@ export function ListingFace({
 			{/* Media — fills the ENTIRE card (owner 2026-08-18: full-image) */}
 			{card.videoUrl ? (
 				<CardVideo
+					watchId={card.id}
 					url={card.videoUrl}
 					poster={card.heroUrl}
 					isTop={isTop}

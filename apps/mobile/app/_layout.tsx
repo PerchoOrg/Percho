@@ -21,6 +21,8 @@ import { TAB_BAR_FONT, TAB_BAR_FONT_FILL } from "../components/TabBarIconFont";
 import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
+import { startUsageLifecycle } from "../lib/usage/lifecycle";
+import { trackUsage } from "../lib/usage/track";
 import { initAuth } from "../state/auth";
 // Loaded for its subscriptions: a signed-in buyer's taste follows the account.
 import "../state/taste-sync";
@@ -72,6 +74,9 @@ export default function RootLayout() {
 		});
 	}, []);
 
+	// App open / put away, as events (phase586).
+	useEffect(() => startUsageLifecycle(), []);
+
 	const [fontsLoaded, fontsError] = useFonts({
 		[ICON_FONT]: require("../assets/fonts/PerchoIcons.ttf"),
 		[OUTLINE_FONT]: require("../assets/fonts/PerchoIconsOutline.ttf"),
@@ -86,6 +91,11 @@ export default function RootLayout() {
 	const ready = fontsLoaded || !!fontsError;
 	useEffect(() => {
 		if (ready && pathname !== "/" && pathname !== "/feed") releaseSplash();
+	}, [ready, pathname]);
+
+	// Every page the buyer lands on (phase586).
+	useEffect(() => {
+		if (ready) trackUsage({ type: "screen_view", path: pathname });
 	}, [ready, pathname]);
 
 	// Font load failure must NOT white-screen the app — fall through and let

@@ -2054,6 +2054,24 @@ export type Database = {
           },
         ]
       }
+      link_clicks: {
+        Row: {
+          created_at: string
+          id: number
+          source: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          source?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          source?: string | null
+        }
+        Relationships: []
+      }
       listing_insights: {
         Row: {
           basis: Json
@@ -3808,6 +3826,16 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mobile_installs: {
+        Row: {
+          events: number | null
+          first_at: string | null
+          install_id: string | null
+          last_at: string | null
+          signed_in: boolean | null
+        }
+        Relationships: []
       }
       saved_community_counts: {
         Row: {

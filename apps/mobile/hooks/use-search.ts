@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { searchUrl } from "../lib/api/base";
 import { type SearchResult, parseSearchResult } from "../lib/search/search-dto";
+import { trackUsage } from "../lib/usage/track";
 
 const DEBOUNCE_MS = 350;
 export const MIN_QUERY_LEN = 2;
@@ -50,6 +51,14 @@ export function useSearch(query: string): UseSearchResult {
 				const parsed = parseSearchResult(await res.json());
 				if (mine !== seq.current) return;
 				setResult(parsed);
+				trackUsage({
+					type: "search",
+					q,
+					cities: parsed.cities.length,
+					communities: parsed.communities.length,
+					listings: parsed.listings.length,
+					schools: parsed.schools.length,
+				});
 				setLoading(false);
 			} catch {
 				if (mine !== seq.current) return;

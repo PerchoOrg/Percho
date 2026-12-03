@@ -1,0 +1,165 @@
+/**
+ * Usage events (phase586) — what the app records beyond the feed's swipes and
+ * the listing page's explore stream, so a small launch can be read back: who
+ * came, what they did first, which films held them, whether they returned.
+ *
+ * They share the device queue and `/api/mobile/events` with the other two
+ * streams (`state/event-queue.ts`); the server stores `type`/`seq`/`at` and
+ * keeps the rest as payload, so a new type here needs no deploy.
+ *
+ * Pure module: types and one reducer, no clock and no store.
+ */
+
+interface UsageBase {
+	seq: number;
+	/** Epoch ms. */
+	at: number;
+}
+
+/** The app came to the front. `cold` is the process's first. */
+export interface AppOpenEvent extends UsageBase {
+	type: "app_open";
+	cold: boolean;
+	version: string | null;
+	runtime: string | null;
+	/** The OTA update running, null on the build's own bundle. */
+	updateId: string | null;
+}
+
+/** The app was put away, after `activeMs` in front. */
+export interface AppBackgroundEvent extends UsageBase {
+	type: "app_background";
+	activeMs: number;
+}
+
+export interface ScreenViewEvent extends UsageBase {
+	type: "screen_view";
+	/** The route with its params filled in, e.g. `/community/vickery`. */
+	path: string;
+}
+
+/** A universal link opened the app (`app/+native-intent.tsx`). */
+export interface LinkOpenEvent extends UsageBase {
+	type: "link_open";
+	path: string;
+	/** True when the link launched the app rather than resumed it. */
+	initial: boolean;
+}
+
+/**
+ * One stretch of a film in front of the buyer: from the card reaching the top
+ * (or the page opening) to its leaving. `playedMs` is film time that actually
+ * ran — not wall time, so a stall, a pause or a seek adds nothing.
+ */
+export interface FilmWatchEvent extends UsageBase {
+	type: "film_watch";
+	/** The feed card's id, or `community/<slug>` / `city/<slug>` on a page. */
+	filmId: string;
+	surface: "feed" | "page";
+	playedMs: number;
+	durationMs: number;
+	/** Times it ran off the end and started over. */
+	loops: number;
+}
+
+export interface SaveEvent extends UsageBase {
+	type: "save";
+	id: string;
+	kind: string;
+	/** False when the tap took the save back. */
+	on: boolean;
+}
+
+/** The share sheet opened; `share_sent` follows if it was sent somewhere. */
+export interface ShareEvent extends UsageBase {
+	type: "share" | "share_sent";
+	kind: string;
+	/** The place's slug, or a home's listing id. */
+	target: string;
+}
+
+/** A search the server answered, with how much it found of each kind. */
+export interface SearchEvent extends UsageBase {
+	type: "search";
+	q: string;
+	cities: number;
+	communities: number;
+	listings: number;
+	schools: number;
+}
+
+/** The feed's walk-through ended, at step `step` of `steps` (0-based). */
+export interface TutorialEndEvent extends UsageBase {
+	type: "tutorial_end";
+	step: number;
+	steps: number;
+	skipped: boolean;
+}
+
+export interface AuthEvent extends UsageBase {
+	type: "auth";
+	method: "apple" | "google" | "password";
+	/** The form the screen was on: `signIn`, `signUp` or `reset`. */
+	mode: string;
+	ok: boolean;
+}
+
+export type UsageEvent =
+	| AppOpenEvent
+	| AppBackgroundEvent
+	| ScreenViewEvent
+	| LinkOpenEvent
+	| FilmWatchEvent
+	| SaveEvent
+	| ShareEvent
+	| SearchEvent
+	| TutorialEndEvent
+	| AuthEvent;
+
+type Unstamped<T> = T extends unknown ? Omit<T, "seq" | "at"> : never;
+/** A usage event before the queue numbers and dates it. */
+export type UsageEventBody = Unstamped<UsageEvent>;
+
+/** Film time counted so far for one `film_watch`. */
+export interface WatchTally {
+	/** The last position heard, in seconds; null before the first tick. */
+	last: number | null;
+	playedS: number;
+	loops: number;
+}
+
+export const EMPTY_TALLY: WatchTally = { last: null, playedS: 0, loops: 0 };
+
+/**
+ * The longest step between two ticks that still counts as playing. Ticks come
+ * every 0.25 s; anything past this is a seek, and what it jumped over was not
+ * watched.
+ */
+export const MAX_PLAY_STEP_S = 1.5;
+
+/** Folds one `timeUpdate` position into the tally. */
+export function addTick(
+	tally: WatchTally,
+	currentTime: number,
+	duration: number,
+): WatchTally {
+	if (tally.last == null) return { ...tally, last: currentTime };
+	const step = currentTime - tally.last;
+	if (step >= 0) {
+		return {
+			...tally,
+			last: currentTime,
+			playedS: step <= MAX_PLAY_STEP_S ? tally.playedS + step : tally.playedS,
+		};
+	}
+	// Backwards: the loop starting over if it left from the end, else a seek.
+	const looped =
+		duration > 0 &&
+		tally.last >= duration - MAX_PLAY_STEP_S &&
+		currentTime <= MAX_PLAY_STEP_S;
+	return {
+		...tally,
+		last: currentTime,
+		loops: looped ? tally.loops + 1 : tally.loops,
+	};
+}

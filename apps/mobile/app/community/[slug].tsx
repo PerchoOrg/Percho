@@ -269,6 +269,7 @@ export default function CommunityWhyScreen() {
 				<TourHero
 					// A picked film starts from its own first place.
 					key={videoUrl ?? "none"}
+					watchId={`community/${slug}`}
 					width={width}
 					height={heroH}
 					{...(videoUrl ? { videoUrl } : {})}

@@ -65,6 +65,7 @@ export function AreaFace({
 		<View style={styles.face}>
 			{unit.videoUrl ? (
 				<CardVideo
+					watchId={`area-${unit.id}`}
 					url={unit.videoUrl}
 					poster={unit.heroUrl}
 					isTop={isTop}

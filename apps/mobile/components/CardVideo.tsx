@@ -60,6 +60,7 @@ import {
 import { type MediaSize, mediaFit } from "../lib/media/fit";
 import { frontFilm } from "../lib/media/front-film";
 import { letGo, takeOver } from "../lib/media/one-player";
+import { useFilmWatch } from "../lib/usage/use-film-watch";
 import { useSoundStore } from "../state/sound";
 import { colors } from "../theme/tokens";
 
@@ -166,6 +167,11 @@ interface CardVideoProps {
 	 * lifecycle in a component that does not render it.
 	 */
 	seekTo?: SharedValue<number>;
+	/**
+	 * The card's id. Given one, the film time that runs while this card is on
+	 * top is reported as a `film_watch` event when it leaves (phase586).
+	 */
+	watchId?: string;
 }
 
 export function CardVideo({
@@ -180,6 +186,7 @@ export function CardVideo({
 	progress,
 	scrubbing,
 	seekTo,
+	watchId,
 }: CardVideoProps) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const nearEndFired = useRef(false);
@@ -235,6 +242,7 @@ export function CardVideo({
 		p.muted = true;
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 	});
+	useFilmWatch(player, watchId, "feed", isTop);
 
 	/**
 	 * Jump to a fraction of the duration, for the scrubber (see `seekTo`).
