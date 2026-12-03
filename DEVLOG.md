@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:55 UTC — phase654.2: forty-second production OTA — main's app whole, every held-back change released, both live runtimes
+
+**Objective**: Owner: 「都上线」, after being told phase631, 639, 644 and 646.5 were still held back from the store app.
+**Actions**: `eas-cli update:list` first — both runtimes last took the forty-first (phase654). Main had no app change after `b0bf23cf`. Published main `b0bf23cf` whole from ws6, holding back only what an OTA cannot carry: `apps/mobile/modules/` removed and `savePhotosPermission` false (phase653's native half, which arrives with 1.1.4 (30)). Mobile tsc 0, vitest 1210 passed on that tree.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `b278a137-e2c2-4cc3-9c0b-477585a7e9b9`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `8ccc8432-553c-4055-bde8-900a5207d12b`.
+**Released by it**: phase631's "read before it appears" review copy; phase639's "not ready yet" share alert; phase644's review-bar change (the subject box is the default framing); phase646.5 (the upload button lives in Reviews, the separate "Upload yours" block gone).
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. The store app's JS now equals main's `apps/mobile`; the next OTA's diff starts from `b0bf23cf`, with only the native recipe (modules out, `savePhotosPermission` false, per-runtime version lines). ws6 reset and released.
+**Next steps**: 1.1.4 (30) is attached but not submitted — the submission call was refused by the auto-mode classifier twice in phase653.1; he presses Add for Review in App Store Connect.
+
+---
+
 ## 2026-12-03 21:45 UTC — phase654.1: forty-first production OTA — the FMLS number in the head of the home's page, both live runtimes
 
 **Objective**: Owner: 「ota」, after phase654.
