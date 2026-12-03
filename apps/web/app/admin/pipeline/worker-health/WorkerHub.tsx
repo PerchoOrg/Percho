@@ -251,6 +251,7 @@ export function WorkerHub() {
                 proc={proc}
                 rows={rows}
                 alerts={alerts}
+                lastKnown={reportAge !== null && reportAge > REPORT_STALE_SEC}
                 busy={busy === proc.id}
                 onRestart={() => void restart(proc)}
               />
@@ -635,25 +636,29 @@ function WorkerGroup({
   proc,
   rows,
   alerts,
+  lastKnown,
   busy,
   onRestart,
 }: {
   proc: ProcessSnapshot;
   rows: QueueSnapshot[];
   alerts: Alert[];
+  /** The Mac has gone quiet: this line is what it last said, not what is. */
+  lastKnown: boolean;
   busy: boolean;
   onRestart: () => void;
 }) {
   const own = alertsFor(alerts, 'process', proc.id);
   // A scheduled job between runs is healthy unless an alert says otherwise.
   const failing = own.some((a) => a.level === 'error');
-  const dot = !proc.installed
-    ? 'bg-ink2/40'
-    : failing || (!proc.running && !proc.schedule)
-      ? 'bg-red-500'
-      : proc.running && proc.stale
-        ? 'bg-amber-500'
-        : 'bg-emerald-500';
+  const dot =
+    !proc.installed || lastKnown
+      ? 'bg-ink2/40'
+      : failing || (!proc.running && !proc.schedule)
+        ? 'bg-red-500'
+        : proc.running && proc.stale
+          ? 'bg-amber-500'
+          : 'bg-emerald-500';
 
   return (
     <>
@@ -667,6 +672,7 @@ function WorkerGroup({
               <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
               {proc.name}
             </span>
+            {lastKnown && <span className="text-ink2">last known:</span>}
 
             {!proc.installed ? (
               <span className="text-ink2">no launchd agent on this machine</span>
