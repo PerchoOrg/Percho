@@ -22,18 +22,6 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-03 03:31 UTC — phase605.1: the Mac mini page and its email, seen working on production
-
-**Objective**: phase605 installed, and every path it added exercised for real.
-**Actions on the Mac** (after `9d448f19` was pulled into the reference worktree): `echo | pnpm db:push` — "Applying migration 20261203090000_host_health.sql..."; `com.percho.mac-report.plist` and the new `com.percho.spotlights.plist` copied to `~/Library/LaunchAgents`, bootstrapped and kickstarted (the old spotlights plist is not kept; it is in git); `set-host-alert-secrets.ts --to` the owner's address — three Vault entries.
-**Seen** (signed in as the owner on www.percho.co):
-- `/api/admin/worker/host` → 15 agents (the reporter is the fifteenth), `reportedAt` 16 s old; the page reads "All clear · heard from 16s ago · phone tunnel up" with every agent's pid, uptime, cpu, rss, starts, log age and code SHA.
-- The first report's log line was `wrong: Spotlights has not run for 10.1h`; with the new plist loaded the next read `cleared`.
-- Going quiet: reporter booted out at 03:18:35. The page said "1 problem · Mac mini has not reported for 4m" by 03:22. `host_watch` at 03:25:00 opened `offline` ("…for 6 min"); Resend answered 200 and reports the email `delivered`. Reporter back at 03:25:19; at 03:30:00 the alert closed and "Percho Mac mini: back to normal" was `delivered`. **Both of those emails are in the owner's inbox and are this test.**
-- Restart from the page: `POST /api/admin/worker/restart {id: "share-cuts"}` → `{ok, queued}`; ten seconds later the Mac's log reads `restart com.percho.share-cuts (asked from the page)`, the pid went 81139 → 40994, `host_commands` row `ok`. `no-such-agent` and `bad;id` → 400. No share cut was waiting.
-**Fixed on the way**: the log viewer's fifteen agent buttons were wider than a phone (page scrolled sideways at 390 px) — now a menu; its footer said "showing the last 256 KB" over what is, off the Mac, the 25 lines the report carried; while the Mac is quiet the agent lines are grey and read "last known:" instead of standing green over an alert that says nobody is answering.
-**Open**: the render workers' logs show a Supabase 502 traceback in `reclaim_stale_jobs` from earlier tonight (not looked into; they are running). `scripts/` still has no typecheck. Step 3 (Dashboard) waits on his word about `/demos/admin-dashboard-v1/`.
-
 ## 2026-12-03 03:40 UTC — phase606: the subject box is a proposal in the app — approve it or redraw it, and say why
 
 **Objective**: Owner, on the web review page (phase603): 「在app 里explore 大图时显示这个proposal 然后我再决定要approve还是重新定义一个范围 你可以在app里给一个input让我输入理由你可以learn as well」.
@@ -45,6 +33,18 @@ rotation, not on the way in.
 **Decisions**: "Learn" is not automatic. The reasons are stored with the box they were about and are read (the script) when `SUBJECT_RULES` is revised; pasting free-text reasons into every tag call unseen would change the model's instructions for every photo on one remark. Approving does not re-cut and does not turn the box into a hand-drawn one.
 **Verification**: web tsc 0, subject-box vitest green; mobile tsc 0, vitest 1194. The viewer's layout — the outlines' alignment on the photo, the field above the keyboard — is unseen on a device.
 **Next steps**: db push; OTA on his word; his rulings; then re-cut.
+
+## 2026-12-03 03:31 UTC — phase605.1: the Mac mini page and its email, seen working on production
+
+**Objective**: phase605 installed, and every path it added exercised for real.
+**Actions on the Mac** (after `9d448f19` was pulled into the reference worktree): `echo | pnpm db:push` — "Applying migration 20261203090000_host_health.sql..."; `com.percho.mac-report.plist` and the new `com.percho.spotlights.plist` copied to `~/Library/LaunchAgents`, bootstrapped and kickstarted (the old spotlights plist is not kept; it is in git); `set-host-alert-secrets.ts --to` the owner's address — three Vault entries.
+**Seen** (signed in as the owner on www.percho.co):
+- `/api/admin/worker/host` → 15 agents (the reporter is the fifteenth), `reportedAt` 16 s old; the page reads "All clear · heard from 16s ago · phone tunnel up" with every agent's pid, uptime, cpu, rss, starts, log age and code SHA.
+- The first report's log line was `wrong: Spotlights has not run for 10.1h`; with the new plist loaded the next read `cleared`.
+- Going quiet: reporter booted out at 03:18:35. The page said "1 problem · Mac mini has not reported for 4m" by 03:22. `host_watch` at 03:25:00 opened `offline` ("…for 6 min"); Resend answered 200 and reports the email `delivered`. Reporter back at 03:25:19; at 03:30:00 the alert closed and "Percho Mac mini: back to normal" was `delivered`. **Both of those emails are in the owner's inbox and are this test.**
+- Restart from the page: `POST /api/admin/worker/restart {id: "share-cuts"}` → `{ok, queued}`; ten seconds later the Mac's log reads `restart com.percho.share-cuts (asked from the page)`, the pid went 81139 → 40994, `host_commands` row `ok`. `no-such-agent` and `bad;id` → 400. No share cut was waiting.
+**Fixed on the way**: the log viewer's fifteen agent buttons were wider than a phone (page scrolled sideways at 390 px) — now a menu; its footer said "showing the last 256 KB" over what is, off the Mac, the 25 lines the report carried; while the Mac is quiet the agent lines are grey and read "last known:" instead of standing green over an alert that says nobody is answering.
+**Open**: the render workers' logs show a Supabase 502 traceback in `reclaim_stale_jobs` from earlier tonight (not looked into; they are running). `scripts/` still has no typecheck. Step 3 (Dashboard) waits on his word about `/demos/admin-dashboard-v1/`.
 
 ## 2026-12-03 03:15 UTC — phase605: Mac mini — the Mac reports on itself; fourteen agents on the page; an email when it goes quiet
 
