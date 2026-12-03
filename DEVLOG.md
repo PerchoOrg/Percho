@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 02:40 UTC — phase601.1: the twenty-eighth production OTA — "Subject" and "Re-cut video" in the photo viewer, both runtimes
+
+**Objective**: Owner, while phase601 was being built: 「ready了就ota」.
+**Actions**: detached main `05d79574`. `eas-cli update:list --branch production` first: both runtimes last took phase597; `git diff f94659d2 origin/main -- apps/mobile packages` is this work's five files only (`PhotoViewer`, `SubjectBoxEditor`, `lib/agent/api.ts`, `lib/community/subject-box.ts` + test). Published twice, same message:
+- 1.1.3 (27): `app.json` as committed, fingerprint read `d4a72525…` — group `cdf3ca86-5d42-4213-bc0f-9dbb8c523cb3`, iOS update `01a239bc-82fd-767f-8b61-86aee73d8f78`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after), fingerprint read `e762540b…` — group `7f089403-6187-4106-a43b-89f307a8e495`, iOS update `01a239bc-eec8-7d89-bcd1-02935ab38058`.
+**Resolution**: Published; arrives on the second cold start. Buyers see no change: the viewer asks the server about a photo only for a signed-in agent, and shows the two controls only to an admin or the photo's uploader. Not seen on a device by me — the drag-to-draw surface in particular. Undo: `eas update:rollback --channel production`.
+**Next steps**: his look on the phone. Tapping "Re-cut video" on a film made before phase594 re-voices that film once.
+
 ## 2026-12-03 02:32 UTC — phase601: the subject box is found in the tag call; Save stores it, the re-cut is asked for by hand
 
 **Objective**: Owner, on phase600's report. Of the model finding the box in a call of its own: 「这部分可以和tag一起做吗 为啥要多花钱 并且fmls的也要做tagging」. Of Save re-cutting the film by itself: the re-cut is to be triggered by hand. Of the existing pipeline running a model over FMLS community photos, which I had flagged against the licence note: 「可以做」.
