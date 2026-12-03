@@ -35,6 +35,14 @@ rotation, not on the way in.
 **Not used**: the clubhouse front and two of the three entrance photos (scheduler's pick). **Not fixed**: the site reader still misses CSS background images; one in-community photo still passes the `no_community_footage` gate, so a community like this never reaches the FMLS step on its own. FMLS licence §3.7 note as in phase589 — these photos go through the tagger and DepthFlow.
 **Next steps**: his look at the film; his word on the two fixes.
 
+## 2026-12-03 22:25 UTC — phase656.1: the Shiloh Ridge Spotlight moved to Vivian's account
+
+**Objective**: Owner, of the live Spotlight of The View at Shiloh Ridge (`d1ad56ca…`): 「把这个给Vivian」 → asked which meaning; he picked "move it to her account" (not a link sent to her, not a second Spotlight).
+**Actions**: `agent_films.agent_id` `0bed14c8…` (Qiao) → `6b018021…` (Vivian, `vivzh123`); status stays `live`. Re-assembled (`--steps assemble` on run `0ceb532b…`, clips reused, narration is Percho's voice so nothing re-voiced) → assembly `0d8fb974…` (stream `8452a60c…`, 81.7 s), now the Spotlight's `assembly_id`. Closing page looked at: Vivian, Keller Williams, The View at Shiloh Ridge.
+**Left as is**: the uploads' `attribution.authorAttributions` still name Qiao — he shot them, and that is what the community page's photo credit reads. The share-cut job makes the new assembly's file on its own.
+
+---
+
 ## 2026-12-03 22:25 UTC — phase656: shops outside the gate play after the community's streets
 
 **Objective**: Owner, to the two questions left by phase655: 「1对 2要这个视频 但是放到小区内街道内容之后」 — 1: my reading of 「取下来」 (pick the sign out automatically; else use the video as before) stands, nothing more to build; 2: keep the Shiloh Ridge plaza video, but after the in-community street shots.
