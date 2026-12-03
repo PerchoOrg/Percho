@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 15:00 UTC — phase636: /admin/dashboard refreshes itself every minute
+
+**Objective**: Owner asked what the admin dashboard's refresh interval is, "比如这个dau 在线人数等". There was none: the page is `force-dynamic` and computed DAU/WAU/MAU from `mobile_events` on each load, but never reloaded itself. Offered (1) auto-refresh, (2) a "active in the last 5 min" figure; he picked 1.
+**Actions**: `apps/web/app/admin/dashboard/AutoRefresh.tsx` — `router.refresh()` every 60 s while the tab is visible, plus once when the tab comes back into view; "Refreshes every minute." beside "Days are Eastern time.".
+**Decisions**: one minute — each load pages up to 60k events, so faster buys little; hidden tabs skip the tick so a forgotten tab doesn't keep reading.
+**Issues**: the "Online" on the dashboard is the Mac mini card, not users; there is no "online now" figure. Typecheck/lint run against the reference worktree's linked node_modules: no errors in web files (mobile-path and other files' errors come from that link, not this change).
+**Next steps**: option 2 (last-5-min active devices) if he asks.
+
 ## 2026-12-03 14:30 UTC — phase635: demo — an agent's share panel (link or download), drawn, not built
 
 **Objective**: Owner, on the "Share link / Share video" menu an agent gets (phase592): 「这是测试用的 重新设计这个workflow」, no download button on the feed, and to my two ways (Percho's own panel by OTA; a button inside iOS's sheet in a new build): 「喜欢ota这个版本 给我看个demo」.
