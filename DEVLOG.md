@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 18:40 UTC — phase644: the model's subject box is the default framing, for every film
+
+**Objective**: Owner, reviewing River Walk (phase643): 「为啥审核的时候红线和绿线不一致 绿线应该是默认的啊」, then on scope 「全部」.
+**Cause**: phase612 (「要approve 不然就不改」) renders around a box only once `subject_box_by` is set. River Walk's 31 local clips: 25 had a flash-lite box (from the tag call), 10 of them approved earlier through other films' shared photos, so 15 — the entrance, clubhouse, pool and courts among them — were framed without it: red (the video) apart from green (the proposal). The rule was written for re-cuts of live films; the pipeline applied it to a new film's first render too.
+**Actions**: `appliedBox` (`lib/poi/subject-box.ts`) returns the photo's box whoever set it; `worker.py` drops the `subject_box_by` test. `generate`'s render keys and `film-recut`'s `requeueClipsForBox` follow through `appliedBox`. `rulingsOn` counts a box as a re-frame when its clips are stale, and still counts boxes nobody has ruled on as "not reviewed". The tagger still never overwrites a box with `subject_box_by` (approved or drawn), so his rulings win. App: two comments only, no behaviour.
+**Consequence**: every live film with model boxes its clips were not rendered around now reads "N to re-frame" on its Re-cut bar; nothing re-renders until he taps Re-cut (or a `generate` runs). A re-frame-only re-cut keeps the film's sound (phase613).
+**Verification**: web tsc 0, `vitest run lib/poi` 515 passed, biome clean on the changed files, worker parses. Workers restarted after the merge.
+**Next steps**: River Walk re-cut with its boxes, for his review; then the email, on his word.
+
 ## 2026-12-03 18:10 UTC — phase643: River Walk (Johns Creek) filmed, for the reply to the Hillbrooke email
 
 **Objective**: The "ready" email to Diane E. Kelly (Hillbrooke, phase628) drew a reply the owner pasted: 「Hii, 490 Lahontan pass Johns creek」. The Census geocoder puts that address inside `riverwalk-3` (River Walk, boundary match), the community the unplaceable "rivewalk" request most likely meant. Owner: 「开始做 做完我审核 完事发邮件」.

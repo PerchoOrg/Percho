@@ -6,8 +6,8 @@
  * He rules on the film's photos one by one in the photo viewer — approves a
  * framing, redraws one, deletes a duplicate — and none of it reaches the film
  * until he taps this. The bar says what is waiting (shots to remove, shots to
- * re-frame), how many of the model's proposals he has not ruled on (a re-cut
- * leaves those alone, phase612) and, once tapped, where the re-cut stands
+ * re-frame), how many of the model's boxes he has not ruled on (a re-cut
+ * applies them too since phase644) and, once tapped, where the re-cut stands
  * (phase623): rendering shots, waiting to assemble, assembling, then done or
  * failed — asked of the server every few seconds while it is on its way. A
  * failed one can be sent again. On a community's page and a city's.

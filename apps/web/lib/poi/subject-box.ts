@@ -386,19 +386,17 @@ export async function findSubjectBoxes(
 }
 
 /**
- * The box a clip is actually rendered around: one a person drew or approved.
- * PURE.
+ * The box a clip is rendered around: the photo's box, whoever set it. PURE.
  *
- * Owner 2026-12-03 (phase612): 「recut包含的是所有approve的 ai或者我限定的 但是要
- * approve 不然就不改」. A model's box is a proposal and changes no clip until he
- * has ruled on it (`subject_box_by`, set by Approve and by a hand-drawn box).
- * The render worker applies the same test.
+ * phase612 applied only a box a person had ruled on (「要approve 不然就不改」),
+ * which left every new film framed without its model's boxes — the review
+ * showed the video (red) apart from the proposal (green). Owner 2026-12-03
+ * (phase644): 「绿线应该是默认的」, for every film (「全部」). A hand-drawn or
+ * approved box still wins, because it replaces the model's in `subject_box`
+ * and the tagger never overwrites it. The render worker applies the same rule.
  */
-export function appliedBox(p: {
-  subject_box: unknown;
-  subject_box_by?: string | null;
-}): SubjectBox | null {
-  return p.subject_box_by ? asSubjectBox(p.subject_box) : null;
+export function appliedBox(p: { subject_box: unknown }): SubjectBox | null {
+  return asSubjectBox(p.subject_box);
 }
 
 /** A photo's local clips, each with the render key its applied box asks for. */

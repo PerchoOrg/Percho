@@ -215,7 +215,7 @@ async function plannedRenderKeys(
   const box = new Map<string, number[]>();
   const keep = new Map<string, string>();
   for (const p of photos ?? []) {
-    // Only a box a person has ruled on is rendered around (phase612).
+    // The photo's box, the model's included (phase644).
     const applied = appliedBox(p);
     if (applied) box.set(p.id, applied);
     keep.set(p.id, subjectKeep(p));
