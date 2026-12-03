@@ -9,8 +9,10 @@
  *   host_status    the latest full reading, one row
  *   host_samples   load / memory / agents up, every five minutes (eight days kept)
  *
- * and, with each report, runs any restart the page has left for it in
- * `host_commands`. Nothing reaches into the Mac from outside; it asks.
+ * and, with each report, runs what the page has left for it in
+ * `host_commands`: a restart of one agent, or one of the two film steps that
+ * only run here (`listings`, `explore` — phase614). Nothing reaches into the
+ * Mac from outside; it asks.
  *
  * The email when something is down is not sent from here: a Mac that is off
  * cannot say so. `host_watch()` in the database reads `problems` and the
@@ -25,11 +27,14 @@
  *   pnpm mac-report --once     # one report, and any waiting restart
  *   pnpm mac-report --dry      # print the report, write nothing
  *   pnpm mac-report            # every 30 s, for good (launchd)
+ *   pnpm mac-report --command <id>   # run one queued film step (started by --once)
  *
  * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
  */
-import { execFile, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFile, spawn, spawnSync } from 'node:child_process';
+import { existsSync, openSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 import { deriveAlerts } from '../../apps/web/lib/worker-hub/alerts.js';
@@ -40,6 +45,7 @@ import {
   restartAgent,
   tailLog,
 } from '../../apps/web/lib/worker-hub/host.js';
+import { isMacStep, macStepArgs } from '../../apps/web/lib/worker-hub/mac-steps.js';
 import { parseHostReport } from '../../apps/web/lib/worker-hub/report-schema.js';
 import {
   HOST_NAME,
@@ -171,6 +177,8 @@ async function once(dry: boolean): Promise<void> {
     .select('id, action, target, requested_at')
     .eq('host', HOST_NAME)
     .is('done_at', null)
+    // A film step that has begun is its own process's to finish.
+    .is('started_at', null)
     .order('id', { ascending: true })
     .limit(10);
   for (const cmd of waiting.data ?? []) {
@@ -181,6 +189,21 @@ async function once(dry: boolean): Promise<void> {
         .eq('id', cmd.id);
     if (now - new Date(cmd.requested_at).getTime() > COMMAND_TTL_MS) {
       await done(false, 'expired: the Mac was not reporting when this was asked');
+      continue;
+    }
+    if (cmd.action === 'tour-step') {
+      // Minutes of work: handed to a process of its own, which outlives this
+      // report and writes the row's ending itself.
+      await sb
+        .from('host_commands')
+        .update({ started_at: new Date().toISOString() })
+        .eq('id', cmd.id);
+      const log = openSync(join(homedir(), 'Library', 'Logs', 'percho-tour-steps.log'), 'a');
+      spawn('pnpm', ['--silent', 'mac-report', '--command', String(cmd.id)], {
+        detached: true,
+        stdio: ['ignore', log, log],
+      }).unref();
+      say(`film step ${cmd.target} started (command ${cmd.id})`);
       continue;
     }
     const spec = cmd.action === 'restart' ? await findManaged(cmd.target) : null;
@@ -200,7 +223,62 @@ async function once(dry: boolean): Promise<void> {
   }
 }
 
+/**
+ * One queued film step, start to finish: `pnpm tour <slug> --run <id> --steps
+ * <step>`, exactly what a person would type, with the row closed on how it
+ * ended. Everything that reaches the command line is checked here, on the
+ * Mac, whatever the page checked.
+ */
+async function runCommand(id: number): Promise<void> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('supabase env missing');
+  const sb = createClient(url, key);
+  const { data: cmd } = await sb
+    .from('host_commands')
+    .select('id, action, target, args, done_at')
+    .eq('id', id)
+    .eq('host', HOST_NAME)
+    .maybeSingle();
+  if (!cmd || cmd.done_at || cmd.action !== 'tour-step') return;
+  const done = (ok: boolean, message: string) =>
+    sb
+      .from('host_commands')
+      .update({ done_at: new Date().toISOString(), ok, message: message.slice(0, 300) })
+      .eq('id', id);
+
+  const args = macStepArgs.safeParse(cmd.args);
+  if (!isMacStep(cmd.target) || !args.success) {
+    await done(false, 'refused: not a step or a community this Mac will run');
+    return;
+  }
+  say(`${cmd.target} for ${args.data.slug} (run ${args.data.runId})`);
+  const run = spawnSync(
+    'pnpm',
+    ['--silent', 'tour', args.data.slug, '--run', args.data.runId, '--steps', cmd.target],
+    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 45 * 60_000 },
+  );
+  const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
+  process.stdout.write(out);
+  // The tour prints one line per step ("explore … 27 links  (686s)") and, when
+  // it stops, why.
+  const lines = out.split('\n').map((l) => l.trim()).filter(Boolean);
+  const stopped = lines.find((l) => l.startsWith('stopped:'));
+  const last = lines.filter((l) => l.startsWith(`${cmd.target} …`)).at(-1) ?? lines.at(-1) ?? '';
+  await done(
+    run.status === 0,
+    run.status === 0
+      ? last.replace(`${cmd.target} … `, '')
+      : (stopped ?? last ?? (run.error ? run.error.message : `exit ${run.status}`)),
+  );
+}
+
 async function main() {
+  const at = process.argv.indexOf('--command');
+  if (at > -1) {
+    await runCommand(Number(process.argv[at + 1]));
+    return;
+  }
   const dry = process.argv.includes('--dry');
   if (dry || process.argv.includes('--once')) {
     await once(dry);
