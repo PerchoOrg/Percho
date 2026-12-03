@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 15:09 UTC — phase637.1: the thirty-sixth production OTA — an agent's share panel, both live runtimes
+
+**Objective**: Owner, after phase637: 「ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took phase633. Published from main `ed756c53` with phase631's three review-copy files (`app/community/review.tsx`, `components/community/ReviewsSection.tsx`, `lib/reviews/reviews.ts`) put back to `30ec0075` — that copy still waits for his word. Carries phase637's app half only (eleven files): the agent's share panel, `shareCard`, `ShareTarget.image` / `where`. Mobile tsc 0, vitest 1203 on the published tree.
+- 1.1.3 (27): app.json at version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `ab4d16fe-41d1-4078-bb81-3db20d1f6218`, iOS update `01a23c73-1538-7eb8-a3e8-6cf910f7d3de`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `bb13724b-175e-435d-82a0-9be4d338539f`, iOS update `01a23c73-9d23-75fa-9c2f-8a1babdccf79`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me — the panel, and a two-part share cut played on a phone. Undo: `eas update:rollback --channel production`. The tree was `git reset --hard` after.
+**Risks**: 1.1.4 (29) predates phase633 and phase637; once released it needs its own update. Still unreleased in the store app: phase631's review copy.
+
 ## 2026-12-03 15:40 UTC — phase637: an agent's share panel; a shared page credits an agent in one line unless their account carries the card; share cuts made in two parts
 
 **Objective**: Owner, on `/demos/agent-share-sheet-v1`: the panel and "Send link / Download video" approved; asked what paying buys when a free link already shows the card; chose my third way 「走丙」 (free: named only; paid: the whole card), then, while it was being built: 「视频结尾 是之前说得好的不变 免费只有percho 付费有agent card」 — so the one-line credit is the shared PAGE's only.
