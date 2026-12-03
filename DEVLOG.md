@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:30 UTC — phase627: a requester is emailed when their community has a film
+
+**Objective**: Owner, on phase625's open end (a signed-in requester is never told): 「做好发app notification怎么样？完了一起ota」. The app has no push — no `expo-notifications`, no token store — and push needs a new store build, not an OTA. Offered email now and push in the next build; he chose 「邮件吧 with link to new community」.
+**Actions**:
+- `supabase/migrations/20261203190000_community_requests_notified_at.sql` — `community_requests.notified_at`; types edited by hand.
+- `apps/web/lib/requests/ready-email.ts` — subject "<Name> is now on Percho", one line and the share link `/watch/c/<slug>` (opens the app where installed, plays the film where not); `maskEmail` for logs. 4 tests.
+- `scripts/admin/notify-community-requests.ts` (`pnpm requests:notify`, `--once`, `--dry`) — requests with a `community_id`, a `user_id` and no `notified_at`; "live" is the app's own `/api/mobile/map/places`; the address from `auth.admin.getUserById`; sent through Resend with the Mac's `RESEND_API_KEY` / `RESEND_FROM_EMAIL` (the pair the host alerts use). `notified_at` is claimed before the send by an update that only takes an empty row, and cleared if the send fails. 20 emails a pass at most.
+- `scripts/admin/com.percho.request-notify.plist` — a never-ending job that runs `--once` as its own process every ten minutes, the `run-share-cuts.ts` pattern (launchd on this Mac does not fire `StartInterval`).
+**Decisions**: A Mac job, not pg_cron: what counts as "has a film" is TypeScript (`fetchCommunityListCards`, two sources) and a SQL copy would drift; asking the app's public list means the link in the email always opens. Not a Vercel cron: there is none in this project and it would need a new secret. Only a request that names a community is written to — words alone or a pin name none. City requests are not covered (not asked). No in-app notice (he chose email only).
+**Risks**: a community with no coordinates is not in `/map/places` and would never trigger. The email has not been received by anyone yet — no request with an account and a community exists to test on. If the Mac is off, emails wait; nothing is lost.
+**Next steps**: db push, install the plist, `--dry` on production; then the OTA of phase625's six app files on both runtimes (he said together); then require the token in `/api/mobile/community-request`. Push notifications belong to the next store build.
+
 ## 2026-12-03 09:00 UTC — phase626.1: the thirty-third production OTA — the Re-cut bar's spacing and stages, Photos follow the picked film
 
 **Objective**: Owner, told what was waiting in the app: 「ota」.

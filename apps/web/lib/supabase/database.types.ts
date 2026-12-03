@@ -1335,6 +1335,7 @@ export type Database = {
           install_id: string
           lat: number | null
           lng: number | null
+          notified_at: string | null
           pin_near: string | null
           place_kind: string | null
           place_name: string | null
@@ -1348,6 +1349,7 @@ export type Database = {
           install_id: string
           lat?: number | null
           lng?: number | null
+          notified_at?: string | null
           pin_near?: string | null
           place_kind?: string | null
           place_name?: string | null
@@ -1361,6 +1363,7 @@ export type Database = {
           install_id?: string
           lat?: number | null
           lng?: number | null
+          notified_at?: string | null
           pin_near?: string | null
           place_kind?: string | null
           place_name?: string | null
