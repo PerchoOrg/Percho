@@ -157,3 +157,14 @@ def test_a_line_atempo_refuses_to_re_render_is_still_placed_safely():
 
 def test_empty_is_empty():
     assert plan_narration_starts([], 30.0, pretend_speed_up) == ([], 0, 0, 0)
+
+
+def test_a_voiced_line_is_kept_under_its_voice_and_words_alone():
+    """phase594: the same words in the same voice are one file, in any film."""
+    from narration_timing import narration_line_path
+
+    a = narration_line_path("Kore", "Five schools, one city district.")
+    assert a == narration_line_path("Kore", "  Five schools,  one city district. ")
+    assert a != narration_line_path("Puck", "Five schools, one city district.")
+    assert a != narration_line_path("Kore", "Six schools, one city district.")
+    assert a.startswith("narration/Kore/") and a.endswith(".wav")
