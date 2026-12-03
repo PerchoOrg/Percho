@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:18 UTC — phase586.1: the first OTA to 1.1.3 (27) — it had been live with none
+
+**Objective**: Owner, to "do the usage events go into 1.1.3 (27)?": 「ota 打进27！」.
+**Actions**: Checked first. `eas-cli update:list --branch production`: phase586's events already went to store 1.1.2 (25) in another session's twenty-fourth OTA (group `0342d5f1`), and they arrive — 7 `app_open`, 13 `film_watch`, from one install so far. App Store Connect: **1.1.3 is READY_FOR_DISTRIBUTION** — released — and its runtime `d4a72525…` had never been sent an update, so anyone installing or updating today ran build 27's own bundle (main `57e56027`, 2026-12-02 14:32 UTC): none of the eleventh-to-twenty-fifth OTAs' work, no usage events. Published from a detached checkout of `708311e8` (the twenty-fifth OTA's commit — exactly what 1.1.2 users have), `app.json` as committed; `expo-updates fingerprint:generate` read `d4a725257a2b…`, build 27's runtime. Group `b8bfc1ad-25b3-4694-80ad-7794e6598e4b`, iOS update `01a2397a-eb45-71a1-a798-31e0d9064fc9`.
+**Decisions**: From `708311e8`, not main: main also holds phase595 (card label, place line opens the map), which has not had his word. An update, not a build 28: a new build would mean a new review, and the update was owed to this runtime whatever the answer.
+**Resolution**: Published; a 1.1.3 phone has it from its second cold start. Not seen on a device. Undo: `eas update:rollback --channel production` (choose the `d4a72525` runtime).
+**Risks / learnings**: A fresh install's FIRST session still runs build 27's bundle — no usage events, and the app as it was at phase545. Only a new store build closes that. **There are two live runtimes now: every production OTA has to be published twice** — once from a checkout with `version` 1.1.2 / `buildNumber` 25 / no `enableBackgroundPlayback` line (runtime `e762540b…`), once with `app.json` as committed (runtime `d4a72525…`).
+**Next steps**: his word on a build 28 that carries everything in its own bundle; phase595 to both runtimes when he asks for it.
+
+
 ## 2026-12-03 01:25 UTC — phase594: a voiced narration line is kept and read back; a re-cut no longer re-voices a film
 
 **Objective**: Owner, on learning that re-assembling the eight city films had re-voiced them: 「为啥重新合成需要配音？顺序都不变 只是ui上的变化」, then 「修！ decouple this make all building blocks separate so they don't depend on each other」.
