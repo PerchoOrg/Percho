@@ -39,6 +39,13 @@ rotation, not on the way in.
 **Verified**: mobile `tsc --noEmit` clean, biome clean on the file. Not seen on a device — reaches his phone via Metro from the reference worktree; no OTA sent.
 **Next steps**: he checks on the phone; an OTA only on his word.
 
+## 2026-12-03 17:50 UTC — phase642: the other 26 unreviewed films re-cut with the model's subject boxes, on the owner's word
+
+**Objective**: Owner: 「现在跑剩下的」 — groups A and B of the phase640 list, less IveyBrooke and Palisades.
+**Actions**: The same one-off script as phase640 over 26 films (A 17, B 9; C — Millcroft, Waterside, Overlook, Waterhaven, Hillbrooke, Suwanee Green — left out): every unruled proposal in each film's cuts approved under the owner's agent id, reason "Owner in chat 2026-12-03 (「现在跑剩下的」) …", then `recutFilm`. His earlier rulings untouched. Hillshire: `nothing_to_do` (cut with these boxes in phase608.2). Grand Cascades: `busy` (see below), re-cut again at 17:40. 57 assemblies since 17:00 UTC, all `ready`, none failed. `pendingFilmChanges` over the 28 films afterwards: nothing open but Palisades' 5 new pool photos (proposals, not approved).
+**Issues**: (1) Clips are shared across films ([[shared-photo-clips-drift]]): a photo re-rendered for its approved box makes the worker re-assemble EVERY film showing it — Sugarloaf CC, Bellmoore Park, Ward's Crossing, Medlock Bridge, Wild Timber, St Marlo, Aberdeen, Arbors, Edinburgh, Towne Village, White Columns, Windermere, Millcroft, Waterhaven, Grand Cascades were re-cut though not named. All kept their sound; no shot removed. I should have said so before running. (2) Martin's Landing, Harlow and Westside Commons re-voiced: his earlier Deletes took shots out, so the cut is shorter (free TTS; stored lines reused).
+**Next steps**: his look at the films; group C and older films still carry unapproved proposals.
+
 ## 2026-12-03 16:35 UTC — phase641: Palisades at Sawnee Village re-filmed with its own pool — the FMLS step on request, and why its automatic pick was wrong
 
 **Objective**: Owner, on the phase640 re-cut: 「pali这个没有社区的照片吗」, then 「做」.
