@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:10 UTC — phase648.1: the centre mark at 26% — 18% vanished on busy frames
+
+**Objective**: check phase648 on the cuts the job actually made, not on my own overlay.
+**Issue**: on the first remade bodies the centre "Percho" could not be found on foliage, stonework or a playground — it read only on flat surfaces (a roof, a court). 18% had been chosen from three frames that happened to be flat in the middle. A mark that is not seen does not answer 「很容易被截掉」.
+**Actions**: white 18% → 26%, shadow 11% → 18% (`markHtml`); `CUT_VERSION` 9, `BODY_VERSION` 3. Tried on the frames where 18% vanished (a pool house, a nature centre, a night field, River Walk's river): legible on each, still under drawing 4's 30%. `/demos/share-watermark-v1` shows these four.
+**Learnings**: a stale `making-NdUb8h` folder (07:29 UTC-8, an interrupted cut) sits in `~/Library/Caches/percho-share-cuts/` and its `mark.html` is the old design — do not read it as the job's current output. Left in place.
+**Consequence**: the ~25 bodies already remade as `-b2-` are orphans beside the `-b1-` ones; the fill starts over.
+
 ## 2026-12-03 19:55 UTC — phase648: the share cut's mark is also large and faint across the middle
 
 **Objective**: Owner, on phase647's four drawings: 「倾向大的 但是不要过于影响画面」.
