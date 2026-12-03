@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho for Builders: Waterside</title>
+<style>
+@page{size:1024px 1536px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#d9d6cf;font-family:"Avenir Next","Avenir","Helvetica Neue",Helvetica,Arial,sans-serif}
+.poster{position:relative;width:1024px;height:1536px;margin:0 auto;overflow:hidden;background:#0E4534;color:#fff}
+.poster>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.brand{position:absolute;left:88px;top:74px;display:flex;align-items:center;gap:26px}
+.brand svg{width:100px;height:92px}
+.brand i{width:2px;height:84px;background:rgba(255,255,255,.55)}
+.brand b{font-weight:600;font-size:66px;letter-spacing:-1px}
+.brand span{font-weight:500;font-size:30px;opacity:.8;margin-left:-6px;padding-top:22px}
+h1{position:absolute;left:86px;top:236px;font-weight:700;font-size:88px;line-height:1.1;letter-spacing:-2.5px}
+h1 em{font-style:normal;color:#9BE8A8}
+.sub{position:absolute;left:88px;top:452px;font-weight:500;font-size:34px;color:#DDE9E2}
+.rule{position:absolute;left:88px;top:520px;width:118px;height:7px;border-radius:4px;background:#9BE8A8}
+ul{position:absolute;left:88px;top:574px;width:480px;list-style:none}
+li{display:flex;gap:30px;align-items:flex-start;margin-bottom:24px}
+li svg{flex:none;width:66px;height:66px;margin-top:2px}
+li b{display:block;font-weight:600;font-size:32px;line-height:1.2;letter-spacing:-.4px}
+li span{display:block;font-weight:400;font-size:20px;line-height:1.3;color:#C9DCD2;margin-top:6px}
+.phone{position:absolute;left:612px;top:524px;width:376px;height:700px;border-radius:64px;background:#d8d3c8;padding:9px;transform:rotate(4.5deg);box-shadow:-24px 34px 60px rgba(0,0,0,.42),inset 0 0 0 2px #f4f1ea}
+.screen{position:relative;width:100%;height:100%;border-radius:56px;background:#0E4534;overflow:hidden}
+.island{position:absolute;left:50%;top:14px;width:104px;height:30px;margin-left:-52px;border-radius:16px;background:#111;z-index:3}
+.time{position:absolute;left:38px;top:19px;font-weight:600;font-size:16px;z-index:3}
+.card{position:absolute;left:14px;right:14px;top:60px;bottom:96px;border-radius:26px;background:#F7F5F0;color:#1f1f1f;overflow:hidden}
+.place{padding:18px 18px 0;font-size:13.5px;font-weight:600;white-space:nowrap}
+.place span{font-weight:400;color:#66625b}
+.figs{display:flex;padding:10px 6px 12px}
+.figs div{flex:1;text-align:center;border-left:1px solid #d9d5cc}
+.figs div:first-child{border-left:0}
+.figs b{display:block;font-weight:700;font-size:23px;letter-spacing:-.5px}
+.figs small{display:block;font-size:10.5px;white-space:nowrap;color:#66625b;margin-top:2px}
+.film{position:absolute;left:0;right:0;top:112px;bottom:0;border-radius:22px;overflow:hidden;background:#333}
+.film img{width:100%;height:100%;object-fit:cover}
+.film .shade{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.film .name{position:absolute;left:20px;bottom:36px;color:#fff}
+.film .name small{display:block;font-size:11px;letter-spacing:1.6px;font-weight:600;opacity:.9}
+.film .name b{display:block;font-size:29px;font-weight:600;margin-top:3px}
+.film .bar{position:absolute;left:20px;right:20px;bottom:18px;height:3px;display:flex;gap:4px}
+.film .bar i{flex:1;background:rgba(255,255,255,.4);border-radius:2px}
+.film .bar i:first-child{background:#9BE8A8}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:96px;background:#F7F5F0;display:flex;align-items:center;padding:0 10px 12px}
+.tabs div{flex:1;text-align:center;font-size:12.5px;color:#77736c}
+.tabs div:first-child{color:#0E4534;font-weight:600}
+.tabs svg{display:block;width:26px;height:26px;margin:0 auto 5px}
+.foot{position:absolute;left:0;right:0;bottom:0;height:300px;color:#1f1f1f}
+.watch{position:absolute;left:92px;bottom:40px}
+.watch b{display:block;font-weight:700;font-size:40px;letter-spacing:-1px;color:#0E4534}
+.watch span{display:block;font-weight:500;font-size:22px;color:#55524d;margin-top:6px}
+.watch small{display:block;font-size:17px;color:#77736c;margin-top:14px}
+.divider{position:absolute;left:590px;bottom:50px;width:2px;height:150px;background:#d9d5cc}
+.qr{position:absolute;left:672px;bottom:40px;width:204px;height:204px}
+</style>
+</head>
+<body>
+<div class="poster">
+  <svg class="bg" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M700 0 C760 120 900 150 1024 250 L1024 0 Z" fill="#1F5A45"/>
+    <path d="M1024 250 C900 330 860 480 1024 640 Z" fill="#17523E"/>
+    <path d="M0 1210 C180 1180 330 1230 520 1262 C700 1290 860 1180 1024 1090 L1024 1536 L0 1536 Z" fill="#17523E"/>
+    <path d="M0 1332 C200 1302 420 1292 560 1262 C700 1232 900 1190 1024 1150 L1024 1536 L0 1536 Z" fill="#fff"/>
+  </svg>
+
+  <div class="brand">
+    <svg viewBox="130 150 780 720" aria-hidden="true"><polyline points="150,830 512,550 874,830" fill="none" stroke="#fff" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(534 536) scale(1.3)"><path d="M222 -206 L156 -232 C140 -268 98 -288 58 -280 C6 -270 -52 -232 -104 -168 L-286 -44 L-262 -8 L-96 -66 C-60 -18 4 0 62 -10 C128 -22 170 -82 170 -150 C170 -168 164 -182 156 -188 Z" fill="#F0A94B"/><circle cx="108" cy="-226" r="13" fill="#083F33"/></g></svg>
+    <i></i><b>Percho</b><span>for Builders</span>
+  </div>
+
+  <h1>Buyers Choose the<br>Neighborhood <em>First.</em></h1>
+  <p class="sub">Waterside's film is already made.</p>
+  <div class="rule"></div>
+
+  <ul>
+    <li><svg viewBox="0 0 72 72" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="24" r="12"/><path d="M12 62c2-14 12-21 24-21s22 7 24 21z"/></svg>
+      <div><b>Agents Post<br>Your Community</b><span>A finished film any agent can share under their own name.</span></div></li>
+    <li><svg viewBox="0 0 72 72" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34 36 12l26 22v28H10z"/><path d="M29 62V46h14v16"/></svg>
+      <div><b>Your Sales Center<br>on Every Video</b><span>Name, phone and address on the last page.</span></div></li>
+    <li><svg viewBox="0 0 72 72" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="36" r="27"/><path d="M29 24v24l20-12z"/></svg>
+      <div><b>Your Footage<br>in the Cut</b><span>Model home, amenities, each new phase.</span></div></li>
+    <li><svg viewBox="0 0 72 72" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 60V12M12 60h50"/><path d="M24 50V36M38 50V24M52 50V30"/></svg>
+      <div><b>Numbers<br>Every Month</b><span>Views, shares and scans for each community.</span></div></li>
+  </ul>
+
+  <div class="phone"><div class="screen">
+    <div class="island"></div><div class="time">9:41</div>
+    <div class="card">
+      <p class="place">Peachtree Corners, GA <span>· Gwinnett County</span></p>
+      <div class="figs">
+        <div><b>$410K</b><small>new homes from</small></div>
+        <div><b>A+</b><small>school grade</small></div>
+        <div><b>14 min</b><small>to I-285</small></div>
+      </div>
+      <div class="film">
+        <img src="/demos/providence-v1/poster-waterside.jpg" alt="Waterside's clubhouse, pool and courts from the air">
+        <div class="shade"></div>
+        <div class="name"><small>COMMUNITY</small><b>Waterside</b></div>
+        <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div><svg viewBox="0 0 26 26" fill="none" stroke="#0E4534" stroke-width="2" stroke-linejoin="round"><circle cx="13" cy="13" r="10"/><path d="M11 9v8l7-4z"/></svg>Feed</div>
+      <div><svg viewBox="0 0 26 26" fill="none" stroke="#77736c" stroke-width="2" stroke-linecap="round"><circle cx="11.5" cy="11.5" r="7.5"/><path d="M17 17l6 6"/></svg>Search</div>
+      <div><svg viewBox="0 0 26 26" fill="none" stroke="#77736c" stroke-width="2" stroke-linejoin="round"><path d="M13 22S3 16 3 9.500a5 5 0 0 1 10-1 5 5 0 0 1 10 1C23 16 13 22 13 22z"/></svg>Saved</div>
+      <div><svg viewBox="0 0 26 26" fill="none" stroke="#77736c" stroke-width="2" stroke-linecap="round"><path d="M3 8h20M3 18h20"/><circle cx="9" cy="8" r="2.6" fill="#F7F5F0"/><circle cx="17" cy="18" r="2.6" fill="#F7F5F0"/></svg>You</div>
+    </div>
+  </div></div>
+
+  <div class="foot">
+    <div class="watch"><b>Watch Waterside</b><span>Scan with a phone camera.<br>About a minute, with sound.</span><small>Percho, Inc. · percho.co · hello@percho.co</small></div>
+    <div class="divider"></div>
+    <img class="qr" src="/demos/providence-v1/qr-waterside.svg" alt="QR code for Waterside's film on percho.co">
+  </div>
+</div>
+</body>
+</html>
