@@ -34,10 +34,13 @@ import {
   type TourAssemblyRow,
   type TourPoiRow,
   type TourRunRow,
+  type TourState,
   foldTourActivity,
   newerTimestamp,
   sortByLastActivity,
+  tourState,
 } from '@/lib/communities/tour-index';
+import { filmThumb, loadFilmWatches } from '@/lib/communities/tour-watches';
 import { createServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import CommunityNearbyTable, { type CommunityNearbyRow } from './CommunityNearbyTable';
@@ -76,7 +79,7 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<Map<string, T
       .limit(ACTIVITY_LIMIT),
     supabase
       .from('tour_assemblies')
-      .select('community_id, status, updated_at')
+      .select('community_id, status, updated_at, error, cf_stream_uid')
       .order('updated_at', { ascending: false })
       .limit(ACTIVITY_LIMIT),
   ])) as [
@@ -106,22 +109,20 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<Map<string, T
 }
 
 /**
- * `q` searches the whole table; without it the page shows the 500 most
- * recently updated.
+ * The communities that match `q`, across the whole table (22,734 of them).
+ * With no search the page lists only the places the pipeline has touched
+ * (phase610) — see `loadCommunities`.
  */
 async function loadCommunityWindow(
   supabase: SupabaseClient,
-  q?: string,
+  q: string,
 ): Promise<{ rows: DbRow[]; total: number }> {
-  let select = supabase
+  const { data, count, error } = (await supabase
     .from('communities')
-    // `estimated`, not `exact`: the exact count of 22,734 communities took
-    // 2.8 s by itself and, some loads, ran into the statement timeout — the
-    // whole tab answered 500 (2026-12-03). The figure is only the "N of M"
-    // line; under 1000 matches, as in a search, PostgREST still counts exactly.
-    .select('id, name, city, state, updated_at', { count: 'estimated' });
-  if (q) select = select.or(communitySearchFilter(q));
-  const { data, count, error } = (await select
+    // `estimated`, not `exact`: an exact count of the table took 2.8 s by
+    // itself (2026-12-03). Under 1000 matches PostgREST still counts exactly.
+    .select('id, name, city, state, updated_at', { count: 'estimated' })
+    .or(communitySearchFilter(q))
     .order('updated_at', { ascending: false })
     .limit(500)) as {
     data: DbRow[] | null;
@@ -135,37 +136,55 @@ async function loadCommunityWindow(
   return { rows, total: count ?? rows.length };
 }
 
-async function loadCommunities(
-  q?: string,
-): Promise<{ rows: CommunityNearbyRow[]; total: number; withTour: number; withFilm: number }> {
+async function loadCommunities(q?: string): Promise<{
+  rows: CommunityNearbyRow[];
+  matches: number;
+  states: Record<TourState, number>;
+}> {
   const supabase = createServiceClient();
-  const [{ rows: windowRows, total }, activity] = await Promise.all([
-    loadCommunityWindow(supabase, q),
+  const [activity, watches] = await Promise.all([
     loadTourActivity(supabase),
+    loadFilmWatches(supabase),
   ]);
 
-  // A community last edited weeks ago can still have been rendering an hour
-  // ago, which drops it out of a window ordered by `communities.updated_at`.
-  // Pull those back in — but only while browsing: during a search the window IS
-  // the answer, and adding non-matching rows to it would be a wrong one.
-  const rows = [...windowRows];
-  if (!q) {
-    const have = new Set(rows.map((r) => r.id));
-    const missing = [...activity.keys()].filter((id) => !have.has(id));
-    if (missing.length > 0) {
+  // Browsing: the places the pipeline has touched, and nothing else. The list
+  // used to open on the 500 most recently edited of 22,734 communities, nearly
+  // all of them rows with nothing in them (owner's review, 2026-12-02). The
+  // rest are a search away.
+  let rows: DbRow[];
+  let matches: number;
+  if (q) {
+    const found = await loadCommunityWindow(supabase, q);
+    rows = found.rows;
+    matches = found.total;
+  } else {
+    const ids = [...activity.keys()];
+    rows = [];
+    for (let i = 0; i < ids.length; i += 200) {
       const { data, error } = (await supabase
         .from('communities')
         .select('id, name, city, state, updated_at')
-        .in('id', missing)) as {
+        .in('id', ids.slice(i, i + 200))) as {
         data: DbRow[] | null;
         error: { message: string } | null;
       };
-      if (error) throw new Error(`tour community backfill failed: ${error.message}`);
+      if (error) throw new Error(`community index query failed: ${error.message}`);
       rows.push(...(data ?? []));
     }
+    matches = rows.length;
   }
 
   const now = Date.now();
+  const states: Record<TourState, number> = {
+    live: 0,
+    withdrawn: 0,
+    failed: 0,
+    stuck: 0,
+    working: 0,
+    none: 0,
+  };
+  for (const a of activity.values()) states[tourState(a, now)] += 1;
+
   const mapped: CommunityNearbyRow[] = rows.map((r) => {
     const a = activity.get(r.id);
     // With no tour rows yet, an edit to the community record is the activity.
@@ -185,15 +204,13 @@ async function loadCommunities(
       // Rendered server-side: `formatAge` reads the clock, and a client render
       // of the same row would disagree with the HTML it is hydrating.
       lastActivityLabel: formatAge(lastActivityAt, now),
+      film: tourState(a, now),
+      thumb: a?.lastCut?.outcome === 'live' ? filmThumb(a.lastCut.uid) : null,
+      watches: watches.get(r.id) ?? 0,
     };
   });
 
-  return {
-    rows: sortByLastActivity(mapped),
-    total,
-    withTour: mapped.filter((r) => r.runCount > 0).length,
-    withFilm: mapped.filter((r) => r.videosReady > 0).length,
-  };
+  return { rows: sortByLastActivity(mapped), matches, states };
 }
 
 export default async function CommunityNearbyIndex({
@@ -203,14 +220,31 @@ export default async function CommunityNearbyIndex({
 }) {
   const { q } = await searchParams;
   const query = q?.trim() || undefined;
-  const { rows, total, withTour, withFilm } = await loadCommunities(query);
+  const { rows, matches, states } = await loadCommunities(query);
+  const tiles: [string, number, string][] = [
+    ['Live', states.live, 'a film buyers can watch'],
+    ['In progress', states.working, 'a run is moving'],
+    ['Stuck', states.stuck, 'a run has not moved for a day'],
+    ['Failed', states.failed, 'the last cut did not render'],
+    ['Withdrawn', states.withdrawn, 'taken down, waiting for footage'],
+  ];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {tiles.map(([label, value, sub]) => (
+          <div key={label} className="rounded-2xl border border-line bg-surface p-4">
+            <div className="text-ink2 text-xs">{label}</div>
+            <div className="mt-1 font-semibold text-3xl tabular-nums leading-tight tracking-tight">
+              {value}
+            </div>
+            <div className="mt-0.5 text-muted text-xs">{sub}</div>
+          </div>
+        ))}
+      </div>
       <p className="text-xs text-ink2">
         {query
-          ? `${total.toLocaleString()} match${total === 1 ? '' : 'es'} for “${query}” across every community.`
-          : `Most recently touched first — ${rows.length} of ${total.toLocaleString()}. Search to reach the rest.`}
-        {` · ${withTour} with a tour run, ${withFilm} with a finished film.`}
+          ? `${matches.toLocaleString()} match${matches === 1 ? '' : 'es'} for “${query}” across every community.`
+          : `The ${rows.length} communities the film pipeline has touched, most recent first. Search reaches the other 22,000.`}
       </p>
       <CommunityNearbyTable rows={rows} />
     </div>

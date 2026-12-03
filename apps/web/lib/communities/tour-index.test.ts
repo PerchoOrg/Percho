@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldTourActivity, sortByLastActivity } from './tour-index';
+import { STUCK_AFTER_MS, foldTourActivity, sortByLastActivity, tourState } from './tour-index';
 
 const C = '11111111-1111-1111-1111-111111111111';
 const D = '22222222-2222-2222-2222-222222222222';
@@ -98,5 +98,88 @@ describe('sortByLastActivity', () => {
     ];
     sortByLastActivity(rows);
     expect(rows[0]?.lastActivityAt).toBe('2026-08-19T06:00:00+00:00');
+  });
+});
+
+describe('tourState', () => {
+  const NOW = Date.parse('2026-12-03T12:00:00.000Z');
+  const ago = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
+  const state = (
+    runs: { status: string; updated_at: string }[],
+    assemblies: {
+      status: string;
+      updated_at: string;
+      error?: string | null;
+      cf_stream_uid?: string;
+    }[],
+  ) =>
+    tourState(
+      foldTourActivity({
+        runs: runs.map((r) => ({ community_id: 'c', ...r })),
+        assemblies: assemblies.map((a) => ({ community_id: 'c', ...a })),
+        pois: [],
+      }).get('c'),
+      NOW,
+    );
+
+  it('is none for a place the pipeline never touched', () => {
+    expect(tourState(undefined, NOW)).toBe('none');
+  });
+
+  it('is live when the newest cut is a finished film', () => {
+    expect(
+      state(
+        [{ status: 'assembled', updated_at: ago(5) }],
+        [
+          { status: 'failed', updated_at: ago(30), error: 'ffmpeg' },
+          { status: 'ready', updated_at: ago(5), cf_stream_uid: 'abc' },
+        ],
+      ),
+    ).toBe('live');
+  });
+
+  it('is withdrawn when the owner took the newest film down, and that is not a failure', () => {
+    const m = foldTourActivity({
+      runs: [],
+      assemblies: [
+        { community_id: 'c', status: 'ready', updated_at: ago(90) },
+        {
+          community_id: 'c',
+          status: 'failed',
+          updated_at: ago(20),
+          error: 'withdrawn 2026-12-02 by the owner (phase530)',
+        },
+      ],
+      pois: [],
+    });
+    expect(tourState(m.get('c'), NOW)).toBe('withdrawn');
+    expect(m.get('c')?.videosFailed).toBe(0);
+  });
+
+  it('is failed when the newest cut failed to render', () => {
+    expect(
+      state(
+        [{ status: 'assembled', updated_at: ago(3) }],
+        [{ status: 'failed', updated_at: ago(2), error: 'ffmpeg' }],
+      ),
+    ).toBe('failed');
+  });
+
+  it('is working while a run moves and stuck once it has sat a day', () => {
+    expect(state([{ status: 'tagging', updated_at: ago(2) }], [])).toBe('working');
+    expect(
+      state([{ status: 'tagging', updated_at: ago(STUCK_AFTER_MS / 3_600_000 + 1) }], []),
+    ).toBe('stuck');
+  });
+
+  it('keeps the film id of the newest cut', () => {
+    const m = foldTourActivity({
+      runs: [],
+      assemblies: [
+        { community_id: 'c', status: 'ready', updated_at: ago(1), cf_stream_uid: 'abc' },
+      ],
+      pois: [],
+    });
+    expect(m.get('c')?.lastCut).toEqual({ outcome: 'live', at: ago(1), uid: 'abc' });
   });
 });

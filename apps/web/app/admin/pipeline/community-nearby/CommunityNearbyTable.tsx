@@ -1,6 +1,7 @@
 'use client';
 
 import { type AdminColumn, AdminTable } from '@/app/admin/_components/AdminTable';
+import type { TourState } from '@/lib/communities/tour-index';
 import Link from 'next/link';
 
 export type CommunityNearbyRow = {
@@ -18,6 +19,22 @@ export type CommunityNearbyRow = {
   lastActivityAt: string | null;
   /** Formatted on the server — see the note at the call site. */
   lastActivityLabel: string;
+  /** Where the place stands, in a word (`tourState`). */
+  film: TourState;
+  /** A frame of its newest film; null when it has none. */
+  thumb: string | null;
+  /** Film watches in the app over the last 30 days. */
+  watches: number;
+};
+
+/** The state column: what to call it, how to colour it, where it sorts. */
+const STATES: Record<TourState, { label: string; tone: string; rank: number }> = {
+  stuck: { label: 'Stuck', tone: 'bg-red-50 text-red-700 border-red-200', rank: 0 },
+  failed: { label: 'Failed', tone: 'bg-red-50 text-red-700 border-red-200', rank: 1 },
+  working: { label: 'In progress', tone: 'bg-blue-50 text-blue-700 border-blue-200', rank: 2 },
+  live: { label: 'Live', tone: 'bg-emerald-50 text-emerald-700 border-emerald-200', rank: 3 },
+  withdrawn: { label: 'Withdrawn', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 4 },
+  none: { label: '—', tone: 'border-transparent text-ink2', rank: 5 },
 };
 
 /**
@@ -48,7 +65,22 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
     key: 'name',
     header: nameHeader,
     sortValue: (r) => r.name,
-    render: (r) => <span className="font-medium">{r.name}</span>,
+    render: (r) => (
+      <span className="flex items-center gap-2.5">
+        {r.thumb ? (
+          // A Stream thumbnail, sized by its own URL — nothing for next/image to do.
+          <img
+            src={r.thumb}
+            alt=""
+            loading="lazy"
+            className="h-10 w-[72px] shrink-0 rounded-md bg-bg object-cover"
+          />
+        ) : (
+          <span className="h-10 w-[72px] shrink-0 rounded-md border border-line border-dashed" />
+        )}
+        <span className="font-medium">{r.name}</span>
+      </span>
+    ),
   },
   {
     key: 'location',
@@ -59,19 +91,22 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
     ),
   },
   {
-    // Sorted by how far through the pipeline the run got, not alphabetically:
-    // "assembled" before "failed" before "generating" tells you nothing.
-    // Never-run rows sort last, which is where 8.6k of them belong.
-    key: 'stage',
-    header: 'Stage',
-    sortValue: (r) => (r.stage ? (STAGES[r.stage]?.rank ?? 0) : -1),
+    // What a person wants first: is there a film, and if not, why not. The
+    // pipeline's own stage name follows only where it says something more —
+    // which step a run is in, or stopped in.
+    key: 'state',
+    header: 'Film',
+    sortValue: (r) => STATES[r.film].rank,
     render: (r) => {
-      if (!r.stage) return <span className="text-ink2">—</span>;
-      const s = STAGES[r.stage];
+      const s = STATES[r.film];
+      const step = r.stage ? (STAGES[r.stage]?.label ?? r.stage) : null;
       return (
-        <span className={s?.tone ?? 'text-ink2'}>
-          {s?.label ?? r.stage}
-          {r.runCount > 1 && <span className="text-ink2"> · {r.runCount} runs</span>}
+        <span className="flex items-center gap-2">
+          <span className={`rounded-full border px-2 py-0.5 text-[11px] ${s.tone}`}>{s.label}</span>
+          {(r.film === 'working' || r.film === 'stuck') && step && (
+            <span className="text-ink2 text-xs">at {step}</span>
+          )}
+          {r.runCount > 1 && <span className="text-ink2 text-xs">{r.runCount} runs</span>}
         </span>
       );
     },
@@ -96,7 +131,7 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
     // for. This used to count `generated_videos` (the bucket-video pipeline),
     // which is why every row read 0/0.
     key: 'videos',
-    header: 'Videos',
+    header: 'Cuts',
     align: 'right',
     sortValue: (r) => r.videosReady * 1000 + r.videosFailed,
     render: (r) =>
@@ -108,6 +143,14 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
           {r.videosFailed > 0 && <span className="text-red-500"> +{r.videosFailed} failed</span>}
         </>
       ),
+  },
+  {
+    key: 'watches',
+    header: 'Watches, 30 d',
+    align: 'right',
+    sortValue: (r) => r.watches,
+    render: (r) =>
+      r.watches === 0 ? <span className="text-ink2">—</span> : <span>{r.watches}</span>,
   },
   {
     // The page hands rows down newest-touched-first, where "touched" means the
@@ -151,7 +194,7 @@ export default function CommunityNearbyTable({
         searchable={(r) => `${r.name} ${r.state ?? ''}`}
         emptyMessage="No cities yet."
         searchPlaceholder="Search cities…"
-        minWidth={860}
+        minWidth={980}
       />
     );
   }
@@ -166,7 +209,7 @@ export default function CommunityNearbyTable({
       serverSearchParam="q"
       emptyMessage="No communities found."
       searchPlaceholder="Search all communities…"
-      minWidth={860}
+      minWidth={980}
     />
   );
 }
