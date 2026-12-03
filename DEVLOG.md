@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:10 UTC — phase646.4: thirty-ninth production OTA — "Upload yours" on every community and city Explore page, both live runtimes
+
+**Objective**: Owner: 「ota 触发」 (the OTA, and Vercel, which had not built main since `8b2a8a07` — it caught up on its own with `6e5a2a27` before I needed to trigger anything; my API trigger was refused by the auto-mode classifier).
+**Actions**: `eas-cli update:list` first — both runtimes last took phase651 (the thirty-eighth). Published from main `d09007ee` in ws6 with the same hold-backs as the thirty-eighth, less phase646's two pages: phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075`. Against the thirty-eighth's tree the only change is the `AddMaterialSection` placement on `app/city/[slug].tsx` and `app/community/[slug].tsx`. Mobile tsc 0, vitest 1208 on that tree.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `bbd7ab35-fdf4-4b17-ba28-04fd1da22640`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `385cabef-3046-4c61-81ff-370789a0090c`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy, phase639's alert copy, phase644's review-bar change. ws6 reset and released.
+**Issues**: this Mac got Vercel's automatic "Security Checkpoint" (403, `x-vercel-mitigated: challenge`) on every percho.co path, `/api/mobile/*` included, after my 15-second polling of the demo page; from outside, a first request got 403 + `Retry-After: 3` and the retry 200. No firewall rule or attack mode on the project. Mac-side jobs that call percho.co may fail while it lasts. Don't poll percho.co in tight loops from this host — read `vercel api /v6/deployments` instead.
+
 ## 2026-12-03 21:25 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
 
 **Objective**: The owner's Spotlight of The View at Shiloh Ridge (Kennesaw; `d1ad56ca…`, run `0ceb532b…`) stopped at `explore`: `community:highway` and `community:safety` both failed with `Unexpected token '<', "<?xml vers"... is not valid JSON`.
