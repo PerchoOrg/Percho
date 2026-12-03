@@ -37,6 +37,43 @@ export interface TrackUse {
   at: string;
 }
 
+/** One finished cut of a film, as its assembly row records it. */
+export interface FilmCut {
+  /** The film: its table and the place or home it is of. */
+  film: string;
+  /** The cut within the film — a home has one per surface. Empty otherwise. */
+  cut: string;
+  path: string | null;
+  createdAt: string;
+  at: string;
+}
+
+/**
+ * One use per film per track, from the film's CURRENT cuts.
+ *
+ * Every re-cut leaves another finished row behind, so counting rows counted
+ * re-cuts: "Just Keep Walking" read 20 with fifteen of them one city film cut
+ * fifteen times, a film that had since moved to another track (owner
+ * 2026-12-03). The newest row of each cut is what plays; a home's two
+ * surfaces on the same track are one film.
+ */
+export function currentUses(cuts: readonly FilmCut[]): TrackUse[] {
+  const newest = new Map<string, FilmCut>();
+  for (const c of cuts) {
+    const key = `${c.film} ${c.cut}`;
+    const cur = newest.get(key);
+    if (!cur || c.createdAt > cur.createdAt) newest.set(key, c);
+  }
+  const uses = new Map<string, TrackUse>();
+  for (const c of newest.values()) {
+    if (!c.path) continue;
+    const key = `${c.film} ${c.path}`;
+    const cur = uses.get(key);
+    if (!cur || c.at > cur.at) uses.set(key, { path: c.path, at: c.at });
+  }
+  return [...uses.values()];
+}
+
 /** `08-wholesome.mp3` → "Wholesome", for a track with no title of its own. */
 export function titleFromFile(file: string): string {
   const words = file

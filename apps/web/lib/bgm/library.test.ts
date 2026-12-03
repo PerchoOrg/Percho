@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLibrary, libraryCounts, titleFromFile } from './library';
+import { buildLibrary, currentUses, libraryCounts, titleFromFile } from './library';
 
 const files = [
   { palette: 'acoustic', file: '08-wholesome.mp3' },
@@ -98,5 +98,42 @@ describe('libraryCounts', () => {
 
   it('has no share when nothing was used', () => {
     expect(libraryCounts(buildLibrary(files, state, [])).topFiveShare).toBeNull();
+  });
+});
+
+describe('currentUses', () => {
+  const cut = (film: string, path: string | null, createdAt: string, c = '') => ({
+    film,
+    cut: c,
+    path,
+    createdAt,
+    at: createdAt,
+  });
+
+  it('counts a film cut many times once, on the track it plays now', () => {
+    const uses = currentUses([
+      cut('city a', 'acoustic/old.mp3', '2026-11-01'),
+      cut('city a', 'acoustic/old.mp3', '2026-11-02'),
+      cut('city a', 'acoustic/new.mp3', '2026-11-03'),
+      cut('community b', 'acoustic/old.mp3', '2026-11-01'),
+    ]);
+    expect(uses.map((u) => u.path).sort()).toEqual(['acoustic/new.mp3', 'acoustic/old.mp3']);
+  });
+
+  it("counts a home's two surfaces on one track as one film", () => {
+    const uses = currentUses([
+      cut('home h', 'acoustic/a.mp3', '2026-11-01', 'ios'),
+      cut('home h', 'acoustic/a.mp3', '2026-11-01', 'web'),
+    ]);
+    expect(uses).toHaveLength(1);
+  });
+
+  it('leaves out a film whose newest cut names no track', () => {
+    expect(
+      currentUses([
+        cut('city a', 'acoustic/a.mp3', '2026-11-01'),
+        cut('city a', null, '2026-11-02'),
+      ]),
+    ).toEqual([]);
   });
 });
