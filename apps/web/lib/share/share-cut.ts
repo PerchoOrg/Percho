@@ -29,7 +29,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '4';
+export const CUT_VERSION = '5';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -180,11 +180,11 @@ const initials = (name: string) => {
 };
 
 /**
- * The closing card, one page. Percho's icon and name stay where the mark
- * sat over the film, upper left (owner 2026-12-03: 「Percho logo和名字要么左上
- * 角 要么中间上方」 — they had been in the middle of the page); under them the
- * place, whoever shared it when the cut carries their card, the vision line
- * and how to get the app.
+ * The closing card, one page, in three levels (owner 2026-12-03: 「层次感不够
+ * 文字有点多」): the place, large; whoever shared it, when the cut carries
+ * their card; and one grey panel that is Percho's — the code beside the
+ * vision line and where to get the app. Percho's icon and name stay where
+ * the mark sat over the film, upper left (「要么左上角 要么中间上方」).
  * `qrSvg` is the code as an `<svg>` and `photo` the sharer's picture as a
  * data URI (the job draws and fetches them; this file stays free of both).
  */
@@ -197,14 +197,14 @@ export function endCardHtml(
   const who = details.sharer;
   const face = photo
     ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block">`
-    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${GREEN};color:#fff;font-size:calc(var(--u)*7);font-weight:700">${esc(initials(who?.name ?? ''))}</div>`;
+    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${GREEN};color:#fff;font-size:calc(var(--u)*7.5);font-weight:700">${esc(initials(who?.name ?? ''))}</div>`;
   const sharer = who
-    ? `<div style="margin-top:calc(var(--u)*7);width:100%;box-sizing:border-box;padding:calc(var(--u)*4.5) calc(var(--u)*5);border-radius:calc(var(--u)*5);background:#F3F5F2;display:flex;align-items:center;gap:calc(var(--u)*4.5);text-align:left">
-<div style="flex:none;width:calc(var(--u)*19);height:calc(var(--u)*19);border-radius:50%;overflow:hidden">${face}</div>
+    ? `<div style="margin-top:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
+<div style="flex:none;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;overflow:hidden">${face}</div>
 <div style="min-width:0">
-<div style="font-size:calc(var(--u)*3.7);font-weight:600;color:${INK2}">${esc(who.kicker)}</div>
-<div style="margin-top:calc(var(--u)*.6);font-size:calc(var(--u)*6.4);line-height:1.15;font-weight:700;color:${INK}">${esc(who.name)}</div>
-${who.line ? `<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*4.1);line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}
+<div style="font-size:calc(var(--u)*3.1);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${GREEN}">${esc(who.kicker)}</div>
+<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*6.8);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:${INK}">${esc(who.name)}</div>
+${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*4);line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}
 </div></div>`
     : '';
   return page(
@@ -214,14 +214,16 @@ ${who.line ? `<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*
 <div class="icon" style="width:calc(var(--u)*10);height:calc(var(--u)*10)">${ICON}</div>
 <div style="color:${GREEN};font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em">Percho</div>
 </div>
-<div style="position:absolute;inset:calc(var(--u)*14) calc(var(--crop) + var(--u)*8) 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-<div style="font-size:calc(var(--u)*9);line-height:1.1;font-weight:700;letter-spacing:-.02em;color:${INK}">${esc(details.place)}</div>
-${details.sub ? `<div style="margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*4.8);color:${INK2}">${esc(details.sub)}</div>` : ''}
+<div style="position:absolute;inset:calc(var(--u)*14) calc(var(--crop) + var(--u)*7) calc(var(--u)*10);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+<div style="font-size:calc(var(--u)*${details.place.length > 16 ? 9.5 : 12});line-height:1.05;font-weight:800;letter-spacing:-.03em;color:${INK}">${esc(details.place)}</div>
+${details.sub ? `<div style="margin-top:calc(var(--u)*2);font-size:calc(var(--u)*4.4);color:${INK2}">${esc(details.sub)}</div>` : ''}
 ${sharer}
-<div style="margin-top:calc(var(--u)*${who ? 8 : 11});font-size:calc(var(--u)*5.8);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
-<div class="qr" style="margin-top:calc(var(--u)*7);width:calc(var(--u)*${who ? 30 : 34});height:calc(var(--u)*${who ? 30 : 34})">${qrSvg}</div>
-<div style="margin-top:calc(var(--u)*4);font-size:calc(var(--u)*4.8);font-weight:700;color:${GREEN}">Free on the App Store</div>
-<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*4.2);color:${INK2}">Scan, or search &ldquo;Percho&rdquo;</div>
+<div style="margin-top:calc(var(--u)*${who ? 9 : 13});width:100%;box-sizing:border-box;padding:calc(var(--u)*4.5);border-radius:calc(var(--u)*5);background:#F1F4F0;display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
+<div class="qr" style="flex:none;box-sizing:border-box;width:calc(var(--u)*30);height:calc(var(--u)*30);padding:calc(var(--u)*2.4);border-radius:calc(var(--u)*3);background:#fff">${qrSvg}</div>
+<div style="min-width:0">
+<div style="font-size:calc(var(--u)*5.2);line-height:1.22;font-weight:700;letter-spacing:-.01em;color:${INK}">Feel the neighborhood first, then find your home.</div>
+<div style="margin-top:calc(var(--u)*3);font-size:calc(var(--u)*3.9);font-weight:700;color:${GREEN}">Free on the App Store</div>
+</div></div>
 </div>`,
   );
 }

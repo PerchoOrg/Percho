@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 13:45 UTC — phase630: the share cut's closing page in three levels, fewer words
+
+**Objective**: Owner, on the four closing pages in the Providence pack: 「页面种类没问题 但是每个看上去层次感不够 文字有点多」.
+**Actions**: `apps/web/lib/share/share-cut.ts` `endCardHtml` — the place is the page's largest type (a long name a size down); the sharer loses their grey box and reads as photo + small green capitals ("SHARED BY") + name + one line; Percho's part is one grey panel: the code on a white tile, beside it the vision line and "Free on the App Store". "Scan, or search “Percho”" is gone. `CUT_VERSION` 5 — the job's ten-minute fill asks for every cut again. Pack: sample film and the four stills remade.
+**Verification**: vitest `lib/share` 29/29; four pages (nobody, an agent, a Spotlight with a long place and brokerage, the builder) looked at side by side.
+**Open**: the vision line runs four short lines beside the code.
+
 ## 2026-12-03 13:30 UTC — phase631: reviews wait for approval again
 
 **Objective**: Owner, on being told 1.1.4's review notes would have to say reviews are published unread (guideline 1.2: filter, report, block — the app has Report and staff Hide, no block): 「给评论加审核」. This takes back phase603's "live when written", one day old.
