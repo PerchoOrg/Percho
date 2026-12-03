@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function AdminRootPage() {
-  redirect('/admin/pipeline/tour-jobs');
+  redirect('/admin/dashboard');
 }

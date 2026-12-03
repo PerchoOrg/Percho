@@ -1,74 +1,60 @@
 /**
- * /admin layout — HubTabs chip bar identical to the agent hub, mobile
- * ↔ desktop. Every child route is admin-gated at this layer.
+ * /admin layout — one slim bar of tabs above every page. Every child route is
+ * admin-gated at this layer.
  *
- * sidebar retired in favor of a chip-mode tab bar.
+ * 2026-12-03 (phase603, owner's review of the console): six tabs, and /admin
+ * opens on the Dashboard.
+ *   - Home Tour is gone, tab and pages: homes are filmed by
+ *     `scripts/admin/fmls-home-tour.ts`, and the page's tag / Seedance steps
+ *     are ones the FMLS licence does not allow on a live home.
+ *   - Reviews is gone: a review is live the moment it is written
+ *     (`20261203070000_reviews_go_live.sql`); taking one down is a button on
+ *     the Dashboard.
+ *   - Worker reads "Mac mini", Usage reads "Dashboard".
  *
- * 2026-08-03: six tabs. The POI tab was dropped (owner) — every POI photo is
- * now reachable through the Community Tour / Home Nearby photo tables, which
- * show the same `poi_photos` rows in context. `/admin/pipeline/poi-library`
- * still WORKS and is still linked from those tables' rows; it just isn't a
- * top-level destination.
- *
- * 2026-11-14: the Home Nearby tab was dropped (owner: "delete Home Nearby tab
- * if it is not used anymore") — listings are off on web and iOS. The pages
- * under /admin/pipeline/listing-nearby still work and Video Jobs rows still
- * link to them. A City Tour tab was added (phase318).
+ * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
+ * the photo tables) and `/admin/pipeline/listing-nearby` (linked from Jobs).
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import {
-  Activity,
-  BarChart3,
-  Building2,
-  Film,
-  Landmark,
-  ListVideo,
-  MessageSquare,
-  Music,
-} from 'lucide-react';
+import { Building2, Landmark, LayoutDashboard, ListVideo, Monitor, Music } from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { type AdminHubTab, AdminHubTabs } from './_components/AdminHubTabs';
+import { AdminNav, type AdminNavTab } from './_components/AdminNav';
 
-const TABS: AdminHubTab[] = [
-  { id: 'tour', label: 'Home Tour', href: '/admin/pipeline/tour-jobs', icon: <Film size={22} /> },
+const TABS: AdminNavTab[] = [
   {
-    id: 'community-nearby',
-    label: 'Community Tour',
-    href: '/admin/pipeline/community-nearby',
-    icon: <Building2 size={22} />,
+    id: 'dashboard',
+    label: 'Dashboard',
+    href: '/admin/dashboard',
+    icon: <LayoutDashboard size={15} />,
   },
   {
-    id: 'city-tours',
-    label: 'City Tour',
+    id: 'community',
+    label: 'Community',
+    href: '/admin/pipeline/community-nearby',
+    icon: <Building2 size={15} />,
+    match: ['/admin/pipeline/poi-library'],
+  },
+  {
+    id: 'city',
+    label: 'City',
     href: '/admin/pipeline/city-tours',
-    icon: <Landmark size={22} />,
+    icon: <Landmark size={15} />,
   },
   {
     id: 'jobs',
-    label: 'Video Jobs',
+    label: 'Jobs',
     href: '/admin/pipeline/bucket-jobs',
-    icon: <ListVideo size={22} />,
+    icon: <ListVideo size={15} />,
+    match: ['/admin/pipeline/listing-nearby'],
   },
+  { id: 'music', label: 'Music', href: '/admin/pipeline/bgm', icon: <Music size={15} /> },
   {
-    id: 'bgm',
-    label: 'Music',
-    href: '/admin/pipeline/bgm',
-    icon: <Music size={22} />,
-  },
-  {
-    id: 'reviews',
-    label: 'Reviews',
-    href: '/admin/pipeline/reviews',
-    icon: <MessageSquare size={22} />,
-  },
-  {
-    id: 'health',
-    label: 'Worker',
+    id: 'mac-mini',
+    label: 'Mac mini',
     href: '/admin/pipeline/worker-health',
-    icon: <Activity size={22} />,
+    icon: <Monitor size={15} />,
   },
-  { id: 'usage', label: 'Usage', href: '/admin/usage', icon: <BarChart3 size={22} /> },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -77,13 +63,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <AdminHubTabs tabs={TABS} />
+      <AdminNav tabs={TABS} />
       {/* max-w-screen-2xl, not 6xl. Every page under /admin is a wide data
           table, and 6xl (1152px) is a reading measure — it forced the photo
           table's ~15 columns into a horizontal scroll, which is where the Clip
           columns went (owner 2026-08-19: "make this a big table to show all
           columns in one page"). */}
-      <main className="mx-auto max-w-screen-2xl px-3 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto max-w-screen-2xl px-3 py-5 sm:px-6 sm:py-6">{children}</main>
     </div>
   );
 }

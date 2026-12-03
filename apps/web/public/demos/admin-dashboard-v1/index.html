@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin dashboard — mock v1</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1b; --ink2:#5a5651; --muted:#8a857d; --line:rgba(49,49,49,.13); --green:#0E4534; --tint:#e3ece8; --good:#1a7f4b; --warn:#a15c00; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; }
+  .note { background:#fff8e1; border-bottom:1px solid #ecd9a0; padding:10px 16px; font-size:13px; color:#5c4a00; }
+  .nav { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); }
+  .nav .in { max-width:1400px; margin:0 auto; padding:0 16px; display:flex; gap:20px; align-items:stretch; overflow-x:auto; }
+  .brand { font-weight:600; color:var(--green); padding:12px 0; white-space:nowrap; } .brand span { font-weight:400; color:var(--ink2); }
+  .tab { padding:12px 10px; color:var(--ink2); border-bottom:2px solid transparent; white-space:nowrap; }
+  .tab.on { color:var(--green); font-weight:600; border-color:var(--green); }
+  main { max-width:1400px; margin:0 auto; padding:16px; display:grid; gap:14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 12px; font-size:12px; color:var(--ink2); cursor:default; }
+  .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
+  .switch { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:12px; color:var(--ink2); cursor:pointer; user-select:none; }
+  .switch i { width:34px; height:20px; border-radius:999px; background:#c9c6c0; position:relative; transition:.15s; display:block; }
+  .switch i::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.15s; }
+  .switch.on i { background:var(--green); } .switch.on i::after { left:16px; }
+  .grid { display:grid; gap:14px; }
+  .tiles { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .g3 { grid-template-columns:repeat(3,minmax(0,1fr)); } .g2 { grid-template-columns:1.2fr 1fr; } .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  @media (max-width:1100px){ .tiles{grid-template-columns:repeat(4,minmax(0,1fr));} .g4{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:760px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));} .g3,.g2,.g4{grid-template-columns:1fr;} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; }
+  .card h3 { margin:0 0 2px; font-size:13px; font-weight:600; } .card .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  .tile .k { font-size:12px; color:var(--ink2); } .tile .v { font-size:30px; font-weight:650; letter-spacing:-.02em; line-height:1.15; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .tile .v small { font-size:14px; font-weight:500; color:var(--ink2); letter-spacing:0; }
+  .tile .d { font-size:12px; color:var(--muted); margin-top:2px; }
+  .cols { display:flex; align-items:flex-end; gap:2px; height:96px; border-bottom:1px solid var(--line); }
+  .col { flex:1; display:flex; align-items:flex-end; height:100%; position:relative; }
+  .col b { display:block; width:100%; background:var(--green); border-radius:4px 4px 0 0; min-height:0; }
+  .col:hover b { opacity:.75; } .col:hover::after { content:attr(data-tip); position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; font-size:11px; padding:3px 7px; border-radius:6px; white-space:nowrap; z-index:2; margin-bottom:4px; }
+  .axis { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:4px; }
+  .peak { font-size:11px; color:var(--muted); float:right; }
+  .fun { display:grid; gap:7px; } .fun .r { display:grid; grid-template-columns:210px 1fr 28px; gap:10px; align-items:center; font-size:13px; }
+  .fun .t { height:14px; background:var(--tint); border-radius:4px; overflow:hidden; } .fun .t b { display:block; height:100%; background:var(--green); border-radius:4px; }
+  .fun .n { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+  @media (max-width:760px){ .fun .r{grid-template-columns:150px 1fr 24px;} }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th { text-align:left; font-weight:500; color:var(--muted); font-size:11.5px; padding:4px 6px 6px 0; border-bottom:1px solid var(--line); }
+  td { padding:6px 6px 6px 0; border-bottom:1px solid rgba(49,49,49,.07); font-variant-numeric:tabular-nums; } tr:last-child td { border-bottom:0; } td.r, th.r { text-align:right; padding-right:0; }
+  .kv { display:grid; grid-template-columns:1fr auto; gap:5px 12px; font-size:13px; } .kv b { font-weight:600; font-variant-numeric:tabular-nums; text-align:right; }
+  .st { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; } .st::before { content:"●"; font-size:10px; }
+  .st.ok { color:var(--good); } .st.warn { color:var(--warn); }
+  .btn { border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:3px 11px; font-size:12px; }
+  .empty { color:var(--muted); font-size:13px; padding:8px 0; }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<div class="note">样稿 v1 · 数字是 12 月 2 日晚的真实数据 · 右上角的 <b>Team devices</b> 开关可以点，其余按钮只是样子。新的行为追踪 12 月 2 日才上线，所以团队以外的观看数现在还是 0。</div>
+<div class="nav"><div class="in">
+  <div class="brand">Percho <span>Admin</span></div>
+  <div class="tab on">Dashboard</div><div class="tab">Community</div><div class="tab">City</div><div class="tab">Jobs</div><div class="tab">Music</div><div class="tab">Mac mini</div>
+</div></div>
+<main>
+  <div class="bar">
+    <span class="chip">Today</span><span class="chip on">7 days</span><span class="chip">30 days</span>
+    <span style="font-size:12px;color:var(--muted)">compared with the 7 days before · days are Eastern time</span>
+    <label class="switch" id="sw"><span id="swt"></span><i></i></label>
+  </div>
+
+  <div class="grid tiles" id="tiles"></div>
+
+  <div class="grid g3" id="charts"></div>
+
+  <div class="grid g2">
+    <div class="card"><h3>What new people did</h3><div class="sub" id="funsub"></div><div class="fun" id="fun"></div></div>
+    <div class="card"><h3>Where they came from</h3><div class="sub">Taps on percho.co/app links, by the name on the link</div>
+      <table><tr><th>Link</th><th class="r">Taps</th></tr><tr><td>share-vivzh123 <span style="color:var(--muted)">· Vivian's shared film</span></td><td class="r">1</td></tr><tr><td>share-test-claude <span style="color:var(--muted)">· test</span></td><td class="r">1</td></tr></table>
+      <div class="sub" style="margin:10px 0 0">Each place you post gets its own link (KW handout, Instagram, an agent's share). They are listed here as they get taps.</div>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><h3>Films people watched</h3><div class="sub">Share watched = how much of the film played, middle viewer</div><div id="films"></div></div>
+    <div class="card"><h3>Searches that found nothing</h3><div class="sub" id="ssub"></div><table id="searches"></table></div>
+    <div class="card"><h3>Places people asked for</h3><div class="sub">Taps on "Request" after an empty search</div>
+      <table><tr><th>Asked for</th><th class="r">When</th></tr><tr><td>Suwanee Green</td><td class="r">Dec 2 · has a film</td></tr><tr><td>Hillbrooke</td><td class="r">Dec 2 · has a film</td></tr><tr><td>"rivewalk"</td><td class="r">Dec 2 · open</td></tr></table></div>
+  </div>
+
+  <div class="grid g4">
+    <div class="card"><h3>Agents</h3><div class="sub">The supply side of the launch</div><div class="kv">
+      <span>Agents signed up</span><b>5</b><span>New this week</span><b>2</b><span>Spotlights live</span><b>5</b><span>Spotlights in progress</span><b>1</b><span>Videos shared as a file</span><b>2</b><span>Leads sent to agents</span><b>0</b></div></div>
+    <div class="card"><h3>What is in the app</h3><div class="sub">Places and homes a buyer can open</div><div class="kv">
+      <span>Communities with a film</span><b id="clive"></b><span>Withdrawn, waiting for footage</span><b id="cwd"></b><span>Cities with a film</span><b>8</b><span>Homes for sale</span><b>6</b><span>Communities on the map</span><b>22,734</b></div></div>
+    <div class="card"><h3>Film making · 7 days</h3><div class="sub"><span class="st ok">Healthy</span></div><div class="kv">
+      <span>Films cut</span><b>88</b><span>Clips made</span><b>1,115</b><span>Clips that failed</span><b>3 · 0.3%</b><span>Paid clips (Seedance)</span><b>$7.53</b><span>Narration lines today</span><b style="color:var(--muted);font-weight:400">of 100 · not counted yet</b></div></div>
+    <div class="card"><h3>Mac mini</h3><div class="sub"><span class="st ok">Online</span> · heard from 20 s ago <span style="color:var(--warn)">· sample, comes with the Mac mini step</span></div><div class="kv">
+      <span>Services running</span><b>14 of 14</b><span>Up for</span><b>93 days</b><span>Jobs waiting</span><b>0</b><span>Last home-listing refresh</span><b>7:17 pm</b><span>Phone tunnel (Metro)</span><b>up</b></div></div>
+  </div>
+
+  <div class="card"><h3>Latest reviews</h3><div class="sub">Live as soon as they are written. Hide takes one down.</div>
+    <table><tr><th>Place</th><th>Rating</th><th>Review</th><th class="r"></th></tr>
+      <tr><td style="color:var(--muted)">(place)</td><td style="color:var(--muted)">5/5</td><td style="color:var(--muted)">The four reviews in the app today are listed here, newest first — already live on /admin.</td><td class="r"><span class="btn">Hide</span></td></tr></table></div>
+
+  <div style="font-size:12px;color:var(--muted)">Below this, as today: every install as a row, and each one opens that person's steps one by one.</div>
+</main>
+<script>
+const D = {"at":"2026-12-03T02:53:54.296Z","team":8,"withTeam":{"installsTotal":27,"tiles":{"newInstalls":[13,2],"active":[17,4],"nextDay":[{"back":2,"of":7},{"back":2,"of":2}],"films":[41,0],"saves":[17,0],"shares":[3,0],"signups":[4,0]},"daily":[{"day":"2026-11-19","active":2,"fresh":0,"films":0},{"day":"2026-11-20","active":3,"fresh":1,"films":0},{"day":"2026-11-21","active":3,"fresh":1,"films":0},{"day":"2026-11-22","active":1,"fresh":0,"films":0},{"day":"2026-11-23","active":1,"fresh":0,"films":0},{"day":"2026-11-24","active":1,"fresh":0,"films":0},{"day":"2026-11-25","active":1,"fresh":0,"films":0},{"day":"2026-11-26","active":1,"fresh":0,"films":0},{"day":"2026-11-27","active":4,"fresh":1,"films":0},{"day":"2026-11-28","active":3,"fresh":1,"films":0},{"day":"2026-11-29","active":6,"fresh":3,"films":0},{"day":"2026-11-30","active":6,"fresh":2,"films":0},{"day":"2026-12-01","active":6,"fresh":6,"films":0},{"day":"2026-12-02","active":4,"fresh":0,"films":41}],"funnel":[{"label":"New installs","installs":15},{"label":"Swiped a card","installs":10},{"label":"Watched 10 s of a film","installs":2},{"label":"Opened a community or city page","installs":2},{"label":"Searched","installs":1},{"label":"Saved a place","installs":0},{"label":"Shared a link","installs":2},{"label":"Signed in","installs":0}],"films":[{"filmId":"37efc228-e601-4482-9074-0cbca59d7fbb","watches":4,"installs":1,"share":0.05169270833333334,"finished":0,"name":"Millcroft \u00b7 Buford"},{"filmId":"1170f737-a95d-44a8-a88a-5d9eaf29e26e","watches":3,"installs":1,"share":0.026078209480699107,"finished":0,"name":"Hillshire \u00b7 Cumming"},{"filmId":"area-city:cumming-ga","watches":3,"installs":1,"share":0.1344621848739496,"finished":0,"name":"area-city:cumming-ga"},{"filmId":"bf0e86ce-f471-49e3-a6d9-80277d210bd6","watches":3,"installs":2,"share":0.044894817855310416,"finished":1,"name":"Suwanee Green \u00b7 Suwanee"},{"filmId":"1106d1f4-9f68-4e77-a1fa-f6b17f8b2165","watches":2,"installs":1,"share":0.17297422004878912,"finished":0,"name":"Rivermoore Park \u00b7 Suwanee"},{"filmId":"19bb165b-e1ed-4fc6-8392-041774f5780d","watches":2,"installs":2,"share":0.15764802631578947,"finished":0,"name":"Great Sky \u00b7 Canton"},{"filmId":"3815fd2b-6eba-40c1-a594-77d6b0cab59e","watches":2,"installs":1,"share":0.03684480328078944,"finished":0,"name":"Grand Cascades \u00b7 Suwanee"},{"filmId":"8827a428-2a12-454e-a569-ea497ed01503","watches":2,"installs":1,"share":0.01618725729900762,"finished":0,"name":"Arbors at Richland Creek \u00b7 Buford"}]},"noTeam":{"installsTotal":19,"tiles":{"newInstalls":[9,1],"active":[11,2],"nextDay":[{"back":0,"of":5},{"back":1,"of":1}],"films":[0,0],"saves":[4,0],"shares":[0,0],"signups":[4,0]},"daily":[{"day":"2026-11-19","active":1,"fresh":0,"films":0},{"day":"2026-11-20","active":2,"fresh":1,"films":0},{"day":"2026-11-21","active":1,"fresh":0,"films":0},{"day":"2026-11-22","active":0,"fresh":0,"films":0},{"day":"2026-11-23","active":0,"fresh":0,"films":0},{"day":"2026-11-24","active":0,"fresh":0,"films":0},{"day":"2026-11-25","active":0,"fresh":0,"films":0},{"day":"2026-11-26","active":0,"fresh":0,"films":0},{"day":"2026-11-27","active":2,"fresh":1,"films":0},{"day":"2026-11-28","active":0,"fresh":0,"films":0},{"day":"2026-11-29","active":3,"fresh":2,"films":0},{"day":"2026-11-30","active":4,"fresh":2,"films":0},{"day":"2026-12-01","active":4,"fresh":4,"films":0},{"day":"2026-12-02","active":2,"fresh":0,"films":0}],"funnel":[{"label":"New installs","installs":10},{"label":"Swiped a card","installs":5},{"label":"Watched 10 s of a film","installs":0},{"label":"Opened a community or city page","installs":0},{"label":"Searched","installs":0},{"label":"Saved a place","installs":0},{"label":"Shared a link","installs":0},{"label":"Signed in","installs":0}],"films":[]},"searches":{"total":274,"empty":177,"top":[["roswell",45],["milton",14],["st ives",11],["zzqx nowhere",5],["oak crossing",5],["peachtree city",4],["hamilton commons",4],["oak",3]]},"communitiesLive":56,"communitiesWithdrawn":8};
+let hide = true;
+const $ = (id) => document.getElementById(id);
+const short = (day) => new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const filmName = (f) => /^(area-city:|city\/)/.test(f.filmId) ? f.filmId.replace(/^(area-city:|city\/)/, '').replace(/-ga$/, '').replace(/(^|-)(\w)/g, (m, a, b) => (a ? ' ' : '') + b.toUpperCase()) + ' · city film' : f.name;
+function tile(k, now, was, extra) {
+  return `<div class="card tile"><div class="k">${k}</div><div class="v">${now}</div><div class="d">${extra ?? `was ${was} the week before`}</div></div>`;
+}
+function chart(title, key, m) {
+  const max = Math.max(1, ...m.daily.map((d) => d[key]));
+  const total = m.daily.reduce((a, d) => a + d[key], 0);
+  return `<div class="card"><span class="peak">most in a day: ${max === 1 && total === 0 ? 0 : max}</span><h3>${title}</h3><div class="sub">Each day, last 14 days</div>
+    <div class="cols">${m.daily.map((d) => `<div class="col" data-tip="${short(d.day)}: ${d[key]}"><b style="height:${(d[key] / max) * 100}%"></b></div>`).join('')}</div>
+    <div class="axis"><span>${short(m.daily[0].day)}</span><span>${short(m.daily[m.daily.length - 1].day)}</span></div></div>`;
+}
+function draw() {
+  const m = hide ? D.noTeam : D.withTeam, t = m.tiles;
+  $('sw').className = 'switch' + (hide ? ' on' : '');
+  $('swt').textContent = hide ? `Team devices hidden (${D.team})` : `Team devices shown (${D.team})`;
+  const nd = t.nextDay[0];
+  $('tiles').innerHTML =
+    tile('New installs', t.newInstalls[0], t.newInstalls[1]) +
+    tile('Active people', t.active[0], t.active[1]) +
+    tile('Came back next day', `${nd.back} <small>of ${nd.of}</small>`, null, 'of the new installs whose next day is over') +
+    tile('Film watches', t.films[0], t.films[1]) +
+    tile('Places saved', t.saves[0], null, 'saves started counting Dec 1') +
+    tile('Links shared', t.shares[0], t.shares[1]) +
+    tile('Sign-ups', t.signups[0], null, '7 accounts in all');
+  $('charts').innerHTML = chart('Active people', 'active', m) + chart('New installs', 'fresh', m) + chart('Film watches', 'films', m);
+  const top = Math.max(1, m.funnel[0].installs);
+  $('funsub').textContent = `The ${m.funnel[0].installs} installs first seen in the last 14 days, and how many ever did each thing`;
+  $('fun').innerHTML = m.funnel.map((s) => `<div class="r"><span>${s.label}</span><div class="t"><b style="width:${(s.installs / top) * 100}%"></b></div><span class="n">${s.installs}</span></div>`).join('');
+  $('films').innerHTML = m.films.length
+    ? `<table><tr><th>Film</th><th class="r">Watches</th><th class="r">People</th><th class="r">Share watched</th></tr>${m.films.slice(0, 7).map((f) => `<tr><td>${filmName(f)}</td><td class="r">${f.watches}</td><td class="r">${f.installs}</td><td class="r">${f.share == null ? '—' : Math.round(f.share * 100) + '%'}</td></tr>`).join('')}</table>`
+    : '<div class="empty">No watches from outside the team yet.</div>';
+}
+$('ssub').textContent = `${D.searches.empty} of ${D.searches.total} searches since Dec 1 · team searches included`;
+$('searches').innerHTML = '<tr><th>Typed</th><th class="r">Times</th></tr>' + D.searches.top.map(([q, n]) => `<tr><td>${q}</td><td class="r">${n}</td></tr>`).join('');
+$('clive').textContent = D.communitiesLive; $('cwd').textContent = D.communitiesWithdrawn;
+$('sw').addEventListener('click', () => { hide = !hide; draw(); });
+draw();
+</script>
+</body>
+</html>

@@ -1,11 +1,12 @@
 /**
- * POST /api/admin/reviews — approve / reject / re-queue one resident review.
+ * POST /api/admin/reviews — hide one resident review, or show it again.
  *
- * Body: { id: uuid, status: 'approved' | 'rejected' | 'pending' }
+ * Body: { id: uuid, status: 'approved' | 'rejected' }
  *
- * The only write path that can set `approved`: RLS lets a user insert and
- * edit their own row as `pending` and nothing else, so approval has to go
- * through the service role behind `requireAdmin()`.
+ * A review is live when it is written (phase603), so nothing is approved
+ * here. This is the only path that can hide one or bring it back: the
+ * `community_reviews_go_live` trigger decides the status of every write a
+ * signed-in person makes, and keeps a hidden review hidden through an edit.
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
 
   const { error } = await createServiceClient()
     .from('community_reviews')
-    .update({ status, reviewed_at: status === 'pending' ? null : new Date().toISOString() })
+    .update({ status, reviewed_at: new Date().toISOString() })
     .eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
