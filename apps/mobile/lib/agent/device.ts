@@ -107,12 +107,21 @@ export async function pickMaterial(limit: number): Promise<Picked> {
  * when the shot is. Location refused or unknown: the item is unlocated and
  * the Where step asks for the name, as for any unlocated photo.
  *
+ * From 1.1.4 (30) on (phase653; owner 2026-12-03: 「拍的照片和视频也要在本地
+ * 存着」) every shot is also saved to the phone's library, and a video is
+ * re-encoded to 1080p HEVC before it is sized and sent — the camera hands it
+ * over as recorded, several times larger. `onPreparing` is called when that
+ * re-encoding starts: it takes a few seconds and the screen should say so.
+ * Both hang on the app's own native module, which older builds do not have:
+ * they also lack the "add to your library" usage text, and asking for that
+ * permission without it would close the app.
+ *
  * Needs the camera's usage text and expo-location, both new in 1.1.2 (23).
  * A build without them would crash on opening the camera, so the location
  * module doubles as the test: no module → `unavailable`, and the screen says
  * to update.
  */
-export async function takeMaterial(): Promise<Picked> {
+export async function takeMaterial(onPreparing?: () => void): Promise<Picked> {
 	let picker: typeof import("expo-image-picker");
 	let location: typeof import("expo-location");
 	try {
@@ -151,21 +160,56 @@ export async function takeMaterial(): Promise<Picked> {
 		at: new Date().toISOString(),
 	};
 	const fs = await import("expo-file-system/legacy");
+	const sizeOf = (uri: string) =>
+		fs
+			.getInfoAsync(uri)
+			.then((i) => (i.exists ? i.size : 0))
+			.catch(() => 0);
+	const { hasVideoShrink, shrinkVideo } = await import("./video-shrink");
+	if (hasVideoShrink) await keepInLibrary(res.assets.map((a) => a.uri));
+
 	const items: { uri: string; item: NewMedia }[] = [];
 	const refused: string[] = [];
 	for (const a of res.assets) {
 		// A capture can come back without its size; the file knows.
-		const size =
-			a.fileSize ??
-			(await fs
-				.getInfoAsync(a.uri)
-				.then((i) => (i.exists ? i.size : 0))
-				.catch(() => 0));
-		const s: Shaped = shape({ ...(a as PickedAsset), fileSize: size }, taken);
+		let uri = a.uri;
+		let size = a.fileSize ?? (await sizeOf(uri));
+		if (a.type === "video" && hasVideoShrink) {
+			onPreparing?.();
+			const small = await shrinkVideo(uri);
+			const smallSize = small ? await sizeOf(small) : 0;
+			// A phone already recording in HEVC can come out no smaller.
+			if (small && smallSize > 0 && smallSize < size) {
+				uri = small;
+				size = smallSize;
+			}
+		}
+		const s: Shaped = shape(
+			{ ...(a as PickedAsset), uri, fileSize: size },
+			taken,
+		);
 		if (s.ok) items.push({ uri: s.uri, item: s.item });
 		else refused.push(s.reason);
 	}
 	return { kind: "picked", items, refused };
+}
+
+/**
+ * A copy of each shot in the phone's own library. Never in the way: refused
+ * access or a failed save leaves the shot in the app exactly as before.
+ */
+async function keepInLibrary(uris: readonly string[]): Promise<void> {
+	try {
+		const library = await import("expo-media-library/legacy");
+		// Add-only access is enough, and is all that is asked for here.
+		const perm = await library.requestPermissionsAsync(true);
+		if (!perm.granted) return;
+		for (const uri of uris) {
+			await library.saveToLibraryAsync(uri).catch(() => undefined);
+		}
+	} catch {
+		// No module on this build.
+	}
 }
 
 /** Where a batch of uploads is: files finished, and the share of all bytes sent (0–1). */
@@ -185,6 +229,8 @@ export async function uploadAll(
 	uris: readonly string[],
 	sizes: readonly number[],
 	onProgress: (p: UploadProgress) => void,
+	/** Told of each file as it lands, so it can be recorded before the batch ends. */
+	onArrived?: (mediaId: string) => void,
 ): Promise<string[]> {
 	const fs = await import("expo-file-system/legacy");
 	const arrived: string[] = [];
@@ -217,7 +263,10 @@ export async function uploadAll(
 						},
 					)
 					.uploadAsync();
-				if (r && r.status >= 200 && r.status < 300) arrived.push(t.mediaId);
+				if (r && r.status >= 200 && r.status < 300) {
+					arrived.push(t.mediaId);
+					onArrived?.(t.mediaId);
+				}
 			} catch {
 				// One failed file does not stop the rest; it is simply not counted.
 			}

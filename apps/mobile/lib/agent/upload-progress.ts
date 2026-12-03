@@ -40,3 +40,18 @@ export async function pool(
 		Array.from({ length: Math.max(1, Math.min(atOnce, count)) }, lane),
 	);
 }
+
+/**
+ * Where a file kept from an earlier launch would be now (phase653). iOS can
+ * move the app's folder between launches, so a stored `file://…/Library/
+ * Caches/…` uri may point at the old one; the part after `Library/Caches/`
+ * still holds under the present caches folder. Null when the uri is not in
+ * the caches at all.
+ */
+export function rehome(uri: string, cacheDir: string | null): string | null {
+	const mark = "/Library/Caches/";
+	const at = uri.indexOf(mark);
+	if (at < 0 || !cacheDir) return null;
+	const base = cacheDir.endsWith("/") ? cacheDir : `${cacheDir}/`;
+	return base + uri.slice(at + mark.length);
+}

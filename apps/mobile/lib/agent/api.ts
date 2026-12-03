@@ -379,6 +379,16 @@ export const markUploaded = (filmId: string, mediaIds: string[]) =>
 		body: { mediaIds },
 	});
 
+/**
+ * Uploads left unfinished by an earlier launch (phase653): which of them did
+ * arrive after all, and fresh targets for the rest.
+ */
+export const resumeMedia = (filmId: string, mediaIds: string[]) =>
+	call<{ arrived: string[]; uploads: UploadTarget[] }>(
+		`/films/${filmId}/media/resume`,
+		{ method: "POST", body: { mediaIds } },
+	);
+
 /** Ask for a new version of a live Spotlight, with the material added since (phase446). */
 export const remakeFilm = (filmId: string) =>
 	call<{ film: FilmDetail }>(`/films/${filmId}/remake`, { method: "POST" });

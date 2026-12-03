@@ -22,6 +22,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:25 UTC — phase653: unfinished uploads are taken up again; shots are kept in the phone's library; camera video is re-encoded before it is sent
+
+**Objective**: B of the upload plan (phase651 was A; owner: 「先a ota 再b」, then 「b」): 「拍的照片和视频也要在本地存着」, an upload that survives the app being closed, and a smaller video from the camera.
+**Actions**:
+- **Resume (JS + server; works on every build).** `state/uploads.ts` now keeps, per Spotlight, the files not known to have arrived (`waiting`, persisted to AsyncStorage) and marks each file as it lands instead of once at the end. `resume(filmId)` — on app open (`app/_layout.tsx`, once signed in) and whenever a Spotlight's page is opened — checks each file is still on the phone (`rehome` in `lib/agent/upload-progress.ts` follows the caches folder if iOS moved it), then asks the new `POST /api/mobile/agent/films/<id>/media/resume`. The route marks what did arrive (a photo found in `agent-uploads`; a video whose Stream state is queued / inprogress / ready — `uploadArrived`, `videoState` in `lib/cloudflare/stream.ts`) and hands back fresh targets for the rest: the same storage path with `upsert` for a photo, a new one-shot Stream upload for a video (the row's `cf_video_id` moves to it). The page's line under the name now tells "didn't arrive — Percho tries again when you open this page" from "no longer on this phone — add again".
+- **Kept in the library (needs build 30).** `takeMaterial` saves every shot with `expo-media-library` (`requestPermissionsAsync(true)` — add-only); `app.json` gives the plugin its `savePhotosPermission` text, which was `false`.
+- **Smaller camera video (needs build 30).** A local Expo module, `apps/mobile/modules/video-shrink` (Swift, `AVAssetExportPresetHEVC1920x1080`, written to `Library/Caches/VideoShrink/`), called from `takeMaterial` before the item is sized; used only when the copy is smaller. `lib/agent/video-shrink.ts` is its JS side. While it runs New Spotlight and the contribute screen show "Preparing your video…", the Spotlight page's + tile a spinner.
+- `app.json` buildNumber 30.
+**Decisions**:
+- No new dependency for the re-encode: `expo-image-picker` transcodes library picks only (`handleVideo(from: PHPickerResult)`), and its `VideoUtils` is not exported. Forty lines of Swift on `AVAssetExportSession`, the same call Expo makes.
+- The presence of that module is the app's test for "this build has the add-to-library usage text" — asking for the permission on a build without the text would close the app, and an OTA puts this JS on builds 25 and 27.
+- Measured on this Mac with `avconvert` on a 16 Mbps 1080×1920 noise clip (a worst case): H.264 1080p preset 10.6 Mbps, HEVC 1080p 8.8, 720p 7.4. HEVC 1080p keeps the film's width and takes the most off.
+- A resumed video's old Stream target is left alone: nothing was ever sent to it.
+**Verification**: web tsc 0, `lib/cloudflare` 8 passed; mobile tsc 0, vitest 1210 passed; `expo export --platform ios` bundles; `expo-modules-autolinking resolve` lists `VideoShrink`; `swiftc -parse` clean. **There is no Xcode on this Mac — the Swift is compiled for the first time by the EAS build.** Nothing seen on a device.
+**⚠ OTA recipe changed.** The local module and the new permission text are in the fingerprint (main now reads `69d6ebbc…`). For the two live runtimes, publish from a checkout with `apps/mobile/modules/` removed and `savePhotosPermission` back to `false`, plus the usual lines — verified: 27 → `d4a72525…`, 25 → `e762540b…`.
+**Risks**: a file kept for resuming lives in the app's caches, which iOS may clear when the phone is short of space — then it is "no longer on this phone"; a force-quit app cancels its transfers (resume re-sends those files from the start); the contribute screen (`/contribute`) does not resume, only Spotlights.
+**Build**: `eas build --platform ios --profile production --non-interactive` from the branch (`2ce7e6b6`), before merging, so a Swift error could not land on main → `e3616981-3a40-4a64-bf63-85c9c9b1ce2c`, FINISHED, **1.1.4 (30)**, runtime `69d6ebbc43565c12553f20959240db4baaff3f46`. `autoIncrement` bumps `buildNumber` itself (29 → 30).
+**Next steps**: submit 30 to App Store Connect and attach it in place of 29 (review still on his 「提交」); an OTA of the resume half to builds 25 and 27 on his word.
+
+---
+
 ## 2026-12-03 21:10 UTC — phase646.4: thirty-ninth production OTA — "Upload yours" on every community and city Explore page, both live runtimes
 
 **Objective**: Owner: 「ota 触发」 (the OTA, and Vercel, which had not built main since `8b2a8a07` — it caught up on its own with `6e5a2a27` before I needed to trigger anything; my API trigger was refused by the auto-mode classifier).
@@ -31,7 +52,7 @@ rotation, not on the way in.
 **Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy, phase639's alert copy, phase644's review-bar change. ws6 reset and released.
 **Issues**: this Mac got Vercel's automatic "Security Checkpoint" (403, `x-vercel-mitigated: challenge`) on every percho.co path, `/api/mobile/*` included, after my 15-second polling of the demo page; from outside, a first request got 403 + `Retry-After: 3` and the retry 200. No firewall rule or attack mode on the project. Mac-side jobs that call percho.co may fail while it lasts. Don't poll percho.co in tight loops from this host — read `vercel api /v6/deployments` instead.
 
-## 2026-12-03 21:25 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
+## 2026-12-03 21:12 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
 
 **Objective**: The owner's Spotlight of The View at Shiloh Ridge (Kennesaw; `d1ad56ca…`, run `0ceb532b…`) stopped at `explore`: `community:highway` and `community:safety` both failed with `Unexpected token '<', "<?xml vers"... is not valid JSON`.
 **Actions**: Probed the servers at 21:10 UTC — `overpass-api.de` 502, `overpass.kumi.systems` 200 with an HTML error page ("open64: No such file or directory … osm3s_osm_base"), `overpass.openstreetmap.fr` 200 with JSON. Both scripts' `overpass()` stopped retrying at the first `res.ok` and then parsed the body, so a 200 that was an error page ended the import. Now a reply counts only when it parses and has `elements`; otherwise the next server is tried. `overpass.openstreetmap.fr` added as a third in both lists.

@@ -18,9 +18,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "co.percho.app",
-      "buildNumber": "29",
+      "buildNumber": "30",
       "usesAppleSignIn": true,
-      "associatedDomains": ["applinks:www.percho.co"],
+      "associatedDomains": [
+        "applinks:www.percho.co"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -54,7 +56,7 @@
         "expo-media-library",
         {
           "photosPermission": "Percho reads where the photos you choose were taken, to know which neighborhood your Spotlight is of.",
-          "savePhotosPermission": false
+          "savePhotosPermission": "Percho saves the photos and videos you take in the app to your library, so you keep them."
         }
       ],
       [

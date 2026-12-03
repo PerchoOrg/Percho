@@ -47,7 +47,7 @@ import { pickMaterial, takeMaterial } from "../../lib/agent/device";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
-import { useUploadsStore } from "../../state/uploads";
+import { uploadsReady, useUploadsStore } from "../../state/uploads";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { haptics } from "../../lib/haptics";
 import { colors, radii } from "../../theme/tokens";
@@ -76,8 +76,12 @@ export default function SpotlightScreen() {
 	const startUpload = useUploadsStore((s) => s.start);
 	const clearUpload = useUploadsStore((s) => s.clear);
 	const uploading = job?.running === true;
-	// Files of the last batch that did not arrive.
-	const [lost, setLost] = useState(0);
+	const resumeUpload = useUploadsStore((s) => s.resume);
+	// The last batch's files that did not arrive (tried again when the page is
+	// next opened) and those no longer on the phone.
+	const [lost, setLost] = useState({ failed: 0, gone: 0 });
+	// A video just shot is being re-encoded before it is added (phase653).
+	const [preparing, setPreparing] = useState(false);
 	const [viewing, setViewing] = useState<number | null>(null);
 	// The + tile, open: it is two tiles, the camera and the library (phase454).
 	const [addOpen, setAddOpen] = useState(false);
@@ -89,10 +93,16 @@ export default function SpotlightScreen() {
 		});
 	}, [id]);
 	useFocusEffect(load);
+	// Whatever an earlier visit or launch left unsent goes up now (phase653).
+	useFocusEffect(
+		useCallback(() => {
+			void uploadsReady().then(() => resumeUpload(id));
+		}, [id, resumeUpload]),
+	);
 	// A batch that has stopped: show what arrived, say what did not.
 	useEffect(() => {
 		if (!job || job.running) return;
-		setLost(job.failed);
+		setLost({ failed: job.failed, gone: job.gone });
 		clearUpload(id);
 		load();
 		if (userId) void reload(userId);
@@ -149,7 +159,10 @@ export default function SpotlightScreen() {
 	const addMore = async (from: "camera" | "library") => {
 		setAddOpen(false);
 		const r =
-			from === "camera" ? await takeMaterial() : await pickMaterial(MAX_ITEMS);
+			from === "camera"
+				? await takeMaterial(() => setPreparing(true))
+				: await pickMaterial(MAX_ITEMS);
+		setPreparing(false);
 		if (r.kind === "unavailable") {
 			Alert.alert(
 				"Update Percho",
@@ -166,7 +179,7 @@ export default function SpotlightScreen() {
 			Alert.alert("Couldn’t add them", problem(added));
 			return;
 		}
-		setLost(0);
+		setLost({ failed: 0, gone: 0 });
 		void startUpload(id, added.data.uploads, r.items);
 	};
 
@@ -337,10 +350,15 @@ export default function SpotlightScreen() {
 							Uploading {job.percent}% · {job.done} of {job.total} done
 						</Text>
 					</View>
-				) : lost > 0 ? (
+				) : lost.gone > 0 ? (
 					<Text style={styles.error}>
-						{lost} {lost === 1 ? "file" : "files"} didn’t arrive. Add{" "}
-						{lost === 1 ? "it" : "them"} again.
+						{lost.gone} {lost.gone === 1 ? "file is" : "files are"} no longer on
+						this phone. Add {lost.gone === 1 ? "it" : "them"} again.
+					</Text>
+				) : lost.failed > 0 ? (
+					<Text style={styles.error}>
+						{lost.failed} {lost.failed === 1 ? "file" : "files"} didn’t arrive.
+						Percho tries again when you open this page.
 					</Text>
 				) : null}
 
@@ -540,7 +558,7 @@ export default function SpotlightScreen() {
 						<Pressable
 							onPress={() => setAddOpen(true)}
 							onPressIn={() => haptics.press()}
-							disabled={uploading}
+							disabled={uploading || preparing}
 							accessibilityRole="button"
 							accessibilityLabel="Add photos or videos"
 							style={({ pressed }) => [
@@ -550,7 +568,9 @@ export default function SpotlightScreen() {
 								pressed && styles.btnDown,
 							]}
 						>
-							{job && uploading ? (
+							{preparing ? (
+								<ActivityIndicator color={colors.ink} />
+							) : job && uploading ? (
 								<Text style={styles.addCount}>{job.percent}%</Text>
 							) : (
 								<Text style={styles.addPlus}>＋</Text>
