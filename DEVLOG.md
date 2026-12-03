@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:15 UTC — phase651.1: thirty-eighth production OTA — a Spotlight's upload percent, both live runtimes
+
+**Objective**: Owner: 「先a ota 再b」.
+**Actions**: `eas-cli update:list` first — both runtimes last took phase642. Published from main `6e5a2a27` in ws6 with the other sessions' unreleased app changes held back: phase646's Explore block (`app/city/[slug].tsx`, `app/community/[slug].tsx`) and phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` put back to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075`. phase646's other files went out as on main — `AddMaterialSection.tsx` has no caller without the two pages, `CameraGlyph.tsx` is a move, and `contribute.tsx`'s `cityId` is never passed. Mobile tsc 0, vitest 1208 on that tree.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `82a8a490-80a0-45ee-8f44-91728cb7268c`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `97c30bf4-7a65-4b46-ba20-2a793a7b675b`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy, phase639's alert copy, phase644's review-bar change, phase646's Explore upload block. 1.1.4 (29) predates all of this.
+**Next steps**: B — shots saved to the phone's library, resume after the app is closed, a smaller video from the camera; needs a new build.
+
+---
+
 ## 2026-12-03 21:05 UTC — phase651: a Spotlight's upload shows its percent, goes two at a time, and no longer holds the screen
 
 **Objective**: Owner, after sending four photos and videos to a new Spotlight (The View at Shiloh Ridge): 「一直uploading」. Production logs: `POST …/media` 20:48:46, `PATCH …/media` 20:53:39 — it arrived, in 4 min 52 s, behind a screen that read "Sending 1 of 4" the whole time. He then asked for a percent, for it to be faster, for shots to be kept on the phone, and whether the app can be left meanwhile; of the plan put to him he said 「先a ota 再b」. This is A (JS only).
