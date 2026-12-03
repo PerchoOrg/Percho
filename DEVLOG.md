@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:35 UTC — phase624: Photos follow the film picked on a community's page
+
+**Objective**: Owner, on Nottingham Gate (two Spotlights): 「我点了自己的视频 explore页面里video可以切换过去 photo切换不过去」.
+**What it was**: the page's `photos` are built once, from the film the page opens on (`fetchCommunityPhotos(row.id, uid)`). Picking another film in VIDEOS changed the video and its chips (phase515) and left the Photos tab — and the photo review behind it — on the first film's stills. So his review so far ran over Vivian's cut's photos; the ones only his cut uses were never offered.
+**Actions**: `apps/web/lib/communities/detail.ts` — each listed film carries its own `photos` (the same `fetchCommunityPhotos`, once per other film; only communities with two or more films pay for it). `apps/mobile` — `CommunityFilmDTO.photos`, and the page reads `wallPhotos(film?.photos ? film : data)`; the hero already remounts on a picked film. An app without the server change, or the reverse, shows what it showed before.
+**Also asked**: 「nottingham gate里还有我的一条 如果有一样的照片 可以一起重剪」 — that is what phase621 does: his 07:56 re-cut made a new cut of both Spotlights (ready 08:00:20 and 08:00:45).
+**Verification**: web tsc 0, mobile tsc 0, biome clean. Unseen on a device; no OTA sent.
+
 ## 2026-12-03 08:15 UTC — phase625: a request says which community, or where
 
 **Objective**: Owner pasted a row from the admin "Places people asked for" card — `"rivewalk"`, 2026-12-02, no match — and asked where it is. It could not be answered: one letter short of any name, several River Walks around Atlanta, and a request stored only the words and an install id. His ruling on how to stop that: no form; 「request new must sign up and log in first」 and 「maybe show some pin on the map to be safe」.
