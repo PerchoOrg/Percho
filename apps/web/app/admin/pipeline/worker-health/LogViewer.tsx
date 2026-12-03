@@ -31,6 +31,8 @@ interface LogResponse {
   modifiedAt?: string | null;
   lines?: LogLine[];
   truncated?: boolean;
+  /** Off the Mac: the lines are the tail its last report carried, not the file. */
+  reported?: boolean;
   error?: string;
 }
 
@@ -99,22 +101,20 @@ export function LogViewer({ sources }: { sources: LogSource[] }) {
     <section className="rounded-2xl border border-line bg-surface">
       <header className="flex flex-wrap items-center gap-2 border-line border-b px-3 py-2">
         <h2 className="font-semibold text-[11.5px]">Worker log</h2>
-        <div className="flex gap-1">
+        {/* A menu, not a row of buttons: there are fifteen agents, and the row
+            was wider than a phone. */}
+        <select
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          aria-label="Agent"
+          className="rounded-lg border border-line bg-bg px-2 py-1 font-medium text-xs"
+        >
           {withLogs.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSource(s.id)}
-              className={`rounded-lg px-2.5 py-1 text-xs transition ${
-                s.id === source
-                  ? 'bg-ink font-semibold text-bg'
-                  : 'text-ink2 hover:bg-bg/60 hover:text-ink'
-              }`}
-            >
+            <option key={s.id} value={s.id}>
               {s.name}
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
 
         <input
           type="search"
@@ -180,7 +180,13 @@ export function LogViewer({ sources }: { sources: LogSource[] }) {
           <footer className="flex flex-wrap gap-x-4 gap-y-1 border-line border-t px-4 py-2 text-[11px] text-ink2">
             <span className="font-mono">{data?.path ?? '—'}</span>
             <span>{formatBytes(data?.totalBytes)} on disk</span>
-            {data?.truncated && <span>showing the last 256 KB</span>}
+            {data?.reported ? (
+              <span>
+                the last lines, as the Mac last reported them — the whole file is on the Mac
+              </span>
+            ) : (
+              data?.truncated && <span>showing the last 256 KB</span>
+            )}
             <span className="ml-auto">{lines.length} lines</span>
           </footer>
         </>

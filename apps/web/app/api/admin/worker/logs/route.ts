@@ -53,6 +53,7 @@ export async function GET(req: Request) {
           limit: parsed.data.limit,
         }),
         truncated: true,
+        reported: true,
       });
     }
 
