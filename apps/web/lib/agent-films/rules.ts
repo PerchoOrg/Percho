@@ -211,6 +211,16 @@ export function nameMatch(
   };
 }
 
+/**
+ * The agent's name is our name, word for word (phase649): "waterside" is
+ * "Waterside", "St Ives" is not "St. Ives Country Club". What lets a place
+ * an agent asks to add turn out to be one Percho already has beside the pin.
+ */
+export function sameName(typed: string, candidate: string): boolean {
+  const { recall, precision } = nameMatch(typed, candidate);
+  return recall === 1 && precision === 1;
+}
+
 export type AreaCandidate = {
   id: string;
   name: string;
