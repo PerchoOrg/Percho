@@ -501,7 +501,24 @@ export default async function DashboardPage({
   const openIncidents = incidents.filter((i) => !i.closedAt);
   const macOk = host !== null && hostAge !== null && hostAge <= REPORT_STALE_SEC;
 
-  const reviews: ReviewListRow[] = (reviewsRead.data ?? []).map((r) => {
+  // Every review still waiting, however old, ahead of the newest 50: one
+  // nobody has read must not scroll out of the list.
+  const waitingRead = await sb
+    .from('community_reviews')
+    .select(
+      'id, rating, dimensions, body, status, updated_at, communities ( name, city, slug ), cities ( name, slug )',
+    )
+    .eq('status', 'pending')
+    .order('updated_at', { ascending: true })
+    .limit(100);
+  if (waitingRead.error) throw new Error(`reviews read failed: ${waitingRead.error.message}`);
+  const waitingReviews = (waitingRead.data ?? []).length;
+  const reviewRows = [
+    ...(waitingRead.data ?? []),
+    ...(reviewsRead.data ?? []).filter((r) => r.status !== 'pending'),
+  ];
+
+  const reviews: ReviewListRow[] = reviewRows.map((r) => {
     const c = r.communities as { name: string; city: string | null; slug: string } | null;
     const city = r.cities as { name: string; slug: string } | null;
     return {
@@ -513,6 +530,7 @@ export default async function DashboardPage({
           : {},
       body: r.body,
       hidden: r.status === 'rejected',
+      waiting: r.status === 'pending',
       dateLabel: dateFormat.format(new Date(r.updated_at)),
       // A review is about a community or a city (phase372), never both.
       place: c
@@ -879,7 +897,7 @@ export default async function DashboardPage({
 
       <Section
         title="Reviews"
-        note="Live as soon as they are written. Hide takes one off the page; the writer cannot bring it back."
+        note={`${waitingReviews} waiting. A review is shown to nobody until it is approved here. Hide takes one off the page; the writer cannot bring it back.`}
       >
         <ReviewList rows={reviews} />
       </Section>

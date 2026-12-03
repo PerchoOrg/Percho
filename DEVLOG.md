@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 13:30 UTC — phase631: reviews wait for approval again
+
+**Objective**: Owner, on being told 1.1.4's review notes would have to say reviews are published unread (guideline 1.2: filter, report, block — the app has Report and staff Hide, no block): 「给评论加审核」. This takes back phase603's "live when written", one day old.
+**Actions**:
+- `supabase/migrations/20261203200000_reviews_held_for_approval.sql`: `community_reviews_go_live` trigger and function dropped; `community_reviews_hold` sets `pending` on every write a signed-in person makes, `rejected` stays `rejected` through an edit; default `pending`. Policies as phase603 left them. Reviews already approved stay up.
+- `apps/web`: `admin/dashboard/ReviewList.tsx` — a `waiting` mark, Approve (and Hide) on a waiting review; `dashboard/page.tsx` — every waiting review, oldest first, ahead of the newest 50, and a count in the section's note; comments in `api/admin/reviews/route.ts`, `lib/zod/admin-review.ts`, `admin/layout.tsx`. The route already took `approved | rejected`.
+- `apps/mobile`: phase603's copy reversed in `community/review.tsx` ("Thanks — it'll show once reviewed. Every review is read by a person before it appears…"), `ReviewsSection.tsx` ("Your review is waiting to be read"), `lib/reviews/reviews.ts`, `community/[slug].tsx`.
+**Decisions**: The table decides, as in phase603 and for the same reason — the rule holds for every installed build at once. An edit of an approved review goes back to waiting (as before phase603): otherwise approval of a first harmless version would publish anything written over it. No block-a-user control and no word filter: with nothing published unread there is nobody to block.
+**Issues**: Until an update reaches them, phones on 1.1.2 (25) and 1.1.3 (27) say "Thanks — your review is up… It shows on this page now" after a save, and it does not show. Build 28's bundle says the same, so 28 is replaced before 1.1.4 is submitted. Nothing tells anyone a review is waiting — the Dashboard has to be opened.
+**Resolution**: web `tsc` clean, vitest 1814 pass (the DEVLOG-order test fails as on main), `next build` compiles; mobile `tsc` clean, vitest 1201 pass.
+**Next steps**: `db push`; build 29 in place of 28 on version 1.1.4, review notes back to "read before it appears"; his word on an OTA of the copy to the two live runtimes.
+
+
 ## 2026-12-03 09:10 UTC — phase630: 1.1.4 (28) built, uploaded and attached — not submitted
 
 **Objective**: Owner, 2026-12-03: 「28是要的 等今天做完所有feature了再做」, then 「打28」. A store build that carries everything in its own bundle: since 1.1.3 (27) was released a fresh install's first session has run phase545-era code with no usage events (phase586.1) — an OTA only lands on the second cold start.

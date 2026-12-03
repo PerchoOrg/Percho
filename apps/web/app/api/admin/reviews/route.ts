@@ -1,12 +1,12 @@
 /**
- * POST /api/admin/reviews — hide one resident review, or show it again.
+ * POST /api/admin/reviews — approve one resident review, or hide it.
  *
  * Body: { id: uuid, status: 'approved' | 'rejected' }
  *
- * A review is live when it is written (phase603), so nothing is approved
- * here. This is the only path that can hide one or bring it back: the
- * `community_reviews_go_live` trigger decides the status of every write a
- * signed-in person makes, and keeps a hidden review hidden through an edit.
+ * A review waits as `pending` until it is approved here (phase631). This is
+ * the only path that can publish one, hide one or bring it back: the
+ * `community_reviews_hold` trigger sets `pending` on every write a signed-in
+ * person makes, and keeps a hidden review hidden through an edit.
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';

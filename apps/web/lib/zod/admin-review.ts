@@ -1,8 +1,9 @@
 /**
- * Body of POST /api/admin/reviews — show or hide one review.
+ * Body of POST /api/admin/reviews — approve one review, or hide it.
  *
- * `rejected` is "hidden". There is no `pending` to send a review back to: a
- * review is live when it is written (phase603).
+ * `rejected` is "hidden". A review is written as `pending` and shown to
+ * nobody until it is approved here (phase631); nothing sends one back to
+ * `pending` but its writer editing it.
  */
 import { z } from 'zod';
 

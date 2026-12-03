@@ -10,10 +10,11 @@ import {
  * Resident reviews (phase E) — the app's half of `community_reviews`.
  *
  * Writes go straight to Supabase under RLS, the same way saves do: the
- * policy only lets a signed-in user upsert their OWN row, and the table sets
- * its status — live when written, since phase603. Reading what is live is
- * the community endpoint's job (`CommunityDetailDTO.reviews`); this file only
- * reads the user's own row so the form can prefill.
+ * policy only lets a signed-in user upsert their OWN row and the table sets
+ * it `pending` (`community_reviews_hold`, phase631), so there is no route to
+ * call and nothing the client can do to publish itself. Reading what is approved is the community endpoint's job
+ * (`CommunityDetailDTO.reviews`); this file only reads the user's own row so
+ * the form can prefill and the page can say "waiting for review".
  *
  * Mirrors `apps/web/lib/communities/reviews.ts` — keep the dimension keys in
  * step, the server drops any it does not know.
@@ -49,7 +50,7 @@ export function draftProblem(d: ReviewDraft): string | null {
 }
 
 /**
- * Save the signed-in user's review; it is live once saved.
+ * Save the signed-in user's review; every save re-enters the queue.
  *
  * Update-then-insert rather than `upsert`: PostgREST's ON CONFLICT clause
  * re-sets every payload column, and the role deliberately lacks UPDATE on
@@ -76,8 +77,6 @@ export async function submitReview(
 		rating: d.rating,
 		dimensions: d.dimensions,
 		body: d.body.trim(),
-		// The table decides: a review is live when written, and one an admin
-		// hid stays hidden (`community_reviews_go_live`, phase603).
 		status: "pending",
 	};
 	const updated = await supabase()
