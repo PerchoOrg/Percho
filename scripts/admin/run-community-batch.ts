@@ -9,7 +9,7 @@
  *
  * Two modes:
  *   pnpm tour:batch <slug…> --triage
- *     research → resolve → photos → ingest → tag (Gemini grounding, Places,
+ *     research → resolve → photos → ingest → listings → tag (Gemini grounding, Places,
  *     the tagger and filter), then counts the photos kept from the community's
  *     OWN places — the objective answer to "is there in-community footage",
  *     which a 56-agent web-research workflow used to answer at ~150K tokens a
@@ -33,7 +33,7 @@ import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-const FIRST_HALF = 'research,resolve,photos,ingest,tag';
+const FIRST_HALF = 'research,resolve,photos,ingest,listings,tag';
 const SECOND_HALF = 'plan,generate,explore,assemble';
 
 function requireEnv(name: string): string {

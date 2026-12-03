@@ -227,7 +227,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     return {
       error: 'no_community_footage',
       message:
-        'no shot from the community itself — every photo of its own places was dropped; find footage of the community before filming it',
+        'no shot from the community itself — every photo of its own places was dropped, FMLS listing galleries included (run the `listings` step if it has not run); find footage of the community before filming it',
     };
   }
 

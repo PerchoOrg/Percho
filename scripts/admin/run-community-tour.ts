@@ -31,6 +31,10 @@ const ALL_STEPS = [
   // Sites" chip. Missing here until phase366.6, which is how site photos came
   // in through a side script that skipped Tag & Filter.
   'ingest',
+  // FMLS listing galleries, when the community's own places have no photo
+  // (`tour-steps/listing-galleries.ts`, owner 2026-12-03). Before `tag`, so
+  // these are tagged and filtered with everything else.
+  'listings',
   // `tag` was reachable only from the admin chip until 2026-09-03, which
   // made it unrunnable for photos that arrive outside the pipeline —
   // `ingest-community-photos.ts` creates amenity POIs after `photos` has
@@ -53,7 +57,7 @@ type Step = (typeof ALL_STEPS)[number];
  * reviews the approved AND rejected photos by hand between `photos` and `plan`
  * (2026-08-19); resume with `--steps plan,generate,explore,assemble`.
  */
-const DEFAULT_STEPS: readonly Step[] = ['research', 'resolve', 'photos', 'ingest'];
+const DEFAULT_STEPS: readonly Step[] = ['research', 'resolve', 'photos', 'ingest', 'listings'];
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -171,11 +175,38 @@ async function main() {
   const { runResolve } = await import('../../apps/web/lib/poi/tour-steps/resolve.js');
   const { runPhotos } = await import('../../apps/web/lib/poi/tour-steps/photos.js');
   const { runIngest } = await import('../../apps/web/lib/poi/tour-steps/ingest.js');
+  const { runListingGalleries } = await import(
+    '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
+  );
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runGenerate } = await import('../../apps/web/lib/poi/tour-steps/generate.js');
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
   const { runExplore } = await import('./community-explore-step.js');
+
+  // `tag` and what has to follow it, for the step itself and for the `plan`
+  // fallback below.
+  const tagAll = async (): Promise<unknown> => {
+    const current = await getRun(sb, runId as string, scope);
+    if (!current) throw new Error(`run ${runId} vanished`);
+    let result: unknown = await runTag(sb, current);
+    while ((result as { unreached?: number }).unreached) {
+      const again = await getRun(sb, runId as string, scope);
+      if (!again) throw new Error(`run ${runId} vanished`);
+      result = await runTag(sb, again);
+    }
+    // `tag` queues enhancement for the photos its filter kept (phase524);
+    // the render worker does the work out of band. Until an enhanced file
+    // is APPROVED, shots.ts still measures the original — and a fresh
+    // Places photo is 1024-1300px, which needs 2.4-2.8x for the 9:16
+    // canvas and gets dropped. That is why an unattended run once produced
+    // 30 photos and zero shots. The photo table auto-approves 'ready' rows
+    // when an admin opens it, so this is the same policy, not a new one.
+    if (!(result as { error?: unknown }).error) {
+      await settleEnhancements(sb, scope, community.id, runId as string, undefined);
+    }
+    return result;
+  };
 
   for (const step of steps) {
     // Re-read: every step reads what the previous one persisted.
@@ -199,30 +230,35 @@ async function main() {
         // Community only; a city film's photos all come from Places.
         result = await runIngest(sb, run);
         break;
+      case 'listings':
+        // Community only, and only when its own places have nothing.
+        result = city ? { skipped: 'city film' } : await runListingGalleries(sb, run);
+        break;
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
         // which is what fills the statuses the review gate is about. Bounded
         // internally at 220s, so a large pile needs the step run twice — the
         // script goes round itself, so a batch needs no second invocation.
-        result = await runTag(sb, run);
-        while ((result as { unreached?: number }).unreached) {
-          const again = await getRun(sb, runId as string, scope);
-          if (!again) throw new Error(`run ${runId} vanished`);
-          result = await runTag(sb, again);
-        }
-        // `tag` queues enhancement for the photos its filter kept (phase524);
-        // the render worker does the work out of band. Until an enhanced file
-        // is APPROVED, shots.ts still measures the original — and a fresh
-        // Places photo is 1024-1300px, which needs 2.4-2.8x for the 9:16
-        // canvas and gets dropped. That is why an unattended run once produced
-        // 30 photos and zero shots. The photo table auto-approves 'ready' rows
-        // when an admin opens it, so this is the same policy, not a new one.
-        if (!(result as { error?: unknown }).error) {
-          await settleEnhancements(sb, scope, community.id, runId as string, undefined);
-        }
+        result = await tagAll();
         break;
       case 'plan':
         result = await runPlan(sb, run);
+        // The community's own photos were all dropped by `tag`, so `listings`
+        // saw them pending and stood aside. Now that they are gone it runs
+        // (owner 2026-12-03: FMLS listing photos when there is no footage).
+        if (
+          (result as { error?: string }).error === 'no_community_footage' &&
+          !city &&
+          !agentFilm
+        ) {
+          const fromListings = await runListingGalleries(sb, run);
+          if ((fromListings as { added?: number }).added) {
+            await tagAll();
+            const again = await getRun(sb, runId as string, scope);
+            if (!again) throw new Error(`run ${runId} vanished`);
+            result = await runPlan(sb, again);
+          }
+        }
         break;
       case 'generate':
         result = await runGenerate(sb, run);
@@ -421,6 +457,10 @@ function summarise(step: Step, result: unknown): string {
       return `${r.added ?? 0} site photo(s) from ${r.pagesDone ?? 0} page(s)${
         r.pagesLeft ? `, ${r.pagesLeft} page(s) left — run ingest again` : ''
       }`;
+    case 'listings':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.added} community photo(s) from ${r.listings} FMLS listing(s)`;
     case 'tag':
       return `${r.tagged}/${r.total} tagged${
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''

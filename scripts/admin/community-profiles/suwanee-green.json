@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$548K",
+    "label": "asking price",
+    "basis": "Asking price of the one Suwanee Green home for sale on 2 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in Suwanee Green (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/Suwanee%20Green/"
+    }
+  ]
+}

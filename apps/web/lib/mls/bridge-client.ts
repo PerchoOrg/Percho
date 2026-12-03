@@ -106,9 +106,11 @@ export class BridgeClient {
     filter?: ODataFilter,
     top = 100,
     skip = 0,
+    orderby?: string,
   ): Promise<ODataListResponse<ResoProperty>> {
     const params = new URLSearchParams();
     if (filter?.raw) params.set('$filter', filter.raw);
+    if (orderby) params.set('$orderby', orderby);
     params.set('$top', String(top));
     params.set('$skip', String(skip));
     return this.get<ODataListResponse<ResoProperty>>(

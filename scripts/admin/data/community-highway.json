@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -240,6 +240,11 @@
       "road": "I-85",
       "minutes": 10.5,
       "miles": 4.4
+    },
+    "suwanee-green": {
+      "road": "I-85",
+      "minutes": 4.9,
+      "miles": 2
     },
     "towne-village-at-suwanee-dam": {
       "road": "I-985",
