@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 14:00 UTC — phase634: the closing page has the place's picture beside its name; a sharer's line stays on one line
+
+**Objective**: Owner, on phase632's pages: 「community名字旁边加一个照片 地址尽量写在一行」.
+**Actions**: `apps/web/lib/share/share-cut.ts` — `endCardHtml` takes `placePhoto`: a rounded square beside the place's name and city (the name a size down, smaller again for a long one). `oneLine` sizes a sharer's line to fit its width on one line, down to a floor, after which it wraps (3 tests). `CUT_VERSION` 6. `scripts/admin/run-share-cuts.ts` grabs the picture from the film itself, one second in. Pack stills and sample film remade.
+**Decisions**: a frame of the film, not the community's cover: the job already holds the film, a film opens on its place by the plan's rules, and it needs no second read. If an opening shot is a poor picture of the place, that is the film's opening to fix.
+**Verification**: vitest `lib/share` 33/33; four pages looked at side by side — "Keller Williams · vivzh123@gmail.com" and "470.514.6999 · 4415 E Jones Bridge Rd" each on one line; a 51-character line still wraps.
+
 ## 2026-12-03 13:47 UTC — phase633: the re-cut bar is "Human review", one type size, always a state and a button
 
 **Objective**: Owner, on the bar under a film on its Explore page: 「photo review nothing waiting那块的字体很奇怪 大小也不一 … 该叫human review 然后再给具体状态和button」.

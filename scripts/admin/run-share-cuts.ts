@@ -192,7 +192,16 @@ async function cut(row: Waiting): Promise<string> {
       color: { dark: '#111111', light: '#FFFFFF' },
     });
     const photo = await photoData(details.sharer?.photoUrl ?? null);
-    const card = shoot(endCardHtml(p, qr, details, photo), p, dir, 'card');
+    // The picture beside the place's name: the film a second in, past any fade.
+    const still = join(dir, 'place.jpg');
+    spawnSync('ffmpeg', [
+      ...['-y', '-v', 'error', '-ss', '1', '-i', film],
+      ...['-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', still],
+    ]);
+    const placePhoto = existsSync(still)
+      ? `data:image/jpeg;base64,${readFileSync(still).toString('base64')}`
+      : null;
+    const card = shoot(endCardHtml(p, qr, details, photo, placePhoto), p, dir, 'card');
     const out = join(dir, 'cut.mp4');
     execFileSync(
       'ffmpeg',
