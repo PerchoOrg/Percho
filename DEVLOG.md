@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 03:06 UTC — phase604: a share cut too big for storage went out as the bare film
+
+**Objective**: Owner: 「为什么vivian share video 看不到左上角的logo还有最后一页的percho app 下载 但是我分享的视频里有这些」.
+**What was found**: nothing to do with whose account it is — one cut per film (phase599). `share_cuts` held two `failed` rows, both `upload: The object exceeded the maximum allowed size`: Suwanee (`df2726a6…`, 02:34 UTC) and Alpharetta (`bf3e6a7e…`, 02:56 UTC), the two-minute city films. A failed cut answers `bare` (`cutAnswer`), so the app is handed Cloudflare's own MP4 — no mark, no card — and stays that way on every later share, because nothing asks for a failed cut again. Buford, shared 20 s before Alpharetta, came to 44.9 MB and went up. The bucket's `file_size_limit` is 200 MB; the refusal is the project's global upload limit, which a bucket cannot raise (the standard 50 MB fits what was seen: 47.8 MB went up, 57.0 MB did not). The cuts were encoded at crf 21 with a 6 Mbit/s ceiling, which bounds a 2-minute film at ~90 MB; re-cut here with those settings they are 58.0 MB and 57.0 MB. Suwanee Green (a community film) went up at 47.8 MB — the community films were one busy photo from the same failure.
+**Actions**:
+- `apps/web/lib/share/share-cut.ts`: `CUT_MAX_BYTES` (44 MB) and `cutVideoKbps(durationS)` — the picture's `-maxrate` is what fits the film's length under that, 6 Mbit/s at most; `-bufsize` twice it as before. Tests for the rate and for the bound at any length.
+- Same two films re-cut with it: 35.9 MB and 38.3 MB, 7 s each. SSIM against the 6 Mbit/s cut 0.974 overall; frames side by side (brick wall, the hardest thing in the film) not told apart at phone size.
+- After merge: reference worktree pulled, `pnpm share-cuts --retry`.
+**Decisions**:
+- Fit the file, not raise the limit: the global limit is a dashboard setting on the plan, and a 58 MB file is also what the agent's phone has to download before the share sheet opens. Instagram and Rednote re-encode below this rate anyway.
+- `CUT_VERSION` not bumped — the cuts that were made are fine; only the failed rows are asked for again.
+- A failed cut still answers with the bare film (phase598's choice: an agent standing in a kitchen gets a video). Not changed here.
+**Issues**: a failed cut is silent — the log line on the Mac is the only sign. Two shares went out bare before anyone noticed, and the notice was the owner comparing phones.
+**Learnings**: a bucket's `file_size_limit` above the project's global limit means nothing. `-maxrate`/`-bufsize` bound an x264 file's size; crf alone does not.
+**Next steps**: whether a failed cut should show on the admin Dashboard or the Mac mini tab — proposed, not built.
+
 ## 2026-12-03 03:03 UTC — phase603.1: the Community tab answered 500 on some loads; two fixes found on production
 
 **Objective**: phase603 looked at on www.percho.co, signed in as the owner (his word: 「你用我的账号就好了」 — a magic link made with the admin API, its session set as cookies in a headless Chrome; no password involved).

@@ -31,6 +31,22 @@ export const CUT_QR_URL = 'https://www.percho.co/app?s=video';
 /** A wait this long means the render Mac is not answering; the film goes out as it is. */
 export const GIVE_UP_S = 100;
 
+/**
+ * The most a cut is let weigh. Storage turns away an upload over 50 MB
+ * whatever the bucket's own limit says, and a cut it turns away is a failed
+ * cut — the agent is handed the film without its mark or card (phase604: the
+ * two-minute city films, Suwanee and Alpharetta). This leaves room under it.
+ */
+export const CUT_MAX_BYTES = 44_000_000;
+
+const AUDIO_KBPS = 128;
+
+/** The picture's bitrate ceiling (kbit/s) that keeps a film this long under CUT_MAX_BYTES; 6 Mbit/s at most. */
+export function cutVideoKbps(durationS: number): number {
+  const all = (CUT_MAX_BYTES * 8) / 1000 / (durationS + END_CARD_S);
+  return Math.min(6000, Math.floor(all - AUDIO_KBPS));
+}
+
 const GREEN = '#0E4534';
 const INK = '#111111';
 const INK2 = '#5E5E5E';
@@ -115,6 +131,7 @@ export function cutArgs(o: {
     'anullsrc=r=48000:cl=stereo',
   ];
   const sound = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
+  const kbps = cutVideoKbps(o.durationS);
   return [
     '-y',
     ...['-i', o.film, '-i', o.mark],
@@ -138,11 +155,11 @@ export function cutArgs(o: {
       '-crf',
       '21',
       '-maxrate',
-      '6M',
+      `${kbps}k`,
       '-bufsize',
-      '12M',
+      `${kbps * 2}k`,
     ],
-    ...['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart'],
+    ...['-c:a', 'aac', '-b:a', `${AUDIO_KBPS}k`, '-movflags', '+faststart'],
     o.out,
   ];
 }
