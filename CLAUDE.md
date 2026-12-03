@@ -332,6 +332,17 @@ These are the rules that, if broken, the user will be very unhappy:
 7. **Never** use `service_role` key from a Server Component or a Route Handler
    that doesn't first verify the caller is authenticated AND authorized for the
    action. Default to `anon` key + RLS.
+8. **Never** delete a photo or a video that a person uploaded — the owner, a
+   buyer, an agent — unless that person has said, in so many words, to delete
+   it (owner, 2026-12-03). That covers the file in Storage, the video on
+   Cloudflare Stream, and the row that holds it; "nothing points at it", "it
+   is old", "it is a duplicate" and "it was test material" are not permission.
+   A cleanup job may delete only what Percho's own pipeline made (a replaced
+   cut, a rendered clip), and must be able to show that is what it is —
+   `madeByPipeline` in `lib/cleanup/stream-orphans.ts` is the test for Stream.
+   Taking an upload OUT OF USE (a rejection, a film that no longer shows it)
+   is not deleting it, but is still the uploader's call for their own
+   material.
 
 ---
 

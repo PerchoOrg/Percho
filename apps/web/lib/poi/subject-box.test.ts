@@ -11,6 +11,7 @@ import {
   parseSubjectBox,
   subjectKeep,
   sweeps,
+  uploadedBySomeoneElse,
 } from './subject-box';
 import { renderKey } from './tour-steps/generate';
 import { SYSTEM as TAGGER_PROMPT } from './vision-tagger';
@@ -197,5 +198,32 @@ describe('appliedBox', () => {
     expect(appliedBox({ subject_box: box, subject_box_by: null })).toBeNull();
     expect(appliedBox({ subject_box: box })).toBeNull();
     expect(appliedBox({ subject_box: null, subject_box_by: 'agent-1' })).toBeNull();
+  });
+});
+
+describe('uploadedBySomeoneElse', () => {
+  it("refuses another agent's upload, whoever asks", () => {
+    expect(
+      uploadedBySomeoneElse({ source: 'agent_upload', attribution: { agent_id: 'a2' } }, 'owner'),
+    ).toBe(true);
+    // No name on it at all: still somebody's upload, not the caller's.
+    expect(uploadedBySomeoneElse({ source: 'agent_upload', attribution: null }, 'owner')).toBe(
+      true,
+    );
+  });
+
+  it('lets a person take out their own upload, and what Percho gathered itself', () => {
+    expect(
+      uploadedBySomeoneElse(
+        { source: 'agent_upload', attribution: { agent_id: 'owner' } },
+        'owner',
+      ),
+    ).toBe(false);
+    expect(uploadedBySomeoneElse({ source: 'google_places', attribution: {} }, 'owner')).toBe(
+      false,
+    );
+    expect(uploadedBySomeoneElse({ source: 'community_site', attribution: {} }, 'owner')).toBe(
+      false,
+    );
   });
 });

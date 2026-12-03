@@ -1,6 +1,6 @@
 /**
  * Every Cloudflare Stream uid the database still points at, read from all
- * seven columns that hold one, plus the stalled home-tour runs the cleanup
+ * ten columns that hold one, plus the stalled home-tour runs the cleanup
  * panel offers to close.
  *
  * The `live` / `superseded` split is the whole safety story, so it is spelled
@@ -87,7 +87,37 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
       ),
     ]);
 
+  // What people uploaded (phase616): an agent's footage, a buyer's
+  // contribution. Always live — an upload is deleted only by the person who
+  // made it, through their own screen, never from the cleanup panel. Read one
+  // after another: the seven above already share one statement budget.
+  const agentMedia = await readAllPages((from, to) =>
+    sb
+      .from('agent_film_media')
+      .select('cf_video_id')
+      .not('cf_video_id', 'is', null)
+      .order('id')
+      .range(from, to),
+  );
+  const contributions = await readAllPages((from, to) =>
+    sb
+      .from('community_contribution_media')
+      .select('cf_video_id')
+      .not('cf_video_id', 'is', null)
+      .order('id')
+      .range(from, to),
+  );
+  const footage = await readAllPages((from, to) =>
+    sb.from('poi_photos').select('footage').not('footage', 'is', null).order('id').range(from, to),
+  );
+
   const live: Array<string | null | undefined> = [];
+  for (const m of agentMedia) live.push(m.cf_video_id);
+  for (const m of contributions) live.push(m.cf_video_id);
+  for (const p of footage) {
+    const uid = (p.footage as { cf_video_id?: unknown } | null)?.cf_video_id;
+    if (typeof uid === 'string') live.push(uid);
+  }
   for (const v of videos) {
     live.push(v.cf_video_id, v.cf_video_id_landscape, v.cf_video_id_square);
   }

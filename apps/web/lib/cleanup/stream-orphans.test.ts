@@ -3,12 +3,15 @@ import {
   type StreamAsset,
   buildRefMap,
   classifyStreamAssets,
+  madeByPipeline,
   splitFilmCuts,
 } from './stream-orphans';
 
 const HOUR = 3_600_000;
 const NOW = Date.parse('2026-08-23T21:00:00Z');
+// A cut the render worker uploaded — the only kind this panel may delete.
 const asset = (uid: string, hoursAgo: number, duration: number | null = 30): StreamAsset => ({
+  madeByPipeline: true,
   uid,
   created: new Date(NOW - hoursAgo * HOUR).toISOString(),
   duration,
@@ -128,5 +131,31 @@ describe('splitFilmCuts', () => {
       { ...cut('community:a', '2026-12-03', null, 'held'), audio_from: 'a1' },
     ]);
     expect(live.sort()).toEqual(['a1', 'a2']);
+  });
+});
+
+describe('only what the pipeline made can be deleted', () => {
+  it("knows the render worker's stamp and nothing else", () => {
+    expect(madeByPipeline({ scope: 'community_tour_assemble' })).toBe(true);
+    expect(madeByPipeline({ scope: 'city_tour_assemble' })).toBe(true);
+    // A direct upload: an agent's footage, a buyer's contribution, a listing video.
+    expect(madeByPipeline({ maxDurationSeconds: '600' })).toBe(false);
+    expect(madeByPipeline({ scope: 'agent_film_media' })).toBe(false);
+    expect(madeByPipeline(null)).toBe(false);
+    expect(madeByPipeline(undefined)).toBe(false);
+  });
+
+  it('never offers an upload nothing points at, however old', () => {
+    const old = '2026-01-01T00:00:00Z';
+    const report = classifyStreamAssets({
+      assets: [
+        { uid: 'upload', created: old, duration: 60, state: 'ready', madeByPipeline: false },
+        { uid: 'unknown', created: old, duration: 60, state: 'ready' },
+        { uid: 'old-cut', created: old, duration: 60, state: 'ready', madeByPipeline: true },
+      ],
+      refs: buildRefMap({ live: [], assemblies: ['old-cut'] }),
+      now: Date.parse('2026-12-03T00:00:00Z'),
+    });
+    expect(report.deletable.map((a) => a.uid)).toEqual(['old-cut']);
   });
 });

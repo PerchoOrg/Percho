@@ -214,9 +214,22 @@ export async function verifyWebhookSignature(opts: {
  * pages by `created` — `asc=false` plus `before` walks backwards from newest.
  */
 export async function listVideos(): Promise<
-  Array<{ uid: string; created: string; duration: number | null; status: { state: string } }>
+  Array<{
+    uid: string;
+    created: string;
+    duration: number | null;
+    status: { state: string };
+    /** What the uploader said about it; the render worker stamps `scope` on its own. */
+    meta?: Record<string, unknown> | null;
+  }>
 > {
-  type Video = { uid: string; created: string; duration: number | null; status: { state: string } };
+  type Video = {
+    uid: string;
+    created: string;
+    duration: number | null;
+    status: { state: string };
+    meta?: Record<string, unknown> | null;
+  };
   const out: Video[] = [];
   let before: string | undefined;
   // 20 pages of 1000 is far beyond anything this account will hold; the bound

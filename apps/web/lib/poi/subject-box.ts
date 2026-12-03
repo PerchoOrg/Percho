@@ -500,6 +500,31 @@ export async function mayEditBox(
 
 export type BoxVerdict = 'approved' | 'redrawn' | 'none' | 'deleted';
 
+/** Thrown by `deletePhoto` for a photo another person uploaded. */
+export class UploadedByOther extends Error {
+  constructor() {
+    super('uploaded_by_other');
+  }
+}
+
+/**
+ * Is this a photo somebody other than the caller uploaded? PURE.
+ *
+ * Owner 2026-12-03 (phase616): 「所有我 用户或者agents上传的video和照片永远不能删
+ * 除非他们明确说要删」. The review's Delete only marks a photo rejected — no file
+ * is removed — but that still takes an agent's own material out of use on
+ * somebody else's say-so, so it is refused: their upload leaves when they
+ * remove it. What Percho gathered itself (Google, a community's site, a
+ * listing gallery) is his to take out, and so is his own upload.
+ */
+export function uploadedBySomeoneElse(
+  photo: { source: string | null; attribution: unknown },
+  agentId: string,
+): boolean {
+  if (!photo.source || !/upload|contribution/i.test(photo.source)) return false;
+  return (photo.attribution as { agent_id?: unknown } | null)?.agent_id !== agentId;
+}
+
 /**
  * Take a photo out (phase611): a duplicate, an unclear one, one that says
  * nothing. The photo is rejected for every film, the way an editorial
@@ -514,9 +539,10 @@ export async function deletePhoto(
 ): Promise<void> {
   const { data } = await sb
     .from('poi_photos')
-    .select('subject_box')
+    .select('subject_box, source, attribution')
     .eq('id', photoId)
     .maybeSingle();
+  if (data && uploadedBySomeoneElse(data, agentId)) throw new UploadedByOther();
   await recordRuling(sb, photoId, agentId, 'deleted', asSubjectBox(data?.subject_box), reason);
   const { error } = await sb
     .from('poi_photos')
