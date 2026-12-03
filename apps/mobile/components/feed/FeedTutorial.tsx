@@ -47,6 +47,8 @@ export interface TutorialBox {
 interface FeedTutorialProps {
 	/** The card in front, in the coordinates of the view this fills. */
 	card: TutorialBox;
+	/** The card has a share disc, which sits in the corner past the heart. */
+	shared: boolean;
 	/** The button over Explore, when the card has one. */
 	deckLabel?: string;
 	/** The last step's button, or Skip. */
@@ -63,6 +65,7 @@ const SCRIM = "rgba(14,13,11,0.78)";
 function windowFor(
 	target: TutorialTarget,
 	card: TutorialBox,
+	shared: boolean,
 ): TutorialBox | null {
 	const disc = (fromRight: number): TutorialBox => ({
 		x:
@@ -93,11 +96,12 @@ function windowFor(
 	switch (target) {
 		case "none":
 			return null;
-		// The row reads mute, share, thumbs-down, heart: the heart is last.
+		// The row reads mute, thumbs-down, heart, share: the heart is one in
+		// from the corner when the card can be shared.
 		case "heart":
-			return disc(0);
+			return disc(shared ? 1 : 0);
 		case "dislike":
-			return disc(1);
+			return disc(shared ? 2 : 1);
 		case "explore":
 			return action(0);
 		case "deck":
@@ -105,7 +109,12 @@ function windowFor(
 	}
 }
 
-export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
+export function FeedTutorial({
+	card,
+	shared,
+	deckLabel,
+	onDone,
+}: FeedTutorialProps) {
 	const steps = tutorialSteps(deckLabel);
 	const [index, setIndex] = useState(0);
 	const [page, setPage] = useState({ width: 0, height: 0 });
@@ -126,7 +135,7 @@ export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
 		});
 		onDone();
 	};
-	const hole = windowFor(step.target, card);
+	const hole = windowFor(step.target, card, shared);
 	// The caption goes on whichever side of the window has the room.
 	const captionBelow =
 		hole !== null && hole.y + hole.height / 2 < page.height / 2;

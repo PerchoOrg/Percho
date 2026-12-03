@@ -118,6 +118,12 @@
  * 「两个同时出现 太冗余 把ask vivian放在头像下面并且把头像那部分都做成可以点击的」.
  * So on such a film the circle IS the tag: a clear button over it, "Ask
  * <name>" under it, no photo.
+ *
+ * ── Share takes the corner (phase619) ───────────────────────────────────────
+ *
+ * Owner, 2026-12-03: 「在所有地方 把转发键的位置换到最右上角」. Share is the
+ * last disc now, on every face and on the explore hero; the heart, last since
+ * phase415, is one in from it, the thumbs-down still beside it.
  */
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { redline } from "../../theme/tokens";
@@ -231,7 +237,7 @@ function Disc({
 	);
 }
 
-/** The top-right corner: mute, share, hide and save, each its own disc, in a row. */
+/** The top-right corner: mute, hide, save and share, each its own disc, in a row. */
 export function CardCorner({
 	sound,
 	save,
@@ -299,7 +305,6 @@ export function CardCorner({
 							name={sound.on ? "soundOn" : "soundOff"}
 						/>
 					)}
-					{share && <Disc control={share} label="Share" name="share" />}
 					{hide && (
 						<Disc
 							control={hide}
@@ -312,7 +317,7 @@ export function CardCorner({
 			    signals with everywhere else — and turns it red (gold until the
 			    owner's 「爱心是红色」). Heart and the
 			    paper-plane share since phase395 (owner pick off
-			    `/demos/card-icons-v2`). Last in the row since phase415. */}
+			    `/demos/card-icons-v2`). Last in the row from phase415 until share took the corner (phase619). */}
 					{save && (
 						<Disc
 							control={save}
@@ -322,6 +327,8 @@ export function CardCorner({
 							{...(save.saved ? { color: redline.saved } : {})}
 						/>
 					)}
+					{/* Share is the corner's own disc since phase619. */}
+					{share && <Disc control={share} label="Share" name="share" />}
 				</View>
 				{tag}
 			</View>

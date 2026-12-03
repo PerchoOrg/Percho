@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 06:45 UTC — phase619: share is the last disc in the corner, everywhere in the app
+
+**Objective**: Owner: 「在所有地方 把转发键的位置换到最右上角」.
+**Actions**: `CardCorner` draws share after the heart, so the row reads mute, thumbs-down, heart, share on every feed face (community, city, home) and on the explore hero of a community and a city, which use the same row. `MediaCarousel` (a home's page) swaps its two buttons: save, then share. `FeedTutorial` lit the heart and the thumbs-down by counting discs from the right; it now takes `shared` from the feed and counts one further in when the card in front has a share disc.
+**Decisions**: This undoes the heart's place from phase415 (「爱心放到最右边」); his newer word wins. The heart and the thumbs-down stay side by side. Not moved, because they are not the round share button: "Share" as a labelled button on an agent's own film page, "Share this home" and the share row in the More sheets. The web's old browse feed keeps share in its right-hand rail — it was moved there out of the top right on purpose, and he tests the app.
+**Verification**: mobile tsc 0, vitest 1197 passed, biome clean on the changed files but for one warning already in `feed.tsx`. Not seen on a device.
+**Next steps**: it reaches phones with the next OTA, on his word.
 ## 2026-12-03 06:45 UTC — phase618: both card action buttons are white
 
 **Objective**: Owner asked why Explore is white when the other buttons are not, then: 「都白色」.
