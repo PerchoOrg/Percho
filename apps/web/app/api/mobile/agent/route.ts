@@ -11,7 +11,15 @@
  * agent sign themselves up in the app. The card needs a name, a brokerage
  * and a phone or an email; the licence number is optional.
  */
-import { agentCard, agentOf, mobileUser, notAgent, unauthorized } from '@/lib/agent-films/server';
+import {
+  type AgentRow,
+  agentCard,
+  agentOf,
+  mobileUser,
+  notAgent,
+  unauthorized,
+  videoShareAllowed,
+} from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { nextCandidate, slugify } from '@/lib/utils/slug';
 import { AgentJoin } from '@/lib/zod/agent-films';
@@ -19,12 +27,18 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
+/** The agent's card, and whether their share sheet offers the video (phase592). */
+const ownCard = async (agent: AgentRow) => ({
+  ...agentCard(agent),
+  canShareVideo: await videoShareAllowed(agent.id),
+});
+
 export async function GET(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
   const agent = await agentOf(user.id);
   if (!agent) return notAgent();
-  return NextResponse.json({ agent: agentCard(agent) });
+  return NextResponse.json({ agent: await ownCard(agent) });
 }
 
 export async function POST(req: Request) {
@@ -94,6 +108,6 @@ export async function POST(req: Request) {
 
   const agent = await agentOf(user.id);
   return agent
-    ? NextResponse.json({ agent: agentCard(agent) })
+    ? NextResponse.json({ agent: await ownCard(agent) })
     : NextResponse.json({ error: 'save_failed' }, { status: 500 });
 }

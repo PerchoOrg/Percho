@@ -252,6 +252,7 @@ export type Database = {
           super_admin: boolean
           updated_at: string
           user_id: string
+          video_share_enabled: boolean
           voice_id: string | null
           voice_created_at: string | null
         }
@@ -271,6 +272,7 @@ export type Database = {
           super_admin?: boolean
           updated_at?: string
           user_id: string
+          video_share_enabled?: boolean
           voice_id?: string | null
           voice_created_at?: string | null
         }
@@ -290,6 +292,7 @@ export type Database = {
           super_admin?: boolean
           updated_at?: string
           user_id?: string
+          video_share_enabled?: boolean
           voice_id?: string | null
           voice_created_at?: string | null
         }

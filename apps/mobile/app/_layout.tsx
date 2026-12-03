@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LaunchAnimation } from "../components/LaunchAnimation";
 import { RoleGate } from "../components/RoleGate";
+import { ShareVideoNotice } from "../components/ShareVideoNotice";
 import { TAB_BAR_FONT, TAB_BAR_FONT_FILL } from "../components/TabBarIconFont";
 import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
@@ -110,6 +111,7 @@ export default function RootLayout() {
 					<StatusBar style="dark" />
 					<Stack screenOptions={{ headerShown: false }} />
 					<RoleGate />
+					<ShareVideoNotice />
 				</SafeAreaProvider>
 			) : (
 				<View style={{ flex: 1, backgroundColor: colors.bg }} />

@@ -122,6 +122,38 @@ function streamHost(): string {
   return trimmed.endsWith('.cloudflarestream.com') ? trimmed : `${trimmed}.cloudflarestream.com`;
 }
 
+/** A Stream download as its API reports it (`result.default`). */
+export function downloadState(json: unknown): { url: string | null; percent: number } {
+  const d = (json as { result?: { default?: Record<string, unknown> } } | null)?.result?.default;
+  const ready = d?.status === 'ready' && typeof d.url === 'string';
+  const percent = typeof d?.percentComplete === 'number' ? d.percentComplete : 0;
+  return {
+    url: ready ? (d.url as string) : null,
+    percent: ready ? 100 : Math.max(0, Math.min(99, Math.round(percent))),
+  };
+}
+
+/**
+ * The video as an MP4 file (Stream's downloads API). The POST is idempotent:
+ * it starts the file being made, or answers with the one already there —
+ * `url` is null until it is ready, so the caller asks again.
+ *
+ * Making and keeping the file is free; each download is billed as that
+ * film's minutes delivered, like a play.
+ */
+export async function requestDownload(
+  videoId: string,
+): Promise<{ url: string | null; percent: number }> {
+  const res = await fetch(`${CF_API_BASE}/accounts/${accountId()}/stream/${videoId}/downloads`, {
+    method: 'POST',
+    headers: authHeaders(),
+  });
+  if (!res.ok) {
+    throw new Error(`Cloudflare Stream download failed: ${res.status} ${await res.text()}`);
+  }
+  return downloadState(await res.json());
+}
+
 /**
  * Verify a Cloudflare Stream webhook signature.
  *
