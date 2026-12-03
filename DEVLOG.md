@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 05:25 UTC — phase608.1: applied; Hillshire as the sample — and a commit that swept up another session's files
+
+**Actions**: main `af4c5d82`; "Applying migration 20261203120000_poi_photos_subject_box_model.sql... Finished"; queues empty, nine render workers restarted (20:01:59 PST). Hillshire Commons: the strong model over its 28 photos (19 boxed, 9 no subject; ~$0.30) and the 18 boxed clips that do not play as Seedance rendered locally with their real moves and durations beside the shipped clips — `apps/web/public/demos/subject-box-hillshire/` (video in storage). The UPS Store, which filled the card with "The U", is panned across its whole name; Wilkes Meat Market likewise; the playground and Matt Community Park are slow pans that reach 73% and 78% of their subject in 3.5 s.
+**Issues**:
+- **My mistake**: `ws claim` handed me ws7 and I kept typing the ws6 path from earlier turns — after another session (admin dashboard) had been given ws6. My `git add -A` committed its five unfinished files with mine on its branch, and my checkout took them off its disk. Nothing was pushed: the merge that would have carried them was a no-op because the commit was on the wrong branch. The other session recovered its files and told me; phase608 was rebuilt in ws7 from my eleven files only and that is what is on main. The mixed commit `2112afba` survives only as two local refs. The memory note about using the claimed path existed and I did not follow it: every command now takes the path from the claim.
+- Content, not framing, seen in the sample: "Hillshire Entrance" is the Sawnee Mountain Preserve visitor-center sign, "Hillshire Clubhouse" is a row of shops (Myth & Legend), and Greens Corners Shopping Center is a blurred phone photo.
+**Resolution**: No clip in production rendered, no film re-cut, no OTA.
+**Next steps**: his look at the pace; then the strong model over the other films (~$10), re-cuts, the OTA.
+
 ## 2026-12-03 05:05 UTC — phase608: big pictures — every wide subject is panned, a place slowly; the strong model finds the subject of a cut's photos
 
 **Objective**: Owner, with two screenshots of Hillshire's film ("The U" of The UPS Store filling the card): 「主体识别是第第一步 第二部要有big pictures 平移又是不可缺少 举个例子 店面要是有字要展示全 其他部分不一定都要 湖景游泳池 网球场要big pictures 尽量多包括一点 但不要移动太快」, and asked what the strong model costs for tagging too. Told the measured figures and the proposal — cheap model tags, strong model only for the photos of a cut; three framing rules — he said 「按照你说的来做」.
