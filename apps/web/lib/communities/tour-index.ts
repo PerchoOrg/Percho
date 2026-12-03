@@ -24,7 +24,25 @@ export type TourAssemblyRow = {
   community_id: string;
   status: string;
   updated_at: string | null;
+  /** Says why a `failed` cut failed — or that the owner took the film down. */
+  error?: string | null;
+  cf_stream_uid?: string | null;
 };
+
+/**
+ * Where a place stands, in the words the index shows (phase610):
+ *   live       its newest cut is a finished film
+ *   withdrawn  its newest cut was taken down by the owner — stored as `failed`
+ *              with an error beginning "withdrawn" / "pulled"
+ *   failed     its newest cut failed to render
+ *   stuck      no film, and its run has not moved for a day
+ *   working    no film yet, run in progress
+ *   none       the pipeline has not touched it
+ */
+export type TourState = 'live' | 'withdrawn' | 'failed' | 'stuck' | 'working' | 'none';
+
+/** A run that has sat in one step this long is not being worked on. */
+export const STUCK_AFTER_MS = 24 * 3_600_000;
 
 export type TourPoiRow = {
   community_id: string;
@@ -41,6 +59,12 @@ export type TourActivity = {
   videosFailed: number;
   /** Newest run-or-assembly timestamp; null when neither carries one. */
   lastActivityAt: string | null;
+  /** The newest cut: its outcome, when, and the film's Stream id when it has one. */
+  lastCut: {
+    outcome: 'live' | 'withdrawn' | 'failed';
+    at: string | null;
+    uid: string | null;
+  } | null;
 };
 
 function empty(): TourActivity {
@@ -52,6 +76,7 @@ function empty(): TourActivity {
     videosReady: 0,
     videosFailed: 0,
     lastActivityAt: null,
+    lastCut: null,
   };
 }
 
@@ -102,8 +127,18 @@ export function foldTourActivity(input: {
   for (const asm of input.assemblies) {
     const a = at(asm.community_id);
     a.lastActivityAt = newer(a.lastActivityAt, asm.updated_at);
+    const withdrawn = asm.status === 'failed' && /^\s*(withdrawn|pulled)\b/i.test(asm.error ?? '');
     if (asm.status === 'ready') a.videosReady += 1;
-    else if (asm.status === 'failed') a.videosFailed += 1;
+    // A film the owner took down is not a failed render.
+    else if (asm.status === 'failed' && !withdrawn) a.videosFailed += 1;
+    if (asm.status !== 'ready' && asm.status !== 'failed') continue;
+    if (!a.lastCut || millis(asm.updated_at) >= millis(a.lastCut.at)) {
+      a.lastCut = {
+        outcome: asm.status === 'ready' ? 'live' : withdrawn ? 'withdrawn' : 'failed',
+        at: asm.updated_at,
+        uid: asm.cf_stream_uid ?? null,
+      };
+    }
   }
 
   for (const p of input.pois) {
@@ -131,4 +166,17 @@ export function sortByLastActivity<T extends { lastActivityAt: string | null }>(
  */
 export function newerTimestamp(a: string | null, b: string | null): string | null {
   return newer(a, b);
+}
+
+/** Runs end at `assembled` or `failed`; `review` waits on a person. */
+const RESTING = new Set(['assembled', 'failed']);
+
+export function tourState(a: TourActivity | undefined, now: number): TourState {
+  if (!a || (a.runCount === 0 && !a.lastCut)) return 'none';
+  if (a.lastCut?.outcome === 'live') return 'live';
+  if (a.lastCut?.outcome === 'withdrawn') return 'withdrawn';
+  if (a.stage && !RESTING.has(a.stage)) {
+    return now - millis(a.lastActivityAt) > STUCK_AFTER_MS ? 'stuck' : 'working';
+  }
+  return a.lastCut?.outcome === 'failed' || a.stage === 'failed' ? 'failed' : 'none';
 }

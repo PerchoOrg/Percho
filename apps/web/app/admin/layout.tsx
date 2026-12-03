@@ -13,7 +13,8 @@
  *   - Worker reads "Mac mini", Usage reads "Dashboard".
  *
  * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
- * the photo tables) and `/admin/pipeline/listing-nearby` (linked from Jobs).
+ * the photo tables). Home Nearby (`/admin/pipeline/listing-nearby`) went with
+ * the old Jobs list in phase610 — nothing linked to it any more.
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
@@ -46,7 +47,6 @@ const TABS: AdminNavTab[] = [
     label: 'Jobs',
     href: '/admin/pipeline/bucket-jobs',
     icon: <ListVideo size={15} />,
-    match: ['/admin/pipeline/listing-nearby'],
   },
   { id: 'music', label: 'Music', href: '/admin/pipeline/bgm', icon: <Music size={15} /> },
   {

@@ -11,7 +11,13 @@
  * Cities are few, so everything is read and searched in the browser.
  */
 
-import { foldTourActivity, newerTimestamp, sortByLastActivity } from '@/lib/communities/tour-index';
+import {
+  foldTourActivity,
+  newerTimestamp,
+  sortByLastActivity,
+  tourState,
+} from '@/lib/communities/tour-index';
+import { filmThumb, loadFilmWatches } from '@/lib/communities/tour-watches';
 import { createServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import CommunityNearbyTable, {
@@ -22,11 +28,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminCityToursPage() {
   const sb = createServiceClient();
-  const [cities, runs, assemblies, pois] = await Promise.all([
-    sb.from('cities').select('id, name, state, updated_at').order('name'),
+  const [cities, runs, assemblies, pois, watches] = await Promise.all([
+    sb.from('cities').select('id, name, slug, state, updated_at').order('name'),
     sb.from('city_tour_runs').select('city_id, status, updated_at'),
-    sb.from('city_tour_assemblies').select('city_id, status, updated_at'),
+    sb.from('city_tour_assemblies').select('city_id, status, updated_at, error, cf_stream_uid'),
     sb.from('city_pois').select('city_id, status'),
+    loadFilmWatches(sb),
   ]);
   for (const r of [cities, runs, assemblies, pois]) {
     if (r.error) throw new Error(`city tour index query failed: ${r.error.message}`);
@@ -57,6 +64,10 @@ export default async function AdminCityToursPage() {
       videosFailed: a?.videosFailed ?? 0,
       lastActivityAt,
       lastActivityLabel: formatAge(lastActivityAt, now),
+      film: tourState(a, now),
+      thumb: a?.lastCut?.outcome === 'live' ? filmThumb(a.lastCut.uid) : null,
+      // The app names a city film two ways, by where it was watched.
+      watches: (watches.get(`city/${c.slug}`) ?? 0) + (watches.get(`area-city:${c.slug}`) ?? 0),
     };
   });
 
