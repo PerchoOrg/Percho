@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 02:16 UTC — phase600.1: the subject box applied — migration, workers, one film boxed; its re-cut waits on the owner
+
+**Objective**: Finish phase600 on production and show the owner one film before any batch.
+**Actions**:
+- Merged to main `1fe82420`. `echo | pnpm db:push` from the reference worktree: "Applying migration 20261203050000_poi_photos_subject_box.sql... Finished". Queues were empty; all nine render workers kickstarted (start time 18:09:39 PST).
+- `subject-boxes.ts --slug water-oak-estates` (no `--recut`): 24 photos, the model boxed 20 and said "no subject" for 4; 10 of the 24 clips had part of their subject outside the old centred frame. ~$0.007.
+- Those ten clips rendered locally with their real moves, durations and boxes, beside the clips now in the film: `apps/web/public/demos/subject-box-v1/` (a 30 s side-by-side and two sheets; page in Chinese).
+**Decisions**: The film itself was NOT re-cut. None of the 52 live community films has its narration lines in the phase594 store (they were voiced before it existed), so the first re-assembly of each voices it again — one TTS request, a new take, possibly on the fallback model today. His rule since phase594 is that he hears what a re-assembly re-buys before it runs. This applies equally to the app's Save: the first box saved on a film re-voices it once, and is free after that.
+**Issues**:
+- Publix at Harbins 316: the model boxed the whole store front (full width), so the new clip pans across it and opens on half the name, where the old centred clip had it whole. The remedy is the hand-drawn box; a tighter prompt was already tried once.
+- In Hillshire Commons' film the shot labelled "Hillshire Entrance" is a photo of the Sawnee Mountain Preserve visitor-center sign. Seen while probing; not this phase's.
+**Next steps**: his word on (a) re-cutting Water Oak Estates with a re-voice, or building the re-cut so it keeps the film's existing sound track first; (b) the pan speed for a subject wider than the frame; (c) an OTA for "Subject" in the photo viewer; (d) the batch for the other films.
+
 ## 2026-12-03 02:12 UTC — phase600: a photo's subject stays in the frame — a model finds it, a person can redraw it
 
 **Objective**: Owner: 「有一个很严重的 影响我们视频质量的问题 就是视频里渲染的照片丢失了主体部分 比如只播放一侧却丢了中间的门和字 用户就不知道是什么了」. He offered two fixes — a model finds the subject and ffmpeg keeps it; or a box drawn on the photo in the Explore page, by an admin or the film's maker, that re-cuts the film — and then said 「同时都做 双保险」. Asked whether a subject too wide for the frame may be shown small on a blurred copy of the photo: no.
