@@ -178,11 +178,7 @@ async function main() {
     if (video) {
       // At the canvas's height — the still that stands for the video wherever
       // a photo is read.
-      const still = await videoStill(
-        m.cf_video_id as string,
-        Number(m.duration_s),
-        community.name,
-      );
+      const still = await videoStill(m.cf_video_id as string, Number(m.duration_s), community.name);
       if (!still) {
         console.warn(`  ! ${m.id}: no frame from video ${m.cf_video_id}, skipped`);
         skipped += 1;
