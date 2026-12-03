@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:05 UTC — phase613: a picture-only re-cut keeps the film's sound; replaced films leave Stream after 30 days (script, dry)
+
+**Objective**: Owner, on what one change costs: 「对用旧的音轨就好 第一次还是要重录的吧 存储旧的视频30天之后删掉」.
+**Actions**:
+- **Sound kept** — `scripts/render-worker/kept_sound.py`: the previous cut is fetched from Stream as an MP4 and its audio stream is copied (not re-encoded) onto the new picture. `tour_assemblies.audio_from` / `city_tour_assemblies.audio_from` (`20261203150000_assemblies_audio_from.sql`) names the cut to take it from. `recutFilm` sets it when no shot was removed — every clip is then as long as it was and the film the same length; the worker's own verbatim re-cut sets it too. In `process_assembly` a kept track skips narration, music and the mix. Any way it can fail — no download, no audio in the old file, lengths more than 0.25 s apart — falls back to voicing and mixing as before.
+- So, to his question: no, not even the first time. A re-framing never voices anything. A re-cut that removes a shot is shorter and is voiced again; the first such re-cut of a film voices all its lines (one request, free allowance), later ones only the rewritten line.
+- **Old films** — `scripts/admin/prune-superseded-films.ts`: a ready cut of a community's own film or a city's film that is not the newest, whose successor was made 30+ days ago. Never one anything else points at (`loadStreamRefs` live), one a queued re-cut takes its sound from, or any Spotlight cut. Deletes from Stream, then clears `cf_stream_uid` / `video_url` on the row. Dry unless `--apply`; refuses `--days` under 30.
+**Decisions**: The 30 days run from when the replacement arrived, so the film he might want back is kept a month after it was replaced. The script is not on a timer: its first real run would delete the whole backlog of replaced cuts at once, which is irreversible, so he sees the dry count first.
+**Verification**: pytest 213 (5 new, real ffmpeg: the new picture carries the old audio stream bit for bit; another length, a failed download and a silent old cut each keep nothing). Against production, read-only: Hillshire's live film downloaded from Stream and its sound put on a re-encoded copy of its picture — 78.03 s both, AAC stream copied. Web tsc 0, `lib/poi` 508.
+**Issues**: Stream re-encodes every upload, so a track kept across many re-cuts is re-encoded once per re-cut on their side. `apps/web/lib/cleanup/refs.ts` (the admin cleanup panel) does not read `city_tour_assemblies` or `share_cuts`: to that panel a city's film is unreferenced. Not touched here; raised with the owner.
+**Next steps**: db push, restart workers, the dry count; OTA of phase611–612's app half on his word.
+
 ## 2026-12-03 07:20 UTC — phase612: a re-cut applies only what he ruled on; a city's film has the same Re-cut
 
 **Objective**: Owner, told that a film's Re-cut would also apply the model's boxes he had not looked at: 「city也一样recut包含的是所有approve的 ai或者我限定的 但是要approve 不然就不改」. And: what does one change cost, can it be zero.

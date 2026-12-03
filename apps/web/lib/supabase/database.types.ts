@@ -680,6 +680,7 @@ export type Database = {
       }
       city_tour_assemblies: {
         Row: {
+          audio_from: string | null
           bgm: Json | null
           cf_stream_uid: string | null
           city_id: string
@@ -695,6 +696,7 @@ export type Database = {
           video_url: string | null
         }
         Insert: {
+          audio_from?: string | null
           bgm?: Json | null
           cf_stream_uid?: string | null
           city_id: string
@@ -710,6 +712,7 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          audio_from?: string | null
           bgm?: Json | null
           cf_stream_uid?: string | null
           city_id?: string
@@ -3899,6 +3902,7 @@ export type Database = {
       }
       tour_assemblies: {
         Row: {
+          audio_from: string | null
           bgm: Json | null
           cf_stream_uid: string | null
           community_id: string
@@ -3917,6 +3921,7 @@ export type Database = {
           agent_film_id: string | null
         }
         Insert: {
+          audio_from?: string | null
           bgm?: Json | null
           cf_stream_uid?: string | null
           community_id: string
@@ -3935,6 +3940,7 @@ export type Database = {
           agent_film_id?: string | null
         }
         Update: {
+          audio_from?: string | null
           bgm?: Json | null
           cf_stream_uid?: string | null
           community_id?: string
