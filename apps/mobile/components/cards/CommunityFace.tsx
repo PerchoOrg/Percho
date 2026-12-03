@@ -305,7 +305,7 @@ interface CommunityFaceProps {
 	onExplore?: () => void;
 	/**
 	 * The way into the place's own deck — a city's neighbourhoods, a
-	 * neighbourhood's homes — as the glass button under Explore. Absent for a
+	 * neighbourhood's homes — as the white button above Explore. Absent for a
 	 * card with nothing one level down.
 	 */
 	deck?: { label: string; accessibilityLabel: string; onPress: () => void };
@@ -1011,8 +1011,8 @@ export function CommunityFace({
 
 			{/* Explore and the place's own deck: round buttons with their words,
 			    one over the other at the lower right, standing on the progress
-			    bar (phase580–581). Explore is the white one, what breathes at
-			    82%, and the LOWER of the two (phase583; owner: 「explore在下」),
+			    bar (phase580–581). Both are white (phase618; owner: 「都白色」).
+			    Explore is what breathes at 82%, and the LOWER of the two (phase583; owner: 「explore在下」),
 			    so it is in the same place on a card with one button and a card
 			    with two. */}
 			{(!!onExplore || !!deck) && (
@@ -1028,10 +1028,10 @@ export function CommunityFace({
 								pressed && styles.ctaPressed,
 							]}
 						>
-							<View style={[styles.actionDisc, styles.actionDiscGlass]}>
+							<View style={[styles.actionDisc, styles.actionDiscWhite]}>
 								<ActionGlyph
 									name={deck.label === "Homes" ? "home" : "homes"}
-									color="#FFFFFF"
+									color="#181B18"
 								/>
 							</View>
 							<Text style={styles.actionLabel} numberOfLines={1}>
@@ -1514,14 +1514,8 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	/** Explore: the one white thing on the card. */
+	/** Explore and the deck: the white things on the card. */
 	actionDiscWhite: { backgroundColor: "rgba(255,255,255,0.92)" },
-	/** The deck: the corner discs' glass, with a hairline to hold its edge. */
-	actionDiscGlass: {
-		backgroundColor: redline.photoPill,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: "rgba(255,255,255,0.45)",
-	},
 	actionLabel: {
 		fontSize: 11.5,
 		lineHeight: ACTION_LABEL_LINE,

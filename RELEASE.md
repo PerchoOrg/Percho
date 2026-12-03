@@ -17,6 +17,9 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-12-03
+- On a place's card, the Homes / Communities button is now white like Explore, so the two buttons at the lower right match
+
 ### 2026-12-02
 - An agent's Spotlight now starts being made within a couple of minutes of being submitted — the automatic start had stopped working
 - "Share video" on a city (Suwanee, Alpharetta) now gives the video with the Percho mark and the closing screen, like every other one — the longest videos were coming out without them
