@@ -3637,7 +3637,6 @@ export type Database = {
       }
       share_cuts: {
         Row: {
-          agent_id: string
           card: string
           error: string | null
           film_uid: string
@@ -3648,7 +3647,6 @@ export type Database = {
           url: string | null
         }
         Insert: {
-          agent_id: string
           card: string
           error?: string | null
           film_uid: string
@@ -3659,7 +3657,6 @@ export type Database = {
           url?: string | null
         }
         Update: {
-          agent_id?: string
           card?: string
           error?: string | null
           film_uid?: string
@@ -3669,15 +3666,7 @@ export type Database = {
           status?: string
           url?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "share_cuts_agent_id_fkey"
-            columns: ["agent_id"]
-            isOneToOne: false
-            referencedRelation: "agents"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       spatial_ref_sys: {
         Row: {

@@ -6,18 +6,27 @@
  * 目的是让人看到价值然后explore more by downloading the app, 要说点话」 and
  * 「不要用网页 都做」. So the film is re-cut for sharing: the app icon and
  * "Percho" at the upper left for its whole length, and a closing card — the
- * vision line, how to get the app (by name; no web address, no QR code: the
- * viewer is on the phone they would scan with), and the card of the agent who
- * shared it.
+ * vision line and how to get the app: its name to search for, no web address.
+ * The card carries a QR code and no agent (phase599, 「最后一页可以给二维码
+ * 不用加agent名字」), so a film has one cut whoever shares it.
  *
- * One cut per film and agent, made on the render Mac by
+ * One cut per film, made on the render Mac by
  * `scripts/admin/run-share-cuts.ts` when it is first asked for. This file is
  * the pure half: the two drawings (HTML, shot by headless Chrome), the ffmpeg
  * arguments, and what the app is told while it waits.
  */
 
-/** The closing card's length. */
-export const END_CARD_S = 3.5;
+/** The closing card's length — long enough to point a second phone at the code. */
+export const END_CARD_S = 4.5;
+
+/**
+ * The cut's design. A row drawn to another version is asked for again, so
+ * bump it when the mark or the card changes.
+ */
+export const CUT_VERSION = '2';
+
+/** What the card's QR code opens: the counted link to the App Store (`/app?s=`, phase586). */
+export const CUT_QR_URL = 'https://www.percho.co/app?s=video';
 
 /** A wait this long means the render Mac is not answering; the film goes out as it is. */
 export const GIVE_UP_S = 100;
@@ -31,13 +40,6 @@ const ICON = `<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><r
 
 export type Frame = { width: number; height: number };
 
-export type CutAgent = {
-  name: string;
-  brokerage: string | null;
-  phone: string | null;
-  photoUrl: string | null;
-};
-
 /**
  * What Instagram and Rednote cut off each side when they fit the film to
  * 9:16, in the film's own pixels. Everything drawn stays inside it.
@@ -46,9 +48,6 @@ export function sideCrop({ width, height }: Frame): number {
   return Math.max(0, Math.round((width - (height * 9) / 16) / 2));
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** A page the size of the frame; `u` is one hundredth of the width left after the crop. */
 function page(frame: Frame, background: string, body: string): string {
   const crop = sideCrop(frame);
@@ -56,7 +55,7 @@ function page(frame: Frame, background: string, body: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:${frame.width}px;height:${frame.height}px;background:${background};overflow:hidden}
 body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;--u:${u}px;--crop:${crop}px}
-.icon{display:block;border-radius:22%;overflow:hidden}.icon svg{display:block;width:100%;height:100%}
+.icon{display:block;border-radius:22%;overflow:hidden}.icon svg,.qr svg{display:block;width:100%;height:100%}
 </style></head><body>${body}</body></html>`;
 }
 
@@ -73,29 +72,22 @@ export function markHtml(frame: Frame): string {
   );
 }
 
-/** The closing card: what Percho is for, how to get it, and who shared it. */
-export function endCardHtml(frame: Frame, agent: CutAgent | null): string {
-  const reach = agent ? [agent.brokerage, agent.phone].filter(Boolean).join(' · ') : '';
-  const photo = agent?.photoUrl
-    ? `<img src="${esc(agent.photoUrl)}" style="width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;object-fit:cover;flex:none">`
-    : '';
-  const by = agent
-    ? `<div style="margin-top:calc(var(--u)*9);padding-top:calc(var(--u)*7);border-top:1px solid #E2E2E2;display:flex;align-items:center;gap:calc(var(--u)*4);text-align:left">
-${photo}<div style="min-width:0">
-<div style="font-size:calc(var(--u)*5.4);font-weight:700;color:${INK}">${esc(agent.name)}</div>
-${reach ? `<div style="margin-top:calc(var(--u)*1);font-size:calc(var(--u)*3.9);line-height:1.35;color:${INK2}">${esc(reach)}</div>` : ''}
-</div></div>`
-    : '';
+/**
+ * The closing card: what Percho is for and how to get it. `qrSvg` is the code
+ * for CUT_QR_URL as an `<svg>` (the job draws it; this file stays free of the
+ * library).
+ */
+export function endCardHtml(frame: Frame, qrSvg: string): string {
   return page(
     frame,
     '#FFFFFF',
     `<div style="position:absolute;inset:0 calc(var(--crop) + var(--u)*9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-<div class="icon" style="width:calc(var(--u)*24);height:calc(var(--u)*24)">${ICON}</div>
-<div style="margin-top:calc(var(--u)*4);font-size:calc(var(--u)*11);font-weight:700;letter-spacing:-.02em;color:${GREEN}">Percho</div>
-<div style="margin-top:calc(var(--u)*6);font-size:calc(var(--u)*6.2);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
-<div style="margin-top:calc(var(--u)*7);font-size:calc(var(--u)*5);font-weight:700;color:${GREEN}">Free on the App Store</div>
-<div style="margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*4.4);color:${INK2}">Search &ldquo;Percho&rdquo;</div>
-<div style="align-self:stretch">${by}</div>
+<div class="icon" style="width:calc(var(--u)*20);height:calc(var(--u)*20)">${ICON}</div>
+<div style="margin-top:calc(var(--u)*3.5);font-size:calc(var(--u)*10);font-weight:700;letter-spacing:-.02em;color:${GREEN}">Percho</div>
+<div style="margin-top:calc(var(--u)*5);font-size:calc(var(--u)*6.2);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
+<div class="qr" style="margin-top:calc(var(--u)*8);width:calc(var(--u)*34);height:calc(var(--u)*34)">${qrSvg}</div>
+<div style="margin-top:calc(var(--u)*5);font-size:calc(var(--u)*5);font-weight:700;color:${GREEN}">Free on the App Store</div>
+<div style="margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*4.4);color:${INK2}">Scan, or search &ldquo;Percho&rdquo;</div>
 </div>`,
   );
 }
@@ -155,16 +147,8 @@ export function cutArgs(o: {
   ];
 }
 
-/** The agent's card as a cut draws it — a cut made from another is out of date. */
-export const cutCard = (a: {
-  name: string;
-  brokerage: string | null;
-  phone: string | null;
-  headshot_url: string | null;
-}) => JSON.stringify([a.name, a.brokerage, a.phone, a.headshot_url]);
-
-/** Where a cut is kept (`ai-videos`, public): one per film and agent. */
-export const cutPath = (filmUid: string, agentId: string) => `share-cuts/${filmUid}/${agentId}.mp4`;
+/** Where a cut is kept (`ai-videos`, public): one per film. */
+export const cutPath = (filmUid: string) => `share-cuts/${filmUid}.mp4`;
 
 export type CutRow = {
   status: 'requested' | 'ready' | 'failed';

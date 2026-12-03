@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  GIVE_UP_S,
-  cutAnswer,
-  cutArgs,
-  cutCard,
-  endCardHtml,
-  markHtml,
-  sideCrop,
-} from './share-cut';
+import { GIVE_UP_S, cutAnswer, cutArgs, endCardHtml, markHtml, sideCrop } from './share-cut';
 
 const frame = { width: 1080, height: 1576 };
 const at = (s: number) => new Date(Date.parse('2026-12-03T01:00:00Z') + s * 1000);
@@ -31,24 +23,13 @@ describe('the drawings', () => {
     expect(html).toContain('background:transparent');
   });
 
-  it('the card says how to get the app, by name', () => {
-    const html = endCardHtml(frame, null);
+  it('the card says how to get the app — its name and a code, no web address in words', () => {
+    const html = endCardHtml(frame, '<svg id="qr"></svg>');
     expect(html).toContain('Feel the neighborhood first, then find your home.');
     expect(html).toContain('Free on the App Store');
-    expect(html).toContain('Search &ldquo;Percho&rdquo;');
+    expect(html).toContain('Scan, or search &ldquo;Percho&rdquo;');
+    expect(html).toContain('<svg id="qr"></svg>');
     expect(html).not.toContain('percho.co');
-  });
-
-  it('the card carries the agent, escaped', () => {
-    const html = endCardHtml(frame, {
-      name: 'A <b> & C',
-      brokerage: 'Keller Williams',
-      phone: '(404) 555-0100',
-      photoUrl: 'https://x/p.jpg?a=1&b=2',
-    });
-    expect(html).toContain('A &lt;b&gt; &amp; C');
-    expect(html).toContain('Keller Williams · (404) 555-0100');
-    expect(html).toContain('https://x/p.jpg?a=1&amp;b=2');
   });
 });
 
@@ -90,14 +71,5 @@ describe('cutAnswer', () => {
   it('gives the film as it is when the cut failed or nobody answered', () => {
     expect(cutAnswer({ ...requested, status: 'failed' }, at(5))).toEqual({ kind: 'bare' });
     expect(cutAnswer(requested, at(GIVE_UP_S + 1))).toEqual({ kind: 'bare' });
-  });
-});
-
-describe('cutCard', () => {
-  it('changes with anything the card draws', () => {
-    const a = { name: 'V', brokerage: 'KW', phone: '1', headshot_url: null };
-    expect(cutCard(a)).toBe(cutCard({ ...a }));
-    expect(cutCard(a)).not.toBe(cutCard({ ...a, phone: '2' }));
-    expect(cutCard(a)).not.toBe(cutCard({ ...a, headshot_url: 'https://x' }));
   });
 });

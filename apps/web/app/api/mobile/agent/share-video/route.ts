@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
   // The share cut — Percho's mark and the closing card (phase598) — when it
   // is there or on its way; otherwise the film as it is.
-  const cut = await shareCut(auth.agent, uid);
+  const cut = await shareCut(uid);
   if (cut) return NextResponse.json(cut);
 
   try {
