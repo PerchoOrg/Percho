@@ -112,7 +112,7 @@ describe('amenityOrder', () => {
   it('walks entrance → clubhouse → pool → courts, and leaves last', () => {
     const walk = [...AMENITIES].sort((a, b) => amenityOrder(a) - amenityOrder(b));
     expect(walk.slice(0, 4)).toEqual(['entrance', 'clubhouse', 'pool', 'courts']);
-    expect(walk.at(-1)).toBe('streetscape');
+    expect(walk.slice(-2)).toEqual(['streetscape', 'nearby']);
   });
 });
 
