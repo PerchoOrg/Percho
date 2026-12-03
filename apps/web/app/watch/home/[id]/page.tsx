@@ -17,9 +17,10 @@
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
 import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
 import { fetchListingDetail } from '@/lib/listings/detail';
-import { APP_STORE_URL, sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
+import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { WatchFilm } from '../../_components/WatchFilm';
@@ -77,7 +78,10 @@ export default async function WatchHomePage({ params }: { params: Promise<PagePa
         .filter(Boolean)
         .join(' · ')}
       film={home.video ? { url: home.video.url, poster: home.video.posterUrl } : null}
-      appStoreUrl={APP_STORE_URL}
+      cta={watchCta({
+        userAgent: (await headers()).get('user-agent'),
+        fullPath: home.shareUrl ? new URL(home.shareUrl).pathname : undefined,
+      })}
       footnote={
         <div className="space-y-1.5 text-[11px] text-white/70 leading-[1.5]">
           {notice ? <p className="font-medium text-white/90">{notice}</p> : null}

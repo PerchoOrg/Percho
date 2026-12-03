@@ -7,8 +7,9 @@
  */
 import { sharingAgent } from '@/lib/agent-films/server';
 import { fetchCityDetail } from '@/lib/cities/detail';
-import { APP_STORE_URL, sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
+import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { WatchFilm } from '../../_components/WatchFilm';
@@ -57,7 +58,11 @@ export default async function WatchCityPage({
       name={city.name}
       line={city.tagline}
       film={city.videoUrl ? { url: city.videoUrl, poster: city.posterUrl ?? null } : null}
-      appStoreUrl={APP_STORE_URL}
+      cta={watchCta({
+        userAgent: (await headers()).get('user-agent'),
+        agent: Array.isArray(named) ? named[0] : named,
+        fullPath: `/city/${city.slug}`,
+      })}
       {...(agent ? { agent } : {})}
     />
   );

@@ -43,6 +43,19 @@ describe('GET /app', () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
+  it('sends a visitor with a full page to go to there, counted the same', async () => {
+    const res = await visit('?s=share-vivian&to=%2Fcity%2Fsuwanee-ga');
+    expect(res.headers.get('location')).toBe('https://www.percho.co/city/suwanee-ga');
+    expect(insert).toHaveBeenCalledWith({ source: 'share-vivian' });
+  });
+
+  it('ignores a destination that is not a place page on this site', async () => {
+    for (const to of ['https://evil.example', '//evil.example', '/admin/usage', '/c/../admin']) {
+      const res = await visit(`?to=${encodeURIComponent(to)}`);
+      expect(res.headers.get('location')).toBe('https://apps.apple.com/app/id6806748456');
+    }
+  });
+
   it('still redirects when the count cannot be written', async () => {
     insert.mockRejectedValueOnce(new Error('down'));
     const res = await visit('?s=kw');

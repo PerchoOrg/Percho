@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APP_STORE_ID, appleAppSiteAssociation, sharedPageMetadata } from './app-links';
+import { APP_STORE_ID, appleAppSiteAssociation, sharedPageMetadata, watchCta } from './app-links';
 
 describe('appleAppSiteAssociation', () => {
   it('hands shared films, communities and cities to the app, and nothing else', () => {
@@ -35,5 +35,43 @@ describe('sharedPageMetadata', () => {
     const m = sharedPageMetadata({ ...page, image: null });
     expect(m.openGraph?.images).toBeUndefined();
     expect(m.twitter).toMatchObject({ card: 'summary' });
+  });
+});
+
+describe('watchCta', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1';
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/126.0 Mobile Safari/537.36';
+
+  it('sends an iPhone to the app, counted as a share', () => {
+    expect(watchCta({ userAgent: IPHONE, fullPath: '/city/suwanee-ga' })).toEqual({
+      href: '/app?s=share',
+      label: 'See more in the Percho app',
+      note: 'Free on the App Store',
+    });
+  });
+
+  it('names the agent who shared it', () => {
+    expect(watchCta({ userAgent: IPHONE, agent: 'vivian' }).href).toBe('/app?s=share-vivian');
+  });
+
+  it('keeps a long or malformed agent within what a source may be', () => {
+    expect(watchCta({ userAgent: IPHONE, agent: 'a'.repeat(64) }).href).toBe(
+      `/app?s=share-${'a'.repeat(34)}`,
+    );
+    expect(watchCta({ userAgent: IPHONE, agent: '<script>' }).href).toBe('/app?s=share');
+  });
+
+  it('sends an Android phone to the full page, since the app is not there', () => {
+    expect(watchCta({ userAgent: ANDROID, agent: 'vivian', fullPath: '/city/suwanee-ga' })).toEqual(
+      {
+        href: '/app?s=share-vivian&to=%2Fcity%2Fsuwanee-ga',
+        label: 'See the full page',
+        note: 'The Percho app is on iPhone',
+      },
+    );
+  });
+
+  it('has only the app to offer when the place has no full page', () => {
+    expect(watchCta({ userAgent: ANDROID }).href).toBe('/app?s=share');
   });
 });

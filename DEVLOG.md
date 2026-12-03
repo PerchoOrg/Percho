@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:59 UTC — phase593: the shared-film page — counted button, Android, the vision line, an end card
+
+**Objective**: Owner, to phase591's four suggestions: 「做1234 对于3 写我们的一句话vision feel the neighborhood first…」.
+**Actions**:
+- `apps/web/lib/share/app-links.ts` — `watchCta()` (+ 5 tests): the button's address, label and small print. It goes through `/app?s=share-<agent>` (`share` when the link names no agent), so a tap lands in `link_clicks` and shows under its source on `/admin/usage`. On an Android user agent, when the place has a full page, the button reads "See the full page" and carries `&to=/city/<slug>` (`/c/<slug>`, or a home's `/v/…`).
+- `apps/web/app/app/route.ts` (+ 2 tests) — `&to=`: after counting, a path under `/c/`, `/city/` or `/v/` is where the visitor is sent; anything else is ignored and the App Store stays the destination.
+- `apps/web/app/watch/_components/WatchFilm.tsx` — `appStoreUrl` prop replaced by `cta`. Under the button: "Feel the neighborhood first, then find your home. Free on the App Store." (Android: "The Percho app is on iPhone."). The film no longer loops: at its end a card covers the screen — the place's name, the vision line, the button, "Contact <agent>" when there is one, "Watch again".
+- The three `/watch/*` pages read the user agent (`headers()`) and build the button.
+**Decisions**: The vision line's second half is mine — he wrote 「feel the neighborhood first………」 and left it open. The source is the sharer, not the film: `link_clicks.source` is one slug of 40 characters and "whose post" is the question he asked. `/app` forwards for any visitor with a valid `to`; the page decides who gets one.
+**Risks**: (1) `share-<agent>` trusts the `?agent=` in the link, as the agent card already does. (2) An Android visitor is told the app is on iPhone — true today; change the line when that changes. (3) Android detection is the user-agent string; a desktop browser still gets the App Store button.
+**Verification**: `pnpm typecheck` clean; vitest `lib/share app/app` 16 passed; biome clean on the changed folders.
+**Next steps**: owner reads the line and the end card on his phone; if he rewords the vision line it is one constant (`VISION`).
+
+
 ## 2026-12-03 00:55 UTC — phase592: an agent can share a film as a video file (per-agent switch)
 
 **Objective**: Vivian could not post a film to Instagram or Rednote — their composers take a video from the phone and nowhere to put a link, and the app's share hands over a link only (「都是下一步就走不了了，因为我只有链接 没有真正的视频可以上传」). Owner: 「分享功能应该支持多平台发链接 至于video需要下载这个属于收费项目 可以给我和vivian权限」. Read as: the link share stays as it is, for everyone; the film as a file is a paid feature, switched on by hand for him and Vivian until billing is live.

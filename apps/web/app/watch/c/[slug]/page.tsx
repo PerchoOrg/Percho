@@ -29,9 +29,10 @@ import {
   streamManifestUrl,
   streamPosterUrl,
 } from '@/lib/feed/vertical-videos';
-import { APP_STORE_URL, sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
+import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
 import { createClient, createUncachedServiceClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { WatchFilm } from '../../_components/WatchFilm';
@@ -134,7 +135,11 @@ export default async function WatchCommunityPage({
       name={community.name}
       line={null}
       film={url ? { url, poster: filmUid ? streamPosterUrl(filmUid) : null } : null}
-      appStoreUrl={APP_STORE_URL}
+      cta={watchCta({
+        userAgent: (await headers()).get('user-agent'),
+        agent: agentParam((await searchParams).agent),
+        fullPath: `/c/${community.slug}`,
+      })}
       {...(agent ? { agent } : {})}
     />
   );

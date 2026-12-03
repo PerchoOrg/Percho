@@ -10,6 +10,8 @@ import { linkSourceSchema } from '@/lib/zod/link-source';
 const NOT_A_PERSON =
   /^$|bot|crawler|spider|preview|facebookexternalhit|whatsapp|slack|telegram|discord/i;
 
+const FULL_PAGE = /^\/(c|city|v)\/[A-Za-z0-9/_-]+$/;
+
 /**
  * `percho.co/app` — the address said aloud or printed when the App Store
  * search fails someone (phase541: it finds Percho under "percho" only, not
@@ -19,6 +21,10 @@ const NOT_A_PERSON =
  * link handed to one agent or posted in one place can be told from the rest.
  * A source that is not a plain slug is counted as none, not refused: the
  * visitor still wanted the app.
+ *
+ * `&to=<path>` (phase593): a shared film's button on an Android phone, which
+ * the App Store cannot help — counted the same, then sent to that place's
+ * full page on this site. Only a community, city or home page is accepted.
  */
 export async function GET(req: Request) {
   if (!NOT_A_PERSON.test(req.headers.get('user-agent') ?? '')) {
@@ -33,5 +39,7 @@ export async function GET(req: Request) {
       console.warn('[app-link] click write failed', err instanceof Error ? err.message : err);
     }
   }
+  const to = new URL(req.url).searchParams.get('to');
+  if (to && FULL_PAGE.test(to)) return Response.redirect(new URL(to, req.url), 307);
   return Response.redirect(APP_STORE_URL, 307);
 }
