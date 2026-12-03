@@ -18,9 +18,10 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { buildLibrary, libraryCounts } from '@/lib/bgm/library';
+import { type FilmCut, buildLibrary, currentUses, libraryCounts } from '@/lib/bgm/library';
 import { readBgmState } from '@/lib/bgm/state-store';
 import { BGM_BUCKET, BGM_VIBES, type BgmVibe, bgmPublicUrl } from '@/lib/bgm/storage';
+import type { Json } from '@/lib/supabase/database.types';
 import { createServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import { redirect } from 'next/navigation';
@@ -40,32 +41,53 @@ async function listFiles(svc: Svc, vibe: BgmVibe): Promise<string[]> {
   return (data ?? []).map((o) => o.name).filter((n) => /\.mp3$/i.test(n));
 }
 
-/** The track each finished film recorded, newest record per film table row. */
-async function readUses(svc: Svc): Promise<{ path: string; at: string }[]> {
-  const out: { path: string; at: string }[] = [];
-  for (const table of [
-    'tour_assemblies',
-    'city_tour_assemblies',
-    'listing_tour_assemblies',
-  ] as const) {
-    for (let from = 0; ; from += 1000) {
-      const { data, error } = await svc
-        .from(table)
-        .select('bgm, updated_at')
-        .eq('status', 'ready')
-        .order('id')
-        .range(from, from + 999);
-      if (error) throw new Error(`${table} read failed: ${error.message}`);
-      for (const r of data ?? []) {
-        const bgm = r.bgm;
-        const path =
-          bgm && typeof bgm === 'object' && !Array.isArray(bgm) && typeof bgm.path === 'string'
-            ? bgm.path
-            : null;
-        if (path) out.push({ path, at: r.updated_at });
-      }
-      if ((data ?? []).length < 1000) break;
-    }
+/** Every finished cut and the track it recorded; `currentUses` counts films from them. */
+async function readCuts(svc: Svc): Promise<FilmCut[]> {
+  const out: FilmCut[] = [];
+  const push = (
+    film: string,
+    cut: string,
+    r: { bgm: Json | null; created_at: string; updated_at: string },
+  ) => {
+    const bgm = r.bgm;
+    const path =
+      bgm && typeof bgm === 'object' && !Array.isArray(bgm) && typeof bgm.path === 'string'
+        ? bgm.path
+        : null;
+    out.push({ film, cut, path, createdAt: r.created_at, at: r.updated_at });
+  };
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await svc
+      .from('tour_assemblies')
+      .select('community_id, bgm, created_at, updated_at')
+      .eq('status', 'ready')
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(`tour_assemblies read failed: ${error.message}`);
+    for (const r of data ?? []) push(`community ${r.community_id}`, '', r);
+    if ((data ?? []).length < 1000) break;
+  }
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await svc
+      .from('city_tour_assemblies')
+      .select('city_id, bgm, created_at, updated_at')
+      .eq('status', 'ready')
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(`city_tour_assemblies read failed: ${error.message}`);
+    for (const r of data ?? []) push(`city ${r.city_id}`, '', r);
+    if ((data ?? []).length < 1000) break;
+  }
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await svc
+      .from('listing_tour_assemblies')
+      .select('listing_id, surface, bgm, created_at, updated_at')
+      .eq('status', 'ready')
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(`listing_tour_assemblies read failed: ${error.message}`);
+    for (const r of data ?? []) push(`home ${r.listing_id}`, r.surface, r);
+    if ((data ?? []).length < 1000) break;
   }
   return out;
 }
@@ -75,15 +97,15 @@ export default async function MusicPage() {
   if (!admin) redirect('/dashboard');
 
   const svc = createServiceClient();
-  const [state, uses, ...lists] = await Promise.all([
+  const [state, cuts, ...lists] = await Promise.all([
     readBgmState(),
-    readUses(svc),
+    readCuts(svc),
     ...BGM_VIBES.map((v) => listFiles(svc, v)),
   ]);
   const files = BGM_VIBES.flatMap((palette, i) =>
     (lists[i] ?? []).map((file) => ({ palette, file })),
   );
-  const library = buildLibrary(files, state, uses);
+  const library = buildLibrary(files, state, currentUses(cuts));
   const counts = libraryCounts(library);
   const now = Date.now();
   const rows: MusicRow[] = library.map((t) => ({

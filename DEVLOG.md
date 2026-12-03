@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 06:56 UTC — phase620: the Music page counts films, not re-cuts
+
+**Objective**: Owner: 「Just Keep Walking 这个音乐重复了20次 还有别的重复很多次 但是有一些从来没用的音乐 你怎么解决？」, then 「做1 已经审过了」.
+**What it was**: the page's "In films" counted every `ready` assembly row, and every re-cut leaves one. Read-only count on production: Just Keep Walking 20 rows = 1 community film + 15 cuts of one city film that has since moved to another track + 4 home-film rows; Wallpaper 15 rows = 3 films; Wholesome 13 rows = 3 films. By film: 56 community + 8 city films over 30 tracks, no track on more than 3 community films — `selectBgm`'s least-used rule was working; the figure was not.
+**Actions**: `apps/web/lib/bgm/library.ts` — `currentUses` (pure, 3 tests): the newest finished row of each cut is the film's track; one use per film per track, a home's two surfaces on one track being one film. `app/admin/pipeline/bgm/page.tsx` reads the film id and `created_at` with each row and passes the result to `buildLibrary`. "Top five tracks" and the "never used" / "most used" flags follow from the same count. No film, no selection rule and no library state touched.
+**Never used**: the library's state now has 0 pending and 0 rejected (he reviewed it), so every track is a candidate and new films take the least-used first. Films already out keep their track on a re-cut (`incumbent`); not changed, not asked.
+**Verification**: web typecheck 0, vitest `lib/bgm` 50/50, biome clean on the three files.
+
 ## 2026-12-03 07:05 UTC — phase619.1: the thirty-first production OTA — share in the corner
 
 **Objective**: Owner, after phase619 merged: 「ota」.
