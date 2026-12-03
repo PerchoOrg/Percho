@@ -83,6 +83,18 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: No clip in production rendered, no film re-cut, no OTA.
 **Next steps**: his look at the pace; then the strong model over the other films (~$10), re-cuts, the OTA.
 
+## 2026-12-03 05:12 UTC — phase614: FMLS Photos and Explore Page are buttons on the film page — the Mac runs them
+
+**Objective**: the two tour steps that existed only as `pnpm tour <slug> --steps listings|explore` (noted as missing from the strip in phase589 and again in phase610). Owner: 「listing explore 做！」.
+**Why not a route like the other steps**: `listings` reads the FMLS feed with a token only the Mac's `.env.local` holds; `explore` runs about ten minutes (686 s on Park Meadows) and writes `scripts/admin/data/community-*.json` in the checkout. A Vercel function has 300 s and no checkout.
+**Actions**:
+- `supabase/migrations/20261203160000_host_commands_tour_step.sql`: `host_commands.action` may be `tour-step`; `args jsonb`; `started_at`. `database.types.ts` by hand.
+- `POST /api/admin/community-tour/[id]/mac-step` `{step, runId}` leaves a row (step as `target`; slug, run and community in `args`); refused with 409 while one is open for that community; the run must be that community's. `GET` returns the newest row per step as waiting / running / done / failed (`lib/worker-hub/mac-steps.ts`, 5 tests; zod shapes in `lib/zod/mac-steps.ts`).
+- `scripts/admin/mac-report.ts`: with each report a waiting `tour-step` is stamped `started_at` and handed to a detached `pnpm mac-report --command <id>`, which runs `pnpm tour <slug> --run <id> --steps <step>` (45 min limit), prints to `~/Library/Logs/percho-tour-steps.log`, and closes the row with the step's own summary line or the `stopped:` reason. Slug, run id and step are checked again on the Mac before they reach a command line.
+- `TourStepStrip` / `CommunityTourSection`: two chips on a community's strip — "FMLS Photos" after Fetch Sites, "Explore Page" before Assemble. Amber "waiting for the Mac…", then "running on the Mac… 3m" (which holds the other Run buttons, as any running step does), then the result line. Not on a city's strip.
+**Decisions**: the queue the Mac already polls, not a new mechanism — a restart and a film step are the same kind of request. The chips do not join "Run automated steps": `listings` is a fallback the CLI already takes by itself when `plan` finds no footage, and `explore` belongs after the owner's review.
+**Not run**: `explore` from the page, end to end — it rebuilds a live community's page for ten minutes; `listings` was run for real (next entry). The CLI's `plan → listings → tag → plan` fallback is not what the button does: it runs the one step.
+
 ## 2026-12-03 05:05 UTC — phase608: big pictures — every wide subject is panned, a place slowly; the strong model finds the subject of a cut's photos
 
 **Objective**: Owner, with two screenshots of Hillshire's film ("The U" of The UPS Store filling the card): 「主体识别是第第一步 第二部要有big pictures 平移又是不可缺少 举个例子 店面要是有字要展示全 其他部分不一定都要 湖景游泳池 网球场要big pictures 尽量多包括一点 但不要移动太快」, and asked what the strong model costs for tagging too. Told the measured figures and the proposal — cheap model tags, strong model only for the photos of a cut; three framing rules — he said 「按照你说的来做」.

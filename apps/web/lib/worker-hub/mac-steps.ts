@@ -8,30 +8,12 @@
  * file is the shape both sides agree on, and reading a row back as a state.
  */
 
-import { z } from 'zod';
-
 export const MAC_STEPS = ['listings', 'explore'] as const;
 export type MacStep = (typeof MAC_STEPS)[number];
 
 export function isMacStep(s: string): s is MacStep {
   return (MAC_STEPS as readonly string[]).includes(s);
 }
-
-/**
- * What the Mac is told. Checked on the Mac too, before any of it reaches a
- * command line: a slug is letters, digits and hyphens, a run is a uuid.
- */
-export const macStepArgs = z.object({
-  slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/),
-  runId: z.string().uuid(),
-  communityId: z.string().uuid(),
-});
-export type MacStepArgs = z.infer<typeof macStepArgs>;
-
-export const macStepBody = z.object({
-  step: z.enum(MAC_STEPS),
-  runId: z.string().uuid(),
-});
 
 export interface MacStepRow {
   target: string;

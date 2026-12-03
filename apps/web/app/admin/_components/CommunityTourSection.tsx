@@ -24,6 +24,7 @@
  * result dumps were a third copy of the same facts.
  */
 
+import { type MacStep, type MacStepStatus, isMacStep } from '@/lib/worker-hub/mac-steps';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type BgmChoiceView, NarrationPanel, type NarrationSegmentView } from './NarrationPanel';
@@ -154,6 +155,24 @@ export function CommunityTourSection({
     return () => clearInterval(t);
   }, [loadAssemblies]);
 
+  // The two steps the Mac runs (phase614): their state is the queue row's,
+  // not the run's. Community only — a city has neither.
+  const [macSteps, setMacSteps] = useState<Partial<Record<MacStep, MacStepStatus>>>({});
+  const loadMacSteps = useCallback(async () => {
+    if (placeKind === 'city') return;
+    const res = await fetch(`${apiBase}/mac-step`);
+    if (!res.ok) return;
+    setMacSteps(
+      ((await res.json()) as { steps: Partial<Record<MacStep, MacStepStatus>> }).steps ?? {},
+    );
+  }, [apiBase, placeKind]);
+
+  useEffect(() => {
+    void loadMacSteps();
+    const t = setInterval(() => void loadMacSteps(), 10_000);
+    return () => clearInterval(t);
+  }, [loadMacSteps]);
+
   const run = runs[0];
 
   // `research` writes under `agent_research`; every other step uses its name.
@@ -214,6 +233,7 @@ export function CommunityTourSection({
 
   const stateOf = (s: StripStep | StepName): StepState => {
     if (running === s) return 'running';
+    if (isMacStep(s)) return macSteps[s]?.state ?? 'idle';
     if (active?.step === s) return activeStale ? 'failed' : 'running';
 
     // Both of these hand work to the render worker and return straight away,
@@ -317,6 +337,22 @@ export function CommunityTourSection({
           }
           rid = ((await created.json()) as { run: { id: string } }).run.id;
         }
+        // Left for the Mac rather than run in this request — it answers at
+        // once, and the chip follows the queue row from there.
+        if (isMacStep(step)) {
+          const res = await fetch(`${apiBase}/mac-step`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ step, runId: rid }),
+          });
+          const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+          if (!res.ok) {
+            setStepError(`${step}: ${body.message ?? body.error ?? `HTTP ${res.status}`}`);
+            return null;
+          }
+          await loadMacSteps();
+          return rid;
+        }
         const res = await fetch(`${apiBase}/runs/${rid}/step`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -362,7 +398,7 @@ export function CommunityTourSection({
         await loadRuns();
       }
     },
-    [apiBase, runs, loadRuns],
+    [apiBase, runs, loadRuns, loadMacSteps],
   );
 
   /** The automated half only — it stops at the review gate, by construction. */
@@ -482,6 +518,14 @@ export function CommunityTourSection({
 
   /** What a step is actually doing, when the chip alone would not say. */
   const noteOf = (s: StripStep): string | undefined => {
+    if (isMacStep(s)) {
+      const m = macSteps[s];
+      if (!m) return undefined;
+      const age = formatAge(Date.now() - Date.parse(m.at));
+      if (m.state === 'waiting') return `waiting for the Mac… ${age}`;
+      if (m.state === 'running') return `running on the Mac… ${age}`;
+      return m.message ?? undefined;
+    }
     if (active?.step === s) {
       return activeStale
         ? `no response for ${formatAge(activeAgeMs ?? 0)} — re-run`

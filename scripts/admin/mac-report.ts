@@ -45,7 +45,7 @@ import {
   restartAgent,
   tailLog,
 } from '../../apps/web/lib/worker-hub/host.js';
-import { isMacStep, macStepArgs } from '../../apps/web/lib/worker-hub/mac-steps.js';
+import { isMacStep } from '../../apps/web/lib/worker-hub/mac-steps.js';
 import { parseHostReport } from '../../apps/web/lib/worker-hub/report-schema.js';
 import {
   HOST_NAME,
@@ -57,6 +57,7 @@ import {
   sampleFrom,
   withRunTimes,
 } from '../../apps/web/lib/worker-hub/report.js';
+import { macStepArgs } from '../../apps/web/lib/zod/mac-steps.js';
 
 const EVERY_MS = 30_000;
 const SAMPLE_EVERY_MS = 5 * 60_000;
@@ -262,7 +263,10 @@ async function runCommand(id: number): Promise<void> {
   process.stdout.write(out);
   // The tour prints one line per step ("explore … 27 links  (686s)") and, when
   // it stops, why.
-  const lines = out.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = out
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
   const stopped = lines.find((l) => l.startsWith('stopped:'));
   const last = lines.filter((l) => l.startsWith(`${cmd.target} …`)).at(-1) ?? lines.at(-1) ?? '';
   await done(

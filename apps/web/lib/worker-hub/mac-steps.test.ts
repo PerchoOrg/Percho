@@ -1,5 +1,6 @@
+import { macStepArgs } from '@/lib/zod/mac-steps';
 import { describe, expect, it } from 'vitest';
-import { isMacStep, macStepArgs, macStepStatuses } from './mac-steps';
+import { isMacStep, macStepStatuses } from './mac-steps';
 
 const row = (over: object) => ({
   target: 'explore',

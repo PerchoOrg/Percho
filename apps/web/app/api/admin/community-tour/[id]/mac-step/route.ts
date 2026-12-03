@@ -13,8 +13,9 @@
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createServiceClient } from '@/lib/supabase/server';
-import { macStepBody, macStepStatuses } from '@/lib/worker-hub/mac-steps';
+import { macStepStatuses } from '@/lib/worker-hub/mac-steps';
 import { HOST_NAME } from '@/lib/worker-hub/report';
+import { macStepBody } from '@/lib/zod/mac-steps';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
