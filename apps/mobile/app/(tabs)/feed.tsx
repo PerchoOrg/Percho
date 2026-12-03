@@ -130,6 +130,7 @@ import {
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
+	placeTapIndex,
 } from "../../lib/gesture/tap-slot";
 import { haptics } from "../../lib/haptics";
 import { launchDone } from "../../lib/launch-ready";
@@ -1417,6 +1418,53 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			if (target === HIDE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top && top.kind !== "tradeoff") hideCard(top);
+				return;
+			}
+			// The place label: the map, on the place the film is showing
+			// (phase596). A place with no point on file — a community's own
+			// pool or gate, often — opens the card's own place instead.
+			const placeIndex = placeTapIndex(target);
+			if (placeIndex !== null) {
+				const top = deckRef.current[activeIndex];
+				if (!top) return;
+				const segments =
+					top.kind === "community"
+						? top.tourSegments
+						: top.kind === "area"
+							? top.unit.tourSegments
+							: undefined;
+				const seg = segments?.[placeIndex];
+				const { mapPoint, mapUnitId } = placeBlockModel({
+					card: top,
+					geoUnits: poolRef.current.geoUnits,
+					communities: poolRef.current.communities,
+				});
+				noteInterest(top, "map");
+				if (seg?.lat !== undefined && seg.lng !== undefined) {
+					router.navigate({
+						pathname: "/(tabs)/search",
+						params: {
+							focusLat: String(seg.lat),
+							focusLng: String(seg.lng),
+							focusKind: "place",
+							focusName: seg.name,
+						},
+					});
+				} else if (mapPoint !== null) {
+					router.navigate({
+						pathname: "/(tabs)/search",
+						params: {
+							focusLat: String(mapPoint.lat),
+							focusLng: String(mapPoint.lng),
+							focusKind: mapPoint.kind,
+						},
+					});
+				} else if (mapUnitId !== null) {
+					router.navigate({
+						pathname: "/(tabs)/search",
+						params: { focus: mapUnitId },
+					});
+				}
 				return;
 			}
 			if (target === SHARE_TAP_TARGET) {

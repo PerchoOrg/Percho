@@ -22,16 +22,6 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-03 01:06 UTC — phase595: the card's label on the buttons' middle line, the place line opens the map, Explore level with the name
-
-**Objective**: Owner, on a phone screenshot of Suwanee Green's card: 「左上角的label中线应该和右边的几个按钮中线水平一致 / 左上角的地址能不能变成链接可以跳转到地图上 / 右下角的最下面一个button和进程条的距离应该和左边title和进程条的距离一样」.
-**Actions**:
-- `apps/mobile/components/cards/CommunityFace.tsx` — `badgeSlot` is `CORNER_DISC` (36) tall from `CORNER_INSET` and centres the place pill in it; the pill is about 29 tall and hung from the same top as the discs, so its middle was 3–4 pt above theirs. `ACTIONS_BOTTOM` 22 → 31: the lowest button's word now stands on the name's baseline. Worked from the type, not the boxes — the name's box ends 24 up and DM Serif Display at 30 pt has 10 pt under the baseline (hhea −335/1000); the 11.5 pt word has 3 under its own. `FeedTutorial` reads the constant and follows.
-- `apps/mobile/components/feed/PlaceBlock.tsx` — the place line ("Suwanee, GA · Gwinnett County") is a `Pressable` that runs `onOpenMap`, the same handler as the Map button beside it; with no map to open it is text and does not dim. `theme/place-block.test.ts` counts five controls and pins the link.
-**Decisions**: 「左上角的地址」 read as the place line over the card, not the pill on it (he called the pill "label" in the same message). If he meant the pill — "Town Center Park" opening the map on that park — that is a different change: the map would need a mark for a place that is not a community. The line keeps its look; the Map pill beside it is what says "map".
-**Resolution**: mobile `tsc` 0, 1177 tests pass, biome clean on the three files (the import-order note on `CommunityFace.tsx` was there before). Not seen on a device; no OTA sent.
-**Next steps**: his word for the OTA; his answer on which "地址" he meant if it was the pill.
-
 ## 2026-12-03 01:25 UTC — phase594: a voiced narration line is kept and read back; a re-cut no longer re-voices a film
 
 **Objective**: Owner, on learning that re-assembling the eight city films had re-voiced them: 「为啥重新合成需要配音？顺序都不变 只是ui上的变化」, then 「修！ decouple this make all building blocks separate so they don't depend on each other」.
@@ -55,6 +45,28 @@ rotation, not on the way in.
 **Risks**: on a card capped under about 460 pt a figure's last line nears the name. 1.1.3 (27) keeps the right rail until it has an update of its own, and there the narrower figures still clear it.
 
 
+
+## 2026-12-03 01:18 UTC — phase596: the card's place label opens the map on that place; phase595's place-line link taken back
+
+**Objective**: Owner, to phase595's reading of 「左上角的地址」: 「第二点不是卡片上方的地名 是 0.6 mi | Town Center Park（点了跳到地图上那个公园」.
+**Actions**:
+- Taken back: `PlaceBlock.tsx` and `theme/place-block.test.ts` are as before phase595 — the place line over the card is text again.
+- Server. `apps/web/lib/feed/segment-points.ts` (new, 5 tests): `fillSegmentPoints` reads `pois.location` for every `poiId` a film's segments name (chunks of 200, in parallel) and sets `lat` / `lng` on the segment; `parsePoint` moved here from the listing-nearby route. Called in `fetchVerticalVideos` beside the bucket fill (the feed's community cards) and in `fetchCityFilms` (city cards, whose segments now keep `poiId`). `TourSegment` gains `lat?` / `lng?`. No schema change.
+- App. `pool-dto.ts` keeps a segment's point when both halves are numbers (`card-types.ts`, `geo-unit.ts`). `tap-slot.ts`: `placeTapTarget(index)` / `placeTapIndex` — the label changes as the film plays, so the armed target carries which place. `CommunityFace.tsx`: the pill is a `Pressable` that arms it. `feed.tsx` answers: the segment's point → the map with `focusKind=place` and `focusName`; a segment with no point → the card's own place, as its Map button. `search.tsx`: `place` lands at the home zoom and draws `PlacePin`, a dark dot with the name over it — the map has no marks for parks or cafés of its own.
+**Decisions**: A place with no point is common for a community's own amenities (Suwanee Green's "Suwanee Green Community" row has `location` null), so those open the community rather than nothing. The pin is not a control: a place has no page. Its name box is mirrored under the dot so the dot, not the column's middle, sits on the coordinate.
+**Issues**: phase595's DEVLOG entry (01:06) went in above phase594's, which is stamped 01:25; both now sit in time order. `lib/docs/devlog-order.test.ts` is still red on main for an older pair it reports next — phase587 (00:50) under phase589 (00:24) — which is not this session's and is left as found.
+**Resolution**: web `tsc` 0 and 1688 of 1689 tests (the DEVLOG-order one above); mobile `tsc` 0 and 1180 tests. Not seen on a device. The server half is live with the deploy; the app half needs an OTA.
+**Next steps**: his word for the OTA (phase595 + phase596).
+
+## 2026-12-03 01:06 UTC — phase595: the card's label on the buttons' middle line, the place line opens the map, Explore level with the name
+
+**Objective**: Owner, on a phone screenshot of Suwanee Green's card: 「左上角的label中线应该和右边的几个按钮中线水平一致 / 左上角的地址能不能变成链接可以跳转到地图上 / 右下角的最下面一个button和进程条的距离应该和左边title和进程条的距离一样」.
+**Actions**:
+- `apps/mobile/components/cards/CommunityFace.tsx` — `badgeSlot` is `CORNER_DISC` (36) tall from `CORNER_INSET` and centres the place pill in it; the pill is about 29 tall and hung from the same top as the discs, so its middle was 3–4 pt above theirs. `ACTIONS_BOTTOM` 22 → 31: the lowest button's word now stands on the name's baseline. Worked from the type, not the boxes — the name's box ends 24 up and DM Serif Display at 30 pt has 10 pt under the baseline (hhea −335/1000); the 11.5 pt word has 3 under its own. `FeedTutorial` reads the constant and follows.
+- `apps/mobile/components/feed/PlaceBlock.tsx` — the place line ("Suwanee, GA · Gwinnett County") is a `Pressable` that runs `onOpenMap`, the same handler as the Map button beside it; with no map to open it is text and does not dim. `theme/place-block.test.ts` counts five controls and pins the link.
+**Decisions**: 「左上角的地址」 read as the place line over the card, not the pill on it (he called the pill "label" in the same message). If he meant the pill — "Town Center Park" opening the map on that park — that is a different change: the map would need a mark for a place that is not a community. The line keeps its look; the Map pill beside it is what says "map".
+**Resolution**: mobile `tsc` 0, 1177 tests pass, biome clean on the three files (the import-order note on `CommunityFace.tsx` was there before). Not seen on a device; no OTA sent.
+**Next steps**: his word for the OTA; his answer on which "地址" he meant if it was the pill.
 
 ## 2026-12-03 01:00 UTC — phase592.1: the twenty-fifth production OTA — Share video; the switch is on for the owner and Vivian
 

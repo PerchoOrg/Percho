@@ -398,6 +398,20 @@ describe("parseCommunity", () => {
 			]);
 		});
 
+		it("keeps a place's point when both halves are numbers", () => {
+			const c = parseCommunity({
+				...COMMUNITY,
+				tourSegments: [
+					{ ...seg("Park", 0.5), lat: 34.05, lng: -84.07 },
+					{ ...seg("Pool", 1), lat: 34.05, lng: "west" },
+				],
+			});
+			expect(c?.tourSegments).toEqual([
+				{ name: "Park", endFraction: 0.5, lat: 34.05, lng: -84.07 },
+				{ name: "Pool", endFraction: 1 },
+			]);
+		});
+
 		it("omits an empty list so the card draws a plain bar", () => {
 			expect(parseCommunity(COMMUNITY)?.tourSegments).toBeUndefined();
 			expect(

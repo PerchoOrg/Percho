@@ -132,9 +132,17 @@ function tourSegments(v: unknown): {
 	name: string;
 	endFraction: number;
 	distance?: string;
+	lat?: number;
+	lng?: number;
 }[] {
 	if (!Array.isArray(v)) return [];
-	const out: { name: string; endFraction: number; distance?: string }[] = [];
+	const out: {
+		name: string;
+		endFraction: number;
+		distance?: string;
+		lat?: number;
+		lng?: number;
+	}[] = [];
 	let prev = 0;
 	for (const raw of v) {
 		const r = rec(raw);
@@ -147,10 +155,14 @@ function tourSegments(v: unknown): {
 		// `endFraction` a bad one costs a wrong word on the label, not a wrong
 		// bar, so it is dropped on its own rather than failing the whole tour.
 		const distance = str(r.distance);
+		const lat = num(r.lat);
+		const lng = num(r.lng);
 		out.push({
 			name: str(r.name) ?? "",
 			endFraction,
 			...(distance ? { distance } : {}),
+			// Both or neither: half a point is no place on a map.
+			...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
 		});
 	}
 	return out;

@@ -49,7 +49,12 @@ export interface GeoUnit {
 	 * One entry per place in the city's film, for the card's place label and
 	 * dashed progress bar — the community card's `tourSegments`, same shape.
 	 */
-	tourSegments?: readonly { name: string; endFraction: number }[];
+	tourSegments?: readonly {
+		name: string;
+		endFraction: number;
+		lat?: number;
+		lng?: number;
+	}[];
 	/**
 	 * The film's chapters, in film order — `name` is the chapter's label
 	 * ("Schools"). When present the card's bar is cut by chapter instead of by

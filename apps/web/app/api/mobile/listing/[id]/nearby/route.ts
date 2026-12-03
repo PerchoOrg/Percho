@@ -15,6 +15,7 @@
  * so it is parsed in one place here.
  */
 
+import { parsePoint } from '@/lib/feed/segment-points';
 import { createAnonClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
@@ -32,17 +33,6 @@ const BUCKET_LABELS: Record<string, string> = {
   daily_drive: 'Daily drive',
   lifestyle: 'Lifestyle',
 };
-
-/** `"(lng,lat)"` → `{ lat, lng }`. Returns null on anything unparseable. */
-function parsePoint(raw: unknown): { lat: number; lng: number } | null {
-  if (typeof raw !== 'string') return null;
-  const m = raw.match(/^\(?\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)?$/);
-  if (!m) return null;
-  const lng = Number(m[1]);
-  const lat = Number(m[2]);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-  return { lat, lng };
-}
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;

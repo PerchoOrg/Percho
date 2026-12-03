@@ -281,6 +281,9 @@ export interface CommunityCardV3 {
 		name: string;
 		endFraction: number;
 		distance?: string;
+		/** Where the place is, when known: the label opens the map on it (phase596). */
+		lat?: number;
+		lng?: number;
 	}[];
 	/**
 	 * A city film's chapters, in film order — `name` is the chapter's label

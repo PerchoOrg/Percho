@@ -247,26 +247,17 @@ export function PlaceBlock({
 						<View style={styles.fill} />
 					</>
 				) : (
-					// The line is a way to the map too, the same place its Map
-					// button opens (phase595; owner: 「地址能不能变成链接可以跳转到
-					// 地图上」). With no map to open it is text.
-					<Pressable
-						{...(onOpenMap !== undefined
-							? { onPress: onOpenMap, accessibilityRole: "link" as const }
-							: {})}
+					<View
+						style={styles.placeSlot}
 						accessible={model.lead !== ""}
 						accessibilityLabel={placeAccessibilityLabel(model)}
-						style={({ pressed }) => [
-							styles.placeSlot,
-							pressed && onOpenMap !== undefined && styles.dim,
-						]}
 					>
 						<PlaceLine
 							model={model}
 							styles={styles}
 							room={rowWidth - mapRoom}
 						/>
-					</Pressable>
+					</View>
 				)}
 
 				{header?.onMore !== undefined && (

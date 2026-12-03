@@ -74,6 +74,9 @@ export interface TourSegment {
   distance?: string;
   /** `community_pois.poi_id`, so a caller can resolve the place's category. */
   poiId?: string;
+  /** Where the place is, when `pois` has a point for it (`segment-points.ts`). */
+  lat?: number;
+  lng?: number;
   /**
    * `community_pois.intent_bucket` — the place's CATEGORY, which is what the
    * community page's jump strip groups by (owner 2026-09-05: "dont say the poi

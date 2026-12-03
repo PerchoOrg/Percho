@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { TAP_MAX_DX, TAP_MAX_VX, isTapEnd } from "./tap-slot";
+import {
+	TAP_MAX_DX,
+	TAP_MAX_VX,
+	isTapEnd,
+	placeTapIndex,
+	placeTapTarget,
+} from "./tap-slot";
 
 describe("isTapEnd", () => {
 	it("fires on a stationary release with a target", () => {
@@ -55,5 +61,18 @@ describe("isTapEnd", () => {
 	it("is a worklet — the pan's onEnd calls it on the UI thread", () => {
 		const src = readFileSync(join(__dirname, "tap-slot.ts"), "utf8");
 		expect(src).toMatch(/export function isTapEnd\([\s\S]*?\{\n\t"worklet";/);
+	});
+});
+
+describe("the place label's target", () => {
+	it("carries the place's index there and back", () => {
+		expect(placeTapIndex(placeTapTarget(0))).toBe(0);
+		expect(placeTapIndex(placeTapTarget(7))).toBe(7);
+	});
+	it("is no other target, and no other target is it", () => {
+		expect(placeTapIndex("card")).toBeNull();
+		expect(placeTapIndex("place:")).toBeNull();
+		expect(placeTapIndex("place:x")).toBeNull();
+		expect(placeTapIndex("place:-1")).toBeNull();
 	});
 });

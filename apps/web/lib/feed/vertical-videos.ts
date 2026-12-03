@@ -39,6 +39,7 @@
  * belong to a listing's *surroundings*, not to the listing.
  */
 
+import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
 import { type TypedClient, createServiceClient } from '@/lib/supabase/server';
@@ -206,7 +207,11 @@ export async function fetchVerticalVideos(
     agentFilmByCommunity = new Map(
       [...won].flatMap(([id, row]) => (row.agentFilmId ? [[id, row.agentFilmId] as const] : [])),
     );
-    await fillSegmentBuckets(supabase, segmentsByCommunity);
+    await Promise.all([
+      fillSegmentBuckets(supabase, segmentsByCommunity),
+      // The card's place label opens the map on the place (phase596).
+      fillSegmentPoints(supabase, [...segmentsByCommunity.values()].flat()),
+    ]);
 
     const liveAt = new Map((spotlightRes.data ?? []).map((f) => [f.id, f.live_at] as const));
     for (const [communityId, rows] of listCommunityFilms(playable, liveAt)) {
