@@ -52,19 +52,21 @@ COUNT_MIN_S = 1.2
 #: What a counter leaves of its clip: its arrival before, a held result after.
 COUNT_REST_S = 2.4
 
-#: Above the card's own text (eyebrow, name, Explore, progress: from ~84%),
-#: with room to spare: a card capped by a short screen crops the film's top
-#: and bottom, and the owner asked for figures well clear of the name
-#: ("不要和底部的city名字重合 向上移动", 2026-11-15).
-FIGURE_BOTTOM = 0.67
+#: Above the card's own text (eyebrow and name from ~85% down), low enough to
+#: leave the picture's subject in view. It was 0.69 after "不要和底部的city名字
+#: 重合 向上移动" (2026-11-15), and 0.67 for a day in phase581; the owner, seeing
+#: Buford's re-cut: 「这个数字稍微靠下一点不要完全遮住画面」 (phase590). A card
+#: capped by a short screen crops the film's top and bottom, which brings a
+#: figure nearer the name: at 0.77 a 480 pt card still has about 17 pt between.
+FIGURE_BOTTOM = 0.77
 #: Nothing starts left of this: a city card names its parts down its LEFT edge
 #: (phase581; the right edge from phase360 until then), the words ending at
 #: about 23% of the width.
 LEFT_EDGE = 0.26
-#: Nor reaches past this. Explore and the deck are round buttons at the card's
-#: lower right (phase580), from about 78% across and 68% down — which is also
-#: why `FIGURE_BOTTOM` came up from 0.69.
-RIGHT_EDGE = 0.90
+#: Nor reaches past this: Explore and the deck are round buttons at the card's
+#: lower right (phase580), from about 78% across. Half the frame's width, so a
+#: long figure is set smaller than it was — less of the picture under it.
+RIGHT_EDGE = 0.76
 
 WHITE = (255, 255, 255)
 AMBER = (240, 169, 75)  # `accentOnCard` in apps/mobile/theme/tokens.ts
@@ -122,7 +124,11 @@ def _wrap(text: str, font: ImageFont.FreeTypeFont, max_w: float, max_lines: int)
         lines.append(line)
     if len(lines) > max_lines:
         lines = lines[:max_lines]
-        lines[-1] = lines[-1].rstrip(" ,;:—-·") + "…"
+        last = lines[-1].rstrip(" ,;:—-·")
+        # The mark has a width too: give up words until the line holds it.
+        while " " in last and _PROBE.textlength(last + "…", font=font) > max_w:
+            last = last.rsplit(" ", 1)[0].rstrip(" ,;:—-·")
+        lines[-1] = last + "…"
     return lines
 
 
@@ -265,7 +271,8 @@ def _figure_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
     lfont = _sans(round(w * 0.043), "Semibold")
     lines = _wrap(str(callout.get("label", "")), lfont, inner, 2)
     source = str(callout.get("source") or "")
-    sfont = _sans(round(w * 0.027), "Regular")
+    # A credit is set smaller before it is cut (phase590: the block is narrower).
+    sfont = _fit(source, lambda px: _sans(px, "Regular"), round(w * 0.027), inner, round(w * 0.019))
 
     rule_gap, rule_h = round(w * 0.022), max(4, round(w * 0.006))
     label_h = round(len(lines) * lfont.size * 1.28)
@@ -313,10 +320,10 @@ def _count_block(c: _Canvas, callout: dict[str, Any], t: float, clip_seconds: fl
     inner = panel_w - 2 * pad
     bfont = _fit(widest, _serif, round(w * 0.130), inner, round(w * 0.07))
     lfont = _sans(round(w * 0.040), "Semibold")
-    sfont = _sans(round(w * 0.027), "Regular")
     yfont = _sans(round(w * 0.026), "Medium")
     lines = _wrap(str(callout.get("label", "")), lfont, inner, 2)
     source = str(callout.get("source") or "")
+    sfont = _fit(source, lambda px: _sans(px, "Regular"), round(w * 0.027), inner, round(w * 0.019))
 
     chart_h = round(w * 0.105)
     years_h = round(yfont.size * 1.9)
