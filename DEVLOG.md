@@ -22,6 +22,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:05 UTC — phase651: a Spotlight's upload shows its percent, goes two at a time, and no longer holds the screen
+
+**Objective**: Owner, after sending four photos and videos to a new Spotlight (The View at Shiloh Ridge): 「一直uploading」. Production logs: `POST …/media` 20:48:46, `PATCH …/media` 20:53:39 — it arrived, in 4 min 52 s, behind a screen that read "Sending 1 of 4" the whole time. He then asked for a percent, for it to be faster, for shots to be kept on the phone, and whether the app can be left meanwhile; of the plan put to him he said 「先a ota 再b」. This is A (JS only).
+**Actions**:
+- `lib/agent/upload-progress.ts` (+ test, 5): `overall(sizes, sent)` — the share of the batch's bytes sent — and `pool(count, atOnce, work)`.
+- `lib/agent/device.ts` `uploadAll`: `createUploadTask(...).uploadAsync()` with the progress callback in place of `uploadAsync`, two files at a time (`UPLOADS_AT_ONCE`), and it takes the files' sizes; `onProgress` now carries `{ done, fraction }`.
+- `state/uploads.ts`: a zustand store holding one batch per Spotlight (`start` / `clear`), not persisted. It runs `uploadAll`, then `markUploaded`.
+- `app/agent/new.tsx`: after `addMedia` it hands the batch to the store and goes straight to `/agent/<id>`; the "Sending n of m / Keep Percho open" screen is now a moment of "Starting…".
+- `app/agent/[id].tsx`: a bar and "Uploading 37% · 1 of 4 done" under the name while a batch runs; the panel reads "Uploading"; the + tile shows the percent; the make button is disabled until the batch has stopped (a cut asked for mid-upload would miss files); the "n files didn't arrive" line comes from the batch instead of the `failed` route param. The + tile uses the same store.
+- `app/contribute.tsx`: "Sending 37%" (same `uploadAll`), still its own waiting screen.
+**Decisions**:
+- Background transfers kept (the module's default). They are what lets an upload in flight finish with the app out of sight; a foreground session is usually quicker but stops on leaving, and he asked to be able to leave.
+- Not done from A: shrinking video shot in the app. `expo-image-picker` transcodes only library picks (`handleVideo(from: PHPickerResult)`); a capture comes back as recorded, and `videoQuality`'s only smaller steps are 480p-class. It needs native work — with B.
+- `markUploaded` still once, at the end of the batch.
+**Verification**: mobile tsc 0, vitest 1208 passed, biome clean on the new files (the three screens carry their earlier format notes only). Not seen on a device.
+**Risks**: an app closed mid-batch loses what had not arrived and the rows stay `uploading` (B); the progress events and the resume-after-background behaviour are read from the module's source, not watched on a phone.
+**Next steps**: OTA to both live runtimes on his word (given: 「先a ota」); then B — shots saved to the phone's library (needs the add-to-library usage text, so a new build), resume after the app is closed (server must re-issue upload targets), and a smaller video from the camera.
+
+---
+
 ## 2026-12-03 20:43 UTC — phase646.3: the Explore block reads "Upload yours" / "Upload"
 
 **Objective**: Owner, on the demo: 「标题改成Upload yours 按钮就说Upload就好」 (after phase646.1 "Add more community/city photos" and phase646.2 "Contribute photos or videos of <place>", which this replaces).

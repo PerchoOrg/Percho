@@ -18,6 +18,7 @@ import {
 	takenFromExif,
 	takenFromInfo,
 } from "./material";
+import { UPLOADS_AT_ONCE, overall, pool } from "./upload-progress";
 
 export type Picked =
 	| {
@@ -167,41 +168,65 @@ export async function takeMaterial(): Promise<Picked> {
 	return { kind: "picked", items, refused };
 }
 
+/** Where a batch of uploads is: files finished, and the share of all bytes sent (0–1). */
+export type UploadProgress = { done: number; fraction: number };
+
 /**
- * Send each file where the server said, one at a time (a phone on a cell
- * network does worse with several large uploads at once). Returns the ids
- * that arrived; `onProgress` counts files, not bytes.
+ * Send each file where the server said, two at a time (phase651; one at a
+ * time before, and a long video held every photo behind it). Returns the ids
+ * that arrived. `sizes` are the files' bytes, so `onProgress` can say how
+ * much of the whole batch has gone, not only how many files.
+ *
+ * The transfers are iOS background ones (the module's default): they carry
+ * on while the app is out of sight, and the rest start when it is back.
  */
 export async function uploadAll(
 	targets: readonly UploadTarget[],
 	uris: readonly string[],
-	onProgress: (done: number) => void,
+	sizes: readonly number[],
+	onProgress: (p: UploadProgress) => void,
 ): Promise<string[]> {
 	const fs = await import("expo-file-system/legacy");
 	const arrived: string[] = [];
-	for (let i = 0; i < targets.length; i++) {
+	const sent = targets.map(() => 0);
+	let done = 0;
+	const tell = () => onProgress({ done, fraction: overall(sizes, sent) });
+	await pool(targets.length, UPLOADS_AT_ONCE, async (i) => {
 		const t = targets[i];
 		const uri = uris[i];
-		if (!t || !uri) continue;
-		try {
-			const r =
-				t.kind === "photo"
-					? await fs.uploadAsync(t.url, uri, {
-							httpMethod: "PUT",
-							uploadType: fs.FileSystemUploadType.BINARY_CONTENT,
-							headers: { "Content-Type": t.contentType },
-						})
-					: await fs.uploadAsync(t.url, uri, {
-							httpMethod: "POST",
-							uploadType: fs.FileSystemUploadType.MULTIPART,
-							fieldName: t.field,
-						});
-			if (r.status >= 200 && r.status < 300) arrived.push(t.mediaId);
-		} catch {
-			// One failed file does not stop the rest; it is simply not counted.
+		if (t && uri) {
+			try {
+				const r = await fs
+					.createUploadTask(
+						t.url,
+						uri,
+						t.kind === "photo"
+							? {
+									httpMethod: "PUT",
+									uploadType: fs.FileSystemUploadType.BINARY_CONTENT,
+									headers: { "Content-Type": t.contentType },
+								}
+							: {
+									httpMethod: "POST",
+									uploadType: fs.FileSystemUploadType.MULTIPART,
+									fieldName: t.field,
+								},
+						(p) => {
+							sent[i] = p.totalBytesSent;
+							tell();
+						},
+					)
+					.uploadAsync();
+				if (r && r.status >= 200 && r.status < 300) arrived.push(t.mediaId);
+			} catch {
+				// One failed file does not stop the rest; it is simply not counted.
+			}
 		}
-		onProgress(i + 1);
-	}
+		// Arrived or not, this file is no longer what the batch is waiting for.
+		sent[i] = sizes[i] ?? 0;
+		done++;
+		tell();
+	});
 	return arrived;
 }
 

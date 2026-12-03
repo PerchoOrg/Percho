@@ -35,7 +35,6 @@ import {
 	addMedia,
 	deleteFilm,
 	getFilm,
-	markUploaded,
 	problem,
 	publishFilm,
 	remakeFilm,
@@ -44,14 +43,11 @@ import {
 	shareUrl,
 	submitFilm,
 } from "../../lib/agent/api";
-import {
-	pickMaterial,
-	takeMaterial,
-	uploadAll,
-} from "../../lib/agent/device";
+import { pickMaterial, takeMaterial } from "../../lib/agent/device";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { useUploadsStore } from "../../state/uploads";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { haptics } from "../../lib/haptics";
 import { colors, radii } from "../../theme/tokens";
@@ -64,10 +60,7 @@ const LONG_NAME = 22;
 export default function SpotlightScreen() {
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
-	const { id, failed } = useLocalSearchParams<{
-		id: string;
-		failed?: string;
-	}>();
+	const { id } = useLocalSearchParams<{ id: string }>();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const me = useAgentStore((s) => s.agent);
 	const reload = useAgentStore((s) => s.load);
@@ -76,10 +69,15 @@ export default function SpotlightScreen() {
 	const [busy, setBusy] = useState<
 		null | "make" | "option" | "remake" | "active" | "publish"
 	>(null);
-	// Material going up from the grid's + tile: done of total.
-	const [adding, setAdding] = useState<{ done: number; total: number } | null>(
-		null,
-	);
+	// Photos and videos on their way up — from New Spotlight or the grid's
+	// + tile. The app holds the batch (phase651), so it goes on while the
+	// agent is on another screen.
+	const job = useUploadsStore((s) => s.jobs[id]);
+	const startUpload = useUploadsStore((s) => s.start);
+	const clearUpload = useUploadsStore((s) => s.clear);
+	const uploading = job?.running === true;
+	// Files of the last batch that did not arrive.
+	const [lost, setLost] = useState(0);
 	const [viewing, setViewing] = useState<number | null>(null);
 	// The + tile, open: it is two tiles, the camera and the library (phase454).
 	const [addOpen, setAddOpen] = useState(false);
@@ -91,6 +89,14 @@ export default function SpotlightScreen() {
 		});
 	}, [id]);
 	useFocusEffect(load);
+	// A batch that has stopped: show what arrived, say what did not.
+	useEffect(() => {
+		if (!job || job.running) return;
+		setLost(job.failed);
+		clearUpload(id);
+		load();
+		if (userId) void reload(userId);
+	}, [job, id, clearUpload, load, reload, userId]);
 	// While a cut in a voice is being made, look again every 10 s so the switch
 	// shows it the moment it is ready (phase472).
 	const making = film?.voices?.agent === "making" || film?.voices?.percho === "making";
@@ -152,33 +158,16 @@ export default function SpotlightScreen() {
 			return;
 		}
 		if (r.kind === "cancelled" || r.items.length === 0) return;
-		const total = r.items.length;
-		setAdding({ done: 0, total });
 		const added = await addMedia(
 			id,
 			r.items.map((m) => m.item),
 		);
 		if (!added.ok) {
-			setAdding(null);
 			Alert.alert("Couldn’t add them", problem(added));
 			return;
 		}
-		const arrived = await uploadAll(
-			added.data.uploads,
-			r.items.map((m) => m.uri),
-			(done) => setAdding({ done, total }),
-		);
-		if (arrived.length > 0) await markUploaded(id, arrived);
-		setAdding(null);
-		if (arrived.length < total) {
-			const n = total - arrived.length;
-			Alert.alert(
-				`${n} ${n === 1 ? "file" : "files"} didn’t arrive`,
-				"Add again.",
-			);
-		}
-		load();
-		if (userId) void reload(userId);
+		setLost(0);
+		void startUpload(id, added.data.uploads, r.items);
 	};
 
 	const remake = async () => {
@@ -307,7 +296,9 @@ export default function SpotlightScreen() {
 				) : (
 					<View style={[styles.panel, { height: heroHeight }]}>
 						<Text style={styles.panelTitle}>
-							{state === "checking"
+							{uploading
+								? "Uploading"
+								: state === "checking"
 								? SPOTLIGHT.making
 								: state === "not_published"
 									? "Needs changes"
@@ -315,7 +306,8 @@ export default function SpotlightScreen() {
 						</Text>
 						{/* One line under it only when it says something the title
 						    does not (owner 2026-11-29: 「很多废话」). */}
-						{state === "checking" || state === "not_published" ? (
+						{uploading ? null : state === "checking" ||
+							state === "not_published" ? (
 							<Text style={styles.panelLine}>
 								{state === "checking"
 									? "We’ll let you know when it’s live."
@@ -334,10 +326,21 @@ export default function SpotlightScreen() {
 					</Text>
 					<StateBadge state={state} />
 				</View>
-				{failed ? (
+				{job && uploading ? (
+					<View style={styles.upload}>
+						<View style={styles.uploadTrack}>
+							<View
+								style={[styles.uploadFill, { width: `${job.percent}%` }]}
+							/>
+						</View>
+						<Text style={styles.uploadTxt}>
+							Uploading {job.percent}% · {job.done} of {job.total} done
+						</Text>
+					</View>
+				) : lost > 0 ? (
 					<Text style={styles.error}>
-						{failed} {failed === "1" ? "file" : "files"} didn’t arrive. Add{" "}
-						{failed === "1" ? "it" : "them"} again.
+						{lost} {lost === 1 ? "file" : "files"} didn’t arrive. Add{" "}
+						{lost === 1 ? "it" : "them"} again.
 					</Text>
 				) : null}
 
@@ -375,7 +378,7 @@ export default function SpotlightScreen() {
 							label={SPOTLIGHT.ask}
 							onPress={make}
 							busy={busy === "make"}
-							disabled={film.missing !== null}
+							disabled={film.missing !== null || uploading}
 						/>
 					) : null}
 				</View>
@@ -500,7 +503,7 @@ export default function SpotlightScreen() {
 					))}
 					{/* + — more material, added right here (phase446); opened, it
 					    is the camera and the library side by side (phase454). */}
-					{addOpen && !adding ? (
+					{addOpen && !uploading ? (
 						<>
 							<Pressable
 								onPress={() => void addMore("camera")}
@@ -537,7 +540,7 @@ export default function SpotlightScreen() {
 						<Pressable
 							onPress={() => setAddOpen(true)}
 							onPressIn={() => haptics.press()}
-							disabled={adding !== null}
+							disabled={uploading}
 							accessibilityRole="button"
 							accessibilityLabel="Add photos or videos"
 							style={({ pressed }) => [
@@ -547,10 +550,8 @@ export default function SpotlightScreen() {
 								pressed && styles.btnDown,
 							]}
 						>
-							{adding ? (
-								<Text style={styles.addCount}>
-									{adding.done}/{adding.total}
-								</Text>
+							{job && uploading ? (
+								<Text style={styles.addCount}>{job.percent}%</Text>
 							) : (
 								<Text style={styles.addPlus}>＋</Text>
 							)}
@@ -789,4 +790,13 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	error: { ...textStyles.footnote, color: colors.neg, marginTop: 10 },
+	upload: { marginTop: 12 },
+	uploadTrack: {
+		height: 4,
+		borderRadius: 2,
+		backgroundColor: colors.border,
+		overflow: "hidden",
+	},
+	uploadFill: { height: 4, backgroundColor: colors.ink },
+	uploadTxt: { ...textStyles.footnote, color: colors.ink, marginTop: 6 },
 });
