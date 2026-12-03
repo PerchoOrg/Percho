@@ -414,16 +414,26 @@ async function fill(): Promise<number> {
 
 /** Cut whatever is waiting; a failure is written on its row, not thrown. */
 async function pass(): Promise<void> {
-  const { data: rows, error } = await sb
-    .from('share_cuts')
-    .select('id,film_uid,agent_id,details')
-    .eq('status', 'requested')
-    .order('requested_at');
-  if (error) {
-    console.error(`${stamp()} share_cuts unreadable: ${error.message}`);
-    return;
-  }
-  for (const row of rows ?? []) {
+  // One at a time, looked up afresh each time: a cut an agent is waiting for
+  // (it names them) goes before the ones `--fill` asked for, however many of
+  // those are left. On 2026-12-03 the owner's own share waited behind five
+  // background cuts on a busy Mac and the app gave up.
+  const tried = new Set<string>();
+  for (;;) {
+    const { data: rows, error } = await sb
+      .from('share_cuts')
+      .select('id,film_uid,agent_id,details')
+      .eq('status', 'requested')
+      .order('agent_id', { ascending: true, nullsFirst: false })
+      .order('requested_at')
+      .limit(20);
+    if (error) {
+      console.error(`${stamp()} share_cuts unreadable: ${error.message}`);
+      return;
+    }
+    const row = (rows ?? []).find((r) => !tried.has(r.id));
+    if (!row) return;
+    tried.add(row.id);
     const began = Date.now();
     try {
       const cutUrl = await cut(row);
@@ -431,7 +441,9 @@ async function pass(): Promise<void> {
         .from('share_cuts')
         .update({ status: 'ready', url: cutUrl, error: null, ready_at: new Date().toISOString() })
         .eq('id', row.id);
-      say(`cut ${row.film_uid} in ${Math.round((Date.now() - began) / 1000)} s`);
+      say(
+        `cut ${row.film_uid}${row.agent_id ? ' (carded)' : ''} in ${Math.round((Date.now() - began) / 1000)} s`,
+      );
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
       await sb
