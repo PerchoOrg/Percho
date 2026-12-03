@@ -89,6 +89,31 @@ describe('the drawings', () => {
   });
 });
 
+describe('the sharer', () => {
+  const agent = { name: 'V', brokerage: 'KW', phone: null, headshot_url: null, slug: 'v' };
+  it('is reached by email when they gave no phone', () => {
+    expect(agentSharer({ ...agent, email: 'v@x.co' }, false).line).toBe('KW · v@x.co');
+    expect(agentSharer({ ...agent, phone: '1', email: 'v@x.co' }, false).line).toBe('KW · 1');
+  });
+  it("a company's logo is shown whole, not in a circle", () => {
+    const who = {
+      kicker: 'New homes by',
+      name: 'Sales Center',
+      line: null,
+      photoUrl: null,
+      slug: null,
+    };
+    const html = endCardHtml(
+      { width: 1080, height: 1576 },
+      '<svg></svg>',
+      { place: 'P', sub: null, sharer: { ...who, logo: true } },
+      'data:image/png;base64,AA',
+    );
+    expect(html).toContain('object-fit:contain');
+    expect(html).not.toContain('border-radius:50%');
+  });
+});
+
 describe('what a cut is keyed and kept by', () => {
   const details = { place: 'Laurel Springs', sub: 'Suwanee, GA', trimS: 3, sharer: null };
   it('a changed phone is another key', () => {

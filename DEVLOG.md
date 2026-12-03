@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 13:50 UTC — phase632: the closing page shows the agent's photo in the pack, a company's logo whole, and an email when there is no phone
+
+**Objective**: Owner, on phase630's pages: 「名片要加照片 最后建商要加他们的logo」.
+**What it was**: the card has drawn the agent's photo since phase624 (`headshot_url`); the pack's example was an invented agent with none, so it showed initials.
+**Actions**: `apps/web/lib/share/share-cut.ts` — `CutSharer.logo`: the picture is a company's logo, shown whole above the name instead of cropped to a circle (2 tests). `agentSharer`: brokerage · phone, or their email when they gave no phone (Vivian's card has none). No `CUT_VERSION` change: the cut everyone shares is the same; a carded cut whose line changes is re-keyed by its details. Pack: the agent still is Vivian's card as her account holds it (photo, "Keller Williams", her email — all already on her public share page); the builder still and the sample film carry The Providence Group's logo from their site, "Visit the community", the information center.
+**Risks**: their logo is used without asking, on a page meant to be shown to them.
+
 ## 2026-12-03 13:43 UTC — phase631.1: 1.1.4 (29) replaces 28 on the version — not submitted
 
 **Objective**: Build 28's bundle tells a reviewer "Thanks — your review is up… It shows on this page now"; since phase631 it does not. A store build has to say what the app does.

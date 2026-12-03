@@ -44,9 +44,11 @@ export type CutSharer = {
   /** The line above the name: "Shared by", "Neighborhood Spotlight by". */
   kicker: string;
   name: string;
-  /** Brokerage · phone. */
+  /** Brokerage · phone (their email when they gave no phone). */
   line: string | null;
   photoUrl: string | null;
+  /** The picture is a company's logo: shown whole above the name, not cropped to a circle. */
+  logo?: boolean;
   /** For the QR code's source; null counts the scan as `video`. */
   slug: string | null;
 };
@@ -83,8 +85,8 @@ export function endCardTrim(orderedClips: unknown): number {
   return 0;
 }
 
-const AGENT_LINE = (brokerage: string | null, phone: string | null) =>
-  [brokerage, phone].filter(Boolean).join(' · ') || null;
+const AGENT_LINE = (brokerage: string | null, reach: string | null) =>
+  [brokerage, reach].filter(Boolean).join(' · ') || null;
 
 /** An agent as the card names them; `own` is their own Spotlight rather than Percho's film. */
 export function agentSharer(
@@ -92,6 +94,7 @@ export function agentSharer(
     name: string;
     brokerage: string | null;
     phone: string | null;
+    email?: string | null;
     headshot_url: string | null;
     slug: string;
   },
@@ -100,7 +103,7 @@ export function agentSharer(
   return {
     kicker: own ? 'Neighborhood Spotlight by' : 'Shared by',
     name: agent.name,
-    line: AGENT_LINE(agent.brokerage, agent.phone),
+    line: AGENT_LINE(agent.brokerage, agent.phone || agent.email || null),
     photoUrl: agent.headshot_url,
     slug: agent.slug,
   };
@@ -198,15 +201,18 @@ export function endCardHtml(
   const face = photo
     ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block">`
     : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${GREEN};color:#fff;font-size:calc(var(--u)*7.5);font-weight:700">${esc(initials(who?.name ?? ''))}</div>`;
-  const sharer = who
-    ? `<div style="margin-top:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
-<div style="flex:none;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;overflow:hidden">${face}</div>
-<div style="min-width:0">
-<div style="font-size:calc(var(--u)*3.1);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${GREEN}">${esc(who.kicker)}</div>
+  const words = who
+    ? `<div style="font-size:calc(var(--u)*3.1);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${GREEN}">${esc(who.kicker)}</div>
 <div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*6.8);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:${INK}">${esc(who.name)}</div>
-${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*4);line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}
-</div></div>`
+${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*4);line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}`
     : '';
+  const sharer = !who
+    ? ''
+    : who.logo && photo
+      ? `<div style="margin-top:calc(var(--u)*7)"><img src="${photo}" style="display:block;margin:0 auto calc(var(--u)*4);width:calc(var(--u)*40);max-height:calc(var(--u)*19);object-fit:contain">${words}</div>`
+      : `<div style="margin-top:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
+<div style="flex:none;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;overflow:hidden">${face}</div>
+<div style="min-width:0">${words}</div></div>`;
   return page(
     frame,
     '#FFFFFF',
