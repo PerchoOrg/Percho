@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:00 UTC — phase622: the Re-cut bar no longer sits on the name band
+
+**Objective**: Owner, with a screenshot of Nottingham Gate once phase621 gave the bar its button: 「这个recut部分上⬇️重合了」 — the bar's lower edge lay on the green name band.
+**Actions**: `apps/mobile/components/community/FilmRecutBar.tsx` — `marginBottom: 12`, the same as its top. The band is pulled flush under the film (`headline.marginTop: -20`), so a bar between them had no room below. Community and city pages both use the bar.
+**Verification**: mobile tsc 0. Unseen on a device. Owner-only UI (`canReviewPhotos`); no OTA sent — it goes out on his word.
+
 ## 2026-12-03 07:50 UTC — phase621: the Re-cut bar reaches a community's Spotlights
 
 **Objective**: Owner: 「nottinghan gate 对每张照片review了 redraw了一些 完成后 没有button 可以recut」.
