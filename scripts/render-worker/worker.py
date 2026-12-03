@@ -64,6 +64,7 @@ from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
 from film_timeline import played_timeline  # type: ignore  # noqa: E402
 import footage  # type: ignore  # noqa: E402
+import kept_sound  # type: ignore  # noqa: E402
 import portrait  # type: ignore  # noqa: E402
 import spotlight  # type: ignore  # noqa: E402
 
@@ -2501,7 +2502,7 @@ def recut_films_after(clip_id: str, photo_id: str) -> None:
         holding = sb_get(
             table,
             {
-                "select": f"id,{fk},run_id,created_at,ordered_clips,photos_dropped,narration,bgm{spotlight_cols}",
+                "select": f"id,{fk},run_id,created_at,cf_stream_uid,ordered_clips,photos_dropped,narration,bgm{spotlight_cols}",
                 "status": "eq.ready",
                 "ordered_clips": "cs." + json.dumps([{"photo_id": photo_id}]),
                 "order": "created_at.desc",
@@ -2553,6 +2554,8 @@ def recut_films_after(clip_id: str, photo_id: str) -> None:
             if table == "tour_assemblies":
                 body["agent_film_id"] = row.get("agent_film_id")
                 body["narration_voice"] = row.get("narration_voice")
+            # The same cut with re-framed clips: its sound is the old one's.
+            body["audio_from"] = row.get("cf_stream_uid")
             body["status"] = "pending"
             made = sb_post(table, body)
             print(f"[clip {clip_id}] re-cut queued: {table} {made[0]['id'] if made else '?'} "
@@ -2606,7 +2609,7 @@ def claim_assembly() -> dict[str, Any] | None:
             table,
             {
                 # `agent_film_id` (phase440) exists on community assemblies only.
-                "select": f"id,{fk},run_id,ordered_clips,narration,bgm,status,place:{owner}(name)"
+                "select": f"id,{fk},run_id,ordered_clips,narration,bgm,audio_from,status,place:{owner}(name)"
                 + (",agent_film_id,narration_voice,portrait" if table == "tour_assemblies" else ""),
                 "status": "eq.pending",
                 "order": "created_at.asc",
@@ -3007,6 +3010,18 @@ def process_assembly(row: dict[str, Any]) -> None:
         # 2026-08-20: "planner to decide"), and this honours that decision —
         # falling back only when the chosen file is not on disk, which happens
         # when it was approved after this worker's last sync.
+        # A picture-only re-cut (phase613): the previous cut's sound, copied.
+        # When that cannot be had the film is voiced and mixed as below.
+        kept = None
+        if row.get("audio_from"):
+            kept = kept_sound.keep_sound(
+                row["audio_from"], out_path, workdir,
+                lambda u, dest: footage.download_stream_mp4(CF_ACCOUNT, CF_TOKEN, u, dest),
+            )
+            if kept:
+                out_path = kept
+                print(f"[assembly {assembly_id}] sound kept from {row['audio_from']}: "
+                      "no voice model, no new mix", flush=True)
         planned_bgm = (row.get("bgm") or {}).get("path")
         bgm = None
         if planned_bgm:
@@ -3023,7 +3038,7 @@ def process_assembly(row: dict[str, Any]) -> None:
             bgm = pick_bgm()
         placed: list[tuple[Path, float]] = []
         narration = row.get("narration") or {}
-        if narration.get("segments"):
+        if narration.get("segments") and not kept:
             placed = render_narration(
                 narration,
                 clip_start_times(durs, xfade),
@@ -3057,7 +3072,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                 row["portrait"] = False
                 sb_patch(row.get("_table", "tour_assemblies"), {"id": f"eq.{assembly_id}"}, {"portrait": False})
         lap("narration")
-        if bgm or placed:
+        if (bgm or placed) and not kept:
             print(
                 f"[assembly {assembly_id}] muxing "
                 f"{bgm.name if bgm else 'no music'} + {len(placed)} narration line(s)",

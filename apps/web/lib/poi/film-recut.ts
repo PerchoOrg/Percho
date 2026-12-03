@@ -18,6 +18,8 @@
  *     dropped.
  *   · Photos whose subject box is newer than their clip are rendered again
  *     (local engines only — a Seedance clip is never re-made).
+ *   · When no shot was removed, the film keeps its sound track as it is
+ *     (`audio_from`, phase613): the picture changes and nothing else.
  *
  * The new cut is written at once. If clips have to render first, the assembly
  * row waits as `held` and the render worker turns it `pending` when the last
@@ -204,6 +206,7 @@ export type FilmScope = { kind: 'community' | 'city'; id: string };
 interface FilmRow {
   id: string;
   run_id: string;
+  cf_stream_uid: string | null;
   ordered_clips: Json;
   narration: Json | null;
   photos_dropped: Json;
@@ -215,7 +218,7 @@ async function filmOnShow(sb: Db, scope: FilmScope): Promise<FilmRow | null> {
   if (scope.kind === 'city') {
     const { data } = await sb
       .from('city_tour_assemblies')
-      .select('id, run_id, ordered_clips, narration, photos_dropped, bgm')
+      .select('id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm')
       .eq('city_id', scope.id)
       .eq('status', 'ready')
       .order('created_at', { ascending: false })
@@ -225,7 +228,9 @@ async function filmOnShow(sb: Db, scope: FilmScope): Promise<FilmRow | null> {
   }
   const { data } = await sb
     .from('tour_assemblies')
-    .select('id, run_id, ordered_clips, narration, photos_dropped, bgm, narration_voice')
+    .select(
+      'id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm, narration_voice',
+    )
     .eq('community_id', scope.id)
     .eq('status', 'ready')
     .is('agent_film_id', null)
@@ -367,6 +372,10 @@ export async function recutFilm(sb: Db, scope: FilmScope): Promise<RecutResult> 
     photos_dropped: film.photos_dropped,
     narration: nextNarration,
     bgm: film.bgm,
+    // Nothing removed: every clip is as long as it was, so the film keeps the
+    // sound it has — no voice model, no new take (phase613, owner: 「用旧的音轨
+    // 就好」). With a shot gone the film is shorter and is voiced again.
+    audio_from: clips.length === old.length ? film.cf_stream_uid : null,
   };
   const { data: made, error } =
     scope.kind === 'city'
