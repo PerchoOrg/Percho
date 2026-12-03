@@ -327,7 +327,12 @@ export default function CityScreen() {
 				/>
 
 				{/* The owner's one Re-cut for this city's film (phase612). */}
-				<FilmRecutBar kind="city" slug={data.slug} refreshKey={reviewed} />
+				<FilmRecutBar
+					kind="city"
+					slug={data.slug}
+					refreshKey={reviewed}
+					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
+				/>
 
 				<View style={styles.body}>
 					<View style={styles.headline}>

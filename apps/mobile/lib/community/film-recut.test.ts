@@ -14,13 +14,18 @@ describe("changesLine", () => {
 		expect(changesLine({ deleted: 0, reframed: 2, proposals: 12 })).toBe(
 			"2 to re-frame · 12 not reviewed",
 		);
-		expect(changesLine({ deleted: 0, reframed: 0, proposals: 5 })).toBe(
-			"Nothing waiting · 5 not reviewed",
-		);
 	});
 
-	it("says so when nothing is waiting", () => {
-		expect(changesLine({ deleted: 0, reframed: 0 })).toBe("Nothing waiting");
+	it("says where the review stands when no change is waiting", () => {
+		expect(changesLine({ deleted: 0, reframed: 0, proposals: 5 })).toBe(
+			"5 photos to review",
+		);
+		expect(changesLine({ deleted: 0, reframed: 0, proposals: 1 })).toBe(
+			"1 photo to review",
+		);
+		expect(changesLine({ deleted: 0, reframed: 0 })).toBe(
+			"All photos reviewed",
+		);
 	});
 });
 

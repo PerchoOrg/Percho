@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 13:47 UTC — phase633: the re-cut bar is "Human review", one type size, always a state and a button
+
+**Objective**: Owner, on the bar under a film on its Explore page: 「photo review nothing waiting那块的字体很奇怪 大小也不一 … 该叫human review 然后再给具体状态和button」.
+**What it was**: `FilmRecutBar` set its own sizes — a 13pt title over a 15pt line, all in the green — and with no change waiting it said "Nothing waiting" and drew no button.
+**Actions**: `apps/mobile/components/community/FilmRecutBar.tsx` — the title is always "Human review"; title, line and button text are all `textStyles.footnote` (15), the title semibold in ink, the line in ink2. New `onReview` prop: with no change waiting the button is "Review photos" and opens the page's photos at the first (`app/community/[slug].tsx`, `app/city/[slug].tsx`); with changes waiting it is still "Re-cut video", and "Try again" after a failure. `lib/community/film-recut.ts` `changesLine`: with nothing waiting it says "N photos to review" or "All photos reviewed" (tests updated).
+**Decisions**: one size rather than the page's 17-over-14 row, since the complaint was the sizes differing. The button opens the first photo, not the first unreviewed one: the bar's endpoint returns counts only.
+**Issues**: `pnpm lint` in `apps/mobile` fails on files this did not touch (`app/agent/voice.tsx`, `app/agent/[id].tsx` formatting / import order, already on main); the five changed files pass `biome check`. Typecheck clean, 1201 tests pass.
+**Risks**: not seen on a device. No OTA sent — production builds keep the old bar until one is.
+**Next steps**: owner looks at it on the dev client; OTA on his word. If "Review photos" should land on the first unreviewed photo, the changes endpoint needs to return which.
+
 ## 2026-12-03 13:50 UTC — phase632: the closing page shows the agent's photo in the pack, a company's logo whole, and an email when there is no phone
 
 **Objective**: Owner, on phase630's pages: 「名片要加照片 最后建商要加他们的logo」.
