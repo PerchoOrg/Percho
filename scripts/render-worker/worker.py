@@ -2583,7 +2583,16 @@ def process_assembly(row: dict[str, Any]) -> None:
             # ready for the same photo, prefer seedance regardless of what the shot
             # declared (owner 2026-08-17: "有ai 选ai"). Fall back to the shot's
             # engine, then any ready row.
-            seedance = next((r for r in candidates if r["engine"] == "seedance"), None)
+            #
+            # Not in a city film (phase588). Its Seedance shots are named by the
+            # script, three at most, and a clip a community film made later
+            # from the same photo is not one of them: re-assembling the eight
+            # city films would have turned two more shots into AI clips.
+            seedance = (
+                next((r for r in candidates if r["engine"] == "seedance"), None)
+                if row.get("_kind") != "city" or engine == "seedance"
+                else None
+            )
             ready = (
                 seedance
                 or next((r for r in candidates if r["engine"] == engine), None)
