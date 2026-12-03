@@ -30,6 +30,18 @@ rotation, not on the way in.
 **Verification**: `vitest run lib/share` 35 passed, web tsc 0 outside apps/mobile, biome clean on `lib/share`.
 **Next steps**: his look at a shared file on the phone; delete the `-b1-` bodies after.
 
+## 2026-12-03 19:52 UTC — phase649: a place an agent names is linked to the one Percho has beside the pin
+
+**Objective**: Owner: 「刚才拍了一段视频在waterside 识别错了 手动改成waterside 应该自动关联到现有的」.
+**Cause**: The video (33.99604, -84.22355) falls inside both Waterside (`waterside-norcross`, Peachtree Corners) and Riverfield; `match_community` takes the smaller polygon, so the phone offered Riverfield. He tapped "Somewhere else" and typed "waterside"; the phone's `/places/area` lookup hit `communities_in_area`, which timed out (57014 — 3.4 s, 3.7 s and 8.2 s replayed at that pin): its filter `st_dwithin(coalesce(boundary_geom, anchor_geom), …)` is an expression no index covers, so every community was measured. `MarkPlace.next` reads any failure as "a place Percho does not have" and adds it, so `POST /films` inserted a second, inactive "Waterside" (`ad3a3574…`, `waterside-i500t5`, agent-created) and hung the film on it.
+**Actions**:
+- Data: film `9732b98a…` moved to Waterside `d48b7d41…` (production, one row). The duplicate community is now unreferenced (checked every table with `community_id`); deleting it was refused by the auto-mode classifier — awaits his word.
+- `POST /api/mobile/agent/films` `newPlace`: before inserting, `sameNamedNearby` runs `communities_in_area` at the agent's pin and size and takes a community whose name is the typed one word for word (`sameName` in `lib/agent-films/rules.ts` — recall and precision both 1), active first, then nearest. A failed lookup returns 500 `lookup_failed` instead of adding a place. Server-only: every installed build gets it, no OTA.
+- Migration `20261203220000_communities_in_area_indexed.sql`: the filter split into `st_dwithin(boundary_geom, …) or (boundary_geom is null and st_dwithin(anchor_geom, …))`, each on its own GiST index. Same rows, order and return type.
+**Decisions**: Exact name only for the server guard — an agent who turns down "Orchards Muirfield at Windermere" and adds "Windermere" is still heard. The phone's "error means new place" stays (a mobile change would need an OTA); the server now refuses to add a duplicate either way. The Riverfield/Waterside overlap (two county polygons over one point) is not touched.
+**Verification**: web tsc 0 (outside apps/mobile), `vitest run lib/agent-films` 25 passed, biome clean on the route (the format warnings in `rules.ts` / `rules.test.ts` were already there).
+**Next steps**: db push the migration and time the RPC at the Waterside pin; delete `ad3a3574…` on his word. `communities_in_area` returns inactive communities, which `POST /films { communityId }` then refuses (`.eq('status','active')`) — a latent 404 for a second agent at an agent-added place; not fixed here.
+
 ## 2026-12-03 19:45 UTC — phase647: share-cut watermark — four drawings for the owner to pick (demo only)
 
 **Objective**: Owner: 「现在的水印太小 很容易被截掉 搞满屏那种？」 — the share cut's mark (icon + "Percho", upper left, `markHtml` in `apps/web/lib/share/share-cut.ts`) goes with a crop of the top strip.

@@ -10,6 +10,7 @@ import {
   circleBoundary,
   nameScore,
   remakeState,
+  sameName,
   scoreArea,
 } from './rules';
 
@@ -152,6 +153,19 @@ describe('nameScore', () => {
     expect(nameScore('the Windermere neighborhood', 'Windermere')).toBe(1);
     expect(nameScore('Windermere', 'Winder Park')).toBe(0);
     expect(nameScore('Brookstone Lakes', 'Brookstone')).toBe(0.5);
+  });
+});
+
+describe('sameName', () => {
+  it('is the same name whatever the case and punctuation', () => {
+    expect(sameName('waterside', 'Waterside')).toBe(true);
+    expect(sameName('Saint Ives', 'St. Ives')).toBe(true);
+  });
+
+  it('is not a name that only contains it, or is contained', () => {
+    expect(sameName('St Ives', 'St. Ives Country Club')).toBe(false);
+    expect(sameName('Village at Waterside', 'Waterside')).toBe(false);
+    expect(sameName('Hidden Creek', 'Abbotts Bridge')).toBe(false);
   });
 });
 
