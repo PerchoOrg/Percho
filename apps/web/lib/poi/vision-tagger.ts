@@ -21,7 +21,7 @@
  * listing refresh (~100 photos) is ~$0.02-0.05.
  */
 
-import { SUBJECT_RULES, boxFromModel } from '@/lib/poi/subject-box';
+import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
 import { createServiceClient } from '@/lib/supabase/server';
 import { extractJsonObject } from '@/lib/utils/extract-json';
@@ -180,7 +180,8 @@ Return STRICT JSON only, no prose:
   "residential_scope": "none",
   "applicable_buckets": ["dining"],
   "score": 0.85,
-  "subject_box": [392, 610, 910, 955]
+  "subject_box": [392, 610, 910, 955],
+  "subject_kind": "text"
 }`;
 
 function userPromptForPoi(poi: {
@@ -344,6 +345,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     applicable_buckets?: unknown;
     score?: number;
     subject_box?: unknown;
+    subject_kind?: unknown;
   };
   try {
     parsed = JSON.parse(jsonStr);
@@ -401,10 +403,12 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
   // The subject, from the same answer. A separate write so that a box a
   // person drew before the tag ran is left alone; losing this one costs the
   // photo its box, not its tags.
+  const box = boxFromModel(parsed.subject_box);
   const { error: boxErr } = await admin
     .from('poi_photos')
     .update({
-      subject_box: boxFromModel(parsed.subject_box),
+      subject_box: box,
+      subject_box_kind: box ? kindFromModel(parsed.subject_kind) : null,
       subject_box_source: 'ai',
       subject_box_at: new Date().toISOString(),
     })

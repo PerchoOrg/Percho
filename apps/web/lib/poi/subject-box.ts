@@ -64,13 +64,62 @@ If that thing is wider than half the photo, box only the part that identifies it
 
 If the photo is a general view with no single subject (a street, a trail, a landscape, a lake, an aerial view, a row of houses, a lawn, a room), the box is null. Do not invent a subject.
 
-The box is [ymin, xmin, ymax, xmax], integers 0-1000.`;
+The box is [ymin, xmin, ymax, xmax], integers 0-1000.
+
+Say also what kind of thing the box holds:
+"text"  — words are what identify it: a sign, or the name lettered on a building, a gate or an entrance wall, boxed around those words.
+"place" — anything else: a building, a pool, a playground, a fountain, a clubhouse.`;
 
 const PROMPT = `${SUBJECT_RULES}
 
 JSON only, no prose:
-{"subject": "<2-5 words>", "box_2d": [ymin, xmin, ymax, xmax]}
-or {"subject": null, "box_2d": null}`;
+{"subject": "<2-5 words>", "box_2d": [ymin, xmin, ymax, xmax], "kind": "text" | "place"}
+or {"subject": null, "box_2d": null, "kind": null}`;
+
+/**
+ * What a box is a box of, which decides how hard a clip keeps it (phase602;
+ * generate.py `sweeps`). Holding every box whole made 30% of all clips in the
+ * 52 live films pans, and 13 of those 404 were signs.
+ */
+export type SubjectKind = 'text' | 'place';
+
+/** The model's word for the kind. PURE. Anything unclear is a place: never panned. */
+export function kindFromModel(value: unknown): SubjectKind {
+  return value === 'text' ? 'text' : 'place';
+}
+
+/**
+ * How a clip keeps a photo's box — the word the render worker sends to
+ * generate.py, and part of the clip's render key. PURE.
+ *
+ *   always  a person drew it: shown whole, panned across whenever too wide
+ *   text    a sign or lettered name: panned across when well wider than the frame
+ *   place   a building, a pool, a playground: aimed at, never panned
+ */
+export function subjectKeep(p: {
+  subject_box_source: string | null;
+  subject_box_kind: string | null;
+}): 'always' | 'text' | 'place' {
+  if (p.subject_box_source === 'manual') return 'always';
+  return p.subject_box_kind === 'text' ? 'text' : 'place';
+}
+
+/** `SWEEP_FROM` in generate.py: a subject this much wider than the frame is not panned. */
+const SWEEP_FROM = 1.15;
+
+/** Will a clip of this photo pan across its box? PURE — generate.py `sweeps`, for counting. */
+export function sweeps(
+  box: SubjectBox,
+  keep: 'always' | 'text' | 'place',
+  width: number,
+  height: number,
+): boolean {
+  if (keep === 'place' || !(width > 0 && height > 0)) return false;
+  const ar = width / height;
+  const frame = CANVAS_W / CANVAS_H;
+  const over = Math.max(box[2] / Math.min(1, frame / ar), box[3] / Math.min(1, ar / frame));
+  return over > (keep === 'always' ? 1 : SWEEP_FROM);
+}
 
 /** Smallest side a box may have; anything thinner is a line, not a subject. */
 const MIN_SIDE = 0.02;
@@ -129,6 +178,8 @@ export function asSubjectBox(value: unknown): SubjectBox | null {
 
 interface PhotoForBox {
   footage: unknown;
+  subject_box?: unknown;
+  subject_box_kind?: string | null;
   subject_box_at: string | null;
   subject_box_source: string | null;
 }
@@ -138,12 +189,14 @@ interface PhotoForBox {
  *
  * Not an agent's video (the row stands for footage, not a still), and not a
  * photo somebody already answered — a person's box is final, and a model's
- * answer, including "no subject", is not asked for twice.
+ * answer, including "no subject", is not asked for twice. The one exception:
+ * a model's box from before it was asked what the box holds (phase600's, a
+ * day's worth) is asked once more, for its kind.
  */
 export function mayAskModel(p: PhotoForBox): boolean {
-  if (p.subject_box_at) return false;
-  if (p.subject_box_source === 'manual') return false;
-  return !p.footage;
+  if (p.subject_box_source === 'manual' || p.footage) return false;
+  if (!p.subject_box_at) return true;
+  return p.subject_box != null && !p.subject_box_kind;
 }
 
 /**
@@ -159,7 +212,11 @@ export function centredFrameCuts(box: SubjectBox, width: number, height: number)
   return box[0] < near || box[0] + box[2] > near + share;
 }
 
-async function askModel(bytes: Buffer, mimeType: string, key: string): Promise<SubjectBox | null> {
+async function askModel(
+  bytes: Buffer,
+  mimeType: string,
+  key: string,
+): Promise<{ box: SubjectBox | null; kind: SubjectKind | null }> {
   const call = () =>
     fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST',
@@ -186,7 +243,9 @@ async function askModel(bytes: Buffer, mimeType: string, key: string): Promise<S
   };
   const text = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
   if (!text) throw new Error('Gemini returned no text');
-  return parseSubjectBox(text);
+  const box = parseSubjectBox(text);
+  const kind = /"kind"\s*:\s*"text"/.test(text) ? 'text' : 'place';
+  return { box, kind: box ? kind : null };
 }
 
 export interface SubjectBoxRun {
@@ -216,7 +275,9 @@ export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<Subj
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await sb
       .from('poi_photos')
-      .select('id, storage_path, footage, subject_box_at, subject_box_source')
+      .select(
+        'id, storage_path, footage, subject_box, subject_box_kind, subject_box_at, subject_box_source',
+      )
       .in('id', ids.slice(i, i + 100));
     if (error) {
       console.warn('[subject-box] photos unreadable:', error.message);
@@ -233,22 +294,23 @@ export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<Subj
         .from(POI_PHOTO_BUCKET)
         .download(p.storage_path);
       if (error || !blob) throw new Error(error?.message ?? 'no file');
-      const box = await askModel(
+      const { box, kind } = await askModel(
         Buffer.from(await blob.arrayBuffer()),
         blob.type || 'image/jpeg',
         key,
       );
-      // `is null` guards the write: a box somebody drew while the model was
+      // The filter guards the write: a box somebody drew while the model was
       // looking stays.
       const { error: upErr } = await sb
         .from('poi_photos')
         .update({
           subject_box: box,
+          subject_box_kind: kind,
           subject_box_source: 'ai',
           subject_box_at: new Date().toISOString(),
         })
         .eq('id', p.id)
-        .is('subject_box_at', null);
+        .or('subject_box_source.is.null,subject_box_source.neq.manual');
       if (upErr) throw new Error(upErr.message);
       if (box) run.found += 1;
       else run.none += 1;
@@ -265,7 +327,9 @@ async function clipsForBox(sb: Db, photoId: string) {
   const [{ data: photo }, { data: clips }] = await Promise.all([
     sb
       .from('poi_photos')
-      .select('subject_box, outpainted_at, outpaint_status, enhanced_at, enhanced_status')
+      .select(
+        'subject_box, subject_box_source, subject_box_kind, outpainted_at, outpaint_status, enhanced_at, enhanced_status',
+      )
       .eq('id', photoId)
       .maybeSingle(),
     sb
@@ -293,6 +357,7 @@ async function clipsForBox(sb: Db, photoId: string) {
               duration_s: c.duration_s,
               photoVersion,
               subjectBox: asSubjectBox(photo.subject_box),
+              subjectKeep: subjectKeep(photo),
             }),
           },
         ],
@@ -374,6 +439,7 @@ export async function saveSubjectBox(
     .from('poi_photos')
     .update({
       subject_box: box,
+      subject_box_kind: null,
       subject_box_source: 'manual',
       subject_box_by: agentId,
       subject_box_at: new Date().toISOString(),
