@@ -2032,6 +2032,7 @@ export type Database = {
       host_commands: {
         Row: {
           action: string
+          args: Json | null
           done_at: string | null
           host: string
           id: number
@@ -2039,10 +2040,12 @@ export type Database = {
           ok: boolean | null
           requested_at: string
           requested_by: string | null
+          started_at: string | null
           target: string
         }
         Insert: {
           action: string
+          args?: Json | null
           done_at?: string | null
           host: string
           id?: never
@@ -2050,10 +2053,12 @@ export type Database = {
           ok?: boolean | null
           requested_at?: string
           requested_by?: string | null
+          started_at?: string | null
           target: string
         }
         Update: {
           action?: string
+          args?: Json | null
           done_at?: string | null
           host?: string
           id?: never
@@ -2061,6 +2066,7 @@ export type Database = {
           ok?: boolean | null
           requested_at?: string
           requested_by?: string | null
+          started_at?: string | null
           target?: string
         }
         Relationships: []

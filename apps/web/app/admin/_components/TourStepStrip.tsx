@@ -40,10 +40,23 @@ export type StepName =
   | 'tag'
   | 'plan'
   | 'generate'
-  | 'assemble';
+  | 'assemble'
+  // The two steps that run on the Mac, not in a request (phase614): the page
+  // leaves them in a queue the Mac polls — see `lib/worker-hub/mac-steps.ts`.
+  | 'listings'
+  | 'explore';
 
 /** `review` is the human gate — it has no server step, so it never runs. */
-export type StripStep = 'photos' | 'ingest' | 'tag' | 'review' | 'plan' | 'generate' | 'assemble';
+export type StripStep =
+  | 'photos'
+  | 'ingest'
+  | 'listings'
+  | 'tag'
+  | 'review'
+  | 'plan'
+  | 'generate'
+  | 'explore'
+  | 'assemble';
 
 export interface StepSpec {
   name: StripStep;
@@ -83,6 +96,15 @@ const TOUR_STEPS: StepSpec[] = [
     waitingHint: 'reading pages…',
   },
   {
+    // Photos of the community's own amenities out of the FMLS galleries of
+    // homes for sale there — the fallback when its own places have nothing
+    // (owner 2026-12-03). Runs on the Mac, which holds the feed's token.
+    name: 'listings',
+    label: 'FMLS Photos',
+    hint: 'amenity shots from homes for sale there',
+    waitingHint: 'waiting for the Mac…',
+  },
+  {
     name: 'tag',
     label: 'Tag & Filter',
     // One chip since 2026-08-23 (owner: "tag and filtering can be combined").
@@ -95,6 +117,15 @@ const TOUR_STEPS: StepSpec[] = [
   { name: 'review', label: 'Review', hint: 'yours — approve/reject in the table' },
   { name: 'plan', label: 'Plan', hint: 'shot list from what survived' },
   { name: 'generate', label: 'Render', hint: 'a clip for every shot' },
+  {
+    // The community's page in the app: values, highway, safety, profile, cover,
+    // then the audit that must pass before a film is cut. About ten minutes,
+    // on the Mac (it writes the checkout's data files).
+    name: 'explore',
+    label: 'Explore Page',
+    hint: "the community's page — about 10 min",
+    waitingHint: 'waiting for the Mac…',
+  },
   { name: 'assemble', label: 'Assemble', hint: 'stitch the film' },
 ];
 
@@ -116,7 +147,10 @@ export const AUTOMATABLE_STEPS: StepName[] = ['research', 'resolve', 'photos', '
  * A city film (phase318) has no website ingest — its photos come from Google
  * Places — so its strip and its automated run skip that step.
  */
-export const CITY_TOUR_STEPS: StepSpec[] = TOUR_STEPS.filter((s) => s.name !== 'ingest');
+export const CITY_TOUR_STEPS: StepSpec[] = TOUR_STEPS.filter(
+  // Nor the two Mac steps: both are about a community (its listings, its page).
+  (s) => s.name !== 'ingest' && s.name !== 'listings' && s.name !== 'explore',
+);
 export const CITY_AUTOMATABLE_STEPS: StepName[] = AUTOMATABLE_STEPS.filter((s) => s !== 'ingest');
 
 /**
