@@ -16,7 +16,10 @@
  * A FALLBACK, not a second source: it runs only when the community's own
  * places hold no photo that is pending or approved — the site and Google gave
  * nothing, or `tag` rejected all of it. A community with footage of its own
- * never reaches the feed.
+ * never reaches the feed — unless a run asks for it by hand (`anyway`):
+ * Palisades at Sawnee Village's own photos were a site plan and rows of
+ * townhomes, so the step stood aside and the film had no pool, no playground
+ * and no street of its own (owner 2026-12-03: 「pali这个没有社区的照片吗」).
  *
  * Which photos is the feed's call, not a model's: `pickCommunityMedia` reads
  * `ImageOf`. Every photo lands `pending` on one synthetic place and goes
@@ -100,7 +103,11 @@ function sourceNote(p: ResoProperty): string {
     .join(', ')}`;
 }
 
-export async function runListingGalleries(sb: TourDb, run: RunRow) {
+export async function runListingGalleries(
+  sb: TourDb,
+  run: RunRow,
+  { anyway = false }: { anyway?: boolean } = {},
+) {
   if (run.scope.kind !== 'community') {
     return {
       error: 'not_supported',
@@ -118,7 +125,7 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
     .eq('community_id', run.entity_id)
     .eq('intent_bucket', 'amenities');
   const ownPoiIds = (links ?? []).map((l) => l.poi_id);
-  if (ownPoiIds.length > 0) {
+  if (ownPoiIds.length > 0 && !anyway) {
     const { count } = await sb
       .from('poi_photos')
       .select('id', { count: 'exact', head: true })

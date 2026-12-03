@@ -17,6 +17,8 @@
  *   pnpm tour st-ives --steps assemble --run <id> --agent-film <spotlight-id>
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
+ *   pnpm tour palisades-at-sawnee-village --steps listings,tag --listings-anyway
+ *                      # FMLS galleries even though the community has photos of its own
  *
  * Steps run in the order given and stop at the first failure. `assemble`
  * enqueues the job; the render worker finishes it out of band.
@@ -77,6 +79,7 @@ function parseArgs(): {
   steps: Step[];
   runId?: string;
   city: boolean;
+  listingsAnyway: boolean;
   agentFilm?: string;
 } {
   const argv = process.argv.slice(2);
@@ -106,12 +109,13 @@ function parseArgs(): {
     steps,
     runId: flagValue(argv, 'run'),
     city: argv.includes('--city'),
+    listingsAnyway: argv.includes('--listings-anyway'),
     ...(agentFilm ? { agentFilm } : {}),
   };
 }
 
 async function main() {
-  const { slug, steps, runId: explicitRun, city, agentFilm } = parseArgs();
+  const { slug, steps, runId: explicitRun, city, agentFilm, listingsAnyway } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
   const { getRun } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
   const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
@@ -231,8 +235,11 @@ async function main() {
         result = await runIngest(sb, run);
         break;
       case 'listings':
-        // Community only, and only when its own places have nothing.
-        result = city ? { skipped: 'city film' } : await runListingGalleries(sb, run);
+        // Community only, and only when its own places have nothing — or when
+        // `--listings-anyway` says their photos are not footage.
+        result = city
+          ? { skipped: 'city film' }
+          : await runListingGalleries(sb, run, { anyway: listingsAnyway });
         break;
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
