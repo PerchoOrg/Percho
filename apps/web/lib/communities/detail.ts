@@ -93,7 +93,7 @@ export interface CommunityFilmDTO {
   posterUrl: string;
   tourSegments?: TourSegment[];
   /**
-   * This film's own Photos wall (phase624) — the page's `photos` are those of
+   * This film's own Photos wall (phase626) — the page's `photos` are those of
    * the film it opens on, and a buyer who picks another film should page
    * through that one's. Absent when it has none.
    */

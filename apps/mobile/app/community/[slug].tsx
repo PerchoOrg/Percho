@@ -242,7 +242,7 @@ export default function CommunityWhyScreen() {
 	const videoUrl = film?.videoUrl ?? data.videoUrl;
 	const segments = film ? (film.tourSegments ?? []) : (data.tourSegments ?? []);
 	const filmBy = film?.by;
-	// The picked film's own photos (phase624); the page's on an older API.
+	// The picked film's own photos (phase626); the page's on an older API.
 	const photos = wallPhotos(film?.photos ? film : data);
 	// A researched community gets the one-screen page (phase339); the rest keep
 	// the sections below, which need nothing but the row.

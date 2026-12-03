@@ -68,7 +68,7 @@ export interface CommunityFilmDTO {
 	videoUrl: string;
 	posterUrl: string;
 	tourSegments?: TourSegment[];
-	/** This film's own Photos wall (phase624). Absent on an older API. */
+	/** This film's own Photos wall (phase626). Absent on an older API. */
 	photos?: CommunityPhotoDTO[];
 	/** True for an agent's Spotlight; absent for Percho's own film. */
 	spotlight?: true;

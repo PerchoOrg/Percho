@@ -22,7 +22,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-03 08:35 UTC — phase624: Photos follow the film picked on a community's page
+## 2026-12-03 08:35 UTC — phase626: Photos follow the film picked on a community's page
+
+**Number**: merged as `d1f43d42` under the name phase624, which another session had taken minutes earlier (`a2ffc26e`); it is phase626 from here on.
 
 **Objective**: Owner, on Nottingham Gate (two Spotlights): 「我点了自己的视频 explore页面里video可以切换过去 photo切换不过去」.
 **What it was**: the page's `photos` are built once, from the film the page opens on (`fetchCommunityPhotos(row.id, uid)`). Picking another film in VIDEOS changed the video and its chips (phase515) and left the Photos tab — and the photo review behind it — on the first film's stills. So his review so far ran over Vivian's cut's photos; the ones only his cut uses were never offered.
