@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:04 UTC — phase584: Suwanee Green — the pipeline, untouched, stops at plan: no community footage
+
+**Objective**: Owner: Vivian is selling 529 Suwanee Pass Ln, Suwanee 30024; 「用我们的管线开始做对应的社区 中间请不要介入 要真实的结果」.
+**Facts**: the FMLS feed's `SubdivisionName` for the address is Suwanee Green (Taylor Morrison townhomes, 2018); Vivian's listing is 7870134, Active, $548,000, 60 photos. Our row `suwanee-green` (`county_gis`, no Nextdoor row, no site, no film) is the community. The Census geocoder puts the address in Suwanee city, Gwinnett — `communities.city` was already right.
+**Actions**: `pnpm tour:batch suwanee-green` from ws6, once, nothing by hand before or between steps (run `c500fb0d`): research 97 s (grounded), resolve 24 places / 1 dropped, photos 0 new, ingest 0 site photos from 1 page, tag 3/3, then `plan` FAILED `no_community_footage` after 28 s. No clip rendered, no narration, no Seedance, no explore step, no assembly.
+**Why it stopped**: none of the 24 places is the community's own — `community_pois` has no `amenities` row for it. Research named no pool, clubhouse or entrance, and the one site it found (stored on `communities.website`: the builder's sold-out page, taylormorrison.com/ga/atlanta/suwanee/suwanee-green) gave no photo. What it did find is Suwanee Town Center at walking distance: Warm Waves Coffee 600 m, Tequila Mama 817 m, StillFire Brewing 957 m, Town Center Park 968 m, PlayTown 1.0 km, the library 1.1 km, Suwanee Creek Greenway 1.3 km, George Pierce Park 1.5–2.3 km; 20 approved photos across 13 of those places. Roberts Elementary and North Gwinnett Middle have no photo at all.
+**Decisions**: stopped there, as asked. Not done on purpose: no MLS-gallery ingest (the Hillbrooke route), no hand-added place, no change to the guard. The phase530 guard did what it was written for — without it the film would be Town Center under the community's name.
+**Next steps**: owner's call on footage — Vivian's own photos of the entrance / streets / green (her Spotlight, or an ingest), or the community shots in her listing gallery (FMLS photos: licence §3.7 again). Then `pnpm tour:batch suwanee-green` resumes from the places already stored.
+
+
 ## 2026-12-03 00:10 UTC — phase583: Explore is the lower of the card's two buttons
 
 **Objective**: Owner, off `/demos/card-rail-left-v1`: 「explore在下」.
