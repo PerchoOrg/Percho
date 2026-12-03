@@ -1,16 +1,28 @@
 /**
- * Every Cloudflare Stream uid the database still points at, read from all six
- * columns that hold one, plus the stalled home-tour runs the cleanup panel
- * offers to close.
+ * Every Cloudflare Stream uid the database still points at, read from all
+ * seven columns that hold one, plus the stalled home-tour runs the cleanup
+ * panel offers to close.
  *
  * The `live` / `superseded` split is the whole safety story, so it is spelled
  * out per column rather than inferred: a uid is `live` when something a viewer
  * can reach plays it, and `superseded` only when the sole thing holding it is
  * a tour assembly row that is no longer the current cut for its
  * (listing, surface) pair.
+ *
+ * Place films are the exception to "a video row holds what plays" (phase615):
+ * a community's film and a city's film play from their newest ready assembly
+ * directly, so which of THOSE cuts is live is worked out from the assembly
+ * rows themselves (`splitFilmCuts`). City assemblies were not read here at
+ * all before, and every community cut — the one on show included — was
+ * classed `superseded`.
  */
 
-import { type RefKind, buildRefMap } from '@/lib/cleanup/stream-orphans';
+import {
+  type FilmCutRow,
+  type RefKind,
+  buildRefMap,
+  splitFilmCuts,
+} from '@/lib/cleanup/stream-orphans';
 import { readAllPages } from '@/lib/supabase/paginate';
 import type { createServiceClient } from '@/lib/supabase/server';
 
@@ -33,35 +45,47 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
   // Every read is paged: a list cut short at PostgREST's 1000 rows would
   // shrink the live set, and everything it hid would be offered for deletion.
   // readAllPages throws on a failed page for the same reason.
-  const [videos, communityVideos, generated, covers, listingAsm, communityAsm] = await Promise.all([
-    readAllPages((from, to) =>
-      sb
-        .from('listing_videos')
-        .select('cf_video_id, cf_video_id_landscape, cf_video_id_square')
-        .order('id')
-        .range(from, to),
-    ),
-    readAllPages((from, to) =>
-      sb.from('community_videos').select('cf_video_id').order('id').range(from, to),
-    ),
-    readAllPages((from, to) =>
-      sb.from('generated_videos').select('cf_stream_uid').order('id').range(from, to),
-    ),
-    readAllPages((from, to) =>
-      sb
-        .from('communities')
-        .select('cover_video_id')
-        .not('cover_video_id', 'is', null)
-        .order('id')
-        .range(from, to),
-    ),
-    readAllPages((from, to) =>
-      sb.from('listing_tour_assemblies').select('cf_stream_uid').order('id').range(from, to),
-    ),
-    readAllPages((from, to) =>
-      sb.from('tour_assemblies').select('cf_stream_uid').order('id').range(from, to),
-    ),
-  ]);
+  const [videos, communityVideos, generated, covers, listingAsm, communityAsm, cityAsm] =
+    await Promise.all([
+      readAllPages((from, to) =>
+        sb
+          .from('listing_videos')
+          .select('cf_video_id, cf_video_id_landscape, cf_video_id_square')
+          .order('id')
+          .range(from, to),
+      ),
+      readAllPages((from, to) =>
+        sb.from('community_videos').select('cf_video_id').order('id').range(from, to),
+      ),
+      readAllPages((from, to) =>
+        sb.from('generated_videos').select('cf_stream_uid').order('id').range(from, to),
+      ),
+      readAllPages((from, to) =>
+        sb
+          .from('communities')
+          .select('cover_video_id')
+          .not('cover_video_id', 'is', null)
+          .order('id')
+          .range(from, to),
+      ),
+      readAllPages((from, to) =>
+        sb.from('listing_tour_assemblies').select('cf_stream_uid').order('id').range(from, to),
+      ),
+      readAllPages((from, to) =>
+        sb
+          .from('tour_assemblies')
+          .select('community_id, agent_film_id, status, created_at, cf_stream_uid, audio_from')
+          .order('id')
+          .range(from, to),
+      ),
+      readAllPages((from, to) =>
+        sb
+          .from('city_tour_assemblies')
+          .select('city_id, status, created_at, cf_stream_uid, audio_from')
+          .order('id')
+          .range(from, to),
+      ),
+    ]);
 
   const live: Array<string | null | undefined> = [];
   for (const v of videos) {
@@ -73,7 +97,27 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
 
   const assemblies: Array<string | null | undefined> = [];
   for (const a of listingAsm) assemblies.push(a.cf_stream_uid);
-  for (const a of communityAsm) assemblies.push(a.cf_stream_uid);
+
+  // Place films: the newest ready cut of each is what plays.
+  const cuts: FilmCutRow[] = [
+    ...communityAsm.map((a) => ({
+      film: a.agent_film_id ? `spotlight:${a.agent_film_id}` : `community:${a.community_id}`,
+      status: a.status,
+      created_at: a.created_at,
+      cf_stream_uid: a.cf_stream_uid,
+      audio_from: a.audio_from,
+    })),
+    ...cityAsm.map((a) => ({
+      film: `city:${a.city_id}`,
+      status: a.status,
+      created_at: a.created_at,
+      cf_stream_uid: a.cf_stream_uid,
+      audio_from: a.audio_from,
+    })),
+  ];
+  const films = splitFilmCuts(cuts);
+  live.push(...films.live);
+  assemblies.push(...films.superseded);
 
   return buildRefMap({ live, assemblies });
 }

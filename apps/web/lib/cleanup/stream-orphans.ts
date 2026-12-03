@@ -112,3 +112,52 @@ export function buildRefMap(input: {
   for (const uid of input.live) if (uid) refs.set(uid, 'live');
   return refs;
 }
+
+/** One film assembly row, of a community (its own film or a Spotlight) or a city. */
+export type FilmCutRow = {
+  /** What the cut is a cut OF: `community:<id>`, `city:<id>` or `spotlight:<agent film id>`. */
+  film: string;
+  status: string;
+  created_at: string;
+  cf_stream_uid: string | null;
+  /** The cut whose sound track a queued re-cut is about to take (phase613). */
+  audio_from?: string | null;
+};
+
+/**
+ * Which place-film cuts are playing, and which were replaced (phase615). PURE.
+ *
+ * A community's film and a city's film are played straight from their newest
+ * ready assembly — no video row points at them. Until this existed the panel
+ * read every `tour_assemblies` uid as `superseded` and did not read
+ * `city_tour_assemblies` at all, so the film on show in every community was
+ * offered for deletion after a day, and every city's film looked unreferenced.
+ *
+ *   live        the newest ready cut of each community's own film and of each
+ *               city's film; every cut of an agent's Spotlight (a Spotlight
+ *               names its cut by id and keeps one per voice); a cut some
+ *               queued re-cut takes its sound from
+ *   superseded  every other cut that still has a video
+ */
+export function splitFilmCuts(rows: FilmCutRow[]): { live: string[]; superseded: string[] } {
+  const live = new Set<string>();
+  const newest = new Map<string, FilmCutRow>();
+  for (const r of rows) {
+    if (r.audio_from && ['held', 'pending', 'processing'].includes(r.status)) {
+      live.add(r.audio_from);
+    }
+    if (!r.cf_stream_uid) continue;
+    if (r.film.startsWith('spotlight:')) {
+      live.add(r.cf_stream_uid);
+      continue;
+    }
+    if (r.status !== 'ready') continue;
+    const held = newest.get(r.film);
+    if (!held || r.created_at > held.created_at) newest.set(r.film, r);
+  }
+  for (const r of newest.values()) live.add(r.cf_stream_uid as string);
+  const superseded = rows
+    .map((r) => r.cf_stream_uid)
+    .filter((uid): uid is string => !!uid && !live.has(uid));
+  return { live: [...live], superseded: [...new Set(superseded)] };
+}

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type StreamAsset, buildRefMap, classifyStreamAssets } from './stream-orphans';
+import {
+  type StreamAsset,
+  buildRefMap,
+  classifyStreamAssets,
+  splitFilmCuts,
+} from './stream-orphans';
 
 const HOUR = 3_600_000;
 const NOW = Date.parse('2026-08-23T21:00:00Z');
@@ -75,5 +80,53 @@ describe('buildRefMap', () => {
   it('ignores nulls from nullable uid columns', () => {
     const refs = buildRefMap({ live: [null, undefined, 'a'], assemblies: [null] });
     expect([...refs.keys()]).toEqual(['a']);
+  });
+});
+
+describe('splitFilmCuts', () => {
+  const cut = (film: string, created_at: string, uid: string | null, status = 'ready') => ({
+    film,
+    status,
+    created_at,
+    cf_stream_uid: uid,
+  });
+
+  it("keeps each film's newest ready cut and retires the ones before it", () => {
+    const { live, superseded } = splitFilmCuts([
+      cut('community:a', '2026-08-20', 'a1'),
+      cut('community:a', '2026-12-02', 'a2'),
+      cut('city:c', '2026-11-20', 'c1'),
+      cut('city:c', '2026-12-03', 'c2'),
+    ]);
+    expect(live.sort()).toEqual(['a2', 'c2']);
+    expect(superseded.sort()).toEqual(['a1', 'c1']);
+  });
+
+  it('does not count a failed or queued cut as the one on show', () => {
+    const { live, superseded } = splitFilmCuts([
+      cut('community:a', '2026-12-01', 'a1'),
+      cut('community:a', '2026-12-03', 'a2', 'failed'),
+      cut('community:a', '2026-12-04', null, 'pending'),
+    ]);
+    expect(live).toEqual(['a1']);
+    expect(superseded).toEqual(['a2']);
+  });
+
+  it("keeps every cut of an agent's Spotlight", () => {
+    const { live, superseded } = splitFilmCuts([
+      cut('spotlight:f', '2026-11-29', 's1'),
+      cut('spotlight:f', '2026-12-01', 's2'),
+    ]);
+    expect(live.sort()).toEqual(['s1', 's2']);
+    expect(superseded).toEqual([]);
+  });
+
+  it('keeps a replaced cut a queued re-cut is about to take its sound from', () => {
+    const { live } = splitFilmCuts([
+      cut('community:a', '2026-12-01', 'a1'),
+      cut('community:a', '2026-12-02', 'a2'),
+      { ...cut('community:a', '2026-12-03', null, 'held'), audio_from: 'a1' },
+    ]);
+    expect(live.sort()).toEqual(['a1', 'a2']);
   });
 });

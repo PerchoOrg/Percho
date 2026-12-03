@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:40 UTC — phase615: the Stream cleanup panel knows which place films are playing; the 44 old cuts laid out for the owner
+
+**Objective**: Owner, told the admin cleanup panel misread city films and that 44 replaced cuts could go: 「修城市片 给我看看啥视频44条 完事之后ota」.
+**Cause**: `loadStreamRefs` took a uid as live only when a video row, a cover or a generated-video row held it. A community's film and a city's film play straight from their newest ready assembly, so the panel classed EVERY `tour_assemblies` uid — the film on show included — as `superseded`, deletable after a day, and did not read `city_tour_assemblies` at all: a city's film was `unreferenced`. Worse than what I reported (I had said cities only).
+**Actions**:
+- `lib/cleanup/stream-orphans.ts` `splitFilmCuts` (+ 4 tests): the newest ready cut of each community's own film and each city's film is live; so is every cut of an agent's Spotlight and any cut a queued re-cut takes its sound from; the other cuts with a video are superseded. `refs.ts` reads both assembly tables with what that needs. Against production the map now reads 110 live, 161 superseded.
+- `apps/web/public/demos/old-films-to-delete/` (Chinese, noindex): the 44 cuts `prune-superseded-films.ts` would delete, by film, each a Stream thumbnail that opens its player, beside the cut now playing — Aberdeen 35 (18–21 Aug, replaced 5 Sep), Windward 3, Bellmoore Park 3, Northbrooke 3.
+**Issues**: While building the list, `loadStreamRefs`' cover read (`communities` where `cover_video_id` is not null, ordered by id) hit the statement timeout once when run beside two other full-table reads; alone it passed. The panel has always issued it in a `Promise.all` of seven.
+**Resolution**: On main. Nothing deleted.
+**Next steps**: his word on the 44 and on a daily run; OTA of the review's app half.
+
 ## 2026-12-03 08:05 UTC — phase613: a picture-only re-cut keeps the film's sound; replaced films leave Stream after 30 days (script, dry)
 
 **Objective**: Owner, on what one change costs: 「对用旧的音轨就好 第一次还是要重录的吧 存储旧的视频30天之后删掉」.
