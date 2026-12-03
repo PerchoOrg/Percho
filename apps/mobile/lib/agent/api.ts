@@ -25,6 +25,11 @@ export type AgentCard = {
 	 * with the card alone (photo, voice).
 	 */
 	canShareVideo?: boolean;
+	/**
+	 * The owner: the photo viewer shows each photo's framing proposal with
+	 * Approve / Redraw / Delete, and a film's page offers its re-cut (phase611).
+	 */
+	canReviewPhotos?: boolean;
 };
 
 export type Place = {
@@ -214,6 +219,8 @@ export const getSubjectBox = (photoId: string) =>
 		keep?: "always" | "text" | "place";
 		width?: number | null;
 		height?: number | null;
+		/** The photo has been taken out; it leaves the film at the next re-cut. */
+		deleted?: boolean;
 		/** The newest ruling a person made on this box; null when nobody has looked. */
 		ruling?: {
 			verdict: "approved" | "redrawn" | "none";
@@ -235,6 +242,32 @@ export const saveSubjectBox = (
 		method: "POST",
 		body: { photoId, box, ...(reason ? { reason } : {}) },
 	});
+
+/**
+ * Take a photo out (phase611): a duplicate, an unclear one, one that says
+ * nothing. It leaves the film at the next re-cut.
+ */
+export const deletePhoto = (photoId: string, reason?: string) =>
+	call<{ ok: boolean }>("/subject-box", {
+		method: "POST",
+		body: { photoId, delete: true, ...(reason ? { reason } : {}) },
+	});
+
+/** What a re-cut of a community's film would change, and whether one is on its way. */
+export type FilmChanges = { deleted: number; reframed: number; busy: boolean };
+
+export const getFilmChanges = (slug: string) =>
+	call<FilmChanges>(`/film-recut?slug=${encodeURIComponent(slug)}`);
+
+/**
+ * Re-cut a community's film with every ruling made on its photos — shots
+ * removed, framings applied. The film changes a few minutes later.
+ */
+export const recutFilm = (slug: string) =>
+	call<{ removed: number; rendering: number; rewritten: number }>(
+		"/film-recut",
+		{ method: "POST", body: { slug } },
+	);
 
 /** "The proposed box is right" — kept with the reason, if one was given (phase606). */
 export const approveSubjectBox = (photoId: string, reason?: string) =>

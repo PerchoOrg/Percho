@@ -65,11 +65,16 @@ export const useAgentStore = create<AgentState>()(
 				// last full answer said about sharing video stands (phase592).
 				const before = get().userId === userId ? get().agent : null;
 				const canShareVideo = agent.canShareVideo ?? before?.canShareVideo;
+				const canReviewPhotos =
+					agent.canReviewPhotos ?? before?.canReviewPhotos;
 				set({
 					userId,
 					known: true,
-					agent:
-						canShareVideo === undefined ? agent : { ...agent, canShareVideo },
+					agent: {
+						...agent,
+						...(canShareVideo === undefined ? {} : { canShareVideo }),
+						...(canReviewPhotos === undefined ? {} : { canReviewPhotos }),
+					},
 				});
 			},
 			clear: () => set({ userId: null, known: false, agent: null, films: [] }),

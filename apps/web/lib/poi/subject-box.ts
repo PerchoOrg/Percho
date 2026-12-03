@@ -460,25 +460,59 @@ export async function requeueClipsForBox(sb: Db, photoId: string): Promise<numbe
 }
 
 /**
- * May this agent draw the box of this photo?
+ * May this agent rule on this photo — its box, or whether it stays?
  *
- * An admin, on any photo. Anyone else only on a photo they uploaded — the
- * maker of a Spotlight on their own material. Not on Percho's photos even
- * when their film shows one: a photo's clip is shared by every film that uses
- * it, so the box would re-cut films that are not theirs.
+ * The owner only (`agents.super_admin`). phase600 let any admin in, and an
+ * agent on their own uploads; then he reviewed in the app and said the review
+ * is his alone (phase611: 「这个审核页面只有我能看」). A ruling re-frames or
+ * removes a shot in every film that shows the photo.
  */
-export async function mayEditBox(sb: Db, agent: { id: string }, photoId: string): Promise<boolean> {
-  const [{ data: who }, { data: photo }] = await Promise.all([
-    sb.from('agents').select('is_admin').eq('id', agent.id).maybeSingle(),
-    sb.from('poi_photos').select('attribution, footage').eq('id', photoId).maybeSingle(),
-  ]);
-  // A row that stands for an agent's video has no still to draw on.
-  if (!photo || photo.footage) return false;
-  if (who?.is_admin) return true;
-  return (photo.attribution as { agent_id?: unknown } | null)?.agent_id === agent.id;
+export async function mayEditBox(
+  sb: Db,
+  agent: { id: string; super_admin?: boolean | null },
+  photoId: string,
+): Promise<boolean> {
+  if (!agent.super_admin) return false;
+  const { data: photo } = await sb
+    .from('poi_photos')
+    .select('footage')
+    .eq('id', photoId)
+    .maybeSingle();
+  // A row that stands for an agent's video has no still to rule on.
+  return !!photo && !photo.footage;
 }
 
-export type BoxVerdict = 'approved' | 'redrawn' | 'none';
+export type BoxVerdict = 'approved' | 'redrawn' | 'none' | 'deleted';
+
+/**
+ * Take a photo out (phase611): a duplicate, an unclear one, one that says
+ * nothing. The photo is rejected for every film, the way an editorial
+ * rejection is (`scripts/admin/reject-photos.ts`); the films that show it lose
+ * the shot at their next re-cut (`film-recut.ts`), not before.
+ */
+export async function deletePhoto(
+  sb: Db,
+  photoId: string,
+  agentId: string,
+  reason?: string,
+): Promise<void> {
+  const { data } = await sb
+    .from('poi_photos')
+    .select('subject_box')
+    .eq('id', photoId)
+    .maybeSingle();
+  await recordRuling(sb, photoId, agentId, 'deleted', asSubjectBox(data?.subject_box), reason);
+  const { error } = await sb
+    .from('poi_photos')
+    .update({
+      status: 'rejected',
+      rejection_reason: `editorial: ${reason || 'removed in the app review'}`,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: agentId,
+    })
+    .eq('id', photoId);
+  if (error) throw new Error(`delete photo: ${error.message}`);
+}
 
 /**
  * Write down a person's ruling on a photo's box, with the box as it stood
