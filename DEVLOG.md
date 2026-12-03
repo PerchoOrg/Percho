@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:28 UTC — phase596.1: the twenty-sixth production OTA — the card's place label, to both runtimes
+
+**Objective**: Owner: 「ota」, after phase595 and phase596.
+**Actions**: ws6, detached main `4a5fbb5c`; mobile `tsc` 0. `eas-cli update:list --branch production` first: both runtimes last took `708311e8`, and `git diff 708311e8 origin/main -- apps/mobile packages` is phase595–596's nine app files only. Published twice, same message:
+- 1.1.3 (27): `app.json` as committed, fingerprint read `d4a72525…` — group `fb0752a3-e86b-48ba-86c6-66e798ca384a`, iOS update `01a23983-e44f-709c-ac78-c140e8ae6e2a`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after), fingerprint read `e762540b…` — group `7a8ec936-472e-447d-a32d-19a46f79328c`, iOS update `01a23984-5138-724c-a4ca-4a407a3fdf60`.
+**Carries**: the place label on the corner buttons' middle line; Explore's word on the name's baseline; the label opens the map on the place the film is showing, with the place marked.
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-03 01:18 UTC — phase586.1: the first OTA to 1.1.3 (27) — it had been live with none
 
 **Objective**: Owner, to "do the usage events go into 1.1.3 (27)?": 「ota 打进27！」.
