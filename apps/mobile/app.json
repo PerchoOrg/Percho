@@ -18,9 +18,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "co.percho.app",
-      "buildNumber": "29",
+      "buildNumber": "30",
       "usesAppleSignIn": true,
-      "associatedDomains": ["applinks:www.percho.co"],
+      "associatedDomains": [
+        "applinks:www.percho.co"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
