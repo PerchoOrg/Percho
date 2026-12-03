@@ -16,9 +16,11 @@
     <key>PATH</key>
     <string>/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
-  <!-- Every ten seconds; launchd never starts a second copy while one is cutting. -->
-  <key>StartInterval</key>
-  <integer>10</integer>
+  <!-- Always running: the script looks every three seconds for ten minutes, ends, and is started again. -->
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
   <key>StandardOutPath</key>
   <string>/Users/apocalypsee/Library/Logs/percho-share-cuts.log</string>
   <key>StandardErrorPath</key>

@@ -22,7 +22,7 @@ import {
   createServiceClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
-import { type CutRow, cutAnswer, cutCard } from '@/lib/share/share-cut';
+import { CUT_VERSION, type CutRow, cutAnswer } from '@/lib/share/share-cut';
 import { NextResponse } from 'next/server';
 import {
   type FilmLine,
@@ -556,37 +556,33 @@ export async function sharedFilmUid(
 }
 
 /**
- * The share cut of a film for this agent (phase598) — the file with Percho's
- * mark and the closing card. Asks for one when there is none, or when the
- * agent's card has changed since it was drawn. Null when there is nothing to
- * wait for (the cut failed, the render Mac is silent, the table is not there
- * yet): the caller then hands over the film as it is.
+ * A film's share cut (phase598) — the file with Percho's mark and the closing
+ * card. Asks for one when there is none, or when it was drawn to an older
+ * design. Null when there is nothing to wait for (the cut failed, the render
+ * Mac is silent, the table is not there): the caller then hands over the
+ * film as it is.
  */
 export async function shareCut(
-  agent: AgentRow,
   filmUid: string,
 ): Promise<{ url: string | null; percent: number } | null> {
   const db = createUncachedServiceClient();
-  const card = cutCard(agent);
   const { data: row } = await db
     .from('share_cuts')
     .select('status,url,card,requested_at')
     .eq('film_uid', filmUid)
-    .eq('agent_id', agent.id)
     .maybeSingle();
-  if (!row || row.card !== card) {
+  if (!row || row.card !== CUT_VERSION) {
     const { error } = await db.from('share_cuts').upsert(
       {
         film_uid: filmUid,
-        agent_id: agent.id,
         status: 'requested',
-        card,
+        card: CUT_VERSION,
         url: null,
         error: null,
         requested_at: new Date().toISOString(),
         ready_at: null,
       },
-      { onConflict: 'film_uid,agent_id' },
+      { onConflict: 'film_uid' },
     );
     return error ? null : { url: null, percent: 1 };
   }

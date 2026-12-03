@@ -3,22 +3,26 @@
  *
  * An agent taps "Share video"; `POST /api/mobile/agent/share-video` writes a
  * `share_cuts` row `requested` and the app asks again every two seconds.
- * launchd runs this every ten seconds (`com.percho.share-cuts.plist`); it
- * does nothing when no row is waiting. For each waiting row, oldest first:
+ * launchd keeps this running (`com.percho.share-cuts.plist`): it looks every
+ * three seconds for ten minutes, then ends and is started again — so a merge
+ * to the reference worktree is picked up without anyone restarting it. (A
+ * ten-second `StartInterval` was tried first and never fired on this Mac.)
+ * For each waiting row, oldest first:
  *
  *   1. the film as an MP4, from Stream's downloads API
  *   2. the mark and the closing card, drawn as HTML and shot by headless
  *      Chrome at the film's own size (`apps/web/lib/share/share-cut.ts`)
  *   3. ffmpeg: the film under the mark, then the card
- *   4. upload to `ai-videos/share-cuts/<film uid>/<agent id>.mp4`, row `ready`
+ *   4. upload to `ai-videos/share-cuts/<film uid>.mp4`, row `ready`
  *
  * A cut takes about half a minute. One that fails is marked `failed` with the
  * reason and the app is given the film as it is; `--retry` asks for the
  * failed ones again.
  *
  * Usage, from apps/web:
- *   pnpm share-cuts            # whatever is waiting
- *   pnpm share-cuts --retry    # and the failed ones
+ *   pnpm share-cuts --once     # whatever is waiting, then stop
+ *   pnpm share-cuts --retry    # ask for the failed ones again, then as --once
+ *   pnpm share-cuts            # keep looking for ten minutes (launchd)
  *
  * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -27,8 +31,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
+import QRCode from 'qrcode';
 import { requestDownload } from '../../apps/web/lib/cloudflare/stream.js';
 import {
+  CUT_QR_URL,
   type Frame,
   cutArgs,
   cutPath,
@@ -117,8 +123,6 @@ function shoot(html: string, frame: Frame, dir: string, name: string): string {
       '--default-background-color=00000000',
       '--force-device-scale-factor=1',
       `--window-size=${frame.width},${frame.height}`,
-      // Long enough for the agent's photo to arrive.
-      '--virtual-time-budget=5000',
       `--screenshot=${png}`,
       `file://${page}`,
     ],
@@ -128,14 +132,7 @@ function shoot(html: string, frame: Frame, dir: string, name: string): string {
   return png;
 }
 
-async function cut(row: { id: string; film_uid: string; agent_id: string }): Promise<string> {
-  const { data: agent } = await sb
-    .from('agents')
-    .select('name,brokerage,phone,headshot_url')
-    .eq('id', row.agent_id)
-    .maybeSingle();
-  if (!agent) throw new Error('no such agent');
-
+async function cut(row: { id: string; film_uid: string }): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), 'share-cut-'));
   try {
     const film = join(dir, 'film.mp4');
@@ -145,17 +142,13 @@ async function cut(row: { id: string; film_uid: string; agent_id: string }): Pro
 
     const p = probe(film);
     const mark = shoot(markHtml(p), p, dir, 'mark');
-    const card = shoot(
-      endCardHtml(p, {
-        name: agent.name,
-        brokerage: agent.brokerage,
-        phone: agent.phone,
-        photoUrl: agent.headshot_url,
-      }),
-      p,
-      dir,
-      'card',
-    );
+    const qr = await QRCode.toString(CUT_QR_URL, {
+      type: 'svg',
+      margin: 0,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#111111', light: '#FFFFFF' },
+    });
+    const card = shoot(endCardHtml(p, qr), p, dir, 'card');
     const out = join(dir, 'cut.mp4');
     execFileSync(
       'ffmpeg',
@@ -163,33 +156,28 @@ async function cut(row: { id: string; film_uid: string; agent_id: string }): Pro
       { stdio: ['ignore', 'ignore', 'inherit'], timeout: 600_000 },
     );
 
-    const path = cutPath(row.film_uid, row.agent_id);
+    const path = cutPath(row.film_uid);
     const { error } = await sb.storage
       .from(BUCKET)
       .upload(path, readFileSync(out), { contentType: 'video/mp4', upsert: true });
     if (error) throw new Error(`upload: ${error.message}`);
-    // The path is reused when a card changes; the query keeps a stale copy from being served.
+    // The path is reused when the design changes; the query keeps a stale copy from being served.
     return `${sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-async function main() {
-  if (process.argv.includes('--retry')) {
-    await sb
-      .from('share_cuts')
-      .update({ status: 'requested', error: null, requested_at: new Date().toISOString() })
-      .eq('status', 'failed');
-  }
+/** Cut whatever is waiting; a failure is written on its row, not thrown. */
+async function pass(): Promise<void> {
   const { data: rows, error } = await sb
     .from('share_cuts')
-    .select('id,film_uid,agent_id')
+    .select('id,film_uid')
     .eq('status', 'requested')
     .order('requested_at');
   if (error) {
     console.error(`${stamp()} share_cuts unreadable: ${error.message}`);
-    process.exit(1);
+    return;
   }
   for (const row of rows ?? []) {
     const began = Date.now();
@@ -199,17 +187,37 @@ async function main() {
         .from('share_cuts')
         .update({ status: 'ready', url: cutUrl, error: null, ready_at: new Date().toISOString() })
         .eq('id', row.id);
-      say(
-        `cut ${row.film_uid} for ${row.agent_id} in ${Math.round((Date.now() - began) / 1000)} s`,
-      );
+      say(`cut ${row.film_uid} in ${Math.round((Date.now() - began) / 1000)} s`);
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
       await sb
         .from('share_cuts')
         .update({ status: 'failed', error: reason.slice(0, 500) })
         .eq('id', row.id);
-      say(`FAILED ${row.film_uid} for ${row.agent_id}: ${reason}`);
+      say(`FAILED ${row.film_uid}: ${reason}`);
     }
+  }
+}
+
+const LOOK_EVERY_MS = 3000;
+const RUN_FOR_MS = 10 * 60 * 1000;
+
+async function main() {
+  const retry = process.argv.includes('--retry');
+  if (retry) {
+    await sb
+      .from('share_cuts')
+      .update({ status: 'requested', error: null, requested_at: new Date().toISOString() })
+      .eq('status', 'failed');
+  }
+  if (retry || process.argv.includes('--once')) {
+    await pass();
+    return;
+  }
+  const until = Date.now() + RUN_FOR_MS;
+  while (Date.now() < until) {
+    await pass();
+    await wait(LOOK_EVERY_MS);
   }
 }
 
