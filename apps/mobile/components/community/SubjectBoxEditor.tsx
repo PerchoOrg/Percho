@@ -5,9 +5,9 @@
  *
  * Shown by `PhotoViewer` in place of its pager, to an admin or to the agent
  * whose photo it is. One drag across the photo draws the box; dragging again
- * redraws it. Save sends it to the server, which renders the photo's clip
- * around it and cuts the films that show it again — a few minutes. "No
- * subject" clears it: the clip goes back to its ordinary framing.
+ * redraws it. Save stores it; the film is cut again only when the person
+ * taps "Re-cut video" in the viewer afterwards (phase601). "No subject"
+ * clears the box: the clip goes back to its ordinary framing.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -37,8 +37,8 @@ export interface SubjectBoxEditorProps {
 	slotHeight: number;
 	bottomInset: number;
 	onCancel: () => void;
-	/** Saved: the photo's new box and how many clips are being rendered again. */
-	onSaved: (box: SubjectBox | null, requeued: number) => void;
+	/** Saved: the photo's new box, and whether the film still shows the old clip. */
+	onSaved: (box: SubjectBox | null, awaitsRecut: boolean) => void;
 }
 
 export function SubjectBoxEditor({
@@ -106,7 +106,7 @@ export function SubjectBoxEditor({
 			setFailed(true);
 			return;
 		}
-		onSaved(res.data.box, res.data.requeued);
+		onSaved(res.data.box, res.data.awaitsRecut ?? false);
 	};
 
 	const mark = box && size.w > 0 ? boxToRect(box, rect) : null;

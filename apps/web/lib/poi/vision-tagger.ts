@@ -8,6 +8,10 @@
  *   ai_model      text
  *   tagged_at     timestamptz
  *   applicable_buckets text[]  — subset of {walkable, daily_drive, lifestyle, commute}
+ *   subject_box   jsonb   the part of the photo a clip must keep on screen
+ *                         (phase601 — asked in this call rather than one of its
+ *                         own; see lib/poi/subject-box.ts). Never written over
+ *                         a box a person drew.
  *
  * Called as fire-and-forget from lib/poi/community-actions.ts on photo approve.
  * Idempotent: if tagged_at is set we skip. Errors are logged but never thrown —
@@ -17,6 +21,7 @@
  * listing refresh (~100 photos) is ~$0.02-0.05.
  */
 
+import { SUBJECT_RULES, boxFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
 import { createServiceClient } from '@/lib/supabase/server';
 import { extractJsonObject } from '@/lib/utils/extract-json';
@@ -70,7 +75,7 @@ export type PhotoAiTags = {
 
 // ─── prompt ────────────────────────────────────────────────────────────────
 
-const SYSTEM = `You are labeling a single photo of a real-world point of interest (a school, restaurant, park, store, etc.) for a real estate video pipeline.
+export const SYSTEM = `You are labeling a single photo of a real-world point of interest (a school, restaurant, park, store, etc.) for a real estate video pipeline.
 
 Your job is to decide:
 1. What the photo actually shows (short factual description).
@@ -161,6 +166,9 @@ QUALITY / RELEVANCE SCORE 0.0-1.0:
 - 0.3-0.5: technically OK but boring or off-topic
 - 0.0-0.2: unusable (dark, blurry, obstructed)
 
+SUBJECT BOX:
+${SUBJECT_RULES}
+
 Return STRICT JSON only, no prose:
 {
   "description": "storefront of Publix at dusk, warm interior glow",
@@ -171,7 +179,8 @@ Return STRICT JSON only, no prose:
   "reason": null,
   "residential_scope": "none",
   "applicable_buckets": ["dining"],
-  "score": 0.85
+  "score": 0.85,
+  "subject_box": [392, 610, 910, 955]
 }`;
 
 function userPromptForPoi(poi: {
@@ -198,35 +207,35 @@ async function callVision(opts: {
   // reachable: back off and retry a 429/503 instead of failing the photo.
   const call = () =>
     fetch(API_BASE(VISION_MODEL), {
-    method: 'POST',
-    headers: {
-      'x-goog-api-key': key,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            {
-              inlineData: {
-                mimeType: opts.mediaType,
-                data: opts.imageBase64,
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': key,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                inlineData: {
+                  mimeType: opts.mediaType,
+                  data: opts.imageBase64,
+                },
               },
-            },
-            { text: opts.userPrompt },
-          ],
-        },
-      ],
-      generationConfig: { maxOutputTokens: 512 },
-    }),
-    // A call that never answers would hold its slot in the tag loop for ever
-    // and stop the run silently — the same way the
-    // un-deadlined Places calls did (see google-places.ts, owner 2026-08-23).
-    // tagPoiPhoto already reports a throw as `{ ok: false }` and moves on.
-    signal: AbortSignal.timeout(60_000),
-  });
+              { text: opts.userPrompt },
+            ],
+          },
+        ],
+        generationConfig: { maxOutputTokens: 512 },
+      }),
+      // A call that never answers would hold its slot in the tag loop for ever
+      // and stop the run silently — the same way the
+      // un-deadlined Places calls did (see google-places.ts, owner 2026-08-23).
+      // tagPoiPhoto already reports a throw as `{ ok: false }` and moves on.
+      signal: AbortSignal.timeout(60_000),
+    });
   let res = await call();
   for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < 3; attempt += 1) {
     await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
@@ -334,6 +343,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     residential_scope?: string;
     applicable_buckets?: unknown;
     score?: number;
+    subject_box?: unknown;
   };
   try {
     parsed = JSON.parse(jsonStr);
@@ -388,5 +398,18 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     console.error(`[vision-tagger] update failed for ${poiPhotoId}:`, updErr);
     return { ok: false, error: 'update_failed' };
   }
+  // The subject, from the same answer. A separate write so that a box a
+  // person drew before the tag ran is left alone; losing this one costs the
+  // photo its box, not its tags.
+  const { error: boxErr } = await admin
+    .from('poi_photos')
+    .update({
+      subject_box: boxFromModel(parsed.subject_box),
+      subject_box_source: 'ai',
+      subject_box_at: new Date().toISOString(),
+    })
+    .eq('id', poiPhotoId)
+    .or('subject_box_source.is.null,subject_box_source.neq.manual');
+  if (boxErr) console.warn(`[vision-tagger] subject box not saved for ${poiPhotoId}:`, boxErr);
   return { ok: true };
 }

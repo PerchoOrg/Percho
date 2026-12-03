@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 02:32 UTC — phase601: the subject box is found in the tag call; Save stores it, the re-cut is asked for by hand
+
+**Objective**: Owner, on phase600's report. Of the model finding the box in a call of its own: 「这部分可以和tag一起做吗 为啥要多花钱 并且fmls的也要做tagging」. Of Save re-cutting the film by itself: the re-cut is to be triggered by hand. Of the existing pipeline running a model over FMLS community photos, which I had flagged against the licence note: 「可以做」.
+**Actions**:
+- `lib/poi/vision-tagger.ts` — the tag prompt carries the subject rules (`SUBJECT_RULES`, one wording for both callers) and a `subject_box` key; the answer is written to `poi_photos.subject_box` in a second update that skips a box a person drew. A photo tagged from now on costs nothing extra for its box. Checked against the model on three photos: tags as before, boxes within a few thousandths of the stand-alone call's, null for a meadow.
+- `lib/poi/subject-box.ts` — `findSubjectBoxes` stays as the catch-up for photos tagged before today (one small call each, once; `tag` skips a tagged photo, so they have no other way to a box). `mayAskModel` no longer refuses FMLS photos. `saveSubjectBox` only stores; `requeueClipsForBox` is the trigger and skips a clip already rendered with the current box; `boxAwaitsRecut` says a ready clip predates the box.
+- `POST /api/mobile/agent/subject-box` — `{ photoId, box }` saves and answers `awaitsRecut`; `{ photoId, recut: true }` requeues. GET carries `awaitsRecut`.
+- App: after Save the viewer says the video has not changed and shows "Re-cut video" under the photo — also on a later visit, for as long as the clip predates the box. Tapping it starts the render and the worker's re-cut.
+**Decisions**: The owner's ruling on FMLS photos in community films is recorded as given; phase600's refusal is removed. The home-tour rule (`fmls-home-tour.ts`, no tag) is a separate path and untouched.
+**Verification**: web tsc 0, vitest 1715 pass (the one failure is `devlog-order`, on main before phase600); mobile tsc 0, vitest 1189. The app's editor and button are unseen on a device.
+**Next steps**: OTA on his word (「ready了就ota」). Still his: re-cutting Water Oak Estates (its first re-assembly re-voices it), the pan speed, the batch.
+
 ## 2026-12-03 02:16 UTC — phase600.1: the subject box applied — migration, workers, one film boxed; its re-cut waits on the owner
 
 **Objective**: Finish phase600 on production and show the owner one film before any batch.

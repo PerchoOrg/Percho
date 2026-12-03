@@ -11,7 +11,8 @@
  * has seen one.
  *
  *   · Finding costs one flash-lite call per photo not yet answered (~$0.0003).
- *     FMLS listing photos are never sent; they get a box by hand, in the app.
+ *     A photo tagged since phase601 was answered in its tag call and costs
+ *     nothing here.
  *   · --recut re-renders the Ken Burns / DepthFlow clips of the boxed photos
  *     (local, free) and re-assembles the shipped cut verbatim once they are
  *     ready — the render worker queues that. Seedance clips are never re-made.

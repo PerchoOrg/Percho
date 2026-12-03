@@ -1,6 +1,7 @@
 /**
- * Request body of `POST /api/mobile/agent/subject-box` (phase600): the part of
- * a photo its clip must keep on screen, as somebody drew it.
+ * Request bodies of `POST /api/mobile/agent/subject-box` (phase600): the part
+ * of a photo its clip must keep on screen, as somebody drew it — and, as a
+ * request of its own (phase601), the re-cut that puts it in the film.
  */
 import { z } from 'zod';
 
@@ -12,3 +13,9 @@ export const SubjectBoxSave = z.object({
   box: z.tuple([unit, unit, unit, unit]).nullable(),
 });
 export type SubjectBoxSave = z.infer<typeof SubjectBoxSave>;
+
+export const SubjectBoxRecut = z.object({
+  photoId: z.string().uuid(),
+  recut: z.literal(true),
+});
+export type SubjectBoxRecut = z.infer<typeof SubjectBoxRecut>;

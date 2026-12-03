@@ -11,7 +11,9 @@
  *
  * For an admin, or the agent whose photo it is, the bar also offers "Subject"
  * (phase600): draw the part of the photo its clip must keep on screen
- * (`SubjectBoxEditor`). Nobody else is asked about or shown it.
+ * (`SubjectBoxEditor`). Saving changes no film; "Re-cut video" under the
+ * photo does, when they tap it (phase601). Nobody else is asked about or
+ * shown either.
  */
 import { useEffect, useState } from "react";
 import {
@@ -26,7 +28,7 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getSubjectBox } from "../../lib/agent/api";
+import { getSubjectBox, recutForSubjectBox } from "../../lib/agent/api";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { photoCaption } from "../../lib/community/photos";
 import type { SubjectBox } from "../../lib/community/subject-box";
@@ -61,8 +63,12 @@ export function PhotoViewer({
 	// only of someone the phone already knows is an agent.
 	const isAgent = useAgentStore((s) => s.agent !== null);
 	const [marks, setMarks] = useState<
-		Record<string, { canEdit: boolean; box: SubjectBox | null }>
+		Record<
+			string,
+			{ canEdit: boolean; box: SubjectBox | null; awaitsRecut: boolean }
+		>
 	>({});
+	const [recutting, setRecutting] = useState(false);
 	const [editing, setEditing] = useState(false);
 	const [saved, setSaved] = useState<string | null>(null);
 	const currentId = current?.id;
@@ -74,7 +80,11 @@ export function PhotoViewer({
 			if (live && res.ok) {
 				setMarks((m) => ({
 					...m,
-					[currentId]: { canEdit: res.data.canEdit, box: res.data.box },
+					[currentId]: {
+						canEdit: res.data.canEdit,
+						box: res.data.box,
+						awaitsRecut: res.data.awaitsRecut ?? false,
+					},
 				}));
 			}
 		});
@@ -123,15 +133,15 @@ export function PhotoViewer({
 					slotHeight={height * 0.72}
 					bottomInset={insets.bottom}
 					onCancel={() => setEditing(false)}
-					onSaved={(box, requeued) => {
+					onSaved={(box, awaitsRecut) => {
 						setMarks((m) => ({
 							...m,
-							[current.id]: { canEdit: true, box },
+							[current.id]: { canEdit: true, box, awaitsRecut },
 						}));
 						setSaved(
-							requeued > 0
-								? "Saved. The video is being cut again, a few minutes."
-								: "Saved. This photo's clip is not re-made on its own.",
+							awaitsRecut
+								? "Saved. The video has not changed yet."
+								: "Saved. This photo has no clip to re-make.",
 						);
 						setEditing(false);
 					}}
@@ -150,6 +160,30 @@ export function PhotoViewer({
 					style={[styles.captionWrap, { paddingBottom: insets.bottom + 14 }]}
 				>
 					{!!saved && <Text style={styles.caption}>{saved}</Text>}
+					{mark?.canEdit && mark.awaitsRecut && current && (
+						<Pressable
+							onPress={async () => {
+								setRecutting(true);
+								const res = await recutForSubjectBox(current.id);
+								setRecutting(false);
+								if (!res.ok) {
+									setSaved("The re-cut did not start. Try again.");
+									return;
+								}
+								setMarks((m) => ({
+									...m,
+									[current.id]: { ...mark, awaitsRecut: false },
+								}));
+								setSaved("The video is being cut again, a few minutes.");
+							}}
+							disabled={recutting}
+							hitSlop={8}
+							accessibilityRole="button"
+							style={[styles.recut, recutting && styles.recutOff]}
+						>
+							<Text style={styles.recutText}>Re-cut video</Text>
+						</Pressable>
+					)}
 					{!!caption && <Text style={styles.caption}>{caption}</Text>}
 					{!!current?.credit && (
 						<Text style={styles.credit}>Photo: {current.credit}</Text>
@@ -223,6 +257,22 @@ const styles = StyleSheet.create({
 		height: 32,
 		justifyContent: "center",
 		alignItems: "flex-end",
+	},
+	recut: {
+		alignSelf: "flex-start",
+		height: 40,
+		paddingHorizontal: 18,
+		borderRadius: 20,
+		justifyContent: "center",
+		marginVertical: 6,
+		backgroundColor: explore.onMedia,
+	},
+	recutOff: { opacity: 0.4 },
+	recutText: {
+		color: explore.brand,
+		fontSize: 15,
+		fontWeight: "600",
+		fontFamily: fonts.ui,
 	},
 	mark: {
 		color: explore.onMedia,

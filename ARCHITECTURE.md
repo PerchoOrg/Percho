@@ -138,7 +138,7 @@ copied per entity.
 | `tour-orchestrator/` | The planning layer: Curator (describes photos), Scheduler (orders and times them), Guard (compliance), VO Pass (narration). Pure functions, well tested. |
 | `google-places.ts` | The POI pipeline's Places client — nearby/text search, photo binaries. Distinct from `lib/listings/address-autocomplete.ts`, which is the address form's. |
 | `vision-tagger.ts`, `narrative.ts` | Per-photo tagging and voiceover generation. |
-| `subject-box.ts` | The part of a photo its clip must keep on screen (phase600): `poi_photos.subject_box`, found by a model for the photos of a cut or drawn by a person in the app's photo viewer. The render worker hands it to `generate.py` (`keep_plan`); it is part of a clip's render key. Never a model on an FMLS listing photo, never over a person's box. |
+| `subject-box.ts` | The part of a photo its clip must keep on screen (phase600): `poi_photos.subject_box`, found by the model in the photo's tag call (`vision-tagger.ts`; a catch-up call for photos tagged before phase601) or drawn by a person in the app's photo viewer. The render worker hands it to `generate.py` (`keep_plan`); it is part of a clip's render key. A person's box is never overwritten, and saving one changes no film until the re-cut is asked for. |
 
 ---
 
