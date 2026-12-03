@@ -216,6 +216,11 @@
       "minutes": 9.9,
       "miles": 4.7
     },
+    "riverwalk-3": {
+      "road": "I-85",
+      "minutes": 8.2,
+      "miles": 4.4
+    },
     "sawnee-village": {
       "road": "GA-400",
       "minutes": 4.3,

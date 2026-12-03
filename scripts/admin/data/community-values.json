@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "communities": {
     "aberdeen-2": {
       "county": "Forsyth",
@@ -162,6 +162,12 @@
       "homes": 69,
       "median": 674690,
       "taxYear": 2026
+    },
+    "riverwalk-3": {
+      "county": "Fulton",
+      "homes": 271,
+      "median": 477900,
+      "taxYear": 2023
     },
     "sawnee-village": {
       "county": "Forsyth",

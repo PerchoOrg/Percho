@@ -1,0 +1,13 @@
+{
+  "estimate": {
+    "display": "$890K",
+    "label": "asking price",
+    "basis": "Asking price of the one River Walk home for sale on 3 December 2026"
+  },
+  "sources": [
+    {
+      "name": "Homes for sale in River Walk (FMLS listings)",
+      "url": "https://www.southmark-properties.com/listings/subdivision/Riverwalk/"
+    }
+  ]
+}
