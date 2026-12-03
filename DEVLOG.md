@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:41 UTC — phase646.2: the Explore block's button reads "Contribute photos or videos of <place>"
+
+**Objective**: Owner, after I pointed out heading and button both began with "Add": 「改成contribute吧」.
+**Actions**: `components/community/AddMaterialSection.tsx` button "Contribute photos or videos of <place>" (was "Add …"); heading stays "Add more community / city photos". Demo page updated.
+**Decisions**: read as the button, not the heading he had set a turn earlier — flagged to him.
+**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent.
+
 ## 2026-12-03 20:22 UTC — phase646.1: the Explore block's heading is "Add more community photos" / "Add more city photos"
 
 **Objective**: Owner, on `/demos/explore-add-photos-v1`: 「可以做 title变成 Add more community/city photos」.

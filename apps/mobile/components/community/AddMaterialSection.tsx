@@ -9,7 +9,8 @@
  * Spotlight starts from its own screen. Signed out → sign in first.
  *
  * Heading "Add more community photos" / "Add more city photos" (owner,
- * phase646.1: 「title变成 Add more community/city photos」).
+ * phase646.1: 「title变成 Add more community/city photos」); the button
+ * says "Contribute" (phase646.2: 「改成contribute吧」).
  */
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -52,7 +53,7 @@ export function AddMaterialSection({
 			>
 				<View style={styles.row}>
 					<CameraGlyph />
-					<Text style={styles.label}>{`Add photos or videos of ${name}`}</Text>
+					<Text style={styles.label}>{`Contribute photos or videos of ${name}`}</Text>
 				</View>
 				<Text style={styles.sub}>
 					{`They go into ${name}’s video on Percho — with your name, if you like.`}
