@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:05 UTC — phase624: every agent shares the film as a file, on one closing page; The Providence Group demo pack
+
+**Objective**: Owner, after the pricing talk (file share free for agents, the agent's contact the paid part, buyers keep the link): 「把水印和分享那块，还有明天跟建商的准备材料做了」.
+**Actions — sharing**:
+- `apps/web/lib/share/share-cut.ts` (29 tests): the cut loses the film's own closing seconds (`endCardTrim`, from `end_card_s` on the last played clip + the worker's 0.6 s fade — 3.0 s) and ends on ONE page, 5 s: the place and its city; the sharer's card (photo or initials, "Shared by" / "Neighborhood Spotlight by", name, brokerage · phone) when the cut carries one; Percho, the vision line, the QR code. The film's sound plays to its end under the page, then silence. `cutAnswer` says `later`, never `bare`. QR source `video` or `video-<agent slug>`. `CUT_VERSION` 3.
+- `supabase/migrations/20261203170000_share_cuts_per_agent_card.sql`: `share_cuts.agent_id` (nullable) and `details` (jsonb); unique `(film_uid, agent_id)` nulls not distinct in place of unique `film_uid`. `database.types.ts` by hand.
+- `lib/agent-films/server.ts`: `sharedFilm` (the film, whether it is the agent's own Spotlight, the place, the trim), `shareCut(uid, agentId | null, details)`, `shareCardEnabled` (was `videoShareAllowed`). `POST /api/mobile/agent/share-video`: any agent; 503 `try_later` when there is no cut. `GET/POST /api/mobile/agent`: `canShareVideo` true for every agent — the app's sheet reads it, so no app change and no OTA.
+- `scripts/admin/run-share-cuts.ts`: draws from the row's `details`, fetches the sharer's photo, files a carded cut at `share-cuts/<uid>/<agent>.mp4`; `--fill` asks for the everyone-cut of each playing film, and the forever loop does so every ten minutes; headless Chrome is tried three times (it exited at once here when another was starting).
+**Actions — builder demo**: `apps/web/public/demos/providence-v1/` → `percho.co/demos/providence-v1`: `index.html` (Chinese: three things to answer, what to bring, a ten-minute run of show with the English lines, why they pay, the quote and what it rests on, their questions, what not to say, what the handout promises that is not built), `one-pager.html` / `.pdf` (English, Letter), `waterside-sample.mp4` (Waterside's live film `eeac437b…` cut with the new page carrying "Waterside Information Center · 470.514.6999 · 4415 E Jones Bridge Rd", 720 px, 8.5 MB), stills, a QR to `/watch/c/waterside-norcross`.
+**Decisions**:
+- `agents.video_share_enabled` keeps its name and now means the card. Whoever had it (the owner, Vivian) keeps a carded cut.
+- "Shared by" and the QR going to the App Store were put to him and not answered; built as proposed.
+- Prices on the handout ($750 a month pilot for up to seven communities over 90 days; $250 a community a month after) are mine, unconfirmed.
+- The sample's card is drawn by hand through `endCardHtml`; a builder's card is not a feature.
+**Verification**: web typecheck 0; vitest `lib/share` 29/29; biome clean on the touched files (`server.ts` keeps main's import-order complaint). Waterside cut locally with the new arguments: 77.6 s film → 79.6 s, frames either side of the join looked at (last shot, then the page; the film's own name card gone), sound falls to silence 2 s before the end. Not seen on a device.
+**Risks**: (1) a film whose row records no `end_card_s` keeps its own card before the page; (2) one cut per agent and film is ~40 MB in storage, and a re-cut film leaves its old cuts behind; (3) between the database push and the deploy the old route cannot write its row and hands out the bare film — minutes; (4) the handout promises a sales center on the community page, per-community numbers and the builder's price on the card — none built; (5) Waterhaven's community shots are the builder's FMLS gallery photos (§3.1(vii) for a paid placement); Harvest Park is not on the builder's site.
+**Next steps**: db push, then `pnpm share-cuts --fill` from the reference worktree; his answers on price, who is in the room, and importing their listings.
 ## 2026-12-03 08:10 UTC — phase623: the Re-cut bar says where the re-cut stands
 
 **Objective**: Owner, after tapping Re-cut on Nottingham Gate: 「recut 之后要显示enum状态」. The bar said "Re-cut on its way, a few minutes." from the tap until whenever he next opened the page.

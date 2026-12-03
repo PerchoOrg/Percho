@@ -22,7 +22,14 @@ import {
   createServiceClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
-import { CUT_VERSION, type CutRow, cutAnswer } from '@/lib/share/share-cut';
+import {
+  type CutDetails,
+  type CutRow,
+  RETRY_AFTER_S,
+  cutAnswer,
+  cutKey,
+  endCardTrim,
+} from '@/lib/share/share-cut';
 import { NextResponse } from 'next/server';
 import {
   type FilmLine,
@@ -483,13 +490,12 @@ export async function portraitAllowed(agentId: string): Promise<boolean> {
 }
 
 /**
- * Whether an agent may share a film as a video file (phase592, owner:
- * 「video需要下载这个属于收费项目」) — to be a paid feature; until billing is
- * live, `agents.video_share_enabled` is set by hand. Read apart from
- * `AGENT_COLUMNS`, so a database without the column yet answers "no" and
- * nothing else about the agent fails.
+ * Whether a film this agent shares as a file ends on their own card
+ * (`agents.video_share_enabled`) — the paid part, set by hand until billing
+ * is live. The file itself is every agent's since phase624; phase592 had kept
+ * it to this switch. Read apart from `AGENT_COLUMNS`.
  */
-export async function videoShareAllowed(agentId: string): Promise<boolean> {
+export async function shareCardEnabled(agentId: string): Promise<boolean> {
   const { data } = await createServiceClient()
     .from('agents')
     .select('video_share_enabled')
@@ -498,43 +504,65 @@ export async function videoShareAllowed(agentId: string): Promise<boolean> {
   return data?.video_share_enabled === true;
 }
 
+export type SharedFilm = {
+  uid: string;
+  /** The agent's own Spotlight, rather than Percho's film of the place. */
+  own: boolean;
+  place: string;
+  sub: string | null;
+  /** Seconds of the film's own closing card (`endCardTrim`). */
+  trimS: number;
+};
+
 /**
- * The stream uid of the film a share link plays for this agent — the same
- * choice as `/watch/c/<slug>?agent=` and `/watch/city/<slug>`: the agent's
- * own live Spotlight of the community, else the community's film; a city's
- * newest finished film. Null when there is no such place or no film.
+ * The film a share link plays for this agent — the same choice as
+ * `/watch/c/<slug>?agent=` and `/watch/city/<slug>`: the agent's own live
+ * Spotlight of the community, else the community's film; a city's newest
+ * finished film — with what its share cut is drawn from. Null when there is
+ * no such place or no film.
  */
-export async function sharedFilmUid(
+export async function sharedFilm(
   agentId: string,
   target: { kind: 'community' | 'city'; slug: string },
-): Promise<string | null> {
+): Promise<SharedFilm | null> {
   const db = createUncachedServiceClient();
   if (target.kind === 'city') {
     const { data: city } = await db
       .from('cities')
-      .select('id')
+      .select('id,name,state')
       .eq('slug', target.slug)
       .eq('status', 'active')
       .maybeSingle();
     if (!city) return null;
     const { data: cut } = await db
       .from('city_tour_assemblies')
-      .select('cf_stream_uid')
+      .select('cf_stream_uid,ordered_clips')
       .eq('city_id', city.id)
       .eq('status', 'ready')
       .not('cf_stream_uid', 'is', null)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    return cut?.cf_stream_uid ?? null;
+    if (!cut?.cf_stream_uid) return null;
+    return {
+      uid: cut.cf_stream_uid,
+      own: false,
+      place: `${city.name}, ${city.state}`,
+      sub: null,
+      trimS: endCardTrim(cut.ordered_clips),
+    };
   }
   const { data: community } = await db
     .from('communities')
-    .select('id')
+    .select('id,name,city,state')
     .eq('slug', target.slug)
     .eq('status', 'active')
     .maybeSingle();
   if (!community) return null;
+  const place = {
+    place: community.name,
+    sub: community.city ? `${community.city}, ${community.state}` : null,
+  };
   const { data: own } = await db
     .from('agent_films')
     .select('assembly_id')
@@ -546,50 +574,79 @@ export async function sharedFilmUid(
   if (own?.assembly_id) {
     const { data: cut } = await db
       .from('tour_assemblies')
-      .select('cf_stream_uid')
+      .select('cf_stream_uid,ordered_clips')
       .eq('id', own.assembly_id)
       .eq('status', 'ready')
       .maybeSingle();
-    if (cut?.cf_stream_uid) return cut.cf_stream_uid;
+    if (cut?.cf_stream_uid)
+      return {
+        uid: cut.cf_stream_uid,
+        own: true,
+        ...place,
+        trimS: endCardTrim(cut.ordered_clips),
+      };
   }
-  return (await fetchVerticalVideos(db)).byCommunity.get(community.id) ?? null;
+  const uid = (await fetchVerticalVideos(db)).byCommunity.get(community.id);
+  if (!uid) return null;
+  const { data: cut } = await db
+    .from('tour_assemblies')
+    .select('ordered_clips')
+    .eq('cf_stream_uid', uid)
+    .limit(1)
+    .maybeSingle();
+  return { uid, own: false, ...place, trimS: endCardTrim(cut?.ordered_clips) };
 }
 
 /**
  * A film's share cut (phase598) — the file with Percho's mark and the closing
- * card. Asks for one when there is none, or when it was drawn to an older
- * design. Null when there is nothing to wait for (the cut failed, the render
- * Mac is silent, the table is not there): the caller then hands over the
- * film as it is.
+ * card; `agentId` when the card names that agent (phase624), null for the
+ * cut everyone shares. Asks for one when there is none, when it was drawn
+ * from other details (a new design, phone, photo), or when the last try
+ * failed a while ago. `later` when there is nothing to wait for — the film
+ * without its mark is never handed over.
  */
 export async function shareCut(
   filmUid: string,
-): Promise<{ url: string | null; percent: number } | null> {
+  agentId: string | null,
+  details: CutDetails,
+): Promise<{ url: string | null; percent: number } | 'later'> {
   const db = createUncachedServiceClient();
-  const { data: row } = await db
+  const key = cutKey(details);
+  const mine = db
     .from('share_cuts')
-    .select('status,url,card,requested_at')
-    .eq('film_uid', filmUid)
-    .maybeSingle();
-  if (!row || row.card !== CUT_VERSION) {
-    const { error } = await db.from('share_cuts').upsert(
-      {
-        film_uid: filmUid,
-        status: 'requested',
-        card: CUT_VERSION,
-        url: null,
-        error: null,
-        requested_at: new Date().toISOString(),
-        ready_at: null,
-      },
-      { onConflict: 'film_uid' },
-    );
-    return error ? null : { url: null, percent: 1 };
+    .select('id,status,url,card,requested_at')
+    .eq('film_uid', filmUid);
+  const { data: row, error } = await (agentId
+    ? mine.eq('agent_id', agentId)
+    : mine.is('agent_id', null)
+  ).maybeSingle();
+  if (error) {
+    console.error('[share-cut] unreadable', error.message);
+    return 'later';
+  }
+  const asked = {
+    status: 'requested',
+    card: key,
+    details,
+    url: null,
+    error: null,
+    requested_at: new Date().toISOString(),
+    ready_at: null,
+  };
+  if (!row) {
+    // Two taps at once: the second insert meets the unique pair and waits on the first's row.
+    await db.from('share_cuts').insert({ film_uid: filmUid, agent_id: agentId, ...asked });
+    return { url: null, percent: 1 };
+  }
+  const age = (Date.now() - new Date(row.requested_at).getTime()) / 1000;
+  if (row.card !== key || (row.status === 'failed' && age > RETRY_AFTER_S)) {
+    const { error: failed } = await db.from('share_cuts').update(asked).eq('id', row.id);
+    return failed ? 'later' : { url: null, percent: 1 };
   }
   const answer = cutAnswer(row as CutRow, new Date());
   if (answer.kind === 'ready') return { url: answer.url, percent: 100 };
   if (answer.kind === 'wait') return { url: null, percent: answer.percent };
-  return null;
+  return 'later';
 }
 
 async function ownerCard(agentId: string) {

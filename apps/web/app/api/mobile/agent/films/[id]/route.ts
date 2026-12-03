@@ -31,8 +31,8 @@ import {
   requireAgent,
   useVoiceCut,
 } from '@/lib/agent-films/server';
-import { createServiceClient } from '@/lib/supabase/server';
 import { deleteVideo } from '@/lib/cloudflare/stream';
+import { createServiceClient } from '@/lib/supabase/server';
 import { FilmOptions } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
@@ -128,7 +128,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     .select('cf_stream_uid')
     .eq('agent_film_id', id);
   const copies = rows.flatMap((m) => (m.poi_photo_id ? [m.poi_photo_id] : []));
-  if (copies.length > 0) await db.from('poi_photos').update({ status: 'rejected' }).in('id', copies);
+  if (copies.length > 0)
+    await db.from('poi_photos').update({ status: 'rejected' }).in('id', copies);
 
   const { error } = await db.from('agent_films').delete().eq('id', id);
   if (error) return NextResponse.json({ error: 'delete_failed' }, { status: 500 });

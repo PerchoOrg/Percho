@@ -7,26 +7,104 @@
  * 「不要用网页 都做」. So the film is re-cut for sharing: the app icon and
  * "Percho" at the upper left for its whole length, and a closing card — the
  * vision line and how to get the app: its name to search for, no web address.
- * The card carries a QR code and no agent (phase599, 「最后一页可以给二维码
- * 不用加agent名字」), so a film has one cut whoever shares it.
+ * The card carries a QR code (phase599).
  *
- * One cut per film, made on the render Mac by
- * `scripts/admin/run-share-cuts.ts` when it is first asked for. This file is
+ * phase624 (owner 2026-12-03: every agent may share the file; what is paid
+ * for is the agent's contact on it): the film's own closing seconds — the
+ * place's name, or a Spotlight's agent card — are cut off and ONE page ends
+ * the file: the place, then whoever shared it when their account carries the
+ * card, then Percho. So a film has one cut for everyone, and one more for
+ * each agent whose card goes on it. A cut that cannot be had is never
+ * replaced by the film without its mark; the app is told to try later.
+ *
+ * Made on the render Mac by `scripts/admin/run-share-cuts.ts`. This file is
  * the pure half: the two drawings (HTML, shot by headless Chrome), the ffmpeg
  * arguments, and what the app is told while it waits.
  */
 
-/** The closing card's length — long enough to point a second phone at the code. */
-export const END_CARD_S = 4.5;
+/** The closing card's length — long enough to read a name and point a second phone at the code. */
+export const END_CARD_S = 5;
 
 /**
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '2';
+export const CUT_VERSION = '3';
 
-/** What the card's QR code opens: the counted link to the App Store (`/app?s=`, phase586). */
-export const CUT_QR_URL = 'https://www.percho.co/app?s=video';
+/**
+ * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
+ * phase586) — `video`, or `video-<agent>` on a cut that carries an agent's
+ * card, so their scans are told apart on `/admin/usage`.
+ */
+export const cutQrUrl = (agentSlug?: string | null) =>
+  `https://www.percho.co/app?s=${agentSlug ? `video-${agentSlug}`.slice(0, 40) : 'video'}`;
+
+/** Who is named on the closing card, between the place and Percho. */
+export type CutSharer = {
+  /** The line above the name: "Shared by", "Neighborhood Spotlight by". */
+  kicker: string;
+  name: string;
+  /** Brokerage · phone. */
+  line: string | null;
+  photoUrl: string | null;
+  /** For the QR code's source; null counts the scan as `video`. */
+  slug: string | null;
+};
+
+/** Everything a cut is drawn from besides the film; kept on its row. */
+export type CutDetails = {
+  place: string;
+  /** Under the place: a community's "Suwanee, GA". */
+  sub: string | null;
+  /** Seconds taken off the film's end — its own closing card (`endCardTrim`). */
+  trimS: number;
+  sharer: CutSharer | null;
+};
+
+/** What a row is checked against: a new design, name, phone or photo asks for the cut again. */
+export const cutKey = (d: CutDetails) => `${CUT_VERSION}:${JSON.stringify(d)}`;
+
+/** How long the worker's card fades in over the film's last shot (`END_CARD_FADE`, worker.py). */
+const FILM_CARD_FADE_S = 0.6;
+
+/**
+ * The seconds at a film's end that are its own closing card. The worker
+ * writes the card's share of the runtime on the last played clip
+ * (`end_card_s`, film_timeline.py); the card starts fading in that long plus
+ * the fade before the end. Nothing recorded — an older cut, a film with no
+ * card — takes nothing off.
+ */
+export function endCardTrim(orderedClips: unknown): number {
+  if (!Array.isArray(orderedClips)) return 0;
+  for (const clip of orderedClips as { end_card_s?: unknown }[]) {
+    const s = Number(clip?.end_card_s);
+    if (Number.isFinite(s) && s > 0) return Math.round((s + FILM_CARD_FADE_S) * 1000) / 1000;
+  }
+  return 0;
+}
+
+const AGENT_LINE = (brokerage: string | null, phone: string | null) =>
+  [brokerage, phone].filter(Boolean).join(' · ') || null;
+
+/** An agent as the card names them; `own` is their own Spotlight rather than Percho's film. */
+export function agentSharer(
+  agent: {
+    name: string;
+    brokerage: string | null;
+    phone: string | null;
+    headshot_url: string | null;
+    slug: string;
+  },
+  own: boolean,
+): CutSharer {
+  return {
+    kicker: own ? 'Neighborhood Spotlight by' : 'Shared by',
+    name: agent.name,
+    line: AGENT_LINE(agent.brokerage, agent.phone),
+    photoUrl: agent.headshot_url,
+    slug: agent.slug,
+  };
+}
 
 /** A wait this long means the render Mac is not answering; the film goes out as it is. */
 export const GIVE_UP_S = 100;
@@ -88,28 +166,67 @@ export function markHtml(frame: Frame): string {
   );
 }
 
+const esc = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** First and last name's letters: "Diane E. Kelly" is DK. */
+const initials = (name: string) => {
+  const words = name
+    .replace(/[^\p{L}\s]/gu, '')
+    .split(/\s+/)
+    .filter(Boolean);
+  const last = words.length > 1 ? words.at(-1) : undefined;
+  return `${words[0]?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase();
+};
+
 /**
- * The closing card: what Percho is for and how to get it. `qrSvg` is the code
- * for CUT_QR_URL as an `<svg>` (the job draws it; this file stays free of the
- * library).
+ * The closing card, one page: the place; whoever shared it, when the cut
+ * carries their card; Percho — the vision line and how to get the app.
+ * `qrSvg` is the code as an `<svg>` and `photo` the sharer's picture as a
+ * data URI (the job draws and fetches them; this file stays free of both).
  */
-export function endCardHtml(frame: Frame, qrSvg: string): string {
+export function endCardHtml(
+  frame: Frame,
+  qrSvg: string,
+  details: Pick<CutDetails, 'place' | 'sub' | 'sharer'>,
+  photo: string | null = null,
+): string {
+  const who = details.sharer;
+  const face = photo
+    ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block">`
+    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${GREEN};color:#fff;font-size:calc(var(--u)*7);font-weight:700">${esc(initials(who?.name ?? ''))}</div>`;
+  const sharer = who
+    ? `<div style="margin-top:calc(var(--u)*7);width:100%;box-sizing:border-box;padding:calc(var(--u)*4.5) calc(var(--u)*5);border-radius:calc(var(--u)*5);background:#F3F5F2;display:flex;align-items:center;gap:calc(var(--u)*4.5);text-align:left">
+<div style="flex:none;width:calc(var(--u)*19);height:calc(var(--u)*19);border-radius:50%;overflow:hidden">${face}</div>
+<div style="min-width:0">
+<div style="font-size:calc(var(--u)*3.7);font-weight:600;color:${INK2}">${esc(who.kicker)}</div>
+<div style="margin-top:calc(var(--u)*.6);font-size:calc(var(--u)*6.4);line-height:1.15;font-weight:700;color:${INK}">${esc(who.name)}</div>
+${who.line ? `<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*4.1);line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}
+</div></div>`
+    : '';
   return page(
     frame,
     '#FFFFFF',
-    `<div style="position:absolute;inset:0 calc(var(--crop) + var(--u)*9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-<div class="icon" style="width:calc(var(--u)*20);height:calc(var(--u)*20)">${ICON}</div>
-<div style="margin-top:calc(var(--u)*3.5);font-size:calc(var(--u)*10);font-weight:700;letter-spacing:-.02em;color:${GREEN}">Percho</div>
-<div style="margin-top:calc(var(--u)*5);font-size:calc(var(--u)*6.2);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
-<div class="qr" style="margin-top:calc(var(--u)*8);width:calc(var(--u)*34);height:calc(var(--u)*34)">${qrSvg}</div>
-<div style="margin-top:calc(var(--u)*5);font-size:calc(var(--u)*5);font-weight:700;color:${GREEN}">Free on the App Store</div>
-<div style="margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*4.4);color:${INK2}">Scan, or search &ldquo;Percho&rdquo;</div>
+    `<div style="position:absolute;inset:0 calc(var(--crop) + var(--u)*8);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+<div style="font-size:calc(var(--u)*9);line-height:1.1;font-weight:700;letter-spacing:-.02em;color:${INK}">${esc(details.place)}</div>
+${details.sub ? `<div style="margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*4.8);color:${INK2}">${esc(details.sub)}</div>` : ''}
+${sharer}
+<div style="margin-top:calc(var(--u)*${who ? 8 : 12});display:flex;align-items:center;gap:calc(var(--u)*2.6)">
+<div class="icon" style="width:calc(var(--u)*12);height:calc(var(--u)*12)">${ICON}</div>
+<div style="font-size:calc(var(--u)*9);font-weight:700;letter-spacing:-.02em;color:${GREEN}">Percho</div>
+</div>
+<div style="margin-top:calc(var(--u)*3.5);font-size:calc(var(--u)*5.4);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
+<div class="qr" style="margin-top:calc(var(--u)*6);width:calc(var(--u)*${who ? 27 : 32});height:calc(var(--u)*${who ? 27 : 32})">${qrSvg}</div>
+<div style="margin-top:calc(var(--u)*4);font-size:calc(var(--u)*4.8);font-weight:700;color:${GREEN}">Free on the App Store</div>
+<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*4.2);color:${INK2}">Scan, or search &ldquo;Percho&rdquo;</div>
 </div>`,
   );
 }
 
 /**
- * ffmpeg: the film under the mark, then the closing card (faded in, silent).
+ * ffmpeg: the film under the mark — less `trimS`, its own closing card —
+ * then the card (faded in). The film's SOUND plays to its end, so the music
+ * closes under the card as it was mixed to, and silence fills the rest.
  * Inputs in order: the film, the mark (PNG, frame-sized), the card (PNG).
  */
 export function cutArgs(o: {
@@ -121,6 +238,7 @@ export function cutArgs(o: {
   /** A film without sound gets silence, so the card's has something to follow. */
   hasAudio: boolean;
   durationS: number;
+  trimS?: number;
 }): string[] {
   const silence = (t: number) => [
     '-f',
@@ -131,20 +249,26 @@ export function cutArgs(o: {
     'anullsrc=r=48000:cl=stereo',
   ];
   const sound = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
-  const kbps = cutVideoKbps(o.durationS);
+  // Never more than the card can cover, never most of a short film.
+  const trim = Math.max(0, Math.min(o.trimS ?? 0, END_CARD_S - 0.5, o.durationS / 2));
+  const shown = Math.round((o.durationS - trim) * 1000) / 1000;
+  const tail = Math.round((END_CARD_S - trim) * 1000) / 1000;
+  const kbps = cutVideoKbps(shown);
   return [
     '-y',
     ...['-i', o.film, '-i', o.mark],
     ...['-loop', '1', '-framerate', String(o.fps), '-t', String(END_CARD_S), '-i', o.card],
-    ...silence(END_CARD_S),
+    ...silence(tail),
     ...(o.hasAudio ? [] : silence(o.durationS)),
     '-filter_complex',
     [
-      `[0:v][1:v]overlay=0:0,fps=${o.fps},format=yuv420p,setsar=1[v0]`,
+      `[0:v]trim=duration=${shown},setpts=PTS-STARTPTS[film]`,
+      `[film][1:v]overlay=0:0,fps=${o.fps},format=yuv420p,setsar=1[v0]`,
       `[2:v]fps=${o.fps},format=yuv420p,setsar=1,fade=t=in:st=0:d=0.4:color=white[v1]`,
+      '[v0][v1]concat=n=2:v=1:a=0[v]',
       `[${o.hasAudio ? '0:a' : '4:a'}]${sound}[a0]`,
       `[3:a]${sound}[a1]`,
-      '[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]',
+      '[a0][a1]concat=n=2:v=0:a=1[a]',
     ].join(';'),
     ...['-map', '[v]', '-map', '[a]'],
     ...[
@@ -164,8 +288,9 @@ export function cutArgs(o: {
   ];
 }
 
-/** Where a cut is kept (`ai-videos`, public): one per film. */
-export const cutPath = (filmUid: string) => `share-cuts/${filmUid}.mp4`;
+/** Where a cut is kept (`ai-videos`, public): one per film, and one per film and agent whose card is on it. */
+export const cutPath = (filmUid: string, agentId?: string | null) =>
+  agentId ? `share-cuts/${filmUid}/${agentId}.mp4` : `share-cuts/${filmUid}.mp4`;
 
 export type CutRow = {
   status: 'requested' | 'ready' | 'failed';
@@ -174,18 +299,22 @@ export type CutRow = {
 };
 
 /**
- * What the app is told about a cut it asked for. `bare` — the film without
- * its mark — is the answer when the cut failed or the render Mac has not
- * answered in GIVE_UP_S: an agent standing in a kitchen still gets a video.
+ * What the app is told about a cut it asked for. `later` — no file — is the
+ * answer when the cut failed or the render Mac has not answered in
+ * GIVE_UP_S. The film without its mark is never the answer (phase624: every
+ * shared file carries Percho; phase604 was a bare film going out unnoticed).
  */
 export function cutAnswer(
   row: CutRow,
   now: Date,
-): { kind: 'ready'; url: string } | { kind: 'wait'; percent: number } | { kind: 'bare' } {
+): { kind: 'ready'; url: string } | { kind: 'wait'; percent: number } | { kind: 'later' } {
   if (row.status === 'ready' && row.url) return { kind: 'ready', url: row.url };
-  if (row.status === 'failed') return { kind: 'bare' };
+  if (row.status === 'failed') return { kind: 'later' };
   const waited = (now.getTime() - new Date(row.requested_at).getTime()) / 1000;
-  if (waited > GIVE_UP_S) return { kind: 'bare' };
+  if (waited > GIVE_UP_S) return { kind: 'later' };
   // A cut takes about a minute; the figure is the wait, not a measurement.
   return { kind: 'wait', percent: Math.max(1, Math.min(95, Math.round((waited / 60) * 95))) };
 }
+
+/** A failed cut is asked for again once it is this old — the next tap, not the same one. */
+export const RETRY_AFTER_S = 60;

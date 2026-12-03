@@ -3,10 +3,15 @@ import {
   CUT_MAX_BYTES,
   END_CARD_S,
   GIVE_UP_S,
+  agentSharer,
   cutAnswer,
   cutArgs,
+  cutKey,
+  cutPath,
+  cutQrUrl,
   cutVideoKbps,
   endCardHtml,
+  endCardTrim,
   markHtml,
   sideCrop,
 } from './share-cut';
@@ -33,13 +38,85 @@ describe('the drawings', () => {
     expect(html).toContain('background:transparent');
   });
 
-  it('the card says how to get the app — its name and a code, no web address in words', () => {
-    const html = endCardHtml(frame, '<svg id="qr"></svg>');
+  const place = { place: 'Laurel Springs', sub: 'Suwanee, GA' };
+  const dana = agentSharer(
+    {
+      name: 'Dana <Cole>',
+      brokerage: 'Keller Williams',
+      phone: '678-555-0100',
+      headshot_url: null,
+      slug: 'dana-cole',
+    },
+    false,
+  );
+
+  it('the card names the place, then says how to get the app — no web address in words', () => {
+    const html = endCardHtml(frame, '<svg id="qr"></svg>', { ...place, sharer: null });
+    expect(html).toContain('Laurel Springs');
+    expect(html).toContain('Suwanee, GA');
     expect(html).toContain('Feel the neighborhood first, then find your home.');
     expect(html).toContain('Free on the App Store');
     expect(html).toContain('Scan, or search &ldquo;Percho&rdquo;');
     expect(html).toContain('<svg id="qr"></svg>');
     expect(html).not.toContain('percho.co');
+    expect(html).not.toContain('Shared by');
+  });
+
+  it('carries the sharer between the place and Percho, their words escaped', () => {
+    const html = endCardHtml(frame, '<svg id="qr"></svg>', { ...place, sharer: dana });
+    expect(html).toContain('Shared by');
+    expect(html).toContain('Dana &lt;Cole&gt;');
+    expect(html).toContain('Keller Williams · 678-555-0100');
+    expect(html.indexOf('Laurel Springs')).toBeLessThan(html.indexOf('Shared by'));
+    expect(html.indexOf('Shared by')).toBeLessThan(html.indexOf('Feel the neighborhood'));
+    // No photo: their initials.
+    expect(html).toContain('>DC<');
+  });
+
+  it("an agent's own Spotlight says so", () => {
+    const own = agentSharer(
+      {
+        name: 'Dana Cole',
+        brokerage: null,
+        phone: null,
+        headshot_url: 'https://x/p.jpg',
+        slug: 'd',
+      },
+      true,
+    );
+    expect(own.kicker).toBe('Neighborhood Spotlight by');
+    expect(own.line).toBeNull();
+  });
+});
+
+describe('what a cut is keyed and kept by', () => {
+  const details = { place: 'Laurel Springs', sub: 'Suwanee, GA', trimS: 3, sharer: null };
+  it('a changed phone is another key', () => {
+    const who = { kicker: 'Shared by', name: 'D', line: 'KW · 1', photoUrl: null, slug: 'd' };
+    expect(cutKey({ ...details, sharer: who })).not.toBe(
+      cutKey({ ...details, sharer: { ...who, line: 'KW · 2' } }),
+    );
+    expect(cutKey(details)).toBe(cutKey({ ...details }));
+  });
+  it('one file per film, one more per agent on its card', () => {
+    expect(cutPath('abc')).toBe('share-cuts/abc.mp4');
+    expect(cutPath('abc', 'agent-1')).toBe('share-cuts/abc/agent-1.mp4');
+  });
+  it("the code counts an agent's scans apart, inside the source's 40 characters", () => {
+    expect(cutQrUrl()).toBe('https://www.percho.co/app?s=video');
+    expect(cutQrUrl('dana-cole')).toBe('https://www.percho.co/app?s=video-dana-cole');
+    expect(cutQrUrl('x'.repeat(60)).split('s=')[1]).toHaveLength(40);
+  });
+});
+
+describe('endCardTrim', () => {
+  it("is the film's own card and its fade", () => {
+    expect(endCardTrim([{ duration_s: 4 }, { duration_s: 3.5, end_card_s: 2.4 }])).toBe(3);
+  });
+  it('is nothing when no card was recorded', () => {
+    expect(endCardTrim([{ duration_s: 4 }])).toBe(0);
+    expect(endCardTrim([{ duration_s: 4, end_card_s: 0 }])).toBe(0);
+    expect(endCardTrim(null)).toBe(0);
   });
 });
 
@@ -64,13 +141,24 @@ describe('cutArgs', () => {
     expect(args.join(' ')).toContain('[4:a]aresample');
     expect(args).toContain('78');
   });
+  it("takes the film's own card off the picture and lets its sound run out under the new one", () => {
+    const args = cutArgs({ ...base, hasAudio: true, trimS: 3 });
+    const graph = args[args.indexOf('-filter_complex') + 1] ?? '';
+    expect(graph).toContain('[0:v]trim=duration=75,');
+    // The card is END_CARD_S; the film's last 3 s of sound play under it, then 2 s of silence.
+    expect(args[args.indexOf('anullsrc=r=48000:cl=stereo') - 2]).toBe('2');
+  });
+  it('never trims more than the card covers', () => {
+    const args = cutArgs({ ...base, hasAudio: true, trimS: 30 });
+    expect(args[args.indexOf('-filter_complex') + 1]).toContain('trim=duration=73.5,');
+  });
   it('holds a long film to a bitrate that fits the upload, a short one to 6 Mbit/s', () => {
     const rate = (durationS: number) => {
       const args = cutArgs({ ...base, hasAudio: true, durationS });
       return args[args.indexOf('-maxrate') + 1];
     };
     expect(rate(30)).toBe('6000k');
-    expect(rate(118)).toBe('2745k');
+    expect(rate(118)).toBe('2733k');
   });
 });
 
@@ -95,8 +183,8 @@ describe('cutAnswer', () => {
     expect(cutAnswer(requested, at(30))).toEqual({ kind: 'wait', percent: 48 });
     expect(cutAnswer(requested, at(90))).toEqual({ kind: 'wait', percent: 95 });
   });
-  it('gives the film as it is when the cut failed or nobody answered', () => {
-    expect(cutAnswer({ ...requested, status: 'failed' }, at(5))).toEqual({ kind: 'bare' });
-    expect(cutAnswer(requested, at(GIVE_UP_S + 1))).toEqual({ kind: 'bare' });
+  it('says later — never the film without its mark — when the cut failed or nobody answered', () => {
+    expect(cutAnswer({ ...requested, status: 'failed' }, at(5))).toEqual({ kind: 'later' });
+    expect(cutAnswer(requested, at(GIVE_UP_S + 1))).toEqual({ kind: 'later' });
   });
 });

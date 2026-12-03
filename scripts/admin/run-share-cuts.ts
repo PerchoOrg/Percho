@@ -2,7 +2,8 @@
  * Make every share cut the app has asked for (phase598).
  *
  * An agent taps "Share video"; `POST /api/mobile/agent/share-video` writes a
- * `share_cuts` row `requested` and the app asks again every two seconds.
+ * `share_cuts` row `requested` — with the `details` the cut is drawn from —
+ * and the app asks again every two seconds.
  * launchd keeps this running (`com.percho.share-cuts.plist`): it looks every
  * three seconds and never ends, and each time something is waiting it runs
  * `pnpm share-cuts --once` as a process of its own — so the cutting is always
@@ -17,16 +18,23 @@
  *   1. the film as an MP4, from Stream's downloads API
  *   2. the mark and the closing card, drawn as HTML and shot by headless
  *      Chrome at the film's own size (`apps/web/lib/share/share-cut.ts`)
- *   3. ffmpeg: the film under the mark, then the card
- *   4. upload to `ai-videos/share-cuts/<film uid>.mp4`, row `ready`
+ *   3. ffmpeg: the film under the mark, less its own closing card, then the card
+ *   4. upload to `ai-videos/share-cuts/<film uid>.mp4` — or
+ *      `<film uid>/<agent>.mp4` when the card names an agent — row `ready`
  *
  * A cut takes about half a minute. One that fails is marked `failed` with the
- * reason and the app is given the film as it is; `--retry` asks for the
- * failed ones again.
+ * reason and the app is told to try later (the next ask after a minute
+ * requests it again); `--retry` asks for the failed ones again.
+ *
+ * `--fill` (phase624) asks for the cut everyone shares of every film now
+ * playing that has none in the current design, so an agent's first share of a
+ * film does not wait. The forever loop does the same every ten minutes, which
+ * is how a new film gets its cut.
  *
  * Usage, from apps/web:
  *   pnpm share-cuts --once     # whatever is waiting, then stop
  *   pnpm share-cuts --retry    # ask for the failed ones again, then as --once
+ *   pnpm share-cuts --fill     # ask for every playing film's cut, then as --once
  *   pnpm share-cuts            # keep looking, for good (launchd)
  *
  * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
@@ -39,11 +47,14 @@ import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
 import { requestDownload } from '../../apps/web/lib/cloudflare/stream.js';
 import {
-  CUT_QR_URL,
+  type CutDetails,
   type Frame,
   cutArgs,
+  cutKey,
   cutPath,
+  cutQrUrl,
   endCardHtml,
+  endCardTrim,
   markHtml,
 } from '../../apps/web/lib/share/share-cut.js';
 
@@ -119,25 +130,50 @@ function shoot(html: string, frame: Frame, dir: string, name: string): string {
   const page = join(dir, `${name}.html`);
   const png = join(dir, `${name}.png`);
   writeFileSync(page, html);
-  execFileSync(
-    CHROME,
-    [
-      '--headless',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      '--default-background-color=00000000',
-      '--force-device-scale-factor=1',
-      `--window-size=${frame.width},${frame.height}`,
-      `--screenshot=${png}`,
-      `file://${page}`,
-    ],
-    { stdio: 'ignore', timeout: 60_000 },
-  );
+  // Headless Chrome now and then exits at once when another is starting (seen 2026-12-03); once more.
+  for (let tries = 0; ; tries++) {
+    try {
+      execFileSync(
+        CHROME,
+        [
+          '--headless',
+          '--disable-gpu',
+          '--hide-scrollbars',
+          '--default-background-color=00000000',
+          '--force-device-scale-factor=1',
+          `--window-size=${frame.width},${frame.height}`,
+          `--screenshot=${png}`,
+          `file://${page}`,
+        ],
+        { stdio: 'ignore', timeout: 60_000 },
+      );
+      break;
+    } catch (e) {
+      if (tries >= 2) throw e;
+    }
+  }
   if (!existsSync(png)) throw new Error(`chrome made no ${name}`);
   return png;
 }
 
-async function cut(row: { id: string; film_uid: string }): Promise<string> {
+/** The sharer's picture as a data URI, so the card's page loads nothing; null when it cannot be had. */
+async function photoData(photoUrl: string | null): Promise<string | null> {
+  if (!photoUrl) return null;
+  try {
+    const res = await fetch(photoUrl);
+    if (!res.ok) return null;
+    const type = res.headers.get('content-type') ?? 'image/jpeg';
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
+type Waiting = { id: string; film_uid: string; agent_id: string | null; details: unknown };
+
+async function cut(row: Waiting): Promise<string> {
+  const details = row.details as CutDetails | null;
+  if (!details?.place) throw new Error('row has no details');
   const dir = mkdtempSync(join(tmpdir(), 'share-cut-'));
   try {
     const film = join(dir, 'film.mp4');
@@ -147,21 +183,27 @@ async function cut(row: { id: string; film_uid: string }): Promise<string> {
 
     const p = probe(film);
     const mark = shoot(markHtml(p), p, dir, 'mark');
-    const qr = await QRCode.toString(CUT_QR_URL, {
+    const qr = await QRCode.toString(cutQrUrl(details.sharer?.slug), {
       type: 'svg',
       margin: 0,
       errorCorrectionLevel: 'M',
       color: { dark: '#111111', light: '#FFFFFF' },
     });
-    const card = shoot(endCardHtml(p, qr), p, dir, 'card');
+    const photo = await photoData(details.sharer?.photoUrl ?? null);
+    const card = shoot(endCardHtml(p, qr, details, photo), p, dir, 'card');
     const out = join(dir, 'cut.mp4');
     execFileSync(
       'ffmpeg',
-      ['-hide_banner', '-loglevel', 'error', ...cutArgs({ film, mark, card, out, ...p })],
+      [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        ...cutArgs({ film, mark, card, out, ...p, trimS: details.trimS }),
+      ],
       { stdio: ['ignore', 'ignore', 'inherit'], timeout: 600_000 },
     );
 
-    const path = cutPath(row.film_uid);
+    const path = cutPath(row.film_uid, row.agent_id);
     const { error } = await sb.storage
       .from(BUCKET)
       .upload(path, readFileSync(out), { contentType: 'video/mp4', upsert: true });
@@ -173,11 +215,144 @@ async function cut(row: { id: string; film_uid: string }): Promise<string> {
   }
 }
 
+/** Every row of a read, a thousand at a time (PostgREST stops at 1,000). */
+async function all<T>(
+  read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await read(from, from + 999);
+    if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) return out;
+  }
+}
+
+type Assembly = { place_id: string; cf_stream_uid: string | null; ordered_clips: unknown };
+
+/** The newest finished film of each place: `rows` come newest first. */
+function newest(rows: Assembly[]): Map<string, Assembly> {
+  const by = new Map<string, Assembly>();
+  for (const r of rows) if (r.cf_stream_uid && !by.has(r.place_id)) by.set(r.place_id, r);
+  return by;
+}
+
+/**
+ * Ask for the cut everyone shares of every film now playing — a community's
+ * newest finished film of Percho's own, a city's newest — where there is no
+ * row in the current design. Returns how many were asked for.
+ */
+async function fill(): Promise<number> {
+  const wanted: { uid: string; details: CutDetails }[] = [];
+
+  const communities = await all<{ id: string; name: string; city: string | null; state: string }>(
+    (from, to) =>
+      sb.from('communities').select('id,name,city,state').eq('status', 'active').range(from, to),
+  );
+  // Only communities with a film matter; read the films first and look the places up in a map.
+  const communityFilms = newest(
+    (
+      await all<{ community_id: string; cf_stream_uid: string | null; ordered_clips: unknown }>(
+        (from, to) =>
+          sb
+            .from('tour_assemblies')
+            .select('community_id,cf_stream_uid,ordered_clips')
+            .eq('status', 'ready')
+            .is('agent_film_id', null)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to),
+      )
+    ).map((r) => ({ ...r, place_id: r.community_id })),
+  );
+  const communityById = new Map(communities.map((c) => [c.id, c]));
+  for (const [id, film] of communityFilms) {
+    const c = communityById.get(id);
+    if (!c || !film.cf_stream_uid) continue;
+    wanted.push({
+      uid: film.cf_stream_uid,
+      details: {
+        place: c.name,
+        sub: c.city ? `${c.city}, ${c.state}` : null,
+        trimS: endCardTrim(film.ordered_clips),
+        sharer: null,
+      },
+    });
+  }
+
+  const { data: cities, error: citiesError } = await sb
+    .from('cities')
+    .select('id,name,state')
+    .eq('status', 'active');
+  if (citiesError) throw new Error(`cities: ${citiesError.message}`);
+  const cityFilms = newest(
+    (
+      await all<{ city_id: string; cf_stream_uid: string | null; ordered_clips: unknown }>(
+        (from, to) =>
+          sb
+            .from('city_tour_assemblies')
+            .select('city_id,cf_stream_uid,ordered_clips')
+            .eq('status', 'ready')
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to),
+      )
+    ).map((r) => ({ ...r, place_id: r.city_id })),
+  );
+  for (const c of cities ?? []) {
+    const film = cityFilms.get(c.id);
+    if (!film?.cf_stream_uid) continue;
+    wanted.push({
+      uid: film.cf_stream_uid,
+      details: {
+        place: `${c.name}, ${c.state}`,
+        sub: null,
+        trimS: endCardTrim(film.ordered_clips),
+        sharer: null,
+      },
+    });
+  }
+
+  const have = new Map(
+    (
+      await all<{ id: string; film_uid: string; card: string; status: string }>((from, to) =>
+        sb
+          .from('share_cuts')
+          .select('id,film_uid,card,status')
+          .is('agent_id', null)
+          .order('id')
+          .range(from, to),
+      )
+    ).map((r) => [r.film_uid, r]),
+  );
+  let asked = 0;
+  for (const w of wanted) {
+    const key = cutKey(w.details);
+    const row = have.get(w.uid);
+    if (row?.card === key) continue;
+    const ask = {
+      status: 'requested',
+      card: key,
+      details: w.details,
+      url: null,
+      error: null,
+      requested_at: new Date().toISOString(),
+      ready_at: null,
+    };
+    const { error } = row
+      ? await sb.from('share_cuts').update(ask).eq('id', row.id)
+      : await sb.from('share_cuts').insert({ film_uid: w.uid, agent_id: null, ...ask });
+    if (error) say(`fill: ${w.uid} not asked: ${error.message}`);
+    else asked++;
+  }
+  return asked;
+}
+
 /** Cut whatever is waiting; a failure is written on its row, not thrown. */
 async function pass(): Promise<void> {
   const { data: rows, error } = await sb
     .from('share_cuts')
-    .select('id,film_uid')
+    .select('id,film_uid,agent_id,details')
     .eq('status', 'requested')
     .order('requested_at');
   if (error) {
@@ -205,6 +380,7 @@ async function pass(): Promise<void> {
 }
 
 const LOOK_EVERY_MS = 3000;
+const FILL_EVERY_MS = 10 * 60_000;
 
 async function main() {
   const retry = process.argv.includes('--retry');
@@ -214,11 +390,19 @@ async function main() {
       .update({ status: 'requested', error: null, requested_at: new Date().toISOString() })
       .eq('status', 'failed');
   }
-  if (retry || process.argv.includes('--once')) {
+  const fillNow = process.argv.includes('--fill');
+  if (fillNow) say(`fill: asked for ${await fill()} cut(s)`);
+  if (retry || fillNow || process.argv.includes('--once')) {
     await pass();
     return;
   }
+  let filled = 0;
   for (;;) {
+    if (Date.now() - filled > FILL_EVERY_MS) {
+      filled = Date.now();
+      // A failed look must not stop the cutting; it is tried again in ten minutes.
+      spawnSync('pnpm', ['--silent', 'share-cuts', '--fill'], { stdio: 'inherit' });
+    }
     const { count } = await sb
       .from('share_cuts')
       .select('id', { count: 'exact', head: true })
