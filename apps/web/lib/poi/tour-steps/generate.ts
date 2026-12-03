@@ -2,12 +2,7 @@
  * `generate` and `regenerate-all` steps — enqueue photo->clip jobs in
  * `photo_clips`; the Seedance / Ken Burns workers pick them up.
  */
-import {
-  SUBJECT_MODEL_STRONG,
-  appliedBox,
-  findSubjectBoxes,
-  subjectKeep,
-} from '@/lib/poi/subject-box';
+import { appliedBox, findSubjectBoxes, subjectKeep } from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type PlannedShot, plannedShots } from './shots';
@@ -102,12 +97,13 @@ export async function runGenerate(sb: TourDb, run: RunRow, photoIds?: string[], 
   // The subject of each photo in the cut, for the photos nobody has answered
   // yet (phase600). Before the enqueue, because the box is part of a clip's
   // render key: a photo that gets one has its local clip rendered around it.
-  // The strong model, for these photos only (phase608): the tag call's box is
-  // the free first answer, and wrong often enough to cost a film its signs.
+  // The tag call has answered every photo tagged since phase601, so this
+  // costs nothing for them; it catches up the older ones on the same cheap
+  // model. The strong model is no longer asked here (phase617) — see
+  // `SUBJECT_MODEL_STRONG`.
   await findSubjectBoxes(
     sb,
     shotsWithEngine.map((s) => s.photo_id),
-    { model: SUBJECT_MODEL_STRONG },
   );
 
   // Enqueue missing photo_clips — but a FAILED row is dead (expired TTL,
