@@ -29,8 +29,11 @@
  * Only what he has ruled on (phase612: 「要approve 不然就不改」): a box he drew or
  * approved is applied; a model's box he has not looked at is left a proposal.
  *
- * A community's own film (`agent_film_id` null — an agent's Spotlight is
- * theirs to re-make) or a city's film (phase612: 「city也一样」).
+ * A community's films or a city's film (phase612: 「city也一样」). A community's
+ * are its own film and every Spotlight playing on its page (phase621): the
+ * owner reviewed Nottingham Gate, which has two Spotlights and no film of
+ * Percho's, and the bar had no button — it looked only for a film with
+ * `agent_film_id` null. Each film a ruling touches gets its own cut.
  */
 
 import {
@@ -200,7 +203,7 @@ Answer with the rewritten line only, no quotes.`;
   }
 }
 
-/** Whose film: a community's own, or a city's (phase612). */
+/** Whose films: a community's, or a city's (phase612). */
 export type FilmScope = { kind: 'community' | 'city'; id: string };
 
 interface FilmRow {
@@ -212,9 +215,19 @@ interface FilmRow {
   photos_dropped: Json;
   bgm: Json | null;
   narration_voice?: string | null;
+  agent_film_id?: string | null;
 }
 
-async function filmOnShow(sb: Db, scope: FilmScope): Promise<FilmRow | null> {
+const COMMUNITY_FILM =
+  'id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm, narration_voice, agent_film_id';
+
+/**
+ * The films a re-cut reaches: a city's film; or a community's own film and
+ * every Spotlight playing on its page (phase621). A Spotlight with a talking
+ * portrait is left out — each assembly buys the portrait again, which is the
+ * agent's to ask for (the render worker holds the same line).
+ */
+async function filmsOnShow(sb: Db, scope: FilmScope): Promise<FilmRow[]> {
   if (scope.kind === 'city') {
     const { data } = await sb
       .from('city_tour_assemblies')
@@ -224,20 +237,36 @@ async function filmOnShow(sb: Db, scope: FilmScope): Promise<FilmRow | null> {
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    return data;
+    return data ? [data] : [];
   }
-  const { data } = await sb
-    .from('tour_assemblies')
-    .select(
-      'id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm, narration_voice',
-    )
-    .eq('community_id', scope.id)
-    .eq('status', 'ready')
-    .is('agent_film_id', null)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data;
+  const [{ data: own }, { data: spotlights }] = await Promise.all([
+    sb
+      .from('tour_assemblies')
+      .select(COMMUNITY_FILM)
+      .eq('community_id', scope.id)
+      .eq('status', 'ready')
+      .is('agent_film_id', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    sb
+      .from('agent_films')
+      .select('assembly_id')
+      .eq('community_id', scope.id)
+      .eq('status', 'live')
+      .eq('active', true),
+  ]);
+  const playing = (spotlights ?? []).flatMap((s) => (s.assembly_id ? [s.assembly_id] : []));
+  const { data: cuts } =
+    playing.length > 0
+      ? await sb
+          .from('tour_assemblies')
+          .select(COMMUNITY_FILM)
+          .in('id', playing)
+          .eq('status', 'ready')
+          .eq('portrait', false)
+      : { data: [] };
+  return [...(own ? [own] : []), ...(cuts ?? [])];
 }
 
 async function recutOnItsWay(sb: Db, scope: FilmScope): Promise<boolean> {
@@ -254,18 +283,17 @@ async function recutOnItsWay(sb: Db, scope: FilmScope): Promise<boolean> {
           .from('tour_assemblies')
           .select('id')
           .eq('community_id', scope.id)
-          .is('agent_film_id', null)
           .in('status', waiting)
           .limit(1);
   return (data ?? []).length > 0;
 }
 
 export interface FilmChanges {
-  /** Shots whose photo has been deleted and are still in the film. */
+  /** Photos that have been deleted and are still in a film. */
   deleted: number;
-  /** Shots whose approved box is newer than their clip. */
+  /** Photos whose approved box is newer than their clip. */
   reframed: number;
-  /** Shots with a model's box nobody has ruled on — a re-cut leaves them as they are. */
+  /** Photos with a model's box nobody has ruled on — a re-cut leaves them as they are. */
   proposals: number;
   /** A re-cut is already on its way (held, pending or processing). */
   busy: boolean;
@@ -288,116 +316,143 @@ async function photosOf(sb: Db, ids: string[]) {
   return rows;
 }
 
-/** What a re-cut of this film would change right now. */
-export async function pendingFilmChanges(sb: Db, scope: FilmScope): Promise<FilmChanges> {
-  const none = { deleted: 0, reframed: 0, proposals: 0, busy: false };
-  const film = await filmOnShow(sb, scope);
-  if (!film) return none;
-  const clips = (Array.isArray(film.ordered_clips) ? film.ordered_clips : []) as Clip[];
-  const ids = [...new Set(clips.map((c) => c.photo_id).filter((id): id is string => !!id))];
-  if (ids.length === 0) return none;
-  const [photos, busy] = await Promise.all([photosOf(sb, ids), recutOnItsWay(sb, scope)]);
+const clipsOf = (film: FilmRow) =>
+  (Array.isArray(film.ordered_clips) ? film.ordered_clips : []) as Clip[];
+
+/** The rulings made on these films' photos that no cut shows yet. */
+async function rulingsOn(sb: Db, films: readonly FilmRow[]) {
+  const ids = [
+    ...new Set(
+      films.flatMap((f) => clipsOf(f).map((c) => c.photo_id)).filter((id): id is string => !!id),
+    ),
+  ];
+  const photos = await photosOf(sb, ids);
   const rejected = new Set(photos.filter((p) => p.status === 'rejected').map((p) => p.id));
-  let reframed = 0;
+  const reframed = new Set<string>();
   let proposals = 0;
   for (const p of photos) {
     if (rejected.has(p.id)) continue;
     // Only a box he has ruled on is applied (phase612); the rest wait for him.
     if (appliedBox(p)) {
-      if (await boxAwaitsRecut(sb, p.id)) reframed += 1;
+      if (await boxAwaitsRecut(sb, p.id)) reframed.add(p.id);
     } else if (asSubjectBox(p.subject_box)) proposals += 1;
   }
+  return { photos, rejected, reframed, proposals };
+}
+
+/** Does a ruling touch this cut — a shot to take out, or one to re-frame? PURE. */
+export function cutChanges(
+  clips: readonly Clip[],
+  rejected: ReadonlySet<string>,
+  reframed: ReadonlySet<string>,
+): boolean {
+  return clips.some((c) => !!c.photo_id && (rejected.has(c.photo_id) || reframed.has(c.photo_id)));
+}
+
+/** What a re-cut of this place's films would change right now. */
+export async function pendingFilmChanges(sb: Db, scope: FilmScope): Promise<FilmChanges> {
+  const films = await filmsOnShow(sb, scope);
+  if (films.length === 0) return { deleted: 0, reframed: 0, proposals: 0, busy: false };
+  const [rulings, busy] = await Promise.all([rulingsOn(sb, films), recutOnItsWay(sb, scope)]);
   return {
-    deleted: clips.filter((c) => c.photo_id && rejected.has(c.photo_id)).length,
-    reframed,
-    proposals,
+    deleted: rulings.rejected.size,
+    reframed: rulings.reframed.size,
+    proposals: rulings.proposals,
     busy,
   };
 }
 
 export type RecutResult =
-  | { ok: true; removed: number; rendering: number; rewritten: number; assemblyId: string }
+  | { ok: true; removed: number; rendering: number; rewritten: number; assemblyIds: string[] }
   | { ok: false; reason: 'no_film' | 'nothing_to_do' | 'busy' | 'too_few_shots' };
 
 /**
- * Re-cut a film with every ruling made on its photos: deleted shots out,
- * approved framings in. A model's box he has not ruled on changes nothing.
+ * Re-cut a place's films with every ruling made on their photos: deleted
+ * shots out, approved framings in. A model's box he has not ruled on changes
+ * nothing, and a film none of whose shots was ruled on is left as it is.
  */
 export async function recutFilm(sb: Db, scope: FilmScope): Promise<RecutResult> {
-  const film = await filmOnShow(sb, scope);
-  if (!film) return { ok: false, reason: 'no_film' };
-  const changes = await pendingFilmChanges(sb, scope);
-  if (changes.busy) return { ok: false, reason: 'busy' };
-  if (changes.deleted === 0 && changes.reframed === 0)
-    return { ok: false, reason: 'nothing_to_do' };
+  const films = await filmsOnShow(sb, scope);
+  if (films.length === 0) return { ok: false, reason: 'no_film' };
+  if (await recutOnItsWay(sb, scope)) return { ok: false, reason: 'busy' };
+  const { photos, rejected, reframed } = await rulingsOn(sb, films);
+  if (rejected.size === 0 && reframed.size === 0) return { ok: false, reason: 'nothing_to_do' };
 
-  const old = (Array.isArray(film.ordered_clips) ? film.ordered_clips : []) as Clip[];
-  const ids = [...new Set(old.map((c) => c.photo_id).filter((id): id is string => !!id))];
-  const photos = await photosOf(sb, ids);
-  const rejected = new Set(photos.filter((p) => p.status === 'rejected').map((p) => p.id));
-  const { clips, to } = cutWithout(old, rejected);
+  const cuts = films
+    .filter((film) => cutChanges(clipsOf(film), rejected, reframed))
+    .map((film) => {
+      const old = clipsOf(film);
+      return { film, old, ...cutWithout(old, rejected) };
+    });
   // The worker refuses a film of fewer than two clips.
-  if (clips.length < 2) return { ok: false, reason: 'too_few_shots' };
+  if (cuts.some((c) => c.clips.length < 2)) return { ok: false, reason: 'too_few_shots' };
 
-  const narration = (film.narration ?? null) as { segments?: Segment[] } | null;
-  let nextNarration: Json | null = film.narration;
+  const made: string[] = [];
+  let removed = 0;
   let rewrittenCount = 0;
-  if (narration?.segments && rejected.size > 0) {
-    const edits = narrationEdits(narration.segments, old, to);
-    const rewritten = new Map<number, string>();
-    // A community line lists the places under it and has to stop naming the
-    // one that is gone. A city line is a claim with its proof: it keeps its
-    // words while any of its photographs remain, and goes when none does
-    // (`lib/cities/film.ts`: no photo, no line).
-    if (scope.kind === 'community') {
-      for (const e of edits) {
-        if (e.drop) continue;
-        const text = narration.segments[e.at]?.text;
-        const line = typeof text === 'string' ? await lineWithout(text, e.without) : null;
-        if (line) rewritten.set(e.at, line);
+  for (const { film, old, clips, to } of cuts) {
+    const narration = (film.narration ?? null) as { segments?: Segment[] } | null;
+    let nextNarration: Json | null = film.narration;
+    if (narration?.segments && clips.length < old.length) {
+      const edits = narrationEdits(narration.segments, old, to);
+      const rewritten = new Map<number, string>();
+      // A community line lists the places under it and has to stop naming the
+      // one that is gone. A city line is a claim with its proof: it keeps its
+      // words while any of its photographs remain, and goes when none does
+      // (`lib/cities/film.ts`: no photo, no line).
+      if (scope.kind === 'community') {
+        for (const e of edits) {
+          if (e.drop) continue;
+          const text = narration.segments[e.at]?.text;
+          const line = typeof text === 'string' ? await lineWithout(text, e.without) : null;
+          if (line) rewritten.set(e.at, line);
+        }
       }
+      rewrittenCount += rewritten.size;
+      nextNarration = {
+        ...narration,
+        segments: narrationFor(narration.segments, to, edits, rewritten),
+      } as Json;
     }
-    rewrittenCount = rewritten.size;
-    nextNarration = {
-      ...narration,
-      segments: narrationFor(narration.segments, to, edits, rewritten),
-    } as Json;
+
+    // The cut first, held: a clip that finishes rendering looks for it.
+    const cut = {
+      run_id: film.run_id,
+      status: 'held',
+      ordered_clips: clips as unknown as Json,
+      photos_dropped: film.photos_dropped,
+      narration: nextNarration,
+      bgm: film.bgm,
+      // Nothing removed: every clip is as long as it was, so the film keeps the
+      // sound it has — no voice model, no new take (phase613, owner: 「用旧的音轨
+      // 就好」). With a shot gone the film is shorter and is voiced again.
+      audio_from: clips.length === old.length ? film.cf_stream_uid : null,
+    };
+    const { data: row, error } =
+      scope.kind === 'city'
+        ? await sb
+            .from('city_tour_assemblies')
+            .insert({ ...cut, city_id: scope.id })
+            .select('id')
+            .single()
+        : await sb
+            .from('tour_assemblies')
+            .insert({
+              ...cut,
+              community_id: scope.id,
+              narration_voice: film.narration_voice ?? null,
+              agent_film_id: film.agent_film_id ?? null,
+            })
+            .select('id')
+            .single();
+    if (error || !row) throw new Error(`queue re-cut: ${error?.message ?? 'no row'}`);
+    made.push(row.id);
+    removed += old.length - clips.length;
   }
 
-  // The cut first, held: a clip that finishes rendering looks for it.
-  const cut = {
-    run_id: film.run_id,
-    status: 'held',
-    ordered_clips: clips as unknown as Json,
-    photos_dropped: film.photos_dropped,
-    narration: nextNarration,
-    bgm: film.bgm,
-    // Nothing removed: every clip is as long as it was, so the film keeps the
-    // sound it has — no voice model, no new take (phase613, owner: 「用旧的音轨
-    // 就好」). With a shot gone the film is shorter and is voiced again.
-    audio_from: clips.length === old.length ? film.cf_stream_uid : null,
-  };
-  const { data: made, error } =
-    scope.kind === 'city'
-      ? await sb
-          .from('city_tour_assemblies')
-          .insert({ ...cut, city_id: scope.id })
-          .select('id')
-          .single()
-      : await sb
-          .from('tour_assemblies')
-          .insert({
-            ...cut,
-            community_id: scope.id,
-            narration_voice: film.narration_voice ?? null,
-          })
-          .select('id')
-          .single();
-  if (error || !made) throw new Error(`queue re-cut: ${error?.message ?? 'no row'}`);
-
   // Then the clips of the approved boxes: each is flagged, and the worker
-  // releases the held cut when the last of them is ready. With none to render
-  // it goes at once.
+  // releases the held cuts when the last of them is ready. With none to render
+  // they go at once.
   let rendering = 0;
   for (const p of photos) {
     if (rejected.has(p.id) || !appliedBox(p)) continue;
@@ -407,15 +462,9 @@ export async function recutFilm(sb: Db, scope: FilmScope): Promise<RecutResult> 
     const go = { status: 'pending', updated_at: new Date().toISOString() };
     const { error: goErr } =
       scope.kind === 'city'
-        ? await sb.from('city_tour_assemblies').update(go).eq('id', made.id)
-        : await sb.from('tour_assemblies').update(go).eq('id', made.id);
+        ? await sb.from('city_tour_assemblies').update(go).in('id', made)
+        : await sb.from('tour_assemblies').update(go).in('id', made);
     if (goErr) throw new Error(`release re-cut: ${goErr.message}`);
   }
-  return {
-    ok: true,
-    removed: old.length - clips.length,
-    rendering,
-    rewritten: rewrittenCount,
-    assemblyId: made.id,
-  };
+  return { ok: true, removed, rendering, rewritten: rewrittenCount, assemblyIds: made };
 }

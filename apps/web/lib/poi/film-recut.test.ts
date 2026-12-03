@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutWithout, narrationEdits, narrationFor } from './film-recut';
+import { cutChanges, cutWithout, narrationEdits, narrationFor } from './film-recut';
 
 // Hillshire's grocery stretch, as it shipped: one line over three shots.
 const clips = [
@@ -78,5 +78,15 @@ describe('narrationFor', () => {
     const next = narrationFor(segments, to, narrationEdits(segments, clips, to), new Map());
     expect(next).toHaveLength(2);
     expect([next[0]?.startClip, next[0]?.endClip]).toEqual([0, 1]);
+  });
+});
+
+describe('cutChanges', () => {
+  it('is a cut that shows a deleted or a re-framed photo', () => {
+    expect(cutChanges(clips, new Set(['d']), new Set())).toBe(true);
+    expect(cutChanges(clips, new Set(), new Set(['a']))).toBe(true);
+  });
+  it('is not a cut none of whose photos was ruled on', () => {
+    expect(cutChanges(clips, new Set(['x']), new Set(['y']))).toBe(false);
   });
 });
