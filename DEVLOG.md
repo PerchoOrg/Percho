@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:45 UTC — phase654.1: forty-first production OTA — the FMLS number in the head of the home's page, both live runtimes
+
+**Objective**: Owner: 「ota」, after phase654.
+**Actions**: `eas-cli update:list` first — both runtimes last took the fortieth (phase653 resume, groups `32ab4e17…` / `61a6490e…`), published by another session with phase654 held back. Published from main `357b86ba` in ws6 with the fortieth's recipe: `apps/mobile/modules/` removed, `savePhotosPermission` false, phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075` — and, new, phase646.5's four files (`app/city/[slug].tsx`, `app/community/[slug].tsx`, `components/community/AddMaterialSection.tsx`, `components/community/ReviewsSection.tsx`) to `ccab0c37`: merged after the fortieth, not approved for an OTA. Against `ccab0c37` that tree differs only in those standing hold-backs, so against the fortieth it differs only in `app/listing/[id].tsx`. Mobile tsc 0.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `05a93cb6-7d00-4fe6-abf0-f987a67b1172`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `e5720acf-f904-48f9-875d-cc41b9acd872`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631, phase639, phase644, phase646.5. ws6 reset (`git reset --hard` before anything else, per the phase633 trap) and released.
+**Learnings**: in zsh, `path=$(ws claim …)` overwrites `PATH` (`path` is tied to it) — use another variable name.
+
+---
+
 ## 2026-12-03 21:50 UTC — phase653.2: fortieth production OTA — unfinished Spotlight uploads resume, both live runtimes; 1.1.4's review notes name the new permission
 
 **Objective**: Owner, to the three things left open after phase653.1 (submit for review, OTA of the resume half, a line in the review notes): 「都做」.
