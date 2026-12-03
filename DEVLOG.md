@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 07:05 UTC — phase619.1: the thirty-first production OTA — share in the corner
+
+**Objective**: Owner, after phase619 merged: 「ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took phase611–612. Detached main `b71dceca`. Unreleased in the app since then: phase619 (share last in the corner; four files), phase616's one line in `PhotoViewer` ("An agent uploaded this photo. Only they can remove it."), another session's phase618 (`CommunityFace`, white Homes / Communities button — its entry says no OTA without his word) and, still, another session's reviews change. Held back for the publish (uncommitted, restored after): `CommunityFace.tsx` put back to `931e95e7`; `community/review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts` put back to `05d79574`. Mobile tsc 0 on that tree. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `4c7c8645-a8eb-4fb7-9b36-7cff703ff6f6`, iOS update `01a23aad-135c-7438-963a-b53db322d693`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `5989eb7a-3e66-43f3-9c89-b490aacde74d`, iOS update `01a23aad-8497-7b65-b7a7-51ba9fed819a`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: phase618's white button and the reviews change are still not in the store app; each goes out on his word.
+
 ## 2026-12-03 10:55 UTC — phase617.1: every live film's photos re-asked on the cheap model with the new prompt — and three films' strong-model boxes overwritten by mistake
 
 **Objective**: Owner, told the other films' proposals were still the old prompt's: 「重跑一下」.
