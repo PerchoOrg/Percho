@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 16:35 UTC — phase641: Palisades at Sawnee Village re-filmed with its own pool — the FMLS step on request, and why its automatic pick was wrong
+
+**Objective**: Owner, on the phase640 re-cut: 「pali这个没有社区的照片吗」, then 「做」.
+**Found**: the film's only shot of the community was its site plan (last of 22); the rest were Cumming. Its own place held 55 single-home listing photos (rejected), 7 pending townhome rows and the plan, so `listings` stood aside ("the community has photos of its own"). Palisades is not Sawnee Village's amenity centre: the builder's page lists its own pool, cabana, playground and pocket parks — Sawnee Village's approved shots are NOT its footage.
+**Actions**:
+- `listing-galleries.ts` `runListingGalleries(sb, run, { anyway })` and `pnpm tour … --listings-anyway`: the step can be asked for by hand when a community's own photos are not footage. Main `68454010`.
+- Ran it: 27 photos from 3 listings under the subdivision name "Palisades at Sawnee Village" — nearly all Cumming City Center (amphitheatre, Tin Cup, HOBNOB, Cherry Street), Lake Lanier marinas, The Collection's sign, the water towers, labelled `Community` / `Aerial View` / `Dock` by a listing agent. All 27 set `rejected` ("not the community — an agent gallery …"); none deleted.
+- FMLS files the builder's own listings under SubdivisionName **"Palisades"** (Cumming, Silva St / Summit Hill Way / Skytop Dr, The Providence Group Realty): 81 unique community photos. Looked at a contact sheet: only the pool + cabana and one townhome street are inside the community; the rest is again the town. 7 picked (6 pool/cabana angles, 1 street) and ingested with `ingest-community-photos.ts` (source note names the six listings).
+- `pnpm tour palisades-at-sawnee-village --run 20956309… --steps tag,plan,generate,explore,assemble`: 26 shots, 4 in the community, opening on the pool (3) then the street; no new Seedance (the two existing clips reused); film `ca01c8de…` ready, Stream `b171ea48…`, served by `/watch/c/palisades-at-sawnee-village`. A re-plan, so it was re-voiced (free TTS quota).
+- `explore`: `community:highway` and `community:safety` answered XML instead of JSON — the card keeps the figures it had.
+**Learnings**: (1) the step's subdivision match is the community's name; FMLS may file it shorter ("Palisades"). (2) An agent's `Community` label is often the town's highlights, not the subdivision — `ImageOf` alone is not enough for a community whose agents market the area; the photos need a look, or the pipeline needs a "same place" test. Neither fixed in code.
+**Next steps**: the new pool shots' subject boxes are proposals, not approved; his look at the film; IveyBrooke not checked for the same problem.
+
 ## 2026-12-03 15:55 UTC — phase640: IveyBrooke and Palisades at Sawnee Village re-cut with the model's subject boxes, on the owner's word
 
 **Objective**: Owner, after looking at the latest tagging and subject proposals: 「你可以重新跑前两天加的我还没有人工审核过的community 给我看list先」, then 「现在开始providence」, 「就那两部」.
