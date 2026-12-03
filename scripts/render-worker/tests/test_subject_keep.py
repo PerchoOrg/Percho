@@ -135,3 +135,49 @@ def test_parallax_is_cropped_about_the_subject_or_not_used():
     assert aim is not None and aim[0] < 0.03
     assert parallax_aim([0.2, 0.3, 0.6, 0.4], *PHOTO, *CANVAS) is None
     assert parallax_aim(None, *PHOTO, *CANVAS) is None
+
+
+# ── what the box holds decides whether it is worth a pan (phase602) ──────────
+#
+# Holding every box whole made 30% of the clips in the 52 live films pans, and
+# 13 of those 404 were signs. Owner: the words and the doorway whole; a
+# building, a pool or a playground aimed at.
+
+from generate import SWEEP_FROM, centred_aim, sweeps  # noqa: E402
+
+WIDE = [0.20, 0.3, 0.60, 0.4]      # 1.31x the frame
+JUST_OVER = [0.25, 0.3, 0.50, 0.4]  # 1.10x the frame
+
+
+def test_a_place_is_never_panned():
+    assert not sweeps(WIDE, *PHOTO, *CANVAS, "place")
+    assert keep_plan(WIDE, *PHOTO, *CANVAS, 3.0, "place") is None
+
+
+def test_lettering_is_panned_only_when_well_wider_than_the_frame():
+    assert sweeps(WIDE, *PHOTO, *CANVAS, "text")
+    assert keep_plan(WIDE, *PHOTO, *CANVAS, 3.0, "text")["sweep"]
+    assert JUST_OVER[2] / 0.4565 < SWEEP_FROM
+    assert not sweeps(JUST_OVER, *PHOTO, *CANVAS, "text")
+    assert keep_plan(JUST_OVER, *PHOTO, *CANVAS, 3.0, "text") is None
+
+
+def test_a_box_a_person_drew_is_panned_whenever_it_is_too_wide():
+    assert sweeps(JUST_OVER, *PHOTO, *CANVAS, "always")
+    assert keep_plan(JUST_OVER, *PHOTO, *CANVAS, 3.0, "always")["sweep"]
+
+
+@pytest.mark.parametrize("keep", ["place", "text", "always"])
+def test_a_box_that_fits_is_held_whatever_it_holds(keep):
+    plan = keep_plan([0.68, 0.30, 0.30, 0.40], *PHOTO, *CANVAS, 2.5, keep)
+    assert plan is not None and not plan["sweep"]
+
+
+def test_a_place_too_wide_is_framed_as_before_about_its_middle():
+    args = ("push_in", 2.5, *CANVAS, *CANVAS)
+    kw = dict(cover=True, src="x.jpg", src_w=PHOTO[0], src_h=PHOTO[1], bbox=WIDE)
+    assert kenburns_filter_v2(*args, keep="place", **kw) == kenburns_filter_v2(*args, **kw)
+    # The parallax crop sits about the box's middle, inside the photo.
+    x, _ = centred_aim([0.0, 0.3, 0.7, 0.4], *PHOTO, *CANVAS)
+    assert x == pytest.approx(0.35 - 0.4565 / 2, abs=1e-3)
+    assert centred_aim([0.0, 0.3, 0.3, 0.4], *PHOTO, *CANVAS)[0] == 0.0

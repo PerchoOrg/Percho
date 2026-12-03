@@ -2268,7 +2268,7 @@ def process_photo_clip(row: dict[str, Any]) -> None:
         photos = sb_get(
             "poi_photos",
             {
-                "select": "id,storage_path,enhanced_path,enhanced_status,enhanced_at,enhanced_meta,width_px,height_px,outpainted_path,outpaint_status,outpainted_at,subject_box",
+                "select": "id,storage_path,enhanced_path,enhanced_status,enhanced_at,enhanced_meta,width_px,height_px,outpainted_path,outpaint_status,outpainted_at,subject_box,subject_box_source,subject_box_kind",
                 "id": f"eq.{photo_id}",
                 "limit": "1",
             },
@@ -2281,6 +2281,14 @@ def process_photo_clip(row: dict[str, Any]) -> None:
         # same framing; a reframed one has been cropped and extended, and the
         # box no longer says where anything is.
         subject_box = p.get("subject_box") if read_path != p.get("outpainted_path") else None
+        # How hard it is kept (phase602, generate.py `sweeps`): a person's box
+        # is shown whole; a sign's lettering is panned across when it is too
+        # wide; a building or a playground is aimed at and never panned.
+        subject_keep = (
+            "always" if p.get("subject_box_source") == "manual"
+            else "text" if p.get("subject_box_kind") == "text"
+            else "place"
+        )
         ext = Path(read_path).suffix or ".jpg"
         # Filename MUST be the photo UUID: generate.py --shot-plan matches
         # plan entries by sort_order prefix OR filename stem against the
@@ -2337,7 +2345,7 @@ def process_photo_clip(row: dict[str, Any]) -> None:
             "is_master": False,
             "subject_label": None,
             "subject_bbox": subject_box,
-            "subject_keep": bool(subject_box),
+            "subject_keep": subject_keep if subject_box else False,
             "ai_caption": "",
             "hero_score": 0.5,
             "quality": 0.5,

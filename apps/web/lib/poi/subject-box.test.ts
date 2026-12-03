@@ -7,6 +7,8 @@ import {
   mayAskModel,
   normalizeBox,
   parseSubjectBox,
+  subjectKeep,
+  sweeps,
 } from './subject-box';
 import { renderKey } from './tour-steps/generate';
 import { SYSTEM as TAGGER_PROMPT } from './vision-tagger';
@@ -89,6 +91,41 @@ describe('the tagger asks for the box in its own call', () => {
   });
 });
 
+describe('how hard a box is kept', () => {
+  it("a person's box always, a model's by what it holds", () => {
+    expect(subjectKeep({ subject_box_source: 'manual', subject_box_kind: null })).toBe('always');
+    expect(subjectKeep({ subject_box_source: 'ai', subject_box_kind: 'text' })).toBe('text');
+    expect(subjectKeep({ subject_box_source: 'ai', subject_box_kind: 'place' })).toBe('place');
+    expect(subjectKeep({ subject_box_source: 'ai', subject_box_kind: null })).toBe('place');
+  });
+
+  // A 3:2 photo: the frame shows 45.7% of its width.
+  it('pans a wide sign, never a wide building, and not a sign only just too wide', () => {
+    expect(sweeps([0.2, 0.3, 0.6, 0.4], 'text', 1500, 1000)).toBe(true);
+    expect(sweeps([0.2, 0.3, 0.6, 0.4], 'place', 1500, 1000)).toBe(false);
+    expect(sweeps([0.25, 0.3, 0.5, 0.4], 'text', 1500, 1000)).toBe(false);
+    expect(sweeps([0.25, 0.3, 0.5, 0.4], 'always', 1500, 1000)).toBe(true);
+    expect(sweeps([0.4, 0.3, 0.2, 0.4], 'always', 1500, 1000)).toBe(false);
+  });
+
+  it('asks once more about a model box that has no kind yet', () => {
+    const answered = { footage: null, subject_box_at: '2026-12-03T02:00:00Z' };
+    expect(
+      mayAskModel({ ...answered, subject_box_source: 'ai', subject_box: [0.1, 0.1, 0.5, 0.5] }),
+    ).toBe(true);
+    expect(
+      mayAskModel({
+        ...answered,
+        subject_box_source: 'ai',
+        subject_box: [0.1, 0.1, 0.5, 0.5],
+        subject_box_kind: 'place',
+      }),
+    ).toBe(false);
+    // "No subject" is a whole answer.
+    expect(mayAskModel({ ...answered, subject_box_source: 'ai', subject_box: null })).toBe(false);
+  });
+});
+
 describe('centredFrameCuts', () => {
   // A 3:2 photo: the 1080x1576 frame shows the middle 45.7% of its width.
   it('is false for a subject inside the middle of the photo', () => {
@@ -116,5 +153,8 @@ describe('renderKey with a subject box', () => {
     const a = renderKey({ ...clip, subjectBox: [0.1, 0.2, 0.3, 0.4] });
     expect(a).not.toBe(renderKey(clip));
     expect(a).not.toBe(renderKey({ ...clip, subjectBox: [0.15, 0.2, 0.3, 0.4] }));
+    expect(a).not.toBe(
+      renderKey({ ...clip, subjectBox: [0.1, 0.2, 0.3, 0.4], subjectKeep: 'text' }),
+    );
   });
 });

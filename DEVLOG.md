@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 02:58 UTC — phase602: only words are worth a pan — a box is kept by what it holds
+
+**Objective**: Owner asked what share of clips the pan-across-a-wide-subject rule (phase600) touches. Measured, then proposed, and he took all three parts: a sign or a lettered name is shown whole and panned when it does not fit (「要」); a whole building, playground or pool is aimed at with the ordinary calm move and may lose its edges (「要」); a subject only slightly wider than the frame is not panned (「可以接受不平移」).
+**Measured** (boxes found for all 972 photos of the 52 live community films, 948 model calls, ~$0.30; nothing rendered): of 1,349 clips, 404 (30%) would have panned, 464 held, 339 had no single subject, 142 play as Seedance. Of the 404, 13 were signage; 237 were building fronts and 108 open spaces — a model boxes a building edge to edge, and a building is wider than a tall frame. 134 of the pans were too short to show their whole subject anyway. Per film from 3/23 (Fripp Island) to 16/29 (Hillbrooke).
+**Actions**:
+- `supabase/migrations/20261203060000_poi_photos_subject_box_kind.sql` — `poi_photos.subject_box_kind` (text | place; null for a person's box).
+- The tag call and the catch-up call both ask what the box holds (`SUBJECT_RULES`); `kindFromModel` reads anything unclear as a place.
+- `generate.py` `sweeps` + `SWEEP_FROM = 1.15`: `subject_keep` is now a word — `always` (a person's box: whole, panned whenever too wide), `text` (panned when more than 1.15x the frame), `place` (never panned). A box that does not fit and is not panned is not held: `keep_plan` returns None and the clip takes its ordinary framing aimed at the box's centre, and a DepthFlow clip stays DepthFlow, cropped about the box's middle (`centred_aim`). A box that fits is held as in phase600 whatever it holds — the 191 clips whose subject a centred frame was cutting keep that fix.
+- Worker and render key carry the word (`b=<box>:<keep>`); `subjectKeep` / `sweeps` mirrored in `lib/poi/subject-box.ts`. `mayAskModel` asks once more about a model box that has no kind (phase600's).
+**Verification**: pytest 204 (7 new), web vitest `lib/poi` 497, tsc 0.
+**Next steps**: db push, restart workers, ask the kind of the 637 boxed photos (~$0.20), report the new share of pans. No film re-cut.
+
 ## 2026-12-03 02:40 UTC — phase601.1: the twenty-eighth production OTA — "Subject" and "Re-cut video" in the photo viewer, both runtimes
 
 **Objective**: Owner, while phase601 was being built: 「ready了就ota」.

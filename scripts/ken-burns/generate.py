@@ -420,8 +420,41 @@ def keep_axis(lo: float, hi: float, win: float, eff: float,
     return start, travel, anchor
 
 
+# A subject this much wider than the frame is still held on its middle rather
+# than panned: a pan to recover a sliver at each edge costs more than it shows
+# (owner 2026-12-03: 「可以接受不平移」).
+SWEEP_FROM = 1.15
+
+
+def sweeps(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
+           keep: str | bool) -> bool:
+    """Is this subject panned across because it does not fit the frame? PURE.
+
+    How hard a box is kept depends on what it is (phase602). Measured on the 52
+    live community films, a box that always panned when too wide turned 30% of
+    all clips into pans, and only 13 of those 404 were signs — the rest were
+    whole buildings, playgrounds and pools, which a model boxes edge to edge
+    and which are wider than a tall frame by nature. The owner's rule:
+
+      "always"  a person drew it — shown whole, panned whenever it is too wide
+      "text"    a sign, or the name on a building or gate — panned when it is
+                more than SWEEP_FROM times the frame
+      "place"   a building, a pool, a playground — never panned
+
+    A box that is not panned and does not fit is not held at all: the clip
+    falls back to its ordinary framing, aimed at the box's centre.
+    """
+    box = subject_box(bbox)
+    if box is None or not (src_w and src_h) or keep in (False, None, "place"):
+        return False
+    x0, y0, x1, y1 = box
+    src_ar, out_ar = src_w / src_h, w / h
+    over = max((x1 - x0) / min(1.0, out_ar / src_ar), (y1 - y0) / min(1.0, src_ar / out_ar))
+    return over > (1.0 if keep in (True, "always") else SWEEP_FROM)
+
+
 def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
-              duration: float) -> dict | None:
+              duration: float, keep: str | bool = "always") -> dict | None:
     """The framing that keeps a marked subject on screen for a whole clip. PURE.
 
     Three cases, in the order they are tried:
@@ -434,9 +467,11 @@ def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
       3. It is wider than the frame. The window pans from one edge of the
          subject to the other with no zoom, at up to SUBJECT_SWEEP_PER_S; if
          the clip is too short for that it pans the middle of the subject and
-         `shown` says how much of it was seen.
+         `shown` says how much of it was seen. Only for a box `sweeps` says is
+         worth a pan.
 
-    None when there is no box, so the caller keeps its ordinary framing.
+    None when there is no box, or it does not fit and is not panned: the
+    caller keeps its ordinary framing, which aims at the box's centre.
     """
     box = subject_box(bbox)
     if box is None or not (src_w and src_h):
@@ -459,6 +494,9 @@ def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
     ay = keep_axis(y0, y1, win_y, win_y / zoom, want_y)
     if ax is not None and ay is not None:
         return {"zoom": zoom, "x": ax, "y": ay, "sweep": False, "shown": 1.0}
+
+    if not sweeps(bbox, src_w, src_h, w, h, keep):
+        return None
 
     # Wider (or taller) than the frame itself: pan across it, no zoom.
     def sweep(lo: float, hi: float, win: float) -> tuple[tuple[float, float, float], float]:
@@ -514,12 +552,24 @@ def parallax_aim(bbox: list[float] | None, src_w: int, src_h: int,
     return None
 
 
+def centred_aim(bbox: list[float] | None, src_w: int, src_h: int,
+                w: int, h: int) -> tuple[float, float]:
+    """The parallax crop for a subject too wide to hold and not worth a pan:
+    about the box's middle, inside the photo. PURE."""
+    cx, cy = subject_center(bbox)
+    src_ar, out_ar = src_w / src_h, w / h
+    win_x = min(1.0, out_ar / src_ar)
+    win_y = min(1.0, src_ar / out_ar)
+    return (max(0.0, min(1.0 - win_x, cx - win_x / 2)),
+            max(0.0, min(1.0 - win_y, cy - win_y / 2)))
+
+
 def kenburns_filter_v2(mode: str, duration: float, w: int, h: int,
                        fg_w: int, fg_h: int,
                        bbox: list[float] | None = None,
                        cover: bool = False,
                        src: str = "", src_w: int = 0, src_h: int = 0,
-                       forward: bool = True, keep: bool = False) -> str:
+                       forward: bool = True, keep: str | bool = False) -> str:
     """
     Phase 93.1 filter for LISTING videos. Blur-letterbox composition so
     landscape photos keep their FULL width (no crop) at their native
@@ -649,7 +699,7 @@ def kenburns_filter_v2(mode: str, duration: float, w: int, h: int,
         # A subject somebody marked on the photo stays on screen (phase600):
         # the window, its travel and the push are all solved around the box
         # instead of aimed at its centre. See keep_plan.
-        held = keep_plan(bbox, src_w, src_h, w, h, duration) if keep else None
+        held = keep_plan(bbox, src_w, src_h, w, h, duration, keep) if keep else None
         if held:
             crop_xy = keep_crop_xy(held, frames, forward)
             d = 1
@@ -931,7 +981,7 @@ def render_clip(src: str, dst: str, duration: float, mode: str, w: int, h: int,
                 engine: str = "kenburns",
                 depthflow_python: str | None = None,
                 forward: bool = True,
-                keep: bool = False) -> None:
+                keep: str | bool = False) -> None:
     """Render one Ken Burns clip.
 
     Phase 88: caption is now a pre-rendered transparent PNG overlay produced
@@ -947,8 +997,9 @@ def render_clip(src: str, dst: str, duration: float, mode: str, w: int, h: int,
     parallax: str | None = None
     aim: tuple[float, float] | None = None
     if engine == "depthflow" and keep and subject_box(bbox):
-        aim = parallax_aim(bbox, *ffprobe_wh(src), w, h)
-        if aim is None:
+        dims = ffprobe_wh(src)
+        aim = parallax_aim(bbox, *dims, w, h)
+        if aim is None and sweeps(bbox, *dims, w, h, keep):
             # The marked subject is wider than the frame. Parallax cannot pan
             # across a photo, and a parallax clip that loses the gate is worth
             # less than a pan that shows it.
@@ -956,6 +1007,8 @@ def render_clip(src: str, dst: str, duration: float, mode: str, w: int, h: int,
                   "instead of the planned parallax move")
             engine, use_v2 = "kenburns", True
             mode = "pan_lr" if forward else "pan_rl"
+        elif aim is None:
+            aim = centred_aim(bbox, *dims, w, h)
     if engine == "depthflow":
         if not depthflow_python:
             die("--engine depthflow requires --depthflow-python")
@@ -1487,7 +1540,7 @@ def main() -> None:
                 mode = shot["mode"]
                 clip_dur = float(shot["duration_s"])
                 bbox = shot.get("subject_bbox")
-                keep = bool(shot.get("subject_keep"))
+                keep = shot.get("subject_keep") or False
                 use_v2 = True
                 v2_cap = shot.get("caption") or ""
             else:

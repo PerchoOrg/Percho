@@ -2,7 +2,7 @@
  * `generate` and `regenerate-all` steps — enqueue photo->clip jobs in
  * `photo_clips`; the Seedance / Ken Burns workers pick them up.
  */
-import { findSubjectBoxes } from '@/lib/poi/subject-box';
+import { findSubjectBoxes, subjectKeep } from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type PlannedShot, plannedShots } from './shots';
@@ -124,6 +124,8 @@ export interface RenderInputs {
    * clip rendered before boxes existed is not stale until its photo gets one.
    */
   subjectBox?: readonly number[] | null;
+  /** How hard the box is kept (phase602): 'always' | 'text' | 'place'. */
+  subjectKeep?: string | null;
 }
 
 /**
@@ -142,7 +144,9 @@ export function renderKey(i: RenderInputs): string {
     `m=${i.move ?? '-'}`,
     `d=${i.duration_s.toFixed(2)}`,
     `p=${i.photoVersion || '-'}`,
-    ...(i.subjectBox?.length === 4 ? [`b=${i.subjectBox.map((n) => n.toFixed(3)).join(',')}`] : []),
+    ...(i.subjectBox?.length === 4
+      ? [`b=${i.subjectBox.map((n) => n.toFixed(3)).join(',')}:${i.subjectKeep ?? 'place'}`]
+      : []),
   ].join('|');
 }
 
@@ -183,7 +187,9 @@ async function plannedRenderKeys(
 
   const { data: photos } = (await sb
     .from('poi_photos')
-    .select('id, outpainted_at, outpaint_status, enhanced_at, enhanced_status, subject_box')
+    .select(
+      'id, outpainted_at, outpaint_status, enhanced_at, enhanced_status, subject_box, subject_box_source, subject_box_kind',
+    )
     .in('id', photoIds)) as {
     data: Array<{
       id: string;
@@ -192,6 +198,8 @@ async function plannedRenderKeys(
       enhanced_at: string | null;
       enhanced_status: string | null;
       subject_box: number[] | null;
+      subject_box_source: string | null;
+      subject_box_kind: string | null;
     }> | null;
   };
 
@@ -200,8 +208,10 @@ async function plannedRenderKeys(
   // one is not what the render will read.
   const version = new Map<string, string>();
   const box = new Map<string, number[]>();
+  const keep = new Map<string, string>();
   for (const p of photos ?? []) {
     if (Array.isArray(p.subject_box)) box.set(p.id, p.subject_box);
+    keep.set(p.id, subjectKeep(p));
     const stamps: string[] = [];
     if (p.outpaint_status === 'ready' && p.outpainted_at) stamps.push(p.outpainted_at);
     if (p.enhanced_status === 'approved' && p.enhanced_at) stamps.push(p.enhanced_at);
@@ -217,6 +227,7 @@ async function plannedRenderKeys(
         duration_s: s.duration_s,
         photoVersion: version.get(s.photo_id) ?? '',
         subjectBox: box.get(s.photo_id) ?? null,
+        subjectKeep: keep.get(s.photo_id) ?? null,
       }),
     );
   }
