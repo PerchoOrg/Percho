@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 09:00 UTC — phase626.1: the thirty-third production OTA — the Re-cut bar's spacing and stages, Photos follow the picked film
+
+**Objective**: Owner, told what was waiting in the app: 「ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took the thirty-second (main `edcb4d51`). Detached main `3e9a24c3`. Unreleased in the app since then: phase622 (bar margin), phase623 (re-cut stages), phase626 (a film's own photos) and another session's phase625 (search: a request with its place, six files) — its entry does not say it may go out, so it was held back for the publish (uncommitted, restored after): `app/(tabs)/search.tsx`, `components/search/EmptySearchActions.tsx`, `lib/search/empty-actions.ts`, `lib/search/search-dto.ts` and their two tests put back to `edcb4d51`. Mobile tsc 0 on that tree. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `8cb6359f-2fc7-47e9-a29a-21743c737070`, iOS update `01a23b01-4d60-749a-b75f-f01be3549852`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `573279da-6245-418e-9699-f0b07e49cbb4`, iOS update `01a23b01-a967-70c2-8563-53b37eb07df9`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: phase625's search change is still not in the store app; it goes out on his word. The next OTA's diff starts from `3e9a24c3` minus those six files.
+
 ## 2026-12-03 08:35 UTC — phase626: Photos follow the film picked on a community's page
 
 **Number**: merged as `d1f43d42` under the name phase624, which another session had taken minutes earlier (`a2ffc26e`); it is phase626 from here on.
