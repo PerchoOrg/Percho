@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 15:30 UTC — phase639: a share cut an agent is waiting for goes before the background ones; the app says "not ready yet", not "check your connection"
+
+**Objective**: Owner, minutes after the thirty-sixth OTA, with a screenshot of Towne Village: "Couldn't get the video — Check your connection and try again." 「下载有问题」.
+**What was found**: not the connection and not the new two-part cut. At 15:21 UTC the job's ten-minute fill had asked for five cuts of films re-cut that hour; six film assemblies were running on the Mac at once (load average 116), and the first of the five took 240 s where a film's body takes 5 (the next, 252 s). His own cut — carded, so made when asked — was queued behind them, oldest first. The app asks for 120 s and the route says "later" after 100; it gave up and showed the only failure message it has. The cuts behind then went through in 6–11 s each, his among them.
+**Actions**: `scripts/admin/run-share-cuts.ts` `pass` takes one waiting row at a time and looks again after each, cuts that name an agent first — so a share someone is waiting for is at most one background cut behind. The log line says `(carded)`. App `lib/share/share-video.ts`: the alert reads "The video isn't ready yet — It is still being made. Try again in a minute." (needs an OTA).
+**Not fixed**: a body encode on a Mac that busy is still minutes; the first carded share of a film whose body is not kept yet can still time out, and the next tap finds it. The render workers are not this job's to slow down.
+**Verification**: biome clean, mobile tsc 0. The order is not exercised by a test — the job has none.
+
 ## 2026-12-03 15:45 UTC — phase638: Waterside's card shows the builder's starting price; a builder poster for the Providence Group meeting
 
 **Objective**: Owner, on his way to The Providence Group, to my note that Waterside's card showed Peachtree Corners' $537K and not their $409,900: 「现在就改」; and 「给我一个一页的海报 包括对builder有什么好处 用之前的海报模版 waterside小区」, with his "Experience Your Next Home." poster attached.

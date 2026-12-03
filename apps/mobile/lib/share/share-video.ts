@@ -80,9 +80,11 @@ export async function shareVideo(
 	}
 	setLabel(null);
 	if (!uri) {
+		// Usually the file is still being made, not a lost connection: the
+		// request stands, and the next tap finds it ready (phase639).
 		Alert.alert(
-			"Couldn't get the video",
-			"Check your connection and try again.",
+			"The video isn't ready yet",
+			"It is still being made. Try again in a minute.",
 		);
 		return;
 	}
