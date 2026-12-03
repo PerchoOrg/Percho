@@ -110,6 +110,9 @@ const styles = StyleSheet.create({
 		gap: 12,
 		marginHorizontal: 16,
 		marginTop: 12,
+		// The page's green name band starts flush below; without this the
+		// bar's lower edge sits on it.
+		marginBottom: 12,
 		paddingVertical: 10,
 		paddingHorizontal: 14,
 		borderRadius: 12,
