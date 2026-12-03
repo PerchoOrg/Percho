@@ -31,6 +31,8 @@ export const dynamic = 'force-dynamic';
 const ownCard = async (agent: AgentRow) => ({
   ...agentCard(agent),
   canShareVideo: await videoShareAllowed(agent.id),
+  /** The photo review and the film re-cut are the owner's (phase611). */
+  canReviewPhotos: agent.super_admin === true,
 });
 
 export async function GET(req: Request) {

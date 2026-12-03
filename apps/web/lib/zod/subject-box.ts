@@ -30,3 +30,17 @@ export const SubjectBoxApprove = z.object({
   reason: reason.optional(),
 });
 export type SubjectBoxApprove = z.infer<typeof SubjectBoxApprove>;
+
+/** "Take this photo out" (phase611). */
+export const PhotoDelete = z.object({
+  photoId: z.string().uuid(),
+  delete: z.literal(true),
+  reason: reason.optional(),
+});
+export type PhotoDelete = z.infer<typeof PhotoDelete>;
+
+/** The film-wide re-cut (phase611): one community's film. */
+export const FilmRecut = z.object({
+  slug: z.string().trim().min(1).max(200),
+});
+export type FilmRecut = z.infer<typeof FilmRecut>;

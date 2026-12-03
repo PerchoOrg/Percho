@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 06:40 UTC — phase611: the photo review is the owner's alone; Delete in the viewer; one Re-cut per film, on its Explore page
+
+**Objective**: Owner, after the twenty-ninth OTA put the review in his hand: 「这个审核页面只有我能看 加一个delete button因为看到有些重复的 或者不清楚的 没意义的 并且recut button不是每张图片 应该是全局的 在explore页面里显示」.
+**Actions**:
+- **Who**: `mayEditBox` is `agents.super_admin` only (was: any admin, and an agent on their own uploads). The agent card carries `canReviewPhotos`; the app asks the server about a photo only for that account. Takes effect on the server at once, for the bundle already out.
+- **Delete**: `{ photoId, delete: true, reason? }` → `deletePhoto`: the photo is rejected (`editorial: <reason>`, as `reject-photos.ts` does) and a `deleted` ruling is written with the reason. In the viewer: Delete, behind a confirmation; a deleted photo shows "Deleted. It leaves the video at the next re-cut." in place of the controls.
+- **One Re-cut per film**: `lib/poi/film-recut.ts` + `GET|POST /api/mobile/agent/film-recut`. The shipped cut minus the shots whose photo is rejected; a narration line over a removed place is rewritten not to name it (one flash-lite call a line, refused if it still names the place or grew; the old words stand then), a line with no shot left is dropped, later lines move onto the new clip indexes; photos whose box is newer than their clip are rendered again. Nothing is re-planned. The cut is written at once as a `held` assembly; `release_held_recuts` in the worker turns it `pending` when the last re-framed clip is ready (an assembly skips a shot with no ready clip), handing the flag on while others render. With no clip to render it goes straight to `pending`.
+- App: `FilmRecutBar` under the film on a community's Explore page — "Photo review · 2 to remove, 3 to re-frame · Re-cut video", then "Re-cut on its way, a few minutes."; asked again each time the photo viewer closes. The viewer's per-photo Re-cut button is gone.
+- `supabase/migrations/20261203130000_photo_review_delete_and_held_recut.sql` — `deleted` among the verdicts; `held` among `tour_assemblies` statuses.
+**Decisions**: Percho's own film only; an agent's Spotlight is theirs to re-make. A city film has no Re-cut yet: its cut is its script's (every line names its photographs), and removing a photo there means the line goes — not built. `{ recut: true }` per photo stays on the server for bundles that still show that button.
+**Verification**: web tsc 0, `lib/poi` 506 (7 new: the cut, the lines to mend, the indexes); mobile tsc 0, vitest 1196; pytest 207. Not run against a live film: a real re-cut re-voices it, and that is his to start. The bar and the Delete flow are unseen on a device.
+**Next steps**: db push, restart workers, OTA on his word.
+
 ## 2026-12-03 05:50 UTC — phase608.2: the twenty-ninth production OTA (the framing proposal in the photo viewer); Hillshire re-cut without its blurred shot
 
 **Objective**: Owner, on the Hillshire sample: 「我觉得可以 现在 ota 刚才这个片子里有个模糊的删掉！」.

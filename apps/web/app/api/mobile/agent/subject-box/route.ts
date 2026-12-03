@@ -9,11 +9,16 @@
  *     → 200 { box, awaitsRecut } | 400 | 401 | 403 { error: 'not_yours' } | 502
  *   POST /api/mobile/agent/subject-box   body { photoId, approve: true, reason? }
  *     → 200 { ok } | 400 | 401 | 403 | 502
+ *   POST /api/mobile/agent/subject-box   body { photoId, delete: true, reason? }
+ *     → 200 { ok } | 400 | 401 | 403 | 502      (phase611: the photo is rejected)
  *   POST /api/mobile/agent/subject-box   body { photoId, recut: true }
  *     → 200 { requeued } | 400 | 401 | 403 | 502
  *
- * Who may draw: an admin, on any photo; an agent, on a photo they uploaded
- * (`mayEditBox`).
+ * Who may rule: the owner only (`mayEditBox`, phase611).
+ *
+ * Nothing here changes a film. The film-wide re-cut is its own route,
+ * `/api/mobile/agent/film-recut`; `{ recut: true }` below is the per-photo
+ * one phase601 shipped, kept for app bundles that still show that button.
  *
  * Saving only stores the box. The film changes when the person asks for the
  * re-cut (owner, phase601: the re-cut is triggered by hand): the photo's
@@ -33,6 +38,7 @@ import {
   approveSubjectBox,
   asSubjectBox,
   boxAwaitsRecut,
+  deletePhoto,
   latestRuling,
   mayEditBox,
   normalizeBox,
@@ -41,7 +47,12 @@ import {
   subjectKeep,
 } from '@/lib/poi/subject-box';
 import { createServiceClient } from '@/lib/supabase/server';
-import { SubjectBoxApprove, SubjectBoxRecut, SubjectBoxSave } from '@/lib/zod/subject-box';
+import {
+  PhotoDelete,
+  SubjectBoxApprove,
+  SubjectBoxRecut,
+  SubjectBoxSave,
+} from '@/lib/zod/subject-box';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -59,7 +70,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ canEdit: false, box: null, source: null, awaitsRecut: false });
   const { data } = await sb
     .from('poi_photos')
-    .select('subject_box, subject_box_source, subject_box_kind, width_px, height_px')
+    .select('subject_box, subject_box_source, subject_box_kind, width_px, height_px, status')
     .eq('id', photo.data)
     .maybeSingle();
   return NextResponse.json({
@@ -70,6 +81,7 @@ export async function GET(req: Request) {
     width: data?.width_px ?? null,
     height: data?.height_px ?? null,
     ruling: await latestRuling(sb, photo.data),
+    deleted: data?.status === 'rejected',
     awaitsRecut: await boxAwaitsRecut(sb, photo.data),
   });
 }
@@ -94,6 +106,20 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error('[mobile/agent/subject-box] recut failed', e instanceof Error ? e.message : e);
       return NextResponse.json({ error: 'recut_failed' }, { status: 502 });
+    }
+  }
+
+  const del = PhotoDelete.safeParse(body);
+  if (del.success) {
+    const sb = createServiceClient();
+    if (!(await mayEditBox(sb, auth.agent, del.data.photoId)))
+      return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+    try {
+      await deletePhoto(sb, del.data.photoId, auth.agent.id, del.data.reason);
+      return NextResponse.json({ ok: true });
+    } catch (e) {
+      console.error('[mobile/agent/subject-box] delete failed', e instanceof Error ? e.message : e);
+      return NextResponse.json({ error: 'save_failed' }, { status: 502 });
     }
   }
 

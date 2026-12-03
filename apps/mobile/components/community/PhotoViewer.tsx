@@ -15,11 +15,14 @@
  * photo now, what it would show, and the subject a model found. Under it:
  * Approve, or Redraw (`SubjectBoxEditor`, phase600), with a line for why —
  * the reasons are kept and the model's instructions are revised from them.
- * Neither changes a film; "Re-cut video" does, when they tap it (phase601).
- * Nobody else is asked about or shown any of it.
+ * Delete takes a photo out — a duplicate, an unclear one (phase611). None of
+ * them changes a film: the film's one Re-cut is on its Explore page
+ * (`FilmRecutBar`). All of this is the owner's alone
+ * (`AgentCard.canReviewPhotos`); nobody else is asked about or shown it.
  */
 import { useEffect, useState } from "react";
 import {
+	Alert,
 	FlatList,
 	Image,
 	KeyboardAvoidingView,
@@ -36,8 +39,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	approveSubjectBox,
+	deletePhoto,
 	getSubjectBox,
-	recutForSubjectBox,
 } from "../../lib/agent/api";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { photoCaption } from "../../lib/community/photos";
@@ -65,8 +68,10 @@ type Mark = {
 	keep: SubjectKeep;
 	width: number;
 	height: number;
-	/** The newest ruling: "approved" | "redrawn" | "none", or null — not looked at. */
+	/** The newest ruling: "approved" | "redrawn" | "none" | "deleted", or null — not looked at. */
 	verdict: string | null;
+	/** Taken out; it leaves the film at the next re-cut. */
+	deleted: boolean;
 	awaitsRecut: boolean;
 };
 
@@ -97,9 +102,9 @@ export function PhotoViewer({
 	const current = photos[index];
 	const caption = current ? photoCaption(current) : "";
 
-	// Whether this person may rule on the photo's subject, asked per photo and
-	// only of someone the phone already knows is an agent.
-	const isAgent = useAgentStore((s) => s.agent !== null);
+	// Whether this person may rule on the photo, asked per photo and only of
+	// the one account the server says reviews photos.
+	const isAgent = useAgentStore((s) => s.agent?.canReviewPhotos === true);
 	const [marks, setMarks] = useState<Record<string, Mark>>({});
 	const [busy, setBusy] = useState(false);
 	const [editing, setEditing] = useState(false);
@@ -123,6 +128,7 @@ export function PhotoViewer({
 						width: res.data.width ?? 0,
 						height: res.data.height ?? 0,
 						verdict: res.data.ruling?.verdict ?? null,
+						deleted: res.data.deleted ?? false,
 						awaitsRecut: res.data.awaitsRecut ?? false,
 					},
 				}));
@@ -141,7 +147,7 @@ export function PhotoViewer({
 	}, [currentId]);
 
 	const frames =
-		mark?.canEdit && mark.box
+		mark?.canEdit && mark.box && !mark.deleted
 			? proposalFrames(mark.box, mark.keep, photoW, photoH)
 			: null;
 	const proposal: Proposal | null =
@@ -164,17 +170,34 @@ export function PhotoViewer({
 		setNote("Approved.");
 	};
 
-	const recut = async () => {
+	const remove = () => {
 		if (!currentId) return;
-		setBusy(true);
-		const res = await recutForSubjectBox(currentId);
-		setBusy(false);
-		if (!res.ok) {
-			setNote("The re-cut did not start. Try again.");
-			return;
-		}
-		patch(currentId, { awaitsRecut: false });
-		setNote("The video is being cut again, a few minutes.");
+		Alert.alert(
+			"Delete this photo?",
+			"It is taken out of every video that uses it, at that video's next re-cut.",
+			[
+				{ text: "Cancel", style: "cancel" },
+				{
+					text: "Delete",
+					style: "destructive",
+					onPress: async () => {
+						setBusy(true);
+						const res = await deletePhoto(
+							currentId,
+							reason.trim() || undefined,
+						);
+						setBusy(false);
+						if (!res.ok) {
+							setNote("That did not save. Try again.");
+							return;
+						}
+						patch(currentId, { deleted: true, verdict: "deleted" });
+						setReason("");
+						setNote(null);
+					},
+				},
+			],
+		);
 	};
 
 	return (
@@ -216,7 +239,7 @@ export function PhotoViewer({
 						setReason("");
 						setNote(
 							awaitsRecut
-								? "Saved. The video has not changed yet."
+								? "Saved. Re-cut the video from its page to apply it."
 								: "Saved. This photo has no clip to re-make.",
 						);
 						setEditing(false);
@@ -242,7 +265,12 @@ export function PhotoViewer({
 					{!!current?.credit && (
 						<Text style={styles.credit}>Photo: {current.credit}</Text>
 					)}
-					{mark?.canEdit && (
+					{mark?.canEdit && mark.deleted && (
+						<Text style={[styles.caption, styles.dangerText]}>
+							Deleted. It leaves the video at the next re-cut.
+						</Text>
+					)}
+					{mark?.canEdit && !mark.deleted && (
 						<View style={styles.review}>
 							<Text style={styles.caption}>
 								{proposal
@@ -296,17 +324,17 @@ export function PhotoViewer({
 										{mark.box ? "Redraw" : "Draw"}
 									</Text>
 								</Pressable>
-								{mark.awaitsRecut && (
-									<Pressable
-										onPress={recut}
-										disabled={busy}
-										hitSlop={6}
-										accessibilityRole="button"
-										style={[styles.secondary, busy && styles.off]}
-									>
-										<Text style={styles.secondaryText}>Re-cut video</Text>
-									</Pressable>
-								)}
+								<Pressable
+									onPress={remove}
+									disabled={busy}
+									hitSlop={6}
+									accessibilityRole="button"
+									style={[styles.secondary, styles.danger, busy && styles.off]}
+								>
+									<Text style={[styles.secondaryText, styles.dangerText]}>
+										Delete
+									</Text>
+								</Pressable>
 							</View>
 						</View>
 					)}
@@ -518,5 +546,7 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		fontFamily: fonts.ui,
 	},
+	danger: { borderColor: "#FF8A80" },
+	dangerText: { color: "#FF8A80" },
 	off: { opacity: 0.4 },
 });

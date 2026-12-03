@@ -2424,6 +2424,57 @@ def newest_per_film(rows: list[dict[str, Any]], fk: str) -> list[dict[str, Any]]
     return list(newest.values())
 
 
+def _busy_clips(photo_ids: list[str]) -> list[dict[str, Any]]:
+    """The local clips of these photos that are still on their way."""
+    busy: list[dict[str, Any]] = []
+    for at in range(0, len(photo_ids), 50):
+        busy += sb_get(
+            "photo_clips",
+            {
+                "select": "id",
+                "photo_id": f"in.({','.join(photo_ids[at : at + 50])})",
+                "status": "in.(pending,processing)",
+                "engine": "in.(kenburns,depthflow,footage)",
+            },
+        )
+    return busy
+
+
+def release_held_recuts(clip_id: str, photo_id: str) -> None:
+    """A film's re-cut that was written and is waiting for its clips (phase611).
+
+    The owner's Re-cut on the Explore page writes the new cut straight away —
+    shots removed, narration mended — as a `held` assembly, and sends the
+    re-framed photos' clips here. When the last of them is ready the row turns
+    `pending` and is assembled like any other; while others are still
+    rendering they are handed the flag, as below.
+    """
+    held = sb_get(
+        "tour_assemblies",
+        {
+            "select": "id,ordered_clips",
+            "status": "eq.held",
+            "ordered_clips": "cs." + json.dumps([{"photo_id": photo_id}]),
+            "limit": "20",
+        },
+    )
+    for row in held:
+        wanted = [c.get("photo_id") for c in row.get("ordered_clips") or [] if c.get("photo_id")]
+        busy = _busy_clips(wanted)
+        if busy:
+            for at in range(0, len(busy), 50):
+                ids = ",".join(b["id"] for b in busy[at : at + 50])
+                sb_patch("photo_clips", {"id": f"in.({ids})"}, {"recut_on_ready": True})
+            print(f"[clip {clip_id}] held re-cut {row['id']}: {len(busy)} clip(s) still rendering", flush=True)
+            continue
+        sb_patch(
+            "tour_assemblies",
+            {"id": f"eq.{row['id']}", "status": "eq.held"},
+            {"status": "pending", "updated_at": _now_iso()},
+        )
+        print(f"[clip {clip_id}] held re-cut {row['id']} released", flush=True)
+
+
 def recut_films_after(clip_id: str, photo_id: str) -> None:
     flagged = sb_patch(
         "photo_clips",
@@ -2432,6 +2483,7 @@ def recut_films_after(clip_id: str, photo_id: str) -> None:
     )
     if not flagged:
         return
+    release_held_recuts(clip_id, photo_id)
     for table, fk, _owner in ASSEMBLY_TABLES:
         spotlight_cols = ",agent_film_id,narration_voice,portrait" if table == "tour_assemblies" else ""
         holding = sb_get(
@@ -2461,7 +2513,7 @@ def recut_films_after(clip_id: str, photo_id: str) -> None:
             if row.get("portrait"):
                 print(f"[clip {clip_id}] {table} {row['id']} not re-cut: it carries a paid portrait", flush=True)
                 continue
-            if sb_get(table, {"select": "id", "status": "eq.pending", **film, "limit": "1"}):
+            if sb_get(table, {"select": "id", "status": "in.(pending,held)", **film, "limit": "1"}):
                 continue  # a queued cut will pick this clip up
             # An assembly skips a shot whose clip is not ready, so a film is
             # not cut while another of its clips is still on its way. That

@@ -63,6 +63,7 @@ import { AlsoLike } from "../../components/community/AlsoLike";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
+import { FilmRecutBar } from "../../components/community/FilmRecutBar";
 import { NearbyChart } from "../../components/community/NearbyChart";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
@@ -132,6 +133,8 @@ export default function CommunityWhyScreen() {
 	const [pickedFilm, setPickedFilm] = useState<string | null>(null);
 	// The still open full screen, by its place in the page's photos (phase574).
 	const [viewing, setViewing] = useState<number | null>(null);
+	// Counts the photo viewer's closings, so the re-cut bar asks again.
+	const [reviewed, setReviewed] = useState(0);
 
 	// The listing hero's height rule (reference §3.1): clamp(340, 46vh, 460).
 	const heroH = Math.min(Math.max(340, screenH * 0.46), 460);
@@ -308,6 +311,10 @@ export default function CommunityWhyScreen() {
 					}
 				/>
 
+				{/* The owner's one Re-cut for this film (phase611); nobody else's
+				    page has it. Asked again each time the photo viewer closes. */}
+				<FilmRecutBar slug={data.slug} refreshKey={reviewed} />
+
 				<View style={styles.body}>
 					{/*
 					 * Headline under the media, where the listing page puts its own.
@@ -450,7 +457,10 @@ export default function CommunityWhyScreen() {
 				<PhotoViewer
 					photos={photos}
 					initialIndex={viewing}
-					onClose={() => setViewing(null)}
+					onClose={() => {
+						setViewing(null);
+						setReviewed((n) => n + 1);
+					}}
 				/>
 			)}
 		</View>
