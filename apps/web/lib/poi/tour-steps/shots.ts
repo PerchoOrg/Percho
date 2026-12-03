@@ -394,6 +394,17 @@ export function initialVerdict(p: {
 }
 
 /**
+ * An agent's video whose frames read the community's own name — the sign by
+ * the gate — found at ingest (phase655). It opens the film. PURE.
+ */
+export function namesCommunity(p: {
+  source?: string | null;
+  footage?: { name_at_s?: number } | null;
+}): boolean {
+  return p.source === 'agent_upload' && typeof p.footage?.name_at_s === 'number';
+}
+
+/**
  * A film never opens on houses (owner 2026-08-23: "starting with some houses,
  * which i already mentioned to avoid"). The community act plays first, so when
  * it holds no real amenity — only the one group-of-homes shot a new townhome
@@ -518,7 +529,7 @@ export async function computeFinalShots(
   const { data: photosRaw } = (await sb
     .from('poi_photos')
     .select(
-      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes',
+      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes, footage',
     )
     .in('poi_id', poiIds)
     .order('created_at', { ascending: false, nullsFirst: false })) as {
@@ -542,6 +553,7 @@ export async function computeFinalShots(
       content_hash: string | null;
       attribution: unknown;
       bytes: number | null;
+      footage: { name_at_s?: number } | null;
     }> | null;
   };
 
@@ -687,7 +699,9 @@ export async function computeFinalShots(
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: OTHER_PLACE_DROP_REASON });
         continue;
       }
-      const amenity = amenityOf(tags);
+      // An agent's video that reads the community's name is the way in, what
+      // else the tagger saw in its frame (phase655, `lib/poi/name-sign.ts`).
+      const amenity = namesCommunity(p) ? 'entrance' : amenityOf(tags);
       amenityByPhoto.set(p.id, amenity);
       photoPoi.set(p.id, p.poi_id);
       // One group per AMENITY, across the community's places. Keyed per place,
@@ -963,6 +977,7 @@ export async function computeFinalShots(
       poi_id: p.poi_id,
       poi_name: displayNameFor(p.id, p.poi_id),
       amenity: amenityByPhoto.get(p.id),
+      ...(namesCommunity(p) ? { names_community: true } : {}),
       bucket: poiBucket.get(p.poi_id) ?? 'other',
       width_px: widthPx,
       height_px: heightPx,

@@ -89,6 +89,25 @@ describe('amenityOf', () => {
   });
 });
 
+describe('a shop sign is not the entrance (phase655)', () => {
+  it("files a plaza's pylon sign as other, and keeps a real gate", () => {
+    expect(
+      amenityOf({
+        tags: ['retail', 'signage', 'dining', 'commercial'],
+        primary_category: 'signage',
+        residential_scope: 'none',
+      }),
+    ).toBe('other');
+    expect(
+      amenityOf({
+        tags: ['community', 'entrance', 'signage', 'landscaping'],
+        primary_category: 'signage',
+        residential_scope: 'none',
+      }),
+    ).toBe('entrance');
+  });
+});
+
 describe('amenityOrder', () => {
   it('walks entrance → clubhouse → pool → courts, and leaves last', () => {
     const walk = [...AMENITIES].sort((a, b) => amenityOrder(a) - amenityOrder(b));

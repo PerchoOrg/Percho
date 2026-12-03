@@ -119,7 +119,16 @@ export function amenityOf(tags: {
   residential_scope?: string | null;
 }): Amenity {
   const haystack = [(tags.tags ?? []).join(' '), tags.primary_category ?? ''].join(' ');
+  // A shop's sign is not the way in: an agent's video of the plaza beside The
+  // View at Shiloh Ridge — Raising Cane's and Shake Shack on a pylon, tagged
+  // `retail, signage, dining, commercial` — came out "Entrance" and played
+  // second (phase655). Read off the tags, not `primary_category`: Bellmoore
+  // Park's real gate is tagged `storefront`.
+  const commercial = /\b(retail|commercial|shopping|shopping-center|strip-mall)\b/i.test(
+    (tags.tags ?? []).join(' '),
+  );
   for (const [amenity, pattern] of AMENITY_RULES) {
+    if (amenity === 'entrance' && commercial) continue;
     if (pattern.test(haystack)) return amenity;
   }
   return tags.residential_scope === 'multiple_homes' ? 'streetscape' : 'other';

@@ -4,7 +4,7 @@ import type { Amenity } from '@/lib/poi/tour-orchestrator/amenity';
  * on its townhomes because a new community has no amenity to lead with.
  */
 import { describe, expect, it } from 'vitest';
-import { homesLast } from './shots';
+import { homesLast, namesCommunity } from './shots';
 
 const shot = (photo_id: string, sort_order: number) => ({ photo_id, sort_order });
 const amenity = (map: Record<string, Amenity>) => (id: string) => map[id];
@@ -27,5 +27,14 @@ describe('homesLast', () => {
   it('leaves a film that is nothing but the act alone', () => {
     const shots = [shot('homes', 0)];
     expect(homesLast(shots, amenity({ homes: 'streetscape' }))).toBe(shots);
+  });
+});
+
+describe('namesCommunity', () => {
+  it("is an agent's video whose name sign was found at ingest", () => {
+    expect(namesCommunity({ source: 'agent_upload', footage: { name_at_s: 0.5 } })).toBe(true);
+    expect(namesCommunity({ source: 'agent_upload', footage: {} })).toBe(false);
+    expect(namesCommunity({ source: 'agent_upload', footage: null })).toBe(false);
+    expect(namesCommunity({ source: 'google_places', footage: { name_at_s: 2 } })).toBe(false);
   });
 });

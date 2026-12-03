@@ -84,6 +84,11 @@ export interface PhotoMeta {
    * `tour-orchestrator/amenity.ts`.
    */
   amenity?: Amenity;
+  /**
+   * An agent's video that reads the community's name (phase655) — it leads
+   * the community act, ahead of the Curator's own opener.
+   */
+  names_community?: boolean;
   width_px: number;
   height_px: number;
   /** Vision-tagger description — feeds the Seedance scene clause. */

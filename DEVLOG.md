@@ -22,6 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 22:15 UTC — phase655: an agent's video that reads the community's name opens the film; a shop's sign is not the entrance
+
+**Objective**: Owner, on his Spotlight of The View at Shiloh Ridge (`d1ad56ca…`, run `0ceb532b…`): 「上传的照片和视频也要tag 统一规划 我刚才上传的视频有gate的社区名字 应该是第一个 如果识别到大门旁边的名字可以取下来 如果自动识别不到就可以用！」
+**Issues**:
+- A video stood in the pipeline as its middle frame. His 8.7 s gate video opens on the "SHILOH RIDGE" monument (0–2 s) and pans to a stop sign; the middle frame was the stop sign, so the tagger wrote "street intersection with a stop sign", the plan filed it as Neighborhood and it played 4th, under "Sidewalks line the quiet neighborhood roads."
+- His third video (20:55:56, the plaza beside the community — Raising Cane's, Shake Shack) arrived a minute after the Spotlight had been ingested (20:54:55) and was never in the film: the runner ingests once.
+**Actions**:
+- `apps/web/lib/poi/name-sign.ts` (+ test, 5): `nameSignFrameTimes` (a frame a second from 0.5 s, at most 12 spread evenly) and `findNameSignFrame` — one Gemini call (`GEMINI_VISION_MODEL`, flash-lite) with the frames, asking which one reads the community's own name on a sign, wall, monument or gate (street signs, stop signs, shop signs excluded). No key / failure → null.
+- `scripts/admin/ingest-agent-film.ts`: a video's still is the frame that reads the name when one does (else the middle frame, as before), and `poi_photos.footage.name_at_s` records when. A video already linked to its row is skipped by that link (its still can now change, so the hash no longer finds it). `--restill` re-picks the still of already-ingested videos in place (same row id; storage path, hash, size, `footage` updated; tags, curator notes and the enhanced copy cleared so the next tour run redoes them; the old still — our own file — left where it is).
+- `tour-steps/shots.ts` `namesCommunity` (+ test): an agent's video with `footage.name_at_s` is filed as `entrance` whatever the tagger saw, and carries `names_community` into the plan; `scheduler.ts` `orderCommunityAct` leads its group with it, ahead of the Curator's opener (+ test). The entrance group already plays first in the act.
+- `tour-orchestrator/amenity.ts` `amenityOf`: tags with `retail / commercial / shopping` never make `entrance` (+ test) — the plaza video's pylon sign was tagged `retail, signage, dining, commercial` and came out "Entrance", 2nd. Read off the tags, not `primary_category`: Bellmoore Park's real gate is tagged `storefront`.
+- Shiloh Ridge: `ingest-agent-film.ts d1ad56ca… --restill` (gate video → name at 0.5 s; the landscaping video → no name; the plaza video newly added), then `pnpm tour the-view-at-shiloh-ridge --run 0ceb532b… --agent-film d1ad56ca… --steps tag,plan,generate,explore,assemble`, then `plan,generate,explore,assemble` again after the shop-sign rule. Assembly `41299a03…` (stream `2e77ed43…`) ready, linked as the Spotlight's `assembly_id`; status still `submitted` (Publish is his).
+**Result**: the act runs gate video ("Welcome to The View at Shiloh Ridge.") → entrance drive photo → plaza video → landscaping video → street photo, then Marietta Square and the rest. Thumbnails sampled through the first 28 s and looked at: it opens on the monument.
+**Decisions**:
+- 「取下来」 read as "pick it out automatically": the sign is found by machine, and when it is not the video is used as before. The video still plays whole (phase559's rule) — here the sign is its first two seconds anyway. Not built: starting a clip at a sign found mid-video, or trimming a video to the sign alone — asked of him.
+- Photos are not re-checked: a photo is tagged on everything it shows, so a sign photo already reads as `entrance`.
+**Risks / open**: the plaza video is labelled "The View at Shiloh Ridge Amenities" — agent uploads all sit on the Spotlight's one place, so there is no nearby-place label for footage shot outside the community. A video uploaded after a Spotlight was ingested still waits for a hand re-run (`ingest-agent-film.ts <id>` then the tour steps); the runner does not watch for late uploads.
+**Verification**: web tsc 0; vitest `lib/poi/tour-orchestrator lib/poi/tour-steps lib/poi/name-sign.test.ts` 315 passed; biome clean on the new files. Detection checked live on all three videos.
+
 ## 2026-12-03 21:55 UTC — phase654.2: forty-second production OTA — main's app whole, every held-back change released, both live runtimes
 
 **Objective**: Owner: 「都上线」, after being told phase631, 639, 644 and 646.5 were still held back from the store app.

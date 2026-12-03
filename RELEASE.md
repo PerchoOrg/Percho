@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-03
+- When an agent's video shows the neighbourhood's name sign at the gate, Percho now finds it and opens their Spotlight with that video. A shop's sign nearby is no longer mistaken for the neighbourhood's entrance
 - On a home's page, the FMLS listing number and its last-updated date now sit right under the address, instead of at the very bottom of the page
 - If the app is closed while photos and videos are still going up to a Spotlight, it picks up where it left off the next time it is opened — nothing has to be added again
 - Photos and videos taken in the app are now also saved to the phone's own photo library, and a video taken in the app is made smaller before it is sent, so it goes up faster. These two arrive with the next App Store version
