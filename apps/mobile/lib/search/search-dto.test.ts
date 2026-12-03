@@ -34,6 +34,7 @@ describe("parseSearchResult", () => {
 			schools: [],
 			listings: [],
 			communities: [],
+			candidates: [],
 		});
 		expect(parseSearchResult({ listings: "x" }).listings).toEqual([]);
 	});
@@ -104,5 +105,24 @@ describe("parseSearchResult", () => {
 		expect(
 			parseSearchResult({ place: { kind: "city", name: "Roswell" } }).placeName,
 		).toBeUndefined();
+	});
+
+	it("reads the communities a request may mean, and which has a film", () => {
+		const r = parseSearchResult({
+			candidates: [
+				{
+					id: "a",
+					name: "River Walk",
+					city: "Peachtree Corners",
+					lat: 33.98,
+					lng: -84.2,
+				},
+				{ id: "b", name: "Riverwalk", slug: "riverwalk" },
+				{ name: "no id" },
+			],
+		});
+		expect(r.candidates.map((c) => c.id)).toEqual(["a", "b"]);
+		expect(r.candidates[0]?.lat).toBe(33.98);
+		expect(r.candidates[1]?.slug).toBe("riverwalk");
 	});
 });

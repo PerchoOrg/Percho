@@ -17,6 +17,21 @@
  * When the server says the words were a CITY (phase508; owner: 「有可能是
  * city？ 要确认好了」) the button reads "Request this city" and the camera
  * button is gone — a Spotlight is one community, never a whole city.
+ *
+ * Which community, and where (phase625). A request used to be the typed
+ * words alone; "rivewalk" arrived on 2026-12-02 and several communities
+ * around Atlanta carry that name. Owner, 2026-12-03: ask before sending,
+ * 「maybe show some pin on the map to be safe」, and 「request new must sign
+ * up and log in first」. So:
+ *
+ *   · the server's candidates are listed — "Which one do you mean?" — and
+ *     the search map pins each one. A row picks it; the request carries it.
+ *     A candidate that already has a film opens that film instead.
+ *   · "None of these", or no candidate at all, goes to the map: the sheet
+ *     becomes `RequestPinPanel` and the requester moves the map under a
+ *     fixed pin. The point goes with the request; it may also go without.
+ *   · every way of sending asks a signed-out user to sign in first. `/auth`
+ *     closes back onto this search, words and candidates as they were.
  */
 import { router } from "expo-router";
 import { useState } from "react";
@@ -25,25 +40,69 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import {
+	type RequestWhere,
 	requestCommunity,
 	takePhotosRoute,
 } from "../../lib/search/empty-actions";
+import type { SearchCandidate } from "../../lib/search/search-dto";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+
+/**
+ * Sends one request. A signed-out user is taken to sign in instead and
+ * nothing is sent — they tap again when they are back.
+ */
+function useSendRequest(q: string, onRequested: () => void) {
+	const session = useAuthStore((s) => s.session);
+	const [sending, setSending] = useState(false);
+	/** False (and on the way to `/auth`) when there is no account yet. */
+	const signedIn = () => {
+		if (session) return true;
+		router.push("/auth");
+		return false;
+	};
+	const send = async (where?: RequestWhere) => {
+		if (sending || !signedIn()) return;
+		setSending(true);
+		const ok = await requestCommunity(q, where);
+		setSending(false);
+		if (!ok) {
+			Alert.alert("Couldn’t send the request", "Please try again.");
+			return;
+		}
+		haptics.press();
+		onRequested();
+	};
+	return { sending, send, signedIn };
+}
 
 export function EmptySearchActions({
 	query,
 	placeKind,
 	placeName,
 	placeCommunityId,
+	candidates,
+	picked,
+	onPick,
+	onPlacePin,
+	requested,
+	onRequested,
 }: {
 	query: string;
 	placeKind?: "city" | "community";
 	/** The one community the words meant, when the server is sure. */
 	placeName?: string;
 	placeCommunityId?: string;
+	candidates: SearchCandidate[];
+	/** The candidate chosen, here or on the map. */
+	picked: string | null;
+	onPick: (id: string | null) => void;
+	/** "None of these": the sheet hands over to `RequestPinPanel`. */
+	onPlacePin: () => void;
+	requested: boolean;
+	onRequested: () => void;
 }) {
 	const isCity = placeKind === "city";
 	const q = query.trim();
@@ -52,41 +111,97 @@ export function EmptySearchActions({
 	const agent = useAgentStore((s) => s.agent);
 	const isAgent = !!session && agentFor === session.user.id && !!agent;
 
-	const [requested, setRequested] = useState<string | null>(null);
-	const [sending, setSending] = useState(false);
-	const done = requested === q.toLowerCase();
+	const { sending, send, signedIn } = useSendRequest(q, onRequested);
+	const choice = candidates.find((c) => c.id === picked && !c.slug);
+	const asks = !isCity && !requested && candidates.length > 0;
+	// The camera button knows the community once the requester has said it.
+	const shootName = placeName ?? choice?.name;
+	const shootCommunityId = placeCommunityId ?? choice?.id;
 
-	const request = async () => {
-		if (done || sending) return;
-		setSending(true);
-		const ok = await requestCommunity(q);
-		setSending(false);
-		if (!ok) {
-			Alert.alert("Couldn’t send the request", "Please try again.");
-			return;
-		}
-		haptics.press();
-		setRequested(q.toLowerCase());
+	const request = () => {
+		if (requested) return;
+		if (isCity) void send();
+		else if (choice) void send({ communityId: choice.id });
+		else if (signedIn()) onPlacePin();
 	};
 
 	return (
 		<View style={styles.box}>
+			{asks && (
+				<View style={styles.asks}>
+					<Text style={styles.asksTitle}>Which one do you mean?</Text>
+					{candidates.map((c) => {
+						const on = c.id === choice?.id;
+						return (
+							<Pressable
+								key={c.id}
+								style={[styles.cand, on && styles.candOn]}
+								onPress={() =>
+									c.slug
+										? router.push(`/community/${c.slug}`)
+										: onPick(on ? null : c.id)
+								}
+								accessibilityRole="button"
+								accessibilityState={{ selected: on }}
+							>
+								<View style={styles.candText}>
+									<Text style={styles.candName} numberOfLines={1}>
+										{c.name}
+									</Text>
+									<Text style={styles.candSub} numberOfLines={1}>
+										{[c.city, c.slug ? "Watch its film" : null]
+											.filter(Boolean)
+											.join(" · ") || "Community"}
+									</Text>
+								</View>
+								<Text style={[styles.candMark, on && styles.candMarkOn]}>
+									{c.slug ? "›" : on ? "✓" : ""}
+								</Text>
+							</Pressable>
+						);
+					})}
+					<Pressable
+						style={styles.cand}
+						onPress={() => {
+							if (signedIn()) onPlacePin();
+						}}
+						accessibilityRole="button"
+					>
+						<View style={styles.candText}>
+							<Text style={styles.candName}>None of these</Text>
+							<Text style={styles.candSub}>Show us where it is on the map</Text>
+						</View>
+						<Text style={styles.candMark}>›</Text>
+					</Pressable>
+				</View>
+			)}
 			<Pressable
-				style={[styles.btn, styles.primary, done && styles.doneBtn]}
+				style={[
+					styles.btn,
+					styles.primary,
+					(requested || (asks && !choice)) && styles.doneBtn,
+				]}
 				onPress={request}
-				disabled={done || sending}
+				disabled={requested || sending || (asks && !choice)}
 				accessibilityRole="button"
 			>
 				<Text
-					style={[styles.label, styles.primaryLabel, done && styles.doneLabel]}
+					style={[
+						styles.label,
+						styles.primaryLabel,
+						(requested || (asks && !choice)) && styles.doneLabel,
+					]}
+					numberOfLines={1}
 				>
-					{done
+					{requested
 						? "Requested ✓"
 						: sending
 							? "Sending…"
 							: isCity
 								? "Request this city"
-								: "Request this community"}
+								: choice
+									? `Request ${choice.name}`
+									: "Request this community"}
 				</Text>
 			</Pressable>
 			{isCity ? null : (
@@ -98,8 +213,8 @@ export function EmptySearchActions({
 								signedIn: !!session,
 								agent: isAgent,
 								q,
-								communityId: placeCommunityId,
-								name: placeName,
+								communityId: shootCommunityId,
+								name: shootName,
 							}),
 						)
 					}
@@ -110,7 +225,7 @@ export function EmptySearchActions({
 						<Text
 							style={[styles.label, styles.secondaryLabel, styles.shootLabel]}
 						>
-							{`Take photos or videos of ${placeName ?? "this community"}`}
+							{`Take photos or videos of ${shootName ?? "this community"}`}
 						</Text>
 					</View>
 					<Text style={styles.shootSub}>
@@ -120,6 +235,61 @@ export function EmptySearchActions({
 					</Text>
 				</Pressable>
 			)}
+		</View>
+	);
+}
+
+/**
+ * The sheet while the requester shows where the community is (phase625).
+ * The map above carries a fixed pin at its centre; `pinAt` reads the point
+ * under it at the moment of sending.
+ */
+export function RequestPinPanel({
+	query,
+	pinAt,
+	onRequested,
+	onBack,
+}: {
+	query: string;
+	pinAt: () => Promise<{ lat: number; lng: number } | null>;
+	onRequested: () => void;
+	onBack: () => void;
+}) {
+	const q = query.trim();
+	const { sending, send } = useSendRequest(q, onRequested);
+	const sendPin = async () => {
+		const pin = await pinAt();
+		await send(pin ? { pin } : undefined);
+	};
+	return (
+		<View style={styles.box}>
+			<Text style={styles.asksTitle}>{`Where is "${q}"?`}</Text>
+			<Text style={styles.pinSub}>
+				Move the map until the pin sits on it. Close is good enough.
+			</Text>
+			<Pressable
+				style={[styles.btn, styles.primary]}
+				onPress={sendPin}
+				disabled={sending}
+				accessibilityRole="button"
+			>
+				<Text style={[styles.label, styles.primaryLabel]}>
+					{sending ? "Sending…" : "Send request"}
+				</Text>
+			</Pressable>
+			<View style={styles.pinLinks}>
+				<Pressable onPress={onBack} hitSlop={10} accessibilityRole="button">
+					<Text style={styles.pinLink}>Back</Text>
+				</Pressable>
+				<Pressable
+					onPress={() => void send()}
+					disabled={sending}
+					hitSlop={10}
+					accessibilityRole="button"
+				>
+					<Text style={styles.pinLink}>Send without a location</Text>
+				</Pressable>
+			</View>
 		</View>
 	);
 }
@@ -142,6 +312,36 @@ function CameraGlyph() {
 
 const styles = StyleSheet.create({
 	box: { gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
+	asks: { gap: 8 },
+	asksTitle: { ...textStyles.body, fontWeight: "700", color: colors.ink },
+	cand: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		borderWidth: 1,
+		borderColor: colors.border,
+		borderRadius: radii.tile,
+		paddingVertical: 10,
+		paddingHorizontal: 14,
+	},
+	candOn: { borderColor: colors.cta, borderWidth: 2, paddingHorizontal: 13 },
+	candText: { flex: 1 },
+	candName: { ...textStyles.body, fontWeight: "600", color: colors.ink },
+	candSub: { ...textStyles.caption, color: colors.ink2, marginTop: 1 },
+	candMark: {
+		...textStyles.body,
+		width: 16,
+		textAlign: "center",
+		color: colors.ink2,
+	},
+	candMarkOn: { color: colors.cta, fontWeight: "700" },
+	pinSub: { ...textStyles.caption, color: colors.ink2 },
+	pinLinks: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		paddingTop: 2,
+	},
+	pinLink: { ...textStyles.caption, color: colors.cta, fontWeight: "600" },
 	btn: {
 		borderRadius: radii.pill,
 		paddingVertical: 12,

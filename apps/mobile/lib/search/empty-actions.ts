@@ -54,8 +54,19 @@ export function takePhotosRoute(s: {
 	};
 }
 
+/**
+ * What the requester said about the place (phase625): the candidate they
+ * picked, or the point they put the pin on when it was none of them.
+ */
+export type RequestWhere =
+	| { communityId: string }
+	| { pin: { lat: number; lng: number } };
+
 /** True once the server has the request (a repeat is accepted too). */
-export async function requestCommunity(q: string): Promise<boolean> {
+export async function requestCommunity(
+	q: string,
+	where?: RequestWhere,
+): Promise<boolean> {
 	try {
 		const headers: Record<string, string> = {
 			"Content-Type": "application/json",
@@ -68,7 +79,7 @@ export async function requestCommunity(q: string): Promise<boolean> {
 		const res = await fetch(communityRequestUrl(), {
 			method: "POST",
 			headers,
-			body: JSON.stringify({ installId: await installId(), q }),
+			body: JSON.stringify({ installId: await installId(), q, ...where }),
 		});
 		return res.ok;
 	} catch {

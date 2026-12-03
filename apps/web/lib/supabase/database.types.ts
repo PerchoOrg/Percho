@@ -1333,6 +1333,9 @@ export type Database = {
           created_at: string
           id: number
           install_id: string
+          lat: number | null
+          lng: number | null
+          pin_near: string | null
           place_kind: string | null
           place_name: string | null
           q: string
@@ -1343,6 +1346,9 @@ export type Database = {
           created_at?: string
           id?: never
           install_id: string
+          lat?: number | null
+          lng?: number | null
+          pin_near?: string | null
           place_kind?: string | null
           place_name?: string | null
           q: string
@@ -1353,6 +1359,9 @@ export type Database = {
           created_at?: string
           id?: never
           install_id?: string
+          lat?: number | null
+          lng?: number | null
+          pin_near?: string | null
           place_kind?: string | null
           place_name?: string | null
           q?: string
@@ -4328,6 +4337,16 @@ export type Database = {
           overlap: number
           slug: string
           state: string
+        }[]
+      }
+      community_name_candidates: {
+        Args: { p_limit?: number; p_q: string }
+        Returns: {
+          city: string
+          id: string
+          lat: number
+          lng: number
+          name: string
         }[]
       }
       disablelongtransactions: { Args: never; Returns: string }

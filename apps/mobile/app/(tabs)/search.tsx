@@ -104,6 +104,14 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * come out at street zoom, in their neutral colour. The lenses themselves stay
  * in `@percho/shared/lenses` — the county page, saved areas and area compare
  * still use them.
+ *
+ * ── A request says which community (phase625) ───────────────────────────────
+ * Under an empty search the server's candidates — communities whose name is
+ * close to the words — are pinned on the map and listed in the sheet
+ * (`EmptySearchActions`). "None of these" turns the sheet into a short panel
+ * and puts a fixed pin at the map's centre: the buyer moves the map under it
+ * and the point goes with the request. The pin is an overlay, not a marker —
+ * no tap is involved, and this map's taps are not to be relied on.
  */
 import type { Area } from "@percho/shared/lenses";
 import { router, useLocalSearchParams } from "expo-router";
@@ -129,7 +137,10 @@ import MapView, {
 } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import { EmptySearchActions } from "../../components/search/EmptySearchActions";
+import {
+	EmptySearchActions,
+	RequestPinPanel,
+} from "../../components/search/EmptySearchActions";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
@@ -309,8 +320,16 @@ export default function SearchTab() {
 	const closeSearch = () => {
 		setQuery("");
 		setExpanded(false);
+		setPinning(false);
 		Keyboard.dismiss();
 	};
+	// ── Requesting a community (phase625) ─────────────────────────────────────
+	/** The candidate chosen for the request, from its row or its pin. */
+	const [pick, setPick] = useState<string | null>(null);
+	/** "None of these": the map carries the centre pin, the sheet its panel. */
+	const [pinning, setPinning] = useState(false);
+	/** The words last requested, so their button reads "Requested ✓". */
+	const [requested, setRequested] = useState<string | null>(null);
 	// The search endpoint answers TYPED questions only — browsing is the
 	// viewport feed (`useMapContent` below), not a hidden query.
 	const search = useSearch(searching ? query : "");
@@ -849,9 +868,16 @@ export default function SearchTab() {
 	// still lands somewhere.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: fit once per result set, not on every city-list re-sort
 	useEffect(() => {
+		setPick(null);
+		setPinning(false);
 		if (!hits || !searching) return;
 		setExpanded(true);
 		const coords = [
+			...(showRequestActions(hits) ? hits.candidates : []).flatMap((c) =>
+				c.lat !== undefined && c.lng !== undefined
+					? [{ latitude: c.lat, longitude: c.lng }]
+					: [],
+			),
 			...hits.schools.map((x) => ({ latitude: x.lat, longitude: x.lng })),
 			...hits.cities.flatMap((c) =>
 				c.lat !== undefined && c.lng !== undefined
@@ -890,7 +916,47 @@ export default function SearchTab() {
 		});
 	}, [hits]);
 
-	const sheetH = expanded ? Math.min(height * 0.55, 480) : 110;
+	/** The communities a request may mean — pinned, and listed in the sheet. */
+	const candidates =
+		searching && hits && showRequestActions(hits) ? hits.candidates : [];
+	const pinMode = pinning && searching && !!hits && showRequestActions(hits);
+	const pickCandidate = (id: string | null) => {
+		setPick(id);
+		const c = candidates.find((x) => x.id === id);
+		if (c?.lat === undefined || c.lng === undefined) return;
+		mapRef.current?.animateToRegion(
+			{
+				latitude: c.lat,
+				longitude: c.lng,
+				latitudeDelta: 0.06,
+				longitudeDelta: 0.05,
+			},
+			500,
+		);
+	};
+	/** The point under the centre pin: the camera's, the last settled region's
+	 *  if the camera cannot be read. */
+	const pinAt = async () => {
+		const center = await mapRef.current
+			?.getCamera()
+			.then((cam) => cam.center)
+			.catch(() => undefined);
+		return {
+			lat: center?.latitude ?? region.latitude,
+			lng: center?.longitude ?? region.longitude,
+		};
+	};
+	const markRequested = () => {
+		setRequested(query.trim().toLowerCase());
+		setPinning(false);
+		setExpanded(true);
+	};
+
+	const sheetH = pinMode
+		? PIN_SHEET_H + insets.bottom
+		: expanded
+			? Math.min(height * 0.55, 480)
+			: 110;
 	const hitCount = hits
 		? hits.cities.length +
 			hits.schools.length +
@@ -1043,6 +1109,19 @@ export default function SearchTab() {
 								<Text style={styles.cityLabel}>{u.name}</Text>
 							</Marker>
 						))}
+						{candidates.map((c) =>
+							c.lat !== undefined && c.lng !== undefined ? (
+								<CandidatePin
+									key={`cand-${c.id}`}
+									coordinate={{ latitude: c.lat, longitude: c.lng }}
+									name={c.name}
+									picked={c.id === pick}
+									onPress={() => {
+										if (!c.slug) pickCandidate(c.id);
+									}}
+								/>
+							) : null,
+						)}
 						{/* THE TAP SURFACE — one invisible, finger-sized square per
 					    community, drawn nowhere and pressable everywhere.
 					    Empirically this app has exactly one tap delivery that
@@ -1178,6 +1257,14 @@ export default function SearchTab() {
 							: null}
 					</MapView>
 				</GestureDetector>
+
+				{/* The request's pin: fixed at the map's centre, the map moves
+				    under it. Takes no touch. */}
+				{pinMode && (
+					<View style={styles.centerPinWrap} pointerEvents="none">
+						<View style={styles.centerPin} />
+					</View>
+				)}
 
 				{/* Search pill (floats above map, §4.1 #1) */}
 				<View style={[styles.searchPill, { top: insets.top + 8 }]}>
@@ -1326,7 +1413,15 @@ export default function SearchTab() {
 							<Text style={styles.sheetCloseGlyph}>✕</Text>
 						</Pressable>
 					</View>
-					{expanded && (
+					{pinMode && (
+						<RequestPinPanel
+							query={query}
+							pinAt={pinAt}
+							onRequested={markRequested}
+							onBack={() => setPinning(false)}
+						/>
+					)}
+					{expanded && !pinMode && (
 						<ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
 							{search.error && (
 								<View style={styles.stateBox}>
@@ -1477,6 +1572,15 @@ export default function SearchTab() {
 									placeKind={hits.placeKind}
 									placeName={hits.placeName}
 									placeCommunityId={hits.placeCommunityId}
+									candidates={hits.candidates}
+									picked={pick}
+									onPick={pickCandidate}
+									onPlacePin={() => {
+										Keyboard.dismiss();
+										setPinning(true);
+									}}
+									requested={requested === query.trim().toLowerCase()}
+									onRequested={markRequested}
 								/>
 							)}
 
@@ -1754,8 +1858,68 @@ function PlacePin({ coordinate, name }: { coordinate: LatLng; name: string }) {
 	);
 }
 
+/** The sheet while the request's pin is being placed: head, panel, no list. */
+const PIN_SHEET_H = 250;
+
+/**
+ * A community the request may mean (phase625): `PlacePin`'s dot and name,
+ * green and larger once chosen. Its row in the sheet is the sure way to
+ * choose it — a tap here is a second one, when the map delivers it.
+ */
+function CandidatePin({
+	coordinate,
+	name,
+	picked,
+	onPress,
+}: {
+	coordinate: LatLng;
+	name: string;
+	picked: boolean;
+	onPress: () => void;
+}) {
+	return (
+		<Marker
+			coordinate={coordinate}
+			anchor={PLACE_ANCHOR}
+			zIndex={picked ? 5 : 4}
+			onPress={onPress}
+		>
+			<View style={styles.markWrap} accessibilityLabel={name}>
+				<View style={[styles.placePinDot, picked && styles.candidateDotOn]} />
+				<View style={styles.placePinLabelBox}>
+					<Text style={styles.communityName} numberOfLines={3}>
+						{name}
+					</Text>
+				</View>
+			</View>
+		</Marker>
+	);
+}
+
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	candidateDotOn: { backgroundColor: colors.cta },
+	centerPinWrap: {
+		position: "absolute",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	centerPin: {
+		width: 22,
+		height: 22,
+		borderRadius: 11,
+		backgroundColor: colors.cta,
+		borderWidth: 3,
+		borderColor: colors.surface,
+		shadowColor: "#000",
+		shadowOpacity: 0.35,
+		shadowRadius: 3,
+		shadowOffset: { width: 0, height: 1 },
+	},
 	// ── School pins ───────────────────────────────────────────────────────────
 	// A dot and its name. The dot is small on purpose — it sits UNDER the photo
 	// pins in importance and there can be dozens — and the name carries the
