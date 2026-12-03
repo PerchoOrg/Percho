@@ -7,6 +7,9 @@
  * Percho's own video of it, with the sender's name if they like (phase516).
  * Agents land there too: from here the place is fixed, and an agent's
  * Spotlight starts from its own screen. Signed out → sign in first.
+ *
+ * Heading "Add more community photos" / "Add more city photos" (owner,
+ * phase646.1: 「title变成 Add more community/city photos」).
  */
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -40,7 +43,7 @@ export function AddMaterialSection({
 
 	return (
 		<View style={styles.block}>
-			<Text style={styles.head}>Your photos and videos</Text>
+			<Text style={styles.head}>{`Add more ${kind} photos`}</Text>
 			<Pressable
 				onPress={open}
 				onPressIn={() => haptics.press()}

@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:22 UTC — phase646.1: the Explore block's heading is "Add more community photos" / "Add more city photos"
+
+**Objective**: Owner, on `/demos/explore-add-photos-v1`: 「可以做 title变成 Add more community/city photos」.
+**Actions**: `components/community/AddMaterialSection.tsx` heading `Add more ${kind} photos` (was "Your photos and videos"); button, line under it and `/contribute` unchanged. Demo page updated to match.
+**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent — awaits his word.
+
 ## 2026-12-03 20:40 UTC — phase648.3: centre mark — three sizes and strengths for the owner (demo only)
 
 **Objective**: Owner on the 26% proposal: 「中间这个再大一点？ 再深一点？」. Samples only — nothing in `share-cut.ts` (see phase648.2).
