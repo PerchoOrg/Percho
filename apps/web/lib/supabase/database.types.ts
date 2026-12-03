@@ -3635,6 +3635,50 @@ export type Database = {
         }
         Relationships: []
       }
+      share_cuts: {
+        Row: {
+          agent_id: string
+          card: string
+          error: string | null
+          film_uid: string
+          id: string
+          ready_at: string | null
+          requested_at: string
+          status: string
+          url: string | null
+        }
+        Insert: {
+          agent_id: string
+          card: string
+          error?: string | null
+          film_uid: string
+          id?: string
+          ready_at?: string | null
+          requested_at?: string
+          status?: string
+          url?: string | null
+        }
+        Update: {
+          agent_id?: string
+          card?: string
+          error?: string | null
+          film_uid?: string
+          id?: string
+          ready_at?: string | null
+          requested_at?: string
+          status?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "share_cuts_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spatial_ref_sys: {
         Row: {
           auth_name: string | null

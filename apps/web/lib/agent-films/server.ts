@@ -22,6 +22,7 @@ import {
   createServiceClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
+import { type CutRow, cutAnswer, cutCard } from '@/lib/share/share-cut';
 import { NextResponse } from 'next/server';
 import {
   type FilmLine,
@@ -552,6 +553,47 @@ export async function sharedFilmUid(
     if (cut?.cf_stream_uid) return cut.cf_stream_uid;
   }
   return (await fetchVerticalVideos(db)).byCommunity.get(community.id) ?? null;
+}
+
+/**
+ * The share cut of a film for this agent (phase598) — the file with Percho's
+ * mark and the closing card. Asks for one when there is none, or when the
+ * agent's card has changed since it was drawn. Null when there is nothing to
+ * wait for (the cut failed, the render Mac is silent, the table is not there
+ * yet): the caller then hands over the film as it is.
+ */
+export async function shareCut(
+  agent: AgentRow,
+  filmUid: string,
+): Promise<{ url: string | null; percent: number } | null> {
+  const db = createUncachedServiceClient();
+  const card = cutCard(agent);
+  const { data: row } = await db
+    .from('share_cuts')
+    .select('status,url,card,requested_at')
+    .eq('film_uid', filmUid)
+    .eq('agent_id', agent.id)
+    .maybeSingle();
+  if (!row || row.card !== card) {
+    const { error } = await db.from('share_cuts').upsert(
+      {
+        film_uid: filmUid,
+        agent_id: agent.id,
+        status: 'requested',
+        card,
+        url: null,
+        error: null,
+        requested_at: new Date().toISOString(),
+        ready_at: null,
+      },
+      { onConflict: 'film_uid,agent_id' },
+    );
+    return error ? null : { url: null, percent: 1 };
+  }
+  const answer = cutAnswer(row as CutRow, new Date());
+  if (answer.kind === 'ready') return { url: answer.url, percent: 100 };
+  if (answer.kind === 'wait') return { url: null, percent: answer.percent };
+  return null;
 }
 
 async function ownerCard(agentId: string) {
