@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:25 UTC — phase648.2: the centre mark taken back out — the owner had not approved it
+
+**Objective**: Owner, on being told phase648 was live: 「先别急着做 还没有approve」. I had read 「倾向大的 但是不要过于影响画面」 as a go-ahead; it was a leaning.
+**Actions**: `share-cut.ts` and its test back to what they were before phase648 — corner mark only, `CUT_VERSION` 7, `BODY_VERSION` 1. The design is the old one exactly, so the old numbers are right: the `-b1-` bodies still in `~/Library/Caches/percho-share-cuts/` are used again, and the cuts already remade with the centre mark are asked for again by the job's fill (closing page only, seconds each). RELEASE.md's line removed. The demo page stays, relabelled as a proposal.
+**Learnings**: a mark on every shared file is his to approve from the sample, in so many words, before any cut is remade.
+**Next steps**: his ruling on `/demos/share-watermark-v1` (centre mark at 26%). On approval: re-apply 654a968a's `markHtml`, versions to 10 / 4 (9 / 3 and 8 / 2 are used). The `-b2-` / `-b3-` bodies are orphans; they can go.
+
 ## 2026-12-03 20:10 UTC — phase648.1: the centre mark at 26% — 18% vanished on busy frames
 
 **Objective**: check phase648 on the cuts the job actually made, not on my own overlay.
