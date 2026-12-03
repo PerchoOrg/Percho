@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 07:20 UTC — phase619.2: the thirty-second production OTA — everything on main: the white Homes / Communities button, the reviews copy
+
+**Objective**: Owner, told the thirty-first OTA held back two other sessions' changes: 「都ota」.
+**Actions**: detached main `edcb4d51`, nothing reverted — the store app now runs main's app code whole. New to it: phase618 (`CommunityFace`, the Homes / Communities button white like Explore) and phase603's app copy, held since the twenty-ninth (`community/review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts`): a saved review reads "Thanks — your review is up", no "waiting to be read" — what the server has done since phase603. Mobile tsc 0, vitest 1197. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `d04826bf-034a-4f5a-b369-6cd79398483c`, iOS update `01a23ab1-4721-74bc-9fdb-84e889c167fc`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `2ca09f2d-1c4d-417d-919c-f43e92cb905b`, iOS update `01a23ab1-864f-7366-b586-94d02ce9e5d0`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: nothing in `apps/mobile` on main is unreleased; the next OTA starts from `edcb4d51`.
+
 ## 2026-12-03 06:56 UTC — phase620: the Music page counts films, not re-cuts
 
 **Objective**: Owner: 「Just Keep Walking 这个音乐重复了20次 还有别的重复很多次 但是有一些从来没用的音乐 你怎么解决？」, then 「做1 已经审过了」.
