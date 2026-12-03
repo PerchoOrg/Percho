@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 05:50 UTC — phase608.2: the twenty-ninth production OTA (the framing proposal in the photo viewer); Hillshire re-cut without its blurred shot
+
+**Objective**: Owner, on the Hillshire sample: 「我觉得可以 现在 ota 刚才这个片子里有个模糊的删掉！」.
+**OTA**: `eas-cli update:list` first — both runtimes last took phase600–601. Main also held another session's unreleased reviews change (four files, phase603's admin work), so this was published from a detached `e3ce98d0` with those four paths put back to `05d79574` (uncommitted, restored after): what went out is phase606 + phase608's app half only — the proposal drawn on the large photo, Approve / Redraw / Re-cut video, the "Why?" line. Mobile tsc 0 on that tree.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `fc97bfb6-f251-494f-b230-dc220dcfbf48`, iOS update `01a23a22-cff1-795d-a8dc-c080130ba9ad`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `2be55547-48f7-4b8d-b0d6-90aca6ad8653`, iOS update `01a23a23-4df3-762b-9ea0-0c12d6532900`.
+Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Hillshire Commons**:
+- Photo `00e7dbb8…` (Greens Corners Shopping Center, a blurred phone photo through a car window) rejected: `editorial: …`, global as `poi_photos.status` is.
+- The shipped cut (`4f527dcb…`, 28 clips) copied without that shot — 27 clips. The line that named it, "Publix, Wilkes Meat Market, and Greens Corners Shopping Center supply daily groceries.", is now "Publix and Wilkes Meat Market supply daily groceries."; later segments' clip indexes moved down one. Nothing re-planned.
+- The 20 local clips of its boxed photos rendered again around their boxes (worker log: three slow place pans showing 63–78% of their subject, two name pans showing 100%, one DepthFlow shot turned into a pan), with the worker's own re-cut switched off for this run so the new cut, not a copy of the old one, was assembled.
+- Assembly `8bcf5482…` ready, Stream `6d63737bc2127765e72891eac0e56a38`. Narration: "8/8 line(s) in voice Sadaltager on gemini-3.1-flash-tts-preview, one request" — a new take in the same voice, and its lines are now in the store. Frames pulled from Stream at ten points: The UPS Store's whole name is on screen, Publix runs into Wilkes Meat Market with no Greens Corners between.
+**Issues**: These clips are shared: Sawnee Mountain Preserve, Matt Community Park and the others now carry the new framing for any other film that is re-assembled. The wrong-place shots ("Hillshire Entrance" is the Sawnee Mountain Preserve sign, "Hillshire Clubhouse" a row of shops) are still in the film.
+**Next steps**: his rulings in the app; the strong model over the other films and their re-cuts on his word.
+
 ## 2026-12-03 05:25 UTC — phase608.1: applied; Hillshire as the sample — and a commit that swept up another session's files
 
 **Actions**: main `af4c5d82`; "Applying migration 20261203120000_poi_photos_subject_box_model.sql... Finished"; queues empty, nine render workers restarted (20:01:59 PST). Hillshire Commons: the strong model over its 28 photos (19 boxed, 9 no subject; ~$0.30) and the 18 boxed clips that do not play as Seedance rendered locally with their real moves and durations beside the shipped clips — `apps/web/public/demos/subject-box-hillshire/` (video in storage). The UPS Store, which filled the card with "The U", is panned across its whole name; Wilkes Meat Market likewise; the playground and Matt Community Park are slow pans that reach 73% and 78% of their subject in 3.5 s.
