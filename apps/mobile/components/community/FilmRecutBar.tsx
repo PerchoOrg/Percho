@@ -12,6 +12,9 @@
  * failed — asked of the server every few seconds while it is on its way. A
  * failed one can be sent again. On a community's page and a city's.
  *
+ * With no change waiting the bar is still his way in (phase633): it says how
+ * many photos are left to rule on and its button opens them.
+ *
  * Drawn only for the account the server says reviews photos
  * (`AgentCard.canReviewPhotos`); it asks the server nothing for anyone else.
  */
@@ -30,18 +33,22 @@ import {
 	stageLine,
 } from "../../lib/community/film-recut";
 import { useAgentStore } from "../../state/agent";
-import { explore, fonts } from "../../theme/tokens";
+import { explore } from "../../theme/tokens";
+import { textStyles } from "../../theme/typography";
 
 export function FilmRecutBar({
 	kind = "community",
 	slug,
 	/** Changes when the page should ask again — the photo viewer closing. */
 	refreshKey,
+	onReview,
 }: {
 	/** A community's film (the default) or a city's (phase612). */
 	kind?: FilmKind;
 	slug: string;
 	refreshKey: number;
+	/** Opens the page's photos; absent when the page has none. */
+	onReview?: () => void;
 }) {
 	const reviews = useAgentStore((s) => s.agent?.canReviewPhotos === true);
 	const [changes, setChanges] = useState<FilmChanges | null>(null);
@@ -109,28 +116,36 @@ export function FilmRecutBar({
 	return (
 		<View style={styles.bar}>
 			<View style={styles.text}>
-				<Text style={styles.title}>
-					{busy || stage === "done" || stage === "failed"
-						? "Re-cut"
-						: "Photo review"}
-				</Text>
+				<Text style={styles.title}>Human review</Text>
 				<Text style={styles.line}>
 					{failed ?? stageLine(stage) ?? changesLine(changes)}
 				</Text>
 			</View>
-			{!busy && (waiting || stage === "failed") && (
-				<Pressable
-					onPress={recut}
-					disabled={sending}
-					hitSlop={6}
-					accessibilityRole="button"
-					style={[styles.button, sending && styles.off]}
-				>
-					<Text style={styles.buttonText}>
-						{stage === "failed" && !waiting ? "Try again" : "Re-cut video"}
-					</Text>
-				</Pressable>
-			)}
+			{!busy &&
+				(waiting || stage === "failed" ? (
+					<Pressable
+						onPress={recut}
+						disabled={sending}
+						hitSlop={6}
+						accessibilityRole="button"
+						style={[styles.button, sending && styles.off]}
+					>
+						<Text style={styles.buttonText}>
+							{stage === "failed" && !waiting ? "Try again" : "Re-cut video"}
+						</Text>
+					</Pressable>
+				) : (
+					onReview && (
+						<Pressable
+							onPress={onReview}
+							hitSlop={6}
+							accessibilityRole="button"
+							style={styles.button}
+						>
+							<Text style={styles.buttonText}>Review photos</Text>
+						</Pressable>
+					)
+				))}
 		</View>
 	);
 }
@@ -158,13 +173,10 @@ const styles = StyleSheet.create({
 		borderColor: explore.brand,
 	},
 	text: { flex: 1, gap: 2 },
-	title: {
-		color: explore.brand,
-		fontSize: 13,
-		fontWeight: "600",
-		fontFamily: fonts.ui,
-	},
-	line: { color: explore.brand, fontSize: 15, fontFamily: fonts.ui },
+	// One size for the bar's three texts (phase633); weight and ink tell the
+	// title from its line.
+	title: { ...textStyles.footnote, fontWeight: "600", color: explore.ink },
+	line: { ...textStyles.footnote, color: explore.ink2 },
 	button: {
 		height: 40,
 		paddingHorizontal: 16,
@@ -173,10 +185,9 @@ const styles = StyleSheet.create({
 		backgroundColor: explore.brand,
 	},
 	buttonText: {
-		color: explore.onMedia,
-		fontSize: 15,
+		...textStyles.footnote,
 		fontWeight: "600",
-		fontFamily: fonts.ui,
+		color: explore.onMedia,
 	},
 	off: { opacity: 0.4 },
 });

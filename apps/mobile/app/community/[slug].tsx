@@ -314,7 +314,11 @@ export default function CommunityWhyScreen() {
 
 				{/* The owner's one Re-cut for this film (phase611); nobody else's
 				    page has it. Asked again each time the photo viewer closes. */}
-				<FilmRecutBar slug={data.slug} refreshKey={reviewed} />
+				<FilmRecutBar
+					slug={data.slug}
+					refreshKey={reviewed}
+					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
+				/>
 
 				<View style={styles.body}>
 					{/*

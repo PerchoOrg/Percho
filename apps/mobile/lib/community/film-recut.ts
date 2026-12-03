@@ -6,21 +6,26 @@
 /**
  * "2 to remove, 3 to re-frame · 12 not reviewed" — what a re-cut would do,
  * then how many of the model's proposals he has not ruled on. A re-cut leaves
- * those as they are (phase612: only what he approved is applied).
+ * those as they are (phase612: only what he approved is applied). With no
+ * change waiting the line is the review's own state (phase633; owner:
+ * 「给具体状态」): how many photos are left to rule on, or that all are.
  */
 export function changesLine(c: {
 	deleted: number;
 	reframed: number;
 	proposals?: number;
 }): string {
+	const left = c.proposals ?? 0;
 	const parts = [
 		c.deleted > 0 ? `${c.deleted} to remove` : "",
 		c.reframed > 0 ? `${c.reframed} to re-frame` : "",
 	].filter(Boolean);
-	const waiting = parts.length > 0 ? parts.join(", ") : "Nothing waiting";
-	return (c.proposals ?? 0) > 0
-		? `${waiting} · ${c.proposals} not reviewed`
-		: waiting;
+	if (parts.length === 0) {
+		if (left === 0) return "All photos reviewed";
+		return `${left} ${left === 1 ? "photo" : "photos"} to review`;
+	}
+	const waiting = parts.join(", ");
+	return left > 0 ? `${waiting} · ${left} not reviewed` : waiting;
 }
 
 /** A re-cut's stage as the bar shows it: the server's, plus "done". */
