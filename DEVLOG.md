@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:35 UTC — phase585: demo — icons for the card's Explore, Homes and Communities buttons
+
+**Objective**: Owner: 「这个explore home communities 的icon有没有别的选择 给我几个设计方案」.
+**Actions**: `apps/web/public/demos/card-button-icons-v1/` — one row per button, six drawings each on the button's own disc, the first being phase580's: Explore (compass, info, bars, a fact card, an open arrow, an eye), Homes (house in outline, solid house, key, door, bed, price tag), Communities (two houses, three in a row, four squares, a map pin, a house and a tree, a folded map). Tapping one redraws the two cards at the foot — a community card with Homes and a city card with Communities, as phase581–583 lay them out — so any three can be seen together. Copy in Chinese; he replies with codes ("E3 H2 C5"). No app code.
+**Decisions**: No magnifier for Explore (it is the Search tab's) and no people for Communities.
+**Resolution**: On main; checked in headless Chrome at 2x.
+**Next steps**: his three codes; the eight city re-cuts and the OTA (phase581) still wait on his word.
+
+
 ## 2026-12-03 00:04 UTC — phase584: Suwanee Green — the pipeline, untouched, stops at plan: no community footage
 
 **Objective**: Owner: Vivian is selling 529 Suwanee Pass Ln, Suwanee 30024; 「用我们的管线开始做对应的社区 中间请不要介入 要真实的结果」.
