@@ -1005,6 +1005,7 @@ export type Database = {
       }
       community_contributions: {
         Row: {
+          city_id: string | null
           community_id: string | null
           created_at: string
           credit_name: string | null
@@ -1014,6 +1015,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          city_id?: string | null
           community_id?: string | null
           created_at?: string
           credit_name?: string | null
@@ -1023,6 +1025,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          city_id?: string | null
           community_id?: string | null
           created_at?: string
           credit_name?: string | null
@@ -1032,6 +1035,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "community_contributions_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "community_contributions_community_id_fkey"
             columns: ["community_id"]

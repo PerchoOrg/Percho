@@ -36,7 +36,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import {
@@ -49,6 +48,7 @@ import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { CameraGlyph } from "../CameraGlyph";
 
 /**
  * Sends one request. A signed-out user is taken to sign in instead and
@@ -291,22 +291,6 @@ export function RequestPinPanel({
 				</Pressable>
 			</View>
 		</View>
-	);
-}
-
-/** Phosphor's "camera" outline, drawn at the label's size. */
-function CameraGlyph() {
-	return (
-		<Svg width={20} height={20} viewBox="0 0 256 256" fill="none">
-			<Path
-				d="M208 208H48a16 16 0 0 1-16-16V80a16 16 0 0 1 16-16h32l16-24h64l16 24h32a16 16 0 0 1 16 16v112a16 16 0 0 1-16 16Z"
-				stroke={colors.cta}
-				strokeWidth={20}
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			/>
-			<Circle cx={128} cy={132} r={36} stroke={colors.cta} strokeWidth={20} />
-		</Svg>
 	);
 }
 

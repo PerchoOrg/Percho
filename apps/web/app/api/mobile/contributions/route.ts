@@ -2,7 +2,7 @@
  * A user's photos and videos of a community (phase516).
  *
  *   POST /api/mobile/contributions
- *     body { rightsConfirmed: true, items, communityId?, q?, creditName }
+ *     body { rightsConfirmed: true, items, communityId?, cityId?, q?, creditName }
  *     → 200 { id, place: { name, city } | null, uploads } | 400 | 401 | 429 | 502 | 500
  *
  * Owner 2026-12-01: any user may — and is encouraged to — send material of a
@@ -13,6 +13,8 @@
  * Which community: the one the app names (a search that settled on one),
  * else the one most of the located items were taken in, else none — the
  * search words are kept so the material can still be placed by hand.
+ * A send from a city's Explore page names the city (`cityId`, phase646):
+ * it is material of the city, so no community is guessed for it.
  *
  * Uploads go the way an agent's do (`agent/films/[id]/media`): each item is a
  * row and a signed target — a photo PUT into the private `agent-uploads`
@@ -72,12 +74,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 
-  const place = await placeOf(parsed.data);
+  const city = parsed.data.cityId ? await cityOf(parsed.data.cityId) : null;
+  const place = city ? null : await placeOf(parsed.data);
   const { data: row, error } = await db
     .from('community_contributions')
     .insert({
       user_id: user.id,
       community_id: place?.id ?? null,
+      // Only when named, so a send without a city never depends on the column.
+      ...(city ? { city_id: city.id } : {}),
       q: parsed.data.q ?? null,
       credit_name: parsed.data.creditName,
     })
@@ -101,9 +106,23 @@ export async function POST(req: Request) {
 
   return NextResponse.json({
     id: row.id,
-    place: place ? { name: place.name, city: place.city } : null,
+    place: place
+      ? { name: place.name, city: place.city }
+      : city
+        ? { name: city.name, city: null }
+        : null,
     uploads,
   });
+}
+
+/** The city the app named, when it is one we hold. */
+async function cityOf(id: string): Promise<{ id: string; name: string } | null> {
+  const { data } = await createServiceClient()
+    .from('cities')
+    .select('id, name')
+    .eq('id', id)
+    .maybeSingle();
+  return data;
 }
 
 /** The community the app named, else where most located items were taken. */

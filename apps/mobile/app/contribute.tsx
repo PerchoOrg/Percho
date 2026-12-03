@@ -12,6 +12,9 @@
  * on one (`communityId`), else the server reads it from where the items
  * were taken, else it keeps the words searched (`q`) for us to place.
  *
+ * From a city's Explore page (phase646) the city is named instead
+ * (`cityId`): the material is the city's, and the words say "city".
+ *
  * Camera, library and upload are the Spotlight's own (`lib/agent/device`).
  */
 import { router, useLocalSearchParams } from "expo-router";
@@ -57,9 +60,11 @@ export default function Contribute() {
 	const insets = useSafeAreaInsets();
 	const params = useLocalSearchParams<{
 		communityId?: string;
+		cityId?: string;
 		name?: string;
 		q?: string;
 	}>();
+	const what = params.cityId ? "city" : "community";
 	const session = useAuthStore((s) => s.session);
 
 	const [material, setMaterial] = useState<Material>([]);
@@ -102,6 +107,7 @@ export default function Contribute() {
 		const r = await createContribution({
 			items: material.map((m) => m.item),
 			...(params.communityId ? { communityId: params.communityId } : {}),
+			...(params.cityId ? { cityId: params.cityId } : {}),
 			...(params.q ? { q: params.q } : {}),
 			creditName: named ? credit.trim() : null,
 		});
@@ -158,7 +164,7 @@ export default function Contribute() {
 				<View style={styles.center}>
 					<Text style={styles.title}>Thank you!</Text>
 					<Text style={[styles.sub, styles.centerTxt]}>
-						{`They’ll go into ${placed ? `${placed}’s` : "the community’s"} video${
+						{`They’ll go into ${placed ? `${placed}’s` : `the ${what}’s`} video${
 							named ? `, with your name — ${credit.trim()}` : ""
 						}.`}
 					</Text>
@@ -186,11 +192,15 @@ export default function Contribute() {
 					keyboardShouldPersistTaps="handled"
 				>
 					<Text style={styles.title}>
-						{`Photos or videos of ${params.name ?? "this community"}`}
+						{`Photos or videos of ${params.name ?? `this ${what}`}`}
 					</Text>
 					<Text style={styles.sub}>
-						{`Streets, parks, the pool, the entrance — what it’s like to live there. Yours go into ${
-							params.name ? `${params.name}’s` : "the community’s"
+						{`${
+							params.cityId
+								? "Downtown, parks, trails, festivals"
+								: "Streets, parks, the pool, the entrance"
+						} — what it’s like to live there. Yours go into ${
+							params.name ? `${params.name}’s` : `the ${what}’s`
 						} video on Percho — with your name, if you like.`}
 					</Text>
 
