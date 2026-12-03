@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 22:06 UTC — phase646.6: 1.1.4 (31) replaces 30 on the version — carries the upload button in Reviews; not submitted
+
+**Objective**: Owner: 「重新打包」 — build 30 was cut from `9ff23919`, before phase646.5, so it still drew the "Upload yours" block.
+**Actions**: from ws7 at main `869f8b03` (no native change since 30): `eas build --platform ios --profile production --non-interactive` (ASC env key) → EAS `b3cfbd75-f158-4e0d-9145-85b066121fe0`, FINISHED, **1.1.4 (31)**. `eas submit --id b3cfbd75…` (ASC key in `eas.json` locally, reverted) → submission `f0079821…`; ASC build `41422648-39fd-4b99-9469-e4baa632bf5e` `VALID`, `usesNonExemptEncryption: false`; added to `Internal` (group lists 31, 30, 29…); attached to version 1.1.4 (`23cbf75a…`) in place of 30 (`f4322eb2…`), still `PREPARE_FOR_SUBMISSION`, MANUAL. `app.json` buildNumber 31 committed (the number only).
+**⚠ OTA**: main's fingerprint is now `1cd0074332658c3dddcffc20c68c5d086aa84966` (build 31). Nothing goes to it until 1.1.4 is released. 25 and 27 keep phase653's recipe.
+**Resolution**: Not submitted for review — he presses Add for Review in App Store Connect. What's New and review notes are 30's, unchanged. Build 31 not opened on a device by me.
 ## 2026-12-03 22:15 UTC — phase655: an agent's video that reads the community's name opens the film; a shop's sign is not the entrance
 
 **Objective**: Owner, on his Spotlight of The View at Shiloh Ridge (`d1ad56ca…`, run `0ceb532b…`): 「上传的照片和视频也要tag 统一规划 我刚才上传的视频有gate的社区名字 应该是第一个 如果识别到大门旁边的名字可以取下来 如果自动识别不到就可以用！」
