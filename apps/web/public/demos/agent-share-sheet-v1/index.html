@@ -77,6 +77,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:
   <p>还没做，这页是画出来给你看的。<b>买家不变</b>：点分享直接弹出系统面板发链接。<b>登录的 agent</b> 点同一个分享按钮，先看到下面第 2 张图的面板。主页面上不加任何新按钮。</p>
 </div>
 
+<div class="nav" style="margin-top:34px"><h1 style="font-size:21px">小字的三种写法</h1>
+<p>把"怎么用"和"对方看到什么"合在一起。每种都画了付费的 agent 看到的样子；最后一张是没付费的。</p></div>
+<div class="row" id="words"></div>
+
+<div class="nav" style="margin-top:44px"><h1 style="font-size:21px">整个流程</h1></div>
 <div class="row" id="out"></div>
 
 <div class="box">
@@ -108,18 +113,25 @@ const corner = (hit) => `<div class="corner">${['\ue450', '\ue48c', '\ue2a8', '\
 const card = (hit) => `<div class="card"><div class="scrim"></div><div class="place">Information Center</div>${corner(hit)}<div class="info"><span class="tag">COMMUNITY</span><div class="name">Waterside</div></div></div>`;
 const tabs = `<div class="tabs"><span class="on"><i></i>Home</span><span><i></i>Search</span><span><i></i>Saved</span><span><i></i>You</span></div>`;
 const what = `<div class="what"><img src="${P}thumb.jpg" alt=""><div><b>Waterside</b><span>Peachtree Corners, GA</span></div></div>`;
-const sheet = (pressed) => `<div class="dim"></div><div class="sheet"><div class="grab"></div>${what}
-<div class="two"><div><i>${ICON.link}</i><b>Send link</b><span>Opens the film in Percho</span></div>
-<div class="${pressed ? 'on' : ''}"><i>${ICON.down}</i><b>Download video</b><span>Ends on your card</span></div></div>
+const sheet = (pressed, link = 'Opens the film in Percho', video = 'Ends on your card') => `<div class="dim"></div><div class="sheet"><div class="grab"></div>${what}
+<div class="two"><div><i>${ICON.link}</i><b>Send link</b><span>${link}</span></div>
+<div class="${pressed ? 'on' : ''}"><i>${ICON.down}</i><b>Download video</b><span>${video}</span></div></div>
 <div class="cancel">Cancel</div></div>`;
 const ios = `<div class="dim"></div><div class="ios"><div class="file"><img src="${P}thumb.jpg" alt=""><div><b>percho-waterside</b><span>MPEG-4 movie · 36 MB</span></div></div>
 <div class="apps"><div><i style="background:linear-gradient(45deg,#F9CE34,#EE2A7B,#6228D7)"></i>Instagram</div><div><i style="background:#FF2442"></i>Rednote</div><div><i style="background:#34C759"></i>Messages</div><div><i style="background:#0A84FF"></i>AirDrop</div></div>
 <div class="acts"><div>Save to Files</div><div>Copy</div></div></div>`;
 const screen = (inner) => `<div class="screen">${inner}${''}</div>`;
 const fig = (n, title, text, body) => `<figure>${body}<figcaption><b>${n} · ${title}</b>${text}</figcaption></figure>`;
+const words = (cap, text, link, video) => `<figure>${screen(card(false) + tabs + sheet(false, link, video))}<figcaption><b>${cap}</b>${text}</figcaption></figure>`;
+document.getElementById('words').innerHTML = [
+  words('A · 我推荐', '一句怎么用，一句对方看到什么。', 'Anyone can watch. Shows your card.', 'Post it as a Reel. Ends on your card.'),
+  words('B · 更短', '每个按钮只留一句。', 'Opens the film with your card', 'A Reel that ends on your card'),
+  words('C · 更具体', '说出名片上有什么。', 'No app needed. Your photo and number are on the page.', 'Post it anywhere. Your name and number close it.'),
+  words('没付费的 agent（配 A）', '链接上有名片，视频上没有，所以视频那句不提名片。', 'Anyone can watch. Shows your card.', 'Post it as a Reel.'),
+].join('');
 document.getElementById('out').innerHTML = [
   fig(1, '点分享', '右上角最后一个按钮，位置和现在一样。', screen(card(true) + tabs)),
-  fig(2, 'Percho 的面板', '社区的照片和名字，两个按钮。点外面或 Cancel 关掉。', screen(card(false) + tabs + sheet(false))),
+  fig(2, 'Percho 的面板', '社区的照片和名字，两个按钮。点外面或 Cancel 关掉。', screen(card(false) + tabs + sheet(false, 'Anyone can watch. Shows your card.', 'Post it as a Reel. Ends on your card.'))),
   fig(3, '点了 Download video', '面板收起，顶上出现进度。免费版是现成的，只等下载；带名片的第一次要现做。', screen(card(false) + tabs + '<div class="toast">Preparing video… 40%</div>')),
   fig(4, '系统面板拿到视频文件', '这是苹果的面板。选 Instagram 或小红书就进它们的发布页。', screen(card(false) + tabs + ios)),
 ].join('');
