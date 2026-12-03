@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 03:03 UTC — phase603.1: the Community tab answered 500 on some loads; two fixes found on production
+
+**Objective**: phase603 looked at on www.percho.co, signed in as the owner (his word: 「你用我的账号就好了」 — a magic link made with the admin API, its session set as cookies in a headless Chrome; no password involved).
+**Found**: (1) `/admin/pipeline/community-nearby` answered 500 on one load of several — `community index query failed: canceling statement due to statement timeout` in the Vercel log. The page asked for an exact count of `communities` with its 500 rows: 2.8 s from this Mac, 127 ms without the count, 250 ms estimated. Not new with phase603. (2) The Dashboard threw React hydration errors (#425 / #418): `ReviewList` formatted dates in the browser's own time zone. (3) /admin sits inside the site's shell, whose top bar already reads "Admin", so the new bar's "Percho Admin" said it twice and cost a third of a phone's width.
+**Actions**: `community-nearby/page.tsx` — `count: 'estimated'` (exact still, by PostgREST's own rule, under 1000 matches — every search). `dashboard/page.tsx` formats a review's date on the server in Eastern time; `ReviewList` prints the string. `AdminNav` — wordmark removed.
+**Verification of phase603 on production** (`71f2519e`): `/admin` → `/admin/dashboard`, `/admin/usage?days=7` → `/admin/dashboard?days=7`, six tabs with the right one marked on Dashboard, City, Jobs, Music and Mac mini; `/admin/pipeline/tour-jobs` and `/reviews` 404; `echo | pnpm db:push` — "Applying migration 20261203070000_reviews_go_live.sql..."; `community_reviews`: 4 approved, 0 pending. Mac mini tab reads "Not the worker host", as the review said. The mock is at `/demos/admin-dashboard-v1/` (200).
+**Issues**: Jobs throws the same hydration errors (dates formatted in `BucketJobsTable`, a client component) — left for step 4, which replaces that table.
+
 ## 2026-12-03 03:02 UTC — phase602.1: applied — pans fall from 30% of clips to 3.7%
 
 **Actions**: main `1e9da258`; "Applying migration 20261203060000_poi_photos_subject_box_kind.sql... Finished"; queues empty, nine render workers restarted (18:56:56 PST). The 657 photos boxed under phase600 asked once more for their kind (~$0.20): 617 boxed, 40 now "no subject".
