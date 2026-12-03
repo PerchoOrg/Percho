@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:40 UTC — phase648.3: centre mark — three sizes and strengths for the owner (demo only)
+
+**Objective**: Owner on the 26% proposal: 「中间这个再大一点？ 再深一点？」. Samples only — nothing in `share-cut.ts` (see phase648.2).
+**Actions**: `/demos/share-watermark-v1` now leads with three rows on four frames from four films: A the last proposal (21 u, white 26%); B 28 u — about the full width a 9:16 fit keeps — at 36%; C 28 u at 46%. Shadows 18 / 22 / 26%.
+**Next steps**: his letter; then `markHtml` with those numbers, versions 10 / 4.
+
 ## 2026-12-03 20:25 UTC — phase648.2: the centre mark taken back out — the owner had not approved it
 
 **Objective**: Owner, on being told phase648 was live: 「先别急着做 还没有approve」. I had read 「倾向大的 但是不要过于影响画面」 as a go-ahead; it was a leaning.
