@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:34 UTC — phase591: the shared-film page shows the app icon beside "Percho"
+
+**Objective**: Owner, with a screenshot of `/watch/city/suwanee` opened from Facebook: 「左上角加上logo 还有别的需要加的吗」.
+**Actions**: `apps/web/app/watch/_components/WatchFilm.tsx` — the top-left wordmark is now the app icon (the bird on the roofline, inline from `scripts/app-icon/icon.svg`, 28 px, rounded) followed by "Percho", on the Mute button's line. All three shared pages (`/watch/c`, `/watch/city`, `/watch/home`) use this component.
+**Decisions**: Inline SVG, not an image file: five shapes, no request, and the web app has no logo asset to reuse (`BrandMark` is a text wordmark for cream pages).
+**Verification**: `pnpm typecheck` clean; biome clean on the file. The mark was looked at in a static render at phone width, not on the deployed page.
+**Next steps**: put to the owner, unanswered — (1) the button goes straight to the App Store, so taps from shared pages are not counted (`/app?s=` exists since phase586) and an Android visitor lands on a page that can do nothing for them; (2) one line under the button saying what the app is and that it is free; (3) what the film does at its end (it loops).
+
+
 ## 2026-12-03 00:24 UTC — phase589: the `listings` step — FMLS listing galleries when a community has no footage of its own; Suwanee Green filmed
 
 **Objective**: Owner, to phase584's result (Suwanee Green stopped at `plan`, `no_community_footage`) and my two options: 「用fmls的照片 并把这个决定写进管线」.
