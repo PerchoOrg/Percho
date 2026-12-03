@@ -90,14 +90,14 @@ describe('amenityOf', () => {
 });
 
 describe('a shop sign is not the entrance (phase655)', () => {
-  it("files a plaza's pylon sign as other, and keeps a real gate", () => {
+  it("files a plaza's pylon sign as nearby, and keeps a real gate", () => {
     expect(
       amenityOf({
         tags: ['retail', 'signage', 'dining', 'commercial'],
         primary_category: 'signage',
         residential_scope: 'none',
       }),
-    ).toBe('other');
+    ).toBe('nearby');
     expect(
       amenityOf({
         tags: ['community', 'entrance', 'signage', 'landscaping'],

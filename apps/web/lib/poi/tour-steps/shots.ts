@@ -418,7 +418,7 @@ export function homesLast<T extends { photo_id: string; sort_order?: number }>(
   const act = shots.filter((s) => amenityOfPhoto(s.photo_id) !== undefined);
   const named = act.some((s) => {
     const a = amenityOfPhoto(s.photo_id);
-    return a !== 'streetscape' && a !== 'other';
+    return a !== 'streetscape' && a !== 'other' && a !== 'nearby';
   });
   if (act.length === 0 || named || act.length === shots.length) return shots;
   const rest = shots.filter((s) => amenityOfPhoto(s.photo_id) === undefined);
@@ -895,6 +895,8 @@ export async function computeFinalShots(
   const displayNameFor = (photoId: string, poiId: string): string => {
     const amenity = amenityByPhoto.get(photoId);
     if (!amenity) return poiName.get(poiId) ?? '';
+    // Outside the gate, so not "<Community> Nearby" (phase656).
+    if (amenity === 'nearby') return communityName ? `Near ${communityName}` : 'Nearby';
     const label = AMENITY_LABEL[amenity];
     return communityName ? `${communityName} ${label}` : label;
   };
