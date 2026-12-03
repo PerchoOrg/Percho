@@ -9,7 +9,7 @@
  *
  * He asked for both ends at once (「同时都做 双保险」):
  *
- *   · a model finds the subject — in the SAME call that tags the photo
+ *   · a model proposes the subject — in the SAME call that tags the photo
  *     (`vision-tagger.ts`; owner, phase601: 「这部分可以和tag一起做吗 为啥要多花钱」),
  *     so a box costs nothing of its own. `findSubjectBoxes` is the catch-up
  *     for photos tagged before that: one small call each, once, run by the
@@ -79,9 +79,16 @@ Say also what the box holds: "text" if it is a sign or a name in lettering; "pla
  * photos, naming the place got flash-lite to about 16 right and this model to
  * about 25. It costs about $0.01 a photo against the tag call's $0.001
  * (measured 2026-12-03: it thinks before answering, and the thinking is
- * billed as output), so it is not used to tag — a community has 100-200
- * candidate photos. It is asked only about the photos in a film's cut, by the
- * `generate` step: about $0.30 a film (owner: 「按照你说的来做」).
+ * billed as output).
+ *
+ * Not asked by default (phase617). For a day `generate` asked it about every
+ * photo in a cut; then two things changed. A box is now only a proposal — no
+ * clip is framed by it until the owner approves it (phase612) — so a wrong
+ * one costs him a redraw, not a film. And with the place named and the rules
+ * rewritten, flash-lite agrees with this model on 18 of the same 27 hard
+ * photos, as many as 3.8-flash and within two of 3.5-flash, both of which
+ * think so much they cost as much as this one. Owner, shown that: 「改」. It
+ * stays here for a run that names it: `findSubjectBoxes(…, { model, redo })`.
  */
 export const SUBJECT_MODEL_STRONG = 'gemini-3.1-pro-preview';
 

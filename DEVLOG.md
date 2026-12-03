@@ -22,6 +22,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 10:30 UTC — phase617: the subject proposal goes back to the cheap model; seven models compared first
+
+**Objective**: Owner: 「强模型是啥 旧模型是啥 改进prompt可以用旧的吗 有没有其他新的好用的强的但是便宜的选择？」, then, shown the comparison: 「改 不用重跑」.
+**Measured**: the 27 photos flash-lite had first got wrong, the current prompt (place named, text / place), one box-only call each (1,542 tokens in). Agreement with `gemini-3.1-pro-preview` at IoU ≥ 0.5 — pro is not ground truth; at low thinking it agrees with itself on 18 of the 22 it answered before a 429:
+
+| model | agrees | out + thinking tokens | ≈ per photo |
+|---|---|---|---|
+| gemini-3.1-pro-preview | — | 45 + 464 | $0.009 |
+| same, `thinkingLevel: low` | 18 / 22 | 45 + 214 | $0.006 |
+| gemini-3.1-flash-lite | 18 | 40 + 0 | $0.0005 |
+| gemini-3.5-flash-lite | 19 | 43 + 0 | price not found |
+| gemini-3-flash-preview | 17 | 41 + 1,946 | $0.007 |
+| gemini-3.5-flash | 20 | 44 + 938 | $0.011 |
+| gemini-3.8-flash | 18 | 40 + 1,011 | price not found |
+
+Prices from third-party tables (pro $2/$12 per million, 3.5-flash $1.50/$9, 3-flash-preview $0.50/$3, flash-lite $0.25/$1.50). The mid-tier models think more than pro does, so none is the cheap-and-strong middle he asked about.
+**Actions**: `generate` no longer names `SUBJECT_MODEL_STRONG`: the tag call's proposal stands, and the catch-up for photos tagged before phase601 runs on flash-lite. The strong model stays callable (`findSubjectBoxes(…, { model, redo })`). Nothing re-run: the other films keep the boxes they have.
+**Decisions**: What made the cheap model acceptable is phase612 — a box frames nothing until he approves it — so a wrong proposal costs a redraw in the app, not a film.
+**Verification**: web tsc 0, `lib/poi` green.
+**Not tried**: a mid-tier model with thinking switched off.
+
 ## 2026-12-03 09:25 UTC — phase616: 44 replaced cuts deleted; an upload is never deleted — the rule, and the two places that could have broken it
 
 **Objective**: Owner: 「44条可以删」, and 「注意所有我 用户或者agents上传的video和照片永远不能删 除非他们明确说要删」.
