@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SUBJECT_MODEL_STRONG,
   SUBJECT_RULES,
+  appliedBox,
   asSubjectBox,
   boxFromModel,
   centredFrameCuts,
@@ -182,5 +183,19 @@ describe('renderKey with a subject box', () => {
     expect(a).not.toBe(
       renderKey({ ...clip, subjectBox: [0.1, 0.2, 0.3, 0.4], subjectKeep: 'text' }),
     );
+  });
+});
+
+describe('appliedBox', () => {
+  const box = [0.1, 0.2, 0.3, 0.4];
+
+  it('is the box once a person has ruled on it — approved, or drawn by hand', () => {
+    expect(appliedBox({ subject_box: box, subject_box_by: 'agent-1' })).toEqual(box);
+  });
+
+  it("is nothing for a model's box nobody has looked at", () => {
+    expect(appliedBox({ subject_box: box, subject_box_by: null })).toBeNull();
+    expect(appliedBox({ subject_box: box })).toBeNull();
+    expect(appliedBox({ subject_box: null, subject_box_by: 'agent-1' })).toBeNull();
   });
 });

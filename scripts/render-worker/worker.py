@@ -2268,7 +2268,7 @@ def process_photo_clip(row: dict[str, Any]) -> None:
         photos = sb_get(
             "poi_photos",
             {
-                "select": "id,storage_path,enhanced_path,enhanced_status,enhanced_at,enhanced_meta,width_px,height_px,outpainted_path,outpaint_status,outpainted_at,subject_box,subject_box_source,subject_box_kind",
+                "select": "id,storage_path,enhanced_path,enhanced_status,enhanced_at,enhanced_meta,width_px,height_px,outpainted_path,outpaint_status,outpainted_at,subject_box,subject_box_by,subject_box_source,subject_box_kind",
                 "id": f"eq.{photo_id}",
                 "limit": "1",
             },
@@ -2280,7 +2280,14 @@ def process_photo_clip(row: dict[str, Any]) -> None:
         # The box is drawn on the original (phase600). An enhanced copy has the
         # same framing; a reframed one has been cropped and extended, and the
         # box no longer says where anything is.
-        subject_box = p.get("subject_box") if read_path != p.get("outpainted_path") else None
+        # And it is applied only once a person has ruled on it (phase612, owner:
+        # 「要approve 不然就不改」): `subject_box_by` is set by Approve and by a
+        # hand-drawn box. A model's box nobody has looked at is a proposal.
+        subject_box = (
+            p.get("subject_box")
+            if p.get("subject_box_by") and read_path != p.get("outpainted_path")
+            else None
+        )
         # How hard it is kept (phase602, generate.py `sweeps`): a person's box
         # is shown whole; a sign's lettering is panned across when it is too
         # wide; a building or a playground is aimed at and never panned.
@@ -2449,16 +2456,21 @@ def release_held_recuts(clip_id: str, photo_id: str) -> None:
     `pending` and is assembled like any other; while others are still
     rendering they are handed the flag, as below.
     """
-    held = sb_get(
-        "tour_assemblies",
-        {
-            "select": "id,ordered_clips",
-            "status": "eq.held",
-            "ordered_clips": "cs." + json.dumps([{"photo_id": photo_id}]),
-            "limit": "20",
-        },
-    )
-    for row in held:
+    held: list[tuple[str, dict[str, Any]]] = []
+    for table, _fk, _owner in ASSEMBLY_TABLES:  # community films and city films
+        held += [
+            (table, r)
+            for r in sb_get(
+                table,
+                {
+                    "select": "id,ordered_clips",
+                    "status": "eq.held",
+                    "ordered_clips": "cs." + json.dumps([{"photo_id": photo_id}]),
+                    "limit": "20",
+                },
+            )
+        ]
+    for table, row in held:
         wanted = [c.get("photo_id") for c in row.get("ordered_clips") or [] if c.get("photo_id")]
         busy = _busy_clips(wanted)
         if busy:
@@ -2468,7 +2480,7 @@ def release_held_recuts(clip_id: str, photo_id: str) -> None:
             print(f"[clip {clip_id}] held re-cut {row['id']}: {len(busy)} clip(s) still rendering", flush=True)
             continue
         sb_patch(
-            "tour_assemblies",
+            table,
             {"id": f"eq.{row['id']}", "status": "eq.held"},
             {"status": "pending", "updated_at": _now_iso()},
         )

@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 07:20 UTC — phase612: a re-cut applies only what he ruled on; a city's film has the same Re-cut
+
+**Objective**: Owner, told that a film's Re-cut would also apply the model's boxes he had not looked at: 「city也一样recut包含的是所有approve的 ai或者我限定的 但是要approve 不然就不改」. And: what does one change cost, can it be zero.
+**Actions**:
+- **Only a ruled-on box is rendered around** — `appliedBox` (TS) and the same test in `process_photo_clip`: `subject_box_by` must be set, which Approve and a hand-drawn box do. It is the one rule everywhere a clip is rendered or keyed (`plannedRenderKeys`, `clipsForBox`, the worker), so a pipeline run cannot apply a proposal either. A model's box nobody has looked at changes no clip.
+- `pendingFilmChanges` counts `reframed` from approved boxes only and reports `proposals` — the model's boxes not ruled on; the bar reads "2 to re-frame · 12 not reviewed".
+- **City films**: `film-recut.ts` takes a scope (community | city); `city_tour_assemblies` may be `held` (`20261203140000_city_assemblies_held.sql`); `release_held_recuts` looks in both tables; the route takes `kind`. A city line is a claim with its proof, so it keeps its words while any of its photographs remain and is dropped when none does (no rewrite call). `FilmRecutBar` is on the city page too.
+- Hillshire Commons was re-cut in phase608.2 with the model's boxes, on his 「我觉得可以」 for that sample; its 18 boxes are recorded as approved by him (one ruling each, reason "approved as the Hillshire sample") so that a later run does not render them back to centre.
+**Cost of one change** (told to him): a re-frame is a local render and a local assembly — no paid call. A delete adds one flash-lite line rewrite (~$0.0001) for a community film. Voicing uses the free daily TTS allowance, not money: a film's first re-cut re-voices it in one request, after which unchanged lines are read from the store and only a rewritten line is voiced. The model's box proposal (~$0.01 a photo) is paid when a film is generated, not per ruling. Each re-cut is a new upload to Stream, which bills stored minutes.
+**Verification**: web tsc 0, `lib/poi` 508; mobile tsc 0, vitest 1197; pytest 207. Read-only against production: Johns Creek's film has the same narration shape (`segments` with `startClip`/`endClip`, 29 clips); Great Sky reads 0 to re-frame, 18 not reviewed. No re-cut was run.
+**Next steps**: db push, workers, OTA on his word.
+
 ## 2026-12-03 06:40 UTC — phase611: the photo review is the owner's alone; Delete in the viewer; one Re-cut per film, on its Explore page
 
 **Objective**: Owner, after the twenty-ninth OTA put the review in his hand: 「这个审核页面只有我能看 加一个delete button因为看到有些重复的 或者不清楚的 没意义的 并且recut button不是每张图片 应该是全局的 在explore页面里显示」.
