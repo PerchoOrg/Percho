@@ -22,7 +22,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-03 22:05 UTC — phase653: unfinished uploads are taken up again; shots are kept in the phone's library; camera video is re-encoded before it is sent
+## 2026-12-03 21:25 UTC — phase653: unfinished uploads are taken up again; shots are kept in the phone's library; camera video is re-encoded before it is sent
 
 **Objective**: B of the upload plan (phase651 was A; owner: 「先a ota 再b」, then 「b」): 「拍的照片和视频也要在本地存着」, an upload that survives the app being closed, and a smaller video from the camera.
 **Actions**:
@@ -38,7 +38,8 @@ rotation, not on the way in.
 **Verification**: web tsc 0, `lib/cloudflare` 8 passed; mobile tsc 0, vitest 1210 passed; `expo export --platform ios` bundles; `expo-modules-autolinking resolve` lists `VideoShrink`; `swiftc -parse` clean. **There is no Xcode on this Mac — the Swift is compiled for the first time by the EAS build.** Nothing seen on a device.
 **⚠ OTA recipe changed.** The local module and the new permission text are in the fingerprint (main now reads `69d6ebbc…`). For the two live runtimes, publish from a checkout with `apps/mobile/modules/` removed and `savePhotosPermission` back to `false`, plus the usual lines — verified: 27 → `d4a72525…`, 25 → `e762540b…`.
 **Risks**: a file kept for resuming lives in the app's caches, which iOS may clear when the phone is short of space — then it is "no longer on this phone"; a force-quit app cancels its transfers (resume re-sends those files from the start); the contribute screen (`/contribute`) does not resume, only Spotlights.
-**Next steps**: build 1.1.4 (30), attach it in place of 29; an OTA of the resume half to builds 25 and 27 on his word.
+**Build**: `eas build --platform ios --profile production --non-interactive` from the branch (`2ce7e6b6`), before merging, so a Swift error could not land on main → `e3616981-3a40-4a64-bf63-85c9c9b1ce2c`, FINISHED, **1.1.4 (30)**, runtime `69d6ebbc43565c12553f20959240db4baaff3f46`. `autoIncrement` bumps `buildNumber` itself (29 → 30).
+**Next steps**: submit 30 to App Store Connect and attach it in place of 29 (review still on his 「提交」); an OTA of the resume half to builds 25 and 27 on his word.
 
 ---
 
@@ -51,7 +52,7 @@ rotation, not on the way in.
 **Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy, phase639's alert copy, phase644's review-bar change. ws6 reset and released.
 **Issues**: this Mac got Vercel's automatic "Security Checkpoint" (403, `x-vercel-mitigated: challenge`) on every percho.co path, `/api/mobile/*` included, after my 15-second polling of the demo page; from outside, a first request got 403 + `Retry-After: 3` and the retry 200. No firewall rule or attack mode on the project. Mac-side jobs that call percho.co may fail while it lasts. Don't poll percho.co in tight loops from this host — read `vercel api /v6/deployments` instead.
 
-## 2026-12-03 21:25 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
+## 2026-12-03 21:12 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
 
 **Objective**: The owner's Spotlight of The View at Shiloh Ridge (Kennesaw; `d1ad56ca…`, run `0ceb532b…`) stopped at `explore`: `community:highway` and `community:safety` both failed with `Unexpected token '<', "<?xml vers"... is not valid JSON`.
 **Actions**: Probed the servers at 21:10 UTC — `overpass-api.de` 502, `overpass.kumi.systems` 200 with an HTML error page ("open64: No such file or directory … osm3s_osm_base"), `overpass.openstreetmap.fr` 200 with JSON. Both scripts' `overpass()` stopped retrying at the first `res.ok` and then parsed the body, so a 200 that was an error page ended the import. Now a reply counts only when it parses and has `elements`; otherwise the next server is tried. `overpass.openstreetmap.fr` added as a third in both lists.
