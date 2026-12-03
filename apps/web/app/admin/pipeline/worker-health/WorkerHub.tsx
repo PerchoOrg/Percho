@@ -22,14 +22,23 @@
  * detail; the log is what you open once the table says something is wrong.
  *
  * It polls rather than rendering once: the question this page answers ("is it
- * moving?") is only answerable over time. Two cadences — `/host` is cheap and
- * local, `/metrics` is ~50 small PostgREST counts. Pausing stops both, so a
- * tab left open on this page does not poll Supabase forever.
+ * moving?") is only answerable over time. Two cadences — `/host` is one row,
+ * `/metrics` is ~50 small PostgREST counts. Pausing stops both, so a tab left
+ * open on this page does not poll Supabase forever.
+ *
+ * phase605, "Mac mini": off the Mac — which is where this page is opened —
+ * `/host` now answers with the Mac's own last report instead of "not the
+ * worker host", so the machine half is there on percho.co: every launchd
+ * agent of ours (fourteen, not the three this page used to name), the day's
+ * load and memory, what has gone wrong and whether an email went out. The
+ * report's age is itself a reading: five missed reports and the page says the
+ * Mac has gone quiet rather than showing its last words as the present.
  */
 
 import type { ActivityEvent, SpendSnapshot } from '@/lib/worker-hub/activity';
 import {
   type Alert,
+  REPORT_STALE_SEC,
   alertsFor,
   deriveAlerts,
   systemAlerts,
@@ -43,26 +52,30 @@ import {
   hourlyHistogram,
 } from '@/lib/worker-hub/format';
 import type { ProcessSnapshot, SystemSnapshot } from '@/lib/worker-hub/host';
-import type { QueueSnapshot, QueueWorker } from '@/lib/worker-hub/queues';
+import { agentFamily } from '@/lib/worker-hub/host-parsers';
+import type { QueueSnapshot } from '@/lib/worker-hub/queues';
+import type { HistoryBucket, HostTunnel } from '@/lib/worker-hub/report';
+import { reportAgeSec } from '@/lib/worker-hub/report';
+import type { HostAlertRow } from '@/lib/worker-hub/status';
 import { AlertTriangle, CheckCircle2, Info, Pause, Play, RotateCw, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { CleanupPanel } from './CleanupPanel';
 import { LogViewer } from './LogViewer';
 
-const HOST_POLL_MS = 5_000;
+/** The Mac reports every 30 s; asking more often than this reads the same row. */
+const HOST_POLL_MS = 10_000;
 const METRICS_POLL_MS = 15_000;
-
-/** Which process drains which queue group. Keyed by `QueueSpec.worker`. */
-const WORKER_OF: Record<QueueWorker, string> = {
-  render: 'render-worker',
-  seedance: 'seedance-worker',
-};
 
 interface HostResponse {
   available: boolean;
   reason?: string;
   processes?: ProcessSnapshot[];
   system?: SystemSnapshot;
+  /** Set when the readings are the Mac's last report, not taken now. */
+  reportedAt?: string;
+  tunnel?: HostTunnel;
+  history?: HistoryBucket[];
+  incidents?: HostAlertRow[];
 }
 
 interface MetricsResponse {
@@ -116,7 +129,7 @@ export function WorkerHub() {
 
   async function restart(p: ProcessSnapshot) {
     const inFlight = (metrics?.queues ?? []).some(
-      (q) => q.active > 0 && WORKER_OF[q.worker] === p.id,
+      (q) => q.active > 0 && agentFamily(p.id) === q.worker,
     );
     const warning = inFlight
       ? '\n\nA job is IN FLIGHT right now. Restarting abandons it — the row stays "processing" until you requeue it.'
@@ -131,8 +144,14 @@ export function WorkerHub() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ id: p.id }),
       });
-      const body = (await res.json()) as { ok?: boolean; error?: string };
-      setNotice(res.ok ? `${p.name} restarted.` : `Restart failed: ${body.error ?? res.status}`);
+      const body = (await res.json()) as { ok?: boolean; queued?: boolean; error?: string };
+      setNotice(
+        !res.ok
+          ? `Restart failed: ${body.error ?? res.status}`
+          : body.queued
+            ? `${p.name}: restart asked for — the Mac runs it with its next report, within half a minute.`
+            : `${p.name} restarted.`,
+      );
       await loadHost();
     } catch (e) {
       setNotice(`Restart failed: ${e instanceof Error ? e.message : 'unknown'}`);
@@ -143,15 +162,35 @@ export function WorkerHub() {
 
   const processes = host?.processes ?? [];
   const queues = metrics?.queues ?? [];
-  const alerts = deriveAlerts({ processes, system: host?.system ?? null, queues });
+  // `updatedAt` moves with every poll, so the age is re-read as often as the row.
+  const reportAge = reportAgeSec(host?.reportedAt ?? null, updatedAt ?? Date.now());
+  const alerts = deriveAlerts({
+    processes,
+    system: host?.system ?? null,
+    queues,
+    reportAgeSec: reportAge,
+  });
 
-  // Queues in poll order, grouped under their worker. A process with no queues
-  // (LiteLLM) still gets a group — it is a thing that can be down.
-  const groups = processes.map((p) => ({
-    proc: p,
-    rows: queues.filter((q) => WORKER_OF[q.worker] === p.id),
-  }));
-  const ungrouped = queues.filter((q) => !processes.some((p) => WORKER_OF[q.worker] === p.id));
+  // Queues in poll order, under the workers that drain them. Nine render
+  // workers drain the same queues, so those rows print once, under the last of
+  // the nine. A process with no queues (LiteLLM) still gets its line — it is a
+  // thing that can be down.
+  const lastOfFamily = new Map<string, string>();
+  for (const p of processes) {
+    const family = agentFamily(p.id);
+    if (family) lastOfFamily.set(family, p.id);
+  }
+  const groups = processes.map((p) => {
+    const family = agentFamily(p.id);
+    return {
+      proc: p,
+      rows:
+        family && lastOfFamily.get(family) === p.id
+          ? queues.filter((q) => q.worker === family)
+          : [],
+    };
+  });
+  const ungrouped = queues.filter((q) => !lastOfFamily.has(q.worker));
 
   return (
     <div className="space-y-3">
@@ -160,6 +199,10 @@ export function WorkerHub() {
           alerts={alerts}
           system={host?.system ?? null}
           hostReason={host && !host.available ? (host.reason ?? 'host unavailable') : null}
+          reportAge={reportAge}
+          tunnel={host?.tunnel ?? null}
+          history={host?.history ?? null}
+          incidents={host?.incidents ?? null}
           spend={metrics?.spend ?? null}
           updatedAt={updatedAt}
           paused={paused}
@@ -213,12 +256,12 @@ export function WorkerHub() {
               />
             ))}
 
-            {/* Off the worker host there are no processes to group under. */}
+            {/* With no report from the Mac there are no processes to group under. */}
             {ungrouped.length > 0 && (
               <>
                 <tr className="border-line border-y bg-bg/40">
                   <td colSpan={9} className="px-3 py-1.5 text-ink2">
-                    Queues (worker state unavailable — not the worker host)
+                    Queues (no reading of the workers that drain them)
                   </td>
                 </tr>
                 {ungrouped.map((q) => (
@@ -249,6 +292,10 @@ function BasicInfo({
   alerts,
   system,
   hostReason,
+  reportAge,
+  tunnel,
+  history,
+  incidents,
   spend,
   updatedAt,
   paused,
@@ -258,6 +305,11 @@ function BasicInfo({
   alerts: Alert[];
   system: SystemSnapshot | null;
   hostReason: string | null;
+  /** Seconds since the Mac's report; null when the readings were taken now. */
+  reportAge: number | null;
+  tunnel: HostTunnel | null;
+  history: HistoryBucket[] | null;
+  incidents: HostAlertRow[] | null;
   spend: SpendSnapshot | null;
   updatedAt: number | null;
   paused: boolean;
@@ -316,6 +368,18 @@ function BasicInfo({
             <div className="text-[10px] text-ink2">
               {system.hostname.replace(/\.local$/, '')} · {system.arch} · {system.cpuCount} cores ·
               up {formatDuration(system.uptimeSec)}
+              {reportAge !== null && (
+                <span className={reportAge > REPORT_STALE_SEC ? 'font-medium text-red-500' : ''}>
+                  {' '}
+                  · heard from {formatDuration(reportAge)} ago
+                </span>
+              )}
+              {tunnel && (
+                <span title={tunnel.url ?? undefined}>
+                  {' '}
+                  · phone tunnel {tunnel.running ? 'up' : 'down'}
+                </span>
+              )}
             </div>
             <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
               <Meter
@@ -339,14 +403,10 @@ function BasicInfo({
               <Stat label="ffmpeg" value={String(system.ffmpegProcs)} hint="rendering now" />
               <Stat label="scratch" value={`${system.scratchDirs}`} hint="dirs in /tmp" />
             </div>
+            {history && <HistoryStrips history={history} />}
           </>
         ) : (
-          <p className="text-[11px] text-ink2">
-            {hostReason ?? 'reading host…'}
-            <span className="block text-[10px]">
-              Machine and process readings only exist on the Mac the workers run on.
-            </span>
-          </p>
+          <p className="text-[11px] text-ink2">{hostReason ?? 'reading host…'}</p>
         )}
 
         {hostIssues.length > 0 && (
@@ -361,8 +421,107 @@ function BasicInfo({
         )}
       </div>
 
+      {incidents && incidents.length > 0 && <Incidents rows={incidents} />}
+
       <SpendBlock spend={spend} />
     </section>
+  );
+}
+
+/**
+ * The last 24 hours, a quarter-hour a bar. A gap is the Mac sending nothing —
+ * off, asleep or offline — and reads as a gap.
+ */
+function HistoryStrips({ history }: { history: HistoryBucket[] }) {
+  const strips: {
+    label: string;
+    height: (b: HistoryBucket) => number | null;
+    bad: (b: HistoryBucket) => boolean;
+    tip: (b: HistoryBucket) => string;
+  }[] = [
+    {
+      label: 'Load',
+      height: (b) => (b.load === null ? null : Math.min(100, b.load * 100)),
+      bad: (b) => (b.load ?? 0) > 1,
+      tip: (b) => `load ${((b.load ?? 0) * 100).toFixed(0)}% of the cores`,
+    },
+    {
+      label: 'Memory',
+      height: (b) => b.mem,
+      bad: (b) => (b.mem ?? 0) >= 90,
+      tip: (b) => `memory ${(b.mem ?? 0).toFixed(0)}%`,
+    },
+    {
+      label: 'Workers up',
+      height: (b) => (b.up === null || !b.total ? null : (b.up / b.total) * 100),
+      bad: (b) => b.up !== null && b.total !== null && b.up < b.total,
+      tip: (b) => `${b.up} of ${b.total} up`,
+    },
+  ];
+  const time = (iso: string) =>
+    new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  return (
+    <div className="mt-3 space-y-1.5">
+      <div className="text-[10px] text-ink2 uppercase tracking-wide">Last 24 hours</div>
+      {strips.map((strip) => (
+        <div key={strip.label} className="flex items-end gap-2">
+          <span className="w-16 shrink-0 text-[10px] text-ink2">{strip.label}</span>
+          <div className="flex h-5 flex-1 items-end gap-px">
+            {history.map((b) => {
+              const h = strip.height(b);
+              return (
+                <span
+                  key={b.at}
+                  suppressHydrationWarning
+                  className={`flex-1 rounded-sm ${
+                    h === null
+                      ? 'bg-transparent'
+                      : strip.bad(b)
+                        ? 'bg-red-500/70'
+                        : 'bg-emerald-500/60'
+                  }`}
+                  style={{ height: `${h === null ? 0 : Math.max(8, h)}%` }}
+                  title={h === null ? `${time(b.at)}: no report` : `${time(b.at)}: ${strip.tip(b)}`}
+                />
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** What went wrong lately and whether the email went out. Open ones first. */
+function Incidents({ rows }: { rows: HostAlertRow[] }) {
+  const sorted = [...rows].sort((a, b) => Number(!!a.closedAt) - Number(!!b.closedAt)).slice(0, 6);
+  return (
+    <div className="border-line border-t px-3 py-2.5">
+      <div className="text-[10px] text-ink2 uppercase tracking-wide">
+        Incidents{' '}
+        <span className="normal-case tracking-normal">
+          · emailed when one opens and when it clears
+        </span>
+      </div>
+      <ul className="mt-1.5 space-y-1">
+        {sorted.map((r) => (
+          <li key={r.id} className="flex items-baseline gap-2 text-[11px]" title={r.detail}>
+            <span className={`shrink-0 font-medium ${r.closedAt ? 'text-ink2' : 'text-red-500'}`}>
+              {r.closedAt ? 'cleared' : 'open'}
+            </span>
+            <span className="min-w-0 truncate">{r.title}</span>
+            <span className="ml-auto shrink-0 text-[10px] text-ink2">
+              {formatAge(r.openedAt)}
+              {r.closedAt
+                ? ` · for ${formatDuration((Date.parse(r.closedAt) - Date.parse(r.openedAt)) / 1000)}`
+                : ''}
+              {r.emailed ? ' · emailed' : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -486,26 +645,42 @@ function WorkerGroup({
   onRestart: () => void;
 }) {
   const own = alertsFor(alerts, 'process', proc.id);
+  // A scheduled job between runs is healthy unless an alert says otherwise.
+  const failing = own.some((a) => a.level === 'error');
   const dot = !proc.installed
     ? 'bg-ink2/40'
-    : proc.running
-      ? proc.stale
+    : failing || (!proc.running && !proc.schedule)
+      ? 'bg-red-500'
+      : proc.running && proc.stale
         ? 'bg-amber-500'
-        : 'bg-emerald-500'
-      : 'bg-red-500';
+        : 'bg-emerald-500';
 
   return (
     <>
       <tr className="border-line border-y bg-bg/40">
         <td colSpan={9} className="px-3 py-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="flex items-center gap-1.5 font-semibold text-[11.5px]">
+            <span
+              className="flex items-center gap-1.5 font-semibold text-[11.5px]"
+              title={proc.description || undefined}
+            >
               <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
               {proc.name}
             </span>
 
             {!proc.installed ? (
               <span className="text-ink2">no launchd agent on this machine</span>
+            ) : proc.schedule && !proc.running ? (
+              <>
+                <Stat label="runs" value={proc.schedule.label} />
+                <Stat label="last" value={proc.lastRunAt ? formatAge(proc.lastRunAt) : '—'} />
+                <Stat
+                  label="exit"
+                  value={proc.lastExitCode === null ? '—' : String(proc.lastExitCode)}
+                  tone={proc.lastExitCode ? 'bad' : undefined}
+                />
+                <Stat label="log" value={formatAge(proc.logModifiedAt)} />
+              </>
             ) : !proc.running ? (
               <span className="font-medium text-red-500">
                 not running
@@ -522,6 +697,9 @@ function WorkerGroup({
                   value={proc.cpuPct === null ? '—' : `${proc.cpuPct.toFixed(1)}%`}
                 />
                 <Stat label="rss" value={formatBytes(proc.rssBytes)} />
+                {proc.runs !== null && proc.runs > 1 && (
+                  <Stat label="starts" value={String(proc.runs)} hint="since loaded" />
+                )}
                 <Stat
                   label="log"
                   value={formatAge(proc.logModifiedAt)}
@@ -566,15 +744,9 @@ function WorkerGroup({
         </td>
       </tr>
 
-      {rows.length === 0 ? (
-        <tr className="border-line/60 border-b">
-          <td colSpan={9} className="px-3 py-1.5 pl-8 text-ink2">
-            no queues — nothing to drain
-          </td>
-        </tr>
-      ) : (
-        rows.map((q) => <QueueRow key={q.id} queue={q} alerts={alertsFor(alerts, 'queue', q.id)} />)
-      )}
+      {rows.map((q) => (
+        <QueueRow key={q.id} queue={q} alerts={alertsFor(alerts, 'queue', q.id)} />
+      ))}
     </>
   );
 }

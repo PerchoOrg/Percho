@@ -1,13 +1,17 @@
 /**
  * GET /api/admin/worker/host — launchd agents + machine health.
  *
- * Returns `{ available: false }` off the worker box instead of failing: the
- * hub is served from Vercel too, where there is no launchd and no log file,
- * and the queue panels still have something to say there.
+ * On the Mac the readings are taken now. Anywhere else — percho.co — they are
+ * the Mac's own last report (`host_status`, written twice a minute by
+ * `scripts/admin/mac-report.ts`), returned with `reportedAt` so the page can
+ * say how old they are and raise the alarm when they stop coming. Until
+ * phase605 this answered `{ available: false }` off the Mac, which is where
+ * the page is actually opened.
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { isWorkerHost, loadProcesses, loadSystem } from '@/lib/worker-hub/host';
+import { readHostAlerts, readHostHistory, readHostStatus } from '@/lib/worker-hub/status';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -17,16 +21,38 @@ export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
-  if (!isWorkerHost()) {
-    return NextResponse.json({
-      available: false,
-      reason: 'Not the worker host — the workers are launchd agents on the Mac mini.',
-    });
-  }
-
   try {
-    const [processes, system] = await Promise.all([loadProcesses(), loadSystem()]);
-    return NextResponse.json({ available: true, processes, system, at: new Date().toISOString() });
+    if (isWorkerHost()) {
+      const [processes, system] = await Promise.all([loadProcesses(), loadSystem()]);
+      return NextResponse.json({
+        available: true,
+        processes,
+        system,
+        at: new Date().toISOString(),
+      });
+    }
+
+    const [status, history, incidents] = await Promise.all([
+      readHostStatus(),
+      readHostHistory(),
+      readHostAlerts(),
+    ]);
+    if (!status) {
+      return NextResponse.json({
+        available: false,
+        reason: 'The Mac mini has not reported yet — com.percho.mac-report is not running on it.',
+      });
+    }
+    return NextResponse.json({
+      available: true,
+      processes: status.report.processes,
+      system: status.report.system,
+      tunnel: status.report.tunnel,
+      reportedAt: status.reportedAt,
+      history,
+      incidents,
+      at: new Date().toISOString(),
+    });
   } catch (e) {
     return NextResponse.json(
       { available: false, reason: e instanceof Error ? e.message : 'host read failed' },

@@ -1,0 +1,219 @@
+/**
+ * The Mac mini reports on itself (phase605).
+ *
+ * Everything the admin's Mac mini page shows about the machine — every launchd
+ * agent of ours, its pid, load, memory, disk, the tail of each log — can only
+ * be read on the Mac, and the page is opened on percho.co. So the Mac writes
+ * it down twice a minute:
+ *
+ *   host_status    the latest full reading, one row
+ *   host_samples   load / memory / agents up, every five minutes (eight days kept)
+ *
+ * and, with each report, runs any restart the page has left for it in
+ * `host_commands`. Nothing reaches into the Mac from outside; it asks.
+ *
+ * The email when something is down is not sent from here: a Mac that is off
+ * cannot say so. `host_watch()` in the database reads `problems` and the
+ * report's age every five minutes (`20261203090000_host_health.sql`).
+ *
+ * launchd keeps this running (`com.percho.mac-report.plist`). Like the share
+ * cuts, it never ends and does each report in a process of its own, so a
+ * merged change is the code of the next report and nobody restarts this.
+ * After loading the plist: `launchctl kickstart gui/$(id -u)/com.percho.mac-report`.
+ *
+ * Usage, from apps/web:
+ *   pnpm mac-report --once     # one report, and any waiting restart
+ *   pnpm mac-report --dry      # print the report, write nothing
+ *   pnpm mac-report            # every 30 s, for good (launchd)
+ *
+ * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
+ */
+import { execFile, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { promisify } from 'node:util';
+import { createClient } from '@supabase/supabase-js';
+import { deriveAlerts } from '../../apps/web/lib/worker-hub/alerts.js';
+import {
+  findManaged,
+  loadProcesses,
+  loadSystem,
+  restartAgent,
+  tailLog,
+} from '../../apps/web/lib/worker-hub/host.js';
+import { parseHostReport } from '../../apps/web/lib/worker-hub/report-schema.js';
+import {
+  HOST_NAME,
+  type HostReport,
+  type HostTunnel,
+  REPORT_LOG_LINES,
+  clipLogLines,
+  problemsFrom,
+  sampleFrom,
+  withRunTimes,
+} from '../../apps/web/lib/worker-hub/report.js';
+
+const EVERY_MS = 30_000;
+const SAMPLE_EVERY_MS = 5 * 60_000;
+const KEEP_SAMPLES_MS = 8 * 86_400_000;
+/** A restart nobody ran within this long was asked of a Mac that was away. */
+const COMMAND_TTL_MS = 10 * 60_000;
+
+const exec = promisify(execFile);
+const stamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
+const say = (line: string) => console.log(`${stamp()} ${line}`);
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+// Fill missing vars from .env.local (run from apps/web, as the usage says).
+for (const p of ['../../.env.local', '.env.local']) {
+  if (!existsSync(p)) continue;
+  for (const m of readFileSync(p, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
+    const [, name, value] = m;
+    if (name && value !== undefined && !process.env[name]) {
+      process.env[name] = value.trim().replace(/^"|"$/g, '');
+    }
+  }
+}
+
+/** ngrok carries Metro to the owner's phone; its address is on its command line. */
+async function readTunnel(): Promise<HostTunnel> {
+  try {
+    const { stdout } = await exec('/usr/bin/pgrep', ['-lf', 'ngrok http'], { timeout: 4000 });
+    const line = stdout.split('\n').find((l) => l.includes('ngrok'));
+    if (!line) return { running: false, url: null };
+    return { running: true, url: line.match(/--url[= ](\S+)/)?.[1] ?? null };
+  } catch {
+    // pgrep exits 1 when nothing matches.
+    return { running: false, url: null };
+  }
+}
+
+async function buildReport(before: HostReport | null, at: string): Promise<HostReport> {
+  const [loaded, system, tunnel] = await Promise.all([loadProcesses(), loadSystem(), readTunnel()]);
+  const processes = withRunTimes(loaded, before?.processes ?? null, at);
+
+  const logs: Record<string, string[]> = {};
+  await Promise.all(
+    processes.map(async (p) => {
+      if (!p.logPath) return;
+      try {
+        const tail = await tailLog(p.logPath, { limit: REPORT_LOG_LINES });
+        logs[p.id] = clipLogLines(tail.lines.map((l) => l.text));
+      } catch {
+        // No log yet: an agent that has never written one.
+      }
+    }),
+  );
+
+  // Queues are judged from the database by the page; here only the Mac.
+  const alerts = deriveAlerts({ processes, system, queues: [] });
+  return {
+    processes,
+    system,
+    logs,
+    tunnel,
+    problems: problemsFrom(alerts, before?.problems ?? null, at),
+  };
+}
+
+async function once(dry: boolean): Promise<void> {
+  if (dry) {
+    const report = await buildReport(null, new Date().toISOString());
+    console.log(JSON.stringify({ ...report, logs: Object.keys(report.logs) }, null, 2));
+    return;
+  }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    throw new Error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not found in .env.local');
+  }
+  const sb = createClient(url, key);
+  const now = Date.now();
+  const at = new Date(now).toISOString();
+
+  const prev = await sb.from('host_status').select('payload').eq('host', HOST_NAME).maybeSingle();
+  if (prev.error) throw new Error(`host_status read failed: ${prev.error.message}`);
+  const before = prev.data ? parseHostReport(prev.data.payload) : null;
+
+  const report = await buildReport(before, at);
+
+  const write = await sb
+    .from('host_status')
+    .upsert({ host: HOST_NAME, reported_at: at, payload: report });
+  if (write.error) throw new Error(`host_status write failed: ${write.error.message}`);
+
+  // What changed since the last report is the only thing worth a log line.
+  const was = new Set((before?.problems ?? []).map((p) => p.key));
+  const is = new Set(report.problems.map((p) => p.key));
+  for (const p of report.problems) if (!was.has(p.key)) say(`wrong: ${p.title}`);
+  for (const p of before?.problems ?? []) if (!is.has(p.key)) say(`cleared: ${p.title}`);
+
+  const last = await sb
+    .from('host_samples')
+    .select('at')
+    .eq('host', HOST_NAME)
+    .order('at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!last.data || now - new Date(last.data.at).getTime() >= SAMPLE_EVERY_MS - 5000) {
+    const sample = await sb
+      .from('host_samples')
+      .insert({ host: HOST_NAME, ...sampleFrom(report, at) });
+    if (sample.error) say(`sample not written: ${sample.error.message}`);
+    await sb
+      .from('host_samples')
+      .delete()
+      .eq('host', HOST_NAME)
+      .lt('at', new Date(now - KEEP_SAMPLES_MS).toISOString());
+  }
+
+  const waiting = await sb
+    .from('host_commands')
+    .select('id, action, target, requested_at')
+    .eq('host', HOST_NAME)
+    .is('done_at', null)
+    .order('id', { ascending: true })
+    .limit(10);
+  for (const cmd of waiting.data ?? []) {
+    const done = (ok: boolean, message: string) =>
+      sb
+        .from('host_commands')
+        .update({ done_at: new Date().toISOString(), ok, message })
+        .eq('id', cmd.id);
+    if (now - new Date(cmd.requested_at).getTime() > COMMAND_TTL_MS) {
+      await done(false, 'expired: the Mac was not reporting when this was asked');
+      continue;
+    }
+    const spec = cmd.action === 'restart' ? await findManaged(cmd.target) : null;
+    if (!spec) {
+      await done(false, 'no such agent on this Mac');
+      continue;
+    }
+    // Marked before it is run: restarting this reporter itself ends the
+    // process here, and a command still waiting would be run again for ever.
+    await done(true, 'restarted');
+    say(`restart ${spec.label} (asked from the page)`);
+    try {
+      await restartAgent(spec);
+    } catch (e) {
+      await done(false, e instanceof Error ? e.message.slice(0, 300) : 'restart failed');
+    }
+  }
+}
+
+async function main() {
+  const dry = process.argv.includes('--dry');
+  if (dry || process.argv.includes('--once')) {
+    await once(dry);
+    return;
+  }
+  say('reporting every 30 s');
+  for (;;) {
+    spawnSync('pnpm', ['--silent', 'mac-report', '--once'], { stdio: 'inherit' });
+    await wait(EVERY_MS);
+  }
+}
+
+main().catch((e) => {
+  console.error(`${stamp()} ${e instanceof Error ? e.message : e}`);
+  process.exit(1);
+});

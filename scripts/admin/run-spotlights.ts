@@ -3,9 +3,17 @@
  *
  * Owner 2026-12-02, on two Nottingham Gate Spotlights that sat `submitted`
  * with nobody told: 「为啥不自动开始跑？」. Submitting only changed a status;
- * the cut was an operator's two commands. This runs them: launchd calls it
- * every five minutes (`com.percho.spotlights.plist`), and it does nothing when
- * no Spotlight is waiting.
+ * the cut was an operator's two commands. This runs them, and does nothing
+ * when no Spotlight is waiting.
+ *
+ * launchd keeps `pnpm spotlights --watch` running (`com.percho.spotlights.plist`):
+ * it looks every two minutes and never ends, and when something is waiting it
+ * runs `pnpm spotlights` as a process of its own. Until phase605 launchd was
+ * asked to start this every five minutes instead, and on this Mac it did so
+ * once: `launchctl print` read `runs = 1` and `pended nondemand spawn =
+ * interval` ten hours after loading — the same held-back start the share cuts
+ * met (phase599.1). Nothing was waiting in those hours; the next Spotlight
+ * submitted would have waited for good.
  *
  * For each `submitted` Spotlight with no cut, oldest first, one at a time:
  *   1. a run of its own, stamped `step_results.spotlight` — the plan keeps the
@@ -29,6 +37,7 @@
  * Usage, from apps/web:
  *   pnpm spotlights                 # whatever is waiting
  *   pnpm spotlights --film <id>     # this one, again
+ *   pnpm spotlights --watch         # keep looking, for good (launchd)
  *
  * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -37,6 +46,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 
 const MAX_PER_DAY = 6;
+const LOOK_EVERY_MS = 2 * 60_000;
 /** No `ingest`: the community's website is not in a Spotlight's film. */
 const STEPS = 'research,resolve,photos,tag,plan,generate,explore,assemble';
 
@@ -116,6 +126,17 @@ async function createRun(filmId: string, communityId: string): Promise<string> {
 
 async function main() {
   const argv = process.argv.slice(2);
+  if (argv.includes('--watch')) {
+    for (;;) {
+      const { count } = await sb
+        .from('agent_films')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'submitted')
+        .is('assembly_id', null);
+      if (count) spawnSync('pnpm', ['--silent', 'spotlights'], { stdio: 'inherit' });
+      await new Promise((done) => setTimeout(done, LOOK_EVERY_MS));
+    }
+  }
   const only = argv.includes('--film') ? argv[argv.indexOf('--film') + 1] : undefined;
 
   let query = sb

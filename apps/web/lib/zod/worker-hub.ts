@@ -2,19 +2,18 @@
  * Request schemas for the /admin worker hub endpoints.
  *
  * The log and restart routes take an agent id that ends up selecting a file to
- * read and a launchd label to kick. Both are constrained to `MANAGED` ids here
- * rather than in the route, so neither a path nor a label can be shaped by the
- * request (CLAUDE.md §4).
+ * read and a launchd label to kick, so neither a path nor a label may be
+ * shaped by the request (CLAUDE.md §4).
  */
 
-import { MANAGED } from '@/lib/worker-hub/host';
 import { z } from 'zod';
 
-const AGENT_IDS = MANAGED.map((m) => m.id);
-
-const AgentId = z.string().refine((id) => AGENT_IDS.includes(id), {
-  message: `unknown agent (expected one of: ${AGENT_IDS.join(', ')})`,
-});
+/**
+ * The shape of an agent id. Whether there is such an agent is the route's to
+ * say (`findManaged` reads the Mac's LaunchAgents; off the Mac, the last
+ * report does) — the pattern is what keeps anything else out of a command.
+ */
+const AgentId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'unknown agent');
 
 export const WorkerLogQuery = z.object({
   source: AgentId,

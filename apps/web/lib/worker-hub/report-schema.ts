@@ -1,0 +1,30 @@
+/**
+ * Reading a `host_status` row back into a `HostReport`.
+ *
+ * Apart from `report.ts` so that the page, which imports that file for its
+ * types and its arithmetic, does not carry zod to the browser.
+ */
+
+import { z } from 'zod';
+import type { HostReport } from './report';
+
+/**
+ * The shape is checked only as far as the page needs to not fall over: this is
+ * a row our own script wrote with the service role, not input from outside.
+ */
+const reportSchema = z.object({
+  processes: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()),
+  system: z.object({ hostname: z.string(), loadAvg: z.array(z.number()) }).passthrough(),
+  logs: z.record(z.array(z.string())).default({}),
+  tunnel: z
+    .object({ running: z.boolean(), url: z.string().nullable() })
+    .default({ running: false, url: null }),
+  problems: z
+    .array(z.object({ key: z.string(), title: z.string(), detail: z.string(), since: z.string() }))
+    .default([]),
+});
+
+export function parseHostReport(payload: unknown): HostReport | null {
+  const parsed = reportSchema.safeParse(payload);
+  return parsed.success ? (parsed.data as unknown as HostReport) : null;
+}

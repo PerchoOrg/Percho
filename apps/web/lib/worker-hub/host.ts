@@ -1,18 +1,19 @@
 /**
  * Everything the worker hub knows about the machine it is running on.
  *
- * The two workers are launchd agents on the owner's Mac mini, not Vercel
- * functions — `com.percho.render-worker` and `com.percho.seedance-worker`
- * (plus the LiteLLM proxy they share). Their state lives in `launchctl`, `ps`
- * and two log files, and none of that is reachable from a deployed build. So
- * every reader here answers "not the worker host" instead of throwing when it
- * is asked off-box, and the hub's queue panels — which read Supabase and work
- * anywhere — keep rendering.
+ * The workers are launchd agents on the owner's Mac mini, not Vercel
+ * functions. Their state lives in `launchctl`, `ps` and their log files, and
+ * none of that is reachable from a deployed build — so these readers run on
+ * the Mac only. `scripts/admin/mac-report.ts` runs them there twice a minute
+ * and writes the result to `host_status`, which is what the deployed page
+ * reads (phase605; until then the page on percho.co had no machine half).
  *
- * The plists are the source of truth for log path, working directory and
- * program arguments; duplicating them here would rot. `MANAGED` is only the
- * allowlist of labels, and it is also what bounds the restart endpoint: a
- * label that is not in this list is never passed to `launchctl`.
+ * The plists are the source of truth for log path, working directory, program
+ * arguments and schedule; duplicating them here would rot. What is managed is
+ * every `com.percho.*.plist` in `~/Library/LaunchAgents` — in August that was
+ * three agents named in a list here, and by December the Mac ran fourteen with
+ * the list still naming three. Reading the folder is also what bounds a
+ * restart: an id that is not one of those files never reaches `launchctl`.
  */
 
 import { execFile } from 'node:child_process';
@@ -28,15 +29,23 @@ import {
   totalmem,
   uptime,
 } from 'node:os';
-import { dirname, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { promisify } from 'node:util';
 import {
+  AGENT_PREFIX,
+  type AgentSchedule,
   type DiskSnapshot,
   type LogLine,
   type MemorySnapshot,
   type ParseLogOptions,
+  type PlistSchedule,
+  agentFamily,
+  agentIdFromLabel,
+  agentName,
+  describeSchedule,
   parseDf,
   parseLaunchctlList,
+  parseLaunchctlRuns,
   parseLogChunk,
   parsePsTable,
   parseVmStat,
@@ -52,29 +61,52 @@ export interface ManagedSpec {
   description: string;
 }
 
-export const MANAGED: ManagedSpec[] = [
-  {
-    id: 'render-worker',
-    label: 'com.percho.render-worker',
-    name: 'Render worker',
-    description: 'ffmpeg / DepthFlow / enhance — drains six queues in priority order',
-  },
-  {
-    id: 'seedance-worker',
-    label: 'com.percho.seedance-worker',
-    name: 'Seedance worker',
-    description: 'submits and polls the two paid OpenRouter queues',
-  },
-  {
-    id: 'litellm',
-    label: 'com.percho.litellm',
-    name: 'LiteLLM proxy',
-    description: 'local model proxy on :4000',
-  },
-];
+const DESCRIPTIONS: Record<string, string> = {
+  'render-worker': 'ffmpeg / DepthFlow / enhance — drains the render queues in priority order',
+  'seedance-worker': 'submits and polls the two paid OpenRouter queues',
+  litellm: 'local model proxy on :4000',
+  'share-cuts': 'cuts the video an agent shares as a file',
+  spotlights: 'cuts every submitted Spotlight',
+  'fmls-refresh': 're-reads every live FMLS home',
+  'mac-report': 'writes these readings to the database for the deployed page',
+};
 
-export function findManaged(id: string): ManagedSpec | null {
-  return MANAGED.find((m) => m.id === id) ?? null;
+const FAMILY_ORDER = { render: 0, seedance: 1 } as const;
+
+/** Render workers first, then Seedance, then the rest by name. */
+function compareAgents(a: string, b: string): number {
+  const fa = agentFamily(a);
+  const fb = agentFamily(b);
+  const ra = fa ? FAMILY_ORDER[fa] : 2;
+  const rb = fb ? FAMILY_ORDER[fb] : 2;
+  return ra - rb || a.localeCompare(b, undefined, { numeric: true });
+}
+
+/** Every launchd agent of ours installed on this Mac. */
+export async function listManaged(): Promise<ManagedSpec[]> {
+  let names: string[] = [];
+  try {
+    names = await readdir(join(homedir(), 'Library', 'LaunchAgents'));
+  } catch {
+    return [];
+  }
+  return names
+    .filter((n) => n.startsWith(AGENT_PREFIX) && n.endsWith('.plist'))
+    .map((n) => agentIdFromLabel(n.slice(0, -'.plist'.length)))
+    .filter((id): id is string => id !== null)
+    .sort(compareAgents)
+    .map((id) => ({
+      id,
+      label: `${AGENT_PREFIX}${id}`,
+      name: agentName(id),
+      description:
+        DESCRIPTIONS[id] ??
+        (agentFamily(id) === 'render' ? (DESCRIPTIONS['render-worker'] ?? '') : ''),
+    }));
+}
+
+export async function findManaged(id: string): Promise<ManagedSpec | null> {
+  return (await listManaged()).find((m) => m.id === id) ?? null;
 }
 
 /**
@@ -101,7 +133,7 @@ async function runQuiet(cmd: string, args: string[]): Promise<string | null> {
   }
 }
 
-interface Plist {
+interface Plist extends PlistSchedule {
   ProgramArguments?: string[];
   WorkingDirectory?: string;
   StandardOutPath?: string;
@@ -136,6 +168,14 @@ function entryScript(args: string[] | undefined): string | null {
 async function newestSourceMtime(script: string): Promise<number | null> {
   const dir = dirname(script);
   const ext = extname(script);
+  // `scripts/admin` is a folder of unrelated scripts, not one program: an edit
+  // to a neighbour says nothing about this agent, and there is one most days.
+  if (basename(dir) === 'admin') {
+    return stat(script).then(
+      (s) => s.mtimeMs,
+      () => null,
+    );
+  }
   try {
     const names = await readdir(dir);
     const stats = await Promise.all(
@@ -199,12 +239,26 @@ export interface ProcessSnapshot {
   /** Source edited after the process booted: it is running yesterday's code. */
   stale: boolean;
   repo: RepoInfo | null;
+  /** Set for a job launchd starts on a schedule; null for one it keeps running. */
+  schedule: AgentSchedule | null;
+  /** How many times launchd has started it since it was loaded. */
+  runs: number | null;
+  /**
+   * When a scheduled job last started. Not something launchd reports: the
+   * reporter stamps it when `runs` moves (`withRunTimes`), so it is null here.
+   */
+  lastRunAt: string | null;
 }
 
 export async function loadProcesses(): Promise<ProcessSnapshot[]> {
-  const plists = await Promise.all(MANAGED.map((m) => readPlist(m.label)));
-  const list = (await runQuiet('/bin/launchctl', ['list'])) ?? '';
-  const entries = MANAGED.map((m) => parseLaunchctlList(list, m.label));
+  const specs = await listManaged();
+  const uid = process.getuid?.() ?? 501;
+  const [plists, prints, list] = await Promise.all([
+    Promise.all(specs.map((m) => readPlist(m.label))),
+    Promise.all(specs.map((m) => runQuiet('/bin/launchctl', ['print', `gui/${uid}/${m.label}`]))),
+    runQuiet('/bin/launchctl', ['list']),
+  ]);
+  const entries = specs.map((m) => parseLaunchctlList(list ?? '', m.label));
 
   const pids = entries.map((e) => e?.pid).filter((p): p is number => typeof p === 'number');
   const ps = pids.length
@@ -214,7 +268,7 @@ export async function loadProcesses(): Promise<ProcessSnapshot[]> {
     : new Map();
 
   return Promise.all(
-    MANAGED.map(async (spec, i) => {
+    specs.map(async (spec, i) => {
       const plist = plists[i];
       const entry = entries[i];
       const pid = entry?.pid ?? null;
@@ -251,6 +305,9 @@ export async function loadProcesses(): Promise<ProcessSnapshot[]> {
         sourceModifiedAt: sourceMtime ? new Date(sourceMtime).toISOString() : null,
         stale: !!(startedAt && sourceMtime && sourceMtime > startedAt.getTime()),
         repo,
+        schedule: plist ? describeSchedule(plist) : null,
+        runs: parseLaunchctlRuns(prints[i] ?? ''),
+        lastRunAt: null,
       } satisfies ProcessSnapshot;
     }),
   );
@@ -358,8 +415,8 @@ export async function tailLog(path: string, opts: ParseLogOptions = {}): Promise
 }
 
 /**
- * `launchctl kickstart -k` — stop if running, then start. The label must come
- * from `MANAGED`; the caller resolves it by id so no request string ever
+ * `launchctl kickstart -k` — stop if running, then start. The spec must come
+ * from `findManaged`; the caller resolves it by id so no request string ever
  * reaches the command line.
  */
 export async function restartAgent(spec: ManagedSpec): Promise<void> {

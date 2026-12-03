@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  agentFamily,
+  agentIdFromLabel,
+  agentName,
   classify,
+  describeSchedule,
   isNoise,
   parseDf,
   parseEtime,
   parseLaunchctlList,
+  parseLaunchctlRuns,
   parseLogChunk,
   parsePsTable,
   parseVmStat,
@@ -183,5 +188,75 @@ describe('parseLogChunk', () => {
   it('reads a timestamp when the line carries one', () => {
     const [line] = parseLogChunk('[seedance-worker 2026-08-21T05:44:00.452Z] tick done');
     expect(line?.ts).toBe('2026-08-21T05:44:00.452Z');
+  });
+});
+
+describe('launchd agents', () => {
+  it('takes an id only from a label of ours', () => {
+    expect(agentIdFromLabel('com.percho.render-worker-cpu-2')).toBe('render-worker-cpu-2');
+    expect(agentIdFromLabel('com.apple.Finder')).toBeNull();
+    expect(agentIdFromLabel('com.percho.')).toBeNull();
+    expect(agentIdFromLabel('com.percho.a; rm -rf')).toBeNull();
+    expect(agentIdFromLabel('com.percho.Upper')).toBeNull();
+  });
+
+  it('names an agent from its id', () => {
+    expect(agentName('render-worker')).toBe('Render worker');
+    expect(agentName('render-worker-cpu-2')).toBe('Render worker CPU 2');
+    expect(agentName('share-cuts')).toBe('Share cuts');
+    expect(agentName('litellm')).toBe('LiteLLM proxy');
+    expect(agentName('fmls-refresh')).toBe('FMLS refresh');
+  });
+
+  it('knows which queues an agent drains', () => {
+    expect(agentFamily('render-worker')).toBe('render');
+    expect(agentFamily('render-worker-6')).toBe('render');
+    expect(agentFamily('render-worker-cpu-1')).toBe('render');
+    expect(agentFamily('seedance-worker')).toBe('seedance');
+    expect(agentFamily('share-cuts')).toBeNull();
+  });
+
+  it('reads the run count from launchctl print', () => {
+    const text = '\tstate = not running\n\truns = 33\n\tlast exit code = 0\n';
+    expect(parseLaunchctlRuns(text)).toBe(33);
+    expect(parseLaunchctlRuns('Could not find service')).toBeNull();
+  });
+});
+
+describe('describeSchedule', () => {
+  it('is null for a job that is meant to stay up', () => {
+    expect(describeSchedule({})).toBeNull();
+  });
+
+  it('reads an interval', () => {
+    expect(describeSchedule({ StartInterval: 300 })).toEqual({
+      label: 'every 5 min',
+      maxGapSec: 300,
+    });
+    expect(describeSchedule({ StartInterval: 7200 })?.label).toBe('every 2 h');
+  });
+
+  it('reads daily times and the longest wait between them', () => {
+    expect(
+      describeSchedule({
+        StartCalendarInterval: [
+          { Hour: 13, Minute: 17 },
+          { Hour: 1, Minute: 17 },
+          { Hour: 7, Minute: 17 },
+          { Hour: 19, Minute: 17 },
+        ],
+      }),
+    ).toEqual({ label: '01:17 · 07:17 · 13:17 · 19:17', maxGapSec: 6 * 3600 });
+  });
+
+  it('takes one daily time as a day apart', () => {
+    expect(describeSchedule({ StartCalendarInterval: { Hour: 3, Minute: 0 } })).toEqual({
+      label: '03:00',
+      maxGapSec: 86_400,
+    });
+  });
+
+  it('takes an entry with no hour as hourly', () => {
+    expect(describeSchedule({ StartCalendarInterval: { Minute: 5 } })?.maxGapSec).toBe(3600);
   });
 });

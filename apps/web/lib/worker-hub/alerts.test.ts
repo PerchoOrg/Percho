@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACTIVE_STALL_SEC,
   LOG_SILENCE_SEC,
+  REPORT_STALE_SEC,
   WAITING_STALL_SEC,
   alertsFor,
   deriveAlerts,
@@ -36,6 +37,9 @@ function proc(over: Partial<ProcessSnapshot> = {}): ProcessSnapshot {
     sourceModifiedAt: agoIso(7200),
     stale: false,
     repo: null,
+    schedule: null,
+    runs: 1,
+    lastRunAt: null,
     ...over,
   };
 }
@@ -194,6 +198,7 @@ describe('deriveAlerts', () => {
 describe('worstLevel', () => {
   const bare = (level: 'info' | 'error') => ({
     level,
+    code: '',
     title: '',
     detail: '',
     scope: { kind: 'system' } as const,
@@ -233,5 +238,81 @@ describe('alert attribution', () => {
     const host = systemAlerts(alerts);
     expect(host.map((a) => a.title)).toEqual(['Disk 98% full']);
     expect(alertsFor(alerts, 'process', 'render-worker')).not.toContain(host[0]);
+  });
+});
+
+describe('scheduled jobs', () => {
+  const scheduled = (over: Partial<ProcessSnapshot> = {}) =>
+    proc({
+      id: 'spotlights',
+      name: 'Spotlights',
+      running: false,
+      pid: null,
+      schedule: { label: 'every 5 min', maxGapSec: 300 },
+      lastRunAt: agoIso(120),
+      ...over,
+    });
+  const run = (p: ProcessSnapshot) =>
+    deriveAlerts({ processes: [p], system: system(), queues: [], now: NOW });
+
+  it('does not call a job between runs "not running"', () => {
+    expect(run(scheduled())).toEqual([]);
+  });
+
+  it('says so when the last run failed', () => {
+    const alerts = run(scheduled({ lastExitCode: 1 }));
+    expect(alerts[0]).toMatchObject({ level: 'error', code: 'failed-run' });
+  });
+
+  it('says so when launchd has stopped starting it', () => {
+    const alerts = run(scheduled({ lastRunAt: agoIso(9 * 3600) }));
+    expect(alerts[0]).toMatchObject({ level: 'error', code: 'overdue' });
+    expect(alerts[0]?.title).toBe('Spotlights has not run for 9.0h');
+  });
+
+  it('allows two intervals and ten minutes before calling it late', () => {
+    expect(run(scheduled({ lastRunAt: agoIso(300 * 2 + 590) }))).toEqual([]);
+  });
+
+  it('says nothing about a job it has never seen start', () => {
+    expect(run(scheduled({ lastRunAt: null }))).toEqual([]);
+  });
+});
+
+describe('a Mac that has gone quiet', () => {
+  it('raises one alert in place of what the old report says', () => {
+    const alerts = deriveAlerts({
+      processes: [proc({ running: false, pid: null })],
+      system: system({ disk: { totalBytes: 100, freeBytes: 2, usedPct: 98 } }),
+      queues: [],
+      reportAgeSec: 14 * 60,
+      now: NOW,
+    });
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({ level: 'error', code: 'offline' });
+    expect(alerts[0]?.title).toBe('Mac mini has not reported for 14m');
+  });
+
+  it('still judges the queues, which are read from the database', () => {
+    const alerts = deriveAlerts({
+      processes: [],
+      system: null,
+      queues: [queue({ waiting: 3, oldestWaitingAt: agoIso(WAITING_STALL_SEC + 60) })],
+      reportAgeSec: REPORT_STALE_SEC + 1,
+      now: NOW,
+    });
+    expect(alerts.map((a) => a.code).sort()).toEqual(['offline', 'waiting']);
+  });
+
+  it('trusts a report a minute old', () => {
+    expect(
+      deriveAlerts({
+        processes: [proc()],
+        system: system(),
+        queues: [],
+        reportAgeSec: 60,
+        now: NOW,
+      }),
+    ).toEqual([]);
   });
 });
