@@ -6,12 +6,14 @@
  *   POST /api/mobile/agent/share-video   body { kind, slug }
  *     → 200 { url, percent } | 400 | 401 | 403 { error: 'not_enabled' } | 404 { error: 'no_film' } | 502
  *
- * `url` is the MP4 once Cloudflare has made it, null while it is being made
- * (`percent` says how far) — the app asks again. Only an agent with
+ * `url` is the MP4 once it is made, null while it is being made (`percent`
+ * says how far) — the app asks again. The file is the film's share cut
+ * (`lib/share/share-cut.ts`); the film as Cloudflare holds it when that
+ * cannot be had. Only an agent with
  * `agents.video_share_enabled`; the film is the one their share link plays.
  * A home has no such file: an FMLS listing's film stays on percho.co.
  */
-import { requireAgent, sharedFilmUid, videoShareAllowed } from '@/lib/agent-films/server';
+import { requireAgent, shareCut, sharedFilmUid, videoShareAllowed } from '@/lib/agent-films/server';
 import { requestDownload } from '@/lib/cloudflare/stream';
 import { ShareVideo } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
@@ -36,6 +38,11 @@ export async function POST(req: Request) {
 
   const uid = await sharedFilmUid(auth.agent.id, parsed.data);
   if (!uid) return NextResponse.json({ error: 'no_film' }, { status: 404 });
+
+  // The share cut — Percho's mark and the closing card (phase598) — when it
+  // is there or on its way; otherwise the film as it is.
+  const cut = await shareCut(auth.agent, uid);
+  if (cut) return NextResponse.json(cut);
 
   try {
     return NextResponse.json(await requestDownload(uid));

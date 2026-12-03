@@ -22,6 +22,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:40 UTC — phase598: the share cut — a shared video carries Percho's mark and ends on a card
+
+**Objective**: Owner, after sharing his first film as a file (phase592): 「share video是个裸video 有没有办法加上percho的logo和名字 ？ 还有超链接 或者水印什么的」; to the sample (phase594, `/demos/share-video-mark-v1`): 「左上角不加percho.co 我们的目的是让人看到价值然后explore more by downloadimg the app, 要说点话 需要加二维码吗」; then 「1.1.3以及过了 不要用网页 都做！」.
+**Actions**:
+- `apps/web/lib/share/share-cut.ts` (+ 13 tests) — the pure half: the mark (app icon + "Percho", upper left, inside what a 9:16 fit keeps) and the closing card (icon, Percho, "Feel the neighborhood first, then find your home.", "Free on the App Store / Search “Percho”", then the sharing agent's photo, name, brokerage · phone) as HTML sized to the film; the ffmpeg arguments (film under the mark, then a 3.5 s card faded in from white, silent); `cutAnswer`, what the app is told while it waits.
+- `supabase/migrations/20261203030000_share_cuts.sql` — `share_cuts` (film uid × agent, `requested` / `ready` / `failed`, the card as drawn, the file's address). RLS on, no policies. `database.types.ts` by hand.
+- `lib/agent-films/server.ts` `shareCut`; `POST /api/mobile/agent/share-video` answers with the cut — asks for one when there is none or the agent's card has changed — and falls back to the film as Cloudflare holds it (phase592) when the cut failed, nobody has made it in 100 s, or the table is missing.
+- `scripts/admin/run-share-cuts.ts` (`pnpm share-cuts`, `--retry`) + `com.percho.share-cuts.plist` (every 10 s on the render Mac): Stream download → ffprobe → two headless-Chrome shots → ffmpeg (libx264 veryfast, crf 21) → `ai-videos/share-cuts/<uid>/<agent>.mp4` → row `ready`.
+**Decisions**:
+- No QR code (told him: the viewer is on the phone they would scan with, and a code in a video cannot be long-pressed) and no web address anywhere, his word — the card says to search the name. No clickable link: a video file cannot hold one.
+- The words on the card: the first line is the shared page's vision line (phase593); the second pair is mine, put to him as 「Free on the App Store · search "Percho"」 and accepted with 「不要用网页」.
+- Made on demand, per agent, not pre-rendered for every film: the app already polls, a cut is ~6 s of ffmpeg, and the feature is to be sold to more agents than two.
+- Chrome for the drawings: this Mac's ffmpeg has no `drawtext`, and the card needs a round photo and wrapped type.
+- Supabase storage, not a second Stream video: the file is ready the moment it is uploaded.
+- The bare film as the fallback, not an error: an agent mid-conversation gets a video either way. It is the one case where a file leaves without the mark.
+- No app change, no OTA: the app still asks the same route.
+**Verification**: web `tsc` clean; `lib/share` + `lib/cloudflare` 26 pass; biome clean on the new files. A real cut of Suwanee Green made by hand with the same arguments: 5.6 s, 81.5 s long, 47.8 MB; a frame from the middle and the card looked at. The job end to end, and the agent's photo on the card, are checked after the migration is pushed — see phase598.1.
+**Risks**: (1) the render Mac asleep or the job stopped → after 100 s the bare film goes out. (2) Chrome at `/Applications/Google Chrome.app` is now a dependency of the job. (3) The app gives up after 120 s; a cut normally lands in well under a minute. (4) Photos credited on the page (Google, Commons, MLS galleries) are still uncredited in the file.
+
+
 ## 2026-12-03 01:28 UTC — phase596.1: the twenty-sixth production OTA — the card's place label, to both runtimes
 
 **Objective**: Owner: 「ota」, after phase595 and phase596.
