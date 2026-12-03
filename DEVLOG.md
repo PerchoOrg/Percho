@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 14:05 UTC — phase633.1: thirty-fifth production OTA — the "Human review" bar, both live runtimes
+
+**Objective**: Owner, after phase633: 「ota」.
+**Actions**: published from main `747cb5ff` with phase631's three review-copy files (`app/community/review.tsx`, `components/community/ReviewsSection.tsx`, `lib/reviews/reviews.ts`) put back to `30ec0075` — that copy still waits for his word. 1.1.3 (27): app.json at version 1.1.3 / buildNumber 27, fingerprint `d4a72525…`, group `9370fe8b-8f44-4daf-8d13-cc8ef2db39de`. 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…`, group `274f02c6-ae07-4af3-9594-6921cc11e3d4`. Typecheck and 1201 tests passed on the published tree.
+**Resolution**: Published; arrives on the second cold start. Only the owner's account is shown the bar. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Risks**: 1.1.4 (29) was built before phase633 and its runtime `a6a41273…` has no update; once released it needs its own. Still unreleased in the store app: phase631's "read before it appears" review copy.
+
 ## 2026-12-03 14:00 UTC — phase634: the closing page has the place's picture beside its name; a sharer's line stays on one line
 
 **Objective**: Owner, on phase632's pages: 「community名字旁边加一个照片 地址尽量写在一行」.
