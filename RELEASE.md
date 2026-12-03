@@ -18,6 +18,10 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- A shared video now ends on a closing screen — get the app, contact the agent who shared it, or watch again — instead of starting over
+- Under the button on a shared video: one line on what Percho is for, and that the app is free
+- Someone opening a shared video on an Android phone is offered the full web page, not an App Store link that cannot help them
+- Taps on a shared video's button are now counted, by the agent who shared it
 - A shared video link now shows the Percho icon at the top, the same one as in the App Store
 - New neighbourhood video: Suwanee Green, in Suwanee
 - A neighbourhood with no website of its own can now get a video: its pool, playground and entrance come from the photos agents post with homes for sale there

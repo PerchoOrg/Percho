@@ -9,6 +9,7 @@
  * alone and a button to the app (`app/watch/`, phase336; the owner did not
  * want a shared link to open the full web page).
  */
+import { linkSourceSchema } from '@/lib/zod/link-source';
 import type { Metadata } from 'next';
 
 /** Apple Developer team (`docs/ios-release.md`) and the app's bundle id (`app.json`). */
@@ -84,4 +85,35 @@ export function sharedPageMetadata(page: {
 /** Where shared links point. Production is `www` (the apex 308s to it). */
 export function siteOrigin(): string {
   return (process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.percho.co').replace(/\/$/, '');
+}
+
+/** The button under a shared film: where it goes, what it says, the small print below it. */
+export type WatchCta = { href: string; label: string; note: string };
+
+/**
+ * A shared film's button (phase593). It goes through `/app`, so a tap is
+ * counted with who shared the film (`share-<agent>`, or `share`). The App
+ * Store is no use to an Android phone, so there the button opens the place's
+ * full web page instead — `/app` forwards to `to`.
+ */
+export function watchCta(page: {
+  userAgent: string | null;
+  /** The `?agent=` the link came with. */
+  agent?: string | undefined;
+  /** The full page for the same place, site-relative: `/c/…`, `/city/…`, `/v/…`. */
+  fullPath?: string | undefined;
+}): WatchCta {
+  const named = linkSourceSchema.safeParse(`share-${page.agent ?? ''}`.slice(0, 40));
+  const source = page.agent && named.success ? named.data : 'share';
+  if (page.fullPath && /android/i.test(page.userAgent ?? ''))
+    return {
+      href: `/app?s=${source}&to=${encodeURIComponent(page.fullPath)}`,
+      label: 'See the full page',
+      note: 'The Percho app is on iPhone',
+    };
+  return {
+    href: `/app?s=${source}`,
+    label: 'See more in the Percho app',
+    note: 'Free on the App Store',
+  };
 }

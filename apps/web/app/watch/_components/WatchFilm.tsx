@@ -15,8 +15,14 @@
  * No photo-credit line (phase336.4, owner: "去掉flim photo那一块"): the page
  * is the feed card's film, and the card carries none either. The credits are
  * on the full pages, `/c/<slug>` and `/city/<slug>`.
+ *
+ * phase593 (owner: 「做1234」): the button is counted and knows an Android phone
+ * (`watchCta`); under it, what Percho is for in one line; and the film no
+ * longer loops — it ends on a card with the same line, the button, the agent
+ * and "Watch again".
  */
 import { attachHls } from '@/app/(public)/_components/feed/attach-hls';
+import type { WatchCta } from '@/lib/share/app-links';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 export type WatchFilmProps = {
@@ -25,7 +31,7 @@ export type WatchFilmProps = {
   name: string;
   line: string | null;
   film: { url: string; poster: string | null } | null;
-  appStoreUrl: string;
+  cta: WatchCta;
   /**
    * Small print under the button — a shared HOME's listing brokerage, FMLS
    * number and the FMLS disclosures (`/watch/home/[id]`). Neighbourhood and
@@ -46,15 +52,10 @@ export type WatchFilmProps = {
   };
 };
 
-export function WatchFilm({
-  eyebrow,
-  name,
-  line,
-  film,
-  appStoreUrl,
-  footnote,
-  agent,
-}: WatchFilmProps) {
+/** What Percho is for, in the owner's words. */
+const VISION = 'Feel the neighborhood first, then find your home.';
+
+export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
   /**
@@ -68,6 +69,8 @@ export function WatchFilm({
   const [blocked, setBlocked] = useState(false);
   /** Paused by the viewer (phase336.3, owner: "不能暂停") — tap the film to toggle. */
   const [paused, setPaused] = useState(false);
+  /** The film has played through: the end card is up. */
+  const [ended, setEnded] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -112,6 +115,20 @@ export function WatchFilm({
     else el.pause();
   };
 
+  const watchAgain = () => {
+    const el = ref.current;
+    if (!el) return;
+    setEnded(false);
+    el.currentTime = 0;
+    void el.play().catch(() => {});
+  };
+
+  const contactHref = agent
+    ? agent.phone
+      ? `tel:${agent.phone.replace(/[^\d+]/g, '')}`
+      : `mailto:${agent.email}`
+    : null;
+
   const toggleSound = () => {
     const el = ref.current;
     if (!el) return;
@@ -127,7 +144,6 @@ export function WatchFilm({
           ref={ref}
           autoPlay
           muted
-          loop
           playsInline
           poster={film.poster ?? undefined}
           // Whatever started it, a film that is playing needs no play button.
@@ -136,6 +152,7 @@ export function WatchFilm({
             setPaused(false);
           }}
           onPause={() => setPaused(true)}
+          onEnded={() => setEnded(true)}
           // The whole film, from the top (phase336.3, owner: "左边被truncate了
           // 一部分"). A phone screen is far narrower than the film's 135:197,
           // so `cover` cut its sides — and the figures are drawn from the left
@@ -228,9 +245,7 @@ export function WatchFilm({
               </span>
             </span>
             <a
-              href={
-                agent.phone ? `tel:${agent.phone.replace(/[^\d+]/g, '')}` : `mailto:${agent.email}`
-              }
+              href={contactHref ?? undefined}
               className="shrink-0 rounded-full bg-white px-3.5 py-1.5 font-semibold text-ink text-xs"
             >
               Contact
@@ -238,13 +253,45 @@ export function WatchFilm({
           </div>
         ) : null}
         <a
-          href={appStoreUrl}
+          href={cta.href}
           className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-ink"
         >
-          See more in the Percho app
+          {cta.label}
         </a>
+        <p className="mt-2 text-center text-white/70 text-xs">
+          {VISION} {cta.note}.
+        </p>
         {footnote ? <div className="mt-3">{footnote}</div> : null}
       </div>
+
+      {ended ? (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/85 px-8 text-center">
+          <p className="font-medium text-white/70 text-xs uppercase tracking-[0.14em]">{name}</p>
+          <p className="mt-3 font-semibold text-2xl leading-tight tracking-tight">{VISION}</p>
+          <a
+            href={cta.href}
+            className="mt-7 block w-full max-w-xs rounded-full bg-white py-3 font-semibold text-ink"
+          >
+            {cta.label}
+          </a>
+          <p className="mt-2 text-white/70 text-xs">{cta.note}</p>
+          {agent && contactHref ? (
+            <a
+              href={contactHref}
+              className="mt-3 block w-full max-w-xs rounded-full border border-white/60 py-3 font-semibold"
+            >
+              Contact {agent.name}
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={watchAgain}
+            className="mt-5 text-sm text-white/80 underline"
+          >
+            Watch again
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
