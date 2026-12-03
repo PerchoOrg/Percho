@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-03
+- The share button is now the last one in the top right corner — on every card, and on a neighbourhood's, a city's and a home's page. The heart sits just beside it
 - On a place's card, the Homes / Communities button is now white like Explore, so the two buttons at the lower right match
 
 ### 2026-12-02

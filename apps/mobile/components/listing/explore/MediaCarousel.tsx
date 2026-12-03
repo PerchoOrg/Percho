@@ -277,6 +277,9 @@ export function MediaCarousel(props: MediaCarouselProps) {
 					<Text style={styles.gbtnGlyph}>←</Text>
 				</Pressable>
 				<View style={styles.navRight}>
+					<Pressable onPress={onToggleSave} hitSlop={10} style={styles.gbtn}>
+						<SaveGlyph saved={saved} size={16} color={explore.ink} />
+					</Pressable>
 					{onShare && (
 						<Pressable
 							onPress={onShare}
@@ -287,9 +290,6 @@ export function MediaCarousel(props: MediaCarouselProps) {
 							<Text style={styles.gbtnGlyph}>↑</Text>
 						</Pressable>
 					)}
-					<Pressable onPress={onToggleSave} hitSlop={10} style={styles.gbtn}>
-						<SaveGlyph saved={saved} size={16} color={explore.ink} />
-					</Pressable>
 				</View>
 			</View>
 

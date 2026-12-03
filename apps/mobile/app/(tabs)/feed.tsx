@@ -1819,6 +1819,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							width: cardWidth,
 							height: page.cardHeight,
 						}}
+						shared={!!topCard && !!shareTargetForCard(topCard)}
 						{...(tutorialDeck ? { deckLabel: tutorialDeck } : {})}
 						onDone={finishTutorial}
 					/>
