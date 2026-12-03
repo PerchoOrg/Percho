@@ -43,6 +43,12 @@ describe('the drawings', () => {
     expect(html).toContain('background:transparent');
   });
 
+  it('the mark says Percho twice: in the corner, and large across the middle', () => {
+    const html = markHtml(frame);
+    expect(html.match(/>Percho</g)).toHaveLength(2);
+    expect(html).toContain('top:50%');
+  });
+
   const place = { place: 'Laurel Springs', sub: 'Suwanee, GA' };
   const dana = agentSharer(
     {

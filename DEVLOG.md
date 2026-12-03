@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 19:55 UTC — phase648: the share cut's mark is also large and faint across the middle
+
+**Objective**: Owner, on phase647's four drawings: 「倾向大的 但是不要过于影响画面」.
+**Actions**: `markHtml` (`apps/web/lib/share/share-cut.ts`) — the corner mark as it was, plus "Percho" once more across the middle of the frame: 21 u tall (about 70% of the width a 9:16 fit keeps), white at 18% with a faint shadow so it holds on sky. Drawing 4 was 30%; 14 / 18 / 22% were tried on three River Walk frames and 18 is the faintest that still reads on a bright one. `CUT_VERSION` 7 → 8, `BODY_VERSION` 1 → 2. One test added. The real mark over four frames is at the top of `/demos/share-watermark-v1`.
+**Consequence**: every cut is in an old design, so the job's ten-minute `--fill` asks for all of them again — each film's body is remade (about half a minute each, no paid calls; an agent's own request still goes first). The kept `-b1-` bodies in `~/Library/Caches/percho-share-cuts/` are orphans now (~36 MB each); left in place until he has seen the new mark, then they can go.
+**Verification**: `vitest run lib/share` 35 passed, web tsc 0 outside apps/mobile, biome clean on `lib/share`.
+**Next steps**: his look at a shared file on the phone; delete the `-b1-` bodies after.
+
 ## 2026-12-03 19:45 UTC — phase647: share-cut watermark — four drawings for the owner to pick (demo only)
 
 **Objective**: Owner: 「现在的水印太小 很容易被截掉 搞满屏那种？」 — the share cut's mark (icon + "Percho", upper left, `markHtml` in `apps/web/lib/share/share-cut.ts`) goes with a crop of the top strip.
