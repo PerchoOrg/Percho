@@ -2281,12 +2281,12 @@ def process_photo_clip(row: dict[str, Any]) -> None:
         # The box is drawn on the original (phase600). An enhanced copy has the
         # same framing; a reframed one has been cropped and extended, and the
         # box no longer says where anything is.
-        # And it is applied only once a person has ruled on it (phase612, owner:
-        # 「要approve 不然就不改」): `subject_box_by` is set by Approve and by a
-        # hand-drawn box. A model's box nobody has looked at is a proposal.
+        # The model's box is applied too, not only one a person has ruled on
+        # (phase644, owner: 「绿线应该是默认的」 — every film); a hand-drawn or
+        # approved box replaces the model's in `subject_box`.
         subject_box = (
             p.get("subject_box")
-            if p.get("subject_box_by") and read_path != p.get("outpainted_path")
+            if read_path != p.get("outpainted_path")
             else None
         )
         # How hard it is kept (phase602, generate.py `sweeps`): a person's box

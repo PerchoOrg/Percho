@@ -36,12 +36,7 @@
  * `agent_film_id` null. Each film a ruling touches gets its own cut.
  */
 
-import {
-  appliedBox,
-  asSubjectBox,
-  boxAwaitsRecut,
-  requeueClipsForBox,
-} from '@/lib/poi/subject-box';
+import { appliedBox, boxAwaitsRecut, requeueClipsForBox } from '@/lib/poi/subject-box';
 import type { Json } from '@/lib/supabase/database.types';
 import type { createServiceClient } from '@/lib/supabase/server';
 
@@ -394,10 +389,11 @@ async function rulingsOn(sb: Db, films: readonly FilmRow[]) {
   let proposals = 0;
   for (const p of photos) {
     if (rejected.has(p.id)) continue;
-    // Only a box he has ruled on is applied (phase612); the rest wait for him.
-    if (appliedBox(p)) {
-      if (await boxAwaitsRecut(sb, p.id)) reframed.add(p.id);
-    } else if (asSubjectBox(p.subject_box)) proposals += 1;
+    // Every box is applied (phase644); one nobody has ruled on is still
+    // counted, so the bar can say how many are left to review.
+    if (!appliedBox(p)) continue;
+    if (await boxAwaitsRecut(sb, p.id)) reframed.add(p.id);
+    if (!p.subject_box_by) proposals += 1;
   }
   return { photos, rejected, reframed, proposals };
 }

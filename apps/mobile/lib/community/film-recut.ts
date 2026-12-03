@@ -5,8 +5,8 @@
 
 /**
  * "2 to remove, 3 to re-frame · 12 not reviewed" — what a re-cut would do,
- * then how many of the model's proposals he has not ruled on. A re-cut leaves
- * those as they are (phase612: only what he approved is applied). With no
+ * then how many of the model's boxes he has not ruled on. A re-cut applies
+ * them too (phase644: the model's box is the default). With no
  * change waiting the line is the review's own state (phase633; owner:
  * 「给具体状态」): how many photos are left to rule on, or that all are.
  */
