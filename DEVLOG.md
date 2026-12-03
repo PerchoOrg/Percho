@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 15:45 UTC — phase638: Waterside's card shows the builder's starting price; a builder poster for the Providence Group meeting
+
+**Objective**: Owner, on his way to The Providence Group, to my note that Waterside's card showed Peachtree Corners' $537K and not their $409,900: 「现在就改」; and 「给我一个一页的海报 包括对builder有什么好处 用之前的海报模版 waterside小区」, with his "Experience Your Next Home." poster attached.
+**Actions**:
+- `scripts/admin/community-profiles/waterside-norcross.json`: `estimate` $410K, "new homes from", basis "The Providence Group's starting price, December 2026" — the same form as Ward's Crossing. $409,900 read on the builder's Waterside page today (and the lowest of their 27 Active FMLS rows on 2026-12-02). `community:profile waterside-norcross --apply`, 1 profile written.
+- `apps/web/public/demos/providence-v1/poster.html` / `.png` (2048×3072) / `.pdf` (one page): his poster's layout redrawn in HTML — it exists in the repo only as a picture — with "Percho for Builders", "Buyers Choose the Neighborhood First.", "Waterside's film is already made.", four things a builder gets (agents post the community under their own name; the sales center on every video; their footage in the cut; monthly views, shares and scans), a phone showing Waterside's card as the app deals it ($410K new homes from · A+ · 14 min to I-285) over a frame of its film, and the pack's QR to `/watch/c/waterside-norcross`. `poster-waterside.jpg` is that frame.
+**Decisions**: no price on the poster — the one-pager carries it and he has not confirmed it. No App Store badge: the QR opens the film, which is what the room should watch. The four promises are the one-pager's, so the two sheets say the same thing.
+**Verification**: production `/api/mobile/community/waterside-norcross` returns the new estimate. Poster rendered with headless Chrome and looked at whole and at the phone's header. Not printed, not seen on a device; the card in the app not looked at.
+**Risks**: the poster repeats three promises that are not built (sales center on the page and on every shared video, the monthly report) — phase624's list. The Explore page's "Home value $537K" row is the city's and is unchanged.
+**Next steps**: how the meeting went.
+
+
 ## 2026-12-03 15:09 UTC — phase637.1: the thirty-sixth production OTA — an agent's share panel, both live runtimes
 
 **Objective**: Owner, after phase637: 「ota」.
