@@ -92,6 +92,12 @@ export interface CommunityFilmDTO {
   videoUrl: string;
   posterUrl: string;
   tourSegments?: TourSegment[];
+  /**
+   * This film's own Photos wall (phase624) — the page's `photos` are those of
+   * the film it opens on, and a buyer who picks another film should page
+   * through that one's. Absent when it has none.
+   */
+  photos?: CommunityPhotoDTO[];
   /** True for an agent's Spotlight; absent for Percho's own film. */
   spotlight?: true;
   /** The Spotlight's agent — absent when they keep their name off it. */
@@ -254,17 +260,21 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   const all = videos.filmsByCommunity.get(row.id) ?? [];
   const listed = all.length > 1 ? all : [];
   const videoUrl = uid ? streamManifestUrl(uid) : null;
-  const [photoCredits, photos, credits] = await Promise.all([
+  const [photoCredits, photos, credits, otherWalls] = await Promise.all([
     fetchFilmPhotoCredits(uid),
     fetchCommunityPhotos(row.id, uid),
     spotlightCredits(listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : []))),
+    // Each listed film's own wall; the one the page opens on is `photos`.
+    Promise.all(listed.map((f) => (f.uid === uid ? null : fetchCommunityPhotos(row.id, f.uid)))),
   ]);
-  const films = listed.map((f): CommunityFilmDTO => {
+  const films = listed.map((f, i): CommunityFilmDTO => {
     const by = f.agentFilmId ? credits.get(f.agentFilmId) : undefined;
+    const wall = otherWalls[i] ?? photos;
     return {
       videoUrl: streamManifestUrl(f.uid),
       posterUrl: streamPosterUrl(f.uid),
       ...(f.segments.length > 0 ? { tourSegments: f.segments } : {}),
+      ...(wall.length > 0 ? { photos: wall } : {}),
       ...(f.agentFilmId ? { spotlight: true as const } : {}),
       ...(by ? { by } : {}),
     };
