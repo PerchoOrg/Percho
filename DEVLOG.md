@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 17:40 UTC — phase642.1: thirty-seventh production OTA — the search examples card can be put away, both live runtimes
+
+**Objective**: Owner: 「ota」, right after phase642.
+**Actions**: `eas-cli update:list` first — both runtimes last took phase637 (from `ed756c53`). Published from main `92809dba` in ws7 with another session's phase639 alert copy (`lib/share/share-video.ts`) put back to `ed756c53` and phase631's three review-copy files put back to `30ec0075` — the tree differed from the last release by `app/(tabs)/search.tsx` alone. Mobile tsc 0, vitest 1203.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `32a168c2-c912-4c9d-9e50-3635809900d2`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `6895143a-39da-421a-b4dd-478c1a6d010a`.
+**Issues**: a fingerprint taken in a `.claude/worktrees` checkout with `node_modules` symlinked from the reference worktree read `f8ef689d…`, not `d4a72525…`; in a ws worktree with its own install it matched. Publish from a ws worktree.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy and phase639's "isn't ready yet" alert.
+
 ## 2026-12-03 17:22 UTC — phase642: the search box's examples card can be put away
 
 **Objective**: Owner: 「打开搜索页面 点击搜索框 出现下拉 没法退出下拉去看地图」.
