@@ -18,6 +18,8 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- On a card in the feed, tapping the place line above it ("Suwanee, GA · Gwinnett County") opens the map, the same as the Map button
+- On a card, the place label at the top left now lines up with the round buttons beside it, and the Explore button sits level with the name
 - A shared video now ends on a closing screen — get the app, contact the agent who shared it, or watch again — instead of starting over
 - Under the button on a shared video: one line on what Percho is for, and that the app is free
 - Someone opening a shared video on an Android phone is offered the full web page, not an App Store link that cannot help them

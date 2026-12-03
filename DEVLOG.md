@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:06 UTC — phase595: the card's label on the buttons' middle line, the place line opens the map, Explore level with the name
+
+**Objective**: Owner, on a phone screenshot of Suwanee Green's card: 「左上角的label中线应该和右边的几个按钮中线水平一致 / 左上角的地址能不能变成链接可以跳转到地图上 / 右下角的最下面一个button和进程条的距离应该和左边title和进程条的距离一样」.
+**Actions**:
+- `apps/mobile/components/cards/CommunityFace.tsx` — `badgeSlot` is `CORNER_DISC` (36) tall from `CORNER_INSET` and centres the place pill in it; the pill is about 29 tall and hung from the same top as the discs, so its middle was 3–4 pt above theirs. `ACTIONS_BOTTOM` 22 → 31: the lowest button's word now stands on the name's baseline. Worked from the type, not the boxes — the name's box ends 24 up and DM Serif Display at 30 pt has 10 pt under the baseline (hhea −335/1000); the 11.5 pt word has 3 under its own. `FeedTutorial` reads the constant and follows.
+- `apps/mobile/components/feed/PlaceBlock.tsx` — the place line ("Suwanee, GA · Gwinnett County") is a `Pressable` that runs `onOpenMap`, the same handler as the Map button beside it; with no map to open it is text and does not dim. `theme/place-block.test.ts` counts five controls and pins the link.
+**Decisions**: 「左上角的地址」 read as the place line over the card, not the pill on it (he called the pill "label" in the same message). If he meant the pill — "Town Center Park" opening the map on that park — that is a different change: the map would need a mark for a place that is not a community. The line keeps its look; the Map pill beside it is what says "map".
+**Resolution**: mobile `tsc` 0, 1177 tests pass, biome clean on the three files (the import-order note on `CommunityFace.tsx` was there before). Not seen on a device; no OTA sent.
+**Next steps**: his word for the OTA; his answer on which "地址" he meant if it was the pill.
+
 ## 2026-12-03 01:25 UTC — phase594: a voiced narration line is kept and read back; a re-cut no longer re-voices a film
 
 **Objective**: Owner, on learning that re-assembling the eight city films had re-voiced them: 「为啥重新合成需要配音？顺序都不变 只是ui上的变化」, then 「修！ decouple this make all building blocks separate so they don't depend on each other」.

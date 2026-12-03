@@ -188,7 +188,12 @@ import { redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
-import { CORNER_DISC, CORNER_GAP, CardCorner } from "./CardCorner";
+import {
+	CORNER_DISC,
+	CORNER_GAP,
+	CORNER_INSET,
+	CardCorner,
+} from "./CardCorner";
 import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
 
 /**
@@ -249,8 +254,14 @@ const RAIL_BOTTOM = 92;
  * points at them with these.
  */
 export const ACTIONS_RIGHT = 8;
-/** Just over the progress bar: the lowest button is level with the name. */
-export const ACTIONS_BOTTOM = 22;
+/**
+ * The lowest button's word stands on the name's baseline, so both are the
+ * same distance over the progress bar (phase595; owner: 「最下面一个button和
+ * 进程条的距离应该和左边title和进程条的距离一样」). The name's box ends 24 up
+ * and its 30pt serif sets the baseline 10 above that; the word's is 3 above
+ * its own box. At 22 the word sat 9pt under the name.
+ */
+export const ACTIONS_BOTTOM = 31;
 /** The column: wide enough for "Communities" under its disc. */
 export const ACTIONS_WIDTH = 72;
 export const ACTION_DISC = 46;
@@ -1259,9 +1270,14 @@ const styles = StyleSheet.create({
 	 */
 	badgeSlot: {
 		position: "absolute",
-		top: 12,
+		top: CORNER_INSET,
 		left: 12,
 		right: PLACE_RIGHT,
+		// As tall as the discs in the other corner and centred in that
+		// height, so the label and the buttons share one middle line
+		// (phase595; owner: 「label中线应该和右边的几个按钮中线水平一致」).
+		height: CORNER_DISC,
+		justifyContent: "center",
 		zIndex: 2,
 	},
 	/**

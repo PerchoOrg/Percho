@@ -283,11 +283,12 @@ describe("what the block must not become", () => {
 	/**
 	 * Separate controls, each its own target: Map, a figure — on a place's
 	 * own page, the way back (phase404.9) — and over a home card, "more"
-	 * (phase543). The place line is text since phase404.10. Never one button around the
-	 * block.
+	 * (phase543). The place line was text from phase404.10 and opens the map,
+	 * as Map does, since phase595. Never one button around the block.
 	 */
 	it("wraps no shared button around the block", () => {
-		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(4);
+		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(5);
+		expect(CODE).toContain("{ onPress: onOpenMap, accessibilityRole:");
 		const wrap = CODE.slice(CODE.indexOf("<View style={[styles.wrap"));
 		expect(wrap.slice(0, 80)).not.toContain("Pressable");
 	});
