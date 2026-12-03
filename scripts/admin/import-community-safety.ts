@@ -67,6 +67,7 @@ const FIRE_M = 15_000;
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.openstreetmap.fr/api/interpreter',
 ];
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -122,15 +123,24 @@ interface Element {
 /** One Overpass request. The instances shed load with a 429 / 502 / 504; the
  * next one, or the same one a few seconds later, answers. */
 async function overpass(query: string): Promise<Element[]> {
-  let res: Response | undefined;
-  for (let attempt = 0; attempt < 6 && !res?.ok; attempt++) {
+  let status: number | undefined;
+  for (let attempt = 0; attempt < 6; attempt++) {
     if (attempt > 0) await pause(4000 * attempt);
-    res = await fetch(`${OVERPASS[attempt % OVERPASS.length]}?data=${encodeURIComponent(query)}`, {
-      headers: { 'User-Agent': AGENT },
-    }).catch(() => undefined);
+    const res = await fetch(
+      `${OVERPASS[attempt % OVERPASS.length]}?data=${encodeURIComponent(query)}`,
+      {
+        headers: { 'User-Agent': AGENT },
+      },
+    ).catch(() => undefined);
+    status = res?.status;
+    if (!res?.ok) continue;
+    // An instance whose database is down answers 200 with an error page
+    // (phase652: both did, and The View at Shiloh Ridge's cut stopped on it).
+    const body = (await res.json().catch(() => null)) as { elements?: Element[] } | null;
+    if (body?.elements) return body.elements;
+    status = undefined;
   }
-  if (!res?.ok) throw new Error(`Overpass ${res?.status ?? 'unreachable'}`);
-  return ((await res.json()) as { elements: Element[] }).elements;
+  throw new Error(`Overpass ${status ?? 'gave no data'}`);
 }
 
 /** A named element as a place, with its website when it is an https one. */
