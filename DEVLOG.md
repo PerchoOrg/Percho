@@ -28,6 +28,13 @@ rotation, not on the way in.
 **Actions**: `components/community/AddMaterialSection.tsx` heading `Add more ${kind} photos` (was "Your photos and videos"); button, line under it and `/contribute` unchanged. Demo page updated to match.
 **Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent — awaits his word.
 
+## 2026-12-03 21:25 UTC — phase648.4: centre mark samples with the icon and name at top centre (demo only)
+
+**Objective**: Owner: 「上面的logo和字移到正中间上方」. Samples only (phase648.2).
+**Actions**: `/demos/share-watermark-v1` leads with two rows — B (28 u, white 36%) and C (28 u, 46%) — each with the icon and "Percho" centred at the top instead of upper left; A dropped. Frames are now clean ones from Stream's thumbnails (the kept bodies carry the old corner mark).
+**Issues**: Vercel built neither phase648.3's push nor the next agent's (no deployment for 25+ min); the page was not live when he answered. Triggering a deploy by hand needs his say-so.
+**Next steps**: his letter; then `markHtml` (both marks), the closing page's icon and name to top centre to match (he allowed either: 「要么左上角 要么中间上方」), versions 10 / 4.
+
 ## 2026-12-03 20:40 UTC — phase648.3: centre mark — three sizes and strengths for the owner (demo only)
 
 **Objective**: Owner on the 26% proposal: 「中间这个再大一点？ 再深一点？」. Samples only — nothing in `share-cut.ts` (see phase648.2).
