@@ -22,6 +22,9 @@
 /**
  * In walk-through order: the sequence someone shown around would see them in.
  * `other` and `streetscape` sort last on purpose — see `communityActSlots`.
+ * `nearby` — shops just outside the gate — comes after the streets (owner
+ * 2026-12-03, of the Shiloh Ridge plaza video: 「要这个视频 但是放到小区内街道
+ * 内容之后」).
  */
 export const AMENITIES = [
   'entrance',
@@ -36,6 +39,7 @@ export const AMENITIES = [
   'fitness',
   'other',
   'streetscape',
+  'nearby',
 ] as const;
 
 export type Amenity = (typeof AMENITIES)[number];
@@ -59,6 +63,7 @@ export const AMENITY_LABEL: Record<Amenity, string> = {
   fitness: 'Fitness Center',
   other: 'Amenities',
   streetscape: 'Neighborhood',
+  nearby: 'Nearby',
 };
 
 /**
@@ -131,6 +136,7 @@ export function amenityOf(tags: {
     if (amenity === 'entrance' && commercial) continue;
     if (pattern.test(haystack)) return amenity;
   }
+  if (commercial) return 'nearby';
   return tags.residential_scope === 'multiple_homes' ? 'streetscape' : 'other';
 }
 
@@ -181,7 +187,9 @@ export function communityActSlots(
   const countOf = (a: Amenity) => available.get(a) ?? 0;
   const present = (a: Amenity, n: number) => countOf(a) >= n && ceilingFor(a) >= n;
 
-  const named = AMENITIES.filter((a) => a !== 'streetscape' && a !== 'other' && countOf(a) > 0);
+  const named = AMENITIES.filter(
+    (a) => a !== 'streetscape' && a !== 'other' && a !== 'nearby' && countOf(a) > 0,
+  );
   // Ties break on walk order, so the allocation is stable across re-runs.
   const byDepth = [...named].sort(
     (a, b) => countOf(b) - countOf(a) || amenityOrder(a) - amenityOrder(b),
@@ -194,6 +202,7 @@ export function communityActSlots(
     for (const a of byDepth) if (present(a, n)) queue.push(a);
   }
   for (let n = 1; n <= opts.ceiling; n++) if (present('other', n)) queue.push('other');
+  for (let n = 1; n <= opts.ceiling; n++) if (present('nearby', n)) queue.push('nearby');
 
   const slots = new Map<Amenity, number>();
   for (const a of queue.slice(0, Math.max(0, budget))) {

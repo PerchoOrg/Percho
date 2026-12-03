@@ -90,14 +90,14 @@ describe('amenityOf', () => {
 });
 
 describe('a shop sign is not the entrance (phase655)', () => {
-  it("files a plaza's pylon sign as other, and keeps a real gate", () => {
+  it("files a plaza's pylon sign as nearby, and keeps a real gate", () => {
     expect(
       amenityOf({
         tags: ['retail', 'signage', 'dining', 'commercial'],
         primary_category: 'signage',
         residential_scope: 'none',
       }),
-    ).toBe('other');
+    ).toBe('nearby');
     expect(
       amenityOf({
         tags: ['community', 'entrance', 'signage', 'landscaping'],
@@ -112,7 +112,7 @@ describe('amenityOrder', () => {
   it('walks entrance → clubhouse → pool → courts, and leaves last', () => {
     const walk = [...AMENITIES].sort((a, b) => amenityOrder(a) - amenityOrder(b));
     expect(walk.slice(0, 4)).toEqual(['entrance', 'clubhouse', 'pool', 'courts']);
-    expect(walk.at(-1)).toBe('streetscape');
+    expect(walk.slice(-2)).toEqual(['streetscape', 'nearby']);
   });
 });
 

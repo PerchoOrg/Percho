@@ -35,6 +35,16 @@ rotation, not on the way in.
 **Not used**: the clubhouse front and two of the three entrance photos (scheduler's pick). **Not fixed**: the site reader still misses CSS background images; one in-community photo still passes the `no_community_footage` gate, so a community like this never reaches the FMLS step on its own. FMLS licence §3.7 note as in phase589 — these photos go through the tagger and DepthFlow.
 **Next steps**: his look at the film; his word on the two fixes.
 
+## 2026-12-03 22:25 UTC — phase656: shops outside the gate play after the community's streets
+
+**Objective**: Owner, to the two questions left by phase655: 「1对 2要这个视频 但是放到小区内街道内容之后」 — 1: my reading of 「取下来」 (pick the sign out automatically; else use the video as before) stands, nothing more to build; 2: keep the Shiloh Ridge plaza video, but after the in-community street shots.
+**Actions**: `tour-orchestrator/amenity.ts` — a new amenity `nearby`, last in `AMENITIES` (after `streetscape`), label "Nearby". `amenityOf` returns it for photos whose tags say `retail / commercial / shopping` and that no other rule placed (they were `other`). `communityActSlots` never counts it as a named amenity and gives it leftover clips after `other`, as `other` had. `tour-steps/shots.ts` — `homesLast` does not count it as an amenity; its clip is named "Near <Community>" rather than "<Community> Nearby". Tests: the walk order now ends `streetscape, nearby`; a scheduler case puts entrance → streetscape → nearby.
+**Shiloh Ridge**: `pnpm tour the-view-at-shiloh-ridge --run 0ceb532b… --agent-film d1ad56ca… --steps plan,generate,explore,assemble` → gate video → entrance drive photo → landscaping video → street photo → plaza video ("Near The View at Shiloh Ridge", "Local services lie right outside.") → Marietta Square… Assembly `0cbdf331…` (stream `28d35a1b…`) ready and linked as the Spotlight's `assembly_id`; still `submitted`. Thumbnails at 1–37 s looked at: in that order.
+**Verification**: web tsc 0; `vitest run lib/poi` 531 passed; biome clean (one earlier warning).
+**Risks**: a community-site photo of a mixed-use community's own shops tagged `retail` now plays at the end of the act instead of in the middle; its share of clips is unchanged.
+
+---
+
 ## 2026-12-03 22:15 UTC — phase655: an agent's video that reads the community's name opens the film; a shop's sign is not the entrance
 
 **Objective**: Owner, on his Spotlight of The View at Shiloh Ridge (`d1ad56ca…`, run `0ceb532b…`): 「上传的照片和视频也要tag 统一规划 我刚才上传的视频有gate的社区名字 应该是第一个 如果识别到大门旁边的名字可以取下来 如果自动识别不到就可以用！」

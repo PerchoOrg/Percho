@@ -292,6 +292,30 @@ describe('scheduleClips — golden fixture', () => {
     expect(runs).toEqual(['entrance', 'clubhouse', 'pool', 'streetscape']);
   });
 
+  it('plays the shops outside the gate after the streets (phase656)', () => {
+    const base = GOLDEN_PHOTOS.slice(0, 3);
+    const layout: Amenity[] = ['nearby', 'streetscape', 'entrance'];
+    const photos: PhotoMeta[] = base.map((p, i) => ({
+      ...p,
+      bucket: 'amenities',
+      poi_id: 'one-synthetic-poi',
+      poi_name: 'The View at Shiloh Ridge',
+      amenity: layout[i]!,
+    }));
+    const ids = new Set(photos.map((p) => p.photo_id));
+    const annotations: PhotoAnnotation[] = GOLDEN_ANNOTATIONS.filter((a) =>
+      ids.has(a.photo_id),
+    ).map((a) => ({ ...a, poi_pair_with: null, pair_role: null }));
+
+    const { clips } = scheduleClips(annotations, photos);
+    const amenityOf = new Map(photos.map((p) => [p.photo_id, p.amenity!]));
+    expect(clips.slice(0, 3).map((c) => amenityOf.get(c.photo_id))).toEqual([
+      'entrance',
+      'streetscape',
+      'nearby',
+    ]);
+  });
+
   it('opens on a video that reads the community name, ahead of the opener', () => {
     // The Shiloh Ridge gate video (phase655): two entrance shots, the Curator's
     // opener a photo of the drive — the video with the sign still plays first.
