@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- "Share video" on a city (Suwanee, Alpharetta) now gives the video with the Percho mark and the closing screen, like every other one — the longest videos were coming out without them
 - A review of a neighbourhood or city now shows as soon as it is written — nobody has to approve it first
 - A video no longer loses what a photo is about off the side of the screen — the entrance sign, the name on a building. The frame now stays on it, and pans across it when it is too wide to fit. Applies to each video as it is re-made
 - On a video card, tapping the place label at the top left ("0.6 mi | Town Center Park") opens the map on that place, with its name marked
