@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SUBJECT_MODEL_STRONG,
   SUBJECT_RULES,
   asSubjectBox,
   boxFromModel,
@@ -100,12 +101,37 @@ describe('how hard a box is kept', () => {
   });
 
   // A 3:2 photo: the frame shows 45.7% of its width.
-  it('pans a wide sign, never a wide building, and not a sign only just too wide', () => {
+  it('pans across anything wider than the frame, whatever it holds', () => {
     expect(sweeps([0.2, 0.3, 0.6, 0.4], 'text', 1500, 1000)).toBe(true);
-    expect(sweeps([0.2, 0.3, 0.6, 0.4], 'place', 1500, 1000)).toBe(false);
-    expect(sweeps([0.25, 0.3, 0.5, 0.4], 'text', 1500, 1000)).toBe(false);
+    expect(sweeps([0.2, 0.3, 0.6, 0.4], 'place', 1500, 1000)).toBe(true);
     expect(sweeps([0.25, 0.3, 0.5, 0.4], 'always', 1500, 1000)).toBe(true);
     expect(sweeps([0.4, 0.3, 0.2, 0.4], 'always', 1500, 1000)).toBe(false);
+  });
+
+  it('never pans a place up and down', () => {
+    // A photo narrower than the frame: the height is what overflows.
+    expect(sweeps([0.3, 0, 0.3, 1], 'place', 800, 1600)).toBe(false);
+    expect(sweeps([0.3, 0, 0.3, 1], 'text', 800, 1600)).toBe(true);
+  });
+
+  it('asks the strong model about a photo only the tag call answered', () => {
+    const tagged = {
+      footage: null,
+      subject_box_at: '2026-12-03T02:00:00Z',
+      subject_box_source: 'ai',
+      subject_box: [0.1, 0.1, 0.5, 0.5],
+      subject_box_kind: 'place',
+      subject_box_model: 'gemini-3.1-flash-lite',
+    };
+    expect(mayAskModel(tagged, SUBJECT_MODEL_STRONG)).toBe(true);
+    expect(
+      mayAskModel({ ...tagged, subject_box_model: SUBJECT_MODEL_STRONG }, SUBJECT_MODEL_STRONG),
+    ).toBe(false);
+    // What a person approved is not asked about again by any model.
+    expect(mayAskModel({ ...tagged, subject_box_by: 'agent-1' }, SUBJECT_MODEL_STRONG)).toBe(false);
+    expect(mayAskModel({ ...tagged, subject_box_source: 'manual' }, SUBJECT_MODEL_STRONG)).toBe(
+      false,
+    );
   });
 
   it('asks once more about a model box that has no kind yet', () => {

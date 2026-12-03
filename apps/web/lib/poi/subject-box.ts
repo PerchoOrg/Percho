@@ -57,9 +57,10 @@ const MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
 export const SUBJECT_RULES = `The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time, so the frame has to be put on the right part of it.
 
 Box the part of the photo that SHOWS the place it is named for — the thing a viewer must see to recognise it:
-- a building: its main front, with its entrance and its name if the name is on it;
-- a pool, playground, court, pavilion, field or park feature: that feature itself;
-- an entrance or monument sign of the place: the whole sign with all its lettering.
+- a shop, restaurant or other business whose NAME is lettered on its front: the whole name, every letter, and nothing more than the name needs — the rest of the building does not have to be in the box;
+- an entrance or monument sign of the place: the whole sign with all its lettering;
+- a pool, a lake or pond, courts, a playground, a field, a pavilion or another park feature: ALL of it, edge to edge, as wide as it is — these are shown as a wide view;
+- any other building: its main front, with its entrance.
 
 Rules:
 - The subject is the place itself, never a small notice, rules board, banner, parked car, lamp post or other incidental object, even if it has writing on it.
@@ -69,16 +70,18 @@ Rules:
 
 The box is [ymin, xmin, ymax, xmax], integers 0-1000.
 
-Say also what the box holds: "text" if it is a sign or the place's name in lettering and little else; "place" otherwise.`;
+Say also what the box holds: "text" if it is a sign or a name in lettering; "place" otherwise.`;
 
 /**
  * The stronger model for boxes (phase607). The owner, on the first library
  * run: 「新主体也不对」 — flash-lite, told to look for lettering and not told
  * what the photo was of, boxed rules boards and corner shop signs. On 27 such
  * photos, naming the place got flash-lite to about 16 right and this model to
- * about 25. It is ~$0.004 a photo against ~$0.0003, and a call of its own, so
- * it is used where it is asked for (`findSubjectBoxes(…, { model })`) and is
- * not yet the default: he asked for a small test first.
+ * about 25. It costs about $0.01 a photo against the tag call's $0.001
+ * (measured 2026-12-03: it thinks before answering, and the thinking is
+ * billed as output), so it is not used to tag — a community has 100-200
+ * candidate photos. It is asked only about the photos in a film's cut, by the
+ * `generate` step: about $0.30 a film (owner: 「按照你说的来做」).
  */
 export const SUBJECT_MODEL_STRONG = 'gemini-3.1-pro-preview';
 
@@ -121,21 +124,24 @@ export function subjectKeep(p: {
   return p.subject_box_kind === 'text' ? 'text' : 'place';
 }
 
-/** `SWEEP_FROM` in generate.py: a subject this much wider than the frame is not panned. */
-const SWEEP_FROM = 1.15;
-
-/** Will a clip of this photo pan across its box? PURE — generate.py `sweeps`, for counting. */
+/**
+ * Will a clip of this photo pan across its box? PURE — generate.py `sweeps`,
+ * for counting. Any box wider than the frame is panned (phase608): lettering
+ * and a hand-drawn box end to end, a place slowly and as far as that reaches.
+ * Only a place is never panned up and down.
+ */
 export function sweeps(
   box: SubjectBox,
   keep: 'always' | 'text' | 'place',
   width: number,
   height: number,
 ): boolean {
-  if (keep === 'place' || !(width > 0 && height > 0)) return false;
+  if (!(width > 0 && height > 0)) return false;
   const ar = width / height;
   const frame = CANVAS_W / CANVAS_H;
-  const over = Math.max(box[2] / Math.min(1, frame / ar), box[3] / Math.min(1, ar / frame));
-  return over > (keep === 'always' ? 1 : SWEEP_FROM);
+  const wide = box[2] > Math.min(1, frame / ar);
+  const tall = box[3] > Math.min(1, ar / frame);
+  return wide || (tall && keep !== 'place');
 }
 
 /** Smallest side a box may have; anything thinner is a line, not a subject. */
@@ -195,6 +201,9 @@ export function asSubjectBox(value: unknown): SubjectBox | null {
 
 interface PhotoForBox {
   footage: unknown;
+  /** Who ruled on the box: set by a hand-drawn box and by an approval. */
+  subject_box_by?: string | null;
+  subject_box_model?: string | null;
   subject_box?: unknown;
   subject_box_kind?: string | null;
   subject_box_at: string | null;
@@ -210,9 +219,12 @@ interface PhotoForBox {
  * a model's box from before it was asked what the box holds (phase600's, a
  * day's worth) is asked once more, for its kind.
  */
-export function mayAskModel(p: PhotoForBox): boolean {
-  if (p.subject_box_source === 'manual' || p.footage) return false;
+export function mayAskModel(p: PhotoForBox, model: string = MODEL): boolean {
+  // A person's box, and a model's box a person approved, are final.
+  if (p.subject_box_source === 'manual' || p.subject_box_by || p.footage) return false;
   if (!p.subject_box_at) return true;
+  // The strong model is asked about a photo only the tag call has answered.
+  if (model === SUBJECT_MODEL_STRONG) return p.subject_box_model !== SUBJECT_MODEL_STRONG;
   return p.subject_box != null && !p.subject_box_kind;
 }
 
@@ -310,7 +322,7 @@ export async function findSubjectBoxes(
     const { data, error } = await sb
       .from('poi_photos')
       .select(
-        'id, storage_path, footage, subject_box, subject_box_kind, subject_box_at, subject_box_source, poi:pois(display_name)',
+        'id, storage_path, footage, subject_box, subject_box_kind, subject_box_at, subject_box_source, subject_box_by, subject_box_model, poi:pois(display_name)',
       )
       .in('id', ids.slice(i, i + 100));
     if (error) {
@@ -320,7 +332,9 @@ export async function findSubjectBoxes(
     rows.push(...(data ?? []));
   }
   const ask = rows.filter((p) =>
-    opts.redo ? p.subject_box_source !== 'manual' && !p.footage : mayAskModel(p),
+    opts.redo
+      ? p.subject_box_source !== 'manual' && !p.subject_box_by && !p.footage
+      : mayAskModel(p, opts.model ?? MODEL),
   );
   run.skipped = ids.length - ask.length;
 
@@ -346,11 +360,13 @@ export async function findSubjectBoxes(
         .update({
           subject_box: box,
           subject_box_kind: kind,
+          subject_box_model: opts.model ?? MODEL,
           subject_box_source: 'ai',
           subject_box_at: new Date().toISOString(),
         })
         .eq('id', p.id)
-        .or('subject_box_source.is.null,subject_box_source.neq.manual');
+        .or('subject_box_source.is.null,subject_box_source.neq.manual')
+        .is('subject_box_by', null);
       if (upErr) throw new Error(upErr.message);
       if (box) run.found += 1;
       else run.none += 1;
@@ -512,6 +528,12 @@ export async function approveSubjectBox(
     .eq('id', photoId)
     .maybeSingle();
   await recordRuling(sb, photoId, agentId, 'approved', asSubjectBox(data?.subject_box), reason);
+  // Marked as ruled on, so no later model run replaces what a person approved.
+  const { error } = await sb
+    .from('poi_photos')
+    .update({ subject_box_by: agentId })
+    .eq('id', photoId);
+  if (error) throw new Error(`approve subject box: ${error.message}`);
 }
 
 /** The newest ruling on a photo's box, or null when nobody has looked. */
@@ -552,6 +574,7 @@ export async function saveSubjectBox(
     .update({
       subject_box: box,
       subject_box_kind: null,
+      subject_box_model: null,
       subject_box_source: 'manual',
       subject_box_by: agentId,
       subject_box_at: new Date().toISOString(),

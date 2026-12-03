@@ -3271,6 +3271,7 @@ export type Database = {
           subject_box_at: string | null
           subject_box_by: string | null
           subject_box_kind: string | null
+          subject_box_model: string | null
           subject_box_source: string | null
           tagged_at: string | null
           width_px: number | null
@@ -3313,6 +3314,7 @@ export type Database = {
           subject_box_at?: string | null
           subject_box_by?: string | null
           subject_box_kind?: string | null
+          subject_box_model?: string | null
           subject_box_source?: string | null
           tagged_at?: string | null
           width_px?: number | null
@@ -3355,6 +3357,7 @@ export type Database = {
           subject_box_at?: string | null
           subject_box_by?: string | null
           subject_box_kind?: string | null
+          subject_box_model?: string | null
           subject_box_source?: string | null
           tagged_at?: string | null
           width_px?: number | null

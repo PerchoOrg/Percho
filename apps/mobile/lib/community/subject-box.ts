@@ -85,9 +85,6 @@ export function widerThanFrame(
 /** How a clip treats a box — the server's `subjectKeep`. */
 export type SubjectKeep = "always" | "text" | "place";
 
-/** `SWEEP_FROM` on the server: a subject this much wider than the frame is not panned. */
-const SWEEP_FROM = 1.15;
-
 /**
  * What a box does to the film's frame, for showing it as a proposal on the
  * photo (phase606). Rects are normalized to the photo.
@@ -97,8 +94,9 @@ const SWEEP_FROM = 1.15;
  *   end   a pan's last position; absent when the frame does not pan
  *
  * `change` says which of the three things the box does: "fix" (the subject
- * fits and is held), "pan" (it is panned across), "shift" (too wide and not
- * panned: the frame moves onto its middle). The arithmetic is the server's
+ * fits and is held), "pan" (it is wider than the frame and panned across —
+ * a place slowly, so the drawn ends are the most it can reach), "shift" (a
+ * place too tall for the frame: the frame moves onto its middle). The arithmetic is the server's
  * (`keep_plan` / `sweeps` in generate.py) reduced to where the frame sits.
  */
 export function proposalFrames(
@@ -120,8 +118,9 @@ export function proposalFrames(
 		Math.min(hi, Math.max(lo, n));
 	const now = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
 	const [bx, by, bw, bh] = box;
-	const over = Math.max(bw / w, bh / h);
-	const pans = keep !== "place" && over > (keep === "always" ? 1 : SWEEP_FROM);
+	// Anything wider than the frame is panned (phase608); a place only sideways,
+	// and slowly, so its pan may stop short of the box's ends.
+	const pans = bw > w || (bh > h && keep !== "place");
 	// Along one axis: inside the frame when it fits, else about its middle.
 	const sit = (lo: number, len: number, win: number) =>
 		len <= win
@@ -139,6 +138,6 @@ export function proposalFrames(
 	return {
 		now,
 		next: { x: sit(bx, bw, w), y: sit(by, bh, h), w, h },
-		change: over <= 1 ? "fix" : "shift",
+		change: bh <= h ? "fix" : "shift",
 	};
 }
