@@ -322,7 +322,12 @@ export default function CityScreen() {
 					// Share (phase335) — the city's web page, which opens here
 					// when the buyer has the app.
 					onShare={() =>
-						openShareSheet({ kind: "city", slug: data.slug, name: data.name })
+						openShareSheet({
+							kind: "city",
+							slug: data.slug,
+							name: data.name,
+							...(data.posterUrl ? { image: data.posterUrl } : {}),
+						})
 					}
 				/>
 

@@ -26,6 +26,12 @@ export type AgentCard = {
 	 */
 	canShareVideo?: boolean;
 	/**
+	 * The paid part (phase637): their card is on the page a link opens and on
+	 * the film's last page. Without it the page names them in one line and the
+	 * film ends on Percho alone. Absent like `canShareVideo`.
+	 */
+	shareCard?: boolean;
+	/**
 	 * The owner: the photo viewer shows each photo's framing proposal with
 	 * Approve / Redraw / Delete, and a film's page offers its re-cut (phase611).
 	 */

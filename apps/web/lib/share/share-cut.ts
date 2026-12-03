@@ -17,6 +17,13 @@
  * each agent whose card goes on it. A cut that cannot be had is never
  * replaced by the film without its mark; the app is told to try later.
  *
+ * phase637: a cut is made in two parts, so that an agent whose card goes on
+ * it does not wait half a minute for their first share of a film — the film
+ * under the mark and its sound, once per film and kept on the render Mac
+ * (`bodyArgs`, `soundArgs`); and the closing page (`tailArgs`), joined to it
+ * without re-encoding (`joinArgs`). The cut everyone shares is unchanged:
+ * Percho alone on its closing page (owner: 「免费只有percho 付费有agent card」).
+ *
  * Made on the render Mac by `scripts/admin/run-share-cuts.ts`. This file is
  * the pure half: the two drawings (HTML, shot by headless Chrome), the ffmpeg
  * arguments, and what the app is told while it waits.
@@ -29,7 +36,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '6';
+export const CUT_VERSION = '7';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -256,22 +263,79 @@ ${sharer}
 }
 
 /**
- * ffmpeg: the film under the mark — less `trimS`, its own closing card —
- * then the card (faded in). The film's SOUND plays to its end, so the music
- * closes under the card as it was mixed to, and silence fills the rest.
- * Inputs in order: the film, the mark (PNG, frame-sized), the card (PNG).
+ * The encoder settings both parts are made with. They must be the same in
+ * the body and the tail — profile, level, frame size, rate and timescale —
+ * or the two cannot be joined without re-encoding. Bump BODY_VERSION when
+ * they, the mark or the trim rule change: the kept bodies are then remade.
  */
-export function cutArgs(o: {
+export const BODY_VERSION = '1';
+
+/** The end of both parts' filter chains: one colour description for the encoder to write. */
+const SAME_COLOUR =
+  'scale=out_range=tv,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,setsar=1';
+
+const x264 = (fps: number, kbps: number) => [
+  ...['-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-level', '4.1'],
+  ...['-pix_fmt', 'yuv420p', '-r', String(fps), '-g', String(fps * 2), '-crf', '21'],
+  ...['-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`, '-video_track_timescale', '15360'],
+  // A film arrives tagged (often full range) and a drawn page untagged; both leave
+  // as BT.709 TV range, said the same way, or their headers differ (SAME_COLOUR).
+  ...[
+    '-color_range',
+    'tv',
+    '-colorspace',
+    'bt709',
+    '-color_primaries',
+    'bt709',
+    '-color_trc',
+    'bt709',
+  ],
+  '-an',
+];
+
+/** What of the film is shown, and how long the page's own silence is, for a trim. */
+export function cutSpans(durationS: number, trimS = 0) {
+  // Never more than the card can cover, never most of a short film.
+  const trim = Math.max(0, Math.min(trimS, END_CARD_S - 0.5, durationS / 2));
+  return {
+    shown: Math.round((durationS - trim) * 1000) / 1000,
+    tail: Math.round((END_CARD_S - trim) * 1000) / 1000,
+  };
+}
+
+/** ffmpeg: the film under the mark, less its own closing card — picture only. Inputs: the film, the mark. */
+export function bodyArgs(o: {
   film: string;
   mark: string;
-  card: string;
   out: string;
   fps: number;
-  /** A film without sound gets silence, so the card's has something to follow. */
+  durationS: number;
+  trimS?: number;
+}): string[] {
+  const { shown } = cutSpans(o.durationS, o.trimS);
+  return [
+    '-y',
+    ...['-i', o.film, '-i', o.mark],
+    '-filter_complex',
+    `[0:v]trim=duration=${shown},setpts=PTS-STARTPTS[film];[film][1:v]overlay=0:0,fps=${o.fps},${SAME_COLOUR}[v]`,
+    ...['-map', '[v]', ...x264(o.fps, cutVideoKbps(shown))],
+    o.out,
+  ];
+}
+
+/**
+ * ffmpeg: the cut's whole sound. The film's plays to its end, so the music
+ * closes under the page as it was mixed to, and silence fills the rest; a
+ * film without sound is silence throughout.
+ */
+export function soundArgs(o: {
+  film: string;
+  out: string;
   hasAudio: boolean;
   durationS: number;
   trimS?: number;
 }): string[] {
+  const { tail } = cutSpans(o.durationS, o.trimS);
   const silence = (t: number) => [
     '-f',
     'lavfi',
@@ -281,41 +345,41 @@ export function cutArgs(o: {
     'anullsrc=r=48000:cl=stereo',
   ];
   const sound = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
-  // Never more than the card can cover, never most of a short film.
-  const trim = Math.max(0, Math.min(o.trimS ?? 0, END_CARD_S - 0.5, o.durationS / 2));
-  const shown = Math.round((o.durationS - trim) * 1000) / 1000;
-  const tail = Math.round((END_CARD_S - trim) * 1000) / 1000;
-  const kbps = cutVideoKbps(shown);
   return [
     '-y',
-    ...['-i', o.film, '-i', o.mark],
-    ...['-loop', '1', '-framerate', String(o.fps), '-t', String(END_CARD_S), '-i', o.card],
+    ...(o.hasAudio ? ['-i', o.film] : silence(o.durationS)),
     ...silence(tail),
-    ...(o.hasAudio ? [] : silence(o.durationS)),
     '-filter_complex',
-    [
-      `[0:v]trim=duration=${shown},setpts=PTS-STARTPTS[film]`,
-      `[film][1:v]overlay=0:0,fps=${o.fps},format=yuv420p,setsar=1[v0]`,
-      `[2:v]fps=${o.fps},format=yuv420p,setsar=1,fade=t=in:st=0:d=0.4:color=white[v1]`,
-      '[v0][v1]concat=n=2:v=1:a=0[v]',
-      `[${o.hasAudio ? '0:a' : '4:a'}]${sound}[a0]`,
-      `[3:a]${sound}[a1]`,
-      '[a0][a1]concat=n=2:v=0:a=1[a]',
-    ].join(';'),
-    ...['-map', '[v]', '-map', '[a]'],
-    ...[
-      '-c:v',
-      'libx264',
-      '-preset',
-      'veryfast',
-      '-crf',
-      '21',
-      '-maxrate',
-      `${kbps}k`,
-      '-bufsize',
-      `${kbps * 2}k`,
-    ],
-    ...['-c:a', 'aac', '-b:a', `${AUDIO_KBPS}k`, '-movflags', '+faststart'],
+    `[0:a]${sound}[a0];[1:a]${sound}[a1];[a0][a1]concat=n=2:v=0:a=1[a]`,
+    ...['-map', '[a]', '-vn', '-c:a', 'aac', '-b:a', `${AUDIO_KBPS}k`],
+    o.out,
+  ];
+}
+
+/** ffmpeg: the closing page, faded in — picture only, made to join the body. Input: the card (PNG). */
+export function tailArgs(o: {
+  card: string;
+  out: string;
+  fps: number;
+  durationS: number;
+  trimS?: number;
+}): string[] {
+  const { shown } = cutSpans(o.durationS, o.trimS);
+  return [
+    '-y',
+    ...['-loop', '1', '-framerate', String(o.fps), '-t', String(END_CARD_S), '-i', o.card],
+    ...['-vf', `fps=${o.fps},fade=t=in:st=0:d=0.4:color=white,${SAME_COLOUR}`],
+    ...x264(o.fps, cutVideoKbps(shown)),
+    o.out,
+  ];
+}
+
+/** ffmpeg: body + tail (named in the concat `list` file) with the sound, nothing re-encoded. */
+export function joinArgs(o: { list: string; sound: string; out: string }): string[] {
+  return [
+    '-y',
+    ...['-f', 'concat', '-safe', '0', '-i', o.list, '-i', o.sound],
+    ...['-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart'],
     o.out,
   ];
 }

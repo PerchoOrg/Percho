@@ -17,6 +17,7 @@ import {
   agentOf,
   mobileUser,
   notAgent,
+  shareCardEnabled,
   unauthorized,
 } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -28,12 +29,15 @@ export const dynamic = 'force-dynamic';
 
 /**
  * The agent's card. `canShareVideo` is what the app's share sheet reads to
- * offer the film as a file (phase592) — every agent's since phase624; the
- * paid part is their card on it, which the share-video route decides.
+ * offer the film as a file (phase592) — every agent's since phase624.
+ * `shareCard` is the paid part: their card on the film's closing page and
+ * on the shared page, where otherwise one line names them (phase637); the
+ * app words its share panel by it.
  */
-const ownCard = (agent: AgentRow) => ({
+const ownCard = async (agent: AgentRow) => ({
   ...agentCard(agent),
   canShareVideo: true,
+  shareCard: await shareCardEnabled(agent.id),
   /** The photo review and the film re-cut are the owner's (phase611). */
   canReviewPhotos: agent.super_admin === true,
 });
@@ -43,7 +47,7 @@ export async function GET(req: Request) {
   if (!user) return unauthorized();
   const agent = await agentOf(user.id);
   if (!agent) return notAgent();
-  return NextResponse.json({ agent: ownCard(agent) });
+  return NextResponse.json({ agent: await ownCard(agent) });
 }
 
 export async function POST(req: Request) {
@@ -113,6 +117,6 @@ export async function POST(req: Request) {
 
   const agent = await agentOf(user.id);
   return agent
-    ? NextResponse.json({ agent: ownCard(agent) })
+    ? NextResponse.json({ agent: await ownCard(agent) })
     : NextResponse.json({ error: 'save_failed' }, { status: 500 });
 }

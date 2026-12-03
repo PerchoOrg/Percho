@@ -4,17 +4,21 @@ import {
   END_CARD_S,
   GIVE_UP_S,
   agentSharer,
+  bodyArgs,
   cutAnswer,
-  cutArgs,
   cutKey,
   cutPath,
   cutQrUrl,
+  cutSpans,
   cutVideoKbps,
   endCardHtml,
   endCardTrim,
+  joinArgs,
   markHtml,
   oneLine,
   sideCrop,
+  soundArgs,
+  tailArgs,
 } from './share-cut';
 
 const frame = { width: 1080, height: 1576 };
@@ -165,41 +169,39 @@ describe('endCardTrim', () => {
   });
 });
 
-describe('cutArgs', () => {
-  const base = {
-    film: 'f.mp4',
-    mark: 'm.png',
-    card: 'c.png',
-    out: 'o.mp4',
-    fps: 30,
-    durationS: 78,
-  };
-  it('uses the film sound when it has one', () => {
-    const args = cutArgs({ ...base, hasAudio: true });
-    expect(args.filter((a) => a === 'anullsrc=r=48000:cl=stereo')).toHaveLength(1);
-    expect(args.join(' ')).toContain('[0:a]aresample');
-    expect(args.at(-1)).toBe('o.mp4');
-  });
-  it('gives a silent film silence of its own length', () => {
-    const args = cutArgs({ ...base, hasAudio: false });
-    expect(args.filter((a) => a === 'anullsrc=r=48000:cl=stereo')).toHaveLength(2);
-    expect(args.join(' ')).toContain('[4:a]aresample');
-    expect(args).toContain('78');
-  });
-  it("takes the film's own card off the picture and lets its sound run out under the new one", () => {
-    const args = cutArgs({ ...base, hasAudio: true, trimS: 3 });
-    const graph = args[args.indexOf('-filter_complex') + 1] ?? '';
-    expect(graph).toContain('[0:v]trim=duration=75,');
-    // The card is END_CARD_S; the film's last 3 s of sound play under it, then 2 s of silence.
-    expect(args[args.indexOf('anullsrc=r=48000:cl=stereo') - 2]).toBe('2');
+describe('the two parts of a cut', () => {
+  const base = { film: 'f.mp4', fps: 30, durationS: 78 };
+  it("takes the film's own card off the picture; the page's silence is what the card outlasts it by", () => {
+    expect(cutSpans(78, 3)).toEqual({ shown: 75, tail: 2 });
+    expect(cutSpans(78)).toEqual({ shown: 78, tail: 5 });
   });
   it('never trims more than the card covers', () => {
-    const args = cutArgs({ ...base, hasAudio: true, trimS: 30 });
-    expect(args[args.indexOf('-filter_complex') + 1]).toContain('trim=duration=73.5,');
+    expect(cutSpans(78, 30).shown).toBe(73.5);
+  });
+  it('the body is the film under the mark, picture only', () => {
+    const args = bodyArgs({ ...base, mark: 'm.png', out: 'b.mp4', trimS: 3 });
+    expect(args[args.indexOf('-filter_complex') + 1]).toContain('[0:v]trim=duration=75,');
+    expect(args).toContain('-an');
+    expect(args.at(-1)).toBe('b.mp4');
+  });
+  it("the sound is the film's whole, then silence; a silent film is silence throughout", () => {
+    const heard = soundArgs({ ...base, out: 's.m4a', hasAudio: true, trimS: 3 });
+    expect(heard.filter((a) => a === 'anullsrc=r=48000:cl=stereo')).toHaveLength(1);
+    expect(heard[heard.indexOf('anullsrc=r=48000:cl=stereo') - 2]).toBe('2');
+    const silent = soundArgs({ ...base, out: 's.m4a', hasAudio: false });
+    expect(silent.filter((a) => a === 'anullsrc=r=48000:cl=stereo')).toHaveLength(2);
+    expect(silent).toContain('78');
+  });
+  it('body and tail are encoded alike, so they join without re-encoding', () => {
+    const enc = (args: string[]) => args.slice(args.indexOf('-c:v'), -1).join(' ');
+    const body = bodyArgs({ ...base, mark: 'm.png', out: 'b.mp4', trimS: 3 });
+    const tail = tailArgs({ ...base, card: 'c.png', out: 't.mp4', trimS: 3 });
+    expect(enc(tail)).toBe(enc(body));
+    expect(joinArgs({ list: 'l.txt', sound: 's.m4a', out: 'o.mp4' })).toContain('copy');
   });
   it('holds a long film to a bitrate that fits the upload, a short one to 6 Mbit/s', () => {
     const rate = (durationS: number) => {
-      const args = cutArgs({ ...base, hasAudio: true, durationS });
+      const args = bodyArgs({ ...base, mark: 'm.png', out: 'b.mp4', durationS });
       return args[args.indexOf('-maxrate') + 1];
     };
     expect(rate(30)).toBe('6000k');

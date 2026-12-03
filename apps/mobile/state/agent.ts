@@ -67,6 +67,7 @@ export const useAgentStore = create<AgentState>()(
 				const canShareVideo = agent.canShareVideo ?? before?.canShareVideo;
 				const canReviewPhotos =
 					agent.canReviewPhotos ?? before?.canReviewPhotos;
+				const shareCard = agent.shareCard ?? before?.shareCard;
 				set({
 					userId,
 					known: true,
@@ -74,6 +75,7 @@ export const useAgentStore = create<AgentState>()(
 						...agent,
 						...(canShareVideo === undefined ? {} : { canShareVideo }),
 						...(canReviewPhotos === undefined ? {} : { canReviewPhotos }),
+						...(shareCard === undefined ? {} : { shareCard }),
 					},
 				});
 			},

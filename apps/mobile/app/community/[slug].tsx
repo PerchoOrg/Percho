@@ -308,6 +308,8 @@ export default function CommunityWhyScreen() {
 							kind: "community",
 							slug: data.slug,
 							name: data.name,
+							...(data.heroUrl ? { image: data.heroUrl } : {}),
+							...(data.city ? { where: `${data.city}, ${data.state}` } : {}),
 						})
 					}
 				/>

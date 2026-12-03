@@ -23,7 +23,7 @@
  * 就看不到agent 卡片了」). That film is its maker's: another agent sharing it
  * does not put their card under it.
  */
-import { sharingAgent, spotlightCredits } from '@/lib/agent-films/server';
+import { linkAgent, sharingAgent, spotlightCredits } from '@/lib/agent-films/server';
 import {
   fetchVerticalVideos,
   streamManifestUrl,
@@ -124,7 +124,12 @@ export default async function WatchCommunityPage({
   const sharer = await getSharer(community.id, agentParam((await searchParams).agent));
   const filmUid = sharer?.filmUid ?? hit.filmUid;
   // Their own Spotlight, else the film's maker, else whoever shared Percho's film.
-  const agent = (sharer?.filmUid ? sharer.agent : hit.credit) ?? sharer?.agent;
+  const maker = sharer?.filmUid ? sharer.agent : hit.credit;
+  const agent = maker
+    ? linkAgent(maker, 'Neighborhood Spotlight by')
+    : sharer
+      ? linkAgent(sharer.agent, 'Shared by')
+      : undefined;
 
   const url = filmUid ? streamManifestUrl(filmUid) : null;
   const where = community.city ? `${community.city}, ${community.state}` : community.state;

@@ -155,7 +155,33 @@ export type SpotlightBy = {
   phone: string | null;
   email: string;
   photoUrl: string | null;
+  /**
+   * The agent's account carries their card (`agents.video_share_enabled`,
+   * the paid part). Without it a shared page names them in one line and
+   * gives no way to reach them (owner 2026-12-03, phase637: 「走丙」). A
+   * shared file without it does not name them at all.
+   */
+  carded?: boolean;
 };
+
+/**
+ * What a shared page shows of an agent: the whole card when their account
+ * carries it; otherwise their name and brokerage only — no photo, phone or
+ * email leaves the server.
+ */
+export function linkAgent<T extends SpotlightBy>(by: T, credit: string) {
+  return by.carded
+    ? { ...by, carded: true as const, credit }
+    : {
+        name: by.name,
+        brokerage: by.brokerage,
+        phone: null,
+        email: '',
+        photoUrl: null,
+        carded: false as const,
+        credit,
+      };
+}
 
 /**
  * Spotlight id → the agent to credit on the card, for the Spotlights that are
@@ -170,7 +196,7 @@ export async function spotlightCredits(
   if (agentFilmIds.length === 0) return out;
   const { data } = await createServiceClient()
     .from('agent_films')
-    .select('id, show_name, agents(name, brokerage, phone, email, headshot_url)')
+    .select('id, show_name, agents(name, brokerage, phone, email, headshot_url, video_share_enabled)')
     .in('id', [...agentFilmIds])
     .eq('active', true);
   for (const row of data ?? []) {
@@ -182,6 +208,7 @@ export async function spotlightCredits(
       phone: a.phone,
       email: a.email,
       photoUrl: a.headshot_url,
+      carded: a.video_share_enabled === true,
     });
   }
   return out;
@@ -197,7 +224,7 @@ export async function sharingAgent(
   if (!slug || !/^[a-z0-9-]{1,64}$/.test(slug)) return null;
   const { data: a } = await createUncachedServiceClient()
     .from('agents')
-    .select('id,name,brokerage,phone,email,headshot_url')
+    .select('id,name,brokerage,phone,email,headshot_url,video_share_enabled')
     .eq('slug', slug)
     .maybeSingle();
   if (!a) return null;
@@ -208,6 +235,7 @@ export async function sharingAgent(
     phone: a.phone,
     email: a.email,
     photoUrl: a.headshot_url,
+    carded: a.video_share_enabled === true,
   };
 }
 

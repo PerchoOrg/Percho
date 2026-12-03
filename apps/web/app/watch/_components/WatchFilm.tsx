@@ -40,8 +40,10 @@ export type WatchFilmProps = {
   footnote?: ReactNode;
   /**
    * The agent whose Neighborhood Spotlight this is (phase439, `?agent=`), or
-   * who shared Percho's film (phase558): their card under the title, with
-   * one way to reach them.
+   * who shared Percho's film (phase558). `carded` — their account carries
+   * their card — shows it under the title with one way to reach them;
+   * otherwise one line names them after `credit` ("Shared by") and nothing
+   * more (phase637).
    */
   agent?: {
     name: string;
@@ -49,6 +51,8 @@ export type WatchFilmProps = {
     phone: string | null;
     email: string;
     photoUrl: string | null;
+    carded: boolean;
+    credit: string;
   };
 };
 
@@ -123,7 +127,7 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
     void el.play().catch(() => {});
   };
 
-  const contactHref = agent
+  const contactHref = agent?.carded
     ? agent.phone
       ? `tel:${agent.phone.replace(/[^\d+]/g, '')}`
       : `mailto:${agent.email}`
@@ -220,7 +224,13 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
         <p className="font-medium text-white/70 text-xs uppercase tracking-[0.14em]">{eyebrow}</p>
         <h1 className="mt-1 font-semibold text-3xl tracking-tight">{name}</h1>
         {line ? <p className="mt-1 text-sm text-white/85 leading-snug">{line}</p> : null}
-        {agent ? (
+        {agent && !agent.carded ? (
+          <p className="mt-2 text-sm text-white/85">
+            {agent.credit} <span className="font-semibold text-white">{agent.name}</span>
+            {agent.brokerage ? ` · ${agent.brokerage}` : ''}
+          </p>
+        ) : null}
+        {agent?.carded ? (
           <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/15 p-2.5">
             {agent.photoUrl ? (
               <img

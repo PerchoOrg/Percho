@@ -5,7 +5,7 @@
  * `?agent=<slug>` (phase558): the agent who shared it — their card under the
  * film, as on `/watch/c/[slug]`.
  */
-import { sharingAgent } from '@/lib/agent-films/server';
+import { linkAgent, sharingAgent } from '@/lib/agent-films/server';
 import { fetchCityDetail } from '@/lib/cities/detail';
 import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
 import type { Metadata } from 'next';
@@ -47,7 +47,8 @@ export default async function WatchCityPage({
   const city = await getCity(slug);
   if (!city) notFound();
   const named = (await searchParams).agent;
-  const agent = await sharingAgent(Array.isArray(named) ? named[0] : named);
+  const sharer = await sharingAgent(Array.isArray(named) ? named[0] : named);
+  const agent = sharer ? linkAgent(sharer, 'Shared by') : undefined;
 
   const where = [city.county ? `${city.county} County` : null, city.state]
     .filter(Boolean)
