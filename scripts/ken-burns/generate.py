@@ -372,12 +372,154 @@ def cover_crop_xy(subj_cx: float, subj_cy: float) -> str:
             f":y='clip({subj_cy:.4f}*in_h-out_h/2,0,in_h-out_h)'")
 
 
+# How fast the frame may travel when a marked subject is WIDER than the frame
+# and the only way to show all of it is to pan across it — a share of the
+# frame's width per second, at the move's fastest moment. Three times
+# MAX_TRAVEL_PER_S on purpose: that ceiling is the price of showing "more of
+# the photo", and it is not worth paying on every clip; this one is the price
+# of showing the gate and the name on it at all (owner 2026-12-03: 「只播放一侧
+# 却丢了中间的门和字 用户就不知道是什么了」), and it is paid only by the photos
+# whose subject does not fit. He ruled out the other way to fit a wide subject,
+# shrinking the photo onto a blurred copy of itself.
+SUBJECT_SWEEP_PER_S = 0.45
+
+
+def subject_box(bbox: list[float] | None) -> tuple[float, float, float, float] | None:
+    """A marked subject as (x0, y0, x1, y1), normalized — or None."""
+    if not (bbox and len(bbox) == 4 and bbox[2] > 0.01 and bbox[3] > 0.01):
+        return None
+    x0 = max(0.0, min(1.0, bbox[0]))
+    y0 = max(0.0, min(1.0, bbox[1]))
+    x1 = max(x0, min(1.0, bbox[0] + bbox[2]))
+    y1 = max(y0, min(1.0, bbox[1] + bbox[3]))
+    return x0, y0, x1, y1
+
+
+def keep_axis(lo: float, hi: float, win: float, eff: float,
+              t_want: float) -> tuple[float, float, float] | None:
+    """Where a window may sit, and how far it may travel, with [lo, hi] in view
+    throughout. PURE; every length is a share of the photo along one axis.
+
+    `win` is what the crop window shows and `eff` what is left of it once
+    zoompan has pushed in (win / zoom), so the push can throw away `win - eff`.
+    Returns (start, travel, anchor): the window's first position, how far it
+    moves, and where inside the window the zoom holds (0 = its near edge,
+    1 = its far edge) — or None when [lo, hi] is longer than `eff`.
+    """
+    q_lo = max(0.0, hi - eff)
+    travel = min(t_want, 1.0 - win, lo - q_lo, 1.0 - eff - q_lo)
+    if travel < -1e-9:
+        return None
+    travel = max(0.0, travel)
+    q_hi = min(lo - travel, 1.0 - eff - travel)
+    # `q` is the near edge of what the viewer sees on the first frame.
+    q = max(q_lo, min(q_hi, (lo + hi) / 2 - eff / 2 - travel / 2))
+    spare = win - eff
+    start = max(0.0, min(1.0 - win - travel, q - spare / 2))
+    anchor = max(0.0, min(1.0, (q - start) / spare)) if spare > 1e-9 else 0.5
+    return start, travel, anchor
+
+
+def keep_plan(bbox: list[float] | None, src_w: int, src_h: int, w: int, h: int,
+              duration: float) -> dict | None:
+    """The framing that keeps a marked subject on screen for a whole clip. PURE.
+
+    Three cases, in the order they are tried:
+
+      1. The subject fits the frame even at the mode's full push. The window
+         travels as far as `cover_travel` would, less whatever would carry an
+         edge of the subject out of view.
+      2. It fits the frame but not the push. The push is capped at the zoom
+         that still holds it, down to none at all.
+      3. It is wider than the frame. The window pans from one edge of the
+         subject to the other with no zoom, at up to SUBJECT_SWEEP_PER_S; if
+         the clip is too short for that it pans the middle of the subject and
+         `shown` says how much of it was seen.
+
+    None when there is no box, so the caller keeps its ordinary framing.
+    """
+    box = subject_box(bbox)
+    if box is None or not (src_w and src_h):
+        return None
+    x0, y0, x1, y1 = box
+    src_ar, out_ar = src_w / src_h, w / h
+    win_x = min(1.0, out_ar / src_ar)
+    win_y = min(1.0, src_ar / out_ar)
+    axis = travel_axis(src_w, src_h, w, h)
+
+    # 2% of slack, so a box drawn tight to a letter does not shave it.
+    fit = 0.98 * min(win_x / max(x1 - x0, 1e-6), win_y / max(y1 - y0, 1e-6))
+    zoom = max(1.0, min(ZOOM_CEILING, fit))
+    pace = duration / ZOOM_CEILING / EASE_PEAK_FACTOR
+    want_x = (min(max(0.0, COVERAGE_TARGET - win_x), MAX_TRAVEL_PER_S * pace * win_x)
+              if axis == "x" else 0.0)
+    want_y = (MAX_TRAVEL_PER_S * VERTICAL_DRIFT_SCALE * pace * win_y
+              if axis == "y" else 0.0)
+    ax = keep_axis(x0, x1, win_x, win_x / zoom, want_x)
+    ay = keep_axis(y0, y1, win_y, win_y / zoom, want_y)
+    if ax is not None and ay is not None:
+        return {"zoom": zoom, "x": ax, "y": ay, "sweep": False, "shown": 1.0}
+
+    # Wider (or taller) than the frame itself: pan across it, no zoom.
+    def sweep(lo: float, hi: float, win: float) -> tuple[tuple[float, float, float], float]:
+        held = keep_axis(lo, hi, win, win, 0.0)
+        if held is not None:
+            return held, 1.0
+        first = max(0.0, min(1.0 - win, lo))
+        last = max(0.0, min(1.0 - win, hi - win))
+        travel = last - first
+        cap = SUBJECT_SWEEP_PER_S * win * duration / EASE_PEAK_FACTOR
+        if travel > cap:
+            first += (travel - cap) / 2
+            travel = cap
+        return (first, travel, 0.5), min(1.0, (win + travel) / (hi - lo))
+
+    sx, shown_x = sweep(x0, x1, win_x)
+    sy, shown_y = sweep(y0, y1, win_y)
+    return {"zoom": 1.0, "x": sx, "y": sy, "sweep": True, "shown": min(shown_x, shown_y)}
+
+
+def keep_crop_xy(plan: dict, frames: int, forward: bool) -> str:
+    """`x`/`y` args for the cover crop of a `keep_plan`."""
+    t = f"(n/{max(frames - 1, 1)})"
+    eased = f"({t}*{t}*(3-2*{t}))"
+    progress = eased if forward else f"(1-{eased})"
+    (sx, tx, _), (sy, ty, _) = plan["x"], plan["y"]
+    return (f":x='clip(({sx:.5f}+{tx:.5f}*{progress})*in_w,0,in_w-out_w)'"
+            f":y='clip(({sy:.5f}+{ty:.5f}*{progress})*in_h,0,in_h-out_h)'")
+
+
+def parallax_aim(bbox: list[float] | None, src_w: int, src_h: int,
+                 w: int, h: int) -> tuple[float, float] | None:
+    """Where the canvas-shaped crop a parallax clip is rendered from must sit
+    to hold a marked subject — its top-left corner, normalized. PURE.
+
+    DepthFlow moves the camera inside that crop and cannot pan across the
+    photo, so a subject either fits the crop (with ZOOM_CEILING of room for the
+    move, or none when it is a tight fit) or the clip is not a parallax clip:
+    None then, and with no box at all.
+    """
+    box = subject_box(bbox)
+    if box is None or not (src_w and src_h):
+        return None
+    x0, y0, x1, y1 = box
+    src_ar, out_ar = src_w / src_h, w / h
+    win_x = min(1.0, out_ar / src_ar)
+    win_y = min(1.0, src_ar / out_ar)
+    for zoom in (ZOOM_CEILING, 1.0):
+        ax = keep_axis(x0, x1, win_x, win_x / zoom, 0.0)
+        ay = keep_axis(y0, y1, win_y, win_y / zoom, 0.0)
+        if ax is not None and ay is not None:
+            return ax[0], ay[0]
+    return None
+
+
 def kenburns_filter_v2(mode: str, duration: float, w: int, h: int,
                        fg_w: int, fg_h: int,
                        bbox: list[float] | None = None,
                        cover: bool = False,
                        src: str = "", src_w: int = 0, src_h: int = 0,
-                       forward: bool = True) -> str:
+                       forward: bool = True, keep: bool = False) -> str:
     """
     Phase 93.1 filter for LISTING videos. Blur-letterbox composition so
     landscape photos keep their FULL width (no crop) at their native
@@ -504,7 +646,24 @@ def kenburns_filter_v2(mode: str, duration: float, w: int, h: int,
         # crop in front of it would silently render as a static one. d=1 pairs
         # each looped input frame with one output frame so both animate. The
         # caller feeds the still at FPS for the same reason.
-        if src_w and src_h:
+        # A subject somebody marked on the photo stays on screen (phase600):
+        # the window, its travel and the push are all solved around the box
+        # instead of aimed at its centre. See keep_plan.
+        held = keep_plan(bbox, src_w, src_h, w, h, duration) if keep else None
+        if held:
+            crop_xy = keep_crop_xy(held, frames, forward)
+            d = 1
+            # A pan's zoom is a constant, so on a photo with no sideways room
+            # the held frame would not move at all; give it the push instead.
+            if travel_axis(src_w, src_h, w, h) != "x" and z == "1.10":
+                z = f"min(1.0+on/{fl}*0.10,1.10)"
+            z = f"min({z},{held['zoom']:.4f})"
+            x = f"{held['x'][2]:.4f}*(iw-iw/zoom)"
+            y = f"{held['y'][2]:.4f}*(ih-ih/zoom)"
+            if held["sweep"]:
+                print(f"[ken-burns] subject wider than the frame: panned across it, "
+                      f"{held['shown']:.0%} of it shown")
+        elif src_w and src_h:
             crop_xy = cover_travel(src, duration, frames, subj_cx, subj_cy,
                                    src_w, src_h, w, h, forward)
             d = 1
@@ -710,7 +869,8 @@ def compose_filter(w: int, h: int, cover: bool,
 
 
 def render_parallax(src: str, dst: str, duration: float, mode: str,
-                    w: int, h: int, depthflow_python: str) -> None:
+                    w: int, h: int, depthflow_python: str,
+                    aim: tuple[float, float] | None = None) -> None:
     """Run depthflow_clip.py in its own interpreter (it needs torch; this
     script must stay stdlib-only)."""
     src_w, src_h = ffprobe_wh(src)
@@ -722,7 +882,7 @@ def render_parallax(src: str, dst: str, duration: float, mode: str,
     # framing decision as the kenburns cover path); the only remaining
     # overflow is the cover margin, which travel_axis reads off the resized
     # src.
-    src = _fit_crop_to_aspect(src, src_w, src_h, w, h)
+    src = _fit_crop_to_aspect(src, src_w, src_h, w, h, aim)
     src_w, src_h = ffprobe_wh(src)
     # Render at the photo's own aspect, wide enough to cover the canvas after
     # composition. Composition only ever scales down from here.
@@ -738,8 +898,10 @@ def render_parallax(src: str, dst: str, duration: float, mode: str,
     ])
 
 
-def _fit_crop_to_aspect(src: str, src_w: int, src_h: int, w: int, h: int) -> str:
-    """Center-crop a copy of `src` to the canvas aspect, scaled to cover it.
+def _fit_crop_to_aspect(src: str, src_w: int, src_h: int, w: int, h: int,
+                        aim: tuple[float, float] | None = None) -> str:
+    """Crop a copy of `src` to the canvas aspect, scaled to cover it — about
+    the centre, or with its top-left corner at `aim` (see parallax_aim).
 
     Returns the path of the processed file (a tempfile next to `src`).
     """
@@ -748,10 +910,12 @@ def _fit_crop_to_aspect(src: str, src_w: int, src_h: int, w: int, h: int) -> str
     from tempfile import NamedTemporaryFile
     out = os.path.join(os.path.dirname(os.path.abspath(src)),
                        os.path.basename(src) + ".aspect.jpg")
+    at = (f":x='clip({aim[0]:.5f}*in_w,0,in_w-out_w)'"
+          f":y='clip({aim[1]:.5f}*in_h,0,in_h-out_h)'") if aim else ""
     run([
         "ffmpeg", "-y", "-i", src,
         "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
-               f"crop={w}:{h},setsar=1",
+               f"crop={w}:{h}{at},setsar=1",
         "-frames:v", "1", out,
     ])
     return out
@@ -766,7 +930,8 @@ def render_clip(src: str, dst: str, duration: float, mode: str, w: int, h: int,
                 v2_caption: str | None = None,
                 engine: str = "kenburns",
                 depthflow_python: str | None = None,
-                forward: bool = True) -> None:
+                forward: bool = True,
+                keep: bool = False) -> None:
     """Render one Ken Burns clip.
 
     Phase 88: caption is now a pre-rendered transparent PNG overlay produced
@@ -780,11 +945,22 @@ def render_clip(src: str, dst: str, duration: float, mode: str, w: int, h: int,
     (Kitchen Island, Master Suite …) on v2 clips only.
     """
     parallax: str | None = None
+    aim: tuple[float, float] | None = None
+    if engine == "depthflow" and keep and subject_box(bbox):
+        aim = parallax_aim(bbox, *ffprobe_wh(src), w, h)
+        if aim is None:
+            # The marked subject is wider than the frame. Parallax cannot pan
+            # across a photo, and a parallax clip that loses the gate is worth
+            # less than a pan that shows it.
+            print("[ken-burns] subject wider than the frame: Ken Burns pan "
+                  "instead of the planned parallax move")
+            engine, use_v2 = "kenburns", True
+            mode = "pan_lr" if forward else "pan_rl"
     if engine == "depthflow":
         if not depthflow_python:
             die("--engine depthflow requires --depthflow-python")
         parallax = dst + ".parallax.mp4"
-        render_parallax(src, parallax, duration, mode, w, h, depthflow_python)
+        render_parallax(src, parallax, duration, mode, w, h, depthflow_python, aim)
         src_w, src_h = ffprobe_wh(src)
         # The detail profile reads the SOURCE PHOTO, not the parallax render:
         # same framing, one still to decode instead of a video.
@@ -832,7 +1008,7 @@ def render_clip(src: str, dst: str, duration: float, mode: str, w: int, h: int,
             fg_w, fg_h = w, h
             vf = kenburns_filter_v2(mode, duration, w, h, fg_w, fg_h, bbox=bbox,
                                     cover=True, src=src, src_w=src_w,
-                                    src_h=src_h, forward=forward)
+                                    src_h=src_h, forward=forward, keep=keep)
         else:
             fg_w, fg_h = fit_inside(src_w, src_h, w, h, no_upscale=True)
             vf = kenburns_filter_v2(mode, duration, w, h, fg_w, fg_h, bbox=bbox)
@@ -1311,12 +1487,14 @@ def main() -> None:
                 mode = shot["mode"]
                 clip_dur = float(shot["duration_s"])
                 bbox = shot.get("subject_bbox")
+                keep = bool(shot.get("subject_keep"))
                 use_v2 = True
                 v2_cap = shot.get("caption") or ""
             else:
                 mode = pick_mode(i, args.zoom_mode)
                 clip_dur = per
                 bbox = None
+                keep = False
                 use_v2 = False
                 v2_cap = ""
             # Sweep direction comes from the shot's own intent, read BEFORE the
@@ -1364,7 +1542,8 @@ def main() -> None:
                         v2_caption=v2_cap,
                         engine=clip_engine,
                         depthflow_python=args.depthflow_python,
-                        forward=sweep_forward)
+                        forward=sweep_forward,
+                        keep=keep)
             clips.append(out)
 
         if ending is not None:

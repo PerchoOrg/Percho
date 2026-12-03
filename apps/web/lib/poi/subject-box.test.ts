@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import {
+  asSubjectBox,
+  centredFrameCuts,
+  mayAskModel,
+  normalizeBox,
+  parseSubjectBox,
+} from './subject-box';
+import { renderKey } from './tour-steps/generate';
+
+describe('parseSubjectBox', () => {
+  it("reads the model's [ymin, xmin, ymax, xmax] in thousandths as [x, y, w, h]", () => {
+    expect(parseSubjectBox('{"subject": "Publix sign", "box_2d": [475, 638, 900, 945]}')).toEqual([
+      0.638, 0.475, 0.307, 0.425,
+    ]);
+  });
+
+  it('reads through a code fence', () => {
+    expect(parseSubjectBox('```json\n{"subject":"gate","box_2d":[100,200,300,400]}\n```')).toEqual([
+      0.2, 0.1, 0.2, 0.2,
+    ]);
+  });
+
+  it('is null when the model says there is no single subject', () => {
+    expect(parseSubjectBox('{"subject": null, "box_2d": null}')).toBeNull();
+  });
+
+  it('is null for anything that is not a box', () => {
+    expect(parseSubjectBox('I cannot see a subject.')).toBeNull();
+    expect(parseSubjectBox('{"box_2d": [1, 2, 3]}')).toBeNull();
+    expect(parseSubjectBox('{"box_2d": ["a", 2, 3, 4]}')).toBeNull();
+  });
+});
+
+describe('normalizeBox', () => {
+  it('takes the corners in either order and clamps to the photo', () => {
+    expect(normalizeBox(0.9, 0.8, -0.1, 0.2)).toEqual([0, 0.2, 0.9, 0.6]);
+  });
+
+  it('refuses a sliver', () => {
+    expect(normalizeBox(0.5, 0.2, 0.51, 0.8)).toBeNull();
+  });
+
+  it('refuses the whole photo — that is what no box already says', () => {
+    expect(normalizeBox(0, 0, 1, 0.97)).toBeNull();
+    // Full width but a band of the height is a real answer: a wide sign.
+    expect(normalizeBox(0, 0.3, 1, 0.6)).not.toBeNull();
+  });
+});
+
+describe('asSubjectBox', () => {
+  it('passes a stored box and refuses anything else', () => {
+    expect(asSubjectBox([0.1, 0.2, 0.3, 0.4])).toEqual([0.1, 0.2, 0.3, 0.4]);
+    expect(asSubjectBox(null)).toBeNull();
+    expect(asSubjectBox([0.1, 0.2, 0.3])).toBeNull();
+    expect(asSubjectBox({ x: 1 })).toBeNull();
+  });
+});
+
+describe('mayAskModel', () => {
+  const photo = {
+    attribution: null,
+    footage: null,
+    subject_box_at: null,
+    subject_box_source: null,
+  };
+
+  it('asks about a photo nobody has answered', () => {
+    expect(mayAskModel(photo)).toBe(true);
+  });
+
+  it('never sends an FMLS listing photo to a model', () => {
+    expect(mayAskModel({ ...photo, attribution: { fmls: { listing_id: '7795261' } } })).toBe(false);
+    expect(
+      mayAskModel({ ...photo, attribution: { source_note: 'FMLS listing 7795261 — 3942 …' } }),
+    ).toBe(false);
+  });
+
+  it("does not ask twice, and never over a person's box", () => {
+    expect(mayAskModel({ ...photo, subject_box_at: '2026-12-03T02:00:00Z' })).toBe(false);
+    expect(mayAskModel({ ...photo, subject_box_source: 'manual' })).toBe(false);
+  });
+
+  it("leaves an agent's video alone", () => {
+    expect(mayAskModel({ ...photo, footage: { cf_video_id: 'abc' } })).toBe(false);
+  });
+});
+
+describe('centredFrameCuts', () => {
+  // A 3:2 photo: the 1080x1576 frame shows the middle 45.7% of its width.
+  it('is false for a subject inside the middle of the photo', () => {
+    expect(centredFrameCuts([0.4, 0.3, 0.2, 0.4], 1500, 1000)).toBe(false);
+  });
+
+  it('is true for a subject off to one side, or wider than the frame', () => {
+    expect(centredFrameCuts([0.7, 0.3, 0.25, 0.4], 1500, 1000)).toBe(true);
+    expect(centredFrameCuts([0.2, 0.3, 0.6, 0.4], 1500, 1000)).toBe(true);
+  });
+
+  it('is false for a photo already as narrow as the frame', () => {
+    expect(centredFrameCuts([0.05, 0.3, 0.9, 0.4], 1080, 1576)).toBe(false);
+  });
+});
+
+describe('renderKey with a subject box', () => {
+  const clip = { engine: 'kenburns', move: 'push_in', duration_s: 2.5, photoVersion: '' };
+
+  it('is unchanged for a photo with no box, so nothing rendered before goes stale', () => {
+    expect(renderKey({ ...clip, subjectBox: null })).toBe(renderKey(clip));
+  });
+
+  it('moves when the box appears or changes', () => {
+    const a = renderKey({ ...clip, subjectBox: [0.1, 0.2, 0.3, 0.4] });
+    expect(a).not.toBe(renderKey(clip));
+    expect(a).not.toBe(renderKey({ ...clip, subjectBox: [0.15, 0.2, 0.3, 0.4] }));
+  });
+});

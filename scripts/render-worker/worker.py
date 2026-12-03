@@ -2268,7 +2268,7 @@ def process_photo_clip(row: dict[str, Any]) -> None:
         photos = sb_get(
             "poi_photos",
             {
-                "select": "id,storage_path,enhanced_path,enhanced_status,enhanced_at,enhanced_meta,width_px,height_px,outpainted_path,outpaint_status,outpainted_at",
+                "select": "id,storage_path,enhanced_path,enhanced_status,enhanced_at,enhanced_meta,width_px,height_px,outpainted_path,outpaint_status,outpainted_at,subject_box",
                 "id": f"eq.{photo_id}",
                 "limit": "1",
             },
@@ -2277,6 +2277,10 @@ def process_photo_clip(row: dict[str, Any]) -> None:
             raise RuntimeError(f"poi_photo {photo_id} not found")
         p = photos[0]
         read_path = approved_enhanced_path(p) or p["storage_path"]
+        # The box is drawn on the original (phase600). An enhanced copy has the
+        # same framing; a reframed one has been cropped and extended, and the
+        # box no longer says where anything is.
+        subject_box = p.get("subject_box") if read_path != p.get("outpainted_path") else None
         ext = Path(read_path).suffix or ".jpg"
         # Filename MUST be the photo UUID: generate.py --shot-plan matches
         # plan entries by sort_order prefix OR filename stem against the
@@ -2332,7 +2336,8 @@ def process_photo_clip(row: dict[str, Any]) -> None:
             "room_type": None,
             "is_master": False,
             "subject_label": None,
-            "subject_bbox": None,
+            "subject_bbox": subject_box,
+            "subject_keep": bool(subject_box),
             "ai_caption": "",
             "hero_score": 0.5,
             "quality": 0.5,
@@ -2366,6 +2371,10 @@ def process_photo_clip(row: dict[str, Any]) -> None:
             },
         )
         print(f"[clip {clip_id}] ready", flush=True)
+        try:
+            recut_films_after(clip_id, photo_id)
+        except Exception:  # noqa: BLE001 — the clip is ready either way
+            traceback.print_exc()
     except Exception as e:  # noqa: BLE001
         err = f"{type(e).__name__}: {e}"
         print(f"[clip {clip_id}] FAILED: {err}", flush=True)
@@ -2380,6 +2389,80 @@ def process_photo_clip(row: dict[str, Any]) -> None:
             traceback.print_exc()
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+
+# ── a re-drawn subject box re-cuts the films that show the photo (phase600) ──
+#
+# Someone marks the subject on a photo (`poi_photos.subject_box`); the box
+# route sets the photo's local clips back to pending with `recut_on_ready`.
+# A clip takes a minute to render and the route cannot wait for it, so the
+# re-assembly is queued here, by the one process that knows the clip is done.
+#
+# The re-assembly is the narrow one `reassemble-community-tours.ts` makes: the
+# shipped cut copied verbatim — same shots, same order, same narration and
+# music — so nothing is re-planned and no paid engine is called. Narration
+# lines are read back from the store (phase594).
+
+
+def newest_per_film(rows: list[dict[str, Any]], fk: str) -> list[dict[str, Any]]:
+    """The newest of `rows` for each film. PURE.
+
+    A film is a place's own (`agent_film_id` null) or one agent's Spotlight of
+    it; city assemblies have no such column and are one film per city.
+    """
+    newest: dict[tuple[Any, Any], dict[str, Any]] = {}
+    for r in sorted(rows, key=lambda r: r.get("created_at") or "", reverse=True):
+        newest.setdefault((r.get(fk), r.get("agent_film_id")), r)
+    return list(newest.values())
+
+
+def recut_films_after(clip_id: str, photo_id: str) -> None:
+    flagged = sb_patch(
+        "photo_clips",
+        {"id": f"eq.{clip_id}", "recut_on_ready": "eq.true"},
+        {"recut_on_ready": False},
+    )
+    if not flagged:
+        return
+    for table, fk, _owner in ASSEMBLY_TABLES:
+        spotlight_cols = ",agent_film_id,narration_voice,portrait" if table == "tour_assemblies" else ""
+        holding = sb_get(
+            table,
+            {
+                "select": f"id,{fk},run_id,created_at,ordered_clips,photos_dropped,narration,bgm{spotlight_cols}",
+                "status": "eq.ready",
+                "ordered_clips": "cs." + json.dumps([{"photo_id": photo_id}]),
+                "order": "created_at.desc",
+                "limit": "200",
+            },
+        )
+        for row in newest_per_film(holding, fk):
+            film = {fk: f"eq.{row[fk]}"}
+            if table == "tour_assemblies":
+                film["agent_film_id"] = (
+                    f"eq.{row['agent_film_id']}" if row.get("agent_film_id") else "is.null"
+                )
+            # Only the film on show. A later cut that dropped the photo has
+            # nothing to gain from this clip.
+            latest = sb_get(table, {"select": "id", "status": "eq.ready", **film,
+                                    "order": "created_at.desc", "limit": "1"})
+            if not latest or latest[0]["id"] != row["id"]:
+                continue
+            # A talking portrait is bought again by every assembly (HeyGen,
+            # $0.05 a second). That is the agent's to ask for, not a box's.
+            if row.get("portrait"):
+                print(f"[clip {clip_id}] {table} {row['id']} not re-cut: it carries a paid portrait", flush=True)
+                continue
+            if sb_get(table, {"select": "id", "status": "eq.pending", **film, "limit": "1"}):
+                continue  # a queued cut will pick this clip up
+            body = {k: row[k] for k in (fk, "run_id", "ordered_clips", "photos_dropped", "narration", "bgm")}
+            if table == "tour_assemblies":
+                body["agent_film_id"] = row.get("agent_film_id")
+                body["narration_voice"] = row.get("narration_voice")
+            body["status"] = "pending"
+            made = sb_post(table, body)
+            print(f"[clip {clip_id}] re-cut queued: {table} {made[0]['id'] if made else '?'} "
+                  f"(from {row['id']})", flush=True)
 
 
 # ── tour_assemblies: final concat of approved photo clips (2026-08-17) ─────

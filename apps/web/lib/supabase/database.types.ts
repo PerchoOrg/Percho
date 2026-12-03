@@ -3017,6 +3017,7 @@ export type Database = {
           polling_url: string | null
           prompt: string | null
           provider_job_id: string | null
+          recut_on_ready: boolean
           render_key: string | null
           status: string
           storage_path: string | null
@@ -3035,6 +3036,7 @@ export type Database = {
           polling_url?: string | null
           prompt?: string | null
           provider_job_id?: string | null
+          recut_on_ready?: boolean
           render_key?: string | null
           status?: string
           storage_path?: string | null
@@ -3053,6 +3055,7 @@ export type Database = {
           polling_url?: string | null
           prompt?: string | null
           provider_job_id?: string | null
+          recut_on_ready?: boolean
           render_key?: string | null
           status?: string
           storage_path?: string | null
@@ -3141,6 +3144,10 @@ export type Database = {
           source: string
           status: string
           storage_path: string
+          subject_box: Json | null
+          subject_box_at: string | null
+          subject_box_by: string | null
+          subject_box_source: string | null
           tagged_at: string | null
           width_px: number | null
         }
@@ -3178,6 +3185,10 @@ export type Database = {
           source: string
           status?: string
           storage_path: string
+          subject_box?: Json | null
+          subject_box_at?: string | null
+          subject_box_by?: string | null
+          subject_box_source?: string | null
           tagged_at?: string | null
           width_px?: number | null
         }
@@ -3215,6 +3226,10 @@ export type Database = {
           source?: string
           status?: string
           storage_path?: string
+          subject_box?: Json | null
+          subject_box_at?: string | null
+          subject_box_by?: string | null
+          subject_box_source?: string | null
           tagged_at?: string | null
           width_px?: number | null
         }
@@ -3229,6 +3244,13 @@ export type Database = {
           {
             foreignKeyName: "poi_photos_reviewed_by_fkey"
             columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poi_photos_subject_box_by_fkey"
+            columns: ["subject_box_by"]
             isOneToOne: false
             referencedRelation: "agents"
             referencedColumns: ["id"]
