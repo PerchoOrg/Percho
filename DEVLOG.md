@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:35 UTC — phase653.1: 1.1.4 (30) replaces 29 on the version — not submitted
+
+**Objective**: The store build has to carry phase653's native half (shots saved to the library, camera video re-encoded); the owner had agreed to a 30 in place of the unsubmitted 29.
+**Actions**: phase653 merged to main `9ff23919` once EAS build `e3616981-3a40-4a64-bf63-85c9c9b1ce2c` had compiled the Swift (FINISHED, **1.1.4 (30)**, runtime `69d6ebbc43565c12553f20959240db4baaff3f46`; main's `apps/mobile` is the tree it was built from). `eas submit --id e3616981…` (ASC key in `eas.json` locally, reverted) → submission `41ab1ad7…`; ASC build `f4322eb2-663e-462a-b2c3-30c5fb2adcd2` `VALID`, `usesNonExemptEncryption: false`; added to `Internal` (204); attached to version 1.1.4 (`23cbf75a…`) in place of 29 (`2c01dd65…`), still `PREPARE_FOR_SUBMISSION`, MANUAL. Production answers the new route (`POST …/media/resume` without a session → 401).
+**Resolution**: Not submitted for review; build 30 not opened on a device by me. What's New and the review notes are 29's, unchanged — they do not mention the library save, which now raises iOS's "add to Photos" question the first time a shot is taken.
+**⚠ OTA**: main's fingerprint is `69d6ebbc…`; nothing goes to it until 1.1.4 is released. For 25 and 27 use phase653's recipe (remove `apps/mobile/modules/`, `savePhotosPermission` false, then the version / build lines).
+**Next steps**: his 「提交」; an OTA of the resume half to 25 and 27 on his word; a look at build 30 on his phone (TestFlight) — the Swift has never run on a device.
+
+---
+
 ## 2026-12-03 21:30 UTC — phase654: the FMLS number moves up to the head of the home's page
 
 **Objective**: Owner: "The listing number on the detailed listing page should be further up. It is currently at the bottom."
