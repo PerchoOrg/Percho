@@ -4,9 +4,14 @@
  * An agent taps "Share video"; `POST /api/mobile/agent/share-video` writes a
  * `share_cuts` row `requested` and the app asks again every two seconds.
  * launchd keeps this running (`com.percho.share-cuts.plist`): it looks every
- * three seconds for ten minutes, then ends and is started again — so a merge
- * to the reference worktree is picked up without anyone restarting it. (A
- * ten-second `StartInterval` was tried first and never fired on this Mac.)
+ * three seconds and never ends, and each time something is waiting it runs
+ * `pnpm share-cuts --once` as a process of its own — so the cutting is always
+ * done by the code now in the reference worktree, and nobody restarts this
+ * after a merge. (On this Mac launchd was found holding back every start it
+ * was not asked for by hand — a ten-second `StartInterval` never fired and a
+ * `KeepAlive` job that ended was not started again — so the job must not
+ * depend on being restarted. After loading the plist: `launchctl kickstart
+ * gui/$(id -u)/com.percho.share-cuts`.)
  * For each waiting row, oldest first:
  *
  *   1. the film as an MP4, from Stream's downloads API
@@ -22,11 +27,11 @@
  * Usage, from apps/web:
  *   pnpm share-cuts --once     # whatever is waiting, then stop
  *   pnpm share-cuts --retry    # ask for the failed ones again, then as --once
- *   pnpm share-cuts            # keep looking for ten minutes (launchd)
+ *   pnpm share-cuts            # keep looking, for good (launchd)
  *
  * Runs with the service role from scripts/admin/ (CLAUDE.md §3).
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -200,7 +205,6 @@ async function pass(): Promise<void> {
 }
 
 const LOOK_EVERY_MS = 3000;
-const RUN_FOR_MS = 10 * 60 * 1000;
 
 async function main() {
   const retry = process.argv.includes('--retry');
@@ -214,9 +218,12 @@ async function main() {
     await pass();
     return;
   }
-  const until = Date.now() + RUN_FOR_MS;
-  while (Date.now() < until) {
-    await pass();
+  for (;;) {
+    const { count } = await sb
+      .from('share_cuts')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'requested');
+    if (count) spawnSync('pnpm', ['--silent', 'share-cuts', '--once'], { stdio: 'inherit' });
     await wait(LOOK_EVERY_MS);
   }
 }

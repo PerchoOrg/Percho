@@ -16,7 +16,7 @@
     <key>PATH</key>
     <string>/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
-  <!-- Always running: the script looks every three seconds for ten minutes, ends, and is started again. -->
+  <!-- Always running: the script looks every three seconds and cuts in a process of its own. -->
   <key>KeepAlive</key>
   <true/>
   <key>RunAtLoad</key>
