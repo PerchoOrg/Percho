@@ -11,11 +11,16 @@
  * claim a uid that was unreferenced when the page rendered — phase92 did the
  * same pre-check by hand before deleting eleven assets. A uid that has since
  * become live is skipped and reported, not deleted.
+ *
+ * And only videos the render worker made are ever listed or deleted
+ * (phase616, owner: 「所有我 用户或者agents上传的video和照片永远不能删 除非他们明确说要
+ * 删」): a video nothing points at may still be somebody's upload, so it must
+ * carry the worker's own `scope` stamp (`madeByPipeline`).
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { loadStreamRefs } from '@/lib/cleanup/refs';
-import { classifyStreamAssets } from '@/lib/cleanup/stream-orphans';
+import { classifyStreamAssets, madeByPipeline } from '@/lib/cleanup/stream-orphans';
 import { deleteVideo, listVideos } from '@/lib/cloudflare/stream';
 import { createServiceClient } from '@/lib/supabase/server';
 import { StreamCleanupBody } from '@/lib/zod/cleanup';
@@ -37,6 +42,7 @@ export async function GET() {
         created: a.created,
         duration: a.duration,
         state: a.status?.state ?? 'unknown',
+        madeByPipeline: madeByPipeline(a.meta),
       })),
       refs,
     });
@@ -67,12 +73,22 @@ export async function POST(req: Request) {
 
   const sb = createServiceClient();
   const refs = await loadStreamRefs(sb);
+  // Only what the render worker itself made may be deleted from here
+  // (phase616). The uids in the body are a request, not proof: each is checked
+  // again against Stream's own record of who uploaded it.
+  const ours = new Set(
+    (await listVideos()).filter((a) => madeByPipeline(a.meta)).map((a) => a.uid),
+  );
 
   const deleted: string[] = [];
   const skipped: Array<{ uid: string; why: string }> = [];
   for (const uid of parsed.data.uids) {
     if (refs.get(uid) === 'live') {
       skipped.push({ uid, why: 'became live since the list was built' });
+      continue;
+    }
+    if (!ours.has(uid)) {
+      skipped.push({ uid, why: 'not made by the pipeline — an upload is never deleted here' });
       continue;
     }
     const res = await deleteVideo(uid);

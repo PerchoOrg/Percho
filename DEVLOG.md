@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 09:25 UTC — phase616: 44 replaced cuts deleted; an upload is never deleted — the rule, and the two places that could have broken it
+
+**Objective**: Owner: 「44条可以删」, and 「注意所有我 用户或者agents上传的video和照片永远不能删 除非他们明确说要删」.
+**The 44**: `prune-superseded-films.ts` dry again first — the same 44 across the same four films — then `--apply`: "44 video(s) deleted from Stream.", each row's `cf_stream_uid` / `video_url` cleared. A second dry run finds 0. One deleted uid's thumbnail now answers 404; the films now playing for Aberdeen, Windward, Bellmoore Park and Northbrooke answer 200. The script deletes only cuts the render worker assembled; it never reads an upload.
+**The rule, checked against what exists**:
+- **The Stream cleanup panel could have deleted uploads.** `loadStreamRefs` did not read `agent_film_media.cf_video_id` (agents' footage), `community_contribution_media.cf_video_id` (buyers' contributions) or `poi_photos.footage`, so those videos were `unreferenced` — offered for deletion after a day. Now all three are read as live. And a second lock, because a table can be missed again: a video is listed or deleted only if it carries the render worker's own `scope` stamp (`madeByPipeline`, in `classifyStreamAssets` and re-checked against Stream in the POST). "Nothing points at it" is no longer enough.
+- **The review's Delete** only rejects a photo, but it took another agent's upload out of use on the owner's click. `deletePhoto` now refuses a photo whose source is an upload and whose `attribution.agent_id` is not the caller (`uploaded_by_other`, 403); the app says "An agent uploaded this photo. Only they can remove it." (that line needs the next OTA; until then the app says it did not save). What Percho gathered itself, and his own uploads, he can take out.
+- `CLAUDE.md` §3 rule 8 states it for every agent.
+**Not changed, and worth knowing**: `scripts/admin/delete-non-video-listings.ts` (phase166, run by hand once) hard-deletes listings with their uploaded photos; nothing runs it, and under this rule it is not to be run again without the uploader's word. No launchd job deletes anything a person uploaded.
+**Verification**: web tsc 0; `lib/poi` + `lib/cleanup` 523 (new: the stamp, an old unreferenced upload is never offered, another agent's upload is refused); mobile tsc 0.
+**Next steps**: whether the prune runs daily is still his to say.
+
 ## 2026-12-03 08:55 UTC — phase615.1: the thirtieth production OTA — the owner's photo review: Delete, one Re-cut per film, community and city
 
 **Objective**: Owner: 「修城市片 给我看看啥视频44条 完事之后ota」 — the first two are phase615.

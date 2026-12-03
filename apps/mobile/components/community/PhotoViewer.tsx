@@ -188,7 +188,11 @@ export function PhotoViewer({
 						);
 						setBusy(false);
 						if (!res.ok) {
-							setNote("That did not save. Try again.");
+							setNote(
+								res.error === "uploaded_by_other"
+									? "An agent uploaded this photo. Only they can remove it."
+									: "That did not save. Try again.",
+							);
 							return;
 						}
 						patch(currentId, { deleted: true, verdict: "deleted" });

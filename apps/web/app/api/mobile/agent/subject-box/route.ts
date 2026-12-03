@@ -10,7 +10,8 @@
  *   POST /api/mobile/agent/subject-box   body { photoId, approve: true, reason? }
  *     → 200 { ok } | 400 | 401 | 403 | 502
  *   POST /api/mobile/agent/subject-box   body { photoId, delete: true, reason? }
- *     → 200 { ok } | 400 | 401 | 403 | 502      (phase611: the photo is rejected)
+ *     → 200 { ok } | 400 | 401 | 403 | 502      (phase611: the photo is rejected;
+ *       403 { error: 'uploaded_by_other' } for a photo another person uploaded, phase616)
  *   POST /api/mobile/agent/subject-box   body { photoId, recut: true }
  *     → 200 { requeued } | 400 | 401 | 403 | 502
  *
@@ -35,6 +36,7 @@
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import {
+  UploadedByOther,
   approveSubjectBox,
   asSubjectBox,
   boxAwaitsRecut,
@@ -118,6 +120,9 @@ export async function POST(req: Request) {
       await deletePhoto(sb, del.data.photoId, auth.agent.id, del.data.reason);
       return NextResponse.json({ ok: true });
     } catch (e) {
+      // Somebody else's upload is theirs to remove (phase616).
+      if (e instanceof UploadedByOther)
+        return NextResponse.json({ error: 'uploaded_by_other' }, { status: 403 });
       console.error('[mobile/agent/subject-box] delete failed', e instanceof Error ? e.message : e);
       return NextResponse.json({ error: 'save_failed' }, { status: 502 });
     }

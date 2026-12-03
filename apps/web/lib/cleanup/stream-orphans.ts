@@ -24,7 +24,39 @@ export type StreamAsset = {
   /** Seconds; Cloudflare reports null while a video is still processing. */
   duration: number | null;
   state: string;
+  /**
+   * The render worker made this video — `madeByPipeline(meta)`. Absent or
+   * false: it may be something a person uploaded, and is never deletable here.
+   */
+  madeByPipeline?: boolean;
 };
+
+/**
+ * The `scope` the render worker stamps on every video it uploads (`cf_upload`
+ * in worker.py): a film it assembled or a bucket video it rendered.
+ */
+const PIPELINE_SCOPES = new Set([
+  'community_tour_assemble',
+  'city_tour_assemble',
+  'listing_tour_assemble',
+  'intent_bucket',
+  'community_intent_bucket',
+  'listing_intent_bucket',
+]);
+
+/**
+ * Did Percho's own pipeline make this video? PURE.
+ *
+ * Owner 2026-12-03 (phase616): 「所有我 用户或者agents上传的video和照片永远不能删
+ * 除非他们明确说要删」. A video with no row pointing at it is not thereby
+ * landfill — it can be an agent's footage or a buyer's contribution whose
+ * table this panel was never taught about (two were missing until today). So
+ * "nothing points at it" is no longer enough to offer a video for deletion:
+ * it must carry the worker's own stamp. A direct upload never does.
+ */
+export function madeByPipeline(meta: Record<string, unknown> | null | undefined): boolean {
+  return typeof meta?.scope === 'string' && PIPELINE_SCOPES.has(meta.scope);
+}
 
 /**
  * Where a uid is referenced. `live` means something a viewer can still reach;
@@ -43,7 +75,7 @@ export type ClassifiedAsset = StreamAsset & {
 export type OrphanReport = {
   assets: ClassifiedAsset[];
   buckets: Record<OrphanClass, { count: number; minutes: number; usdPerMonth: number }>;
-  /** Everything safe to delete: not live, and old enough. */
+  /** Everything safe to delete: not live, old enough, and made by the pipeline. */
   deletable: ClassifiedAsset[];
 };
 
@@ -89,7 +121,10 @@ export function classifyStreamAssets(input: {
   }
 
   const deletable = assets.filter(
-    (a) => a.klass !== 'live' && now - new Date(a.created).getTime() >= minAge,
+    (a) =>
+      a.klass !== 'live' &&
+      a.madeByPipeline === true &&
+      now - new Date(a.created).getTime() >= minAge,
   );
 
   return { assets, buckets, deletable };
