@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 03:41 UTC — phase605.2: the Community tab's 500 was the sort, not the count — an index on `communities.updated_at`
+
+**Objective**: on the last signed-in pass `/admin/pipeline/community-nearby` answered 500 again — `community index query failed: canceling statement due to statement timeout` — after phase603.1 had made its count an estimate.
+**Found**: the query itself. `order by updated_at desc limit 500` had no index to walk, so every load read the whole table: `Seq Scan on communities … rows=22733`, 12,388 buffers (97 MB of heap), 1.78 s with the cache warm. Under the authenticator's 8 s statement timeout that passes on a quiet database and fails on a busy one; tonight four sessions are rendering and writing. The exact count had added 2.8 s to it, which is why removing it looked like the fix.
+**Actions**: `supabase/migrations/20261203110000_communities_updated_at_idx.sql` — `create index communities_updated_at_idx on public.communities (updated_at desc)`. Tried first in a rolled-back transaction: built in 470 ms; the same query becomes `Index Scan using communities_updated_at_idx`, 2.6 ms.
+**Learnings**: phase603.1 called the tab fixed on four good loads in a row. An intermittent timeout is not disproved by four loads; the plan was the thing to read.
+
 ## 2026-12-03 03:40 UTC — phase606: the subject box is a proposal in the app — approve it or redraw it, and say why
 
 **Objective**: Owner, on the web review page (phase603): 「在app 里explore 大图时显示这个proposal 然后我再决定要approve还是重新定义一个范围 你可以在app里给一个input让我输入理由你可以learn as well」.
