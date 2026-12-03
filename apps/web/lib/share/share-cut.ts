@@ -5,7 +5,7 @@
  * video 有没有办法加上percho的logo和名字」, then 「左上角不加percho.co 我们的
  * 目的是让人看到价值然后explore more by downloading the app, 要说点话」 and
  * 「不要用网页 都做」. So the film is re-cut for sharing: the app icon and
- * "Percho" at the upper left for its whole length, and a closing card — the
+ * "Percho" over it for its whole length (`markHtml`), and a closing card — the
  * vision line and how to get the app: its name to search for, no web address.
  * The card carries a QR code (phase599).
  *
@@ -36,7 +36,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '7';
+export const CUT_VERSION = '10';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -163,16 +163,23 @@ body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sa
 </style></head><body>${body}</body></html>`;
 }
 
-/** The mark over the film: the icon and the name, upper left. Transparent elsewhere. */
+/**
+ * The mark over the film: the icon and the name at the top, centred, and the
+ * name again, large and translucent, across the middle — a crop that takes
+ * the top off still leaves it (owner 2026-12-03: 「现在的水印太小 很容易被截掉」,
+ * 「上面的logo和字移到正中间上方」, and "B" of `/demos/share-watermark-v1`).
+ * Transparent elsewhere.
+ */
 export function markHtml(frame: Frame): string {
   return page(
     frame,
     'transparent',
     `<div style="position:absolute;left:0;right:0;top:0;height:calc(var(--u)*26);background:linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,0))"></div>
-<div style="position:absolute;left:calc(var(--crop) + var(--u)*4.5);top:calc(var(--u)*5);display:flex;align-items:center;gap:calc(var(--u)*2.2)">
+<div style="position:absolute;left:0;right:0;top:calc(var(--u)*5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.2)">
 <div class="icon" style="width:calc(var(--u)*10);height:calc(var(--u)*10)">${ICON}</div>
 <div style="color:#fff;font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 6px rgba(0,0,0,.45)">Percho</div>
-</div>`,
+</div>
+<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:rgba(255,255,255,.36);font-size:calc(var(--u)*28);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.22)">Percho</div>`,
   );
 }
 
@@ -202,7 +209,7 @@ const initials = (name: string) => {
  * 文字有点多」): the place, large; whoever shared it, when the cut carries
  * their card; and one grey panel that is Percho's — the code beside the
  * vision line and where to get the app. Percho's icon and name stay where
- * the mark sat over the film, upper left (「要么左上角 要么中间上方」).
+ * the mark sits over the film, at the top, centred (「要么左上角 要么中间上方」).
  * The place has a picture beside its name — a frame of the film — and a
  * sharer's line is kept to one line where it can be (「community名字旁边加一个
  * 照片 地址尽量写在一行」).
@@ -245,7 +252,7 @@ ${details.sub ? `<div style="margin-top:calc(var(--u)*2);font-size:calc(var(--u)
   return page(
     frame,
     '#FFFFFF',
-    `<div style="position:absolute;left:calc(var(--crop) + var(--u)*4.5);top:calc(var(--u)*5);display:flex;align-items:center;gap:calc(var(--u)*2.2)">
+    `<div style="position:absolute;left:0;right:0;top:calc(var(--u)*5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.2)">
 <div class="icon" style="width:calc(var(--u)*10);height:calc(var(--u)*10)">${ICON}</div>
 <div style="color:${GREEN};font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em">Percho</div>
 </div>
@@ -268,7 +275,7 @@ ${sharer}
  * or the two cannot be joined without re-encoding. Bump BODY_VERSION when
  * they, the mark or the trim rule change: the kept bodies are then remade.
  */
-export const BODY_VERSION = '1';
+export const BODY_VERSION = '4';
 
 /** The end of both parts' filter chains: one colour description for the encoder to write. */
 const SAME_COLOUR =
