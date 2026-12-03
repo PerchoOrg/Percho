@@ -43,6 +43,12 @@ export interface ResoProperty {
   DaysOnMarket: number | null;
   ModificationTimestamp: string | null;
   InternetEntireListingDisplayYN: boolean | null;
+  /** The MLS number an agent would quote; `ListingKey` is Bridge's own. */
+  ListingId?: string | null;
+  UnparsedAddress?: string | null;
+  SubdivisionName?: string | null;
+  /** The gallery, embedded in the Property record by Bridge. */
+  Media?: ResoMedia[] | null;
 }
 
 export interface ResoMedia {
@@ -51,6 +57,8 @@ export interface ResoMedia {
   MediaURL: string;
   Order: number | null;
   MediaCategory: string | null;
+  /** The feed's own label for what the photo shows ("Pool", "Kitchen"). */
+  ImageOf?: string | null;
   ShortDescription: string | null;
   ModificationTimestamp: string | null;
 }

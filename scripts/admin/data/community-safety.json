@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "communities": {
     "aberdeen-2": {
       "hospital": {
@@ -729,6 +729,21 @@
       "fire": {
         "name": "Gwinnett Fire Station 07",
         "miles": 1
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "suwanee-green": {
+      "hospital": {
+        "name": "Emory Johns Creek Hospital",
+        "miles": 6.4
+      },
+      "fire": {
+        "name": "Gwinnett County Station 13 Fire Station",
+        "miles": 0.8
       },
       "flood": {
         "zone": "X",
