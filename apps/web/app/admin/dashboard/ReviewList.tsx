@@ -20,17 +20,10 @@ export type ReviewListRow = {
   dimensions: Record<string, unknown>;
   body: string;
   hidden: boolean;
-  updatedAt: string;
+  /** Formatted on the server: a browser's own time zone would not match its HTML. */
+  dateLabel: string;
   place: { name: string; detail: string; href: string } | null;
 };
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
 
 export function ReviewList({ rows }: { rows: ReviewListRow[] }) {
   const router = useRouter();
@@ -88,7 +81,7 @@ export function ReviewList({ rows }: { rows: ReviewListRow[] }) {
                   ) : (
                     <span className="text-ink2">(place deleted)</span>
                   )}
-                  <span className="text-ink2">· {fmtDate(r.updatedAt)}</span>
+                  <span className="text-ink2">· {r.dateLabel}</span>
                   {r.hidden && (
                     <span className="rounded-full border border-line px-2 py-0.5 text-ink2">
                       hidden

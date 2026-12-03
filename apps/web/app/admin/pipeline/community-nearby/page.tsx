@@ -115,7 +115,11 @@ async function loadCommunityWindow(
 ): Promise<{ rows: DbRow[]; total: number }> {
   let select = supabase
     .from('communities')
-    .select('id, name, city, state, updated_at', { count: 'exact' });
+    // `estimated`, not `exact`: the exact count of 22,734 communities took
+    // 2.8 s by itself and, some loads, ran into the statement timeout — the
+    // whole tab answered 500 (2026-12-03). The figure is only the "N of M"
+    // line; under 1000 matches, as in a search, PostgREST still counts exactly.
+    .select('id, name, city, state, updated_at', { count: 'estimated' });
   if (q) select = select.or(communitySearchFilter(q));
   const { data, count, error } = (await select
     .order('updated_at', { ascending: false })

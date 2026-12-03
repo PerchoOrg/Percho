@@ -30,14 +30,8 @@ export function AdminNav({ tabs }: { tabs: AdminNavTab[] }) {
 
   return (
     <header className="sticky top-0 z-20 border-line border-b bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-screen-2xl items-stretch gap-4 px-3 sm:gap-6 sm:px-6">
-        <Link
-          href="/admin/dashboard"
-          className="flex shrink-0 items-center gap-1.5 py-3 font-semibold text-[#0E4534] text-sm"
-        >
-          Percho
-          <span className="font-normal text-ink2">Admin</span>
-        </Link>
+      {/* No wordmark: the site's own bar above this one already reads "Admin". */}
+      <div className="mx-auto flex max-w-screen-2xl items-stretch px-1 sm:px-4">
         <nav
           className="-mb-px flex min-w-0 items-stretch gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Admin sections"
@@ -49,7 +43,7 @@ export function AdminNav({ tabs }: { tabs: AdminNavTab[] }) {
                 key={t.id}
                 href={t.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm transition sm:px-3 ${
+                className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-3 text-sm transition sm:px-3 ${
                   isActive
                     ? 'border-[#0E4534] font-semibold text-[#0E4534]'
                     : 'border-transparent text-ink2 hover:text-ink'

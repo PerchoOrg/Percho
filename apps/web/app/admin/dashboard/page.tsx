@@ -75,6 +75,13 @@ const timeFormat = new Intl.DateTimeFormat('en-US', {
   second: '2-digit',
 });
 
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: USAGE_TIME_ZONE,
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
 function returned(r: { back: number; of: number } | null): string {
   return r ? `${r.back} of ${r.of}` : '—';
 }
@@ -205,7 +212,7 @@ export default async function UsagePage({
           : {},
       body: r.body,
       hidden: r.status === 'rejected',
-      updatedAt: r.updated_at,
+      dateLabel: dateFormat.format(new Date(r.updated_at)),
       // A review is about a community or a city (phase372), never both.
       place: c
         ? { name: c.name, detail: c.city ?? '', href: `/c/${c.slug}` }
