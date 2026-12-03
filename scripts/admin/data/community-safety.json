@@ -766,6 +766,21 @@
         "sfha": false
       }
     },
+    "the-view-at-shiloh-ridge": {
+      "hospital": {
+        "name": "Wellstar Kennestone Hospital",
+        "miles": 2.5
+      },
+      "fire": {
+        "name": "Cobb County Fire Station 8",
+        "miles": 2.3
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
     "towne-village-at-suwanee-dam": {
       "hospital": {
         "name": "Northside Hospital Forsyth",
