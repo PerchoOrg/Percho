@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 17:22 UTC — phase642: the search box's examples card can be put away
+
+**Objective**: Owner: 「打开搜索页面 点击搜索框 出现下拉 没法退出下拉去看地图」.
+**Found**: the "You can look up" card shows while the box is focused and empty. The × only rendered with text in the box, and a map tap did not blur a TextInput, so with the keyboard up and nothing typed there was no way back to the map.
+**Actions**: `apps/mobile/app/(tabs)/search.tsx` — the × now also shows while the box is focused (it runs `closeSearch`, which dismisses the keyboard and so hides the card); a tap on the map while the box is focused only dismisses the keyboard (both `onMapPress` and the `Gesture.Tap` path return early), so the first tap does not also open a mark.
+**Verified**: mobile `tsc --noEmit` clean, biome clean on the file. Not seen on a device — reaches his phone via Metro from the reference worktree; no OTA sent.
+**Next steps**: he checks on the phone; an OTA only on his word.
+
 ## 2026-12-03 16:35 UTC — phase641: Palisades at Sawnee Village re-filmed with its own pool — the FMLS step on request, and why its automatic pick was wrong
 
 **Objective**: Owner, on the phase640 re-cut: 「pali这个没有社区的照片吗」, then 「做」.

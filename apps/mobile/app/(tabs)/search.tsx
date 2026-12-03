@@ -608,6 +608,12 @@ export default function SearchTab() {
 
 	const onMapPress = (e: MapPressEvent) => {
 		tapLog("wire: map press");
+		// With the box open, a tap on the map only puts it away (and its
+		// examples with it) — the map is what the buyer wanted back.
+		if (focused) {
+			Keyboard.dismiss();
+			return;
+		}
 		claimTap(e.nativeEvent.coordinate);
 	};
 
@@ -857,6 +863,10 @@ export default function SearchTab() {
 				y: Math.round(e.y),
 				map: mapRef.current !== null,
 			});
+			if (focused) {
+				Keyboard.dismiss();
+				return;
+			}
 			mapRef.current
 				?.coordinateForPoint({ x: e.x, y: e.y })
 				.then((coord) => claimTap(coord))
@@ -1288,7 +1298,9 @@ export default function SearchTab() {
 					{search.loading && (
 						<ActivityIndicator size="small" color={colors.ink2} />
 					)}
-					{query.length > 0 && (
+					{/* Also while the box is open and empty: otherwise the examples
+					    card under it had no way out (owner, 2026-12-03). */}
+					{(query.length > 0 || focused) && (
 						<Pressable
 							onPress={closeSearch}
 							hitSlop={12}
