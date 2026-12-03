@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 18:50 UTC — phase645: the plan keeps one photo of each thing — same subject, another named place, one shot of a shop
+
+**Objective**: Owner, after reviewing Suwanee Green: 「你可以看看我的commments 有很多重复的情况」; on my proposal: 「写下规矩不用重跑」.
+**His comments** (`subject_box_reviews`, Suwanee Green, 18:09–18:12): the entrance monument twice (two listing agents' photos) 「跟第一个重复了」; Martin Farm Park's sign in the community act 「park不应该在community amenities」; Tequila Mama's front twice (two Google contributors) 「重复了」. None is a copy `oneCopyPerPicture` can see — other bytes, other files.
+**Actions** (`apps/web/lib/poi/tour-steps/shots.ts`, tests `same-subject.test.ts`):
+- `sameSubject(a, b, placeName)`: the description's head (before "with", "featuring", "at", a comma…), less how-it-was-shot words and the place's own name; two heads sharing ≥2 words and half of the longer are one subject. In `computeFinalShots` each group fills in rank order and passes over a photo that repeats one kept (`SAME_SUBJECT_DROP_REASON`). The owner's own approvals still bypass.
+- `namesOtherPlace(description, communityName)`: in the community act, a photo described as another named place (… Park / Greenway / Center / Preserve …, sharing no word with the community's name, and not naming the community) is dropped (`OTHER_PLACE_DROP_REASON`).
+- `CLIPS_BY_BUCKET` dining 2 → 1, shopping 2 → 1.
+**Measured** on the 53 live community films' cuts (read-only; amenities lumped as one group, so slightly high): 57 same-subject repeats (two pool shots, the Town Center on Main pavilion twice, a gazebo twice, Cagle's pumpkin patch twice…), 3 other-place shots (Sawnee Mountain Preserve's sign in Hillshire and Arden on Lanier; one James Creek tennis-academy shot — a miss, the academy is in James Creek), 50 second shop/restaurant shots.
+**Decisions**: no re-run, on his word — live films are unchanged; the rules apply to the next plan of any film. No model call: the tagger's description is already stored.
+**Verification**: web tsc 0 (outside apps/mobile), `lib/poi` 522 passed, biome clean on the two files but for a warning already there.
+
 ## 2026-12-03 18:40 UTC — phase644: the model's subject box is the default framing, for every film
 
 **Objective**: Owner, reviewing River Walk (phase643): 「为啥审核的时候红线和绿线不一致 绿线应该是默认的啊」, then on scope 「全部」.
