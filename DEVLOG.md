@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 10:55 UTC — phase617.1: every live film's photos re-asked on the cheap model with the new prompt — and three films' strong-model boxes overwritten by mistake
+
+**Objective**: Owner, told the other films' proposals were still the old prompt's: 「重跑一下」.
+**Actions**: `findSubjectBoxes(…, { redo: true })` on flash-lite over the photos of the 60 live films (52 community, 8 city): 1,146 photos, 1,118 asked, 828 boxed, 290 "no subject", 0 failed, 477 s, about $0.50 by token count. Of the 828: 373 text, 455 place; 444 fit the frame, 384 are wider than it. Proposals only — no clip rendered, no film changed; nothing applies until he approves it.
+**Issue — mine**: I told him the four films the strong model had answered would be left alone, and filtered on `subject_box_model`. That column arrived in phase608; Great Sky, Hillbrooke and Millcroft were answered in phase607, before it, so their rows carry no model and were re-asked with the rest. Only Hillshire's 27 strong-model boxes were kept (plus one photo he had ruled on). The three films' boxes are now flash-lite's. Nothing he approved was touched: a ruled-on box is never re-asked.
+**Next steps**: his call whether to put the strong model back over those three films (85 photos, about $0.85).
+
 ## 2026-12-03 06:45 UTC — phase619: share is the last disc in the corner, everywhere in the app
 
 **Objective**: Owner: 「在所有地方 把转发键的位置换到最右上角」.
