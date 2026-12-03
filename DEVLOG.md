@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:45 UTC — phase627.1: the thirty-fourth production OTA — a request says which community
+
+**Objective**: Owner, on phase625 and the email: 「完了一起ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took the thirty-third. `git diff 3e9a24c3 30ec0075 -- apps/mobile packages/shared` is empty, so main's app is the store app plus phase625's six search files, the ones the thirty-third held back. Published from detached main `30ec0075`, same message twice:
+- 1.1.3 (27): app.json as committed, fingerprint `d4a72525…` — group `d8911d7d-41c6-48b5-a9ac-5d6dd89d4282`, iOS update `01a23b04-f9d9-79b9-885f-aa04eabc61a6`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `dc4d49e0-aa57-4827-a937-13b1e37b286a`, iOS update `01a23b05-7bc6-70f8-a9f4-7115ef71afce`.
+**Also**: phase627's migration applied (`Applying migration 20261203190000_community_requests_notified_at.sql...`). `pnpm requests:notify --dry` on production found one request already waiting — an account that asked for Hillbrooke, which has a film now. The launchd job is NOT installed: its first look would email that person, and the owner has not seen the email. Asked.
+**Resolution**: Published; arrives on the second cold start. The search change is unseen on a device by me. Undo: `eas update:rollback --channel production`. The store app now equals main's `apps/mobile`; the next OTA's diff starts from `30ec0075`.
+**Next steps**: his word on the first email, then install `com.percho.request-notify.plist`; require the token in `/api/mobile/community-request` once the bundles have spread.
+
 ## 2026-12-03 08:30 UTC — phase627: a requester is emailed when their community has a film
 
 **Objective**: Owner, on phase625's open end (a signed-in requester is never told): 「做好发app notification怎么样？完了一起ota」. The app has no push — no `expo-notifications`, no token store — and push needs a new store build, not an OTA. Offered email now and push in the next build; he chose 「邮件吧 with link to new community」.
