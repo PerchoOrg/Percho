@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.percho.mac-report</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
+    <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/mac-report.ts</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <!-- Always running: the script reports every thirty seconds, each time in a process of its own. -->
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-mac-report.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-mac-report.log</string>
+</dict>
+</plist>

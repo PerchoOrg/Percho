@@ -1990,6 +1990,129 @@ export type Database = {
         }
         Relationships: []
       }
+      host_alerts: {
+        Row: {
+          closed_at: string | null
+          closed_email_at: string | null
+          detail: string
+          host: string
+          id: number
+          key: string
+          opened_at: string
+          opened_email_at: string | null
+          title: string
+        }
+        Insert: {
+          closed_at?: string | null
+          closed_email_at?: string | null
+          detail?: string
+          host: string
+          id?: never
+          key: string
+          opened_at?: string
+          opened_email_at?: string | null
+          title: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_email_at?: string | null
+          detail?: string
+          host?: string
+          id?: never
+          key?: string
+          opened_at?: string
+          opened_email_at?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      host_commands: {
+        Row: {
+          action: string
+          done_at: string | null
+          host: string
+          id: number
+          message: string | null
+          ok: boolean | null
+          requested_at: string
+          requested_by: string | null
+          target: string
+        }
+        Insert: {
+          action: string
+          done_at?: string | null
+          host: string
+          id?: never
+          message?: string | null
+          ok?: boolean | null
+          requested_at?: string
+          requested_by?: string | null
+          target: string
+        }
+        Update: {
+          action?: string
+          done_at?: string | null
+          host?: string
+          id?: never
+          message?: string | null
+          ok?: boolean | null
+          requested_at?: string
+          requested_by?: string | null
+          target?: string
+        }
+        Relationships: []
+      }
+      host_samples: {
+        Row: {
+          agents_total: number
+          agents_up: number
+          at: string
+          disk_pct: number | null
+          host: string
+          id: number
+          load_per_core: number
+          mem_pct: number
+        }
+        Insert: {
+          agents_total: number
+          agents_up: number
+          at?: string
+          disk_pct?: number | null
+          host: string
+          id?: never
+          load_per_core: number
+          mem_pct: number
+        }
+        Update: {
+          agents_total?: number
+          agents_up?: number
+          at?: string
+          disk_pct?: number | null
+          host?: string
+          id?: never
+          load_per_core?: number
+          mem_pct?: number
+        }
+        Relationships: []
+      }
+      host_status: {
+        Row: {
+          host: string
+          payload: Json
+          reported_at: string
+        }
+        Insert: {
+          host: string
+          payload: Json
+          reported_at?: string
+        }
+        Update: {
+          host?: string
+          payload?: Json
+          reported_at?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           agent_id: string

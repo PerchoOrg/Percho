@@ -201,3 +201,97 @@ export function parseLogChunk(
 
   return kept.slice(-limit).map((l, i) => ({ ...l, n: i + 1 }));
 }
+
+/* ------------------------------------------------------------ launchd agents */
+
+/** Every agent of ours on the Mac carries this prefix; nothing else is touched. */
+export const AGENT_PREFIX = 'com.percho.';
+
+/**
+ * `com.percho.render-worker-cpu-2` → `render-worker-cpu-2`. Null for a label
+ * that is not ours or has a character an id never has — the id is what reaches
+ * `launchctl`, so it is held to letters, digits and hyphens.
+ */
+export function agentIdFromLabel(label: string): string | null {
+  if (!label.startsWith(AGENT_PREFIX)) return null;
+  const id = label.slice(AGENT_PREFIX.length);
+  return /^[a-z0-9][a-z0-9-]{0,39}$/.test(id) ? id : null;
+}
+
+const AGENT_NAMES: Record<string, string> = {
+  litellm: 'LiteLLM proxy',
+  'fmls-refresh': 'FMLS refresh',
+  'mac-report': 'Mac report',
+};
+
+/** `render-worker-cpu-2` → "Render worker CPU 2". */
+export function agentName(id: string): string {
+  const known = AGENT_NAMES[id];
+  if (known) return known;
+  const words = id.split('-').map((w) => (w === 'cpu' ? 'CPU' : w));
+  const text = words.join(' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Which queues an agent drains, by its id. Null for one that drains none. */
+export function agentFamily(id: string): 'render' | 'seedance' | null {
+  if (id === 'render-worker' || id.startsWith('render-worker-')) return 'render';
+  if (id === 'seedance-worker') return 'seedance';
+  return null;
+}
+
+/** `launchctl print gui/<uid>/<label>` — how often launchd has started the job. */
+export function parseLaunchctlRuns(text: string): number | null {
+  const m = text.match(/^\s*runs = (\d+)\s*$/m);
+  return m?.[1] ? Number(m[1]) : null;
+}
+
+/** The two plist keys that make a job a scheduled one rather than a daemon. */
+export interface PlistSchedule {
+  StartInterval?: number;
+  StartCalendarInterval?: CalendarEntry | CalendarEntry[];
+}
+interface CalendarEntry {
+  Hour?: number;
+  Minute?: number;
+}
+
+export interface AgentSchedule {
+  /** "every 5 min", "01:17 · 07:17 · 13:17 · 19:17". */
+  label: string;
+  /** Longest stretch between two starts when the schedule is kept. */
+  maxGapSec: number;
+}
+
+const two = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Null for a job with no schedule — one launchd is meant to keep running.
+ * Calendar entries are read as daily times; an entry without an hour is one
+ * that fires every hour.
+ */
+export function describeSchedule(plist: PlistSchedule): AgentSchedule | null {
+  if (typeof plist.StartInterval === 'number' && plist.StartInterval > 0) {
+    const s = plist.StartInterval;
+    return {
+      label: s % 3600 === 0 ? `every ${s / 3600} h` : `every ${Math.round(s / 60)} min`,
+      maxGapSec: s,
+    };
+  }
+  const raw = plist.StartCalendarInterval;
+  const entries = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  if (entries.length === 0) return null;
+  if (entries.some((e) => typeof e.Hour !== 'number')) {
+    return { label: 'every hour', maxGapSec: 3600 };
+  }
+  const minutes = entries.map((e) => (e.Hour ?? 0) * 60 + (e.Minute ?? 0)).sort((a, b) => a - b);
+  let gap = 0;
+  minutes.forEach((m, i) => {
+    const next = minutes[(i + 1) % minutes.length] ?? m;
+    gap = Math.max(gap, (next - m + 1440) % 1440 || 1440);
+  });
+  return {
+    label: minutes.map((m) => `${two(Math.floor(m / 60))}:${two(m % 60)}`).join(' · '),
+    maxGapSec: gap * 60,
+  };
+}

@@ -8,6 +8,7 @@
   <array>
     <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
     <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/run-spotlights.ts</string>
+    <string>--watch</string>
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>
@@ -16,9 +17,11 @@
     <key>PATH</key>
     <string>/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
-  <!-- Every five minutes; launchd never starts a second copy while one is cutting. -->
-  <key>StartInterval</key>
-  <integer>300</integer>
+  <!-- Always running: the script looks every two minutes and cuts in a process of its own. -->
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
   <key>StandardOutPath</key>
   <string>/Users/apocalypsee/Library/Logs/percho-spotlights.log</string>
   <key>StandardErrorPath</key>

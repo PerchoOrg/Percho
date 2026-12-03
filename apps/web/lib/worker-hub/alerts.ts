@@ -25,6 +25,11 @@ export type AlertScope =
 
 export interface Alert {
   level: AlertLevel;
+  /**
+   * What kind of alert it is, in a word that does not change while it lasts —
+   * a title carries a number ("silent for 16m") and cannot key anything.
+   */
+  code: string;
   title: string;
   detail: string;
   scope: AlertScope;
@@ -42,11 +47,23 @@ const MEM_WARN_PCT = 92;
 const LOAD_WARN_PER_CORE = 2;
 /** Scratch dirs left in /tmp — a few are in flight, dozens are a leak. */
 const SCRATCH_WARN = 25;
+/**
+ * The Mac reports twice a minute. Five missed reports is not a slow write: the
+ * Mac is off, asleep, offline, or its reporter is down.
+ */
+export const REPORT_STALE_SEC = 150;
+/** A scheduled job is late once two of its own intervals have passed, and ten minutes. */
+const overdueAfterSec = (maxGapSec: number) => maxGapSec * 2 + 600;
 
 export interface AlertInput {
   processes: ProcessSnapshot[];
   system: SystemSnapshot | null;
   queues: QueueSnapshot[];
+  /**
+   * How old the readings are when they came from the Mac's report rather than
+   * from the Mac itself. Null or absent when they were read live.
+   */
+  reportAgeSec?: number | null;
   now?: number;
 }
 
@@ -61,16 +78,69 @@ const mins = (sec: number): string =>
 
 const LEVEL_ORDER: Record<AlertLevel, number> = { error: 0, warn: 1, info: 2 };
 
-export function deriveAlerts({ processes, system, queues, now = Date.now() }: AlertInput): Alert[] {
+export function deriveAlerts({
+  processes: reported,
+  system: reportedSystem,
+  queues,
+  reportAgeSec = null,
+  now = Date.now(),
+}: AlertInput): Alert[] {
   const out: Alert[] = [];
+
+  // Readings from a Mac that has gone quiet say what was true when it last
+  // spoke. "Render worker is running" off a ten-minute-old report is the
+  // wrong thing to print under "the Mac is not answering" — so one alert
+  // stands in for all of them, and the queues (read from the database, not
+  // from the Mac) are still judged.
+  const offline = reportAgeSec !== null && reportAgeSec > REPORT_STALE_SEC;
+  const processes = offline ? [] : reported;
+  const system = offline ? null : reportedSystem;
+  if (offline) {
+    out.push({
+      scope: { kind: 'system' },
+      level: 'error',
+      code: 'offline',
+      title: `Mac mini has not reported for ${mins(reportAgeSec)}`,
+      detail:
+        'It reports twice a minute. It is off, asleep, offline, or its reporter (com.percho.mac-report) is down — nothing renders until it is back.',
+    });
+  }
 
   for (const p of processes) {
     if (!p.installed) continue;
+
+    // A scheduled job is not running most of the time, and that is health.
+    // What can be wrong with it is that its last run failed, or that it has
+    // stopped being started — launchd on this Mac has been found holding
+    // starts back ("pended nondemand spawn").
+    if (p.schedule) {
+      if (p.lastExitCode !== null && p.lastExitCode !== 0) {
+        out.push({
+          scope: { kind: 'process', id: p.id },
+          level: 'error',
+          code: 'failed-run',
+          title: `${p.name}: the last run failed`,
+          detail: `launchd reports exit code ${p.lastExitCode}. Runs ${p.schedule.label} — check the log.`,
+        });
+      }
+      const since = ageSec(p.lastRunAt, now);
+      if (!p.running && since !== null && since > overdueAfterSec(p.schedule.maxGapSec)) {
+        out.push({
+          scope: { kind: 'process', id: p.id },
+          level: 'error',
+          code: 'overdue',
+          title: `${p.name} has not run for ${mins(since)}`,
+          detail: `It is meant to run ${p.schedule.label}. launchd is not starting it — restart it here, or \`launchctl kickstart\` it on the Mac.`,
+        });
+      }
+      continue;
+    }
 
     if (!p.running) {
       out.push({
         scope: { kind: 'process', id: p.id },
         level: 'error',
+        code: 'down',
         title: `${p.name} is not running`,
         detail:
           p.lastExitCode !== null && p.lastExitCode !== 0
@@ -84,6 +154,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'process', id: p.id },
         level: 'warn',
+        code: 'stale-code',
         title: `${p.name} is running older code`,
         detail: `Its source was edited after the process booted ${p.uptimeSec ? mins(p.uptimeSec) : '?'} ago. A merged fix does nothing until it restarts.`,
       });
@@ -93,6 +164,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'process', id: p.id },
         level: 'info',
+        code: 'behind',
         title: `${p.name}'s checkout is ${p.repo.behind} commit(s) behind origin/main`,
         detail: `Running ${p.repo.sha} — ${p.repo.subject}`,
       });
@@ -115,6 +187,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'process', id: p.id },
         level: 'error',
+        code: 'silent',
         title: `${p.name} has been silent for ${mins(silence)}`,
         detail: `${waiting} job(s) are waiting and nothing has been written to its log. The process is up but not working.`,
       });
@@ -126,6 +199,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'queue', id: q.id },
         level: 'warn',
+        code: 'unreadable',
         title: `Can't read ${q.label}`,
         detail: q.error,
       });
@@ -137,6 +211,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'queue', id: q.id },
         level: 'error',
+        code: 'waiting',
         title: `${q.label}: ${q.waiting} waiting, oldest ${mins(waitAge)}`,
         detail:
           'Nothing has claimed it. The worker for this queue is down, stuck, or starved by a queue above it.',
@@ -148,6 +223,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'queue', id: q.id },
         level: 'warn',
+        code: 'in-flight',
         title: `${q.label}: a row has been in flight for ${mins(activeAge)}`,
         detail:
           'Most likely a claim left behind by a worker restart. It will never be picked up again — requeue it.',
@@ -158,6 +234,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'queue', id: q.id },
         level: 'info',
+        code: 'failed',
         title: `${q.label}: ${q.failed24h} failed in 24h`,
         detail: 'See the activity feed for the error.',
       });
@@ -171,6 +248,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
         out.push({
           scope: { kind: 'system' },
           level: 'error',
+          code: 'disk',
           title: `Disk ${pct.toFixed(0)}% full`,
           detail: 'A render writes hundreds of MB of scratch. This box will start failing jobs.',
         });
@@ -178,6 +256,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
         out.push({
           scope: { kind: 'system' },
           level: 'warn',
+          code: 'disk',
           title: `Disk ${pct.toFixed(0)}% full`,
           detail: 'Worth clearing before the next batch of renders.',
         });
@@ -188,6 +267,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'system' },
         level: 'warn',
+        code: 'memory',
         title: `Memory ${system.memory.usedPct.toFixed(0)}% used`,
         detail: 'Real-ESRGAN and DepthFlow both load models per job; swapping makes renders crawl.',
       });
@@ -197,6 +277,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'system' },
         level: 'warn',
+        code: 'load',
         title: `Load ${system.loadAvg[0].toFixed(1)} on ${system.cpuCount} cores`,
         detail: 'The box is oversubscribed — renders will take longer than their usual wall time.',
       });
@@ -206,6 +287,7 @@ export function deriveAlerts({ processes, system, queues, now = Date.now() }: Al
       out.push({
         scope: { kind: 'system' },
         level: 'warn',
+        code: 'scratch',
         title: `${system.scratchDirs} scratch directories in /tmp`,
         detail: 'Left behind by interrupted renders. Safe to delete when nothing is running.',
       });
