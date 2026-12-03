@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho — agent 点分享时的面板</title>
+<style>
+@font-face{font-family:PIconO;src:url(/demos/agent-share-sheet-v1/PerchoIconsOutline.ttf)}
+:root{--ui:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;--green:#0E4534;--ink:#181B18;--ink2:#5E625E;--dark:rgba(14,13,11,.5)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E4E5E2;font-family:var(--ui);color:var(--ink);padding:22px 14px 80px}
+.nav{max-width:860px;margin:0 auto}
+.nav h1{font:800 25px/1.25 var(--ui);letter-spacing:-.3px}
+.nav p{font:400 16px/1.65 var(--ui);color:var(--ink2);margin-top:8px}
+.nav b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:30px 26px;justify-content:center;margin:26px auto 0;max-width:1240px}
+figure{display:flex;flex-direction:column;gap:12px;align-items:center;width:361px}
+figcaption{font:400 15px/1.55 var(--ui);color:var(--ink2);text-align:center}
+figcaption b{display:block;font:700 16px/1.4 var(--ui);color:var(--ink)}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* the phone screen: one feed card, as the app draws it */
+.screen{position:relative;width:361px;height:640px;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 3px 10px rgba(32,28,22,.05),0 16px 38px rgba(32,28,22,.16)}
+.card{position:absolute;left:0;right:0;top:0;height:527px;border-radius:28px;overflow:hidden;background:#20262A url(/demos/agent-share-sheet-v1/film.jpg) center/cover}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.place{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:5px;background:var(--dark);border-radius:12px;padding:7px 10px;font:600 12px/14px var(--ui);color:#fff}
+.d{width:36px;height:36px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font:19px/1 PIconO;flex:none}
+.d.hit{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(255,255,255,.35)}
+.corner{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.info{position:absolute;left:24px;right:24px;bottom:24px;color:#fff}
+.tag{display:block;font:700 12px var(--ui);letter-spacing:1px;color:rgba(255,255,255,.86);margin-bottom:6px}
+.name{font:600 30px/34px var(--ui);letter-spacing:-.3px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:113px;display:flex;align-items:center;justify-content:space-around;padding:0 26px 22px;font:600 11px var(--ui);color:#8B908B}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tabs i{width:24px;height:24px;border-radius:7px;background:#D9DCD8}
+.tabs .on{color:var(--green)}.tabs .on i{background:var(--green)}
+/* the sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px 26px}
+.grab{width:38px;height:5px;border-radius:3px;background:#D5D8D4;margin:0 auto 16px}
+.what{display:flex;align-items:center;gap:13px}
+.what img{width:54px;height:54px;border-radius:13px;object-fit:cover;flex:none}
+.what b{display:block;font:700 19px/1.2 var(--ui);letter-spacing:-.2px}
+.what span{display:block;font:400 14px/1.4 var(--ui);color:var(--ink2);margin-top:2px}
+.two{display:flex;gap:12px;margin-top:18px}
+.two div{flex:1;border-radius:18px;background:#F1F4F0;padding:16px 10px 14px;text-align:center}
+.two i{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--green);color:#fff}
+.two b{display:block;font:700 16px/1.25 var(--ui)}
+.two span{display:block;font:400 12.5px/1.35 var(--ui);color:var(--ink2);margin-top:4px}
+.two .on{box-shadow:inset 0 0 0 2px var(--green)}
+.note{font:400 13px/1.45 var(--ui);color:var(--ink2);text-align:center;margin-top:14px}
+.cancel{font:600 16px var(--ui);color:var(--ink2);text-align:center;margin-top:14px}
+/* the notice while the file comes down */
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:rgba(20,22,20,.92);color:#fff;border-radius:999px;padding:11px 18px;font:600 14px var(--ui);white-space:nowrap}
+/* a sketch of iOS's own sheet, handed the file */
+.ios{position:absolute;left:0;right:0;bottom:0;background:#F2F2F7;border-radius:14px 14px 0 0;padding:14px 16px 24px}
+.ios .file{display:flex;align-items:center;gap:11px;padding-bottom:13px;border-bottom:1px solid rgba(0,0,0,.1)}
+.ios .file img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.ios .file b{display:block;font:600 15px var(--ui)}
+.ios .file span{font:400 12.5px var(--ui);color:#6B6B70}
+.apps{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.1)}
+.apps div{width:60px;text-align:center;font:400 11px/1.3 var(--ui);color:#3A3A3C}
+.apps i{display:block;width:56px;height:56px;border-radius:13px;margin:0 auto 6px}
+.acts{background:#fff;border-radius:12px;margin-top:14px}
+.acts div{padding:13px 15px;font:400 16px var(--ui);border-bottom:1px solid rgba(0,0,0,.08)}
+.acts div:last-child{border:0}
+.box{max-width:860px;margin:38px auto 0;background:rgba(255,255,255,.8);border-radius:14px;padding:14px 18px}
+.box h2{font:800 19px/1.3 var(--ui);margin-bottom:6px}
+.box li,.box p{font:400 16px/1.7 var(--ui);color:var(--ink2)}
+.box ul{margin-left:22px}
+.box b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>agent 点分享时的面板</h1>
+  <p>还没做，这页是画出来给你看的。<b>买家不变</b>：点分享直接弹出系统面板发链接。<b>登录的 agent</b> 点同一个分享按钮，先看到下面第 2 张图的面板。主页面上不加任何新按钮。</p>
+</div>
+
+<div class="row" id="out"></div>
+
+<div class="box">
+  <h2>和现在的测试版比</h2>
+  <ul>
+    <li><b>现在</b>：弹出一个灰色的系统菜单，三行字：Share link / Share video / Cancel。</li>
+    <li><b>改后</b>：Percho 自己的面板。上面是这个社区的照片和名字，下面两个大按钮，各有一行说明它是干什么的。</li>
+    <li>步数一样：都是先选一次。要做到"点分享一步到位、下载按钮和系统的按钮排在一起"，得等下一个安装包。</li>
+  </ul>
+</div>
+
+<div class="box">
+  <h2>要你定的</h2>
+  <ul>
+    <li><b>按钮上的字</b>：现在写的是 "Send link" 和 "Download video"。</li>
+    <li><b>下载按钮下面那行小字</b>：付费的 agent 写 "Ends on your card"；没付费的写 "For Instagram and Rednote"。要不要在没付费的面板上加一句引导他们开通名片的话，等收费上线时再定。</li>
+    <li><b>第 4 张图</b>是苹果系统的面板，不是我们画的，这里只是示意。"存入相册"现在的安装包里没有，agent 可以发到 Instagram、小红书，或者存到"文件"。</li>
+  </ul>
+</div>
+
+<script>
+const P = '/demos/agent-share-sheet-v1/';
+const ICON = {
+  link: '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+  down: '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
+};
+// mute, thumbs-down, heart, share — the app's corner row since phase619.
+const corner = (hit) => `<div class="corner">${['', '', '', ''].map((g, i) => `<span class="d${hit && i === 3 ? ' hit' : ''}">${g}</span>`).join('')}</div>`;
+const card = (hit) => `<div class="card"><div class="scrim"></div><div class="place">Information Center</div>${corner(hit)}<div class="info"><span class="tag">COMMUNITY</span><div class="name">Waterside</div></div></div>`;
+const tabs = `<div class="tabs"><span class="on"><i></i>Home</span><span><i></i>Search</span><span><i></i>Saved</span><span><i></i>You</span></div>`;
+const what = `<div class="what"><img src="${P}thumb.jpg" alt=""><div><b>Waterside</b><span>Peachtree Corners, GA</span></div></div>`;
+const sheet = (pressed) => `<div class="dim"></div><div class="sheet"><div class="grab"></div>${what}
+<div class="two"><div><i>${ICON.link}</i><b>Send link</b><span>Opens the film in Percho</span></div>
+<div class="${pressed ? 'on' : ''}"><i>${ICON.down}</i><b>Download video</b><span>Ends on your card</span></div></div>
+<div class="cancel">Cancel</div></div>`;
+const ios = `<div class="dim"></div><div class="ios"><div class="file"><img src="${P}thumb.jpg" alt=""><div><b>percho-waterside</b><span>MPEG-4 movie · 36 MB</span></div></div>
+<div class="apps"><div><i style="background:linear-gradient(45deg,#F9CE34,#EE2A7B,#6228D7)"></i>Instagram</div><div><i style="background:#FF2442"></i>Rednote</div><div><i style="background:#34C759"></i>Messages</div><div><i style="background:#0A84FF"></i>AirDrop</div></div>
+<div class="acts"><div>Save to Files</div><div>Copy</div></div></div>`;
+const screen = (inner) => `<div class="screen">${inner}${''}</div>`;
+const fig = (n, title, text, body) => `<figure>${body}<figcaption><b>${n} · ${title}</b>${text}</figcaption></figure>`;
+document.getElementById('out').innerHTML = [
+  fig(1, '点分享', '右上角最后一个按钮，位置和现在一样。', screen(card(true) + tabs)),
+  fig(2, 'Percho 的面板', '社区的照片和名字，两个按钮。点外面或 Cancel 关掉。', screen(card(false) + tabs + sheet(false))),
+  fig(3, '点了 Download video', '面板收起，顶上出现进度。免费版是现成的，只等下载；带名片的第一次要现做。', screen(card(false) + tabs + '<div class="toast">Preparing video… 40%</div>')),
+  fig(4, '系统面板拿到视频文件', '这是苹果的面板。选 Instagram 或小红书就进它们的发布页。', screen(card(false) + tabs + ios)),
+].join('');
+</script>
+</body>
+</html>
