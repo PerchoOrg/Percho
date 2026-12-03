@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 20:45 UTC — phase650: the share cut's mark — icon and name at top centre, "Percho" large across the middle
+
+**Objective**: Owner approved "B" on `/demos/share-watermark-v1` (after 「现在的水印太小 很容易被截掉」, 「倾向大的」, 「再大一点？再深一点？」, 「上面的logo和字移到正中间上方」; phase647–648.4).
+**Actions**: `markHtml` (`apps/web/lib/share/share-cut.ts`) — the icon and name centred at the top instead of upper left, and "Percho" across the middle: 28 u (about the width a 9:16 fit keeps), white 36%, shadow 22%. The shot of it is byte-identical to the sample he chose. `endCardHtml` — the closing page's icon and name centred at the top too, so the page matches the film (told to him with the samples; he had allowed either place: 「要么左上角 要么中间上方」). `CUT_VERSION` 10, `BODY_VERSION` 4 (8/2 and 9/3 were phase648's). One test added.
+**Consequence**: the job's ten-minute fill asks for every cut again; each film's body is remade (~15–25 s each, no paid calls). No app change, no OTA.
+**Verification**: `vitest run lib/share` 35 passed, web tsc 0 outside apps/mobile, biome clean on `lib/share`; closing page drawn and looked at.
+**Next steps**: delete the `-b1-` / `-b2-` / `-b3-` bodies in `~/Library/Caches/percho-share-cuts/` once the fill has been through (the job's own output). His look at a shared file on the phone.
+
 ## 2026-12-03 20:41 UTC — phase646.2: the Explore block's button reads "Contribute photos or videos of <place>"
 
 **Objective**: Owner, after I pointed out heading and button both began with "Add": 「改成contribute吧」.
@@ -35,7 +43,7 @@ rotation, not on the way in.
 **Actions**: `components/community/AddMaterialSection.tsx` heading `Add more ${kind} photos` (was "Your photos and videos"); button, line under it and `/contribute` unchanged. Demo page updated to match.
 **Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent — awaits his word.
 
-## 2026-12-03 21:25 UTC — phase648.4: centre mark samples with the icon and name at top centre (demo only)
+## 2026-12-03 20:35 UTC — phase648.4: centre mark samples with the icon and name at top centre (demo only)
 
 **Objective**: Owner: 「上面的logo和字移到正中间上方」. Samples only (phase648.2).
 **Actions**: `/demos/share-watermark-v1` leads with two rows — B (28 u, white 36%) and C (28 u, 46%) — each with the icon and "Percho" centred at the top instead of upper left; A dropped. Frames are now clean ones from Stream's thumbnails (the kept bodies carry the old corner mark).
