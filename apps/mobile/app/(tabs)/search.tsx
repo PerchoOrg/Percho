@@ -1714,26 +1714,41 @@ function HomePin({
 	);
 }
 
-/** A place out of a film: a dark dot and its name. Not a control — it has no page. */
+/**
+ * A film place's geometry — the dot, then room for its name. The anchor is
+ * derived from it for the reason `COMMUNITY_ANCHOR` is: it puts the DOT on
+ * the place whatever the name's box is reserved at.
+ */
+const PLACE_DOT = 16;
+const PLACE_LABEL_GAP = 2;
+/** Three lines of `communityName`: the longest place in a live film is 46
+ *  characters, and a name is never cut (owner, 2026-12-03: 「名字在地图里总被
+ *  cut」 — it was two lines in a box too short for them). */
+const PLACE_LABEL_H = 42;
+const PLACE_LABEL_W = 168;
+const PLACE_COL_H = PLACE_DOT + PLACE_LABEL_GAP + PLACE_LABEL_H;
+const PLACE_ANCHOR = { x: 0.5, y: PLACE_DOT / 2 / PLACE_COL_H };
+
+/**
+ * A place out of a film: a dark dot with its name under it, in the type the
+ * community names on this map wear (phase597; owner: 「和地图其他字不太一样」).
+ * Not a control — it has no page.
+ */
 function PlacePin({ coordinate, name }: { coordinate: LatLng; name: string }) {
 	return (
 		<Marker
 			coordinate={coordinate}
+			anchor={PLACE_ANCHOR}
 			zIndex={3}
 			tappable={false}
-			tracksViewChanges={false}
 		>
-			{/* The name's box above is matched by an empty one below: the marker
-			    has no `anchor`, so iOS centres the column on the coordinate, and
-			    this keeps the dot — not the column's middle — on the place. */}
 			<View style={styles.markWrap} accessibilityLabel={name}>
+				<View style={styles.placePinDot} />
 				<View style={styles.placePinLabelBox}>
-					<Text style={styles.placePinName} numberOfLines={2}>
+					<Text style={styles.communityName} numberOfLines={3}>
 						{name}
 					</Text>
 				</View>
-				<View style={styles.placePinDot} />
-				<View style={styles.placePinLabelBox} />
 			</View>
 		</Marker>
 	);
@@ -1860,25 +1875,15 @@ const styles = StyleSheet.create({
 	homePriceOn: { backgroundColor: colors.ink },
 	// ── A film's place (phase596) ─────────────────────────────────────────────
 	placePinLabelBox: {
-		width: 140,
-		height: 34,
-		justifyContent: "flex-end",
+		width: PLACE_LABEL_W,
+		height: PLACE_LABEL_H,
+		marginTop: PLACE_LABEL_GAP,
 		alignItems: "center",
-		paddingBottom: 3,
-	},
-	placePinName: {
-		...textStyles.caption,
-		fontSize: 13,
-		fontWeight: "700",
-		color: colors.ink,
-		textAlign: "center",
-		textShadowColor: colors.surface,
-		textShadowRadius: 3,
 	},
 	placePinDot: {
-		width: 16,
-		height: 16,
-		borderRadius: 8,
+		width: PLACE_DOT,
+		height: PLACE_DOT,
+		borderRadius: PLACE_DOT / 2,
 		backgroundColor: colors.ink,
 		borderWidth: 2.5,
 		borderColor: colors.surface,

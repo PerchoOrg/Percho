@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:38 UTC — phase597: the film place on the map — its name whole, in the map's own type
+
+**Objective**: Owner, on the phone with phase596's OTA: 「左上位置的名字在地图里总被cut 而且和地图其他字不太一样 改」.
+**Cause**: `PlacePin` set the name at 13 pt with no line height, two lines, in a 140 × 34 box over the dot: two lines did not fit the box's height and a long name ("Gwinnett County Public Library - Suwanee Branch") did not fit two lines. The face was its own, not the community names'.
+**Actions**: `apps/mobile/app/(tabs)/search.tsx` — the pin is drawn as a community mark is: the dot, then the name UNDER it in `communityName` (12/14, bold, white halo), three lines in a 168 × 42 box, the marker anchored on the dot (`PLACE_ANCHOR`, derived from the column as `COMMUNITY_ANCHOR` is). The mirrored empty box and `tracksViewChanges={false}` are gone.
+**Resolution**: mobile `tsc` 0, 1180 tests. Not seen on a device; no OTA sent.
+**Next steps**: his word for the OTA (both runtimes).
+
 ## 2026-12-03 01:28 UTC — phase596.1: the twenty-sixth production OTA — the card's place label, to both runtimes
 
 **Objective**: Owner: 「ota」, after phase595 and phase596.
