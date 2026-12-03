@@ -4,21 +4,34 @@
  * 可以重新拼接视频 admin用户以及视频的制作者有权限」).
  *
  *   GET  /api/mobile/agent/subject-box?photo=<id>
- *     → 200 { canEdit, box, source } | 400 | 401 | 403
+ *     → 200 { canEdit, box, source, awaitsRecut } | 400 | 401 | 403
  *   POST /api/mobile/agent/subject-box   body { photoId, box | null }
- *     → 200 { box, requeued } | 400 | 401 | 403 { error: 'not_yours' } | 502
+ *     → 200 { box, awaitsRecut } | 400 | 401 | 403 { error: 'not_yours' } | 502
+ *   POST /api/mobile/agent/subject-box   body { photoId, recut: true }
+ *     → 200 { requeued } | 400 | 401 | 403 | 502
  *
  * Who may draw: an admin, on any photo; an agent, on a photo they uploaded
- * that one of their Spotlights uses (`mayEditBox`). Saving sends the photo's
- * local clips back to the render worker, which cuts the films that show it
- * again once they are ready — a few minutes. `requeued` is how many clips;
- * 0 means the photo plays as a Seedance clip (never re-made for a box) or has
- * no clip yet.
+ * (`mayEditBox`).
+ *
+ * Saving only stores the box. The film changes when the person asks for the
+ * re-cut (owner, phase601: the re-cut is triggered by hand): the photo's
+ * local clips go back to the render worker, which cuts the films that show
+ * them again once they are ready — a few minutes. `awaitsRecut` says a clip
+ * is still the one rendered before the current box; `requeued` is how many
+ * clips were sent (0: the photo plays as a Seedance clip, never re-made for a
+ * box, or has no clip yet).
  */
 import { requireAgent } from '@/lib/agent-films/server';
-import { asSubjectBox, mayEditBox, normalizeBox, saveSubjectBox } from '@/lib/poi/subject-box';
+import {
+  asSubjectBox,
+  boxAwaitsRecut,
+  mayEditBox,
+  normalizeBox,
+  requeueClipsForBox,
+  saveSubjectBox,
+} from '@/lib/poi/subject-box';
 import { createServiceClient } from '@/lib/supabase/server';
-import { SubjectBoxSave } from '@/lib/zod/subject-box';
+import { SubjectBoxRecut, SubjectBoxSave } from '@/lib/zod/subject-box';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -33,7 +46,7 @@ export async function GET(req: Request) {
 
   const sb = createServiceClient();
   if (!(await mayEditBox(sb, auth.agent, photo.data)))
-    return NextResponse.json({ canEdit: false, box: null, source: null });
+    return NextResponse.json({ canEdit: false, box: null, source: null, awaitsRecut: false });
   const { data } = await sb
     .from('poi_photos')
     .select('subject_box, subject_box_source')
@@ -43,6 +56,7 @@ export async function GET(req: Request) {
     canEdit: true,
     box: asSubjectBox(data?.subject_box),
     source: data?.subject_box_source ?? null,
+    awaitsRecut: await boxAwaitsRecut(sb, photo.data),
   });
 }
 
@@ -56,6 +70,19 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
+  const recut = SubjectBoxRecut.safeParse(body);
+  if (recut.success) {
+    const sb = createServiceClient();
+    if (!(await mayEditBox(sb, auth.agent, recut.data.photoId)))
+      return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+    try {
+      return NextResponse.json({ requeued: await requeueClipsForBox(sb, recut.data.photoId) });
+    } catch (e) {
+      console.error('[mobile/agent/subject-box] recut failed', e instanceof Error ? e.message : e);
+      return NextResponse.json({ error: 'recut_failed' }, { status: 502 });
+    }
+  }
+
   const parsed = SubjectBoxSave.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
   const { photoId } = parsed.data;
@@ -70,8 +97,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'not_yours' }, { status: 403 });
 
   try {
-    const { requeued } = await saveSubjectBox(sb, photoId, box, auth.agent.id);
-    return NextResponse.json({ box, requeued });
+    await saveSubjectBox(sb, photoId, box, auth.agent.id);
+    return NextResponse.json({ box, awaitsRecut: await boxAwaitsRecut(sb, photoId) });
   } catch (e) {
     console.error('[mobile/agent/subject-box] save failed', e instanceof Error ? e.message : e);
     return NextResponse.json({ error: 'save_failed' }, { status: 502 });

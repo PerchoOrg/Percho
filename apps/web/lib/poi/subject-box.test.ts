@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SUBJECT_RULES,
   asSubjectBox,
+  boxFromModel,
   centredFrameCuts,
   mayAskModel,
   normalizeBox,
   parseSubjectBox,
 } from './subject-box';
 import { renderKey } from './tour-steps/generate';
+import { SYSTEM as TAGGER_PROMPT } from './vision-tagger';
 
 describe('parseSubjectBox', () => {
   it("reads the model's [ymin, xmin, ymax, xmax] in thousandths as [x, y, w, h]", () => {
@@ -58,31 +61,31 @@ describe('asSubjectBox', () => {
 });
 
 describe('mayAskModel', () => {
-  const photo = {
-    attribution: null,
-    footage: null,
-    subject_box_at: null,
-    subject_box_source: null,
-  };
+  const photo = { footage: null, subject_box_at: null, subject_box_source: null };
 
   it('asks about a photo nobody has answered', () => {
     expect(mayAskModel(photo)).toBe(true);
   });
 
-  it('never sends an FMLS listing photo to a model', () => {
-    expect(mayAskModel({ ...photo, attribution: { fmls: { listing_id: '7795261' } } })).toBe(false);
-    expect(
-      mayAskModel({ ...photo, attribution: { source_note: 'FMLS listing 7795261 — 3942 …' } }),
-    ).toBe(false);
-  });
-
-  it("does not ask twice, and never over a person's box", () => {
+  it("does not ask twice — the tagger's answer counts — and never over a person's box", () => {
     expect(mayAskModel({ ...photo, subject_box_at: '2026-12-03T02:00:00Z' })).toBe(false);
     expect(mayAskModel({ ...photo, subject_box_source: 'manual' })).toBe(false);
   });
 
   it("leaves an agent's video alone", () => {
     expect(mayAskModel({ ...photo, footage: { cf_video_id: 'abc' } })).toBe(false);
+  });
+});
+
+describe('the tagger asks for the box in its own call', () => {
+  it('carries the subject rules and the key', () => {
+    expect(TAGGER_PROMPT).toContain(SUBJECT_RULES);
+    expect(TAGGER_PROMPT).toContain('"subject_box"');
+  });
+
+  it('reads the box the way the catch-up call does', () => {
+    expect(boxFromModel([475, 638, 900, 945])).toEqual([0.638, 0.475, 0.307, 0.425]);
+    expect(boxFromModel(null)).toBeNull();
   });
 });
 

@@ -9,10 +9,13 @@
  *
  * He asked for both ends at once (「同时都做 双保险」):
  *
- *   · a model finds the subject — `findSubjectBoxes`, run by the `generate`
- *     step for the photos of the cut;
+ *   · a model finds the subject — in the SAME call that tags the photo
+ *     (`vision-tagger.ts`; owner, phase601: 「这部分可以和tag一起做吗 为啥要多花钱」),
+ *     so a box costs nothing of its own. `findSubjectBoxes` is the catch-up
+ *     for photos tagged before that: one small call each, once, run by the
+ *     `generate` step for the photos of the cut;
  *   · a person can redraw it on the photo — `saveSubjectBox`, behind
- *     `POST /api/mobile/photo/<id>/subject-box`.
+ *     `POST /api/mobile/agent/subject-box`.
  *
  * Either way the box lands in `poi_photos.subject_box` ([x, y, w, h],
  * normalized to the original file) and the render worker hands it to
@@ -20,18 +23,17 @@
  * (`keep_plan`). The box is part of a clip's render key, so a new box makes
  * exactly that photo's local clips stale.
  *
- * Two rules about who may write:
+ * A person's box is never overwritten by a model. FMLS listing photos used in
+ * a community film are tagged and boxed like any other (owner, phase601:
+ * 「fmls的也要做tagging」, and of the model on those photos: 「可以做」).
  *
- *   · A person's box is never overwritten by a model.
- *   · A photo from an FMLS listing is never sent to the model (licence §3.7 —
- *     no AI on listing data). Those get a box by hand or not at all.
+ * Saving a box does NOT re-cut anything (owner, phase601: the re-cut is
+ * triggered by hand). `requeueClipsForBox` is that trigger: it sends the
+ * photo's local clips back to the render worker, which cuts the films that
+ * show them again once they are ready. Until then `boxAwaitsRecut` is true.
  *
  * Seedance clips are not re-rendered for a box: they are paid, and the rule is
  * that only a manual Regenerate calls that engine again.
- *
- * Cost: one flash-lite call per photo, ~$0.0003 (measured 2026-12-03 on 34
- * photos: boxes were tight on signs and storefronts, and a lake, a lawn and a
- * street came back with none).
  */
 
 import { POI_PHOTO_BUCKET } from '@/lib/poi/entity-scope';
@@ -48,18 +50,26 @@ export type SubjectBox = [number, number, number, number];
 
 const MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
 
-const PROMPT = `This photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time.
+/**
+ * What "the subject" means, in the words both callers send: the tagger inside
+ * its own prompt, the catch-up call on its own.
+ */
+export const SUBJECT_RULES = `The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time.
 
 Find what the photo is ABOUT: the one thing a viewer must see to know what they are looking at. A sign with ALL of its lettering, a gate or entrance, a clubhouse or building front, a pool, a playground, a fountain.
 
-Return one box around it, tight but complete: never cut through lettering, a doorway or the structure itself.
+Box it, tight but complete: never cut through lettering, a doorway or the structure itself.
 
 If that thing is wider than half the photo, box only the part that identifies it: the name on the building together with its entrance, the lettering on the sign. A long plain wall, a parking lot or a hedge beside it is not part of the subject.
 
-If the photo is a general view with no single subject (a street, a trail, a landscape, a lake, an aerial view, a row of houses, a lawn, a room), answer null. Do not invent a subject.
+If the photo is a general view with no single subject (a street, a trail, a landscape, a lake, an aerial view, a row of houses, a lawn, a room), the box is null. Do not invent a subject.
+
+The box is [ymin, xmin, ymax, xmax], integers 0-1000.`;
+
+const PROMPT = `${SUBJECT_RULES}
 
 JSON only, no prose:
-{"subject": "<2-5 words>", "box_2d": [ymin, xmin, ymax, xmax]}   // integers 0-1000
+{"subject": "<2-5 words>", "box_2d": [ymin, xmin, ymax, xmax]}
 or {"subject": null, "box_2d": null}`;
 
 /** Smallest side a box may have; anything thinner is a line, not a subject. */
@@ -97,9 +107,15 @@ export function parseSubjectBox(text: string): SubjectBox | null {
   } catch {
     return null;
   }
-  const b = (parsed as { box_2d?: unknown }).box_2d;
-  if (!Array.isArray(b) || b.length !== 4) return null;
-  const [ymin, xmin, ymax, xmax] = b.map((n) => (typeof n === 'number' ? n / 1000 : Number.NaN));
+  return boxFromModel((parsed as { box_2d?: unknown }).box_2d);
+}
+
+/** A model's [ymin, xmin, ymax, xmax] in thousandths as a stored box. PURE. */
+export function boxFromModel(value: unknown): SubjectBox | null {
+  if (!Array.isArray(value) || value.length !== 4) return null;
+  const [ymin, xmin, ymax, xmax] = value.map((n) =>
+    typeof n === 'number' ? n / 1000 : Number.NaN,
+  );
   return normalizeBox(xmin as number, ymin as number, xmax as number, ymax as number);
 }
 
@@ -112,7 +128,6 @@ export function asSubjectBox(value: unknown): SubjectBox | null {
 }
 
 interface PhotoForBox {
-  attribution: unknown;
   footage: unknown;
   subject_box_at: string | null;
   subject_box_source: string | null;
@@ -121,18 +136,14 @@ interface PhotoForBox {
 /**
  * May a model look at this photo for a box? PURE.
  *
- * Not an FMLS listing photo, not an agent's video (the row stands for footage,
- * not a still), and not one somebody already answered — a person's box is
- * final, and a model's answer, including "no subject", is not asked for twice.
+ * Not an agent's video (the row stands for footage, not a still), and not a
+ * photo somebody already answered — a person's box is final, and a model's
+ * answer, including "no subject", is not asked for twice.
  */
 export function mayAskModel(p: PhotoForBox): boolean {
   if (p.subject_box_at) return false;
   if (p.subject_box_source === 'manual') return false;
-  if (p.footage) return false;
-  const a = (p.attribution ?? {}) as { fmls?: unknown; source_note?: unknown };
-  if (a.fmls) return false;
-  if (typeof a.source_note === 'string' && /^FMLS\b/i.test(a.source_note)) return false;
-  return true;
+  return !p.footage;
 }
 
 /**
@@ -183,7 +194,7 @@ export interface SubjectBoxRun {
   found: number;
   /** Photos the model answered "no single subject". */
   none: number;
-  /** Photos not sent: already answered, drawn by a person, FMLS, or footage. */
+  /** Photos not sent: already answered (by the tagger or a person), or footage. */
   skipped: number;
   /** Photos whose call failed; they are asked again next time. */
   failed: number;
@@ -205,7 +216,7 @@ export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<Subj
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await sb
       .from('poi_photos')
-      .select('id, storage_path, attribution, footage, subject_box_at, subject_box_source')
+      .select('id, storage_path, footage, subject_box_at, subject_box_source')
       .in('id', ids.slice(i, i + 100));
     if (error) {
       console.warn('[subject-box] photos unreadable:', error.message);
@@ -249,14 +260,8 @@ export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<Subj
   return run;
 }
 
-/**
- * Send a photo's local clips back to the render worker with its current box,
- * and have the films that show it cut again once they are ready.
- *
- * Seedance rows are left alone (paid — manual Regenerate only), so are clips
- * mid-render. Returns how many clips were requeued.
- */
-export async function requeueClipsForBox(sb: Db, photoId: string): Promise<number> {
+/** A photo's local clips, each with the render key its current box asks for. */
+async function clipsForBox(sb: Db, photoId: string) {
   const [{ data: photo }, { data: clips }] = await Promise.all([
     sb
       .from('poi_photos')
@@ -265,34 +270,65 @@ export async function requeueClipsForBox(sb: Db, photoId: string): Promise<numbe
       .maybeSingle(),
     sb
       .from('photo_clips')
-      .select('id, engine, move, duration_s, status')
+      .select('id, engine, move, duration_s, status, render_key')
       .eq('photo_id', photoId)
       .in('engine', ['kenburns', 'depthflow']),
   ]);
-  if (!photo) return 0;
+  if (!photo) return [];
   // The same "version" `plannedRenderKeys` computes, so the next `generate`
   // finds these rows current instead of rendering them a second time.
   const stamps: string[] = [];
   if (photo.outpaint_status === 'ready' && photo.outpainted_at) stamps.push(photo.outpainted_at);
   if (photo.enhanced_status === 'approved' && photo.enhanced_at) stamps.push(photo.enhanced_at);
   const photoVersion = stamps.sort().at(-1) ?? '';
+  return (clips ?? []).flatMap((c) =>
+    c.duration_s == null
+      ? []
+      : [
+          {
+            ...c,
+            wanted: renderKey({
+              engine: c.engine,
+              move: c.move,
+              duration_s: c.duration_s,
+              photoVersion,
+              subjectBox: asSubjectBox(photo.subject_box),
+            }),
+          },
+        ],
+  );
+}
 
+/**
+ * Is a clip of this photo still the one rendered before its current box?
+ * True from Save until somebody triggers the re-cut.
+ */
+export async function boxAwaitsRecut(sb: Db, photoId: string): Promise<boolean> {
+  const clips = await clipsForBox(sb, photoId);
+  return clips.some((c) => c.status === 'ready' && c.render_key !== c.wanted);
+}
+
+/**
+ * The re-cut, triggered by hand: send a photo's local clips back to the
+ * render worker with its current box, and have the films that show it cut
+ * again once they are ready.
+ *
+ * Seedance rows are left alone (paid — manual Regenerate only), so are clips
+ * mid-render and clips already rendered with this box. Returns how many clips
+ * were requeued.
+ */
+export async function requeueClipsForBox(sb: Db, photoId: string): Promise<number> {
   let requeued = 0;
-  for (const c of clips ?? []) {
-    if (c.status === 'processing' || c.duration_s == null) continue;
+  for (const c of await clipsForBox(sb, photoId)) {
+    if (c.status === 'processing') continue;
+    if (c.status === 'ready' && c.render_key === c.wanted) continue;
     const { error } = await sb
       .from('photo_clips')
       .update({
         status: 'pending',
         error: null,
         recut_on_ready: true,
-        render_key: renderKey({
-          engine: c.engine,
-          move: c.move,
-          duration_s: c.duration_s,
-          photoVersion,
-          subjectBox: asSubjectBox(photo.subject_box),
-        }),
+        render_key: c.wanted,
         updated_at: new Date().toISOString(),
       })
       .eq('id', c.id);
@@ -323,7 +359,8 @@ export async function mayEditBox(sb: Db, agent: { id: string }, photoId: string)
 
 /**
  * A person's box for a photo — or `null` to say it has no single subject, so
- * the clip goes back to its ordinary framing. Requeues the photo's clips.
+ * the clip goes back to its ordinary framing. Nothing is rendered or cut:
+ * that is `requeueClipsForBox`, when the person asks for it.
  *
  * The caller has already checked who is asking.
  */
@@ -332,7 +369,7 @@ export async function saveSubjectBox(
   photoId: string,
   box: SubjectBox | null,
   agentId: string,
-): Promise<{ requeued: number }> {
+): Promise<void> {
   const { error } = await sb
     .from('poi_photos')
     .update({
@@ -343,5 +380,4 @@ export async function saveSubjectBox(
     })
     .eq('id', photoId);
   if (error) throw new Error(`save subject box: ${error.message}`);
-  return { requeued: await requeueClipsForBox(sb, photoId) };
 }

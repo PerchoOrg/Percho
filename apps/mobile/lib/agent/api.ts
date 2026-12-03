@@ -204,19 +204,33 @@ type SubjectBox = [number, number, number, number];
 
 /** A photo's box, and whether this agent may redraw it (phase600). */
 export const getSubjectBox = (photoId: string) =>
-	call<{ canEdit: boolean; box: SubjectBox | null; source: string | null }>(
-		`/subject-box?photo=${encodeURIComponent(photoId)}`,
-	);
+	call<{
+		canEdit: boolean;
+		box: SubjectBox | null;
+		source: string | null;
+		/** The film still shows the clip rendered before this box. */
+		awaitsRecut?: boolean;
+	}>(`/subject-box?photo=${encodeURIComponent(photoId)}`);
 
 /**
- * Save a redrawn box — `null` says the photo has no single subject.
- * `requeued` is how many of its clips are being rendered again; the films
- * that show them are cut again after.
+ * Save a redrawn box — `null` says the photo has no single subject. Only the
+ * box is stored; the film changes when `recutForSubjectBox` is asked for.
  */
 export const saveSubjectBox = (photoId: string, box: SubjectBox | null) =>
-	call<{ box: SubjectBox | null; requeued: number }>("/subject-box", {
+	call<{ box: SubjectBox | null; awaitsRecut?: boolean }>("/subject-box", {
 		method: "POST",
 		body: { photoId, box },
+	});
+
+/**
+ * Put the photo's box in the film (phase601): its clips are rendered again
+ * and the films that show them cut again, a few minutes. `requeued` is how
+ * many clips; 0 means there was nothing of this photo's to re-make.
+ */
+export const recutForSubjectBox = (photoId: string) =>
+	call<{ requeued: number }>("/subject-box", {
+		method: "POST",
+		body: { photoId, recut: true },
 	});
 
 export const joinAsAgent = (card: {
