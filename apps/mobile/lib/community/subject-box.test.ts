@@ -3,6 +3,7 @@ import {
 	boxToRect,
 	containRect,
 	dragToBox,
+	proposalFrames,
 	widerThanFrame,
 } from "./subject-box";
 
@@ -74,5 +75,45 @@ describe("widerThanFrame", () => {
 
 	it("is never true for a photo as narrow as the frame", () => {
 		expect(widerThanFrame([0, 0.3, 1, 0.4], 1080, 1576)).toBe(false);
+	});
+});
+
+describe("proposalFrames", () => {
+	// A 3:2 photo: the film's frame shows 45.7% of its width, all of its height.
+	it("holds a subject that fits, wherever it is", () => {
+		const p = proposalFrames([0.7, 0.3, 0.25, 0.4], "place", 1500, 1000);
+		expect(p?.change).toBe("fix");
+		expect(p?.now.x).toBeCloseTo(0.2716, 3);
+		// The frame has moved right far enough to hold the whole box.
+		expect(p?.next.x).toBeLessThanOrEqual(0.7);
+		expect((p?.next.x ?? 0) + (p?.next.w ?? 0)).toBeGreaterThanOrEqual(0.95);
+		expect(p?.end).toBeUndefined();
+	});
+
+	it("pans across wide lettering, from one end to the other", () => {
+		const p = proposalFrames([0.2, 0.3, 0.6, 0.4], "text", 1500, 1000);
+		expect(p?.change).toBe("pan");
+		expect(p?.next.x).toBeCloseTo(0.2, 3);
+		expect((p?.end?.x ?? 0) + (p?.end?.w ?? 0)).toBeCloseTo(0.8, 3);
+	});
+
+	it("moves onto the middle of a wide building without panning", () => {
+		const p = proposalFrames([0.4, 0.3, 0.6, 0.4], "place", 1500, 1000);
+		expect(p?.change).toBe("shift");
+		expect(p?.end).toBeUndefined();
+		expect((p?.next.x ?? 0) + (p?.next.w ?? 0) / 2).toBeCloseTo(0.7, 3);
+	});
+
+	it("pans a box a person drew as soon as it is too wide", () => {
+		expect(
+			proposalFrames([0.25, 0.3, 0.5, 0.4], "text", 1500, 1000)?.change,
+		).toBe("shift");
+		expect(
+			proposalFrames([0.25, 0.3, 0.5, 0.4], "always", 1500, 1000)?.change,
+		).toBe("pan");
+	});
+
+	it("is null without the photo's size", () => {
+		expect(proposalFrames([0.2, 0.3, 0.6, 0.4], "text", 0, 0)).toBeNull();
 	});
 });

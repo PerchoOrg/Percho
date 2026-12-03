@@ -4,9 +4,11 @@
  * 可以重新拼接视频 admin用户以及视频的制作者有权限」).
  *
  *   GET  /api/mobile/agent/subject-box?photo=<id>
- *     → 200 { canEdit, box, source, awaitsRecut } | 400 | 401 | 403
- *   POST /api/mobile/agent/subject-box   body { photoId, box | null }
+ *     → 200 { canEdit, box, source, keep, width, height, ruling, awaitsRecut } | 400 | 401 | 403
+ *   POST /api/mobile/agent/subject-box   body { photoId, box | null, reason? }
  *     → 200 { box, awaitsRecut } | 400 | 401 | 403 { error: 'not_yours' } | 502
+ *   POST /api/mobile/agent/subject-box   body { photoId, approve: true, reason? }
+ *     → 200 { ok } | 400 | 401 | 403 | 502
  *   POST /api/mobile/agent/subject-box   body { photoId, recut: true }
  *     → 200 { requeued } | 400 | 401 | 403 | 502
  *
@@ -20,18 +22,26 @@
  * is still the one rendered before the current box; `requeued` is how many
  * clips were sent (0: the photo plays as a Seedance clip, never re-made for a
  * box, or has no clip yet).
+ *
+ * The viewer shows the box as a PROPOSAL (phase606): the person approves it
+ * or draws another, and may say why. Every ruling is kept with its reason
+ * (`subject_box_reviews`); `ruling` is the newest, `keep` how the clip will
+ * treat the box, `width`/`height` the photo's, for drawing the frame on it.
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import {
+  approveSubjectBox,
   asSubjectBox,
   boxAwaitsRecut,
+  latestRuling,
   mayEditBox,
   normalizeBox,
   requeueClipsForBox,
   saveSubjectBox,
+  subjectKeep,
 } from '@/lib/poi/subject-box';
 import { createServiceClient } from '@/lib/supabase/server';
-import { SubjectBoxRecut, SubjectBoxSave } from '@/lib/zod/subject-box';
+import { SubjectBoxApprove, SubjectBoxRecut, SubjectBoxSave } from '@/lib/zod/subject-box';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -49,13 +59,17 @@ export async function GET(req: Request) {
     return NextResponse.json({ canEdit: false, box: null, source: null, awaitsRecut: false });
   const { data } = await sb
     .from('poi_photos')
-    .select('subject_box, subject_box_source')
+    .select('subject_box, subject_box_source, subject_box_kind, width_px, height_px')
     .eq('id', photo.data)
     .maybeSingle();
   return NextResponse.json({
     canEdit: true,
     box: asSubjectBox(data?.subject_box),
     source: data?.subject_box_source ?? null,
+    keep: data ? subjectKeep(data) : 'place',
+    width: data?.width_px ?? null,
+    height: data?.height_px ?? null,
+    ruling: await latestRuling(sb, photo.data),
     awaitsRecut: await boxAwaitsRecut(sb, photo.data),
   });
 }
@@ -83,6 +97,23 @@ export async function POST(req: Request) {
     }
   }
 
+  const approve = SubjectBoxApprove.safeParse(body);
+  if (approve.success) {
+    const sb = createServiceClient();
+    if (!(await mayEditBox(sb, auth.agent, approve.data.photoId)))
+      return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+    try {
+      await approveSubjectBox(sb, approve.data.photoId, auth.agent.id, approve.data.reason);
+      return NextResponse.json({ ok: true });
+    } catch (e) {
+      console.error(
+        '[mobile/agent/subject-box] approve failed',
+        e instanceof Error ? e.message : e,
+      );
+      return NextResponse.json({ error: 'save_failed' }, { status: 502 });
+    }
+  }
+
   const parsed = SubjectBoxSave.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
   const { photoId } = parsed.data;
@@ -97,7 +128,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'not_yours' }, { status: 403 });
 
   try {
-    await saveSubjectBox(sb, photoId, box, auth.agent.id);
+    await saveSubjectBox(sb, photoId, box, auth.agent.id, parsed.data.reason);
     return NextResponse.json({ box, awaitsRecut: await boxAwaitsRecut(sb, photoId) });
   } catch (e) {
     console.error('[mobile/agent/subject-box] save failed', e instanceof Error ? e.message : e);

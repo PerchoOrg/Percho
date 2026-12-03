@@ -422,6 +422,75 @@ export async function mayEditBox(sb: Db, agent: { id: string }, photoId: string)
   return (photo.attribution as { agent_id?: unknown } | null)?.agent_id === agent.id;
 }
 
+export type BoxVerdict = 'approved' | 'redrawn' | 'none';
+
+/**
+ * Write down a person's ruling on a photo's box, with the box as it stood
+ * before (phase606). Append-only; the newest row is the photo's review state,
+ * and the reasons are what the model's instructions are revised from.
+ */
+async function recordRuling(
+  sb: Db,
+  photoId: string,
+  agentId: string,
+  verdict: BoxVerdict,
+  boxAfter: SubjectBox | null,
+  reason: string | undefined,
+): Promise<void> {
+  const { data: before } = await sb
+    .from('poi_photos')
+    .select('subject_box, subject_box_kind, subject_box_source')
+    .eq('id', photoId)
+    .maybeSingle();
+  const { error } = await sb.from('subject_box_reviews').insert({
+    photo_id: photoId,
+    agent_id: agentId,
+    verdict,
+    box_before: before?.subject_box ?? null,
+    kind_before: before?.subject_box_kind ?? null,
+    source_before: before?.subject_box_source ?? null,
+    box_after: boxAfter,
+    reason: reason || null,
+  });
+  if (error) throw new Error(`record ruling: ${error.message}`);
+}
+
+/**
+ * "The proposed box is right." Nothing about the box changes — it keeps its
+ * kind, so a building a model boxed is still aimed at rather than panned —
+ * only the ruling is written. The caller has already checked who is asking.
+ */
+export async function approveSubjectBox(
+  sb: Db,
+  photoId: string,
+  agentId: string,
+  reason?: string,
+): Promise<void> {
+  const { data } = await sb
+    .from('poi_photos')
+    .select('subject_box')
+    .eq('id', photoId)
+    .maybeSingle();
+  await recordRuling(sb, photoId, agentId, 'approved', asSubjectBox(data?.subject_box), reason);
+}
+
+/** The newest ruling on a photo's box, or null when nobody has looked. */
+export async function latestRuling(
+  sb: Db,
+  photoId: string,
+): Promise<{ verdict: BoxVerdict; reason: string | null; at: string } | null> {
+  const { data } = await sb
+    .from('subject_box_reviews')
+    .select('verdict, reason, created_at')
+    .eq('photo_id', photoId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data
+    ? { verdict: data.verdict as BoxVerdict, reason: data.reason, at: data.created_at }
+    : null;
+}
+
 /**
  * A person's box for a photo — or `null` to say it has no single subject, so
  * the clip goes back to its ordinary framing. Nothing is rendered or cut:
@@ -434,7 +503,10 @@ export async function saveSubjectBox(
   photoId: string,
   box: SubjectBox | null,
   agentId: string,
+  reason?: string,
 ): Promise<void> {
+  // Before the write: the ruling records the box as it stood.
+  await recordRuling(sb, photoId, agentId, box ? 'redrawn' : 'none', box, reason);
   const { error } = await sb
     .from('poi_photos')
     .update({

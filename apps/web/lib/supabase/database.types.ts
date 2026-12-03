@@ -3816,6 +3816,60 @@ export type Database = {
         }
         Relationships: []
       }
+      subject_box_reviews: {
+        Row: {
+          agent_id: string | null
+          box_after: Json | null
+          box_before: Json | null
+          created_at: string
+          id: string
+          kind_before: string | null
+          photo_id: string
+          reason: string | null
+          source_before: string | null
+          verdict: string
+        }
+        Insert: {
+          agent_id?: string | null
+          box_after?: Json | null
+          box_before?: Json | null
+          created_at?: string
+          id?: string
+          kind_before?: string | null
+          photo_id: string
+          reason?: string | null
+          source_before?: string | null
+          verdict: string
+        }
+        Update: {
+          agent_id?: string | null
+          box_after?: Json | null
+          box_before?: Json | null
+          created_at?: string
+          id?: string
+          kind_before?: string | null
+          photo_id?: string
+          reason?: string | null
+          source_before?: string | null
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subject_box_reviews_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subject_box_reviews_photo_id_fkey"
+            columns: ["photo_id"]
+            isOneToOne: false
+            referencedRelation: "poi_photos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spatial_ref_sys: {
         Row: {
           auth_name: string | null

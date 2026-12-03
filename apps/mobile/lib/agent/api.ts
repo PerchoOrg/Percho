@@ -210,16 +210,37 @@ export const getSubjectBox = (photoId: string) =>
 		source: string | null;
 		/** The film still shows the clip rendered before this box. */
 		awaitsRecut?: boolean;
+		/** How a clip treats the box (phase606): shown whole, panned if lettering, or aimed at. */
+		keep?: "always" | "text" | "place";
+		width?: number | null;
+		height?: number | null;
+		/** The newest ruling a person made on this box; null when nobody has looked. */
+		ruling?: {
+			verdict: "approved" | "redrawn" | "none";
+			reason: string | null;
+			at: string;
+		} | null;
 	}>(`/subject-box?photo=${encodeURIComponent(photoId)}`);
 
 /**
  * Save a redrawn box — `null` says the photo has no single subject. Only the
  * box is stored; the film changes when `recutForSubjectBox` is asked for.
  */
-export const saveSubjectBox = (photoId: string, box: SubjectBox | null) =>
+export const saveSubjectBox = (
+	photoId: string,
+	box: SubjectBox | null,
+	reason?: string,
+) =>
 	call<{ box: SubjectBox | null; awaitsRecut?: boolean }>("/subject-box", {
 		method: "POST",
-		body: { photoId, box },
+		body: { photoId, box, ...(reason ? { reason } : {}) },
+	});
+
+/** "The proposed box is right" — kept with the reason, if one was given (phase606). */
+export const approveSubjectBox = (photoId: string, reason?: string) =>
+	call<{ ok: boolean }>("/subject-box", {
+		method: "POST",
+		body: { photoId, approve: true, ...(reason ? { reason } : {}) },
 	});
 
 /**
