@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 15:55 UTC — phase640: IveyBrooke and Palisades at Sawnee Village re-cut with the model's subject boxes, on the owner's word
+
+**Objective**: Owner, after looking at the latest tagging and subject proposals: 「你可以重新跑前两天加的我还没有人工审核过的community 给我看list先」, then 「现在开始providence」, 「就那两部」.
+**Actions**: Read-only list first: 34 community films first shown since 2026-12-01 — 17 with no ruling at all, 11 with 1–3 photos ruled, 6 mostly reviewed (Millcroft, Waterside, Overlook at Peachtree Corners, Waterhaven, Hillbrooke, Suwanee Green). The Providence Group's two not yet reviewed are IveyBrooke and Palisades at Sawnee Village. A one-off script (not committed) called `approveSubjectBox` for every unruled proposal in those two films' cuts under the owner's agent id, reason "Owner in chat 2026-12-03 … model proposals for this film taken as approved" — IveyBrooke 13, Palisades 15 — then `recutFilm`. Clips re-rendered 16 + 18; cuts `4213e4e9…` (IveyBrooke, Stream `a3ab997a…`) and `9c29122d…` (Palisades, Stream `843fa79b…`) ready at 15:53 / 15:52, both keep their previous sound (`audio_from`), no shot removed, no voice, no paid call. `/watch/c/iveybrooke-townhomes` and `/watch/c/palisades-at-sawnee-village` serve the new uids.
+**Decisions**: The approvals are written in his name only because he said so for these two films in so many words; the reason column records it, and each can be redrawn in the app. Not touched: the other 26 unreviewed films (estimate he was given: A ~30–40 min, A+B ~50–60 min of local rendering).
+**Next steps**: his look at the two films; his word on group A / A+B.
+
 ## 2026-12-03 15:30 UTC — phase639: a share cut an agent is waiting for goes before the background ones; the app says "not ready yet", not "check your connection"
 
 **Objective**: Owner, minutes after the thirty-sixth OTA, with a screenshot of Towne Village: "Couldn't get the video — Check your connection and try again." 「下载有问题」.
