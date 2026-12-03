@@ -43,7 +43,6 @@ import {
 	addMedia,
 	createFilm,
 	locatePlace,
-	markUploaded,
 	placeFromArea,
 	placeFromPoints,
 	problem,
@@ -52,13 +51,13 @@ import {
 	type Picked,
 	pickMaterial,
 	takeMaterial,
-	uploadAll,
 } from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
 import { haptics } from "../../lib/haptics";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { useUploadsStore } from "../../state/uploads";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -72,6 +71,7 @@ type NewPlace = { name: string; lat: number; lng: number; size: AreaSize };
 export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
 	const reload = useAgentStore((s) => s.load);
+	const startUpload = useUploadsStore((s) => s.start);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 
 	const [step, setStep] = useState<Step>("pick");
@@ -79,7 +79,6 @@ export default function NewSpotlight() {
 	const [note, setNote] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
-	const [sent, setSent] = useState(0);
 
 	/** What a pick or a shot brought back, added to what is there. */
 	const took = (r: Picked): Material | null => {
@@ -113,9 +112,10 @@ export default function NewSpotlight() {
 		took(await takeMaterial());
 	};
 
+	// The files go up from the Spotlight's own page (phase651): this screen
+	// only asks the server where to send them, then hands the batch over.
 	const send = async (filmId: string, items: Material) => {
 		setStep("sending");
-		setSent(0);
 		setError(null);
 		const added = await addMedia(
 			filmId,
@@ -126,22 +126,9 @@ export default function NewSpotlight() {
 			setError(problem(added));
 			return;
 		}
-		const arrived = await uploadAll(
-			added.data.uploads,
-			items.map((m) => m.uri),
-			setSent,
-		);
-		if (arrived.length > 0) await markUploaded(filmId, arrived);
+		void startUpload(filmId, added.data.uploads, items);
 		if (userId) void reload(userId);
-		router.replace({
-			pathname: "/agent/[id]",
-			params: {
-				id: filmId,
-				...(arrived.length < items.length
-					? { failed: String(items.length - arrived.length) }
-					: {}),
-			},
-		});
+		router.replace({ pathname: "/agent/[id]", params: { id: filmId } });
 	};
 
 	const startFilm = async (
@@ -211,12 +198,7 @@ export default function NewSpotlight() {
 			{step === "sending" && (
 				<View style={styles.sending}>
 					<ActivityIndicator color={colors.ink} />
-					<Text style={styles.sendingTxt}>
-						Sending {Math.min(sent + 1, material.length)} of {material.length}
-					</Text>
-					<Text style={styles.sendingSub}>
-						Keep Percho open until this finishes.
-					</Text>
+					<Text style={styles.sendingTxt}>Starting…</Text>
 				</View>
 			)}
 		</View>

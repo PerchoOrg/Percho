@@ -123,7 +123,8 @@ export default function Contribute() {
 		const arrived = await uploadAll(
 			r.data.uploads,
 			material.map((m) => m.uri),
-			setSent,
+			material.map((m) => m.item.bytes),
+			({ fraction }) => setSent(Math.floor(fraction * 100)),
 		);
 		if (arrived.length > 0) await markContributionUploaded(r.data.id, arrived);
 		if (arrived.length === 0) {
@@ -153,9 +154,7 @@ export default function Contribute() {
 			{step === "sending" && (
 				<View style={styles.center}>
 					<ActivityIndicator color={colors.ink} />
-					<Text style={styles.sendingTxt}>
-						Sending {Math.min(sent + 1, material.length)} of {material.length}
-					</Text>
+					<Text style={styles.sendingTxt}>Sending {sent}%</Text>
 					<Text style={styles.sub}>Keep Percho open until this finishes.</Text>
 				</View>
 			)}

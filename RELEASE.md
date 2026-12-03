@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-03
+- Sending photos and videos to a Spotlight no longer keeps you on a waiting screen: you land on the Spotlight's page straight away, a bar shows the percent sent, and files go up two at a time. You can use the rest of the app meanwhile
 - A shared video now carries the Percho name large and see-through across the middle of the picture, and the logo sits at the top centre — so the name stays on the video however it is cropped
 - Every neighbourhood's and city's Explore page now has a place to add your own photos and videos of it — they go into its video on Percho, with your name if you like. Arrives with the next app update
 - A review of a neighbourhood or city is read by a person at Percho before it appears, as it was until yesterday — for a day reviews had shown as soon as they were written
