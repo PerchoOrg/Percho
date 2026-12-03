@@ -8,7 +8,7 @@
  *   HomeTitleBar   back · the community over the city · save · more
  *   PhotoHero      every photo whole, by hand; the next two and "all photos"
  *   Head           price and its last cut, beds · baths · sqft, address,
- *                  the feed card's highlights
+ *                  the FMLS number and update date, the feed card's highlights
  *   FitCard        ★ locally-derived match & trade-off rows (`lib/listing/fit`)
  *   About          the agent's remarks, as written
  *   Layout         beds and baths floor by floor
@@ -19,8 +19,8 @@
  *   Living in …    the home's community, and what the listing says it has
  *   Price history  listed, and the last change
  *   Listed by      agent, brokerage, their numbers
- *   FMLS           logo, number, update date and the detail disclosure — the
- *                  only place the page carries FMLS's terms
+ *   FMLS           the detail disclosure — the only place the page carries
+ *                  FMLS's terms
  *   ActionDock     ✕ / save / Request a tour
  *
  * Every card can be independently absent — absence over placeholder, always.
@@ -428,6 +428,14 @@ function ListingExploreScreen() {
 						{detail.address}, {cityLine}
 						{detail.zip ? ` ${detail.zip}` : ""}
 					</Text>
+					{/* FMLS number and update date with the listing (13.7.b, 12.3(h)) */}
+					<FmlsListingTag
+						mlsNumber={detail.mlsNumber}
+						updatedAt={detail.fmlsUpdatedAt}
+						status={detail.fmlsStatus}
+						tone="dark"
+						style={styles.fmlsTag}
+					/>
 					<Chips items={detail.highlights ?? []} />
 				</View>
 
@@ -557,18 +565,11 @@ function ListingExploreScreen() {
 					{...(home?.virtualTourUrl ? { tourUrl: home.virtualTourUrl } : {})}
 				/>
 
-				{/* ——— FMLS: the number and update date with the listing (13.7.b,
-				    12.3(h)) and the detail disclosure (13.7(e)2) — closes the page ——— */}
+				{/* ——— FMLS: the detail disclosure (13.7(e)2) closes the page; the
+				    number sits in the head ——— */}
 				{!!fmlsNumberLabel(detail.mlsNumber) && (
 					<View style={styles.fmls}>
 						<FmlsDisclosure variant="detail" />
-						<FmlsListingTag
-							mlsNumber={detail.mlsNumber}
-							updatedAt={detail.fmlsUpdatedAt}
-							status={detail.fmlsStatus}
-							tone="dark"
-							style={styles.fmlsTag}
-						/>
 					</View>
 				)}
 			</ScrollView>
@@ -746,7 +747,7 @@ const styles = StyleSheet.create({
 		marginTop: 8,
 	},
 	fmls: { paddingHorizontal: 18, paddingTop: 22, gap: 8 },
-	fmlsTag: { marginTop: 2 },
+	fmlsTag: { marginTop: 8 },
 	moreList: { paddingHorizontal: 20, paddingTop: 4 },
 	moreRow: {
 		minHeight: 54,
