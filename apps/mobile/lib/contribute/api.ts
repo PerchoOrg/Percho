@@ -54,6 +54,8 @@ async function send<T>(
 export const createContribution = (body: {
 	items: NewMedia[];
 	communityId?: string;
+	/** A city's Explore page (phase646): the material is the city's. */
+	cityId?: string;
 	q?: string;
 	/** null: the user chose not to be named. */
 	creditName: string | null;

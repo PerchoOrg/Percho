@@ -59,6 +59,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { AddMaterialSection } from "../../components/community/AddMaterialSection";
 import { AlsoLike } from "../../components/community/AlsoLike";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
@@ -441,6 +442,9 @@ export default function CommunityWhyScreen() {
 					    above Resources when the page has its cards; a page without
 					    them has no Resources either, so it sits above the reviews. */}
 					{!profile && <AlsoLike hereId={data.id} herePoint={data.center} />}
+
+					{/* Anyone's own photos and videos of it (phase646). */}
+					<AddMaterialSection kind="community" id={data.id} name={data.name} />
 
 					{/* Reviews, always at the foot, so the door to write one is always
 					    visible — an empty section beats a generated one (phase E). */}

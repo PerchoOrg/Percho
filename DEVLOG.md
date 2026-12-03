@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 19:40 UTC — phase646: "Add photos or videos" on every community and city Explore page
+
+**Objective**: Owner: 「每个city 和community卡 explore页面要有上传更多照片和视频的地方」.
+**Actions**:
+- App: `components/community/AddMaterialSection.tsx` — a "Your photos and videos" block, one button "Add photos or videos of <place>" and the line "They go into <place>’s video on Percho — with your name, if you like." Placed just above Reviews on `app/community/[slug].tsx` and `app/city/[slug].tsx`, so it is on every Explore page, profiled or not. Signed out → `/auth`; signed in → `/contribute` with the place named (`communityId` or `cityId` + `name`).
+- `app/contribute.tsx` takes `cityId`: the words say "city" and the hint reads "Downtown, parks, trails, festivals" in place of "Streets, parks, the pool, the entrance". `lib/contribute/api.ts` passes it.
+- `CameraGlyph` moved out of `EmptySearchActions.tsx` into `components/CameraGlyph.tsx` so both use it.
+- Server: migration `20261203210000_community_contributions_city.sql` adds `community_contributions.city_id` (nullable FK to `cities`, partial index; RLS unchanged — enabled, no policies). `ContributionCreate` gains `cityId`; `POST /api/mobile/contributions` stores it and skips the community guess for a city send; the insert carries `city_id` only when named, so a deploy that lands before `db push` does not break community sends. Types hand-added. Test `lib/zod/contributions.test.ts` (3).
+**Decisions**: agents go to `/contribute` from here too, not `/agent/new` — `/agent/new` takes no place, and the page has already named one; an agent's Spotlight keeps its own entry. No new table for cities: one column on the existing contributions.
+**Verification**: web + mobile tsc 0; mobile tests 1203 passed; web `lib/zod` + `app/api/mobile` 116 passed; biome clean on changed files. Not seen on a device.
+**Next steps**: reaches the phone by OTA only on his word; still no admin screen that lists contributions (community or city) — they sit in the table.
+
 ## 2026-12-03 18:50 UTC — phase645: the plan keeps one photo of each thing — same subject, another named place, one shot of a shop
 
 **Objective**: Owner, after reviewing Suwanee Green: 「你可以看看我的commments 有很多重复的情况」; on my proposal: 「写下规矩不用重跑」.
