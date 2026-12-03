@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 03:02 UTC — phase602.1: applied — pans fall from 30% of clips to 3.7%
+
+**Actions**: main `1e9da258`; "Applying migration 20261203060000_poi_photos_subject_box_kind.sql... Finished"; queues empty, nine render workers restarted (18:56:56 PST). The 657 photos boxed under phase600 asked once more for their kind (~$0.20): 617 boxed, 40 now "no subject".
+**Result** over the same 1,349 clips of the 52 live films: 50 pan (3.7%; at most 3 in any film, none in 21 films); 201 are held on a subject the centred frame was cutting; 291 are held where they already were; 282 have a subject wider than the frame and are aimed at its middle with the ordinary move; 383 have no single subject; 142 play as Seedance.
+**Resolution**: Boxes and kinds are stored; no clip rendered, no film re-cut, no OTA needed (nothing in the app changed).
+**Next steps**: his word on re-cutting — the first re-assembly of each film re-voices it unless the re-cut is first made to keep the film's sound track.
+
 ## 2026-12-03 03:00 UTC — phase603: the admin console, step 1 — six tabs, Dashboard first, Home Tour gone, reviews live when written
 
 **Objective**: Owner reviewed every /admin tab: 「home tour is not needed anymore · community and city tour is big, we need it · video jobs - need to categorize the jobs and show the success rate instead of the individual ones · music - need a big improvement and cleanup · reviews - why do we need this? no need to review the reviews, they should go live immediately · workers - yes yes yes rename it to mac mini, all service health metrics are needed · usage - rename it to be dashboard and need a huge refactor to show all the essential business metrics · need a better UI as well」. Plan agreed in six steps (frame + Home Tour + reviews → Mac mini → Dashboard → Jobs → Music → Community / City lists); he asked for a Dashboard mock first and for an email when the Mac goes quiet. This is step 1 and the mock.
