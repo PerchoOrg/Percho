@@ -10,22 +10,31 @@
  *
  * It was the community page's own until the city page needed the same thing
  * ("最底下还是要有review 部分").
+ *
+ * Under the field, "Upload photos or videos" (phase646.5; owner: 「把这个移动
+ * 合并到review section里 review可以上传」) — the page's own door to
+ * `/contribute`, which was a block of its own above this one for an
+ * afternoon. The material goes into the place's video, not into a review.
  */
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import type { CommunityReviewsDTO } from "../../lib/community/detail-dto";
 import { type ReviewStatus, reviewMonth } from "../../lib/reviews/reviews";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { CameraGlyph } from "../CameraGlyph";
 
 export function ReviewsSection({
 	reviews,
 	myStatus,
 	onWrite,
+	onUpload,
 }: {
 	reviews: CommunityReviewsDTO | undefined;
 	/** The signed-in person's own review, in any status. */
 	myStatus: ReviewStatus | null;
 	onWrite: () => void;
+	/** Opens the upload screen for this place. */
+	onUpload: () => void;
 }) {
 	return (
 		<View style={styles.block}>
@@ -84,6 +93,14 @@ export function ReviewsSection({
 							? "Edit your review…"
 							: "Live here? Tell buyers what it's like…"}
 				</Text>
+			</Pressable>
+			<Pressable
+				style={({ pressed }) => [styles.upload, pressed && styles.fieldPressed]}
+				accessibilityRole="button"
+				onPress={onUpload}
+			>
+				<CameraGlyph />
+				<Text style={styles.uploadText}>Upload photos or videos</Text>
 			</Pressable>
 		</View>
 	);
@@ -151,4 +168,15 @@ const styles = StyleSheet.create({
 	},
 	fieldPressed: { opacity: 0.7 },
 	fieldText: { ...textStyles.body, color: colors.ink3 },
+	upload: {
+		minHeight: 48,
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 8,
+		borderRadius: radii.btn,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+	},
+	uploadText: { ...textStyles.headline, color: colors.ink },
 });

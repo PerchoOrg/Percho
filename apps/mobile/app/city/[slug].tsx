@@ -61,7 +61,6 @@ import {
 	RankingBadges,
 	SchoolLadder,
 } from "../../components/city/CityCharts";
-import { AddMaterialSection } from "../../components/community/AddMaterialSection";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import {
 	GAP,
@@ -611,9 +610,6 @@ export default function CityScreen() {
 
 					<Resources groups={resources} />
 
-					{/* Anyone's own photos and videos of it (phase646). */}
-					<AddMaterialSection kind="city" id={data.id} name={data.name} />
-
 					{/* Reviews at the foot, as on a community's page (owner
 					    2026-11-22: "最底下还是要有review 部分"). */}
 					<ReviewsSection
@@ -627,6 +623,16 @@ export default function CityScreen() {
 							router.push({
 								pathname: "/community/review",
 								params: { id: data.id, name: data.name, kind: "city" },
+							});
+						}}
+						onUpload={() => {
+							if (!uid) {
+								router.push("/auth");
+								return;
+							}
+							router.push({
+								pathname: "/contribute",
+								params: { cityId: data.id, name: data.name },
 							});
 						}}
 					/>

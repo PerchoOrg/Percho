@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:33 UTC — phase646.5: the upload button moves into Reviews; the "Upload yours" block is gone
+
+**Objective**: Owner, after the thirty-ninth OTA: 「不好 把这个移动合并到review section里 review可以上传」. Asked which: attach photos to a review (new table, review form, moderation) or a button in Reviews — he picked **a button in Reviews**.
+**Actions**: `components/community/ReviewsSection.tsx` takes `onUpload` and draws "Upload photos or videos" (camera glyph, hairline-bordered, 48 pt) under the review field. Both pages pass it: signed out → `/auth`, else `/contribute` with `communityId` or `cityId` + `name`. `AddMaterialSection.tsx` deleted (no caller left). Demo page redrawn.
+**Decisions**: the material still goes into the place's video, not onto a review — the button only lives in the section.
+**Verification**: mobile tsc 0, vitest 1210 passed, biome clean. Not seen on a device. No OTA.
+**OTA trap**: phones now run the thirty-ninth's "Upload yours" block. `ReviewsSection.tsx` is one of the three phase631 files every OTA since the twenty-ninth has put back to `30ec0075`; shipping this needs either phase631's review copy to go too, or the `onUpload` button applied to the `30ec0075` copy of the file.
+
 ## 2026-12-03 21:35 UTC — phase653.1: 1.1.4 (30) replaces 29 on the version — not submitted
 
 **Objective**: The store build has to carry phase653's native half (shots saved to the library, camera video re-encoded); the owner had agreed to a 30 in place of the unsubmitted 29.

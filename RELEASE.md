@@ -22,7 +22,7 @@ on its own, with a button to see more in the app.
 - Photos and videos taken in the app are now also saved to the phone's own photo library, and a video taken in the app is made smaller before it is sent, so it goes up faster. These two arrive with the next App Store version
 - Sending photos and videos to a Spotlight no longer keeps you on a waiting screen: you land on the Spotlight's page straight away, a bar shows the percent sent, and files go up two at a time. You can use the rest of the app meanwhile
 - A shared video now carries the Percho name large and see-through across the middle of the picture, and the logo sits at the top centre — so the name stays on the video however it is cropped
-- Every neighbourhood's and city's Explore page now has an "Upload yours" spot for your own photos and videos of it — they go into its video on Percho, with your name if you like
+- Every neighbourhood's and city's page now has an "Upload photos or videos" button in its Reviews — your own photos and videos of the place go into its video on Percho, with your name if you like
 - A review of a neighbourhood or city is read by a person at Percho before it appears, as it was until yesterday — for a day reviews had shown as soon as they were written
 - When a community you asked for gets its video, you now get an email with a link straight to it
 - Asking for a community that has no video yet now asks which one you mean: the app lists the communities with a similar name (a misspelt name still finds them) and marks each on the map. If it is none of them, you move the map under a pin to show where it is. Sending a request now needs an account. Arrives with the next app update
