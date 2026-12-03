@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * Reviews on the Dashboard, newest first, each with one button.
+ * Reviews on the Dashboard: the ones waiting to be read first, then newest.
  *
- * A review is live the moment it is written (phase603) — nobody approves it.
- * What is left for a person is taking one down: Hide sets `rejected`, which
- * buyers never see and the writer cannot edit back; Show puts it back.
+ * A review is shown to nobody until someone here presses Approve (phase631).
+ * Hide sets `rejected`, which buyers never see and the writer cannot edit
+ * back; Show puts a hidden one back.
  */
 
 import { REVIEW_DIMENSION_LABELS, cleanDimensions } from '@/lib/communities/reviews';
@@ -20,6 +20,8 @@ export type ReviewListRow = {
   dimensions: Record<string, unknown>;
   body: string;
   hidden: boolean;
+  /** Written or edited, and not yet approved: no buyer sees it. */
+  waiting: boolean;
   /** Formatted on the server: a browser's own time zone would not match its HTML. */
   dateLabel: string;
   place: { name: string; detail: string; href: string } | null;
@@ -30,14 +32,14 @@ export function ReviewList({ rows }: { rows: ReviewListRow[] }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function setHidden(id: string, hidden: boolean) {
+  async function setStatus(id: string, status: 'approved' | 'rejected') {
     setError(null);
     setBusy(id);
     try {
       const res = await fetch('/api/admin/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: hidden ? 'rejected' : 'approved' }),
+        body: JSON.stringify({ id, status }),
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
@@ -87,6 +89,11 @@ export function ReviewList({ rows }: { rows: ReviewListRow[] }) {
                       hidden
                     </span>
                   )}
+                  {r.waiting && (
+                    <span className="rounded-full border border-ink px-2 py-0.5 font-medium text-ink">
+                      waiting
+                    </span>
+                  )}
                 </div>
                 <div className="text-ink text-sm">
                   <span className="font-semibold">{r.rating}/5</span>
@@ -103,22 +110,33 @@ export function ReviewList({ rows }: { rows: ReviewListRow[] }) {
                 </div>
                 <p className="whitespace-pre-wrap text-ink text-sm leading-relaxed">{r.body}</p>
               </div>
-              <div className="shrink-0">
+              <div className="flex shrink-0 items-start gap-2">
                 <button
                   type="button"
                   disabled={busy === r.id}
-                  onClick={() => setHidden(r.id, !r.hidden)}
+                  onClick={() => setStatus(r.id, r.hidden || r.waiting ? 'approved' : 'rejected')}
                   className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1 font-medium text-ink text-xs transition hover:border-ink2 disabled:opacity-60"
                 >
                   {busy === r.id ? (
                     <Loader2 size={12} className="animate-spin" />
-                  ) : r.hidden ? (
+                  ) : r.hidden || r.waiting ? (
                     <Eye size={12} />
                   ) : (
                     <EyeOff size={12} />
                   )}
-                  {r.hidden ? 'Show' : 'Hide'}
+                  {r.waiting ? 'Approve' : r.hidden ? 'Show' : 'Hide'}
                 </button>
+                {r.waiting && (
+                  <button
+                    type="button"
+                    disabled={busy === r.id}
+                    onClick={() => setStatus(r.id, 'rejected')}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-3 py-1 font-medium text-ink2 text-xs transition hover:text-ink disabled:opacity-50"
+                  >
+                    <EyeOff size={12} />
+                    Hide
+                  </button>
+                )}
               </div>
             </li>
           );

@@ -78,9 +78,11 @@ export function ReviewsSection({
 				onPress={onWrite}
 			>
 				<Text style={styles.fieldText}>
-					{myStatus
-						? "Edit your review…"
-						: "Live here? Tell buyers what it's like…"}
+					{myStatus === "pending"
+						? "Your review is waiting to be read. Tap to edit it."
+						: myStatus
+							? "Edit your review…"
+							: "Live here? Tell buyers what it's like…"}
 				</Text>
 			</Pressable>
 		</View>

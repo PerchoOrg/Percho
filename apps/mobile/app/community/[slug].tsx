@@ -148,8 +148,8 @@ export default function CommunityWhyScreen() {
 	);
 
 	// The signed-in user's own review, in any status — so the CTA can read
-	// "Edit your review". Anon sees only approved rows, so this is skipped
-	// without a session.
+	// "Edit your review" and a pending one can say so. Anon sees only approved
+	// rows, so this is skipped without a session.
 	const uid = useAuthStore((s) => s.session?.user.id);
 	const [myStatus, setMyStatus] = useState<ReviewStatus | null>(null);
 	useEffect(() => {
