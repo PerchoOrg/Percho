@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 19:45 UTC — phase647: share-cut watermark — four drawings for the owner to pick (demo only)
+
+**Objective**: Owner: 「现在的水印太小 很容易被截掉 搞满屏那种？」 — the share cut's mark (icon + "Percho", upper left, `markHtml` in `apps/web/lib/share/share-cut.ts`) goes with a crop of the top strip.
+**Actions**: `apps/web/public/demos/share-watermark-v1/` → `https://www.percho.co/demos/share-watermark-v1` (Chinese, noindex). Two River Walk frames (one bright, one dark, taken from the kept body, so the present mark is in each), four drawings: 1 as now; 2 the corner mark plus a faint diagonal field of "Percho" (white at 16%); 3 the same at 30%; 4 the corner mark plus one large translucent "Percho" mid-frame.
+**Decisions**: nothing built — the mark is on every shared file, so he picks from real frames first. My recommendation is 2: it survives any crop and leaves the film watchable, which is what the file is for (「让人看到价值」); 3 reads as a stock-footage proof.
+**Next steps**: on his pick — `markHtml`, bump `BODY_VERSION` and `CUT_VERSION` (every kept body is remade on its next share, about half a minute each, no paid calls), restart `com.percho.share-cuts`.
+
 ## 2026-12-03 19:40 UTC — phase646: "Add photos or videos" on every community and city Explore page
 
 **Objective**: Owner: 「每个city 和community卡 explore页面要有上传更多照片和视频的地方」.
