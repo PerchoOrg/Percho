@@ -3,8 +3,8 @@ import type { ReviewDimension } from "@percho/shared/review-dimensions";
  * `/community/review?id=<communityId>&name=<community name>` — write or edit
  * the signed-in user's resident review (phase E).
  *
- * One review per person per community; saving again overwrites it, and it is
- * live as soon as it is saved (phase603). The screen
+ * One review per person per community; saving again overwrites it and sends
+ * it back through the approval queue (`lib/reviews/reviews.ts`). The screen
  * is only pushed when a session exists — the community page sends a signed-
  * out tap to `/auth` first.
  */
@@ -171,11 +171,11 @@ export default function ReviewScreen() {
 				{done ? (
 					<View style={styles.doneBox}>
 						<Text style={styles.doneHead}>
-							Thanks — your review is up.
+							Thanks — it’ll show once reviewed.
 						</Text>
 						<Text style={styles.sub}>
-							It shows on this page now, without your name. You can come back
-							and edit it any time.
+							Every review is read by a person before it appears. Yours is in
+							the queue; you can come back and edit it any time.
 						</Text>
 					</View>
 				) : loading ? (
@@ -184,7 +184,7 @@ export default function ReviewScreen() {
 					<>
 						<Text style={styles.sub}>
 							{existing
-								? `You’ve reviewed this ${noun} before. Saving replaces it.`
+								? `You’ve reviewed this ${noun} before. Saving sends the new version back for approval.`
 								: "Only people who live or have lived here, please. Reviews are shown without your name."}
 						</Text>
 
