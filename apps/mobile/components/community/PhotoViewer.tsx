@@ -8,8 +8,12 @@
  *
  * An absolutely-positioned View, not a Modal and not a route (he asked for no
  * other page); the screen mounts it only while open.
+ *
+ * For an admin, or the agent whose photo it is, the bar also offers "Subject"
+ * (phase600): draw the part of the photo its clip must keep on screen
+ * (`SubjectBoxEditor`). Nobody else is asked about or shown it.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	FlatList,
 	Image,
@@ -22,9 +26,13 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { getSubjectBox } from "../../lib/agent/api";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { photoCaption } from "../../lib/community/photos";
+import type { SubjectBox } from "../../lib/community/subject-box";
+import { useAgentStore } from "../../state/agent";
 import { explore, fonts } from "../../theme/tokens";
+import { SubjectBoxEditor } from "./SubjectBoxEditor";
 
 export interface PhotoViewerProps {
 	photos: readonly CommunityPhotoDTO[];
@@ -49,6 +57,32 @@ export function PhotoViewer({
 	const current = photos[index];
 	const caption = current ? photoCaption(current) : "";
 
+	// Whether this person may mark the photo's subject, asked per photo and
+	// only of someone the phone already knows is an agent.
+	const isAgent = useAgentStore((s) => s.agent !== null);
+	const [marks, setMarks] = useState<
+		Record<string, { canEdit: boolean; box: SubjectBox | null }>
+	>({});
+	const [editing, setEditing] = useState(false);
+	const [saved, setSaved] = useState<string | null>(null);
+	const currentId = current?.id;
+	const mark = currentId ? marks[currentId] : undefined;
+	useEffect(() => {
+		if (!isAgent || !currentId || mark) return;
+		let live = true;
+		getSubjectBox(currentId).then((res) => {
+			if (live && res.ok) {
+				setMarks((m) => ({
+					...m,
+					[currentId]: { canEdit: res.data.canEdit, box: res.data.box },
+				}));
+			}
+		});
+		return () => {
+			live = false;
+		};
+	}, [isAgent, currentId, mark]);
+
 	return (
 		<View style={styles.overlay}>
 			<View style={[styles.bar, { paddingTop: insets.top }]}>
@@ -64,41 +98,109 @@ export function PhotoViewer({
 				<Text style={styles.counter}>
 					{index + 1} / {photos.length}
 				</Text>
-				<View style={styles.closeBtn} />
-			</View>
-			<FlatList
-				data={photos as CommunityPhotoDTO[]}
-				keyExtractor={(p) => p.id}
-				horizontal
-				pagingEnabled
-				showsHorizontalScrollIndicator={false}
-				initialScrollIndex={initialIndex}
-				getItemLayout={(_, i) => ({
-					length: width,
-					offset: width * i,
-					index: i,
-				})}
-				initialNumToRender={1}
-				windowSize={3}
-				onScroll={handleScroll}
-				scrollEventThrottle={32}
-				renderItem={({ item }) => (
-					<View style={[styles.slide, { width }]}>
-						<Image
-							source={{ uri: item.url }}
-							style={{ width, height: height * 0.72 }}
-							resizeMode="contain"
-						/>
-					</View>
-				)}
-			/>
-			<View style={[styles.captionWrap, { paddingBottom: insets.bottom + 14 }]}>
-				{!!caption && <Text style={styles.caption}>{caption}</Text>}
-				{!!current?.credit && (
-					<Text style={styles.credit}>Photo: {current.credit}</Text>
+				{mark?.canEdit && !editing ? (
+					<Pressable
+						onPress={() => {
+							setSaved(null);
+							setEditing(true);
+						}}
+						hitSlop={12}
+						style={styles.markBtn}
+						accessibilityRole="button"
+						accessibilityLabel="Mark the subject of this photo"
+					>
+						<Text style={styles.mark}>Subject</Text>
+					</Pressable>
+				) : (
+					<View style={styles.markBtn} />
 				)}
 			</View>
+			{editing && current ? (
+				<SubjectBoxEditor
+					photo={current}
+					initial={mark?.box ?? null}
+					slotWidth={width}
+					slotHeight={height * 0.72}
+					bottomInset={insets.bottom}
+					onCancel={() => setEditing(false)}
+					onSaved={(box, requeued) => {
+						setMarks((m) => ({
+							...m,
+							[current.id]: { canEdit: true, box },
+						}));
+						setSaved(
+							requeued > 0
+								? "Saved. The video is being cut again, a few minutes."
+								: "Saved. This photo's clip is not re-made on its own.",
+						);
+						setEditing(false);
+					}}
+				/>
+			) : (
+				<PhotoPager
+					photos={photos}
+					startIndex={index}
+					width={width}
+					height={height}
+					onScroll={handleScroll}
+				/>
+			)}
+			{!editing && (
+				<View
+					style={[styles.captionWrap, { paddingBottom: insets.bottom + 14 }]}
+				>
+					{!!saved && <Text style={styles.caption}>{saved}</Text>}
+					{!!caption && <Text style={styles.caption}>{caption}</Text>}
+					{!!current?.credit && (
+						<Text style={styles.credit}>Photo: {current.credit}</Text>
+					)}
+				</View>
+			)}
 		</View>
+	);
+}
+
+/** The photos, one to a page. Mounted again at the photo it was left on. */
+function PhotoPager({
+	photos,
+	startIndex,
+	width,
+	height,
+	onScroll,
+}: {
+	photos: readonly CommunityPhotoDTO[];
+	startIndex: number;
+	width: number;
+	height: number;
+	onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
+}) {
+	return (
+		<FlatList
+			data={photos as CommunityPhotoDTO[]}
+			keyExtractor={(p) => p.id}
+			horizontal
+			pagingEnabled
+			showsHorizontalScrollIndicator={false}
+			initialScrollIndex={startIndex}
+			getItemLayout={(_, i) => ({
+				length: width,
+				offset: width * i,
+				index: i,
+			})}
+			initialNumToRender={1}
+			windowSize={3}
+			onScroll={onScroll}
+			scrollEventThrottle={32}
+			renderItem={({ item }) => (
+				<View style={[styles.slide, { width }]}>
+					<Image
+						source={{ uri: item.url }}
+						style={{ width, height: height * 0.72 }}
+						resizeMode="contain"
+					/>
+				</View>
+			)}
+		/>
 	);
 }
 
@@ -115,7 +217,19 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		paddingBottom: 10,
 	},
-	closeBtn: { width: 32, height: 32, justifyContent: "center" },
+	closeBtn: { width: 72, height: 32, justifyContent: "center" },
+	markBtn: {
+		width: 72,
+		height: 32,
+		justifyContent: "center",
+		alignItems: "flex-end",
+	},
+	mark: {
+		color: explore.onMedia,
+		fontSize: 15,
+		fontWeight: "600",
+		fontFamily: fonts.ui,
+	},
 	close: { color: explore.onMedia, fontSize: 21 },
 	counter: {
 		color: explore.onMedia,

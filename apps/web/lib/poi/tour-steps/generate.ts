@@ -2,6 +2,7 @@
  * `generate` and `regenerate-all` steps — enqueue photo->clip jobs in
  * `photo_clips`; the Seedance / Ken Burns workers pick them up.
  */
+import { findSubjectBoxes } from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type PlannedShot, plannedShots } from './shots';
@@ -93,6 +94,14 @@ export async function runGenerate(sb: TourDb, run: RunRow, photoIds?: string[], 
       )
     : planned;
 
+  // The subject of each photo in the cut, for the photos nobody has answered
+  // yet (phase600). Before the enqueue, because the box is part of a clip's
+  // render key: a photo that gets one has its local clip rendered around it.
+  await findSubjectBoxes(
+    sb,
+    shotsWithEngine.map((s) => s.photo_id),
+  );
+
   // Enqueue missing photo_clips — but a FAILED row is dead (expired TTL,
   // provider rejection); reset it to pending so the worker picks it up again
   // instead of silently skipping (owner 2026-08-17: generate after expired
@@ -109,6 +118,12 @@ export interface RenderInputs {
   duration_s: number;
   /** Newest of the photo's reframe/enhance stamps; '' when it has neither. */
   photoVersion: string;
+  /**
+   * The part of the photo the clip must keep on screen (phase600) —
+   * `poi_photos.subject_box`. Absent from the key when there is none, so a
+   * clip rendered before boxes existed is not stale until its photo gets one.
+   */
+  subjectBox?: readonly number[] | null;
 }
 
 /**
@@ -127,6 +142,7 @@ export function renderKey(i: RenderInputs): string {
     `m=${i.move ?? '-'}`,
     `d=${i.duration_s.toFixed(2)}`,
     `p=${i.photoVersion || '-'}`,
+    ...(i.subjectBox?.length === 4 ? [`b=${i.subjectBox.map((n) => n.toFixed(3)).join(',')}`] : []),
   ].join('|');
 }
 
@@ -167,7 +183,7 @@ async function plannedRenderKeys(
 
   const { data: photos } = (await sb
     .from('poi_photos')
-    .select('id, outpainted_at, outpaint_status, enhanced_at, enhanced_status')
+    .select('id, outpainted_at, outpaint_status, enhanced_at, enhanced_status, subject_box')
     .in('id', photoIds)) as {
     data: Array<{
       id: string;
@@ -175,6 +191,7 @@ async function plannedRenderKeys(
       outpaint_status: string | null;
       enhanced_at: string | null;
       enhanced_status: string | null;
+      subject_box: number[] | null;
     }> | null;
   };
 
@@ -182,7 +199,9 @@ async function plannedRenderKeys(
   // READY reframe and an APPROVED enhancement count — an in-flight or rejected
   // one is not what the render will read.
   const version = new Map<string, string>();
+  const box = new Map<string, number[]>();
   for (const p of photos ?? []) {
+    if (Array.isArray(p.subject_box)) box.set(p.id, p.subject_box);
     const stamps: string[] = [];
     if (p.outpaint_status === 'ready' && p.outpainted_at) stamps.push(p.outpainted_at);
     if (p.enhanced_status === 'approved' && p.enhanced_at) stamps.push(p.enhanced_at);
@@ -197,6 +216,7 @@ async function plannedRenderKeys(
         move: s.move ?? null,
         duration_s: s.duration_s,
         photoVersion: version.get(s.photo_id) ?? '',
+        subjectBox: box.get(s.photo_id) ?? null,
       }),
     );
   }

@@ -199,6 +199,26 @@ export const prepareShareVideo = (target: {
 		body: target,
 	});
 
+/** The part of a photo its clip must keep on screen: [x, y, w, h], normalized. */
+type SubjectBox = [number, number, number, number];
+
+/** A photo's box, and whether this agent may redraw it (phase600). */
+export const getSubjectBox = (photoId: string) =>
+	call<{ canEdit: boolean; box: SubjectBox | null; source: string | null }>(
+		`/subject-box?photo=${encodeURIComponent(photoId)}`,
+	);
+
+/**
+ * Save a redrawn box — `null` says the photo has no single subject.
+ * `requeued` is how many of its clips are being rendered again; the films
+ * that show them are cut again after.
+ */
+export const saveSubjectBox = (photoId: string, box: SubjectBox | null) =>
+	call<{ box: SubjectBox | null; requeued: number }>("/subject-box", {
+		method: "POST",
+		body: { photoId, box },
+	});
+
 export const joinAsAgent = (card: {
 	name: string;
 	brokerage: string;

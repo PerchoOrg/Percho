@@ -22,6 +22,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 02:12 UTC — phase600: a photo's subject stays in the frame — a model finds it, a person can redraw it
+
+**Objective**: Owner: 「有一个很严重的 影响我们视频质量的问题 就是视频里渲染的照片丢失了主体部分 比如只播放一侧却丢了中间的门和字 用户就不知道是什么了」. He offered two fixes — a model finds the subject and ffmpeg keeps it; or a box drawn on the photo in the Explore page, by an admin or the film's maker, that re-cuts the film — and then said 「同时都做 双保险」. Asked whether a subject too wide for the frame may be shown small on a blurred copy of the photo: no.
+**Cause**: the tour canvas is 1080x1576, which shows 46% of a 3:2 photo's width. generate.py has aimed its crop at a subject box since 2026-08-09, but only home tours have boxes: `process_photo_clip` wrote `"subject_bbox": None` into every community and city clip's shot plan, so the frame sat on the photo's centre whatever was in it. Measured on the 56 community films live today: 1,026 photos, the median shows 51% of its width, 845 show under 60%.
+**Actions**:
+- `supabase/migrations/20261203050000_poi_photos_subject_box.sql` — `poi_photos.subject_box` ([x, y, w, h], normalized to the original file) with `subject_box_source` (ai | manual), `_by`, `_at`; `photo_clips.recut_on_ready`. `database.types.ts` edited by hand.
+- `scripts/ken-burns/generate.py` — `keep_plan` / `keep_axis`: for a shot marked `subject_keep`, the crop window, its travel and the push are solved so the box is inside what is on screen on every frame at every zoom the move reaches. Three cases: it fits (ordinary travel, less whatever would carry an edge out); it fits the frame but not the push (the push is capped, down to none); it is wider than the frame (no zoom, the window pans from one edge of the subject to the other at up to `SUBJECT_SWEEP_PER_S`, and says how much it showed if the clip is too short). DepthFlow renders from a canvas-shaped crop and cannot pan, so `parallax_aim` moves that crop onto the box, and a subject too wide for it is rendered as a Ken Burns pan instead. Without `subject_keep` nothing changes — home tours keep their framing.
+- `scripts/render-worker/worker.py` — the clip's shot plan carries the photo's box (not when the file read is the reframed copy: the box is drawn on the original). `recut_films_after`: when a clip flagged `recut_on_ready` turns ready, each film on show that uses the photo is re-assembled from its shipped cut, verbatim — unless another of the film's clips is still rendering, in which case that clip is handed the flag (an assembly skips a shot with no ready clip). A Spotlight with a paid portrait is not re-cut.
+- `apps/web/lib/poi/subject-box.ts` — `findSubjectBoxes` (flash-lite, one call a photo, ~$0.0003) and `saveSubjectBox`; the `generate` step calls the finder for the photos of the cut. The box is in the clip's render key (`b=`), absent when there is none, so no existing clip went stale by this merge.
+- `POST|GET /api/mobile/agent/subject-box`, and in the app the photo viewer's "Subject" (`SubjectBoxEditor`): one drag across the photo draws the box; Save re-renders the clip and the worker cuts the film again; "No subject" clears it.
+- `scripts/admin/subject-boxes.ts --slug <community> [--recut]` — boxes for one film that is already live.
+**Decisions**:
+- One box, two writers. A person's box is never overwritten by a model; a model's answer (including "no subject") is not asked for twice.
+- FMLS listing photos are never sent to the model (licence §3.7). They can only be boxed by hand. 8 of the 1,026 photos in live films are FMLS.
+- Who may draw: `agents.is_admin` on any photo; anyone else only on a photo they uploaded (`attribution.agent_id`). Not on Percho's photos that their Spotlight happens to show — a photo's clip is shared by every film using it.
+- A wide subject is panned, not shrunk. That needs up to 45% of the frame's width per second at the fastest moment, against the 6%/s ceiling he set on 2026-08-10 for ordinary clips. The ordinary ceiling stands; only a clip whose subject does not fit pays the faster one.
+- Seedance clips are not re-made for a box (paid; manual Regenerate only). The assembler plays a ready Seedance clip over the local one, so a box on such a photo changes nothing in the film — the admin script says so per clip.
+**Verification**: pytest 197 (15 new: every frame at every zoom holds the box); web vitest subject-box 17, tour-steps green; mobile vitest 1189. Real ffmpeg: a marker at a photo's left edge is absent from the old clip and whole in the new one for all 75 frames; four live photos rendered before/after with the model's own boxes — Dacula Middle School's sign and Publix's were off-frame before and are held now, Cherokee Bluff's and Reveille's fronts are panned end to end. The model was probed on 34 film photos: tight boxes on signs and storefronts, none for a lake, a lawn and a street.
+**Issues**:
+- `lib/docs/devlog-order.test.ts` fails on main before this branch (phase586.1 at 01:18 sits above phase594 at 01:25). Not touched.
+- The FMLS community photos already in films were tagged by Gemini, enhanced and in one case DepthFlow'd by the existing pipeline (`listing-galleries.ts` sends them through `tag` "like any other"). That is at odds with the licence note this phase follows. Raised with the owner; nothing changed here.
+- The app's editor is unseen on a device.
+**Next steps**: db push, restart the three render workers, box and re-cut ONE film and show him; he names the batch for the other 55. An OTA for the app's "Subject" control is his call.
+
 ## 2026-12-03 01:53 UTC — phase597.1: the twenty-seventh production OTA — the film place on the map, to both runtimes
 
 **Objective**: Owner: 「ota」, sent to the share-cut session after phase599. phase598–599 changed nothing in the app; what main held unreleased was another session's phase597, whose entry waits on exactly this word.

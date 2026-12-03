@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-02
+- A video no longer loses what a photo is about off the side of the screen — the entrance sign, the name on a building. The frame now stays on it, and pans across it when it is too wide to fit. Applies to each video as it is re-made
 - On a video card, tapping the place label at the top left ("0.6 mi | Town Center Park") opens the map on that place, with its name marked
 - On a card, the place label at the top left now lines up with the round buttons beside it, and the Explore button sits level with the name
 - A shared video now ends on a closing screen — get the app, contact the agent who shared it, or watch again — instead of starting over
