@@ -41,7 +41,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { ReviewList, type ReviewListRow } from './ReviewList';
-import { BRAND_GREEN, ColumnChart, LineChart, SERIES_COLORS } from './charts';
+import { BRAND_GREEN, SERIES_COLORS } from './chart-colors';
+import { ColumnChart, LineChart } from './charts';
 
 export const dynamic = 'force-dynamic';
 
@@ -584,15 +585,8 @@ export default async function DashboardPage({
         <Tile label="Active this week" value={latest?.wau ?? 0} sub="WAU — the last 7 days" />
         <Tile
           label="Came back next day"
-          value={
-            <>
-              {pct(share(nextDay.back, nextDay.of))}
-              <span className="ml-1.5 font-medium text-ink2 text-sm tracking-normal">
-                {nextDay.back} of {nextDay.of}
-              </span>
-            </>
-          }
-          sub="of new installs whose next day is over"
+          value={pct(share(nextDay.back, nextDay.of))}
+          sub={`${nextDay.back} of ${nextDay.of} new installs whose next day is over`}
         />
         <Tile label="Film watches" value={sum('films')} sub={was(countBefore('film_watch'))} />
         <Tile
@@ -631,7 +625,7 @@ export default async function DashboardPage({
               title="Share of installs active N days after installing"
               labels={retention.map((p) => `Day ${p.day}`)}
               max={100}
-              format={(v) => `${Math.round(v)}%`}
+              unit="%"
               series={[
                 {
                   name: 'Came back',

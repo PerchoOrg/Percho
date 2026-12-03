@@ -11,6 +11,7 @@
  */
 
 import { useState } from 'react';
+import { BRAND_GREEN } from './chart-colors';
 
 export interface LineSeries {
   name: string;
@@ -19,23 +20,12 @@ export interface LineSeries {
   values: (number | null)[];
 }
 
-/**
- * Series colours for the one chart with three lines. The first three slots of
- * the validated categorical palette, checked against this page's card surface
- * (`validate_palette.js`, light, #fbf8f3): all gates pass; the third is under
- * 3:1 on the surface, which is why every line also carries its name and last
- * figure in words.
- */
-export const SERIES_COLORS = ['#2a78d6', '#eb6834', '#1baf7a'] as const;
-export const BRAND_GREEN = '#0E4534';
-
 export function LineChart({
   title,
   labels,
   series,
   max,
-  format = (v) => String(v),
-  tip,
+  unit = '',
 }: {
   /** What the chart is, for a screen reader. */
   title: string;
@@ -44,10 +34,10 @@ export function LineChart({
   series: LineSeries[];
   /** Top of the scale; the largest value when left out. */
   max?: number;
-  format?: (v: number) => string;
-  /** Replaces the per-series lines of the pointer's box for point `i`. */
-  tip?: (i: number) => string;
+  /** Written after every figure — `%`. A function cannot come from the page. */
+  unit?: string;
 }) {
+  const format = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(unit ? 0 : 1)}${unit}`;
   const [hover, setHover] = useState<number | null>(null);
   const n = labels.length;
   const top = Math.max(
@@ -168,18 +158,14 @@ export function LineChart({
                 style={{ left: `calc(${x(hover)}% + ${x(hover) > 60 ? -8 : 8}px)` }}
               >
                 <div className="font-medium">{labels[hover]}</div>
-                {tip ? (
-                  <div>{tip(hover)}</div>
-                ) : (
-                  series.map((s) => {
-                    const v = s.values[hover];
-                    return (
-                      <div key={s.name} className="tabular-nums">
-                        {s.name} {v === null || v === undefined ? '—' : format(v)}
-                      </div>
-                    );
-                  })
-                )}
+                {series.map((s) => {
+                  const v = s.values[hover];
+                  return (
+                    <div key={s.name} className="tabular-nums">
+                      {s.name} {v === null || v === undefined ? '—' : format(v)}
+                    </div>
+                  );
+                })}
               </div>
             </>
           )}
