@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:55 UTC — phase615.1: the thirtieth production OTA — the owner's photo review: Delete, one Re-cut per film, community and city
+
+**Objective**: Owner: 「修城市片 给我看看啥视频44条 完事之后ota」 — the first two are phase615.
+**Actions**: detached main `931e95e7`. Unreleased in the app since the twenty-ninth OTA: phase611–612's eight files (`FilmRecutBar`, `PhotoViewer`, `lib/agent/api.ts`, `lib/community/film-recut.ts` + test, `state/agent.ts`, the community and city pages) and, still, another session's reviews change — its three files with behaviour (`review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts`) were put back to `05d79574` for the publish (uncommitted, restored after); its two-line comment change in `community/[slug].tsx` went with the page. Mobile tsc 0 on that tree. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `9f2b2216-a04b-42e8-add4-e13866d66a8e`, iOS update `01a23a54-141e-749a-a910-c13cd35762ce`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `51722a03-a33b-4065-a8bb-65d21ec01ad0`, iOS update `01a23a54-8fc4-7ddf-9798-d37cfe88a7f0`.
+**Resolution**: Published; arrives on the second cold start. Only the owner's account is shown any of it. Unseen on a device by me: the Delete confirmation, the bar under the film, the field above the keyboard. Undo: `eas update:rollback --channel production`.
+**Next steps**: his rulings and the first real Re-cut (the first run of the held-cut and kept-sound path on a live film); his word on deleting the 44 old cuts and on running that daily.
+
 ## 2026-12-03 08:40 UTC — phase615: the Stream cleanup panel knows which place films are playing; the 44 old cuts laid out for the owner
 
 **Objective**: Owner, told the admin cleanup panel misread city films and that 44 replaced cuts could go: 「修城市片 给我看看啥视频44条 完事之后ota」.
