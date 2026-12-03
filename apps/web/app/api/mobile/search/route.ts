@@ -13,11 +13,13 @@
  *
  * A result with no city and no community also says what the words named —
  * a city or a community we hold without a film (phase508,
- * `lib/listings/search-place.ts`) — and the log keeps that kind.
+ * `lib/listings/search-place.ts`) — and the log keeps that kind. Unless they
+ * named a city, it also lists the communities they may have meant
+ * (phase625), a misspelt name included.
  */
 
 import { type SearchResultDTO, searchEntities } from '@/lib/listings/search';
-import { resolveSearchPlace } from '@/lib/listings/search-place';
+import { resolveSearchPlace, searchCandidates } from '@/lib/listings/search-place';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
 import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
@@ -41,6 +43,10 @@ export async function GET(req: Request) {
     const noPlace = result.cities.length + result.communities.length === 0;
     const place = noPlace ? await placeOrNull(result.q) : null;
     if (place) result.place = place;
+    if (noPlace && place?.kind !== 'city') {
+      const candidates = await candidatesOrNone(result.q);
+      if (candidates.length > 0) result.candidates = candidates;
+    }
     await logSearch(result);
     return NextResponse.json(result);
   } catch (err) {
@@ -70,5 +76,18 @@ async function placeOrNull(q: string) {
   } catch (err) {
     console.warn('[mobile-search] place read failed', err instanceof Error ? err.message : err);
     return null;
+  }
+}
+
+/** Extra, like the place: a failed read leaves the plain request button. */
+async function candidatesOrNone(q: string) {
+  try {
+    return await searchCandidates(q);
+  } catch (err) {
+    console.warn(
+      '[mobile-search] candidates read failed',
+      err instanceof Error ? err.message : err,
+    );
+    return [];
   }
 }

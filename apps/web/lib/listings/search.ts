@@ -50,7 +50,7 @@
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchCommunityListCards } from '@/lib/communities/list';
-import type { SearchPlaceDTO } from '@/lib/listings/search-place';
+import type { SearchCandidateDTO, SearchPlaceDTO } from '@/lib/listings/search-place';
 import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
 
 const SEARCH_LIMIT = 24;
@@ -127,6 +127,11 @@ export interface SearchResultDTO {
    * `search-place.ts`.
    */
   place?: SearchPlaceDTO;
+  /**
+   * With no city and no community, and words that were not a city
+   * (phase625): the communities they may have meant, nearest name first.
+   */
+  candidates?: SearchCandidateDTO[];
 }
 
 type ListingRow = {

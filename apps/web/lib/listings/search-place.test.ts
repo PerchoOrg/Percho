@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickSearchPlace } from './search-place';
+import { pickSearchPlace, projectCandidates } from './search-place';
 
 const row = (id: string, name: string, city: string | null = 'Roswell') => ({ id, name, city });
 
@@ -48,5 +48,35 @@ describe('pickSearchPlace', () => {
         [row('s', 'St. Ives', 'Johns Creek'), row('t', 'St. Ives Lake')],
       ),
     ).toMatchObject({ kind: 'community', communityId: 's' });
+  });
+});
+
+describe('projectCandidates', () => {
+  it('keeps the point when there is one and marks the filmed community', () => {
+    expect(
+      projectCandidates(
+        [
+          {
+            id: 'a',
+            name: 'River Walk',
+            city: 'Peachtree Corners',
+            lat: 33.98,
+            lng: -84.2,
+          },
+          { id: 'b', name: 'Riverwalk', city: null, lat: null, lng: -84.2 },
+        ],
+        new Map([['a', 'river-walk']]),
+      ),
+    ).toEqual([
+      {
+        id: 'a',
+        name: 'River Walk',
+        city: 'Peachtree Corners',
+        lat: 33.98,
+        lng: -84.2,
+        slug: 'river-walk',
+      },
+      { id: 'b', name: 'Riverwalk' },
+    ]);
   });
 });

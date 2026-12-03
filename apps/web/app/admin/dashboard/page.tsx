@@ -107,6 +107,16 @@ function returned(r: { back: number; of: number } | null): string {
 }
 
 /** A film id as the app sends it, turned into something to read. */
+/** Where a request's pin was put (phase625): the community nearest it, else the point. */
+function requestPin(r: {
+  lat: number | null;
+  lng: number | null;
+  pin_near: string | null;
+}): string {
+  if (r.lat === null || r.lng === null) return '';
+  return ` · pin near ${r.pin_near ?? `${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}`}`;
+}
+
 function filmLabel(id: string, names: Map<string, string>): string {
   const city = id.match(/^(?:area-city:|city\/)(.+)$/)?.[1];
   if (city) {
@@ -321,7 +331,7 @@ export default async function DashboardPage({
     ),
     sb
       .from('community_requests')
-      .select('q, place_name, community_id, created_at')
+      .select('q, place_name, community_id, lat, lng, pin_near, created_at')
       .order('created_at', { ascending: false })
       .limit(6),
     sb.from('agent_films').select('status'),
@@ -776,7 +786,7 @@ export default async function DashboardPage({
           <Table
             head={['Asked for', 'When']}
             rows={(requests.data ?? []).map((r) => [
-              r.place_name ?? `"${r.q}"`,
+              r.place_name ?? `"${r.q}"${requestPin(r)}`,
               `${dateFormat.format(new Date(r.created_at))}${r.community_id ? ' · matched' : ''}`,
             ])}
           />

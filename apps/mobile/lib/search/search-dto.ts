@@ -55,6 +55,17 @@ export interface SearchSchool {
 	lng: number;
 }
 
+/** One community the words may have meant (phase625) — none has shown as a result. */
+export interface SearchCandidate {
+	id: string;
+	name: string;
+	city?: string;
+	lat?: number;
+	lng?: number;
+	/** It has a film: its row opens it instead of requesting it. */
+	slug?: string;
+}
+
 export interface SearchResult {
 	cities: SearchCity[];
 	schools: SearchSchool[];
@@ -70,6 +81,11 @@ export interface SearchResult {
 	placeName?: string;
 	/** That community's id (phase516: a contribution is placed in it). */
 	placeCommunityId?: string;
+	/**
+	 * The communities the words may have meant, nearest name first (phase625):
+	 * the requester says which. Empty for a city, and from an older server.
+	 */
+	candidates: SearchCandidate[];
 }
 
 const str = (v: unknown): string | undefined =>
@@ -159,6 +175,22 @@ function parseSchool(v: unknown): SearchSchool | null {
 	};
 }
 
+function parseCandidate(v: unknown): SearchCandidate | null {
+	if (!v || typeof v !== "object") return null;
+	const o = v as Record<string, unknown>;
+	const id = str(o.id);
+	const name = str(o.name);
+	if (!id || !name) return null;
+	return {
+		id,
+		name,
+		city: str(o.city),
+		lat: num(o.lat),
+		lng: num(o.lng),
+		slug: str(o.slug),
+	};
+}
+
 export function parseSearchResult(json: unknown): SearchResult {
 	const o = (json ?? {}) as Record<string, unknown>;
 	const listings = Array.isArray(o.listings) ? o.listings : [];
@@ -178,6 +210,9 @@ export function parseSearchResult(json: unknown): SearchResult {
 			.map(parseCommunity)
 			.filter((x): x is SearchCommunity => x !== null),
 		...placeKindOf(o.place),
+		candidates: (Array.isArray(o.candidates) ? o.candidates : [])
+			.map(parseCandidate)
+			.filter((x): x is SearchCandidate => x !== null),
 	};
 }
 

@@ -19,9 +19,15 @@
  *              is known, the place is not.
  *   null       neither.
  *
+ * Which community, when the words do not settle it, is the requester's to
+ * say (phase625; owner 2026-12-03, after "rivewalk" arrived as a request
+ * nobody could place): `searchCandidates` lists the communities whose name
+ * is close to the words — a dropped letter included — and the app asks.
+ *
  * `q` MUST be `mobileSearchQuerySchema`'s output — `[a-z0-9 -]`, so it is
  * safe inside `ilike` (no `%` / `_`).
  */
+import { fetchCommunityListCards } from '@/lib/communities/list';
 import { nameLike } from '@/lib/listings/search';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 
@@ -80,4 +86,55 @@ export async function resolveSearchPlace(q: string): Promise<SearchPlaceDTO | nu
   if (cityRes.error) throw new Error(`search place: city read failed: ${cityRes.error.message}`);
   if (nameRes.error) throw new Error(`search place: name read failed: ${nameRes.error.message}`);
   return pickSearchPlace(q, cityRes.data ?? [], nameRes.data ?? []);
+}
+
+/** One community the words may have meant (phase625). */
+export interface SearchCandidateDTO {
+  id: string;
+  name: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
+  /** It has a film: the app opens it instead of offering a request. */
+  slug?: string;
+}
+
+type CandidateRow = {
+  id: string;
+  name: string;
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+};
+
+export function projectCandidates(
+  rows: CandidateRow[],
+  filmedSlugs: Map<string, string>,
+): SearchCandidateDTO[] {
+  return rows.map((r) => {
+    const slug = filmedSlugs.get(r.id);
+    return {
+      id: r.id,
+      name: r.name,
+      ...(r.city ? { city: r.city } : {}),
+      ...(r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : {}),
+      ...(slug ? { slug } : {}),
+    };
+  });
+}
+
+/** What the app can list under "Which one do you mean?" without a scroll. */
+const CANDIDATE_ROWS = 6;
+
+/** `q` MUST be `mobileSearchQuerySchema`'s output, as for `resolveSearchPlace`. */
+export async function searchCandidates(q: string): Promise<SearchCandidateDTO[]> {
+  const [res, cards] = await Promise.all([
+    createUncachedAnonClient().rpc('community_name_candidates', {
+      p_q: q,
+      p_limit: CANDIDATE_ROWS,
+    }),
+    fetchCommunityListCards(),
+  ]);
+  if (res.error) throw new Error(`search candidates: read failed: ${res.error.message}`);
+  return projectCandidates(res.data ?? [], new Map(cards.map((c) => [c.id, c.slug])));
 }

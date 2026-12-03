@@ -48,6 +48,7 @@ const result = (over: Partial<SearchResult> = {}): SearchResult => ({
 	schools: [],
 	listings: [],
 	communities: [],
+	candidates: [],
 	...over,
 });
 const school = { id: "s", name: "Roswell High School", lat: 34, lng: -84 };
