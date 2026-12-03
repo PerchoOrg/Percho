@@ -109,7 +109,7 @@ export default function NewSpotlight() {
 
 	// The camera is one shot at a time: back here to take another or go on.
 	const shoot = async () => {
-		took(await takeMaterial());
+		took(await takeMaterial(() => setNote("Preparing your video…")));
 	};
 
 	// The files go up from the Spotlight's own page (phase651): this screen

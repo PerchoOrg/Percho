@@ -210,6 +210,26 @@ export async function verifyWebhookSignature(opts: {
 }
 
 /**
+ * Whether a direct upload's file reached Stream, from the video's state.
+ * `pendingupload` is a target nothing was sent to; `error` is a file Stream
+ * could not use — both need sending again.
+ */
+export function uploadArrived(state: string | null | undefined): boolean {
+  return state === 'queued' || state === 'inprogress' || state === 'ready';
+}
+
+/** One video's state (`pendingupload`, `queued`, `inprogress`, `ready`, `error`), or null when Stream has none by that id. */
+export async function videoState(uid: string): Promise<string | null> {
+  const res = await fetch(`${CF_API_BASE}/accounts/${accountId()}/stream/${uid}`, {
+    headers: authHeaders(),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Cloudflare Stream video failed: ${res.status}`);
+  const json = (await res.json()) as { result?: { status?: { state?: string } } };
+  return json.result?.status?.state ?? null;
+}
+
+/**
  * Every video in the account. Stream's list endpoint caps at 1000 per call and
  * pages by `created` — `asc=false` plus `before` walks backwards from newest.
  */

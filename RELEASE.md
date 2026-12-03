@@ -18,6 +18,8 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-03
+- If the app is closed while photos and videos are still going up to a Spotlight, it picks up where it left off the next time it is opened — nothing has to be added again
+- Photos and videos taken in the app are now also saved to the phone's own photo library, and a video taken in the app is made smaller before it is sent, so it goes up faster. These two arrive with the next App Store version
 - Sending photos and videos to a Spotlight no longer keeps you on a waiting screen: you land on the Spotlight's page straight away, a bar shows the percent sent, and files go up two at a time. You can use the rest of the app meanwhile
 - A shared video now carries the Percho name large and see-through across the middle of the picture, and the logo sits at the top centre — so the name stays on the video however it is cropped
 - Every neighbourhood's and city's Explore page now has an "Upload yours" spot for your own photos and videos of it — they go into its video on Percho, with your name if you like

@@ -221,7 +221,9 @@ export default function Contribute() {
 
 					<View style={styles.two}>
 						<Pressable
-							onPress={async () => took(await takeMaterial())}
+							onPress={async () =>
+								took(await takeMaterial(() => setNote("Preparing your video…")))
+							}
 							onPressIn={() => haptics.press()}
 							accessibilityRole="button"
 							style={({ pressed }) => [

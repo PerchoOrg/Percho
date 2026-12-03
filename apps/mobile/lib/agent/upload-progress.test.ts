@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { overall, pool } from "./upload-progress";
+import { overall, pool, rehome } from "./upload-progress";
 
 describe("overall", () => {
 	it("is the share of all bytes sent", () => {
@@ -35,5 +35,22 @@ describe("pool", () => {
 			ran = true;
 		});
 		expect(ran).toBe(false);
+	});
+});
+
+describe("rehome", () => {
+	const now =
+		"file:///var/mobile/Containers/Data/Application/NEW/Library/Caches/";
+	it("moves a caches file under the present caches folder", () => {
+		expect(
+			rehome(
+				"file:///var/mobile/Containers/Data/Application/OLD/Library/Caches/ImagePicker/a.jpg",
+				now,
+			),
+		).toBe(`${now}ImagePicker/a.jpg`);
+	});
+	it("is null for a file outside the caches, or with no folder to move to", () => {
+		expect(rehome("file:///private/var/tmp/a.mov", now)).toBeNull();
+		expect(rehome("file:///x/Library/Caches/a.jpg", null)).toBeNull();
 	});
 });

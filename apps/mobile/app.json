@@ -54,7 +54,7 @@
         "expo-media-library",
         {
           "photosPermission": "Percho reads where the photos you choose were taken, to know which neighborhood your Spotlight is of.",
-          "savePhotosPermission": false
+          "savePhotosPermission": "Percho saves the photos and videos you take in the app to your library, so you keep them."
         }
       ],
       [

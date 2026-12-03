@@ -1,6 +1,6 @@
 import { ShareVideo } from '@/lib/zod/agent-films';
 import { describe, expect, it } from 'vitest';
-import { downloadState } from './stream';
+import { downloadState, uploadArrived } from './stream';
 
 describe('downloadState', () => {
   it('has no url while the file is being made, and says how far', () => {
@@ -48,5 +48,19 @@ describe('ShareVideo', () => {
   it('refuses a home and a slug that is not one', () => {
     expect(ShareVideo.safeParse({ kind: 'home', slug: 'abc' }).success).toBe(false);
     expect(ShareVideo.safeParse({ kind: 'city', slug: '../x' }).success).toBe(false);
+  });
+});
+
+describe('uploadArrived', () => {
+  it('counts a file Stream holds, whatever stage it is at', () => {
+    expect(uploadArrived('queued')).toBe(true);
+    expect(uploadArrived('inprogress')).toBe(true);
+    expect(uploadArrived('ready')).toBe(true);
+  });
+
+  it('does not count a target nothing was sent to, or a failed file', () => {
+    expect(uploadArrived('pendingupload')).toBe(false);
+    expect(uploadArrived('error')).toBe(false);
+    expect(uploadArrived(null)).toBe(false);
   });
 });

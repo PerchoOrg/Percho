@@ -25,10 +25,11 @@ import { createEventsTransport } from "../lib/events-transport";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
 import { trackUsage } from "../lib/usage/track";
-import { initAuth } from "../state/auth";
+import { initAuth, useAuthStore } from "../state/auth";
 // Loaded for its subscriptions: a signed-in buyer's taste follows the account.
 import "../state/taste-sync";
 import { shouldAutoDrain, useEventQueue } from "../state/event-queue";
+import { uploadsReady, useUploadsStore } from "../state/uploads";
 // For its subscription: the Saved tab's rows are fetched as soon as the saved
 // list is known, not when the tab is first opened (phase465).
 import "../state/saved-rows";
@@ -78,6 +79,14 @@ export default function RootLayout() {
 
 	// App open / put away, as events (phase586).
 	useEffect(() => startUsageLifecycle(), []);
+
+	// A Spotlight's photos and videos the last launch did not finish sending
+	// (phase653): taken up again once it is known who is signed in.
+	const userId = useAuthStore((s) => s.session?.user.id ?? null);
+	useEffect(() => {
+		if (!userId) return;
+		void uploadsReady().then(() => useUploadsStore.getState().resumeAll());
+	}, [userId]);
 
 	const [fontsLoaded, fontsError] = useFonts({
 		[ICON_FONT]: require("../assets/fonts/PerchoIcons.ttf"),
