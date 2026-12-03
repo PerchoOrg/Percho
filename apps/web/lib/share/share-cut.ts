@@ -36,7 +36,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '9';
+export const CUT_VERSION = '7';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -163,12 +163,7 @@ body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sa
 </style></head><body>${body}</body></html>`;
 }
 
-/**
- * The mark over the film: the icon and the name, upper left, and the name
- * again, large and faint, across the middle — a crop that takes the corner
- * off still leaves it (owner 2026-12-03: 「现在的水印太小 很容易被截掉」, then
- * 「倾向大的 但是不要过于影响画面」). Transparent elsewhere.
- */
+/** The mark over the film: the icon and the name, upper left. Transparent elsewhere. */
 export function markHtml(frame: Frame): string {
   return page(
     frame,
@@ -177,8 +172,7 @@ export function markHtml(frame: Frame): string {
 <div style="position:absolute;left:calc(var(--crop) + var(--u)*4.5);top:calc(var(--u)*5);display:flex;align-items:center;gap:calc(var(--u)*2.2)">
 <div class="icon" style="width:calc(var(--u)*10);height:calc(var(--u)*10)">${ICON}</div>
 <div style="color:#fff;font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 6px rgba(0,0,0,.45)">Percho</div>
-</div>
-<div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:rgba(255,255,255,.26);font-size:calc(var(--u)*21);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.18)">Percho</div>`,
+</div>`,
   );
 }
 
@@ -274,7 +268,7 @@ ${sharer}
  * or the two cannot be joined without re-encoding. Bump BODY_VERSION when
  * they, the mark or the trim rule change: the kept bodies are then remade.
  */
-export const BODY_VERSION = '3';
+export const BODY_VERSION = '1';
 
 /** The end of both parts' filter chains: one colour description for the encoder to write. */
 const SAME_COLOUR =

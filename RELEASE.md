@@ -18,7 +18,6 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-03
-- A shared video now also carries the Percho name large and faint across the middle of the picture, so it stays on the video however it is cropped
 - Every neighbourhood's and city's Explore page now has a place to add your own photos and videos of it — they go into its video on Percho, with your name if you like. Arrives with the next app update
 - A review of a neighbourhood or city is read by a person at Percho before it appears, as it was until yesterday — for a day reviews had shown as soon as they were written
 - When a community you asked for gets its video, you now get an email with a link straight to it
