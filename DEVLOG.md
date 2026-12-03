@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 07:50 UTC — phase621: the Re-cut bar reaches a community's Spotlights
+
+**Objective**: Owner: 「nottinghan gate 对每张照片review了 redraw了一些 完成后 没有button 可以recut」.
+**What it was**: Nottingham Gate has no film of Percho's — two Spotlights only (his and Vivian's, 27 shots each). `pendingFilmChanges` looked for the community's own film (`agent_film_id` null), found none and answered zeros, so the bar read "Nothing waiting" with no button. His rulings were stored all along: 8–9 on each film's photos (approved and redrawn), 7 photos with an approved box newer than their clip.
+**Actions**: `apps/web/lib/poi/film-recut.ts` — `filmsOnShow` replaces `filmOnShow`: a community's own film plus every Spotlight playing on its page (`agent_films` live + active, its pointed cut; a portrait Spotlight left out, as the worker does). `rulingsOn` reads the rulings once over all of them; `recutFilm` writes one held cut for each film a ruling touches (`cutChanges`, pure, 2 tests), with the film's `agent_film_id` and voice, then requeues the clips once. Counts are photos, not shots. `recutOnItsWay` now sees any waiting cut of the community. Server only — no app change, no OTA.
+**Decisions**: The button re-cuts Vivian's Spotlight as well as his. The box is one per photo and the clip is one row shared by every film, and with a film of Percho's present the worker already re-cut the Spotlights that show a re-framed photo (`recut_films_after`); a Spotlight-only community was the hole. A deleted photo now also leaves a Spotlight at this button — what the viewer's Delete line already says ("every video that uses it"); an agent's own upload still cannot be deleted by anyone else (phase616).
+**Verification**: web tsc 0, `film-recut.test.ts` 9/9, biome clean. Read-only on production with the new code: Nottingham Gate `{ deleted: 0, reframed: 7, proposals: 12, busy: false }`. No re-cut started by me.
+**Risks**: a removal in a Spotlight re-voices its changed lines in that Spotlight's voice (an agent's cloned voice included). One film that would be left under two shots refuses the whole re-cut.
+**Next steps**: he taps Re-cut on Nottingham Gate; 12 of the model's proposals there are still not ruled on and stay as they are.
+
 ## 2026-12-03 07:20 UTC — phase619.2: the thirty-second production OTA — everything on main: the white Homes / Communities button, the reviews copy
 
 **Objective**: Owner, told the thirty-first OTA held back two other sessions' changes: 「都ota」.
