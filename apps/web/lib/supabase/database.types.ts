@@ -3797,7 +3797,9 @@ export type Database = {
       }
       share_cuts: {
         Row: {
+          agent_id: string | null
           card: string
+          details: Json | null
           error: string | null
           film_uid: string
           id: string
@@ -3807,7 +3809,9 @@ export type Database = {
           url: string | null
         }
         Insert: {
+          agent_id?: string | null
           card: string
+          details?: Json | null
           error?: string | null
           film_uid: string
           id?: string
@@ -3817,7 +3821,9 @@ export type Database = {
           url?: string | null
         }
         Update: {
+          agent_id?: string | null
           card?: string
+          details?: Json | null
           error?: string | null
           film_uid?: string
           id?: string
@@ -3826,7 +3832,15 @@ export type Database = {
           status?: string
           url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "share_cuts_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subject_box_reviews: {
         Row: {

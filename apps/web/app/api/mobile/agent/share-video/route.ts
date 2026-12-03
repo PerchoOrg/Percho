@@ -1,20 +1,21 @@
 /**
  * A film as a video file, for an agent to post where a link cannot go —
- * Instagram, Rednote (phase592; owner 2026-12-03: 「video需要下载这个属于收费
- * 项目 可以给我和vivian权限」).
+ * Instagram, Rednote (phase592).
  *
  *   POST /api/mobile/agent/share-video   body { kind, slug }
- *     → 200 { url, percent } | 400 | 401 | 403 { error: 'not_enabled' } | 404 { error: 'no_film' } | 502
+ *     → 200 { url, percent } | 400 | 401 | 404 { error: 'no_film' } | 503 { error: 'try_later' }
  *
  * `url` is the MP4 once it is made, null while it is being made (`percent`
  * says how far) — the app asks again. The file is the film's share cut
- * (`lib/share/share-cut.ts`); the film as Cloudflare holds it when that
- * cannot be had. Only an agent with
- * `agents.video_share_enabled`; the film is the one their share link plays.
+ * (`lib/share/share-cut.ts`): Percho's mark over it and one closing page.
+ * Every agent gets it (owner 2026-12-03, phase624); an agent with
+ * `agents.video_share_enabled` — the paid part — gets a cut whose closing
+ * page carries their own card. There is no other file: when the cut cannot
+ * be had the answer is 503, never the film without its mark.
  * A home has no such file: an FMLS listing's film stays on percho.co.
  */
-import { requireAgent, shareCut, sharedFilmUid, videoShareAllowed } from '@/lib/agent-films/server';
-import { requestDownload } from '@/lib/cloudflare/stream';
+import { requireAgent, shareCardEnabled, shareCut, sharedFilm } from '@/lib/agent-films/server';
+import { agentSharer } from '@/lib/share/share-cut';
 import { ShareVideo } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
@@ -33,21 +34,16 @@ export async function POST(req: Request) {
   const parsed = ShareVideo.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
-  if (!(await videoShareAllowed(auth.agent.id)))
-    return NextResponse.json({ error: 'not_enabled' }, { status: 403 });
+  const film = await sharedFilm(auth.agent.id, parsed.data);
+  if (!film) return NextResponse.json({ error: 'no_film' }, { status: 404 });
 
-  const uid = await sharedFilmUid(auth.agent.id, parsed.data);
-  if (!uid) return NextResponse.json({ error: 'no_film' }, { status: 404 });
-
-  // The share cut — Percho's mark and the closing card (phase598) — when it
-  // is there or on its way; otherwise the film as it is.
-  const cut = await shareCut(uid);
-  if (cut) return NextResponse.json(cut);
-
-  try {
-    return NextResponse.json(await requestDownload(uid));
-  } catch (e) {
-    console.error('[mobile/agent/share-video] download failed', e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: 'download_failed' }, { status: 502 });
-  }
+  const carded = await shareCardEnabled(auth.agent.id);
+  const cut = await shareCut(film.uid, carded ? auth.agent.id : null, {
+    place: film.place,
+    sub: film.sub,
+    trimS: film.trimS,
+    sharer: carded ? agentSharer(auth.agent, film.own) : null,
+  });
+  if (cut === 'later') return NextResponse.json({ error: 'try_later' }, { status: 503 });
+  return NextResponse.json(cut);
 }
