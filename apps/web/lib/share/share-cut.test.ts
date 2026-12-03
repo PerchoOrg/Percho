@@ -13,6 +13,7 @@ import {
   endCardHtml,
   endCardTrim,
   markHtml,
+  oneLine,
   sideCrop,
 } from './share-cut';
 
@@ -111,6 +112,25 @@ describe('the sharer', () => {
     );
     expect(html).toContain('object-fit:contain');
     expect(html).not.toContain('border-radius:50%');
+  });
+});
+
+describe('oneLine', () => {
+  it('keeps a short line at its size and shrinks a long one to fit, to a floor', () => {
+    expect(oneLine('KW · 678-555-0100', 60, 4, 3.1)).toBe(4);
+    expect(oneLine('Keller Williams · vivzh123@gmail.com', 60, 4, 3.1)).toBe(3.2);
+    expect(oneLine('x'.repeat(80), 60, 4, 3.1)).toBe(3.1);
+  });
+});
+
+describe('the place', () => {
+  it('has its picture beside its name when the job hands one over', () => {
+    const d = { place: 'Waterside', sub: 'Peachtree Corners, GA', sharer: null };
+    const f = { width: 1080, height: 1576 };
+    expect(endCardHtml(f, '<svg></svg>', d, null, 'data:image/jpeg;base64,AA')).toContain(
+      'src="data:image/jpeg;base64,AA"',
+    );
+    expect(endCardHtml(f, '<svg></svg>', d)).not.toContain('<img');
   });
 });
 

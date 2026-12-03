@@ -29,7 +29,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '5';
+export const CUT_VERSION = '6';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -172,6 +172,14 @@ export function markHtml(frame: Frame): string {
 const esc = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/**
+ * The type size (in `u`) at which a line of this length fits `width` u on one
+ * line — `max` when it fits already, never under `min` (then it wraps).
+ * Half the size is a fair width for a character of this face.
+ */
+export const oneLine = (text: string, width: number, max: number, min: number) =>
+  Math.max(min, Math.min(max, Math.floor((width / (text.length * 0.52)) * 10) / 10));
+
 /** First and last name's letters: "Diane E. Kelly" is DK. */
 const initials = (name: string) => {
   const words = name
@@ -188,14 +196,19 @@ const initials = (name: string) => {
  * their card; and one grey panel that is Percho's — the code beside the
  * vision line and where to get the app. Percho's icon and name stay where
  * the mark sat over the film, upper left (「要么左上角 要么中间上方」).
- * `qrSvg` is the code as an `<svg>` and `photo` the sharer's picture as a
- * data URI (the job draws and fetches them; this file stays free of both).
+ * The place has a picture beside its name — a frame of the film — and a
+ * sharer's line is kept to one line where it can be (「community名字旁边加一个
+ * 照片 地址尽量写在一行」).
+ * `qrSvg` is the code as an `<svg>`; `photo` the sharer's picture and
+ * `placePhoto` the place's, as data URIs (the job draws, fetches and grabs
+ * them; this file stays free of all three).
  */
 export function endCardHtml(
   frame: Frame,
   qrSvg: string,
   details: Pick<CutDetails, 'place' | 'sub' | 'sharer'>,
   photo: string | null = null,
+  placePhoto: string | null = null,
 ): string {
   const who = details.sharer;
   const face = photo
@@ -204,7 +217,7 @@ export function endCardHtml(
   const words = who
     ? `<div style="font-size:calc(var(--u)*3.1);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${GREEN}">${esc(who.kicker)}</div>
 <div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*6.8);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:${INK}">${esc(who.name)}</div>
-${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*4);line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}`
+${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*${oneLine(who.line, who.logo && photo ? 86 : 60, 4, 3.1)});line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}`
     : '';
   const sharer = !who
     ? ''
@@ -213,6 +226,15 @@ ${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*
       : `<div style="margin-top:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
 <div style="flex:none;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;overflow:hidden">${face}</div>
 <div style="min-width:0">${words}</div></div>`;
+  const name = (size: number) =>
+    `<div style="font-size:calc(var(--u)*${size});line-height:1.05;font-weight:800;letter-spacing:-.03em;color:${INK}">${esc(details.place)}</div>
+${details.sub ? `<div style="margin-top:calc(var(--u)*2);font-size:calc(var(--u)*4.4);color:${INK2}">${esc(details.sub)}</div>` : ''}`;
+  const long = details.place.length > 16;
+  const place = placePhoto
+    ? `<div style="display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left;max-width:100%">
+<div style="flex:none;width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:calc(var(--u)*4.5);overflow:hidden"><img src="${placePhoto}" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+<div style="min-width:0">${name(long ? 7 : details.place.length > 10 ? 8.6 : 10.5)}</div></div>`
+    : `<div>${name(long ? 9.5 : 12)}</div>`;
   return page(
     frame,
     '#FFFFFF',
@@ -221,8 +243,7 @@ ${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*
 <div style="color:${GREEN};font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em">Percho</div>
 </div>
 <div style="position:absolute;inset:calc(var(--u)*14) calc(var(--crop) + var(--u)*7) calc(var(--u)*10);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-<div style="font-size:calc(var(--u)*${details.place.length > 16 ? 9.5 : 12});line-height:1.05;font-weight:800;letter-spacing:-.03em;color:${INK}">${esc(details.place)}</div>
-${details.sub ? `<div style="margin-top:calc(var(--u)*2);font-size:calc(var(--u)*4.4);color:${INK2}">${esc(details.sub)}</div>` : ''}
+${place}
 ${sharer}
 <div style="margin-top:calc(var(--u)*${who ? 9 : 13});width:100%;box-sizing:border-box;padding:calc(var(--u)*4.5);border-radius:calc(var(--u)*5);background:#F1F4F0;display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
 <div class="qr" style="flex:none;box-sizing:border-box;width:calc(var(--u)*30);height:calc(var(--u)*30);padding:calc(var(--u)*2.4);border-radius:calc(var(--u)*3);background:#fff">${qrSvg}</div>
