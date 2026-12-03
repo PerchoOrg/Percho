@@ -103,6 +103,12 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: No clip in production rendered, no film re-cut, no OTA.
 **Next steps**: his look at the pace; then the strong model over the other films (~$10), re-cuts, the OTA.
 
+## 2026-12-03 05:24 UTC — phase614.1: the two Mac steps, pressed on production
+
+**Seen**: `echo | pnpm db:push` — "Applying migration 20261203160000_host_commands_tour_step.sql..."; the reporter picked the new code up with its next report (reference worktree at `f08dadf8`). A `listings` row queued for Windward: started and done within two seconds, `ok`, "skipped — the community has 25 photo(s) of its own", the run untouched. Then on www.percho.co, signed in as the owner, Windward's film page: nine chips with "3 · FMLS Photos" and "8 · Explore Page"; pressing Run on FMLS Photos read "waiting for the Mac… 23s" and at 35 s the same skipped line with Re-run. A city's strip keeps its six chips. No page errors.
+**Not seen**: Explore Page pressed — it would rebuild a live community's page. A `listings` run that actually adds photos (it needs a community with none of its own).
+**Small**: while a step waits for the Mac its button still reads Run; a second press is answered 409 and shown as "already waiting on the Mac".
+
 ## 2026-12-03 05:12 UTC — phase614: FMLS Photos and Explore Page are buttons on the film page — the Mac runs them
 
 **Objective**: the two tour steps that existed only as `pnpm tour <slug> --steps listings|explore` (noted as missing from the strip in phase589 and again in phase610). Owner: 「listing explore 做！」.
