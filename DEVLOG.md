@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:30 UTC — phase654: the FMLS number moves up to the head of the home's page
+
+**Objective**: Owner: "The listing number on the detailed listing page should be further up. It is currently at the bottom."
+**Actions**: `apps/mobile/app/listing/[id].tsx` — `FmlsListingTag` (logo, FMLS #, last-updated date, status mark) now sits in the head, under the address and above the highlight chips. The detail disclosure (`FmlsDisclosure variant="detail"`, 13.7(e)2) stays where it was and still closes the page. Header comment updated.
+**Decisions**: Moved only the tag, not the disclosure paragraph — the long legal text at the top would push the price block's neighbours down for every FMLS home. 13.7.b asks for the number "with the listing"; the head is closer to that than the foot was.
+**Verification**: mobile tsc 0, biome clean, `vitest lib/listing` 114 passed. Unseen on a device by me.
+**Next steps**: reaches his phone through Metro now; the store app only with an OTA, on his word.
+
 ## 2026-12-03 21:25 UTC — phase653: unfinished uploads are taken up again; shots are kept in the phone's library; camera video is re-encoded before it is sent
 
 **Objective**: B of the upload plan (phase651 was A; owner: 「先a ota 再b」, then 「b」): 「拍的照片和视频也要在本地存着」, an upload that survives the app being closed, and a smaller video from the camera.
