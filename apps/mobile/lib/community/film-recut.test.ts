@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changesLine } from "./film-recut";
+import { changesLine, inProgress, stageLine } from "./film-recut";
 
 describe("changesLine", () => {
 	it("says what a re-cut would do", () => {
@@ -21,5 +21,28 @@ describe("changesLine", () => {
 
 	it("says so when nothing is waiting", () => {
 		expect(changesLine({ deleted: 0, reframed: 0 })).toBe("Nothing waiting");
+	});
+});
+
+describe("stageLine", () => {
+	it("names each stage of a re-cut", () => {
+		expect(stageLine("rendering")).toBe("1 of 3 · Rendering shots");
+		expect(stageLine("queued")).toBe("2 of 3 · Waiting to assemble");
+		expect(stageLine("assembling")).toBe("3 of 3 · Assembling video");
+		expect(stageLine("failed")).toBe("Re-cut failed.");
+		expect(stageLine("done")).toMatch(/^Done\./);
+	});
+	it("says nothing when no re-cut was asked for", () => {
+		expect(stageLine("idle")).toBeNull();
+	});
+	it("counts only the three working stages as in progress", () => {
+		expect(
+			["rendering", "queued", "assembling"].every((s) =>
+				inProgress(s as "queued"),
+			),
+		).toBe(true);
+		expect(
+			inProgress("done") || inProgress("failed") || inProgress("idle"),
+		).toBe(false);
 	});
 });

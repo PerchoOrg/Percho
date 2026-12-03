@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutChanges, cutWithout, narrationEdits, narrationFor } from './film-recut';
+import { cutChanges, cutWithout, narrationEdits, narrationFor, stageOf } from './film-recut';
 
 // Hillshire's grocery stretch, as it shipped: one line over three shots.
 const clips = [
@@ -88,5 +88,20 @@ describe('cutChanges', () => {
   });
   it('is not a cut none of whose photos was ruled on', () => {
     expect(cutChanges(clips, new Set(['x']), new Set(['y']))).toBe(false);
+  });
+});
+
+describe('stageOf', () => {
+  it('is rendering while any cut waits for its clips', () => {
+    expect(stageOf(['held', 'held'], false)).toBe('rendering');
+  });
+  it('lets the furthest cut speak once they are released', () => {
+    expect(stageOf(['pending', 'pending'], false)).toBe('queued');
+    expect(stageOf(['pending', 'processing'], false)).toBe('assembling');
+  });
+  it('is failed only when nothing is on its way', () => {
+    expect(stageOf([], true)).toBe('failed');
+    expect(stageOf(['pending'], true)).toBe('queued');
+    expect(stageOf([], false)).toBe('idle');
   });
 });

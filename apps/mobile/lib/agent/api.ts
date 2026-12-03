@@ -260,7 +260,17 @@ export type FilmChanges = {
 	/** Model proposals not ruled on; a re-cut leaves them alone (phase612). */
 	proposals?: number;
 	busy: boolean;
+	/** Where the re-cut stands (phase623); absent from an older server. */
+	stage?: RecutStage;
 };
+
+/** The server's stages of a re-cut. */
+export type RecutStage =
+	| "idle"
+	| "rendering"
+	| "queued"
+	| "assembling"
+	| "failed";
 
 /** Whose film: a community's or a city's (phase612). */
 export type FilmKind = "community" | "city";

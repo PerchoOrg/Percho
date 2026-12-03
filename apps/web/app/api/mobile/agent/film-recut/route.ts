@@ -4,7 +4,8 @@
  * 显示」).
  *
  *   GET  /api/mobile/agent/film-recut?slug=<slug>&kind=community|city
- *     → 200 { deleted, reframed, proposals, busy } | 400 | 401 | 403 | 404
+ *     → 200 { deleted, reframed, proposals, busy, stage } | 400 | 401 | 403 | 404
+ *       stage: 'idle' | 'rendering' | 'queued' | 'assembling' | 'failed' (phase623)
  *   POST /api/mobile/agent/film-recut   body { slug, kind? }
  *     → 200 { removed, rendering, rewritten } | 400 | 401 | 403 | 404
  *       | 409 { error: 'busy' | 'nothing_to_do' | 'too_few_shots' | 'no_film' } | 502

@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:10 UTC — phase623: the Re-cut bar says where the re-cut stands
+
+**Objective**: Owner, after tapping Re-cut on Nottingham Gate: 「recut 之后要显示enum状态」. The bar said "Re-cut on its way, a few minutes." from the tap until whenever he next opened the page.
+**Actions**:
+- `apps/web/lib/poi/film-recut.ts` — `RecutStage`: `rendering` (a `held` cut waits for clips), `queued` (`pending`), `assembling` (`processing`), `failed` (a failed cut newer than the one its film shows), `idle`. `stageOf` is pure (3 tests); `recutStage` replaces `recutOnItsWay`. GET `/api/mobile/agent/film-recut` returns `stage` beside `busy` (kept for the app before this OTA). POST with nothing new to apply and a failed cut sets that cut `pending` again — its clips are already rendered.
+- `apps/mobile` — `FilmRecutBar` shows "1 of 3 · Rendering shots" / "2 of 3 · Waiting to assemble" / "3 of 3 · Assembling video", asks again every 5 s while one of those, then "Done. Reopen this page for the new video." (only when it watched the re-cut end) or "Re-cut failed." with Try again. Words in `lib/community/film-recut.ts` (`stageLine`, 3 tests).
+**Decisions**: With several films the furthest cut speaks, so two Spotlights assembled in turn do not read 3 → 2 → 3. "Done" is the app's, not the server's: nothing stored says a ready cut came from this button. The page does not reload the film by itself — not asked.
+**Verification**: web tsc 0, `film-recut.test.ts` 12/12; mobile tsc 0, 6/6; biome clean. Read-only on production while his re-cut ran: `stage: 'assembling'`, both Spotlights' new cuts `processing` with the old sound. The bar is unseen on a device; no OTA sent.
+
 ## 2026-12-03 08:00 UTC — phase622: the Re-cut bar no longer sits on the name band
 
 **Objective**: Owner, with a screenshot of Nottingham Gate once phase621 gave the bar its button: 「这个recut部分上⬇️重合了」 — the bar's lower edge lay on the green name band.

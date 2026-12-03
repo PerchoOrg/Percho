@@ -216,10 +216,11 @@ interface FilmRow {
   bgm: Json | null;
   narration_voice?: string | null;
   agent_film_id?: string | null;
+  created_at: string;
 }
 
 const COMMUNITY_FILM =
-  'id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm, narration_voice, agent_film_id';
+  'id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm, narration_voice, agent_film_id, created_at';
 
 /**
  * The films a re-cut reaches: a city's film; or a community's own film and
@@ -231,7 +232,9 @@ async function filmsOnShow(sb: Db, scope: FilmScope): Promise<FilmRow[]> {
   if (scope.kind === 'city') {
     const { data } = await sb
       .from('city_tour_assemblies')
-      .select('id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm')
+      .select(
+        'id, run_id, cf_stream_uid, ordered_clips, narration, photos_dropped, bgm, created_at',
+      )
       .eq('city_id', scope.id)
       .eq('status', 'ready')
       .order('created_at', { ascending: false })
@@ -269,24 +272,81 @@ async function filmsOnShow(sb: Db, scope: FilmScope): Promise<FilmRow[]> {
   return [...(own ? [own] : []), ...(cuts ?? [])];
 }
 
-async function recutOnItsWay(sb: Db, scope: FilmScope): Promise<boolean> {
-  const waiting = ['held', 'pending', 'processing'];
+/**
+ * Where a re-cut stands (phase623; owner: 「recut 之后要显示enum状态」).
+ *
+ *   rendering   the cut is written and waits for its re-framed clips (`held`)
+ *   queued      clips ready, waiting for a worker to take it (`pending`)
+ *   assembling  a worker is putting the film together (`processing`)
+ *   failed      the last cut of a film on show failed and nothing replaced it
+ *   idle        none of these
+ */
+export type RecutStage = 'idle' | 'rendering' | 'queued' | 'assembling' | 'failed';
+
+/**
+ * The one stage shown for a place's waiting cuts. PURE.
+ *
+ * Held cuts are released together, so any `held` means rendering. After that
+ * the furthest cut speaks, so two films assembled one after the other do not
+ * read as going backwards.
+ */
+export function stageOf(waiting: readonly string[], failed: boolean): RecutStage {
+  if (waiting.includes('held')) return 'rendering';
+  if (waiting.includes('processing')) return 'assembling';
+  if (waiting.includes('pending')) return 'queued';
+  return failed ? 'failed' : 'idle';
+}
+
+/** The stage of this place's re-cut, and the failed cuts a retry would send again. */
+async function recutStage(
+  sb: Db,
+  scope: FilmScope,
+  films: readonly FilmRow[],
+): Promise<{ stage: RecutStage; failed: string[] }> {
+  const statuses = ['held', 'pending', 'processing', 'failed'];
   const { data } =
     scope.kind === 'city'
       ? await sb
           .from('city_tour_assemblies')
-          .select('id')
+          .select('id, status, created_at')
           .eq('city_id', scope.id)
-          .in('status', waiting)
-          .limit(1)
+          .in('status', statuses)
+          .order('created_at', { ascending: false })
+          .limit(50)
       : await sb
           .from('tour_assemblies')
-          .select('id')
+          .select('id, status, created_at, agent_film_id')
           .eq('community_id', scope.id)
-          .in('status', waiting)
-          .limit(1);
-  return (data ?? []).length > 0;
+          .in('status', statuses)
+          .order('created_at', { ascending: false })
+          .limit(50);
+  const rows: Array<{
+    id: string;
+    status: string;
+    created_at: string;
+    agent_film_id?: string | null;
+  }> = data ?? [];
+  // A failure counts only while it is newer than the cut its film is showing.
+  const failed = rows
+    .filter(
+      (r) =>
+        r.status === 'failed' &&
+        films.some(
+          (f) =>
+            (f.agent_film_id ?? null) === (r.agent_film_id ?? null) && r.created_at > f.created_at,
+        ),
+    )
+    .map((r) => r.id);
+  return {
+    stage: stageOf(
+      rows.filter((r) => r.status !== 'failed').map((r) => r.status),
+      failed.length > 0,
+    ),
+    failed,
+  };
 }
+
+const IN_PROGRESS: readonly RecutStage[] = ['rendering', 'queued', 'assembling'];
 
 export interface FilmChanges {
   /** Photos that have been deleted and are still in a film. */
@@ -297,6 +357,8 @@ export interface FilmChanges {
   proposals: number;
   /** A re-cut is already on its way (held, pending or processing). */
   busy: boolean;
+  /** Where that re-cut stands (phase623). */
+  stage: RecutStage;
 }
 
 async function photosOf(sb: Db, ids: string[]) {
@@ -352,13 +414,18 @@ export function cutChanges(
 /** What a re-cut of this place's films would change right now. */
 export async function pendingFilmChanges(sb: Db, scope: FilmScope): Promise<FilmChanges> {
   const films = await filmsOnShow(sb, scope);
-  if (films.length === 0) return { deleted: 0, reframed: 0, proposals: 0, busy: false };
-  const [rulings, busy] = await Promise.all([rulingsOn(sb, films), recutOnItsWay(sb, scope)]);
+  if (films.length === 0)
+    return { deleted: 0, reframed: 0, proposals: 0, busy: false, stage: 'idle' };
+  const [rulings, { stage }] = await Promise.all([
+    rulingsOn(sb, films),
+    recutStage(sb, scope, films),
+  ]);
   return {
     deleted: rulings.rejected.size,
     reframed: rulings.reframed.size,
     proposals: rulings.proposals,
-    busy,
+    busy: IN_PROGRESS.includes(stage),
+    stage,
   };
 }
 
@@ -374,9 +441,21 @@ export type RecutResult =
 export async function recutFilm(sb: Db, scope: FilmScope): Promise<RecutResult> {
   const films = await filmsOnShow(sb, scope);
   if (films.length === 0) return { ok: false, reason: 'no_film' };
-  if (await recutOnItsWay(sb, scope)) return { ok: false, reason: 'busy' };
+  const { stage, failed } = await recutStage(sb, scope, films);
+  if (IN_PROGRESS.includes(stage)) return { ok: false, reason: 'busy' };
   const { photos, rejected, reframed } = await rulingsOn(sb, films);
-  if (rejected.size === 0 && reframed.size === 0) return { ok: false, reason: 'nothing_to_do' };
+  if (rejected.size === 0 && reframed.size === 0) {
+    if (failed.length === 0) return { ok: false, reason: 'nothing_to_do' };
+    // Nothing new to apply, but the last re-cut failed in assembly: its clips
+    // are rendered, so the same cuts are handed to the worker again.
+    const again = { status: 'pending', error: null, updated_at: new Date().toISOString() };
+    const { error } =
+      scope.kind === 'city'
+        ? await sb.from('city_tour_assemblies').update(again).in('id', failed)
+        : await sb.from('tour_assemblies').update(again).in('id', failed);
+    if (error) throw new Error(`retry re-cut: ${error.message}`);
+    return { ok: true, removed: 0, rendering: 0, rewritten: 0, assemblyIds: failed };
+  }
 
   const cuts = films
     .filter((film) => cutChanges(clipsOf(film), rejected, reframed))

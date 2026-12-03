@@ -7,14 +7,15 @@
  * framing, redraws one, deletes a duplicate — and none of it reaches the film
  * until he taps this. The bar says what is waiting (shots to remove, shots to
  * re-frame), how many of the model's proposals he has not ruled on (a re-cut
- * leaves those alone, phase612) and, once tapped, that the re-cut is on its
- * way; the film itself changes a few minutes later. On a community's page and
- * a city's.
+ * leaves those alone, phase612) and, once tapped, where the re-cut stands
+ * (phase623): rendering shots, waiting to assemble, assembling, then done or
+ * failed — asked of the server every few seconds while it is on its way. A
+ * failed one can be sent again. On a community's page and a city's.
  *
  * Drawn only for the account the server says reviews photos
  * (`AgentCard.canReviewPhotos`); it asks the server nothing for anyone else.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
 	type FilmChanges,
@@ -22,7 +23,12 @@ import {
 	getFilmChanges,
 	recutFilm,
 } from "../../lib/agent/api";
-import { changesLine } from "../../lib/community/film-recut";
+import {
+	type BarStage,
+	changesLine,
+	inProgress,
+	stageLine,
+} from "../../lib/community/film-recut";
 import { useAgentStore } from "../../state/agent";
 import { explore, fonts } from "../../theme/tokens";
 
@@ -41,10 +47,20 @@ export function FilmRecutBar({
 	const [changes, setChanges] = useState<FilmChanges | null>(null);
 	const [sending, setSending] = useState(false);
 	const [failed, setFailed] = useState<string | null>(null);
+	// A re-cut was seen on its way, so its ending is worth saying.
+	const wasBusy = useRef(false);
+	const [done, setDone] = useState(false);
 
 	const load = useCallback(async () => {
 		const res = await getFilmChanges(kind, slug);
-		if (res.ok) setChanges(res.data);
+		if (!res.ok) return;
+		const stage = stageOf(res.data);
+		if (inProgress(stage)) wasBusy.current = true;
+		else if (wasBusy.current) {
+			wasBusy.current = false;
+			setDone(stage === "idle");
+		}
+		setChanges(res.data);
 	}, [kind, slug]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: refreshKey is the reason to ask again
@@ -52,8 +68,19 @@ export function FilmRecutBar({
 		if (reviews) load();
 	}, [reviews, load, refreshKey]);
 
+	// While a re-cut is on its way, ask where it stands every few seconds.
+	useEffect(() => {
+		if (!changes || !inProgress(stageOf(changes))) return;
+		const timer = setTimeout(load, POLL_MS);
+		return () => clearTimeout(timer);
+	}, [changes, load]);
+
 	if (!reviews || !changes) return null;
 	const waiting = changes.deleted + changes.reframed > 0;
+	const server = stageOf(changes);
+	const stage: BarStage =
+		server === "idle" && done && !waiting ? "done" : server;
+	const busy = inProgress(stage);
 
 	const recut = async () => {
 		setSending(true);
@@ -68,26 +95,30 @@ export function FilmRecutBar({
 			);
 			return;
 		}
+		wasBusy.current = true;
+		setDone(false);
 		setChanges({
 			deleted: 0,
 			reframed: 0,
 			proposals: changes.proposals ?? 0,
 			busy: true,
+			stage: res.data.rendering > 0 ? "rendering" : "queued",
 		});
 	};
 
 	return (
 		<View style={styles.bar}>
 			<View style={styles.text}>
-				<Text style={styles.title}>Photo review</Text>
+				<Text style={styles.title}>
+					{busy || stage === "done" || stage === "failed"
+						? "Re-cut"
+						: "Photo review"}
+				</Text>
 				<Text style={styles.line}>
-					{failed ??
-						(changes.busy
-							? "Re-cut on its way, a few minutes."
-							: changesLine(changes))}
+					{failed ?? stageLine(stage) ?? changesLine(changes)}
 				</Text>
 			</View>
-			{waiting && !changes.busy && (
+			{!busy && (waiting || stage === "failed") && (
 				<Pressable
 					onPress={recut}
 					disabled={sending}
@@ -95,12 +126,19 @@ export function FilmRecutBar({
 					accessibilityRole="button"
 					style={[styles.button, sending && styles.off]}
 				>
-					<Text style={styles.buttonText}>Re-cut video</Text>
+					<Text style={styles.buttonText}>
+						{stage === "failed" && !waiting ? "Try again" : "Re-cut video"}
+					</Text>
 				</Pressable>
 			)}
 		</View>
 	);
 }
+
+const POLL_MS = 5000;
+
+/** The server's stage; one that predates phase623 says only busy or not. */
+const stageOf = (c: FilmChanges) => c.stage ?? (c.busy ? "queued" : "idle");
 
 const styles = StyleSheet.create({
 	bar: {

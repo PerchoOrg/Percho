@@ -22,3 +22,36 @@ export function changesLine(c: {
 		? `${waiting} · ${c.proposals} not reviewed`
 		: waiting;
 }
+
+/** A re-cut's stage as the bar shows it: the server's, plus "done". */
+export type BarStage =
+	| "idle"
+	| "rendering"
+	| "queued"
+	| "assembling"
+	| "done"
+	| "failed";
+
+export const inProgress = (s: BarStage): boolean =>
+	s === "rendering" || s === "queued" || s === "assembling";
+
+/**
+ * The bar's line for a re-cut that has been asked for (phase623; owner:
+ * 「recut 之后要显示enum状态」). Null when there is no re-cut to speak of.
+ */
+export function stageLine(stage: BarStage): string | null {
+	switch (stage) {
+		case "rendering":
+			return "1 of 3 · Rendering shots";
+		case "queued":
+			return "2 of 3 · Waiting to assemble";
+		case "assembling":
+			return "3 of 3 · Assembling video";
+		case "done":
+			return "Done. Reopen this page for the new video.";
+		case "failed":
+			return "Re-cut failed.";
+		default:
+			return null;
+	}
+}
