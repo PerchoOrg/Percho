@@ -109,7 +109,7 @@ export default async function MusicPage() {
       }));
 
   const tiles: [string, string, string][] = [
-    ['Tracks', String(counts.total), `${counts.approved} films may use`],
+    ['Tracks', String(counts.total), `${counts.approved} approved for films`],
     ['To review', String(counts.review), 'unheard — films cannot use them yet'],
     ['Never used', String(counts.neverUsed), 'approved, in no film'],
     [
