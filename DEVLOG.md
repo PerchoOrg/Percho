@@ -22,6 +22,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:11 UTC — phase586: usage tracking — what people do in the app, read back at /admin/usage
+
+**Objective**: Owner: 「这两天开始小范围推广 需要track用户的行为 形成feedback loop 给我propose埋点策略」, then to the proposal: 「方向可以 现在开始做」. Before this the app recorded two things — the feed's swipes and the listing page's explore stream — and the site nothing; who came, through which link, whether a film was watched and whether anyone returned could not be answered.
+**Actions**:
+- `apps/mobile/lib/usage/` (new): `events.ts` — ten usage event types (`app_open`, `app_background`, `screen_view`, `link_open`, `film_watch`, `save`, `share`/`share_sent`, `search`, `tutorial_end`, `auth`) and the pure film-time reducer `addTick`; `track.ts` — `trackUsage`, which holds an event until the queue has rehydrated; `lifecycle.ts` — open / put-away events, and a drain on put-away; `use-film-watch.ts` — a listen-only hook on a player's `timeUpdate`.
+- Wired in: `app/_layout.tsx` (lifecycle, a `screen_view` per pathname), `components/CardVideo.tsx` (`watchId` prop, set by `CommunityFace` / `ListingFace` / `AreaFace` to the card id), `components/community/TourHero.tsx` (`watchId` = `community/<slug>` or `city/<slug>`), `state/saved.ts`, `lib/share/share-sheet.ts`, `hooks/use-search.ts`, `components/feed/FeedTutorial.tsx`, `app/auth.tsx`, `app/+native-intent.tsx`. `state/event-queue.ts`'s union takes the new stream. No server change: `/api/mobile/events` stores unknown types as they come.
+- `supabase/migrations/20261203010000_link_clicks_and_mobile_installs.sql`: `link_clicks` (source, time — RLS on, no policies) and the `security_invoker` view `mobile_installs` (first / last event per install). `database.types.ts` edited by hand to match (`db:types` reads a local database this host does not run).
+- `apps/web/app/app/route.ts`: `percho.co/app?s=<source>` counts the visit, then redirects as before. Link previews and requests with no user agent are not counted; a source that is not a slug counts as none.
+- `apps/web/lib/usage/summary.ts` + `app/admin/usage/page.tsx` + a Usage tab: day by day (active, new, back next day / within a week, opens, median minutes, film watches, saves, shares), visits by source, what new installs did, films by share watched, searches with the empty ones first, and every install as a row that opens its own timeline in words.
+**Decisions**:
+- Own table, no analytics SDK: the queue, the route and the privacy wording were already there (`/privacy` names "how long you watch, what you save, skip or search for" under a random install id; the App Privacy table in `docs/ios-release.md` has Product Interaction and Device ID). A third-party SDK is a native module — a new build and a new label — for a few dozen users.
+- `film_watch` counts FILM time, from the gaps between `timeUpdate` ticks, not wall time: a stall, a pause, the app put away or a scrub adds nothing. One event per stretch on top, dropped under 1 s.
+- Days are Eastern days: a UTC day splits every Atlanta evening in two.
+- A per-install timeline, because with tens of installs a median says little and one person's path says a lot.
+- `app_background` drains the queue. A visit under 20 events never reached the threshold, so a one-time visitor's events stayed on the phone for good.
+- No App Store campaign parameters on the redirect: they need the account's provider id (`pt`), which I do not have. `link_clicks` counts taps on the link, not installs.
+**Issues**: `lib/docs/devlog-order.test.ts` fails on main before this branch (phase578.1's entry sits under phase579's); left as found. `pnpm lint` in `apps/mobile` fails on `CommunityFace`'s import order, also as on main.
+**Resolution**: mobile `pnpm typecheck` clean, vitest 1177 pass, `expo export --platform ios` builds; web typecheck clean, `next build` clean, the 14 new tests pass. The app side is NOT seen on a device and NOT on any phone: it needs an OTA (his word) and, for a new install's first session, a store build — an OTA lands on the second cold start, so the first open of a fresh install runs the build's own bundle.
+**Risks**: `CardVideo` gains one more `timeUpdate` listener per top card — it only reads, but that file's behaviour was learned on a device. `/app` now writes a row per visit with no rate limit; rows are two columns.
+**Next steps**: his word on an OTA; whether these events go into 1.1.3 (27) before it is submitted; the list of agents / channels to mint `?s=` links for; step 2 — page views on the site's own pages (`/c`, `/city`, `/watch`, `/agents`) and the agent sign-up → upload → publish steps.
 ## 2026-12-03 00:35 UTC — phase585: demo — icons for the card's Explore, Homes and Communities buttons
 
 **Objective**: Owner: 「这个explore home communities 的icon有没有别的选择 给我几个设计方案」.

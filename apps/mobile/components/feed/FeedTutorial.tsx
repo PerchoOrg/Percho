@@ -24,6 +24,7 @@ import {
 	View,
 } from "react-native";
 import { type TutorialTarget, tutorialSteps } from "../../lib/feed/tutorial";
+import { trackUsage } from "../../lib/usage/track";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { CORNER_DISC, CORNER_GAP, CORNER_INSET } from "../cards/CardCorner";
@@ -116,6 +117,15 @@ export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
 	const step = steps[Math.min(index, steps.length - 1)];
 	if (!step) return null;
 	const last = index >= steps.length - 1;
+	const end = (skipped: boolean) => {
+		trackUsage({
+			type: "tutorial_end",
+			step: index,
+			steps: steps.length,
+			skipped,
+		});
+		onDone();
+	};
 	const hole = windowFor(step.target, card);
 	// The caption goes on whichever side of the window has the room.
 	const captionBelow =
@@ -187,7 +197,7 @@ export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
 			)}
 
 			<Pressable
-				onPress={onDone}
+				onPress={() => end(true)}
 				hitSlop={14}
 				accessibilityRole="button"
 				accessibilityLabel="Skip the tutorial"
@@ -223,7 +233,7 @@ export function FeedTutorial({ card, deckLabel, onDone }: FeedTutorialProps) {
 						))}
 					</View>
 					<Pressable
-						onPress={() => (last ? onDone() : setIndex(index + 1))}
+						onPress={() => (last ? end(false) : setIndex(index + 1))}
 						accessibilityRole="button"
 						style={({ pressed }) => [styles.next, pressed && styles.pressed]}
 					>

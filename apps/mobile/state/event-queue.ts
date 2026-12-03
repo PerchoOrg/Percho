@@ -29,9 +29,10 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { ScopeEvent } from "../lib/feed/events";
 import type { ExploreEvent } from "../lib/listing/explore-events";
+import type { UsageEvent } from "../lib/usage/events";
 
 /** Anything the device queues. Discriminated by `type` at the transport. */
-export type QueuedEvent = ScopeEvent | ExploreEvent;
+export type QueuedEvent = ScopeEvent | ExploreEvent | UsageEvent;
 
 export const QUEUE_CAP = 500;
 

@@ -294,6 +294,7 @@ export default function CityScreen() {
 				    buttons, sound toggle, and its chip strip — one chip per
 				    chapter of the film. */}
 				<TourHero
+					watchId={`city/${slug}`}
 					width={width}
 					height={heroH}
 					{...(data.videoUrl ? { videoUrl: data.videoUrl } : {})}

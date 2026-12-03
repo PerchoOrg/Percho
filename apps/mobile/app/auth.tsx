@@ -50,6 +50,7 @@ import {
 	normalizeEmail,
 	validateCredentials,
 } from "../lib/auth-form";
+import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "../state/auth";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
@@ -107,6 +108,7 @@ export default function AuthScreen() {
 		setError(null);
 		setBusy(true);
 		const res = await signInWithApple();
+		trackUsage({ type: "auth", method: "apple", mode, ok: res.ok });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -115,6 +117,7 @@ export default function AuthScreen() {
 		setError(null);
 		setBusy(true);
 		const res = await signInWithGoogle();
+		trackUsage({ type: "auth", method: "google", mode, ok: res.ok });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -136,6 +139,7 @@ export default function AuthScreen() {
 			mode === "signUp"
 				? await signUpWithPassword(addr, password)
 				: await signInWithPassword(addr, password);
+		trackUsage({ type: "auth", method: "password", mode, ok: res.ok });
 		setBusy(false);
 		// Success dismisses via the session effect; only failure lands here.
 		if (!res.ok) setError(res.error ?? "That didn’t work.");

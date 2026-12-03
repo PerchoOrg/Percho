@@ -62,6 +62,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { letGo, takeOver } from "../../lib/media/one-player";
+import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
 import { explore, fonts, redline } from "../../theme/tokens";
@@ -79,6 +80,8 @@ export interface TourHeroProps {
 	height: number;
 	/** The community's film; the cover photo stands in when there is none. */
 	videoUrl?: string;
+	/** Names the film in its `film_watch` event (phase586): `community/<slug>`. */
+	watchId?: string;
 	/** Absent for a community with no cover photo — `initial` stands in. */
 	heroUrl?: string;
 	/** First letter of the community's name, the hero of last resort — the
@@ -149,6 +152,7 @@ function segmentAt(ratio: number, segments: readonly TourSegment[]): number {
 
 function TourVideo({
 	url,
+	watchId,
 	width,
 	height,
 	segments,
@@ -157,6 +161,7 @@ function TourVideo({
 	suspended,
 }: {
 	url: string;
+	watchId?: string;
 	width: number;
 	height: number;
 	segments: readonly TourSegment[];
@@ -175,6 +180,7 @@ function TourVideo({
 		p.play();
 	});
 	const hold = useRef<{ index: number; until: number } | null>(null);
+	useFilmWatch(player, watchId, "page", true);
 
 	useEffect(() => {
 		player.muted = !soundOn;
@@ -243,6 +249,7 @@ export function TourHero(props: TourHeroProps) {
 		width,
 		height,
 		videoUrl,
+		watchId,
 		heroUrl,
 		initial,
 		segments,
@@ -339,6 +346,7 @@ export function TourHero(props: TourHeroProps) {
 			{videoUrl ? (
 				<TourVideo
 					url={videoUrl}
+					{...(watchId ? { watchId } : {})}
 					width={width}
 					height={height}
 					segments={segments}

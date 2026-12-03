@@ -1,0 +1,50 @@
+/**
+ * Counts the film time that ran while a film was in front of the buyer and
+ * reports it as one `film_watch` when it leaves (phase586). Listens only —
+ * it never touches playback.
+ */
+import { useEffect } from "react";
+import { EMPTY_TALLY, type FilmWatchEvent, addTick } from "./events";
+import { trackUsage } from "./track";
+
+/** Under this much film time nothing is reported: a card swiped straight past. */
+const MIN_PLAYED_S = 1;
+
+interface WatchedPlayer {
+	duration: number;
+	addListener(
+		event: "timeUpdate",
+		listener: (payload: { currentTime: number }) => void,
+	): { remove(): void };
+}
+
+export function useFilmWatch(
+	player: WatchedPlayer,
+	/** Absent or `active` false: nothing is counted. */
+	filmId: string | undefined,
+	surface: FilmWatchEvent["surface"],
+	active: boolean,
+): void {
+	useEffect(() => {
+		if (!filmId || !active) return;
+		let tally = EMPTY_TALLY;
+		// Read on each tick: by the cleanup the player may have been released.
+		let duration = 0;
+		const sub = player.addListener("timeUpdate", ({ currentTime }) => {
+			duration = player.duration || duration;
+			tally = addTick(tally, currentTime, duration);
+		});
+		return () => {
+			sub.remove();
+			if (tally.playedS < MIN_PLAYED_S) return;
+			trackUsage({
+				type: "film_watch",
+				filmId,
+				surface,
+				playedMs: Math.round(tally.playedS * 1000),
+				durationMs: Math.round(duration * 1000),
+				loops: tally.loops,
+			});
+		};
+	}, [player, filmId, surface, active]);
+}

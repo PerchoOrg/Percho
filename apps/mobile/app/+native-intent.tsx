@@ -6,9 +6,14 @@
  * callbacks — passes through untouched.
  */
 import { appPathForSharedPath } from "../lib/share/share-link";
+import { trackUsage } from "../lib/usage/track";
 
 export function redirectSystemPath({
 	path,
+	initial,
 }: { path: string; initial: boolean }): string {
-	return appPathForSharedPath(path) ?? path;
+	const appPath = appPathForSharedPath(path);
+	// Only the site's links: the app's own scheme carries sign-in callbacks.
+	if (appPath) trackUsage({ type: "link_open", path, initial });
+	return appPath ?? path;
 }

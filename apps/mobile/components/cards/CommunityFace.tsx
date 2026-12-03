@@ -778,6 +778,7 @@ export function CommunityFace({
 			{/* Media — fills the ENTIRE card (owner 2026-08-16: full-image style) */}
 			{card.videoUrl ? (
 				<CardVideo
+					watchId={card.id}
 					url={card.videoUrl}
 					poster={card.heroUrl}
 					isTop={isTop}

@@ -1,10 +1,37 @@
 import { APP_STORE_URL } from '@/lib/share/app-links';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
+import { linkSourceSchema } from '@/lib/zod/link-source';
+
+/**
+ * A chat app fetching the link to draw its preview card, or a crawler — not a
+ * person tapping it. iMessage's fetch names itself `facebookexternalhit` and
+ * `Twitterbot`. No user agent at all is counted with them.
+ */
+const NOT_A_PERSON =
+  /^$|bot|crawler|spider|preview|facebookexternalhit|whatsapp|slack|telegram|discord/i;
 
 /**
  * `percho.co/app` — the address said aloud or printed when the App Store
  * search fails someone (phase541: it finds Percho under "percho" only, not
  * "perch" or "purcho"). Temporary, so it can point elsewhere later.
+ *
+ * Each visit is counted with the `?s=<source>` it came with (phase586), so a
+ * link handed to one agent or posted in one place can be told from the rest.
+ * A source that is not a plain slug is counted as none, not refused: the
+ * visitor still wanted the app.
  */
-export function GET() {
+export async function GET(req: Request) {
+  if (!NOT_A_PERSON.test(req.headers.get('user-agent') ?? '')) {
+    const source = linkSourceSchema.safeParse(new URL(req.url).searchParams.get('s'));
+    try {
+      const { error } = await createUncachedServiceClient()
+        .from('link_clicks')
+        .insert({ source: source.success ? source.data : null });
+      if (error) console.warn('[app-link] click write failed', error.message);
+    } catch (err) {
+      // Counting is extra: nothing here may cost the visitor the redirect.
+      console.warn('[app-link] click write failed', err instanceof Error ? err.message : err);
+    }
+  }
   return Response.redirect(APP_STORE_URL, 307);
 }

@@ -35,6 +35,7 @@ import { router } from "expo-router";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { supabase } from "../lib/supabase";
+import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "./auth";
 
 /** What a saved id points at — which detail surface can resolve it. */
@@ -132,6 +133,7 @@ export const useSavedStore = create<SavedState>()(
 					? before.filter((x) => x.id !== id)
 					: [{ id, kind }, ...before];
 				set({ items });
+				trackUsage({ type: "save", id, kind, on: !has });
 
 				if (uid && kind !== "area") {
 					const op = has

@@ -17,7 +17,16 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { Activity, Building2, Film, Landmark, ListVideo, MessageSquare, Music } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  Building2,
+  Film,
+  Landmark,
+  ListVideo,
+  MessageSquare,
+  Music,
+} from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { type AdminHubTab, AdminHubTabs } from './_components/AdminHubTabs';
 
@@ -59,6 +68,7 @@ const TABS: AdminHubTab[] = [
     href: '/admin/pipeline/worker-health',
     icon: <Activity size={22} />,
   },
+  { id: 'usage', label: 'Usage', href: '/admin/usage', icon: <BarChart3 size={22} /> },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
