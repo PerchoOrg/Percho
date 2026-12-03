@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:53 UTC — phase597.1: the twenty-seventh production OTA — the film place on the map, to both runtimes
+
+**Objective**: Owner: 「ota」, sent to the share-cut session after phase599. phase598–599 changed nothing in the app; what main held unreleased was another session's phase597, whose entry waits on exactly this word.
+**Actions**: detached main `f94659d2`; mobile `tsc` 0. `eas-cli update:list --branch production` first: both runtimes last took `4a5fbb5c`, and `git diff 4a5fbb5c origin/main -- apps/mobile packages` is phase597's `app/(tabs)/search.tsx` only. Published twice, same message:
+- 1.1.3 (27): `app.json` as committed, fingerprint read `d4a72525…` — group `ec3ea9ec-b343-4801-a59d-239ec1c46b0e`, iOS update `01a2399a-b0a7-7fe4-88e4-83f29f0a8685`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after), fingerprint read `e762540b…` — group `0ff77f92-138e-40c5-a03f-ae50ea037a65`, iOS update `01a2399a-f079-7998-b36a-fcb72efd1350`.
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+
+
 ## 2026-12-03 01:46 UTC — phase599: the share cut is one per film — a QR code on the closing card, no agent
 
 **Objective**: Owner, while phase598 was being tested: 「最后一页可以给二维码 不用加agent名字」.
