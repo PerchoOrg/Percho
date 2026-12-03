@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 01:00 UTC — phase592.1: the twenty-fifth production OTA — Share video; the switch is on for the owner and Vivian
+
+**Objective**: Owner: 「Ota」, after phase592.
+**Actions**:
+- After the merge (not in phase592's entry): `echo | pnpm db:push` from the reference worktree — "Applying migration 20261203020000_agents_video_share_enabled.sql..."; `video_share_enabled` set true by hand on Vivian's agent row (`vivzh123`); the owner's came with the migration (super admin). Production `POST /api/mobile/agent/share-video` answers 401 without a token.
+- OTA: detached main `708311e8`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; mobile `tsc` 0; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `23d73a56-c58f-4cdd-8222-f43c33559ecc`, iOS update `01a2396a-ebb4-764d-8f9e-dc331288d642`.
+**Carries** (`git diff 0ac879d1 708311e8 -- apps/mobile packages`): phase592's seven app files only. Another session's OTA `0342d5f1…` (phase581–587) had gone out shortly before, so nothing else on main was waiting.
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me — the choice sheet, the progress notice and the share sheet taking a file are all untested on a phone. Undo: `eas update:rollback --channel production`.
+**Next steps**: Vivian posts one film to Instagram and one to Rednote; the 1.1.3 (27) runtime has no update of its own.
+
+
 ## 2026-12-03 00:59 UTC — phase593: the shared-film page — counted button, Android, the vision line, an end card
 
 **Objective**: Owner, to phase591's four suggestions: 「做1234 对于3 写我们的一句话vision feel the neighborhood first…」.
