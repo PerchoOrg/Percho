@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 03:10 UTC — phase603: the subject box — every clip that would change, laid out for the owner to rule on
+
+**Objective**: Owner: 「给我所有需要重新拼接的片子以及那一张需要改 我来审核决定」.
+**Actions**: `apps/web/public/demos/subject-box-review/index.html` (Chinese, noindex, one static file; photos from the public bucket's render endpoint). For each of the 52 live community films, the clips whose framing changes under phase602 — 338 of 1,349: 195 whose subject the centred frame was cutting and is now held, 50 pans across a sign or name, 93 where a too-wide subject is not panned but the frame moves onto its middle (listed when it moves more than 12% of the frame). Each card draws on the photo the frame the film shows now (red, dashed), the new one (green; a pan's end dashed) and the model's box (white). Everything is "change" until he taps a card or a film's button; "复制结果" writes his exceptions as text to send back. Choices are kept in the browser only.
+**Decisions**: Drawn from stored boxes and the same arithmetic as `keep_plan`'s framing, not rendered: 338 clips rendered twice would be an hour of worker time for a review he may cut down. The frames are where the window sits, not the eased travel within a clip. Clips not listed: no single subject, already in frame, or playing as Seedance.
+**Resolution**: On main; nothing re-cut.
+**Next steps**: his list; then re-cut those films — after the re-cut keeps a film's sound track, if he says so.
+
 ## 2026-12-03 03:06 UTC — phase604: a share cut too big for storage went out as the bare film
 
 **Objective**: Owner: 「为什么vivian share video 看不到左上角的logo还有最后一页的percho app 下载 但是我分享的视频里有这些」.
