@@ -54,23 +54,40 @@ const MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
  * What "the subject" means, in the words both callers send: the tagger inside
  * its own prompt, the catch-up call on its own.
  */
-export const SUBJECT_RULES = `The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time.
+export const SUBJECT_RULES = `The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time, so the frame has to be put on the right part of it.
 
-Find what the photo is ABOUT: the one thing a viewer must see to know what they are looking at. A sign with ALL of its lettering, a gate or entrance, a clubhouse or building front, a pool, a playground, a fountain.
+Box the part of the photo that SHOWS the place it is named for — the thing a viewer must see to recognise it:
+- a building: its main front, with its entrance and its name if the name is on it;
+- a pool, playground, court, pavilion, field or park feature: that feature itself;
+- an entrance or monument sign of the place: the whole sign with all its lettering.
 
-Box it, tight but complete: never cut through lettering, a doorway or the structure itself.
-
-If that thing is wider than half the photo, box only the part that identifies it: the name on the building together with its entrance, the lettering on the sign. A long plain wall, a parking lot or a hedge beside it is not part of the subject.
-
-If the photo is a general view with no single subject (a street, a trail, a landscape, a lake, an aerial view, a row of houses, a lawn, a room), the box is null. Do not invent a subject.
+Rules:
+- The subject is the place itself, never a small notice, rules board, banner, parked car, lamp post or other incidental object, even if it has writing on it.
+- Lettering is the subject only when it is the NAME of the place, large enough to read.
+- Tight but complete: do not cut through the structure, its doorway or its name.
+- If the photo is a general view with no single subject (a street, a trail, a lake, a lawn, a landscape, an aerial view, a row of houses, a room), the box is null. Do not invent a subject.
 
 The box is [ymin, xmin, ymax, xmax], integers 0-1000.
 
-Say also what kind of thing the box holds:
-"text"  — words are what identify it: a sign, or the name lettered on a building, a gate or an entrance wall, boxed around those words.
-"place" — anything else: a building, a pool, a playground, a fountain, a clubhouse.`;
+Say also what the box holds: "text" if it is a sign or the place's name in lettering and little else; "place" otherwise.`;
 
-const PROMPT = `${SUBJECT_RULES}
+/**
+ * The stronger model for boxes (phase607). The owner, on the first library
+ * run: 「新主体也不对」 — flash-lite, told to look for lettering and not told
+ * what the photo was of, boxed rules boards and corner shop signs. On 27 such
+ * photos, naming the place got flash-lite to about 16 right and this model to
+ * about 25. It is ~$0.004 a photo against ~$0.0003, and a call of its own, so
+ * it is used where it is asked for (`findSubjectBoxes(…, { model })`) and is
+ * not yet the default: he asked for a small test first.
+ */
+export const SUBJECT_MODEL_STRONG = 'gemini-3.1-pro-preview';
+
+/** The catch-up call's prompt: the film's name for the place, then the rules. */
+const promptFor = (
+  placeName: string,
+) => `This photograph appears in a neighbourhood video as: "${placeName || 'a place near the community'}".
+
+${SUBJECT_RULES}
 
 JSON only, no prose:
 {"subject": "<2-5 words>", "box_2d": [ymin, xmin, ymax, xmax], "kind": "text" | "place"}
@@ -216,21 +233,27 @@ async function askModel(
   bytes: Buffer,
   mimeType: string,
   key: string,
+  placeName: string,
+  model: string,
 ): Promise<{ box: SubjectBox | null; kind: SubjectKind | null }> {
   const call = () =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify({
         contents: [
           {
             role: 'user',
-            parts: [{ inlineData: { mimeType, data: bytes.toString('base64') } }, { text: PROMPT }],
+            parts: [
+              { inlineData: { mimeType, data: bytes.toString('base64') } },
+              { text: promptFor(placeName) },
+            ],
           },
         ],
-        generationConfig: { maxOutputTokens: 200, temperature: 0 },
+        // The strong model thinks before it answers and the thinking counts.
+        generationConfig: { maxOutputTokens: model === MODEL ? 200 : 2_000, temperature: 0 },
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(90_000),
     });
   let res = await call();
   for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < 3; attempt += 1) {
@@ -265,18 +288,29 @@ export interface SubjectBoxRun {
  * Never throws: a film is not held up for a box. A failed photo is left
  * unstamped and is asked again on the next run.
  */
-export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<SubjectBoxRun> {
+export async function findSubjectBoxes(
+  sb: Db,
+  photoIds: string[],
+  opts: {
+    /** Defaults to the tagger's model. */
+    model?: string;
+    /** Ask again about photos a model already answered. Never a person's box. */
+    redo?: boolean;
+  } = {},
+): Promise<SubjectBoxRun> {
   const run: SubjectBoxRun = { found: 0, none: 0, skipped: 0, failed: 0 };
   const key = process.env.GEMINI_API_KEY;
   const ids = [...new Set(photoIds)];
   if (!key || ids.length === 0) return { ...run, skipped: ids.length };
 
-  const rows: Array<PhotoForBox & { id: string; storage_path: string }> = [];
+  const rows: Array<
+    PhotoForBox & { id: string; storage_path: string; poi: { display_name: string | null } | null }
+  > = [];
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await sb
       .from('poi_photos')
       .select(
-        'id, storage_path, footage, subject_box, subject_box_kind, subject_box_at, subject_box_source',
+        'id, storage_path, footage, subject_box, subject_box_kind, subject_box_at, subject_box_source, poi:pois(display_name)',
       )
       .in('id', ids.slice(i, i + 100));
     if (error) {
@@ -285,10 +319,14 @@ export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<Subj
     }
     rows.push(...(data ?? []));
   }
-  const ask = rows.filter(mayAskModel);
+  const ask = rows.filter((p) =>
+    opts.redo ? p.subject_box_source !== 'manual' && !p.footage : mayAskModel(p),
+  );
   run.skipped = ids.length - ask.length;
 
-  await mapLimit(ask, 6, async (p) => {
+  // The strong model's per-minute allowance is small: 81 calls six at a time
+  // ran into 429s that outlasted the retries (phase607).
+  await mapLimit(ask, opts.model && opts.model !== MODEL ? 2 : 6, async (p) => {
     try {
       const { data: blob, error } = await sb.storage
         .from(POI_PHOTO_BUCKET)
@@ -298,6 +336,8 @@ export async function findSubjectBoxes(sb: Db, photoIds: string[]): Promise<Subj
         Buffer.from(await blob.arrayBuffer()),
         blob.type || 'image/jpeg',
         key,
+        p.poi?.display_name ?? '',
+        opts.model ?? MODEL,
       );
       // The filter guards the write: a box somebody drew while the model was
       // looking stays.

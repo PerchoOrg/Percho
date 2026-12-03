@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 04:20 UTC — phase607: the subject box — the place is named and a stronger model asked, on three films
+
+**Objective**: Owner, after scanning the review page (phase603): 「大致看了很多是需要平移的 新主体也不对」; then, offered the stronger model: 「换强模型小范围测一下」.
+**Cause of the wrong subjects**: flash-lite was told to look for lettering and was not told what the photo was of. It boxed a rules board on a clubhouse lawn, a notice on a court fence, a shop's sign in a mall — and since phase602 called those "text", the frame was pulled onto them.
+**Actions**:
+- `lib/poi/subject-box.ts` — `SUBJECT_RULES` rewritten around the place: box what SHOWS the place the photo is named for; lettering is the subject only when it is that place's name; never a notice, banner or parked car. The catch-up call opens with the film's name for the place (`pois.display_name`); the tag call already gives it. `findSubjectBoxes(…, { model, redo })`; `SUBJECT_MODEL_STRONG = gemini-3.1-pro-preview`, two at a time (six at a time hit 429s that outlasted the retries; the limit is per minute, a call a moment later went through). The default model is unchanged.
+- Probe first, on 27 photos whose boxes were wrong: by eye, flash-lite with the place named got about 16 right, the strong model about 25.
+- Then the strong model over Great Sky, Hillbrooke and Millcroft: 85 clips, 85 calls (+4 retried), about $0.40 by token count. Boxes written to those photos (none was hand-drawn). `apps/web/public/demos/subject-box-test/` shows every clip of the three films: new box, previous box, the frame's width.
+**Result**: of 85 clips, 63 have a subject and do not play as Seedance; 23 of those fit the frame, 40 are wider than it (34 by more than 15%), 16 have no single subject, 6 are Seedance. With the subject right, close to half the clips have one that a tall frame cannot show at once — which is his "很多是需要平移的". phase602's rule (a place is never panned) is still what the renderer does; whether wide places pan is his to rule on, per photo or as the default.
+**Resolution**: On main; no clip rendered, no film re-cut, no OTA. The other 49 films keep flash-lite's boxes.
+**Next steps**: his verdict on the three films' boxes; then the strong model as the default (and the box taken back out of the tag call, or kept there as the free fallback), the default for wide subjects, the OTA for the in-app proposal.
+
 ## 2026-12-03 03:41 UTC — phase605.2: the Community tab's 500 was the sort, not the count — an index on `communities.updated_at`
 
 **Objective**: on the last signed-in pass `/admin/pipeline/community-nearby` answered 500 again — `community index query failed: canceling statement due to statement timeout` — after phase603.1 had made its count an estimate.
