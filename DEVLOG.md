@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:50 UTC — phase653.2: fortieth production OTA — unfinished Spotlight uploads resume, both live runtimes; 1.1.4's review notes name the new permission
+
+**Objective**: Owner, to the three things left open after phase653.1 (submit for review, OTA of the resume half, a line in the review notes): 「都做」.
+**Actions**:
+- **OTA.** `eas-cli update:list` first — both runtimes last took phase646 (the thirty-ninth, from `d09007ee`). Published from main `ccab0c37` in ws6 with `apps/mobile/modules/` removed and `savePhotosPermission` back to `false` (phase653's recipe), another session's phase654 (`app/listing/[id].tsx`) put back to `d09007ee`, and the standing hold-backs: phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075`. Mobile tsc 0, vitest 1210 on that tree.
+  - 1.1.3 (27): fingerprint `d4a72525…` — group `32ab4e17-c5e1-4cf7-9bac-7f417a9dd648`.
+  - 1.1.2 (25): fingerprint `e762540b…` — group `61a6490e-72d4-4fc9-a420-9971f814284c`.
+  On these builds the native half is absent by design: shots are not saved to the library and camera video is not re-encoded; resume works.
+- **Review notes** (ASC `appStoreReviewDetails` `256ab0e9…`): "No new permission or SDK." → "New: add-to-Photos permission. No new SDK."; the Permissions paragraph gains "add to Photos (camera shots saved there)". 3,998 of 4,000 characters.
+- **Submit for review: NOT done.** The call that creates the review submission was refused twice by the auto-mode classifier. 1.1.4 (30) is attached and `PREPARE_FOR_SUBMISSION`; it needs the owner to press Add for Review in App Store Connect, or to allow the call.
+**Resolution**: OTA published, arrives on the second cold start; unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631 review copy, phase639 alert copy, phase644 review bar, phase654 FMLS number.
+
+---
+
 ## 2026-12-03 21:33 UTC — phase646.5: the upload button moves into Reviews; the "Upload yours" block is gone
 
 **Objective**: Owner, after the thirty-ninth OTA: 「不好 把这个移动合并到review section里 review可以上传」. Asked which: attach photos to a review (new table, review form, moderation) or a button in Reviews — he picked **a button in Reviews**.
