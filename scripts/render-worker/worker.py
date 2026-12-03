@@ -2455,6 +2455,28 @@ def recut_films_after(clip_id: str, photo_id: str) -> None:
                 continue
             if sb_get(table, {"select": "id", "status": "eq.pending", **film, "limit": "1"}):
                 continue  # a queued cut will pick this clip up
+            # An assembly skips a shot whose clip is not ready, so a film is
+            # not cut while another of its clips is still on its way. That
+            # clip is handed the flag and queues the cut when it lands.
+            wanted = [c.get("photo_id") for c in row.get("ordered_clips") or [] if c.get("photo_id")]
+            busy: list[dict[str, Any]] = []
+            for at in range(0, len(wanted), 50):
+                busy += sb_get(
+                    "photo_clips",
+                    {
+                        "select": "id",
+                        "photo_id": f"in.({','.join(wanted[at : at + 50])})",
+                        "status": "in.(pending,processing)",
+                        "engine": "in.(kenburns,depthflow,footage)",
+                    },
+                )
+            if busy:
+                for at in range(0, len(busy), 50):
+                    ids = ",".join(b["id"] for b in busy[at : at + 50])
+                    sb_patch("photo_clips", {"id": f"in.({ids})"}, {"recut_on_ready": True})
+                print(f"[clip {clip_id}] {table} {row['id']}: {len(busy)} clip(s) still rendering, "
+                      f"the last one queues the cut", flush=True)
+                continue
             body = {k: row[k] for k in (fk, "run_id", "ordered_clips", "photos_dropped", "narration", "bgm")}
             if table == "tour_assemblies":
                 body["agent_film_id"] = row.get("agent_film_id")

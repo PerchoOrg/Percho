@@ -303,6 +303,25 @@ export async function requeueClipsForBox(sb: Db, photoId: string): Promise<numbe
 }
 
 /**
+ * May this agent draw the box of this photo?
+ *
+ * An admin, on any photo. Anyone else only on a photo they uploaded — the
+ * maker of a Spotlight on their own material. Not on Percho's photos even
+ * when their film shows one: a photo's clip is shared by every film that uses
+ * it, so the box would re-cut films that are not theirs.
+ */
+export async function mayEditBox(sb: Db, agent: { id: string }, photoId: string): Promise<boolean> {
+  const [{ data: who }, { data: photo }] = await Promise.all([
+    sb.from('agents').select('is_admin').eq('id', agent.id).maybeSingle(),
+    sb.from('poi_photos').select('attribution, footage').eq('id', photoId).maybeSingle(),
+  ]);
+  // A row that stands for an agent's video has no still to draw on.
+  if (!photo || photo.footage) return false;
+  if (who?.is_admin) return true;
+  return (photo.attribution as { agent_id?: unknown } | null)?.agent_id === agent.id;
+}
+
+/**
  * A person's box for a photo — or `null` to say it has no single subject, so
  * the clip goes back to its ordinary framing. Requeues the photo's clips.
  *
