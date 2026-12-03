@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:50 UTC — phase587: the card's Explore button wears an "i"
+
+**Objective**: Owner, off `/demos/card-button-icons-v1` (phase585): 「E2 h1 c1」 — the info mark for Explore; Homes and Communities keep their houses.
+**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — `ActionGlyph`'s Explore drawing is a ring with an "i" (stem and a filled dot) in place of the compass needle.
+**Resolution**: On main. `pnpm typecheck` clean, mobile vitest passes. Not seen on a device. No OTA.
+**Next steps**: his word for the eight city re-cuts and the OTA (phase581). That OTA would also carry another session's phase586 app changes (usage events) — list them for him first.
+
+
 ## 2026-12-03 00:11 UTC — phase586: usage tracking — what people do in the app, read back at /admin/usage
 
 **Objective**: Owner: 「这两天开始小范围推广 需要track用户的行为 形成feedback loop 给我propose埋点策略」, then to the proposal: 「方向可以 现在开始做」. Before this the app recorded two things — the feed's swipes and the listing page's explore stream — and the site nothing; who came, through which link, whether a film was watched and whether anyone returned could not be answered.

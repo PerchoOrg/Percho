@@ -340,7 +340,11 @@ interface CommunityFaceProps {
 	onWatched?: () => void;
 }
 
-/** The action buttons' drawings: a compass, one house, a pair of houses. */
+/**
+ * The action buttons' drawings: an "i" in a ring for Explore (a compass until
+ * phase587; owner's pick "E2 h1 c1" off `/demos/card-button-icons-v1`), one
+ * house, a pair of houses.
+ */
 function ActionGlyph({
 	name,
 	color,
@@ -362,7 +366,8 @@ function ActionGlyph({
 			{name === "explore" && (
 				<>
 					<Circle cx={12} cy={12} r={9} />
-					<Path d="M15.6 8.4l-1.9 5.3-5.3 1.9 1.9-5.3z" />
+					<Path d="M12 11.2v5.3" />
+					<Circle cx={12} cy={7.9} r={1.25} fill={color} stroke="none" />
 				</>
 			)}
 			{name === "home" && (
