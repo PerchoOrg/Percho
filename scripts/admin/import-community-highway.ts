@@ -51,6 +51,7 @@ const METRES_A_MILE = 1609.344;
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.openstreetmap.fr/api/interpreter',
 ];
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -82,17 +83,23 @@ function roadName(ref: string): string | null {
 
 /** One Overpass request; the instances shed load, and the next one answers. */
 async function overpass(query: string): Promise<Way[]> {
-  let res: Response | undefined;
-  for (let attempt = 0; attempt < 6 && !res?.ok; attempt++) {
+  let status: number | undefined;
+  for (let attempt = 0; attempt < 6; attempt++) {
     if (attempt > 0) await pause(4000 * attempt);
-    res = await fetch(OVERPASS[attempt % OVERPASS.length] as string, {
+    const res = await fetch(OVERPASS[attempt % OVERPASS.length] as string, {
       method: 'POST',
       headers: { 'User-Agent': AGENT, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ data: query }),
     }).catch(() => undefined);
+    status = res?.status;
+    if (!res?.ok) continue;
+    // An instance whose database is down answers 200 with an error page
+    // (phase652: both did, and The View at Shiloh Ridge's cut stopped on it).
+    const body = (await res.json().catch(() => null)) as { elements?: Way[] } | null;
+    if (body?.elements) return body.elements;
+    status = undefined;
   }
-  if (!res?.ok) throw new Error(`Overpass ${res?.status ?? 'unreachable'}`);
-  return ((await res.json()) as { elements: Way[] }).elements;
+  throw new Error(`Overpass ${status ?? 'gave no data'}`);
 }
 
 /** Every point in the box where an on-ramp joins a highway. */

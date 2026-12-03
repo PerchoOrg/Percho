@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 21:25 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
+
+**Objective**: The owner's Spotlight of The View at Shiloh Ridge (Kennesaw; `d1ad56ca…`, run `0ceb532b…`) stopped at `explore`: `community:highway` and `community:safety` both failed with `Unexpected token '<', "<?xml vers"... is not valid JSON`.
+**Actions**: Probed the servers at 21:10 UTC — `overpass-api.de` 502, `overpass.kumi.systems` 200 with an HTML error page ("open64: No such file or directory … osm3s_osm_base"), `overpass.openstreetmap.fr` 200 with JSON. Both scripts' `overpass()` stopped retrying at the first `res.ok` and then parsed the body, so a 200 that was an error page ended the import. Now a reply counts only when it parses and has `elements`; otherwise the next server is tried. `overpass.openstreetmap.fr` added as a third in both lists.
+**Verification**: web tsc 0, biome clean on both files (earlier warnings only).
+**Next steps**: re-run that Spotlight's `explore,assemble` on its own run.
+
+---
+
 ## 2026-12-03 21:15 UTC — phase651.1: thirty-eighth production OTA — a Spotlight's upload percent, both live runtimes
 
 **Objective**: Owner: 「先a ota 再b」.
