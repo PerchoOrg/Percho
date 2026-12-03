@@ -9,29 +9,45 @@
  * An absolutely-positioned View, not a Modal and not a route (he asked for no
  * other page); the screen mounts it only while open.
  *
- * For an admin, or the agent whose photo it is, the bar also offers "Subject"
- * (phase600): draw the part of the photo its clip must keep on screen
- * (`SubjectBoxEditor`). Saving changes no film; "Re-cut video" under the
- * photo does, when they tap it (phase601). Nobody else is asked about or
- * shown either.
+ * For an admin, or the agent whose photo it is, the photo also carries the
+ * PROPOSAL for its clip (phase606, owner: 「在app 里explore 大图时显示这个
+ * proposal 然后我再决定要approve还是重新定义一个范围」): what the video shows of the
+ * photo now, what it would show, and the subject a model found. Under it:
+ * Approve, or Redraw (`SubjectBoxEditor`, phase600), with a line for why —
+ * the reasons are kept and the model's instructions are revised from them.
+ * Neither changes a film; "Re-cut video" does, when they tap it (phase601).
+ * Nobody else is asked about or shown any of it.
  */
 import { useEffect, useState } from "react";
 import {
 	FlatList,
 	Image,
+	KeyboardAvoidingView,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
+	Platform,
 	Pressable,
 	StyleSheet,
 	Text,
+	TextInput,
 	View,
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getSubjectBox, recutForSubjectBox } from "../../lib/agent/api";
+import {
+	approveSubjectBox,
+	getSubjectBox,
+	recutForSubjectBox,
+} from "../../lib/agent/api";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { photoCaption } from "../../lib/community/photos";
-import type { SubjectBox } from "../../lib/community/subject-box";
+import {
+	type Rect,
+	type SubjectBox,
+	type SubjectKeep,
+	containRect,
+	proposalFrames,
+} from "../../lib/community/subject-box";
 import { useAgentStore } from "../../state/agent";
 import { explore, fonts } from "../../theme/tokens";
 import { SubjectBoxEditor } from "./SubjectBoxEditor";
@@ -41,6 +57,28 @@ export interface PhotoViewerProps {
 	initialIndex: number;
 	onClose: () => void;
 }
+
+/** What the server says about one photo's box, for someone who may rule on it. */
+type Mark = {
+	canEdit: boolean;
+	box: SubjectBox | null;
+	keep: SubjectKeep;
+	width: number;
+	height: number;
+	/** The newest ruling: "approved" | "redrawn" | "none", or null — not looked at. */
+	verdict: string | null;
+	awaitsRecut: boolean;
+};
+
+type Proposal = NonNullable<ReturnType<typeof proposalFrames>> & {
+	box: SubjectBox;
+};
+
+const CHANGE_LINE = {
+	fix: "Proposed: the video holds the white box in view.",
+	pan: "Proposed: the video pans across the white box.",
+	shift: "Proposed: the video moves onto the middle of the white box.",
+} as const;
 
 export function PhotoViewer({
 	photos,
@@ -59,20 +97,18 @@ export function PhotoViewer({
 	const current = photos[index];
 	const caption = current ? photoCaption(current) : "";
 
-	// Whether this person may mark the photo's subject, asked per photo and
+	// Whether this person may rule on the photo's subject, asked per photo and
 	// only of someone the phone already knows is an agent.
 	const isAgent = useAgentStore((s) => s.agent !== null);
-	const [marks, setMarks] = useState<
-		Record<
-			string,
-			{ canEdit: boolean; box: SubjectBox | null; awaitsRecut: boolean }
-		>
-	>({});
-	const [recutting, setRecutting] = useState(false);
+	const [marks, setMarks] = useState<Record<string, Mark>>({});
+	const [busy, setBusy] = useState(false);
 	const [editing, setEditing] = useState(false);
-	const [saved, setSaved] = useState<string | null>(null);
+	const [note, setNote] = useState<string | null>(null);
+	const [reason, setReason] = useState("");
 	const currentId = current?.id;
 	const mark = currentId ? marks[currentId] : undefined;
+	const photoW = mark?.width || current?.width || 0;
+	const photoH = mark?.height || current?.height || 0;
 	useEffect(() => {
 		if (!isAgent || !currentId || mark) return;
 		let live = true;
@@ -83,6 +119,10 @@ export function PhotoViewer({
 					[currentId]: {
 						canEdit: res.data.canEdit,
 						box: res.data.box,
+						keep: res.data.keep ?? "place",
+						width: res.data.width ?? 0,
+						height: res.data.height ?? 0,
+						verdict: res.data.ruling?.verdict ?? null,
 						awaitsRecut: res.data.awaitsRecut ?? false,
 					},
 				}));
@@ -93,8 +133,55 @@ export function PhotoViewer({
 		};
 	}, [isAgent, currentId, mark]);
 
+	// A new photo starts with no message and no half-typed reason.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reset on the photo changing, nothing else
+	useEffect(() => {
+		setNote(null);
+		setReason("");
+	}, [currentId]);
+
+	const frames =
+		mark?.canEdit && mark.box
+			? proposalFrames(mark.box, mark.keep, photoW, photoH)
+			: null;
+	const proposal: Proposal | null =
+		frames && mark?.box ? { ...frames, box: mark.box } : null;
+
+	const patch = (id: string, next: Partial<Mark>) =>
+		setMarks((m) => (m[id] ? { ...m, [id]: { ...m[id], ...next } } : m));
+
+	const approve = async () => {
+		if (!currentId) return;
+		setBusy(true);
+		const res = await approveSubjectBox(currentId, reason.trim() || undefined);
+		setBusy(false);
+		if (!res.ok) {
+			setNote("That did not save. Try again.");
+			return;
+		}
+		patch(currentId, { verdict: "approved" });
+		setReason("");
+		setNote("Approved.");
+	};
+
+	const recut = async () => {
+		if (!currentId) return;
+		setBusy(true);
+		const res = await recutForSubjectBox(currentId);
+		setBusy(false);
+		if (!res.ok) {
+			setNote("The re-cut did not start. Try again.");
+			return;
+		}
+		patch(currentId, { awaitsRecut: false });
+		setNote("The video is being cut again, a few minutes.");
+	};
+
 	return (
-		<View style={styles.overlay}>
+		<KeyboardAvoidingView
+			style={styles.overlay}
+			behavior={Platform.OS === "ios" ? "padding" : undefined}
+		>
 			<View style={[styles.bar, { paddingTop: insets.top }]}>
 				<Pressable
 					onPress={onClose}
@@ -108,37 +195,26 @@ export function PhotoViewer({
 				<Text style={styles.counter}>
 					{index + 1} / {photos.length}
 				</Text>
-				{mark?.canEdit && !editing ? (
-					<Pressable
-						onPress={() => {
-							setSaved(null);
-							setEditing(true);
-						}}
-						hitSlop={12}
-						style={styles.markBtn}
-						accessibilityRole="button"
-						accessibilityLabel="Mark the subject of this photo"
-					>
-						<Text style={styles.mark}>Subject</Text>
-					</Pressable>
-				) : (
-					<View style={styles.markBtn} />
-				)}
+				<View style={styles.closeBtn} />
 			</View>
 			{editing && current ? (
 				<SubjectBoxEditor
-					photo={current}
+					photo={{ ...current, width: photoW, height: photoH }}
 					initial={mark?.box ?? null}
+					reason={reason.trim() || undefined}
 					slotWidth={width}
 					slotHeight={height * 0.72}
 					bottomInset={insets.bottom}
 					onCancel={() => setEditing(false)}
 					onSaved={(box, awaitsRecut) => {
-						setMarks((m) => ({
-							...m,
-							[current.id]: { canEdit: true, box, awaitsRecut },
-						}));
-						setSaved(
+						patch(current.id, {
+							box,
+							keep: "always",
+							verdict: box ? "redrawn" : "none",
+							awaitsRecut,
+						});
+						setReason("");
+						setNote(
 							awaitsRecut
 								? "Saved. The video has not changed yet."
 								: "Saved. This photo has no clip to re-make.",
@@ -153,44 +229,117 @@ export function PhotoViewer({
 					width={width}
 					height={height}
 					onScroll={handleScroll}
+					proposalFor={currentId}
+					proposal={proposal}
+					photoSize={{ w: photoW, h: photoH }}
 				/>
 			)}
 			{!editing && (
 				<View
 					style={[styles.captionWrap, { paddingBottom: insets.bottom + 14 }]}
 				>
-					{!!saved && <Text style={styles.caption}>{saved}</Text>}
-					{mark?.canEdit && mark.awaitsRecut && current && (
-						<Pressable
-							onPress={async () => {
-								setRecutting(true);
-								const res = await recutForSubjectBox(current.id);
-								setRecutting(false);
-								if (!res.ok) {
-									setSaved("The re-cut did not start. Try again.");
-									return;
-								}
-								setMarks((m) => ({
-									...m,
-									[current.id]: { ...mark, awaitsRecut: false },
-								}));
-								setSaved("The video is being cut again, a few minutes.");
-							}}
-							disabled={recutting}
-							hitSlop={8}
-							accessibilityRole="button"
-							style={[styles.recut, recutting && styles.recutOff]}
-						>
-							<Text style={styles.recutText}>Re-cut video</Text>
-						</Pressable>
-					)}
 					{!!caption && <Text style={styles.caption}>{caption}</Text>}
 					{!!current?.credit && (
 						<Text style={styles.credit}>Photo: {current.credit}</Text>
 					)}
+					{mark?.canEdit && (
+						<View style={styles.review}>
+							<Text style={styles.caption}>
+								{proposal
+									? CHANGE_LINE[proposal.change]
+									: mark.box
+										? "A subject is marked on this photo."
+										: "No single subject found: the video frames this photo on its centre."}
+							</Text>
+							{!!proposal && (
+								<Text style={styles.credit}>
+									Red: the video now. Green: proposed
+									{proposal.end ? ", solid to dashed" : ""}.
+									{mark.verdict === "approved" ? " Approved." : ""}
+									{mark.verdict === "redrawn" ? " Drawn by hand." : ""}
+								</Text>
+							)}
+							{!!note && <Text style={styles.caption}>{note}</Text>}
+							<TextInput
+								value={reason}
+								onChangeText={setReason}
+								placeholder="Why? (optional)"
+								placeholderTextColor={explore.onMediaDim}
+								style={styles.reason}
+								maxLength={500}
+								returnKeyType="done"
+								accessibilityLabel="Reason for this decision"
+							/>
+							<View style={styles.actions}>
+								{!!mark.box && (
+									<Pressable
+										onPress={approve}
+										disabled={busy}
+										hitSlop={6}
+										accessibilityRole="button"
+										style={[styles.primary, busy && styles.off]}
+									>
+										<Text style={styles.primaryText}>Approve</Text>
+									</Pressable>
+								)}
+								<Pressable
+									onPress={() => {
+										setNote(null);
+										setEditing(true);
+									}}
+									disabled={busy}
+									hitSlop={6}
+									accessibilityRole="button"
+									style={[styles.secondary, busy && styles.off]}
+								>
+									<Text style={styles.secondaryText}>
+										{mark.box ? "Redraw" : "Draw"}
+									</Text>
+								</Pressable>
+								{mark.awaitsRecut && (
+									<Pressable
+										onPress={recut}
+										disabled={busy}
+										hitSlop={6}
+										accessibilityRole="button"
+										style={[styles.secondary, busy && styles.off]}
+									>
+										<Text style={styles.secondaryText}>Re-cut video</Text>
+									</Pressable>
+								)}
+							</View>
+						</View>
+					)}
 				</View>
 			)}
-		</View>
+		</KeyboardAvoidingView>
+	);
+}
+
+/** One outlined rectangle of a proposal, in the drawn photo's points. */
+function Outline({
+	rect,
+	photo,
+	style,
+}: {
+	rect: Rect;
+	photo: Rect;
+	style: object;
+}) {
+	return (
+		<View
+			pointerEvents="none"
+			style={[
+				styles.outline,
+				style,
+				{
+					left: photo.x + rect.x * photo.w,
+					top: photo.y + rect.y * photo.h,
+					width: rect.w * photo.w,
+					height: rect.h * photo.h,
+				},
+			]}
+		/>
 	);
 }
 
@@ -201,13 +350,21 @@ function PhotoPager({
 	width,
 	height,
 	onScroll,
+	proposalFor,
+	proposal,
+	photoSize,
 }: {
 	photos: readonly CommunityPhotoDTO[];
 	startIndex: number;
 	width: number;
 	height: number;
 	onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
+	/** The photo `proposal` is drawn on. */
+	proposalFor?: string;
+	proposal: Proposal | null;
+	photoSize: { w: number; h: number };
 }) {
+	const slotH = height * 0.72;
 	return (
 		<FlatList
 			data={photos as CommunityPhotoDTO[]}
@@ -225,15 +382,53 @@ function PhotoPager({
 			windowSize={3}
 			onScroll={onScroll}
 			scrollEventThrottle={32}
-			renderItem={({ item }) => (
-				<View style={[styles.slide, { width }]}>
-					<Image
-						source={{ uri: item.url }}
-						style={{ width, height: height * 0.72 }}
-						resizeMode="contain"
-					/>
-				</View>
-			)}
+			extraData={
+				proposalFor && proposal
+					? `${proposalFor}:${JSON.stringify(proposal)}`
+					: ""
+			}
+			renderItem={({ item }) => {
+				const on = proposal && item.id === proposalFor ? proposal : null;
+				const drawn = containRect(photoSize.w, photoSize.h, width, slotH);
+				return (
+					<View style={[styles.slide, { width }]}>
+						<View style={{ width, height: slotH }}>
+							<Image
+								source={{ uri: item.url }}
+								style={{ width, height: slotH }}
+								resizeMode="contain"
+							/>
+							{on && (
+								<>
+									<Outline
+										rect={{
+											x: on.box[0],
+											y: on.box[1],
+											w: on.box[2],
+											h: on.box[3],
+										}}
+										photo={drawn}
+										style={styles.boxLine}
+									/>
+									<Outline rect={on.now} photo={drawn} style={styles.nowLine} />
+									<Outline
+										rect={on.next}
+										photo={drawn}
+										style={styles.nextLine}
+									/>
+									{on.end && (
+										<Outline
+											rect={on.end}
+											photo={drawn}
+											style={styles.endLine}
+										/>
+									)}
+								</>
+							)}
+						</View>
+					</View>
+				);
+			}}
 		/>
 	);
 }
@@ -251,35 +446,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		paddingBottom: 10,
 	},
-	closeBtn: { width: 72, height: 32, justifyContent: "center" },
-	markBtn: {
-		width: 72,
-		height: 32,
-		justifyContent: "center",
-		alignItems: "flex-end",
-	},
-	recut: {
-		alignSelf: "flex-start",
-		height: 40,
-		paddingHorizontal: 18,
-		borderRadius: 20,
-		justifyContent: "center",
-		marginVertical: 6,
-		backgroundColor: explore.onMedia,
-	},
-	recutOff: { opacity: 0.4 },
-	recutText: {
-		color: explore.brand,
-		fontSize: 15,
-		fontWeight: "600",
-		fontFamily: fonts.ui,
-	},
-	mark: {
-		color: explore.onMedia,
-		fontSize: 15,
-		fontWeight: "600",
-		fontFamily: fonts.ui,
-	},
+	closeBtn: { width: 32, height: 32, justifyContent: "center" },
 	close: { color: explore.onMedia, fontSize: 21 },
 	counter: {
 		color: explore.onMedia,
@@ -289,6 +456,11 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 	},
 	slide: { flex: 1, justifyContent: "center" },
+	outline: { position: "absolute" },
+	boxLine: { borderWidth: 1.5, borderColor: explore.onMedia },
+	nowLine: { borderWidth: 2, borderColor: "#E53935", borderStyle: "dashed" },
+	nextLine: { borderWidth: 3, borderColor: "#17A34A" },
+	endLine: { borderWidth: 3, borderColor: "#17A34A", borderStyle: "dashed" },
 	captionWrap: {
 		paddingHorizontal: 18,
 		paddingTop: 14,
@@ -307,4 +479,44 @@ const styles = StyleSheet.create({
 		lineHeight: 18,
 		fontFamily: fonts.ui,
 	},
+	review: { marginTop: 8, gap: 6 },
+	reason: {
+		height: 40,
+		borderRadius: 8,
+		paddingHorizontal: 12,
+		borderWidth: 1,
+		borderColor: explore.onMediaDim,
+		color: explore.onMedia,
+		fontSize: 15,
+		fontFamily: fonts.ui,
+	},
+	actions: { flexDirection: "row", gap: 10, marginTop: 2 },
+	primary: {
+		height: 40,
+		paddingHorizontal: 20,
+		borderRadius: 20,
+		justifyContent: "center",
+		backgroundColor: explore.onMedia,
+	},
+	primaryText: {
+		color: explore.brand,
+		fontSize: 15,
+		fontWeight: "600",
+		fontFamily: fonts.ui,
+	},
+	secondary: {
+		height: 40,
+		paddingHorizontal: 16,
+		borderRadius: 20,
+		justifyContent: "center",
+		borderWidth: 1,
+		borderColor: explore.onMedia,
+	},
+	secondaryText: {
+		color: explore.onMedia,
+		fontSize: 15,
+		fontWeight: "600",
+		fontFamily: fonts.ui,
+	},
+	off: { opacity: 0.4 },
 });

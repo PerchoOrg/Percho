@@ -6,11 +6,14 @@
 import { z } from 'zod';
 
 const unit = z.number().min(0).max(1);
+const reason = z.string().trim().max(500);
 
 export const SubjectBoxSave = z.object({
   photoId: z.string().uuid(),
   /** [x, y, w, h], normalized, top-left origin — or null: no single subject. */
   box: z.tuple([unit, unit, unit, unit]).nullable(),
+  /** Why, in the person's words — kept with the ruling (phase606). */
+  reason: reason.optional(),
 });
 export type SubjectBoxSave = z.infer<typeof SubjectBoxSave>;
 
@@ -19,3 +22,11 @@ export const SubjectBoxRecut = z.object({
   recut: z.literal(true),
 });
 export type SubjectBoxRecut = z.infer<typeof SubjectBoxRecut>;
+
+/** "The proposed box is right" (phase606). */
+export const SubjectBoxApprove = z.object({
+  photoId: z.string().uuid(),
+  approve: z.literal(true),
+  reason: reason.optional(),
+});
+export type SubjectBoxApprove = z.infer<typeof SubjectBoxApprove>;

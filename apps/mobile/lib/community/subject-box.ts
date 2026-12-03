@@ -81,3 +81,64 @@ export function widerThanFrame(
 	if (!(photoW > 0 && photoH > 0)) return false;
 	return box[2] > Math.min(1, FRAME_ASPECT / (photoW / photoH));
 }
+
+/** How a clip treats a box — the server's `subjectKeep`. */
+export type SubjectKeep = "always" | "text" | "place";
+
+/** `SWEEP_FROM` on the server: a subject this much wider than the frame is not panned. */
+const SWEEP_FROM = 1.15;
+
+/**
+ * What a box does to the film's frame, for showing it as a proposal on the
+ * photo (phase606). Rects are normalized to the photo.
+ *
+ *   now   what the film shows today: the frame on the photo's centre
+ *   next  where the frame would sit — a pan's first position
+ *   end   a pan's last position; absent when the frame does not pan
+ *
+ * `change` says which of the three things the box does: "fix" (the subject
+ * fits and is held), "pan" (it is panned across), "shift" (too wide and not
+ * panned: the frame moves onto its middle). The arithmetic is the server's
+ * (`keep_plan` / `sweeps` in generate.py) reduced to where the frame sits.
+ */
+export function proposalFrames(
+	box: SubjectBox,
+	keep: SubjectKeep,
+	photoW: number,
+	photoH: number,
+): {
+	now: Rect;
+	next: Rect;
+	end?: Rect;
+	change: "fix" | "pan" | "shift";
+} | null {
+	if (!(photoW > 0 && photoH > 0)) return null;
+	const ar = photoW / photoH;
+	const w = Math.min(1, FRAME_ASPECT / ar);
+	const h = Math.min(1, ar / FRAME_ASPECT);
+	const clamp = (n: number, lo: number, hi: number) =>
+		Math.min(hi, Math.max(lo, n));
+	const now = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
+	const [bx, by, bw, bh] = box;
+	const over = Math.max(bw / w, bh / h);
+	const pans = keep !== "place" && over > (keep === "always" ? 1 : SWEEP_FROM);
+	// Along one axis: inside the frame when it fits, else about its middle.
+	const sit = (lo: number, len: number, win: number) =>
+		len <= win
+			? clamp(clamp(lo + len / 2 - win / 2, lo + len - win, lo), 0, 1 - win)
+			: clamp(lo + len / 2 - win / 2, 0, 1 - win);
+	if (pans) {
+		const y = sit(by, bh, h);
+		return {
+			now,
+			next: { x: clamp(bx, 0, 1 - w), y, w, h },
+			end: { x: clamp(bx + bw - w, 0, 1 - w), y, w, h },
+			change: "pan",
+		};
+	}
+	return {
+		now,
+		next: { x: sit(bx, bw, w), y: sit(by, bh, h), w, h },
+		change: over <= 1 ? "fix" : "shift",
+	};
+}

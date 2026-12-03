@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 03:40 UTC — phase606: the subject box is a proposal in the app — approve it or redraw it, and say why
+
+**Objective**: Owner, on the web review page (phase603): 「在app 里explore 大图时显示这个proposal 然后我再决定要approve还是重新定义一个范围 你可以在app里给一个input让我输入理由你可以learn as well」.
+**Actions**:
+- `supabase/migrations/20261203070000_subject_box_reviews.sql` — `subject_box_reviews`: one append-only row per ruling (approved | redrawn | none), the box, kind and source as they stood before, the box after, the reason. RLS on, no policies. `database.types.ts` by hand.
+- `lib/poi/subject-box.ts` — `approveSubjectBox` (writes the ruling; the box and its kind are untouched, so an approved building is still aimed at, not panned), `saveSubjectBox` records a ruling before it writes, `latestRuling`. Route: `{ photoId, approve: true, reason? }`, `reason` on a save, and GET now carries `keep`, the photo's `width`/`height` and the newest `ruling`.
+- App `PhotoViewer` — for someone who may rule on the photo, the large photo carries the proposal drawn on it: red dashed, what the video shows now; green, what it would show (a pan's end dashed); white, the subject. Under the caption: one line saying which of the three things the box does (hold / pan / move onto its middle), "Why? (optional)", then Approve · Redraw · Re-cut video (the last only while a clip predates the box). The "Subject" button in the bar is gone — Redraw is it. `proposalFrames` (`lib/community/subject-box.ts`, + 5 tests) is the same arithmetic as the web review page.
+- `scripts/admin/subject-box-reviews.ts` — the rulings and reasons, newest first.
+**Decisions**: "Learn" is not automatic. The reasons are stored with the box they were about and are read (the script) when `SUBJECT_RULES` is revised; pasting free-text reasons into every tag call unseen would change the model's instructions for every photo on one remark. Approving does not re-cut and does not turn the box into a hand-drawn one.
+**Verification**: web tsc 0, subject-box vitest green; mobile tsc 0, vitest 1194. The viewer's layout — the outlines' alignment on the photo, the field above the keyboard — is unseen on a device.
+**Next steps**: db push; OTA on his word; his rulings; then re-cut.
+
 ## 2026-12-03 03:15 UTC — phase605: Mac mini — the Mac reports on itself; fourteen agents on the page; an email when it goes quiet
 
 **Objective**: step 2 of the admin console (phase603). Owner: 「workers - yes yes yes rename it to mac mini, all service health metrics are needed」, and 「要」 to an email when the Mac drops off or a service dies.

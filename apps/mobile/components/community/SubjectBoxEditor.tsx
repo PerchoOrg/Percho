@@ -33,6 +33,8 @@ export interface SubjectBoxEditorProps {
 	photo: { id: string; url: string; width?: number; height?: number };
 	/** The box the photo has now. */
 	initial: SubjectBox | null;
+	/** Why the person is redrawing it, typed in the viewer; kept with the box. */
+	reason?: string;
 	slotWidth: number;
 	slotHeight: number;
 	bottomInset: number;
@@ -44,6 +46,7 @@ export interface SubjectBoxEditorProps {
 export function SubjectBoxEditor({
 	photo,
 	initial,
+	reason,
 	slotWidth,
 	slotHeight,
 	bottomInset,
@@ -100,7 +103,7 @@ export function SubjectBoxEditor({
 	const save = async (next: SubjectBox | null) => {
 		setSaving(true);
 		setFailed(false);
-		const res = await saveSubjectBox(photo.id, next);
+		const res = await saveSubjectBox(photo.id, next, reason);
 		setSaving(false);
 		if (!res.ok) {
 			setFailed(true);
