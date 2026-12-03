@@ -29,7 +29,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '3';
+export const CUT_VERSION = '4';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -180,8 +180,11 @@ const initials = (name: string) => {
 };
 
 /**
- * The closing card, one page: the place; whoever shared it, when the cut
- * carries their card; Percho — the vision line and how to get the app.
+ * The closing card, one page. Percho's icon and name stay where the mark
+ * sat over the film, upper left (owner 2026-12-03: 「Percho logo和名字要么左上
+ * 角 要么中间上方」 — they had been in the middle of the page); under them the
+ * place, whoever shared it when the cut carries their card, the vision line
+ * and how to get the app.
  * `qrSvg` is the code as an `<svg>` and `photo` the sharer's picture as a
  * data URI (the job draws and fetches them; this file stays free of both).
  */
@@ -207,16 +210,16 @@ ${who.line ? `<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*
   return page(
     frame,
     '#FFFFFF',
-    `<div style="position:absolute;inset:0 calc(var(--crop) + var(--u)*8);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    `<div style="position:absolute;left:calc(var(--crop) + var(--u)*4.5);top:calc(var(--u)*5);display:flex;align-items:center;gap:calc(var(--u)*2.2)">
+<div class="icon" style="width:calc(var(--u)*10);height:calc(var(--u)*10)">${ICON}</div>
+<div style="color:${GREEN};font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em">Percho</div>
+</div>
+<div style="position:absolute;inset:calc(var(--u)*14) calc(var(--crop) + var(--u)*8) 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
 <div style="font-size:calc(var(--u)*9);line-height:1.1;font-weight:700;letter-spacing:-.02em;color:${INK}">${esc(details.place)}</div>
 ${details.sub ? `<div style="margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*4.8);color:${INK2}">${esc(details.sub)}</div>` : ''}
 ${sharer}
-<div style="margin-top:calc(var(--u)*${who ? 8 : 12});display:flex;align-items:center;gap:calc(var(--u)*2.6)">
-<div class="icon" style="width:calc(var(--u)*12);height:calc(var(--u)*12)">${ICON}</div>
-<div style="font-size:calc(var(--u)*9);font-weight:700;letter-spacing:-.02em;color:${GREEN}">Percho</div>
-</div>
-<div style="margin-top:calc(var(--u)*3.5);font-size:calc(var(--u)*5.4);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
-<div class="qr" style="margin-top:calc(var(--u)*6);width:calc(var(--u)*${who ? 27 : 32});height:calc(var(--u)*${who ? 27 : 32})">${qrSvg}</div>
+<div style="margin-top:calc(var(--u)*${who ? 8 : 11});font-size:calc(var(--u)*5.8);line-height:1.3;font-weight:600;color:${INK}">Feel the neighborhood first, then find your home.</div>
+<div class="qr" style="margin-top:calc(var(--u)*7);width:calc(var(--u)*${who ? 30 : 34});height:calc(var(--u)*${who ? 30 : 34})">${qrSvg}</div>
 <div style="margin-top:calc(var(--u)*4);font-size:calc(var(--u)*4.8);font-weight:700;color:${GREEN}">Free on the App Store</div>
 <div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*4.2);color:${INK2}">Scan, or search &ldquo;Percho&rdquo;</div>
 </div>`,

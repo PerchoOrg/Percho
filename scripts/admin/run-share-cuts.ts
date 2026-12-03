@@ -150,6 +150,8 @@ function shoot(html: string, frame: Frame, dir: string, name: string): string {
       break;
     } catch (e) {
       if (tries >= 2) throw e;
+      // Give whatever stopped it a moment before the next try.
+      spawnSync('sleep', ['2']);
     }
   }
   if (!existsSync(png)) throw new Error(`chrome made no ${name}`);

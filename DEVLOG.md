@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 08:50 UTC — phase629: Percho's logo and name at the upper left of the share cut's closing page
+
+**Objective**: Owner, on the Providence pack's sample (phase624): 「Percho logo和名字要么左上角 要么中间上方」 — they sat in the middle of the page, under the sharer's card.
+**Actions**: `apps/web/lib/share/share-cut.ts` `endCardHtml` — the icon and "Percho" at the upper left, the same place and size as the mark over the film (green on white), so they do not move when the page comes in; under them, centred, the place, the sharer's card, the vision line, the code. `CUT_VERSION` 4, so every cut is asked for again by the job's ten-minute fill. `run-share-cuts.ts`: two seconds between Chrome retries. Pack: `waterside-sample.mp4` and `ending.jpg` remade.
+**Decisions**: upper left over top centre — his two choices — because the mark is already there for the whole film.
+**Verification**: vitest `lib/share` 29/29; the three pages (nobody, an agent, the builder) and the frame before the join looked at side by side.
+
 ## 2026-12-03 08:55 UTC — phase628: the "ready" email's replies go to the owner; the job is installed
 
 **Objective**: Owner, shown the draft for the one request waiting (Hillbrooke): 「回复地址设成我的 现在就用短版自动的」.
