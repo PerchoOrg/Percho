@@ -180,6 +180,7 @@ import {
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
+	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { contactAgent } from "../../lib/agent/contact";
 import { type SavedKind, useSavedStore } from "../../state/saved";
@@ -843,7 +844,22 @@ export function CommunityFace({
 					{/* One line, the distance first (phase581; owner: 「左上角的
 					    距离number放到location前面 一行就够」). Leading, it is
 					    always whole, and a long name is what gets cut. */}
-					<View style={styles.placePill}>
+					{/* In the deck the label is a way to the map, on the place the
+					    film is showing (phase596; owner: 「点了跳到地图上那个公园」).
+					    The feed answers the tap — it owns the router. */}
+					<Pressable
+						disabled={!tapSlot}
+						onTouchStart={arm(placeTapTarget(placeIndex))}
+						accessibilityRole={tapSlot ? "link" : "text"}
+						accessibilityLabel={
+							tapSlot ? `Show ${place.name} on the map` : place.name
+						}
+						hitSlop={8}
+						style={({ pressed }) => [
+							styles.placePill,
+							pressed && styles.ctaPressed,
+						]}
+					>
 						<PinIcon />
 						{!!place.distance && (
 							<>
@@ -854,7 +870,7 @@ export function CommunityFace({
 						<Text style={styles.placeName} numberOfLines={1}>
 							{place.name}
 						</Text>
-					</View>
+					</Pressable>
 				</View>
 			)}
 

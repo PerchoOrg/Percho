@@ -703,7 +703,10 @@ export default function SearchTab() {
 		const target = {
 			latitude: lat,
 			longitude: lng,
-			...FOCUS_POINT_DELTA[focusKind === "home" ? "home" : "community"],
+			// A film's place is one spot, as a home is.
+			...FOCUS_POINT_DELTA[
+				focusKind === "home" || focusKind === "place" ? "home" : "community"
+			],
 		};
 		const t = setTimeout(() => {
 			mapRef.current?.animateToRegion(target, FOCUS_FLY_MS);
@@ -1138,6 +1141,22 @@ export default function SearchTab() {
 								name={focusName ?? "Home"}
 								active
 								onPress={() => navigateTo(`/listing/${focusId}`)}
+							/>
+						) : null}
+						{/* The place a film card's label came from (phase596) — a park,
+						    a school, a café. The map draws no such places of its own,
+						    so without this it would land on bare streets. */}
+						{focusKind === "place" &&
+						focusName &&
+						Number.isFinite(Number(focusLat)) &&
+						Number.isFinite(Number(focusLng)) ? (
+							<PlacePin
+								key={`place-${focusLat},${focusLng}`}
+								coordinate={{
+									latitude: Number(focusLat),
+									longitude: Number(focusLng),
+								}}
+								name={focusName}
 							/>
 						) : null}
 						{searching || homesBand
@@ -1695,6 +1714,31 @@ function HomePin({
 	);
 }
 
+/** A place out of a film: a dark dot and its name. Not a control — it has no page. */
+function PlacePin({ coordinate, name }: { coordinate: LatLng; name: string }) {
+	return (
+		<Marker
+			coordinate={coordinate}
+			zIndex={3}
+			tappable={false}
+			tracksViewChanges={false}
+		>
+			{/* The name's box above is matched by an empty one below: the marker
+			    has no `anchor`, so iOS centres the column on the coordinate, and
+			    this keeps the dot — not the column's middle — on the place. */}
+			<View style={styles.markWrap} accessibilityLabel={name}>
+				<View style={styles.placePinLabelBox}>
+					<Text style={styles.placePinName} numberOfLines={2}>
+						{name}
+					</Text>
+				</View>
+				<View style={styles.placePinDot} />
+				<View style={styles.placePinLabelBox} />
+			</View>
+		</Marker>
+	);
+}
+
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	// ── School pins ───────────────────────────────────────────────────────────
@@ -1814,6 +1858,35 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	homePriceOn: { backgroundColor: colors.ink },
+	// ── A film's place (phase596) ─────────────────────────────────────────────
+	placePinLabelBox: {
+		width: 140,
+		height: 34,
+		justifyContent: "flex-end",
+		alignItems: "center",
+		paddingBottom: 3,
+	},
+	placePinName: {
+		...textStyles.caption,
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.ink,
+		textAlign: "center",
+		textShadowColor: colors.surface,
+		textShadowRadius: 3,
+	},
+	placePinDot: {
+		width: 16,
+		height: 16,
+		borderRadius: 8,
+		backgroundColor: colors.ink,
+		borderWidth: 2.5,
+		borderColor: colors.surface,
+		shadowColor: "#000",
+		shadowOpacity: 0.3,
+		shadowRadius: 2,
+		shadowOffset: { width: 0, height: 1 },
+	},
 	// ── Geography labels: county and city names, never controls ───────────────
 	countyName: {
 		...textStyles.caption,

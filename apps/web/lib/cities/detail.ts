@@ -23,6 +23,7 @@
 
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
+import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import {
@@ -153,9 +154,11 @@ export async function fetchCityFilms(
       posterUrl: streamPosterUrl(film.cf_stream_uid),
       // The community card's place label reads these; a city's shots are
       // named for the place they show (`lib/cities/film.ts`).
-      segments: tourSegments(film.ordered_clips).map(({ name, endFraction }) => ({
+      // `lat` / `lng` are filled below, once for every film (phase596).
+      segments: tourSegments(film.ordered_clips).map(({ name, endFraction, poiId }) => ({
         name,
         endFraction,
+        ...(poiId ? { poiId } : {}),
       })),
       // The film's SECTIONS, in the card's own segment shape so its parser
       // reads both alike. Five at most — see `CITY_FILM_SECTIONS`.
@@ -174,6 +177,10 @@ export async function fetchCityFilms(
       },
     });
   }
+  await fillSegmentPoints(
+    supabase,
+    [...films.values()].flatMap((f) => f.segments),
+  );
   return films;
 }
 
