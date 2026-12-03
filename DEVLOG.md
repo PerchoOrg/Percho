@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 22:08 UTC — phase656: Echelon re-filmed with its own entrance, courts, golf course and aerials — the boundary checked first
+
+**Objective**: Owner: 「echelon为啥没有community 内部的内容」, then 「先确定范围 再加进去」.
+**Found**: Echelon had 0 `community_photos` and its film (run `24f172ea`, 20 shots) held 3 shots from inside — all one Google place, Echelon Golf Club; the other 17 were parks, schools, Publix, a vet. Three causes: (1) `echelonhomeowners.com` (GoDaddy Website Builder) gave "No images found" on all 12 pages — its one real photo, `front gate.jpg`, is a CSS background the site reader does not see; (2) Google has no other place inside the boundary; (3) the `listings` fallback (phase589) only runs on `no_community_footage`, and the golf club counted as `amenities`, so FMLS galleries were never asked — the run also predates the step.
+**Boundary ("range")**: the row came from Nextdoor "traditionsalpharetta"; that is Echelon's main street. Every FMLS row under SubdivisionName "Echelon" (Alpharetta) sits on Traditions Dr / Traditions Ct / Founders Dr E / Founders Ct, all inside the polygon (lng −84.307…−84.285, lat 34.188…34.201); the golf club (501 Founders Dr E) is inside too. Highlands at Echelon (Milton, county GIS) is a separate row to the south-west and was not touched.
+**Actions**:
+- Read the feed (60 listings, 113 photos with a community-type `ImageOf`). Most `Pool` / `Aerial View` are the house's own; contact sheet of the 10 `Community` photos + two aerials per listing. Unlike Palisades (phase641), every one is inside Echelon — entrance monument, gatehouse, clubhouse, tennis, the course, neighbourhood aerials. Picked 10, no single homes or private pools: entrance ×2, clubhouse ×2, tennis ×1, golf course ×3, neighbourhood aerial ×2 (7421077, 7413136, 7869864, 7673239, 7867927, 7819856), plus the HOA site's front gate.
+- `ingest-community-photos.ts echelon` twice (FMLS set with the listing ids and offices in the source note; HOA set separately): 11 added under Echelon Entrance / Clubhouse / Golf Course / Tennis Courts / Neighborhood.
+- `pnpm tour echelon --run 24f172ea… --steps tag,plan,generate,explore,assemble`: tag 11/11, none rejected; plan 25 shots, 6 in the community; 9 clips queued; explore 28 links; assembly `b03eea15` ready, Stream `6d91017b36630ac66621ebb448c73d63`; `www.percho.co/watch/c/echelon` 200 and serves it. Frames 1–19 s: entrance sign → tennis → clubhouse/tennis aerial → green → homes-and-lake aerial → course-and-lake aerial, then Birmingham Park.
+**Cost**: re-plan → re-voiced (TTS quota); Cherokee Veterans Park now plays as Seedance (it was DepthFlow before; whether that clip was newly bought or shared from another film was not checked — at most ~$0.14).
+**Not used**: the clubhouse front and two of the three entrance photos (scheduler's pick). **Not fixed**: the site reader still misses CSS background images; one in-community photo still passes the `no_community_footage` gate, so a community like this never reaches the FMLS step on its own. FMLS licence §3.7 note as in phase589 — these photos go through the tagger and DepthFlow.
+**Next steps**: his look at the film; his word on the two fixes.
+
 ## 2026-12-03 22:15 UTC — phase655: an agent's video that reads the community's name opens the film; a shop's sign is not the entrance
 
 **Objective**: Owner, on his Spotlight of The View at Shiloh Ridge (`d1ad56ca…`, run `0ceb532b…`): 「上传的照片和视频也要tag 统一规划 我刚才上传的视频有gate的社区名字 应该是第一个 如果识别到大门旁边的名字可以取下来 如果自动识别不到就可以用！」
