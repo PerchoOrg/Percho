@@ -2,7 +2,12 @@
  * `generate` and `regenerate-all` steps — enqueue photo->clip jobs in
  * `photo_clips`; the Seedance / Ken Burns workers pick them up.
  */
-import { SUBJECT_MODEL_STRONG, findSubjectBoxes, subjectKeep } from '@/lib/poi/subject-box';
+import {
+  SUBJECT_MODEL_STRONG,
+  appliedBox,
+  findSubjectBoxes,
+  subjectKeep,
+} from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type PlannedShot, plannedShots } from './shots';
@@ -191,7 +196,7 @@ async function plannedRenderKeys(
   const { data: photos } = (await sb
     .from('poi_photos')
     .select(
-      'id, outpainted_at, outpaint_status, enhanced_at, enhanced_status, subject_box, subject_box_source, subject_box_kind',
+      'id, outpainted_at, outpaint_status, enhanced_at, enhanced_status, subject_box, subject_box_by, subject_box_source, subject_box_kind',
     )
     .in('id', photoIds)) as {
     data: Array<{
@@ -201,6 +206,7 @@ async function plannedRenderKeys(
       enhanced_at: string | null;
       enhanced_status: string | null;
       subject_box: number[] | null;
+      subject_box_by: string | null;
       subject_box_source: string | null;
       subject_box_kind: string | null;
     }> | null;
@@ -213,7 +219,9 @@ async function plannedRenderKeys(
   const box = new Map<string, number[]>();
   const keep = new Map<string, string>();
   for (const p of photos ?? []) {
-    if (Array.isArray(p.subject_box)) box.set(p.id, p.subject_box);
+    // Only a box a person has ruled on is rendered around (phase612).
+    const applied = appliedBox(p);
+    if (applied) box.set(p.id, applied);
     keep.set(p.id, subjectKeep(p));
     const stamps: string[] = [];
     if (p.outpaint_status === 'ready' && p.outpainted_at) stamps.push(p.outpainted_at);

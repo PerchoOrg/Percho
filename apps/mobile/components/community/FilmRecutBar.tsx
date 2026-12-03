@@ -6,8 +6,10 @@
  * He rules on the film's photos one by one in the photo viewer — approves a
  * framing, redraws one, deletes a duplicate — and none of it reaches the film
  * until he taps this. The bar says what is waiting (shots to remove, shots to
- * re-frame) and, once tapped, that the re-cut is on its way; the film itself
- * changes a few minutes later.
+ * re-frame), how many of the model's proposals he has not ruled on (a re-cut
+ * leaves those alone, phase612) and, once tapped, that the re-cut is on its
+ * way; the film itself changes a few minutes later. On a community's page and
+ * a city's.
  *
  * Drawn only for the account the server says reviews photos
  * (`AgentCard.canReviewPhotos`); it asks the server nothing for anyone else.
@@ -16,6 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
 	type FilmChanges,
+	type FilmKind,
 	getFilmChanges,
 	recutFilm,
 } from "../../lib/agent/api";
@@ -24,10 +27,13 @@ import { useAgentStore } from "../../state/agent";
 import { explore, fonts } from "../../theme/tokens";
 
 export function FilmRecutBar({
+	kind = "community",
 	slug,
 	/** Changes when the page should ask again — the photo viewer closing. */
 	refreshKey,
 }: {
+	/** A community's film (the default) or a city's (phase612). */
+	kind?: FilmKind;
 	slug: string;
 	refreshKey: number;
 }) {
@@ -37,9 +43,9 @@ export function FilmRecutBar({
 	const [failed, setFailed] = useState<string | null>(null);
 
 	const load = useCallback(async () => {
-		const res = await getFilmChanges(slug);
+		const res = await getFilmChanges(kind, slug);
 		if (res.ok) setChanges(res.data);
-	}, [slug]);
+	}, [kind, slug]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: refreshKey is the reason to ask again
 	useEffect(() => {
@@ -52,7 +58,7 @@ export function FilmRecutBar({
 	const recut = async () => {
 		setSending(true);
 		setFailed(null);
-		const res = await recutFilm(slug);
+		const res = await recutFilm(kind, slug);
 		setSending(false);
 		if (!res.ok) {
 			setFailed(
@@ -62,7 +68,12 @@ export function FilmRecutBar({
 			);
 			return;
 		}
-		setChanges({ deleted: 0, reframed: 0, busy: true });
+		setChanges({
+			deleted: 0,
+			reframed: 0,
+			proposals: changes.proposals ?? 0,
+			busy: true,
+		});
 	};
 
 	return (

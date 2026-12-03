@@ -378,13 +378,29 @@ export async function findSubjectBoxes(
   return run;
 }
 
-/** A photo's local clips, each with the render key its current box asks for. */
+/**
+ * The box a clip is actually rendered around: one a person drew or approved.
+ * PURE.
+ *
+ * Owner 2026-12-03 (phase612): 「recut包含的是所有approve的 ai或者我限定的 但是要
+ * approve 不然就不改」. A model's box is a proposal and changes no clip until he
+ * has ruled on it (`subject_box_by`, set by Approve and by a hand-drawn box).
+ * The render worker applies the same test.
+ */
+export function appliedBox(p: {
+  subject_box: unknown;
+  subject_box_by?: string | null;
+}): SubjectBox | null {
+  return p.subject_box_by ? asSubjectBox(p.subject_box) : null;
+}
+
+/** A photo's local clips, each with the render key its applied box asks for. */
 async function clipsForBox(sb: Db, photoId: string) {
   const [{ data: photo }, { data: clips }] = await Promise.all([
     sb
       .from('poi_photos')
       .select(
-        'subject_box, subject_box_source, subject_box_kind, outpainted_at, outpaint_status, enhanced_at, enhanced_status',
+        'subject_box, subject_box_by, subject_box_source, subject_box_kind, outpainted_at, outpaint_status, enhanced_at, enhanced_status',
       )
       .eq('id', photoId)
       .maybeSingle(),
@@ -412,7 +428,7 @@ async function clipsForBox(sb: Db, photoId: string) {
               move: c.move,
               duration_s: c.duration_s,
               photoVersion,
-              subjectBox: asSubjectBox(photo.subject_box),
+              subjectBox: appliedBox(photo),
               subjectKeep: subjectKeep(photo),
             }),
           },

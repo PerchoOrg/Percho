@@ -254,19 +254,30 @@ export const deletePhoto = (photoId: string, reason?: string) =>
 	});
 
 /** What a re-cut of a community's film would change, and whether one is on its way. */
-export type FilmChanges = { deleted: number; reframed: number; busy: boolean };
+export type FilmChanges = {
+	deleted: number;
+	reframed: number;
+	/** Model proposals not ruled on; a re-cut leaves them alone (phase612). */
+	proposals?: number;
+	busy: boolean;
+};
 
-export const getFilmChanges = (slug: string) =>
-	call<FilmChanges>(`/film-recut?slug=${encodeURIComponent(slug)}`);
+/** Whose film: a community's or a city's (phase612). */
+export type FilmKind = "community" | "city";
+
+export const getFilmChanges = (kind: FilmKind, slug: string) =>
+	call<FilmChanges>(
+		`/film-recut?kind=${kind}&slug=${encodeURIComponent(slug)}`,
+	);
 
 /**
- * Re-cut a community's film with every ruling made on its photos — shots
- * removed, framings applied. The film changes a few minutes later.
+ * Re-cut a film with every ruling made on its photos — deleted shots
+ * removed, approved framings applied. The film changes a few minutes later.
  */
-export const recutFilm = (slug: string) =>
+export const recutFilm = (kind: FilmKind, slug: string) =>
 	call<{ removed: number; rendering: number; rewritten: number }>(
 		"/film-recut",
-		{ method: "POST", body: { slug } },
+		{ method: "POST", body: { kind, slug } },
 	);
 
 /** "The proposed box is right" — kept with the reason, if one was given (phase606). */

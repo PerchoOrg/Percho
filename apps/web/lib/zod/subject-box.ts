@@ -39,8 +39,9 @@ export const PhotoDelete = z.object({
 });
 export type PhotoDelete = z.infer<typeof PhotoDelete>;
 
-/** The film-wide re-cut (phase611): one community's film. */
+/** The film-wide re-cut (phase611): a community's film, or a city's (phase612). */
 export const FilmRecut = z.object({
   slug: z.string().trim().min(1).max(200),
+  kind: z.enum(['community', 'city']).default('community'),
 });
 export type FilmRecut = z.infer<typeof FilmRecut>;
