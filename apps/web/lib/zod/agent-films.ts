@@ -146,3 +146,9 @@ export const VoiceCreate = z.union([
   }),
 ]);
 export type VoiceCreate = z.infer<typeof VoiceCreate>;
+
+/** The film an agent shares as a video file (phase592): a community's or a city's. */
+export const ShareVideo = z.object({
+  kind: z.enum(['community', 'city']),
+  slug: z.string().regex(/^[a-z0-9-]{1,120}$/),
+});

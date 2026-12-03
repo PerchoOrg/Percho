@@ -19,6 +19,12 @@ export type AgentCard = {
 	photoUrl: string | null;
 	/** A recorded voice exists; "My voice" narration may be chosen. */
 	hasVoice: boolean;
+	/**
+	 * The share sheet offers the film as a video file (phase592) — switched on
+	 * per agent. Absent from an older server, and from the routes that answer
+	 * with the card alone (photo, voice).
+	 */
+	canShareVideo?: boolean;
 };
 
 export type Place = {
@@ -179,6 +185,19 @@ async function call<T>(
 }
 
 export const getAgent = () => call<{ agent: AgentCard }>("");
+
+/**
+ * A film's MP4, for sharing as a file (phase592). `url` is null while
+ * Cloudflare is still making it — ask again.
+ */
+export const prepareShareVideo = (target: {
+	kind: "community" | "city";
+	slug: string;
+}) =>
+	call<{ url: string | null; percent: number }>("/share-video", {
+		method: "POST",
+		body: target,
+	});
 
 export const joinAsAgent = (card: {
 	name: string;

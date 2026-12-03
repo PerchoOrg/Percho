@@ -60,7 +60,18 @@ export const useAgentStore = create<AgentState>()(
 					films: films.ok ? films.data.films : get().films,
 				});
 			},
-			setAgent: (userId, agent) => set({ userId, known: true, agent }),
+			setAgent: (userId, agent) => {
+				// The photo and voice routes answer with the card alone; what the
+				// last full answer said about sharing video stands (phase592).
+				const before = get().userId === userId ? get().agent : null;
+				const canShareVideo = agent.canShareVideo ?? before?.canShareVideo;
+				set({
+					userId,
+					known: true,
+					agent:
+						canShareVideo === undefined ? agent : { ...agent, canShareVideo },
+				});
+			},
 			clear: () => set({ userId: null, known: false, agent: null, films: [] }),
 		}),
 		{

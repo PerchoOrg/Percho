@@ -1,4 +1,8 @@
-import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
+import {
+  fetchVerticalVideos,
+  streamManifestUrl,
+  streamPosterUrl,
+} from '@/lib/feed/vertical-videos';
 import { runAssemble } from '@/lib/poi/tour-steps/assemble';
 import { COMMUNITY_TOUR } from '@/lib/poi/tour-steps/scope';
 import { getRun } from '@/lib/poi/tour-steps/shared';
@@ -475,6 +479,79 @@ export async function portraitAllowed(agentId: string): Promise<boolean> {
     .eq('id', agentId)
     .maybeSingle();
   return data?.portrait_enabled === true;
+}
+
+/**
+ * Whether an agent may share a film as a video file (phase592, owner:
+ * 「video需要下载这个属于收费项目」) — to be a paid feature; until billing is
+ * live, `agents.video_share_enabled` is set by hand. Read apart from
+ * `AGENT_COLUMNS`, so a database without the column yet answers "no" and
+ * nothing else about the agent fails.
+ */
+export async function videoShareAllowed(agentId: string): Promise<boolean> {
+  const { data } = await createServiceClient()
+    .from('agents')
+    .select('video_share_enabled')
+    .eq('id', agentId)
+    .maybeSingle();
+  return data?.video_share_enabled === true;
+}
+
+/**
+ * The stream uid of the film a share link plays for this agent — the same
+ * choice as `/watch/c/<slug>?agent=` and `/watch/city/<slug>`: the agent's
+ * own live Spotlight of the community, else the community's film; a city's
+ * newest finished film. Null when there is no such place or no film.
+ */
+export async function sharedFilmUid(
+  agentId: string,
+  target: { kind: 'community' | 'city'; slug: string },
+): Promise<string | null> {
+  const db = createUncachedServiceClient();
+  if (target.kind === 'city') {
+    const { data: city } = await db
+      .from('cities')
+      .select('id')
+      .eq('slug', target.slug)
+      .eq('status', 'active')
+      .maybeSingle();
+    if (!city) return null;
+    const { data: cut } = await db
+      .from('city_tour_assemblies')
+      .select('cf_stream_uid')
+      .eq('city_id', city.id)
+      .eq('status', 'ready')
+      .not('cf_stream_uid', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return cut?.cf_stream_uid ?? null;
+  }
+  const { data: community } = await db
+    .from('communities')
+    .select('id')
+    .eq('slug', target.slug)
+    .eq('status', 'active')
+    .maybeSingle();
+  if (!community) return null;
+  const { data: own } = await db
+    .from('agent_films')
+    .select('assembly_id')
+    .eq('agent_id', agentId)
+    .eq('community_id', community.id)
+    .eq('status', 'live')
+    .eq('active', true)
+    .maybeSingle();
+  if (own?.assembly_id) {
+    const { data: cut } = await db
+      .from('tour_assemblies')
+      .select('cf_stream_uid')
+      .eq('id', own.assembly_id)
+      .eq('status', 'ready')
+      .maybeSingle();
+    if (cut?.cf_stream_uid) return cut.cf_stream_uid;
+  }
+  return (await fetchVerticalVideos(db)).byCommunity.get(community.id) ?? null;
 }
 
 async function ownerCard(agentId: string) {

@@ -22,6 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-03 00:55 UTC — phase592: an agent can share a film as a video file (per-agent switch)
+
+**Objective**: Vivian could not post a film to Instagram or Rednote — their composers take a video from the phone and nowhere to put a link, and the app's share hands over a link only (「都是下一步就走不了了，因为我只有链接 没有真正的视频可以上传」). Owner: 「分享功能应该支持多平台发链接 至于video需要下载这个属于收费项目 可以给我和vivian权限」. Read as: the link share stays as it is, for everyone; the film as a file is a paid feature, switched on by hand for him and Vivian until billing is live.
+**Actions**:
+- `supabase/migrations/20261203020000_agents_video_share_enabled.sql` — `agents.video_share_enabled` (default false; true for the super admin). `database.types.ts` edited by hand.
+- Web: `lib/cloudflare/stream.ts` `requestDownload` / `downloadState` (+ tests) — Stream's downloads API, idempotent POST. `lib/agent-films/server.ts` `videoShareAllowed`, `sharedFilmUid` (the film the agent's share link plays: own live Spotlight of the community, else the community's film; a city's newest cut). `POST /api/mobile/agent/share-video` `{ kind, slug }` → `{ url, percent }`, 403 `not_enabled`, 404 `no_film`. `GET`/`POST /api/mobile/agent` add `canShareVideo` to the card.
+- App: `lib/share/share-sheet.ts` — an agent with `canShareVideo` gets a choice first (Share link / Share video); everyone else, and any home, gets the link sheet as before. `lib/share/share-video.ts` asks the server until the MP4 is ready, downloads it to the cache (`expo-file-system`, already in the store build), and hands the FILE to the iOS share sheet. `components/ShareVideoNotice.tsx` (mounted in `_layout`) shows "Preparing video… 40%" / "Downloading… 60%". `state/agent.ts` keeps the flag when the photo/voice routes answer with the card alone.
+**Decisions**:
+- A column like `portrait_enabled` (phase505), not the dark Stripe plan: nothing to buy yet. Read apart from `AGENT_COLUMNS`, so the web deploy does not depend on the migration having been pushed.
+- No paywall or greyed button for agents without it — they see today's sheet.
+- No home films: an FMLS listing's film stays on percho.co (licence).
+- "Save Video" is excluded from the sheet: the build has no photo-library add permission (`savePhotosPermission: false`) and iOS ends an app that tries. Saving to the camera roll needs a store build.
+- The link is not put on the clipboard: the build has no clipboard module.
+**Verification**: web + mobile `tsc` clean; `lib/cloudflare` 6/6, `lib/share` 21/21; biome clean on the touched files (`server.ts` keeps a formatter complaint that is on main). The downloads API was called for real with our token on Suwanee Green (`b5320fff…`): ready in ~10 s, 47.5 MB, H.264 1080×1576, the URL answers 302 → 200. **Not seen on a device** — the choice sheet, the notice, and the share sheet being handed a file are untested on a phone, and nothing is in the app until an OTA.
+**Cost**: making and keeping the MP4 is free; each download is billed as the film's minutes delivered ($1 per 1,000 minutes — a 90 s film is ~$0.0015).
+**Risks**: (1) the film is 1080×1576, not 9:16 — Instagram and Rednote will crop or pad it. (2) The file carries no Percho mark and no agent card; the link page has both. An end card is a re-render, not built. (3) The film contains Google / Commons / MLS-gallery photos credited on the page, not in the file.
+**Next steps**: OTA on his word; then a real post from Vivian's phone. Pricing and the paywall when billing is switched on.
+
+
 ## 2026-12-03 00:34 UTC — phase591: the shared-film page shows the app icon beside "Percho"
 
 **Objective**: Owner, with a screenshot of `/watch/city/suwanee` opened from Facebook: 「左上角加上logo 还有别的需要加的吗」.
