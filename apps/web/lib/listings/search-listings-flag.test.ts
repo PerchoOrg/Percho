@@ -70,12 +70,13 @@ beforeEach(() => {
 describe('searchEntities / mapEntities — the listings option', () => {
   it('reads listings and communities by default', async () => {
     await searchEntities('oak');
-    expect(tables.sort()).toEqual(['communities', 'k12_schools', 'listings']);
+    // The second communities read is the misspelling fallback (phase657).
+    expect(tables.sort()).toEqual(['communities', 'communities', 'k12_schools', 'listings']);
   });
 
   it('search with listings off never touches the listings table', async () => {
     const res = await searchEntities('oak', { listings: false });
-    expect(tables.sort()).toEqual(['communities', 'k12_schools']);
+    expect(tables.sort()).toEqual(['communities', 'communities', 'k12_schools']);
     expect(res.listings).toEqual([]);
   });
 
@@ -94,7 +95,10 @@ describe('searchEntities / mapEntities — the listings option', () => {
 describe('searchEntities / mapEntities — only communities with a video', () => {
   it('search limits the community read to the grid set', async () => {
     await searchEntities('oak', { listings: false });
-    expect(inFilters).toEqual([['id', ['filmed-1', 'filmed-2']]]);
+    expect(inFilters).toEqual([
+      ['id', ['filmed-1', 'filmed-2']],
+      ['id', ['filmed-1', 'filmed-2']],
+    ]);
   });
 
   it('the map limits the community read to the same set', async () => {
@@ -108,6 +112,13 @@ describe('searchEntities — cities (phase409)', () => {
     const res = await searchEntities('peachtree', { listings: false });
     expect(res.cities.map((c) => c.slug)).toEqual(['peachtree-corners-ga']);
     expect(res.cities[0]?.posterUrl).toContain('thumbnail.jpg');
+  });
+
+  it('finds a misspelt filmed city when nothing matches exactly (phase657)', async () => {
+    const res = await searchEntities('suwnee', { listings: false });
+    expect(res.cities.map((c) => c.slug)).toEqual(['suwanee-ga']);
+    const typo = await searchEntities('peachtre cornrs', { listings: false });
+    expect(typo.cities.map((c) => c.slug)).toEqual(['peachtree-corners-ga']);
   });
 
   it('returns no city when none matches', async () => {

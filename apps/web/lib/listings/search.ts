@@ -50,6 +50,7 @@
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchCommunityListCards } from '@/lib/communities/list';
+import { fuzzyMatches } from '@/lib/listings/fuzzy-name';
 import type { SearchCandidateDTO, SearchPlaceDTO } from '@/lib/listings/search-place';
 import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
 
@@ -209,9 +210,13 @@ export function projectSearchCommunities(rows: CommunityRow[]): SearchCommunityD
  * published films' ids and names — nothing a buyer cannot already see.
  */
 export async function searchCities(q: string): Promise<SearchCityDTO[]> {
+  return (await filmedCities()).filter((c) => c.name.toLowerCase().includes(q));
+}
+
+/** Every city with a film, by name — `searchCities` before its filter. */
+async function filmedCities(): Promise<SearchCityDTO[]> {
   const films = await fetchCityFilms(createUncachedServiceClient());
   return [...films.values()]
-    .filter((f) => f.place.name.toLowerCase().includes(q))
     .sort((a, b) => a.place.name.localeCompare(b.place.name))
     .map((f) => ({
       slug: f.slug,
@@ -356,12 +361,53 @@ export async function searchEntities(
   }
   if (schoolRes.error) throw new Error(`search: schools read failed: ${schoolRes.error.message}`);
 
+  let communityRows = (communityRes.data ?? []) as CommunityRow[];
+  let cityHits = cities;
+  // No place by its exact letters: try them as a misspelling (phase657).
+  if (!zip && cityHits.length === 0 && communityRows.length === 0) {
+    const fuzzy = await fuzzyPlaces(supabase, q, videoIds);
+    cityHits = fuzzy.cities;
+    communityRows = fuzzy.communities;
+  }
+
   return {
     q,
-    cities,
+    cities: cityHits,
     schools: projectSearchSchools((schoolRes.data ?? []) as SchoolRow[]),
     listings: projectSearchListings((listingRes.data ?? []) as ListingRow[]),
-    communities: projectSearchCommunities((communityRes.data ?? []) as CommunityRow[]),
+    communities: projectSearchCommunities(communityRows),
+  };
+}
+
+/** Most places one misspelling may bring back; the nearest come first. */
+const FUZZY_LIMIT = 8;
+
+/**
+ * The filmed cities and communities whose name is close to `q`
+ * (`fuzzy-name.ts`). The filmed set is small — a few dozen communities and
+ * eight cities — so it is read whole and compared here.
+ */
+async function fuzzyPlaces(
+  supabase: ReturnType<typeof createUncachedAnonClient>,
+  q: string,
+  videoIds: string[],
+): Promise<{ cities: SearchCityDTO[]; communities: CommunityRow[] }> {
+  const [allCities, res] = await Promise.all([
+    filmedCities(),
+    supabase
+      .from('communities')
+      .select('id, slug, name, city, state, cover_storage_path, lat, lng')
+      .eq('status', 'active')
+      .in('id', videoIds)
+      .limit(COMMUNITY_LIMIT),
+  ]);
+  if (res.error) throw new Error(`search: fuzzy communities read failed: ${res.error.message}`);
+  return {
+    cities: fuzzyMatches(q, allCities, (c) => c.name).slice(0, FUZZY_LIMIT),
+    communities: fuzzyMatches(q, (res.data ?? []) as CommunityRow[], (c) => c.name).slice(
+      0,
+      FUZZY_LIMIT,
+    ),
   };
 }
 

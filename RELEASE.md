@@ -17,6 +17,9 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-12-04
+- Search now finds a neighbourhood or city with a video even when its name is misspelt — "harvesr" finds Harvest Park, "alphareta" finds Alpharetta
+
 ### 2026-12-03
 - When an agent's video shows the neighbourhood's name sign at the gate, Percho now finds it and opens their Spotlight with that video. A shop's sign nearby is no longer mistaken for the neighbourhood's entrance
 - On a home's page, the FMLS listing number and its last-updated date now sit right under the address, instead of at the very bottom of the page
