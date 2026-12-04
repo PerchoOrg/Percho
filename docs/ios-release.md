@@ -271,7 +271,7 @@ brokers), so the tracking answer is **No** everywhere.
 | Location | **No** | — | — | The app never calls `requestForegroundPermissions`; ZIP/city search is typed |
 | Contacts, Photos, Health, Financial, Browsing/Search history (outside the app), Diagnostics | **No** | — | — | Nothing collected. Crash reporting stays off until the owner adds a Sentry DSN (then add *Diagnostics → Crash Data, not linked*) |
 
-Account deletion (5.1.1(v)) exists: You tab → the round initial at the top right (Account) → Delete account (phase670), served by
+Account deletion (5.1.1(v)) exists: You tab → the first row (the agent card, else the email) → Account → Delete account (phase672), served by
 `/api/mobile/account`. The privacy policy says so in §4.
 
 ### Age rating — one answer changes
@@ -382,7 +382,7 @@ Known review risks (first submission commonly bounces once; budget 1–2 wks):
   rejected one is fine, an offensive one that appears is not.
 - 5.1.1 (data collection): labels must match the table above; the reviewer
   compares them with what the app visibly asks for.
-- 5.1.1(v) (account deletion): You tab → the round initial at the top right (Account) → Delete account (phase670); it is in the app,
+- 5.1.1(v) (account deletion): You tab → the first row (the agent card, else the email) → Account → Delete account (phase672); it is in the app,
   keep it reachable within two taps.
 
 ## Stage 4 — launch plan (2026-09-29, phase305)
