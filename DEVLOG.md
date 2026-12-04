@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:21 UTC — phase673: photo pins on the map; an `around` step for the page after the film; a story per film; Avensong re-cut
+
+**Objective**: Owner on phase669: 「做剩下的步骤 并且map里的圆点能不能变成圆的小图代表每一个poi？」 — step 2 (a wider research tier for the page, centres merged) and step 3 (a story per community, 「不要千篇一律 根据小区的位置价位环境 有变化的叙事方式」), Avensong only until he approves the rest.
+**Actions**:
+- Mobile `AroundPage`: map places are `PhotoPin`s — the place's photo in a 40 pt circle, its number on the rim; `tracksViewChanges` until the photo loads. `alsoHere` shown under a centre ("Regal Avalon, Rumi's Kitchen +1"; full list on `/around`).
+- Web `tour-steps/around.ts` + `'around'` in `run-community-tour.ts` (after `tag`) and `tour:batch`'s first half: five Google Nearby searches by kind within 5 mi, rating ≥ 4.2 / ≥ 40 reviews, operational, not administrative/religious, ≤ 6 new a kind, ≤ 30 a run; new places linked as `candidate` (never in the film: the plan reads `resolve` + approved only) with ONE photo each, tagged. Avensong: 29 new of 100 found, 13 photos — the page went from 12 places to ~30.
+- `lib/communities/around.ts`: places within 300 m of a `shopping_mall` are listed on it (`alsoHere`: Avalon ← Regal, Rumi's, Whole Foods; Halcyon ← Eclipse di Luna); "Things to do" is a type list now (the catch-all filed two car dealers), with Google's secondary types read too (YMCA, golf clubs filed as organisations).
+- `tour-orchestrator/story.ts` (7 tests incl. scheduler): `chooseStory` from the community's own place names, its surroundings and the profile's figures → water / club / value / town / schools / outdoors / everyday, first fit wins. The story's `lead` kinds move forward in the surroundings act (`groupBuckets` → `leadChapters`, opener and closer stay put) via `computeFinalShots` → `buildTourPlan` → `scheduleClips`; its `brief` goes into the narration prompt; `{key, why}` saved on the plan.
+- Avensong re-planned (run `dd7b9b97`): story **value** — "47% of Milton's typical home, schools in the top 4%"; order: own act → Cambridge High, Cogburn Woods → Freedom Park, North Park → Target, Park & Ride, Brooklyn Joe's, Planet Fitness. Assembly `3cdeb83c…`, Stream `a2f46aa27d00a0e7e88da072f3442c36`, 45 s.
+**Issues**: the explore step re-ran FEMA and got nothing, and Avensong's live profile lost its flood-zone row silently — `community:safety avensong` + `community:profile --apply` restored it (Hospital, Fire station, Flood zone). The `--allow-drop` guard does not catch one safety row going missing. phase671 and phase672 were taken by another session while this was in flight.
+**Next steps**: narrow OTA for the pins/`alsoHere` (if no other session has published since); owner looks at Avensong. The story rules and the `around` step reach other communities only on his word (one re-cut pass at the end).
+
 ## 2026-12-04 18:20 UTC — phase672: the You tab's first row is the account; the photo picker opens at once
 
 **Objective**: Owner on phase670, on his phone: 「you右上角的r不清楚是account管理 应该和第一行的qiao kw的信息合并过去 点击换头像卡顿很久才出选择照片的界面」.

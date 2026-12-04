@@ -175,6 +175,33 @@ describe('groupBuckets', () => {
     ]);
   });
 
+  it("plays the story's chapters first, after the opener's and before the closer (phase673)", () => {
+    const opener = block('outdoor', 'Freedom Park');
+    const closer = block('fitness', 'Planet Fitness');
+    const out = groupBuckets(
+      [
+        opener,
+        block('shopping', 'Publix'),
+        block('outdoor', 'North Park'),
+        block('dining', "Brooklyn Joe's"),
+        block('schools', 'Cambridge High School'),
+        closer,
+      ],
+      opener,
+      closer,
+      false,
+      ['schools', 'dining'],
+    );
+    expect(names(out)).toEqual([
+      'Freedom Park',
+      'North Park',
+      'Cambridge High School',
+      "Brooklyn Joe's",
+      'Publix',
+      'Planet Fitness',
+    ]);
+  });
+
   it('is a no-op when every block is already its own bucket', () => {
     const out = groupBuckets([block('dining', 'A'), block('shopping', 'B'), block('civic', 'C')]);
     expect(names(out)).toEqual(['A', 'B', 'C']);

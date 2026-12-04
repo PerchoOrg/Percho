@@ -33,7 +33,7 @@ import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-const FIRST_HALF = 'research,resolve,photos,ingest,listings,tag';
+const FIRST_HALF = 'research,resolve,photos,ingest,listings,tag,around';
 const SECOND_HALF = 'plan,generate,explore,assemble';
 
 function requireEnv(name: string): string {

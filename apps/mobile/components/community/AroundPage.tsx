@@ -21,12 +21,13 @@
  * control armed first — the first version let the page's arm overwrite the
  * control's, and Map and Watch again did nothing.
  */
-import { type Ref, useRef } from "react";
+import { type Ref, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
 import {
 	type Around,
+	alsoHereLine,
 	aroundRegion,
 	numberedPlaces,
 } from "../../lib/community/around";
@@ -139,6 +140,11 @@ export function AroundPage({
 												{p.name}
 											</Text>
 											<Text style={styles.distance}>{p.distance}</Text>
+											{!!p.alsoHere?.length && (
+												<Text style={styles.distance} numberOfLines={1}>
+													{alsoHereLine(p.alsoHere)}
+												</Text>
+											)}
 										</View>
 									))}
 									{GAP_KEYS.slice(row.length).map((k) => (
@@ -170,8 +176,9 @@ export function AroundPage({
 									<Text style={styles.listName} numberOfLines={1}>
 										{p.name}
 									</Text>
-									<Text style={styles.distance}>
+									<Text style={styles.distance} numberOfLines={1}>
 										{p.kind} · {p.distance}
+										{p.alsoHere?.length ? ` · ${alsoHereLine(p.alsoHere)}` : ""}
 									</Text>
 								</View>
 							</View>
@@ -226,23 +233,58 @@ export function AroundMap({
 				</Marker>
 			)}
 			{numberedPlaces(around).map((p) => (
-				<Marker
+				<PhotoPin
 					key={p.id}
-					coordinate={{ latitude: p.lat, longitude: p.lng }}
-					anchor={{ x: 0.5, y: 0.5 }}
+					place={p}
+					selected={p.id === selected}
 					onPress={onSelect ? () => onSelect(p.id) : undefined}
-					zIndex={p.id === selected ? 2 : 1}
-				>
-					<View style={[styles.pin, p.id === selected && styles.pinOn]}>
-						<Text
-							style={[styles.pinText, p.id === selected && styles.pinTextOn]}
-						>
-							{p.n}
-						</Text>
-					</View>
-				</Marker>
+				/>
 			))}
 		</MapView>
+	);
+}
+
+/**
+ * A place on the map as its own photo in a circle, its number on the rim
+ * (owner 2026-12-04: 「map里的圆点能不能变成圆的小图代表每一个poi」).
+ *
+ * A custom marker is snapshotted, and a remote photo is not there yet when
+ * it is: the marker tracks its view until the photo has loaded, then stops —
+ * a marker left tracking redraws on every frame of a pan.
+ */
+function PhotoPin({
+	place,
+	selected,
+	onPress,
+}: {
+	place: { lat: number; lng: number; n: number; photoUrl: string };
+	selected: boolean;
+	onPress?: () => void;
+}) {
+	const [loaded, setLoaded] = useState(false);
+	return (
+		<Marker
+			coordinate={{ latitude: place.lat, longitude: place.lng }}
+			anchor={{ x: 0.5, y: 0.5 }}
+			onPress={onPress}
+			zIndex={selected ? 2 : 1}
+			tracksViewChanges={!loaded || selected}
+		>
+			{/* The number sits on the rim, so the marker's own box leaves room for
+			    it: a marker is drawn from a snapshot of this view's bounds. */}
+			<View style={styles.photoPinBox}>
+				<View style={[styles.photoPin, selected && styles.photoPinOn]}>
+					<Image
+						source={{ uri: place.photoUrl }}
+						style={styles.photoPinImage}
+						onLoadEnd={() => setLoaded(true)}
+					/>
+				</View>
+				<View style={styles.photoPinNum}>
+					<Text style={styles.photoPinNumText}>{place.n}</Text>
+				</View>
+			</View>
+		</Marker>
 	);
 }
 
@@ -378,29 +420,46 @@ const styles = StyleSheet.create({
 		borderColor: colors.bg,
 		transform: [{ rotate: "45deg" }],
 	},
-	pin: {
-		width: 24,
-		height: 24,
-		borderRadius: 12,
+	photoPinBox: { padding: 7, alignItems: "center", justifyContent: "center" },
+	photoPin: {
+		width: 40,
+		height: 40,
+		borderRadius: 20,
+		borderWidth: 2.5,
+		borderColor: colors.bg,
+		backgroundColor: colors.surface2,
+	},
+	photoPinOn: {
+		width: 56,
+		height: 56,
+		borderRadius: 28,
+		borderColor: colors.accent,
+		borderWidth: 3,
+	},
+	photoPinImage: {
+		width: "100%",
+		height: "100%",
+		borderRadius: 999,
+		overflow: "hidden",
+	},
+	photoPinNum: {
+		position: "absolute",
+		right: 0,
+		top: 0,
+		minWidth: 18,
+		height: 18,
+		borderRadius: 9,
+		paddingHorizontal: 4,
 		backgroundColor: colors.accent,
-		borderWidth: 2,
+		borderWidth: 1.5,
 		borderColor: colors.bg,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	pinOn: {
-		width: 32,
-		height: 32,
-		borderRadius: 16,
-		backgroundColor: colors.bg,
-		borderWidth: 4,
-		borderColor: colors.accent,
-	},
-	pinText: {
+	photoPinNumText: {
 		fontFamily: fonts.ui,
-		fontSize: 12,
+		fontSize: 10,
 		fontWeight: "700",
 		color: colors.bg,
 	},
-	pinTextOn: { color: colors.accent },
 });

@@ -260,6 +260,12 @@ export interface NarrationContext {
   state: string | null;
   /** The research step's one-line take. Unused before 2026-08-20. */
   narrativeAngle?: string | null;
+  /**
+   * The story this film tells (`story.ts`, phase673) — what the lines build
+   * toward. Chosen from the community's facts, so it is not the same for every
+   * community the way the prompt's structure is.
+   */
+  story?: string | null;
   /** Community id — seeds the angle rotation. Falls back to the name. */
   seed?: string;
   /** What we know about each place, keyed by poi id. */
@@ -309,7 +315,7 @@ function buildNarrationPrompt(ctx: NarrationContext): string {
 
   return `Write the spoken narration for a ${ctx.sections.at(-1)?.endS.toFixed(0)}-second video tour of ${ctx.communityName}${where ? `, ${where}` : ''}.
 
-${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}
+${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
 The film is already cut. Here is what is on screen, when — with what we know
 about each place under it:
 

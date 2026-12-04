@@ -99,6 +99,35 @@ const OUTDOORS = new Set([
 ]);
 const SCHOOLS = new Set(['school', 'primary_school', 'secondary_school', 'school_district']);
 const SHOP = /(shopping_mall|_store$|^market$|department_store)/;
+/**
+ * Somewhere to go. A list, not "anything else": the catch-all filed two car
+ * dealers under Avensong's things to do (phase673).
+ */
+const DO = new Set([
+  'gym',
+  'fitness_center',
+  'yoga_studio',
+  'swimming_pool',
+  'sports_complex',
+  'sports_club',
+  'sports_activity_location',
+  'golf_course',
+  'bowling_alley',
+  'movie_theater',
+  'amusement_center',
+  'amusement_park',
+  'ice_skating_rink',
+  'library',
+  'museum',
+  'art_gallery',
+  'performing_arts_theater',
+  'amphitheatre',
+  'community_center',
+  'zoo',
+  'aquarium',
+  'tourist_attraction',
+  'event_venue',
+]);
 /** When Google gave no type, the research bucket decides. */
 const BY_BUCKET: Record<string, string> = {
   shopping: 'shop',
@@ -140,8 +169,9 @@ export function aroundKind(
   if (OUTDOORS.has(t)) return 'outdoors';
   if (ERRANDS.has(t)) return 'errands';
   if (EAT.test(t)) return 'eat';
-  if (SHOP.test(t)) return 'shop';
-  if (t) return 'do';
+  if (SHOP.test(t) && !t.startsWith('car_')) return 'shop';
+  if (DO.has(t) || types.some((x) => DO.has(x))) return 'do';
+  if (t) return null;
   return BY_BUCKET[bucket] ?? null;
 }
 
@@ -153,6 +183,8 @@ export interface AroundPlaceDTO {
   lat: number;
   lng: number;
   photoUrl: string;
+  /** Places inside this one — the shops and restaurants of a centre (phase673). */
+  alsoHere?: string[];
 }
 
 export interface AroundKindDTO {
@@ -181,7 +213,12 @@ export interface AroundCandidate {
   lat: number;
   lng: number;
   photoPath: string;
+  /** A centre other places sit inside (Google's `shopping_mall`): Avalon, Halcyon. */
+  complex?: boolean;
 }
+
+/** A place this close to a centre is inside it. */
+export const COMPLEX_M = 300;
 
 /**
  * Group, order and cap the candidates. PURE.
@@ -203,20 +240,44 @@ export function groupAround(
     if (!seen || c.distanceM < seen.distanceM) nearest.set(key, c);
   }
   const all = [...nearest.values()].sort((a, b) => a.distanceM - b.distanceM);
+  // A centre carries what is inside it (owner 2026-12-04, 「resolve merge」):
+  // Avalon, then Rumi's Kitchen and Regal Avalon as its own line, not three
+  // tiles of one place.
+  const centres = all.filter((c) => c.complex);
+  const inside = new Map<string, string[]>();
+  const merged = new Set<string>();
+  for (const c of all) {
+    if (c.complex) continue;
+    const centre = centres.find((m) => metres(m, c) <= COMPLEX_M);
+    if (!centre) continue;
+    inside.set(centre.poiId, [...(inside.get(centre.poiId) ?? []), c.name]);
+    merged.add(c.poiId);
+  }
   return AROUND_KINDS.flatMap((kind) => {
     const places = all
-      .filter((c) => c.kind === kind.key)
+      .filter((c) => c.kind === kind.key && !merged.has(c.poiId))
       .slice(0, perKind)
-      .map((c) => ({
-        id: c.poiId,
-        name: c.name,
-        distance: formatDistance(c.distanceM),
-        lat: c.lat,
-        lng: c.lng,
-        photoUrl: photoUrl(c.photoPath),
-      }));
+      .map((c) => {
+        const also = inside.get(c.poiId);
+        return {
+          id: c.poiId,
+          name: c.name,
+          distance: formatDistance(c.distanceM),
+          lat: c.lat,
+          lng: c.lng,
+          photoUrl: photoUrl(c.photoPath),
+          ...(also?.length ? { alsoHere: also } : {}),
+        };
+      });
     return places.length ? [{ key: kind.key, label: kind.label, places }] : [];
   });
+}
+
+/** Metres between two points; short distances, so a flat approximation. */
+function metres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const dy = (a.lat - b.lat) * 111_320;
+  const dx = (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dx, dy);
 }
 
 const CHUNK = 150;
@@ -335,6 +396,7 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
         poiId: r.poi_id,
         name: poi.name,
         kind,
+        complex: poi.types.includes('shopping_mall') || poi.type === 'shopping_mall',
         distanceM: r.distance_m,
         lat: poi.lat,
         lng: poi.lng,

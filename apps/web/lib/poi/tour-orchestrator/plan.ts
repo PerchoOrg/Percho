@@ -114,6 +114,8 @@ export async function buildTourPlan(
   cached?: Map<string, PhotoAnnotation>,
   /** The paid engine's cap and the clips already paid for (phase366.6). */
   seedance: SeedanceOptions = {},
+  /** The story's kinds of place, most wanted first (`story.ts`, phase673). */
+  lead: readonly string[] = [],
 ): Promise<TourPlan> {
   const needsCurating = photos.filter((p) => !cached?.has(p.photo_id));
   const curatorPhotos: CuratorPhoto[] = needsCurating.map((p) => ({
@@ -157,7 +159,7 @@ export async function buildTourPlan(
     return false;
   });
 
-  const scheduled = scheduleClips(usable, meta, seedance);
+  const scheduled = scheduleClips(usable, meta, seedance, lead);
   const guarded = guardClips(scheduled.clips, usable, meta);
   const vo = await runVoPass(guarded.clips);
 

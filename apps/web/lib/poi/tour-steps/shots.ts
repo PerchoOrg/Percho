@@ -525,6 +525,8 @@ export async function computeFinalShots(
    * never a city's.
    */
   owner?: { scope: TourScope; id: string },
+  /** The story's kinds of place, most wanted first (`story.ts`, phase673). */
+  lead: readonly string[] = [],
 ): Promise<{ shots: unknown[]; dropped: unknown[]; plan: unknown }> {
   const { data: photosRaw } = (await sb
     .from('poi_photos')
@@ -1007,10 +1009,15 @@ export async function computeFinalShots(
   const { COMMUNITY_SEEDANCE_MAX_CLIPS, SEEDANCE_MAX_CLIPS } = await import(
     '@/lib/poi/tour-orchestrator/scheduler'
   );
-  const plan = await buildTourPlan(planPhotos, cached, {
-    max: owner?.scope.kind === 'community' ? COMMUNITY_SEEDANCE_MAX_CLIPS : SEEDANCE_MAX_CLIPS,
-    ready: readySeedance,
-  });
+  const plan = await buildTourPlan(
+    planPhotos,
+    cached,
+    {
+      max: owner?.scope.kind === 'community' ? COMMUNITY_SEEDANCE_MAX_CLIPS : SEEDANCE_MAX_CLIPS,
+      ready: readySeedance,
+    },
+    lead,
+  );
 
   // Persist what was freshly annotated, so the next run of this step reuses it
   // instead of paying again (owner 2026-08-17: "every time rerun would make llm
