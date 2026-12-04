@@ -1,6 +1,6 @@
 import { macStepArgs } from '@/lib/zod/mac-steps';
 import { describe, expect, it } from 'vitest';
-import { isMacStep, macStepStatuses } from './mac-steps';
+import { isMacStep, macStepState, macStepStatuses } from './mac-steps';
 
 const row = (over: object) => ({
   target: 'explore',
@@ -69,5 +69,27 @@ describe('what the Mac is told', () => {
   it('knows its two steps', () => {
     expect(isMacStep('explore')).toBe(true);
     expect(isMacStep('assemble')).toBe(false);
+  });
+});
+
+describe('macStepState', () => {
+  const done = { state: 'done' as const, at: '2026-12-03T05:11:00Z', message: '27 links' };
+  it('reads a step run from the terminal off the run itself', () => {
+    expect(macStepState(undefined, undefined).state).toBe('idle');
+    expect(macStepState(undefined, { ran_at: '2026-12-03T05:00:00Z' }).state).toBe('done');
+    expect(macStepState(undefined, { error: 'explore_incomplete' })).toEqual({
+      state: 'failed',
+      message: 'explore_incomplete',
+    });
+  });
+  it('lets a waiting or running queue row win', () => {
+    const running = { state: 'running' as const, at: '2026-12-03T06:00:00Z', message: null };
+    expect(macStepState(running, { ran_at: '2026-12-03T07:00:00Z' }).state).toBe('running');
+  });
+  it('takes the newer of a finished row and the run', () => {
+    const failed = { state: 'failed' as const, at: '2026-12-03T06:00:00Z', message: '403' };
+    expect(macStepState(failed, { ran_at: '2026-12-03T05:00:00Z' }).state).toBe('failed');
+    expect(macStepState(failed, { ran_at: '2026-12-03T07:00:00Z' }).state).toBe('done');
+    expect(macStepState(done, undefined)).toEqual({ state: 'done', message: '27 links' });
   });
 });

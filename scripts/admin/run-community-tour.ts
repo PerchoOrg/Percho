@@ -117,7 +117,7 @@ function parseArgs(): {
 async function main() {
   const { slug, steps, runId: explicitRun, city, agentFilm, listingsAnyway } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
-  const { getRun } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
+  const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
   const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
   const sb: any = createClient(
@@ -284,6 +284,9 @@ async function main() {
           city || (agentFilm && (await hasReadyFilm(sb, community.id)))
             ? { skipped: true }
             : await runExplore(sb, slug);
+        // On the run, so the page's Explore chip reads it whoever ran the
+        // step — the page's queue only knows the runs it asked for (phase657).
+        if (!(result as { skipped?: boolean }).skipped) await saveStep(sb, run, 'explore', result);
         break;
       case 'assemble':
         result = await runAssemble(sb, run, undefined, undefined, true, agentFilm);
