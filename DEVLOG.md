@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 17:20 UTC — phase665: You tab with two section heads (demo); feedback build starts
+
+**Objective**: Owner on `/demos/feedback-v1`: 「you里的section太多 feedback title + feedback button is 冗余 重新设计下这个页面」; step 4 (the place page's "Something wrong on this page?") 「要做」; notify by 「邮件和后台」.
+**Actions**: demo `apps/web/public/demos/you-tab-v3/` (Chinese; three phones: today's whole page, the new one, the Account page). New: the account is a round initial at the right of the "You" title ("Sign in" when signed out) opening an Account page (email, Change password for email accounts, Sign out, Delete account); SETTINGS and ACCOUNT heads go; one card with no head under the preferences — Sound autoplay, I'm an agent, Send feedback; the footer drops "Contact & support" and "Delete account". Persona, RECENT and YOUR PREFERENCES unchanged. Covers are live community covers by URL.
+**Decisions**: the feedback form, the place-page entry, the table, the API, the email and /admin/feedback are approved and built now; the You tab entry follows his answer on this demo.
+**Next steps**: his yes on the You tab, and whether "I'm an agent" stays in the card or moves into Account.
+
 ## 2026-12-04 16:54 UTC — phase664: in-app feedback, design (demo)
 
 **Objective**: Owner: 「加一个contact us 或者feature request 或者feedback功能在ios里 给我设计」.

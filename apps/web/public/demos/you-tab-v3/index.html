@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You 页重新设计</title>
+<style>
+:root{
+  --bg:#fff; --surface2:#F2F2F2; --border:#E2E2E2; --ink:#111; --ink2:#5E5E5E; --ink3:#737373;
+  --green:#0E4534; --neg:#B3402A; --page:#F4F4F2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:var(--serif);font-size:30px;margin:0 0 8px}
+.lead{font-size:16px;line-height:1.65;color:#333;max-width:740px;margin:0 0 6px}
+.lead ol{margin:6px 0;padding-left:22px}
+.step{margin-top:34px}
+.step h2{font-size:19px;margin:0 0 6px}
+.step p{font-size:15px;line-height:1.6;color:#444;max-width:740px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 12px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:600;margin:0 4px 8px}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.5;max-width:320px}
+
+.phone{width:320px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:100%;border-radius:35px;background:var(--bg);overflow:hidden;position:relative}
+.status{height:40px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font-size:13px;font-weight:600}
+.body{padding:4px 17px 18px}
+.tabbar{height:62px;border-top:.5px solid var(--border);display:flex;justify-content:space-around;padding-top:8px;font-size:10px;color:var(--ink3)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar i{width:22px;height:22px;border-radius:6px;background:#D8D8D8;display:block}
+.tabbar .on{color:var(--green)} .tabbar .on i{background:var(--green)}
+
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.title{font-family:var(--serif);font-weight:700;font-size:28px}
+.me{width:34px;height:34px;border-radius:50%;background:var(--surface2);border:.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--ink)}
+.signin{font-size:15px;font-weight:600;color:var(--green)}
+.persona{background:var(--green);border-radius:16px;padding:15px;color:#fff}
+.persona .e{font-size:10.5px;font-weight:600;letter-spacing:.07em;color:rgba(255,255,255,.72)}
+.persona .n{font-family:var(--serif);font-weight:700;font-size:22px;margin-top:4px}
+.sh{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink2);margin:18px 0 7px;text-transform:uppercase}
+.sh .acct{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);font-size:13px}
+.strip{display:flex;gap:8px;margin-right:-17px;overflow:hidden}
+.rc{flex:0 0 118px}
+.rc .p{height:88px;border-radius:14px;background:#ddd center/cover;position:relative}
+.rc .ctl{position:absolute;top:5px;right:5px;display:flex;gap:4px}
+.rc .ctl i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.rc .ctl i.on{background:#FF3B4E;color:#fff}
+.rc .t{font-size:12.5px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{border:.5px solid var(--border);border-radius:16px;padding:4px 12px}
+.gh{font-size:13px;font-weight:600;color:var(--ink2);padding:8px 0 2px}
+.gh.split{border-top:.5px solid var(--border);margin-top:4px;padding-top:12px}
+.pr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:15px}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:block}.dots i.on{background:var(--green);border-color:var(--green)}
+.fr{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}
+.note{font-size:12.5px;color:var(--ink2);padding:2px 0 6px}
+.r{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:8px 0;border-top:.5px solid var(--border);font-size:15px}
+.r.first{border-top:0}
+.chev{color:var(--ink3);font-size:18px}
+.danger{color:var(--neg)}
+.sw{width:42px;height:26px;border-radius:13px;background:#1B7A4D;position:relative;flex:0 0 auto}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff}
+.foot{text-align:center;font-size:12px;color:var(--ink3);margin-top:18px;line-height:1.7}
+.foot b{font-weight:400;color:var(--ink2)}
+.gone{position:relative;opacity:.35}
+.x{outline:2.5px solid #D9534F;outline-offset:3px;border-radius:12px}
+.new{outline:2.5px solid #E8A33A;outline-offset:3px;border-radius:16px}
+.newc{outline:2.5px solid #E8A33A;outline-offset:3px;border-radius:50%}
+.navb{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--green);margin:2px 0 6px}
+.big{font-family:var(--serif);font-weight:700;font-size:26px;margin:2px 0 14px}
+.ident{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.ident .me{width:44px;height:44px;font-size:17px}
+.ask{background:#fff;border-radius:14px;padding:16px 18px;margin-top:36px;max-width:760px;font-size:15px;line-height:1.7;border:1px solid #e4e4e0}
+.ask ol{margin:6px 0 0;padding-left:20px}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>You 页：从 5 个小标题减到 2 个</h1>
+<div class="lead">
+现在 You 页往下有 RECENT、YOUR PREFERENCES、SETTINGS、ACCOUNT 四个小标题，再加上次设计的 FEEDBACK 就是五个，后三个底下都只有一两行。改法：
+<ol>
+<li><b>账号挪到右上角</b>：“You” 标题右边一个圆形首字母头像（没登录时是 “Sign in”）。点开是一页 Account：邮箱、Change password、Sign out、Delete account。</li>
+<li><b>SETTINGS 和 ACCOUNT 两个小标题都去掉</b>：Preferences 下面只剩一张没有标题的卡片，三行：Sound autoplay、I’m an agent、Send feedback。</li>
+<li><b>页脚变短</b>：“Contact &amp; support” 网页链接去掉（Send feedback 替代它），Delete account 进 Account 页。页脚只剩 Privacy · Terms · Credits 和版本号。</li>
+</ol>
+上面的 Percho type 卡、RECENT 和 YOUR PREFERENCES 不动。<span class="key" style="background:#D9534F"></span>红框 = 去掉或挪走，<span class="key" style="background:#E8A33A"></span>橙框 = 新的。
+</div>
+
+<div class="step">
+<h2>整页对比（一张长截图，从上滑到底）</h2>
+<div class="row">
+
+ <!-- NOW -->
+ <div class="col">
+ <div class="lbl">现在</div>
+ <div class="phone"><div class="scr">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="body">
+   <div class="top"><span class="title">You</span></div>
+   <div class="persona"><div class="e">YOUR PERCHO TYPE</div><div class="n">Quiet Explorer</div></div>
+   <div class="sh">Recent</div>
+   <div class="strip">
+    <div class="rc"><div class="p" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg)"><div class="ctl"><i>👎</i><i class="on">♥</i></div></div><div class="t">Hillshire</div></div>
+    <div class="rc"><div class="p" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg)"><div class="ctl"><i>👎</i><i class="on">♥</i></div></div><div class="t">Great Sky</div></div>
+    <div class="rc"><div class="p" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg)"><div class="ctl"><i>👎</i><i>♡</i></div></div><div class="t">Waterhaven</div></div>
+   </div>
+   <div class="sh">Your preferences</div>
+   <div class="card">
+    <div class="gh">What matters to you</div>
+    <div class="pr"><span>Safety</span><span class="dots"><i></i><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div class="pr"><span>Schools</span><span class="dots"><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+    <div class="pr"><span>Convenience</span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div>
+    <div class="pr"><span>Potential</span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div>
+    <div class="pr"><span>Cost</span><span class="dots"><i></i><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div class="gh split">From the places you liked</div>
+    <div class="fr"><span>Where</span><span>Cumming · Suwanee</span></div>
+    <div class="fr"><span>Home value</span><span>$520K – $640K</span></div>
+    <div class="fr"><span>Schools</span><span>A</span></div>
+    <div class="note">From 2 places you liked.</div>
+    <div class="r"><span class="danger">Reset preferences</span></div>
+   </div>
+   <div class="x" style="margin-top:6px;padding:0 2px 4px">
+    <div class="sh">Settings</div>
+    <div class="card"><div class="r first"><span>Sound autoplay</span><span class="sw"></span></div></div>
+   </div>
+   <div class="x" style="margin-top:6px;padding:0 2px 4px">
+    <div class="sh">Feedback</div>
+    <div class="card"><div class="r first"><span>Send feedback</span><span class="chev">›</span></div></div>
+   </div>
+   <div class="x" style="margin-top:6px;padding:0 2px 4px">
+    <div class="sh">Account <span class="acct">&nbsp;&nbsp;alex@example.com</span></div>
+    <div class="card"><div class="r first"><span>Change password</span></div><div class="r"><span>I’m an agent</span><span class="chev">›</span></div><div class="r"><span>Sign out</span></div></div>
+   </div>
+   <div class="foot"><b>Privacy</b> · <b>Terms</b> · <b class="x" style="padding:0 2px">Contact &amp; support</b> · <b>Credits</b> · <b class="x" style="padding:0 2px">Delete account</b><br>Percho 1.1.4 (build 30)</div>
+  </div>
+  <div class="tabbar"><div><i></i>Feed</div><div><i></i>Search</div><div><i></i>Saved</div><div class="on"><i></i>You</div></div>
+ </div></div>
+ <div class="cap">五个小标题（加上上次设计的 FEEDBACK）。后三个各只有一两行。</div>
+ </div>
+
+ <!-- NEW -->
+ <div class="col">
+ <div class="lbl">新</div>
+ <div class="phone"><div class="scr">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="body">
+   <div class="top"><span class="title">You</span><span class="me newc">A</span></div>
+   <div class="persona"><div class="e">YOUR PERCHO TYPE</div><div class="n">Quiet Explorer</div></div>
+   <div class="sh">Recent</div>
+   <div class="strip">
+    <div class="rc"><div class="p" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg)"><div class="ctl"><i>👎</i><i class="on">♥</i></div></div><div class="t">Hillshire</div></div>
+    <div class="rc"><div class="p" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg)"><div class="ctl"><i>👎</i><i class="on">♥</i></div></div><div class="t">Great Sky</div></div>
+    <div class="rc"><div class="p" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg)"><div class="ctl"><i>👎</i><i>♡</i></div></div><div class="t">Waterhaven</div></div>
+   </div>
+   <div class="sh">Your preferences</div>
+   <div class="card">
+    <div class="gh">What matters to you</div>
+    <div class="pr"><span>Safety</span><span class="dots"><i></i><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div class="pr"><span>Schools</span><span class="dots"><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+    <div class="pr"><span>Convenience</span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div>
+    <div class="pr"><span>Potential</span><span class="dots"><i></i><i class="on"></i><i></i><i></i></span></div>
+    <div class="pr"><span>Cost</span><span class="dots"><i></i><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div class="gh split">From the places you liked</div>
+    <div class="fr"><span>Where</span><span>Cumming · Suwanee</span></div>
+    <div class="fr"><span>Home value</span><span>$520K – $640K</span></div>
+    <div class="fr"><span>Schools</span><span>A</span></div>
+    <div class="note">From 2 places you liked.</div>
+    <div class="r"><span class="danger">Reset preferences</span></div>
+   </div>
+   <div class="card new" style="margin-top:22px">
+    <div class="r first"><span>Sound autoplay</span><span class="sw"></span></div>
+    <div class="r"><span>I’m an agent</span><span class="chev">›</span></div>
+    <div class="r"><span>Send feedback</span><span class="chev">›</span></div>
+   </div>
+   <div class="foot"><b>Privacy</b> · <b>Terms</b> · <b>Credits</b><br>Percho 1.1.4 (build 30)</div>
+  </div>
+  <div class="tabbar"><div><i></i>Feed</div><div><i></i>Search</div><div><i></i>Saved</div><div class="on"><i></i>You</div></div>
+ </div></div>
+ <div class="cap">两个小标题。账号在右上角的圆圈里，其余三行合成一张没有标题的卡片。</div>
+ </div>
+
+ <!-- ACCOUNT PAGE -->
+ <div class="col">
+ <div class="lbl">点右上角头像 → Account 页</div>
+ <div class="phone"><div class="scr" style="min-height:560px">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="body">
+   <div class="navb">‹ You</div>
+   <div class="big">Account</div>
+   <div class="ident"><span class="me">A</span><div><div style="font-size:15px;font-weight:600">alex@example.com</div><div style="font-size:12.5px;color:var(--ink3)">Signed in with email</div></div></div>
+   <div class="card" style="margin-top:14px">
+    <div class="r first"><span>Change password</span></div>
+    <div class="r"><span>Sign out</span></div>
+   </div>
+   <div style="text-align:center;margin-top:26px;font-size:14px" class="danger">Delete account</div>
+  </div>
+ </div></div>
+ <div class="cap">Apple 登录的账号没有 Change password（和现在一样）。没登录时右上角是绿色 “Sign in”，点了直接进登录页。</div>
+ </div>
+
+</div>
+</div>
+
+<div class="step">
+<h2>经纪人的 You 页</h2>
+<p>最上面的经纪人卡片和 MY SPOTLIGHTS 不动（经纪人没有 Percho type 卡）。底下同样是一张没有标题的卡片，只有两行：Sound autoplay、Send feedback（经纪人本来就看不到 “I’m an agent”）。</p>
+</div>
+
+<div class="ask">
+<b>反馈功能本身</b>（表单、社区页 “Something wrong on this page?”、邮件 + 后台）按你的回复已经开始写，入口按这一页放。<br>
+<b>请回复：</b>
+<ol>
+<li>这样改 You 页可以吗？回 “可以” 就一起做。</li>
+<li>“I’m an agent” 放在这张卡里，还是也收进 Account 页？</li>
+</ol>
+</div>
+</div>
+</body>
+</html>
