@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 08:45 UTC — phase659: schools stay together; shops capped at four; Avensong re-cut
+
+**Objective**: Owner, on Avensong's second half (10 shop shots) and the schools split across it: 「先找找为啥」, then yes to both fixes — 「long video doesnt mean value」 — and an idea to put several shops in one frame "like a social media post" (demo asked for).
+**Found**:
+- Shop share is not new. Across the 54 live community films commercial shots (shopping, dining, errands, fitness, nightlife, asian_community, other) ran 25–52% — Aberdeen (2026-08-20) 28%, Avensong 45%, Governors Preserve / Waterside 52%. The surroundings budget takes up to 15 places that have a photo, with no limit by kind, so a community with little footage of its own (Avensong: 5 own shots) is filled with storefronts.
+- Schools split in 3 films (Avensong, Woodmont, Hillbrooke): the surroundings act pins the Curator's opener and closer blocks, and `groupBuckets` left pinned blocks outside their own chapter. Avensong opened the act on Cambridge High (aerial) with Cogburn Woods 11 shots later; Woodmont and Hillbrooke closed on the high school, far from the middle school.
+- The storyline as built: act 1 = the community's own places in walk-through order (`amenity.ts`); act 2 = opener block, then places by the Curator's time-of-day (a day in order), each bucket one chapter at its first block's position (schools elementary → middle → high), closer last; narration written per shot afterwards.
+**Actions**:
+- `scheduler.ts` `groupBuckets`: the opener's chapter follows the opener; the closer's chapter comes just before the closer (all buckets, not only schools — the 2026-08-19 "same group together" rule). Tests: Avensong and Woodmont shapes; the old "pinned opener/closer stay apart from their chapter" test inverted.
+- `photos.ts` `capCommercialPois` (+ `commercial-cap.test.ts`, 4 tests), applied in `plan.ts` after `preferNearPois`: at most 4 commercial places, and no more than the act's non-commercial places; one per kind first, nearest first; a POI with a hand-approved photo always stays. The film gets shorter instead of filled.
+- Avensong re-planned on run `dd7b9b97` (`--steps plan,generate,explore,assemble`): 22 → 17 shots, 63 → 49 s; assembly `0fdc77b3…`, Stream `48d8aff361489d656674bc6108ad933a`. Order: entrance, pool, landscaping ×3, Cambridge High + Cogburn Woods, Freedom Park, North Park, Halcyon, Avalon, Windward Park & Ride, Brooklyn Joe's, Planet Fitness.
+- Demo `apps/web/public/demos/nearby-shops-v1/` (Chinese): four Avensong shops in one 4–6 s frame three ways — A 2×2 grid, B 1-second quick cuts, C map with photo bubbles at their real bearing/distance.
+**Issues**: Halcyon and Avalon stayed over Publix because their photos carry a hand approval from another community's review (approval is per photo, so it travels with the shared POI). Windward Park & Ride (transit, a sign) entered once the shops left room. The three landscaping shots in act 1 are near-duplicates (crape myrtles). `film_short` still says "add places or photos" under 55 s — the opposite of the new rule; not changed.
+**Verification**: web tsc 0; vitest lib/poi 538 passed; full suite 1864 passed, 1 failed (`devlog-order`, pre-existing on main: phase656.1 below phase656).
+**Next steps**: owner picks A / B / C (or a mix); his word before re-cutting Woodmont, Hillbrooke or the shop-heavy films (no backfill without a named batch); whether `film_short` should go.
+
 ## 2026-12-04 08:25 UTC — phase657.1: Avensong (Milton) — a film for the community an outside user searched for
 
 **Objective**: Owner: 「做1和2」 — 1 was a film for Avensong. An outside user (Apple sign-in, `andersonjodan@…`) searched "Avensong" on 2026-12-03 16:09, tapped Request (`community_requests` #4, before signing in, so `user_id` is null), signed in, opened the agent sign-up and left. Searched again 2026-12-04 07:36 (no account on that row).

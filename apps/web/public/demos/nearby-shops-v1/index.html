@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>周边的店：一个画面放几家</title>
+<style>
+body{margin:0;padding:20px;font-family:-apple-system,"PingFang SC",sans-serif;color:#111;background:#fff;max-width:760px;margin:auto}
+h1{font-size:20px}h2{font-size:17px;margin:32px 0 6px}p{font-size:15px;line-height:1.6;color:#5e5e5e;margin:0 0 10px}
+.card{position:relative;width:280px;height:409px;border-radius:16px;overflow:hidden;background:#111;margin:14px 0 6px}
+.card img{display:block}
+.vo{font-size:14px;color:#0E4534;margin:6px 0 0}
+.cap{position:absolute;left:14px;right:14px;top:14px;color:#fff;font:600 15px/1.25 Georgia,serif;text-shadow:0 1px 6px rgba(0,0,0,.6);z-index:5}
+.cap small{display:block;font:500 11px -apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+.tag{position:absolute;margin:0;left:8px;bottom:8px;color:#fff;font:600 12px -apple-system,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.tag span{font-weight:400;opacity:.85}
+
+/* A — four in one frame */
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding-top:62px;background:#0E4534}
+.grid div{position:relative;overflow:hidden;opacity:0;animation:pop 6s infinite}
+.grid img{width:100%;height:100%;object-fit:cover;animation:drift 6s infinite}
+.grid div:nth-child(2){animation-delay:.35s}.grid div:nth-child(3){animation-delay:.7s}.grid div:nth-child(4){animation-delay:1.05s}
+@keyframes pop{0%{opacity:0;transform:scale(.92)}6%{opacity:1;transform:scale(1)}88%{opacity:1}96%,100%{opacity:0}}
+@keyframes drift{0%{transform:scale(1)}100%{transform:scale(1.12)}}
+
+/* B — quick cuts */
+.flick div{position:absolute;inset:0;opacity:0;animation:flick 4s infinite}
+.flick img{width:100%;height:100%;object-fit:cover;animation:push 4s infinite}
+.flick div:nth-child(2){animation-delay:1s}.flick div:nth-child(3){animation-delay:2s}.flick div:nth-child(4){animation-delay:3s}
+.flick .tag{left:14px;bottom:18px;font-size:15px}
+@keyframes flick{0%{opacity:0}2%{opacity:1}25%{opacity:1}27%,100%{opacity:0}}
+@keyframes push{0%{transform:scale(1.02)}25%{transform:scale(1.1)}100%{transform:scale(1.1)}}
+
+/* C — map with photo bubbles */
+.map{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#1d5a46 0,#0E4534 70%)}
+.ring{position:absolute;left:50%;top:50%;border:1px dashed rgba(255,255,255,.28);border-radius:50%;transform:translate(-50%,-50%)}
+.ring b{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font:500 9px -apple-system,sans-serif;color:rgba(255,255,255,.6);background:#155240;padding:0 3px}
+.home{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25)}
+.home i{position:absolute;top:-4px;left:20px;font:600 12px Georgia,serif;color:#fff;white-space:nowrap;font-style:normal}
+.bub{position:absolute;width:84px;transform:translate(-50%,-50%) scale(0);animation:bub 6s infinite;text-align:center}
+.bub img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin:auto}
+.bub em{display:block;font:600 10px/1.2 -apple-system,sans-serif;color:#fff;font-style:normal;margin-top:3px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bub.b2{animation-delay:.4s}.bub.b3{animation-delay:.8s}.bub.b4{animation-delay:1.2s}
+@keyframes bub{0%{transform:translate(-50%,-50%) scale(0)}7%{transform:translate(-50%,-50%) scale(1.08)}10%{transform:translate(-50%,-50%) scale(1)}88%{transform:translate(-50%,-50%) scale(1);opacity:1}96%,100%{opacity:0}}
+</style>
+</head>
+<body>
+<h1>周边的店：一个画面放几家</h1>
+<p>现在的片子里，每家店单独一个镜头，每个 2.5–3.5 秒。Avensong 有 10 家，片子后半段将近半分钟都是店门口。</p>
+<p>下面三种做法都把 4 家放进<strong>一个 4–6 秒的画面</strong>：Publix、Planet Fitness、Brooklyn Joe's、India Plaza，都是 Avensong 的真实照片和距离。旁白也只说一句。</p>
+
+<h2>A 四宫格</h2>
+<p>像社交媒体的拼图帖。四张依次出现，每格写店名和距离。一眼看全，最省时间。</p>
+<div class="card">
+  <div class="cap"><small>Everyday stops</small>All within a mile and a half</div>
+  <div class="grid">
+    <div><img src="/demos/nearby-shops-v1/publix-super-market-at-bethany-village.jpg" alt=""><p class="tag">Publix <span>0.8 mi</span></p></div>
+    <div><img src="/demos/nearby-shops-v1/planet-fitness.jpg" alt=""><p class="tag">Planet Fitness <span>0.5 mi</span></p></div>
+    <div><img src="/demos/nearby-shops-v1/brooklyn-joe-s-milton.jpg" alt=""><p class="tag">Brooklyn Joe's <span>0.6 mi</span></p></div>
+    <div><img src="/demos/nearby-shops-v1/india-plaza.jpg" alt=""><p class="tag">India Plaza <span>1.4 mi</span></p></div>
+  </div>
+</div>
+<p class="vo">旁白：「Groceries, a gym and dinner are all within a mile and a half.」</p>
+
+<h2>B 快切</h2>
+<p>四张照片各 1 秒，一张接一张，像短视频的节奏。还是一张一张看，但整段只有 4 秒，不拖。</p>
+<div class="card flick">
+  <div><img src="/demos/nearby-shops-v1/publix-super-market-at-bethany-village.jpg" alt=""><p class="tag">Publix <span>· 0.8 mi</span></p></div>
+  <div><img src="/demos/nearby-shops-v1/planet-fitness.jpg" alt=""><p class="tag">Planet Fitness <span>· 0.5 mi</span></p></div>
+  <div><img src="/demos/nearby-shops-v1/brooklyn-joe-s-milton.jpg" alt=""><p class="tag">Brooklyn Joe's <span>· 0.6 mi</span></p></div>
+  <div><img src="/demos/nearby-shops-v1/india-plaza.jpg" alt=""><p class="tag">India Plaza <span>· 1.4 mi</span></p></div>
+</div>
+<p class="vo">旁白同上，一句话盖住四张。</p>
+
+<h2>C 地图气泡</h2>
+<p>小区在中间，店在它真实的方向和距离上冒出来。看得出“店都在哪一边、多远”，这是单张照片说不出来的。</p>
+<div class="card">
+  <div class="map">
+    <div class="ring" style="width:160px;height:160px"><b>1 mi</b></div>
+    <div class="ring" style="width:320px;height:320px"><b>2 mi</b></div>
+    <div class="home"><i>Avensong</i></div>
+    <div class="bub" style="left:calc(50% - 39px);top:calc(50% - 55px)"><img src="/demos/nearby-shops-v1/publix-super-market-at-bethany-village.jpg" alt=""><em>Publix · 0.8 mi</em></div>
+    <div class="bub b2" style="left:calc(50% + 34px);top:calc(50% + 50px)"><img src="/demos/nearby-shops-v1/planet-fitness.jpg" alt=""><em>Planet Fitness · 0.5 mi</em></div>
+    <div class="bub b3" style="left:calc(50% - 46px);top:calc(50% + 50px)"><img src="/demos/nearby-shops-v1/brooklyn-joe-s-milton.jpg" alt=""><em>Brooklyn Joe's · 0.6 mi</em></div>
+    <div class="bub b4" style="left:calc(50% - 80px);top:calc(50% + 142px)"><img src="/demos/nearby-shops-v1/india-plaza.jpg" alt=""><em>India Plaza · 1.4 mi</em></div>
+  </div>
+  <div class="cap"><small>Everyday stops</small>All within a mile and a half</div>
+</div>
+<p class="vo">旁白同上。气泡按真实方向和距离画；Planet Fitness 和 Brooklyn Joe's 几乎在同一个位置，所以左右分开了一点。</p>
+
+<h2>我的建议</h2>
+<p>A 做“日常”（超市、健身、吃饭），一个画面就够。像 Avalon、Halcyon 这种本身值得逛的地方，还是单独给一个镜头。C 信息最多，但画面是画出来的，和片子里其他实拍镜头放在一起，风格可能跳。</p>
+<p>回复 A、B、C 或者组合就行。</p>
+</body>
+</html>
