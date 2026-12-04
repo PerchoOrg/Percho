@@ -129,6 +129,14 @@ export interface TourHeroProps {
 	 * community's film; a city's chapters are already that broad.
 	 */
 	chipClasses?: boolean;
+	/**
+	 * The film at the whole screen, as the feed card shows it (phase677,
+	 * owner: 「需要有办法看feed全卡片大小的视频 不然通过搜索进来的只能看到一部分」).
+	 * The page owns the height; the hero draws the way in — a tap on the film
+	 * or the box beside the switch — and, while it is on, back is the way out.
+	 */
+	expanded?: boolean;
+	onToggleExpand?: () => void;
 }
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
@@ -244,6 +252,34 @@ function TourVideo({
 	);
 }
 
+/**
+ * Two corner brackets, lower left and upper right: apart for "open to the
+ * whole screen", turned to face each other for "back to the page". Drawn
+ * from borders — the redline glyph font has no such mark.
+ */
+function ExpandGlyph({ inward }: { inward: boolean }) {
+	return (
+		<View style={styles.expandGlyph}>
+			<View
+				style={[
+					styles.expandCorner,
+					inward
+						? { top: 0, right: 0, borderLeftWidth: 2, borderBottomWidth: 2 }
+						: { top: 0, right: 0, borderRightWidth: 2, borderTopWidth: 2 },
+				]}
+			/>
+			<View
+				style={[
+					styles.expandCorner,
+					inward
+						? { bottom: 0, left: 0, borderRightWidth: 2, borderTopWidth: 2 }
+						: { bottom: 0, left: 0, borderLeftWidth: 2, borderBottomWidth: 2 },
+				]}
+			/>
+		</View>
+	);
+}
+
 export function TourHero(props: TourHeroProps) {
 	const {
 		width,
@@ -264,6 +300,8 @@ export function TourHero(props: TourHeroProps) {
 		photos,
 		onOpenPhoto,
 		chipClasses = false,
+		expanded = false,
+		onToggleExpand,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -306,9 +344,11 @@ export function TourHero(props: TourHeroProps) {
 	// plays, with the names under it (phase578, owner's pick "B" off
 	// `/demos/explore-film-controls-v1`). It was a scrolling row of pills.
 	const progress = tourGroupProgress(segments, keyByIndex, ratio);
+	// At the whole screen the foot clears the home indicator.
+	const lift = expanded ? insets.bottom : 0;
 	const strip =
 		videoUrl && groups.length > 0 ? (
-			<View style={styles.jumpRow}>
+			<View style={[styles.jumpRow, { bottom: 12 + lift }]}>
 				{groups.map((g) => {
 					const active = g.key === activeKey;
 					return (
@@ -344,17 +384,24 @@ export function TourHero(props: TourHeroProps) {
 	return (
 		<View style={{ width, height, backgroundColor: explore.overlayBg }}>
 			{videoUrl ? (
-				<TourVideo
-					url={videoUrl}
-					{...(watchId ? { watchId } : {})}
-					width={width}
-					height={height}
-					segments={segments}
-					onActiveChange={onTick}
-					seekRef={seekRef}
-					// The film and its sound wait under the photos too.
-					suspended={!pageFocused || showingPhotos}
-				/>
+				<Pressable
+					onPress={onToggleExpand}
+					disabled={!onToggleExpand || expanded}
+					accessibilityRole="button"
+					accessibilityLabel="Watch the film full screen"
+				>
+					<TourVideo
+						url={videoUrl}
+						{...(watchId ? { watchId } : {})}
+						width={width}
+						height={height}
+						segments={segments}
+						onActiveChange={onTick}
+						seekRef={seekRef}
+						// The film and its sound wait under the photos too.
+						suspended={!pageFocused || showingPhotos}
+					/>
+				</Pressable>
 			) : heroUrl ? (
 				<Image
 					source={{ uri: heroUrl }}
@@ -414,7 +461,7 @@ export function TourHero(props: TourHeroProps) {
 
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
 				<Pressable
-					onPress={onBack}
+					onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
 					hitSlop={10}
 					style={({ pressed }) => [
 						CORNER_DISC_STYLE,
@@ -442,7 +489,7 @@ export function TourHero(props: TourHeroProps) {
 			{/* Over the strip's line: the place at the left, the switch at the
 			    right. Both stay put when the switch is thrown. */}
 			<View
-				style={[styles.foot, { bottom: strip ? 50 : 14 }]}
+				style={[styles.foot, { bottom: (strip ? 50 : 14) + lift }]}
 				pointerEvents="box-none"
 			>
 				{/* The card's label: the distance, then the place, on one line. */}
@@ -462,38 +509,59 @@ export function TourHero(props: TourHeroProps) {
 				) : (
 					<View />
 				)}
-				{stills && (
-					<View style={styles.switch}>
-						{(["video", "photos"] as const).map((m) => {
-							const on = mode === m;
-							return (
-								<Pressable
-									key={m}
-									onPress={() => setMode(m)}
-									hitSlop={{ top: 8, bottom: 8 }}
-									accessibilityRole="button"
-									accessibilityState={{ selected: on }}
-									accessibilityLabel={
-										m === "video" ? "Video" : `${stills.length} photos`
-									}
-									style={[styles.switchCell, on && styles.switchCellOn]}
-								>
-									<Text
-										style={[styles.switchLabel, on && styles.switchLabelOn]}
+				<View style={styles.footRight}>
+					{videoUrl && onToggleExpand && !showingPhotos && (
+						<Pressable
+							onPress={onToggleExpand}
+							hitSlop={8}
+							accessibilityRole="button"
+							accessibilityLabel={
+								expanded ? "Back to the page" : "Watch the film full screen"
+							}
+							style={({ pressed }) => [
+								styles.expandBox,
+								pressed && styles.pressed,
+							]}
+						>
+							<ExpandGlyph inward={expanded} />
+						</Pressable>
+					)}
+					{stills && (
+						<View style={styles.switch}>
+							{(["video", "photos"] as const).map((m) => {
+								const on = mode === m;
+								return (
+									<Pressable
+										key={m}
+										onPress={() => setMode(m)}
+										hitSlop={{ top: 8, bottom: 8 }}
+										accessibilityRole="button"
+										accessibilityState={{ selected: on }}
+										accessibilityLabel={
+											m === "video" ? "Video" : `${stills.length} photos`
+										}
+										style={[styles.switchCell, on && styles.switchCellOn]}
 									>
-										{m === "video" ? "Video" : `Photos  ${stills.length}`}
-									</Text>
-								</Pressable>
-							);
-						})}
-					</View>
-				)}
+										<Text
+											style={[styles.switchLabel, on && styles.switchLabelOn]}
+										>
+											{m === "video" ? "Video" : `Photos  ${stills.length}`}
+										</Text>
+									</Pressable>
+								);
+							})}
+						</View>
+					)}
+				</View>
 			</View>
 
 			{showingPhotos ? (
 				// Where the film's chips were: which photo this is, and whose —
 				// Google asks for the author wherever its photo is shown.
-				<View style={styles.photoLine} pointerEvents="none">
+				<View
+					style={[styles.photoLine, { bottom: 14 + lift }]}
+					pointerEvents="none"
+				>
 					<Text style={styles.photoCount}>
 						{photoIndex + 1} / {stills.length}
 					</Text>
@@ -579,6 +647,23 @@ const styles = StyleSheet.create({
 		borderRadius: 6,
 		overflow: "hidden",
 		backgroundColor: redline.photoPill,
+	},
+	footRight: { flexDirection: "row", alignItems: "flex-end", gap: CORNER_GAP },
+	/** The switch's glass and height, one square cell. */
+	expandBox: {
+		width: 34,
+		height: 34,
+		borderRadius: 6,
+		alignItems: "center",
+		justifyContent: "center",
+		backgroundColor: redline.photoPill,
+	},
+	expandGlyph: { width: 16, height: 16 },
+	expandCorner: {
+		position: "absolute",
+		width: 7,
+		height: 7,
+		borderColor: explore.onMedia,
 	},
 	switchCell: {
 		paddingHorizontal: 12,
