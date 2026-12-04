@@ -465,6 +465,23 @@ real buyers; then submit with **manual release** so the owner picks the day.
 Budget one or two bounces. Launch week: someone reads the review queue and
 hello@percho.co daily — the terms promise 24 h.
 
+## OTA updates — tag what was published (phase671)
+
+An OTA (`npx -y eas-cli update --channel production …`) is a release to every
+store user; publish only on the owner's word. Right after publishing, from the
+same checkout, run once per update group `eas update` printed:
+
+```
+scripts/admin/tag-ota.sh <update-group-id>
+```
+
+It pushes the exact tree that was published (the recipe's `app.json`, a narrow
+OTA's extra files) as the tag `ota/<group>`, without moving any branch. The
+Dashboard's "Store app vs main" (`scripts/admin/ota-status.ts`, launchd
+`com.percho.ota-status`, every 15 min) compares main with that tag; an untagged
+OTA is compared from the commit EAS recorded, which for a narrow OTA is only its
+base, and the card says the list is approximate.
+
 ## Later — explicitly out of scope for v1
 
 - Push notifications (05 §5.4) — adds capability + review surface; ship

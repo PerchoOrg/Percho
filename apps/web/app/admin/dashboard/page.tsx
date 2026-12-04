@@ -41,6 +41,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { AutoRefresh } from './AutoRefresh';
+import { ReleaseGap } from './ReleaseGap';
 import { ReviewList, type ReviewListRow } from './ReviewList';
 import { BRAND_GREEN, SERIES_COLORS } from './chart-colors';
 import { ColumnChart, LineChart } from './charts';
@@ -514,6 +515,15 @@ export default async function DashboardPage({
     .limit(100);
   if (waitingRead.error) throw new Error(`reviews read failed: ${waitingRead.error.message}`);
   const waitingReviews = (waitingRead.data ?? []).length;
+
+  // The store app against main (phase671), as the Mac last checked it.
+  const releaseRead = await sb
+    .from('app_release_status')
+    .select(
+      'runtime, build_label, update_message, published_at, exact, main_commit, files_behind, behind, checked_at',
+    );
+  if (releaseRead.error)
+    throw new Error(`release status read failed: ${releaseRead.error.message}`);
   const reviewRows = [
     ...(waitingRead.data ?? []),
     ...(reviewsRead.data ?? []).filter((r) => r.status !== 'pending'),
@@ -896,6 +906,13 @@ export default async function DashboardPage({
           </Link>
         </Card>
       </div>
+
+      <Section
+        title="Store app vs main"
+        note="The dev build on your phone runs main. Store users run their build's last OTA — what main has that they don't is listed here until the next OTA."
+      >
+        <ReleaseGap rows={releaseRead.data ?? []} now={now.getTime()} />
+      </Section>
 
       <Section
         title="Reviews"

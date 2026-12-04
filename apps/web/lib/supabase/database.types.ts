@@ -471,6 +471,45 @@ export type Database = {
           },
         ]
       }
+      app_release_status: {
+        Row: {
+          behind: Json
+          build_label: string | null
+          checked_at: string
+          exact: boolean
+          files_behind: number
+          main_commit: string
+          published_at: string
+          runtime: string
+          update_group: string
+          update_message: string | null
+        }
+        Insert: {
+          behind?: Json
+          build_label?: string | null
+          checked_at?: string
+          exact: boolean
+          files_behind: number
+          main_commit: string
+          published_at: string
+          runtime: string
+          update_group: string
+          update_message?: string | null
+        }
+        Update: {
+          behind?: Json
+          build_label?: string | null
+          checked_at?: string
+          exact?: boolean
+          files_behind?: number
+          main_commit?: string
+          published_at?: string
+          runtime?: string
+          update_group?: string
+          update_message?: string | null
+        }
+        Relationships: []
+      }
       area_metrics: {
         Row: {
           area_key: string
