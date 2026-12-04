@@ -11,6 +11,18 @@ export interface AroundPlace {
 	lat: number;
 	lng: number;
 	photoUrl: string;
+	/** The places inside this one — a centre's shops and restaurants (phase673). */
+	alsoHere?: string[];
+}
+
+/** "Regal Avalon, Rumi's Kitchen +1" — what a centre holds, in one short line. */
+export function alsoHereLine(
+	names: readonly string[] | undefined,
+	shown = 2,
+): string | null {
+	if (!names?.length) return null;
+	const head = names.slice(0, shown).join(", ");
+	return names.length > shown ? `${head} +${names.length - shown}` : head;
 }
 
 export interface AroundKind {
@@ -68,6 +80,9 @@ export function parseAround(raw: unknown): Around | null {
 							lat: x.lat,
 							lng: x.lng,
 							photoUrl: x.photoUrl,
+							...(Array.isArray(x.alsoHere) && x.alsoHere.every(str)
+								? { alsoHere: x.alsoHere as string[] }
+								: {}),
 						},
 					]
 				: [];

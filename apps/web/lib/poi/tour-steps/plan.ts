@@ -205,10 +205,18 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     ];
   }
 
-  let computed = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
-    scope: run.scope,
-    id: run.entity_id,
-  });
+  // The story this film tells (`story.ts`, phase673): which kinds of place it
+  // reaches for first, and what the narration is about.
+  const story = await storyFor(sb, run, links, amenityIds);
+  const lead = story?.lead ?? [];
+
+  let computed = await computeFinalShots(
+    sb,
+    cutPoiIds,
+    bucketByPoiId,
+    { scope: run.scope, id: run.entity_id },
+    lead,
+  );
   // Shops are a garnish, never the filler — see `commercialAllowance`. Known
   // only once the cut is: the allowance follows the community's own shots.
   {
@@ -228,10 +236,13 @@ export async function runPlan(sb: TourDb, run: RunRow) {
         max: allowed,
       });
       cutPoiIds = [...amenityIds, ...capped];
-      computed = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
-        scope: run.scope,
-        id: run.entity_id,
-      });
+      computed = await computeFinalShots(
+        sb,
+        cutPoiIds,
+        bucketByPoiId,
+        { scope: run.scope, id: run.entity_id },
+        lead,
+      );
     }
   }
   const { dropped, plan } = computed;
@@ -281,7 +292,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   //
   // Text only. Synthesis and placement belong to the worker, which is the only
   // place the real timeline is known — see `NarrationSection.startClip`.
-  const narration = await writeNarration(sb, run, shots);
+  const narration = await writeNarration(sb, run, shots, story?.brief ?? null);
 
   // THE MUSIC, chosen here rather than rolled by the worker.
   //
@@ -344,6 +355,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     ...photosStep,
     phase: 'done',
     cut_poi_ids: cutPoiIds,
+    ...(story ? { story: { key: story.key, why: story.why } } : {}),
     shots,
     dropped,
     plan,
@@ -498,7 +510,12 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
  * call after paying for Curator is a regression. The reason is kept on the
  * step result so the admin table can say why the column is empty.
  */
-async function writeNarration(sb: TourDb, run: RunRow, shots: unknown[]) {
+async function writeNarration(
+  sb: TourDb,
+  run: RunRow,
+  shots: unknown[],
+  story: string | null = null,
+) {
   const { runNarration } = await import('../tour-orchestrator/narration');
   // A city (phase318) has no `city` or `narration_voice` column — its name is
   // the city, and the voice falls back to the seeded pick.
@@ -590,6 +607,7 @@ async function writeNarration(sb: TourDb, run: RunRow, shots: unknown[]) {
       city: run.scope.kind === 'city' ? null : (community?.city ?? null),
       state: community?.state ?? null,
       narrativeAngle,
+      story,
       seed: run.entity_id,
       voiceOverride: community?.narration_voice ?? null,
       facts,
@@ -612,3 +630,77 @@ async function writeNarration(sb: TourDb, run: RunRow, shots: unknown[]) {
 }
 
 // ─── step: tag ──────────────────────────────────────────────────────────────
+
+/**
+ * The facts a community's story is chosen from (`chooseStory`): its own
+ * places, the places around it, and the card's figures from its profile.
+ * A city film has no story of this kind (its script names its chapters).
+ */
+async function storyFor(
+  sb: TourDb,
+  run: RunRow,
+  links: Array<{ poi_id: string; intent_bucket: string | null; distance_m: number | null }>,
+  amenityIds: string[],
+) {
+  if (run.scope.kind !== 'community') return null;
+  const { chooseStory, parseUsd } = await import('../tour-orchestrator/story');
+  const { data: community } = (await sb
+    .from('communities')
+    .select('profile')
+    .eq('id', run.entity_id)
+    .maybeSingle()) as { data: { profile: unknown } | null };
+  const profile = (community?.profile ?? {}) as {
+    estimate?: { display?: string };
+    homeValue?: { area?: string; series?: Array<{ value?: number }> };
+    highway?: { display?: string; label?: string };
+    ranks?: { rows?: Array<{ group?: string; percentile?: number }> };
+  };
+  const ids = [...new Set(links.map((l) => l.poi_id))];
+  const pois = new Map<string, { name: string; type: string | null; types: string[] }>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data } = (await sb
+      .from('pois')
+      .select('id, display_name, primary_type, types')
+      .in('id', ids.slice(i, i + 100))) as {
+      data: Array<{
+        id: string;
+        display_name: string;
+        primary_type: string | null;
+        types: string[] | null;
+      }> | null;
+    };
+    for (const p of data ?? []) {
+      pois.set(p.id, { name: p.display_name, type: p.primary_type, types: p.types ?? [] });
+    }
+  }
+  const own = new Set(amenityIds);
+  const schools = (profile.ranks?.rows ?? [])
+    .filter((r) => r.group === 'Schools' && typeof r.percentile === 'number')
+    .map((r) => r.percentile as number);
+  const minutes = Number.parseInt(profile.highway?.display ?? '', 10);
+  return chooseStory({
+    ownWords: [...own].flatMap((id) => (pois.get(id) ? [pois.get(id)?.name ?? ''] : [])),
+    places: links
+      .filter((l) => !own.has(l.poi_id))
+      .flatMap((l) => {
+        const p = pois.get(l.poi_id);
+        return p
+          ? [
+              {
+                name: p.name,
+                bucket: l.intent_bucket ?? 'other',
+                type: p.type,
+                types: p.types,
+                miles: l.distance_m == null ? null : l.distance_m / 1609.344,
+              },
+            ]
+          : [];
+      }),
+    priceUsd: parseUsd(profile.estimate?.display),
+    townUsd: profile.homeValue?.series?.at(-1)?.value ?? null,
+    townName: profile.homeValue?.area ?? null,
+    schoolPercentile: schools.length ? Math.max(...schools) : null,
+    highwayMin: Number.isFinite(minutes) ? minutes : null,
+    highwayName: profile.highway?.label?.replace(/^to\s+/, '') ?? null,
+  });
+}

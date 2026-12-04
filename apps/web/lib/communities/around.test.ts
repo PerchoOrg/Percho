@@ -27,6 +27,7 @@ describe('groupAround', () => {
       ],
       new Set(),
       url,
+      3,
     );
     expect(kinds.map((k) => k.key)).toEqual(['errands', 'eat', 'outdoors']);
     expect(kinds[0]?.places.map((p) => p.name)).toEqual(['Target', 'Home Depot', 'India Plaza']);
@@ -53,6 +54,36 @@ describe('groupAround', () => {
   });
 });
 
+describe('groupAround — centres', () => {
+  it('lists the places inside a centre under it, not as tiles of their own', () => {
+    const at = (
+      poiId: string,
+      name: string,
+      kind: string,
+      lat: number,
+      lng: number,
+      complex = false,
+    ) => ({
+      ...c(poiId, name, kind, 2.6),
+      lat,
+      lng,
+      complex,
+    });
+    const kinds = groupAround(
+      [
+        at('a', 'Avalon', 'shop', 34.0708, -84.2772, true),
+        at('r', "Rumi's Kitchen", 'eat', 34.071, -84.2748),
+        at('g', 'Regal Avalon', 'do', 34.0718, -84.2765),
+        at('t', "Trader Joe's", 'errands', 34.1086, -84.2186),
+      ],
+      new Set(),
+      url,
+    );
+    expect(kinds.map((k) => k.key)).toEqual(['errands', 'shop']);
+    expect(kinds[1]?.places[0]?.alsoHere).toEqual(["Rumi's Kitchen", 'Regal Avalon']);
+  });
+});
+
 describe('aroundKind', () => {
   it('goes by what Google says the place is, not the research bucket', () => {
     expect(aroundKind('park', [], 'other', 'Cogburn Road Park')).toBe('outdoors');
@@ -63,6 +94,7 @@ describe('aroundKind', () => {
   });
 
   it('leaves off places nobody visits a neighbourhood for', () => {
+    expect(aroundKind('car_dealer', ['car_dealer'], 'other', 'United BMW')).toBeNull();
     expect(aroundKind('dentist', [], 'healthcare', 'Smile Dental')).toBeNull();
     expect(
       aroundKind(null, [], 'daily_errands', 'Old Atlanta Recycling Convenience Center'),

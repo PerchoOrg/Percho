@@ -429,12 +429,12 @@ function unitId(u: Unit): string {
  * With no amenities the first act is empty and this is exactly the previous
  * behaviour — which is what keeps the listing path untouched.
  */
-function orderUnits(units: Unit[]): Unit[] {
+function orderUnits(units: Unit[], lead: readonly string[] = []): Unit[] {
   const community = units.filter((u) => u.bucket === 'amenities');
   const surroundings = units.filter((u) => u.bucket !== 'amenities');
   return [
     ...orderCommunityAct(community),
-    ...orderSurroundingsAct(surroundings, community.length === 0),
+    ...orderSurroundingsAct(surroundings, community.length === 0, lead),
   ];
 }
 
@@ -549,7 +549,11 @@ function orderCommunityAct(units: Unit[]): Unit[] {
  * started splitting Sharon Elementary and Patel Brothers across two positions
  * each — the same defect, one act over.
  */
-function orderSurroundingsAct(units: Unit[], opensFilm: boolean): Unit[] {
+function orderSurroundingsAct(
+  units: Unit[],
+  opensFilm: boolean,
+  lead: readonly string[] = [],
+): Unit[] {
   if (units.length === 0) return [];
 
   const groups = new Map<string, Unit[]>();
@@ -599,7 +603,7 @@ function orderSurroundingsAct(units: Unit[], opensFilm: boolean): Unit[] {
     ...middle,
     ...(closerBlock ? [closerBlock] : []),
   ];
-  return groupBuckets(ordered, openerBlock, closerBlock, opensFilm).flat();
+  return groupBuckets(ordered, openerBlock, closerBlock, opensFilm, lead).flat();
 }
 
 /** elementary → middle → high, the order a family moves through them. */
@@ -641,6 +645,11 @@ export function groupBuckets(
   closerBlock?: Unit[],
   /** The opener is the film's first shot (no community act): it keeps its pin. */
   opensFilm = false,
+  /**
+   * The story's kinds of place, most wanted first (`story.ts`, phase673): their
+   * chapters come first, after the opener's, and the rest keep their order.
+   */
+  lead: readonly string[] = [],
 ): Unit[][] {
   const chapters = new Map<string, Unit[][]>();
   for (const block of ordered) {
@@ -702,7 +711,52 @@ export function groupBuckets(
     if (bucket === closerBucket && (bucket !== openerBucket || sameKind)) continue;
     pushChapter(bucket);
   }
-  return rebuilt;
+  return lead.length ? leadChapters(rebuilt, openerBlock, closerBlock, lead) : rebuilt;
+}
+
+/**
+ * Move the story's chapters forward. The opener and its chapter stay first and
+ * the closer (with any chapter it carries) stays last; between them, chapters
+ * of the `lead` kinds come first in `lead`'s order, the rest after in theirs.
+ */
+function leadChapters(
+  blocks: Unit[][],
+  openerBlock: Unit[] | undefined,
+  closerBlock: Unit[] | undefined,
+  lead: readonly string[],
+): Unit[][] {
+  const bucketOf = (b: Unit[]) => b[0]?.bucket ?? '';
+  let start = 0;
+  const openerAt = openerBlock ? blocks.indexOf(openerBlock) : -1;
+  if (openerAt === 0) {
+    start = 1;
+    while (start < blocks.length && bucketOf(blocks[start]!) === bucketOf(openerBlock!)) {
+      if (blocks[start] === closerBlock) break;
+      start += 1;
+    }
+  }
+  let end = blocks.length;
+  const closerAt = closerBlock ? blocks.indexOf(closerBlock) : -1;
+  if (closerAt === blocks.length - 1) {
+    end = closerAt;
+    while (end > start && bucketOf(blocks[end - 1]!) === bucketOf(closerBlock!)) end -= 1;
+  }
+  const middle = blocks.slice(start, end);
+  const chapters: Unit[][][] = [];
+  for (const b of middle) {
+    const last = chapters.at(-1);
+    if (last && bucketOf(last[0]!) === bucketOf(b)) last.push(b);
+    else chapters.push([b]);
+  }
+  const rank = (c: Unit[][]) => {
+    const i = lead.indexOf(bucketOf(c[0]!));
+    return i === -1 ? lead.length : i;
+  };
+  const sorted = chapters
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
+    .flatMap((x) => x.c);
+  return [...blocks.slice(0, start), ...sorted, ...blocks.slice(end)];
 }
 
 // ─── engines ────────────────────────────────────────────────────────────────
@@ -941,6 +995,8 @@ export function scheduleClips(
   annotations: PhotoAnnotation[],
   photos: PhotoMeta[],
   seedance: SeedanceOptions = {},
+  /** The story's kinds of place, most wanted first (`story.ts`). */
+  lead: readonly string[] = [],
 ): SchedulePlan {
   const warnings: PlanWarning[] = [];
   const metaById = new Map(photos.map((p) => [p.photo_id, p]));
@@ -957,7 +1013,7 @@ export function scheduleClips(
     });
   }
 
-  const ordered = orderUnits(buildUnits(entries)).flatMap((u) => u.entries);
+  const ordered = orderUnits(buildUnits(entries), lead).flatMap((u) => u.entries);
   const engines = assignEngines(ordered, warnings, undefined, seedance);
 
   const clips: ScheduledClip[] = [];

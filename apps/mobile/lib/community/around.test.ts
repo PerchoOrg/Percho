@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { aroundRegion, numberedPlaces, parseAround } from "./around";
+import {
+	alsoHereLine,
+	aroundRegion,
+	numberedPlaces,
+	parseAround,
+} from "./around";
 
 const place = (id: string, lat: number, lng: number) => ({
 	id,
@@ -66,5 +71,15 @@ describe("numberedPlaces / aroundRegion", () => {
 		const r = aroundRegion(around!);
 		expect(r?.latitude).toBeCloseTo(34.1);
 		expect(r?.latitudeDelta).toBeCloseTo(0.27);
+	});
+});
+
+describe("alsoHereLine", () => {
+	it("names two and counts the rest", () => {
+		expect(
+			alsoHereLine(["Regal Avalon", "Rumi's Kitchen", "Whole Foods"]),
+		).toBe("Regal Avalon, Rumi's Kitchen +1");
+		expect(alsoHereLine(["Eclipse di Luna"])).toBe("Eclipse di Luna");
+		expect(alsoHereLine(undefined)).toBeNull();
 	});
 });

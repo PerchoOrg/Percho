@@ -94,9 +94,14 @@ export default function AroundScreen() {
 							<Text style={styles.name} numberOfLines={1}>
 								{p.name}
 							</Text>
-							<Text style={styles.meta}>
+							<Text style={styles.meta} numberOfLines={1}>
 								{p.kind} · {p.distance}
 							</Text>
+							{!!p.alsoHere?.length && (
+								<Text style={styles.meta} numberOfLines={2}>
+									Also here: {p.alsoHere.join(", ")}
+								</Text>
+							)}
 						</View>
 					</Pressable>
 				))}

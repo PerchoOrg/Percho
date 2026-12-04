@@ -42,6 +42,9 @@ const ALL_STEPS = [
   // `ingest-community-photos.ts` creates amenity POIs after `photos` has
   // already run, and its own header tells you to tag them afterwards.
   'tag',
+  // The places for the page after the film (`tour-steps/around.ts`, phase673):
+  // more of each kind than research found, one photo each. Not the film's.
+  'around',
   'plan',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
@@ -184,6 +187,7 @@ async function main() {
   );
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
+  const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
   const { runGenerate } = await import('../../apps/web/lib/poi/tour-steps/generate.js');
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
   const { runExplore } = await import('./community-explore-step.js');
@@ -247,6 +251,9 @@ async function main() {
         // internally at 220s, so a large pile needs the step run twice — the
         // script goes round itself, so a batch needs no second invocation.
         result = await tagAll();
+        break;
+      case 'around':
+        result = city ? { skipped: 'city film' } : await runAround(sb, run);
         break;
       case 'plan':
         result = await runPlan(sb, run);
@@ -475,6 +482,10 @@ function summarise(step: Step, result: unknown): string {
       return `${r.tagged}/${r.total} tagged${
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''
       }${r.failed ? `, ${r.failed} failed` : ''}`;
+    case 'around':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged`;
     case 'plan': {
       // A city plan's warnings name the lines that will not fit their clips.
       const warnings = ((r.plan as { warnings?: unknown[] } | undefined)?.warnings ?? []).map(
