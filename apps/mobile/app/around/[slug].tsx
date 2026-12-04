@@ -2,11 +2,12 @@
  * `/around/<id-or-slug>` — the full-screen map behind a community card's
  * closing page (phase663). The card's map is a still picture because the deck
  * pages sideways; here the map pans and zooms, and zooming in brings up
- * Apple's own streets and places under our numbered ones (owner 2026-12-04:
+ * Apple's own streets and places under ours (owner 2026-12-04:
  * 「zoomin之后还基本的apple map信息和其他没有选择的poi」).
  *
- * Top: the map. Bottom: the same places as a numbered list. A row or a pin
- * selects its place; a selected row flies the map to it.
+ * Top: the map. Bottom: the picked place's card, then the rest as a list. A
+ * row or a pin picks its place and flies the map to it; a place picked from a
+ * photo on the card arrives as `?place=` (phase676).
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
@@ -20,7 +21,7 @@ import {
 } from "react-native";
 import type MapView from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AroundMap } from "../../components/community/AroundPage";
+import { AroundMap, PlaceCard } from "../../components/community/AroundPage";
 import { useCommunityAround } from "../../hooks/use-community-around";
 import { numberedPlaces } from "../../lib/community/around";
 import { colors, fonts } from "../../theme/tokens";
@@ -29,12 +30,19 @@ import { colors, fonts } from "../../theme/tokens";
 const FOCUS_DELTA = 0.012;
 
 export default function AroundScreen() {
-	const { slug } = useLocalSearchParams<{ slug: string }>();
+	const { slug, place } = useLocalSearchParams<{
+		slug: string;
+		place?: string;
+	}>();
 	const insets = useSafeAreaInsets();
 	const around = useCommunityAround(slug ?? "", !!slug);
 	const map = useRef<MapView>(null);
-	const [selected, setSelected] = useState<string | null>(null);
+	const [selected, setSelected] = useState<string | null>(place ?? null);
 	const places = around ? numberedPlaces(around) : [];
+	const picked = places.find((p) => p.id === selected) ?? null;
+	/** Where the map opens: the place picked on the card, once. */
+	const [opening] = useState(place ?? null);
+	const openOn = places.find((p) => p.id === opening) ?? null;
 
 	const focus = (id: string) => {
 		setSelected(id);
@@ -67,6 +75,7 @@ export default function AroundScreen() {
 						selected={selected}
 						onSelect={setSelected}
 						mapRef={map}
+						focus={openOn}
 					/>
 				) : (
 					<Text style={styles.loading}>Loading…</Text>
@@ -76,41 +85,46 @@ export default function AroundScreen() {
 				style={styles.list}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
 			>
-				{places.map((p) => (
-					<Pressable
-						key={p.id}
-						onPress={() => focus(p.id)}
-						style={[styles.row, p.id === selected && styles.rowOn]}
-					>
-						<View style={styles.num}>
-							<Text style={styles.numText}>{p.n}</Text>
-						</View>
-						<Image
-							source={{ uri: p.photoUrl }}
-							style={styles.thumb}
-							resizeMode="cover"
-						/>
-						<View style={styles.rowText}>
-							<Text style={styles.name} numberOfLines={1}>
-								{p.name}
-							</Text>
-							<Text style={styles.meta} numberOfLines={1}>
-								{p.kind} · {p.distance}
-							</Text>
-							{!!p.alsoHere?.length && (
-								<Text style={styles.meta} numberOfLines={2}>
-									Also here: {p.alsoHere.join(", ")}
+				{picked && (
+					<View style={styles.picked}>
+						<PlaceCard place={picked} />
+					</View>
+				)}
+				{places
+					.filter((p) => p.id !== picked?.id)
+					.map((p) => (
+						<Pressable
+							key={p.id}
+							onPress={() => focus(p.id)}
+							style={styles.row}
+						>
+							<Image
+								source={{ uri: p.photoUrl }}
+								style={styles.thumb}
+								resizeMode="cover"
+							/>
+							<View style={styles.rowText}>
+								<Text style={styles.name} numberOfLines={1}>
+									{p.name}
 								</Text>
-							)}
-						</View>
-					</Pressable>
-				))}
+								<Text style={styles.meta} numberOfLines={1}>
+									{p.kind} · {p.distance}
+								</Text>
+								{!!p.alsoHere?.length && (
+									<Text style={styles.meta} numberOfLines={2}>
+										Also here: {p.alsoHere.join(", ")}
+									</Text>
+								)}
+							</View>
+						</Pressable>
+					))}
 			</ScrollView>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
+	picked: { paddingHorizontal: 20, paddingTop: 12 },
 	screen: { flex: 1, backgroundColor: colors.bg },
 	back: {
 		fontFamily: fonts.ui,
@@ -145,21 +159,6 @@ const styles = StyleSheet.create({
 		gap: 12,
 		paddingHorizontal: 20,
 		paddingVertical: 8,
-	},
-	rowOn: { backgroundColor: colors.surface2 },
-	num: {
-		width: 24,
-		height: 24,
-		borderRadius: 12,
-		backgroundColor: colors.accent,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	numText: {
-		fontFamily: fonts.ui,
-		fontSize: 12,
-		fontWeight: "700",
-		color: colors.bg,
 	},
 	thumb: {
 		width: 52,

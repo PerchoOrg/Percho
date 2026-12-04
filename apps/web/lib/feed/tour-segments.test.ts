@@ -188,6 +188,14 @@ describe('endCardStart', () => {
     expect(endCardStart(clips)).toBeCloseTo(7.5 / 9.9);
   });
 
+  it('answers a lead earlier when asked, for a card that fades in', () => {
+    const clips = [
+      { poi_id: 'a', poi_name: 'A', duration_s: 4 },
+      { poi_id: 'b', poi_name: 'B', duration_s: 4, end_card_s: 2.4 },
+    ];
+    expect(endCardStart(clips, undefined, 1)).toBeCloseTo(6.5 / 9.9);
+  });
+
   it('says nothing for a clip list it cannot read', () => {
     expect(endCardStart(null)).toBeNull();
     expect(endCardStart([{ poi_name: 'A' }])).toBeNull();

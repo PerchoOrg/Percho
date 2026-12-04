@@ -112,6 +112,16 @@ export const AROUND_PHOTOS_TAP_TARGET = "around-photos";
 export const AROUND_MAP_TAP_TARGET = "around-map";
 export const AROUND_OPEN_TAP_TARGET = "around-open";
 export const AROUND_REPLAY_TAP_TARGET = "around-replay";
+/** A photo on the page: show that place on the map (phase676). */
+const AROUND_PLACE_PREFIX = "around-place:";
+export const aroundPlaceTarget = (placeId: string) =>
+	`${AROUND_PLACE_PREFIX}${placeId}`;
+/** The place a photo's target carries, or null for any other target. */
+export function aroundPlaceId(target: string): string | null {
+	return target.startsWith(AROUND_PLACE_PREFIX)
+		? target.slice(AROUND_PLACE_PREFIX.length) || null
+		: null;
+}
 
 /**
  * A question card's two doors (phase427): since a swipe only turns the page

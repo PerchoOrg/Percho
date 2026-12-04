@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
-const { aroundKind, groupAround } = await import('./around');
+const { aroundKind, groupAround, typeLabel } = await import('./around');
 
 const c = (poiId: string, name: string, kind: string, miles: number) => ({
   poiId,
@@ -118,5 +118,13 @@ describe('aroundKind', () => {
 
   it('falls back to the bucket when Google gave no type', () => {
     expect(aroundKind(null, [], 'outdoor', 'Big Creek Greenway')).toBe('outdoors');
+  });
+});
+
+describe('typeLabel', () => {
+  it('says the type in words', () => {
+    expect(typeLabel('asian_grocery_store')).toBe('Asian grocery store');
+    expect(typeLabel(null)).toBeUndefined();
+    expect(typeLabel('non_profit_organization', ['non_profit_organization', 'gym'])).toBe('Gym');
   });
 });

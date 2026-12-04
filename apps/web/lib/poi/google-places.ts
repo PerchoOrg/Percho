@@ -300,6 +300,24 @@ export async function getPlaceDetails(placeId: string): Promise<PlaceResult | nu
   return (await res.json()) as PlaceResult;
 }
 
+/**
+ * Google's one-line description of a place (`editorialSummary`), or null when
+ * it has none — most chains do not (phase676, the page after a film). A
+ * separate call with its own mask, so only the places shown pay for it.
+ */
+export async function getEditorialSummary(placeId: string): Promise<string | null> {
+  const res = await fetch(`${PLACES_BASE}/places/${placeId}`, {
+    headers: { 'X-Goog-Api-Key': apiKey(), 'X-Goog-FieldMask': 'editorialSummary' },
+    signal: AbortSignal.timeout(JSON_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    console.error(`[places] summary ${placeId} failed: ${res.status}`);
+    throw new Error(`places summary ${res.status}`);
+  }
+  const body = (await res.json()) as { editorialSummary?: { text?: string } };
+  return body.editorialSummary?.text?.trim() || null;
+}
+
 export async function fetchPhotoBinary(
   photoName: string,
   opts: { maxHeightPx?: number; maxWidthPx?: number } = {},

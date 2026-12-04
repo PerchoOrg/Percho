@@ -189,7 +189,67 @@ export async function runAround(sb: TourDb, run: RunRow) {
     }
   });
 
-  const result = { candidates: candidates.length, picked: picks.length, added, photos, tagged };
+  const summaries = await fillSummaries(sb, run);
+  const result = {
+    candidates: candidates.length,
+    picked: picks.length,
+    added,
+    photos,
+    tagged,
+    summaries,
+  };
   await saveStep(sb, run, 'around', result);
   return result;
+}
+
+/** Summaries one run may ask Google for. */
+const SUMMARY_MAX = 60;
+
+/**
+ * Google's one-line description for the places the page may show (phase676:
+ * the highlight under a place picked on the map). Asked once per place: the
+ * answer — text, or `null` for none — is kept in `raw_place.editorialSummary`,
+ * and a place that has the key is not asked again.
+ */
+async function fillSummaries(sb: TourDb, run: RunRow): Promise<number> {
+  const { getEditorialSummary } = await import('../google-places');
+  const { data: links } = (await sb
+    .from(poisTableOf(run.scope))
+    .select('poi_id, intent_bucket, distance_m')
+    .eq(idColumnOf(run.scope), run.entity_id)
+    .neq('status', 'rejected')
+    .lte('distance_m', RADIUS_M)) as {
+    data: Array<{ poi_id: string; intent_bucket: string | null; distance_m: number | null }> | null;
+  };
+  const ids = (links ?? []).filter((l) => l.intent_bucket !== 'amenities').map((l) => l.poi_id);
+  const todo: Array<{ id: string; placeId: string; raw: Record<string, unknown> }> = [];
+  for (let i = 0; i < ids.length && todo.length < SUMMARY_MAX; i += 100) {
+    const { data } = (await sb
+      .from('pois')
+      .select('id, google_place_id, raw_place')
+      .in('id', ids.slice(i, i + 100))) as {
+      data: Array<{ id: string; google_place_id: string | null; raw_place: unknown }> | null;
+    };
+    for (const p of data ?? []) {
+      const raw = (p.raw_place ?? null) as Record<string, unknown> | null;
+      if (!raw || !p.google_place_id || 'editorialSummary' in raw) continue;
+      if (p.google_place_id.startsWith('percho:')) continue;
+      todo.push({ id: p.id, placeId: p.google_place_id, raw });
+      if (todo.length >= SUMMARY_MAX) break;
+    }
+  }
+  let done = 0;
+  await mapLimit(todo, 6, async (t) => {
+    try {
+      const text = await getEditorialSummary(t.placeId);
+      await sb
+        .from('pois')
+        .update({ raw_place: asJson({ ...t.raw, editorialSummary: { text } }) })
+        .eq('id', t.id);
+      done += 1;
+    } catch (err) {
+      console.warn('[around] summary failed', { poi: t.id, error: (err as Error).message });
+    }
+  });
+  return done;
 }
