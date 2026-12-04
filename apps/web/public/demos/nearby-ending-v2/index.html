@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>片尾：方案 2 重新设计</title>
+<style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534}
+body{margin:0;padding:20px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:760px;margin:auto}
+h1{font-size:20px}h2{font-size:17px;margin:34px 0 6px}p{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 10px}
+.pair{display:flex;gap:18px;flex-wrap:wrap}
+.cap2{font-size:13px;color:var(--ink2);margin:6px 0 0;width:300px}
+.phone{position:relative;width:300px;height:600px;border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);margin-top:12px}
+.top{padding:18px 18px 10px}
+.top small{display:block;font-size:12px;color:var(--ink3);margin-bottom:2px}
+.top b{display:block;font-size:22px;font-weight:700;letter-spacing:-.2px}
+.top span{display:block;font-size:14px;color:var(--ink2);margin-top:3px}
+.seg{display:flex;margin:12px 0 0;background:var(--well);border-radius:10px;padding:3px}
+.seg i{flex:1;text-align:center;font:600 14px -apple-system,sans-serif;font-style:normal;padding:7px 0;border-radius:8px;color:var(--ink2)}
+.seg i.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.body{position:absolute;left:0;right:0;top:146px;bottom:0;overflow:hidden}
+.sec{padding:6px 18px 2px;font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
+.li{display:flex;align-items:center;gap:12px;padding:7px 18px}
+.li img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+.li b{flex:1;font-size:15px;font-weight:600}
+.li em{font-style:normal;font-size:14px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 18px 8px}
+.grid div img{width:100%;height:86px;border-radius:10px;object-fit:cover;display:block}
+.grid div b{display:block;font-size:14px;margin-top:5px}
+.grid div em{font-style:normal;font-size:13px;color:var(--ink2)}
+.row{display:flex;gap:10px;padding:4px 18px 10px;overflow:hidden}
+.row div{flex:0 0 150px}
+.row img{width:150px;height:110px;border-radius:12px;object-fit:cover;display:block}
+.row b{display:block;font-size:14px;margin-top:5px}
+.row em{font-style:normal;font-size:13px;color:var(--ink2)}
+.map{position:absolute;left:0;top:0;width:300px;height:438px;background:url(/demos/nearby-ending-v2/map.jpg) 0 0/300px 438px}
+.map small{position:absolute;right:6px;bottom:4px;font-size:9px;color:#777}
+.dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--green);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.dot.sel{width:20px;height:20px;margin:-10px 0 0 -10px;background:#fff;border:5px solid var(--green)}
+.num{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--green);color:#fff;font:700 11px/20px -apple-system,sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.home{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--ink);border:3px solid #fff;border-radius:3px;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.homel{position:absolute;font:700 12px -apple-system,sans-serif;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.sheet{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.18);display:flex;gap:12px;padding:10px;align-items:center}
+.sheet img{width:72px;height:60px;border-radius:8px;object-fit:cover}
+.sheet b{display:block;font-size:15px}.sheet em{font-style:normal;font-size:13px;color:var(--ink2)}
+.legend{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;overflow:hidden}
+.split .map{height:300px;background-size:300px 438px;background-position:0 -40px}
+.split .list{position:absolute;left:0;right:0;top:300px;bottom:0;border-top:1px solid var(--line);background:#fff}
+.split .li{padding:6px 18px}
+.split .li img{width:40px;height:40px}
+.n{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font:700 11px/20px -apple-system,sans-serif;text-align:center;flex:0 0 20px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+</style>
+</head>
+<body>
+<h1>片尾：方案 2 重新设计</h1>
+<p>上一版太乱：整块绿底、照片上压小字、地图上照片、圆圈、数字挤在一起。这一版按 app 现在的样式：白底、黑字、只有深绿一个颜色。照片和文字分开，地图上只放小点，点了才出照片。</p>
+<p>这一页在 app 里接在片子后面，替换现在的小区名字卡；顶部 Photos / Map 切换。三种排法，每种左边是照片、右边是地图。数据还是 Avensong 那 12 个地方，坐标真实。</p>
+
+<h2>A 清单</h2>
+<p>最安静：每行一张小图、名字、距离，按类分组，从近到远。地图上全是同样的小绿点，点一个，底下弹出这个地方的照片和距离。</p>
+<div class="pair">
+  <div><div class="phone" id="a1"></div><p class="cap2">Photos：往下滑看全部 12 个</p></div>
+  <div><div class="phone" id="a2"></div><p class="cap2">Map：点了 Halcyon</p></div>
+</div>
+
+<h2>B 两列图</h2>
+<p>照片大一些，名字写在照片下面，不压在图上。地图和 A 一样。</p>
+<div class="pair">
+  <div><div class="phone" id="b1"></div><p class="cap2">Photos</p></div>
+  <div><div class="phone" id="b2"></div><p class="cap2">Map：点了 Target</p></div>
+</div>
+
+<h2>C 横着滑 + 地图带编号</h2>
+<p>照片按类排成几行，每行左右滑，像 app 首页的卡片。地图那一面上半是地图，下半是同样编号的清单，对着看就知道几号在哪。</p>
+<div class="pair">
+  <div><div class="phone" id="c1"></div><p class="cap2">Photos：每一行左右滑</p></div>
+  <div><div class="phone" id="c2"></div><p class="cap2">Map：编号对清单</p></div>
+</div>
+
+<h2>说明</h2>
+<p>地图底图在 app 里用的是 Apple 地图（app 里搜索页已经在用），这里的底图只是做演示。小区自己用一个黑色小方块标出来，和周边地方的绿点区分开。</p>
+<p>回复 A、B 或 C。</p>
+
+<script>
+const P='/demos/nearby-ending-v2/';
+// x,y: raw pixel on the stitched zoom-13 map (crop starts at x=36)
+const places=[
+ {n:'Target',f:'target',mi:0.7,g:0,x:179.6,y:470.9},
+ {n:'Home Depot',f:'the-home-depot',mi:1.2,g:0,x:156.5,y:525.8},
+ {n:'India Plaza',f:'india-plaza',mi:1.4,g:0,x:139.1,y:540.6},
+ {n:"Trader Joe's",f:'trader-joe-s',mi:2.5,g:0,x:474.1,y:404},
+ {n:'The Bagel Hole',f:'the-bagel-hole',mi:0.8,g:1,x:169.4,y:348.4},
+ {n:'Eclipse di Luna',f:'eclipse-di-luna-alpharetta',mi:2.3,g:1,x:451,y:391.1},
+ {n:"Rumi's Kitchen",f:'rumi-s-kitchen-avalon',mi:2.6,g:1,x:146.9,y:668.5},
+ {n:'Halcyon',f:'halcyon',mi:2.2,g:2,x:441,y:389.1},
+ {n:'Avalon',f:'avalon',mi:2.6,g:2,x:133,y:670},
+ {n:'Regal Avalon',f:'regal-avalon',mi:2.6,g:2,x:136.9,y:663.2},
+ {n:'Cogburn Road Park',f:'cogburn-road-park',mi:1.5,g:3,x:88.2,y:506.8},
+ {n:'Big Creek Greenway',f:'big-creek-greenway',mi:4.3,g:3,x:492.9,y:70.1},
+];
+const HOME={x:216.8,y:416};
+const G=['Groceries & errands','Eat','Shop & go out','Outdoors'];
+const X=x=>(x-36)*300/510, Y=y=>y*438/745;
+const head=(seg)=>`<div class="top"><small>Also around</small><b>Avensong</b><span>12 more places within 5 miles</span><div class="seg"><i class="${seg==='p'?'on':''}">Photos</i><i class="${seg==='m'?'on':''}">Map</i></div></div>`;
+const byGroup=f=>G.map((g,gi)=>`<div class="sec">${g}</div>`+f(places.filter(p=>p.g===gi).sort((a,b)=>a.mi-b.mi))).join('');
+const mapLayer=(dy,sel,numbered)=>{let h=`<div class="map" style="top:${dy}px"><small>© OpenStreetMap</small></div>`;
+  places.forEach((p,i)=>{const x=X(p.x),y=Y(p.y)+dy;h+= numbered?`<div class="num" style="left:${x+(i%2?5:-5)}px;top:${y+(i%3-1)*6}px">${i+1}</div>`:`<div class="dot ${i===sel?'sel':''}" style="left:${x}px;top:${y}px"></div>`;});
+  h+=`<div class="home" style="left:${X(HOME.x)}px;top:${Y(HOME.y)+dy}px"></div><div class="homel" style="left:${X(HOME.x)+12}px;top:${Y(HOME.y)+dy-8}px">Avensong</div>`;return h;};
+const sheet=i=>`<div class="sheet"><img src="${P}${places[i].f}.jpg" alt=""><div><b>${places[i].n}</b><em>${G[places[i].g]} · ${places[i].mi} mi</em></div></div>`;
+document.getElementById('a1').innerHTML=head('p')+`<div class="body">${byGroup(ps=>ps.map(p=>`<div class="li"><img src="${P}${p.f}.jpg" alt=""><b>${p.n}</b><em>${p.mi} mi</em></div>`).join(''))}<div class="fade"></div></div>`;
+document.getElementById('a2').innerHTML=head('m')+`<div class="body">${mapLayer(0,7)}${sheet(7)}</div>`;
+document.getElementById('b1').innerHTML=head('p')+`<div class="body">${byGroup(ps=>`<div class="grid">${ps.map(p=>`<div><img src="${P}${p.f}.jpg" alt=""><b>${p.n}</b><em>${p.mi} mi</em></div>`).join('')}</div>`)}<div class="fade"></div></div>`;
+document.getElementById('b2').innerHTML=head('m')+`<div class="body">${mapLayer(0,0)}${sheet(0)}</div>`;
+document.getElementById('c1').innerHTML=head('p')+`<div class="body">${byGroup(ps=>`<div class="row">${ps.map(p=>`<div><img src="${P}${p.f}.jpg" alt=""><b>${p.n}</b><em>${p.mi} mi</em></div>`).join('')}</div>`)}<div class="fade"></div></div>`;
+document.getElementById('c2').innerHTML=head('m')+`<div class="body split"><div style="position:absolute;inset:0 0 auto 0;height:300px;overflow:hidden">${mapLayer(-40,-1,true)}</div><div class="list">${places.slice().map((p,i)=>`<div class="li"><span class="n">${i+1}</span><img src="${P}${p.f}.jpg" alt=""><b>${p.n}</b><em>${p.mi} mi</em></div>`).join('')}<div class="fade"></div></div></div>`;
+</script>
+</body>
+</html>
