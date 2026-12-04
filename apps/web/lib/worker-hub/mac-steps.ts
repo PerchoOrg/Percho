@@ -48,3 +48,30 @@ export function macStepStatuses(
   }
   return out;
 }
+
+/**
+ * A Mac step's chip, from the page's queue row and the run's own record.
+ *
+ * `pnpm tour` writes `listings` and `explore` into the run's `step_results`
+ * whoever starts it — the Mac at the page's asking, or someone at a terminal
+ * (phase657). The queue row alone left every film made from the terminal
+ * showing an empty chip. A row still waiting or running wins; otherwise the
+ * newer of the two says how it ended.
+ */
+export function macStepState(
+  queued: MacStepStatus | undefined,
+  recorded: { error?: unknown; ran_at?: string } | undefined,
+): { state: MacStepState | 'idle'; message: string | null } {
+  if (queued && (queued.state === 'waiting' || queued.state === 'running'))
+    return { state: queued.state, message: null };
+  const fromRun = recorded
+    ? {
+        state: recorded.error ? ('failed' as const) : ('done' as const),
+        message: typeof recorded.error === 'string' ? recorded.error : null,
+      }
+    : null;
+  if (!queued) return fromRun ?? { state: 'idle', message: null };
+  if (fromRun && recorded?.ran_at && Date.parse(recorded.ran_at) > Date.parse(queued.at))
+    return fromRun;
+  return { state: queued.state, message: queued.message };
+}

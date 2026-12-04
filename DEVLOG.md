@@ -30,6 +30,22 @@ rotation, not on the way in.
 **Verification**: web tsc 0; vitest 1853 passed, 1 failed — `devlog-order.test.ts`, already failing on main (phase656.1 at 22:25 sits below phase656 at 22:08); biome clean on the four files.
 **Next steps**: the Avensong film (phase657.1, below once done).
 
+---
+
+## 2026-12-04 07:45 UTC — phase658: the pipeline strip shows steps run from the terminal; four unfinished site reads finished
+
+**Objective**: Owner: "Towne Village didn't do Fetch Sites, FMLS Photos and Explore Page — why, which others, how to fix"; then 「123」 (fix the chips, record what already ran, finish the four half-read sites).
+**Found**: nothing was missing from the films or pages — the chips could not see it. (1) FMLS Photos and Explore Page read only `host_commands` rows, which exist only when the admin page's button queued the step; `pnpm tour --steps listings|explore` from a terminal left no row, and `explore` wrote nothing to the run at all. All 58 filmed communities showed an empty Explore chip; 54 an empty FMLS chip. (2) Fetch Sites: Towne Village (run `2f9bbfef`, 11-21), Wild Timber, Aberdeen and Ward's Crossing got their site photos by `ingest-community-photos.ts` or by hand before `ingest` was a `pnpm tour` step (phase366.6) — the run has no `ingest` result. Sawnee Village, Millcroft, Governors Preserve and Waterside stopped on the clock ("partial") and were never resumed. `pnpm community:audit`: 53 complete, 0 incomplete.
+**Actions**:
+- `run-community-tour.ts`: the `explore` step saves its result on the run (`saveStep`), unless skipped.
+- `lib/worker-hub/mac-steps.ts` `macStepState(queued, recorded)`: a waiting/running queue row wins; otherwise the newer of the queue row and the run's `step_results[step]` (`ran_at`). `CommunityTourSection` uses it for state and note. Tests in `mac-steps.test.ts`.
+- One-off (service role, not committed): on each filmed community's newest run, `explore` ← `exploreIssues` result where it had none (58, all without blocking issues), `listings` ← `{skipped: "the community has N photo(s) of its own"}` (the step's own check; every one had some, so the FMLS feed was not read). Both carry a `note` saying they were recorded, not run.
+- `pnpm tour <slug> --run … --steps ingest` (repeated until no pages left), then `--steps tag`: Sawnee Village 0 pages left to read (done); Millcroft 357 photos → 48 kept / 309 rejected; Governors Preserve 420 → 2 / 418; Waterside 273 → 29 / 244. Kept ones are `pending` in each community's review table. No film re-planned or re-cut.
+**Left as is**: the four hand-imported Fetch Sites (Towne Village, Wild Timber, Aberdeen, Ward's Crossing) stay empty — the photos are in; option 4 not chosen. The builder sites are mostly single-home pages, hence the reject rate.
+**Verification**: web vitest `lib/worker-hub` 102 passed; tsc 0; biome clean.
+
+---
+
 ## 2026-12-03 22:08 UTC — phase656: Echelon re-filmed with its own entrance, courts, golf course and aerials — the boundary checked first
 
 **Objective**: Owner: 「echelon为啥没有community 内部的内容」, then 「先确定范围 再加进去」.

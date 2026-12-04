@@ -24,7 +24,12 @@
  * result dumps were a third copy of the same facts.
  */
 
-import { type MacStep, type MacStepStatus, isMacStep } from '@/lib/worker-hub/mac-steps';
+import {
+  type MacStep,
+  type MacStepStatus,
+  isMacStep,
+  macStepState,
+} from '@/lib/worker-hub/mac-steps';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type BgmChoiceView, NarrationPanel, type NarrationSegmentView } from './NarrationPanel';
@@ -231,9 +236,13 @@ export function CommunityTourSection({
     active?.started_at != null ? Date.now() - Date.parse(active.started_at) : null;
   const activeStale = activeAgeMs != null && activeAgeMs > ACTIVE_STALE_MS;
 
+  /** What `pnpm tour` recorded for a Mac step on this run, wherever it ran. */
+  const macRecord = (s: MacStep) =>
+    run?.step_results[s] as { error?: unknown; ran_at?: string } | undefined;
+
   const stateOf = (s: StripStep | StepName): StepState => {
     if (running === s) return 'running';
-    if (isMacStep(s)) return macSteps[s]?.state ?? 'idle';
+    if (isMacStep(s)) return macStepState(macSteps[s], macRecord(s)).state;
     if (active?.step === s) return activeStale ? 'failed' : 'running';
 
     // Both of these hand work to the render worker and return straight away,
@@ -520,11 +529,14 @@ export function CommunityTourSection({
   const noteOf = (s: StripStep): string | undefined => {
     if (isMacStep(s)) {
       const m = macSteps[s];
-      if (!m) return undefined;
-      const age = formatAge(Date.now() - Date.parse(m.at));
-      if (m.state === 'waiting') return `waiting for the Mac… ${age}`;
-      if (m.state === 'running') return `running on the Mac… ${age}`;
-      return m.message ?? undefined;
+      const shown = macStepState(m, macRecord(s));
+      if (m && (shown.state === 'waiting' || shown.state === 'running')) {
+        const age = formatAge(Date.now() - Date.parse(m.at));
+        return shown.state === 'waiting'
+          ? `waiting for the Mac… ${age}`
+          : `running on the Mac… ${age}`;
+      }
+      return shown.message ?? undefined;
     }
     if (active?.step === s) {
       return activeStale
