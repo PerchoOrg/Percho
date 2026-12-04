@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-04
+- Percho staff have a new FMLS page in the admin tools: five years of Atlanta-area home sales that can be narrowed by county, city, home type, new or resale, and price — with the monthly trend, the price spread, a map of where homes sell, and rankings of the busiest communities and listing offices. It refreshes once a day
 - A neighbourhood video now shows its nearby schools one after another, instead of splitting them across the video, and shows at most four shops and restaurants — the Avensong video is the first made this way, and is shorter for it
 - Avensong in Milton now has its own neighbourhood video and page — someone searched for it in the app yesterday
 - Search now finds a neighbourhood or city with a video even when its name is misspelt — "harvesr" finds Harvest Park, "alphareta" finds Alpharetta

@@ -22,6 +22,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 17:12 UTC — phase666: /admin/fmls — five years of the FMLS market, sliced in the browser
+
+**Objective**: Owner, after a day of market-sizing questions answered from scratch pulls of the feed: 「给我一个网页版的 fmls的数据的可视化工具」; of the first version, built as a private page outside the product: 「不要做再claude里 做到percho的admin里」.
+**Actions**:
+- `apps/web/lib/fmls-stats/cube.ts` — the file's shape and arithmetic: closed sales and active listings counted by month × city × home type × new/resale × price bin (65 bins: $25K to $1M, $50K to $2M, then wider), packed as columns with delta-coded keys; `sliceCube` sums it for a set of filters in one pass and splits it along each dimension (a split ignores the filter on its own dimension, so it can be clicked to change it); `medianPrice` reads a median off the summed histogram.
+- `apps/web/lib/fmls-stats/build.ts` — rows → file, pure: `normalizeSubdivision` (plat suffixes, case, punctuation, placeholders), the cross-county merge (same name within 6 km: Big Canoe on the Pickens/Dawson line), community kind (amenity / selling new / neither), the Percho match (name + county, then a nearby community whose name starts the same — "St Ives" ↔ "St. Ives Country Club"), listing offices under one spelling. Communities are ranked by yearly volume × 5% (`COMMISSION_RATE`, an assumption).
+- `apps/web/lib/zod/fmls-stats.ts` — the file's schema; the page parses what it downloads before summing.
+- `BridgeClient.selectProperties` — every row a filter matches with only the named fields, walked by the feed's `@odata.nextLink`; throws on a read shorter than the feed's own count.
+- `scripts/admin/build-fmls-stats.ts` (`pnpm --filter @percho/web fmls:stats [--apply] [--full]`) — reads 120 half-month windows + actives, 4 at a time, one request per 220 ms; windows that ended >120 days ago come from `~/Library/Caches/percho-fmls-stats/`; refuses a non-live feed and a thin build; uploads `fmls-stats/stats.json`. `com.percho.fmls-stats.plist`: daily 04:23 local.
+- Migration `20261204180000_fmls_stats_bucket.sql` — private bucket, no policies.
+- `/admin/fmls` (`page.tsx` signs a 10-minute link after `requireAdmin()`; `FmlsExplorer`, `MarketView`, `charts.tsx`, `tables.tsx`) and a seventh admin tab. Market: period / county / city / home type / new-resale / price filters over six tiles, a monthly trend of a chosen figure, a split by a chosen dimension, the price histogram, cities at their positions. Communities (top 3,000) and Listing offices (top 500) reuse `AdminTable`. Charts are hand-drawn like the Dashboard's.
+- `vitest.config.ts`: `esbuild.jsx = 'automatic'` — the first component render test in the web app (`MarketView.test.tsx`).
+**Decisions**:
+- A file in Storage, not a table: the page reads all of it and sums in the browser; nothing joins to it. 3.5 MB, ~168,000 cells.
+- Counts and sums only leave the Mac. Listing rows stay in the local cache. The page is admin-only and says so: the figures are derived from licensed FMLS data. Whether §3.7 of the licence covers internal statistics was raised with the owner on 2026-12-04 and is his call; nothing here goes to a buyer-facing surface.
+- The cube ends at the last whole month, so a trend does not end in a half-month dip; the last month or two still run low until late closings are entered (the page says so).
+- The cache was seeded from the day's scratch pull (same window names), so the first build read only the recent windows: 1 minute.
+**Verification before merge**: typecheck clean; biome clean on the touched files; `next build` compiles `/admin/fmls` (11.6 kB); 33 tests across cube, build, Bridge client and the Market render; a dry run against the live feed: 377,033 closed, 28,429 active, 167,990 cells, 141 places; the Market tab rendered to static HTML with the real file and the built stylesheet and looked at in headless Chrome. Not exercised before merge: the tables (they need the router) and every click.
+**Issues (not from this change)**: `lib/docs/devlog-order.test.ts` fails on main — the phase656.1 entry (22:25) sits below phase656 (22:08). `biome check` reports errors in files this change does not touch (`lib/communities/county-plats.ts` among them).
+**Learnings**: the feed's limits are in its 429 headers — 334 requests a minute (burst), 5,000 an hour; closed history starts in 2012; `$top` is 200.
+**Merge**: built and pushed as `phase663/admin-fmls-data` at 16:31; the push to main was held for the owner's word (「合并」, 17:10). Main had taken 663–665 by then, so this is phase666, and the migration moved from `20261204170000` (now `app_feedback`'s) to `20261204180000`.
+**Next steps**: db push, first `--apply` build from the reference worktree, load the launchd job, look at the live page as the owner. A "Pending" price layer and the FMLS expansion order can read the same file.
+
 ## 2026-12-04 17:11 UTC — phase665.1: in-app feedback — form, place-page line, email + /admin/feedback
 
 **Objective**: build what he approved on `/demos/feedback-v1`: the form (steps 2–3), "Something wrong on this page?" (step 4, 「要做」), email and admin list (「邮件和后台」). The You tab entry waits for his answer on `/demos/you-tab-v3`.

@@ -12,6 +12,7 @@
  *   - Worker reads "Mac mini", Usage reads "Dashboard".
  *
  * phase665: a seventh, Feedback — what people send from the app.
+ * phase666: an eighth, FMLS — five years of the market, see `fmls/page.tsx`.
  *
  * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
  * the photo tables). Home Nearby (`/admin/pipeline/listing-nearby`) went with
@@ -20,6 +21,7 @@
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import {
+  BarChart3,
   Building2,
   Landmark,
   LayoutDashboard,
@@ -70,6 +72,7 @@ const TABS: AdminNavTab[] = [
     href: '/admin/feedback',
     icon: <MessageSquare size={15} />,
   },
+  { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

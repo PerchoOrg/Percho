@@ -116,4 +116,43 @@ describe('BridgeClient', () => {
     const [url] = stub.mock.calls[0] as [string];
     expect(decodeURIComponent(url).replace(/\+/g, ' ')).toContain("StreetName eq 'O''Brien Rd'");
   });
+
+  it('selectProperties: follows the feed’s next link and asks only for the named fields', async () => {
+    const next = 'https://api.example.test/api/v2/OData/fmls-test/Property?page=2';
+    const stub: FetchStub = vi
+      .fn()
+      .mockResolvedValueOnce(
+        makeResponse({
+          '@odata.count': 3,
+          '@odata.nextLink': next,
+          value: [{ ListingKey: 'A' }, { ListingKey: 'B' }],
+        }),
+      )
+      .mockResolvedValueOnce(makeResponse({ '@odata.count': 3, value: [{ ListingKey: 'C' }] }));
+    vi.stubGlobal('fetch', stub);
+    const paced = vi.fn().mockResolvedValue(undefined);
+
+    const rows = await new BridgeClient().selectProperties<{ ListingKey: string }>(
+      { raw: "StandardStatus eq 'Closed'" },
+      ['ListingKey', 'ClosePrice'],
+      paced,
+    );
+
+    expect(rows.map((r) => r.ListingKey)).toEqual(['A', 'B', 'C']);
+    expect(paced).toHaveBeenCalledTimes(2);
+    const [first] = stub.mock.calls[0] as [string];
+    expect(decodeURIComponent(first)).toContain('$select=ListingKey,ClosePrice');
+    expect(decodeURIComponent(first)).toContain('$top=200');
+    expect((stub.mock.calls[1] as [string])[0]).toBe(next);
+  });
+
+  it('selectProperties: refuses a read shorter than the feed’s own count', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(makeResponse({ '@odata.count': 5, value: [{ ListingKey: 'A' }] })),
+    );
+    await expect(
+      new BridgeClient().selectProperties({ raw: "City eq 'Atlanta'" }, ['ListingKey']),
+    ).rejects.toThrow('1 of 5');
+  });
 });
