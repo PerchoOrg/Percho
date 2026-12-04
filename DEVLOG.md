@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:20 UTC — phase672: the You tab's first row is the account; the photo picker opens at once
+
+**Objective**: Owner on phase670, on his phone: 「you右上角的r不清楚是account管理 应该和第一行的qiao kw的信息合并过去 点击换头像卡顿很久才出选择照片的界面」.
+**Actions**:
+- `app/(tabs)/you.tsx`: the corner initial is gone. The first row opens `/account`: an agent's card (photo, name, brokerage — it opened `/agent/join` until now); for anyone else a new row, initial + email + "Account" (Apple: "Apple ID"); signed out, "Sign in" → `/auth`. Personal Voice stays in the agent's card box.
+- `app/account.tsx`: an agent's page leads with their photo, name, brokerage and email, and its first row is "Edit agent card ›" (`/agent/join`, where Change photo is); then Change password, I'm an agent (non-agents), Sign out; Delete account under the card.
+- `lib/agent/device.ts` `pickPhoto`: no `allowsEditing` / `aspect`. In expo-image-picker 57 (`ImagePickerModule.swift` `launchImagePicker`), `allowsEditing` sends the library to the legacy `UIImagePickerController`, which reads the whole library before it appears; without it the PHPicker opens at once. No crop now — the photo is drawn as a `cover` circle. Since the whole picture is sent and the `avatars` bucket caps a file at 5 MB, quality 0.85 → 0.6 and a file over 4.8 MB returns "too_large" (`join.tsx` says so) instead of failing at upload.
+**Decisions**: a buyer's tab gains a row above the persona card so every account has the same "first row = you" (my reading of 「合并到第一行」 for non-agents — he only named his own agent row).
+**Verified**: typecheck, mobile vitest 1217. Not on a device: whether the picker now opens at once is a reading of the module's source, and Metro in the dev client also loads `import("expo-image-picker")` lazily on first use, which a store build does not.
+**Next steps**: he looks on the phone via Metro; OTA only on his word.
+
 ## 2026-12-04 18:14 UTC — phase671: "Store app vs main" on the Dashboard
 
 **Objective**: Owner asked whether the dev build and store build + OTA can always be the same. Answer: not by themselves — main runs ahead of the last OTA, narrow OTAs ship chosen files only (today's 663/667/668/669), native changes need a store build, and dev mode differs. Of three proposals he chose 「做2」: show the gap.

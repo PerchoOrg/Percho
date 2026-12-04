@@ -42,11 +42,13 @@
  *   · One card with no heading (phase670; owner 2026-12-04: 「you里的section
  *     太多」): Sound autoplay, the one switch, and "Send feedback" (`/feedback`).
  *     SETTINGS and ACCOUNT were headings over a row or three each.
- *   · The account is the round initial at the right of the title (phase670),
- *     "Sign in" when signed out. It opens `/account`: the email, "Change
- *     password", "I'm an agent", Sign out and Delete account — the rows the
- *     ACCOUNT section and the footer held (phase442). Session state from
- *     `state/auth.ts`; the actions live in `lib/auth.ts`.
+ *   · The first row is who you are and opens `/account` (phase672; the
+ *     corner initial of phase670 did not read as the account): an agent's
+ *     card, else the email — "Sign in" when signed out. The Account page
+ *     holds the email, the agent card's edit, "Change password", "I'm an
+ *     agent", Sign out and Delete account — the rows the ACCOUNT section and
+ *     the footer held (phase442). Session state from `state/auth.ts`; the
+ *     actions live in `lib/auth.ts`.
  *   · MY SPOTLIGHTS (phase426) — only for an account that is an agent: their
  *     card above it (phase442), then their Neighborhood Spotlights and "New
  *     spotlight", first on the page because
@@ -292,33 +294,33 @@ export default function YouTab() {
 				paddingHorizontal: 20,
 			}}
 		>
-			{/* The account is the round initial beside the title (phase670;
-			    owner 2026-12-04, `/demos/you-tab-v3`): it opens `/account`.
-			    Signed out, the corner says "Sign in". */}
-			<View style={styles.top}>
-				<Text style={styles.title}>You</Text>
-				{session ? (
-					<Pressable
-						onPress={() => router.push("/account")}
-						hitSlop={8}
-						accessibilityRole="button"
-						accessibilityLabel="Account"
-						style={styles.me}
-					>
+			<Text style={styles.title}>You</Text>
+
+			{/* The first row is who you are, and it opens the account (phase672;
+			    owner 2026-12-04: the corner initial of phase670 「不清楚是account
+			    管理 应该和第一行的qiao kw的信息合并过去」). An agent's row is their
+			    card, below; anyone else gets their email, or "Sign in". */}
+			{session && agentOwn && agent ? null : (
+				<Pressable
+					style={[styles.card, styles.meCard]}
+					onPress={() => router.push(session ? "/account" : "/auth")}
+					accessibilityRole="button"
+					accessibilityLabel={session ? "Your account" : "Sign in"}
+				>
+					<View style={styles.me}>
 						<Text style={styles.meTxt}>
-							{accountInitial(session.user.email)}
+							{session ? accountInitial(session.user.email) : "?"}
 						</Text>
-					</Pressable>
-				) : (
-					<Pressable
-						onPress={() => router.push("/auth")}
-						hitSlop={8}
-						accessibilityRole="button"
-					>
-						<Text style={styles.signIn}>Sign in</Text>
-					</Pressable>
-				)}
-			</View>
+					</View>
+					<View style={styles.rowGrow}>
+						<Text style={styles.spotName} numberOfLines={1}>
+							{session ? (session.user.email ?? "Apple ID") : "Sign in"}
+						</Text>
+						{session ? <Text style={styles.rowSub}>Account</Text> : null}
+					</View>
+					<Text style={styles.chevron}>›</Text>
+				</Pressable>
+			)}
 
 			{/* An agent's card, then their Spotlights — see the header. The card
 			    is what buyers see under every Spotlight, so it sits above the
@@ -328,9 +330,9 @@ export default function YouTab() {
 					<View style={[styles.card, styles.agentCardBox]}>
 						<Pressable
 							style={styles.agentCard}
-							onPress={() => router.push("/agent/join")}
+							onPress={() => router.push("/account")}
 							accessibilityRole="button"
-							accessibilityLabel="Your agent card"
+							accessibilityLabel="Your account"
 						>
 							{agent.photoUrl ? (
 								<Image
@@ -628,18 +630,19 @@ function buildLabel(): string {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	/** The title, and the account's initial (or "Sign in") at its right. */
-	top: {
+	title: { ...textStyles.title1, color: colors.ink, marginBottom: 12 },
+	/** Who you are, first on a buyer's tab (phase672). */
+	meCard: {
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
+		gap: 12,
+		paddingVertical: 12,
 		marginBottom: 12,
 	},
-	title: { ...textStyles.title1, color: colors.ink },
 	me: {
-		width: 36,
-		height: 36,
-		borderRadius: 18,
+		width: 44,
+		height: 44,
+		borderRadius: 22,
 		backgroundColor: colors.surface2,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
@@ -647,7 +650,6 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	meTxt: { ...textStyles.headline, color: colors.ink },
-	signIn: { ...textStyles.headline, color: colors.accent },
 	/** The card under the preferences carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
 	personaCard: {
