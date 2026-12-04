@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 07:55 UTC — phase657: search finds a filmed place by a misspelt name
+
+**Objective**: Owner asked to fix search after reading the outside users' sessions: one typed "harvesr" and "harvesr past" (2026-12-03 23:41), got nothing, and only found Harvest Park at "harve". Phase625's fuzzy `candidates` only list communities WITHOUT a film; filmed ones matched as substrings (`name ilike`).
+**Actions**: `lib/listings/fuzzy-name.ts` (new, 12 tests) — word-by-word Damerau–Levenshtein against each name word or its typed-length prefix; first letter as typed; each query word takes its own name word; tolerance 0 (≤2 letters) / 1 (≤5) / 2 (≤9) / 3. `lib/listings/search.ts` — when the exact read finds no city and no community (and q is not a ZIP), `fuzzyPlaces` reads the filmed set whole (same video gate, ≤100 rows) and the filmed cities, keeps the close names, nearest first, ≤8 each. `searchCities` now filters `filmedCities()`. `search-listings-flag.test.ts` expects the fallback's second communities read and a misspelt city ("suwnee", "peachtre cornrs").
+**Decisions**: Server-only — no OTA, live on deploy. Tolerance tuned on the 67 live places (`/api/mobile/map/places`): "harvesr", "alphareta", "sugarlof", "st ivs", "johns crek", "bellmore", "echleon", "duluht" hit; "milton", "golf", "home", "pool", "avensong" bring back nothing, so the phase508 "Request this city/community" answer still shows for them (a fuzzy hit hides it). "harvesr past" stays a miss: "past" is two edits from "park", and allowing two on four-letter words pulled "home" → Hemingway, "golf" → Governors Preserve.
+**Verification**: web tsc 0; vitest 1853 passed, 1 failed — `devlog-order.test.ts`, already failing on main (phase656.1 at 22:25 sits below phase656 at 22:08); biome clean on the four files.
+**Next steps**: the Avensong film (phase657.1, below once done).
+
 ## 2026-12-03 22:08 UTC — phase656: Echelon re-filmed with its own entrance, courts, golf course and aerials — the boundary checked first
 
 **Objective**: Owner: 「echelon为啥没有community 内部的内容」, then 「先确定范围 再加进去」.
