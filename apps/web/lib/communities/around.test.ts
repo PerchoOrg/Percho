@@ -55,22 +55,36 @@ describe('groupAround', () => {
 
 describe('aroundKind', () => {
   it('goes by what Google says the place is, not the research bucket', () => {
-    expect(aroundKind('park', 'other', 'Cogburn Road Park')).toBe('outdoors');
-    expect(aroundKind('italian_restaurant', 'other', 'Eclipse di Luna')).toBe('eat');
-    expect(aroundKind('asian_grocery_store', 'other', 'Patel Brothers')).toBe('errands');
-    expect(aroundKind('movie_theater', 'nightlife', 'Regal Avalon')).toBe('do');
-    expect(aroundKind('shopping_mall', 'shopping', 'Avalon')).toBe('shop');
+    expect(aroundKind('park', [], 'other', 'Cogburn Road Park')).toBe('outdoors');
+    expect(aroundKind('italian_restaurant', [], 'other', 'Eclipse di Luna')).toBe('eat');
+    expect(aroundKind('asian_grocery_store', [], 'other', 'Patel Brothers')).toBe('errands');
+    expect(aroundKind('movie_theater', [], 'nightlife', 'Regal Avalon')).toBe('do');
+    expect(aroundKind('shopping_mall', [], 'shopping', 'Avalon')).toBe('shop');
   });
 
   it('leaves off places nobody visits a neighbourhood for', () => {
-    expect(aroundKind('dentist', 'healthcare', 'Smile Dental')).toBeNull();
+    expect(aroundKind('dentist', [], 'healthcare', 'Smile Dental')).toBeNull();
     expect(
-      aroundKind(null, 'daily_errands', 'Old Atlanta Recycling Convenience Center'),
+      aroundKind(null, [], 'daily_errands', 'Old Atlanta Recycling Convenience Center'),
     ).toBeNull();
-    expect(aroundKind(null, 'transit', 'Windward Park & Ride')).toBeNull();
+    expect(aroundKind(null, [], 'transit', 'Windward Park & Ride')).toBeNull();
+  });
+
+  it('reads every type Google gave, not only the first', () => {
+    expect(aroundKind('city_park', ['city_park', 'park'], 'other', 'Cogburn Road Park')).toBe(
+      'outdoors',
+    );
+    expect(
+      aroundKind(
+        'association_or_organization',
+        ['golf_course', 'gym'],
+        'other',
+        'Olde Atlanta Golf Club',
+      ),
+    ).toBe('do');
   });
 
   it('falls back to the bucket when Google gave no type', () => {
-    expect(aroundKind(null, 'outdoor', 'Big Creek Greenway')).toBe('outdoors');
+    expect(aroundKind(null, [], 'outdoor', 'Big Creek Greenway')).toBe('outdoors');
   });
 });

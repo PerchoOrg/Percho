@@ -72,6 +72,9 @@ const ERRANDS = new Set([
   'convenience_store',
 ]);
 const OUTDOORS = new Set([
+  'city_park',
+  'state_park',
+  'national_park',
   'park',
   'nature_preserve',
   'dog_park',
@@ -110,10 +113,15 @@ const BY_BUCKET: Record<string, string> = {
  */
 export function aroundKind(
   primaryType: string | null,
+  types: readonly string[],
   bucket: string,
   name: string,
 ): string | null {
   if (/recycl|landfill|transfer station/i.test(name)) return null;
+  // A park filed under another primary type is still a park; a golf club
+  // filed as an "organization" is still somewhere to go.
+  if (types.some((x) => OUTDOORS.has(x))) return 'outdoors';
+  if (types.includes('golf_course')) return 'do';
   const t = primaryType ?? '';
   if (NOT_A_DRAW.has(t)) return null;
   if (SCHOOLS.has(t)) return 'schools';
@@ -257,12 +265,15 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   );
   const ids = rows.map((r) => r.poi_id);
 
-  const pois = new Map<string, { name: string; type: string | null; lat: number; lng: number }>();
+  const pois = new Map<
+    string,
+    { name: string; type: string | null; types: string[]; lat: number; lng: number }
+  >();
   const best = new Map<string, PhotoRow>();
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
     const [p, ph] = await Promise.all([
-      sb.from('pois').select('id, display_name, location, primary_type').in('id', chunk),
+      sb.from('pois').select('id, display_name, location, primary_type, types').in('id', chunk),
       sb
         .from('poi_photos')
         .select(
@@ -276,7 +287,13 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     if (ph.error) throw new Error(`around: photos read failed: ${ph.error.message}`);
     for (const row of p.data ?? []) {
       const at = parsePoint(row.location);
-      if (at) pois.set(row.id, { name: row.display_name, type: row.primary_type, ...at });
+      if (at)
+        pois.set(row.id, {
+          name: row.display_name,
+          type: row.primary_type,
+          types: row.types ?? [],
+          ...at,
+        });
     }
     for (const row of (ph.data ?? []) as PhotoRow[]) {
       if (!initialVerdict(row).ok) continue;
@@ -290,7 +307,7 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     const poi = pois.get(r.poi_id);
     const photo = best.get(r.poi_id);
     if (!poi || !photo || r.distance_m == null) return [];
-    const kind = aroundKind(poi.type, r.intent_bucket ?? 'other', poi.name);
+    const kind = aroundKind(poi.type, poi.types, r.intent_bucket ?? 'other', poi.name);
     if (!kind) return [];
     return [
       {
