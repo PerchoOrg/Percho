@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:14 UTC — phase671: "Store app vs main" on the Dashboard
+
+**Objective**: Owner asked whether the dev build and store build + OTA can always be the same. Answer: not by themselves — main runs ahead of the last OTA, narrow OTAs ship chosen files only (today's 663/667/668/669), native changes need a store build, and dev mode differs. Of three proposals he chose 「做2」: show the gap.
+**Actions**:
+- Migration `20261204190000_app_release_status.sql`: one row per live runtime (build label, update group/message/time, base commit, `exact`, main commit, files behind, commits behind); RLS on, no policies. Types hand-edited.
+- `lib/ota/release-status.ts` (8 tests): newest group per runtime, build from the message's "(25)", which paths the phone runs (not app.json / eas.json / tests / md), git log parsing, one line per phase.
+- `scripts/admin/ota-status.ts` (`pnpm ota:status [--dry|--once]`): fetch main + tags, `eas update:list/view`, base = tag `ota/<group>` if present else EAS's `gitCommitHash`; diff → app files → `git log base..main -- files`; upsert, drop runtimes not seen. launchd `com.percho.ota-status` (plist in scripts/admin), every 15 min; the Mac reporter picks it up as a `com.percho.*` agent.
+- `scripts/admin/tag-ota.sh <group>`: commits the publish checkout's tree via a temporary index (HEAD parent, no branch moves) and pushes `ota/<group>`. Tested against a scratch bare repo. Recipe added to `docs/ios-release.md` ("OTA updates — tag what was published").
+- Dashboard: section "Store app vs main" after the Mac mini row — a card per store build: same / behind N changes (files), phase lines, an "approximate" note when untagged, checked-ago (red after an hour).
+**Found** (`--dry`, before merge): builds 25 and 27 both read 19 files / 5 commits behind (663, 665.1, 668, 669, 670) from base `b0bf23cf` — approximate: 663/668/669 went out in today's narrow OTAs. Exact once the next OTA is tagged.
+**Verified**: typecheck, lib tests, `next build`. 
+**Next steps**: every OTA publisher runs `tag-ota.sh` right after `eas update` (in memory `ota-updates-are-releases`).
+
 ## 2026-12-04 17:56 UTC — phase670: You tab with two headings; account behind the corner initial
 
 **Objective**: Owner on `/demos/you-tab-v3`: 「可以」, and "I'm an agent" 「放进account里」.
