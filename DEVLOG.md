@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 16:30 UTC — phase662: ending design 2 redrawn in the app's style; the film is a story, POIs support it
+
+**Objective**: Owner on phase661's four endings: 「看着有点乱 根据方案2再设计」; on the research/resolve plan: 「可以 需要注意的一点是视频本身是讲故事 不要千篇一律 根据小区的位置价位环境 有变化的叙事方式 poi的照片只是辅助这个叙事」.
+**Actions**: Demo `apps/web/public/demos/nearby-ending-v2/` (Chinese): the end page as the app draws it — white, near-black type, the one green (`theme/tokens.ts`; the all-green field of v1 is the "big green fields" look rejected on the phone in phase492–494). Photos/Map segmented control under the title. A = list (thumb, name, miles, by kind, nearest first) + map of plain green dots, tap → bottom card; B = two-column photos with the name under the photo + the same map; C = one swipe row per kind + map with numbered pins over a numbered list. Map base desaturated OSM tiles (mockup only; the app would use Apple Maps); the community is a black diamond.
+**Decisions (recorded for the research build)**: the second research tier feeds the end page, not the film. The film's surroundings act should follow a story chosen per community from its own facts — where it is, its price, its setting (lake, golf, town centre, commuter edge) — and pick the places that support that story; photos illustrate it. Not one template for every community.
+**Next steps**: owner picks A/B/C; then build the end page (app, OTA) + the research tier + the story choice; then one re-cut pass.
+
 ## 2026-12-04 15:50 UTC — phase661: a hand approval is about the photo, not the place; closing-picture endings, four designs
 
 **Objective**: Owner on phase660: (1) 「the human approval is on poi / photo level, it is not community level only, it is not related to picking which photo to use in a community」; (2) picked B (the grouped closing picture) and asked for designs that replace the in-app name end card, with a map mode for relative distance, and for research / resolve / merge to account for it; (3) re-cuts 「一个一个来 先做完这个 最后统一处理 每次批量重新做小改动 太贵」.
