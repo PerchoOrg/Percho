@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>片尾：周边一张图，四个方案</title>
+<style>
+body{margin:0;padding:20px;font-family:-apple-system,"PingFang SC",sans-serif;color:#111;background:#fff;max-width:760px;margin:auto}
+h1{font-size:20px}h2{font-size:17px;margin:34px 0 6px}p{font-size:15px;line-height:1.6;color:#5e5e5e;margin:0 0 10px}
+.pair{display:flex;gap:16px;flex-wrap:wrap}
+.cap2{font-size:13px;color:#333;margin:4px 0 0;width:280px}
+.card{position:relative;width:280px;height:409px;border-radius:16px;overflow:hidden;background:#0E4534;margin:12px 0 4px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.head{position:absolute;left:12px;right:12px;top:12px;color:#fff;font:600 16px/1.2 Georgia,serif;z-index:6;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.head small{display:block;font:500 10px -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+.groups{position:absolute;left:8px;right:8px;top:56px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.g h3{margin:0 0 3px;font:600 10px -apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:5px;color:#e3efe9}
+.g h3 b{width:7px;height:7px;border-radius:50%;display:inline-block}
+.row{display:flex;gap:3px;height:60px}
+.t{position:relative;flex:1;overflow:hidden;border-radius:4px}
+.t img{width:100%;height:100%;object-fit:cover;display:block}
+.t i{position:absolute;left:4px;right:4px;bottom:3px;color:#fff;font:600 9px/1.15 -apple-system,sans-serif;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.t i em{font-style:normal;font-weight:400;opacity:.85}
+.map{position:absolute;inset:0;background:url(/demos/nearby-ending-v1/map.jpg) center/cover}
+.map:after{content:"© OpenStreetMap";position:absolute;right:5px;bottom:3px;font:9px -apple-system,sans-serif;color:#555}
+.scrim{position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(rgba(14,69,52,.85),rgba(14,69,52,0));z-index:5}
+.home{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#0E4534;border:3px solid #fff;box-shadow:0 0 0 6px rgba(14,69,52,.25);z-index:4}
+.home span{position:absolute;left:16px;top:-5px;font:700 11px Georgia,serif;color:#0E4534;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2.5px solid #fff;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:3}
+.pin img{width:100%;height:100%;object-fit:cover}
+.pin.n:after{content:attr(data-n);position:absolute;right:-1px;top:-1px;background:#111;color:#fff;font:700 8px/12px -apple-system,sans-serif;width:12px;height:12px;border-radius:50%;text-align:center}
+.ring{position:absolute;border:1.5px dashed rgba(14,69,52,.5);border-radius:50%;z-index:2}
+.ring b{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font:600 9px -apple-system,sans-serif;color:#0E4534;background:rgba(255,255,255,.85);padding:0 3px;border-radius:3px}
+.toggle{position:absolute;right:10px;top:12px;z-index:7;display:flex;background:rgba(255,255,255,.2);border-radius:14px;padding:2px;font:600 10px -apple-system,sans-serif}
+.toggle span{padding:4px 8px;border-radius:12px;color:#fff}
+.toggle span.on{background:#fff;color:#0E4534}
+.chips{position:absolute;left:8px;right:8px;top:54px;display:flex;gap:4px;flex-wrap:wrap;z-index:6}
+.chips span{font:600 9px -apple-system,sans-serif;background:#fff;border-radius:10px;padding:3px 7px;display:flex;align-items:center;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.chips b{width:7px;height:7px;border-radius:50%}
+.rail{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;padding:0 8px;overflow:hidden;z-index:6}
+.rail .t{flex:0 0 96px;height:74px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.rail .t.sel{border-color:#0E4534}
+/* option 4: tiles fly from the wall to the map */
+.fly .map{opacity:0;animation:mapin 9s infinite}
+.fly .tile{position:absolute;width:64px;height:60px;border-radius:4px;overflow:hidden;z-index:4;animation:fly 9s infinite}
+.fly .tile img{width:100%;height:100%;object-fit:cover}
+.fly .tile i{position:absolute;left:3px;bottom:2px;color:#fff;font:600 8.5px -apple-system,sans-serif;font-style:normal;text-shadow:0 1px 3px #000}
+@keyframes mapin{0%,40%{opacity:0}55%,94%{opacity:1}100%{opacity:0}}
+@keyframes fly{0%{left:var(--x0);top:var(--y0);width:64px;height:60px;border-radius:4px;opacity:0}6%{opacity:1}40%{left:var(--x0);top:var(--y0);width:64px;height:60px;border-radius:4px}58%,94%{left:var(--x1);top:var(--y1);width:28px;height:28px;border-radius:50%;opacity:1}100%{opacity:0}}
+.fly .tile.label i{display:block}
+.fly .homefly{opacity:0;animation:mapin 9s infinite}
+</style>
+</head>
+<body>
+<h1>片尾：周边一张图，四个方案</h1>
+<p>你选了 B（按类分组）。下面四个方案都把<strong>片尾的小区名字卡</strong>换掉：在 app 里，卡片本身已经写着小区名字，最后那 2–3 秒名字卡没有新信息，换成“周边还有什么”。四个方案里有三个带地图，看得出这些地方离小区多远、在哪个方向。</p>
+<p>用的都是 Avensong 的真实数据：片子里单独讲过的 9 个地方之外，还有 12 个，位置是真实坐标。分享出去的视频要不要也这样，另说；分享视频的最后一页现在放的是经纪人卡片。</p>
+
+<h2>方案 1　片尾就是 B（拍进视频里）</h2>
+<p>最简单：视频最后 4–5 秒就是分组图，四组依次出现。app 里、网页上、分享出去的视频看到的都一样。没有地图。</p>
+<div class="card" id="c1"><div class="head"><small>Also around Avensong</small>Within a short drive</div><div class="groups" id="g1"></div></div>
+
+<h2>方案 2　B 页面，右上角切换“地图”</h2>
+<p>视频播到名字卡之前停下，app 自己画出 B 这一页（不是视频）。右上角“Photos / Map”切换：地图上小区在中间，照片按真实位置钉在地图上，1 英里、3 英里两个圈。点一张照片，地图上对应的点会亮。</p>
+<div class="pair">
+  <div><div class="card" id="c2a"><div class="head" style="right:96px"><small>Also around Avensong</small>Within a short drive</div><div class="toggle"><span class="on">Photos</span><span>Map</span></div><div class="groups" id="g2"></div></div><p class="cap2">打开时：照片</p></div>
+  <div><div class="card" id="c2b"><div class="map"></div><div class="scrim"></div><div class="head" style="right:96px"><small>Also around Avensong</small>Within a short drive</div><div class="toggle"><span>Photos</span><span class="on">Map</span></div></div><p class="cap2">点 Map 以后。挤在一起的地方合成一个点，数字是有几个（Avalon 那里 3 个，Halcyon 那里 3 个）。</p></div>
+</div>
+
+<h2>方案 3　直接是地图，下面一排照片</h2>
+<p>最后一页就是地图。上面一排小标签按类筛选，下面一排照片可以左右滑，滑到哪张，地图上哪个点就放大。和 app 里搜索地图下面那排卡片是同一个用法，用户已经熟悉。</p>
+<div class="card" id="c3"><div class="map"></div><div class="scrim"></div><div class="head"><small>Also around Avensong</small>12 more places nearby</div>
+  <div class="chips"><span><b style="background:#2E86AB"></b>Errands</span><span><b style="background:#E07A5F"></b>Eat</span><span><b style="background:#8E5BD0"></b>Go out</span><span><b style="background:#3BB273"></b>Outdoors</span></div>
+  <div class="rail" id="r3"></div></div>
+
+<h2>方案 4　先 B，再飞到地图上（拍进视频里）</h2>
+<p>视频最后 6–7 秒：先是分组照片墙，2 秒后每张照片缩成小圆点，飞到它在地图上的真实位置，小区在中间。不用点，看一遍就知道“这些地方在哪、多远”。分享出去的视频里也有。下面的动画循环播放。</p>
+<div class="card fly" id="c4"><div class="map"></div><div class="scrim"></div><div class="head"><small>Also around Avensong</small>Within a short drive</div></div>
+
+<h2>我的看法</h2>
+<p>方案 2 最接近你说的“最后这一页切换成地图”，照片和地图都有，用户自己选。方案 4 不用点就能看到地图，适合分享出去的视频。可以组合：app 里用方案 2，分享出去的视频用方案 4。</p>
+<p>要做方案 2 或 3，需要 app 能在名字卡之前停下视频、自己画这一页，这部分要发 OTA。方案 1 和 4 只改视频，不用更新 app。</p>
+<p>回复方案编号就行，组合也可以。</p>
+
+<script>
+const P='/demos/nearby-ending-v1/';
+const C={err:'#2E86AB',eat:'#E07A5F',out:'#8E5BD0',park:'#3BB273'};
+// x,y: position on the 280x409 card (real coordinates, projected)
+const places=[
+ {n:'Target',f:'target',mi:0.7,g:'err',x:78.8,y:258.5},
+ {n:"Trader Joe's",f:'trader-joe-s',mi:2.5,g:'err',x:240.5,y:221.8},
+ {n:'India Plaza',f:'india-plaza',mi:1.4,g:'err',x:56.6,y:296.8},
+ {n:'Home Depot',f:'the-home-depot',mi:1.2,g:'err',x:66.2,y:288.7},
+ {n:'Bagel Hole',f:'the-bagel-hole',mi:0.8,g:'eat',x:73.2,y:191.3},
+ {n:'Eclipse di Luna',f:'eclipse-di-luna-alpharetta',mi:2.3,g:'eat',x:227.8,y:214.7},
+ {n:"Rumi's",f:'rumi-s-kitchen-avalon',mi:2.6,g:'eat',x:60.9,y:367},
+ {n:'Halcyon',f:'halcyon',mi:2.2,g:'out',x:222.4,y:213.6},
+ {n:'Avalon',f:'avalon',mi:2.6,g:'out',x:53.3,y:367.8},
+ {n:'Regal',f:'regal-avalon',mi:2.6,g:'out',x:55.4,y:364.1},
+ {n:'Cogburn Road Park',f:'cogburn-road-park',mi:1.5,g:'park',x:28.7,y:278.2},
+ {n:'Big Creek Greenway',f:'big-creek-greenway',mi:4.3,g:'park',x:250.8,y:38.5},
+];
+const HOME={x:99.3,y:228.4};
+const GROUPS=[['err','Groceries & errands'],['eat','Eat'],['out','Shop & go out'],['park','Outdoors']];
+const tile=p=>`<div class="t"><img src="${P}${p.f}.jpg" alt=""><i>${p.n} <em>${p.mi}</em></i></div>`;
+function groups(el){el.innerHTML=GROUPS.map(([k,l])=>`<div class="g"><h3><b style="background:${C[k]}"></b>${l}</h3><div class="row">${places.filter(p=>p.g===k).map(tile).join('')}</div></div>`).join('');}
+groups(document.getElementById('g1'));groups(document.getElementById('g2'));
+// clustered map pins
+const clusters=[[0,3,2],[1,5,7],[6,8,9],[4],[10],[11]];
+function mapInto(card,opts={}){
+  const ring=(mi,lab)=>{const r=mi*55.8;/* 1 mile on this card: 745 map px × 15.84 m at zoom 13 shown in 409 px */return `<div class="ring" style="left:${HOME.x-r}px;top:${HOME.y-r}px;width:${2*r}px;height:${2*r}px"><b>${lab}</b></div>`;};
+  let h=ring(1,'1 mi')+ring(3,'3 mi')+`<div class="home" style="left:${HOME.x}px;top:${HOME.y}px"><span>Avensong</span></div>`;
+  for(const c of clusters){const ps=c.map(i=>places[i]);const x=ps.reduce((a,p)=>a+p.x,0)/ps.length,y=ps.reduce((a,p)=>a+p.y,0)/ps.length;const p=ps[0];
+    const big=opts.sel!==undefined&&c.includes(opts.sel);
+    h+=`<div class="pin ${ps.length>1?'n':''}" data-n="${ps.length}" style="left:${x}px;top:${y}px;border-color:${C[p.g]};${big?'width:42px;height:42px;margin:-21px 0 0 -21px;z-index:5':''}"><img src="${P}${(big?places[opts.sel]:p).f}.jpg" alt=""></div>`;}
+  card.insertAdjacentHTML('beforeend',h);
+}
+mapInto(document.getElementById('c2b'));
+mapInto(document.getElementById('c3'),{sel:7});
+document.getElementById('r3').innerHTML=[7,1,0,8].map(i=>`<div class="t ${i===7?'sel':''}"><img src="${P}${places[i].f}.jpg" alt=""><i>${places[i].n} <em>${places[i].mi} mi</em></i></div>`).join('');
+// option 4: wall positions → map positions
+const c4=document.getElementById('c4');let k=0;
+const wall=[];GROUPS.forEach(([g],gi)=>places.filter(p=>p.g===g).forEach((p,i)=>wall.push({p,x0:8+i*66,y0:70+gi*80})));
+c4.insertAdjacentHTML('beforeend',`<div class="home homefly" style="left:${HOME.x}px;top:${HOME.y}px"><span>Avensong</span></div>`);
+for(const w of wall){c4.insertAdjacentHTML('beforeend',`<div class="tile" style="--x0:${w.x0}px;--y0:${w.y0}px;--x1:${w.p.x-14}px;--y1:${w.p.y-14}px;border:2px solid ${C[w.p.g]}"><img src="${P}${w.p.f}.jpg" alt=""><i>${w.p.n}</i></div>`);}
+</script>
+</body>
+</html>
