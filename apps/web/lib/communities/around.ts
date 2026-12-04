@@ -22,7 +22,7 @@ import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
 
 /**
- * The communities whose cards end on this page (phase664). Every other
+ * The communities whose cards end on this page (phase667). Every other
  * community gets an empty answer, and its film plays to its own end as before.
  * Owner 2026-12-04, sending the page to store users: 「只做Avensong一个 之前说过了
  * 没有approval之前不要大规模重组」 — one community until he approves the rest.
