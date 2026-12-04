@@ -32,8 +32,11 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong']);
 
 /** Farther than this is not "around" a community. */
 export const AROUND_MAX_M = 8047;
-/** Places a kind may show; the nearest win. */
-export const AROUND_PER_KIND = 3;
+/**
+ * Places a kind may show; the nearest win. Six since phase669 — the page
+ * scrolls now, and three a kind was 「内容不够多」.
+ */
+export const AROUND_PER_KIND = 6;
 
 /** The page's kinds, in the order they are shown. */
 export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [

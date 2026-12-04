@@ -5,16 +5,25 @@
  *
  * Owner 2026-12-04: picked design C of `/demos/nearby-ending-v2` — a row of
  * photos per kind, and a map where our places are numbered — and asked that
- * zooming in still show Apple's own streets and places. The deck pages
- * sideways, so nothing on this page scrolls or pans: each row shows its three
- * nearest, and the map here is a still picture. A tap on it opens
- * `/around/<slug>`, a full-screen map that does pan and zoom.
+ * zooming in still show Apple's own streets and places.
+ *
+ * phase669, on his phone: 「最后一页名字还在 要删除 这一页已经不像是卡片了 不能点击
+ * map 因为不能滑动内容不够多」. So: no name (the card shows it); the film's own
+ * poster, blurred and darkened, behind white type, so it still reads as the
+ * card; and the page scrolls UP AND DOWN — the deck's pan gives way to a
+ * vertical drag (`failOffsetY`), so every kind and up to six places a kind
+ * fit. Nothing scrolls sideways: that drag turns the page. The map here is
+ * still a picture; a tap opens `/around/<slug>`, which pans and zooms.
  *
  * Every control arms a target in `tapSlot` and the FEED acts on it
- * (`state/around.ts`), as every control on a deck card does.
+ * (`state/around.ts`), as every control on a deck card does. A touch bubbles
+ * from a control to the page, so the page arms its own catch-all only when no
+ * control armed first — the first version let the page's arm overwrite the
+ * control's, and Map and Watch again did nothing.
  */
-import type { Ref } from "react";
+import { type Ref, useRef } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
+import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
 import {
 	type Around,
@@ -29,49 +38,72 @@ import {
 	AROUND_REPLAY_TAP_TARGET,
 } from "../../lib/gesture/tap-slot";
 import type { AroundMode } from "../../state/around";
-import { colors, fonts } from "../../theme/tokens";
+import { colors, fonts, redline } from "../../theme/tokens";
 
-/** Kinds the card has room for; the full-screen map lists them all. */
-const ROWS = 4;
+/** Photos a row holds. */
+const PER_ROW = 3;
 /** A row holds three; these fill a short row's empty places. */
 const GAP_KEYS = ["gap-0", "gap-1", "gap-2"];
 
+function rows<T>(items: readonly T[]): T[][] {
+	const out: T[][] = [];
+	for (let i = 0; i < items.length; i += PER_ROW)
+		out.push(items.slice(i, i + PER_ROW));
+	return out;
+}
+
 export function AroundPage({
 	around,
-	name,
+	poster,
 	mode,
 	arm,
 }: {
 	around: Around;
-	name: string;
+	/** The film's poster — blurred behind the page so it still reads as the card. */
+	poster?: string;
 	mode: AroundMode;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
 }) {
 	const places = numberedPlaces(around);
+	const control = useRef(false);
+	const press = (target: string) => () => {
+		control.current = true;
+		arm(target)();
+	};
+	const onPage = () => {
+		if (control.current) control.current = false;
+		else arm(AROUND_PAGE_TAP_TARGET)();
+	};
+
 	return (
-		<View style={styles.page} onTouchStart={arm(AROUND_PAGE_TAP_TARGET)}>
+		<View style={styles.page} onTouchStart={onPage}>
+			{!!poster && (
+				<Image
+					source={{ uri: poster }}
+					style={StyleSheet.absoluteFill}
+					resizeMode="cover"
+					blurRadius={24}
+				/>
+			)}
+			<View style={[StyleSheet.absoluteFill, styles.shade]} />
+
 			<View style={styles.head}>
 				<View style={styles.titleRow}>
-					<View style={styles.titleCol}>
-						<Text style={styles.eyebrow}>Also around</Text>
-						<Text style={styles.title} numberOfLines={1}>
-							{name}
-						</Text>
-					</View>
-					<View onTouchStart={arm(AROUND_REPLAY_TAP_TARGET)} hitSlop={8}>
+					<Text style={styles.title}>
+						{places.length} more {places.length === 1 ? "place" : "places"}{" "}
+						nearby
+					</Text>
+					<View onTouchStart={press(AROUND_REPLAY_TAP_TARGET)} hitSlop={10}>
 						<Text style={styles.replay}>Watch again</Text>
 					</View>
 				</View>
-				<Text style={styles.sub}>
-					{places.length} more {places.length === 1 ? "place" : "places"} nearby
-				</Text>
 				<View style={styles.seg}>
 					{(["photos", "map"] as const).map((m) => (
 						<View
 							key={m}
 							style={[styles.segItem, mode === m && styles.segOn]}
-							onTouchStart={arm(
+							onTouchStart={press(
 								m === "photos"
 									? AROUND_PHOTOS_TAP_TARGET
 									: AROUND_MAP_TAP_TARGET,
@@ -85,61 +117,68 @@ export function AroundPage({
 				</View>
 			</View>
 
-			{mode === "photos" ? (
-				<View style={styles.body}>
-					{around.kinds.slice(0, ROWS).map((kind) => (
+			<ScrollView
+				style={styles.body}
+				contentContainerStyle={styles.bodyContent}
+				showsVerticalScrollIndicator={false}
+			>
+				{mode === "photos" ? (
+					around.kinds.map((kind) => (
 						<View key={kind.key} style={styles.kind}>
 							<Text style={styles.kindLabel}>{kind.label}</Text>
-							<View style={styles.row}>
-								{kind.places.map((p) => (
-									<View key={p.id} style={styles.tile}>
-										<Image
-											source={{ uri: p.photoUrl }}
-											style={styles.photo}
-											resizeMode="cover"
-										/>
-										<Text style={styles.placeName} numberOfLines={1}>
-											{p.name}
-										</Text>
-										<Text style={styles.distance}>{p.distance}</Text>
-									</View>
-								))}
-								{/* Keep a short row's tiles the size of a full one's. */}
-								{GAP_KEYS.slice(kind.places.length).map((k) => (
-									<View key={k} style={styles.tile} />
-								))}
+							{rows(kind.places).map((row) => (
+								<View key={row.map((p) => p.id).join("|")} style={styles.row}>
+									{row.map((p) => (
+										<View key={p.id} style={styles.tile}>
+											<Image
+												source={{ uri: p.photoUrl }}
+												style={styles.photo}
+												resizeMode="cover"
+											/>
+											<Text style={styles.placeName} numberOfLines={1}>
+												{p.name}
+											</Text>
+											<Text style={styles.distance}>{p.distance}</Text>
+										</View>
+									))}
+									{GAP_KEYS.slice(row.length).map((k) => (
+										<View key={k} style={styles.tile} />
+									))}
+								</View>
+							))}
+						</View>
+					))
+				) : (
+					<>
+						<View
+							style={styles.mapFrame}
+							onTouchStart={press(AROUND_OPEN_TAP_TARGET)}
+						>
+							<View style={StyleSheet.absoluteFill} pointerEvents="none">
+								<AroundMap around={around} still />
+							</View>
+							<View style={styles.mapHint} pointerEvents="none">
+								<Text style={styles.mapHintText}>Tap to open the map</Text>
 							</View>
 						</View>
-					))}
-				</View>
-			) : (
-				<View style={styles.body}>
-					<View
-						style={styles.mapFrame}
-						onTouchStart={arm(AROUND_OPEN_TAP_TARGET)}
-					>
-						<View style={StyleSheet.absoluteFill} pointerEvents="none">
-							<AroundMap around={around} still />
-						</View>
-						<View style={styles.mapHint} pointerEvents="none">
-							<Text style={styles.mapHintText}>Tap to open the map</Text>
-						</View>
-					</View>
-					<View style={styles.list}>
-						{places.slice(0, 5).map((p) => (
+						{places.map((p) => (
 							<View key={p.id} style={styles.listRow}>
 								<View style={styles.num}>
 									<Text style={styles.numText}>{p.n}</Text>
 								</View>
-								<Text style={styles.listName} numberOfLines={1}>
-									{p.name}
-								</Text>
-								<Text style={styles.distance}>{p.distance}</Text>
+								<View style={styles.listText}>
+									<Text style={styles.listName} numberOfLines={1}>
+										{p.name}
+									</Text>
+									<Text style={styles.distance}>
+										{p.kind} · {p.distance}
+									</Text>
+								</View>
 							</View>
 						))}
-					</View>
-				</View>
-			)}
+					</>
+				)}
+			</ScrollView>
 		</View>
 	);
 }
@@ -214,33 +253,32 @@ const styles = StyleSheet.create({
 		right: 0,
 		bottom: 0,
 		left: 0,
-		backgroundColor: colors.bg,
+		backgroundColor: colors.photoVoid,
 		zIndex: 20,
 	},
-	head: { paddingTop: 20, paddingHorizontal: 20 },
-	titleRow: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-	titleCol: { flex: 1 },
-	eyebrow: { fontFamily: fonts.ui, fontSize: 13, color: colors.ink3 },
+	shade: { backgroundColor: colors.cardGradTo },
+	head: { paddingTop: 22, paddingHorizontal: 20 },
+	titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
 	title: {
+		flex: 1,
 		fontFamily: fonts.display,
-		fontSize: 26,
+		fontSize: 24,
 		fontWeight: "700",
-		color: colors.ink,
+		color: colors.onCard,
 	},
 	replay: {
 		fontFamily: fonts.ui,
 		fontSize: 15,
 		fontWeight: "600",
-		color: colors.accent,
-		paddingBottom: 4,
+		color: colors.onCard,
+		textDecorationLine: "underline",
 	},
-	sub: { fontFamily: fonts.ui, fontSize: 15, color: colors.ink2, marginTop: 2 },
 	seg: {
 		flexDirection: "row",
-		backgroundColor: colors.surface2,
+		backgroundColor: redline.glassTile,
 		borderRadius: 10,
 		padding: 3,
-		marginTop: 12,
+		marginTop: 14,
 	},
 	segItem: {
 		flex: 1,
@@ -248,59 +286,53 @@ const styles = StyleSheet.create({
 		paddingVertical: 7,
 		borderRadius: 8,
 	},
-	segOn: {
-		backgroundColor: colors.bg,
-		shadowColor: colors.ink,
-		shadowOpacity: 0.12,
-		shadowRadius: 2,
-		shadowOffset: { width: 0, height: 1 },
-	},
+	segOn: { backgroundColor: colors.onCard },
 	segText: {
 		fontFamily: fonts.ui,
 		fontSize: 15,
 		fontWeight: "600",
-		color: colors.ink2,
+		color: colors.onCard,
 	},
 	segTextOn: { color: colors.accent },
-	body: { flex: 1, paddingTop: 10 },
-	kind: { paddingHorizontal: 20, marginBottom: 10 },
+	body: { flex: 1, marginTop: 12 },
+	bodyContent: { paddingHorizontal: 20, paddingBottom: 96 },
+	kind: { marginBottom: 14 },
 	kindLabel: {
 		fontFamily: fonts.ui,
 		fontSize: 12,
 		fontWeight: "600",
-		color: colors.ink3,
+		color: colors.onCardDim,
 		letterSpacing: 0.6,
 		textTransform: "uppercase",
 		marginBottom: 6,
 	},
-	row: { flexDirection: "row", gap: 8 },
+	row: { flexDirection: "row", gap: 8, marginBottom: 8 },
 	tile: { flex: 1 },
 	photo: {
 		width: "100%",
 		aspectRatio: 4 / 3,
 		borderRadius: 10,
-		backgroundColor: colors.surface2,
+		backgroundColor: redline.glassTile,
 	},
 	placeName: {
 		fontFamily: fonts.ui,
 		fontSize: 13,
 		fontWeight: "600",
-		color: colors.ink,
+		color: colors.onCard,
 		marginTop: 4,
 	},
-	distance: { fontFamily: fonts.ui, fontSize: 12, color: colors.ink2 },
+	distance: { fontFamily: fonts.ui, fontSize: 12, color: colors.onCardDim },
 	mapFrame: {
-		flex: 1,
-		marginHorizontal: 20,
+		height: 300,
 		borderRadius: 14,
 		overflow: "hidden",
-		backgroundColor: colors.surface2,
+		marginBottom: 12,
 	},
 	mapHint: {
 		position: "absolute",
 		left: 10,
 		bottom: 10,
-		backgroundColor: colors.bg,
+		backgroundColor: colors.onCard,
 		borderRadius: 999,
 		paddingHorizontal: 10,
 		paddingVertical: 5,
@@ -311,14 +343,24 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.accent,
 	},
-	list: { paddingHorizontal: 20, paddingVertical: 10, gap: 6 },
-	listRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-	listName: { flex: 1, fontFamily: fonts.ui, fontSize: 15, color: colors.ink },
+	listRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		paddingVertical: 6,
+	},
+	listText: { flex: 1 },
+	listName: {
+		fontFamily: fonts.ui,
+		fontSize: 15,
+		fontWeight: "600",
+		color: colors.onCard,
+	},
 	num: {
-		width: 22,
-		height: 22,
-		borderRadius: 11,
-		backgroundColor: colors.accent,
+		width: 24,
+		height: 24,
+		borderRadius: 12,
+		backgroundColor: colors.onCard,
 		alignItems: "center",
 		justifyContent: "center",
 	},
@@ -326,7 +368,7 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 		fontSize: 12,
 		fontWeight: "700",
-		color: colors.bg,
+		color: colors.accent,
 	},
 	home: {
 		width: 14,
