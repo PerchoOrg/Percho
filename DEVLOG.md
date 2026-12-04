@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 08:25 UTC — phase657.1: Avensong (Milton) — a film for the community an outside user searched for
+
+**Objective**: Owner: 「做1和2」 — 1 was a film for Avensong. An outside user (Apple sign-in, `andersonjodan@…`) searched "Avensong" on 2026-12-03 16:09, tapped Request (`community_requests` #4, before signing in, so `user_id` is null), signed in, opened the agent sign-up and left. Searched again 2026-12-04 07:36 (no account on that row).
+**Actions**:
+- `communities.city` null → **Milton** (Census geocoder on the row's point: Milton city, Fulton County; FMLS files it under both Milton and Alpharetta mail addresses).
+- `pnpm tour:batch avensong` from ws6 (run `dd7b9b97…`): research → 25 places; Places photos 0; HOA site 4 photos; listings step skipped (9 own photos); tag (enhance took >20 min for the last 7, the step went on); plan 22 shots (5 in the community, 11 approved, 2 unapproved); explore 22 links, Explore page complete; assembly `586e8c2b…`, Stream `08527eb0f8a3856cd223f18b896b8078`, 63 s. `/watch/c/avensong` 200.
+- Card price: the explore step wrote the county estimate ($540K "est. home value"). FMLS has 6 Active Avensong homes in Milton (375K, 400K, 435K, 449K, 500K, 503.5K) → `scripts/admin/community-profiles/avensong.json` "$442K median asking price", `community:profile avensong --apply`; API reads $442K / A+ / 7 min to GA-400. `community:audit`: 54 complete, Avensong warns only that Milton is not in `local-links.ts`.
+**Looked at**: one contact sheet of the finished film (frame every 3 s): entrance monument with the name → pool → landscaping / crape myrtles (three similar shots in a row) → aerial of a school → then mostly outside the gate: two restaurants, Publix, Trader Joe's, India Plaza, Planet Fitness, Regal Cinemas. Only the first ~12 s are inside Avensong.
+**Not done**: no email to the requester — the request row has no account; linking it to his user (from the install that signed in a minute later) would make `requests:notify` email him at once, so that waits for the owner's look at the film. Milton links in `local-links.ts`.
+**Next steps**: owner watches; his word on (a) the shop-heavy second half, (b) linking request #4 so the requester is emailed.
+
 ## 2026-12-04 07:55 UTC — phase657: search finds a filmed place by a misspelt name
 
 **Objective**: Owner asked to fix search after reading the outside users' sessions: one typed "harvesr" and "harvesr past" (2026-12-03 23:41), got nothing, and only found Harvest Park at "harve". Phase625's fuzzy `candidates` only list communities WITHOUT a film; filmed ones matched as substrings (`name ilike`).

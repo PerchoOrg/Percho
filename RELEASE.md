@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-04
+- Avensong in Milton now has its own neighbourhood video and page — someone searched for it in the app yesterday
 - Search now finds a neighbourhood or city with a video even when its name is misspelt — "harvesr" finds Harvest Park, "alphareta" finds Alpharetta
 
 ### 2026-12-03
