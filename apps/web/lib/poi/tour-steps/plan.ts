@@ -12,14 +12,16 @@ import type { PlaceFact } from '../tour-orchestrator/insights';
 import { tourPoiSet } from '../tour-poi-set';
 import { planCityFilm } from './city-plan';
 import {
+  COMMERCIAL_BUCKETS,
   SURROUNDING_POI_BUDGET,
   capCommercialPois,
+  commercialAllowance,
   preferNearPois,
   selectSurroundingPois,
 } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { asFootage, computeFinalShots } from './shots';
+import { asFootage, computeFinalShots, plannedShots } from './shots';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -123,24 +125,43 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     id: string;
     poi_id: string;
     status: string | null;
-    reviewed_by: string | null;
   };
   const linkedPhotos: LinkedPhoto[] = [];
   for (let i = 0; i < linkPoiIds.length; i += 100) {
     const { data: photoRows } = (await sb
       .from('poi_photos')
-      .select('id, poi_id, status, reviewed_by')
+      .select('id, poi_id, status')
       .in('poi_id', linkPoiIds.slice(i, i + 100))) as { data: LinkedPhoto[] | null };
     linkedPhotos.push(...(photoRows ?? []));
   }
 
-  // A POI the owner ruled on by hand is in scope whatever resolve says. The
-  // review page shows him those rows deliberately (`keepPhotoForTour`), and a
-  // photo he can approve but the plan cannot reach is exactly the complaint of
-  // 2026-08-20: "the photos i manually approved are not in the plan".
-  for (const p of linkedPhotos) {
-    if (p.reviewed_by) scopePoiIds.add(p.poi_id);
-  }
+  // A POI the owner approved by hand FOR THIS COMMUNITY is in scope whatever
+  // resolve says, and is never dropped below. The review page shows him those
+  // rows deliberately (`keepPhotoForTour`), and a photo he can approve but the
+  // plan cannot reach is exactly the complaint of 2026-08-20: "the photos i
+  // manually approved are not in the plan".
+  //
+  // This community's own verdicts only (phase660). Until then the test was
+  // `poi_photos.reviewed_by`, which says that someone approved the photo, not
+  // where: Halcyon's and Avalon's approvals from Aberdeen's and Windward's
+  // reviews seated both in Avensong's first cut over a nearer Publix. Owner
+  // 2026-12-04: 「批准过的剪切方式必须一致保留 但是选择哪个地点不由其他小区的决定影响」
+  // — the photo's approved framing still travels with it; the choice of place
+  // does not.
+  const poiByPhoto = new Map(linkedPhotos.map((p) => [p.id, p.poi_id]));
+  const { data: ownVerdicts } = await sb
+    .from('community_poi_photos')
+    .select('poi_photo_id')
+    .eq('community_id', run.entity_id)
+    .eq('status', 'approved')
+    .not('reviewed_at', 'is', null);
+  const handPickedPois = new Set(
+    (ownVerdicts ?? []).flatMap((v) => {
+      const poiId = poiByPhoto.get(v.poi_photo_id);
+      return poiId ? [poiId] : [];
+    }),
+  );
+  for (const id of handPickedPois) scopePoiIds.add(id);
 
   // ...and only the POIs with a photo to offer. A place with none contributes
   // no shots, so leaving it in spends one of the fifteen surrounding slots on
@@ -180,31 +201,17 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   }
   // Near places first, on every plan — see `preferNearPois`.
   const distanceByPoiId = new Map(links.map((l) => [l.poi_id, l.distance_m]));
-  const handPickedPois = new Set(
-    linkedPhotos.filter((p) => p.reviewed_by && p.status === 'approved').map((p) => p.poi_id),
-  );
-  const near = preferNearPois({
+  const surrounding = preferNearPois({
     surrounding: resolvedPoiIds.filter((id) => bucketByPoiId.get(id) !== 'amenities'),
-    bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
-    distanceOf: (id) => distanceByPoiId.get(id) ?? null,
-    handPicked: handPickedPois,
-  });
-  // Shops are a garnish, never the filler — see `capCommercialPois`.
-  const surrounding = capCommercialPois({
-    surrounding: near,
     bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
     distanceOf: (id) => distanceByPoiId.get(id) ?? null,
     handPicked: handPickedPois,
   });
   let cutPoiIds = [...amenityIds, ...surrounding];
   if (surrounding.length > SURROUNDING_POI_BUDGET) {
-    const { data: approvedPhotos } = (await sb
-      .from('poi_photos')
-      .select('poi_id, reviewed_by')
-      .in('poi_id', surrounding)
-      .eq('status', 'approved')) as {
-      data: Array<{ poi_id: string; reviewed_by: string | null }> | null;
-    };
+    // Incumbents are the places in THIS community's last cut (phase660), not
+    // every photo some other community's plan stamped `approved`.
+    const lastCut = new Set(plannedShots(run).map((sh) => sh.poi_id));
     // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
     // written that column, so this ranking was comparing nulls and the winner
     // was row order. See `tourPoiSet`.
@@ -214,18 +221,42 @@ export async function runPlan(sb: TourDb, run: RunRow) {
         surrounding,
         bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
         scoreOf: (id) => scoreByPoiId.get(id) ?? 0,
-        incumbents: new Set((approvedPhotos ?? []).map((r) => r.poi_id)),
-        handPicked: new Set(
-          (approvedPhotos ?? []).filter((r) => r.reviewed_by).map((r) => r.poi_id),
-        ),
+        incumbents: lastCut,
+        handPicked: handPickedPois,
       }),
     ];
   }
 
-  const computed = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
+  let computed = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
     scope: run.scope,
     id: run.entity_id,
   });
+  // Shops are a garnish, never the filler — see `commercialAllowance`. Known
+  // only once the cut is: the allowance follows the community's own shots.
+  {
+    const bucketOf = (id: string) => bucketByPoiId.get(id) ?? 'other';
+    const cutShots = computed.shots as Array<{ bucket?: string | null }>;
+    const count = (test: (b: string) => boolean) =>
+      cutShots.filter((sh) => sh.bucket && sh.bucket !== 'amenities' && test(sh.bucket)).length;
+    const allowed = commercialAllowance({
+      ownShots: cutShots.filter((sh) => sh.bucket === 'amenities').length,
+      otherShots: count((b) => !COMMERCIAL_BUCKETS.has(b)),
+    });
+    if (count((b) => COMMERCIAL_BUCKETS.has(b)) > allowed) {
+      const capped = capCommercialPois({
+        surrounding: cutPoiIds.filter((id) => bucketOf(id) !== 'amenities'),
+        bucketOf,
+        distanceOf: (id) => distanceByPoiId.get(id) ?? null,
+        handPicked: handPickedPois,
+        max: allowed,
+      });
+      cutPoiIds = [...amenityIds, ...capped];
+      computed = await computeFinalShots(sb, cutPoiIds, bucketByPoiId, {
+        scope: run.scope,
+        id: run.entity_id,
+      });
+    }
+  }
   const { dropped, plan } = computed;
 
   // No film without the community in it (owner 2026-11-22). The rule was the

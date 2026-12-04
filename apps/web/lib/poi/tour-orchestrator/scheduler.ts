@@ -432,7 +432,10 @@ function unitId(u: Unit): string {
 function orderUnits(units: Unit[]): Unit[] {
   const community = units.filter((u) => u.bucket === 'amenities');
   const surroundings = units.filter((u) => u.bucket !== 'amenities');
-  return [...orderCommunityAct(community), ...orderSurroundingsAct(surroundings)];
+  return [
+    ...orderCommunityAct(community),
+    ...orderSurroundingsAct(surroundings, community.length === 0),
+  ];
 }
 
 /**
@@ -546,7 +549,7 @@ function orderCommunityAct(units: Unit[]): Unit[] {
  * started splitting Sharon Elementary and Patel Brothers across two positions
  * each — the same defect, one act over.
  */
-function orderSurroundingsAct(units: Unit[]): Unit[] {
+function orderSurroundingsAct(units: Unit[], opensFilm: boolean): Unit[] {
   if (units.length === 0) return [];
 
   const groups = new Map<string, Unit[]>();
@@ -596,7 +599,7 @@ function orderSurroundingsAct(units: Unit[]): Unit[] {
     ...middle,
     ...(closerBlock ? [closerBlock] : []),
   ];
-  return groupBuckets(ordered, openerBlock, closerBlock).flat();
+  return groupBuckets(ordered, openerBlock, closerBlock, opensFilm).flat();
 }
 
 /** elementary → middle → high, the order a family moves through them. */
@@ -629,12 +632,15 @@ export function schoolTierRank(name: string): number {
  * the opener or the closer: Avensong opened on Cambridge High with Cogburn
  * Woods twelve shots later, and Woodmont and Hillbrooke ended on their high
  * school with the middle school far ahead. The opener's chapter follows it;
- * the closer's comes just before it. Owner 2026-12-04: yes to "学校不再拆开".
+ * the closer's comes just before it. Owner 2026-12-04: yes to "学校不再拆开",
+ * then 「检查其他视频没有同样的问题」 — all 23 split films were this.
  */
 export function groupBuckets(
   ordered: Unit[][],
   openerBlock?: Unit[],
   closerBlock?: Unit[],
+  /** The opener is the film's first shot (no community act): it keeps its pin. */
+  opensFilm = false,
 ): Unit[][] {
   const chapters = new Map<string, Unit[][]>();
   for (const block of ordered) {
@@ -669,19 +675,31 @@ export function groupBuckets(
     seen.add(bucket);
     rebuilt.push(...sortChapter(bucket, chapters.get(bucket) ?? []));
   };
+  // An opener and closer of one kind (Aberdeen: Halcyon and a Publix; Vickery:
+  // two golf clubs) are one chapter too. The ending wins: the opener gives up
+  // its pin and leads its chapter, which plays just before the closer. In a
+  // community film the act's opener is not the film's — the community is; a
+  // film with no community act keeps its opener first.
+  const sameKind = !opensFilm && closerBlock !== undefined && closerBucket === openerBucket;
   for (const block of ordered) {
-    if (block === openerBlock) {
+    if (block === openerBlock && !sameKind) {
       rebuilt.push(block);
       pushChapter(openerBucket);
       continue;
     }
     if (block === closerBlock) {
-      if (closerBucket !== openerBucket) pushChapter(closerBucket);
+      if (sameKind && openerBlock && closerBucket !== undefined && !seen.has(closerBucket)) {
+        seen.add(closerBucket);
+        rebuilt.push(openerBlock, ...sortChapter(closerBucket, chapters.get(closerBucket) ?? []));
+      } else if (!sameKind) {
+        pushChapter(closerBucket);
+      }
       rebuilt.push(block);
       continue;
     }
+    if (block === openerBlock) continue;
     const bucket = block[0]!.bucket;
-    if (bucket === closerBucket && bucket !== openerBucket) continue;
+    if (bucket === closerBucket && (bucket !== openerBucket || sameKind)) continue;
     pushChapter(bucket);
   }
   return rebuilt;

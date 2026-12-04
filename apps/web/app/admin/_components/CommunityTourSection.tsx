@@ -718,7 +718,7 @@ export function CommunityTourSection({
           onGenerateClip={generateClip}
           plan={planByPhoto}
           dropReasons={dropReasons}
-          {...(placeKind === 'city' ? { cityId: communityId } : {})}
+          {...(placeKind === 'city' ? { cityId: communityId } : { communityId })}
         />
       </section>
     </div>
