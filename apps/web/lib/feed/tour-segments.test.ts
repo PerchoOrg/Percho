@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TOUR_END_CARD_S, TOUR_XFADE_S, tourSegments } from './tour-segments';
+import { TOUR_END_CARD_S, TOUR_XFADE_S, endCardStart, tourSegments } from './tour-segments';
 
 const clip = (poi: string, duration_s: number, name = poi) => ({
   poi_id: poi,
@@ -175,5 +175,21 @@ describe('tourSegments', () => {
     ]);
     expect(segments.map((s) => s.name)).toEqual(['a', 'c']);
     expect(segments[0]?.endFraction).toBe(3.0 / 5.5);
+  });
+});
+
+describe('endCardStart', () => {
+  it('is where the cut ends and the end card begins', () => {
+    const clips = [
+      { poi_id: 'a', poi_name: 'A', duration_s: 4 },
+      { poi_id: 'b', poi_name: 'B', duration_s: 4, end_card_s: 2.4 },
+    ];
+    // cut = 8 − 0.5 = 7.5; total = 9.9
+    expect(endCardStart(clips)).toBeCloseTo(7.5 / 9.9);
+  });
+
+  it('says nothing for a clip list it cannot read', () => {
+    expect(endCardStart(null)).toBeNull();
+    expect(endCardStart([{ poi_name: 'A' }])).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { parsePoint } from '@/lib/feed/segment-points';
+import { endCardStart } from '@/lib/feed/tour-segments';
 /**
  * The page after a community's film (phase663): the places around it that the
  * film did not show, by kind, with a photo and a point each.
@@ -160,6 +161,12 @@ export interface AroundKindDTO {
 export interface AroundDTO {
   community: { name: string; lat?: number; lng?: number };
   kinds: AroundKindDTO[];
+  /**
+   * Where the live film's end card begins, as a fraction of the film — where
+   * the phone stops it and shows this page (phase668). Absent when the clip
+   * list cannot say.
+   */
+  endCardAt?: number;
 }
 
 export interface AroundCandidate {
@@ -264,6 +271,7 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
   const inFilm = new Set<string>();
   const clips = film.data?.ordered_clips;
+  const endCardAt = endCardStart(clips);
   if (Array.isArray(clips)) {
     for (const c of clips) {
       const id = (c as { poi_id?: unknown } | null)?.poi_id;
@@ -342,5 +350,6 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     kinds: groupAround(candidates, inFilm, (path) =>
       photoRenderUrl(path, { width: 480, height: 360 }),
     ),
+    ...(endCardAt !== null ? { endCardAt } : {}),
   };
 }
