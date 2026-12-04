@@ -27,6 +27,7 @@ rotation, not on the way in.
 **Objective**: Owner after the forty-third OTA: 「看不到」.
 **Found**: his events — Avensong played 17:26 on the old update (`01a23ddb`); the new one (`01a24210`) took effect at 17:27, and he did not reach Avensong again. But it would not have shown anyway: phase663 stopped at the last place's `endFraction`, and `tourSegments` runs the last place to 1 (the end card has no dash), so `lastEnd < 0.99` was never true and `stopAt` was always undefined. My bug, untested against a real feed card.
 **Actions**: web `endCardStart(orderedClips)` in `lib/feed/tour-segments.ts` (cut / (cut + end card), 2 tests); `/around` sends `endCardAt` (Avensong 0.9466 — Planet Fitness, the last place, starts at 0.902). Mobile: `parseAround` keeps `endCardAt` in (0,1) (1 test); `CommunityFace` stops at `around.endCardAt`. Narrow OTA as phase667: `b0bf23cf`'s `apps/mobile` + phase663/668's files from main.
+**Published**: 1.1.3 (27) `d4a72525…` group `a32f2b6c-cdda-4eeb-a0b2-48dc2c37e1ac`; 1.1.2 (25) `e762540b…` group `ef0bc03a-b009-4222-8cd5-23f4c5987605`; fingerprints checked; `update:list` first showed no other session's publish since the forty-third. Live `/around` (the app's URL, by id) sends `endCardAt` 0.9466.
 **Next steps**: owner opens the app twice, then plays Avensong to the end.
 
 ## 2026-12-04 17:15 UTC — phase667: the closing page to store users, Avensong only (forty-third production OTA)
