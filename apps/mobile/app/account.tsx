@@ -1,0 +1,198 @@
+/**
+ * Account (phase670) — opened from the round initial at the top right of the
+ * You tab (owner 2026-12-04, `/demos/you-tab-v3`: 「可以」, and 「放进account
+ * 里」 for "I'm an agent").
+ *
+ * Until then the account was the You tab's ACCOUNT section — the email
+ * beside the heading, Change password, I'm an agent, Sign out — and Delete
+ * account was a footer link. All of it is here now, so the tab keeps two
+ * headings.
+ *   · Change password: email accounts only. An Apple account has no
+ *     password — Apple IS the credential.
+ *   · I'm an agent: any signed-in account that is not an agent yet.
+ *   · Delete account: App Review 5.1.1(v) requires it in-app; it stays out
+ *     of the way, plain red text under the card.
+ *
+ * Signed out there is nothing to show: the You tab's corner says "Sign in"
+ * and goes to `/auth` instead, so this screen only goes back.
+ */
+import { router } from "expo-router";
+import { useEffect } from "react";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { deleteAccount, signOut } from "../lib/auth";
+import { accountInitial } from "../lib/you/initial";
+import { useAgentStore } from "../state/agent";
+import { useAuthStore } from "../state/auth";
+import { colors, radii } from "../theme/tokens";
+import { textStyles } from "../theme/typography";
+
+export default function Account() {
+	const insets = useSafeAreaInsets();
+	const session = useAuthStore((s) => s.session);
+	const agentKnown = useAgentStore((s) => s.known);
+	const agentFor = useAgentStore((s) => s.userId);
+	const agent = useAgentStore((s) => s.agent);
+
+	// Signing out or deleting leaves nothing to show here.
+	useEffect(() => {
+		if (!session && router.canGoBack()) router.back();
+	}, [session]);
+	if (!session) return null;
+
+	const email = session.user.email ?? null;
+	const notAgentYet =
+		agentFor === session.user.id && agentKnown && agent === null;
+
+	const confirmDelete = () => {
+		Alert.alert(
+			"Delete your account?",
+			"This permanently removes your account and everything you saved. There is no undo.",
+			[
+				{ text: "Cancel", style: "cancel" },
+				{
+					text: "Delete",
+					style: "destructive",
+					onPress: async () => {
+						const res = await deleteAccount();
+						if (!res.ok && res.error) {
+							Alert.alert("Couldn't delete account", res.error);
+						}
+					},
+				},
+			],
+		);
+	};
+
+	return (
+		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+			<View style={styles.bar}>
+				<Pressable
+					onPress={() => router.back()}
+					hitSlop={8}
+					accessibilityRole="button"
+				>
+					<Text style={styles.back}>‹ You</Text>
+				</Pressable>
+			</View>
+			<View style={styles.body}>
+				<Text style={styles.title}>Account</Text>
+
+				<View style={styles.ident}>
+					<View style={styles.initial}>
+						<Text style={styles.initialTxt}>{accountInitial(email)}</Text>
+					</View>
+					<View style={styles.identText}>
+						<Text style={styles.email} numberOfLines={1}>
+							{email ?? "Apple ID"}
+						</Text>
+						<Text style={styles.how}>
+							{email ? "Signed in with email" : "Signed in with Apple"}
+						</Text>
+					</View>
+				</View>
+
+				<View style={styles.card}>
+					{[
+						email
+							? {
+									label: "Change password",
+									onPress: () => router.push("/set-password"),
+									chevron: false,
+								}
+							: null,
+						notAgentYet
+							? {
+									label: "I’m an agent",
+									onPress: () => router.push("/agent/join"),
+									chevron: true,
+								}
+							: null,
+						{
+							label: "Sign out",
+							onPress: () => void signOut(),
+							chevron: false,
+						},
+					]
+						.filter((r) => r !== null)
+						.map((r, i) => (
+							<Pressable
+								key={r.label}
+								style={[styles.row, i === 0 && styles.rowFirst]}
+								onPress={r.onPress}
+								accessibilityRole="button"
+							>
+								<Text style={styles.rowLabel}>{r.label}</Text>
+								{r.chevron ? <Text style={styles.chevron}>›</Text> : null}
+							</Pressable>
+						))}
+				</View>
+
+				<Pressable
+					onPress={confirmDelete}
+					accessibilityRole="button"
+					hitSlop={8}
+					style={styles.deleteBox}
+				>
+					<Text style={styles.delete}>Delete account</Text>
+				</Pressable>
+			</View>
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	screen: { flex: 1, backgroundColor: colors.bg },
+	bar: {
+		height: 44,
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 20,
+	},
+	back: { ...textStyles.headline, color: colors.accent },
+	body: { paddingHorizontal: 20 },
+	title: { ...textStyles.title1, color: colors.ink, marginTop: 4 },
+	ident: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		marginTop: 18,
+		marginBottom: 18,
+	},
+	initial: {
+		width: 48,
+		height: 48,
+		borderRadius: 24,
+		backgroundColor: colors.surface2,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	initialTxt: { ...textStyles.headline, fontSize: 19, color: colors.ink },
+	identText: { flex: 1 },
+	email: { ...textStyles.headline, color: colors.ink },
+	how: { ...textStyles.footnote, color: colors.ink3, marginTop: 2 },
+	card: {
+		backgroundColor: colors.surface,
+		borderRadius: radii.tile,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		paddingHorizontal: 14,
+		paddingVertical: 6,
+	},
+	row: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		minHeight: 44,
+		paddingVertical: 10,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
+	rowFirst: { borderTopWidth: 0 },
+	rowLabel: { ...textStyles.body, color: colors.ink },
+	chevron: { ...textStyles.body, color: colors.ink3 },
+	deleteBox: { alignSelf: "center", marginTop: 28 },
+	delete: { ...textStyles.footnote, color: colors.neg },
+});
