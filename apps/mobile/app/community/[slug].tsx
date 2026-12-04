@@ -70,6 +70,7 @@ import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
+import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
 import { apiBase } from "../../lib/api/base";
@@ -470,6 +471,7 @@ export default function CommunityWhyScreen() {
 						}
 						google={data.photoCredits ?? []}
 					/>
+					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
 			{viewing !== null && (

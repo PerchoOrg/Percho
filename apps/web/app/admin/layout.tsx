@@ -11,13 +11,23 @@
  *     first, with Approve and Hide (held for approval again since phase631).
  *   - Worker reads "Mac mini", Usage reads "Dashboard".
  *
+ * phase665: a seventh, Feedback — what people send from the app.
+ *
  * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
  * the photo tables). Home Nearby (`/admin/pipeline/listing-nearby`) went with
  * the old Jobs list in phase610 — nothing linked to it any more.
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { Building2, Landmark, LayoutDashboard, ListVideo, Monitor, Music } from 'lucide-react';
+import {
+  Building2,
+  Landmark,
+  LayoutDashboard,
+  ListVideo,
+  MessageSquare,
+  Monitor,
+  Music,
+} from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { AdminNav, type AdminNavTab } from './_components/AdminNav';
 
@@ -53,6 +63,12 @@ const TABS: AdminNavTab[] = [
     label: 'Mac mini',
     href: '/admin/pipeline/worker-health',
     icon: <Monitor size={15} />,
+  },
+  {
+    id: 'feedback',
+    label: 'Feedback',
+    href: '/admin/feedback',
+    icon: <MessageSquare size={15} />,
   },
 ];
 

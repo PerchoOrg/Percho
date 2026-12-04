@@ -303,15 +303,53 @@ export async function pickPhoto(): Promise<string | null> {
 
 /** PUT one JPEG to a signed upload URL. */
 export async function uploadJpeg(url: string, uri: string): Promise<boolean> {
+	return uploadImage(url, uri, "image/jpeg");
+}
+
+/** PUT one picture of the given type to a signed upload URL. */
+export async function uploadImage(
+	url: string,
+	uri: string,
+	contentType: string,
+): Promise<boolean> {
 	try {
 		const fs = await import("expo-file-system/legacy");
 		const r = await fs.uploadAsync(url, uri, {
 			httpMethod: "PUT",
 			uploadType: fs.FileSystemUploadType.BINARY_CONTENT,
-			headers: { "Content-Type": "image/jpeg" },
+			headers: { "Content-Type": contentType },
 		});
 		return r.status >= 200 && r.status < 300;
 	} catch {
 		return false;
+	}
+}
+
+/**
+ * Screenshots for a feedback message (phase665): up to `limit` pictures from
+ * the library. A screenshot is a PNG and stays one; anything else comes as
+ * JPEG (HEIC is converted). Empty when cancelled or on a build without the
+ * picker.
+ */
+export async function pickScreenshots(
+	limit: number,
+): Promise<{ uri: string; mime: "image/png" | "image/jpeg" }[]> {
+	try {
+		const picker = await import("expo-image-picker");
+		const res = await picker.launchImageLibraryAsync({
+			mediaTypes: ["images"],
+			allowsMultipleSelection: true,
+			selectionLimit: limit,
+			quality: 0.8,
+			preferredAssetRepresentationMode:
+				picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+		});
+		if (res.canceled) return [];
+		return res.assets.slice(0, limit).map((a) => ({
+			uri: a.uri,
+			mime: a.mimeType === "image/png" ? "image/png" : "image/jpeg",
+		}));
+	} catch {
+		return [];
 	}
 }
