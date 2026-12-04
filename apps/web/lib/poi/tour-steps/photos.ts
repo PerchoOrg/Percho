@@ -99,42 +99,56 @@ export const COMMERCIAL_BUCKETS = new Set([
   'other',
 ]);
 
-/** The most commercial places one film visits. */
-export const COMMERCIAL_MAX_PLACES = 4;
+/**
+ * How many commercial shots a film may carry (phase660). PURE.
+ *
+ * No fixed number — owner 2026-12-04: 「不要写死 有的可以多 有的可以少 要有变化
+ * 但是不要头轻脚重」. Two bounds, whichever is smaller:
+ *  - the community's own shots: the film's head is the community, and its
+ *    shops never outnumber it (Avensong's 5 own shots allow 5, Aberdeen's 13
+ *    allow 13);
+ *  - half the act's other shots — schools, parks, the lake — so shops stay at
+ *    most a third of what the film shows outside the community.
+ */
+export function commercialAllowance({
+  ownShots,
+  otherShots,
+}: {
+  ownShots: number;
+  otherShots: number;
+}): number {
+  return Math.max(0, Math.min(ownShots, Math.floor(otherShots / 2)));
+}
 
 /**
  * Commercial places are a garnish, never the filler (phase659). PURE.
  *
  * Owner 2026-12-04, on Avensong's second half (ten shots of shops, 45%):
- * 「long video doesnt mean value」 and yes to a cap. The budget took any place
- * with a photo, so a community with little footage of its own — or few
- * schools and parks with photos — was padded out with storefronts; across
- * the 54 live films they ran 25–52% of the shots.
+ * 「long video doesnt mean value」. The budget took any place with a photo, so
+ * a community with little footage of its own was padded out with
+ * storefronts; across the 54 live films they ran 25–52% of the shots.
  *
- * At most `max` commercial places, and no more than the film has schools,
- * parks and other non-commercial places: those get two or three clips each
- * and a commercial place one, so this holds commercial shots near a third of
- * the act. The film gets shorter rather than filled. One of each kind first
- * (a grocery, a restaurant, a gym before a second restaurant), nearest first
- * within a kind; a place the owner approved a photo of by hand always stays.
- * Keeps the input's order.
+ * Keeps `max` commercial places (`commercialAllowance`; a commercial place
+ * gets one clip). The film gets shorter rather than filled. One of each kind
+ * first (a grocery, a restaurant, a gym before a second restaurant), nearest
+ * first within a kind; a place this community's review approved by hand
+ * always stays. Keeps the input's order.
  */
 export function capCommercialPois({
   surrounding,
   bucketOf,
   distanceOf,
   handPicked = new Set<string>(),
-  max = COMMERCIAL_MAX_PLACES,
+  max,
 }: {
   surrounding: string[];
   bucketOf: (id: string) => string;
   distanceOf: (id: string) => number | null;
   handPicked?: Set<string>;
-  max?: number;
+  max: number;
 }): string[] {
   const commercial = surrounding.filter((id) => COMMERCIAL_BUCKETS.has(bucketOf(id)));
-  const others = surrounding.length - commercial.length;
-  const cap = Math.min(max, others);
+  const cap = max;
   const near = (id: string) => distanceOf(id) ?? Number.POSITIVE_INFINITY;
 
   const kept = new Set(commercial.filter((id) => handPicked.has(id)));

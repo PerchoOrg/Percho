@@ -159,15 +159,20 @@ describe('groupBuckets', () => {
     ]);
   });
 
-  it('pins both when the opener and closer share a bucket', () => {
-    const opener = block('outdoor', 'Sims Lake Park');
-    const closer = block('outdoor', 'Caney Creek');
+  it("ends the opener's chapter on the closer when both are one kind (Vickery)", () => {
+    const opener = block('other', 'The Manor Golf & Country Club');
+    const closer = block('other', 'Polo Golf & Country Club');
     const out = groupBuckets(
-      [opener, block('dining', 'Alessio'), block('outdoor', 'Chattahoochee'), closer],
+      [opener, block('outdoor', 'Fowler Park'), block('schools', 'West Forsyth High'), closer],
       opener,
       closer,
     );
-    expect(names(out)).toEqual(['Sims Lake Park', 'Chattahoochee', 'Alessio', 'Caney Creek']);
+    expect(names(out)).toEqual([
+      'Fowler Park',
+      'West Forsyth High',
+      'The Manor Golf & Country Club',
+      'Polo Golf & Country Club',
+    ]);
   });
 
   it('is a no-op when every block is already its own bucket', () => {
