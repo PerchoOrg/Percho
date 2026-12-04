@@ -22,7 +22,20 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-04 17:20 UTC — phase665: You tab with two section heads (demo); feedback build starts
+## 2026-12-04 17:11 UTC — phase665.1: in-app feedback — form, place-page line, email + /admin/feedback
+
+**Objective**: build what he approved on `/demos/feedback-v1`: the form (steps 2–3), "Something wrong on this page?" (step 4, 「要做」), email and admin list (「邮件和后台」). The You tab entry waits for his answer on `/demos/you-tab-v3`.
+**Actions**:
+- Migration `20261204170000_app_feedback.sql`: `app_feedback` (kind idea/problem/question, body ≤4000, email, user_id, install_id, community_id / city_id, screen you/community/city, app_version / app_build / os, screenshot_paths, handled_at, emailed_at); RLS on, no policies. `app_feedback_notify()` + pg_cron every minute: one email per message a minute after it arrives (so screenshots are counted), to the Vault `host_alert_to` with the host watcher's key and sender, Reply-To the sender, ≤20 an hour. `database.types.ts` edited by hand (`db:types` reads a local database).
+- `POST /api/mobile/feedback` (zod `lib/zod/mobile-feedback.ts`, 6 tests): anyone; a token stamps the user and supplies the reply address; 3 a minute in memory + 20 a day per install from the table; signed PUT targets for ≤3 screenshots in `agent-uploads/feedback/<id>/`.
+- `/admin/feedback` (seventh tab, "Feedback"): newest 200, not-handled first, kind tag, place link, screenshots by one-hour signed URL, email / signed in / app line, Handled ↔ Reopen via `POST /api/admin/feedback`.
+- App: `app/feedback.tsx` (Idea / Problem / Question with hints, or "What's wrong?" with the place named; screenshots via new `pickScreenshots` in `lib/agent/device.ts`, PNG kept; reply line or optional email field; fine print with version/build/iOS; tick + Done; errors keep the text). `lib/feedback/api.ts`. `components/community/WrongOnPage.tsx` under `CreditsFoot` on community and city pages. `uploadJpeg` now calls a new `uploadImage(url, uri, contentType)`.
+**Decisions**: email from the database, not from Vercel — Vercel has no Resend key and the host watcher's Vault entries already reach him. No PATCH after upload: a path whose file never arrived simply does not show (signed URL errors are dropped).
+**Issues**: DEVLOG order — phase663's header said 18:30 UTC but it was committed 16:51 UTC; corrected to 16:50 so newer entries can sit above it. `lib/docs/devlog-order.test.ts` still fails on phase656.1 (22:25) below phase656 (22:08), 2026-12-03 — not touched. Repo-wide `pnpm lint` has pre-existing errors; the files changed here are clean.
+**Verified**: typecheck (3 packages), vitest (mobile 1214, web all but the devlog-order case above), `next build` lists `/admin/feedback`, `/api/mobile/feedback`, `/api/admin/feedback`. Not on a device.
+**Next steps**: db push; a test message through production; the You tab entry after his answer; OTA only on his word.
+
+## 2026-12-04 17:05 UTC — phase665: You tab with two section heads (demo); feedback build starts
 
 **Objective**: Owner on `/demos/feedback-v1`: 「you里的section太多 feedback title + feedback button is 冗余 重新设计下这个页面」; step 4 (the place page's "Something wrong on this page?") 「要做」; notify by 「邮件和后台」.
 **Actions**: demo `apps/web/public/demos/you-tab-v3/` (Chinese; three phones: today's whole page, the new one, the Account page). New: the account is a round initial at the right of the "You" title ("Sign in" when signed out) opening an Account page (email, Change password for email accounts, Sign out, Delete account); SETTINGS and ACCOUNT heads go; one card with no head under the preferences — Sound autoplay, I'm an agent, Send feedback; the footer drops "Contact & support" and "Delete account". Persona, RECENT and YOUR PREFERENCES unchanged. Covers are live community covers by URL.
@@ -38,7 +51,7 @@ rotation, not on the way in.
 **Build sketch (not started)**: table `app_feedback` (kind, body, email, user_id nullable, install id, app version, build, os, device, context place, handled_at) with RLS insert-only for anon/auth, reads by service role; screenshots in a private bucket path; `POST /api/mobile/feedback` (zod, rate limit, Resend notify); `/admin/feedback`.
 **Next steps**: owner answers three: build 1–3; step 4 too; email per message or admin list only.
 
-## 2026-12-04 18:30 UTC — phase663: a community card ends on the places around it (design C), step 1 of 3
+## 2026-12-04 16:50 UTC — phase663: a community card ends on the places around it (design C), step 1 of 3
 
 **Objective**: Owner picked C of `/demos/nearby-ending-v2`, asked whether the map can highlight our places while still showing Apple's own streets and places when zoomed in (yes — `showsPointsOfInterests`, react-native-maps 1.27.2, JS only), then 「开始做」. Plan agreed: (1) the app's end page, (2) a second research tier for it, (3) a story per community; then one re-cut pass.
 **Actions**:

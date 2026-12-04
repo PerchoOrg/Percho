@@ -399,6 +399,78 @@ export type Database = {
           },
         ]
       }
+      app_feedback: {
+        Row: {
+          app_build: string | null
+          app_version: string | null
+          body: string
+          city_id: string | null
+          community_id: string | null
+          created_at: string
+          email: string | null
+          emailed_at: string | null
+          handled_at: string | null
+          id: string
+          install_id: string
+          kind: string
+          os: string | null
+          screen: string
+          screenshot_paths: string[]
+          user_id: string | null
+        }
+        Insert: {
+          app_build?: string | null
+          app_version?: string | null
+          body: string
+          city_id?: string | null
+          community_id?: string | null
+          created_at?: string
+          email?: string | null
+          emailed_at?: string | null
+          handled_at?: string | null
+          id?: string
+          install_id: string
+          kind: string
+          os?: string | null
+          screen: string
+          screenshot_paths?: string[]
+          user_id?: string | null
+        }
+        Update: {
+          app_build?: string | null
+          app_version?: string | null
+          body?: string
+          city_id?: string | null
+          community_id?: string | null
+          created_at?: string
+          email?: string | null
+          emailed_at?: string | null
+          handled_at?: string | null
+          id?: string
+          install_id?: string
+          kind?: string
+          os?: string | null
+          screen?: string
+          screenshot_paths?: string[]
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_feedback_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_feedback_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       area_metrics: {
         Row: {
           area_key: string
