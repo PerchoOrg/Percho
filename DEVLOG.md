@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 19:06 UTC — phase678: the film without its end card, for the phone; place notes from research; a star on the map
+
+**Objective**: Owner on phase676: 「你把最后一页的声音cut掉了 可能需要重新做视频的声音部分 应该把最后这个页面抽出来单独拼接可能之后也要改 / 点击地点跳转到地图不是列表 / 在地图上 community做成星星？poi要比community本身小一点点 / 一个视频2美刀太贵在google地点信息 再想办法 不行就从research阶段拿到这个信息然后用？」
+**Found**: the end card was cut into the picture and the music (`mux_audio`, 2 s fade at the very end) and narration were laid over the whole film including it, so stopping the film before the card cut the sound mid-note. Cost of phase673/676 per community: Nearby 5 × $0.032, photos ~30 × $0.007, Place Details with `editorialSummary` 60 × ~$0.025 ≈ $1.5 — the summaries were most of it.
+**Actions**:
+- Migration `20261204200000_assembly_body_stream.sql` (`tour_assemblies` / `city_tour_assemblies.body_stream_uid`), merged alone first (`b5f61700`) and pushed: "Applying migration 20261204200000_assembly_body_stream.sql... Finished supabase db push." Types hand-added (`db:types` reads a local database).
+- `worker.py`: the film is made without the card (the BODY); music, narration and portrait laid over the body; `append_end_card` joins the card on (0.6 s fade, silence under it) for the WHOLE film. Both uploaded: `cf_stream_uid` = whole (web, share, unchanged), `body_stream_uid` = body. A kept-sound re-cut (phase613) matches the whole picture and its body copy is cut with a 0.5 s fade (`trim_with_fade`). Both helpers checked on a synthetic 6 s clip: whole 8.4 s, silent under the card; body 6.0 s, fading.
+- `vertical-videos.ts` carries `bodyByCommunity` (uid + `tourSegments(…, body=true)`); the mobile feed plays the body for `AROUND_COMMUNITIES`. `/around`'s `endCardAt` for a body cut is `bodyStopAt` — 0.4 s before its end.
+- Notes: Place Details calls removed (`getEditorialSummary`, `fillSummaries`). The research prompt asks for an `around` list (≤ 25 places, a ≤ 12-word highlight each); the `around` step matches its highlights and the `pois`' `why` to linked places (place id, else name) and keeps `highlights` on its result; `/around` reads the newest run's. Already-paid summaries stay as a fallback.
+- Mobile: the community is a star (36 pt, SVG), places' photos 28 pt (40 picked); a place on the card (photo or row) opens `/around/<id>?place=`; that page is the map alone with the picked place's card floating at the bottom.
+**Next steps**: pull + restart the render workers (they keep boot-time code); a research+around run for Avensong (one grounded call) and a re-assembly (clips and voice reused) to make its body cut; narrow OTA.
+
 ## 2026-12-04 18:52 UTC — phase677: the Explore page's film opens to the whole screen
 
 **Objective**: Owner: 「search - explore 需要有办法看feed全卡片大小的视频 不然通过搜索进来的只能看到一部分 从主feed走又没法快速定位」 — a place reached from Search shows its film only in the page's 46%-height hero, cropped; the uncropped film lives on the feed card, which cannot be found on demand.
