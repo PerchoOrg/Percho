@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 17:15 UTC — phase667: the closing page to store users, Avensong only (forty-third production OTA)
+
+**Objective**: Owner could not see phase663 — his phone runs store 1.1.3 (27) (every session today: version 1.1.3, runtime `d4a72525…`, an OTA id), which never loads from Metro. Then: 「ota 给正式版 但是只做Avensong一个 之前说过了没有approva之前不要大规模重组」.
+**Actions**: `lib/communities/around.ts` `AROUND_COMMUNITIES = {avensong}`: any other community gets `kinds: []`, and the app (phase663) stops a film only when there are places — every other card is unchanged. Before the OTA: `eas-cli update:list` — both runtimes last took the forty-second (main `b0bf23cf` whole). App changes on main since: phase663 (this), build 31's `buildNumber`, and another session's phase665.1 (in-app feedback, six files, not released). A narrow OTA: `b0bf23cf`'s `apps/mobile` plus phase663's eleven files from main (no file overlaps phase665.1), with the phase654.2 recipe (modules out, `savePhotosPermission` false, per-runtime version/build lines).
+**Issues**: phase664–666 were taken by another session while this was in flight (renumbered); my phase657–663 headings carried times ~1.5 h ahead of UTC (the other session corrected phase663's).
+**Next steps**: owner opens the app twice (an OTA lands on the second cold start) and plays Avensong to the end. phase665.1 stays unreleased for its session to ask about.
+
 ## 2026-12-04 17:12 UTC — phase666: /admin/fmls — five years of the FMLS market, sliced in the browser
 
 **Objective**: Owner, after a day of market-sizing questions answered from scratch pulls of the feed: 「给我一个网页版的 fmls的数据的可视化工具」; of the first version, built as a private page outside the product: 「不要做再claude里 做到percho的admin里」.
