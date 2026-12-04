@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { aroundRegion, numberedPlaces, parseAround } from "./around";
+
+const place = (id: string, lat: number, lng: number) => ({
+	id,
+	name: `Place ${id}`,
+	distance: "0.7 mi",
+	lat,
+	lng,
+	photoUrl: `https://x/${id}.jpg`,
+});
+
+describe("parseAround", () => {
+	it("keeps whole places and drops broken ones and empty kinds", () => {
+		const out = parseAround({
+			community: { name: "Avensong", lat: 34.1, lng: -84.26 },
+			kinds: [
+				{
+					key: "eat",
+					label: "Eat & drink",
+					places: [place("1", 34.11, -84.27), { id: "2" }],
+				},
+				{ key: "do", label: "Things to do", places: [{ name: "no id" }] },
+			],
+		});
+		expect(out?.kinds).toHaveLength(1);
+		expect(out?.kinds[0]?.places.map((p) => p.id)).toEqual(["1"]);
+	});
+
+	it("refuses a body with no community name", () => {
+		expect(parseAround({ kinds: [] })).toBeNull();
+		expect(parseAround(null)).toBeNull();
+	});
+});
+
+describe("numberedPlaces / aroundRegion", () => {
+	const around = parseAround({
+		community: { name: "Avensong", lat: 34.1, lng: -84.26 },
+		kinds: [
+			{
+				key: "errands",
+				label: "Groceries & errands",
+				places: [place("a", 34.0, -84.3)],
+			},
+			{ key: "eat", label: "Eat & drink", places: [place("b", 34.2, -84.2)] },
+		],
+	});
+
+	it("numbers in page order", () => {
+		expect(numberedPlaces(around!).map((p) => [p.n, p.id])).toEqual([
+			[1, "a"],
+			[2, "b"],
+		]);
+	});
+
+	it("frames every place and the community", () => {
+		const r = aroundRegion(around!);
+		expect(r?.latitude).toBeCloseTo(34.1);
+		expect(r?.latitudeDelta).toBeCloseTo(0.27);
+	});
+});

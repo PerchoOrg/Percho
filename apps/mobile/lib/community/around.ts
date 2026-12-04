@@ -1,0 +1,113 @@
+/**
+ * The page after a community's film (phase663) — what
+ * `/api/mobile/community/<id>/around` sends, read defensively: a malformed
+ * place is dropped, never drawn half-filled.
+ */
+
+export interface AroundPlace {
+	id: string;
+	name: string;
+	distance: string;
+	lat: number;
+	lng: number;
+	photoUrl: string;
+}
+
+export interface AroundKind {
+	key: string;
+	label: string;
+	places: AroundPlace[];
+}
+
+export interface Around {
+	community: { name: string; lat?: number; lng?: number };
+	kinds: AroundKind[];
+}
+
+const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+const num = (v: unknown): v is number =>
+	typeof v === "number" && Number.isFinite(v);
+
+export function parseAround(raw: unknown): Around | null {
+	if (typeof raw !== "object" || raw === null) return null;
+	const r = raw as { community?: unknown; kinds?: unknown };
+	const c = (r.community ?? {}) as {
+		name?: unknown;
+		lat?: unknown;
+		lng?: unknown;
+	};
+	if (!str(c.name) || !Array.isArray(r.kinds)) return null;
+	const kinds: AroundKind[] = [];
+	for (const k of r.kinds) {
+		const kind = (k ?? {}) as {
+			key?: unknown;
+			label?: unknown;
+			places?: unknown;
+		};
+		if (!str(kind.key) || !str(kind.label) || !Array.isArray(kind.places))
+			continue;
+		const places = kind.places.flatMap((p) => {
+			const x = (p ?? {}) as Record<string, unknown>;
+			return str(x.id) &&
+				str(x.name) &&
+				str(x.distance) &&
+				num(x.lat) &&
+				num(x.lng) &&
+				str(x.photoUrl)
+				? [
+						{
+							id: x.id,
+							name: x.name,
+							distance: x.distance,
+							lat: x.lat,
+							lng: x.lng,
+							photoUrl: x.photoUrl,
+						},
+					]
+				: [];
+		});
+		if (places.length) kinds.push({ key: kind.key, label: kind.label, places });
+	}
+	return {
+		community: {
+			name: c.name,
+			...(num(c.lat) && num(c.lng) ? { lat: c.lat, lng: c.lng } : {}),
+		},
+		kinds,
+	};
+}
+
+/** Every place, numbered in page order — the map's pins and its list agree. */
+export function numberedPlaces(
+	around: Around,
+): Array<AroundPlace & { n: number; kind: string }> {
+	let n = 0;
+	return around.kinds.flatMap((k) =>
+		k.places.map((p) => ({ ...p, kind: k.label, n: ++n })),
+	);
+}
+
+/** The map's frame: every place and the community, with a margin. */
+export function aroundRegion(around: Around): {
+	latitude: number;
+	longitude: number;
+	latitudeDelta: number;
+	longitudeDelta: number;
+} | null {
+	const pts = numberedPlaces(around).map((p) => ({ lat: p.lat, lng: p.lng }));
+	const { lat, lng } = around.community;
+	if (lat !== undefined && lng !== undefined) pts.push({ lat, lng });
+	if (pts.length === 0) return null;
+	const lats = pts.map((p) => p.lat);
+	const lngs = pts.map((p) => p.lng);
+	const minLat = Math.min(...lats);
+	const maxLat = Math.max(...lats);
+	const minLng = Math.min(...lngs);
+	const maxLng = Math.max(...lngs);
+	return {
+		latitude: (minLat + maxLat) / 2,
+		longitude: (minLng + maxLng) / 2,
+		latitudeDelta: Math.max(0.02, (maxLat - minLat) * 1.35),
+		longitudeDelta: Math.max(0.02, (maxLng - minLng) * 1.35),
+	};
+}

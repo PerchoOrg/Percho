@@ -1,0 +1,90 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
+const { aroundKind, groupAround } = await import('./around');
+
+const c = (poiId: string, name: string, kind: string, miles: number) => ({
+  poiId,
+  name,
+  kind,
+  distanceM: miles * 1609.344,
+  lat: 34,
+  lng: -84,
+  photoPath: `p/${poiId}.jpg`,
+});
+const url = (p: string) => `https://x/${p}`;
+
+describe('groupAround', () => {
+  it('groups by kind in page order, nearest first, three a kind', () => {
+    const kinds = groupAround(
+      [
+        c('1', 'Trader Joe’s', 'errands', 2.5),
+        c('2', 'Target', 'errands', 0.7),
+        c('3', 'India Plaza', 'errands', 1.4),
+        c('4', 'Home Depot', 'errands', 1.2),
+        c('5', 'The Bagel Hole', 'eat', 0.8),
+        c('6', 'Big Creek Greenway', 'outdoors', 4.3),
+      ],
+      new Set(),
+      url,
+    );
+    expect(kinds.map((k) => k.key)).toEqual(['errands', 'eat', 'outdoors']);
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['Target', 'Home Depot', 'India Plaza']);
+    expect(kinds[0]?.places[0]).toMatchObject({
+      distance: '0.7 mi',
+      photoUrl: 'https://x/p/2.jpg',
+    });
+  });
+
+  it('leaves out what the film shows, what is far, and a second place of one name', () => {
+    const kinds = groupAround(
+      [
+        c('1', 'Publix', 'errands', 0.8),
+        c('2', 'Chick-fil-A', 'eat', 1.0),
+        c('3', 'Chick-fil-A', 'eat', 0.4),
+        c('4', 'Lake Lanier', 'outdoors', 9),
+      ],
+      new Set(['1']),
+      url,
+    );
+    expect(kinds).toEqual([
+      expect.objectContaining({ key: 'eat', places: [expect.objectContaining({ id: '3' })] }),
+    ]);
+  });
+});
+
+describe('aroundKind', () => {
+  it('goes by what Google says the place is, not the research bucket', () => {
+    expect(aroundKind('park', [], 'other', 'Cogburn Road Park')).toBe('outdoors');
+    expect(aroundKind('italian_restaurant', [], 'other', 'Eclipse di Luna')).toBe('eat');
+    expect(aroundKind('asian_grocery_store', [], 'other', 'Patel Brothers')).toBe('errands');
+    expect(aroundKind('movie_theater', [], 'nightlife', 'Regal Avalon')).toBe('do');
+    expect(aroundKind('shopping_mall', [], 'shopping', 'Avalon')).toBe('shop');
+  });
+
+  it('leaves off places nobody visits a neighbourhood for', () => {
+    expect(aroundKind('dentist', [], 'healthcare', 'Smile Dental')).toBeNull();
+    expect(
+      aroundKind(null, [], 'daily_errands', 'Old Atlanta Recycling Convenience Center'),
+    ).toBeNull();
+    expect(aroundKind(null, [], 'transit', 'Windward Park & Ride')).toBeNull();
+  });
+
+  it('reads every type Google gave, not only the first', () => {
+    expect(aroundKind('city_park', ['city_park', 'park'], 'other', 'Cogburn Road Park')).toBe(
+      'outdoors',
+    );
+    expect(
+      aroundKind(
+        'association_or_organization',
+        ['golf_course', 'gym'],
+        'other',
+        'Olde Atlanta Golf Club',
+      ),
+    ).toBe('do');
+  });
+
+  it('falls back to the bucket when Google gave no type', () => {
+    expect(aroundKind(null, [], 'outdoor', 'Big Creek Greenway')).toBe('outdoors');
+  });
+});

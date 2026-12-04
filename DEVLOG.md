@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:30 UTC — phase663: a community card ends on the places around it (design C), step 1 of 3
+
+**Objective**: Owner picked C of `/demos/nearby-ending-v2`, asked whether the map can highlight our places while still showing Apple's own streets and places when zoomed in (yes — `showsPointsOfInterests`, react-native-maps 1.27.2, JS only), then 「开始做」. Plan agreed: (1) the app's end page, (2) a second research tier for it, (3) a story per community; then one re-cut pass.
+**Actions**:
+- Web: `lib/communities/around.ts` + `GET /api/mobile/community/<id>/around` (CDN 5 min). The community's `community_pois` within 5 mi, not amenities, not in the live film (`ordered_clips`), with a usable photo (`initialVerdict`), one per name; kinds by Google's types first (`aroundKind`: Groceries & errands / Shopping / Eat & drink / Things to do / Outdoors / Schools), bucket as fallback; doctors, bus stops, post offices, recycling centres left off; 3 nearest a kind; photos via `photoRenderUrl` 480×360. 6 tests. Live data: Avensong 14 places in 5 kinds; Aberdeen 8; Sterling on the Lake 1 (thin research — step 2).
+- Mobile: `CardVideo` `stopAt` / `onStop` (fires when playback crosses the fraction, re-arms below it). `CommunityFace`: for Percho's own community films (not Spotlights, not city films) the film stops at the last place's `endFraction` — where the name card starts — and `AroundPage` covers the card: title, Watch again, Photos/Map; Photos = a row of three per kind (4 kinds); Map = a STILL map (Apple `mutedStandard`, Apple's places on, our places numbered in the green, the community a black diamond) + the first five numbered, tap → `/around/<id>` full-screen map that pans/zooms with the numbered list under it. No places or no structure → the film ends as before. Controls arm tap targets (`AROUND_*`), the feed answers through `state/around.ts`.
+**Decisions**: Nothing on the in-card page scrolls or pans: the deck pages sideways, so C's swipe rows and a live map would fight the page turn — rows show three, the live map is one tap away. Places are fetched when the card is on top (CDN-cached) so the page is ready at the stop.
+**Not verified**: on a device — no simulator here. Unseen: the stop landing exactly on the name card, the page layout on a real card, the still map's markers, the full-screen map's zoom with Apple's places. web tsc 0, around tests 6; mobile tsc 0, vitest 1214; biome clean on the changed files.
+**Next steps**: owner looks on the dev client (Metro, reference worktree); then step 2 (research tier for this page, merge complexes) and step 3 (story per community). No OTA until he says.
+
 ## 2026-12-04 16:30 UTC — phase662: ending design 2 redrawn in the app's style; the film is a story, POIs support it
 
 **Objective**: Owner on phase661's four endings: 「看着有点乱 根据方案2再设计」; on the research/resolve plan: 「可以 需要注意的一点是视频本身是讲故事 不要千篇一律 根据小区的位置价位环境 有变化的叙事方式 poi的照片只是辅助这个叙事」.
