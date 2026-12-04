@@ -42,16 +42,16 @@
  *   · One card with no heading (phase670; owner 2026-12-04: 「you里的section
  *     太多」): Sound autoplay, the one switch, and "Send feedback" (`/feedback`).
  *     SETTINGS and ACCOUNT were headings over a row or three each.
- *   · The first row is who you are and opens `/account` (phase672; the
- *     corner initial of phase670 did not read as the account): an agent's
- *     card, else the email — "Sign in" when signed out. The Account page
- *     holds the email, the agent card's edit, "Change password", "I'm an
- *     agent", Sign out and Delete account — the rows the ACCOUNT section and
- *     the footer held (phase442). Session state from `state/auth.ts`; the
- *     actions live in `lib/auth.ts`.
+ *   · The account is the picture at the right of the title (phase674; owner
+ *     2026-12-04: 「我的意思是都放到右上角」) — an agent's photo, else an
+ *     initial; "Sign in" when signed out. It opens `/account`: the agent's
+ *     card and its edit, Personal Voice, "Change password", "I'm an agent",
+ *     Sign out and Delete account — what the agent's card box, the ACCOUNT
+ *     section and the footer held (phase442). A bare letter there (phase670)
+ *     did not read as the account; phase672 tried the first row instead.
+ *     Session state from `state/auth.ts`; the actions live in `lib/auth.ts`.
  *   · MY SPOTLIGHTS (phase426) — only for an account that is an agent: their
- *     card above it (phase442), then their Neighborhood Spotlights and "New
- *     spotlight", first on the page because
+ *     Neighborhood Spotlights and "New spotlight", first on the page because
  *     for an agent it is what the app is for (owner, 2026-11-28: 「全部管理
  *     操作都应该在手机上完成」). Each row is the picture, the whole name and
  *     the state (phase439). An agent's tab has no persona card. Any other
@@ -86,7 +86,7 @@ import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredLabels } from "../../lib/you/answered";
-import { accountInitial } from "../../lib/you/initial";
+import { accountInitial, nameInitials } from "../../lib/you/initial";
 import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -294,94 +294,46 @@ export default function YouTab() {
 				paddingHorizontal: 20,
 			}}
 		>
-			<Text style={styles.title}>You</Text>
+			{/* The account is the picture at the right of the title (phase674;
+			    owner 2026-12-04: 「我的意思是都放到右上角」): an agent's photo, else
+			    an initial; "Sign in" when signed out. It opens `/account`, which
+			    holds what the agent's card row and its Personal Voice row held
+			    (phase672 had briefly made that row the way in instead). */}
+			<View style={styles.top}>
+				<Text style={styles.title}>You</Text>
+				{session ? (
+					<Pressable
+						onPress={() => router.push("/account")}
+						hitSlop={8}
+						accessibilityRole="button"
+						accessibilityLabel="Your account"
+					>
+						{agentOwn && agent?.photoUrl ? (
+							<Image source={{ uri: agent.photoUrl }} style={styles.me} />
+						) : (
+							<View style={styles.me}>
+								<Text style={styles.meTxt}>
+									{agentOwn && agent
+										? nameInitials(agent.name)
+										: accountInitial(session.user.email)}
+								</Text>
+							</View>
+						)}
+					</Pressable>
+				) : (
+					<Pressable
+						onPress={() => router.push("/auth")}
+						hitSlop={8}
+						accessibilityRole="button"
+					>
+						<Text style={styles.signIn}>Sign in</Text>
+					</Pressable>
+				)}
+			</View>
 
-			{/* The first row is who you are, and it opens the account (phase672;
-			    owner 2026-12-04: the corner initial of phase670 「不清楚是account
-			    管理 应该和第一行的qiao kw的信息合并过去」). An agent's row is their
-			    card, below; anyone else gets their email, or "Sign in". */}
-			{session && agentOwn && agent ? null : (
-				<Pressable
-					style={[styles.card, styles.meCard]}
-					onPress={() => router.push(session ? "/account" : "/auth")}
-					accessibilityRole="button"
-					accessibilityLabel={session ? "Your account" : "Sign in"}
-				>
-					<View style={styles.me}>
-						<Text style={styles.meTxt}>
-							{session ? accountInitial(session.user.email) : "?"}
-						</Text>
-					</View>
-					<View style={styles.rowGrow}>
-						<Text style={styles.spotName} numberOfLines={1}>
-							{session ? (session.user.email ?? "Apple ID") : "Sign in"}
-						</Text>
-						{session ? <Text style={styles.rowSub}>Account</Text> : null}
-					</View>
-					<Text style={styles.chevron}>›</Text>
-				</Pressable>
-			)}
-
-			{/* An agent's card, then their Spotlights — see the header. The card
-			    is what buyers see under every Spotlight, so it sits above the
-			    list, on its own (owner 2026-11-29: 「agent信息放到my spotlights上」). */}
+			{/* An agent's Spotlights, first on their tab — see the header. */}
 			{session && agentOwn && agent ? (
 				<>
-					<View style={[styles.card, styles.agentCardBox]}>
-						<Pressable
-							style={styles.agentCard}
-							onPress={() => router.push("/account")}
-							accessibilityRole="button"
-							accessibilityLabel="Your account"
-						>
-							{agent.photoUrl ? (
-								<Image
-									source={{ uri: agent.photoUrl }}
-									style={styles.agentPhoto}
-								/>
-							) : (
-								<View style={[styles.agentPhoto, styles.agentPhotoEmpty]}>
-									<Text style={styles.agentInitials}>
-										{agent.name
-											.split(/\s+/)
-											.map((w) => w[0] ?? "")
-											.join("")
-											.slice(0, 2)
-											.toUpperCase()}
-									</Text>
-								</View>
-							)}
-							<View style={styles.rowGrow}>
-								<Text style={styles.spotName} numberOfLines={1}>
-									{agent.name}
-								</Text>
-								{agent.brokerage ? (
-									<Text style={styles.rowSub} numberOfLines={1}>
-										{agent.brokerage}
-									</Text>
-								) : null}
-							</View>
-							<Text style={styles.chevron}>›</Text>
-						</Pressable>
-						{/* The voice is the agent's, recorded once, and every Spotlight
-					    narrates in it (owner 2026-11-29: 「这个每个用户只用做一次
-					    而不是每个spotlight都做」). */}
-						<Pressable
-							style={styles.row}
-							onPress={() => router.push("/agent/voice")}
-							accessibilityRole="button"
-						>
-							<Text style={styles.rowLabel}>Personal Voice</Text>
-							{/* "Ready" alone read as a status, not something to tap (owner
-						    2026-11-29: 「不清楚能不能改」). */}
-							<Text style={styles.voiceRecord}>
-								{agent.hasVoice ? (
-									<Text style={styles.voiceReady}>Ready · </Text>
-								) : null}
-								{agent.hasVoice ? "Re-record ›" : "Record ›"}
-							</Text>
-						</Pressable>
-					</View>
 					<Text style={styles.sectionHead}>{SPOTLIGHT.section}</Text>
 					<View style={[styles.card, styles.spotCard]}>
 						<Pressable
@@ -630,19 +582,18 @@ function buildLabel(): string {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	title: { ...textStyles.title1, color: colors.ink, marginBottom: 12 },
-	/** Who you are, first on a buyer's tab (phase672). */
-	meCard: {
+	/** The title, and the account's picture (or "Sign in") at its right. */
+	top: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 12,
-		paddingVertical: 12,
+		justifyContent: "space-between",
 		marginBottom: 12,
 	},
+	title: { ...textStyles.title1, color: colors.ink },
 	me: {
-		width: 44,
-		height: 44,
-		borderRadius: 22,
+		width: 38,
+		height: 38,
+		borderRadius: 19,
 		backgroundColor: colors.surface2,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
@@ -650,6 +601,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	meTxt: { ...textStyles.headline, color: colors.ink },
+	signIn: { ...textStyles.headline, color: colors.accent },
 	/** The card under the preferences carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
 	personaCard: {
@@ -765,26 +717,6 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
-	agentCardBox: { marginTop: 8 },
-	agentCard: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingVertical: 12,
-	},
-	voiceReady: { ...textStyles.body, color: colors.pos, fontWeight: "600" },
-	voiceRecord: { ...textStyles.body, color: colors.accent, fontWeight: "600" },
-	agentPhoto: { width: 44, height: 44, borderRadius: 22 },
-	agentPhotoEmpty: {
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	agentInitials: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink2,
-	},
 	// The gap under it is what keeps it apart from the persona card.
 	spotCard: { marginBottom: 26 },
 	newSpotlightTxt: { ...textStyles.headline, color: colors.accent },

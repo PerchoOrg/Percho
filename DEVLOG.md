@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:29 UTC — phase674: the account lives in the top-right picture
+
+**Objective**: Owner on phase672: 「我的意思是都放到右上角」 — I had read 「应该和第一行的qiao kw的信息合并过去」 as "make the first row the account"; he meant the reverse: the first row's information goes into the top-right corner.
+**Actions**: `app/(tabs)/you.tsx` — the corner is back, now a picture: the agent's photo, else their initials (`nameInitials`, `lib/you/initial.ts`, 3 more tests), else the email's initial; "Sign in" signed out; it opens `/account`. Gone from the tab: the agent card box (card row + Personal Voice) and phase672's buyer email row; an agent's tab starts with MY SPOTLIGHTS. `app/account.tsx`: an agent's page leads with photo/initials, name, brokerage, email; rows Edit agent card ›, Personal Voice (Ready · Re-record ›), Change password, Sign out; Delete account under them. Non-agents: initial + email; Change password, I'm an agent ›, Sign out. `docs/ios-release.md` deletion path: You → top-right picture → Delete account. phase672's photo-picker change stays.
+**Issues**: numbered phase673 first; another agent merged phase673 meanwhile — renamed to 674 before merging.
+**Verified**: typecheck, mobile vitest 1220. Not on a device.
+**Next steps**: he looks via Metro; OTA only on his word.
+
 ## 2026-12-04 18:21 UTC — phase673: photo pins on the map; an `around` step for the page after the film; a story per film; Avensong re-cut
 
 **Objective**: Owner on phase669: 「做剩下的步骤 并且map里的圆点能不能变成圆的小图代表每一个poi？」 — step 2 (a wider research tier for the page, centres merged) and step 3 (a story per community, 「不要千篇一律 根据小区的位置价位环境 有变化的叙事方式」), Avensong only until he approves the rest.

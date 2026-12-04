@@ -1,13 +1,13 @@
 /**
- * Account (phase670) — opened from the first row of the You tab: an agent's
- * card, else the email (phase672; owner 2026-12-04: the corner initial
- * 「不清楚是account管理 应该和第一行的qiao kw的信息合并过去」). It was the
- * round initial at the tab's top right for a day (`/demos/you-tab-v3`:
- * 「可以」, and 「放进account里」 for "I'm an agent").
+ * Account (phase670) — opened from the picture at the top right of the You
+ * tab: an agent's photo, else an initial (phase674; owner 2026-12-04, on a
+ * bare "R" there: 「不清楚是account管理 应该和第一行的qiao kw的信息合并过去」,
+ * then 「我的意思是都放到右上角」). `/demos/you-tab-v3`: 「可以」, and
+ * 「放进account里」 for "I'm an agent".
  *
- * An agent's page leads with their card — photo, name, brokerage — and its
- * first row edits it (`/agent/join`, where the photo changes too); the
- * card's row on the tab opened that editor directly until phase672.
+ * An agent's page leads with their card — photo, name, brokerage — then
+ * "Edit agent card" (`/agent/join`, where the photo changes too) and
+ * Personal Voice: the two rows that sat at the top of the tab until phase674.
  *
  * Until then the account was the You tab's ACCOUNT section — the email
  * beside the heading, Change password, I'm an agent, Sign out — and Delete
@@ -27,7 +27,7 @@ import { useEffect } from "react";
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deleteAccount, signOut } from "../lib/auth";
-import { accountInitial } from "../lib/you/initial";
+import { accountInitial, nameInitials } from "../lib/you/initial";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
 import { colors, radii } from "../theme/tokens";
@@ -90,7 +90,9 @@ export default function Account() {
 						<Image source={{ uri: card.photoUrl }} style={styles.initial} />
 					) : (
 						<View style={styles.initial}>
-							<Text style={styles.initialTxt}>{accountInitial(email)}</Text>
+							<Text style={styles.initialTxt}>
+								{card ? nameInitials(card.name) : accountInitial(email)}
+							</Text>
 						</View>
 					)}
 					<View style={styles.identText}>
@@ -119,6 +121,25 @@ export default function Account() {
 									label: "Edit agent card",
 									onPress: () => router.push("/agent/join"),
 									chevron: true,
+								}
+							: null,
+						// The voice is the agent's, recorded once, and every Spotlight
+						// narrates in it (owner 2026-11-29: 「这个每个用户只用做一次
+						// 而不是每个spotlight都做」). "Ready" alone read as a status,
+						// not something to tap (「不清楚能不能改」).
+						card
+							? {
+									label: "Personal Voice",
+									onPress: () => router.push("/agent/voice"),
+									chevron: false,
+									right: (
+										<Text style={styles.voiceRecord}>
+											{card.hasVoice ? (
+												<Text style={styles.voiceReady}>Ready · </Text>
+											) : null}
+											{card.hasVoice ? "Re-record ›" : "Record ›"}
+										</Text>
+									),
 								}
 							: null,
 						email
@@ -150,6 +171,7 @@ export default function Account() {
 								accessibilityRole="button"
 							>
 								<Text style={styles.rowLabel}>{r.label}</Text>
+								{"right" in r ? r.right : null}
 								{r.chevron ? <Text style={styles.chevron}>›</Text> : null}
 							</Pressable>
 						))}
@@ -222,4 +244,6 @@ const styles = StyleSheet.create({
 	chevron: { ...textStyles.body, color: colors.ink3 },
 	deleteBox: { alignSelf: "center", marginTop: 28 },
 	delete: { ...textStyles.footnote, color: colors.neg },
+	voiceReady: { ...textStyles.body, color: colors.pos, fontWeight: "600" },
+	voiceRecord: { ...textStyles.body, color: colors.accent, fontWeight: "600" },
 });
