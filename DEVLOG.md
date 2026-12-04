@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:52 UTC — phase677: the Explore page's film opens to the whole screen
+
+**Objective**: Owner: 「search - explore 需要有办法看feed全卡片大小的视频 不然通过搜索进来的只能看到一部分 从主feed走又没法快速定位」 — a place reached from Search shows its film only in the page's 46%-height hero, cropped; the uncropped film lives on the feed card, which cannot be found on demand.
+**Actions**: `TourHero` takes `expanded` / `onToggleExpand`: a tap on the film, or a square box beside the Video | Photos switch (two corner brackets, drawn from borders — the glyph font has none), opens it; while open the back disc and the same box (brackets turned inward) close it, and the foot clears the home indicator. `app/community/[slug].tsx` and `app/city/[slug].tsx` own the state: the hero's height becomes the screen's, the page scrolls to its top and stops scrolling. Same player throughout, so the film does not restart.
+**Decisions**: grew the hero in place rather than pushing the feed screen with a one-card deck (`/place`) — no second player, no pool request, and the page's own save / share / sound row is already the card's. The whole screen, not the card's inset size.
+**Verified**: mobile tsc 0, biome clean on the three files, vitest 1221. **Not on a device** — in particular that a tap on the `VideoView` reaches the `Pressable` around it; the box does not depend on that.
+**Next steps**: owner looks via Metro; OTA only on his word.
+
 ## 2026-12-04 18:37 UTC — phase676: a photo opens its place on the map with a card; smaller pins; the film stops a second earlier
 
 **Objective**: Owner on phase673 (Avensong): 「去掉地图里的编号 圆圈太大 / 点击photo里的照片应该可以跳到map里对应的位置 并在下方显示一些基本highlight介绍 / 在这个页面之前还是能看到小区名字页面」.
