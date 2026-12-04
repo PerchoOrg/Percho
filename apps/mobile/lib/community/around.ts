@@ -22,6 +22,8 @@ export interface AroundKind {
 export interface Around {
 	community: { name: string; lat?: number; lng?: number };
 	kinds: AroundKind[];
+	/** Where the film's end card begins, 0..1 — where the card stops it (phase668). */
+	endCardAt?: number;
 }
 
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
@@ -30,7 +32,11 @@ const num = (v: unknown): v is number =>
 
 export function parseAround(raw: unknown): Around | null {
 	if (typeof raw !== "object" || raw === null) return null;
-	const r = raw as { community?: unknown; kinds?: unknown };
+	const r = raw as {
+		community?: unknown;
+		kinds?: unknown;
+		endCardAt?: unknown;
+	};
 	const c = (r.community ?? {}) as {
 		name?: unknown;
 		lat?: unknown;
@@ -74,6 +80,9 @@ export function parseAround(raw: unknown): Around | null {
 			...(num(c.lat) && num(c.lng) ? { lat: c.lat, lng: c.lng } : {}),
 		},
 		kinds,
+		...(num(r.endCardAt) && r.endCardAt > 0 && r.endCardAt < 1
+			? { endCardAt: r.endCardAt }
+			: {}),
 	};
 }
 

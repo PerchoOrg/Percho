@@ -795,8 +795,8 @@ export function CommunityFace({
 	 * would begin and the card shows the places around the community instead
 	 * (`AroundPage`). Percho's own community films only — a Spotlight ends on
 	 * its agent's card, a city film on its own. Without places, or without the
-	 * film's structure to know where the name card starts, the film plays to
-	 * its end as before.
+	 * server saying where the name card starts, the film plays to its end as
+	 * before.
 	 */
 	const aroundOn =
 		saveKind === "community" &&
@@ -804,10 +804,11 @@ export function CommunityFace({
 		!card.spotlightBy &&
 		!card.tourChapters?.length;
 	const around = useCommunityAround(card.id, aroundOn && isTop);
-	const lastEnd = segments.at(-1)?.endFraction;
+	// Where the end card begins, from the server (phase668): the last place's
+	// segment runs to 1, so the segments cannot say.
 	const stopAt =
-		around && around.kinds.length > 0 && lastEnd !== undefined && lastEnd < 0.99
-			? lastEnd
+		around && around.kinds.length > 0 && around.endCardAt !== undefined
+			? around.endCardAt
 			: undefined;
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");

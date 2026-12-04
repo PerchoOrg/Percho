@@ -147,6 +147,21 @@ function parseClips(orderedClips: unknown): { clips: ParsedClip[]; endCard: numb
 }
 
 /**
+ * Where the end card begins, as a fraction of the finished film, or null when
+ * the clip list cannot be read (phase668). The last place's segment runs to 1
+ * — the bar has no dash of its own for the card — so a caller that needs the
+ * card's start (the phone's page after the film) cannot read it off the
+ * segments.
+ */
+export function endCardStart(orderedClips: unknown, xfade = TOUR_XFADE_S): number | null {
+  const { clips, endCard } = parseClips(orderedClips);
+  if (clips.length === 0 || endCard <= 0) return null;
+  const cut = clips.reduce((a, c) => a + c.seconds, 0) - xfade * (clips.length - 1);
+  if (cut <= 0) return null;
+  return cut / (cut + endCard);
+}
+
+/**
  * One segment per PLACE, in play order.
  *
  * Returns `[]` for anything it cannot read — the card falls back to a plain

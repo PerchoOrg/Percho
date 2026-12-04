@@ -27,6 +27,15 @@ describe("parseAround", () => {
 		expect(out?.kinds[0]?.places.map((p) => p.id)).toEqual(["1"]);
 	});
 
+	it("keeps where the end card begins, when it is a fraction of the film", () => {
+		const base = { community: { name: "Avensong" }, kinds: [] };
+		expect(parseAround({ ...base, endCardAt: 0.9466 })?.endCardAt).toBeCloseTo(
+			0.9466,
+		);
+		expect(parseAround({ ...base, endCardAt: 1 })?.endCardAt).toBeUndefined();
+		expect(parseAround(base)?.endCardAt).toBeUndefined();
+	});
+
 	it("refuses a body with no community name", () => {
 		expect(parseAround({ kinds: [] })).toBeNull();
 		expect(parseAround(null)).toBeNull();
