@@ -99,7 +99,67 @@ describe('groupBuckets', () => {
     expect(names(out)).toEqual(['Alessio', 'Peony', 'Publix']);
   });
 
-  it('pins the opener and closer even when they share a bucket', () => {
+  it('brings the opener its own chapter, and the closer its own (phase659)', () => {
+    const opener = block('outdoor', 'Sims Lake Park');
+    const closer = block('nightlife', 'Regal');
+    const out = groupBuckets(
+      [
+        opener,
+        block('dining', 'Alessio'),
+        block('outdoor', 'Chattahoochee'),
+        block('nightlife', 'Cherry Street'),
+        closer,
+      ],
+      opener,
+      closer,
+    );
+    expect(names(out)).toEqual([
+      'Sims Lake Park',
+      'Chattahoochee',
+      'Alessio',
+      'Cherry Street',
+      'Regal',
+    ]);
+  });
+
+  it('keeps the schools together when a school opens the act (Avensong)', () => {
+    const opener = block('schools', 'Cambridge High School');
+    const out = groupBuckets(
+      [
+        opener,
+        block('other', 'Eclipse di Luna'),
+        block('schools', 'Cogburn Woods Elementary School'),
+      ],
+      opener,
+    );
+    expect(names(out)).toEqual([
+      'Cambridge High School',
+      'Cogburn Woods Elementary School',
+      'Eclipse di Luna',
+    ]);
+  });
+
+  it('keeps the schools together when a school closes the act (Woodmont)', () => {
+    const closer = block('schools', 'Creekview High School');
+    const out = groupBuckets(
+      [
+        block('schools', 'Creekland Middle School'),
+        block('outdoor', 'Hobgood Park'),
+        block('schools', 'Sharon Elementary School'),
+        closer,
+      ],
+      undefined,
+      closer,
+    );
+    expect(names(out)).toEqual([
+      'Hobgood Park',
+      'Sharon Elementary School',
+      'Creekland Middle School',
+      'Creekview High School',
+    ]);
+  });
+
+  it('pins both when the opener and closer share a bucket', () => {
     const opener = block('outdoor', 'Sims Lake Park');
     const closer = block('outdoor', 'Caney Creek');
     const out = groupBuckets(
@@ -107,7 +167,7 @@ describe('groupBuckets', () => {
       opener,
       closer,
     );
-    expect(names(out)).toEqual(['Sims Lake Park', 'Alessio', 'Chattahoochee', 'Caney Creek']);
+    expect(names(out)).toEqual(['Sims Lake Park', 'Chattahoochee', 'Alessio', 'Caney Creek']);
   });
 
   it('is a no-op when every block is already its own bucket', () => {
