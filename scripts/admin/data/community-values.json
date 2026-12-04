@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-04",
   "communities": {
     "aberdeen-2": {
       "county": "Forsyth",
@@ -27,6 +27,12 @@
       "county": "Fulton",
       "homes": 61,
       "median": 369100,
+      "taxYear": 2023
+    },
+    "avensong": {
+      "county": "Fulton",
+      "homes": 564,
+      "median": 322300,
       "taxYear": 2023
     },
     "bellmoore-park": {
