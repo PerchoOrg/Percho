@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>App 内反馈</title>
+<style>
+:root{
+  --bg:#fff; --surface2:#F2F2F2; --border:#E2E2E2; --ink:#111; --ink2:#5E5E5E; --ink3:#737373;
+  --green:#0E4534; --neg:#B3402A; --page:#F4F4F2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:var(--serif);font-size:30px;margin:0 0 8px}
+.lead{font-size:16px;line-height:1.6;color:#333;max-width:720px;margin:0 0 6px}
+.step{margin-top:36px}
+.step h2{font-size:19px;margin:0 0 6px}
+.step p{font-size:15px;line-height:1.6;color:#444;max-width:720px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.5;max-width:320px}
+.col{flex:0 0 auto;scroll-snap-align:start}
+
+/* phone */
+.phone{width:320px;height:660px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:100%;height:100%;border-radius:35px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:40px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font-size:13px;font-weight:600}
+.body{flex:1;overflow:hidden;padding:4px 17px 0;position:relative}
+.tabbar{flex:0 0 auto;height:62px;border-top:.5px solid var(--border);display:flex;justify-content:space-around;padding-top:8px;font-size:10px;color:var(--ink3)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar i{width:22px;height:22px;border-radius:6px;background:#D8D8D8;display:block}
+.tabbar .on{color:var(--green)} .tabbar .on i{background:var(--green)}
+
+.title{font-family:var(--serif);font-weight:700;font-size:28px;margin:4px 0 4px}
+.sh{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink2);margin:18px 0 7px;text-transform:uppercase}
+.sh .acct{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);font-size:13px}
+.card{border:.5px solid var(--border);border-radius:16px;padding:4px 12px}
+.r{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:8px 0;border-top:.5px solid var(--border);font-size:15px}
+.r:first-child{border-top:0}
+.chev{color:var(--ink3);font-size:18px}
+.danger{color:var(--neg)}
+.sw{width:42px;height:26px;border-radius:13px;background:#1B7A4D;position:relative}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff}
+.foot{text-align:center;font-size:12px;color:var(--ink3);margin-top:18px;line-height:1.7}
+.foot b{font-weight:400;color:var(--ink2)}
+.new{outline:2.5px solid #E8A33A;outline-offset:3px;border-radius:16px}
+.sub{font-size:12.5px;color:var(--ink3);margin-top:2px}
+.fade{position:absolute;left:0;right:0;top:0;height:40px;background:linear-gradient(#fff,rgba(255,255,255,0))}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
+.dots{display:flex;gap:5px}.dots i{width:16px;height:9px;border-radius:5px;background:#E4E4E4;display:block}.dots i.on{background:var(--green)}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.sheet{position:absolute;left:0;right:0;top:46px;bottom:0;background:#fff;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:3px;background:#D0D0D0;margin:7px auto 0}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 4px;font-size:15px}
+.nav .t{font-weight:600}
+.nav .c{color:var(--ink2)}
+.sbody{padding:6px 16px;flex:1;display:flex;flex-direction:column}
+.h{font-family:var(--serif);font-weight:700;font-size:23px;margin:6px 0 12px}
+.seg{display:flex;gap:7px;margin-bottom:12px}
+.seg span{flex:1;text-align:center;font-size:13.5px;padding:8px 0;border-radius:18px;border:1px solid var(--border);color:var(--ink)}
+.seg span.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.box{background:var(--surface2);border-radius:12px;padding:11px 12px;font-size:15px;line-height:1.45;min-height:128px;color:var(--ink)}
+.box .ph{color:#9A9A9A}
+.shots{display:flex;gap:8px;margin-top:10px}
+.add{width:62px;height:62px;border-radius:10px;border:1.5px dashed #C9C9C9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;color:var(--ink2);gap:2px}
+.add b{font-size:20px;font-weight:300;line-height:1}
+.thumb{width:62px;height:62px;border-radius:10px;background:linear-gradient(160deg,#6d8f7f,#2d4a3f);position:relative;overflow:hidden}
+.thumb:before{content:"";position:absolute;left:8px;right:8px;top:10px;height:6px;border-radius:3px;background:rgba(255,255,255,.7)}
+.thumb:after{content:"";position:absolute;left:8px;right:22px;top:22px;height:30px;border-radius:5px;background:rgba(255,255,255,.35)}
+.reply{font-size:13px;color:var(--ink2);margin-top:12px;line-height:1.45}
+.reply b{color:var(--ink);font-weight:500}
+.field{border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:14px;color:#9A9A9A;margin-top:6px}
+.fine{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.45}
+.btn{margin-top:auto;margin-bottom:26px;background:var(--green);color:#fff;text-align:center;border-radius:14px;padding:14px 0;font-size:16px;font-weight:600}
+.btn.off{background:#BFC9C5}
+.kb{height:0}
+.ctx{display:flex;align-items:center;gap:8px;background:#EEF3F1;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.ctx i{width:28px;height:28px;border-radius:6px;background:linear-gradient(150deg,#9db3a8,#4d6b5d);display:block;flex:0 0 auto}
+
+/* done */
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 26px}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.done .h{margin:0 0 8px}
+.done p{font-size:15px;color:var(--ink2);line-height:1.5;margin:0}
+
+/* community page bottom */
+.band{background:var(--green);color:#fff;padding:12px 14px;border-radius:0}
+.wcard{border:.5px solid var(--border);border-radius:16px;padding:10px 12px;margin-top:9px}
+.wcard .l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink2);display:flex;justify-content:space-between}
+.wcard .v{font-size:15px;margin-top:4px}
+.report{text-align:center;font-size:13.5px;color:var(--ink2);margin-top:16px;text-decoration:underline;text-underline-offset:3px}
+
+/* owner side */
+.mail{width:340px;background:#fff;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.1);padding:16px;font-size:14px;line-height:1.5}
+.mail .m{color:#666;font-size:12.5px}
+.mail .s{font-weight:600;font-size:15px;margin:6px 0 10px}
+.mail hr{border:0;border-top:1px solid #eee;margin:10px 0}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;background:#E7F0EC;color:var(--green)}
+.tag.p{background:#F8E6E1;color:var(--neg)} .tag.q{background:#EAEAF3;color:#3B3F8A}
+.admin{width:560px;max-width:86vw;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.1);padding:14px 16px;font-size:13.5px}
+.admin .ah{font-weight:600;font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.admin .ah span{font-weight:400;font-size:12.5px;color:#666}
+.arow{display:grid;grid-template-columns:72px 1fr 74px;gap:10px;padding:9px 0;border-top:1px solid #eee;align-items:start}
+.arow .w{color:#777;font-size:12px}
+.arow .x{color:#888;font-size:12px;margin-top:2px}
+.ask{background:#fff;border-radius:14px;padding:16px 18px;margin-top:36px;max-width:760px;font-size:15px;line-height:1.7;border:1px solid #e4e4e0}
+.ask ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>App 里的反馈</h1>
+<p class="lead">现在 App 里想联系我们，只能点 You 页最底下一行灰色小字 “Contact &amp; support”，它会跳出 App 打开一个网页，上面列着几个邮箱。很少有人会走完这一步。下面这套设计：<b>点一下、写一句、发送</b>，不离开 App，消息直接到你这里。</p>
+
+<!-- 1 -->
+<div class="step">
+<h2>1 · 入口：You 页多一个小卡片</h2>
+<p>在 Settings 和 Account 之间加一个 FEEDBACK 卡片，只有一行 “Send feedback”（橙色框是新加的）。下面一行小字说清楚能写什么：想法、问题、疑问都行。页脚原来的 “Contact &amp; support” 网页链接保留。</p>
+<div class="row">
+ <div class="col">
+ <div class="phone"><div class="scr">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="body">
+   <div class="prow" style="margin-top:2px"><span>Cost</span><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+   <div class="r" style="padding-top:4px"><span class="danger">Reset preferences</span></div>
+   <div class="fade"></div>
+   <div class="sh">Settings</div>
+   <div class="card"><div class="r"><span>Sound autoplay</span><span class="sw"></span></div></div>
+   <div class="sh">Feedback</div>
+   <div class="card new"><div class="r"><div><div>Send feedback</div><div class="sub">Ideas, problems, questions</div></div><span class="chev">›</span></div></div>
+   <div class="sh">Account <span class="acct">&nbsp;&nbsp;alex@example.com</span></div>
+   <div class="card"><div class="r"><span>Change password</span></div><div class="r"><span>I’m an agent</span><span class="chev">›</span></div><div class="r"><span>Sign out</span></div></div>
+   <div class="foot"><b>Privacy</b> · <b>Terms</b> · <b>Contact &amp; support</b> · <b>Credits</b> · <b>Delete account</b><br>Percho 1.1.4 (build 30)</div>
+  </div>
+  <div class="tabbar"><div><i></i>Feed</div><div><i></i>Search</div><div><i></i>Saved</div><div class="on"><i></i>You</div></div>
+ </div></div>
+ <div class="cap">You 页往下滑到底的样子。上面的 Percho type、Recent、Preferences 都不变。</div>
+ </div>
+</div>
+</div>
+
+<!-- 2 -->
+<div class="step">
+<h2>2 · 表单：从下面滑上来的一页</h2>
+<p>顶上三个按钮选是什么：<b>Idea</b>（想要的功能）、<b>Problem</b>（哪里坏了）、<b>Question</b>（问问题）。选哪个，输入框里的提示就换成对应的一句话。可以附最多 3 张截图（报 bug 最有用）。没写字时 Send 是灰的。</p>
+<p>回复地址：登录了就直接显示他的邮箱，不用再填；没登录就多一个可选的邮箱框。最下面一行小字是 App 版本和手机型号，自动带上，方便你查问题。</p>
+<div class="row">
+ <div class="col">
+ <div class="phone"><div class="scr" style="background:#f3f3f3">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+   <div class="grab"></div>
+   <div class="nav"><span class="c">Cancel</span><span class="t"></span><span></span></div>
+   <div class="sbody">
+    <div class="h">Send feedback</div>
+    <div class="seg"><span class="on">Idea</span><span>Problem</span><span>Question</span></div>
+    <div class="box">I’d love to see how long the drive to the airport is from each community<span style="border-left:1.5px solid var(--green);margin-left:1px"></span></div>
+    <div class="shots"><div class="add"><b>+</b>Screenshot</div></div>
+    <div class="reply">We’ll reply to <b>alex@example.com</b></div>
+    <div class="fine">Sent with Percho 1.1.4 (30) · iOS 18.2 · iPhone 15</div>
+    <div class="btn">Send</div>
+   </div>
+  </div>
+ </div></div>
+ <div class="cap">已登录，选了 Idea。提示语：“What would make Percho better for you?”</div>
+ </div>
+
+ <div class="col">
+ <div class="phone"><div class="scr" style="background:#f3f3f3">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+   <div class="grab"></div>
+   <div class="nav"><span class="c">Cancel</span><span></span><span></span></div>
+   <div class="sbody">
+    <div class="h">Send feedback</div>
+    <div class="seg"><span>Idea</span><span class="on">Problem</span><span>Question</span></div>
+    <div class="box">The film for Windward stops halfway and goes black. Happened twice.</div>
+    <div class="shots"><div class="thumb"></div><div class="thumb" style="background:linear-gradient(160deg,#333,#111)"></div><div class="add"><b>+</b>Screenshot</div></div>
+    <div class="reply">We’ll reply to <b>alex@example.com</b></div>
+    <div class="fine">Sent with Percho 1.1.4 (30) · iOS 18.2 · iPhone 15</div>
+    <div class="btn">Send</div>
+   </div>
+  </div>
+ </div></div>
+ <div class="cap">选了 Problem，附了两张截图。提示语：“What happened? What did you expect?”</div>
+ </div>
+
+ <div class="col">
+ <div class="phone"><div class="scr" style="background:#f3f3f3">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+   <div class="grab"></div>
+   <div class="nav"><span class="c">Cancel</span><span></span><span></span></div>
+   <div class="sbody">
+    <div class="h">Send feedback</div>
+    <div class="seg"><span>Idea</span><span>Problem</span><span class="on">Question</span></div>
+    <div class="box"><span class="ph">Ask us anything.</span></div>
+    <div class="shots"><div class="add"><b>+</b>Screenshot</div></div>
+    <div class="reply" style="margin-top:12px">Your email, so we can reply <span style="color:var(--ink3)">(optional)</span></div>
+    <div class="field">name@example.com</div>
+    <div class="fine">Sent with Percho 1.1.4 (30) · iOS 18.2 · iPhone 15</div>
+    <div class="btn off">Send</div>
+   </div>
+  </div>
+ </div></div>
+ <div class="cap">没登录的人：多一个可选的邮箱框。还没写字，Send 是灰的。不强制登录 —— 想反馈的人不该先被要求注册。</div>
+ </div>
+</div>
+</div>
+
+<!-- 3 -->
+<div class="step">
+<h2>3 · 发送之后</h2>
+<p>表单换成一个绿色对勾和一句话，点 Done 回到 You 页。发送失败（比如没网）时，写的字留在框里，按钮下面提示 “Couldn’t send. Try again.”</p>
+<div class="row">
+ <div class="col">
+ <div class="phone"><div class="scr" style="background:#f3f3f3">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+   <div class="grab"></div>
+   <div class="done">
+    <div class="tick">✓</div>
+    <div class="h">Thanks, it’s with us</div>
+    <p>We read every message. If you asked something, the answer comes to alex@example.com.</p>
+   </div>
+   <div class="sbody" style="flex:0 0 auto"><div class="btn" style="margin-top:0">Done</div></div>
+  </div>
+ </div></div>
+ </div>
+</div>
+</div>
+
+<!-- 4 -->
+<div class="step">
+<h2>4 · 可选：社区页底部 “这页有错？”</h2>
+<p>社区页、城市页最下面加一行小字 “Something wrong on this page?”。点开是同一个表单，已经选好 Problem，顶上写着是哪个社区 —— 用户只要说哪里错了（价格不对、学校不对、视频里不是这个小区），你就知道是哪一页。这是另一个入口，不做也不影响第 1–3 步。</p>
+<div class="row">
+ <div class="col">
+ <div class="phone"><div class="scr">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="body" style="padding-top:0">
+   <div class="wcard"><div class="l"><span>COST</span><span>›</span></div><div class="v">$612K asking · Top 38%</div></div>
+   <div class="wcard"><div class="l"><span>DUES</span><span>›</span></div><div class="v">$1,150 a year</div></div>
+   <div class="wcard"><div class="l"><span>REVIEWS</span><span>›</span></div><div class="v">“Quiet streets, the pool is the heart of it.”</div></div>
+   <div class="report new" style="padding:6px 0">Something wrong on this page?</div>
+  </div>
+  <div class="tabbar"><div><i></i>Feed</div><div><i></i>Search</div><div><i></i>Saved</div><div><i></i>You</div></div>
+ </div></div>
+ <div class="cap">Windward 页滑到底。</div>
+ </div>
+ <div class="col">
+ <div class="phone"><div class="scr" style="background:#f3f3f3">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+   <div class="grab"></div>
+   <div class="nav"><span class="c">Cancel</span><span></span><span></span></div>
+   <div class="sbody">
+    <div class="h">What’s wrong?</div>
+    <div class="ctx"><i></i><span><b>Windward</b> · Alpharetta</span></div>
+    <div class="box">Dues are $1,350 now, they went up in January.</div>
+    <div class="shots"><div class="add"><b>+</b>Screenshot</div></div>
+    <div class="reply">We’ll reply to <b>alex@example.com</b></div>
+    <div class="btn">Send</div>
+   </div>
+  </div>
+ </div></div>
+ <div class="cap">同一个表单，社区已经带上，不用选类型。</div>
+ </div>
+</div>
+</div>
+
+<!-- 5 -->
+<div class="step">
+<h2>5 · 你这边看到什么</h2>
+<p>每条反馈存进 Percho 自己的数据库，同时给你发一封邮件。<b>在邮件里直接点回复，就回到用户的邮箱</b>，不用另开系统。后台 /admin 加一个 Feedback 页，按时间列出所有反馈，可以标 “已处理”。</p>
+<div class="row" style="align-items:flex-start">
+ <div class="col">
+ <div class="mail">
+  <div class="m">From: Percho &lt;app@percho.co&gt; · Reply-To: alex@example.com</div>
+  <div class="s"><span class="tag p">Problem</span>&nbsp; The film for Windward stops halfway…</div>
+  The film for Windward stops halfway and goes black. Happened twice.
+  <div style="display:flex;gap:6px;margin-top:10px"><div class="thumb" style="width:54px;height:54px"></div><div class="thumb" style="width:54px;height:54px;background:linear-gradient(160deg,#333,#111)"></div></div>
+  <hr>
+  <div class="m">alex@example.com · signed in · buyer<br>Percho 1.1.4 (30) · iOS 18.2 · iPhone 15<br>Came from: You tab</div>
+ </div>
+ <div class="cap">邮件：一条反馈一封，回复直接到用户。</div>
+ </div>
+ <div class="col">
+ <div class="admin">
+  <div class="ah">Feedback <span>3 new · 41 total</span></div>
+  <div class="arow"><span class="tag p">Problem</span><div>The film for Windward stops halfway and goes black.<div class="x">alex@example.com · 2 screenshots</div></div><span class="w">2 h ago</span></div>
+  <div class="arow"><span class="tag">Idea</span><div>Drive time to the airport from each community<div class="x">alex@example.com</div></div><span class="w">5 h ago</span></div>
+  <div class="arow"><span class="tag p">Problem</span><div><b>Windward</b> — Dues are $1,350 now, they went up in January.<div class="x">no email · from the community page</div></div><span class="w">yesterday</span></div>
+  <div class="arow"><span class="tag q">Question</span><div>Do you cover Gwinnett townhomes?<div class="x">kim@example.com · <span style="color:var(--green)">✓ handled</span></div></div><span class="w">Dec 2</span></div>
+ </div>
+ <div class="cap">后台列表（示意内容，不是真实反馈）。</div>
+ </div>
+</div>
+</div>
+
+<div class="ask">
+<b>请回复：</b>
+<ol>
+<li>第 1–3 步（You 页入口 + 表单 + 发送后）—— 回 “做” 就开始。</li>
+<li>第 4 步社区页 “这页有错？” —— 要不要一起做？</li>
+<li>每条反馈都发一封邮件给你，还是只看后台列表？</li>
+</ol>
+<div style="font-size:13px;color:#666;margin-top:8px">做完后通过 OTA 推到手机，不需要新的商店版本。</div>
+</div>
+</div>
+</body>
+</html>

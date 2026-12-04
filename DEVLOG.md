@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 16:54 UTC — phase664: in-app feedback, design (demo)
+
+**Objective**: Owner: 「加一个contact us 或者feature request 或者feedback功能在ios里 给我设计」.
+**Found**: the app's only way to reach us is the You tab footer's "Contact & support", which leaves the app for `percho.co/contact` (four mailto addresses; whether they are read is unknown). No feedback table, no admin view.
+**Actions**: demo `apps/web/public/demos/feedback-v1/` (Chinese, no files beside it). 1 = a FEEDBACK card between SETTINGS and ACCOUNT with one row, "Send feedback"; 2 = a sheet: Idea / Problem / Question, a text box whose hint follows the choice, up to 3 screenshots, reply-to = the account's email or an optional field when signed out, a fine-print line with version / build / iOS / device, Send grey until there is text; 3 = a sent state with a tick and Done; failure keeps the text and says "Couldn't send. Try again."; 4 (optional) = "Something wrong on this page?" at the bottom of community / city pages, the same sheet with the place attached; 5 = owner side: one email per message from Resend with Reply-To the user, and an /admin Feedback list with a handled mark.
+**Decisions**: no sign-in required to send (a sign-up wall loses most feedback); rate-limit per install instead. In-app sheet over mailto: a mail composer needs a mail account on the phone and loses the version/device line. Screenshots use `expo-image-picker`, already in builds 25/27 (Spotlight upload), so the build ships by OTA.
+**Build sketch (not started)**: table `app_feedback` (kind, body, email, user_id nullable, install id, app version, build, os, device, context place, handled_at) with RLS insert-only for anon/auth, reads by service role; screenshots in a private bucket path; `POST /api/mobile/feedback` (zod, rate limit, Resend notify); `/admin/feedback`.
+**Next steps**: owner answers three: build 1–3; step 4 too; email per message or admin list only.
+
 ## 2026-12-04 18:30 UTC — phase663: a community card ends on the places around it (design C), step 1 of 3
 
 **Objective**: Owner picked C of `/demos/nearby-ending-v2`, asked whether the map can highlight our places while still showing Apple's own streets and places when zoomed in (yes — `showsPointsOfInterests`, react-native-maps 1.27.2, JS only), then 「开始做」. Plan agreed: (1) the app's end page, (2) a second research tier for it, (3) a story per community; then one re-cut pass.
