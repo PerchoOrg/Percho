@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:37 UTC — phase676: a photo opens its place on the map with a card; smaller pins; the film stops a second earlier
+
+**Objective**: Owner on phase673 (Avensong): 「去掉地图里的编号 圆圈太大 / 点击photo里的照片应该可以跳到map里对应的位置 并在下方显示一些基本highlight介绍 / 在这个页面之前还是能看到小区名字页面」.
+**Found**: the name card fades in over the last shot (worker crossfade 0.5 s) and the phone hears playback every 0.25 s, so stopping at the card's start showed it. No place had a description stored — the Nearby mask never asked for `editorialSummary`.
+**Actions**:
+- Web: `endCardStart(…, leadS)`; `/around` answers one second early (Avensong 0.947 → 0.925). `getEditorialSummary` (mask `editorialSummary` only); the `around` step asks once per place within 5 mi and keeps the answer (text or null) in `raw_place.editorialSummary` — Avensong 60 asked. `/around` sends `type` (`typeLabel`: a registration type like "Association or organization" gives way to the next telling one — YMCA → Gym), `rating`, `reviews`, `summary`.
+- Mobile: `PhotoPin` is the photo alone, 30 pt / 44 pt picked, no number; lists unnumbered with a thumbnail. A photo arms `around-place:<id>`; the feed's `pick` sets the card's map side and picked place; the still map opens centred on it (`focus`, keyed) with `PlaceCard` under it — photo, kind · distance, ★ rating · reviews, Google's summary, "Also here". `/around/<id>?place=` opens on the same place with the card above the list.
+- Avensong's around step re-run: 15 more places linked (each run adds; the page keeps the nearest six a kind).
+**Issues**: phase675 was taken by another session while this was in flight (renumbered).
+**Not verified**: on a device. Web tsc 0, vitest communities/feed 350; mobile tsc 0, vitest 1220.
+**Next steps**: narrow OTA (if no other publish since phase673); owner looks.
+
 ## 2026-12-04 18:35 UTC — phase675: the Account page's card opens the card editor; the row reads "Agent card"
 
 **Objective**: Owner on phase674: 「点击图片应该可以换照片和基本信息 去掉edit 就叫agentcard」.

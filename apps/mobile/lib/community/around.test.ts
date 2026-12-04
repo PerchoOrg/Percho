@@ -4,6 +4,7 @@ import {
 	aroundRegion,
 	numberedPlaces,
 	parseAround,
+	ratingLine,
 } from "./around";
 
 const place = (id: string, lat: number, lng: number) => ({
@@ -81,5 +82,17 @@ describe("alsoHereLine", () => {
 		).toBe("Regal Avalon, Rumi's Kitchen +1");
 		expect(alsoHereLine(["Eclipse di Luna"])).toBe("Eclipse di Luna");
 		expect(alsoHereLine(undefined)).toBeNull();
+	});
+});
+
+describe("ratingLine", () => {
+	it("gives the rating and the count, or nothing without a rating", () => {
+		expect(ratingLine({ rating: 4.5, reviews: 867 })).toBe(
+			"★ 4.5 · 867 reviews",
+		);
+		expect(ratingLine({ rating: 4.6, reviews: 8533 })).toBe(
+			"★ 4.6 · 8,533 reviews",
+		);
+		expect(ratingLine({})).toBeNull();
 	});
 });

@@ -12,18 +12,29 @@ interface AroundState {
 	mode: Record<string, AroundMode>;
 	/** Bumped per card on "watch again"; the card restarts its film on a change. */
 	replay: Record<string, number>;
+	/** The place picked from a photo, per card — the map centres on it (phase676). */
+	selected: Record<string, string | null>;
 	setMode: (cardId: string, mode: AroundMode) => void;
 	watchAgain: (cardId: string) => void;
+	/** A photo was tapped: the map side, on that place. */
+	pick: (cardId: string, placeId: string) => void;
 }
 
 export const useAroundStore = create<AroundState>()((set) => ({
 	mode: {},
 	replay: {},
+	selected: {},
 	setMode: (cardId, mode) =>
 		set((s) => ({ mode: { ...s.mode, [cardId]: mode } })),
 	watchAgain: (cardId) =>
 		set((s) => ({
 			mode: { ...s.mode, [cardId]: "photos" },
 			replay: { ...s.replay, [cardId]: (s.replay[cardId] ?? 0) + 1 },
+			selected: { ...s.selected, [cardId]: null },
+		})),
+	pick: (cardId, placeId) =>
+		set((s) => ({
+			mode: { ...s.mode, [cardId]: "map" },
+			selected: { ...s.selected, [cardId]: placeId },
 		})),
 }));

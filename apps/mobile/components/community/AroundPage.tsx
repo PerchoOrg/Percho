@@ -27,9 +27,11 @@ import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
 import {
 	type Around,
+	type AroundPlace,
 	alsoHereLine,
 	aroundRegion,
 	numberedPlaces,
+	ratingLine,
 } from "../../lib/community/around";
 import {
 	AROUND_MAP_TAP_TARGET,
@@ -37,6 +39,7 @@ import {
 	AROUND_PAGE_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
+	aroundPlaceTarget,
 } from "../../lib/gesture/tap-slot";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
@@ -57,16 +60,20 @@ export function AroundPage({
 	around,
 	poster,
 	mode,
+	selected,
 	arm,
 }: {
 	around: Around;
 	/** The film's poster — blurred behind the page so it still reads as the card. */
 	poster?: string;
 	mode: AroundMode;
+	/** The place picked from a photo: the map centres on it, its card shows (phase676). */
+	selected?: string | null;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
 }) {
 	const places = numberedPlaces(around);
+	const picked = places.find((p) => p.id === selected) ?? null;
 	const control = useRef(false);
 	const press = (target: string) => () => {
 		control.current = true;
@@ -130,7 +137,11 @@ export function AroundPage({
 							{rows(kind.places).map((row) => (
 								<View key={row.map((p) => p.id).join("|")} style={styles.row}>
 									{row.map((p) => (
-										<View key={p.id} style={styles.tile}>
+										<View
+											key={p.id}
+											style={styles.tile}
+											onTouchStart={press(aroundPlaceTarget(p.id))}
+										>
 											<Image
 												source={{ uri: p.photoUrl }}
 												style={styles.photo}
@@ -161,28 +172,41 @@ export function AroundPage({
 							onTouchStart={press(AROUND_OPEN_TAP_TARGET)}
 						>
 							<View style={StyleSheet.absoluteFill} pointerEvents="none">
-								<AroundMap around={around} still />
+								<AroundMap
+									around={around}
+									still
+									selected={selected}
+									focus={picked}
+								/>
 							</View>
 							<View style={styles.mapHint} pointerEvents="none">
 								<Text style={styles.mapHintText}>Tap to open the map</Text>
 							</View>
 						</View>
-						{places.map((p) => (
-							<View key={p.id} style={styles.listRow}>
-								<View style={styles.num}>
-									<Text style={styles.numText}>{p.n}</Text>
+						{picked && <PlaceCard place={picked} onDark />}
+						{places
+							.filter((p) => p.id !== picked?.id)
+							.map((p) => (
+								<View
+									key={p.id}
+									style={styles.listRow}
+									onTouchStart={press(aroundPlaceTarget(p.id))}
+								>
+									<Image
+										source={{ uri: p.photoUrl }}
+										style={styles.listThumb}
+										resizeMode="cover"
+									/>
+									<View style={styles.listText}>
+										<Text style={styles.listName} numberOfLines={1}>
+											{p.name}
+										</Text>
+										<Text style={styles.distance} numberOfLines={1}>
+											{p.kind} · {p.distance}
+										</Text>
+									</View>
 								</View>
-								<View style={styles.listText}>
-									<Text style={styles.listName} numberOfLines={1}>
-										{p.name}
-									</Text>
-									<Text style={styles.distance} numberOfLines={1}>
-										{p.kind} · {p.distance}
-										{p.alsoHere?.length ? ` · ${alsoHereLine(p.alsoHere)}` : ""}
-									</Text>
-								</View>
-							</View>
-						))}
+							))}
 					</>
 				)}
 			</ScrollView>
@@ -201,18 +225,31 @@ export function AroundMap({
 	selected,
 	onSelect,
 	mapRef,
+	focus,
 }: {
 	around: Around;
 	still?: boolean;
 	selected?: string | null;
 	onSelect?: (id: string) => void;
 	mapRef?: Ref<MapView>;
+	/** Open on this place, a few streets either side, instead of on them all. */
+	focus?: { lat: number; lng: number } | null;
 }) {
-	const region = aroundRegion(around);
-	if (!region) return null;
+	const all = aroundRegion(around);
+	if (!all) return null;
+	const region = focus
+		? {
+				latitude: focus.lat,
+				longitude: focus.lng,
+				latitudeDelta: FOCUS_DELTA,
+				longitudeDelta: FOCUS_DELTA,
+			}
+		: all;
 	const { lat, lng } = around.community;
 	return (
 		<MapView
+			// A new focus is a new starting view: `initialRegion` is read once.
+			key={focus ? `${focus.lat},${focus.lng}` : "all"}
 			ref={mapRef}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
@@ -245,8 +282,8 @@ export function AroundMap({
 }
 
 /**
- * A place on the map as its own photo in a circle, its number on the rim
- * (owner 2026-12-04: 「map里的圆点能不能变成圆的小图代表每一个poi」).
+ * A place on the map as its own photo in a small circle (owner 2026-12-04:
+ * 「map里的圆点能不能变成圆的小图代表每一个poi」, then 「去掉地图里的编号 圆圈太大」).
  *
  * A custom marker is snapshotted, and a remote photo is not there yet when
  * it is: the marker tracks its view until the photo has loaded, then stops —
@@ -257,7 +294,7 @@ function PhotoPin({
 	selected,
 	onPress,
 }: {
-	place: { lat: number; lng: number; n: number; photoUrl: string };
+	place: { lat: number; lng: number; photoUrl: string };
 	selected: boolean;
 	onPress?: () => void;
 }) {
@@ -270,25 +307,97 @@ function PhotoPin({
 			zIndex={selected ? 2 : 1}
 			tracksViewChanges={!loaded || selected}
 		>
-			{/* The number sits on the rim, so the marker's own box leaves room for
-			    it: a marker is drawn from a snapshot of this view's bounds. */}
-			<View style={styles.photoPinBox}>
-				<View style={[styles.photoPin, selected && styles.photoPinOn]}>
-					<Image
-						source={{ uri: place.photoUrl }}
-						style={styles.photoPinImage}
-						onLoadEnd={() => setLoaded(true)}
-					/>
-				</View>
-				<View style={styles.photoPinNum}>
-					<Text style={styles.photoPinNumText}>{place.n}</Text>
-				</View>
+			<View style={[styles.photoPin, selected && styles.photoPinOn]}>
+				<Image
+					source={{ uri: place.photoUrl }}
+					style={styles.photoPinImage}
+					onLoadEnd={() => setLoaded(true)}
+				/>
 			</View>
 		</Marker>
 	);
 }
 
+/**
+ * What a picked place is, under the map (owner 2026-12-04: 「下方显示一些基本
+ * highlight介绍」): its photo, its kind and distance, Google's rating, Google's
+ * own one-line description when there is one, and what a centre holds.
+ */
+export function PlaceCard({
+	place,
+	onDark = false,
+}: {
+	place: AroundPlace & { kind?: string };
+	onDark?: boolean;
+}) {
+	const ink = onDark ? styles.cardInkDark : styles.cardInkLight;
+	const dim = onDark ? styles.cardDimDark : styles.cardDimLight;
+	const rating = ratingLine(place);
+	return (
+		<View style={[styles.card, onDark ? styles.cardDark : styles.cardLight]}>
+			<Image
+				source={{ uri: place.photoUrl }}
+				style={styles.cardPhoto}
+				resizeMode="cover"
+			/>
+			<View style={styles.cardText}>
+				<Text style={[styles.cardName, ink]} numberOfLines={2}>
+					{place.name}
+				</Text>
+				<Text style={[styles.cardMeta, dim]} numberOfLines={1}>
+					{[place.type ?? place.kind, place.distance]
+						.filter(Boolean)
+						.join(" · ")}
+				</Text>
+				{!!rating && <Text style={[styles.cardMeta, dim]}>{rating}</Text>}
+				{!!place.summary && (
+					<Text style={[styles.cardSummary, ink]} numberOfLines={3}>
+						{place.summary}
+					</Text>
+				)}
+				{!!place.alsoHere?.length && (
+					<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
+						Also here: {place.alsoHere.join(", ")}
+					</Text>
+				)}
+			</View>
+		</View>
+	);
+}
+
+/** How close a focused map opens: a few streets either side. */
+const FOCUS_DELTA = 0.02;
+
 const styles = StyleSheet.create({
+	listThumb: {
+		width: 44,
+		height: 33,
+		borderRadius: 6,
+		backgroundColor: redline.glassTile,
+	},
+	card: {
+		flexDirection: "row",
+		gap: 12,
+		padding: 10,
+		borderRadius: 14,
+		marginBottom: 12,
+	},
+	cardDark: { backgroundColor: redline.glassTile },
+	cardLight: { backgroundColor: colors.surface2 },
+	cardPhoto: { width: 84, height: 84, borderRadius: 10 },
+	cardText: { flex: 1, gap: 2 },
+	cardName: { fontFamily: fonts.ui, fontSize: 16, fontWeight: "700" },
+	cardMeta: { fontFamily: fonts.ui, fontSize: 13 },
+	cardSummary: {
+		fontFamily: fonts.ui,
+		fontSize: 14,
+		lineHeight: 19,
+		marginTop: 2,
+	},
+	cardInkDark: { color: colors.onCard },
+	cardDimDark: { color: colors.onCardDim },
+	cardInkLight: { color: colors.ink },
+	cardDimLight: { color: colors.ink2 },
 	page: {
 		position: "absolute",
 		top: 0,
@@ -398,20 +507,6 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.onCard,
 	},
-	num: {
-		width: 24,
-		height: 24,
-		borderRadius: 12,
-		backgroundColor: colors.onCard,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	numText: {
-		fontFamily: fonts.ui,
-		fontSize: 12,
-		fontWeight: "700",
-		color: colors.accent,
-	},
 	home: {
 		width: 14,
 		height: 14,
@@ -420,19 +515,19 @@ const styles = StyleSheet.create({
 		borderColor: colors.bg,
 		transform: [{ rotate: "45deg" }],
 	},
-	photoPinBox: { padding: 7, alignItems: "center", justifyContent: "center" },
 	photoPin: {
-		width: 40,
-		height: 40,
-		borderRadius: 20,
-		borderWidth: 2.5,
+		width: 30,
+		height: 30,
+		borderRadius: 15,
+		borderWidth: 2,
 		borderColor: colors.bg,
 		backgroundColor: colors.surface2,
+		overflow: "hidden",
 	},
 	photoPinOn: {
-		width: 56,
-		height: 56,
-		borderRadius: 28,
+		width: 44,
+		height: 44,
+		borderRadius: 22,
 		borderColor: colors.accent,
 		borderWidth: 3,
 	},
@@ -441,25 +536,5 @@ const styles = StyleSheet.create({
 		height: "100%",
 		borderRadius: 999,
 		overflow: "hidden",
-	},
-	photoPinNum: {
-		position: "absolute",
-		right: 0,
-		top: 0,
-		minWidth: 18,
-		height: 18,
-		borderRadius: 9,
-		paddingHorizontal: 4,
-		backgroundColor: colors.accent,
-		borderWidth: 1.5,
-		borderColor: colors.bg,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	photoPinNumText: {
-		fontFamily: fonts.ui,
-		fontSize: 10,
-		fontWeight: "700",
-		color: colors.bg,
 	},
 });

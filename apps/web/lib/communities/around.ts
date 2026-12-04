@@ -30,6 +30,9 @@ import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
  */
 export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong']);
 
+/** How long before the end card the phone stops the film. */
+const END_CARD_LEAD_S = 1;
+
 /** Farther than this is not "around" a community. */
 export const AROUND_MAX_M = 8047;
 /**
@@ -185,6 +188,13 @@ export interface AroundPlaceDTO {
   photoUrl: string;
   /** Places inside this one — the shops and restaurants of a centre (phase673). */
   alsoHere?: string[];
+  /** What it is, in words: "Supermarket", "Golf course" (phase676). */
+  type?: string;
+  /** Google's rating and how many gave one. */
+  rating?: number;
+  reviews?: number;
+  /** Google's own one-line description, when it has one. */
+  summary?: string;
 }
 
 export interface AroundKindDTO {
@@ -215,6 +225,37 @@ export interface AroundCandidate {
   photoPath: string;
   /** A centre other places sit inside (Google's `shopping_mall`): Avalon, Halcyon. */
   complex?: boolean;
+  type?: string | null;
+  types?: readonly string[];
+  rating?: number | null;
+  reviews?: number | null;
+  summary?: string | null;
+}
+
+/** Types that say what a place is registered as, not what it is. */
+const GENERIC_TYPES = new Set([
+  'association_or_organization',
+  'non_profit_organization',
+  'point_of_interest',
+  'establishment',
+  'store',
+  'service',
+  'health',
+]);
+
+/**
+ * What a place is, in words: "asian_grocery_store" → "Asian grocery store".
+ * A registration type ("Association or organization") gives way to the first
+ * telling one Google also lists — the YMCA is a gym. PURE.
+ */
+export function typeLabel(
+  type: string | null | undefined,
+  types: readonly string[] = [],
+): string | undefined {
+  const pick = [type, ...types].find((t): t is string => !!t && !GENERIC_TYPES.has(t));
+  if (!pick) return undefined;
+  const words = pick.replace(/_/g, ' ').trim();
+  return words ? words[0]?.toUpperCase() + words.slice(1) : undefined;
 }
 
 /** A place this close to a centre is inside it. */
@@ -267,6 +308,10 @@ export function groupAround(
           lng: c.lng,
           photoUrl: photoUrl(c.photoPath),
           ...(also?.length ? { alsoHere: also } : {}),
+          ...(typeLabel(c.type, c.types) ? { type: typeLabel(c.type, c.types) } : {}),
+          ...(c.rating ? { rating: c.rating } : {}),
+          ...(c.reviews ? { reviews: c.reviews } : {}),
+          ...(c.summary ? { summary: c.summary } : {}),
         };
       });
     return places.length ? [{ key: kind.key, label: kind.label, places }] : [];
@@ -335,7 +380,10 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
   const inFilm = new Set<string>();
   const clips = film.data?.ordered_clips;
-  const endCardAt = endCardStart(clips);
+  // A second early: the card fades in over the last shot, and the phone
+  // hears where the film is only every quarter second (owner 2026-12-04:
+  // 「在这个页面之前还是能看到小区名字页面」).
+  const endCardAt = endCardStart(clips, undefined, END_CARD_LEAD_S);
   if (Array.isArray(clips)) {
     for (const c of clips) {
       const id = (c as { poi_id?: unknown } | null)?.poi_id;
@@ -349,13 +397,27 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
 
   const pois = new Map<
     string,
-    { name: string; type: string | null; types: string[]; lat: number; lng: number }
+    {
+      name: string;
+      type: string | null;
+      types: string[];
+      rating: number | null;
+      reviews: number | null;
+      summary: string | null;
+      lat: number;
+      lng: number;
+    }
   >();
   const best = new Map<string, PhotoRow>();
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
     const [p, ph] = await Promise.all([
-      sb.from('pois').select('id, display_name, location, primary_type, types').in('id', chunk),
+      sb
+        .from('pois')
+        .select(
+          'id, display_name, location, primary_type, types, rating, user_ratings_total, summary:raw_place->editorialSummary->>text',
+        )
+        .in('id', chunk),
       sb
         .from('poi_photos')
         .select(
@@ -374,6 +436,9 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
           name: row.display_name,
           type: row.primary_type,
           types: row.types ?? [],
+          rating: row.rating,
+          reviews: row.user_ratings_total,
+          summary: typeof row.summary === 'string' ? row.summary : null,
           ...at,
         });
     }
@@ -397,6 +462,11 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
         name: poi.name,
         kind,
         complex: poi.types.includes('shopping_mall') || poi.type === 'shopping_mall',
+        type: poi.type,
+        types: poi.types,
+        rating: poi.rating,
+        reviews: poi.reviews,
+        summary: poi.summary,
         distanceM: r.distance_m,
         lat: poi.lat,
         lng: poi.lng,

@@ -135,6 +135,7 @@ import {
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
+	aroundPlaceId,
 	placeTapIndex,
 } from "../../lib/gesture/tap-slot";
 import { haptics } from "../../lib/haptics";
@@ -1388,8 +1389,20 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			}
 			if (target === AROUND_OPEN_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
-				if (top?.kind === "community")
-					router.push({ pathname: "/around/[slug]", params: { slug: top.id } });
+				if (top?.kind === "community") {
+					const place = useAroundStore.getState().selected[top.id];
+					router.push({
+						pathname: "/around/[slug]",
+						params: { slug: top.id, ...(place ? { place } : {}) },
+					});
+				}
+				return;
+			}
+			// A photo on that page: the map side, on that place (phase676).
+			const aroundPlace = aroundPlaceId(target);
+			if (aroundPlace !== null) {
+				const top = deckRef.current[activeIndex];
+				if (top) useAroundStore.getState().pick(top.id, aroundPlace);
 				return;
 			}
 			if (target === AROUND_REPLAY_TAP_TARGET) {

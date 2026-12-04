@@ -13,6 +13,21 @@ export interface AroundPlace {
 	photoUrl: string;
 	/** The places inside this one — a centre's shops and restaurants (phase673). */
 	alsoHere?: string[];
+	/** What it is, in words — "Supermarket" (phase676). */
+	type?: string;
+	rating?: number;
+	reviews?: number;
+	/** Google's own one-line description, when it has one. */
+	summary?: string;
+}
+
+/** "★ 4.5 · 867 reviews" — the rating line under a picked place. */
+export function ratingLine(
+	p: Pick<AroundPlace, "rating" | "reviews">,
+): string | null {
+	if (!p.rating) return null;
+	const n = p.reviews ? ` · ${p.reviews.toLocaleString("en-US")} reviews` : "";
+	return `★ ${p.rating.toFixed(1)}${n}`;
 }
 
 /** "Regal Avalon, Rumi's Kitchen +1" — what a centre holds, in one short line. */
@@ -83,6 +98,10 @@ export function parseAround(raw: unknown): Around | null {
 							...(Array.isArray(x.alsoHere) && x.alsoHere.every(str)
 								? { alsoHere: x.alsoHere as string[] }
 								: {}),
+							...(str(x.type) ? { type: x.type } : {}),
+							...(num(x.rating) ? { rating: x.rating } : {}),
+							...(num(x.reviews) ? { reviews: x.reviews } : {}),
+							...(str(x.summary) ? { summary: x.summary } : {}),
 						},
 					]
 				: [];

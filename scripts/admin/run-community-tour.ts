@@ -485,7 +485,7 @@ function summarise(step: Step, result: unknown): string {
     case 'around':
       return r.skipped
         ? `skipped — ${r.skipped}`
-        : `${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged`;
+        : `${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged, ${r.summaries} summary/ies asked`;
     case 'plan': {
       // A city plan's warnings name the lines that will not fit their clips.
       const warnings = ((r.plan as { warnings?: unknown[] } | undefined)?.warnings ?? []).map(

@@ -153,12 +153,17 @@ function parseClips(orderedClips: unknown): { clips: ParsedClip[]; endCard: numb
  * card's start (the phone's page after the film) cannot read it off the
  * segments.
  */
-export function endCardStart(orderedClips: unknown, xfade = TOUR_XFADE_S): number | null {
+export function endCardStart(
+  orderedClips: unknown,
+  xfade = TOUR_XFADE_S,
+  /** Seconds before the card to answer with — it fades in over the last shot. */
+  leadS = 0,
+): number | null {
   const { clips, endCard } = parseClips(orderedClips);
   if (clips.length === 0 || endCard <= 0) return null;
   const cut = clips.reduce((a, c) => a + c.seconds, 0) - xfade * (clips.length - 1);
-  if (cut <= 0) return null;
-  return cut / (cut + endCard);
+  if (cut <= leadS) return null;
+  return (cut - leadS) / (cut + endCard);
 }
 
 /**
