@@ -2944,7 +2944,6 @@ def process_assembly(row: dict[str, Any]) -> None:
         # It used to be built AFTER the label chain and had to be, because the
         # last label's span ran to `total` and would have been worn across the
         # card. With the labels gone it simply follows the xfade chain.
-        card_inputs: list[str] = []
         lap("download")
         community_name = (row.get("place") or {}).get("name") or ""
         hero = workdir / "hero.png"
@@ -2963,27 +2962,21 @@ def process_assembly(row: dict[str, Any]) -> None:
             else bool(community_name)
             and _render_end_card(community_name, hero, scale_to[0], scale_to[1], card_png)
         )
+        # The card is no longer cut into the picture here (phase678). The film
+        # is made WITHOUT it — the BODY, whose music and narration end inside
+        # it — and the card is joined on afterwards (`append_end_card`). The
+        # phone plays the body and draws its own last page (owner 2026-12-04:
+        # 「你把最后一页的声音cut掉了 … 应该把最后这个页面抽出来单独拼接」);
+        # the web and shared files keep the card, as before.
         if card_made:
-            card_idx = len(clip_paths)
-            card_inputs = ["-loop", "1", "-t", f"{END_CARD_S:.2f}", "-i", str(card_png)]
-            filters.append(
-                f"[{card_idx}:v]fps=30,scale={scale_to[0]}:{scale_to[1]},setsar=1,"
-                f"format=yuv420p,format=rgba[card]"
-            )
-            filters.append(
-                f"{prev}[card]xfade=transition=fade:duration={END_CARD_FADE}:"
-                f"offset={total - END_CARD_FADE:.3f}[withcard]"
-            )
-            prev = "[withcard]"
             end_card_s = END_CARD_S - END_CARD_FADE
-            total = total + end_card_s
             print(f"[assembly {assembly_id}] end card for {community_name}", flush=True)
+        body_s = total
 
         vf = ";".join(filters) + f";{prev}format=yuv420p"
         cmd = [
             "ffmpeg", "-y",
             *inputs,
-            *card_inputs,
             "-filter_complex", vf,
             "-c:v", "libx264", "-preset", "medium", "-crf", "20",
             "-movflags", "+faststart",
@@ -3012,14 +3005,20 @@ def process_assembly(row: dict[str, Any]) -> None:
         # when it was approved after this worker's last sync.
         # A picture-only re-cut (phase613): the previous cut's sound, copied.
         # When that cannot be had the film is voiced and mixed as below.
+        # The previous cut's sound fits the WHOLE film (body and card), so it is
+        # matched against the body with the card joined on, silent.
         kept = None
         if row.get("audio_from"):
+            whole_pic = (
+                append_end_card(out_path, card_png, body_s, workdir / "whole-picture.mp4")
+                if card_made
+                else out_path
+            )
             kept = kept_sound.keep_sound(
-                row["audio_from"], out_path, workdir,
+                row["audio_from"], whole_pic, workdir,
                 lambda u, dest: footage.download_stream_mp4(CF_ACCOUNT, CF_TOKEN, u, dest),
             )
             if kept:
-                out_path = kept
                 print(f"[assembly {assembly_id}] sound kept from {row['audio_from']}: "
                       "no voice model, no new mix", flush=True)
         planned_bgm = (row.get("bgm") or {}).get("path")
@@ -3060,7 +3059,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                     workdir / "portrait.mp4",
                     os.environ["OPENROUTER_API_KEY"],
                 )
-                until = total - end_card_s - (END_CARD_FADE if end_card_s else 0.0)
+                until = total
                 out_path = portrait.overlay_portrait(
                     out_path, clip, scale_to[0], scale_to[1], until, workdir / "with-portrait.mp4"
                 )
@@ -3080,6 +3079,22 @@ def process_assembly(row: dict[str, Any]) -> None:
             )
             out_path = mux_audio(out_path, bgm, placed, total, workdir)
 
+        # The two files: the body (the phone's) and the whole film (the web's,
+        # a shared file's) — the same file when there is no card.
+        if kept:
+            whole_path = kept
+            body_path = trim_with_fade(kept, body_s, workdir / "body.mp4") if card_made else kept
+        else:
+            body_path = out_path
+            whole_path = (
+                append_end_card(out_path, card_png, body_s, workdir / "whole.mp4")
+                if card_made
+                else out_path
+            )
+        if card_made:
+            total = body_s + end_card_s
+        out_path = whole_path
+
         # Upload to CF Stream.
         cf_meta = {
             "name": f"{row.get('_kind', 'community')}-tour-{row.get('_owner_id')}",
@@ -3088,8 +3103,13 @@ def process_assembly(row: dict[str, Any]) -> None:
         }
         lap("mux")
         cf_uid = cf_upload(out_path, meta=cf_meta)
+        body_uid = (
+            cf_upload(body_path, meta={**cf_meta, "name": f"{cf_meta['name']}-body"})
+            if body_path != out_path
+            else cf_uid
+        )
         lap("upload")
-        print(f"[assembly {assembly_id}] uploaded to CF: {cf_uid}", flush=True)
+        print(f"[assembly {assembly_id}] uploaded to CF: {cf_uid} (body {body_uid})", flush=True)
 
         sb_patch(
             row.get("_table", "tour_assemblies"),
@@ -3097,6 +3117,7 @@ def process_assembly(row: dict[str, Any]) -> None:
             {
                 "status": "ready",
                 "cf_stream_uid": cf_uid,
+                "body_stream_uid": body_uid,
                 "video_url": streamIframeUrl(cf_uid),
                 "error": None,
                 "updated_at": _now_iso(),
@@ -3136,6 +3157,58 @@ def process_assembly(row: dict[str, Any]) -> None:
             traceback.print_exc()
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+
+def append_end_card(body: Path, card_png: Path, body_s: float, dest: Path) -> Path:
+    """`body` with the end card joined on (phase678).
+
+    The card fades in over the body's last `END_CARD_FADE` seconds, as it did
+    when it was cut into the picture. The body's sound, if it has any, runs on
+    and then silence holds under the card: the music and narration were mixed
+    to end inside the body.
+    """
+    w, h = TOUR_CANVAS_W, TOUR_CANVAS_H
+    whole = body_s + END_CARD_S - END_CARD_FADE
+    has_audio = bool(subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+         "-of", "csv=p=0", str(body)],
+        capture_output=True, text=True, timeout=30,
+    ).stdout.strip())
+    vf = (
+        f"[0:v]fps=30,format=yuv420p[b];"
+        f"[1:v]fps=30,scale={w}:{h},setsar=1,format=yuv420p[card];"
+        f"[b][card]xfade=transition=fade:duration={END_CARD_FADE}:"
+        f"offset={body_s - END_CARD_FADE:.3f},format=yuv420p[v]"
+    )
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(body),
+           "-loop", "1", "-t", f"{END_CARD_S:.2f}", "-i", str(card_png)]
+    if has_audio:
+        vf += f";[0:a]apad=whole_dur={whole:.3f}[a]"
+        cmd += ["-filter_complex", vf, "-map", "[v]", "-map", "[a]", "-c:a", "aac", "-b:a", "192k"]
+    else:
+        cmd += ["-filter_complex", vf, "-map", "[v]"]
+    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "20",
+            "-t", f"{whole:.3f}", "-movflags", "+faststart", str(dest)]
+    subprocess.run(cmd, check=True, timeout=600)
+    return dest
+
+
+def trim_with_fade(whole: Path, body_s: float, dest: Path) -> Path:
+    """The first `body_s` seconds of `whole`, its sound faded out at the end.
+
+    For a picture-only re-cut that kept the previous whole film's sound
+    (phase613): that sound was mixed to run under the card, so the body's copy
+    is faded over its last half second rather than cut mid-note.
+    """
+    fade_st = max(0.0, body_s - 0.5)
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(whole), "-t", f"{body_s:.3f}",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+         "-af", f"afade=t=out:st={fade_st:.3f}:d=0.5", "-c:a", "aac", "-b:a", "192k",
+         "-movflags", "+faststart", str(dest)],
+        check=True, timeout=600,
+    )
+    return dest
 
 
 def streamIframeUrl(uid: str) -> str:

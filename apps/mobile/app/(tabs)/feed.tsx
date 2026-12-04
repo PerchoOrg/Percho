@@ -1389,20 +1389,20 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			}
 			if (target === AROUND_OPEN_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
-				if (top?.kind === "community") {
-					const place = useAroundStore.getState().selected[top.id];
-					router.push({
-						pathname: "/around/[slug]",
-						params: { slug: top.id, ...(place ? { place } : {}) },
-					});
-				}
+				if (top?.kind === "community")
+					router.push({ pathname: "/around/[slug]", params: { slug: top.id } });
 				return;
 			}
-			// A photo on that page: the map side, on that place (phase676).
+			// A place on that page: the full map, on that place, with its card
+			// (owner 2026-12-04: 「点击地点跳转到地图不是列表」).
 			const aroundPlace = aroundPlaceId(target);
 			if (aroundPlace !== null) {
 				const top = deckRef.current[activeIndex];
-				if (top) useAroundStore.getState().pick(top.id, aroundPlace);
+				if (top?.kind === "community")
+					router.push({
+						pathname: "/around/[slug]",
+						params: { slug: top.id, place: aroundPlace },
+					});
 				return;
 			}
 			if (target === AROUND_REPLAY_TAP_TARGET) {

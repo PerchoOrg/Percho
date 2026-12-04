@@ -147,6 +147,23 @@ function parseClips(orderedClips: unknown): { clips: ParsedClip[]; endCard: numb
 }
 
 /**
+ * Where the phone stops the BODY cut (phase678), as a fraction of it: `leadS`
+ * before its end, where its music has faded. Null for a clip list it cannot
+ * read.
+ */
+export function bodyStopAt(
+  orderedClips: unknown,
+  leadS: number,
+  xfade = TOUR_XFADE_S,
+): number | null {
+  const { clips } = parseClips(orderedClips);
+  if (clips.length === 0) return null;
+  const cut = clips.reduce((a, c) => a + c.seconds, 0) - xfade * (clips.length - 1);
+  if (cut <= leadS) return null;
+  return (cut - leadS) / cut;
+}
+
+/**
  * Where the end card begins, as a fraction of the finished film, or null when
  * the clip list cannot be read (phase668). The last place's segment runs to 1
  * — the bar has no dash of its own for the card — so a caller that needs the
@@ -172,8 +189,18 @@ export function endCardStart(
  * Returns `[]` for anything it cannot read — the card falls back to a plain
  * continuous bar, which is always correct because it needs no structure.
  */
-export function tourSegments(orderedClips: unknown, xfade = TOUR_XFADE_S): TourSegment[] {
-  const { clips, endCard } = parseClips(orderedClips);
+export function tourSegments(
+  orderedClips: unknown,
+  xfade = TOUR_XFADE_S,
+  /**
+   * The film without its end card (phase678's body cut): the bar runs to the
+   * last shot's end, not the card's.
+   */
+  body = false,
+): TourSegment[] {
+  const parsed = parseClips(orderedClips);
+  const clips = parsed.clips;
+  const endCard = body ? 0 : parsed.endCard;
   if (clips.length === 0) return [];
 
   const cut = clips.reduce((a, c) => a + c.seconds, 0) - xfade * (clips.length - 1);

@@ -34,6 +34,7 @@
 
 import { spotlightCredits } from '@/lib/agent-films/server';
 import { fetchCityFilms } from '@/lib/cities/detail';
+import { AROUND_COMMUNITIES } from '@/lib/communities/around';
 import type { BrowseCard } from '@/lib/feed/browse-card';
 import {
   fetchBrowseCards,
@@ -535,11 +536,16 @@ export async function GET(request: Request) {
     }),
   );
   const communitiesWithVideo = communityRowsWithGeo.map((c) => {
-    const uid = verticalVideos.byCommunity.get(c.id);
+    // A card that draws its own last page plays the film without its end card
+    // (phase678), so the film's sound ends where the film does.
+    const body = AROUND_COMMUNITIES.has(c.slug)
+      ? verticalVideos.bodyByCommunity.get(c.id)
+      : undefined;
+    const uid = body?.uid ?? verticalVideos.byCommunity.get(c.id);
     if (uid) {
       // The dashed progress bar's structure — `segmentsByCommunity` is
       // populated from the same row that produced this uid.
-      const segments = verticalVideos.segmentsByCommunity.get(c.id);
+      const segments = body?.segments ?? verticalVideos.segmentsByCommunity.get(c.id);
       const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
       const spotlightBy = filmId ? credits.get(filmId) : undefined;
       return {

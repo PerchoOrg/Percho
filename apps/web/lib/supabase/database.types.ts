@@ -793,6 +793,7 @@ export type Database = {
         Row: {
           audio_from: string | null
           bgm: Json | null
+          body_stream_uid: string | null
           cf_stream_uid: string | null
           city_id: string
           created_at: string
@@ -809,6 +810,7 @@ export type Database = {
         Insert: {
           audio_from?: string | null
           bgm?: Json | null
+          body_stream_uid?: string | null
           cf_stream_uid?: string | null
           city_id: string
           created_at?: string
@@ -825,6 +827,7 @@ export type Database = {
         Update: {
           audio_from?: string | null
           bgm?: Json | null
+          body_stream_uid?: string | null
           cf_stream_uid?: string | null
           city_id?: string
           created_at?: string
@@ -4057,6 +4060,7 @@ export type Database = {
         Row: {
           audio_from: string | null
           bgm: Json | null
+          body_stream_uid: string | null
           cf_stream_uid: string | null
           community_id: string
           created_at: string
@@ -4076,6 +4080,7 @@ export type Database = {
         Insert: {
           audio_from?: string | null
           bgm?: Json | null
+          body_stream_uid?: string | null
           cf_stream_uid?: string | null
           community_id: string
           created_at?: string
@@ -4095,6 +4100,7 @@ export type Database = {
         Update: {
           audio_from?: string | null
           bgm?: Json | null
+          body_stream_uid?: string | null
           cf_stream_uid?: string | null
           community_id?: string
           created_at?: string
