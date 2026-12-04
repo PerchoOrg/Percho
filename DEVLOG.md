@@ -32,7 +32,7 @@ rotation, not on the way in.
 - `scripts/admin/tag-ota.sh <group>`: commits the publish checkout's tree via a temporary index (HEAD parent, no branch moves) and pushes `ota/<group>`. Tested against a scratch bare repo. Recipe added to `docs/ios-release.md` ("OTA updates — tag what was published").
 - Dashboard: section "Store app vs main" after the Mac mini row — a card per store build: same / behind N changes (files), phase lines, an "approximate" note when untagged, checked-ago (red after an hour).
 **Found** (`--dry`, before merge): builds 25 and 27 both read 19 files / 5 commits behind (663, 665.1, 668, 669, 670) from base `b0bf23cf` — approximate: 663/668/669 went out in today's narrow OTAs. Exact once the next OTA is tagged.
-**Verified**: typecheck, lib tests, `next build`. 
+**Verified**: typecheck, lib tests, `next build`. Production (main `8cd3a743`): `echo | pnpm db:push` → "Applying migration 20261204190000_app_release_status.sql"; `pnpm ota:status --once` from the reference worktree wrote both rows; plist installed (`launchctl bootstrap`, running, pid 19109, log `~/Library/Logs/percho-ota-status.log`); /admin/dashboard screenshotted signed in as the owner — two cards (builds 27 and 25), "Behind main: 5 changes (19 files)", the approximate note, "Checked 1m ago · main 8cd3a743".
 **Next steps**: every OTA publisher runs `tag-ota.sh` right after `eas update` (in memory `ota-updates-are-releases`).
 
 ## 2026-12-04 17:56 UTC — phase670: You tab with two headings; account behind the corner initial
