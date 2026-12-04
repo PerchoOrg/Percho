@@ -56,7 +56,8 @@ rotation, not on the way in.
 **Decisions**: email from the database, not from Vercel — Vercel has no Resend key and the host watcher's Vault entries already reach him. No PATCH after upload: a path whose file never arrived simply does not show (signed URL errors are dropped).
 **Issues**: DEVLOG order — phase663's header said 18:30 UTC but it was committed 16:51 UTC; corrected to 16:50 so newer entries can sit above it. `lib/docs/devlog-order.test.ts` still fails on phase656.1 (22:25) below phase656 (22:08), 2026-12-03 — not touched. Repo-wide `pnpm lint` has pre-existing errors; the files changed here are clean.
 **Verified**: typecheck (3 packages), vitest (mobile 1214, web all but the devlog-order case above), `next build` lists `/admin/feedback`, `/api/mobile/feedback`, `/api/admin/feedback`. Not on a device.
-**Next steps**: db push; a test message through production; the You tab entry after his answer; OTA only on his word.
+**Production** (main `cf53abf8`): `echo | pnpm db:push` → "Applying migration 20261204170000_app_feedback.sql". `POST /api/mobile/feedback` with a bad body → 400; one test message (install `…0665`, kind problem, one PNG PUT → 200) → row `7dc16436`, `emailed_at` 17:15:00 UTC, and the email "[Percho feedback] Problem: Test from Claude (phase665)…" from notifications@percho.co is in his Gmail. The test row is still unhandled on /admin/feedback (page not opened in a browser).
+**Next steps**: the You tab entry after his answer on `/demos/you-tab-v3`; OTA only on his word.
 
 ## 2026-12-04 17:05 UTC — phase665: You tab with two section heads (demo); feedback build starts
 
