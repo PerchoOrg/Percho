@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 17:56 UTC — phase670: You tab with two headings; account behind the corner initial
+
+**Objective**: Owner on `/demos/you-tab-v3`: 「可以」, and "I'm an agent" 「放进account里」.
+**Actions**: `app/(tabs)/you.tsx` — the title row carries the account's initial (round, `lib/you/initial.ts`, 2 tests) opening `/account`, or "Sign in" → `/auth` when signed out; SETTINGS and ACCOUNT headings gone; one unheaded card under the preferences: Sound autoplay, Send feedback › (`/feedback`, phase665.1); footer is Privacy · Terms · Credits and the version ("Contact & support" and "Delete account" removed). New `app/account.tsx`: initial + email ("Signed in with email" / "with Apple"), card with Change password (email accounts), I'm an agent › (signed-in non-agents, same condition as before), Sign out; Delete account in red under it, same confirm as before; the page goes back when the session ends. `docs/ios-release.md` 5.1.1(v) path updated (You tab → initial → Delete account) — the App Review notes must say the same at the next submission.
+**Decisions**: an agent's tab keeps its card and MY SPOTLIGHTS on top; their bottom card is the same two rows. The persona, RECENT and YOUR PREFERENCES untouched.
+**Verified**: typecheck, mobile vitest 1217. Not seen on a device.
+**Next steps**: he looks on the phone via Metro; OTA only on his word; review notes for the next store build name the new deletion path.
+
 ## 2026-12-04 17:53 UTC — phase669: the closing page reads as the card, scrolls, and its controls work (forty-fifth production OTA)
 
 **Objective**: Owner, screenshot from his phone (store 1.1.3, phase668's OTA): 「最后一页名字还在 要删除 这一页已经不像是卡片了 不能点击map 因为不能滑动内容不够多」.
