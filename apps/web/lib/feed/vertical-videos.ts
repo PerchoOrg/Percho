@@ -68,6 +68,8 @@ type ListingVideoRow = {
 export type AssemblyRow = {
   community_id: string | null;
   cf_stream_uid: string | null;
+  /** The same film without its end card (phase678); null on older cuts. */
+  body_stream_uid?: string | null;
   created_at: string;
   id?: string;
   ordered_clips: unknown;
@@ -82,6 +84,12 @@ export interface HeroVideoIndex {
   byListing: Map<string, string>;
   /** community id → stream uid of that neighbourhood's video. */
   byCommunity: Map<string, string>;
+  /**
+   * community id → the same film without its end card, and its bar
+   * (phase678) — for a card that draws its own last page. Only where the cut
+   * has one.
+   */
+  bodyByCommunity: Map<string, { uid: string; segments: TourSegment[] }>;
   /**
    * community id → one entry per PLACE in that neighbourhood's film, for the
    * card's dashed progress bar.
@@ -151,7 +159,9 @@ export async function fetchVerticalVideos(
     // ready one is the only video a community plays.
     supabase
       .from('tour_assemblies')
-      .select('id, community_id, cf_stream_uid, created_at, ordered_clips, agent_film_id, portrait')
+      .select(
+        'id, community_id, cf_stream_uid, body_stream_uid, created_at, ordered_clips, agent_film_id, portrait',
+      )
       .eq('status', 'ready')
       .order('created_at', { ascending: false }),
     // Every Spotlight's switch and the cut it points at: one switched off plays
@@ -164,6 +174,7 @@ export async function fetchVerticalVideos(
 
   const byListing = new Map<string, string>();
   const byCommunity = new Map<string, string>();
+  const bodyByCommunity = new Map<string, { uid: string; segments: TourSegment[] }>();
   const segmentsByCommunity = new Map<string, TourSegment[]>();
 
   // A video is an enhancement, not the card. A failed read must not take the
@@ -197,6 +208,12 @@ export async function fetchVerticalVideos(
     const won = pickCommunityAssemblies(playable);
     for (const [communityId, row] of won) {
       byCommunity.set(communityId, row.uid);
+      if (row.bodyUid && row.bodyUid !== row.uid) {
+        bodyByCommunity.set(communityId, {
+          uid: row.bodyUid,
+          segments: tourSegments(row.orderedClips, undefined, true),
+        });
+      }
       // Read from the SAME row that won. Taking the structure from one
       // assembly and the uid from another would dash a film against a
       // different film's shot list.
@@ -238,6 +255,7 @@ export async function fetchVerticalVideos(
   return {
     byListing,
     byCommunity,
+    bodyByCommunity,
     segmentsByCommunity,
     agentFilmByCommunity,
     portraitCommunities,
@@ -249,15 +267,25 @@ export async function fetchVerticalVideos(
  * The assembly each community plays: its newest ready cut of Percho's own,
  * else its newest agent's Spotlight (phase442). `rows` arrive newest-first.
  */
-export function pickCommunityAssemblies(
-  rows: readonly AssemblyRow[],
-): Map<
+export function pickCommunityAssemblies(rows: readonly AssemblyRow[]): Map<
   string,
-  { uid: string; orderedClips: unknown; agentFilmId: string | null; portrait: boolean }
+  {
+    uid: string;
+    bodyUid: string | null;
+    orderedClips: unknown;
+    agentFilmId: string | null;
+    portrait: boolean;
+  }
 > {
   const won = new Map<
     string,
-    { uid: string; orderedClips: unknown; agentFilmId: string | null; portrait: boolean }
+    {
+      uid: string;
+      bodyUid: string | null;
+      orderedClips: unknown;
+      agentFilmId: string | null;
+      portrait: boolean;
+    }
   >();
   for (const row of [
     ...rows.filter((r) => !r.agent_film_id),
@@ -266,6 +294,7 @@ export function pickCommunityAssemblies(
     if (!row.cf_stream_uid || !row.community_id || won.has(row.community_id)) continue;
     won.set(row.community_id, {
       uid: row.cf_stream_uid,
+      bodyUid: row.body_stream_uid ?? null,
       orderedClips: row.ordered_clips,
       agentFilmId: row.agent_film_id,
       portrait: row.portrait === true,

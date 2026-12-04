@@ -1,5 +1,5 @@
 import { parsePoint } from '@/lib/feed/segment-points';
-import { endCardStart } from '@/lib/feed/tour-segments';
+import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
 /**
  * The page after a community's film (phase663): the places around it that the
  * film did not show, by kind, with a photo and a point each.
@@ -32,6 +32,8 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong']);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
+/** How long before a body cut's end — its music fades over the last two. */
+const BODY_LEAD_S = 0.4;
 
 /** Farther than this is not "around" a community. */
 export const AROUND_MAX_M = 8047;
@@ -360,10 +362,10 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   const empty: AroundDTO = { community: { name: community.name }, kinds: [] };
   if (!AROUND_COMMUNITIES.has(community.slug)) return empty;
 
-  const [film, links] = await Promise.all([
+  const [film, links, notes] = await Promise.all([
     sb
       .from('tour_assemblies')
-      .select('ordered_clips')
+      .select('ordered_clips, cf_stream_uid, body_stream_uid')
       .eq('community_id', community.id)
       .eq('status', 'ready')
       .is('agent_film_id', null)
@@ -376,14 +378,31 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
       .eq('community_id', community.id)
       .neq('status', 'rejected')
       .lte('distance_m', AROUND_MAX_M),
+    // Research's one-line notes per place, from the newest run whose `around`
+    // step kept them (phase678).
+    sb
+      .from('community_tour_runs')
+      .select('highlights:step_results->around->highlights')
+      .eq('community_id', community.id)
+      .not('step_results->around->highlights', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1),
   ]);
+  const highlights = ((notes.data?.[0] as { highlights?: unknown } | undefined)?.highlights ??
+    {}) as Record<string, unknown>;
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
   const inFilm = new Set<string>();
   const clips = film.data?.ordered_clips;
   // A second early: the card fades in over the last shot, and the phone
   // hears where the film is only every quarter second (owner 2026-12-04:
   // 「在这个页面之前还是能看到小区名字页面」).
-  const endCardAt = endCardStart(clips, undefined, END_CARD_LEAD_S);
+  // The feed plays this community's BODY cut when there is one (phase678):
+  // stop just short of its end, where its music has faded out.
+  const hasBody =
+    !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid;
+  const endCardAt = hasBody
+    ? bodyStopAt(clips, BODY_LEAD_S)
+    : endCardStart(clips, undefined, END_CARD_LEAD_S);
   if (Array.isArray(clips)) {
     for (const c of clips) {
       const id = (c as { poi_id?: unknown } | null)?.poi_id;
@@ -438,7 +457,12 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
           types: row.types ?? [],
           rating: row.rating,
           reviews: row.user_ratings_total,
-          summary: typeof row.summary === 'string' ? row.summary : null,
+          summary:
+            typeof highlights[row.id] === 'string'
+              ? (highlights[row.id] as string)
+              : typeof row.summary === 'string'
+                ? row.summary
+                : null,
           ...at,
         });
     }

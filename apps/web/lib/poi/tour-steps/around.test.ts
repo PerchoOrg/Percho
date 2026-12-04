@@ -43,3 +43,13 @@ describe('pickAround', () => {
     expect(picks).toHaveLength(3);
   });
 });
+
+describe('nameKey', () => {
+  it('folds a name to compare it', async () => {
+    const { nameKey } = await import('./around');
+    expect(nameKey('Rumi’s Kitchen – Avalon')).toBe('rumi s kitchen avalon');
+    expect(nameKey('Publix Super Market at Bethany Village')).toBe(
+      'publix super market at bethany village',
+    );
+  });
+});

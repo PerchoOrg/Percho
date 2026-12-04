@@ -25,6 +25,7 @@ import { type Ref, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
+import Svg, { Path } from "react-native-svg";
 import {
 	type Around,
 	type AroundPlace,
@@ -60,20 +61,16 @@ export function AroundPage({
 	around,
 	poster,
 	mode,
-	selected,
 	arm,
 }: {
 	around: Around;
 	/** The film's poster — blurred behind the page so it still reads as the card. */
 	poster?: string;
 	mode: AroundMode;
-	/** The place picked from a photo: the map centres on it, its card shows (phase676). */
-	selected?: string | null;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
 }) {
 	const places = numberedPlaces(around);
-	const picked = places.find((p) => p.id === selected) ?? null;
 	const control = useRef(false);
 	const press = (target: string) => () => {
 		control.current = true;
@@ -172,41 +169,33 @@ export function AroundPage({
 							onTouchStart={press(AROUND_OPEN_TAP_TARGET)}
 						>
 							<View style={StyleSheet.absoluteFill} pointerEvents="none">
-								<AroundMap
-									around={around}
-									still
-									selected={selected}
-									focus={picked}
-								/>
+								<AroundMap around={around} still />
 							</View>
 							<View style={styles.mapHint} pointerEvents="none">
 								<Text style={styles.mapHintText}>Tap to open the map</Text>
 							</View>
 						</View>
-						{picked && <PlaceCard place={picked} onDark />}
-						{places
-							.filter((p) => p.id !== picked?.id)
-							.map((p) => (
-								<View
-									key={p.id}
-									style={styles.listRow}
-									onTouchStart={press(aroundPlaceTarget(p.id))}
-								>
-									<Image
-										source={{ uri: p.photoUrl }}
-										style={styles.listThumb}
-										resizeMode="cover"
-									/>
-									<View style={styles.listText}>
-										<Text style={styles.listName} numberOfLines={1}>
-											{p.name}
-										</Text>
-										<Text style={styles.distance} numberOfLines={1}>
-											{p.kind} · {p.distance}
-										</Text>
-									</View>
+						{places.map((p) => (
+							<View
+								key={p.id}
+								style={styles.listRow}
+								onTouchStart={press(aroundPlaceTarget(p.id))}
+							>
+								<Image
+									source={{ uri: p.photoUrl }}
+									style={styles.listThumb}
+									resizeMode="cover"
+								/>
+								<View style={styles.listText}>
+									<Text style={styles.listName} numberOfLines={1}>
+										{p.name}
+									</Text>
+									<Text style={styles.distance} numberOfLines={1}>
+										{p.kind} · {p.distance}
+									</Text>
 								</View>
-							))}
+							</View>
+						))}
 					</>
 				)}
 			</ScrollView>
@@ -265,8 +254,10 @@ export function AroundMap({
 				<Marker
 					coordinate={{ latitude: lat, longitude: lng }}
 					anchor={{ x: 0.5, y: 0.5 }}
+					zIndex={3}
+					tracksViewChanges={false}
 				>
-					<View style={styles.home} />
+					<HomeStar />
 				</Marker>
 			)}
 			{numberedPlaces(around).map((p) => (
@@ -319,22 +310,39 @@ function PhotoPin({
 }
 
 /**
+ * The community itself on the map: a star, a little larger than the places
+ * around it (owner 2026-12-04: 「community做成星星？poi要比community本身小一点点」).
+ */
+function HomeStar() {
+	return (
+		<Svg width={STAR} height={STAR} viewBox="0 0 24 24">
+			<Path
+				d="M12 1.8l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.8l-6.2 3.3 1.2-7L1.9 9.2l7-1z"
+				fill={colors.accent}
+				stroke={colors.bg}
+				strokeWidth={1.6}
+				strokeLinejoin="round"
+			/>
+		</Svg>
+	);
+}
+
+/** The star's size; a place's photo is a little smaller. */
+const STAR = 36;
+
+/**
  * What a picked place is, under the map (owner 2026-12-04: 「下方显示一些基本
  * highlight介绍」): its photo, its kind and distance, Google's rating, Google's
  * own one-line description when there is one, and what a centre holds.
  */
 export function PlaceCard({
 	place,
-	onDark = false,
-}: {
-	place: AroundPlace & { kind?: string };
-	onDark?: boolean;
-}) {
-	const ink = onDark ? styles.cardInkDark : styles.cardInkLight;
-	const dim = onDark ? styles.cardDimDark : styles.cardDimLight;
+}: { place: AroundPlace & { kind?: string } }) {
+	const ink = styles.cardInk;
+	const dim = styles.cardDim;
 	const rating = ratingLine(place);
 	return (
-		<View style={[styles.card, onDark ? styles.cardDark : styles.cardLight]}>
+		<View style={styles.card}>
 			<Image
 				source={{ uri: place.photoUrl }}
 				style={styles.cardPhoto}
@@ -379,11 +387,13 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		gap: 12,
 		padding: 10,
-		borderRadius: 14,
-		marginBottom: 12,
+		borderRadius: 16,
+		backgroundColor: colors.bg,
+		shadowColor: colors.ink,
+		shadowOpacity: 0.18,
+		shadowRadius: 10,
+		shadowOffset: { width: 0, height: 3 },
 	},
-	cardDark: { backgroundColor: redline.glassTile },
-	cardLight: { backgroundColor: colors.surface2 },
 	cardPhoto: { width: 84, height: 84, borderRadius: 10 },
 	cardText: { flex: 1, gap: 2 },
 	cardName: { fontFamily: fonts.ui, fontSize: 16, fontWeight: "700" },
@@ -394,10 +404,8 @@ const styles = StyleSheet.create({
 		lineHeight: 19,
 		marginTop: 2,
 	},
-	cardInkDark: { color: colors.onCard },
-	cardDimDark: { color: colors.onCardDim },
-	cardInkLight: { color: colors.ink },
-	cardDimLight: { color: colors.ink2 },
+	cardInk: { color: colors.ink },
+	cardDim: { color: colors.ink2 },
 	page: {
 		position: "absolute",
 		top: 0,
@@ -507,27 +515,19 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.onCard,
 	},
-	home: {
-		width: 14,
-		height: 14,
-		backgroundColor: colors.ink,
-		borderWidth: 3,
-		borderColor: colors.bg,
-		transform: [{ rotate: "45deg" }],
-	},
 	photoPin: {
-		width: 30,
-		height: 30,
-		borderRadius: 15,
+		width: 28,
+		height: 28,
+		borderRadius: 14,
 		borderWidth: 2,
 		borderColor: colors.bg,
 		backgroundColor: colors.surface2,
 		overflow: "hidden",
 	},
 	photoPinOn: {
-		width: 44,
-		height: 44,
-		borderRadius: 22,
+		width: 40,
+		height: 40,
+		borderRadius: 20,
 		borderColor: colors.accent,
 		borderWidth: 3,
 	},

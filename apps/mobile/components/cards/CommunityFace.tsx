@@ -813,7 +813,6 @@ export function CommunityFace({
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
 	const replay = useAroundStore((s) => s.replay[card.id] ?? 0);
-	const aroundSelected = useAroundStore((s) => s.selected[card.id] ?? null);
 	// A card that leaves the top starts over when it comes back (the play-gate
 	// rewinds it), so the page goes with it.
 	useEffect(() => {
@@ -1211,7 +1210,6 @@ export function CommunityFace({
 					around={around}
 					poster={card.heroUrl}
 					mode={aroundMode}
-					selected={aroundSelected}
 					arm={arm}
 				/>
 			)}

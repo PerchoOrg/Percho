@@ -189,67 +189,91 @@ export async function runAround(sb: TourDb, run: RunRow) {
     }
   });
 
-  const summaries = await fillSummaries(sb, run);
+  const highlights = await researchHighlights(sb, run);
   const result = {
     candidates: candidates.length,
     picked: picks.length,
     added,
     photos,
     tagged,
-    summaries,
+    highlights,
   };
   await saveStep(sb, run, 'around', result);
   return result;
 }
 
-/** Summaries one run may ask Google for. */
-const SUMMARY_MAX = 60;
+/** "Publix Super Market at Bethany Village" → "publix super market at bethany village". PURE. */
+export function nameKey(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
 
 /**
- * Google's one-line description for the places the page may show (phase676:
- * the highlight under a place picked on the map). Asked once per place: the
- * answer — text, or `null` for none — is kept in `raw_place.editorialSummary`,
- * and a place that has the key is not asked again.
+ * Research's one-line notes for the places the page may show, by poi id
+ * (phase678). Owner 2026-12-04, on paying Google for a description of each
+ * place: 「一个视频2美刀太贵 … 不行就从research阶段拿到这个信息然后用」. So the
+ * notes come from the research call that already runs: its `pois` carry a
+ * `why`, and its `around` list (`community-tour-prompt.ts`) a `highlight` for
+ * places beyond the film. Matched to linked places by Google place id when
+ * resolve recorded one, else by name — one name holding the other, so
+ * "Publix" finds "Publix Super Market at Bethany Village".
  */
-async function fillSummaries(sb: TourDb, run: RunRow): Promise<number> {
-  const { getEditorialSummary } = await import('../google-places');
+async function researchHighlights(sb: TourDb, run: RunRow): Promise<Record<string, string>> {
+  const agents = (
+    run.step_results.agent_research as
+      | { agents?: Record<string, { parsed?: { pois?: unknown; around?: unknown } }> }
+      | undefined
+  )?.agents;
+  const byName = new Map<string, string>();
+  for (const agent of Object.values(agents ?? {})) {
+    for (const list of [agent?.parsed?.around, agent?.parsed?.pois]) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list as Array<{ name?: unknown; highlight?: unknown; why?: unknown }>) {
+        const text = typeof item.highlight === 'string' ? item.highlight : item.why;
+        if (typeof item.name === 'string' && typeof text === 'string' && text.trim()) {
+          const key = nameKey(item.name);
+          if (key && !byName.has(key)) byName.set(key, text.trim());
+        }
+      }
+    }
+  }
+  const byPlaceId = new Map<string, string>();
+  const resolved = (run.step_results.resolve as { resolved?: unknown } | undefined)?.resolved;
+  for (const r of (Array.isArray(resolved) ? resolved : []) as Array<{
+    place_id?: string;
+    why?: string;
+  }>) {
+    if (r.place_id && r.why?.trim()) byPlaceId.set(r.place_id, r.why.trim());
+  }
+  if (byName.size === 0 && byPlaceId.size === 0) return {};
+
   const { data: links } = (await sb
     .from(poisTableOf(run.scope))
-    .select('poi_id, intent_bucket, distance_m')
+    .select('poi_id, intent_bucket, pois!inner(google_place_id, display_name)')
     .eq(idColumnOf(run.scope), run.entity_id)
     .neq('status', 'rejected')
     .lte('distance_m', RADIUS_M)) as {
-    data: Array<{ poi_id: string; intent_bucket: string | null; distance_m: number | null }> | null;
+    data: Array<{
+      poi_id: string;
+      intent_bucket: string | null;
+      pois: { google_place_id: string | null; display_name: string } | null;
+    }> | null;
   };
-  const ids = (links ?? []).filter((l) => l.intent_bucket !== 'amenities').map((l) => l.poi_id);
-  const todo: Array<{ id: string; placeId: string; raw: Record<string, unknown> }> = [];
-  for (let i = 0; i < ids.length && todo.length < SUMMARY_MAX; i += 100) {
-    const { data } = (await sb
-      .from('pois')
-      .select('id, google_place_id, raw_place')
-      .in('id', ids.slice(i, i + 100))) as {
-      data: Array<{ id: string; google_place_id: string | null; raw_place: unknown }> | null;
-    };
-    for (const p of data ?? []) {
-      const raw = (p.raw_place ?? null) as Record<string, unknown> | null;
-      if (!raw || !p.google_place_id || 'editorialSummary' in raw) continue;
-      if (p.google_place_id.startsWith('percho:')) continue;
-      todo.push({ id: p.id, placeId: p.google_place_id, raw });
-      if (todo.length >= SUMMARY_MAX) break;
-    }
+  const names = [...byName.keys()];
+  const out: Record<string, string> = {};
+  for (const l of links ?? []) {
+    if (!l.pois || l.intent_bucket === 'amenities') continue;
+    const fromId = l.pois.google_place_id ? byPlaceId.get(l.pois.google_place_id) : undefined;
+    const key = nameKey(l.pois.display_name);
+    const exact = byName.get(key);
+    const partial = exact
+      ? undefined
+      : names.find((n) => n.length >= 4 && (key.startsWith(n) || n.startsWith(key)));
+    const text = fromId ?? exact ?? (partial ? byName.get(partial) : undefined);
+    if (text) out[l.poi_id] = text;
   }
-  let done = 0;
-  await mapLimit(todo, 6, async (t) => {
-    try {
-      const text = await getEditorialSummary(t.placeId);
-      await sb
-        .from('pois')
-        .update({ raw_place: asJson({ ...t.raw, editorialSummary: { text } }) })
-        .eq('id', t.id);
-      done += 1;
-    } catch (err) {
-      console.warn('[around] summary failed', { poi: t.id, error: (err as Error).message });
-    }
-  });
-  return done;
+  return out;
 }

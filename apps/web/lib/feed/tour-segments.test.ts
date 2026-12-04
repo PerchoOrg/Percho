@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { TOUR_END_CARD_S, TOUR_XFADE_S, endCardStart, tourSegments } from './tour-segments';
+import {
+  TOUR_END_CARD_S,
+  TOUR_XFADE_S,
+  bodyStopAt,
+  endCardStart,
+  tourSegments,
+} from './tour-segments';
 
 const clip = (poi: string, duration_s: number, name = poi) => ({
   poi_id: poi,
@@ -199,5 +205,24 @@ describe('endCardStart', () => {
   it('says nothing for a clip list it cannot read', () => {
     expect(endCardStart(null)).toBeNull();
     expect(endCardStart([{ poi_name: 'A' }])).toBeNull();
+  });
+});
+
+describe('the body cut (phase678)', () => {
+  const clips = [
+    { poi_id: 'a', poi_name: 'A', duration_s: 4 },
+    { poi_id: 'b', poi_name: 'B', duration_s: 4, end_card_s: 2.4 },
+  ];
+
+  it('lays the bar over the shots alone', () => {
+    const segs = tourSegments(clips, undefined, true);
+    // A ends where B starts (this file's timeline): 4 of the 7.5-second cut.
+    expect(segs[0]?.endFraction).toBeCloseTo(4 / 7.5);
+    expect(segs[1]?.endFraction).toBe(1);
+  });
+
+  it('stops the body a little before its end', () => {
+    expect(bodyStopAt(clips, 0.4)).toBeCloseTo(7.1 / 7.5);
+    expect(bodyStopAt(null, 0.4)).toBeNull();
   });
 });

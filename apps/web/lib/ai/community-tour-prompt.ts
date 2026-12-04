@@ -129,10 +129,19 @@ RULES
   Maps does, including the branch suffix ("Publix Super Market at Windward
   Commons", not "Publix"). Give no street address — it makes the lookup worse.
 
+AROUND — then, separately, up to 25 MORE places within 5 miles that residents
+use week to week and that are not in "pois": groceries and errands, shopping,
+places to eat and drink, things to do, parks and trails. Each with one line on
+what it is known for — a fact, 12 words at most ("Large Asian grocer with a
+hot-food counter", "Paved greenway along Big Creek, popular for cycling"). No
+ratings, no superlatives you cannot source. These go on a page of nearby
+places, not in the film. The same skips and spelling rules apply.
+
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what defines this place",
   "community_site": "the community's own website from STEP 1 — omit if it has none",
+  "around": [{"name": "exact Google Maps name", "highlight": "12 words at most", "approx_miles": 2.1}],
   "pois": [{
     "name": "exact Google Maps name",
     "bucket": "one of the buckets above",
