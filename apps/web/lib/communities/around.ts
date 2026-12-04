@@ -21,6 +21,14 @@ import { initialVerdict } from '@/lib/poi/tour-steps/shots';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
 
+/**
+ * The communities whose cards end on this page (phase667). Every other
+ * community gets an empty answer, and its film plays to its own end as before.
+ * Owner 2026-12-04, sending the page to store users: 「只做Avensong一个 之前说过了
+ * 没有approval之前不要大规模重组」 — one community until he approves the rest.
+ */
+export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong']);
+
 /** Farther than this is not "around" a community. */
 export const AROUND_MAX_M = 8047;
 /** Places a kind may show; the nearest win. */
@@ -227,12 +235,14 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: community, error } = await sb
     .from('communities')
-    .select('id, name, lat, lng')
+    .select('id, slug, name, lat, lng')
     .eq(isUuid ? 'id' : 'slug', idOrSlug)
     .eq('status', 'active')
     .maybeSingle();
   if (error) throw new Error(`around: community read failed: ${error.message}`);
   if (!community) return null;
+  const empty: AroundDTO = { community: { name: community.name }, kinds: [] };
+  if (!AROUND_COMMUNITIES.has(community.slug)) return empty;
 
   const [film, links] = await Promise.all([
     sb
