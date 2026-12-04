@@ -22,6 +22,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 09:45 UTC — phase660: places chosen by this community's own verdicts; the shop allowance follows the community; audit of the 54 live films
+
+**Objective**: Owner on phase659: (1) 「检查其他视频没有同样的问题」 (split chapters); (2) the cap of 4 「不要写死 有的可以多 有的可以少 要有变化 但是不要头轻脚重」; (3) 「要检查现在已经有的」; (4) on Halcyon/Avalon seated by approvals from other communities: 「批准过的剪切方式必须一致保留 但是选择哪个地点不由其他小区的决定影响！」; (5) 「小区内部的环境多多益膳 只要不是完全或者99%同一个东西」; (6) the collage idea meant: feature a few places, then one picture with many at the end.
+**Found**:
+- Split chapters in the surroundings act: 23 of 54 live films, every one at the act's opener or closer (bucket of the first or last block). Phase659 fixed the different-kind case; Aberdeen (Halcyon … Publix), Vickery (two golf clubs) and others had opener and closer of ONE kind. Same-name POI splits: only Governors Preserve's two Chick-fil-As.
+- Hand approvals: `poi_photos.reviewed_by` is global and records no place. 26 photos carry one (2026-08-17 … 12-03, Aberdeen/Windward/Suwanee Green reviews); the plan used them three ways — into scope, never dropped (`preferNearPois`), seated first (`selectSurroundingPois`) — and budget incumbents were every photo any plan had stamped `approved`. Community reviews wrote only the global row (cities have been scoped since phase343). `community_poi_photos` holds 24 approved rows, all Ashley Crossing 2026-07-15.
+- Avensong's own photos: 9; 2 junk (agent banner, business card), 1 single house, 1 second entrance sign dropped for resolution (1920x852 panorama), 5 used. The three landscaping shots are kept; nothing was dropped as "same subject".
+**Actions**:
+- `scheduler.ts` `groupBuckets(…, opensFilm)`: opener and closer of one kind → the opener leads its chapter just before the closer (the ending wins); a film with no community act keeps its opener first (golden fixture). Test: Vickery shape.
+- `photos.ts` `commercialAllowance` = min(own shots, ⌊other surrounding shots / 2⌋); `capCommercialPois` takes it as `max` (no constant). `plan.ts` applies it after the first `computeFinalShots` and recomputes once when the cut is over.
+- `plan.ts`: hand picks = `community_poi_photos` approved with `reviewed_at`, this community only; incumbents = this run's last cut (`plannedShots`). `admin-photo-actions.ts` `setCommunityPhotoStatus` (+ zod) writes the global row as before AND the community's row; `PhotoTable` / `CommunityTourSection` call it on a community's tour page.
+- Avensong re-planned and re-cut (run `dd7b9b97`): Halcyon/Avalon out, Publix in; 16 shots, 45 s; assembly `b9d99831…`, Stream `da3d71feac903435843d8b322235b9c0`. Order: entrance, pool, landscaping ×3, Cambridge High ×2, Cogburn Woods, Freedom Park ×2, North Park ×2 (Windward Park & Ride sign), Publix, Brooklyn Joe's, Planet Fitness.
+- Demo `apps/web/public/demos/nearby-shops-v2/`: Avensong's 12 places that did not make the cut as one closing picture — A a 3×4 wall by distance, B grouped (errands / eat / go out / outdoors).
+**Audit of live films against the new rules** (not re-cut): split chapters 23 (listed above in the run notes); commercial shots over the allowance 45 — worst Governors Preserve 15>4, Waterside 13>3, Millcroft 11>1, Heritage at Roswell 9>1; within both rules 7 (Avensong, Bellmoore Park, River Walk, Grand Cascades, White Columns, Arden on Lanier, Fripp Island).
+**Risks / not done**: the 26 legacy global approvals now pin nothing in any community (Aberdeen's Halcyon, Windward's Avalon included) — moving each into its community's row is a data move, owner's call. `other` is in COMMERCIAL_BUCKETS but also holds some parks (Avensong's Cogburn Road Park). The plan still stamps `poi_photos.status` approved/pending globally. Re-cutting 45 films re-voices most lines; at 100 TTS lines a day that is several days.
+**Verification**: web tsc 0; vitest lib/poi 539 passed; biome clean on the changed files (pre-existing non-null warnings).
+**Next steps**: owner picks A/B for the closing picture (then build it); his word on re-cutting the 45 (order and pace); legacy approvals.
+
 ## 2026-12-04 08:45 UTC — phase659: schools stay together; shops capped at four; Avensong re-cut
 
 **Objective**: Owner, on Avensong's second half (10 shop shots) and the schools split across it: 「先找找为啥」, then yes to both fixes — 「long video doesnt mean value」 — and an idea to put several shops in one frame "like a social media post" (demo asked for).
