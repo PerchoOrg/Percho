@@ -1,7 +1,13 @@
 /**
- * Account (phase670) — opened from the round initial at the top right of the
- * You tab (owner 2026-12-04, `/demos/you-tab-v3`: 「可以」, and 「放进account
- * 里」 for "I'm an agent").
+ * Account (phase670) — opened from the first row of the You tab: an agent's
+ * card, else the email (phase672; owner 2026-12-04: the corner initial
+ * 「不清楚是account管理 应该和第一行的qiao kw的信息合并过去」). It was the
+ * round initial at the tab's top right for a day (`/demos/you-tab-v3`:
+ * 「可以」, and 「放进account里」 for "I'm an agent").
+ *
+ * An agent's page leads with their card — photo, name, brokerage — and its
+ * first row edits it (`/agent/join`, where the photo changes too); the
+ * card's row on the tab opened that editor directly until phase672.
  *
  * Until then the account was the You tab's ACCOUNT section — the email
  * beside the heading, Change password, I'm an agent, Sign out — and Delete
@@ -13,12 +19,12 @@
  *   · Delete account: App Review 5.1.1(v) requires it in-app; it stays out
  *     of the way, plain red text under the card.
  *
- * Signed out there is nothing to show: the You tab's corner says "Sign in"
- * and goes to `/auth` instead, so this screen only goes back.
+ * Signed out there is nothing to show: the You tab's first row says "Sign
+ * in" and goes to `/auth` instead, so this screen only goes back.
  */
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deleteAccount, signOut } from "../lib/auth";
 import { accountInitial } from "../lib/you/initial";
@@ -41,8 +47,9 @@ export default function Account() {
 	if (!session) return null;
 
 	const email = session.user.email ?? null;
-	const notAgentYet =
-		agentFor === session.user.id && agentKnown && agent === null;
+	const own = agentFor === session.user.id;
+	const notAgentYet = own && agentKnown && agent === null;
+	const card = own ? agent : null;
 
 	const confirmDelete = () => {
 		Alert.alert(
@@ -79,21 +86,41 @@ export default function Account() {
 				<Text style={styles.title}>Account</Text>
 
 				<View style={styles.ident}>
-					<View style={styles.initial}>
-						<Text style={styles.initialTxt}>{accountInitial(email)}</Text>
-					</View>
+					{card?.photoUrl ? (
+						<Image source={{ uri: card.photoUrl }} style={styles.initial} />
+					) : (
+						<View style={styles.initial}>
+							<Text style={styles.initialTxt}>{accountInitial(email)}</Text>
+						</View>
+					)}
 					<View style={styles.identText}>
 						<Text style={styles.email} numberOfLines={1}>
-							{email ?? "Apple ID"}
+							{card ? card.name : (email ?? "Apple ID")}
 						</Text>
-						<Text style={styles.how}>
-							{email ? "Signed in with email" : "Signed in with Apple"}
+						{card?.brokerage ? (
+							<Text style={styles.how} numberOfLines={1}>
+								{card.brokerage}
+							</Text>
+						) : null}
+						<Text style={styles.how} numberOfLines={1}>
+							{card && email
+								? email
+								: email
+									? "Signed in with email"
+									: "Signed in with Apple"}
 						</Text>
 					</View>
 				</View>
 
 				<View style={styles.card}>
 					{[
+						card
+							? {
+									label: "Edit agent card",
+									onPress: () => router.push("/agent/join"),
+									chevron: true,
+								}
+							: null,
 						email
 							? {
 									label: "Change password",

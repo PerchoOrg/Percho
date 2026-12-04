@@ -281,25 +281,39 @@ export async function uploadAll(
 
 /**
  * The agent's photo for their card and their Spotlights (phase439): one
- * picture from the library, cropped square on the phone, sent as JPEG.
- * Null when cancelled or on a build without the picker.
+ * picture from the library, sent as JPEG. Null when cancelled or on a build
+ * without the picker.
+ *
+ * No crop step (phase672; owner: 「点击换头像卡顿很久才出选择照片的界面」):
+ * on iOS `allowsEditing` makes expo-image-picker present the old
+ * UIImagePickerController, which reads the whole library before it shows;
+ * without it the system photo picker opens at once. The photo is drawn in a
+ * circle with `cover`, so the middle of the picture is what shows.
+ *
+ * Uncropped, the whole picture is sent, and the `avatars` bucket takes 5 MB
+ * a file: it comes at JPEG quality 0.6, and one still over the limit is
+ * answered "too_large" rather than failing at the upload.
  */
-export async function pickPhoto(): Promise<string | null> {
+export async function pickPhoto(): Promise<string | "too_large" | null> {
 	try {
 		const picker = await import("expo-image-picker");
 		const res = await picker.launchImageLibraryAsync({
 			mediaTypes: ["images"],
-			allowsEditing: true,
-			aspect: [1, 1],
-			quality: 0.85,
+			quality: 0.6,
 			preferredAssetRepresentationMode:
 				picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
 		});
-		return res.canceled ? null : (res.assets[0]?.uri ?? null);
+		const asset = res.canceled ? undefined : res.assets[0];
+		if (!asset) return null;
+		if ((asset.fileSize ?? 0) > AVATAR_MAX_BYTES) return "too_large";
+		return asset.uri;
 	} catch {
 		return null;
 	}
 }
+
+/** The `avatars` bucket's own limit, less a margin. */
+const AVATAR_MAX_BYTES = 4.8 * 1024 * 1024;
 
 /** PUT one JPEG to a signed upload URL. */
 export async function uploadJpeg(url: string, uri: string): Promise<boolean> {
