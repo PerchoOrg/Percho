@@ -32,7 +32,8 @@ rotation, not on the way in.
 - Avensong's around step re-run: 15 more places linked (each run adds; the page keeps the nearest six a kind).
 **Issues**: phase675 was taken by another session while this was in flight (renumbered).
 **Not verified**: on a device. Web tsc 0, vitest communities/feed 350; mobile tsc 0, vitest 1220.
-**Next steps**: narrow OTA (if no other publish since phase673); owner looks.
+**Published**: narrow OTA (`b0bf23cf` + the eleven files from main; the other session's phase665.1/670/672/674/675 app work held back, no overlaps) — 1.1.3 (27) group `e646be50-a2d2-4804-8224-d1d651b755f0`, 1.1.2 (25) group `ed377b94-0d77-40ff-ab71-6d013c6cdb81`; fingerprints checked; no other publish since phase673.
+**Next steps**: owner looks.
 
 ## 2026-12-04 18:35 UTC — phase675: the Account page's card opens the card editor; the row reads "Agent card"
 
