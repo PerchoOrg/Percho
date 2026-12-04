@@ -1208,7 +1208,7 @@ export function CommunityFace({
 			{ended && around && (
 				<AroundPage
 					around={around}
-					name={card.name}
+					poster={card.heroUrl}
 					mode={aroundMode}
 					arm={arm}
 				/>

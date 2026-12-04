@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 17:53 UTC — phase669: the closing page reads as the card, scrolls, and its controls work (forty-fifth production OTA)
+
+**Objective**: Owner, screenshot from his phone (store 1.1.3, phase668's OTA): 「最后一页名字还在 要删除 这一页已经不像是卡片了 不能点击map 因为不能滑动内容不够多」.
+**Found**: Map (and Watch again) did nothing — a touch bubbles from the control to the page, and the page's catch-all `arm(AROUND_PAGE)` ran second and overwrote the control's target. The white page on the feed's white ground lost the card's edge.
+**Actions**: `AroundPage` rewritten: no name — the title is "N more places nearby" + Watch again; the film's poster blurred (`blurRadius` 24) under `cardGradTo`, white type (`onCard` / `onCardDim`, `redline.glassTile` fills); a vertical RNGH `ScrollView` (the deck's pan fails on vertical travel, `failOffsetY` 20) with every kind in rows of three; Map side = a 300 pt still map (tap → `/around/<id>`) + the whole numbered list. Controls set a ref the page's handler checks, so the page arms only touches no control took. Server `AROUND_PER_KIND` 3 → 6 (Avensong's research holds 12 places outside the film, so it still shows 3/3/3/1/2 — more needs step 2).
+**Not verified**: on a device by me — the vertical scroll inside the deck card has no precedent in this app.
+**Next steps**: owner opens twice, plays Avensong to the end; then step 2 (research tier) for Avensong first.
+
 ## 2026-12-04 17:30 UTC — phase668: the card stops where the end card begins — phase663 never stopped (forty-fourth production OTA)
 
 **Objective**: Owner after the forty-third OTA: 「看不到」.
