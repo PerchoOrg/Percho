@@ -103,6 +103,7 @@ import {
 	type PlaceFocus,
 	type SwipeHistory,
 	narrowPool,
+	focusDeck,
 	placeDeck,
 	placeHeader,
 	placeLinkAccessibilityLabel,
@@ -625,9 +626,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		// to ration, and nothing to loop.
 		if (focus) {
 			setDeck(
-				placeDeck(
+				focusDeck(
 					placePool(dealPool(), focus, testHomesRef.current),
-					focus.kind,
+					focus,
 					swipeHistory(),
 				),
 			);
@@ -713,9 +714,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		if (focus) {
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
-			const more = placeDeck(
+			const more = focusDeck(
 				placePool(dealPool(), focus, testHomesRef.current),
-				focus.kind,
+				focus,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
 			if (more.length > 0) setDeck((d) => [...d, ...more]);
@@ -1314,7 +1315,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 							 */
 							onExplore={() => {
 								emitGesture("explore_tap", card);
-								router.push(`/community/${card.slug}`);
+								// Its own card, opened from its page: the page is one back.
+								if (focus?.film) backOrFeed();
+								else router.push(`/community/${card.slug}`);
 							}}
 						/>
 					);
@@ -1331,6 +1334,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			}
 		},
 		[
+			focus?.film,
 			stage,
 			sessionN,
 			signals.swipesInStage,
@@ -1557,7 +1561,8 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				// SLUG (see the `onExplore` comment on `CommunityFace` above).
 				if (top && top.kind === "community") {
 					emitGesture("explore_tap", top);
-					router.push(`/community/${top.slug}`);
+					if (focus?.film) backOrFeed();
+					else router.push(`/community/${top.slug}`);
 				}
 				// The city card's link, to the city's page (phase327).
 				if (top && top.kind === "area" && top.unit.citySlug) {
@@ -1567,6 +1572,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			}
 		},
 		[
+			focus?.film,
 			activeIndex,
 			toggleSaved,
 			toggleSound,

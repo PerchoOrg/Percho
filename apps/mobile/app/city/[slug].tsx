@@ -33,7 +33,7 @@ import {
 	typicalShare,
 } from "@percho/shared/school-grade";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
 	Pressable,
@@ -171,13 +171,6 @@ export default function CityScreen() {
 	const [viewing, setViewing] = useState<number | null>(null);
 	// Counts the photo viewer's closings, so the re-cut bar asks again.
 	const [reviewed, setReviewed] = useState(0);
-	// The film at the whole screen, as the feed card shows it (phase677).
-	const [filmFull, setFilmFull] = useState(false);
-	const scroller = useRef<ScrollView>(null);
-	const toggleFilmFull = () => {
-		if (!filmFull) scroller.current?.scrollTo({ y: 0, animated: false });
-		setFilmFull(!filmFull);
-	};
 	// The signed-in person's own review of the city, in any status — as on the
 	// community page, so the field can say "waiting to be read".
 	const uid = useAuthStore((st) => st.session?.user.id);
@@ -199,9 +192,7 @@ export default function CityScreen() {
 	);
 
 	// The community page's hero height (reference §3.1): clamp(340, 46vh, 460).
-	const heroH = filmFull
-		? screenH
-		: Math.min(Math.max(340, screenH * 0.46), 460);
+	const heroH = Math.min(Math.max(340, screenH * 0.46), 460);
 
 	// A city is saved under the id its feed card carries, so the card's
 	// bookmark and this page's are one save.
@@ -300,8 +291,6 @@ export default function CityScreen() {
 	return (
 		<View style={styles.root}>
 			<ScrollView
-				ref={scroller}
-				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
 			>
@@ -319,8 +308,6 @@ export default function CityScreen() {
 					showPlace
 					photos={photos}
 					onOpenPhoto={setViewing}
-					expanded={filmFull}
-					onToggleExpand={toggleFilmFull}
 					saved={saved}
 					hidden={hidden}
 					onBack={backOrFeed}

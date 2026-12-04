@@ -59,6 +59,14 @@ export interface PlaceFocus {
 	kind: "city" | "community";
 	id: string;
 	name: string;
+	/**
+	 * The neighbourhood's own card, alone (phase679) — its film as the feed
+	 * shows it, opened from its Explore page. Owner, 2026-12-04: 「search -
+	 * explore 需要有办法看feed全卡片大小的视频 不然通过搜索进来的只能看到一部分
+	 * 从主feed走又没法快速定位」. The pool asked for is the neighbourhood's, as
+	 * for its homes; only the deck differs (`focusDeck`).
+	 */
+	film?: true;
 }
 
 /**
@@ -156,8 +164,11 @@ export function placeHeader(
 		community?.city && community.state
 			? `${community.city}, ${community.state}`
 			: community?.city;
+	const title = community?.name ?? focus.name;
+	// Its own card: nothing is held, so the line is where it is.
+	if (focus.film) return { title, subtitle: where ?? "" };
 	return {
-		title: community?.name ?? focus.name,
+		title,
 		subtitle: where ? `${holds} · ${where}` : holds,
 	};
 }
@@ -167,11 +178,17 @@ export function parsePlaceFocus(params: {
 	kind?: string | string[];
 	id?: string | string[];
 	name?: string | string[];
+	film?: string | string[];
 }): PlaceFocus | null {
-	const { kind, id, name } = params;
+	const { kind, id, name, film } = params;
 	if (kind !== "city" && kind !== "community") return null;
 	if (typeof id !== "string" || id.length === 0) return null;
-	return { kind, id, name: typeof name === "string" ? name : "" };
+	return {
+		kind,
+		id,
+		name: typeof name === "string" ? name : "",
+		...(kind === "community" && film === "1" ? { film: true as const } : {}),
+	};
 }
 
 /**
@@ -193,4 +210,17 @@ export function placeDeck(
 		...(kind === "city" ? freshFirst(pool.communities, history) : []),
 		...freshFirst(pool.listings, history),
 	];
+}
+
+/**
+ * The deck a place's page deals: `placeDeck`, or — for a neighbourhood's film
+ * (`PlaceFocus.film`) — its own card and nothing else.
+ */
+export function focusDeck(
+	pool: FeedPool,
+	focus: PlaceFocus,
+	history: SwipeHistory,
+): FeedCardV3[] {
+	if (focus.film) return pool.communities.filter((c) => c.slug === focus.id);
+	return placeDeck(pool, focus.kind, history);
 }
