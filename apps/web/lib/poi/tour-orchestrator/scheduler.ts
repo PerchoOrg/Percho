@@ -623,9 +623,13 @@ export function schoolTierRank(name: string): number {
  * schools are actually adjacent.
  *
  * Chapters keep the order their first block already had, so the opener's bucket
- * still leads. The opener and closer blocks are pinned and never move — a
- * closer that shares its bucket with an earlier block stays at the end rather
- * than being pulled into that chapter.
+ * still leads. The opener and closer blocks are pinned and never move; their
+ * chapter comes to them instead (phase659). Until then a pinned block stood
+ * outside its own chapter, and the Curator often picks a school's aerial as
+ * the opener or the closer: Avensong opened on Cambridge High with Cogburn
+ * Woods twelve shots later, and Woodmont and Hillbrooke ended on their high
+ * school with the middle school far ahead. The opener's chapter follows it;
+ * the closer's comes just before it. Owner 2026-12-04: yes to "学校不再拆开".
  */
 export function groupBuckets(
   ordered: Unit[][],
@@ -641,19 +645,7 @@ export function groupBuckets(
     else chapters.set(bucket, [block]);
   }
 
-  // Each bucket appears once, at the position of its FIRST block, carrying
-  // every block of that bucket with it.
-  const seen = new Set<string>();
-  const rebuilt: Unit[][] = [];
-  for (const block of ordered) {
-    if (block === openerBlock || block === closerBlock) {
-      rebuilt.push(block);
-      continue;
-    }
-    const bucket = block[0]!.bucket;
-    if (seen.has(bucket)) continue;
-    seen.add(bucket);
-    const chapter = chapters.get(bucket) ?? [block];
+  const sortChapter = (bucket: string, chapter: Unit[][]) => {
     if (bucket === 'schools') {
       chapter.sort(
         (a, b) =>
@@ -662,7 +654,35 @@ export function groupBuckets(
           unitId(a[0]!).localeCompare(unitId(b[0]!)),
       );
     }
-    rebuilt.push(...chapter);
+    return chapter;
+  };
+
+  // Each bucket appears once, at the position of its FIRST block, carrying
+  // every block of that bucket with it — except the closer's, which waits for
+  // the closer.
+  const openerBucket = openerBlock?.[0]?.bucket;
+  const closerBucket = closerBlock?.[0]?.bucket;
+  const seen = new Set<string>();
+  const rebuilt: Unit[][] = [];
+  const pushChapter = (bucket: string | undefined) => {
+    if (bucket === undefined || seen.has(bucket)) return;
+    seen.add(bucket);
+    rebuilt.push(...sortChapter(bucket, chapters.get(bucket) ?? []));
+  };
+  for (const block of ordered) {
+    if (block === openerBlock) {
+      rebuilt.push(block);
+      pushChapter(openerBucket);
+      continue;
+    }
+    if (block === closerBlock) {
+      if (closerBucket !== openerBucket) pushChapter(closerBucket);
+      rebuilt.push(block);
+      continue;
+    }
+    const bucket = block[0]!.bucket;
+    if (bucket === closerBucket && bucket !== openerBucket) continue;
+    pushChapter(bucket);
   }
   return rebuilt;
 }

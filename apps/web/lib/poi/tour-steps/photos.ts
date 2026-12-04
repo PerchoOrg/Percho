@@ -85,6 +85,77 @@ export function preferNearPois({
 }
 
 /**
+ * Places a buyer passes on errands rather than visits for the place itself:
+ * shops, restaurants, gyms, a cinema. `other` is in: the research files
+ * restaurants there (Avensong's Eclipse di Luna and Rumi's Kitchen).
+ */
+export const COMMERCIAL_BUCKETS = new Set([
+  'shopping',
+  'dining',
+  'daily_errands',
+  'nightlife',
+  'fitness',
+  'asian_community',
+  'other',
+]);
+
+/** The most commercial places one film visits. */
+export const COMMERCIAL_MAX_PLACES = 4;
+
+/**
+ * Commercial places are a garnish, never the filler (phase659). PURE.
+ *
+ * Owner 2026-12-04, on Avensong's second half (ten shots of shops, 45%):
+ * 「long video doesnt mean value」 and yes to a cap. The budget took any place
+ * with a photo, so a community with little footage of its own — or few
+ * schools and parks with photos — was padded out with storefronts; across
+ * the 54 live films they ran 25–52% of the shots.
+ *
+ * At most `max` commercial places, and no more than the film has schools,
+ * parks and other non-commercial places: those get two or three clips each
+ * and a commercial place one, so this holds commercial shots near a third of
+ * the act. The film gets shorter rather than filled. One of each kind first
+ * (a grocery, a restaurant, a gym before a second restaurant), nearest first
+ * within a kind; a place the owner approved a photo of by hand always stays.
+ * Keeps the input's order.
+ */
+export function capCommercialPois({
+  surrounding,
+  bucketOf,
+  distanceOf,
+  handPicked = new Set<string>(),
+  max = COMMERCIAL_MAX_PLACES,
+}: {
+  surrounding: string[];
+  bucketOf: (id: string) => string;
+  distanceOf: (id: string) => number | null;
+  handPicked?: Set<string>;
+  max?: number;
+}): string[] {
+  const commercial = surrounding.filter((id) => COMMERCIAL_BUCKETS.has(bucketOf(id)));
+  const others = surrounding.length - commercial.length;
+  const cap = Math.min(max, others);
+  const near = (id: string) => distanceOf(id) ?? Number.POSITIVE_INFINITY;
+
+  const kept = new Set(commercial.filter((id) => handPicked.has(id)));
+  const rest = commercial
+    .filter((id) => !kept.has(id))
+    .sort((a, b) => near(a) - near(b) || a.localeCompare(b));
+  const kinds = new Set([...kept].map(bucketOf));
+  for (const id of rest) {
+    if (kept.size >= cap) break;
+    if (kinds.has(bucketOf(id))) continue;
+    kept.add(id);
+    kinds.add(bucketOf(id));
+  }
+  for (const id of rest) {
+    if (kept.size >= cap) break;
+    kept.add(id);
+  }
+  return surrounding.filter((id) => !COMMERCIAL_BUCKETS.has(bucketOf(id)) || kept.has(id));
+}
+
+/**
  * @param actor 'user' (default) checks the caller's session, which is what the
  *   admin route needs. 'service' skips it for a script with no session — the
  *   whole step is otherwise service-role already. Must never be taken from

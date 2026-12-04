@@ -11,7 +11,12 @@ import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { tourPoiSet } from '../tour-poi-set';
 import { planCityFilm } from './city-plan';
-import { SURROUNDING_POI_BUDGET, preferNearPois, selectSurroundingPois } from './photos';
+import {
+  SURROUNDING_POI_BUDGET,
+  capCommercialPois,
+  preferNearPois,
+  selectSurroundingPois,
+} from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { asFootage, computeFinalShots } from './shots';
@@ -175,13 +180,21 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   }
   // Near places first, on every plan — see `preferNearPois`.
   const distanceByPoiId = new Map(links.map((l) => [l.poi_id, l.distance_m]));
-  const surrounding = preferNearPois({
+  const handPickedPois = new Set(
+    linkedPhotos.filter((p) => p.reviewed_by && p.status === 'approved').map((p) => p.poi_id),
+  );
+  const near = preferNearPois({
     surrounding: resolvedPoiIds.filter((id) => bucketByPoiId.get(id) !== 'amenities'),
     bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
     distanceOf: (id) => distanceByPoiId.get(id) ?? null,
-    handPicked: new Set(
-      linkedPhotos.filter((p) => p.reviewed_by && p.status === 'approved').map((p) => p.poi_id),
-    ),
+    handPicked: handPickedPois,
+  });
+  // Shops are a garnish, never the filler — see `capCommercialPois`.
+  const surrounding = capCommercialPois({
+    surrounding: near,
+    bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
+    distanceOf: (id) => distanceByPoiId.get(id) ?? null,
+    handPicked: handPickedPois,
   });
   let cutPoiIds = [...amenityIds, ...surrounding];
   if (surrounding.length > SURROUNDING_POI_BUDGET) {
