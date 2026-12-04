@@ -131,31 +131,26 @@ export function commercialAllowance({
  * Keeps `max` commercial places (`commercialAllowance`; a commercial place
  * gets one clip). The film gets shorter rather than filled. One of each kind
  * first (a grocery, a restaurant, a gym before a second restaurant), nearest
- * first within a kind; a place this community's review approved by hand
- * always stays. Keeps the input's order.
+ * first within a kind. Keeps the input's order.
  */
 export function capCommercialPois({
   surrounding,
   bucketOf,
   distanceOf,
-  handPicked = new Set<string>(),
   max,
 }: {
   surrounding: string[];
   bucketOf: (id: string) => string;
   distanceOf: (id: string) => number | null;
-  handPicked?: Set<string>;
   max: number;
 }): string[] {
   const commercial = surrounding.filter((id) => COMMERCIAL_BUCKETS.has(bucketOf(id)));
   const cap = max;
   const near = (id: string) => distanceOf(id) ?? Number.POSITIVE_INFINITY;
 
-  const kept = new Set(commercial.filter((id) => handPicked.has(id)));
-  const rest = commercial
-    .filter((id) => !kept.has(id))
-    .sort((a, b) => near(a) - near(b) || a.localeCompare(b));
-  const kinds = new Set([...kept].map(bucketOf));
+  const kept = new Set<string>();
+  const rest = [...commercial].sort((a, b) => near(a) - near(b) || a.localeCompare(b));
+  const kinds = new Set<string>();
   for (const id of rest) {
     if (kept.size >= cap) break;
     if (kinds.has(bucketOf(id))) continue;

@@ -27,7 +27,6 @@ import {
 import {
   rejectPhotoEverywhere,
   setCityPhotoStatus,
-  setCommunityPhotoStatus,
   setGlobalPhotoStatus,
   setListingPhotoHero,
   setListingPhotoReview,
@@ -85,7 +84,6 @@ export function PhotoTable({
   plan,
   dropReasons,
   cityId,
-  communityId,
 }: {
   table: PhotoTableName;
   storageBase: string;
@@ -108,9 +106,6 @@ export function PhotoTable({
   /** City tour: verdicts are this city's own (`city_poi_photos`, phase343),
       not the shared photo's. */
   cityId?: string;
-  /** Community tour: a verdict also records that this community gave it
-      (`community_poi_photos`, phase660). */
-  communityId?: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
@@ -328,9 +323,7 @@ export function PhotoTable({
         ? await setListingPhotoReview(id, decision)
         : cityId
           ? await setCityPhotoStatus(cityId, id, decision)
-          : communityId
-            ? await setCommunityPhotoStatus(communityId, id, decision)
-            : await setGlobalPhotoStatus(id, decision);
+          : await setGlobalPhotoStatus(id, decision);
       if (!res.ok) {
         // Put it back: a verdict that did not persist must not look like it did.
         setVerdicts((v) => {

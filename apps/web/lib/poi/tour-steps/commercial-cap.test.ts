@@ -71,15 +71,4 @@ describe('capCommercialPois', () => {
     });
     expect(two).toEqual(['Freedom Park', 'Publix', "Brooklyn Joe's"]);
   });
-
-  it("keeps a place this community's review approved, whatever the cap", () => {
-    const out = capCommercialPois({
-      surrounding: ['Freedom Park', 'Regal Avalon', 'Publix'],
-      bucketOf,
-      distanceOf,
-      handPicked: new Set(['Regal Avalon']),
-      max: 1,
-    });
-    expect(out).toEqual(['Freedom Park', 'Regal Avalon']);
-  });
 });
