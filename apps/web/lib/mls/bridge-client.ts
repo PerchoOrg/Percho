@@ -162,8 +162,49 @@ export class BridgeClient {
     return res.value;
   }
 
-  private async get<T>(pathname: string, params: URLSearchParams): Promise<T> {
-    const url = `${this.config.baseUrl}${pathname}?${params.toString()}`;
+  /**
+   * Every row a filter matches, carrying only the named fields — for counting
+   * over many thousands of listings, where the full 295-field record is ~40×
+   * the bytes. Pages are the feed's maximum (200) and are walked by its own
+   * `@odata.nextLink`. Throws if the feed hands back fewer rows than it
+   * counted: a short read would be summed as if it were whole.
+   *
+   * `beforeRequest` is awaited ahead of every page, so a caller running
+   * several of these at once can keep the total under the feed's burst limit
+   * (334 requests a minute, measured 2026-12-04).
+   */
+  async selectProperties<T>(
+    filter: ODataFilter,
+    select: readonly string[],
+    beforeRequest?: () => Promise<void>,
+  ): Promise<T[]> {
+    const params = new URLSearchParams();
+    params.set('$filter', filter.raw);
+    params.set('$select', select.join(','));
+    params.set('$orderby', 'ListingKey');
+    params.set('$top', '200');
+    let url: string | undefined =
+      `${this.config.baseUrl}/OData/${this.config.datasetId}/Property?${params.toString()}`;
+    const rows: T[] = [];
+    let expected: number | undefined;
+    while (url) {
+      await beforeRequest?.();
+      const page: ODataListResponse<T> = await this.getUrl<ODataListResponse<T>>(url);
+      expected = page['@odata.count'] ?? expected;
+      rows.push(...page.value);
+      url = page['@odata.nextLink'];
+    }
+    if (expected !== undefined && rows.length !== expected) {
+      throw new BridgeApiError(`Bridge returned ${rows.length} of ${expected} rows`, 0, 'paged');
+    }
+    return rows;
+  }
+
+  private get<T>(pathname: string, params: URLSearchParams): Promise<T> {
+    return this.getUrl<T>(`${this.config.baseUrl}${pathname}?${params.toString()}`);
+  }
+
+  private async getUrl<T>(url: string): Promise<T> {
     const requestId = newRequestId();
 
     let attempt = 0;
