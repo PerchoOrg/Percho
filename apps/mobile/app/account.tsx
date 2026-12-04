@@ -6,8 +6,10 @@
  * 「放进account里」 for "I'm an agent".
  *
  * An agent's page leads with their card — photo, name, brokerage — then
- * "Edit agent card" (`/agent/join`, where the photo changes too) and
- * Personal Voice: the two rows that sat at the top of the tab until phase674.
+ * "Agent card" (`/agent/join`, where the photo changes too) and Personal
+ * Voice: the two rows that sat at the top of the tab until phase674. The
+ * card at the top opens the same editor (phase675; owner: 「点击图片应该可以
+ * 换照片和基本信息」, and 「去掉edit 就叫agentcard」 for the row).
  *
  * Until then the account was the You tab's ACCOUNT section — the email
  * beside the heading, Change password, I'm an agent, Sign out — and Delete
@@ -85,7 +87,15 @@ export default function Account() {
 			<View style={styles.body}>
 				<Text style={styles.title}>Account</Text>
 
-				<View style={styles.ident}>
+				<Pressable
+					style={styles.ident}
+					disabled={!card}
+					onPress={() => router.push("/agent/join")}
+					accessibilityRole={card ? "button" : undefined}
+					accessibilityLabel={
+						card ? "Change your photo and details" : undefined
+					}
+				>
 					{card?.photoUrl ? (
 						<Image source={{ uri: card.photoUrl }} style={styles.initial} />
 					) : (
@@ -112,13 +122,14 @@ export default function Account() {
 									: "Signed in with Apple"}
 						</Text>
 					</View>
-				</View>
+					{card ? <Text style={styles.chevron}>›</Text> : null}
+				</Pressable>
 
 				<View style={styles.card}>
 					{[
 						card
 							? {
-									label: "Edit agent card",
+									label: "Agent card",
 									onPress: () => router.push("/agent/join"),
 									chevron: true,
 								}

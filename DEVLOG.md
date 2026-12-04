@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 18:35 UTC — phase675: the Account page's card opens the card editor; the row reads "Agent card"
+
+**Objective**: Owner on phase674: 「点击图片应该可以换照片和基本信息 去掉edit 就叫agentcard」.
+**Actions**: `app/account.tsx` — the photo/name/brokerage block at the top is a button for an agent (with a ›) opening `/agent/join`, where Change photo and the name, brokerage, phone, email and licence are; "Edit agent card" → "Agent card". Non-agents' block stays still.
+**Verified**: typecheck. Not on a device.
+
 ## 2026-12-04 18:29 UTC — phase674: the account lives in the top-right picture
 
 **Objective**: Owner on phase672: 「我的意思是都放到右上角」 — I had read 「应该和第一行的qiao kw的信息合并过去」 as "make the first row the account"; he meant the reverse: the first row's information goes into the top-right corner.
