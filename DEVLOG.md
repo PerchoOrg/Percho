@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 22:03 UTC — phase679: the Explore page opens the place's own feed card (replaces phase677)
+
+**Objective**: Owner on phase677: 「太不明显了 重新设计 搞成四个角那种 换一个位置 并且也要显示location和distance 最后也要和avansong一样的photo 和map」, then 「先做avansong」 — communities first.
+**Actions**:
+- phase677's in-place enlargement is gone (`TourHero`, both pages back to phase676's).
+- `PlaceFocus.film` (`lib/feed/place-deck.ts`): a neighbourhood's own card alone. `focusDeck` deals it (`placeDeck` otherwise); `parsePlaceFocus` reads `film=1` for a community only; `placeHeader` titles it name over "City, ST". `/place?kind=community&id=<slug>&film=1` is therefore the feed screen with a one-card deck — the card's place label with its distance, the progress bar, the page after the film (photos / map) and every tap the feed already answers. The pool request is the community's own (`?community=<slug>`), checked live for Avensong: one community, film, 12 segments.
+- On that card Explore goes back to the page it came from instead of pushing a second one.
+- `TourHero.onOpenFilm`: the feed card's white disc, 48 pt, four corners of a frame drawn from borders, at the hero's lower right over the Video | Photos switch; a tap on the film does the same. The community page passes it while Percho's own film is the one playing (a picked Spotlight is not what the card plays).
+**Decisions**: the real card through the feed screen, not a second player in the hero — the page after the film is driven by the feed's tap slots (`AroundPage`'s `arm`), so anything else would have been a copy of that dispatch. City pages have no button yet (owner: Avensong first); a city needs its area card dealt alone, not built.
+**Known**: swiping the one card away leaves "That's all of <name> for now" with Back. The pool is not primed from the page, so the card may open on a skeleton for a moment.
+**Verified**: mobile tsc 0, biome (one warning, on main before this), vitest 1224 (3 new). **Not on a device.**
+**Next steps**: owner looks via Metro; cities on his word; OTA only on his word.
+
 ## 2026-12-04 19:06 UTC — phase678: the film without its end card, for the phone; place notes from research; a star on the map
 
 **Objective**: Owner on phase676: 「你把最后一页的声音cut掉了 可能需要重新做视频的声音部分 应该把最后这个页面抽出来单独拼接可能之后也要改 / 点击地点跳转到地图不是列表 / 在地图上 community做成星星？poi要比community本身小一点点 / 一个视频2美刀太贵在google地点信息 再想办法 不行就从research阶段拿到这个信息然后用？」
