@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-04",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -25,6 +25,11 @@
       "road": "GA-400",
       "minutes": 9,
       "miles": 4.8
+    },
+    "avensong": {
+      "road": "GA-400",
+      "minutes": 6.6,
+      "miles": 2.4
     },
     "beacon-at-old-peachtree": {
       "road": "I-85",
