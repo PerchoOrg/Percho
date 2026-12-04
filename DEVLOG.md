@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 15:50 UTC — phase661: a hand approval is about the photo, not the place; closing-picture endings, four designs
+
+**Objective**: Owner on phase660: (1) 「the human approval is on poi / photo level, it is not community level only, it is not related to picking which photo to use in a community」; (2) picked B (the grouped closing picture) and asked for designs that replace the in-app name end card, with a map mode for relative distance, and for research / resolve / merge to account for it; (3) re-cuts 「一个一个来 先做完这个 最后统一处理 每次批量重新做小改动 太贵」.
+**Actions**:
+- Reverted phase660's per-community verdict writer (`setCommunityPhotoStatus`, its zod schema, the `PhotoTable`/`CommunityTourSection` prop). The plan no longer reads ANY approval to choose places: no scope add, no `preferNearPois` keep, no seat-first in the budget, no keep in `capCommercialPois` (its `handPicked` removed). Incumbents stay this run's last cut. `preferNearPois` / `selectSurroundingPois` keep their (now unused) `handPicked` parameter — pre-existing API, left.
+- Demo `apps/web/public/demos/nearby-ending-v1/` (Chinese): Avensong's 12 places not in the cut at their real coordinates on an OpenStreetMap base (12 zoom-13 tiles fetched once, desaturated, credited). 1 = B rendered as the video's last 4–5 s; 2 = app stops before the name card and draws B natively, Photos/Map toggle, clustered photo pins, 1 mi / 3 mi rings; 3 = map first with category chips and a photo rail (the search map's pattern); 4 = rendered: the B wall, then each photo flies to its pin.
+**Decisions**: No re-cut of any film until the whole ending design is built (owner). The OSM tiles are for the mockup only; the app's map is Apple Maps (react-native-maps).
+**Upstream, as found (for the build)**: research asks Gemini for 12–15 POIs, max 2 per bucket (`community-tour-prompt.ts`); `fill-places` adds up to 3 per bucket from Places; the plan seats ≤15 surrounding places. A closing picture wants a second, wider tier (≈15–25 named places, one photo each) and a merge of places in one complex (Avalon + Rumi's + Regal → "Avalon · 3").
+**Next steps**: owner picks 1–4; then build the ending + the second research tier, then one re-cut pass over all films.
+
 ## 2026-12-04 09:45 UTC — phase660: places chosen by this community's own verdicts; the shop allowance follows the community; audit of the 54 live films
 
 **Objective**: Owner on phase659: (1) 「检查其他视频没有同样的问题」 (split chapters); (2) the cap of 4 「不要写死 有的可以多 有的可以少 要有变化 但是不要头轻脚重」; (3) 「要检查现在已经有的」; (4) on Halcyon/Avalon seated by approvals from other communities: 「批准过的剪切方式必须一致保留 但是选择哪个地点不由其他小区的决定影响！」; (5) 「小区内部的环境多多益膳 只要不是完全或者99%同一个东西」; (6) the collage idea meant: feature a few places, then one picture with many at the end.

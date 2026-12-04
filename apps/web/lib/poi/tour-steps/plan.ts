@@ -135,33 +135,13 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     linkedPhotos.push(...(photoRows ?? []));
   }
 
-  // A POI the owner approved by hand FOR THIS COMMUNITY is in scope whatever
-  // resolve says, and is never dropped below. The review page shows him those
-  // rows deliberately (`keepPhotoForTour`), and a photo he can approve but the
-  // plan cannot reach is exactly the complaint of 2026-08-20: "the photos i
-  // manually approved are not in the plan".
-  //
-  // This community's own verdicts only (phase660). Until then the test was
-  // `poi_photos.reviewed_by`, which says that someone approved the photo, not
-  // where: Halcyon's and Avalon's approvals from Aberdeen's and Windward's
-  // reviews seated both in Avensong's first cut over a nearer Publix. Owner
-  // 2026-12-04: 「批准过的剪切方式必须一致保留 但是选择哪个地点不由其他小区的决定影响」
-  // — the photo's approved framing still travels with it; the choice of place
-  // does not.
-  const poiByPhoto = new Map(linkedPhotos.map((p) => [p.id, p.poi_id]));
-  const { data: ownVerdicts } = await sb
-    .from('community_poi_photos')
-    .select('poi_photo_id')
-    .eq('community_id', run.entity_id)
-    .eq('status', 'approved')
-    .not('reviewed_at', 'is', null);
-  const handPickedPois = new Set(
-    (ownVerdicts ?? []).flatMap((v) => {
-      const poiId = poiByPhoto.get(v.poi_photo_id);
-      return poiId ? [poiId] : [];
-    }),
-  );
-  for (const id of handPickedPois) scopePoiIds.add(id);
+  // A hand approval is a verdict on the PHOTO — it is fine to show — and
+  // nothing more. It does not bring a place into a film, keep one there, or
+  // seat it ahead of others (owner 2026-12-04: "the human approval is on poi /
+  // photo level … it is not related to picking which photo to use in a
+  // community"). Until phase661 `poi_photos.reviewed_by` did all three, which
+  // is how Aberdeen's and Windward's approvals put Halcyon and Avalon into
+  // Avensong's first cut; phase660 briefly scoped it per community instead.
 
   // ...and only the POIs with a photo to offer. A place with none contributes
   // no shots, so leaving it in spends one of the fifteen surrounding slots on
@@ -205,7 +185,6 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     surrounding: resolvedPoiIds.filter((id) => bucketByPoiId.get(id) !== 'amenities'),
     bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
     distanceOf: (id) => distanceByPoiId.get(id) ?? null,
-    handPicked: handPickedPois,
   });
   let cutPoiIds = [...amenityIds, ...surrounding];
   if (surrounding.length > SURROUNDING_POI_BUDGET) {
@@ -222,7 +201,6 @@ export async function runPlan(sb: TourDb, run: RunRow) {
         bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
         scoreOf: (id) => scoreByPoiId.get(id) ?? 0,
         incumbents: lastCut,
-        handPicked: handPickedPois,
       }),
     ];
   }
@@ -247,7 +225,6 @@ export async function runPlan(sb: TourDb, run: RunRow) {
         surrounding: cutPoiIds.filter((id) => bucketOf(id) !== 'amenities'),
         bucketOf,
         distanceOf: (id) => distanceByPoiId.get(id) ?? null,
-        handPicked: handPickedPois,
         max: allowed,
       });
       cutPoiIds = [...amenityIds, ...capped];

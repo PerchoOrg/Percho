@@ -21,11 +21,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import { LEGAL_REASON_PREFIX } from '@/lib/cities/photo-verdict';
 import { writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { createServiceClient } from '@/lib/supabase/server';
-import {
-  cityPhotoVerdictSchema,
-  communityPhotoVerdictSchema,
-  legalRejectionSchema,
-} from '@/lib/zod/city-photo-verdict';
+import { cityPhotoVerdictSchema, legalRejectionSchema } from '@/lib/zod/city-photo-verdict';
 import { revalidatePath } from 'next/cache';
 
 export type GlobalPhotoDecision = 'approved' | 'rejected' | 'pending';
@@ -62,46 +58,6 @@ export async function setGlobalPhotoStatus(
   // The POI detail page keys off this row; refresh it so the next SSR
   // pull reflects the decision immediately.
   revalidatePath('/admin/pipeline/poi-library');
-  return { ok: true };
-}
-
-/**
- * A verdict given on a community's tour page (phase660). The shared photo's
- * status is written as before — it is still what keeps a rejected photo out
- * of every film — and the community's own row records that THIS community
- * decided. The plan reads only that row when it chooses places, so an
- * approval made for Aberdeen no longer seats Halcyon in Avensong's film
- * (owner 2026-12-04: 「选择哪个地点不由其他小区的决定影响」).
- */
-export async function setCommunityPhotoStatus(
-  communityId: string,
-  photoId: string,
-  decision: GlobalPhotoDecision,
-): Promise<{ ok: true } | { ok: false; message: string }> {
-  const input = communityPhotoVerdictSchema.safeParse({ communityId, photoId, status: decision });
-  if (!input.success) return { ok: false, message: 'Invalid input.' };
-  const global = await setGlobalPhotoStatus(input.data.photoId, input.data.status);
-  if (!global.ok) return global;
-
-  const { error } = await createServiceClient()
-    .from('community_poi_photos')
-    .upsert(
-      {
-        community_id: input.data.communityId,
-        poi_photo_id: input.data.photoId,
-        status: input.data.status,
-        reviewed_at: input.data.status === 'pending' ? null : new Date().toISOString(),
-      },
-      { onConflict: 'community_id,poi_photo_id' },
-    );
-  if (error) {
-    console.error('[admin-photo-actions] community verdict failed', {
-      communityId,
-      photoId,
-      error,
-    });
-    return { ok: false, message: error.message };
-  }
   return { ok: true };
 }
 
