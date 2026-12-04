@@ -172,23 +172,26 @@ import Animated, {
 	withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
+import { useCommunityAround } from "../../hooks/use-community-around";
+import { contactAgent } from "../../lib/agent/contact";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
-	DECK_TAP_TARGET,
 	AGENT_TAP_TARGET,
+	DECK_TAP_TARGET,
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
 	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
-import { contactAgent } from "../../lib/agent/contact";
+import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
+import { AroundPage } from "../community/AroundPage";
 import {
 	CORNER_DISC,
 	CORNER_GAP,
@@ -787,6 +790,40 @@ export function CommunityFace({
 		tapSlot.value = { target };
 	};
 
+	/*
+	 * The page after the film (phase663): the film stops where its name card
+	 * would begin and the card shows the places around the community instead
+	 * (`AroundPage`). Percho's own community films only — a Spotlight ends on
+	 * its agent's card, a city film on its own. Without places, or without the
+	 * film's structure to know where the name card starts, the film plays to
+	 * its end as before.
+	 */
+	const aroundOn =
+		saveKind === "community" &&
+		!!card.videoUrl &&
+		!card.spotlightBy &&
+		!card.tourChapters?.length;
+	const around = useCommunityAround(card.id, aroundOn && isTop);
+	const lastEnd = segments.at(-1)?.endFraction;
+	const stopAt =
+		around && around.kinds.length > 0 && lastEnd !== undefined && lastEnd < 0.99
+			? lastEnd
+			: undefined;
+	const [ended, setEnded] = useState(false);
+	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
+	const replay = useAroundStore((s) => s.replay[card.id] ?? 0);
+	// A card that leaves the top starts over when it comes back (the play-gate
+	// rewinds it), so the page goes with it.
+	useEffect(() => {
+		if (!isTop) setEnded(false);
+	}, [isTop]);
+	// "Watch again": from the start, page closed.
+	useEffect(() => {
+		if (replay === 0) return;
+		setEnded(false);
+		seekTo.value = 0;
+	}, [replay, seekTo]);
+
 	/** The agent whose Spotlight this film is, for the button under the heart. */
 	const spotlightBy = card.spotlightBy;
 
@@ -799,10 +836,12 @@ export function CommunityFace({
 					url={card.videoUrl}
 					poster={card.heroUrl}
 					isTop={isTop}
-					suspended={suspended}
+					suspended={suspended || ended}
 					progress={progress}
 					scrubbing={scrubbing}
 					seekTo={seekTo}
+					stopAt={stopAt}
+					onStop={() => setEnded(true)}
 					onNearEnd={() => {
 						setNearEnd(true);
 						onWatched?.();
@@ -1163,6 +1202,15 @@ export function CommunityFace({
 						</View>
 					</View>
 				</GestureDetector>
+			)}
+
+			{ended && around && (
+				<AroundPage
+					around={around}
+					name={card.name}
+					mode={aroundMode}
+					arm={arm}
+				/>
 			)}
 		</View>
 	);

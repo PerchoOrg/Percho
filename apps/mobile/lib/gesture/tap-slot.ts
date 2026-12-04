@@ -103,6 +103,17 @@ export function placeTapIndex(target: string): number | null {
 }
 
 /**
+ * The page after a community's film (phase663). `AROUND_PAGE` arms any touch
+ * on the page so a stray tap is not read as "pause"; the others are its
+ * controls, which the feed answers through `state/around.ts`.
+ */
+export const AROUND_PAGE_TAP_TARGET = "around-page";
+export const AROUND_PHOTOS_TAP_TARGET = "around-photos";
+export const AROUND_MAP_TAP_TARGET = "around-map";
+export const AROUND_OPEN_TAP_TARGET = "around-open";
+export const AROUND_REPLAY_TAP_TARGET = "around-replay";
+
+/**
  * A question card's two doors (phase427): since a swipe only turns the page
  * (phase414), a question is answered by tapping one. Here for the same reason
  * as the corner controls.

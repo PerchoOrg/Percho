@@ -48,6 +48,11 @@ export function communityDetailUrl(idOrSlug: string): string {
 	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`;
 }
 
+/** `/api/mobile/community/<id-or-slug>/around` — the page after a film (phase663). */
+export function communityAroundUrl(idOrSlug: string): string {
+	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around`;
+}
+
 /** `/api/mobile/feed` — the stage-aware pool endpoint (spec-v3 §1.7). */
 export function feedPoolUrl(params: {
 	stage: number;

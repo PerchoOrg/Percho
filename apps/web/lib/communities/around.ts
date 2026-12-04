@@ -1,0 +1,319 @@
+import { parsePoint } from '@/lib/feed/segment-points';
+/**
+ * The page after a community's film (phase663): the places around it that the
+ * film did not show, by kind, with a photo and a point each.
+ *
+ * Owner 2026-12-04, on Avensong: a film cannot hold every place nearby, so it
+ * tells its story with a few and the rest go on one page at the end — 「最后一
+ * 张图放很多个」 — replacing the name card the film closes on (the card already
+ * says the name). He picked design C of `/demos/nearby-ending-v2`: a row per
+ * kind, and a map where our places are numbered over Apple's own.
+ *
+ * The places are the community's researched ones (`community_pois`) that have
+ * a usable photo, within five miles, less the ones the live film already
+ * shows. A photo is usable on the same terms as in a film (`initialVerdict`):
+ * no logos, food, interiors or single homes.
+ *
+ *   GET /api/mobile/community/<id-or-slug>/around
+ */
+import { formatDistance } from '@/lib/poi/tour-orchestrator/clip-label';
+import { initialVerdict } from '@/lib/poi/tour-steps/shots';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
+import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
+
+/** Farther than this is not "around" a community. */
+export const AROUND_MAX_M = 8047;
+/** Places a kind may show; the nearest win. */
+export const AROUND_PER_KIND = 3;
+
+/** The page's kinds, in the order they are shown. */
+export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [
+  { key: 'errands', label: 'Groceries & errands' },
+  { key: 'shop', label: 'Shopping' },
+  { key: 'eat', label: 'Eat & drink' },
+  { key: 'do', label: 'Things to do' },
+  { key: 'outdoors', label: 'Outdoors' },
+  { key: 'schools', label: 'Schools' },
+];
+
+/** Places nobody visits a neighbourhood for: they are left off the page. */
+const NOT_A_DRAW = new Set([
+  'doctor',
+  'dentist',
+  'medical_clinic',
+  'medical_center',
+  'hospital',
+  'health',
+  'veterinary_care',
+  'bus_stop',
+  'post_office',
+  'gas_station',
+  'shipping_service',
+  'association_or_organization',
+  'local_government_office',
+  'child_care_agency',
+  'beauty_salon',
+  'nail_salon',
+  'storage',
+  'car_repair',
+  'car_wash',
+]);
+const EAT =
+  /(restaurant|^cafe$|coffee_shop|bakery|ice_cream_shop|^bar$|brewery|pub|winery|food_court|deli|sandwich_shop|dessert_shop|tea_house|juice_shop)/;
+const ERRANDS = new Set([
+  'supermarket',
+  'grocery_store',
+  'asian_grocery_store',
+  'pharmacy',
+  'drugstore',
+  'hardware_store',
+  'home_improvement_store',
+  'warehouse_store',
+  'convenience_store',
+]);
+const OUTDOORS = new Set([
+  'park',
+  'nature_preserve',
+  'dog_park',
+  'marina',
+  'playground',
+  'hiking_area',
+  'garden',
+  'beach',
+  'lake',
+]);
+const SCHOOLS = new Set(['school', 'primary_school', 'secondary_school', 'school_district']);
+const SHOP = /(shopping_mall|_store$|^market$|department_store)/;
+/** When Google gave no type, the research bucket decides. */
+const BY_BUCKET: Record<string, string> = {
+  shopping: 'shop',
+  daily_errands: 'errands',
+  asian_community: 'errands',
+  dining: 'eat',
+  nightlife: 'eat',
+  kids: 'do',
+  fitness: 'do',
+  civic: 'do',
+  outdoor: 'outdoors',
+  waterfront: 'outdoors',
+  pets: 'outdoors',
+  schools: 'schools',
+};
+
+/**
+ * Which kind a place is, or null to leave it off. PURE.
+ *
+ * Google's primary type first: the research bucket is about why a place
+ * matters to a buyer, not what it is — `other` held Avensong's Cogburn Road
+ * Park, Eclipse di Luna and Aberdeen's Patel Brothers, and `nightlife` a
+ * cinema.
+ */
+export function aroundKind(
+  primaryType: string | null,
+  bucket: string,
+  name: string,
+): string | null {
+  if (/recycl|landfill|transfer station/i.test(name)) return null;
+  const t = primaryType ?? '';
+  if (NOT_A_DRAW.has(t)) return null;
+  if (SCHOOLS.has(t)) return 'schools';
+  if (OUTDOORS.has(t)) return 'outdoors';
+  if (ERRANDS.has(t)) return 'errands';
+  if (EAT.test(t)) return 'eat';
+  if (SHOP.test(t)) return 'shop';
+  if (t) return 'do';
+  return BY_BUCKET[bucket] ?? null;
+}
+
+export interface AroundPlaceDTO {
+  id: string;
+  name: string;
+  /** "0.7 mi", as the film's own place labels print it. */
+  distance: string;
+  lat: number;
+  lng: number;
+  photoUrl: string;
+}
+
+export interface AroundKindDTO {
+  key: string;
+  label: string;
+  places: AroundPlaceDTO[];
+}
+
+export interface AroundDTO {
+  community: { name: string; lat?: number; lng?: number };
+  kinds: AroundKindDTO[];
+}
+
+export interface AroundCandidate {
+  poiId: string;
+  name: string;
+  /** `aroundKind`'s answer. */
+  kind: string;
+  distanceM: number;
+  lat: number;
+  lng: number;
+  photoPath: string;
+}
+
+/**
+ * Group, order and cap the candidates. PURE.
+ *
+ * One place per name (two Chick-fil-As are one entry, the nearer); the film's
+ * own places are left out; each kind keeps its nearest `perKind`.
+ */
+export function groupAround(
+  candidates: readonly AroundCandidate[],
+  inFilm: ReadonlySet<string>,
+  photoUrl: (path: string) => string,
+  perKind = AROUND_PER_KIND,
+): AroundKindDTO[] {
+  const nearest = new Map<string, AroundCandidate>();
+  for (const c of candidates) {
+    if (inFilm.has(c.poiId) || c.distanceM > AROUND_MAX_M) continue;
+    const key = c.name.trim().toLowerCase();
+    const seen = nearest.get(key);
+    if (!seen || c.distanceM < seen.distanceM) nearest.set(key, c);
+  }
+  const all = [...nearest.values()].sort((a, b) => a.distanceM - b.distanceM);
+  return AROUND_KINDS.flatMap((kind) => {
+    const places = all
+      .filter((c) => c.kind === kind.key)
+      .slice(0, perKind)
+      .map((c) => ({
+        id: c.poiId,
+        name: c.name,
+        distance: formatDistance(c.distanceM),
+        lat: c.lat,
+        lng: c.lng,
+        photoUrl: photoUrl(c.photoPath),
+      }));
+    return places.length ? [{ key: kind.key, label: kind.label, places }] : [];
+  });
+}
+
+const CHUNK = 150;
+
+type PhotoRow = {
+  poi_id: string;
+  storage_path: string;
+  enhanced_path: string | null;
+  enhanced_status: string | null;
+  enhanced_meta: { width?: number; height?: number } | null;
+  ai_tags: Record<string, unknown> | null;
+  ai_score: number | null;
+  width_px: number | null;
+  height_px: number | null;
+  source: string | null;
+  status: string;
+};
+
+/**
+ * Read it all. The service client reads the live film's clip list — assemblies
+ * are not readable with the anon key — and nothing a buyer cannot already see
+ * leaves here: names, points and photos of public places.
+ */
+export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO | null> {
+  const sb = createUncachedServiceClient();
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+  const { data: community, error } = await sb
+    .from('communities')
+    .select('id, name, lat, lng')
+    .eq(isUuid ? 'id' : 'slug', idOrSlug)
+    .eq('status', 'active')
+    .maybeSingle();
+  if (error) throw new Error(`around: community read failed: ${error.message}`);
+  if (!community) return null;
+
+  const [film, links] = await Promise.all([
+    sb
+      .from('tour_assemblies')
+      .select('ordered_clips')
+      .eq('community_id', community.id)
+      .eq('status', 'ready')
+      .is('agent_film_id', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    sb
+      .from('community_pois')
+      .select('poi_id, intent_bucket, distance_m')
+      .eq('community_id', community.id)
+      .neq('status', 'rejected')
+      .lte('distance_m', AROUND_MAX_M),
+  ]);
+  if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
+  const inFilm = new Set<string>();
+  const clips = film.data?.ordered_clips;
+  if (Array.isArray(clips)) {
+    for (const c of clips) {
+      const id = (c as { poi_id?: unknown } | null)?.poi_id;
+      if (typeof id === 'string') inFilm.add(id);
+    }
+  }
+  const rows = (links.data ?? []).filter(
+    (l) => l.intent_bucket && l.intent_bucket !== 'amenities' && !inFilm.has(l.poi_id),
+  );
+  const ids = rows.map((r) => r.poi_id);
+
+  const pois = new Map<string, { name: string; type: string | null; lat: number; lng: number }>();
+  const best = new Map<string, PhotoRow>();
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK);
+    const [p, ph] = await Promise.all([
+      sb.from('pois').select('id, display_name, location, primary_type').in('id', chunk),
+      sb
+        .from('poi_photos')
+        .select(
+          'poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
+        )
+        .in('poi_id', chunk)
+        .neq('status', 'rejected')
+        .not('tagged_at', 'is', null),
+    ]);
+    if (p.error) throw new Error(`around: pois read failed: ${p.error.message}`);
+    if (ph.error) throw new Error(`around: photos read failed: ${ph.error.message}`);
+    for (const row of p.data ?? []) {
+      const at = parsePoint(row.location);
+      if (at) pois.set(row.id, { name: row.display_name, type: row.primary_type, ...at });
+    }
+    for (const row of (ph.data ?? []) as PhotoRow[]) {
+      if (!initialVerdict(row).ok) continue;
+      const seen = best.get(row.poi_id);
+      const rank = (r: PhotoRow) => (r.status === 'approved' ? 1 : 0) * 10 + (r.ai_score ?? 0);
+      if (!seen || rank(row) > rank(seen)) best.set(row.poi_id, row);
+    }
+  }
+
+  const candidates: AroundCandidate[] = rows.flatMap((r) => {
+    const poi = pois.get(r.poi_id);
+    const photo = best.get(r.poi_id);
+    if (!poi || !photo || r.distance_m == null) return [];
+    const kind = aroundKind(poi.type, r.intent_bucket ?? 'other', poi.name);
+    if (!kind) return [];
+    return [
+      {
+        poiId: r.poi_id,
+        name: poi.name,
+        kind,
+        distanceM: r.distance_m,
+        lat: poi.lat,
+        lng: poi.lng,
+        photoPath: preferredPhotoPath(photo),
+      },
+    ];
+  });
+
+  return {
+    community: {
+      name: community.name,
+      ...(community.lat != null && community.lng != null
+        ? { lat: community.lat, lng: community.lng }
+        : {}),
+    },
+    kinds: groupAround(candidates, inFilm, (path) =>
+      photoRenderUrl(path, { width: 480, height: 360 }),
+    ),
+  };
+}

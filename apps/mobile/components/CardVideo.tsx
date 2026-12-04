@@ -65,6 +65,8 @@ import { useSoundStore } from "../state/sound";
 import { colors } from "../theme/tokens";
 
 const NEAR_END_RATIO = 0.82;
+/** How far under `stopAt` playback must go before the stop can fire again. */
+const STOP_REARM = 0.02;
 const TIME_UPDATE_INTERVAL_S = 0.25;
 /**
  * How close (in seconds) a `timeUpdate` has to land to the seek we asked for
@@ -172,6 +174,15 @@ interface CardVideoProps {
 	 * top is reported as a `film_watch` event when it leaves (phase586).
 	 */
 	watchId?: string;
+	/**
+	 * A fraction of the film past which the caller takes over (phase663): the
+	 * community film's name card starts there, and the card shows the places
+	 * around it instead. `onStop` fires once each time playback crosses it;
+	 * the caller pauses the film (through `suspended`). Rewinding below it
+	 * re-arms.
+	 */
+	stopAt?: number;
+	onStop?: () => void;
 }
 
 export function CardVideo({
@@ -187,6 +198,8 @@ export function CardVideo({
 	scrubbing,
 	seekTo,
 	watchId,
+	stopAt,
+	onStop,
 }: CardVideoProps) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const nearEndFired = useRef(false);
@@ -206,6 +219,9 @@ export function CardVideo({
 	} | null>(null);
 	const onNearEndRef = useRef(onNearEnd);
 	onNearEndRef.current = onNearEnd;
+	const onStopRef = useRef(onStop);
+	onStopRef.current = onStop;
+	const stopFired = useRef(false);
 	/**
 	 * The video's real track size, once the player reports one.
 	 *
@@ -412,6 +428,15 @@ export function CardVideo({
 				if (progress) progress.value = shown;
 			}
 
+			// ── The caller's stop (phase663) ─────────────────────────────────
+			if (stopAt !== undefined) {
+				if (ratio < stopAt - STOP_REARM) stopFired.current = false;
+				else if (!stopFired.current && ratio >= stopAt) {
+					stopFired.current = true;
+					onStopRef.current?.();
+				}
+			}
+
 			// ── The 82% nudge ────────────────────────────────────────────────
 			// Outside the block above ON PURPOSE: playback has genuinely reached
 			// 82% whether or not anyone is dragging, and the CTA's breath is about
@@ -423,7 +448,7 @@ export function CardVideo({
 			}
 		});
 		return () => sub.remove();
-	}, [player, isTop, progress, scrubbing]);
+	}, [player, isTop, progress, scrubbing, stopAt]);
 
 	/**
 	 * Perform a seek the caller asked for, then disarm the channel.

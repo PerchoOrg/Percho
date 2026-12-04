@@ -123,6 +123,11 @@ import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	AGENT_TAP_TARGET,
+	AROUND_MAP_TAP_TARGET,
+	AROUND_OPEN_TAP_TARGET,
+	AROUND_PAGE_TAP_TARGET,
+	AROUND_PHOTOS_TAP_TARGET,
+	AROUND_REPLAY_TAP_TARGET,
 	CARD_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
@@ -150,6 +155,7 @@ import {
 } from "../../lib/share/share-link";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { releaseSplash } from "../../lib/splash-gate";
+import { useAroundStore } from "../../state/around";
 import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
@@ -1360,6 +1366,35 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			if (target === CHAPTER_TAP_TARGET) {
 				// A word in a city card's band: the card has already sought the
 				// film; a paused film has to play or the jump looks like nothing.
+				setPaused(false);
+				return;
+			}
+			// The page after a community film (phase663): its controls change
+			// the card's own state, and a touch anywhere else on it is nothing.
+			if (target === AROUND_PAGE_TAP_TARGET) return;
+			if (
+				target === AROUND_PHOTOS_TAP_TARGET ||
+				target === AROUND_MAP_TAP_TARGET
+			) {
+				const top = deckRef.current[activeIndex];
+				if (top)
+					useAroundStore
+						.getState()
+						.setMode(
+							top.id,
+							target === AROUND_MAP_TAP_TARGET ? "map" : "photos",
+						);
+				return;
+			}
+			if (target === AROUND_OPEN_TAP_TARGET) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "community")
+					router.push({ pathname: "/around/[slug]", params: { slug: top.id } });
+				return;
+			}
+			if (target === AROUND_REPLAY_TAP_TARGET) {
+				const top = deckRef.current[activeIndex];
+				if (top) useAroundStore.getState().watchAgain(top.id);
 				setPaused(false);
 				return;
 			}
