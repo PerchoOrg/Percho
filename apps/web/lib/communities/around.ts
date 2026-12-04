@@ -32,8 +32,8 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong']);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
-/** How long before a body cut's end — its music fades over the last two. */
-const BODY_LEAD_S = 0.4;
+/** How long before a body cut's end — its music fades over the last two; at 0.2 s it is silent. */
+const BODY_LEAD_S = 0.3;
 
 /** Farther than this is not "around" a community. */
 export const AROUND_MAX_M = 8047;
