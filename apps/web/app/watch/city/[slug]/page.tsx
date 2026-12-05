@@ -50,14 +50,11 @@ export default async function WatchCityPage({
   const sharer = await sharingAgent(Array.isArray(named) ? named[0] : named);
   const agent = sharer ? linkAgent(sharer, 'Shared by') : undefined;
 
-  const where = [city.county ? `${city.county} County` : null, city.state]
-    .filter(Boolean)
-    .join(', ');
   return (
     <WatchFilm
-      eyebrow={`City · ${where}`}
       name={city.name}
-      line={city.tagline}
+      // The film fills the screen (phase705): under it, the name and the button.
+      line={null}
       film={city.videoUrl ? { url: city.videoUrl, poster: city.posterUrl ?? null } : null}
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),

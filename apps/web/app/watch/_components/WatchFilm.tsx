@@ -30,9 +30,8 @@ import type { WatchCta } from '@/lib/share/app-links';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 export type WatchFilmProps = {
-  /** "COMMUNITY" / "CITY", then where it is. */
-  eyebrow: string;
   name: string;
+  /** A home's specs and address; a community or city has none (phase705). */
   line: string | null;
   film: { url: string; poster: string | null } | null;
   cta: WatchCta;
@@ -63,7 +62,7 @@ export type WatchFilmProps = {
 /** What Percho is for, in the owner's words. */
 const VISION = 'Feel the neighborhood first, then find your home.';
 
-export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: WatchFilmProps) {
+export function WatchFilm({ name, line, film, cta, footnote, agent }: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
   /**
@@ -195,12 +194,12 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
           }}
           onPause={() => setPaused(true)}
           onEnded={() => setEnded(true)}
-          // The whole film, from the top (phase336.3, owner: "左边被truncate了
-          // 一部分"). A phone screen is far narrower than the film's 135:197,
-          // so `cover` cut its sides — and the figures are drawn from the left
-          // edge. Shown whole, it leaves black below, where the name and the
-          // button sit; the figures end at 74.5% of its height, clear of them.
-          className="absolute inset-0 h-full w-full object-contain object-top"
+          // The film fills the screen (phase705, owner: 「铺满」), knowing the
+          // cost he was shown: a phone is narrower than the film's 135:197, so
+          // about a sixth goes off each side, and the figures in its lower
+          // half can sit under the name and button. phase336.3 had shown it
+          // whole, black below, after "左边被truncate了一部分".
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : null}
 
@@ -258,9 +257,8 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
         </button>
       ) : null}
 
-      <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/70 to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-24">
-        <p className="font-medium text-white/70 text-xs uppercase tracking-[0.14em]">{eyebrow}</p>
-        <h1 className="mt-1 font-semibold text-3xl tracking-tight">{name}</h1>
+      <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-12">
+        <h1 className="font-semibold text-3xl tracking-tight">{name}</h1>
         {line ? <p className="mt-1 text-sm text-white/85 leading-snug">{line}</p> : null}
         {agent && !agent.carded ? (
           <p className="mt-2 text-sm text-white/85">
