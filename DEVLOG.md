@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:10 UTC — phase694: production OTA — this session's app work (phase677–693), narrow
+
+**Objective**: Owner: 「全部ota」.
+**Read as**: all of this session's work. Main also holds other sessions' app changes that earlier OTAs today held back as not approved (phase665.1 feedback form and "wrong on this page" line, phase670/672/674/675/684 You tab / Account page / Delete account) — not published; asked him.
+**Actions**: `update:list` first — both runtimes last took phase678's (`e6d90353…` / `8dc92fb2…`). Tree: `b0bf23cf`'s `apps/mobile` + the seventeen files main changed outside the hold-backs (`feed.tsx`, `around/[slug].tsx`, `community/[slug].tsx`, `CardVideo`, `CommunityFace`, `AroundPage`, `ExploreParts`, `ResourceGrid`, `TourHero`, `use-community-around`, `api/base`, `community/around(.test)`, `detail-dto`, `tap-slot`, `open-link`, `state/around`), with `WrongOnPage` taken out of the community page (its two lines) and the city page left at `b0bf23cf`; held-back files that only exist on main deleted from the tree (`app/account.tsx`, `app/feedback.tsx` would otherwise be routes). Recipe: `modules/` removed, `savePhotosPermission` false. tsc 0, vitest 1217 on that tree.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `ebbd7200-8bf6-4bef-8ec9-51ad3e04026e`, tag `ota/ebbd7200-…`.
+- 1.1.2 (25): 1.1.2 / 25 / no `enableBackgroundPlayback`, fingerprint `e762540b…` — group `4cfbe828-d8ea-4cf0-9eeb-8f014f777740`, tag `ota/4cfbe828-…`.
+**Carries**: Explore film in place to the whole screen, tap = pause, the card's film and ending on the Explore page; the white last page with Highlights / Map / Tools, the card's buttons on it, Explore on the title line, "Homes for sale in <name>"; the heart badge and smaller pins; Tools as icons (one line a category on Explore pages — the city page's Tools too, through `ExploreParts`); Reddit links outside the app.
+**Not seen on a device by me.** Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-05 06:00 UTC — phase693: the last page's first tab reads "Highlights"
 
 **Objective**: Owner: 「rename photos to highlights」.
