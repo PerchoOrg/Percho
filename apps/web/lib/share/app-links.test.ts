@@ -77,7 +77,10 @@ describe('watchCta', () => {
 
   it("knows WeChat's browser on an iPhone, which keeps links to itself", () => {
     const WECHAT = `${IPHONE} MicroMessenger/8.0.50(0x1800322d) NetType/5G Language/en`;
-    expect(watchCta({ userAgent: WECHAT }).wechat).toBe(true);
+    expect(watchCta({ userAgent: WECHAT })).toMatchObject({
+      wechat: true,
+      label: 'Open in Safari to open the Percho app',
+    });
     expect(watchCta({ userAgent: IPHONE }).wechat).toBeUndefined();
     expect(watchCta({ userAgent: `${ANDROID} MicroMessenger/8.0.50` }).wechat).toBeUndefined();
   });

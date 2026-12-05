@@ -123,10 +123,18 @@ export function watchCta(page: {
       label: 'See the full page',
       note: 'The Percho app is on iPhone',
     };
+  // The button says the way out itself (phase702, owner: "change the button
+  // … to open in safari to open the app"); a tap still shows where ··· is.
+  if (!android && /MicroMessenger/i.test(ua))
+    return {
+      href: `/app?s=${source}`,
+      label: 'Open in Safari to open the Percho app',
+      note: 'Tap ··· at the top right, then Open in Safari',
+      wechat: true,
+    };
   return {
     href: `/app?s=${source}`,
     label: 'See more in the Percho app',
     note: 'Free on the App Store',
-    ...(!android && /MicroMessenger/i.test(ua) ? { wechat: true as const } : {}),
   };
 }
