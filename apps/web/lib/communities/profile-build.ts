@@ -611,6 +611,14 @@ function verdict(
 }
 
 /** The computed profile, or null when there is nothing to draw. */
+/** "Sugar Hill" → "sugar-hill", as the sites that address a place by name spell it. */
+const placeSlug = (name: string) =>
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 /** The links pill row's labels stop at 18 characters (`lib/zod/community-profile.ts`). */
 const linkLabel = (text: string) => (text.length > 18 ? `${text.slice(0, 17).trimEnd()}…` : text);
 const LEVEL_ABBR: Record<SchoolLevel, string> = { elementary: 'ES', middle: 'MS', high: 'HS' };
@@ -642,8 +650,17 @@ function profileLinks(
       label: linkLabel(c.builder?.trim().replace(/^the\s+/i, '') || 'Website'),
       url: c.website,
     });
+  // Its own Nextdoor page when the row has one; otherwise its city's, which
+  // every Georgia city has (owner 2026-12-05, on Avensong: 「community 里为啥
+  // 没有nextdoor啥的」 — Avensong has no neighbourhood page there).
   if (c.nextdoor_url?.startsWith('https://'))
     links.push({ group: 'Community', label: 'Nextdoor', url: c.nextdoor_url });
+  else if (c.city?.trim())
+    links.push({
+      group: 'Community',
+      label: 'Nextdoor',
+      url: `https://nextdoor.com/city/${placeSlug(c.city)}--ga/`,
+    });
   const name = c.name?.trim();
   if (name) {
     const where = [name, c.city, 'GA'].filter(Boolean).join(', ');
@@ -708,6 +725,23 @@ function profileLinks(
     });
   }
   if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
+  // The two rating sites by their own names, ahead of the single schools
+  // (owner 2026-12-05: 「schools 里为啥没有great schools, niche...」 — the school
+  // links below do go to GreatSchools, but under each school's name).
+  // GreatSchools by city, Niche by county: Niche's town pages carry a county
+  // in their address that is not always the community's.
+  if (c.city?.trim())
+    links.push({
+      group: 'Schools',
+      label: 'GreatSchools',
+      url: `https://www.greatschools.org/georgia/${placeSlug(c.city)}/`,
+    });
+  if (c.county?.trim())
+    links.push({
+      group: 'Schools',
+      label: 'Niche',
+      url: `https://www.niche.com/k12/search/best-public-schools/c/${placeSlug(c.county)}-county-ga/`,
+    });
   for (const { level, school } of schools) {
     const short = school.name.replace(/\s+(Elementary|Middle|High)?\s*School$/i, '').trim();
     links.push({

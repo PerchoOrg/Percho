@@ -97,6 +97,7 @@ export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   hoschton: 'https://www.redfin.com/city/10216/GA/Hoschton',
   'johns creek': 'https://www.redfin.com/city/33537/GA/Johns-Creek',
   lawrenceville: 'https://www.redfin.com/city/11598/GA/Lawrenceville',
+  milton: 'https://www.redfin.com/city/33985/GA/Milton',
   'peachtree corners': 'https://www.redfin.com/city/35853/GA/Peachtree-Corners',
   roswell: 'https://www.redfin.com/city/17232/GA/Roswell',
   'sugar hill': 'https://www.redfin.com/city/18846/GA/Sugar-Hill',

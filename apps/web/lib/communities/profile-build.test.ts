@@ -362,6 +362,8 @@ describe('buildProfile', () => {
       'Homes.com',
       'Realtor.com',
       'Property records',
+      'GreatSchools',
+      'Niche',
       'Near ES',
       'Near MS',
       'Near HS',
@@ -389,6 +391,10 @@ describe('buildProfile', () => {
     );
     expect(at('To ATL airport')).toBe(
       'https://www.google.com/maps/dir/?api=1&origin=34.07,-84.25&destination=Hartsfield-Jackson%20Atlanta%20International%20Airport',
+    );
+    expect(at('GreatSchools')).toBe('https://www.greatschools.org/georgia/sugar-hill/');
+    expect(at('Niche')).toBe(
+      'https://www.niche.com/k12/search/best-public-schools/c/fulton-county-ga/',
     );
     // Redfin by its own city id; Trulia and Homes.com by the city's name.
     expect(at('Redfin')).toBe('https://www.redfin.com/city/18846/GA/Sugar-Hill');
@@ -474,6 +480,8 @@ describe('mergeProfile', () => {
       'Homes.com',
       'Realtor.com',
       'Property records',
+      'GreatSchools',
+      'Niche',
       'Near ES',
       'Near MS',
       'Near HS',

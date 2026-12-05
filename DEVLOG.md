@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 04:20 UTC — phase688: Resources is "Tools"; Nextdoor, GreatSchools and Niche for every community; Redfin for Milton
+
+**Objective**: Owner on phase686: 「Resources 改名叫Tools / community 里为啥没有nextdoor啥的 / homes 里为啥没有redfine homes啥的 只有zillow? / schools 里为啥没有great schools, niche...」 (looking at Avensong).
+**Found**: the builder had all three kinds, each behind a condition Avensong failed — Nextdoor only for a row with `nextdoor_url` (Avensong has no neighbourhood page there: its address redirects to the city's); Redfin / Trulia / Homes.com / Realtor.com only for a city in `REDFIN_CITIES` (Milton was not); the school links do go to GreatSchools but wear each school's name, and Niche was never linked.
+**Actions**: `profile-build.ts` — Nextdoor falls back to the city's page (`nextdoor.com/city/<city>--ga/`, 200 for Milton); `GreatSchools` (city page, 200 for Milton) and `Niche` (the county's public-schools list — its town pages carry a county that is not always the community's) lead the Schools group; `REDFIN_CITIES.milton` (id 33985, from Redfin's own indexed pages). Mobile: the tab and the Explore section read "Tools".
+**Not checked**: Trulia / Homes.com / Realtor.com / Niche refuse a script's request (403/429), so Milton's pages there are by their address pattern, as for the other cities.
+**Verified**: profile-build tests 17, web + mobile tsc 0.
+**Next steps**: rebuild profiles (`community:profile`) — Avensong first.
+
 ## 2026-12-05 03:45 UTC — phase687: the card's buttons show over the page after the film
 
 **Objective**: Owner on phase686: 「feed里除了watchagain 没有的buttons 其他两个都好了」 — on the feed card the row of discs and Homes / Explore were not on the page; the Explore page's two sizes were right.
