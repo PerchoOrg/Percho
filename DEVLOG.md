@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 20:20 UTC — phase708.1: Windward's re-cut is live
+
+**Objective**: Owner on the comparison page: 「上线」. And on the park rule's side effect: 「是假如还是真的有很多这样得例子」.
+**Actions**: `pnpm tour windward --steps generate,assemble --run 9141264a…` (the plan he saw, not re-planned; no `explore`, so the profile is untouched): 9 clips queued, 16 re-rendered, all local; no Seedance bought. Assembly `197a1776…` ready — whole `179e87e9a334dbd48570686e19820c8f` 77.1 s, body `d0f328926ceff82fde1cafa9f7f3d43f` 74.7 s, 30 clips, none skipped, 8 narration sections, audio track present. The film it replaces (`899d0dff…`) ran 88.6 s. `/watch/c/windward` serves the new uid; frames at 1 / 10 / 20 / 33 / 45 / 58 / 70 / 76 s looked at: opens on the clubhouse from the air, ends on the name card.
+**Correction**: the comparison page's "103 s → 89 s" are sums of clip lengths; with the half-second crossfades the films play 88.6 s and 77.1 s.
+**The park rule, counted**: of 67 own places found on Google across the 54 live films, 2 are typed `park` — Windward Community Park (1.0 mi, the mistake) and Medlock Bridge Park (0.4 mi, 3 shots in its live film, possibly the community's own). Existing links stay; the rule only stops new ones. A distance condition (a park within ~0.5 mi counts) was offered, not built.
+**Not done**: `windward` is not in `AROUND_COMMUNITIES` — the phone still plays the whole film to its name card; the after-film page waits for his word. Union Hill Park's map board and a brewpub interior are in the cut.
+
 ## 2026-12-05 19:55 UTC — phase708: a re-cut opens as the live film opens; a public park is not the community's own place
 
 **Objective**: Owner on the Windward comparison (phase707): 「开场镜头明显之前的好 怎么才能不变？」, then 「go」 on both fixes.
