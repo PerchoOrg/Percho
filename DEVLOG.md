@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 05:30 UTC — phase691: the Explore page's Tools is one line a category
+
+**Objective**: Owner: 「in the explore page, dont make tools too long, just one category one line, and you can swipe to see more」 — phase686's grid ran to a dozen rows there.
+**Actions**: `ResourceGrid` `rows`: the group's name at the left, its icon tiles in a sideways scroll to the screen's edge. `ExploreParts.Resources` (community and city pages) uses it; the Tools tab on the page after a film keeps the four-across grid.
+**Verified**: tsc, biome. Not on a device.
+
 ## 2026-12-05 05:10 UTC — phase690: on the card's last page Explore sits at the right end of the title's line
 
 **Objective**: Owner: 「move explore button from bottom right to top right for feed last page, on the most right side of more places nearby」.
