@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-05
+- On the page after a neighbourhood's film, the map now also shows the places the film itself visited, alongside the others nearby
 - On a city's or neighbourhood's Explore page, the button into its deck appears with the page instead of a few seconds later
 - On a city's or neighbourhood's Explore page, the button into its deck now says whose it is: "Communities in Suwanee", "Homes in Edinburgh"
 - A shared link opened inside WeChat stays in WeChat, even when the Percho app is installed. There its button now reads "Open in Safari to open the Percho app": a tap tries to move the page to Safari, which then asks to open the app on that neighbourhood — and where WeChat does not allow that, it shows the way by hand: ··· at the top right, then Open in Safari

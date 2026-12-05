@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
-const { aroundKind, groupAround, typeLabel } = await import('./around');
+const { aroundKind, filmShots, groupAround, typeLabel } = await import('./around');
 
 const c = (poiId: string, name: string, kind: string, miles: number) => ({
   poiId,
@@ -126,5 +126,25 @@ describe('typeLabel', () => {
     expect(typeLabel('asian_grocery_store')).toBe('Asian grocery store');
     expect(typeLabel(null)).toBeUndefined();
     expect(typeLabel('non_profit_organization', ['non_profit_organization', 'gym'])).toBe('Gym');
+  });
+});
+
+describe('filmShots', () => {
+  it('keeps each place the film shows once, with its first shot', () => {
+    const shots = filmShots([
+      { poi_id: 'club', photo_id: 'a' },
+      { poi_id: 'club', photo_id: 'b' },
+      { poi_id: 'park', photo_id: 'c' },
+      { photo_id: 'd' },
+      null,
+    ]);
+    expect([...shots]).toEqual([
+      ['club', 'a'],
+      ['park', 'c'],
+    ]);
+  });
+
+  it('is empty when there is no clip list', () => {
+    expect(filmShots(undefined).size).toBe(0);
   });
 });

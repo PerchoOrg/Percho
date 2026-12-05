@@ -15,7 +15,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AroundMap, PlaceCard } from "../../components/community/AroundPage";
 import { useCommunityAround } from "../../hooks/use-community-around";
-import { numberedPlaces } from "../../lib/community/around";
+import { mapPlaces } from "../../lib/community/around";
 import { colors, fonts } from "../../theme/tokens";
 
 export default function AroundScreen() {
@@ -26,7 +26,7 @@ export default function AroundScreen() {
 	const insets = useSafeAreaInsets();
 	const around = useCommunityAround(slug ?? "", !!slug);
 	const [selected, setSelected] = useState<string | null>(place ?? null);
-	const places = around ? numberedPlaces(around) : [];
+	const places = around ? mapPlaces(around) : [];
 	const picked = places.find((p) => p.id === selected) ?? null;
 	/** Where the map opens: the place tapped on the card, once. */
 	const [opening] = useState(place ?? null);
