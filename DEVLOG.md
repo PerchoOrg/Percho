@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:50 UTC — phase700: a shared link in WeChat points the way out to the app
+
+**Objective**: Owner: 「应该是 点击link 如果已经有app 直接跳到app里对应的card」, with a screenshot of `/watch/c/avensong` — WeChat's own browser (Translate Full Text bar, ✕, ···).
+**Correction to the investigation entry above (phase696, "shared link opened Safari")**: the 06:14 page loads were WeChat, not Safari. WeChat never hands a link to another app, universal link or `percho://` alike; the app, the site and Apple's copy of the association are all in order (checked there — dev client 1.1.2 (23) too since).
+**Actions**: `watchCta` (`lib/share/app-links.ts`) sets `wechat` for an iPhone whose user agent says `MicroMessenger`; `WatchFilm` then turns both app buttons (under the film, on the end card) into a full-screen pointer: ↗ "Tap ··· at the top right, then Open in Safari", "With the Percho app on this phone, <name> opens right in the app." Tap anywhere closes it. Test added. tsc 0, biome clean, `app-links.test.ts` 10/10.
+**Not verified**: that WeChat's Open in Safari reaches the app rather than Safari. It hands the URL to iOS (`openURL`), which routes a claimed link to its app; if it lands in Safari instead, Safari's banner at the top opens the app on the same card. Owner to try on his phone.
+**Limits**: in WeChat the button cannot be counted at `/app` — it no longer goes there.
+
 ## 2026-12-05 07:55 UTC — phase699: production OTA — phase698 (a picked place with the community; the place card)
 
 **Objective**: Owner: 「ota」.

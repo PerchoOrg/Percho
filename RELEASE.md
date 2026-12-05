@@ -17,6 +17,9 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-12-05
+- A shared link opened inside WeChat stays in WeChat, even when the Percho app is installed. Its "See more in the Percho app" button now shows how to get out: tap ··· at the top right, then Open in Safari — which opens the app on that neighbourhood
+
 ### 2026-12-04
 - Avensong's video now ends on the places around it that the video did not show — grouped as groceries, shopping, eating out, things to do and outdoors — with a map you can open, zoom and move around
 - Percho staff have a new FMLS page in the admin tools: five years of Atlanta-area home sales that can be narrowed by county, city, home type, new or resale, and price — with the monthly trend, the price spread, a map of where homes sell, and rankings of the busiest communities and listing offices. It refreshes once a day
