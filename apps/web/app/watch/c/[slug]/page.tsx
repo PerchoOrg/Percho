@@ -132,11 +132,8 @@ export default async function WatchCommunityPage({
       : undefined;
 
   const url = filmUid ? streamManifestUrl(filmUid) : null;
-  const where = community.city ? `${community.city}, ${community.state}` : community.state;
-
   return (
     <WatchFilm
-      eyebrow={`Community · ${where}`}
       name={community.name}
       line={null}
       film={url ? { url, poster: filmUid ? streamPosterUrl(filmUid) : null } : null}

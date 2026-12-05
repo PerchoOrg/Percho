@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:10 UTC — phase705: the shared film fills the screen
+
+**Objective**: Owner: 「并且分享的视频链接打开以后要全屏 现在下面都没占据」; shown the cost (sides cropped ~1/6 each, figures under the title — Suwanee at 20 s), answered 「铺满」 to my proposal of a thin foot.
+**Actions** (`WatchFilm` + the three `/watch` pages): film `object-cover` (was `object-contain object-top`, phase336.3); the foot is the name and the button (plus an agent's card, a home's specs/address line and its FMLS footnote, which stay); the eyebrow ("COMMUNITY · MILTON, GA") is gone everywhere and the city's tagline is no longer passed; the gradient is lighter and shorter (`from-black/80 via-black/40`, `pt-12`). tsc 0, biome clean.
+**Risk he accepted**: callouts drawn from the film's left edge can be cut — the reason for phase336.3.
+
 ## 2026-12-05 07:05 UTC — phase704: in WeChat the shared film's button tries Safari itself, and Safari asks for the app
 
 **Objective**: Owner on phase702: 「不是文字改变 是改变这个button去直接打开safari 然后open app 不要去app store」, and 「去掉最底下的小字feel...」.

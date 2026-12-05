@@ -72,7 +72,6 @@ export default async function WatchHomePage({ params }: { params: Promise<PagePa
   const courtesy = [home.listOfficeName, home.listAgentName].filter(Boolean).join(' · ');
   return (
     <WatchFilm
-      eyebrow={`Home · ${home.city}, ${home.state}`}
       name={usd(home.price) ?? home.address}
       line={[specs(home), home.price !== undefined ? home.address : null]
         .filter(Boolean)
