@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:05 UTC — phase701.1: production OTA — phase701 (Explore page deck button names the place)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — last was phase698 (`dd63cef1…` / `6ebddc46…`); main `d32c3469` differs from it in `apps/mobile` by phase701's `PlaceDeckLink.tsx` only. Usual recipe from ws6 (modules out, `savePhotosPermission` false, per-runtime version lines); tsc 0.
+- 1.1.3 (27): runtime `d4a72525…` — group `8f574a73-2b56-4e37-a788-82cc8cd38739`, tagged.
+- 1.1.2 (25): runtime `e762540b…` — group `a99b612f-d7e6-4321-89ca-a2ddf9122d12`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `d32c3469`. Not seen on a device by me.
+
 ## 2026-12-05 06:55 UTC — phase702: in WeChat the shared film's button says "Open in Safari to open the Percho app"
 
 **Objective**: Owner, after trying phase700 on his phone: "can open after using safari, but can you change the button … to open in safari to open the app". So WeChat → ··· → Open in Safari DOES reach the app on the card (phase700's open question, answered).
