@@ -184,8 +184,14 @@ const GRAPHIC_START =
  */
 const BRAND_LOGO_START =
   /^(an? |the )?((?!sign|signage|wall|building|entrance|with|and|featuring|showing)[^\s,.]+ ){1,4}(logo|wordmark)\b/i;
+/**
+ * A map or a plan named first: a trail-map board is not the park it stands in.
+ * Union Hill Park's one usable photo was "Informational map sign for Big Creek
+ * Greenway", and it played as the park in Windward's re-cut (phase710).
+ */
+const PLAN_START = /^(an? |the )?(\w+ ){0,3}(map|site ?plan|master ?plan|plat)\b/i;
 export const EDITORIAL_DROP_REASON =
-  'food, a business interior, a pet, a logo or a flyer — nothing for a buyer';
+  'food, a business interior, a pet, a logo, a flyer or a map — nothing for a buyer';
 
 /** PURE. Shared by the filter and the shot list, so the two cannot disagree. */
 export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
@@ -193,7 +199,8 @@ export function isEditorialReject(tags: { primary_category?: string; description
     EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
     PET_WORDS.test(tags.description ?? '') ||
     GRAPHIC_START.test((tags.description ?? '').trim()) ||
-    BRAND_LOGO_START.test((tags.description ?? '').trim())
+    BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
+    PLAN_START.test((tags.description ?? '').trim())
   );
 }
 
@@ -208,7 +215,6 @@ export function isEditorialReject(tags: { primary_category?: string; description
  */
 const OWN_BUILDING =
   /\b(club ?house|club|amenity|amenities|community|gate|gated|gatehouse|monument|pavilion|lodge|pool|cabana|townho\w+|homes|residential|hoa)\b/i;
-const PLAN_START = /^(an? |the )?(\w+ ){0,3}(map|site ?plan|master ?plan|plat)\b/i;
 export const NOT_OWN_PLACE_DROP_REASON =
   "a business's shopfront or a site map — not the community's own place";
 

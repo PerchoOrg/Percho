@@ -96,14 +96,6 @@ const BORROWED_NAME_TYPES = new Set([
   'real_estate_agency',
   'car_dealer',
   'car_repair',
-  // A public park named after the area is the city's, not the community's:
-  // "Windward Community Park", a mile from Windward, came in as its own place
-  // and its sign opened the re-planned film (phase708). The community's own
-  // green is in its site's photos; a public park is for research and the fill.
-  'park',
-  'city_park',
-  'state_park',
-  'national_park',
 ]);
 
 const words = (s: string) =>
@@ -124,6 +116,16 @@ export function carriesCommunityName(communityName: string, placeName: string): 
   if (distinctive.length === 0) return ` ${place.join(' ')} `.includes(` ${all.join(' ')} `);
   return distinctive.every((w) => place.includes(w));
 }
+
+/**
+ * A park that carries the community's name is the community's own only when
+ * it is inside it. "Windward Community Park", a city park a mile from
+ * Windward, came in as its own place and its sign opened the re-planned film
+ * (phase708); Medlock Bridge Park, 0.4 mi from its community's centre, is in
+ * that film as its own. Half a mile, from those two (phase710).
+ */
+const PARK_TYPES = new Set(['park', 'city_park', 'state_park', 'national_park']);
+export const OWN_PARK_MAX_M = 805;
 
 /** Is this Places result the community's own place? PURE. */
 export function isOwnPlace(
@@ -150,7 +152,8 @@ export function isOwnPlace(
     return false;
   }
   const d = haversineMeters(center, { lat: p.location.latitude, lng: p.location.longitude });
-  return d <= OWN_PLACE_MAX_M;
+  const isPark = !!p.primaryType && PARK_TYPES.has(p.primaryType);
+  return d <= (isPark ? OWN_PARK_MAX_M : OWN_PLACE_MAX_M);
 }
 
 /** The community's own places, as resolved POIs in the `amenities` bucket. */

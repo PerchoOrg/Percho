@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDITORIAL_DROP_REASON, initialVerdict, isNotOwnPlace } from './shots';
+import { EDITORIAL_DROP_REASON, initialVerdict, isEditorialReject, isNotOwnPlace } from './shots';
 
 const photo = (tags: Record<string, unknown>, source?: string) => ({
   ai_tags: { description: 'x', usable: true, residential_scope: 'none', ...tags },
@@ -61,6 +61,21 @@ describe('initialVerdict — the editorial rejects', () => {
         ok: true,
       });
     }
+  });
+
+  it('drops a map board, keeps a sign that names the place', () => {
+    expect(
+      isEditorialReject({
+        primary_category: 'signage',
+        description: 'Informational map sign for Big Creek Greenway located at Union Hill Park.',
+      }),
+    ).toBe(true);
+    expect(
+      isEditorialReject({
+        primary_category: 'signage',
+        description: 'Entrance sign for Union Hill Park beside a trail map.',
+      }),
+    ).toBe(false);
   });
 
   it("leaves an agent's own upload alone", () => {
