@@ -80,19 +80,28 @@ describe('isOwnPlace', () => {
   });
 });
 
-describe('isOwnPlace — a public park named after the area (phase708)', () => {
-  it("is the city's, not the community's", () => {
+describe('isOwnPlace — a park that carries the name (phase708, phase710)', () => {
+  const park = (latitude: number) =>
+    place({
+      displayName: { text: 'Wild Timber Community Park' },
+      primaryType: 'park',
+      types: ['park'],
+      location: { latitude, longitude: -84.0921 },
+    });
+
+  it("is the community's own inside half a mile", () => {
+    expect(isOwnPlace('Wild Timber', WILD_TIMBER, park(34.1135))).toBe(true);
+  });
+
+  it("is the city's a mile off, where a clubhouse would still count", () => {
+    expect(isOwnPlace('Wild Timber', WILD_TIMBER, park(34.1265))).toBe(false);
     expect(
       isOwnPlace(
         'Wild Timber',
         WILD_TIMBER,
-        place({
-          displayName: { text: 'Wild Timber Community Park' },
-          primaryType: 'park',
-          types: ['park'],
-        }),
+        place({ location: { latitude: 34.1265, longitude: -84.0921 } }),
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 

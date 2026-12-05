@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 23:40 UTC — phase710: Windward ends on its places; a map board is not the place; a park is the community's own inside half a mile
+
+**Objective**: Owner, after Windward's re-cut went live (phase708.1) and my list of what was left: 「全部都做 包括新的结束页」. Read as the three things listed — the after-film page for Windward, the two weak shots, the park rule's distance — not a re-cut of the other films.
+**Actions**:
+- `lib/communities/around.ts`: `windward` joins `AROUND_COMMUNITIES` — its card plays the body cut and stops on "N more places nearby" (server only; the store app has had the page since phase667).
+- `shots.ts` `isEditorialReject`: a photo whose description opens on a map or a plan is dropped anywhere in a film (`PLAN_START`, which the community act already used). Union Hill Park's only usable photo was a trail-map board. Test.
+- `own-places.ts`: phase708's blanket refusal of parks is now a distance — a park carrying the community's name is its own within 805 m of its centre (Medlock Bridge Park 0.4 mi stays, Windward Community Park 1.0 mi does not). Tests.
+- Windward, run `9141264a…`: `around` again (197 library places, 2 searches for the kinds short of six, 25 linked, 110 notes, 24 written), `plan` (29 shots; Union Hill Park out; opens on the clubhouse as before), `generate` (1 queued, 3 re-rendered, local), `assemble` → `e77e5c3c…` ready, whole `f972aa31ea955a0b929507dad738a0d7`, body `c94adfcc67207dcfb92db54607006e5f`.
+**Left as it is**: Cherry Street Brewpub's interior — that photo carries a hand approval (`reviewed_by` set), which the editorial rules do not overrule. Said to the owner.
+**Mistake (phase708.1's wrap-up)**: my claim returned ws7 inside a background command and I never read it; I committed that entry, reset and released in ws6, which the phase709 session had held for five minutes. Its new files survived and its branch held no commit; a tracked edit made before my reset would be gone. Its branch and registry row were put back; told the owner.
+**Verified**: web tsc 0; vitest lib/poi + lib/communities 669; live checks below the merge.
+
 ## 2026-12-05 20:20 UTC — phase708.1: Windward's re-cut is live
 
 **Objective**: Owner on the comparison page: 「上线」. And on the park rule's side effect: 「是假如还是真的有很多这样得例子」.

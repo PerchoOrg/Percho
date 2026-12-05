@@ -32,8 +32,9 @@ import { parseCommunityProfile } from '@/lib/zod/community-profile';
  * community gets an empty answer, and its film plays to its own end as before.
  * Owner 2026-12-04, sending the page to store users: 「只做Avensong一个 之前说过了
  * 没有approval之前不要大规模重组」 — one community until he approves the rest.
+ * Windward on his word, 2026-12-05 (phase710).
  */
-export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong']);
+export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'windward']);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
