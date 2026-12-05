@@ -249,8 +249,18 @@ export default function CommunityWhyScreen() {
 	// More than one film (phase515): the hero plays the one picked.
 	const films = listedFilms(data);
 	const film = playingFilm(films, pickedFilm, data.videoUrl);
-	const videoUrl = film?.videoUrl ?? data.videoUrl;
-	const segments = film ? (film.tourSegments ?? []) : (data.tourSegments ?? []);
+	// Percho's own film is the one the feed card plays — without its end card
+	// where there is such a cut — and ends as the card does (phase681; owner:
+	// 「用一样的视频和结尾」). A Spotlight picked here ends on its agent's card.
+	const pageFilmUrl = film?.videoUrl ?? data.videoUrl;
+	const ownFilm = !!pageFilmUrl && pageFilmUrl === data.videoUrl;
+	const bodyCut = ownFilm && !!data.bodyVideoUrl;
+	const videoUrl = bodyCut ? data.bodyVideoUrl : pageFilmUrl;
+	const segments = bodyCut
+		? (data.bodyTourSegments ?? [])
+		: film
+			? (film.tourSegments ?? [])
+			: (data.tourSegments ?? []);
 	const filmBy = film?.by;
 	// The picked film's own photos (phase626); the page's on an older API.
 	const photos = wallPhotos(film?.photos ? film : data);
@@ -310,11 +320,7 @@ export default function CommunityWhyScreen() {
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}
 					title={{ name: data.name, ...(place ? { where: place } : {}) }}
-					// Percho's own film ends on the places around it; a Spotlight
-					// picked on this page ends on its agent's card.
-					{...(videoUrl && videoUrl === data.videoUrl
-						? { aroundOf: data.slug }
-						: {})}
+					{...(ownFilm ? { aroundOf: { slug: data.slug, body: bodyCut } } : {})}
 					{...(filmBy
 						? {
 								agent: {
