@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:35 UTC — phase703.1: production OTA — phase703 (Explore page buttons draw at once)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — last was phase701 (`8f574a73…` / `a99b612f…`); main `50f985b8` differs from it in `apps/mobile` by phase703's `FilmRecutBar.tsx` + `PlaceDeckLink.tsx` and phase704's `share-link.test.ts` (test only, not in the bundle). Main whole, usual recipe from ws6; tsc 0.
+- 1.1.3 (27): runtime `d4a72525…` — group `356fd856-ea5c-4e59-96f5-ca4b0f874f98`, tagged.
+- 1.1.2 (25): runtime `e762540b…` — group `b470c0d9-0cd1-4993-80f3-3e7c7e179e29`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `50f985b8`. Not seen on a device by me.
+
 ## 2026-12-05 07:10 UTC — phase705: the shared film fills the screen
 
 **Objective**: Owner: 「并且分享的视频链接打开以后要全屏 现在下面都没占据」; shown the cost (sides cropped ~1/6 each, figures under the title — Suwanee at 20 s), answered 「铺满」 to my proposal of a thin foot.
