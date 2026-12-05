@@ -82,12 +82,37 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
   /** The way out of WeChat is shown (phase700). */
   const [guide, setGuide] = useState(false);
 
-  /** The app button: in WeChat it shows the way out instead of going anywhere. */
+  /**
+   * The app button in WeChat (phase704, owner: 「改变这个button去直接打开safari
+   * 然后open app 不要去app store」): hand this page to Safari with iOS's
+   * `x-safari-https:` address, marked `open=app`. WeChat may refuse it — still
+   * here after a moment, the pointer to its ··· menu shows instead.
+   */
   const openApp = (e: { preventDefault: () => void }) => {
     if (!cta.wechat) return;
     e.preventDefault();
-    setGuide(true);
+    const url = new URL(window.location.href);
+    url.searchParams.set('open', 'app');
+    window.location.href = `x-safari-${url.href}`;
+    window.setTimeout(() => {
+      if (document.visibilityState === 'visible') setGuide(true);
+    }, 1500);
   };
+
+  /**
+   * Opened in Safari with `open=app` (from WeChat, above): ask iOS for the app
+   * on this place. A link to this site from this site never leaves Safari, so
+   * it goes by the app's own scheme — `percho:///watch/…`, which the app maps
+   * like the universal link. Once only: the mark is taken off the address.
+   */
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('open') !== 'app' || /MicroMessenger/i.test(navigator.userAgent))
+      return;
+    url.searchParams.delete('open');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    window.location.href = `percho://${url.pathname}${url.search}`;
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -282,9 +307,6 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
         >
           {cta.label}
         </a>
-        <p className="mt-2 text-center text-white/70 text-xs">
-          {VISION} {cta.note}.
-        </p>
         {footnote ? <div className="mt-3">{footnote}</div> : null}
       </div>
 

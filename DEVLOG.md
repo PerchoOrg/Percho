@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:05 UTC — phase704: in WeChat the shared film's button tries Safari itself, and Safari asks for the app
+
+**Objective**: Owner on phase702: 「不是文字改变 是改变这个button去直接打开safari 然后open app 不要去app store」, and 「去掉最底下的小字feel...」.
+**Actions** (`WatchFilm`):
+- WeChat tap → `x-safari-https://<this page>?open=app` (iOS's address for "open this in Safari"). If the page is still visible 1.5 s later, WeChat refused it and phase700's pointer to ··· shows.
+- Safari with `open=app` (not WeChat) → drops the mark from the address, then `percho:///watch/<kind>/<slug>` — the app's own scheme, because a link from www.percho.co to itself never leaves Safari. iOS asks "Open in Percho?"; the app maps the path as it maps the universal link (`appPathForSharedPath` strips scheme and empty host — test added in `share-link.test.ts`, no app change).
+- The line under the button (vision line + note) removed; the end card keeps both.
+**Not verified — needs his phone**: whether WeChat lets `x-safari-https:` through (it whitelists schemes; if not, the pointer shows, as in phase700). A buyer WITHOUT the app who reaches Safari this way gets Safari's "cannot open the page" alert from `percho://`, then the page as normal.
+**Open**: full-screen film — asked him (phase702 reply), unanswered.
+
 ## 2026-12-05 07:20 UTC — phase703: Explore page buttons draw at once
 
 **Objective**: owner: the buttons on an Explore page ("Communities in …" / "Homes in …", Re-cut video) 「总是过几秒才load出来」.

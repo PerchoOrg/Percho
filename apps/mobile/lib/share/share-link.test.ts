@@ -73,6 +73,15 @@ describe("appPathForSharedPath", () => {
 		);
 	});
 
+	it("takes the same path by the app's own scheme (the web page's Safari hand-off)", () => {
+		expect(
+			appPathForSharedPath("percho:///watch/c/northbrooke?agent=vivian"),
+		).toBe("/feed?shared=community:northbrooke");
+		expect(appPathForSharedPath("percho:///watch/home/abc")).toBe(
+			"/listing/abc",
+		);
+	});
+
 	it("opens the web pages in the deck too", () => {
 		expect(appPathForSharedPath("/c/northbrooke")).toBe(
 			"/feed?shared=community:northbrooke",
