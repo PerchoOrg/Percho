@@ -75,7 +75,6 @@ import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { TourHero } from "../../components/community/TourHero";
-import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { apiBase } from "../../lib/api/base";
 import {
 	TILE_DRIVES,
@@ -643,7 +642,6 @@ export default function CityScreen() {
 						google={data.credits.google}
 						commons={data.credits.commons}
 					/>
-					<WrongOnPage place={{ cityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
 
