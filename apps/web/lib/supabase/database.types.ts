@@ -3594,6 +3594,7 @@ export type Database = {
           google_place_id: string
           id: string
           location: unknown
+          note: string | null
           primary_type: string | null
           rating: number | null
           raw_place: Json | null
@@ -3613,6 +3614,7 @@ export type Database = {
           google_place_id: string
           id?: string
           location?: unknown
+          note?: string | null
           primary_type?: string | null
           rating?: number | null
           raw_place?: Json | null
@@ -3632,6 +3634,7 @@ export type Database = {
           google_place_id?: string
           id?: string
           location?: unknown
+          note?: string | null
           primary_type?: string | null
           rating?: number | null
           raw_place?: Json | null
@@ -4667,6 +4670,15 @@ export type Database = {
       populate_geometry_columns:
         | { Args: { tbl_oid: unknown; use_typmod?: boolean }; Returns: number }
         | { Args: { use_typmod?: boolean }; Returns: string }
+      pois_near: {
+        Args: { p_lat: number; p_lng: number; p_radius_m: number }
+        Returns: {
+          id: string
+          google_place_id: string
+          raw_place: Json | null
+          note: string | null
+        }[]
+      }
       postgis_constraint_dims: {
         Args: { geomcolumn: string; geomschema: string; geomtable: string }
         Returns: number
