@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 01:35 UTC — phase682: demo — the page after the film: ground, a Resources tab, the heart
+
+**Objective**: Owner on phase681: 「现在最后一页黑色背景 有点不搭配 / 最后一个页面还可以再加一个tab 把exploration里的resources移到这里 / 你再设计给我demo看看 / 你这个爱心画的不好看有点扁平 要可爱一点」.
+**Actions**: `apps/web/public/demos/nearby-ending-v3/` (Chinese, Avensong's live data: 29 places from `/around`, the profile's links). Three grounds beside the present dark one — A white, B the film's last frame under a white veil, C a white sheet rising over the last frame; three tabs (Photos / Map / Resources) drawn on A; three hearts beside the present one, at map size and enlarged. In every frame the card's own buttons keep their places and Watch again moves to the top-left slot the place label leaves.
+**Open (his)**: ground A/B/C; heart 1/2/3; whether Resources leaves the Explore page or stays in both.
+**Nothing built in the app.**
+
 ## 2026-12-04 23:20 UTC — phase681: the Explore film is the card's film and ends as the card does; a tap pauses; the card's buttons stay on the page after the film
 
 **Objective**: Owner on phase680, four notes: (1) feed, the page after the film / its map — 「community星星可以变成红色爱心 其他poi再小一点点 除了watch again 应该还是要提供dont like, like, and share buttons, explore and potential home buttons」; (2) 「explore 里的小屏幕 以及大屏幕 的最后结尾要和feed里保持一样（不要名字 要places nearby... 不要被卡掉声音）用一样的视频和结尾」; (3) a tap on the Explore film pauses, only the button enlarges; (4) the whole-screen last page needs the other buttons, 「尤其是退出按钮」.
