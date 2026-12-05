@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 05:10 UTC — phase690: on the card's last page Explore sits at the right end of the title's line
+
+**Objective**: Owner: 「move explore button from bottom right to top right for feed last page, on the most right side of more places nearby」.
+**Actions**: `AroundPage.titleAction` — a control at the right end of the "N more places nearby" line, armed like the page's own. `CommunityFace` passes its Explore there as a 36 pt green disc (same glyph, `EXPLORE_TAP_TARGET`) and leaves it out of the lower-right column while the page is up; Homes stays where it was. The Explore page's own hero has no such button and is unchanged.
+**Verified**: tsc, biome. Not on a device.
+
 ## 2026-12-05 04:50 UTC — phase689: all profiles rebuilt; Reddit links open outside the app
 
 **Objective**: Owner: 「重跑」 (phase688's links for every community), then, from the Tools grid: 「it says been blocked by network security for reddit and website」.
