@@ -39,6 +39,7 @@
 
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
+import { AROUND_COMMUNITIES } from '@/lib/communities/around';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
 import { type CommunityPhotoDTO, fetchCommunityPhotos } from '@/lib/communities/photos';
@@ -136,6 +137,14 @@ export interface CommunityDetailDTO {
    * made of.
    */
   tourSegments?: TourSegment[];
+  /**
+   * The film without its end card, and its own segments — what the feed card
+   * plays for a community that draws its own last page (phase678). The phone's
+   * page plays this one too, so both end the same way (phase681; owner:
+   * 「用一样的视频和结尾」). Absent when there is no such cut.
+   */
+  bodyVideoUrl?: string;
+  bodyTourSegments?: TourSegment[];
   /**
    * Every film of the community when it has more than one (phase515): Percho's
    * own first, then each agent's Spotlight, the earliest live first. The page
@@ -280,6 +289,9 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     };
   });
   const segments = uid ? videos.segmentsByCommunity.get(row.id) : undefined;
+  // The feed's rule (`/api/mobile/feed`): the body cut only where the card
+  // draws its own last page.
+  const body = AROUND_COMMUNITIES.has(row.slug) ? videos.bodyByCommunity.get(row.id) : undefined;
   const detail = projectCommunityDetail(row, poiCounts[row.id], videoUrl, segments);
   if (!detail) return detail;
   const glance = communityGlance({
@@ -296,6 +308,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     ...(profile ? { profile } : {}),
     ...(glance ? { glance } : {}),
     ...(films.length > 0 ? { films } : {}),
+    ...(body ? { bodyVideoUrl: streamManifestUrl(body.uid), bodyTourSegments: body.segments } : {}),
     // A credit with no film on the page would credit nothing the buyer sees.
     ...(detail.videoUrl && photoCredits.length > 0 ? { photoCredits } : {}),
     ...(photos.length > 0 ? { photos } : {}),

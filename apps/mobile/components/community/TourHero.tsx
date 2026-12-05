@@ -154,11 +154,13 @@ export interface TourHeroProps {
 	/** The place's name over where it is, drawn at the whole screen only. */
 	title?: { name: string; where?: string };
 	/**
-	 * The community whose places close the film at the whole screen — the
-	 * feed card's page after the film, photos and map (`AroundPage`). Absent
-	 * for a city, and for a Spotlight.
+	 * The community whose places close the film — the feed card's page after
+	 * the film, photos and map (`AroundPage`), at either size (phase681;
+	 * owner: 「小屏幕 以及大屏幕 的最后结尾要和feed里保持一样」). `body`: the
+	 * film playing is the cut without its end card, as on the card. Absent for
+	 * a city, and for a Spotlight.
 	 */
-	aroundOf?: string;
+	aroundOf?: { slug: string; body: boolean };
 }
 
 /** A touch on the page after the film that moved less than this was a tap. */
@@ -366,13 +368,19 @@ export function TourHero(props: TourHeroProps) {
 	// `/demos/explore-film-controls-v1`). It was a scrolling row of pills.
 	const progress = tourGroupProgress(segments, keyByIndex, ratio);
 
-	// The page after the film, at the whole screen only: the 46% hero has no
-	// room for it, and there the film loops as it always has.
-	const around = useCommunityAround(aroundOf ?? "", !!aroundOf && expanded);
+	// The page after the film. The mark is on the film that is playing: the
+	// body cut's own, or the whole film's.
+	const aroundSlug = aroundOf?.slug;
+	const around = useCommunityAround(aroundSlug ?? "", !!aroundSlug);
 	const stopAt =
-		expanded && around && around.kinds.length > 0
-			? around.wholeEndCardAt
+		around && around.kinds.length > 0
+			? aroundOf?.body
+				? around.endCardAt
+				: around.wholeEndCardAt
 			: undefined;
+	// A tap on the film holds it, and another lets it go (phase681; owner:
+	// 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
+	const [paused, setPaused] = useState(false);
 	const [ended, setEnded] = useState(false);
 	const onStop = useCallback(() => setEnded(true), []);
 	const [aroundMode, setAroundMode] = useState<AroundMode>("photos");
@@ -381,12 +389,6 @@ export function TourHero(props: TourHeroProps) {
 		setAroundMode("photos");
 		setEnded(false);
 	};
-	// Back to the page: the film from its start, looping.
-	useEffect(() => {
-		if (expanded || !ended) return;
-		seekRef.current?.(0);
-		setEnded(false);
-	}, [expanded, ended]);
 	const showAround = ended && !!around;
 	/*
 	 * `AroundPage`'s controls arm a target on touch start and expect the feed
@@ -403,16 +405,16 @@ export function TourHero(props: TourHeroProps) {
 		if (target === AROUND_PHOTOS_TAP_TARGET) return setAroundMode("photos");
 		if (target === AROUND_MAP_TAP_TARGET) return setAroundMode("map");
 		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
-		if (!aroundOf) return;
+		if (!aroundSlug) return;
 		if (target === AROUND_OPEN_TAP_TARGET) {
-			router.push({ pathname: "/around/[slug]", params: { slug: aroundOf } });
+			router.push({ pathname: "/around/[slug]", params: { slug: aroundSlug } });
 			return;
 		}
 		const place = aroundPlaceId(target);
 		if (place !== null) {
 			router.push({
 				pathname: "/around/[slug]",
-				params: { slug: aroundOf, place },
+				params: { slug: aroundSlug, place },
 			});
 		}
 	};
@@ -458,10 +460,9 @@ export function TourHero(props: TourHeroProps) {
 		<View style={{ width, height, backgroundColor: explore.overlayBg }}>
 			{videoUrl ? (
 				<Pressable
-					onPress={onToggleExpand}
-					disabled={!onToggleExpand || expanded}
+					onPress={() => setPaused((was) => !was)}
 					accessibilityRole="button"
-					accessibilityLabel="Watch the film full screen"
+					accessibilityLabel={paused ? "Play" : "Pause"}
 				>
 					<TourVideo
 						url={videoUrl}
@@ -472,7 +473,7 @@ export function TourHero(props: TourHeroProps) {
 						onActiveChange={onTick}
 						seekRef={seekRef}
 						// The film and its sound wait under the photos too.
-						suspended={!pageFocused || showingPhotos || showAround}
+						suspended={!pageFocused || showingPhotos || showAround || paused}
 						{...(stopAt !== undefined ? { stopAt, onStop } : {})}
 					/>
 				</Pressable>
@@ -533,32 +534,13 @@ export function TourHero(props: TourHeroProps) {
 				pointerEvents="none"
 			/>
 
-			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
-				<Pressable
-					onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
-					hitSlop={10}
-					style={({ pressed }) => [
-						CORNER_DISC_STYLE,
-						pressed && styles.pressed,
-					]}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					<Text style={styles.backGlyph}>←</Text>
-				</Pressable>
-				{/* The feed card's row. Sound is the global setting, so muting
-				    here mutes the feed too, as before; only a film has one. */}
-				<CardCorner
-					inline
-					{...(videoUrl
-						? { sound: { on: soundOn, onPress: toggleSound } }
-						: {})}
-					save={{ saved, onPress: onToggleSave }}
-					{...(onShare ? { share: { onPress: onShare } } : {})}
-					hide={{ on: hidden, onPress: onToggleHide }}
-					{...(agent ? { agent } : {})}
-				/>
-			</View>
+			{paused && !showingPhotos && !showAround && (
+				<View style={styles.pausedWrap} pointerEvents="none">
+					<View style={styles.pausedDisc}>
+						<View style={styles.pausedGlyph} />
+					</View>
+				</View>
+			)}
 
 			{showAround && around && (
 				<View style={StyleSheet.absoluteFill}>
@@ -600,7 +582,36 @@ export function TourHero(props: TourHeroProps) {
 				</View>
 			)}
 
-			{videoUrl && onToggleExpand && !showingPhotos && !showAround && (
+			{/* Over the page after the film too: back, and the card's row — like,
+			    hide, share (phase681; owner: 「还要有其他按钮 尤其是退出按钮」). */}
+			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
+				<Pressable
+					onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
+					hitSlop={10}
+					style={({ pressed }) => [
+						CORNER_DISC_STYLE,
+						pressed && styles.pressed,
+					]}
+					accessibilityRole="button"
+					accessibilityLabel="Back"
+				>
+					<Text style={styles.backGlyph}>←</Text>
+				</Pressable>
+				{/* The feed card's row. Sound is the global setting, so muting
+				    here mutes the feed too, as before; only a film has one. */}
+				<CardCorner
+					inline
+					{...(videoUrl
+						? { sound: { on: soundOn, onPress: toggleSound } }
+						: {})}
+					save={{ saved, onPress: onToggleSave }}
+					{...(onShare ? { share: { onPress: onShare } } : {})}
+					hide={{ on: hidden, onPress: onToggleHide }}
+					{...(agent ? { agent } : {})}
+				/>
+			</View>
+
+			{videoUrl && onToggleExpand && !showingPhotos && (
 				<Pressable
 					onPress={onToggleExpand}
 					hitSlop={8}
@@ -610,7 +621,11 @@ export function TourHero(props: TourHeroProps) {
 					}
 					style={({ pressed }) => [
 						styles.openFilm,
-						{ bottom: (strip ? 50 : 14) + (stills ? 46 : 0) + lift },
+						{
+							bottom: showAround
+								? 14 + lift
+								: (strip ? 50 : 14) + (stills ? 46 : 0) + lift,
+						},
 						pressed && styles.pressed,
 					]}
 				>
@@ -823,6 +838,33 @@ const styles = StyleSheet.create({
 	},
 	titleWhere: { fontFamily: fonts.ui, fontSize: 15, color: explore.onMediaDim },
 	aroundGround: { backgroundColor: explore.overlayBg },
+	pausedWrap: {
+		position: "absolute",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	pausedDisc: {
+		width: 64,
+		height: 64,
+		borderRadius: 32,
+		alignItems: "center",
+		justifyContent: "center",
+		backgroundColor: redline.photoPill,
+	},
+	/** A play triangle, from borders. */
+	pausedGlyph: {
+		marginLeft: 5,
+		borderTopWidth: 11,
+		borderBottomWidth: 11,
+		borderLeftWidth: 18,
+		borderTopColor: "transparent",
+		borderBottomColor: "transparent",
+		borderLeftColor: explore.onMedia,
+	},
 	aroundFrame: { position: "absolute", left: 0, right: 0, bottom: 0 },
 	switchCell: {
 		paddingHorizontal: 12,

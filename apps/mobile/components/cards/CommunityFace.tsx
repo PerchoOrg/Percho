@@ -812,6 +812,7 @@ export function CommunityFace({
 			: undefined;
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
+	const showAround = ended && !!around;
 	const replay = useAroundStore((s) => s.replay[card.id] ?? 0);
 	// A card that leaves the top starts over when it comes back (the play-gate
 	// rewinds it), so the page goes with it.
@@ -914,6 +915,21 @@ export function CommunityFace({
 				</View>
 			)}
 
+			{/* The page after the film (phase663). Under the row of discs and the
+			    round buttons, which stay on it (phase681; owner: 「除了watch
+			    again 应该还是要提供dont like, like, and share buttons, explore
+			    and potential home buttons」); over the place label. The name,
+			    the scrim and the bar step out while it is up. */}
+			{showAround && around && (
+				<AroundPage
+					around={around}
+					poster={card.heroUrl}
+					mode={aroundMode}
+					arm={arm}
+					headTop={CORNER_INSET + CORNER_DISC + 10}
+				/>
+			)}
+
 			{/* Top-RIGHT: mute, save and share, three discs in one row
 			    (phase394, owner pick "C" off `/demos/card-actions-v1`), and in
 			    the feed a fourth, the thumbs-down (phase414). The heart is the
@@ -971,7 +987,7 @@ export function CommunityFace({
 				locations={[0.55, 0.78, 1]}
 				start={{ x: 0, y: 0 }}
 				end={{ x: 0, y: 1 }}
-				style={styles.scrim}
+				style={[styles.scrim, showAround && styles.gone]}
 				pointerEvents="none"
 			/>
 
@@ -990,6 +1006,7 @@ export function CommunityFace({
 			<View
 				style={[
 					styles.info,
+					showAround && styles.gone,
 					(!!onExplore || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
 				]}
 			>
@@ -1167,7 +1184,7 @@ export function CommunityFace({
 					</GestureDetector>
 				</>
 			)}
-			{!!card.videoUrl && !byChapter && (
+			{!!card.videoUrl && !byChapter && !showAround && (
 				<GestureDetector gesture={scrub}>
 					{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
 					    padding gives it a ~28pt band while the bar stays 3pt, which
@@ -1203,15 +1220,6 @@ export function CommunityFace({
 						</View>
 					</View>
 				</GestureDetector>
-			)}
-
-			{ended && around && (
-				<AroundPage
-					around={around}
-					poster={card.heroUrl}
-					mode={aroundMode}
-					arm={arm}
-				/>
 			)}
 		</View>
 	);
@@ -1556,6 +1564,8 @@ const styles = StyleSheet.create({
 		zIndex: 3,
 	},
 	action: { width: ACTIONS_WIDTH, alignItems: "center", gap: ACTION_LABEL_GAP },
+	/** Out of the way while the page after the film is up. */
+	gone: { display: "none" },
 	actionDisc: {
 		width: ACTION_DISC,
 		height: ACTION_DISC,

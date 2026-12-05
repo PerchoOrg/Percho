@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 23:20 UTC — phase681: the Explore film is the card's film and ends as the card does; a tap pauses; the card's buttons stay on the page after the film
+
+**Objective**: Owner on phase680, four notes: (1) feed, the page after the film / its map — 「community星星可以变成红色爱心 其他poi再小一点点 除了watch again 应该还是要提供dont like, like, and share buttons, explore and potential home buttons」; (2) 「explore 里的小屏幕 以及大屏幕 的最后结尾要和feed里保持一样（不要名字 要places nearby... 不要被卡掉声音）用一样的视频和结尾」; (3) a tap on the Explore film pauses, only the button enlarges; (4) the whole-screen last page needs the other buttons, 「尤其是退出按钮」.
+**Found**: (4) was a bug — phase680 drew the page after the film OVER the hero's top row, so back and the row were covered and nothing but Watch again was left. (2): the page played the whole film (end card, music cut at the stop) while the card plays the body cut (phase678).
+**Actions**:
+- Web `fetchCommunityDetail` answers `bodyVideoUrl` / `bodyTourSegments` by the feed's own rule (`AROUND_COMMUNITIES` + `bodyByCommunity`).
+- `app/community/[slug].tsx`: Percho's own film plays the body cut and its segments when there is one; `aroundOf={{ slug, body }}`.
+- `TourHero`: the places are read at either size and the film stops at the mark of the film playing (`endCardAt` on the body cut, `wholeEndCardAt` otherwise); the page after the film is drawn UNDER the top row (back, sound, heart, share, thumbs-down) and the white four-corner disc stays on it. A tap on the film pauses / plays (a play mark while held); only the disc enlarges.
+- `CommunityFace`: `AroundPage` moved under the row of discs and the Homes / Explore buttons, which stay; the name, scrim and bar are `display: none` while it is up. `AroundPage.headTop` starts its head under the row.
+- `AroundMap`: the community is a red heart (`#E5484D`, 36) instead of the green star; a place's photo 28 → 24, picked 40 → 36.
+**Verified**: mobile tsc 0, biome clean on touched files, vitest 1221; web tsc 0, communities tests 117. **Not on a device.**
+**Next steps**: owner looks via Metro; cities on his word; OTA only on his word.
+
 ## 2026-12-04 22:40 UTC — phase680: the Explore page's film opens to the whole screen in place, and ends on the places around it (replaces phase679)
 
 **Objective**: Owner on phase679: 「把 Explore 页的视频原地放大 - 要显示location和distance」. phase679 had opened the feed card on its own page; he meant the page's own film, grown where it is — with the earlier asks standing (four-corner button, a new position, 「最后也要和avansong一样的photo 和map」, communities first).

@@ -92,6 +92,13 @@ export interface CommunityDetailDTO {
 	/** Present only when `videoUrl` is the assembled tour. */
 	tourSegments?: TourSegment[];
 	/**
+	 * The film without its end card, and its segments — what the feed card
+	 * plays where it draws its own last page. The page plays it too, so both
+	 * end the same way (phase681). Absent when there is no such cut.
+	 */
+	bodyVideoUrl?: string;
+	bodyTourSegments?: TourSegment[];
+	/**
 	 * Every film of the community when it has more than one (phase515) —
 	 * Percho's own first, then each agent's Spotlight. Absent for a community
 	 * with one film, and on an older API. Read through `lib/community/films.ts`.

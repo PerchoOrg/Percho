@@ -62,6 +62,7 @@ export function AroundPage({
 	poster,
 	mode,
 	arm,
+	headTop = 22,
 }: {
 	around: Around;
 	/** The film's poster — blurred behind the page so it still reads as the card. */
@@ -69,6 +70,11 @@ export function AroundPage({
 	mode: AroundMode;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
+	/**
+	 * Where the head starts. The card's own row of discs stays over this page
+	 * (phase681), so the card starts the head under it.
+	 */
+	headTop?: number;
 }) {
 	const places = numberedPlaces(around);
 	const control = useRef(false);
@@ -93,7 +99,7 @@ export function AroundPage({
 			)}
 			<View style={[StyleSheet.absoluteFill, styles.shade]} />
 
-			<View style={styles.head}>
+			<View style={[styles.head, { paddingTop: headTop }]}>
 				<View style={styles.titleRow}>
 					<Text style={styles.title}>
 						{places.length} more {places.length === 1 ? "place" : "places"}{" "}
@@ -257,7 +263,7 @@ export function AroundMap({
 					zIndex={3}
 					tracksViewChanges={false}
 				>
-					<HomeStar />
+					<HomeHeart />
 				</Marker>
 			)}
 			{numberedPlaces(around).map((p) => (
@@ -310,15 +316,16 @@ function PhotoPin({
 }
 
 /**
- * The community itself on the map: a star, a little larger than the places
- * around it (owner 2026-12-04: 「community做成星星？poi要比community本身小一点点」).
+ * The community itself on the map: a red heart, larger than the places around
+ * it. It was a star in the green (phase678); owner 2026-12-04: 「community星星
+ * 可以变成红色爱心 其他poi再小一点点」.
  */
-function HomeStar() {
+function HomeHeart() {
 	return (
-		<Svg width={STAR} height={STAR} viewBox="0 0 24 24">
+		<Svg width={HEART} height={HEART} viewBox="0 0 24 24">
 			<Path
-				d="M12 1.8l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.8l-6.2 3.3 1.2-7L1.9 9.2l7-1z"
-				fill={colors.accent}
+				d="M12 20.6s-7.6-4.5-9.5-9.2C1.2 8 3.2 4.6 6.7 4.6c2.1 0 3.8 1.1 5.3 3 1.5-1.9 3.2-3 5.3-3 3.5 0 5.5 3.4 4.2 6.8-1.9 4.7-9.5 9.2-9.5 9.2z"
+				fill={HEART_RED}
 				stroke={colors.bg}
 				strokeWidth={1.6}
 				strokeLinejoin="round"
@@ -327,8 +334,9 @@ function HomeStar() {
 	);
 }
 
-/** The star's size; a place's photo is a little smaller. */
-const STAR = 36;
+/** The heart's size; a place's photo is smaller. */
+const HEART = 36;
+const HEART_RED = "#E5484D";
 
 /**
  * What a picked place is, under the map (owner 2026-12-04: 「下方显示一些基本
@@ -516,18 +524,18 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	photoPin: {
-		width: 28,
-		height: 28,
-		borderRadius: 14,
+		width: 24,
+		height: 24,
+		borderRadius: 12,
 		borderWidth: 2,
 		borderColor: colors.bg,
 		backgroundColor: colors.surface2,
 		overflow: "hidden",
 	},
 	photoPinOn: {
-		width: 40,
-		height: 40,
-		borderRadius: 20,
+		width: 36,
+		height: 36,
+		borderRadius: 18,
 		borderColor: colors.accent,
 		borderWidth: 3,
 	},
