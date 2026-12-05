@@ -927,6 +927,22 @@ export function CommunityFace({
 					mode={aroundMode}
 					arm={arm}
 					top={CORNER_INSET}
+					{...(onExplore
+						? {
+								titleAction: {
+									target: EXPLORE_TAP_TARGET,
+									children: (
+										<View
+											style={[styles.titleExplore, styles.actionDiscGreen]}
+											accessibilityRole="button"
+											accessibilityLabel={`Explore ${card.name}`}
+										>
+											<ActionGlyph name="explore" color="#FFFFFF" />
+										</View>
+									),
+								},
+							}
+						: {})}
 				/>
 			)}
 
@@ -1072,7 +1088,7 @@ export function CommunityFace({
 			    Explore is what breathes at 82%, and the LOWER of the two (phase583; owner: 「explore在下」),
 			    so it is in the same place on a card with one button and a card
 			    with two. */}
-			{(!!onExplore || !!deck) && (
+			{((!!onExplore && !showAround) || !!deck) && (
 				<View style={styles.actions}>
 					{!!deck && (
 						<Pressable
@@ -1107,7 +1123,8 @@ export function CommunityFace({
 							</Text>
 						</Pressable>
 					)}
-					{!!onExplore && (
+					{/* On the page after the film Explore is on its title's line. */}
+					{!!onExplore && !showAround && (
 						<Animated.View style={breathing}>
 							<Pressable
 								onTouchStart={arm(EXPLORE_TAP_TARGET)}
@@ -1604,6 +1621,13 @@ const styles = StyleSheet.create({
 	actionDiscWhite: { backgroundColor: "rgba(255,255,255,0.92)" },
 	/** On the white page after the film a white disc is not there (phase686). */
 	actionDiscGreen: { backgroundColor: colors.cta },
+	titleExplore: {
+		width: 36,
+		height: 36,
+		borderRadius: 18,
+		alignItems: "center",
+		justifyContent: "center",
+	},
 	actionLabelInk: { color: colors.ink, textShadowColor: "transparent" },
 	actionLabel: {
 		fontSize: 11.5,

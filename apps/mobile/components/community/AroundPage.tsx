@@ -27,7 +27,7 @@ import { LinearGradient } from "expo-linear-gradient";
  * control armed first — the first version let the page's arm overwrite the
  * control's, and Map and Watch again did nothing.
  */
-import { type Ref, useRef, useState } from "react";
+import { type ReactNode, type Ref, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
@@ -74,6 +74,7 @@ export function AroundPage({
 	arm,
 	top = 12,
 	againLeft = 12,
+	titleAction,
 }: {
 	around: Around;
 	/** The film's poster, at the head of the page, fading into its white. */
@@ -88,6 +89,13 @@ export function AroundPage({
 	top?: number;
 	/** Watch again's left edge — past the hero's back button on a page. */
 	againLeft?: number;
+	/**
+	 * A control at the right end of the title's line — the card's Explore
+	 * button, which sat at the lower right over the photos (phase690; owner:
+	 * 「move explore button from bottom right to top right … on the most right
+	 * side of more places nearby」). It arms `target` like the page's own.
+	 */
+	titleAction?: { target: string; children: ReactNode };
 }) {
 	const places = numberedPlaces(around);
 	const resources = linkGroups(around.links);
@@ -142,9 +150,17 @@ export function AroundPage({
 			</View>
 
 			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
-				<Text style={styles.title}>
-					{places.length} more {places.length === 1 ? "place" : "places"} nearby
-				</Text>
+				<View style={styles.titleRow}>
+					<Text style={styles.title}>
+						{places.length} more {places.length === 1 ? "place" : "places"}{" "}
+						nearby
+					</Text>
+					{titleAction && (
+						<View onTouchStart={press(titleAction.target)} hitSlop={8}>
+							{titleAction.children}
+						</View>
+					)}
+				</View>
 				<View style={styles.seg}>
 					{tabs.map((t) => (
 						<View
@@ -494,7 +510,9 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	head: { paddingHorizontal: 20 },
+	titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
 	title: {
+		flex: 1,
 		fontFamily: fonts.display,
 		fontSize: 24,
 		fontWeight: "700",
