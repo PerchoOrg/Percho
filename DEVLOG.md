@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 02:10 UTC — phase685: the map's heart is a white badge; demo round two for the page after the film
+
+**Objective**: Owner on `/demos/nearby-ending-v3`: 「背景再想想 / 爱心2 / 两边都要 加的resource tab里有点乱 要显示每个链接的logo」.
+**Actions**:
+- Mobile `AroundMap`: the community is his pick "2" — a white disc, thin red ring, a small red heart in it (36 pt), in place of phase681's bare heart.
+- `apps/web/public/demos/nearby-ending-v4/` (Chinese, Avensong's data): three new grounds — D the film's last frame fading to white (my recommendation), E a pale sage ground with white cards, F the frame kept sharp under white cards; Resources three ways with each link's site icon — rows, a four-across icon grid, pills with a round icon; a link with no icon gets a green initial tile.
+**Settled**: Resources stays on the Explore page AND gets the tab.
+**Open (his)**: ground D/E/F; Resources 1/2/3. Where the app gets the icons from (bundled for the known sites vs fetched) is undecided — a favicon service would be a new third party (CLAUDE.md §8).
+**Verified**: mobile tsc, biome. Not on a device. No OTA.
+
 ## 2026-12-05 04:52 UTC — phase684: Delete account at the foot of the Account screen
 
 **Objective**: Owner: 「delete account 距离sign out 太近了。。。 需要者delete account吗？」. Kept: App Store Review Guideline 5.1.1(v) — an app that lets people create an account must let them delete it in the app.
