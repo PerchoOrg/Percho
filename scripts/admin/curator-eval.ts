@@ -32,7 +32,6 @@ import {
 } from '../../apps/web/lib/poi/tour-orchestrator/plan.js';
 import { findSchoolAssignment } from '../../apps/web/lib/poi/tour-orchestrator/school-language.js';
 import type { PhotoAnnotation } from '../../apps/web/lib/poi/tour-orchestrator/types.js';
-import { VO_MODEL } from '../../apps/web/lib/poi/tour-orchestrator/vo-pass.js';
 import { loadEnv } from '../seedance-worker/loadEnv.js';
 
 loadEnv();
@@ -125,8 +124,7 @@ async function main(): Promise<void> {
     console.log(
       `\n[run ${run}] ${seconds}s attempts=${plan.curator.attempts} annotated=${plan.curator.annotated}/${photos.length}` +
         ` missing=${plan.curator.missing.length} unknown=${plan.curator.unknown.length}` +
-        ` opener=${openers} closer=${closers} warnings=${plan.warnings.length}` +
-        ` vo=${plan.vo.ok ? VO_MODEL : `FAILED (${plan.vo.error})`}`,
+        ` opener=${openers} closer=${closers} warnings=${plan.warnings.length}`,
     );
     for (const w of plan.warnings) console.log(`  warn ${w.code}: ${w.detail}`);
     for (const d of disagreements) console.log(`  diff ${d}`);

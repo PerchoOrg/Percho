@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type ResearchAttempt, type ResearchMode, researchWithFallback } from './research';
+import {
+  type ResearchAttempt,
+  type ResearchMode,
+  carriedResearch,
+  researchWithFallback,
+} from './research';
 
 const answer = (names: string[]): ResearchAttempt => ({
   ok: true,
@@ -62,5 +67,21 @@ describe('researchWithFallback', () => {
       error: 'Gemini HTTP 503',
       grounded_error: 'Gemini HTTP 503',
     });
+  });
+});
+
+describe('carriedResearch', () => {
+  const research = { agents: { gemini_a: { ok: true } } };
+
+  it('carries a successful research answer and nothing else of the run', () => {
+    expect(
+      carriedResearch({ agent_research: research, resolve: { resolved: [] }, tag: { kept: 3 } }),
+    ).toEqual({ agent_research: research });
+  });
+
+  it('carries nothing from a run whose research failed', () => {
+    expect(carriedResearch({ agent_research: { agents: { gemini_a: { ok: false } } } })).toBeNull();
+    expect(carriedResearch({ tag: { kept: 3 } })).toBeNull();
+    expect(carriedResearch(null)).toBeNull();
   });
 });

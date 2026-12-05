@@ -25,6 +25,7 @@ import { mapLimit } from '@/lib/utils/map-limit';
 import { ADMINISTRATIVE_TYPES, bucketFromPlace } from '../community-tour';
 import { type PlaceResult, searchNearby } from '../google-places';
 import { isReligiousPlace } from '../religious-content';
+import { nameKey, storedPlacesNear } from '../stored-places';
 import { idColumnOf, ownerOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep } from './shared';
 
@@ -41,14 +42,35 @@ const PER_KIND = 6;
 /** New places a community may gain in one run. */
 export const AROUND_NEW_MAX = 30;
 
-/** One Nearby search per kind of place (Places allows a type list per call). */
-const SEARCHES: readonly (readonly string[])[] = [
-  ['supermarket', 'grocery_store', 'asian_grocery_store', 'farmers_market'],
-  ['restaurant', 'cafe', 'bakery', 'ice_cream_shop'],
-  ['shopping_mall', 'department_store', 'book_store', 'market'],
-  ['park', 'playground', 'hiking_area', 'dog_park'],
-  ['gym', 'movie_theater', 'bowling_alley', 'library', 'museum', 'golf_course'],
+/**
+ * One Nearby search per kind of place (Places allows a type list per call),
+ * under the page's own word for the kind (`aroundKind`).
+ */
+const SEARCHES: readonly { kind: string; types: readonly string[] }[] = [
+  {
+    kind: 'errands',
+    types: ['supermarket', 'grocery_store', 'asian_grocery_store', 'farmers_market'],
+  },
+  { kind: 'eat', types: ['restaurant', 'cafe', 'bakery', 'ice_cream_shop'] },
+  { kind: 'shop', types: ['shopping_mall', 'department_store', 'book_store', 'market'] },
+  { kind: 'outdoors', types: ['park', 'playground', 'hiking_area', 'dog_park'] },
+  {
+    kind: 'do',
+    types: ['gym', 'movie_theater', 'bowling_alley', 'library', 'museum', 'golf_course'],
+  },
 ];
+
+/**
+ * The searches still worth paying for once the library has been read
+ * (phase707): a kind the stored places fill to `PER_KIND` is not searched. PURE.
+ */
+export function searchesNeeded(
+  fromLibrary: readonly AroundPick[],
+): readonly { kind: string; types: readonly string[] }[] {
+  const count = new Map<string, number>();
+  for (const p of fromLibrary) count.set(p.kind, (count.get(p.kind) ?? 0) + 1);
+  return SEARCHES.filter((s) => (count.get(s.kind) ?? 0) < PER_KIND);
+}
 
 export interface AroundPick {
   place: PlaceResult;
@@ -143,15 +165,23 @@ export async function runAround(
     (links ?? []).flatMap((l) => (l.pois?.google_place_id ? [l.pois.google_place_id] : [])),
   );
 
-  const candidates: PlaceResult[] = [];
-  for (const includedTypes of SEARCHES) {
+  // The library first: what neighbouring communities' runs stored costs
+  // nothing to link. Google is asked only for the kinds it leaves short.
+  const candidates: PlaceResult[] = await storedPlacesNear(sb, center, RADIUS_M);
+  const searches = searchesNeeded(pickAround(candidates, { center, have, haveByKind: new Map() }));
+  for (const { types } of searches) {
     try {
       candidates.push(
-        ...(await searchNearby({ center, radius: RADIUS_M, maxResultCount: 20, includedTypes })),
+        ...(await searchNearby({
+          center,
+          radius: RADIUS_M,
+          maxResultCount: 20,
+          includedTypes: types,
+        })),
       );
     } catch (err) {
       console.warn('[around] nearby search failed', {
-        includedTypes,
+        includedTypes: types,
         error: (err as Error).message,
       });
     }
@@ -211,6 +241,7 @@ export async function runAround(
 
   const result = {
     candidates: candidates.length,
+    searches: searches.length,
     picked: picks.length,
     added,
     photos,
@@ -222,9 +253,14 @@ export async function runAround(
 }
 
 /**
- * Every place's one sentence (phase698): research's where it wrote one, and
- * for the rest one call that is handed the places by name and type. A failed
- * call leaves research's notes as they are — said, not thrown.
+ * Every place's one sentence (phase698): research's where it wrote one, then
+ * the place's own stored note, and for the rest one call that is handed the
+ * places by name and type. A failed call leaves the notes as they are — said,
+ * not thrown.
+ *
+ * What the call writes is about the place alone, so it is kept on the place
+ * (`pois.note`, phase707): the next run, and the next community that links
+ * the place, does not ask again.
  */
 async function placeNotes(
   sb: TourDb,
@@ -234,7 +270,7 @@ async function placeNotes(
   const [{ data: links }, { data: community }] = (await Promise.all([
     sb
       .from(poisTableOf(run.scope))
-      .select('poi_id, intent_bucket, distance_m, pois!inner(display_name, primary_type)')
+      .select('poi_id, intent_bucket, distance_m, pois!inner(display_name, primary_type, note)')
       .eq(idColumnOf(run.scope), run.entity_id)
       .neq('status', 'rejected')
       .lte('distance_m', RADIUS_M),
@@ -245,11 +281,16 @@ async function placeNotes(
         poi_id: string;
         intent_bucket: string | null;
         distance_m: number | null;
-        pois: { display_name: string; primary_type: string | null } | null;
+        pois: { display_name: string; primary_type: string | null; note: string | null } | null;
       }> | null;
     },
     { data: { name: string; city: string | null } | null },
   ];
+  for (const l of links ?? []) {
+    if (l.pois?.note && l.intent_bucket !== 'amenities' && !highlights[l.poi_id]) {
+      highlights[l.poi_id] = l.pois.note;
+    }
+  }
   const missing = (links ?? [])
     .filter((l) => l.pois && l.intent_bucket !== 'amenities' && !highlights[l.poi_id])
     .slice(0, NOTES_MAX);
@@ -279,6 +320,7 @@ async function placeNotes(
     if (id) {
       highlights[id] = text;
       written += 1;
+      await sb.from('pois').update({ note: text }).eq('id', id).is('note', null);
     }
   }
   return { highlights, written };
@@ -308,15 +350,6 @@ export function parsePlaceNotes(raw: string): Record<string, string> {
     if (line && line.length <= NOTE_MAX_CHARS) out[id] = line;
   }
   return out;
-}
-
-/** "Publix Super Market at Bethany Village" → "publix super market at bethany village". PURE. */
-export function nameKey(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
 }
 
 /**

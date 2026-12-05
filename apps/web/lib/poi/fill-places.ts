@@ -116,11 +116,22 @@ export function pickFill(
 export async function fillSurroundings(
   resolved: ResolvedPoi[],
   center: { lat: number; lng: number },
+  /**
+   * Places the library already holds near here (phase707). When those of the
+   * kinds searched below fill the need, Google is not asked.
+   */
+  stored: readonly PlaceResult[] = [],
 ): Promise<ResolvedPoi[]> {
   const surrounding = resolved.filter((r) => r.bucket !== 'amenities').length;
   const need = FILL_TARGET - surrounding;
   if (need <= 0) return [];
-  const candidates: PlaceResult[] = [];
+  const have = new Set(resolved.map((r) => r.place_id));
+  const wanted = new Set(FILL_SEARCHES.flat());
+  const candidates: PlaceResult[] = stored.filter((p) =>
+    [p.primaryType, ...(p.types ?? [])].some((t) => t && wanted.has(t)),
+  );
+  const fromLibrary = pickFill(candidates, { center, have, need });
+  if (fromLibrary.length >= need) return fromLibrary;
   for (const includedTypes of FILL_SEARCHES) {
     try {
       candidates.push(
@@ -133,5 +144,5 @@ export async function fillSurroundings(
       });
     }
   }
-  return pickFill(candidates, { center, have: new Set(resolved.map((r) => r.place_id)), need });
+  return pickFill(candidates, { center, have, need });
 }

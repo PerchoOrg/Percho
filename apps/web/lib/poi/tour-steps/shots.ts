@@ -1116,7 +1116,6 @@ export async function computeFinalShots(
       violations: plan.violations,
       narration: plan.narration,
       curator: plan.curator,
-      vo: plan.vo,
     },
   };
 }
