@@ -116,7 +116,8 @@ export function AroundPage({
 		else arm(AROUND_PAGE_TAP_TARGET)();
 	};
 	const tabs: { mode: AroundMode; label: string; target: string }[] = [
-		{ mode: "photos", label: "Photos", target: AROUND_PHOTOS_TAP_TARGET },
+		// "Highlights" since phase693 (owner: 「rename photos to highlights」).
+		{ mode: "photos", label: "Highlights", target: AROUND_PHOTOS_TAP_TARGET },
 		{ mode: "map", label: "Map", target: AROUND_MAP_TAP_TARGET },
 		...(resources.length > 0
 			? [
