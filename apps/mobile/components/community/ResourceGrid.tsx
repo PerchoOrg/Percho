@@ -22,23 +22,27 @@ import { colors, fonts } from "../../theme/tokens";
 
 const ACROSS = 4;
 
-function Logo({ url, label }: { url: string; label: string }) {
+function Logo({
+	url,
+	label,
+	small = false,
+}: { url: string; label: string; small?: boolean }) {
 	const logo = logoFor(url);
 	const [failed, setFailed] = useState(false);
 	if (!logo || failed) {
 		return (
-			<View style={[styles.logo, styles.initial]}>
-				<Text style={styles.initialText}>
+			<View style={[styles.logo, styles.initial, small && styles.logoSmall]}>
+				<Text style={[styles.initialText, small && styles.initialTextSmall]}>
 					{label.trim().charAt(0).toUpperCase()}
 				</Text>
 			</View>
 		);
 	}
 	return (
-		<View style={styles.logo}>
+		<View style={[styles.logo, small && styles.logoSmall]}>
 			<Image
 				source={{ uri: logo }}
-				style={styles.logoImage}
+				style={small ? styles.logoImageSmall : styles.logoImage}
 				onError={() => setFailed(true)}
 			/>
 		</View>
@@ -61,8 +65,9 @@ export function ResourceGrid({
 	 */
 	touch?: (url: string) => () => void;
 	/**
-	 * One line a group, its name at the left and its icons scrolling sideways
-	 * to the screen's edge `bleed` away — the Explore page's Tools (phase691;
+	 * One line a group, its name at the left and its links — a small icon and
+	 * the word beside it (phase696: 「图标再小一点 make this section very
+	 * concise」) — scrolling sideways to the screen's edge `bleed` away — the Explore page's Tools (phase691;
 	 * owner: 「dont make tools too long, just one category one line, and you
 	 * can swipe to see more」). The tab on the page after a film keeps the grid.
 	 */
@@ -92,8 +97,8 @@ export function ResourceGrid({
 									onPress={() => void openLink(l.url)}
 									accessibilityRole="link"
 								>
-									<Logo url={l.url} label={l.label} />
-									<Text style={styles.label} numberOfLines={2}>
+									<Logo url={l.url} label={l.label} small />
+									<Text style={styles.lineText} numberOfLines={1}>
 										{l.label}
 									</Text>
 								</Pressable>
@@ -149,15 +154,29 @@ export function ResourceGrid({
 }
 
 const styles = StyleSheet.create({
-	lines: { gap: 14 },
+	lines: { gap: 10 },
 	line: { flexDirection: "row", alignItems: "center" },
 	lineLabel: {
-		width: 82,
+		width: 78,
 		fontFamily: fonts.ui,
-		fontSize: 14,
+		fontSize: 13,
 		color: colors.ink2,
 	},
-	lineTile: { width: 74, alignItems: "center", gap: 5 },
+	lineTile: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		marginRight: 14,
+	},
+	lineText: {
+		fontFamily: fonts.ui,
+		fontSize: 14,
+		fontWeight: "500",
+		color: colors.ink,
+	},
+	logoSmall: { width: 22, height: 22, borderRadius: 6 },
+	logoImageSmall: { width: 16, height: 16, borderRadius: 3 },
+	initialTextSmall: { fontSize: 12 },
 	group: { marginBottom: 14 },
 	groupLabel: {
 		fontFamily: fonts.ui,
