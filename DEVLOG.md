@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 05:50 UTC — phase692: on the card's last page Homes is a worded button under the title
+
+**Objective**: Owner, after phase690/691: 「yes homes too, and say it clearly "home for sale in xxx"」. Read as: the card's Homes button leaves the lower right of the last page too, and says what it opens.
+**Actions**: `AroundPage.underTitle` — a control on its own line under the title, at the right. `CommunityFace` passes the deck there as a green pill "Homes for sale in <name> ›" (`DECK_TAP_TARGET`); the lower-right column is not drawn at all while the page is up. Only a community with homes in the pool has it.
+**Assumption**: he may have meant the Tools tab's Homes row instead (my last message offered both); asked.
+**Verified**: tsc, biome. Not on a device.
+
 ## 2026-12-05 05:30 UTC — phase691: the Explore page's Tools is one line a category
 
 **Objective**: Owner: 「in the explore page, dont make tools too long, just one category one line, and you can swipe to see more」 — phase686's grid ran to a dozen rows there.

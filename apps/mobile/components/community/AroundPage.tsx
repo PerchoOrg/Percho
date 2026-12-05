@@ -75,6 +75,7 @@ export function AroundPage({
 	top = 12,
 	againLeft = 12,
 	titleAction,
+	underTitle,
 }: {
 	around: Around;
 	/** The film's poster, at the head of the page, fading into its white. */
@@ -96,6 +97,12 @@ export function AroundPage({
 	 * side of more places nearby」). It arms `target` like the page's own.
 	 */
 	titleAction?: { target: string; children: ReactNode };
+	/**
+	 * A control on a line of its own under the title, at the right — the
+	 * card's way to the community's homes, in words (phase692; owner: 「yes
+	 * homes too, and say it clearly "home for sale in xxx"」).
+	 */
+	underTitle?: { target: string; children: ReactNode };
 }) {
 	const places = numberedPlaces(around);
 	const resources = linkGroups(around.links);
@@ -161,6 +168,15 @@ export function AroundPage({
 						</View>
 					)}
 				</View>
+				{underTitle && (
+					<View
+						style={styles.underTitle}
+						onTouchStart={press(underTitle.target)}
+						hitSlop={6}
+					>
+						{underTitle.children}
+					</View>
+				)}
 				<View style={styles.seg}>
 					{tabs.map((t) => (
 						<View
@@ -511,6 +527,7 @@ const styles = StyleSheet.create({
 	},
 	head: { paddingHorizontal: 20 },
 	titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+	underTitle: { alignSelf: "flex-end", marginTop: 8 },
 	title: {
 		flex: 1,
 		fontFamily: fonts.display,
