@@ -19,6 +19,8 @@
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour palisades-at-sawnee-village --steps listings,tag --listings-anyway
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
+ *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
  *
  * Steps run in the order given and stop at the first failure. `assemble`
@@ -85,6 +87,7 @@ function parseArgs(): {
   city: boolean;
   listingsAnyway: boolean;
   notesOnly: boolean;
+  fresh: boolean;
   agentFilm?: string;
 } {
   const argv = process.argv.slice(2);
@@ -96,7 +99,7 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--agent-film',
   );
   if (!slug) {
-    console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>]');
+    console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
     process.exit(1);
   }
   const raw = flagValue(argv, 'steps');
@@ -116,6 +119,7 @@ function parseArgs(): {
     city: argv.includes('--city'),
     listingsAnyway: argv.includes('--listings-anyway'),
     notesOnly: argv.includes('--notes-only'),
+    fresh: argv.includes('--fresh'),
     ...(agentFilm ? { agentFilm } : {}),
   };
 }
@@ -129,6 +133,7 @@ async function main() {
     agentFilm,
     listingsAnyway,
     notesOnly,
+    fresh,
   } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
@@ -173,6 +178,26 @@ async function main() {
       .maybeSingle();
     runId = latest?.id;
   }
+  // A community researched before keeps that research (phase707): the grounded
+  // call answers the same question it answered last time, and was paid again
+  // by every full run. `resolve` still runs on it. `--fresh` asks anew.
+  let carried: { from: string; steps: Record<string, unknown> } | null = null;
+  if (!runId && !city && !agentFilm && !fresh) {
+    const { data: earlier } = await sb
+      .from(scope.runsTable)
+      .select('id, step_results')
+      .eq(scope.idColumn, community.id)
+      .order('created_at', { ascending: false })
+      .limit(10);
+    const { carriedResearch } = await import('../../apps/web/lib/poi/tour-steps/research.js');
+    for (const run of earlier ?? []) {
+      const steps = carriedResearch(run.step_results);
+      if (steps) {
+        carried = { from: run.id, steps };
+        break;
+      }
+    }
+  }
   if (!runId) {
     const { data: created, error } = await sb
       .from(scope.runsTable)
@@ -180,7 +205,9 @@ async function main() {
       // that agent's own material (phase556).
       .insert({
         [scope.idColumn]: community.id,
-        step_results: agentFilm ? { spotlight: { agent_film_id: agentFilm } } : {},
+        step_results: agentFilm
+          ? { spotlight: { agent_film_id: agentFilm } }
+          : (carried?.steps ?? {}),
       })
       .select('id')
       .single();
@@ -237,7 +264,7 @@ async function main() {
     let result: unknown;
     switch (step) {
       case 'research':
-        result = await runResearch(sb, run);
+        result = carried ? { reused: `run ${carried.from}` } : await runResearch(sb, run);
         break;
       case 'resolve':
         result = await runResolve(sb, run);

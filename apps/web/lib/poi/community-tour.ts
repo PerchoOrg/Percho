@@ -19,6 +19,7 @@ import { haversineMeters } from '@/lib/geo/distance';
 import { type PlaceResult, searchNearby, searchText } from './google-places';
 import { PLACES_TYPE_TO_BUCKET } from './google-places';
 import { RELIGIOUS_DROP_REASON, isReligiousPlace } from './religious-content';
+import { matchStoredPlace } from './stored-places';
 
 // ─── step 3: resolve + merge ────────────────────────────────────────────────
 
@@ -64,6 +65,8 @@ export interface ResolveResult {
   buckets: Record<string, number>;
   /** Third dimension: top-rated Google places near the community. */
   top_rated: ResolvedPoi[];
+  /** Names answered from the place library, with no search (phase707). */
+  from_library?: number;
 }
 
 /**
@@ -201,6 +204,11 @@ export async function resolveCandidates(
    * know where it is.
    */
   locality?: string,
+  /**
+   * Places the library already holds near here (`storedPlacesNear`). A
+   * researched name that is one of them, whole, is not searched for.
+   */
+  stored: readonly PlaceResult[] = [],
 ): Promise<ResolveResult> {
   const byName = new Map<string, CandidateInput[]>();
   for (const c of candidates) {
@@ -212,15 +220,18 @@ export async function resolveCandidates(
 
   const resolved: ResolvedPoi[] = [];
   const dropped: ResolveResult['dropped'] = [];
+  let fromLibrary = 0;
 
   for (const [_name, group] of byName) {
     const first = group[0]!;
     const query = [first.name, locality].filter(Boolean).join(', ');
     let places: PlaceResult[];
+    const known = matchStoredPlace(first.name, stored, center);
+    if (known) fromLibrary += 1;
     try {
       // Biased to the community's circle, so a name that exists in fifty
       // states resolves to the one next door.
-      places = await searchText(query, { center, radiusMeters });
+      places = known ? [known] : await searchText(query, { center, radiusMeters });
     } catch (err) {
       dropped.push({
         name: first.name,
@@ -449,7 +460,7 @@ export async function resolveCandidates(
   const buckets: Record<string, number> = {};
   for (const r of resolved) buckets[r.bucket] = (buckets[r.bucket] ?? 0) + 1;
 
-  return { resolved, dropped, buckets, top_rated: topRated };
+  return { resolved, dropped, buckets, top_rated: topRated, from_library: fromLibrary };
 }
 
 // Duration, engine and shot ordering used to live here as a photo-category

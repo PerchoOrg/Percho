@@ -76,7 +76,11 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   const radiusMeters = run.scope.kind === 'city' ? 10000 : 6000;
   // The community's real city/state, not the agent's guess at a street address.
   const locality = [research.community?.city, research.community?.state].filter(Boolean).join(', ');
-  const result = await resolveCandidates(candidates, center, radiusMeters, locality);
+  // What neighbouring communities' runs already stored (phase707): read once,
+  // used for the researched names and for the fill.
+  const { storedPlacesNear } = await import('@/lib/poi/stored-places');
+  const stored = await storedPlacesNear(sb, center, Math.max(radiusMeters, 8047));
+  const result = await resolveCandidates(candidates, center, radiusMeters, locality, stored);
 
   // The community's own clubhouse / pool / HOA on Google feeds its amenity act
   // (phase366). Research looks outward and never proposes these. If it did
@@ -93,7 +97,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   // plan its budget (phase366.8 — short research made 36s and 52s films).
   if (run.scope.kind === 'community') {
     const { fillSurroundings } = await import('@/lib/poi/fill-places');
-    const fill = await fillSurroundings(result.resolved, center);
+    const fill = await fillSurroundings(result.resolved, center, stored);
     result.resolved = [...result.resolved, ...fill].sort((a, b) => b.score - a.score);
   }
 
@@ -134,7 +138,11 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   };
   await saveStep(sb, run, 'resolve', annotated);
   await setRunStatus(sb, run, result.resolved.length >= 4 ? 'fetching_photos' : 'resolving');
-  return { resolved: result.resolved.length, dropped: result.dropped.length };
+  return {
+    resolved: result.resolved.length,
+    dropped: result.dropped.length,
+    from_library: result.from_library ?? 0,
+  };
 }
 
 // ─── step: photos ───────────────────────────────────────────────────────────

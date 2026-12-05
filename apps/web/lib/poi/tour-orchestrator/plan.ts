@@ -1,5 +1,5 @@
 /**
- * The whole orchestration in one call: Curator → Scheduler → Guard → VO Pass.
+ * The whole orchestration in one call: Curator → Scheduler → Guard.
  *
  * The route hands this the photos it selected and gets back the final shot
  * list plus everything review needs to judge it — coercion warnings, plan
@@ -11,13 +11,7 @@ import { type CuratorPhoto, curateBatch } from './curator';
 import { type GuardViolation, type GuardedClip, guardClips } from './guard';
 import { type SeedanceOptions, scheduleClips } from './scheduler';
 import type { PhotoAnnotation, PhotoMeta, PlanWarning } from './types';
-import {
-  type NarrationStats,
-  type VoViolation,
-  assertNoSchoolAssignment,
-  narrationStats,
-  runVoPass,
-} from './vo-pass';
+import { type NarrationStats, assertNoSchoolAssignment, narrationStats } from './vo-pass';
 
 /** A selected photo: everything the Curator and the Scheduler each need. */
 export interface TourPlanPhoto extends PhotoMeta {
@@ -57,7 +51,7 @@ export interface TourPlan {
   /** Photos kept out of the tour entirely, with the reason. */
   excluded: ExcludedPhoto[];
   warnings: PlanWarning[];
-  violations: Array<GuardViolation | VoViolation>;
+  violations: GuardViolation[];
   narration: NarrationStats;
   curator: {
     model: string;
@@ -70,7 +64,6 @@ export interface TourPlan {
     /** Freshly annotated this run; the caller persists these. */
     fresh: PhotoAnnotation[];
   };
-  vo: { ok: boolean; error?: string };
 }
 
 function toShot(clip: GuardedClip): TourShot {
@@ -98,8 +91,7 @@ function toShot(clip: GuardedClip): TourShot {
  *
  * Throws only if school-assignment phrasing survives to the end — that is a
  * compliance failure, and shipping the tour anyway is worse than failing the
- * step. Everything else degrades: a VO Pass that fails leaves the Curator's
- * draft lines, which are already compliant.
+ * step.
  */
 export async function buildTourPlan(
   photos: TourPlanPhoto[],
@@ -161,17 +153,16 @@ export async function buildTourPlan(
 
   const scheduled = scheduleClips(usable, meta, seedance, lead);
   const guarded = guardClips(scheduled.clips, usable, meta);
-  const vo = await runVoPass(guarded.clips);
 
-  assertNoSchoolAssignment(vo.clips);
+  assertNoSchoolAssignment(guarded.clips);
 
   return {
-    shots: vo.clips.map(toShot),
+    shots: guarded.clips.map(toShot),
     annotations: merged.annotations,
     excluded,
     warnings: [...curated.warnings, ...merged.warnings, ...scheduled.warnings],
-    violations: [...guarded.violations, ...vo.violations],
-    narration: narrationStats(vo.clips),
+    violations: guarded.violations,
+    narration: narrationStats(guarded.clips),
     curator: {
       model: curated.model,
       attempts: curated.attempts,
@@ -181,6 +172,5 @@ export async function buildTourPlan(
       from_cache: merged.annotations.length - fresh.length,
       fresh,
     },
-    vo: { ok: vo.ok, error: vo.error },
   };
 }

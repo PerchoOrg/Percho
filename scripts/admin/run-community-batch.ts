@@ -22,7 +22,8 @@
  *
  * Options: --parallel N (default 3) for plan → assemble, which the render
  * workers bound; --api-parallel N (default 6) for research → tag, which only
- * waits on Gemini and Places; --logs <dir> (default /tmp/tour-batch).
+ * waits on Gemini and Places; --logs <dir> (default /tmp/tour-batch); --fresh
+ * to research a community again (one researched before keeps its research).
  * Each community's full output goes to <logs>/<slug>.log; read it only when
  * its line says FAILED.
  *
@@ -75,6 +76,7 @@ function stepLines(log: string): Record<string, string> {
 async function main() {
   const argv = process.argv.slice(2);
   const triage = argv.includes('--triage');
+  const fresh = argv.includes('--fresh');
   const parallel = Number(flag(argv, 'parallel') ?? 3);
   const apiParallel = Number(flag(argv, 'api-parallel') ?? 6);
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
@@ -82,7 +84,7 @@ async function main() {
   const slugs = argv.filter((a) => !a.startsWith('--') && !valued.has(a));
   if (slugs.length === 0) {
     console.error(
-      'Usage: pnpm tour:batch <slug…> [--triage] [--parallel N] [--api-parallel N] [--logs dir]',
+      'Usage: pnpm tour:batch <slug…> [--triage] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]',
     );
     process.exit(1);
   }
@@ -108,7 +110,11 @@ async function main() {
     return ok;
   };
   const tour = (slug: string, steps: string) =>
-    run('pnpm', ['--silent', 'tour', slug, '--steps', steps], path.join(logs, `${slug}.log`));
+    run(
+      'pnpm',
+      ['--silent', 'tour', slug, '--steps', steps, ...(fresh ? ['--fresh'] : [])],
+      path.join(logs, `${slug}.log`),
+    );
 
   // Two stages, pipelined (phase524). The first half waits on Gemini and
   // Places, so it runs `apiParallel` wide; plan → assemble competes for the

@@ -441,3 +441,20 @@ export async function runResearch(
     ...(fellBack ? { fellBack } : {}),
   };
 }
+
+/**
+ * The research a new run can start from, read off an earlier run of the same
+ * community (phase707), or null when that run's research failed. PURE.
+ *
+ * Only the model's answer is carried. `resolve` runs again on it: against the
+ * place library that is a few searches, and it is where the fill and the
+ * community's own places come from — an answer resolved in September would
+ * keep September's seventeen places.
+ */
+export function carriedResearch(stepResults: unknown): Record<string, unknown> | null {
+  const research = (stepResults as { agent_research?: unknown } | null)?.agent_research as
+    | { agents?: Record<string, { ok?: boolean } | null> }
+    | undefined;
+  const answered = Object.values(research?.agents ?? {}).some((a) => a?.ok);
+  return answered ? { agent_research: research } : null;
+}
