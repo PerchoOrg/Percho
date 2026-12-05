@@ -30,7 +30,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import MapView, { Marker } from "react-native-maps";
+import MapView, { Marker, Polyline } from "react-native-maps";
 import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
@@ -38,6 +38,7 @@ import {
 	alsoHereLine,
 	aroundRegion,
 	numberedPlaces,
+	pairRegion,
 	ratingLine,
 } from "../../lib/community/around";
 import { linkGroups } from "../../lib/community/explore";
@@ -309,15 +310,23 @@ export function AroundMap({
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
-	const region = focus
-		? {
-				latitude: focus.lat,
-				longitude: focus.lng,
-				latitudeDelta: FOCUS_DELTA,
-				longitudeDelta: FOCUS_DELTA,
-			}
-		: all;
 	const { lat, lng } = around.community;
+	const home =
+		lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
+	// Opened on a place: the community and the place together (phase698).
+	const region = !focus
+		? all
+		: home
+			? pairRegion(home, focus)
+			: {
+					latitude: focus.lat,
+					longitude: focus.lng,
+					latitudeDelta: FOCUS_DELTA,
+					longitudeDelta: FOCUS_DELTA,
+				};
+	const picked = selected
+		? numberedPlaces(around).find((p) => p.id === selected)
+		: undefined;
 	return (
 		<MapView
 			// A new focus is a new starting view: `initialRegion` is read once.
@@ -333,6 +342,19 @@ export function AroundMap({
 			rotateEnabled={false}
 			pitchEnabled={false}
 		>
+			{/* From the community to the picked place: what the card's distance
+			    is the length of. */}
+			{home && picked && (
+				<Polyline
+					coordinates={[
+						{ latitude: home.lat, longitude: home.lng },
+						{ latitude: picked.lat, longitude: picked.lng },
+					]}
+					strokeColor={colors.accent}
+					strokeWidth={2}
+					lineDashPattern={[6, 5]}
+				/>
+			)}
 			{lat !== undefined && lng !== undefined && (
 				<Marker
 					coordinate={{ latitude: lat, longitude: lng }}
@@ -428,7 +450,12 @@ const HEART_RED = "#E5484D";
  */
 export function PlaceCard({
 	place,
-}: { place: AroundPlace & { kind?: string } }) {
+	from,
+}: {
+	place: AroundPlace & { kind?: string };
+	/** The community the distance is measured from: "0.7 mi from Avensong". */
+	from?: string;
+}) {
 	const ink = styles.cardInk;
 	const dim = styles.cardDim;
 	const rating = ratingLine(place);
@@ -443,8 +470,11 @@ export function PlaceCard({
 				<Text style={[styles.cardName, ink]} numberOfLines={2}>
 					{place.name}
 				</Text>
-				<Text style={[styles.cardMeta, dim]} numberOfLines={1}>
-					{[place.type ?? place.kind, place.distance]
+				<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
+					{[
+						place.type ?? place.kind,
+						from ? `${place.distance} from ${from}` : place.distance,
+					]
 						.filter(Boolean)
 						.join(" · ")}
 				</Text>

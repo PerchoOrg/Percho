@@ -21,13 +21,40 @@ export interface AroundPlace {
 	summary?: string;
 }
 
-/** "★ 4.5 · 867 reviews" — the rating line under a picked place. */
-export function ratingLine(
-	p: Pick<AroundPlace, "rating" | "reviews">,
-): string | null {
+/**
+ * "★ 4.5 on Google reviews" — the rating line under a picked place. Whose
+ * rating it is, and no count: the reviews themselves are not shown (owner
+ * 2026-12-05: 「写清楚Google review 去掉xx reviews since we dont show them」).
+ */
+export function ratingLine(p: Pick<AroundPlace, "rating">): string | null {
 	if (!p.rating) return null;
-	const n = p.reviews ? ` · ${p.reviews.toLocaleString("en-US")} reviews` : "";
-	return `★ ${p.rating.toFixed(1)}${n}`;
+	return `★ ${p.rating.toFixed(1)} on Google reviews`;
+}
+
+/**
+ * The view that holds the community and one place, with room round them and
+ * the pair sitting above the card at the map's foot (phase698). A map opened
+ * on the place alone showed a dot and "0.7 mi" with nothing to measure from
+ * (owner: 「是单独的一个点 不够直观 下面的距离数据是相对community的」).
+ */
+export function pairRegion(
+	a: { lat: number; lng: number },
+	b: { lat: number; lng: number },
+): {
+	latitude: number;
+	longitude: number;
+	latitudeDelta: number;
+	longitudeDelta: number;
+} {
+	const latitudeDelta = Math.max(0.012, Math.abs(a.lat - b.lat) * 2.4);
+	const longitudeDelta = Math.max(0.012, Math.abs(a.lng - b.lng) * 1.8);
+	return {
+		// South of the midpoint, so the pair is in the upper part of the map.
+		latitude: (a.lat + b.lat) / 2 - latitudeDelta * 0.14,
+		longitude: (a.lng + b.lng) / 2,
+		latitudeDelta,
+		longitudeDelta,
+	};
 }
 
 /** "Regal Avalon, Rumi's Kitchen +1" — what a centre holds, in one short line. */

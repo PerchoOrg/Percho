@@ -131,17 +131,20 @@ RULES
 
 AROUND — then, separately, up to 25 MORE places within 5 miles that residents
 use week to week and that are not in "pois": groceries and errands, shopping,
-places to eat and drink, things to do, parks and trails. Each with one line on
-what it is known for — a fact, 12 words at most ("Large Asian grocer with a
-hot-food counter", "Paved greenway along Big Creek, popular for cycling"). No
-ratings, no superlatives you cannot source. These go on a page of nearby
-places, not in the film. The same skips and spelling rules apply.
+places to eat and drink, things to do, parks and trails. Each with one sentence
+a resident would say about it: what it is, and what you use it for or why it
+is good — a fact, 18 words at most ("Large Asian grocer with a hot-food
+counter, where the weekly shop and lunch are one stop", "Paved greenway along
+Big Creek, popular for cycling and long stroller walks"). No ratings, no
+superlatives you cannot source, and do not repeat the place's name. These go
+on a page of nearby places, not in the film. The same skips and spelling
+rules apply.
 
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what defines this place",
   "community_site": "the community's own website from STEP 1 — omit if it has none",
-  "around": [{"name": "exact Google Maps name", "highlight": "12 words at most", "approx_miles": 2.1}],
+  "around": [{"name": "exact Google Maps name", "highlight": "one sentence, 18 words at most", "approx_miles": 2.1}],
   "pois": [{
     "name": "exact Google Maps name",
     "bucket": "one of the buckets above",
@@ -225,4 +228,41 @@ OUTPUT — JSON only, no fences, no preamble
   }],
   "buckets_deliberately_skipped": [{"bucket": "...", "why": "one line"}]
 }`;
+}
+
+/**
+ * One sentence for each place on the page after a film that research did not
+ * write one for (phase698). Research names its own places; the page's come
+ * from the map, and only those research happened to name had a line — 13 of
+ * Avensong's 29. Owner 2026-12-05: 「we need to add one highlight sentence for
+ * this poi on what it is and what you use it for, or why it is good」.
+ *
+ * Answered from the model's memory, no search: the places are named, typed
+ * and located for it, and the sentence says what such a place is for.
+ */
+export function buildPlaceNotesPrompt(ctx: {
+  community: string;
+  city: string | null;
+  places: ReadonlyArray<{ id: string; name: string; type: string | null; miles: number }>;
+}): string {
+  const where = ctx.city ? `${ctx.city}, Georgia` : 'Georgia';
+  const lines = ctx.places
+    .map((p) => `${p.id} | ${p.name} | ${p.type ?? 'place'} | ${p.miles.toFixed(1)} mi`)
+    .join('\n');
+  return `These places are near ${ctx.community}, a residential community in ${where}.
+For each, write ONE sentence a resident would say to a newcomer: what it is,
+and what you use it for or why it is good.
+
+RULES
+- 18 words at most. Plain words. A fact about this place or this kind of place.
+- Do not repeat the place's name, and do not start with "A" followed by its type alone.
+- No ratings, no prices, no opening hours, no superlatives ("best", "top").
+- Nothing about who goes there or who lives nearby.
+- If you do not know the place, say what a place of its type is used for.
+
+PLACES (id | name | type | distance from the community)
+${lines}
+
+OUTPUT — JSON only, no fences, no preamble: an object from id to sentence
+{"<id>": "sentence", "...": "..."}`;
 }

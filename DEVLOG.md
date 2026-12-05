@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:40 UTC — phase698: a picked place is shown with the community; its card says the distance from where, whose rating, and one sentence on every place
+
+**Objective**: Owner: 「点击某个highlight照片 redirect到地图 是单独的一个点 不够直观下面的距离数据是相对community的 / 下面的框框里 应该包括照片 名字 距离 Google评分（写清楚Google review）去掉xx reviews since we dont show them, and we need to add one highlight sentence for this poi on what it is and what you use it for, or why it is good - this we should modify the research prompt to get from the pipeline」.
+**Found**: research wrote a line only for places it named itself; the page's places come from the map search, so 13 of Avensong's 29 had one.
+**Actions**:
+- Mobile: `/around/<slug>?place=` opens on the community AND the place (`pairRegion`, the pair above the card), a dashed line from the heart to the picked place. `PlaceCard`: kind · "0.7 mi from Avensong", "★ 4.4 on Google reviews" (no count), the sentence.
+- Pipeline: the research prompt's AROUND line is now one sentence, 18 words — what it is, what you use it for or why it is good. `around` step: `placeNotes` — research's lines, then ONE from-memory call (`buildPlaceNotesPrompt`, the research model, 4k tokens out, short ids) for every linked place without one; `parsePlaceNotes` keeps strings of ≤ 160 chars. `pnpm tour <slug> --steps around --notes-only` writes notes without the map search.
+- Avensong: `--notes-only` on run `4bf46f7a…` — 53 written, 80 notes; the live `/around` has a sentence on all 29.
+**Cost**: one extra Gemini flash call per community run (15 s, a few cents at most).
+**Risks**: the new sentences are from the model's memory, not checked ("two championship thirty-six-hole courses"); Wills Park Recreation Center wears Wills Park's line (research's name matching).
+**Verified**: web tsc 0, around-step tests 4; mobile tsc 0, vitest 1223. **Not on a device.** No OTA.
+
 ## 2026-12-05 07:00 UTC — phase697: production OTA — phase696 (the Explore page's Tools, short lines)
 
 **Objective**: Owner: 「ota」.

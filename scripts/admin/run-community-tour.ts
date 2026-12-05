@@ -18,6 +18,7 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour palisades-at-sawnee-village --steps listings,tag --listings-anyway
+ *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
  *                      # FMLS galleries even though the community has photos of its own
  *
  * Steps run in the order given and stop at the first failure. `assemble`
@@ -83,6 +84,7 @@ function parseArgs(): {
   runId?: string;
   city: boolean;
   listingsAnyway: boolean;
+  notesOnly: boolean;
   agentFilm?: string;
 } {
   const argv = process.argv.slice(2);
@@ -113,12 +115,21 @@ function parseArgs(): {
     runId: flagValue(argv, 'run'),
     city: argv.includes('--city'),
     listingsAnyway: argv.includes('--listings-anyway'),
+    notesOnly: argv.includes('--notes-only'),
     ...(agentFilm ? { agentFilm } : {}),
   };
 }
 
 async function main() {
-  const { slug, steps, runId: explicitRun, city, agentFilm, listingsAnyway } = parseArgs();
+  const {
+    slug,
+    steps,
+    runId: explicitRun,
+    city,
+    agentFilm,
+    listingsAnyway,
+    notesOnly,
+  } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
   const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
@@ -253,7 +264,7 @@ async function main() {
         result = await tagAll();
         break;
       case 'around':
-        result = city ? { skipped: 'city film' } : await runAround(sb, run);
+        result = city ? { skipped: 'city film' } : await runAround(sb, run, { notesOnly });
         break;
       case 'plan':
         result = await runPlan(sb, run);
@@ -485,7 +496,7 @@ function summarise(step: Step, result: unknown): string {
     case 'around':
       return r.skipped
         ? `skipped — ${r.skipped}`
-        : `${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged, ${Object.keys((r.highlights as object | undefined) ?? {}).length} research note(s) matched`;
+        : `${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged, ${Object.keys((r.highlights as object | undefined) ?? {}).length} place note(s), ${r.written ?? 0} written now${r.notes_error ? ` (notes call failed: ${r.notes_error})` : ''}`;
     case 'plan': {
       // A city plan's warnings name the lines that will not fit their clips.
       const warnings = ((r.plan as { warnings?: unknown[] } | undefined)?.warnings ?? []).map(

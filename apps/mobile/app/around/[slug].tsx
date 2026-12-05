@@ -57,7 +57,7 @@ export default function AroundScreen() {
 			</View>
 			{picked && (
 				<View style={[styles.card, { bottom: insets.bottom + 16 }]}>
-					<PlaceCard place={picked} />
+					<PlaceCard place={picked} from={around?.community.name} />
 				</View>
 			)}
 		</View>
