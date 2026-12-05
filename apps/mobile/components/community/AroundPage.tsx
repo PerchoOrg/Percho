@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 /**
  * AroundPage — the page a community card shows when its film reaches the name
  * card (phase663). The card already says the name, so those last seconds go to
@@ -27,7 +28,6 @@
  * control's, and Map and Watch again did nothing.
  */
 import { type Ref, useRef, useState } from "react";
-import { LinearGradient } from "expo-linear-gradient";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
@@ -40,6 +40,7 @@ import {
 	numberedPlaces,
 	ratingLine,
 } from "../../lib/community/around";
+import { linkGroups } from "../../lib/community/explore";
 import {
 	AROUND_MAP_TAP_TARGET,
 	AROUND_OPEN_TAP_TARGET,
@@ -50,7 +51,6 @@ import {
 	aroundLinkTarget,
 	aroundPlaceTarget,
 } from "../../lib/gesture/tap-slot";
-import { linkGroups } from "../../lib/community/explore";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
 import { ResourceGrid } from "./ResourceGrid";
