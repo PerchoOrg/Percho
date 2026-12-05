@@ -107,7 +107,7 @@ export function AroundPage({
 			? [
 					{
 						mode: "resources" as const,
-						label: "Resources",
+						label: "Tools",
 						target: AROUND_RESOURCES_TAP_TARGET,
 					},
 				]

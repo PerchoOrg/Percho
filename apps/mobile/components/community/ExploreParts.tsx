@@ -62,7 +62,7 @@ export function Resources({
 	if (groups.length === 0) return null;
 	return (
 		<View style={styles.resources}>
-			<Text style={parts.tileLabel}>Resources</Text>
+			<Text style={parts.tileLabel}>Tools</Text>
 			<ResourceGrid groups={groups} />
 		</View>
 	);
