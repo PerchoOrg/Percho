@@ -6,7 +6,7 @@
  */
 import { create } from "zustand";
 
-export type AroundMode = "photos" | "map";
+export type AroundMode = "photos" | "map" | "resources";
 
 interface AroundState {
 	mode: Record<string, AroundMode>;

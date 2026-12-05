@@ -4,18 +4,10 @@
  * block. They were `ExploreBody`'s own until the owner asked for the city page
  * to be brought in line with it (2026-11-22: "把city card explore也做对应的优化").
  */
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
-import { logoFor } from "../../lib/community/explore";
-import { openLink } from "../../lib/open-link";
-import { colors, radii } from "../../theme/tokens";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { ResourceGrid } from "./ResourceGrid";
 
 /** The page's side padding and the gap between two tiles — a half tile's width follows from both. */
 export const PAGE_PAD = 18;
@@ -55,9 +47,9 @@ export function Tile({
 }
 
 /**
- * Resources: links under their headings, each with its site's own mark before
- * the word (owner 2026-11-22: "链接最好用logo和文字 更醒目"). A row scrolls
- * sideways, so a heading costs one line however many links it holds.
+ * Resources: links under their headings, each as its site's own icon with
+ * the word under it (`ResourceGrid`, phase686). It was a row of pills a
+ * heading, scrolling sideways (owner 2026-11-22: "链接最好用logo和文字 更醒目").
  */
 export function Resources({
 	groups,
@@ -71,39 +63,7 @@ export function Resources({
 	return (
 		<View style={styles.resources}>
 			<Text style={parts.tileLabel}>Resources</Text>
-			{groups.map((g) => (
-				<View key={g.group} style={styles.resourceRow}>
-					<Text style={styles.resourceGroup} numberOfLines={1}>
-						{g.group}
-					</Text>
-					<ScrollView
-						horizontal
-						showsHorizontalScrollIndicator={false}
-						style={styles.resourceScroll}
-						contentContainerStyle={styles.pills}
-					>
-						{g.links.map((l) => {
-							const logo = logoFor(l.url);
-							return (
-								<Pressable
-									key={l.url}
-									style={({ pressed }) => [
-										styles.pill,
-										pressed && styles.pressed,
-									]}
-									onPress={() => void openLink(l.url)}
-									accessibilityRole="link"
-								>
-									{!!logo && (
-										<Image source={{ uri: logo }} style={styles.pillLogo} />
-									)}
-									<Text style={styles.pillText}>{l.label}</Text>
-								</Pressable>
-							);
-						})}
-					</ScrollView>
-				</View>
-			))}
+			<ResourceGrid groups={groups} />
 		</View>
 	);
 }
@@ -270,34 +230,5 @@ const styles = StyleSheet.create({
 		lineHeight: 20,
 		color: colors.ink3,
 	},
-	resources: { marginTop: 18, gap: 8 },
-	resourceRow: { flexDirection: "row", alignItems: "center" },
-	resourceGroup: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
-		width: 88,
-	},
-	// A row of links runs to the screen's right edge; the heading keeps the
-	// page's inset.
-	resourceScroll: { marginRight: -PAGE_PAD },
-	pills: { paddingRight: PAGE_PAD, gap: 7 },
-	pill: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		paddingHorizontal: 11,
-		paddingVertical: 7,
-		borderRadius: radii.pill,
-		backgroundColor: colors.surface,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-	},
-	pillText: {
-		...textStyles.footnote,
-		fontSize: 15,
-		fontWeight: "500",
-		color: colors.ink,
-	},
-	pillLogo: { width: 16, height: 16, borderRadius: 4 },
+	resources: { marginTop: 18, gap: 12 },
 });

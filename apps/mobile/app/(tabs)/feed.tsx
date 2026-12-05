@@ -128,6 +128,7 @@ import {
 	AROUND_PAGE_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
+	AROUND_RESOURCES_TAP_TARGET,
 	CARD_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
@@ -135,6 +136,7 @@ import {
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
+	aroundLinkUrl,
 	aroundPlaceId,
 	placeTapIndex,
 } from "../../lib/gesture/tap-slot";
@@ -1375,7 +1377,8 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			if (target === AROUND_PAGE_TAP_TARGET) return;
 			if (
 				target === AROUND_PHOTOS_TAP_TARGET ||
-				target === AROUND_MAP_TAP_TARGET
+				target === AROUND_MAP_TAP_TARGET ||
+				target === AROUND_RESOURCES_TAP_TARGET
 			) {
 				const top = deckRef.current[activeIndex];
 				if (top)
@@ -1383,8 +1386,18 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 						.getState()
 						.setMode(
 							top.id,
-							target === AROUND_MAP_TAP_TARGET ? "map" : "photos",
+							target === AROUND_MAP_TAP_TARGET
+								? "map"
+								: target === AROUND_RESOURCES_TAP_TARGET
+									? "resources"
+									: "photos",
 						);
+				return;
+			}
+			// A link on that page's Resources side (phase686).
+			const aroundLink = aroundLinkUrl(target);
+			if (aroundLink !== null) {
+				void openLink(aroundLink);
 				return;
 			}
 			if (target === AROUND_OPEN_TAP_TARGET) {

@@ -53,6 +53,14 @@ export interface Around {
 	endCardAt?: number;
 	/** The same mark on the whole film, which the community's page plays (phase680). */
 	wholeEndCardAt?: number;
+	/** The community's Resources links, for the page's third tab (phase686). */
+	links?: AroundLink[];
+}
+
+export interface AroundLink {
+	label: string;
+	url: string;
+	group?: string;
 }
 
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
@@ -66,6 +74,7 @@ export function parseAround(raw: unknown): Around | null {
 		kinds?: unknown;
 		endCardAt?: unknown;
 		wholeEndCardAt?: unknown;
+		links?: unknown;
 	};
 	const c = (r.community ?? {}) as {
 		name?: unknown;
@@ -111,6 +120,21 @@ export function parseAround(raw: unknown): Around | null {
 		});
 		if (places.length) kinds.push({ key: kind.key, label: kind.label, places });
 	}
+	const links: AroundLink[] = [];
+	for (const raw of Array.isArray(r.links) ? r.links : []) {
+		const l = (raw ?? {}) as {
+			label?: unknown;
+			url?: unknown;
+			group?: unknown;
+		};
+		// https only, as the Explore page's own links are.
+		if (!str(l.label) || !str(l.url) || !l.url.startsWith("https://")) continue;
+		links.push({
+			label: l.label,
+			url: l.url,
+			...(str(l.group) ? { group: l.group } : {}),
+		});
+	}
 	return {
 		community: {
 			name: c.name,
@@ -123,6 +147,7 @@ export function parseAround(raw: unknown): Around | null {
 		...(num(r.wholeEndCardAt) && r.wholeEndCardAt > 0 && r.wholeEndCardAt < 1
 			? { wholeEndCardAt: r.wholeEndCardAt }
 			: {}),
+		...(links.length > 0 ? { links } : {}),
 	};
 }
 

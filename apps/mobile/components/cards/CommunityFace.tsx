@@ -187,7 +187,7 @@ import {
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
-import { redline, redlineRadii } from "../../theme/tokens";
+import { colors, redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
@@ -926,7 +926,7 @@ export function CommunityFace({
 					poster={card.heroUrl}
 					mode={aroundMode}
 					arm={arm}
-					headTop={CORNER_INSET + CORNER_DISC + 10}
+					top={CORNER_INSET}
 				/>
 			)}
 
@@ -1085,13 +1085,24 @@ export function CommunityFace({
 								pressed && styles.ctaPressed,
 							]}
 						>
-							<View style={[styles.actionDisc, styles.actionDiscWhite]}>
+							<View
+								style={[
+									styles.actionDisc,
+									showAround ? styles.actionDiscGreen : styles.actionDiscWhite,
+								]}
+							>
 								<ActionGlyph
 									name={deck.label === "Homes" ? "home" : "homes"}
-									color="#181B18"
+									color={showAround ? "#FFFFFF" : "#181B18"}
 								/>
 							</View>
-							<Text style={styles.actionLabel} numberOfLines={1}>
+							<Text
+								style={[
+									styles.actionLabel,
+									showAround && styles.actionLabelInk,
+								]}
+								numberOfLines={1}
+							>
 								{deck.label}
 							</Text>
 						</Pressable>
@@ -1108,10 +1119,26 @@ export function CommunityFace({
 									pressed && styles.ctaPressed,
 								]}
 							>
-								<View style={[styles.actionDisc, styles.actionDiscWhite]}>
-									<ActionGlyph name="explore" color="#181B18" />
+								<View
+									style={[
+										styles.actionDisc,
+										showAround
+											? styles.actionDiscGreen
+											: styles.actionDiscWhite,
+									]}
+								>
+									<ActionGlyph
+										name="explore"
+										color={showAround ? "#FFFFFF" : "#181B18"}
+									/>
 								</View>
-								<Text style={styles.actionLabel} numberOfLines={1}>
+								<Text
+									style={[
+										styles.actionLabel,
+										showAround && styles.actionLabelInk,
+									]}
+									numberOfLines={1}
+								>
 									Explore
 								</Text>
 							</Pressable>
@@ -1575,6 +1602,9 @@ const styles = StyleSheet.create({
 	},
 	/** Explore and the deck: the white things on the card. */
 	actionDiscWhite: { backgroundColor: "rgba(255,255,255,0.92)" },
+	/** On the white page after the film a white disc is not there (phase686). */
+	actionDiscGreen: { backgroundColor: colors.cta },
+	actionLabelInk: { color: colors.ink, textShadowColor: "transparent" },
 	actionLabel: {
 		fontSize: 11.5,
 		lineHeight: ACTION_LABEL_LINE,

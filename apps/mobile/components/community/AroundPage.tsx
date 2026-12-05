@@ -15,6 +15,11 @@
  * fit. Nothing scrolls sideways: that drag turns the page. The map here is
  * still a picture; a tap opens `/around/<slug>`, which pans and zooms.
  *
+ * phase686, his picks "D" and "2" off `/demos/nearby-ending-v4` (「现在最后一页
+ * 黑色背景 有点不搭配」): the page is white — the poster at its head fading
+ * into it, ink type — Watch again is a pill in the place label's slot, and a
+ * third side, Resources, holds the community's links as a grid of site icons.
+ *
  * Every control arms a target in `tapSlot` and the FEED acts on it
  * (`state/around.ts`), as every control on a deck card does. A touch bubbles
  * from a control to the page, so the page arms its own catch-all only when no
@@ -22,6 +27,7 @@
  * control's, and Map and Watch again did nothing.
  */
 import { type Ref, useRef, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
@@ -40,10 +46,14 @@ import {
 	AROUND_PAGE_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
+	AROUND_RESOURCES_TAP_TARGET,
+	aroundLinkTarget,
 	aroundPlaceTarget,
 } from "../../lib/gesture/tap-slot";
+import { linkGroups } from "../../lib/community/explore";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
+import { ResourceGrid } from "./ResourceGrid";
 
 /** Photos a row holds. */
 const PER_ROW = 3;
@@ -62,21 +72,25 @@ export function AroundPage({
 	poster,
 	mode,
 	arm,
-	headTop = 22,
+	top = 12,
+	againLeft = 12,
 }: {
 	around: Around;
-	/** The film's poster — blurred behind the page so it still reads as the card. */
+	/** The film's poster, at the head of the page, fading into its white. */
 	poster?: string;
 	mode: AroundMode;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
 	/**
-	 * Where the head starts. The card's own row of discs stays over this page
-	 * (phase681), so the card starts the head under it.
+	 * Where the row of discs that stays over this page sits (phase681): Watch
+	 * again takes the left end of that line, and the head starts under it.
 	 */
-	headTop?: number;
+	top?: number;
+	/** Watch again's left edge — past the hero's back button on a page. */
+	againLeft?: number;
 }) {
 	const places = numberedPlaces(around);
+	const resources = linkGroups(around.links);
 	const control = useRef(false);
 	const press = (target: string) => () => {
 		control.current = true;
@@ -86,42 +100,62 @@ export function AroundPage({
 		if (control.current) control.current = false;
 		else arm(AROUND_PAGE_TAP_TARGET)();
 	};
+	const tabs: { mode: AroundMode; label: string; target: string }[] = [
+		{ mode: "photos", label: "Photos", target: AROUND_PHOTOS_TAP_TARGET },
+		{ mode: "map", label: "Map", target: AROUND_MAP_TAP_TARGET },
+		...(resources.length > 0
+			? [
+					{
+						mode: "resources" as const,
+						label: "Resources",
+						target: AROUND_RESOURCES_TAP_TARGET,
+					},
+				]
+			: []),
+	];
+	// The picture runs from the page's top to under the title, white by there.
+	const pictureH = top + CONTROL_H + PICTURE_UNDER;
 
 	return (
 		<View style={styles.page} onTouchStart={onPage}>
 			{!!poster && (
 				<Image
 					source={{ uri: poster }}
-					style={StyleSheet.absoluteFill}
+					style={[styles.picture, { height: pictureH }]}
 					resizeMode="cover"
-					blurRadius={24}
 				/>
 			)}
-			<View style={[StyleSheet.absoluteFill, styles.shade]} />
+			<LinearGradient
+				colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.6)", "#FFFFFF"]}
+				locations={[top / pictureH, (top + CONTROL_H + 34) / pictureH, 1]}
+				style={[styles.picture, { height: pictureH }]}
+				pointerEvents="none"
+			/>
 
-			<View style={[styles.head, { paddingTop: headTop }]}>
-				<View style={styles.titleRow}>
-					<Text style={styles.title}>
-						{places.length} more {places.length === 1 ? "place" : "places"}{" "}
-						nearby
-					</Text>
-					<View onTouchStart={press(AROUND_REPLAY_TAP_TARGET)} hitSlop={10}>
-						<Text style={styles.replay}>Watch again</Text>
-					</View>
-				</View>
+			<View
+				style={[styles.again, { top, left: againLeft }]}
+				onTouchStart={press(AROUND_REPLAY_TAP_TARGET)}
+				hitSlop={8}
+				accessibilityRole="button"
+			>
+				<Text style={styles.againText}>↺ Watch again</Text>
+			</View>
+
+			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
+				<Text style={styles.title}>
+					{places.length} more {places.length === 1 ? "place" : "places"} nearby
+				</Text>
 				<View style={styles.seg}>
-					{(["photos", "map"] as const).map((m) => (
+					{tabs.map((t) => (
 						<View
-							key={m}
-							style={[styles.segItem, mode === m && styles.segOn]}
-							onTouchStart={press(
-								m === "photos"
-									? AROUND_PHOTOS_TAP_TARGET
-									: AROUND_MAP_TAP_TARGET,
-							)}
+							key={t.mode}
+							style={[styles.segItem, mode === t.mode && styles.segOn]}
+							onTouchStart={press(t.target)}
 						>
-							<Text style={[styles.segText, mode === m && styles.segTextOn]}>
-								{m === "photos" ? "Photos" : "Map"}
+							<Text
+								style={[styles.segText, mode === t.mode && styles.segTextOn]}
+							>
+								{t.label}
 							</Text>
 						</View>
 					))}
@@ -133,7 +167,12 @@ export function AroundPage({
 				contentContainerStyle={styles.bodyContent}
 				showsVerticalScrollIndicator={false}
 			>
-				{mode === "photos" ? (
+				{mode === "resources" ? (
+					<ResourceGrid
+						groups={resources}
+						touch={(url) => press(aroundLinkTarget(url))}
+					/>
+				) : mode === "photos" ? (
 					around.kinds.map((kind) => (
 						<View key={kind.key} style={styles.kind}>
 							<Text style={styles.kindLabel}>{kind.label}</Text>
@@ -208,6 +247,11 @@ export function AroundPage({
 		</View>
 	);
 }
+
+/** The height of the row of discs Watch again sits level with. */
+const CONTROL_H = 36;
+/** How much of the picture shows under that row before the page is white. */
+const PICTURE_UNDER = 110;
 
 /**
  * The map both this page and `/around/<slug>` draw: Apple's muted map with its
@@ -395,7 +439,7 @@ const styles = StyleSheet.create({
 		width: 44,
 		height: 33,
 		borderRadius: 6,
-		backgroundColor: redline.glassTile,
+		backgroundColor: colors.surface2,
 	},
 	card: {
 		flexDirection: "row",
@@ -426,29 +470,36 @@ const styles = StyleSheet.create({
 		right: 0,
 		bottom: 0,
 		left: 0,
-		backgroundColor: colors.photoVoid,
+		backgroundColor: colors.bg,
 		zIndex: 20,
 	},
-	shade: { backgroundColor: colors.cardGradTo },
-	head: { paddingTop: 22, paddingHorizontal: 20 },
-	titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+	picture: { position: "absolute", top: 0, left: 0, right: 0 },
+	/** The card's place label, in its slot: dark glass, white type. */
+	again: {
+		position: "absolute",
+		height: CONTROL_H,
+		borderRadius: CONTROL_H / 2,
+		paddingHorizontal: 12,
+		justifyContent: "center",
+		backgroundColor: redline.photoPill,
+		zIndex: 2,
+	},
+	againText: {
+		fontFamily: fonts.ui,
+		fontSize: 13,
+		fontWeight: "600",
+		color: colors.onCard,
+	},
+	head: { paddingHorizontal: 20 },
 	title: {
-		flex: 1,
 		fontFamily: fonts.display,
 		fontSize: 24,
 		fontWeight: "700",
-		color: colors.onCard,
-	},
-	replay: {
-		fontFamily: fonts.ui,
-		fontSize: 15,
-		fontWeight: "600",
-		color: colors.onCard,
-		textDecorationLine: "underline",
+		color: colors.ink,
 	},
 	seg: {
 		flexDirection: "row",
-		backgroundColor: redline.glassTile,
+		backgroundColor: colors.surface2,
 		borderRadius: 10,
 		padding: 3,
 		marginTop: 14,
@@ -459,12 +510,18 @@ const styles = StyleSheet.create({
 		paddingVertical: 7,
 		borderRadius: 8,
 	},
-	segOn: { backgroundColor: colors.onCard },
+	segOn: {
+		backgroundColor: colors.bg,
+		shadowColor: colors.ink,
+		shadowOpacity: 0.12,
+		shadowRadius: 2,
+		shadowOffset: { width: 0, height: 1 },
+	},
 	segText: {
 		fontFamily: fonts.ui,
 		fontSize: 15,
 		fontWeight: "600",
-		color: colors.onCard,
+		color: colors.ink2,
 	},
 	segTextOn: { color: colors.accent },
 	body: { flex: 1, marginTop: 12 },
@@ -474,7 +531,7 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 		fontSize: 12,
 		fontWeight: "600",
-		color: colors.onCardDim,
+		color: colors.ink2,
 		letterSpacing: 0.6,
 		textTransform: "uppercase",
 		marginBottom: 6,
@@ -485,16 +542,16 @@ const styles = StyleSheet.create({
 		width: "100%",
 		aspectRatio: 4 / 3,
 		borderRadius: 10,
-		backgroundColor: redline.glassTile,
+		backgroundColor: colors.surface2,
 	},
 	placeName: {
 		fontFamily: fonts.ui,
 		fontSize: 13,
 		fontWeight: "600",
-		color: colors.onCard,
+		color: colors.ink,
 		marginTop: 4,
 	},
-	distance: { fontFamily: fonts.ui, fontSize: 12, color: colors.onCardDim },
+	distance: { fontFamily: fonts.ui, fontSize: 12, color: colors.ink2 },
 	mapFrame: {
 		height: 300,
 		borderRadius: 14,
@@ -527,7 +584,7 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 		fontSize: 15,
 		fontWeight: "600",
-		color: colors.onCard,
+		color: colors.ink,
 	},
 	photoPin: {
 		width: 24,
