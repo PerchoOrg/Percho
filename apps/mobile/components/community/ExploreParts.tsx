@@ -63,7 +63,7 @@ export function Resources({
 	return (
 		<View style={styles.resources}>
 			<Text style={parts.tileLabel}>Tools</Text>
-			<ResourceGrid groups={groups} />
+			<ResourceGrid groups={groups} rows={{ bleed: PAGE_PAD }} />
 		</View>
 	);
 }

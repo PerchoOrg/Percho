@@ -8,7 +8,14 @@
  * label's initial on the green.
  */
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
 import { logoFor } from "../../lib/community/explore";
 import { openLink } from "../../lib/open-link";
 import { colors, fonts } from "../../theme/tokens";
@@ -41,6 +48,7 @@ function Logo({ url, label }: { url: string; label: string }) {
 export function ResourceGrid({
 	groups,
 	touch,
+	rows,
 }: {
 	groups: readonly {
 		group: string;
@@ -52,7 +60,50 @@ export function ResourceGrid({
 	 * Absent, a tile opens its link itself.
 	 */
 	touch?: (url: string) => () => void;
+	/**
+	 * One line a group, its name at the left and its icons scrolling sideways
+	 * to the screen's edge `bleed` away — the Explore page's Tools (phase691;
+	 * owner: 「dont make tools too long, just one category one line, and you
+	 * can swipe to see more」). The tab on the page after a film keeps the grid.
+	 */
+	rows?: { bleed: number };
 }) {
+	if (rows) {
+		return (
+			<View style={styles.lines}>
+				{groups.map((g) => (
+					<View key={g.group} style={styles.line}>
+						<Text style={styles.lineLabel} numberOfLines={1}>
+							{g.group}
+						</Text>
+						<ScrollView
+							horizontal
+							showsHorizontalScrollIndicator={false}
+							style={{ marginRight: -rows.bleed }}
+							contentContainerStyle={{ paddingRight: rows.bleed }}
+						>
+							{g.links.map((l) => (
+								<Pressable
+									key={l.url}
+									style={({ pressed }) => [
+										styles.lineTile,
+										pressed && styles.pressed,
+									]}
+									onPress={() => void openLink(l.url)}
+									accessibilityRole="link"
+								>
+									<Logo url={l.url} label={l.label} />
+									<Text style={styles.label} numberOfLines={2}>
+										{l.label}
+									</Text>
+								</Pressable>
+							))}
+						</ScrollView>
+					</View>
+				))}
+			</View>
+		);
+	}
 	return (
 		<View>
 			{groups.map((g) => (
@@ -98,6 +149,15 @@ export function ResourceGrid({
 }
 
 const styles = StyleSheet.create({
+	lines: { gap: 14 },
+	line: { flexDirection: "row", alignItems: "center" },
+	lineLabel: {
+		width: 82,
+		fontFamily: fonts.ui,
+		fontSize: 14,
+		color: colors.ink2,
+	},
+	lineTile: { width: 74, alignItems: "center", gap: 5 },
 	group: { marginBottom: 14 },
 	groupLabel: {
 		fontFamily: fonts.ui,
