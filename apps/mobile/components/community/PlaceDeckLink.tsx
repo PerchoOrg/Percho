@@ -1,8 +1,8 @@
 /**
  * The way into a place's own deck, on its Explore page (phase404.3):
  *
- *     Communities ›     a city → its neighbourhoods
- *     Homes ›           a neighbourhood → its homes
+ *     Communities in Suwanee ›     a city → its neighbourhoods
+ *     Homes in Edinburgh ›          a neighbourhood → its homes
  *
  * Owner, 2026-11-26, on `/demos/feed-focus-v2`: 「感觉放在explore page里比较好」 —
  * "only this place" is asked for here, on the page the buyer opened because
@@ -13,7 +13,9 @@
  * page opens) and stays out of the page until a card comes back — so on a
  * neighbourhood's page it draws nothing in a build without homes. No count.
  *
- * The same words sit above the place's card on the feed (`app/(tabs)/feed.tsx`).
+ * The place's name is in the label here (owner, 2026-12-04: "make it
+ * explicit"); the feed's pill over the card keeps the short word, where the
+ * name is on the card right under it (`app/(tabs)/feed.tsx`).
  *
  * The Map control's material — the pale sage fill and the accent's ink — so
  * the page has one kind of "go somewhere else" button.
@@ -27,7 +29,6 @@ import {
 	type SwipeHistory,
 	placeDeck,
 	placeLinkAccessibilityLabel,
-	placeLinkLabel,
 } from "../../lib/feed/place-deck";
 import { placePool } from "../../lib/feed/test-homes";
 import { colors } from "../../theme/tokens";
@@ -55,7 +56,7 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 		NO_HISTORY,
 	);
 	if (deck.length === 0) return null;
-	const label = placeLinkLabel(focus);
+	const label = placeLinkAccessibilityLabel(focus);
 	return (
 		<Pressable
 			onPress={() => {
@@ -68,9 +69,9 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 			}}
 			style={({ pressed }) => [styles.link, pressed && styles.pressed]}
 			accessibilityRole="button"
-			accessibilityLabel={placeLinkAccessibilityLabel(focus)}
+			accessibilityLabel={label}
 		>
-			<Text style={styles.label} numberOfLines={1}>
+			<Text style={styles.label} numberOfLines={2}>
 				{label} ›
 			</Text>
 		</Pressable>
@@ -90,5 +91,5 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.cta,
 	},
 	pressed: { backgroundColor: colors.accentDeep },
-	label: { ...textStyles.headline, color: colors.onBand },
+	label: { ...textStyles.headline, color: colors.onBand, textAlign: "center" },
 });
