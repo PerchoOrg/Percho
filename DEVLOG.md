@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 03:20 UTC — phase686: the page after the film is white, with a Resources tab; Resources is a grid of site icons
+
+**Objective**: Owner on `/demos/nearby-ending-v4`: 「d, 2」 — ground D (the film's picture fading to white) and Resources as the icon grid; earlier 「两边都要」 (Resources on the Explore page and on the new tab).
+**Actions**:
+- `AroundPage`: white ground, ink type; the poster at its head under a white fade; Watch again is a dark-glass pill level with the row of discs (`top`, `againLeft`), in the place label's slot; tabs Photos / Map / Resources (the third only when there are links).
+- `ResourceGrid` (new): four across, a 48 pt icon tile and the label under it; no icon → the label's initial on the green. Icons are `logoFor`'s — Google's favicon service, which the Explore page's pills already used; nothing new is called. `ExploreParts.Resources` draws this grid (community and city pages), in place of the sideways rows of pills.
+- Web `/around` answers `links` (the community profile's); mobile parses them (https only). Tap targets `around-resources`, `around-link:<url>`; the feed opens the link, `TourHero` does the same for its own page.
+- On the white page the card's Homes / Explore discs and the hero's four-corner disc turn green with white marks (a white disc on white is not there).
+**Verified**: mobile tsc 0, biome (the one warning main already had), vitest 1221; web tsc 0, around tests 8. **Not on a device.** The tab needs the web deploy (`links`).
+**Next steps**: owner looks via Metro; OTA only on his word.
+
 ## 2026-12-05 02:10 UTC — phase685: the map's heart is a white badge; demo round two for the page after the film
 
 **Objective**: Owner on `/demos/nearby-ending-v3`: 「背景再想想 / 爱心2 / 两边都要 加的resource tab里有点乱 要显示每个链接的logo」.

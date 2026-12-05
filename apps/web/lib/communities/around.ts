@@ -21,6 +21,7 @@ import { formatDistance } from '@/lib/poi/tour-orchestrator/clip-label';
 import { initialVerdict } from '@/lib/poi/tour-steps/shots';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
+import { parseCommunityProfile } from '@/lib/zod/community-profile';
 
 /**
  * The communities whose cards end on this page (phase667). Every other
@@ -220,6 +221,11 @@ export interface AroundDTO {
    * feed plays one.
    */
   wholeEndCardAt?: number;
+  /**
+   * The community's Resources links — its Explore page's — for the page's
+   * third tab (phase686). Absent when its profile has none.
+   */
+  links?: { label: string; url: string; group?: string }[];
 }
 
 export interface AroundCandidate {
@@ -359,7 +365,7 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: community, error } = await sb
     .from('communities')
-    .select('id, slug, name, lat, lng')
+    .select('id, slug, name, lat, lng, profile')
     .eq(isUuid ? 'id' : 'slug', idOrSlug)
     .eq('status', 'active')
     .maybeSingle();
@@ -410,6 +416,7 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     ? bodyStopAt(clips, BODY_LEAD_S)
     : endCardStart(clips, undefined, END_CARD_LEAD_S);
   const wholeEndCardAt = endCardStart(clips, undefined, END_CARD_LEAD_S);
+  const pageLinks = parseCommunityProfile(community.profile)?.links;
   if (Array.isArray(clips)) {
     for (const c of clips) {
       const id = (c as { poi_id?: unknown } | null)?.poi_id;
@@ -518,5 +525,6 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     ),
     ...(endCardAt !== null ? { endCardAt } : {}),
     ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
+    ...(pageLinks && pageLinks.length > 0 ? { links: pageLinks } : {}),
   };
 }

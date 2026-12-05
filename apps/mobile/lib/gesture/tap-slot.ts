@@ -110,6 +110,7 @@ export function placeTapIndex(target: string): number | null {
 export const AROUND_PAGE_TAP_TARGET = "around-page";
 export const AROUND_PHOTOS_TAP_TARGET = "around-photos";
 export const AROUND_MAP_TAP_TARGET = "around-map";
+export const AROUND_RESOURCES_TAP_TARGET = "around-resources";
 export const AROUND_OPEN_TAP_TARGET = "around-open";
 export const AROUND_REPLAY_TAP_TARGET = "around-replay";
 /** A photo on the page: show that place on the map (phase676). */
@@ -120,6 +121,14 @@ export const aroundPlaceTarget = (placeId: string) =>
 export function aroundPlaceId(target: string): string | null {
 	return target.startsWith(AROUND_PLACE_PREFIX)
 		? target.slice(AROUND_PLACE_PREFIX.length) || null
+		: null;
+}
+/** A link on the page's Resources side (phase686): the target carries its URL. */
+const AROUND_LINK_PREFIX = "around-link:";
+export const aroundLinkTarget = (url: string) => `${AROUND_LINK_PREFIX}${url}`;
+export function aroundLinkUrl(target: string): string | null {
+	return target.startsWith(AROUND_LINK_PREFIX)
+		? target.slice(AROUND_LINK_PREFIX.length) || null
 		: null;
 }
 

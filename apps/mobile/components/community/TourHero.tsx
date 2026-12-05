@@ -67,14 +67,17 @@ import {
 	AROUND_OPEN_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
+	AROUND_RESOURCES_TAP_TARGET,
+	aroundLinkUrl,
 	aroundPlaceId,
 } from "../../lib/gesture/tap-slot";
 import { letGo, takeOver } from "../../lib/media/one-player";
+import { openLink } from "../../lib/open-link";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import type { AroundMode } from "../../state/around";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
-import { explore, fonts, redline } from "../../theme/tokens";
+import { colors, explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import {
 	CORNER_DISC,
@@ -404,6 +407,10 @@ export function TourHero(props: TourHeroProps) {
 	const onAroundTap = (target: string) => {
 		if (target === AROUND_PHOTOS_TAP_TARGET) return setAroundMode("photos");
 		if (target === AROUND_MAP_TAP_TARGET) return setAroundMode("map");
+		if (target === AROUND_RESOURCES_TAP_TARGET)
+			return setAroundMode("resources");
+		const link = aroundLinkUrl(target);
+		if (link !== null) return void openLink(link);
 		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
 		if (!aroundSlug) return;
 		if (target === AROUND_OPEN_TAP_TARGET) {
@@ -544,13 +551,8 @@ export function TourHero(props: TourHeroProps) {
 
 			{showAround && around && (
 				<View style={StyleSheet.absoluteFill}>
-					<View style={[StyleSheet.absoluteFill, styles.aroundGround]} />
 					<View
-						// Under the back button and the card's row.
-						style={[
-							styles.aroundFrame,
-							{ top: insets.top + CORNER_INSET + CORNER_DISC },
-						]}
+						style={StyleSheet.absoluteFill}
 						onTouchStart={(e) => {
 							touchAt.current = {
 								x: e.nativeEvent.pageX,
@@ -577,6 +579,9 @@ export function TourHero(props: TourHeroProps) {
 							{...(heroUrl ? { poster: heroUrl } : {})}
 							mode={aroundMode}
 							arm={arm}
+							// Level with the top row, past the back button.
+							top={insets.top + CORNER_INSET}
+							againLeft={GUTTER + CORNER_INSET + CORNER_DISC + CORNER_GAP}
 						/>
 					</View>
 				</View>
@@ -621,6 +626,8 @@ export function TourHero(props: TourHeroProps) {
 					}
 					style={({ pressed }) => [
 						styles.openFilm,
+						// On the white page after the film: the green, white corners.
+						showAround && styles.openFilmOnPage,
 						{
 							bottom: showAround
 								? 14 + lift
@@ -636,6 +643,7 @@ export function TourHero(props: TourHeroProps) {
 								key={at}
 								style={[
 									styles.corner,
+									showAround && styles.cornerOnPage,
 									CORNER_AT[at],
 									CORNER_SIDES[expanded ? CORNER_FACING[at] : at],
 								]}
@@ -820,6 +828,8 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		backgroundColor: "rgba(255,255,255,0.92)",
 	},
+	openFilmOnPage: { backgroundColor: colors.cta },
+	cornerOnPage: { borderColor: colors.bg },
 	/** Four corners of a frame, drawn from borders: the glyph font has none. */
 	corners: { width: 20, height: 20 },
 	corner: {
@@ -837,7 +847,6 @@ const styles = StyleSheet.create({
 		color: explore.onMedia,
 	},
 	titleWhere: { fontFamily: fonts.ui, fontSize: 15, color: explore.onMediaDim },
-	aroundGround: { backgroundColor: explore.overlayBg },
 	pausedWrap: {
 		position: "absolute",
 		top: 0,
@@ -865,7 +874,6 @@ const styles = StyleSheet.create({
 		borderBottomColor: "transparent",
 		borderLeftColor: explore.onMedia,
 	},
-	aroundFrame: { position: "absolute", left: 0, right: 0, bottom: 0 },
 	switchCell: {
 		paddingHorizontal: 12,
 		justifyContent: "center",
