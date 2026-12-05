@@ -251,10 +251,12 @@ export default function Feedback() {
 								onPress={() => void addShots()}
 								onPressIn={() => haptics.press()}
 								accessibilityRole="button"
+								accessibilityLabel="Add a screenshot"
 								style={({ pressed }) => [styles.add, pressed && styles.down]}
 							>
+								{/* A plus alone (owner 2026-12-04: 「去掉上传框里的那个
+								    screenshot字」). */}
 								<Text style={styles.addPlus}>+</Text>
-								<Text style={styles.addTxt}>Screenshot</Text>
 							</Pressable>
 						)}
 					</ScrollView>
@@ -399,8 +401,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	addPlus: { fontSize: 22, lineHeight: 24, color: colors.ink2 },
-	addTxt: { ...textStyles.caption, color: colors.ink2 },
+	addPlus: { fontSize: 28, lineHeight: 30, color: colors.ink2 },
 	reply: { ...textStyles.footnote, color: colors.ink2, marginTop: 16 },
 	replyTo: { color: colors.ink, fontWeight: "500" },
 	optional: { color: colors.ink3 },

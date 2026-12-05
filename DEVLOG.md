@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 04:43 UTC — phase683: feedback without an account (already so); the add tile is a plus; Sign in is a button
+
+**Objective**: Owner: 「允许未注册的用户提供反馈 去掉上传框里的那个screenshot字 注册的按钮不明显」.
+**Found**: feedback needs no account anywhere — the You tab's card with Send feedback is shown signed out, `/feedback` and the place pages' line have no sign-in gate, and `POST /api/mobile/feedback` takes no token (phase665.1's production test was sent without one → 200). Signed out, the form asks for an optional email.
+**Actions**: `app/feedback.tsx` — the add tile is a plus alone (larger), "Add a screenshot" kept as its accessibility label. `app/(tabs)/you.tsx` — signed out, the top right is a filled green "Sign in" pill (`colors.cta`, 40 pt) instead of green text.
+**Verified**: typecheck. Not on a device.
+
 ## 2026-12-05 01:35 UTC — phase682: demo — the page after the film: ground, a Resources tab, the heart
 
 **Objective**: Owner on phase681: 「现在最后一页黑色背景 有点不搭配 / 最后一个页面还可以再加一个tab 把exploration里的resources移到这里 / 你再设计给我demo看看 / 你这个爱心画的不好看有点扁平 要可爱一点」.
