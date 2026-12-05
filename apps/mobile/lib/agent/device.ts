@@ -281,89 +281,37 @@ export async function uploadAll(
 
 /**
  * The agent's photo for their card and their Spotlights (phase439): one
- * picture from the library, sent as JPEG. Null when cancelled or on a build
- * without the picker.
- *
- * No crop step (phase672; owner: 「点击换头像卡顿很久才出选择照片的界面」):
- * on iOS `allowsEditing` makes expo-image-picker present the old
- * UIImagePickerController, which reads the whole library before it shows;
- * without it the system photo picker opens at once. The photo is drawn in a
- * circle with `cover`, so the middle of the picture is what shows.
- *
- * Uncropped, the whole picture is sent, and the `avatars` bucket takes 5 MB
- * a file: it comes at JPEG quality 0.6, and one still over the limit is
- * answered "too_large" rather than failing at the upload.
+ * picture from the library, cropped square on the phone, sent as JPEG.
+ * Null when cancelled or on a build without the picker.
  */
-export async function pickPhoto(): Promise<string | "too_large" | null> {
+export async function pickPhoto(): Promise<string | null> {
 	try {
 		const picker = await import("expo-image-picker");
 		const res = await picker.launchImageLibraryAsync({
 			mediaTypes: ["images"],
-			quality: 0.6,
+			allowsEditing: true,
+			aspect: [1, 1],
+			quality: 0.85,
 			preferredAssetRepresentationMode:
 				picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
 		});
-		const asset = res.canceled ? undefined : res.assets[0];
-		if (!asset) return null;
-		if ((asset.fileSize ?? 0) > AVATAR_MAX_BYTES) return "too_large";
-		return asset.uri;
+		return res.canceled ? null : (res.assets[0]?.uri ?? null);
 	} catch {
 		return null;
 	}
 }
 
-/** The `avatars` bucket's own limit, less a margin. */
-const AVATAR_MAX_BYTES = 4.8 * 1024 * 1024;
-
 /** PUT one JPEG to a signed upload URL. */
 export async function uploadJpeg(url: string, uri: string): Promise<boolean> {
-	return uploadImage(url, uri, "image/jpeg");
-}
-
-/** PUT one picture of the given type to a signed upload URL. */
-export async function uploadImage(
-	url: string,
-	uri: string,
-	contentType: string,
-): Promise<boolean> {
 	try {
 		const fs = await import("expo-file-system/legacy");
 		const r = await fs.uploadAsync(url, uri, {
 			httpMethod: "PUT",
 			uploadType: fs.FileSystemUploadType.BINARY_CONTENT,
-			headers: { "Content-Type": contentType },
+			headers: { "Content-Type": "image/jpeg" },
 		});
 		return r.status >= 200 && r.status < 300;
 	} catch {
 		return false;
-	}
-}
-
-/**
- * Screenshots for a feedback message (phase665): up to `limit` pictures from
- * the library. A screenshot is a PNG and stays one; anything else comes as
- * JPEG (HEIC is converted). Empty when cancelled or on a build without the
- * picker.
- */
-export async function pickScreenshots(
-	limit: number,
-): Promise<{ uri: string; mime: "image/png" | "image/jpeg" }[]> {
-	try {
-		const picker = await import("expo-image-picker");
-		const res = await picker.launchImageLibraryAsync({
-			mediaTypes: ["images"],
-			allowsMultipleSelection: true,
-			selectionLimit: limit,
-			quality: 0.8,
-			preferredAssetRepresentationMode:
-				picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-		});
-		if (res.canceled) return [];
-		return res.assets.slice(0, limit).map((a) => ({
-			uri: a.uri,
-			mime: a.mimeType === "image/png" ? "image/png" : "image/jpeg",
-		}));
-	} catch {
-		return [];
 	}
 }

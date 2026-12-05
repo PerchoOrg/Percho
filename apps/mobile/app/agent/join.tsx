@@ -1,7 +1,7 @@
 /**
  * `/agent/join` — "I'm an agent" (phase426). One screen that turns the
  * signed-in account into an agent: the card buyers see under the agent's
- * Spotlights. Reached from the Account page (phase672); the same screen edits
+ * Spotlights. Reached from the You tab's ACCOUNT card; the same screen edits
  * the card later.
  *
  * The owner's rules (2026-11-28): name and brokerage, and a phone OR an email
@@ -76,13 +76,6 @@ export default function JoinScreen() {
 	const changePhoto = async () => {
 		const uri = await pickPhoto();
 		if (!uri) return;
-		if (uri === "too_large") {
-			Alert.alert(
-				"That photo is too large",
-				"Pick another, or a screenshot of this one.",
-			);
-			return;
-		}
 		setPhotoBusy(true);
 		const slot = await startPhoto();
 		const sent = slot.ok ? await uploadJpeg(slot.data.url, uri) : false;

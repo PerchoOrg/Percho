@@ -39,27 +39,21 @@
  *     observation, and merging them would let the app quietly overrule a
  *     stated answer. "Reset preferences" is the card's last row — it lives
  *     with what it clears (owner, 2026-09-11).
- *   · One card with no heading (phase670; owner 2026-12-04: 「you里的section
- *     太多」): Sound autoplay, the one switch, and "Send feedback" (`/feedback`).
- *     SETTINGS and ACCOUNT were headings over a row or three each.
- *   · The account is the picture at the right of the title (phase674; owner
- *     2026-12-04: 「我的意思是都放到右上角」) — an agent's photo, else an
- *     initial; "Sign in" when signed out. It opens `/account`: the agent's
- *     card and its edit, Personal Voice, "Change password", "I'm an agent",
- *     Sign out and Delete account — what the agent's card box, the ACCOUNT
- *     section and the footer held (phase442). A bare letter there (phase670)
- *     did not read as the account; phase672 tried the first row instead.
- *     Session state from `state/auth.ts`; the actions live in `lib/auth.ts`.
+ *   · Settings — the one switch that exists (sound autoplay).
+ *   · Account — the email beside the heading, then "Change password" and
+ *     Sign out (phase442), and nothing that is not the account. Session state from
+ *     `state/auth.ts`; the actions live in `lib/auth.ts`.
  *   · MY SPOTLIGHTS (phase426) — only for an account that is an agent: their
- *     Neighborhood Spotlights and "New spotlight", first on the page because
+ *     card above it (phase442), then their Neighborhood Spotlights and "New
+ *     spotlight", first on the page because
  *     for an agent it is what the app is for (owner, 2026-11-28: 「全部管理
  *     操作都应该在手机上完成」). Each row is the picture, the whole name and
  *     the state (phase439). An agent's tab has no persona card. Any other
- *     signed-in account gets one row on the Account page, "I'm an agent"
- *     (owner 2026-12-04: 「放进account里」), and a buyer never sees more of it.
- *   · The policy pages and the version are references, not settings — plain
- *     text under the last card, no heading. "Contact & support" left with
- *     phase670 (Send feedback replaces it); account deletion is on `/account`.
+ *     signed-in account gets one row in ACCOUNT, "I'm an agent", and a buyer
+ *     never sees more of it.
+ *   · The policy pages, the version and account deletion are references,
+ *     not settings — plain text under the last card, no heading. Deletion
+ *     stays because App Review 5.1.1(v) requires it in-app.
  */
 import { TECHNICAL_ENTITY_STATEMENT } from "@percho/shared/fmls";
 import { PRIORITIES, WEIGHT_LABELS } from "@percho/shared/priorities";
@@ -81,13 +75,12 @@ import { StateBadge } from "../../components/agent/StateBadge";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { SPOTLIGHT } from "../../lib/agent/words";
+import { deleteAccount, signOut } from "../../lib/auth";
 import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
-import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredLabels } from "../../lib/you/answered";
-import { accountInitial, nameInitials } from "../../lib/you/initial";
 import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -209,6 +202,7 @@ export default function YouTab() {
 	const toggleSound = useSoundStore((s) => s.toggle);
 
 	const session = useAuthStore((s) => s.session);
+	const agentKnown = useAgentStore((s) => s.known);
 	const agentFor = useAgentStore((s) => s.userId);
 	const agentOwn = agentFor !== null && agentFor === session?.user.id;
 	const agent = useAgentStore((s) => s.agent);
@@ -286,6 +280,26 @@ export default function YouTab() {
 		);
 	};
 
+	const confirmDeleteAccount = () => {
+		Alert.alert(
+			"Delete your account?",
+			"This permanently removes your account and everything you saved. There is no undo.",
+			[
+				{ text: "Cancel", style: "cancel" },
+				{
+					text: "Delete",
+					style: "destructive",
+					onPress: async () => {
+						const res = await deleteAccount();
+						if (!res.ok && res.error) {
+							Alert.alert("Couldn't delete account", res.error);
+						}
+					},
+				},
+			],
+		);
+	};
+
 	return (
 		<ScrollView
 			style={styles.screen}
@@ -295,50 +309,65 @@ export default function YouTab() {
 				paddingHorizontal: 20,
 			}}
 		>
-			{/* The account is the picture at the right of the title (phase674;
-			    owner 2026-12-04: 「我的意思是都放到右上角」): an agent's photo, else
-			    an initial; "Sign in" when signed out. It opens `/account`, which
-			    holds what the agent's card row and its Personal Voice row held
-			    (phase672 had briefly made that row the way in instead). */}
-			<View style={styles.top}>
-				<Text style={styles.title}>You</Text>
-				{session ? (
+			<Text style={styles.title}>You</Text>
+
+			{/* An agent's card, then their Spotlights — see the header. The card
+			    is what buyers see under every Spotlight, so it sits above the
+			    list, on its own (owner 2026-11-29: 「agent信息放到my spotlights上」). */}
+			{session && agentOwn && agent ? (
+				<>
+					<View style={[styles.card, styles.agentCardBox]}>
 					<Pressable
-						onPress={() => router.push("/account")}
-						hitSlop={8}
+						style={styles.agentCard}
+						onPress={() => router.push("/agent/join")}
 						accessibilityRole="button"
-						accessibilityLabel="Your account"
+						accessibilityLabel="Your agent card"
 					>
-						{agentOwn && agent?.photoUrl ? (
-							<Image source={{ uri: agent.photoUrl }} style={styles.me} />
+						{agent.photoUrl ? (
+							<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
 						) : (
-							<View style={styles.me}>
-								<Text style={styles.meTxt}>
-									{agentOwn && agent
-										? nameInitials(agent.name)
-										: accountInitial(session.user.email)}
+							<View style={[styles.agentPhoto, styles.agentPhotoEmpty]}>
+								<Text style={styles.agentInitials}>
+									{agent.name
+										.split(/\s+/)
+										.map((w) => w[0] ?? "")
+										.join("")
+										.slice(0, 2)
+										.toUpperCase()}
 								</Text>
 							</View>
 						)}
+						<View style={styles.rowGrow}>
+							<Text style={styles.spotName} numberOfLines={1}>
+								{agent.name}
+							</Text>
+							{agent.brokerage ? (
+								<Text style={styles.rowSub} numberOfLines={1}>
+									{agent.brokerage}
+								</Text>
+							) : null}
+						</View>
+						<Text style={styles.chevron}>›</Text>
 					</Pressable>
-				) : (
-					// A filled button, not a word (owner 2026-12-04: 「注册的按钮
-					// 不明显」 — the green text alone did not read as one).
+					{/* The voice is the agent's, recorded once, and every Spotlight
+					    narrates in it (owner 2026-11-29: 「这个每个用户只用做一次
+					    而不是每个spotlight都做」). */}
 					<Pressable
-						onPress={() => router.push("/auth")}
-						onPressIn={() => haptics.press()}
-						hitSlop={8}
+						style={styles.row}
+						onPress={() => router.push("/agent/voice")}
 						accessibilityRole="button"
-						style={({ pressed }) => [styles.signInBtn, pressed && styles.down]}
 					>
-						<Text style={styles.signInTxt}>Sign in</Text>
+						<Text style={styles.rowLabel}>Personal Voice</Text>
+						{/* "Ready" alone read as a status, not something to tap (owner
+						    2026-11-29: 「不清楚能不能改」). */}
+						<Text style={styles.voiceRecord}>
+							{agent.hasVoice ? (
+								<Text style={styles.voiceReady}>Ready · </Text>
+							) : null}
+							{agent.hasVoice ? "Re-record ›" : "Record ›"}
+						</Text>
 					</Pressable>
-				)}
-			</View>
-
-			{/* An agent's Spotlights, first on their tab — see the header. */}
-			{session && agentOwn && agent ? (
-				<>
+					</View>
 					<Text style={styles.sectionHead}>{SPOTLIGHT.section}</Text>
 					<View style={[styles.card, styles.spotCard]}>
 						<Pressable
@@ -511,9 +540,8 @@ export default function YouTab() {
 				</Pressable>
 			</View>
 
-			{/* One card, no heading (phase670; owner: 「you里的section太多」):
-			    the one switch, and the way to write to us (`/feedback`). */}
-			<View style={[styles.card, styles.lastCard]}>
+			<Text style={styles.sectionHead}>SETTINGS</Text>
+			<View style={styles.card}>
 				<View style={[styles.row, styles.rowFirst]}>
 					<Text style={styles.rowLabel}>Sound autoplay</Text>
 					<Switch
@@ -522,19 +550,81 @@ export default function YouTab() {
 						trackColor={{ true: colors.pos }}
 					/>
 				</View>
-				<Pressable
-					style={styles.row}
-					onPress={() => router.push("/feedback")}
-					accessibilityRole="button"
-				>
-					<Text style={styles.rowLabel}>Send feedback</Text>
-					<Text style={styles.chevron}>›</Text>
-				</Pressable>
+			</View>
+
+			{/* Account — an iOS grouped list: identity row, navigation rows with a
+			    chevron, plain ink for the rest, red only on the one deletion. */}
+			{/* The account's email follows the word itself, and the rows under
+			    it are what can be done (owner 2026-11-29: 「account 后紧跟邮箱信息
+			    然后change password后面不用加箭头」). */}
+			<Text style={styles.sectionHead}>
+				ACCOUNT
+				{session ? (
+					<Text style={styles.sectionHeadAccount}>
+						{"  "}
+						{session.user.email ?? "Apple ID"}
+					</Text>
+				) : null}
+			</Text>
+			<View style={styles.card}>
+				{session ? (
+					<>
+						{/* Email accounts only. An Apple account has no password —
+						    Apple IS the credential, and offering one would imply the
+						    Apple button could be replaced by it. */}
+						{session.user.email ? (
+							<Pressable
+								style={[styles.row, styles.rowFirst]}
+								onPress={() => router.push("/set-password")}
+								accessibilityRole="button"
+							>
+								<Text style={styles.rowLabel}>Change password</Text>
+							</Pressable>
+						) : null}
+						{/* An agent's card sits above MY SPOTLIGHTS; everyone
+						    else gets the one way in. */}
+						{agentOwn && agentKnown && !agent ? (
+							<Pressable
+								style={[
+									styles.row,
+									!session.user.email && styles.rowFirst,
+								]}
+								onPress={() => router.push("/agent/join")}
+								accessibilityRole="button"
+							>
+								<Text style={styles.rowLabel}>I’m an agent</Text>
+								<Text style={styles.chevron}>›</Text>
+							</Pressable>
+						) : null}
+						<Pressable
+							style={[
+								styles.row,
+								!session.user.email &&
+									!(agentOwn && agentKnown && !agent) &&
+									styles.rowFirst,
+							]}
+							onPress={() => void signOut()}
+							accessibilityRole="button"
+						>
+							<Text style={styles.rowLabel}>Sign out</Text>
+						</Pressable>
+					</>
+				) : (
+					<Pressable
+						style={[styles.row, styles.rowFirst]}
+						onPress={() => router.push("/auth")}
+						accessibilityRole="button"
+					>
+						<Text style={styles.rowLabel}>Sign in</Text>
+						<Text style={styles.chevron}>›</Text>
+					</Pressable>
+				)}
 			</View>
 
 			{/* References — the pages the store listing points at (they open in
-			    the system browser, so one source) and the build. Account
-			    deletion moved to `/account` in phase670. */}
+			    the system browser, so one source), the build, and account
+			    deletion: App Review 5.1.1(v) requires it in-app, the owner wants
+			    it out of the way, so it is a footer link, not a red row. */}
 			<View style={styles.footer}>
 				<View style={styles.footerLinks}>
 					{LINKS.map((l, i) => (
@@ -549,6 +639,18 @@ export default function YouTab() {
 							</Text>
 						</Text>
 					))}
+					{session ? (
+						<Text style={styles.footerTxt}>
+							{" · "}
+							<Text
+								style={styles.footerLink}
+								onPress={confirmDeleteAccount}
+								accessibilityRole="button"
+							>
+								Delete account
+							</Text>
+						</Text>
+					) : null}
 				</View>
 				<Text style={styles.footerTxt}>
 					Percho {Constants.expoConfig?.version ?? "?"}
@@ -573,6 +675,7 @@ const RECENT_SHOWN = 10;
 const LINKS = [
 	{ label: "Privacy", href: "https://www.percho.co/privacy" },
 	{ label: "Terms", href: "https://www.percho.co/terms" },
+	{ label: "Contact & support", href: "https://www.percho.co/contact" },
 	// The CC BY 4.0 music credit and the photo note live on this page.
 	{ label: "Credits", href: "https://www.percho.co/credits" },
 ] as const;
@@ -587,37 +690,7 @@ function buildLabel(): string {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	/** The title, and the account's picture (or "Sign in") at its right. */
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		marginBottom: 12,
-	},
-	title: { ...textStyles.title1, color: colors.ink },
-	me: {
-		width: 38,
-		height: 38,
-		borderRadius: 19,
-		backgroundColor: colors.surface2,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	meTxt: { ...textStyles.headline, color: colors.ink },
-	signInBtn: {
-		backgroundColor: colors.cta,
-		borderRadius: 20,
-		minHeight: 40,
-		paddingHorizontal: 18,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	signInTxt: { ...textStyles.headline, color: colors.onCard },
-	down: { opacity: 0.7 },
-	/** The card under the preferences carries no heading, so it keeps the heading's gap. */
-	lastCard: { marginTop: 22 },
+	title: { ...textStyles.title1, color: colors.ink, marginBottom: 12 },
 	personaCard: {
 		backgroundColor: colors.cta,
 		borderRadius: radii.tile,
@@ -731,6 +804,27 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
+	agentCardBox: { marginTop: 8 },
+	agentCard: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 12,
+	},
+	voiceReady: { ...textStyles.body, color: colors.pos, fontWeight: "600" },
+	voiceRecord: { ...textStyles.body, color: colors.accent, fontWeight: "600" },
+	agentPhoto: { width: 44, height: 44, borderRadius: 22 },
+	agentPhotoEmpty: {
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	agentInitials: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink2,
+	},
+	sectionHeadAccount: { ...textStyles.footnote, color: colors.ink },
 	// The gap under it is what keeps it apart from the persona card.
 	spotCard: { marginBottom: 26 },
 	newSpotlightTxt: { ...textStyles.headline, color: colors.accent },
