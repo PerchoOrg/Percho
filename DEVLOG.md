@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 03:45 UTC — phase687: the card's buttons show over the page after the film
+
+**Objective**: Owner on phase686: 「feed里除了watchagain 没有的buttons 其他两个都好了」 — on the feed card the row of discs and Homes / Explore were not on the page; the Explore page's two sizes were right.
+**Found**: `AroundPage`'s root carried `zIndex: 20` from when it was the card's last child. phase681 moved it under the discs in the tree, but 20 still put it over the corner row (2) and the round buttons (3). The hero draws the page in its own wrapper, so the value never mattered there.
+**Actions**: `zIndex: 2` — over the place label, under the row and the buttons.
+**Verified**: tsc, biome. Not on a device.
+
 ## 2026-12-05 03:20 UTC — phase686: the page after the film is white, with a Resources tab; Resources is a grid of site icons
 
 **Objective**: Owner on `/demos/nearby-ending-v4`: 「d, 2」 — ground D (the film's picture fading to white) and Resources as the icon grid; earlier 「两边都要」 (Resources on the Explore page and on the new tab).
