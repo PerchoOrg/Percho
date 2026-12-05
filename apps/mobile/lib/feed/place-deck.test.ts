@@ -13,7 +13,6 @@ import type { FeedPool } from "./generate-feed";
 import {
 	type SwipeHistory,
 	narrowPool,
-	focusDeck,
 	parsePlaceFocus,
 	placeDeck,
 	placeHeader,
@@ -297,41 +296,5 @@ describe("placeHeader — the top of a place's own page", () => {
 				empty,
 			),
 		).toEqual({ title: "Edinburgh", subtitle: "Homes" });
-	});
-});
-
-describe("a neighbourhood's own card (phase679)", () => {
-	const film = { kind: "community", id: "edinburgh", name: "", film: true };
-
-	it("is asked for with film=1, and only of a neighbourhood", () => {
-		expect(
-			parsePlaceFocus({ kind: "community", id: "edinburgh", film: "1" }),
-		).toEqual(film);
-		expect(parsePlaceFocus({ kind: "city", id: SUWANEE, film: "1" })).toEqual({
-			kind: "city",
-			id: SUWANEE,
-			name: "",
-		});
-	});
-
-	it("deals that card alone, seen or not", () => {
-		const deck = focusDeck(
-			pool,
-			{ kind: "community", id: edinburgh.slug, name: "", film: true },
-			{ seenIds: new Set([edinburgh.id]), passedIds: new Set([edinburgh.id]) },
-		);
-		expect(deck).toEqual([edinburgh]);
-	});
-
-	it("is titled by its name, over where it is", () => {
-		expect(
-			placeHeader(
-				{ kind: "community", id: edinburgh.slug, name: "", film: true },
-				{
-					geoUnits: [],
-					communities: [{ ...edinburgh, name: "Edinburgh" }],
-				},
-			),
-		).toEqual({ title: "Edinburgh", subtitle: "Suwanee, GA" });
 	});
 });

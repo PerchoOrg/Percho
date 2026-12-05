@@ -51,6 +51,8 @@ export interface Around {
 	kinds: AroundKind[];
 	/** Where the film's end card begins, 0..1 — where the card stops it (phase668). */
 	endCardAt?: number;
+	/** The same mark on the whole film, which the community's page plays (phase680). */
+	wholeEndCardAt?: number;
 }
 
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
@@ -63,6 +65,7 @@ export function parseAround(raw: unknown): Around | null {
 		community?: unknown;
 		kinds?: unknown;
 		endCardAt?: unknown;
+		wholeEndCardAt?: unknown;
 	};
 	const c = (r.community ?? {}) as {
 		name?: unknown;
@@ -116,6 +119,9 @@ export function parseAround(raw: unknown): Around | null {
 		kinds,
 		...(num(r.endCardAt) && r.endCardAt > 0 && r.endCardAt < 1
 			? { endCardAt: r.endCardAt }
+			: {}),
+		...(num(r.wholeEndCardAt) && r.wholeEndCardAt > 0 && r.wholeEndCardAt < 1
+			? { wholeEndCardAt: r.wholeEndCardAt }
 			: {}),
 	};
 }

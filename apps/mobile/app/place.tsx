@@ -18,16 +18,14 @@ import { parsePlaceFocus } from "../lib/feed/place-deck";
 import FeedScreen from "./(tabs)/feed";
 
 export default function PlaceScreen() {
-	// `film`: the neighbourhood's own card alone (phase679).
-	const { kind, id, name, film } = useLocalSearchParams<{
+	const { kind, id, name } = useLocalSearchParams<{
 		kind?: string;
 		id?: string;
 		name?: string;
-		film?: string;
 	}>();
 	const focus = useMemo(
-		() => parsePlaceFocus({ kind, id, name, film }),
-		[kind, id, name, film],
+		() => parsePlaceFocus({ kind, id, name }),
+		[kind, id, name],
 	);
 	if (!focus) return <Redirect href="/feed" />;
 	return <FeedScreen focus={focus} />;

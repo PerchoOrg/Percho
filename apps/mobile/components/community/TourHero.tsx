@@ -40,7 +40,7 @@ import {
  * already draws over media.
  */
 import { LinearGradient } from "expo-linear-gradient";
-import { useIsFocused } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { VideoView, useVideoPlayer } from "expo-video";
 import {
 	type MutableRefObject,
@@ -60,20 +60,31 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCommunityAround } from "../../hooks/use-community-around";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
+import {
+	AROUND_MAP_TAP_TARGET,
+	AROUND_OPEN_TAP_TARGET,
+	AROUND_PHOTOS_TAP_TARGET,
+	AROUND_REPLAY_TAP_TARGET,
+	aroundPlaceId,
+} from "../../lib/gesture/tap-slot";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
+import type { AroundMode } from "../../state/around";
 import { useSoundStore } from "../../state/sound";
 import { GUTTER } from "../../theme/feed-page";
 import { explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import {
+	CORNER_DISC,
 	CORNER_DISC_STYLE,
 	CORNER_GAP,
 	CORNER_INSET,
 	CardCorner,
 } from "../cards/CardCorner";
 import { PinIcon } from "../cards/CommunityFace";
+import { AroundPage } from "./AroundPage";
 
 export interface TourHeroProps {
 	width: number;
@@ -130,14 +141,44 @@ export interface TourHeroProps {
 	 */
 	chipClasses?: boolean;
 	/**
-	 * Opens the place's own feed card — the whole film, its place label, and
-	 * the page after it (phase679). Drawn as the card's white disc at the
-	 * lower right, four corners in it; a tap on the film does the same. The
-	 * first try (phase677) grew this hero in place behind a small glass box:
-	 * 「太不明显了 重新设计 搞成四个角那种 换一个位置」.
+	 * The film at the whole screen, in place (phase677, redone in phase680:
+	 * 「把 Explore 页的视频原地放大 - 要显示location和distance」). The page owns
+	 * the height; the hero draws the way in — the feed card's white disc at
+	 * the lower right, four corners in it, or a tap on the film — and while it
+	 * is on, back and the same disc are the way out. phase677's way in was a
+	 * small glass box (「太不明显了 … 搞成四个角那种 换一个位置」); phase679 opened
+	 * the feed card on its own page instead, which was not what he meant.
 	 */
-	onOpenFilm?: () => void;
+	expanded?: boolean;
+	onToggleExpand?: () => void;
+	/** The place's name over where it is, drawn at the whole screen only. */
+	title?: { name: string; where?: string };
+	/**
+	 * The community whose places close the film at the whole screen — the
+	 * feed card's page after the film, photos and map (`AroundPage`). Absent
+	 * for a city, and for a Spotlight.
+	 */
+	aroundOf?: string;
 }
+
+/** A touch on the page after the film that moved less than this was a tap. */
+const TAP_SLOP = 10;
+
+/** Where each corner of the disc's frame sits, and which two sides draw it. */
+const CORNER_AT = {
+	TL: { top: 0, left: 0 },
+	TR: { top: 0, right: 0 },
+	BL: { bottom: 0, left: 0 },
+	BR: { bottom: 0, right: 0 },
+} as const;
+const CORNER_SIDES = {
+	TL: { borderTopWidth: 2.5, borderLeftWidth: 2.5 },
+	TR: { borderTopWidth: 2.5, borderRightWidth: 2.5 },
+	BL: { borderBottomWidth: 2.5, borderLeftWidth: 2.5 },
+	BR: { borderBottomWidth: 2.5, borderRightWidth: 2.5 },
+} as const;
+/** Turned to face the middle, a corner is drawn as its opposite. */
+const CORNER_FACING = { TL: "BR", TR: "BL", BL: "TR", BR: "TL" } as const;
 
 /** Playback ticks every 0.25s — the same cadence the feed card's bar uses. */
 const TIME_UPDATE_INTERVAL_S = 0.25;
@@ -167,6 +208,8 @@ function TourVideo({
 	onActiveChange,
 	seekRef,
 	suspended,
+	stopAt,
+	onStop,
 }: {
 	url: string;
 	watchId?: string;
@@ -178,6 +221,9 @@ function TourVideo({
 	seekRef: MutableRefObject<((index: number) => void) | null>;
 	/** Another page is over this one: the film and its sound wait. */
 	suspended: boolean;
+	/** Where, 0..1, to say the film is over (`onStop`); the caller suspends it. */
+	stopAt?: number;
+	onStop?: () => void;
 }) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const player = useVideoPlayer(url, (p) => {
@@ -238,9 +284,10 @@ function TourVideo({
 				hold.current = null;
 			}
 			onActiveChange(next, currentTime / dur);
+			if (stopAt !== undefined && currentTime / dur >= stopAt) onStop?.();
 		});
 		return () => sub.remove();
-	}, [player, segments, onActiveChange]);
+	}, [player, segments, onActiveChange, stopAt, onStop]);
 
 	return (
 		<VideoView
@@ -272,7 +319,10 @@ export function TourHero(props: TourHeroProps) {
 		photos,
 		onOpenPhoto,
 		chipClasses = false,
-		onOpenFilm,
+		expanded = false,
+		onToggleExpand,
+		title,
+		aroundOf,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const soundOn = useSoundStore((s) => s.soundOn);
@@ -315,9 +365,63 @@ export function TourHero(props: TourHeroProps) {
 	// plays, with the names under it (phase578, owner's pick "B" off
 	// `/demos/explore-film-controls-v1`). It was a scrolling row of pills.
 	const progress = tourGroupProgress(segments, keyByIndex, ratio);
+
+	// The page after the film, at the whole screen only: the 46% hero has no
+	// room for it, and there the film loops as it always has.
+	const around = useCommunityAround(aroundOf ?? "", !!aroundOf && expanded);
+	const stopAt =
+		expanded && around && around.kinds.length > 0
+			? around.wholeEndCardAt
+			: undefined;
+	const [ended, setEnded] = useState(false);
+	const onStop = useCallback(() => setEnded(true), []);
+	const [aroundMode, setAroundMode] = useState<AroundMode>("photos");
+	const watchAgain = () => {
+		seekRef.current?.(0);
+		setAroundMode("photos");
+		setEnded(false);
+	};
+	// Back to the page: the film from its start, looping.
+	useEffect(() => {
+		if (expanded || !ended) return;
+		seekRef.current?.(0);
+		setEnded(false);
+	}, [expanded, ended]);
+	const showAround = ended && !!around;
+	/*
+	 * `AroundPage`'s controls arm a target on touch start and expect the feed
+	 * to act on release if the touch was a tap. There is no feed here: the
+	 * target waits in `armed`, and the frame around the page acts on a touch
+	 * that ended where it began (a drag is the page scrolling).
+	 */
+	const armed = useRef<string | null>(null);
+	const touchAt = useRef<{ x: number; y: number } | null>(null);
+	const arm = (target: string) => () => {
+		armed.current = target;
+	};
+	const onAroundTap = (target: string) => {
+		if (target === AROUND_PHOTOS_TAP_TARGET) return setAroundMode("photos");
+		if (target === AROUND_MAP_TAP_TARGET) return setAroundMode("map");
+		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
+		if (!aroundOf) return;
+		if (target === AROUND_OPEN_TAP_TARGET) {
+			router.push({ pathname: "/around/[slug]", params: { slug: aroundOf } });
+			return;
+		}
+		const place = aroundPlaceId(target);
+		if (place !== null) {
+			router.push({
+				pathname: "/around/[slug]",
+				params: { slug: aroundOf, place },
+			});
+		}
+	};
+
+	// At the whole screen the foot clears the home indicator.
+	const lift = expanded ? insets.bottom : 0;
 	const strip =
 		videoUrl && groups.length > 0 ? (
-			<View style={styles.jumpRow}>
+			<View style={[styles.jumpRow, { bottom: 12 + lift }]}>
 				{groups.map((g) => {
 					const active = g.key === activeKey;
 					return (
@@ -354,10 +458,10 @@ export function TourHero(props: TourHeroProps) {
 		<View style={{ width, height, backgroundColor: explore.overlayBg }}>
 			{videoUrl ? (
 				<Pressable
-					onPress={onOpenFilm}
-					disabled={!onOpenFilm}
+					onPress={onToggleExpand}
+					disabled={!onToggleExpand || expanded}
 					accessibilityRole="button"
-					accessibilityLabel="Watch the whole film"
+					accessibilityLabel="Watch the film full screen"
 				>
 					<TourVideo
 						url={videoUrl}
@@ -368,7 +472,8 @@ export function TourHero(props: TourHeroProps) {
 						onActiveChange={onTick}
 						seekRef={seekRef}
 						// The film and its sound wait under the photos too.
-						suspended={!pageFocused || showingPhotos}
+						suspended={!pageFocused || showingPhotos || showAround}
+						{...(stopAt !== undefined ? { stopAt, onStop } : {})}
 					/>
 				</Pressable>
 			) : heroUrl ? (
@@ -430,7 +535,7 @@ export function TourHero(props: TourHeroProps) {
 
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
 				<Pressable
-					onPress={onBack}
+					onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
 					hitSlop={10}
 					style={({ pressed }) => [
 						CORNER_DISC_STYLE,
@@ -455,82 +560,154 @@ export function TourHero(props: TourHeroProps) {
 				/>
 			</View>
 
-			{videoUrl && onOpenFilm && !showingPhotos && (
+			{showAround && around && (
+				<View style={StyleSheet.absoluteFill}>
+					<View style={[StyleSheet.absoluteFill, styles.aroundGround]} />
+					<View
+						// Under the back button and the card's row.
+						style={[
+							styles.aroundFrame,
+							{ top: insets.top + CORNER_INSET + CORNER_DISC },
+						]}
+						onTouchStart={(e) => {
+							touchAt.current = {
+								x: e.nativeEvent.pageX,
+								y: e.nativeEvent.pageY,
+							};
+						}}
+						onTouchCancel={() => {
+							armed.current = null;
+						}}
+						onTouchEnd={(e) => {
+							const target = armed.current;
+							const from = touchAt.current;
+							armed.current = null;
+							if (!target || !from) return;
+							const moved = Math.hypot(
+								e.nativeEvent.pageX - from.x,
+								e.nativeEvent.pageY - from.y,
+							);
+							if (moved < TAP_SLOP) onAroundTap(target);
+						}}
+					>
+						<AroundPage
+							around={around}
+							{...(heroUrl ? { poster: heroUrl } : {})}
+							mode={aroundMode}
+							arm={arm}
+						/>
+					</View>
+				</View>
+			)}
+
+			{videoUrl && onToggleExpand && !showingPhotos && !showAround && (
 				<Pressable
-					onPress={onOpenFilm}
+					onPress={onToggleExpand}
 					hitSlop={8}
 					accessibilityRole="button"
-					accessibilityLabel="Watch the whole film"
+					accessibilityLabel={
+						expanded ? "Back to the page" : "Watch the film full screen"
+					}
 					style={({ pressed }) => [
 						styles.openFilm,
-						{ bottom: (strip ? 50 : 14) + (stills ? 46 : 0) },
+						{ bottom: (strip ? 50 : 14) + (stills ? 46 : 0) + lift },
 						pressed && styles.pressed,
 					]}
 				>
+					{/* Four corners of a frame; turned to face the middle for "back". */}
 					<View style={styles.corners}>
-						<View style={[styles.corner, styles.cornerTL]} />
-						<View style={[styles.corner, styles.cornerTR]} />
-						<View style={[styles.corner, styles.cornerBL]} />
-						<View style={[styles.corner, styles.cornerBR]} />
+						{(["TL", "TR", "BL", "BR"] as const).map((at) => (
+							<View
+								key={at}
+								style={[
+									styles.corner,
+									CORNER_AT[at],
+									CORNER_SIDES[expanded ? CORNER_FACING[at] : at],
+								]}
+							/>
+						))}
 					</View>
 				</Pressable>
 			)}
 
 			{/* Over the strip's line: the place at the left, the switch at the
 			    right. Both stay put when the switch is thrown. */}
-			<View
-				style={[styles.foot, { bottom: strip ? 50 : 14 }]}
-				pointerEvents="box-none"
-			>
-				{/* The card's label: the distance, then the place, on one line. */}
-				{place?.name ? (
-					<View style={styles.placePill}>
-						<PinIcon />
-						{!!place.distance && (
-							<>
-								<Text style={styles.placeDistance}>{place.distance}</Text>
-								<View style={styles.placeRule} />
-							</>
-						)}
-						<Text style={styles.placeName} numberOfLines={1}>
-							{place.name}
-						</Text>
-					</View>
-				) : (
-					<View />
-				)}
-				{stills && (
-					<View style={styles.switch}>
-						{(["video", "photos"] as const).map((m) => {
-							const on = mode === m;
-							return (
-								<Pressable
-									key={m}
-									onPress={() => setMode(m)}
-									hitSlop={{ top: 8, bottom: 8 }}
-									accessibilityRole="button"
-									accessibilityState={{ selected: on }}
-									accessibilityLabel={
-										m === "video" ? "Video" : `${stills.length} photos`
-									}
-									style={[styles.switchCell, on && styles.switchCellOn]}
-								>
-									<Text
-										style={[styles.switchLabel, on && styles.switchLabelOn]}
-									>
-										{m === "video" ? "Video" : `Photos  ${stills.length}`}
+			{!showAround && (
+				<View
+					style={[styles.foot, { bottom: (strip ? 50 : 14) + lift }]}
+					pointerEvents="box-none"
+				>
+					{/* The card's label: the distance, then the place, on one line.
+				    At the whole screen the place's own name and town sit over it,
+				    as the card's do — the page's headline is off the screen. */}
+					{place?.name || (expanded && title) ? (
+						<View style={styles.footLeft}>
+							{expanded && title && (
+								<View style={styles.titleBlock}>
+									<Text style={styles.titleName} numberOfLines={1}>
+										{title.name}
 									</Text>
-								</Pressable>
-							);
-						})}
-					</View>
-				)}
-			</View>
+									{!!title.where && (
+										<Text style={styles.titleWhere} numberOfLines={1}>
+											{title.where}
+										</Text>
+									)}
+								</View>
+							)}
+							{!!place?.name && (
+								<View style={styles.placePill}>
+									<PinIcon />
+									{!!place.distance && (
+										<>
+											<Text style={styles.placeDistance}>{place.distance}</Text>
+											<View style={styles.placeRule} />
+										</>
+									)}
+									<Text style={styles.placeName} numberOfLines={1}>
+										{place.name}
+									</Text>
+								</View>
+							)}
+						</View>
+					) : (
+						<View />
+					)}
+					{stills && (
+						<View style={styles.switch}>
+							{(["video", "photos"] as const).map((m) => {
+								const on = mode === m;
+								return (
+									<Pressable
+										key={m}
+										onPress={() => setMode(m)}
+										hitSlop={{ top: 8, bottom: 8 }}
+										accessibilityRole="button"
+										accessibilityState={{ selected: on }}
+										accessibilityLabel={
+											m === "video" ? "Video" : `${stills.length} photos`
+										}
+										style={[styles.switchCell, on && styles.switchCellOn]}
+									>
+										<Text
+											style={[styles.switchLabel, on && styles.switchLabelOn]}
+										>
+											{m === "video" ? "Video" : `Photos  ${stills.length}`}
+										</Text>
+									</Pressable>
+								);
+							})}
+						</View>
+					)}
+				</View>
+			)}
 
-			{showingPhotos ? (
+			{showAround ? null : showingPhotos ? (
 				// Where the film's chips were: which photo this is, and whose —
 				// Google asks for the author wherever its photo is shown.
-				<View style={styles.photoLine} pointerEvents="none">
+				<View
+					style={[styles.photoLine, { bottom: 14 + lift }]}
+					pointerEvents="none"
+				>
 					<Text style={styles.photoCount}>
 						{photoIndex + 1} / {stills.length}
 					</Text>
@@ -636,20 +813,17 @@ const styles = StyleSheet.create({
 		height: 7,
 		borderColor: explore.ink,
 	},
-	cornerTL: { top: 0, left: 0, borderTopWidth: 2.5, borderLeftWidth: 2.5 },
-	cornerTR: { top: 0, right: 0, borderTopWidth: 2.5, borderRightWidth: 2.5 },
-	cornerBL: {
-		bottom: 0,
-		left: 0,
-		borderBottomWidth: 2.5,
-		borderLeftWidth: 2.5,
+	footLeft: { flexShrink: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
+	titleBlock: { gap: 1 },
+	titleName: {
+		fontFamily: fonts.ui,
+		fontSize: 24,
+		fontWeight: "800",
+		color: explore.onMedia,
 	},
-	cornerBR: {
-		bottom: 0,
-		right: 0,
-		borderBottomWidth: 2.5,
-		borderRightWidth: 2.5,
-	},
+	titleWhere: { fontFamily: fonts.ui, fontSize: 15, color: explore.onMediaDim },
+	aroundGround: { backgroundColor: explore.overlayBg },
+	aroundFrame: { position: "absolute", left: 0, right: 0, bottom: 0 },
 	switchCell: {
 		paddingHorizontal: 12,
 		justifyContent: "center",

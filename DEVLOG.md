@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-04 22:40 UTC — phase680: the Explore page's film opens to the whole screen in place, and ends on the places around it (replaces phase679)
+
+**Objective**: Owner on phase679: 「把 Explore 页的视频原地放大 - 要显示location和distance」. phase679 had opened the feed card on its own page; he meant the page's own film, grown where it is — with the earlier asks standing (four-corner button, a new position, 「最后也要和avansong一样的photo 和map」, communities first).
+**Actions**:
+- phase679's one-card deck is gone (`PlaceFocus.film`, `focusDeck`, `/place?film=1`, the feed's Explore-goes-back; `place-deck.ts`, its test, `place.tsx`, `feed.tsx` are phase678's again).
+- `TourHero`: `expanded` / `onToggleExpand` — the white 48 pt disc at the lower right over the Video | Photos switch (four corners; turned inward while open), or a tap on the film. Open: back and the disc close it, the foot clears the home indicator, and `title` (name over "City, ST") sits over the place label with its distance. `app/community/[slug].tsx` owns the height (screen), scrolls to top and stops scrolling. Same player, no restart.
+- The page after the film, whole screen only (`aroundOf`): `useCommunityAround` once open; the film stops at the mark and `AroundPage` is drawn under the top row. Its controls arm on touch start for the feed's tap slot — here the frame around it acts on a touch that ended within 10 pt of where it began: Photos / Map, Watch again, the map and a place → `/around/<slug>` (`?place=`). Closing the hero from that page rewinds the film.
+- Web `fetchCommunityAround` also answers `wholeEndCardAt`: `endCardAt` is on the BODY cut when the feed plays one (phase678), and the page plays the whole film. No mark (older API, no places) → the film plays through as before.
+**Decisions**: the after-film page only at the whole screen — the 46% hero has no room for it. Not for a Spotlight picked on the page. City pages unchanged (owner: Avensong first).
+**Verified**: mobile tsc 0, biome clean on the touched files, vitest 1221; web tsc 0, around tests 8. **Not on a device** — the tap on the `VideoView`, and the raw-touch tap test over the gesture-handler `ScrollView`, are the two things to look at.
+**Next steps**: owner looks via Metro; cities on his word; OTA only on his word.
+
 ## 2026-12-04 22:03 UTC — phase679: the Explore page opens the place's own feed card (replaces phase677)
 
 **Objective**: Owner on phase677: 「太不明显了 重新设计 搞成四个角那种 换一个位置 并且也要显示location和distance 最后也要和avansong一样的photo 和map」, then 「先做avansong」 — communities first.
