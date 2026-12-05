@@ -471,7 +471,10 @@ const styles = StyleSheet.create({
 		bottom: 0,
 		left: 0,
 		backgroundColor: colors.bg,
-		zIndex: 20,
+		// Over the card's place label (2, drawn earlier), under its row of
+		// discs (2, drawn later) and its round buttons (3). It was 20, which
+		// put it over both — the buttons were there and could not be seen.
+		zIndex: 2,
 	},
 	picture: { position: "absolute", top: 0, left: 0, right: 0 },
 	/** The card's place label, in its slot: dark glass, white type. */
