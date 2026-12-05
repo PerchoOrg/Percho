@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 04:50 UTC — phase689: all profiles rebuilt; Reddit links open outside the app
+
+**Objective**: Owner: 「重跑」 (phase688's links for every community), then, from the Tools grid: 「it says been blocked by network security for reddit and website」.
+**Actions**:
+- `community:profile --all --apply`: 22,727 of 22,730 differed, 22,727 written. Windward read back live with Nextdoor, Redfin…, GreatSchools, Niche.
+- `openLink`: a reddit.com link goes to Safari / the Reddit app instead of the in-app sheet. "You've been blocked by network security" is Reddit's own page for a signed-out request it distrusts, and the sheet (SFSafariViewController) shares no cookies with Safari, so it is always signed out.
+**Not reproduced**: both links answer 200 from this Mac with an iPhone user agent. The community website (avensong.org) showing a block is not explained — a VPN or iCloud Private Relay address being refused by the site would do it, and opening outside the app would not change that. Asked him what the page says.
+**Verified**: mobile tsc. Not on a device.
+
 ## 2026-12-05 04:20 UTC — phase688: Resources is "Tools"; Nextdoor, GreatSchools and Niche for every community; Redfin for Milton
 
 **Objective**: Owner on phase686: 「Resources 改名叫Tools / community 里为啥没有nextdoor啥的 / homes 里为啥没有redfine homes啥的 只有zillow? / schools 里为啥没有great schools, niche...」 (looking at Avensong).
