@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:45 UTC — phase696: the Explore page's Tools is six short lines
+
+**Objective**: Owner: 「explore 里的tool图标再小一点 make this section very concise」.
+**Actions**: `ResourceGrid` rows — a 22 pt icon with the word beside it on one line (it was a 48 pt tile with the word under it, 74 wide); a line is about 24 pt tall, 10 apart. Community and city pages. The Tools tab on the page after a film keeps the four-across grid.
+**Verified**: tsc, biome. Not on a device. No OTA.
+
 ## 2026-12-05 06:35 UTC — phase696: a shared link opened Safari, not the app — investigated, nothing changed
 
 **Objective**: Owner: "shared a link, click on it, it does not redirect to the app since i have it installed".
