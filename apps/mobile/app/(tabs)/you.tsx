@@ -83,6 +83,7 @@ import { useFeedPool } from "../../hooks/use-feed-pool";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
+import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredLabels } from "../../lib/you/answered";
@@ -321,12 +322,16 @@ export default function YouTab() {
 						)}
 					</Pressable>
 				) : (
+					// A filled button, not a word (owner 2026-12-04: 「注册的按钮
+					// 不明显」 — the green text alone did not read as one).
 					<Pressable
 						onPress={() => router.push("/auth")}
+						onPressIn={() => haptics.press()}
 						hitSlop={8}
 						accessibilityRole="button"
+						style={({ pressed }) => [styles.signInBtn, pressed && styles.down]}
 					>
-						<Text style={styles.signIn}>Sign in</Text>
+						<Text style={styles.signInTxt}>Sign in</Text>
 					</Pressable>
 				)}
 			</View>
@@ -601,7 +606,16 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	meTxt: { ...textStyles.headline, color: colors.ink },
-	signIn: { ...textStyles.headline, color: colors.accent },
+	signInBtn: {
+		backgroundColor: colors.cta,
+		borderRadius: 20,
+		minHeight: 40,
+		paddingHorizontal: 18,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	signInTxt: { ...textStyles.headline, color: colors.onCard },
+	down: { opacity: 0.7 },
 	/** The card under the preferences carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
 	personaCard: {
