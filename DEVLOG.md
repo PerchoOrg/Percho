@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:55 UTC — phase702: in WeChat the shared film's button says "Open in Safari to open the Percho app"
+
+**Objective**: Owner, after trying phase700 on his phone: "can open after using safari, but can you change the button … to open in safari to open the app". So WeChat → ··· → Open in Safari DOES reach the app on the card (phase700's open question, answered).
+**Actions**: `watchCta` — for WeChat on an iPhone the label is "Open in Safari to open the Percho app" and the small print "Tap ··· at the top right, then Open in Safari" (was "Free on the App Store"); the tap still shows phase700's pointer. Test updated. tsc 0, biome clean, `app-links.test.ts` 10/10.
+
 ## 2026-12-05 06:50 UTC — phase701: the Explore page's deck button names the place
 
 **Objective**: owner asked for the button on a place's Explore page to say whose deck it opens — "Communities in <city>" and "Homes in <community>" instead of the bare "Communities" / "Homes".
