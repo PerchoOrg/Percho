@@ -17,9 +17,18 @@ import { colors } from "../theme/tokens";
 
 const WEB = /^https?:\/\//i;
 
+/**
+ * Sites that turn the in-app sheet away. The sheet has no cookies of its own
+ * — it is never signed in — and Reddit answers a signed-out request it does
+ * not like with "You've been blocked by network security" (owner's phone,
+ * 2026-12-05). These open in Safari, or in the site's own app, where the
+ * buyer is signed in.
+ */
+const OUTSIDE = /^https:\/\/([a-z0-9-]+\.)*reddit\.com\//i;
+
 export async function openLink(url: string): Promise<void> {
 	if (!url) return;
-	if (WEB.test(url)) {
+	if (WEB.test(url) && !OUTSIDE.test(url)) {
 		try {
 			const browser = await import("expo-web-browser");
 			await browser.openBrowserAsync(url, {
