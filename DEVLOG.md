@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:55 UTC — phase699: production OTA — phase698 (a picked place with the community; the place card)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — nothing since phase697; main `8a9afe14` whole differs from it by phase698's app files only (`AroundPage.tsx`, `around/[slug].tsx`, `lib/community/around(.test).ts`). Usual recipe; tsc 0.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `dd63cef1-a906-40b4-a63e-c056b560d148`, tagged.
+- 1.1.2 (25): fingerprint `e762540b…` — group `6ebddc46-d749-487a-ab44-289af6b93364`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `8a9afe14`. Not seen on a device by me.
+
 ## 2026-12-05 07:40 UTC — phase698: a picked place is shown with the community; its card says the distance from where, whose rating, and one sentence on every place
 
 **Objective**: Owner: 「点击某个highlight照片 redirect到地图 是单独的一个点 不够直观下面的距离数据是相对community的 / 下面的框框里 应该包括照片 名字 距离 Google评分（写清楚Google review）去掉xx reviews since we dont show them, and we need to add one highlight sentence for this poi on what it is and what you use it for, or why it is good - this we should modify the research prompt to get from the pipeline」.
