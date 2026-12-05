@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 04:52 UTC — phase684: Delete account at the foot of the Account screen
+
+**Objective**: Owner: 「delete account 距离sign out 太近了。。。 需要者delete account吗？」. Kept: App Store Review Guideline 5.1.1(v) — an app that lets people create an account must let them delete it in the app.
+**Actions**: `app/account.tsx` — Delete account leaves the body (it sat 28 pt under the card's last row, Sign out) for the foot of the screen (`marginTop: "auto"`, above the home indicator), in grey `ink3` instead of red; the confirm's Delete stays red/destructive.
+**Verified**: typecheck. Not on a device.
+
 ## 2026-12-05 04:43 UTC — phase683: feedback without an account (already so); the add tile is a plus; Sign in is a button
 
 **Objective**: Owner: 「允许未注册的用户提供反馈 去掉上传框里的那个screenshot字 注册的按钮不明显」.
