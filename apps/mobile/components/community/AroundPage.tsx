@@ -25,7 +25,7 @@ import { type Ref, useRef, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker } from "react-native-maps";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
 	type AroundPlace,
@@ -316,25 +316,31 @@ function PhotoPin({
 }
 
 /**
- * The community itself on the map: a red heart, larger than the places around
- * it. It was a star in the green (phase678); owner 2026-12-04: 「community星星
- * 可以变成红色爱心 其他poi再小一点点」.
+ * The community itself on the map: a white round badge with a small red heart
+ * in it, larger than the places around it. It was a green star (phase678),
+ * then a bare heart (phase681: 「不好看有点扁平 要可爱一点」); this is his pick
+ * "2" off `/demos/nearby-ending-v3`.
  */
 function HomeHeart() {
 	return (
 		<Svg width={HEART} height={HEART} viewBox="0 0 24 24">
+			<Circle
+				cx={12}
+				cy={12}
+				r={10.5}
+				fill={colors.bg}
+				stroke={HEART_RED}
+				strokeWidth={1.2}
+			/>
 			<Path
-				d="M12 20.6s-7.6-4.5-9.5-9.2C1.2 8 3.2 4.6 6.7 4.6c2.1 0 3.8 1.1 5.3 3 1.5-1.9 3.2-3 5.3-3 3.5 0 5.5 3.4 4.2 6.8-1.9 4.7-9.5 9.2-9.5 9.2z"
+				d="M12 17.8C11.3 17.2 6 14 6 10.2 6 8.2 7.5 6.8 9.3 6.8c1.1 0 2.1.6 2.7 1.5.6-.9 1.6-1.5 2.7-1.5 1.8 0 3.3 1.4 3.3 3.4 0 3.8-5.3 7-6 7.6z"
 				fill={HEART_RED}
-				stroke={colors.bg}
-				strokeWidth={1.6}
-				strokeLinejoin="round"
 			/>
 		</Svg>
 	);
 }
 
-/** The heart's size; a place's photo is smaller. */
+/** The badge's size; a place's photo is smaller. */
 const HEART = 36;
 const HEART_RED = "#E5484D";
 
