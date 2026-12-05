@@ -20,6 +20,10 @@
  * (`watchCta`); under it, what Percho is for in one line; and the film no
  * longer loops — it ends on a card with the same line, the button, the agent
  * and "Watch again".
+ *
+ * phase700: in WeChat on an iPhone (`cta.wechat`) the button cannot reach the
+ * app — WeChat keeps every link in its own browser — so it points at WeChat's
+ * ··· menu instead: Open in Safari, and the link opens the app on this place.
  */
 import { attachHls } from '@/app/(public)/_components/feed/attach-hls';
 import type { WatchCta } from '@/lib/share/app-links';
@@ -75,6 +79,15 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
   const [paused, setPaused] = useState(false);
   /** The film has played through: the end card is up. */
   const [ended, setEnded] = useState(false);
+  /** The way out of WeChat is shown (phase700). */
+  const [guide, setGuide] = useState(false);
+
+  /** The app button: in WeChat it shows the way out instead of going anywhere. */
+  const openApp = (e: { preventDefault: () => void }) => {
+    if (!cta.wechat) return;
+    e.preventDefault();
+    setGuide(true);
+  };
 
   useEffect(() => {
     const el = ref.current;
@@ -264,6 +277,7 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
         ) : null}
         <a
           href={cta.href}
+          onClick={openApp}
           className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-ink"
         >
           {cta.label}
@@ -280,6 +294,7 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
           <p className="mt-3 font-semibold text-2xl leading-tight tracking-tight">{VISION}</p>
           <a
             href={cta.href}
+            onClick={openApp}
             className="mt-7 block w-full max-w-xs rounded-full bg-white py-3 font-semibold text-ink"
           >
             {cta.label}
@@ -301,6 +316,28 @@ export function WatchFilm({ eyebrow, name, line, film, cta, footnote, agent }: W
             Watch again
           </button>
         </div>
+      ) : null}
+
+      {guide ? (
+        // WeChat's ··· sits in its own bar just above the page's top right.
+        <button
+          type="button"
+          onClick={() => setGuide(false)}
+          aria-label="Close"
+          className="absolute inset-0 z-40 flex flex-col items-end bg-black/85 px-6 pt-2 text-right"
+        >
+          <span aria-hidden="true" className="mr-1 text-5xl leading-none">
+            ↗
+          </span>
+          <span className="mt-4 font-semibold text-2xl leading-snug tracking-tight">
+            Tap ··· at the top right,
+            <br />
+            then Open in Safari
+          </span>
+          <span className="mt-3 max-w-xs text-sm text-white/80 leading-snug">
+            With the Percho app on this phone, {name} opens right in the app.
+          </span>
+        </button>
       ) : null}
     </div>
   );

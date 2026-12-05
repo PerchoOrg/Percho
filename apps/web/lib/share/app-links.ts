@@ -87,14 +87,24 @@ export function siteOrigin(): string {
   return (process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.percho.co').replace(/\/$/, '');
 }
 
-/** The button under a shared film: where it goes, what it says, the small print below it. */
-export type WatchCta = { href: string; label: string; note: string };
+/**
+ * The button under a shared film: where it goes, what it says, the small print
+ * below it. `wechat`: the page is in WeChat's own browser on an iPhone, which
+ * never hands a link to another app — the button then shows the way out
+ * (··· → Open in Safari) instead of going anywhere (phase700).
+ */
+export type WatchCta = { href: string; label: string; note: string; wechat?: true };
 
 /**
  * A shared film's button (phase593). It goes through `/app`, so a tap is
  * counted with who shared the film (`share-<agent>`, or `share`). The App
  * Store is no use to an Android phone, so there the button opens the place's
  * full web page instead — `/app` forwards to `to`.
+ *
+ * In WeChat on an iPhone (phase700, owner: 「点击link 如果已经有app 直接跳到app
+ * 里对应的card」): the link stays in WeChat even with the app installed, and
+ * so would the App Store. Opened in Safari from WeChat's ··· menu, the link is
+ * a universal link again — the app, on this card, when installed.
  */
 export function watchCta(page: {
   userAgent: string | null;
@@ -105,7 +115,9 @@ export function watchCta(page: {
 }): WatchCta {
   const named = linkSourceSchema.safeParse(`share-${page.agent ?? ''}`.slice(0, 40));
   const source = page.agent && named.success ? named.data : 'share';
-  if (page.fullPath && /android/i.test(page.userAgent ?? ''))
+  const ua = page.userAgent ?? '';
+  const android = /android/i.test(ua);
+  if (page.fullPath && android)
     return {
       href: `/app?s=${source}&to=${encodeURIComponent(page.fullPath)}`,
       label: 'See the full page',
@@ -115,5 +127,6 @@ export function watchCta(page: {
     href: `/app?s=${source}`,
     label: 'See more in the Percho app',
     note: 'Free on the App Store',
+    ...(!android && /MicroMessenger/i.test(ua) ? { wechat: true as const } : {}),
   };
 }
