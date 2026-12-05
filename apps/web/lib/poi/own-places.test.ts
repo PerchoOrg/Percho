@@ -80,6 +80,22 @@ describe('isOwnPlace', () => {
   });
 });
 
+describe('isOwnPlace — a public park named after the area (phase708)', () => {
+  it("is the city's, not the community's", () => {
+    expect(
+      isOwnPlace(
+        'Wild Timber',
+        WILD_TIMBER,
+        place({
+          displayName: { text: 'Wild Timber Community Park' },
+          primaryType: 'park',
+          types: ['park'],
+        }),
+      ),
+    ).toBe(false);
+  });
+});
+
 describe('isOwnPlace — a club with a restaurant (phase366.10)', () => {
   it('keeps a golf club whose secondary types include a restaurant', () => {
     const tpc = place({

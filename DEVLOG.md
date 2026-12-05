@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 19:55 UTC — phase708: a re-cut opens as the live film opens; a public park is not the community's own place
+
+**Objective**: Owner on the Windward comparison (phase707): 「开场镜头明显之前的好 怎么才能不变？」, then 「go」 on both fixes.
+**Found**: not the new ordering rules. phase707's re-run of `resolve` ran the own-places search (phase366, newer than Windward's September run), which took "Windward Community Park" — a city park a mile off — for the community's own place. Its sign photo read as `entrance`, the walk-through order puts the entrance first, and the clubhouse aerial (scored higher, 0.95 to 0.9) got no slot in the act's eight.
+**Actions**:
+- `own-places.ts`: a place whose primary type is `park` / `city_park` / `state_park` / `national_park` is not the community's own (test).
+- `shots.ts` `openerFirst` + `plan.ts` `liveOpenerOf`: a community re-plan reads the clip Percho's live film opens on; that photo stays in the cut past the caps (as a hand approval does) and plays first, with the live clip's name, label, engine, move and length. Not for a Spotlight or a city film. Nothing happens when the photo is no longer in the cut. 2 tests.
+**Issues**: the first version kept the photo only, and the plan renamed it "Windward Golf Course" (its tags hold `golf-course`, matched before the clubhouse catch-all) and moved it to Ken Burns — so the clip's cut is carried too.
+**Windward, run `9141264a…`** (full first half + plan; research reused, resolve 13 of 14 names from the library, around 0 searches; no generate, no assemble): opens on "Windward Clubhouse", DepthFlow, its clip ready; 30 shots / 89 s (live 34 / 103 s), shops 12 → 6, story water. The park is no longer in the community act. Comparison page rebuilt: `/demos/windward-recut-v1`.
+**Risks**: a community whose own pocket park Google types as `park` loses that place as a source of amenity photos (its site's photos are unaffected). The amenity matcher still calls a clubhouse aerial with a fairway in it "Golf Course" on a first cut — not changed.
+**Verified**: web tsc 0, vitest lib/poi 548, biome clean on the touched files.
+**Next steps**: owner's word on putting Windward's new cut live (`generate,assemble`; eight local clips, about eight narration lines to voice) and on its after-film page.
+
 ## 2026-12-05 11:45 UTC — phase707: the pipeline reads what it already holds before paying again; Windward re-planned for comparison (not rendered)
 
 **Objective**: Owner, reviewing Avensong's changes before applying them to others, on my quote for Windward ($0.4 Google + $0.28 Seedance): 「为啥要0.4美金 0.28美金？ 东西不都在 就是编排的区别吗」, then 「先虑一下ai花费的地方 从第一步research开始 再整体看看有没有优化的空间 包括prompt merge 等」, then 「go」 on four items. Before that: 「做 先给我看对比再决定上线不」 for Windward.

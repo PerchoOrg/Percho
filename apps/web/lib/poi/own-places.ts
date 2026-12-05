@@ -96,6 +96,14 @@ const BORROWED_NAME_TYPES = new Set([
   'real_estate_agency',
   'car_dealer',
   'car_repair',
+  // A public park named after the area is the city's, not the community's:
+  // "Windward Community Park", a mile from Windward, came in as its own place
+  // and its sign opened the re-planned film (phase708). The community's own
+  // green is in its site's photos; a public park is for research and the fill.
+  'park',
+  'city_park',
+  'state_park',
+  'national_park',
 ]);
 
 const words = (s: string) =>

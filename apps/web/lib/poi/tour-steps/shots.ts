@@ -427,6 +427,54 @@ export function homesLast<T extends { photo_id: string; sort_order?: number }>(
   );
 }
 
+/** What of the live film's opening clip a re-cut keeps: how it was cut and what it is called. */
+const OPENER_CUT_FIELDS = [
+  'poi_name',
+  'label',
+  'label_distance',
+  'chip_label',
+  'engine',
+  'move',
+  'duration_s',
+  'prompt',
+  'ai_generated',
+  'camera_fixed',
+  'letterbox',
+  'overflow',
+] as const;
+
+/** The live film's opening clip, as its assembly holds it. */
+export type LiveOpener = { photo_id: string } & Record<string, unknown>;
+
+/**
+ * A re-cut opens as the film it replaces opened (phase708). PURE.
+ *
+ * Owner 2026-12-05, on Windward re-planned to open on a fence and a sign where
+ * the live film opens on the clubhouse from the air: 「开场镜头明显之前的好 怎么
+ * 才能不变？」. The opening is the shot he has already looked at and let stand;
+ * a re-plan made for another reason has no business changing it — not the
+ * photo, and not its cut either (the first fix kept the photo and the plan
+ * renamed it "Golf Course" and gave it another camera move). Only that photo
+ * leaving the cut — rejected, deleted — changes the opening.
+ */
+export function openerFirst<T extends { photo_id: string; sort_order?: number }>(
+  shots: T[],
+  live: LiveOpener | undefined,
+): T[] {
+  const at = live ? shots.findIndex((s) => s.photo_id === live.photo_id) : -1;
+  if (!live || at < 0) return shots;
+  const asCut = Object.fromEntries(
+    OPENER_CUT_FIELDS.filter((f) => live[f] !== undefined && live[f] !== null).map((f) => [
+      f,
+      live[f],
+    ]),
+  );
+  const opener = { ...(shots[at] as T), ...asCut };
+  return [opener, ...shots.slice(0, at), ...shots.slice(at + 1)].map((s, i) =>
+    s.sort_order === undefined ? s : { ...s, sort_order: i },
+  );
+}
+
 /** Shared: build the final shot list for a set of POIs. Photos step computes
  *  and persists this; assemble consumes it. Clips per POI vary by kind of
  *  place — see CLIPS_BY_BUCKET. */
@@ -527,6 +575,8 @@ export async function computeFinalShots(
   owner?: { scope: TourScope; id: string },
   /** The story's kinds of place, most wanted first (`story.ts`, phase673). */
   lead: readonly string[] = [],
+  /** The live film's opening clip, kept in the cut and first (`openerFirst`). */
+  liveOpener?: LiveOpener,
 ): Promise<{ shots: unknown[]; dropped: unknown[]; plan: unknown }> {
   const { data: photosRaw } = (await sb
     .from('poi_photos')
@@ -784,7 +834,9 @@ export async function computeFinalShots(
       // An agent's Spotlight photos are all used (owner 2026-11-29: 「都用」) —
       // like his own approvals, the per-place and per-amenity caps do not
       // apply; only a rejection takes one out.
-      (r.source === 'agent_upload' && r.status !== 'rejected');
+      (r.source === 'agent_upload' && r.status !== 'rejected') ||
+      // The live film's opening shot stays in the cut (`openerFirst`).
+      (r.id === liveOpener?.photo_id && r.status !== 'rejected');
     const handPicked = (r: (typeof ranked)[number]) =>
       ownerApproved(r) || (r.source === 'community_site' && r.status !== 'rejected');
     const groupAmenity = amenityOfKey(groupKey);
@@ -1108,7 +1160,10 @@ export async function computeFinalShots(
       : [];
 
   return {
-    shots: homesLast(labelled, (photoId) => amenityByPhoto.get(photoId)),
+    shots: openerFirst(
+      homesLast(labelled, (photoId) => amenityByPhoto.get(photoId)),
+      liveOpener,
+    ),
     dropped,
     // Everything review needs to judge the plan, persisted next to it.
     plan: {
