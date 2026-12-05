@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:35 UTC — phase696: a shared link opened Safari, not the app — investigated, nothing changed
+
+**Objective**: Owner: "shared a link, click on it, it does not redirect to the app since i have it installed".
+**Checked** (all three layers a universal link needs are in order):
+- The site: `https://www.percho.co/.well-known/apple-app-site-association` answers 200, `application/json`, no redirect, `5C84L6M8HT.co.percho.app` with `/watch/*`, `/c/*`, `/city/*`.
+- Apple's copy, which is what a phone reads: `app-site-association.cdn-apple.com/a/v1/www.percho.co` holds the same body.
+- The builds: downloaded the IPAs of 1.1.2 (25), 1.1.3 (27) and 1.1.4 (31) from EAS and read their signatures (`codesign -d --entitlements`) — each carries `com.apple.developer.associated-domains = applinks:www.percho.co`, and the profile allows it.
+- The link: production logs show `/watch/c/avensong` — two preview fetches 2 s apart at 06:01 and at 06:13 (a chat app drawing the card), then page loads at 06:14:03 (with a signed-in percho.co session, so Safari itself, not a chat app's browser) and 06:14:41. The link is a claimed path; a tap that opens the app makes no web request at all.
+**Read as**: nothing on our side refuses the link; this phone sent it to Safari. iOS does that when (a) the link was once opened "in Safari" from the app — the `percho.co` mark at the top right after a link opens the app, or the long-press menu — which it remembers per domain until "Open in Percho" is chosen from the long-press menu; (b) the address was pasted or typed into Safari; (c) the tap was inside an app that keeps links in its own browser (WeChat); (d) the phone never fetched the association for this install (a reinstall or an update fetches it again).
+**The gap that is ours**: once the page is open in a browser, the button under the film goes to `/app` → the App Store, which opens the app at its first screen, not at the shared place (`WatchFilm`, phase336 — by design then). Safari's banner at the top does carry the place. A link from `www.percho.co` to itself can never open the app (iOS keeps same-domain taps in Safari); a button that lands in the app on the shared place needs a second claimed domain (`applinks:percho.co`, a new store build) or the `percho://` scheme (no build, but Safari shows an error to a buyer without the app). Proposed, not built.
+**Not done**: `mobile_events` (`link_open`) would say whether any phone has ever come in by a link — the read with the service key from the reference worktree's `.env.local` was refused in this session.
+**Next steps**: owner long-presses the link in Messages — "Open in Percho" in the menu settles (a); no such entry points to (d). Then his word on the button.
+
 ## 2026-12-05 06:30 UTC — phase695: production OTA — main whole (the held-back You tab, Account page and feedback form)
 
 **Objective**: Owner, told what phase694 left out: 「都发」.
