@@ -18,8 +18,10 @@
  *   · Change password: email accounts only. An Apple account has no
  *     password — Apple IS the credential.
  *   · I'm an agent: any signed-in account that is not an agent yet.
- *   · Delete account: App Review 5.1.1(v) requires it in-app; it stays out
- *     of the way, plain red text under the card.
+ *   · Delete account: App Review 5.1.1(v) requires it in-app, so it stays.
+ *     It sits at the foot of the screen in grey, far from Sign out (phase684;
+ *     owner 2026-12-04: 「delete account 距离sign out 太近了」); red is the
+ *     confirm's Delete only.
  *
  * Signed out there is nothing to show: the You tab's first row says "Sign
  * in" and goes to `/auth` instead, so this screen only goes back.
@@ -187,16 +189,16 @@ export default function Account() {
 							</Pressable>
 						))}
 				</View>
-
-				<Pressable
-					onPress={confirmDelete}
-					accessibilityRole="button"
-					hitSlop={8}
-					style={styles.deleteBox}
-				>
-					<Text style={styles.delete}>Delete account</Text>
-				</Pressable>
 			</View>
+
+			<Pressable
+				onPress={confirmDelete}
+				accessibilityRole="button"
+				hitSlop={8}
+				style={[styles.deleteBox, { marginBottom: insets.bottom + 20 }]}
+			>
+				<Text style={styles.delete}>Delete account</Text>
+			</Pressable>
 		</View>
 	);
 }
@@ -253,8 +255,9 @@ const styles = StyleSheet.create({
 	rowFirst: { borderTopWidth: 0 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	chevron: { ...textStyles.body, color: colors.ink3 },
-	deleteBox: { alignSelf: "center", marginTop: 28 },
-	delete: { ...textStyles.footnote, color: colors.neg },
+	/** `marginTop: "auto"` puts it at the foot of the screen. */
+	deleteBox: { alignSelf: "center", marginTop: "auto" },
+	delete: { ...textStyles.footnote, color: colors.ink3 },
 	voiceReady: { ...textStyles.body, color: colors.pos, fontWeight: "600" },
 	voiceRecord: { ...textStyles.body, color: colors.accent, fontWeight: "600" },
 });
