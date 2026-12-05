@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>片尾页：背景、Resources、爱心</title>
+<style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--red:#E5484D}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1010px;margin:auto}
+h1{font-size:20px}h2{font-size:17px;margin:38px 0 6px}p{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 10px;max-width:720px}
+.pair{display:flex;gap:18px;flex-wrap:wrap}
+.cap2{font-size:13px;color:var(--ink2);margin:6px 0 0;width:300px}
+.phone{position:relative;width:300px;height:620px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);margin-top:12px}
+.place{position:absolute;left:14px;top:14px;font-size:13px;color:var(--ink2)}.place b{color:var(--ink);font-size:15px;display:block}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:50px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--ink3)}
+.tabbar b{color:var(--green)}
+.card{position:absolute;left:8px;right:8px;top:54px;bottom:60px;border-radius:18px;overflow:hidden;background:#fff}
+.film{position:absolute;inset:0;background:url(/demos/nearby-ending-v3/film.jpg) center/cover}
+/* the card's own buttons, where they sit during the film */
+.discs{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:5}
+.disc{width:32px;height:32px;border-radius:50%;background:rgba(20,24,22,.62);display:flex;align-items:center;justify-content:center}
+.disc svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.light .disc{background:rgba(20,24,22,.78)}
+.again{position:absolute;left:10px;top:10px;height:32px;border-radius:16px;padding:0 10px 0 8px;display:flex;align-items:center;gap:4px;font:600 12px -apple-system,sans-serif;z-index:5;background:rgba(20,24,22,.62);color:#fff}
+.again svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acts{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:9px;align-items:center;z-index:5}
+.act{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px -apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.act i{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.act svg{width:20px;height:20px;fill:none;stroke:#181B18;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.inkact .act{color:var(--ink);text-shadow:none}
+.inkact .act i{background:var(--green)}.inkact .act svg{stroke:#fff}
+/* the page */
+.pg{position:absolute;inset:0;display:flex;flex-direction:column}
+.hd{padding:52px 14px 0}
+.hd b{font-size:19px;font-weight:700;letter-spacing:-.2px;display:block}
+.seg{display:flex;margin:10px 0 0;border-radius:10px;padding:3px}
+.seg i{flex:1;text-align:center;font:600 13.5px -apple-system,sans-serif;font-style:normal;padding:7px 0;border-radius:8px}
+.bd{position:relative;flex:1;overflow:hidden;margin-top:10px}
+.sec{padding:4px 14px 5px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.row3>div{min-width:0}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 14px 12px}
+.row3 img{width:100%;aspect-ratio:4/3;border-radius:9px;object-fit:cover;display:block}
+.row3 b{display:block;font-size:12.5px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row3 em{font-style:normal;font-size:12px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:46px}
+/* looks */
+.white .pg{background:#fff;color:var(--ink)}
+.white .seg{background:var(--well)}.white .seg i{color:var(--ink2)}.white .seg i.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.white .sec,.white em{color:var(--ink3)}
+.white .fade{background:linear-gradient(rgba(255,255,255,0),#fff)}
+.frost .film{filter:blur(18px) saturate(1.15);transform:scale(1.2)}
+.frost .pg{background:rgba(255,255,255,.80);color:var(--ink)}
+.frost .seg{background:rgba(0,0,0,.07)}.frost .seg i{color:var(--ink2)}.frost .seg i.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.frost .sec,.frost em{color:#555}
+.sheet .pg{top:118px;background:#fff;border-radius:18px 18px 0 0;color:var(--ink);box-shadow:0 -4px 18px rgba(0,0,0,.25)}
+.sheet .hd{padding-top:16px}
+.sheet .seg{background:var(--well)}.sheet .seg i{color:var(--ink2)}.sheet .seg i.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sheet .sec,.sheet em{color:var(--ink3)}
+.sheet .fade{background:linear-gradient(rgba(255,255,255,0),#fff)}
+.sheet .name{position:absolute;left:12px;top:62px;color:#fff;font:800 22px -apple-system,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.5);z-index:2}
+.sheet .name small{display:block;font:500 13px -apple-system,sans-serif;opacity:.9}
+.dark .film{filter:blur(18px);transform:scale(1.2)}
+.dark .pg{background:rgba(8,16,13,.78);color:#fff}
+.dark .seg{background:rgba(255,255,255,.14)}.dark .seg i{color:rgba(255,255,255,.8)}.dark .seg i.on{background:#fff;color:var(--green)}
+.dark .sec,.dark em{color:rgba(255,255,255,.7)}
+/* map */
+.map{position:absolute;inset:0;background:url(/demos/nearby-ending-v2/map.jpg) 0 -70px/330px 482px}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background-size:cover;background-position:center;background-color:var(--green)}
+.hh{position:absolute;margin:-17px 0 0 -17px;width:34px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+/* resources */
+.res{padding:0 14px}
+.res .sec{padding:8px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:500 13px -apple-system,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.chips span::after{content:" ↗";color:var(--ink3);font-size:11px}
+/* hearts */
+.hearts{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+.hbox{width:226px}
+.hmap{position:relative;width:226px;height:170px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:url(/demos/nearby-ending-v2/map.jpg) -104px -331px/510px 745px}
+.hbig{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:var(--ink2);line-height:1.45}
+.hbig svg{flex:0 0 64px;width:64px;height:64px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.hbig b{color:var(--ink);display:block;font-size:15px}
+</style>
+</head>
+<body>
+<h1>片尾页：背景、Resources、爱心</h1>
+<p>三件事各出了几个样子，都是 Avensong 的真实数据（29 个周边地点、它在 Explore 页里的 Resources 链接）。每一节末尾写了回复什么。</p>
+<p>所有样子里，卡片本来的按钮都留在原位：右上角声音、不喜欢、分享、爱心，右下角 Homes 和 Explore。Watch again 从标题那一行挪到左上角（片子播放时地点标签的位置），不再和右上角那排挤在一起。</p>
+
+<h2>一、背景：现在的黑色换成什么</h2>
+<p>最左是现在的样子，作对照。A、B、C 三个新样子都显示 Photos 这一面。</p>
+<div class="pair" id="looks"></div>
+<p style="margin-top:14px"><b style="color:var(--ink)">A 白底</b>：和 Explore 页、Saved 页一样的白底黑字，深绿只用在选中的 tab。最干净，但这一页不再像“片子的一部分”。<br>
+<b style="color:var(--ink)">B 片子上盖一层白纱</b>：片子最后一帧虚化后透出一点颜色，字是黑的。还是卡片的感觉，不黑。<br>
+<b style="color:var(--ink)">C 片子停在最后一帧，白色面板从下面升上来</b>：上面一条还看得到片子和小区名，按钮在片子上；内容在白色面板里。面板矮一些，一屏看到的地点少一行。</p>
+<p>回复 A、B 或 C。</p>
+
+<h2>二、加第三个 tab：Resources</h2>
+<p>Explore 页最底下的 Resources（小区官网、学校、犯罪地图、洪水地图这些外部链接）搬到片尾页，成为第三个 tab。下面用 A 白底画了三面；选了 B 或 C 的话，三个 tab 的排法一样。</p>
+<div class="pair" id="tabs"></div>
+<p style="margin-top:14px">两个要你定的地方：<br>
+1. Resources 搬过来之后，Explore 页底部那一块是<b style="color:var(--ink)">删掉</b>还是<b style="color:var(--ink)">两边都留</b>？<br>
+2. 现在只有 Avensong 有片尾页。其他小区的 Resources 在片尾页做出来之前，只能留在 Explore 页。</p>
+
+<h2>三、地图上的爱心</h2>
+<p>现在那个偏扁。三个新的，上面是地图上的实际大小，下面是放大看形状。</p>
+<div class="hearts" id="hearts"></div>
+<p style="margin-top:14px">回复 1、2 或 3。</p>
+
+<script>
+const P='/demos/nearby-ending-v3/';
+const places=[{"n": "ALDI", "mi": "0.7 mi", "g": "Groceries & errands", "x": 162.2, "y": 465.7, "f": "aldi.jpg"}, {"n": "Publix Super Market at Bethany Village", "mi": "0.8 mi", "g": "Groceries & errands", "x": 166.6, "y": 345.7, "f": "publix-super-market-at-bethany-village.jpg"}, {"n": "The Home Depot", "mi": "1.2 mi", "g": "Groceries & errands", "x": 156.5, "y": 525.9, "f": "the-home-depot.jpg"}, {"n": "Costco Wholesale", "mi": "1.4 mi", "g": "Groceries & errands", "x": 129.1, "y": 530.6}, {"n": "India Plaza", "mi": "1.4 mi", "g": "Groceries & errands", "x": 139.1, "y": 540.7}, {"n": "International Gourmet Foods", "mi": "2.4 mi", "g": "Groceries & errands", "x": 307.7, "y": 191.0}, {"n": "Kohl's", "mi": "0.4 mi", "g": "Shopping", "x": 181.8, "y": 427.8, "f": "kohl-s.jpg"}, {"n": "Dollar Tree", "mi": "0.4 mi", "g": "Shopping", "x": 181.9, "y": 442.6, "f": "dollar-tree.jpg"}, {"n": "Halcyon", "mi": "2.2 mi", "g": "Shopping", "x": 441.0, "y": 389.1, "f": "halcyon.jpg"}, {"n": "Avalon", "mi": "2.6 mi", "g": "Shopping", "x": 133.0, "y": 670.0}, {"n": "Walmart Supercenter", "mi": "3.1 mi", "g": "Shopping", "x": 295.5, "y": 109.5}, {"n": "Macy's", "mi": "4.4 mi", "g": "Shopping", "x": 26.4, "y": 821.2}, {"n": "The Bagel Hole", "mi": "0.8 mi", "g": "Eat & drink", "x": 169.5, "y": 348.4, "f": "the-bagel-hole.jpg"}, {"n": "Shibam Coffee", "mi": "2.8 mi", "g": "Eat & drink", "x": 225.3, "y": 699.0, "f": "shibam-coffee.jpg"}, {"n": "Chick-fil-A", "mi": "2.8 mi", "g": "Eat & drink", "x": 110.9, "y": 680.6, "f": "chick-fil-a.jpg"}, {"n": "KIMCHI RED - ALPHARETTA", "mi": "2.9 mi", "g": "Eat & drink", "x": 268.3, "y": 707.8}, {"n": "Jerusalem Bakery & Grill", "mi": "3.5 mi", "g": "Eat & drink", "x": 364.5, "y": 742.0}, {"n": "Iron Horse Golf Club", "mi": "1.7 mi", "g": "Things to do", "x": 232.7, "y": 245.6, "f": "iron-horse-golf-club.jpg"}, {"n": "Ed Isakson/Alpharetta Family YMCA", "mi": "2.6 mi", "g": "Things to do", "x": 280.7, "y": 674.2, "f": "ed-isakson-alpharetta-family-ymca.jpg"}, {"n": "The Golf Club of Georgia", "mi": "2.8 mi", "g": "Things to do", "x": 468.8, "y": 555.0, "f": "the-golf-club-of-georgia.jpg"}, {"n": "Alpharetta Branch Library", "mi": "2.8 mi", "g": "Things to do", "x": 45.1, "y": 648.2}, {"n": "Forsyth County Public Library - Denmark Library", "mi": "3.2 mi", "g": "Things to do", "x": 419.9, "y": 163.3}, {"n": "The Manor Golf & Country Club", "mi": "4.3 mi", "g": "Things to do", "x": 221.5, "y": -22.1}, {"n": "Cogburn Road Park", "mi": "1.5 mi", "g": "Outdoors", "x": 88.2, "y": 506.9, "f": "cogburn-road-park.jpg"}, {"n": "Union Hill Park", "mi": "1.8 mi", "g": "Outdoors", "x": 382.7, "y": 482.7, "f": "union-hill-park.jpg"}, {"n": "Marconi Access - Big Creek Greenway", "mi": "1.8 mi", "g": "Outdoors", "x": 305.7, "y": 576.9, "f": "marconi-access-big-creek-greenway.jpg"}, {"n": "Bell Memorial Park", "mi": "3.3 mi", "g": "Outdoors", "x": 92.0, "y": 108.3}, {"n": "Wills Park", "mi": "3.6 mi", "g": "Outdoors", "x": -50.3, "y": 668.6}, {"n": "Wills Park Recreation Center", "mi": "3.7 mi", "g": "Outdoors", "x": -64.3, "y": 665.9}];
+const G=[...new Set(places.map(p=>p.g))];
+const RES={"Community":["Website","Reddit","Google Maps","YouTube","Facebook groups","Local news"],"Homes":["Homes on Zillow","Property records"],"Schools":["Cogburn Woods ES","Hopewell MS","Cambridge HS","School district","School zones"],"Safety":["Crime map","FEMA flood map"],"City":["Fulton County","Walk Score"],"Nearby":["Street View","To downtown ATL","To ATL airport","Restaurants","Groceries"]};
+const I={
+ sound:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.5z"/><path d="M15.500 9a4 4 0 010 6M18 6.500a7.500 7.500 0 010 11"/></svg>',
+ down:'<svg viewBox="0 0 24 24"><path d="M7 13V4h10.200a2 2 0 012 1.600l1.200 6A2 2 0 0118.400 14H14l.700 3.600A2 2 0 0112.800 20L7 13zM7 13H4V4h3"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v6.500a1.500 1.500 0 001.500 1.500h11a1.500 1.500 0 001.500-1.500V12"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20.500C5.800 16.300 3 13 3 9.300 3 6.600 5.100 4.500 7.700 4.500c1.700 0 3.300.900 4.300 2.400 1-1.500 2.600-2.400 4.300-2.400C18.900 4.500 21 6.600 21 9.300c0 3.700-2.800 7-9 11.200z"/></svg>',
+ again:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H7M10 1L7 4l3 3"/></svg>',
+ homes:'<svg viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7M6 9.500V19.500h12V9.500M10 19.500v-5h4v5"/></svg>',
+ info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.100"/></svg>'};
+const fix=s=>s.replace(/(\d)\.(\d)00/g,'$1.$2');
+for(const k in I)I[k]=fix(I[k]);
+const buttons=`<div class="again">${I.again}Watch again</div><div class="discs">${['sound','down','share','heart'].map(k=>`<div class="disc">${I[k]}</div>`).join('')}</div><div class="acts"><div class="act"><i>${I.homes}</i>Homes</div><div class="act"><i>${I.info}</i>Explore</div></div>`;
+const seg=on=>`<div class="seg">${['Photos','Map','Resources'].slice(0,on.n).map((t,i)=>`<i class="${i===on.i?'on':''}">${t}</i>`).join('')}</div>`;
+const photos=()=>G.map(g=>{const ps=places.filter(p=>p.g===g&&p.f);return `<div class="sec">${g}</div><div class="row3">${ps.map(p=>`<div><img src="${P}${p.f}" alt=""><b>${p.n}</b><em>${p.mi}</em></div>`).join('')}</div>`}).join('');
+const HEART={
+ old:'<svg viewBox="0 0 24 24"><path d="M12 20.6s-7.6-4.5-9.5-9.200C1.200 8 3.200 4.600 6.700 4.600c2.100 0 3.800 1.100 5.300 3 1.500-1.900 3.200-3 5.300-3 3.500 0 5.500 3.400 4.200 6.800-1.900 4.700-9.500 9.200-9.500 9.200z" fill="#E5484D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+ h1:'<svg viewBox="0 0 24 24"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6B74"/><stop offset="1" stop-color="#E0323C"/></linearGradient></defs><path d="M12 21.300C10.900 20.400 2 15.200 2 8.900 2 5.600 4.500 3.200 7.500 3.200c1.800 0 3.500.900 4.500 2.400 1-1.500 2.700-2.400 4.500-2.400 3 0 5.500 2.400 5.500 5.700 0 6.300-8.900 11.500-10 12.400z" fill="url(#g1)" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/><path d="M6.300 8.300c0-1.400 1-2.400 2.300-2.400" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round" opacity=".85"/></svg>',
+ h2:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#fff"/><circle cx="12" cy="12" r="10.500" fill="none" stroke="#E5484D" stroke-width="1.200"/><path d="M12 17.800C11.300 17.200 6 14 6 10.200 6 8.200 7.500 6.800 9.300 6.800c1.100 0 2.100.600 2.700 1.500.600-.900 1.600-1.500 2.700-1.500 1.800 0 3.300 1.400 3.300 3.400 0 3.800-5.300 7-6 7.600z" fill="#E5484D"/></svg>',
+ h3:'<svg viewBox="0 0 24 24"><path d="M12 21.300C10.900 20.400 2 15.200 2 8.900 2 5.600 4.500 3.200 7.500 3.200c1.800 0 3.500.900 4.500 2.400 1-1.500 2.700-2.400 4.500-2.400 3 0 5.500 2.400 5.500 5.700 0 6.300-8.900 11.500-10 12.400z" fill="#E5484D" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/><path d="M8.200 11.300L12 8l3.800 3.300M9.300 10.700v4.100h5.400v-4.100" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+for(const k in HEART)HEART[k]=fix(HEART[k]);
+// map.jpg is 510x745 raw px drawn at 330x482, shifted up 70
+const MX=x=>(x-36)*330/510, MY=y=>y*482/745-70;
+const HOME={x:216.8,y:416};
+const map=h=>`<div class="map"></div>`+places.filter(p=>p.f).map(p=>`<div class="pin" style="left:${MX(p.x)}px;top:${MY(p.y)}px;background-image:url(${P}${p.f})"></div>`).join('')+`<div class="hh" style="left:${MX(HOME.x)}px;top:${MY(HOME.y)}px">${h}</div>`;
+const res=()=>`<div class="res">${Object.entries(RES).map(([g,ls])=>`<div class="sec">${g}</div><div class="chips">${ls.map(l=>`<span>${l}</span>`).join('')}</div>`).join('')}</div>`;
+const phone=(look,body,on,extra='')=>`<div class="phone"><div class="place"><b>Avensong</b>Milton, GA</div><div class="card ${look}"><div class="film"></div>${extra}<div class="pg"><div class="hd"><b>29 more places nearby</b>${seg(on)}</div><div class="bd">${body}<div class="fade"></div></div></div>${buttons}</div><div class="tabbar"><b>Feed</b><span>Search</span><span>Saved</span><span>You</span></div></div>`;
+const cell=(h,c)=>`<div>${h}<p class="cap2">${c}</p></div>`;
+const name='<div class="name">Avensong<small>Milton, GA</small></div>';
+document.getElementById('looks').innerHTML=
+ cell(phone('dark',photos(),{n:2,i:0}),'现在：黑色')+
+ cell(phone('white inkact',photos(),{n:3,i:0}),'A 白底（右下按钮换成深绿，白底上白按钮看不见）')+
+ cell(phone('frost inkact',photos(),{n:3,i:0}),'B 片子上盖一层白纱')+
+ cell(phone('sheet inkact',photos(),{n:3,i:0},name),'C 白色面板升上来');
+document.getElementById('tabs').innerHTML=
+ cell(phone('white inkact',photos(),{n:3,i:0}),'Photos')+
+ cell(phone('white inkact',map(HEART.h1),{n:3,i:1}),'Map：小区是爱心，周边是小圆图')+
+ cell(phone('white inkact',res(),{n:3,i:2}),'Resources：点一个就打开对应网页');
+const hb=(k,t,d)=>`<div class="hbox"><div class="hmap">${places.filter(p=>p.f).map(p=>`<div class="pin" style="left:${p.x-104}px;top:${p.y-331}px;background-image:url(${P}${p.f})"></div>`).join('')}<div class="hh" style="left:${HOME.x-104}px;top:${HOME.y-331}px">${HEART[k]}</div></div><div class="hbig">${HEART[k]}<div><b>${t}</b>${d}</div></div></div>`;
+document.getElementById('hearts').innerHTML=
+ hb('old','现在','偏扁，尖角长')+
+ hb('h1','1 圆鼓鼓','两瓣更圆更高，带一点高光')+
+ hb('h2','2 白色圆章','白底圆片里一颗小红心，像图钉')+
+ hb('h3','3 心里有小房子','圆心形，里面一个白色小房子');
+</script>
+</body>
+</html>
