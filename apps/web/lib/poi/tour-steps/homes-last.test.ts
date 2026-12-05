@@ -4,7 +4,7 @@ import type { Amenity } from '@/lib/poi/tour-orchestrator/amenity';
  * on its townhomes because a new community has no amenity to lead with.
  */
 import { describe, expect, it } from 'vitest';
-import { homesLast, namesCommunity } from './shots';
+import { homesLast, namesCommunity, openerFirst } from './shots';
 
 const shot = (photo_id: string, sort_order: number) => ({ photo_id, sort_order });
 const amenity = (map: Record<string, Amenity>) => (id: string) => map[id];
@@ -36,5 +36,38 @@ describe('namesCommunity', () => {
     expect(namesCommunity({ source: 'agent_upload', footage: {} })).toBe(false);
     expect(namesCommunity({ source: 'agent_upload', footage: null })).toBe(false);
     expect(namesCommunity({ source: 'google_places', footage: { name_at_s: 2 } })).toBe(false);
+  });
+});
+
+describe('openerFirst', () => {
+  const shots = ['gate', 'pool', 'clubhouse', 'school'].map((photo_id, sort_order) => ({
+    photo_id,
+    sort_order,
+    poi_name: `New ${photo_id}`,
+    engine: 'kenburns',
+  }));
+  const live = {
+    photo_id: 'clubhouse',
+    poi_name: 'Windward Clubhouse',
+    engine: 'depthflow',
+    vo_line: 'old',
+  };
+
+  it("opens a re-cut on the live film's opening shot, cut and named as it was", () => {
+    const out = openerFirst(shots, live);
+    expect(out.map((s) => s.photo_id)).toEqual(['clubhouse', 'gate', 'pool', 'school']);
+    expect(out.map((s) => s.sort_order)).toEqual([0, 1, 2, 3]);
+    expect(out[0]).toEqual({
+      photo_id: 'clubhouse',
+      sort_order: 0,
+      poi_name: 'Windward Clubhouse',
+      engine: 'depthflow',
+    });
+    expect(out[1]?.poi_name).toBe('New gate');
+  });
+
+  it('leaves the cut alone when that photo is gone or there is no live film', () => {
+    expect(openerFirst(shots, { photo_id: 'deleted' })).toBe(shots);
+    expect(openerFirst(shots, undefined)).toBe(shots);
   });
 });

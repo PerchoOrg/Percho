@@ -21,7 +21,7 @@ import {
 } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { asFootage, computeFinalShots, plannedShots } from './shots';
+import { type LiveOpener, asFootage, computeFinalShots, plannedShots } from './shots';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -210,12 +210,14 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   const story = await storyFor(sb, run, links, amenityIds);
   const lead = story?.lead ?? [];
 
+  const liveOpener = await liveOpenerOf(sb, run);
   let computed = await computeFinalShots(
     sb,
     cutPoiIds,
     bucketByPoiId,
     { scope: run.scope, id: run.entity_id },
     lead,
+    liveOpener,
   );
   // Shops are a garnish, never the filler — see `commercialAllowance`. Known
   // only once the cut is: the allowance follows the community's own shots.
@@ -242,6 +244,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
         bucketByPoiId,
         { scope: run.scope, id: run.entity_id },
         lead,
+        liveOpener,
       );
     }
   }
@@ -630,6 +633,26 @@ async function writeNarration(
 }
 
 // ─── step: tag ──────────────────────────────────────────────────────────────
+
+/**
+ * The clip Percho's live film of this community opens on, for `openerFirst`.
+ * Not for a Spotlight (the agent's material leads it) or a city film.
+ */
+async function liveOpenerOf(sb: TourDb, run: RunRow): Promise<LiveOpener | undefined> {
+  if (run.scope.kind !== 'community' || run.step_results.spotlight) return undefined;
+  const { data } = await sb
+    .from('tour_assemblies')
+    .select('ordered_clips')
+    .eq('community_id', run.entity_id)
+    .eq('status', 'ready')
+    .is('agent_film_id', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const first = Array.isArray(data?.ordered_clips) ? data.ordered_clips[0] : null;
+  if (!first || typeof first !== 'object' || Array.isArray(first)) return undefined;
+  return typeof first.photo_id === 'string' ? (first as LiveOpener) : undefined;
+}
 
 /**
  * The facts a community's story is chosen from (`chooseStory`): its own
