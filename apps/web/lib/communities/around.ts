@@ -214,6 +214,12 @@ export interface AroundDTO {
    * list cannot say.
    */
   endCardAt?: number;
+  /**
+   * The same mark on the WHOLE film — the one the community's page plays,
+   * end card and all (phase680). `endCardAt` is on the body cut when the
+   * feed plays one.
+   */
+  wholeEndCardAt?: number;
 }
 
 export interface AroundCandidate {
@@ -403,6 +409,7 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
   const endCardAt = hasBody
     ? bodyStopAt(clips, BODY_LEAD_S)
     : endCardStart(clips, undefined, END_CARD_LEAD_S);
+  const wholeEndCardAt = endCardStart(clips, undefined, END_CARD_LEAD_S);
   if (Array.isArray(clips)) {
     for (const c of clips) {
       const id = (c as { poi_id?: unknown } | null)?.poi_id;
@@ -510,5 +517,6 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
       photoRenderUrl(path, { width: 480, height: 360 }),
     ),
     ...(endCardAt !== null ? { endCardAt } : {}),
+    ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
   };
 }
