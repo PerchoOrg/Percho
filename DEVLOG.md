@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:00 UTC — phase697: production OTA — phase696 (the Explore page's Tools, short lines)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — nothing since phase695; main `017fa93f` whole differs from it by `ResourceGrid.tsx` only. Usual recipe (`modules/` out, `savePhotosPermission` false, version lines); tsc 0.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `fe0f628a-ca6a-465d-91e7-10af6632d9b0`, tagged.
+- 1.1.2 (25): fingerprint `e762540b…` — group `0c5373c0-775b-4519-bd64-ab366e44ecbb`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `017fa93f`. Not seen on a device by me.
+
 ## 2026-12-05 06:45 UTC — phase696: the Explore page's Tools is six short lines
 
 **Objective**: Owner: 「explore 里的tool图标再小一点 make this section very concise」.
