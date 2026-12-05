@@ -1,3 +1,4 @@
+import { buildPlaceNotesPrompt } from '@/lib/ai/community-tour-prompt';
 import { aroundKind } from '@/lib/communities/around';
 /**
  * `around` step (phase673) — the places for the page after a community's
@@ -19,6 +20,7 @@ import { aroundKind } from '@/lib/communities/around';
  */
 import { haversineMeters } from '@/lib/geo/distance';
 import { fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
+import { extractJsonObject } from '@/lib/utils/extract-json';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { ADMINISTRATIVE_TYPES, bucketFromPlace } from '../community-tour';
 import { type PlaceResult, searchNearby } from '../google-places';
@@ -100,8 +102,26 @@ export function pickAround(
   return out;
 }
 
-export async function runAround(sb: TourDb, run: RunRow) {
+export async function runAround(
+  sb: TourDb,
+  run: RunRow,
+  opts: {
+    /**
+     * Write the places' notes and nothing else — no map search, no new place
+     * (`pnpm tour <slug> --steps around --notes-only`). For a community whose
+     * places are already in.
+     */
+    notesOnly?: boolean;
+  } = {},
+) {
   if (run.scope.kind !== 'community') return { skipped: 'city film' };
+  if (opts.notesOnly) {
+    const before = (run.step_results.around ?? {}) as Record<string, unknown>;
+    const notes = await placeNotes(sb, run);
+    const result = { ...before, ...notes };
+    await saveStep(sb, run, 'around', result);
+    return result;
+  }
   const { data: community } = (await sb
     .from('communities')
     .select('lat, lng')
@@ -189,17 +209,105 @@ export async function runAround(sb: TourDb, run: RunRow) {
     }
   });
 
-  const highlights = await researchHighlights(sb, run);
   const result = {
     candidates: candidates.length,
     picked: picks.length,
     added,
     photos,
     tagged,
-    highlights,
+    ...(await placeNotes(sb, run)),
   };
   await saveStep(sb, run, 'around', result);
   return result;
+}
+
+/**
+ * Every place's one sentence (phase698): research's where it wrote one, and
+ * for the rest one call that is handed the places by name and type. A failed
+ * call leaves research's notes as they are — said, not thrown.
+ */
+async function placeNotes(
+  sb: TourDb,
+  run: RunRow,
+): Promise<{ highlights: Record<string, string>; written: number; notes_error?: string }> {
+  const highlights = await researchHighlights(sb, run);
+  const [{ data: links }, { data: community }] = (await Promise.all([
+    sb
+      .from(poisTableOf(run.scope))
+      .select('poi_id, intent_bucket, distance_m, pois!inner(display_name, primary_type)')
+      .eq(idColumnOf(run.scope), run.entity_id)
+      .neq('status', 'rejected')
+      .lte('distance_m', RADIUS_M),
+    sb.from('communities').select('name, city').eq('id', run.entity_id).single(),
+  ])) as [
+    {
+      data: Array<{
+        poi_id: string;
+        intent_bucket: string | null;
+        distance_m: number | null;
+        pois: { display_name: string; primary_type: string | null } | null;
+      }> | null;
+    },
+    { data: { name: string; city: string | null } | null },
+  ];
+  const missing = (links ?? [])
+    .filter((l) => l.pois && l.intent_bucket !== 'amenities' && !highlights[l.poi_id])
+    .slice(0, NOTES_MAX);
+  if (missing.length === 0 || !community) return { highlights, written: 0 };
+
+  // Short ids in the prompt: a uuid a line is a third of its tokens.
+  const byShort = new Map(missing.map((l, i) => [`p${i + 1}`, l.poi_id]));
+  const { askFromMemory } = await import('./research');
+  const answer = await askFromMemory(
+    buildPlaceNotesPrompt({
+      community: community.name,
+      city: community.city,
+      places: missing.map((l, i) => ({
+        id: `p${i + 1}`,
+        name: l.pois?.display_name ?? '',
+        type: l.pois?.primary_type?.replace(/_/g, ' ') ?? null,
+        miles: (l.distance_m ?? 0) / 1609.344,
+      })),
+    }),
+    NOTES_MAX_TOKENS,
+  );
+  if (!answer.ok) return { highlights, written: 0, notes_error: answer.error ?? 'no answer' };
+  const parsed = parsePlaceNotes(answer.text);
+  let written = 0;
+  for (const [short, text] of Object.entries(parsed)) {
+    const id = byShort.get(short);
+    if (id) {
+      highlights[id] = text;
+      written += 1;
+    }
+  }
+  return { highlights, written };
+}
+
+/** How many places one notes call is asked about, and what it may answer with. */
+const NOTES_MAX = 60;
+const NOTES_MAX_TOKENS = 4000;
+/** A sentence, not a paragraph: longer answers are not kept. */
+const NOTE_MAX_CHARS = 160;
+
+/** The notes call's answer as id → sentence; anything else in it is dropped. PURE. */
+export function parsePlaceNotes(raw: string): Record<string, string> {
+  const json = extractJsonObject(raw);
+  if (!json) return {};
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return {};
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+  const out: Record<string, string> = {};
+  for (const [id, text] of Object.entries(parsed as Record<string, unknown>)) {
+    if (typeof text !== 'string') continue;
+    const line = text.trim().replace(/\s+/g, ' ');
+    if (line && line.length <= NOTE_MAX_CHARS) out[id] = line;
+  }
+  return out;
 }
 
 /** "Publix Super Market at Bethany Village" → "publix super market at bethany village". PURE. */

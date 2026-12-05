@@ -3,6 +3,7 @@ import {
 	alsoHereLine,
 	aroundRegion,
 	numberedPlaces,
+	pairRegion,
 	parseAround,
 	ratingLine,
 } from "./around";
@@ -86,13 +87,29 @@ describe("alsoHereLine", () => {
 });
 
 describe("ratingLine", () => {
-	it("gives the rating and the count, or nothing without a rating", () => {
-		expect(ratingLine({ rating: 4.5, reviews: 867 })).toBe(
-			"★ 4.5 · 867 reviews",
-		);
-		expect(ratingLine({ rating: 4.6, reviews: 8533 })).toBe(
-			"★ 4.6 · 8,533 reviews",
-		);
+	it("says whose rating it is, without a count, or nothing without a rating", () => {
+		expect(ratingLine({ rating: 4.5 })).toBe("★ 4.5 on Google reviews");
 		expect(ratingLine({})).toBeNull();
+	});
+});
+
+describe("pairRegion", () => {
+	it("holds both points, the pair above the middle", () => {
+		const home = { lat: 34.1, lng: -84.26 };
+		const shop = { lat: 34.12, lng: -84.3 };
+		const r = pairRegion(home, shop);
+		for (const p of [home, shop]) {
+			expect(Math.abs(p.lat - r.latitude)).toBeLessThan(r.latitudeDelta / 2);
+			expect(Math.abs(p.lng - r.longitude)).toBeLessThan(r.longitudeDelta / 2);
+		}
+		expect(r.latitude).toBeLessThan((home.lat + shop.lat) / 2);
+	});
+
+	it("does not zoom past a few streets for a place next door", () => {
+		const r = pairRegion(
+			{ lat: 34.1, lng: -84.26 },
+			{ lat: 34.1001, lng: -84.26 },
+		);
+		expect(r.latitudeDelta).toBe(0.012);
 	});
 });
