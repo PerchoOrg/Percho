@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:00 UTC — phase693: the last page's first tab reads "Highlights"
+
+**Objective**: Owner: 「rename photos to highlights」.
+**Actions**: `AroundPage` — the tab's label only (Highlights / Map / Tools); the mode and its tap target keep their names. The Explore hero's Video | Photos switch is a different control and is unchanged.
+**Verified**: tsc, biome. Not on a device.
+
 ## 2026-12-05 05:50 UTC — phase692: on the card's last page Homes is a worded button under the title
 
 **Objective**: Owner, after phase690/691: 「yes homes too, and say it clearly "home for sale in xxx"」. Read as: the card's Homes button leaves the lower right of the last page too, and says what it opens.
