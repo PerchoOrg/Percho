@@ -10,8 +10,11 @@
  *
  * Drawn only when the deck has something in it: it asks for the place's pool
  * (the request the deck itself makes, so the answer is already cached when the
- * page opens) and stays out of the page until a card comes back — so on a
- * neighbourhood's page it draws nothing in a build without homes. No count.
+ * page opens) — so on a neighbourhood's page it draws nothing in a build
+ * without homes. No count. Until that answer it goes by what is already known
+ * (owner, 2026-12-05: the button 「总是过几秒才load出来」): this place's last
+ * answer this session, else the feed's pool — the same test that puts the
+ * pill over the place's card.
  *
  * The place's name is in the label here (owner, 2026-12-04: "make it
  * explicit"); the feed's pill over the card keeps the short word, where the
@@ -21,9 +24,15 @@
  * the page has one kind of "go somewhere else" button.
  */
 import { router } from "expo-router";
+import { useRef } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
+import {
+	primePlacePool,
+	useFeedPool,
+	wholePool,
+} from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
+import type { ListingCardV3 } from "../../lib/feed/card-types";
 import {
 	type PlaceFocus,
 	type SwipeHistory,
@@ -55,13 +64,24 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 		focus.kind,
 		NO_HISTORY,
 	);
-	if (deck.length === 0) return null;
+	const key = `${focus.kind}:${focus.id}`;
+	// The pool the hook started from; any other is the server's answer.
+	const first = useRef(pool);
+	const answered = pool !== first.current;
+	if (answered) {
+		hasDeck.set(key, deck.length > 0);
+		if (deck.length > 0) primePlacePool(focus, pool);
+	}
+	const show =
+		deck.length > 0 ||
+		(!answered && (hasDeck.get(key) ?? feedHasDeck(focus, testHomes)));
+	if (!show) return null;
 	const label = placeLinkAccessibilityLabel(focus);
 	return (
 		<Pressable
 			onPress={() => {
 				// The answer this button was drawn from is the page's first pool.
-				primePlacePool(focus, pool);
+				if (deck.length > 0) primePlacePool(focus, pool);
 				router.push({
 					pathname: "/place",
 					params: { kind: focus.kind, id: focus.id, name: focus.name },
@@ -76,6 +96,22 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 			</Text>
 		</Pressable>
 	);
+}
+
+/** Each place's last answer, by `kind:id`: whether its deck had a card. */
+const hasDeck = new Map<string, boolean>();
+
+/** Whether the feed's pool puts the pill over this place's card. */
+function feedHasDeck(
+	focus: PlaceFocus,
+	testHomes: readonly ListingCardV3[],
+): boolean {
+	const whole = wholePool();
+	if (!whole) return false;
+	const pool = placePool(whole, focus, testHomes);
+	return focus.kind === "city"
+		? pool.communities.some((c) => c.geoUnitId === focus.id)
+		: pool.listings.some((l) => l.communityId === focus.id);
 }
 
 const styles = StyleSheet.create({

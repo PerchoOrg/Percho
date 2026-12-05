@@ -17,6 +17,10 @@
  *
  * Drawn only for the account the server says reviews photos
  * (`AgentCard.canReviewPhotos`); it asks the server nothing for anyone else.
+ *
+ * Drawn at once, not after the server answers (owner, 2026-12-05: the
+ * buttons 「总是过几秒才load出来」): the film's last answer this session if
+ * there is one, else "Review photos" — which needs no answer — until it comes.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -51,7 +55,10 @@ export function FilmRecutBar({
 	onReview?: () => void;
 }) {
 	const reviews = useAgentStore((s) => s.agent?.canReviewPhotos === true);
-	const [changes, setChanges] = useState<FilmChanges | null>(null);
+	const key = `${kind}:${slug}`;
+	const [changes, setChanges] = useState<FilmChanges | null>(
+		() => lastAnswer.get(key) ?? null,
+	);
 	const [sending, setSending] = useState(false);
 	const [failed, setFailed] = useState<string | null>(null);
 	// A re-cut was seen on its way, so its ending is worth saying.
@@ -67,6 +74,7 @@ export function FilmRecutBar({
 			wasBusy.current = false;
 			setDone(stage === "idle");
 		}
+		lastAnswer.set(`${kind}:${slug}`, res.data);
 		setChanges(res.data);
 	}, [kind, slug]);
 
@@ -82,7 +90,27 @@ export function FilmRecutBar({
 		return () => clearTimeout(timer);
 	}, [changes, load]);
 
-	if (!reviews || !changes) return null;
+	if (!reviews) return null;
+	if (!changes) {
+		return (
+			<View style={styles.bar}>
+				<View style={styles.text}>
+					<Text style={styles.title}>Human review</Text>
+					<Text style={styles.line}>Checking for changes…</Text>
+				</View>
+				{onReview && (
+					<Pressable
+						onPress={onReview}
+						hitSlop={6}
+						accessibilityRole="button"
+						style={styles.button}
+					>
+						<Text style={styles.buttonText}>Review photos</Text>
+					</Pressable>
+				)}
+			</View>
+		);
+	}
 	const waiting = changes.deleted + changes.reframed > 0;
 	const server = stageOf(changes);
 	const stage: BarStage =
@@ -104,6 +132,7 @@ export function FilmRecutBar({
 		}
 		wasBusy.current = true;
 		setDone(false);
+		lastAnswer.delete(key);
 		setChanges({
 			deleted: 0,
 			reframed: 0,
@@ -151,6 +180,9 @@ export function FilmRecutBar({
 }
 
 const POLL_MS = 5000;
+
+/** Each film's last answer, by `kind:slug`, so a page opened again starts from it. */
+const lastAnswer = new Map<string, FilmChanges>();
 
 /** The server's stage; one that predates phase623 says only busy or not. */
 const stageOf = (c: FilmChanges) => c.stage ?? (c.busy ? "queued" : "idle");

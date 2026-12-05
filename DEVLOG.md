@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:20 UTC — phase703: Explore page buttons draw at once
+
+**Objective**: owner: the buttons on an Explore page ("Communities in …" / "Homes in …", Re-cut video) 「总是过几秒才load出来」.
+**Issues**: both drew only after their own request answered, and both requests start only once the page's data has landed. The place pool (`/api/mobile/feed?city=…`) took 2.5–3.2 s uncached (0.1–0.2 s cached; ~400 KB for a city, read just to know whether any community is in it). `FilmRecutBar` returned null until `GET /film-recut` answered.
+**Actions**:
+- `PlaceDeckLink.tsx`: until the answer, shown by this place's last answer this session (`hasDeck` map), else by the feed's whole pool run through `placePool` — the same test `placeWithin` uses to put the pill over the place's card. The answer then rules (hides it if the deck is empty). A non-empty answer primes the place page's pool at once, so a revisit starts with a deck.
+- `FilmRecutBar.tsx`: drawn at once for a reviewer — the film's last answer this session (`lastAnswer` map), else "Checking for changes…" with "Review photos" (needs no answer) until the server says whether Re-cut applies.
+**Decisions**: no server change — a deck count on the detail endpoints would duplicate the client's deck rules (test homes, videos-only). Session-memory caches only; nothing persisted.
+**Remaining risk**: first open of a place the feed has not paged in yet still waits for the answer; a stale hint can show the deck button and then remove it. Re-cut on a first open still appears only once the answer comes back. Not seen on a device. tsc + biome clean.
+
 ## 2026-12-05 07:05 UTC — phase701.1: production OTA — phase701 (Explore page deck button names the place)
 
 **Objective**: Owner: 「ota」.
