@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:50 UTC — phase701: the Explore page's deck button names the place
+
+**Objective**: owner asked for the button on a place's Explore page to say whose deck it opens — "Communities in <city>" and "Homes in <community>" instead of the bare "Communities" / "Homes".
+**Actions**: `apps/mobile/components/community/PlaceDeckLink.tsx` now shows `placeLinkAccessibilityLabel(focus)` (already "<word> in <name>") as its text, up to two lines, centred.
+**Decisions**: only the Explore page changes. The feed's pill over a card keeps the short word — it was shortened on purpose (owner, 2026-11-26: long names squeezed it) and the name sits on the card right under it. `placeLinkLabel` and the place page header are untouched.
+**Issues**: none. `tsc --noEmit` and biome clean in apps/mobile.
+**Resolution**: merged to main; reaches the phone through Metro / the next OTA (not sent).
+**Next steps**: check a long name (Peachtree Corners) wraps cleanly on the device.
+
 ## 2026-12-05 06:50 UTC — phase700: a shared link in WeChat points the way out to the app
 
 **Objective**: Owner: 「应该是 点击link 如果已经有app 直接跳到app里对应的card」, with a screenshot of `/watch/c/avensong` — WeChat's own browser (Translate Full Text bar, ✕, ···).

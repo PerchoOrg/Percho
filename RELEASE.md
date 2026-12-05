@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-05
+- On a city's or neighbourhood's Explore page, the button into its deck now says whose it is: "Communities in Suwanee", "Homes in Edinburgh"
 - A shared link opened inside WeChat stays in WeChat, even when the Percho app is installed. Its "See more in the Percho app" button now shows how to get out: tap ··· at the top right, then Open in Safari — which opens the app on that neighbourhood
 
 ### 2026-12-04
