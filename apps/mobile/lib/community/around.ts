@@ -82,6 +82,8 @@ export interface Around {
 	wholeEndCardAt?: number;
 	/** The community's Resources links, for the page's third tab (phase686). */
 	links?: AroundLink[];
+	/** The places the film shows — on the map, not in the page's count (phase706). */
+	filmPlaces?: AroundPlace[];
 }
 
 export interface AroundLink {
@@ -94,6 +96,34 @@ const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const num = (v: unknown): v is number =>
 	typeof v === "number" && Number.isFinite(v);
 
+function parsePlace(p: unknown): AroundPlace[] {
+	const x = (p ?? {}) as Record<string, unknown>;
+	return str(x.id) &&
+		str(x.name) &&
+		str(x.distance) &&
+		num(x.lat) &&
+		num(x.lng) &&
+		str(x.photoUrl)
+		? [
+				{
+					id: x.id,
+					name: x.name,
+					distance: x.distance,
+					lat: x.lat,
+					lng: x.lng,
+					photoUrl: x.photoUrl,
+					...(Array.isArray(x.alsoHere) && x.alsoHere.every(str)
+						? { alsoHere: x.alsoHere as string[] }
+						: {}),
+					...(str(x.type) ? { type: x.type } : {}),
+					...(num(x.rating) ? { rating: x.rating } : {}),
+					...(num(x.reviews) ? { reviews: x.reviews } : {}),
+					...(str(x.summary) ? { summary: x.summary } : {}),
+				},
+			]
+		: [];
+}
+
 export function parseAround(raw: unknown): Around | null {
 	if (typeof raw !== "object" || raw === null) return null;
 	const r = raw as {
@@ -102,6 +132,7 @@ export function parseAround(raw: unknown): Around | null {
 		endCardAt?: unknown;
 		wholeEndCardAt?: unknown;
 		links?: unknown;
+		filmPlaces?: unknown;
 	};
 	const c = (r.community ?? {}) as {
 		name?: unknown;
@@ -118,33 +149,7 @@ export function parseAround(raw: unknown): Around | null {
 		};
 		if (!str(kind.key) || !str(kind.label) || !Array.isArray(kind.places))
 			continue;
-		const places = kind.places.flatMap((p) => {
-			const x = (p ?? {}) as Record<string, unknown>;
-			return str(x.id) &&
-				str(x.name) &&
-				str(x.distance) &&
-				num(x.lat) &&
-				num(x.lng) &&
-				str(x.photoUrl)
-				? [
-						{
-							id: x.id,
-							name: x.name,
-							distance: x.distance,
-							lat: x.lat,
-							lng: x.lng,
-							photoUrl: x.photoUrl,
-							...(Array.isArray(x.alsoHere) && x.alsoHere.every(str)
-								? { alsoHere: x.alsoHere as string[] }
-								: {}),
-							...(str(x.type) ? { type: x.type } : {}),
-							...(num(x.rating) ? { rating: x.rating } : {}),
-							...(num(x.reviews) ? { reviews: x.reviews } : {}),
-							...(str(x.summary) ? { summary: x.summary } : {}),
-						},
-					]
-				: [];
-		});
+		const places = kind.places.flatMap(parsePlace);
 		if (places.length) kinds.push({ key: kind.key, label: kind.label, places });
 	}
 	const links: AroundLink[] = [];
@@ -162,6 +167,9 @@ export function parseAround(raw: unknown): Around | null {
 			...(str(l.group) ? { group: l.group } : {}),
 		});
 	}
+	const filmPlaces = Array.isArray(r.filmPlaces)
+		? r.filmPlaces.flatMap(parsePlace)
+		: [];
 	return {
 		community: {
 			name: c.name,
@@ -175,6 +183,7 @@ export function parseAround(raw: unknown): Around | null {
 			? { wholeEndCardAt: r.wholeEndCardAt }
 			: {}),
 		...(links.length > 0 ? { links } : {}),
+		...(filmPlaces.length > 0 ? { filmPlaces } : {}),
 	};
 }
 
@@ -188,6 +197,18 @@ export function numberedPlaces(
 	);
 }
 
+/**
+ * Every place the map draws: the page's, then the film's own (phase706; owner:
+ * the film's places on the map too, drawn like the rest).
+ */
+export function mapPlaces(
+	around: Around,
+): Array<AroundPlace & { kind?: string }> {
+	const shown = numberedPlaces(around);
+	const ids = new Set(shown.map((p) => p.id));
+	return [...shown, ...(around.filmPlaces ?? []).filter((p) => !ids.has(p.id))];
+}
+
 /** The map's frame: every place and the community, with a margin. */
 export function aroundRegion(around: Around): {
 	latitude: number;
@@ -195,7 +216,7 @@ export function aroundRegion(around: Around): {
 	latitudeDelta: number;
 	longitudeDelta: number;
 } | null {
-	const pts = numberedPlaces(around).map((p) => ({ lat: p.lat, lng: p.lng }));
+	const pts = mapPlaces(around).map((p) => ({ lat: p.lat, lng: p.lng }));
 	const { lat, lng } = around.community;
 	if (lat !== undefined && lng !== undefined) pts.push({ lat, lng });
 	if (pts.length === 0) return null;

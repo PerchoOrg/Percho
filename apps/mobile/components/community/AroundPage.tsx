@@ -37,6 +37,7 @@ import {
 	type AroundPlace,
 	alsoHereLine,
 	aroundRegion,
+	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	ratingLine,
@@ -325,7 +326,7 @@ export function AroundMap({
 					longitudeDelta: FOCUS_DELTA,
 				};
 	const picked = selected
-		? numberedPlaces(around).find((p) => p.id === selected)
+		? mapPlaces(around).find((p) => p.id === selected)
 		: undefined;
 	return (
 		<MapView
@@ -365,7 +366,7 @@ export function AroundMap({
 					<HomeHeart />
 				</Marker>
 			)}
-			{numberedPlaces(around).map((p) => (
+			{mapPlaces(around).map((p) => (
 				<PhotoPin
 					key={p.id}
 					place={p}

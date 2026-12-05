@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	alsoHereLine,
 	aroundRegion,
+	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	parseAround,
@@ -111,5 +112,21 @@ describe("pairRegion", () => {
 			{ lat: 34.1001, lng: -84.26 },
 		);
 		expect(r.latitudeDelta).toBe(0.012);
+	});
+});
+
+describe("mapPlaces", () => {
+	it("adds the film's places after the page's, not to its count", () => {
+		const around = parseAround({
+			community: { name: "Avensong" },
+			kinds: [{ key: "eat", label: "Eat", places: [place("a", 34, -84)] }],
+			filmPlaces: [
+				place("club", 34.01, -84.01),
+				place("a", 34, -84),
+				{ id: "bad" },
+			],
+		});
+		expect(numberedPlaces(around!).map((p) => p.id)).toEqual(["a"]);
+		expect(mapPlaces(around!).map((p) => p.id)).toEqual(["a", "club"]);
 	});
 });

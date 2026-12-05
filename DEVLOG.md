@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 07:26 UTC — phase706: the after-film map also shows the film's own places
+
+**Objective**: owner, on Avensong's "29 more places nearby" → Map: 「地图里有视频里包括的pois吗」. It did not — `groupAround` drops every `poi_id` in the live film's `ordered_clips` (phase663), and the map draws the same list. Offered (1) film places on the map only, page count unchanged, or (2) fold them into the count; he picked 1, 「不用区分 in the film」 — drawn exactly like the rest.
+**Actions**: `apps/web/lib/communities/around.ts` — new pure `filmShots(clips)` (each film place once, with its first shot's `photo_id`); `fetchCommunityAround` reads those places' `pois` rows with the rest and the shot photos by id, and sends `filmPlaces` (distance from `community_pois.distance_m`, else straight line from the community). `apps/mobile/lib/community/around.ts` — `parseAround` reads `filmPlaces` (place parsing pulled into `parsePlace`), new `mapPlaces(around)` = page places then film places; `aroundRegion`, `AroundMap`'s pins / picked place and `/around/[slug]` use it. Title, Highlights rows and the Map tab's list still come from `numberedPlaces` — 29.
+**Decisions**: the pin photo is the film's own first shot of the place, not the best-scoring photo, so a pin looks like what the buyer just watched. Film places skip `aroundKind` / `NOT_A_DRAW` — Windward Park & Ride is a bus stop by type but the film chose it.
+**Issues**: none.
+**Resolution**: run against production for Avensong: page 29, `filmPlaces` 9 (Avensong Clubhouse, Cambridge HS, Cogburn Woods ES, Freedom Park, North Park, Target, Windward Park & Ride, Brooklyn Joe's Milton, Planet Fitness), all nine photo URLs 200 image/jpeg. Web + mobile tests, typecheck pass; biome clean on the touched files. The store app ignores `filmPlaces` until an OTA — not published, awaiting his word.
+**Next steps**: OTA on his go (both runtimes, tag each group).
+
 ## 2026-12-05 07:35 UTC — phase703.1: production OTA — phase703 (Explore page buttons draw at once)
 
 **Objective**: Owner: 「ota」.

@@ -15,6 +15,10 @@ import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
  * shows. A photo is usable on the same terms as in a film (`initialVerdict`):
  * no logos, food, interiors or single homes.
  *
+ * The film's own places go on the map too (phase706; owner: 「地图里有视频里包括
+ * 的pois吗」 → yes, drawn like the rest) — but not in the page's count or rows,
+ * which are the places the film did not show.
+ *
  *   GET /api/mobile/community/<id-or-slug>/around
  */
 import { formatDistance } from '@/lib/poi/tour-orchestrator/clip-label';
@@ -226,6 +230,11 @@ export interface AroundDTO {
    * third tab (phase686). Absent when its profile has none.
    */
   links?: { label: string; url: string; group?: string }[];
+  /**
+   * The places the film shows, for the map only (phase706): each with the
+   * photo of its first shot. Absent when the film's clip list cannot say.
+   */
+  filmPlaces?: AroundPlaceDTO[];
 }
 
 export interface AroundCandidate {
@@ -332,6 +341,20 @@ export function groupAround(
   });
 }
 
+/**
+ * The film's places in the order it shows them, each with its first shot's
+ * photo. PURE.
+ */
+export function filmShots(clips: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!Array.isArray(clips)) return out;
+  for (const c of clips) {
+    const { poi_id: poi, photo_id: photo } = (c ?? {}) as { poi_id?: unknown; photo_id?: unknown };
+    if (typeof poi === 'string' && typeof photo === 'string' && !out.has(poi)) out.set(poi, photo);
+  }
+  return out;
+}
+
 /** Metres between two points; short distances, so a flat approximation. */
 function metres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const dy = (a.lat - b.lat) * 111_320;
@@ -423,10 +446,11 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
       if (typeof id === 'string') inFilm.add(id);
     }
   }
+  const shots = filmShots(clips);
   const rows = (links.data ?? []).filter(
     (l) => l.intent_bucket && l.intent_bucket !== 'amenities' && !inFilm.has(l.poi_id),
   );
-  const ids = rows.map((r) => r.poi_id);
+  const ids = [...rows.map((r) => r.poi_id), ...shots.keys()];
 
   const pois = new Map<
     string,
@@ -513,6 +537,45 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     ];
   });
 
+  const filmPhotos = new Map<string, PhotoRow>();
+  const shotIds = [...shots.values()];
+  for (let i = 0; i < shotIds.length; i += CHUNK) {
+    const ph = await sb
+      .from('poi_photos')
+      .select(
+        'id, poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
+      )
+      .in('id', shotIds.slice(i, i + CHUNK));
+    if (ph.error) throw new Error(`around: film photos read failed: ${ph.error.message}`);
+    for (const row of ph.data ?? []) filmPhotos.set(row.id, row as PhotoRow);
+  }
+  const distanceOf = new Map((links.data ?? []).map((l) => [l.poi_id, l.distance_m]));
+  const home =
+    community.lat != null && community.lng != null
+      ? { lat: community.lat, lng: community.lng }
+      : null;
+  const filmPlaces: AroundPlaceDTO[] = [...shots].flatMap(([poiId, photoId]) => {
+    const poi = pois.get(poiId);
+    const photo = filmPhotos.get(photoId) ?? best.get(poiId);
+    const distanceM = distanceOf.get(poiId) ?? (poi && home ? metres(home, poi) : null);
+    if (!poi || !photo || distanceM == null) return [];
+    const type = typeLabel(poi.type, poi.types);
+    return [
+      {
+        id: poiId,
+        name: poi.name,
+        distance: formatDistance(distanceM),
+        lat: poi.lat,
+        lng: poi.lng,
+        photoUrl: photoRenderUrl(preferredPhotoPath(photo), { width: 480, height: 360 }),
+        ...(type ? { type } : {}),
+        ...(poi.rating ? { rating: poi.rating } : {}),
+        ...(poi.reviews ? { reviews: poi.reviews } : {}),
+        ...(poi.summary ? { summary: poi.summary } : {}),
+      },
+    ];
+  });
+
   return {
     community: {
       name: community.name,
@@ -526,5 +589,6 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
     ...(endCardAt !== null ? { endCardAt } : {}),
     ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
     ...(pageLinks && pageLinks.length > 0 ? { links: pageLinks } : {}),
+    ...(filmPlaces.length > 0 ? { filmPlaces } : {}),
   };
 }
