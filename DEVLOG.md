@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-05 06:30 UTC — phase695: production OTA — main whole (the held-back You tab, Account page and feedback form)
+
+**Objective**: Owner, told what phase694 left out: 「都发」.
+**Actions**: `update:list` first — nothing published since phase694. Main `6b7eed1d` whole, only the native recipe held back (`modules/` removed, `savePhotosPermission` false, per-runtime version lines); no new native module in the released files (checked their imports). tsc 0, vitest 1221 on that tree.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `9bd84b2c-7c7c-45d5-8c86-01fef7d283a8`, tagged.
+- 1.1.2 (25): fingerprint `e762540b…` — group `e98b5aa1-4477-4490-970c-77b47b8aab4c`, tagged.
+**Releases**: phase665.1 (in-app feedback form, "wrong on this page" line on community and city pages), phase670/672/674/675/683/684 (You tab; the top-right picture opens the Account page — agent card, Personal Voice, password, Delete account at its foot).
+**State**: the store app's JS equals main's `apps/mobile` again; the next diff starts from `6b7eed1d`.
+**Owed**: App Review notes for the next store build must name the deletion path (You → top-right picture → Delete account) — `docs/ios-release.md` already does.
+**Not seen on a device by me.** Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-05 06:10 UTC — phase694: production OTA — this session's app work (phase677–693), narrow
 
 **Objective**: Owner: 「全部ota」.
