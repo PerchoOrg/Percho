@@ -637,6 +637,7 @@ export type Database = {
       }
       cities: {
         Row: {
+          boundary: Json | null
           county: string | null
           cover_storage_path: string | null
           created_at: string
@@ -655,6 +656,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          boundary?: Json | null
           county?: string | null
           cover_storage_path?: string | null
           created_at?: string
@@ -673,6 +675,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          boundary?: Json | null
           county?: string | null
           cover_storage_path?: string | null
           created_at?: string
