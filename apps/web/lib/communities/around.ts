@@ -2,6 +2,7 @@ import { cityLinks } from '@/lib/cities/links';
 import { type CityRegion, insideLimits, limitsRing, regionAnchors } from '@/lib/cities/region';
 import { parsePoint } from '@/lib/feed/segment-points';
 import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
+import { isReligiousPlace } from '@/lib/poi/religious-content';
 /**
  * The page after a community's film (phase663): the places around it that the
  * film did not show, by kind, with a photo and a point each.
@@ -51,7 +52,7 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'win
  * end card, and an app that cannot draw the page would just lose the card.
  * (The OTA that carries it went out 2026-12-06, groups `90e8f95f` / `3e1d4c68`.)
  */
-export const AROUND_CITIES: ReadonlySet<string> = new Set(['suwanee-ga', 'alpharetta-ga']);
+export const AROUND_CITIES: ReadonlySet<string> = new Set(['suwanee-ga', 'alpharetta-ga', 'johns-creek-ga']);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
@@ -224,6 +225,11 @@ export function aroundKind(
   name: string,
 ): string | null {
   if (/recycl|landfill|transfer station/i.test(name)) return null;
+  // An indoor play park is somewhere to go, not the outdoors, whatever "park"
+  // or "playground" its record carries (Johns Creek's Ninja Kidz Action Park
+  // and Funville Factory Indoor Playground, phase722).
+  if (/\bindoor\b|trampoline|action park|fun park/i.test(name)) return 'do';
+  if (primaryType === 'amusement_center' || primaryType === 'amusement_park') return 'do';
   // A park filed under another primary type is still a park; a golf club
   // filed as an "organization" is still somewhere to go.
   if (types.some((x) => OUTDOORS.has(x))) return 'outdoors';
@@ -366,6 +372,14 @@ export function groupAround(
     kinds?: ReadonlyArray<{ key: string; label: string }>;
     /** Null for a scope that is not a radius (a city's limits). */
     maxM?: number | null;
+    /**
+     * Which of a kind are shown. `near` (a community's): the nearest. `known`
+     * (a city's, phase722): the ones most people have rated — inside a city
+     * everything is a few minutes' drive, and nearest-to-the-centre put Iron
+     * Tribe Fitness on Johns Creek's page ahead of places ten times as known
+     * (owner: 「城市不需要距离 … 在全城范围找最亮眼的就好」).
+     */
+    pick?: 'near' | 'known';
   } = {},
 ): AroundKindDTO[] {
   const maxM = opts.maxM === undefined ? AROUND_MAX_M : opts.maxM;
@@ -381,7 +395,11 @@ export function groupAround(
       (!!c.film === !!seen.film && c.distanceM < seen.distanceM);
     if (wins) nearest.set(key, c);
   }
-  const all = [...nearest.values()].sort((a, b) => a.distanceM - b.distanceM);
+  const all = [...nearest.values()].sort((a, b) =>
+    opts.pick === 'known'
+      ? (b.reviews ?? 0) - (a.reviews ?? 0) || a.distanceM - b.distanceM
+      : a.distanceM - b.distanceM,
+  );
   // A centre carries what is inside it (owner 2026-12-04, 「resolve merge」):
   // Avalon, then Rumi's Kitchen and Regal Avalon as its own line, not three
   // tiles of one place. A place the film shows keeps its own tile.
@@ -485,6 +503,8 @@ interface AroundSource {
   kinds: ReadonlyArray<{ key: string; label: string }>;
   /** How far a listed place may be; null when `within` says instead. */
   maxM: number | null;
+  /** Which of a kind are shown: the nearest, or the best known (`groupAround`). */
+  pick: 'near' | 'known';
   /** A city's limits: a place outside is not listed. The film's own places are exempt. */
   within?: (at: { lat: number; lng: number }) => boolean;
 }
@@ -586,6 +606,8 @@ async function readAround(
     const distanceM = r.distance_m ?? (poi && home ? metres(home, poi) : null);
     if (!poi || !photo || distanceM == null) return [];
     if (src.within && !src.within(poi)) return [];
+    // Places of worship are on no page (CLAUDE.md, the films' own rule).
+    if (isReligiousPlace({ name: poi.name, primaryType: poi.type, types: poi.types })) return [];
     const kind = aroundKind(poi.type, poi.types, r.intent_bucket ?? 'other', poi.name);
     if (!kind) return [];
     return [
@@ -659,7 +681,7 @@ async function readAround(
     inFilm,
     url,
     AROUND_PER_KIND,
-    { withFilm: src.withFilm, kinds: src.kinds, maxM: src.maxM },
+    { withFilm: src.withFilm, kinds: src.kinds, maxM: src.maxM, pick: src.pick },
   );
   const listed = new Set(kinds.flatMap((k) => k.places.map((p) => p.id)));
   const filmPlaces: AroundPlaceDTO[] = filmCandidates
@@ -753,6 +775,7 @@ export async function fetchCommunityAround(
     withFilm,
     kinds: AROUND_KINDS,
     maxM: AROUND_MAX_M,
+    pick: 'near',
   });
 }
 
@@ -807,6 +830,7 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     withFilm: true,
     kinds: CITY_KINDS,
     maxM: null,
+    pick: 'known',
     // No limits on the row: what is linked to the city is what there is.
     within: (at) => insideLimits(city.boundary, at) ?? true,
   });

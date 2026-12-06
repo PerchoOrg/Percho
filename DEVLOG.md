@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 19:10 UTC — phase722: Johns Creek in its own order, with Medley and its parks; a city's Highlights are its best known places
+
+**Objective**: Owner on `/demos/johns-creek-city-order-v1`: 「其他没问题」, with a local's notes on Johns Creek (Medley; a city only since 2006; known for parks) to sort into what the platform should say and what is an agent's own; then 「影片里可以提一句有79个park」, Vivian's question (「Iron Tribe Fitness 没听说过 … 规模或者名气比较大的已经在里面包括了？」), and 「可以 / 城市不需要距离 社区需要 城市在全城范围找最亮眼的就好 / go」.
+**Sorted**: all three notes are facts any buyer can use and the profile already held them (Medley under planning, the 2006 vote in the summary) — none reached the film. Personal is taste, recommendations, tips with no source: an agent's Spotlight.
+**"79 parks" was not a count of the city's parks**: it was the park-typed places the library holds within 12 km, neighbours' included — my own unclear wording. Inside the limits the library holds 14. The city's site (search summary) says nine parks on 400+ acres; the site refuses automated reads and a browser read was refused by the permission classifier, so the count is unverified and the film says the acreage only.
+**Actions — web**: `groupAround(…, { pick })` — a community's rows stay the nearest of a kind; a city's are the ones most people have rated (`pick: 'known'`). `readAround` drops places of worship (a church stood under Johns Creek's Things to do). `aroundKind`: an indoor play park or an amusement centre is somewhere to go, not the outdoors. Tests.
+**Actions — mobile (needs an OTA, not published)**: a city's tiles, rows and place card show no distance; the "Distances are from downtown" line is gone (`distanceFrom` removed).
+**Actions — Johns Creek**: script (`city-profiles/johns-creek-ga.json`) reordered to Overview → Life → Homes → Schools → Commute; line 1 "U.S. News ranks Johns Creek, a city only since 2006, first in Georgia and fifth in America. Until this year, it had no downtown."; the outdoor line opens "Johns Creek keeps more than four hundred acres of parks."; a new downtown line "Next to it, Medley opened in October: shops, restaurants and homes on forty-three acres." (lines are at most 26 words — the first drafts were refused). `pnpm city:around` — limits stored, 33 pictured places linked, 52 notes written. `tour … --city --steps plan,generate,assemble` (run `cdaf7a4a…`): assembly `a502e510…` ready, whole `eb5f2ae2052d02bed4ddf20824258e43`, body `39b962fae9a3d159c21823f79e720a46`, 30 clips, none skipped; 3 Seedance shots, all cached. `johns-creek-ga` into `AROUND_CITIES`. Medley's link was filed `other`; set to `shopping` so the film's place lists under Shopping.
+**Issues**:
+- Medley's ten library photos are opening-day pictures full of people; the plan refused the two I chose first (tagger-unusable). The line plays over the Tonic House front — a restaurant at Medley, not the district.
+- `city:around` read past PostgREST's thousand rows for Johns Creek and missed places; it now pages the library read in a fixed order.
+- "Best known" is best known AMONG PICTURED places: of 219 library places inside the limits 61 have a usable photo, and Crunch Fitness, Catch Air, Life Time have none, so Iron Tribe Fitness is still listed. Fresh photos need a new lookup each (stored Google references expire): ~$0.04 a place, ~$0.8 a city for the top five of each kind. Put to him; not spent.
+- The film is now twelve lines; the playbook's cap is 2:00. Length reported to him from the finished cut.
+**Verified**: web tsc 0, vitest lib/communities 127 + lib/cities 63; mobile tsc 0, vitest 1232.
+
 ## 2026-12-06 13:00 UTC — phase721: chains after the places that are only here; demo — Johns Creek's order
 
 **Objective**: Owner on Alpharetta's page: 「连锁的还有 但是往后排」, and 「接下来做jc」.

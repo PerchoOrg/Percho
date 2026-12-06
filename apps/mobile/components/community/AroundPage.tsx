@@ -48,7 +48,6 @@ import {
 	type AroundPlace,
 	alsoHereLine,
 	aroundRegion,
-	distanceFrom,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
@@ -122,6 +121,7 @@ export function AroundPage({
 	deck?: { target: string; label: string };
 }) {
 	const places = numberedPlaces(around);
+	const inCity = around.scope === "city";
 	const resources = linkGroups(around.links);
 	// Each tab is scrolled on its own: where Highlights was left is not where
 	// Map or Tools opens (owner 2026-12-06: 「他们是独立的」).
@@ -245,13 +245,6 @@ export function AroundPage({
 					/>
 				) : mode === "photos" ? (
 					<>
-						{/* Said once, not on every tile (owner 2026-12-06: 「from
-						    downtown重复太多了」). */}
-						{around.scope === "city" && (
-							<Text style={styles.measured}>
-								Distances are from {distanceFrom(around)}
-							</Text>
-						)}
 						{around.kinds.map((kind) => (
 							<View key={kind.key} style={styles.kind}>
 								<Text style={styles.kindLabel}>{kind.label}</Text>
@@ -271,7 +264,12 @@ export function AroundPage({
 												<Text style={styles.placeName} numberOfLines={1}>
 													{p.name}
 												</Text>
-												<Text style={styles.distance}>{p.distance}</Text>
+												{/* A city's places are all in the city: how far each
+											    is from its centre says nothing (owner 2026-12-06:
+											    「城市不需要距离 社区需要」). */}
+												{!inCity && (
+													<Text style={styles.distance}>{p.distance}</Text>
+												)}
 												{!!p.alsoHere?.length && (
 													<Text style={styles.distance} numberOfLines={1}>
 														{alsoHereLine(p.alsoHere)}
@@ -330,7 +328,7 @@ export function AroundPage({
 										{p.name}
 									</Text>
 									<Text style={styles.distance} numberOfLines={1}>
-										{p.kind} · {p.distance}
+										{inCity ? p.kind : `${p.kind} · ${p.distance}`}
 									</Text>
 								</View>
 							</View>
@@ -624,8 +622,11 @@ export function PlaceCard({
 	from,
 }: {
 	place: AroundPlace & { kind?: string };
-	/** The community the distance is measured from: "0.7 mi from Avensong". */
-	from?: string;
+	/**
+	 * The community the distance is measured from: "0.7 mi from Avensong".
+	 * `null` for a city's place, which shows no distance (phase722).
+	 */
+	from?: string | null;
 }) {
 	const ink = styles.cardInk;
 	const dim = styles.cardDim;
@@ -644,7 +645,11 @@ export function PlaceCard({
 				<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
 					{[
 						place.type ?? place.kind,
-						from ? `${place.distance} from ${from}` : place.distance,
+						from === null
+							? ""
+							: from
+								? `${place.distance} from ${from}`
+								: place.distance,
 					]
 						.filter(Boolean)
 						.join(" · ")}
@@ -801,12 +806,6 @@ const styles = StyleSheet.create({
 		marginTop: 4,
 	},
 	distance: { fontFamily: fonts.ui, fontSize: 12, color: colors.ink2 },
-	measured: {
-		fontFamily: fonts.ui,
-		fontSize: 12,
-		color: colors.ink3,
-		marginBottom: 10,
-	},
 	mapFrame: {
 		height: 300,
 		borderRadius: 14,

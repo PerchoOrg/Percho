@@ -111,6 +111,35 @@ describe('groupAround — chains are shown, after the rest (phase721)', () => {
   });
 });
 
+describe('groupAround — a city shows the best known of a kind (phase722)', () => {
+  it('picks by how many have rated a place, not by how near the centre it is', () => {
+    const rated = (id: string, name: string, miles: number, reviews: number) => ({
+      ...c(id, name, 'do', miles),
+      reviews,
+    });
+    const places = [
+      rated('1', 'Iron Tribe Fitness', 0.3, 249),
+      rated('2', 'Regal Medlock Crossing', 2.1, 3419),
+      rated('3', 'Catch Air', 3.4, 2068),
+    ];
+    const names = (pick: 'near' | 'known') =>
+      groupAround(places, new Set(), url, 2, { pick, maxM: null })[0]?.places.map((p) => p.name);
+    // The two best known; Regal, a chain, after the one that is only here.
+    expect(names('known')).toEqual(['Catch Air', 'Regal Medlock Crossing']);
+    expect(names('near')).toEqual(['Iron Tribe Fitness', 'Regal Medlock Crossing']);
+  });
+});
+
+describe('aroundKind — an indoor play park is somewhere to go', () => {
+  it('is not the outdoors, whatever its record says', () => {
+    expect(aroundKind('park', ['park'], 'kids', 'Ninja Kidz Action Park')).toBe('do');
+    expect(
+      aroundKind('playground', ['playground'], 'kids', 'Funville Factory Indoor Playground'),
+    ).toBe('do');
+    expect(aroundKind('park', ['park'], 'outdoor', 'Newtown Park')).toBe('outdoors');
+  });
+});
+
 describe('groupAround — centres', () => {
   it('lists the places inside a centre under it, not as tiles of their own', () => {
     const at = (

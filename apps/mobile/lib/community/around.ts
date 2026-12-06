@@ -278,18 +278,6 @@ export function numberedPlaces(
 }
 
 /**
- * What a place's distance is measured from, for its card: "0.7 mi from
- * Avensong"; a city's are from its centre, "1.1 mi from downtown Suwanee".
- */
-export function distanceFrom(
-	around: Pick<Around, "community" | "scope">,
-): string {
-	return around.scope === "city"
-		? `downtown ${around.community.name}`
-		: around.community.name;
-}
-
-/**
  * Every place the map draws: the page's, then the film's own (phase706; owner:
  * the film's places on the map too, drawn like the rest).
  */
