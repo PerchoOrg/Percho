@@ -54,32 +54,29 @@ describe('groupAround', () => {
   });
 });
 
-describe('groupAround — a page is not a wall of chain shopfronts (phase711)', () => {
-  it('shows three groceries however many there are', () => {
-    const kinds = groupAround(
-      ['ALDI', 'Publix', 'Costco', 'Kroger', 'Lidl'].map((n, i) => c(`${i}`, n, 'errands', i + 1)),
-      new Set(),
-      url,
-    );
-    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['ALDI', 'Publix', 'Costco']);
-  });
-
-  it('shows one department store, the nearest, among the shops', () => {
-    const store = (id: string, name: string, miles: number) => ({
-      ...c(id, name, 'shop', miles),
-      type: 'department_store',
-    });
+describe('groupAround — errand stores are shown, last in their kind (phase712)', () => {
+  it('keeps the nearest places of a kind and moves the big-box stores behind the rest', () => {
     const kinds = groupAround(
       [
-        store('1', 'Target', 1.8),
-        store('2', "Kohl's", 1.9),
+        { ...c('1', 'Target', 'shop', 1.8), type: 'department_store' },
+        { ...c('2', 'Dollar Tree', 'shop', 1.8), type: 'discount_store' },
         { ...c('3', 'Alpharetta City Center', 'shop', 3.5), type: 'shopping_mall' },
-        store('4', 'Walmart Supercenter', 3.7),
+        { ...c('4', 'Walmart Supercenter', 'shop', 3.7), type: 'department_store' },
+        { ...c('5', 'Johns Creek Town Center', 'shop', 4.4), type: 'shopping_mall' },
+        { ...c('6', 'ALDI', 'errands', 1.9), type: 'supermarket' },
+        { ...c('7', 'The Home Depot', 'errands', 1.2), type: 'home_improvement_store' },
       ],
       new Set(),
       url,
     );
-    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['Target', 'Alpharetta City Center']);
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['ALDI', 'The Home Depot']);
+    expect(kinds[1]?.places.map((p) => p.name)).toEqual([
+      'Alpharetta City Center',
+      'Johns Creek Town Center',
+      'Target',
+      'Dollar Tree',
+      'Walmart Supercenter',
+    ]);
   });
 });
 
@@ -116,8 +113,10 @@ describe('groupAround — centres', () => {
 describe('aroundKind', () => {
   it('goes by what Google says the place is, not the research bucket', () => {
     expect(aroundKind('park', [], 'other', 'Cogburn Road Park')).toBe('outdoors');
-    expect(aroundKind('discount_store', [], 'shopping', 'Dollar Tree')).toBeNull();
-    expect(aroundKind('home_improvement_store', [], 'daily_errands', 'The Home Depot')).toBeNull();
+    expect(aroundKind('discount_store', [], 'shopping', 'Dollar Tree')).toBe('shop');
+    expect(aroundKind('home_improvement_store', [], 'daily_errands', 'The Home Depot')).toBe(
+      'errands',
+    );
     expect(aroundKind('italian_restaurant', [], 'other', 'Eclipse di Luna')).toBe('eat');
     expect(aroundKind('asian_grocery_store', [], 'other', 'Patel Brothers')).toBe('errands');
     expect(aroundKind('movie_theater', [], 'nightlife', 'Regal Avalon')).toBe('do');

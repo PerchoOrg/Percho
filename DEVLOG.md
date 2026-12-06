@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 00:45 UTC — phase712: the errand stores are back on the after-film page, last in their kind (replaces phase711)
+
+**Objective**: Owner on phase711: 「用户问会问 这附近没有home depot吗？」 — a buyer wants to know the Home Depot is near; taking it off the page was wrong. Offered A (back, ordered last; server only) or B (a line of names and distances under each kind; app change + OTA); he picked 「a」.
+**Actions** (`lib/communities/around.ts`): phase711's three rules are gone — `discount_store` / `dollar_store` / `home_improvement_store` / `hardware_store` are places again, groceries show six, department stores are not capped. `groupAround` takes each kind's nearest six exactly as before phase711 and then puts the `PRACTICAL_TYPES` (those four and `department_store`) behind the rest, nearest first within each half. Tests rewritten.
+**Decisions**: the six are chosen by distance first and ordered second — ordering first would push Home Depot out of a kind that has six supermarkets, which is the complaint again.
+**Learning**: the page answers two questions, "what is worth going to" and "is the thing I need near"; I had treated it as the first only. B (names without tiles) is still the better answer to the second and was not asked for.
+**Verified**: web tsc 0, vitest lib/communities + lib/poi 670; live answers checked after the deploy.
+
 ## 2026-12-06 00:10 UTC — phase711: the after-film page is not a wall of chain shopfronts
 
 **Objective**: Windward's page went live (phase710) and I put its 30 photos on one sheet before calling it done: the first three rows were ALDI, Home Depot, Costco, two Publix, Target, Dollar Tree, Kohl's, Walmart (whose stored photo is a Dollar Tree front). Proposed a rule; owner: 「go」.
