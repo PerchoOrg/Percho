@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 00:20 UTC — phase725.1: production OTA — phase722, phase723, phase725
+
+**Objective**: Owner: 「ota全部」.
+**Actions**: `update:list` — last were phase717.1's (`a19d93c0…` / `4fc89271…`). Main `2077963c`'s `apps/mobile` differs from those tags by phase722 (a city's page shows no distances), phase723 (the city card's button says "Community") and phase725 (the end page's two buttons side by side) only — no other session's app change was waiting. Main whole, usual recipe from ws8 (each runtime's `app.json` from its last tag, `modules/` out); tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `4dd7ecac-0d26-48d9-bb32-65caa8711af1`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `ad5276b2-845d-4b06-950a-5a4de1bdb69b`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `2077963c`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-06 23:55 UTC — phase725: the end page's two ways on, side by side
 
 **Objective**: owner picked "C" off `/demos/end-page-buttons-v2` (phase724).
