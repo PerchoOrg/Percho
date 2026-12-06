@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 11:30 UTC — phase719: demo — Alpharetta's order and what its Highlights would hold (nothing built)
+
+**Objective**: Owner, after the rules were written down (phase718): 「做先出对比」 — Alpharetta next, comparison first.
+**Actions**: `apps/web/public/demos/alpharetta-city-order-v1/` (Chinese, live data, read-only): the eight cities' section orders; Alpharetta's twelve lines now and re-ordered; the places inside its limits (OpenStreetMap, a MultiPolygon of three parts) that the library already pictures, the film's marked — about 32, no Google call needed.
+**Proposed**: Overview → Commute → Life → Homes → Schools, used by no other city. Its opening claim is "a suburb people commute to" — 700 technology companies, a daytime population nearly double — and today the commute is line 7. Lines unchanged.
+**Seen**: the preview groups with the demo's own approximation; the reader's real answer keeps every film place (City Hall, downtown, Brooke Street Park are in the film and not on the preview's rows). Shopping inside the limits is department stores at North Point (Macy's, Dillard's, Nordstrom Rack, Marshalls) beside Avalon and City Center — the page shows one row of them, last in their kind.
+**Open (his)**: the order; anything on the page that should not be.
+
 ## 2026-12-06 10:50 UTC — phase718: the page after the film, written into the city playbook
 
 **Objective**: Owner: 「现在把新的规矩再记录下来接下来我们要做下一个城市了」.
