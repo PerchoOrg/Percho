@@ -49,13 +49,19 @@ export const AROUND_MAX_M = 8047;
  */
 export const AROUND_PER_KIND = 6;
 /**
- * Three for groceries (phase711). Owner 2026-12-05, on Windward's page reading
- * as a wall of chain shopfronts — six supermarkets and big-box stores ahead of
- * anywhere to go: enough to say the weekly shop is near, no more.
+ * Where an errand gets run: shown, after the rest of its kind (phase712).
+ * phase711 took these off the page because Windward's opened on a wall of
+ * chain shopfronts; owner 2026-12-06: 「用户问会问 这附近没有home depot吗？」 —
+ * a buyer wants to know the Home Depot is two miles off. So a kind keeps the
+ * same nearest places it always did and only their order changes.
  */
-const AROUND_PER_KIND_FOR: Record<string, number> = { errands: 3 };
-/** One department store on a page: Target, Kohl's and Walmart are one fact. */
-const ONE_OF_A_TYPE = new Set(['department_store']);
+const PRACTICAL_TYPES = new Set([
+  'discount_store',
+  'dollar_store',
+  'home_improvement_store',
+  'hardware_store',
+  'department_store',
+]);
 
 /** The page's kinds, in the order they are shown. */
 export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [
@@ -88,12 +94,6 @@ const NOT_A_DRAW = new Set([
   'storage',
   'car_repair',
   'car_wash',
-  // Where an errand gets run, not somewhere the page should show off
-  // (phase711): Windward's first page opened on Home Depot and Dollar Tree.
-  'discount_store',
-  'dollar_store',
-  'home_improvement_store',
-  'hardware_store',
 ]);
 const EAT =
   /(restaurant|^cafe$|coffee_shop|bakery|ice_cream_shop|^bar$|brewery|pub|winery|food_court|deli|sandwich_shop|dessert_shop|tea_house|juice_shop)/;
@@ -103,6 +103,8 @@ const ERRANDS = new Set([
   'asian_grocery_store',
   'pharmacy',
   'drugstore',
+  'hardware_store',
+  'home_improvement_store',
   'warehouse_store',
   'convenience_store',
 ]);
@@ -301,8 +303,8 @@ export const COMPLEX_M = 300;
  * Group, order and cap the candidates. PURE.
  *
  * One place per name (two Chick-fil-As are one entry, the nearer); the film's
- * own places are left out; each kind keeps its nearest `perKind` — groceries
- * three, and one department store.
+ * own places are left out; each kind keeps its nearest `perKind`, the big-box
+ * and discount stores among them last.
  */
 export function groupAround(
   candidates: readonly AroundCandidate[],
@@ -332,16 +334,12 @@ export function groupAround(
     merged.add(c.poiId);
   }
   return AROUND_KINDS.flatMap((kind) => {
-    const once = new Set<string>();
+    const practical = (c: AroundCandidate) => (c.type && PRACTICAL_TYPES.has(c.type) ? 1 : 0);
     const places = all
       .filter((c) => c.kind === kind.key && !merged.has(c.poiId))
-      .filter((c) => {
-        if (!c.type || !ONE_OF_A_TYPE.has(c.type)) return true;
-        if (once.has(c.type)) return false;
-        once.add(c.type);
-        return true;
-      })
-      .slice(0, Math.min(perKind, AROUND_PER_KIND_FOR[kind.key] ?? perKind))
+      .slice(0, perKind)
+      // Stable: nearest first within each half.
+      .sort((a, b) => practical(a) - practical(b))
       .map((c) => {
         const also = inside.get(c.poiId);
         return {
