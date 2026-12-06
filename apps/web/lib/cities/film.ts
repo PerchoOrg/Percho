@@ -223,7 +223,10 @@ export function buildCityFilm(input: {
       resolved.push({
         photo,
         weight: s.weight ?? 1,
-        seedance: photo.seedanceReady || s.seedance === true,
+        // A cached clip plays unless the script says no: another film can buy
+        // one for a photo this film shares, and it must not push a cut the
+        // owner has seen past the three (Alpharetta, phase720).
+        seedance: s.seedance === false ? false : photo.seedanceReady || s.seedance === true,
         move: s.move,
         label: s.label,
         callout: s.callout,

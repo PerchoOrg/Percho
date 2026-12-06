@@ -255,6 +255,38 @@ describe('buildCityFilm', () => {
     ]);
   });
 
+  it('keeps a photo off Seedance when the script says so, whatever clip it has (phase720)', () => {
+    const film = buildCityFilm({
+      profile: profileOf([
+        {
+          say: eight,
+          shots: [
+            { photo: 'aaaaaaaa', seedance: true },
+            { photo: 'bbbbbbbb', seedance: true },
+          ],
+        },
+        {
+          say: eight,
+          shots: [
+            { photo: 'eeeeeeee', seedance: true },
+            { photo: 'ffffffff', seedance: false },
+          ],
+        },
+        {
+          say: eight,
+          shots: [
+            { photo: 'dddddddd', seedance: false },
+            { photo: 'cccccccc', seedance: false },
+          ],
+        },
+        { say: eight, shots: [{ photo: 'aaaaaaab', seedance: false }] },
+      ]),
+      photos: [...photos, photo('aaaaaaab')],
+    });
+    expect(film.problems).toEqual([]);
+    expect(film.shots.filter((s) => s.engine === 'seedance')).toHaveLength(3);
+  });
+
   it("files each shot under its line's chapter, which the city page groups by", () => {
     const film = buildCityFilm({
       profile: profileOf([

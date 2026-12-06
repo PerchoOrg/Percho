@@ -131,7 +131,9 @@ const filmShot = z.object({
    * Animate this photo with Seedance — the paid engine, spent on purpose. At
    * most three shots of a film play as Seedance (owner 2026-11-17: "有针对性的对
    * 合适的照片要用seedance 比如第一个 总体不要超过三个就好"); a photo that already has
-   * a Seedance clip plays as it and counts toward the three.
+   * a Seedance clip plays as it and counts toward the three — unless the
+   * script says `false`, which keeps the photo on the free engines whatever
+   * another film has since bought for it (phase720).
    */
   seedance: z.boolean().optional(),
   callout: cityFilmCalloutSchema.optional(),

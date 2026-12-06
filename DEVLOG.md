@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 12:10 UTC — phase720: Alpharetta's film in its own order, ending on its page
+
+**Objective**: Owner on `/demos/alpharetta-city-order-v1`: 「ggo」.
+**Actions**: `city-profiles/alpharetta-ga.json` reordered to Overview → Commute → Life → Homes → Schools (lines unchanged); `pnpm city:around alpharetta-ga --limits …` — limits stored (OpenStreetMap, three parts), 41 pictured places inside them linked, 31 notes written in one model call, no Google call; `city:profile`, `tour alpharetta-ga --city --steps plan,generate,assemble` (run `f3b4b495…`): assembly `8931f2fb…` ready, whole `dbd96f8d372adce15360feb9d265893b`, body `8cc73917ba0c36bbef8ef8aa254842d9`, 27 clips, none skipped; 16 clips re-rendered locally, no Seedance bought. `alpharetta-ga` into `AROUND_CITIES` — no OTA needed, the store app draws a city's page since phase717.1. Read against production before merging: 32 places in six kinds, a sentence on each, anchors Downtown Atlanta / Hartsfield-Jackson / Buckhead / Perimeter Center / MARTA North Springs.
+**Issues**: the plan refused the script — "4 shots play as Seedance". A community's film bought a Seedance clip for a Big Creek Greenway photo on 2026-12-01 that this film shares, and a cached clip counted as a Seedance shot whatever the script said; the live cut played that photo on DepthFlow. `lib/cities/film.ts`: a shot the script marks `seedance: false` stays off Seedance (test), and Alpharetta's script marks that photo so. The other cities' scripts are exposed the same way the next time they are planned.
+**Verified**: web tsc 0, vitest lib/cities 63. Live answers checked after the deploy (in my reply).
+
 ## 2026-12-06 11:30 UTC — phase719: demo — Alpharetta's order and what its Highlights would hold (nothing built)
 
 **Objective**: Owner, after the rules were written down (phase718): 「做先出对比」 — Alpharetta next, comparison first.
