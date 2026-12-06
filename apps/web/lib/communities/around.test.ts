@@ -89,7 +89,8 @@ describe('groupAround — chains are shown, after the rest (phase721)', () => {
         c('2', 'Shibam Coffee', 'eat', 0.9),
         c('3', 'Main Event Alpharetta', 'eat', 1.1),
         c('4', 'Jerusalem Bakery & Grill', 'eat', 1.6),
-        c('5', "Cooper's Hawk Winery & Restaurant", 'eat', 1.8),
+        // Google writes it with a curly apostrophe.
+        c('5', 'Cooper’s Hawk Winery & Restaurant', 'eat', 1.8),
         c('6', 'Publix Super Market at McGinnis Crossing', 'errands', 0.5),
         c('7', 'India Plaza', 'errands', 0.9),
       ],
@@ -105,7 +106,7 @@ describe('groupAround — chains are shown, after the rest (phase721)', () => {
       'Jerusalem Bakery & Grill',
       'Chick-fil-A',
       'Main Event Alpharetta',
-      "Cooper's Hawk Winery & Restaurant",
+      'Cooper’s Hawk Winery & Restaurant',
     ]);
   });
 });

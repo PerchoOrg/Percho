@@ -400,7 +400,7 @@ export function groupAround(
     const practical = (c: AroundCandidate) =>
       c.type && PRACTICAL_TYPES.has(c.type)
         ? 2
-        : (c.type && CHAIN_TYPES.has(c.type)) || CHAIN_NAMES.test(c.name.trim())
+        : (c.type && CHAIN_TYPES.has(c.type)) || CHAIN_NAMES.test(c.name.trim().replace(/’/g, "'"))
           ? 1
           : 0;
     const ofKind = all.filter((c) => c.kind === kind.key && !merged.has(c.poiId));
