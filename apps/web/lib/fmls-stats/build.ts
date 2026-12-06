@@ -154,7 +154,7 @@ function bump<K>(counts: Map<K, number>, key: K, by = 1): void {
   counts.set(key, (counts.get(key) ?? 0) + by);
 }
 
-interface Sale {
+export interface Sale {
   row: StatsRow;
   price: number;
   month: number;
@@ -174,12 +174,11 @@ export interface BuildInput {
   filmed: Set<string>;
 }
 
-export function buildStats(input: BuildInput): FmlsStats {
-  const months = monthsEnding(input.lastMonth);
-  const monthIndex = new Map(months.map((m, i) => [m, i]));
-
+/** The feed's rows inside the five years ending `lastMonth`, at a real price. */
+export function readSales(closed: StatsRow[], lastMonth: string): Sale[] {
+  const monthIndex = new Map(monthsEnding(lastMonth).map((m, i) => [m, i]));
   const sales: Sale[] = [];
-  for (const row of input.closed) {
+  for (const row of closed) {
     const month = monthIndex.get((row.CloseDate ?? '').slice(0, 7));
     if (month === undefined || (row.ClosePrice ?? 0) < MIN_PRICE) continue;
     sales.push({
@@ -191,6 +190,12 @@ export function buildStats(input: BuildInput): FmlsStats {
       isNew: isNewConstruction(row.PropertyCondition),
     });
   }
+  return sales;
+}
+
+export function buildStats(input: BuildInput): FmlsStats {
+  const months = monthsEnding(input.lastMonth);
+  const sales = readSales(input.closed, input.lastMonth);
 
   // ---- where a sale is filed: its city if the city is big enough, else its county
   const countySales = new Map<string, number>();
@@ -327,6 +332,24 @@ interface CommunityAcc {
   withFeatures: number;
   withAmenity: number;
   active: number;
+  /** Sales of the last three years, and how many of them were condominiums. */
+  recent: number;
+  condo: number;
+}
+
+/** A community as ranked, with what `targets.ts` needs to judge it as one place. */
+export interface RankedCommunity {
+  /** The normalised name. */
+  key: string;
+  lat: number | null;
+  lng: number | null;
+  /** How far the middle sale, and the sale nine-tenths out, sit from the centre (km). */
+  spreadKm: number | null;
+  reachKm: number | null;
+  condoShare: number;
+  /** Sales volume a year, averaged over the last three windows. */
+  volumePerYear: number;
+  out: StatsCommunity;
 }
 
 /**
@@ -336,12 +359,7 @@ interface CommunityAcc {
  * in a neighbouring county within 6 km is the same place (Big Canoe sits on
  * the Pickens / Dawson line) and is filed under the county with more sales.
  */
-function buildCommunities(
-  sales: Sale[],
-  active: StatsRow[],
-  percho: PerchoCommunity[],
-  filmed: Set<string>,
-): StatsCommunity[] {
+export function rankCommunities(sales: Sale[], active: StatsRow[]): RankedCommunity[] {
   const WINDOWS = MONTH_COUNT / 12;
 
   const seen = new Map<string, { n: number; lat: number; lng: number; located: number }>();
@@ -404,6 +422,8 @@ function buildCommunities(
         withFeatures: 0,
         withAmenity: 0,
         active: 0,
+        recent: 0,
+        condo: 0,
       };
       acc.set(key, c);
     }
@@ -416,6 +436,8 @@ function buildCommunities(
     if (w < WINDOWS - 3) continue;
     // The last three years describe the community as it is now.
     if (w >= WINDOWS - 2) c.prices.push(s.price);
+    c.recent += 1;
+    if (s.row.PropertySubType === 'Condominium') c.condo += 1;
     if (inGeorgia(s.row.Latitude, s.row.Longitude)) {
       c.lat.push(s.row.Latitude ?? 0);
       c.lng.push(s.row.Longitude ?? 0);
@@ -437,16 +459,6 @@ function buildCommunities(
     const c = acc.get(keyOf(name, countyName(row.CountyOrParish)));
     if (c) c.active += 1;
   }
-
-  const perchoByName = new Map<string, PerchoCommunity[]>();
-  for (const p of percho) {
-    const key = `${normalizeSubdivision(p.name)}|${(p.county ?? '').trim()}`;
-    perchoByName.set(key, [...(perchoByName.get(key) ?? []), p]);
-  }
-  const perchoNames = percho
-    .filter((p) => p.lat !== null && p.lng !== null)
-    .map((p) => ({ p, name: normalizeSubdivision(p.name) }))
-    .filter((x) => x.name.length >= 6);
 
   const sum3 = (a: number[]) => a.slice(WINDOWS - 3).reduce((s, v) => s + v, 0);
   const sum2 = (a: number[]) => a.slice(WINDOWS - 2).reduce((s, v) => s + v, 0);
@@ -480,14 +492,45 @@ function buildCommunities(
         inPercho: false,
         filmed: false,
       };
-      return { key: name, lat: median(c.lat), lng: median(c.lng), out };
+      const lat = median(c.lat);
+      const lng = median(c.lng);
+      const away =
+        lat === null || lng === null
+          ? []
+          : c.lat.map((y, i) => km(y, c.lng[i] ?? lng, lat, lng)).sort((a, b) => a - b);
+      return {
+        key: name,
+        lat,
+        lng,
+        spreadKm: away.length >= 5 ? (away[away.length >> 1] ?? null) : null,
+        reachKm: away.length >= 5 ? (away[Math.floor(away.length * 0.9)] ?? null) : null,
+        condoShare: c.recent ? c.condo / c.recent : 0,
+        volumePerYear: sum3(c.volume) / 3,
+        out,
+      };
     })
     .filter((c) => c.out.perYear > 0)
-    .sort((a, b) => b.out.pool - a.out.pool)
-    .slice(0, COMMUNITY_LIMIT);
-
+    .sort((a, b) => b.out.pool - a.out.pool);
   ranked.forEach((c, i) => {
     c.out.rank = i + 1;
+  });
+  return ranked;
+}
+
+/** Finds the Percho communities a ranked community is, by name and position. */
+export function perchoMatcher(
+  percho: PerchoCommunity[],
+): (c: RankedCommunity) => PerchoCommunity[] {
+  const perchoByName = new Map<string, PerchoCommunity[]>();
+  for (const p of percho) {
+    const key = `${normalizeSubdivision(p.name)}|${(p.county ?? '').trim()}`;
+    perchoByName.set(key, [...(perchoByName.get(key) ?? []), p]);
+  }
+  const perchoNames = percho
+    .filter((p) => p.lat !== null && p.lng !== null)
+    .map((p) => ({ p, name: normalizeSubdivision(p.name) }))
+    .filter((x) => x.name.length >= 6);
+  return (c) => {
     const exact = perchoByName.get(`${c.key}|${c.out.county}`) ?? [];
     // Percho often carries the longer name ("St Ives Country Club" for the
     // feed's "St Ives"): accept a nearby community whose name starts the same.
@@ -501,11 +544,27 @@ function buildCommunities(
                 km(p.lat ?? 0, p.lng ?? 0, c.lat ?? 0, c.lng ?? 0) < 2.5,
             )
             .map(({ p }) => p);
-    const matches = [...exact, ...near];
-    c.out.inPercho = matches.length > 0;
-    c.out.filmed = matches.some((p) => filmed.has(p.id));
-  });
-  return ranked.map((c) => c.out);
+    return [...exact, ...near];
+  };
+}
+
+function buildCommunities(
+  sales: Sale[],
+  active: StatsRow[],
+  percho: PerchoCommunity[],
+  filmed: Set<string>,
+): StatsCommunity[] {
+  const match = perchoMatcher(percho);
+  return rankCommunities(sales, active)
+    .slice(0, COMMUNITY_LIMIT)
+    .map((c) => {
+      const matches = match(c);
+      return {
+        ...c.out,
+        inPercho: matches.length > 0,
+        filmed: matches.some((p) => filmed.has(p.id)),
+      };
+    });
 }
 
 /** Listing offices by closings in the latest 12 months. Listing side only. */

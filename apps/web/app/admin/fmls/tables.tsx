@@ -7,6 +7,7 @@
  * searched and sorted.
  */
 
+import { normalizeSubdivision } from '@/lib/fmls-stats/build';
 import type { StatsCommunity, StatsOffice } from '@/lib/zod/fmls-stats';
 import { useMemo, useState } from 'react';
 import { type AdminColumn, AdminTable } from '../_components/AdminTable';
@@ -106,7 +107,49 @@ const COMMUNITY_COLUMNS: AdminColumn<StatsCommunity>[] = [
   },
 ];
 
-export function CommunityTable({ communities }: { communities: StatsCommunity[] }) {
+export function CommunityTable({
+  communities,
+  targetKeys,
+}: {
+  communities: StatsCommunity[];
+  /** `<normalised name>|<county>` of each phase-one film target. */
+  targetKeys: Set<string>;
+}) {
+  const isTarget = useMemo(() => {
+    const ranks = new Set(
+      communities
+        .filter((c) => targetKeys.has(`${normalizeSubdivision(c.name)}|${c.county}`))
+        .map((c) => c.rank),
+    );
+    return (c: StatsCommunity) => ranks.has(c.rank);
+  }, [communities, targetKeys]);
+  const columns = useMemo(
+    () =>
+      COMMUNITY_COLUMNS.map((col) =>
+        col.key === 'name'
+          ? {
+              ...col,
+              render: (c: StatsCommunity) => (
+                <>
+                  <div className="font-semibold">
+                    {c.name}
+                    {isTarget(c) && (
+                      <span className="ml-2 rounded bg-[#0E4534] px-1.5 py-0.5 font-medium text-[10px] text-white">
+                        Phase 1
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-ink2 text-xs">
+                    {c.city} · {c.county}
+                  </div>
+                </>
+              ),
+            }
+          : col,
+      ),
+    [isTarget],
+  );
+  const [phase, setPhase] = useState('');
   const [kind, setKind] = useState('');
   const [county, setCounty] = useState('');
   const [percho, setPercho] = useState('');
@@ -118,15 +161,25 @@ export function CommunityTable({ communities }: { communities: StatsCommunity[] 
     () =>
       communities.filter(
         (c) =>
+          (!phase || isTarget(c)) &&
           (!kind || c.kind === kind) &&
           (!county || c.county === county) &&
           (!percho || perchoState(c) === percho),
       ),
-    [communities, kind, county, percho],
+    [communities, phase, isTarget, kind, county, percho],
   );
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
+        <select
+          aria-label="Target"
+          className={selectClass}
+          value={phase}
+          onChange={(e) => setPhase(e.target.value)}
+        >
+          <option value="">All communities</option>
+          <option value="1">Phase 1 targets</option>
+        </select>
         <select
           aria-label="Kind"
           className={selectClass}
@@ -171,7 +224,7 @@ export function CommunityTable({ communities }: { communities: StatsCommunity[] 
       </div>
       <AdminTable
         rows={rows}
-        columns={COMMUNITY_COLUMNS}
+        columns={columns}
         searchable={(c) => `${c.name} ${c.city}`}
         rowKey={(c) => String(c.rank)}
         searchPlaceholder="Search a community or city…"

@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:50 UTC — phase729: phase-one film targets — twenty cities and their communities, marked from the homes sold
+
+**Objective**: Owner: 「找到我们需要一开始target的citis 根据fmls的homes sold data得到communities 从而得到隶属的city」, then 「当然要Atlanta」, then 「把这些city和community标记为我们第一阶段需要target的视频卡片」 — of my options his pick was 「b」 (the top twenty cities, not all 110) and, of Atlanta's untidy names, 「处理好了再加他们」.
+**Actions**:
+- `apps/web/lib/fmls-stats/targets.ts` (+ tests) — `buildTargets`: from the ranked communities, keep those selling ten or more homes a year (three-year average) that are one place; file each under the mailing city most of its sales carry; keep the twenty cities whose communities sell the most. Left out, with a reason: a non-name ("Homesite", "City of Marietta", "Lake Lanier…", "Geo Neighborhood-06"), a city's or district's own name typed as the subdivision with sales spread past 1 km (Sandy Springs, Brookhaven, Decatur, Marietta), and a no-amenity name whose middle sale is over 2 km from its centre (Buckhead). "Historic X" / "X Village" within 1.5 km of X is counted into X (East Atlanta Village, Historic West End). One address of condominiums is marked `building`.
+- `build.ts` — `buildCommunities` split into `rankCommunities` (now also each community's spread, reach, condominium share and yearly volume) and `perchoMatcher`, and the sale filter into `readSales`, so the targets use the same grouping and the same Percho match as the page. No change to the file the page reads.
+- `supabase/migrations/20261206160000_film_targets.sql` — `film_targets` (phase, kind city | community, fmls_key, name, county, city, form, rank, sales and volume a year, community_id / city_id). RLS on, no policies. Types added by hand in the generator's shape.
+- `scripts/admin/build-film-targets.ts` (`pnpm --filter @percho/web film:targets [--dropped] [--apply]`) — counts the sales `fmls:stats` cached, replaces the phase's rows. Dry run by default; nothing schedules it.
+- `/admin/fmls` — a "Phase 1 targets" tab (cities with their count of communities and of films made; communities with city / form / Percho-state filters), and in Communities a "Phase 1" mark and filter.
+**The list** (sales to 2026-11, cache of 2026-12-04): 20 cities, 534 communities, 442 of them already a Percho row. Atlanta 175, Cumming 36, Marietta 31, Dallas 28, Alpharetta 27, Woodstock 26, Canton 23, Lawrenceville 23, Decatur 22, Acworth 20, Roswell 19, Smyrna 19, Suwanee 18, Dacula 15, Braselton 12, Hoschton 10, Johns Creek 10, Brookhaven 9, Duluth 8, Milton 3. By form: 274 amenity, 60 selling new, 153 no amenities, 47 buildings.
+**Decisions**: a table, not a flag computed in the daily file — a target list that moved with each day's sales would not be a list. Buildings are kept and labelled rather than left out: he approved "every community selling ten a year", and whether a tower gets a film is his call. Gainesville fell out of the twenty once "Lake Lanier" was no longer a community; Milton came in.
+**Known rough edges**: the city is the FMLS mailing city (Cumming is most of Forsyth; Marietta mostly unincorporated Cobb). "Vinings" (Cobb, filed under Atlanta) is kept as a neighbourhood. An amenity name shared by distant places in one county is not split ("Avalon", Fulton). Buford, Sugar Hill and Peachtree Corners have city films and are not in the twenty.
+**Verified**: web tsc 0; vitest `lib/fmls-stats` + `app/admin/fmls` 26 pass; biome clean on what changed (web's public a11y findings are older).
+**Next steps**: his word on buildings and on in-town Atlanta's film form; the next city film by this ranking is Canton.
 ## 2026-12-06 23:45 UTC — phase728: demo — the You page's priority dots, and editing "From the places you liked"
 
 **Objective**: owner: 「最后一页your preference有四个格子 第一个不能选 互动很奇怪」 and 「from the places you liked 这一块能人工改吗？」, then 「给demo先」.
