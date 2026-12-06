@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 02:20 UTC — phase731: Cumming's film ends on its page
+
+**Objective**: Owner: 「做cummimg 如果一遍过 就批量做剩下的 都是管线来做对吧 不需要我们手动干预」, then 「先让我cumming」 — Cumming live before the rest.
+**Actions**: Cumming's order was already its own (the last on Overview → Schools → Homes → Commute → Life once the other three changed), so the script is untouched. `pnpm city:around cumming-ga --limits …` — limits stored (OpenStreetMap), 21 pictured places inside them linked, 20 places named by the model (none needed a lookup), 42 notes written; no Google call. `tour cumming-ga --city --steps plan,generate,assemble` (run `93048f7e…`): assembly `372f89db…` ready, whole `3a5ce2b76d92d14511cf0f9bee5e1fa3` 119.0 s, body `5d9307687f3213bed881a6f1421f4a1f` 116.6 s, 26 clips, none skipped, audio on both. `cumming-ga` into `AROUND_CITIES`.
+**Seen**: the film is 4.5 s longer than the cut it replaces (114.5 s) with the same script — ten shared clips had been re-rendered at a community film's lengths (the drift noted 2026-11-24) and `generate` put them back to this film's. Read against production the page holds 28 places in six kinds, a sentence on each.
+**Answer given on "pipeline, no hands"**: three commands a city and one line in `AROUND_CITIES`; I stop for a refused plan, a change to the words, or a page that reads wrong.
+**Next steps**: Buford, Duluth, Peachtree Corners and Sugar Hill are running the same three commands; switched on together once read.
+
 ## 2026-12-06 23:59 UTC — phase730.1: production OTA — phase730
 
 **Objective**: Owner: 「ota」.

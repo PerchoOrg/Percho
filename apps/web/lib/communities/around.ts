@@ -60,6 +60,7 @@ export const AROUND_CITIES: ReadonlySet<string> = new Set([
   'suwanee-ga',
   'alpharetta-ga',
   'johns-creek-ga',
+  'cumming-ga',
 ]);
 
 /** How long before the end card the phone stops the film. */
