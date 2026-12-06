@@ -9,23 +9,34 @@
  * tapped on the card arrives as `?place=`: the map opens on it and its card
  * floats at the bottom. Tapping another photo on the map picks that one.
  *
- * A city's map too (phase714): `?scope=city` reads the city's places, its
- * limits and the places it is measured against, all on the one map.
+ * A city's map too (phase714): `?scope=city` reads the city's places and its
+ * limits; the switch at the top right turns to the metro round it (phase717),
+ * and the map opens on `?level=`, or on the city when a place was tapped.
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AroundMap, PlaceCard } from "../../components/community/AroundPage";
+import {
+	AroundMap,
+	LevelSwitch,
+	PlaceCard,
+} from "../../components/community/AroundPage";
 import { useCommunityAround } from "../../hooks/use-community-around";
-import { distanceFrom, mapPlaces } from "../../lib/community/around";
+import {
+	type AroundLevel,
+	distanceFrom,
+	mapPlaces,
+	regionFrame,
+} from "../../lib/community/around";
 import { colors, fonts } from "../../theme/tokens";
 
 export default function AroundScreen() {
-	const { slug, place, scope } = useLocalSearchParams<{
+	const { slug, place, scope, level } = useLocalSearchParams<{
 		slug: string;
 		place?: string;
 		scope?: string;
+		level?: string;
 	}>();
 	const insets = useSafeAreaInsets();
 	const around = useCommunityAround(
@@ -35,7 +46,16 @@ export default function AroundScreen() {
 	);
 	const [selected, setSelected] = useState<string | null>(place ?? null);
 	const places = around ? mapPlaces(around) : [];
-	const picked = places.find((p) => p.id === selected) ?? null;
+	// A city's map: the view asked for; a tapped place is in the city.
+	const [at, setAt] = useState<AroundLevel>(
+		!place && level === "region" ? "region" : "city",
+	);
+	const twoViews = !!around && regionFrame(around) !== null;
+	// The Region view draws no places, so it has none picked.
+	const picked =
+		twoViews && at === "region"
+			? null
+			: (places.find((p) => p.id === selected) ?? null);
 	/** Where the map opens: the place tapped on the card, once. */
 	const [opening] = useState(place ?? null);
 	const openOn = places.find((p) => p.id === opening) ?? null;
@@ -47,7 +67,9 @@ export default function AroundScreen() {
 					around={around}
 					selected={selected}
 					onSelect={setSelected}
-					focus={openOn}
+					// The Region view is not on a place.
+					focus={twoViews && at === "region" ? null : openOn}
+					level={at}
 				/>
 			) : (
 				<Text style={styles.loading}>Loading…</Text>
@@ -63,6 +85,11 @@ export default function AroundScreen() {
 					{around ? `Around ${around.community.name}` : "Around"}
 				</Text>
 			</View>
+			{around && twoViews && (
+				<View style={[styles.levels, { top: insets.top + 6 }]}>
+					<LevelSwitch level={at} onPick={setAt} />
+				</View>
+			)}
 			{picked && around && (
 				<View style={[styles.card, { bottom: insets.bottom + 16 }]}>
 					<PlaceCard place={picked} from={distanceFrom(around)} />
@@ -105,5 +132,6 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 		color: colors.ink,
 	},
+	levels: { position: "absolute", right: 16 },
 	card: { position: "absolute", left: 16, right: 16 },
 });

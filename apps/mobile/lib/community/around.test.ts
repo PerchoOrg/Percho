@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
 	alsoHereLine,
-	anchorLine,
 	aroundRegion,
 	distanceFrom,
-	driveLabel,
+	labelSides,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	parseAround,
 	ratingLine,
+	regionFrame,
 } from "./around";
 
 const place = (id: string, lat: number, lng: number) => ({
@@ -202,27 +202,43 @@ describe("a city's page (phase714)", () => {
 		expect(distanceFrom({ community: { name: "Avensong" } })).toBe("Avensong");
 	});
 
-	it("prints an anchor's miles and its drive, clear roads to rush hour", () => {
-		expect(driveLabel({ min: 49, max: 74 })).toBe("49–74 min");
-		expect(driveLabel({ min: 30, max: 30 })).toBe("30 min");
-		const at = { name: "Downtown Atlanta", lat: 33.749, lng: -84.388 };
-		expect(
-			anchorLine({ ...at, miles: 33, minutes: { min: 49, max: 74 } }),
-		).toBe("33 mi · 49–74 min drive");
-		expect(anchorLine({ ...at, miles: 33 })).toBe("33 mi");
-		expect(anchorLine(at)).toBe("");
-	});
-
-	it("frames a city's one map round its places, its limits and every anchor", () => {
+	it("frames the city view round its limits and places, the region round every anchor", () => {
 		const city = parseAround(SUWANEE);
 		if (!city) throw new Error("no answer");
-		const frame = aroundRegion(city);
-		// Downtown Atlanta to the city's north edge, with a margin.
-		expect(frame?.latitudeDelta).toBeGreaterThan(34.08 - 33.749);
-		expect(frame?.longitudeDelta).toBeGreaterThan(-84.02 - -84.388);
-		// A community's stays round its own places.
+		// The city view leaves the anchors out: downtown Atlanta is not in it.
+		expect(aroundRegion(city)?.latitudeDelta).toBeLessThan(0.15);
+		const wide = regionFrame(city);
+		expect(wide?.latitudeDelta).toBeGreaterThan(34.08 - 33.749);
+		expect(wide?.longitudeDelta).toBeGreaterThan(-84.02 - -84.388);
+		// No second view for a community, or for a city with no anchors.
 		const { scope: _scope, ...community } = SUWANEE;
 		const near = parseAround(community);
-		expect(near && aroundRegion(near)?.latitudeDelta).toBeLessThan(0.1);
+		expect(near && regionFrame(near)).toBeNull();
+		const bare = parseAround({
+			...SUWANEE,
+			region: { limits: SUWANEE.region.limits, anchors: [] },
+		});
+		expect(bare && regionFrame(bare)).toBeNull();
+	});
+
+	it("hangs a name on the left when another dot sits just to its right", () => {
+		const frame = {
+			latitude: 33.9,
+			longitude: -84.2,
+			latitudeDelta: 0.6,
+			longitudeDelta: 0.7,
+		};
+		// Perimeter Center, with MARTA Doraville a little east of it, and
+		// Downtown Atlanta far to the south.
+		expect(
+			labelSides(
+				[
+					{ lat: 33.9235, lng: -84.3414 },
+					{ lat: 33.9026, lng: -84.2803 },
+					{ lat: 33.749, lng: -84.388 },
+				],
+				frame,
+			),
+		).toEqual(["left", "right", "right"]);
 	});
 });

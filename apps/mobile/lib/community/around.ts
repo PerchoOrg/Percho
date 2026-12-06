@@ -92,6 +92,9 @@ export interface CityRegion {
 	anchors: AroundAnchor[];
 }
 
+/** The two views of a city's map: the city itself, and the metro round it. */
+export type AroundLevel = "city" | "region";
+
 export interface MapFrame {
 	latitude: number;
 	longitude: number;
@@ -286,23 +289,6 @@ export function distanceFrom(
 		: around.community.name;
 }
 
-/** "49–74 min": the drive on clear roads, then at rush hour. */
-export function driveLabel(minutes: { min: number; max: number }): string {
-	return minutes.min === minutes.max
-		? `${minutes.min} min`
-		: `${minutes.min}–${minutes.max} min`;
-}
-
-/** An anchor's line under its name: "33 mi · 49–74 min drive". Empty when it has neither. */
-export function anchorLine(anchor: AroundAnchor): string {
-	return [
-		anchor.miles !== undefined ? `${anchor.miles} mi` : "",
-		anchor.minutes ? `${driveLabel(anchor.minutes)} drive` : "",
-	]
-		.filter(Boolean)
-		.join(" · ");
-}
-
 /**
  * Every place the map draws: the page's, then the film's own (phase706; owner:
  * the film's places on the map too, drawn like the rest).
@@ -337,16 +323,56 @@ function frameOf(
 }
 
 /**
- * The map's frame: every place and the community, with a margin — and for a
- * city its limits and every anchor too, so the one map shows where the city
- * sits (phase715; owner: 「在展示地图的preview需要包括所有的点」).
+ * The map's frame: every place and the community, with a margin — and a
+ * city's limits. Phase715 held a city's anchors in it too, and with downtown
+ * Atlanta in view the city was a few points wide and its pins a pile; they
+ * are the Region view's now (`regionFrame`, phase717).
  */
 export function aroundRegion(around: Around): MapFrame | null {
 	const pts = mapPlaces(around).map((p) => ({ lat: p.lat, lng: p.lng }));
 	const { lat, lng } = around.community;
 	if (lat !== undefined && lng !== undefined) pts.push({ lat, lng });
-	if (around.scope === "city" && around.region) {
-		pts.push(...around.region.limits, ...around.region.anchors);
-	}
+	if (around.scope === "city" && around.region)
+		pts.push(...around.region.limits);
 	return frameOf(pts, { lat: 1.35, lng: 1.35 }, 0.02);
+}
+
+/**
+ * A city map's Region view: its limits and every anchor. Wider than tall in
+ * its margin — the names hang beside their dots. Null without anchors: there
+ * is then no second view to switch to.
+ */
+export function regionFrame(around: Around): MapFrame | null {
+	const region = around.scope === "city" ? around.region : undefined;
+	if (!region || region.anchors.length === 0) return null;
+	return frameOf(
+		[...region.limits, ...region.anchors],
+		{ lat: 1.3, lng: 1.6 },
+		0.05,
+	);
+}
+
+/** How near, as shares of the frame, another dot is in a name's way. */
+const LABEL_BAND = 0.08;
+const LABEL_REACH = 0.3;
+
+/**
+ * Which side of its dot each anchor's name hangs on: the right, unless
+ * another sits there and the left is clear — Perimeter Center and MARTA
+ * Doraville are a few points apart on a phone.
+ */
+export function labelSides(
+	points: ReadonlyArray<{ lat: number; lng: number }>,
+	frame: MapFrame,
+): Array<"left" | "right"> {
+	const band = frame.latitudeDelta * LABEL_BAND;
+	const reach = frame.longitudeDelta * LABEL_REACH;
+	return points.map((p, i) => {
+		const beside = points.filter(
+			(q, j) => j !== i && Math.abs(q.lat - p.lat) < band,
+		);
+		const east = beside.some((q) => q.lng > p.lng && q.lng - p.lng < reach);
+		const west = beside.some((q) => q.lng < p.lng && p.lng - q.lng < reach);
+		return east && !west ? "left" : "right";
+	});
 }

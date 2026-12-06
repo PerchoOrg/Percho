@@ -816,6 +816,7 @@ export function CommunityFace({
 			: undefined;
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
+	const aroundLevel = useAroundStore((s) => s.level[card.id] ?? "city");
 	const showAround = ended && !!around;
 	const replay = useAroundStore((s) => s.replay[card.id] ?? 0);
 	// A card that leaves the top starts over when it comes back (the play-gate
@@ -930,42 +931,25 @@ export function CommunityFace({
 					around={around}
 					poster={card.heroUrl}
 					mode={aroundMode}
+					level={aroundLevel}
 					arm={arm}
 					top={CORNER_INSET}
-					{...(deck
+					{...(onExplore
 						? {
-								underTitle: {
-									target: DECK_TAP_TARGET,
-									children: (
-										<View
-											style={styles.titleDeck}
-											accessibilityRole="button"
-											accessibilityLabel={deck.accessibilityLabel}
-										>
-											<Text style={styles.titleDeckText} numberOfLines={1}>
-												{deck.label === "Homes"
-													? `Homes for sale in ${card.name}`
-													: `${deck.label} in ${card.name}`}{" "}
-												›
-											</Text>
-										</View>
-									),
+								more: {
+									target: EXPLORE_TAP_TARGET,
+									label: `More about ${card.name}`,
 								},
 							}
 						: {})}
-					{...(onExplore
+					{...(deck
 						? {
-								titleAction: {
-									target: EXPLORE_TAP_TARGET,
-									children: (
-										<View
-											style={[styles.titleExplore, styles.actionDiscGreen]}
-											accessibilityRole="button"
-											accessibilityLabel={`Explore ${card.name}`}
-										>
-											<ActionGlyph name="explore" color="#FFFFFF" />
-										</View>
-									),
+								deck: {
+									target: DECK_TAP_TARGET,
+									label:
+										deck.label === "Homes"
+											? `Homes for sale in ${card.name}`
+											: `${deck.label} in ${card.name}`,
 								},
 							}
 						: {})}
@@ -1647,21 +1631,6 @@ const styles = StyleSheet.create({
 	actionDiscWhite: { backgroundColor: "rgba(255,255,255,0.92)" },
 	/** On the white page after the film a white disc is not there (phase686). */
 	actionDiscGreen: { backgroundColor: colors.cta },
-	titleDeck: {
-		height: 36,
-		borderRadius: 18,
-		paddingHorizontal: 14,
-		justifyContent: "center",
-		backgroundColor: colors.cta,
-	},
-	titleDeckText: { fontSize: 14, fontWeight: "600", color: "#FFFFFF" },
-	titleExplore: {
-		width: 36,
-		height: 36,
-		borderRadius: 18,
-		alignItems: "center",
-		justifyContent: "center",
-	},
 	actionLabelInk: { color: colors.ink, textShadowColor: "transparent" },
 	actionLabel: {
 		fontSize: 11.5,
