@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
-const { aroundKind, filmShots, groupAround, typeLabel } = await import('./around');
+const { aroundKind, filmShots, groupAround, pagePhotoRank, typeLabel } = await import('./around');
 
 const c = (poiId: string, name: string, kind: string, miles: number) => ({
   poiId,
@@ -137,6 +137,53 @@ describe('aroundKind — an indoor play park is somewhere to go', () => {
       aroundKind('playground', ['playground'], 'kids', 'Funville Factory Indoor Playground'),
     ).toBe('do');
     expect(aroundKind('park', ['park'], 'outdoor', 'Newtown Park')).toBe('outdoors');
+  });
+});
+
+describe('pagePhotoRank — a tile may be an interior when there is no exterior (phase727)', () => {
+  const photo = (category: string, over: Record<string, unknown> = {}) =>
+    ({
+      poi_id: 'p',
+      storage_path: 'poi/p/x.jpg',
+      enhanced_path: null,
+      enhanced_status: null,
+      enhanced_meta: null,
+      ai_tags: { primary_category: category, description: 'A place.', usable: true },
+      ai_score: 0.8,
+      width_px: 1920,
+      height_px: 1080,
+      source: 'google_places',
+      status: 'pending',
+      ...over,
+    }) as Parameters<typeof pagePhotoRank>[0];
+
+  it('ranks an exterior over an interior, and takes the interior when it is all there is', () => {
+    const front = pagePhotoRank(photo('storefront')) ?? -1;
+    const inside = pagePhotoRank(photo('interior')) ?? -1;
+    expect(front).toBeGreaterThan(inside);
+    expect(inside).toBeGreaterThanOrEqual(0);
+  });
+
+  it('takes an interior the film filter stamped rejected, never one a person rejected', () => {
+    expect(pagePhotoRank(photo('interior', { status: 'rejected' }))).not.toBeNull();
+    expect(pagePhotoRank(photo('interior', { status: 'rejected', reviewed_by: 'u1' }))).toBeNull();
+    expect(pagePhotoRank(photo('storefront', { status: 'rejected' }))).toBeNull();
+  });
+
+  it('still keeps food, pets, logos and the unusable off the page', () => {
+    expect(pagePhotoRank(photo('food'))).toBeNull();
+    expect(
+      pagePhotoRank(
+        photo('interior', {
+          ai_tags: { primary_category: 'interior', description: 'A dog on a sofa.', usable: true },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      pagePhotoRank(
+        photo('interior', { ai_tags: { primary_category: 'interior', usable: false } }),
+      ),
+    ).toBeNull();
   });
 });
 
