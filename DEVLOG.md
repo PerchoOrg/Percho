@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 10:50 UTC — phase718: the page after the film, written into the city playbook
+
+**Objective**: Owner: 「现在把新的规矩再记录下来接下来我们要做下一个城市了」.
+**Actions**: `docs/pipelines/city-film-playbook.md` §4.5 — what he settled on Suwanee over phase713–717, each with his words: no two cities share an order of sections; Highlights are the places inside the limits, the film's among them, no title, distances from downtown said once, everyday stores last in their kind; the map's City | Region switch, anchors as named dots, no heart, no drive rows; the two worded buttons; Tools; how a community's page differs (nothing of its own); and the six steps to give a city the page.
+**Next steps**: the next city — proposed to him, his pick.
+
 ## 2026-12-06 10:25 UTC — phase717.1: production OTA — phase716 + phase717 (the page's buttons, the City | Region map, tabs that scroll on their own)
 
 **Objective**: Owner: 「ota」.

@@ -262,6 +262,77 @@ seedance 比如第一个 总体不要超过三个就好".
 8. **Check the cut** frame by frame against the card's chrome zones before telling
    the owner; check the feed and `/api/mobile/city/<slug>` serve it.
 
+## 4.5 The page after the film (owner 2026-12-06, Suwanee — phase713–717)
+
+A city's film no longer ends on its name card. The phone stops it just before
+the card and draws a page: **Highlights / Map / Tools**. The same page ends a
+community's film. Every rule below is something he said on his phone; the
+design he picked from is `/demos/suwanee-city-ending-v1` and
+`/demos/end-page-buttons-v1`.
+
+**The order of the film**
+- No two cities share an order of sections (「叙事顺序不要同质化」). Before writing
+  a script, list the orders in use and take one nobody has — and take it for a
+  reason in THIS city's opening claim. Suwanee: Overview → Life → Schools →
+  Homes → Commute, because its claim is the downtown it built. As of
+  2026-12-06 Alpharetta, Cumming and Johns Creek still share Overview → Schools
+  → Homes → Commute → Life; each changes when it is next cut.
+- The film needs no closing beat: the page is the ending.
+
+**Highlights**
+- A city's are the places INSIDE its limits (`cities.boundary`), in the order
+  Outdoors, Things to do, Eat & drink, Shopping, Groceries & errands, Schools.
+- They include the places the film shows, first in their kind (「都要包含影片里的
+  内容」) — a city's best-known places are the ones its film uses; left out, the
+  page was nineteen shops. The film's places are kept whatever the cap and
+  wherever they are (its schools sit outside the limits).
+- No title and no count over them (「有必要写出来30 places in suwanee吗？」).
+- Distances are from downtown, said ONCE at the top, never on every tile.
+- Everyday stores stay — a buyer asks whether there is a Home Depot — listed
+  after the rest of their kind.
+- Every place carries one sentence (`pois.note`), written once and kept on the
+  place.
+
+**Map**
+- A switch at the map's top right: **City | Region**, City first.
+  City: the limits and the places, framed to the limits. Region: the limits and
+  the places the page times a drive to (`gettingAround`: downtown, the airport,
+  Buckhead, Perimeter, MARTA), each a dot with its NAME — no drive times, no
+  rows of them under the map (「写字太乱了」, 「图就够了」).
+- No heart: the limits are the city (「边界就够了」).
+- One frame holding downtown Atlanta AND the city's places does not work: the
+  city is a few points wide and its pins pile up. That is why there is a switch.
+- A `gettingAround` row is drawn only if its name has a point in
+  `lib/cities/region.ts` `ANCHOR_POINTS` — add the point when a new city names
+  a new place.
+
+**The two buttons** over the tabs, stacked rounded rectangles: "More about
+<City> ›" (filled), then "Communities in <City> ›".
+
+**Tools** lead Schools with GreatSchools and Community with Nextdoor.
+
+**A community's page** follows the same rules where they apply — the film's
+places in the rows, no title, the two buttons ("More about <name>" / "Homes for
+sale in <name>"), each tab scrolled on its own — with one difference: nothing
+of the community's own (its clubhouse, its pool) is in the rows or on the map
+(「不要在小区内部的」). The page is what is AROUND it.
+
+**Steps for a city** (after its film's script is settled):
+1. Limits: `curl` the city from Nominatim (the command is in the header of
+   `scripts/admin/city-around.ts`), then `pnpm city:around <slug> --limits <file>`.
+   It stores the limits, links the library's pictured places inside them and
+   writes the missing sentences. No Google call; one model call per sixty places.
+2. Check `gettingAround`'s names against `ANCHOR_POINTS`.
+3. `pnpm tour <slug> --city --steps plan,generate,assemble` — the worker cuts the
+   whole film and the body (no end card). Lines that did not change are not
+   voiced again.
+4. Read the answer before switching it on: `fetchCityAround` against production
+   — the rows, a sentence on every place, the photos open.
+5. Add the slug to `AROUND_CITIES` (`lib/communities/around.ts`). This is what
+   hands the card the body cut, so it goes in only when the app on phones can
+   draw the page.
+6. Put the 30 photos on one sheet and look at them before telling him.
+
 ## 5. Costs and limits
 
 - Suwanee's film used **no new paid AI motion** (Seedance): only the free engines
