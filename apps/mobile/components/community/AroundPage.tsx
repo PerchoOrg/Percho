@@ -26,6 +26,10 @@ import { LinearGradient } from "expo-linear-gradient";
  * what the page is (「有必要写出来30 places in suwanee吗？」); a city's map is ONE
  * map, its limits with every place and every anchor in view, the anchors
  * plain circles (「写字太乱了」), and no heart — 「边界就够了」.
+ * phase717, his picks "A" and "M2" off `/demos/end-page-buttons-v1`: the two
+ * ways on are worded rounded rectangles, "More about <name>" first; a city's
+ * map has a City | Region switch at its top right — the city and its places,
+ * or the metro with the anchors as named dots and no drives.
  *
  * Every control arms a target in `tapSlot` and the FEED acts on it
  * (`state/around.ts`), as every control on a deck card does. A touch bubbles
@@ -33,29 +37,33 @@ import { LinearGradient } from "expo-linear-gradient";
  * control armed first — the first version let the page's arm overwrite the
  * control's, and Map and Watch again did nothing.
  */
-import { type ReactNode, type Ref, useRef, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { type Ref, useRef, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker, Polygon, Polyline } from "react-native-maps";
 import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
+	type AroundLevel,
 	type AroundPlace,
 	alsoHereLine,
-	anchorLine,
 	aroundRegion,
 	distanceFrom,
+	labelSides,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	ratingLine,
+	regionFrame,
 } from "../../lib/community/around";
 import { linkGroups } from "../../lib/community/explore";
 import {
+	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
 	AROUND_OPEN_TAP_TARGET,
 	AROUND_PAGE_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
+	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
 	AROUND_RESOURCES_TAP_TARGET,
 	aroundLinkTarget,
@@ -81,16 +89,19 @@ export function AroundPage({
 	around,
 	poster,
 	mode,
+	level = "city",
 	arm,
 	top = 12,
 	againLeft = 12,
-	titleAction,
-	underTitle,
+	more,
+	deck,
 }: {
 	around: Around;
 	/** The film's poster, at the head of the page, fading into its white. */
 	poster?: string;
 	mode: AroundMode;
+	/** Which view a city's map shows; a community's has one. */
+	level?: AroundLevel;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
 	/**
@@ -101,19 +112,14 @@ export function AroundPage({
 	/** Watch again's left edge — past the hero's back button on a page. */
 	againLeft?: number;
 	/**
-	 * A control at the right end of the line over the tabs — the card's
-	 * Explore button, which sat at the lower right over the photos (phase690;
-	 * owner: 「move explore button from bottom right to top right」). It arms
-	 * `target` like the page's own. The line held the page's title until
-	 * phase715.
+	 * The card's two ways on, over the tabs, as worded buttons (phase717;
+	 * owner: 「两个按钮换个形状比如稍微圆角的长方形 名字和顺序是 More about Suwanee /
+	 * Communities in Suwanee」). `more` is the card's Explore — a round button
+	 * until then (phase690) — and `deck` its homes or communities (phase692).
+	 * Each arms `target` like the page's own controls.
 	 */
-	titleAction?: { target: string; children: ReactNode };
-	/**
-	 * A control at the left of that line — the card's way to the community's
-	 * homes, in words (phase692; owner: 「yes homes too, and say it clearly
-	 * "home for sale in xxx"」).
-	 */
-	underTitle?: { target: string; children: ReactNode };
+	more?: { target: string; label: string };
+	deck?: { target: string; label: string };
 }) {
 	const places = numberedPlaces(around);
 	const resources = linkGroups(around.links);
@@ -124,6 +130,10 @@ export function AroundPage({
 	const press = (target: string) => () => {
 		control.current = true;
 		arm(target)();
+	};
+	// A control inside another's frame: the inner one's touch is not the outer's.
+	const pressUnlessTaken = (target: string) => () => {
+		if (!control.current) press(target)();
 	};
 	const onPage = () => {
 		if (control.current) control.current = false;
@@ -172,20 +182,31 @@ export function AroundPage({
 			</View>
 
 			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
-				{(underTitle || titleAction) && (
-					<View style={styles.titleRow}>
-						{underTitle ? (
-							<View onTouchStart={press(underTitle.target)} hitSlop={6}>
-								{underTitle.children}
-							</View>
-						) : (
-							<View />
-						)}
-						{titleAction && (
-							<View onTouchStart={press(titleAction.target)} hitSlop={8}>
-								{titleAction.children}
-							</View>
-						)}
+				{more && (
+					<View
+						style={[styles.way, styles.wayFirst]}
+						onTouchStart={press(more.target)}
+						accessibilityRole="button"
+						accessibilityLabel={more.label}
+					>
+						<Text
+							style={[styles.wayText, styles.wayFirstText]}
+							numberOfLines={1}
+						>
+							{more.label} ›
+						</Text>
+					</View>
+				)}
+				{deck && (
+					<View
+						style={styles.way}
+						onTouchStart={press(deck.target)}
+						accessibilityRole="button"
+						accessibilityLabel={deck.label}
+					>
+						<Text style={styles.wayText} numberOfLines={1}>
+							{deck.label} ›
+						</Text>
 					</View>
 				)}
 				<View style={styles.seg}>
@@ -270,11 +291,25 @@ export function AroundPage({
 					<>
 						<View
 							style={styles.mapFrame}
-							onTouchStart={press(AROUND_OPEN_TAP_TARGET)}
+							onTouchStart={pressUnlessTaken(AROUND_OPEN_TAP_TARGET)}
 						>
 							<View style={StyleSheet.absoluteFill} pointerEvents="none">
-								<AroundMap around={around} still />
+								<AroundMap around={around} still level={level} />
 							</View>
+							{regionFrame(around) && (
+								<View style={styles.levelsAt}>
+									<LevelSwitch
+										level={level}
+										onTouch={(l) =>
+											press(
+												l === "region"
+													? AROUND_REGION_TAP_TARGET
+													: AROUND_CITY_TAP_TARGET,
+											)
+										}
+									/>
+								</View>
+							)}
 							<View style={styles.mapHint} pointerEvents="none">
 								<Text style={styles.mapHintText}>Tap to open the map</Text>
 							</View>
@@ -313,14 +348,49 @@ const CONTROL_H = 36;
 const PICTURE_UNDER = 110;
 
 /**
+ * A city map's two views, `City | Region`, at the map's top right (phase717).
+ * On the card a cell arms its target on touch start, as every control here
+ * does (`onTouch`); on `/around/<slug>` it is pressed (`onPick`).
+ */
+export function LevelSwitch({
+	level,
+	onTouch,
+	onPick,
+}: {
+	level: AroundLevel;
+	onTouch?: (level: AroundLevel) => () => void;
+	onPick?: (level: AroundLevel) => void;
+}) {
+	return (
+		<View style={styles.levels}>
+			{(["city", "region"] as const).map((l) => (
+				<Pressable
+					key={l}
+					style={[styles.level, level === l && styles.levelOn]}
+					onTouchStart={onTouch?.(l)}
+					onPress={onPick ? () => onPick(l) : undefined}
+					accessibilityRole="button"
+					accessibilityState={{ selected: level === l }}
+				>
+					<Text style={[styles.levelText, level === l && styles.levelTextOn]}>
+						{l === "city" ? "City" : "Region"}
+					</Text>
+				</Pressable>
+			))}
+		</View>
+	);
+}
+
+/**
  * The map both this page and `/around/<slug>` draw: Apple's muted map with its
  * own places left on (they appear as you zoom in — owner 2026-12-04), our
  * places numbered over them in the one green, the community a black diamond.
  *
- * A city's (phase714, one map since phase715): its limits, the places in it
+ * A city's (phase714) has two views behind `LevelSwitch` (phase717). City:
+ * its limits and the places in it, framed to the limits. Region: the limits
  * and the anchors it is measured against — Downtown Atlanta, the airport —
- * all in view, the anchors plain dark circles whose names are in the list
- * under the map and in a callout on a tap. No heart: the limits are the city.
+ * each a dark dot with its name, and no places. No heart on either: the
+ * limits are the city (phase715).
  */
 export function AroundMap({
 	around,
@@ -329,6 +399,7 @@ export function AroundMap({
 	onSelect,
 	mapRef,
 	focus,
+	level = "city",
 }: {
 	around: Around;
 	still?: boolean;
@@ -337,6 +408,8 @@ export function AroundMap({
 	mapRef?: Ref<MapView>;
 	/** Open on this place, a few streets either side, instead of on them all. */
 	focus?: { lat: number; lng: number } | null;
+	/** Which view a city's map shows; a place opened on is in the city. */
+	level?: AroundLevel;
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
@@ -344,9 +417,10 @@ export function AroundMap({
 	const home =
 		lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
 	const city = around.scope === "city" ? around.region : undefined;
+	const wide = level === "region" && !focus ? regionFrame(around) : null;
 	// Opened on a place: the community and the place together (phase698).
 	const region = !focus
-		? all
+		? (wide ?? all)
 		: home
 			? pairRegion(home, focus)
 			: {
@@ -355,13 +429,17 @@ export function AroundMap({
 					latitudeDelta: FOCUS_DELTA,
 					longitudeDelta: FOCUS_DELTA,
 				};
-	const picked = selected
-		? mapPlaces(around).find((p) => p.id === selected)
-		: undefined;
+	const picked =
+		selected && !wide
+			? mapPlaces(around).find((p) => p.id === selected)
+			: undefined;
+	const anchors = wide ? (city?.anchors ?? []) : [];
+	const sides = wide ? labelSides(anchors, wide) : [];
 	return (
 		<MapView
-			// A new focus is a new starting view: `initialRegion` is read once.
-			key={focus ? `${focus.lat},${focus.lng}` : "all"}
+			// A new focus or view is a new starting view: `initialRegion` is
+			// read once.
+			key={`${wide ? "region" : "places"}|${focus ? `${focus.lat},${focus.lng}` : "all"}`}
 			ref={mapRef}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
@@ -397,18 +475,8 @@ export function AroundMap({
 					lineDashPattern={[6, 5]}
 				/>
 			)}
-			{(city?.anchors ?? []).map((a) => (
-				<Marker
-					key={a.name}
-					coordinate={{ latitude: a.lat, longitude: a.lng }}
-					anchor={{ x: 0.5, y: 0.5 }}
-					zIndex={2}
-					tracksViewChanges={false}
-					title={a.name}
-					{...(anchorLine(a) ? { description: anchorLine(a) } : {})}
-				>
-					<View style={styles.anchorDot} />
-				</Marker>
+			{anchors.map((a, i) => (
+				<AnchorDot key={a.name} anchor={a} side={sides[i] ?? "right"} />
 			))}
 			{!city && lat !== undefined && lng !== undefined && (
 				<Marker
@@ -420,7 +488,7 @@ export function AroundMap({
 					<HomeHeart />
 				</Marker>
 			)}
-			{mapPlaces(around).map((p) => (
+			{(wide ? [] : mapPlaces(around)).map((p) => (
 				<PhotoPin
 					key={p.id}
 					place={p}
@@ -432,6 +500,51 @@ export function AroundMap({
 	);
 }
 
+/**
+ * An anchor at a city map's Region view: a dark dot and its name (his pick
+ * "M2" — the name, no drive).
+ *
+ * The marker is a row of fixed width — dot, gap, the name's slot — so the
+ * share of it that puts the DOT on the coordinate is known (`search.tsx`'s
+ * `SchoolMarker` has the long version). Nothing in it changes after mount,
+ * so it is never tracked.
+ */
+function AnchorDot({
+	anchor,
+	side,
+}: {
+	anchor: { name: string; lat: number; lng: number };
+	side: "left" | "right";
+}) {
+	const left = side === "left";
+	return (
+		<Marker
+			coordinate={{ latitude: anchor.lat, longitude: anchor.lng }}
+			anchor={{ x: left ? 1 - ANCHOR_DOT_AT : ANCHOR_DOT_AT, y: 0.5 }}
+			zIndex={2}
+			tracksViewChanges={false}
+		>
+			<View style={[styles.anchorRow, left && styles.anchorRowLeft]}>
+				<View style={styles.anchorDotBox}>
+					<View style={styles.anchorDot} />
+				</View>
+				<View style={[styles.anchorSlot, left && styles.anchorSlotLeft]}>
+					<Text style={styles.anchorName} numberOfLines={1}>
+						{anchor.name}
+					</Text>
+				</View>
+			</View>
+		</Marker>
+	);
+}
+
+/** An anchor's row: the dot's box, a gap, the slot its name sits in. */
+const ANCHOR_DOT_BOX = 12;
+const ANCHOR_GAP = 3;
+const ANCHOR_SLOT_W = 120;
+const ANCHOR_ROW_W = ANCHOR_DOT_BOX + ANCHOR_GAP + ANCHOR_SLOT_W;
+/** How far along the row the dot's centre is, the dot first. */
+const ANCHOR_DOT_AT = ANCHOR_DOT_BOX / 2 / ANCHOR_ROW_W;
 /** The light green inside a city's limits. */
 const LIMITS_FILL = "rgba(14,69,52,0.12)";
 
@@ -615,12 +728,24 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	head: { paddingHorizontal: 20 },
-	titleRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 12,
+	way: {
+		height: 40,
+		borderRadius: 10,
+		paddingHorizontal: 14,
+		justifyContent: "center",
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		backgroundColor: colors.bg,
+		marginTop: 8,
 	},
+	wayFirst: { backgroundColor: colors.accent, marginTop: 0 },
+	wayText: {
+		fontFamily: fonts.ui,
+		fontSize: 15,
+		fontWeight: "600",
+		color: colors.accent,
+	},
+	wayFirstText: { color: colors.onCard },
 	seg: {
 		flexDirection: "row",
 		backgroundColor: colors.surface2,
@@ -716,13 +841,59 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.ink,
 	},
+	levelsAt: { position: "absolute", top: 8, right: 8 },
+	levels: {
+		flexDirection: "row",
+		borderRadius: 9,
+		overflow: "hidden",
+		backgroundColor: colors.bg,
+		shadowColor: "#000",
+		shadowOpacity: 0.2,
+		shadowRadius: 3,
+		shadowOffset: { width: 0, height: 1 },
+	},
+	level: { paddingHorizontal: 12, paddingVertical: 7 },
+	levelOn: { backgroundColor: colors.accent },
+	levelText: {
+		fontFamily: fonts.ui,
+		fontSize: 13,
+		fontWeight: "600",
+		color: colors.ink2,
+	},
+	levelTextOn: { color: colors.onCard },
+	anchorRow: {
+		width: ANCHOR_ROW_W,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: ANCHOR_GAP,
+	},
+	anchorRowLeft: { flexDirection: "row-reverse" },
+	anchorDotBox: {
+		width: ANCHOR_DOT_BOX,
+		height: ANCHOR_DOT_BOX,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	anchorSlot: { width: ANCHOR_SLOT_W, alignItems: "flex-start" },
+	anchorSlotLeft: { alignItems: "flex-end" },
 	anchorDot: {
-		width: 12,
-		height: 12,
-		borderRadius: 6,
-		borderWidth: 2,
+		width: 10,
+		height: 10,
+		borderRadius: 5,
+		borderWidth: 1.5,
 		borderColor: colors.bg,
 		backgroundColor: colors.ink,
+	},
+	anchorName: {
+		fontFamily: fonts.ui,
+		fontSize: 11,
+		fontWeight: "700",
+		color: colors.ink,
+		borderRadius: 6,
+		overflow: "hidden",
+		paddingHorizontal: 5,
+		paddingVertical: 2,
+		backgroundColor: colors.glass,
 	},
 	photoPin: {
 		width: 24,

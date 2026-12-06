@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 10:05 UTC — phase717: the page's two worded buttons; a city's map switches City | Region
+
+**Objective**: Owner on `/demos/end-page-buttons-v1`: 「a m2」.
+**Actions (mobile)**:
+- `AroundPage` takes `more` and `deck` (a target and a label each) and draws them itself, stacked rounded rectangles over the tabs — "More about Suwanee ›" filled green, then "Communities in Suwanee ›" outlined; a community's read "More about Avensong ›" / "Homes for sale in Avensong ›". The round Explore button and the pill it sat beside are gone from the page (`titleAction` / `underTitle`, and their styles in `CommunityFace`).
+- A city's map has a `City | Region` switch at its top right (`LevelSwitch`), City first. City: the limits and the places, framed to the limits (`aroundRegion` no longer takes the anchors in). Region: the limits and the anchors as dark dots with their names — no drives, no places (`regionFrame`, `labelSides`, `AnchorDot`). On the card the switch arms `around-level-city` / `around-level-region` and the feed keeps the view per card (`state/around.ts` `level`); the map's own frame does not also take that touch (`pressUnlessTaken`). `/around/[slug]?level=` opens on the same view and carries the switch; `TourHero` keeps its own.
+- `anchorLine` / `driveLabel` removed with the rows and callouts that used them.
+**Verified**: mobile tsc 0, vitest 1233, biome clean on what changed. **Not seen on a device.** No OTA — on his word; it will carry phase716 too.
+
 ## 2026-12-06 09:20 UTC — phase716: the page's tabs scroll on their own; "from downtown" once; designs for its two buttons and a City | Region map
 
 **Objective**: Owner on phase715 on his phone: 「highlights滑动到一个位置 切换到maps和tools 不应该和滑动到那个位置 他们是独立的」; for a city 「两个按钮换个形状比如稍微圆角的长方形 名字和顺序是 More about Suwanee / Communities in Suwanee 你给几个设计看看 community也改 / from downtown重复太多了 / map右上角能切换city和region ？ 去掉下面那几行关于…距离和时间 图就够了」.
