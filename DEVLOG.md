@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 08:30 UTC — phase715.1: production OTA — phase715 (no title on the page after a film; a city's one map)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — last were phase714's (`90e8f95f…` / `3e1d4c68…`); main `32d2179e`'s `apps/mobile` differs from them by phase715 only. Main whole, usual recipe from ws7 (each runtime's `app.json` from its last tag, `modules/` out); tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `7089bc29-07b4-49e3-a865-4ecb3a22bf33`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `709f3341-bffc-4b0c-8a17-b4bf506dec52`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `32d2179e`. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+**Open**: on the card's preview a city's thirty pins sit on top of each other once downtown Atlanta is in the frame — told to him with two ways out; his call after he sees it.
+
 ## 2026-12-06 08:05 UTC — phase715: the page after a film, his first look — no title, no own places, a city's map is one map
 
 **Objective**: Owner on phase714 on his phone: 「社区highlights 和地图 不要在小区内部的 / 最后需要33 places nearby这个title吗？直接展示会更好嘛？」 and, for the city, 「距离是from dt写清楚 / 地图上不需要爱心边界就够了 / map region也用圆圈 写字太乱了 / 可以合并region和in city 在展示地图的preview需要包括所有的点 / 有必要写出来30 places in suwanee吗？」.

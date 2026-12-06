@@ -18,6 +18,9 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-06
+- The page after a video no longer opens on a count of places ("33 places nearby") — it goes straight to the places
+- The page after a neighbourhood's video, and its map, show what is around the neighbourhood — not the neighbourhood's own clubhouse or pool, which the video already showed
+- Suwanee's map on that page is now one map: the city's outline, the places in it, and downtown Atlanta, the airport, Buckhead, Perimeter and MARTA as dots, with the drive to each listed underneath. Distances in a city read "from downtown"
 - Suwanee's city video now ends on a page of the places in Suwanee — its parks and downtown first, then where to eat, shop and run errands, each with a photo and a line about it. Its map has two views: where Suwanee sits, with the drive to downtown Atlanta, the airport, Buckhead, Perimeter and MARTA; and the places inside the city
 - The page after a neighbourhood's video now also lists the places the video itself showed, first in each group, and starts with the neighbourhood's own places
 - A city's page can open its video to the whole screen, as a neighbourhood's page does
