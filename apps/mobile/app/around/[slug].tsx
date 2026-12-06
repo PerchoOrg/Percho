@@ -25,7 +25,6 @@ import {
 import { useCommunityAround } from "../../hooks/use-community-around";
 import {
 	type AroundLevel,
-	distanceFrom,
 	mapPlaces,
 	regionFrame,
 } from "../../lib/community/around";
@@ -92,7 +91,10 @@ export default function AroundScreen() {
 			)}
 			{picked && around && (
 				<View style={[styles.card, { bottom: insets.bottom + 16 }]}>
-					<PlaceCard place={picked} from={distanceFrom(around)} />
+					<PlaceCard
+						place={picked}
+						from={around.scope === "city" ? null : around.community.name}
+					/>
 				</View>
 			)}
 		</View>

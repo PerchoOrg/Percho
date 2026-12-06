@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
 	alsoHereLine,
 	aroundRegion,
-	distanceFrom,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
@@ -193,13 +192,6 @@ describe("a city's page (phase714)", () => {
 			parseAround({ ...SUWANEE, region: { limits: [{ lat: 1, lng: 1 }] } })
 				?.region,
 		).toBeUndefined();
-	});
-
-	it("says what a place's distance is from", () => {
-		expect(
-			distanceFrom({ community: { name: "Suwanee" }, scope: "city" }),
-		).toBe("downtown Suwanee");
-		expect(distanceFrom({ community: { name: "Avensong" } })).toBe("Avensong");
 	});
 
 	it("frames the city view round its limits and places, the region round every anchor", () => {

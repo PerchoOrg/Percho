@@ -99,17 +99,21 @@ async function main() {
   }
 
   // Everything the library holds as far out as the limits reach; the limits
-  // do the trimming. A read stops at a thousand rows, so no wider than that.
+  // do the trimming.
   const reach =
     Math.max(...(limitsRing(boundary, 2000) ?? []).map((p) => haversineMeters(centre, p))) + 300;
-  const { data: near, error: nErr } = await sb.rpc('pois_near', {
-    p_lat: centre.lat,
-    p_lng: centre.lng,
-    p_radius_m: reach,
-  });
-  if (nErr) throw new Error(`library read failed: ${nErr.message}`);
-  if ((near ?? []).length >= 1000) {
-    console.warn('  the library read hit its thousand-row cap — some places were not seen');
+  // A read stops at a thousand rows (Johns Creek's reach holds more), so the
+  // library is read a page at a time, in a fixed order.
+  type Near = { id: string; raw_place: PlaceResult | null; note: string | null };
+  const near: Near[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error: nErr } = await sb
+      .rpc('pois_near', { p_lat: centre.lat, p_lng: centre.lng, p_radius_m: reach })
+      .order('id')
+      .range(from, from + 999);
+    if (nErr) throw new Error(`library read failed: ${nErr.message}`);
+    near.push(...((page ?? []) as Near[]));
+    if ((page ?? []).length < 1000) break;
   }
   const { data: links } = await sb
     .from('city_pois')
@@ -130,8 +134,8 @@ async function main() {
     ),
   );
 
-  type Row = { id: string; raw_place: PlaceResult | null; note: string | null };
-  const inside = ((near ?? []) as Row[]).filter(
+  type Row = Near;
+  const inside = near.filter(
     (r) =>
       r.raw_place?.location &&
       insideLimits(boundary, {
@@ -190,7 +194,7 @@ async function main() {
 
   // One sentence for every place the page may list that has none: the linked
   // ones inside the limits, and the film's own wherever they are.
-  const byId = new Map(((near ?? []) as Row[]).map((r) => [r.id, r]));
+  const byId = new Map(near.map((r) => [r.id, r]));
   const farFilm = [...inFilm].filter((id) => !byId.has(id));
   if (farFilm.length > 0) {
     const { data: rows } = await sb.from('pois').select('id, raw_place, note').in('id', farFilm);

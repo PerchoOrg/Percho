@@ -429,7 +429,7 @@
     "signature": "Golf",
     "lines": [
       {
-        "say": "U.S. News ranks Johns Creek first in Georgia and fifth in America to live in. Until this year, it had no downtown.",
+        "say": "U.S. News ranks Johns Creek, a city only since 2006, first in Georgia and fifth in America. Until this year, it had no downtown.",
         "chapter": "overview",
         "shots": [
           {
@@ -486,172 +486,7 @@
         ]
       },
       {
-        "say": "Johns Creek's public schools rank among Georgia's best at every level; River Trail Middle is fourth in the state.",
-        "chapter": "schools",
-        "shots": [
-          {
-            "photo": "fb968da0",
-            "label": "Shakerag Elementary",
-            "callout": {
-              "type": "stat",
-              "big": "#40",
-              "label": "in Georgia · elementary school",
-              "source": "U.S. News, 2027"
-            }
-          },
-          {
-            "photo": "d6882c5f",
-            "label": "River Trail Middle",
-            "callout": {
-              "type": "stat",
-              "big": "#4",
-              "label": "in Georgia · middle school",
-              "source": "U.S. News, 2027"
-            }
-          }
-        ]
-      },
-      {
-        "say": "Northview High ranks eighth in Georgia and Chattahoochee High fifteenth; ninety-seven percent of their seniors graduate, against ninety-two across the district.",
-        "chapter": "schools",
-        "shots": [
-          {
-            "photo": "9b471790",
-            "label": "Northview High",
-            "callout": {
-              "type": "stat",
-              "big": "#8",
-              "label": "in Georgia · high school",
-              "source": "U.S. News, 2026–27"
-            }
-          },
-          {
-            "photo": "f99a56d8",
-            "label": "Chattahoochee High",
-            "callout": {
-              "type": "stat",
-              "big": "#15",
-              "label": "in Georgia · high school · 97% graduate",
-              "source": "U.S. News, 2026–27 · Fulton County Schools"
-            }
-          },
-          {
-            "photo": "0030b237",
-            "label": "Johns Creek High",
-            "callout": {
-              "type": "stat",
-              "big": "#23",
-              "label": "in Georgia · high school",
-              "source": "U.S. News, 2026–27"
-            }
-          }
-        ]
-      },
-      {
-        "say": "The median Johns Creek home is worth six hundred twenty-nine thousand dollars, twice Georgia's median, and four in five are owner-occupied.",
-        "chapter": "homes",
-        "shots": [
-          {
-            "photo": "dbef4fbe",
-            "label": "St Ives",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "$629,400",
-              "label": "median home value · 2.1× Georgia",
-              "source": "U.S. Census Bureau, ACS 2020–24"
-            }
-          },
-          {
-            "photo": "e25e4348",
-            "label": "Country Club of the South",
-            "weight": 6,
-            "callout": {
-              "type": "stat",
-              "big": "+8%",
-              "label": "on the previous Census estimate",
-              "source": "ACS 2019–23 → 2020–24 · Data USA"
-            }
-          }
-        ]
-      },
-      {
-        "say": "Household income in Johns Creek is twice the state's, at a hundred sixty thousand dollars; one home in five is rented, near twenty-two fifty a month.",
-        "chapter": "homes",
-        "shots": [
-          {
-            "photo": "73d2387d",
-            "label": "Seven Oaks",
-            "weight": 6,
-            "callout": {
-              "type": "stat",
-              "big": "$160,093",
-              "label": "median household income · 2.1× Georgia",
-              "source": "U.S. Census Bureau, ACS 2020–24"
-            }
-          },
-          {
-            "photo": "05e61e88",
-            "label": "Johns Creek Walk",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "$2,257",
-              "label": "median rent a month · 20% of homes are rented",
-              "source": "U.S. Census Bureau, ACS 2020–24"
-            }
-          }
-        ]
-      },
-      {
-        "say": "From Johns Creek, downtown Atlanta is thirty miles south: about fifty minutes, seventy-five at rush hour.",
-        "chapter": "commute",
-        "shots": [
-          {
-            "photo": "79fb15f6",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "~50 min",
-              "label": "to downtown Atlanta · 75 at rush hour",
-              "source": "30 mi · Google Maps, typical traffic"
-            }
-          },
-          {
-            "photo": "b11407a1",
-            "weight": 5
-          }
-        ]
-      },
-      {
-        "say": "Johns Creek has no interstate and no rail: its drives run on four-lane roads, and the average trip to work is thirty minutes.",
-        "chapter": "commute",
-        "shots": [
-          {
-            "photo": "f39e9cae",
-            "weight": 6,
-            "label": "Holcomb Bridge Road",
-            "callout": {
-              "type": "stat",
-              "big": "0",
-              "label": "interstate exits or rail stations in the city"
-            }
-          },
-          {
-            "photo": "45ed7d72",
-            "weight": 6,
-            "label": "Findley Road",
-            "callout": {
-              "type": "stat",
-              "big": "30 min",
-              "label": "average trip to work · Georgia 28",
-              "source": "ACS 2020–24 · Data USA"
-            }
-          }
-        ]
-      },
-      {
-        "say": "The Chattahoochee runs along Johns Creek's edge; beside it, Cauley Creek Park opened in 2023 with two hundred acres and a rebuilt 1912 bridge.",
+        "say": "Johns Creek keeps more than four hundred acres of parks. The largest, Cauley Creek, opened in 2023 on the Chattahoochee with a rebuilt 1912 bridge.",
         "chapter": "outdoor",
         "shots": [
           {
@@ -720,6 +555,16 @@
         ]
       },
       {
+        "say": "Next to it, Medley opened in October: shops, restaurants and homes on forty-three acres.",
+        "shots": [
+          {
+            "photo": "7f482d09",
+            "label": "Medley"
+          }
+        ],
+        "chapter": "downtown"
+      },
+      {
         "say": "Every summer brings concerts and fireworks to Johns Creek's Newtown Park.",
         "chapter": "events",
         "shots": [
@@ -730,6 +575,171 @@
           {
             "photo": "14cd9394",
             "label": "Newtown Park"
+          }
+        ]
+      },
+      {
+        "say": "The median Johns Creek home is worth six hundred twenty-nine thousand dollars, twice Georgia's median, and four in five are owner-occupied.",
+        "chapter": "homes",
+        "shots": [
+          {
+            "photo": "dbef4fbe",
+            "label": "St Ives",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "$629,400",
+              "label": "median home value · 2.1× Georgia",
+              "source": "U.S. Census Bureau, ACS 2020–24"
+            }
+          },
+          {
+            "photo": "e25e4348",
+            "label": "Country Club of the South",
+            "weight": 6,
+            "callout": {
+              "type": "stat",
+              "big": "+8%",
+              "label": "on the previous Census estimate",
+              "source": "ACS 2019–23 → 2020–24 · Data USA"
+            }
+          }
+        ]
+      },
+      {
+        "say": "Household income in Johns Creek is twice the state's, at a hundred sixty thousand dollars; one home in five is rented, near twenty-two fifty a month.",
+        "chapter": "homes",
+        "shots": [
+          {
+            "photo": "73d2387d",
+            "label": "Seven Oaks",
+            "weight": 6,
+            "callout": {
+              "type": "stat",
+              "big": "$160,093",
+              "label": "median household income · 2.1× Georgia",
+              "source": "U.S. Census Bureau, ACS 2020–24"
+            }
+          },
+          {
+            "photo": "05e61e88",
+            "label": "Johns Creek Walk",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "$2,257",
+              "label": "median rent a month · 20% of homes are rented",
+              "source": "U.S. Census Bureau, ACS 2020–24"
+            }
+          }
+        ]
+      },
+      {
+        "say": "Johns Creek's public schools rank among Georgia's best at every level; River Trail Middle is fourth in the state.",
+        "chapter": "schools",
+        "shots": [
+          {
+            "photo": "fb968da0",
+            "label": "Shakerag Elementary",
+            "callout": {
+              "type": "stat",
+              "big": "#40",
+              "label": "in Georgia · elementary school",
+              "source": "U.S. News, 2027"
+            }
+          },
+          {
+            "photo": "d6882c5f",
+            "label": "River Trail Middle",
+            "callout": {
+              "type": "stat",
+              "big": "#4",
+              "label": "in Georgia · middle school",
+              "source": "U.S. News, 2027"
+            }
+          }
+        ]
+      },
+      {
+        "say": "Northview High ranks eighth in Georgia and Chattahoochee High fifteenth; ninety-seven percent of their seniors graduate, against ninety-two across the district.",
+        "chapter": "schools",
+        "shots": [
+          {
+            "photo": "9b471790",
+            "label": "Northview High",
+            "callout": {
+              "type": "stat",
+              "big": "#8",
+              "label": "in Georgia · high school",
+              "source": "U.S. News, 2026–27"
+            }
+          },
+          {
+            "photo": "f99a56d8",
+            "label": "Chattahoochee High",
+            "callout": {
+              "type": "stat",
+              "big": "#15",
+              "label": "in Georgia · high school · 97% graduate",
+              "source": "U.S. News, 2026–27 · Fulton County Schools"
+            }
+          },
+          {
+            "photo": "0030b237",
+            "label": "Johns Creek High",
+            "callout": {
+              "type": "stat",
+              "big": "#23",
+              "label": "in Georgia · high school",
+              "source": "U.S. News, 2026–27"
+            }
+          }
+        ]
+      },
+      {
+        "say": "From Johns Creek, downtown Atlanta is thirty miles south: about fifty minutes, seventy-five at rush hour.",
+        "chapter": "commute",
+        "shots": [
+          {
+            "photo": "79fb15f6",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "~50 min",
+              "label": "to downtown Atlanta · 75 at rush hour",
+              "source": "30 mi · Google Maps, typical traffic"
+            }
+          },
+          {
+            "photo": "b11407a1",
+            "weight": 5
+          }
+        ]
+      },
+      {
+        "say": "Johns Creek has no interstate and no rail: its drives run on four-lane roads, and the average trip to work is thirty minutes.",
+        "chapter": "commute",
+        "shots": [
+          {
+            "photo": "f39e9cae",
+            "weight": 6,
+            "label": "Holcomb Bridge Road",
+            "callout": {
+              "type": "stat",
+              "big": "0",
+              "label": "interstate exits or rail stations in the city"
+            }
+          },
+          {
+            "photo": "45ed7d72",
+            "weight": 6,
+            "label": "Findley Road",
+            "callout": {
+              "type": "stat",
+              "big": "30 min",
+              "label": "average trip to work · Georgia 28",
+              "source": "ACS 2020–24 · Data USA"
+            }
           }
         ]
       }
