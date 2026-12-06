@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insideLimits, limitsRing, neighbourCities, regionAnchors } from './region';
+import { insideLimits, limitsRing, regionAnchors } from './region';
 
 const SQUARE = {
   type: 'Polygon',
@@ -87,20 +87,5 @@ describe('limitsRing', () => {
     expect(ring.length).toBeLessThanOrEqual(101);
     expect(ring.at(-1)).toEqual({ lat: 34 + 999 / 1e4, lng: -84 + 999 / 1e4 });
     expect(limitsRing(null)).toBeUndefined();
-  });
-});
-
-describe('neighbourCities', () => {
-  it('lists the cities within twenty miles, nearest first, never the city itself', () => {
-    const home = { lat: 34.0568, lng: -84.0647 };
-    expect(
-      neighbourCities(home, [
-        { name: 'Suwanee', lat: 34.0568, lng: -84.0647 },
-        { name: 'Cumming', lat: 34.2073, lng: -84.1402 },
-        { name: 'Sugar Hill', lat: 34.1065, lng: -84.0335 },
-        { name: 'Savannah', lat: 32.08, lng: -81.09 },
-        { name: 'Nowhere', lat: null, lng: null },
-      ]).map((c) => c.name),
-    ).toEqual(['Sugar Hill', 'Cumming']);
   });
 });

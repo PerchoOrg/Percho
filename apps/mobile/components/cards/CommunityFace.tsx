@@ -816,7 +816,6 @@ export function CommunityFace({
 			: undefined;
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
-	const aroundLevel = useAroundStore((s) => s.level[card.id] ?? "region");
 	const showAround = ended && !!around;
 	const replay = useAroundStore((s) => s.replay[card.id] ?? 0);
 	// A card that leaves the top starts over when it comes back (the play-gate
@@ -931,7 +930,6 @@ export function CommunityFace({
 					around={around}
 					poster={card.heroUrl}
 					mode={aroundMode}
-					level={aroundLevel}
 					arm={arm}
 					top={CORNER_INSET}
 					{...(deck

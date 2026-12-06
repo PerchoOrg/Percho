@@ -1,7 +1,7 @@
 /**
- * Where a city sits (phase714): its limits, the places its page already times
- * a drive to, and the cities next to it — the Region level of the map on the
- * page after a city's film.
+ * Where a city sits (phase714): its limits and the places its page already
+ * times a drive to — what the map on the page after a city's film draws
+ * besides the places in it.
  *
  * Owner 2026-12-06, on taking the community's page to a city: 「highlights应该
  * 是在城市范围」 and 「地图上也应该显示和临近重要地方的地理关系」. A community's
@@ -30,7 +30,6 @@ export interface CityRegion {
   /** The city limits, one ring. Absent when the row holds none. */
   limits?: LatLng[];
   anchors: RegionAnchor[];
-  neighbours: Array<LatLng & { name: string }>;
 }
 
 /**
@@ -123,31 +122,4 @@ export function limitsRing(boundary: unknown, max = 240): LatLng[] | undefined {
   return ring
     .filter((_, i) => i % step === 0 || i === ring.length - 1)
     .map(([lng, lat]) => ({ lat: lat as number, lng: lng as number }));
-}
-
-const MILE_M = 1609.344;
-/** A city farther than this is not "next to" this one. */
-const NEIGHBOUR_MAX_M = 20 * MILE_M;
-const NEIGHBOUR_MAX = 8;
-
-function metres(a: LatLng, b: LatLng): number {
-  const dy = (a.lat - b.lat) * 110_540;
-  const dx = (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180);
-  return Math.hypot(dx, dy);
-}
-
-/** The other cities near this one, nearest first. PURE. */
-export function neighbourCities(
-  home: LatLng,
-  cities: ReadonlyArray<{ name: string; lat: number | null; lng: number | null }>,
-): CityRegion['neighbours'] {
-  return cities
-    .flatMap((c) =>
-      c.lat != null && c.lng != null ? [{ name: c.name, lat: c.lat, lng: c.lng }] : [],
-    )
-    .map((c) => ({ c, d: metres(home, c) }))
-    .filter(({ d }) => d > 500 && d <= NEIGHBOUR_MAX_M)
-    .sort((a, b) => a.d - b.d)
-    .slice(0, NEIGHBOUR_MAX)
-    .map(({ c }) => c);
 }

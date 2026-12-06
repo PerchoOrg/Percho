@@ -21,10 +21,11 @@ import { LinearGradient } from "expo-linear-gradient";
  * into it, ink type — Watch again is a pill in the place label's slot, and a
  * third side, Resources, holds the community's links as a grid of site icons.
  *
- * phase714: a city's film ends here too. Its Map has two levels behind a
- * switch — Region (the limits, the anchors with their drives, the cities
- * round it) and the city itself — the owner's pick "A" off
- * `/demos/suwanee-city-ending-v1`; and the count holds the film's own places.
+ * phase714: a city's film ends here too, and the rows hold the film's own
+ * places. phase715, the owner on the first build: no title — the tabs say
+ * what the page is (「有必要写出来30 places in suwanee吗？」); a city's map is ONE
+ * map, its limits with every place and every anchor in view, the anchors
+ * plain circles (「写字太乱了」), and no heart — 「边界就够了」.
  *
  * Every control arms a target in `tapSlot` and the FEED acts on it
  * (`state/around.ts`), as every control on a deck card does. A touch bubbles
@@ -33,34 +34,28 @@ import { LinearGradient } from "expo-linear-gradient";
  * control's, and Map and Watch again did nothing.
  */
 import { type ReactNode, type Ref, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker, Polygon, Polyline } from "react-native-maps";
 import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
-	type AroundLevel,
 	type AroundPlace,
 	alsoHereLine,
+	anchorLine,
 	aroundRegion,
-	aroundTitle,
-	driveLabel,
-	labelSides,
-	limitsFrame,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
+	placeDistance,
 	ratingLine,
-	regionFrame,
 } from "../../lib/community/around";
 import { linkGroups } from "../../lib/community/explore";
 import {
-	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
 	AROUND_OPEN_TAP_TARGET,
 	AROUND_PAGE_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
-	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
 	AROUND_RESOURCES_TAP_TARGET,
 	aroundLinkTarget,
@@ -86,7 +81,6 @@ export function AroundPage({
 	around,
 	poster,
 	mode,
-	level = "region",
 	arm,
 	top = 12,
 	againLeft = 12,
@@ -97,8 +91,6 @@ export function AroundPage({
 	/** The film's poster, at the head of the page, fading into its white. */
 	poster?: string;
 	mode: AroundMode;
-	/** Which level a city's map shows; a community's has one. */
-	level?: AroundLevel;
 	/** `(target) => onTouchStart handler` — the card's own `arm`. */
 	arm: (target: string) => () => void;
 	/**
@@ -109,24 +101,24 @@ export function AroundPage({
 	/** Watch again's left edge — past the hero's back button on a page. */
 	againLeft?: number;
 	/**
-	 * A control at the right end of the title's line — the card's Explore
-	 * button, which sat at the lower right over the photos (phase690; owner:
-	 * 「move explore button from bottom right to top right … on the most right
-	 * side of more places nearby」). It arms `target` like the page's own.
+	 * A control at the right end of the line over the tabs — the card's
+	 * Explore button, which sat at the lower right over the photos (phase690;
+	 * owner: 「move explore button from bottom right to top right」). It arms
+	 * `target` like the page's own. The line held the page's title until
+	 * phase715.
 	 */
 	titleAction?: { target: string; children: ReactNode };
 	/**
-	 * A control on a line of its own under the title, at the right — the
-	 * card's way to the community's homes, in words (phase692; owner: 「yes
-	 * homes too, and say it clearly "home for sale in xxx"」).
+	 * A control at the left of that line — the card's way to the community's
+	 * homes, in words (phase692; owner: 「yes homes too, and say it clearly
+	 * "home for sale in xxx"」).
 	 */
 	underTitle?: { target: string; children: ReactNode };
 }) {
 	const places = numberedPlaces(around);
 	const resources = linkGroups(around.links);
-	// A city's map has the two levels; at Region it draws no places.
-	const region = around.scope === "city" ? around.region : undefined;
-	const atRegion = !!region && level === "region";
+	// What a city is measured against, listed under its map.
+	const anchors = around.scope === "city" ? (around.region?.anchors ?? []) : [];
 	const control = useRef(false);
 	const press = (target: string) => () => {
 		control.current = true;
@@ -179,21 +171,20 @@ export function AroundPage({
 			</View>
 
 			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
-				<View style={styles.titleRow}>
-					<Text style={styles.title}>{aroundTitle(around)}</Text>
-					{titleAction && (
-						<View onTouchStart={press(titleAction.target)} hitSlop={8}>
-							{titleAction.children}
-						</View>
-					)}
-				</View>
-				{underTitle && (
-					<View
-						style={styles.underTitle}
-						onTouchStart={press(underTitle.target)}
-						hitSlop={6}
-					>
-						{underTitle.children}
+				{(underTitle || titleAction) && (
+					<View style={styles.titleRow}>
+						{underTitle ? (
+							<View onTouchStart={press(underTitle.target)} hitSlop={6}>
+								{underTitle.children}
+							</View>
+						) : (
+							<View />
+						)}
+						{titleAction && (
+							<View onTouchStart={press(titleAction.target)} hitSlop={8}>
+								{titleAction.children}
+							</View>
+						)}
 					</View>
 				)}
 				<View style={styles.seg}>
@@ -243,7 +234,9 @@ export function AroundPage({
 											<Text style={styles.placeName} numberOfLines={1}>
 												{p.name}
 											</Text>
-											<Text style={styles.distance}>{p.distance}</Text>
+											<Text style={styles.distance} numberOfLines={1}>
+												{placeDistance(around, p)}
+											</Text>
 											{!!p.alsoHere?.length && (
 												<Text style={styles.distance} numberOfLines={1}>
 													{alsoHereLine(p.alsoHere)}
@@ -260,36 +253,35 @@ export function AroundPage({
 					))
 				) : (
 					<>
-						{region && (
-							<LevelSwitch
-								city={around.community.name}
-								level={level}
-								onTouch={(l) =>
-									press(
-										l === "region"
-											? AROUND_REGION_TAP_TARGET
-											: AROUND_CITY_TAP_TARGET,
-									)
-								}
-							/>
-						)}
 						<View
 							style={styles.mapFrame}
 							onTouchStart={press(AROUND_OPEN_TAP_TARGET)}
 						>
 							<View style={StyleSheet.absoluteFill} pointerEvents="none">
-								<AroundMap around={around} still level={level} />
+								<AroundMap around={around} still />
 							</View>
 							<View style={styles.mapHint} pointerEvents="none">
 								<Text style={styles.mapHintText}>Tap to open the map</Text>
 							</View>
 						</View>
-						{atRegion && region.anchors.some((a) => a.minutes) && (
-							<Text style={styles.distance}>
-								Drive from {around.community.name}, clear roads – rush hour
-							</Text>
-						)}
-						{(atRegion ? [] : places).map((p) => (
+						{anchors.map((a) => (
+							<View key={a.name} style={styles.listRow}>
+								<View style={styles.anchorCell}>
+									<View style={styles.anchorDot} />
+								</View>
+								<View style={styles.listText}>
+									<Text style={styles.listName} numberOfLines={1}>
+										{a.name}
+									</Text>
+									{!!anchorLine(a) && (
+										<Text style={styles.distance} numberOfLines={1}>
+											{anchorLine(a)}
+										</Text>
+									)}
+								</View>
+							</View>
+						))}
+						{places.map((p) => (
 							<View
 								key={p.id}
 								style={styles.listRow}
@@ -305,7 +297,7 @@ export function AroundPage({
 										{p.name}
 									</Text>
 									<Text style={styles.distance} numberOfLines={1}>
-										{p.kind} · {p.distance}
+										{p.kind} · {placeDistance(around, p)}
 									</Text>
 								</View>
 							</View>
@@ -323,52 +315,14 @@ const CONTROL_H = 36;
 const PICTURE_UNDER = 110;
 
 /**
- * A city map's two levels: `Region | In Suwanee` (phase714). On the card a
- * cell arms its target on touch start, as every control here does
- * (`onTouch`); on `/around/<slug>` it is pressed (`onPick`).
- */
-export function LevelSwitch({
-	city,
-	level,
-	onTouch,
-	onPick,
-}: {
-	city: string;
-	level: AroundLevel;
-	onTouch?: (level: AroundLevel) => () => void;
-	onPick?: (level: AroundLevel) => void;
-}) {
-	return (
-		<View style={styles.levels}>
-			{(["region", "city"] as const).map((l) => (
-				<Pressable
-					key={l}
-					style={[styles.level, level === l && styles.levelOn]}
-					onTouchStart={onTouch?.(l)}
-					onPress={onPick ? () => onPick(l) : undefined}
-					accessibilityRole="button"
-					accessibilityState={{ selected: level === l }}
-				>
-					<Text
-						style={[styles.levelText, level === l && styles.levelTextOn]}
-						numberOfLines={1}
-					>
-						{l === "region" ? "Region" : `In ${city}`}
-					</Text>
-				</Pressable>
-			))}
-		</View>
-	);
-}
-
-/**
  * The map both this page and `/around/<slug>` draw: Apple's muted map with its
  * own places left on (they appear as you zoom in — owner 2026-12-04), our
  * places numbered over them in the one green, the community a black diamond.
  *
- * A city's (phase714) has two levels. Region: its limits filled, the anchors
- * with their drives, the cities round it, and no places. The city itself: the
- * places as a community's, inside the limits' outline.
+ * A city's (phase714, one map since phase715): its limits, the places in it
+ * and the anchors it is measured against — Downtown Atlanta, the airport —
+ * all in view, the anchors plain dark circles whose names are in the list
+ * under the map and in a callout on a tap. No heart: the limits are the city.
  */
 export function AroundMap({
 	around,
@@ -377,7 +331,6 @@ export function AroundMap({
 	onSelect,
 	mapRef,
 	focus,
-	level = "region",
 }: {
 	around: Around;
 	still?: boolean;
@@ -386,8 +339,6 @@ export function AroundMap({
 	mapRef?: Ref<MapView>;
 	/** Open on this place, a few streets either side, instead of on them all. */
 	focus?: { lat: number; lng: number } | null;
-	/** Which level a city's map shows; a place opened on is in the city. */
-	level?: AroundLevel;
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
@@ -395,12 +346,9 @@ export function AroundMap({
 	const home =
 		lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
 	const city = around.scope === "city" ? around.region : undefined;
-	const atRegion = !!city && level === "region" && !focus;
 	// Opened on a place: the community and the place together (phase698).
 	const region = !focus
-		? atRegion
-			? (regionFrame(around) ?? all)
-			: ((city && limitsFrame(city)) ?? all)
+		? all
 		: home
 			? pairRegion(home, focus)
 			: {
@@ -409,18 +357,13 @@ export function AroundMap({
 					latitudeDelta: FOCUS_DELTA,
 					longitudeDelta: FOCUS_DELTA,
 				};
-	const picked =
-		selected && !atRegion
-			? mapPlaces(around).find((p) => p.id === selected)
-			: undefined;
-	const named = atRegion ? [...city.anchors, ...city.neighbours] : [];
-	// The heart is in the names' way too; it is the last point and has no side.
-	const sides = labelSides(home ? [...named, home] : named, region);
+	const picked = selected
+		? mapPlaces(around).find((p) => p.id === selected)
+		: undefined;
 	return (
 		<MapView
-			// A new focus or level is a new starting view: `initialRegion` is
-			// read once.
-			key={`${atRegion ? "region" : "places"}|${focus ? `${focus.lat},${focus.lng}` : "all"}`}
+			// A new focus is a new starting view: `initialRegion` is read once.
+			key={focus ? `${focus.lat},${focus.lng}` : "all"}
 			ref={mapRef}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
@@ -440,12 +383,12 @@ export function AroundMap({
 					}))}
 					strokeColor={colors.accent}
 					strokeWidth={2}
-					fillColor={atRegion ? LIMITS_FILL : "transparent"}
+					fillColor={LIMITS_FILL}
 				/>
 			)}
 			{/* From the community to the picked place: what the card's distance
-			    is the length of. */}
-			{home && picked && (
+			    is the length of. A city has no mark at its centre to draw from. */}
+			{home && picked && !city && (
 				<Polyline
 					coordinates={[
 						{ latitude: home.lat, longitude: home.lng },
@@ -456,34 +399,30 @@ export function AroundMap({
 					lineDashPattern={[6, 5]}
 				/>
 			)}
-			{named.map((p, i) => (
-				<NamedDot
-					key={`${p.name}|${p.lat},${p.lng}`}
-					point={p}
-					side={sides[i] ?? "right"}
-					anchor={i < (city?.anchors.length ?? 0)}
-				/>
+			{(city?.anchors ?? []).map((a) => (
+				<Marker
+					key={a.name}
+					coordinate={{ latitude: a.lat, longitude: a.lng }}
+					anchor={{ x: 0.5, y: 0.5 }}
+					zIndex={2}
+					tracksViewChanges={false}
+					title={a.name}
+					{...(anchorLine(a) ? { description: anchorLine(a) } : {})}
+				>
+					<View style={styles.anchorDot} />
+				</Marker>
 			))}
-			{lat !== undefined && lng !== undefined && (
+			{!city && lat !== undefined && lng !== undefined && (
 				<Marker
 					coordinate={{ latitude: lat, longitude: lng }}
-					anchor={atRegion ? HOME_NAMED_ANCHOR : { x: 0.5, y: 0.5 }}
+					anchor={{ x: 0.5, y: 0.5 }}
 					zIndex={3}
 					tracksViewChanges={false}
 				>
-					{atRegion ? (
-						<View style={styles.homeNamed}>
-							<HomeHeart />
-							<Text style={styles.homeName} numberOfLines={1}>
-								{around.community.name}
-							</Text>
-						</View>
-					) : (
-						<HomeHeart />
-					)}
+					<HomeHeart />
 				</Marker>
 			)}
-			{(atRegion ? [] : mapPlaces(around)).map((p) => (
+			{mapPlaces(around).map((p) => (
 				<PhotoPin
 					key={p.id}
 					place={p}
@@ -495,76 +434,8 @@ export function AroundMap({
 	);
 }
 
-/**
- * A named point at a city map's Region level: an anchor — a dark dot, its
- * name and the drive to it on a white label — or a nearby city, a smaller
- * grey dot and its name.
- *
- * The marker is a row of fixed width — dot, gap, the name's slot — so the
- * share of it that puts the DOT on the coordinate is known (`search.tsx`'s
- * `SchoolMarker` has the long version). Nothing in it changes after mount,
- * so it is never tracked.
- */
-function NamedDot({
-	point,
-	side,
-	anchor,
-}: {
-	point: {
-		name: string;
-		lat: number;
-		lng: number;
-		minutes?: { min: number; max: number };
-	};
-	side: "left" | "right";
-	anchor: boolean;
-}) {
-	const left = side === "left";
-	return (
-		<Marker
-			coordinate={{ latitude: point.lat, longitude: point.lng }}
-			anchor={{ x: left ? 1 - NAMED_DOT_AT : NAMED_DOT_AT, y: 0.5 }}
-			zIndex={anchor ? 2 : 1}
-			tracksViewChanges={false}
-		>
-			<View style={[styles.namedRow, left && styles.namedRowLeft]}>
-				<View style={styles.namedDotBox}>
-					<View style={anchor ? styles.anchorDot : styles.neighbourDot} />
-				</View>
-				<View style={[styles.namedSlot, left && styles.namedSlotLeft]}>
-					{anchor ? (
-						<View style={styles.anchorLabel}>
-							<Text style={styles.anchorName} numberOfLines={1}>
-								{point.name}
-							</Text>
-							{point.minutes && (
-								<Text style={styles.anchorDrive}>
-									{driveLabel(point.minutes)}
-								</Text>
-							)}
-						</View>
-					) : (
-						<Text style={styles.neighbourName} numberOfLines={1}>
-							{point.name}
-						</Text>
-					)}
-				</View>
-			</View>
-		</Marker>
-	);
-}
-
-/** The light green inside a city's limits at the Region level. */
+/** The light green inside a city's limits. */
 const LIMITS_FILL = "rgba(14,69,52,0.12)";
-/** A named point's row: the dot's box, a gap, the slot its name sits in. */
-const NAMED_DOT_BOX = 12;
-const NAMED_GAP = 3;
-const NAMED_SLOT_W = 120;
-const NAMED_ROW_W = NAMED_DOT_BOX + NAMED_GAP + NAMED_SLOT_W;
-/** How far along the row the dot's centre is, the dot first. */
-const NAMED_DOT_AT = NAMED_DOT_BOX / 2 / NAMED_ROW_W;
-/** The city's name under its heart at the Region level, one line. */
-const HOME_NAME_LINE = 15;
 
 /**
  * A place on the map as its own photo in a small circle (owner 2026-12-04:
@@ -631,8 +502,6 @@ function HomeHeart() {
 /** The badge's size; a place's photo is smaller. */
 const HEART = 36;
 const HEART_RED = "#E5484D";
-/** With its name under it, the badge's centre is still what sits on the point. */
-const HOME_NAMED_ANCHOR = { x: 0.5, y: HEART / 2 / (HEART + HOME_NAME_LINE) };
 
 /**
  * What a picked place is, under the map (owner 2026-12-04: 「下方显示一些基本
@@ -748,14 +617,11 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	head: { paddingHorizontal: 20 },
-	titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-	underTitle: { alignSelf: "flex-end", marginTop: 8 },
-	title: {
-		flex: 1,
-		fontFamily: fonts.display,
-		fontSize: 24,
-		fontWeight: "700",
-		color: colors.ink,
+	titleRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
 	},
 	seg: {
 		flexDirection: "row",
@@ -846,83 +712,20 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.ink,
 	},
-	levels: {
-		flexDirection: "row",
-		borderWidth: 1,
-		borderColor: colors.border,
-		borderRadius: 10,
-		overflow: "hidden",
-		marginBottom: 8,
-	},
-	level: { flex: 1, alignItems: "center", paddingVertical: 7 },
-	levelOn: { backgroundColor: colors.accent },
-	levelText: {
-		fontFamily: fonts.ui,
-		fontSize: 14,
-		fontWeight: "600",
-		color: colors.ink2,
-	},
-	levelTextOn: { color: colors.onCard },
-	namedRow: {
-		width: NAMED_ROW_W,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: NAMED_GAP,
-	},
-	namedRowLeft: { flexDirection: "row-reverse" },
-	namedDotBox: {
-		width: NAMED_DOT_BOX,
-		height: NAMED_DOT_BOX,
+	// As wide as a place's thumbnail, so the names line up.
+	anchorCell: {
+		width: 44,
+		height: 33,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	namedSlot: { width: NAMED_SLOT_W, alignItems: "flex-start" },
-	namedSlotLeft: { alignItems: "flex-end" },
 	anchorDot: {
-		width: 10,
-		height: 10,
-		borderRadius: 5,
-		borderWidth: 1.5,
+		width: 12,
+		height: 12,
+		borderRadius: 6,
+		borderWidth: 2,
 		borderColor: colors.bg,
 		backgroundColor: colors.ink,
-	},
-	neighbourDot: {
-		width: 6,
-		height: 6,
-		borderRadius: 3,
-		backgroundColor: colors.ink3,
-	},
-	anchorLabel: {
-		maxWidth: "100%",
-		borderRadius: 6,
-		paddingHorizontal: 5,
-		paddingVertical: 2,
-		backgroundColor: colors.glass,
-	},
-	anchorName: {
-		fontFamily: fonts.ui,
-		fontSize: 11,
-		fontWeight: "700",
-		color: colors.ink,
-	},
-	anchorDrive: { fontFamily: fonts.ui, fontSize: 11, color: colors.ink },
-	neighbourName: {
-		fontFamily: fonts.ui,
-		fontSize: 11,
-		fontWeight: "600",
-		color: colors.ink2,
-		textShadowColor: colors.bg,
-		textShadowRadius: 2,
-	},
-	homeNamed: { width: NAMED_SLOT_W, alignItems: "center" },
-	homeName: {
-		fontFamily: fonts.ui,
-		fontSize: 12,
-		lineHeight: HOME_NAME_LINE,
-		fontWeight: "800",
-		color: colors.accent,
-		textShadowColor: colors.bg,
-		textShadowRadius: 3,
 	},
 	photoPin: {
 		width: 24,

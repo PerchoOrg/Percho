@@ -113,9 +113,6 @@ export const AROUND_MAP_TAP_TARGET = "around-map";
 export const AROUND_RESOURCES_TAP_TARGET = "around-resources";
 export const AROUND_OPEN_TAP_TARGET = "around-open";
 export const AROUND_REPLAY_TAP_TARGET = "around-replay";
-/** The two levels of a city's map on that page (phase714). */
-export const AROUND_REGION_TAP_TARGET = "around-level-region";
-export const AROUND_CITY_TAP_TARGET = "around-level-city";
 /** A photo on the page: show that place on the map (phase676). */
 const AROUND_PLACE_PREFIX = "around-place:";
 export const aroundPlaceTarget = (placeId: string) =>

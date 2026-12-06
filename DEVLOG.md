@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 08:05 UTC — phase715: the page after a film, his first look — no title, no own places, a city's map is one map
+
+**Objective**: Owner on phase714 on his phone: 「社区highlights 和地图 不要在小区内部的 / 最后需要33 places nearby这个title吗？直接展示会更好嘛？」 and, for the city, 「距离是from dt写清楚 / 地图上不需要爱心边界就够了 / map region也用圆圈 写字太乱了 / 可以合并region和in city 在展示地图的preview需要包括所有的点 / 有必要写出来30 places in suwanee吗？」.
+**Actions — web** (`lib/communities/around.ts`, `lib/cities/region.ts`): a film's place linked as `amenities` is in no row and on no map, with or without `film=1` — the "In <name>" row of phase714 is gone, and so is the own place the map had drawn since phase706. `region.neighbours` is gone from the answer (the app no longer draws them).
+**Actions — mobile**: `AroundPage` has no title; the line over the tabs holds the deck pill at the left and Explore at the right. A city's tiles and rows say "1.1 mi from downtown" (`placeDistance`). `AroundMap` for a city is one map: the limits (outline, light fill), every place's photo pin and every anchor as a plain dark circle, all in the frame (`aroundRegion` takes the limits and the anchors in); no heart, and no dashed line from a centre that has no mark. An anchor's name and drive are in the list under the map ("Downtown Atlanta — 33 mi · 49–74 min drive", `anchorLine`) and in the marker's own callout on the full map. The Region | In-city switch and everything it needed are removed (`LevelSwitch`, the two tap targets, the store's `level`, `regionFrame`, `limitsFrame`, `labelSides`, `aroundTitle`).
+**Decisions**: his two questions about the title were answered yes — the tab already says Highlights, and a count is not a finding. Neighbouring cities are dropped rather than drawn as nameless dots.
+**Risk told to him**: with downtown Atlanta and the airport in the frame, Suwanee is a few points wide on the card's preview, and its thirty photo pins sit on top of each other there; they separate on the full map as it is zoomed.
+**Verified**: web tsc 0, vitest lib/communities + lib/cities 186; mobile tsc 0, vitest 1233; biome clean on what changed. **Not seen on a device.** The web half is live on deploy; the app half needs an OTA — not published, on his word.
+
 ## 2026-12-06 06:35 UTC — phase714.1: production OTA — phase706 + phase714; Suwanee's page switched on
 
 **Objective**: Owner: 「ota」 (said while the app half was still being finished; published once it was merged and checked).

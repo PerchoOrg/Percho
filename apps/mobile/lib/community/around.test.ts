@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
 	alsoHereLine,
+	anchorLine,
 	aroundRegion,
-	aroundTitle,
 	distanceFrom,
 	driveLabel,
-	labelSides,
-	limitsFrame,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	parseAround,
+	placeDistance,
 	ratingLine,
-	regionFrame,
 } from "./around";
 
 const place = (id: string, lat: number, lng: number) => ({
@@ -169,7 +167,6 @@ describe("a city's page (phase714)", () => {
 				{ name: "no point" },
 				{ lat: 33.9, lng: -84.3 },
 			],
-			neighbours: [{ name: "Duluth", lat: 34.0029, lng: -84.1446 }, null],
 		},
 	};
 
@@ -187,9 +184,6 @@ describe("a city's page (phase714)", () => {
 			minutes: { min: 49, max: 74 },
 		});
 		expect(out?.region?.anchors[1]?.minutes).toBeUndefined();
-		expect(out?.region?.neighbours).toEqual([
-			{ name: "Duluth", lat: 34.0029, lng: -84.1446 },
-		]);
 	});
 
 	it("reads no region off a community's answer, and none that holds nothing", () => {
@@ -202,64 +196,38 @@ describe("a city's page (phase714)", () => {
 		).toBeUndefined();
 	});
 
-	it('titles the page by its scope, with no "more"', () => {
-		const city = parseAround(SUWANEE);
-		const { scope: _scope, ...community } = SUWANEE;
-		expect(city && aroundTitle(city)).toBe("2 places in Suwanee");
-		const near = parseAround(community);
-		expect(near && aroundTitle(near)).toBe("2 places nearby");
-		const one = parseAround({
-			...community,
-			kinds: [
-				{ key: "eat", label: "Eat", places: [place("1", 34.05, -84.07)] },
-			],
-		});
-		expect(one && aroundTitle(one)).toBe("1 place nearby");
-	});
-
 	it("says what a place's distance is from", () => {
 		expect(
 			distanceFrom({ community: { name: "Suwanee" }, scope: "city" }),
 		).toBe("downtown Suwanee");
 		expect(distanceFrom({ community: { name: "Avensong" } })).toBe("Avensong");
+		expect(placeDistance({ scope: "city" }, { distance: "1.1 mi" })).toBe(
+			"1.1 mi from downtown",
+		);
+		expect(placeDistance({}, { distance: "0.7 mi" })).toBe("0.7 mi");
 	});
 
-	it("prints a drive as clear roads to rush hour", () => {
+	it("prints an anchor's miles and its drive, clear roads to rush hour", () => {
 		expect(driveLabel({ min: 49, max: 74 })).toBe("49–74 min");
 		expect(driveLabel({ min: 30, max: 30 })).toBe("30 min");
-	});
-
-	it("frames the region round the city and every anchor, the city round its limits", () => {
-		const city = parseAround(SUWANEE);
-		if (!city?.region) throw new Error("no region");
-		const wide = regionFrame(city);
-		// Downtown Atlanta to the city's north edge, with a margin.
-		expect(wide?.latitudeDelta).toBeGreaterThan(34.08 - 33.749);
-		expect(wide?.longitudeDelta).toBeGreaterThan(-84.02 - -84.388);
-		const tight = limitsFrame(city.region);
-		expect(tight?.latitude).toBeCloseTo(34.05, 2);
-		expect(tight?.latitudeDelta).toBeLessThan(0.1);
-		expect(limitsFrame({ limits: [], anchors: [], neighbours: [] })).toBeNull();
-	});
-
-	it("hangs a name on the left when another dot sits just to its right", () => {
-		const frame = {
-			latitude: 33.9,
-			longitude: -84.2,
-			latitudeDelta: 0.6,
-			longitudeDelta: 0.7,
-		};
-		// Perimeter Center, with MARTA Doraville a little east of it, and
-		// Downtown Atlanta far to the south.
+		const at = { name: "Downtown Atlanta", lat: 33.749, lng: -84.388 };
 		expect(
-			labelSides(
-				[
-					{ lat: 33.9235, lng: -84.3414 },
-					{ lat: 33.9026, lng: -84.2803 },
-					{ lat: 33.749, lng: -84.388 },
-				],
-				frame,
-			),
-		).toEqual(["left", "right", "right"]);
+			anchorLine({ ...at, miles: 33, minutes: { min: 49, max: 74 } }),
+		).toBe("33 mi · 49–74 min drive");
+		expect(anchorLine({ ...at, miles: 33 })).toBe("33 mi");
+		expect(anchorLine(at)).toBe("");
+	});
+
+	it("frames a city's one map round its places, its limits and every anchor", () => {
+		const city = parseAround(SUWANEE);
+		if (!city) throw new Error("no answer");
+		const frame = aroundRegion(city);
+		// Downtown Atlanta to the city's north edge, with a margin.
+		expect(frame?.latitudeDelta).toBeGreaterThan(34.08 - 33.749);
+		expect(frame?.longitudeDelta).toBeGreaterThan(-84.02 - -84.388);
+		// A community's stays round its own places.
+		const { scope: _scope, ...community } = SUWANEE;
+		const near = parseAround(community);
+		expect(near && aroundRegion(near)?.latitudeDelta).toBeLessThan(0.1);
 	});
 });

@@ -208,25 +208,18 @@ describe("groupAround — the film's own places are listed (phase714)", () => {
   it('fills what the film leaves of the cap with the nearest of the rest, in the order given', () => {
     const kinds = groupAround(
       [
-        film('f1', 'Avensong Clubhouse', 'own', 0.1),
         film('f2', 'Freedom Park', 'outdoors', 1.5),
         c('1', 'North Park', 'outdoors', 2.6),
         c('2', 'Cogburn Road Park', 'outdoors', 1.2),
         c('3', 'Wills Park', 'outdoors', 3.6),
       ],
-      new Set(['f1', 'f2']),
+      new Set(['f2']),
       url,
       3,
-      {
-        withFilm: true,
-        kinds: [
-          { key: 'own', label: 'In Avensong' },
-          { key: 'outdoors', label: 'Outdoors' },
-        ],
-      },
+      { withFilm: true, kinds: [{ key: 'outdoors', label: 'Parks' }] },
     );
-    expect(kinds.map((k) => k.label)).toEqual(['In Avensong', 'Outdoors']);
-    expect(kinds[1]?.places.map((p) => p.name)).toEqual([
+    expect(kinds.map((k) => k.label)).toEqual(['Parks']);
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual([
       'Freedom Park',
       'Cogburn Road Park',
       'North Park',
