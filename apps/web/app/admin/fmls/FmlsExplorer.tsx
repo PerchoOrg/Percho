@@ -2,7 +2,8 @@
 
 /**
  * `/admin/fmls` in the browser: fetch the built file once, check it is the
- * shape this page was written for, and show it as three tabs.
+ * shape this page was written for, and show it as tabs. The phase-one film
+ * targets come from the database, with the page.
  */
 
 import { COMMISSION_RATE } from '@/lib/fmls-stats/cube';
@@ -12,10 +13,12 @@ import { useEffect, useState } from 'react';
 import { MarketView } from './MarketView';
 import { monthName, percent, whole } from './format';
 import { CommunityTable, OfficeTable } from './tables';
+import { type FilmTargetRow, TargetsView } from './targets';
 
 const TABS = [
   { id: 'market', label: 'Market' },
   { id: 'communities', label: 'Communities' },
+  { id: 'targets', label: 'Phase 1 targets' },
   { id: 'offices', label: 'Listing offices' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -25,7 +28,7 @@ type Load =
   | { state: 'failed'; why: string }
   | { state: 'ready'; stats: FmlsStats };
 
-export function FmlsExplorer({ url }: { url: string }) {
+export function FmlsExplorer({ url, targets }: { url: string; targets: FilmTargetRow[] }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [tab, setTab] = useState<TabId>('market');
 
@@ -63,6 +66,9 @@ export function FmlsExplorer({ url }: { url: string }) {
     return <p className="text-ink2 text-sm">The market file did not load: {load.why}.</p>;
 
   const { stats } = load;
+  const targetKeys = new Set(
+    targets.filter((t) => t.kind === 'community').map((t) => `${t.fmlsKey}|${t.county}`),
+  );
   const built = new Date(stats.builtAt);
   return (
     <div className="space-y-4">
@@ -102,7 +108,10 @@ export function FmlsExplorer({ url }: { url: string }) {
       </div>
 
       {tab === 'market' && <MarketView stats={stats} />}
-      {tab === 'communities' && <CommunityTable communities={stats.communities} />}
+      {tab === 'communities' && (
+        <CommunityTable communities={stats.communities} targetKeys={targetKeys} />
+      )}
+      {tab === 'targets' && <TargetsView targets={targets} />}
       {tab === 'offices' && <OfficeTable offices={stats.offices} />}
 
       <div className="max-w-3xl space-y-1 border-line border-t pt-3 text-muted text-xs">
@@ -119,6 +128,12 @@ export function FmlsExplorer({ url }: { url: string }) {
           new homes” means 10 or more new-construction closings in the last 12 months and at least a
           quarter of sales. “Top agent” is the busiest listing agent’s share of resale listings over
           three years. Offices are counted on the listing side only.
+        </p>
+        <p>
+          Phase 1 targets are the twenty cities whose communities sell the most, and every community
+          in them that sells ten or more homes a year. A city is the mailing city most of a
+          community’s sales are filed under. A city’s or district’s own name typed as the
+          subdivision, and a name scattered across a county, are left out.
         </p>
       </div>
     </div>

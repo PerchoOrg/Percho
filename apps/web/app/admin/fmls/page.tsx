@@ -18,9 +18,11 @@
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { FMLS_STATS_BUCKET, FMLS_STATS_PATH } from '@/lib/fmls-stats/cube';
+import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { FmlsExplorer } from './FmlsExplorer';
+import type { FilmTargetRow } from './targets';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,8 +33,9 @@ export default async function FmlsPage() {
   const admin = await requireAdmin();
   if (!admin) redirect('/dashboard');
 
-  const { data } = await createServiceClient()
-    .storage.from(FMLS_STATS_BUCKET)
+  const sb = createServiceClient();
+  const { data } = await sb.storage
+    .from(FMLS_STATS_BUCKET)
     .createSignedUrl(FMLS_STATS_PATH, LINK_SECONDS);
 
   if (!data?.signedUrl) {
@@ -43,5 +46,58 @@ export default async function FmlsPage() {
       </p>
     );
   }
-  return <FmlsExplorer url={data.signedUrl} />;
+  return <FmlsExplorer url={data.signedUrl} targets={await readTargets(sb)} />;
+}
+
+const PHASE = 1;
+
+/** The phase's film targets, each with whether Percho has it and has filmed it. */
+async function readTargets(sb: ReturnType<typeof createServiceClient>): Promise<FilmTargetRow[]> {
+  const [targets, films, cityFilms] = await Promise.all([
+    readAllPages((from, to) =>
+      sb
+        .from('film_targets')
+        .select(
+          'kind, fmls_key, name, county, city, form, rank, sales_per_year, volume_per_year, community_id, city_id',
+        )
+        .eq('phase', PHASE)
+        .order('kind')
+        .order('rank')
+        .range(from, to),
+    ),
+    readAllPages((from, to) =>
+      sb
+        .from('tour_assemblies')
+        .select('community_id')
+        .eq('status', 'ready')
+        .is('agent_film_id', null)
+        .order('id')
+        .range(from, to),
+    ),
+    readAllPages((from, to) =>
+      sb
+        .from('city_tour_assemblies')
+        .select('city_id')
+        .eq('status', 'ready')
+        .order('id')
+        .range(from, to),
+    ),
+  ]);
+  const filmed = new Set([...films.map((f) => f.community_id), ...cityFilms.map((f) => f.city_id)]);
+  return targets.map((t) => {
+    const perchoId = t.community_id ?? t.city_id;
+    return {
+      kind: t.kind === 'city' ? 'city' : 'community',
+      fmlsKey: t.fmls_key,
+      name: t.name,
+      county: t.county,
+      city: t.city,
+      form: t.form,
+      rank: t.rank,
+      salesPerYear: Number(t.sales_per_year),
+      volumePerYear: Number(t.volume_per_year),
+      inPercho: perchoId !== null,
+      filmed: perchoId !== null && filmed.has(perchoId),
+    };
+  });
 }

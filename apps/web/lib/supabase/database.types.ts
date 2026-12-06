@@ -1781,6 +1781,78 @@ export type Database = {
           },
         ]
       }
+      film_targets: {
+        Row: {
+          city: string
+          city_id: string | null
+          community_id: string | null
+          county: string
+          created_at: string
+          form: string | null
+          fmls_key: string
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          name: string
+          phase: number
+          rank: number
+          sales_per_year: number
+          volume_per_year: number
+        }
+        Insert: {
+          city: string
+          city_id?: string | null
+          community_id?: string | null
+          county?: string
+          created_at?: string
+          form?: string | null
+          fmls_key: string
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          phase: number
+          rank: number
+          sales_per_year: number
+          volume_per_year: number
+        }
+        Update: {
+          city?: string
+          city_id?: string | null
+          community_id?: string | null
+          county?: string
+          created_at?: string
+          form?: string | null
+          fmls_key?: string
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          phase?: number
+          rank?: number
+          sales_per_year?: number
+          volume_per_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "film_targets_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "film_targets_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       generated_videos: {
         Row: {
           approved_at: string | null
