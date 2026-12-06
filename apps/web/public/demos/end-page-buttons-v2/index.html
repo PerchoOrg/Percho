@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>结束页：两个按钮左右并排</title><style>:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--red:#E5484D}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px 16px 60px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1320px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:17px;margin:42px 0 8px}
+h3{font-size:14px;margin:0 0 8px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:760px}
+p strong{color:var(--ink)}
+.pair{display:flex;gap:18px;flex-wrap:wrap}
+figure{margin:0;width:300px}
+figcaption{font-size:13px;line-height:1.5;color:var(--ink2);margin:8px 2px 0}
+figcaption b{color:var(--ink)}
+.phone{position:relative;width:300px;height:620px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);margin-top:10px}
+.place{position:absolute;left:14px;top:12px;font-size:12px;color:var(--ink2)}
+.place b{color:var(--ink);font-size:15px;display:block}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:50px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--ink3)}
+.tabbar b{color:var(--green)}
+.card{position:absolute;left:8px;right:8px;top:54px;bottom:60px;border-radius:18px;overflow:hidden;background:#fff}
+.film{position:absolute;inset:0;background-position:center;background-size:cover}
+.discs{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:5}
+.disc{width:30px;height:30px;border-radius:50%;background:rgba(20,24,22,.72);display:flex;align-items:center;justify-content:center}
+.disc svg,.again svg,.exp svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.again{position:absolute;left:10px;top:10px;height:30px;border-radius:15px;padding:0 10px 0 8px;display:flex;align-items:center;gap:4px;font:600 12px -apple-system,sans-serif;z-index:5;background:rgba(20,24,22,.72);color:#fff}
+/* the ending now */
+.band{position:absolute;left:0;right:0;bottom:0;background:rgba(10,14,12,.72);padding:0 8px 9px}
+.band .bar{height:2px;background:rgba(255,255,255,.3);margin:0 -8px 8px}
+.band .bar u{display:block;height:2px;background:#fff}
+.band .names{display:flex;align-items:center;justify-content:space-between;font:600 10.5px -apple-system,sans-serif;color:rgba(255,255,255,.6)}
+.band .names .on{color:#fff}
+.band em{font-style:normal;background:#fff;color:var(--ink);border-radius:12px;padding:4px 9px}
+/* the page after the film */
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--ink);background:linear-gradient(rgba(255,255,255,0) 0,rgba(255,255,255,.6) 70px,#fff 118px)}
+.hd{padding:50px 14px 0}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl b{font-size:18px;font-weight:700;letter-spacing:-.2px}
+.exp{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+.deck{margin:7px 0 0 auto;width:max-content;background:var(--green);color:#fff;font:600 12px -apple-system,sans-serif;border-radius:14px;padding:6px 11px}
+.seg{display:flex;margin:9px 0 0;border-radius:10px;padding:3px;background:var(--well)}
+.seg i{flex:1;text-align:center;font:600 13px -apple-system,sans-serif;font-style:normal;padding:6px 0;border-radius:8px;color:var(--ink2)}
+.seg i.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bd{position:relative;flex:1;overflow:hidden;margin-top:8px}
+.sec{padding:4px 14px 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.sec em{font-style:normal;font-weight:600;color:var(--green);text-transform:none;letter-spacing:0}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 14px 10px}
+.row3>div{min-width:0}
+.row3 img{width:100%;aspect-ratio:4/3;border-radius:9px;object-fit:cover;display:block}
+.row3 b{display:block;font-size:12px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fade{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+/* tools */
+.tools .sec{padding:6px 14px 6px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;padding:0 14px 8px}
+.grid4>div{min-width:0;text-align:center}
+.grid4 i{display:flex;width:44px;height:44px;margin:0 auto;border-radius:11px;background:var(--well);align-items:center;justify-content:center}
+.grid4 img{width:24px;height:24px}
+.grid4 u{text-decoration:none;font:700 17px -apple-system,sans-serif;color:var(--green)}
+.grid4 b{display:block;font-size:10px;font-weight:500;line-height:1.2;margin-top:3px;color:var(--ink);height:24px;overflow:hidden}
+.grid4 .new i{background:#fff;border:1.5px dashed var(--green)}
+.grid4 .new b{color:var(--green);font-weight:700}
+/* maps */
+.mwrap{padding:0 14px}
+.map{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#e9ece8}
+.tiles{position:absolute;left:0;top:0;width:768px;height:768px;transform-origin:0 0;filter:saturate(.3) brightness(1.04)}
+.tiles img{position:absolute;width:256px;height:256px}
+.lim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.osm{position:absolute;right:4px;bottom:2px;font-size:8px;color:#555;background:rgba(255,255,255,.7);padding:0 3px;border-radius:3px}
+.heart{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:1.5px solid var(--red);box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:4}
+.heart svg{width:14px;height:14px}
+.heart.big{width:28px;height:28px;margin:-14px 0 0 -14px}
+.self{position:absolute;font:800 11.5px -apple-system,sans-serif;font-style:normal;color:var(--green);margin:15px 0 0 -24px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;z-index:4}
+.pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background-size:cover;background-position:center;background-color:var(--green)}
+.pin.dim{opacity:.55}
+.pin.picked{width:34px;height:34px;margin:-17px 0 0 -17px;border-width:2px;z-index:3}
+.anchor{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);border:1.5px solid #fff;z-index:2}
+.anchor s,.nb s{position:absolute;top:50%;transform:translateY(-50%);text-decoration:none;white-space:nowrap;font:500 9px/1.15 -apple-system,sans-serif;font-style:normal;color:var(--ink)}
+.anchor s{background:rgba(255,255,255,.92);border-radius:5px;padding:2px 4px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.anchor s b{display:block;font-weight:700}
+.anchor.r s,.nb.r s{left:9px}
+.anchor.l s,.nb.l s{right:9px;text-align:right}
+.nb{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#6b756f;z-index:1}
+.nb s{color:#3d4541;font-weight:600;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff}
+.water{position:absolute;font:italic 600 9px -apple-system,sans-serif;color:#2f6f9a;transform:translate(-50%,-50%);text-shadow:0 0 2px #fff,0 0 2px #fff}
+.msw{display:flex;margin:0 14px 7px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.msw i{flex:1;text-align:center;font:600 12px -apple-system,sans-serif;font-style:normal;padding:5px 0;color:var(--ink2)}
+.msw i.on{background:var(--green);color:#fff}
+.mlab{padding:2px 14px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.mlab+.mwrap{margin-bottom:8px}
+.drive{padding:6px 14px 0}
+.drive div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:3.5px 0;border-bottom:1px solid var(--line)}
+.drive b{font-weight:600}
+.drive span{color:var(--ink2);white-space:nowrap}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 14px 0;font-size:12px}
+.pl img{width:38px;height:30px;border-radius:6px;object-fit:cover}
+.pl b{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{color:var(--ink3);font-size:11px;white-space:nowrap}
+.fullmap{position:absolute;inset:0}
+.fullmap .map{border:0;border-radius:0}
+.back{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:400 22px/1 -apple-system,sans-serif;font-style:normal;color:var(--ink);z-index:6}
+.pcard{position:absolute;left:10px;right:10px;bottom:12px;background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.25);padding:9px;display:flex;gap:9px;z-index:6}
+.pcard img{flex:0 0 78px;width:78px;height:78px;border-radius:9px;object-fit:cover}
+.pcard b{display:block;font-size:14px}
+.pcard span{display:block;font-size:11.5px;color:var(--ink2);margin-top:1px}
+.pcard p{font-size:12px;line-height:1.35;color:var(--ink);margin:4px 0 0}
+/* order */
+table{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px}
+.ord td{padding:5px 10px 5px 0;white-space:nowrap}
+.ord span,.ln b{display:inline-block;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;margin-right:4px;color:#fff}
+.cO{background:#4b5563}.cS{background:#0E4534}.cH{background:#B4622B}.cC{background:#2f6f9a}.cL{background:#7a4a8c}
+.ord tr.same td:first-child{font-weight:700}
+.ord tr.same td:first-child::after{content:"　同一顺序";font-weight:500;font-size:11.5px;color:var(--red)}
+.ord tr.prop td{border-top:1px solid var(--line);padding-top:9px;font-weight:700;color:var(--green)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:900px}
+.ln{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start;background:none!important}
+.ln img{flex:0 0 76px;width:76px;height:57px;border-radius:7px;object-fit:cover}
+.ln div{min-width:0}
+.ln b{margin:0 0 3px}
+.ln.cO b{background:#4b5563}.ln.cS b{background:#0E4534}.ln.cH b{background:#B4622B}.ln.cC b{background:#2f6f9a}.ln.cL b{background:#7a4a8c}
+.ln p{font-size:12px;line-height:1.4;margin:0;color:var(--ink)}
+.fb{max-width:900px}
+.fb th{text-align:left;font-size:12.5px;color:var(--ink3);padding:4px 12px 6px 0}
+.fb td{vertical-align:top;padding:7px 12px 7px 0;border-top:1px solid var(--line);line-height:1.5}
+.fb td:first-child{width:42%;color:var(--ink)}
+.fb td:last-child{color:var(--ink2)}
+.q{font-size:15px;line-height:1.7;max-width:760px;padding-left:22px}
+.q li{margin-bottom:8px}
+.foot{font-size:12px;color:var(--ink3);margin-top:24px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.ln img{flex-basis:64px;width:64px;height:48px}.fb td:first-child{width:46%}}
+
+.mnote{padding:6px 14px 0;font-size:11px;color:var(--ink3)}
+
+.grid4 .new b{font-size:9px}
+
+.row3 b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:11.5px}
+
+.hd.nt{padding-top:52px}
+.bt{display:flex;gap:7px}
+.bt span{font:600 12.5px/1.2 -apple-system,sans-serif;border-radius:9px;padding:9px 11px;color:var(--green);border:1.5px solid var(--green);background:#fff}
+.bt span::after{content:" ›"}
+.bt.stack{flex-direction:column}
+.bt.stack .p,.bt.side .p{background:var(--green);color:#fff}
+.bt.side span{flex:1;text-align:center;padding:8px 6px}
+.bt.list{flex-direction:column;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.bt.list span{border:0;border-radius:0;color:var(--ink);display:flex;justify-content:space-between;padding:10px 12px}
+.bt.list span+span{border-top:1px solid var(--line)}
+.bt.list span::after{color:var(--ink3)}
+.bt.soft{flex-direction:column}
+.bt.soft span{border:0;background:var(--well);color:var(--ink)}
+.row3 u{display:block;text-decoration:none;font-size:11px;color:var(--ink2)}
+.meas{padding:0 14px 6px;font-size:11px;color:var(--ink3)}
+.tg{position:absolute;right:7px;top:7px;display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);overflow:hidden;z-index:6}
+.tg i{font:600 11px -apple-system,sans-serif;font-style:normal;padding:5px 9px;color:var(--ink2)}
+.tg i.on{background:var(--green);color:#fff}
+
+.b2{display:flex;gap:8px}
+.b2 span{flex:1;min-width:0;display:flex;font-family:-apple-system,sans-serif;color:var(--ink)}
+.b2 svg{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.b2 em{font-style:normal;display:block;min-width:0}
+.A span{flex-direction:column;gap:6px;padding:9px 10px 9px;border-radius:12px;background:var(--well)}
+.A i{display:flex}
+.A svg{width:18px;height:18px;stroke:var(--green)}
+.A em{font-size:12.5px;line-height:1.25;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.A em b{display:block;font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.A .p{background:var(--green)}
+.A .p svg{stroke:#fff}
+.A .p em{color:#fff}
+.A .p em b{color:#fff}
+.B span{height:80px;border-radius:12px;background-size:cover;background-position:center;align-items:flex-end;padding:7px 9px}
+.B em{font-size:12.5px;line-height:1.25;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.B em b{display:block;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap}
+.C span{align-items:center;gap:6px;height:42px;padding:0 9px;border-radius:10px;border:1.5px solid var(--green);background:#fff}
+.C svg{flex:0 0 17px;width:17px;height:17px;stroke:var(--green)}
+.C em{font-size:11.5px;line-height:1.2;font-weight:600;color:var(--green);white-space:nowrap}
+.C .p{background:var(--green)}
+.C .p svg{stroke:#fff}
+.C .p em{color:#fff}
+.D{gap:0;background:var(--green);border-radius:12px;overflow:hidden}
+.D span{justify-content:center;align-items:center;height:44px;text-align:center}
+.D span+span{border-left:1px solid rgba(255,255,255,.35)}
+.D em{font-size:11.5px;line-height:1.25;font-weight:600;color:#fff;white-space:nowrap}
+.strip{width:300px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff}
+.now .bt span{font:600 12.5px/1.2 -apple-system,sans-serif}
+</style></head><body>
+<h1>结束页：More about / Communities in 改成左右两个</h1>
+<p>这是设计稿，<strong>还没做进 app</strong>。电影放完后那一页，最上面的两个按钮现在是上下两条，换成左右并排，下面四种样子。</p>
+<p>左右并排后每个按钮只有半屏宽，"Communities in Suwanee" 一行放不下，所以四种都把字折成两行（名字不变）。</p>
+<h2>城市卡片（Suwanee）</h2>
+<div class="pair"><figure class="now"><div class="phone "><div class="place"><b>Suwanee</b>Gwinnett County, GA</div><div class="card"><div class="film" style="background-image:url(/demos/suwanee-city-ending-v1/film-last.jpg)"></div><div class="pg"><div class="again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Watch again</div><div class="discs"><i class="disc"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.600 12 20 12 20z"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M8 13V5h9l2 7-1 1h-5l1 5-2 1-4-6zM5 5v8"/></svg></i></div><div class="hd nt"><div class="bt stack"><span class="p">More about Suwanee</span><span>Communities in Suwanee</span></div><div class="seg"><i class="on">Highlights</i><i class="">Map</i><i class="">Tools</i></div></div><div class="bd"><div class="sec">Outdoors</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p49d4442a6d.jpg" alt=""><b>Town Center Park</b></div><div><img src="/demos/suwanee-city-ending-v1/p318e14b79d.jpg" alt=""><b>Town Center on Main</b></div><div><img src="/demos/suwanee-city-ending-v1/pac2ce2e994.jpg" alt=""><b>White Street Park / Harvest Farm</b></div></div><div class="sec">Things to do</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p5f24a6a75c.jpg" alt=""><b>Big Splash Interactive Fountain</b></div><div><img src="/demos/suwanee-city-ending-v1/pecfbbea762.jpg" alt=""><b>Gwinnett County Public Library - Suwanee Branch</b></div><div><img src="/demos/suwanee-city-ending-v1/p86642bdf82.jpg" alt=""><b>George Pierce Park Community Center</b></div></div><div class="sec">Eat & drink</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p16a6732b77.jpg" alt=""><b>Cafe Amico</b></div><div><img src="/demos/suwanee-city-ending-v1/p599e14be64.jpg" alt=""><b>Seaside Coastal Kitchen Suwanee</b></div><div><img src="/demos/suwanee-city-ending-v1/pf319ba93dc.jpg" alt=""><b>Suwanee Circle</b></div></div><div class="fade"></div></div></div></div><div class="tabbar"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>现在</b>：两条长按钮，上下叠着</figcaption></figure><figure><div class="phone "><div class="place"><b>Suwanee</b>Gwinnett County, GA</div><div class="card"><div class="film" style="background-image:url(/demos/suwanee-city-ending-v1/film-last.jpg)"></div><div class="pg"><div class="again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Watch again</div><div class="discs"><i class="disc"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.600 12 20 12 20z"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M8 13V5h9l2 7-1 1h-5l1 5-2 1-4-6zM5 5v8"/></svg></i></div><div class="hd nt"><div class="b2 A"><span class="p"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg></i><em>More about<br>Suwanee</em></span><span><i><svg viewBox="0 0 24 24"><path d="M3 11l5-4 5 4v8H3zM13 9l4-3 4 3v10h-8M7 19v-4h2v4"/></svg></i><em>Communities<br>in Suwanee</em></span></div><div class="seg"><i class="on">Highlights</i><i class="">Map</i><i class="">Tools</i></div></div><div class="bd"><div class="sec">Outdoors</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p49d4442a6d.jpg" alt=""><b>Town Center Park</b></div><div><img src="/demos/suwanee-city-ending-v1/p318e14b79d.jpg" alt=""><b>Town Center on Main</b></div><div><img src="/demos/suwanee-city-ending-v1/pac2ce2e994.jpg" alt=""><b>White Street Park / Harvest Farm</b></div></div><div class="sec">Things to do</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p5f24a6a75c.jpg" alt=""><b>Big Splash Interactive Fountain</b></div><div><img src="/demos/suwanee-city-ending-v1/pecfbbea762.jpg" alt=""><b>Gwinnett County Public Library - Suwanee Branch</b></div><div><img src="/demos/suwanee-city-ending-v1/p86642bdf82.jpg" alt=""><b>George Pierce Park Community Center</b></div></div><div class="sec">Eat & drink</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p16a6732b77.jpg" alt=""><b>Cafe Amico</b></div><div><img src="/demos/suwanee-city-ending-v1/p599e14be64.jpg" alt=""><b>Seaside Coastal Kitchen Suwanee</b></div><div><img src="/demos/suwanee-city-ending-v1/pf319ba93dc.jpg" alt=""><b>Suwanee Circle</b></div></div><div class="fade"></div></div></div></div><div class="tabbar"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>A　两块小卡片</b>：每块左上一个小图标，下面两行字。左边绿底白字，右边浅灰底。</figcaption></figure><figure><div class="phone "><div class="place"><b>Suwanee</b>Gwinnett County, GA</div><div class="card"><div class="film" style="background-image:url(/demos/suwanee-city-ending-v1/film-last.jpg)"></div><div class="pg"><div class="again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Watch again</div><div class="discs"><i class="disc"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.600 12 20 12 20z"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M8 13V5h9l2 7-1 1h-5l1 5-2 1-4-6zM5 5v8"/></svg></i></div><div class="hd nt"><div class="b2 B"><span style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.62)),url(/demos/end-page-buttons-v2/town.jpg)"><em>More about<br>Suwanee ›</em></span><span style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.62)),url(/demos/end-page-buttons-v2/community.jpg)"><em>Communities<br>in Suwanee ›</em></span></div><div class="seg"><i class="on">Highlights</i><i class="">Map</i><i class="">Tools</i></div></div><div class="bd"><div class="sec">Outdoors</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p49d4442a6d.jpg" alt=""><b>Town Center Park</b></div><div><img src="/demos/suwanee-city-ending-v1/p318e14b79d.jpg" alt=""><b>Town Center on Main</b></div><div><img src="/demos/suwanee-city-ending-v1/pac2ce2e994.jpg" alt=""><b>White Street Park / Harvest Farm</b></div></div><div class="sec">Things to do</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p5f24a6a75c.jpg" alt=""><b>Big Splash Interactive Fountain</b></div><div><img src="/demos/suwanee-city-ending-v1/pecfbbea762.jpg" alt=""><b>Gwinnett County Public Library - Suwanee Branch</b></div><div><img src="/demos/suwanee-city-ending-v1/p86642bdf82.jpg" alt=""><b>George Pierce Park Community Center</b></div></div><div class="sec">Eat & drink</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p16a6732b77.jpg" alt=""><b>Cafe Amico</b></div><div><img src="/demos/suwanee-city-ending-v1/p599e14be64.jpg" alt=""><b>Seaside Coastal Kitchen Suwanee</b></div><div><img src="/demos/suwanee-city-ending-v1/pf319ba93dc.jpg" alt=""><b>Suwanee Circle</b></div></div><div class="fade"></div></div></div></div><div class="tabbar"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>B　照片卡片</b>：两块都是一张照片，字压在照片下部。左边用这座城自己的照片，右边用城里某个社区的封面。最不像按钮、最像内容，但照片要从数据里挑。</figcaption></figure><figure><div class="phone "><div class="place"><b>Suwanee</b>Gwinnett County, GA</div><div class="card"><div class="film" style="background-image:url(/demos/suwanee-city-ending-v1/film-last.jpg)"></div><div class="pg"><div class="again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Watch again</div><div class="discs"><i class="disc"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.600 12 20 12 20z"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M8 13V5h9l2 7-1 1h-5l1 5-2 1-4-6zM5 5v8"/></svg></i></div><div class="hd nt"><div class="b2 C"><span class="p"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><em>More about<br>Suwanee</em></span><span><svg viewBox="0 0 24 24"><path d="M3 11l5-4 5 4v8H3zM13 9l4-3 4 3v10h-8M7 19v-4h2v4"/></svg><em>Communities<br>in Suwanee</em></span></div><div class="seg"><i class="on">Highlights</i><i class="">Map</i><i class="">Tools</i></div></div><div class="bd"><div class="sec">Outdoors</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p49d4442a6d.jpg" alt=""><b>Town Center Park</b></div><div><img src="/demos/suwanee-city-ending-v1/p318e14b79d.jpg" alt=""><b>Town Center on Main</b></div><div><img src="/demos/suwanee-city-ending-v1/pac2ce2e994.jpg" alt=""><b>White Street Park / Harvest Farm</b></div></div><div class="sec">Things to do</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p5f24a6a75c.jpg" alt=""><b>Big Splash Interactive Fountain</b></div><div><img src="/demos/suwanee-city-ending-v1/pecfbbea762.jpg" alt=""><b>Gwinnett County Public Library - Suwanee Branch</b></div><div><img src="/demos/suwanee-city-ending-v1/p86642bdf82.jpg" alt=""><b>George Pierce Park Community Center</b></div></div><div class="sec">Eat & drink</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p16a6732b77.jpg" alt=""><b>Cafe Amico</b></div><div><img src="/demos/suwanee-city-ending-v1/p599e14be64.jpg" alt=""><b>Seaside Coastal Kitchen Suwanee</b></div><div><img src="/demos/suwanee-city-ending-v1/pf319ba93dc.jpg" alt=""><b>Suwanee Circle</b></div></div><div class="fade"></div></div></div></div><div class="tabbar"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>C　图标 + 两行字的按钮</b>：和现在一样高矮的圆角按钮，左边绿底、右边绿边框，图标在字前面，字折成两行。最接近现在，只是并排了。</figcaption></figure><figure><div class="phone "><div class="place"><b>Suwanee</b>Gwinnett County, GA</div><div class="card"><div class="film" style="background-image:url(/demos/suwanee-city-ending-v1/film-last.jpg)"></div><div class="pg"><div class="again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Watch again</div><div class="discs"><i class="disc"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.600 12 20 12 20z"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg></i><i class="disc"><svg viewBox="0 0 24 24"><path d="M8 13V5h9l2 7-1 1h-5l1 5-2 1-4-6zM5 5v8"/></svg></i></div><div class="hd nt"><div class="b2 D"><span><em>More about<br>Suwanee</em></span><span><em>Communities<br>in Suwanee</em></span></div><div class="seg"><i class="on">Highlights</i><i class="">Map</i><i class="">Tools</i></div></div><div class="bd"><div class="sec">Outdoors</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p49d4442a6d.jpg" alt=""><b>Town Center Park</b></div><div><img src="/demos/suwanee-city-ending-v1/p318e14b79d.jpg" alt=""><b>Town Center on Main</b></div><div><img src="/demos/suwanee-city-ending-v1/pac2ce2e994.jpg" alt=""><b>White Street Park / Harvest Farm</b></div></div><div class="sec">Things to do</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p5f24a6a75c.jpg" alt=""><b>Big Splash Interactive Fountain</b></div><div><img src="/demos/suwanee-city-ending-v1/pecfbbea762.jpg" alt=""><b>Gwinnett County Public Library - Suwanee Branch</b></div><div><img src="/demos/suwanee-city-ending-v1/p86642bdf82.jpg" alt=""><b>George Pierce Park Community Center</b></div></div><div class="sec">Eat & drink</div><div class="row3"><div><img src="/demos/suwanee-city-ending-v1/p16a6732b77.jpg" alt=""><b>Cafe Amico</b></div><div><img src="/demos/suwanee-city-ending-v1/p599e14be64.jpg" alt=""><b>Seaside Coastal Kitchen Suwanee</b></div><div><img src="/demos/suwanee-city-ending-v1/pf319ba93dc.jpg" alt=""><b>Suwanee Circle</b></div></div><div class="fade"></div></div></div></div><div class="tabbar"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>D　一条分成两半</b>：一个整体的绿色长条，中间一条细线隔开，两边各一句。最省地方，两个一样重要。</figcaption></figure></div>
+<h2>社区卡片上同一个样子（Avensong）</h2>
+<p>社区的两个按钮是 "More about Avensong" 和 "Homes for sale in Avensong"。</p>
+<div class="pair"><figure><div class="strip"><div class="b2 A"><span class="p"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg></i><em>More about<br>Avensong</em></span><span><i><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg></i><em>Homes for sale<br>in Avensong</em></span></div></div><figcaption><b>A</b></figcaption></figure><figure><div class="strip"><div class="b2 B"><span style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.62)),url(/demos/end-page-buttons-v2/community.jpg)"><em>More about<br>Avensong ›</em></span><span style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.62)),url(/demos/end-page-buttons-v2/community.jpg)"><em>Homes for sale<br>in Avensong ›</em></span></div></div><figcaption><b>B</b></figcaption></figure><figure><div class="strip"><div class="b2 C"><span class="p"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><em>More about<br>Avensong</em></span><span><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg><em>Homes for sale<br>in Avensong</em></span></div></div><figcaption><b>C</b></figcaption></figure><figure><div class="strip"><div class="b2 D"><span><em>More about<br>Avensong</em></span><span><em>Homes for sale<br>in Avensong</em></span></div></div><figcaption><b>D</b></figcaption></figure></div>
+<h2>怎么回</h2>
+<p>回一个字母就行，比如 "<strong>A</strong>"。我建议 <strong>A</strong>：两块一眼分得出先后，图标让人一眼知道哪个是介绍、哪个是房子/社区；B 最好看但要多挑一张照片，挑错了会难看。</p>
+<p class="foot">B 的照片只是示意：右边那张不是 Suwanee 某个具体社区，Avensong 两块用的是同一张社区入口照片。</p>
+</body></html>

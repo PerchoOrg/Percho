@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:40 UTC — phase724: demo — the end page's two ways on, side by side
+
+**Objective**: owner: 「more about xxx and communities in xxx 有点呆板 搞成左右两个按键 设计几个样式给我看看」 — the after-film page's two worded buttons (phase717, stacked full-width) put next to each other.
+**Actions**: `apps/web/public/demos/end-page-buttons-v2/` (Chinese, read-only), built from v1's phone: today's stack, then A small cards (icon over a two-line label, green / grey), B photo cards (the city's own photo / a community cover, label over it), C icon buttons (filled / outlined, as tall as today), D one green bar split in two. Each also as a strip for a community ("More about Avensong" / "Homes for sale in Avensong").
+**Decisions**: half a screen (~170 pt) cannot hold "Communities in Suwanee" on one line at today's 15 pt, so every option wraps the label to two lines rather than changing the words he named in phase717. Recommended A. B's photos are placeholders — the right-hand picture would have to be chosen from the city's communities, which nothing picks today.
+**Next steps**: on his letter, change `styles.way*` and the head layout in `components/community/AroundPage.tsx`; mobile, so it reaches the store app with an OTA.
+
 ## 2026-12-06 23:10 UTC — phase723: the city card's deck button says "Community"
 
 **Objective**: owner: 「city card 右下角的communities被省略了 fix 用community就行」 — the round deck button's word "Communities" did not fit `ACTIONS_WIDTH` (72) and showed as "Communit…".
