@@ -89,6 +89,15 @@ export function cityLinks(c: CityPlace): Links {
   if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
 
   const district = CITY_DISTRICTS[key(c.name)] ?? county?.district;
+  const slug = c.name.trim().toLowerCase().replace(/\s+/g, '-');
+  // The sites a community's Tools lead its Schools and Community groups with
+  // (owner 2026-12-05, on Avensong: 「schools 里为啥没有great schools」, 「community
+  // 里为啥没有nextdoor」) — a city's had neither (phase714).
+  links.push({
+    group: 'Schools',
+    label: 'GreatSchools',
+    url: `https://www.greatschools.org/georgia/${slug}/`,
+  });
   if (district) links.push({ group: 'Schools', label: 'School district', url: district });
 
   // Crime figures are not on the page; the agencies' own map is one tap away.
@@ -111,6 +120,11 @@ export function cityLinks(c: CityPlace): Links {
 
   // What residents wrote about living there (owner 2026-11-22: "resources可以
   // 加一些评论文章"). Niche addresses a place as <city>-<county>-<state>.
+  links.push({
+    group: 'Community',
+    label: 'Nextdoor',
+    url: `https://nextdoor.com/city/${slug}--ga/`,
+  });
   if (c.county)
     links.push({
       group: 'Community',

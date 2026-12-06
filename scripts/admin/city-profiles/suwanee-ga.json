@@ -481,6 +481,67 @@
         ]
       },
       {
+        "say": "Suwanee's Town Center opened in 2009: a park, a plaza and City Hall, where the town gathers for concerts, with public art along its walks.",
+        "chapter": "downtown",
+        "shots": [
+          {
+            "photo": "84446a55",
+            "label": "Suwanee City Hall",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "2005–09",
+              "label": "Town Center Park and City Hall",
+              "source": "City of Suwanee"
+            }
+          },
+          {
+            "photo": "ac380f96",
+            "label": "Town Center Park",
+            "weight": 6
+          },
+          {
+            "photo": "d2a19432",
+            "weight": 5
+          }
+        ]
+      },
+      {
+        "say": "In 2024 Suwanee opened a second downtown park, Town Center on Main, beside the library.",
+        "chapter": "downtown",
+        "shots": [
+          {
+            "photo": "56cb362f",
+            "label": "Town Center on Main",
+            "callout": {
+              "type": "stat",
+              "big": "2024",
+              "label": "a second downtown park · 13 acres",
+              "source": "City of Suwanee"
+            }
+          },
+          {
+            "photo": "4d0134b9",
+            "label": "Suwanee Library"
+          }
+        ]
+      },
+      {
+        "say": "A greenway follows Suwanee Creek through town, over boardwalks, to lakes tucked between the neighbourhoods.",
+        "chapter": "outdoor",
+        "shots": [
+          {
+            "photo": "52f135cb",
+            "label": "Suwanee Creek Greenway",
+            "weight": 7
+          },
+          {
+            "photo": "b825542f",
+            "label": "Sims Lake Park"
+          }
+        ]
+      },
+      {
         "say": "Around Suwanee, public schools rank near the top of Georgia: Riverwatch Middle is seventh in the state and Lambert High ninth.",
         "chapter": "schools",
         "shots": [
@@ -636,67 +697,6 @@
           {
             "photo": "d537094e",
             "weight": 6
-          }
-        ]
-      },
-      {
-        "say": "Suwanee's Town Center opened in 2009: a park, a plaza and City Hall, where the town gathers for concerts, with public art along its walks.",
-        "chapter": "downtown",
-        "shots": [
-          {
-            "photo": "84446a55",
-            "label": "Suwanee City Hall",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "2005–09",
-              "label": "Town Center Park and City Hall",
-              "source": "City of Suwanee"
-            }
-          },
-          {
-            "photo": "ac380f96",
-            "label": "Town Center Park",
-            "weight": 6
-          },
-          {
-            "photo": "d2a19432",
-            "weight": 5
-          }
-        ]
-      },
-      {
-        "say": "In 2024 Suwanee opened a second downtown park, Town Center on Main, beside the library.",
-        "chapter": "downtown",
-        "shots": [
-          {
-            "photo": "56cb362f",
-            "label": "Town Center on Main",
-            "callout": {
-              "type": "stat",
-              "big": "2024",
-              "label": "a second downtown park · 13 acres",
-              "source": "City of Suwanee"
-            }
-          },
-          {
-            "photo": "4d0134b9",
-            "label": "Suwanee Library"
-          }
-        ]
-      },
-      {
-        "say": "A greenway follows Suwanee Creek through town, over boardwalks, to lakes tucked between the neighbourhoods.",
-        "chapter": "outdoor",
-        "shots": [
-          {
-            "photo": "52f135cb",
-            "label": "Suwanee Creek Greenway",
-            "weight": 7
-          },
-          {
-            "photo": "b825542f",
-            "label": "Sims Lake Park"
           }
         ]
       }

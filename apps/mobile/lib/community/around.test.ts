@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
 	alsoHereLine,
 	aroundRegion,
+	aroundTitle,
+	distanceFrom,
+	driveLabel,
+	labelSides,
+	limitsFrame,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	parseAround,
 	ratingLine,
+	regionFrame,
 } from "./around";
 
 const place = (id: string, lat: number, lng: number) => ({
@@ -128,5 +134,132 @@ describe("mapPlaces", () => {
 		});
 		expect(numberedPlaces(around!).map((p) => p.id)).toEqual(["a"]);
 		expect(mapPlaces(around!).map((p) => p.id)).toEqual(["a", "club"]);
+	});
+});
+
+describe("a city's page (phase714)", () => {
+	const SUWANEE = {
+		community: { name: "Suwanee", lat: 34.0568, lng: -84.0647 },
+		scope: "city",
+		kinds: [
+			{
+				key: "outdoors",
+				label: "Outdoors",
+				places: [place("1", 34.0515, -84.0713), place("2", 34.06, -84.05)],
+			},
+		],
+		region: {
+			limits: [
+				{ lat: 34.02, lng: -84.11 },
+				{ lat: 34.02, lng: -84.02 },
+				{ lat: 34.08, lng: -84.02 },
+				{ lat: 34.08, lng: -84.11 },
+				{ lat: "x", lng: 0 },
+			],
+			anchors: [
+				{
+					name: "Downtown Atlanta",
+					lat: 33.749,
+					lng: -84.388,
+					miles: 33,
+					minutes: { min: 49, max: 74 },
+				},
+				{ name: "Perimeter Center", lat: 33.9235, lng: -84.3414 },
+				{ name: "MARTA Doraville", lat: 33.9026, lng: -84.2803 },
+				{ name: "no point" },
+				{ lat: 33.9, lng: -84.3 },
+			],
+			neighbours: [{ name: "Duluth", lat: 34.0029, lng: -84.1446 }, null],
+		},
+	};
+
+	it("reads the scope and the region, dropping what is malformed", () => {
+		const out = parseAround(SUWANEE);
+		expect(out?.scope).toBe("city");
+		expect(out?.region?.limits).toHaveLength(4);
+		expect(out?.region?.anchors.map((a) => a.name)).toEqual([
+			"Downtown Atlanta",
+			"Perimeter Center",
+			"MARTA Doraville",
+		]);
+		expect(out?.region?.anchors[0]).toMatchObject({
+			miles: 33,
+			minutes: { min: 49, max: 74 },
+		});
+		expect(out?.region?.anchors[1]?.minutes).toBeUndefined();
+		expect(out?.region?.neighbours).toEqual([
+			{ name: "Duluth", lat: 34.0029, lng: -84.1446 },
+		]);
+	});
+
+	it("reads no region off a community's answer, and none that holds nothing", () => {
+		const { scope: _scope, ...community } = SUWANEE;
+		expect(parseAround(community)?.region).toBeUndefined();
+		expect(parseAround(community)?.scope).toBeUndefined();
+		expect(
+			parseAround({ ...SUWANEE, region: { limits: [{ lat: 1, lng: 1 }] } })
+				?.region,
+		).toBeUndefined();
+	});
+
+	it('titles the page by its scope, with no "more"', () => {
+		const city = parseAround(SUWANEE);
+		const { scope: _scope, ...community } = SUWANEE;
+		expect(city && aroundTitle(city)).toBe("2 places in Suwanee");
+		const near = parseAround(community);
+		expect(near && aroundTitle(near)).toBe("2 places nearby");
+		const one = parseAround({
+			...community,
+			kinds: [
+				{ key: "eat", label: "Eat", places: [place("1", 34.05, -84.07)] },
+			],
+		});
+		expect(one && aroundTitle(one)).toBe("1 place nearby");
+	});
+
+	it("says what a place's distance is from", () => {
+		expect(
+			distanceFrom({ community: { name: "Suwanee" }, scope: "city" }),
+		).toBe("downtown Suwanee");
+		expect(distanceFrom({ community: { name: "Avensong" } })).toBe("Avensong");
+	});
+
+	it("prints a drive as clear roads to rush hour", () => {
+		expect(driveLabel({ min: 49, max: 74 })).toBe("49–74 min");
+		expect(driveLabel({ min: 30, max: 30 })).toBe("30 min");
+	});
+
+	it("frames the region round the city and every anchor, the city round its limits", () => {
+		const city = parseAround(SUWANEE);
+		if (!city?.region) throw new Error("no region");
+		const wide = regionFrame(city);
+		// Downtown Atlanta to the city's north edge, with a margin.
+		expect(wide?.latitudeDelta).toBeGreaterThan(34.08 - 33.749);
+		expect(wide?.longitudeDelta).toBeGreaterThan(-84.02 - -84.388);
+		const tight = limitsFrame(city.region);
+		expect(tight?.latitude).toBeCloseTo(34.05, 2);
+		expect(tight?.latitudeDelta).toBeLessThan(0.1);
+		expect(limitsFrame({ limits: [], anchors: [], neighbours: [] })).toBeNull();
+	});
+
+	it("hangs a name on the left when another dot sits just to its right", () => {
+		const frame = {
+			latitude: 33.9,
+			longitude: -84.2,
+			latitudeDelta: 0.6,
+			longitudeDelta: 0.7,
+		};
+		// Perimeter Center, with MARTA Doraville a little east of it, and
+		// Downtown Atlanta far to the south.
+		expect(
+			labelSides(
+				[
+					{ lat: 33.9235, lng: -84.3414 },
+					{ lat: 33.9026, lng: -84.2803 },
+					{ lat: 33.749, lng: -84.388 },
+				],
+				frame,
+			),
+		).toEqual(["left", "right", "right"]);
 	});
 });
