@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:59 UTC — phase730.1: production OTA — phase730
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — last were phase725.1's (`4dd7ecac…` / `ad5276b2…`). Main `15e86fdd`'s `apps/mobile` differs from those tags by phase730 only (the You page's priority dots, the liked-places sheet) — no other session's app change was waiting. Main whole from ws8, each runtime's `app.json` from its last tag, `modules/` out; tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `28eda1e4-8ebb-437f-a367-e7f77442df49`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `f103be16-6663-4bc7-bd2e-d0a10c7b64f6`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `15e86fdd`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-06 23:52 UTC — phase730: the You page's priority dots fill from the first, and the liked places can be un-liked from the facts
 
 **Objective**: owner, on `/demos/you-preferences-v1` (phase728): 「你的建议」, then 「按照你说的做」 — option A for the dots, and the "places you liked" list.
