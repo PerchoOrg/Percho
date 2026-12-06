@@ -7,7 +7,12 @@
  * library already holds inside them to the city, and (3) writes one sentence
  * for each listed place that has none, kept on the place.
  *
- * It searches for nothing: every place is one a community's or the city's own
+ * Then (4) the places the city is KNOWN for (phase726), as its research names
+ * them — or, for a city researched before research was asked, one call that
+ * asks only that. A name the library does not picture is looked up once and
+ * given two photos: about four cents a place, at most twenty-five.
+ *
+ * Steps 1–3 search for nothing: every place is one a community's or the city's own
  * run already stored (`pois`), with a photo — and so already chosen once. No
  * rating bar on top of that: inside a city's limits the library holds a few
  * dozen places, and the Kroger and the Lowe's are among the answers a buyer
@@ -28,14 +33,23 @@
  */
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { buildPlaceNotesPrompt } from '../../apps/web/lib/ai/community-tour-prompt.js';
+import {
+  buildCityKnownPrompt,
+  buildPlaceNotesPrompt,
+} from '../../apps/web/lib/ai/community-tour-prompt.js';
+import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
 import { aroundKind } from '../../apps/web/lib/communities/around.js';
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
-import type { PlaceResult } from '../../apps/web/lib/poi/google-places.js';
+import { CITY_SCOPE } from '../../apps/web/lib/poi/entity-scope.js';
+import { type PlaceResult, searchText } from '../../apps/web/lib/poi/google-places.js';
+import { fetchPhotosForPoi } from '../../apps/web/lib/poi/poi-actions-core.js';
+import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
+import { nameKey } from '../../apps/web/lib/poi/stored-places.js';
 import { parsePlaceNotes } from '../../apps/web/lib/poi/tour-steps/around.js';
 import { askFromMemory } from '../../apps/web/lib/poi/tour-steps/research.js';
+import { tagPoiPhoto } from '../../apps/web/lib/poi/vision-tagger.js';
 
 const NOTES_PER_CALL = 60;
 const NOTES_MAX_TOKENS = 4000;
@@ -75,7 +89,7 @@ async function main() {
   );
   const { data: city, error } = await sb
     .from('cities')
-    .select('id, name, lat, lng, boundary')
+    .select('id, name, state, lat, lng, boundary')
     .eq('slug', slug)
     .maybeSingle();
   if (error || !city) throw new Error(`No city "${slug}": ${error?.message ?? 'not found'}`);
@@ -192,6 +206,95 @@ async function main() {
     `places … ${inside.length} in the library inside the limits, ${pictured.size} with a photo, ${added} ${dry ? 'would be' : ''} linked now`,
   );
 
+  // The places the city is known for. A name the library already pictures is
+  // just linked; any other is looked up once, by name, inside the limits.
+  const known = dry ? [] : await knownPlaces(sb, city);
+  const gained: string[] = [];
+  for (const k of known) {
+    const key = nameKey(k.name);
+    const stored = inside.find(
+      (r) => pictured.has(r.id) && nameKey(r.raw_place?.displayName?.text ?? '') === key,
+    );
+    let poiId = stored?.id ?? null;
+    let place = stored?.raw_place ?? null;
+    if (!poiId) {
+      try {
+        place =
+          (
+            await searchText(`${k.name}, ${city.name}, ${city.state ?? 'GA'}`, {
+              center: centre,
+              radiusMeters: reach,
+            })
+          )[0] ?? null;
+      } catch (err) {
+        console.warn(`  not found: ${k.name} — ${(err as Error).message}`);
+        continue;
+      }
+      const at = place?.location;
+      if (!place?.id || !at || !place.photos?.length) continue;
+      if (insideLimits(boundary, { lat: at.latitude, lng: at.longitude }) !== true) continue;
+      if (place.businessStatus && place.businessStatus !== 'OPERATIONAL') continue;
+      if (
+        isReligiousPlace({
+          name: place.displayName?.text ?? k.name,
+          primaryType: place.primaryType ?? null,
+          types: place.types ?? null,
+        })
+      ) {
+        continue;
+      }
+      const { data: poi, error: pErr } = await sb
+        .from('pois')
+        .upsert(
+          {
+            google_place_id: place.id,
+            display_name: place.displayName?.text || k.name,
+            formatted_address: place.formattedAddress ?? null,
+            primary_type: place.primaryType ?? null,
+            types: place.types ?? null,
+            rating: place.rating ?? null,
+            user_ratings_total: place.userRatingCount ?? null,
+            raw_place: place,
+            location: `(${at.longitude},${at.latitude})`,
+            refreshed_at: new Date().toISOString(),
+          },
+          { onConflict: 'google_place_id' },
+        )
+        .select('id')
+        .single();
+      if (pErr || !poi) continue;
+      poiId = poi.id as string;
+    }
+    if (!place) continue;
+    if (!linked.has(poiId)) {
+      const { error: lErr } = await sb.from('city_pois').insert({
+        city_id: city.id,
+        poi_id: poiId,
+        intent_bucket: bucketFromPlace(place),
+        status: 'candidate',
+        distance_m: distance(place),
+      });
+      if (lErr) continue;
+      linked.set(poiId, 'candidate');
+    }
+    if (!stored) {
+      await fetchPhotosForPoi(CITY_SCOPE, city.id as string, poiId, { max: 2, actor: 'service' });
+      const { data: untagged } = await sb
+        .from('poi_photos')
+        .select('id')
+        .eq('poi_id', poiId)
+        .is('tagged_at', null);
+      for (const ph of untagged ?? []) await tagPoiPhoto(ph.id as string);
+      gained.push(place.displayName?.text ?? k.name);
+    }
+    if (k.highlight) {
+      await sb.from('pois').update({ note: k.highlight }).eq('id', poiId).is('note', null);
+    }
+  }
+  console.log(
+    `known … ${dry ? 'not asked (dry)' : `${known.length} named, ${gained.length} new to the library${gained.length ? `: ${gained.join(', ')}` : ''}`}`,
+  );
+
   // One sentence for every place the page may list that has none: the linked
   // ones inside the limits, and the film's own wherever they are.
   const byId = new Map(near.map((r) => [r.id, r]));
@@ -244,6 +347,39 @@ async function main() {
   console.log(
     `notes … ${wanting.length} place(s) without one, ${dry ? 'none written (dry)' : `${written} written`}`,
   );
+}
+
+/**
+ * What the city is known for: the newest research that says, else one call
+ * that asks only that (a city researched before phase726).
+ */
+async function knownPlaces(
+  // biome-ignore lint/suspicious/noExplicitAny: an untyped admin client, as in the other admin scripts
+  sb: any,
+  city: { id: string; name: string; state: string | null },
+): Promise<KnownPlace[]> {
+  const { data: runs } = await sb
+    .from('city_tour_runs')
+    .select('step_results')
+    .eq('city_id', city.id)
+    .order('created_at', { ascending: false })
+    .limit(5);
+  for (const run of runs ?? []) {
+    const agents = (run.step_results?.agent_research?.agents ?? {}) as Record<
+      string,
+      { parsed?: unknown } | null
+    >;
+    for (const agent of Object.values(agents)) {
+      const named = parseKnownPlaces(agent?.parsed ?? null);
+      if (named.length > 0) return named;
+    }
+  }
+  const answer = await askFromMemory(buildCityKnownPrompt(city), 4000);
+  if (!answer.ok) {
+    console.warn(`  known-places call failed: ${answer.error ?? 'no answer'}`);
+    return [];
+  }
+  return parseKnownPlaces(answer.text);
 }
 
 main().catch((err) => {
