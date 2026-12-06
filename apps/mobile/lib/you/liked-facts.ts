@@ -30,6 +30,12 @@ export interface LikedPlace {
 	/** The city it is in — its own name, for a city. */
 	city: string;
 	glance?: PlaceGlance;
+	/** The list's row (phase730): the place's name, a line under it, a picture. */
+	title: string;
+	subtitle: string;
+	thumbUrl?: string;
+	/** The unit a like credits, so the heart can be given back. */
+	geoUnitId?: string;
 }
 
 export interface LikedFacts {
@@ -53,6 +59,24 @@ function span<T>(
 		if (high === undefined || rank(item) > rank(high)) high = item;
 	}
 	return low === undefined || high === undefined ? null : { low, high };
+}
+
+/**
+ * The liked places the facts are read from, latest like first — the list the
+ * group's "places you liked" row opens (phase730; owner, 2026-12-06: 「from the
+ * places you liked 这一块能人工改吗？」). Taking a heart off one there is how
+ * the facts are changed: they stay a reading of the likes, never a value of
+ * their own.
+ */
+export function likedPlaces(
+	savedIds: readonly string[],
+	places: readonly LikedPlace[],
+): LikedPlace[] {
+	const byId = new Map(places.map((p) => [p.id, p]));
+	return savedIds.flatMap((id) => {
+		const p = byId.get(id);
+		return p ? [p] : [];
+	});
 }
 
 export function likedFacts(
