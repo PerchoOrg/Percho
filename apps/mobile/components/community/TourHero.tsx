@@ -61,11 +61,14 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCommunityAround } from "../../hooks/use-community-around";
+import type { AroundLevel } from "../../lib/community/around";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import {
+	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
 	AROUND_OPEN_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
+	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
 	AROUND_RESOURCES_TAP_TARGET,
 	aroundLinkUrl,
@@ -161,9 +164,9 @@ export interface TourHeroProps {
 	 * the film, photos and map (`AroundPage`), at either size (phase681;
 	 * owner: 「小屏幕 以及大屏幕 的最后结尾要和feed里保持一样」). `body`: the
 	 * film playing is the cut without its end card, as on the card. Absent for
-	 * a city, and for a Spotlight.
+	 * a Spotlight. `scope`: the place is a city (phase714), read by its slug.
 	 */
-	aroundOf?: { slug: string; body: boolean };
+	aroundOf?: { slug: string; body: boolean; scope?: "city" };
 }
 
 /** A touch on the page after the film that moved less than this was a tap. */
@@ -374,7 +377,12 @@ export function TourHero(props: TourHeroProps) {
 	// The page after the film. The mark is on the film that is playing: the
 	// body cut's own, or the whole film's.
 	const aroundSlug = aroundOf?.slug;
-	const around = useCommunityAround(aroundSlug ?? "", !!aroundSlug);
+	const aroundScope = aroundOf?.scope;
+	const around = useCommunityAround(
+		aroundSlug ?? "",
+		!!aroundSlug,
+		aroundScope ?? "community",
+	);
 	const stopAt =
 		around && around.kinds.length > 0
 			? aroundOf?.body
@@ -387,6 +395,8 @@ export function TourHero(props: TourHeroProps) {
 	const [ended, setEnded] = useState(false);
 	const onStop = useCallback(() => setEnded(true), []);
 	const [aroundMode, setAroundMode] = useState<AroundMode>("photos");
+	// A city's map: the region round it first, or the city itself.
+	const [aroundLevel, setAroundLevel] = useState<AroundLevel>("region");
 	const watchAgain = () => {
 		seekRef.current?.(0);
 		setAroundMode("photos");
@@ -412,16 +422,25 @@ export function TourHero(props: TourHeroProps) {
 		const link = aroundLinkUrl(target);
 		if (link !== null) return void openLink(link);
 		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
+		if (target === AROUND_REGION_TAP_TARGET) return setAroundLevel("region");
+		if (target === AROUND_CITY_TAP_TARGET) return setAroundLevel("city");
 		if (!aroundSlug) return;
+		// A city's map opens in its scope, on the level this page was showing.
+		const params = aroundScope
+			? { slug: aroundSlug, scope: aroundScope }
+			: { slug: aroundSlug };
 		if (target === AROUND_OPEN_TAP_TARGET) {
-			router.push({ pathname: "/around/[slug]", params: { slug: aroundSlug } });
+			router.push({
+				pathname: "/around/[slug]",
+				params: aroundScope ? { ...params, level: aroundLevel } : params,
+			});
 			return;
 		}
 		const place = aroundPlaceId(target);
 		if (place !== null) {
 			router.push({
 				pathname: "/around/[slug]",
-				params: { slug: aroundSlug, place },
+				params: { ...params, place },
 			});
 		}
 	};
@@ -578,6 +597,7 @@ export function TourHero(props: TourHeroProps) {
 							around={around}
 							{...(heroUrl ? { poster: heroUrl } : {})}
 							mode={aroundMode}
+							level={aroundLevel}
 							arm={arm}
 							// Level with the top row, past the back button.
 							top={insets.top + CORNER_INSET}

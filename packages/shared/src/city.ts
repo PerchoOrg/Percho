@@ -134,6 +134,13 @@ export interface CityDetailDTO extends CityFundamentals {
     bucketLabel?: string;
   }>;
   /**
+   * The film without its end card, and its own segments (phase714) — what the
+   * page plays when the city's film ends on the page after it, as a
+   * community's does. Absent everywhere else.
+   */
+  bodyVideoUrl?: string;
+  bodyTourSegments?: CityDetailDTO['tourSegments'];
+  /**
    * The film's photos as stills, in film order (phase574) — the other half of
    * the hero's Video / Photos switch. The community page's shape
    * (`apps/web/lib/communities/photos.ts`). Absent when there are none.

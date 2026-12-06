@@ -244,12 +244,18 @@ export function buildPlaceNotesPrompt(ctx: {
   community: string;
   city: string | null;
   places: ReadonlyArray<{ id: string; name: string; type: string | null; miles: number }>;
+  /** The places are a city's own (phase714): `community` is then the city's name. */
+  scope?: 'city';
 }): string {
   const where = ctx.city ? `${ctx.city}, Georgia` : 'Georgia';
+  const about =
+    ctx.scope === 'city'
+      ? `These places are in and around ${ctx.community}, a city in Georgia.`
+      : `These places are near ${ctx.community}, a residential community in ${where}.`;
   const lines = ctx.places
     .map((p) => `${p.id} | ${p.name} | ${p.type ?? 'place'} | ${p.miles.toFixed(1)} mi`)
     .join('\n');
-  return `These places are near ${ctx.community}, a residential community in ${where}.
+  return `${about}
 For each, write ONE sentence a resident would say to a newcomer: what it is,
 and what you use it for or why it is good.
 
@@ -260,7 +266,7 @@ RULES
 - Nothing about who goes there or who lives nearby.
 - If you do not know the place, say what a place of its type is used for.
 
-PLACES (id | name | type | distance from the community)
+PLACES (id | name | type | distance from ${ctx.scope === 'city' ? 'its centre' : 'the community'})
 ${lines}
 
 OUTPUT — JSON only, no fences, no preamble: an object from id to sentence

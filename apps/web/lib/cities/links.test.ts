@@ -54,11 +54,21 @@ describe('cityLinks', () => {
       'Wikipedia',
       'Google Maps',
       'Homes on Zillow',
+      'GreatSchools',
       'Crime map',
       'FEMA Risk Index',
+      'Nextdoor',
       'Reddit',
       'YouTube',
     ]);
+  });
+
+  it("leads Schools with GreatSchools and Community with Nextdoor, as a community's Tools do", () => {
+    expect(at('GreatSchools')).toBe('https://www.greatschools.org/georgia/johns-creek/');
+    expect(at('Nextdoor')).toBe('https://nextdoor.com/city/johns-creek--ga/');
+    const labels = links.map((l) => l.label);
+    expect(labels.indexOf('GreatSchools')).toBeLessThan(labels.indexOf('School district'));
+    expect(labels.indexOf('Nextdoor')).toBeLessThan(labels.indexOf('Niche reviews'));
   });
 
   it('links what residents wrote on Niche, by city and county', () => {

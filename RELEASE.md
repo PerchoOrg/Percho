@@ -17,7 +17,13 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-12-06
+- Suwanee's city video is told in a new order: its downtown and its parks come right after the opening, then schools, homes and the commute. Four cities had been told in the same order
+- A city's Tools now include Nextdoor and GreatSchools, as a neighbourhood's do
+
 ### 2026-12-05
+- Windward's neighbourhood video was made again: shorter, half as many shops, told around its lake, and it now ends on the places around it
+- On the page after a neighbourhood's video, everyday stores — home improvement, discount and department stores — are listed after the other places of their kind
 - On the page after a neighbourhood's film, the map now also shows the places the film itself visited, alongside the others nearby
 - On a city's or neighbourhood's Explore page, the button into its deck appears with the page instead of a few seconds later
 - On a city's or neighbourhood's Explore page, the button into its deck now says whose it is: "Communities in Suwanee", "Homes in Edinburgh"

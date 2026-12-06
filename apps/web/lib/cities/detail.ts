@@ -21,6 +21,7 @@
  * notes, of no use to a reader.
  */
 
+import { AROUND_CITIES } from '@/lib/communities/around';
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
@@ -116,7 +117,25 @@ export function cityFilmCredits(
   return { google: googleAuthorNames(rows, ids), commons };
 }
 
-type AssemblyRow = { city_id: string; cf_stream_uid: string | null; ordered_clips?: unknown };
+type AssemblyRow = {
+  city_id: string;
+  cf_stream_uid: string | null;
+  /** The same film without its end card (phase678); null on older cuts. */
+  body_stream_uid?: string | null;
+  ordered_clips?: unknown;
+};
+
+/**
+ * The cut without the end card, for a city whose film ends on the page after
+ * it (phase714, `AROUND_CITIES`) — the phone draws that page where the card
+ * was. Null for every other city, and for a cut that has no such copy.
+ */
+function bodyUid(slug: string, row: AssemblyRow): string | null {
+  if (!AROUND_CITIES.has(slug)) return null;
+  return row.body_stream_uid && row.body_stream_uid !== row.cf_stream_uid
+    ? row.body_stream_uid
+    : null;
+}
 
 /** Geo-unit id → the film of the city that unit is. Never throws: a film is an enhancement. */
 export async function fetchCityFilms(
@@ -132,7 +151,7 @@ export async function fetchCityFilms(
       .not('geo_unit_id', 'is', null),
     supabase
       .from('city_tour_assemblies')
-      .select('city_id, cf_stream_uid, ordered_clips')
+      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips')
       .eq('status', 'ready')
       .not('cf_stream_uid', 'is', null)
       .order('created_at', { ascending: false }),
@@ -148,21 +167,25 @@ export async function fetchCityFilms(
   for (const city of cities.data ?? []) {
     const film = newest.get(city.id);
     if (!film?.cf_stream_uid || !city.geo_unit_id) continue;
+    // The card plays the body cut where it draws its own last page, and its
+    // place labels and chapters are measured on that cut.
+    const body = bodyUid(city.slug, film);
+    const cut = tourSegments(film.ordered_clips, undefined, body !== null);
     films.set(city.geo_unit_id, {
       slug: city.slug,
-      videoUrl: streamManifestUrl(film.cf_stream_uid),
+      videoUrl: streamManifestUrl(body ?? film.cf_stream_uid),
       posterUrl: streamPosterUrl(film.cf_stream_uid),
       // The community card's place label reads these; a city's shots are
       // named for the place they show (`lib/cities/film.ts`).
       // `lat` / `lng` are filled below, once for every film (phase596).
-      segments: tourSegments(film.ordered_clips).map(({ name, endFraction, poiId }) => ({
+      segments: cut.map(({ name, endFraction, poiId }) => ({
         name,
         endFraction,
         ...(poiId ? { poiId } : {}),
       })),
       // The film's SECTIONS, in the card's own segment shape so its parser
       // reads both alike. Five at most — see `CITY_FILM_SECTIONS`.
-      chapters: buildTourChapters(bySection(tourSegments(film.ordered_clips))).map((c) => ({
+      chapters: buildTourChapters(bySection(cut)).map((c) => ({
         name: c.label,
         endFraction: c.endFraction,
       })),
@@ -240,6 +263,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   const shared: CityFundamentals = fundamentals;
 
   let video: { videoUrl: string; posterUrl: string } | undefined;
+  let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
   let segments: CityDetailDTO['tourSegments'] = [];
   let credits: CityFilmCredits = { google: [], commons: [] };
   let stills: CityDetailDTO['photos'] = [];
@@ -247,7 +271,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     const service = createUncachedServiceClient();
     const { data: assembly } = await service
       .from('city_tour_assemblies')
-      .select('city_id, cf_stream_uid, ordered_clips')
+      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips')
       .eq('city_id', city.id)
       .eq('status', 'ready')
       .not('cf_stream_uid', 'is', null)
@@ -260,14 +284,20 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
         videoUrl: streamManifestUrl(row.cf_stream_uid),
         posterUrl: streamPosterUrl(row.cf_stream_uid),
       };
-      segments = bySection(tourSegments(row.ordered_clips)).map(
-        ({ name, endFraction, bucket, bucketLabel }) => ({
-          name,
-          endFraction,
-          ...(bucket ? { bucket } : {}),
-          ...(bucketLabel ? { bucketLabel } : {}),
-        }),
-      );
+      const pageSegments = (body: boolean): CityDetailDTO['tourSegments'] =>
+        bySection(tourSegments(row.ordered_clips, undefined, body)).map(
+          ({ name, endFraction, bucket, bucketLabel }) => ({
+            name,
+            endFraction,
+            ...(bucket ? { bucket } : {}),
+            ...(bucketLabel ? { bucketLabel } : {}),
+          }),
+        );
+      segments = pageSegments(false);
+      const body = bodyUid(city.slug, row);
+      if (body) {
+        bodyCut = { bodyVideoUrl: streamManifestUrl(body), bodyTourSegments: pageSegments(true) };
+      }
       const ids = clipPhotoIds(row.ordered_clips);
       if (ids.length > 0) {
         const { data: photos } = await service
@@ -306,6 +336,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     ...(city.geo_unit_id ? { geoUnitId: city.geo_unit_id } : {}),
     ...(video ?? {}),
     tourSegments: segments,
+    ...bodyCut,
     ...(stills && stills.length > 0 ? { photos: stills } : {}),
     ...shared,
     education: {

@@ -178,3 +178,73 @@ describe('filmShots', () => {
     expect(filmShots(undefined).size).toBe(0);
   });
 });
+
+describe("groupAround — the film's own places are listed (phase714)", () => {
+  const film = (id: string, name: string, kind: string, miles: number) => ({
+    ...c(id, name, kind, miles),
+    film: true,
+  });
+
+  it("leads a kind with the film's places and keeps them all, whatever the cap and the distance", () => {
+    const kinds = groupAround(
+      [
+        film('f1', 'Lambert High', 'schools', 6.5),
+        film('f2', 'Town Center Park', 'outdoors', 0.6),
+        film('f3', 'Sims Lake Park', 'outdoors', 1.9),
+        c('1', 'George Pierce Park', 'outdoors', 1.1),
+        c('2', 'Suwanee Creek Park', 'outdoors', 0.2),
+      ],
+      new Set(['f1', 'f2', 'f3']),
+      url,
+      2,
+      { withFilm: true },
+    );
+    expect(kinds.map((k) => k.key)).toEqual(['outdoors', 'schools']);
+    // Two film places fill a cap of two: the nearer park that is not in the film waits.
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['Town Center Park', 'Sims Lake Park']);
+    expect(kinds[1]?.places.map((p) => p.name)).toEqual(['Lambert High']);
+  });
+
+  it('fills what the film leaves of the cap with the nearest of the rest, in the order given', () => {
+    const kinds = groupAround(
+      [
+        film('f1', 'Avensong Clubhouse', 'own', 0.1),
+        film('f2', 'Freedom Park', 'outdoors', 1.5),
+        c('1', 'North Park', 'outdoors', 2.6),
+        c('2', 'Cogburn Road Park', 'outdoors', 1.2),
+        c('3', 'Wills Park', 'outdoors', 3.6),
+      ],
+      new Set(['f1', 'f2']),
+      url,
+      3,
+      {
+        withFilm: true,
+        kinds: [
+          { key: 'own', label: 'In Avensong' },
+          { key: 'outdoors', label: 'Outdoors' },
+        ],
+      },
+    );
+    expect(kinds.map((k) => k.label)).toEqual(['In Avensong', 'Outdoors']);
+    expect(kinds[1]?.places.map((p) => p.name)).toEqual([
+      'Freedom Park',
+      'Cogburn Road Park',
+      'North Park',
+    ]);
+  });
+
+  it("still leaves the film's places out for an app that did not ask for them", () => {
+    const kinds = groupAround(
+      [c('f2', 'Freedom Park', 'outdoors', 1.5), c('1', 'North Park', 'outdoors', 2.6)],
+      new Set(['f2']),
+      url,
+    );
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['North Park']);
+  });
+
+  it('lists a place past five miles when the scope is not a radius', () => {
+    const far = [c('1', 'George Pierce Park', 'outdoors', 7)];
+    expect(groupAround(far, new Set(), url)).toEqual([]);
+    expect(groupAround(far, new Set(), url, 6, { maxM: null })).toHaveLength(1);
+  });
+});

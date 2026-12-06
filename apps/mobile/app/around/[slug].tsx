@@ -8,26 +8,53 @@
  * The whole screen is the map (phase678: 「点击地点跳转到地图不是列表」). A place
  * tapped on the card arrives as `?place=`: the map opens on it and its card
  * floats at the bottom. Tapping another photo on the map picks that one.
+ *
+ * A city's map too (phase714): `?scope=city` reads the city's places, and the
+ * page's Region | In-city switch sits under the title. It opens on `?level=`,
+ * or on the city itself when a place was tapped.
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AroundMap, PlaceCard } from "../../components/community/AroundPage";
+import {
+	AroundMap,
+	LevelSwitch,
+	PlaceCard,
+} from "../../components/community/AroundPage";
 import { useCommunityAround } from "../../hooks/use-community-around";
-import { mapPlaces } from "../../lib/community/around";
+import {
+	type AroundLevel,
+	distanceFrom,
+	mapPlaces,
+} from "../../lib/community/around";
 import { colors, fonts } from "../../theme/tokens";
 
 export default function AroundScreen() {
-	const { slug, place } = useLocalSearchParams<{
+	const { slug, place, scope, level } = useLocalSearchParams<{
 		slug: string;
 		place?: string;
+		scope?: string;
+		level?: string;
 	}>();
 	const insets = useSafeAreaInsets();
-	const around = useCommunityAround(slug ?? "", !!slug);
+	const around = useCommunityAround(
+		slug ?? "",
+		!!slug,
+		scope === "city" ? "city" : "community",
+	);
 	const [selected, setSelected] = useState<string | null>(place ?? null);
+	// A city's map: the level asked for; a tapped place is in the city.
+	const [at, setAt] = useState<AroundLevel>(
+		place || level === "city" ? "city" : "region",
+	);
+	const twoLevels = around?.scope === "city" && !!around.region;
 	const places = around ? mapPlaces(around) : [];
-	const picked = places.find((p) => p.id === selected) ?? null;
+	// The Region level draws no places, so it has none picked.
+	const picked =
+		twoLevels && at === "region"
+			? null
+			: (places.find((p) => p.id === selected) ?? null);
 	/** Where the map opens: the place tapped on the card, once. */
 	const [opening] = useState(place ?? null);
 	const openOn = places.find((p) => p.id === opening) ?? null;
@@ -39,7 +66,9 @@ export default function AroundScreen() {
 					around={around}
 					selected={selected}
 					onSelect={setSelected}
-					focus={openOn}
+					// At the Region level the map is not on a place.
+					focus={twoLevels && at === "region" ? null : openOn}
+					level={at}
 				/>
 			) : (
 				<Text style={styles.loading}>Loading…</Text>
@@ -54,10 +83,19 @@ export default function AroundScreen() {
 				<Text style={styles.title} numberOfLines={1}>
 					{around ? `Around ${around.community.name}` : "Around"}
 				</Text>
+				{around && twoLevels && (
+					<View style={styles.levels}>
+						<LevelSwitch
+							city={around.community.name}
+							level={at}
+							onPick={setAt}
+						/>
+					</View>
+				)}
 			</View>
-			{picked && (
+			{picked && around && (
 				<View style={[styles.card, { bottom: insets.bottom + 16 }]}>
-					<PlaceCard place={picked} from={around?.community.name} />
+					<PlaceCard place={picked} from={distanceFrom(around)} />
 				</View>
 			)}
 		</View>
@@ -97,5 +135,6 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 		color: colors.ink,
 	},
+	levels: { marginTop: 8 },
 	card: { position: "absolute", left: 16, right: 16 },
 });

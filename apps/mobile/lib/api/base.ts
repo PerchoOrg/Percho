@@ -48,9 +48,17 @@ export function communityDetailUrl(idOrSlug: string): string {
 	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`;
 }
 
-/** `/api/mobile/community/<id-or-slug>/around` — the page after a film (phase663). */
+/**
+ * `/api/mobile/community/<id-or-slug>/around?film=1` — the page after a film
+ * (phase663). `film=1` (phase714): the kinds hold the film's own places too.
+ */
 export function communityAroundUrl(idOrSlug: string): string {
-	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around`;
+	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`;
+}
+
+/** `/api/mobile/city/<slug>/around` — the same page after a city's film (phase714). */
+export function cityAroundUrl(slug: string): string {
+	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`;
 }
 
 /** `/api/mobile/feed` — the stage-aware pool endpoint (spec-v3 §1.7). */

@@ -793,17 +793,21 @@ export function CommunityFace({
 	/*
 	 * The page after the film (phase663): the film stops where its name card
 	 * would begin and the card shows the places around the community instead
-	 * (`AroundPage`). Percho's own community films only — a Spotlight ends on
-	 * its agent's card, a city film on its own. Without places, or without the
-	 * server saying where the name card starts, the film plays to its end as
-	 * before.
+	 * (`AroundPage`). Percho's own films only — a community's, and since
+	 * phase714 a city's, read by the city's slug; a Spotlight ends on its
+	 * agent's card. Without places, or without the server saying where the
+	 * name card starts, the film plays to its end as before.
 	 */
+	const cityFilm = saveKind === "area";
 	const aroundOn =
-		saveKind === "community" &&
+		(saveKind === "community" || cityFilm) &&
 		!!card.videoUrl &&
-		!card.spotlightBy &&
-		!card.tourChapters?.length;
-	const around = useCommunityAround(card.id, aroundOn && isTop);
+		!card.spotlightBy;
+	const around = useCommunityAround(
+		cityFilm ? card.slug : card.id,
+		aroundOn && isTop,
+		cityFilm ? "city" : "community",
+	);
 	// Where the end card begins, from the server (phase668): the last place's
 	// segment runs to 1, so the segments cannot say.
 	const stopAt =
@@ -812,6 +816,7 @@ export function CommunityFace({
 			: undefined;
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
+	const aroundLevel = useAroundStore((s) => s.level[card.id] ?? "region");
 	const showAround = ended && !!around;
 	const replay = useAroundStore((s) => s.replay[card.id] ?? 0);
 	// A card that leaves the top starts over when it comes back (the play-gate
@@ -919,12 +924,14 @@ export function CommunityFace({
 			    round buttons, which stay on it (phase681; owner: 「除了watch
 			    again 应该还是要提供dont like, like, and share buttons, explore
 			    and potential home buttons」); over the place label. The name,
-			    the scrim and the bar step out while it is up. */}
+			    the scrim and the bar — a city's rail of parts — step out while
+			    it is up. */}
 			{showAround && around && (
 				<AroundPage
 					around={around}
 					poster={card.heroUrl}
 					mode={aroundMode}
+					level={aroundLevel}
 					arm={arm}
 					top={CORNER_INSET}
 					{...(deck
@@ -1201,7 +1208,7 @@ export function CommunityFace({
 			    The planner keeps every section to 15% of the film
 			    (`MIN_SECTION_SHARE`), which is about 56pt of this rail: room for
 			    a word's line and a gap either side. */}
-			{!!card.videoUrl && byChapter && (
+			{!!card.videoUrl && byChapter && !showAround && (
 				<>
 					<LinearGradient
 						colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.22)", "transparent"]}

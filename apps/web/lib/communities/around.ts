@@ -1,3 +1,11 @@
+import { cityLinks } from '@/lib/cities/links';
+import {
+  type CityRegion,
+  insideLimits,
+  limitsRing,
+  neighbourCities,
+  regionAnchors,
+} from '@/lib/cities/region';
 import { parsePoint } from '@/lib/feed/segment-points';
 import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
 /**
@@ -16,10 +24,17 @@ import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
  * no logos, food, interiors or single homes.
  *
  * The film's own places go on the map too (phase706; owner: 「地图里有视频里包括
- * 的pois吗」 → yes, drawn like the rest) — but not in the page's count or rows,
- * which are the places the film did not show.
+ * 的pois吗」 → yes, drawn like the rest), and since phase714 in the rows as
+ * well, first in their kind: owner 2026-12-06, 「对城市和社区这里都要包含影片里的
+ * 内容」 — left to the places a film did not show, a city's page was nineteen
+ * shops, its parks and its downtown all being in the film. An app from before
+ * that asks without `film=1` and gets the rows it always did.
  *
- *   GET /api/mobile/community/<id-or-slug>/around
+ * A city's film ends on the same page (phase714, `fetchCityAround`): the
+ * places inside the city's limits, and where the city sits (`lib/cities/region.ts`).
+ *
+ *   GET /api/mobile/community/<id-or-slug>/around[?film=1]
+ *   GET /api/mobile/city/<id-or-slug>/around
  */
 import { formatDistance } from '@/lib/poi/tour-orchestrator/clip-label';
 import { initialVerdict } from '@/lib/poi/tour-steps/shots';
@@ -35,6 +50,13 @@ import { parseCommunityProfile } from '@/lib/zod/community-profile';
  * Windward on his word, 2026-12-05 (phase710).
  */
 export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'windward']);
+/**
+ * The cities whose cards end on it (phase714). Suwanee is first, on his word
+ * (2026-12-06) — and is added here only once the app that draws a city's page
+ * is on phones: this set is also what hands a city's card the cut without its
+ * end card, and an app that cannot draw the page would just lose the card.
+ */
+export const AROUND_CITIES: ReadonlySet<string> = new Set<string>();
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
@@ -70,6 +92,22 @@ export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'eat', label: 'Eat & drink' },
   { key: 'do', label: 'Things to do' },
   { key: 'outdoors', label: 'Outdoors' },
+  { key: 'schools', label: 'Schools' },
+];
+
+/** The community's own places, when its film's are listed (phase714): the row its page opens on. */
+const OWN_KIND = 'own';
+/**
+ * A city's kinds, in its own order (phase714): what the city is known for
+ * first — its parks and somewhere to go — and the weekly shop last. A
+ * community's order starts from the errands, which is what "nearby" is for.
+ */
+const CITY_KINDS: ReadonlyArray<{ key: string; label: string }> = [
+  { key: 'outdoors', label: 'Outdoors' },
+  { key: 'do', label: 'Things to do' },
+  { key: 'eat', label: 'Eat & drink' },
+  { key: 'shop', label: 'Shopping' },
+  { key: 'errands', label: 'Groceries & errands' },
   { key: 'schools', label: 'Schools' },
 ];
 
@@ -226,7 +264,12 @@ export interface AroundKindDTO {
 }
 
 export interface AroundDTO {
+  /** The place the page is about — a community, or a city under the same key. */
   community: { name: string; lat?: number; lng?: number };
+  /** Set for a city's page (phase714); a community's has none. */
+  scope?: 'city';
+  /** Where the city sits — its limits, the drives its page times, the cities next to it. */
+  region?: CityRegion;
   kinds: AroundKindDTO[];
   /**
    * Where the live film's end card begins, as a fraction of the film — where
@@ -248,6 +291,8 @@ export interface AroundDTO {
   /**
    * The places the film shows, for the map only (phase706): each with the
    * photo of its first shot. Absent when the film's clip list cannot say.
+   * When the film's places are listed among the kinds (phase714), only those
+   * that are in no kind — a park-and-ride the film chose.
    */
   filmPlaces?: AroundPlaceDTO[];
 }
@@ -257,6 +302,8 @@ export interface AroundCandidate {
   name: string;
   /** `aroundKind`'s answer. */
   kind: string;
+  /** One of the film's own places (phase714): listed first, and never cut by the cap. */
+  film?: boolean;
   distanceM: number;
   lat: number;
   lng: number;
@@ -302,43 +349,59 @@ export const COMPLEX_M = 300;
 /**
  * Group, order and cap the candidates. PURE.
  *
- * One place per name (two Chick-fil-As are one entry, the nearer); the film's
- * own places are left out; each kind keeps its nearest `perKind`, the big-box
- * and discount stores among them last.
+ * One place per name (two Chick-fil-As are one entry, the nearer); each kind
+ * keeps its nearest `perKind`, the big-box and discount stores among them
+ * last. The film's own places are left out — or, with `withFilm`, lead their
+ * kind and are all kept, whatever the cap and however far they are.
  */
 export function groupAround(
   candidates: readonly AroundCandidate[],
   inFilm: ReadonlySet<string>,
   photoUrl: (path: string) => string,
   perKind = AROUND_PER_KIND,
+  opts: {
+    withFilm?: boolean;
+    kinds?: ReadonlyArray<{ key: string; label: string }>;
+    /** Null for a scope that is not a radius (a city's limits). */
+    maxM?: number | null;
+  } = {},
 ): AroundKindDTO[] {
+  const maxM = opts.maxM === undefined ? AROUND_MAX_M : opts.maxM;
   const nearest = new Map<string, AroundCandidate>();
   for (const c of candidates) {
-    if (inFilm.has(c.poiId) || c.distanceM > AROUND_MAX_M) continue;
+    if (opts.withFilm ? !c.film && inFilm.has(c.poiId) : inFilm.has(c.poiId)) continue;
+    if (!c.film && maxM !== null && c.distanceM > maxM) continue;
     const key = c.name.trim().toLowerCase();
     const seen = nearest.get(key);
-    if (!seen || c.distanceM < seen.distanceM) nearest.set(key, c);
+    const wins =
+      !seen ||
+      (!!c.film && !seen.film) ||
+      (!!c.film === !!seen.film && c.distanceM < seen.distanceM);
+    if (wins) nearest.set(key, c);
   }
   const all = [...nearest.values()].sort((a, b) => a.distanceM - b.distanceM);
   // A centre carries what is inside it (owner 2026-12-04, 「resolve merge」):
   // Avalon, then Rumi's Kitchen and Regal Avalon as its own line, not three
-  // tiles of one place.
+  // tiles of one place. A place the film shows keeps its own tile.
   const centres = all.filter((c) => c.complex);
   const inside = new Map<string, string[]>();
   const merged = new Set<string>();
   for (const c of all) {
-    if (c.complex) continue;
+    if (c.complex || c.film) continue;
     const centre = centres.find((m) => metres(m, c) <= COMPLEX_M);
     if (!centre) continue;
     inside.set(centre.poiId, [...(inside.get(centre.poiId) ?? []), c.name]);
     merged.add(c.poiId);
   }
-  return AROUND_KINDS.flatMap((kind) => {
+  return (opts.kinds ?? AROUND_KINDS).flatMap((kind) => {
     const practical = (c: AroundCandidate) => (c.type && PRACTICAL_TYPES.has(c.type) ? 1 : 0);
-    const places = all
-      .filter((c) => c.kind === kind.key && !merged.has(c.poiId))
-      .slice(0, perKind)
-      // Stable: nearest first within each half.
+    const ofKind = all.filter((c) => c.kind === kind.key && !merged.has(c.poiId));
+    const film = ofKind.filter((c) => c.film);
+    const places = [
+      ...film,
+      ...ofKind.filter((c) => !c.film).slice(0, Math.max(0, perKind - film.length)),
+    ]
+      // Stable: the film's places, then nearest first, within each half.
       .sort((a, b) => practical(a) - practical(b))
       .map((c) => {
         const also = inside.get(c.poiId);
@@ -397,18 +460,259 @@ type PhotoRow = {
   status: string;
 };
 
+/** What `readAround` is told about the place whose page it builds. */
+interface AroundSource {
+  name: string;
+  home: { lat: number; lng: number } | null;
+  /** The live film's clip list, and whether the phone plays its cut without the end card. */
+  clips: unknown;
+  hasBody: boolean;
+  /** The places that may be listed: the ones linked to this community or city. */
+  links: ReadonlyArray<{ poi_id: string; intent_bucket: string | null; distance_m: number | null }>;
+  /** A run's own notes by place id (a community's `around` step); a place's stored note is read besides. */
+  highlights: Record<string, unknown>;
+  pageLinks: AroundDTO['links'];
+  /** List the film's places among the kinds (phase714). */
+  withFilm: boolean;
+  kinds: ReadonlyArray<{ key: string; label: string }>;
+  /** How far a listed place may be; null when `within` says instead. */
+  maxM: number | null;
+  /** A city's limits: a place outside is not listed. The film's own places are exempt. */
+  within?: (at: { lat: number; lng: number }) => boolean;
+}
+
 /**
  * Read it all. The service client reads the live film's clip list — assemblies
  * are not readable with the anon key — and nothing a buyer cannot already see
  * leaves here: names, points and photos of public places.
  */
-export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO | null> {
+async function readAround(
+  sb: ReturnType<typeof createUncachedServiceClient>,
+  src: AroundSource,
+): Promise<AroundDTO> {
+  const { clips, highlights, home } = src;
+  // A second early: the card fades in over the last shot, and the phone
+  // hears where the film is only every quarter second (owner 2026-12-04:
+  // 「在这个页面之前还是能看到小区名字页面」).
+  // The feed plays the BODY cut when there is one (phase678): stop just
+  // short of its end, where its music has faded out.
+  const endCardAt = src.hasBody
+    ? bodyStopAt(clips, BODY_LEAD_S)
+    : endCardStart(clips, undefined, END_CARD_LEAD_S);
+  const wholeEndCardAt = endCardStart(clips, undefined, END_CARD_LEAD_S);
+  const inFilm = new Set<string>();
+  if (Array.isArray(clips)) {
+    for (const c of clips) {
+      const id = (c as { poi_id?: unknown } | null)?.poi_id;
+      if (typeof id === 'string') inFilm.add(id);
+    }
+  }
+  const shots = filmShots(clips);
+  const rows = src.links.filter(
+    (l) => l.intent_bucket && l.intent_bucket !== 'amenities' && !inFilm.has(l.poi_id),
+  );
+  const ids = [...rows.map((r) => r.poi_id), ...shots.keys()];
+
+  const pois = new Map<
+    string,
+    {
+      name: string;
+      type: string | null;
+      types: string[];
+      rating: number | null;
+      reviews: number | null;
+      summary: string | null;
+      lat: number;
+      lng: number;
+    }
+  >();
+  const best = new Map<string, PhotoRow>();
+  const own = new Set(
+    src.links.filter((l) => l.intent_bucket === 'amenities').map((l) => l.poi_id),
+  );
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK);
+    const [p, ph] = await Promise.all([
+      sb
+        .from('pois')
+        .select(
+          'id, display_name, location, primary_type, types, rating, user_ratings_total, note, summary:raw_place->editorialSummary->>text',
+        )
+        .in('id', chunk),
+      sb
+        .from('poi_photos')
+        .select(
+          'poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
+        )
+        .in('poi_id', chunk)
+        .neq('status', 'rejected')
+        .not('tagged_at', 'is', null),
+    ]);
+    if (p.error) throw new Error(`around: pois read failed: ${p.error.message}`);
+    if (ph.error) throw new Error(`around: photos read failed: ${ph.error.message}`);
+    for (const row of p.data ?? []) {
+      // A community's own place made from its website has no point of its
+      // own: it is the community, so it stands where the community does.
+      const at = parsePoint(row.location) ?? (src.withFilm && own.has(row.id) ? home : null);
+      if (at)
+        pois.set(row.id, {
+          name: row.display_name,
+          type: row.primary_type,
+          types: row.types ?? [],
+          rating: row.rating,
+          reviews: row.user_ratings_total,
+          // The run's own line, then the place's stored one (phase707), then Google's.
+          summary:
+            typeof highlights[row.id] === 'string'
+              ? (highlights[row.id] as string)
+              : (row.note ?? (typeof row.summary === 'string' ? row.summary : null)),
+          ...at,
+        });
+    }
+    for (const row of (ph.data ?? []) as PhotoRow[]) {
+      if (!initialVerdict(row).ok) continue;
+      const seen = best.get(row.poi_id);
+      const rank = (r: PhotoRow) => (r.status === 'approved' ? 1 : 0) * 10 + (r.ai_score ?? 0);
+      if (!seen || rank(row) > rank(seen)) best.set(row.poi_id, row);
+    }
+  }
+
+  const candidates: AroundCandidate[] = rows.flatMap((r) => {
+    const poi = pois.get(r.poi_id);
+    const photo = best.get(r.poi_id);
+    const distanceM = r.distance_m ?? (poi && home ? metres(home, poi) : null);
+    if (!poi || !photo || distanceM == null) return [];
+    if (src.within && !src.within(poi)) return [];
+    const kind = aroundKind(poi.type, poi.types, r.intent_bucket ?? 'other', poi.name);
+    if (!kind) return [];
+    return [
+      {
+        poiId: r.poi_id,
+        name: poi.name,
+        kind,
+        complex: poi.types.includes('shopping_mall') || poi.type === 'shopping_mall',
+        type: poi.type,
+        types: poi.types,
+        rating: poi.rating,
+        reviews: poi.reviews,
+        summary: poi.summary,
+        distanceM,
+        lat: poi.lat,
+        lng: poi.lng,
+        photoPath: preferredPhotoPath(photo),
+      },
+    ];
+  });
+
+  const filmPhotos = new Map<string, PhotoRow>();
+  const shotIds = [...shots.values()];
+  for (let i = 0; i < shotIds.length; i += CHUNK) {
+    const ph = await sb
+      .from('poi_photos')
+      .select(
+        'id, poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
+      )
+      .in('id', shotIds.slice(i, i + CHUNK));
+    if (ph.error) throw new Error(`around: film photos read failed: ${ph.error.message}`);
+    for (const row of ph.data ?? []) filmPhotos.set(row.id, row as PhotoRow);
+  }
+  const linkOf = new Map(src.links.map((l) => [l.poi_id, l]));
+  // What the film itself calls each place, by its first shot: a community's
+  // own places are stored under the page they came from ("Windward Community
+  // in Alpharetta, Georgia") and the film's label is the name a buyer saw.
+  const filmName = new Map<string, string>();
+  for (const c of Array.isArray(clips) ? clips : []) {
+    const clip = c as { poi_id?: unknown; poi_name?: unknown } | null;
+    if (typeof clip?.poi_id === 'string' && typeof clip.poi_name === 'string') {
+      if (clip.poi_name.trim() && !filmName.has(clip.poi_id)) {
+        filmName.set(clip.poi_id, clip.poi_name.trim());
+      }
+    }
+  }
+  // The film's places, each with the photo of its first shot — a tile and a
+  // pin look like what the buyer just watched (phase706).
+  const filmCandidates: AroundCandidate[] = [...shots].flatMap(([poiId, photoId]) => {
+    const poi = pois.get(poiId);
+    const photo = filmPhotos.get(photoId) ?? best.get(poiId);
+    const link = linkOf.get(poiId);
+    const distanceM = link?.distance_m ?? (poi && home ? metres(home, poi) : null);
+    if (!poi || !photo || distanceM == null) return [];
+    const bucket = link?.intent_bucket ?? 'other';
+    // The film chose it, so what kind of place it is decides only where it
+    // is listed. One that is no kind (a park-and-ride) stays on the map.
+    const kind =
+      bucket === 'amenities'
+        ? OWN_KIND
+        : (aroundKind(poi.type, poi.types, bucket, poi.name) ?? BY_BUCKET[bucket] ?? '');
+    return [
+      {
+        poiId,
+        name: kind === OWN_KIND ? (filmName.get(poiId) ?? poi.name) : poi.name,
+        kind,
+        film: true,
+        type: poi.type,
+        types: poi.types,
+        rating: poi.rating,
+        reviews: poi.reviews,
+        summary: poi.summary,
+        distanceM,
+        lat: poi.lat,
+        lng: poi.lng,
+        photoPath: preferredPhotoPath(photo),
+      },
+    ];
+  });
+
+  const url = (path: string) => photoRenderUrl(path, { width: 480, height: 360 });
+  const kinds = groupAround(
+    src.withFilm ? [...filmCandidates.filter((c) => c.kind), ...candidates] : candidates,
+    inFilm,
+    url,
+    AROUND_PER_KIND,
+    { withFilm: src.withFilm, kinds: src.kinds, maxM: src.maxM },
+  );
+  const listed = new Set(kinds.flatMap((k) => k.places.map((p) => p.id)));
+  const filmPlaces: AroundPlaceDTO[] = filmCandidates
+    .filter((c) => !listed.has(c.poiId))
+    .map((c) => {
+      const type = typeLabel(c.type, c.types);
+      return {
+        id: c.poiId,
+        name: c.name,
+        distance: formatDistance(c.distanceM),
+        lat: c.lat,
+        lng: c.lng,
+        photoUrl: url(c.photoPath),
+        ...(type ? { type } : {}),
+        ...(c.rating ? { rating: c.rating } : {}),
+        ...(c.reviews ? { reviews: c.reviews } : {}),
+        ...(c.summary ? { summary: c.summary } : {}),
+      };
+    });
+
+  return {
+    community: { name: src.name, ...(home ?? {}) },
+    kinds,
+    ...(endCardAt !== null ? { endCardAt } : {}),
+    ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
+    ...(src.pageLinks && src.pageLinks.length > 0 ? { links: src.pageLinks } : {}),
+    ...(filmPlaces.length > 0 ? { filmPlaces } : {}),
+  };
+}
+
+const isUuid = (s: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+
+export async function fetchCommunityAround(
+  idOrSlug: string,
+  /** `?film=1`: the film's places among the rows (phase714). */
+  opts: { withFilm?: boolean } = {},
+): Promise<AroundDTO | null> {
   const sb = createUncachedServiceClient();
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: community, error } = await sb
     .from('communities')
     .select('id, slug, name, lat, lng, profile')
-    .eq(isUuid ? 'id' : 'slug', idOrSlug)
+    .eq(isUuid(idOrSlug) ? 'id' : 'slug', idOrSlug)
     .eq('status', 'active')
     .maybeSingle();
   if (error) throw new Error(`around: community read failed: ${error.message}`);
@@ -442,172 +746,91 @@ export async function fetchCommunityAround(idOrSlug: string): Promise<AroundDTO 
       .order('created_at', { ascending: false })
       .limit(1),
   ]);
-  const highlights = ((notes.data?.[0] as { highlights?: unknown } | undefined)?.highlights ??
-    {}) as Record<string, unknown>;
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
-  const inFilm = new Set<string>();
-  const clips = film.data?.ordered_clips;
-  // A second early: the card fades in over the last shot, and the phone
-  // hears where the film is only every quarter second (owner 2026-12-04:
-  // 「在这个页面之前还是能看到小区名字页面」).
-  // The feed plays this community's BODY cut when there is one (phase678):
-  // stop just short of its end, where its music has faded out.
-  const hasBody =
-    !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid;
-  const endCardAt = hasBody
-    ? bodyStopAt(clips, BODY_LEAD_S)
-    : endCardStart(clips, undefined, END_CARD_LEAD_S);
-  const wholeEndCardAt = endCardStart(clips, undefined, END_CARD_LEAD_S);
-  const pageLinks = parseCommunityProfile(community.profile)?.links;
-  if (Array.isArray(clips)) {
-    for (const c of clips) {
-      const id = (c as { poi_id?: unknown } | null)?.poi_id;
-      if (typeof id === 'string') inFilm.add(id);
-    }
-  }
-  const shots = filmShots(clips);
-  const rows = (links.data ?? []).filter(
-    (l) => l.intent_bucket && l.intent_bucket !== 'amenities' && !inFilm.has(l.poi_id),
-  );
-  const ids = [...rows.map((r) => r.poi_id), ...shots.keys()];
-
-  const pois = new Map<
-    string,
-    {
-      name: string;
-      type: string | null;
-      types: string[];
-      rating: number | null;
-      reviews: number | null;
-      summary: string | null;
-      lat: number;
-      lng: number;
-    }
-  >();
-  const best = new Map<string, PhotoRow>();
-  for (let i = 0; i < ids.length; i += CHUNK) {
-    const chunk = ids.slice(i, i + CHUNK);
-    const [p, ph] = await Promise.all([
-      sb
-        .from('pois')
-        .select(
-          'id, display_name, location, primary_type, types, rating, user_ratings_total, summary:raw_place->editorialSummary->>text',
-        )
-        .in('id', chunk),
-      sb
-        .from('poi_photos')
-        .select(
-          'poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
-        )
-        .in('poi_id', chunk)
-        .neq('status', 'rejected')
-        .not('tagged_at', 'is', null),
-    ]);
-    if (p.error) throw new Error(`around: pois read failed: ${p.error.message}`);
-    if (ph.error) throw new Error(`around: photos read failed: ${ph.error.message}`);
-    for (const row of p.data ?? []) {
-      const at = parsePoint(row.location);
-      if (at)
-        pois.set(row.id, {
-          name: row.display_name,
-          type: row.primary_type,
-          types: row.types ?? [],
-          rating: row.rating,
-          reviews: row.user_ratings_total,
-          summary:
-            typeof highlights[row.id] === 'string'
-              ? (highlights[row.id] as string)
-              : typeof row.summary === 'string'
-                ? row.summary
-                : null,
-          ...at,
-        });
-    }
-    for (const row of (ph.data ?? []) as PhotoRow[]) {
-      if (!initialVerdict(row).ok) continue;
-      const seen = best.get(row.poi_id);
-      const rank = (r: PhotoRow) => (r.status === 'approved' ? 1 : 0) * 10 + (r.ai_score ?? 0);
-      if (!seen || rank(row) > rank(seen)) best.set(row.poi_id, row);
-    }
-  }
-
-  const candidates: AroundCandidate[] = rows.flatMap((r) => {
-    const poi = pois.get(r.poi_id);
-    const photo = best.get(r.poi_id);
-    if (!poi || !photo || r.distance_m == null) return [];
-    const kind = aroundKind(poi.type, poi.types, r.intent_bucket ?? 'other', poi.name);
-    if (!kind) return [];
-    return [
-      {
-        poiId: r.poi_id,
-        name: poi.name,
-        kind,
-        complex: poi.types.includes('shopping_mall') || poi.type === 'shopping_mall',
-        type: poi.type,
-        types: poi.types,
-        rating: poi.rating,
-        reviews: poi.reviews,
-        summary: poi.summary,
-        distanceM: r.distance_m,
-        lat: poi.lat,
-        lng: poi.lng,
-        photoPath: preferredPhotoPath(photo),
-      },
-    ];
-  });
-
-  const filmPhotos = new Map<string, PhotoRow>();
-  const shotIds = [...shots.values()];
-  for (let i = 0; i < shotIds.length; i += CHUNK) {
-    const ph = await sb
-      .from('poi_photos')
-      .select(
-        'id, poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
-      )
-      .in('id', shotIds.slice(i, i + CHUNK));
-    if (ph.error) throw new Error(`around: film photos read failed: ${ph.error.message}`);
-    for (const row of ph.data ?? []) filmPhotos.set(row.id, row as PhotoRow);
-  }
-  const distanceOf = new Map((links.data ?? []).map((l) => [l.poi_id, l.distance_m]));
-  const home =
-    community.lat != null && community.lng != null
-      ? { lat: community.lat, lng: community.lng }
-      : null;
-  const filmPlaces: AroundPlaceDTO[] = [...shots].flatMap(([poiId, photoId]) => {
-    const poi = pois.get(poiId);
-    const photo = filmPhotos.get(photoId) ?? best.get(poiId);
-    const distanceM = distanceOf.get(poiId) ?? (poi && home ? metres(home, poi) : null);
-    if (!poi || !photo || distanceM == null) return [];
-    const type = typeLabel(poi.type, poi.types);
-    return [
-      {
-        id: poiId,
-        name: poi.name,
-        distance: formatDistance(distanceM),
-        lat: poi.lat,
-        lng: poi.lng,
-        photoUrl: photoRenderUrl(preferredPhotoPath(photo), { width: 480, height: 360 }),
-        ...(type ? { type } : {}),
-        ...(poi.rating ? { rating: poi.rating } : {}),
-        ...(poi.reviews ? { reviews: poi.reviews } : {}),
-        ...(poi.summary ? { summary: poi.summary } : {}),
-      },
-    ];
-  });
-
-  return {
-    community: {
-      name: community.name,
-      ...(community.lat != null && community.lng != null
+  const withFilm = opts.withFilm === true;
+  return readAround(sb, {
+    name: community.name,
+    home:
+      community.lat != null && community.lng != null
         ? { lat: community.lat, lng: community.lng }
-        : {}),
+        : null,
+    clips: film.data?.ordered_clips,
+    hasBody: !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid,
+    links: links.data ?? [],
+    highlights: ((notes.data?.[0] as { highlights?: unknown } | undefined)?.highlights ??
+      {}) as Record<string, unknown>,
+    pageLinks: parseCommunityProfile(community.profile)?.links,
+    withFilm,
+    kinds: withFilm
+      ? [{ key: OWN_KIND, label: `In ${community.name}` }, ...AROUND_KINDS]
+      : AROUND_KINDS,
+    maxM: AROUND_MAX_M,
+  });
+}
+
+/**
+ * The page after a CITY's film (phase714): the places inside its limits —
+ * the film's among them — and where the city sits.
+ */
+export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | null> {
+  const sb = createUncachedServiceClient();
+  const { data: city, error } = await sb
+    .from('cities')
+    .select('id, slug, name, county, lat, lng, website, profile, boundary')
+    .eq(isUuid(idOrSlug) ? 'id' : 'slug', idOrSlug)
+    .eq('status', 'active')
+    .maybeSingle();
+  if (error) throw new Error(`around: city read failed: ${error.message}`);
+  if (!city) return null;
+  const empty: AroundDTO = { community: { name: city.name }, scope: 'city', kinds: [] };
+  if (!AROUND_CITIES.has(city.slug)) return empty;
+
+  const [film, links, others] = await Promise.all([
+    sb
+      .from('city_tour_assemblies')
+      .select('ordered_clips, cf_stream_uid, body_stream_uid')
+      .eq('city_id', city.id)
+      .eq('status', 'ready')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    sb
+      .from('city_pois')
+      .select('poi_id, intent_bucket, distance_m')
+      .eq('city_id', city.id)
+      .neq('status', 'rejected'),
+    sb.from('cities').select('name, lat, lng').eq('status', 'active').neq('id', city.id),
+  ]);
+  if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
+  const home = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
+  const page = await readAround(sb, {
+    name: city.name,
+    home,
+    clips: film.data?.ordered_clips,
+    hasBody: !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid,
+    links: links.data ?? [],
+    highlights: {},
+    pageLinks: cityLinks({
+      name: city.name,
+      county: city.county,
+      lat: city.lat,
+      lng: city.lng,
+      website: city.website,
+    }),
+    withFilm: true,
+    kinds: CITY_KINDS,
+    maxM: null,
+    // No limits on the row: what is linked to the city is what there is.
+    within: (at) => insideLimits(city.boundary, at) ?? true,
+  });
+  const limits = limitsRing(city.boundary);
+  return {
+    ...page,
+    scope: 'city',
+    region: {
+      ...(limits ? { limits } : {}),
+      anchors: regionAnchors((city.profile as { gettingAround?: unknown } | null)?.gettingAround),
+      neighbours: home ? neighbourCities(home, others.data ?? []) : [],
     },
-    kinds: groupAround(candidates, inFilm, (path) =>
-      photoRenderUrl(path, { width: 480, height: 360 }),
-    ),
-    ...(endCardAt !== null ? { endCardAt } : {}),
-    ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
-    ...(pageLinks && pageLinks.length > 0 ? { links: pageLinks } : {}),
-    ...(filmPlaces.length > 0 ? { filmPlaces } : {}),
   };
 }

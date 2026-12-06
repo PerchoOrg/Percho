@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AreaCardV3 } from "./card-types";
-import { cityFilmCard } from "./city-film-card";
+import { aroundRouteParams, cityFilmCard } from "./city-film-card";
 
 const area = (over: Partial<AreaCardV3["unit"]> = {}): AreaCardV3 => ({
 	kind: "area",
@@ -67,5 +67,34 @@ describe("cityFilmCard", () => {
 	it("draws a plain bar when the film's structure did not come down with it", () => {
 		const card = cityFilmCard(area({ videoUrl: "https://v/x.m3u8" }));
 		expect(card && "tourSegments" in card).toBe(false);
+	});
+});
+
+describe("aroundRouteParams", () => {
+	it("opens a city film's map by the city's slug, in city scope", () => {
+		expect(
+			aroundRouteParams(
+				area({ videoUrl: "https://v/x.m3u8", citySlug: "suwanee-ga" }),
+			),
+		).toEqual({ slug: "suwanee-ga", scope: "city" });
+	});
+
+	it("opens a community's by its id", () => {
+		expect(
+			aroundRouteParams({
+				kind: "community",
+				id: "c-1",
+				slug: "avensong",
+				name: "Avensong",
+				city: "Milton",
+				state: "GA",
+				heroUrl: "",
+			}),
+		).toEqual({ slug: "c-1" });
+	});
+
+	it("is null for a city without a film, and for no card", () => {
+		expect(aroundRouteParams(area())).toBeNull();
+		expect(aroundRouteParams(undefined)).toBeNull();
 	});
 });

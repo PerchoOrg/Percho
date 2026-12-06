@@ -1,0 +1,248 @@
+/**
+ * The places for the page after a CITY's film (phase714) — a city's version
+ * of the community pipeline's `around` step (`tour-steps/around.ts`).
+ *
+ * Owner 2026-12-06: 「highlights应该是在城市范围」. A city's page lists the places
+ * inside its limits, so this (1) stores the limits, (2) links the places the
+ * library already holds inside them to the city, and (3) writes one sentence
+ * for each listed place that has none, kept on the place.
+ *
+ * It searches for nothing: every place is one a community's or the city's own
+ * run already stored (`pois`), with a photo — and so already chosen once. No
+ * rating bar on top of that: inside a city's limits the library holds a few
+ * dozen places, and the Kroger and the Lowe's are among the answers a buyer
+ * wants (owner 2026-12-06: 「用户问会问 这附近没有home depot吗？」). One model call per sixty places
+ * without a note — a few cents; no Google call at all.
+ *
+ * The limits are not fetched here. Get them once and hand the file over:
+ *   curl -s 'https://nominatim.openstreetmap.org/search?city=Suwanee&state=Georgia&country=USA&format=json&polygon_geojson=1&limit=1' \
+ *     -A 'percho/1.0 (+https://www.percho.co)' > /tmp/suwanee.json
+ *
+ * Runs with the service role. CLAUDE.md §3 permits that here: this file lives
+ * in scripts/admin/ and is invoked by hand.
+ *
+ * Usage, from apps/web (source .env.local first):
+ *   pnpm city:around suwanee-ga --limits /tmp/suwanee.json   # store the limits, then link + notes
+ *   pnpm city:around suwanee-ga                              # link + notes on the stored limits
+ *   pnpm city:around suwanee-ga --dry                        # say what it would do
+ */
+import { readFileSync } from 'node:fs';
+import { createClient } from '@supabase/supabase-js';
+import { buildPlaceNotesPrompt } from '../../apps/web/lib/ai/community-tour-prompt.js';
+import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
+import { aroundKind } from '../../apps/web/lib/communities/around.js';
+import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
+import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
+import type { PlaceResult } from '../../apps/web/lib/poi/google-places.js';
+import { parsePlaceNotes } from '../../apps/web/lib/poi/tour-steps/around.js';
+import { askFromMemory } from '../../apps/web/lib/poi/tour-steps/research.js';
+
+const NOTES_PER_CALL = 60;
+const NOTES_MAX_TOKENS = 4000;
+
+function requireEnv(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`Missing ${name}. Source .env.local first.`);
+  return v;
+}
+
+/** Nominatim's answer (a list, the city first) or a bare GeoJSON geometry. */
+function readLimits(file: string): unknown {
+  const parsed = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  const first = Array.isArray(parsed) ? parsed[0] : parsed;
+  const geometry = (first as { geojson?: unknown } | null)?.geojson ?? first;
+  const type = (geometry as { type?: unknown } | null)?.type;
+  if (type !== 'Polygon' && type !== 'MultiPolygon') {
+    throw new Error(`${file} holds no Polygon or MultiPolygon (found ${String(type)})`);
+  }
+  return geometry;
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const limitsAt = argv.indexOf('--limits');
+  const limitsFile = limitsAt >= 0 ? argv[limitsAt + 1] : undefined;
+  const dry = argv.includes('--dry');
+  const slug = argv.find((a, i) => !a.startsWith('--') && (limitsAt < 0 || i !== limitsAt + 1));
+  if (!slug || (limitsAt >= 0 && !limitsFile)) {
+    console.error('Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--dry]');
+    process.exit(1);
+  }
+  const sb = createClient(
+    requireEnv('NEXT_PUBLIC_SUPABASE_URL'),
+    requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+    { auth: { persistSession: false } },
+  );
+  const { data: city, error } = await sb
+    .from('cities')
+    .select('id, name, lat, lng, boundary')
+    .eq('slug', slug)
+    .maybeSingle();
+  if (error || !city) throw new Error(`No city "${slug}": ${error?.message ?? 'not found'}`);
+  if (city.lat == null || city.lng == null) throw new Error(`${city.name} has no point`);
+  const centre = { lat: city.lat as number, lng: city.lng as number };
+
+  let boundary: unknown = city.boundary;
+  if (limitsFile) {
+    boundary = readLimits(limitsFile);
+    if (insideLimits(boundary, centre) !== true) {
+      throw new Error(`${limitsFile}: ${city.name}'s own point is not inside these limits`);
+    }
+    if (!dry) {
+      const { error: wErr } = await sb.from('cities').update({ boundary }).eq('id', city.id);
+      if (wErr) throw new Error(`limits not stored: ${wErr.message}`);
+    }
+    console.log(`limits … ${dry ? 'would store' : 'stored'} for ${city.name}`);
+  }
+  if (insideLimits(boundary, centre) === null) {
+    throw new Error(`${city.name} has no limits stored — pass --limits <geojson-file>`);
+  }
+
+  // Everything the library holds as far out as the limits reach; the limits
+  // do the trimming. A read stops at a thousand rows, so no wider than that.
+  const reach =
+    Math.max(...(limitsRing(boundary, 2000) ?? []).map((p) => haversineMeters(centre, p))) + 300;
+  const { data: near, error: nErr } = await sb.rpc('pois_near', {
+    p_lat: centre.lat,
+    p_lng: centre.lng,
+    p_radius_m: reach,
+  });
+  if (nErr) throw new Error(`library read failed: ${nErr.message}`);
+  if ((near ?? []).length >= 1000) {
+    console.warn('  the library read hit its thousand-row cap — some places were not seen');
+  }
+  const { data: links } = await sb
+    .from('city_pois')
+    .select('poi_id, status')
+    .eq('city_id', city.id);
+  const linked = new Map((links ?? []).map((l) => [l.poi_id as string, l.status as string]));
+  const { data: film } = await sb
+    .from('city_tour_assemblies')
+    .select('ordered_clips')
+    .eq('city_id', city.id)
+    .eq('status', 'ready')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const inFilm = new Set(
+    ((film?.ordered_clips ?? []) as Array<{ poi_id?: string }>).flatMap((c) =>
+      c.poi_id ? [c.poi_id] : [],
+    ),
+  );
+
+  type Row = { id: string; raw_place: PlaceResult | null; note: string | null };
+  const inside = ((near ?? []) as Row[]).filter(
+    (r) =>
+      r.raw_place?.location &&
+      insideLimits(boundary, {
+        lat: r.raw_place.location.latitude,
+        lng: r.raw_place.location.longitude,
+      }) === true,
+  );
+  const pictured = new Set<string>();
+  for (let i = 0; i < inside.length; i += 50) {
+    const { data: photos } = await sb
+      .from('poi_photos')
+      .select('poi_id')
+      .in(
+        'poi_id',
+        inside.slice(i, i + 50).map((r) => r.id),
+      )
+      .neq('status', 'rejected');
+    for (const ph of photos ?? []) pictured.add(ph.poi_id as string);
+  }
+
+  const distance = (p: PlaceResult) =>
+    Math.round(
+      haversineMeters(centre, {
+        lat: p.location?.latitude ?? centre.lat,
+        lng: p.location?.longitude ?? centre.lng,
+      }),
+    );
+  let added = 0;
+  for (const r of inside) {
+    const p = r.raw_place as PlaceResult;
+    if (linked.has(r.id) || !pictured.has(r.id)) continue;
+    if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') continue;
+    const bucket = bucketFromPlace(p);
+    if (!aroundKind(p.primaryType ?? null, p.types ?? [], bucket, p.displayName?.text ?? '')) {
+      continue;
+    }
+    if (!dry) {
+      const { error: lErr } = await sb.from('city_pois').insert({
+        city_id: city.id,
+        poi_id: r.id,
+        intent_bucket: bucket,
+        status: 'candidate',
+        distance_m: distance(p),
+      });
+      if (lErr) {
+        console.warn(`  not linked: ${p.displayName?.text} — ${lErr.message}`);
+        continue;
+      }
+    }
+    linked.set(r.id, 'candidate');
+    added += 1;
+  }
+  console.log(
+    `places … ${inside.length} in the library inside the limits, ${pictured.size} with a photo, ${added} ${dry ? 'would be' : ''} linked now`,
+  );
+
+  // One sentence for every place the page may list that has none: the linked
+  // ones inside the limits, and the film's own wherever they are.
+  const byId = new Map(((near ?? []) as Row[]).map((r) => [r.id, r]));
+  const farFilm = [...inFilm].filter((id) => !byId.has(id));
+  if (farFilm.length > 0) {
+    const { data: rows } = await sb.from('pois').select('id, raw_place, note').in('id', farFilm);
+    for (const r of (rows ?? []) as Row[]) byId.set(r.id, r);
+  }
+  const wanting = [...new Set([...inside.map((r) => r.id), ...inFilm])]
+    .map((id) => byId.get(id))
+    .filter(
+      (r): r is Row =>
+        !!r?.raw_place &&
+        !r.note &&
+        (inFilm.has(r.id) || linked.get(r.id) === 'candidate' || linked.get(r.id) === 'approved'),
+    );
+  let written = 0;
+  for (let i = 0; i < wanting.length && !dry; i += NOTES_PER_CALL) {
+    const batch = wanting.slice(i, i + NOTES_PER_CALL);
+    // Short ids in the prompt: a uuid a line is a third of its tokens.
+    const answer = await askFromMemory(
+      buildPlaceNotesPrompt({
+        community: city.name as string,
+        city: null,
+        scope: 'city',
+        places: batch.map((r, n) => ({
+          id: `p${n + 1}`,
+          name: r.raw_place?.displayName?.text ?? '',
+          type: r.raw_place?.primaryType?.replace(/_/g, ' ') ?? null,
+          miles: distance(r.raw_place as PlaceResult) / 1609.344,
+        })),
+      }),
+      NOTES_MAX_TOKENS,
+    );
+    if (!answer.ok) {
+      console.warn(`  notes call failed: ${answer.error ?? 'no answer'}`);
+      continue;
+    }
+    for (const [short, text] of Object.entries(parsePlaceNotes(answer.text))) {
+      const row = batch[Number(short.slice(1)) - 1];
+      if (!row) continue;
+      const { error: uErr } = await sb
+        .from('pois')
+        .update({ note: text })
+        .eq('id', row.id)
+        .is('note', null);
+      if (!uErr) written += 1;
+    }
+  }
+  console.log(
+    `notes … ${wanting.length} place(s) without one, ${dry ? 'none written (dry)' : `${written} written`}`,
+  );
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});
