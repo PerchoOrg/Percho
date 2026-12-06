@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:45 UTC — phase728: demo — the You page's priority dots, and editing "From the places you liked"
+
+**Objective**: owner: 「最后一页your preference有四个格子 第一个不能选 互动很奇怪」 and 「from the places you liked 这一块能人工改吗？」, then 「给demo先」.
+**Found**: the first dot can be chosen — `setWeight(p.key, 0)` runs — but `app/(tabs)/you.tsx` lights a dot only when `w > 0`, so choosing "Not really" turns every dot grey and only darkens the first one's rim: it reads as nothing chosen. The dots are 14 pt and no word says which step is set. "From the places you liked" is read-only by construction: `likedFacts` reads the saved (hearted) places and nothing else uses it; the only way to change it today is to un-heart a place in RECENT.
+**Actions**: `apps/web/public/demos/you-preferences-v1/` (Chinese, tappable, figures marked as examples): today's dots; A — 20 pt dots filling from the first up to the chosen step (one grey dot for "Not really"), the step's words under the name; B — the step's words at the right, a sheet of four to choose from. Then today's read-only facts beside a proposal: a "3 places you liked ›" row opening the list of liked places, a heart on each to un-like, the facts recomputed on the way back — it edits the likes themselves, no second store.
+**Decisions**: recommended A (fewest changes, still one tap). Did not offer free-text overrides of the facts: phase418 kept "what you said" and "what Percho sees" apart on purpose, and an override would be a third thing to keep in sync.
+**Next steps**: on his letters, change `prioStep*` and the row in `app/(tabs)/you.tsx` (and, if chosen, a liked-places screen); mobile, so it reaches the store app with an OTA.
+
 ## 2026-12-07 01:20 UTC — phase727: the page's own photo rule — an interior stands in when a place has no exterior
 
 **Objective**: Owner on phase726's finding (the city's best-known gyms, restaurants and play parks have only interior photos, and the film's editorial rule kept them off the page): 「结尾页按照你说的建议」. Also 「不用压回去」 (Johns Creek stays 2:06.5) and 「不用换」 (Medley keeps its photo).

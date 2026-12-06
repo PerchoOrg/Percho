@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>You 页：偏好的四个点 / 喜欢的地方</title><style>:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--red:#E5484D;--bg:#F7F7F7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 60px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1000px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:17px;margin:40px 0 8px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:760px}
+p strong{color:var(--ink)}
+.pair{display:flex;gap:18px;flex-wrap:wrap}
+figure{margin:0;width:300px}
+figcaption{font-size:13px;line-height:1.5;color:var(--ink2);margin:8px 2px 0}
+figcaption b{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.tag.now{background:#6b6b6b}
+.phone{position:relative;width:300px;height:520px;border-radius:26px;overflow:hidden;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:14px 12px 20px}
+.sh{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink3);margin:4px 4px 6px}
+.card{background:#fff;border-radius:14px;padding:0 14px}
+.gh{font-size:13px;font-weight:600;color:var(--ink2);padding:10px 0 2px}
+.gh.split{margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;min-height:44px}
+.lab{font-size:16px;font-weight:600}
+.lab small{display:block;font-size:12.5px;font-weight:500;color:var(--ink3);margin-top:1px}
+.lab small.on{color:var(--green)}
+.val{font-size:16px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:14px;color:var(--ink2);padding:2px 0 8px}
+.reset{padding:12px 0;border-top:1px solid var(--line);color:var(--red);font-size:16px}
+/* steps: today's */
+.steps{display:flex;gap:7px;align-items:center}
+.steps i{display:block;width:14px;height:14px;border-radius:7px;background:var(--well);border:1px solid var(--line);cursor:pointer}
+.steps i.on{background:var(--green);border-color:var(--green)}
+.steps i.here{border-color:var(--ink)}
+/* steps: A */
+.stepsA{display:flex;gap:4px;align-items:center}
+.stepsA i{display:flex;width:30px;height:30px;align-items:center;justify-content:center;cursor:pointer}
+.stepsA i::after{content:"";width:20px;height:20px;border-radius:10px;background:#fff;border:1.5px solid #C9C9C9}
+.stepsA i.on::after{background:var(--green);border-color:var(--green)}
+.stepsA i.zero::after{background:#9A9A9A;border-color:#9A9A9A}
+/* B */
+.pick{font-size:15px;font-weight:600;color:var(--green);white-space:nowrap;cursor:pointer}
+.pick.zero{color:var(--ink3)}
+.pick span{color:var(--ink3);font-weight:400;margin-left:4px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;z-index:9}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:16px;padding:6px 0;z-index:10;display:none}
+.sheet .t{font-size:13px;color:var(--ink3);text-align:center;padding:8px 0 6px}
+.sheet div.o{padding:13px 16px;font-size:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;cursor:pointer}
+.sheet div.o.on{color:var(--green);font-weight:600}
+.sheet div.o.on::after{content:"✓"}
+/* liked list */
+.more{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px;font-size:14px;color:var(--green);font-weight:600;cursor:pointer}
+.more span{color:var(--ink3);font-size:18px;font-weight:400}
+.page{position:absolute;inset:0;background:var(--bg);z-index:8;display:none}
+.page .top{display:flex;align-items:center;gap:6px;padding:14px 12px 8px;font-size:17px;font-weight:700}
+.page .top i{font-style:normal;font-size:26px;line-height:1;color:var(--green);cursor:pointer;padding:0 6px 0 0;font-weight:400}
+.page .sub{font-size:13px;color:var(--ink2);padding:0 16px 8px;line-height:1.45}
+.pl{display:flex;align-items:center;gap:10px;background:#fff;margin:0 12px 8px;border-radius:12px;padding:8px}
+.pl img{flex:0 0 64px;width:64px;height:48px;border-radius:8px;object-fit:cover}
+.pl .tx{flex:1;min-width:0}
+.pl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.pl.off{opacity:.5}
+.hrt{flex:0 0 36px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hrt svg{width:22px;height:22px}
+.hint{font-size:12px;color:var(--ink3);text-align:center;margin-top:6px}
+.ask{background:#F3F7F5;border-radius:12px;padding:14px 16px;margin-top:36px;max-width:760px}
+.ask p{margin:0 0 6px;color:var(--ink)}
+</style></head><body>
+
+<h1>You 页「YOUR PREFERENCES」两处改动</h1>
+<p>下面每个手机都可以直接点。灰色标签是现在的样子，绿色标签是建议。<strong>这页的地方和数字都是示意</strong>，不是真实数据。</p>
+
+<h2>一、「What matters to you」的四个点</h2>
+<p>问题：四个点代表四档（Not really / A little / A lot / It's the whole reason）。第一个点其实能点，但点了不会变色，后面的绿点全部熄灭，看起来像没选上。点也很小，而且页面上没有字说明现在是哪一档。</p>
+
+<div class="pair">
+<figure><span class="tag now">现在</span><div class="phone"><div class="scroll">
+<div class="sh">YOUR PREFERENCES</div><div class="card"><div class="gh">What matters to you</div><div id="now"></div></div>
+</div></div><figcaption>点任意一行的<b>第一个点</b>试试：绿点全灭，第一个点只是边框变深一点。</figcaption></figure>
+
+<figure><span class="tag">A · 点还在，写出是哪一档</span><div class="phone"><div class="scroll">
+<div class="sh">YOUR PREFERENCES</div><div class="card"><div class="gh">What matters to you</div><div id="a"></div></div>
+</div></div><figcaption>点放大到好点的尺寸。名字下面一行小字写当前是哪一档。点从第一个起连续涂到你选的那档：选「Not really」只有第一个点变<b>实心灰</b>，选上面三档是两到四个绿点。</figcaption></figure>
+
+<figure><span class="tag">B · 只写字，点开选</span><div class="phone"><div class="scroll">
+<div class="sh">YOUR PREFERENCES</div><div class="card"><div class="gh">What matters to you</div><div id="b"></div></div>
+</div><div class="dim" id="bdim"></div><div class="sheet" id="bsheet"></div></div><figcaption>右边直接写档位，比如 "A lot ›"。点一下，下面弹出四个选项。最直白，但改一次要多点一下。</figcaption></figure>
+</div>
+
+<h2>二、「From the places you liked」能不能改</h2>
+<p>现在这块不能直接改：它是从你点过心的地方读出来的（在哪、房价、学校、到高速几分钟），想改只能回到上面 RECENT 里找到那个地方取消心。</p>
+<p>建议：这块下面加一行「3 places you liked ›」。点进去，列出是哪几个地方，每个旁边一颗心，点心就取消喜欢。返回后，上面的几行数字跟着变。不新增一份单独的设置，改的就是你的「喜欢」本身。</p>
+
+<div class="pair">
+<figure><span class="tag now">现在</span><div class="phone"><div class="scroll">
+<div class="sh">YOUR PREFERENCES</div><div class="card"><div class="gh split" style="border:0;margin:0;padding-top:10px">From the places you liked</div><div id="fnow"></div><div class="reset">Reset preferences</div></div>
+</div></div><figcaption>只能看，点不动。</figcaption></figure>
+
+<figure><span class="tag">建议 · 点开逐个取消</span><div class="phone"><div class="scroll">
+<div class="sh">YOUR PREFERENCES</div><div class="card"><div class="gh split" style="border:0;margin:0;padding-top:10px">From the places you liked</div><div id="fnew"></div><div class="reset">Reset preferences</div></div>
+</div><div class="page" id="lpage"></div></div><figcaption>点<b>「3 places you liked ›」</b>，在里面点心取消一个，再点左上角返回，看上面的数字变了。</figcaption></figure>
+</div>
+
+<div class="ask">
+<p><strong>请回复两件事：</strong></p>
+<p>1. 四个点用 <strong>A</strong> 还是 <strong>B</strong>。</p>
+<p>2. 「From the places you liked」<strong>做成点开可取消</strong>，还是<strong>保持只读</strong>。</p>
+<p style="color:var(--ink2);margin:0">改的是手机 app，做完要发 OTA 才会到商店版上。</p>
+</div>
+
+<script>
+const P=["Safety","Schools","Convenience","Potential","Cost"];
+const W=["Not really","A little","A lot","It's the whole reason"];
+const state={now:[1,2,1,1,3],a:[0,2,1,1,3],b:[0,2,1,1,3]};
+function renderNow(){document.getElementById("now").innerHTML=P.map((p,i)=>`<div class="row"><div class="lab">${p}</div><div class="steps">${W.map((_,w)=>`<i data-r="${i}" data-w="${w}" class="${state.now[i]>=w&&w>0?"on":""} ${state.now[i]===w?"here":""}"></i>`).join("")}</div></div>`).join("");}
+function renderA(){document.getElementById("a").innerHTML=P.map((p,i)=>{const v=state.a[i];return `<div class="row"><div class="lab">${p}<small class="${v>0?"on":""}">${W[v]}</small></div><div class="stepsA">${W.map((_,w)=>`<i data-r="${i}" data-w="${w}" class="${w<=v?(v===0?"zero":"on"):""}"></i>`).join("")}</div></div>`}).join("");}
+// A: dots fill from the first up to the chosen step — one grey dot for "Not really", two to four green.
+function renderB(){document.getElementById("b").innerHTML=P.map((p,i)=>`<div class="row"><div class="lab">${p}</div><div class="pick ${state.b[i]===0?"zero":""}" data-r="${i}">${W[state.b[i]]}<span>›</span></div></div>`).join("");}
+document.getElementById("now").onclick=e=>{const t=e.target.dataset;if(t.w===undefined)return;state.now[+t.r]=+t.w;renderNow();};
+document.getElementById("a").onclick=e=>{const t=e.target.dataset;if(t.w===undefined)return;state.a[+t.r]=+t.w;renderA();};
+const dim=document.getElementById("bdim"),sh=document.getElementById("bsheet");let br=-1;
+document.getElementById("b").onclick=e=>{const el=e.target.closest(".pick");if(!el)return;br=+el.dataset.r;sh.innerHTML=`<div class="t">How much does ${P[br]} matter?</div>`+W.map((w,j)=>`<div class="o ${state.b[br]===j?"on":""}" data-w="${j}">${w}</div>`).join("");dim.style.display=sh.style.display="block";};
+dim.onclick=()=>{dim.style.display=sh.style.display="none";};
+sh.onclick=e=>{const o=e.target.closest(".o");if(!o)return;state.b[br]=+o.dataset.w;renderB();dim.onclick();};
+
+const HEART_ON='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#E5484D"/></svg>';
+const HEART_OFF='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="#737373" stroke-width="1.8"/></svg>';
+const PLACES=[
+ {name:"Riverbend",city:"Suwanee",price:640,grade:"A",min:6,hw:"I-85",img:"/demos/end-page-buttons-v2/community.jpg"},
+ {name:"Laurel Springs",city:"Suwanee",price:880,grade:"A",min:9,hw:"GA-400",img:"/demos/end-page-buttons-v2/town.jpg"},
+ {name:"Oak Hollow",city:"Duluth",price:520,grade:"B",min:4,hw:"I-85",img:"/demos/end-page-buttons-v2/community.jpg"},
+];
+const liked=[true,true,true];let shown=[0,1,2];
+const k=n=>n>=1000?`$${(n/1000).toFixed(2).replace(/0$/,"")}M`:`$${n}K`;
+function facts(sel){const L=PLACES.filter((_,i)=>sel[i]);if(!L.length)return null;
+ const tally={};L.forEach(p=>tally[p.city]=(tally[p.city]||0)+1);const cities=Object.keys(tally).sort((a,b)=>tally[b]-tally[a]);
+ const pr=L.map(p=>p.price),lo=Math.min(...pr),hi=Math.max(...pr);
+ const G=["A","B","C","D","F"],gs=L.map(p=>G.indexOf(p.grade)),gb=G[Math.min(...gs)],gw=G[Math.max(...gs)];
+ const ms=L.map(p=>p.min),ml=Math.min(...ms),mh=Math.max(...ms);
+ return {n:L.length,rows:[["Where",cities.join(" · ")],["Home value",lo===hi?k(lo):`${k(lo)} – ${k(hi)}`],["Schools",gb===gw?gb:`${gw} to ${gb}`],["To the highway",ml===mh?`${ml} min`:`${ml} – ${mh} min`]]};}
+function factRows(f){return f.rows.map(r=>`<div class="row"><div class="lab">${r[0]}</div><div class="val">${r[1]}</div></div>`).join("");}
+function renderFnow(){const f=facts([true,true,true]);document.getElementById("fnow").innerHTML=factRows(f)+`<div class="note">From ${f.n} places you liked.</div>`;}
+function renderFnew(){const f=facts(liked);const el=document.getElementById("fnew");
+ if(!f){el.innerHTML=`<div class="note" style="padding-top:8px">Like a few places and what they have in common shows up here.</div><div class="more">0 places you liked<span>›</span></div>`;return;}
+ el.innerHTML=factRows(f)+`<div class="more">${f.n} ${f.n===1?"place":"places"} you liked<span>›</span></div>`;}
+const lp=document.getElementById("lpage");
+function renderList(){lp.innerHTML=`<div class="top"><i id="back">‹</i>Places you liked</div><div class="sub">The figures on the You page come from these. Tap a heart to stop liking a place.</div>`+shown.map(i=>[PLACES[i],i]).map(([p,i])=>`<div class="pl ${liked[i]?"":"off"}"><img src="${p.img}" alt=""><div class="tx"><b>${p.name}</b><span>${p.city} · ${k(p.price)} · ${p.min} min to ${p.hw}</span></div><div class="hrt" data-i="${i}">${liked[i]?HEART_ON:HEART_OFF}</div></div>`).join("")+`<div class="hint">（示意：取消后这一行变淡，离开页面后从列表里消失）</div>`;}
+document.getElementById("fnew").onclick=e=>{if(!e.target.closest(".more"))return;shown=shown.filter(i=>liked[i]);renderList();lp.style.display="block";};
+lp.onclick=e=>{if(e.target.id==="back"){lp.style.display="none";renderFnew();return;}const h=e.target.closest(".hrt");if(!h)return;const i=+h.dataset.i;liked[i]=!liked[i];renderList();};
+renderNow();renderA();renderB();renderFnow();renderFnew();
+</script>
+</body></html>
