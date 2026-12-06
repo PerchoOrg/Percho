@@ -30,9 +30,12 @@
  *     place's page is laid out by — Safety, Schools, Convenience, Potential,
  *     Cost (`@percho/shared/priorities`) — each on four steps. Until then it
  *     was four of its own (schools, cost, getting around, the community
- *     itself), which matched no page.
+ *     itself), which matched no page. The dots fill from the first up to the
+ *     chosen step and the step is written under the name (phase730).
  *     "From the places you liked" is what their hearts have in common, as
  *     plain facts read off those places' own cards (`lib/you/liked-facts.ts`).
+ *     Its last row lists those places with a heart on each, which is how the
+ *     facts are changed (phase730, `components/you/LikedPlacesSheet.tsx`).
  *     It replaced "From your swipes" — ten lifestyle words as share bars, fed
  *     only by trade-off answers, which the build without homes never asks.
  *     Kept as separate groups on purpose: one is a statement and one an
@@ -65,7 +68,7 @@ import { TECHNICAL_ENTITY_STATEMENT } from "@percho/shared/fmls";
 import { PRIORITIES, WEIGHT_LABELS } from "@percho/shared/priorities";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
 	Alert,
 	Image,
@@ -79,6 +82,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StateBadge } from "../../components/agent/StateBadge";
 import { CardCorner } from "../../components/cards/CardCorner";
+import { LikedPlacesSheet } from "../../components/you/LikedPlacesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { personaName, rankedDims } from "../../lib/feed/persona";
@@ -88,7 +92,11 @@ import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredLabels } from "../../lib/you/answered";
 import { accountInitial, nameInitials } from "../../lib/you/initial";
-import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
+import {
+	type LikedPlace,
+	likedFacts,
+	likedPlaces,
+} from "../../lib/you/liked-facts";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
@@ -243,26 +251,44 @@ export default function YouTab() {
 	 * reads — every filmed community and city is in its first page.
 	 */
 	const savedItems = useSavedStore((s) => s.items);
-	const liked = useMemo(() => {
-		const places: LikedPlace[] = [
+	const places = useMemo(
+		(): LikedPlace[] => [
 			...pool.communities.map((c) => ({
 				id: c.id,
 				kind: "community" as const,
 				city: c.city,
 				...(c.glance ? { glance: c.glance } : {}),
+				title: c.name,
+				subtitle: `${c.city}, ${c.state}`,
+				...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
+				...(c.geoUnitId ? { geoUnitId: c.geoUnitId } : {}),
 			})),
 			...pool.geoUnits.map((u) => ({
 				id: `area-${u.id}`,
 				kind: "area" as const,
 				city: u.name,
 				...(u.glance ? { glance: u.glance } : {}),
+				title: u.name,
+				subtitle: u.state,
+				...(u.heroUrl ? { thumbUrl: u.heroUrl } : {}),
+				geoUnitId: u.id,
 			})),
-		];
-		return likedFacts(
-			savedItems.map((x) => x.id),
-			places,
-		);
-	}, [savedItems, pool.communities, pool.geoUnits]);
+		],
+		[pool.communities, pool.geoUnits],
+	);
+	const liked = useMemo(
+		() =>
+			likedFacts(
+				savedItems.map((x) => x.id),
+				places,
+			),
+		[savedItems, places],
+	);
+	/**
+	 * What the liked-places sheet lists. Taken when it opens and kept until it
+	 * closes, so a heart taken off by mistake stays on screen to put back.
+	 */
+	const [likedList, setLikedList] = useState<LikedPlace[] | null>(null);
 
 	/** The place questions answered, as the doors chosen read (phase427). */
 	const said = useMemo(
@@ -442,29 +468,45 @@ export default function YouTab() {
 			<Text style={styles.sectionHead}>YOUR PREFERENCES</Text>
 			<View style={styles.card}>
 				<Text style={styles.groupHead}>What matters to you</Text>
-				{PRIORITIES.map((p) => (
-					<View key={p.key} style={styles.prioRow}>
-						<Text style={styles.prioLabel}>{p.label}</Text>
-						<View style={styles.prioSteps}>
-							{WEIGHT_LABELS.map((weightLabel, w) => (
-								<Pressable
-									// The step's own meaning is its identity — these four are
-									// fixed values, not a list that can reorder.
-									key={weightLabel}
-									onPress={() => setWeight(p.key, w)}
-									hitSlop={6}
-									style={[
-										styles.prioStep,
-										weights[p.key] >= w && w > 0 && styles.prioStepOn,
-										weights[p.key] === w && styles.prioStepHere,
-									]}
-									accessibilityRole="button"
-									accessibilityLabel={`${p.label}: ${weightLabel}`}
-								/>
-							))}
+				{PRIORITIES.map((p) => {
+					const weight = weights[p.key];
+					return (
+						<View key={p.key} style={styles.prioRow}>
+							<View style={styles.prioText}>
+								<Text style={styles.prioLabel}>{p.label}</Text>
+								<Text
+									style={[styles.prioWord, weight > 0 && styles.prioWordOn]}
+								>
+									{WEIGHT_LABELS[weight]}
+								</Text>
+							</View>
+							<View style={styles.prioSteps}>
+								{WEIGHT_LABELS.map((weightLabel, w) => (
+									<Pressable
+										// The step's own meaning is its identity — these four
+										// are fixed values, not a list that can reorder.
+										key={weightLabel}
+										onPress={() => setWeight(p.key, w)}
+										style={styles.prioHit}
+										accessibilityRole="button"
+										accessibilityState={{ selected: weight === w }}
+										accessibilityLabel={`${p.label}: ${weightLabel}`}
+									>
+										<View
+											style={[
+												styles.prioStep,
+												w <= weight &&
+													(weight === 0
+														? styles.prioStepNone
+														: styles.prioStepOn),
+											]}
+										/>
+									</Pressable>
+								))}
+							</View>
 						</View>
-					</View>
-				))}
+					);
+				})}
 
 				{/* What Percho can SEE, beside what the buyer said: the four figures
 				    their hearted places share. Facts off those places' own cards —
@@ -486,10 +528,23 @@ export default function YouTab() {
 								</Text>
 							</View>
 						))}
-						<Text style={styles.factNote}>
-							From {liked.count} {liked.count === 1 ? "place" : "places"} you
-							liked.
-						</Text>
+						<Pressable
+							style={styles.factMore}
+							onPress={() =>
+								setLikedList(
+									likedPlaces(
+										savedItems.map((x) => x.id),
+										places,
+									),
+								)
+							}
+							accessibilityRole="button"
+						>
+							<Text style={styles.factMoreTxt}>
+								{liked.count} {liked.count === 1 ? "place" : "places"} you liked
+							</Text>
+							<Text style={styles.chevron}>›</Text>
+						</Pressable>
 					</>
 				)}
 				{said.length > 0 && (
@@ -560,6 +615,8 @@ export default function YouTab() {
 					<Text style={styles.footerTxt}>{TECHNICAL_ENTITY_STATEMENT}</Text>
 				)}
 			</View>
+
+			<LikedPlacesSheet places={likedList} onClose={() => setLikedList(null)} />
 		</ScrollView>
 	);
 }
@@ -685,18 +742,40 @@ const styles = StyleSheet.create({
 		gap: 12,
 		paddingVertical: 10,
 	},
+	prioText: { flexShrink: 1 },
 	prioLabel: { ...textStyles.headline, color: colors.ink },
-	prioSteps: { flexDirection: "row", gap: 7, alignItems: "center" },
+	/** The chosen step in words, under the name (phase730). */
+	prioWord: {
+		...textStyles.footnote,
+		fontSize: 14,
+		color: colors.ink3,
+		marginTop: 1,
+	},
+	prioWordOn: { color: colors.accent },
+	prioSteps: { flexDirection: "row", alignItems: "center" },
+	/** Each step's tap target: wider than the dot, and touching its neighbours. */
+	prioHit: {
+		width: 32,
+		height: 40,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	/**
+	 * Dots fill from the first up to the chosen step (phase730; owner: 「第一个
+	 * 不能选 互动很奇怪」). Until then the first never filled, so choosing "Not
+	 * really" emptied the row and read as nothing chosen.
+	 */
 	prioStep: {
-		width: 14,
-		height: 14,
-		borderRadius: 7,
-		backgroundColor: colors.surface2,
-		borderWidth: 1,
-		borderColor: colors.border,
+		width: 20,
+		height: 20,
+		borderRadius: 10,
+		backgroundColor: colors.surface,
+		borderWidth: 1.5,
+		borderColor: colors.seriesMuted,
 	},
 	prioStepOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	prioStepHere: { borderColor: colors.ink },
+	/** "Not really": the first dot alone, grey — chosen, and not a green claim. */
+	prioStepNone: { backgroundColor: colors.ink3, borderColor: colors.ink3 },
 	/** One fact off the liked places: what it is about, then the figure. */
 	factRow: {
 		flexDirection: "row",
@@ -712,12 +791,18 @@ const styles = StyleSheet.create({
 		textAlign: "right",
 		color: colors.ink,
 	},
-	factNote: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
+	/** "3 places you liked ›" — opens the list the facts are read from. */
+	factMore: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
 		paddingTop: 2,
 		paddingBottom: 8,
+	},
+	factMoreTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
 	},
 	/** A grouped-list row: label left, control or chevron right. */
 	row: {

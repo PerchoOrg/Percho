@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:52 UTC — phase730: the You page's priority dots fill from the first, and the liked places can be un-liked from the facts
+
+**Objective**: owner, on `/demos/you-preferences-v1` (phase728): 「你的建议」, then 「按照你说的做」 — option A for the dots, and the "places you liked" list.
+**Actions**: `app/(tabs)/you.tsx` — each of the five rows: the name with the chosen step's words under it (green, grey for "Not really"); four 20 pt dots in 32×40 tap targets, filled from the first up to the chosen step — one grey dot for "Not really", two to four green. "From N places you liked." became a row, "N places you liked ›", opening `components/you/LikedPlacesSheet.tsx` (the shared `BottomSheet`, large): each liked place's picture, name and city line, and the card's heart (`clearLike` / `toggleLike`, so it leaves Saved too and the facts recompute). The sheet lists what was liked when it opened; an un-liked row stays, dimmed, to be put back. `lib/you/liked-facts.ts` — `LikedPlace` carries the row (title, subtitle, picture, unit) and `likedPlaces` lists the liked ones latest first; +2 tests.
+**Decisions**: a sheet over the You tab rather than a new route — the tab already holds the pool the facts are read from, so the list opens with no request. Did not send him to the Saved tab: removing there is inside Compare mode, and Saved mixes homes and places the facts do not read.
+**Verified**: mobile tsc 0, biome clean on the changed files (the tree has older errors in other files), vitest 1234. Not seen on a phone by me.
+**Next steps**: reaches the store app only with an OTA — on his word.
+
 ## 2026-12-06 23:50 UTC — phase729: phase-one film targets — twenty cities and their communities, marked from the homes sold
 
 **Objective**: Owner: 「找到我们需要一开始target的citis 根据fmls的homes sold data得到communities 从而得到隶属的city」, then 「当然要Atlanta」, then 「把这些city和community标记为我们第一阶段需要target的视频卡片」 — of my options his pick was 「b」 (the top twenty cities, not all 110) and, of Atlanta's untidy names, 「处理好了再加他们」.
