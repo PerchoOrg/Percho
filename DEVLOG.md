@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 01:20 UTC — phase727: the page's own photo rule — an interior stands in when a place has no exterior
+
+**Objective**: Owner on phase726's finding (the city's best-known gyms, restaurants and play parks have only interior photos, and the film's editorial rule kept them off the page): 「结尾页按照你说的建议」. Also 「不用压回去」 (Johns Creek stays 2:06.5) and 「不用换」 (Medley keeps its photo).
+**Actions**: `lib/communities/around.ts` `pagePhotoRank` — a tile's photo is an exterior that passes `initialVerdict` when the place has one, else an interior; food close-ups, pets, logos, maps, anything the tagger calls unusable and anything a PERSON rejected stay out (the film filter's own `rejected` stamp on an interior does not count against the page). The reader no longer drops `rejected` rows in SQL and reads `reviewed_by`. Films are untouched. 3 tests. `city:around`: a named place is matched to the library when one name holds the other, and a place found by lookup that the library already pictures is not counted as new; pictured = any stored photo.
+**Run for the three cities** (`pnpm city:around`): Johns Creek 17 named, Suwanee 19, Alpharetta 21 — about seven lookups each, several of which found places the library already had under a longer name (the reason for the looser match; ~$0.2 a city spent, part of it wasted).
+**Result, read against production**: Johns Creek 35 places — Things to do is The Country Club of the South, Crunch Fitness, Ninja Kidz Action Park, Catch Air, Regal Medlock Crossing, Life Time; Iron Tribe Fitness is gone. Alpharetta 33 (Topgolf, Pappadeaux, Delbar, North Point Mall in). Suwanee 30.
+**Seen on Johns Creek's sheet of 35**: Divine Coffee's tile is its room with two customers at a table (the tagger passed it); Market at Haynes Bridge's is the inside of one of its shops. Left; told to him.
+**Verified**: web tsc 0, vitest lib/communities 130.
+
 ## 2026-12-07 00:05 UTC — phase726: research is asked for the places a city is known for — and the page's real limit is the film's photo rule
 
 **Objective**: Owner, on my proposal of a per-kind popularity search for the city page (~$0.35 a city): 「research的结果应该已经包含了热门景点 如果没有 改进prompt就好 不要单独搜索这一步 尽量在前几步把ai用到极致」, then 「go」.

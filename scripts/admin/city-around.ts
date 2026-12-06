@@ -165,8 +165,7 @@ async function main() {
       .in(
         'poi_id',
         inside.slice(i, i + 50).map((r) => r.id),
-      )
-      .neq('status', 'rejected');
+      );
     for (const ph of photos ?? []) pictured.add(ph.poi_id as string);
   }
 
@@ -212,9 +211,17 @@ async function main() {
   const gained: string[] = [];
   for (const k of known) {
     const key = nameKey(k.name);
-    const stored = inside.find(
-      (r) => pictured.has(r.id) && nameKey(r.raw_place?.displayName?.text ?? '') === key,
-    );
+    // The library's name for it may be longer or shorter than the model's
+    // ("Suwanee Town Center Park" for "Town Center Park"): one holding the
+    // other is the same place, inside one city.
+    const sameName = (r: Row) => {
+      const have = nameKey(r.raw_place?.displayName?.text ?? '');
+      return (
+        have === key ||
+        (key.length >= 6 && have.length >= 6 && (have.includes(key) || key.includes(have)))
+      );
+    };
+    const stored = inside.find((r) => pictured.has(r.id) && sameName(r));
     let poiId = stored?.id ?? null;
     let place = stored?.raw_place ?? null;
     if (!poiId) {
@@ -277,7 +284,10 @@ async function main() {
       if (lErr) continue;
       linked.set(poiId, 'candidate');
     }
-    if (!stored) {
+    // Looked up and found to be a place the library pictures already.
+    const pictured_ =
+      stored ?? inside.find((r) => pictured.has(r.id) && r.raw_place?.id === place?.id);
+    if (!pictured_) {
       await fetchPhotosForPoi(CITY_SCOPE, city.id as string, poiId, { max: 2, actor: 'service' });
       const { data: untagged } = await sb
         .from('poi_photos')

@@ -17,6 +17,9 @@ into that neighbourhood or city in the app; if they don't, it plays the film
 on its own, with a button to see more in the app.
 
 
+### 2026-12-07
+- A city's page of places now includes its best-known gyms, restaurants and family places even when the only photos of them are taken inside — Johns Creek's now lists Crunch Fitness, Catch Air and Life Time
+
 ### 2026-12-06
 - On the page after a video, "More about …" and "Communities in …" now sit side by side, each with a small picture of what it opens
 - On a city's video card, the round button in the lower right now reads "Community" in full instead of being cut off

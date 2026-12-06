@@ -32,7 +32,11 @@ import { isReligiousPlace } from '@/lib/poi/religious-content';
  *   GET /api/mobile/city/<id-or-slug>/around
  */
 import { formatDistance } from '@/lib/poi/tour-orchestrator/clip-label';
-import { initialVerdict } from '@/lib/poi/tour-steps/shots';
+import {
+  EDITORIAL_DROP_REASON,
+  initialVerdict,
+  isEditorialReject,
+} from '@/lib/poi/tour-steps/shots';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
@@ -52,7 +56,11 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'win
  * end card, and an app that cannot draw the page would just lose the card.
  * (The OTA that carries it went out 2026-12-06, groups `90e8f95f` / `3e1d4c68`.)
  */
-export const AROUND_CITIES: ReadonlySet<string> = new Set(['suwanee-ga', 'alpharetta-ga', 'johns-creek-ga']);
+export const AROUND_CITIES: ReadonlySet<string> = new Set([
+  'suwanee-ga',
+  'alpharetta-ga',
+  'johns-creek-ga',
+]);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
@@ -472,7 +480,7 @@ function metres(a: { lat: number; lng: number }, b: { lat: number; lng: number }
 
 const CHUNK = 150;
 
-type PhotoRow = {
+export type PhotoRow = {
   poi_id: string;
   storage_path: string;
   enhanced_path: string | null;
@@ -484,7 +492,36 @@ type PhotoRow = {
   height_px: number | null;
   source: string | null;
   status: string;
+  /** Set when a person gave the verdict; a rejection of theirs is final. */
+  reviewed_by?: string | null;
 };
+
+/**
+ * How good a photo is for a place's tile on the page, or null when it may not
+ * be used at all. PURE.
+ *
+ * The page is not held to the whole of the film's rule (phase727). A film
+ * keeps off dining rooms and gym floors (`isEditorialReject`), and the page
+ * took that rule whole — so Johns Creek's best-known gym, restaurant and play
+ * park, photographed from the inside as such places are, had no tile, and a
+ * gym nobody had heard of did. A place's exterior is still preferred; an
+ * interior stands in when there is none. Food close-ups, pets, logos, maps,
+ * anything the tagger calls unusable and anything a person rejected stay out.
+ */
+export function pagePhotoRank(row: PhotoRow): number | null {
+  const verdict = initialVerdict(row);
+  const base = (row.status === 'approved' ? 10 : 0) + (row.ai_score ?? 0);
+  if (verdict.ok) return row.status === 'rejected' ? null : 100 + base;
+  const tags = (row.ai_tags ?? {}) as { primary_category?: string; description?: string };
+  const interiorOnly =
+    verdict.reason === EDITORIAL_DROP_REASON &&
+    tags.primary_category === 'interior' &&
+    !isEditorialReject({ ...tags, primary_category: 'other' });
+  if (!interiorOnly) return null;
+  // The film's filter stamps an interior rejected; a person's rejection is kept.
+  if (row.status === 'rejected' && row.reviewed_by) return null;
+  return row.ai_score ?? 0;
+}
 
 /** What `readAround` is told about the place whose page it builds. */
 interface AroundSource {
@@ -567,10 +604,9 @@ async function readAround(
       sb
         .from('poi_photos')
         .select(
-          'poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status',
+          'poi_id, storage_path, enhanced_path, enhanced_status, enhanced_meta, ai_tags, ai_score, width_px, height_px, source, status, reviewed_by',
         )
         .in('poi_id', chunk)
-        .neq('status', 'rejected')
         .not('tagged_at', 'is', null),
     ]);
     if (p.error) throw new Error(`around: pois read failed: ${p.error.message}`);
@@ -593,10 +629,10 @@ async function readAround(
         });
     }
     for (const row of (ph.data ?? []) as PhotoRow[]) {
-      if (!initialVerdict(row).ok) continue;
+      const rank = pagePhotoRank(row);
+      if (rank === null) continue;
       const seen = best.get(row.poi_id);
-      const rank = (r: PhotoRow) => (r.status === 'approved' ? 1 : 0) * 10 + (r.ai_score ?? 0);
-      if (!seen || rank(row) > rank(seen)) best.set(row.poi_id, row);
+      if (!seen || rank > (pagePhotoRank(seen) ?? -1)) best.set(row.poi_id, row);
     }
   }
 
