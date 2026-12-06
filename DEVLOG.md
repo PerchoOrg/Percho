@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 09:20 UTC — phase716: the page's tabs scroll on their own; "from downtown" once; designs for its two buttons and a City | Region map
+
+**Objective**: Owner on phase715 on his phone: 「highlights滑动到一个位置 切换到maps和tools 不应该和滑动到那个位置 他们是独立的」; for a city 「两个按钮换个形状比如稍微圆角的长方形 名字和顺序是 More about Suwanee / Communities in Suwanee 你给几个设计看看 community也改 / from downtown重复太多了 / map右上角能切换city和region ？ 去掉下面那几行关于…距离和时间 图就够了」.
+**Built (mobile, merged, no OTA)**: `AroundPage` — one scroller a tab (`key={mode}`), each opened where it was left (`contentOffset` from a ref the scroll writes); a city's Highlights say "Distances are from downtown Suwanee" once and its tiles and rows carry the bare distance (`placeDistance` gone); the anchors' rows under the map are gone.
+**Designs, not built**: `apps/web/public/demos/end-page-buttons-v1/` (Chinese; reuses the Suwanee demo's pictures) — the two buttons four ways (A stacked rounded rectangles, the first filled; B side by side; C two rows in one frame; D both soft grey), "More about <name>" first; and the map with a City | Region switch at its top right, City first and framed to the limits, Region with the anchors as dots only (M1), dots and names (M2) or names and drives (M3, the last build's look). Recommended A and M2.
+**Why a switch after merging the two in phase715**: one frame holding downtown Atlanta leaves the city a few points wide and its pins in a pile — said to him then; his answer is the switch.
+**Verified**: mobile tsc 0, vitest 1233, biome clean on what changed. Not seen on a device.
+**Next steps**: his picks; then the buttons (city and community), the switch, and one OTA for all of it.
+
 ## 2026-12-06 08:30 UTC — phase715.1: production OTA — phase715 (no title on the page after a film; a city's one map)
 
 **Objective**: Owner: 「ota」.

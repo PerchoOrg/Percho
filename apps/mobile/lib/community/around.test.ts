@@ -9,7 +9,6 @@ import {
 	numberedPlaces,
 	pairRegion,
 	parseAround,
-	placeDistance,
 	ratingLine,
 } from "./around";
 
@@ -201,10 +200,6 @@ describe("a city's page (phase714)", () => {
 			distanceFrom({ community: { name: "Suwanee" }, scope: "city" }),
 		).toBe("downtown Suwanee");
 		expect(distanceFrom({ community: { name: "Avensong" } })).toBe("Avensong");
-		expect(placeDistance({ scope: "city" }, { distance: "1.1 mi" })).toBe(
-			"1.1 mi from downtown",
-		);
-		expect(placeDistance({}, { distance: "0.7 mi" })).toBe("0.7 mi");
 	});
 
 	it("prints an anchor's miles and its drive, clear roads to rush hour", () => {

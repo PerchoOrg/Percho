@@ -286,20 +286,6 @@ export function distanceFrom(
 		: around.community.name;
 }
 
-/**
- * A place's distance on its tile and its row. A city's says from where — its
- * places are all "in Suwanee", so a bare "1.1 mi" reads as from nowhere
- * (owner 2026-12-06: 「距离是from dt写清楚」).
- */
-export function placeDistance(
-	around: Pick<Around, "scope">,
-	place: Pick<AroundPlace, "distance">,
-): string {
-	return around.scope === "city"
-		? `${place.distance} from downtown`
-		: place.distance;
-}
-
 /** "49–74 min": the drive on clear roads, then at rush hour. */
 export function driveLabel(minutes: { min: number; max: number }): string {
 	return minutes.min === minutes.max
