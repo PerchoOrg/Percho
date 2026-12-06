@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-06
+- On the page after a video, chain restaurants and stores are still listed, but after the places that are only in that city or neighbourhood
 - Alpharetta's city video is told in its own order — its jobs and short commute first, then the downtown, Avalon and the greenway, then homes and schools — and now ends on a page of places in Alpharetta, with the same map and tools as Suwanee's
 - The page after a video now leads with two plain buttons: "More about Suwanee" and "Communities in Suwanee" (for a neighbourhood, "More about Avensong" and "Homes for sale in Avensong")
 - Suwanee's map on that page has a City / Region switch in its corner: the city with its places, or where it sits next to downtown Atlanta, the airport, Buckhead, Perimeter and MARTA

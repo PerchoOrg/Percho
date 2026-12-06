@@ -79,6 +79,15 @@ const PRACTICAL_TYPES = new Set([
   'hardware_store',
   'department_store',
 ]);
+/**
+ * A chain is shown, after the places that are only here (phase721; owner
+ * 2026-12-06, on Alpharetta's Eat & drink opening on Chick-fil-A: 「连锁的还有
+ * 但是往后排」). Google's type catches fast food; nothing in a place's record
+ * says "chain" for the rest, so the big ones are named.
+ */
+const CHAIN_TYPES = new Set(['fast_food_restaurant']);
+const CHAIN_NAMES =
+  /^(chick-fil-a|mcdonald'?s|starbucks|dunkin'?|chipotle|panera|subway|wendy'?s|taco bell|burger king|zaxby'?s|waffle house|cracker barrel|olive garden|cheesecake factory|cooper'?s hawk|main event|dave & buster'?s|publix|kroger|aldi|lidl|costco|sam'?s club|walmart|target|whole foods|trader joe'?s|sprouts|(the )?home depot|lowe'?s|macy'?s|dillard'?s|nordstrom|marshalls|tj maxx|t\.j\. maxx|ross|kohl'?s|dollar tree|dollar general|best buy|planet fitness|la fitness|life time|lifetime|orangetheory|amc\b|regal\b|cvs|walgreens)/i;
 
 /** The page's kinds, in the order they are shown. */
 export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [
@@ -343,8 +352,8 @@ export const COMPLEX_M = 300;
  * Group, order and cap the candidates. PURE.
  *
  * One place per name (two Chick-fil-As are one entry, the nearer); each kind
- * keeps its nearest `perKind`, the big-box and discount stores among them
- * last. The film's own places are left out — or, with `withFilm`, lead their
+ * keeps its nearest `perKind`, the big-box and discount stores and the
+ * chains among them last. The film's own places are left out — or, with `withFilm`, lead their
  * kind and are all kept, whatever the cap and however far they are.
  */
 export function groupAround(
@@ -387,7 +396,13 @@ export function groupAround(
     merged.add(c.poiId);
   }
   return (opts.kinds ?? AROUND_KINDS).flatMap((kind) => {
-    const practical = (c: AroundCandidate) => (c.type && PRACTICAL_TYPES.has(c.type) ? 1 : 0);
+    // Places that are only here, then the chains, then the big-box stores.
+    const practical = (c: AroundCandidate) =>
+      c.type && PRACTICAL_TYPES.has(c.type)
+        ? 2
+        : (c.type && CHAIN_TYPES.has(c.type)) || CHAIN_NAMES.test(c.name.trim())
+          ? 1
+          : 0;
     const ofKind = all.filter((c) => c.kind === kind.key && !merged.has(c.poiId));
     const film = ofKind.filter((c) => c.film);
     const places = [

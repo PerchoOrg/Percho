@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Johns Creek 城市片：叙事顺序和结束页内容（对比）</title><style>:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--red:#E5484D}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px 16px 60px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1320px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:17px;margin:42px 0 8px}
+h3{font-size:14px;margin:0 0 8px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:760px}
+p strong{color:var(--ink)}
+.pair{display:flex;gap:18px;flex-wrap:wrap}
+figure{margin:0;width:300px}
+figcaption{font-size:13px;line-height:1.5;color:var(--ink2);margin:8px 2px 0}
+figcaption b{color:var(--ink)}
+.phone{position:relative;width:300px;height:620px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);margin-top:10px}
+.place{position:absolute;left:14px;top:12px;font-size:12px;color:var(--ink2)}
+.place b{color:var(--ink);font-size:15px;display:block}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:50px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--ink3)}
+.tabbar b{color:var(--green)}
+.card{position:absolute;left:8px;right:8px;top:54px;bottom:60px;border-radius:18px;overflow:hidden;background:#fff}
+.film{position:absolute;inset:0;background-position:center;background-size:cover}
+.discs{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:5}
+.disc{width:30px;height:30px;border-radius:50%;background:rgba(20,24,22,.72);display:flex;align-items:center;justify-content:center}
+.disc svg,.again svg,.exp svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.again{position:absolute;left:10px;top:10px;height:30px;border-radius:15px;padding:0 10px 0 8px;display:flex;align-items:center;gap:4px;font:600 12px -apple-system,sans-serif;z-index:5;background:rgba(20,24,22,.72);color:#fff}
+/* the ending now */
+.band{position:absolute;left:0;right:0;bottom:0;background:rgba(10,14,12,.72);padding:0 8px 9px}
+.band .bar{height:2px;background:rgba(255,255,255,.3);margin:0 -8px 8px}
+.band .bar u{display:block;height:2px;background:#fff}
+.band .names{display:flex;align-items:center;justify-content:space-between;font:600 10.5px -apple-system,sans-serif;color:rgba(255,255,255,.6)}
+.band .names .on{color:#fff}
+.band em{font-style:normal;background:#fff;color:var(--ink);border-radius:12px;padding:4px 9px}
+/* the page after the film */
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--ink);background:linear-gradient(rgba(255,255,255,0) 0,rgba(255,255,255,.6) 70px,#fff 118px)}
+.hd{padding:50px 14px 0}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl b{font-size:18px;font-weight:700;letter-spacing:-.2px}
+.exp{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+.deck{margin:7px 0 0 auto;width:max-content;background:var(--green);color:#fff;font:600 12px -apple-system,sans-serif;border-radius:14px;padding:6px 11px}
+.seg{display:flex;margin:9px 0 0;border-radius:10px;padding:3px;background:var(--well)}
+.seg i{flex:1;text-align:center;font:600 13px -apple-system,sans-serif;font-style:normal;padding:6px 0;border-radius:8px;color:var(--ink2)}
+.seg i.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bd{position:relative;flex:1;overflow:hidden;margin-top:8px}
+.sec{padding:4px 14px 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.sec em{font-style:normal;font-weight:600;color:var(--green);text-transform:none;letter-spacing:0}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 14px 10px}
+.row3>div{min-width:0}
+.row3 img{width:100%;aspect-ratio:4/3;border-radius:9px;object-fit:cover;display:block}
+.row3 b{display:block;font-size:12px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fade{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+/* tools */
+.tools .sec{padding:6px 14px 6px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;padding:0 14px 8px}
+.grid4>div{min-width:0;text-align:center}
+.grid4 i{display:flex;width:44px;height:44px;margin:0 auto;border-radius:11px;background:var(--well);align-items:center;justify-content:center}
+.grid4 img{width:24px;height:24px}
+.grid4 u{text-decoration:none;font:700 17px -apple-system,sans-serif;color:var(--green)}
+.grid4 b{display:block;font-size:10px;font-weight:500;line-height:1.2;margin-top:3px;color:var(--ink);height:24px;overflow:hidden}
+.grid4 .new i{background:#fff;border:1.5px dashed var(--green)}
+.grid4 .new b{color:var(--green);font-weight:700}
+/* maps */
+.mwrap{padding:0 14px}
+.map{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#e9ece8}
+.tiles{position:absolute;left:0;top:0;width:768px;height:768px;transform-origin:0 0;filter:saturate(.3) brightness(1.04)}
+.tiles img{position:absolute;width:256px;height:256px}
+.lim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.osm{position:absolute;right:4px;bottom:2px;font-size:8px;color:#555;background:rgba(255,255,255,.7);padding:0 3px;border-radius:3px}
+.heart{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:1.5px solid var(--red);box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:4}
+.heart svg{width:14px;height:14px}
+.heart.big{width:28px;height:28px;margin:-14px 0 0 -14px}
+.self{position:absolute;font:800 11.5px -apple-system,sans-serif;font-style:normal;color:var(--green);margin:15px 0 0 -24px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;z-index:4}
+.pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background-size:cover;background-position:center;background-color:var(--green)}
+.pin.dim{opacity:.55}
+.pin.picked{width:34px;height:34px;margin:-17px 0 0 -17px;border-width:2px;z-index:3}
+.anchor{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);border:1.5px solid #fff;z-index:2}
+.anchor s,.nb s{position:absolute;top:50%;transform:translateY(-50%);text-decoration:none;white-space:nowrap;font:500 9px/1.15 -apple-system,sans-serif;font-style:normal;color:var(--ink)}
+.anchor s{background:rgba(255,255,255,.92);border-radius:5px;padding:2px 4px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.anchor s b{display:block;font-weight:700}
+.anchor.r s,.nb.r s{left:9px}
+.anchor.l s,.nb.l s{right:9px;text-align:right}
+.nb{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#6b756f;z-index:1}
+.nb s{color:#3d4541;font-weight:600;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff}
+.water{position:absolute;font:italic 600 9px -apple-system,sans-serif;color:#2f6f9a;transform:translate(-50%,-50%);text-shadow:0 0 2px #fff,0 0 2px #fff}
+.msw{display:flex;margin:0 14px 7px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.msw i{flex:1;text-align:center;font:600 12px -apple-system,sans-serif;font-style:normal;padding:5px 0;color:var(--ink2)}
+.msw i.on{background:var(--green);color:#fff}
+.mlab{padding:2px 14px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.mlab+.mwrap{margin-bottom:8px}
+.drive{padding:6px 14px 0}
+.drive div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:3.5px 0;border-bottom:1px solid var(--line)}
+.drive b{font-weight:600}
+.drive span{color:var(--ink2);white-space:nowrap}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 14px 0;font-size:12px}
+.pl img{width:38px;height:30px;border-radius:6px;object-fit:cover}
+.pl b{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{color:var(--ink3);font-size:11px;white-space:nowrap}
+.fullmap{position:absolute;inset:0}
+.fullmap .map{border:0;border-radius:0}
+.back{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:400 22px/1 -apple-system,sans-serif;font-style:normal;color:var(--ink);z-index:6}
+.pcard{position:absolute;left:10px;right:10px;bottom:12px;background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.25);padding:9px;display:flex;gap:9px;z-index:6}
+.pcard img{flex:0 0 78px;width:78px;height:78px;border-radius:9px;object-fit:cover}
+.pcard b{display:block;font-size:14px}
+.pcard span{display:block;font-size:11.5px;color:var(--ink2);margin-top:1px}
+.pcard p{font-size:12px;line-height:1.35;color:var(--ink);margin:4px 0 0}
+/* order */
+table{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px}
+.ord td{padding:5px 10px 5px 0;white-space:nowrap}
+.ord span,.ln b{display:inline-block;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;margin-right:4px;color:#fff}
+.cO{background:#4b5563}.cS{background:#0E4534}.cH{background:#B4622B}.cC{background:#2f6f9a}.cL{background:#7a4a8c}
+.ord tr.same td:first-child{font-weight:700}
+.ord tr.same td:first-child::after{content:"　同一顺序";font-weight:500;font-size:11.5px;color:var(--red)}
+.ord tr.prop td{border-top:1px solid var(--line);padding-top:9px;font-weight:700;color:var(--green)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:900px}
+.ln{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start;background:none!important}
+.ln img{flex:0 0 76px;width:76px;height:57px;border-radius:7px;object-fit:cover}
+.ln div{min-width:0}
+.ln b{margin:0 0 3px}
+.ln.cO b{background:#4b5563}.ln.cS b{background:#0E4534}.ln.cH b{background:#B4622B}.ln.cC b{background:#2f6f9a}.ln.cL b{background:#7a4a8c}
+.ln p{font-size:12px;line-height:1.4;margin:0;color:var(--ink)}
+.fb{max-width:900px}
+.fb th{text-align:left;font-size:12.5px;color:var(--ink3);padding:4px 12px 6px 0}
+.fb td{vertical-align:top;padding:7px 12px 7px 0;border-top:1px solid var(--line);line-height:1.5}
+.fb td:first-child{width:42%;color:var(--ink)}
+.fb td:last-child{color:var(--ink2)}
+.q{font-size:15px;line-height:1.7;max-width:760px;padding-left:22px}
+.q li{margin-bottom:8px}
+.foot{font-size:12px;color:var(--ink3);margin-top:24px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.ln img{flex-basis:64px;width:64px;height:48px}.fb td:first-child{width:46%}}
+
+.mnote{padding:6px 14px 0;font-size:11px;color:var(--ink3)}
+
+.grid4 .new b{font-size:9px}
+
+.row3 b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:11.5px}
+
+.hlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-width:900px;margin-bottom:14px}
+.hlg div{position:relative;min-width:0}.hlg img{width:100%;aspect-ratio:4/3;border-radius:9px;object-fit:cover;display:block}
+.hlg b{display:block;font-size:12px;font-weight:600;line-height:1.25;margin-top:3px}
+.hlg i{position:absolute;top:4px;left:4px;font:normal 10px/16px sans-serif;background:var(--green);color:#fff;border-radius:8px;padding:0 5px}
+</style></head><body>
+<h1>Johns Creek 城市片：叙事顺序和结束页内容</h1>
+<p>这是对比稿，<strong>什么都还没做，线上没有变化</strong>。结束页的样子和 Suwanee、Alpharetta 一样，这里只看 Johns Creek 自己的两件事。</p>
+<h2>1　叙事顺序</h2>
+<p>Johns Creek 现在和 Cumming 是同一个顺序。</p>
+<table class="ord"><tr class="same"><td>Johns Creek</td><td><span class="cO">Overview</span><span class="cS">Schools</span><span class="cH">Homes</span><span class="cC">Commute</span><span class="cL">Life</span></td></tr><tr class="same"><td>Cumming</td><td><span class="cO">Overview</span><span class="cS">Schools</span><span class="cH">Homes</span><span class="cC">Commute</span><span class="cL">Life</span></td></tr><tr class=""><td>Alpharetta</td><td><span class="cO">Overview</span><span class="cC">Commute</span><span class="cL">Life</span><span class="cH">Homes</span><span class="cS">Schools</span></td></tr><tr class=""><td>Buford</td><td><span class="cO">Overview</span><span class="cS">Schools</span><span class="cL">Life</span><span class="cH">Homes</span><span class="cC">Commute</span></td></tr><tr class=""><td>Duluth</td><td><span class="cO">Overview</span><span class="cL">Life</span><span class="cC">Commute</span><span class="cS">Schools</span><span class="cH">Homes</span></td></tr><tr class=""><td>Peachtree Corners</td><td><span class="cO">Overview</span><span class="cC">Commute</span><span class="cH">Homes</span><span class="cS">Schools</span><span class="cL">Life</span></td></tr><tr class=""><td>Sugar Hill</td><td><span class="cO">Overview</span><span class="cL">Life</span><span class="cH">Homes</span><span class="cC">Commute</span><span class="cS">Schools</span></td></tr><tr class=""><td>Suwanee</td><td><span class="cO">Overview</span><span class="cL">Life</span><span class="cS">Schools</span><span class="cH">Homes</span><span class="cC">Commute</span></td></tr><tr class="prop"><td>Johns Creek（建议）</td><td><span class="cO">Overview</span><span class="cL">Life</span><span class="cH">Homes</span><span class="cS">Schools</span><span class="cC">Commute</span></td></tr></table>
+<p><strong>建议改成：Overview → Life → Homes → Schools → Commute</strong>（其他城市都没用过）。理由：开头第一句留了一个钩子——"直到今年，它都没有 downtown"。现在这个钩子要到第 10 句才接上。改完以后，讲完 Atlanta Athletic Club 马上就是河边的 Cauley Creek Park 和今年新开的 town center，然后是房价、学校，最后老实交代通勤（没有高速，没有轨道）。旁白一个字不改，每段时长不变。</p>
+<p>另一个也没人用过的选择是 Overview → Schools → Homes → Life → Commute：只把 Life 和 Commute 对调，学校仍然紧跟开头的排名。如果你觉得学校应该靠前，回"第二种"。</p>
+<div class="two"><section><h3>现在的顺序</h3><div class="ln cO"><img src="/demos/johns-creek-city-order-v1/p5c714858a6.jpg" alt=""><div><b>1 · Overview</b><p>U.S. News ranks Johns Creek first in Georgia and fifth in America to live in. Until this year, it had no downtown.</p></div></div><div class="ln cO"><img src="/demos/johns-creek-city-order-v1/pa24b3e64fa.jpg" alt=""><div><b>2 · Overview</b><p>Johns Creek is home to the Atlanta Athletic Club, Bobby Jones&#x27;s club, host of the U.S. Open and three PGA Championships.</p></div></div><div class="ln cS"><img src="/demos/johns-creek-city-order-v1/p6c7c0295e1.jpg" alt=""><div><b>3 · Schools</b><p>Johns Creek&#x27;s public schools rank among Georgia&#x27;s best at every level; River Trail Middle is fourth in the state.</p></div></div><div class="ln cS"><img src="/demos/johns-creek-city-order-v1/pf29df94a23.jpg" alt=""><div><b>4 · Schools</b><p>Northview High ranks eighth in Georgia and Chattahoochee High fifteenth; ninety-seven percent of their seniors graduate, against ninety-two across the district.</p></div></div><div class="ln cH"><img src="/demos/johns-creek-city-order-v1/p8afeec0071.jpg" alt=""><div><b>5 · Homes</b><p>The median Johns Creek home is worth six hundred twenty-nine thousand dollars, twice Georgia&#x27;s median, and four in five are owner-occupied.</p></div></div><div class="ln cH"><img src="/demos/johns-creek-city-order-v1/p9891296eef.jpg" alt=""><div><b>6 · Homes</b><p>Household income in Johns Creek is twice the state&#x27;s, at a hundred sixty thousand dollars; one home in five is rented, near twenty-two fifty a month.</p></div></div><div class="ln cC"><img src="/demos/johns-creek-city-order-v1/pb789ff539c.jpg" alt=""><div><b>7 · Commute</b><p>From Johns Creek, downtown Atlanta is thirty miles south: about fifty minutes, seventy-five at rush hour.</p></div></div><div class="ln cC"><img src="/demos/johns-creek-city-order-v1/pd4126b5e97.jpg" alt=""><div><b>8 · Commute</b><p>Johns Creek has no interstate and no rail: its drives run on four-lane roads, and the average trip to work is thirty minutes.</p></div></div><div class="ln cL"><img src="/demos/johns-creek-city-order-v1/pad31386194.jpg" alt=""><div><b>9 · Life</b><p>The Chattahoochee runs along Johns Creek&#x27;s edge; beside it, Cauley Creek Park opened in 2023 with two hundred acres and a rebuilt 1912 bridge.</p></div></div><div class="ln cL"><img src="/demos/johns-creek-city-order-v1/p366d547414.jpg" alt=""><div><b>10 · Life</b><p>In 2026 Johns Creek opened its first town center: a lake behind City Hall, a boardwalk around it and a stage over the water.</p></div></div><div class="ln cL"><img src="/demos/johns-creek-city-order-v1/pe96392d81d.jpg" alt=""><div><b>11 · Life</b><p>Every summer brings concerts and fireworks to Johns Creek&#x27;s Newtown Park.</p></div></div></section><section><h3>建议的顺序</h3><div class="ln cO"><img src="/demos/johns-creek-city-order-v1/p5c714858a6.jpg" alt=""><div><b>1 · Overview</b><p>U.S. News ranks Johns Creek first in Georgia and fifth in America to live in. Until this year, it had no downtown.</p></div></div><div class="ln cO"><img src="/demos/johns-creek-city-order-v1/pa24b3e64fa.jpg" alt=""><div><b>2 · Overview</b><p>Johns Creek is home to the Atlanta Athletic Club, Bobby Jones&#x27;s club, host of the U.S. Open and three PGA Championships.</p></div></div><div class="ln cL"><img src="/demos/johns-creek-city-order-v1/pad31386194.jpg" alt=""><div><b>3 · Life</b><p>The Chattahoochee runs along Johns Creek&#x27;s edge; beside it, Cauley Creek Park opened in 2023 with two hundred acres and a rebuilt 1912 bridge.</p></div></div><div class="ln cL"><img src="/demos/johns-creek-city-order-v1/p366d547414.jpg" alt=""><div><b>4 · Life</b><p>In 2026 Johns Creek opened its first town center: a lake behind City Hall, a boardwalk around it and a stage over the water.</p></div></div><div class="ln cL"><img src="/demos/johns-creek-city-order-v1/pe96392d81d.jpg" alt=""><div><b>5 · Life</b><p>Every summer brings concerts and fireworks to Johns Creek&#x27;s Newtown Park.</p></div></div><div class="ln cH"><img src="/demos/johns-creek-city-order-v1/p8afeec0071.jpg" alt=""><div><b>6 · Homes</b><p>The median Johns Creek home is worth six hundred twenty-nine thousand dollars, twice Georgia&#x27;s median, and four in five are owner-occupied.</p></div></div><div class="ln cH"><img src="/demos/johns-creek-city-order-v1/p9891296eef.jpg" alt=""><div><b>7 · Homes</b><p>Household income in Johns Creek is twice the state&#x27;s, at a hundred sixty thousand dollars; one home in five is rented, near twenty-two fifty a month.</p></div></div><div class="ln cS"><img src="/demos/johns-creek-city-order-v1/p6c7c0295e1.jpg" alt=""><div><b>8 · Schools</b><p>Johns Creek&#x27;s public schools rank among Georgia&#x27;s best at every level; River Trail Middle is fourth in the state.</p></div></div><div class="ln cS"><img src="/demos/johns-creek-city-order-v1/pf29df94a23.jpg" alt=""><div><b>9 · Schools</b><p>Northview High ranks eighth in Georgia and Chattahoochee High fifteenth; ninety-seven percent of their seniors graduate, against ninety-two across the district.</p></div></div><div class="ln cC"><img src="/demos/johns-creek-city-order-v1/pb789ff539c.jpg" alt=""><div><b>10 · Commute</b><p>From Johns Creek, downtown Atlanta is thirty miles south: about fifty minutes, seventy-five at rush hour.</p></div></div><div class="ln cC"><img src="/demos/johns-creek-city-order-v1/pd4126b5e97.jpg" alt=""><div><b>11 · Commute</b><p>Johns Creek has no interstate and no rail: its drives run on four-lane roads, and the average trip to work is thirty minutes.</p></div></div></section></div>
+<h2>2　Highlights 里会有什么</h2>
+<p>城市界线内、库里已有照片的地点，加上影片里出现过的地点（左上角标了"影片里"），大约 30 个，不需要新搜 Google。这是预览：上线后影片里的地点会全部在，连锁店会排在同类的后面。</p>
+<h3>Outdoors</h3><div class="hlg"><div><img src="/demos/johns-creek-city-order-v1/p2f21be4b22.jpg" alt=""><b>The Boardwalk at Town Center</b><i>影片里</i></div><div><img src="/demos/johns-creek-city-order-v1/p9e1d8e4604.jpg" alt=""><b>Cauley Creek Park</b><i>影片里</i></div><div><img src="/demos/johns-creek-city-order-v1/p80ee709e92.jpg" alt=""><b>Atlanta Athletic Club</b><i>影片里</i></div><div><img src="/demos/johns-creek-city-order-v1/pfae98e0fb2.jpg" alt=""><b>Bell-Boles Park</b></div><div><img src="/demos/johns-creek-city-order-v1/pff76399040.jpg" alt=""><b>Medlock Bridge Park</b></div><div><img src="/demos/johns-creek-city-order-v1/p488aa0d2e8.jpg" alt=""><b>Ocee Park</b></div></div><h3>Things to do</h3><div class="hlg"><div><img src="/demos/johns-creek-city-order-v1/p66eee7c466.jpg" alt=""><b>The Standard Club</b></div><div><img src="/demos/johns-creek-city-order-v1/pe3eb599d24.jpg" alt=""><b>Sugar Mill</b></div><div><img src="/demos/johns-creek-city-order-v1/p0cea2a15ef.jpg" alt=""><b>Ocee Library / Dr. Robert E. Fulton</b></div><div><img src="/demos/johns-creek-city-order-v1/p20a58db4e5.jpg" alt=""><b>Dynamo Swim Club</b></div><div><img src="/demos/johns-creek-city-order-v1/p13b58f6c07.jpg" alt=""><b>Regal Medlock Crossing</b></div><div><img src="/demos/johns-creek-city-order-v1/p799f30d86b.jpg" alt=""><b>Iron Tribe Fitness</b></div></div><h3>Eat & drink</h3><div class="hlg"><div><img src="/demos/johns-creek-city-order-v1/p0d1584e4c0.jpg" alt=""><b>Alessio&#x27;s Restaurant &amp; Pizzeria</b></div><div><img src="/demos/johns-creek-city-order-v1/p3576114f87.jpg" alt=""><b>CHUCHAT 初茶</b></div><div><img src="/demos/johns-creek-city-order-v1/pa41787bee5.jpg" alt=""><b>The Yellow Chilli of Georgia</b></div><div><img src="/demos/johns-creek-city-order-v1/pf1f9492e44.jpg" alt=""><b>Rushing Trading Co. Johns Creek</b></div></div><h3>Shopping</h3><div class="hlg"><div><img src="/demos/johns-creek-city-order-v1/pd16d5d6bcf.jpg" alt=""><b>Kinokuniya Bookstore - Atlanta</b></div><div><img src="/demos/johns-creek-city-order-v1/pa3b598a3b6.jpg" alt=""><b>Target</b></div></div><h3>Groceries & errands</h3><div class="hlg"><div><img src="/demos/johns-creek-city-order-v1/p6307ba3000.jpg" alt=""><b>Publix Super Market at Abbotts Village at Ocee</b></div><div><img src="/demos/johns-creek-city-order-v1/p8ae8850847.jpg" alt=""><b>Publix Super Market at Medlock Corners</b></div><div><img src="/demos/johns-creek-city-order-v1/p4a67028aeb.jpg" alt=""><b>ALDI</b></div><div><img src="/demos/johns-creek-city-order-v1/pcd353a4c8e.jpg" alt=""><b>Whole Foods Market</b></div><div><img src="/demos/johns-creek-city-order-v1/p4e59dc2040.jpg" alt=""><b>John&#x27;s Creek Ace Hardware</b></div><div><img src="/demos/johns-creek-city-order-v1/pdb66cb527b.jpg" alt=""><b>The Home Depot</b></div></div><h3>Schools</h3><div class="hlg"><div><img src="/demos/johns-creek-city-order-v1/pb1c1d57df2.jpg" alt=""><b>Chattahoochee High School</b><i>影片里</i></div><div><img src="/demos/johns-creek-city-order-v1/pdfa67a235f.jpg" alt=""><b>River Trail Middle School</b><i>影片里</i></div><div><img src="/demos/johns-creek-city-order-v1/p0ea46b35ee.jpg" alt=""><b>Northview High School</b></div><div><img src="/demos/johns-creek-city-order-v1/p25bba9412e.jpg" alt=""><b>Taylor Road Middle School</b></div><div><img src="/demos/johns-creek-city-order-v1/p9d070ec05e.jpg" alt=""><b>Johns Creek High School</b></div><div><img src="/demos/johns-creek-city-order-v1/p2b05147b0c.jpg" alt=""><b>Autrey Mill Middle School</b></div></div>
+<h2>3　需要你定的</h2>
+<ol class="q"><li><b>叙事顺序</b>：建议的（Life 提前），还是"第二种"（学校仍然靠前）？</li><li><b>Highlights</b>：上面这些地点里，有没有不该出现的？</li></ol>
+</body></html>
