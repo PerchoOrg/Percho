@@ -118,6 +118,16 @@ export function placeLinkLabel(focus: PlaceFocus): string {
 	return focus.kind === "city" ? "Communities" : "Homes";
 }
 
+/**
+ * The word under the card's round deck button (phase723). "Communities" did
+ * not fit the button's column and was cut to "Communit…" (owner, 2026-12-06:
+ * 「city card 右下角的communities被省略了 fix 用community就行」); the page
+ * headers and the after-film page keep the plural, they have the room.
+ */
+export function placeButtonLabel(focus: PlaceFocus): string {
+	return focus.kind === "city" ? "Community" : "Homes";
+}
+
 /** The same link read aloud, where there is no card to say whose. */
 export function placeLinkAccessibilityLabel(focus: PlaceFocus): string {
 	return `${placeLinkLabel(focus)} in ${focus.name}`;

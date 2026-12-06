@@ -103,10 +103,10 @@ import {
 	type PlaceFocus,
 	type SwipeHistory,
 	narrowPool,
+	placeButtonLabel,
 	placeDeck,
 	placeHeader,
 	placeLinkAccessibilityLabel,
-	placeLinkLabel,
 	placeWithin,
 	withoutSwipedAway,
 } from "../../lib/feed/place-deck";
@@ -1135,7 +1135,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			if (place === null) return {};
 			return {
 				deck: {
-					label: placeLinkLabel(place),
+					label: placeButtonLabel(place),
 					accessibilityLabel: placeLinkAccessibilityLabel(place),
 					onPress: () => openPlace(place, around),
 				},

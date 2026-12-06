@@ -266,7 +266,7 @@ export const ACTIONS_RIGHT = 8;
  * its own box. At 22 the word sat 9pt under the name.
  */
 export const ACTIONS_BOTTOM = 31;
-/** The column: wide enough for "Communities" under its disc. */
+/** The column: wide enough for "Community" under its disc. */
 export const ACTIONS_WIDTH = 72;
 export const ACTION_DISC = 46;
 const ACTION_LABEL_GAP = 5;
@@ -949,7 +949,7 @@ export function CommunityFace({
 									label:
 										deck.label === "Homes"
 											? `Homes for sale in ${card.name}`
-											: `${deck.label} in ${card.name}`,
+											: deck.accessibilityLabel,
 								},
 							}
 						: {})}

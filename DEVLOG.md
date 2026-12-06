@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:10 UTC — phase723: the city card's deck button says "Community"
+
+**Objective**: owner: 「city card 右下角的communities被省略了 fix 用community就行」 — the round deck button's word "Communities" did not fit `ACTIONS_WIDTH` (72) and showed as "Communit…".
+**Actions**: `lib/feed/place-deck.ts` new `placeButtonLabel` ("Community" / "Homes"); `app/(tabs)/feed.tsx` `deckOf` uses it for the card button (and so for the tutorial's last step); `CommunityFace.tsx` passes `deck.accessibilityLabel` ("Communities in Suwanee") to the after-film page's link instead of building it from `deck.label`, so that page still reads "Communities in Suwanee ›". Test added in `place-deck.test.ts`.
+**Decisions**: `placeLinkLabel` left plural — the place page header ("Suwanee, GA" over "Communities") and the after-film link have room; only the button was asked about. Did not widen the column: he named the word.
+**Issues**: none. tsc clean; biome's one warning (`deckOf` dep in feed.tsx) is on main already.
+**Next steps**: reaches the store app only with an OTA — on his word.
+
 ## 2026-12-06 19:10 UTC — phase722: Johns Creek in its own order, with Medley and its parks; a city's Highlights are its best known places
 
 **Objective**: Owner on `/demos/johns-creek-city-order-v1`: 「其他没问题」, with a local's notes on Johns Creek (Medley; a city only since 2006; known for parks) to sort into what the platform should say and what is an agent's own; then 「影片里可以提一句有79个park」, Vivian's question (「Iron Tribe Fitness 没听说过 … 规模或者名气比较大的已经在里面包括了？」), and 「可以 / 城市不需要距离 社区需要 城市在全城范围找最亮眼的就好 / go」.
