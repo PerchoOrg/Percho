@@ -27,7 +27,8 @@ import { LinearGradient } from "expo-linear-gradient";
  * map, its limits with every place and every anchor in view, the anchors
  * plain circles (「写字太乱了」), and no heart — 「边界就够了」.
  * phase717, his picks "A" and "M2" off `/demos/end-page-buttons-v1`: the two
- * ways on are worded rounded rectangles, "More about <name>" first; a city's
+ * ways on are worded rounded rectangles, "More about <name>" first (side by
+ * side since phase725, "C" off `/demos/end-page-buttons-v2`); a city's
  * map has a City | Region switch at its top right — the city and its places,
  * or the metro with the anchors as named dots and no drives.
  *
@@ -70,6 +71,7 @@ import {
 } from "../../lib/gesture/tap-slot";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
+import { ActionGlyph } from "../cards/ActionGlyph";
 import { ResourceGrid } from "./ResourceGrid";
 
 /** Photos a row holds. */
@@ -116,9 +118,19 @@ export function AroundPage({
 	 * Communities in Suwanee」). `more` is the card's Explore — a round button
 	 * until then (phase690) — and `deck` its homes or communities (phase692).
 	 * Each arms `target` like the page's own controls.
+	 *
+	 * Side by side since phase725 (owner: 「有点呆板 搞成左右两个按键」, his pick
+	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its words on two
+	 * lines — half the width does not hold "Communities in Suwanee" on one.
+	 * `label` is read aloud; `lines` is what shows.
 	 */
-	more?: { target: string; label: string };
-	deck?: { target: string; label: string };
+	more?: { target: string; label: string; lines: [string, string] };
+	deck?: {
+		target: string;
+		label: string;
+		lines: [string, string];
+		icon: "home" | "homes";
+	};
 }) {
 	const places = numberedPlaces(around);
 	const inCity = around.scope === "city";
@@ -182,31 +194,44 @@ export function AroundPage({
 			</View>
 
 			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
-				{more && (
-					<View
-						style={[styles.way, styles.wayFirst]}
-						onTouchStart={press(more.target)}
-						accessibilityRole="button"
-						accessibilityLabel={more.label}
-					>
-						<Text
-							style={[styles.wayText, styles.wayFirstText]}
-							numberOfLines={1}
-						>
-							{more.label} ›
-						</Text>
-					</View>
-				)}
-				{deck && (
-					<View
-						style={styles.way}
-						onTouchStart={press(deck.target)}
-						accessibilityRole="button"
-						accessibilityLabel={deck.label}
-					>
-						<Text style={styles.wayText} numberOfLines={1}>
-							{deck.label} ›
-						</Text>
+				{(more || deck) && (
+					<View style={styles.ways}>
+						{more && (
+							<View
+								style={[styles.way, styles.wayFirst]}
+								onTouchStart={press(more.target)}
+								accessibilityRole="button"
+								accessibilityLabel={more.label}
+							>
+								<ActionGlyph name="explore" color={colors.onCard} />
+								<Text
+									style={[styles.wayText, styles.wayFirstText]}
+									numberOfLines={2}
+									adjustsFontSizeToFit
+									minimumFontScale={WAY_MIN_SCALE}
+								>
+									{more.lines.join("\n")}
+								</Text>
+							</View>
+						)}
+						{deck && (
+							<View
+								style={styles.way}
+								onTouchStart={press(deck.target)}
+								accessibilityRole="button"
+								accessibilityLabel={deck.label}
+							>
+								<ActionGlyph name={deck.icon} color={colors.accent} />
+								<Text
+									style={styles.wayText}
+									numberOfLines={2}
+									adjustsFontSizeToFit
+									minimumFontScale={WAY_MIN_SCALE}
+								>
+									{deck.lines.join("\n")}
+								</Text>
+							</View>
+						)}
 					</View>
 				)}
 				<View style={styles.seg}>
@@ -342,6 +367,11 @@ export function AroundPage({
 
 /** The height of the row of discs Watch again sits level with. */
 const CONTROL_H = 36;
+/**
+ * How far a way on's words may shrink to keep a long name on its line: half
+ * the page leaves about 110 pt for "Homes for sale" / "in Peachtree Corners".
+ */
+const WAY_MIN_SCALE = 0.8;
 /** How much of the picture shows under that row before the page is white. */
 const PICTURE_UNDER = 110;
 
@@ -733,20 +763,25 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	head: { paddingHorizontal: 20 },
+	ways: { flexDirection: "row", gap: 10 },
 	way: {
-		height: 40,
+		flex: 1,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 7,
+		height: 54,
 		borderRadius: 10,
-		paddingHorizontal: 14,
-		justifyContent: "center",
+		paddingHorizontal: 10,
 		borderWidth: 1.5,
 		borderColor: colors.accent,
 		backgroundColor: colors.bg,
-		marginTop: 8,
 	},
-	wayFirst: { backgroundColor: colors.accent, marginTop: 0 },
+	wayFirst: { backgroundColor: colors.accent },
 	wayText: {
+		flex: 1,
 		fontFamily: fonts.ui,
-		fontSize: 15,
+		fontSize: 14,
+		lineHeight: 18,
 		fontWeight: "600",
 		color: colors.accent,
 	},
