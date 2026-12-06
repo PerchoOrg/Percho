@@ -30,8 +30,9 @@ describe('groupAround', () => {
       3,
     );
     expect(kinds.map((k) => k.key)).toEqual(['errands', 'eat', 'outdoors']);
-    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['Target', 'Home Depot', 'India Plaza']);
-    expect(kinds[0]?.places[0]).toMatchObject({
+    // The nearest three; the two chains after the one that is only here.
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual(['India Plaza', 'Target', 'Home Depot']);
+    expect(kinds[0]?.places[1]).toMatchObject({
       distance: '0.7 mi',
       photoUrl: 'https://x/p/2.jpg',
     });
@@ -76,6 +77,35 @@ describe('groupAround — errand stores are shown, last in their kind (phase712)
       'Target',
       'Dollar Tree',
       'Walmart Supercenter',
+    ]);
+  });
+});
+
+describe('groupAround — chains are shown, after the rest (phase721)', () => {
+  it('keeps the nearest six and moves the chains behind the places that are only here', () => {
+    const kinds = groupAround(
+      [
+        { ...c('1', 'Chick-fil-A', 'eat', 0.4), type: 'fast_food_restaurant' },
+        c('2', 'Shibam Coffee', 'eat', 0.9),
+        c('3', 'Main Event Alpharetta', 'eat', 1.1),
+        c('4', 'Jerusalem Bakery & Grill', 'eat', 1.6),
+        c('5', "Cooper's Hawk Winery & Restaurant", 'eat', 1.8),
+        c('6', 'Publix Super Market at McGinnis Crossing', 'errands', 0.5),
+        c('7', 'India Plaza', 'errands', 0.9),
+      ],
+      new Set(),
+      url,
+    );
+    expect(kinds[0]?.places.map((p) => p.name)).toEqual([
+      'India Plaza',
+      'Publix Super Market at McGinnis Crossing',
+    ]);
+    expect(kinds[1]?.places.map((p) => p.name)).toEqual([
+      'Shibam Coffee',
+      'Jerusalem Bakery & Grill',
+      'Chick-fil-A',
+      'Main Event Alpharetta',
+      "Cooper's Hawk Winery & Restaurant",
     ]);
   });
 });

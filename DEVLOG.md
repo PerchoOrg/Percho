@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 13:00 UTC — phase721: chains after the places that are only here; demo — Johns Creek's order
+
+**Objective**: Owner on Alpharetta's page: 「连锁的还有 但是往后排」, and 「接下来做jc」.
+**Actions**:
+- `lib/communities/around.ts` `groupAround`: a kind's six nearest are ordered in three tiers — places that are only here, then chains (`fast_food_restaurant` by type; the big names by `CHAIN_NAMES`, since nothing in a place's record says "chain"), then the big-box and discount stores as before. Which six are shown is unchanged — nearest first — so the Home Depot is still there. Server only; both cities' and both communities' pages at once. Test.
+- `apps/web/public/demos/johns-creek-city-order-v1/` (Chinese, read-only): the orders in use; Johns Creek's eleven lines now and re-ordered; about 30 places inside its limits that the library pictures.
+**Proposed for Johns Creek**: Overview → Life → Homes → Schools → Commute, used by no city. Its first line leaves a hook — "Until this year, it had no downtown" — that is answered at line 10 today. The page also names a second unused order (Overview → Schools → Homes → Life → Commute) for keeping schools next to the ranking.
+**Decisions**: a list of names is a judgement that will go stale; kept short and to national chains, and it only orders — it never removes.
+**Verified**: web tsc 0, vitest lib/communities 125. Nothing of Johns Creek built.
+
 ## 2026-12-06 12:10 UTC — phase720: Alpharetta's film in its own order, ending on its page
 
 **Objective**: Owner on `/demos/alpharetta-city-order-v1`: 「ggo」.
