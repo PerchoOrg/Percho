@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 03:10 UTC — phase713: demo — Suwanee's city film: the page after it, a two-level map, and its order (nothing built)
+
+**Objective**: Owner: 「下一个做一个city 照旧先出对比」, then on my scope note: 「suwanee可以 / 叙事顺序不要同质化 / highlights应该是在城市范围 / 地图上也应该显示和临近重要地方的地理关系 / 其他应该要充分借鉴社区视频里的feedbacks 先出对比」.
+**Actions**: `apps/web/public/demos/suwanee-city-ending-v1/` (Chinese; Suwanee's live data — places, photos, the script's lines, the page's drive times and links; map base is OpenStreetMap tiles, for the mockup only).
+- The ending now (name card + chapter band) beside the page after the film, drawn as the community's is (white, the film fading in at its head, Watch again top-left, the row of discs, Explore at the title's end, "Communities in Suwanee ›", Highlights / Map / Tools).
+- Highlights in city scope: the city's limits from OpenStreetMap (one Nominatim request), the place library filtered to points inside them, the page's own rules (`groupAround`, `initialVerdict`). H1 = places not in the film, as a community's page: 19, nearly all shops — the film already holds Town Center, the greenway and the parks. H2 (recommended) = the film's places too, parks and things to do first: 25.
+- Map: A = one map with a Region | In Suwanee switch; B = both as stills. Region shows the limits, the five places the page's `gettingAround` already times (Downtown, Hartsfield-Jackson, Buckhead, Perimeter Center, MARTA Doraville) with their minutes, the seven neighbouring cities that have films, Lake Lanier. A picked place is drawn with the city's centre, a dashed line and the community's place card.
+- Order: four of the eight city films run Overview → Schools → Homes → Commute → Life (Alpharetta, Cumming, Johns Creek, Suwanee). Proposed for Suwanee: Overview → Life → Schools → Homes → Commute, used by no other city — its opening claim is the downtown it built, and Town Center is line 9 today. Lines unchanged, sections keep their lengths.
+- A table of sixteen things he said about the community version and what each becomes for a city (incl. Nextdoor and GreatSchools, which the city's Tools lack).
+**Found**: `cities` holds no boundary — "in the city" needs the limits stored (the demo fetched them). No place inside Suwanee has a `pois.note` yet. The film's five school places sit outside the limits (they serve Suwanee from Forsyth and unincorporated Gwinnett).
+**Issues**: my first data script put the owner's email in the User-Agent sent to Nominatim; the permission classifier refused the run. Removed; the boundary is fetched by a plain request with no credentials in the process.
+**Open (his)**: the order; map A or B; Highlights H1 or H2.
+**Next steps**: on his picks — body cut for the city film (re-assembly; kept lines), a city `around` answer and limits, the app's city card and Explore film (OTA), Tools links.
+
 ## 2026-12-06 00:45 UTC — phase712: the errand stores are back on the after-film page, last in their kind (replaces phase711)
 
 **Objective**: Owner on phase711: 「用户问会问 这附近没有home depot吗？」 — a buyer wants to know the Home Depot is near; taking it off the page was wrong. Offered A (back, ordered last; server only) or B (a line of names and distances under each kind; app change + OTA); he picked 「a」.
