@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 00:05 UTC — phase726: research is asked for the places a city is known for — and the page's real limit is the film's photo rule
+
+**Objective**: Owner, on my proposal of a per-kind popularity search for the city page (~$0.35 a city): 「research的结果应该已经包含了热门景点 如果没有 改进prompt就好 不要单独搜索这一步 尽量在前几步把ai用到极致」, then 「go」.
+**Actions**: `buildCityResearchPrompt` asks for `known` — four or five places of each kind (outdoors, do, eat, shop, errands) a resident would name first, each with one sentence; `buildCityKnownPrompt` is the same ask alone for a city researched before it. `lib/cities/known.ts` `parseKnownPlaces` (3 tests). `city:around` step 4: the names from the newest research that carries them, else that one call; a name the library pictures is linked, any other is looked up once by name inside the limits, given two photos, tagged, and its sentence kept as the place's note. No search by popularity.
+**Johns Creek**: the call named places almost all of which the library already held; four were new to the city (Life Time Johns Creek, Trattoria One41, Saddlebrook Shopping Center, Trader Joe's). The page did not change: 33 places, Iron Tribe Fitness still listed.
+**Found — what I had told him was wrong**: I said Crunch Fitness, Catch Air and Life Time were missing "because the library has no photo of them". It has. Catch Air holds three, Crunch three, Sugo three — every one an interior or a plate of food, and `initialVerdict` (the film's editorial rule, phase511/521: no food, no business interior) refuses those for the page too. A gym, a restaurant and an indoor play park are photographed from the inside; the rule that keeps a film off dining rooms keeps the city's best-known places off its page. Fetching more photos or naming better places does not help while the page is held to the film's rule.
+**Not decided (his)**: whether the page may show an interior when a place has no exterior (never a photo the tagger calls unusable, never people) — put to him.
+**Verified**: web tsc 0, vitest lib/cities/known 3; `city:around johns-creek-ga` ran end to end. Spend: one model call, four lookups, eight photos — about $0.2.
+
 ## 2026-12-07 00:20 UTC — phase725.1: production OTA — phase722, phase723, phase725
 
 **Objective**: Owner: 「ota全部」.

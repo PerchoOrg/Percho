@@ -158,6 +158,43 @@ OUTPUT — JSON only, no fences, no preamble
 }
 
 /**
+ * The places a city is known for, by kind — for the page after its film
+ * (phase726). Owner 2026-12-06, on Johns Creek's page listing a gym nobody had
+ * heard of while Crunch, Catch Air and Life Time were missing: 「research的结果
+ * 应该已经包含了热门景点 如果没有 改进prompt就好 不要单独搜索这一步」. So the
+ * research call is asked for them, rather than a search ranked by review
+ * count — which would never have found Medley, nineteen reviews old and the
+ * place the city is talking about.
+ */
+const KNOWN_PLACES_ASK = `KNOWN — separately from "pois": the places INSIDE the city that someone who
+lives there would name first, by kind. Four or five of each:
+  outdoors — parks, trails, preserves, the river or lake
+  do       — somewhere to go: gyms and clubs people actually belong to, cinemas,
+             family entertainment, the library, golf
+  eat      — restaurants, cafes and bakeries the city is known for
+  shop     — its shopping districts and centres, and the stores people drive to
+  errands  — where the weekly shop is done
+Prefer the long-established and the well known, and include what has just
+opened if the city is talking about it. A national chain only when it is
+genuinely where people go (the one big gym, the one cinema). No places of
+worship. Each with one sentence a resident would say: what it is, and what you
+use it for or why it is good — a fact, 18 words at most, no ratings, and do
+not repeat the place's name. Spell each name exactly as Google Maps does.`;
+
+/**
+ * The same ask on its own, for a city researched before the ask existed.
+ * Answered from the model's memory (`askFromMemory`).
+ */
+export function buildCityKnownPrompt(ctx: { name: string; state: string | null }): string {
+  return `You know ${ctx.name}, ${ctx.state ?? 'GA'} well.
+
+${KNOWN_PLACES_ASK}
+
+OUTPUT — JSON only, no fences, no preamble
+{"known": [{"name": "exact Google Maps name", "kind": "outdoors|do|eat|shop|errands", "highlight": "one sentence, 18 words at most"}]}`;
+}
+
+/**
  * The city film's research prompt (phase318). Same output schema as
  * `buildResearchPrompt`, so resolve / photos / plan take it unchanged — only
  * the question differs.
@@ -214,9 +251,12 @@ RULES
 - No subdivisions or apartment complexes — neighbourhoods get their own films.
 - Spell each name exactly as Google Maps does. Give no street address.
 
+${KNOWN_PLACES_ASK}
+
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what makes this city itself",
+  "known": [{"name": "exact Google Maps name", "kind": "outdoors|do|eat|shop|errands", "highlight": "one sentence, 18 words at most"}],
   "community_site": "the city's official website from STEP 1 — omit if none",
   "pois": [{
     "name": "exact Google Maps name",
