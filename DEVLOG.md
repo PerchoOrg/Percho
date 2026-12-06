@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 00:10 UTC — phase711: the after-film page is not a wall of chain shopfronts
+
+**Objective**: Windward's page went live (phase710) and I put its 30 photos on one sheet before calling it done: the first three rows were ALDI, Home Depot, Costco, two Publix, Target, Dollar Tree, Kohl's, Walmart (whose stored photo is a Dollar Tree front). Proposed a rule; owner: 「go」.
+**Found**: the places are the library's nearest of each kind that pass a rating bar — nothing tells a place worth showing from a place that is merely there. Avensong's page has the same lean (Home Depot, Dollar Tree, Kohl's, Walmart, Macy's).
+**Actions** (`lib/communities/around.ts`, read side — both pages at once, no data touched):
+- `NOT_A_DRAW` gains `discount_store`, `dollar_store`, `home_improvement_store`, `hardware_store` (the last two leave `ERRANDS`). `aroundKind` is also what the pipeline's `around` step picks by, so new runs stop linking them.
+- `groupAround`: groceries show three (`AROUND_PER_KIND_FOR`), and a kind shows one `department_store`, the nearest (`ONE_OF_A_TYPE`). 3 tests.
+**Decisions**: by Google's type, not by a list of chain names. Target, Kohl's and Walmart are all `department_store`, so the type cannot keep one and drop another — one a page is the rule. The freed room is not handed to other kinds: each still shows its nearest six, so a page gets shorter, not re-filled.
+**Verified**: web tsc 0, vitest lib/communities + lib/poi 671, biome clean on the two files; live answers checked after the deploy (below the merge in my reply).
+
 ## 2026-12-05 23:40 UTC — phase710: Windward ends on its places; a map board is not the place; a park is the community's own inside half a mile
 
 **Objective**: Owner, after Windward's re-cut went live (phase708.1) and my list of what was left: 「全部都做 包括新的结束页」. Read as the three things listed — the after-film page for Windward, the two weak shots, the park rule's distance — not a re-cut of the other films.
