@@ -436,112 +436,6 @@
         ]
       },
       {
-        "say": "Alpharetta's public schools rank high in Georgia: Webb Bridge Middle is tenth in the state, Lake Windward Elementary ninth.",
-        "chapter": "schools",
-        "shots": [
-          {
-            "photo": "36f3e78d",
-            "label": "Webb Bridge Middle",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "#10",
-              "label": "in Georgia · middle school",
-              "source": "U.S. News, 2027"
-            }
-          },
-          {
-            "photo": "84df8cf1",
-            "label": "Lake Windward Elementary",
-            "weight": 5,
-            "callout": {
-              "type": "stat",
-              "big": "#9",
-              "label": "in Georgia · elementary school",
-              "source": "U.S. News, 2027"
-            }
-          }
-        ]
-      },
-      {
-        "say": "Alpharetta High graduates ninety-eight percent of its seniors, against ninety-two percent across the district; a STEM high school, Innovation Academy, opened downtown in 2021.",
-        "chapter": "schools",
-        "shots": [
-          {
-            "photo": "e9513cc1",
-            "label": "Alpharetta High",
-            "callout": {
-              "type": "stat",
-              "big": "#32",
-              "label": "in Georgia · high school · 98% graduate",
-              "source": "U.S. News, 2026–27 · Fulton County Schools"
-            }
-          },
-          {
-            "photo": "5ceccac9",
-            "label": "Innovation Academy",
-            "callout": {
-              "type": "stat",
-              "big": "2021",
-              "label": "a STEM magnet high school",
-              "source": "Fulton County Schools"
-            }
-          }
-        ]
-      },
-      {
-        "say": "The median Alpharetta home is worth six hundred forty-nine thousand dollars, about twice Georgia's median, and two in three are owner-occupied.",
-        "chapter": "homes",
-        "shots": [
-          {
-            "photo": "c7094611",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "$649,000",
-              "label": "median home value · 2.1× Georgia",
-              "source": "U.S. Census Bureau, ACS 2020–24"
-            }
-          },
-          {
-            "photo": "be01a3bc",
-            "weight": 6,
-            "callout": {
-              "type": "stat",
-              "big": "+7%",
-              "label": "on the previous Census estimate",
-              "source": "ACS 2019–23 → 2020–24 · Data USA"
-            }
-          }
-        ]
-      },
-      {
-        "say": "The other third of Alpharetta's homes are rented, at a median near nineteen hundred fifty dollars a month; household income is almost twice the state's.",
-        "chapter": "homes",
-        "shots": [
-          {
-            "photo": "faa0b10a",
-            "weight": 7,
-            "callout": {
-              "type": "stat",
-              "big": "$1,948",
-              "label": "median rent a month · 35% of homes are rented",
-              "source": "U.S. Census Bureau, ACS 2020–24"
-            }
-          },
-          {
-            "photo": "12c59b0d",
-            "weight": 6,
-            "callout": {
-              "type": "stat",
-              "big": "$147,612",
-              "label": "median household income · 1.9× Georgia",
-              "source": "U.S. Census Bureau, ACS 2020–24"
-            }
-          }
-        ]
-      },
-      {
         "say": "From Alpharetta, downtown Atlanta is twenty-six miles down Georgia 400: forty-five minutes, sixty-five at rush hour.",
         "chapter": "commute",
         "shots": [
@@ -593,7 +487,8 @@
               "type": "stat",
               "big": "8 miles",
               "label": "of greenway · Alpharetta to Roswell"
-            }
+            },
+            "seedance": false
           },
           {
             "photo": "39c5089c",
@@ -673,6 +568,112 @@
             "photo": "9b87b3cb",
             "label": "Wills Park",
             "weight": 7
+          }
+        ]
+      },
+      {
+        "say": "The median Alpharetta home is worth six hundred forty-nine thousand dollars, about twice Georgia's median, and two in three are owner-occupied.",
+        "chapter": "homes",
+        "shots": [
+          {
+            "photo": "c7094611",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "$649,000",
+              "label": "median home value · 2.1× Georgia",
+              "source": "U.S. Census Bureau, ACS 2020–24"
+            }
+          },
+          {
+            "photo": "be01a3bc",
+            "weight": 6,
+            "callout": {
+              "type": "stat",
+              "big": "+7%",
+              "label": "on the previous Census estimate",
+              "source": "ACS 2019–23 → 2020–24 · Data USA"
+            }
+          }
+        ]
+      },
+      {
+        "say": "The other third of Alpharetta's homes are rented, at a median near nineteen hundred fifty dollars a month; household income is almost twice the state's.",
+        "chapter": "homes",
+        "shots": [
+          {
+            "photo": "faa0b10a",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "$1,948",
+              "label": "median rent a month · 35% of homes are rented",
+              "source": "U.S. Census Bureau, ACS 2020–24"
+            }
+          },
+          {
+            "photo": "12c59b0d",
+            "weight": 6,
+            "callout": {
+              "type": "stat",
+              "big": "$147,612",
+              "label": "median household income · 1.9× Georgia",
+              "source": "U.S. Census Bureau, ACS 2020–24"
+            }
+          }
+        ]
+      },
+      {
+        "say": "Alpharetta's public schools rank high in Georgia: Webb Bridge Middle is tenth in the state, Lake Windward Elementary ninth.",
+        "chapter": "schools",
+        "shots": [
+          {
+            "photo": "36f3e78d",
+            "label": "Webb Bridge Middle",
+            "weight": 7,
+            "callout": {
+              "type": "stat",
+              "big": "#10",
+              "label": "in Georgia · middle school",
+              "source": "U.S. News, 2027"
+            }
+          },
+          {
+            "photo": "84df8cf1",
+            "label": "Lake Windward Elementary",
+            "weight": 5,
+            "callout": {
+              "type": "stat",
+              "big": "#9",
+              "label": "in Georgia · elementary school",
+              "source": "U.S. News, 2027"
+            }
+          }
+        ]
+      },
+      {
+        "say": "Alpharetta High graduates ninety-eight percent of its seniors, against ninety-two percent across the district; a STEM high school, Innovation Academy, opened downtown in 2021.",
+        "chapter": "schools",
+        "shots": [
+          {
+            "photo": "e9513cc1",
+            "label": "Alpharetta High",
+            "callout": {
+              "type": "stat",
+              "big": "#32",
+              "label": "in Georgia · high school · 98% graduate",
+              "source": "U.S. News, 2026–27 · Fulton County Schools"
+            }
+          },
+          {
+            "photo": "5ceccac9",
+            "label": "Innovation Academy",
+            "callout": {
+              "type": "stat",
+              "big": "2021",
+              "label": "a STEM magnet high school",
+              "source": "Fulton County Schools"
+            }
           }
         ]
       }

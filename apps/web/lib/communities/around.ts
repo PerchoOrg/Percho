@@ -51,7 +51,7 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'win
  * end card, and an app that cannot draw the page would just lose the card.
  * (The OTA that carries it went out 2026-12-06, groups `90e8f95f` / `3e1d4c68`.)
  */
-export const AROUND_CITIES: ReadonlySet<string> = new Set(['suwanee-ga']);
+export const AROUND_CITIES: ReadonlySet<string> = new Set(['suwanee-ga', 'alpharetta-ga']);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
