@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 23:55 UTC — phase725: the end page's two ways on, side by side
+
+**Objective**: owner picked "C" off `/demos/end-page-buttons-v2` (phase724).
+**Actions**: `components/community/AroundPage.tsx` — `more` / `deck` sit in one row (`styles.ways`), each half the width, 54 pt tall: the card's own icon (the "i" ring; one house or two) then its words on two lines, the first filled green, the second outlined; no "›". Props gain `lines` (what shows) next to `label` (read aloud), and `deck.icon`. `CommunityFace.tsx` passes "More about" / name and "Communities" or "Homes for sale" / "in <name>". The round buttons' `ActionGlyph` moved to `components/cards/ActionGlyph.tsx` so both use it.
+**Decisions**: 14 pt (was 15) with `adjustsFontSizeToFit` down to 0.8 — half the page leaves ~110 pt for a line, and "Homes for sale" / "in Peachtree Corners" are at that edge. Split the words in the face, not by parsing the label.
+**Verified**: mobile tsc 0, biome clean on the three files, vitest 1232. Not seen on a phone yet.
+**Next steps**: reaches the store app only with an OTA — on his word.
+
 ## 2026-12-06 23:40 UTC — phase724: demo — the end page's two ways on, side by side
 
 **Objective**: owner: 「more about xxx and communities in xxx 有点呆板 搞成左右两个按键 设计几个样式给我看看」 — the after-film page's two worded buttons (phase717, stacked full-width) put next to each other.
