@@ -123,12 +123,10 @@ import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	AGENT_TAP_TARGET,
-	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
 	AROUND_OPEN_TAP_TARGET,
 	AROUND_PAGE_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
-	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
 	AROUND_RESOURCES_TAP_TARGET,
 	CARD_TAP_TARGET,
@@ -1402,35 +1400,9 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				void openLink(aroundLink);
 				return;
 			}
-			// A city's map on that page: the region round it, or the city (phase714).
-			if (
-				target === AROUND_REGION_TAP_TARGET ||
-				target === AROUND_CITY_TAP_TARGET
-			) {
-				const top = deckRef.current[activeIndex];
-				if (top)
-					useAroundStore
-						.getState()
-						.setLevel(
-							top.id,
-							target === AROUND_REGION_TAP_TARGET ? "region" : "city",
-						);
-				return;
-			}
 			if (target === AROUND_OPEN_TAP_TARGET) {
-				const top = deckRef.current[activeIndex];
-				const params = aroundRouteParams(top);
-				if (top && params)
-					router.push({
-						pathname: "/around/[slug]",
-						// A city's map opens on the level the card was showing.
-						params: params.scope
-							? {
-									...params,
-									level: useAroundStore.getState().level[top.id] ?? "region",
-								}
-							: params,
-					});
+				const params = aroundRouteParams(deckRef.current[activeIndex]);
+				if (params) router.push({ pathname: "/around/[slug]", params });
 				return;
 			}
 			// A place on that page: the full map, on that place, with its card

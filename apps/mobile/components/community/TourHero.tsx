@@ -61,14 +61,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCommunityAround } from "../../hooks/use-community-around";
-import type { AroundLevel } from "../../lib/community/around";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import {
-	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
 	AROUND_OPEN_TAP_TARGET,
 	AROUND_PHOTOS_TAP_TARGET,
-	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
 	AROUND_RESOURCES_TAP_TARGET,
 	aroundLinkUrl,
@@ -395,8 +392,6 @@ export function TourHero(props: TourHeroProps) {
 	const [ended, setEnded] = useState(false);
 	const onStop = useCallback(() => setEnded(true), []);
 	const [aroundMode, setAroundMode] = useState<AroundMode>("photos");
-	// A city's map: the region round it first, or the city itself.
-	const [aroundLevel, setAroundLevel] = useState<AroundLevel>("region");
 	const watchAgain = () => {
 		seekRef.current?.(0);
 		setAroundMode("photos");
@@ -422,18 +417,13 @@ export function TourHero(props: TourHeroProps) {
 		const link = aroundLinkUrl(target);
 		if (link !== null) return void openLink(link);
 		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
-		if (target === AROUND_REGION_TAP_TARGET) return setAroundLevel("region");
-		if (target === AROUND_CITY_TAP_TARGET) return setAroundLevel("city");
 		if (!aroundSlug) return;
-		// A city's map opens in its scope, on the level this page was showing.
+		// A city's map opens in its scope.
 		const params = aroundScope
 			? { slug: aroundSlug, scope: aroundScope }
 			: { slug: aroundSlug };
 		if (target === AROUND_OPEN_TAP_TARGET) {
-			router.push({
-				pathname: "/around/[slug]",
-				params: aroundScope ? { ...params, level: aroundLevel } : params,
-			});
+			router.push({ pathname: "/around/[slug]", params });
 			return;
 		}
 		const place = aroundPlaceId(target);
@@ -597,7 +587,6 @@ export function TourHero(props: TourHeroProps) {
 							around={around}
 							{...(heroUrl ? { poster: heroUrl } : {})}
 							mode={aroundMode}
-							level={aroundLevel}
 							arm={arm}
 							// Level with the top row, past the back button.
 							top={insets.top + CORNER_INSET}

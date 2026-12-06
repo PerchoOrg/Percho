@@ -85,17 +85,12 @@ export interface AroundAnchor {
 	minutes?: { min: number; max: number };
 }
 
-/** Where a city sits (phase714): its limits and what is around it. */
+/** Where a city sits (phase714): its limits and what it is measured against. */
 export interface CityRegion {
 	/** The city limits, one ring; empty when the server has none. */
 	limits: Array<{ lat: number; lng: number }>;
 	anchors: AroundAnchor[];
-	/** Nearby cities. */
-	neighbours: Array<{ name: string; lat: number; lng: number }>;
 }
-
-/** The two levels of a city's map: the metro round it, and the city itself. */
-export type AroundLevel = "region" | "city";
 
 export interface MapFrame {
 	latitude: number;
@@ -109,7 +104,7 @@ export interface Around {
 	community: { name: string; lat?: number; lng?: number };
 	/** Set when the place is a city; a community's answer has none. */
 	scope?: "city";
-	/** A city's limits, anchors and neighbours, for its map's Region level. */
+	/** A city's limits and anchors, for its map. */
 	region?: CityRegion;
 	kinds: AroundKind[];
 	/** Where the film's end card begins, 0..1 — where the card stops it (phase668). */
@@ -190,25 +185,15 @@ function parseAnchor(p: unknown): AroundAnchor[] {
 /** Null when there is nothing in it to draw. */
 function parseRegion(raw: unknown): CityRegion | null {
 	if (typeof raw !== "object" || raw === null) return null;
-	const r = raw as {
-		limits?: unknown;
-		anchors?: unknown;
-		neighbours?: unknown;
-	};
+	const r = raw as { limits?: unknown; anchors?: unknown };
 	const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 	const ring = list(r.limits).flatMap(parsePoint);
 	const region: CityRegion = {
 		// Fewer than three points enclose nothing.
 		limits: ring.length >= 3 ? ring : [],
 		anchors: list(r.anchors).flatMap(parseAnchor),
-		neighbours: list(r.neighbours).flatMap(parseNamed),
 	};
-	return region.limits.length +
-		region.anchors.length +
-		region.neighbours.length >
-		0
-		? region
-		: null;
+	return region.limits.length + region.anchors.length > 0 ? region : null;
 }
 
 export function parseAround(raw: unknown): Around | null {
@@ -290,18 +275,6 @@ export function numberedPlaces(
 }
 
 /**
- * The page's title: "25 places nearby", or "25 places in Suwanee" for a city.
- * No "more" since phase714 — the count holds the film's own places too.
- */
-export function aroundTitle(around: Around): string {
-	const n = numberedPlaces(around).length;
-	const places = `${n} ${n === 1 ? "place" : "places"}`;
-	return around.scope === "city"
-		? `${places} in ${around.community.name}`
-		: `${places} nearby`;
-}
-
-/**
  * What a place's distance is measured from, for its card: "0.7 mi from
  * Avensong"; a city's are from its centre, "1.1 mi from downtown Suwanee".
  */
@@ -313,11 +286,35 @@ export function distanceFrom(
 		: around.community.name;
 }
 
-/** "49–74 min" beside an anchor: clear roads, then rush hour. */
+/**
+ * A place's distance on its tile and its row. A city's says from where — its
+ * places are all "in Suwanee", so a bare "1.1 mi" reads as from nowhere
+ * (owner 2026-12-06: 「距离是from dt写清楚」).
+ */
+export function placeDistance(
+	around: Pick<Around, "scope">,
+	place: Pick<AroundPlace, "distance">,
+): string {
+	return around.scope === "city"
+		? `${place.distance} from downtown`
+		: place.distance;
+}
+
+/** "49–74 min": the drive on clear roads, then at rush hour. */
 export function driveLabel(minutes: { min: number; max: number }): string {
 	return minutes.min === minutes.max
 		? `${minutes.min} min`
 		: `${minutes.min}–${minutes.max} min`;
+}
+
+/** An anchor's line under its name: "33 mi · 49–74 min drive". Empty when it has neither. */
+export function anchorLine(anchor: AroundAnchor): string {
+	return [
+		anchor.miles !== undefined ? `${anchor.miles} mi` : "",
+		anchor.minutes ? `${driveLabel(anchor.minutes)} drive` : "",
+	]
+		.filter(Boolean)
+		.join(" · ");
 }
 
 /**
@@ -353,53 +350,17 @@ function frameOf(
 	};
 }
 
-/** The map's frame: every place and the community, with a margin. */
+/**
+ * The map's frame: every place and the community, with a margin — and for a
+ * city its limits and every anchor too, so the one map shows where the city
+ * sits (phase715; owner: 「在展示地图的preview需要包括所有的点」).
+ */
 export function aroundRegion(around: Around): MapFrame | null {
 	const pts = mapPlaces(around).map((p) => ({ lat: p.lat, lng: p.lng }));
 	const { lat, lng } = around.community;
 	if (lat !== undefined && lng !== undefined) pts.push({ lat, lng });
+	if (around.scope === "city" && around.region) {
+		pts.push(...around.region.limits, ...around.region.anchors);
+	}
 	return frameOf(pts, { lat: 1.35, lng: 1.35 }, 0.02);
-}
-
-/**
- * A city map's Region level: the city — its centre and limits — and every
- * anchor. Wider than tall in its margin: the names hang beside their dots.
- */
-export function regionFrame(around: Around): MapFrame | null {
-	const region = around.region;
-	if (!region) return null;
-	const pts = [...region.limits, ...region.anchors];
-	const { lat, lng } = around.community;
-	if (lat !== undefined && lng !== undefined) pts.push({ lat, lng });
-	return frameOf(pts, { lat: 1.3, lng: 1.6 }, 0.05);
-}
-
-/** A city map's own level: its limits. Null for a city without them. */
-export function limitsFrame(region: CityRegion): MapFrame | null {
-	return frameOf(region.limits, { lat: 1.2, lng: 1.2 }, 0.02);
-}
-
-/** How near, as shares of the frame, another dot is in a name's way. */
-const LABEL_BAND = 0.08;
-const LABEL_REACH = 0.3;
-
-/**
- * Which side of its dot each point's name hangs on at the Region level: the
- * right, unless another point sits there and the left is clear — Perimeter
- * Center and MARTA Doraville are a few points apart on a phone.
- */
-export function labelSides(
-	points: ReadonlyArray<{ lat: number; lng: number }>,
-	frame: MapFrame,
-): Array<"left" | "right"> {
-	const band = frame.latitudeDelta * LABEL_BAND;
-	const reach = frame.longitudeDelta * LABEL_REACH;
-	return points.map((p, i) => {
-		const beside = points.filter(
-			(q, j) => j !== i && Math.abs(q.lat - p.lat) < band,
-		);
-		const east = beside.some((q) => q.lng > p.lng && q.lng - p.lng < reach);
-		const west = beside.some((q) => q.lng < p.lng && p.lng - q.lng < reach);
-		return east && !west ? "left" : "right";
-	});
 }

@@ -1,11 +1,5 @@
 import { cityLinks } from '@/lib/cities/links';
-import {
-  type CityRegion,
-  insideLimits,
-  limitsRing,
-  neighbourCities,
-  regionAnchors,
-} from '@/lib/cities/region';
+import { type CityRegion, insideLimits, limitsRing, regionAnchors } from '@/lib/cities/region';
 import { parsePoint } from '@/lib/feed/segment-points';
 import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
 /**
@@ -96,8 +90,6 @@ export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'schools', label: 'Schools' },
 ];
 
-/** The community's own places, when its film's are listed (phase714): the row its page opens on. */
-const OWN_KIND = 'own';
 /**
  * A city's kinds, in its own order (phase714): what the city is known for
  * first — its parks and somewhere to go — and the weekly shop last. A
@@ -269,7 +261,7 @@ export interface AroundDTO {
   community: { name: string; lat?: number; lng?: number };
   /** Set for a city's page (phase714); a community's has none. */
   scope?: 'city';
-  /** Where the city sits — its limits, the drives its page times, the cities next to it. */
+  /** Where the city sits — its limits and the drives its page times. */
   region?: CityRegion;
   kinds: AroundKindDTO[];
   /**
@@ -528,9 +520,6 @@ async function readAround(
     }
   >();
   const best = new Map<string, PhotoRow>();
-  const own = new Set(
-    src.links.filter((l) => l.intent_bucket === 'amenities').map((l) => l.poi_id),
-  );
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
     const [p, ph] = await Promise.all([
@@ -552,9 +541,7 @@ async function readAround(
     if (p.error) throw new Error(`around: pois read failed: ${p.error.message}`);
     if (ph.error) throw new Error(`around: photos read failed: ${ph.error.message}`);
     for (const row of p.data ?? []) {
-      // A community's own place made from its website has no point of its
-      // own: it is the community, so it stands where the community does.
-      const at = parsePoint(row.location) ?? (src.withFilm && own.has(row.id) ? home : null);
+      const at = parsePoint(row.location);
       if (at)
         pois.set(row.id, {
           name: row.display_name,
@@ -618,37 +605,24 @@ async function readAround(
     for (const row of ph.data ?? []) filmPhotos.set(row.id, row as PhotoRow);
   }
   const linkOf = new Map(src.links.map((l) => [l.poi_id, l]));
-  // What the film itself calls each place, by its first shot: a community's
-  // own places are stored under the page they came from ("Windward Community
-  // in Alpharetta, Georgia") and the film's label is the name a buyer saw.
-  const filmName = new Map<string, string>();
-  for (const c of Array.isArray(clips) ? clips : []) {
-    const clip = c as { poi_id?: unknown; poi_name?: unknown } | null;
-    if (typeof clip?.poi_id === 'string' && typeof clip.poi_name === 'string') {
-      if (clip.poi_name.trim() && !filmName.has(clip.poi_id)) {
-        filmName.set(clip.poi_id, clip.poi_name.trim());
-      }
-    }
-  }
   // The film's places, each with the photo of its first shot — a tile and a
-  // pin look like what the buyer just watched (phase706).
+  // pin look like what the buyer just watched (phase706). Not the community's
+  // own places: the page and its map are what is AROUND it (owner 2026-12-06:
+  // 「社区highlights 和地图 不要在小区内部的」).
   const filmCandidates: AroundCandidate[] = [...shots].flatMap(([poiId, photoId]) => {
     const poi = pois.get(poiId);
     const photo = filmPhotos.get(photoId) ?? best.get(poiId);
     const link = linkOf.get(poiId);
     const distanceM = link?.distance_m ?? (poi && home ? metres(home, poi) : null);
-    if (!poi || !photo || distanceM == null) return [];
     const bucket = link?.intent_bucket ?? 'other';
+    if (!poi || !photo || distanceM == null || bucket === 'amenities') return [];
     // The film chose it, so what kind of place it is decides only where it
     // is listed. One that is no kind (a park-and-ride) stays on the map.
-    const kind =
-      bucket === 'amenities'
-        ? OWN_KIND
-        : (aroundKind(poi.type, poi.types, bucket, poi.name) ?? BY_BUCKET[bucket] ?? '');
+    const kind = aroundKind(poi.type, poi.types, bucket, poi.name) ?? BY_BUCKET[bucket] ?? '';
     return [
       {
         poiId,
-        name: kind === OWN_KIND ? (filmName.get(poiId) ?? poi.name) : poi.name,
+        name: poi.name,
         kind,
         film: true,
         type: poi.type,
@@ -762,9 +736,7 @@ export async function fetchCommunityAround(
       {}) as Record<string, unknown>,
     pageLinks: parseCommunityProfile(community.profile)?.links,
     withFilm,
-    kinds: withFilm
-      ? [{ key: OWN_KIND, label: `In ${community.name}` }, ...AROUND_KINDS]
-      : AROUND_KINDS,
+    kinds: AROUND_KINDS,
     maxM: AROUND_MAX_M,
   });
 }
@@ -786,7 +758,7 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
   const empty: AroundDTO = { community: { name: city.name }, scope: 'city', kinds: [] };
   if (!AROUND_CITIES.has(city.slug)) return empty;
 
-  const [film, links, others] = await Promise.all([
+  const [film, links] = await Promise.all([
     sb
       .from('city_tour_assemblies')
       .select('ordered_clips, cf_stream_uid, body_stream_uid')
@@ -800,7 +772,6 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
       .select('poi_id, intent_bucket, distance_m')
       .eq('city_id', city.id)
       .neq('status', 'rejected'),
-    sb.from('cities').select('name, lat, lng').eq('status', 'active').neq('id', city.id),
   ]);
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
   const home = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
@@ -831,7 +802,6 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     region: {
       ...(limits ? { limits } : {}),
       anchors: regionAnchors((city.profile as { gettingAround?: unknown } | null)?.gettingAround),
-      neighbours: home ? neighbourCities(home, others.data ?? []) : [],
     },
   };
 }
