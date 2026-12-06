@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-06
+- On a city's video card, the round button in the lower right now reads "Community" in full instead of being cut off
 - Johns Creek's city video is told in its own order — the river park and the new town center first — and now mentions that it became a city only in 2006, its 400 acres of parks, and Medley, the district that opened in October. It ends on a page of places in Johns Creek
 - A city's page of places now shows the best-known places of each kind across the whole city, rather than the ones nearest its centre
 - On the page after a video, chain restaurants and stores are still listed, but after the places that are only in that city or neighbourhood

@@ -14,6 +14,7 @@ import {
 	type SwipeHistory,
 	narrowPool,
 	parsePlaceFocus,
+	placeButtonLabel,
 	placeDeck,
 	placeHeader,
 	placeLinkAccessibilityLabel,
@@ -207,6 +208,9 @@ describe("placeWithin — the place a card is the way into", () => {
 		} as const;
 		expect(placeLinkLabel(suwanee)).toBe("Communities");
 		expect(placeLinkLabel(edinburghFocus)).toBe("Homes");
+		// The card's round button has a narrow column: one community.
+		expect(placeButtonLabel(suwanee)).toBe("Community");
+		expect(placeButtonLabel(edinburghFocus)).toBe("Homes");
 		// Read aloud, it says whose.
 		expect(placeLinkAccessibilityLabel(suwanee)).toBe("Communities in Suwanee");
 		expect(placeLinkAccessibilityLabel(edinburghFocus)).toBe(
