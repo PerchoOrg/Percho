@@ -44,10 +44,10 @@ import {
 	alsoHereLine,
 	anchorLine,
 	aroundRegion,
+	distanceFrom,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
-	placeDistance,
 	ratingLine,
 } from "../../lib/community/around";
 import { linkGroups } from "../../lib/community/explore";
@@ -117,8 +117,9 @@ export function AroundPage({
 }) {
 	const places = numberedPlaces(around);
 	const resources = linkGroups(around.links);
-	// What a city is measured against, listed under its map.
-	const anchors = around.scope === "city" ? (around.region?.anchors ?? []) : [];
+	// Each tab is scrolled on its own: where Highlights was left is not where
+	// Map or Tools opens (owner 2026-12-06: 「他们是独立的」).
+	const scrolled = useRef<Partial<Record<AroundMode, number>>>({});
 	const control = useRef(false);
 	const press = (target: string) => () => {
 		control.current = true;
@@ -205,9 +206,16 @@ export function AroundPage({
 			</View>
 
 			<ScrollView
+				// One scroller a tab, opened where that tab was left.
+				key={mode}
 				style={styles.body}
 				contentContainerStyle={styles.bodyContent}
 				showsVerticalScrollIndicator={false}
+				contentOffset={{ x: 0, y: scrolled.current[mode] ?? 0 }}
+				scrollEventThrottle={64}
+				onScroll={(e) => {
+					scrolled.current[mode] = e.nativeEvent.contentOffset.y;
+				}}
 			>
 				{mode === "resources" ? (
 					<ResourceGrid
@@ -215,42 +223,49 @@ export function AroundPage({
 						touch={(url) => press(aroundLinkTarget(url))}
 					/>
 				) : mode === "photos" ? (
-					around.kinds.map((kind) => (
-						<View key={kind.key} style={styles.kind}>
-							<Text style={styles.kindLabel}>{kind.label}</Text>
-							{rows(kind.places).map((row) => (
-								<View key={row.map((p) => p.id).join("|")} style={styles.row}>
-									{row.map((p) => (
-										<View
-											key={p.id}
-											style={styles.tile}
-											onTouchStart={press(aroundPlaceTarget(p.id))}
-										>
-											<Image
-												source={{ uri: p.photoUrl }}
-												style={styles.photo}
-												resizeMode="cover"
-											/>
-											<Text style={styles.placeName} numberOfLines={1}>
-												{p.name}
-											</Text>
-											<Text style={styles.distance} numberOfLines={1}>
-												{placeDistance(around, p)}
-											</Text>
-											{!!p.alsoHere?.length && (
-												<Text style={styles.distance} numberOfLines={1}>
-													{alsoHereLine(p.alsoHere)}
+					<>
+						{/* Said once, not on every tile (owner 2026-12-06: 「from
+						    downtown重复太多了」). */}
+						{around.scope === "city" && (
+							<Text style={styles.measured}>
+								Distances are from {distanceFrom(around)}
+							</Text>
+						)}
+						{around.kinds.map((kind) => (
+							<View key={kind.key} style={styles.kind}>
+								<Text style={styles.kindLabel}>{kind.label}</Text>
+								{rows(kind.places).map((row) => (
+									<View key={row.map((p) => p.id).join("|")} style={styles.row}>
+										{row.map((p) => (
+											<View
+												key={p.id}
+												style={styles.tile}
+												onTouchStart={press(aroundPlaceTarget(p.id))}
+											>
+												<Image
+													source={{ uri: p.photoUrl }}
+													style={styles.photo}
+													resizeMode="cover"
+												/>
+												<Text style={styles.placeName} numberOfLines={1}>
+													{p.name}
 												</Text>
-											)}
-										</View>
-									))}
-									{GAP_KEYS.slice(row.length).map((k) => (
-										<View key={k} style={styles.tile} />
-									))}
-								</View>
-							))}
-						</View>
-					))
+												<Text style={styles.distance}>{p.distance}</Text>
+												{!!p.alsoHere?.length && (
+													<Text style={styles.distance} numberOfLines={1}>
+														{alsoHereLine(p.alsoHere)}
+													</Text>
+												)}
+											</View>
+										))}
+										{GAP_KEYS.slice(row.length).map((k) => (
+											<View key={k} style={styles.tile} />
+										))}
+									</View>
+								))}
+							</View>
+						))}
+					</>
 				) : (
 					<>
 						<View
@@ -264,23 +279,6 @@ export function AroundPage({
 								<Text style={styles.mapHintText}>Tap to open the map</Text>
 							</View>
 						</View>
-						{anchors.map((a) => (
-							<View key={a.name} style={styles.listRow}>
-								<View style={styles.anchorCell}>
-									<View style={styles.anchorDot} />
-								</View>
-								<View style={styles.listText}>
-									<Text style={styles.listName} numberOfLines={1}>
-										{a.name}
-									</Text>
-									{!!anchorLine(a) && (
-										<Text style={styles.distance} numberOfLines={1}>
-											{anchorLine(a)}
-										</Text>
-									)}
-								</View>
-							</View>
-						))}
 						{places.map((p) => (
 							<View
 								key={p.id}
@@ -297,7 +295,7 @@ export function AroundPage({
 										{p.name}
 									</Text>
 									<Text style={styles.distance} numberOfLines={1}>
-										{p.kind} · {placeDistance(around, p)}
+										{p.kind} · {p.distance}
 									</Text>
 								</View>
 							</View>
@@ -678,6 +676,12 @@ const styles = StyleSheet.create({
 		marginTop: 4,
 	},
 	distance: { fontFamily: fonts.ui, fontSize: 12, color: colors.ink2 },
+	measured: {
+		fontFamily: fonts.ui,
+		fontSize: 12,
+		color: colors.ink3,
+		marginBottom: 10,
+	},
 	mapFrame: {
 		height: 300,
 		borderRadius: 14,
@@ -711,13 +715,6 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
-	},
-	// As wide as a place's thumbnail, so the names line up.
-	anchorCell: {
-		width: 44,
-		height: 33,
-		alignItems: "center",
-		justifyContent: "center",
 	},
 	anchorDot: {
 		width: 12,
