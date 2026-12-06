@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 06:35 UTC — phase714.1: production OTA — phase706 + phase714; Suwanee's page switched on
+
+**Objective**: Owner: 「ota」 (said while the app half was still being finished; published once it was merged and checked).
+**Actions**: `update:list` first — nothing published since phase703.1 (`356fd856…` / `b470c0d9…`). Main `489a2545`'s `apps/mobile` differs from those tags by phase706 (the after-film map shows the film's places) and phase714 only — both this session's; no other session's app change was waiting. Main whole, usual recipe from ws7 (each runtime's `app.json` taken from its last tag: version lines, `savePhotosPermission` false, 1.1.2 without `enableBackgroundPlayback`; `modules/` out); tsc 0 on that tree.
+- 1.1.3 (27): fingerprint `d4a725257a…` — group `90e8f95f-e025-42e4-90d1-e85bec7e261d`, tagged.
+- 1.1.2 (25): fingerprint `e762540b14…` — group `3e1d4c68-4430-4167-8b69-20afe26b3f1b`, tagged.
+Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now play the cut without the end card and end on the city's page.
+**Carries**: the film's own places in the Highlights rows (Avensong, Windward — the app now asks `?film=1`), the title without "more", the film's places on the map (phase706); a city card's page after its film with the Region | In-city map; the city Explore page's film at the whole screen ending on the same page.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `489a2545`. **Not seen on a device by me.** Arrives on the second cold start. Undo: `eas update:rollback --channel production`; the city switch is one line in `around.ts`.
+**Until a phone has taken the update**, Suwanee's card on it plays the cut without the name card and shows no page — the reason the switch waited for the OTA.
+
 ## 2026-12-06 06:10 UTC — phase714: a city's film ends on its places; the film's places are in the rows; Suwanee re-cut in its own order
 
 **Objective**: Owner on `/demos/suwanee-city-ending-v1`: 「顺序听你的建议 / highlights你说照搬社区的做法 只放影片没出现的地点 这不对 对城市和社区这里都要包含影片里的内容 / 地图a」.

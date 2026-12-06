@@ -51,12 +51,13 @@ import { parseCommunityProfile } from '@/lib/zod/community-profile';
  */
 export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'windward']);
 /**
- * The cities whose cards end on it (phase714). Suwanee is first, on his word
- * (2026-12-06) — and is added here only once the app that draws a city's page
- * is on phones: this set is also what hands a city's card the cut without its
+ * The cities whose cards end on it (phase714): Suwanee first, on his word
+ * (2026-12-06). A city goes in only once the app that draws a city's page is
+ * on phones — this set is also what hands a city's card the cut without its
  * end card, and an app that cannot draw the page would just lose the card.
+ * (The OTA that carries it went out 2026-12-06, groups `90e8f95f` / `3e1d4c68`.)
  */
-export const AROUND_CITIES: ReadonlySet<string> = new Set<string>();
+export const AROUND_CITIES: ReadonlySet<string> = new Set(['suwanee-ga']);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;

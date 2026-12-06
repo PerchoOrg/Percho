@@ -18,6 +18,9 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-06
+- Suwanee's city video now ends on a page of the places in Suwanee — its parks and downtown first, then where to eat, shop and run errands, each with a photo and a line about it. Its map has two views: where Suwanee sits, with the drive to downtown Atlanta, the airport, Buckhead, Perimeter and MARTA; and the places inside the city
+- The page after a neighbourhood's video now also lists the places the video itself showed, first in each group, and starts with the neighbourhood's own places
+- A city's page can open its video to the whole screen, as a neighbourhood's page does
 - Suwanee's city video is told in a new order: its downtown and its parks come right after the opening, then schools, homes and the commute. Four cities had been told in the same order
 - A city's Tools now include Nextdoor and GreatSchools, as a neighbourhood's do
 
