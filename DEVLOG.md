@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-06 10:25 UTC — phase717.1: production OTA — phase716 + phase717 (the page's buttons, the City | Region map, tabs that scroll on their own)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — last were phase715's (`7089bc29…` / `709f3341…`); main `f124e8f5`'s `apps/mobile` differs from them by phase716 and phase717 only, both this session's. Main whole, usual recipe from ws7; tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `a19d93c0-4b6e-4e54-b867-202b169f565b`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `4fc89271-b5aa-40d1-9de2-3f40f3679a27`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `f124e8f5`. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-06 10:05 UTC — phase717: the page's two worded buttons; a city's map switches City | Region
 
 **Objective**: Owner on `/demos/end-page-buttons-v1`: 「a m2」.

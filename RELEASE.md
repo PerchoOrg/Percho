@@ -18,6 +18,9 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-06
+- The page after a video now leads with two plain buttons: "More about Suwanee" and "Communities in Suwanee" (for a neighbourhood, "More about Avensong" and "Homes for sale in Avensong")
+- Suwanee's map on that page has a City / Region switch in its corner: the city with its places, or where it sits next to downtown Atlanta, the airport, Buckhead, Perimeter and MARTA
+- On that page Highlights, Map and Tools each keep their own place when you scroll
 - The page after a video no longer opens on a count of places ("33 places nearby") — it goes straight to the places
 - The page after a neighbourhood's video, and its map, show what is around the neighbourhood — not the neighbourhood's own clubhouse or pool, which the video already showed
 - Suwanee's map on that page is now one map: the city's outline, the places in it, and downtown Atlanta, the airport, Buckhead, Perimeter and MARTA as dots, with the drive to each listed underneath. Distances in a city read "from downtown"
