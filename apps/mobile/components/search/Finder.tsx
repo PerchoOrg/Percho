@@ -7,8 +7,11 @@
  * to Search opening on this with the map behind a switch, and 「片子」 for what
  * a tile opens: the film, in a deck of the result that pages left and right.
  *
- * Restraint he has asked for more than once: one colour, no chip soup. The
- * slots and the kinds are words; what is chosen is the green and an underline.
+ * The slots are outlined buttons (phase745): they were bare words with a
+ * caret, and shown both on `/demos/search-switch-v1` the owner took "2", the
+ * row Zillow and Redfin have — a thing that looks pressable. One colour
+ * still: a slot with something chosen fills green. The kinds stay words with
+ * an underline.
  *
  * Order: the caller's — the score's, best match first, once the buyer has
  * said or liked anything; the pool's own before that.
@@ -89,35 +92,32 @@ export function Finder({
 
 	const slot = (name: FinderSheetName, words: string, set: boolean) => (
 		<Pressable
-			style={styles.slot}
+			style={[styles.slot, set && styles.slotOn]}
 			onPress={() => setSheet(name)}
 			accessibilityRole="button"
 			accessibilityLabel={`${words}. Change`}
 		>
-			<Text style={[styles.slotTxt, set && styles.slotOn]} numberOfLines={1}>
+			<Text style={[styles.slotTxt, set && styles.slotTxtOn]} numberOfLines={1}>
 				{words}
 			</Text>
-			<Text style={[styles.caret, set && styles.slotOn]}>▾</Text>
+			<Text style={[styles.caret, set && styles.slotTxtOn]}>▾</Text>
 		</Pressable>
 	);
 
 	return (
 		<View style={[styles.fill, { paddingTop: topInset }]}>
-			<View style={styles.slots}>
-				{slot("where", whereWords(filters.where), filters.where.length > 0)}
-				<View style={styles.rule} />
-				{slot("price", priceWords(filters.price), filters.price.length > 0)}
-				<View style={styles.rule} />
-				{slot("kinds", kindsWords(filters.kinds), filters.kinds.length > 0)}
-				<Pressable
-					style={styles.more}
-					onPress={() => setSheet("more")}
-					accessibilityRole="button"
+			{/* A row that scrolls: a slot grows with what is chosen in it. */}
+			<View>
+				<ScrollView
+					horizontal
+					showsHorizontalScrollIndicator={false}
+					contentContainerStyle={styles.slots}
 				>
-					<Text style={styles.moreTxt}>
-						{more > 0 ? `More · ${more}` : "More"}
-					</Text>
-				</Pressable>
+					{slot("where", whereWords(filters.where), filters.where.length > 0)}
+					{slot("price", priceWords(filters.price), filters.price.length > 0)}
+					{slot("kinds", kindsWords(filters.kinds), filters.kinds.length > 0)}
+					{slot("more", more > 0 ? `More · ${more}` : "More", more > 0)}
+				</ScrollView>
 			</View>
 
 			<View>
@@ -231,32 +231,21 @@ function Tile({
 
 const styles = StyleSheet.create({
 	fill: { ...StyleSheet.absoluteFill, backgroundColor: colors.surface },
-	slots: {
-		flexDirection: "row",
-		alignItems: "center",
-		height: 46,
-		paddingHorizontal: GUTTER,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: colors.border,
-	},
+	slots: { paddingHorizontal: GUTTER, paddingVertical: 6, gap: 8 },
 	slot: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 3,
-		height: 44,
-		flexShrink: 1,
+		gap: 4,
+		height: 36,
+		paddingHorizontal: 13,
+		borderRadius: 18,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
-	slotTxt: { ...textStyles.footnote, color: colors.ink, flexShrink: 1 },
-	slotOn: { color: colors.accent, fontWeight: "700" },
+	slotOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+	slotTxt: { ...textStyles.footnote, fontWeight: "500", color: colors.ink },
+	slotTxtOn: { color: colors.surface, fontWeight: "600" },
 	caret: { fontSize: 11, color: colors.ink2 },
-	rule: {
-		width: StyleSheet.hairlineWidth,
-		height: 16,
-		backgroundColor: colors.border,
-		marginHorizontal: 9,
-	},
-	more: { marginLeft: "auto", height: 44, justifyContent: "center" },
-	moreTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	kinds: { paddingHorizontal: GUTTER, gap: 20 },
 	kind: {
 		flexDirection: "row",

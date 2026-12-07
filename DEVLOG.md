@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 07:24 UTC — phase745: Search's List ↔ Map is a button floating at the foot; the filter row is outlined buttons
+
+**Objective**: Owner, on `/demos/search-switch-v1` (phase744): 「b」 and 「2」 — of four placements for List | Map, the floating button at the foot (as Airbnb and Zillow have it); of two looks for the filter row, the outlined buttons (as Zillow and Redfin have it).
+**Actions**:
+- `components/search/ViewSwitch.tsx` — one filled green button, centred at the foot, that says where a tap goes: "Map" with a pin over the list, "List" with three lines over the map. The glyphs are Views (no SVG renderer, and the icon font has neither); the pin is the feed's Map button's construction.
+- `app/(tabs)/search.tsx` — the two words are out of the search box, which is left to searching. The button is the last thing in the map's container: 16 above the foot over the list; over the map, clear of the preview rail when cards are up (94 higher) or of the county pill; away while the box has the keyboard or a typed search's sheet is up. The list's last row is padded to clear it.
+- `components/search/Finder.tsx` — Where · Price · Home · More are outlined, rounded buttons in a row that scrolls sideways (a slot grows with what is chosen in it); one with something chosen fills green with white type. The hairlines between the old words and the green "More" at the row's end are gone. The kinds under it stay words with an underline.
+**Issues**: a `biome check --write` run while the JSX was mis-nested (my edit had left a stray closing tag) "repaired" the screen by turning `{searching && (` into literal text and dropping the comment above it — it typechecked. Caught in the whitespace-free diff; the file was restored from main and the three edits redone without the formatter in between.
+**Learnings**: never run the formatter with `--write` on a file that does not compile; read `git diff -w` of any large screen before committing.
+**Verified**: mobile tsc 0, biome clean (no write) on the changed files, vitest mobile 1265. Not seen on a device.
+
+---
+
 ## 2026-12-07 07:12 UTC — phase744: the finder after his first look — plain price bands, past searches, slots that name themselves, a kind at two fifths of the sales
 
 **Objective**: Owner, after the OTA of phase741–743: 「再参考一下别的app 优化一下ui和交互 / you can look up不需要那个了 并且要记住历史搜索记录 / list map swtich有别的方格设计吗 / filtering简单一点 Price instead of anyprice / townhome里我看swanee green里也是house 你这个数据怎么来的？ / 结果preview去掉学校评级的字母 / filtering要简洁 price进去直接给区间就好 不用图」.

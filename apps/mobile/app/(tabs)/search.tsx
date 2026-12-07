@@ -168,6 +168,10 @@ import {
 } from "../../components/search/EmptySearchActions";
 import { Finder, type FinderEntry } from "../../components/search/Finder";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
+import {
+	VIEW_SWITCH_HEIGHT,
+	ViewSwitch,
+} from "../../components/search/ViewSwitch";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useMapContent } from "../../hooks/use-map-content";
@@ -283,6 +287,12 @@ const FOCUS_POINT_DELTA = {
  *  longer run than `flyTo`'s 500ms, because this flight crosses from the
  *  metro span down to a street span and needs the time to read as descent. */
 const FOCUS_FLY_DELAY_MS = 350;
+
+/** The List ↔ Map button floats this far above the foot of the page. */
+const SWITCH_FOOT = 16;
+/** Over the map: clear of the preview rail (a card is 82 high), and of the county pill. */
+const RAIL_CLEARANCE = 94;
+const PILL_CLEARANCE = 60;
 
 /** A school row's badge, from `k12_schools.level`. */
 const LEVEL_SHORT: Record<string, string> = {
@@ -1404,7 +1414,8 @@ export default function SearchTab() {
 						entries={finder.entries}
 						ordered={finder.ordered}
 						topInset={insets.top + 62}
-						bottomInset={0}
+						// The last row clears the Map button floating over it.
+						bottomInset={SWITCH_FOOT + VIEW_SWITCH_HEIGHT}
 						onOpen={openFound}
 					/>
 				)}
@@ -1442,27 +1453,6 @@ export default function SearchTab() {
 						>
 							<Text style={styles.searchClear}>×</Text>
 						</Pressable>
-					)}
-					{/* List | Map — away while the box is in use, where the × is. */}
-					{query.length === 0 && !focused && (
-						<View style={styles.viewSwitch} accessibilityRole="tablist">
-							{(["list", "map"] as const).map((v) => (
-								<Pressable
-									key={v}
-									style={[styles.viewBtn, view === v && styles.viewBtnOn]}
-									onPress={() => setView(v)}
-									hitSlop={6}
-									accessibilityRole="tab"
-									accessibilityState={{ selected: view === v }}
-								>
-									<Text
-										style={[styles.viewTxt, view === v && styles.viewTxtOn]}
-									>
-										{v === "list" ? "List" : "Map"}
-									</Text>
-								</Pressable>
-							))}
-						</View>
 					)}
 				</View>
 
@@ -1570,6 +1560,26 @@ export default function SearchTab() {
 							) : null}
 						</View>
 					</View>
+				)}
+
+				{/* List ↔ Map (phase745, his pick "B"): one button at the foot,
+				    saying where a tap goes. Away while the box is in use — the
+				    keyboard, or a typed search's sheet, has the foot then. Over
+				    the map it stands clear of whatever is at the foot there. */}
+				{!searching && !focused && (
+					<ViewSwitch
+						to={showMap ? "list" : "map"}
+						bottom={
+							!showMap
+								? SWITCH_FOOT
+								: railCards.length > 0
+									? SWITCH_FOOT + RAIL_CLEARANCE
+									: openedArea
+										? insets.bottom + SWITCH_FOOT + PILL_CLEARANCE
+										: SWITCH_FOOT
+						}
+						onPress={() => setView(showMap ? "list" : "map")}
+					/>
 				)}
 			</View>
 
@@ -2325,18 +2335,6 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 2 },
 	},
 	searchInput: { flex: 1, ...textStyles.body, color: colors.ink },
-	/** List | Map, in the box's right end: two words, the one in front filled. */
-	viewSwitch: {
-		flexDirection: "row",
-		backgroundColor: colors.surface2,
-		borderRadius: 10,
-		padding: 2,
-		marginRight: -6,
-	},
-	viewBtn: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: 8 },
-	viewBtnOn: { backgroundColor: colors.accent },
-	viewTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
-	viewTxtOn: { color: colors.surface },
 	foundNote: {
 		position: "absolute",
 		alignSelf: "center",
