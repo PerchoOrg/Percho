@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 05:41 UTC — phase738: demo — the Builder Page pitch in English, with notes for Vivian
+
+**Objective**: Owner on phase737's builder column: 「出一个英文版的可以pitch的专栏页面demo给Vivian明天用 另附加些notes」.
+**Actions**: `apps/web/public/demos/providence-builder-page-v1/`. `index.html` is builder-facing, English: a green band ("A page of your own on Percho", the Census figure for people moving to Georgia from another state, "Prepared for The Providence Group · design preview"), phase737's three screens with captions written to the builder, the "What's yours, what's ours" table, what we need from them and what is live today, and a footnote saying which parts are a design and which are placeholders. `notes.html` is for Vivian, marked internal: the one line, what to say on each screen, the answer on content control and competitors, what not to promise, what is real / design / promised-and-not-built, likely questions, what to ask them.
+**Decisions**: no price on the pitch page — the first meeting's one-pager carries the pilot terms and whether the page is inside them is the owner's call (the notes say so). No user or lead numbers anywhere; none to share. The feature is called "Builder Page" in English. Images are copies of phase737's, so the folder stands alone.
+**Checked**: the six films' `/watch/c/<slug>` pages answer 200 before the page says they are live.
+**Next steps**: Vivian uses it; whatever the builder answers (agents welcomed or not, which communities, who signs off) comes back into the build once the owner says 「可以」 to the design.
+
 ## 2026-12-07 05:25 UTC — phase737: demo — a builder's column (The Providence Group)
 
 **Objective**: Owner, before a builder meeting: how to answer if they ask to control content about competitors, and 「我们可以考虑给builder做专栏 你觉得如何 demo一下」.
