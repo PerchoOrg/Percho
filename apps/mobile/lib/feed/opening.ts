@@ -232,14 +232,14 @@ export function conditionsOf(answers: Answers): Condition[] {
 		}
 		if (q.first === undefined) continue;
 		if (a.option !== undefined) {
-			// The parts of the metro with filmed places are named when the card
-			// is dealt: the option's id is the region.
+			// A row the bank has says what it asks; the parts of the metro are
+			// named when the card is dealt, and the option's id is the region.
+			const option = a.option;
 			const where: OptionMatch | undefined =
-				q.id === "q-area"
-					? isRegion(a.option)
-						? { field: "region", value: a.option }
-						: undefined
-					: q.options?.find((o) => o.id === a.option)?.where;
+				q.options?.find((o) => o.id === option)?.where ??
+				(q.axis === "near" && isRegion(option)
+					? { field: "region", value: option }
+					: undefined);
 			if (where) {
 				out.push({
 					strict: where.field === "priceBand",

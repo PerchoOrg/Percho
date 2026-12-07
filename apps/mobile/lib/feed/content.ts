@@ -93,33 +93,25 @@ import { QUESTION_FRAMES } from "./question-frames";
 const NO_DOOR = { label: "", support: "" } as const;
 
 /**
- * Where a newcomer may need to be near (phase759), and how far "near" reaches
- * by straight line — each radius takes in about a third of the filmed places
- * (2026-12-07: 20 of 59). Drive times would say it better and are not on file.
+ * "Where do you need to be near?" — the row that is always there (phase767).
+ * The other rows are the parts of the metro with filmed places, filled in
+ * when the card is dealt (`regions.ts`, `generate-feed.ts`).
  *
- * Four, and no "Nowhere in particular": a list question has at most four
- * answers and a Skip (owner, 2026-12-07: 「不要超过4个」).
+ * No film is intown yet, so "near intown" is a reach, not a region: 25 miles
+ * by straight line from Midtown, which takes in about a third of the filmed
+ * places (2026-12-07: 21 of 59). Drive times would say it better and are not
+ * on file.
+ *
+ * Four job centres stood here for a day — Midtown / Downtown, Perimeter,
+ * Alpharetta, Duluth / Gwinnett. The owner found a city too fine a choice to
+ * open on (「哪个城市太具体了。你可以说大的范围」), and two of them were cities.
  */
 const NEAR_PLACES: readonly QuestionOptionV3[] = [
 	{
-		id: "midtown",
-		label: "Midtown / Downtown",
+		id: "intown",
+		label: "Intown Atlanta",
+		support: "Downtown · Midtown",
 		where: { field: "near", lat: 33.781, lng: -84.386, miles: 25 },
-	},
-	{
-		id: "perimeter",
-		label: "Perimeter / Sandy Springs",
-		where: { field: "near", lat: 33.924, lng: -84.341, miles: 15 },
-	},
-	{
-		id: "alpharetta",
-		label: "Alpharetta",
-		where: { field: "near", lat: 34.07, lng: -84.277, miles: 8 },
-	},
-	{
-		id: "gwinnett",
-		label: "Duluth / Gwinnett",
-		where: { field: "near", lat: 33.975, lng: -84.12, miles: 9 },
 	},
 ];
 

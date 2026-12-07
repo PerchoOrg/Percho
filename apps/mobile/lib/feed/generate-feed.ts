@@ -60,7 +60,7 @@ import {
 } from "./place-score";
 import type { Slot } from "./ratios";
 import { CITY_FILM_MIX, COMMUNITY_ONLY_MIX, STAGE_MIX } from "./ratios";
-import { REGION_LABEL, type Region, regionOf } from "./regions";
+import { REGION_LABEL, type Region, isRegion, regionOf } from "./regions";
 import {
 	byStaleness,
 	kindForFill,
@@ -906,9 +906,11 @@ function plausible(
 const REGION_CITIES = 3;
 
 /**
- * "Which part of Atlanta?" with its parts (`regions.ts`): the ones with
- * filmed places, most first, each naming the cities it has most of. Null
- * with fewer than two — there is no choice to offer.
+ * "Which part of Atlanta?" and "Where do you need to be near?" with the
+ * parts of the metro (`regions.ts`): the ones with filmed places, most
+ * first, each naming the cities it has most of — after the rows the card
+ * already has, four in all at most. Null with fewer than two rows — there is
+ * no choice to offer.
  */
 function regionCard(
 	card: TradeoffCardV3,
@@ -926,22 +928,43 @@ function regionCard(
 		[...cities.values()].reduce((a, b) => a + b, 0);
 	const regions = [...count]
 		.filter(([, cities]) => size(cities) >= SIDE_MIN)
-		.sort((a, b) => size(b[1]) - size(a[1]))
-		.slice(0, OPTIONS_MAX);
-	if (regions.length < 2) return null;
-	return {
-		...card,
-		options: regions.map(([region, cities]) => ({
-			id: region,
-			label: REGION_LABEL[region],
-			support: [...cities]
-				.sort((a, b) => b[1] - a[1])
-				.slice(0, REGION_CITIES)
-				.map(([city]) => city)
-				.join(" · "),
-			where: { field: "region" as const, value: region },
-		})),
-	};
+		.sort((a, b) => size(b[1]) - size(a[1]));
+	const fixed = card.options ?? [];
+	const options = [
+		...fixed,
+		...regions
+			// A row the card already has is not said twice.
+			.filter(([region]) => !fixed.some((o) => o.id === region))
+			.map(([region, cities]) => ({
+				id: region as string,
+				label: REGION_LABEL[region],
+				support: [...cities]
+					.sort((a, b) => b[1] - a[1])
+					.slice(0, REGION_CITIES)
+					.map(([city]) => city)
+					.join(" · "),
+				where: { field: "region" as const, value: region as string },
+			})),
+	].slice(0, OPTIONS_MAX);
+	if (options.length < 2) return null;
+	return { ...card, options };
+}
+
+/**
+ * Whether the buyer has named a part of the metro, to either question that
+ * offers them. "Intown" is not one here: it is a reach from Midtown, and
+ * leaves both highways open.
+ */
+function saidRegion(
+	answers: readonly { axis: string; option?: string }[],
+): boolean {
+	return answers.some(
+		(a) =>
+			a.axis === "near" &&
+			a.option !== undefined &&
+			a.option !== "intown" &&
+			isRegion(a.option),
+	);
 }
 
 /** An opening question as it is dealt, or null when it cannot be asked. */
@@ -950,7 +973,7 @@ function dealOpener(
 	question: TradeoffCardV3,
 ): TradeoffCardV3 | null {
 	if (question.options !== undefined) {
-		return question.id === "q-area"
+		return question.id === "q-area" || question.id === "q-near"
 			? regionCard(question, ctx.pool.communities)
 			: question;
 	}
@@ -1101,7 +1124,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		if (question.left.place?.field === "corridor") {
 			// Not of someone who has said which part of Atlanta: the highways
 			// are those parts.
-			if (answers.some((a) => a.cardId === "q-area")) continue;
+			if (saidRegion(answers)) continue;
 			if (sideSettled(ctx)) continue;
 			card = sideCard(question, among, byId);
 			if (card === null) continue;
