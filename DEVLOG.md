@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 12:20 UTC — phase745.1: production OTA — the finder's second round (phase744–745)
+
+**Objective**: Owner: 「ota」, told what it carries. (A first try straight after his picks, read as "send it together", was refused by the permission check — an OTA goes on the word itself.)
+**Actions**: `update:list` first — the last were phase743.1's (`745eea0d…` / `5919901a…`), and main `832d7b5e`'s `apps/mobile` and `packages/shared` differ from those tags by phase744–745 only: no other session's app change was waiting. Main whole from ws7, each runtime's `app.json` from its last `ota/` tag, `modules/` out; tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `dcaeb5f2-b2e4-4511-a9a6-457f7eb23f18`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `95eaa0e7-5820-433f-8720-03ba30077bfc`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `832d7b5e`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+**To look at**: the Map button at the foot of Search and "List" over the map (does it clear the preview cards); the four outlined buttons and whether their outline is strong enough; Price opening on five ranges; the box showing recent searches after one has been made; tiles without the school letter.
+
+---
+
 ## 2026-12-07 07:24 UTC — phase745: Search's List ↔ Map is a button floating at the foot; the filter row is outlined buttons
 
 **Objective**: Owner, on `/demos/search-switch-v1` (phase744): 「b」 and 「2」 — of four placements for List | Map, the floating button at the foot (as Airbnb and Zillow have it); of two looks for the filter row, the outlined buttons (as Zillow and Redfin have it).
