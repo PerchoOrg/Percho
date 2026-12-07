@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:05 UTC — phase750: the city summary refreshes at midnight in Atlanta
+
+**Objective**: Owner, on phase749's 3:17 am Pacific: 「用亚特兰大凌晨0点」.
+**Actions**: `supabase/migrations/20261207150000_city_geo_units_atlanta_midnight.sql` — `refresh-city-geo-units` rescheduled at `0 5 * * *` (05:00 UTC = 0:00 EST; 1:00 EDT while daylight saving is on — pg_cron schedules in UTC); table comment to match.
+**Verified**: dry run in a rolled-back transaction on production, then `db push`; the live job reads `0 5 * * *`.
+
+---
+
 ## 2026-12-07 12:54 UTC — phase748.1: production OTA — the feed's retry (phase746) and Search's one-page typed search (phase748)
 
 **Objective**: Owner: 「ota」, told it carries another session's phase746 as well.
