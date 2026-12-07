@@ -30,6 +30,11 @@ import {
 	schoolRanks,
 	upcomingEvents,
 } from "../../lib/community/explore";
+import {
+	builtLine,
+	homeKindsLine,
+	sizeLine,
+} from "../../lib/community/home-facts";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
@@ -110,7 +115,13 @@ export function ExploreBody({
 	// drawn (owner 2026-11-22: "去掉 … explore下面的简介", "resident say没啥价值
 	// 去掉"). `profile.verdict` and `profile.words` are still stored: build 12
 	// reads them.
-	const { homeValue, estimate, highway, dues, safety } = profile;
+	const { homeValue, estimate, highway, dues, safety, homeFacts } = profile;
+	const built = homeFacts ? builtLine(homeFacts) : null;
+	const homesLine = homeFacts
+		? [homeKindsLine(homeFacts), sizeLine(homeFacts)]
+				.filter(Boolean)
+				.join(" · ")
+		: "";
 	const holding = homeValue?.holding;
 	const resources = useMemo(() => linkGroups(profile.links), [profile.links]);
 	const againstMetro = homeValue ? againstBaseline(homeValue) : null;
@@ -370,6 +381,25 @@ export function ExploreBody({
 								{dues.tile.separate}
 							</Text>
 						</View>
+					</Tile>
+				)}
+
+				{/* What the homes sold here are (phase743) — the figures Search finds
+				    the place by, so they can be checked where the place is read. */}
+				{homeFacts && (built || homesLine) && (
+					<Tile
+						label="Homes here"
+						wide
+						width={half}
+						onPress={() => setSheet("homes")}
+					>
+						{built && (
+							<Text style={parts.figure}>
+								{built}
+								<Text style={parts.figureUnit}>{"  built"}</Text>
+							</Text>
+						)}
+						{!!homesLine && <Text style={parts.foot}>{homesLine}</Text>}
 					</Tile>
 				)}
 
