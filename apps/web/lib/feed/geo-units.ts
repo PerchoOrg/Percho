@@ -8,12 +8,12 @@
  * `finestAvailableLevel()` reads whatever depth arrives, so a later zip
  * backfill deepens the funnel with no engine change.
  *
- * Aggregated in SQL by the `public.city_geo_units` view (migration
- * 20260727010000, owner-approved), not in this process. The view is
- * `security_invoker = true`, so the existing public-read RLS on `communities`
- * and `listings` still governs every row that aggregates. Reading it is one
- * request; the in-process form this replaced took 9 paged scans of 1000 rows
- * each per cache miss to produce the same ~109 rows.
+ * Aggregated in SQL, not in this process: `public.city_geo_units` is a table
+ * that `refresh_city_geo_units()` rebuilds every hour from pg_cron (phase747 —
+ * it was a view, and computing it on each read ran past the anon statement
+ * timeout on a slow database, which left the feed without cards). Reading it is
+ * one request for ~110 stored rows; the in-process form the view replaced took
+ * 9 paged scans of 1000 rows each per cache miss.
  *
  * The in-process reduce this replaced (`aggregateCityUnits` + its two paged
  * scans) is gone rather than kept as a fallback: two implementations of "which

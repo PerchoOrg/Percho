@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:00 UTC — phase747: the city summary is a table refreshed every hour
+
+**Objective**: Owner, on phase746's finding that the feed's `city_geo_units` read ran past the anon 3 s timeout: 「城市汇总是offline job 数据不要求100%准确 过一段时间更新一次就好 不能实时计算 fix it！」.
+**Actions**:
+- `supabase/migrations/20261207130000_city_geo_units_table.sql` — the view is dropped and a table of the same name and columns takes its place (`id` primary key, + `refreshed_at`), RLS on with a public read policy, select granted to anon/authenticated. `refresh_city_geo_units()` (security definer, execute revoked from public/anon/authenticated) deletes and re-inserts in one transaction with the view's aggregate unchanged; the migration runs it once and schedules it on pg_cron as `refresh-city-geo-units` at minute 17 of every hour.
+- `lib/supabase/database.types.ts` — `city_geo_units` moved from Views to Tables, by hand (no local database on this host).
+- `lib/feed/geo-units.ts` — the header says what it reads now. The read itself is unchanged.
+**Decisions**: a table + pg_cron rather than a materialized view: a table carries RLS like every other, and `delete` + `insert` in one transaction never blocks a reader (`refresh materialized view` without `concurrently` does). Same name, so nothing that reads it changes. Up to an hour behind the communities by design.
+**Verified**: the whole migration run in a transaction on production and rolled back — 110 units, 8,706 communities, as the view gives; the cron row rolled back with it. Web tsc 0, vitest `lib/feed` 235.
+
+---
+
 ## 2026-12-07 12:35 UTC — phase746: the feed tries again when its first page fails
 
 **Objective**: Owner: 「正式版 feed里load不出来card」.
