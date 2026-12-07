@@ -22,6 +22,10 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 05:43 UTC — phase738.1: the notes no longer name the owner
+
+**Actions**: `demos/providence-builder-page-v1/notes.html` said "take it back to Roy" in three places — a name guessed from an email address. Now "the team" / "we".
+
 ## 2026-12-07 05:41 UTC — phase738: demo — the Builder Page pitch in English, with notes for Vivian
 
 **Objective**: Owner on phase737's builder column: 「出一个英文版的可以pitch的专栏页面demo给Vivian明天用 另附加些notes」.
