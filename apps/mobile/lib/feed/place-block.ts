@@ -48,6 +48,8 @@
 import type { GlanceCell } from "@percho/shared/glance";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
+import { openingProgress } from "./opening";
+import type { TradeoffAnswer } from "./signals";
 
 /**
  * Which card the block is a read of. `empty` belongs to no card — the deck
@@ -66,23 +68,25 @@ export type PlaceBlockKind =
 	| "empty";
 
 /**
- * A question card has no place and must not borrow one. In its place, one
- * line on what the question is and one on what an answer does:
+ * A question card has no place and must not borrow one. In its place, how far
+ * through the opening questions this person is:
  *
- *     A quick question
+ *     Question 2 of 5
+ *     ▬▬ ▭▭ ▭▭ ▭▭ ▭▭
  *     So we show you the right places.
  *
- * and, on the trade-offs after the opening, "Trade-off" over the line and the
- * way to the You tab, where the answers are kept and changed.
+ * and, on the trade-offs after the opening, "Trade-off" over what an answer
+ * does and the way to the You tab, where the answers are kept and changed.
  *
- * For a day (phase753–759) an opening question read "Question 2 of 8" over a
- * bar of steps. The owner took both out on 2026-12-07 (「不用写一共几个问题
- * 还有进度」): a count of nine is a reason to stop answering.
+ * The count and the bar came in with phase753, went out with phase763 (「不用
+ * 写一共几个问题 还有进度」, when there were nine) and came back with phase779
+ * (「还是改成之前问题进度模式 现在很confuse」): with questions between films,
+ * nothing else says how many are left. The count is of this person's own path
+ * (`openingPath`) — fewer once the first answer says they are not buying.
  *
  * The line read "never hide a place" until a buyer looking at homes could be
  * dealt a deck without the places over their budget (phase759).
  */
-const OPENER_LEAD = "A quick question";
 const TRADEOFF_LEAD = "Trade-off";
 const MOVE_NOTE = "So we show you the right places.";
 const QUESTION_NOTE = "Places that fit your answers come first.";
@@ -112,9 +116,15 @@ export interface PlaceBlockModel {
 	mapPoint: { lat: number; lng: number; kind: "community" | "home" } | null;
 	/**
 	 * A question card's row under the line, in place of the figures; null on
-	 * every other card. `toYou` is the link to the You tab's answers.
+	 * every other card. `steps` is the opening questions' bar — one per
+	 * question, `on` once answered, `here` the one in front — and absent on a
+	 * trade-off; `toYou` is the link to the You tab's answers.
 	 */
-	question: { note: string; toYou: boolean } | null;
+	question: {
+		steps?: readonly { id: string; state: "on" | "here" | "off" }[];
+		note: string;
+		toYou: boolean;
+	} | null;
 }
 
 export interface PlaceBlockInput {
@@ -122,6 +132,8 @@ export interface PlaceBlockInput {
 	card: FeedCardV3 | undefined;
 	geoUnits: readonly GeoUnit[];
 	communities: readonly CommunityCardV3[];
+	/** The questions answered — a question card's progress. */
+	answers?: readonly TradeoffAnswer[] | undefined;
 }
 
 /**
@@ -240,6 +252,7 @@ export function placeBlockModel({
 	card,
 	geoUnits,
 	communities,
+	answers,
 }: PlaceBlockInput): PlaceBlockModel {
 	// No card, no claim.
 	if (card === undefined) return EMPTY;
@@ -338,12 +351,17 @@ export function placeBlockModel({
 					question: { note: QUESTION_NOTE, toYou: true },
 				};
 			}
+			const { number, steps } = openingProgress(card.id, answers);
 			return {
 				...EMPTY,
 				activeCardId: card.id,
 				kind: "trade-off",
-				lead: OPENER_LEAD,
+				lead: `Question ${number} of ${steps.length}`,
 				question: {
+					steps: steps.map((s) => ({
+						id: s.id,
+						state: s.done ? "on" : s.here ? "here" : "off",
+					})),
 					note: card.part === "move" ? MOVE_NOTE : QUESTION_NOTE,
 					toYou: false,
 				},

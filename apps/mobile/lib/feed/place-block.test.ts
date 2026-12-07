@@ -302,18 +302,52 @@ describe("opening question", () => {
 		part,
 	});
 
-	/** Owner, 2026-12-07: 「不用写一共几个问题 还有进度」. */
-	it("says what it is and what an answer is for — no count, no bar", () => {
-		const m = model({ card: opener("q-why", "move") });
-		expect(m.lead).toBe("A quick question");
-		expect(m.lead).not.toMatch(/\d/);
-		expect(m.question).toEqual({
-			note: "So we show you the right places.",
-			toYou: false,
+	const answer = (cardId: string, option?: string) => ({
+		axis: "",
+		cardId,
+		chose: "left" as const,
+		...(option ? { option } : {}),
+	});
+	const states = (m: ReturnType<typeof model>) =>
+		m.question?.steps?.map((s) => s.state);
+
+	/** Owner, 2026-12-07: 「还是改成之前问题进度模式」 (phase779). */
+	it("counts from one of the five, with the question in front marked", () => {
+		const m = model({ card: opener("q-why", "move"), answers: [] });
+		expect(m.lead).toBe("Question 1 of 5");
+		expect(states(m)).toEqual(["here", "off", "off", "off", "off"]);
+		expect(m.question?.toYou).toBe(false);
+		expect(m.question?.note).toBe("So we show you the right places.");
+	});
+
+	/** A question the deck skipped leaves no gap: the count is by answers. */
+	it("counts what was answered, not the card's own turn", () => {
+		const m = model({
+			card: opener("q-stage", "live"),
+			answers: [answer("q-why", "buying"), answer("q-live", "new")],
 		});
-		expect(model({ card: opener("q-budget", "live") }).question?.note).toBe(
-			"Places that fit your answers come first.",
-		);
+		expect(m.lead).toBe("Question 3 of 5");
+		expect(states(m)).toEqual(["on", "on", "here", "off", "off"]);
+		expect(m.question?.note).toBe("Places that fit your answers come first.");
+	});
+
+	/** Answered and still in front: its step fills, the count does not move. */
+	it("fills the step of the question just answered", () => {
+		const m = model({
+			card: opener("q-live", "move"),
+			answers: [answer("q-why", "buying"), answer("q-live", "yes")],
+		});
+		expect(m.lead).toBe("Question 2 of 5");
+		expect(states(m)?.slice(0, 3)).toEqual(["on", "on", "off"]);
+	});
+
+	/** A renter is asked three: not how far along, nor the budget. */
+	it("counts to the length of this person's own path", () => {
+		const m = model({
+			card: opener("q-live", "move"),
+			answers: [answer("q-why", "renting")],
+		});
+		expect(m.lead).toBe("Question 2 of 3");
 	});
 
 	/** Other cards carry no question row. */

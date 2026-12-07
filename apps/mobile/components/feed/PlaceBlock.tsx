@@ -51,9 +51,10 @@
  *
  * ── A question card's row (phase753) ───────────────────────────────────────
  *
- * Over a question the figures row is one line on what an answer does; over a
- * trade-off, that line and the way to the You tab. `place-block.ts` says
- * which; drawn at the figures row's height so the card does not move.
+ * Over a question the figures row is the opening questions' bar and one line
+ * on what an answer does; over a trade-off, that line and the way to the You
+ * tab. `place-block.ts` says which; drawn at the figures row's height so the
+ * card does not move.
  *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
@@ -108,7 +109,9 @@ const CELL_BEFORE_RULE = 6;
 const CELL_AFTER_RULE = 10;
 
 // ─── A question card's row (phase753) ────────────────────────────────
-const NOTE_SIZE = 15;
+const STEP_HEIGHT = 4;
+const STEP_GAP = 4;
+const NOTE_SIZE = 13;
 
 // ─── Map control B (handoff §4) ──────────────────────────────────────
 const MAP_WIDTH = 68;
@@ -322,6 +325,20 @@ export function PlaceBlock({
 
 			{facts && model.question !== null && (
 				<View style={styles.questionRow}>
+					{model.question.steps !== undefined && (
+						<View style={styles.steps}>
+							{model.question.steps.map((step) => (
+								<View
+									key={step.id}
+									style={[
+										styles.step,
+										step.state === "on" && styles.stepOn,
+										step.state === "here" && styles.stepHere,
+									]}
+								/>
+							))}
+						</View>
+					)}
 					<Text style={styles.note} numberOfLines={1}>
 						{model.question.note}
 					</Text>
@@ -678,12 +695,23 @@ function sheet(k: number) {
 		},
 		centred: { textAlign: "center" },
 
-		/** The figures row's height and place, holding a line or two. */
+		/** The figures row's height and place, holding a bar and a line. */
 		questionRow: {
 			minHeight: FACTS_ROW * k,
 			marginTop: ROW_GAP * k,
-			gap: 2 * k,
+			justifyContent: "center",
+			gap: 6 * k,
 		},
+		steps: { flexDirection: "row", gap: STEP_GAP * k },
+		step: {
+			flex: 1,
+			height: STEP_HEIGHT * k,
+			borderRadius: (STEP_HEIGHT * k) / 2,
+			backgroundColor: colors.border,
+		},
+		stepOn: { backgroundColor: feedHeader.accent },
+		/** The question in front: the green, faint. */
+		stepHere: { backgroundColor: feedHeader.accent, opacity: 0.4 },
 		note: {
 			fontFamily: fonts.ui,
 			fontSize: NOTE_SIZE * k,

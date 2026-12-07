@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:14 UTC — phase779: the opening questions count again — "Question 2 of 5" over a bar
+
+**Objective**: Owner, after phase777: 「还是改成之前问题进度模式 现在很confuse」. phase763 took the count and the bar out (「不用写一共几个问题 还有进度」, when the opening was nine); since phase773 two of the five sit between films, and with no count nothing said whether more were coming.
+**Actions** (`apps/mobile`):
+- `lib/feed/opening.ts` — `openingProgress` back as phase759 wrote it: number and steps over `openingPath`, counted by answers so a swiped-past question leaves no gap.
+- `lib/feed/place-block.ts` — the opener's lead is `Question n of N` again (`OPENER_LEAD` "A quick question" gone), `question.steps` and the input's `answers` back; the note lines unchanged.
+- `components/feed/PlaceBlock.tsx` — the bar of steps (4-pt, green when answered, faint green in front, `colors.border` ahead), note back to 13 so bar + line fit the figures row as before.
+- `app/(tabs)/feed.tsx` — both `placeBlockModel` calls pass `signals.answers`.
+- Tests: `place-block.test.ts` four tests on the five (1 of 5; 3 of 5 with a skip; the answered step fills; a renter's 2 of 3), the theme test's `colors.border` back.
+**Decisions**: read 「之前问题进度模式」 as the count + bar above the card, not the card itself — phase763's buttons/Skip and phase777's layout stay. N is this person's path: 5 for a buyer or someone not yet said, 3 for a renter, 1 for exploring/agent — so after the first answer N can drop (5 → 3). Trade-offs carry no bar, as before. (Numbered 779: 778 went to the Explore read-ahead while this was in progress.)
+**Verified**: mobile tsc 0, vitest mobile 1329, biome clean on the changed files (the one warning, `renderCard`'s deps in `feed.tsx`, is main's). **Not seen on a device.**
+**Next steps**: his look (Reset preferences on You first).
+
+---
+
 ## 2026-12-07 23:12 UTC — phase776: a community's price is a range — sold where five sold, else asking
 
 **Objective**: Owner on phase774's proposal: 「有成交价用成交价 没有就用挂牌」; then 「要把fmls计算的数据做成community层面的property并存储在数据库的表里 ！ 不然filtering用啥来做呢？」 — answered: they are (`community_home_facts`, then `communities.profile`), and the range is stored the same way.
