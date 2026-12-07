@@ -81,6 +81,11 @@ function answers(v: unknown): TradeoffAnswer[] {
 				cardId: a.cardId,
 				chose: a.chose,
 				...(typeof a.value === "number" ? { value: a.value } : {}),
+				...(typeof a.otherValue === "number"
+					? { otherValue: a.otherValue }
+					: {}),
+				...(typeof a.pick === "string" ? { pick: a.pick } : {}),
+				...(typeof a.pass === "string" ? { pass: a.pass } : {}),
 				...(typeof a.at === "number" ? { at: a.at } : {}),
 			},
 		];

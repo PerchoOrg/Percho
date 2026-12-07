@@ -17,6 +17,7 @@
 import type { CommunityHomeFacts } from "@percho/shared/community-profile";
 import type { PlaceGlance } from "@percho/shared/glance";
 import type { CardIconName } from "@percho/shared/icons";
+import type { PlaceMatch as SharedPlaceMatch } from "@percho/shared/recommend";
 import type { DimKey } from "@percho/shared/types";
 import type { GeoUnit } from "./geo-unit";
 
@@ -396,11 +397,14 @@ export type SideMatch =
  *   `cityDrive` — the drive downtown from the place's city, as its city's
  *                 film prints it.
  *   `tag` / `notTag` — a character tag (`placeTags` in `place-score.ts`).
+ *   `corridor`  — the highway its drive is to, by its trunk ("GA-400"); the
+ *                 side-of-town question's two are chosen when it is dealt.
+ *   `built` / `dues` / `homeKind` / `amenity` — what the homes sold there
+ *                 are (`homeFacts`, from FMLS closed sales).
+ *
+ * One definition, the score's: `@percho/shared/recommend`.
  */
-export type PlaceMatch =
-	| { field: "priceNear"; value?: number }
-	| { field: "minutes" | "cityDrive"; op: "lte" | "gte"; value: number }
-	| { field: "tag" | "notTag"; tag: string };
+export type PlaceMatch = SharedPlaceMatch;
 
 export interface TradeoffSideV3 {
 	/** What the door says. 2-4 words — it is a headline, not a sentence. */
@@ -438,6 +442,14 @@ export interface TradeoffSideV3 {
 
 	/** How to test a place against this side — the place questions only. */
 	place?: PlaceMatch;
+	/**
+	 * A figure the door's second line says of the places on this side, worked
+	 * out when the card is dealt (phase741): the middle lot ("Lots around 0.4
+	 * acre"), the middle home ("Homes around 2,400 sq ft"), the middle dues
+	 * ("Dues around $240 a month"). What the choice costs or buys, in the
+	 * catalogue's own numbers. With too few places to say, `support` stands.
+	 */
+	figure?: "lotAcres" | "homeSqft" | "dues";
 	/**
 	 * Hand-picked frames of Percho's own films that depict this side, for a
 	 * place question's door (phase427, as `/demos/question-cards-v1` showed
@@ -497,6 +509,22 @@ export interface TradeoffCardV3 {
 	 * city films by `place` matchers.
 	 */
 	places?: boolean;
+	/**
+	 * Its turn among the questions that speak to the heaviest parts of the
+	 * score (phase741): 1 the budget (price), 2 the side of town (place), 3
+	 * the kind of home. They are asked first and in that order, and are the
+	 * only ones the deck's second card may be; the rest go by how evenly they
+	 * split the places.
+	 */
+	first?: 1 | 2 | 3;
+	/**
+	 * What it asks, when the bank asks one thing more than one way (phase741).
+	 * In this catalogue price, home size, lot, age and the drive move together
+	 * — the dear places are the large, old, far ones — so "grown in or brand
+	 * new", "on the highway or tucked away" and "closer in or more house" are
+	 * one question, and one of them is asked.
+	 */
+	asks?: string;
 }
 
 export type FeedCardV3 =

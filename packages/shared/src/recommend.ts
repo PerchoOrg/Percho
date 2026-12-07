@@ -56,6 +56,11 @@ import {
 	gradeIndexOf,
 	minutesOf,
 } from "./glance";
+import type {
+	CommunityHomeFacts,
+	HomeAmenity,
+	HomeKind,
+} from "./community-profile";
 
 /** The most each part can add; they sum to 100. */
 export const SCORE_WEIGHTS = {
@@ -101,6 +106,9 @@ const ANSWER_SPAN = 1;
  * step below (A to A−, A− to B+) takes off this much.
  */
 const GRADE_STEP = 0.4;
+/** The side of town chosen, and the one passed over, as shares of the place part. */
+const SIDE_FOR = 0.5;
+const SIDE_AGAINST = 0.25;
 const GRADE_FLOOR = -0.6;
 /** Two likes' worth of evidence before the schools part speaks at full voice. */
 const GRADE_CONFIDENCE = 2;
@@ -128,6 +136,19 @@ export interface ItemFeatures {
 	minutes?: number;
 	/** Character, in the place questions' words (`placeTags`). */
 	tags: readonly string[];
+	/** The highway a neighbourhood's drive is to, by its trunk: "GA-400", "I-85". */
+	corridor?: string;
+	/**
+	 * What the homes sold in a neighbourhood are (`homeFacts`, phase741): kinds
+	 * at a fifth of its sales, the middle sale's year, size, lot and dues, and
+	 * what the association shares.
+	 */
+	homeKinds?: readonly HomeKind[];
+	built?: number;
+	homeSqft?: number;
+	lotAcres?: number;
+	dues?: number;
+	amenities?: readonly HomeAmenity[];
 	/** A home's neighbourhood. */
 	communityId?: string;
 	beds?: number;
@@ -138,10 +159,17 @@ export interface ItemFeatures {
 /** What a glance's cells say as numbers, and whether its price is a new-build "from". */
 export function glanceFigures(
 	cells: readonly Pick<GlanceCell, "value" | "label" | "topic">[],
-): { price?: number; grade?: number; minutes?: number; newBuild: boolean } {
+): {
+	price?: number;
+	grade?: number;
+	minutes?: number;
+	highway?: string;
+	newBuild: boolean;
+} {
 	let price: number | undefined;
 	let grade: number | undefined;
 	let mins: number | undefined;
+	let highway: string | undefined;
 	let newBuild = false;
 	for (const cell of cells) {
 		const d = dollarsOf(cell.value);
@@ -156,14 +184,35 @@ export function glanceFigures(
 			continue;
 		}
 		const m = minutesOf(cell.value);
-		if (m !== null && mins === undefined) mins = m;
+		if (m !== null && mins === undefined) {
+			mins = m;
+			// "to GA-400" — a neighbourhood's drive names its road; a city's
+			// ("to downtown Atlanta") is left out where it is read.
+			if (cell.label.startsWith("to ")) highway = cell.label.slice(3);
+		}
 	}
 	return {
 		...(price !== undefined ? { price } : {}),
 		...(grade !== undefined ? { grade } : {}),
 		...(mins !== undefined ? { minutes: mins } : {}),
+		...(highway ? { highway } : {}),
 		newBuild,
 	};
+}
+
+/**
+ * Spurs that feed a trunk. A buyer who says "up I-85" means Buford on I-985
+ * and Lawrenceville on GA-316 too; asked apart, each spur is too few places
+ * to be a side of town.
+ */
+const TRUNK: Readonly<Record<string, string>> = {
+	"I-985": "I-85",
+	"GA-316": "I-85",
+};
+
+/** The side of town a highway stands for. */
+export function corridorOf(road: string): string {
+	return TRUNK[road] ?? road;
 }
 
 /** Dims that describe who lives somewhere, or a school — never a taste to infer. */
@@ -230,13 +279,26 @@ export interface PlaceRow {
   glance?: { cells: readonly Pick<GlanceCell, 'value' | 'label' | 'topic'>[] } | undefined;
   tourSegments?: readonly { name: string }[] | undefined;
   signals?: readonly { label: string }[] | undefined;
+  homeFacts?: CommunityHomeFacts | undefined;
 }
 
 export function communityItem(row: PlaceRow): ItemFeatures {
-  const { newBuild, ...figures } = glanceFigures(row.glance?.cells ?? []);
+  const { newBuild, highway, ...figures } = glanceFigures(row.glance?.cells ?? []);
+  const homes = row.homeFacts;
   return {
     id: row.id,
     kind: 'community',
+    ...(highway ? { corridor: corridorOf(highway) } : {}),
+    ...(homes
+      ? {
+          homeKinds: homes.kinds,
+          amenities: homes.amenities,
+          ...(homes.built ? { built: homes.built.mid } : {}),
+          ...(homes.sqft ? { homeSqft: homes.sqft.mid } : {}),
+          ...(homes.lotAcres ? { lotAcres: homes.lotAcres.mid } : {}),
+          ...(homes.duesMonthly !== undefined ? { dues: homes.duesMonthly } : {}),
+        }
+      : {}),
     ...(row.geoUnitId ? { unitId: row.geoUnitId } : {}),
     ...(row.lat !== undefined && row.lng !== undefined ? { point: { lat: row.lat, lng: row.lng } } : {}),
     ...figures,
@@ -258,7 +320,8 @@ export interface CityRow {
 }
 
 export function cityItem(row: CityRow): ItemFeatures {
-  const { newBuild: _unused, ...figures } = glanceFigures(row.glance?.cells ?? []);
+  // A city's drive is downtown, not to a highway: its road is no side of town.
+  const { newBuild: _unused, highway: _road, ...figures } = glanceFigures(row.glance?.cells ?? []);
   return { id: `area-${row.id}`, kind: 'area', unitId: row.id, point: row.centroid, ...figures, tags: [] };
 }
 
@@ -312,8 +375,15 @@ export function homeItem(row: HomeRow, community?: ItemFeatures): ItemFeatures {
 /** A place question's side, as data (`apps/mobile/lib/feed/content.ts`). */
 export type PlaceMatch =
 	| { field: "priceNear"; value?: number }
-	| { field: "minutes" | "cityDrive"; op: "lte" | "gte"; value: number }
-	| { field: "tag" | "notTag"; tag: string };
+	| { field: "corridor"; value?: string }
+	| {
+			field: "minutes" | "cityDrive" | "built" | "dues";
+			op: "lte" | "gte";
+			value: number;
+	  }
+	| { field: "tag" | "notTag"; tag: string }
+	| { field: "homeKind"; kind: HomeKind; only?: true }
+	| { field: "amenity"; amenity: HomeAmenity };
 
 /** A house question's side, as data — tested against the catalogue's medians. */
 export type HomeMatch =
@@ -587,7 +657,31 @@ export function hasCityEvidence(f: ItemFeatures, ctx: ScoreContext): boolean {
 	return f.unitId !== undefined && unitNet(ctx.profile, f.unitId) !== undefined;
 }
 
+/**
+ * A side of town said outright (the `to-side` question): half the place part
+ * for a neighbourhood on the highway chosen, half of that against one on the
+ * highway passed over. A question about where, so it speaks here and not in
+ * the answers part — as the budget speaks through the price.
+ */
+function sidePart(f: ItemFeatures, ctx: ScoreContext): number {
+	if (f.corridor === undefined) return 0;
+	let sum = 0;
+	for (const answer of ctx.profile.answers) {
+		const chosen = answer.chosen.place;
+		if (chosen?.field !== "corridor" || chosen.value === undefined) continue;
+		const other = answer.other?.place;
+		if (f.corridor === chosen.value) sum += SIDE_FOR;
+		else if (other?.field === "corridor" && other.value === f.corridor)
+			sum -= SIDE_AGAINST;
+	}
+	return sum;
+}
+
 function placePart(f: ItemFeatures, ctx: ScoreContext): number {
+	return clamp(cityPart(f, ctx) + sidePart(f, ctx), -1, 1);
+}
+
+function cityPart(f: ItemFeatures, ctx: ScoreContext): number {
 	const own =
 		f.unitId === undefined ? undefined : unitNet(ctx.profile, f.unitId);
 	if (own !== undefined && own !== 0)
@@ -733,6 +827,22 @@ export function placeMatches(
 		case "notTag":
 			// A city's film carries no tags: it is on neither side.
 			return f.kind !== "area" && !f.tags.includes(match.tag);
+		case "corridor":
+			return match.value !== undefined && f.corridor === match.value;
+		case "built":
+		case "dues": {
+			// A place whose sales were not counted is on neither side.
+			const v = f[match.field];
+			if (v === undefined) return false;
+			return match.op === "lte" ? v <= match.value : v >= match.value;
+		}
+		case "homeKind": {
+			const kinds = f.homeKinds;
+			if (kinds === undefined || !kinds.includes(match.kind)) return false;
+			return match.only ? kinds.length === 1 : true;
+		}
+		case "amenity":
+			return f.amenities?.includes(match.amenity) ?? false;
 	}
 }
 
@@ -782,6 +892,8 @@ function answersPart(f: ItemFeatures, ctx: ScoreContext): number {
 		// The budget speaks through the price part (`tasteOf`); counting it here
 		// as well would let one answer outweigh every like.
 		if (answer.chosen.place?.field === "priceNear") continue;
+		// And the side of town through the place part (`sidePart`).
+		if (answer.chosen.place?.field === "corridor") continue;
 		if (sideMatches(f, answer.chosen, ctx)) sum += ANSWER_FOR;
 		else if (sideMatches(f, answer.other, ctx)) sum -= ANSWER_AGAINST;
 	}

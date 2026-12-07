@@ -520,7 +520,11 @@ export function TradeoffFace({
 
 			<View style={styles.badgeSlot} pointerEvents="none">
 				<View style={styles.badge}>
-					<Text style={styles.badgeLabel}>TRADE-OFF</Text>
+					{/* A question has an answer — a budget, a side of town, a kind of
+					    home; a trade-off is two good things and a leaning (phase741). */}
+					<Text style={styles.badgeLabel}>
+						{card.first !== undefined ? "QUESTION" : "TRADE-OFF"}
+					</Text>
 				</View>
 			</View>
 

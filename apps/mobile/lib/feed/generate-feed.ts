@@ -669,8 +669,10 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 // ─── Place questions (phase427) ──────────────────────────────────────────────
 
 /**
- * Where in a deck the build without homes may ask: the 4th card, then every
- * 4th — so two questions always have three places between them. Whether it
+ * Where in a deck the build without homes may ask: the 2nd card (phase741,
+ * `OPENING_POSITION` — one of the three opening questions only), the 4th,
+ * then every 4th — so after the opening, two questions always have three
+ * places between them. Whether it
  * does ask is `pickPlaceQuestion`'s: while a question is open it is asked at
  * the next of these, and once none is, these are ordinary cards (owner,
  * 2026-11-30: 「不用固定时间 或者卡片数量 如果我们觉得还不够了解用户想要的
@@ -678,11 +680,34 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
  * again keeps its question where it was.
  */
 export function isQuestionPosition(position: number): boolean {
-	return position >= 3 && (position - 3) % 4 === 0;
+	return (
+		position === OPENING_POSITION || (position >= 3 && (position - 3) % 4 === 0)
+	);
 }
 
-/** A door shows at least this many pictures, or the question is not asked. */
+/**
+ * The deck's second card (phase741; owner, 2026-12-07, on
+ * `/demos/community-filter-v3`: 「可以」). Price and place are over half the
+ * score, and until then the first question came fourth and was whichever split
+ * the places most evenly — a buyer could leave before being asked what they
+ * can spend. Only a question marked `first` is asked here, so a buyer whose
+ * budget, side of town and kind of home are known sees a film.
+ */
+export const OPENING_POSITION = 1;
+
+/**
+ * A door shows at least this many pictures, and stands for at least this many
+ * places, or the question is not asked. Places since phase741: a door with
+ * hand-picked frames used to light with nothing behind it — "Golf, pool and
+ * tennis" asked of a buyer whose budget holds no club.
+ */
 const SIDE_MIN = 2;
+/** Once the budget is said or two likes place it, a question is weighed inside it. */
+const PLAUSIBLE_PRICE_WEIGHT = 2;
+/** "Inside the budget": within half again of the price the buyer is at, either way. */
+const PLAUSIBLE_PRICE_SPAN = Math.log(1.5);
+/** Fewer places than this and "where the buyer could land" is the whole catalogue again. */
+const PLAUSIBLE_MIN = 8;
 /** Swiped past this often, a question is not asked again. */
 const SKIPS_MAX = 2;
 
@@ -724,6 +749,126 @@ function budgetCard(
 }
 
 /**
+ * The side-of-town question with its two highways: the two with the most
+ * places on them, each door naming the cities along it. Null when the places
+ * do not sit on two highways with enough on each.
+ */
+function sideCard(
+	card: TradeoffCardV3,
+	places: readonly ItemFeatures[],
+	byId: ReadonlyMap<string, CommunityCardV3>,
+): TradeoffCardV3 | null {
+	const along = new Map<string, CommunityCardV3[]>();
+	for (const f of places) {
+		const c = f.kind === "community" ? byId.get(f.id) : undefined;
+		if (!c || f.corridor === undefined) continue;
+		along.set(f.corridor, [...(along.get(f.corridor) ?? []), c]);
+	}
+	const [a, b] = [...along]
+		.filter(([, list]) => list.length >= SIDE_MIN)
+		.sort((x, y) => y[1].length - x[1].length);
+	if (!a || !b) return null;
+	const cities = (list: readonly CommunityCardV3[]) => {
+		const count = new Map<string, number>();
+		for (const c of list) count.set(c.city, (count.get(c.city) ?? 0) + 1);
+		return [...count]
+			.sort((x, y) => y[1] - x[1])
+			.slice(0, 3)
+			.map(([city]) => city)
+			.join(" · ");
+	};
+	const side = (
+		base: TradeoffSideV3,
+		[road, list]: [string, CommunityCardV3[]],
+	) => ({
+		...base,
+		label: `Up ${road}`,
+		support: cities(list),
+		place: { field: "corridor" as const, value: road },
+	});
+	return { ...card, left: side(card.left, a), right: side(card.right, b) };
+}
+
+/**
+ * Whether the likes already say which side of town: two or more on one
+ * highway and none on another.
+ */
+function sideSettled(ctx: FillContext): boolean {
+	const count = new Map<string, number>();
+	const liked = new Set(ctx.signals.likedCommunityIds);
+	for (const c of ctx.communityRanked) {
+		if (!liked.has(c.id)) continue;
+		const road = communityFeatures(c).corridor;
+		if (road !== undefined) count.set(road, (count.get(road) ?? 0) + 1);
+	}
+	return count.size === 1 && ([...count.values()][0] ?? 0) >= SIDE_MIN;
+}
+
+function middle(values: readonly number[]): number | null {
+	if (values.length === 0) return null;
+	const s = [...values].sort((a, b) => a - b);
+	const mid = s.length >> 1;
+	const hi = s[mid] as number;
+	return s.length % 2 ? hi : ((s[mid - 1] as number) + hi) / 2;
+}
+
+/** A side's second line from the places on it, when it names a figure to say. */
+function withFigure(
+	side: TradeoffSideV3,
+	places: readonly ItemFeatures[],
+): TradeoffSideV3 {
+	if (side.figure === undefined) return side;
+	const key = side.figure;
+	const mid = middle(
+		places.flatMap((f) => {
+			const v = f[key];
+			return v === undefined ? [] : [v];
+		}),
+	);
+	if (mid === null) return side;
+	const support =
+		key === "lotAcres"
+			? `Lots around ${mid < 0.1 ? mid.toFixed(2) : mid.toFixed(1)} acre`
+			: key === "homeSqft"
+				? `Homes around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`
+				: `Dues around $${Math.round(mid / 10) * 10} a month`;
+	return { ...side, support };
+}
+
+/**
+ * The places a question is weighed among (phase741): where the buyer could
+ * still land — inside the budget once it is known, off the side of town they
+ * passed over. A split of the whole catalogue asks a $500K buyer about golf
+ * clubs none of which they can afford. City films stay in: they are on no side
+ * of most questions and cost nothing.
+ */
+function plausible(
+	left: readonly ItemFeatures[],
+	ctx: FillContext,
+): readonly ItemFeatures[] {
+	const price = ctx.score.taste.price;
+	const passedBy = (ctx.signals.answers ?? []).find(
+		(a) => a.pass !== undefined,
+	)?.pass;
+	const kept = left.filter((f) => {
+		if (f.kind !== "community") return true;
+		if (passedBy !== undefined && f.corridor === passedBy) return false;
+		if (
+			price !== undefined &&
+			price.weight >= PLAUSIBLE_PRICE_WEIGHT &&
+			f.price !== undefined &&
+			Math.abs(Math.log(f.price) - price.centre) > PLAUSIBLE_PRICE_SPAN
+		) {
+			return false;
+		}
+		return true;
+	});
+	return kept.filter((f) => f.kind === "community").length >= PLAUSIBLE_MIN
+		? kept
+		: left;
+}
+
+/**
  * The place question to ask now, or none (`docs/design/recommendation.md` §6).
  *
  * A question is a general one about what the buyer wants (owner, 2026-11-30:
@@ -734,14 +879,23 @@ function budgetCard(
  *   · never one the likes have already answered — the budget once three likes
  *     have placed the price, a character question once its tag is settled;
  *   · never one whose doors cannot both be pictured (「但是要有图」);
- *   · of the rest, the one whose two sides split the catalogue most evenly,
- *     so the answer moves the most.
+ *   · never one that asks what another, already answered, asked (`asks`);
+ *   · never one with fewer than two places on a side;
+ *   · of the rest, those marked `first` in their order — the budget, the side
+ *     of town, the kind of home — then the one whose two sides split the
+ *     places the buyer could still land on most evenly (`plausible`), so the
+ *     answer moves the most.
+ *
+ * `opening` is the deck's second card: only a `first` question is asked there.
  *
  * The places it is weighed against, and pictured from, are every place not
  * thumbed down — seen or not. They stand for the kind of place a door means;
  * they need not be the places still to come.
  */
-function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
+function pickPlaceQuestion(
+	ctx: FillContext,
+	opening = false,
+): TradeoffCardV3 | null {
 	const { signals, score } = ctx;
 	const answers = signals.answers ?? [];
 
@@ -756,15 +910,33 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 	const settled = (tag: string) => Math.abs(score.taste.tags[tag] ?? 0) >= 2;
 
 	const byId = new Map(ctx.communityRanked.map((c) => [c.id, c]));
+	const among = plausible(left, ctx);
+	// What has been asked already — answered, or dealt earlier in this deck.
+	const asked = new Set(
+		TRADEOFFS.flatMap((t) =>
+			t.asks !== undefined &&
+			(ctx.seen.has(t.id) || answers.some((a) => a.cardId === t.id))
+				? [t.asks]
+				: [],
+		),
+	);
 
 	let best: TradeoffCardV3 | null = null;
+	let bestTurn = Number.POSITIVE_INFINITY;
 	let bestGain = -1;
 	for (const question of TRADEOFFS) {
 		if (!question.places || ctx.seen.has(question.id)) continue;
+		if (opening && question.first === undefined) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
+		if (question.asks !== undefined && asked.has(question.asks)) continue;
 
 		let card: TradeoffCardV3 | null = question;
+		if (question.left.place?.field === "corridor") {
+			if (sideSettled(ctx)) continue;
+			card = sideCard(question, among, byId);
+			if (card === null) continue;
+		}
 		if (question.left.place?.field === "priceNear") {
 			if ((score.taste.price?.weight ?? 0) >= 3) continue;
 			card = budgetCard(
@@ -787,22 +959,34 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		}
 		const onLeft: ItemFeatures[] = [];
 		const onRight: ItemFeatures[] = [];
-		for (const f of left) {
+		// The budget's two figures are of the whole catalogue; every other
+		// question is weighed where the buyer could still land.
+		const pool = lm.field === "priceNear" ? left : among;
+		for (const f of pool) {
 			if (placeMatches(f, lm, score)) onLeft.push(f);
 			else if (placeMatches(f, rm, score)) onRight.push(f);
 		}
 		const l = onLeft.length;
 		const r = onRight.length;
-		const lit = withDoors(card, onLeft, onRight, byId);
+		if (l < SIDE_MIN || r < SIDE_MIN) continue;
+		const lit = withDoors(
+			{
+				...card,
+				left: withFigure(card.left, onLeft),
+				right: withFigure(card.right, onRight),
+			},
+			onLeft,
+			onRight,
+			byId,
+		);
 		if (lit === null) continue;
 		// Even, and about most of what is left: a split of two against two in a
 		// pool of thirty moves little.
 		const gain =
-			l + r === 0
-				? 0
-				: (Math.min(l, r) / (l + r)) *
-					Math.min(1, ((l + r) / left.length) * 1.5);
-		if (gain > bestGain) {
+			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / pool.length) * 1.5);
+		const turn = question.first ?? Number.POSITIVE_INFINITY;
+		if (turn < bestTurn || (turn === bestTurn && gain > bestGain)) {
+			bestTurn = turn;
 			bestGain = gain;
 			best = lit;
 		}
@@ -1117,10 +1301,8 @@ function loopedFallback(
 	// The stretched table is read at the card's own position: `rotate` may
 	// have been walked forward past a run the short table would not allow.
 	const wantedKind = kindForFill(
-		(stretched
-			? loopMix[position % loopMix.length]
-			: mix[rotate % mix.length]
-		)?.fill ?? "",
+		(stretched ? loopMix[position % loopMix.length] : mix[rotate % mix.length])
+			?.fill ?? "",
 	);
 	const ordered = [
 		...real.filter((c) => c.kind === wantedKind),
@@ -1139,8 +1321,7 @@ function loopedFallback(
 	// a city.
 	const legal = ordered.find(
 		(c) =>
-			(stretched && c.kind === "community") ||
-			rhythmAllows(emitted, c, limits),
+			(stretched && c.kind === "community") || rhythmAllows(emitted, c, limits),
 	);
 	if (legal !== undefined) return legal;
 	return null;
@@ -1299,7 +1480,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		const wanted = rotate0 + i;
 		// The build without homes asks about places at fixed positions.
 		if (input.listings === false && isQuestionPosition(wanted)) {
-			const question = pickPlaceQuestion(ctx);
+			const question = pickPlaceQuestion(ctx, wanted === OPENING_POSITION);
 			if (question !== null) {
 				cards.push(question);
 				seen.add(question.id);
