@@ -157,6 +157,13 @@ export interface SavedTile {
 	/** The line above its card for a city or a community; a home's town. */
 	sub: string;
 	fact?: string;
+	/**
+	 * The grid's line under the name (phase772), the Search finder's: a
+	 * community's city, a city's county, a home's rooms.
+	 */
+	where: string;
+	/** What homes there ask — the price in `fact`, for a city or a community. */
+	price?: string;
 	thumbUrl?: string;
 	href?: string;
 	center?: { lat: number; lng: number };
@@ -177,12 +184,27 @@ export function buildTiles(entries: readonly ShelfEntry[]): SavedTile[] {
 				: e.kind === "community"
 					? e.sub || e.place
 					: e.place;
+		// A city's line reads "Suwanee, GA · Gwinnett County" and its name is
+		// already the title: the county is what is left to say.
+		const where =
+			e.kind === "area"
+				? (sub.split(" · ").at(-1) ?? "")
+				: e.kind === "community"
+					? e.place
+					: sub;
+		// `glanceFact` leaves a price as it is, so it is the part with a "$".
+		const price =
+			e.kind === "listing"
+				? undefined
+				: e.fact?.split(" · ").find((p) => p.startsWith("$"));
 		return [
 			{
 				id: e.id,
 				kind: e.kind,
 				title,
 				sub,
+				where,
+				...(price ? { price } : {}),
 				...(e.fact ? { fact: e.fact } : {}),
 				...(e.thumbUrl ? { thumbUrl: e.thumbUrl } : {}),
 				...(e.href ? { href: e.href } : {}),

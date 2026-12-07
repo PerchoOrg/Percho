@@ -19,7 +19,6 @@
 import { useMemo, useRef, useState } from "react";
 import {
 	FlatList,
-	Image,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -41,6 +40,7 @@ import {
 import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { PlaceTile } from "../PlaceTile";
 import { FinderSheet, type FinderSheetName } from "./FinderSheet";
 
 /** A community with what the finder reads off it. */
@@ -237,7 +237,8 @@ export function Finder({
 }
 
 /**
- * A community: its cover, its name, its city and what homes there ask. The
+ * A community: its cover, its name, its city and what homes there ask — the
+ * shared `PlaceTile`, which the Saved tab's grid draws too (phase772). The
  * school grade's letter stood at the end of the line until phase744 (owner,
  * 2026-12-07: 「结果preview去掉学校评级的字母」).
  */
@@ -255,27 +256,16 @@ function Tile({
 	const cells = card.glance?.cells ?? [];
 	const price = cells[0]?.value;
 	return (
-		<Pressable
+		<PlaceTile
 			style={styles.tile}
-			onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout) : undefined}
+			imageUrl={card.heroUrl}
+			title={card.name}
+			line={card.city}
+			{...(price ? { price } : {})}
 			onPress={onPress}
-			accessibilityRole="button"
+			{...(onLayout ? { onLayout } : {})}
 			accessibilityLabel={`${card.name}, ${card.city}${price ? `, ${price}` : ""}. Watch`}
-		>
-			<Image source={{ uri: card.heroUrl }} style={styles.cover} />
-			<Text style={styles.name} numberOfLines={1}>
-				{card.name}
-			</Text>
-			<Text style={styles.line} numberOfLines={1}>
-				{card.city}
-				{price ? (
-					<>
-						{" · "}
-						<Text style={styles.linePrice}>{price}</Text>
-					</>
-				) : null}
-			</Text>
-		</Pressable>
+		/>
 	);
 }
 
@@ -323,18 +313,4 @@ const styles = StyleSheet.create({
 	grid: { paddingHorizontal: GUTTER, rowGap: 14 },
 	pair: { gap: GAP },
 	tile: { flex: 1, maxWidth: "50%" },
-	cover: {
-		width: "100%",
-		aspectRatio: 4 / 3,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-	},
-	name: {
-		...textStyles.headline,
-		fontSize: 16,
-		color: colors.ink,
-		marginTop: 6,
-	},
-	line: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
-	linePrice: { color: colors.accent, fontWeight: "600" },
 });

@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:49 UTC — phase772: Saved's Grid draws the Search finder's tile
+
+**Objective**: Owner: 「搜索结果的grid view和saved的grid view不一致 fix it and propose a design」.
+**Found**: two different tiles. Search (phase742, owner-approved 「用版本四」 today): a 4:3 cover with rounded corners on white, the name under it (16 pt), then "city · price" with the price in green. Saved's Grid (phase386): a taller photograph (1 : 1.28) with a dark wash, the kind tag, a two-line name in white, the line above its card ("Suwanee, GA · Forsyth County"), and every glance figure ("$685K · A+ school grade · 6 min to I-85") laid over the picture.
+**Actions**:
+- `components/PlaceTile.tsx` (new): the finder's tile, plus what only Saved needs on the cover — a corner slot (the kind tag), the tick while selecting, the green ring once picked, dimming — and a small last line (a home's FMLS number).
+- `components/search/Finder.tsx`: `Tile` draws `PlaceTile`; its own cover/name/line styles go. Nothing on screen changes.
+- `components/saved/SavedViews.tsx`: `SavedGrid` draws `PlaceTile` at the page's width; rows 14 apart as in Search. The gradient and the on-photo text styles go.
+- `lib/saved/shelves.ts`: `SavedTile` gains `where` (a community's city, a city's county — the last part of its place line —, a home's rooms) and `price` (the `$` part of `fact`, cities and communities only; a home's title is already its price). Test added.
+**Decisions**: Search's tile is the one kept — it is the newer and the one he chose today. The school grade and the drive minutes leave the Saved grid as they left Search's results in phase744 (「结果preview去掉学校评级的字母」); the List view still prints the whole line, so nothing is lost from the tab. The kind tag stays on the cover because Saved mixes cities, communities and homes and Search does not. Page margins left as they were (Search 16, Saved 20), so a tile is 4 pt narrower on Saved.
+**Verified**: `tsc` 0; biome clean on the changed files (the `pnpm lint` failures are older, in files not touched); vitest 1314. Not looked at on a phone.
+**Next steps**: his look on the phone — Search's grid and Saved → Grid side by side, and Select on Saved.
+
+---
+
 ## 2026-12-07 23:10 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
 
 **Objective**: Owner reviewing phase766: 「ml - 一个地图 视频里很不清楚 要删掉 还是能看到名字页面？你到底有没有修 ？这一个问题一直出现」, 「cl - 结构很乱 没有社区内部的内容 很多商铺 名字页还在」, 「sg - 名字页…」.
