@@ -30,6 +30,8 @@
  *   pnpm city:around suwanee-ga --limits /tmp/suwanee.json   # store the limits, then link + notes
  *   pnpm city:around suwanee-ga                              # link + notes on the stored limits
  *   pnpm city:around suwanee-ga --dry                        # say what it would do
+ *   pnpm city:around buford-ga --fill                        # a thin page: ask again for the kinds
+ *                                                            # that show fewer than four places
  */
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
@@ -39,7 +41,7 @@ import {
 } from '../../apps/web/lib/ai/community-tour-prompt.js';
 import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
-import { aroundKind } from '../../apps/web/lib/communities/around.js';
+import { aroundKind, fetchCityAround } from '../../apps/web/lib/communities/around.js';
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
 import { CITY_SCOPE } from '../../apps/web/lib/poi/entity-scope.js';
@@ -77,9 +79,10 @@ async function main() {
   const limitsAt = argv.indexOf('--limits');
   const limitsFile = limitsAt >= 0 ? argv[limitsAt + 1] : undefined;
   const dry = argv.includes('--dry');
+  const fill = argv.includes('--fill');
   const slug = argv.find((a, i) => !a.startsWith('--') && (limitsAt < 0 || i !== limitsAt + 1));
   if (!slug || (limitsAt >= 0 && !limitsFile)) {
-    console.error('Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--dry]');
+    console.error('Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--fill] [--dry]');
     process.exit(1);
   }
   const sb = createClient(
@@ -207,7 +210,7 @@ async function main() {
 
   // The places the city is known for. A name the library already pictures is
   // just linked; any other is looked up once, by name, inside the limits.
-  const known = dry ? [] : await knownPlaces(sb, city);
+  const known = dry ? [] : await knownPlaces(sb, city, fill ? slug : null);
   const gained: string[] = [];
   for (const k of known) {
     const key = nameKey(k.name);
@@ -359,6 +362,10 @@ async function main() {
   );
 }
 
+/** A kind showing fewer than this is thin; these are the kinds a model can name places for. */
+const FILL_BELOW = 4;
+const FILL_KINDS = ['outdoors', 'do', 'eat', 'shop', 'errands'] as const;
+
 /**
  * What the city is known for: the newest research that says, else one call
  * that asks only that (a city researched before phase726).
@@ -367,7 +374,26 @@ async function knownPlaces(
   // biome-ignore lint/suspicious/noExplicitAny: an untyped admin client, as in the other admin scripts
   sb: any,
   city: { id: string; name: string; state: string | null },
+  /** `--fill`: the city's slug, to ask again for the kinds its page shows few of. */
+  fillFor: string | null,
 ): Promise<KnownPlace[]> {
+  if (fillFor) {
+    const page = await fetchCityAround(fillFor);
+    const shown = new Map((page?.kinds ?? []).map((k) => [k.key, k.places]));
+    const thin = FILL_KINDS.filter((k) => (shown.get(k)?.length ?? 0) < FILL_BELOW);
+    if (thin.length === 0) return [];
+    const have = thin.flatMap((k) => (shown.get(k) ?? []).map((p) => p.name));
+    const answer = await askFromMemory(
+      buildCityKnownPrompt({ ...city, fill: { kinds: thin, have } }),
+      4000,
+    );
+    if (!answer.ok) {
+      console.warn(`  fill call failed: ${answer.error ?? 'no answer'}`);
+      return [];
+    }
+    console.log(`fill … asked for ${thin.join(', ')}`);
+    return parseKnownPlaces(answer.text);
+  }
   const { data: runs } = await sb
     .from('city_tour_runs')
     .select('step_results')

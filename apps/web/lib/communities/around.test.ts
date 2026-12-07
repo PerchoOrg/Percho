@@ -226,6 +226,8 @@ describe('aroundKind', () => {
     );
     expect(aroundKind('italian_restaurant', [], 'other', 'Eclipse di Luna')).toBe('eat');
     expect(aroundKind('asian_grocery_store', [], 'other', 'Patel Brothers')).toBe('errands');
+    // phase735: a fill pass for Sugar Hill's shopping came back with three of these.
+    expect(aroundKind('auto_parts_store', [], 'shopping', 'AutoZone Auto Parts')).toBeNull();
     expect(aroundKind('movie_theater', [], 'nightlife', 'Regal Avalon')).toBe('do');
     expect(aroundKind('shopping_mall', [], 'shopping', 'Avalon')).toBe('shop');
   });
