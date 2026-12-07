@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:42 UTC — phase778.3: production OTA — the film stops by the film playing (phase770), a shared link without the flash (phase771), Explore read ahead (phase778)
+
+**Objective**: Owner: 「ota」, for the three app fixes listed to him.
+**Actions**: narrow, not main whole — main also holds phase749–769 app work that has not been released or approved (question cards, tutorials, Search walk-through). On a claimed ws: `ota/<last group>` per runtime, the three commits' `apps/mobile` diffs applied (`git apply --3way`; phase778 limited to its own nine files), tsc 0, vitest 561, fingerprint, publish, `tag-ota.sh`. 1.1.3 (27) `1ace09f1…`, 1.1.2 (25) `3ab898a1…`.
+**Issue — two sessions published at once**: another session's phase772+774+776+780 OTA went out seconds after each of mine (`ab407c71…` / `4777e522…`), from trees without these fixes, so its updates replaced mine. I rebuilt on its tag and published 1.1.3 again (`e2a7210e…`) while it had already published combined trees (`f191f882…` / `4aacd19d…`). Checked: `ota/e2a7210e` and `ota/f191f882` are identical in `apps/mobile`; `ota/4aacd19d` holds `aroundStopAt`, `sharing` and `readAheadUrls` and equals them but for `app.json`. Live now: 1.1.3 (27) `e2a7210e…`, 1.1.2 (25) `4aacd19d…` — both carry both sessions' work. Nothing sent to 1.1.2 a second time.
+**Also found**: phase778's renumbering (`sed s/phase776/phase778/` over `apps/mobile`) rewrote the references of another session's real phase776 (price ranges) in six files; put back in `98b61188` (`finder.ts` had since been removed by phase780). Placeholder phase numbers must be renumbered file by file, never by a sweep.
+**Learnings**: read `eas-cli update:list` right before AND right after each publish, and stop if a newer group appears between them.
+
 ## 2026-12-07 23:35 UTC — phase778.1: owner reviewed the eleven re-cut films
 
 **Objective / state**: Owner, after the `www` links: 「好都rview完了」 — no change asked on Bellmoore Park, River Walk, Grand Cascades, Arden on Lanier, Fripp Island (phase755/762), Martin's Landing (phase768), Suwanee Green, Millcroft, Great Sky, Westside Commons, Hedgerows (phase766). They stay as they are.
