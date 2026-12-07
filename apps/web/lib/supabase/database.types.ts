@@ -695,6 +695,54 @@ export type Database = {
         }
         Relationships: []
       }
+      city_geo_units: {
+        Row: {
+          active_listings: number | null
+          centroid_lat: number | null
+          centroid_lng: number | null
+          community_count: number
+          hero_storage_path: string | null
+          id: string
+          level: string
+          median_list_price: number | null
+          median_sample_size: number | null
+          name: string
+          refreshed_at: string
+          sample_community_names: string[] | null
+          state: string
+        }
+        Insert: {
+          active_listings?: number | null
+          centroid_lat?: number | null
+          centroid_lng?: number | null
+          community_count: number
+          hero_storage_path?: string | null
+          id: string
+          level?: string
+          median_list_price?: number | null
+          median_sample_size?: number | null
+          name: string
+          refreshed_at?: string
+          sample_community_names?: string[] | null
+          state: string
+        }
+        Update: {
+          active_listings?: number | null
+          centroid_lat?: number | null
+          centroid_lng?: number | null
+          community_count?: number
+          hero_storage_path?: string | null
+          id?: string
+          level?: string
+          median_list_price?: number | null
+          median_sample_size?: number | null
+          name?: string
+          refreshed_at?: string
+          sample_community_names?: string[] | null
+          state?: string
+        }
+        Relationships: []
+      }
       city_poi_photos: {
         Row: {
           city_id: string
@@ -4270,23 +4318,6 @@ export type Database = {
       }
     }
     Views: {
-      city_geo_units: {
-        Row: {
-          active_listings: number | null
-          centroid_lat: number | null
-          centroid_lng: number | null
-          community_count: number | null
-          hero_storage_path: string | null
-          id: string | null
-          level: string | null
-          median_list_price: number | null
-          median_sample_size: number | null
-          name: string | null
-          sample_community_names: string[] | null
-          state: string | null
-        }
-        Relationships: []
-      }
       community_like_counts: {
         Row: {
           community_id: string | null
