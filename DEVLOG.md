@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 12:54 UTC — phase748.1: production OTA — the feed's retry (phase746) and Search's one-page typed search (phase748)
+
+**Objective**: Owner: 「ota」, told it carries another session's phase746 as well.
+**Actions**: `update:list` first — the last were phase745.1's (`dcaeb5f2…` / `95eaa0e7…`). Main `b12200f7`'s `apps/mobile` and `packages/shared` differ from those tags by phase746 (the feed tries again when its first page fails) and phase748 only; phase747/749 are server-side. Main whole from ws7, each runtime's `app.json` from its last `ota/` tag, `modules/` out; tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `203139b5-0046-4c44-9fc5-d2289d59543f`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `f6977363-d4be-4a15-9a11-00613b813950`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `b12200f7`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
+---
+
 ## 2026-12-07 12:55 UTC — phase749: the city summary refreshes once a day
 
 **Objective**: Owner, on phase747's hourly job: 「不用每小时 每天凌晨跑一次就行」.
