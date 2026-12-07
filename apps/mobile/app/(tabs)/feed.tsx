@@ -115,6 +115,7 @@ import {
 import { scoreContext, scoreSheet } from "../../lib/feed/place-score";
 import { rankedBody } from "../../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PREFETCH_DISTANCE } from "../../lib/feed/ratios";
+import { readAheadUrls } from "../../lib/feed/read-ahead";
 import { preferScope } from "../../lib/feed/scope";
 import {
 	INTEREST_WEIGHTS,
@@ -151,6 +152,7 @@ import {
 	RANKED_HOMES,
 	RANKED_HOMES_FIXTURE,
 } from "../../lib/listings-in-app";
+import { prefetchJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
@@ -773,6 +775,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		setPendingShare(ref);
 		router.setParams({ shared: undefined });
 	}, [shared]);
+	// Until the shared card is in front the deck shows its skeleton (phase771;
+	// owner 2026-12-07, opening a link: 「突然闪出问题卡片然后再显示community
+	// card」). The deck's own first card — a question since phase769 — was drawn
+	// for the moment between the pool's arrival and `putOnTop`.
+	const sharing = pendingShare !== null || parseSharedParam(shared) !== null;
 	useEffect(() => {
 		if (!pendingShare || deck.length === 0) return;
 		const card = sharedCardInPool(pool, pendingShare);
@@ -792,6 +799,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				: `/city/${pendingShare.slug}`,
 		);
 	}, [pendingShare, deck.length, pool, exhausted, fetchMore, activeIndex]);
+
+	// The front card's and the next card's Explore pages, and the page after
+	// the next card's film, read while the film plays (`readAheadUrls`).
+	const front = deck[activeIndex];
+	const behind = deck[activeIndex + 1];
+	useEffect(() => {
+		for (const url of readAheadUrls(front, behind)) prefetchJson(url);
+	}, [front, behind]);
 
 	// Prefetch when the active card is 5 from the end (§1.7). Keyed on the
 	// DISTANCE to the end rather than on `activeIndex` and `deck.length`
@@ -1833,7 +1848,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					 */
 					<View style={styles.band}>
 						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
-							const card = deck[k];
+							const card = sharing ? undefined : deck[k];
 							if (card === undefined && k !== activeIndex) return null;
 							if (deckFollow === null && k !== activeIndex) return null;
 							const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
@@ -1860,7 +1875,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					]}
 					onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
 				>
-					{deck.length === 0 && (loading || composing) ? (
+					{(deck.length === 0 && (loading || composing)) || sharing ? (
 						<View style={styles.cardContainer}>
 							<CardSkeleton />
 						</View>

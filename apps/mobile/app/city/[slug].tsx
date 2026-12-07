@@ -81,7 +81,7 @@ import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
-import { apiBase } from "../../lib/api/base";
+import { cityDetailUrl } from "../../lib/api/base";
 import {
 	TILE_DRIVES,
 	costRows,
@@ -98,6 +98,7 @@ import {
 import { linkGroups } from "../../lib/community/explore";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
@@ -169,7 +170,10 @@ export default function CityScreen() {
 	}>();
 	const insets = useSafeAreaInsets();
 	const { width, height: screenH } = useWindowDimensions();
-	const [data, setData] = useState<CityDetailDTO | null>(null);
+	// Drawn from the deck's read ahead when it is there (phase778).
+	const [data, setData] = useState<CityDetailDTO | null>(() =>
+		slug ? (peekJson<CityDetailDTO>(cityDetailUrl(slug)) ?? null) : null,
+	);
 	const [error, setError] = useState<string | null>(null);
 	const [sheet, setSheet] = useState<SheetKey | null>(null);
 	// The still open full screen, by its place in the page's photos (phase574).
@@ -221,11 +225,7 @@ export default function CityScreen() {
 		let alive = true;
 		(async () => {
 			try {
-				const res = await fetch(
-					`${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`,
-				);
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				const json = (await res.json()) as CityDetailDTO;
+				const json = await loadJson<CityDetailDTO>(cityDetailUrl(slug));
 				if (alive) setData(json);
 			} catch (e) {
 				if (alive) setError(e instanceof Error ? e.message : "failed to load");

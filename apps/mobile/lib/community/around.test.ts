@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+	type Around,
 	alsoHereLine,
 	aroundRegion,
+	aroundStopAt,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
@@ -232,5 +234,45 @@ describe("a city's page (phase714)", () => {
 				frame,
 			),
 		).toEqual(["left", "right", "right"]);
+	});
+});
+
+describe("aroundStopAt", () => {
+	const around = {
+		community: { name: "Martin's Landing" },
+		kinds: [{ key: "eat", label: "Eat & drink", places: [] }],
+		endCardAt: 0.9958,
+		wholeEndCardAt: 0.9541,
+		bodyUid: "113058fc3af56bbf665e29585e2aea87",
+	} as unknown as Around;
+
+	it("stops the body cut at its own mark", () => {
+		expect(
+			aroundStopAt(
+				around,
+				"https://videodelivery.net/113058fc3af56bbf665e29585e2aea87/manifest/video.m3u8",
+			),
+		).toBe(0.9958);
+	});
+
+	it("stops a whole film a card loaded earlier before its name card", () => {
+		expect(
+			aroundStopAt(
+				around,
+				"https://videodelivery.net/4b5bd52d92f05805e4632fe8390c1766/manifest/video.m3u8",
+			),
+		).toBe(0.9541);
+	});
+
+	it("reads an answer without bodyUid as before, and stops nothing without places", () => {
+		const { bodyUid: _gone, ...old } = around as Around & { bodyUid?: string };
+		expect(
+			aroundStopAt(
+				old as Around,
+				"https://videodelivery.net/x/manifest/video.m3u8",
+			),
+		).toBe(0.9958);
+		expect(aroundStopAt({ ...around, kinds: [] }, undefined)).toBeUndefined();
+		expect(aroundStopAt(null, undefined)).toBeUndefined();
 	});
 });
