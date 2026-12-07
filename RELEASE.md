@@ -28,6 +28,7 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- Search and Saved: each neighbourhood now shows a price range — what most homes there sold for over the last two years, or what is listed now where few have sold — and the Price filter finds a neighbourhood when any of its range fits
 - A neighbourhood's Explore page opens faster
 - Search: each neighbourhood in the results now carries a small "Community" label on its photo, as in Saved
 - Saved: the Grid view now shows each place the way search results do — the photo, the name under it, then where it is and the price — so the two grids look the same

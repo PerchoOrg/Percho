@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:12 UTC — phase776: a community's price is a range — sold where five sold, else asking
+
+**Objective**: Owner on phase774's proposal: 「有成交价用成交价 没有就用挂牌」; then 「要把fmls计算的数据做成community层面的property并存储在数据库的表里 ！ 不然filtering用啥来做呢？」 — answered: they are (`community_home_facts`, then `communities.profile`), and the range is stored the same way.
+**Actions** (main `d1769db8`):
+- `lib/fmls-stats/facts.ts` reads `ClosePrice` / `ListPrice`; `priceRange`: 10th, middle and 90th closed sale where `MIN_SALES` (5) carry a price ≥ $20K, else the same of today's list prices, else none. A community under five sales with homes for sale gets a row carrying the range alone (`sales` under five, other figures empty). Tests.
+- Migration `20261207160000_community_home_facts_price.sql`: `price jsonb`; `sales` check relaxed to `>= 0`. Types by hand.
+- `community:profile` reads `price` → `profile.priceRange` `{lo, mid, hi, basis, count}` (zod, shared type); `homeFacts` now only from five sales up. The pool and the detail send it.
+- Phone: `CommunityCardV3.priceRange`; the Search tile and the Saved grid print "$450K – $900K" (`rangeWords`, one figure when the ends print alike), else the card's figure; the finder's Price takes a place when any of its range is in a band.
+**Data**: `echo | pnpm db:push` — "Applying migration 20261207160000_community_home_facts_price.sql". `community:facts --apply --profiles`: 141,813 closed, 28,448 active; 472 asked, 454 rows written (was 445); 56 filmed profiles. Ranges on 56 of 59 filmed: 55 sold, Nottingham Gate asking (one listing, $600K). Fripp Island, Millwater Crossing, The View at Shiloh Ridge: under five sales and nothing for sale — card figure as before. Live `/api/mobile/feed?stage=4…&videosOnly=1`: 56 communities carry `priceRange`; `/api/mobile/community/windward`: $689,900 – $1,900,000 sold, 129.
+**Decisions**: the feed card's own figure is unchanged — only the grids print the range. Martin's Landing reads $243K – $730K (townhomes and houses together); Windward $690K – $1.9M.
+**Issues**: `com.percho.community-facts.plist` is still not loaded — the ranges are as of today until it is, or until a hand run.
+**Next steps**: his look on the phone; whether to load the weekly job; his answer on all 22,730 communities and server-side filtering.
+
+---
+
 ## 2026-12-07 23:11 UTC — phase778: the deck reads the Explore pages ahead — the front card's and the next one's
 
 **Objective**: Owner, on phase775 (Explore still 1–1.5 s on a miss): 「没缓存的时候 可以preload！ 滑倒一张卡 可以提前下载下一张卡 以及本卡的explore页面！」.
