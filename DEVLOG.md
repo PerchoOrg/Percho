@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:35 UTC — phase778.1: owner reviewed the eleven re-cut films
+
+**Objective / state**: Owner, after the `www` links: 「好都rview完了」 — no change asked on Bellmoore Park, River Walk, Grand Cascades, Arden on Lanier, Fripp Island (phase755/762), Martin's Landing (phase768), Suwanee Green, Millcroft, Great Sky, Westside Commons, Hedgerows (phase766). They stay as they are.
+**Open (his)**: Towne Village — withdraw until there is footage inside it (one own shot, a row of townhomes); Cardinal Lake — keep the trimmed cut or the earlier one until its re-plan; White Columns A/B; OTA for phase770/771/778.
+**Next steps**: batch 2 — Sterling on the Lake as the sample (24 → 16 shots, one Publix of three), then the other 16 on his word; batch 3 one by one, Cardinal Lake among them.
+
 ## 2026-12-07 23:28 UTC — phase780: FMLS figures counted for every community; Search answered by the server; unfilmed pages left alone
 
 **Objective**: Owner, to the three things offered after phase776 (the weekly job, all communities, server-side filtering): 「123」 — read as all three, said so before starting.
