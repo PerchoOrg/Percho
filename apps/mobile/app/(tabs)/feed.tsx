@@ -67,6 +67,7 @@ import {
 	FMLS_DMCA_TAP_TARGET,
 	SAVE_TAP_TARGET,
 } from "../../components/cards/ListingFace";
+import { OptionsFace } from "../../components/cards/OptionsFace";
 import {
 	DOOR_OPEN_MS,
 	type DoorOpening,
@@ -147,6 +148,7 @@ import {
 	SOUND_TAP_TARGET,
 	aroundLinkUrl,
 	aroundPlaceId,
+	optionTapIndex,
 	placeTapIndex,
 } from "../../lib/gesture/tap-slot";
 import { haptics } from "../../lib/haptics";
@@ -289,6 +291,16 @@ const QUICK_SKIP_MS = 2000;
 /** How long an answered question stays up, its door open, before the page turns. */
 const ANSWERED_HOLD_MS = 850;
 
+/**
+ * How many cards past the one in front an opening question's answer leaves as
+ * they are: none (phase759). What comes next depends on it — "just looking"
+ * takes the next two questions away, a local is asked the city in place of
+ * "near where" — and the next film should already be one that fits. The
+ * neighbours are mounted but out of sight but for a strip, and the page does
+ * not turn until the door has been open a moment (`ANSWERED_HOLD_MS`).
+ */
+const OPENING_HOLD = 0;
+
 /** Where each tab of a place's own bar goes. */
 const TAB_HREF = {
 	feed: "/(tabs)/feed",
@@ -347,6 +359,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const sessionN = useFeedSession((s) => s.sessionN);
 	const sessionHydrated = useFeedSession((s) => s.hydrated);
 	const recordSwipe = useFeedSession((s) => s.recordSwipe);
+	const recordOption = useFeedSession((s) => s.recordOption);
 	const recordView = useFeedSession((s) => s.recordView);
 	const hideForGood = useFeedSession((s) => s.hide);
 	const recordInterest = useFeedSession((s) => s.recordInterest);
@@ -686,6 +699,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			rotate: 0,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
+			homes: testHomesRef.current,
 		});
 		rotate.current = result.nextRotate;
 		setDeck(result.cards);
@@ -749,6 +763,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			rotate: rotate.current,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
+			homes: testHomesRef.current,
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
@@ -843,11 +858,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * page away.
 	 */
 	const redealTail = useCallback(
-		(fresh: SignalState) => {
+		(fresh: SignalState, hold = RERANK_HOLD) => {
 			// Not on a place's own page: its order is the place's. Nor the dev
 			// sampler's deck, which the composer did not deal.
 			if (inPlace || samplerEnabled()) return;
-			const from = activeIndexRef.current + 1 + RERANK_HOLD;
+			const from = activeIndexRef.current + 1 + hold;
 			setDeck((d) =>
 				recomposeTail(d, from, {
 					stage,
@@ -856,6 +871,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					seenIds: useFeedSession.getState().seenIds,
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
+					homes: testHomesRef.current,
 					rotateEnd: rotate.current,
 				}),
 			);
@@ -871,8 +887,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const afterSignal = useCallback(
-		(fresh: SignalState) => {
-			redealTail(fresh);
+		(fresh: SignalState, hold?: number) => {
+			redealTail(fresh, hold);
 			if (!RANKED_HOMES || inPlace) return;
 			if (refreshTimer.current) clearTimeout(refreshTimer.current);
 			refreshTimer.current = setTimeout(refreshRanked, RANKED_REFRESH_MS);
@@ -1066,7 +1082,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			);
 			haptics.cardSettle();
 			setTimeout(() => {
-				afterSignal(recordSwipe(card, side, at));
+				// An opening question's answer is a condition on every place: the
+				// very next card follows it (`OPENING_HOLD`).
+				afterSignal(
+					recordSwipe(card, side, at),
+					card.first !== undefined ? OPENING_HOLD : undefined,
+				);
 				// `chosen` holds the door from here; a question asked again after
 				// "Reset preferences" can be answered again.
 				opening.value = null;
@@ -1076,6 +1097,46 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			}, ANSWERED_HOLD_MS);
 		},
 		[enqueue, takeSeq, stage, sessionN, recordSwipe, afterSignal, opening],
+	);
+
+	/**
+	 * A list question answered by a tap on one of its rows (phase759): as a
+	 * door, with the row tapped in place of a side.
+	 */
+	const answerOption = useCallback(
+		(card: TradeoffCardV3, optionIndex: number) => {
+			const option = card.options?.[optionIndex];
+			if (option === undefined) return;
+			const already = (useFeedSession.getState().signals.answers ?? []).some(
+				(a) => a.cardId === card.id,
+			);
+			if (already || opening.value?.cardId === card.id) return;
+			opening.value = { cardId: card.id, side: "left", option: optionIndex };
+			const at = Date.now();
+			const index = activeIndexRef.current;
+			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
+			enqueue(
+				buildSwipeEvent({
+					seq: takeSeq(),
+					at,
+					card,
+					verdict: "left",
+					funnelStage: stage,
+					sessionN,
+					activeIndex: index,
+					...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+				}),
+			);
+			haptics.cardSettle();
+			setTimeout(() => {
+				afterSignal(recordOption(card, option.id, at), OPENING_HOLD);
+				opening.value = null;
+			}, DOOR_OPEN_MS);
+			setTimeout(() => {
+				if (activeIndexRef.current === index) pager.current?.page(1);
+			}, ANSWERED_HOLD_MS);
+		},
+		[enqueue, takeSeq, stage, sessionN, recordOption, afterSignal, opening],
 	);
 
 	/**
@@ -1210,7 +1271,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		tutorialHydrated &&
 		!tutorialDone &&
 		stageY !== null &&
-		deck[activeIndex] !== undefined;
+		deck[activeIndex] !== undefined &&
+		// It points at a film's controls: the opening questions come first, and
+		// it waits for the first card that has them (phase759).
+		deck[activeIndex]?.kind !== "tradeoff";
 	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
 	const held = !focused || paused || showTutorial;
 
@@ -1349,6 +1413,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						/>
 					);
 				case "tradeoff":
+					// A list question: rows in place of the two doors (phase759).
+					if (card.options !== undefined) {
+						return (
+							<OptionsFace
+								card={card}
+								tapSlot={args.tapSlot}
+								chosen={answers?.find((a) => a.cardId === card.id)?.option}
+								opening={opening}
+							/>
+						);
+					}
 					return (
 						<TradeoffFace
 							card={card}
@@ -1531,6 +1606,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}
 				return;
 			}
+			const optionIndex = optionTapIndex(target);
+			if (optionIndex !== null) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "tradeoff") answerOption(top, optionIndex);
+				return;
+			}
 			if (target === HIDE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top && top.kind !== "tradeoff") hideCard(top);
@@ -1645,6 +1726,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			noteInterest,
 			shareCard,
 			answerQuestion,
+			answerOption,
 		],
 	);
 

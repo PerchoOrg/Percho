@@ -116,6 +116,16 @@ function sideMatch(
 }
 
 /**
+ * The figure a price band stands for: its middle, as prices go — and for the
+ * open-ended bands, a sixth under the ceiling and a third over the floor.
+ */
+function bandMiddle(from: number, to: number): number {
+	if (from <= 0) return Math.round(to * 0.85);
+	if (!Number.isFinite(to)) return Math.round(from * 1.33);
+	return Math.round(Math.sqrt(from * to));
+}
+
+/**
  * The buyer, as the score reads them — and as the phone sends them to the
  * server. Answers carry the matchers of the sides chosen and not, so the
  * server needs no copy of the question bank.
@@ -141,12 +151,28 @@ export function profileOf(
 	for (const a of signals.answers ?? []) {
 		const q = TRADEOFFS.find((t) => t.id === a.cardId);
 		if (!q) continue;
+		if (q.options !== undefined) {
+			// A list question (phase759). A price band places the price as the
+			// two-figure budget did — at its middle; the rest are conditions,
+			// counted on the phone (`opening.ts`), and say nothing to the score.
+			const where = q.options.find((o) => o.id === a.option)?.where;
+			if (where?.field === "priceBand") {
+				const value = bandMiddle(where.from, where.to);
+				answers.push({
+					chosen: { place: { field: "priceNear", value } },
+					value,
+				});
+			}
+			continue;
+		}
 		const chosen = a.chose === "left" ? q.left : q.right;
 		const other = a.chose === "left" ? q.right : q.left;
+		// A door that narrows nothing counts for no place, and against none.
+		if (chosen.open) continue;
 		answers.push({
 			chosen: sideMatch(chosen, a.value, a.pick),
 			// The budget's other figure argues nothing.
-			...(chosen.place?.field === "priceNear"
+			...(chosen.place?.field === "priceNear" || other.open
 				? {}
 				: { other: sideMatch(other, undefined, a.pass) }),
 			...(a.value !== undefined ? { value: a.value } : {}),

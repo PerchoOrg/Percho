@@ -382,6 +382,8 @@ export type PlaceMatch =
 			value: number;
 	  }
 	| { field: "tag" | "notTag"; tag: string }
+	/** The school grade as an index into `SCHOOL_GRADES` — 0 is the best letter. */
+	| { field: "grade"; op: "lte" | "gte"; value: number }
 	| { field: "homeKind"; kind: HomeKind; only?: true }
 	| { field: "amenity"; amenity: HomeAmenity };
 
@@ -829,6 +831,12 @@ export function placeMatches(
 			return f.kind !== "area" && !f.tags.includes(match.tag);
 		case "corridor":
 			return match.value !== undefined && f.corridor === match.value;
+		case "grade":
+			// A city's grade is its schools at large, not a neighbourhood's zone.
+			if (f.kind === "area" || f.grade === undefined) return false;
+			return match.op === "lte"
+				? f.grade <= match.value
+				: f.grade >= match.value;
 		case "built":
 		case "dues": {
 			// A place whose sales were not counted is on neither side.

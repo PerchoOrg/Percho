@@ -5,8 +5,13 @@
  * phase741, which had neither the home facts nor enough places per highway).
  *
  * Owner, 2026-11-29: 「问题卡要确保两边都有图像 并且答案可以帮助推荐」. So, for
- * every place question: both doors carry pictures whenever it is asked, and
- * either answer moves the next places dealt towards that side.
+ * every place question with two doors: both carry pictures whenever it is
+ * asked, and either answer moves the next places dealt towards that side.
+ *
+ * Since phase759 the deck opens on eight opening questions (`opening.test.ts`
+ * has their order and the list questions among them); the trade-offs follow.
+ * They are tested here from a buyer who has swiped past the opening twice —
+ * `PAST_OPENING` — so the questions dealt are the trade-offs.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +20,7 @@ import { describe, expect, it } from "vitest";
 import type { CommunityCardV3, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import { generateFeed } from "./generate-feed";
+import { OPENERS } from "./opening";
 import { communityFeatures, scoreContext } from "./place-score";
 import { parsePoolResponse } from "./pool-dto";
 import { EMPTY_SIGNALS, type SignalState } from "./signals";
@@ -25,16 +31,25 @@ const pool = parsePoolResponse(
 	),
 ).pool;
 
-const PLACE_QUESTIONS = TRADEOFFS.filter((q) => q.places);
+/** The place questions with two doors that the deck may still ask. */
+const DOOR_QUESTIONS = TRADEOFFS.filter(
+	(q) => q.places && q.options === undefined,
+);
 
-/** The first question in a deck's first four cards. */
+/** A buyer who swiped past every opening question twice: they are not asked again. */
+const PAST_OPENING: SignalState = {
+	...EMPTY_SIGNALS,
+	questionSkips: Object.fromEntries(OPENERS.map((q) => [q.id, 2])),
+};
+
+/** The first question in a deck's first eight cards — its seventh, a trade-off. */
 function firstQuestion(signals: SignalState): TradeoffCardV3 | undefined {
 	return generateFeed({
 		stage: 4,
 		signals,
 		pool,
 		seenIds: [],
-		count: 4,
+		count: 8,
 		listings: false,
 	}).cards.find((c): c is TradeoffCardV3 => c.kind === "tradeoff");
 }
@@ -60,17 +75,30 @@ function answerTo(q: TradeoffCardV3, chose: "left" | "right") {
 }
 
 /**
- * The two questions whose sides are filled in when they are dealt, as the
- * live pool deals them: the budget's two figures, the side of town's two
- * highways.
+ * Every trade-off the live pool deals, answering "left" to each as it comes,
+ * as dealt — the side of town with its two highways.
  */
-const DEALT_BUDGET = firstQuestion(EMPTY_SIGNALS);
-const DEALT_SIDE =
-	DEALT_BUDGET &&
-	firstQuestion({
-		...EMPTY_SIGNALS,
-		answers: [answerTo(DEALT_BUDGET, "left")],
-	});
+const DEALT: TradeoffCardV3[] = [];
+{
+	let signals = PAST_OPENING;
+	for (let round = 0; round < DOOR_QUESTIONS.length; round++) {
+		const q = firstQuestion(signals);
+		if (q === undefined) break;
+		DEALT.push(q);
+		signals = {
+			...signals,
+			answers: [...(signals.answers ?? []), answerTo(q, "left")],
+		};
+	}
+}
+const DEALT_SIDE = DEALT.find((q) => q.id === "to-side");
+/** The two-figure budget is no longer dealt: its figures, as it used to carry them. */
+const BUDGET = TRADEOFFS.find((q) => q.id === "to-budget") as TradeoffCardV3;
+const DEALT_BUDGET: TradeoffCardV3 = {
+	...BUDGET,
+	left: { ...BUDGET.left, place: { field: "priceNear", value: 525_000 } },
+	right: { ...BUDGET.right, place: { field: "priceNear", value: 875_000 } },
+};
 /** A question as dealt — the bank's own entry when its sides are fixed. */
 function asDealt(q: TradeoffCardV3): TradeoffCardV3 {
 	return [DEALT_BUDGET, DEALT_SIDE].find((d) => d?.id === q.id) ?? q;
@@ -88,7 +116,7 @@ function places(signals: SignalState, count = 12): CommunityCardV3[] {
 }
 
 function answered(q: TradeoffCardV3, chose: "left" | "right"): SignalState {
-	return { ...EMPTY_SIGNALS, answers: [answerTo(asDealt(q), chose)] };
+	return { ...PAST_OPENING, answers: [answerTo(asDealt(q), chose)] };
 }
 
 /** How many of the first `n` neighbourhoods dealt fall on the side chosen. */
@@ -108,15 +136,9 @@ function onSide(
 
 describe("every place question, on the live pool", () => {
 	it("is asked with pictures on both doors, the same number each side", () => {
-		let signals = EMPTY_SIGNALS;
-		const asked: string[] = [];
-		// Answer whatever is asked, again and again, until nothing more is.
-		for (let round = 0; round < PLACE_QUESTIONS.length; round++) {
-			const q = firstQuestion(signals);
-			if (q === undefined) break;
-			asked.push(q.id);
+		const ctx = scoreContext(PAST_OPENING, pool);
+		for (const q of DEALT) {
 			// Places stand behind both doors, not only pictures (phase741).
-			const ctx = scoreContext(signals, pool);
 			for (const side of [q.left, q.right]) {
 				const match = side.place;
 				expect(
@@ -133,22 +155,19 @@ describe("every place question, on the live pool", () => {
 			for (const p of [...(q.left.photos ?? []), ...(q.right.photos ?? [])]) {
 				expect(p.url, q.id).toMatch(/^https:\/\//);
 			}
-			signals = {
-				...signals,
-				answers: [...(signals.answers ?? []), answerTo(q, "left")],
-			};
 		}
-		// The three that speak to the heaviest parts of the score come first,
-		// in their order.
-		expect(asked.slice(0, 3)).toEqual(["to-budget", "to-side", "to-home-kind"]);
-		// One thing is asked once: of the three that ask "room or reach", one.
+		const asked = DEALT.map((q) => q.id);
+		// No opening question among them, and none twice.
+		expect(asked.filter((id) => OPENERS.some((q) => q.id === id))).toEqual([]);
+		expect(new Set(asked).size).toBe(asked.length);
+		// One thing is asked once: of the two that ask "room or reach", one.
 		expect(
 			asked.filter(
 				(id) => TRADEOFFS.find((t) => t.id === id)?.asks === "room-or-reach",
 			),
 		).toHaveLength(1);
-		// Most of the bank is askable on today's pool.
-		expect(asked.length).toBeGreaterThanOrEqual(6);
+		// Most of the trade-offs are askable on today's pool.
+		expect(asked.length).toBeGreaterThanOrEqual(4);
 	});
 
 	it("names the two highways with the most places, and the cities along them", () => {
@@ -159,10 +178,12 @@ describe("every place question, on the live pool", () => {
 		expect(DEALT_SIDE?.left.support).toMatch(/ · /);
 	});
 
-	for (const q of PLACE_QUESTIONS) {
+	for (const q of DOOR_QUESTIONS) {
 		for (const chose of ["left", "right"] as const) {
+			// A door that narrows nothing moves nothing.
+			if ((chose === "left" ? q.left : q.right).open) continue;
 			it(`${q.id}: "${chose}" brings that side forward`, () => {
-				const before = onSide(q, chose, places(EMPTY_SIGNALS), 4);
+				const before = onSide(q, chose, places(PAST_OPENING), 4);
 				const after = onSide(q, chose, places(answered(q, chose)), 4);
 				// City films have no side for most questions, so count
 				// neighbourhoods: of the first four dealt, more are on the side

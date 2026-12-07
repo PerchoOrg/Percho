@@ -12,7 +12,12 @@
  * Pure: no store reads, no Date.now(), no Math.random(). `dtMs` and other
  * clock-dependent telemetry are the caller's to supply (see `events.ts`).
  */
-import type { FeedCardV3, FunnelLayer, SwipeVerdict } from "./card-types";
+import type {
+	FeedCardV3,
+	FunnelLayer,
+	SwipeVerdict,
+	TradeoffCardV3,
+} from "./card-types";
 import type { GeoLevel } from "./geo-unit";
 
 /** §1.7 layer fatigue: 15 swipes with zero positive signal stops the layer. */
@@ -64,6 +69,13 @@ export interface TradeoffAnswer {
 	 */
 	pick?: string;
 	pass?: string;
+	/**
+	 * A list question's answer (phase759): the option's id, and its words as
+	 * the card showed them — a city's name is filled in when the card is dealt,
+	 * so the bank cannot say it later. `chose` is then "left" and means nothing.
+	 */
+	option?: string;
+	said?: string;
 	/** When it was answered, epoch ms (phase427). Absent on older answers. */
 	at?: number;
 }
@@ -491,6 +503,36 @@ export function applyQuestionSkip(
 }
 
 /**
+ * A list question answered (phase759): one of its options tapped. Counted as
+ * a question answered, as a door is; it bumps no lifestyle dim.
+ */
+export function applyOption(
+	signals: SignalState,
+	card: TradeoffCardV3,
+	optionId: string,
+	at?: number,
+): SignalState {
+	const option = card.options?.find((o) => o.id === optionId);
+	if (option === undefined) return signals;
+	return {
+		...signals,
+		swipesInStage: signals.swipesInStage + 1,
+		tradeoffCount: (signals.tradeoffCount ?? 0) + 1,
+		answers: [
+			...(signals.answers ?? []).filter((a) => a.cardId !== card.id),
+			{
+				axis: card.axis,
+				cardId: card.id,
+				chose: "left",
+				option: option.id,
+				said: option.label,
+				...(at !== undefined ? { at } : {}),
+			},
+		],
+	};
+}
+
+/**
  * An answer taken back on the You tab (phase741): the question is open again
  * and may be asked. Its skips are forgotten with it — the buyer has just said
  * the question matters to them.
@@ -520,6 +562,8 @@ export function flipAnswer(
 		answers: (signals.answers ?? []).map((a) => {
 			if (a.cardId !== cardId) return a;
 			if (a.value !== undefined && a.otherValue === undefined) return a;
+			// A list question has no other door.
+			if (a.option !== undefined) return a;
 			const { value, otherValue, pick, pass, at: _was, ...rest } = a;
 			return {
 				...rest,

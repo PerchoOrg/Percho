@@ -22,6 +22,36 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 14:04 UTC — phase759: the feed opens on eight questions — the move, then how to live — and the stage sets how hard the answers act
+
+**Objective**: Build `/demos/feed-questions-v2` (phase757) on the owner's 「可以」 — all five of its points as recommended: the three questions about the move before the first film; three purposes; strength by stage; "near" by straight line; schools asked.
+**Actions** (`apps/mobile` unless said):
+- **Bank** (`lib/feed/content.ts`, `card-types.ts`): a question may be a LIST (`options`, three to six rows) in place of two doors. New: `q-why` (moving to Atlanta / moving within it / just looking), `q-stage` (just starting / choosing an area / looking at homes / ready to buy), `q-near` (Midtown-Downtown, Perimeter, Alpharetta, Duluth-Gwinnett, nowhere in particular — each a point and a radius that takes in about a third of the filmed places), `q-area` (a local's version: the five cities with the most filmed places, named when dealt), `q-budget` (Search's five price bands), `q-schools` (doors: "Yes, top-rated schools" = A or better / "Not for us", a door that narrows nothing — `open`). `to-home-kind`, `to-quiet-vs-walkable` ("What’s outside the door?") and `to-trees-vs-new-streets` (2005 and before / 2015 on) join them as opening questions; `first` runs 1–8 with `part` "move" / "live". `to-side` is a trade-off again. The two-figure `to-budget` is `retired`: never asked, its answers still read.
+- **What the answers do** (`lib/feed/opening.ts`, new, pure): `whyOf`, `stageOf`, `strengthOf` (soft / strong / strict), `openingPath` (eight; six for someone only looking), `openingProgress`, and `conditionsOf` — one condition per opening answer that narrows (band, near, city, kind of home, grade, tag, year built), each true / false / unknown for a place. `standingOf` counts misses (unknown = half) and whether a strict one (budget, kind of home) is missed.
+- **Dealing** (`lib/feed/generate-feed.ts`): question positions are 0–2 (the move), 4 6 8 10 12 (how to live), then 14 18 22 … for trade-offs (and 6, 10 once no opening question is open) — never the mix's city slot. `pickOpener` asks the path in order; `pickPlaceQuestion` is trade-offs only. `rankCommunities` takes 10 a miss off the score when soft (and still interleaves), 200 when strong or strict and then reads fit-first with no slot kept for anything else; strict also drops the places that miss the budget or the kind of home, unless fewer than six would be left. City films answer to "near" / the city only. A newcomer's first two films (cards 4 and 6) are cities; a local's mix has none; someone only looking is asked nothing until a like. A buyer looking at homes is dealt a filmed home (`homes`, from `useTestHomes`) one card in six, from a place still in their deck.
+- **The card** (`components/cards/OptionsFace.tsx`, new): QUESTION badge, the serif question, the rows on a deep green field, "tap one"; a row answers through the deck's tap slot (`optionTapTarget`) and fills at once from `opening`. `signals.ts` `applyOption` / `state/feed-session.ts` `recordOption` keep the option's id and its words (`option`, `said`); `taste-merge.ts` carries them.
+- **The feed** (`app/(tabs)/feed.tsx`): `answerOption`; an opening answer re-deals from the very next card (`OPENING_HOLD` 0, where every other signal leaves the mounted three alone) — "just looking" takes the next two questions away, a local gets the city question, and the next film already fits. The first-visit tutorial waits for the first film (it points at a film's controls).
+- **Above the card** (`lib/feed/place-block.ts`): "Question 2 of 8" over a bar as long as the buyer's own path; under it "So we show you the right places." for the move, "Places that fit your answers come first." after — "never hide a place" is no longer true of a strict deck, and the tutorial's line says the same.
+- **Score** (`place-score.ts`): a band answer places the price at the band's middle, as the two-figure budget did; the other list answers and an `open` door say nothing to the shared score — they are conditions. `packages/shared/src/recommend.ts` + `apps/web/lib/zod/feed-ranked.ts`: a `grade` place matcher (the schools door is pictured and split by it).
+- **You tab**: untouched; `lib/you/answered.ts` reads a list answer as the row tapped, with Remove only.
+- RELEASE.md, four bullets under v1.12.
+**Decisions**:
+- Conditions are counted on the phone beside the shared score, not in it: the score's answers part saturates at one answer, and six stated conditions have to add up. Trade-offs stay in the score — tie-breakers among places that stand alike.
+- A list question is `kind: "tradeoff"` with `options` and empty doors rather than a new card kind: a new kind would have gone through every exhaustive switch and the swipe event's kind enum on the server.
+- New ids for the budget rather than a new shape under `to-budget`: an old answer keeps its meaning (around its figure, strict), and the buyer is not asked again — the retired entry answers for it. Everyone else meets the whole opening on their next launch, existing users included.
+- Strict keeps a floor of six places: "Over $1.5M, a townhome" matches nothing here, and an empty deck helps nobody.
+**Known / not done**:
+- Homes: only a home with a film is dealt (six today), and a buyer who says "just starting" or "choosing an area" is dealt none in the feed — as the design has it. The agent demo of homes still works from a place's own page.
+- The swipe event for a list answer says "left"; which option is not in the event (it is in the kept answer).
+- Twice past, an opening question is not asked again (as any question); the bar above then never fills.
+- "Near" is straight-line miles from one point per job centre. Drive times would need a paid source — to be priced first, as agreed.
+- The first thirteen cards of a first visit hold eight questions. It is what was approved; the first look on a phone will say whether it is too many.
+- `docs/design/recommendation.md` and `community-finder.md` §3 still describe three opening questions.
+**Verified**: mobile tsc 0, vitest mobile 118 files / 1305 (25 new in `opening.test.ts`, on the live pool of 2026-12-07; `question-effect`, `place-score`, `place-block`, `answered` moved on purpose — the trade-offs are tested from a buyer past the opening), web tsc 0, web vitest `lib/zod` + `lib/feed` 353, biome clean on the changed files (the one warning, `renderCard`'s deps, is main's). **Not seen on a device.**
+**Next steps**: his look on the phone (Metro); an OTA on his word. The App Review notes should not say the feed has no homes for a reviewer who answers "looking at homes".
+
+---
+
 ## 2026-12-07 13:47 UTC — phase758: the Search tab has its own first-visit walk-through
 
 **Objective**: Owner, after finishing phase756's tutorial on his phone (`tutorial_end`, 7 of 7, 13:40 UTC) and opening Search: 「没有看到 search 的页面的帮助」 — the feed's step pointed at the tab, and the page itself said nothing.

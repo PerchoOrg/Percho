@@ -290,45 +290,64 @@ describe("general trade-off", () => {
 	it("says what an answer does and where the answers are", () => {
 		const q = model({ card: tradeoff() }).question;
 		expect(q?.steps).toBeUndefined();
-		expect(q?.note).toBe("Answers change the order, never hide a place.");
+		expect(q?.note).toBe("Places that fit your answers come first.");
 		expect(q?.toYou).toBe(true);
 	});
 });
 
-describe("opening question (phase753)", () => {
-	const opener = (id: string, first: 1 | 2 | 3): TradeoffCardV3 => ({
+describe("opening question (phase753; eight of them since phase759)", () => {
+	const opener = (id: string, part: "move" | "live"): TradeoffCardV3 => ({
 		...tradeoff(),
 		id,
-		first,
+		first: 1,
+		part,
+	});
+	const answer = (cardId: string, option?: string) => ({
+		axis: "",
+		cardId,
+		chose: "left" as const,
+		...(option ? { option } : {}),
 	});
 	const states = (m: ReturnType<typeof model>) =>
 		m.question?.steps?.map((s) => s.state);
 
-	it("counts from one, with the question in front marked", () => {
-		const m = model({ card: opener("to-budget", 1), answers: [] });
-		expect(m.lead).toBe("Question 1 of 3");
-		expect(states(m)).toEqual(["here", "off", "off"]);
+	it("counts from one of the eight, with the question in front marked", () => {
+		const m = model({ card: opener("q-why", "move"), answers: [] });
+		expect(m.lead).toBe("Question 1 of 8");
+		expect(states(m)).toEqual(["here", ...Array(7).fill("off")]);
 		expect(m.question?.toYou).toBe(false);
+		// About the move: what it is for.
+		expect(m.question?.note).toBe("So we show you the right places.");
 	});
 
-	/** A question the deck skipped leaves no gap: the side of town is "2". */
+	/** A question the deck skipped leaves no gap: the count is by answers. */
 	it("counts what was answered, not the card's own turn", () => {
 		const m = model({
-			card: opener("to-home-kind", 3),
-			answers: [{ cardId: "to-budget" }],
+			card: opener("to-home-kind", "live"),
+			answers: [answer("q-why", "moving")],
 		});
-		expect(m.lead).toBe("Question 2 of 3");
-		expect(states(m)).toEqual(["on", "here", "off"]);
+		expect(m.lead).toBe("Question 2 of 8");
+		expect(states(m)?.slice(0, 3)).toEqual(["on", "here", "off"]);
+		expect(m.question?.note).toBe("Places that fit your answers come first.");
 	});
 
 	/** Answered and still in front: its step fills, the count does not move. */
 	it("fills the step of the question just answered", () => {
 		const m = model({
-			card: opener("to-side", 2),
-			answers: [{ cardId: "to-budget" }, { cardId: "to-side" }],
+			card: opener("q-stage", "move"),
+			answers: [answer("q-why", "local"), answer("q-stage", "choosing")],
 		});
-		expect(m.lead).toBe("Question 2 of 3");
-		expect(states(m)).toEqual(["on", "on", "off"]);
+		expect(m.lead).toBe("Question 2 of 8");
+		expect(states(m)?.slice(0, 3)).toEqual(["on", "on", "off"]);
+	});
+
+	/** Someone only looking is asked six: not how far along, nor where. */
+	it("counts to the length of the buyer's own path", () => {
+		const m = model({
+			card: opener("q-budget", "live"),
+			answers: [answer("q-why", "looking")],
+		});
+		expect(m.lead).toBe("Question 2 of 6");
 	});
 
 	/** Other cards carry no question row. */

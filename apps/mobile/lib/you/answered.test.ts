@@ -38,9 +38,9 @@ describe("answeredRows", () => {
 			},
 			{
 				cardId: "to-quiet-vs-walkable",
-				prompt: "Quiet, or in the middle of it?",
+				prompt: "What’s outside the door?",
 				label: "A quiet street",
-				other: "Walk to everything",
+				other: "Coffee and dinner on foot",
 			},
 		]);
 	});
@@ -55,6 +55,39 @@ describe("answeredRows", () => {
 				cardId: "to-budget",
 				prompt: "Where does your budget sit?",
 				label: "Around $900K",
+			},
+		]);
+	});
+
+	/** A list question (phase759): the row tapped, and no door to turn to. */
+	it("reads a list question as the row tapped, in the card's own words", () => {
+		expect(
+			answeredRows([
+				{ axis: "why", cardId: "q-why", chose: "left", option: "moving" },
+				{
+					axis: "near",
+					cardId: "q-area",
+					chose: "left",
+					option: "city:suwanee-ga",
+					said: "Suwanee",
+				},
+				{ axis: "budget", cardId: "q-budget", chose: "left", option: "to750" },
+			]),
+		).toEqual([
+			{
+				cardId: "q-why",
+				prompt: "What brings you here?",
+				label: "I’m moving to Atlanta",
+			},
+			{
+				cardId: "q-area",
+				prompt: "Which area are you looking at?",
+				label: "Suwanee",
+			},
+			{
+				cardId: "q-budget",
+				prompt: "What’s your budget?",
+				label: "$500K – $750K",
 			},
 		]);
 	});
@@ -84,7 +117,7 @@ describe("changing an answer", () => {
 			[
 				["Around $525K", "Around $900K"],
 				["Up I-85", "Up GA-400"],
-				["A quiet street", "Walk to everything"],
+				["A quiet street", "Coffee and dinner on foot"],
 			],
 		);
 		expect(turned.answers?.[0]).toMatchObject({ chose: "left", at: 5 });

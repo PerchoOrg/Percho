@@ -23,6 +23,7 @@ import type {
 	FeedCardV3,
 	FunnelLayer,
 	SwipeVerdict,
+	TradeoffCardV3,
 } from "../lib/feed/card-types";
 import {
 	type RecentEntry,
@@ -37,6 +38,7 @@ import {
 	type SwipeEngagement,
 	applyDimRemoval,
 	applyInterest,
+	applyOption,
 	applyQuestionSkip,
 	applyRecorded,
 	applyScope,
@@ -96,6 +98,12 @@ interface FeedSessionState {
 		verdict: SwipeVerdict,
 		at: number,
 		engagement?: SwipeEngagement,
+	) => SignalState;
+	/** A list question answered by one of its options. Returns the new signals. */
+	recordOption: (
+		card: TradeoffCardV3,
+		optionId: string,
+		at: number,
 	) => SignalState;
 	/** The buyer turned the page past a card: seen, and nothing said about it. */
 	recordView: (card: FeedCardV3) => void;
@@ -204,6 +212,17 @@ export const useFeedSession = create<FeedSessionState>()(
 					...(card.kind === "listing" && !s.seenListingIds.includes(card.id)
 						? { seenListingIds: [...s.seenListingIds, card.id] }
 						: {}),
+				}));
+				return signals;
+			},
+
+			recordOption: (card, optionId, at) => {
+				const signals = applyOption(get().signals, card, optionId, at);
+				set((s) => ({
+					signals,
+					lastSwipeAt: at,
+					swipedThisRun: [...s.swipedThisRun, card.id],
+					seenIds: seenLast(s.seenIds, card.id),
 				}));
 				return signals;
 			},

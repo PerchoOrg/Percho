@@ -40,6 +40,15 @@ import { TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import {
+	conditionsOf,
+	dealsHomes,
+	missPenalty,
+	openingPath,
+	standingOf,
+	strengthOf,
+	whyOf,
+} from "./opening";
+import {
 	areaFeatures,
 	communityFeatures,
 	communityLookup,
@@ -117,6 +126,12 @@ export interface GenerateFeedInput {
 	 * (`place-score.ts`). Absent → nothing stated.
 	 */
 	priorities?: PriorityWeights;
+	/**
+	 * The filmed homes for sale (`useTestHomes`). The films deck deals one now
+	 * and then to a buyer who said they are looking at homes or ready to buy
+	 * (`opening.ts`), from the places still in their deck. Absent → none.
+	 */
+	homes?: readonly ListingCardV3[];
 }
 
 export interface GenerateFeedResult {
@@ -156,9 +171,19 @@ function firstUnseen<T>(
 function rankGeoUnits(
 	units: readonly GeoUnit[],
 	score: ScoreContext,
+	signals: SignalState,
 ): GeoUnit[] {
+	// A city answers only to where the buyer needs to be (`opening.ts`).
+	const conditions = conditionsOf(signals.answers);
+	const penalty = missPenalty(strengthOf(signals.answers));
 	const total = new Map(
-		units.map((u) => [u.id, scorePlace(areaFeatures(u), score).total]),
+		units.map((u) => {
+			const f = areaFeatures(u);
+			return [
+				u.id,
+				scorePlace(f, score).total - penalty * standingOf(f, conditions).misses,
+			];
+		}),
 	);
 	return [...units].sort((a, b) => {
 		const d = (total.get(b.id) ?? 0) - (total.get(a.id) ?? 0);
@@ -168,6 +193,13 @@ function rankGeoUnits(
 
 /** A thumbs-down outranks everything the score can say for a place. */
 const PLACE_PASSED = -1000;
+/** A `strict` deck keeps at least this many places, or it removes none. */
+const STRICT_FLOOR = 6;
+/** The first two films of a newcomer's deck — the cards after the opening three, a question between. */
+const CITY_FIRST: ReadonlySet<number> = new Set([3, 5]);
+/** A home, for a buyer looking at homes: one card in six, clear of every question position. */
+const HOME_EVERY = 6;
+const HOME_AT = 1;
 
 /**
  * The communities in the order the deck deals them (phase425).
@@ -188,22 +220,44 @@ function rankCommunities(
 	knows: boolean,
 ): CommunityCardV3[] {
 	const passed = new Set(signals.passedCommunityIds);
+	// What the opening questions asked of a place, and how hard (`opening.ts`).
+	const conditions = conditionsOf(signals.answers);
+	const strength = strengthOf(signals.answers);
+	const penalty = missPenalty(strength);
+	const out = new Set<string>();
 	const ranked: Ranked<CommunityCardV3>[] = stableRank(
 		communities.map((item) => {
 			const features = communityFeatures(item);
+			const standing = standingOf(features, conditions);
+			if (standing.out) out.add(item.id);
 			return {
 				item,
 				features,
 				total:
 					(passed.has(item.id) ? PLACE_PASSED : 0) +
 					scorePlace(features, score).total +
-					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE,
+					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE -
+					penalty * standing.misses,
 			};
 		}),
 		(r) => r.total,
 	);
-	const open = ranked.filter((r) => !passed.has(r.item.id));
+	let open = ranked.filter((r) => !passed.has(r.item.id));
 	const down = ranked.filter((r) => passed.has(r.item.id)).map((r) => r.item);
+	if (strength === "strict") {
+		// Over the budget, or the wrong kind of home: not dealt — unless that
+		// would leave a deck of a handful, which is worse than a wide one.
+		const kept = open.filter((r) => !out.has(r.item.id));
+		if (kept.length >= STRICT_FLOOR) open = kept;
+	}
+	if (strength !== "soft" && conditions.length > 0) {
+		// Fit first, all of it: no slot is kept for something else.
+		return [
+			...open.filter((r) => !seen.has(r.item.id)).map((r) => r.item),
+			...open.filter((r) => seen.has(r.item.id)).map((r) => r.item),
+			...down,
+		];
+	}
 	if (knows) return [...interleave(open, score, seen), ...down];
 	return [
 		...spread(open.filter((r) => !seen.has(r.item.id))),
@@ -662,6 +716,8 @@ function axesAsked(seen: ReadonlySet<string>): Set<string> {
  */
 function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 	if (ctx.seen.has(card.id)) return false;
+	// Not a list question, which only the place deck's opening asks.
+	if (card.options !== undefined || card.retired) return false;
 	if (card.left.place?.field === "priceNear") return false;
 	return !(ctx.signals.answers ?? []).some((a) => a.cardId === card.id);
 }
@@ -669,31 +725,35 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 // ─── Place questions (phase427) ──────────────────────────────────────────────
 
 /**
- * Where in a deck the build without homes may ask: the 2nd card (phase741,
- * `OPENING_POSITION` — one of the three opening questions only), the 4th,
- * then every 4th — so after the opening, two questions always have three
- * places between them. Whether it
- * does ask is `pickPlaceQuestion`'s: while a question is open it is asked at
- * the next of these, and once none is, these are ordinary cards (owner,
+ * Where in a deck the build without homes may ask (phase759; owner,
+ * 2026-12-07, on `/demos/feed-questions-v2`: 「可以」):
+ *
+ *     0 1 2            the move — why, how far along, near where — before
+ *                      the first film (`MOVE_POSITIONS`)
+ *     4 6 8 10 12      how to live, a film between each two
+ *     6 10 14 18 …     a trade-off, once no opening question is open there:
+ *                      three places between two of them, and never on the
+ *                      mix's city slot (every fourth from 0)
+ *
+ * Whether it does ask is `questionAt`'s: an open question is asked at the
+ * next of these, and once none is, these are ordinary cards (owner,
  * 2026-11-30: 「不用固定时间 或者卡片数量 如果我们觉得还不够了解用户想要的
  * 我们就可以问」). Positions count from the start of the deck, so a tail dealt
  * again keeps its question where it was.
+ *
+ * Until phase759 it was the 2nd card (one of three opening questions), the
+ * 4th, then every 4th.
  */
 export function isQuestionPosition(position: number): boolean {
-	return (
-		position === OPENING_POSITION || (position >= 3 && (position - 3) % 4 === 0)
-	);
+	if (position < MOVE_POSITIONS) return true;
+	if (position <= LIVE_LAST) return position >= 4 && position % 2 === 0;
+	return position % 4 === 2;
 }
 
-/**
- * The deck's second card (phase741; owner, 2026-12-07, on
- * `/demos/community-filter-v3`: 「可以」). Price and place are over half the
- * score, and until then the first question came fourth and was whichever split
- * the places most evenly — a buyer could leave before being asked what they
- * can spend. Only a question marked `first` is asked here, so a buyer whose
- * budget, side of town and kind of home are known sees a film.
- */
-export const OPENING_POSITION = 1;
+/** The deck's first three cards: the questions about the move. */
+export const MOVE_POSITIONS = 3;
+/** The last position kept for an opening question between films. */
+const LIVE_LAST = 12;
 
 /**
  * A door shows at least this many pictures, and stands for at least this many
@@ -716,36 +776,6 @@ export function priceLabel(value: number): string {
 	return value >= 1_000_000
 		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
 		: `$${Math.round(value / 1000)}K`;
-}
-
-/**
- * The budget question with its two figures: the quarter points of the prices
- * still to be shown, to the nearest $25K. Null when what is left does not
- * spread far enough for two figures to mean two different places.
- */
-function budgetCard(
-	card: TradeoffCardV3,
-	prices: readonly number[],
-): TradeoffCardV3 | null {
-	if (prices.length < SIDE_MIN * 2) return null;
-	const sorted = [...prices].sort((a, b) => a - b);
-	const round = (v: number) => Math.round(v / 25_000) * 25_000;
-	const lo = round(sorted[Math.floor(sorted.length / 4)] as number);
-	const hi = round(sorted[Math.floor((sorted.length * 3) / 4)] as number);
-	if (lo <= 0 || hi / lo < 1.25) return null;
-	return {
-		...card,
-		left: {
-			...card.left,
-			label: `Around ${priceLabel(lo)}`,
-			place: { field: "priceNear", value: lo },
-		},
-		right: {
-			...card.right,
-			label: `Around ${priceLabel(hi)}`,
-			place: { field: "priceNear", value: hi },
-		},
-	};
 }
 
 /**
@@ -868,6 +898,142 @@ function plausible(
 		: left;
 }
 
+// ─── The opening questions (phase759) ────────────────────────────────────────
+
+/** How many cities "Which area are you looking at?" lists. */
+const AREA_OPTIONS = 5;
+
+/**
+ * "Which area are you looking at?" with its cities: the ones with the most
+ * filmed places, most first. Null with fewer than two — there is no choice
+ * to offer.
+ */
+function areaCard(
+	card: TradeoffCardV3,
+	communities: readonly CommunityCardV3[],
+): TradeoffCardV3 | null {
+	const count = new Map<string, { name: string; n: number }>();
+	for (const c of communities) {
+		if (c.geoUnitId === undefined) continue;
+		const at = count.get(c.geoUnitId);
+		if (at) at.n += 1;
+		else count.set(c.geoUnitId, { name: c.city, n: 1 });
+	}
+	const cities = [...count]
+		.sort((a, b) => b[1].n - a[1].n)
+		.slice(0, AREA_OPTIONS);
+	if (cities.length < 2) return null;
+	return {
+		...card,
+		options: [
+			...cities.map(([unit, { name }]) => ({
+				id: unit,
+				label: name,
+				where: { field: "unit" as const, value: unit },
+			})),
+			...(card.options ?? []),
+		],
+	};
+}
+
+/** An opening question as it is dealt, or null when it cannot be asked. */
+function dealOpener(
+	ctx: FillContext,
+	question: TradeoffCardV3,
+): TradeoffCardV3 | null {
+	if (question.options !== undefined) {
+		return question.id === "q-area"
+			? areaCard(question, ctx.communityRanked)
+			: question;
+	}
+	// Two doors: both pictured, each from the places it stands for.
+	const lm = question.left.place;
+	const rm = question.right.place;
+	if (lm === undefined || rm === undefined) return null;
+	const passed = new Set(ctx.signals.passedCommunityIds);
+	const onLeft: ItemFeatures[] = [];
+	const onRight: ItemFeatures[] = [];
+	for (const c of ctx.pool.communities) {
+		if (passed.has(c.id)) continue;
+		const f = communityFeatures(c);
+		if (placeMatches(f, lm, ctx.score)) onLeft.push(f);
+		else if (placeMatches(f, rm, ctx.score)) onRight.push(f);
+	}
+	if (onLeft.length < SIDE_MIN || onRight.length < SIDE_MIN) return null;
+	return withDoors(
+		question,
+		onLeft,
+		onRight,
+		new Map(ctx.pool.communities.map((c) => [c.id, c])),
+	);
+}
+
+/**
+ * The opening question to ask now, or none: the first on the buyer's path
+ * (`openingPath`) not answered, not swiped past twice and not already in this
+ * deck. `part` keeps the deck's first cards for the questions about the move.
+ */
+function pickOpener(ctx: FillContext, part?: "move"): TradeoffCardV3 | null {
+	const answers = ctx.signals.answers ?? [];
+	for (const question of openingPath(answers)) {
+		if (part !== undefined && question.part !== part) continue;
+		if (ctx.seen.has(question.id)) continue;
+		if (answers.some((a) => a.cardId === question.id)) continue;
+		if ((ctx.signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
+		const card = dealOpener(ctx, question);
+		if (card !== null) return card;
+	}
+	return null;
+}
+
+/**
+ * Someone who said they are only looking is asked nothing more until they
+ * like something: a question then has a reason.
+ */
+function asksNow(signals: SignalState): boolean {
+	if (whyOf(signals.answers) !== "looking") return true;
+	return (
+		signals.likedCommunityIds.length > 0 ||
+		signals.likedListingIds.length > 0 ||
+		(signals.likedAreaIds?.length ?? 0) > 0
+	);
+}
+
+/** The question for a question position (`isQuestionPosition`), or none. */
+function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
+	if (!asksNow(ctx.signals)) return null;
+	if (position < MOVE_POSITIONS) return pickOpener(ctx, "move");
+	const opener = position <= LIVE_LAST ? pickOpener(ctx) : null;
+	if (opener !== null) return opener;
+	return position % 4 === 2 ? pickPlaceQuestion(ctx) : null;
+}
+
+/**
+ * A home for a buyer looking at homes (`dealsHomes`): the first not yet shown
+ * whose neighbourhood is still in their deck, in the deck's own order.
+ */
+function pickHome(
+	ctx: FillContext,
+	homes: readonly ListingCardV3[],
+): ListingCardV3 | null {
+	const community = communityLookup(ctx.communityRanked);
+	const rank = new Map(ctx.communityRanked.map((c, i) => [c.id, i]));
+	const passed = new Set(ctx.signals.passedCommunityIds);
+	let best: ListingCardV3 | null = null;
+	let bestRank = Number.POSITIVE_INFINITY;
+	for (const home of homes) {
+		if (ctx.seen.has(home.id)) continue;
+		const place = community(home.communityId);
+		if (place === undefined || passed.has(place.id)) continue;
+		const at = rank.get(place.id) ?? Number.POSITIVE_INFINITY;
+		if (at < bestRank) {
+			bestRank = at;
+			best = home;
+		}
+	}
+	return best;
+}
+
 /**
  * The place question to ask now, or none (`docs/design/recommendation.md` §6).
  *
@@ -875,27 +1041,21 @@ function plausible(
  * 「这个题是general的 帮助我们了解preference就行」), so it is open for as long
  * as we do not know the answer — no clock, no count:
  *
+ *   · never an opening question — those have their own order (`pickOpener`);
  *   · never one answered, one swiped past twice, or one already in this deck;
- *   · never one the likes have already answered — the budget once three likes
- *     have placed the price, a character question once its tag is settled;
+ *   · never one the likes have already answered — a character question once
+ *     its tag is settled;
  *   · never one whose doors cannot both be pictured (「但是要有图」);
  *   · never one that asks what another, already answered, asked (`asks`);
  *   · never one with fewer than two places on a side;
- *   · of the rest, those marked `first` in their order — the budget, the side
- *     of town, the kind of home — then the one whose two sides split the
- *     places the buyer could still land on most evenly (`plausible`), so the
- *     answer moves the most.
- *
- * `opening` is the deck's second card: only a `first` question is asked there.
+ *   · of the rest, the one whose two sides split the places the buyer could
+ *     still land on most evenly (`plausible`), so the answer moves the most.
  *
  * The places it is weighed against, and pictured from, are every place not
  * thumbed down — seen or not. They stand for the kind of place a door means;
  * they need not be the places still to come.
  */
-function pickPlaceQuestion(
-	ctx: FillContext,
-	opening = false,
-): TradeoffCardV3 | null {
+function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 	const { signals, score } = ctx;
 	const answers = signals.answers ?? [];
 
@@ -922,11 +1082,11 @@ function pickPlaceQuestion(
 	);
 
 	let best: TradeoffCardV3 | null = null;
-	let bestTurn = Number.POSITIVE_INFINITY;
 	let bestGain = -1;
 	for (const question of TRADEOFFS) {
 		if (!question.places || ctx.seen.has(question.id)) continue;
-		if (opening && question.first === undefined) continue;
+		// The opening questions are asked in their own order (`pickOpener`).
+		if (question.first !== undefined || question.retired) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
 		if (question.asks !== undefined && asked.has(question.asks)) continue;
@@ -935,16 +1095,6 @@ function pickPlaceQuestion(
 		if (question.left.place?.field === "corridor") {
 			if (sideSettled(ctx)) continue;
 			card = sideCard(question, among, byId);
-			if (card === null) continue;
-		}
-		if (question.left.place?.field === "priceNear") {
-			if ((score.taste.price?.weight ?? 0) >= 3) continue;
-			card = budgetCard(
-				question,
-				left
-					.filter((f) => f.kind === "community" && f.price !== undefined)
-					.map((f) => f.price as number),
-			);
 			if (card === null) continue;
 		}
 		const lm = card.left.place;
@@ -959,9 +1109,8 @@ function pickPlaceQuestion(
 		}
 		const onLeft: ItemFeatures[] = [];
 		const onRight: ItemFeatures[] = [];
-		// The budget's two figures are of the whole catalogue; every other
-		// question is weighed where the buyer could still land.
-		const pool = lm.field === "priceNear" ? left : among;
+		// Weighed where the buyer could still land.
+		const pool = among;
 		for (const f of pool) {
 			if (placeMatches(f, lm, score)) onLeft.push(f);
 			else if (placeMatches(f, rm, score)) onRight.push(f);
@@ -984,9 +1133,7 @@ function pickPlaceQuestion(
 		// pool of thirty moves little.
 		const gain =
 			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / pool.length) * 1.5);
-		const turn = question.first ?? Number.POSITIVE_INFINITY;
-		if (turn < bestTurn || (turn === bestTurn && gain > bestGain)) {
-			bestTurn = turn;
+		if (gain > bestGain) {
 			bestGain = gain;
 			best = lit;
 		}
@@ -1442,9 +1589,17 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 			? pool.geoUnits.filter((u) => !!u.videoUrl)
 			: pool.geoUnits;
 	const level = finestAvailableLevel(geoUnits);
+	// Why the buyer is here (`opening.ts`): someone moving within Atlanta
+	// knows its cities and is dealt none; someone new to it gets them first.
+	const why = whyOf(signals.answers);
+	const cityFirst = why === "moving";
+	const homes =
+		input.homes !== undefined && dealsHomes(signals.answers)
+			? input.homes
+			: undefined;
 	const mix =
 		input.listings === false
-			? geoUnits.length > 0
+			? geoUnits.length > 0 && why !== "local"
 				? [...CITY_FILM_MIX]
 				: [...COMMUNITY_ONLY_MIX]
 			: mixFor(stage, level);
@@ -1457,7 +1612,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		pool,
 		seen,
 		level,
-		geoRanked: rankGeoUnits(geoUnits, score),
+		geoRanked: rankGeoUnits(geoUnits, score, signals),
 		communityRanked: rankCommunities(
 			pool.communities,
 			signals,
@@ -1480,10 +1635,26 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		const wanted = rotate0 + i;
 		// The build without homes asks about places at fixed positions.
 		if (input.listings === false && isQuestionPosition(wanted)) {
-			const question = pickPlaceQuestion(ctx, wanted === OPENING_POSITION);
+			const question = questionAt(ctx, wanted);
 			if (question !== null) {
 				cards.push(question);
 				seen.add(question.id);
+				continue;
+			}
+		}
+		if (input.listings === false) {
+			// Someone new to Atlanta sees cities first: the first two films.
+			const city = CITY_FIRST.has(wanted) && cityFirst ? pickGeo(ctx, 0) : null;
+			// Someone looking at homes sees one now and then.
+			const special =
+				city ??
+				(homes !== undefined && wanted % HOME_EVERY === HOME_AT
+					? pickHome(ctx, homes)
+					: null);
+			if (special !== null && isFresh(ctx, special)) {
+				cards.push(special);
+				seen.add(special.id);
+				ctx.lastDealt.set(special.id, input.seenIds.length + cards.length);
 				continue;
 			}
 		}
@@ -1582,7 +1753,7 @@ export function rerankTail(
 		seen,
 		knowsBuyer(signals, score),
 	).forEach((c, i) => rankOf.set(c.id, i));
-	rankGeoUnits(pool.geoUnits, score).forEach((u, i) =>
+	rankGeoUnits(pool.geoUnits, score, signals).forEach((u, i) =>
 		rankOf.set(`area-${u.id}`, i),
 	);
 

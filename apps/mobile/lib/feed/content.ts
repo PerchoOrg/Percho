@@ -63,8 +63,41 @@
  * 1974 one. That pairing is what lights the era, size and price questions,
  * whose labels name no room of their own.
  */
-import type { TradeoffCardV3 } from "./card-types";
+import { PRICE_BANDS } from "../search/finder";
+import type { QuestionOptionV3, TradeoffCardV3 } from "./card-types";
 import { QUESTION_FRAMES } from "./question-frames";
+
+/** A list question has no doors; nothing draws these. */
+const NO_DOOR = { label: "", support: "" } as const;
+
+/**
+ * Where a newcomer may need to be near (phase759), and how far "near" reaches
+ * by straight line — each radius takes in about a third of the filmed places
+ * (2026-12-07: 20 of 59). Drive times would say it better and are not on file.
+ */
+const NEAR_PLACES: readonly QuestionOptionV3[] = [
+	{
+		id: "midtown",
+		label: "Midtown / Downtown",
+		where: { field: "near", lat: 33.781, lng: -84.386, miles: 25 },
+	},
+	{
+		id: "perimeter",
+		label: "Perimeter / Sandy Springs",
+		where: { field: "near", lat: 33.924, lng: -84.341, miles: 15 },
+	},
+	{
+		id: "alpharetta",
+		label: "Alpharetta",
+		where: { field: "near", lat: 34.07, lng: -84.277, miles: 8 },
+	},
+	{
+		id: "gwinnett",
+		label: "Duluth / Gwinnett",
+		where: { field: "near", lat: 33.975, lng: -84.12, miles: 9 },
+	},
+	{ id: "any", label: "Nowhere in particular" },
+];
 
 /**
  * The bank, grouped by theme. Order inside a theme is the order the engine
@@ -382,7 +415,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "density",
 		places: true,
-		prompt: "Quiet, or in the middle of it?",
+		first: 7,
+		part: "live",
+		prompt: "What’s outside the door?",
 		left: {
 			label: "A quiet street",
 			support: "Nobody drives past",
@@ -392,8 +427,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			frames: QUESTION_FRAMES.quietStreet,
 		},
 		right: {
-			label: "Walk to everything",
-			support: "Coffee without the car",
+			label: "Coffee and dinner on foot",
+			support: "Leave the car at home",
 			icon: "walk",
 			dim: "walkable",
 			place: { field: "tag", tag: "walkable" },
@@ -427,25 +462,26 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "neighborhood-age",
 		places: true,
-		asks: "room-or-reach",
+		first: 8,
+		part: "live",
 		prompt: "Grown in, or brand new?",
 		left: {
-			label: "Mature trees",
-			support: "Forty years of shade",
+			label: "Grown in",
+			support: "Tall trees, built before 2005",
 			icon: "tree",
 			dim: "trails",
 			// By the homes sold there (phase741): until then only a place whose
 			// price line read "new homes from" was new, four of fifty-nine.
-			place: { field: "built", op: "lte", value: 2007 },
+			place: { field: "built", op: "lte", value: 2005 },
 			figure: "lotAcres",
 			frames: QUESTION_FRAMES.matureTrees,
 		},
 		right: {
-			label: "Brand-new streets",
-			support: "Nothing has worn out yet",
+			label: "Brand new",
+			support: "Built in the last ten years",
 			icon: "sparkle",
 			dim: "move_in",
-			place: { field: "built", op: "gte", value: 2018 },
+			place: { field: "built", op: "gte", value: 2015 },
 			figure: "lotAcres",
 			frames: QUESTION_FRAMES.newStreets,
 		},
@@ -706,7 +742,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "budget",
 		places: true,
-		first: 1,
+		// The price bands (`q-budget`) replaced it in phase759; an answer
+		// already given still places the price.
+		retired: true,
 		prompt: "Where does your budget sit?",
 		// The two figures are the quarter points of what is left to show,
 		// filled in when the card is dealt (`generate-feed.ts`).
@@ -802,7 +840,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "side-of-town",
 		places: true,
-		first: 2,
+		// A trade-off since phase759: it names highways, and the opening asks
+		// only what someone new to Atlanta can answer (`q-near`).
 		prompt: "Which side of town?",
 		// The two highways with the most places on them, and the cities along
 		// each, are filled in when the card is dealt (`generate-feed.ts`).
@@ -825,7 +864,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "layout",
 		axis: "home-kind",
 		places: true,
-		first: 3,
+		first: 5,
+		part: "live",
 		prompt: "A house, or a townhome?",
 		left: {
 			label: "A house and a yard",
@@ -860,6 +900,132 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "check",
 			place: { field: "dues", op: "lte", value: 100 },
 			figure: "dues",
+		},
+	},
+	// ── The opening questions (phase759) ────────────────────────────────────
+	//
+	// Owner, 2026-12-07: 「开场的问题要generic一些 tradeoff可以specific」, 「你需要
+	// 问fundamental的问题 我们的app是帮助人们 live before you move」, 「先问下用户的
+	// 目的 和 买房的阶段」; the set below is `/demos/feed-questions-v2` as he
+	// approved it (「可以」). Eight, in two parts (`part`): the move — why, how
+	// far along, near where — then how to live: the budget, the kind of home
+	// (`to-home-kind`), schools, what is outside the door
+	// (`to-quiet-vs-walkable`), new or grown in (`to-trees-vs-new-streets`).
+	// None needs a place name to answer. What each does is `opening.ts`.
+	//
+	// They ask about the move and the place wanted, never about who is moving
+	// (children, age, origin): a feed ordered by that would be steering.
+	{
+		kind: "tradeoff",
+		id: "q-why",
+		theme: "location",
+		axis: "why",
+		places: true,
+		first: 1,
+		part: "move",
+		prompt: "What brings you here?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "moving",
+				label: "I’m moving to Atlanta",
+				support: "New to the area",
+			},
+			{
+				id: "local",
+				label: "I live here and I’m moving",
+				support: "I know the area",
+			},
+			{ id: "looking", label: "Just looking around" },
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-stage",
+		theme: "location",
+		axis: "stage",
+		places: true,
+		first: 2,
+		part: "move",
+		prompt: "How far along are you?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{ id: "starting", label: "Just starting to look" },
+			{ id: "choosing", label: "Choosing an area" },
+			{ id: "homes", label: "Looking at homes" },
+			{ id: "ready", label: "Ready to buy" },
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-near",
+		theme: "location",
+		axis: "near",
+		places: true,
+		first: 3,
+		part: "move",
+		prompt: "Where do you need to be near?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: NEAR_PLACES,
+	},
+	{
+		kind: "tradeoff",
+		id: "q-area",
+		theme: "location",
+		axis: "near",
+		places: true,
+		first: 3,
+		part: "move",
+		prompt: "Which area are you looking at?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		// The cities with the most filmed places are filled in when the card is
+		// dealt (`generate-feed.ts`); this is the row that is always there.
+		options: [{ id: "any", label: "Not sure yet" }],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-budget",
+		theme: "money",
+		axis: "budget",
+		places: true,
+		first: 4,
+		part: "live",
+		prompt: "What’s your budget?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		// Search's own price bands, so the feed and the finder say one thing.
+		options: PRICE_BANDS.map((b) => ({
+			id: b.value,
+			label: b.label,
+			where: { field: "priceBand" as const, from: b.from, to: b.to },
+		})),
+	},
+	{
+		kind: "tradeoff",
+		id: "q-schools",
+		theme: "location",
+		axis: "schools",
+		places: true,
+		first: 6,
+		part: "live",
+		prompt: "Do schools decide it?",
+		left: {
+			label: "Yes, top-rated schools",
+			support: "A or better",
+			icon: "check",
+			// `SCHOOL_GRADES`: A+ is 0, A is 1.
+			place: { field: "grade", op: "lte", value: 1 },
+		},
+		right: {
+			label: "Not for us",
+			support: "Any school is fine",
+			icon: "walk",
+			place: { field: "grade", op: "gte", value: 2 },
+			open: true,
 		},
 	},
 ];

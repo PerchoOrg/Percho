@@ -26,6 +26,7 @@ const placeMatch = z.discriminatedUnion('field', [
     value: z.number().min(0).max(3000),
   }),
   z.object({ field: z.enum(['tag', 'notTag']), tag: z.string().trim().min(1).max(40) }),
+  z.object({ field: z.literal('grade'), op: z.enum(['lte', 'gte']), value: z.number().int().min(0).max(10) }),
   z.object({
     field: z.literal('homeKind'),
     kind: z.enum(HOME_KINDS),
