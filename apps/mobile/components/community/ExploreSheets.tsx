@@ -6,6 +6,7 @@
  * 2026-11-15); the charts that prove each finding live here, on demand.
  */
 import type {
+	CommunityHomeFacts,
 	CommunityProfile,
 	CommunityRank,
 } from "@percho/shared/community-profile";
@@ -28,6 +29,7 @@ import {
 	schoolRanks,
 	usdShort,
 } from "../../lib/community/explore";
+import { homeFactRows, homeFactsBasis } from "../../lib/community/home-facts";
 import { openLink } from "../../lib/open-link";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -39,6 +41,7 @@ export type ExploreSheetKey =
 	| "homeValue"
 	| "cost"
 	| "dues"
+	| "homes"
 	| "nearby"
 	| "events";
 
@@ -444,6 +447,31 @@ function Events({ events }: { events: readonly EventView[] }) {
 }
 
 /** The body of the sheet a tile opens. */
+/**
+ * What the homes sold here are (phase743): kinds, year built, size, lot, the
+ * association's dues and what it shares — each as most homes here are, with
+ * how many sales say so underneath. The figures Search finds the place by.
+ */
+function Homes({ facts }: { facts: CommunityHomeFacts }) {
+	return (
+		<>
+			<Text style={styles.title}>Homes here</Text>
+			<View style={styles.block}>
+				{homeFactRows(facts).map((r) => (
+					<View key={r.label} style={styles.rankRow}>
+						<Text style={styles.rowNote}>{r.label}</Text>
+						<Text style={[styles.rankValue, styles.homesValue]}>{r.value}</Text>
+					</View>
+				))}
+				<Text style={styles.caption}>
+					{homeFactsBasis(facts)} A range is what most of them are — the tenth
+					to the ninetieth — and size counts finished basements. Source: FMLS.
+				</Text>
+			</View>
+		</>
+	);
+}
+
 export function ExploreSheet({
 	which,
 	profile,
@@ -480,6 +508,9 @@ export function ExploreSheet({
 				<HoldingCost holding={profile.homeValue.holding} />
 			)}
 			{which === "dues" && profile.dues && <Dues dues={profile.dues} />}
+			{which === "homes" && profile.homeFacts && (
+				<Homes facts={profile.homeFacts} />
+			)}
 			{which === "nearby" && nearby && (
 				<Nearby view={nearby} highway={profile.highway} />
 			)}
@@ -552,6 +583,8 @@ const styles = StyleSheet.create({
 		color: colors.ink,
 		fontVariant: ["tabular-nums"],
 	},
+	/** A "Homes here" figure: to the right of its label, wrapping under itself. */
+	homesValue: { flex: 1, textAlign: "right" },
 
 	chart: { height: CHART_H, marginTop: 6 },
 	plot: {

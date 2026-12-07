@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 06:45 UTC — phase743: "Homes here" on a community's Explore page
+
+**Objective**: `docs/design/community-finder.md` §5.3's last piece: a buyer who found a place by "built before 2005" can see, on its page, when its homes were built and how many sales say so.
+**Actions**: `lib/community/home-facts.ts` (+ tests) — the block as words: kinds ("Houses and townhomes"), built ("1986 – 2000"), size to the hundred ("2,500 – 7,300 sq ft"), lot, dues to $5 ("about $80 a month"), what is shared, and the basis ("From 129 homes sold here since December 2024."). `ExploreBody.tsx` — a wide tile, "Homes here": the years built as its figure, kinds and size under it; drawn only when the profile has the block. `ExploreSheets.tsx` — its sheet (`homes`): the six rows, the basis, that a range is the tenth to the ninetieth sale and that size counts finished basements, "Source: FMLS."
+**Decisions**: the years built are the tile's figure — of the six, the one that says the most about a place at a glance. A ninth tile on a page the owner wants on one screen: it is the page's only word on the homes themselves, and it is absent for the four filmed communities without the block.
+**Verified**: mobile tsc 0, biome clean on the changed files, vitest mobile 1264. The live detail endpoint returns `profile.homeFacts` for Windward (129 sales). Not seen on a device.
+**Next steps**: an OTA on his word (phase741–743 are JS only). Load `com.percho.community-facts.plist` for the weekly refresh. Open: the pool at a few hundred films needs a lean list for the finder; the map under the list is alive while hidden.
+
+---
+
 ## 2026-12-07 06:37 UTC — phase742: Search opens on the finder — conditions, kinds, a grid; a tile opens the film in a deck of the result
 
 **Objective**: `docs/design/community-finder.md` §2, on the owner's 「用版本四」, 「可以」 (Search opens on the grid, the map behind a switch) and 「片子」 (a tile opens the film).

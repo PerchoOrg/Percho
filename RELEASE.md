@@ -32,6 +32,7 @@ over the last two years.
 - The home feed asks your budget on its second card and which side of town on its fourth
 - New questions between videos: a house or a townhome; behind a gate or lower dues
 - "You said" on the You tab is now a list — tap an answer to switch it or remove it
+- A neighbourhood's page has a new block, "Homes here": the kinds of home, when they were built, how big they and their lots are, the HOA dues and what the HOA shares — with how many sold homes the figures come from
 
 ## v1.11 — Send a neighbourhood to anyone
 
