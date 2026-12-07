@@ -15,7 +15,7 @@
  * deck underneath cannot be swiped and the control in the window cannot be
  * pressed by a finger that was aiming at "Next".
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	type LayoutChangeEvent,
 	Pressable,
@@ -23,8 +23,14 @@ import {
 	Text,
 	View,
 } from "react-native";
-import { type TutorialTarget, tutorialSteps } from "../../lib/feed/tutorial";
+import {
+	TUTORIAL_SCRIM,
+	type TutorialTarget,
+	isTabTarget,
+	tutorialSteps,
+} from "../../lib/feed/tutorial";
 import { trackUsage } from "../../lib/usage/track";
+import { useTutorialStore } from "../../state/tutorial";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { CORNER_DISC, CORNER_GAP, CORNER_INSET } from "../cards/CardCorner";
@@ -59,9 +65,8 @@ interface FeedTutorialProps {
 const WINDOW_PAD = 8;
 /** Caption → window. */
 const CAPTION_GAP = 18;
-const SCRIM = "rgba(14,13,11,0.78)";
 
-/** Where a step's control is on the card. */
+/** Where a step's control is on the card; null for a step that is not about one. */
 function windowFor(
 	target: TutorialTarget,
 	card: TutorialBox,
@@ -95,6 +100,8 @@ function windowFor(
 	});
 	switch (target) {
 		case "none":
+		case "you":
+		case "search":
 			return null;
 		// The row reads mute, thumbs-down, heart, share: the heart is one in
 		// from the corner when the card can be shared.
@@ -124,6 +131,14 @@ export function FeedTutorial({
 	};
 
 	const step = steps[Math.min(index, steps.length - 1)];
+	// The tab bar is not on this page: it dims, and lights a step's tab, from
+	// the store (`TabBar`'s `spot`).
+	const setBarSpot = useTutorialStore((s) => s.setBarSpot);
+	const target = step?.target ?? "none";
+	useEffect(() => {
+		setBarSpot(isTabTarget(target) ? target : "none");
+	}, [target, setBarSpot]);
+	useEffect(() => () => setBarSpot(null), [setBarSpot]);
 	if (!step) return null;
 	const last = index >= steps.length - 1;
 	const end = (skipped: boolean) => {
@@ -136,6 +151,7 @@ export function FeedTutorial({
 		onDone();
 	};
 	const hole = windowFor(step.target, card, shared);
+	const tab = isTabTarget(step.target);
 	// The caption goes on whichever side of the window has the room.
 	const captionBelow =
 		hole !== null && hole.y + hole.height / 2 < page.height / 2;
@@ -218,11 +234,14 @@ export function FeedTutorial({
 			<View
 				style={[
 					styles.caption,
-					hole === null
-						? styles.captionMiddle
-						: captionBelow
-							? { top: hole.y + hole.height + CAPTION_GAP }
-							: { bottom: page.height - hole.y + CAPTION_GAP },
+					tab
+						? // Just over the bar, so it stands over the tab that is lit.
+							{ bottom: CAPTION_GAP }
+						: hole === null
+							? styles.captionMiddle
+							: captionBelow
+								? { top: hole.y + hole.height + CAPTION_GAP }
+								: { bottom: page.height - hole.y + CAPTION_GAP },
 				]}
 			>
 				{step.target === "none" && (
@@ -258,7 +277,7 @@ export function FeedTutorial({
 
 const styles = StyleSheet.create({
 	root: { ...StyleSheet.absoluteFill, zIndex: 200 },
-	scrim: { backgroundColor: SCRIM },
+	scrim: { backgroundColor: TUTORIAL_SCRIM },
 	piece: { position: "absolute" },
 	/** The window's edge: what makes the lit control read as pointed at. */
 	ring: {

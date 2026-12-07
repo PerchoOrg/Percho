@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:30 UTC — phase756: the first-visit tutorial covers the question cards and Search
+
+**Objective**: Owner, before the next build: 「有很多最新功能 第一次下载app的新手教程也要更新 你去做这个 做完我们再打包」.
+**Actions** (`apps/mobile`):
+- `lib/feed/tutorial.ts` — two steps after the card's own: `you` ("A few questions along the way" — some cards ask what you'd pick, the answers order places and never hide one, change them on You) and `search` ("Looking for something?" — Search finds communities by budget, schools, the commute and the kind of home). Explore's line is "schools, the commute and the homes there" (Homes here, phase743). `isTabTarget`, `TUTORIAL_SCRIM`.
+- `state/tutorial.ts` — `barSpot` (not persisted): null when the tutorial is not up, `"none"` to dim the bar, or the tab a step lights. Key `feed-tutorial:v1` → `v2`.
+- `components/feed/FeedTutorial.tsx` — sets `barSpot` per step and clears it on unmount; a tab step has no window on the card and its caption sits just over the bar.
+- `components/TabBar.tsx` — `spot` prop: while the tutorial is up the bar is dimmed with the page and takes no taps (before, it stayed bright and live under the scrim); a step's tab is left lit in the same white ring as the card's window. `app/(tabs)/_layout.tsx` passes it from the store.
+- `lib/feed/tutorial.test.ts` — the order with the tab steps, the deck step's place, one key per dot.
+**Decisions**:
+- The question cards are told about in words, not pointed at: the tutorial sits on the first card and the first question is the second. The copy names only the budget, so it holds through phase754's redesign of the opening questions (a demo, not built).
+- `v2` shows it once more to every phone that finished `v1`, his included — there is no replay anywhere in the app, and the new steps are about features those buyers have not been shown. Back to `v1` if he wants it for new installs only (they would still see all of it; old phones would not).
+**Verified**: mobile tsc 0, vitest mobile 116 files / 1275, biome clean on the changed files. **Not seen on a device** — the bar's dim cells and the ring on a tab are drawn from the bar's own flex, not measured.
+**Next steps**: his look on the phone (Metro); then the build he is preparing.
+
+---
+
 ## 2026-12-07 13:26 UTC — phase754: demo — the feed's opening questions redesigned: six fundamental ones that act like a filter
 
 **Objective**: Owner, after phase753: 「开场的问题要generic一些 tradeoff可以specific」, then 「三个问题可以能不够 你需要问fundamental的问题 我们的app是帮助人们 live before you move 你再设计下问题 很大程度上可以起到filtering相似的作用」. A design, nothing built in the app.

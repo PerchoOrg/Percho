@@ -7,7 +7,9 @@
  * never again — there is nothing to ration.
  *
  * A new key, so a buyer who learned the old like/pass swipe is walked through
- * the new controls too.
+ * the new controls too. `v2` (phase756) for the same reason: the question
+ * cards, the You tab's answers and Search's finder are new to everyone who
+ * went through `v1`.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -19,6 +21,13 @@ interface TutorialState {
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
 	finish: () => void;
+	/**
+	 * What the tab bar shows while the tutorial is up (phase756): `null` when
+	 * it is not up, `"none"` to dim the whole bar, or the key of the one tab a
+	 * step points at. Not kept on the device.
+	 */
+	barSpot: string | null;
+	setBarSpot: (spot: string | null) => void;
 }
 
 export const useTutorialStore = create<TutorialState>()(
@@ -27,9 +36,11 @@ export const useTutorialStore = create<TutorialState>()(
 			done: false,
 			hydrated: false,
 			finish: () => set({ done: true }),
+			barSpot: null,
+			setBarSpot: (spot) => set({ barSpot: spot }),
 		}),
 		{
-			name: "percho-v3:feed-tutorial:v1",
+			name: "percho-v3:feed-tutorial:v2",
 			storage: createJSONStorage(() => AsyncStorage),
 			partialize: (s) => ({ done: s.done }),
 			onRehydrateStorage: () => () => {
