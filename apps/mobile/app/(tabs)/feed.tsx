@@ -46,6 +46,7 @@ import {
 } from "react-native";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
 import {
@@ -66,7 +67,11 @@ import {
 	FMLS_DMCA_TAP_TARGET,
 	SAVE_TAP_TARGET,
 } from "../../components/cards/ListingFace";
-import { TradeoffFace } from "../../components/cards/TradeoffFace";
+import {
+	DOOR_OPEN_MS,
+	type DoorOpening,
+	TradeoffFace,
+} from "../../components/cards/TradeoffFace";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { DislikeStamp } from "../../components/feed/DislikeStamp";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
@@ -1032,12 +1037,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * open a moment so the choice is seen, then the page turns — unless the
 	 * buyer has already turned it.
 	 */
+	const opening = useSharedValue<DoorOpening | null>(null);
 	const answerQuestion = useCallback(
 		(card: TradeoffCardV3, side: "left" | "right") => {
 			const already = (useFeedSession.getState().signals.answers ?? []).some(
 				(a) => a.cardId === card.id,
 			);
-			if (already) return;
+			if (already || opening.value?.cardId === card.id) return;
+			// The door opens now, on the UI thread; the answer is recorded once it
+			// has (phase752). Recording re-deals the tail and re-renders the feed
+			// and every mounted card, and the door used to wait for all of it.
+			opening.value = { cardId: card.id, side };
 			const at = Date.now();
 			const index = activeIndexRef.current;
 			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
@@ -1054,12 +1064,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}),
 			);
 			haptics.cardSettle();
-			afterSignal(recordSwipe(card, side, at));
+			setTimeout(() => {
+				afterSignal(recordSwipe(card, side, at));
+				// `chosen` holds the door from here; a question asked again after
+				// "Reset preferences" can be answered again.
+				opening.value = null;
+			}, DOOR_OPEN_MS);
 			setTimeout(() => {
 				if (activeIndexRef.current === index) pager.current?.page(1);
 			}, ANSWERED_HOLD_MS);
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, afterSignal],
+		[enqueue, takeSeq, stage, sessionN, recordSwipe, afterSignal, opening],
 	);
 
 	/**
@@ -1340,6 +1355,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							cardWidth={args.cardWidth}
 							tapSlot={args.tapSlot}
 							chosen={answers?.find((a) => a.cardId === card.id)?.chose}
+							opening={opening}
 						/>
 					);
 			}
@@ -1358,6 +1374,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			shareCard,
 			answers,
 			titled,
+			opening,
 		],
 	);
 
