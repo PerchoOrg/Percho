@@ -15,20 +15,26 @@
  * them; where, price, grade and minutes still find it.
  *
  * Pure: the caller hands over the places.
+ *
+ * In the shared package since phase780: `/api/mobile/finder` answers a search
+ * with these same rules over what the database holds, and the phone keeps
+ * them for when the server cannot be reached.
  */
 import {
 	HOME_AMENITIES,
 	type HomeAmenity,
 	type HomeKind,
-} from "@percho/shared/community-profile";
-import { SCHOOL_GRADES } from "@percho/shared/glance";
-import type { ItemFeatures } from "@percho/shared/recommend";
+} from "./community-profile";
+import { SCHOOL_GRADES } from "./glance";
+import type { ItemFeatures } from "./recommend";
 
 /** A community as the finder reads it. */
 export interface FinderPlace {
 	id: string;
 	city: string;
 	features: ItemFeatures;
+	/** What homes here cost, 10th to 90th (phase776); else the card's figure. */
+	priceRange?: { lo: number; hi: number };
 }
 
 /** When the homes were built, by the middle sale: the thirds the filmed places fall into. */
@@ -117,11 +123,13 @@ const TESTS: {
 	) => boolean;
 } = {
 	where: (p, v) => v.includes(p.city),
+	// A range is in a band when any of it is (phase776).
 	price: (p, v) => {
-		const price = p.features.price;
-		if (price === undefined) return false;
+		const lo = p.priceRange?.lo ?? p.features.price;
+		const hi = p.priceRange?.hi ?? p.features.price;
+		if (lo === undefined || hi === undefined) return false;
 		return PRICE_BANDS.some(
-			(b) => v.includes(b.value) && price >= b.from && price < b.to,
+			(b) => v.includes(b.value) && lo < b.to && hi >= b.from,
 		);
 	},
 	kinds: (p, v) => v.some((k) => p.features.homeKinds?.includes(k) ?? false),
@@ -292,6 +300,37 @@ export function countOfKind(
 	return findPlaces(places, filters, kind).length;
 }
 
+// ─── Asking the server ───────────────────────────────────────────────────────
+
+const SEVERAL: readonly SeveralGroup[] = [
+	"where",
+	"price",
+	"kinds",
+	"amenities",
+	"built",
+	"size",
+	"dues",
+];
+
+/**
+ * The conditions as a query string — what the phone asks `/api/mobile/finder`
+ * (`apps/web/lib/zod/finder.ts` reads it back). A group with nothing chosen is
+ * left out, and a group's values are sorted, so the same conditions are the
+ * same request whatever order they were tapped in. Empty when nothing is set.
+ */
+export function finderQuery(filters: FinderFilters, kind: FinderKind): string {
+	const parts: string[] = [];
+	const add = (name: string, value: string) =>
+		parts.push(`${name}=${encodeURIComponent(value)}`);
+	for (const g of SEVERAL) {
+		if (filters[g].length > 0) add(g, [...filters[g]].sort().join(","));
+	}
+	if (filters.grade !== null) add("grade", String(filters.grade));
+	if (filters.minutes !== null) add("minutes", String(filters.minutes));
+	if (kind !== "all") add("kind", kind);
+	return parts.join("&");
+}
+
 // ─── Words ───────────────────────────────────────────────────────────────────
 
 /** A group that holds several, as its slot says it: the one, or the first and how many more. */
@@ -310,6 +349,23 @@ export function priceWords(price: readonly PriceBand[]): string {
 		PRICE_BANDS.filter((b) => price.includes(b.value)).map((b) => b.label),
 		"Price",
 	);
+}
+
+/**
+ * "$675K", "$1.2M" — `priceLabel`'s, written again here: the feed's module
+ * reaches this one, and importing it back makes a loop.
+ */
+function money(value: number): string {
+	return value >= 1_000_000
+		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
+		: `$${Math.round(value / 1000)}K`;
+}
+
+/** "$450K – $900K"; one figure when the two ends print alike. */
+export function rangeWords(range: { lo: number; hi: number }): string {
+	const lo = money(range.lo);
+	const hi = money(range.hi);
+	return lo === hi ? lo : `${lo} – ${hi}`;
 }
 
 export function whereWords(where: readonly string[]): string {

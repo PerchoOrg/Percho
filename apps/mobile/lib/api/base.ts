@@ -43,6 +43,14 @@ export function listingDetailUrl(idOrSlug: string): string {
 	return `${apiBase()}/api/mobile/listing/${encodeURIComponent(idOrSlug)}`;
 }
 
+/**
+ * `/api/mobile/finder?<conditions>` — which communities pass the Search
+ * finder's conditions (phase780). `query` is `finderQuery`'s, with the stage.
+ */
+export function finderUrl(query: string): string {
+	return `${apiBase()}/api/mobile/finder?${query}`;
+}
+
 /** `/api/mobile/community/<id-or-slug>` — the community detail endpoint. */
 export function communityDetailUrl(idOrSlug: string): string {
 	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`;

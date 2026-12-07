@@ -10,6 +10,7 @@
     "./compare-table": "./src/compare-table.ts",
     "./compare-take": "./src/compare-take.ts",
     "./dims": "./src/dims.ts",
+    "./finder": "./src/finder.ts",
     "./fmls": "./src/fmls.ts",
     "./glance": "./src/glance.ts",
     "./icons": "./src/icons.ts",

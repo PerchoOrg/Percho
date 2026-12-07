@@ -1,3 +1,4 @@
+import { groupsOn } from "@percho/shared/finder";
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 /**
  * Search tab (spec-v3 `04-search.md`) — the finder's list, with the map
@@ -181,12 +182,14 @@ import {
 } from "../../components/search/ViewSwitch";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { useFinderAnswer } from "../../hooks/use-finder-answer";
 import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
 import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import { savedCitiesByCounty, savedCityNote } from "../../lib/areas/locate";
+import { samplerEnabled } from "../../lib/feed/dev-sampler";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import { primeList } from "../../lib/feed/place-deck";
 import {
@@ -205,7 +208,7 @@ import {
 	visibleSchools,
 } from "../../lib/schools/school-pins";
 import { showRequestActions } from "../../lib/search/empty-actions";
-import { findPlaces, groupsOn } from "../../lib/search/finder";
+import { foundAmong } from "../../lib/search/finder-answer";
 import {
 	clusterAt,
 	clusterPlaces,
@@ -371,6 +374,7 @@ export default function SearchTab() {
 				id: card.id,
 				city: card.city,
 				features,
+				...(card.priceRange ? { priceRange: card.priceRange } : {}),
 				card,
 			};
 			return { entry, score: scorePlace(features, ctx).total };
@@ -387,16 +391,23 @@ export default function SearchTab() {
 		};
 	}, [signals, pool, priorities]);
 	/** The communities the conditions leave — what the map draws too; null when nothing is set. */
+	// Asked of the server at the stage the pool was (`use-feed-pool.ts`), so
+	// both speak of the same communities.
+	const answered = useFinderAnswer(
+		finderFilters,
+		finderKind,
+		samplerEnabled() ? 4 : stage,
+	);
 	const foundIds = useMemo(
 		() =>
 			groupsOn(finderFilters).length > 0 || finderKind !== "all"
 				? new Set(
-						findPlaces(finder.entries, finderFilters, finderKind).map(
+						foundAmong(finder.entries, finderFilters, finderKind, answered).map(
 							(e) => e.id,
 						),
 					)
 				: null,
-		[finder.entries, finderFilters, finderKind],
+		[finder.entries, finderFilters, finderKind, answered],
 	);
 	const openFound = (cards: readonly FinderEntry["card"][], index: number) => {
 		primeList(
@@ -1387,6 +1398,7 @@ export default function SearchTab() {
 				{!showMap && (
 					<Finder
 						entries={finder.entries}
+						answered={answered}
 						ordered={finder.ordered}
 						topInset={insets.top + 62}
 						// The last row clears the Map button floating over it.
