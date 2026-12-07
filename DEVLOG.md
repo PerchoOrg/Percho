@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:40 UTC — phase766: the first eight films trimmed of their surplus shops, ending on their places
+
+**Objective**: Owner on the three batches (phase762's follow-up): films that only need shots removed go without his look, films that need a re-order are shown one by one; then 「先做第一批 完了我审核」 — the eight with 1–3 shop shots over the allowance.
+**Actions**:
+- `scripts/admin/trim-film-shops.ts` (new): the shipped cut minus the plan's own rules — `oneStorePerChain`, then `commercialAllowance` / `capCommercialPois` — nothing else moved. A line over only removed shots is dropped; a line naming a removed place is said again by `lineWithout` (now exported from `film-recut.ts`) or by `--say <line>=<words>`; a failed rewrite queues nothing. `--dry` prints the shots and lines.
+- Dry runs read line by line. Two model rewrites were wrong and were written by hand (only removals): Suwanee Green's "Tequila Mama brings colorful statues…" had become "Local businesses bring colorful statues…" → "Warm Waves Coffee serves from brick storefronts."; Westside Commons' "…or new releases at Regal Avalon." had become "…or new releases." → "Catch live outdoor shows at Ameris Bank Amphitheatre." Every rewritten line was passed with `--say` so the queued words are the ones read.
+- Before queuing: every cut checked against `photo_clips` and Seedance clips. Main Event Alpharetta (`54755b43`, Martin's Landing + Westside: pan_lr, row pan_rl) and Big Creek Greenway (`0340c4de`, Westside: 3.0 s, row 2.0) requeued, then put back after.
+- `around` for the eight (110–201 places found each, 29–30 linked).
+- `AROUND_COMMUNITIES` += the eight slugs.
+**Removed**: Martin's Landing 28→27 (Crunch Fitness); Cardinal Lake 21→19 (Las Costas Nayaritas, 9292 Korean BBQ); Suwanee Green 27→25 (Tequila Mama, H Mart); Towne Village 10→8 (Sugar Hill Golf Club, Mika French Sushi; two lines dropped); Millcroft 26→24 (Mall of Georgia, Publix McGinnis Crossing; one line dropped); Great Sky 29→27 (Publix Riverstone, Home Depot); Westside Commons 22→20 (Regal Avalon, Life Time); Hedgerows 20→18 (Oy! ×2; one line dropped).
+**Live** (assembly / whole / body): Martin's Landing `f86778b0` `5bffc3ec` `3eaeba5d`; Cardinal Lake `0db916b0` `58728a17` `70a70629`; Suwanee Green `5d7d44a0` `6c2815d5` `45a339c4`; Towne Village `66305b4d` `0c367b1f` `6f18df11`; Millcroft `56b5d406` `e5d2ee5c` `79e49884`; Great Sky `9064bd40` `9add2c9d` `fc5d0e94`; Westside Commons `41586ab2` `21d01639` `f8d1bc30`; Hedgerows `f30c4bb4` `002e2439` `871d89f0`. Each cut's downloaded files match its shot list; the last 2 s of each body end on its own last shot.
+**Voice**: changed lines only, one request a film (11 lines in all); stored takes for the rest. Hedgerows (cut 2026-11-21) had no stored takes — all six lines voiced new, line by line after the one-request audio failed to split (one 429 retried), and one line did not fit before the end and was left out (most likely the last, "Publix supplies daily groceries." — not confirmed). Towne Village: 10 → 8 shots, three lines sped up, three shifted.
+**Next steps**: owner reviews the eight. Then batch 2 (17 films, 4–8 shop shots each) starting with Sterling on the Lake as a sample; batch 3 (21 films that need a re-order) one by one; White Columns' A/B.
+
 ## 2026-12-07 22:06 UTC — phase765: someone who lives here is asked a part of Atlanta, not a city
 
 **Objective**: Owner on phase763's "Which area are you looking at?" (four cities): 「哪个城市太具体了。你可以说大的范围 比如north atlanta之类的」.

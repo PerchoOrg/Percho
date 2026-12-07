@@ -156,7 +156,7 @@ export function narrationFor(
 }
 
 /** One line, said again without the places that are no longer shown. Null on any failure. */
-async function lineWithout(text: string, places: string[]): Promise<string | null> {
+export async function lineWithout(text: string, places: string[]): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
   const prompt = `This is one line of narration from a short neighbourhood video:
