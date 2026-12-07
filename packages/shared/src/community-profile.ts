@@ -187,6 +187,13 @@ export interface CommunityProfile {
     where: string;
     url?: string;
   }>;
+  /**
+   * What homes here cost (phase776): the 10th, middle and 90th closed sale
+   * from FMLS where five or more sold (`basis` "sold"), otherwise the same of
+   * today's list prices ("asking"); `count` is how many. The Search and Saved
+   * tiles print `lo`–`hi`. Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」.
+   */
+  priceRange?: HomeSpan & { basis: 'sold' | 'asking'; count: number };
   /** Facts about the place, never about crime (see the header). */
   /**
    * What the homes sold here say about the place (phase740): which kinds it

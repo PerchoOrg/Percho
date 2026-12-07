@@ -1,3 +1,10 @@
+import {
+	FINDER_KINDS,
+	type FinderFilters,
+	type FinderKind,
+	NO_FILTERS,
+	PRICE_BANDS,
+} from "@percho/shared/finder";
 /**
  * What the buyer is looking for in the Search tab's finder (phase742): the
  * conditions and the kind. Kept on the device, so Search reopens on the same
@@ -10,13 +17,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import {
-	FINDER_KINDS,
-	type FinderFilters,
-	type FinderKind,
-	NO_FILTERS,
-	PRICE_BANDS,
-} from "../lib/search/finder";
 
 interface FinderState {
 	filters: FinderFilters;

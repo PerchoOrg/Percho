@@ -1,3 +1,14 @@
+import {
+	FINDER_KINDS,
+	type FinderPlace,
+	groupsOn,
+	kindsWords,
+	moreCount,
+	nearPlaces,
+	priceWords,
+	rangeWords,
+	whereWords,
+} from "@percho/shared/finder";
 /**
  * The Search tab's list (phase742): the conditions in one line, the kinds in
  * another, and the communities that pass, two across — six to a screen
@@ -19,7 +30,6 @@
 import { useMemo, useState } from "react";
 import {
 	FlatList,
-	Image,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -27,20 +37,12 @@ import {
 	View,
 } from "react-native";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
-import {
-	FINDER_KINDS,
-	type FinderPlace,
-	findPlaces,
-	groupsOn,
-	kindsWords,
-	moreCount,
-	nearPlaces,
-	priceWords,
-	whereWords,
-} from "../../lib/search/finder";
+import { foundAmong } from "../../lib/search/finder-answer";
 import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { PlaceTile } from "../PlaceTile";
+import { KindTag } from "../saved/SavedViews";
 import { FinderSheet, type FinderSheetName } from "./FinderSheet";
 
 /** A community with what the finder reads off it. */
@@ -53,6 +55,7 @@ const GAP = 10;
 
 export function Finder({
 	entries,
+	answered,
 	ordered,
 	topInset,
 	bottomInset,
@@ -60,6 +63,11 @@ export function Finder({
 }: {
 	/** Every filmed community, best match first. */
 	entries: readonly FinderEntry[];
+	/**
+	 * Which of them pass the conditions, as the server found (phase780); null
+	 * until it answers or when it cannot be reached — then read here.
+	 */
+	answered: ReadonlySet<string> | null;
 	/** Whether that order is the buyer's own — said under the count. */
 	ordered: boolean;
 	/** Room for the search box that floats over the top. */
@@ -76,8 +84,8 @@ export function Finder({
 	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
 
 	const found = useMemo(
-		() => findPlaces(entries, filters, kind),
-		[entries, filters, kind],
+		() => foundAmong(entries, filters, kind, answered),
+		[entries, filters, kind, answered],
 	);
 	// Nothing passes: what misses one thing, rather than an empty page.
 	const near = useMemo(
@@ -200,28 +208,19 @@ function Tile({
 }) {
 	const { card } = entry;
 	const cells = card.glance?.cells ?? [];
-	const price = cells[0]?.value;
+	// The range where FMLS has one (phase776), else the card's own figure.
+	const price = card.priceRange ? rangeWords(card.priceRange) : cells[0]?.value;
 	return (
-		<Pressable
+		<PlaceTile
 			style={styles.tile}
+			imageUrl={card.heroUrl}
+			title={card.name}
+			line={card.city}
+			{...(price ? { price } : {})}
+			corner={<KindTag kind="community" onPhoto />}
 			onPress={onPress}
-			accessibilityRole="button"
 			accessibilityLabel={`${card.name}, ${card.city}${price ? `, ${price}` : ""}. Watch`}
-		>
-			<Image source={{ uri: card.heroUrl }} style={styles.cover} />
-			<Text style={styles.name} numberOfLines={1}>
-				{card.name}
-			</Text>
-			<Text style={styles.line} numberOfLines={1}>
-				{card.city}
-				{price ? (
-					<>
-						{" · "}
-						<Text style={styles.linePrice}>{price}</Text>
-					</>
-				) : null}
-			</Text>
-		</Pressable>
+		/>
 	);
 }
 
@@ -269,18 +268,4 @@ const styles = StyleSheet.create({
 	grid: { paddingHorizontal: GUTTER, rowGap: 14 },
 	pair: { gap: GAP },
 	tile: { flex: 1, maxWidth: "50%" },
-	cover: {
-		width: "100%",
-		aspectRatio: 4 / 3,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-	},
-	name: {
-		...textStyles.headline,
-		fontSize: 16,
-		color: colors.ink,
-		marginTop: 6,
-	},
-	line: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
-	linePrice: { color: colors.accent, fontWeight: "600" },
 });

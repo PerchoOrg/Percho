@@ -1,3 +1,5 @@
+import type { CommunityProfile } from "@percho/shared/community-profile";
+import { rangeWords } from "@percho/shared/finder";
 import type { PlaceGlance } from "@percho/shared/glance";
 /**
  * What each saved id resolved to — the Saved tab's cards, kept (phase465).
@@ -42,6 +44,8 @@ export type SavedRow =
 			mlsNumber?: string;
 			/** Its card's figures, for the flat views. Communities only. */
 			fact?: string;
+			/** "$450K – $900K" from its page (phase776). Communities only. */
+			priceRange?: string;
 			center?: { lat: number; lng: number };
 	  }
 	| { status: "gone" }
@@ -113,8 +117,10 @@ async function fetchRow(item: SavedItem): Promise<SavedRow> {
 			heroUrl: string;
 			center?: { lat: number; lng: number };
 			glance?: PlaceGlance;
+			profile?: Pick<CommunityProfile, "priceRange">;
 		};
 		const fact = glanceFact(d.glance);
+		const range = d.profile?.priceRange;
 		const place = d.glance?.place;
 		return {
 			status: "ready",
@@ -127,6 +133,7 @@ async function fetchRow(item: SavedItem): Promise<SavedRow> {
 			thumbUrl: d.heroUrl,
 			href: `/community/${d.slug}`,
 			...(fact ? { fact } : {}),
+			...(range ? { priceRange: rangeWords(range) } : {}),
 			...(d.center ? { center: d.center } : {}),
 		};
 	} catch {

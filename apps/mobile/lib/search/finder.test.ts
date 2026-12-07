@@ -1,8 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { communityFeatures } from "../feed/place-score";
-import { parsePoolResponse } from "../feed/pool-dto";
 import {
 	type FinderPlace,
 	NO_FILTERS,
@@ -14,9 +11,13 @@ import {
 	moreCount,
 	nearPlaces,
 	priceWords,
+	rangeWords,
 	toggled,
 	whereWords,
-} from "./finder";
+} from "@percho/shared/finder";
+import { describe, expect, it } from "vitest";
+import { communityFeatures } from "../feed/place-score";
+import { parsePoolResponse } from "../feed/pool-dto";
 
 /** The live pool of 2026-12-07: 59 filmed communities, 55 with home facts. */
 const pool = parsePoolResponse(
@@ -177,5 +178,44 @@ describe("words", () => {
 		expect(moreCount({ ...NO_FILTERS, grade: 2, dues: ["low"] })).toBe(2);
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);
 		expect(toggled(["a"], "b")).toEqual(["a", "b"]);
+	});
+});
+
+describe("price ranges (phase776)", () => {
+	const place = (
+		lo: number,
+		hi: number,
+		price = (lo + hi) / 2,
+	): FinderPlace => ({
+		id: `p${lo}`,
+		city: "Suwanee",
+		features: { id: `p${lo}`, kind: "community", price, tags: [] },
+		priceRange: { lo, hi },
+	});
+
+	it("finds a place under a band when any of its range is in it", () => {
+		const wide = place(450_000, 900_000, 620_000);
+		const under = { ...NO_FILTERS, price: ["under500" as const] };
+		expect(findPlaces([wide], under)).toHaveLength(1);
+		expect(findPlaces([wide], { ...NO_FILTERS, price: ["to1m"] })).toHaveLength(
+			1,
+		);
+		expect(
+			findPlaces([wide], { ...NO_FILTERS, price: ["over1500"] }),
+		).toHaveLength(0);
+		// A range ending where a band starts is not in it; one starting there is.
+		expect(
+			findPlaces([place(300_000, 500_000)], {
+				...NO_FILTERS,
+				price: ["to750"],
+			}),
+		).toHaveLength(1);
+		expect(findPlaces([place(500_000, 600_000)], under)).toHaveLength(0);
+	});
+
+	it("says a range in the cards' figures", () => {
+		expect(rangeWords({ lo: 452_000, hi: 898_000 })).toBe("$452K – $898K");
+		expect(rangeWords({ lo: 950_000, hi: 1_240_000 })).toBe("$950K – $1.24M");
+		expect(rangeWords({ lo: 600_000, hi: 600_400 })).toBe("$600K");
 	});
 });
