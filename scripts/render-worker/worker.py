@@ -3083,7 +3083,9 @@ def process_assembly(row: dict[str, Any]) -> None:
         # a shared file's) — the same file when there is no card.
         if kept:
             whole_path = kept
-            body_path = trim_with_fade(kept, body_s, workdir / "body.mp4") if card_made else kept
+            body_path = (
+                trim_with_fade(out_path, kept, body_s, workdir / "body.mp4") if card_made else kept
+            )
         else:
             body_path = out_path
             whole_path = (
@@ -3193,16 +3195,22 @@ def append_end_card(body: Path, card_png: Path, body_s: float, dest: Path) -> Pa
     return dest
 
 
-def trim_with_fade(whole: Path, body_s: float, dest: Path) -> Path:
-    """The first `body_s` seconds of `whole`, its sound faded out at the end.
+def trim_with_fade(picture: Path, sound: Path, body_s: float, dest: Path) -> Path:
+    """The body's `picture` with the first `body_s` seconds of `sound`, faded out.
 
     For a picture-only re-cut that kept the previous whole film's sound
     (phase613): that sound was mixed to run under the card, so the body's copy
     is faded over its last half second rather than cut mid-note.
+
+    The picture is the body's own, never the whole film's: the card fades in
+    over the whole film's last `END_CARD_FADE` seconds of the body, so a copy
+    cut from the whole film ends on the name half drawn (phase762 — five films
+    of phase755 did).
     """
     fade_st = max(0.0, body_s - 0.5)
     subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", "-i", str(whole), "-t", f"{body_s:.3f}",
+        ["ffmpeg", "-y", "-v", "error", "-i", str(picture), "-i", str(sound),
+         "-map", "0:v:0", "-map", "1:a:0", "-t", f"{body_s:.3f}",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20",
          "-af", f"afade=t=out:st={fade_st:.3f}:d=0.5", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", str(dest)],
