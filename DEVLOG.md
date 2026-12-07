@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 12:58 UTC — phase751: demo — what sits above a question or trade-off card in the feed
+
+**Objective**: Owner: 「feed里preference卡片上方 设计」. Above a place card the block says where it is, Map, and three figures; above a question / trade-off card it says only "Your preferences" (`TRADEOFF_LEAD`, `place-block.ts`) over an empty 54pt figures row. The block cannot go — the card's position is fixed by `page.rows` and would jump between cards — so the question is what fills it.
+**Actions**: `apps/web/public/demos/feed-question-header-v1/index.html` (Chinese, noindex) — three working phones on one run of cards (budget → side of town → house or townhome → gate or dues → quiet or walkable), each answered by a tap: today's; **A** — what the buyer has said as the figures row (the newest three, the place card's own figure style), each figure opening the answer to change or remove it, "Edit" for the You tab's "You said", a grey line before the first answer; **B** — "Question 2 of 4" over a four-step bar and "Answers change the order, never hide a place.", falling back to "Trade-off" and the line after the opening four.
+**Decisions**: recommended A — it turns the gap into the feedback the card lacks (the answer was kept, and can be turned from where it was given — today only the You tab can) with no new control, so it can go by OTA. B runs out after the opening questions: the trade-offs have no total. Nothing in the app is changed until he picks.
+**Verified**: driven in headless Chrome — every phone answered through the run, a figure's sheet changed an answer, reset; no script errors.
+**Next steps**: his pick (A / B / keep); then build it in `PlaceBlock` / `place-block.ts` and an OTA on his word.
+
+---
+
 ## 2026-12-07 13:05 UTC — phase750: the city summary refreshes at midnight in Atlanta
 
 **Objective**: Owner, on phase749's 3:17 am Pacific: 「用亚特兰大凌晨0点」.
