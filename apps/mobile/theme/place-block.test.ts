@@ -120,7 +120,8 @@ describe("the block's rows", () => {
 	it("never wraps; only the figures shrink to fit", () => {
 		const texts = CODE.match(/<Text\b[\s\S]*?>/g) ?? [];
 		const lines = CODE.match(/numberOfLines=\{1\}/g) ?? [];
-		expect(lines).toHaveLength(texts.length);
+		// Less one: a trade-off's "You tab", nested in the line it is part of.
+		expect(lines).toHaveLength(texts.length - 1);
 		// The figure and its label — each alone in its column — and a place
 		// page's title, alone on its line.
 		expect(CODE.match(/adjustsFontSizeToFit/g) ?? []).toHaveLength(3);
@@ -275,8 +276,10 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
+		// The page's white, and a question's bar's empty step (phase753).
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
 			"backgroundColor: colors.bg",
+			"backgroundColor: colors.border",
 		]);
 	});
 

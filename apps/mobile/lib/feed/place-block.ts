@@ -47,6 +47,7 @@
  */
 import type { GlanceCell } from "@percho/shared/glance";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
+import { TRADEOFFS } from "./content";
 import type { GeoUnit } from "./geo-unit";
 
 /**
@@ -65,8 +66,23 @@ export type PlaceBlockKind =
 	| "trade-off"
 	| "empty";
 
-/** A trade-off has no place and must not borrow one. */
-const TRADEOFF_LEAD = "Your preferences";
+/**
+ * A question card has no place and must not borrow one. In its place, how far
+ * through the opening questions the buyer is (phase753; owner, on
+ * `/demos/feed-question-header-v2`: 「feed页改 you页不用动」):
+ *
+ *     Question 2 of 3
+ *     ▬▬▬▬▬  ▬▬▬▬▬  ▭▭▭▭▭
+ *     Answers change the order, never hide a place.
+ *
+ * and, on the trade-offs after them, "Trade-off" over that line and the way to
+ * the You tab, where the answers are kept and changed. It replaced "Your
+ * preferences" over an empty figures row.
+ */
+const TRADEOFF_LEAD = "Trade-off";
+const QUESTION_NOTE = "Answers change the order, never hide a place.";
+/** The opening questions (`first` 1–3), in the bank's order. */
+const OPENERS = TRADEOFFS.filter((q) => q.first !== undefined).map((q) => q.id);
 
 export interface PlaceBlockModel {
 	/** The card this block is a read of. `null` in the `empty` state. */
@@ -91,6 +107,17 @@ export interface PlaceBlockModel {
 	 * the street, a community is a dot with a neighbourhood around it.
 	 */
 	mapPoint: { lat: number; lng: number; kind: "community" | "home" } | null;
+	/**
+	 * A question card's row under the line, in place of the figures; null on
+	 * every other card. `steps` is the opening questions' bar — one per
+	 * question, `on` once answered, `here` the one in front — and absent on a
+	 * trade-off; `toYou` is the link to the You tab's answers.
+	 */
+	question: {
+		steps?: readonly { id: string; state: "on" | "here" | "off" }[];
+		note: string;
+		toYou: boolean;
+	} | null;
 }
 
 export interface PlaceBlockInput {
@@ -98,6 +125,8 @@ export interface PlaceBlockInput {
 	card: FeedCardV3 | undefined;
 	geoUnits: readonly GeoUnit[];
 	communities: readonly CommunityCardV3[];
+	/** The questions answered, by card id — a question card's progress. */
+	answers?: readonly { cardId: string }[] | undefined;
 }
 
 /**
@@ -161,6 +190,7 @@ const EMPTY: PlaceBlockModel = {
 	mapName: "",
 	mapUnitId: null,
 	mapPoint: null,
+	question: null,
 };
 
 /**
@@ -215,6 +245,7 @@ export function placeBlockModel({
 	card,
 	geoUnits,
 	communities,
+	answers,
 }: PlaceBlockInput): PlaceBlockModel {
 	// No card, no claim.
 	if (card === undefined) return EMPTY;
@@ -301,15 +332,40 @@ export function placeBlockModel({
 			};
 		}
 
-		case "tradeoff":
+		case "tradeoff": {
 			// No place, no Map, no fabricated location. Its question and its
 			// doors stay on the card.
+			if (card.first === undefined) {
+				return {
+					...EMPTY,
+					activeCardId: card.id,
+					kind: "trade-off",
+					lead: TRADEOFF_LEAD,
+					question: { note: QUESTION_NOTE, toYou: true },
+				};
+			}
+			// Counted by what the buyer has answered, not by the card's own
+			// turn: a question the deck skips (a budget already known, a side
+			// already settled) leaves no gap in the count.
+			const done = (id: string) =>
+				answers?.some((a) => a.cardId === id) ?? false;
+			const before = OPENERS.filter((id) => id !== card.id && done(id)).length;
+			const filled = before + (done(card.id) ? 1 : 0);
 			return {
 				...EMPTY,
 				activeCardId: card.id,
 				kind: "trade-off",
-				lead: TRADEOFF_LEAD,
+				lead: `Question ${Math.min(before + 1, OPENERS.length)} of ${OPENERS.length}`,
+				question: {
+					steps: OPENERS.map((id, i) => ({
+						id,
+						state: i < filled ? "on" : i === before ? "here" : "off",
+					})),
+					note: QUESTION_NOTE,
+					toYou: false,
+				},
 			};
+		}
 	}
 }
 
