@@ -173,6 +173,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useCommunityAround } from "../../hooks/use-community-around";
 import { contactAgent } from "../../lib/agent/contact";
+import { aroundStopAt } from "../../lib/community/around";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
 	AGENT_TAP_TARGET,
@@ -761,10 +762,7 @@ export function CommunityFace({
 	);
 	// Where the end card begins, from the server (phase668): the last place's
 	// segment runs to 1, so the segments cannot say.
-	const stopAt =
-		around && around.kinds.length > 0 && around.endCardAt !== undefined
-			? around.endCardAt
-			: undefined;
+	const stopAt = aroundStopAt(around, card.videoUrl);
 	const [ended, setEnded] = useState(false);
 	const aroundMode = useAroundStore((s) => s.mode[card.id] ?? "photos");
 	const aroundLevel = useAroundStore((s) => s.level[card.id] ?? "city");

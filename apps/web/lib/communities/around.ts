@@ -324,6 +324,12 @@ export interface AroundDTO {
    */
   wholeEndCardAt?: number;
   /**
+   * The Stream uid `endCardAt` is measured on (phase770). A card loaded before
+   * its community's film gained this page still plays the whole film; the
+   * phone compares and stops that one at `wholeEndCardAt`, before the name.
+   */
+  bodyUid?: string;
+  /**
    * The community's Resources links — its Explore page's — for the page's
    * third tab (phase686). Absent when its profile has none.
    */
@@ -554,6 +560,8 @@ interface AroundSource {
   /** The live film's clip list, and whether the phone plays its cut without the end card. */
   clips: unknown;
   hasBody: boolean;
+  /** That cut's Stream uid, when there is one. */
+  bodyUid: string | null;
   /** The places that may be listed: the ones linked to this community or city. */
   links: ReadonlyArray<{ poi_id: string; intent_bucket: string | null; distance_m: number | null }>;
   /** A run's own notes by place id (a community's `around` step); a place's stored note is read besides. */
@@ -767,6 +775,7 @@ async function readAround(
     kinds,
     ...(endCardAt !== null ? { endCardAt } : {}),
     ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
+    ...(src.bodyUid ? { bodyUid: src.bodyUid } : {}),
     ...(src.pageLinks && src.pageLinks.length > 0 ? { links: src.pageLinks } : {}),
     ...(filmPlaces.length > 0 ? { filmPlaces } : {}),
   };
@@ -828,6 +837,10 @@ export async function fetchCommunityAround(
         : null,
     clips: film.data?.ordered_clips,
     hasBody: !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid,
+    bodyUid:
+      film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid
+        ? film.data.body_stream_uid
+        : null,
     links: links.data ?? [],
     highlights: ((notes.data?.[0] as { highlights?: unknown } | undefined)?.highlights ??
       {}) as Record<string, unknown>,
@@ -878,6 +891,10 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     home,
     clips: film.data?.ordered_clips,
     hasBody: !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid,
+    bodyUid:
+      film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid
+        ? film.data.body_stream_uid
+        : null,
     links: links.data ?? [],
     highlights: {},
     pageLinks: cityLinks({
