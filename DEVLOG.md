@@ -67,6 +67,8 @@ rotation, not on the way in.
 
 **Next steps**: OTA to runtimes 25 and 27 on his word; then tell FMLS the IDX logo is live on both (draft on request).
 
+**Update 22:40 UTC (owner: 「ota and reply」)**: NARROW production OTA — the last tagged trees plus only `apps/mobile/assets/fmls-logo.png` and `apps/mobile/components/FmlsListingTag.tsx` from main. Main's other unreleased app work (phase749–765: question cards, tutorials, Search walk-through, regions) is held back. 1.1.3 (27) `d4a72525…` group `7111bc47…` (base `ota/203139b5`), 1.1.2 (25) `e762540b…` group `79673b3f…` (base `ota/f6977363`); both tagged with `tag-ota.sh`. Replied to FMLS on the thread that the IDX logo is live on the website and in the app.
+
 ---
 
 ## 2026-12-07 21:50 UTC — phase762: the phone's cut no longer ends on the name half drawn; one store of a chain in a community film; Grand Cascades without its second Publix
