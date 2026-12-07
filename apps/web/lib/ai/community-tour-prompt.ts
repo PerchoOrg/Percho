@@ -185,10 +185,26 @@ not repeat the place's name. Spell each name exactly as Google Maps does.`;
  * The same ask on its own, for a city researched before the ask existed.
  * Answered from the model's memory (`askFromMemory`).
  */
-export function buildCityKnownPrompt(ctx: { name: string; state: string | null }): string {
+export function buildCityKnownPrompt(ctx: {
+  name: string;
+  state: string | null;
+  /**
+   * A second pass for a page that came out thin (phase735): only these kinds,
+   * eight of each, and none of the places already on the page.
+   */
+  fill?: { kinds: readonly string[]; have: readonly string[] };
+}): string {
+  const fill = ctx.fill
+    ? `
+
+THIS TIME — only these kinds: ${ctx.fill.kinds.join(', ')}. Eight of each, not
+four or five. Every place must be INSIDE the city limits of ${ctx.name} itself,
+not in a neighbouring city or the unincorporated county around it. Leave out
+the ones already listed: ${ctx.fill.have.join('; ')}.`
+    : '';
   return `You know ${ctx.name}, ${ctx.state ?? 'GA'} well.
 
-${KNOWN_PLACES_ASK}
+${KNOWN_PLACES_ASK}${fill}
 
 OUTPUT — JSON only, no fences, no preamble
 {"known": [{"name": "exact Google Maps name", "kind": "outdoors|do|eat|shop|errands", "highlight": "one sentence, 18 words at most"}]}`;

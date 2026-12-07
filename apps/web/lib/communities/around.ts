@@ -148,6 +148,7 @@ const NOT_A_DRAW = new Set([
   'storage',
   'car_repair',
   'car_wash',
+  'auto_parts_store',
 ]);
 const EAT =
   /(restaurant|^cafe$|coffee_shop|bakery|ice_cream_shop|^bar$|brewery|pub|winery|food_court|deli|sandwich_shop|dessert_shop|tea_house|juice_shop)/;

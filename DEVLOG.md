@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 00:16 UTC — phase735: a second ask for the kinds a city's page shows few of
+
+**Objective**: owner on the batch cities' pages: 「修薄的问题 其他不用重做」. Buford and Sugar Hill showed 20 places, Duluth 22; Buford had 2 Outdoors and 1 Shopping, Sugar Hill and Duluth no Shopping row.
+**Actions**: `pnpm city:around <slug> --fill` (`scripts/admin/city-around.ts`): reads the city's page as the phone gets it, takes the kinds among outdoors / do / eat / shop / errands that show fewer than four, and asks the model again with `buildCityKnownPrompt({ fill })` — only those kinds, eight of each, inside the city limits, none of the names already shown. The answer goes through the same lookup as the first list (library first, one text search for a name that is not there, two photos, tag, note). `auto_parts_store` joined `NOT_A_DRAW` in `lib/communities/around.ts`, with a test. Ran it for `buford-ga`, `sugar-hill-ga`, `duluth-ga`.
+**Decisions**: a second model call per thin city, not a Google search per kind — the owner's rule is to get the names out of the model. Not a default step: a city whose first list fills the page pays nothing.
+**Issues**: the gain is small. Buford 20 → 22 (Shopping 1 → 2, Eat 4 → 5, Outdoors still 2), Sugar Hill 20 → 21 (a Shopping row of one, a community centre), Duluth 22 → 26 (a Shopping row of two, CVS and Walgreens under errands). Of 16 names per city, 2 / 8 / 6 were new to the library and most of the rest were already there and already on the page or outside the limits. Sugar Hill's answer for errands was three auto parts stores, which Google files as stores, so they landed in Shopping; they are now left off every page.
+**Resolution**: the three pages are as full as the cities' own limits and our photos allow by this route. Buford's Outdoors stays at two: its better-known parks (Buford Dam, Bogan) are outside the city limits, and the page lists only what is inside.
+**Learnings**: a thin row is mostly the city, not the list. The limits of a small city leave out what residents think of as theirs.
+**Next steps**: if the owner wants fuller rows for small cities, the rule to change is "inside the limits" (e.g. allow a mile outside), not the list.
 ## 2026-12-07 00:16 UTC — phase734: demo — a community filter for the feed, with question and trade-off cards
 
 **Objective**: Owner: 「主feed现在需要一个一个滑动看community 太多了用户滑几个不感兴趣就走了 我们需要加一些filtering」, with the idea of turning FMLS sold and active homes into community-level figures (year built, size, HOA) to filter on. I said the direction was right and offered a drawing; he replied 「画 加filtering并且要加入tradeoff和问题卡」. A design page only — the app is untouched.
