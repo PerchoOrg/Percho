@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:34 UTC — phase757: demo — the opening questions, second version: the move first (why, how far along, near where), then how to live
+
+**Objective**: Owner on phase754's six: 「再想想 先问下用户的目的 和 买房的阶段 等等」. A design; nothing built in the app.
+**Actions**: `apps/web/public/demos/feed-questions-v2/index.html` (Chinese, noindex) — the same working phone and the 59 filmed communities, with a "your feed" box that says what each path changes. Two parts:
+- **About the move** (three list cards, before the first film). "What brings you here?" — moving to Atlanta / moving within it / just looking: a newcomer gets city films first and no question that needs a place name; a local skips city films and is asked the city; someone looking is asked nothing more until a like. "How far along are you?" — just starting / choosing an area / looking at homes / ready to buy: sets how hard the later answers act (light, with one card in three kept for something else; fitting first; over-budget and wrong-kind places gone) and whether homes for sale in fitting communities join the feed. "Where do you need to be near?" (newcomer: Midtown / Downtown, Perimeter, Alpharetta, Duluth / Gwinnett, nowhere in particular; local: "Which area are you looking at?") — phase754's drive question and the side-of-town question, asked as a destination instead of a highway.
+- **How to live** (five, between films): budget bands, house or townhome, schools, outside the door, new or grown in — phase754's, less the drive question.
+**Decisions (proposed)**: purpose and stage do not narrow the places — they choose the feed's mix and the answers' strength, which replaces phase754's "order or remove" question with "it follows the stage". Considered and left out, with the reason on the page: buying to rent out (no rent data to answer it with), a move date (the stage says it), "do you have an agent" (belongs on a home's card, not the opening). "Near" is drawn in the demo as the nearest twenty by straight line; real drive times would be a paid source — to be priced before any use.
+**Verified**: driven in headless Chrome — newcomer / choosing, local / ready to buy, just looking, newcomer / just starting; no script errors.
+**Next steps**: his answers to the page's five points (the three before the first film; the three purposes; strength by stage; near by straight line; whether to ask about schools).
+
+---
+
 ## 2026-12-07 13:33 UTC — phase756: the first-visit tutorial covers the question cards and Search
 
 **Objective**: Owner, before the next build: 「有很多最新功能 第一次下载app的新手教程也要更新 你去做这个 做完我们再打包」.

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Feed 开场问题 · 第二版：先问目的和阶段</title><style>:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8A8A8A;--line:#E2E2E2;--green:#0E4534;--bg:#F7F7F7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 60px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:17px;margin:38px 0 8px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:800px}
+p strong{color:var(--ink)}
+.stage{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+.phone{position:relative;width:300px;height:600px;flex:0 0 300px;border-radius:28px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.status{height:40px}
+.blk{padding:0 16px;height:96px}
+.pr{height:34px;display:flex;align-items:center}
+.pl{font-size:13.5px;font-weight:700;white-space:nowrap}
+.pl span{font-weight:400;color:var(--ink2)}
+.bar{display:flex;gap:4px;margin-top:10px}
+.bar i{flex:1;height:4px;border-radius:2px;background:#E6E6E6}
+.bar i.on{background:var(--green)}
+.bar i.here{background:#9DB5AA}
+.quiet{font-size:12px;color:var(--ink3);line-height:17px;padding-top:9px}
+.card{position:absolute;left:12px;right:12px;top:146px;bottom:62px;border-radius:20px;overflow:hidden;display:flex;background:#222}
+.door{flex:1;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:0 11px 30px;transition:flex .28s}
+.door.pick{flex:1.9}.door.pick::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(14,69,52,.8),rgba(7,40,30,.9))}
+.door.drop::after{content:"";position:absolute;inset:0;background:rgba(9,8,7,.6)}
+.door .lab{position:relative;z-index:2;font-family:Georgia,serif;font-size:17px;line-height:19px;color:#fff}
+.door .sup{position:relative;z-index:2;font-size:10.5px;line-height:14px;color:rgba(255,255,255,.75);margin-top:5px;min-height:28px}
+.or{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:13px;background:rgba(18,16,14,.8);border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.7);font-size:10px;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+.badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);border-radius:7px;font-size:10px;font-weight:700;padding:5px 8px;z-index:4;letter-spacing:.03em}
+.ask{position:absolute;top:38px;left:17px;right:17px;font-family:Georgia,serif;font-size:21px;line-height:23px;color:#fff;z-index:4;pointer-events:none}
+.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.6);z-index:4;pointer-events:none}
+.bands{position:absolute;left:14px;right:14px;top:88px;bottom:34px;display:flex;flex-direction:column;gap:7px;justify-content:center;z-index:4}
+.band{flex:0 0 46px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;padding:0 14px;cursor:pointer}
+.band.pick{background:var(--green);border-color:var(--green)}
+.film{align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(160deg,#39473f,#161b18);color:rgba(255,255,255,.85);font-size:13px;text-align:center;padding:20px;line-height:1.6}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:52px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:var(--ink3);background:#fff}
+.tabs .on{color:var(--green);font-weight:700}
+.under{display:flex;gap:16px;margin-top:8px;font-size:13px}
+.under span{color:var(--green);cursor:pointer;text-decoration:underline}
+/* the feed that follows */
+.panel{flex:1 1 380px;min-width:320px;max-width:560px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:2px 0 10px}
+.seg b{font-size:13px;font-weight:600;padding:7px 12px;cursor:pointer;color:var(--ink2)}
+.seg b.on{background:var(--green);color:#fff}
+.sum{font-size:15px;font-weight:700;margin:0 0 4px}
+.sum small{font-weight:400;color:var(--ink2);font-size:13px}
+.warn{font-size:13px;color:#B4232A;margin:2px 0 6px}
+.said{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;min-height:26px}
+.said i{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 9px;color:var(--ink2)}
+.said i b{color:var(--ink);font-weight:600}
+.list{border:1px solid var(--line);border-radius:14px;max-height:452px;overflow-y:auto}
+.gh{font-size:12px;font-weight:700;color:var(--ink2);background:var(--bg);padding:7px 12px;position:sticky;top:0;border-bottom:1px solid var(--line)}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #F0F0F0;font-size:14px}
+.rw b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw small{display:block;font-size:12px;color:var(--ink2);font-weight:400}
+.dots{display:flex;gap:4px;flex:0 0 auto}
+.dots i{width:9px;height:9px;border-radius:5px;background:#D9D9D9}
+.dots i.y{background:var(--green)}.dots i.u{background:#fff;border:1.5px solid #C9C9C9}
+table{border-collapse:collapse;font-size:14px;margin:8px 0 4px;max-width:900px}
+th{font-size:12px;color:var(--ink3);text-align:left;font-weight:600;padding:4px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 14px 9px 0;vertical-align:top;color:var(--ink2);border-bottom:1px solid #F0F0F0;line-height:1.5}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+td b{color:var(--ink)}
+.ask2{background:#F3F7F5;border-radius:12px;padding:14px 16px;margin-top:34px;max-width:800px}
+.ask2 p{margin:0 0 6px;color:var(--ink)}
+ol{font-size:14.5px;line-height:1.75;color:var(--ink2);max-width:800px;padding-left:22px;margin:6px 0}
+ol b{color:var(--ink)}
+
+.opts{position:absolute;left:14px;right:14px;top:92px;bottom:30px;display:flex;flex-direction:column;gap:7px;justify-content:center;z-index:4}
+.opt{flex:0 1 50px;min-height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:600;display:flex;flex-direction:column;justify-content:center;padding:0 14px;cursor:pointer}
+.opt small{font-size:10.5px;font-weight:400;color:rgba(255,255,255,.7)}
+.opt.pick{background:var(--green);border-color:var(--green)}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;background:#FAFCFB}
+.box h3{font-size:13px;margin:0 0 6px;color:var(--green)}
+.box .ln{font-size:14px;line-height:1.6;color:var(--ink2);display:flex;gap:8px}
+.box .ln b{flex:0 0 76px;color:var(--ink);font-weight:600}
+.list{max-height:330px}
+</style></head><body>
+
+<h1>Feed 开场问题 · 第二版：先问目的和阶段</h1>
+<p>按你说的重新想了一遍。开场分两段：<strong>先问这次搬家本身</strong>（为什么来、到哪一步了、要靠近哪里），<strong>再问想怎么住</strong>（预算、房子、学校、门外、新旧）。前一段不是用来筛社区的，它决定 <strong>feed 给你看什么、答案起多大作用</strong>；后一段才像筛选。</p>
+<p>左边手机可以点。先试第一题的三个答案，各走一遍，右边「你的 feed」会说明这条路径下 feed 怎么变，下面是 59 个真实社区的顺序。</p>
+
+<div class="stage">
+ <div>
+  <div class="phone" id="phone"></div>
+  <div class="under"><span onclick="skip()">滑过去（不回答）→</span><span onclick="restart()">↺ 重来</span></div>
+ </div>
+ <div class="panel">
+  <div class="box"><h3>你的 feed</h3><div id="mode"></div></div>
+  <div class="sum" id="sum"></div>
+  <div class="warn" id="warn"></div>
+  <div class="said" id="said"></div>
+  <div class="list" id="list"></div>
+ </div>
+</div>
+
+<h2>第一段：关于这次搬家（三题，在第一个片子之前）</h2>
+<table>
+<tr><th>问题</th><th>答案</th><th>它改变什么</th></tr>
+<tr><td>1. What brings you here?</td><td>I’m moving to Atlanta<br>I live here and I’m moving<br>Just looking around</td><td><b>外地来的</b>：先放城市片，再放社区片，后面的问题不用地名。<br><b>本地的</b>：跳过城市片，直接问看哪个城市。<br><b>随便看看</b>：一个问题都不追问，直接看片子；点了 like 以后才开始问。</td></tr>
+<tr><td>2. How far along are you?</td><td>Just starting to look<br>Choosing an area<br>Looking at homes<br>Ready to buy</td><td><b>刚开始</b>：答案只轻轻影响顺序，每三张留一张给别的类型，让人多看看。<br><b>在选区域</b>：符合的排最前面，像筛选。<br><b>在看房 / 准备买</b>：超预算、房型不对的不再出现；符合的社区里有片子的在售房子也进 feed。</td></tr>
+<tr><td>3. Where do you need to be near?</td><td>外地来的：Midtown / Downtown · Perimeter · Alpharetta · Duluth / Gwinnett · Nowhere in particular<br>本地的：Which area are you looking at?（城市列表）</td><td>离那里近的社区排前面。这就是原来的「Which side of town」，换成了外地人也能答的问法：问你要去哪，不问你走哪条高速。</td></tr>
+</table>
+
+<h2>第二段：想怎么住（五题，夹在片子中间）</h2>
+<table id="tbl"></table>
+<p>和上一版一样，只是「How often do you drive in?」并进了上面的第 3 题。问的都是这次搬家和想怎么住，不问「你是谁」（有没有孩子、年龄、从哪个国家来），这是 fair housing 的线。</p>
+
+<h2>我另外想过、建议先不问的</h2>
+<ol>
+<li><b>买来投资 / 出租。</b>可以做成第 1 题的第四个答案，但我们现在没有租金和回报的数据，问了也给不出不一样的 feed。</li>
+<li><b>什么时候搬。</b>和第 2 题「到哪一步了」基本是同一件事，问一个就够。</li>
+<li><b>有没有经纪人。</b>对「准备买」的人有用（可以引到这个社区的经纪人），但放在开场像推销。建议放到在售房子那张卡上再问。</li>
+</ol>
+
+<h2>需要你定的</h2>
+<ol>
+<li><b>开场三题放在第一个片子之前。</b>三下点完，然后才是片子。这样第一个片子就能按目的来选（外地人先看城市片）。另一种是先放一个片子再问。</li>
+<li><b>第 1 题的三个答案</b>够不够，要不要加投资。</li>
+<li><b>第 2 题按阶段决定力度</b>：刚开始轻、选区域强、看房以后把超预算的去掉。上一版让你选的「排前面还是去掉」，这里改成跟着阶段走。</li>
+<li><b>第 3 题「要靠近哪里」</b>先用直线距离排（免费，今天的数据就能做）。要按真实车程排，需要买车程数据，到时候我先报价。</li>
+<li><b>学校这题问不问</b>（上一版的第 2 条，还没定）。</li>
+</ol>
+
+<div class="ask2">
+<p><strong>回复：</strong>「可以」= 五条都按建议做。哪条不同意，说编号和想法就行。定了以后我改 app，你说「ota」再推到手机。</p>
+</div>
+
+<script>
+const POOL=[{"n":"White Columns","c":"Alpharetta","p":1200000.0,"pl":"$1.2M","g":"A+","m":20,"r":"GA-400","t":["family","quiet","outdoors"],"k":["house"],"b":1999,"d":125,"a":["pool","clubhouse","tennis","golf"],"y":34.15,"x":-84.328},{"n":"Rivermoore Park","c":"Suwanee","p":1100000.0,"pl":"$1.1M","g":"A+","m":10,"r":"I-85","t":["family","outdoors","quiet"],"k":["house"],"b":2001,"d":169,"a":["pool","clubhouse","tennis","playground"],"y":34.065,"x":-84.102},{"n":"Hillshire","c":"Cumming","p":694000.0,"pl":"$694K","g":"A−","m":15,"r":"GA-400","t":[],"k":["house"],"b":2024,"d":83,"a":[],"y":34.265,"x":-84.187},{"n":"Reunion","c":"Hoschton","p":650000.0,"pl":"$650K","g":"A−","m":11,"r":"I-985","t":["family","entertaining","walkable"],"k":["house"],"b":2012,"d":100,"a":["pool","clubhouse","tennis","playground","pickleball","golf"],"y":34.122,"x":-83.867},{"n":"Great Sky","c":"Canton","p":579000.0,"pl":"$579K","g":"B","m":12,"r":"I-575","t":["family","quiet","outdoors"],"k":["house"],"b":2022,"d":106,"a":["pool","clubhouse","tennis","playground","pickleball"],"y":34.281,"x":-84.493},{"n":"Waterhaven","c":"Cumming","p":679000.0,"pl":"$679K","g":"A+","m":3,"r":"GA-400","t":[],"k":["townhome"],"b":2026,"d":225,"a":["pool","clubhouse","pickleball","gated"],"y":34.202,"x":-84.12},{"n":"Fripp Island","c":"Fripp Island","p":829000.0,"pl":"$829K","g":null,"m":40,"r":"Beaufort","t":[],"k":null,"b":null,"d":null,"a":null,"y":32.316,"x":-80.484},{"n":"Del Webb at Chateau Elan","c":"Hoschton","p":577000.0,"pl":"$577K","g":"A","m":10,"r":"I-85","t":["quiet","walkable","move_in"],"k":["house"],"b":2024,"d":325,"a":["pool","clubhouse","tennis","pickleball"],"y":34.107,"x":-83.854},{"n":"IveyBrooke","c":"Alpharetta","p":556000.0,"pl":"$556K","g":"A+","m":3,"r":"GA-400","t":[],"k":["townhome"],"b":2025,"d":250,"a":[],"y":34.043,"x":-84.309},{"n":"Millcroft","c":"Buford","p":465000.0,"pl":"$465K","g":"A−","m":6,"r":"I-985","t":[],"k":["townhome"],"b":2025,"d":235,"a":["pool","gated"],"y":34.081,"x":-84.033},{"n":"Water Oak Estates","c":"Lawrenceville","p":503000.0,"pl":"$503K","g":"B+","m":7,"r":"GA-316","t":[],"k":["house"],"b":2024,"d":58,"a":["pool","tennis","playground"],"y":33.951,"x":-83.917},{"n":"Grand Cascades","c":"Suwanee","p":790000.0,"pl":"$790K","g":"A+","m":13,"r":"GA-400","t":["family","outdoors","move_in"],"k":["house"],"b":1998,"d":113,"a":["pool","clubhouse","tennis","playground","lake"],"y":34.108,"x":-84.11},{"n":"Beacon at Old Peachtree","c":"Lawrenceville","p":430000.0,"pl":"$430K","g":"A−","m":5,"r":"I-85","t":[],"k":["house","townhome"],"b":2025,"d":83,"a":[],"y":34.038,"x":-83.981},{"n":"Ward's Crossing","c":"Johns Creek","p":675000.0,"pl":"$675K","g":"A+","m":11,"r":"GA-400","t":[],"k":["townhome"],"b":2024,"d":235,"a":["pool","gated"],"y":34.025,"x":-84.199},{"n":"Woodmont","c":"Canton","p":792000.0,"pl":"$792K","g":"A","m":19,"r":"I-575","t":["family","quiet","move_in"],"k":["house"],"b":2005,"d":83,"a":["pool","clubhouse","tennis","pickleball","golf"],"y":34.225,"x":-84.347},{"n":"Laurel Springs","c":"Suwanee","p":1400000.0,"pl":"$1.4M","g":"A+","m":12,"r":"GA-400","t":["family","entertaining","quiet"],"k":["house"],"b":1999,"d":267,"a":["pool","clubhouse","tennis","playground","pickleball","gated","golf"],"y":34.098,"x":-84.15},{"n":"River Green","c":"Canton","p":472000.0,"pl":"$472K","g":"B+","m":7,"r":"I-575","t":["family","quiet","walkable"],"k":["house","townhome"],"b":2011,"d":125,"a":["pool","clubhouse","tennis","playground"],"y":34.223,"x":-84.532},{"n":"Towne Village","c":"Sugar Hill","p":450000.0,"pl":"$450K","g":"A+","m":11,"r":"I-985","t":[],"k":["townhome"],"b":2025,"d":81,"a":[],"y":34.118,"x":-84.079},{"n":"The River Club","c":"Suwanee","p":589000.0,"pl":"$589K","g":"A+","m":13,"r":"I-85","t":[],"k":["house"],"b":2009,"d":496,"a":["pool","clubhouse","tennis","playground","gated","golf"],"y":34.071,"x":-84.101},{"n":"Echelon","c":"Alpharetta","p":3500000.0,"pl":"$3.5M","g":"A","m":20,"r":"GA-400","t":["trails","entertaining","space"],"k":["house"],"b":2023,"d":113,"a":["clubhouse","tennis","gated","golf"],"y":34.195,"x":-84.295},{"n":"Sugarloaf Country Club","c":"Duluth","p":2200000.0,"pl":"$2.2M","g":"A","m":11,"r":"I-85","t":["entertaining","quiet","walkable"],"k":["house"],"b":2001,"d":246,"a":["pool","clubhouse","tennis","playground","gated","golf"],"y":33.999,"x":-84.109},{"n":"Edinburgh","c":"Suwanee","p":1500000.0,"pl":"$1.5M","g":"A+","m":16,"r":"I-85","t":["family","entertaining","quiet"],"k":["house"],"b":2006,"d":225,"a":["pool","clubhouse","tennis","playground","gated","golf"],"y":34.086,"x":-84.104},{"n":"Arden on Lanier","c":"Cumming","p":985000.0,"pl":"$985K","g":"B+","m":7,"r":"GA-400","t":[],"k":["house"],"b":2025,"d":104,"a":[],"y":34.203,"x":-84.072},{"n":"Hedgerows","c":"Buford","p":885000.0,"pl":"$885K","g":"A","m":6,"r":"I-85","t":["family","quiet","move_in"],"k":["house"],"b":2005,"d":71,"a":["pool","clubhouse","tennis","playground"],"y":34.078,"x":-83.955},{"n":"Harvest Park","c":"Suwanee","p":538000.0,"pl":"$538K","g":"A+","m":6,"r":"I-85","t":[],"k":["house","townhome"],"b":2022,"d":158,"a":["pool"],"y":34.045,"x":-84.079},{"n":"Millwater Crossing at Hamilton Mill","c":"Dacula","p":599000.0,"pl":"$599K","g":"A−","m":6,"r":"I-85","t":[],"k":null,"b":null,"d":null,"a":null,"y":34.054,"x":-83.905},{"n":"Wild Timber","c":"Sugar Hill","p":822000.0,"pl":"$822K","g":"A+","m":15,"r":"I-985","t":["family","quiet","outdoors"],"k":["house"],"b":2002,"d":98,"a":["pool","clubhouse","tennis","playground","lake"],"y":34.113,"x":-84.094},{"n":"Hillbrooke","c":"Johns Creek","p":667000.0,"pl":"$667K","g":"A+","m":10,"r":"GA-400","t":["family","walkable","move_in"],"k":["house"],"b":1990,"d":117,"a":["pool","tennis","playground"],"y":34.063,"x":-84.2},{"n":"Martin Springs","c":"Lawrenceville","p":429000.0,"pl":"$429K","g":"B","m":5,"r":"GA-316","t":[],"k":["house"],"b":2025,"d":130,"a":["pool","clubhouse","playground"],"y":33.963,"x":-83.951},{"n":"Arbors at Richland Creek","c":"Buford","p":525000.0,"pl":"$525K","g":"A−","m":12,"r":"I-985","t":[],"k":["house"],"b":2026,"d":131,"a":[],"y":34.135,"x":-84.052},{"n":"Governors Preserve","c":"Canton","p":870000.0,"pl":"$870K","g":"A","m":13,"r":"I-575","t":["family","outdoors","quiet"],"k":["house"],"b":2021,"d":83,"a":["pool","tennis","playground"],"y":34.27,"x":-84.413},{"n":"Twin Lakes","c":"Hoschton","p":470000.0,"pl":"$470K","g":"B+","m":9,"r":"I-85","t":["family","quiet","hip"],"k":["house"],"b":2025,"d":70,"a":["pool","clubhouse","playground","lake"],"y":34.078,"x":-83.749},{"n":"Palisades at Sawnee Village","c":"Cumming","p":571000.0,"pl":"$571K","g":"B+","m":4,"r":"GA-400","t":[],"k":["house","townhome"],"b":2025,"d":200,"a":["pool","playground","gated"],"y":34.216,"x":-84.124},{"n":"Martin's Landing","c":"Roswell","p":595000.0,"pl":"$595K","g":"B+","m":5,"r":"GA-400","t":["trails","outdoors","quiet"],"k":["house"],"b":1977,"d":66,"a":["pool","clubhouse","tennis","playground","lake"],"y":34.007,"x":-84.315},{"n":"River Walk","c":"Johns Creek","p":890000.0,"pl":"$890K","g":"A+","m":8,"r":"I-85","t":["entertaining","family","outdoors"],"k":["house"],"b":1998,"d":67,"a":["pool","clubhouse","tennis","playground"],"y":34.048,"x":-84.111},{"n":"Heritage at Roswell","c":"Roswell","p":565000.0,"pl":"$565K","g":"A+","m":10,"r":"GA-400","t":["family","quiet","walkable"],"k":["townhome"],"b":2004,"d":507,"a":["pool","clubhouse","tennis","gated"],"y":34.061,"x":-84.392},{"n":"Suwanee Green","c":"Suwanee","p":548000.0,"pl":"$548K","g":"A+","m":5,"r":"I-85","t":[],"k":["house","townhome"],"b":2018,"d":175,"a":["pool","playground"],"y":34.048,"x":-84.066},{"n":"Northbrooke","c":"Cumming","p":774000.0,"pl":"$774K","g":"A−","m":12,"r":"GA-400","t":[],"k":["house"],"b":2025,"d":250,"a":["pool","clubhouse","pickleball"],"y":34.309,"x":-84.143},{"n":"Sawnee Village","c":"Cumming","p":670000.0,"pl":"$670K","g":"B+","m":4,"r":"GA-400","t":[],"k":["house","townhome"],"b":2024,"d":200,"a":["clubhouse","gated"],"y":34.217,"x":-84.129},{"n":"Aberdeen","c":"Suwanee","p":645000.0,"pl":"$645K","g":"A+","m":11,"r":"GA-400","t":["family","schools","move_in"],"k":["house"],"b":1993,"d":63,"a":["pool","clubhouse","tennis","playground"],"y":34.091,"x":-84.142},{"n":"Park Meadows","c":"Suwanee","p":670000.0,"pl":"$670K","g":"A+","m":8,"r":"GA-400","t":["family","hip","walkable"],"k":["house"],"b":2016,"d":180,"a":[],"y":34.09,"x":-84.173},{"n":"Waterside","c":"Peachtree Corners","p":410000.0,"pl":"$410K","g":"A+","m":14,"r":"I-285","t":[],"k":["townhome","condo","house"],"b":2025,"d":276,"a":["pool","clubhouse","pickleball","gated"],"y":34.001,"x":-84.226},{"n":"Sterling on the Lake","c":"Flowery Branch","p":517000.0,"pl":"$517K","g":"A−","m":7,"r":"I-985","t":["family","quiet","trails"],"k":["house"],"b":2015,"d":131,"a":["pool","clubhouse","tennis","playground","pickleball","lake"],"y":34.149,"x":-83.905},{"n":"Nottingham Gate","c":"Alpharetta","p":670000.0,"pl":"$670K","g":"A+","m":8,"r":"GA-400","t":["family","outdoors","schools"],"k":null,"b":null,"d":null,"a":null,"y":34.069,"x":-84.223},{"n":"Harlow","c":"Roswell","p":775000.0,"pl":"$775K","g":"A+","m":5,"r":"GA-400","t":[],"k":["townhome"],"b":2020,"d":350,"a":["pool","clubhouse","tennis","pickleball","gated"],"y":34.052,"x":-84.314},{"n":"Hemingway","c":"Cumming","p":430000.0,"pl":"$430K","g":"B+","m":2,"r":"GA-400","t":[],"k":["house","townhome"],"b":2025,"d":150,"a":["pool","clubhouse","tennis","playground","pickleball"],"y":34.281,"x":-84.068},{"n":"St. Ives Country Club","c":"Johns Creek","p":1700000.0,"pl":"$1.7M","g":"A+","m":16,"r":"GA-400","t":["family","entertaining","quiet"],"k":["house"],"b":1992,"d":217,"a":["pool","clubhouse","tennis","gated","golf"],"y":34.027,"x":-84.179},{"n":"Windermere","c":"Cumming","p":869000.0,"pl":"$869K","g":"A+","m":13,"r":"GA-400","t":["family","quiet","walkable"],"k":["house"],"b":2003,"d":117,"a":["pool","clubhouse","tennis","playground","golf"],"y":34.139,"x":-84.118},{"n":"St Marlo Country Club","c":"Duluth","p":1300000.0,"pl":"$1.3M","g":"A+","m":14,"r":"I-85","t":["family","entertaining","quiet"],"k":["house"],"b":2000,"d":267,"a":["pool","clubhouse","tennis","playground","gated","golf"],"y":34.068,"x":-84.14},{"n":"Windward","c":"Alpharetta","p":1000000.0,"pl":"$1M","g":"A+","m":3,"r":"GA-400","t":["family","quiet","walkable"],"k":["house"],"b":1996,"d":81,"a":["pool","tennis","playground","lake"],"y":34.098,"x":-84.239},{"n":"Bellmoore Park","c":"Johns Creek","p":1100000.0,"pl":"$1.1M","g":"A+","m":17,"r":"GA-400","t":["family","quiet","schools"],"k":["house"],"b":2019,"d":325,"a":["pool","clubhouse","tennis","playground","gated"],"y":34.054,"x":-84.155},{"n":"Overlook at Peachtree Corners","c":"Peachtree Corners","p":581000.0,"pl":"$581K","g":"B+","m":9,"r":"I-285","t":[],"k":["townhome"],"b":2026,"d":250,"a":[],"y":33.964,"x":-84.228},{"n":"Medlock Bridge","c":"Johns Creek","p":800000.0,"pl":"$800K","g":"A+","m":15,"r":"GA-400","t":["family","schools","move_in"],"k":["house"],"b":1993,"d":124,"a":["pool","clubhouse","tennis","playground","pickleball"],"y":34.031,"x":-84.194},{"n":"Cardinal Lake Estates","c":"Duluth","p":480000.0,"pl":"$480K","g":"B","m":8,"r":"I-85","t":["outdoors","family","trails"],"k":["house"],"b":1973,"d":46,"a":["pool","lake"],"y":33.98,"x":-84.129},{"n":"Vickery","c":"Cumming","p":1200000.0,"pl":"$1.2M","g":"A","m":11,"r":"GA-400","t":["family","hip","walkable"],"k":["house"],"b":2009,"d":125,"a":["pool","tennis","playground","pickleball"],"y":34.186,"x":-84.223},{"n":"James Creek","c":"Cumming","p":555000.0,"pl":"$555K","g":"A+","m":9,"r":"GA-400","t":["family","outdoors","quiet"],"k":["house"],"b":2008,"d":124,"a":["pool","clubhouse","tennis","playground"],"y":34.127,"x":-84.136},{"n":"Westside Commons","c":"Alpharetta","p":300000.0,"pl":"$300K","g":"A+","m":4,"r":"GA-400","t":["family","hip","walkable"],"k":["condo"],"b":2005,"d":379,"a":["pool"],"y":34.054,"x":-84.302},{"n":"The View at Shiloh Ridge","c":"Kennesaw","p":403000.0,"pl":"$403K","g":"B+","m":5,"r":"I-75","t":[],"k":null,"b":null,"d":null,"a":null,"y":34.002,"x":-84.568},{"n":"Avensong","c":"Milton","p":442000.0,"pl":"$442K","g":"A+","m":7,"r":"GA-400","t":[],"k":["house"],"b":1997,"d":74,"a":["pool","clubhouse","tennis","playground"],"y":34.107,"x":-84.263}];
+const BANDS=[["Under $500K",0,5e5],["$500K – $750K",5e5,7.5e5],["$750K – $1M",7.5e5,1e6],["$1M – $1.5M",1e6,1.5e6],["Over $1.5M",1.5e6,9e12]];
+const has=(a,x)=>Array.isArray(a)&&a.includes(x);
+const CENTRES=[["Midtown / Downtown",33.781,-84.386],["Perimeter / Sandy Springs",33.924,-84.341],["Alpharetta",34.070,-84.277],["Duluth / Gwinnett",33.975,-84.12]];
+const miles=(p,c)=>Math.hypot((p.y-c[1])*69,(p.x-c[2])*69*Math.cos(34*Math.PI/180));
+// the nearest twenty of the 59 to each centre
+const NEAR=CENTRES.map(c=>new Set(POOL.slice().sort((a,b)=>miles(a,c)-miles(b,c)).slice(0,20).map(p=>p.n)));
+const CITIES=["Cumming","Suwanee","Alpharetta","Johns Creek","Canton"];
+// fit → true / false / null (no figure) / undefined (does not narrow)
+const Q=[
+ {id:"why",part:1,short:"Why",ask:"What brings you here?",opts:[["I’m moving to Atlanta","New to the area"],["I live here and I’m moving","I know the area"],["Just looking around",""]],
+  said:a=>["Moving to Atlanta","Moving within Atlanta","Just looking"][a],fit:()=>undefined},
+ {id:"stage",part:1,short:"Stage",ask:"How far along are you?",when:s=>s.ans[0]!==2,opts:[["Just starting to look",""],["Choosing an area",""],["Looking at homes",""],["Ready to buy",""]],
+  said:a=>["Just starting","Choosing an area","Looking at homes","Ready to buy"][a],fit:()=>undefined},
+ {id:"near",part:1,short:"Near",ask:"Where do you need to be near?",when:s=>s.ans[0]==null||s.ans[0]===0,opts:CENTRES.map(c=>[c[0],""]).concat([["Nowhere in particular",""]]),
+  said:a=>a===4?"Nowhere in particular":CENTRES[a][0],fit:(p,a)=>a===4?undefined:NEAR[a].has(p.n)},
+ {id:"area",part:1,short:"Area",ask:"Which area are you looking at?",when:s=>s.ans[0]===1,opts:CITIES.map(c=>[c,""]).concat([["Not sure yet",""]]),
+  said:a=>a===5?"Not sure yet":CITIES[a],fit:(p,a)=>a===5?undefined:p.c===CITIES[a]},
+ {id:"budget",part:2,short:"Budget",ask:"What’s your budget?",when:s=>s.ans[0]!==2,opts:BANDS.map(b=>[b[0],""]),data:"社区的挂牌价",strict:true,
+  said:a=>BANDS[a][0],fit:(p,a)=>p.p==null?null:p.p>=BANDS[a][1]&&p.p<BANDS[a][2]},
+ {id:"home",part:2,short:"Home",ask:"A house, or a townhome?",when:s=>s.ans[0]!==2,data:"这个社区近两年卖出的是什么房子",strict:true,
+  l:["A house and a yard","Your own four walls and grass"],r:["A townhome","Less to keep up"],g:["#5b4a3a,#2d241c","#34434a,#1a2226"],
+  said:a=>["A house","A townhome"][a],fit:(p,a)=>!p.k?null:a===0?(p.k.length===1&&p.k[0]==="house"):(has(p.k,"townhome")||has(p.k,"condo"))},
+ {id:"schools",part:2,short:"Schools",ask:"Do schools decide it?",when:s=>s.ans[0]!==2,data:"学校评级 A 或以上",
+  l:["Yes, top-rated schools","A or better"],r:["Not for us","Any school is fine"],g:["#3f4a5e,#1c2230","#4a4a44,#22221f"],
+  said:a=>["Top-rated","Not a factor"][a],fit:(p,a)=>a===1?undefined:p.g==null?null:(p.g==="A+"||p.g==="A")},
+ {id:"street",part:2,short:"Outside the door",ask:"What’s outside the door?",when:s=>s.ans[0]!==2,data:"社区的特点：安静 / 走路能到吃的喝的",
+  l:["A quiet street","Nobody drives past"],r:["Coffee and dinner on foot","Leave the car at home"],g:["#3a4a40,#1a221d","#5a4636,#2a2019"],
+  said:a=>["A quiet street","Walk to things"][a],fit:(p,a)=>has(p.t,a===0?"quiet":"walkable")},
+ {id:"age",part:2,short:"New or grown in",ask:"New, or grown in?",when:s=>s.ans[0]!==2,data:"卖出房子的建成年份：2015 以后 / 2005 以前",
+  l:["Brand new","Built in the last ten years"],r:["Grown in","Tall trees, built before 2005"],g:["#4b4f55,#222428","#3b4a34,#1a2117"],
+  said:a=>["Brand new","Grown in"][a],fit:(p,a)=>p.b==null?null:a===0?p.b>=2015:p.b<=2005}
+];
+let S;
+function fresh(){S={i:0,ans:{},picked:null}}
+const live=n=>!Q[n].when||Q[n].when(S);
+function path(){return Q.map((q,n)=>n).filter(live)}
+function advance(){do{S.i++}while(S.i<Q.length&&!live(S.i))}
+function strength(){const st=S.ans[1];if(S.ans[0]===2||st==null||st===0)return"soft";return st===1?"strong":"strict"}
+function ranked(){
+ const asked=path().filter(n=>S.ans[n]!=null),str=strength();
+ let rows=POOL.map((p,idx)=>{let miss=0,out=false;const marks=[];
+  for(const n of asked){const f=Q[n].fit(p,S.ans[n]);if(f===undefined)continue;
+   marks.push(f===true?"y":f===null?"u":"n");if(f===false){miss+=1;if(Q[n].strict)out=true}else if(f===null)miss+=.5}
+  return{p,miss,marks,idx,out}}).sort((a,b)=>Math.ceil(a.miss)-Math.ceil(b.miss)||a.miss-b.miss||a.idx-b.idx);
+ const narrowing=rows.some(r=>r.marks.length);
+ let cut=0;
+ if(str==="strict"){cut=rows.filter(r=>r.out).length;rows=rows.filter(r=>!r.out)}
+ if(str==="soft"&&narrowing){ // two that fit, then one from the rest
+  const head=rows.filter(r=>r.miss<1),tail=rows.filter(r=>r.miss>=1),mix=[];
+  while(head.length||tail.length){mix.push(...head.splice(0,2));if(tail.length)mix.push(tail.shift())}
+  rows=mix}
+ return{rows,str,cut,narrowing};
+}
+function block(){
+ const q=Q[S.i],p=path();
+ if(!q)return `<div class="blk"><div class="pr"><div class="pl">Alpharetta, GA <span>· Fulton County</span></div></div></div>`;
+ const n=p.indexOf(S.i),total=p.length;
+ return `<div class="blk"><div class="pr"><div class="pl">Question ${n+1} <span>of ${total}</span></div></div><div class="bar">${p.map((_,k)=>`<i class="${k<n?"on":k===n?"here":""}"></i>`).join("")}</div><div class="quiet">${q.part===1?"So we show you the right places.":"Places that fit your answers come first."}</div></div>`;
+}
+function card(){
+ const q=Q[S.i];
+ if(!q)return `<div class="card film">${S.ans[0]===2?"（直接看片子，不追问。<br>点了 like 以后，<br>才开始每隔几张问一题）":"（接下来是片子，<br>每隔几张一张取舍卡）"}</div>`;
+ if(q.opts)return `<div class="card" style="background:linear-gradient(160deg,#3b4a40,#151a17)"><div class="badge">QUESTION</div><div class="ask">${q.ask}</div><div class="opts">${q.opts.map((o,k)=>`<div class="opt${S.picked===k?" pick":""}" onclick="answer(${k})">${o[0]}${o[1]?`<small>${o[1]}</small>`:""}</div>`).join("")}</div><div class="hint">tap one</div></div>`;
+ const pk=S.picked,cl=s=>pk===null?"":pk===s?" pick":" drop";
+ return `<div class="card"><div class="door${cl(0)}" style="background:linear-gradient(135deg,${q.g[0]})" onclick="answer(0)"><div class="lab">${q.l[0]}</div><div class="sup">${q.l[1]}</div></div><div class="door${cl(1)}" style="background:linear-gradient(135deg,${q.g[1]})" onclick="answer(1)"><div class="lab">${q.r[0]}</div><div class="sup">${q.r[1]}</div></div><div class="or">or</div><div class="badge">QUESTION</div><div class="ask">${q.ask}</div><div class="hint">tap one</div></div>`;
+}
+function mode(rows){
+ const why=S.ans[0],st=S.ans[1],L=[];
+ if(why==null)return `<div class="ln">先答第一题，这里会说明 feed 怎么变。</div>`;
+ const cnt={};rows.slice(0,15).forEach(r=>cnt[r.p.c]=(cnt[r.p.c]||0)+1);
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join("、");
+ L.push(["开头看什么",why===0?`先放城市片（${top}），再放这些城市里的社区`:why===1?"跳过城市片，直接放社区片":"直接放片子，城市和社区都有"]);
+ L.push(["问几个问题",why===2?"只这一个。点了 like 以后才开始问":`一共 ${path().length} 个：前 3 个在第一个片子之前，其余夹在片子中间`]);
+ if(why!==2)L.push(["答案的力度",st==null?"（答了第二题就知道）":st===0?"轻：符合的靠前，每三张留一张给别的":st===1?"强：符合的全部排在最前面":"最强：超预算、房型不对的不再出现"]);
+ if(why!==2&&st!=null)L.push(["在售房子",st>=2?"会出现：符合的社区里有片子的在售房子":"不出现，先看社区"]);
+ return L.map(l=>`<div class="ln"><b>${l[0]}</b><span>${l[1]}</span></div>`).join("");
+}
+function panel(){
+ const {rows,str,cut,narrowing}=ranked(),answered=path().filter(n=>S.ans[n]!=null);
+ document.getElementById("mode").innerHTML=mode(rows);
+ document.getElementById("said").innerHTML=answered.length?answered.map(n=>`<i>${Q[n].short} · <b>${Q[n].said(S.ans[n])}</b></i>`).join(""):`<i>还没回答</i>`;
+ const row=r=>`<div class="rw"><div style="min-width:0"><b>${r.p.n}</b><small>${r.p.c} · ${r.p.pl||"—"}</small></div><div class="dots">${r.marks.map(m=>`<i class="${m==="y"?"y":m==="u"?"u":""}"></i>`).join("")}</div></div>`;
+ const grp=(t,l)=>l.length?`<div class="gh">${t} · ${l.length}</div>${l.map(row).join("")}`:"";
+ const sum=document.getElementById("sum"),warn=document.getElementById("warn"),list=document.getElementById("list");warn.textContent="";
+ const fits=rows.filter(r=>r.miss<1),one=rows.filter(r=>r.miss>=1&&r.miss<2),more=rows.filter(r=>r.miss>=2);
+ if(!narrowing){sum.innerHTML=`59 个社区 <small>按现在的推荐顺序</small>`;list.innerHTML=rows.map(row).join("");return}
+ if(str==="soft"){sum.innerHTML=`${fits.length} 个符合你说的 <small>靠前，但每三张留一张给别的，59 个都在</small>`;list.innerHTML=`<div class="gh">feed 的顺序 · ${rows.length}</div>`+rows.map(row).join("")}
+ else{sum.innerHTML=(fits.length?`${fits.length} 个符合你说的 <small>排在最前面</small>`:`没有一个全部符合 <small>差一条的 ${one.length} 个排在最前面</small>`)+(cut?` <small>· ${cut} 个不再出现（超预算或房型不对）</small>`:"");
+  if(str==="strict"&&rows.length<8)warn.textContent=`只剩 ${rows.length} 个社区，feed 很快到头。`;
+  list.innerHTML=grp("符合你说的",fits)+grp("差一条",one)+grp("差两条以上",more)}
+}
+function render(){
+ document.getElementById("phone").innerHTML=`<div class="status"></div>${block()}${card()}<div class="tabs"><span class="on">Home</span><span>Search</span><span>Saved</span><span>You</span></div>`;
+ panel();
+}
+function answer(a){if(S.picked!==null||!Q[S.i])return;S.picked=a;render();setTimeout(()=>{S.ans[S.i]=a;S.picked=null;advance();render()},500)}
+function skip(){if(!Q[S.i])return;S.ans[S.i]=null;advance();render()}
+function restart(){fresh();render()}
+(function(){
+ const cnt=(q,a)=>POOL.filter(p=>q.fit(p,a)===true).length;
+ const L=Q.filter(q=>q.part===2);
+ const split=q=>q.opts?q.opts.map((o,k)=>`${o[0]} <b>${cnt(q,k)}</b>`).join(" · "):[0,1].map(a=>q.fit(POOL[0],a)===undefined?`${(a?q.r:q.l)[0]}：不筛`:`${(a?q.r:q.l)[0]} <b>${cnt(q,a)}</b>`).join(" · ");
+ document.getElementById("tbl").innerHTML=`<tr><th>问题</th><th>答案</th><th>看的数据</th><th>今天 59 个社区怎么分</th></tr>`+L.map((q,n)=>`<tr><td>${n+4}. ${q.ask}</td><td>${q.opts?"五个价位，点一个":`${q.l[0]}<br>${q.r[0]}`}</td><td>${q.data}</td><td>${split(q)}</td></tr>`).join("");
+})();
+restart();
+</script>
+</body></html>
