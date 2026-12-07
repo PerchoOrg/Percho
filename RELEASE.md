@@ -34,6 +34,7 @@ over the last two years.
 - "You said" on the You tab is now a list — tap an answer to switch it or remove it
 - Search: typing in the search box now shows the results as one plain list under the box, instead of bringing up the map with a panel over it; neighbourhoods with a film show up straight away, even when the connection is slow, and open their film
 - Search: a search that does not answer in time is tried once more before saying it did not load
+- Home feed: tapping an answer on a question card opens it straight away instead of after a pause
 - Search: the filter choices no longer show a number beside each one, and the explanations of where the figures come from are gone; "Homes built" now reads "Year built" and "Shared amenities" reads "Amenities"
 - Search: List and Map switch with one button floating at the bottom of the screen — "Map" over the list, "List" over the map
 - Search: Where, Price, Home and More are outlined buttons; one turns green when something is chosen in it
