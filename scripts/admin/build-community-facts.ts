@@ -10,15 +10,21 @@
  * (tested); this file is the I/O.
  *
  * Which communities: every one Percho holds (phase780, owner 2026-12-07:
- * 「要把fmls计算的数据做成community层面的property并存储在数据库的表里」, then
- * all three of what was offered). Until then only the filmed ones and the
- * film targets were counted.
+ * 「要把fmls计算的数据做成community层面的property并存储在数据库的表里」).
+ * Until then only the filmed ones and the film targets were counted.
  *
  * The table is replaced whole: a community that no longer has five sales
  * loses its row — unless homes are for sale there, when its row carries the
- * price range alone (phase776). `--profiles` then runs `community:profile
- * --all`, which carries the figures into `communities.profile` — the only
- * place the apps read them from.
+ * price range alone (phase776). `--profiles` then runs `community:profile` for
+ * the filmed communities, which carries the figures into `communities.profile`
+ * — the only place the apps read them from.
+ *
+ * The unfilmed communities' rows stay in the table and go on no page
+ * (phase780): the name rules (`facts.ts`) were checked against the filmed ones, and
+ * over all 22,734 they hand some small complexes a whole neighbourhood's
+ * sales — "Morningside Towns Units 30-33…" read 253 sales under "morningside"
+ * — and 2,752 rows are a price from one to three listings. Do not run
+ * `community:profile --all` on these until the matching is tightened.
  *
  * Fail-safe, as in `build-fmls-stats.ts`: the feed must look like the live
  * dataset before anything is read, a run with too few sales writes nothing,
@@ -261,14 +267,16 @@ async function main() {
   console.error(`[community-facts] wrote ${rows.length} rows, removed ${stale.length}.`);
 
   if (!PROFILES) return;
-  // Every community, not only those with facts: one that lost its row must
-  // lose the figures on its page too.
-  const run = spawnSync('pnpm', ['--silent', 'community:profile', '--all', '--apply'], {
+  // Every filmed community, not only those with facts: one that lost its row
+  // must lose the figures on its page too. Not the unfilmed ones — see the
+  // header.
+  const slugs = communities.filter((c) => filmed.has(c.id)).map((c) => c.slug);
+  const run = spawnSync('pnpm', ['--silent', 'community:profile', ...slugs, '--apply'], {
     cwd: process.cwd(),
     encoding: 'utf8',
   });
   const tail = `${run.stdout ?? ''}${run.stderr ?? ''}`.trim().split('\n').slice(-3).join(' | ');
-  console.error(`[community-facts] community:profile --all: ${tail}`);
+  console.error(`[community-facts] community:profile for ${slugs.length} filmed: ${tail}`);
   if (run.status !== 0) process.exit(1);
 }
 

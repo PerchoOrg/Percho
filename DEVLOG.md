@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:28 UTC — phase780: FMLS figures counted for every community; Search answered by the server; unfilmed pages left alone
+
+**Objective**: Owner, to the three things offered after phase776 (the weekly job, all communities, server-side filtering): 「123」 — read as all three, said so before starting.
+**Actions** (main `2027dd08`, then this commit):
+- `build-community-facts.ts` counts every community, not the filmed ones and the film targets. Run with `--apply`: 141,813 closed, 28,452 active; 22,734 asked, **8,777 rows** (6,025 from five sales or more, 2,752 a price from listings alone); the 56 filmed as before.
+- `GET /api/mobile/finder` (`lib/feed/finder.ts`, `lib/zod/finder.ts`): the finder's conditions as a query (`finderQuery`), answered with ids from the catalogue the ranked feed holds — every filmed community as the pool projects it from `communities.profile`. The rules are the phone's own: `apps/mobile/lib/search/finder.ts` moved whole to `packages/shared/src/finder.ts`.
+- Phone: `hooks/use-finder-answer.ts` asks on every change of conditions (8 s limit, answers kept for the session); `lib/search/finder-answer.ts` draws the server's places in the phone's order, and the phone's own reading until it answers or when it cannot be reached. The grid and the map's marks take the same answer (`search.tsx`).
+**Verified**: web tsc 0, vitest 1981 (the one red is `devlog-order`, phase768 above phase769 — on main before this); mobile tsc 0, vitest 1332; biome clean on the changed files. Live, after the deploy: 21 searches (each price band, each kind, cities, kinds, grade, minutes, amenities, built, size, dues, two mixed) asked of `www.percho.co/api/mobile/finder` and read by the phone's code over the live pool — 0 differ. Not seen on a phone.
+**Issues**:
+- **Unfilmed pages not written.** `community:profile --all` dry run: 8,719 of 22,730 would change (398 before the run — only communities with a facts row). Spot check of the new rows: "Morningside Towns Units 30-33…" reads 253 sales, $658K–$2.55M, under `morningside` — the fallback to a shorter name hands a small complex the whole neighbourhood; "Dunwoody Place" is a range from three listings under no sold name. The name rules were checked against the filmed 59. So `--profiles` stays filmed-only (it was `--all` in `2027dd08`, never run), and the unfilmed rows sit in `community_home_facts`, read by nothing.
+- **The weekly job is not loaded**: `launchctl load` was refused by the auto-mode classifier. Owner to run the two commands, or say so in a session that may.
+- Today the phone still holds every filmed community for the feed, so the server's answer changes nothing he can see; it is what lets the pool go lean later.
+**Next steps**: tighten the matching before any unfilmed page reads these — no fallback to a shorter name without a hand-written alias, a minimum of listings for an asking range — and check a sample by hand; cache the feed read so a rule can be tried without ten minutes of requests.
+
+---
+
 ## 2026-12-07 23:14 UTC — phase779: the opening questions count again — "Question 2 of 5" over a bar
 
 **Objective**: Owner, after phase777: 「还是改成之前问题进度模式 现在很confuse」. phase763 took the count and the bar out (「不用写一共几个问题 还有进度」, when the opening was nine); since phase773 two of the five sit between films, and with no count nothing said whether more were coming.
