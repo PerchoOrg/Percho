@@ -132,6 +132,30 @@ describe("buildTiles", () => {
 		expect(tiles[1]?.href).toBe("/city/alpharetta");
 	});
 
+	it("gives the grid the finder's line: where, then the price", () => {
+		const tiles = buildTiles([
+			{ ...hood("c1", "Cumming"), fact: "$685K · A+ school grade" },
+			{ ...area("area-city:alpharetta", "Alpharetta", "fulton"), fact: "A" },
+			home("h1", "Cumming"),
+		]);
+		expect(tiles.map((t) => [t.where, t.price])).toEqual([
+			["Cumming", "$685K"],
+			["Cherokee County", undefined],
+			["Cumming", undefined],
+		]);
+	});
+
+	it("prints a community's price range over its card's figure", () => {
+		const [tile] = buildTiles([
+			{
+				...hood("c1", "Cumming"),
+				fact: "$685K · A+ school grade",
+				priceRange: "$450K – $900K",
+			},
+		]);
+		expect(tile?.price).toBe("$450K – $900K");
+	});
+
 	it("leaves out a save that has not resolved", () => {
 		expect(buildTiles([home("h1"), { id: "c9", kind: "community" }])).toEqual(
 			[],

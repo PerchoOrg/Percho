@@ -265,6 +265,7 @@ export default function SavedTab() {
 				href: r.href,
 				...(r.mlsNumber ? { mlsNumber: r.mlsNumber } : {}),
 				...(r.fact ? { fact: r.fact } : {}),
+				...(r.priceRange ? { priceRange: r.priceRange } : {}),
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
