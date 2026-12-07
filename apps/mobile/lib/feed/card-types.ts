@@ -14,7 +14,10 @@
  * `generateDiscoveryFeed` lands. Type-only imports of the shared dim vocabulary
  * are erased at compile time and cost nothing at runtime.
  */
-import type { CommunityHomeFacts } from "@percho/shared/community-profile";
+import type {
+	CommunityHomeFacts,
+	CommunityProfile,
+} from "@percho/shared/community-profile";
 import type { PlaceGlance } from "@percho/shared/glance";
 import type { CardIconName } from "@percho/shared/icons";
 import type { PlaceMatch as SharedPlaceMatch } from "@percho/shared/recommend";
@@ -307,6 +310,12 @@ export interface CommunityCardV3 {
 	 * with fewer than five sales in the window, and from an older server.
 	 */
 	homeFacts?: CommunityHomeFacts;
+	/**
+	 * What homes here cost (phase776): the 10th to the 90th FMLS sale, or of
+	 * today's list prices where too few sold. The Search tile prints it and
+	 * the finder's Price matches on it. Absent from an older server.
+	 */
+	priceRange?: NonNullable<CommunityProfile["priceRange"]>;
 	/**
 	 * The agent whose Neighborhood Spotlight `videoUrl` is (phase442) — the
 	 * button under the heart. Absent whenever the film is Percho's own.

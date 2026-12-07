@@ -1,3 +1,21 @@
+import {
+	AMENITY_OPTIONS,
+	BUILT_OPTIONS,
+	DUES_OPTIONS,
+	type FinderFilters,
+	type FinderKind,
+	type FinderPlace,
+	GRADE_OPTIONS,
+	KIND_OPTIONS,
+	MINUTES_OPTIONS,
+	MORE_GROUPS,
+	NO_FILTERS,
+	PRICE_BANDS,
+	SIZE_OPTIONS,
+	countWith,
+	findPlaces,
+	toggled,
+} from "@percho/shared/finder";
 /**
  * The finder's four sheets (phase742): Where, Budget, Home and More — each
  * opened from its own word above the grid, never all at once (owner,
@@ -20,24 +38,6 @@
  */
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import {
-	AMENITY_OPTIONS,
-	BUILT_OPTIONS,
-	DUES_OPTIONS,
-	type FinderFilters,
-	type FinderKind,
-	type FinderPlace,
-	GRADE_OPTIONS,
-	KIND_OPTIONS,
-	MINUTES_OPTIONS,
-	MORE_GROUPS,
-	NO_FILTERS,
-	PRICE_BANDS,
-	SIZE_OPTIONS,
-	countWith,
-	findPlaces,
-	toggled,
-} from "../../lib/search/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";

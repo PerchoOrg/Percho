@@ -4,7 +4,6 @@
  * pick for a comparison — to the tab, so Select works the same in every view.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
-import { LinearGradient } from "expo-linear-gradient";
 import {
 	Image,
 	Pressable,
@@ -18,6 +17,7 @@ import {
 import type { SavedTile } from "../../lib/saved/shelves";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { PlaceTile } from "../PlaceTile";
 
 export interface SavedViewProps {
 	tiles: readonly SavedTile[];
@@ -74,7 +74,11 @@ function spoken(tile: SavedTile): string {
 		.join(", ");
 }
 
-/** Photographs, two across: the name and the finding sit on the picture. */
+/**
+ * Two across, the Search finder's tile (phase772): the cover, the name under
+ * it, where it is and the price. The kind sits on the cover; the rest of what
+ * its page found is the List view's.
+ */
 export function SavedGrid(props: SavedViewProps) {
 	const { width } = useWindowDimensions();
 	const tileW = Math.floor((width - PAGE_PAD * 2 - GRID_GAP) / 2);
@@ -82,60 +86,22 @@ export function SavedGrid(props: SavedViewProps) {
 		<View style={styles.grid}>
 			{props.tiles.map((t) => {
 				const { on, dim } = pickState(t, props);
+				const foot = fmlsNumberLabel(t.mlsNumber);
 				return (
-					<Pressable
+					<PlaceTile
 						key={t.id}
-						style={[
-							styles.gridTile,
-							{ width: tileW, height: Math.round(tileW * 1.28) },
-							dim && styles.dim,
-						]}
-						disabled={dim}
+						style={{ width: tileW }}
+						{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
+						title={t.title}
+						line={t.where}
+						{...(t.price ? { price: t.price } : {})}
+						{...(foot ? { foot } : {})}
+						corner={<KindTag kind={t.kind} onPhoto />}
+						{...(props.selecting ? { picked: on } : {})}
+						dim={dim}
 						onPress={() => props.onPress(t)}
-						accessibilityRole={props.selecting ? "checkbox" : "button"}
-						accessibilityState={props.selecting ? { checked: on } : undefined}
 						accessibilityLabel={spoken(t)}
-					>
-						{!!t.thumbUrl && (
-							<Image
-								source={{ uri: t.thumbUrl }}
-								style={StyleSheet.absoluteFill}
-							/>
-						)}
-						<LinearGradient
-							colors={[colors.cardGradFrom, colors.cardGradTo]}
-							style={styles.gridShade}
-						/>
-						<KindTag kind={t.kind} onPhoto style={styles.gridTag} />
-						<View style={styles.gridText}>
-							<Text style={styles.gridTitle} numberOfLines={2}>
-								{t.title}
-							</Text>
-							{!!t.sub && (
-								<Text style={styles.gridSub} numberOfLines={1}>
-									{t.sub}
-								</Text>
-							)}
-							{!!t.fact && (
-								<Text style={styles.gridFact} numberOfLines={2}>
-									{t.fact}
-								</Text>
-							)}
-							{!!fmlsNumberLabel(t.mlsNumber) && (
-								<Text style={styles.gridSub} numberOfLines={1}>
-									{fmlsNumberLabel(t.mlsNumber)}
-								</Text>
-							)}
-						</View>
-						{props.selecting && (
-							<View
-								style={[styles.tick, styles.tickOnPhoto, on && styles.tickOn]}
-							>
-								{on && <Text style={styles.tickMark}>✓</Text>}
-							</View>
-						)}
-						{on && <View style={styles.gridRing} pointerEvents="none" />}
-					</Pressable>
+					/>
 				);
 			})}
 		</View>
@@ -214,41 +180,9 @@ const styles = StyleSheet.create({
 	grid: {
 		flexDirection: "row",
 		flexWrap: "wrap",
-		gap: GRID_GAP,
+		columnGap: GRID_GAP,
+		rowGap: 14,
 		paddingHorizontal: PAGE_PAD,
-	},
-	gridTile: {
-		borderRadius: radii.tile,
-		overflow: "hidden",
-		backgroundColor: colors.cardPlainTo,
-		justifyContent: "flex-end",
-	},
-	gridShade: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		bottom: 0,
-		height: "72%",
-	},
-	gridText: { padding: 10, gap: 2 },
-	gridTag: { position: "absolute", left: 8, top: 8 },
-	gridTitle: { ...textStyles.title2, fontSize: 18, color: colors.onCard },
-	gridSub: { ...textStyles.note, color: colors.onCardDim },
-	gridFact: {
-		...textStyles.note,
-		fontWeight: "600",
-		color: colors.onCard,
-		marginTop: 2,
-	},
-	gridRing: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		top: 0,
-		bottom: 0,
-		borderRadius: radii.tile,
-		borderWidth: 3,
-		borderColor: colors.accent,
 	},
 
 	list: {
@@ -289,14 +223,6 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 		alignItems: "center",
 		justifyContent: "center",
-	},
-	tickOnPhoto: {
-		position: "absolute",
-		right: 8,
-		top: 8,
-		borderWidth: 2,
-		borderColor: colors.surface,
-		backgroundColor: colors.scrim,
 	},
 	tickOn: { backgroundColor: colors.accent, borderColor: colors.accent },
 	tickMark: { ...textStyles.caption, color: colors.surface },
