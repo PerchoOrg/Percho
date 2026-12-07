@@ -245,6 +245,35 @@ describe("where the deck asks", () => {
 		});
 	});
 
+	it("asks someone new the same parts, and intown, which is a reach from Midtown", () => {
+		const near = deal(EMPTY_SIGNALS, 3).find(
+			(c): c is TradeoffCardV3 => c.id === "q-near",
+		);
+		expect(near?.prompt).toBe("Where do you need to be near?");
+		expect(near?.options?.map((o) => [o.label, o.support])).toEqual([
+			["Intown Atlanta", "Downtown · Midtown"],
+			["North Atlanta", "Cumming · Alpharetta · Johns Creek"],
+			["Northeast Atlanta", "Suwanee · Hoschton · Buford"],
+			["Northwest Atlanta", "Canton · Kennesaw"],
+		]);
+		const fits = (pick: string) => {
+			const [c] = conditionsOf(said({ "q-near": pick }).answers);
+			return pool.communities.filter(
+				(p) => c?.fit(communityFeatures(p)) === true,
+			).length;
+		};
+		expect(fits("intown")).toBe(21);
+		expect(fits("north")).toBe(30);
+		expect(fits("northwest")).toBe(5);
+		// Intown leaves both highways open: the side of town may still be asked.
+		const intown = said({
+			"q-why": "buying",
+			"q-live": "new",
+			"q-near": "intown",
+		});
+		expect(ids(deal(intown, 40))).toContain("to-side");
+	});
+
 	it("puts the places of the part chosen first, and its side of town is not asked again", () => {
 		const s = said({
 			"q-why": "buying",
@@ -265,7 +294,7 @@ describe("where the deck asks", () => {
 		const done = said({
 			"q-why": "buying",
 			"q-live": "new",
-			"q-near": "alpharetta",
+			"q-near": "north",
 		});
 		const cards = deal(done, 6);
 		expect(cards.slice(0, 3).every((c) => c.kind !== "tradeoff")).toBe(true);
@@ -321,17 +350,19 @@ describe("why they are here", () => {
 		expect(local.some((c) => c.kind === "area")).toBe(false);
 	});
 
-	it("someone new, near Alpharetta, sees the cities and places near it first", () => {
+	it("someone new who needs to be north sees the cities and places there first", () => {
 		const s = said({
 			"q-why": "buying",
 			"q-live": "new",
-			"q-near": "alpharetta",
+			"q-near": "north",
 			"q-stage": "choosing",
 		});
 		const cards = deal(s);
-		expect(cards.find((c) => c.kind === "area")).toMatchObject({
-			unit: { name: "Alpharetta" },
-		});
+		const city = cards.find((c) => c.kind === "area");
+		expect(
+			city?.kind === "area" &&
+				["Alpharetta", "Cumming", "Johns Creek"].includes(city.unit.name),
+		).toBe(true);
 		const [near] = conditionsOf(s.answers);
 		const first = places(cards).slice(0, 5);
 		expect(first.every((c) => near?.fit(communityFeatures(c)) === true)).toBe(
@@ -504,7 +535,7 @@ describe("an answer, as it is kept and read", () => {
 			"q-why": "buying",
 			"q-live": "new",
 			"q-stage": "choosing",
-			"q-near": "alpharetta",
+			"q-near": "north",
 			"q-budget": "to750",
 			"q-schools": "right",
 		});

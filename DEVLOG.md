@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:22 UTC — phase767: someone new is asked a part of Atlanta too — "near where" names no city
+
+**Objective**: Owner, to phase765's open question (whether "Where do you need to be near?" should go as broad as "Which part of Atlanta?" had): 「go」.
+**Actions** (`apps/mobile`):
+- `q-near`'s rows are "Intown Atlanta" (Downtown · Midtown) and then the parts of the metro with filmed places, as `q-area` deals them — today North, Northeast and Northwest Atlanta, each with its three cities in small type. `regionCard` (`generate-feed.ts`) now adds the regions after whatever rows the bank gives a card, four in all. The four job centres (Midtown / Downtown, Perimeter / Sandy Springs, Alpharetta, Duluth / Gwinnett) are gone: two were cities.
+- "Intown" is a reach, not a region — no film is intown: within 25 miles of Midtown by straight line, 21 of the 59. The other rows are the `region` condition (`opening.ts` reads a row the bank has by its own matcher, and any other answer on the `near` axis as a region).
+- "Which side of town?" is not asked of a buyer who named a part to either question; after "Intown" it still may be — both highways are open from there.
+- RELEASE.md: the opening's bullet.
+**Decisions**: the two questions now differ by their words and by "Intown" only. They stay two: "near" is what someone new can answer (where the work is), "looking at" what someone who lives here can.
+**Workspace**: all eight `Percho-wsN` were claimed; done in this session's own worktree after `pnpm install --frozen-lockfile` there, not in `~/Workspace/Percho`.
+**Verified**: mobile tsc 0, vitest mobile 119 files / 1312, biome clean on the changed files. Not seen on a device.
+**Next steps**: his look (Metro); an OTA on his word — 「go」 was read as the answer to the question, not as that.
+
+---
+
 ## 2026-12-07 22:40 UTC — phase766: the first eight films trimmed of their surplus shops, ending on their places
 
 **Objective**: Owner on the three batches (phase762's follow-up): films that only need shots removed go without his look, films that need a re-order are shown one by one; then 「先做第一批 完了我审核」 — the eight with 1–3 shop shots over the allowance.
