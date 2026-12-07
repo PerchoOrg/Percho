@@ -144,6 +144,7 @@ import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
 	HIDE_TAP_TARGET,
+	QUESTION_SKIP_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	aroundLinkUrl,
@@ -840,9 +841,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				card: topCard,
 				geoUnits: pool.geoUnits,
 				communities: pool.communities,
-				answers: signals.answers,
 			}),
-		[topCard, pool.geoUnits, pool.communities, signals.answers],
+		[topCard, pool.geoUnits, pool.communities],
 	);
 
 	/**
@@ -1606,6 +1606,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}
 				return;
 			}
+			if (target === QUESTION_SKIP_TAP_TARGET) {
+				// "Skip" on a question card: the page turns, and `onPage` counts
+				// the question as swiped past.
+				if (deckRef.current[activeIndex]?.kind === "tradeoff") {
+					pager.current?.page(1);
+				}
+				return;
+			}
 			const optionIndex = optionTapIndex(target);
 			if (optionIndex !== null) {
 				const top = deckRef.current[activeIndex];
@@ -1745,7 +1753,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						card,
 						geoUnits: pool.geoUnits,
 						communities: pool.communities,
-						answers: signals.answers,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
 		// A home shown as its photos carries its own price, and its

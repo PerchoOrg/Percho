@@ -22,6 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 21:46 UTC — phase763: the question card as large buttons with a Skip; the opening asks why first and only a buyer about buying; no count, no bar
+
+**Objective**: Owner on `/demos/question-card-v2` (phase761), point by point: 「a吧 不用写一共几个问题 还有进度 / skip放到小字放在下面吧 / 我觉得可以加答案 不要超过4个 / 好 / 要」 — look A; no "Question n of N" and no progress; Skip small, at the foot; a fourth answer to the first question and never more than four; the renter's path as proposed; the two-door cards in the same type, with Skip.
+**Actions** (`apps/mobile`):
+- **`components/cards/OptionsFace.tsx`** redrawn: a white card with a hairline, "QUESTION" small in grey, the question 31 bold in ink, each answer a solid green button with 23 bold white type, standing from the foot up and sharing the height (78 at most), the chosen one ticked and the rest faded to a third, "Skip" 14pt in grey under them on a target of its own. phase759's green gradient field and outlined rows are gone.
+- **`TradeoffFace.tsx`** (the two doors): the question 31 bold in the system face, two lines, shrinking to fit; a door's label 22 bold, shrinking to fit its two lines; "Skip" where "tap one" stood. `QUESTION_SKIP_TAP_TARGET` (`tap-slot.ts`) → `feed.tsx` turns the page, which `onPage` already counts as the question swiped past.
+- **Above the card** (`place-block.ts`, `PlaceBlock.tsx`): "A quick question" over one line — "So we show you the right places." / "Places that fit your answers come first." — and nothing else. The count, the bar, `openingProgress` and the block's `answers` input are removed.
+- **The bank** (`content.ts`): `q-why` is "What brings you here?" — Buying a home / Renting / I’m an agent / Just exploring. New `q-live` "Do you live in Atlanta?" — Yes, I live here / No, I’d be new. `q-stage` moves after the first film, a buyer's question. `OPTIONS_MAX` 4: "near" loses "Nowhere in particular" and "which area" loses "Not sure yet" (Skip is both) and lists four cities; the budget is four bands, the two over a million as one ("Over $1M").
+- **`opening.ts`**: `whyOf` (buying / renting / agent / exploring), `newHereOf`, `asks` (always / after a like / never). The path: a buyer, or someone who has not said, is asked everything (nine); a renter not the stage, the budget or the kind of home (six); someone exploring only schools, outside the door and new-or-grown-in, after a like; an agent nothing. Only a buyer's stage narrows (`strengthOf`), so only a buyer is dealt homes. City films first / none follow `q-live`. phase759's answers still read: "looking" as exploring, "moving" / "local" as new / lives here.
+**Decisions**:
+- The fourth answer is "I’m an agent" — **my pick, his to change**: he said a fourth could be added and not which. It is the one of the candidates that changes anything (an agent is asked nothing more); "Selling" would have behaved as exploring. It does not open the agent sign-up: that is the account page's, and a change to who is asked to sign in is his to make.
+- 「不要超过4个」 read as a rule for every list question, not only the first: six buttons at this size do not fit the card, and the samples showed it. So the budget lost a band against Search's five — the one place the two now differ.
+- The lead above the card is "A quick question": the row keeps its height (the card must not move), and it may not count.
+**Known**: on a phone that answered phase759's questions (his), `q-why` holds an old answer and is not asked again — "Reset preferences" on the You tab starts the opening over. The swipe event for Skip is the page turn's, as before. Not seen on a device: the buttons' heights on a 13 mini, the doors' labels at 22 on two lines.
+**Verified**: mobile tsc 0, vitest mobile 118 files / 1306 (`opening.test.ts` rewritten to the new path, 29), biome clean on the changed files (the one warning is main's).
+**Next steps**: his look on the phone (Metro); an OTA on his word.
+
+---
+
 ## 2026-12-07 21:24 UTC — phase761: demo — the question card, second round: big-type buttons, Skip, and an opening that does not assume a buyer
 
 **Objective**: Owner on phase760's four: 「要那种字大大的 看上去就像是button 然后可以skip option 重新设计一下 还有一个基本问题就是我们不要assume他们都是买房子的人」. Samples and a proposal; the app is not changed.

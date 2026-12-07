@@ -28,9 +28,9 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
-- Home feed: it now opens by asking about your move — what brings you here, how far along you are, and where you need to be near (or which city, if you already live in Atlanta) — three taps before the first video
-- Home feed: then five questions between the first videos — your budget (five price ranges to tap), a house or a townhome, whether schools decide it, a quiet street or coffee on foot, grown in or brand new
-- Home feed: what you answer decides what you see. New to Atlanta: city videos come first. Just looking around: no more questions until you like a place. Choosing an area: the places that fit everything you said come first. Looking at homes or ready to buy: places over your budget or of the wrong kind of home stop appearing, and homes for sale in the places that fit are mixed in
+- Home feed: it now opens with three quick questions before the first video — what brings you here (buying a home, renting, an agent, or just exploring), whether you live in Atlanta, and where you need to be near (or which city, if you live here)
+- Home feed: then a few questions between the first videos. Only someone buying is asked how far along they are, their budget, and house or townhome; buyers and renters are asked whether schools decide it, a quiet street or coffee on foot, and grown in or brand new. Someone just exploring is asked nothing more until they like a place
+- Home feed: what you answer decides what you see. New to Atlanta: city videos come first. Choosing an area: the places that fit everything you said come first. Looking at homes or ready to buy: places over your budget or of the wrong kind of home stop appearing, and homes for sale in the places that fit are mixed in
 - Home feed: "Which side of town" now comes later, as one of the either-or cards
 - Five more neighbourhood films — Bellmoore Park, River Walk, Grand Cascades, Arden on Lanier and Fripp Island — now end on the page of places around the neighbourhood, as Avensong and Windward do; the films themselves are unchanged
 - Search opens on the list of neighbourhoods, with the map behind a List | Map switch in the search box
@@ -45,7 +45,7 @@ over the last two years.
 - Search: Where, Price, Home and More are outlined buttons; one turns green when something is chosen in it
 - The first-time walk-through now also shows the question cards (and where to change your answers) and how to find a neighbourhood in Search; everyone sees it once more
 - Search has its own short walk-through the first time you open it: the filter buttons, the kinds, opening a place, typing a name, and the map
-- Home feed: above a question card, "Question 1 of 3" and a short bar show how far through the opening questions you are; above the other question cards, a line says where your answers are kept
+- Home feed: question cards have large buttons to tap and a small "Skip" underneath; no question has more than four answers
 - Search: the filter row reads Where · Price · Home · More; Price opens straight onto five price ranges to tap, with no chart or slider
 - Search: tapping the search box now shows your recent searches instead of the "You can look up" examples
 - Search: each neighbourhood in the list shows its city and price, without the school grade letter

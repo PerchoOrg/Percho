@@ -601,7 +601,7 @@ describe("place questions (phase427)", () => {
 		expect(order.indexOf("trees")).toBeLessThan(12);
 	});
 
-	it("are the seven the owner was shown, the three of phase741 and the six of phase759", () => {
+	it("are the seven the owner was shown, the three of phase741 and the opening's seven", () => {
 		expect(
 			TRADEOFFS.filter((t) => t.places)
 				.map((t) => t.id)
@@ -609,6 +609,7 @@ describe("place questions (phase427)", () => {
 		).toEqual([
 			"q-area",
 			"q-budget",
+			"q-live",
 			"q-near",
 			"q-schools",
 			"q-stage",
@@ -891,6 +892,6 @@ describe("asking a place question (generateFeed)", () => {
 			asked.add(q.id);
 			s = applyOption(s, q, q.options[0]?.id ?? "", i * 60_000);
 		}
-		expect([...asked]).toEqual(["q-why", "q-stage"]);
+		expect([...asked]).toEqual(["q-why", "q-live"]);
 	});
 });

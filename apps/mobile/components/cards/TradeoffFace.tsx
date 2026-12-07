@@ -139,11 +139,13 @@ import { SWIPE_THRESHOLD_RATIO } from "../../lib/gesture/decide-swipe";
 import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
+	QUESTION_SKIP_TAP_TARGET,
 	type TapSlot,
 } from "../../lib/gesture/tap-slot";
 import {
 	cardSurfaces,
 	colors,
+	fonts,
 	radii,
 	redline,
 	redlineRadii,
@@ -167,8 +169,8 @@ const CHECK_DISC = 20;
 /** The `or` node that rides the split. */
 const OR_NODE = 32;
 
-/** The label's line height; its slot holds two lines on every door. */
-const LABEL_LINE = 23;
+/** The label's line; its slot holds two lines on every door. */
+const LABEL_LINE = 27;
 /** The support line's height; how many lines is decided per CARD, not per door. */
 const SUPPORT_LINE = 15.5;
 
@@ -312,7 +314,12 @@ function Door({
 
 				<View style={styles.labelSlot}>
 					<View style={styles.labelRow}>
-						<Text style={styles.label} numberOfLines={2}>
+						<Text
+							style={styles.label}
+							numberOfLines={2}
+							adjustsFontSizeToFit
+							minimumFontScale={0.75}
+						>
 							{side.label}
 						</Text>
 						<Animated.View style={[styles.check, checkStyle]}>
@@ -557,12 +564,33 @@ export function TradeoffFace({
 
 			{/* The question's own headline. A single fixed prompt was fine for
 			    seven questions; with 32 it wastes the one line a buyer reads. */}
-			<Text style={styles.ask} numberOfLines={3}>
+			<Text
+				style={styles.ask}
+				numberOfLines={2}
+				adjustsFontSizeToFit
+				minimumFontScale={0.75}
+			>
 				{card.prompt}
 			</Text>
-			<Text style={styles.hint}>
-				{tapSlot ? "tap one" : "swipe either way"}
-			</Text>
+			{/* "Skip", small, where "tap one" stood (phase763; owner: 「skip放到小字
+			    放在下面吧」): the question may be left, and the card says so. */}
+			<View style={styles.skipRow} pointerEvents="box-none">
+				{tapSlot ? (
+					<View
+						style={styles.skip}
+						accessible
+						accessibilityRole="button"
+						accessibilityLabel="Skip this question"
+						onTouchStart={arm(QUESTION_SKIP_TAP_TARGET)}
+					>
+						<Text style={styles.hint}>Skip</Text>
+					</View>
+				) : (
+					<View style={styles.skip} pointerEvents="none">
+						<Text style={styles.hint}>swipe either way</Text>
+					</View>
+				)}
+			</View>
 		</View>
 	);
 }
@@ -603,10 +631,10 @@ const styles = StyleSheet.create({
 	 */
 	foot: {
 		position: "absolute",
-		top: 118,
+		top: 128,
 		left: 14,
 		right: 14,
-		bottom: 34,
+		bottom: 40,
 		zIndex: 4,
 		gap: 7,
 		justifyContent: "flex-end",
@@ -637,13 +665,15 @@ const styles = StyleSheet.create({
 	labelSlot: { height: LABEL_LINE * 2, justifyContent: "flex-end" },
 	labelRow: { flexDirection: "row", alignItems: "center", gap: 8 },
 	/**
-	 * Serif 21/23 — the community name's family one step down, because two of
-	 * these share the width one name gets.
+	 * The list question's button type (`OptionsFace`), a step down — 22 bold,
+	 * shrinking to fit two lines of half a card (phase763; owner, of the two
+	 * kinds of question card: one type). No `lineHeight`: iOS clips
+	 * auto-shrunk text against an explicit one. Serif 21/23 until then.
 	 */
 	label: {
-		...redlineText.place,
-		fontSize: 21,
-		lineHeight: LABEL_LINE,
+		fontFamily: fonts.ui,
+		fontSize: 22,
+		fontWeight: "700",
 		letterSpacing: -0.3,
 		color: redline.onPhoto,
 		flexShrink: 1,
@@ -715,9 +745,9 @@ const styles = StyleSheet.create({
 	},
 
 	/**
-	 * The question, on the top scrim. 27/29 — the community name's size, not the
-	 * redline's 32: it has to clear the badge above it and leave the doors their
-	 * own headline room below.
+	 * The question, on the top scrim: the list question's 31 bold (phase763),
+	 * two lines at most and shrinking to keep them clear of the doors' plates.
+	 * 27/29 in the serif until then.
 	 */
 	ask: {
 		position: "absolute",
@@ -725,20 +755,27 @@ const styles = StyleSheet.create({
 		left: 22,
 		right: 22,
 		zIndex: 7,
-		...redlineText.question,
-		fontSize: 27,
-		lineHeight: 29,
+		fontFamily: fonts.ui,
+		fontSize: 31,
+		fontWeight: "700",
+		letterSpacing: -0.6,
 		color: redline.onPhoto,
 	},
-	hint: {
+	skipRow: {
 		position: "absolute",
 		left: 0,
 		right: 0,
-		bottom: 13,
-		zIndex: 7,
-		...redlineText.micro,
-		fontSize: 12,
-		color: "rgba(255,255,255,0.6)",
-		textAlign: "center",
+		bottom: 0,
+		height: 40,
+		alignItems: "center",
+		zIndex: 8,
+	},
+	/** "Skip": a target of its own on the seam's foot, over both doors. */
+	skip: { height: 40, paddingHorizontal: 36, justifyContent: "center" },
+	hint: {
+		fontFamily: fonts.ui,
+		fontSize: 14,
+		fontWeight: "500",
+		color: "rgba(255,255,255,0.8)",
 	},
 });
