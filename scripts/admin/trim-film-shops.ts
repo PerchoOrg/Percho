@@ -10,6 +10,10 @@
  *     store of a chain (`oneStorePerChain`), then shops down to the film's
  *     allowance (`commercialAllowance` / `capCommercialPois`). Every other shot
  *     stays where it is, as it is.
+ *   · A shot whose photo the plan would no longer take — a map, a logo, a
+ *     flyer (`isEditorialReject`, by the photo's tags) — goes too: films cut
+ *     before a rule was written still carry what it now drops (phase768:
+ *     Martin's Landing's site map).
  *   · A narration line spoken only over removed shots is dropped; a line that
  *     names a removed place is said again without it (`lineWithout`, one small
  *     model call a line). If that call fails the film is not queued — a line
@@ -64,6 +68,7 @@ async function main() {
   );
   const { COMMERCIAL_BUCKETS, capCommercialPois, commercialAllowance, oneStorePerChain } =
     await import('../../apps/web/lib/poi/tour-steps/photos.js');
+  const { isEditorialReject } = await import('../../apps/web/lib/poi/tour-steps/shots.js');
 
   const { data: community } = await sb
     .from('communities')
@@ -116,9 +121,23 @@ async function main() {
       ? capCommercialPois({ surrounding: oneEach, bucketOf, distanceOf, max: allowed })
       : oneEach,
   );
+  const photoIds = clips.map((c) => c.photo_id ?? '').filter(Boolean);
+  const { data: tagged } = await sb.from('poi_photos').select('id, ai_tags').in('id', photoIds);
+  const rejectedPhotos = new Set(
+    (tagged ?? [])
+      .filter((p) => {
+        const t = (p.ai_tags ?? {}) as { primary_category?: string; description?: string };
+        return isEditorialReject(t);
+      })
+      .map((p) => p.id as string),
+  );
   const removed = new Set(
     clips
-      .filter((c) => c.bucket !== 'amenities' && !kept.has(c.poi_id ?? ''))
+      .filter(
+        (c) =>
+          (c.bucket !== 'amenities' && !kept.has(c.poi_id ?? '')) ||
+          rejectedPhotos.has(c.photo_id ?? ''),
+      )
       .map((c) => c.photo_id ?? ''),
   );
   if (removed.size === 0) {
@@ -145,7 +164,10 @@ async function main() {
 
   console.log(`${community.name}: ${clips.length} → ${next.length} shots (allowance ${allowed})`);
   for (const c of clips)
-    if (removed.has(c.photo_id ?? '')) console.log(`  − ${c.bucket}: ${c.poi_name}`);
+    if (removed.has(c.photo_id ?? ''))
+      console.log(
+        `  − ${c.bucket}: ${c.poi_name}${rejectedPhotos.has(c.photo_id ?? '') ? ' (map / logo / flyer)' : ''}`,
+      );
   for (const e of edits) {
     const was = String(segments[e.at]?.text ?? '');
     console.log(

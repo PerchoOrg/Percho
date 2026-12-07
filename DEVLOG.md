@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:10 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
+
+**Objective**: Owner reviewing phase766: 「ml - 一个地图 视频里很不清楚 要删掉 还是能看到名字页面？你到底有没有修 ？这一个问题一直出现」, 「cl - 结构很乱 没有社区内部的内容 很多商铺 名字页还在」, 「sg - 名字页…」.
+**Found**:
+- The name page: the links I sent were `https://percho.co/watch/c/<slug>`. The apex answers 308 to `www`, and iOS hands only `www.percho.co` links to the app, so they opened the WEB watch page — which plays the whole film, name card included (`cf_stream_uid`, the shared film's ending, unchanged by design). The app's cut (`body_stream_uid`) for Martin's Landing, Cardinal Lake and Suwanee Green was read to its last frame (−1.0 / −0.6 / −0.4 / −0.2 / −0.05 s): no name on any. Review links from now on are `www.percho.co`.
+- The map: Martin's Landing's shot 7 is "A color-coded site map of the Martin's Landing community…". `PLAN_START` (phase710) counted words as `\w+`, so a hyphen broke it. Scanned all 1,377 live shots: four maps — Martin's Landing and Northbrooke ("Top-down architectural site plan rendering…") missed by the hyphen, Echelon ("Information sign with a detailed trail map…") missed because the map is named late, Governors Preserve caught but cut before the rule.
+- Cardinal Lake: four own shots (pool, three lake views), H Mart between Duluth Town Green and the schools, three shops at the end, and the line "H Mart anchors regional dining." (a grocery, my phase766 rewrite kept it as dining). My batch-1 test was shop count and split kinds only; it does not see a thin own act or a shop out of place. Not a removal job.
+**Actions**:
+- `shots.ts` `PLAN_START`: words may carry `'` or `-`; an information / trail / park / wayfinding / directory sign, board or kiosk that mentions a map is a map. The existing keep case ("Entrance sign for Union Hill Park beside a trail map.") still keeps. Test with the three missed descriptions. Against the live shots it catches exactly the four maps.
+- `trim-film-shops.ts`: also removes a shot whose photo `isEditorialReject` now drops.
+- Martin's Landing `af4a302a…` (whole `4b5bd52d…`, body `113058fc…`): 27 → 26 shots, the map out; the line over it kept word for word with `--say` (the model had cut "to Martin's Landing"), so all four lines are stored takes, no voice model. Main Event Alpharetta's clip set to the film's pan_lr for the cut and put back. First 30 s looked at: no map.
+**Next steps**: Cardinal Lake goes to the re-plan batch (shown before it goes live). Northbrooke and Governors Preserve lose their maps in batch 2, Echelon in batch 3. White Columns' A/B.
+
 ## 2026-12-07 22:22 UTC — phase767: someone new is asked a part of Atlanta too — "near where" names no city
 
 **Objective**: Owner, to phase765's open question (whether "Where do you need to be near?" should go as broad as "Which part of Atlanta?" had): 「go」.

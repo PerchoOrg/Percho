@@ -188,8 +188,13 @@ const BRAND_LOGO_START =
  * A map or a plan named first: a trail-map board is not the park it stands in.
  * Union Hill Park's one usable photo was "Informational map sign for Big Creek
  * Greenway", and it played as the park in Windward's re-cut (phase710).
+ * A word with a hyphen counts as a word ("A color-coded site map of the
+ * Martin's Landing community" played in its film), and an information or trail
+ * board that carries a map is one too, wherever the map is named (Echelon's
+ * "Information sign with a detailed trail map …") — phase768.
  */
-const PLAN_START = /^(an? |the )?(\w+ ){0,3}(map|site ?plan|master ?plan|plat)\b/i;
+const PLAN_START =
+  /^(an? |the )?([\w'-]+ ){0,3}(map|site ?plan|master ?plan|plat)\b|^(an? |the )?(information(al)?|trail|park|wayfinding|directory) (sign|board|kiosk)\b.*\bmap\b/i;
 export const EDITORIAL_DROP_REASON =
   'food, a business interior, a pet, a logo, a flyer or a map — nothing for a buyer';
 

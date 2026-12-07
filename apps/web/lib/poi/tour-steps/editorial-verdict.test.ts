@@ -78,6 +78,22 @@ describe('initialVerdict — the editorial rejects', () => {
     ).toBe(false);
   });
 
+  it('drops a map whose description opens on a hyphenated word, and a trail board with a map', () => {
+    for (const description of [
+      "A color-coded site map of the Martin's Landing community, highlighting various residential neighborhoods.",
+      'Top-down architectural site plan rendering of a community clubhouse, swimming pool, tennis court.',
+      'Information sign with a detailed trail map for Birmingham Park in Milton.',
+    ]) {
+      expect(isEditorialReject({ primary_category: 'other', description })).toBe(true);
+    }
+    expect(
+      isEditorialReject({
+        primary_category: 'signage',
+        description: 'A stone entrance sign for Birmingham Park with landscaping.',
+      }),
+    ).toBe(false);
+  });
+
   it("leaves an agent's own upload alone", () => {
     expect(initialVerdict(photo({ primary_category: 'interior' }, 'agent_upload'))).toEqual({
       ok: true,
