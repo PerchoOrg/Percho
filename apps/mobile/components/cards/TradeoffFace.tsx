@@ -128,6 +128,7 @@ import Animated, {
 	type AnimatedStyle,
 	type SharedValue,
 	interpolate,
+	useAnimatedReaction,
 	useAnimatedStyle,
 	useDerivedValue,
 	useSharedValue,
@@ -354,10 +355,22 @@ interface TradeoffFaceProps {
 	tapSlot?: SharedValue<TapSlot>;
 	/** The side already chosen: its door opens and stays open. */
 	chosen?: "left" | "right" | undefined;
+	/**
+	 * The door just tapped, written by the feed the moment the tap lands
+	 * (phase752). The door opens from it on the UI thread, so the answer is
+	 * seen before the feed has recorded it — `chosen` arrives after.
+	 */
+	opening?: SharedValue<DoorOpening | null>;
+}
+
+/** A door being opened: which card's, and which side. */
+export interface DoorOpening {
+	cardId: string;
+	side: "left" | "right";
 }
 
 /** How long the doors take to open on a tap. */
-const OPEN_MS = 280;
+export const DOOR_OPEN_MS = 280;
 
 export function TradeoffFace({
 	card,
@@ -365,6 +378,7 @@ export function TradeoffFace({
 	cardWidth,
 	tapSlot,
 	chosen,
+	opening,
 }: TradeoffFaceProps) {
 	const span = cardWidth * SWIPE_THRESHOLD_RATIO;
 
@@ -380,9 +394,20 @@ export function TradeoffFace({
 	useEffect(() => {
 		picked.value = withTiming(
 			chosen === "left" ? -span : chosen === "right" ? span : 0,
-			{ duration: OPEN_MS },
+			{ duration: DOOR_OPEN_MS },
 		);
 	}, [chosen, span, picked]);
+	const cardId = card.id;
+	useAnimatedReaction(
+		() => opening?.value ?? null,
+		(now, before) => {
+			if (now === null || now === before || now.cardId !== cardId) return;
+			picked.value = withTiming(now.side === "left" ? -span : span, {
+				duration: DOOR_OPEN_MS,
+			});
+		},
+		[cardId, span],
+	);
 	const byTap = tapSlot !== undefined;
 	const lean = useDerivedValue(() => (byTap ? picked.value : tx.value));
 	const arm = (target: string) => () => {
