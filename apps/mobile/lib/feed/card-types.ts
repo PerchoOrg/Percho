@@ -311,7 +311,7 @@ export interface CommunityCardV3 {
 	 */
 	homeFacts?: CommunityHomeFacts;
 	/**
-	 * What homes here cost (phase778): the 10th to the 90th FMLS sale, or of
+	 * What homes here cost (phase776): the 10th to the 90th FMLS sale, or of
 	 * today's list prices where too few sold. The Search tile prints it and
 	 * the finder's Price matches on it. Absent from an older server.
 	 */

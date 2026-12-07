@@ -264,7 +264,7 @@ function Tile({
 }) {
 	const { card } = entry;
 	const cells = card.glance?.cells ?? [];
-	// The range where FMLS has one (phase778), else the card's own figure.
+	// The range where FMLS has one (phase776), else the card's own figure.
 	const price = card.priceRange ? rangeWords(card.priceRange) : cells[0]?.value;
 	return (
 		<PlaceTile
