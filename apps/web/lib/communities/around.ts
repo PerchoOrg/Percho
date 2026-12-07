@@ -59,6 +59,15 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set([
   'grand-cascades',
   'arden-on-lanier',
   'fripp-island',
+  // phase766: the first films trimmed of their surplus shops.
+  'martin-s-landing-2',
+  'cardinal-lake',
+  'suwanee-green',
+  'towne-village-at-suwanee-dam',
+  'millcroft',
+  'great-sky',
+  'westside-commons',
+  'hedgerows',
 ]);
 /**
  * The cities whose cards end on it (phase714): Suwanee first, on his word
