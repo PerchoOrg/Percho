@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:46 UTC — phase781: batch 2's sample — Sterling on the Lake trimmed of its surplus shops, ending on its places
+
+**Objective**: Owner: 「做」 — the sample before the other sixteen films that need 4–8 shop shots removed.
+**Actions**: `trim-film-shops.ts --slug sterling-on-the-lake`: 24 → 16 shots (allowance 4). Out: Atlanta Falcons Training Camp, Chick-fil-A, La Casa del Taco, Publix at Friendship Springs and at Golden Park (Village Shops Publix, the nearest, stays), Stonebridge Village ×2 (both photos a Home Depot), Workout Anytime. Own act (sales centre, clubhouse, lake dock, landscaped walls) untouched; no map, no shop out of place. Four lines changed, all written by hand as removals only — the model had left "A Publix storefront…" over a line whose Publix shot was gone and "Browse retail displays…" over removed shots: "Pass the log cabin dog park." / "The Home Depot garden center covers everyday errands." / "Stop at Village Shops Publix." / "Lucky Goat Coffee has an outdoor patio." No clip drift. `around` 26 places linked. `AROUND_COMMUNITIES` += `sterling-on-the-lake`.
+**Live**: assembly `513e5fd5…`, whole `d5af661d…`, body `9ccee7c0…` (45.1 s). Files match the shot list; contact sheet and last frame looked at.
+**Voice**: none of its takes were stored (cut 2026-12-03 17:07), so all eight lines were voiced new in one request, four sped up to fit the shorter cut, two shifted.
+**Next steps**: owner looks at the sample; then the other sixteen on his word.
+
 ## 2026-12-07 23:42 UTC — phase780.2: production OTA — the Saved/Search tile, price ranges, the server-answered finder; a race with another session's OTA, put right
 
 **Objective**: Owner: 「ota」, to a message that listed this session's work only.

@@ -68,6 +68,8 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set([
   'great-sky',
   'westside-commons',
   'hedgerows',
+  // phase781: batch 2's sample.
+  'sterling-on-the-lake',
 ]);
 /**
  * The cities whose cards end on it (phase714): Suwanee first, on his word
