@@ -431,8 +431,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "density",
 		places: true,
-		first: 8,
-		part: "live",
 		prompt: "What’s outside the door?",
 		left: {
 			label: "A quiet street",
@@ -478,8 +476,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "neighborhood-age",
 		places: true,
-		first: 9,
-		part: "live",
 		prompt: "Grown in, or brand new?",
 		left: {
 			label: "Grown in",
@@ -880,8 +876,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "layout",
 		axis: "home-kind",
 		places: true,
-		first: 6,
-		part: "live",
 		prompt: "A house, or a townhome?",
 		left: {
 			label: "A house and a yard",
@@ -928,13 +922,12 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	// below is `/demos/question-card-v2` as he answered it (「好」, a fourth
 	// answer to the first, 「不要超过4个」).
 	//
-	// Three before the first film (`part: "move"`): why, whether they live in
-	// Atlanta, near where. Then between films (`part: "live"`): for a buyer
-	// how far along, the budget and the kind of home (`to-home-kind`); for a
-	// buyer and a renter schools, what is outside the door
-	// (`to-quiet-vs-walkable`) and new or grown in
-	// (`to-trees-vs-new-streets`). None needs a place name to answer. What
-	// each does is `opening.ts`.
+	// Three, all before the first film (phase769; owner, after phase759's
+	// eight: 「改成3个问题 最重要的就行」): why, near where, and for a buyer the
+	// budget. Whether they live in Atlanta, how far along and schools are
+	// retired; the kind of home, what is outside the door and new or grown in
+	// are trade-offs again, dealt between films. None needs a place name to
+	// answer. What each does is `opening.ts`.
 	//
 	// They ask about the move and the place wanted, never about who is moving
 	// (children, age, origin): a feed ordered by that would be steering.
@@ -962,7 +955,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "live",
 		places: true,
-		first: 2,
+		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
+		// answer already given is still read.
+		retired: true,
 		part: "move",
 		prompt: "Do you live in Atlanta?",
 		left: NO_DOOR,
@@ -978,7 +973,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "near",
 		places: true,
-		first: 3,
+		first: 2,
 		part: "move",
 		prompt: "Where do you need to be near?",
 		left: NO_DOOR,
@@ -991,7 +986,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "near",
 		places: true,
-		first: 3,
+		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
+		// answer already given is still read.
+		retired: true,
 		part: "move",
 		prompt: "Which part of Atlanta?",
 		left: NO_DOOR,
@@ -1007,7 +1004,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "stage",
 		places: true,
-		first: 4,
+		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
+		// answer already given is still read.
+		retired: true,
 		part: "live",
 		prompt: "How far along are you?",
 		left: NO_DOOR,
@@ -1025,8 +1024,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "budget",
 		places: true,
-		first: 5,
-		part: "live",
+		first: 3,
+		part: "move",
 		prompt: "What’s your budget?",
 		left: NO_DOOR,
 		right: NO_DOOR,
@@ -1042,7 +1041,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "schools",
 		places: true,
-		first: 7,
+		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
+		// answer already given is still read.
+		retired: true,
 		part: "live",
 		prompt: "Do schools decide it?",
 		left: {

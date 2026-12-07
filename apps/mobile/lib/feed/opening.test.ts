@@ -1,5 +1,6 @@
 /**
- * The opening questions (phase759; reworded phase763) against the live pool
+ * The opening questions (phase759; reworded phase763; three since phase769)
+ * against the live pool
  * of 2026-12-07 — what the answers about the person change in the deck, and
  * what each answer about the place asks of it.
  */
@@ -91,23 +92,26 @@ const places = (cards: readonly FeedCardV3[]) =>
 	cards.filter((c): c is CommunityCardV3 => c.kind === "community");
 
 describe("the bank's opening questions", () => {
-	it("are nine and one more for someone who lives here, none needing a place name", () => {
+	/** Owner, 2026-12-07, after phase759's eight: 「改成3个问题 最重要的就行」. */
+	it("are three, all before the first film: why, near where, the budget", () => {
 		expect(OPENERS.map((q) => [q.id, q.part])).toEqual([
 			["q-why", "move"],
-			["q-live", "move"],
 			["q-near", "move"],
-			["q-area", "move"],
-			["q-stage", "live"],
-			["q-budget", "live"],
-			["to-home-kind", "live"],
-			["q-schools", "live"],
-			["to-quiet-vs-walkable", "live"],
-			["to-trees-vs-new-streets", "live"],
+			["q-budget", "move"],
 		]);
-		// The side of town names highways: a trade-off.
-		expect(question("to-side").first).toBeUndefined();
-		// The two-figure budget is kept for its answers and never asked.
-		expect(question("to-budget").retired).toBe(true);
+		// Kept for the answers they have, never asked again.
+		for (const id of ["to-budget", "q-live", "q-area", "q-stage", "q-schools"])
+			expect(question(id).retired, id).toBe(true);
+		// Trade-offs again, dealt between films; the side of town names highways.
+		for (const id of [
+			"to-home-kind",
+			"to-quiet-vs-walkable",
+			"to-trees-vs-new-streets",
+			"to-side",
+		]) {
+			expect(question(id).first, id).toBeUndefined();
+			expect(question(id).retired, id).toBeUndefined();
+		}
 	});
 
 	/** Owner, 2026-12-07: 「不要超过4个」. */
@@ -132,47 +136,25 @@ describe("the bank's opening questions", () => {
 	/** Owner, 2026-12-07: 「我们不要assume他们都是买房子的人」. */
 	it("asks only a buyer about buying", () => {
 		const path = (s: SignalState) => openingPath(s.answers).map((q) => q.id);
-		const BUYER = [
-			"q-why",
-			"q-live",
-			"q-near",
-			"q-stage",
-			"q-budget",
-			"to-home-kind",
-			"q-schools",
-			"to-quiet-vs-walkable",
-			"to-trees-vs-new-streets",
-		];
+		const BUYER = ["q-why", "q-near", "q-budget"];
 		// Not said yet: asked as a buyer would be.
 		expect(path(EMPTY_SIGNALS)).toEqual(BUYER);
 		expect(path(said({ "q-why": "buying" }))).toEqual(BUYER);
-		// A renter: not how far along, the budget or the kind of home.
-		expect(path(said({ "q-why": "renting" }))).toEqual([
-			"q-why",
-			"q-live",
-			"q-near",
-			"q-schools",
-			"to-quiet-vs-walkable",
-			"to-trees-vs-new-streets",
-		]);
-		// Someone exploring: only how to live, and only after a like (`asks`).
-		expect(path(said({ "q-why": "exploring" }))).toEqual([
-			"q-why",
-			"q-schools",
-			"to-quiet-vs-walkable",
-			"to-trees-vs-new-streets",
-		]);
+		// A renter: not the budget — every price on file is a sale price.
+		expect(path(said({ "q-why": "renting" }))).toEqual(["q-why", "q-near"]);
+		// Someone exploring: nothing about a move; trade-offs after a like (`asks`).
+		expect(path(said({ "q-why": "exploring" }))).toEqual(["q-why"]);
 		expect(path(said({ "q-why": "agent" }))).toEqual(["q-why"]);
 		expect(asks(said({ "q-why": "agent" }).answers)).toBe("never");
 		expect(asks(said({ "q-why": "exploring" }).answers)).toBe("after-like");
 		expect(asks(said({ "q-why": "renting" }).answers)).toBe("always");
 	});
 
-	it("asks someone new where they need to be near, and someone who lives here which city", () => {
+	it("does not ask near where of a phone that said it lives here (phase759–767), which was asked which part", () => {
 		const path = (s: SignalState) => openingPath(s.answers).map((q) => q.id);
 		expect(path(said({ "q-live": "new" }))).toContain("q-near");
-		expect(path(said({ "q-live": "yes" }))).toContain("q-area");
 		expect(path(said({ "q-live": "yes" }))).not.toContain("q-near");
+		expect(path(said({ "q-live": "yes" }))).not.toContain("q-area");
 	});
 
 	it("reads phase759's answers: looking was exploring, moving and local said where from", () => {
@@ -194,20 +176,19 @@ describe("where the deck asks", () => {
 		expect(at).toEqual([0, 1, 2, 4, 6, 8, 10, 12, 14, 18, 22]);
 	});
 
-	it("opens on why, where from and near where, then asks the rest between films", () => {
+	it("opens on why, near where and the budget, then films with a trade-off now and then", () => {
 		const cards = deal(EMPTY_SIGNALS, 14);
-		expect(ids(cards).slice(0, 3)).toEqual(["q-why", "q-live", "q-near"]);
+		expect(ids(cards).slice(0, 3)).toEqual(["q-why", "q-near", "q-budget"]);
 		expect(cards[3]?.kind).toBe("community");
-		expect([4, 6, 8, 10, 12].map((i) => cards[i]?.id)).toEqual([
-			"q-stage",
-			"q-budget",
-			"to-home-kind",
-			"q-schools",
-			"to-quiet-vs-walkable",
-		]);
-		// A film between every two.
-		for (const i of [5, 7, 9, 11, 13])
-			expect(cards[i]?.kind).not.toBe("tradeoff");
+		const asked = cards.flatMap((c, i) =>
+			i >= 3 && c.kind === "tradeoff" ? [i] : [],
+		);
+		// Three places between two questions once the opening is done.
+		for (const i of asked) expect(i % 4, `card ${i}`).toBe(2);
+		for (const i of asked) {
+			const c = cards[i];
+			expect(c?.kind === "tradeoff" && c.first, c?.id).toBeUndefined();
+		}
 		cards.forEach((c, i) => {
 			if (c.kind === "tradeoff") expect(isQuestionPosition(i)).toBe(true);
 		});
@@ -229,23 +210,7 @@ describe("where the deck asks", () => {
 	});
 
 	/** Owner, 2026-12-07: 「哪个城市太具体了。你可以说大的范围 比如north atlanta」. */
-	it("asks someone who lives here a part of Atlanta, not a city", () => {
-		const area = deal(said({ "q-live": "yes" }), 3).find(
-			(c): c is TradeoffCardV3 => c.id === "q-area",
-		);
-		expect(area?.prompt).toBe("Which part of Atlanta?");
-		expect(area?.options?.map((o) => [o.label, o.support])).toEqual([
-			["North Atlanta", "Cumming · Alpharetta · Johns Creek"],
-			["Northeast Atlanta", "Suwanee · Hoschton · Buford"],
-			["Northwest Atlanta", "Canton · Kennesaw"],
-		]);
-		expect(area?.options?.[0]).toMatchObject({
-			id: "north",
-			where: { field: "region", value: "north" },
-		});
-	});
-
-	it("asks someone new the same parts, and intown, which is a reach from Midtown", () => {
+	it("asks the parts of Atlanta, and intown, which is a reach from Midtown", () => {
 		const near = deal(EMPTY_SIGNALS, 3).find(
 			(c): c is TradeoffCardV3 => c.id === "q-near",
 		);
@@ -266,21 +231,12 @@ describe("where the deck asks", () => {
 		expect(fits("north")).toBe(30);
 		expect(fits("northwest")).toBe(5);
 		// Intown leaves both highways open: the side of town may still be asked.
-		const intown = said({
-			"q-why": "buying",
-			"q-live": "new",
-			"q-near": "intown",
-		});
+		const intown = said({ "q-why": "buying", "q-near": "intown" });
 		expect(ids(deal(intown, 40))).toContain("to-side");
 	});
 
 	it("puts the places of the part chosen first, and its side of town is not asked again", () => {
-		const s = said({
-			"q-why": "buying",
-			"q-live": "yes",
-			"q-area": "northeast",
-			"q-stage": "choosing",
-		});
+		const s = said({ "q-why": "buying", "q-near": "northeast" });
 		const [region] = conditionsOf(s.answers);
 		const cards = deal(s, 40);
 		const first = places(cards).slice(0, 8);
@@ -293,12 +249,11 @@ describe("where the deck asks", () => {
 	it("asks a question once answered no more, and a film takes its place", () => {
 		const done = said({
 			"q-why": "buying",
-			"q-live": "new",
 			"q-near": "north",
+			"q-budget": "to750",
 		});
 		const cards = deal(done, 6);
-		expect(cards.slice(0, 3).every((c) => c.kind !== "tradeoff")).toBe(true);
-		expect(cards[4]?.id).toBe("q-stage");
+		expect(cards.every((c) => c.kind !== "tradeoff")).toBe(true);
 	});
 });
 
@@ -312,15 +267,11 @@ describe("why they are here", () => {
 			"right",
 		);
 		const asked = ids(deal(liked).filter((c) => c.kind === "tradeoff"));
-		expect(asked[0]).toBe("q-schools");
-		for (const id of [
-			"q-live",
-			"q-near",
-			"q-stage",
-			"q-budget",
-			"to-home-kind",
-		])
-			expect(asked).not.toContain(id);
+		expect(asked.length).toBeGreaterThan(0);
+		for (const id of asked) {
+			expect(question(id).first, id).toBeUndefined();
+			expect(question(id).retired, id).toBeUndefined();
+		}
 	});
 
 	it("an agent is asked nothing more, whatever they like", () => {
@@ -333,9 +284,11 @@ describe("why they are here", () => {
 	});
 
 	it("a renter is asked no budget and is never narrowed by a stage", () => {
-		const renter = said({ "q-why": "renting", "q-live": "new" });
-		const asked = ids(deal(renter).filter((c) => c.kind === "tradeoff"));
-		expect(asked.slice(0, 2)).toEqual(["q-near", "q-schools"]);
+		const renter = said({ "q-why": "renting" });
+		const cards = deal(renter);
+		expect(cards[0]?.id).toBe("q-near");
+		expect(cards[1]?.kind).not.toBe("tradeoff");
+		const asked = ids(cards.filter((c) => c.kind === "tradeoff"));
 		expect(asked).not.toContain("q-budget");
 		expect(asked).not.toContain("q-stage");
 		expect(
@@ -371,11 +324,13 @@ describe("why they are here", () => {
 	});
 });
 
-describe("how far along the buyer is", () => {
-	const want = { "q-budget": "to750", "to-home-kind": "left" };
+describe("how hard the answers act", () => {
+	const want = { "q-budget": "to750", "q-near": "north" };
 
-	it("sets how hard an answer acts", () => {
+	it("a buyer's lead; how far along, from a phone that answered it (phase759–767)", () => {
 		expect(strengthOf(undefined)).toBe("soft");
+		expect(strengthOf(said({ "q-why": "buying" }).answers)).toBe("strong");
+		expect(strengthOf(said({ "q-why": "renting" }).answers)).toBe("soft");
 		expect(strengthOf(said({ "q-stage": "starting" }).answers)).toBe("soft");
 		expect(strengthOf(said({ "q-stage": "choosing" }).answers)).toBe("strong");
 		expect(strengthOf(said({ "q-stage": "homes" }).answers)).toBe("strict");
@@ -394,16 +349,16 @@ describe("how far along the buyer is", () => {
 		).length;
 	};
 
-	it("just starting: the places that fit lead, and others still come", () => {
-		const s = said({ "q-live": "yes", "q-stage": "starting", ...want });
+	it("not said why: the places that fit lead, and others still come", () => {
+		const s = said(want);
 		const dealt = places(deal(s, 40));
 		const n = fits(s, dealt.slice(0, 12));
 		expect(n).toBeGreaterThanOrEqual(6);
 		expect(n).toBeLessThan(12);
 	});
 
-	it("choosing an area: every place that fits comes before any that does not", () => {
-		const s = said({ "q-live": "yes", "q-stage": "choosing", ...want });
+	it("buying: every place that fits comes before any that does not", () => {
+		const s = said({ "q-why": "buying", ...want });
 		const conditions = conditionsOf(s.answers);
 		const all = pool.communities.filter(
 			(c) => standingOf(communityFeatures(c), conditions).misses === 0,
@@ -416,8 +371,8 @@ describe("how far along the buyer is", () => {
 		);
 	});
 
-	it("looking at homes: a place over the budget, or of the wrong kind, is not dealt", () => {
-		const s = said({ "q-live": "yes", "q-stage": "homes", ...want });
+	it("looking at homes (phase759–767): a place over the budget is not dealt", () => {
+		const s = said({ "q-stage": "homes", ...want });
 		const conditions = conditionsOf(s.answers);
 		const dealt = places(deal(s, 140));
 		expect(dealt.length).toBeGreaterThan(0);
@@ -430,18 +385,27 @@ describe("how far along the buyer is", () => {
 	});
 
 	it("keeps the whole catalogue when the conditions would leave a handful", () => {
-		// Over $1M and a townhome: no such place here.
-		const s = said({
-			"q-stage": "ready",
-			"q-budget": "over1m",
-			"to-home-kind": "right",
-		});
+		// Every band holds eleven places or more; the two-figure budget, kept
+		// from before the bands, can ask for a price no place here has.
+		const ready = said({ "q-stage": "ready" });
+		const s: SignalState = {
+			...ready,
+			answers: [
+				...(ready.answers ?? []),
+				{
+					axis: "budget",
+					cardId: "to-budget",
+					chose: "left",
+					value: 6_000_000,
+				},
+			],
+		};
 		expect(new Set(ids(places(deal(s, 140)))).size).toBe(
 			pool.communities.length,
 		);
 	});
 
-	it("deals a home from a place still in the deck to a buyer looking at homes", () => {
+	it("deals a home from a place still in the deck to a buyer", () => {
 		const place = pool.communities.find((c) => c.slug === "hillbrooke");
 		if (!place) throw new Error("no Hillbrooke in the fixture");
 		const home = {
@@ -449,6 +413,12 @@ describe("how far along the buyer is", () => {
 			id: "home-1",
 			communityId: place.slug,
 		} as ListingCardV3;
+		expect(ids(deal(said({ "q-why": "buying" }), 26, [home]))).toContain(
+			"home-1",
+		);
+		expect(ids(deal(said({ "q-why": "renting" }), 26, [home]))).not.toContain(
+			"home-1",
+		);
 		const looking = deal(said({ "q-stage": "homes" }), 26, [home]);
 		expect(looking.findIndex((c) => c.id === "home-1")).toBeGreaterThan(-1);
 		looking.forEach((c, i) => {
@@ -483,21 +453,24 @@ describe("what an answer asks of a place", () => {
 		).toEqual([]);
 	});
 
-	it("a price band, the kind of home and top schools are conditions; the first two are strict", () => {
+	it("a price band and a part of Atlanta are conditions; the price band is strict", () => {
 		const c = conditionsOf(
-			said({ "q-budget": "to750", "to-home-kind": "left", "q-schools": "left" })
-				.answers,
+			said({ "q-budget": "to750", "q-near": "north" }).answers,
 		);
-		expect(c.map((x) => x.strict)).toEqual([true, true, false]);
-		// White Columns: $1.2M, houses, A+.
+		expect(c.map((x) => x.strict)).toEqual([true, false]);
+		// White Columns: $1.2M, in Milton.
 		const wc = of("white-columns");
-		expect(c.map((x) => x.fit(wc))).toEqual([false, true, true]);
+		expect(c.map((x) => x.fit(wc))).toEqual([false, true]);
 		expect(standingOf(wc, c)).toEqual({ misses: 1, out: true });
 	});
 
+	it("the kind of home, answered as an opener (phase759–767), is a trade-off now: no condition", () => {
+		expect(conditionsOf(said({ "to-home-kind": "right" }).answers)).toEqual([]);
+	});
+
 	it("a place with no figure half-misses, and is never taken out for it", () => {
-		const bare = { ...of("white-columns"), homeKinds: undefined };
-		const c = conditionsOf(said({ "to-home-kind": "right" }).answers);
+		const bare = { ...of("white-columns"), price: undefined };
+		const c = conditionsOf(said({ "q-budget": "to750" }).answers);
 		expect(standingOf(bare, c)).toEqual({ misses: 0.5, out: false });
 	});
 
@@ -559,7 +532,11 @@ describe("an answer, as it is kept and read", () => {
 			count: 12,
 			listings: false,
 		});
-		expect(ids(cold.cards).slice(0, 3)).toEqual(["q-why", "q-live", "q-near"]);
+		expect(ids(cold.cards).slice(0, 3)).toEqual([
+			"q-why",
+			"q-near",
+			"q-budget",
+		]);
 		// The feed deals again from the very next card (`OPENING_HOLD`).
 		const next = recomposeTail(cold.cards, 1, {
 			stage: 4,
@@ -574,26 +551,24 @@ describe("an answer, as it is kept and read", () => {
 		expect(next.slice(1).some((c) => c.kind === "tradeoff")).toBe(false);
 	});
 
-	it("someone who lives here, answered on the second card, is asked the city in place of near where", () => {
-		const why = said({ "q-why": "buying" });
+	it("renting, answered on the deck's first card, takes the budget away", () => {
 		const cold = generateFeed({
 			stage: 4,
-			signals: why,
+			signals: EMPTY_SIGNALS,
 			pool,
 			seenIds: [],
 			count: 12,
-			rotate: 1,
 			listings: false,
 		});
-		expect(ids(cold.cards).slice(0, 2)).toEqual(["q-live", "q-near"]);
 		const next = recomposeTail(cold.cards, 1, {
 			stage: 4,
-			signals: said({ "q-why": "buying", "q-live": "yes" }),
+			signals: said({ "q-why": "renting" }),
 			pool,
 			seenIds: [],
 			listings: false,
 			rotateEnd: cold.nextRotate,
 		});
-		expect(ids(next).slice(0, 2)).toEqual(["q-live", "q-area"]);
+		expect(ids(next).slice(0, 2)).toEqual(["q-why", "q-near"]);
+		expect(ids(next)).not.toContain("q-budget");
 	});
 });

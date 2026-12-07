@@ -35,6 +35,25 @@ rotation, not on the way in.
 - Martin's Landing `af4a302a…` (whole `4b5bd52d…`, body `113058fc…`): 27 → 26 shots, the map out; the line over it kept word for word with `--say` (the model had cut "to Martin's Landing"), so all four lines are stored takes, no voice model. Main Event Alpharetta's clip set to the film's pan_lr for the cut and put back. First 30 s looked at: no map.
 **Next steps**: Cardinal Lake goes to the re-plan batch (shown before it goes live). Northbrooke and Governors Preserve lose their maps in batch 2, Echelon in batch 3. White Columns' A/B.
 
+---
+
+## 2026-12-07 22:41 UTC — phase769: the feed opens on three questions — why, near where, the budget; the tutorial's answers step follows
+
+**Objective**: Owner, preparing a build that has to be stable for agents and users, on phase759's eight opening questions (13 first cards holding 8): 「改成3个问题 最重要的就行 改教程」.
+**Actions** (`apps/mobile/lib/feed`):
+- `content.ts` — openers are `q-why` (1), `q-near` (2), `q-budget` (3), all `part: "move"`, so all three come before the first film. `q-live`, `q-area`, `q-stage`, `q-schools` are `retired` (never dealt; an answer a phone holds is still read). `to-home-kind`, `to-quiet-vs-walkable`, `to-trees-vs-new-streets` lose `first` and are trade-offs again, dealt between films by `pickPlaceQuestion`.
+- `opening.ts` — `strengthOf`: a buyer who has not said how far along (everyone from now on) is `strong` — the places that fit come first, nothing is taken out; `dealsHomes`: such a buyer is dealt homes. A phone's old `q-stage` answer keeps acting as before. `q-near` is asked of anyone moving except a phone that said it lives here (it was asked which part). The header's table rewritten.
+- `generate-feed.ts` — `isQuestionPosition`'s comment: 4–12 now only re-ask an opening question skipped once.
+- `tutorial.ts` — step six is "Your answers set the order": by the time the tutorial shows (the first film, phase759) the opening questions are behind them.
+- Tests: `opening.test.ts` rewritten for the three (31); `place-score.test.ts`'s first two are `q-why`, `q-near`.
+**Paths**: buyer — why · near · budget · film…; renter — why · near · film… (no budget: every price on file is a sale price); exploring — why · film…, trade-offs after a like; agent — why · films. Trade-offs at cards 6, 10, 14, …
+**Decisions**: the three are the ones that decide most: why decides what is asked and dealt at all; near where and the budget are the two heaviest parts of the score. "How far along" went with them because without it a buyer could not be told apart from a browser — so `buying` now stands for it, at `strong` rather than `strict`: a build for agents and new users should never empty a deck.
+**Known**: a phone that already answered phase759–767's questions keeps those answers (his included); "Reset preferences" on the You tab starts the three. The App Review notes should describe the three.
+**Verified**: mobile tsc 0, vitest mobile 1312, biome clean on `lib/feed`. **Not seen on a device.**
+**Next steps**: his look (Reset preferences, then the buyer / renter / exploring paths); then build 32.
+
+---
+
 ## 2026-12-07 22:22 UTC — phase767: someone new is asked a part of Atlanta too — "near where" names no city
 
 **Objective**: Owner, to phase765's open question (whether "Where do you need to be near?" should go as broad as "Which part of Atlanta?" had): 「go」.
