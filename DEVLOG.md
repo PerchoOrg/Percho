@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:33 UTC — phase756: the first-visit tutorial covers the question cards and Search
+
+**Objective**: Owner, before the next build: 「有很多最新功能 第一次下载app的新手教程也要更新 你去做这个 做完我们再打包」.
+**Actions** (`apps/mobile`):
+- `lib/feed/tutorial.ts` — two steps after the card's own: `you` ("A few questions along the way" — some cards ask what you'd pick, the answers order places and never hide one, change them on You) and `search` ("Looking for something?" — Search finds communities by budget, schools, the commute and the kind of home). Explore's line is "schools, the commute and the homes there" (Homes here, phase743). `isTabTarget`, `TUTORIAL_SCRIM`.
+- `state/tutorial.ts` — `barSpot` (not persisted): null when the tutorial is not up, `"none"` to dim the bar, or the tab a step lights. Key `feed-tutorial:v1` → `v2`.
+- `components/feed/FeedTutorial.tsx` — sets `barSpot` per step and clears it on unmount; a tab step has no window on the card and its caption sits just over the bar.
+- `components/TabBar.tsx` — `spot` prop: while the tutorial is up the bar is dimmed with the page and takes no taps (before, it stayed bright and live under the scrim); a step's tab is left lit in the same white ring as the card's window. `app/(tabs)/_layout.tsx` passes it from the store.
+- `lib/feed/tutorial.test.ts` — the order with the tab steps, the deck step's place, one key per dot.
+**Decisions**:
+- The question cards are told about in words, not pointed at: the tutorial sits on the first card and the first question is the second. The copy names only the budget, so it holds through phase754's redesign of the opening questions (a demo, not built).
+- `v2` shows it once more to every phone that finished `v1`, his included — there is no replay anywhere in the app, and the new steps are about features those buyers have not been shown. Back to `v1` if he wants it for new installs only (they would still see all of it; old phones would not).
+**Verified**: mobile tsc 0, vitest mobile 116 files / 1275, biome clean on the changed files. **Not seen on a device** — the bar's dim cells and the ring on a tab are drawn from the bar's own flex, not measured.
+**Next steps**: his look on the phone (Metro); then the build he is preparing.
+
+---
+
 ## 2026-12-07 13:30 UTC — phase755: five community films end on their places — each its shipped cut, the same picture and sound
 
 **Objective**: Owner asked which live films lack the latest version (answer: all eight city films are current; of 54 Percho community films only Avensong and Windward end on their page and have a cut without the end card), then: 「先做需要改动少 争议少的 再一个一个看剩下的」. Read as: the films the phase660 audit found already inside the shot rules (Bellmoore Park, River Walk, Grand Cascades, White Columns, Arden on Lanier, Fripp Island) get the new ending with their film unchanged — no re-plan, no new script, no new take.
@@ -37,6 +54,8 @@ rotation, not on the way in.
 **White Columns is left out** — not in `AROUND_COMMUNITIES`; its shipped cut `c1a1741c…` plays. The pulled cut `4c21d3de…` (Seedance on shot 16, a new take of the same five lines) is there if he wants it; otherwise the worker has to be told to play the engine the cut names, as a city film does (phase588).
 **Learnings**: a shared clip can need two lengths at once for two live films; re-assemble the one that needs the current file first, then switch the row. Kept sound's 0.25 s check does not see a changed camera move or a swapped engine of the same length — compare `ordered_clips` against `photo_clips` and the worker's downloaded paths.
 **Next steps**: owner looks at the five on the phone (each now ends on its places page). Then the rest one by one: White Columns' choice above, Northbrooke and Hedgerows (cuts from November), then the films over the shop allowance.
+
+---
 
 ## 2026-12-07 13:26 UTC — phase754: demo — the feed's opening questions redesigned: six fundamental ones that act like a filter
 

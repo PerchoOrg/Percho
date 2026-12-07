@@ -21,6 +21,8 @@
  * `TabBarIconFont.ts`. Geometry, pill, duotone and pop are unchanged.
  * No floating capsule: the bar stays flush to the bottom edge (owner,
  * 2026-08-14), and the cards stay the visual centre.
+ * phase756: while the feed's tutorial is up the bar is dimmed with it and
+ * takes no taps; a step about a tab leaves that tab lit, in a ring (`spot`).
  */
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -31,6 +33,7 @@ import Animated, {
 	withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TUTORIAL_SCRIM } from "../lib/feed/tutorial";
 import { colors } from "../theme/tokens";
 import {
 	TAB_BAR_BOX_CENTER_Y,
@@ -65,6 +68,11 @@ interface TabBarProps {
 	tabs: readonly [TabItem, TabItem, TabItem, TabItem];
 	activeKey: string;
 	onSelect: (key: string) => void;
+	/**
+	 * The feed's tutorial is up: `"none"` dims the whole bar, a tab's key
+	 * leaves that tab lit. Absent or null when it is not up.
+	 */
+	spot?: string | null;
 }
 
 const BAR_HEIGHT = 62;
@@ -86,7 +94,7 @@ const INACTIVE_GRAY = "#8C8C8C";
 /** Opacity of the fill glyph under the outline on the active tab. */
 const DUOTONE_OPACITY = 0.22;
 
-export function TabBar({ tabs, activeKey, onSelect }: TabBarProps) {
+export function TabBar({ tabs, activeKey, onSelect, spot }: TabBarProps) {
 	const insets = useSafeAreaInsets();
 	return (
 		<View
@@ -103,6 +111,27 @@ export function TabBar({ tabs, activeKey, onSelect }: TabBarProps) {
 					onSelect={onSelect}
 				/>
 			))}
+			{spot != null && (
+				// Over the whole bar, so no tab can be pressed while it is up.
+				<View
+					style={styles.tutorial}
+					onStartShouldSetResponder={() => true}
+					accessibilityElementsHidden
+				>
+					<View style={styles.tutorialRow}>
+						{tabs.map((t) =>
+							t.key === spot ? (
+								<View key={t.key} style={styles.tutorialLit}>
+									<View style={styles.tutorialRing} />
+								</View>
+							) : (
+								<View key={t.key} style={styles.tutorialDim} />
+							),
+						)}
+					</View>
+					<View style={[styles.tutorialDim, { height: insets.bottom }]} />
+				</View>
+			)}
 		</View>
 	);
 }
@@ -233,6 +262,17 @@ const styles = StyleSheet.create({
 		 * are both white now, so the rule is all that parts them.
 		 */
 		borderTopColor: "rgba(0,0,0,0.13)",
+	},
+	tutorial: { ...StyleSheet.absoluteFill, top: -StyleSheet.hairlineWidth },
+	tutorialRow: { flex: 1, flexDirection: "row" },
+	tutorialDim: { flex: 1, backgroundColor: TUTORIAL_SCRIM },
+	tutorialLit: { flex: 1, padding: 4 },
+	/** As the window's edge over the card (`FeedTutorial`). */
+	tutorialRing: {
+		flex: 1,
+		borderRadius: 18,
+		borderWidth: 2,
+		borderColor: "rgba(255,255,255,0.95)",
 	},
 	tab: {
 		flex: 1,
