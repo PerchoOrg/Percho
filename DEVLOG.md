@@ -22,7 +22,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 00:09 UTC — phase731: the liked-places sheet's heart keeps its shape; RECENT missing on his phone, cause not found
+## 2026-12-07 00:09 UTC — phase733: the liked-places sheet's heart keeps its shape; RECENT missing on his phone, cause not found
+
+(Merged as "phase731" — `2d87ff72` / `567197ac` — a number another session had taken minutes before; renumbered here.)
 
 **Objective**: owner, on a screenshot of phase730's sheet: 「修爱心形状」 and 「之前的history section怎么没了？」.
 **Actions**: `components/you/LikedPlacesSheet.tsx` — the filled heart passes `matchOutline`, as the card's does: the fill font is set 1.18× larger and its heart's em box overflows the slot, clipping the right edge (the same bug as 2026-11-25's 「爱心点击以后就变形了」, documented on `RedlineIcon`).
