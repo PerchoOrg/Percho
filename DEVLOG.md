@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 03:01 UTC — phase731.1: production OTA — the liked-places sheet's heart
+
+**Objective**: owner 「ota」. The one app change on main since the last OTA (`ota/f103be16`, `ota/28eda1e4`) was phase731, the heart on the liked-places sheet.
+**Actions**: published from `f3445aa0` on a claimed workspace, one update per runtime, each with that runtime's `app.json` from its last `ota/` tag and its fingerprint checked first: 1.1.3 (27) `d4a72525…` → group `56267786-d03d-455a-944c-3bcad38d87b5`; 1.1.2 (25) `e762540b…` → group `95d7d8b9-4de0-4d3d-97ed-8928261faf69`. Both tagged with `scripts/admin/tag-ota.sh`.
+**Decisions**: none — the standing recipe.
+**Issues**: none.
+**Resolution**: both groups on the production channel.
+**Learnings**: none new.
+**Next steps**: none.
+
 ## 2026-12-07 00:16 UTC — phase735: a second ask for the kinds a city's page shows few of
 
 **Objective**: owner on the batch cities' pages: 「修薄的问题 其他不用重做」. Buford and Sugar Hill showed 20 places, Duluth 22; Buford had 2 Outdoors and 1 Shopping, Sugar Hill and Duluth no Shopping row.
