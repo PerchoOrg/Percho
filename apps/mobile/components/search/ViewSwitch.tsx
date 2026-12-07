@@ -11,6 +11,7 @@
  * neither. The pin is the feed's Map button's (`PlaceBlock.tsx`): one box,
  * three corners round, turned so the sharp one points down.
  */
+import { useRef } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -25,16 +26,44 @@ export function ViewSwitch({
 	to,
 	bottom,
 	onPress,
+	onButtonLayout,
 }: {
 	/** Where a tap goes. */
 	to: "list" | "map";
 	/** How far up from the foot of the screen it floats. */
 	bottom: number;
 	onPress: () => void;
+	/** The button's box in the parent's coordinates (the Search tutorial). */
+	onButtonLayout?: (box: {
+		x: number;
+		y: number;
+		width: number;
+		height: number;
+	}) => void;
 }) {
+	// The button is laid out inside the full-width row: its box on the page is
+	// the row's top plus its own place in the row.
+	const rowY = useRef<number | null>(null);
+	const own = useRef<{ x: number; width: number; height: number } | null>(null);
+	const report = () => {
+		if (rowY.current === null || own.current === null) return;
+		onButtonLayout?.({ ...own.current, y: rowY.current });
+	};
 	return (
-		<View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
+		<View
+			style={[styles.wrap, { bottom }]}
+			pointerEvents="box-none"
+			onLayout={(e) => {
+				rowY.current = e.nativeEvent.layout.y;
+				report();
+			}}
+		>
 			<Pressable
+				onLayout={(e) => {
+					const { x, width, height } = e.nativeEvent.layout;
+					own.current = { x, width, height };
+					report();
+				}}
 				style={({ pressed }) => [styles.button, pressed && styles.pressed]}
 				onPress={onPress}
 				accessibilityRole="button"

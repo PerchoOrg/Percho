@@ -40,6 +40,7 @@ over the last two years.
 - Search: List and Map switch with one button floating at the bottom of the screen — "Map" over the list, "List" over the map
 - Search: Where, Price, Home and More are outlined buttons; one turns green when something is chosen in it
 - The first-time walk-through now also shows the question cards (and where to change your answers) and how to find a neighbourhood in Search; everyone sees it once more
+- Search has its own short walk-through the first time you open it: the filter buttons, the kinds, opening a place, typing a name, and the map
 - Home feed: above a question card, "Question 1 of 3" and a short bar show how far through the opening questions you are; above the other question cards, a line says where your answers are kept
 - Search: the filter row reads Where · Price · Home · More; Price opens straight onto five price ranges to tap, with no chart or slider
 - Search: tapping the search box now shows your recent searches instead of the "You can look up" examples

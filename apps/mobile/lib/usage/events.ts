@@ -94,6 +94,8 @@ export interface TutorialEndEvent extends UsageBase {
 	step: number;
 	steps: number;
 	skipped: boolean;
+	/** The Search tab's walk-through (phase758); absent for the feed's. */
+	page?: "search";
 }
 
 export interface AuthEvent extends UsageBase {

@@ -297,10 +297,12 @@ export function describeEvent(r: UsageRow): string {
       return `Shared ${str(p, 'kind')} ${str(p, 'target')}`;
     case 'search':
       return `Searched "${str(p, 'q')}" — ${num(p, 'cities') + num(p, 'communities')} places`;
-    case 'tutorial_end':
+    case 'tutorial_end': {
+      const which = str(p, 'page') === 'search' ? 'the Search tutorial' : 'the tutorial';
       return field(p, 'skipped') === true
-        ? `Skipped the tutorial at step ${num(p, 'step') + 1} of ${num(p, 'steps')}`
-        : 'Finished the tutorial';
+        ? `Skipped ${which} at step ${num(p, 'step') + 1} of ${num(p, 'steps')}`
+        : `Finished ${which}`;
+    }
     case 'auth':
       return `${str(p, 'mode')} with ${str(p, 'method')} — ${field(p, 'ok') === true ? 'ok' : 'failed'}`;
     default:

@@ -21,6 +21,9 @@ interface TutorialState {
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
 	finish: () => void;
+	/** The Search tab's own walk-through (phase758), kept the same way. */
+	searchDone: boolean;
+	finishSearch: () => void;
 	/**
 	 * What the tab bar shows while the tutorial is up (phase756): `null` when
 	 * it is not up, `"none"` to dim the whole bar, or the key of the one tab a
@@ -36,13 +39,15 @@ export const useTutorialStore = create<TutorialState>()(
 			done: false,
 			hydrated: false,
 			finish: () => set({ done: true }),
+			searchDone: false,
+			finishSearch: () => set({ searchDone: true }),
 			barSpot: null,
 			setBarSpot: (spot) => set({ barSpot: spot }),
 		}),
 		{
 			name: "percho-v3:feed-tutorial:v2",
 			storage: createJSONStorage(() => AsyncStorage),
-			partialize: (s) => ({ done: s.done }),
+			partialize: (s) => ({ done: s.done, searchDone: s.searchDone }),
 			onRehydrateStorage: () => () => {
 				useTutorialStore.setState({ hydrated: true });
 			},
