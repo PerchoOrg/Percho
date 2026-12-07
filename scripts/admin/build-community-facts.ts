@@ -9,8 +9,9 @@
  * whose sales count for a community is `apps/web/lib/fmls-stats/facts.ts`
  * (tested); this file is the I/O.
  *
- * Which communities: those with a film, and the film targets that are Percho
- * rows — not all 22,000, most of which no buyer can reach.
+ * Which communities: those with a film — Percho's own or an agent's Spotlight,
+ * as the feed counts them — and the film targets that are Percho rows. Not
+ * all 22,000, most of which no buyer can reach.
  *
  * The table is replaced whole: a community that no longer has five sales
  * loses its row. `--profiles` then runs `community:profile` for the filmed
@@ -183,7 +184,6 @@ async function main() {
       .from('tour_assemblies')
       .select('community_id')
       .eq('status', 'ready')
-      .is('agent_film_id', null)
       .order('id')
       .range(from, to),
   );

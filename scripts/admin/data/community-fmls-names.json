@@ -2,6 +2,7 @@
   "note": "The FMLS feed's subdivision names for a community Percho calls something else, by slug. Read by build-community-facts.ts beside the community's own name; each is matched in the community's county, or near it.",
   "communities": {
     "del-webb-at-chateau-elan": ["Del Webb Chateau Elan"],
+    "palisades-at-sawnee-village": ["Palisades"],
     "sawnee-village": ["Promenade at Sawnee Village", "Market Square at Sawnee Village"]
   }
 }
