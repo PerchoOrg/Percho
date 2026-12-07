@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:10 UTC — phase752: a question card's door opens the moment it is tapped
+
+**Objective**: Owner: 「preference卡片点击有卡顿的现象」 — a tap on a question / trade-off card's door is slow to show.
+**Issues**: the door opened from `chosen`, a React prop read from `signals.answers`. A tap ran, on the JS thread and before anything moved: the telemetry event, `recordSwipe` (store write), `afterSignal` → `redealTail` → `recomposeTail` → `setDeck`, then a feed render that re-renders every mounted card (`renderCard` is rebuilt whenever `answers` changes), a second for the new deck — and only that commit started the door's 280 ms animation. `recomposeTail` alone measured ~2 ms per call in Node on the live pool (59 communities, 110 city units, `/api/mobile/feed?stage=4&listings=0`); Hermes runs it several times slower, and the renders cost more than it.
+**Actions**:
+- `components/cards/TradeoffFace.tsx` — new `opening` prop (`SharedValue<DoorOpening | null>`, `{ cardId, side }`); a `useAnimatedReaction` opens the door on the UI thread when it names this card. `OPEN_MS` exported as `DOOR_OPEN_MS`. `chosen` still holds the door open afterwards and on revisits.
+- `app/(tabs)/feed.tsx` — `answerQuestion` writes `opening` first, fires the haptic and the telemetry event, and records the answer (`recordSwipe` + `afterSignal`) after `DOOR_OPEN_MS`, when the door is still and a busy JS thread shows nothing; then clears `opening` so a question asked again after "Reset preferences" can be answered. A second tap inside those 280 ms is ignored (`opening` names the card). The page still turns at `ANSWERED_HOLD_MS` (850 ms).
+**Decisions**: keyed by card id rather than reset on page turn, so the card leaving the stack keeps its door open even if the record lands late. Did not touch the ranked-homes refresh (`RANKED_REFRESH_MS` 400 ms after a signal): its answer can now land during the page turn and re-render the feed then — the next thing to look at if the turn itself still stutters.
+**Verified**: `tsc` 0; biome clean on both files (feed.tsx's `renderCard` deps warning is on main already); `pnpm test` 116 files / 1268 tests. Not seen on a device by me.
+**Next steps**: his look on the phone (Metro); an OTA on his word.
+
+---
+
 ## 2026-12-07 12:58 UTC — phase751: demo — what sits above a question or trade-off card in the feed
 
 **Objective**: Owner: 「feed里preference卡片上方 设计」. Above a place card the block says where it is, Map, and three figures; above a question / trade-off card it says only "Your preferences" (`TRADEOFF_LEAD`, `place-block.ts`) over an empty 54pt figures row. The block cannot go — the card's position is fixed by `page.rows` and would jump between cards — so the question is what fills it.
