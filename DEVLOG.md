@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:05 UTC — phase764: the FMLS IDX logo on every FMLS listing, web and app
+
+**Objective**: FMLS Data Services (thread "FMLS Live License Content using the Bridge API", 2026-12-07 21:49 and 21:56 UTC) looked at the iOS app after the listing-number move and wrote "Looks good. Could you please use the attached FMLS logo across the app and webpage?" — then, after the owner replied that it already was: "This one has 'IDX' in the top right corner." Our logo since 2026-12-01 was the plain FMLS mark without IDX.
+
+**Actions**:
+- `apps/web/public/fmls-logo.png` and `apps/mobile/assets/fmls-logo.png`: replaced with the owner's copy of FMLS's attachment (1140 × 326, transparent), cropped to the mark with a 4 px margin (1060 × 232) and scaled to 480 × 105. Same file names, so every caller picks it up.
+- `FmlsLogo` (web `app/_components/FmlsListingTag.tsx`, mobile `components/FmlsListingTag.tsx`): ratio 247/108 → 480/105; alt / accessibility label "FMLS IDX".
+- Sizes: web tag default 12 → 16 px, web disclosure 14 → 18 px; mobile stays 14 pt.
+
+**Decisions**: the old file carried ~35% empty space under the letters, the new crop none, so the letters grow at the same height anyway; but "IDX" is only 35% of the mark's height. At 14 px on a 1× desktop screen it blurred (checked with an area-downscale render), so web went to 16/18 px (IDX ≈ 5.5–6 px). Phones are 2–3×, so 14 pt (IDX ≈ 5 pt, 15 physical px at 3×) reads clearly and the card overlays keep their footprint. The logo is now ~2× as wide as before (64–82 px), next to the FMLS number. 12.3(i) also asks for "similar size to any other logo … for the same purpose"; we show no other MLS logo.
+
+**Issues**: `pnpm lint` fails on both packages from pre-existing errors in files this change does not touch (e.g. `CommunityFilm.tsx` useMediaCaption); `biome check` on the three changed files is clean. Typecheck web + mobile clean; `fmls-display-rules.test.ts` 9/9.
+
+**Resolution**: web lands with the Vercel deploy of main. The store app keeps the old logo until an OTA — awaits the owner's 「ota」.
+
+**Next steps**: OTA to runtimes 25 and 27 on his word; then tell FMLS the IDX logo is live on both (draft on request).
+
 ## 2026-12-07 21:50 UTC — phase762: the phone's cut no longer ends on the name half drawn; one store of a chain in a community film; Grand Cascades without its second Publix
 
 **Objective**: Owner on phase755's five films: 「名字页残留」 and 「gc的publix门店两张重复了 这种连锁店一张正门的照片就够了」.

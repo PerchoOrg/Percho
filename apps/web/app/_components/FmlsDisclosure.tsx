@@ -33,7 +33,7 @@ export function FmlsDisclosure({
   return (
     <div className={`space-y-1.5 text-[11px] leading-[1.6] text-ink2 ${className}`}>
       <p className="flex items-center gap-1.5">
-        <FmlsLogo height={14} />
+        <FmlsLogo height={18} />
         <span>{FMLS_LOGO_STATEMENT}</span>
       </p>
       <p>
