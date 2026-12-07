@@ -161,6 +161,30 @@ export function openingPath(answers: Answers): readonly TradeoffCardV3[] {
 	return OPENERS.filter((q) => applies(q, why, newHere));
 }
 
+/**
+ * Where a question stands in this person's opening: its number, the path's
+ * length, and which are answered. Counted by the answers given, so a question
+ * swiped past leaves no gap. Back in phase779 (owner, 2026-12-07: 「还是改成之
+ * 前问题进度模式 现在很confuse」) after phase763 took it out.
+ */
+export function openingProgress(
+	cardId: string,
+	answers: Answers,
+): { number: number; steps: { id: string; done: boolean; here: boolean }[] } {
+	const path = openingPath(answers);
+	const done = (id: string) => answers?.some((a) => a.cardId === id) ?? false;
+	const before = path.filter((q) => q.id !== cardId && done(q.id)).length;
+	const filled = before + (done(cardId) ? 1 : 0);
+	return {
+		number: Math.min(before + 1, path.length),
+		steps: path.map((q, i) => ({
+			id: q.id,
+			done: i < filled,
+			here: i === before && i >= filled,
+		})),
+	};
+}
+
 // ─── Conditions ──────────────────────────────────────────────────────────────
 
 export interface Condition {

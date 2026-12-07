@@ -856,8 +856,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				card: topCard,
 				geoUnits: pool.geoUnits,
 				communities: pool.communities,
+				answers: signals.answers,
 			}),
-		[topCard, pool.geoUnits, pool.communities],
+		[topCard, pool.geoUnits, pool.communities, signals.answers],
 	);
 
 	/**
@@ -1768,6 +1769,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						card,
 						geoUnits: pool.geoUnits,
 						communities: pool.communities,
+						answers: signals.answers,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
 		// A home shown as its photos carries its own price, and its

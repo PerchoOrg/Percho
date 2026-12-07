@@ -28,6 +28,7 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- Home feed: the opening questions show again which one you are on and how many there are ("Question 2 of 5"), with a short progress bar — the count follows your own answers, so someone renting sees 3
 - Search and Saved: each neighbourhood now shows a price range — what most homes there sold for over the last two years, or what is listed now where few have sold — and the Price filter finds a neighbourhood when any of its range fits
 - A neighbourhood's Explore page opens faster
 - Search: each neighbourhood in the results now carries a small "Community" label on its photo, as in Saved
