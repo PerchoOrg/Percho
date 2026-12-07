@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 00:09 UTC — phase731: the liked-places sheet's heart keeps its shape; RECENT missing on his phone, cause not found
+
+**Objective**: owner, on a screenshot of phase730's sheet: 「修爱心形状」 and 「之前的history section怎么没了？」.
+**Actions**: `components/you/LikedPlacesSheet.tsx` — the filled heart passes `matchOutline`, as the card's does: the fill font is set 1.18× larger and its heart's em box overflows the slot, clipping the right edge (the same bug as 2026-11-25's 「爱心点击以后就变形了」, documented on `RedlineIcon`).
+**Issues**: RECENT ("history") is drawn only when `useFeedSession.recent` is non-empty, unchanged by phase730 (the diff from the last OTA tag touched only the preferences card). `recent` syncs with the account (`state/taste-sync.ts`) while the hearts live in Saved, so nine hearts with an empty RECENT fits "Reset preferences" (`clearSignals` empties `recent`, keeps Saved). Reading his `buyer_tastes` row to confirm was refused by the auto-mode classifier; asked him instead.
+**Verified**: mobile tsc 0, biome clean on the file. Not seen on a phone by me.
+
 ## 2026-12-07 00:10 UTC — phase732: every city film ends on its page — Buford, Duluth, Peachtree Corners, Sugar Hill
 
 **Objective**: Owner, having watched Cumming (phase731): 「cumming的视频很好 全部打开开关」.
