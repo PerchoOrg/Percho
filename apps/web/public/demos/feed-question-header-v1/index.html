@@ -130,6 +130,8 @@ function card(id){
 function render(id){
  const el=document.getElementById(id);
  el.innerHTML=`<div class="status"></div>${block(id)}${card(id)}<div class="tabs"><span class="on">Home</span><span>Search</span><span>Saved</span><span>You</span></div><div class="dim" onclick="closeSheet('${id}')"></div><div class="sheet"></div>`;
+ // As the app does: a figure gives up size (to 75%) before it is cut.
+ el.querySelectorAll('.cell b').forEach(b=>{let f=21;while(b.scrollWidth>b.clientWidth&&f>15.75){f-=.5;b.style.fontSize=f+'px'}});
 }
 function answer(id,side){
  const s=S[id];if(s.picked!==null)return;
