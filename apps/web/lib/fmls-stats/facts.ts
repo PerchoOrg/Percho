@@ -11,6 +11,14 @@
  *
  * Counts, medians and shares of stored fields — arithmetic, no model.
  *
+ * ── What homes here cost (phase776) ─────────────────────────────────────────
+ * Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」. The 10th to the 90th
+ * closed sale where a community has `MIN_SALES` sales with a price; otherwise
+ * the same of what is for sale today, by its list price. A community with
+ * neither has no range and no row — and one with only listings gets a row
+ * that carries the range alone (`sales` under `MIN_SALES`): its other figures
+ * would be one or two owners' homes, so nothing reads them.
+ *
  * ── Whose sales are a community's ───────────────────────────────────────────
  * The feed names a subdivision in free text. As in `build.ts`, a name is
  * normalised and filed with its county; from there, for one Percho community:
@@ -41,6 +49,8 @@ export const FACTS_SELECT = [
   'YearBuilt',
   'BuildingAreaTotal',
   'LotSizeAcres',
+  'ClosePrice',
+  'ListPrice',
   'AssociationFee',
   'AssociationFeeFrequency',
   'CommunityFeatures',
@@ -57,6 +67,9 @@ export interface FactsRow {
   /** Finished basements included; the feed has no above-grade area on a third of its rows. */
   BuildingAreaTotal: number | null;
   LotSizeAcres: number | null;
+  /** Closed rows only. */
+  ClosePrice?: number | null;
+  ListPrice?: number | null;
   AssociationFee: number | null;
   AssociationFeeFrequency: string | null;
   CommunityFeatures: string[] | string | null;
@@ -84,6 +97,13 @@ export interface Span {
   hi: number;
 }
 
+/** What homes here cost: sold where there are sales enough, else asking. */
+export interface PriceRange extends Span {
+  basis: 'sold' | 'asking';
+  /** The sales or listings it is read from. */
+  count: number;
+}
+
 export interface HomeFacts {
   communityId: string;
   /** The feed's names the sales were found under, normalised. */
@@ -100,6 +120,7 @@ export interface HomeFacts {
   duesMonthly: (Span & { sales: number }) | null;
   /** Share of the sales whose listing named it, 0–1, two decimals. */
   amenityShare: Record<Amenity, number>;
+  price: PriceRange | null;
 }
 
 /** Fewer sales than this say nothing dependable about a place. */
@@ -112,6 +133,8 @@ const REACH_KM = 3;
 const MIN_PREFIX = 6;
 /** Dues on fewer sales than this are one owner's bill, not the community's. */
 const MIN_DUES = 3;
+/** Under this a price is a lot, a parking space or a typo — as in `build.ts`. */
+const MIN_PRICE = 20_000;
 
 const KIND: Record<string, HomeKind> = {
   'Single Family Residence': 'house',
@@ -260,7 +283,29 @@ export interface FactsInput {
   aliases?: ReadonlyMap<string, readonly string[]>;
 }
 
-/** One entry per community with `MIN_SALES` sales or more. */
+function prices(rows: readonly FactsRow[], field: 'ClosePrice' | 'ListPrice'): number[] {
+  return rows
+    .map((r) => r[field])
+    .filter((v): v is number => typeof v === 'number' && v >= MIN_PRICE);
+}
+
+/** Sold where `MIN_SALES` sales carry a price; else today's list prices; else none. */
+export function priceRange(
+  sold: readonly FactsRow[],
+  forSale: readonly FactsRow[],
+): PriceRange | null {
+  const closed = prices(sold, 'ClosePrice');
+  const asked = prices(forSale, 'ListPrice');
+  const [basis, values] =
+    closed.length >= MIN_SALES ? (['sold', closed] as const) : (['asking', asked] as const);
+  const s = span(values, 0);
+  return s ? { ...s, basis, count: values.length } : null;
+}
+
+/**
+ * One entry per community with `MIN_SALES` sales or more, and one carrying
+ * the price range alone for a community with fewer that has homes for sale.
+ */
 export function buildHomeFacts(input: FactsInput): HomeFacts[] {
   const closed = groupRows(input.closed);
   const closedByName = index(closed);
@@ -271,7 +316,28 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
   for (const community of input.communities) {
     const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
     const sold = rowsOf(community, closed, closedByName, aliases);
-    if (sold.rows.length < MIN_SALES) continue;
+    const forSale = rowsOf(community, active, activeByName, aliases).rows;
+    const price = priceRange(sold.rows, forSale);
+    if (sold.rows.length < MIN_SALES) {
+      if (price) {
+        out.push({
+          communityId: community.id,
+          fmlsNames: sold.names,
+          sales: sold.rows.length,
+          active: forSale.length,
+          kindShare: { house: 0, townhome: 0, condo: 0 },
+          built: null,
+          sqft: null,
+          lotAcres: null,
+          duesMonthly: null,
+          amenityShare: Object.fromEntries(
+            Object.keys(AMENITIES).map((name) => [name, 0]),
+          ) as Record<Amenity, number>,
+          price,
+        });
+      }
+      continue;
+    }
     const rows = sold.rows;
     const share = (n: number) => round(n / rows.length, 2);
 
@@ -294,7 +360,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
       communityId: community.id,
       fmlsNames: sold.names,
       sales: rows.length,
-      active: rowsOf(community, active, activeByName, aliases).rows.length,
+      active: forSale.length,
       kindShare,
       built: span(
         rows.map((r) => r.YearBuilt).filter((v): v is number => typeof v === 'number' && v > 1800),
@@ -312,6 +378,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
       ),
       duesMonthly: duesSpan ? { ...duesSpan, sales: dues.length } : null,
       amenityShare,
+      price,
     });
   }
   return out;

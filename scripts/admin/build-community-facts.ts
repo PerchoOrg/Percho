@@ -14,7 +14,8 @@
  * all 22,000, most of which no buyer can reach.
  *
  * The table is replaced whole: a community that no longer has five sales
- * loses its row. `--profiles` then runs `community:profile` for the filmed
+ * loses its row — unless homes are for sale there, when its row carries the
+ * price range alone (phase776). `--profiles` then runs `community:profile` for the filmed
  * communities, which carries the figures into `communities.profile` — the
  * only place the apps read them from.
  *
@@ -250,6 +251,7 @@ async function main() {
     lot_acres: f.lotAcres,
     dues_monthly: f.duesMonthly,
     amenity_share: f.amenityShare,
+    price: f.price,
     window_from,
     window_to,
     computed_at: now.toISOString(),

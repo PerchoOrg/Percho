@@ -376,6 +376,7 @@ export default function SearchTab() {
 				id: card.id,
 				city: card.city,
 				features,
+				...(card.priceRange ? { priceRange: card.priceRange } : {}),
 				card,
 			};
 			return { entry, score: scorePlace(features, ctx).total };

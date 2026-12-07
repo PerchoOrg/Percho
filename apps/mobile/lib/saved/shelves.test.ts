@@ -145,6 +145,17 @@ describe("buildTiles", () => {
 		]);
 	});
 
+	it("prints a community's price range over its card's figure", () => {
+		const [tile] = buildTiles([
+			{
+				...hood("c1", "Cumming"),
+				fact: "$685K · A+ school grade",
+				priceRange: "$450K – $900K",
+			},
+		]);
+		expect(tile?.price).toBe("$450K – $900K");
+	});
+
 	it("leaves out a save that has not resolved", () => {
 		expect(buildTiles([home("h1"), { id: "c9", kind: "community" }])).toEqual(
 			[],

@@ -23,7 +23,7 @@ import { publicCoverImageUrl } from '@/lib/communities/cover';
 import type { TourSegment } from '@/lib/feed/tour-segments';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
-import type { CommunityHomeFacts } from '@percho/shared/community-profile';
+import type { CommunityHomeFacts, CommunityProfile } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
 import type { CardIconName } from '@percho/shared/icons';
 import type { DimKey } from '@percho/shared/types';
@@ -141,6 +141,8 @@ export interface PoolCommunityDTO {
    * Search finds communities by it and the feed's questions are decided by it.
    */
   homeFacts?: CommunityHomeFacts;
+  /** What homes here cost (phase776) — `profile.priceRange` as stored. */
+  priceRange?: CommunityProfile['priceRange'];
 }
 
 type CommunityPoolRow = {
@@ -372,6 +374,7 @@ export function projectCommunityPool(
       ...(signals.length > 0 ? { signals } : {}),
       ...(glance ? { glance } : {}),
       ...(profile?.homeFacts ? { homeFacts: profile.homeFacts } : {}),
+      ...(profile?.priceRange ? { priceRange: profile.priceRange } : {}),
     });
   }
   return out;

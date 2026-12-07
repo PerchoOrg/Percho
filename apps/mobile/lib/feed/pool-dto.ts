@@ -241,6 +241,17 @@ function homeFacts(v: unknown): CommunityHomeFacts | undefined {
 	};
 }
 
+/** What homes here cost; dropped whole when a figure or its basis is missing. */
+function priceRange(v: unknown): CommunityCardV3["priceRange"] {
+	const raw = rec(v);
+	const span = homeSpan(v);
+	const count = num(raw?.count);
+	const basis = raw?.basis;
+	if (!span || count === undefined) return undefined;
+	if (basis !== "sold" && basis !== "asking") return undefined;
+	return { ...span, basis, count };
+}
+
 /** The Spotlight's agent; dropped whole when the name or email is missing. */
 function spotlightBy(v: unknown): SpotlightBy | undefined {
 	const raw = rec(v);
@@ -516,6 +527,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const segments = tourSegments(raw.tourSegments);
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
+	const prices = priceRange(raw.priceRange);
 	const by = spotlightBy(raw.spotlightBy);
 	return {
 		kind: "community",
@@ -538,6 +550,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
+		...(prices ? { priceRange: prices } : {}),
 		...(by ? { spotlightBy: by } : {}),
 		...(by && raw.spotlightPortrait === true
 			? { spotlightPortrait: true as const }
