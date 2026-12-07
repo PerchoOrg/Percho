@@ -14,6 +14,7 @@
  * `generateDiscoveryFeed` lands. Type-only imports of the shared dim vocabulary
  * are erased at compile time and cost nothing at runtime.
  */
+import type { CommunityHomeFacts } from "@percho/shared/community-profile";
 import type { PlaceGlance } from "@percho/shared/glance";
 import type { CardIconName } from "@percho/shared/icons";
 import type { DimKey } from "@percho/shared/types";
@@ -298,6 +299,13 @@ export interface CommunityCardV3 {
 	 * then names the place from `city` / `county` and prints no figures.
 	 */
 	glance?: PlaceGlance;
+	/**
+	 * What the homes sold here are (phase740): kinds, year built, size, lot,
+	 * dues, shared amenities — from FMLS closed sales. Search finds communities
+	 * by it and the feed's questions are decided by it. Absent for a community
+	 * with fewer than five sales in the window, and from an older server.
+	 */
+	homeFacts?: CommunityHomeFacts;
 	/**
 	 * The agent whose Neighborhood Spotlight `videoUrl` is (phase442) — the
 	 * button under the heart. Absent whenever the film is Percho's own.

@@ -54,6 +54,29 @@ export interface CommunityRank {
   distance?: string;
 }
 
+export const HOME_KINDS = ['house', 'townhome', 'condo'] as const;
+export type HomeKind = (typeof HOME_KINDS)[number];
+export const HOME_AMENITIES = [
+  'pool',
+  'clubhouse',
+  'tennis',
+  'playground',
+  'pickleball',
+  'gated',
+  'golf',
+  'lake',
+] as const;
+export type HomeAmenity = (typeof HOME_AMENITIES)[number];
+/** The tenth, middle and ninetieth of something: what most homes are, not all. */
+export interface HomeSpan {
+  lo: number;
+  mid: number;
+  hi: number;
+}
+
+/** `CommunityProfile.homeFacts`, for the cards and lists that carry it alone. */
+export type CommunityHomeFacts = NonNullable<CommunityProfile['homeFacts']>;
+
 export interface CommunityProfile {
   /** The day the figures were gathered, YYYY-MM-DD. */
   asOf: string;
@@ -165,6 +188,30 @@ export interface CommunityProfile {
     url?: string;
   }>;
   /** Facts about the place, never about crime (see the header). */
+  /**
+   * What the homes sold here say about the place (phase740): which kinds it
+   * has, when they were built, how large they and their lots are, what the
+   * association charges and what it shares. Read from FMLS closed sales —
+   * `sales` and `since` are the basis the page prints beside them. Search
+   * finds communities by these and the feed's questions are decided by them.
+   */
+  homeFacts?: {
+    /** Closed sales the figures are read from. */
+    sales: number;
+    /** The first month of the window: "2024-12". */
+    since: string;
+    /** Kinds that are a fifth or more of the sales, commonest first. */
+    kinds: HomeKind[];
+    /** Year built — the 10th, middle and 90th sale. */
+    built?: HomeSpan;
+    /** Finished square feet, finished basements included. */
+    sqft?: HomeSpan;
+    lotAcres?: HomeSpan;
+    /** The association's dues by the month, at the middle sale. */
+    duesMonthly?: number;
+    /** What the association shares, named on half or more of the listings. */
+    amenities: HomeAmenity[];
+  };
   safety?: {
     rows: Array<{
       /** "Hospital", "Fire station", "Flood zone" */

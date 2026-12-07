@@ -15,6 +15,7 @@
     "fmls:refresh": "tsx ../../scripts/admin/refresh-fmls-listings.ts",
     "fmls:stats": "tsx ../../scripts/admin/build-fmls-stats.ts",
     "film:targets": "tsx ../../scripts/admin/build-film-targets.ts",
+    "community:facts": "tsx ../../scripts/admin/build-community-facts.ts",
     "ota:status": "tsx ../../scripts/admin/ota-status.ts",
     "community-tour-agent": "tsx ../../scripts/community-tour/agent-research.ts",
     "curator-eval": "tsx ../../scripts/admin/curator-eval.ts",

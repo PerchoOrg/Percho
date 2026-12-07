@@ -1,0 +1,318 @@
+/**
+ * What the homes sold in a community say about it (phase740): which kinds of
+ * home it has, when they were built, how large they and their lots are, what
+ * the association charges and what it shares.
+ *
+ * Why: the owner asked for the feed's communities to be found the way homes
+ * are — 「把fmls sold and active home的数据转化到community层面 比如这个小区的
+ * built year 平均大小 hoa」 — and ruled that this is ordinary use of the feed
+ * (2026-12-07: 「这只是正常用fmls的数据 全部方案和实现都根据fmls」). Design:
+ * `docs/design/community-finder.md`.
+ *
+ * Counts, medians and shares of stored fields — arithmetic, no model.
+ *
+ * ── Whose sales are a community's ───────────────────────────────────────────
+ * The feed names a subdivision in free text. As in `build.ts`, a name is
+ * normalised and filed with its county; from there, for one Percho community:
+ *
+ *   1. the group with its own name in its own county, and any name listed for
+ *      it in `scripts/admin/data/community-fmls-names.json` (the feed's "Del
+ *      Webb Chateau Elan" is Percho's "Del Webb at Chateau Elan");
+ *   2. its sections — a group whose name starts with the community's
+ *      ("Windward Lake Shore"), centred within `NEAR_KM`;
+ *   3. only when 1 and 2 found nothing: a group whose name the community's
+ *      starts with ("Palisades" for "Palisades at Sawnee Village"), centred
+ *      within `NEAR_KM`. Never otherwise — a section must not take the whole
+ *      master community's sales.
+ *
+ * Then sale by sale: one that carries a point further than `REACH_KM` from
+ * the community is another place of the same name and is left out.
+ */
+import { type PerchoCommunity, countyName, normalizeSubdivision } from './build';
+
+/** The fields asked of the feed — nothing that names a person or an address. */
+export const FACTS_SELECT = [
+  'ListingKey',
+  'SubdivisionName',
+  'CountyOrParish',
+  'Latitude',
+  'Longitude',
+  'PropertySubType',
+  'YearBuilt',
+  'BuildingAreaTotal',
+  'LotSizeAcres',
+  'AssociationFee',
+  'AssociationFeeFrequency',
+  'CommunityFeatures',
+] as const;
+
+export interface FactsRow {
+  ListingKey: string;
+  SubdivisionName: string | null;
+  CountyOrParish: string | null;
+  Latitude: number | null;
+  Longitude: number | null;
+  PropertySubType: string | null;
+  YearBuilt: number | null;
+  /** Finished basements included; the feed has no above-grade area on a third of its rows. */
+  BuildingAreaTotal: number | null;
+  LotSizeAcres: number | null;
+  AssociationFee: number | null;
+  AssociationFeeFrequency: string | null;
+  CommunityFeatures: string[] | string | null;
+}
+
+export type HomeKind = 'house' | 'townhome' | 'condo';
+
+/** What an association shares, as the feed's agents name it. */
+export const AMENITIES = {
+  pool: /pool/i,
+  clubhouse: /clubhouse/i,
+  tennis: /tennis/i,
+  playground: /playground/i,
+  pickleball: /pickleball/i,
+  gated: /gated/i,
+  golf: /golf/i,
+  lake: /lake/i,
+} as const;
+export type Amenity = keyof typeof AMENITIES;
+
+/** The tenth, middle and ninetieth sale: what most homes here are, not all. */
+export interface Span {
+  lo: number;
+  mid: number;
+  hi: number;
+}
+
+export interface HomeFacts {
+  communityId: string;
+  /** The feed's names the sales were found under, normalised. */
+  fmlsNames: string[];
+  sales: number;
+  /** Homes for sale today under the same names. */
+  active: number;
+  /** Shares of the sales, 0–1, two decimals. */
+  kindShare: Record<HomeKind, number>;
+  built: Span | null;
+  sqft: Span | null;
+  lotAcres: Span | null;
+  /** Dues by the month, whatever period they are billed in. */
+  duesMonthly: (Span & { sales: number }) | null;
+  /** Share of the sales whose listing named it, 0–1, two decimals. */
+  amenityShare: Record<Amenity, number>;
+}
+
+/** Fewer sales than this say nothing dependable about a place. */
+export const MIN_SALES = 5;
+/** A group of another spelling counts when it is centred this near. */
+const NEAR_KM = 2.5;
+/** A sale further than this from the community is a namesake's. */
+const REACH_KM = 3;
+/** Names shorter than this match too much by their first letters. */
+const MIN_PREFIX = 6;
+/** Dues on fewer sales than this are one owner's bill, not the community's. */
+const MIN_DUES = 3;
+
+const KIND: Record<string, HomeKind> = {
+  'Single Family Residence': 'house',
+  Townhouse: 'townhome',
+  Condominium: 'condo',
+};
+
+function km(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  // Flat-earth is exact enough at 34°N over a few kilometres.
+  return Math.hypot((aLat - bLat) * 111, (aLng - bLng) * 92);
+}
+
+function sorted(values: number[]): number[] {
+  return [...values].sort((a, b) => a - b);
+}
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const s = sorted(values);
+  const mid = s.length >> 1;
+  const hi = s[mid] ?? 0;
+  return s.length % 2 ? hi : ((s[mid - 1] ?? hi) + hi) / 2;
+}
+
+function round(value: number, digits: number): number {
+  const k = 10 ** digits;
+  return Math.round(value * k) / k;
+}
+
+function span(values: number[], digits: number): Span | null {
+  const mid = median(values);
+  if (mid === null) return null;
+  const s = sorted(values);
+  const at = (p: number) => s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? mid;
+  return { lo: round(at(0.1), digits), mid: round(mid, digits), hi: round(at(0.9), digits) };
+}
+
+/** A fee by the month; null when the feed does not say how often it is paid. */
+export function monthlyDues(fee: number | null, frequency: string | null): number | null {
+  if (typeof fee !== 'number' || !(fee > 0)) return null;
+  const f = (frequency ?? '').toLowerCase();
+  if (f.startsWith('month')) return fee;
+  if (f.startsWith('bi-month')) return fee / 2;
+  if (f.startsWith('quarter')) return fee / 3;
+  if (f.startsWith('semi')) return fee / 6;
+  if (f.startsWith('annual')) return fee / 12;
+  return null;
+}
+
+function features(row: FactsRow): string[] {
+  const f = row.CommunityFeatures;
+  return Array.isArray(f) ? f : f ? [f] : [];
+}
+
+interface Group {
+  name: string;
+  rows: FactsRow[];
+  lat: number | null;
+  lng: number | null;
+}
+
+/** Rows filed by normalised name and county, each group with its middle point. */
+function groupRows(rows: readonly FactsRow[]): Map<string, Group> {
+  const groups = new Map<string, Group>();
+  for (const row of rows) {
+    const name = normalizeSubdivision(row.SubdivisionName);
+    if (!name) continue;
+    const key = `${name}|${countyName(row.CountyOrParish)}`;
+    let g = groups.get(key);
+    if (!g) {
+      g = { name, rows: [], lat: null, lng: null };
+      groups.set(key, g);
+    }
+    g.rows.push(row);
+  }
+  for (const g of groups.values()) {
+    const located = g.rows.filter(
+      (r) => typeof r.Latitude === 'number' && typeof r.Longitude === 'number',
+    );
+    g.lat = median(located.map((r) => r.Latitude ?? 0));
+    g.lng = median(located.map((r) => r.Longitude ?? 0));
+  }
+  return groups;
+}
+
+/** A community's rows out of `groups`, by the three rules in the header. */
+function rowsOf(
+  community: PerchoCommunity,
+  groups: Map<string, Group>,
+  byName: Map<string, Group[]>,
+  aliases: readonly string[],
+): { rows: FactsRow[]; names: string[] } {
+  const own = normalizeSubdivision(community.name);
+  const county = (community.county ?? '').trim();
+  const { lat, lng } = community;
+  const near = (g: Group) =>
+    lat !== null && lng !== null && g.lat !== null && g.lng !== null
+      ? km(g.lat, g.lng, lat, lng) < NEAR_KM
+      : false;
+
+  const found = new Set<Group>();
+  for (const name of [own, ...aliases]) {
+    const exact = name ? groups.get(`${name}|${county}`) : undefined;
+    if (exact) found.add(exact);
+    // The same name over a county line, when it is the same ground.
+    for (const g of byName.get(name) ?? []) if (near(g)) found.add(g);
+  }
+  if (own.length >= MIN_PREFIX) {
+    for (const [name, list] of byName) {
+      if (name.startsWith(`${own} `)) for (const g of list) if (near(g)) found.add(g);
+    }
+    if (found.size === 0) {
+      for (const [name, list] of byName) {
+        if (name.length >= MIN_PREFIX && own.startsWith(`${name} `)) {
+          for (const g of list) if (near(g)) found.add(g);
+        }
+      }
+    }
+  }
+
+  const rows = [...found].flatMap((g) =>
+    g.rows.filter((r) =>
+      typeof r.Latitude === 'number' &&
+      typeof r.Longitude === 'number' &&
+      lat !== null &&
+      lng !== null
+        ? km(r.Latitude, r.Longitude, lat, lng) < REACH_KM
+        : true,
+    ),
+  );
+  return { rows, names: [...new Set([...found].map((g) => g.name))].sort() };
+}
+
+function index(groups: Map<string, Group>): Map<string, Group[]> {
+  const byName = new Map<string, Group[]>();
+  for (const g of groups.values()) byName.set(g.name, [...(byName.get(g.name) ?? []), g]);
+  return byName;
+}
+
+export interface FactsInput {
+  closed: readonly FactsRow[];
+  active: readonly FactsRow[];
+  /** The communities to work out — not the whole table: see the script. */
+  communities: readonly PerchoCommunity[];
+  /** Community id → the feed's other names for it, as written by hand. */
+  aliases?: ReadonlyMap<string, readonly string[]>;
+}
+
+/** One entry per community with `MIN_SALES` sales or more. */
+export function buildHomeFacts(input: FactsInput): HomeFacts[] {
+  const closed = groupRows(input.closed);
+  const closedByName = index(closed);
+  const active = groupRows(input.active);
+  const activeByName = index(active);
+
+  const out: HomeFacts[] = [];
+  for (const community of input.communities) {
+    const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
+    const sold = rowsOf(community, closed, closedByName, aliases);
+    if (sold.rows.length < MIN_SALES) continue;
+    const rows = sold.rows;
+    const share = (n: number) => round(n / rows.length, 2);
+
+    const kindShare: Record<HomeKind, number> = { house: 0, townhome: 0, condo: 0 };
+    for (const kind of Object.values(KIND)) {
+      kindShare[kind] = share(rows.filter((r) => KIND[r.PropertySubType ?? ''] === kind).length);
+    }
+    const amenityShare = Object.fromEntries(
+      Object.entries(AMENITIES).map(([name, re]) => [
+        name,
+        share(rows.filter((r) => features(r).some((f) => re.test(f))).length),
+      ]),
+    ) as Record<Amenity, number>;
+    const dues = rows
+      .map((r) => monthlyDues(r.AssociationFee, r.AssociationFeeFrequency))
+      .filter((v): v is number => v !== null);
+    const duesSpan = dues.length >= MIN_DUES ? span(dues, 0) : null;
+
+    out.push({
+      communityId: community.id,
+      fmlsNames: sold.names,
+      sales: rows.length,
+      active: rowsOf(community, active, activeByName, aliases).rows.length,
+      kindShare,
+      built: span(
+        rows.map((r) => r.YearBuilt).filter((v): v is number => typeof v === 'number' && v > 1800),
+        0,
+      ),
+      sqft: span(
+        rows
+          .map((r) => r.BuildingAreaTotal)
+          .filter((v): v is number => typeof v === 'number' && v > 300),
+        0,
+      ),
+      lotAcres: span(
+        rows.map((r) => r.LotSizeAcres).filter((v): v is number => typeof v === 'number' && v > 0),
+        2,
+      ),
+      duesMonthly: duesSpan ? { ...duesSpan, sales: dues.length } : null,
+      amenityShare,
+    });
+  }
+  return out;
+}

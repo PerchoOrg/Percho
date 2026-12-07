@@ -34,6 +34,8 @@ const rank = z.object({
   distance: z.string().min(3).max(8).optional(),
 });
 
+const homeSpan = z.object({ lo: z.number(), mid: z.number(), hi: z.number() });
+
 export const communityProfileSchema = z.object({
   asOf: day,
   verdict: z.object({
@@ -107,6 +109,31 @@ export const communityProfileSchema = z.object({
       display,
       label: z.string().min(1).max(20),
       basis: z.string().min(1).max(80),
+    })
+    .optional(),
+  homeFacts: z
+    .object({
+      sales: z.number().int().min(1),
+      since: z.string().regex(/^\d{4}-\d{2}$/),
+      kinds: z.array(z.enum(['house', 'townhome', 'condo'])).max(3),
+      built: homeSpan.optional(),
+      sqft: homeSpan.optional(),
+      lotAcres: homeSpan.optional(),
+      duesMonthly: z.number().positive().optional(),
+      amenities: z
+        .array(
+          z.enum([
+            'pool',
+            'clubhouse',
+            'tennis',
+            'playground',
+            'pickleball',
+            'gated',
+            'golf',
+            'lake',
+          ]),
+        )
+        .max(8),
     })
     .optional(),
   dues: z

@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { type FactsRow, buildHomeFacts, monthlyDues } from './facts';
+
+const AT = { lat: 34.05, lng: -84.2 };
+
+function sale(over: Partial<FactsRow> = {}): FactsRow {
+  return {
+    ListingKey: Math.random().toString(36).slice(2),
+    SubdivisionName: 'Windward',
+    CountyOrParish: 'Fulton - GA',
+    Latitude: AT.lat,
+    Longitude: AT.lng,
+    PropertySubType: 'Single Family Residence',
+    YearBuilt: 1996,
+    BuildingAreaTotal: 3900,
+    LotSizeAcres: 0.4,
+    AssociationFee: 960,
+    AssociationFeeFrequency: 'Annually',
+    CommunityFeatures: ['Pool', 'Tennis Court(s)', 'Lake'],
+    ...over,
+  };
+}
+
+const windward = { id: 'w', name: 'Windward', county: 'Fulton', ...AT };
+
+describe('monthlyDues', () => {
+  it('brings every billing period to a month', () => {
+    expect(monthlyDues(1200, 'Annually')).toBe(100);
+    expect(monthlyDues(300, 'Quarterly')).toBe(100);
+    expect(monthlyDues(600, 'Semi-Annually')).toBe(100);
+    expect(monthlyDues(100, 'Monthly')).toBe(100);
+  });
+
+  it('says nothing when the fee or its period is missing', () => {
+    expect(monthlyDues(1200, null)).toBeNull();
+    expect(monthlyDues(0, 'Monthly')).toBeNull();
+    expect(monthlyDues(null, 'Monthly')).toBeNull();
+  });
+});
+
+describe('buildHomeFacts', () => {
+  it('reads a community from the sales under its name, however the name is written', () => {
+    const closed = [
+      sale(),
+      sale({ SubdivisionName: 'WINDWARD PH 3', YearBuilt: 1990 }),
+      sale({ SubdivisionName: 'Windward Unit II', YearBuilt: 2000 }),
+      sale({ YearBuilt: 1986, BuildingAreaTotal: 2500 }),
+      sale({ YearBuilt: 1998, BuildingAreaTotal: 7300 }),
+    ];
+    const [facts] = buildHomeFacts({ closed, active: [sale()], communities: [windward] });
+    expect(facts?.sales).toBe(5);
+    expect(facts?.active).toBe(1);
+    expect(facts?.fmlsNames).toEqual(['windward']);
+    expect(facts?.built).toEqual({ lo: 1986, mid: 1996, hi: 2000 });
+    expect(facts?.kindShare).toEqual({ house: 1, townhome: 0, condo: 0 });
+    expect(facts?.duesMonthly).toEqual({ lo: 80, mid: 80, hi: 80, sales: 5 });
+    expect(facts?.amenityShare.pool).toBe(1);
+    expect(facts?.amenityShare.golf).toBe(0);
+  });
+
+  it('gives no entry below five sales', () => {
+    const closed = [sale(), sale(), sale(), sale()];
+    expect(buildHomeFacts({ closed, active: [], communities: [windward] })).toEqual([]);
+  });
+
+  it("counts a community's sections with it", () => {
+    const closed = [
+      ...Array.from({ length: 3 }, () => sale()),
+      ...Array.from({ length: 3 }, () => sale({ SubdivisionName: 'Windward Lake Shore' })),
+    ];
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
+    expect(facts?.sales).toBe(6);
+    expect(facts?.fmlsNames).toEqual(['windward', 'windward lake shore']);
+  });
+
+  it('does not hand a section the whole master community', () => {
+    const closed = [
+      ...Array.from({ length: 6 }, () => sale()),
+      ...Array.from({ length: 5 }, () => sale({ SubdivisionName: 'Windward Cove' })),
+    ];
+    const cove = { id: 'c', name: 'Windward Cove', county: 'Fulton', ...AT };
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [cove] });
+    expect(facts?.sales).toBe(5);
+  });
+
+  it('falls back to the shorter name the feed uses when its own finds nothing', () => {
+    const closed = Array.from({ length: 5 }, () =>
+      sale({ SubdivisionName: 'Palisades', CountyOrParish: 'Forsyth - GA' }),
+    );
+    const palisades = {
+      id: 'p',
+      name: 'Palisades at Sawnee Village',
+      county: 'Forsyth',
+      ...AT,
+    };
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [palisades] });
+    expect(facts?.fmlsNames).toEqual(['palisades']);
+  });
+
+  it('takes the names written for it by hand', () => {
+    const closed = Array.from({ length: 5 }, () =>
+      sale({ SubdivisionName: 'Del Webb Chateau Elan', CountyOrParish: 'Gwinnett - GA' }),
+    );
+    const delWebb = { id: 'd', name: 'Del Webb at Chateau Elan', county: 'Gwinnett', ...AT };
+    expect(buildHomeFacts({ closed, active: [], communities: [delWebb] })).toEqual([]);
+    const [facts] = buildHomeFacts({
+      closed,
+      active: [],
+      communities: [delWebb],
+      aliases: new Map([['d', ['Del Webb Chateau Elan']]]),
+    });
+    expect(facts?.sales).toBe(5);
+  });
+
+  it('leaves out a namesake across the county', () => {
+    const closed = [
+      ...Array.from({ length: 5 }, () => sale()),
+      ...Array.from({ length: 4 }, () => sale({ Latitude: AT.lat + 0.2 })),
+    ];
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
+    expect(facts?.sales).toBe(5);
+  });
+
+  it('keeps dues to itself when too few sales carry them', () => {
+    const closed = [
+      sale(),
+      sale(),
+      ...Array.from({ length: 4 }, () => sale({ AssociationFee: null })),
+    ];
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
+    expect(facts?.duesMonthly).toBeNull();
+  });
+
+  it('files a mixed community under each kind it sells', () => {
+    const closed = [
+      ...Array.from({ length: 6 }, () => sale()),
+      ...Array.from({ length: 4 }, () => sale({ PropertySubType: 'Townhouse' })),
+    ];
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
+    expect(facts?.kindShare).toEqual({ house: 0.6, townhome: 0.4, condo: 0 });
+  });
+});
