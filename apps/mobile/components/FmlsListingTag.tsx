@@ -25,11 +25,11 @@ import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
 const LOGO = require("../assets/fmls-logo.png");
-/** FMLS's file is 247 × 108. */
-const LOGO_RATIO = 247 / 108;
+/** FMLS's IDX logo (2026-12-07 email), trimmed to 480 × 105. */
+const LOGO_RATIO = 480 / 105;
 
 /**
- * The FMLS logo as FMLS supplied it, on a white chip so it stays legible over
+ * The FMLS IDX logo as FMLS supplied it, on a white chip so it stays legible over
  * a photo as well as on a page.
  */
 export function FmlsLogo({ height = 14 }: { height?: number }) {
@@ -39,7 +39,7 @@ export function FmlsLogo({ height = 14 }: { height?: number }) {
 				source={LOGO}
 				style={{ height, width: Math.round(height * LOGO_RATIO) }}
 				resizeMode="contain"
-				accessibilityLabel="FMLS"
+				accessibilityLabel="FMLS IDX"
 			/>
 		</View>
 	);
