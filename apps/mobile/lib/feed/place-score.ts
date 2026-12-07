@@ -84,7 +84,16 @@ function raised(weight: number | undefined): number {
 	return Math.max(0, Math.min(2, (weight ?? 1) - 1)) / 2;
 }
 
-function sideMatch(side: TradeoffSideV3, value?: number): SideMatch {
+/**
+ * A side as the score matches it. The budget's figure and the side of town's
+ * highway are not in the bank — they were chosen when the card was dealt — so
+ * they come from the answer.
+ */
+function sideMatch(
+	side: TradeoffSideV3,
+	value?: number,
+	corridor?: string,
+): SideMatch {
 	return {
 		...(side.place
 			? {
@@ -94,7 +103,12 @@ function sideMatch(side: TradeoffSideV3, value?: number): SideMatch {
 									field: "priceNear",
 									...(value !== undefined ? { value } : {}),
 								}
-							: side.place,
+							: side.place.field === "corridor"
+								? {
+										field: "corridor",
+										...(corridor !== undefined ? { value: corridor } : {}),
+									}
+								: side.place,
 				}
 			: {}),
 		...(side.match ? { home: side.match } : {}),
@@ -130,11 +144,11 @@ export function profileOf(
 		const chosen = a.chose === "left" ? q.left : q.right;
 		const other = a.chose === "left" ? q.right : q.left;
 		answers.push({
-			chosen: sideMatch(chosen, a.value),
-			// The budget's other figure is not kept: it argues nothing.
+			chosen: sideMatch(chosen, a.value, a.pick),
+			// The budget's other figure argues nothing.
 			...(chosen.place?.field === "priceNear"
 				? {}
-				: { other: sideMatch(other) }),
+				: { other: sideMatch(other, undefined, a.pass) }),
 			...(a.value !== undefined ? { value: a.value } : {}),
 		});
 	}

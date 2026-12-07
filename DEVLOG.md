@@ -22,6 +22,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 06:42 UTC — phase741: the feed asks the budget second and the side of town fourth; three new cards on the FMLS home facts; answers can be changed
+
+**Objective**: The feed half of `docs/design/community-finder.md` §3, as the owner approved it on `/demos/community-filter-v3` (「可以」 to the budget second and the side of town fourth, 「可以」 to the three new cards' copy), built on the home facts of phase740.
+**Data, first**: phase740's migration is applied (`20261207060000_community_home_facts.sql`), `community:facts --apply` wrote 445 rows from 141,680 closed sales (59 filmed communities asked, 55 with facts — Fripp Island, Millwater Crossing at Hamilton Mill, Nottingham Gate and The View at Shiloh Ridge have under five sales), and `community:profile --apply` for the 59 filmed slugs wrote 55 profiles (the dry run showed exactly those 55 differing: nothing else in them moved). The live pool now sends `homeFacts` on 55 of 59.
+**Actions**:
+- `@percho/shared/recommend` — an item gains its highway by its trunk (`corridor`: I-985 and GA-316 are I-85's side of town) and the homes sold there (`homeKinds`, `built`, `homeSqft`, `lotAcres`, `dues`, `amenities`). `PlaceMatch` gains `corridor`, `built` / `dues`, `homeKind`, `amenity`. A side of town said outright is counted in the place part — half of it for a neighbourhood on the highway chosen, a quarter against one on the highway passed over — and not among the answers, as the budget is counted in the price. The ranked request's schema takes the new matchers.
+- The bank (`content.ts`): `to-side` "Which side of town?" (its two highways and their cities named when it is dealt), `to-home-kind` "A house, or a townhome?", `to-gate` "Behind a gate, or lower dues?". `to-trees-vs-new-streets` is decided by the year the homes were built (2007 and before / 2018 and after) instead of the "new homes from" price label, which only four places carried. `first` orders the three that speak to the heaviest parts of the score; `asks` marks the three that ask "room or reach".
+- `generate-feed.ts` — the deck's second card may be a question, one of the `first` three only; they are asked in their order, then the rest by how evenly they split the places the buyer could still land on (inside the budget once it is known, off the side passed over; the whole catalogue when that leaves under eight); one of an `asks` group is asked, and not a second in the same deck; a side needs two places, not only two pictures; a door's second line is the middle lot, home size or dues of its places where the card names one ("Dues around $240 a month").
+- An answer keeps what its doors stood for (`otherValue`, `pick`, `pass`), so it can be turned: `removeAnswer` / `flipAnswer`, the store's actions, `answeredRows`, and on the You tab "You said" is rows that open `AnswerSheet` — the question, the door chosen, the other to tap, Remove.
+- The three opening cards are badged QUESTION; the rest stay TRADE-OFF.
+**On the live pool** (`fixtures/live-pool-2026-12-07.json`, 59 places): a cold deck is film › budget ($525K / $875K) › place › side (GA-400: Cumming · Roswell · Alpharetta / I-85: Suwanee · Lawrenceville · Hoschton) › … › house or townhome › … ; answering left each time it goes on to closer-in-or-more-house, gate-or-dues ("Dues around $240 a month" / "around $70"), quiet-or-walkable, and stops — a $525K buyer on GA-400 is not asked about golf clubs.
+**Decisions**: the design's item 7 (divide the answers' sum by √n) is not built — it would make one answer worth less as soon as a second, unrelated one is given; the clamp stays. An answer removed on one phone and still on the account's copy comes back at the next sign-in merge; the push four seconds after the change makes that a narrow case, and it is left.
+**Tests moved on purpose**: the place-question ids (seven → ten); `isQuestionPosition`'s table; the live-pool test onto today's pool and onto cards as dealt; the small pool's "asks again" from three questions to the two it has with two places a side; the re-deal test no longer names a second Buford place its tail never held.
+**Verified**: mobile tsc 0, web tsc 0, vitest mobile 1247, biome clean on the changed files. Not seen on a phone.
+**Next steps**: the Search finder; "Homes here" on the Explore page. Reaches phones with an OTA, on his word.
+
+---
+
 ## 2026-12-07 06:14 UTC — phase740: community home facts — what FMLS sales say about a community's homes, written into its profile
 
 **Objective**: Owner's answers to phase739's five questions: 「可以 / 片子 / 可以 / 可以 / 不用考虑没有fmls的情况 我们已经有data access了 这只是正常用fmls的数据 全部方案和实现都根据fmls」 — the design is approved, and there is no step "without FMLS" and no gate on an FMLS reply. This is the data layer; the feed's cards, the Search finder and the Explore tile follow in their own phases.

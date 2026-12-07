@@ -406,6 +406,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "commute",
 		places: true,
+		asks: "room-or-reach",
 		prompt: "Closer in, or more house?",
 		left: {
 			label: "Closer in",
@@ -426,13 +427,17 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "neighborhood-age",
 		places: true,
+		asks: "room-or-reach",
 		prompt: "Grown in, or brand new?",
 		left: {
 			label: "Mature trees",
 			support: "Forty years of shade",
 			icon: "tree",
 			dim: "trails",
-			place: { field: "notTag", tag: "new_build" },
+			// By the homes sold there (phase741): until then only a place whose
+			// price line read "new homes from" was new, four of fifty-nine.
+			place: { field: "built", op: "lte", value: 2007 },
+			figure: "lotAcres",
 			frames: QUESTION_FRAMES.matureTrees,
 		},
 		right: {
@@ -440,7 +445,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			support: "Nothing has worn out yet",
 			icon: "sparkle",
 			dim: "move_in",
-			place: { field: "tag", tag: "new_build" },
+			place: { field: "built", op: "gte", value: 2018 },
+			figure: "lotAcres",
 			frames: QUESTION_FRAMES.newStreets,
 		},
 	},
@@ -700,6 +706,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "budget",
 		places: true,
+		first: 1,
 		prompt: "Where does your budget sit?",
 		// The two figures are the quarter points of what is left to show,
 		// filled in when the card is dealt (`generate-feed.ts`).
@@ -722,12 +729,14 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "highway",
 		places: true,
+		asks: "room-or-reach",
 		prompt: "On the highway, or tucked away?",
 		left: {
 			label: "Minutes from the highway",
 			support: "On the road in five",
 			icon: "car",
 			place: { field: "minutes", op: "lte", value: 8 },
+			figure: "homeSqft",
 			frames: QUESTION_FRAMES.nearHighway,
 		},
 		right: {
@@ -735,6 +744,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			support: "Past the last traffic light",
 			icon: "tree",
 			place: { field: "minutes", op: "gte", value: 13 },
+			figure: "homeSqft",
 			frames: QUESTION_FRAMES.tuckedAway,
 		},
 	},
@@ -779,6 +789,77 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "cup",
 			place: { field: "tag", tag: "dining" },
 			frames: QUESTION_FRAMES.restaurants,
+		},
+	},
+	// ── What the homes sold there are (phase741) ────────────────────────────
+	//
+	// Decided by a place's highway and by `homeFacts`, the count of two years
+	// of FMLS closed sales under its name. The owner saw the three on
+	// `/demos/community-filter-v3` (2026-12-07: 「可以」).
+	{
+		kind: "tradeoff",
+		id: "to-side",
+		theme: "location",
+		axis: "side-of-town",
+		places: true,
+		first: 2,
+		prompt: "Which side of town?",
+		// The two highways with the most places on them, and the cities along
+		// each, are filled in when the card is dealt (`generate-feed.ts`).
+		left: {
+			label: "Up one highway",
+			support: "The cities along it",
+			icon: "car",
+			place: { field: "corridor" },
+		},
+		right: {
+			label: "Up the other",
+			support: "The cities along it",
+			icon: "car",
+			place: { field: "corridor" },
+		},
+	},
+	{
+		kind: "tradeoff",
+		id: "to-home-kind",
+		theme: "layout",
+		axis: "home-kind",
+		places: true,
+		first: 3,
+		prompt: "A house, or a townhome?",
+		left: {
+			label: "A house and a yard",
+			support: "Your own four walls and grass",
+			icon: "yard",
+			place: { field: "homeKind", kind: "house", only: true },
+		},
+		right: {
+			label: "A townhome",
+			support: "Less to keep up",
+			icon: "check",
+			place: { field: "homeKind", kind: "townhome" },
+		},
+	},
+	{
+		kind: "tradeoff",
+		id: "to-gate",
+		theme: "money",
+		axis: "gate",
+		places: true,
+		prompt: "Behind a gate, or lower dues?",
+		left: {
+			label: "A gated community",
+			support: "The dues pay for the gate",
+			icon: "shieldCheck",
+			place: { field: "amenity", amenity: "gated" },
+			figure: "dues",
+		},
+		right: {
+			label: "Open streets",
+			support: "Less to pay each month",
+			icon: "check",
+			place: { field: "dues", op: "lte", value: 100 },
+			figure: "dues",
 		},
 	},
 ];

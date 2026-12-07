@@ -53,6 +53,17 @@ export interface TradeoffAnswer {
 	 * "Around $675K" (phase427). Absent for every other question.
 	 */
 	value?: number;
+	/**
+	 * The figure the door NOT chosen stood for (phase741), kept so the answer
+	 * can be turned round on the You tab without the card.
+	 */
+	otherValue?: number;
+	/**
+	 * The side of town chosen and the one passed over — the `to-side`
+	 * question's two highways, named when it was dealt (phase741).
+	 */
+	pick?: string;
+	pass?: string;
 	/** When it was answered, epoch ms (phase427). Absent on older answers. */
 	at?: number;
 }
@@ -326,6 +337,18 @@ export function applySwipe(
 						chosen.place.value !== undefined
 							? { value: chosen.place.value }
 							: {}),
+						...(discarded.place?.field === "priceNear" &&
+						discarded.place.value !== undefined
+							? { otherValue: discarded.place.value }
+							: {}),
+						...(chosen.place?.field === "corridor" &&
+						chosen.place.value !== undefined
+							? { pick: chosen.place.value }
+							: {}),
+						...(discarded.place?.field === "corridor" &&
+						discarded.place.value !== undefined
+							? { pass: discarded.place.value }
+							: {}),
 						...(at !== undefined ? { at } : {}),
 					},
 				],
@@ -464,6 +487,50 @@ export function applyQuestionSkip(
 	return {
 		...signals,
 		questionSkips: { ...skips, [questionId]: (skips[questionId] ?? 0) + 1 },
+	};
+}
+
+/**
+ * An answer taken back on the You tab (phase741): the question is open again
+ * and may be asked. Its skips are forgotten with it — the buyer has just said
+ * the question matters to them.
+ */
+export function removeAnswer(
+	signals: SignalState,
+	cardId: string,
+): SignalState {
+	const answers = (signals.answers ?? []).filter((a) => a.cardId !== cardId);
+	const { [cardId]: _skipped, ...questionSkips } = signals.questionSkips ?? {};
+	return { ...signals, answers, questionSkips };
+}
+
+/**
+ * An answer turned to the other door on the You tab (phase741). The figure or
+ * the highway each door stood for goes round with it; an answer recorded
+ * before those were kept (the budget's other figure) cannot be turned, and is
+ * returned as it is — the page offers Remove for it.
+ */
+export function flipAnswer(
+	signals: SignalState,
+	cardId: string,
+	at?: number,
+): SignalState {
+	return {
+		...signals,
+		answers: (signals.answers ?? []).map((a) => {
+			if (a.cardId !== cardId) return a;
+			if (a.value !== undefined && a.otherValue === undefined) return a;
+			const { value, otherValue, pick, pass, at: _was, ...rest } = a;
+			return {
+				...rest,
+				chose: a.chose === "left" ? "right" : "left",
+				...(otherValue !== undefined ? { value: otherValue } : {}),
+				...(value !== undefined ? { otherValue: value } : {}),
+				...(pass !== undefined ? { pick: pass } : {}),
+				...(pick !== undefined ? { pass: pick } : {}),
+				...(at !== undefined ? { at } : {}),
+			};
+		}),
 	};
 }
 

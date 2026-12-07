@@ -1,0 +1,5440 @@
+{
+	"stage": 4,
+	"offset": 0,
+	"limit": 200,
+	"done": true,
+	"pool": {
+		"geoUnits": [
+			{
+				"id": "city:alpharetta-ga",
+				"level": "city",
+				"name": "Alpharetta",
+				"state": "GA",
+				"centroid": { "lat": 34.08536091767289, "lng": -84.2692238924259 },
+				"heroUrl": "https://videodelivery.net/dbd96f8d372adce15360feb9d265893b/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/8cc73917ba0c36bbef8ef8aa254842d9/manifest/video.m3u8",
+				"citySlug": "alpharetta-ga",
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Fulton County" },
+					"cells": [
+						{ "value": "$649K", "label": "median home value", "topic": "cost" },
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{
+							"value": "55 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 356,
+				"sampleCommunityNames": [
+					"321 Vaughan Dr",
+					"Abbotts Bridge",
+					"Abbotts Cove"
+				],
+				"stats": { "activeListings": 2 }
+			},
+			{
+				"id": "city:cumming-ga",
+				"level": "city",
+				"name": "Cumming",
+				"state": "GA",
+				"centroid": { "lat": 34.21209625527638, "lng": -84.14796584221105 },
+				"heroUrl": "https://videodelivery.net/3a5ce2b76d92d14511cf0f9bee5e1fa3/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/5d9307687f3213bed881a6f1421f4a1f/manifest/video.m3u8",
+				"citySlug": "cumming-ga",
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$550K",
+							"label": "median home \u00b7 county",
+							"topic": "cost"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{
+							"value": "68 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 314,
+				"sampleCommunityNames": [
+					"Aaron Sosbee",
+					"Aaron Sosebee Road",
+					"Adair Park"
+				],
+				"stats": {}
+			},
+			{
+				"id": "city:buford-ga",
+				"level": "city",
+				"name": "Buford",
+				"state": "GA",
+				"centroid": { "lat": 34.097950007614216, "lng": -83.96868715482233 },
+				"heroUrl": "https://videodelivery.net/11c70b836cbc2f326547f0440e7f141c/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/7bc1cf502822242c3ec178c1c869390e/manifest/video.m3u8",
+				"citySlug": "buford-ga",
+				"glance": {
+					"place": { "lead": "Buford, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{ "value": "$369K", "label": "median home value", "topic": "cost" },
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{
+							"value": "69 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 144,
+				"sampleCommunityNames": ["1st Ave", "Ambercrest", "Andover"],
+				"stats": {}
+			},
+			{
+				"id": "city:duluth-ga",
+				"level": "city",
+				"name": "Duluth",
+				"state": "GA",
+				"centroid": { "lat": 33.997725, "lng": -84.14774670719603 },
+				"heroUrl": "https://videodelivery.net/727594031288983f7aaa1b0002640dd4/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/034ed72047fff6630f6800d776cdb598/manifest/video.m3u8",
+				"citySlug": "duluth-ga",
+				"glance": {
+					"place": { "lead": "Duluth, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{ "value": "$401K", "label": "median home value", "topic": "cost" },
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{
+							"value": "60 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 141,
+				"sampleCommunityNames": [
+					"Abbotts Bridge Place",
+					"Abbotts Bridge-Rogers Bridge",
+					"Abbotts Pointe"
+				],
+				"stats": {}
+			},
+			{
+				"id": "city:suwanee-ga",
+				"level": "city",
+				"name": "Suwanee",
+				"state": "GA",
+				"centroid": { "lat": 34.05698229261364, "lng": -84.08387610795455 },
+				"heroUrl": "https://videodelivery.net/207cfbec9135d45f3abf3384ee1c9475/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/195bd7657745166b5f8efdd03e89287d/manifest/video.m3u8",
+				"citySlug": "suwanee-ga",
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{ "value": "$481K", "label": "median home value", "topic": "cost" },
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{
+							"value": "62 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 128,
+				"sampleCommunityNames": ["Abby Hill Rd", "Aberdeen", "Arbour Trace"],
+				"stats": { "activeListings": 3 }
+			},
+			{
+				"id": "city:sugar-hill-ga",
+				"level": "city",
+				"name": "Sugar Hill",
+				"state": "GA",
+				"centroid": { "lat": 34.106927167883214, "lng": -84.0523044890511 },
+				"heroUrl": "https://videodelivery.net/c662276713f458f2345eb8fec948a7d3/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/488ecdfa217615b483fd8cedfcd7257d/manifest/video.m3u8",
+				"citySlug": "sugar-hill-ga",
+				"glance": {
+					"place": { "lead": "Sugar Hill, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{ "value": "$413K", "label": "median home value", "topic": "cost" },
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{
+							"value": "69 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 50,
+				"sampleCommunityNames": [
+					"Arbor Clos",
+					"Ashbury at Lenox Park",
+					"Ashford Crossing"
+				],
+				"stats": {}
+			},
+			{
+				"id": "city:peachtree-corners-ga",
+				"level": "city",
+				"name": "Peachtree Corners",
+				"state": "GA",
+				"centroid": { "lat": 33.972896760273976, "lng": -84.22550030136986 },
+				"heroUrl": "https://videodelivery.net/58d89f9623ad57b90439f00fc3762bfa/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/eb2641150ed6d880d1b8536c5dfc4914/manifest/video.m3u8",
+				"citySlug": "peachtree-corners-ga",
+				"glance": {
+					"place": {
+						"lead": "Peachtree Corners, GA",
+						"rest": "Gwinnett County"
+					},
+					"cells": [
+						{ "value": "$485K", "label": "median home value", "topic": "cost" },
+						{ "value": "B", "label": "school grade", "topic": "schools" },
+						{
+							"value": "46 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 42,
+				"sampleCommunityNames": [
+					"Amberfield",
+					"Amhurst Place",
+					"Apremont - Highcroft"
+				],
+				"stats": {}
+			},
+			{
+				"id": "city:johns-creek-ga",
+				"level": "city",
+				"name": "Johns Creek",
+				"state": "GA",
+				"centroid": { "lat": 34.03928789655173, "lng": -84.19432151724138 },
+				"heroUrl": "https://videodelivery.net/eb5f2ae2052d02bed4ddf20824258e43/thumbnails/thumbnail.jpg?time=1s",
+				"videoUrl": "https://videodelivery.net/39b962fae9a3d159c21823f79e720a46/manifest/video.m3u8",
+				"citySlug": "johns-creek-ga",
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{ "value": "$629K", "label": "median home value", "topic": "cost" },
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{
+							"value": "62 min",
+							"label": "drive to downtown",
+							"topic": "convenience"
+						}
+					]
+				},
+				"communityCount": 31,
+				"sampleCommunityNames": [
+					"Abbotts Mill",
+					"Abbotts Walk",
+					"Arlington Pointe"
+				],
+				"stats": { "activeListings": 1 }
+			}
+		],
+		"listings": [],
+		"communities": [
+			{
+				"id": "08928d9f-b149-41f2-a154-bfe177ad4492",
+				"slug": "white-columns",
+				"name": "White Columns",
+				"city": "Alpharetta",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg",
+				"videoUrl": "https://videodelivery.net/3440e21c352cb6c15226627f48e8c804/manifest/video.m3u8",
+				"geoUnitId": "city:alpharetta-ga",
+				"lat": 34.149523,
+				"lng": -84.328467,
+				"dims": ["family", "quiet", "outdoors"],
+				"signals": [{ "label": "1 pet place nearby" }],
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Fulton County" },
+					"cells": [
+						{ "value": "$1.2M", "label": "asking price", "topic": "potential" },
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "20 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "White Columns Entrance",
+						"endFraction": 0.050011431184270684
+					},
+					{
+						"name": "White Columns Entrance",
+						"endFraction": 0.08573388203017832
+					},
+					{ "name": "White Columns Pool", "endFraction": 0.1286008230452675 },
+					{
+						"name": "White Columns Golf Course",
+						"endFraction": 0.1792123914037494
+					},
+					{
+						"name": "White Columns Golf Course",
+						"endFraction": 0.2220793324188386
+					},
+					{
+						"name": "White Columns Golf Course",
+						"endFraction": 0.26494627343392774
+					},
+					{ "name": "White Columns Lake", "endFraction": 0.31495770461819844 },
+					{ "name": "White Columns Lake", "endFraction": 0.3578246456332876 },
+					{ "name": "Birmingham Park", "endFraction": 0.40843621399176955 },
+					{
+						"name": "Birmingham Falls Elementary",
+						"endFraction": 0.4370141746684956
+					},
+					{
+						"name": "Northwestern Middle School",
+						"endFraction": 0.4798811156835848
+					},
+					{
+						"name": "Cambridge High School",
+						"endFraction": 0.5513260173754001
+					},
+					{
+						"name": "Providence Park Drive",
+						"endFraction": 0.6442043895747599
+					},
+					{ "name": "North Park", "endFraction": 0.7299382716049382 },
+					{ "name": "Bell Memorial Park", "endFraction": 0.808527663465935 },
+					{ "name": "7 Acre BarnGrill", "endFraction": 0.8513946044810242 },
+					{
+						"name": "Milton Branch Library",
+						"endFraction": 0.8871170553269319
+					},
+					{
+						"name": "International Gourmet Foods",
+						"endFraction": 0.9156950160036579
+					},
+					{ "name": "Matildas Music Under the Pines", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 39,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1995, "mid": 1999, "hi": 2003 },
+					"sqft": { "lo": 4108, "mid": 6523, "hi": 8317 },
+					"lotAcres": { "lo": 1, "mid": 1.1, "hi": 1.44 },
+					"duesMonthly": 125,
+					"amenities": ["pool", "clubhouse", "tennis", "golf"]
+				}
+			},
+			{
+				"id": "1106d1f4-9f68-4e77-a1fa-f6b17f8b2165",
+				"slug": "rivermoore-park",
+				"name": "Rivermoore Park",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg",
+				"videoUrl": "https://videodelivery.net/54415aa6334abfcaa168b5dc0514dd31/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.064647,
+				"lng": -84.101657,
+				"dims": ["family", "outdoors", "quiet"],
+				"signals": [
+					{ "label": "8 parks nearby", "icon": "yard" },
+					{ "label": "Sidewalks everywhere", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$1.1M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "10 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Rivermoore Park Entrance",
+						"endFraction": 0.03794202458643193
+					},
+					{
+						"name": "Rivermoore Park Clubhouse",
+						"endFraction": 0.06956037840845854
+					},
+					{
+						"name": "Rivermoore Park Pool",
+						"endFraction": 0.10117873223048514
+					},
+					{ "name": "Cauley Creek Park", "endFraction": 0.1902413112763697 },
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.27298021955784896
+					},
+					{ "name": "Settles Bridge Park", "endFraction": 0.36151161025952344 },
+					{ "name": "George Pierce Park", "endFraction": 0.4252795062477867 },
+					{ "name": "Town Center Park", "endFraction": 0.5011635554206506 },
+					{ "name": "Town Center on Main", "endFraction": 0.5896949461223251 },
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.6724338544038043
+					},
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.7293468912834522
+					},
+					{
+						"name": "Tequila Mama - Suwanee",
+						"endFraction": 0.7989072696919107
+					},
+					{ "name": "CafeFoam", "endFraction": 0.8368492942783426 },
+					{ "name": "H Mart Suwanee", "endFraction": 0.8684676481003692 },
+					{ "name": "Jam & Toast", "endFraction": 0.8874386603935852 },
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.9064096726868012
+					},
+					{ "name": "The Home Depot", "endFraction": 0.9506753680376384 },
+					{
+						"name": "Publix Super Market at McGinnis Crossing",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 28,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1999, "mid": 2001, "hi": 2003 },
+					"sqft": { "lo": 3942, "mid": 5733, "hi": 6800 },
+					"lotAcres": { "lo": 0.26, "mid": 0.36, "hi": 0.5 },
+					"duesMonthly": 169,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "1170f737-a95d-44a8-a88a-5d9eaf29e26e",
+				"slug": "hillshire-commons",
+				"name": "Hillshire",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg",
+				"videoUrl": "https://videodelivery.net/6d63737bc2127765e72891eac0e56a38/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.265169,
+				"lng": -84.187442,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$694K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "15 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Hillshire Entrance", "endFraction": 0.025632481480532127 },
+					{ "name": "Hillshire Clubhouse", "endFraction": 0.06408120370133032 },
+					{
+						"name": "Hillshire Golf Course",
+						"endFraction": 0.1025299259221285
+					},
+					{ "name": "Hillshire Playground", "endFraction": 0.1409786481429267 },
+					{ "name": "Hillshire Lake", "endFraction": 0.1858354907338579 },
+					{
+						"name": "Hillshire Green Space",
+						"endFraction": 0.2627329351754543
+					},
+					{
+						"name": "Hillshire Neighborhood",
+						"endFraction": 0.30118165739625247
+					},
+					{ "name": "Sawnee Mt. Preserve", "endFraction": 0.3850255043190731 },
+					{
+						"name": "Indian Seats At Sawnee",
+						"endFraction": 0.4496449901314946
+					},
+					{ "name": "Matt Community Park", "endFraction": 0.526542434573091 },
+					{
+						"name": "Historic Poole's Mill Bridge Park",
+						"endFraction": 0.6103862814959116
+					},
+					{ "name": "Santa Mar\u00eda", "endFraction": 0.6488350037167098 },
+					{
+						"name": "Reveille Cafe Matt Hwy",
+						"endFraction": 0.7257324481583062
+					},
+					{
+						"name": "Laredos Taqueria & Grill",
+						"endFraction": 0.7449568092687052
+					},
+					{
+						"name": "Publix Super Market at Matt Town Center",
+						"endFraction": 0.7834055314895034
+					},
+					{ "name": "Wilkes Meat Market", "endFraction": 0.8026298925999026 },
+					{ "name": "The UPS Store", "endFraction": 0.8346704944505677 },
+					{
+						"name": "Helpful Hardware Ace of Hwy 20",
+						"endFraction": 0.8667110963012329
+					},
+					{
+						"name": "Pooles Mill Elementary School",
+						"endFraction": 0.8859354574116319
+					},
+					{ "name": "Anytime Fitness", "endFraction": 0.9243841796324301 },
+					{ "name": "Sawnee Mountain Park", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 9,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2019, "mid": 2024, "hi": 2025 },
+					"sqft": { "lo": 2735, "mid": 3071, "hi": 3548 },
+					"lotAcres": { "lo": 0.23, "mid": 0.34, "hi": 0.4 },
+					"duesMonthly": 83,
+					"amenities": []
+				}
+			},
+			{
+				"id": "1449f494-4be7-4c54-9d06-f1f14afa8134",
+				"slug": "reunion-country-club",
+				"name": "Reunion",
+				"city": "Hoschton",
+				"state": "GA",
+				"county": "Hall",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg",
+				"videoUrl": "https://videodelivery.net/88b60ffcd9ea1c415f2da25f4aee9610/manifest/video.m3u8",
+				"geoUnitId": "city:hoschton-ga",
+				"lat": 34.122485,
+				"lng": -83.866563,
+				"dims": ["family", "entertaining", "walkable"],
+				"signals": [{ "label": "Convenient", "icon": "check" }],
+				"glance": {
+					"place": { "lead": "Hoschton, GA", "rest": "Hall County" },
+					"cells": [
+						{
+							"value": "$650K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "11 min", "label": "to I-985", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Reunion Country Club Pool",
+						"endFraction": 0.056427949569535354
+					},
+					{
+						"name": "Reunion Country Club Pool",
+						"endFraction": 0.15316157740302452
+					},
+					{
+						"name": "Reunion Country Club Golf Course",
+						"endFraction": 0.31573856124850874
+					},
+					{
+						"name": "Williams Mill Greenspace",
+						"endFraction": 0.4212104601296231
+					},
+					{ "name": "Cherokee Bluffs", "endFraction": 0.5179440879631123 },
+					{
+						"name": "Road Atlanta Infield Paddock",
+						"endFraction": 0.5743720375326477
+					},
+					{
+						"name": "Chateau Elan Winery & Resort",
+						"endFraction": 0.630799987102183
+					},
+					{ "name": "Culver\u2019s", "endFraction": 0.6549833940605553 },
+					{ "name": "LongHorn Steakhouse", "endFraction": 0.6952890723245091 },
+					{
+						"name": "Rachetti's Cafe & Pizzeria - Georgia",
+						"endFraction": 0.7355947505884629
+					},
+					{
+						"name": "Publix Super Market at Friendship Springs Village",
+						"endFraction": 0.767839293199626
+					},
+					{
+						"name": "Cherokee Bluff Middle School",
+						"endFraction": 0.800083835810789
+					},
+					{
+						"name": "Cherokee Bluff High School",
+						"endFraction": 0.8645729210331152
+					},
+					{
+						"name": "Northeast Georgia Medical Center Braselton",
+						"endFraction": 0.8968174636442783
+					},
+					{
+						"name": "Publix Super Market at Braselton Village",
+						"endFraction": 0.9290620062554413
+					},
+					{ "name": "Burn Boot Camp", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 80,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2003, "mid": 2012, "hi": 2025 },
+					"sqft": { "lo": 2779, "mid": 3190, "hi": 5080 },
+					"lotAcres": { "lo": 0.21, "mid": 0.31, "hi": 0.73 },
+					"duesMonthly": 100,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"pickleball",
+						"golf"
+					]
+				}
+			},
+			{
+				"id": "19bb165b-e1ed-4fc6-8392-041774f5780d",
+				"slug": "great-sky",
+				"name": "Great Sky",
+				"city": "Canton",
+				"state": "GA",
+				"county": "Cherokee",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg",
+				"videoUrl": "https://videodelivery.net/2c148401d53cc267f27a8963f3bada53/manifest/video.m3u8",
+				"geoUnitId": "city:canton-ga",
+				"lat": 34.280673,
+				"lng": -84.49282,
+				"dims": ["family", "quiet", "outdoors"],
+				"signals": [{ "label": "371 residents nearby" }],
+				"glance": {
+					"place": { "lead": "Canton, GA", "rest": "Cherokee County" },
+					"cells": [
+						{
+							"value": "$579K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B", "label": "school grade", "topic": "schools" },
+						{ "value": "12 min", "label": "to I-575", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Great Sky Entrance", "endFraction": 0.04431277220702927 },
+					{ "name": "Great Sky Clubhouse", "endFraction": 0.08229514838448293 },
+					{ "name": "Great Sky Pool", "endFraction": 0.12027752456193658 },
+					{ "name": "Great Sky Courts", "endFraction": 0.1392687126506634 },
+					{
+						"name": "Great Sky Playground",
+						"endFraction": 0.15825990073939022
+					},
+					{ "name": "Great Sky Lake", "endFraction": 0.2025726729464195 },
+					{
+						"name": "Great Sky Walking Trails",
+						"endFraction": 0.24055504912387315
+					},
+					{
+						"name": "Great Sky Neighborhood",
+						"endFraction": 0.2785374253013268
+					},
+					{
+						"name": "Hickory Log Creek Reservoir",
+						"endFraction": 0.3682264762483541
+					},
+					{ "name": "Etowah River Park", "endFraction": 0.44419122860326143 },
+					{ "name": "Boling Park", "endFraction": 0.5201559809581687 },
+					{ "name": "The Mill on Etowah", "endFraction": 0.596120733313076 },
+					{
+						"name": "Reformation Brewery (Canton)",
+						"endFraction": 0.6341031094905297
+					},
+					{
+						"name": "Bizarre Coffee (CANTON)",
+						"endFraction": 0.6720854856679833
+					},
+					{
+						"name": "Northside Hospital Cherokee",
+						"endFraction": 0.710067861845437
+					},
+					{
+						"name": "Teasley Middle School",
+						"endFraction": 0.7290590499341638
+					},
+					{ "name": "Cherokee High School", "endFraction": 0.7986934062594956 },
+					{
+						"name": "Publix Super Market at Laurel Canyon Village",
+						"endFraction": 0.8176845943482224
+					},
+					{
+						"name": "Publix Super Market at Riverstone Plaza Shopping Center",
+						"endFraction": 0.8430061784665248
+					},
+					{ "name": "The Home Depot", "endFraction": 0.8619973665552516 },
+					{
+						"name": "Workout Anytime Canton",
+						"endFraction": 0.8809885546439785
+					},
+					{ "name": "Riverstone Village", "endFraction": 0.9253013268510077 },
+					{ "name": "Riverstone Corner Bistro", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 157,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2004, "mid": 2022, "hi": 2025 },
+					"sqft": { "lo": 2008, "mid": 2811, "hi": 4575 },
+					"lotAcres": { "lo": 0.09, "mid": 0.23, "hi": 0.4 },
+					"duesMonthly": 106,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"pickleball"
+					]
+				}
+			},
+			{
+				"id": "1cd35506-8ded-47b1-8dc0-4e7a7231c1ad",
+				"slug": "waterhaven",
+				"name": "Waterhaven",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg",
+				"videoUrl": "https://videodelivery.net/ab69c84e01bab3afe93c9676b8564633/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.201664,
+				"lng": -84.120489,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$679K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "3 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Waterhaven Entrance", "endFraction": 0.04936686989361439 },
+					{
+						"name": "Waterhaven Clubhouse",
+						"endFraction": 0.08639202231382519
+					},
+					{
+						"name": "Waterhaven Clubhouse",
+						"endFraction": 0.11107545726063238
+					},
+					{ "name": "Waterhaven Pool", "endFraction": 0.19129662083775575 },
+					{ "name": "Waterhaven Courts", "endFraction": 0.22832177325796654 },
+					{
+						"name": "Waterhaven Green Space",
+						"endFraction": 0.24683434946807195
+					},
+					{
+						"name": "Waterhaven Neighborhood",
+						"endFraction": 0.26534692567817736
+					},
+					{
+						"name": "Indian Seats At Sawnee",
+						"endFraction": 0.3337447239157801
+					},
+					{ "name": "Bald Ridge Marina", "endFraction": 0.43299681583689187 },
+					{
+						"name": "Cumming Aquatic Center",
+						"endFraction": 0.5070471206773134
+					},
+					{
+						"name": "Forsyth County Public Library - Cumming Library",
+						"endFraction": 0.5625848493076296
+					},
+					{
+						"name": "Central Park, Cumming GA",
+						"endFraction": 0.6304642954113494
+					},
+					{ "name": "Mary Alice Park Beach", "endFraction": 0.674178658702145 },
+					{
+						"name": "Forsyth Central High School",
+						"endFraction": 0.7605706810159701
+					},
+					{ "name": "Cumming City Center", "endFraction": 0.7975958334361809 },
+					{
+						"name": "Marie's Italian Deli, Bakery & Market",
+						"endFraction": 0.8161084096462863
+					},
+					{
+						"name": "Los Rios Mexican Restaurant",
+						"endFraction": 0.8531335620664972
+					},
+					{ "name": "Community Cup", "endFraction": 0.8716461382766025 },
+					{ "name": "The Ridge Steakhouse", "endFraction": 0.8901587144867079 },
+					{ "name": "Costco Wholesale", "endFraction": 0.9086712906968133 },
+					{ "name": "The Home Depot", "endFraction": 0.9271838669069187 },
+					{ "name": "Northside Hospital Forsyth", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 9,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2026, "mid": 2026, "hi": 2026 },
+					"sqft": { "lo": 2164, "mid": 2264, "hi": 3511 },
+					"lotAcres": { "lo": 0.04, "mid": 0.05, "hi": 0.13 },
+					"duesMonthly": 225,
+					"amenities": ["pool", "clubhouse", "pickleball", "gated"]
+				}
+			},
+			{
+				"id": "2225ec63-bd01-4f57-a831-83472a6d24ba",
+				"slug": "fripp-island",
+				"name": "Fripp Island",
+				"city": "Fripp Island",
+				"state": "SC",
+				"county": "Beaufort",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/2225ec63-bd01-4f57-a831-83472a6d24ba/8eeff77c-02d4-435f-bffd-d84bb0e35d84.jpg",
+				"videoUrl": "https://videodelivery.net/dd904addcac230cffaa2fa312496965a/manifest/video.m3u8",
+				"geoUnitId": "city:fripp-island-sc",
+				"lat": 32.315928,
+				"lng": -80.483644,
+				"glance": {
+					"place": { "lead": "Fripp Island, SC", "rest": "Beaufort County" },
+					"cells": [
+						{
+							"value": "$829K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "3 mi", "label": "of beach" },
+						{
+							"value": "40 min",
+							"label": "to Beaufort",
+							"topic": "convenience"
+						}
+					]
+				},
+				"tourSegments": [
+					{ "name": "Fripp Island Pool", "endFraction": 0.08055421298533913 },
+					{
+						"name": "Fripp Island Walking Trails",
+						"endFraction": 0.12083131947800868
+					},
+					{
+						"name": "Fripp Island Amenities",
+						"endFraction": 0.25565222061113796
+					},
+					{
+						"name": "Hunting Island Lighthouse",
+						"endFraction": 0.34348316416948604
+					},
+					{
+						"name": "Little Hunting Island Boneyard Beach",
+						"endFraction": 0.4374630793190484
+					},
+					{ "name": "Fripp Marsh Trail", "endFraction": 0.5247301433864991 },
+					{
+						"name": "Hunting Island State Park Nature Center",
+						"endFraction": 0.6119972074539498
+					},
+					{ "name": "Crabbing Dock", "endFraction": 0.692551420439289 },
+					{ "name": "Fripp Island Marina", "endFraction": 0.7798184845067396 },
+					{
+						"name": "Ocean Creek Golf Course",
+						"endFraction": 0.8200955909994092
+					},
+					{ "name": "Johnson Creek Tavern", "endFraction": 0.8469469953278556 },
+					{
+						"name": "Springtide Market, Liquor & Deli",
+						"endFraction": 0.873798399656302
+					},
+					{
+						"name": "Bonito Boathouse Restaurant",
+						"endFraction": 0.9207883572310831
+					},
+					{ "name": "Fripp Island Community Center", "endFraction": 1 }
+				]
+			},
+			{
+				"id": "26208653-037c-4cd6-919e-1e819c8dad35",
+				"slug": "del-webb-at-chateau-elan",
+				"name": "Del Webb at Chateau Elan",
+				"city": "Hoschton",
+				"state": "GA",
+				"county": "Hall",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/26208653-037c-4cd6-919e-1e819c8dad35/6ec7be0b-ab77-4e9d-903d-4ab999f58fa7.jpg",
+				"videoUrl": "https://videodelivery.net/a370d62165350fad676825031415ffa1/manifest/video.m3u8",
+				"geoUnitId": "city:hoschton-ga",
+				"lat": 34.106934,
+				"lng": -83.853803,
+				"dims": ["quiet", "walkable", "move_in"],
+				"signals": [
+					{ "label": "192 residents nearby" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Hoschton, GA", "rest": "Hall County" },
+					"cells": [
+						{
+							"value": "$577K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "10 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Del Webb at Chateau Elan Clubhouse",
+						"endFraction": 0.10927308183713268
+					},
+					{
+						"name": "Del Webb at Chateau Elan Pool",
+						"endFraction": 0.16811243359558872
+					},
+					{ "name": "Reunion Country Club", "endFraction": 0.2780915876538229 },
+					{
+						"name": "Duncan Creek Elementary School",
+						"endFraction": 0.31171407437294063
+					},
+					{
+						"name": "Frank N. Osborne Middle School",
+						"endFraction": 0.35374218277183783
+					},
+					{
+						"name": "Mill Creek High School",
+						"endFraction": 0.4462040212494116
+					},
+					{
+						"name": "Vineyards at Chateau Elan",
+						"endFraction": 0.530260238047206
+					},
+					{
+						"name": "Publix Super Market at Friendship Springs Village",
+						"endFraction": 0.5638827247663237
+					},
+					{ "name": "Duncan Creek Park", "endFraction": 0.6311276982045592 },
+					{ "name": "Cotton Calf Kitchen", "endFraction": 0.6731558066034564 },
+					{
+						"name": "Northeast Georgia Medical Center Braselton",
+						"endFraction": 0.7067782933225741
+					},
+					{ "name": "S&S Ace Hardware", "endFraction": 0.7404007800416919 },
+					{
+						"name": "Publix Super Market at Braselton Village",
+						"endFraction": 0.7740232667608097
+					},
+					{ "name": "Burn Boot Camp", "endFraction": 0.8076457534799274 },
+					{
+						"name": "Huey Magoo's Chicken Tenders",
+						"endFraction": 0.8412682401990451
+					},
+					{ "name": "Braselton Town Green", "endFraction": 0.9008136641786026 },
+					{ "name": "Hoschton Coffee Company", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 58,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2019, "mid": 2024, "hi": 2026 },
+					"sqft": { "lo": 1444, "mid": 1960, "hi": 2590 },
+					"lotAcres": { "lo": 0.14, "mid": 0.17, "hi": 0.21 },
+					"duesMonthly": 325,
+					"amenities": ["pool", "clubhouse", "tennis", "pickleball"]
+				}
+			},
+			{
+				"id": "29b87dd0-6320-42a4-8c12-cce9756cb0b8",
+				"slug": "iveybrooke-townhomes",
+				"name": "IveyBrooke",
+				"city": "Alpharetta",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/29b87dd0-6320-42a4-8c12-cce9756cb0b8/1486d35b-59b7-4dd4-a40f-f3f3685934c4.jpg",
+				"videoUrl": "https://videodelivery.net/fd683f4f4088e87329cd0be91834c0c1/manifest/video.m3u8",
+				"geoUnitId": "city:alpharetta-ga",
+				"lat": 34.04279,
+				"lng": -84.309346,
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$556K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "3 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "IveyBrooke Green Space",
+						"endFraction": 0.1068963410909535
+					},
+					{
+						"name": "IveyBrooke Amenities",
+						"endFraction": 0.15270905870136214
+					},
+					{
+						"name": "IveyBrooke Neighborhood",
+						"endFraction": 0.1985217763117708
+					},
+					{ "name": "Roswell Area Park", "endFraction": 0.2984240425142019 },
+					{ "name": "Avalon", "endFraction": 0.3976849306700873 },
+					{ "name": "The Home Depot", "endFraction": 0.4205912894752916 },
+					{
+						"name": "Ameris Bank Amphitheatre",
+						"endFraction": 0.4740394600207684
+					},
+					{ "name": "Big Creek Park", "endFraction": 0.5739417262231995 },
+					{
+						"name": "Cooper\u2019s Hawk Winery & Restaurant",
+						"endFraction": 0.6197544438336082
+					},
+					{
+						"name": "KIMCHI RED - ALPHARETTA",
+						"endFraction": 0.6502962555738806
+					},
+					{
+						"name": "Hembree Springs Elementary School",
+						"endFraction": 0.6884735202492211
+					},
+					{
+						"name": "Publix Super Market at Alpharetta",
+						"endFraction": 0.7190153319894935
+					},
+					{
+						"name": "Mansell Park & Ride - In Lot",
+						"endFraction": 0.7419216907946979
+					},
+					{
+						"name": "Crunch Fitness - Roswell",
+						"endFraction": 0.7648280495999022
+					},
+					{
+						"name": "Atlanta National Pickleball Club",
+						"endFraction": 0.8106407672103109
+					},
+					{
+						"name": "Main Event Alpharetta",
+						"endFraction": 0.8564534848207195
+					},
+					{ "name": "Wills Park", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 12,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2025, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 1694, "mid": 2145, "hi": 2400 },
+					"lotAcres": { "lo": 0.03, "mid": 0.08, "hi": 0.08 },
+					"duesMonthly": 250,
+					"amenities": []
+				}
+			},
+			{
+				"id": "37efc228-e601-4482-9074-0cbca59d7fbb",
+				"slug": "millcroft",
+				"name": "Millcroft",
+				"city": "Buford",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/37efc228-e601-4482-9074-0cbca59d7fbb/b07469aa-16c7-4126-8393-e58108a28854.jpg",
+				"videoUrl": "https://videodelivery.net/a769a89583ec88b39b23c1ffc67f2307/manifest/video.m3u8",
+				"geoUnitId": "city:buford-ga",
+				"lat": 34.081248,
+				"lng": -84.032993,
+				"glance": {
+					"place": { "lead": "Buford, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{ "value": "$465K", "label": "Buford homes", "topic": "potential" },
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "6 min", "label": "to I-985", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Millcroft Entrance", "endFraction": 0.047307525951557086 },
+					{ "name": "Millcroft Clubhouse", "endFraction": 0.08785683391003458 },
+					{ "name": "Millcroft Pool", "endFraction": 0.13516435986159167 },
+					{ "name": "Millcroft Pool", "endFraction": 0.1689554498269896 },
+					{
+						"name": "Millcroft Walking Trails",
+						"endFraction": 0.2095047577854671
+					},
+					{ "name": "Millcroft Amenities", "endFraction": 0.2500540657439446 },
+					{ "name": "Millcroft Pool", "endFraction": 0.2906033737024221 },
+					{
+						"name": "Millcroft Neighborhood",
+						"endFraction": 0.31763624567474047
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.4060607698961937
+					},
+					{ "name": "George Pierce Park", "endFraction": 0.4809688581314879 },
+					{ "name": "Town Center Park", "endFraction": 0.5620674740484429 },
+					{
+						"name": "E.E. Robinson Park Baseball/Softball Complex",
+						"endFraction": 0.6026167820069204
+					},
+					{ "name": "Indio Brewing", "endFraction": 0.6499243079584774 },
+					{
+						"name": "The Bowl at Sugar Hill",
+						"endFraction": 0.690473615916955
+					},
+					{
+						"name": "Sugar Hill Splash Pad",
+						"endFraction": 0.7310229238754324
+					},
+					{ "name": "Mall of Georgia", "endFraction": 0.7648140138408304 },
+					{
+						"name": "Publix Super Market at McGinnis Crossing",
+						"endFraction": 0.7850886678200691
+					},
+					{ "name": "Lanier High School", "endFraction": 0.8391544117647058 },
+					{ "name": "The Home Depot", "endFraction": 0.8594290657439446 },
+					{
+						"name": "Rico\u2019s World Kitchen",
+						"endFraction": 0.8999783737024221
+					},
+					{ "name": "E Center", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 61,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2024, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 1893, "mid": 2004, "hi": 2030 },
+					"lotAcres": { "lo": 0.05, "mid": 0.06, "hi": 0.1 },
+					"duesMonthly": 235,
+					"amenities": ["pool", "gated"]
+				}
+			},
+			{
+				"id": "37ffab21-7677-4431-b26e-c60d07d4cfe4",
+				"slug": "water-oak-estates",
+				"name": "Water Oak Estates",
+				"city": "Lawrenceville",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/37ffab21-7677-4431-b26e-c60d07d4cfe4/0cb337d3-f4b4-419b-8e5d-86cb44e768e9.jpg",
+				"videoUrl": "https://videodelivery.net/33813f3702e357883bf6f3bc6fc69591/manifest/video.m3u8",
+				"geoUnitId": "city:lawrenceville-ga",
+				"lat": 33.950753,
+				"lng": -83.91664,
+				"glance": {
+					"place": { "lead": "Lawrenceville, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$503K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "7 min", "label": "to GA-316", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Water Oak Estates Entrance",
+						"endFraction": 0.0692478148467315
+					},
+					{
+						"name": "Water Oak Estates Pool",
+						"endFraction": 0.11541302474455249
+					},
+					{
+						"name": "Water Oak Estates Playground",
+						"endFraction": 0.15388403299273665
+					},
+					{
+						"name": "Water Oak Estates Neighborhood",
+						"endFraction": 0.184660839591284
+					},
+					{
+						"name": "Tribble Mill Waterfall",
+						"endFraction": 0.23916656407731132
+					},
+					{ "name": "Tribble Mill Park", "endFraction": 0.3398374984611597 },
+					{ "name": "Rhodes Jordan Park", "endFraction": 0.4244737166071648 },
+					{ "name": "Dacula Park", "endFraction": 0.4937215314538963 },
+					{ "name": "Freeman's Mill Park", "endFraction": 0.5937461528991751 },
+					{ "name": "Rabbit Hill Park", "endFraction": 0.6245229594977225 },
+					{
+						"name": "Tequila Mama - Cantina",
+						"endFraction": 0.6552997660962698
+					},
+					{
+						"name": "Publix Super Market at Harbins 316",
+						"endFraction": 0.6860765726948171
+					},
+					{ "name": "Dacula Middle School", "endFraction": 0.7168533792933645 },
+					{ "name": "Dacula High School", "endFraction": 0.7784069924904591 },
+					{ "name": "LA Fitness", "endFraction": 0.832266404037917 },
+					{ "name": "Old Fountain Tavern", "endFraction": 0.878431613935738 },
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.9169026221839222
+					},
+					{
+						"name": "Publix Super Market at The Village Shoppes at Simonton",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 64,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2024, "mid": 2024, "hi": 2026 },
+					"sqft": { "lo": 2533, "mid": 3034, "hi": 3110 },
+					"lotAcres": { "lo": 0.25, "mid": 0.25, "hi": 0.25 },
+					"duesMonthly": 58,
+					"amenities": ["pool", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "3815fd2b-6eba-40c1-a594-77d6b0cab59e",
+				"slug": "grand-cascades",
+				"name": "Grand Cascades",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg",
+				"videoUrl": "https://videodelivery.net/3622c4e72e84fc59920f383827827210/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.10758,
+				"lng": -84.109744,
+				"dims": ["family", "outdoors", "move_in"],
+				"signals": [{ "label": "Green space nearby", "icon": "yard" }],
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$790K",
+							"label": "est. home value",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "13 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Grand Cascades Pool", "endFraction": 0.04794668328818353 },
+					{
+						"name": "Grand Cascades Courts",
+						"endFraction": 0.06592668952125236
+					},
+					{
+						"name": "Grand Cascades Courts",
+						"endFraction": 0.11986670822045882
+					},
+					{
+						"name": "Grand Cascades Amenities",
+						"endFraction": 0.1618200560976194
+					},
+					{
+						"name": "Grand Cascades Amenities",
+						"endFraction": 0.22774674561887176
+					},
+					{
+						"name": "Chattahoochee River National Recreation Area, Settles Bridge Unit, Parking Area",
+						"endFraction": 0.31165344137319295
+					},
+					{
+						"name": "Riverwatch Middle School",
+						"endFraction": 0.3715867954834224
+					},
+					{ "name": "Lambert High School", "endFraction": 0.4363148179224701 },
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.5147316184402942
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.5931484189581184
+					},
+					{ "name": "Gary Pirkle Park", "endFraction": 0.6351017668352791 },
+					{ "name": "Settles Bridge Park", "endFraction": 0.7190084625896004 },
+					{ "name": "Town Center Park", "endFraction": 0.7909284875218756 },
+					{
+						"name": "E.E. Robinson Park Baseball/Softball Complex",
+						"endFraction": 0.8268884999880133
+					},
+					{ "name": "Bear's Best Atlanta", "endFraction": 0.8693452880396998 },
+					{
+						"name": "Onelife Fitness - Windermere Gym",
+						"endFraction": 0.8873252942727686
+					},
+					{ "name": "Brunch at Peony", "endFraction": 0.9053053005058375 },
+					{
+						"name": "Forsyth County Public Library - Sharon Forks Library",
+						"endFraction": 0.9292786421499293
+					},
+					{
+						"name": "Publix Super Market at Shakerag Shopping Center",
+						"endFraction": 0.947258648382998
+					},
+					{
+						"name": "Publix Super Market at The Village Shoppes at Windermere",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 39,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1995, "mid": 1998, "hi": 2001 },
+					"sqft": { "lo": 2891, "mid": 4442, "hi": 5473 },
+					"lotAcres": { "lo": 0.51, "mid": 0.63, "hi": 1.57 },
+					"duesMonthly": 113,
+					"amenities": ["pool", "clubhouse", "tennis", "playground", "lake"]
+				}
+			},
+			{
+				"id": "38ca8cd7-d091-4bbe-9eb8-0bbb726a72ff",
+				"slug": "beacon-at-old-peachtree",
+				"name": "Beacon at Old Peachtree",
+				"city": "Lawrenceville",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/38ca8cd7-d091-4bbe-9eb8-0bbb726a72ff/cb0033e1-0449-4be7-8341-72553f5425f7.jpg",
+				"videoUrl": "https://videodelivery.net/d03709db6b47c100fc781db216c7b3b0/manifest/video.m3u8",
+				"geoUnitId": "city:lawrenceville-ga",
+				"lat": 34.038281,
+				"lng": -83.98092,
+				"glance": {
+					"place": { "lead": "Lawrenceville, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$430K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "5 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Beacon at Old Peachtree Entrance",
+						"endFraction": 0.036527278571637296
+					},
+					{
+						"name": "Beacon at Old Peachtree Pool",
+						"endFraction": 0.1241927471435668
+					},
+					{
+						"name": "Beacon at Old Peachtree Courts",
+						"endFraction": 0.16802548142953155
+					},
+					{
+						"name": "Beacon at Old Peachtree Playground",
+						"endFraction": 0.21185821571549632
+					},
+					{
+						"name": "Beacon at Old Peachtree Amenities",
+						"endFraction": 0.2483854942871336
+					},
+					{
+						"name": "Beacon at Old Peachtree Neighborhood",
+						"endFraction": 0.270301861430116
+					},
+					{
+						"name": "Gwinnett Environmental and Heritage Center",
+						"endFraction": 0.32205370971041175
+					},
+					{ "name": "Rock Springs Park", "endFraction": 0.39510826685368633 },
+					{
+						"name": "Woodward Mill Elementary School",
+						"endFraction": 0.4900791911399433
+					},
+					{
+						"name": "Twin Rivers Middle School",
+						"endFraction": 0.5558282925688904
+					},
+					{
+						"name": "Mountain View High School",
+						"endFraction": 0.6581046725694748
+					},
+					{ "name": "Mall of Georgia", "endFraction": 0.7165483182840945 },
+					{
+						"name": "Publix Super Market at Old Peachtree",
+						"endFraction": 0.7457701411414044
+					},
+					{ "name": "Dave's Hot Chicken", "endFraction": 0.7749919639987142 },
+					{ "name": "ASSI Market Suwanee", "endFraction": 0.8042137868560241 },
+					{
+						"name": "Billy Beez Mall of Georgia",
+						"endFraction": 0.8334356097133339
+					},
+					{ "name": "The UPS Store", "endFraction": 0.8626574325706436 },
+					{ "name": "LA Fitness", "endFraction": 0.9137956225709359 },
+					{ "name": "Gwinnett Field", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 27,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2023, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 2000, "mid": 2400, "hi": 3045 },
+					"lotAcres": { "lo": 0.05, "mid": 0.18, "hi": 0.2 },
+					"duesMonthly": 83,
+					"amenities": []
+				}
+			},
+			{
+				"id": "4583437f-c06d-42e7-8f40-e36d48dfba2f",
+				"slug": "wards-crossing",
+				"name": "Ward's Crossing",
+				"city": "Johns Creek",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/4583437f-c06d-42e7-8f40-e36d48dfba2f/fb51d941-998f-41af-b3d4-89bf7260f612.jpg",
+				"videoUrl": "https://videodelivery.net/591f9043f617da9973562891272ae4fd/manifest/video.m3u8",
+				"geoUnitId": "city:johns-creek-ga",
+				"lat": 34.025356,
+				"lng": -84.198602,
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$675K",
+							"label": "new homes from",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "11 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Ward's Crossing Entrance",
+						"endFraction": 0.04921951905498523
+					},
+					{
+						"name": "Ward's Crossing Pool",
+						"endFraction": 0.11953311770496412
+					},
+					{
+						"name": "Ward's Crossing Neighborhood",
+						"endFraction": 0.16172127689495144
+					},
+					{
+						"name": "Autrey Mill Nature Preserve & Heritage Center",
+						"endFraction": 0.25371958936858385
+					},
+					{ "name": "Jones Bridge Park", "endFraction": 0.34571790184221624 },
+					{ "name": "Webb Bridge Park", "endFraction": 0.4377162143158487 },
+					{ "name": "Cauley Creek Park", "endFraction": 0.536745886654479 },
+					{
+						"name": "The Forum Peachtree Corners",
+						"endFraction": 0.6287441991281114
+					},
+					{
+						"name": "Publix Super Market at Medlock Corners",
+						"endFraction": 0.6568696385881029
+					},
+					{ "name": "Whole Foods Market", "endFraction": 0.6779637181830966 },
+					{
+						"name": "Autrey Mill Middle School",
+						"endFraction": 0.6990577977780903
+					},
+					{
+						"name": "Johns Creek High School",
+						"endFraction": 0.7834341161580649
+					},
+					{ "name": "H&W Steakhouse", "endFraction": 0.8256222753480522 },
+					{ "name": "The Breakfast Bar", "endFraction": 0.846716354943046 },
+					{
+						"name": "Life Time Johns Creek",
+						"endFraction": 0.8889045141330333
+					},
+					{ "name": "Pampas Steakhouse", "endFraction": 0.9240613134580227 },
+					{ "name": "Emory Johns Creek Hospital", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 35,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2024, "mid": 2024, "hi": 2025 },
+					"sqft": { "lo": 2400, "mid": 2529, "hi": 3018 },
+					"lotAcres": { "lo": 0.05, "mid": 0.05, "hi": 0.09 },
+					"duesMonthly": 235,
+					"amenities": ["pool", "gated"]
+				}
+			},
+			{
+				"id": "548efb20-f97e-476c-b414-5136232ede86",
+				"slug": "woodmont",
+				"name": "Woodmont",
+				"city": "Canton",
+				"state": "GA",
+				"county": "Cherokee",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/548efb20-f97e-476c-b414-5136232ede86/8ee9b7f1-ffd9-456e-8db9-8b1eaa9482ce.jpg",
+				"videoUrl": "https://videodelivery.net/1629136741c6d0d024f9371b6c9a531e/manifest/video.m3u8",
+				"geoUnitId": "city:canton-ga",
+				"lat": 34.225178,
+				"lng": -84.346921,
+				"dims": ["family", "quiet", "move_in"],
+				"glance": {
+					"place": { "lead": "Canton, GA", "rest": "Cherokee County" },
+					"cells": [
+						{
+							"value": "$792K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "19 min", "label": "to I-575", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Woodmont Pool", "endFraction": 0.05929590350015247 },
+					{
+						"name": "Woodmont Golf Course",
+						"endFraction": 0.20401179141395315
+					},
+					{
+						"name": "Creekland Middle School",
+						"endFraction": 0.30566191169992885
+					},
+					{
+						"name": "Cherokee Veterans Park",
+						"endFraction": 0.41649442618507104
+					},
+					{
+						"name": "Activities Abound Summer Camp at Chukkar Farm",
+						"endFraction": 0.46731948632805886
+					},
+					{
+						"name": "Northside Hospital Cherokee",
+						"endFraction": 0.5181445464710467
+					},
+					{
+						"name": "LB \"The Buzz\" Ahrens Recreation Center",
+						"endFraction": 0.5689696066140345
+					},
+					{ "name": "Anytime Fitness", "endFraction": 0.602852980042693 },
+					{
+						"name": "Hickory Flat Public Library",
+						"endFraction": 0.6367363534713516
+					},
+					{ "name": "Freedom Cafe", "endFraction": 0.6706197269000101 },
+					{
+						"name": "Helpful Hardware Ace of Woodmont",
+						"endFraction": 0.7045031003286687
+					},
+					{ "name": "The UPS Store", "endFraction": 0.7299156304001626 },
+					{ "name": "Cagle's Family Farm", "endFraction": 0.8492189882424694 },
+					{
+						"name": "Creekview High School",
+						"endFraction": 0.9000440483854573
+					},
+					{
+						"name": "Publix Super Market at Freehome Village",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 77,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2000, "mid": 2005, "hi": 2021 },
+					"sqft": { "lo": 2873, "mid": 3673, "hi": 5420 },
+					"lotAcres": { "lo": 0.2, "mid": 0.43, "hi": 0.93 },
+					"duesMonthly": 83,
+					"amenities": ["pool", "clubhouse", "tennis", "pickleball", "golf"]
+				}
+			},
+			{
+				"id": "55647424-05ff-47fc-97f9-0e51a06d352b",
+				"slug": "laurel-springs-2",
+				"name": "Laurel Springs",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg",
+				"videoUrl": "https://videodelivery.net/ccbab9b7ad65f18b4d0e5b9a86716a44/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.097917,
+				"lng": -84.15026,
+				"dims": ["family", "entertaining", "quiet"],
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$1.4M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "12 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Laurel Springs Golf Course",
+						"endFraction": 0.22060706284007253
+					},
+					{ "name": "Laurel Springs Pool", "endFraction": 0.24061133041715566 },
+					{ "name": "Laurel Springs Pool", "endFraction": 0.2606155979942388 },
+					{
+						"name": "Laurel Springs Clubhouse",
+						"endFraction": 0.28061986557132185
+					},
+					{
+						"name": "Riverwatch Middle School",
+						"endFraction": 0.3406326683025712
+					},
+					{
+						"name": "Sharon Elementary School",
+						"endFraction": 0.40064547103382053
+					},
+					{ "name": "Lambert High School", "endFraction": 0.46065827376506985 },
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.5278992851808385
+					},
+					{ "name": "Settles Bridge Park", "endFraction": 0.6212525338738931 },
+					{ "name": "Sharon Springs Park", "endFraction": 0.6812653366051424 },
+					{
+						"name": "MOTW Coffee and Pastries",
+						"endFraction": 0.7012696041822255
+					},
+					{
+						"name": "KIMCHI RED - JOHNS CREEK",
+						"endFraction": 0.7212738717593086
+					},
+					{ "name": "CafeFoam", "endFraction": 0.7612824069134748 },
+					{
+						"name": "Taqueria Los Hermanos",
+						"endFraction": 0.8012909420676411
+					},
+					{
+						"name": "Confections Bakery & Cafe\u2014-Johns creek",
+						"endFraction": 0.8212952096447241
+					},
+					{
+						"name": "Onelife Fitness - Windermere Gym",
+						"endFraction": 0.8412994772218073
+					},
+					{
+						"name": "Forsyth County Public Library - Sharon Forks Library",
+						"endFraction": 0.8613037447988904
+					},
+					{ "name": "Patel Brothers", "endFraction": 0.9013122799530566 },
+					{
+						"name": "Publix Super Market at The Shops at Laurel Springs",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 65,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1997, "mid": 1999, "hi": 2001 },
+					"sqft": { "lo": 3946, "mid": 5941, "hi": 7208 },
+					"lotAcres": { "lo": 0.36, "mid": 0.49, "hi": 0.81 },
+					"duesMonthly": 267,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"pickleball",
+						"gated",
+						"golf"
+					]
+				}
+			},
+			{
+				"id": "5b2c5a34-4505-472d-9a2d-ec419ff7bcb5",
+				"slug": "river-green",
+				"name": "River Green",
+				"city": "Canton",
+				"state": "GA",
+				"county": "Cherokee",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5b2c5a34-4505-472d-9a2d-ec419ff7bcb5/47e85e0d-4b4a-44bd-832c-85ab59b76e84.jpg",
+				"videoUrl": "https://videodelivery.net/54600c3bbc7ef568c4179a6978b175c5/manifest/video.m3u8",
+				"geoUnitId": "city:canton-ga",
+				"lat": 34.222903,
+				"lng": -84.532392,
+				"dims": ["family", "quiet", "walkable"],
+				"signals": [{ "label": "Sidewalks everywhere", "icon": "walk" }],
+				"glance": {
+					"place": { "lead": "Canton, GA", "rest": "Cherokee County" },
+					"cells": [
+						{
+							"value": "$472K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "7 min", "label": "to I-575", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "River Green Pool", "endFraction": 0.10668942707777658 },
+					{ "name": "River Green Lake", "endFraction": 0.23394324122479462 },
+					{
+						"name": "Knox Bridge Boat Ramp",
+						"endFraction": 0.32118852021764643
+					},
+					{ "name": "Fields Landing Park", "endFraction": 0.40787367971833993 },
+					{ "name": "Boling Park", "endFraction": 0.4878907500266723 },
+					{ "name": "Etowah River Park", "endFraction": 0.5679078203350048 },
+					{ "name": "The Mill on Etowah", "endFraction": 0.607916355489171 },
+					{
+						"name": "Bizarre Coffee (CANTON)",
+						"endFraction": 0.6479248906433372
+					},
+					{
+						"name": "Teasley Middle School",
+						"endFraction": 0.6679291582204203
+					},
+					{ "name": "Cherokee High School", "endFraction": 0.7412781393363918 },
+					{ "name": "Canton Theatre", "endFraction": 0.7746185852981969 },
+					{
+						"name": "Canton Corners Shopping Center",
+						"endFraction": 0.8212952096447241
+					},
+					{
+						"name": "Publix Super Market at Riverstone Plaza Shopping Center",
+						"endFraction": 0.8479675664141683
+					},
+					{
+						"name": "Publix Super Market at Paradise Shoppes of Prominence Point",
+						"endFraction": 0.8746399231836124
+					},
+					{ "name": "The Home Depot", "endFraction": 0.8946441907606956 },
+					{
+						"name": "Workout Anytime Canton",
+						"endFraction": 0.9213165475301397
+					},
+					{ "name": "Riverstone Corner Bistro", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 99,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2004, "mid": 2011, "hi": 2025 },
+					"sqft": { "lo": 1718, "mid": 2694, "hi": 4916 },
+					"lotAcres": { "lo": 0.04, "mid": 0.19, "hi": 0.34 },
+					"duesMonthly": 125,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "5d804909-6571-4c56-9ad7-15e21037f41a",
+				"slug": "towne-village-at-suwanee-dam",
+				"name": "Towne Village",
+				"city": "Sugar Hill",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5d804909-6571-4c56-9ad7-15e21037f41a/a43b190e-c578-46dc-bf83-9b63ae85c03a.jpg",
+				"videoUrl": "https://videodelivery.net/362cd674ee4492bdce922dc8191d7554/manifest/video.m3u8",
+				"geoUnitId": "city:sugar-hill-ga",
+				"lat": 34.117544,
+				"lng": -84.079065,
+				"glance": {
+					"place": { "lead": "Sugar Hill, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$450K",
+							"label": "new homes from",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "11 min", "label": "to I-985", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Ridge Lake Park", "endFraction": 0.19859146378483394 },
+					{
+						"name": "The Bowl at Sugar Hill",
+						"endFraction": 0.3200169995750106
+					},
+					{
+						"name": "Riverside Elementary School",
+						"endFraction": 0.3655515754963269
+					},
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.4110861514176431
+					},
+					{ "name": "Sugar Hill Golf Club", "endFraction": 0.5325116872078198 },
+					{ "name": "Gary Pirkle Park", "endFraction": 0.6387590310242245 },
+					{ "name": "Mika French Sushi", "endFraction": 0.7146499908930849 },
+					{
+						"name": "Publix Super Market at Sugar Hill Corners",
+						"endFraction": 0.7753627587881732
+					},
+					{ "name": "Towne Village", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 6,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2025, "mid": 2025, "hi": 2027 },
+					"sqft": { "lo": 2421, "mid": 2421, "hi": 2421 },
+					"lotAcres": { "lo": 0.03, "mid": 0.2, "hi": 0.2 },
+					"duesMonthly": 81,
+					"amenities": []
+				}
+			},
+			{
+				"id": "5fe482f0-fa0b-46b3-bec3-3c7642c32731",
+				"slug": "river-club-gwinnett",
+				"name": "The River Club",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg",
+				"videoUrl": "https://videodelivery.net/f304fb4f8192b5765d5930bf12ac8920/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.071133,
+				"lng": -84.100924,
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$589K",
+							"label": "Suwanee homes",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "13 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "The River Club Entrance",
+						"endFraction": 0.023237440163591576
+					},
+					{
+						"name": "The River Club Clubhouse",
+						"endFraction": 0.06390296044987684
+					},
+					{ "name": "The River Club Pool", "endFraction": 0.08133104057257051 },
+					{ "name": "The River Club Pool", "endFraction": 0.0987591206952642 },
+					{
+						"name": "The River Club Courts",
+						"endFraction": 0.11618720081795787
+					},
+					{
+						"name": "The River Club Golf Course",
+						"endFraction": 0.15685272110424314
+					},
+					{
+						"name": "The River Club Golf Course",
+						"endFraction": 0.1975182413905284
+					},
+					{
+						"name": "The River Club Walking Trails",
+						"endFraction": 0.21494632151322207
+					},
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.29095598828833014
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.3669656550634382
+					},
+					{ "name": "Settles Bridge Park", "endFraction": 0.4482966956360087 },
+					{ "name": "Cauley Creek Park", "endFraction": 0.5301157224520147 },
+					{ "name": "Town Center Park", "endFraction": 0.5998280429427894 },
+					{ "name": "Town Center on Main", "endFraction": 0.6811590835153599 },
+					{ "name": "Bear's Best Atlanta", "endFraction": 0.7223125900450806 },
+					{ "name": "StillFire Brewing", "endFraction": 0.7571687502904679 },
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.809452990658549
+					},
+					{
+						"name": "Tequila Mama - Suwanee",
+						"endFraction": 0.8733559511084259
+					},
+					{ "name": "H Mart Suwanee", "endFraction": 0.9024027513129154 },
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.919830831435609
+					},
+					{
+						"name": "Publix Super Market at McGinnis Crossing",
+						"endFraction": 0.9372589115583027
+					},
+					{
+						"name": "Suwanee Sports Academy",
+						"endFraction": 0.9546869916809964
+					},
+					{ "name": "Hammerheads Seafood And Sports Grille", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 32,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2004, "mid": 2009, "hi": 2024 },
+					"sqft": { "lo": 5280, "mid": 9607, "hi": 12207 },
+					"lotAcres": { "lo": 0.56, "mid": 0.82, "hi": 1.43 },
+					"duesMonthly": 496,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"gated",
+						"golf"
+					]
+				}
+			},
+			{
+				"id": "62f6d5cc-7f3e-4346-a585-d06af35403b1",
+				"slug": "echelon",
+				"name": "Echelon",
+				"city": "Alpharetta",
+				"state": "GA",
+				"county": "Cherokee",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/62f6d5cc-7f3e-4346-a585-d06af35403b1/ba760c1c-67e7-4109-8cb5-04e2c282ae84.jpg",
+				"videoUrl": "https://videodelivery.net/6d91017b36630ac66621ebb448c73d63/manifest/video.m3u8",
+				"geoUnitId": "city:alpharetta-ga",
+				"lat": 34.19479,
+				"lng": -84.295193,
+				"dims": ["trails", "entertaining", "space"],
+				"signals": [
+					{ "label": "Golf nearby" },
+					{ "label": "Safe", "icon": "shieldCheck" }
+				],
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Cherokee County" },
+					"cells": [
+						{
+							"value": "$3.5M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "20 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Echelon Entrance", "endFraction": 0.04930688605883015 },
+					{ "name": "Echelon Courts", "endFraction": 0.09156993125211314 },
+					{ "name": "Echelon Courts", "endFraction": 0.12678913557984897 },
+					{ "name": "Echelon Golf Course", "endFraction": 0.17609602163867913 },
+					{ "name": "Echelon Golf Course", "endFraction": 0.22540290769750926 },
+					{ "name": "Echelon Golf Course", "endFraction": 0.26766595289079226 },
+					{ "name": "Birmingham Park", "endFraction": 0.35278372591006424 },
+					{
+						"name": "Cherokee Veterans Park",
+						"endFraction": 0.4449453397948833
+					},
+					{
+						"name": "Scottsdale Farms Garden Center",
+						"endFraction": 0.4872083849881663
+					},
+					{ "name": "Bell Memorial Park", "endFraction": 0.5646906345091851 },
+					{
+						"name": "LB \"The Buzz\" Ahrens Recreation Center",
+						"endFraction": 0.6069536797024682
+					},
+					{ "name": "Eggs Up Grill", "endFraction": 0.642172884030204 },
+					{
+						"name": "Creekland Middle School",
+						"endFraction": 0.7055674518201285
+					},
+					{
+						"name": "Creekview High School",
+						"endFraction": 0.7478304970134114
+					},
+					{
+						"name": "Hamby Road Animal Hospital",
+						"endFraction": 0.7760058604756
+					},
+					{
+						"name": "Free Home Animal Hospital",
+						"endFraction": 0.8041812239377888
+					},
+					{
+						"name": "Helpful Hardware Ace of Woodmont",
+						"endFraction": 0.8323565873999774
+					},
+					{
+						"name": "International Gourmet Foods",
+						"endFraction": 0.860531950862166
+					},
+					{
+						"name": "Publix Super Market at Midway Shopping Center",
+						"endFraction": 0.8887073143243547
+					},
+					{
+						"name": "Publix Pharmacy at Freehome Village",
+						"endFraction": 0.9168826777865434
+					},
+					{
+						"name": "Publix Super Market at Freehome Village",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 14,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2013, "mid": 2023, "hi": 2026 },
+					"sqft": { "lo": 6379, "mid": 10253, "hi": 11947 },
+					"lotAcres": { "lo": 0.95, "mid": 1.11, "hi": 2.35 },
+					"duesMonthly": 113,
+					"amenities": ["clubhouse", "tennis", "gated", "golf"]
+				}
+			},
+			{
+				"id": "65451fbe-debb-4f78-9403-9a538a36994d",
+				"slug": "sugarloaf-country-club",
+				"name": "Sugarloaf Country Club",
+				"city": "Duluth",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/65451fbe-debb-4f78-9403-9a538a36994d/908591d8-40f1-4c87-9ad7-f780c0fa57b4.jpg",
+				"videoUrl": "https://videodelivery.net/1d1800e72632218ba3d0785aeb4238fb/manifest/video.m3u8",
+				"geoUnitId": "city:duluth-ga",
+				"lat": 33.999456,
+				"lng": -84.109075,
+				"dims": ["entertaining", "quiet", "walkable"],
+				"signals": [{ "label": "Walkable streets", "icon": "walk" }],
+				"glance": {
+					"place": { "lead": "Duluth, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$2.2M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "11 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Sugarloaf Country Club Pool",
+						"endFraction": 0.05229851995188536
+					},
+					{
+						"name": "Sugarloaf Country Club Pool",
+						"endFraction": 0.09805972490978504
+					},
+					{
+						"name": "Sugarloaf Country Club Courts",
+						"endFraction": 0.13728361487369906
+					},
+					{
+						"name": "Sugarloaf Country Club Golf Course",
+						"endFraction": 0.20320589927305058
+					},
+					{
+						"name": "Sugarloaf Country Club Golf Course",
+						"endFraction": 0.22281784425500759
+					},
+					{
+						"name": "Sugarloaf Country Club Fitness Center",
+						"endFraction": 0.2620417342189216
+					},
+					{
+						"name": "Peachtree Ridge High School",
+						"endFraction": 0.34757596360023013
+					},
+					{ "name": "Cauley Creek Park", "endFraction": 0.4390983735160295 },
+					{ "name": "McDaniel Farm Park", "endFraction": 0.4979342084619005 },
+					{ "name": "Bunten Road Park", "endFraction": 0.5371580984258145 },
+					{
+						"name": "White Windmill Coffee and Bakery",
+						"endFraction": 0.5763819883897285
+					},
+					{
+						"name": "Uncle Jack's Meat House",
+						"endFraction": 0.6548297683175566
+					},
+					{ "name": "Life Time", "endFraction": 0.6875163432874849 },
+					{ "name": "Atlanta IceForum", "endFraction": 0.746352178233356 },
+					{
+						"name": "Southeastern Railway Museum",
+						"endFraction": 0.78557606819727
+					},
+					{
+						"name": "Pappadeaux Seafood Kitchen",
+						"endFraction": 0.8182626431671983
+					},
+					{ "name": "Gas South Arena", "endFraction": 0.8574865331311123 },
+					{
+						"name": "Medieval Times Dinner & Tournament",
+						"endFraction": 0.8967104230950264
+					},
+					{
+						"name": "AMC Sugarloaf Mills 18",
+						"endFraction": 0.9293969980649547
+					},
+					{ "name": "Sugarloaf Mills", "endFraction": 0.9490089430469117 },
+					{ "name": "Kroger", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 57,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1997, "mid": 2001, "hi": 2012 },
+					"sqft": { "lo": 6176, "mid": 8053, "hi": 10642 },
+					"lotAcres": { "lo": 0.52, "mid": 0.73, "hi": 1.06 },
+					"duesMonthly": 246,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"gated",
+						"golf"
+					]
+				}
+			},
+			{
+				"id": "74bde38c-efd7-4400-9c08-042f4e70d10b",
+				"slug": "edinburgh",
+				"name": "Edinburgh",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/74bde38c-efd7-4400-9c08-042f4e70d10b/7da90a50-daf4-42e3-a3b0-58815a92fbdf.jpg",
+				"videoUrl": "https://videodelivery.net/578f5c9b825e1fc8b6ddf87315d9944e/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.085588,
+				"lng": -84.103818,
+				"dims": ["family", "entertaining", "quiet"],
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$1.5M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "16 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Edinburgh Entrance", "endFraction": 0.023932605782117554 },
+					{ "name": "Edinburgh Clubhouse", "endFraction": 0.06581466590082327 },
+					{ "name": "Edinburgh Pool", "endFraction": 0.1435956346927053 },
+					{ "name": "Edinburgh Courts", "endFraction": 0.1615450890292935 },
+					{ "name": "Edinburgh Courts", "endFraction": 0.17949454336588166 },
+					{
+						"name": "Edinburgh Playground",
+						"endFraction": 0.19744399770246981
+					},
+					{
+						"name": "Chattahoochee River National Recreation Area, Settles Bridge Unit, Parking Area",
+						"endFraction": 0.28120811793988126
+					},
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.3594916714531878
+					},
+					{ "name": "Settles Bridge Park", "endFraction": 0.44325579169059925 },
+					{ "name": "Town Center Park", "endFraction": 0.5150536090369519 },
+					{ "name": "Town Center on Main", "endFraction": 0.5988177292743633 },
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.6651349798966111
+					},
+					{ "name": "Bear's Best Atlanta", "endFraction": 0.7075196247367412 },
+					{
+						"name": "Riverside Elementary School",
+						"endFraction": 0.7254690790733295
+					},
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.779317442083094
+					},
+					{ "name": "MoRi House", "endFraction": 0.8152163507562703 },
+					{ "name": "CafeFoam", "endFraction": 0.8690647137660348 },
+					{
+						"name": "Confections Bakery & Cafe\u2014-johnscreek",
+						"endFraction": 0.8870141681026229
+					},
+					{
+						"name": "Publix Super Market at McGinnis Crossing",
+						"endFraction": 0.9049636224392111
+					},
+					{ "name": "ASSI Market Suwanee", "endFraction": 0.9288962282213287 },
+					{ "name": "PlayTown Suwanee", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 37,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2002, "mid": 2006, "hi": 2025 },
+					"sqft": { "lo": 3764, "mid": 6282, "hi": 7953 },
+					"lotAcres": { "lo": 0.36, "mid": 0.43, "hi": 0.74 },
+					"duesMonthly": 225,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"gated",
+						"golf"
+					]
+				}
+			},
+			{
+				"id": "788e26cf-4212-4d17-a7f0-b4fdcf30c426",
+				"slug": "arden-on-lanier",
+				"name": "Arden on Lanier",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/788e26cf-4212-4d17-a7f0-b4fdcf30c426/4b7584ae-5b8c-4716-9fc1-95c30f1d52a8.jpg",
+				"videoUrl": "https://videodelivery.net/e93b0b93cb02cc629f7e8f03077113b6/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.203005,
+				"lng": -84.071647,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$985K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "7 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Arden on Lanier Entrance",
+						"endFraction": 0.02564628641772671
+					},
+					{
+						"name": "Arden on Lanier Clubhouse",
+						"endFraction": 0.07052728764874845
+					},
+					{
+						"name": "Arden on Lanier Golf Course",
+						"endFraction": 0.10899671727533852
+					},
+					{
+						"name": "Arden on Lanier Playground",
+						"endFraction": 0.12823143208863355
+					},
+					{
+						"name": "Arden on Lanier Lake",
+						"endFraction": 0.17311243331965528
+					},
+					{
+						"name": "Arden on Lanier Green Space",
+						"endFraction": 0.2500512925728354
+					},
+					{
+						"name": "Arden on Lanier Neighborhood",
+						"endFraction": 0.26928600738613045
+					},
+					{ "name": "Bald Ridge Marina", "endFraction": 0.3724097250718096 },
+					{
+						"name": "Young Deer Creek Park",
+						"endFraction": 0.46217172753385305
+					},
+					{ "name": "Lower Overlook", "endFraction": 0.5455221583914649 },
+					{
+						"name": "Central Park, Cumming GA",
+						"endFraction": 0.6160494460402133
+					},
+					{
+						"name": "Mary Alice Park Beach",
+						"endFraction": 0.6614690192860073
+					},
+					{
+						"name": "Forsyth County Public Library - Cumming Library",
+						"endFraction": 0.7191731637258925
+					},
+					{
+						"name": "Cumming Aquatic Center",
+						"endFraction": 0.7576425933524825
+					},
+					{
+						"name": "Publix Super Market at Lanier Commons",
+						"endFraction": 0.789700451374641
+					},
+					{
+						"name": "Marie's Italian Deli, Bakery & Market",
+						"endFraction": 0.8089351661879359
+					},
+					{ "name": "Costco Wholesale", "endFraction": 0.8345814526056626 },
+					{
+						"name": "Los Rios Mexican Restaurant",
+						"endFraction": 0.8730508822322527
+					},
+					{ "name": "Community Cup", "endFraction": 0.8922855970455478 },
+					{ "name": "The Ridge Steakhouse", "endFraction": 0.9115203118588427 },
+					{
+						"name": "Little Mill Middle School",
+						"endFraction": 0.9307550266721378
+					},
+					{ "name": "East Forsyth High School", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 18,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2024, "mid": 2025, "hi": 2025 },
+					"sqft": { "lo": 3066, "mid": 3448, "hi": 4278 },
+					"lotAcres": { "lo": 0.59, "mid": 0.62, "hi": 1.21 },
+					"duesMonthly": 104,
+					"amenities": []
+				}
+			},
+			{
+				"id": "78cd255f-6c5c-4b25-b491-6977adbeb5f8",
+				"slug": "hedgerows",
+				"name": "Hedgerows",
+				"city": "Buford",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/78cd255f-6c5c-4b25-b491-6977adbeb5f8/0cb43f6d-0955-4015-bdea-fbe694ba4169.jpg",
+				"videoUrl": "https://videodelivery.net/19e37eba083a5af362ec2de5ec37277c/manifest/video.m3u8",
+				"geoUnitId": "city:buford-ga",
+				"lat": 34.078223,
+				"lng": -83.955384,
+				"dims": ["family", "quiet", "move_in"],
+				"glance": {
+					"place": { "lead": "Buford, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$885K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "6 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Hedgerows Pool", "endFraction": 0.13465681748230224 },
+					{
+						"name": "Bogan Park Community Recreation and Aquatic Center",
+						"endFraction": 0.2412665435518621
+					},
+					{
+						"name": "Mill Creek Nature Center",
+						"endFraction": 0.3671129578331795
+					},
+					{ "name": "Oy!", "endFraction": 0.46329639889196683 },
+					{ "name": "Topgolf Buford", "endFraction": 0.5594798399507541 },
+					{
+						"name": "Andretti Indoor Karting & Games Buford",
+						"endFraction": 0.6556632810095414
+					},
+					{
+						"name": "Patrick Elementary School",
+						"endFraction": 0.7326100338565713
+					},
+					{
+						"name": "Glenn C. Jones Middle School",
+						"endFraction": 0.7999384425977224
+					},
+					{
+						"name": "Seckinger High School",
+						"endFraction": 0.8384118190212373
+					},
+					{ "name": "Mall of Georgia", "endFraction": 0.9153585718682672 },
+					{ "name": "Publix Super Market at Holland Point", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 25,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2003, "mid": 2005, "hi": 2013 },
+					"sqft": { "lo": 3933, "mid": 5252, "hi": 7941 },
+					"lotAcres": { "lo": 0.3, "mid": 0.35, "hi": 0.52 },
+					"duesMonthly": 71,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "7a649128-15d6-4231-bb26-ef78b9730c8a",
+				"slug": "harvest-park",
+				"name": "Harvest Park",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg",
+				"videoUrl": "https://videodelivery.net/e8306058c9a27ea661b524706f089252/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.044552,
+				"lng": -84.079149,
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$538K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "6 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Harvest Park Pool", "endFraction": 0.09144111192392099 },
+					{
+						"name": "Harvest Park Green Space",
+						"endFraction": 0.14067863372910921
+					},
+					{
+						"name": "White Street Park / Harvest Farm",
+						"endFraction": 0.2574418997242699
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.3494738619098531
+					},
+					{ "name": "Town Center Park", "endFraction": 0.43388104214731865 },
+					{ "name": "Town Center on Main", "endFraction": 0.5323560857576951 },
+					{ "name": "Cafe Amico", "endFraction": 0.6026954026222497 },
+					{ "name": "Raik Mediterranean", "endFraction": 0.6448989927409825 },
+					{
+						"name": "Gwinnett County Public Library - Suwanee Branch",
+						"endFraction": 0.7053908052444994
+					},
+					{ "name": "StillFire Brewing", "endFraction": 0.7475943953632321 },
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.8108997805413313
+					},
+					{
+						"name": "Luciano's Ristorante Italiano",
+						"endFraction": 0.8460694389736086
+					},
+					{
+						"name": "George Pierce Park Community Center",
+						"endFraction": 0.867171234032975
+					},
+					{
+						"name": "Publix Super Market at McGinnis Crossing",
+						"endFraction": 0.8882730290923414
+					},
+					{ "name": "ASSI Market Suwanee", "endFraction": 0.9164087558381632 },
+					{ "name": "PlayTown Suwanee", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 32,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2019, "mid": 2022, "hi": 2023 },
+					"sqft": { "lo": 2018, "mid": 2269, "hi": 3160 },
+					"lotAcres": { "lo": 0.05, "mid": 0.08, "hi": 0.11 },
+					"duesMonthly": 158,
+					"amenities": ["pool"]
+				}
+			},
+			{
+				"id": "7e8d0119-b3c1-44a7-88b3-a293d3168049",
+				"slug": "millwater-crossing-at-hamilton-mill",
+				"name": "Millwater Crossing at Hamilton Mill",
+				"city": "Dacula",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7e8d0119-b3c1-44a7-88b3-a293d3168049/fc719a07-454b-433f-a073-76f8e2d8610a.jpg",
+				"videoUrl": "https://videodelivery.net/1780cef7d4a00b70d75cef2452f909d6/manifest/video.m3u8",
+				"geoUnitId": "city:dacula-ga",
+				"lat": 34.054217,
+				"lng": -83.905193,
+				"glance": {
+					"place": { "lead": "Dacula, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$599K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "6 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Millwater Crossing at Hamilton Mill Entrance",
+						"endFraction": 0.05334471353888829
+					},
+					{
+						"name": "Millwater Crossing at Hamilton Mill Clubhouse",
+						"endFraction": 0.0933532486930545
+					},
+					{
+						"name": "Millwater Crossing at Hamilton Mill Clubhouse",
+						"endFraction": 0.13336178384722072
+					},
+					{
+						"name": "Millwater Crossing at Hamilton Mill Pool",
+						"endFraction": 0.17337031900138694
+					},
+					{
+						"name": "Millwater Crossing at Hamilton Mill Pool",
+						"endFraction": 0.20671076496319213
+					},
+					{
+						"name": "Millwater Crossing at Hamilton Mill Courts",
+						"endFraction": 0.24005121092499732
+					},
+					{
+						"name": "Millwater Crossing at Hamilton Mill Lake",
+						"endFraction": 0.28672783527152457
+					},
+					{
+						"name": "Little Mulberry Park Disc Golf Entrance",
+						"endFraction": 0.3606369358796543
+					},
+					{
+						"name": "Little Mulberry Park, Dacula Entrance",
+						"endFraction": 0.4478822148725061
+					},
+					{
+						"name": "Hamilton Mill Golf Club",
+						"endFraction": 0.4878907500266723
+					},
+					{ "name": "Regal Hamilton Mill", "endFraction": 0.5278992851808385 },
+					{
+						"name": "Gwinnett County Public Library - Hamilton Mill Branch",
+						"endFraction": 0.5679078203350048
+					},
+					{
+						"name": "Puckett's Mill Elementary Schoo",
+						"endFraction": 0.6012482662968099
+					},
+					{
+						"name": "Frank N. Osborne Middle School",
+						"endFraction": 0.6345887122586151
+					},
+					{
+						"name": "Mill Creek High School",
+						"endFraction": 0.7079376933745866
+					},
+					{ "name": "Duncan Creek Park", "endFraction": 0.7612824069134748 },
+					{
+						"name": "Publix Super Market at Hamilton Mill Village Shopping Center",
+						"endFraction": 0.79462285287528
+					},
+					{ "name": "The Home Depot", "endFraction": 0.8479675664141683 },
+					{ "name": "Austin's Burritos", "endFraction": 0.8746399231836124 },
+					{
+						"name": "Publix Super Market at Dacula Village",
+						"endFraction": 0.9013122799530566
+					},
+					{ "name": "Orangetheory Fitness", "endFraction": 0.9279846367225008 },
+					{ "name": "Gold's Gym", "endFraction": 1 }
+				]
+			},
+			{
+				"id": "83a9caea-7a5c-4281-ac66-6c089c5dd466",
+				"slug": "wild-timber",
+				"name": "Wild Timber",
+				"city": "Sugar Hill",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/83a9caea-7a5c-4281-ac66-6c089c5dd466/83e9d491-d060-4331-8b01-6b834d96348f.jpg",
+				"videoUrl": "https://videodelivery.net/8a785f84e86802795e0c0d045e169059/manifest/video.m3u8",
+				"geoUnitId": "city:sugar-hill-ga",
+				"lat": 34.112867,
+				"lng": -84.093641,
+				"dims": ["family", "quiet", "outdoors"],
+				"glance": {
+					"place": { "lead": "Sugar Hill, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$822K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "15 min", "label": "to I-985", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Wild Timber Clubhouse",
+						"endFraction": 0.0259794242959576
+					},
+					{ "name": "Wild Timber Clubhouse", "endFraction": 0.064948560739894 },
+					{ "name": "Wild Timber Pool", "endFraction": 0.1039176971838304 },
+					{ "name": "Wild Timber Lake", "endFraction": 0.1499272576119713 },
+					{ "name": "Wild Timber Lake", "endFraction": 0.1953912501298971 },
+					{
+						"name": "Wild Timber Walking Trails",
+						"endFraction": 0.22137067442585473
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.30634937129793205
+					},
+					{
+						"name": "Sugar Hill Greenway Trailhead",
+						"endFraction": 0.3907825002597942
+					},
+					{
+						"name": "E.E. Robinson Park Baseball/Softball Complex",
+						"endFraction": 0.4297516367037306
+					},
+					{ "name": "Settles Bridge Park", "endFraction": 0.47521562922165644 },
+					{
+						"name": "Chattahoochee River National Recreation Area--Bowmans Island North Unit",
+						"endFraction": 0.5596487581835187
+					},
+					{
+						"name": "Riverside Elementary School",
+						"endFraction": 0.5986178946274551
+					},
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.6375870310713915
+					},
+					{
+						"name": "The Bowl at Sugar Hill",
+						"endFraction": 0.6765561675153279
+					},
+					{
+						"name": "Rushing Trading Co. Sugar Hill",
+						"endFraction": 0.7544944404032006
+					},
+					{
+						"name": "The Tavern at Sugar Hill",
+						"endFraction": 0.8129481450691052
+					},
+					{
+						"name": "Rreal Tacos - Sugar Hill",
+						"endFraction": 0.8324327132910734
+					},
+					{
+						"name": "Publix Super Market at Sugar Hill Corners",
+						"endFraction": 0.8843915618829886
+					},
+					{ "name": "Kroger", "endFraction": 0.923360698326925 },
+					{ "name": "E Center", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 31,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2000, "mid": 2002, "hi": 2004 },
+					"sqft": { "lo": 3585, "mid": 4848, "hi": 5746 },
+					"lotAcres": { "lo": 0.29, "mid": 0.39, "hi": 0.54 },
+					"duesMonthly": 98,
+					"amenities": ["pool", "clubhouse", "tennis", "playground", "lake"]
+				}
+			},
+			{
+				"id": "8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba",
+				"slug": "hillbrooke",
+				"name": "Hillbrooke",
+				"city": "Johns Creek",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg",
+				"videoUrl": "https://videodelivery.net/b0207c2b2cf68e53ad2a4519a79b37be/manifest/video.m3u8",
+				"geoUnitId": "city:johns-creek-ga",
+				"lat": 34.062794,
+				"lng": -84.200496,
+				"dims": ["family", "walkable", "move_in"],
+				"signals": [
+					{ "label": "710 residents nearby" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$667K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "10 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Hillbrooke Entrance", "endFraction": 0.05064316823660488 },
+					{
+						"name": "Hillbrooke Clubhouse",
+						"endFraction": 0.12660792059151219
+					},
+					{ "name": "Hillbrooke Pool", "endFraction": 0.16459029676896586 },
+					{ "name": "Hillbrooke Pool", "endFraction": 0.18358148485769268 },
+					{ "name": "Hillbrooke Courts", "endFraction": 0.2025726729464195 },
+					{
+						"name": "Hillbrooke Amenities",
+						"endFraction": 0.24055504912387315
+					},
+					{
+						"name": "Autrey Mill Nature Preserve & Heritage Center",
+						"endFraction": 0.32338195077484044
+					},
+					{ "name": "Halcyon", "endFraction": 0.4056770991593234 },
+					{ "name": "Avalon", "endFraction": 0.4879722475438063 },
+					{
+						"name": "Publix Super Market at Abbotts Village at Ocee",
+						"endFraction": 0.5069634356325331
+					},
+					{ "name": "Webb Bridge Park", "endFraction": 0.5897903372835004 },
+					{ "name": "Ocee Park", "endFraction": 0.6657550896384078 },
+					{
+						"name": "Taylor Road Middle School",
+						"endFraction": 0.7290590499341638
+					},
+					{
+						"name": "John's Creek Ace Hardware",
+						"endFraction": 0.7480502380228907
+					},
+					{ "name": "Trader Joe's", "endFraction": 0.7670414261116175 },
+					{ "name": "Dynamo Swim Club", "endFraction": 0.7860326142003443 },
+					{
+						"name": "Jerusalem Bakery & Grill",
+						"endFraction": 0.8050238022890711
+					},
+					{
+						"name": "Ocee Library / Dr. Robert E. Fulton",
+						"endFraction": 0.8430061784665248
+					},
+					{ "name": "Chattahoochee High School", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 15,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1988, "mid": 1990, "hi": 1992 },
+					"sqft": { "lo": 2224, "mid": 2400, "hi": 3195 },
+					"lotAcres": { "lo": 0.23, "mid": 0.29, "hi": 0.4 },
+					"duesMonthly": 117,
+					"amenities": ["pool", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "87c1a99b-2757-4aed-8f29-d3994be57ba9",
+				"slug": "martin-springs",
+				"name": "Martin Springs",
+				"city": "Lawrenceville",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/87c1a99b-2757-4aed-8f29-d3994be57ba9/71953e8d-cc16-4c91-a705-183f9aae0ab1.jpg",
+				"videoUrl": "https://videodelivery.net/09cc0e767018cb65f9e9e42679d18721/manifest/video.m3u8",
+				"geoUnitId": "city:lawrenceville-ga",
+				"lat": 33.962818,
+				"lng": -83.951377,
+				"glance": {
+					"place": { "lead": "Lawrenceville, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$429K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B", "label": "school grade", "topic": "schools" },
+						{ "value": "5 min", "label": "to GA-316", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Martin Springs Pool", "endFraction": 0.07775469375192366 },
+					{
+						"name": "Martin Springs Neighborhood",
+						"endFraction": 0.13546475838719604
+					},
+					{ "name": "Lawrenceville Lawn", "endFraction": 0.2613111726685134 },
+					{ "name": "Rhodes Jordan Park", "endFraction": 0.36711295783317943 },
+					{ "name": "The Peachtree Cafe", "endFraction": 0.4248230224684518 },
+					{ "name": "AMC Colonial 18", "endFraction": 0.4825330871037242 },
+					{
+						"name": "Rreal Tacos - Lawrenceville",
+						"endFraction": 0.5306248076331178
+					},
+					{ "name": "Chick-fil-A", "endFraction": 0.5690981840566328 },
+					{ "name": "Jenkins Elementary", "endFraction": 0.6075715604801478 },
+					{
+						"name": "Central Gwinnett High School",
+						"endFraction": 0.6460449369036627
+					},
+					{ "name": "The Home Depot", "endFraction": 0.6845183133271776 },
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.7326100338565713
+					},
+					{ "name": "Aurora Theatre", "endFraction": 0.7903200984918437 },
+					{ "name": "LA Fitness", "endFraction": 0.8576485072329948 },
+					{
+						"name": "Sparkles Family Fun Center",
+						"endFraction": 0.8961218836565097
+					},
+					{
+						"name": "Publix Super Market at The Village Shoppes at Simonton",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 74,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2025, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 1934, "mid": 2386, "hi": 2950 },
+					"lotAcres": { "lo": 0.05, "mid": 0.1, "hi": 0.12 },
+					"duesMonthly": 130,
+					"amenities": ["pool", "clubhouse", "playground"]
+				}
+			},
+			{
+				"id": "8827a428-2a12-454e-a569-ea497ed01503",
+				"slug": "arbors-at-richland-creek",
+				"name": "Arbors at Richland Creek",
+				"city": "Buford",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8827a428-2a12-454e-a569-ea497ed01503/7949b680-2e57-49ac-a66e-5119b98966db.jpg",
+				"videoUrl": "https://videodelivery.net/8d205f903130a97f8193ccf86248c31c/manifest/video.m3u8",
+				"geoUnitId": "city:buford-ga",
+				"lat": 34.135323,
+				"lng": -84.051651,
+				"glance": {
+					"place": { "lead": "Buford, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$525K",
+							"label": "new homes from",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "12 min", "label": "to I-985", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Arbors at Richland Creek Entrance",
+						"endFraction": 0.05034087967091447
+					},
+					{
+						"name": "Arbors at Richland Creek Green Space",
+						"endFraction": 0.12225642205793515
+					},
+					{ "name": "Gary Pirkle Park", "endFraction": 0.1725973017288496 },
+					{
+						"name": "Buford Dam Park Fishing Pier",
+						"endFraction": 0.2666915973880275
+					},
+					{ "name": "Lower Pool West", "endFraction": 0.3607858930472054 },
+					{
+						"name": "Sugar Hill Greenway Trailhead",
+						"endFraction": 0.4620717429450853
+					},
+					{ "name": "Lower Overlook", "endFraction": 0.5555619480482121 },
+					{
+						"name": "Central City Tavern - Sugar Hill",
+						"endFraction": 0.6346690446739349
+					},
+					{
+						"name": "The Bowl at Sugar Hill",
+						"endFraction": 0.6778183701061473
+					},
+					{ "name": "Aqua Terra Bistro", "endFraction": 0.7209676955383597 },
+					{ "name": "Bare Bones Steakhouse", "endFraction": 0.749733912493168 },
+					{
+						"name": "Off The Rails Mexican Cantina",
+						"endFraction": 0.7928832379253804
+					},
+					{
+						"name": "Stars and Strikes Buford",
+						"endFraction": 0.8504156718349969
+					},
+					{
+						"name": "Publix Super Market at Sugar Hill Corners",
+						"endFraction": 0.9079481057446135
+					},
+					{ "name": "Lanier High School", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 11,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2025, "mid": 2026, "hi": 2026 },
+					"sqft": { "lo": 2859, "mid": 3214, "hi": 3358 },
+					"lotAcres": { "lo": 0.14, "mid": 0.14, "hi": 0.21 },
+					"duesMonthly": 131,
+					"amenities": []
+				}
+			},
+			{
+				"id": "8df9164f-29be-41bb-8943-a0b9b2e68f2a",
+				"slug": "governors-preserve",
+				"name": "Governors Preserve",
+				"city": "Canton",
+				"state": "GA",
+				"county": "Cherokee",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8df9164f-29be-41bb-8943-a0b9b2e68f2a/49289026-9a66-492e-884d-7ccb486a12dd.jpg",
+				"videoUrl": "https://videodelivery.net/421b28314cd072e976f2e2079a5809e8/manifest/video.m3u8",
+				"geoUnitId": "city:canton-ga",
+				"lat": 34.270162,
+				"lng": -84.412636,
+				"dims": ["family", "outdoors", "quiet"],
+				"signals": [
+					{ "label": "128 residents nearby" },
+					{ "label": "Green space nearby", "icon": "yard" }
+				],
+				"glance": {
+					"place": { "lead": "Canton, GA", "rest": "Cherokee County" },
+					"cells": [
+						{
+							"value": "$870K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "13 min", "label": "to I-575", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Governors Preserve Entrance",
+						"endFraction": 0.06155361319709466
+					},
+					{
+						"name": "Governors Preserve Pool",
+						"endFraction": 0.138495629693463
+					},
+					{
+						"name": "Governors Preserve Courts",
+						"endFraction": 0.23916656407731132
+					},
+					{
+						"name": "Governors Preserve Golf Course",
+						"endFraction": 0.2776375723254955
+					},
+					{
+						"name": "Governors Preserve Playground",
+						"endFraction": 0.31610858057367963
+					},
+					{
+						"name": "Governors Preserve Neighborhood",
+						"endFraction": 0.33919118552259014
+					},
+					{
+						"name": "Cherokee Veterans Park",
+						"endFraction": 0.4398621199064385
+					},
+					{
+						"name": "Northside Hospital Cherokee",
+						"endFraction": 0.4860273298042595
+					},
+					{
+						"name": "LB \"The Buzz\" Ahrens Recreation Center",
+						"endFraction": 0.5321925397020805
+					},
+					{
+						"name": "Creekland Middle School",
+						"endFraction": 0.6245229594977225
+					},
+					{
+						"name": "Creekview High School",
+						"endFraction": 0.6706881693955434
+					},
+					{ "name": "Taco Mac Canton", "endFraction": 0.7014649759940909 },
+					{ "name": "Freedom Cafe", "endFraction": 0.7322417825926382 },
+					{
+						"name": "Publix Super Market at Riverstone Plaza Shopping Center",
+						"endFraction": 0.7630185891911855
+					},
+					{
+						"name": "Helpful Hardware Ace of Woodmont",
+						"endFraction": 0.7937953957897328
+					},
+					{ "name": "Planet Fitness", "endFraction": 0.8245722023882801 },
+					{ "name": "Woodmont Village", "endFraction": 0.8476548073371907 },
+					{ "name": "Canton Marketplace", "endFraction": 0.8938200172350116 },
+					{ "name": "Keithsburg Cafe", "endFraction": 0.9322910254831958 },
+					{ "name": "Chick-fil-A", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 33,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2005, "mid": 2021, "hi": 2026 },
+					"sqft": { "lo": 3000, "mid": 3729, "hi": 5115 },
+					"lotAcres": { "lo": 0.45, "mid": 0.5, "hi": 1.01 },
+					"duesMonthly": 83,
+					"amenities": ["pool", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "8f49085b-7620-41b8-ba06-d240749533ab",
+				"slug": "twin-lakes-2",
+				"name": "Twin Lakes",
+				"city": "Hoschton",
+				"state": "GA",
+				"county": "Jackson",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8f49085b-7620-41b8-ba06-d240749533ab/694fa3d1-7ee8-4bf1-9317-1c8b8bc3ed40.jpg",
+				"videoUrl": "https://videodelivery.net/33eb78c2bef5c65534a6af25eb45ad17/manifest/video.m3u8",
+				"geoUnitId": "city:hoschton-ga",
+				"lat": 34.07784,
+				"lng": -83.749449,
+				"dims": ["family", "quiet", "hip"],
+				"signals": [
+					{ "label": "Caf\u00e9s nearby", "icon": "cup" },
+					{ "label": "Mature trees", "icon": "tree" }
+				],
+				"glance": {
+					"place": { "lead": "Hoschton, GA", "rest": "Jackson County" },
+					"cells": [
+						{
+							"value": "$470K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "9 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Twin Lakes Entrance", "endFraction": 0.10951463115472225 },
+					{
+						"name": "Twin Lakes Clubhouse",
+						"endFraction": 0.16062145902692598
+					},
+					{
+						"name": "Twin Lakes Clubhouse",
+						"endFraction": 0.18982536066818526
+					},
+					{ "name": "Twin Lakes Pool", "endFraction": 0.23363121313007415 },
+					{
+						"name": "Twin Lakes Playground",
+						"endFraction": 0.2628351147713334
+					},
+					{ "name": "Twin Lakes Lake", "endFraction": 0.31394194264353714 },
+					{
+						"name": "Twin Lakes Neighborhood",
+						"endFraction": 0.36566205245020733
+					},
+					{ "name": "Hoschton Park", "endFraction": 0.44658606389813676 },
+					{
+						"name": "Traditions Golf And Country Club",
+						"endFraction": 0.4976928917703405
+					},
+					{
+						"name": "The Galloping Galette",
+						"endFraction": 0.5414987442322294
+					},
+					{ "name": "Cotton Calf Kitchen", "endFraction": 0.5780036212838034 },
+					{
+						"name": "El Centinela Mexican Restaurant",
+						"endFraction": 0.6072075229250627
+					},
+					{
+						"name": "Mulberry River Sports Complex",
+						"endFraction": 0.6510133753869517
+					},
+					{
+						"name": "Hoschton Recreation Park",
+						"endFraction": 0.7313241049004147
+					},
+					{ "name": "Sell's Mill Park", "endFraction": 0.797032883593248 },
+					{ "name": "Sliced", "endFraction": 0.8335377606448221 },
+					{ "name": "Local Station", "endFraction": 0.8773436131067109 },
+					{
+						"name": "Publix Super Market at Gateway Crossing Hoschton",
+						"endFraction": 0.9138484901582851
+					},
+					{ "name": "Hoschton Coffee Company", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 283,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2022, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 1827, "mid": 2721, "hi": 3419 },
+					"lotAcres": { "lo": 0.12, "mid": 0.17, "hi": 0.23 },
+					"duesMonthly": 70,
+					"amenities": ["pool", "clubhouse", "playground", "lake"]
+				}
+			},
+			{
+				"id": "98609fd1-dee4-4b94-a2e1-532aeba04a1e",
+				"slug": "palisades-at-sawnee-village",
+				"name": "Palisades at Sawnee Village",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/98609fd1-dee4-4b94-a2e1-532aeba04a1e/c83af625-d11e-4481-84f9-a97b6b5a4b75.jpg",
+				"videoUrl": "https://videodelivery.net/b171ea48668f17fb6f44ce07ae63c591/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.215691,
+				"lng": -84.124304,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$571K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "4 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Palisades at Sawnee Village Pool",
+						"endFraction": 0.12578449805365038
+					},
+					{
+						"name": "Palisades at Sawnee Village Neighborhood",
+						"endFraction": 0.16550591849164523
+					},
+					{
+						"name": "Indian Seats At Sawnee",
+						"endFraction": 0.23888462251410109
+					},
+					{ "name": "Bald Ridge Marina", "endFraction": 0.345364510234886 },
+					{
+						"name": "Cumming Aquatic Center",
+						"endFraction": 0.4248073511108757
+					},
+					{ "name": "Myth & Legend", "endFraction": 0.46452877154887057 },
+					{
+						"name": "Forsyth County Public Library - Cumming Library",
+						"endFraction": 0.5042501919868654
+					},
+					{
+						"name": "Central Park, Cumming GA",
+						"endFraction": 0.5770727961231893
+					},
+					{ "name": "Cumming City Center", "endFraction": 0.6498954002595132 },
+					{
+						"name": "Mary Alice Park Beach",
+						"endFraction": 0.6967931573233058
+					},
+					{
+						"name": "Cumming Elementary School",
+						"endFraction": 0.723274104281969
+					},
+					{ "name": "Otwell Middle School", "endFraction": 0.7497550512406324 },
+					{
+						"name": "Forsyth Central High School",
+						"endFraction": 0.8424383655959536
+					},
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.8689193125546169
+					},
+					{ "name": "Costco Wholesale", "endFraction": 0.8954002595132802 },
+					{
+						"name": "Los Rios Mexican Restaurant",
+						"endFraction": 0.935121679951275
+					},
+					{
+						"name": "Publix Super Market at Cumming 400 Shopping Center",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 50,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2024, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 1978, "mid": 2284, "hi": 2816 },
+					"lotAcres": { "lo": 0.09, "mid": 0.09, "hi": 0.1 },
+					"duesMonthly": 200,
+					"amenities": ["pool", "playground", "gated"]
+				}
+			},
+			{
+				"id": "a1a0cb50-643f-4a0e-81c5-add5e96a3577",
+				"slug": "martin-s-landing-2",
+				"name": "Martin's Landing",
+				"city": "Roswell",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/a1a0cb50-643f-4a0e-81c5-add5e96a3577/d26360b9-a45f-476c-a324-8bae802de24c.jpg",
+				"videoUrl": "https://videodelivery.net/0571428931c4a613796703dc9ef5cf24/manifest/video.m3u8",
+				"geoUnitId": "city:roswell-ga",
+				"lat": 34.006839,
+				"lng": -84.315478,
+				"dims": ["trails", "outdoors", "quiet"],
+				"signals": [
+					{ "label": "Green space nearby", "icon": "yard" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Roswell, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$595K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "5 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Martin's Landing Entrance",
+						"endFraction": 0.03245657310518526
+					},
+					{
+						"name": "Martin's Landing Pool",
+						"endFraction": 0.08438709007348166
+					},
+					{
+						"name": "Martin's Landing Courts",
+						"endFraction": 0.15579155090488925
+					},
+					{
+						"name": "Martin's Landing Lake",
+						"endFraction": 0.2012307532521486
+					},
+					{ "name": "Martin's Landing Lake", "endFraction": 0.253161270220445 },
+					{
+						"name": "Martin's Landing Neighborhood",
+						"endFraction": 0.2726352140835562
+					},
+					{
+						"name": "Chattahoochee Nature Center",
+						"endFraction": 0.357567574585205
+					},
+					{ "name": "Roswell Area Park", "endFraction": 0.44249993508685376 },
+					{
+						"name": "Island Ford Unit, Chattahoochee River National Recreation Area",
+						"endFraction": 0.5333783397813725
+					},
+					{ "name": "Big Creek Park", "endFraction": 0.6183107002830213 },
+					{
+						"name": "Holcomb Bridge Middle School",
+						"endFraction": 0.6962064757354659
+					},
+					{
+						"name": "Centennial High School",
+						"endFraction": 0.7676109365668735
+					},
+					{ "name": "Cafe Au Lait", "endFraction": 0.7935761950510217 },
+					{ "name": "Main Event Alpharetta", "endFraction": 0.832524082777244 },
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.8584893412613922
+					},
+					{ "name": "Ace Pickleball Club", "endFraction": 0.8844545997455404 },
+					{
+						"name": "Crunch Fitness - Roswell",
+						"endFraction": 0.9039285436086516
+					},
+					{ "name": "Brookwood Grill", "endFraction": 0.9428764313348739 },
+					{ "name": "Publix Super Market at King's Market", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 129,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1972, "mid": 1977, "hi": 1984 },
+					"sqft": { "lo": 1070, "mid": 2373, "hi": 3645 },
+					"lotAcres": { "lo": 0.02, "mid": 0.29, "hi": 0.61 },
+					"duesMonthly": 66,
+					"amenities": ["pool", "clubhouse", "tennis", "playground", "lake"]
+				}
+			},
+			{
+				"id": "b764efdb-774e-450a-8baf-12ee2a7745e9",
+				"slug": "riverwalk-3",
+				"name": "River Walk",
+				"city": "Johns Creek",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/riverwalk-3.jpg",
+				"videoUrl": "https://videodelivery.net/8af66ae418574c3ab2cfc538cd7e55d2/manifest/video.m3u8",
+				"geoUnitId": "city:johns-creek-ga",
+				"lat": 34.047916,
+				"lng": -84.111288,
+				"dims": ["entertaining", "family", "outdoors"],
+				"signals": [
+					{ "label": "Parks nearby", "icon": "yard" },
+					{ "label": "Caf\u00e9s nearby", "icon": "cup" }
+				],
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{ "value": "$890K", "label": "asking price", "topic": "potential" },
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "8 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "River Walk Entrance",
+						"endFraction": 0.026134908397146064
+					},
+					{
+						"name": "River Walk Clubhouse",
+						"endFraction": 0.045736089695005616
+					},
+					{ "name": "River Walk Pool", "endFraction": 0.0849384522907247 },
+					{ "name": "River Walk Courts", "endFraction": 0.12414081488644381 },
+					{ "name": "River Walk Lake", "endFraction": 0.14374199618430336 },
+					{
+						"name": "River Walk Neighborhood",
+						"endFraction": 0.1698769045814494
+					},
+					{ "name": "Rogers Bridge Park", "endFraction": 0.2352141755743146 },
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.3011002796435198
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.3865875650105846
+					},
+					{ "name": "Cauley Creek Park", "endFraction": 0.4786085774769359 },
+					{ "name": "Shakerag Park", "endFraction": 0.5374121213705146 },
+					{ "name": "Town Center Park", "endFraction": 0.6158168465619528 },
+					{ "name": "Town Center on Main", "endFraction": 0.707289025951964 },
+					{
+						"name": "Shakerag Elementary School",
+						"endFraction": 0.7268902072498236
+					},
+					{
+						"name": "River Trail Middle School",
+						"endFraction": 0.7856937511434022
+					},
+					{
+						"name": "Northview High School",
+						"endFraction": 0.8248961137391213
+					},
+					{
+						"name": "Southeastern Railway Museum",
+						"endFraction": 0.8640984763348404
+					},
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.8836996576327
+					},
+					{
+						"name": "Publix Super Market at Shakerag Shopping Center",
+						"endFraction": 0.9033008389305595
+					},
+					{ "name": "CafeFoam", "endFraction": 0.922902020228419 },
+					{
+						"name": "DanMooJi Johns Creek \ub2e8\ubb34\uc9c0 \uc874\uc2a4\ud06c\ub9ad",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 10,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1997, "mid": 1998, "hi": 2000 },
+					"sqft": { "lo": 2015, "mid": 2952, "hi": 4000 },
+					"lotAcres": { "lo": 0.29, "mid": 0.34, "hi": 0.67 },
+					"duesMonthly": 67,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "bd2a7f4f-35d4-4805-9aff-0c0fb58f782f",
+				"slug": "heritage-at-roswell",
+				"name": "Heritage at Roswell",
+				"city": "Roswell",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/heritage-at-roswell.jpg",
+				"videoUrl": "https://videodelivery.net/152349418b0437173b80eae409f47308/manifest/video.m3u8",
+				"geoUnitId": "city:roswell-ga",
+				"lat": 34.060761,
+				"lng": -84.392359,
+				"dims": ["family", "quiet", "walkable"],
+				"signals": [{ "label": "Convenient", "icon": "check" }],
+				"glance": {
+					"place": { "lead": "Roswell, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$565K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "10 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Chattahoochee Nature Center",
+						"endFraction": 0.11838477573801358
+					},
+					{ "name": "Roswell Area Park", "endFraction": 0.22836392979624773 },
+					{
+						"name": "Leita Thompson Memorial Park",
+						"endFraction": 0.32923138995360096
+					},
+					{ "name": "Mabry Park", "endFraction": 0.43009885011095417 },
+					{
+						"name": "Crabapple Middle School",
+						"endFraction": 0.5309663102683074
+					},
+					{ "name": "Roswell High School", "endFraction": 0.5729944186672047 },
+					{
+						"name": "Findlay Rowe Designs Gift Shop & Boutique",
+						"endFraction": 0.6066169053863224
+					},
+					{ "name": "The Fresh Market", "endFraction": 0.6402393921054401 },
+					{
+						"name": "Publix Super Market at King Plaza",
+						"endFraction": 0.673861878824558
+					},
+					{ "name": "The Home Depot", "endFraction": 0.7074843655436757 },
+					{ "name": "LA Fitness", "endFraction": 0.7411068522627934 },
+					{
+						"name": "Crunch Fitness - Roswell",
+						"endFraction": 0.7663237173021317
+					},
+					{
+						"name": "Rojo Cocina Mexicana & Cantina",
+						"endFraction": 0.8083518257010289
+					},
+					{ "name": "Movie Tavern Roswell", "endFraction": 0.8671911774594849 },
+					{ "name": "967 Coffee Co", "endFraction": 0.9260305292179409 },
+					{ "name": "Heritage at Roswell Neighborhood", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 62,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2001, "mid": 2004, "hi": 2009 },
+					"sqft": { "lo": 1824, "mid": 2400, "hi": 3455 },
+					"lotAcres": { "lo": 0.02, "mid": 0.04, "hi": 0.06 },
+					"duesMonthly": 507,
+					"amenities": ["pool", "clubhouse", "tennis", "gated"]
+				}
+			},
+			{
+				"id": "bf0e86ce-f471-49e3-a6d9-80277d210bd6",
+				"slug": "suwanee-green",
+				"name": "Suwanee Green",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg",
+				"videoUrl": "https://videodelivery.net/a6328ab78803561494dedae8456f3f49/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.048193,
+				"lng": -84.066135,
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{ "value": "$548K", "label": "asking price", "topic": "potential" },
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "5 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Suwanee Green Entrance",
+						"endFraction": 0.027592296230892332
+					},
+					{ "name": "Suwanee Green Pool", "endFraction": 0.13106340709673858 },
+					{
+						"name": "Suwanee Green Playground",
+						"endFraction": 0.17245185144307706
+					},
+					{
+						"name": "Suwanee Green Neighborhood",
+						"endFraction": 0.22073836984713865
+					},
+					{
+						"name": "Suwanee Creek Greenway",
+						"endFraction": 0.3173114066552618
+					},
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.4075658076265106
+					},
+					{ "name": "George Pierce Park", "endFraction": 0.47712598642459025 },
+					{ "name": "Town Center Park", "endFraction": 0.5599028751172672 },
+					{
+						"name": "E.E. Robinson Park Baseball/Softball Complex",
+						"endFraction": 0.6012913194636057
+					},
+					{ "name": "StillFire Brewing", "endFraction": 0.6426797638099442 },
+					{
+						"name": "North Gwinnett High School",
+						"endFraction": 0.704762430329452
+					},
+					{
+						"name": "Tequila Mama - Suwanee",
+						"endFraction": 0.7461508746757904
+					},
+					{ "name": "Warm Waves Coffee", "endFraction": 0.7875393190221289 },
+					{
+						"name": "Gwinnett County Public Library - Suwanee Branch",
+						"endFraction": 0.8220296893107444
+					},
+					{ "name": "H Mart Suwanee", "endFraction": 0.8565200595993598 },
+					{
+						"name": "George Pierce Park Community Center",
+						"endFraction": 0.877214281772529
+					},
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.8979085039456983
+					},
+					{
+						"name": "Publix Super Market at McGinnis Crossing",
+						"endFraction": 0.9186027261188675
+					},
+					{ "name": "Town Center on Main", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 10,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2017, "mid": 2018, "hi": 2019 },
+					"sqft": { "lo": 2582, "mid": 2971, "hi": 3378 },
+					"lotAcres": { "lo": 0.05, "mid": 0.12, "hi": 0.22 },
+					"duesMonthly": 175,
+					"amenities": ["pool", "playground"]
+				}
+			},
+			{
+				"id": "c7e84b7c-d8ab-445d-9832-abc6be6e7f79",
+				"slug": "northbrooke-cumming",
+				"name": "Northbrooke",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/c7e84b7c-d8ab-445d-9832-abc6be6e7f79/9efb59ac-1efe-46cb-87f8-b897c77e740d.jpg",
+				"videoUrl": "https://videodelivery.net/d9aedd3423f83b37e69e60243e3a6937/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.308739,
+				"lng": -84.142848,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$774K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "12 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Northbrooke Pool", "endFraction": 0.05261357956488569 },
+					{ "name": "Northbrooke Pool", "endFraction": 0.09207376423854996 },
+					{ "name": "Northbrooke Pool", "endFraction": 0.1118038565753821 },
+					{ "name": "Northbrooke Courts", "endFraction": 0.15126404124904635 },
+					{
+						"name": "Northbrooke Green Space",
+						"endFraction": 0.19730092336832133
+					},
+					{
+						"name": "Northbrooke Green Space",
+						"endFraction": 0.24333780548759631
+					},
+					{
+						"name": "Northbrooke Amenities",
+						"endFraction": 0.26964459527003914
+					},
+					{
+						"name": "Northbrooke Amenities",
+						"endFraction": 0.2893746876068713
+					},
+					{
+						"name": "Northbrooke Amenities",
+						"endFraction": 0.30910477994370344
+					},
+					{
+						"name": "Northbrooke Amenities",
+						"endFraction": 0.3551416620629784
+					},
+					{ "name": "Sawnee Mt. Preserve", "endFraction": 0.448320311472391 },
+					{ "name": "Matt Community Park", "endFraction": 0.4877804961460553 },
+					{ "name": "Matt Community Park", "endFraction": 0.5075105884828874 },
+					{ "name": "Matt Community Park", "endFraction": 0.5272406808197195 },
+					{ "name": "Matt Community Park", "endFraction": 0.5469707731565516 },
+					{ "name": "NoFo Brew Co", "endFraction": 0.632467839949491 },
+					{
+						"name": "Reveille Cafe Matt Hwy",
+						"endFraction": 0.6916581169599874
+					},
+					{
+						"name": "Historic Poole's Mill Bridge Park",
+						"endFraction": 0.7579775340015258
+					},
+					{
+						"name": "Publix Super Market at Matt Town Center",
+						"endFraction": 0.79743771867519
+					},
+					{ "name": "Wilkes Meat Market", "endFraction": 0.8368979033488543 },
+					{ "name": "Ducktown Park", "endFraction": 0.8697813905769078 },
+					{
+						"name": "North Forsyth High School",
+						"endFraction": 0.9092415752505721
+					},
+					{
+						"name": "Primrose School of Cumming North",
+						"endFraction": 0.9289716675874042
+					},
+					{
+						"name": "Maxfield Medical Urgent Care",
+						"endFraction": 0.9487017599242363
+					},
+					{ "name": "The UPS Store", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 11,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2023, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 2874, "mid": 3061, "hi": 3328 },
+					"lotAcres": { "lo": 0.25, "mid": 0.28, "hi": 0.57 },
+					"duesMonthly": 250,
+					"amenities": ["pool", "clubhouse", "pickleball"]
+				}
+			},
+			{
+				"id": "cbcdb3ac-696f-48c2-8806-12c52415bf3e",
+				"slug": "sawnee-village",
+				"name": "Sawnee Village",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cbcdb3ac-696f-48c2-8806-12c52415bf3e/cd59756a-ec8e-4cf6-8169-e19d5c79d9a8.jpg",
+				"videoUrl": "https://videodelivery.net/e1b3c38c52855ca594e40d0baeaf6fc8/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.217055,
+				"lng": -84.129317,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$670K",
+							"label": "est. home value",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "4 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Sawnee Village Pool", "endFraction": 0.04674644727000747 },
+					{
+						"name": "Sawnee Village Clubhouse",
+						"endFraction": 0.08180628272251307
+					},
+					{ "name": "Sawnee Village Pool", "endFraction": 0.11686611817501869 },
+					{
+						"name": "Sawnee Village Courts",
+						"endFraction": 0.13439603590127147
+					},
+					{
+						"name": "Sawnee Village Amenities",
+						"endFraction": 0.15192595362752429
+					},
+					{
+						"name": "Sawnee Village Neighborhood",
+						"endFraction": 0.18698578908002988
+					},
+					{
+						"name": "Indian Seats At Sawnee",
+						"endFraction": 0.24590968586387432
+					},
+					{ "name": "Bald Ridge Marina", "endFraction": 0.3398934181002244 },
+					{ "name": "Mary Alice Park Beach", "endFraction": 0.381287397157816 },
+					{ "name": "Sawnee Mt. Preserve", "endFraction": 0.45774121166791326 },
+					{
+						"name": "Central Park, Cumming GA",
+						"endFraction": 0.5103309648466716
+					},
+					{
+						"name": "Lou Sobh Amphitheater",
+						"endFraction": 0.5453908002991773
+					},
+					{ "name": "Santa Mar\u00eda", "endFraction": 0.5804506357516829 },
+					{
+						"name": "Cumming Aquatic Center",
+						"endFraction": 0.650570306656694
+					},
+					{
+						"name": "Forsyth County Public Library - Cumming Library",
+						"endFraction": 0.6856301421091997
+					},
+					{
+						"name": "Cumming Elementary School",
+						"endFraction": 0.7090033657442034
+					},
+					{ "name": "Otwell Middle School", "endFraction": 0.7323765893792071 },
+					{
+						"name": "Forsyth Central High School",
+						"endFraction": 0.8609293193717277
+					},
+					{ "name": "Tam's BackStage", "endFraction": 0.9135190725504861 },
+					{ "name": "Costco Wholesale", "endFraction": 0.9310489902767389 },
+					{ "name": "Northside Hospital Forsyth", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 92,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2024, "mid": 2024, "hi": 2025 },
+					"sqft": { "lo": 1373, "mid": 1903, "hi": 2741 },
+					"lotAcres": { "lo": 0.13, "mid": 0.16, "hi": 0.18 },
+					"duesMonthly": 200,
+					"amenities": ["clubhouse", "gated"]
+				}
+			},
+			{
+				"id": "cc9fc1da-0597-42ed-b71d-5b96b7965303",
+				"slug": "aberdeen-2",
+				"name": "Aberdeen",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg",
+				"videoUrl": "https://videodelivery.net/8d92375aa4bac27a05b162fef692e0b2/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.090701,
+				"lng": -84.141925,
+				"dims": ["family", "schools", "move_in"],
+				"signals": [{ "label": "3 schools nearby", "icon": "school" }],
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$645K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "11 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Aberdeen Grounds", "endFraction": 0.027872544428835813 },
+					{ "name": "Aberdeen Clubhouse", "endFraction": 0.07804312440074028 },
+					{
+						"name": "Aberdeen Clubhouse Interior",
+						"endFraction": 0.12821370437264473
+					},
+					{ "name": "Aberdeen Pool", "endFraction": 0.2294913818092626 },
+					{
+						"name": "Aberdeen Tennis Courts",
+						"endFraction": 0.2908109795527014
+					},
+					{ "name": "Aberdeen Playground", "endFraction": 0.3075345062100029 },
+					{ "name": "Halcyon", "endFraction": 0.38000312172497597 },
+					{
+						"name": "Sharon Elementary School",
+						"endFraction": 0.43017370169688046
+					},
+					{
+						"name": "Riverwatch Middle School",
+						"endFraction": 0.44689722835418194
+					},
+					{ "name": "Lambert High School", "endFraction": 0.49706780832608644 },
+					{
+						"name": "Sims Lake Park Suwanee",
+						"endFraction": 0.5760474502196357
+					},
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.6489843244810132
+					},
+					{ "name": "Sharon Springs Park", "endFraction": 0.6991549044529176 },
+					{ "name": "Windermere Golf Club", "endFraction": 0.7386447253996923 },
+					{
+						"name": "Onelife Fitness - Windermere Gym",
+						"endFraction": 0.7553682520569938
+					},
+					{ "name": "Brunch at Peony", "endFraction": 0.7888153053715967 },
+					{
+						"name": "Alessio's Restaurant & Pizzeria",
+						"endFraction": 0.8445603942292683
+					},
+					{ "name": "Caney Creek Preserve", "endFraction": 0.884050215176043 },
+					{
+						"name": "Forsyth County Public Library - Sharon Forks Library",
+						"endFraction": 0.9119227596048788
+					},
+					{
+						"name": "Cherry Street Brewpub at Halcyon",
+						"endFraction": 0.9286462862621803
+					},
+					{
+						"name": "Publix Super Market at The Village Shoppes at Windermere",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 25,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1991, "mid": 1993, "hi": 1996 },
+					"sqft": { "lo": 2200, "mid": 3317, "hi": 4518 },
+					"lotAcres": { "lo": 0.31, "mid": 0.36, "hi": 0.52 },
+					"duesMonthly": 63,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "d05fa798-45b6-4bd7-82dd-0f042780c07c",
+				"slug": "park-meadows",
+				"name": "Park Meadows",
+				"city": "Suwanee",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg",
+				"videoUrl": "https://videodelivery.net/3384972598ac08fc4c0e8873e25e659f/manifest/video.m3u8",
+				"geoUnitId": "city:suwanee-ga",
+				"lat": 34.090059,
+				"lng": -84.172637,
+				"dims": ["family", "hip", "walkable"],
+				"signals": [
+					{ "label": "140 residents nearby" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Suwanee, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$670K",
+							"label": "est. home value",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "8 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Park Meadows Entrance",
+						"endFraction": 0.05265374894692501
+					},
+					{
+						"name": "Park Meadows Amenities",
+						"endFraction": 0.09214406065711876
+					},
+					{
+						"name": "Park Meadows Neighborhood",
+						"endFraction": 0.1250526537489469
+					},
+					{
+						"name": "Caney Creek Preserve",
+						"endFraction": 0.21830244313395109
+					},
+					{
+						"name": "Brookwood Elementary School",
+						"endFraction": 0.28411962931760737
+					},
+					{
+						"name": "South Forsyth Middle School",
+						"endFraction": 0.3236099410278011
+					},
+					{ "name": "Lambert High School", "endFraction": 0.39469250210614987 },
+					{ "name": "Halcyon", "endFraction": 0.48025484414490305 },
+					{ "name": "Target", "endFraction": 0.5131634372367312 },
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.5992786436394271
+					},
+					{ "name": "Webb Bridge Park", "endFraction": 0.6853938500421229 },
+					{
+						"name": "Eclipse di Luna - Alpharetta",
+						"endFraction": 0.7248841617523166
+					},
+					{ "name": "Tim Hortons", "endFraction": 0.790701347935973 },
+					{
+						"name": "Forsyth County Public Library - Sharon Forks Library",
+						"endFraction": 0.8499368155012637
+					},
+					{ "name": "Trader Joe's", "endFraction": 0.8696819713563605 },
+					{ "name": "Planet Fitness", "endFraction": 0.896008845829823 },
+					{ "name": "Patel Brothers", "endFraction": 0.9223357203032856 },
+					{
+						"name": "Publix Super Market at The Shops at Laurel Springs",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 7,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2016, "mid": 2016, "hi": 2016 },
+					"sqft": { "lo": 2065, "mid": 2329, "hi": 2869 },
+					"lotAcres": { "lo": 0.18, "mid": 0.21, "hi": 0.28 },
+					"duesMonthly": 180,
+					"amenities": []
+				}
+			},
+			{
+				"id": "d48b7d41-e9e8-4786-ae63-10a5ae0fef63",
+				"slug": "waterside-norcross",
+				"name": "Waterside",
+				"city": "Peachtree Corners",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/d48b7d41-e9e8-4786-ae63-10a5ae0fef63/94fddc8e-d359-49c0-b4d5-c7abf75477ea.jpg",
+				"videoUrl": "https://videodelivery.net/b771f82b053cf8b711137ac3ee36eec5/manifest/video.m3u8",
+				"geoUnitId": "city:peachtree-corners-ga",
+				"lat": 34.000696,
+				"lng": -84.226459,
+				"glance": {
+					"place": {
+						"lead": "Peachtree Corners, GA",
+						"rest": "Gwinnett County"
+					},
+					"cells": [
+						{
+							"value": "$410K",
+							"label": "new homes from",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "14 min", "label": "to I-285", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Waterside Entrance", "endFraction": 0.04995753609431982 },
+					{ "name": "Waterside Clubhouse", "endFraction": 0.08742568816505969 },
+					{ "name": "Waterside Pool", "endFraction": 0.12489384023579955 },
+					{ "name": "Waterside Lake", "endFraction": 0.16236199230653942 },
+					{ "name": "Waterside Courts", "endFraction": 0.19983014437727928 },
+					{
+						"name": "Waterside Walking Trails",
+						"endFraction": 0.2440675425887995
+					},
+					{
+						"name": "Waterside Green Space",
+						"endFraction": 0.2877803866713293
+					},
+					{
+						"name": "Waterside Neighborhood",
+						"endFraction": 0.3252485387420692
+					},
+					{ "name": "Jones Bridge Park", "endFraction": 0.4069540890243293 },
+					{
+						"name": "Autrey Mill Nature Preserve & Heritage Center",
+						"endFraction": 0.44442224109506917
+					},
+					{
+						"name": "Curiosity Lab at Peachtree Corners",
+						"endFraction": 0.49437977718938897
+					},
+					{ "name": "The Breakfast Bar", "endFraction": 0.5193585452365489 },
+					{
+						"name": "Politan Row at The Forum",
+						"endFraction": 0.5568266973072887
+					},
+					{
+						"name": "The Forum Peachtree Corners",
+						"endFraction": 0.5942948493780287
+					},
+					{ "name": "Trader Joe's", "endFraction": 0.6380076934605585 },
+					{
+						"name": "Pinckneyville Middle School",
+						"endFraction": 0.6754758455312984
+					},
+					{ "name": "Norcross High School", "endFraction": 0.7639506419543388 },
+					{
+						"name": "Robert D. Fowler Family YMCA",
+						"endFraction": 0.7889294100014986
+					},
+					{
+						"name": "Holcomb Bridge Ace Hardware",
+						"endFraction": 0.8139081780486586
+					},
+					{
+						"name": "Publix Super Market at Peachtree Square Shopping Center",
+						"endFraction": 0.8388869460958185
+					},
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.8576210221311884
+					},
+					{ "name": "Whole Foods Market", "endFraction": 0.8825997901783483 },
+					{ "name": "Peachtree Corners Town Green", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 118,
+					"since": "2024-12",
+					"kinds": ["townhome", "condo", "house"],
+					"built": { "lo": 2023, "mid": 2025, "hi": 2025 },
+					"sqft": { "lo": 1408, "mid": 2201, "hi": 4234 },
+					"lotAcres": { "lo": 0.03, "mid": 0.08, "hi": 0.33 },
+					"duesMonthly": 276,
+					"amenities": ["pool", "clubhouse", "pickleball", "gated"]
+				}
+			},
+			{
+				"id": "d64c0ee6-dcf5-4580-8218-f573e2d946b9",
+				"slug": "sterling-on-the-lake",
+				"name": "Sterling on the Lake",
+				"city": "Flowery Branch",
+				"state": "GA",
+				"county": "Hall",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/d64c0ee6-dcf5-4580-8218-f573e2d946b9/b76377a3-2d15-4c27-8a5f-c347c80bbd74.jpg",
+				"videoUrl": "https://videodelivery.net/77659b1fd82be5947571e7bf39b89850/manifest/video.m3u8",
+				"geoUnitId": "city:flowery-branch-ga",
+				"lat": 34.149112,
+				"lng": -83.904887,
+				"dims": ["family", "quiet", "trails"],
+				"signals": [
+					{ "label": "Trails nearby", "icon": "path" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Flowery Branch, GA", "rest": "Hall County" },
+					"cells": [
+						{
+							"value": "$517K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A\u2212", "label": "school grade", "topic": "schools" },
+						{ "value": "7 min", "label": "to I-985", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Sterling on the Lake Clubhouse",
+						"endFraction": 0.054701175293823456
+					},
+					{
+						"name": "Sterling on the Lake Clubhouse",
+						"endFraction": 0.0937734433608402
+					},
+					{
+						"name": "Sterling on the Lake Lake",
+						"endFraction": 0.14913103275818954
+					},
+					{
+						"name": "Sterling on the Lake Neighborhood",
+						"endFraction": 0.18038884721180296
+					},
+					{
+						"name": "Safe Harbor Hideaway Bay",
+						"endFraction": 0.2819767441860465
+					},
+					{
+						"name": "Williams Mill Greenspace",
+						"endFraction": 0.384221055263816
+					},
+					{ "name": "Cherokee Bluffs", "endFraction": 0.4779944986246562 },
+					{ "name": "Alberta Banks Park", "endFraction": 0.563953488372093 },
+					{
+						"name": "Atlanta Falcons Training Camp",
+						"endFraction": 0.6108402100525132
+					},
+					{
+						"name": "Cherokee Bluffs Dog Park",
+						"endFraction": 0.6420980245061265
+					},
+					{ "name": "Chick-fil-A", "endFraction": 0.6655413853463367 },
+					{ "name": "La Casa del Taco", "endFraction": 0.69679919979995 },
+					{
+						"name": "Publix Super Market at Friendship Springs Village",
+						"endFraction": 0.7280570142535634
+					},
+					{
+						"name": "Publix Super Market at Golden Park Village",
+						"endFraction": 0.7593148287071768
+					},
+					{ "name": "The Home Depot", "endFraction": 0.7905726431607902 },
+					{ "name": "Stonebridge Village", "endFraction": 0.8530882720680171 },
+					{
+						"name": "Publix Super Market at Village Shops of Flowery Branch",
+						"endFraction": 0.8843460865216304
+					},
+					{
+						"name": "Workout Anytime Flowery Branch",
+						"endFraction": 0.9156039009752438
+					},
+					{ "name": "Lucky Goat Coffee", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 149,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2004, "mid": 2015, "hi": 2020 },
+					"sqft": { "lo": 2087, "mid": 2821, "hi": 4456 },
+					"lotAcres": { "lo": 0.12, "mid": 0.2, "hi": 0.37 },
+					"duesMonthly": 131,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"pickleball",
+						"lake"
+					]
+				}
+			},
+			{
+				"id": "db7a5ea5-7fa2-4643-9038-f7b4b22d138c",
+				"slug": "nottingham-gate",
+				"name": "Nottingham Gate",
+				"city": "Alpharetta",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/nottingham-gate.jpg",
+				"videoUrl": "https://videodelivery.net/1a8b6896f673ffa451ada349ded1bed8/manifest/video.m3u8",
+				"geoUnitId": "city:alpharetta-ga",
+				"lat": 34.068713,
+				"lng": -84.223237,
+				"dims": ["family", "outdoors", "schools"],
+				"signals": [
+					{ "label": "190 residents nearby" },
+					{ "label": "Parks nearby", "icon": "yard" }
+				],
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$670K",
+							"label": "est. home value",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "8 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Nottingham Gate Entrance",
+						"endFraction": 0.032362040620833386
+					},
+					{
+						"name": "Nottingham Gate Courts",
+						"endFraction": 0.09061371373833348
+					},
+					{
+						"name": "Nottingham Gate Playground",
+						"endFraction": 0.12944816248333355
+					},
+					{
+						"name": "Nottingham Gate Amenities",
+						"endFraction": 0.18468369341497196
+					},
+					{ "name": "Halcyon", "endFraction": 0.26882499902913876 },
+					{ "name": "Big Creek Greenway", "endFraction": 0.3470375788015689 },
+					{ "name": "Webb Bridge Park", "endFraction": 0.43172256669816567 },
+					{ "name": "Ocee Park", "endFraction": 0.5093914641881658 },
+					{ "name": "Avalon", "endFraction": 0.5935327698023326 },
+					{
+						"name": "Alpharetta High School",
+						"endFraction": 0.6970912997889994
+					},
+					{
+						"name": "Rumi's Kitchen Avalon",
+						"endFraction": 0.7359257485339995
+					},
+					{
+						"name": "KIMCHI RED - ALPHARETTA",
+						"endFraction": 0.7618153810306663
+					},
+					{
+						"name": "Jerusalem Bakery & Grill",
+						"endFraction": 0.7812326054031662
+					},
+					{
+						"name": "Publix Super Market at Abbotts Village at Ocee",
+						"endFraction": 0.8006498297756662
+					},
+					{ "name": "Trader Joe's", "endFraction": 0.8200670541481663 },
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.845956686644833
+					},
+					{ "name": "Life Time", "endFraction": 0.8847911353898331 },
+					{ "name": "Regal Avalon", "endFraction": 0.9300979922589998 },
+					{ "name": "Main Event Alpharetta", "endFraction": 1 }
+				]
+			},
+			{
+				"id": "df72f7ff-d847-4e61-b984-e29a0040e521",
+				"slug": "harlow-east",
+				"name": "Harlow",
+				"city": "Roswell",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/df72f7ff-d847-4e61-b984-e29a0040e521/df671f43-25d5-4790-8c64-7607d7c92a7d.jpg",
+				"videoUrl": "https://videodelivery.net/ba19ac422771a133d21350254a60ff08/manifest/video.m3u8",
+				"geoUnitId": "city:roswell-ga",
+				"lat": 34.052032,
+				"lng": -84.313604,
+				"glance": {
+					"place": { "lead": "Roswell, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$775K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "5 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Harlow Entrance", "endFraction": 0.044595076703531925 },
+					{ "name": "Harlow Clubhouse", "endFraction": 0.08281942816370215 },
+					{ "name": "Harlow Pool", "endFraction": 0.1656388563274043 },
+					{ "name": "Harlow Courts", "endFraction": 0.2102339330309362 },
+					{ "name": "Harlow Green Space", "endFraction": 0.24845828449110643 },
+					{ "name": "Harlow Neighborhood", "endFraction": 0.2930533611946384 },
+					{ "name": "Roswell Area Park", "endFraction": 0.3764079302787829 },
+					{ "name": "Avalon", "endFraction": 0.4592273584424851 },
+					{ "name": "Whole Foods Market", "endFraction": 0.49108098465929356 },
+					{
+						"name": "Ameris Bank Amphitheatre",
+						"endFraction": 0.5356760613628255
+					},
+					{ "name": "Big Creek Park", "endFraction": 0.61903063044697 },
+					{
+						"name": "Northwestern Middle School",
+						"endFraction": 0.6572549819071403
+					},
+					{ "name": "Milton High School", "endFraction": 0.7209622343407573 },
+					{ "name": "Superica Avalon", "endFraction": 0.7528158605575658 },
+					{ "name": "Pop's Coffee Co.", "endFraction": 0.7846694867743743 },
+					{
+						"name": "Main Event Alpharetta",
+						"endFraction": 0.8228938382345445
+					},
+					{
+						"name": "Urban Hardware Benjamin Moore Paint",
+						"endFraction": 0.8420060139646297
+					},
+					{ "name": "Life Time", "endFraction": 0.8802303654247999 },
+					{ "name": "Wills Park", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 51,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2017, "mid": 2020, "hi": 2021 },
+					"sqft": { "lo": 2025, "mid": 2701, "hi": 3600 },
+					"lotAcres": { "lo": 0.04, "mid": 0.07, "hi": 0.11 },
+					"duesMonthly": 350,
+					"amenities": ["pool", "clubhouse", "tennis", "pickleball", "gated"]
+				}
+			},
+			{
+				"id": "df7c27ec-2605-4b48-8e8b-c3721bdb8889",
+				"slug": "hemingway-farm",
+				"name": "Hemingway",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/df7c27ec-2605-4b48-8e8b-c3721bdb8889/b6b30abc-4dad-4efa-9983-a15930a8a1b8.jpg",
+				"videoUrl": "https://videodelivery.net/e5571cfc469a977fc776caf399439baf/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.280527,
+				"lng": -84.068299,
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$430K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "2 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Hemingway Entrance", "endFraction": 0.047631144417629875 },
+					{ "name": "Hemingway Pool", "endFraction": 0.09526228883525975 },
+					{ "name": "Hemingway Pool", "endFraction": 0.13495490918328465 },
+					{ "name": "Hemingway Courts", "endFraction": 0.1825860536009145 },
+					{ "name": "Hemingway Amenities", "endFraction": 0.23021719801854437 },
+					{
+						"name": "Hemingway Neighborhood",
+						"endFraction": 0.2619712942969643
+					},
+					{ "name": "Charleston Park", "endFraction": 0.3896545154324908 },
+					{
+						"name": "Pelican Pete's Tiki Bar & Grill",
+						"endFraction": 0.4452241839197257
+					},
+					{ "name": "Coal Mountain Park", "endFraction": 0.5411533087768322 },
+					{ "name": "Lanierland Park", "endFraction": 0.628477073542487 },
+					{
+						"name": "Central Park, Cumming GA",
+						"endFraction": 0.6761082179601169
+					},
+					{ "name": "Keith Bridge Commons", "endFraction": 0.7237393623777467 },
+					{
+						"name": "Publix Super Market at Lanier Commons",
+						"endFraction": 0.7634319827257716
+					},
+					{
+						"name": "Forsyth County Public Library - Hampton Park Library",
+						"endFraction": 0.8031246030737965
+					},
+					{
+						"name": "Helpful Hardware Ace of Hammonds",
+						"endFraction": 0.8348786993522165
+					},
+					{ "name": "Hammond's Fishing", "endFraction": 0.8666327956306363 },
+					{
+						"name": "The Goddard School of Cumming - North",
+						"endFraction": 0.9142639400482663
+					},
+					{ "name": "East Forsyth High School", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 67,
+					"since": "2024-12",
+					"kinds": ["house", "townhome"],
+					"built": { "lo": 2025, "mid": 2025, "hi": 2026 },
+					"sqft": { "lo": 1749, "mid": 2038, "hi": 2386 },
+					"lotAcres": { "lo": 0.01, "mid": 0.1, "hi": 0.18 },
+					"duesMonthly": 150,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"pickleball"
+					]
+				}
+			},
+			{
+				"id": "e2a87c0b-7544-43cb-a455-09a1f9b651bd",
+				"slug": "st-ives",
+				"name": "St. Ives Country Club",
+				"city": "Johns Creek",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/st-ives.jpg",
+				"videoUrl": "https://videodelivery.net/057ec07e9c07b4761de3cf7912b1dfe4/manifest/video.m3u8",
+				"geoUnitId": "city:johns-creek-ga",
+				"lat": 34.027168,
+				"lng": -84.179203,
+				"dims": ["family", "entertaining", "quiet"],
+				"signals": [{ "label": "Highly walkable", "icon": "walk" }],
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$1.7M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "16 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "St. Ives Country Club Golf Course",
+						"endFraction": 0.09728349198978406
+					},
+					{
+						"name": "St. Ives Country Club Entrance",
+						"endFraction": 0.13598018729200526
+					},
+					{
+						"name": "St. Ives Country Club Clubhouse",
+						"endFraction": 0.17467688259422642
+					},
+					{
+						"name": "St. Ives Country Club Pool",
+						"endFraction": 0.21337357789644765
+					},
+					{
+						"name": "St. Ives Country Club Amenities",
+						"endFraction": 0.3230142145860743
+					},
+					{
+						"name": "Autrey Mill Nature Preserve & Heritage Center",
+						"endFraction": 0.4073988081417847
+					},
+					{ "name": "Webb Bridge Park", "endFraction": 0.491783401697495 },
+					{
+						"name": "Medlock Bridge Chattahoochee River National Recreation Area",
+						"endFraction": 0.5756262415189742
+					},
+					{
+						"name": "The Forum Peachtree Corners",
+						"endFraction": 0.633671284472306
+					},
+					{ "name": "Whole Foods Market", "endFraction": 0.6530196321234166 },
+					{
+						"name": "Autrey Mill Middle School",
+						"endFraction": 0.6723679797745272
+					},
+					{
+						"name": "Johns Creek High School",
+						"endFraction": 0.7497613703789696
+					},
+					{
+						"name": "Rushing Trading Co. Johns Creek",
+						"endFraction": 0.7691097180300802
+					},
+					{ "name": "Sugo", "endFraction": 0.8142558625493382 },
+					{ "name": "Catch Air", "endFraction": 0.8529525578515594 },
+					{
+						"name": "Crunch Fitness - Johns Creek",
+						"endFraction": 0.87230090550267
+					},
+					{ "name": "LA Fitness", "endFraction": 0.8916492531537806 },
+					{ "name": "The Breakfast Bar", "endFraction": 0.9109976008048912 },
+					{ "name": "The Home Depot", "endFraction": 0.9303459484560018 },
+					{ "name": "Emory Johns Creek Hospital", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 10,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1989, "mid": 1992, "hi": 2003 },
+					"sqft": { "lo": 4995, "mid": 6402, "hi": 7271 },
+					"lotAcres": { "lo": 0.37, "mid": 0.42, "hi": 0.67 },
+					"duesMonthly": 217,
+					"amenities": ["pool", "clubhouse", "tennis", "gated", "golf"]
+				}
+			},
+			{
+				"id": "e4815c70-8e14-46dc-bb6d-6256b170389e",
+				"slug": "windermere",
+				"name": "Windermere",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/e4815c70-8e14-46dc-bb6d-6256b170389e/3f178d4f-8ebf-44ff-b913-386543549da3.jpg",
+				"videoUrl": "https://videodelivery.net/42f0dd24a7e66e8652d363b487c24a2f/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.138655,
+				"lng": -84.117855,
+				"dims": ["family", "quiet", "walkable"],
+				"signals": [{ "label": "Sidewalks everywhere", "icon": "walk" }],
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$869K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "13 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Windermere Entrance",
+						"endFraction": 0.038969136443936396
+					},
+					{ "name": "Windermere Pool", "endFraction": 0.1169074093318092 },
+					{
+						"name": "Windermere Golf Course",
+						"endFraction": 0.2343603865738335
+					},
+					{ "name": "Gary Pirkle Park", "endFraction": 0.27982437909175933 },
+					{ "name": "Settles Bridge Park", "endFraction": 0.3707523641276109 },
+					{ "name": "Lower Overlook", "endFraction": 0.4551854930894731 },
+					{ "name": "Windermere Park", "endFraction": 0.5201340538293671 },
+					{
+						"name": "The Collection at Forsyth",
+						"endFraction": 0.5850826145692611
+					},
+					{
+						"name": "Publix Super Market at The Village Shoppes at Windermere",
+						"endFraction": 0.6110620388652187
+					},
+					{ "name": "Campfire Coffee Co.", "endFraction": 0.6500311753091551 },
+					{
+						"name": "Alessio's Restaurant & Pizzeria",
+						"endFraction": 0.7149797360490491
+					},
+					{
+						"name": "Onelife Fitness - Windermere Gym",
+						"endFraction": 0.7344643042710173
+					},
+					{
+						"name": "Forsyth County Public Library - Sharon Forks Library",
+						"endFraction": 0.7929180089369219
+					},
+					{ "name": "Haw Creek Elementary", "endFraction": 0.8124025771588901 },
+					{
+						"name": "South Forsyth High School",
+						"endFraction": 0.8448768575288371
+					},
+					{ "name": "Sagar Fresh Market", "endFraction": 0.8968357061207523 },
+					{ "name": "Stars and Strikes", "endFraction": 0.9228151304167099 },
+					{ "name": "Mary Alice Park Beach", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 97,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2000, "mid": 2003, "hi": 2007 },
+					"sqft": { "lo": 2894, "mid": 4761, "hi": 6231 },
+					"lotAcres": { "lo": 0.03, "mid": 0.35, "hi": 0.63 },
+					"duesMonthly": 117,
+					"amenities": ["pool", "clubhouse", "tennis", "playground", "golf"]
+				}
+			},
+			{
+				"id": "ed21fbc6-e276-42aa-b0fd-61e238776982",
+				"slug": "st-marlo",
+				"name": "St Marlo Country Club",
+				"city": "Duluth",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ed21fbc6-e276-42aa-b0fd-61e238776982/4e9e1e44-6af8-4cfc-9771-737a3810d337.jpg",
+				"videoUrl": "https://videodelivery.net/8fcc08e30912d4f2bd2c779b1978cbcf/manifest/video.m3u8",
+				"geoUnitId": "city:duluth-ga",
+				"lat": 34.068391,
+				"lng": -84.140211,
+				"dims": ["family", "entertaining", "quiet"],
+				"signals": [{ "label": "Walkable streets", "icon": "walk" }],
+				"glance": {
+					"place": { "lead": "Duluth, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$1.3M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "14 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "St Marlo Country Club Entrance",
+						"endFraction": 0.05203725867721288
+					},
+					{
+						"name": "St Marlo Country Club Pool",
+						"endFraction": 0.09106520268512254
+					},
+					{
+						"name": "St Marlo Country Club Pool",
+						"endFraction": 0.1300931466930322
+					},
+					{
+						"name": "St Marlo Country Club Golf Course",
+						"endFraction": 0.2542280272675235
+					},
+					{
+						"name": "St Marlo Country Club Lake",
+						"endFraction": 0.30030701982619556
+					},
+					{
+						"name": "St Marlo Country Club Lake",
+						"endFraction": 0.34583962116875683
+					},
+					{
+						"name": "Johns Creek Elementary School",
+						"endFraction": 0.39007129104438776
+					},
+					{ "name": "Lambert High School", "endFraction": 0.47983556226257995 },
+					{
+						"name": "Chattahoochee Pointe Park",
+						"endFraction": 0.5454285268252068
+					},
+					{ "name": "Cauley Creek Park", "endFraction": 0.6370401207264401 },
+					{
+						"name": "Confections Bakery & Cafe\u2014-johnscreek",
+						"endFraction": 0.6760680647343498
+					},
+					{ "name": "CafeFoam", "endFraction": 0.7150960087422594 },
+					{
+						"name": "Aji-Katsu Japanese Tonkatsu & Ramen",
+						"endFraction": 0.7541239527501691
+					},
+					{ "name": "Life Time", "endFraction": 0.7866472394234272 },
+					{
+						"name": "Southeastern Railway Museum",
+						"endFraction": 0.8256751834313368
+					},
+					{
+						"name": "Publix Super Market at Shakerag Shopping Center",
+						"endFraction": 0.8647031274392465
+					},
+					{ "name": "H Mart Johns Creek", "endFraction": 0.9037310714471561 },
+					{ "name": "Patel Brothers", "endFraction": 0.9297497007857626 },
+					{ "name": "Emory Johns Creek Hospital", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 52,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1994, "mid": 2000, "hi": 2007 },
+					"sqft": { "lo": 4511, "mid": 6914, "hi": 8715 },
+					"lotAcres": { "lo": 0.34, "mid": 0.42, "hi": 0.59 },
+					"duesMonthly": 267,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"gated",
+						"golf"
+					]
+				}
+			},
+			{
+				"id": "ef8e204b-fc90-4c6e-a58a-8052c4d1e819",
+				"slug": "windward",
+				"name": "Windward",
+				"city": "Alpharetta",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg",
+				"videoUrl": "https://videodelivery.net/c94adfcc67207dcfb92db54607006e5f/manifest/video.m3u8",
+				"geoUnitId": "city:alpharetta-ga",
+				"lat": 34.097563,
+				"lng": -84.238572,
+				"dims": ["family", "quiet", "walkable"],
+				"signals": [
+					{ "label": "1 pet place nearby" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$1M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "3 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Windward Clubhouse", "endFraction": 0.03324026060364313 },
+					{ "name": "Windward Pool", "endFraction": 0.0797766254487435 },
+					{ "name": "Windward Courts", "endFraction": 0.09972078181092939 },
+					{
+						"name": "Windward Golf Course",
+						"endFraction": 0.19335194787927137
+					},
+					{ "name": "Windward Playground", "endFraction": 0.21329610424145726 },
+					{ "name": "Windward Lake", "endFraction": 0.26039090546469884 },
+					{
+						"name": "Windward Walking Trails",
+						"endFraction": 0.3002792181890706
+					},
+					{ "name": "Windward Green Space", "endFraction": 0.3202233745512565 },
+					{
+						"name": "Windward Neighborhood",
+						"endFraction": 0.3401675309134424
+					},
+					{ "name": "Halcyon", "endFraction": 0.38670389575854275 },
+					{
+						"name": "Publix Super Market at The Village at Flynn Crossing",
+						"endFraction": 0.40664805212072863
+					},
+					{ "name": "Lake Windward", "endFraction": 0.4997207818109294 },
+					{ "name": "Big Creek Greenway", "endFraction": 0.5667597393963568 },
+					{
+						"name": "Marconi Access - Big Creek Greenway",
+						"endFraction": 0.6066480521207286
+					},
+					{
+						"name": "Cherry Street Brewpub at Halcyon",
+						"endFraction": 0.6265922084829145
+					},
+					{
+						"name": "The Golf Club of Georgia",
+						"endFraction": 0.6736870097061561
+					},
+					{ "name": "Webb Bridge Park", "endFraction": 0.7207818109293977 },
+					{
+						"name": "Lake Windward Elementary School",
+						"endFraction": 0.7407259672915836
+					},
+					{
+						"name": "Webb Bridge Middle School",
+						"endFraction": 0.7606701236537695
+					},
+					{
+						"name": "Alpharetta High School",
+						"endFraction": 0.8470948012232417
+					},
+					{ "name": "Trader Joe's", "endFraction": 0.8670389575854275 },
+					{ "name": "Avalon", "endFraction": 0.9601116872756282 },
+					{ "name": "Windward Tavern", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 129,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1986, "mid": 1996, "hi": 2000 },
+					"sqft": { "lo": 2524, "mid": 3896, "hi": 7346 },
+					"lotAcres": { "lo": 0.2, "mid": 0.41, "hi": 0.78 },
+					"duesMonthly": 81,
+					"amenities": ["pool", "tennis", "playground", "lake"]
+				}
+			},
+			{
+				"id": "f00f6784-c71c-442a-89b8-47c426d81cf9",
+				"slug": "bellmoore-park",
+				"name": "Bellmoore Park",
+				"city": "Johns Creek",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f00f6784-c71c-442a-89b8-47c426d81cf9/c35549d2-e1c7-45b6-b883-263d75cb89b1.jpg",
+				"videoUrl": "https://videodelivery.net/50570bf3c17aa465dddb08522e19e541/manifest/video.m3u8",
+				"geoUnitId": "city:johns-creek-ga",
+				"lat": 34.053746,
+				"lng": -84.154872,
+				"dims": ["family", "quiet", "schools"],
+				"signals": [
+					{ "label": "3 schools nearby", "icon": "school" },
+					{ "label": "Convenient", "icon": "check" }
+				],
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$1.1M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "17 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Bellmoore Park Entrance",
+						"endFraction": 0.11266674678524213
+					},
+					{
+						"name": "Bellmoore Park Clubhouse",
+						"endFraction": 0.19528902776108636
+					},
+					{ "name": "Bellmoore Park Pool", "endFraction": 0.29356447542362696 },
+					{
+						"name": "Bellmoore Park Courts",
+						"endFraction": 0.32360894123302486
+					},
+					{
+						"name": "Bellmoore Park Neighborhood",
+						"endFraction": 0.3686756399471217
+					},
+					{
+						"name": "Autrey Mill Nature Preserve & Heritage Center",
+						"endFraction": 0.46695108760966225
+					},
+					{ "name": "Webb Bridge Park", "endFraction": 0.5652265352722028 },
+					{ "name": "Cauley Creek Park", "endFraction": 0.6710130993870929 },
+					{ "name": "Bell-Boles Park", "endFraction": 0.7010575651964908 },
+					{
+						"name": "Newtown Dream Dog Park",
+						"endFraction": 0.7536353803629371
+					},
+					{
+						"name": "River Trail Middle School",
+						"endFraction": 0.8212354284340824
+					},
+					{
+						"name": "Northview High School",
+						"endFraction": 0.8663021271481792
+					},
+					{ "name": "Pampas Steakhouse", "endFraction": 0.9038577094099266 },
+					{
+						"name": "Publix Super Market at Abbotts Village at Ocee",
+						"endFraction": 0.9339021752193245
+					},
+					{ "name": "The Breakfast Bar", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 35,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2016, "mid": 2019, "hi": 2023 },
+					"sqft": { "lo": 2739, "mid": 3904, "hi": 5423 },
+					"lotAcres": { "lo": 0.13, "mid": 0.19, "hi": 0.26 },
+					"duesMonthly": 325,
+					"amenities": ["pool", "clubhouse", "tennis", "playground", "gated"]
+				}
+			},
+			{
+				"id": "f194f681-fcd4-4bb3-ad78-f38a63dc14bd",
+				"slug": "overlook-at-peachtree-corners",
+				"name": "Overlook at Peachtree Corners",
+				"city": "Peachtree Corners",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg",
+				"videoUrl": "https://videodelivery.net/30d66671127d25358f661e93a10e8afc/manifest/video.m3u8",
+				"geoUnitId": "city:peachtree-corners-ga",
+				"lat": 33.964262,
+				"lng": -84.227923,
+				"glance": {
+					"place": {
+						"lead": "Peachtree Corners, GA",
+						"rest": "Gwinnett County"
+					},
+					"cells": [
+						{
+							"value": "$581K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "9 min", "label": "to I-285", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Corners Connector Trail",
+						"endFraction": 0.11502562225475839
+					},
+					{ "name": "Jones Bridge Park", "endFraction": 0.2147999023914104 },
+					{
+						"name": "The Forum Peachtree Corners",
+						"endFraction": 0.2605539287457296
+					},
+					{ "name": "Trader Joe's", "endFraction": 0.3139336261591019 },
+					{
+						"name": "Curiosity Lab at Peachtree Corners",
+						"endFraction": 0.3749389946315275
+					},
+					{
+						"name": "Peachtree Elementary School",
+						"endFraction": 0.4054416788677403
+					},
+					{
+						"name": "Pinckneyville Middle School",
+						"endFraction": 0.4511957052220595
+					},
+					{ "name": "Norcross High School", "endFraction": 0.5592362127867252 },
+					{ "name": "Gohan Market", "endFraction": 0.589738897022938 },
+					{
+						"name": "Holcomb Bridge Ace Hardware",
+						"endFraction": 0.6202415812591507
+					},
+					{
+						"name": "Publix Super Market at Peachtree Square Shopping Center",
+						"endFraction": 0.6507442654953636
+					},
+					{
+						"name": "United States Postal Service",
+						"endFraction": 0.6736212786725232
+					},
+					{ "name": "Life Time", "endFraction": 0.7193753050268423 },
+					{
+						"name": "Peachtree Corners Town Green",
+						"endFraction": 0.826134699853587
+					},
+					{
+						"name": "Overlook at Peachtree Corners Amenities",
+						"endFraction": 0.9176427525622254
+					},
+					{
+						"name": "Overlook at Peachtree Corners Neighborhood",
+						"endFraction": 1
+					}
+				],
+				"homeFacts": {
+					"sales": 9,
+					"since": "2024-12",
+					"kinds": ["townhome"],
+					"built": { "lo": 2025, "mid": 2026, "hi": 2026 },
+					"sqft": { "lo": 2314, "mid": 2314, "hi": 2314 },
+					"lotAcres": { "lo": 0.1, "mid": 0.1, "hi": 0.1 },
+					"duesMonthly": 250,
+					"amenities": []
+				}
+			},
+			{
+				"id": "f1fe15ae-ca39-4b8f-b603-e835e166cf8e",
+				"slug": "medlock-bridge",
+				"name": "Medlock Bridge",
+				"city": "Johns Creek",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f1fe15ae-ca39-4b8f-b603-e835e166cf8e/75c6645c-c317-4ab3-b52c-94fbac1d9398.jpg",
+				"videoUrl": "https://videodelivery.net/77c0b73806787aa6fa517c6d654cfd7f/manifest/video.m3u8",
+				"geoUnitId": "city:johns-creek-ga",
+				"lat": 34.031034,
+				"lng": -84.193691,
+				"dims": ["family", "schools", "move_in"],
+				"signals": [{ "label": "3 schools nearby", "icon": "school" }],
+				"glance": {
+					"place": { "lead": "Johns Creek, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$800K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "15 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Medlock Bridge Clubhouse",
+						"endFraction": 0.024357569114602358
+					},
+					{ "name": "Medlock Bridge Pool", "endFraction": 0.04262574595055413 },
+					{
+						"name": "Medlock Bridge Courts",
+						"endFraction": 0.0608939227865059
+					},
+					{
+						"name": "Medlock Bridge Courts",
+						"endFraction": 0.09743027645840943
+					},
+					{
+						"name": "Medlock Bridge Playground",
+						"endFraction": 0.11569845329436121
+					},
+					{ "name": "Medlock Bridge Lake", "endFraction": 0.15223480696626474 },
+					{
+						"name": "Medlock Bridge Neighborhood",
+						"endFraction": 0.19486055291681886
+					},
+					{
+						"name": "Autrey Mill Nature Preserve & Heritage Center",
+						"endFraction": 0.2745341614906832
+					},
+					{
+						"name": "Medlock Bridge Chattahoochee River National Recreation Area",
+						"endFraction": 0.35978565339179147
+					},
+					{ "name": "Sugo", "endFraction": 0.4206795761782974 },
+					{ "name": "Jones Bridge Park", "endFraction": 0.5003531847521617 },
+					{ "name": "Webb Bridge Park", "endFraction": 0.580026793326026 },
+					{ "name": "Cauley Creek Park", "endFraction": 0.6657897941785409 },
+					{
+						"name": "The Forum Peachtree Corners",
+						"endFraction": 0.7454634027524053
+					},
+					{
+						"name": "Publix Super Market at Medlock Corners",
+						"endFraction": 0.7698209718670076
+					},
+					{
+						"name": "Autrey Mill Middle School",
+						"endFraction": 0.7880891487029594
+					},
+					{
+						"name": "Johns Creek High School",
+						"endFraction": 0.8611618560467665
+					},
+					{ "name": "H Mart Johns Creek", "endFraction": 0.8794300328827183 },
+					{ "name": "The Breakfast Bar", "endFraction": 0.9037876019973207 },
+					{ "name": "Whole Foods Market", "endFraction": 0.928145171111923 },
+					{ "name": "Regal Medlock Crossing", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 43,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1988, "mid": 1993, "hi": 1999 },
+					"sqft": { "lo": 2709, "mid": 3908, "hi": 5281 },
+					"lotAcres": { "lo": 0.19, "mid": 0.32, "hi": 0.55 },
+					"duesMonthly": 124,
+					"amenities": [
+						"pool",
+						"clubhouse",
+						"tennis",
+						"playground",
+						"pickleball"
+					]
+				}
+			},
+			{
+				"id": "f69b585b-5558-4a1d-bbdd-0bb07ba0e24e",
+				"slug": "cardinal-lake",
+				"name": "Cardinal Lake Estates",
+				"city": "Duluth",
+				"state": "GA",
+				"county": "Gwinnett",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f69b585b-5558-4a1d-bbdd-0bb07ba0e24e/dc69c2fa-e3dd-404e-858e-f136d9f2066e.jpg",
+				"videoUrl": "https://videodelivery.net/487f91155ccdbe1941c5140cf9e720bf/manifest/video.m3u8",
+				"geoUnitId": "city:duluth-ga",
+				"lat": 33.979912,
+				"lng": -84.128943,
+				"dims": ["outdoors", "family", "trails"],
+				"signals": [{ "label": "Dog friendly", "icon": "dog" }],
+				"glance": {
+					"place": { "lead": "Duluth, GA", "rest": "Gwinnett County" },
+					"cells": [
+						{
+							"value": "$480K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "B", "label": "school grade", "topic": "schools" },
+						{ "value": "8 min", "label": "to I-85", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Cardinal Lake Estates Pool",
+						"endFraction": 0.0508612505086125
+					},
+					{
+						"name": "Cardinal Lake Estates Lake",
+						"endFraction": 0.22111080971110808
+					},
+					{ "name": "Duluth Town Green", "endFraction": 0.2811609928116099 },
+					{ "name": "Las Costas Nayaritas", "endFraction": 0.3150684931506849 },
+					{ "name": "H Mart Duluth", "endFraction": 0.34897599348975994 },
+					{ "name": "9292 Korean BBQ", "endFraction": 0.3828834938288349 },
+					{ "name": "Duluth High School", "endFraction": 0.5015597450155975 },
+					{ "name": "Shorty Howell Park", "endFraction": 0.6117591211175912 },
+					{ "name": "McDaniel Farm Park", "endFraction": 0.6626203716262038 },
+					{
+						"name": "McDaniel Farm Park, Historic Entrance",
+						"endFraction": 0.7643428726434287
+					},
+					{
+						"name": "Southeastern Railway Museum",
+						"endFraction": 0.8152041231520413
+					},
+					{
+						"name": "Publix Super Market at Duluth Station",
+						"endFraction": 0.8491116234911162
+					},
+					{ "name": "Jeju Sauna", "endFraction": 0.8999728739997288 },
+					{ "name": "Good Word Brewing & Public House", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 18,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1965, "mid": 1973, "hi": 1987 },
+					"sqft": { "lo": 1469, "mid": 2050, "hi": 3355 },
+					"lotAcres": { "lo": 0.41, "mid": 0.52, "hi": 0.6 },
+					"duesMonthly": 46,
+					"amenities": ["pool", "lake"]
+				}
+			},
+			{
+				"id": "f6c17032-74c6-4535-8d08-6eb6ba352b3e",
+				"slug": "vickery",
+				"name": "Vickery",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f6c17032-74c6-4535-8d08-6eb6ba352b3e/1be8a0c0-0372-4b74-9e25-adae85363708.jpg",
+				"videoUrl": "https://videodelivery.net/bdc9d333e07aff458d6575d7236f05b3/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.185628,
+				"lng": -84.22264,
+				"dims": ["family", "hip", "walkable"],
+				"signals": [
+					{ "label": "Caf\u00e9s nearby", "icon": "cup" },
+					{ "label": "Highly walkable", "icon": "walk" }
+				],
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$1.2M",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A", "label": "school grade", "topic": "schools" },
+						{ "value": "11 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Vickery Entrance", "endFraction": 0.04431277220702927 },
+					{ "name": "Vickery Pool", "endFraction": 0.08862554441405854 },
+					{ "name": "Vickery Pool", "endFraction": 0.12660792059151219 },
+					{ "name": "Vickery Courts", "endFraction": 0.15192950470981462 },
+					{ "name": "Vickery Courts", "endFraction": 0.17092069279854147 },
+					{ "name": "Vickery Playground", "endFraction": 0.20890306897599512 },
+					{ "name": "Vickery Lake", "endFraction": 0.25321584118302437 },
+					{ "name": "Vickery Green Space", "endFraction": 0.291198217360478 },
+					{
+						"name": "The Manor Golf & Country Club",
+						"endFraction": 0.33604274283399166
+					},
+					{
+						"name": "Forsyth County Public Library - Denmark Library",
+						"endFraction": 0.412007495188899
+					},
+					{ "name": "Fowler Park", "endFraction": 0.49430264357338194 },
+					{ "name": "Midway Park", "endFraction": 0.5639369998987136 },
+					{
+						"name": "Vickery Creek Middle School",
+						"endFraction": 0.5829281879874404
+					},
+					{
+						"name": "West Forsyth High School",
+						"endFraction": 0.6778841284310746
+					},
+					{ "name": "Vickery Village", "endFraction": 0.7538488807859819 },
+					{
+						"name": "Publix Super Market at Castleberry - Southard Crossing",
+						"endFraction": 0.7728400688747087
+					},
+					{
+						"name": "Forsyth County Family YMCA",
+						"endFraction": 0.8044920490225868
+					},
+					{
+						"name": "International Gourmet Foods",
+						"endFraction": 0.8234832371113137
+					},
+					{
+						"name": "Publix Super Market at Midway Shopping Center",
+						"endFraction": 0.8424744252000405
+					},
+					{
+						"name": "Forsyth County Public Library - Post Road Library",
+						"endFraction": 0.880456801377494
+					},
+					{
+						"name": "Cinco Mexican Cantina",
+						"endFraction": 0.9247695735845234
+					},
+					{ "name": "Polo Golf & Country Club", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 89,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2005, "mid": 2009, "hi": 2018 },
+					"sqft": { "lo": 2446, "mid": 3609, "hi": 5940 },
+					"lotAcres": { "lo": 0.04, "mid": 0.18, "hi": 0.44 },
+					"duesMonthly": 125,
+					"amenities": ["pool", "tennis", "playground", "pickleball"]
+				}
+			},
+			{
+				"id": "f87d6e05-3b0b-436e-8952-c0b183a1f9f4",
+				"slug": "james-creek-2",
+				"name": "James Creek",
+				"city": "Cumming",
+				"state": "GA",
+				"county": "Forsyth",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f87d6e05-3b0b-436e-8952-c0b183a1f9f4/1a119bdf-70c3-41d3-8198-51cf0515e2cf.jpg",
+				"videoUrl": "https://videodelivery.net/540e0ace6bdf1461595727f1c5bde1a1/manifest/video.m3u8",
+				"geoUnitId": "city:cumming-ga",
+				"lat": 34.12739,
+				"lng": -84.135516,
+				"dims": ["family", "outdoors", "quiet"],
+				"signals": [
+					{ "label": "4 parks nearby", "icon": "yard" },
+					{ "label": "Convenient", "icon": "check" }
+				],
+				"glance": {
+					"place": { "lead": "Cumming, GA", "rest": "Forsyth County" },
+					"cells": [
+						{
+							"value": "$555K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "9 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "James Creek Pool", "endFraction": 0.07640586797066014 },
+					{ "name": "James Creek Pool", "endFraction": 0.11113580795732383 },
+					{ "name": "James Creek Courts", "endFraction": 0.2292176039119804 },
+					{
+						"name": "James Creek Amenities",
+						"endFraction": 0.27089353189597687
+					},
+					{ "name": "Joint Venture Park", "endFraction": 0.3681373638586352 },
+					{
+						"name": "Windermere Golf Club",
+						"endFraction": 0.41734274283174033
+					},
+					{ "name": "Patel Brothers", "endFraction": 0.4451266948210713 },
+					{ "name": "Settles Bridge Park", "endFraction": 0.5423705267837297 },
+					{ "name": "Windermere Park", "endFraction": 0.611830406757057 },
+					{
+						"name": "The Collection at Forsyth",
+						"endFraction": 0.6812902867303845
+					},
+					{
+						"name": "Publix Super Market at The Village Shoppes at Windermere",
+						"endFraction": 0.7090742387197154
+					},
+					{
+						"name": "Onelife Fitness - Windermere Gym",
+						"endFraction": 0.7438041787063792
+					},
+					{
+						"name": "Forsyth County Public Library - Sharon Forks Library",
+						"endFraction": 0.7715881306957101
+					},
+					{
+						"name": "South Forsyth Middle School",
+						"endFraction": 0.8132640586797065
+					},
+					{
+						"name": "South Forsyth High School",
+						"endFraction": 0.8479939986663703
+					},
+					{
+						"name": "Alessio's Restaurant & Pizzeria",
+						"endFraction": 0.8896699266503667
+					},
+					{ "name": "The Home Depot", "endFraction": 0.9174538786396976 },
+					{ "name": "Mary Alice Park Beach", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 29,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 2006, "mid": 2008, "hi": 2013 },
+					"sqft": { "lo": 2081, "mid": 3203, "hi": 4970 },
+					"lotAcres": { "lo": 0.03, "mid": 0.15, "hi": 0.27 },
+					"duesMonthly": 124,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			},
+			{
+				"id": "f9749e55-147f-448f-933a-a104eb09b58a",
+				"slug": "westside-commons",
+				"name": "Westside Commons",
+				"city": "Alpharetta",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f9749e55-147f-448f-933a-a104eb09b58a/74a127fe-58f2-4269-b8e5-fbe74fbd5ba5.jpg",
+				"videoUrl": "https://videodelivery.net/3b05e9908e44221d2c12bc0b38ce782c/manifest/video.m3u8",
+				"geoUnitId": "city:alpharetta-ga",
+				"lat": 34.054234,
+				"lng": -84.30245,
+				"dims": ["family", "hip", "walkable"],
+				"signals": [
+					{ "label": "3 shops nearby", "icon": "shop" },
+					{ "label": "1 pet place nearby" },
+					{ "label": "Convenient", "icon": "check" }
+				],
+				"glance": {
+					"place": { "lead": "Alpharetta, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$300K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "4 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "Westside Commons Clubhouse",
+						"endFraction": 0.0370458182680339
+					},
+					{
+						"name": "Westside Commons Pool",
+						"endFraction": 0.08150080018967458
+					},
+					{
+						"name": "Westside Commons Playground",
+						"endFraction": 0.11854661845770847
+					},
+					{
+						"name": "Westside Commons Amenities",
+						"endFraction": 0.20004741864738307
+					},
+					{
+						"name": "Westside Commons Neighborhood",
+						"endFraction": 0.24450240056902373
+					},
+					{ "name": "Big Creek Greenway", "endFraction": 0.3340347341592081 },
+					{ "name": "Big Creek Park", "endFraction": 0.43097623140299923 },
+					{ "name": "Avalon", "endFraction": 0.5272953588998873 },
+					{
+						"name": "Ameris Bank Amphitheatre",
+						"endFraction": 0.5791595044751349
+					},
+					{ "name": "Regal Avalon", "endFraction": 0.6310236500503823 },
+					{
+						"name": "Hembree Springs Elementary School",
+						"endFraction": 0.6680694683184162
+					},
+					{
+						"name": "Northwestern Middle School",
+						"endFraction": 0.7125244502400568
+					},
+					{ "name": "Milton High School", "endFraction": 0.7866160867761246 },
+					{
+						"name": "Rumi's Kitchen Avalon",
+						"endFraction": 0.8310710686977654
+					},
+					{
+						"name": "Downtown Alpharetta GA",
+						"endFraction": 0.875526050619406
+					},
+					{ "name": "Life Time", "endFraction": 0.9199810325410467 },
+					{ "name": "Main Event Alpharetta", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 14,
+					"since": "2024-12",
+					"kinds": ["condo"],
+					"built": { "lo": 2005, "mid": 2005, "hi": 2006 },
+					"sqft": { "lo": 1052, "mid": 1209, "hi": 1508 },
+					"lotAcres": { "lo": 0.02, "mid": 0.03, "hi": 0.03 },
+					"duesMonthly": 379,
+					"amenities": ["pool"]
+				}
+			},
+			{
+				"id": "fa79f3f1-71fb-4767-8dba-af0ec775892f",
+				"slug": "the-view-at-shiloh-ridge",
+				"name": "The View at Shiloh Ridge",
+				"city": "Kennesaw",
+				"state": "GA",
+				"county": "Cobb",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/fa79f3f1-71fb-4767-8dba-af0ec775892f/7ffc4c49-8adf-4934-8dc8-14d5f6051f9e.jpg",
+				"videoUrl": "https://videodelivery.net/8452a60c974398e4b66388bdad8a85af/manifest/video.m3u8",
+				"geoUnitId": "city:kennesaw-ga",
+				"lat": 34.001854,
+				"lng": -84.567677,
+				"glance": {
+					"place": { "lead": "Kennesaw, GA", "rest": "Cobb County" },
+					"cells": [
+						{
+							"value": "$403K",
+							"label": "Kennesaw homes",
+							"topic": "potential"
+						},
+						{ "value": "B+", "label": "school grade", "topic": "schools" },
+						{ "value": "5 min", "label": "to I-75", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{
+						"name": "The View at Shiloh Ridge Entrance",
+						"endFraction": 0.1183448613576544
+					},
+					{
+						"name": "The View at Shiloh Ridge Amenities",
+						"endFraction": 0.24281079757605434
+					},
+					{
+						"name": "The View at Shiloh Ridge Neighborhood",
+						"endFraction": 0.27341617187978207
+					},
+					{
+						"name": "Near The View at Shiloh Ridge",
+						"endFraction": 0.4064516129032258
+					},
+					{ "name": "Marietta Square", "endFraction": 0.4931750015302687 },
+					{ "name": "Daniell PTSA", "endFraction": 0.5115382261125054 },
+					{
+						"name": "Kennesaw Mountain National Battlefield Park",
+						"endFraction": 0.5911121993021975
+					},
+					{ "name": "Aviation Park", "endFraction": 0.664565097631144 },
+					{
+						"name": "Southern Museum of Civil War and Locomotive History",
+						"endFraction": 0.6951704719348718
+					},
+					{
+						"name": "Lazy Labrador Coffee House",
+						"endFraction": 0.731896921099345
+					},
+					{
+						"name": "Marietta Square Market",
+						"endFraction": 0.7686233702638182
+					},
+					{
+						"name": "Kennesaw State University",
+						"endFraction": 0.799228744567546
+					},
+					{ "name": "The Home Depot", "endFraction": 0.8237130440105281 },
+					{
+						"name": "Crunch Fitness - Kennesaw",
+						"endFraction": 0.8481973434535104
+					},
+					{ "name": "Whole Foods Market", "endFraction": 0.8726816428964925 },
+					{ "name": "Costco Wholesale", "endFraction": 0.8971659423394748 },
+					{ "name": "Chick-fil-A", "endFraction": 0.9216502417824569 },
+					{
+						"name": "Golden Corral Buffet & Grill",
+						"endFraction": 0.9461345412254392
+					},
+					{ "name": "Patel Brothers", "endFraction": 1 }
+				]
+			},
+			{
+				"id": "ff0c3ce8-9319-473b-8712-89ee9218bcb0",
+				"slug": "avensong",
+				"name": "Avensong",
+				"city": "Milton",
+				"state": "GA",
+				"county": "Fulton",
+				"heroUrl": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ff0c3ce8-9319-473b-8712-89ee9218bcb0/4f988383-06ac-4272-ac97-96a65e1bbc06.jpg",
+				"videoUrl": "https://videodelivery.net/1a8be36b407498020cf157f3985da6bb/manifest/video.m3u8",
+				"geoUnitId": "city:milton-ga",
+				"lat": 34.106899,
+				"lng": -84.262789,
+				"glance": {
+					"place": { "lead": "Milton, GA", "rest": "Fulton County" },
+					"cells": [
+						{
+							"value": "$442K",
+							"label": "median asking price",
+							"topic": "potential"
+						},
+						{ "value": "A+", "label": "school grade", "topic": "schools" },
+						{ "value": "7 min", "label": "to GA-400", "topic": "convenience" }
+					]
+				},
+				"tourSegments": [
+					{ "name": "Avensong Entrance", "endFraction": 0.06963141769566428 },
+					{ "name": "Avensong Pool", "endFraction": 0.13926283539132855 },
+					{
+						"name": "Avensong Green Space",
+						"endFraction": 0.20889425308699283
+					},
+					{ "name": "Avensong Amenities", "endFraction": 0.3249466159131 },
+					{
+						"name": "Cambridge High School",
+						"endFraction": 0.44099897873920707
+					},
+					{
+						"name": "Cogburn Woods Elementary School",
+						"endFraction": 0.49902516015226067
+					},
+					{ "name": "Freedom Park", "endFraction": 0.6392628353913286 },
+					{ "name": "North Park", "endFraction": 0.7911057469130072 },
+					{ "name": "Target", "endFraction": 0.8491319283260608 },
+					{ "name": "Windward Park & Ride", "endFraction": 0.8955528734565036 },
+					{
+						"name": "Brooklyn Joe's Milton",
+						"endFraction": 0.9535790548695572
+					},
+					{ "name": "Planet Fitness", "endFraction": 1 }
+				],
+				"homeFacts": {
+					"sales": 38,
+					"since": "2024-12",
+					"kinds": ["house"],
+					"built": { "lo": 1995, "mid": 1997, "hi": 1998 },
+					"sqft": { "lo": 1115, "mid": 1429, "hi": 2058 },
+					"lotAcres": { "lo": 0.03, "mid": 0.15, "hi": 0.25 },
+					"duesMonthly": 74,
+					"amenities": ["pool", "clubhouse", "tennis", "playground"]
+				}
+			}
+		]
+	}
+}

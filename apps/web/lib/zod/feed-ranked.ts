@@ -10,6 +10,7 @@
  * `stage` keeps its fail-closed fallback (§0.2): garbage reads as 0, the most
  * restrictive stage, and the pool endpoint this ranks applies the gate.
  */
+import { HOME_AMENITIES, HOME_KINDS } from '@percho/shared/community-profile';
 import { z } from 'zod';
 
 const id = z.string().trim().min(1).max(80);
@@ -18,12 +19,19 @@ const tally = z.object({ right: z.number().min(0).max(1e4), left: z.number().min
 
 const placeMatch = z.discriminatedUnion('field', [
   z.object({ field: z.literal('priceNear'), value: z.number().positive().max(1e9).optional() }),
+  z.object({ field: z.literal('corridor'), value: z.string().trim().min(1).max(20).optional() }),
   z.object({
-    field: z.enum(['minutes', 'cityDrive']),
+    field: z.enum(['minutes', 'cityDrive', 'built', 'dues']),
     op: z.enum(['lte', 'gte']),
-    value: z.number().min(0).max(600),
+    value: z.number().min(0).max(3000),
   }),
   z.object({ field: z.enum(['tag', 'notTag']), tag: z.string().trim().min(1).max(40) }),
+  z.object({
+    field: z.literal('homeKind'),
+    kind: z.enum(HOME_KINDS),
+    only: z.literal(true).optional(),
+  }),
+  z.object({ field: z.literal('amenity'), amenity: z.enum(HOME_AMENITIES) }),
 ]);
 
 const homeMatch = z.union([

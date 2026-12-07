@@ -82,6 +82,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StateBadge } from "../../components/agent/StateBadge";
 import { CardCorner } from "../../components/cards/CardCorner";
+import { AnswerSheet } from "../../components/you/AnswerSheet";
 import { LikedPlacesSheet } from "../../components/you/LikedPlacesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { SPOTLIGHT } from "../../lib/agent/words";
@@ -90,7 +91,7 @@ import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
-import { answeredLabels } from "../../lib/you/answered";
+import { answeredRows } from "../../lib/you/answered";
 import { accountInitial, nameInitials } from "../../lib/you/initial";
 import {
 	type LikedPlace,
@@ -290,11 +291,14 @@ export default function YouTab() {
 	 */
 	const [likedList, setLikedList] = useState<LikedPlace[] | null>(null);
 
-	/** The place questions answered, as the doors chosen read (phase427). */
-	const said = useMemo(
-		() => answeredLabels(signals.answers),
-		[signals.answers],
-	);
+	/**
+	 * The place questions answered, as the doors chosen read (phase427) — each
+	 * a row that opens to be turned or taken back (phase741).
+	 */
+	const said = useMemo(() => answeredRows(signals.answers), [signals.answers]);
+	const [editing, setEditing] = useState<string | null>(null);
+	const removeAnswer = useFeedSession((s) => s.removeAnswer);
+	const flipAnswer = useFeedSession((s) => s.flipAnswer);
 
 	const confirmReset = () => {
 		// §5.3: no bare reset without a recap of what it erases.
@@ -548,12 +552,25 @@ export default function YouTab() {
 					</>
 				)}
 				{said.length > 0 && (
-					<View style={styles.factRow}>
-						<Text style={styles.factLabel}>You said</Text>
-						<Text style={styles.factValue} numberOfLines={2}>
-							{said.join(" · ")}
+					<>
+						<Text style={[styles.groupHead, styles.groupHeadSplit]}>
+							You said
 						</Text>
-					</View>
+						{said.map((row) => (
+							<Pressable
+								key={row.cardId}
+								style={styles.factRow}
+								onPress={() => setEditing(row.cardId)}
+								accessibilityRole="button"
+								accessibilityLabel={`${row.prompt} ${row.label}. Change`}
+							>
+								<Text style={styles.factLabel} numberOfLines={1}>
+									{row.label}
+								</Text>
+								<Text style={styles.chevron}>›</Text>
+							</Pressable>
+						))}
+					</>
 				)}
 				{/* The reset lives with what it resets. The confirm carries the
 				    scope (§5.3: no bare reset without a recap). */}
@@ -617,6 +634,18 @@ export default function YouTab() {
 			</View>
 
 			<LikedPlacesSheet places={likedList} onClose={() => setLikedList(null)} />
+			<AnswerSheet
+				answer={said.find((row) => row.cardId === editing) ?? null}
+				onTurn={(cardId) => {
+					flipAnswer(cardId, Date.now());
+					setEditing(null);
+				}}
+				onRemove={(cardId) => {
+					removeAnswer(cardId);
+					setEditing(null);
+				}}
+				onClose={() => setEditing(null)}
+			/>
 		</ScrollView>
 	);
 }

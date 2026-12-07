@@ -43,6 +43,8 @@ import {
 	applySkip,
 	applySkipLayer,
 	applySwipe,
+	flipAnswer,
+	removeAnswer,
 	revertSwipe,
 	swipeWeight,
 } from "../lib/feed/signals";
@@ -109,6 +111,9 @@ interface FeedSessionState {
 	recordSkip: (card: FeedCardV3) => void;
 	/** A question swiped past unanswered — see `applyQuestionSkip`. */
 	recordQuestionSkip: (questionId: string) => void;
+	/** An answer taken back, or turned to its other door, on the You tab. */
+	removeAnswer: (questionId: string) => void;
+	flipAnswer: (questionId: string, at: number) => void;
 	/**
 	 * A verdict given away from the deck (phase416) — an Explore page's
 	 * thumbs-down, a heart in the You tab — on a place known by its snapshot.
@@ -240,6 +245,12 @@ export const useFeedSession = create<FeedSessionState>()(
 
 			recordQuestionSkip: (questionId) =>
 				set((s) => ({ signals: applyQuestionSkip(s.signals, questionId) })),
+
+			removeAnswer: (questionId) =>
+				set((s) => ({ signals: removeAnswer(s.signals, questionId) })),
+
+			flipAnswer: (questionId, at) =>
+				set((s) => ({ signals: flipAnswer(s.signals, questionId, at) })),
 
 			setVerdict: (place, verdict, at) =>
 				set((s) => {

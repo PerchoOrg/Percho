@@ -30,6 +30,7 @@ import {
 	areaFeatures,
 	communityFeatures,
 	hasStatedForFeed,
+	profileOf,
 	scoreContext,
 	scorePlace,
 	tasteOf,
@@ -481,11 +482,14 @@ describe("the deck follows a like (generateFeed, recomposeTail)", () => {
 		expect(next.length).toBe(deck.length);
 		expect(next.map((c) => c.kind)).toEqual(deck.map((c) => c.kind));
 		expect(new Set(next.map((c) => c.id)).size).toBe(next.length);
-		// Buford's film and its other neighbourhood come to the front of the tail.
+		// Buford's film comes to the front of the tail. (Its other neighbourhood
+		// was named here too until phase741, when the deck's second card became
+		// a question and the head stopped holding it: at $525K against a like at
+		// $800K it is not among the tail's two places, and never was.)
 		const tail = next.slice(4).map((c) => c.id);
 		const head = deck.slice(0, 4).map((c) => c.id);
-		for (const id of ["area-city:buford", "arbors"]) {
-			if (!head.includes(id)) expect(tail.slice(0, 3)).toContain(id);
+		if (!head.includes("area-city:buford")) {
+			expect(tail.slice(0, 3)).toContain("area-city:buford");
 		}
 	});
 
@@ -582,7 +586,7 @@ describe("place questions (phase427)", () => {
 		expect(order.indexOf("trees")).toBeLessThan(12);
 	});
 
-	it("are the seven the owner was shown", () => {
+	it("are the seven the owner was shown, and the three of phase741", () => {
 		expect(
 			TRADEOFFS.filter((t) => t.places)
 				.map((t) => t.id)
@@ -591,9 +595,12 @@ describe("place questions (phase427)", () => {
 			"to-budget",
 			"to-closer-vs-more",
 			"to-club",
+			"to-gate",
 			"to-highway",
+			"to-home-kind",
 			"to-outside-the-gate",
 			"to-quiet-vs-walkable",
+			"to-side",
 			"to-trees-vs-new-streets",
 		]);
 	});
@@ -669,6 +676,84 @@ describe("place questions (phase427)", () => {
 		).toBe(false);
 	});
 
+	it("reads a place by its highway and by the homes sold there", () => {
+		const c = ctx(EMPTY_SIGNALS);
+		const gated = communityFeatures({
+			...windward,
+			homeFacts: {
+				sales: 40,
+				since: "2024-12",
+				kinds: ["house"],
+				built: { lo: 2019, mid: 2021, hi: 2024 },
+				sqft: { lo: 2100, mid: 2600, hi: 3300 },
+				lotAcres: { lo: 0.08, mid: 0.12, hi: 0.2 },
+				duesMonthly: 240,
+				amenities: ["pool", "gated"],
+			},
+		});
+		// The spur's road is its trunk's side of town.
+		const buford = communityFeatures({
+			...hedgerows,
+			glance: {
+				place: { lead: "Buford" },
+				cells: [{ value: "6 min", label: "to I-985", topic: "convenience" }],
+			},
+		});
+		expect(gated.corridor).toBe("GA-400");
+		expect(buford.corridor).toBe("I-85");
+		// A city's "to downtown" is not a highway.
+		expect(areaFeatures(CUMMING).corridor).toBeUndefined();
+		const is = (f: typeof gated, m: Parameters<typeof placeMatches>[1]) =>
+			placeMatches(f, m, c);
+		expect(is(gated, { field: "corridor", value: "GA-400" })).toBe(true);
+		expect(is(gated, { field: "corridor" })).toBe(false);
+		expect(is(gated, { field: "built", op: "gte", value: 2018 })).toBe(true);
+		expect(is(gated, { field: "dues", op: "lte", value: 100 })).toBe(false);
+		expect(is(gated, { field: "amenity", amenity: "gated" })).toBe(true);
+		expect(is(gated, { field: "amenity", amenity: "golf" })).toBe(false);
+		expect(is(gated, { field: "homeKind", kind: "house", only: true })).toBe(
+			true,
+		);
+		expect(is(gated, { field: "homeKind", kind: "townhome" })).toBe(false);
+		// A place whose sales were not counted is on neither side of them.
+		const bare = communityFeatures(windward);
+		expect(is(bare, { field: "built", op: "lte", value: 2007 })).toBe(false);
+		expect(is(bare, { field: "homeKind", kind: "house" })).toBe(false);
+	});
+
+	it("counts the side of town in the place part, not among the answers", () => {
+		const said: SignalState = {
+			...EMPTY_SIGNALS,
+			answers: [
+				{
+					axis: "side-of-town",
+					cardId: "to-side",
+					chose: "left",
+					pick: "GA-400",
+					pass: "I-85",
+				},
+			],
+		};
+		const onI85 = {
+			...hedgerows,
+			glance: {
+				place: { lead: "Buford" },
+				cells: [{ value: "6 min", label: "to I-85", topic: "convenience" }],
+			},
+		} as CommunityCardV3;
+		// Half the place part for the side chosen, a quarter against the other.
+		expect(total(windward, said).parts.place).toBeCloseTo(13);
+		expect(total(onI85, said).parts.place).toBeCloseTo(-6.5);
+		expect(total(windward, said).parts.answers).toBe(0);
+		// And it is said to the server as its two highways.
+		expect(profileOf(said).answers).toEqual([
+			{
+				chosen: { place: { field: "corridor", value: "GA-400" } },
+				other: { place: { field: "corridor", value: "I-85" } },
+			},
+		]);
+	});
+
 	it("lifts the side chosen and lowers the other by half", () => {
 		const s = answer(EMPTY_SIGNALS, "to-highway", "right");
 		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(
@@ -711,10 +796,10 @@ describe("asking a place question (generateFeed)", () => {
 			listings: false,
 		}).cards;
 
-	it("may ask at the 4th card and every 4th after, never before", () => {
+	it("may ask at the 2nd card, the 4th and every 4th after", () => {
 		expect([0, 1, 2, 3, 4, 6, 7, 11, 12].map(isQuestionPosition)).toEqual([
 			false,
-			false,
+			true,
 			false,
 			true,
 			false,
@@ -724,6 +809,9 @@ describe("asking a place question (generateFeed)", () => {
 			false,
 		]);
 		const cards = deal(EMPTY_SIGNALS, 13);
+		// The second card is the budget: of the questions that may open a deck,
+		// the first in turn.
+		expect(cards[1]?.id).toBe("to-budget");
 		expect(cards[3]?.kind).toBe("tradeoff");
 		cards.forEach((c, i) => {
 			if (c.kind === "tradeoff") expect(isQuestionPosition(i)).toBe(true);
@@ -778,13 +866,20 @@ describe("asking a place question (generateFeed)", () => {
 	it("asks again straight after an answer while a question is open — no clock", () => {
 		let s = EMPTY_SIGNALS;
 		const asked = new Set<string>();
-		for (let i = 0; i < 3; i++) {
-			const q = deal(s)[3];
-			if (q?.kind !== "tradeoff") throw new Error("no question");
+		// The deck's first question: its second card while one of the opening
+		// three is open, its fourth after.
+		const next = (signals: SignalState) =>
+			deal(signals).find((c) => c.kind === "tradeoff");
+		// This pool of nine has two questions with two places on each side
+		// (phase741 asks for that; it could be asked four before): the second
+		// comes the moment the first is answered, and neither twice.
+		for (let i = 0; i < 2; i++) {
+			const q = next(s);
+			if (q?.kind !== "tradeoff")
+				throw new Error(`no question (${[...asked]})`);
 			expect(asked.has(q.id)).toBe(false);
 			asked.add(q.id);
 			s = applySwipe(s, q, "left", undefined, i * 60_000);
 		}
-		expect(deal(s)[3]?.kind).toBe("tradeoff");
 	});
 });
