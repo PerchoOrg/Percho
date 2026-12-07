@@ -18,6 +18,7 @@ on its own, with a button to see more in the app.
 
 
 ### 2026-12-07
+- Every city's video now ends on a page of places in that city — Buford, Duluth, Peachtree Corners and Sugar Hill join Suwanee, Alpharetta, Johns Creek and Cumming
 - Cumming's city video now ends on a page of places in Cumming, with the same map and tools as the other cities'
 - A city's page of places now includes its best-known gyms, restaurants and family places even when the only photos of them are taken inside — Johns Creek's now lists Crunch Fitness, Catch Air and Life Time
 
