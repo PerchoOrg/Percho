@@ -111,6 +111,12 @@ export const communityProfileSchema = z.object({
       basis: z.string().min(1).max(80),
     })
     .optional(),
+  priceRange: homeSpan
+    .extend({
+      basis: z.enum(['sold', 'asking']),
+      count: z.number().int().min(1),
+    })
+    .optional(),
   homeFacts: z
     .object({
       sales: z.number().int().min(1),

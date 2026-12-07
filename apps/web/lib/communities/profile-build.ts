@@ -39,6 +39,7 @@
  *   list of what may be charted; everything else is left out.
  */
 
+import { MIN_SALES } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
 import { CITY_DISTRICTS, CITY_SITES, COUNTY_LINKS, REDFIN_CITIES } from './local-links';
 
@@ -154,6 +155,8 @@ export interface SoldFacts {
   lotAcres: HomeSpan | null;
   duesMonthly: HomeSpan | null;
   amenityShare: Partial<Record<HomeAmenity, number>>;
+  /** Sold, or asking where too few sold (phase776); null before that build. */
+  price: NonNullable<Profile['priceRange']> | null;
 }
 
 export interface BuildInputs {
@@ -966,7 +969,8 @@ const HOME_AMENITIES: readonly HomeAmenity[] = [
  */
 function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] | undefined {
   const facts = ctx.inputs.sold?.get(c.slug);
-  if (!facts || !(facts.sales > 0)) return undefined;
+  // Under five sales a row carries only the price range (phase776).
+  if (!facts || facts.sales < MIN_SALES) return undefined;
   const kinds = (['house', 'townhome', 'condo'] as const)
     .filter((k) => facts.kindShare[k] >= KIND_SHARE)
     .sort((a, b) => facts.kindShare[b] - facts.kindShare[a]);
@@ -980,6 +984,14 @@ function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] |
     ...(facts.duesMonthly ? { duesMonthly: facts.duesMonthly.mid } : {}),
     amenities: HOME_AMENITIES.filter((a) => (facts.amenityShare[a] ?? 0) >= AMENITY_SHARE),
   };
+}
+
+/**
+ * What homes here cost, as a range (phase776) — the 10th to the 90th closed
+ * sale, or of today's list prices where too few sold.
+ */
+function priceRange(c: BuildCommunity, ctx: BuildContext): Profile['priceRange'] | undefined {
+  return ctx.inputs.sold?.get(c.slug)?.price ?? undefined;
 }
 
 export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | null {
@@ -996,6 +1008,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const worth = estimate(c, ctx);
   const ramp = highway(c, ctx);
   const sold = homeFacts(c, ctx);
+  const prices = priceRange(c, ctx);
 
   const sources: Profile['sources'] = [];
   if (schools.length > 0) sources.push({ name: 'Georgia Milestones' });
@@ -1008,7 +1021,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (safe || ramp) sources.push({ name: 'OpenStreetMap' });
   if (worth)
     sources.push({ name: `${ctx.inputs.values?.get(c.slug)?.county} County tax assessor` });
-  if (sold) sources.push({ name: 'First Multiple Listing Service (FMLS)' });
+  if (sold || prices) sources.push({ name: 'First Multiple Listing Service (FMLS)' });
 
   return {
     asOf: ctx.inputs.asOf,
@@ -1027,6 +1040,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(worth ? { estimate: worth } : {}),
     ...(ramp ? { highway: ramp } : {}),
     ...(sold ? { homeFacts: sold } : {}),
+    ...(prices ? { priceRange: prices } : {}),
     ...(said ? { words: said } : {}),
     ...(cityEvents ? { events: cityEvents.events } : {}),
     ...(safe ? { safety: safe } : {}),

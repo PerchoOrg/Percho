@@ -1227,6 +1227,7 @@ export type Database = {
           fmls_names: string[]
           kind_share: Json
           lot_acres: Json | null
+          price: Json | null
           sales: number
           sqft: Json | null
           window_from: string
@@ -1242,6 +1243,7 @@ export type Database = {
           fmls_names: string[]
           kind_share: Json
           lot_acres?: Json | null
+          price?: Json | null
           sales: number
           sqft?: Json | null
           window_from: string
@@ -1257,6 +1259,7 @@ export type Database = {
           fmls_names?: string[]
           kind_share?: Json
           lot_acres?: Json | null
+          price?: Json | null
           sales?: number
           sqft?: Json | null
           window_from?: string

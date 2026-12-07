@@ -35,6 +35,7 @@ import {
 	moreCount,
 	nearPlaces,
 	priceWords,
+	rangeWords,
 	whereWords,
 } from "../../lib/search/finder";
 import { useFinderStore } from "../../state/finder";
@@ -257,7 +258,8 @@ function Tile({
 }) {
 	const { card } = entry;
 	const cells = card.glance?.cells ?? [];
-	const price = cells[0]?.value;
+	// The range where FMLS has one (phase776), else the card's own figure.
+	const price = card.priceRange ? rangeWords(card.priceRange) : cells[0]?.value;
 	return (
 		<PlaceTile
 			style={styles.tile}

@@ -63,6 +63,46 @@ describe('buildHomeFacts', () => {
     expect(buildHomeFacts({ closed, active: [], communities: [windward] })).toEqual([]);
   });
 
+  it('ranges the price over the 10th to the 90th sale', () => {
+    const closed = [400, 450, 500, 550, 600, 650, 700, 750, 800, 1200].map((k) =>
+      sale({ ClosePrice: k * 1000 }),
+    );
+    const [facts] = buildHomeFacts({
+      closed,
+      active: [sale({ ListPrice: 2_000_000 })],
+      communities: [windward],
+    });
+    expect(facts?.price).toEqual({
+      lo: 450_000,
+      mid: 625_000,
+      hi: 1_200_000,
+      basis: 'sold',
+      count: 10,
+    });
+  });
+
+  it('ranges by what is for sale when there are too few sales, and keeps only that', () => {
+    const closed = [sale({ ClosePrice: 500_000 })];
+    const active = [600, 650, 700].map((k) => sale({ ListPrice: k * 1000 }));
+    const [facts] = buildHomeFacts({ closed, active, communities: [windward] });
+    expect(facts?.price).toEqual({
+      lo: 600_000,
+      mid: 650_000,
+      hi: 700_000,
+      basis: 'asking',
+      count: 3,
+    });
+    expect(facts?.sales).toBe(1);
+    expect(facts?.built).toBeNull();
+  });
+
+  it('leaves out a price that is a lot or a typo', () => {
+    const closed = [1, 2, 3, 4, 5].map(() => sale({ ClosePrice: 500_000 }));
+    closed.push(sale({ ClosePrice: 5_000 }));
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
+    expect(facts?.price).toMatchObject({ lo: 500_000, hi: 500_000, count: 5 });
+  });
+
   it("counts a community's sections with it", () => {
     const closed = [
       ...Array.from({ length: 3 }, () => sale()),

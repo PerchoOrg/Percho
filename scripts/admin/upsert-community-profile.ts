@@ -278,11 +278,12 @@ async function main() {
     lot_acres: SoldFacts['lotAcres'];
     dues_monthly: SoldFacts['duesMonthly'];
     amenity_share: SoldFacts['amenityShare'];
+    price: SoldFacts['price'];
   }>((from, to) =>
     sb
       .from('community_home_facts')
       .select(
-        'community_id, sales, window_from, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share',
+        'community_id, sales, window_from, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share, price',
       )
       .order('community_id')
       .range(from, to),
@@ -303,6 +304,7 @@ async function main() {
                 lotAcres: r.lot_acres,
                 duesMonthly: r.dues_monthly,
                 amenityShare: r.amenity_share,
+                price: r.price,
               },
             ] as const,
           ]

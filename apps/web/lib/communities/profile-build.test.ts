@@ -351,6 +351,7 @@ describe('buildProfile', () => {
               lotAcres: { lo: 0.21, mid: 0.41, hi: 0.78 },
               duesMonthly: { lo: 60, mid: 81, hi: 110 },
               amenityShare: { pool: 0.9, tennis: 0.5, golf: 0.49, lake: 0.6 },
+              price: { lo: 450_000, mid: 620_000, hi: 900_000, basis: 'sold', count: 130 },
             },
           ],
         ]),
@@ -385,14 +386,52 @@ describe('buildProfile', () => {
               lotAcres: null,
               duesMonthly: null,
               amenityShare: {},
+              price: null,
             },
           ],
         ]),
       }),
     );
     expect(mostly?.homeFacts?.kinds).toEqual(['house']);
+    expect(mostly?.priceRange).toBeUndefined();
+    expect(counted?.priceRange).toEqual({
+      lo: 450_000,
+      mid: 620_000,
+      hi: 900_000,
+      basis: 'sold',
+      count: 130,
+    });
     expect(counted?.sources.some((s) => /FMLS/.test(s.name))).toBe(true);
     expect(communityProfileSchema.safeParse(counted).success).toBe(true);
+  });
+
+  it('carries a price range alone where too few homes sold', () => {
+    const listed = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        sold: new Map([
+          [
+            'windward',
+            {
+              sales: 2,
+              from: '2024-12-01',
+              kindShare: { house: 0, townhome: 0, condo: 0 },
+              built: null,
+              sqft: null,
+              lotAcres: null,
+              duesMonthly: null,
+              amenityShare: {},
+              price: { lo: 600_000, mid: 650_000, hi: 700_000, basis: 'asking', count: 3 },
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(listed?.homeFacts).toBeUndefined();
+    expect(listed?.priceRange?.basis).toBe('asking');
+    expect(listed?.sources.some((s) => /FMLS/.test(s.name))).toBe(true);
+    expect(communityProfileSchema.safeParse(listed).success).toBe(true);
   });
 
   it("links the community's own pages, https only, and carries its city's events", () => {

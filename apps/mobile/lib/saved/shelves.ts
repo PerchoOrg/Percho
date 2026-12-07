@@ -49,6 +49,8 @@ export interface ShelfEntry {
 	areaKey?: string;
 	/** What the place's own page found, in a line — see `communityFact`. */
 	fact?: string;
+	/** A community's "$450K – $900K" (phase776); the grid prints it over `fact`'s price. */
+	priceRange?: string;
 	/** Where it is, for the map view. */
 	center?: { lat: number; lng: number };
 }
@@ -162,7 +164,10 @@ export interface SavedTile {
 	 * community's city, a city's county, a home's rooms.
 	 */
 	where: string;
-	/** What homes there ask — the price in `fact`, for a city or a community. */
+	/**
+	 * What homes there ask: a community's range (phase776), else the price in
+	 * `fact`, for a city or a community.
+	 */
 	price?: string;
 	thumbUrl?: string;
 	href?: string;
@@ -196,7 +201,7 @@ export function buildTiles(entries: readonly ShelfEntry[]): SavedTile[] {
 		const price =
 			e.kind === "listing"
 				? undefined
-				: e.fact?.split(" · ").find((p) => p.startsWith("$"));
+				: (e.priceRange ?? e.fact?.split(" · ").find((p) => p.startsWith("$")));
 		return [
 			{
 				id: e.id,
