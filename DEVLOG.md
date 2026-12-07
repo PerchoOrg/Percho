@@ -22,6 +22,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 05:24 UTC — phase736: demo — the community filter in four versions, on each community's real figures
+
+**Objective**: Owner, on `/demos/community-filter-v1` (phase734): 「想法可以 但是前端和交互不够好 现在我们来仔细讨论设计 给我出几个不同的版本 主feed要简单好用 flitering要真实有依据」. A second design page; the app is untouched.
+**Actions**:
+- `apps/web/public/demos/community-filter-v2/index.html` (Chinese, noindex) — four phones drawn to the feed's own proportions (390 × 844 at 300 wide), each one a working prototype: sideways drags turn the page, sheets slide, every option carries the number of places left with the other choices as they stand.
+  1. A button at the right of the place row; the sheet is four rows (Where, Budget, Home, More), each opening its own page — a histogram of asking prices under a two-handle slider, a dot map of the communities over the city list, home kinds, and the rest.
+  2. No new control: a tap on one of the card's own figures (price, school grade, highway minutes) or its city asks "this or less / around this / or more"; the figure's label turns green and says the condition.
+  3. The deck's first card is the question — three rows and "See all 59 places"; the Feed tab returns to it and carries a dot while something is set.
+  4. The feed untouched; Search becomes a finder — three slots, a row of kinds (New, Swim & tennis, Lake, Golf, Gated, Townhomes, Big lots, Low dues) with counts, a two-column grid, a place's film opening into that result's deck; one card in the feed leads there.
+  In 1, 2 and 4 the second card is the budget question (its two figures are the quartiles of what is left) and its answer is written into the price condition; a trade-off card (gate or lower dues) only reorders.
+- Each community's home facts are now the real ones, from the FMLS sales pulled again with the rows kept in `~/Library/Caches/percho-fmls-attrs/` (141,525 closed since 2024-12, 28,601 active; scratch scripts in /tmp, not committed). 55 of the 59 filmed communities have five or more sales (2,930 between them). Two were matched by hand: Del Webb at Chateau Elan is "Del Webb Chateau Elan" in the feed; Sawnee Village is its sections ("Promenade at…", "Market Square at…"), and Palisades at Sawnee Village is mostly entered as "Palisades". Millwater Crossing at Hamilton Mill has no sales under its own name (its streets are entered as "Hamilton Mill"); Nottingham Gate and The View at Shiloh Ridge have three each; Fripp Island is outside FMLS.
+- The page carries each community's BANDS (home kinds with a fifth or more of its sales; amenities named in half or more; built since 2020 / 2005–2019 / before; under 2,500 / to 3,500 / over, sq ft; dues under $100 / to $200 / over; lot a third of an acre or more) and, for one community (Windward), the figures an Explore page would print with their basis ("From 130 homes sold here since December 2024").
+**Findings**:
+- **There is no room for a row above the card.** By `theme/feed-page.ts`, with the film at 1080 × 1576 across the card: the page has 15 pt to spare on a 393 × 852 phone, 24 on 390 × 844, 37 on 440 × 956. A 40 pt row drops the figures row or trims the film on every iPhone — so phase734's option B (a row of chips) was not buildable as drawn, and all four versions add no height.
+- Area is `BuildingAreaTotal` (finished basements included), which is why the far-out communities read near 4,800 sq ft; `AboveGradeFinishedArea` is filled on 64% of rows only.
+- Amenities are what agents typed: 49 of 440 community × amenity shares fall between 35% and 65%, so "half or more" is a rule of thumb, not a fact about the HOA.
+**Decisions**: the design restraint he has asked for before (no chip soup, one colour): options are bordered cells with their counts, kinds are plain words with an underline. Real bands went on the public page because he asked for real grounds and percho.co is the Vendor System the FMLS agreement names; the page says so and offers to move behind the admin login. My recommendation on the page: version 1 with only the conditions that need no FMLS (city, price, school grade, highway) now, version 4 for the FMLS ones later.
+**Verified**: each phone driven in headless Chrome (sheets, slider, dot map, popovers, start card, finder, door answers writing the price, the trade-off reordering); 86 picture URLs answer 200; laid out at 1100 and 500 px. Not on a real phone.
+**Next steps**: his pick of a version (or two joined) and what reads wrong; then a third round or the build. Still open with FMLS: community-level aggregates in the app, with the iOS amendment.
+
+---
+
 ## 2026-12-07 03:01 UTC — phase731.1: production OTA — the liked-places sheet's heart
 
 **Objective**: owner 「ota」. The one app change on main since the last OTA (`ota/f103be16`, `ota/28eda1e4`) was phase731, the heart on the liked-places sheet.
