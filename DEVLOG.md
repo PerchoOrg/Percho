@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 05:25 UTC — phase737: demo — a builder's column (The Providence Group)
+
+**Objective**: Owner, before a builder meeting: how to answer if they ask to control content about competitors, and 「我们可以考虑给builder做专栏 你觉得如何 demo一下」.
+**Actions**: `apps/web/public/demos/builder-column-v1/` (Chinese). Three phone screens drawn on The Providence Group's filmed communities, with their real covers and card prices: (1) the community page (Waterside) with a builder chip under the name, a builder video in the VIDEOS row (phase515's several-films row) and a green-bordered FROM THE BUILDER block — starting price, move-in ready homes, floor plans, the sales center, Contact; (2) the builder's own page — name, "6 communities on Percho", Contact, their communities as a grid, an About block; (3) search results for Johns Creek, where Ward's Crossing and Bellmoore Park carry the builder chip and Medlock Bridge, not theirs, sits between them. Under the screens: a table of who decides what, why it is worth doing, three questions for the owner.
+**Decisions (proposed, not built)**: the line between a builder's content and Percho's. The builder decides everything inside their column and their block on a community page, and no other builder appears there. Percho decides its own film, the facts, and search / map / compare / recommendations — other communities appear as usual and order is not for sale. A builder may point out a factual error; Percho checks and corrects. The builder video tile, homes and floor-plan rows are illustrative; the two "from" prices are the builder's published starting prices already on the cards.
+**Next steps**: owner says 「可以」 or names the screen to change; open questions are whether Contact also tells agents they are welcome, whether the chip shows on feed cards, and the label wording.
+
 ## 2026-12-07 05:24 UTC — phase736: demo — the community filter in four versions, on each community's real figures
 
 **Objective**: Owner, on `/demos/community-filter-v1` (phase734): 「想法可以 但是前端和交互不够好 现在我们来仔细讨论设计 给我出几个不同的版本 主feed要简单好用 flitering要真实有依据」. A second design page; the app is untouched.
