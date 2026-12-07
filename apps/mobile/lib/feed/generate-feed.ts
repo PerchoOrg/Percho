@@ -730,9 +730,10 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
  * Where in a deck the build without homes may ask (phase759; owner,
  * 2026-12-07, on `/demos/feed-questions-v2`: 「可以」):
  *
- *     0 1 2            the move — why, how far along, near where — before
- *                      the first film (`MOVE_POSITIONS`)
- *     4 6 8 10 12      how to live, a film between each two
+ *     0 1 2            why, near where, the budget — before the first film
+ *                      (`MOVE_POSITIONS`; all three since phase769)
+ *     4 6 8 10 12      an opening question skipped once, asked again; a film
+ *                      between each two (phase759 asked how to live here)
  *     6 10 14 18 …     a trade-off, once no opening question is open there:
  *                      three places between two of them, and never on the
  *                      mix's city slot (every fourth from 0)

@@ -7,21 +7,23 @@
  * first set, 「我们不要assume他们都是买房子的人」 (`/demos/question-card-v2`).
  * So the first answer decides what is asked at all:
  *
- *       why     buying     everything below
- *               renting    not how far along, the budget or the kind of
- *                          home — every price on file is a sale price — and
- *                          no homes for sale
- *               exploring  nothing more until a like, then only how to live
+ *       why     buying     near where and the budget; places that fit come
+ *                          first (`strong`) and homes for sale are dealt
+ *               renting    near where — not the budget: every price on file
+ *                          is a sale price — and no homes for sale
+ *               exploring  nothing more; trade-offs once they like a place
  *               agent      nothing more
- *       live    new        city films first; asked "near where"
- *               yes        no city films; asked which part of Atlanta instead
- *       stage   starting   the answers lean the order (`soft`)
- *      (buyer)  choosing   places that fit come first (`strong`)
- *               homes /    and a place over the budget, or of the wrong kind
- *               ready      of home, is not dealt (`strict`)
  *
- * The rest — near where, the budget, the kind of home, schools, what is
- * outside the door, new or grown in — are each a CONDITION on a place.
+ * Three questions since phase769 (owner, after the eight of phase759: 「改成
+ * 3个问题 最重要的就行」): why, near where, the budget. Whether they live in
+ * Atlanta, which part, how far along and schools are retired — an answer a
+ * phone already holds is still read below (`live`: city films first or none;
+ * `stage`: starting `soft`, choosing `strong`, homes / ready `strict`, where
+ * a place over the budget or of the wrong kind of home is not dealt).
+ *
+ * Near where and the budget — and the kind of home, schools, what is outside
+ * the door, new or grown in, from a phone that answered them as openers —
+ * are each a CONDITION on a place.
  *
  * A place stands by how many conditions it misses. That is counted here, on
  * the phone, beside the shared score (`@percho/shared/recommend`) rather than
@@ -93,15 +95,19 @@ function mayBuy(why: Why | undefined): boolean {
 }
 
 export function strengthOf(answers: Answers): Strength {
-	// How far along is a buyer's question, and only a buyer is narrowed by it.
-	if (!mayBuy(whyOf(answers))) return "soft";
+	// Only a buyer is narrowed.
+	const why = whyOf(answers);
+	if (!mayBuy(why)) return "soft";
 	const stage = stageOf(answers);
+	// Not asked since phase769: someone who said they are buying.
+	if (stage === undefined) return why === "buying" ? "strong" : "soft";
 	if (stage === "choosing") return "strong";
 	return stage === "homes" || stage === "ready" ? "strict" : "soft";
 }
 
 /** Whether homes for sale in the places that fit join the deck. */
 export function dealsHomes(answers: Answers): boolean {
+	if (stageOf(answers) === undefined) return whyOf(answers) === "buying";
 	return strengthOf(answers) === "strict";
 }
 
@@ -120,9 +126,7 @@ export function asks(answers: Answers): "always" | "after-like" | "never" {
 }
 
 /** The questions only a buyer is asked. */
-const BUYING = new Set(["q-stage", "q-budget", "to-home-kind"]);
-/** The questions about where: someone moving is asked them, someone exploring is not. */
-const WHERE = new Set(["q-live", "q-near", "q-area"]);
+const BUYING = new Set(["q-budget"]);
 
 /** Whether an opening question is on this person's path. */
 function applies(
@@ -133,12 +137,11 @@ function applies(
 	if (q.id === "q-why") return true;
 	if (why === "agent") return false;
 	if (BUYING.has(q.id)) return mayBuy(why);
-	if (WHERE.has(q.id)) {
+	if (q.id === "q-near") {
+		// About a move: not for someone exploring. A phone that said it lives
+		// here (phase759–767) was asked which part instead, and is not again.
 		if (why === "exploring") return false;
-		// "Near where" is for someone new, and for someone who has not said —
-		// anyone can answer it; "which area" for someone who lives here.
-		if (q.id === "q-near") return newHere !== false;
-		if (q.id === "q-area") return newHere === false;
+		return newHere !== false;
 	}
 	return true;
 }

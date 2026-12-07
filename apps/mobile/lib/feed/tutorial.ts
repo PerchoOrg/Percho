@@ -78,8 +78,8 @@ export function tutorialSteps(deckLabel?: string): TutorialStep[] {
 	steps.push(
 		{
 			target: "you",
-			title: "A few questions along the way",
-			body: "Some cards ask what you’d pick, like your budget. Your answers put the places that fit first. Change them any time on You.",
+			title: "Your answers set the order",
+			body: "Places that fit what you told us come first, and none is hidden. A question comes now and then. Change any answer on You.",
 		},
 		{
 			target: "search",
