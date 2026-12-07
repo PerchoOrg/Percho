@@ -28,6 +28,7 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- Martin's Landing's film no longer shows a blurry map of the neighbourhood; maps and trail-map boards are kept out of new films
 - Eight more neighbourhood films end on their places page and carry fewer shop shots: Martin's Landing, Cardinal Lake Estates, Suwanee Green, Towne Village, Millcroft, Great Sky, Westside Commons and Hedgerows
 - Every home from FMLS now carries FMLS's own "FMLS IDX" logo, on the website and in the app, at a size where the "IDX" reads clearly — FMLS asked for this exact logo
 - The five neighbourhood films that now end on their places page no longer show a faint trace of the neighbourhood's name in their last second
