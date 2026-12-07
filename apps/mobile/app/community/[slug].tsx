@@ -73,7 +73,7 @@ import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
-import { apiBase } from "../../lib/api/base";
+import { communityDetailUrl } from "../../lib/api/base";
 import type {
 	CommunityDetailDTO,
 	CommunityReasonDTO,
@@ -82,6 +82,7 @@ import { listedFilms, playingFilm } from "../../lib/community/films";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
+import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
@@ -127,7 +128,12 @@ export default function CommunityWhyScreen() {
 	const insets = useSafeAreaInsets();
 	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
-	const [data, setData] = useState<CommunityDetailDTO | null>(null);
+	// Drawn from the deck's read ahead when it is there (phase778).
+	const [data, setData] = useState<CommunityDetailDTO | null>(() =>
+		slug
+			? (peekJson<CommunityDetailDTO>(communityDetailUrl(slug)) ?? null)
+			: null,
+	);
 	const [error, setError] = useState<string | null>(null);
 	// The film the buyer picked from the page's VIDEOS row (phase515); null
 	// until they pick, and the page plays the feed card's.
@@ -178,11 +184,9 @@ export default function CommunityWhyScreen() {
 		let alive = true;
 		(async () => {
 			try {
-				const res = await fetch(
-					`${apiBase()}/api/mobile/community/${encodeURIComponent(slug)}`,
+				const json = await loadJson<CommunityDetailDTO>(
+					communityDetailUrl(slug),
 				);
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				const json = (await res.json()) as CommunityDetailDTO;
 				if (alive) setData(json);
 			} catch (e) {
 				if (alive) setError(e instanceof Error ? e.message : "failed to load");

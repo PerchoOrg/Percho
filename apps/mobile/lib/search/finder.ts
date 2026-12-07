@@ -29,7 +29,7 @@ export interface FinderPlace {
 	id: string;
 	city: string;
 	features: ItemFeatures;
-	/** What homes here cost, 10th to 90th (phase776); else the card's figure. */
+	/** What homes here cost, 10th to 90th (phase778); else the card's figure. */
 	priceRange?: { lo: number; hi: number };
 }
 
@@ -119,7 +119,7 @@ const TESTS: {
 	) => boolean;
 } = {
 	where: (p, v) => v.includes(p.city),
-	// A range is in a band when any of it is (phase776).
+	// A range is in a band when any of it is (phase778).
 	price: (p, v) => {
 		const lo = p.priceRange?.lo ?? p.features.price;
 		const hi = p.priceRange?.hi ?? p.features.price;

@@ -56,6 +56,11 @@ export function communityAroundUrl(idOrSlug: string): string {
 	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`;
 }
 
+/** `/api/mobile/city/<slug>` — a city's Explore page. */
+export function cityDetailUrl(slug: string): string {
+	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`;
+}
+
 /** `/api/mobile/city/<slug>/around` — the same page after a city's film (phase714). */
 export function cityAroundUrl(slug: string): string {
 	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`;

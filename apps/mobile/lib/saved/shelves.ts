@@ -49,7 +49,7 @@ export interface ShelfEntry {
 	areaKey?: string;
 	/** What the place's own page found, in a line — see `communityFact`. */
 	fact?: string;
-	/** A community's "$450K – $900K" (phase776); the grid prints it over `fact`'s price. */
+	/** A community's "$450K – $900K" (phase778); the grid prints it over `fact`'s price. */
 	priceRange?: string;
 	/** Where it is, for the map view. */
 	center?: { lat: number; lng: number };
@@ -165,7 +165,7 @@ export interface SavedTile {
 	 */
 	where: string;
 	/**
-	 * What homes there ask: a community's range (phase776), else the price in
+	 * What homes there ask: a community's range (phase778), else the price in
 	 * `fact`, for a city or a community.
 	 */
 	price?: string;

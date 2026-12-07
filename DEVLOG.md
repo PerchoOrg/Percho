@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:11 UTC — phase778: the deck reads the Explore pages ahead — the front card's and the next one's
+
+**Objective**: Owner, on phase775 (Explore still 1–1.5 s on a miss): 「没缓存的时候 可以preload！ 滑倒一张卡 可以提前下载下一张卡 以及本卡的explore页面！」.
+**Found**: the next card's film already loads behind the front one (`CardVideo`: the next card mounts its player once the front film has started). The Explore pages read their answer only when opened, with a spinner until it came; the page after a film was read when the card reached the front.
+**Actions** (mobile):
+- `lib/net/json-cache.ts`: `loadJson` (one request per URL per 60 s — the server's own `s-maxage` — shared by concurrent callers; a failure is forgotten), `peekJson` for a first draw, `prefetchJson`. 3 tests.
+- `lib/feed/read-ahead.ts` `readAheadUrls(front, next)`: the front and next cards' Explore pages (community by slug, city by its city slug) and the next card's after-film page. 2 tests. `feed.tsx` prefetches them whenever the front card changes.
+- `app/community/[slug].tsx`, `app/city/[slug].tsx`: first draw from `peekJson`, then `loadJson`; `use-community-around` reads through the cache. `cityDetailUrl` in `lib/api/base.ts`.
+**Verified**: mobile tsc 0, vitest lib/net + lib/feed + lib/community 604, biome clean. Not seen on a phone by me. Metro serves it; production phones by OTA on his word.
+
 ## 2026-12-07 23:06 UTC — phase777: the question card keeps its question and its buttons together
 
 **Objective**: Owner on the phone: 「问题卡 问题和选项之间空隙太大了吧？」 — on the list question card (phase763) the question sat at the top and the buttons stood from the foot up, so on a real card most of the white was between them (the demo's 676-pt slot hid it; a 2-answer card like "Do you live in Atlanta?" showed it worst).

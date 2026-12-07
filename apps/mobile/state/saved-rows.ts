@@ -44,7 +44,7 @@ export type SavedRow =
 			mlsNumber?: string;
 			/** Its card's figures, for the flat views. Communities only. */
 			fact?: string;
-			/** "$450K – $900K" from its page (phase776). Communities only. */
+			/** "$450K – $900K" from its page (phase778). Communities only. */
 			priceRange?: string;
 			center?: { lat: number; lng: number };
 	  }
