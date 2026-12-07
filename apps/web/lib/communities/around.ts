@@ -46,9 +46,19 @@ import { parseCommunityProfile } from '@/lib/zod/community-profile';
  * community gets an empty answer, and its film plays to its own end as before.
  * Owner 2026-12-04, sending the page to store users: 「只做Avensong一个 之前说过了
  * 没有approval之前不要大规模重组」 — one community until he approves the rest.
- * Windward on his word, 2026-12-05 (phase710).
+ * Windward on his word, 2026-12-05 (phase710). Five more 2026-12-07 (phase755),
+ * films already inside the shot rules, each its shipped cut unchanged:
+ * 「先做需要改动少 争议少的 再一个一个看剩下的」.
  */
-export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set(['avensong', 'windward']);
+export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set([
+  'avensong',
+  'windward',
+  'bellmoore-park',
+  'riverwalk-3',
+  'grand-cascades',
+  'arden-on-lanier',
+  'fripp-island',
+]);
 /**
  * The cities whose cards end on it (phase714): Suwanee first, on his word
  * (2026-12-06). A city goes in only once the app that draws a city's page is

@@ -16,6 +16,15 @@
  *     paid Seedance engine, which is the standing rule for these tours.
  *   · `narration` and `bgm` ride along on the row, so the voice and the music
  *     are the ones written against that cut.
+ *   · The sound is the shipped cut's own (`audio_from`, phase613): nothing is
+ *     voiced again unless the worker finds the picture's length has drifted,
+ *     and then it voices and mixes as for any cut. Used in phase755 to give a
+ *     film its cut without the end card (`body_stream_uid`, phase678).
+ *     A clip file is one per photo and engine across films, so check the
+ *     cut's `duration_s` / `move` against `photo_clips` first: another film
+ *     may have re-rendered a shot (or made a Seedance clip the worker now
+ *     prefers), and the cut comes out a different film.
+ *   · Percho's own film only — a Spotlight's cuts are never the one copied.
  *
  * The insert is all it does; the render worker picks the row up on its next
  * poll and the assembly appears as `ready` with a new `cf_stream_uid`. The feed
@@ -58,14 +67,18 @@ interface AssemblyRow {
   photos_dropped: unknown;
   narration: unknown;
   bgm: unknown;
+  cf_stream_uid: string | null;
 }
 
 async function main() {
   // Newest first, so the first row seen per community is the film that ships.
   const { data, error } = await sb
     .from('tour_assemblies')
-    .select('id, community_id, run_id, created_at, ordered_clips, photos_dropped, narration, bgm')
+    .select(
+      'id, community_id, run_id, created_at, ordered_clips, photos_dropped, narration, bgm, cf_stream_uid',
+    )
     .eq('status', 'ready')
+    .is('agent_film_id', null)
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
 
@@ -112,6 +125,7 @@ async function main() {
         photos_dropped: row.photos_dropped,
         narration: row.narration,
         bgm: row.bgm,
+        audio_from: row.cf_stream_uid,
       })
       .select('id')
       .single();
