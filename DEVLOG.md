@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 00:10 UTC — phase732: every city film ends on its page — Buford, Duluth, Peachtree Corners, Sugar Hill
+
+**Objective**: Owner, having watched Cumming (phase731): 「cumming的视频很好 全部打开开关」.
+**Actions**: for each of the four, the same three commands as Cumming, run in one loop with nobody in between: limits from OpenStreetMap, `pnpm city:around <slug> --limits …`, `tour <slug> --city --steps plan,generate,assemble`. No script changed — the four orders were already their own — so no line was written or voiced anew. All four plans passed first time.
+- Buford: 12 places linked, 19 named (1 looked up), 44 notes; assembly ready, whole `11c70b836cbc2f326547f0440e7f141c`, body `7bc1cf502822242c3ec178c1c869390e`, 23 clips.
+- Duluth: 10 linked, 24 named (6 looked up), 38 notes; run `6a5af62f…`.
+- Peachtree Corners: 50 linked, 20 named (3 looked up), 85 notes; run `19207f84…`.
+- Sugar Hill: 7 linked, 13 named (2 looked up), 35 notes; run `b08656a1…`.
+`buford-ga`, `duluth-ga`, `peachtree-corners-ga`, `sugar-hill-ga` into `AROUND_CITIES`: all eight cities are on.
+**State at the merge**: Duluth's, Peachtree Corners' and Sugar Hill's assemblies were still rendering. Until each lands its card plays the film it has, stopped where its end card begins, and shows the page; the cut without the card takes over when the assembly is ready. Read and reported to him after.
+**Spend**: twelve place lookups (~$0.5) and the notes calls (cents). No Seedance.
+
 ## 2026-12-07 02:20 UTC — phase731: Cumming's film ends on its page
 
 **Objective**: Owner: 「做cummimg 如果一遍过 就批量做剩下的 都是管线来做对吧 不需要我们手动干预」, then 「先让我cumming」 — Cumming live before the rest.

@@ -61,6 +61,10 @@ export const AROUND_CITIES: ReadonlySet<string> = new Set([
   'alpharetta-ga',
   'johns-creek-ga',
   'cumming-ga',
+  'buford-ga',
+  'duluth-ga',
+  'peachtree-corners-ga',
+  'sugar-hill-ga',
 ]);
 
 /** How long before the end card the phone stops the film. */
