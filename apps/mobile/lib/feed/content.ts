@@ -63,7 +63,7 @@
  * 1974 one. That pairing is what lights the era, size and price questions,
  * whose labels name no room of their own.
  */
-import { PRICE_BANDS } from "../search/finder";
+import { PRICE_BANDS } from "@percho/shared/finder";
 
 /** A list question's answers, at most (owner, 2026-12-07: 「不要超过4个」). */
 export const OPTIONS_MAX = 4;

@@ -1,4 +1,5 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import { rangeWords } from "@percho/shared/finder";
 import type { PlaceGlance } from "@percho/shared/glance";
 /**
  * What each saved id resolved to — the Saved tab's cards, kept (phase465).
@@ -27,7 +28,6 @@ import { communityDetailUrl, listingDetailUrl } from "../lib/api/base";
 import { LISTINGS_IN_APP } from "../lib/listings-in-app";
 import { formatPrice, glanceFact, specsLine } from "../lib/saved/rows";
 import type { ShelfEntry } from "../lib/saved/shelves";
-import { rangeWords } from "../lib/search/finder";
 import { type SavedItem, useSavedStore } from "./saved";
 
 /** What one saved id resolved to. */

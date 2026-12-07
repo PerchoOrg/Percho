@@ -1,8 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { communityFeatures } from "../feed/place-score";
-import { parsePoolResponse } from "../feed/pool-dto";
 import {
 	type FinderPlace,
 	NO_FILTERS,
@@ -17,7 +14,10 @@ import {
 	rangeWords,
 	toggled,
 	whereWords,
-} from "./finder";
+} from "@percho/shared/finder";
+import { describe, expect, it } from "vitest";
+import { communityFeatures } from "../feed/place-score";
+import { parsePoolResponse } from "../feed/pool-dto";
 
 /** The live pool of 2026-12-07: 59 filmed communities, 55 with home facts. */
 const pool = parsePoolResponse(
