@@ -22,7 +22,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-08 00:20 UTC — phase775: a community's Explore page reads its own films, not the site's
+## 2026-12-07 23:01 UTC — phase775: a community's Explore page reads its own films, not the site's
 
 **Objective**: Owner: 「每次点击explore都要等半天 咋回事」.
 **Found**: the page waits on `GET /api/mobile/community/<slug>` — 1.9–2.2 s on a CDN miss in production, 0.1 s on a hit; the cache is 60 s and per community, so nearly every tap is a miss. `fetchCommunityDetail` called `fetchVerticalVideos` — every ready listing video, every ready assembly on the site with its clip list, and the segment joins for every film — to pick one community's film (0.5–0.7 s of a 0.8 s build from this Mac).
@@ -68,14 +68,14 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 23:55 UTC — phase771: a shared link shows its card first, without the deck's first card flashing before it
+## 2026-12-07 22:49 UTC — phase771: a shared link shows its card first, without the deck's first card flashing before it
 
 **Objective**: Owner, opening a `www.percho.co/watch/c/<slug>` link: 「直接点击刚才的link 会redirect到app 但是突然闪出问题卡片然后再显示community card」.
 **Found**: `feed.tsx` draws the deck as soon as the pool is in, and moves the shared card to the front one effect later (`putOnTop`). The deck's first card has been a question since phase769, so that frame is now a question card; before, it was a community card and passed unnoticed.
 **Actions**: `feed.tsx`: `sharing` — a shared param not yet consumed or a pending share — shows the deck's skeleton and an empty block above it until the shared card is in front (or its page opens). Nothing else about the deck changes; the opening questions follow the shared card as before.
 **Verified**: mobile tsc 0, vitest lib/share + lib/feed 495, biome clean. Not seen on a phone by me. Production phones get it by OTA, on his word.
 
-## 2026-12-07 23:40 UTC — phase770: a card stops its film by the film it is playing — the name card a stale card showed
+## 2026-12-07 22:46 UTC — phase770: a card stops its film by the film it is playing — the name card a stale card showed
 
 **Objective**: Owner, after phase768's answer (that the name he saw was the web's): 「稍等 我还是能在app里看到名字在结尾页 再查查」.
 **Found**: the app's deck cards live for the whole app session; the around answer is read fresh each time a card comes to the top. A card loaded before its community joined `AROUND_COMMUNITIES` holds the WHOLE film's URL, and once the slug is in, the answer's `endCardAt` — measured on the BODY cut (`bodyStopAt`, ~0.996) — was applied to it. On Martin's Landing's whole film that is 73.7 s, three seconds into the name card (it starts at 70.6 s); the frame there is the name over the blurred plaque. Each time I put films on the new ending today (phase755, 762, 766, 768) while his app stayed open, the cards it already held did this — the "一直出现". The body cuts themselves have no name (read to the last frame in phase768).
@@ -87,7 +87,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 23:10 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
+## 2026-12-07 22:40 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
 
 **Objective**: Owner reviewing phase766: 「ml - 一个地图 视频里很不清楚 要删掉 还是能看到名字页面？你到底有没有修 ？这一个问题一直出现」, 「cl - 结构很乱 没有社区内部的内容 很多商铺 名字页还在」, 「sg - 名字页…」.
 **Found**:
@@ -134,7 +134,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 22:40 UTC — phase766: the first eight films trimmed of their surplus shops, ending on their places
+## 2026-12-07 22:13 UTC — phase766: the first eight films trimmed of their surplus shops, ending on their places
 
 **Objective**: Owner on the three batches (phase762's follow-up): films that only need shots removed go without his look, films that need a re-order are shown one by one; then 「先做第一批 完了我审核」 — the eight with 1–3 shop shots over the allowance.
 **Actions**:
