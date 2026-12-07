@@ -11,6 +11,9 @@
  * (`/api/mobile/feed?city=…`): one deck, one set of faces, one swipe.
  * A pushed page, so back is the way out and nothing is remembered: the app
  * always opens on the feed.
+ *
+ * Since phase742 it also opens on a `list` — what the Search tab's finder
+ * found, from the tile tapped (`primeList` in `lib/feed/place-deck.ts`).
  */
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";

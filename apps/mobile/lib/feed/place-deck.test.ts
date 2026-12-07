@@ -12,6 +12,7 @@ import type {
 import type { FeedPool } from "./generate-feed";
 import {
 	type SwipeHistory,
+	listStart,
 	narrowPool,
 	parsePlaceFocus,
 	placeButtonLabel,
@@ -20,6 +21,7 @@ import {
 	placeLinkAccessibilityLabel,
 	placeLinkLabel,
 	placeWithin,
+	primeList,
 	withoutSwipedAway,
 } from "./place-deck";
 
@@ -300,5 +302,49 @@ describe("placeHeader — the top of a place's own page", () => {
 				empty,
 			),
 		).toEqual({ title: "Edinburgh", subtitle: "Homes" });
+	});
+});
+
+describe("a search's result as a deck (phase742)", () => {
+	const POOL: FeedPool = {
+		geoUnits: [],
+		listings: [],
+		communities: ["a", "b", "c"].map((id) => ({
+			kind: "community",
+			id,
+			slug: id,
+			name: id.toUpperCase(),
+			city: "Cumming",
+			state: "GA",
+			heroUrl: `hero-${id}`,
+		})),
+	};
+
+	it("deals the communities found, in the finder's order, from the tile tapped", () => {
+		primeList(["c", "a", "gone"], 1);
+		expect(
+			// Seen or not, the finder's order stands.
+			placeDeck(POOL, "list", {
+				seenIds: new Set(["c"]),
+				passedIds: new Set(),
+			}).map((c) => c.id),
+		).toEqual(["c", "a"]);
+		expect(listStart()).toBe(1);
+		// A start past the end is the last tile.
+		primeList(["a", "b"], 9);
+		expect(listStart()).toBe(1);
+	});
+
+	it("is a focus the page takes, headed by its count", () => {
+		const focus = parsePlaceFocus({
+			kind: "list",
+			id: "finder",
+			name: "16 places",
+		});
+		expect(focus).toEqual({ kind: "list", id: "finder", name: "16 places" });
+		expect(focus && placeHeader(focus, POOL)).toEqual({
+			title: "16 places",
+			subtitle: "From your search",
+		});
 	});
 });

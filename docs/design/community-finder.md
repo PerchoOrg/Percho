@@ -1,7 +1,16 @@
 # Community finder and preference cards — Design
 
-> Status: **proposed 2026-12-07 (phase739), awaiting the owner.** Nothing is
-> built. The owner-facing version, in Chinese with two working phones, is
+> Status: **approved 2026-12-07 and built the same day** — the home facts
+> (phase740), the feed's cards (phase741), the finder (phase742). The owner's
+> answers: 「可以」 to Search opening on the grid; 「片子」 for what a tile opens;
+> 「可以」 to the budget second and the side of town fourth; 「可以」 to the three
+> new cards' copy; and on FMLS: 「不用考虑没有fmls的情况 我们已经有data access了
+> 这只是正常用fmls的数据 全部方案和实现都根据fmls」. **So §5.3's gate and §6's
+> three steps are history**: there is no stage without FMLS, the facts go
+> straight into `profile.homeFacts`, and no admin tab was built to check them
+> first. Also not built: §3.2 item 7 (the √n) — the clamp stays. Where this
+> document and the code differ, the code and DEVLOG's phase740–742 entries are
+> right. The owner-facing version, in Chinese with two working phones, is
 > `/demos/community-filter-v3`
 > (`apps/web/public/demos/community-filter-v3/index.html`). Rounds one and two
 > are `/demos/community-filter-v1` (phase734) and `-v2` (phase736).
