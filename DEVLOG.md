@@ -22,6 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 06:14 UTC — phase740: community home facts — what FMLS sales say about a community's homes, written into its profile
+
+**Objective**: Owner's answers to phase739's five questions: 「可以 / 片子 / 可以 / 可以 / 不用考虑没有fmls的情况 我们已经有data access了 这只是正常用fmls的数据 全部方案和实现都根据fmls」 — the design is approved, and there is no step "without FMLS" and no gate on an FMLS reply. This is the data layer; the feed's cards, the Search finder and the Explore tile follow in their own phases.
+**Actions**:
+- `apps/web/lib/fmls-stats/facts.ts` (+ tests) — `buildHomeFacts`: for each community asked, the closed sales under its name (its own name in its county; names written for it by hand; its sections, centred within 2.5 km; the shorter name the feed uses only when those found nothing; a sale further than 3 km away left out), and from five sales up: shares of house / townhome / condo, the 10th–middle–90th of year built, finished area and lot, the dues by the month, the share of listings naming each of eight amenities, and the homes for sale now.
+- `scripts/admin/build-community-facts.ts` (`pnpm --filter @percho/web community:facts [--apply] [--profiles]`) — two years of closed sales and today's actives from the Bridge feed with `build-fmls-stats.ts`'s guards and pacing; the communities asked are those with a ready film (an agent's Spotlight counts — the feed shows 59, five of them Spotlight-only) and the film targets that are Percho rows; replaces `community_home_facts` whole; `--profiles` then runs `community:profile` for the filmed ones. Dry run by default. `com.percho.community-facts.plist` runs it weekly (not loaded).
+- `scripts/admin/data/community-fmls-names.json` — the feed's other names: Del Webb Chateau Elan; Promenade / Market Square at Sawnee Village; Palisades.
+- `supabase/migrations/20261207060000_community_home_facts.sql` — the table, RLS on, no policies. Types added by hand in the generator's shape.
+- `community:profile` reads the table and writes a `homeFacts` block (`profile-build.ts`, zod and the shared wire type): sales and the window's first month as the basis, kinds at a fifth of the sales, the three spans, the middle dues, amenities named on half the listings; "First Multiple Listing Service (FMLS)" joins the sources.
+- The pool sends `homeFacts` with each community (`community-pool.ts`) and the phone parses it (`pool-dto.ts`, `CommunityCardV3.homeFacts`). Nothing on the phone reads it yet.
+**Decisions**:
+- A table for the working figures and `profile` for what is shown, rather than a JSON file in the repo like the county values: the figures change weekly and FMLS-derived rows should be removable in one statement.
+- No admin tab for checking the figures: phase739 had it as the gate before publishing, and the gate is gone. The Explore tile will show each community's figures with their basis.
+- The profile step is by slug for the filmed communities, not `--all`: an `--all` run would also roll out the builder changes that have waited for his word since phase688.
+**Verified**: web tsc 0, mobile tsc 0, biome clean on the changed files, vitest web 1968 (the one failure is `devlog-order`, two other sessions' entries of 2026-12-07 00:09 / 00:10, red on main before this), mobile 1235. Dry run on the live feed: 141,680 closed, 28,604 active, 467 communities asked, 441 with facts.
+**Next steps**: db push, the build with `--apply --profiles`, check the pool; then the cards and the finder.
+
+---
+
 ## 2026-12-07 05:58 UTC — phase739: design — Search as the community finder, and the feed's question and trade-off cards as the way a buyer's preferences are learned
 
 **Objective**: Owner, on `/demos/community-filter-v2` (phase736): 「用版本四 并且在主feed里加问题以及tradeoff卡片引导取得用户preference 进行推荐 出详细设计方案」. A design, not a build.
