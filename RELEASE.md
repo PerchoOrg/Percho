@@ -28,6 +28,7 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- Five more neighbourhood films — Bellmoore Park, River Walk, Grand Cascades, Arden on Lanier and Fripp Island — now end on the page of places around the neighbourhood, as Avensong and Windward do; the films themselves are unchanged
 - Search opens on the list of neighbourhoods, with the map behind a List | Map switch in the search box
 - The home feed asks your budget on its second card and which side of town on its fourth
 - New questions between videos: a house or a townhome; behind a gate or lower dues
