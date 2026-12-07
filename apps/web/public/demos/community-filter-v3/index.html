@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>详细设计：Search 找社区 + Feed 学偏好</title><style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8C8C8C;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--bg:#F7F7F7;--dark:rgba(14,13,11,.5);--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 80px;font-family:var(--ui);color:var(--ink);background:#fff;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:52px 0 6px}
+h2 small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:6px}
+h3{font-size:14.5px;margin:0 0 3px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:780px}
+p strong,td b,li strong{color:var(--ink)}
+.en{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;max-width:860px;width:100%;margin:10px 0}
+th,td{font-size:13.5px;line-height:1.5;text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+th{color:var(--ink);font-weight:600;background:var(--bg);white-space:nowrap}
+.pair{display:flex;gap:20px 30px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;width:300px;flex:none}
+.notes{flex:1;min-width:280px;max-width:480px}
+.note{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:14px}
+.note.good{border-color:var(--green)}.note.cost{border-color:#B45309}
+.note p{font-size:14px;margin:0;line-height:1.6}
+.try{font-size:13.5px;line-height:1.6;color:var(--ink);background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 14px;max-width:780px}
+.try b{color:var(--green)}
+.ask{background:#F3F7F5;border-radius:12px;padding:14px 16px;margin-top:44px;max-width:780px}
+.ask p{margin:0 0 7px;color:var(--ink)}
+svg{display:block}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl button{flex:1;height:36px;border-radius:10px;border:1px solid #CFCFCF;background:#fff;font:500 13.5px var(--ui);color:var(--ink);cursor:pointer}
+.say{font-size:13px;line-height:1.5;color:var(--ink2);margin-top:8px;min-height:40px}
+.say b{color:var(--green)}
+
+/* ── the phone, to scale: 390 × 844 drawn at 300 ── */
+.phone{position:relative;width:300px;height:644px;border-radius:34px;overflow:hidden;background:#fff;border:1px solid #CFCFCF;box-shadow:0 2px 12px rgba(0,0,0,.09);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;font-family:var(--ui)}
+.status{height:36px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:11px;font-weight:600}
+.spare{flex:1;min-height:0}
+.prow{height:34px;flex:none;display:flex;align-items:center;gap:7px;padding:0 15px;white-space:nowrap}
+.pl{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.pl i{font-style:normal;font-weight:400;color:var(--ink2)}
+.pl u{text-decoration:none;color:var(--green);font-weight:600;font-size:11px;margin-left:5px}
+.map{flex:none;display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 8px;border-radius:12px;border:1px solid var(--green);color:var(--green);font-size:11px;font-weight:600}
+.grow{flex:1}
+.fbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 10px;border-radius:14px;border:1.3px solid var(--green);background:#fff;color:var(--green);font:600 12px var(--ui);cursor:pointer}
+.fbtn.on{background:var(--green);color:#fff}
+.figs{height:42px;flex:none;display:flex;padding:0 15px;margin-top:6px}
+.fig{flex:1;padding-left:8px;border-left:1px solid var(--line);font-size:9.3px;color:var(--ink2);line-height:1.25;white-space:nowrap;overflow:hidden}
+.fig:first-child{padding-left:0;border-left:0;flex:1.15}
+.fig b{display:block;font-size:21px;font-weight:600;color:var(--green);line-height:1.15}
+.fig.tap{cursor:pointer}
+.fig em{font-style:normal;color:var(--green);font-weight:600}
+.stage{height:413px;flex:none;position:relative;margin:11px 8.5px 9px;overflow:hidden;border-radius:21px;touch-action:pan-y}
+.card{position:absolute;inset:0;border-radius:21px;overflow:hidden;background:#20262A center/cover}
+.inR{animation:inR .28s cubic-bezier(.2,.8,.2,1)}.inL{animation:inL .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{transform:translateX(60px);opacity:.3}}@keyframes inL{from{transform:translateX(-60px);opacity:.3}}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.3),transparent 22%,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.9))}
+.lbl{position:absolute;top:10px;left:10px;background:var(--dark);border-radius:10px;padding:6px 8px;font-size:10px;font-weight:600;color:#fff}
+.corner{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.corner i{width:28px;height:28px;border-radius:14px;background:var(--dark);display:flex;align-items:center;justify-content:center}
+.corner svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.info{position:absolute;left:18px;right:74px;bottom:20px;color:#fff}
+.info small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.9px;opacity:.86;margin-bottom:4px}
+.info b{display:block;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.2px}
+.col{position:absolute;right:8px;bottom:18px;width:56px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff;font-size:9.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.col div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.col i{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--dark);font-style:normal;font-size:15px;font-weight:700;color:#fff}
+.col i.w{background:rgba(255,255,255,.92);color:#181B18;font-family:Georgia,serif;font-style:italic}
+.dash{position:absolute;left:18px;right:18px;bottom:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.dash s{display:block;width:34%;height:100%;border-radius:2px;background:#fff}
+.tabs{height:74px;flex:none;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:8px;font-size:9.5px;color:#8C8C8C;text-align:center;background:#fff;position:relative;z-index:3}
+.tabs span{cursor:pointer;width:60px;position:relative}
+.tabs svg{width:21px;height:21px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs span.on{color:var(--green);font-weight:700}
+.tabs span.dot::after{content:"";position:absolute;top:-1px;right:14px;width:7px;height:7px;border-radius:4px;background:var(--green);border:1.5px solid #fff}
+/* white cards in the deck */
+.wcard{position:absolute;inset:0;border-radius:21px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;padding:22px 20px}
+.wcard h4{margin:0;font-size:22px;line-height:1.2;color:var(--green);font-weight:700;letter-spacing:-.2px}
+.wcard p{font-size:13px;line-height:1.5;color:var(--ink2);margin:8px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;height:42px;border-radius:21px;background:var(--green);color:#fff;font:600 14.5px var(--ui);border:0;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--green);border:1.3px solid var(--green)}
+.btn.off{background:#C9C9C9}
+.lnk{font-size:13px;font-weight:600;color:var(--green);cursor:pointer;text-align:center;padding:10px 0 0}
+/* rows (sheet root, start card) */
+.rows{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:14px}
+.rw{display:flex;align-items:center;gap:8px;height:48px;padding:0 13px;border-top:1px solid var(--line);cursor:pointer}
+.rw:first-child{border-top:0}
+.rw span{font-size:13px;color:var(--ink2);width:58px;flex:none}
+.rw b{flex:1;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw b.set{color:var(--green)}
+.rw i{font-style:normal;color:var(--ink3);font-size:17px}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.36);opacity:0;pointer-events:none;transition:opacity .22s;z-index:8}
+.dim.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:560px;background:#fff;border-radius:22px 22px 0 0;z-index:9;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}
+.sheet .grab{width:34px;height:4px;border-radius:2px;background:#D5D5D5;margin:7px auto 0;flex:none}
+.sheet .top{flex:none;display:flex;align-items:center;gap:6px;padding:8px 16px 6px;font-size:17px;font-weight:700}
+.sheet .top .bk{font-size:24px;font-weight:400;color:var(--green);cursor:pointer;line-height:1;padding-right:4px;margin-top:-3px}
+.sheet .top u{margin-left:auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--green);cursor:pointer}
+.sheet .body{flex:1;overflow-y:auto;padding:0 16px 8px;min-height:0}
+.sheet .foot{flex:none;padding:8px 16px 30px;border-top:1px solid var(--line)}
+.sec{padding:10px 0 12px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec h5{margin:0 0 7px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sec h5 small{font-weight:400;color:var(--ink3);margin-left:5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts.one{grid-template-columns:1fr}
+.o{display:flex;align-items:center;justify-content:space-between;gap:6px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.o small{font-size:11px;color:var(--ink3)}
+.o.on{border:1.5px solid var(--green);color:var(--green);font-weight:600}
+.o.on small{color:var(--green)}
+.o.on small::after{content:" ✓"}
+.o.zero{color:#BDBDBD;pointer-events:none}.o.zero small{color:#CFCFCF}
+.basis{font-size:11px;line-height:1.45;color:var(--ink3);padding:8px 0 4px}
+/* price */
+.pv{font-size:19px;font-weight:700;color:var(--green);margin:4px 0 2px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:74px;margin-top:8px}
+.hist i{flex:1;background:#DADADA;border-radius:2px 2px 0 0;min-height:2px}
+.hist i.in{background:var(--green)}
+.rng{position:relative;height:28px;margin:0 -2px}
+.rng::before{content:"";position:absolute;left:2px;right:2px;top:13px;height:2px;background:var(--line)}
+.rng input{position:absolute;left:0;top:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;border-radius:12px;background:#fff;border:1.5px solid var(--green);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.rng input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:12px;background:#fff;border:1.5px solid var(--green);cursor:pointer}
+.tick{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);margin-top:1px}
+/* where */
+.dots{width:100%;height:150px;background:var(--bg);border-radius:10px;margin:4px 0 10px}
+.dots text{font:600 8.5px var(--ui);fill:var(--ink2);paint-order:stroke;stroke:#F7F7F7;stroke-width:2.5px}
+.dots text.on{fill:var(--green)}
+/* popover (version 2) */
+.pop{position:absolute;left:12px;right:12px;top:126px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);z-index:9;padding:12px 12px 6px;display:none}
+.pop.open{display:block}
+.pop h6{margin:0 0 8px;font-size:13.5px;font-weight:700}
+.pop h6 small{font-weight:400;color:var(--ink2)}
+.pop .o{margin-bottom:6px}
+.pop .lnk{text-align:left;padding:6px 0 8px;font-weight:500;color:var(--ink2)}
+.coach{position:absolute;left:15px;top:137px;background:#111;color:#fff;font-size:11.5px;font-weight:500;border-radius:8px;padding:6px 10px;z-index:4;pointer-events:none}
+.coach::before{content:"";position:absolute;left:18px;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#111}
+/* find (version 4) */
+.find{flex:1;min-height:0;display:flex;flex-direction:column}
+.sbar{margin:2px 14px 0;height:34px;border-radius:10px;background:var(--well);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12.5px;color:var(--ink3);flex:none}
+.slots{display:flex;align-items:center;height:38px;padding:0 14px;flex:none;border-bottom:1px solid var(--line)}
+.slots span{font-size:11.6px;font-weight:500;padding-right:7px;margin-right:7px;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.slots span.set{color:var(--green);font-weight:700}
+.slots span:last-child{border:0;margin:0 0 0 auto;padding:0;color:var(--green);font-weight:600;overflow:visible;flex:none}
+.cats{display:flex;gap:16px;height:34px;align-items:center;padding:0 14px;overflow-x:auto;flex:none;white-space:nowrap;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats span{font-size:12.5px;color:var(--ink2);cursor:pointer;height:34px;display:flex;align-items:center;border-bottom:2px solid transparent}
+.cats span.on{color:var(--green);font-weight:700;border-color:var(--green)}
+.cnt{font-size:11.5px;color:var(--ink3);padding:8px 14px 6px;flex:none}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:0 14px 14px;align-content:start}
+.tile{cursor:pointer;min-width:0}
+.tile div{height:96px;border-radius:10px;background:#ddd center/cover}
+.tile b{display:block;font-size:12.5px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span em{font-style:normal;color:var(--green);font-weight:600}
+.bk2{font-size:13px;font-weight:600;color:var(--green);cursor:pointer}
+/* doors */
+.doors{position:absolute;inset:0;display:flex;background:#17201C}
+.door{position:relative;overflow:hidden;cursor:pointer;width:50%;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.door.r{flex:1;width:auto}
+.door .fld{position:absolute;inset:0;background:linear-gradient(135deg,#3B4A42,#1B2420)}
+.door.r .fld{background:linear-gradient(135deg,#2C4351,#17262E)}
+.door .grn{position:absolute;inset:0;background:var(--green);opacity:0;transition:opacity .25s}
+.door .veil{position:absolute;inset:0;background:#090807;opacity:0;transition:opacity .25s;z-index:3}
+.door .in{position:absolute;top:92px;left:9px;right:9px;bottom:26px;z-index:2;display:flex;flex-direction:column;gap:5px}
+.plate{flex:1;border-radius:9px;background:rgba(0,0,0,.35) center/cover;border:1px solid rgba(255,255,255,.18);min-height:0}
+.dl{flex:none;margin-top:3px;font-size:15px;font-weight:600;line-height:1.15;color:#fff;min-height:34px;display:flex;align-items:flex-end}
+.ds{flex:none;font-size:10px;line-height:1.3;color:rgba(255,255,255,.8);min-height:26px}
+.seam{position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,.26);z-index:5;transition:left .3s}
+.or{position:absolute;top:56%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:13px;background:rgba(18,16,14,.8);border:1px solid rgba(255,255,255,.34);z-index:6;font-size:9px;font-weight:600;line-height:24px;color:rgba(255,255,255,.75);text-align:center;transition:left .3s}
+.dtop{position:absolute;top:0;left:0;right:0;height:108px;background:linear-gradient(to bottom,rgba(0,0,0,.5),transparent);z-index:5;pointer-events:none}
+.badge{position:absolute;top:11px;left:11px;z-index:7;background:rgba(255,255,255,.92);border-radius:7px;padding:5px 8px;font-size:8.5px;font-weight:700;letter-spacing:.9px;color:#181B18}
+.prompt{position:absolute;top:38px;left:15px;right:15px;z-index:7;font-size:20px;font-weight:600;line-height:1.13;letter-spacing:-.3px;color:#fff;pointer-events:none}
+.tap1{position:absolute;left:0;right:0;bottom:8px;z-index:7;font-size:9.5px;color:rgba(255,255,255,.62);text-align:center;pointer-events:none}
+.pick-l .door.l{width:66%}.pick-r .door.l{width:34%}
+.pick-l .seam,.pick-l .or{left:66%}.pick-r .seam,.pick-r .or{left:34%}
+.pick-l .door.l .grn,.pick-r .door.r .grn{opacity:.88}
+.pick-l .door.r .veil,.pick-r .door.l .veil{opacity:.6}
+/* static explore tile */
+.xp{background:var(--bg);padding:14px 12px;height:100%}
+.xp .t{font-size:17px;font-weight:700;margin:2px 4px 10px}
+.xc{background:#fff;border-radius:14px;padding:4px 14px 10px}
+.xr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.xr:first-child{border-top:0}
+.xr span{color:var(--ink2)}.xr b{font-weight:600;text-align:right}
+.xf{font-size:11.5px;line-height:1.5;color:var(--ink3);padding-top:8px;border-top:1px solid var(--line)}
+@media (max-width:700px){figure,.notes{margin:0 auto}.pair{justify-content:center}}
+
+.stg{display:inline-flex;border:1px solid var(--green);border-radius:10px;overflow:hidden}
+.stg b{font-size:14px;font-weight:600;padding:9px 16px;color:var(--green);cursor:pointer}
+.stg b.on{background:var(--green);color:#fff}
+.seg{display:inline-flex;background:#fff;border-radius:7px;padding:2px;margin-right:-6px}
+.seg b{font-size:11px;font-weight:600;color:var(--ink2);padding:3px 9px;border-radius:5px;cursor:pointer}
+.seg b.on{background:var(--green);color:#fff}
+.grid .sub{grid-column:1/-1;font-size:11.5px;color:var(--ink3);padding:4px 0 0}
+.rail{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.14);display:flex;gap:10px;padding:8px;cursor:pointer}
+.rail div{flex:0 0 74px;height:54px;border-radius:8px;background:#ddd center/cover}
+.rail p{margin:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.rail b{font-size:13px}.rail span{font-size:11px;color:var(--ink2);margin-top:2px}
+.you{position:absolute;bottom:0;top:0;width:0;border-left:1.5px dashed #111;pointer-events:none}
+.you span{position:absolute;top:-4px;left:5px;font-size:9.5px;font-weight:600;white-space:nowrap;background:#fff;padding:1px 4px;border-radius:4px}
+.panel{background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.panel h3{margin-bottom:8px}
+.kr{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.kr:first-child{border-top:0}
+.kr span{flex:0 0 96px;color:var(--ink2)}.kr b{flex:1;min-width:0}.kr em{font-style:normal;font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.kr u{flex:0 0 18px;text-decoration:none;color:var(--ink3);cursor:pointer;text-align:right}
+.ur{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ur:first-child{border-top:0}
+.ur i{flex:0 0 54px;height:40px;border-radius:7px;background:#ddd center/cover}
+.ur p{margin:0;min-width:0;font-size:13px;line-height:1.35;color:var(--ink)}
+.ur b{display:block}.ur span{display:block;font-size:12px;color:var(--ink2)}.ur small{display:block;font-size:11.5px;color:var(--green)}
+.fine{font-size:12px;line-height:1.5;color:var(--ink3);margin:8px 0 0}
+.edit{font-style:normal;color:var(--ink3);margin-left:4px}
+h3{margin-top:0}
+</style></head><body>
+<h1>详细设计：Search 页找社区 + Feed 里用问题卡学偏好</h1>
+<p>你定了版本四，并且要在主 feed 里用问题卡和取舍卡学到买家的偏好来做推荐。这页是完整方案：两台手机都能点，下面每一节写清楚要做什么、依据是什么、分几步上。</p>
+<p>页面上有一个开关：<strong>「第一步」只用卡片上已有的数据</strong>（不碰 FMLS，现在就能做）；<strong>「FMLS 放行后」</strong>多出房型、配套、年代、面积、HOA。两台手机会跟着变。</p>
+<div class="stage" id="stg" style="height:auto;margin:14px 0;overflow:visible;border-radius:0"></div>
+
+<h2>一、整体思路</h2>
+<table>
+<tr><th style="width:110px"></th><th>Search 页（找）</th><th>Feed（看）</th></tr>
+<tr><td><b>买家的状态</b></td><td>心里有条件，想快点找到</td><td>随便看看，还说不清要什么</td></tr>
+<tr><td><b>我们做什么</b></td><td>给条件、类别、一屏六个的格子</td><td>在片子之间插问题卡和取舍卡，一次只问一件事</td></tr>
+<tr><td><b>结果</b></td><td><b>筛掉</b>不符合的</td><td><b>不删任何社区</b>，只把合适的排到前面</td></tr>
+<tr><td><b>共用</b></td><td colspan="2">同一份偏好。Feed 里答的题会让 Search 的格子按「最合适的在前」排；Search 里选的预算和城市也算作偏好，让 feed 后面的片子更对路。</td></tr>
+</table>
+
+<h2>二、Search 页</h2>
+<div class="try">试一试：点 <b>Any price</b> 拖滑块；点上面那排类别；点一个格子进去看片子（左右滑是在这批结果里翻）；右上角 <b>Map</b> 切到地图。</div>
+<div class="pair"><figure><div id="finder"></div></figure>
+<div class="notes">
+<div class="note"><h3>1　默认是格子，地图在右上角</h3><p>现在 Search 一进来是地图。改成一进来是格子，地图用右上角的 <span class="en">List | Map</span> 切换，地图本身的行为不变，只是只显示符合条件的社区。搜索框还在最上面，打字搜索照旧。</p></div>
+<div class="note"><h3>2　三个条件加一个「更多」</h3><p>一行字：在哪、预算、<span id="n-home">（房型要等 FMLS）</span>、更多。点哪个只开哪一个的选择页。预算是价格分布图加两个滑块；在哪是社区点图加城市。每个选项后面的数字是「选它还剩几个」。</p></div>
+<div class="note"><h3>3　一排类别</h3><p id="n-kinds"></p></div>
+<div class="note"><h3>4　格子</h3><p>两列，一屏六个：封面、名字、城市、价格、学校等级。排序是「最合适的在前」：买家在 feed 里答过题、点过心，就按那个排；什么都没有时按现在 feed 的默认顺序。</p></div>
+<div class="note"><h3>5　点一个格子</h3><p>进去是这个社区的片子，和 feed 的卡片一样；左右滑是在这批结果里翻，左上角「‹ 16 places」回到格子。</p></div>
+<div class="note"><h3>6　筛到没有</h3><p>格子上面写「没有完全符合的」，下面直接列出只差一个条件的社区，不留空页。</p></div>
+</div></div>
+<p style="margin-top:14px"><strong>要推翻的旧规则。</strong>Search 页的代码里记着你之前定的三条：不放任何筛选（7 月）、不放镜头条（11 月 27 日去掉学校筛选）、抽屉只给打字搜索用且地图永远是主体（9 月）。版本四把这三条都改了，我会把文件头的规则改写成新的，旧的留作历史。</p>
+
+<h2>三、Feed：问题卡和取舍卡</h2>
+<h3 style="margin-top:14px">现在线上已经有什么</h3>
+<p>问题卡 11 月底就上线了：第 4 张、之后每隔 3 张出一张，题库里 7 道社区题（预算、靠高速、安静还是热闹、新旧、俱乐部、门外有什么、离市区）。问哪道是按「两边社区数最接近」挑的。答完，预算题相当于在那个价位点了两次心；其他题给符合的社区加 8 分（满分 100），另一边减 4 分。You 页有一行「You said」，只能看不能改。</p>
+<h3 style="margin-top:18px">要改的六件事</h3>
+<table>
+<tr><th style="width:26px"></th><th>改什么</th><th>为什么</th></tr>
+<tr><td>1</td><td><b>预算题提前到第 2 张</b>，方向题第 4 张，之后还是每隔 3 张</td><td>打分里价格占 27 分、位置占 26 分，是最重的两项。现在要到第 4 张才问第一题，而且问哪题是看「分得匀不匀」，不一定先问预算。</td></tr>
+<tr><td>2</td><td><b>新增「方向」题</b>：<span class="en">Which side of town?</span> 两扇门是 <span class="en">Up GA-400</span> 和 <span class="en">Up I-85</span></td><td>位置现在只能靠点心慢慢学。59 个社区里 29 个走 GA-400、22 个走 I-85，这是一刀最匀的位置题，而且用的是卡片上已有的「到哪条高速」，不用 FMLS。</td></tr>
+<tr><td>3</td><td><b>同一件事只问一次</b></td><td>我量了：价格、面积、地块、年代、到高速的时间在这批社区里高度相关（贵的就是大的、老的、远的）。所以「新旧」「靠高速」「离市区」其实问的是同一件事，答过预算以后三道里只问一道，而且只在买家预算内的社区里比。</td></tr>
+<tr><td>4</td><td><b>两边都得有地方才问</b></td><td>现在只检查两扇门有没有照片。俱乐部那题左门用的是固定照片，哪怕买家预算里一个俱乐部社区都没有也会问。改成每边至少 2 个社区。</td></tr>
+<tr><td>5</td><td><b>You 页的「You said」可以改</b></td><td>现在答错了只能整个重置。改成一行一条，点开可以换另一边或删掉（右边「Percho 知道的」里的 ✕ 就是这个）。</td></tr>
+<tr><td>6</td><td><b>FMLS 放行后加三样</b>：房型题、门禁取舍卡、门上写真数字</td><td>见下面题库。</td></tr>
+</table>
+
+<h3 style="margin-top:22px">试一试</h3>
+<div class="try">点 <b>下一张</b>：第 2 张是预算题，第 4 张是方向题，点一扇门。看右边两块怎么变：上面是 Percho 学到了什么，下面是接下来会先给你看的社区。卡片右上角的心也能点。答完再去上面 Search 的手机看，格子的顺序也变了。</div>
+<div class="pair"><figure><div id="feed"></div></figure>
+<div class="notes">
+<div class="panel"><h3>Percho 现在知道的</h3><div id="knows"></div></div>
+<div class="panel"><h3>接下来会先给你看</h3><div id="upnext"></div><p class="fine">这两块只在这页上给你看原理，app 的卡片上不加任何说明文字（你 11 月定的）。</p></div>
+</div></div>
+
+<h3 style="margin-top:26px">题库</h3>
+<p>「问题」问的是你要哪种，答案进最重的那几项；「取舍」是两样都好只能偏一边，是加分项。右边的数是现在 59 个社区里两边各有几个。</p>
+<table>
+<tr><th>卡片</th><th>类型</th><th>靠什么判断</th><th>两边各几个</th><th>答完改什么</th><th>状态</th></tr>
+<tr><td><b>预算</b><br><span class="en">Where does your budget sit?</span></td><td>问题</td><td>卡片上的价格</td><td>$525K 上下 / $875K 上下</td><td>价格那 27 分（相当于在那个价位点两次心）</td><td>已有，提前到第 2 张</td></tr><tr><td><b>方向</b><br><span class="en">Which side of town?</span></td><td>问题</td><td>卡片上「到哪条高速」</td><td>GA-400 29 / I-85 22（另有 I-575 4，其他 4）</td><td>位置那 26 分的一半</td><td><b>新</b>，不用 FMLS</td></tr><tr><td><b>房型</b><br><span class="en">A house, or a townhome?</span></td><td>问题</td><td>FMLS：这里卖出的房子是哪种</td><td>只有独栋 38 / 有联排 16</td><td>偏好那 8 分</td><td><b>新</b>，等 FMLS</td></tr><tr><td><b>门禁</b><br><span class="en">Behind a gate, or lower dues?</span></td><td>取舍</td><td>FMLS：配套里的门禁、HOA 月费</td><td>有门禁 16 / 月费 $100 以下且没门禁 15</td><td>偏好那 8 分</td><td><b>新</b>，等 FMLS</td></tr><tr><td><b>新旧</b><br><span class="en">Grown in, or brand new?</span></td><td>取舍</td><td>现在：是不是在售新盘。以后：FMLS 建成年份</td><td>现在 新盘 4 / 其余 55；以后 2005 年前 18 / 2020 年后 24</td><td>偏好那 8 分</td><td>已有，等 FMLS 换数据、门上写地块大小</td></tr><tr><td><b>靠高速</b><br><span class="en">On the highway, or tucked away?</span></td><td>取舍</td><td>卡片上到高速的分钟</td><td>8 分钟内 26 / 13 分钟以上 16</td><td>偏好那 8 分</td><td>已有，和「新旧」只问一道</td></tr><tr><td><b>安静还是热闹</b><br><span class="en">Quiet, or in the middle of it?</span></td><td>取舍</td><td>社区标签</td><td>安静 16 / 能步行 11</td><td>偏好那 8 分</td><td>已有</td></tr><tr><td><b>俱乐部</b><br><span class="en">A club, or no club?</span></td><td>取舍</td><td>名字或片子里有高尔夫俱乐部</td><td>有 14 / 没有 45</td><td>偏好那 8 分</td><td>已有</td></tr><tr><td><b>门外有什么</b><br><span class="en">What's outside the gate?</span></td><td>取舍</td><td>社区标签和周边</td><td>步道湖水 24 / 餐馆 4</td><td>偏好那 8 分</td><td>已有（餐馆那边太少，现在基本问不出来）</td></tr>
+</table>
+<p>不问的：学校（规则一直是不问，只从买家自己点心的地方读）；任何关于「住的是什么人」的问题；泳池（有数的 55 个里 45 个有，月费几乎没差，问不出东西）。</p>
+
+<h3 style="margin-top:22px">什么时候问、问哪道</h3>
+<table>
+<tr><td style="width:150px"><b>位置</b></td><td>第 2 张、第 4 张，之后每隔 3 张片子一张。没有可问的就是普通片子。</td></tr>
+<tr><td><b>顺序</b></td><td>先预算，再方向，再房型（有 FMLS 时），然后在「买家预算和方向以内」的社区里，挑两边最匀的那道取舍。</td></tr>
+<tr><td><b>不答</b></td><td>滑走什么都不记。同一道题之后再出现一次，滑走两次就不再问。</td></tr>
+<tr><td><b>不用问了</b></td><td>点心已经说明了的就不问：三次点心定出了价位就不问预算；点的心都在同一边就不问方向。</td></tr>
+<tr><td><b>另一边还在</b></td><td>每 12 张里留一张给买家没选的那一边（你 11 月 30 日定的：平台要开放，不替买家做决定）。</td></tr>
+<tr><td><b>门上的照片</b></td><td>两扇门都要有照片：固定挑好的片子画面，没有就用那一边社区的封面。</td></tr>
+</table>
+
+<h3 style="margin-top:22px">You 页</h3>
+<div class="pair"><figure><div class="phone" style="height:330px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="xp"><div class="t" style="font-size:12px;letter-spacing:.06em;color:var(--ink3)">YOUR PREFERENCES</div><div class="xc">
+<div class="xr" style="border-top:0;padding-bottom:4px"><span style="font-weight:600;color:var(--ink)">You said</span></div>
+<div class="xr"><span>Budget</span><b>Around $525K <i class="edit">›</i></b></div>
+<div class="xr"><span>Side of town</span><b>Up GA-400 <i class="edit">›</i></b></div>
+<div class="xr"><span>Quiet or lively</span><b>A quiet street <i class="edit">›</i></b></div>
+<div class="xf">Tap one to switch sides or remove it.</div></div></div></div></figure>
+<div class="notes"><div class="note"><h3>一行一条，点开能改</h3><p>点一行，下面弹出那道题的两个答案和「Remove」。改了以后 feed 后面的片子和 Search 的排序马上跟着变。登录用户的答案会同步到账号（现在已经是这样）。</p></div></div></div>
+
+<h2>四、数据</h2>
+<table>
+<tr><th style="width:150px">东西</th><th>怎么做</th></tr>
+<tr><td><b>第一步用的</b></td><td>城市、价格、学校等级、到高速的分钟和哪条高速、现有标签（安静、能步行、步道湖水、俱乐部）。全部已经在 app 拿到的数据里，Search 页直接在手机上筛，不用新接口。</td></tr>
+<tr><td><b>FMLS 的社区数字</b></td><td>新建一张只有服务器能读的表，每个社区一行：成交套数、房型比例、建成年份、面积、地块、HOA 月费（各取中间那套和中间八成的范围）、各项配套出现的比例。由一个脚本从 FMLS 近两年成交算出来，每周跑一次。</td></tr>
+<tr><td><b>社区怎么对上</b></td><td>沿用 /admin/fmls 那套：小区名规整后加县名对上，名字一头一尾相同且在 2.5 公里内也算。对不上的放一张手工对照表（现在已知 3 个：Del Webb、Sawnee Village、Palisades）。</td></tr>
+<tr><td><b>先给你看再给买家看</b></td><td>算出来的数先进 /admin/fmls 的一个新页签，你能逐个社区核对。确认后才写进社区档案，app 和 Explore 页才看得到。</td></tr>
+<tr><td><b>FMLS 这道闸</b></td><td>社区档案是公开可读的，写进去就等于进了 iOS app。所以「写进档案」这一步要等两件事：合同把 iOS app 加进去；FMLS 书面答复「按社区汇总的成交统计」可以给买家看。在那之前，这些数只在 admin 里。合同终止时删掉这张表、重建档案就清干净了。</td></tr>
+<tr><td><b>Explore 页</b></td><td>放行后每个社区页多一块 <span class="en">Homes here</span>：房型、年代、面积、地块、HOA、配套，底下一行写依据（「来自这里近两年卖出的 130 套」）。筛得出来的东西，页面上查得到。</td></tr>
+</table>
+
+<h2>五、分三步</h2>
+<table>
+<tr><th style="width:120px"></th><th>做什么</th><th>你在手机上看到什么</th><th>卡在哪</th></tr>
+<tr><td><b>第一步</b><br>不用 FMLS</td><td>Search 页改成格子加条件（在哪、预算、学校、高速、四个类别）；结果里左右翻片子；feed 的预算题提前、新增方向题、同一件事只问一次、每边至少 2 个社区；You said 可改</td><td>Search 一进来是格子；feed 第 2 张问预算、第 4 张问方向</td><td>只改 app 的界面代码，不加原生组件，可以发 OTA</td></tr>
+<tr><td><b>第二步</b><br>只在后台</td><td>FMLS 社区数字的表、脚本、手工对照表、/admin/fmls 新页签</td><td>admin 里能逐个社区看数字，买家看不到任何变化</td><td>要一次数据库迁移（只加表，不改旧表）</td></tr>
+<tr><td><b>第三步</b><br>FMLS 放行后</td><td>Search 加房型、配套、年代、面积、HOA 和六个新类别；feed 加房型题、门禁取舍卡，门上写真数字；Explore 页加 Homes here</td><td>上面开关切到「FMLS 放行后」的样子</td><td>FMLS 书面答复加 app 修订</td></tr>
+</table>
+<p>第一步和第二步可以同时做。社区从 59 个涨到几百个以后，现在「一次把所有片子社区发给手机」的做法会变重（现在 59 个约 400 KB），到时要给 Search 做一个精简的列表接口，这个我记在方案里，不在这三步内。</p>
+
+<h2>六、要你定的</h2>
+<div class="ask" style="margin-top:8px">
+<p>1. <strong>Search 一进来是格子、地图退到右上角</strong>，可以吗？这会改掉你之前给 Search 定的三条规则。</p>
+<p>2. <strong>点格子进去是片子</strong>（这页画的），还是直接进 Explore 页？</p>
+<p>3. <strong>第 2 张就问预算、第 4 张问方向</strong>，可以吗？新用户的第一张还是片子。</p>
+<p>4. 三张新卡的英文：<span class="en">Which side of town? · Up GA-400 / Up I-85</span>；<span class="en">A house, or a townhome? · A house and a yard / A townhome</span>；<span class="en">Behind a gate, or lower dues? · A gated community / Open streets</span>。要改直接说。</p>
+<p>5. <strong>给 FMLS 的那封信</strong>要不要我起草（问按社区汇总的成交统计能不能给买家看，连同把 iOS app 加进合同）？</p>
+<p style="color:var(--ink2);margin:0">没有要改的就回「按这个做第一步」。这页只是设计，app 没有动。</p>
+</div>
+
+<script>
+const C=[{"n":"White Columns","c":"Alpharetta","co":"Fulton","p":1200,"f":[["$1.2M","asking price"],["A+","school grade"],["20 min","to GA-400"]],"g":"A+","m":20,"cor":"GA-400","tg":["club","quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg","lat":34.1495,"lng":-84.3285,"ns":39,"ty":["H"],"am":["pool","club","tennis","golf"],"yb":"O","sb":"L","hb":"M","lot":0.33},{"n":"Rivermoore Park","c":"Suwanee","co":"Gwinnett","p":1100,"f":[["$1.1M","median asking price"],["A+","school grade"],["10 min","to I-85"]],"g":"A+","m":10,"cor":"I-85","tg":["quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg","lat":34.0646,"lng":-84.1017,"ns":28,"ty":["H"],"am":["pool","club","tennis","play"],"yb":"O","sb":"L","hb":"M","lot":0.33},{"n":"Hillshire","c":"Cumming","co":"Forsyth","p":694,"f":[["$694K","median asking price"],["A−","school grade"],["15 min","to GA-400"]],"g":"A−","m":15,"cor":"GA-400","tg":["club","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg","lat":34.2652,"lng":-84.1874,"ns":9,"ty":["H"],"am":[],"yb":"N","sb":"M","hb":"L","lot":0.33},{"n":"Reunion","c":"Hoschton","co":"Hall","p":650,"f":[["$650K","median asking price"],["A−","school grade"],["11 min","to I-985"]],"g":"A−","m":11,"cor":"I-85","tg":["club","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg","lat":34.1225,"lng":-83.8666,"ns":80,"ty":["H"],"am":["pool","club","tennis","play","pickle","golf"],"yb":"M","sb":"M","hb":"M","lot":0},{"n":"Great Sky","c":"Canton","co":"Cherokee","p":579,"f":[["$579K","median asking price"],["B","school grade"],["12 min","to I-575"]],"g":"B","m":12,"cor":"I-575","tg":["quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg","lat":34.2807,"lng":-84.4928,"ns":157,"ty":["H"],"am":["pool","club","tennis","play","pickle"],"yb":"N","sb":"M","hb":"M","lot":0},{"n":"Waterhaven","c":"Cumming","co":"Forsyth","p":679,"f":[["$679K","median asking price"],["A+","school grade"],["3 min","to GA-400"]],"g":"A+","m":3,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg","lat":34.2017,"lng":-84.1205,"ns":9,"ty":["T"],"am":["pool","club","pickle","gated"],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Fripp Island","c":"Fripp Island","co":"Beaufort","p":829,"f":[["$829K","median asking price"],["3 mi","of beach"],["40 min","to Beaufort"]],"g":"3 mi","m":40,"cor":null,"tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/2225ec63-bd01-4f57-a831-83472a6d24ba/8eeff77c-02d4-435f-bffd-d84bb0e35d84.jpg","lat":32.3159,"lng":-80.4836,"ns":0,"ty":null,"am":null,"yb":null,"sb":null,"hb":null,"lot":null},{"n":"Del Webb at Chateau Elan","c":"Hoschton","co":"Hall","p":577,"f":[["$577K","median asking price"],["A","school grade"],["10 min","to I-85"]],"g":"A","m":10,"cor":"I-85","tg":["quiet","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/26208653-037c-4cd6-919e-1e819c8dad35/6ec7be0b-ab77-4e9d-903d-4ab999f58fa7.jpg","lat":34.1069,"lng":-83.8538,"ns":58,"ty":["H"],"am":["pool","club","tennis","pickle"],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"IveyBrooke","c":"Alpharetta","co":"Fulton","p":556,"f":[["$556K","median asking price"],["A+","school grade"],["3 min","to GA-400"]],"g":"A+","m":3,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/29b87dd0-6320-42a4-8c12-cce9756cb0b8/1486d35b-59b7-4dd4-a40f-f3f3685934c4.jpg","lat":34.0428,"lng":-84.3093,"ns":12,"ty":["T"],"am":[],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Millcroft","c":"Buford","co":"Gwinnett","p":465,"f":[["$465K","Buford homes"],["A−","school grade"],["6 min","to I-985"]],"g":"A−","m":6,"cor":"I-85","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/37efc228-e601-4482-9074-0cbca59d7fbb/b07469aa-16c7-4126-8393-e58108a28854.jpg","lat":34.0812,"lng":-84.033,"ns":61,"ty":["T"],"am":["pool","gated"],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Water Oak Estates","c":"Lawrenceville","co":"Gwinnett","p":503,"f":[["$503K","median asking price"],["B+","school grade"],["7 min","to GA-316"]],"g":"B+","m":7,"cor":"I-85","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/37ffab21-7677-4431-b26e-c60d07d4cfe4/0cb337d3-f4b4-419b-8e5d-86cb44e768e9.jpg","lat":33.9508,"lng":-83.9166,"ns":64,"ty":["H"],"am":["pool","tennis","play"],"yb":"N","sb":"M","hb":"L","lot":0},{"n":"Grand Cascades","c":"Suwanee","co":"Forsyth","p":790,"f":[["$790K","est. home value"],["A+","school grade"],["13 min","to GA-400"]],"g":"A+","m":13,"cor":"GA-400","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg","lat":34.1076,"lng":-84.1097,"ns":39,"ty":["H"],"am":["pool","club","tennis","play","lake"],"yb":"O","sb":"L","hb":"M","lot":0.33},{"n":"Beacon at Old Peachtree","c":"Lawrenceville","co":"Gwinnett","p":430,"f":[["$430K","median asking price"],["A−","school grade"],["5 min","to I-85"]],"g":"A−","m":5,"cor":"I-85","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/38ca8cd7-d091-4bbe-9eb8-0bbb726a72ff/cb0033e1-0449-4be7-8341-72553f5425f7.jpg","lat":34.0383,"lng":-83.9809,"ns":27,"ty":["H","T"],"am":[],"yb":"N","sb":"S","hb":"L","lot":0},{"n":"Ward's Crossing","c":"Johns Creek","co":"Fulton","p":675,"f":[["$675K","new homes from"],["A+","school grade"],["11 min","to GA-400"]],"g":"A+","m":11,"cor":"GA-400","tg":["new_build"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/4583437f-c06d-42e7-8f40-e36d48dfba2f/fb51d941-998f-41af-b3d4-89bf7260f612.jpg","lat":34.0254,"lng":-84.1986,"ns":35,"ty":["T"],"am":["pool","gated"],"yb":"N","sb":"M","hb":"H","lot":0},{"n":"Woodmont","c":"Canton","co":"Cherokee","p":792,"f":[["$792K","median asking price"],["A","school grade"],["19 min","to I-575"]],"g":"A","m":19,"cor":"I-575","tg":["club","quiet"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/548efb20-f97e-476c-b414-5136232ede86/8ee9b7f1-ffd9-456e-8db9-8b1eaa9482ce.jpg","lat":34.2252,"lng":-84.3469,"ns":77,"ty":["H"],"am":["pool","club","tennis","pickle","golf"],"yb":"M","sb":"L","hb":"L","lot":0.33},{"n":"Laurel Springs","c":"Suwanee","co":"Forsyth","p":1400,"f":[["$1.4M","median asking price"],["A+","school grade"],["12 min","to GA-400"]],"g":"A+","m":12,"cor":"GA-400","tg":["club","quiet"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg","lat":34.0979,"lng":-84.1503,"ns":65,"ty":["H"],"am":["pool","club","tennis","play","pickle","gated","golf"],"yb":"O","sb":"L","hb":"H","lot":0.33},{"n":"River Green","c":"Canton","co":"Cherokee","p":472,"f":[["$472K","median asking price"],["B+","school grade"],["7 min","to I-575"]],"g":"B+","m":7,"cor":"I-575","tg":["quiet","trails","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5b2c5a34-4505-472d-9a2d-ec419ff7bcb5/47e85e0d-4b4a-44bd-832c-85ab59b76e84.jpg","lat":34.2229,"lng":-84.5324,"ns":99,"ty":["H","T"],"am":["pool","club","tennis","play"],"yb":"M","sb":"M","hb":"M","lot":0},{"n":"Towne Village","c":"Sugar Hill","co":"Gwinnett","p":450,"f":[["$450K","new homes from"],["A+","school grade"],["11 min","to I-985"]],"g":"A+","m":11,"cor":"I-85","tg":["new_build"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5d804909-6571-4c56-9ad7-15e21037f41a/a43b190e-c578-46dc-bf83-9b63ae85c03a.jpg","lat":34.1175,"lng":-84.0791,"ns":6,"ty":["T"],"am":[],"yb":"N","sb":"S","hb":"L","lot":0},{"n":"The River Club","c":"Suwanee","co":"Gwinnett","p":589,"f":[["$589K","Suwanee homes"],["A+","school grade"],["13 min","to I-85"]],"g":"A+","m":13,"cor":"I-85","tg":["club","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg","lat":34.0711,"lng":-84.1009,"ns":32,"ty":["H"],"am":["pool","club","tennis","play","gated","golf"],"yb":"M","sb":"L","hb":"H","lot":0.33},{"n":"Echelon","c":"Alpharetta","co":"Cherokee","p":3500,"f":[["$3.5M","median asking price"],["A","school grade"],["20 min","to GA-400"]],"g":"A","m":20,"cor":"GA-400","tg":["club","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/62f6d5cc-7f3e-4346-a585-d06af35403b1/ba760c1c-67e7-4109-8cb5-04e2c282ae84.jpg","lat":34.1948,"lng":-84.2952,"ns":14,"ty":["H"],"am":["club","tennis","gated","golf"],"yb":"N","sb":"L","hb":"M","lot":0.33},{"n":"Sugarloaf Country Club","c":"Duluth","co":"Gwinnett","p":2200,"f":[["$2.2M","median asking price"],["A","school grade"],["11 min","to I-85"]],"g":"A","m":11,"cor":"I-85","tg":["club","quiet","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/65451fbe-debb-4f78-9403-9a538a36994d/908591d8-40f1-4c87-9ad7-f780c0fa57b4.jpg","lat":33.9995,"lng":-84.1091,"ns":58,"ty":["H"],"am":["pool","club","tennis","play","gated","golf"],"yb":"O","sb":"L","hb":"H","lot":0.33},{"n":"Edinburgh","c":"Suwanee","co":"Gwinnett","p":1500,"f":[["$1.5M","median asking price"],["A+","school grade"],["16 min","to I-85"]],"g":"A+","m":16,"cor":"I-85","tg":["quiet"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/74bde38c-efd7-4400-9c08-042f4e70d10b/7da90a50-daf4-42e3-a3b0-58815a92fbdf.jpg","lat":34.0856,"lng":-84.1038,"ns":37,"ty":["H"],"am":["pool","club","tennis","play","gated","golf"],"yb":"M","sb":"L","hb":"H","lot":0.33},{"n":"Arden on Lanier","c":"Cumming","co":"Forsyth","p":985,"f":[["$985K","median asking price"],["B+","school grade"],["7 min","to GA-400"]],"g":"B+","m":7,"cor":"GA-400","tg":["club","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/788e26cf-4212-4d17-a7f0-b4fdcf30c426/4b7584ae-5b8c-4716-9fc1-95c30f1d52a8.jpg","lat":34.203,"lng":-84.0716,"ns":18,"ty":["H"],"am":[],"yb":"N","sb":"M","hb":"M","lot":0.33},{"n":"Hedgerows","c":"Buford","co":"Gwinnett","p":885,"f":[["$885K","median asking price"],["A","school grade"],["6 min","to I-85"]],"g":"A","m":6,"cor":"I-85","tg":["quiet"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/78cd255f-6c5c-4b25-b491-6977adbeb5f8/0cb43f6d-0955-4015-bdea-fbe694ba4169.jpg","lat":34.0782,"lng":-83.9554,"ns":26,"ty":["H"],"am":["pool","club","tennis","play"],"yb":"M","sb":"L","hb":"L","lot":0.33},{"n":"Harvest Park","c":"Suwanee","co":"Gwinnett","p":538,"f":[["$538K","median asking price"],["A+","school grade"],["6 min","to I-85"]],"g":"A+","m":6,"cor":"I-85","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg","lat":34.0446,"lng":-84.0791,"ns":32,"ty":["H","T"],"am":["pool"],"yb":"N","sb":"S","hb":"M","lot":0},{"n":"Millwater Crossing at Hamilton Mill","c":"Dacula","co":"Gwinnett","p":599,"f":[["$599K","median asking price"],["A−","school grade"],["6 min","to I-85"]],"g":"A−","m":6,"cor":"I-85","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7e8d0119-b3c1-44a7-88b3-a293d3168049/fc719a07-454b-433f-a073-76f8e2d8610a.jpg","lat":34.0542,"lng":-83.9052,"ns":0,"ty":null,"am":null,"yb":null,"sb":null,"hb":null,"lot":null},{"n":"Wild Timber","c":"Sugar Hill","co":"Gwinnett","p":822,"f":[["$822K","median asking price"],["A+","school grade"],["15 min","to I-985"]],"g":"A+","m":15,"cor":"I-85","tg":["quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/83a9caea-7a5c-4281-ac66-6c089c5dd466/83e9d491-d060-4331-8b01-6b834d96348f.jpg","lat":34.1129,"lng":-84.0936,"ns":31,"ty":["H"],"am":["pool","club","tennis","play","lake"],"yb":"O","sb":"L","hb":"L","lot":0.33},{"n":"Hillbrooke","c":"Johns Creek","co":"Fulton","p":667,"f":[["$667K","median asking price"],["A+","school grade"],["10 min","to GA-400"]],"g":"A+","m":10,"cor":"GA-400","tg":["walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg","lat":34.0628,"lng":-84.2005,"ns":15,"ty":["H"],"am":["pool","tennis","play"],"yb":"O","sb":"S","hb":"M","lot":0},{"n":"Martin Springs","c":"Lawrenceville","co":"Gwinnett","p":429,"f":[["$429K","median asking price"],["B","school grade"],["5 min","to GA-316"]],"g":"B","m":5,"cor":"I-85","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/87c1a99b-2757-4aed-8f29-d3994be57ba9/71953e8d-cc16-4c91-a705-183f9aae0ab1.jpg","lat":33.9628,"lng":-83.9514,"ns":74,"ty":["H"],"am":["pool","club","play"],"yb":"N","sb":"S","hb":"M","lot":0},{"n":"Arbors at Richland Creek","c":"Buford","co":"Gwinnett","p":525,"f":[["$525K","new homes from"],["A−","school grade"],["12 min","to I-985"]],"g":"A−","m":12,"cor":"I-85","tg":["new_build"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8827a428-2a12-454e-a569-ea497ed01503/7949b680-2e57-49ac-a66e-5119b98966db.jpg","lat":34.1353,"lng":-84.0517,"ns":11,"ty":["H"],"am":[],"yb":"N","sb":"M","hb":"M","lot":0},{"n":"Governors Preserve","c":"Canton","co":"Cherokee","p":870,"f":[["$870K","median asking price"],["A","school grade"],["13 min","to I-575"]],"g":"A","m":13,"cor":"I-575","tg":["club","quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8df9164f-29be-41bb-8943-a0b9b2e68f2a/49289026-9a66-492e-884d-7ccb486a12dd.jpg","lat":34.2702,"lng":-84.4126,"ns":33,"ty":["H"],"am":["pool","tennis","play"],"yb":"N","sb":"L","hb":"L","lot":0.33},{"n":"Twin Lakes","c":"Hoschton","co":"Jackson","p":470,"f":[["$470K","median asking price"],["B+","school grade"],["9 min","to I-85"]],"g":"B+","m":9,"cor":"I-85","tg":["dining","quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8f49085b-7620-41b8-ba06-d240749533ab/694fa3d1-7ee8-4bf1-9317-1c8b8bc3ed40.jpg","lat":34.0778,"lng":-83.7494,"ns":283,"ty":["H"],"am":["pool","club","play"],"yb":"N","sb":"M","hb":"L","lot":0},{"n":"Palisades at Sawnee Village","c":"Cumming","co":"Forsyth","p":571,"f":[["$571K","median asking price"],["B+","school grade"],["4 min","to GA-400"]],"g":"B+","m":4,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/98609fd1-dee4-4b94-a2e1-532aeba04a1e/c83af625-d11e-4481-84f9-a97b6b5a4b75.jpg","lat":34.2157,"lng":-84.1243,"ns":50,"ty":["H","T"],"am":["pool","play","gated"],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Martin's Landing","c":"Roswell","co":"Fulton","p":595,"f":[["$595K","median asking price"],["B+","school grade"],["5 min","to GA-400"]],"g":"B+","m":5,"cor":"GA-400","tg":["quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/a1a0cb50-643f-4a0e-81c5-add5e96a3577/d26360b9-a45f-476c-a324-8bae802de24c.jpg","lat":34.0068,"lng":-84.3155,"ns":129,"ty":["H"],"am":["pool","club","tennis","play","lake"],"yb":"O","sb":"S","hb":"L","lot":0},{"n":"River Walk","c":"Johns Creek","co":"Fulton","p":890,"f":[["$890K","asking price"],["A+","school grade"],["8 min","to I-85"]],"g":"A+","m":8,"cor":"I-85","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/riverwalk-3.jpg","lat":34.0479,"lng":-84.1113,"ns":10,"ty":["H"],"am":["pool","club","tennis","play"],"yb":"O","sb":"M","hb":"L","lot":0.33},{"n":"Heritage at Roswell","c":"Roswell","co":"Fulton","p":565,"f":[["$565K","median asking price"],["A+","school grade"],["10 min","to GA-400"]],"g":"A+","m":10,"cor":"GA-400","tg":["quiet","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/heritage-at-roswell.jpg","lat":34.0608,"lng":-84.3924,"ns":62,"ty":["T"],"am":["pool","club","tennis","gated"],"yb":"O","sb":"S","hb":"H","lot":0},{"n":"Suwanee Green","c":"Suwanee","co":"Gwinnett","p":548,"f":[["$548K","asking price"],["A+","school grade"],["5 min","to I-85"]],"g":"A+","m":5,"cor":"I-85","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg","lat":34.0482,"lng":-84.0661,"ns":10,"ty":["H","T"],"am":["pool","play"],"yb":"M","sb":"M","hb":"M","lot":0},{"n":"Northbrooke","c":"Cumming","co":"Forsyth","p":774,"f":[["$774K","median asking price"],["A−","school grade"],["12 min","to GA-400"]],"g":"A−","m":12,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/c7e84b7c-d8ab-445d-9832-abc6be6e7f79/9efb59ac-1efe-46cb-87f8-b897c77e740d.jpg","lat":34.3087,"lng":-84.1428,"ns":11,"ty":["H"],"am":["pool","club","pickle"],"yb":"N","sb":"M","hb":"H","lot":0},{"n":"Sawnee Village","c":"Cumming","co":"Forsyth","p":670,"f":[["$670K","est. home value"],["B+","school grade"],["4 min","to GA-400"]],"g":"B+","m":4,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cbcdb3ac-696f-48c2-8806-12c52415bf3e/cd59756a-ec8e-4cf6-8169-e19d5c79d9a8.jpg","lat":34.2171,"lng":-84.1293,"ns":92,"ty":["H","T"],"am":["club","gated"],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Aberdeen","c":"Suwanee","co":"Forsyth","p":645,"f":[["$645K","median asking price"],["A+","school grade"],["11 min","to GA-400"]],"g":"A+","m":11,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg","lat":34.0907,"lng":-84.1419,"ns":25,"ty":["H"],"am":["pool","club","tennis","play"],"yb":"O","sb":"M","hb":"L","lot":0.33},{"n":"Park Meadows","c":"Suwanee","co":"Forsyth","p":670,"f":[["$670K","est. home value"],["A+","school grade"],["8 min","to GA-400"]],"g":"A+","m":8,"cor":"GA-400","tg":["dining","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg","lat":34.0901,"lng":-84.1726,"ns":7,"ty":["H"],"am":[],"yb":"M","sb":"S","hb":"M","lot":0},{"n":"Waterside","c":"Peachtree Corners","co":"Gwinnett","p":410,"f":[["$410K","new homes from"],["A+","school grade"],["14 min","to I-285"]],"g":"A+","m":14,"cor":"I-285","tg":["new_build","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/d48b7d41-e9e8-4786-ae63-10a5ae0fef63/94fddc8e-d359-49c0-b4d5-c7abf75477ea.jpg","lat":34.0007,"lng":-84.2265,"ns":118,"ty":["H","T","C"],"am":["pool","club","pickle","gated"],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Sterling on the Lake","c":"Flowery Branch","co":"Hall","p":517,"f":[["$517K","median asking price"],["A−","school grade"],["7 min","to I-985"]],"g":"A−","m":7,"cor":"I-85","tg":["quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/d64c0ee6-dcf5-4580-8218-f573e2d946b9/b76377a3-2d15-4c27-8a5f-c347c80bbd74.jpg","lat":34.1491,"lng":-83.9049,"ns":151,"ty":["H"],"am":["pool","club","tennis","play","pickle","lake"],"yb":"M","sb":"M","hb":"M","lot":0},{"n":"Nottingham Gate","c":"Alpharetta","co":"Fulton","p":670,"f":[["$670K","est. home value"],["A+","school grade"],["8 min","to GA-400"]],"g":"A+","m":8,"cor":"GA-400","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/nottingham-gate.jpg","lat":34.0687,"lng":-84.2232,"ns":3,"ty":null,"am":null,"yb":null,"sb":null,"hb":null,"lot":null},{"n":"Harlow","c":"Roswell","co":"Fulton","p":775,"f":[["$775K","median asking price"],["A+","school grade"],["5 min","to GA-400"]],"g":"A+","m":5,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/df72f7ff-d847-4e61-b984-e29a0040e521/df671f43-25d5-4790-8c64-7607d7c92a7d.jpg","lat":34.052,"lng":-84.3136,"ns":51,"ty":["T"],"am":["pool","club","tennis","pickle","gated"],"yb":"N","sb":"M","hb":"H","lot":0},{"n":"Hemingway","c":"Cumming","co":"Forsyth","p":430,"f":[["$430K","median asking price"],["B+","school grade"],["2 min","to GA-400"]],"g":"B+","m":2,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/df7c27ec-2605-4b48-8e8b-c3721bdb8889/b6b30abc-4dad-4efa-9983-a15930a8a1b8.jpg","lat":34.2805,"lng":-84.0683,"ns":67,"ty":["H","T"],"am":["pool","club","tennis","play","pickle"],"yb":"N","sb":"S","hb":"M","lot":0},{"n":"St. Ives Country Club","c":"Johns Creek","co":"Fulton","p":1700,"f":[["$1.7M","median asking price"],["A+","school grade"],["16 min","to GA-400"]],"g":"A+","m":16,"cor":"GA-400","tg":["club","quiet"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/st-ives.jpg","lat":34.0272,"lng":-84.1792,"ns":51,"ty":["H"],"am":["pool","club","tennis","play","gated","golf"],"yb":"O","sb":"L","hb":"H","lot":0.33},{"n":"Windermere","c":"Cumming","co":"Forsyth","p":869,"f":[["$869K","median asking price"],["A+","school grade"],["13 min","to GA-400"]],"g":"A+","m":13,"cor":"GA-400","tg":["club","quiet","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/e4815c70-8e14-46dc-bb6d-6256b170389e/3f178d4f-8ebf-44ff-b913-386543549da3.jpg","lat":34.1387,"lng":-84.1179,"ns":97,"ty":["H"],"am":["pool","club","tennis","play","golf"],"yb":"O","sb":"L","hb":"M","lot":0.33},{"n":"St Marlo Country Club","c":"Duluth","co":"Forsyth","p":1300,"f":[["$1.3M","median asking price"],["A+","school grade"],["14 min","to I-85"]],"g":"A+","m":14,"cor":"I-85","tg":["club","quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ed21fbc6-e276-42aa-b0fd-61e238776982/4e9e1e44-6af8-4cfc-9771-737a3810d337.jpg","lat":34.0684,"lng":-84.1402,"ns":54,"ty":["H"],"am":["pool","club","tennis","play","gated","golf"],"yb":"O","sb":"L","hb":"H","lot":0.33},{"n":"Windward","c":"Alpharetta","co":"Fulton","p":1000,"f":[["$1M","median asking price"],["A+","school grade"],["3 min","to GA-400"]],"g":"A+","m":3,"cor":"GA-400","tg":["club","quiet","trails","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg","lat":34.0976,"lng":-84.2386,"ns":130,"ty":["H"],"am":["pool","tennis","play","lake"],"yb":"O","sb":"L","hb":"L","lot":0.33},{"n":"Bellmoore Park","c":"Johns Creek","co":"Fulton","p":1100,"f":[["$1.1M","median asking price"],["A+","school grade"],["17 min","to GA-400"]],"g":"A+","m":17,"cor":"GA-400","tg":["quiet"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f00f6784-c71c-442a-89b8-47c426d81cf9/c35549d2-e1c7-45b6-b883-263d75cb89b1.jpg","lat":34.0537,"lng":-84.1549,"ns":35,"ty":["H"],"am":["pool","club","tennis","play","gated"],"yb":"M","sb":"L","hb":"H","lot":0},{"n":"Overlook at Peachtree Corners","c":"Peachtree Corners","co":"Gwinnett","p":581,"f":[["$581K","median asking price"],["B+","school grade"],["9 min","to I-285"]],"g":"B+","m":9,"cor":"I-285","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg","lat":33.9643,"lng":-84.2279,"ns":9,"ty":["T"],"am":[],"yb":"N","sb":"S","hb":"H","lot":0},{"n":"Medlock Bridge","c":"Johns Creek","co":"Fulton","p":800,"f":[["$800K","median asking price"],["A+","school grade"],["15 min","to GA-400"]],"g":"A+","m":15,"cor":"GA-400","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f1fe15ae-ca39-4b8f-b603-e835e166cf8e/75c6645c-c317-4ab3-b52c-94fbac1d9398.jpg","lat":34.031,"lng":-84.1937,"ns":43,"ty":["H"],"am":["pool","club","tennis","play","pickle"],"yb":"O","sb":"L","hb":"M","lot":0},{"n":"Cardinal Lake Estates","c":"Duluth","co":"Gwinnett","p":480,"f":[["$480K","median asking price"],["B","school grade"],["8 min","to I-85"]],"g":"B","m":8,"cor":"I-85","tg":["trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f69b585b-5558-4a1d-bbdd-0bb07ba0e24e/dc69c2fa-e3dd-404e-858e-f136d9f2066e.jpg","lat":33.9799,"lng":-84.1289,"ns":29,"ty":["H"],"am":["pool","club","lake"],"yb":"O","sb":"S","hb":"L","lot":0.33},{"n":"Vickery","c":"Cumming","co":"Forsyth","p":1200,"f":[["$1.2M","median asking price"],["A","school grade"],["11 min","to GA-400"]],"g":"A","m":11,"cor":"GA-400","tg":["dining","trails","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f6c17032-74c6-4535-8d08-6eb6ba352b3e/1be8a0c0-0372-4b74-9e25-adae85363708.jpg","lat":34.1856,"lng":-84.2226,"ns":89,"ty":["H"],"am":["pool","tennis","play","pickle"],"yb":"M","sb":"L","hb":"M","lot":0},{"n":"James Creek","c":"Cumming","co":"Forsyth","p":555,"f":[["$555K","median asking price"],["A+","school grade"],["9 min","to GA-400"]],"g":"A+","m":9,"cor":"GA-400","tg":["quiet","trails"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f87d6e05-3b0b-436e-8952-c0b183a1f9f4/1a119bdf-70c3-41d3-8198-51cf0515e2cf.jpg","lat":34.1274,"lng":-84.1355,"ns":29,"ty":["H"],"am":["pool","club","tennis","play"],"yb":"M","sb":"M","hb":"M","lot":0},{"n":"Westside Commons","c":"Alpharetta","co":"Fulton","p":300,"f":[["$300K","median asking price"],["A+","school grade"],["4 min","to GA-400"]],"g":"A+","m":4,"cor":"GA-400","tg":["dining","walkable"],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f9749e55-147f-448f-933a-a104eb09b58a/74a127fe-58f2-4269-b8e5-fbe74fbd5ba5.jpg","lat":34.0542,"lng":-84.3024,"ns":14,"ty":["C"],"am":["pool"],"yb":"M","sb":"S","hb":"H","lot":0},{"n":"The View at Shiloh Ridge","c":"Kennesaw","co":"Cobb","p":403,"f":[["$403K","Kennesaw homes"],["B+","school grade"],["5 min","to I-75"]],"g":"B+","m":5,"cor":"I-75","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/fa79f3f1-71fb-4767-8dba-af0ec775892f/7ffc4c49-8adf-4934-8dc8-14d5f6051f9e.jpg","lat":34.0019,"lng":-84.5677,"ns":3,"ty":null,"am":null,"yb":null,"sb":null,"hb":null,"lot":null},{"n":"Avensong","c":"Milton","co":"Fulton","p":442,"f":[["$442K","median asking price"],["A+","school grade"],["7 min","to GA-400"]],"g":"A+","m":7,"cor":"GA-400","tg":[],"img":"https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ff0c3ce8-9319-473b-8712-89ee9218bcb0/4f988383-06ac-4272-ac97-96a65e1bbc06.jpg","lat":34.1069,"lng":-84.2628,"ns":38,"ty":["H"],"am":["pool","club","tennis","play"],"yb":"O","sb":"S","hb":"L","lot":0}];
+const $$=(el,s)=>el.querySelector(s);
+const SL='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
+const IC={mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5a4 4 0 0 1 0 5"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',down:'<path d="M8 13V4h9l3 7v2h-6l1 5-2 2-5-7zM8 4H4v9h4"/>',heart:'<path d="M12 20s-7-4.4-9-8.6C1.6 8.2 3.5 4.8 7 4.8c2 0 3.4 1.1 5 2.9 1.6-1.8 3-2.9 5-2.9 3.5 0 5.4 3.4 4 6.6C19 15.6 12 20 12 20z"/>'};
+const TAB={feed:'<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M10 9l5 3-5 3z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',saved:IC.heart,you:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1-4 4-5.5 7.500-5.500s6.500 1.500 7.500 5.500"/>'};
+const GR=["A+","A","A−","B+","B","B−"];
+const EDGE=[300,400,500,600,700,800,900,1000,1250,1500,4000];
+const money=k=>k>=1000?`$${(k/1000).toFixed(2).replace(/\.?0+$/,"")}M`:`$${Math.round(k)}K`;
+const priceText=p=>!p?"Any price":p[0]===null?`${money(p[1])} or less`:p[1]===null?`${money(p[0])} or more`:`${money(p[0])} – ${money(p[1])}`;
+const cityN={};C.forEach(c=>cityN[c.c]=(cityN[c.c]||0)+1);
+const CITIES=Object.keys(cityN).sort((a,b)=>cityN[b]-cityN[a]||a.localeCompare(b));
+const st=c=>c.c==="Fripp Island"?"SC":"GA";
+let STAGE=1;
+
+// ── the buyer, shared by both phones ─────────────────────────────────────────
+// A sketch of the app's own score (packages/shared/src/recommend.ts): price 27,
+// place 26, answers 8. Schools, stated priorities, tags and level are left out.
+const blankP=()=>({lnSum:0,w:0,budget:null,side:null,tally:{},answers:[],liked:[]});
+let P=blankP();
+const priceCentre=()=>P.w?Math.exp(P.lnSum/P.w):null;
+function pricePart(c){if(!P.w)return 0;const gap=Math.abs(Math.log(c.p)-P.lnSum/P.w);const v=gap<=.14?1:Math.max(-.6,1-(gap-.14)/(.75-.14)*1.6);return v*Math.min(1,P.w/2)}
+function placePart(c){let v=(P.tally[c.c]||0)/3;if(P.side)v+=c.cor===P.side.chosen?.5:c.cor===P.side.other?-.25:0;return Math.max(-1,Math.min(1,v))}
+function answersPart(c){let v=0;for(const a of P.answers)v+=a.chosen(c)?1:a.other(c)?-.5:0;return Math.max(-1,Math.min(1,v))}
+const score=c=>27*pricePart(c)+26*placePart(c)+8*answersPart(c);
+const knows=()=>P.w>0||!!P.side||P.answers.length>0||P.liked.length>0;
+const ranked=list=>knows()?[...list].sort((a,b)=>score(b)-score(a)||C.indexOf(a)-C.indexOf(b)):list;
+const listeners=[];const changed=()=>listeners.forEach(f=>f());
+function like(c){if(P.liked.includes(c.n)){P.liked=P.liked.filter(n=>n!==c.n);P.tally[c.c]=(P.tally[c.c]||0)-1;P.lnSum-=Math.log(c.p);P.w-=1}else{P.liked.push(c.n);P.tally[c.c]=(P.tally[c.c]||0)+1;P.lnSum+=Math.log(c.p);P.w+=1}changed()}
+
+// ── filters (Search) ─────────────────────────────────────────────────────────
+const G={
+ where:(c,v)=>v.includes(c.c),
+ price:(c,v)=>(v[0]===null||c.p>=v[0])&&(v[1]===null||c.p<=v[1]),
+ type:(c,v)=>!!c.ty&&v.some(t=>c.ty.includes(t)),
+ school:(c,v)=>{const i=GR.indexOf(c.g);return i>=0&&i<=v},
+ hwy:(c,v)=>c.m!==null&&c.m<=v,
+ am:(c,v)=>!!c.am&&v.every(a=>c.am.includes(a)),
+ built:(c,v)=>!!c.yb&&v.includes(c.yb),
+ size:(c,v)=>!!c.sb&&v.includes(c.sb),
+ hoa:(c,v)=>!!c.hb&&v.includes(c.hb),
+ lot:(c,v)=>c.lot!==null&&c.lot>=v,
+ tag:(c,v)=>v.every(t=>c.tg.includes(t)),
+};
+const isSet=v=>v!==null&&v!==undefined&&!(Array.isArray(v)&&v.length===0);
+const blank=()=>({where:[],price:null,type:[],school:null,hwy:null,am:[],built:[],size:[],hoa:[],lot:null,tag:[]});
+const groupsOn=f=>Object.keys(G).filter(k=>isSet(f[k]));
+const misses=(c,f,skip)=>groupsOn(f).filter(k=>k!==skip&&!G[k](c,f[k])).length;
+const hits=(f,skip)=>C.filter(c=>misses(c,f,skip)===0);
+function left(f,k,v){const g={...f};if(["where","type","built","size","hoa"].includes(k))g[k]=[v];else if(k==="am")g[k]=[...new Set([...f.am,v])];else g[k]=v;return hits(g).length}
+const OPT={
+ type:[["H","Houses"],["T","Townhomes"],["C","Condos"]],
+ school:[[2,"A− or better"],[4,"B or better"]],
+ hwy:[[10,"10 min or less"],[15,"15 min or less"]],
+ am:[["pool","Pool"],["club","Clubhouse"],["tennis","Tennis"],["play","Playground"],["pickle","Pickleball"],["gated","Gated"],["golf","Golf"],["lake","Lake"]],
+ built:[["N","Since 2020"],["M","2005 – 2019"],["O","Before 2005"]],
+ size:[["S","Under 2,500"],["M","2,500 – 3,500"],["L","Over 3,500"]],
+ hoa:[["L","Under $100"],["M","$100 – $200"],["H","Over $200"]],
+};
+// [key, word, what it adds to the conditions, the step it arrives in]
+const CATS=[["all","All",()=>({}),1],["trails","Trails & water",()=>({tag:["trails"]}),1],["quiet","Quiet streets",()=>({tag:["quiet"]}),1],["club","Golf club",()=>({tag:["club"]}),1],["walk","Walkable",()=>({tag:["walkable"]}),1],
+ ["new","New",()=>({built:["N"]}),3],["gated","Gated",()=>({am:["gated"]}),3],["lake","On a lake",()=>({am:["lake"]}),3],["town","Townhomes",()=>({type:["T"]}),3],["lots","Big lots",()=>({lot:0.33}),3],["dues","Low dues",()=>({hoa:["L"]}),3]];
+const FMLS_GROUPS=["type","am","built","size","hoa","lot"];
+const NSOLD=C.filter(c=>c.ns>=5).length;
+
+function cardHTML(c,liked){return `<div class="card" style="background-image:url('${c.img}')"><div class="scrim"></div><div class="lbl">◉ ${c.n}</div><div class="corner">${["mute","share","down","heart"].map(k=>`<i ${k==="heart"?'data-act="like"':""} style="${k==="heart"?"cursor:pointer":""}"><svg viewBox="0 0 24 24" style="${k==="heart"&&liked?"fill:#E5484D;stroke:#E5484D":""}">${IC[k]}</svg></i>`).join("")}</div><div class="info"><small>COMMUNITY</small><b>${c.n}</b></div><div class="col"><div><i>⌂</i>Homes</div><div><i class="w">i</i>Explore</div></div><div class="dash"><s></s></div></div>`}
+function doorsHTML(q){return `<div class="card"><div class="doors">${["l","r"].map(s=>`<div class="door ${s}" data-door="${s}"><div class="fld"></div><div class="grn"></div><div class="in">${q[s].img.map(u=>`<div class="plate" style="background-image:url('${u}')"></div>`).join("")}<div class="dl">${q[s].t}</div><div class="ds">${q[s].s}</div></div><div class="veil"></div></div>`).join("")}</div><div class="seam"></div><div class="or">or</div><div class="dtop"></div><div class="badge">${q.kind==="q"?"QUESTION":"TRADE-OFF"}</div><div class="prompt">${q.p}</div><div class="tap1">tap one</div></div>`}
+const tabsHTML=on=>["feed","search","saved","you"].map(t=>`<span class="${on===t?"on":""}"><svg viewBox="0 0 24 24">${TAB[t]}</svg>${t[0].toUpperCase()+t.slice(1)}</span>`).join("");
+const figsHTML=c=>`<div class="figs">${c?c.f.map(x=>`<div class="fig"><b>${x[0]}</b>${x[1]}</div>`).join(""):""}</div>`;
+function dotsSVG(sel,pool,h){const pts=C.filter(c=>c.c!=="Fripp Island");const xs=pts.map(c=>c.lng),ys=pts.map(c=>c.lat);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const X=c=>14+(c.lng-x0)/(x1-x0)*240,Y=c=>(h-14)-(c.lat-y0)/(y1-y0)*(h-32);
+ const lab=CITIES.filter(n=>cityN[n]>=4&&n!=="Fripp Island").map(n=>{const a=pts.filter(c=>c.c===n);return {n,x:a.reduce((s,c)=>s+X(c),0)/a.length,y:a.reduce((s,c)=>s+Y(c),0)/a.length-7}}).filter((l,i,all)=>!all.slice(0,i).some(o=>Math.abs(o.y-l.y)<14&&Math.abs(o.x-l.x)<60));
+ return `<svg class="dots" viewBox="0 0 268 ${h}" style="height:${h}px">${pts.map(c=>{const on=sel(c),inp=pool.includes(c);return `<circle cx="${X(c).toFixed(1)}" cy="${Y(c).toFixed(1)}" r="${on?4.2:3.2}" fill="${on||inp?"#0E4534":"#C4C4C4"}" opacity="${on?1:.75}"/>`}).join("")}${lab.map(l=>`<text x="${l.x.toFixed(0)}" y="${l.y.toFixed(0)}" text-anchor="middle">${l.n}</text>`).join("")}<text x="10" y="${h-6}" style="fill:#8C8C8C;font-weight:500">↙ Atlanta</text></svg>`}
+
+// ── Search ───────────────────────────────────────────────────────────────────
+function Finder(id){
+ const root=document.getElementById(id);
+ const S={f:blank(),cat:"all",view:"list",open:null,sheet:null,res:[]};
+ root.innerHTML=`<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="main" style="flex:1;min-height:0;display:flex;flex-direction:column"></div><div class="tabs">${tabsHTML("search")}</div><div class="dim"></div><div class="sheet"></div></div><div class="ctl"><button data-go="-1">‹ 上一张</button><button data-go="1">下一张 ›</button></div><div class="say"></div>`;
+ const main=$$(root,".main"),dim=$$(root,".dim"),sheet=$$(root,".sheet"),say=$$(root,".say"),ctl=$$(root,".ctl");
+ const catAdd=(k)=>{const add=CATS.find(x=>x[0]===k)[2]();const o={};for(const x in add)o[x]=Array.isArray(add[x])?[...new Set([...(S.f[x]||[]),...add[x]])]:add[x];return o};
+ const eff=()=>({...S.f,...catAdd(S.cat)});
+ const results=()=>ranked(hits(eff()));
+ const near=()=>{const f=eff();return groupsOn(f).length?ranked(C.filter(c=>misses(c,f)===1)).slice(0,6):[]};
+ const moreKeys=()=>STAGE===3?["school","hwy","am","built","size","hoa"]:["school","hwy"];
+ const showBtn=()=>{const n=hits(eff()).length;return n?`Show ${n} ${n===1?"place":"places"}`:"Nothing matches all of it"};
+ const tile=(c,i)=>`<div class="tile" data-open="${i}"><div style="background-image:url('${c.img}')"></div><b>${c.n}</b><span>${c.c} · <em>${c.f[0][0]}</em> · ${c.g}</span></div>`;
+ function render(){
+  if(STAGE===1){FMLS_GROUPS.forEach(k=>S.f[k]=blank()[k]);if(CATS.find(x=>x[0]===S.cat)[3]===3)S.cat="all"}
+  const f=S.f;S.res=results();const res=S.res;
+  if(S.open!==null){const c=res[S.open];ctl.style.visibility="visible";
+   main.innerHTML=`<div class="spare"></div><div class="prow"><span class="bk2" data-act="back">‹ ${res.length} places</span><span class="grow"></span><span class="pl" style="font-weight:500;color:var(--ink2)">${c.c}, ${st(c)}</span><span class="map">◎ Map</span></div>${figsHTML(c)}<div class="stage"><div class="x ${S.dir||""}">${cardHTML(c,P.liked.includes(c.n))}</div></div>`;S.dir="";
+   say.innerHTML=`这批结果的第 ${S.open+1} 个，共 ${res.length} 个。左上角回到格子。`;return}
+  ctl.style.visibility="hidden";
+  const sv=(k,txt,set)=>`<span class="${set?"set":""}" data-pick="${k}">${txt} ▾</span>`;
+  const more=moreKeys().filter(k=>isSet(f[k])).length;
+  const cs=$$(main,".cats"),sx=cs?cs.scrollLeft:0;
+  const cats=CATS.filter(x=>x[3]<=STAGE).map(([k,t])=>{const n=k==="all"?hits(S.f).length:hits({...S.f,...catAdd(k)}).length;return `<span class="${S.cat===k?"on":""}" data-cat="${k}">${t} <small style="color:var(--ink3);font-weight:400;margin-left:3px">${n}</small></span>`}).join("");
+  const nr=res.length?[]:near();
+  const body=S.view==="map"?`<div style="flex:1;position:relative;margin:0 14px 12px">${dotsSVG(()=>false,res,330).replace('class="dots"','class="dots" style="height:100%;margin:0"')}${res[0]?`<div class="rail" data-open="0"><div style="background-image:url('${res[0].img}')"></div><p><b>${res[0].n}</b><span>${res[0].c} · ${res[0].f[0][0]} · ${res[0].g}</span></p></div>`:""}</div>`
+   :`<div class="grid">${res.map(tile).join("")}${nr.length?`<div class="sub">Close: these miss one thing</div>${nr.map((c)=>`<div class="tile" style="opacity:.75"><div style="background-image:url('${c.img}')"></div><b>${c.n}</b><span>${c.c} · <em>${c.f[0][0]}</em> · ${c.g}</span></div>`).join("")}`:""}</div>`;
+  main.innerHTML=`<div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">I want to know about…</span><span class="grow"></span><span class="seg"><b class="${S.view==="list"?"on":""}" data-view="list">List</b><b class="${S.view==="map"?"on":""}" data-view="map">Map</b></span></div>
+  <div class="slots">${sv("where",f.where.length?f.where[0]+(f.where.length>1?` +${f.where.length-1}`:""):"Anywhere",f.where.length)}${sv("price",priceText(f.price),f.price)}${STAGE===3?sv("type",f.type.length?OPT.type.find(o=>o[0]===f.type[0])[1]:"Any home",f.type.length):""}<span data-pick="more">${more?`More · ${more}`:"More"}</span></div>
+  <div class="cats">${cats}</div>
+  <div class="cnt">${res.length?`${res.length} ${res.length===1?"place":"places"}${knows()?" · best match first":""}`:"Nothing matches all of it"}</div>${body}</div>`;
+  $$(main,".cats").scrollLeft=sx;
+  say.innerHTML=S.view==="map"?"地图模式（示意：真机上是现在的 Apple 地图，只显示符合条件的社区，下面是预览卡）。":`${res.length} 个社区${knows()?"，按 feed 里学到的偏好排序":""}。`;
+ }
+ function sheetHTML(){const k=S.sheet,f=S.f;if(!k)return"";
+  const head=t=>`<div class="grab"></div><div class="top"><span>${t}</span><u data-act="reset1">Reset</u></div>`;
+  const foot=`<div class="foot"><button class="btn" data-act="apply">${showBtn()}</button></div>`;
+  const o=(g,v,l,on)=>{const n=left(eff(),g,v);return `<div class="o ${on?"on":""} ${!n&&!on?"zero":""}" data-g="${g}" data-v="${v}"><span>${l}</span><small>${n}</small></div>`};
+  if(k==="price"){const p=f.price||[null,null];const lo=p[0]===null?0:EDGE.findIndex(e=>e>=p[0]),hi=p[1]===null?10:EDGE.findIndex(e=>e>=p[1]);
+   const pool=hits(eff(),"price");const bins=EDGE.slice(0,-1).map((e,i)=>pool.filter(c=>c.p>=e&&c.p<EDGE[i+1]).length);const mx=Math.max(1,...bins);
+   const pc=P.budget;const tick=pc?(()=>{let i=EDGE.findIndex(e=>e>pc)-1;i=Math.max(0,Math.min(9,i));const fr=(pc-EDGE[i])/(EDGE[i+1]-EDGE[i]);return `<div class="you" style="left:${((i+fr)/10*100).toFixed(1)}%"><i></i><span>you said about ${money(pc)}</span></div>`})():"";
+   return head("Budget")+`<div class="body"><div class="pv">${priceText(f.price)}</div><div class="basis" style="padding:0">Each bar is how many places have homes asking that much.</div><div style="position:relative"><div class="hist">${bins.map((b,i)=>`<i class="${i>=lo&&i<hi?"in":""}" style="height:${Math.round(b/mx*100)}%"></i>`).join("")}</div>${tick}</div><div class="rng"><input type="range" min="0" max="10" step="1" value="${lo}" data-r="lo"><input type="range" min="0" max="10" step="1" value="${hi}" data-r="hi"></div><div class="tick"><span>$300K</span><span>$600K</span><span>$900K</span><span>$1.5M+</span></div><div class="basis">Median asking price of the homes for sale in each community.</div></div>`+foot}
+  if(k==="where")return head("Where")+`<div class="body">${dotsSVG(c=>f.where.includes(c.c),f.where.length?[]:hits(eff(),"where"),150)}<div class="opts">${CITIES.map(n=>o("where",n,n,f.where.includes(n))).join("")}</div><div class="basis">One dot is one community with a film.</div></div>`+foot;
+  if(k==="type")return head("Home")+`<div class="body"><div class="opts one" style="padding-top:6px">${OPT.type.map(([v,l])=>o("type",v,l,f.type.includes(v))).join("")}</div><div class="basis">What actually sold in each community over two years. A community with both houses and townhomes counts for both.</div></div>`+foot;
+  const sec=(g,t,sub)=>`<div class="sec"><h5>${t}${sub?`<small>${sub}</small>`:""}</h5><div class="opts">${OPT[g].map(([v,l])=>o(g,v,l,Array.isArray(f[g])?f[g].includes(v):f[g]===v)).join("")}</div></div>`;
+  return head("More")+`<div class="body">${sec("school","School grade")}${sec("hwy","To the highway")}${STAGE===3?sec("am","Shared amenities","all of the chosen")+sec("built","Homes built")+sec("size","Home size","sq ft")+sec("hoa","HOA dues","a month")+`<div class="basis">Amenities, age, size and dues are read from the homes sold in each community since December 2024 (FMLS), ${NSOLD} of ${C.length} communities.</div>`:`<div class="basis">Home kind, amenities, age, size and dues arrive with the FMLS figures.</div>`}</div>`+foot}
+ function drawSheet(){sheet.innerHTML=sheetHTML();sheet.classList.toggle("open",!!S.sheet);dim.classList.toggle("open",!!S.sheet)}
+ root.addEventListener("click",e=>{const t=e.target;let el;
+  if((el=t.closest("[data-go]"))&&S.open!==null){const p=Math.max(0,Math.min(S.res.length-1,S.open+ +el.dataset.go));if(p!==S.open){S.dir=+el.dataset.go>0?"inR":"inL";S.open=p;render()}return}
+  if((el=t.closest('[data-act="like"]'))&&S.open!==null){like(S.res[S.open]);return}
+  if((el=t.closest("[data-view]"))){S.view=el.dataset.view;render();return}
+  if((el=t.closest("[data-cat]"))){S.cat=el.dataset.cat;render();return}
+  if((el=t.closest("[data-open]"))){S.open=+el.dataset.open;S.dir="inR";render();return}
+  if((el=t.closest("[data-pick]"))){S.sheet=el.dataset.pick;drawSheet();return}
+  if((el=t.closest("[data-g]"))){const g=el.dataset.g;let v=el.dataset.v;if(g==="school"||g==="hwy"){v=+v;S.f[g]=S.f[g]===v?null:v}else{const a=S.f[g];S.f[g]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}
+   const y=$$(sheet,".body").scrollTop;drawSheet();$$(sheet,".body").scrollTop=y;render();return}
+  if((el=t.closest("[data-act]"))){const a=el.dataset.act;
+   if(a==="apply"){S.sheet=null;drawSheet()}
+   else if(a==="reset1"){const k=S.sheet;if(k==="more")moreKeys().forEach(x=>S.f[x]=blank()[x]);else S.f[k]=blank()[k];drawSheet();render()}
+   else if(a==="back"){S.open=null;render()}
+   return}
+  if(t===dim){S.sheet=null;drawSheet()}
+ });
+ sheet.addEventListener("input",e=>{const r=e.target.dataset.r;if(!r)return;let lo=+$$(sheet,'[data-r="lo"]').value,hi=+$$(sheet,'[data-r="hi"]').value;
+  if(lo>=hi){if(r==="lo")lo=hi-1;else hi=lo+1;lo=Math.max(0,lo);hi=Math.min(10,hi)}
+  S.f.price=lo===0&&hi===10?null:[lo===0?null:EDGE[lo],hi===10?null:EDGE[hi]];
+  $$(sheet,'[data-r="lo"]').value=lo;$$(sheet,'[data-r="hi"]').value=hi;
+  $$(sheet,".pv").textContent=priceText(S.f.price);[...sheet.querySelectorAll(".hist i")].forEach((b,i)=>b.classList.toggle("in",i>=lo&&i<hi));
+  $$(sheet,".foot .btn").textContent=showBtn();render()});
+ let x0=null;main.addEventListener("pointerdown",e=>{if(e.target.closest(".stage"))x0=e.clientX});
+ window.addEventListener("pointerup",e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>36&&S.open!==null&&!S.sheet){const p=Math.max(0,Math.min(S.res.length-1,S.open+(dx<0?1:-1)));if(p!==S.open){S.dir=dx<0?"inR":"inL";S.open=p;render()}}});
+ listeners.push(()=>{if(S.sheet)drawSheet();render()});
+ render();return {S,render};
+}
+
+// ── Feed ─────────────────────────────────────────────────────────────────────
+const COR_CITIES=cor=>{const n={};C.filter(c=>c.cor===cor).forEach(c=>n[c.c]=(n[c.c]||0)+1);return Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,3).join(" · ")};
+const round25=v=>Math.round(v/25)*25;
+// The bank. `sides(pool)` gives the two matchers and what the doors say.
+const BANK=[
+ {id:"budget",kind:"q",tier:1,stage:1,p:"Where does your budget sit?",open:()=>P.w<3&&!P.budget,
+  sides(){const s=C.map(c=>c.p).sort((a,b)=>a-b);const lo=round25(s[Math.floor(s.length/4)]),hi=round25(s[Math.floor(s.length*3/4)]);const near=v=>c=>Math.abs(Math.log(c.p)-Math.log(v))<=.2;
+   return {l:{t:`Around ${money(lo)}`,s:"",m:near(lo),v:lo},r:{t:`Around ${money(hi)}`,s:"",m:near(hi),v:hi}}},
+  apply(side,sd){P.budget=sd[side].v;P.lnSum+=Math.log(sd[side].v)*2;P.w+=2}},
+ {id:"side",kind:"q",tier:2,stage:1,p:"Which side of town?",open:()=>!P.side&&!sideSettled(),
+  sides(pool){const n={};pool.forEach(c=>{if(c.cor)n[c.cor]=(n[c.cor]||0)+1});const [a,b]=Object.keys(n).sort((x,y)=>n[y]-n[x]);if(!b)return null;
+   return {l:{t:`Up ${a}`,s:COR_CITIES(a),m:c=>c.cor===a,v:a},r:{t:`Up ${b}`,s:COR_CITIES(b),m:c=>c.cor===b,v:b}}},
+  apply(side,sd){P.side={chosen:sd[side].v,other:sd[side==="l"?"r":"l"].v}}},
+ {id:"kind",kind:"q",tier:3,stage:3,p:"A house, or a townhome?",label:"Home",
+  sides:()=>({l:{t:"A house and a yard",s:"Your own four walls and grass",m:c=>!!c.ty&&c.ty.includes("H")&&!c.ty.includes("T")},r:{t:"A townhome",s:"Less to keep up",m:c=>!!c.ty&&c.ty.includes("T")}})},
+ {id:"gate",kind:"t",tier:4,stage:3,p:"Behind a gate, or lower dues?",label:"Gate or dues",
+  sides:()=>({l:{t:"A gated community",s:"Dues mostly over $200 a month",m:c=>!!c.am&&c.am.includes("gated")},r:{t:"Open streets",s:"Dues under $100 a month",m:c=>c.hb==="L"&&!c.am.includes("gated")}})},
+ {id:"new",kind:"t",tier:4,stage:1,axis:"room",p:"Grown in, or brand new?",label:"Old or new",
+  sides:()=>STAGE===3?{l:{t:"Mature trees",s:"Lots around a third of an acre",m:c=>c.yb==="O"},r:{t:"Brand-new streets",s:"Lots around a tenth of an acre",m:c=>c.yb==="N"}}:{l:{t:"Mature trees",s:"Forty years of shade",m:c=>!c.tg.includes("new_build")},r:{t:"Brand-new streets",s:"Nothing has worn out yet",m:c=>c.tg.includes("new_build")}}},
+ {id:"highway",kind:"t",tier:4,stage:1,axis:"room",p:"On the highway, or tucked away?",label:"Highway",
+  sides:()=>({l:{t:"Minutes from the highway",s:STAGE===3?"Homes around 2,400&nbsp;sq&nbsp;ft":"On the road in five",m:c=>c.m!==null&&c.m<=8},r:{t:"Tucked further back",s:STAGE===3?"Homes around 4,800&nbsp;sq&nbsp;ft":"Past the last traffic light",m:c=>c.m!==null&&c.m>=13}})},
+ {id:"quiet",kind:"t",tier:4,stage:1,p:"Quiet, or in the middle of it?",label:"Quiet or lively",
+  sides:()=>({l:{t:"A quiet street",s:"Nobody drives past",m:c=>c.tg.includes("quiet")&&!c.tg.includes("walkable")},r:{t:"Walk to everything",s:"Coffee without the car",m:c=>c.tg.includes("walkable")}})},
+ {id:"club",kind:"t",tier:4,stage:1,p:"A club, or no club?",label:"Club",
+  sides:()=>({l:{t:"Golf, pool and tennis",s:"The course is the back yard",m:c=>c.tg.includes("club")},r:{t:"No club, lower dues",s:"Pay for the house, not the fairway",m:c=>!c.tg.includes("club")}})},
+ {id:"outside",kind:"t",tier:4,stage:1,p:"What's outside the gate?",label:"Outside the gate",
+  sides:()=>({l:{t:"Trails and water",s:"A lake loop before work",m:c=>c.tg.includes("trails")&&!c.tg.includes("dining")},r:{t:"Restaurants nearby",s:"Dinner five minutes away",m:c=>c.tg.includes("dining")}})},
+];
+function sideSettled(){const n={};P.liked.forEach(nm=>{const c=C.find(x=>x.n===nm);if(c.cor)n[c.cor]=(n[c.cor]||0)+1});const v=Object.values(n);return v.length===1&&v[0]>=2}
+// Where the buyer could still land: inside the budget, on the chosen side.
+function plausible(){const a=C.filter(c=>(!P.w||pricePart(c)>=0)&&(!P.side||c.cor!==P.side.other));return a.length>=8?a:C}
+function Feed(id){
+ const root=document.getElementById(id);
+ const S={hist:[],pos:0,skips:{},asked:new Set(),dir:""};
+ root.innerHTML=`<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="main" style="flex:1;min-height:0;display:flex;flex-direction:column"></div><div class="tabs">${tabsHTML("feed")}</div></div><div class="ctl"><button data-go="-1">‹ 上一张</button><button data-go="1">下一张 ›</button></div><div class="say"></div><div class="ctl"><button data-act="again">重新开始</button></div>`;
+ const main=$$(root,".main"),say=$$(root,".say");
+ const isQ=p=>p===1||(p>=3&&(p-3)%4===0);
+ const seen=()=>new Set(S.hist.filter(d=>d.k==="c").map(d=>d.c.n));
+ function nextQuestion(){const pool=plausible();const axes=new Set(P.answers.map(a=>a.axis).filter(Boolean));let best=null;
+  for(const q of BANK){if(q.stage>STAGE||S.asked.has(q.id)||(S.skips[q.id]||0)>=2)continue;if(q.open&&!q.open())continue;if(P.answers.some(a=>a.id===q.id))continue;if(q.axis&&axes.has(q.axis))continue;
+   const sd=q.sides(pool);if(!sd)continue;const l=pool.filter(sd.l.m),r=pool.filter(c=>!sd.l.m(c)&&sd.r.m(c));if(l.length<2||r.length<2)continue;
+   const gain=Math.min(l.length,r.length)/(l.length+r.length)*Math.min(1,(l.length+r.length)/pool.length*1.5);
+   const sk=S.skips[q.id]||0;if(!best||q.tier<best.q.tier||(q.tier===best.q.tier&&(sk<best.sk||(sk===best.sk&&gain>best.gain))))best={q,sd,l,r,gain,sk}}
+  if(!best)return null;const pick=(a,not)=>{const out=[],cities=new Set();for(const c of ranked(a)){if(out.length===3)break;if(cities.has(c.c)||not.includes(c.img))continue;cities.add(c.c);out.push(c.img)}for(const c of ranked(a)){if(out.length===3)break;if(!out.includes(c.img)&&!not.includes(c.img))out.push(c.img)}return out};
+  const li=pick(best.l,[]),ri=pick(best.r,li);const n=Math.min(li.length,ri.length);if(n<2)return null;
+  const sup=(s,a)=>s.s||`${a.length} places near this`;
+  return {k:"x",q:best.q,sd:best.sd,view:{kind:best.q.kind,p:best.q.p,l:{t:best.sd.l.t,s:sup(best.sd.l,best.l),img:li.slice(0,n)},r:{t:best.sd.r.t,s:sup(best.sd.r,best.r),img:ri.slice(0,n)}}}}
+ function deal(){const p=S.hist.length;if(isQ(p)){const q=nextQuestion();if(q){S.asked.add(q.q.id);return q}}
+  const sn=seen();const c=ranked(C.filter(c=>!sn.has(c.n)))[0];return c?{k:"c",c}:{k:"end"}}
+ function render(){while(S.hist.length<=S.pos)S.hist.push(deal());const d=S.hist[S.pos];const c=d.k==="c"?d.c:null;
+  const inner=d.k==="c"?cardHTML(c,P.liked.includes(c.n)):d.k==="x"?doorsHTML(d.view).replace('class="card"',`class="card ${d.done?"pick-"+d.done:""}"`):`<div class="wcard" style="justify-content:center"><h4>That's every place for now.</h4></div>`;
+  main.innerHTML=`<div class="spare"></div><div class="prow">${c?`<span class="pl">${c.c}, ${st(c)} <i>· ${c.co} County</i></span><span class="map">◎ Map</span>`:""}</div>${figsHTML(c)}<div class="stage"><div class="x ${S.dir}">${inner}</div></div>`;S.dir="";
+  say.innerHTML=`第 ${S.pos+1} 张。`+(d.k==="x"?(d.done?"已经答过。":d.q.kind==="q"?"<b>问题卡</b>：点一扇门；点「下一张」就是不答。":"<b>取舍卡</b>：只调顺序，不删任何社区。"):"");
+  panel()}
+ function go(n){const p=Math.max(0,S.pos+n);if(p===S.pos)return;const d=S.hist[S.pos];if(n>0&&d&&d.k==="x"&&!d.done){S.skips[d.q.id]=(S.skips[d.q.id]||0)+1;S.asked.delete(d.q.id)}S.dir=n>0?"inR":"inL";S.pos=p;render()}
+ // a signal re-deals what has not been shown yet
+ function redeal(){S.hist.slice(S.pos+1).forEach(d=>{if(d.k==="x"&&!d.done)S.asked.delete(d.q.id)});S.hist=S.hist.slice(0,S.pos+1)}
+ function panel(){const k=document.getElementById("knows"),u=document.getElementById("upnext");if(!k)return;
+  const rows=[];if(P.budget)rows.push(["Budget",`Around ${money(P.budget)}`,"问题卡","budget"]);if(P.side)rows.push(["Side of town",`Up ${P.side.chosen}`,"问题卡","side"]);
+  P.answers.forEach(a=>rows.push([a.label,a.text,a.kind==="q"?"问题卡":"取舍卡","a:"+a.id]));
+  if(P.liked.length)rows.push(["Liked",P.liked.join(", "),"点心",""]);
+  k.innerHTML=rows.length?rows.map(r=>`<div class="kr"><span>${r[0]}</span><b>${r[1]}</b><em>${r[2]}</em>${r[3]?`<u data-rm="${r[3]}">✕</u>`:"<u></u>"}</div>`).join(""):`<p class="fine" style="margin:0">还什么都不知道。往下翻，答一道题或点一颗心。</p>`;
+  const sn=seen();const up=ranked(C.filter(c=>!sn.has(c.n))).slice(0,5);
+  const why=c=>{const w=[];if(P.w&&pricePart(c)>.5)w.push("价格对");if(P.side&&c.cor===P.side.chosen)w.push("方向对");if((P.tally[c.c]||0)>0)w.push("喜欢过这个城市");P.answers.forEach(a=>{if(a.chosen(c))w.push(a.text)});return w};
+  u.innerHTML=up.map(c=>`<div class="ur"><i style="background-image:url('${c.img}')"></i><p><b>${c.n}</b><span>${c.c} · ${c.f[0][0]} · ${c.g}</span>${knows()?`<small>${why(c).join(" · ")||"—"}</small>`:""}</p></div>`).join("")+(knows()?"":`<p class="fine">现在是默认顺序。</p>`)}
+ root.addEventListener("click",e=>{const t=e.target;let el;
+  if((el=t.closest("[data-door]"))){const d=S.hist[S.pos];if(d.k!=="x"||d.done)return;const s=el.dataset.door,o=s==="l"?"r":"l";d.done=s;el.closest(".card").classList.add("pick-"+s);
+   if(d.q.apply)d.q.apply(s,d.sd);else P.answers.push({id:d.q.id,kind:d.q.kind,axis:d.q.axis,label:d.q.label,text:d.sd[s].t,chosen:d.sd[s].m,other:d.sd[o].m});
+   redeal();changed();setTimeout(()=>{S.dir="inR";S.pos+=1;render();say.innerHTML+=d.q.kind==="q"?" <b>答完：后面的片子按这个排了。</b>":" <b>答完：只调了顺序。</b>"},700);return}
+  if((el=t.closest('[data-act="like"]'))){const d=S.hist[S.pos];if(d.k==="c"){like(d.c);redeal();render()}return}
+  if((el=t.closest('[data-act="again"]'))){P=blankP();S.hist=[];S.pos=0;S.skips={};S.asked=new Set();changed();render();return}
+  if((el=t.closest("[data-go]"))){go(+el.dataset.go);return}});
+ document.addEventListener("click",e=>{const el=e.target.closest("[data-rm]");if(!el)return;const k=el.dataset.rm;
+  if(k==="budget"){P.lnSum-=Math.log(P.budget)*2;P.w-=2;P.budget=null}else if(k==="side")P.side=null;else P.answers=P.answers.filter(a=>"a:"+a.id!==k);
+  redeal();changed();render()});
+ let x0=null;main.addEventListener("pointerdown",e=>{if(e.target.closest(".stage")&&!e.target.closest("[data-door]"))x0=e.clientX});
+ window.addEventListener("pointerup",e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>36)go(dx<0?1:-1)});
+ render();return {S,render,go,reset(){S.hist=[];S.pos=0;S.skips={};S.asked=new Set();render()}};
+}
+
+const F=Finder("finder"),FD=Feed("feed");
+function stageUI(){document.getElementById("stg").innerHTML=`<div class="stg"><b class="${STAGE===1?"on":""}" data-stage="1">第一步：不用 FMLS</b><b class="${STAGE===3?"on":""}" data-stage="3">FMLS 放行后</b></div>`;
+ document.getElementById("n-home").textContent=STAGE===3?"房型":"（房型要等 FMLS）";
+ document.getElementById("n-kinds").innerHTML=STAGE===3?"十个：步道湖水、安静、高尔夫俱乐部、能步行，加上 FMLS 带来的新社区、门禁、湖边、联排、大院子、低 HOA。点一个，格子立刻变；可以和上面的条件叠加。":"第一步四个：步道湖水、安静、高尔夫俱乐部、能步行。这四个用的是 app 里已有的标签。点一个，格子立刻变；可以和上面的条件叠加。FMLS 放行后再加六个。"}
+document.getElementById("stg").addEventListener("click",e=>{const el=e.target.closest("[data-stage]");if(!el)return;STAGE=+el.dataset.stage;stageUI();P=blankP();FD.reset();F.render()});
+stageUI();
+
+</script>
+</body></html>
