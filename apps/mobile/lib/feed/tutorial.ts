@@ -79,7 +79,7 @@ export function tutorialSteps(deckLabel?: string): TutorialStep[] {
 		{
 			target: "you",
 			title: "A few questions along the way",
-			body: "Some cards ask what you’d pick, like your budget. Your answers put places in your order and never hide one. Change them any time on You.",
+			body: "Some cards ask what you’d pick, like your budget. Your answers put the places that fit first. Change them any time on You.",
 		},
 		{
 			target: "search",

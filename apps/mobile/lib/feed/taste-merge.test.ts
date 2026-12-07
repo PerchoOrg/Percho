@@ -38,7 +38,18 @@ describe("readTaste", () => {
 				...EMPTY_SIGNALS,
 				likedCommunityIds: ["c1"],
 				geo: [{ unitId: "city:x", level: "city", right: 2, left: 0 }],
-				answers: [{ axis: "club", cardId: "to-club", chose: "left", at: 5 }],
+				answers: [
+					{ axis: "club", cardId: "to-club", chose: "left", at: 5 },
+					// A list question's answer keeps its option and its words.
+					{
+						axis: "near",
+						cardId: "q-area",
+						chose: "left",
+						option: "city:suwanee-ga",
+						said: "Suwanee",
+						at: 6,
+					},
+				],
 				interest: { c2: 0.5 },
 			},
 			hiddenIds: ["c9"],

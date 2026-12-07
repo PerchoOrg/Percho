@@ -28,6 +28,10 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- Home feed: it now opens by asking about your move — what brings you here, how far along you are, and where you need to be near (or which city, if you already live in Atlanta) — three taps before the first video
+- Home feed: then five questions between the first videos — your budget (five price ranges to tap), a house or a townhome, whether schools decide it, a quiet street or coffee on foot, grown in or brand new
+- Home feed: what you answer decides what you see. New to Atlanta: city videos come first. Just looking around: no more questions until you like a place. Choosing an area: the places that fit everything you said come first. Looking at homes or ready to buy: places over your budget or of the wrong kind of home stop appearing, and homes for sale in the places that fit are mixed in
+- Home feed: "Which side of town" now comes later, as one of the either-or cards
 - Five more neighbourhood films — Bellmoore Park, River Walk, Grand Cascades, Arden on Lanier and Fripp Island — now end on the page of places around the neighbourhood, as Avensong and Windward do; the films themselves are unchanged
 - Search opens on the list of neighbourhoods, with the map behind a List | Map switch in the search box
 - The home feed asks your budget on its second card and which side of town on its fourth

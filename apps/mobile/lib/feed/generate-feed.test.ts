@@ -943,6 +943,13 @@ describe("the v2 trade-off bank", () => {
 		for (const q of TRADEOFFS) {
 			expect(q.prompt.length).toBeGreaterThan(0);
 			expect(q.axis.length).toBeGreaterThan(0);
+			// A list question (phase759) has rows, not doors.
+			if (q.options !== undefined) {
+				const labels = q.options.map((o) => o.label);
+				expect(labels.every((l) => l.length > 0)).toBe(true);
+				expect(new Set(q.options.map((o) => o.id)).size).toBe(labels.length);
+				continue;
+			}
 			for (const side of [q.left, q.right]) {
 				expect(side.label.length).toBeGreaterThan(0);
 				// An unlit door has nothing but its support line — it must exist.

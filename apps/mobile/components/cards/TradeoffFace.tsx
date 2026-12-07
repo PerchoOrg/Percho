@@ -367,6 +367,8 @@ interface TradeoffFaceProps {
 export interface DoorOpening {
 	cardId: string;
 	side: "left" | "right";
+	/** A list question's row, by its index (`OptionsFace`); `side` is then unread. */
+	option?: number;
 }
 
 /** How long the doors take to open on a tap. */

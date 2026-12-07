@@ -443,6 +443,12 @@ export interface TradeoffSideV3 {
 	/** How to test a place against this side — the place questions only. */
 	place?: PlaceMatch;
 	/**
+	 * A door that narrows nothing (phase759): "Not for us" under "Do schools
+	 * decide it?". Its `place` is only what pictures it; choosing it states no
+	 * condition and counts for and against no place.
+	 */
+	open?: true;
+	/**
 	 * A figure the door's second line says of the places on this side, worked
 	 * out when the card is dealt (phase741): the middle lot ("Lots around 0.4
 	 * acre"), the middle home ("Homes around 2,400 sq ft"), the middle dues
@@ -484,6 +490,26 @@ export interface TradeoffSideV3 {
 	homes?: number;
 }
 
+/**
+ * What an option of a list question asks of a place (phase759) — the
+ * conditions only an opening question states, read on the phone
+ * (`lib/feed/opening.ts`): a price band, a place to be near, a city.
+ */
+export type OptionMatch =
+	| { field: "priceBand"; from: number; to: number }
+	| { field: "near"; lat: number; lng: number; miles: number }
+	| { field: "unit"; value: string };
+
+/** One row of a list question. */
+export interface QuestionOptionV3 {
+	id: string;
+	label: string;
+	/** A second, smaller line: "New to the area". */
+	support?: string;
+	/** Absent: the option narrows nothing ("Nowhere in particular"). */
+	where?: OptionMatch;
+}
+
 export interface TradeoffCardV3 {
 	kind: "tradeoff";
 	id: string;
@@ -510,13 +536,30 @@ export interface TradeoffCardV3 {
 	 */
 	places?: boolean;
 	/**
-	 * Its turn among the questions that speak to the heaviest parts of the
-	 * score (phase741): 1 the budget (price), 2 the side of town (place), 3
-	 * the kind of home. They are asked first and in that order, and are the
-	 * only ones the deck's second card may be; the rest go by how evenly they
-	 * split the places.
+	 * Its turn among the opening questions (phase741; eight of them since
+	 * phase759, `part`). They are asked first and in that order; the rest of
+	 * the bank are trade-offs, asked by how evenly they split the places.
 	 */
-	first?: 1 | 2 | 3;
+	first?: number;
+	/**
+	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
+	 * `/demos/feed-questions-v2`: 「可以」): `move` is about the move itself —
+	 * why, how far along, near where — asked before the first film and
+	 * narrowing nothing by itself; `live` is how the buyer wants to live,
+	 * asked between the first films, each answer a condition on the places.
+	 */
+	part?: "move" | "live";
+	/**
+	 * A list question (phase759): three to six rows, one to tap, in place of
+	 * the two doors — why are you here, how far along, a price band. `left`
+	 * and `right` are then empty and nothing draws them.
+	 */
+	options?: readonly QuestionOptionV3[];
+	/**
+	 * Kept for the answers it already has and never asked again (phase759):
+	 * the two-figure budget, which the price bands replaced.
+	 */
+	retired?: true;
 	/**
 	 * What it asks, when the bank asks one thing more than one way (phase741).
 	 * In this catalogue price, home size, lot, age and the drive move together

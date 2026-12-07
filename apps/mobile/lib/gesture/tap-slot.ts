@@ -143,6 +143,20 @@ export function aroundLinkUrl(target: string): string | null {
 export const DOOR_LEFT_TAP_TARGET = "door-left";
 export const DOOR_RIGHT_TAP_TARGET = "door-right";
 
+/**
+ * A row of a list question (phase759): the target carries WHICH option — its
+ * index in the card's `options`.
+ */
+const OPTION_TAP_PREFIX = "option:";
+export const optionTapTarget = (index: number) =>
+	`${OPTION_TAP_PREFIX}${index}`;
+/** The index an option target carries, or null for any other target. */
+export function optionTapIndex(target: string): number | null {
+	if (!target.startsWith(OPTION_TAP_PREFIX)) return null;
+	const digits = target.slice(OPTION_TAP_PREFIX.length);
+	return /^\d+$/.test(digits) ? Number(digits) : null;
+}
+
 /** The exclusive-tap gesture's slot; never read by the card faces. */
 export interface TapSlot {
 	/** Latest tap-target id, or `null` when the last release was not a tap. */

@@ -47,8 +47,9 @@
  */
 import type { GlanceCell } from "@percho/shared/glance";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
-import { TRADEOFFS } from "./content";
 import type { GeoUnit } from "./geo-unit";
+import { openingProgress } from "./opening";
+import type { TradeoffAnswer } from "./signals";
 
 /**
  * Which card the block is a read of. `empty` belongs to no card — the deck
@@ -71,18 +72,23 @@ export type PlaceBlockKind =
  * through the opening questions the buyer is (phase753; owner, on
  * `/demos/feed-question-header-v2`: 「feed页改 you页不用动」):
  *
- *     Question 2 of 3
- *     ▬▬▬▬▬  ▬▬▬▬▬  ▭▭▭▭▭
- *     Answers change the order, never hide a place.
+ *     Question 2 of 8
+ *     ▬▬ ▬▬ ▭▭ ▭▭ ▭▭ ▭▭ ▭▭ ▭▭
+ *     So we show you the right places.
  *
- * and, on the trade-offs after them, "Trade-off" over that line and the way to
- * the You tab, where the answers are kept and changed. It replaced "Your
- * preferences" over an empty figures row.
+ * and, on the trade-offs after them, "Trade-off" over what an answer does and
+ * the way to the You tab, where the answers are kept and changed. It replaced
+ * "Your preferences" over an empty figures row.
+ *
+ * Eight since phase759 — fewer for a buyer whose path is shorter
+ * (`opening.ts`) — and the line under the bar says what the part is for: the
+ * questions about the move choose what is shown; the rest order it. It read
+ * "never hide a place" until a buyer looking at homes could be dealt a deck
+ * without the places over their budget.
  */
 const TRADEOFF_LEAD = "Trade-off";
-const QUESTION_NOTE = "Answers change the order, never hide a place.";
-/** The opening questions (`first` 1–3), in the bank's order. */
-const OPENERS = TRADEOFFS.filter((q) => q.first !== undefined).map((q) => q.id);
+const MOVE_NOTE = "So we show you the right places.";
+const QUESTION_NOTE = "Places that fit your answers come first.";
 
 export interface PlaceBlockModel {
 	/** The card this block is a read of. `null` in the `empty` state. */
@@ -125,8 +131,8 @@ export interface PlaceBlockInput {
 	card: FeedCardV3 | undefined;
 	geoUnits: readonly GeoUnit[];
 	communities: readonly CommunityCardV3[];
-	/** The questions answered, by card id — a question card's progress. */
-	answers?: readonly { cardId: string }[] | undefined;
+	/** The questions answered — a question card's progress. */
+	answers?: readonly TradeoffAnswer[] | undefined;
 }
 
 /**
@@ -344,24 +350,18 @@ export function placeBlockModel({
 					question: { note: QUESTION_NOTE, toYou: true },
 				};
 			}
-			// Counted by what the buyer has answered, not by the card's own
-			// turn: a question the deck skips (a budget already known, a side
-			// already settled) leaves no gap in the count.
-			const done = (id: string) =>
-				answers?.some((a) => a.cardId === id) ?? false;
-			const before = OPENERS.filter((id) => id !== card.id && done(id)).length;
-			const filled = before + (done(card.id) ? 1 : 0);
+			const { number, steps } = openingProgress(card.id, answers);
 			return {
 				...EMPTY,
 				activeCardId: card.id,
 				kind: "trade-off",
-				lead: `Question ${Math.min(before + 1, OPENERS.length)} of ${OPENERS.length}`,
+				lead: `Question ${number} of ${steps.length}`,
 				question: {
-					steps: OPENERS.map((id, i) => ({
-						id,
-						state: i < filled ? "on" : i === before ? "here" : "off",
+					steps: steps.map((s) => ({
+						id: s.id,
+						state: s.done ? "on" : s.here ? "here" : "off",
 					})),
-					note: QUESTION_NOTE,
+					note: card.part === "move" ? MOVE_NOTE : QUESTION_NOTE,
 					toYou: false,
 				},
 			};
