@@ -543,10 +543,9 @@ export interface TradeoffCardV3 {
 	first?: number;
 	/**
 	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
-	 * `/demos/feed-questions-v2`: 「可以」): `move` is about the move itself —
-	 * why, how far along, near where — asked before the first film and
-	 * narrowing nothing by itself; `live` is how the buyer wants to live,
-	 * asked between the first films, each answer a condition on the places.
+	 * `/demos/feed-questions-v2`: 「可以」): `move` is asked before the first
+	 * film — why, whether they live in Atlanta, near where; `live` between the
+	 * first films — a buyer's stage and budget, then how to live.
 	 */
 	part?: "move" | "live";
 	/**

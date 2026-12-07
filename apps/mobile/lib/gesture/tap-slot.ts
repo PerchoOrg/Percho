@@ -157,6 +157,12 @@ export function optionTapIndex(target: string): number | null {
 	return /^\d+$/.test(digits) ? Number(digits) : null;
 }
 
+/**
+ * "Skip" on a question card (phase763): turns the page, as a swipe past the
+ * question does — the control says that it may be left unanswered.
+ */
+export const QUESTION_SKIP_TAP_TARGET = "question-skip";
+
 /** The exclusive-tap gesture's slot; never read by the card faces. */
 export interface TapSlot {
 	/** Latest tap-target id, or `null` when the last release was not a tap. */

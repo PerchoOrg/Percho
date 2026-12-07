@@ -36,17 +36,18 @@ import type {
 	TradeoffCardV3,
 	TradeoffSideV3,
 } from "./card-types";
-import { TRADEOFFS } from "./content";
+import { OPTIONS_MAX, TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import {
+	asks,
 	conditionsOf,
 	dealsHomes,
 	missPenalty,
+	newHereOf,
 	openingPath,
 	standingOf,
 	strengthOf,
-	whyOf,
 } from "./opening";
 import {
 	areaFeatures,
@@ -900,9 +901,6 @@ function plausible(
 
 // ─── The opening questions (phase759) ────────────────────────────────────────
 
-/** How many cities "Which area are you looking at?" lists. */
-const AREA_OPTIONS = 5;
-
 /**
  * "Which area are you looking at?" with its cities: the ones with the most
  * filmed places, most first. Null with fewer than two — there is no choice
@@ -921,18 +919,15 @@ function areaCard(
 	}
 	const cities = [...count]
 		.sort((a, b) => b[1].n - a[1].n)
-		.slice(0, AREA_OPTIONS);
+		.slice(0, OPTIONS_MAX);
 	if (cities.length < 2) return null;
 	return {
 		...card,
-		options: [
-			...cities.map(([unit, { name }]) => ({
-				id: unit,
-				label: name,
-				where: { field: "unit" as const, value: unit },
-			})),
-			...(card.options ?? []),
-		],
+		options: cities.map(([unit, { name }]) => ({
+			id: unit,
+			label: name,
+			where: { field: "unit" as const, value: unit },
+		})),
 	};
 }
 
@@ -986,12 +981,10 @@ function pickOpener(ctx: FillContext, part?: "move"): TradeoffCardV3 | null {
 	return null;
 }
 
-/**
- * Someone who said they are only looking is asked nothing more until they
- * like something: a question then has a reason.
- */
+/** Whether the deck may ask now (`asks`): an agent never, someone exploring once they like a place. */
 function asksNow(signals: SignalState): boolean {
-	if (whyOf(signals.answers) !== "looking") return true;
+	const when = asks(signals.answers);
+	if (when !== "after-like") return when === "always";
 	return (
 		signals.likedCommunityIds.length > 0 ||
 		signals.likedListingIds.length > 0 ||
@@ -1589,17 +1582,17 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 			? pool.geoUnits.filter((u) => !!u.videoUrl)
 			: pool.geoUnits;
 	const level = finestAvailableLevel(geoUnits);
-	// Why the buyer is here (`opening.ts`): someone moving within Atlanta
-	// knows its cities and is dealt none; someone new to it gets them first.
-	const why = whyOf(signals.answers);
-	const cityFirst = why === "moving";
+	// Whether they live in Atlanta (`opening.ts`): someone who does knows its
+	// cities and is dealt none; someone new to it gets them first.
+	const newHere = newHereOf(signals.answers);
+	const cityFirst = newHere === true;
 	const homes =
 		input.homes !== undefined && dealsHomes(signals.answers)
 			? input.homes
 			: undefined;
 	const mix =
 		input.listings === false
-			? geoUnits.length > 0 && why !== "local"
+			? geoUnits.length > 0 && newHere !== false
 				? [...CITY_FILM_MIX]
 				: [...COMMUNITY_ONLY_MIX]
 			: mixFor(stage, level);

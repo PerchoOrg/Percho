@@ -1,23 +1,39 @@
 /**
- * OptionsFace (phase759) — a list question's face: the question over three to
- * six rows, one to tap.
+ * OptionsFace — a list question's face: the question over two to four large
+ * buttons, one to tap, and "Skip" in small type under them.
  *
- * The opening questions that have more than two answers — why are you here,
- * how far along, near where, a price band — as `/demos/feed-questions-v2`
- * drew them and the owner approved (2026-12-07: 「可以」). The two-door face
- * (`TradeoffFace`) cannot hold five price bands, and a band is not a picture.
+ * The opening questions with more than two answers — why are you here, how
+ * far along, near where, a price band (`content.ts`).
  *
- * What it keeps of that face, so the two read as one kind of card: the frosted
- * QUESTION badge at 12/12, the serif question at 27/29 under it, "tap one" at
- * the foot, no corner controls. There is no photograph: the rows are the
- * content, on the deep green the app's type is set in.
+ * ── The look (phase763; owner, 2026-12-07) ──────────────────────────────────
  *
- * A row answers by the deck's tap slot, as a door does: a touch arms the row
- * and the feed answers the question (a swipe turns the page). The row tapped
- * fills at once from `opening`, on the UI thread; `chosen` arrives after the
- * answer is recorded and holds it.
+ * phase759 drew this card as a green gradient field with outlined rows
+ * floating in its middle, and the owner's word for it was 丑: 「背景和字还有在
+ * 空间里的布局太丑了」. Of the samples that followed he chose A of
+ * `/demos/question-card-v2` — 「要那种字大大的 看上去就像是button 然后可以skip
+ * option」, 「a吧」, 「skip放到小字放在下面吧」:
+ *
+ *   · a white card, as the app's pages are, with a hairline round it;
+ *   · the question large and bold at the top left, in ink;
+ *   · each answer a solid button in the one green, its words 23pt bold in
+ *     white — nothing else on the card is that colour, so they read as the
+ *     things to press;
+ *   · the buttons stand from the foot up, where a thumb is, and share the
+ *     height: three are taller than four. Never more than four (`OPTIONS_MAX`);
+ *   · the one chosen is ticked and the rest fade;
+ *   · "Skip" under them, small — the question may be left, and says so.
+ *
+ * No gradient, no tint, no second colour: the rulings of the 2026-11-30
+ * restyle (white, ink, one green as type and buttons) hold here too.
+ *
+ * ── How it answers ──────────────────────────────────────────────────────────
+ *
+ * By the deck's tap slot, as a door does: a touch arms the button and the
+ * feed answers the question (a swipe turns the page). The button tapped is
+ * marked at once from `opening`, on the UI thread; `chosen` arrives after the
+ * answer is recorded and holds it. "Skip" arms its own target and the feed
+ * turns the page.
  */
-import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
 	type SharedValue,
@@ -28,50 +44,70 @@ import type {
 	QuestionOptionV3,
 	TradeoffCardV3,
 } from "../../lib/feed/card-types";
-import { type TapSlot, optionTapTarget } from "../../lib/gesture/tap-slot";
-import { colors, redline, redlineRadii } from "../../theme/tokens";
-import { redlineText } from "../../theme/typography";
+import {
+	QUESTION_SKIP_TAP_TARGET,
+	type TapSlot,
+	optionTapTarget,
+} from "../../lib/gesture/tap-slot";
+import { colors, fonts, radii, redline } from "../../theme/tokens";
 import { DOOR_OPEN_MS, type DoorOpening } from "./TradeoffFace";
+import { RedlineIcon } from "./redline/RedlineChrome";
 
-/** The field: the accent, deepened to near black at the foot. */
-const FIELD = ["#1F4A3B", "#0B1F18"] as const;
-const ROW_GAP = 8;
-const ROW_MAX = 56;
-const ROW_MIN = 40;
+const BUTTON_MAX = 78;
+const BUTTON_MIN = 44;
+const BUTTON_GAP = 10;
+/** A button not chosen, once one is. */
+const FADED = 0.32;
+/** The foot: "Skip", in a touch target of its own. */
+const SKIP_HEIGHT = 48;
 
 interface OptionsFaceProps {
 	card: TradeoffCardV3;
-	/** The deck's tap slot. Absent → the rows do not answer. */
+	/** The deck's tap slot. Absent → nothing on the card answers. */
 	tapSlot?: SharedValue<TapSlot>;
-	/** The option already chosen, by id: its row stays filled. */
+	/** The option already chosen, by id: its button stays ticked. */
 	chosen?: string | undefined;
-	/** The row just tapped, written by the feed the moment the tap lands. */
+	/** The button just tapped, written by the feed the moment the tap lands. */
 	opening?: SharedValue<DoorOpening | null>;
 }
 
-function Row({
+function Button({
 	option,
 	index,
 	cardId,
-	on,
+	chosen,
 	tapSlot,
 	opening,
 }: {
 	option: QuestionOptionV3;
 	index: number;
 	cardId: string;
-	on: boolean;
+	/** The chosen option's id, when the question is answered. */
+	chosen: string | undefined;
 	tapSlot?: SharedValue<TapSlot>;
 	opening?: SharedValue<DoorOpening | null>;
 }) {
-	const fill = useAnimatedStyle(() => {
+	const on = chosen === option.id;
+	const answered = chosen !== undefined;
+	const body = useAnimatedStyle(() => {
 		const now = opening?.value;
-		const picked = on || (now?.cardId === cardId && now.option === index);
-		return { opacity: withTiming(picked ? 1 : 0, { duration: DOOR_OPEN_MS }) };
+		const tapped = now?.cardId === cardId ? now.option : undefined;
+		const mine = on || tapped === index;
+		const any = answered || tapped !== undefined;
+		return {
+			opacity: withTiming(any && !mine ? FADED : 1, {
+				duration: DOOR_OPEN_MS,
+			}),
+		};
+	});
+	const tick = useAnimatedStyle(() => {
+		const now = opening?.value;
+		const mine = on || (now?.cardId === cardId && now.option === index);
+		return { opacity: withTiming(mine ? 1 : 0, { duration: DOOR_OPEN_MS }) };
 	});
 	return (
-		<View
-			style={styles.row}
+		<Animated.View
+			style={[styles.button, body]}
 			accessible
 			accessibilityRole="button"
 			accessibilityState={{ selected: on }}
@@ -84,16 +120,30 @@ function Row({
 					}
 				: {})}
 		>
-			<Animated.View style={[styles.rowFill, fill]} pointerEvents="none" />
-			<Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit>
-				{option.label}
-			</Text>
-			{option.support !== undefined && (
-				<Text style={styles.support} numberOfLines={1}>
-					{option.support}
+			<View style={styles.words}>
+				<Text
+					style={styles.label}
+					numberOfLines={1}
+					adjustsFontSizeToFit
+					minimumFontScale={0.7}
+				>
+					{option.label}
 				</Text>
-			)}
-		</View>
+				{option.support !== undefined && (
+					<Text style={styles.support} numberOfLines={1}>
+						{option.support}
+					</Text>
+				)}
+			</View>
+			<Animated.View style={tick}>
+				<RedlineIcon
+					name="check"
+					size={22}
+					color={redline.onPhoto}
+					weight="fill"
+				/>
+			</Animated.View>
+		</Animated.View>
 	);
 }
 
@@ -106,117 +156,137 @@ export function OptionsFace({
 	const options = card.options ?? [];
 	return (
 		<View style={styles.face}>
-			<LinearGradient
-				colors={FIELD}
-				start={{ x: 0, y: 0 }}
-				end={{ x: 0.6, y: 1 }}
-				style={StyleSheet.absoluteFill}
-			/>
-			<View style={styles.badgeSlot} pointerEvents="none">
-				<View style={styles.badge}>
-					<Text style={styles.badgeLabel}>QUESTION</Text>
-				</View>
+			<View style={styles.top} pointerEvents="none">
+				<Text style={styles.kicker}>QUESTION</Text>
+				<Text
+					style={styles.ask}
+					numberOfLines={2}
+					adjustsFontSizeToFit
+					minimumFontScale={0.8}
+				>
+					{card.prompt}
+				</Text>
 			</View>
-			<Text style={styles.ask} numberOfLines={2}>
-				{card.prompt}
-			</Text>
-			<View style={styles.rows}>
+			<View style={styles.buttons}>
 				{options.map((option, index) => (
-					<Row
+					<Button
 						key={option.id}
 						option={option}
 						index={index}
 						cardId={card.id}
-						on={chosen === option.id}
+						chosen={chosen}
 						{...(tapSlot ? { tapSlot } : {})}
 						{...(opening ? { opening } : {})}
 					/>
 				))}
 			</View>
-			<Text style={styles.hint}>tap one</Text>
+			<View style={styles.foot} pointerEvents="box-none">
+				<View
+					style={styles.skip}
+					accessible
+					accessibilityRole="button"
+					accessibilityLabel="Skip this question"
+					{...(tapSlot
+						? {
+								onTouchStart: () => {
+									tapSlot.value = { target: QUESTION_SKIP_TAP_TARGET };
+								},
+							}
+						: {})}
+				>
+					<Text style={styles.skipLabel}>Skip</Text>
+				</View>
+			</View>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	face: { flex: 1, backgroundColor: colors.cardPlainTo, overflow: "hidden" },
-	badgeSlot: { position: "absolute", top: 12, left: 12 },
-	/** The LISTING / COMMUNITY badge verbatim, as the two-door face wears it. */
-	badge: {
-		alignSelf: "flex-start",
-		backgroundColor: "rgba(255,255,255,0.92)",
-		borderRadius: redlineRadii.badge,
-		paddingVertical: 7,
-		paddingHorizontal: 10,
+	/** The page's white, a hairline round it: the feed's one card with an edge. */
+	face: {
+		flex: 1,
+		backgroundColor: colors.surface,
+		borderRadius: radii.card,
+		borderWidth: 1,
+		borderColor: colors.border,
 		overflow: "hidden",
 	},
-	badgeLabel: {
-		...redlineText.listingCard.badge,
+	top: { position: "absolute", top: 24, left: 22, right: 22 },
+	kicker: {
+		fontFamily: fonts.ui,
 		fontSize: 12,
-		color: "#181B18",
+		fontWeight: "700",
+		letterSpacing: 1.1,
+		color: colors.ink3,
+		marginBottom: 10,
 	},
-	/** The two-door face's question: same place, same size. */
+	/** No `lineHeight`: iOS clips auto-shrunk text against an explicit one. */
 	ask: {
-		position: "absolute",
-		top: 48,
-		left: 22,
-		right: 22,
-		...redlineText.question,
-		fontSize: 27,
-		lineHeight: 29,
-		color: redline.onPhoto,
+		fontFamily: fonts.ui,
+		fontSize: 31,
+		fontWeight: "700",
+		letterSpacing: -0.6,
+		color: colors.ink,
 	},
 	/**
-	 * From under a two-line question to over the hint. The rows share the
-	 * height: full size where there is room, shorter on a small card with six.
+	 * From under a two-line question to over "Skip", filled from the foot: the
+	 * buttons share what there is, up to `BUTTON_MAX` each.
 	 */
-	rows: {
+	buttons: {
 		position: "absolute",
-		top: 122,
+		top: 138,
 		left: 16,
 		right: 16,
-		bottom: 40,
-		justifyContent: "center",
-		gap: ROW_GAP,
+		bottom: SKIP_HEIGHT,
+		justifyContent: "flex-end",
+		gap: BUTTON_GAP,
 	},
-	row: {
+	button: {
 		flexGrow: 1,
 		flexShrink: 1,
-		minHeight: ROW_MIN,
-		maxHeight: ROW_MAX,
-		borderRadius: 14,
-		borderWidth: 1,
-		borderColor: "rgba(255,255,255,0.28)",
-		backgroundColor: "rgba(255,255,255,0.08)",
-		paddingHorizontal: 16,
-		justifyContent: "center",
-		overflow: "hidden",
+		minHeight: BUTTON_MIN,
+		maxHeight: BUTTON_MAX,
+		borderRadius: radii.btn,
+		backgroundColor: colors.accent,
+		paddingHorizontal: 20,
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 10,
 	},
-	/** The chosen row: a lighter fill over its own. */
-	rowFill: {
-		...StyleSheet.absoluteFill,
-		backgroundColor: colors.pos,
-	},
+	words: { flexShrink: 1, minWidth: 0 },
 	label: {
-		...redlineText.subtext,
-		fontSize: 17,
-		fontWeight: "600",
+		fontFamily: fonts.ui,
+		fontSize: 23,
+		fontWeight: "700",
+		letterSpacing: -0.3,
 		color: redline.onPhoto,
 	},
 	support: {
-		...redlineText.subtext,
-		fontSize: 12,
-		color: "rgba(255,255,255,0.7)",
+		fontFamily: fonts.ui,
+		fontSize: 14,
+		fontWeight: "500",
+		color: "rgba(255,255,255,0.78)",
 		marginTop: 1,
 	},
-	hint: {
+	foot: {
 		position: "absolute",
 		left: 0,
 		right: 0,
-		bottom: 13,
-		...redlineText.micro,
-		fontSize: 12,
-		color: "rgba(255,255,255,0.6)",
-		textAlign: "center",
+		bottom: 0,
+		height: SKIP_HEIGHT,
+		alignItems: "center",
+	},
+	/** A target of its own, clear of the last button: not the foot's whole width. */
+	skip: {
+		height: SKIP_HEIGHT,
+		paddingHorizontal: 36,
+		justifyContent: "center",
+	},
+	skipLabel: {
+		fontFamily: fonts.ui,
+		fontSize: 14,
+		fontWeight: "500",
+		color: colors.ink2,
 	},
 });

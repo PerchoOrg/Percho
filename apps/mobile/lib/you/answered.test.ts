@@ -63,7 +63,7 @@ describe("answeredRows", () => {
 	it("reads a list question as the row tapped, in the card's own words", () => {
 		expect(
 			answeredRows([
-				{ axis: "why", cardId: "q-why", chose: "left", option: "moving" },
+				{ axis: "why", cardId: "q-why", chose: "left", option: "renting" },
 				{
 					axis: "near",
 					cardId: "q-area",
@@ -77,7 +77,7 @@ describe("answeredRows", () => {
 			{
 				cardId: "q-why",
 				prompt: "What brings you here?",
-				label: "I’m moving to Atlanta",
+				label: "Renting",
 			},
 			{
 				cardId: "q-area",
