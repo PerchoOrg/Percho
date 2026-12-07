@@ -22,7 +22,16 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 13:00 UTC — phase747: the city summary is a table refreshed every hour
+## 2026-12-07 12:55 UTC — phase749: the city summary refreshes once a day
+
+**Objective**: Owner, on phase747's hourly job: 「不用每小时 每天凌晨跑一次就行」.
+**Actions**: `supabase/migrations/20261207140000_city_geo_units_daily.sql` — `refresh-city-geo-units` unscheduled and scheduled again at `17 11 * * *` (11:17 UTC: 3:17 am Pacific, this Mac's zone, 6:17 am in Atlanta; an hour later in daylight saving); the table comment says daily. `lib/feed/geo-units.ts` header likewise.
+**Decisions**: "凌晨" read in Pacific time, the owner's Mac's zone; Atlanta is still before its morning then.
+**Verified**: the migration run in a rolled-back transaction on production read `17 11 * * *`; the live job still read `17 * * * *` after it.
+
+---
+
+## 2026-12-07 12:45 UTC — phase747: the city summary is a table refreshed every hour
 
 **Objective**: Owner, on phase746's finding that the feed's `city_geo_units` read ran past the anon 3 s timeout: 「城市汇总是offline job 数据不要求100%准确 过一段时间更新一次就好 不能实时计算 fix it！」.
 **Actions**:

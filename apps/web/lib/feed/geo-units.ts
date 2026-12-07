@@ -9,7 +9,7 @@
  * backfill deepens the funnel with no engine change.
  *
  * Aggregated in SQL, not in this process: `public.city_geo_units` is a table
- * that `refresh_city_geo_units()` rebuilds every hour from pg_cron (phase747 —
+ * that `refresh_city_geo_units()` rebuilds once a day from pg_cron (phase747, 749 —
  * it was a view, and computing it on each read ran past the anon statement
  * timeout on a slow database, which left the feed without cards). Reading it is
  * one request for ~110 stored rows; the in-process form the view replaced took
