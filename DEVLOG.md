@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 21:50 UTC — phase762: the phone's cut no longer ends on the name half drawn; one store of a chain in a community film; Grand Cascades without its second Publix
+
+**Objective**: Owner on phase755's five films: 「名字页残留」 and 「gc的publix门店两张重复了 这种连锁店一张正门的照片就够了」.
+**Found**:
+- The residue: a kept-sound re-cut (phase613) made its body copy by cutting the WHOLE film at the body's length (`trim_with_fade`), and the end card fades in over the body's last `END_CARD_FADE` (0.6 s) — so all five phase755 bodies ended on the community's name half drawn. Avensong's and Windward's were voiced, took the other branch and are clean.
+- The Publix: Grand Cascades' last two shots were two different stores (Shakerag 5.9 km, The Village Shoppes at Windermere 4.1 km). A commercial place already gets one clip; two stores of a chain were two places. 15 other live films carry one chain two or three times (Publix mostly — Echelon and Sterling on the Lake three each; Wild Timber also two Krogers).
+**Actions**:
+- `worker.py` `trim_with_fade(picture, sound, body_s, dest)`: the body's own picture with the kept sound's first `body_s` seconds, faded. `tests/test_body_cut.py` (real ffmpeg; fails on the old code: the last frame was the card's white). pytest 214.
+- `lib/poi/chains.ts`: `CHAIN_NAMES` moved out of `communities/around.ts` (which imports it) and `chainOf(name)`. `tour-steps/photos.ts` `oneStorePerChain`: the nearest store of each chain stays. `plan.ts` applies it to the surrounding places before the budget (reads `pois.display_name`). Tests in `chains.test.ts` and `commercial-cap.test.ts`. Community films only; a city film plans elsewhere.
+- Merged `a5a09c9c`, reference worktree pulled, the nine render workers restarted (nothing in flight).
+- Grand Cascades: a one-off (not committed) built the cut from `436dccc2…` with `cutWithout` / `narrationEdits` / `narrationFor` minus the Shakerag shot; the closing line's "Publix storefronts" became "a Publix storefront" by hand, not by the model. `603c5b4a…`: 29 clips, 4 of 5 lines from the stored takes, the edited line voiced (one TTS request, sped up to fit).
+- The other four re-assembled with kept sound — this time the clip rows checked against each cut first and set in turn (Chattahoochee Pointe 3.5 / Lambert 3.9 / library tilt_td for Grand Cascades and Arden; then Chattahoochee 2.0 / Shakerag 2.0 for River Walk), then Shakerag 5.0, Lambert 4.0 and the library pan_lr put back as the city films left them. Each cut's downloaded files matched its shot list (the August Seedance clips its shipped cut also used).
+**Live**: Bellmoore Park `23241476…` (whole `7e83cf1a…`, body `4bcb6cf5…`), Fripp Island `383c914c…` (`94d04ad5…` / `66e728c1…`), Arden on Lanier `14f895c1…` (`d0b53a52…` / `20fcc063…`), Grand Cascades `603c5b4a…` (`7fa49c80…` / `50cc0a0d…`), River Walk `6a9fa753…` (`c4d9a56b…` / `6c77012a…`). The last 3 s of each body looked at: each ends on its own last shot. `/api/mobile/community/<slug>` serves them.
+**Not done**: the 15 films with a chain twice keep it until each is re-cut (the rule acts at `plan`). White Columns still waits on his A/B (phase755).
+
 ## 2026-12-07 21:46 UTC — phase763: the question card as large buttons with a Skip; the opening asks why first and only a buyer about buying; no count, no bar
 
 **Objective**: Owner on `/demos/question-card-v2` (phase761), point by point: 「a吧 不用写一共几个问题 还有进度 / skip放到小字放在下面吧 / 我觉得可以加答案 不要超过4个 / 好 / 要」 — look A; no "Question n of N" and no progress; Skip small, at the foot; a fourth answer to the first question and never more than four; the renter's path as proposed; the two-door cards in the same type, with Skip.

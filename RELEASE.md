@@ -28,6 +28,8 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- The five neighbourhood films that now end on their places page no longer show a faint trace of the neighbourhood's name in their last second
+- Grand Cascades' film shows one Publix instead of two; new neighbourhood films show one store of a chain at most
 - Home feed: it now opens with three quick questions before the first video — what brings you here (buying a home, renting, an agent, or just exploring), whether you live in Atlanta, and where you need to be near (or which city, if you live here)
 - Home feed: then a few questions between the first videos. Only someone buying is asked how far along they are, their budget, and house or townhome; buyers and renters are asked whether schools decide it, a quiet street or coffee on foot, and grown in or brand new. Someone just exploring is asked nothing more until they like a place
 - Home feed: what you answer decides what you see. New to Atlanta: city videos come first. Choosing an area: the places that fit everything you said come first. Looking at homes or ready to buy: places over your budget or of the wrong kind of home stop appearing, and homes for sale in the places that fit are mixed in
