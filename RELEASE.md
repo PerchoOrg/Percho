@@ -32,6 +32,10 @@ over the last two years.
 - The home feed asks your budget on its second card and which side of town on its fourth
 - New questions between videos: a house or a townhome; behind a gate or lower dues
 - "You said" on the You tab is now a list — tap an answer to switch it or remove it
+- Search: the filter row reads Where · Price · Home · More; Price opens straight onto five price ranges to tap, with no chart or slider
+- Search: tapping the search box now shows your recent searches instead of the "You can look up" examples
+- Search: each neighbourhood in the list shows its city and price, without the school grade letter
+- A neighbourhood now counts as "Townhomes" only when townhomes are a large part of what sells there — Suwanee Green, mostly houses, no longer appears under it
 - A neighbourhood's page has a new block, "Homes here": the kinds of home, when they were built, how big they and their lots are, the HOA dues and what the HOA shares — with how many sold homes the figures come from
 
 ## v1.11 — Send a neighbourhood to anyone

@@ -4,11 +4,14 @@
  * 2026-12-07, on the single sheet of chips in `/demos/community-filter-v1`:
  * 「前端和交互不够好」).
  *
- * Two things the owner asked for by 「flitering要真实有依据」:
- *   · every option prints how many places are left if it is chosen, the other
- *     conditions as they stand, and one that leaves none is greyed;
- *   · the budget is drawn as what the places actually cost — a bar for each
- *     band of asking prices — and Where as where they actually are.
+ * What the owner asked for by 「flitering要真实有依据」: every option prints
+ * how many places are left if it is chosen, the other conditions as they
+ * stand, and one that leaves none is greyed; Where is drawn as where the
+ * places actually are.
+ *
+ * Price is a list of bands like the rest (phase744). It opened on a bar chart
+ * of the asking prices over a two-thumb slider; on the phone he wanted it
+ * plain: 「filtering要简洁 price进去直接给区间就好 不用图」.
  *
  * Choosing applies at once; the button at the foot only closes, and says how
  * many places that leaves.
@@ -27,20 +30,15 @@ import {
 	MINUTES_OPTIONS,
 	MORE_GROUPS,
 	NO_FILTERS,
-	PRICE_STOPS,
+	PRICE_BANDS,
 	SIZE_OPTIONS,
 	countWith,
 	findPlaces,
-	priceBars,
-	priceOfStops,
-	priceStops,
-	priceWords,
 	toggled,
 } from "../../lib/search/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
-import { RangeSlider } from "./RangeSlider";
 
 export type FinderSheetName = "where" | "price" | "kinds" | "more";
 
@@ -49,15 +47,13 @@ interface Props {
 	places: readonly FinderPlace[];
 	filters: FinderFilters;
 	kind: FinderKind;
-	/** The price the buyer's likes and answers centre on, dollars — marked on the bars. */
-	youPrice?: number | undefined;
 	onChange: (patch: Partial<FinderFilters>) => void;
 	onClose: () => void;
 }
 
 const TITLE: Record<FinderSheetName, string> = {
 	where: "Where",
-	price: "Budget",
+	price: "Price",
 	kinds: "Home",
 	more: "More",
 };
@@ -67,7 +63,7 @@ export function FinderSheet(props: Props) {
 	const left = findPlaces(places, filters, kind).length;
 	const reset = () => {
 		if (sheet === "where") onChange({ where: [] });
-		else if (sheet === "price") onChange({ price: null });
+		else if (sheet === "price") onChange({ price: [] });
 		else if (sheet === "kinds") onChange({ kinds: [] });
 		else if (sheet === "more") {
 			onChange(Object.fromEntries(MORE_GROUPS.map((g) => [g, NO_FILTERS[g]])));
@@ -76,13 +72,7 @@ export function FinderSheet(props: Props) {
 	return (
 		<BottomSheet
 			visible={sheet !== null}
-			detent={
-				sheet === "where" || sheet === "more"
-					? "large"
-					: sheet === "price"
-						? "tall"
-						: "medium"
-			}
+			detent={sheet === "where" || sheet === "more" ? "large" : "medium"}
 			onClose={onClose}
 		>
 			{sheet && (
@@ -93,14 +83,13 @@ export function FinderSheet(props: Props) {
 							<Text style={styles.reset}>Reset</Text>
 						</Pressable>
 					</View>
-					<ScrollView
-						style={styles.fill}
-						contentContainerStyle={styles.body}
-						// The slider's thumbs must not be taken for a scroll.
-						scrollEnabled={sheet !== "price"}
-					>
+					<ScrollView style={styles.fill} contentContainerStyle={styles.body}>
 						{sheet === "where" && <Where {...props} />}
-						{sheet === "price" && <Budget {...props} />}
+						{sheet === "price" && (
+							<View style={styles.options}>
+								<Several {...props} group="price" options={PRICE_BANDS} wide />
+							</View>
+						)}
 						{sheet === "kinds" && <Kinds {...props} />}
 						{sheet === "more" && <More {...props} />}
 					</ScrollView>
@@ -192,7 +181,9 @@ function Section({
 }
 
 /** A group that takes several values: its options, each toggling itself. */
-function Several<G extends "kinds" | "amenities" | "built" | "size" | "dues">({
+function Several<
+	G extends "price" | "kinds" | "amenities" | "built" | "size" | "dues",
+>({
 	group,
 	options,
 	wide,
@@ -296,72 +287,6 @@ function Where({ places, filters, kind, onChange }: Props) {
 					/>
 				))}
 			</View>
-		</>
-	);
-}
-
-// ─── Budget ──────────────────────────────────────────────────────────────────
-
-const BARS_H = 84;
-const LAST = PRICE_STOPS.length - 1;
-
-function Budget({ places, filters, kind, youPrice, onChange }: Props) {
-	const bars = priceBars(places, filters, kind);
-	const tallest = Math.max(1, ...bars);
-	const [low, high] = priceStops(filters.price);
-	// Where the buyer's own price sits along the stops, as a share of the width.
-	const you = (() => {
-		if (youPrice === undefined) return null;
-		const i = PRICE_STOPS.findIndex((s) => s > youPrice) - 1;
-		if (i < 0 || i >= LAST) return null;
-		const lo = PRICE_STOPS[i] as number;
-		const hi = PRICE_STOPS[i + 1] as number;
-		return (i + (youPrice - lo) / (hi - lo)) / LAST;
-	})();
-	return (
-		<>
-			<Text style={styles.price}>{priceWords(filters.price)}</Text>
-			<Text style={styles.note}>
-				Each bar is how many places have homes asking that much.
-			</Text>
-			<View style={styles.bars}>
-				{bars.map((n, i) => (
-					<View
-						// biome-ignore lint/suspicious/noArrayIndexKey: one bar per stop, in the stops' order.
-						key={i}
-						style={[
-							styles.bar,
-							{ height: Math.max(2, (n / tallest) * BARS_H) },
-							i >= low && i < high && styles.barIn,
-						]}
-					/>
-				))}
-				{you !== null && (
-					<View style={[styles.you, { left: `${you * 100}%` }]}>
-						<View style={styles.youLine} />
-						<Text style={styles.youTxt} numberOfLines={1}>
-							you
-						</Text>
-					</View>
-				)}
-			</View>
-			<RangeSlider
-				stops={LAST}
-				low={low}
-				high={high}
-				onChange={(lo, hi) => onChange({ price: priceOfStops(lo, hi) })}
-				accessibilityLabel={`Budget, ${priceWords(filters.price)}`}
-			/>
-			<View style={styles.ticks}>
-				<Text style={styles.tick}>$300K</Text>
-				<Text style={styles.tick}>$600K</Text>
-				<Text style={styles.tick}>$900K</Text>
-				<Text style={styles.tick}>$1.5M+</Text>
-			</View>
-			<Text style={styles.note}>
-				The middle asking price of the homes for sale in each community.
-				{you !== null ? " “You” is where your likes and answers sit." : ""}
-			</Text>
 		</>
 	);
 }
@@ -523,29 +448,4 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.accent,
 	},
 	dotDim: { backgroundColor: colors.ink3, opacity: 0.4 },
-	price: { ...textStyles.title2, color: colors.accent },
-	bars: {
-		height: BARS_H + 14,
-		flexDirection: "row",
-		alignItems: "flex-end",
-		gap: 3,
-		marginHorizontal: 14,
-	},
-	bar: {
-		flex: 1,
-		borderTopLeftRadius: 2,
-		borderTopRightRadius: 2,
-		backgroundColor: colors.border,
-	},
-	barIn: { backgroundColor: colors.accent },
-	you: { position: "absolute", top: 0, bottom: 0, flexDirection: "row" },
-	youLine: { width: 1.5, backgroundColor: colors.ink },
-	youTxt: {
-		...textStyles.caption,
-		fontWeight: "600",
-		color: colors.ink,
-		paddingLeft: 4,
-	},
-	ticks: { flexDirection: "row", justifyContent: "space-between" },
-	tick: { ...textStyles.caption, color: colors.ink2 },
 });

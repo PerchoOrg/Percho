@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Search 页：List / Map 开关的几种做法</title><style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8C8C8C;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--bg:#F7F7F7;--dark:rgba(14,13,11,.5);--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 80px;font-family:var(--ui);color:var(--ink);background:#fff;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:52px 0 6px}
+h2 small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:6px}
+h3{font-size:14.5px;margin:0 0 3px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:780px}
+p strong,td b,li strong{color:var(--ink)}
+.en{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;max-width:860px;width:100%;margin:10px 0}
+th,td{font-size:13.5px;line-height:1.5;text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+th{color:var(--ink);font-weight:600;background:var(--bg);white-space:nowrap}
+.pair{display:flex;gap:20px 30px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;width:300px;flex:none}
+.notes{flex:1;min-width:280px;max-width:480px}
+.note{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:14px}
+.note.good{border-color:var(--green)}.note.cost{border-color:#B45309}
+.note p{font-size:14px;margin:0;line-height:1.6}
+.try{font-size:13.5px;line-height:1.6;color:var(--ink);background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 14px;max-width:780px}
+.try b{color:var(--green)}
+.ask{background:#F3F7F5;border-radius:12px;padding:14px 16px;margin-top:44px;max-width:780px}
+.ask p{margin:0 0 7px;color:var(--ink)}
+svg{display:block}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl button{flex:1;height:36px;border-radius:10px;border:1px solid #CFCFCF;background:#fff;font:500 13.5px var(--ui);color:var(--ink);cursor:pointer}
+.say{font-size:13px;line-height:1.5;color:var(--ink2);margin-top:8px;min-height:40px}
+.say b{color:var(--green)}
+
+/* ── the phone, to scale: 390 × 844 drawn at 300 ── */
+.phone{position:relative;width:300px;height:644px;border-radius:34px;overflow:hidden;background:#fff;border:1px solid #CFCFCF;box-shadow:0 2px 12px rgba(0,0,0,.09);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;font-family:var(--ui)}
+.status{height:36px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:11px;font-weight:600}
+.spare{flex:1;min-height:0}
+.prow{height:34px;flex:none;display:flex;align-items:center;gap:7px;padding:0 15px;white-space:nowrap}
+.pl{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.pl i{font-style:normal;font-weight:400;color:var(--ink2)}
+.pl u{text-decoration:none;color:var(--green);font-weight:600;font-size:11px;margin-left:5px}
+.map{flex:none;display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 8px;border-radius:12px;border:1px solid var(--green);color:var(--green);font-size:11px;font-weight:600}
+.grow{flex:1}
+.fbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 10px;border-radius:14px;border:1.3px solid var(--green);background:#fff;color:var(--green);font:600 12px var(--ui);cursor:pointer}
+.fbtn.on{background:var(--green);color:#fff}
+.figs{height:42px;flex:none;display:flex;padding:0 15px;margin-top:6px}
+.fig{flex:1;padding-left:8px;border-left:1px solid var(--line);font-size:9.3px;color:var(--ink2);line-height:1.25;white-space:nowrap;overflow:hidden}
+.fig:first-child{padding-left:0;border-left:0;flex:1.15}
+.fig b{display:block;font-size:21px;font-weight:600;color:var(--green);line-height:1.15}
+.fig.tap{cursor:pointer}
+.fig em{font-style:normal;color:var(--green);font-weight:600}
+.stage{height:413px;flex:none;position:relative;margin:11px 8.5px 9px;overflow:hidden;border-radius:21px;touch-action:pan-y}
+.card{position:absolute;inset:0;border-radius:21px;overflow:hidden;background:#20262A center/cover}
+.inR{animation:inR .28s cubic-bezier(.2,.8,.2,1)}.inL{animation:inL .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{transform:translateX(60px);opacity:.3}}@keyframes inL{from{transform:translateX(-60px);opacity:.3}}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.3),transparent 22%,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.9))}
+.lbl{position:absolute;top:10px;left:10px;background:var(--dark);border-radius:10px;padding:6px 8px;font-size:10px;font-weight:600;color:#fff}
+.corner{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.corner i{width:28px;height:28px;border-radius:14px;background:var(--dark);display:flex;align-items:center;justify-content:center}
+.corner svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.info{position:absolute;left:18px;right:74px;bottom:20px;color:#fff}
+.info small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.9px;opacity:.86;margin-bottom:4px}
+.info b{display:block;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.2px}
+.col{position:absolute;right:8px;bottom:18px;width:56px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff;font-size:9.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.col div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.col i{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--dark);font-style:normal;font-size:15px;font-weight:700;color:#fff}
+.col i.w{background:rgba(255,255,255,.92);color:#181B18;font-family:Georgia,serif;font-style:italic}
+.dash{position:absolute;left:18px;right:18px;bottom:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.dash s{display:block;width:34%;height:100%;border-radius:2px;background:#fff}
+.tabs{height:74px;flex:none;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:8px;font-size:9.5px;color:#8C8C8C;text-align:center;background:#fff;position:relative;z-index:3}
+.tabs span{cursor:pointer;width:60px;position:relative}
+.tabs svg{width:21px;height:21px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs span.on{color:var(--green);font-weight:700}
+.tabs span.dot::after{content:"";position:absolute;top:-1px;right:14px;width:7px;height:7px;border-radius:4px;background:var(--green);border:1.5px solid #fff}
+/* white cards in the deck */
+.wcard{position:absolute;inset:0;border-radius:21px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;padding:22px 20px}
+.wcard h4{margin:0;font-size:22px;line-height:1.2;color:var(--green);font-weight:700;letter-spacing:-.2px}
+.wcard p{font-size:13px;line-height:1.5;color:var(--ink2);margin:8px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;height:42px;border-radius:21px;background:var(--green);color:#fff;font:600 14.5px var(--ui);border:0;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--green);border:1.3px solid var(--green)}
+.btn.off{background:#C9C9C9}
+.lnk{font-size:13px;font-weight:600;color:var(--green);cursor:pointer;text-align:center;padding:10px 0 0}
+/* rows (sheet root, start card) */
+.rows{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:14px}
+.rw{display:flex;align-items:center;gap:8px;height:48px;padding:0 13px;border-top:1px solid var(--line);cursor:pointer}
+.rw:first-child{border-top:0}
+.rw span{font-size:13px;color:var(--ink2);width:58px;flex:none}
+.rw b{flex:1;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw b.set{color:var(--green)}
+.rw i{font-style:normal;color:var(--ink3);font-size:17px}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.36);opacity:0;pointer-events:none;transition:opacity .22s;z-index:8}
+.dim.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:560px;background:#fff;border-radius:22px 22px 0 0;z-index:9;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}
+.sheet .grab{width:34px;height:4px;border-radius:2px;background:#D5D5D5;margin:7px auto 0;flex:none}
+.sheet .top{flex:none;display:flex;align-items:center;gap:6px;padding:8px 16px 6px;font-size:17px;font-weight:700}
+.sheet .top .bk{font-size:24px;font-weight:400;color:var(--green);cursor:pointer;line-height:1;padding-right:4px;margin-top:-3px}
+.sheet .top u{margin-left:auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--green);cursor:pointer}
+.sheet .body{flex:1;overflow-y:auto;padding:0 16px 8px;min-height:0}
+.sheet .foot{flex:none;padding:8px 16px 30px;border-top:1px solid var(--line)}
+.sec{padding:10px 0 12px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec h5{margin:0 0 7px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sec h5 small{font-weight:400;color:var(--ink3);margin-left:5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts.one{grid-template-columns:1fr}
+.o{display:flex;align-items:center;justify-content:space-between;gap:6px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.o small{font-size:11px;color:var(--ink3)}
+.o.on{border:1.5px solid var(--green);color:var(--green);font-weight:600}
+.o.on small{color:var(--green)}
+.o.on small::after{content:" ✓"}
+.o.zero{color:#BDBDBD;pointer-events:none}.o.zero small{color:#CFCFCF}
+.basis{font-size:11px;line-height:1.45;color:var(--ink3);padding:8px 0 4px}
+/* price */
+.pv{font-size:19px;font-weight:700;color:var(--green);margin:4px 0 2px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:74px;margin-top:8px}
+.hist i{flex:1;background:#DADADA;border-radius:2px 2px 0 0;min-height:2px}
+.hist i.in{background:var(--green)}
+.rng{position:relative;height:28px;margin:0 -2px}
+.rng::before{content:"";position:absolute;left:2px;right:2px;top:13px;height:2px;background:var(--line)}
+.rng input{position:absolute;left:0;top:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;border-radius:12px;background:#fff;border:1.5px solid var(--green);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.rng input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:12px;background:#fff;border:1.5px solid var(--green);cursor:pointer}
+.tick{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);margin-top:1px}
+/* where */
+.dots{width:100%;height:150px;background:var(--bg);border-radius:10px;margin:4px 0 10px}
+.dots text{font:600 8.5px var(--ui);fill:var(--ink2);paint-order:stroke;stroke:#F7F7F7;stroke-width:2.5px}
+.dots text.on{fill:var(--green)}
+/* popover (version 2) */
+.pop{position:absolute;left:12px;right:12px;top:126px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);z-index:9;padding:12px 12px 6px;display:none}
+.pop.open{display:block}
+.pop h6{margin:0 0 8px;font-size:13.5px;font-weight:700}
+.pop h6 small{font-weight:400;color:var(--ink2)}
+.pop .o{margin-bottom:6px}
+.pop .lnk{text-align:left;padding:6px 0 8px;font-weight:500;color:var(--ink2)}
+.coach{position:absolute;left:15px;top:137px;background:#111;color:#fff;font-size:11.5px;font-weight:500;border-radius:8px;padding:6px 10px;z-index:4;pointer-events:none}
+.coach::before{content:"";position:absolute;left:18px;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#111}
+/* find (version 4) */
+.find{flex:1;min-height:0;display:flex;flex-direction:column}
+.sbar{margin:2px 14px 0;height:34px;border-radius:10px;background:var(--well);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12.5px;color:var(--ink3);flex:none}
+.slots{display:flex;align-items:center;height:38px;padding:0 14px;flex:none;border-bottom:1px solid var(--line)}
+.slots span{font-size:11.6px;font-weight:500;padding-right:7px;margin-right:7px;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.slots span.set{color:var(--green);font-weight:700}
+.slots span:last-child{border:0;margin:0 0 0 auto;padding:0;color:var(--green);font-weight:600;overflow:visible;flex:none}
+.cats{display:flex;gap:16px;height:34px;align-items:center;padding:0 14px;overflow-x:auto;flex:none;white-space:nowrap;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats span{font-size:12.5px;color:var(--ink2);cursor:pointer;height:34px;display:flex;align-items:center;border-bottom:2px solid transparent}
+.cats span.on{color:var(--green);font-weight:700;border-color:var(--green)}
+.cnt{font-size:11.5px;color:var(--ink3);padding:8px 14px 6px;flex:none}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:0 14px 14px;align-content:start}
+.tile{cursor:pointer;min-width:0}
+.tile div{height:96px;border-radius:10px;background:#ddd center/cover}
+.tile b{display:block;font-size:12.5px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span em{font-style:normal;color:var(--green);font-weight:600}
+.bk2{font-size:13px;font-weight:600;color:var(--green);cursor:pointer}
+/* doors */
+.doors{position:absolute;inset:0;display:flex;background:#17201C}
+.door{position:relative;overflow:hidden;cursor:pointer;width:50%;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.door.r{flex:1;width:auto}
+.door .fld{position:absolute;inset:0;background:linear-gradient(135deg,#3B4A42,#1B2420)}
+.door.r .fld{background:linear-gradient(135deg,#2C4351,#17262E)}
+.door .grn{position:absolute;inset:0;background:var(--green);opacity:0;transition:opacity .25s}
+.door .veil{position:absolute;inset:0;background:#090807;opacity:0;transition:opacity .25s;z-index:3}
+.door .in{position:absolute;top:92px;left:9px;right:9px;bottom:26px;z-index:2;display:flex;flex-direction:column;gap:5px}
+.plate{flex:1;border-radius:9px;background:rgba(0,0,0,.35) center/cover;border:1px solid rgba(255,255,255,.18);min-height:0}
+.dl{flex:none;margin-top:3px;font-size:15px;font-weight:600;line-height:1.15;color:#fff;min-height:34px;display:flex;align-items:flex-end}
+.ds{flex:none;font-size:10px;line-height:1.3;color:rgba(255,255,255,.8);min-height:26px}
+.seam{position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,.26);z-index:5;transition:left .3s}
+.or{position:absolute;top:56%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:13px;background:rgba(18,16,14,.8);border:1px solid rgba(255,255,255,.34);z-index:6;font-size:9px;font-weight:600;line-height:24px;color:rgba(255,255,255,.75);text-align:center;transition:left .3s}
+.dtop{position:absolute;top:0;left:0;right:0;height:108px;background:linear-gradient(to bottom,rgba(0,0,0,.5),transparent);z-index:5;pointer-events:none}
+.badge{position:absolute;top:11px;left:11px;z-index:7;background:rgba(255,255,255,.92);border-radius:7px;padding:5px 8px;font-size:8.5px;font-weight:700;letter-spacing:.9px;color:#181B18}
+.prompt{position:absolute;top:38px;left:15px;right:15px;z-index:7;font-size:20px;font-weight:600;line-height:1.13;letter-spacing:-.3px;color:#fff;pointer-events:none}
+.tap1{position:absolute;left:0;right:0;bottom:8px;z-index:7;font-size:9.5px;color:rgba(255,255,255,.62);text-align:center;pointer-events:none}
+.pick-l .door.l{width:66%}.pick-r .door.l{width:34%}
+.pick-l .seam,.pick-l .or{left:66%}.pick-r .seam,.pick-r .or{left:34%}
+.pick-l .door.l .grn,.pick-r .door.r .grn{opacity:.88}
+.pick-l .door.r .veil,.pick-r .door.l .veil{opacity:.6}
+/* static explore tile */
+.xp{background:var(--bg);padding:14px 12px;height:100%}
+.xp .t{font-size:17px;font-weight:700;margin:2px 4px 10px}
+.xc{background:#fff;border-radius:14px;padding:4px 14px 10px}
+.xr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.xr:first-child{border-top:0}
+.xr span{color:var(--ink2)}.xr b{font-weight:600;text-align:right}
+.xf{font-size:11.5px;line-height:1.5;color:var(--ink3);padding-top:8px;border-top:1px solid var(--line)}
+@media (max-width:700px){figure,.notes{margin:0 auto}.pair{justify-content:center}}
+
+.phone .find{overflow:hidden}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.tag.now{background:#6b6b6b}
+.cats small{margin-left:3px;color:var(--ink3);font-weight:400}
+figcaption{font-size:13px;line-height:1.55;color:var(--ink2);margin:9px 2px 0}
+figcaption b{color:var(--ink)}
+.ti{display:block;width:18px;height:18px;border-radius:5px;border:1.6px solid currentColor;margin:0 auto 3px}
+.tabs{height:60px}
+.grid{overflow:hidden}
+.seg{display:inline-flex;background:#fff;border-radius:7px;padding:2px;margin-right:-6px}
+.seg b{font-size:11px;font-weight:600;color:var(--ink2);padding:3px 9px;border-radius:5px}
+.seg b.on{background:var(--green);color:#fff}
+.fab{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;height:38px;padding:0 18px;border-radius:19px;background:var(--green);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.boxrow{display:flex;align-items:center;gap:8px;padding-right:14px}
+.boxrow .sbar{flex:1;margin-right:0}
+.sq{flex:none;width:34px;height:34px;border-radius:10px;border:1.3px solid var(--green);color:var(--green);display:flex;align-items:center;justify-content:center;margin-top:2px}
+.sq svg{width:17px;height:17px}
+.tabs2{display:flex;margin:8px 14px 0;border-bottom:1px solid var(--line)}
+.tabs2 b{flex:1;text-align:center;font-size:13px;font-weight:500;color:var(--ink2);padding:7px 0;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs2 b.on{color:var(--green);font-weight:700;border-color:var(--green)}
+.pills{display:flex;gap:6px;padding:8px 14px 6px}
+.pills span{font-size:11.5px;font-weight:500;border:1px solid #CFCFCF;border-radius:14px;padding:5px 10px;white-space:nowrap}
+.rc{margin:8px 14px;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:10px 0 2px}
+.rh{display:flex;justify-content:space-between;padding:0 14px 4px;font-size:10.5px;color:var(--ink2)}
+.rh u{text-decoration:none;color:var(--green);font-weight:600}
+.rr{display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 14px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.rr:nth-child(2){border-top:0}
+.rr i{font-style:normal;color:var(--ink3);font-weight:400}
+figure{width:300px}
+</style></head><body>
+<h1>Search 页：这一轮改了什么，和 List / Map 开关怎么放</h1>
+<p>你在手机上看完提的几条，下面第一节已经改好合并了（等你说 ota）。<strong>开关的样子请你在第二节里选一个。</strong>手机里是真实的社区和封面。</p>
+
+<h2>一、已经改好的</h2>
+<div class="pair">
+<figure><span class="tag">筛选那一行、格子</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span></div><div class="slots"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption>筛选行没选时直接写 <b>Where · Price · Home · More</b>，不再写 Any price。格子里每个社区只写城市和价格，<b>学校字母去掉了</b>。</figcaption></figure>
+<figure><span class="tag">Price 点进去</span><div class="phone" style="height:400px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="sheet open" style="top:36px;border-radius:0;max-height:none"><div class="grab"></div><div class="top"><span>Price</span><u>Reset</u></div><div class="body"><div class="opts one">
+<div class="o"><span>Under $500K</span><small>12</small></div><div class="o on"><span>$500K – $750K</span><small>24</small></div><div class="o"><span>$750K – $1M</span><small>12</small></div><div class="o"><span>$1M – $1.5M</span><small>7</small></div><div class="o"><span>Over $1.5M</span><small>4</small></div></div></div><div class="foot" style="padding-bottom:14px"><button class="btn">Show 24 places</button></div></div></div><figcaption>直接是五个区间，点哪个选哪个，可以多选。<b>柱状图和滑块都去掉了。</b>后面的数字是选它还剩几个。</figcaption></figure>
+<figure><span class="tag">搜索框点进去</span><div class="phone" style="height:400px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar" style="background:#fff;border:1.5px solid var(--green)"><span style="color:var(--ink)">|</span><span class="grow"></span><span style="font-size:18px;color:var(--ink2)">×</span></div>
+<div class="rc"><div class="rh"><span>Recent</span><u>Clear</u></div><div class="rr">Windermere<i>›</i></div><div class="rr">30024<i>›</i></div><div class="rr">Lambert High<i>›</i></div></div></div></div><figcaption><b>You can look up 去掉了</b>，换成最近搜过的（最多 6 条，点一下再搜一次，右上角 Clear 清空）。只有真的点开过结果、或按了键盘上的 Search 才记，打字打到一半不记。</figcaption></figure>
+</div>
+<p style="margin-top:14px"><strong>Townhomes 里出现 Suwanee Green 的原因。</strong>数据来自 FMLS：Suwanee Green 近两年成交 10 套，经纪人在 FMLS 里把其中 7 套填成独栋、3 套填成 Townhouse（2017–2019 年建，就在小区里）。我原来的规则是「某一类占成交两成以上就算这个小区有」，3 套刚好过线，所以它进了 Townhomes。<strong>已经把线提到四成</strong>：独栋联排差不多各一半的小区两边都算，像 Suwanee Green 这样以独栋为主、零星几套联排的只算独栋。这是数据侧的改动，不用等 OTA。</p>
+
+<h2>二、List / Map 开关：选一个</h2>
+<p>参考了几个找房和找地方的 app 的做法，画了四种。</p>
+<div class="pair">
+<figure><span class="tag now">A · 现在的</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span><span class="seg"><b class="on">List</b><b>Map</b></span></div><div class="slots"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption>搜索框右头两个字。占了搜索框的位置，手指要伸到屏幕最上面。</figcaption></figure>
+<figure><span class="tag">B · 底部中间一个 Map 按钮</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span></div><div class="slots"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="fab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg> Map</div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption><b>Airbnb、Zillow 都是这样。</b>浮在格子上面、拇指够得到；切到地图后它变成 List。搜索框干净。<b>我建议这个。</b></figcaption></figure>
+<figure><span class="tag">C · 搜索框右边一个方按钮</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="boxrow"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span></div><div class="sq"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg></div></div><div class="slots"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption>Redfin、Google Maps 的做法：一个图标，点一下换成地图，再点换回来。省地方，但只有图标没有字。</figcaption></figure>
+<figure><span class="tag">D · 搜索框下面两个标签</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span></div><div class="tabs2"><b class="on">List</b><b>Map</b></div><div class="slots"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption>Yelp、Booking 的做法：List 和 Map 各占一半，下面一条线标出当前的。最直白，代价是多一行，格子往下挪 36 pt。</figcaption></figure>
+</div>
+
+<h2>三、筛选那一行的样子：选一个</h2>
+<div class="pair">
+<figure><span class="tag now">1 · 现在：几个词</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span></div><div class="slots"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="fab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg> Map</div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption>一行字，竖线隔开，选了以后变绿。最省地方，和你之前说的「不要到处是胶囊」一致。</figcaption></figure>
+<figure><span class="tag">2 · 一排描边按钮</span><div class="phone" style="height:560px"><div class="status"><span>9:41</span><span>●●●</span></div><div class="find"><div class="sbar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span style="white-space:nowrap">I want to know about…</span><span class="grow"></span></div><div class="pills"><span>Where ▾</span><span>Price ▾</span><span>Home ▾</span><span>More</span></div>
+<div class="cats"><span class="on">All <small>59</small></span><span>New <small>24</small></span><span>Swim &amp; tennis <small>33</small></span><span>Golf <small>11</small></span><span>Gated <small>16</small></span></div>
+<div class="cnt">59 places</div><div class="grid"><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg')"></div><b>White Columns</b><span>Alpharetta · <em>$1.2M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg')"></div><b>Rivermoore Park</b><span>Suwanee · <em>$1.1M</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1170f737-a95d-44a8-a88a-5d9eaf29e26e/2514c4d9-ae05-4ab6-930d-479ceb83186f.jpg')"></div><b>Hillshire</b><span>Cumming · <em>$694K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg')"></div><b>Reunion</b><span>Hoschton · <em>$650K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19bb165b-e1ed-4fc6-8392-041774f5780d/e792e80d-98a0-4857-9ab4-8303599a63e0.jpg')"></div><b>Great Sky</b><span>Canton · <em>$579K</em></span></div><div class="tile"><div style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1cd35506-8ded-47b1-8dc0-4e7a7231c1ad/0927aee6-b01d-4c0b-82c9-2047ef47027a.jpg')"></div><b>Waterhaven</b><span>Cumming · <em>$679K</em></span></div></div></div><div class="fab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg> Map</div><div class="tabs"><span><i class="ti"></i>Feed</span><span class="on"><i class="ti"></i>Search</span><span><i class="ti"></i>Saved</span><span><i class="ti"></i>You</span></div></div><figcaption>Zillow、Redfin 的做法：每个条件是一个带边框的小按钮，看起来更像「能点的东西」；选了以后整个按钮变绿。</figcaption></figure>
+</div>
+
+<div class="ask">
+<p><strong>请回复：</strong></p>
+<p>1. 开关选 <strong>A / B / C / D</strong>。</p>
+<p>2. 筛选那一行选 <strong>1</strong> 还是 <strong>2</strong>。</p>
+<p>3. 第一节那几条现在就发的话回 <strong>ota</strong>；也可以等开关选好一起发。</p>
+</div>
+</body></html>

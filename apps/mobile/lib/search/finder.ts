@@ -38,11 +38,31 @@ export type SizeBand = "small" | "mid" | "large";
 /** The association's dues by the month. */
 export type DuesBand = "low" | "mid" | "high";
 
+/**
+ * Price by the card's figure, in the bands the filmed places fall into. A
+ * list to tap since phase744 — it was a slider under a picture of the
+ * prices, and the owner wanted it plain (2026-12-07: 「price进去直接给区间就好
+ * 不用图」).
+ */
+export const PRICE_BANDS = [
+	{ value: "under500", label: "Under $500K", from: 0, to: 500_000 },
+	{ value: "to750", label: "$500K – $750K", from: 500_000, to: 750_000 },
+	{ value: "to1m", label: "$750K – $1M", from: 750_000, to: 1_000_000 },
+	{ value: "to1500", label: "$1M – $1.5M", from: 1_000_000, to: 1_500_000 },
+	{
+		value: "over1500",
+		label: "Over $1.5M",
+		from: 1_500_000,
+		to: Number.POSITIVE_INFINITY,
+	},
+] as const;
+export type PriceBand = (typeof PRICE_BANDS)[number]["value"];
+
 export interface FinderFilters {
 	/** City names; any of them. */
 	where: readonly string[];
-	/** Dollars, either end open. */
-	price: readonly [number | null, number | null] | null;
+	/** Any of them. */
+	price: readonly PriceBand[];
 	/** Any of them. */
 	kinds: readonly HomeKind[];
 	/** The worst school grade taken, as an index into `SCHOOL_GRADES`. */
@@ -58,7 +78,7 @@ export interface FinderFilters {
 
 export const NO_FILTERS: FinderFilters = {
 	where: [],
-	price: null,
+	price: [],
 	kinds: [],
 	grade: null,
 	minutes: null,
@@ -72,6 +92,7 @@ export type FilterGroup = keyof FinderFilters;
 /** The groups that hold several values. */
 export type SeveralGroup =
 	| "where"
+	| "price"
 	| "kinds"
 	| "amenities"
 	| "built"
@@ -96,10 +117,12 @@ const TESTS: {
 	) => boolean;
 } = {
 	where: (p, v) => v.includes(p.city),
-	price: (p, [lo, hi]) => {
+	price: (p, v) => {
 		const price = p.features.price;
 		if (price === undefined) return false;
-		return (lo === null || price >= lo) && (hi === null || price <= hi);
+		return PRICE_BANDS.some(
+			(b) => v.includes(b.value) && price >= b.from && price < b.to,
+		);
 	},
 	kinds: (p, v) => v.some((k) => p.features.homeKinds?.includes(k) ?? false),
 	grade: (p, v) => p.features.grade !== undefined && p.features.grade <= v,
@@ -226,13 +249,6 @@ export function countWith(
 	places: readonly FinderPlace[],
 	filters: FinderFilters,
 	kind: FinderKind,
-	group: "price",
-	value: NonNullable<FinderFilters["price"]>,
-): number;
-export function countWith(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
 	group: "grade" | "minutes",
 	value: number,
 ): number;
@@ -251,7 +267,7 @@ export function countWith(
 	value: unknown,
 ): number {
 	const next: FinderFilters =
-		group === "price" || group === "grade" || group === "minutes"
+		group === "grade" || group === "minutes"
 			? { ...filters, [group]: value }
 			: group === "amenities"
 				? {
@@ -276,77 +292,28 @@ export function countOfKind(
 	return findPlaces(places, filters, kind).length;
 }
 
-// ─── The price picker ────────────────────────────────────────────────────────
-
-/**
- * The slider's stops, dollars: $100K apart to a million, then wider — as the
- * places' prices thin out. The last is "and up".
- */
-export const PRICE_STOPS = [
-	300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000,
-	1_250_000, 1_500_000, 4_000_000,
-] as const;
-const LAST_STOP = PRICE_STOPS.length - 1;
-
-/** How many places are priced between each pair of stops, the other conditions as they stand. */
-export function priceBars(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
-): number[] {
-	const pool = findPlaces(places, { ...filters, price: null }, kind);
-	return PRICE_STOPS.slice(0, -1).map((lo, i) => {
-		const hi = PRICE_STOPS[i + 1] as number;
-		return pool.filter((p) => {
-			const price = p.features.price;
-			if (price === undefined) return false;
-			// The ends take everything beyond them.
-			return (i === 0 || price >= lo) && (i === LAST_STOP - 1 || price < hi);
-		}).length;
-	});
-}
-
-/** A price range as two stops' indexes; the ends mean "any". */
-export function priceStops(price: FinderFilters["price"]): [number, number] {
-	const at = (v: number | null, fallback: number) => {
-		if (v === null) return fallback;
-		const i = PRICE_STOPS.findIndex((s) => s >= v);
-		return i === -1 ? LAST_STOP : i;
-	};
-	return price ? [at(price[0], 0), at(price[1], LAST_STOP)] : [0, LAST_STOP];
-}
-
-/** Two stops back to a range; both ends at the slider's ends is no condition. */
-export function priceOfStops(lo: number, hi: number): FinderFilters["price"] {
-	if (lo <= 0 && hi >= LAST_STOP) return null;
-	return [
-		lo <= 0 ? null : (PRICE_STOPS[lo] as number),
-		hi >= LAST_STOP ? null : (PRICE_STOPS[hi] as number),
-	];
-}
-
 // ─── Words ───────────────────────────────────────────────────────────────────
 
-function money(value: number): string {
-	return value >= 1_000_000
-		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
-		: `$${Math.round(value / 1000)}K`;
+/** A group that holds several, as its slot says it: the one, or the first and how many more. */
+function several(labels: readonly string[], none: string): string {
+	const [first, ...rest] = labels;
+	if (first === undefined) return none;
+	return rest.length > 0 ? `${first} +${rest.length}` : first;
 }
 
-export function priceWords(price: FinderFilters["price"]): string {
-	if (!price) return "Any price";
-	const [lo, hi] = price;
-	if (lo === null && hi !== null) return `${money(hi)} or less`;
-	if (hi === null && lo !== null) return `${money(lo)} or more`;
-	return lo !== null && hi !== null
-		? `${money(lo)} – ${money(hi)}`
-		: "Any price";
+/**
+ * The slots name what they are until something is chosen — "Price", not "Any
+ * price" (owner, 2026-12-07: 「Price instead of anyprice」).
+ */
+export function priceWords(price: readonly PriceBand[]): string {
+	return several(
+		PRICE_BANDS.filter((b) => price.includes(b.value)).map((b) => b.label),
+		"Price",
+	);
 }
 
 export function whereWords(where: readonly string[]): string {
-	const [first, ...rest] = where;
-	if (first === undefined) return "Anywhere";
-	return rest.length > 0 ? `${first} +${rest.length}` : first;
+	return several(where, "Where");
 }
 
 export const KIND_WORDS: Record<HomeKind, string> = {
@@ -356,11 +323,10 @@ export const KIND_WORDS: Record<HomeKind, string> = {
 };
 
 export function kindsWords(kinds: readonly HomeKind[]): string {
-	const [first, ...rest] = kinds;
-	if (first === undefined) return "Any home";
-	return rest.length > 0
-		? `${KIND_WORDS[first]} +${rest.length}`
-		: KIND_WORDS[first];
+	return several(
+		kinds.map((k) => KIND_WORDS[k]),
+		"Home",
+	);
 }
 
 /** The groups behind "More", and how many of them are set. */

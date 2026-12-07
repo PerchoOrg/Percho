@@ -15,6 +15,7 @@ import {
 	type FinderFilters,
 	type FinderKind,
 	NO_FILTERS,
+	PRICE_BANDS,
 } from "../lib/search/finder";
 
 interface FinderState {
@@ -34,13 +35,12 @@ function keptFilters(v: unknown): FinderFilters {
 	const strings = (x: unknown) =>
 		Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : [];
 	const number = (x: unknown) => (typeof x === "number" ? x : null);
-	const price = raw.price;
 	return {
 		where: strings(raw.where),
-		price:
-			Array.isArray(price) && price.length === 2
-				? [number(price[0]), number(price[1])]
-				: null,
+		// A range kept from before phase744 (two numbers) is no band: dropped.
+		price: PRICE_BANDS.map((b) => b.value).filter((b) =>
+			strings(raw.price).includes(b),
+		),
 		kinds: strings(raw.kinds) as FinderFilters["kinds"][number][],
 		grade: number(raw.grade),
 		minutes: number(raw.minutes),

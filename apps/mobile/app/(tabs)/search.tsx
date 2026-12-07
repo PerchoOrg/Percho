@@ -207,6 +207,7 @@ import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
+import { useSearchHistory } from "../../state/search-history";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -282,15 +283,6 @@ const FOCUS_POINT_DELTA = {
  *  longer run than `flyTo`'s 500ms, because this flight crosses from the
  *  metro span down to a street span and needs the time to read as descent. */
 const FOCUS_FLY_DELAY_MS = 350;
-
-/** One of each thing the box finds, shown under it before anything is typed
- *  (owner, 2026-11-27) — each row searches its example. */
-const SEARCH_EXAMPLES = [
-	{ kind: "City", example: "Suwanee" },
-	{ kind: "Community", example: "Windermere" },
-	{ kind: "School", example: "Lambert High" },
-	{ kind: "ZIP code", example: "30024" },
-] as const;
 
 /** A school row's badge, from `k12_schools.level`. */
 const LEVEL_SHORT: Record<string, string> = {
@@ -369,14 +361,12 @@ export default function SearchTab() {
 		// Best match first once the buyer has said or liked anything; the
 		// pool's own order until then (a stable sort keeps it among equals).
 		const ordered = scored.some((x) => x.score !== 0);
-		const price = ctx.taste.price;
 		return {
 			entries: (ordered
 				? [...scored].sort((a, b) => b.score - a.score)
 				: scored
 			).map((x) => x.entry),
 			ordered,
-			youPrice: price && price.weight >= 1 ? Math.exp(price.centre) : undefined,
 		};
 	}, [signals, pool, priorities]);
 	/** The communities the conditions leave — what the map draws too; null when nothing is set. */
@@ -416,8 +406,15 @@ export default function SearchTab() {
 	const [query, setQuery] = useState("");
 	// v1: the sheet is one expanded panel (half) or collapsed (peek).
 	const [expanded, setExpanded] = useState(false);
-	/** The box has the keyboard: with nothing typed, the examples show. */
+	/** The box has the keyboard: with nothing typed, the past searches show. */
 	const [focused, setFocused] = useState(false);
+	// ── Past searches (phase744) ──────────────────────────────────────────────
+	// Remembered when a search led somewhere — a result opened, or Search
+	// pressed on the keyboard (`lib/search/history.ts`).
+	const pastSearches = useSearchHistory((s) => s.queries);
+	const rememberSearch = useSearchHistory((s) => s.remember);
+	const clearPastSearches = useSearchHistory((s) => s.clear);
+	const remember = () => rememberSearch(query);
 
 	const searching = query.trim().length >= MIN_QUERY_LEN;
 	const closeSearch = () => {
@@ -599,6 +596,8 @@ export default function SearchTab() {
 		}
 		lastNav.current = now;
 		tapLog("open", path);
+		// A mark opened off a typed search is that search leading somewhere.
+		if (searching) remember();
 		router.push(path);
 	};
 	/**
@@ -712,7 +711,7 @@ export default function SearchTab() {
 	const onMapPress = (e: MapPressEvent) => {
 		tapLog("wire: map press");
 		// With the box open, a tap on the map only puts it away (and its
-		// examples with it) — the map is what the buyer wanted back.
+		// past searches with it) — the map is what the buyer wanted back.
 		if (focused) {
 			Keyboard.dismiss();
 			return;
@@ -1404,7 +1403,6 @@ export default function SearchTab() {
 					<Finder
 						entries={finder.entries}
 						ordered={finder.ordered}
-						youPrice={finder.youPrice}
 						topInset={insets.top + 62}
 						bottomInset={0}
 						onOpen={openFound}
@@ -1416,14 +1414,14 @@ export default function SearchTab() {
 					<TextInput
 						value={query}
 						onChangeText={setQuery}
-						// Open wording (owner, 2026-11-27: 「不要太具体」); what it
-						// can actually find is shown under the box as examples.
+						// Open wording (owner, 2026-11-27: 「不要太具体」).
 						placeholder="I want to know about…"
 						placeholderTextColor={colors.ink3}
 						style={styles.searchInput}
 						autoCorrect={false}
 						autoCapitalize="words"
 						returnKeyType="search"
+						onSubmitEditing={remember}
 						onFocus={() => {
 							setExpanded(true);
 							setFocused(true);
@@ -1433,8 +1431,8 @@ export default function SearchTab() {
 					{search.loading && (
 						<ActivityIndicator size="small" color={colors.ink2} />
 					)}
-					{/* Also while the box is open and empty: otherwise the examples
-					    card under it had no way out (owner, 2026-12-03). */}
+					{/* Also while the box is open and empty: otherwise the card
+					    under it had no way out (owner, 2026-12-03). */}
 					{(query.length > 0 || focused) && (
 						<Pressable
 							onPress={closeSearch}
@@ -1484,28 +1482,38 @@ export default function SearchTab() {
 					</Pressable>
 				)}
 
-				{/* What the box finds, before anything is typed (owner 2026-11-27,
-				    on a "Try" chip row over the map: 「try看不清 重新设计」): a solid
-				    card under the box, one row per kind of answer with an example
-				    to tap. On the page's own surface, not floating over the map. */}
-				{focused && query.length === 0 && (
+				{/* Past searches, while the box has the keyboard and nothing typed
+				    (phase744). The "You can look up" examples stood here from
+				    2026-11-27 until the owner had them out: 「you can look up不需要
+				    那个了 并且要记住历史搜索记录」. A solid card on the page's own
+				    surface, as they were; nothing when there is no past search. */}
+				{focused && query.length === 0 && pastSearches.length > 0 && (
 					<View style={[styles.hintCard, { top: insets.top + 60 }]}>
-						<Text style={styles.hintHead}>You can look up</Text>
-						{SEARCH_EXAMPLES.map((e, i) => (
+						<View style={styles.hintHeadRow}>
+							<Text style={styles.hintHead}>Recent</Text>
 							<Pressable
-								key={e.kind}
-								onPress={() => setQuery(e.example)}
+								onPress={clearPastSearches}
+								hitSlop={10}
+								accessibilityRole="button"
+								accessibilityLabel="Clear recent searches"
+							>
+								<Text style={styles.hintClear}>Clear</Text>
+							</Pressable>
+						</View>
+						{pastSearches.map((past, i) => (
+							<Pressable
+								key={past}
+								onPress={() => setQuery(past)}
 								style={({ pressed }) => [
 									styles.hintRow,
 									i > 0 && styles.hintRowRule,
 									pressed && styles.hintRowPressed,
 								]}
 								accessibilityRole="button"
-								accessibilityLabel={`Search ${e.example}`}
+								accessibilityLabel={`Search ${past}`}
 							>
-								<Text style={styles.hintKind}>{e.kind}</Text>
 								<Text style={styles.hintExample} numberOfLines={1}>
-									{e.example}
+									{past}
 								</Text>
 								<Text style={styles.hintChevron}>›</Text>
 							</Pressable>
@@ -1633,7 +1641,10 @@ export default function SearchTab() {
 								<Pressable
 									key={`city-${c.slug}`}
 									style={styles.row}
-									onPress={() => router.push(`/city/${c.slug}`)}
+									onPress={() => {
+										remember();
+										router.push(`/city/${c.slug}`);
+									}}
 								>
 									<Image
 										source={c.posterUrl ? { uri: c.posterUrl } : undefined}
@@ -1655,7 +1666,10 @@ export default function SearchTab() {
 								<Pressable
 									key={`c-${c.id}`}
 									style={styles.row}
-									onPress={() => router.push(`/community/${c.slug}`)}
+									onPress={() => {
+										remember();
+										router.push(`/community/${c.slug}`);
+									}}
 								>
 									<Image
 										source={c.heroUrl ? { uri: c.heroUrl } : undefined}
@@ -1677,7 +1691,10 @@ export default function SearchTab() {
 								<Pressable
 									key={`s-${school.id}`}
 									style={styles.row}
-									onPress={() => flyToSchool(school)}
+									onPress={() => {
+										remember();
+										flyToSchool(school);
+									}}
 								>
 									<View style={[styles.rowThumb, styles.schoolThumb]}>
 										<Text style={styles.schoolThumbTxt}>
@@ -1702,7 +1719,10 @@ export default function SearchTab() {
 								<Pressable
 									key={`l-${l.id}`}
 									style={styles.row}
-									onPress={() => router.push(`/listing/${l.id}`)}
+									onPress={() => {
+										remember();
+										router.push(`/listing/${l.id}`);
+									}}
 								>
 									<Image
 										source={l.coverUrl ? { uri: l.coverUrl } : undefined}
@@ -1736,7 +1756,10 @@ export default function SearchTab() {
 								<Pressable
 									key={u.id}
 									style={styles.row}
-									onPress={() => flyTo(u)}
+									onPress={() => {
+										remember();
+										flyTo(u);
+									}}
 								>
 									<Image source={{ uri: u.heroUrl }} style={styles.rowThumb} />
 									<View style={styles.rowText}>
@@ -2355,12 +2378,15 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 4 },
 		elevation: 4,
 	},
-	hintHead: {
-		...textStyles.caption,
-		color: colors.ink2,
+	hintHeadRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
 		paddingHorizontal: 16,
 		marginBottom: 2,
 	},
+	hintHead: { ...textStyles.caption, color: colors.ink2 },
+	hintClear: { ...textStyles.caption, fontWeight: "600", color: colors.accent },
 	hintRow: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -2373,7 +2399,6 @@ const styles = StyleSheet.create({
 		borderTopColor: colors.border,
 	},
 	hintRowPressed: { backgroundColor: colors.surface2 },
-	hintKind: { ...textStyles.body, color: colors.ink2, width: 96 },
 	hintExample: {
 		...textStyles.body,
 		color: colors.ink,
