@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capCommercialPois, commercialAllowance } from './photos';
+import { capCommercialPois, commercialAllowance, oneStorePerChain } from './photos';
 
 /** Avensong's surrounding places on 2026-12-04, with their distance in miles. */
 const AVENSONG: Record<string, [string, number]> = {
@@ -70,5 +70,32 @@ describe('capCommercialPois', () => {
       max: 2,
     });
     expect(two).toEqual(['Freedom Park', 'Publix', "Brooklyn Joe's"]);
+  });
+});
+
+describe('oneStorePerChain', () => {
+  // Grand Cascades' last two shots on 2026-12-07, with a park and a restaurant.
+  const PLACES: Record<string, [string, number]> = {
+    shakerag: ['Publix Super Market at Shakerag Shopping Center', 2400],
+    windermere: ['Publix Super Market at The Village Shoppes at Windermere', 1800],
+    peony: ['Brunch at Peony', 2000],
+    park: ['Settles Bridge Park', 900],
+  };
+  const nameOf = (id: string) => PLACES[id]?.[0] ?? null;
+  const distanceOf = (id: string) => PLACES[id]?.[1] ?? null;
+
+  it('keeps the nearest store of a chain and everything else, in order', () => {
+    expect(oneStorePerChain({ surrounding: Object.keys(PLACES), nameOf, distanceOf })).toEqual([
+      'windermere',
+      'peony',
+      'park',
+    ]);
+  });
+
+  it('leaves a single store alone', () => {
+    expect(oneStorePerChain({ surrounding: ['shakerag', 'park'], nameOf, distanceOf })).toEqual([
+      'shakerag',
+      'park',
+    ]);
   });
 });

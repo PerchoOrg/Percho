@@ -2,6 +2,7 @@ import { cityLinks } from '@/lib/cities/links';
 import { type CityRegion, insideLimits, limitsRing, regionAnchors } from '@/lib/cities/region';
 import { parsePoint } from '@/lib/feed/segment-points';
 import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
+import { CHAIN_NAMES } from '@/lib/poi/chains';
 import { isReligiousPlace } from '@/lib/poi/religious-content';
 /**
  * The page after a community's film (phase663): the places around it that the
@@ -110,8 +111,6 @@ const PRACTICAL_TYPES = new Set([
  * says "chain" for the rest, so the big ones are named.
  */
 const CHAIN_TYPES = new Set(['fast_food_restaurant']);
-const CHAIN_NAMES =
-  /^(chick-fil-a|mcdonald'?s|starbucks|dunkin'?|chipotle|panera|subway|wendy'?s|taco bell|burger king|zaxby'?s|waffle house|cracker barrel|olive garden|cheesecake factory|cooper'?s hawk|main event|dave & buster'?s|publix|kroger|aldi|lidl|costco|sam'?s club|walmart|target|whole foods|trader joe'?s|sprouts|(the )?home depot|lowe'?s|macy'?s|dillard'?s|nordstrom|marshalls|tj maxx|t\.j\. maxx|ross|kohl'?s|dollar tree|dollar general|best buy|planet fitness|la fitness|life time|lifetime|orangetheory|amc\b|regal\b|cvs|walgreens)/i;
 
 /** The page's kinds, in the order they are shown. */
 export const AROUND_KINDS: ReadonlyArray<{ key: string; label: string }> = [

@@ -16,6 +16,7 @@ import {
   SURROUNDING_POI_BUDGET,
   capCommercialPois,
   commercialAllowance,
+  oneStorePerChain,
   preferNearPois,
   selectSurroundingPois,
 } from './photos';
@@ -181,8 +182,22 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   }
   // Near places first, on every plan — see `preferNearPois`.
   const distanceByPoiId = new Map(links.map((l) => [l.poi_id, l.distance_m]));
+  // One store of a chain — see `oneStorePerChain`.
+  const nameByPoiId = new Map<string, string>();
+  const outsideIds = resolvedPoiIds.filter((id) => bucketByPoiId.get(id) !== 'amenities');
+  for (let i = 0; i < outsideIds.length; i += 100) {
+    const { data: named } = await sb
+      .from('pois')
+      .select('id, display_name')
+      .in('id', outsideIds.slice(i, i + 100));
+    for (const row of named ?? []) nameByPoiId.set(row.id, row.display_name);
+  }
   const surrounding = preferNearPois({
-    surrounding: resolvedPoiIds.filter((id) => bucketByPoiId.get(id) !== 'amenities'),
+    surrounding: oneStorePerChain({
+      surrounding: outsideIds,
+      nameOf: (id) => nameByPoiId.get(id) ?? null,
+      distanceOf: (id) => distanceByPoiId.get(id) ?? null,
+    }),
     bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
     distanceOf: (id) => distanceByPoiId.get(id) ?? null,
   });

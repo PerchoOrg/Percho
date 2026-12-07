@@ -11,6 +11,7 @@
  */
 import { type PoiActor, fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
 import { mapLimit } from '@/lib/utils/map-limit';
+import { chainOf } from '../chains';
 import { idColumnOf, ownerOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
@@ -82,6 +83,40 @@ export function preferNearPois({
   return surrounding.filter(
     (id) => isNear(id) || handPicked.has(id) || !kindsWithNear.has(bucketOf(id)),
   );
+}
+
+/**
+ * One store of a chain in a film (phase762). PURE.
+ *
+ * Owner 2026-12-07, on Grand Cascades closing on two Publix fronts (Shakerag
+ * and The Village Shoppes): 「这种连锁店一张正门的照片就够了」. Two stores of one
+ * chain are two places to the budget, and each got its one commercial clip —
+ * the same storefront twice. The nearest store of each chain stays; a place
+ * that is not a known chain (`chainOf`) is untouched. Keeps the input's order.
+ */
+export function oneStorePerChain({
+  surrounding,
+  nameOf,
+  distanceOf,
+}: {
+  surrounding: string[];
+  nameOf: (id: string) => string | null;
+  distanceOf: (id: string) => number | null;
+}): string[] {
+  const near = (id: string) => distanceOf(id) ?? Number.POSITIVE_INFINITY;
+  const nearest = new Map<string, string>();
+  for (const id of surrounding) {
+    const name = nameOf(id);
+    const chain = name ? chainOf(name) : null;
+    if (!chain) continue;
+    const held = nearest.get(chain);
+    if (!held || near(id) < near(held)) nearest.set(chain, id);
+  }
+  const kept = new Set(nearest.values());
+  return surrounding.filter((id) => {
+    const name = nameOf(id);
+    return !(name && chainOf(name)) || kept.has(id);
+  });
 }
 
 /**
