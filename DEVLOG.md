@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:26 UTC — phase754: demo — the feed's opening questions redesigned: six fundamental ones that act like a filter
+
+**Objective**: Owner, after phase753: 「开场的问题要generic一些 tradeoff可以specific」, then 「三个问题可以能不够 你需要问fundamental的问题 我们的app是帮助人们 live before you move 你再设计下问题 很大程度上可以起到filtering相似的作用」. A design, nothing built in the app.
+**Actions**: `apps/web/public/demos/feed-questions-v1/index.html` (Chinese, noindex) — a working phone beside the feed that follows, on the 59 filmed communities of `live-pool-2026-12-07.json` (name, city, price, grade, highway minutes, tags, home facts; no pictures). Six opening questions, each about how the buyer wants to live and answerable without knowing Atlanta: budget (the five price bands Search uses, as a list — a new card look); a house or a townhome; do schools decide it (A or better / not a factor); how often do you drive in (highway within 8 minutes / not a factor); what's outside the door (quiet / on foot); new or grown in (built 2015 on / 2005 and before). After them the trade-offs, which may be specific: side of town with its highways moves there; gate or dues with its figures. A switch shows the two strengths of an answer: fitting places first (recommended) against removing the rest; a table gives each question's field and its split of the 59.
+**Findings**: the six split the 59 as 12/24/12/7/4 (price), 38/17, 37, 26, 22/11, 28/21. As hard filters they leave very little — one ordinary path ($500–750K, house, top schools, hardly drives, quiet, grown in) leaves none that fit all six and 17 that miss one. So: order, not removal; Search's finder is the hard filter.
+**Decisions (proposed, his to make)**: the six (two spares named: pool-tennis-clubhouse, room between houses); asking about schools at all — it reverses the 2026-11-30 choice to learn schools from likes only, and is worded as a preference about the place, never about who is moving; fitting first rather than removing; the budget as a five-band list; cadence — a film first, questions at cards 2, 4, 6, then 9, 12, 15, "Question 2 of 6" above.
+**Verified**: driven in headless Chrome — all six answered, both strengths, the two trade-offs, skip; no script errors.
+**Next steps**: his answers; then the bank (`content.ts` `first` 1–6, new matchers for grade and highway minutes), the budget card's list face, the score's weight for a stated answer, an OTA on his word.
+
+---
+
 ## 2026-12-07 13:14 UTC — phase753: above a question card, how far through the opening questions; above a trade-off, where the answers are
 
 **Objective**: Owner on `/demos/feed-question-header-v2` (phase751.2): 「feed页改 you页不用动」 — build B in the feed; the You tab stays as it is.
