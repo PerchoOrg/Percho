@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 17:22 UTC — phase760: demo — four designs for the list question card
+
+**Objective**: Owner, after seeing phase759 on the phone: 「现在的卡片设计太丑了，背景和字还有在空间里的布局太丑了。再出几版…让我来 review」. Samples; the app is not changed.
+**Actions**: `apps/web/public/demos/question-card-v1/index.html` (Chinese, noindex) — the card at the phone's true size (390 × 844 drawn at 0.8, the system face), each design on three questions so the layout is seen at three, five and six rows; a row can be tapped to see it chosen. Today's card first, then: **1** white, the rows a hairline list with a ring that becomes a green tick; **2** white, the rows outlined green buttons that fill when chosen (Search's filter buttons); **3** a still of one of Percho's films under the question, the rows on a white sheet at the foot; **4** flat black, the list of 1 in white. All four: the question larger and bold at the top left, the rows at the foot sharing the height, no gradient.
+**What was wrong with phase759's card**, by his own earlier rulings (`visual-refresh` rounds): a large green surface on the feed and a gradient — both rejected on the phone on 2026-12-01 — outlined capsules, and rows floating in the middle of a tall card with nothing above or below. I drew it from the demo's phone without checking it against those.
+**Decisions**: recommended 1 or 3 — 1 is the app's own white, ink and one green, and the least work; 3 sits best between films but needs a frame chosen per question, and the budget and the stage have none of their own. The two-door cards are untouched until he says.
+**Verified**: rendered in headless Chrome and looked at, every design on all three questions; no script errors.
+**Next steps**: his pick; then `OptionsFace.tsx`.
+
+---
+
 ## 2026-12-07 14:04 UTC — phase759: the feed opens on eight questions — the move, then how to live — and the stage sets how hard the answers act
 
 **Objective**: Build `/demos/feed-questions-v2` (phase757) on the owner's 「可以」 — all five of its points as recommended: the three questions about the move before the first film; three purposes; strength by stage; "near" by straight line; schools asked.

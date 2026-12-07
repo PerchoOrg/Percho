@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>问题卡片 · 四版设计</title><style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8A8A8A;--line:#E2E2E2;--green:#0E4534}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 70px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:var(--ink);background:#F4F4F2;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:44px 0 4px}
+h2 small{font-size:13px;font-weight:600;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+h2 small.now{background:#6b6b6b}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:800px}
+p strong{color:var(--ink)}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+/* a phone at true size (390 × 844), drawn at 0.8 */
+.slot{width:312px;height:676px;flex:0 0 312px}
+.phone{position:relative;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D6D6D2,0 6px 24px rgba(0,0,0,.10)}
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:16px;font-weight:600}
+.sb i{font-style:normal;font-size:12px;letter-spacing:1px}
+.blk{padding:0 20px;height:106px}
+.blk b{display:block;font-size:17px;font-weight:700;line-height:44px}
+.blk b span{font-weight:400;color:var(--ink2)}
+.bar{display:flex;gap:4px}
+.bar i{flex:1;height:4px;border-radius:2px;background:#E2E2E2}
+.bar i.on{background:var(--green)}.bar i.here{background:#9DB5AA}
+.blk small{display:block;font-size:13px;color:var(--ink2);margin-top:8px}
+.card{position:absolute;left:12px;top:174px;width:366px;height:531px;border-radius:22px;overflow:hidden}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:12px;font-size:11px;color:var(--ink3);background:#fff}
+.tabs b{color:var(--green)}
+.opt{cursor:pointer}
+
+/* ── now ── */
+.now{background:linear-gradient(160deg,#1F4A3B,#0B1F18);color:#fff}
+.now .bd{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:#181B18;border-radius:8px;font-size:12px;font-weight:700;padding:7px 10px}
+.now .q{position:absolute;top:48px;left:22px;right:22px;font-size:27px;line-height:29px;font-weight:500}
+.now .rows{position:absolute;top:122px;left:16px;right:16px;bottom:40px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.now .opt{height:56px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);padding:0 16px;display:flex;flex-direction:column;justify-content:center;font-size:17px;font-weight:600}
+.now .opt small{font-size:12px;font-weight:400;color:rgba(255,255,255,.7)}
+.now .opt.on{background:#1B7A4D}
+.now .hint{position:absolute;bottom:13px;left:0;right:0;text-align:center;font-size:12px;color:rgba(255,255,255,.6)}
+
+/* shared by the new ones: the question at the top, the rows sharing what is left */
+.v .q{font-size:31px;line-height:35px;font-weight:700;letter-spacing:-.6px}
+.v .k{font-size:12px;font-weight:700;letter-spacing:.09em;margin-bottom:10px}
+.v .rows{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+
+/* ── 1 · white, a list ── */
+.v1{background:#fff;border:1px solid #DCDCD8}
+.v1 .top{position:absolute;top:26px;left:24px;right:24px}
+.v1 .k{color:var(--green)}
+.v1 .rows{top:150px;padding:0 24px 10px;justify-content:flex-end}
+.v1 .opt{flex:1;max-height:100px;min-height:52px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.v1 .opt span{font-size:19px;font-weight:600}
+.v1 .opt small{display:block;font-size:14px;font-weight:400;color:var(--ink2);margin-top:2px}
+.v1 .opt u{flex:0 0 24px;height:24px;border-radius:12px;border:1.5px solid #C4C4C0}
+.v1 .opt.on span{color:var(--green)}
+.v1 .opt.on u{border-color:var(--green);background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+
+/* ── 2 · white, outlined buttons (Search's filter buttons) ── */
+.v2{background:#fff;border:1px solid #DCDCD8}
+.v2 .top{position:absolute;top:26px;left:24px;right:24px}
+.v2 .k{color:var(--ink3)}
+.v2 .rows{top:150px;padding:0 20px 20px;justify-content:flex-end;gap:10px}
+.v2 .opt{flex:1;max-height:66px;min-height:46px;border-radius:14px;border:1.5px solid var(--green);color:var(--green);display:flex;flex-direction:column;justify-content:center;padding:0 18px}
+.v2 .opt span{font-size:18px;font-weight:600}
+.v2 .opt small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:1px}
+.v2 .opt.on{background:var(--green);color:#fff}
+
+/* ── 3 · a film's still, the rows on a white sheet ── */
+.v3{background:#222 center/cover}
+.v3::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.28) 34%,rgba(0,0,0,.05) 60%)}
+.v3 .bd{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:#181B18;border-radius:8px;font-size:12px;font-weight:700;padding:7px 10px}
+.v3 .top{position:absolute;top:54px;left:22px;right:22px;color:#fff}
+.v3 .rows{left:10px;right:10px;bottom:10px;background:#fff;border-radius:16px;padding:2px 18px}
+.v3 .opt{height:57px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.v3 .opt:first-child{border-top:0}
+.v3 .opt span{font-size:18px;font-weight:600}
+.v3 .opt small{display:block;font-size:13px;font-weight:400;color:var(--ink2)}
+.v3 .opt u{flex:0 0 22px;height:22px;border-radius:11px;border:1.5px solid #C4C4C0}
+.v3 .opt.on span{color:var(--green)}
+.v3 .opt.on u{border-color:var(--green);background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+.v3.six .opt{height:50px}
+
+/* ── 4 · black, a list ── */
+.v4{background:#121212;color:#fff}
+.v4 .top{position:absolute;top:26px;left:24px;right:24px}
+.v4 .k{color:rgba(255,255,255,.55)}
+.v4 .rows{top:150px;padding:0 24px 10px;justify-content:flex-end}
+.v4 .opt{flex:1;max-height:100px;min-height:52px;border-top:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.v4 .opt span{font-size:19px;font-weight:600}
+.v4 .opt small{display:block;font-size:14px;font-weight:400;color:rgba(255,255,255,.6);margin-top:2px}
+.v4 .opt u{flex:0 0 24px;height:24px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4)}
+.v4 .opt.on u{border-color:#fff;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8' fill='none' stroke='%23121212' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+
+.ask{background:#fff;border-radius:12px;padding:14px 16px;margin-top:40px;max-width:800px;border:1px solid var(--line)}
+.ask p{margin:0 0 6px;color:var(--ink)}
+ul{font-size:14.5px;line-height:1.7;color:var(--ink2);max-width:800px;padding-left:20px;margin:6px 0}
+ul b{color:var(--ink)}
+</style></head><body>
+
+<h1>问题卡片 · 四版设计</h1>
+<p>现在这张卡的问题我认：<strong>一大片绿色渐变</strong>（你之前否过大面积的绿和渐变）、选项是一排白边胶囊挤在中间、上下空着、字的大小和卡片不成比例。</p>
+<p>下面四版都是按手机实际尺寸画的，每版放三张：三个选项、五个选项、六个选项，看选项多和少的时候各是什么样。<strong>都可以点</strong>，点一个选项看选中的样子。四版共同的改法：问题放大、加粗，靠左上；选项靠下，在拇指够得到的地方，按数量平分高度；不用渐变。</p>
+
+<h2><small class="now">现在</small>绿色渐变 + 白边胶囊</h2>
+<div class="row" id="r0"></div>
+
+<h2><small>1</small>白底 · 列表</h2>
+<p>和 app 现在的白底、黑字、深绿一个颜色是一套。选项是一行一行的，细线隔开，右边一个圈，选中变成绿色的勾。最克制。</p>
+<div class="row" id="r1"></div>
+
+<h2><small>2</small>白底 · 描边按钮</h2>
+<p>选项是深绿描边的按钮，选中填成绿色，和 Search 里你选的 Where / Price / Home 那排按钮是同一种。比 1 更像「可以按的东西」。</p>
+<div class="row" id="r2"></div>
+
+<h2><small>3</small>片子画面做底 · 白色选项板</h2>
+<p>卡片底是片子里的一帧，和前后的片子卡是一家；问题写在画面上，选项在下面一块白板里。最不像「突然插进来一张表格」，但每道题要配一张合适的画面。</p>
+<div class="row" id="r3"></div>
+
+<h2><small>4</small>黑底 · 列表</h2>
+<p>纯黑，没有渐变，白字。和片子卡一样是深色的，翻到它不会突然亮一下；排法同 1。</p>
+<div class="row" id="r4"></div>
+
+<h2>我的建议</h2>
+<ul>
+<li><b>选 1 或 3。</b>1 最干净，和 app 的白底是一套，做起来也最快。3 最好看、和片子最连贯，但八道题每题要挑一张画面，预算、阶段这种题没有天然对应的画面。</li>
+<li><b>2</b> 的按钮在六个选项时显得挤；<b>4</b> 稳，但前三张连着三张黑卡，开场会显得沉。</li>
+<li>两扇门的那种卡（house / townhome、学校）这次没动。你定了方向以后，要不要把它们的字和标签也统一过去，可以一起说。</li>
+</ul>
+
+<div class="ask">
+<p><strong>回复：</strong>说编号就行，比如「1」「3」，或者「1 的排法 + 3 的底」这样混着说；哪里还不对也直接说。定了我改 app。</p>
+</div>
+
+<script>
+const QS=[
+ {q:"What brings you here?",n:1,of:8,note:"So we show you the right places.",img:"https://videodelivery.net/58d3da8a79b30fe76ffa91764650b53d/thumbnails/thumbnail.jpg?time=20.8s&height=1100",
+  o:[["I’m moving to Atlanta","New to the area"],["I live here and I’m moving","I know the area"],["Just looking around",""]],on:0},
+ {q:"What’s your budget?",n:4,of:8,note:"Places that fit your answers come first.",img:"https://videodelivery.net/0436a569bc50fcba010e51551324d35b/thumbnails/thumbnail.jpg?time=13.7s&height=1100",
+  o:[["Under $500K",""],["$500K – $750K",""],["$750K – $1M",""],["$1M – $1.5M",""],["Over $1.5M",""]],on:1},
+ {q:"Which area are you looking at?",n:3,of:8,note:"So we show you the right places.",img:"https://videodelivery.net/77b494902ef288d8f59c20dc3a41ddfc/thumbnails/thumbnail.jpg?time=54.6s&height=1100",
+  o:[["Cumming",""],["Suwanee",""],["Alpharetta",""],["Johns Creek",""],["Canton",""],["Not sure yet",""]],on:-1}
+];
+const opts=(Q,mark)=>Q.o.map((o,i)=>`<div class="opt${i===Q.on?" on":""}" onclick="pick(this)"><span>${o[0]}${o[1]?`<small>${o[1]}</small>`:""}</span>${mark?"<u></u>":""}</div>`).join("");
+const FACE={
+ 0:Q=>`<div class="card now"><div class="bd">QUESTION</div><div class="q">${Q.q}</div><div class="rows">${opts(Q,false)}</div><div class="hint">tap one</div></div>`,
+ 1:Q=>`<div class="card v v1"><div class="top"><div class="k">QUESTION</div><div class="q">${Q.q}</div></div><div class="rows">${opts(Q,true)}</div></div>`,
+ 2:Q=>`<div class="card v v2"><div class="top"><div class="k">QUESTION</div><div class="q">${Q.q}</div></div><div class="rows">${opts(Q,false)}</div></div>`,
+ 3:Q=>`<div class="card v v3${Q.o.length>5?" six":""}" style="background-image:url('${Q.img}')"><div class="bd">QUESTION</div><div class="top"><div class="q">${Q.q}</div></div><div class="rows">${opts(Q,true)}</div></div>`,
+ 4:Q=>`<div class="card v v4"><div class="top"><div class="k">QUESTION</div><div class="q">${Q.q}</div></div><div class="rows">${opts(Q,true)}</div></div>`
+};
+const phone=(v,Q)=>`<div class="slot"><div class="phone"><div class="sb"><span>9:41</span><i>●●● ▂▄▆</i></div><div class="blk"><b>Question ${Q.n} <span>of ${Q.of}</span></b><div class="bar">${Array.from({length:Q.of},(_,k)=>`<i class="${k<Q.n-1?"on":k===Q.n-1?"here":""}"></i>`).join("")}</div><small>${Q.note}</small></div>${FACE[v](Q)}<div class="tabs"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div></div>`;
+for(let v=0;v<=4;v++)document.getElementById("r"+v).innerHTML=QS.map(Q=>phone(v,Q)).join("");
+function pick(el){el.parentNode.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===el))}
+</script>
+</body></html>
