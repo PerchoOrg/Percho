@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 00:20 UTC — phase775: a community's Explore page reads its own films, not the site's
+
+**Objective**: Owner: 「每次点击explore都要等半天 咋回事」.
+**Found**: the page waits on `GET /api/mobile/community/<slug>` — 1.9–2.2 s on a CDN miss in production, 0.1 s on a hit; the cache is 60 s and per community, so nearly every tap is a miss. `fetchCommunityDetail` called `fetchVerticalVideos` — every ready listing video, every ready assembly on the site with its clip list, and the segment joins for every film — to pick one community's film (0.5–0.7 s of a 0.8 s build from this Mac).
+**Actions**: `fetchVerticalVideos(supabase, { communityId })` reads that community's assemblies only and no listings; the picking code is the same. `detail.ts` passes it.
+**Verified**: for all 59 communities with a film, the scoped read and the site read give the same film, body cut, segments, film list, Spotlight and portrait. `fetchCommunityDetail` 0.8 s → 0.28–0.36 s from this Mac. web tsc 0, vitest lib/feed + lib/communities.
+
 ## 2026-12-07 22:57 UTC — phase774: Search's tiles carry the "Community" tag; a price range proposed, not built
 
 **Objective**: Owner on phase772: 「Search 应该显示community tag similar to saved」 and 「价格应该是个区间？而不是写死的数字？」.
