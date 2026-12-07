@@ -41,6 +41,7 @@ import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { PlaceTile } from "../PlaceTile";
+import { KindTag } from "../saved/SavedViews";
 import { FinderSheet, type FinderSheetName } from "./FinderSheet";
 
 /** A community with what the finder reads off it. */
@@ -238,7 +239,9 @@ export function Finder({
 
 /**
  * A community: its cover, its name, its city and what homes there ask — the
- * shared `PlaceTile`, which the Saved tab's grid draws too (phase772). The
+ * shared `PlaceTile`, which the Saved tab's grid draws too (phase772), with
+ * Saved's "Community" tag on the cover (phase774, owner: 「Search 应该显示
+ * community tag similar to saved」). The
  * school grade's letter stood at the end of the line until phase744 (owner,
  * 2026-12-07: 「结果preview去掉学校评级的字母」).
  */
@@ -262,6 +265,7 @@ function Tile({
 			title={card.name}
 			line={card.city}
 			{...(price ? { price } : {})}
+			corner={<KindTag kind="community" onPhoto />}
 			onPress={onPress}
 			{...(onLayout ? { onLayout } : {})}
 			accessibilityLabel={`${card.name}, ${card.city}${price ? `, ${price}` : ""}. Watch`}
