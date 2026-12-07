@@ -18,10 +18,15 @@
  *   · each answer a solid button in the one green, its words 23pt bold in
  *     white — nothing else on the card is that colour, so they read as the
  *     things to press;
- *   · the buttons stand from the foot up, where a thumb is, and share the
- *     height: three are taller than four. Never more than four (`OPTIONS_MAX`);
+ *   · the buttons right under the question, the three — question, buttons,
+ *     Skip — one block in the card's middle. Never more than four
+ *     (`OPTIONS_MAX`);
  *   · the one chosen is ticked and the rest fade;
  *   · "Skip" under them, small — the question may be left, and says so.
+ *
+ * phase763 stood the buttons from the foot up and left the question at the
+ * top; on a phone's card the white between them was most of it — 「问题和选
+ * 项之间空隙太大了吧」 (owner, 2026-12-07). phase777 keeps them together.
  *
  * No gradient, no tint, no second colour: the rulings of the 2026-11-30
  * restyle (white, ink, one green as type and buttons) hold here too.
@@ -56,9 +61,11 @@ import { RedlineIcon } from "./redline/RedlineChrome";
 const BUTTON_MAX = 78;
 const BUTTON_MIN = 44;
 const BUTTON_GAP = 10;
+/** From the question to the first button. */
+const ASK_GAP = 26;
 /** A button not chosen, once one is. */
 const FADED = 0.32;
-/** The foot: "Skip", in a touch target of its own. */
+/** "Skip", in a touch target of its own. */
 const SKIP_HEIGHT = 48;
 
 interface OptionsFaceProps {
@@ -156,31 +163,31 @@ export function OptionsFace({
 	const options = card.options ?? [];
 	return (
 		<View style={styles.face}>
-			<View style={styles.top} pointerEvents="none">
-				<Text style={styles.kicker}>QUESTION</Text>
-				<Text
-					style={styles.ask}
-					numberOfLines={2}
-					adjustsFontSizeToFit
-					minimumFontScale={0.8}
-				>
-					{card.prompt}
-				</Text>
-			</View>
-			<View style={styles.buttons}>
-				{options.map((option, index) => (
-					<Button
-						key={option.id}
-						option={option}
-						index={index}
-						cardId={card.id}
-						chosen={chosen}
-						{...(tapSlot ? { tapSlot } : {})}
-						{...(opening ? { opening } : {})}
-					/>
-				))}
-			</View>
-			<View style={styles.foot} pointerEvents="box-none">
+			<View style={styles.block} pointerEvents="box-none">
+				<View style={styles.top} pointerEvents="none">
+					<Text style={styles.kicker}>QUESTION</Text>
+					<Text
+						style={styles.ask}
+						numberOfLines={2}
+						adjustsFontSizeToFit
+						minimumFontScale={0.8}
+					>
+						{card.prompt}
+					</Text>
+				</View>
+				<View style={styles.buttons}>
+					{options.map((option, index) => (
+						<Button
+							key={option.id}
+							option={option}
+							index={index}
+							cardId={card.id}
+							chosen={chosen}
+							{...(tapSlot ? { tapSlot } : {})}
+							{...(opening ? { opening } : {})}
+						/>
+					))}
+				</View>
 				<View
 					style={styles.skip}
 					accessible
@@ -210,8 +217,13 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: colors.border,
 		overflow: "hidden",
+		justifyContent: "center",
+		paddingHorizontal: 16,
+		paddingVertical: 20,
 	},
-	top: { position: "absolute", top: 24, left: 22, right: 22 },
+	/** Question, buttons, Skip: one block, in the middle of the card. */
+	block: { flexShrink: 1, minHeight: 0 },
+	top: { paddingHorizontal: 6 },
 	kicker: {
 		fontFamily: fonts.ui,
 		fontSize: 12,
@@ -228,24 +240,17 @@ const styles = StyleSheet.create({
 		letterSpacing: -0.6,
 		color: colors.ink,
 	},
-	/**
-	 * From under a two-line question to over "Skip", filled from the foot: the
-	 * buttons share what there is, up to `BUTTON_MAX` each.
-	 */
+	/** Right under the question; on a short card the buttons give way first. */
 	buttons: {
-		position: "absolute",
-		top: 138,
-		left: 16,
-		right: 16,
-		bottom: SKIP_HEIGHT,
-		justifyContent: "flex-end",
+		marginTop: ASK_GAP,
+		flexShrink: 1,
+		minHeight: 0,
 		gap: BUTTON_GAP,
 	},
 	button: {
-		flexGrow: 1,
+		height: BUTTON_MAX,
 		flexShrink: 1,
 		minHeight: BUTTON_MIN,
-		maxHeight: BUTTON_MAX,
 		borderRadius: radii.btn,
 		backgroundColor: colors.accent,
 		paddingHorizontal: 20,
@@ -269,16 +274,10 @@ const styles = StyleSheet.create({
 		color: "rgba(255,255,255,0.78)",
 		marginTop: 1,
 	},
-	foot: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		bottom: 0,
-		height: SKIP_HEIGHT,
-		alignItems: "center",
-	},
-	/** A target of its own, clear of the last button: not the foot's whole width. */
+	/** A target of its own under the last button: not the card's whole width. */
 	skip: {
+		alignSelf: "center",
+		marginTop: 4,
 		height: SKIP_HEIGHT,
 		paddingHorizontal: 36,
 		justifyContent: "center",
