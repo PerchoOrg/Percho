@@ -8,13 +8,13 @@
 
 import { fmlsNumberLabel, fmlsStatusLabel, fmlsUpdatedLabel } from '@percho/shared/fmls';
 
-/** The FMLS logo as FMLS supplied it (2026-12-01 email), at `height` px. */
-export function FmlsLogo({ height = 12, className = '' }: { height?: number; className?: string }) {
+/** The FMLS IDX logo as FMLS supplied it (2026-12-07 email), at `height` px. */
+export function FmlsLogo({ height = 16, className = '' }: { height?: number; className?: string }) {
   return (
     <img
       src="/fmls-logo.png"
-      alt="FMLS"
-      width={Math.round(height * (247 / 108))}
+      alt="FMLS IDX"
+      width={Math.round(height * (480 / 105))}
       height={height}
       className={`inline-block shrink-0 align-middle ${className}`}
     />
