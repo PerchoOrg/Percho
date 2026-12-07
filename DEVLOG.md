@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:57 UTC — phase774: Search's tiles carry the "Community" tag; a price range proposed, not built
+
+**Objective**: Owner on phase772: 「Search 应该显示community tag similar to saved」 and 「价格应该是个区间？而不是写死的数字？」.
+**Actions**: `components/search/Finder.tsx` — `Tile` passes Saved's `KindTag` ("Community", glass fill) as `PlaceTile`'s corner, so a Search tile and a Saved tile are drawn alike. Main `1ac8b1f9`.
+**Price — what is there**: the tile prints the card's first glance cell — one figure, the median asking price where homes are listed (phase514/517), else the county-appraisal estimate (phase404.16). `community_home_facts` (phase740, FMLS closed sales, 24 months) keeps 10th / middle / 90th spans for year built, size and lot, but not for price: `FACTS_SELECT` does not read `ClosePrice`.
+**Proposal (awaiting his word)**: add `price: HomeSpan` to `homeFacts` from the same closed sales; the tile reads "$420K – $680K" style (10th–90th sale), the single figure where a community has under five sales. Needs: `facts.ts` reads `ClosePrice`, a column on `community_home_facts` (migration + `db:push`), `community:facts --apply --profiles` once (no paid calls), the finder's Price filter matching on the range's overlap rather than the middle figure. Open for him: sold prices (what homes went for) vs. asking (what is listed now — he ruled 「标价是多少就是多少」 for the card's single figure on 2026-12-01).
+**Verified**: `tsc` 0, vitest 1318, biome clean on `Finder.tsx`. Not looked at on a phone.
+
+---
+
 ## 2026-12-07 22:52 UTC — phase773: five opening questions — whether they live here and how far along are back; schools is a trade-off
 
 **Objective**: Owner on phase769's three: 「是否住在亚特兰大、进行到哪一步 这两个也要问 剩下的可以放到tradeoff卡里慢慢问」.

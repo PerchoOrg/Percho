@@ -28,6 +28,7 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-07
+- Search: each neighbourhood in the results now carries a small "Community" label on its photo, as in Saved
 - Saved: the Grid view now shows each place the way search results do — the photo, the name under it, then where it is and the price — so the two grids look the same
 - Martin's Landing's film no longer shows a blurry map of the neighbourhood; maps and trail-map boards are kept out of new films
 - Eight more neighbourhood films end on their places page and carry fewer shop shots: Martin's Landing, Cardinal Lake Estates, Suwanee Green, Towne Village, Millcroft, Great Sky, Westside Commons and Hedgerows
