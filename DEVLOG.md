@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:40 UTC — phase770: a card stops its film by the film it is playing — the name card a stale card showed
+
+**Objective**: Owner, after phase768's answer (that the name he saw was the web's): 「稍等 我还是能在app里看到名字在结尾页 再查查」.
+**Found**: the app's deck cards live for the whole app session; the around answer is read fresh each time a card comes to the top. A card loaded before its community joined `AROUND_COMMUNITIES` holds the WHOLE film's URL, and once the slug is in, the answer's `endCardAt` — measured on the BODY cut (`bodyStopAt`, ~0.996) — was applied to it. On Martin's Landing's whole film that is 73.7 s, three seconds into the name card (it starts at 70.6 s); the frame there is the name over the blurred plaque. Each time I put films on the new ending today (phase755, 762, 766, 768) while his app stayed open, the cards it already held did this — the "一直出现". The body cuts themselves have no name (read to the last frame in phase768).
+**Actions**:
+- Web `around.ts`: the answer carries `bodyUid`, the uid `endCardAt` is measured on (community and city).
+- Mobile `lib/community/around.ts`: `parseAround` reads it; `aroundStopAt(around, videoUrl)` — the body's uid in the card's URL → `endCardAt`, any other film → `wholeEndCardAt`; an answer without `bodyUid` reads as before. `CommunityFace` uses it (`TourHero` already chose by `aroundOf.body`). 3 tests.
+**Verified**: web tsc 0, vitest lib/communities 131; mobile tsc 0, vitest lib/community 126; biome clean on the files.
+**Not done**: production phones get the app half by OTA only — on his word. Until then a phone that keeps the app open across a film's switch to the new ending shows the name once; a fresh start of the app loads the body cut.
+
 ## 2026-12-07 23:10 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
 
 **Objective**: Owner reviewing phase766: 「ml - 一个地图 视频里很不清楚 要删掉 还是能看到名字页面？你到底有没有修 ？这一个问题一直出现」, 「cl - 结构很乱 没有社区内部的内容 很多商铺 名字页还在」, 「sg - 名字页…」.

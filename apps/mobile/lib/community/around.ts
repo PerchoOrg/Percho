@@ -114,6 +114,8 @@ export interface Around {
 	endCardAt?: number;
 	/** The same mark on the whole film, which the community's page plays (phase680). */
 	wholeEndCardAt?: number;
+	/** The Stream uid `endCardAt` is measured on — the cut without the end card (phase770). */
+	bodyUid?: string;
 	/** The community's Resources links, for the page's third tab (phase686). */
 	links?: AroundLink[];
 	/**
@@ -208,6 +210,7 @@ export function parseAround(raw: unknown): Around | null {
 		kinds?: unknown;
 		endCardAt?: unknown;
 		wholeEndCardAt?: unknown;
+		bodyUid?: unknown;
 		links?: unknown;
 		filmPlaces?: unknown;
 	};
@@ -262,9 +265,32 @@ export function parseAround(raw: unknown): Around | null {
 		...(num(r.wholeEndCardAt) && r.wholeEndCardAt > 0 && r.wholeEndCardAt < 1
 			? { wholeEndCardAt: r.wholeEndCardAt }
 			: {}),
+		...(str(r.bodyUid) ? { bodyUid: r.bodyUid } : {}),
 		...(links.length > 0 ? { links } : {}),
 		...(filmPlaces.length > 0 ? { filmPlaces } : {}),
 	};
+}
+
+/**
+ * Where a deck card stops its film for the page (phase770). PURE.
+ *
+ * `endCardAt` is measured on the cut without the end card. A card the deck
+ * loaded before its community's film gained the page still holds the whole
+ * film; stopped at the body's mark, that film had shown its name card for
+ * three seconds (owner 2026-12-07: 「我还是能在app里看到名字在结尾页」). So the
+ * card's own URL decides: the body's uid in it → `endCardAt`, any other film →
+ * `wholeEndCardAt`. An answer without `bodyUid` (a server from before) keeps
+ * the old reading.
+ */
+export function aroundStopAt(
+	around: Around | null | undefined,
+	videoUrl: string | undefined,
+): number | undefined {
+	if (!around || around.kinds.length === 0) return undefined;
+	if (!around.bodyUid) return around.endCardAt;
+	return videoUrl?.includes(around.bodyUid)
+		? around.endCardAt
+		: (around.wholeEndCardAt ?? around.endCardAt);
 }
 
 /** Every place, numbered in page order — the map's pins and its list agree. */
