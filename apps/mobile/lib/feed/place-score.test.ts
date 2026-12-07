@@ -882,7 +882,7 @@ describe("asking a place question (generateFeed)", () => {
 		const asked = new Set<string>();
 		const next = (signals: SignalState) =>
 			deal(signals).find((c) => c.kind === "tradeoff");
-		// The opening's first two (phase769): the second comes the moment the
+		// The opening's first two (phase773): the second comes the moment the
 		// first is answered, and neither twice.
 		for (let i = 0; i < 2; i++) {
 			const q = next(s);
@@ -892,6 +892,6 @@ describe("asking a place question (generateFeed)", () => {
 			asked.add(q.id);
 			s = applyOption(s, q, q.options[0]?.id ?? "", i * 60_000);
 		}
-		expect([...asked]).toEqual(["q-why", "q-near"]);
+		expect([...asked]).toEqual(["q-why", "q-live"]);
 	});
 });

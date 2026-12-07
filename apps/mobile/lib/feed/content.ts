@@ -922,12 +922,14 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	// below is `/demos/question-card-v2` as he answered it (「好」, a fourth
 	// answer to the first, 「不要超过4个」).
 	//
-	// Three, all before the first film (phase769; owner, after phase759's
-	// eight: 「改成3个问题 最重要的就行」): why, near where, and for a buyer the
-	// budget. Whether they live in Atlanta, how far along and schools are
-	// retired; the kind of home, what is outside the door and new or grown in
-	// are trade-offs again, dealt between films. None needs a place name to
-	// answer. What each does is `opening.ts`.
+	// Five (phase773; owner, after phase759's eight: 「改成3个问题 最重要的就行」,
+	// then 「是否住在亚特兰大、进行到哪一步 这两个也要问 剩下的可以放到tradeoff
+	// 卡里慢慢问」). Three before the first film (`part: "move"`): why,
+	// whether they live in Atlanta, near where (or, for someone who lives
+	// here, which part). Then between films (`part: "live"`), for a buyer:
+	// how far along and the budget. Schools, the kind of home, what is outside
+	// the door and new or grown in are trade-offs, dealt between films. None
+	// needs a place name to answer. What each does is `opening.ts`.
 	//
 	// They ask about the move and the place wanted, never about who is moving
 	// (children, age, origin): a feed ordered by that would be steering.
@@ -955,9 +957,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "live",
 		places: true,
-		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
-		// answer already given is still read.
-		retired: true,
+		first: 2,
 		part: "move",
 		prompt: "Do you live in Atlanta?",
 		left: NO_DOOR,
@@ -973,7 +973,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "near",
 		places: true,
-		first: 2,
+		first: 3,
 		part: "move",
 		prompt: "Where do you need to be near?",
 		left: NO_DOOR,
@@ -986,9 +986,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "near",
 		places: true,
-		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
-		// answer already given is still read.
-		retired: true,
+		first: 3,
 		part: "move",
 		prompt: "Which part of Atlanta?",
 		left: NO_DOOR,
@@ -1004,9 +1002,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "stage",
 		places: true,
-		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
-		// answer already given is still read.
-		retired: true,
+		first: 4,
 		part: "live",
 		prompt: "How far along are you?",
 		left: NO_DOOR,
@@ -1024,8 +1020,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "budget",
 		places: true,
-		first: 3,
-		part: "move",
+		first: 5,
+		part: "live",
 		prompt: "What’s your budget?",
 		left: NO_DOOR,
 		right: NO_DOOR,
@@ -1041,10 +1037,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "schools",
 		places: true,
-		// Not asked since phase769 (owner: 「改成3个问题 最重要的就行」); an
-		// answer already given is still read.
-		retired: true,
-		part: "live",
 		prompt: "Do schools decide it?",
 		left: {
 			label: "Yes, top-rated schools",

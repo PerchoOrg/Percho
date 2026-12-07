@@ -52,6 +52,7 @@ over the last two years.
 - The first-time walk-through now also shows the question cards (and where to change your answers) and how to find a neighbourhood in Search; everyone sees it once more
 - Search has its own short walk-through the first time you open it: the filter buttons, the kinds, opening a place, typing a name, and the map
 - The home feed now asks just three questions before the first video — what brings you here, where you need to be near, and your budget if you are buying — and the rest come now and then between videos
+- The home feed asks again whether you live in Atlanta and, if you are buying, how far along you are; schools and the rest come now and then as two-way choices between videos
 - Home feed: question cards have large buttons to tap and a small "Skip" underneath; no question has more than four answers
 - Search: the filter row reads Where · Price · Home · More; Price opens straight onto five price ranges to tap, with no chart or slider
 - Search: tapping the search box now shows your recent searches instead of the "You can look up" examples
