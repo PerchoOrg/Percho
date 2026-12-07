@@ -794,6 +794,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		setPendingShare(ref);
 		router.setParams({ shared: undefined });
 	}, [shared]);
+	// Until the shared card is in front the deck shows its skeleton (phase771;
+	// owner 2026-12-07, opening a link: 「突然闪出问题卡片然后再显示community
+	// card」). The deck's own first card — a question since phase769 — was drawn
+	// for the moment between the pool's arrival and `putOnTop`.
+	const sharing = pendingShare !== null || parseSharedParam(shared) !== null;
 	useEffect(() => {
 		if (!pendingShare || deck.length === 0) return;
 		const card = sharedCardInPool(pool, pendingShare);
@@ -1942,7 +1947,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					 */
 					<View style={styles.band}>
 						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
-							const card = deck[k];
+							const card = sharing ? undefined : deck[k];
 							if (card === undefined && k !== activeIndex) return null;
 							if (deckFollow === null && k !== activeIndex) return null;
 							const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
@@ -1969,7 +1974,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					]}
 					onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
 				>
-					{deck.length === 0 && (loading || composing) ? (
+					{(deck.length === 0 && (loading || composing)) || sharing ? (
 						<View style={styles.cardContainer}>
 							<CardSkeleton />
 						</View>

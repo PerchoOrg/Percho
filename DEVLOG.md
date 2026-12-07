@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:55 UTC — phase771: a shared link shows its card first, without the deck's first card flashing before it
+
+**Objective**: Owner, opening a `www.percho.co/watch/c/<slug>` link: 「直接点击刚才的link 会redirect到app 但是突然闪出问题卡片然后再显示community card」.
+**Found**: `feed.tsx` draws the deck as soon as the pool is in, and moves the shared card to the front one effect later (`putOnTop`). The deck's first card has been a question since phase769, so that frame is now a question card; before, it was a community card and passed unnoticed.
+**Actions**: `feed.tsx`: `sharing` — a shared param not yet consumed or a pending share — shows the deck's skeleton and an empty block above it until the shared card is in front (or its page opens). Nothing else about the deck changes; the opening questions follow the shared card as before.
+**Verified**: mobile tsc 0, vitest lib/share + lib/feed 495, biome clean. Not seen on a phone by me. Production phones get it by OTA, on his word.
+
 ## 2026-12-07 23:40 UTC — phase770: a card stops its film by the film it is playing — the name card a stale card showed
 
 **Objective**: Owner, after phase768's answer (that the name he saw was the web's): 「稍等 我还是能在app里看到名字在结尾页 再查查」.
