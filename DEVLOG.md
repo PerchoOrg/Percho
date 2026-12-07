@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:52 UTC — phase773: five opening questions — whether they live here and how far along are back; schools is a trade-off
+
+**Objective**: Owner on phase769's three: 「是否住在亚特兰大、进行到哪一步 这两个也要问 剩下的可以放到tradeoff卡里慢慢问」.
+**Actions** (`apps/mobile/lib/feed`):
+- `content.ts` — openers: `q-why` (1), `q-live` (2), `q-near` / `q-area` (3) before the first film (`part: "move"`); `q-stage` (4) and `q-budget` (5) between films (`part: "live"`), a buyer's only. `q-schools` is no longer retired: a trade-off, with the kind of home, what is outside the door and new or grown in (phase769). Only `to-budget` stays retired.
+- `opening.ts` — `WHERE` and "which part for someone who lives here" back as phase767 had them; `BUYING` is how far along and the budget. phase769's fallback stays: a buyer who skips how far along is `strong` and dealt homes.
+- `generate-feed.ts` — `isQuestionPosition`'s comment.
+- Tests: `opening.test.ts` for the five (33; phase767's two tests of "which part" are back), `place-score.test.ts`'s first two are `q-why`, `q-live`.
+**Paths**: buyer — why · live here? · near (or which part) · film · how far along · film · budget · film…, then a trade-off every fourth card from 10; renter — why · live here? · near · films; exploring — why · films, trade-offs after a like; agent — why · films. The tutorial (phase756/769) shows on the first film, card 3.
+**Verified**: mobile tsc 0, vitest mobile 1317, biome clean on `lib/feed`. **Not seen on a device.**
+**Next steps**: his look (Reset preferences on You first); then build 32.
+
+---
+
 ## 2026-12-07 23:55 UTC — phase771: a shared link shows its card first, without the deck's first card flashing before it
 
 **Objective**: Owner, opening a `www.percho.co/watch/c/<slug>` link: 「直接点击刚才的link 会redirect到app 但是突然闪出问题卡片然后再显示community card」.

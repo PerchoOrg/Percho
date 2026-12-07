@@ -557,9 +557,7 @@ export interface TradeoffCardV3 {
 	options?: readonly QuestionOptionV3[];
 	/**
 	 * Kept for the answers it already has and never asked again: the
-	 * two-figure budget, which the price bands replaced (phase759); whether
-	 * they live in Atlanta, which part, how far along and schools, when the
-	 * opening went from eight questions to three (phase769).
+	 * two-figure budget, which the price bands replaced (phase759).
 	 */
 	retired?: true;
 	/**
