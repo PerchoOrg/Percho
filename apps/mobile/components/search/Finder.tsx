@@ -30,7 +30,6 @@ import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
 	FINDER_KINDS,
 	type FinderPlace,
-	countOfKind,
 	findPlaces,
 	groupsOn,
 	kindsWords,
@@ -138,9 +137,6 @@ export function Finder({
 							>
 								<Text style={[styles.kindTxt, on && styles.kindTxtOn]}>
 									{k.label}
-								</Text>
-								<Text style={styles.kindCount}>
-									{countOfKind(entries, filters, k.key)}
 								</Text>
 							</Pressable>
 						);
@@ -259,7 +255,6 @@ const styles = StyleSheet.create({
 	kindOn: { borderBottomColor: colors.accent },
 	kindTxt: { ...textStyles.footnote, color: colors.ink2 },
 	kindTxtOn: { color: colors.accent, fontWeight: "700" },
-	kindCount: { ...textStyles.caption, color: colors.ink3 },
 	countRow: {
 		flexDirection: "row",
 		alignItems: "center",

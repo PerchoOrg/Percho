@@ -34,6 +34,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 12:49 UTC — phase748: Search's typed search is one plain page under the box; the filters lose their counts and their source notes
+
+**Objective**: Owner, after the OTA of phase744–745, with a screenshot of "suwanee Green" answered by "Couldn't reach search." over the map: 「Filtering more里每个需要显示个数吗 / 把主体home改成community 比如built year / 最底下的数据来源删除不用给user看这个 / 搜索页面现在还是老的版本 有好几层 你看如何精简」.
+**The failed search**: `search_log` has his typing at 12:28 UTC (answered) and nothing at 12:41, when the screenshot was taken — the request never reached the function. The same words answer now (one community, ~1.2 s). 12:17–12:50 is the half hour phase746 found the database stalling; `useSearch` had no time limit and no second try, so a hung request could only end in the error.
+**Actions**:
+- `hooks/use-search.ts` — a request is given up after 8 s and asked once more before the error shows.
+- `lib/search/typed.ts` (+ tests) — `matchPlaces`: the filmed communities on the phone by name or city (folded: case, spaces, apostrophes, punctuation), a name that starts with the words first. "suwanee Green" finds Suwanee Green with no server.
+- `app/(tabs)/search.tsx` — typing no longer brings the map up: the answers are a white page from the box down — Cities (the server's), Communities (the phone's own first, which open their film in a deck of what was found; then any the server adds, which open their page), Schools (a tap brings the map up on the school), Homes (with listings on). "Areas" is gone (the cities answer a city's name). With nothing typed the page holds the past searches. Gone: the sheet with its handle, title, count and second ✕, its two heights, the map fitting itself to every answer, and the recent card floating over the list. The error line shows only when the server failed AND nothing on the phone matched; it reads "Search didn't load." The only panel left under the map is a request's pin's: "None of these" brings the map up, framed on the candidates.
+- `components/search/FinderSheet.tsx` — no count beside any option (an option that would leave nothing is still greyed and cannot be chosen; the foot still says "Show N places"); no notes under Where, Home and More; More's groups are titled by the community — "Year built" (was "Homes built"), "Amenities" (was "Shared amenities · all of the chosen"). `Finder.tsx` — the kinds row loses its counts too.
+- `ExploreSheets.tsx` — "Homes here" loses its source line ("From 129 homes sold here since … Source: FMLS."); `homeFactsBasis` and its test went with it.
+**Decisions**: his question about counts was about More; they went from every sheet and the kinds row as well — the same plainness everywhere, and the greyed option still keeps a buyer from choosing their way to nothing. "Home size" keeps its name: a community has no size of its own.
+**Verified**: mobile tsc 0, biome clean on the changed files, vitest mobile 1268. Not seen on a device.
+**Next steps**: an OTA on his word.
+
+---
+
 ## 2026-12-07 12:35 UTC — phase746: the feed tries again when its first page fails
 
 **Objective**: Owner: 「正式版 feed里load不出来card」.
