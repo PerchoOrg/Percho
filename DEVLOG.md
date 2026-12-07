@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:20 UTC — phase751.2: demo — B above the question card, the answers on the You tab
+
+**Objective**: Owner on phase751's demo: 「我倾向b 吧反馈功能放到you里」 — a leaning, so one more sample, nothing built.
+**Actions**: `apps/web/public/demos/feed-question-header-v2/index.html` — a feed phone with B and two You tabs (today's, proposed) that follow its answers. B is corrected to the three opening questions (`first` 1–3: budget, side of town, house or townhome; v1 counted the gate trade-off as a fourth); after them the block says "Trade-off", the line, and "Your answers are on the You tab." with "You tab" as a link. The proposed "You said" leads YOUR PREFERENCES instead of closing it, each row the question's short name and the answer (Budget · Around $525K), the three opening questions held as "Not asked yet" rows until answered; a row opens the answer to change or remove, and the feed follows.
+**Decisions**: a short name per question is new data (`content.ts` has prompts and door labels only); today's rows are the door's label alone ("Up GA-400") and the group is absent until the first answer.
+**Verified**: driven in headless Chrome — answers through the run, a You row changed and removed (the removed opening question comes back in the feed), no script errors.
+**Next steps**: his explicit yes; then the block in `PlaceBlock` / `place-block.ts`, the You tab's group, and an OTA on his word.
+
+---
+
 ## 2026-12-07 13:10 UTC — phase752: a question card's door opens the moment it is tapped
 
 **Objective**: Owner: 「preference卡片点击有卡顿的现象」 — a tap on a question / trade-off card's door is slow to show.

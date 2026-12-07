@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Feed 问题卡片上方 · 第二版（B + You 页）</title><style>:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8A8A8A;--line:#E2E2E2;--green:#0E4534;--bg:#F7F7F7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 60px;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:17px;margin:36px 0 8px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:780px}
+p strong{color:var(--ink)}
+.row3{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;width:300px}
+figcaption{font-size:13px;line-height:1.55;color:var(--ink2);margin:10px 2px 0}
+figcaption b{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.tag.now{background:#6b6b6b}
+.phone{position:relative;width:300px;height:600px;border-radius:28px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.status{height:40px}
+/* feed: the block above the card */
+.blk{padding:0 16px;height:96px}
+.pr{height:34px;display:flex;align-items:center}
+.pl{font-size:13.5px;font-weight:700;white-space:nowrap}
+.pl span{font-weight:400;color:var(--ink2)}
+.bar{display:flex;gap:4px;margin-top:10px}
+.bar i{flex:1;height:4px;border-radius:2px;background:#E6E6E6}
+.bar i.on{background:var(--green)}
+.bar i.here{background:#9DB5AA}
+.quiet{font-size:12px;color:var(--ink3);line-height:17px;padding-top:9px}
+.quiet u{color:var(--green);text-decoration:none;font-weight:600;cursor:pointer}
+/* feed: the card */
+.card{position:absolute;left:12px;right:12px;top:146px;bottom:62px;border-radius:20px;overflow:hidden;display:flex;background:#222}
+.door{flex:1;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:0 11px 30px;transition:flex .28s}
+.door.l{background:linear-gradient(135deg,#5b4a3a,#2d241c)}
+.door.r{background:linear-gradient(135deg,#34434a,#1a2226)}
+.door.pick{flex:1.9}.door.pick::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(14,69,52,.8),rgba(7,40,30,.9))}
+.door.drop::after{content:"";position:absolute;inset:0;background:rgba(9,8,7,.6)}
+.door .lab{position:relative;z-index:2;font-family:Georgia,serif;font-size:17px;line-height:19px;color:#fff}
+.door .sup{position:relative;z-index:2;font-size:10.5px;color:rgba(255,255,255,.75);margin-top:5px;min-height:28px}
+.or{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:13px;background:rgba(18,16,14,.8);border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.7);font-size:10px;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+.badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);border-radius:7px;font-size:10px;font-weight:700;padding:5px 8px;z-index:4;letter-spacing:.03em}
+.ask{position:absolute;top:38px;left:17px;right:17px;font-family:Georgia,serif;font-size:21px;line-height:23px;color:#fff;z-index:4;pointer-events:none}
+.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.6);z-index:4;pointer-events:none}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:52px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:var(--ink3);background:#fff}
+.tabs .on{color:var(--green);font-weight:700}
+.reset{font-size:13px;color:var(--green);cursor:pointer;text-decoration:underline;margin:4px 0 0}
+/* You tab */
+.you{background:var(--bg)}
+.scroll{position:absolute;top:40px;left:0;right:0;bottom:52px;overflow-y:auto;padding:0 12px 16px}
+.title{font-size:24px;font-weight:800;margin:2px 4px 12px}
+.sh{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink3);margin:4px 4px 6px}
+.yc{background:#fff;border-radius:14px;padding:0 14px}
+.gh{font-size:13px;font-weight:600;color:var(--ink2);padding:10px 0 2px}
+.gh.split{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;font-size:15px;font-weight:600}
+.fr.tap{cursor:pointer}
+.fr .v{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.fr .k{color:var(--ink);white-space:nowrap}
+.fr.new .k,.fr.new .q{color:var(--ink2);font-weight:500}
+.fr .q{font-size:15px}
+.chev{color:var(--ink3);font-size:22px;font-weight:300;margin-left:6px}
+.prio{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:15px;font-weight:600}
+.prio small{display:block;font-size:12px;font-weight:500;color:var(--green)}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:8px;border:1.5px solid #C9C9C9}.dots i.on{background:var(--green);border-color:var(--green)}
+.empty{font-size:13px;color:var(--ink3);padding:4px 0 10px}
+.danger{color:#E5484D;font-size:15px;padding:12px 0;border-top:1px solid var(--line);margin-top:6px}
+.flash{animation:fl 1.2s}
+@keyframes fl{0%{background:#DDEBE4}100%{background:transparent}}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;z-index:9}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:16px;padding:12px 0 6px;z-index:10;display:none}
+.sheet .t{font-size:12px;color:var(--ink3);text-align:center;padding:0 16px 8px}
+.sheet .o{padding:12px 16px;font-size:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;cursor:pointer}
+.sheet .o.on{color:var(--green);font-weight:600}.sheet .o.on::after{content:"✓"}
+.sheet .o.rm{color:#E5484D}
+.ask2{background:#F3F7F5;border-radius:12px;padding:14px 16px;margin-top:34px;max-width:780px}
+.ask2 p{margin:0 0 6px;color:var(--ink)}
+ul{font-size:14.5px;line-height:1.7;color:var(--ink2);max-width:780px;padding-left:20px;margin:6px 0}
+ul b{color:var(--ink)}
+</style></head><body>
+
+<h1>Feed 问题卡片上方 · 第二版：B，回答放到 You 页</h1>
+<p>按你说的：<strong>feed 里问题卡上方只显示进度（B）</strong>；你答过什么、怎么改，<strong>都在 You 页</strong>。</p>
+<p>左边是 feed，在卡片左右两半点一下就是回答。<strong>右边两个 You 页会跟着变</strong>：一个是现在 app 里的样子，一个是建议的。在 You 页点任意一行可以改答案或删掉，改完 feed 这边也跟着变。地点和数字是示意。</p>
+
+<div class="row3">
+<figure><span class="tag">Feed · B</span><div class="phone" id="feed"></div>
+<figcaption>开场三个问题（预算、哪一边、房子还是 townhome）写 <b>Question 1 of 3</b>，下面是三格进度条。三题答完后，后面的取舍卡写 <b>Trade-off</b>，下面一句灰字指向 You 页，<b>You tab</b> 这几个字可以点。</figcaption></figure>
+
+<figure><span class="tag now">You 页 · 现在</span><div class="phone you" id="youNow"></div>
+<figcaption>「You said」排在最后，每行只有答案本身，比如 “Up GA-400”，看不出是哪个问题。<b>一个都没答的时候，这一组整个不出现。</b></figcaption></figure>
+
+<figure><span class="tag">You 页 · 建议</span><div class="phone you" id="youNew"></div>
+<figcaption>「You said」<b>挪到最前面</b>，因为它是你自己说的话，最该排在前面。每行左边写问题名（Budget / Side of town / Home …），右边写你的回答，和下面 liked 那组同一种排法。还没回答的开场题显示灰色的「Not asked yet」，所以从第一天起就能看到这里会记什么。刚答的那一行会闪一下。</figcaption></figure>
+</div>
+<p class="reset" onclick="restart()">↺ 从第一张重来</p>
+
+<h2>和第一版比，改了什么</h2>
+<ul>
+<li><b>进度条改成三格</b>：开场问题在 app 里只有三个（预算、哪一边、房子还是 townhome）。第一版写成了四个，把「门禁还是低 HOA」也算进去了，其实它是取舍卡。</li>
+<li><b>三题之后不再空着</b>：写「Trade-off」，下面一句 “Your answers are on the You tab.”，点 You tab 就过去。</li>
+<li><b>You 页的「You said」</b>：挪到最前面，加上问题名，开场题没答之前也占着一行。</li>
+</ul>
+
+<div class="ask2">
+<p><strong>回复：</strong>「可以」我就照这个做到 app 里（feed 的上方 + You 页两处，都能走 OTA），你说「ota」再推到手机。哪里要改直接说。</p>
+</div>
+
+<script>
+const Q=[
+ {kind:"QUESTION",name:"Budget",ask:"Where does your budget sit?",l:["Around $525K","The lower half of what is here"],r:["Around $875K","The upper half of what is here"],said:["Around $525K","Around $875K"],now:["Around $525K","Around $875K"]},
+ {kind:"QUESTION",name:"Side of town",ask:"Which side of town?",l:["Up GA-400","Cumming · Roswell · Alpharetta"],r:["Up I-85","Suwanee · Lawrenceville · Hoschton"],said:["GA-400","I-85"],now:["Up GA-400","Up I-85"]},
+ {kind:"QUESTION",name:"Home",ask:"A house, or a townhome?",l:["A house and a yard","Your own walls, your own grass"],r:["A townhome","The outside is looked after"],said:["A house","A townhome"],now:["A house and a yard","A townhome"]},
+ {kind:"TRADE-OFF",name:"Gate or dues",ask:"Behind a gate, or lower dues?",l:["Behind a gate","Dues around $240 a month"],r:["Lower dues","Dues around $70"],said:["Behind a gate","Lower dues"],now:["Behind a gate","Lower dues"]},
+ {kind:"TRADE-OFF",name:"Street",ask:"Quiet, or in the middle of it?",l:["Quiet streets","Nothing past nine"],r:["Walk to dinner","Shops at the corner"],said:["Quiet","Walkable"],now:["Quiet streets","Walk to dinner"]}
+];
+const OPENING=3;
+let S;
+function fresh(){S={i:0,ans:{},order:[],picked:null,flash:-1}}
+const done=()=>Object.keys(S.ans).length;
+function nextIndex(){for(let k=0;k<Q.length;k++)if(S.ans[k]===undefined)return k;return Q.length}
+function feedBlock(){
+ const i=S.i;
+ if(i>=Q.length) return `<div class="blk"></div>`;
+ if(i<OPENING){
+  const n=[0,1,2].filter(k=>S.ans[k]!==undefined).length;
+  return `<div class="blk"><div class="pr"><div class="pl">Question ${n+1} <span>of ${OPENING}</span></div></div><div class="bar">${[0,1,2].map(k=>`<i class="${k<n?"on":k===n?"here":""}"></i>`).join("")}</div><div class="quiet">Answers change the order, never hide a place.</div></div>`;
+ }
+ return `<div class="blk"><div class="pr"><div class="pl">Trade-off</div></div><div class="quiet" style="padding-top:6px">Answers change the order, never hide a place.<br>Your answers are on the <u onclick="pulseYou()">You tab</u>.</div></div>`;
+}
+function feedCard(){
+ const q=Q[S.i];
+ if(!q) return `<div class="card" style="background:#F2F2F2;align-items:center;justify-content:center;color:#5E5E5E;font-size:13px;padding:20px;text-align:center">（这里接下一张地点卡）<br><br><span class="reset" onclick="restart()">↺ 重来</span></div>`;
+ const pk=S.picked,cl=s=>pk===null?"":pk===s?" pick":" drop";
+ return `<div class="card"><div class="door l${cl(0)}" onclick="answer(0)"><div class="lab">${q.l[0]}</div><div class="sup">${q.l[1]}</div></div><div class="door r${cl(1)}" onclick="answer(1)"><div class="lab">${q.r[0]}</div><div class="sup">${q.r[1]}</div></div><div class="or">or</div><div class="badge">${q.kind}</div><div class="ask">${q.ask}</div><div class="hint">tap one</div></div>`;
+}
+const TABS=on=>`<div class="tabs">${["Home","Search","Saved","You"].map(t=>`<span class="${t===on?"on":""}">${t}</span>`).join("")}</div>`;
+function prios(){return `<div class="gh">What matters to you</div>`+[["Safety",2],["Schools",3],["Convenience",1]].map(([k,w])=>`<div class="prio"><div>${k}<small>${["Not really","A little","A lot","The whole reason"][w]}</small></div><div class="dots">${[0,1,2,3].map(d=>`<i class="${d<=w&&w>0?"on":""}"></i>`).join("")}</div></div>`).join("")}
+function liked(){return `<div class="gh split">From the places you liked</div><div class="fr"><span class="k">Where</span><span class="v">Suwanee, Cumming</span></div><div class="fr"><span class="k">Price</span><span class="v">$500K – $700K</span></div>`}
+function youNow(){
+ const rows=S.order.map(n=>`<div class="fr tap${S.flash===n?" flash":""}" onclick="openSheet('youNow',${n})"><span class="q">${Q[n].now[S.ans[n]]}</span><span class="chev">›</span></div>`).join("");
+ return `<div class="title">You</div><div class="sh">YOUR PREFERENCES</div><div class="yc">${prios()}${liked()}${rows?`<div class="gh split">You said</div>${rows}`:""}<div class="danger">Reset preferences</div></div>`;
+}
+function youNew(){
+ const shown=[0,1,2].concat(S.order.filter(n=>n>=OPENING));
+ const rows=shown.map(n=>S.ans[n]===undefined
+   ?`<div class="fr new"><span class="k">${Q[n].name}</span><span class="v" style="color:#B0B0B0;font-weight:500">Not asked yet</span></div>`
+   :`<div class="fr tap${S.flash===n?" flash":""}" onclick="openSheet('youNew',${n})"><span class="k">${Q[n].name}</span><span style="display:flex;align-items:center;min-width:0"><span class="v">${Q[n].said[S.ans[n]]}</span><span class="chev">›</span></span></div>`).join("");
+ return `<div class="title">You</div><div class="sh">YOUR PREFERENCES</div><div class="yc"><div class="gh">You said</div>${rows}<div class="gh split">What matters to you</div>${prios().replace('<div class="gh">What matters to you</div>','')}${liked()}<div class="danger">Reset preferences</div></div>`;
+}
+const SHEET=id=>`<div class="dim" onclick="closeSheet('${id}')"></div><div class="sheet"></div>`;
+function render(){
+ document.getElementById("feed").innerHTML=`<div class="status"></div>${feedBlock()}${feedCard()}${TABS("Home")}`;
+ document.getElementById("youNow").innerHTML=`<div class="status"></div><div class="scroll">${youNow()}</div>${TABS("You")}${SHEET("youNow")}`;
+ document.getElementById("youNew").innerHTML=`<div class="status"></div><div class="scroll">${youNew()}</div>${TABS("You")}${SHEET("youNew")}`;
+}
+function answer(side){
+ if(S.picked!==null)return;S.picked=side;render();
+ setTimeout(()=>{const n=S.i;if(S.ans[n]===undefined)S.order.push(n);S.ans[n]=side;S.flash=n;S.picked=null;S.i=nextIndex();render()},650);
+}
+function openSheet(id,n){
+ const el=document.getElementById(id),q=Q[n],a=S.ans[n];
+ const sh=el.querySelector(".sheet");
+ sh.innerHTML=`<div class="t">${q.ask}</div>`+[0,1].map(k=>`<div class="o${a===k?" on":""}" onclick="setAns(${n},${k})">${(k?q.r:q.l)[0]}</div>`).join("")+`<div class="o rm" onclick="setAns(${n},-1)">Remove</div>`;
+ sh.style.display="block";el.querySelector(".dim").style.display="block";
+}
+function closeSheet(id){const el=document.getElementById(id);el.querySelector(".sheet").style.display="none";el.querySelector(".dim").style.display="none"}
+function setAns(n,k){
+ if(k<0){delete S.ans[n];S.order=S.order.filter(x=>x!==n)}else S.ans[n]=k;
+ S.flash=n;
+ // A removed opening question is asked again before the trade-offs.
+ if(k<0&&n<OPENING&&S.i>=n)S.i=n;
+ render();
+}
+function pulseYou(){const el=document.getElementById("youNew");el.style.boxShadow="0 0 0 4px #9DB5AA";setTimeout(()=>el.style.boxShadow="",900)}
+function restart(){fresh();render()}
+restart();
+</script>
+</body></html>
