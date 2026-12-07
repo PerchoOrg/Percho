@@ -9,15 +9,16 @@
  * whose sales count for a community is `apps/web/lib/fmls-stats/facts.ts`
  * (tested); this file is the I/O.
  *
- * Which communities: those with a film — Percho's own or an agent's Spotlight,
- * as the feed counts them — and the film targets that are Percho rows. Not
- * all 22,000, most of which no buyer can reach.
+ * Which communities: every one Percho holds (phase780, owner 2026-12-07:
+ * 「要把fmls计算的数据做成community层面的property并存储在数据库的表里」, then
+ * all three of what was offered). Until then only the filmed ones and the
+ * film targets were counted.
  *
  * The table is replaced whole: a community that no longer has five sales
  * loses its row — unless homes are for sale there, when its row carries the
- * price range alone (phase776). `--profiles` then runs `community:profile` for the filmed
- * communities, which carries the figures into `communities.profile` — the
- * only place the apps read them from.
+ * price range alone (phase776). `--profiles` then runs `community:profile
+ * --all`, which carries the figures into `communities.profile` — the only
+ * place the apps read them from.
  *
  * Fail-safe, as in `build-fmls-stats.ts`: the feed must look like the live
  * dataset before anything is read, a run with too few sales writes nothing,
@@ -188,28 +189,10 @@ async function main() {
       .order('id')
       .range(from, to),
   );
-  const targets = await readAllPages<{ community_id: string | null }>((from, to) =>
-    sb
-      .from('film_targets')
-      .select('community_id')
-      .eq('kind', 'community')
-      .not('community_id', 'is', null)
-      .order('id')
-      .range(from, to),
-  );
   const filmed = new Set(films.flatMap((f) => (f.community_id ? [f.community_id] : [])));
-  const wanted = [
-    ...new Set([...filmed, ...targets.flatMap((t) => (t.community_id ? [t.community_id] : []))]),
-  ];
-  const communities: (PerchoCommunity & { slug: string })[] = [];
-  for (let i = 0; i < wanted.length; i += WRITE_ROWS) {
-    const { data, error } = await sb
-      .from('communities')
-      .select('id, slug, name, county, lat, lng')
-      .in('id', wanted.slice(i, i + WRITE_ROWS));
-    if (error) throw new Error(`communities: ${error.message}`);
-    communities.push(...(data ?? []));
-  }
+  const communities = await readAllPages<PerchoCommunity & { slug: string }>((from, to) =>
+    sb.from('communities').select('id, slug, name, county, lat, lng').order('id').range(from, to),
+  );
 
   const names = JSON.parse(readFileSync(join(here, 'data/community-fmls-names.json'), 'utf8')) as {
     communities: Record<string, string[]>;
@@ -278,15 +261,14 @@ async function main() {
   console.error(`[community-facts] wrote ${rows.length} rows, removed ${stale.length}.`);
 
   if (!PROFILES) return;
-  // Every filmed community, not only those with facts: one that lost its row
-  // must lose the figures on its page too.
-  const slugs = communities.filter((c) => filmed.has(c.id)).map((c) => c.slug);
-  const run = spawnSync('pnpm', ['--silent', 'community:profile', ...slugs, '--apply'], {
+  // Every community, not only those with facts: one that lost its row must
+  // lose the figures on its page too.
+  const run = spawnSync('pnpm', ['--silent', 'community:profile', '--all', '--apply'], {
     cwd: process.cwd(),
     encoding: 'utf8',
   });
   const tail = `${run.stdout ?? ''}${run.stderr ?? ''}`.trim().split('\n').slice(-3).join(' | ');
-  console.error(`[community-facts] community:profile for ${slugs.length} filmed: ${tail}`);
+  console.error(`[community-facts] community:profile --all: ${tail}`);
   if (run.status !== 0) process.exit(1);
 }
 

@@ -15,14 +15,18 @@
  * them; where, price, grade and minutes still find it.
  *
  * Pure: the caller hands over the places.
+ *
+ * In the shared package since phase780: `/api/mobile/finder` answers a search
+ * with these same rules over what the database holds, and the phone keeps
+ * them for when the server cannot be reached.
  */
 import {
 	HOME_AMENITIES,
 	type HomeAmenity,
 	type HomeKind,
-} from "@percho/shared/community-profile";
-import { SCHOOL_GRADES } from "@percho/shared/glance";
-import type { ItemFeatures } from "@percho/shared/recommend";
+} from "./community-profile";
+import { SCHOOL_GRADES } from "./glance";
+import type { ItemFeatures } from "./recommend";
 
 /** A community as the finder reads it. */
 export interface FinderPlace {
@@ -294,6 +298,37 @@ export function countOfKind(
 	kind: FinderKind,
 ): number {
 	return findPlaces(places, filters, kind).length;
+}
+
+// ─── Asking the server ───────────────────────────────────────────────────────
+
+const SEVERAL: readonly SeveralGroup[] = [
+	"where",
+	"price",
+	"kinds",
+	"amenities",
+	"built",
+	"size",
+	"dues",
+];
+
+/**
+ * The conditions as a query string — what the phone asks `/api/mobile/finder`
+ * (`apps/web/lib/zod/finder.ts` reads it back). A group with nothing chosen is
+ * left out, and a group's values are sorted, so the same conditions are the
+ * same request whatever order they were tapped in. Empty when nothing is set.
+ */
+export function finderQuery(filters: FinderFilters, kind: FinderKind): string {
+	const parts: string[] = [];
+	const add = (name: string, value: string) =>
+		parts.push(`${name}=${encodeURIComponent(value)}`);
+	for (const g of SEVERAL) {
+		if (filters[g].length > 0) add(g, [...filters[g]].sort().join(","));
+	}
+	if (filters.grade !== null) add("grade", String(filters.grade));
+	if (filters.minutes !== null) add("minutes", String(filters.minutes));
+	if (kind !== "all") add("kind", kind);
+	return parts.join("&");
 }
 
 // ─── Words ───────────────────────────────────────────────────────────────────

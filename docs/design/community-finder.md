@@ -291,7 +291,7 @@ budget figures on the live-pool fixture; `place-deck.test.ts` pins that a
 community focus holds no card of its own; `answered.test.ts` and
 `recent.test.ts:98` pin the read-only "You said". Each changes on purpose.
 `search.tsx` has no test; the finder's filtering, counts and near-matches go
-into `lib/search/finder.ts` with tests.
+into `packages/shared/src/finder.ts` (`apps/mobile/lib/search/finder.ts` until phase780) with tests.
 
 ## 8. Open with the owner
 
