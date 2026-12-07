@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 22:06 UTC — phase765: someone who lives here is asked a part of Atlanta, not a city
+
+**Objective**: Owner on phase763's "Which area are you looking at?" (four cities): 「哪个城市太具体了。你可以说大的范围 比如north atlanta之类的」.
+**Actions** (`apps/mobile`):
+- `lib/feed/regions.ts` (new, + tests on the live pool): `regionOf` — the part of the metro a place is in. By the highway its card names (GA-400 north; I-85 with I-985 and GA-316 northeast; I-75 and I-575 northwest); with no highway to go by (a city's film, a place on the Perimeter) by the bearing from downtown, the north taken from 340° round to 30° because GA-400 leans east; within 7 miles "intown"; past 75, nothing (Fripp Island). Seven regions named, for the day films reach the others.
+- `q-area` is "Which part of Atlanta?" (`content.ts`), its buttons dealt from the regions that have at least two filmed places, most first, four at most, each with the three cities it has most of under it (`regionCard`, `generate-feed.ts`). Today: North Atlanta (30 places: Cumming · Alpharetta · Johns Creek), Northeast Atlanta (23: Suwanee · Hoschton · Buford), Northwest Atlanta (5: Canton · Kennesaw).
+- The answer is a condition on a place (`opening.ts`, the `region` matcher, in place of `unit`), and on a city's film. A buyer who has said which part is not asked "Which side of town?" — its two highways are those parts.
+- RELEASE.md: the opening's bullet reworded.
+**Decisions**: the highway before the compass — the metro's parts are its highways, and by bearing alone Canton (due north, on I-575) and half of Cumming come out on the wrong side. The cities stay as the small line under a region's name: "North" against "Northeast" is not obvious even to someone who lives here (Suwanee is northeast; Johns Creek, next to it, north). "Where do you need to be near?" — a newcomer's question, four job centres — is as it was.
+**Verified**: mobile tsc 0, vitest mobile 119 files / 1311, biome clean on the changed files. Not seen on a device.
+**Next steps**: his look (Metro); an OTA on his word.
+
+---
+
 ## 2026-12-07 22:05 UTC — phase764: the FMLS IDX logo on every FMLS listing, web and app
 
 **Objective**: FMLS Data Services (thread "FMLS Live License Content using the Bridge API", 2026-12-07 21:49 and 21:56 UTC) looked at the iOS app after the listing-number move and wrote "Looks good. Could you please use the attached FMLS logo across the app and webpage?" — then, after the owner replied that it already was: "This one has 'IDX' in the top right corner." Our logo since 2026-12-01 was the plain FMLS mark without IDX.
@@ -38,6 +52,8 @@ rotation, not on the way in.
 **Resolution**: web lands with the Vercel deploy of main. The store app keeps the old logo until an OTA — awaits the owner's 「ota」.
 
 **Next steps**: OTA to runtimes 25 and 27 on his word; then tell FMLS the IDX logo is live on both (draft on request).
+
+---
 
 ## 2026-12-07 21:50 UTC — phase762: the phone's cut no longer ends on the name half drawn; one store of a chain in a community film; Grand Cascades without its second Publix
 

@@ -68,8 +68,8 @@ describe("answeredRows", () => {
 					axis: "near",
 					cardId: "q-area",
 					chose: "left",
-					option: "city:suwanee-ga",
-					said: "Suwanee",
+					option: "north",
+					said: "North Atlanta",
 				},
 				{ axis: "budget", cardId: "q-budget", chose: "left", option: "to750" },
 			]),
@@ -81,8 +81,8 @@ describe("answeredRows", () => {
 			},
 			{
 				cardId: "q-area",
-				prompt: "Which area are you looking at?",
-				label: "Suwanee",
+				prompt: "Which part of Atlanta?",
+				label: "North Atlanta",
 			},
 			{
 				cardId: "q-budget",

@@ -1001,11 +1001,12 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		places: true,
 		first: 3,
 		part: "move",
-		prompt: "Which area are you looking at?",
+		prompt: "Which part of Atlanta?",
 		left: NO_DOOR,
 		right: NO_DOOR,
-		// The cities with the most filmed places, filled in when the card is
-		// dealt (`generate-feed.ts`).
+		// The parts of the metro with filmed places (`regions.ts`), filled in
+		// when the card is dealt (`generate-feed.ts`). Cities for a day; the
+		// owner found a city too fine a choice to open on (phase765).
 		options: [],
 	},
 	{

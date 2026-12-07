@@ -14,7 +14,7 @@
  *               exploring  nothing more until a like, then only how to live
  *               agent      nothing more
  *       live    new        city films first; asked "near where"
- *               yes        no city films; asked the city instead
+ *               yes        no city films; asked which part of Atlanta instead
  *       stage   starting   the answers lean the order (`soft`)
  *      (buyer)  choosing   places that fit come first (`strong`)
  *               homes /    and a place over the budget, or of the wrong kind
@@ -38,6 +38,7 @@ import {
 } from "@percho/shared/recommend";
 import type { OptionMatch, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
+import { isRegion, regionOf } from "./regions";
 import type { TradeoffAnswer } from "./signals";
 
 export type Why = "buying" | "renting" | "agent" | "exploring";
@@ -179,9 +180,10 @@ function optionFit(f: ItemFeatures, m: OptionMatch): boolean | undefined {
 		case "near":
 			if (f.point === undefined) return undefined;
 			return miles(f.point, m) <= m.miles;
-		case "unit":
-			if (f.unitId === undefined) return undefined;
-			return f.unitId === m.value;
+		case "region": {
+			const region = regionOf(f);
+			return region === undefined ? undefined : region === m.value;
+		}
 	}
 }
 
@@ -230,10 +232,13 @@ export function conditionsOf(answers: Answers): Condition[] {
 		}
 		if (q.first === undefined) continue;
 		if (a.option !== undefined) {
-			// A city is named when the card is dealt: its unit is the option's id.
+			// The parts of the metro with filmed places are named when the card
+			// is dealt: the option's id is the region.
 			const where: OptionMatch | undefined =
 				q.id === "q-area"
-					? { field: "unit", value: a.option }
+					? isRegion(a.option)
+						? { field: "region", value: a.option }
+						: undefined
 					: q.options?.find((o) => o.id === a.option)?.where;
 			if (where) {
 				out.push({
