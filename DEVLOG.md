@@ -22,6 +22,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 00:16 UTC — phase734: demo — a community filter for the feed, with question and trade-off cards
+
+**Objective**: Owner: 「主feed现在需要一个一个滑动看community 太多了用户滑几个不感兴趣就走了 我们需要加一些filtering」, with the idea of turning FMLS sold and active homes into community-level figures (year built, size, HOA) to filter on. I said the direction was right and offered a drawing; he replied 「画 加filtering并且要加入tradeoff和问题卡」. A design page only — the app is untouched.
+**Actions**:
+- `apps/web/public/demos/community-filter-v1/index.html` (Chinese, noindex): a phone whose Filter button, sheet, live count, end-of-matches card and close matches can be tapped through; the two places the button could sit (A in the place row, B a row of its own); two question cards and three trade-off cards whose doors can be tapped; the order of a new buyer's first cards; the sheet after a few answers. The 59 communities, their covers and their three card figures are the live feed's (`/api/mobile/feed?stage=4&videosOnly=1`); each community's home type, age, size, dues and amenities on the page are made up, and the page says so.
+- Measured first, with a scratch script (not committed) over the Bridge feed: 141,525 closed Residential sales from 2024-12 to 2026-11 and 28,589 actives, fields `YearBuilt`, `BuildingAreaTotal`, `AssociationFee` + `AssociationFeeFrequency`, `AssociationYN`, `BedroomsTotal`, `LotSizeAcres`, `PropertySubType`, `CommunityFeatures`. Only counts and medians were printed.
+**What the sold data says**:
+- Fill: year built 100%, home type 100%, area 96.7%, lot 94.4%, community features 100% (a third of them "None"). 54% of sales have an association, and 99% of those carry a fee with a frequency (annual 51K, monthly 24K, quarterly 2K, semi-annual 2K) — convertible to a month. `LivingArea` cannot be selected on this dataset; the area field is `BuildingAreaTotal`.
+- Of the 59 filmed communities, 53 have five or more sales in the two years (48 have ten). None found for Fripp Island (South Carolina, not in FMLS), Del Webb at Chateau Elan, Millwater Crossing at Hamilton Mill and Sawnee Village — names to match by hand; Nottingham Gate and The View at Shiloh Ridge have three each.
+- Across the 53, by the middle sale: built since 2020 — 22, 2005–2019 — 13, before 2005 — 18. Size under 2,500 sq ft — 18, to 3,500 — 16, over — 19. Dues under $100 a month — 15, to $200 — 20, over — 18. Mostly houses 43, townhomes 9, condominiums 1; 8 are mixed (under 80% one type). Half or more of a community's listings name a pool in 44, a clubhouse 34, tennis 33, a playground 32, gated 15, pickleball 12, golf 11, a lake 7. 52 of 53 have a home for sale today, so "has homes for sale" filters nothing and was left out.
+- Trade-offs that are real in it: dues over $200 go with a gate (14 of 18; none of the 15 under $100 is gated); at $500K–$850K and the same size of house, a community built since 2018 has a lot of about 0.11 acre and one built before 2008 about 0.32; within 8 minutes of a highway the middle home is 2,380 sq ft (22 communities), at 13 minutes or more 4,761 (15). A pool is NOT one: 44 of 53 have it and dues are $128 with against $113 without — the "pool and courts, or lower dues" card I had meant to draw was dropped.
+**Decisions**:
+- Three tools with three effects: the filter removes (the buyer set it), a question card's answer is written into the filter where the buyer can see and undo it, a trade-off card only reorders. This reverses `recommendation.md` §1's "reorder, never remove" and the search screen's "no filter UI anywhere" for the first two — said on the page; his call.
+- Two question cards only (budget — in the bank already; house or townhome — new). "Grown in, or brand new?" stays a trade-off: the data shows new means a small lot and a short drive, old means the reverse, so neither is simply what a buyer "wants". No "where" card — a buyer moving in from elsewhere cannot answer it; it is the sheet's first group.
+- A filter that leaves few cards ends on a card that says so and goes on to at most eight places missing one condition, the asked-for city first. No label on those cards (phase466: no reason text on feed cards).
+- Each community's real figures were kept off the public page: showing aggregates of sold data to buyers is a use the FMLS agreement does not name, and the iOS app is still not a Vendor System. The three figures on the trade-off doors are medians over 15–22 communities, rounded.
+**Verified**: the page's taps driven in headless Chrome (filter to 10, end card, close matches, no-match case, single-choice groups, the folded city list, door answers); all 86 picture URLs answer 200; laid out at 1100 and 500 px.
+**Next steps**: his three answers — where the button sits, whether an answer filters or only reorders, and the wording of the nine groups and the two new cards. Then: a per-community attributes build beside `fmls:stats` (same grouping and matcher), `profile` fields, the filter in the pool/ranked request. The four groups that need no FMLS data (city, price, school grade, highway minutes) could ship first. Ask FMLS in writing about community-level aggregates together with the app amendment.
+
+---
+
 ## 2026-12-07 00:09 UTC — phase733: the liked-places sheet's heart keeps its shape; RECENT missing on his phone, cause not found
 
 (Merged as "phase731" — `2d87ff72` / `567197ac` — a number another session had taken minutes before; renumbered here.)
