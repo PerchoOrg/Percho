@@ -16,7 +16,7 @@
  * Order: the caller's — the score's, best match first, once the buyer has
  * said or liked anything; the pool's own before that.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
 	FlatList,
 	Image,
@@ -51,12 +51,20 @@ export interface FinderEntry extends FinderPlace {
 const GUTTER = 16;
 const GAP = 10;
 
+interface GuideBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
 export function Finder({
 	entries,
 	ordered,
 	topInset,
 	bottomInset,
 	onOpen,
+	onGuideLayout,
 }: {
 	/** Every filmed community, best match first. */
 	entries: readonly FinderEntry[];
@@ -67,7 +75,33 @@ export function Finder({
 	bottomInset: number;
 	/** A tile tapped: the whole result, and which of it. */
 	onOpen: (result: readonly CommunityCardV3[], index: number) => void;
+	/**
+	 * Where the slots, the kinds and the first tile are, in this view's
+	 * coordinates — the Search tutorial lights them (phase758).
+	 */
+	onGuideLayout?: (target: "slots" | "kinds" | "tile", box: GuideBox) => void;
 }) {
+	const listY = useRef<number | null>(null);
+	const firstTile = useRef<GuideBox | null>(null);
+	const reportTile = () => {
+		if (listY.current === null || firstTile.current === null) return;
+		onGuideLayout?.("tile", {
+			...firstTile.current,
+			y: listY.current + firstTile.current.y,
+		});
+	};
+	/** A row across the page, held in from the edges as its content is. */
+	const row =
+		(target: "slots" | "kinds") =>
+		(e: { nativeEvent: { layout: GuideBox } }) => {
+			const { y, width, height } = e.nativeEvent.layout;
+			onGuideLayout?.(target, {
+				x: GUTTER,
+				y,
+				width: width - GUTTER * 2,
+				height,
+			});
+		};
 	const filters = useFinderStore((s) => s.filters);
 	const kind = useFinderStore((s) => s.kind);
 	const setFilters = useFinderStore((s) => s.setFilters);
@@ -106,7 +140,7 @@ export function Finder({
 	return (
 		<View style={[styles.fill, { paddingTop: topInset }]}>
 			{/* A row that scrolls: a slot grows with what is chosen in it. */}
-			<View>
+			<View onLayout={row("slots")}>
 				<ScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
@@ -119,7 +153,7 @@ export function Finder({
 				</ScrollView>
 			</View>
 
-			<View>
+			<View onLayout={row("kinds")}>
 				<ScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
@@ -160,6 +194,10 @@ export function Finder({
 			</View>
 
 			<FlatList
+				onLayout={(e) => {
+					listY.current = e.nativeEvent.layout.y;
+					reportTile();
+				}}
 				style={styles.list}
 				data={shown}
 				keyExtractor={(e) => e.id}
@@ -170,7 +208,19 @@ export function Finder({
 					{ paddingBottom: bottomInset + 16 },
 				]}
 				renderItem={({ item, index }) => (
-					<Tile entry={item} onPress={() => onOpen(cards, index)} />
+					<Tile
+						entry={item}
+						onPress={() => onOpen(cards, index)}
+						// The first tile sits at the list's top, in from the gutter.
+						{...(index === 0
+							? {
+									onLayout: (box: GuideBox) => {
+										firstTile.current = { ...box, x: GUTTER + box.x };
+										reportTile();
+									},
+								}
+							: {})}
+					/>
 				)}
 			/>
 
@@ -194,9 +244,12 @@ export function Finder({
 function Tile({
 	entry,
 	onPress,
+	onLayout,
 }: {
 	entry: FinderEntry;
 	onPress: () => void;
+	/** Its box in its row, for the first tile only. */
+	onLayout?: (box: GuideBox) => void;
 }) {
 	const { card } = entry;
 	const cells = card.glance?.cells ?? [];
@@ -204,6 +257,7 @@ function Tile({
 	return (
 		<Pressable
 			style={styles.tile}
+			onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout) : undefined}
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={`${card.name}, ${card.city}${price ? `, ${price}` : ""}. Watch`}

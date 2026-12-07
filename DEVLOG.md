@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 13:47 UTC — phase758: the Search tab has its own first-visit walk-through
+
+**Objective**: Owner, after finishing phase756's tutorial on his phone (`tutorial_end`, 7 of 7, 13:40 UTC) and opening Search: 「没有看到 search 的页面的帮助」 — the feed's step pointed at the tab, and the page itself said nothing.
+**Actions** (`apps/mobile`):
+- `components/TutorialOverlay.tsx` (new) — the dark page, lit window, caption, Skip, dots and Next, lifted out of `FeedTutorial` unchanged; `skipInFoot` puts Skip beside Next for a page whose top holds a control of its own. `FeedTutorial` keeps only where the card's controls are and the bar spot.
+- `lib/search/tutorial.ts` (+ test) — five steps down the list's face: the slots ("Say what you need"), the kinds ("Or pick a kind"), the first tile ("Watch a place" — its film, then swipe through the result), the search box ("Know a name?" — a city, a community or a school), the Map button ("See them on a map").
+- `components/search/SearchTutorial.tsx` (new) — draws them over the tab; dims the bar (`barSpot` "none"); `tutorial_end` with `page: "search"`.
+- Measured, not computed: `Finder` reports its two rows and first tile (`onGuideLayout`), `ViewSwitch` its button (`onButtonLayout`), `search.tsx` the box. Shown once all five are on the page, on the list face, with the tab in focus and nothing typed or open.
+- `state/tutorial.ts` — `searchDone` / `finishSearch`, persisted beside `done` under the same key.
+- `apps/web/lib/usage/summary.ts` — the admin's line says "the Search tutorial" for it.
+**Decisions**: its own flag, not the feed's — a buyer who went through the feed's still owes this one. The steps point at the list only; the map's own controls are left to the "Map" step's words.
+**Verified**: mobile tsc 0, vitest mobile 1277, web tsc 0, biome clean on the changed files. **Not seen on a device.**
+**Next steps**: his look (Metro: open Search); then the build.
+
+---
+
 ## 2026-12-07 13:34 UTC — phase757: demo — the opening questions, second version: the move first (why, how far along, near where), then how to live
 
 **Objective**: Owner on phase754's six: 「再想想 先问下用户的目的 和 买房的阶段 等等」. A design; nothing built in the app.
