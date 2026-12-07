@@ -89,6 +89,9 @@ export function LikedPlacesSheet({
 									name="heart"
 									size={24}
 									weight={on ? "fill" : "outline"}
+									// The card's heart does the same: the fill font is set
+									// larger and clips the heart's right edge without it.
+									matchOutline
 									color={on ? redline.saved : colors.ink3}
 								/>
 							</Pressable>
