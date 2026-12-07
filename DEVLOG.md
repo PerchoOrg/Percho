@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:42 UTC — phase780.2: production OTA — the Saved/Search tile, price ranges, the server-answered finder; a race with another session's OTA, put right
+
+**Objective**: Owner: 「ota」, to a message that listed this session's work only.
+**Actions**: NARROW, as phase764's: the last tagged trees plus this session's four changes (phase772, 774, 776, 780 — `apps/mobile` and `packages/shared` only), not main whole. The four diffs applied to `ota/7111bc47` with `git apply --3way`; `Finder.tsx` ported by hand (the released one has no tutorial boxes) and `content.ts` left as released (its finder import came with the unreleased question cards). tsc 0, vitest 1275 on that tree; fingerprints `d4a72525…` (1.1.3 / 27) and `e762540b…` (1.1.2 / 25). Published `ab407c71…` and `4777e522…`, both tagged.
+**Issues**: another session published its own narrow OTA (phase770 + 771 + 778, groups `1ace09f1…` / `3ab898a1…`) from the same phase764 trees less than a minute before mine. Mine, being later, replaced it on both runtimes — for a few minutes the store app lost the film stop, the shared-link card and the Explore read-ahead. I had listed the branch's updates before building, not again before publishing.
+**Resolution**: this session's delta (`ota/7111bc47..ota/ab407c71`) applied onto their trees — clean, `lib/api/base.ts` merged by git — tsc 0, vitest 1283, fingerprints as above; published `f191f882…` (1.1.3) and `4aacd19d…` (1.1.2), both tagged. The other session did the same from its side (`e2a7210e…` on 1.1.3): `git diff ota/e2a7210e ota/f191f882 -- apps/mobile packages/shared` is empty. Both runtimes now run the two sessions' work together.
+**Learnings**: before `eas update`, list the branch's updates again and base on the NEWEST `ota/` tag per runtime at that moment; two narrow OTAs from one base do not add up, the later one wins.
+**Still held back** (on main, not in the store app): phase749–769, 773, 775, 777, 779 — the feed's opening question cards and their tutorial, the Search walk-through, regions, a community's Explore page reading its own films.
+
+---
+
 ## 2026-12-07 23:42 UTC — phase778.3: production OTA — the film stops by the film playing (phase770), a shared link without the flash (phase771), Explore read ahead (phase778)
 
 **Objective**: Owner: 「ota」, for the three app fixes listed to him.
