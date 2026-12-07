@@ -228,20 +228,37 @@ describe("where the deck asks", () => {
 		}
 	});
 
-	it("names the four cities with the most filmed places for someone who lives here", () => {
+	/** Owner, 2026-12-07: 「哪个城市太具体了。你可以说大的范围 比如north atlanta」. */
+	it("asks someone who lives here a part of Atlanta, not a city", () => {
 		const area = deal(said({ "q-live": "yes" }), 3).find(
 			(c): c is TradeoffCardV3 => c.id === "q-area",
 		);
-		expect(area?.options?.map((o) => o.label)).toEqual([
-			"Cumming",
-			"Suwanee",
-			"Alpharetta",
-			"Johns Creek",
+		expect(area?.prompt).toBe("Which part of Atlanta?");
+		expect(area?.options?.map((o) => [o.label, o.support])).toEqual([
+			["North Atlanta", "Cumming · Alpharetta · Johns Creek"],
+			["Northeast Atlanta", "Suwanee · Hoschton · Buford"],
+			["Northwest Atlanta", "Canton · Kennesaw"],
 		]);
-		expect(area?.options?.[1]).toMatchObject({
-			id: "city:suwanee-ga",
-			where: { field: "unit", value: "city:suwanee-ga" },
+		expect(area?.options?.[0]).toMatchObject({
+			id: "north",
+			where: { field: "region", value: "north" },
 		});
+	});
+
+	it("puts the places of the part chosen first, and its side of town is not asked again", () => {
+		const s = said({
+			"q-why": "buying",
+			"q-live": "yes",
+			"q-area": "northeast",
+			"q-stage": "choosing",
+		});
+		const [region] = conditionsOf(s.answers);
+		const cards = deal(s, 40);
+		const first = places(cards).slice(0, 8);
+		expect(first.every((c) => region?.fit(communityFeatures(c)) === true)).toBe(
+			true,
+		);
+		expect(ids(cards)).not.toContain("to-side");
 	});
 
 	it("asks a question once answered no more, and a film takes its place", () => {

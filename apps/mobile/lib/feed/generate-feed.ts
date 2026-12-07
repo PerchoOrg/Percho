@@ -60,6 +60,7 @@ import {
 } from "./place-score";
 import type { Slot } from "./ratios";
 import { CITY_FILM_MIX, COMMUNITY_ONLY_MIX, STAGE_MIX } from "./ratios";
+import { REGION_LABEL, type Region, regionOf } from "./regions";
 import {
 	byStaleness,
 	kindForFill,
@@ -901,32 +902,44 @@ function plausible(
 
 // ─── The opening questions (phase759) ────────────────────────────────────────
 
+/** How many cities a region's button names under it. */
+const REGION_CITIES = 3;
+
 /**
- * "Which area are you looking at?" with its cities: the ones with the most
- * filmed places, most first. Null with fewer than two — there is no choice
- * to offer.
+ * "Which part of Atlanta?" with its parts (`regions.ts`): the ones with
+ * filmed places, most first, each naming the cities it has most of. Null
+ * with fewer than two — there is no choice to offer.
  */
-function areaCard(
+function regionCard(
 	card: TradeoffCardV3,
 	communities: readonly CommunityCardV3[],
 ): TradeoffCardV3 | null {
-	const count = new Map<string, { name: string; n: number }>();
+	const count = new Map<Region, Map<string, number>>();
 	for (const c of communities) {
-		if (c.geoUnitId === undefined) continue;
-		const at = count.get(c.geoUnitId);
-		if (at) at.n += 1;
-		else count.set(c.geoUnitId, { name: c.city, n: 1 });
+		const region = regionOf(communityFeatures(c));
+		if (region === undefined) continue;
+		const cities = count.get(region) ?? new Map<string, number>();
+		cities.set(c.city, (cities.get(c.city) ?? 0) + 1);
+		count.set(region, cities);
 	}
-	const cities = [...count]
-		.sort((a, b) => b[1].n - a[1].n)
+	const size = (cities: Map<string, number>) =>
+		[...cities.values()].reduce((a, b) => a + b, 0);
+	const regions = [...count]
+		.filter(([, cities]) => size(cities) >= SIDE_MIN)
+		.sort((a, b) => size(b[1]) - size(a[1]))
 		.slice(0, OPTIONS_MAX);
-	if (cities.length < 2) return null;
+	if (regions.length < 2) return null;
 	return {
 		...card,
-		options: cities.map(([unit, { name }]) => ({
-			id: unit,
-			label: name,
-			where: { field: "unit" as const, value: unit },
+		options: regions.map(([region, cities]) => ({
+			id: region,
+			label: REGION_LABEL[region],
+			support: [...cities]
+				.sort((a, b) => b[1] - a[1])
+				.slice(0, REGION_CITIES)
+				.map(([city]) => city)
+				.join(" · "),
+			where: { field: "region" as const, value: region },
 		})),
 	};
 }
@@ -938,7 +951,7 @@ function dealOpener(
 ): TradeoffCardV3 | null {
 	if (question.options !== undefined) {
 		return question.id === "q-area"
-			? areaCard(question, ctx.communityRanked)
+			? regionCard(question, ctx.pool.communities)
 			: question;
 	}
 	// Two doors: both pictured, each from the places it stands for.
@@ -1086,6 +1099,9 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 
 		let card: TradeoffCardV3 | null = question;
 		if (question.left.place?.field === "corridor") {
+			// Not of someone who has said which part of Atlanta: the highways
+			// are those parts.
+			if (answers.some((a) => a.cardId === "q-area")) continue;
 			if (sideSettled(ctx)) continue;
 			card = sideCard(question, among, byId);
 			if (card === null) continue;

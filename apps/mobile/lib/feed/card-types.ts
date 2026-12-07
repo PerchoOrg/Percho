@@ -493,12 +493,13 @@ export interface TradeoffSideV3 {
 /**
  * What an option of a list question asks of a place (phase759) — the
  * conditions only an opening question states, read on the phone
- * (`lib/feed/opening.ts`): a price band, a place to be near, a city.
+ * (`lib/feed/opening.ts`): a price band, a place to be near, a part of the
+ * metro (`regions.ts`).
  */
 export type OptionMatch =
 	| { field: "priceBand"; from: number; to: number }
 	| { field: "near"; lat: number; lng: number; miles: number }
-	| { field: "unit"; value: string };
+	| { field: "region"; value: string };
 
 /** One row of a list question. */
 export interface QuestionOptionV3 {
