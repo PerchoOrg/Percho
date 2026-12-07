@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 06:50 UTC — phase743.1: production OTA — the community finder, the feed's opening questions, "Homes here"
+
+**Objective**: Owner: 「ota」, told what it carries (phase741–743) and that none of it has been seen on a device.
+**Actions**: `update:list` first — the last were phase731.1's (`56267786…` / `95d7d8b9…`), and main `a2ff8b0e`'s `apps/mobile` and `packages/shared` differ from those tags by phase740–743 only: no other session's app change was waiting. Main whole from ws7, each runtime's `app.json` from its last `ota/` tag, `modules/` out; tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `745eea0d-e78a-413d-b984-23f560064fdd`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `5919901a-016b-4fd0-bf67-260914807f28`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `a2ff8b0e`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+**To look at first on the phone**: Search opening on the grid and its four sheets (the budget's two thumbs under a finger; whether the sheets' heights fit); `List | Map` in the search box and the map still behaving; a tile opening its film and paging through the result; the feed's second card (budget) and fourth (side of town); "You said" rows on the You tab; "Homes here" on a community's page.
+
+---
+
 ## 2026-12-07 06:45 UTC — phase743: "Homes here" on a community's Explore page
 
 **Objective**: `docs/design/community-finder.md` §5.3's last piece: a buyer who found a place by "built before 2005" can see, on its page, when its homes were built and how many sales say so.
