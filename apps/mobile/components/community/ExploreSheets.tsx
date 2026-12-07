@@ -29,7 +29,7 @@ import {
 	schoolRanks,
 	usdShort,
 } from "../../lib/community/explore";
-import { homeFactRows, homeFactsBasis } from "../../lib/community/home-facts";
+import { homeFactRows } from "../../lib/community/home-facts";
 import { openLink } from "../../lib/open-link";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -449,8 +449,9 @@ function Events({ events }: { events: readonly EventView[] }) {
 /** The body of the sheet a tile opens. */
 /**
  * What the homes sold here are (phase743): kinds, year built, size, lot, the
- * association's dues and what it shares — each as most homes here are, with
- * how many sales say so underneath. The figures Search finds the place by.
+ * association's dues and what it shares — each as most homes here are. The
+ * figures Search finds the place by. No line on where they come from (owner,
+ * 2026-12-07: 「最底下的数据来源删除不用给user看这个」).
  */
 function Homes({ facts }: { facts: CommunityHomeFacts }) {
 	return (
@@ -463,10 +464,6 @@ function Homes({ facts }: { facts: CommunityHomeFacts }) {
 						<Text style={[styles.rankValue, styles.homesValue]}>{r.value}</Text>
 					</View>
 				))}
-				<Text style={styles.caption}>
-					{homeFactsBasis(facts)} A range is what most of them are — the tenth
-					to the ninetieth — and size counts finished basements. Source: FMLS.
-				</Text>
 			</View>
 		</>
 	);

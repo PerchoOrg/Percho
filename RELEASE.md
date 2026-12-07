@@ -32,6 +32,9 @@ over the last two years.
 - The home feed asks your budget on its second card and which side of town on its fourth
 - New questions between videos: a house or a townhome; behind a gate or lower dues
 - "You said" on the You tab is now a list — tap an answer to switch it or remove it
+- Search: typing in the search box now shows the results as one plain list under the box, instead of bringing up the map with a panel over it; neighbourhoods with a film show up straight away, even when the connection is slow, and open their film
+- Search: a search that does not answer in time is tried once more before saying it did not load
+- Search: the filter choices no longer show a number beside each one, and the explanations of where the figures come from are gone; "Homes built" now reads "Year built" and "Shared amenities" reads "Amenities"
 - Search: List and Map switch with one button floating at the bottom of the screen — "Map" over the list, "List" over the map
 - Search: Where, Price, Home and More are outlined buttons; one turns green when something is chosen in it
 - Search: the filter row reads Where · Price · Home · More; Price opens straight onto five price ranges to tap, with no chart or slider

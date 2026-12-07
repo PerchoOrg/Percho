@@ -37,21 +37,6 @@ const AMENITY: Record<HomeAmenity, string> = {
 	lake: "lake",
 };
 
-const MONTHS = [
-	"January",
-	"February",
-	"March",
-	"April",
-	"May",
-	"June",
-	"July",
-	"August",
-	"September",
-	"October",
-	"November",
-	"December",
-];
-
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "a", "a and b", "a, b and c". */
@@ -111,15 +96,4 @@ export function homeFactRows(
 			: null,
 	);
 	return rows;
-}
-
-/** What the figures are read from: "From 129 homes sold here since December 2024." */
-export function homeFactsBasis(facts: CommunityHomeFacts): string {
-	const [year, month] = facts.since.split("-").map(Number);
-	const when =
-		year && month && MONTHS[month - 1] ? `${MONTHS[month - 1]} ${year}` : null;
-	const homes = `${facts.sales.toLocaleString("en-US")} ${facts.sales === 1 ? "home" : "homes"}`;
-	return when
-		? `From ${homes} sold here since ${when}.`
-		: `From ${homes} sold here.`;
 }

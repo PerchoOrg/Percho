@@ -4,10 +4,12 @@
  * 2026-12-07, on the single sheet of chips in `/demos/community-filter-v1`:
  * 「前端和交互不够好」).
  *
- * What the owner asked for by 「flitering要真实有依据」: every option prints
- * how many places are left if it is chosen, the other conditions as they
- * stand, and one that leaves none is greyed; Where is drawn as where the
- * places actually are.
+ * Plain (phase748; owner, 2026-12-07: 「Filtering more里每个需要显示个数吗」,
+ * 「最底下的数据来源删除不用给user看这个」): an option is its words. The count
+ * of places it would leave is still worked out — an option that would leave
+ * none is greyed and cannot be chosen, so a buyer never chooses their way to
+ * an empty list — but it is not printed; the button at the foot says how
+ * many places the choices leave. No notes about where the figures come from.
  *
  * Price is a list of bands like the rest (phase744). It opened on a bar chart
  * of the asking prices over a two-thumb slider; on the phone he wanted it
@@ -112,7 +114,7 @@ export function FinderSheet(props: Props) {
 	);
 }
 
-// ─── An option, with what choosing it leaves ─────────────────────────────────
+// ─── An option: its words, greyed when it would leave nothing ────────────────
 
 function Option({
 	label,
@@ -135,7 +137,7 @@ function Option({
 			disabled={none}
 			accessibilityRole="button"
 			accessibilityState={{ selected: on, disabled: none }}
-			accessibilityLabel={`${label}, ${count} ${count === 1 ? "place" : "places"}`}
+			accessibilityLabel={label}
 		>
 			<Text
 				style={[
@@ -147,15 +149,7 @@ function Option({
 			>
 				{label}
 			</Text>
-			<Text
-				style={[
-					styles.optionCount,
-					on && styles.optionTxtOn,
-					none && styles.optionNone,
-				]}
-			>
-				{on ? `${count} ✓` : count}
-			</Text>
+			{on && <Text style={[styles.optionCount, styles.optionTxtOn]}>✓</Text>}
 		</Pressable>
 	);
 }
@@ -275,7 +269,6 @@ function Where({ places, filters, kind, onChange }: Props) {
 					})}
 				</View>
 			)}
-			<Text style={styles.note}>One dot is one community with a film.</Text>
 			<View style={styles.options}>
 				{cities.map(([city]) => (
 					<Option
@@ -299,19 +292,12 @@ function Kinds(props: Props) {
 			<View style={styles.options}>
 				<Several {...props} group="kinds" options={KIND_OPTIONS} wide />
 			</View>
-			<Text style={styles.note}>
-				What sold in each community over the last two years. A community with
-				both houses and townhomes counts for both.
-			</Text>
 		</>
 	);
 }
 
 function More(props: Props) {
 	const { places, filters, kind, onChange } = props;
-	const counted = places.filter(
-		(p) => p.features.homeKinds !== undefined,
-	).length;
 	return (
 		<>
 			<Section title="School grade">
@@ -342,10 +328,12 @@ function More(props: Props) {
 					/>
 				))}
 			</Section>
-			<Section title="Shared amenities" note="all of the chosen">
+			{/* About the community, not its houses (owner, 2026-12-07: 「把主体
+			    home改成community 比如built year」). */}
+			<Section title="Amenities">
 				<Several {...props} group="amenities" options={AMENITY_OPTIONS} />
 			</Section>
-			<Section title="Homes built">
+			<Section title="Year built">
 				<Several {...props} group="built" options={BUILT_OPTIONS} />
 			</Section>
 			<Section title="Home size" note="sq ft">
@@ -354,11 +342,6 @@ function More(props: Props) {
 			<Section title="HOA dues" note="a month">
 				<Several {...props} group="dues" options={DUES_OPTIONS} />
 			</Section>
-			<Text style={styles.note}>
-				Amenities, age, size and dues are read from the homes sold in each
-				community over the last two years (FMLS) — {counted} of {places.length}{" "}
-				communities have enough sales to say.
-			</Text>
 		</>
 	);
 }
@@ -390,13 +373,6 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	doneTxt: { ...textStyles.headline, color: colors.surface },
-	note: {
-		...textStyles.footnote,
-		fontSize: 13,
-		lineHeight: 18,
-		color: colors.ink2,
-		paddingVertical: 8,
-	},
 	section: {
 		paddingTop: 12,
 		paddingBottom: 6,

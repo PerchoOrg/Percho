@@ -13,18 +13,25 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  *     Home · More, a row of kinds, and the filmed communities that pass, two
  *     across. A tile opens the film in a deck of that result (`/place`,
  *     kind `list`).
- *   · `List | Map` sits in the search box. Map is everything below this
- *     section, unchanged, drawing only what the conditions leave.
- *   · a typed search, and a link to a point (the feed's Map button), bring
- *     the map up: both answer ON the map.
+ *   · List ↔ Map is one button floating at the foot (phase745,
+ *     `ViewSwitch`). Map is everything below this section, unchanged,
+ *     drawing only what the conditions leave.
+ *   · a link to a point (the feed's Map button) brings the map up.
+ *   · a typed search answers in a plain page under the box (phase748; owner,
+ *     2026-12-07: 「搜索页面现在还是老的版本 有好几层 你看如何精简」): the
+ *     filmed communities on the phone first, by name or city, then what the
+ *     server adds. It used to bring the map up with a sheet over it — handle,
+ *     title, its own ✕, three heights — and fit the map to the answers.
+ *     With nothing typed the page holds the past searches.
  *   · the list is laid OVER the map, which stays mounted — the switch is
  *     instant and the map keeps where it was left.
  *
  * Superseded, and kept below as the record of how the map got its shape:
  * "No filter UI anywhere" (the conditions are the finder's), "No lens chips"
  * (the kinds are a row of words over the LIST, not a recolouring of the map)
- * and "the sheet is for typed search" (it still is; the list is not that
- * sheet, and the map it covers is one tap away).
+ * and "the sheet is for typed search" (phase748 took the sheet away: the
+ * answers are a page, and the only panel left under the map is a request's
+ * pin's).
  *
  * ── v1 scope vs §4.1 ────────────────────────────────────────────────────────
  * The spec's full version wants: 3-detent sheet, pin↔row two-way sync,
@@ -73,7 +80,7 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * City boundaries stay undrawn — there is still no city polygon in the
  * product (TIGER Places deferred again, owner 2026-09-13: "先不用").
  *
- * ── The sheet is for typed search, and nothing else ─────────────────────────
+ * ── The sheet is for typed search, and nothing else (no sheet since phase748)
  * Three rounds of the same note (owner, 2026-09-09 ×2 and 2026-09-10): "the
  * map page only shows a preview, not a full screen details that hide map
  * itself" → "don't show the sheet with all community list after clicking the
@@ -178,7 +185,6 @@ import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
 import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
-import { familiarityFor } from "../../lib/area-familiarity";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import { savedCitiesByCounty, savedCityNote } from "../../lib/areas/locate";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
@@ -205,6 +211,7 @@ import {
 	clusterPlaces,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
+import { matchPlaces } from "../../lib/search/typed";
 import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
@@ -341,7 +348,7 @@ export default function SearchTab() {
 
 	const stage = useFunnelStore((s) => s.stage);
 	const signals = useFeedSession((s) => s.signals);
-	const { pool, loading: poolLoading } = useFeedPool({
+	const { pool } = useFeedPool({
 		stage,
 		cities: [],
 		likedCommunityIds: [],
@@ -414,8 +421,6 @@ export default function SearchTab() {
 	};
 
 	const [query, setQuery] = useState("");
-	// v1: the sheet is one expanded panel (half) or collapsed (peek).
-	const [expanded, setExpanded] = useState(false);
 	/** The box has the keyboard: with nothing typed, the past searches show. */
 	const [focused, setFocused] = useState(false);
 	// ── Past searches (phase744) ──────────────────────────────────────────────
@@ -429,7 +434,6 @@ export default function SearchTab() {
 	const searching = query.trim().length >= MIN_QUERY_LEN;
 	const closeSearch = () => {
 		setQuery("");
-		setExpanded(false);
 		setPinning(false);
 		Keyboard.dismiss();
 	};
@@ -524,14 +528,12 @@ export default function SearchTab() {
 	 *  his explicit "保留"; the way deeper is the buyer's own pinch. */
 	const selectArea = (key: string) => {
 		setOpenArea(key);
-		setExpanded(false);
 	};
 
 	/** Fly to a city — a SEARCH answer (sheet row tap, `focus` deep link),
 	 *  never a map tap. Lands inside the city band, where the viewport feed
 	 *  takes over and the communities are simply there. */
 	const flyTo = (u: GeoUnit) => {
-		setExpanded(false);
 		const target = {
 			latitude: u.centroid.lat,
 			longitude: u.centroid.lng,
@@ -548,7 +550,6 @@ export default function SearchTab() {
 	/** Fly to a school found by name or ZIP (phase410): street zoom, where the
 	 *  school pins are drawn and the communities around it show by name. */
 	const flyToSchool = (school: { lat: number; lng: number }) => {
-		setExpanded(false);
 		Keyboard.dismiss();
 		const target = {
 			latitude: school.lat,
@@ -842,7 +843,6 @@ export default function SearchTab() {
 		const lng = Number(focusLng);
 		if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 		handledPoint.current = key;
-		setExpanded(false);
 		const target = {
 			latitude: lat,
 			longitude: lng,
@@ -864,21 +864,6 @@ export default function SearchTab() {
 		}, FOCUS_FLY_DELAY_MS);
 		return () => clearTimeout(t);
 	}, [focusLat, focusLng, focusKind, mapReady]);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: fam is rebuilt every render from `signals`, which is in the list
-	const units = useMemo(() => {
-		const q = query.trim().toLowerCase();
-		const list = q
-			? pool.geoUnits.filter((u) => u.name.toLowerCase().includes(q))
-			: pool.geoUnits;
-		// Familiar units float to the top, matching the §4.3 "in your
-		// journey first" rule.
-		return [...list].sort((a, b) => fam(b).score - fam(a).score);
-	}, [pool.geoUnits, query, signals]);
-
-	function fam(u: GeoUnit) {
-		return familiarityFor(signals, u.id);
-	}
 
 	/** City NAME LABELS, not pins: in-view cities, drawn in the city band and
 	 *  put away at street zoom where the marks' own words take over. A city
@@ -908,9 +893,13 @@ export default function SearchTab() {
 				}
 			: feed;
 	}, [mapContent.result, foundIds]);
-	const shown = searching ? hits : mapFeed;
-	/** The map is up: asked for, or a typed search is showing what it found on it. */
-	const showMap = view === "map" || searching;
+	const shown = pinning ? hits : mapFeed;
+	/**
+	 * The map is up when asked for — or for a request's pin, which is placed
+	 * on it. A typed search answers in a list of its own (phase748) and no
+	 * longer brings the map up.
+	 */
+	const showMap = view === "map" || pinning;
 
 	// ── The preview rail ──────────────────────────────────────────────────────
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
@@ -1003,57 +992,13 @@ export default function SearchTab() {
 				.catch((err) => tapLog("point to coordinate failed", String(err)));
 		});
 
-	// A fresh TYPED result opens the sheet and fits the map to whatever has
-	// a point — including matched cities' centroids, so a city-only match
-	// still lands somewhere.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: fit once per result set, not on every city-list re-sort
+	// A fresh typed result starts its request flow over. (Until phase748 it
+	// also opened the sheet and fitted the map to everything it found; the
+	// results are a list now, and the map stays where the buyer left it.)
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per result set
 	useEffect(() => {
 		setPick(null);
 		setPinning(false);
-		if (!hits || !searching) return;
-		setExpanded(true);
-		const coords = [
-			...(showRequestActions(hits) ? hits.candidates : []).flatMap((c) =>
-				c.lat !== undefined && c.lng !== undefined
-					? [{ latitude: c.lat, longitude: c.lng }]
-					: [],
-			),
-			...hits.schools.map((x) => ({ latitude: x.lat, longitude: x.lng })),
-			...hits.cities.flatMap((c) =>
-				c.lat !== undefined && c.lng !== undefined
-					? [{ latitude: c.lat, longitude: c.lng }]
-					: [],
-			),
-			...hits.listings.flatMap((l) =>
-				l.lat !== undefined && l.lng !== undefined
-					? [{ latitude: l.lat, longitude: l.lng }]
-					: [],
-			),
-			...hits.communities.flatMap((c) =>
-				c.lat !== undefined && c.lng !== undefined
-					? [{ latitude: c.lat, longitude: c.lng }]
-					: [],
-			),
-			...units.map((u) => ({
-				latitude: u.centroid.lat,
-				longitude: u.centroid.lng,
-			})),
-		];
-		const only = coords[0];
-		if (!only) return;
-		// `fitToCoordinates` on a single point zooms to a rooftop. One hit still
-		// deserves a neighbourhood around it.
-		if (coords.length === 1) {
-			mapRef.current?.animateToRegion(
-				{ ...only, latitudeDelta: 0.06, longitudeDelta: 0.05 },
-				500,
-			);
-			return;
-		}
-		mapRef.current?.fitToCoordinates(coords, {
-			edgePadding: { top: 160, right: 40, bottom: 80, left: 40 },
-			animated: true,
-		});
 	}, [hits]);
 
 	/** The communities a request may mean — pinned, and listed in the sheet. */
@@ -1086,24 +1031,54 @@ export default function SearchTab() {
 			lng: center?.longitude ?? region.longitude,
 		};
 	};
+	/** "None of these": the map comes up with the centre pin, framed on the candidates. */
+	const startPin = () => {
+		Keyboard.dismiss();
+		setPinning(true);
+		const coords = candidates.flatMap((c) =>
+			c.lat !== undefined && c.lng !== undefined
+				? [{ latitude: c.lat, longitude: c.lng }]
+				: [],
+		);
+		if (coords.length > 1) {
+			mapRef.current?.fitToCoordinates(coords, {
+				edgePadding: { top: 160, right: 40, bottom: 80, left: 40 },
+				animated: true,
+			});
+		} else if (coords[0]) {
+			mapRef.current?.animateToRegion(
+				{ ...coords[0], latitudeDelta: 0.06, longitudeDelta: 0.05 },
+				500,
+			);
+		}
+	};
 	const markRequested = () => {
 		setRequested(query.trim().toLowerCase());
 		setPinning(false);
-		setExpanded(true);
 	};
 
-	const sheetH = pinMode
-		? PIN_SHEET_H + insets.bottom
-		: expanded
-			? Math.min(height * 0.55, 480)
-			: 110;
-	const hitCount = hits
-		? hits.cities.length +
-			hits.schools.length +
-			hits.communities.length +
-			hits.listings.length +
-			units.length
-		: units.length;
+	// ── What a typed search found (phase748) ───────────────────────────────────
+	// The filmed communities on the phone answer at once, by name or city —
+	// and when the server cannot; the server's answer adds cities, schools,
+	// and any community the phone does not hold.
+	const localFound = useMemo(
+		() =>
+			searching ? matchPlaces(finder.entries, query, (e) => e.card.name) : [],
+		[searching, finder.entries, query],
+	);
+	const localIds = new Set(localFound.map((e) => e.id));
+	const serverOnly = (hits?.communities ?? []).filter(
+		(c) => !localIds.has(c.id),
+	);
+	const hitCount =
+		localFound.length +
+		serverOnly.length +
+		(hits
+			? hits.cities.length + hits.schools.length + hits.listings.length
+			: 0);
+	/** The results page: the box in use — words typed, or past searches to offer. */
+	const showResults =
+		!pinMode && (query.length > 0 || (focused && pastSearches.length > 0));
 
 	return (
 		<View style={styles.screen}>
@@ -1433,10 +1408,7 @@ export default function SearchTab() {
 						autoCapitalize="words"
 						returnKeyType="search"
 						onSubmitEditing={remember}
-						onFocus={() => {
-							setExpanded(true);
-							setFocused(true);
-						}}
+						onFocus={() => setFocused(true)}
 						onBlur={() => setFocused(false)}
 					/>
 					{search.loading && (
@@ -1459,7 +1431,7 @@ export default function SearchTab() {
 				{/* On the map with conditions set: the list's slots are out of
 				    sight, so the map says it is drawing some of the places, and
 				    the way back to where that is changed. */}
-				{showMap && !searching && !focused && foundIds && (
+				{showMap && !showResults && !pinMode && foundIds && (
 					<Pressable
 						style={[styles.foundNote, { top: insets.top + 62 }]}
 						onPress={() => setView("list")}
@@ -1472,43 +1444,245 @@ export default function SearchTab() {
 					</Pressable>
 				)}
 
-				{/* Past searches, while the box has the keyboard and nothing typed
-				    (phase744). The "You can look up" examples stood here from
-				    2026-11-27 until the owner had them out: 「you can look up不需要
-				    那个了 并且要记住历史搜索记录」. A solid card on the page's own
-				    surface, as they were; nothing when there is no past search. */}
-				{focused && query.length === 0 && pastSearches.length > 0 && (
-					<View style={[styles.hintCard, { top: insets.top + 60 }]}>
-						<View style={styles.hintHeadRow}>
-							<Text style={styles.hintHead}>Recent</Text>
-							<Pressable
-								onPress={clearPastSearches}
-								hitSlop={10}
-								accessibilityRole="button"
-								accessibilityLabel="Clear recent searches"
-							>
-								<Text style={styles.hintClear}>Clear</Text>
-							</Pressable>
-						</View>
-						{pastSearches.map((past, i) => (
-							<Pressable
-								key={past}
-								onPress={() => setQuery(past)}
-								style={({ pressed }) => [
-									styles.hintRow,
-									i > 0 && styles.hintRowRule,
-									pressed && styles.hintRowPressed,
-								]}
-								accessibilityRole="button"
-								accessibilityLabel={`Search ${past}`}
-							>
-								<Text style={styles.hintExample} numberOfLines={1}>
-									{past}
-								</Text>
-								<Text style={styles.hintChevron}>›</Text>
-							</Pressable>
-						))}
-					</View>
+				{/* A typed search's answers, as a page under the box (phase748).
+				    Until then the words brought the map up with a sheet over it —
+				    its own handle, title and ✕, three heights — over the finder;
+				    the owner: 「搜索页面现在还是老的版本 有好几层 你看如何精简」.
+				    Now: the box, and under it one plain list. Nothing typed: the
+				    past searches (phase744 — they replaced "You can look up"). */}
+				{showResults && (
+					<ScrollView
+						style={[styles.results, { top: insets.top + 60 }]}
+						contentContainerStyle={{
+							paddingHorizontal: 8,
+							paddingBottom: insets.bottom + 24,
+						}}
+						keyboardShouldPersistTaps="handled"
+						keyboardDismissMode="on-drag"
+					>
+						{query.length === 0 ? (
+							<>
+								<View style={styles.recentHead}>
+									<Text style={styles.groupTitle}>Recent</Text>
+									<Pressable
+										onPress={clearPastSearches}
+										hitSlop={10}
+										accessibilityRole="button"
+										accessibilityLabel="Clear recent searches"
+									>
+										<Text style={styles.recentClear}>Clear</Text>
+									</Pressable>
+								</View>
+								{pastSearches.map((past) => (
+									<Pressable
+										key={past}
+										onPress={() => setQuery(past)}
+										style={styles.recentRow}
+										accessibilityRole="button"
+										accessibilityLabel={`Search ${past}`}
+									>
+										<Text style={styles.recentTxt} numberOfLines={1}>
+											{past}
+										</Text>
+									</Pressable>
+								))}
+							</>
+						) : (
+							<>
+								{search.error && localFound.length === 0 && (
+									<View style={styles.stateBox}>
+										<Text style={styles.empty}>Search didn’t load.</Text>
+										<Pressable onPress={search.retry} style={styles.retryBtn}>
+											<Text style={styles.retryLabel}>Try again</Text>
+										</Pressable>
+									</View>
+								)}
+								{searching &&
+									!search.error &&
+									!hits &&
+									localFound.length === 0 && (
+										<Text style={styles.empty}>Searching…</Text>
+									)}
+								{hits && hitCount === 0 && (
+									<Text style={styles.empty}>
+										{`Nothing matches "${query.trim()}" yet.`}
+									</Text>
+								)}
+
+								{/* Cities first: a city's page is the widest answer to a
+								    name (phase409 — cities could not be found at all). */}
+								{hits && hits.cities.length > 0 && (
+									<Text style={styles.groupTitle}>Cities</Text>
+								)}
+								{hits?.cities.map((c) => (
+									<Pressable
+										key={`city-${c.slug}`}
+										style={styles.row}
+										onPress={() => {
+											remember();
+											router.push(`/city/${c.slug}`);
+										}}
+									>
+										<Image
+											source={c.posterUrl ? { uri: c.posterUrl } : undefined}
+											style={styles.rowThumb}
+										/>
+										<View style={styles.rowText}>
+											<Text style={styles.rowName}>{c.name}</Text>
+											<Text style={styles.rowSub}>
+												{c.county ? `${c.county} County, ${c.state}` : c.state}
+											</Text>
+										</View>
+									</Pressable>
+								))}
+
+								{(localFound.length > 0 || serverOnly.length > 0) && (
+									<Text style={styles.groupTitle}>Communities</Text>
+								)}
+								{/* A filmed one opens its film, in a deck of what was
+								    found — as a tile in the list does (「片子」). */}
+								{localFound.map((e, i) => (
+									<Pressable
+										key={`c-${e.id}`}
+										style={styles.row}
+										onPress={() => {
+											remember();
+											openFound(
+												localFound.map((x) => x.card),
+												i,
+											);
+										}}
+									>
+										<Image
+											source={{ uri: e.card.heroUrl }}
+											style={styles.rowThumb}
+										/>
+										<View style={styles.rowText}>
+											<Text style={styles.rowName}>{e.card.name}</Text>
+											<Text style={styles.rowSub}>
+												{[e.card.city, e.card.glance?.cells[0]?.value]
+													.filter(Boolean)
+													.join(" · ")}
+											</Text>
+										</View>
+									</Pressable>
+								))}
+								{serverOnly.map((c) => (
+									<Pressable
+										key={`c-${c.id}`}
+										style={styles.row}
+										onPress={() => {
+											remember();
+											router.push(`/community/${c.slug}`);
+										}}
+									>
+										<Image
+											source={c.heroUrl ? { uri: c.heroUrl } : undefined}
+											style={styles.rowThumb}
+										/>
+										<View style={styles.rowText}>
+											<Text style={styles.rowName}>{c.name}</Text>
+											<Text style={styles.rowSub}>
+												{c.city}, {c.state}
+											</Text>
+										</View>
+									</Pressable>
+								))}
+
+								{hits && hits.schools.length > 0 && (
+									<Text style={styles.groupTitle}>Schools</Text>
+								)}
+								{/* A school is a point: the map comes up on it. */}
+								{hits?.schools.map((school) => (
+									<Pressable
+										key={`s-${school.id}`}
+										style={styles.row}
+										onPress={() => {
+											remember();
+											setQuery("");
+											setView("map");
+											flyToSchool(school);
+										}}
+									>
+										<View style={[styles.rowThumb, styles.schoolThumb]}>
+											<Text style={styles.schoolThumbTxt}>
+												{school.level ? (LEVEL_SHORT[school.level] ?? "") : ""}
+											</Text>
+										</View>
+										<View style={styles.rowText}>
+											<Text style={styles.rowName} numberOfLines={1}>
+												{school.name}
+											</Text>
+											<Text style={styles.rowSub} numberOfLines={1}>
+												{[school.city, school.zip].filter(Boolean).join(" ")}
+											</Text>
+										</View>
+									</Pressable>
+								))}
+
+								{hits && hits.listings.length > 0 && (
+									<Text style={styles.groupTitle}>Homes</Text>
+								)}
+								{hits?.listings.map((l) => (
+									<Pressable
+										key={`l-${l.id}`}
+										style={styles.row}
+										onPress={() => {
+											remember();
+											router.push(`/listing/${l.id}`);
+										}}
+									>
+										<Image
+											source={l.coverUrl ? { uri: l.coverUrl } : undefined}
+											style={styles.rowThumb}
+										/>
+										<View style={styles.rowText}>
+											<Text style={styles.rowName} numberOfLines={1}>
+												{[formatPrice(l.price), l.address]
+													.filter(Boolean)
+													.join(" · ")}
+											</Text>
+											<Text style={styles.rowSub} numberOfLines={1}>
+												{[
+													`${l.city}, ${l.state}${l.zip ? ` ${l.zip}` : ""}`,
+													specsLine(l.beds, l.baths, l.sqft),
+												]
+													.filter(Boolean)
+													.join(" · ")}
+											</Text>
+											{!!fmlsNumberLabel(l.mlsNumber) && (
+												<Text style={styles.rowSub} numberOfLines={1}>
+													{fmlsNumberLabel(l.mlsNumber)}
+												</Text>
+											)}
+										</View>
+									</Pressable>
+								))}
+
+								{hits &&
+									localFound.length === 0 &&
+									showRequestActions(hits) && (
+										<EmptySearchActions
+											query={query}
+											placeKind={hits.placeKind}
+											placeName={hits.placeName}
+											placeCommunityId={hits.placeCommunityId}
+											candidates={hits.candidates}
+											picked={pick}
+											onPick={pickCandidate}
+											onPlacePin={startPin}
+											requested={requested === query.trim().toLowerCase()}
+											onRequested={markRequested}
+										/>
+									)}
+
+								{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
+								{hits?.listings.some((l) => fmlsNumberLabel(l.mlsNumber)) && (
+									<FmlsDisclosure variant="results" style={styles.fmls} />
+								)}
+							</>
+						)}
+					</ScrollView>
 				)}
 
 				{/* The marks in view, as cards: tap a mark and its card comes up,
@@ -1566,7 +1740,7 @@ export default function SearchTab() {
 				    saying where a tap goes. Away while the box is in use — the
 				    keyboard, or a typed search's sheet, has the foot then. Over
 				    the map it stands clear of whatever is at the foot there. */}
-				{!searching && !focused && (
+				{!showResults && !focused && !pinMode && (
 					<ViewSwitch
 						to={showMap ? "list" : "map"}
 						bottom={
@@ -1583,230 +1757,25 @@ export default function SearchTab() {
 				)}
 			</View>
 
-			{/* The sheet is for TYPED search only — a list you asked for in words.
-			    Every map interaction answers on the map itself. */}
-			{searching && (
+			{/* A request's pin (phase625): the map is up with a pin at its
+			    centre, and this panel under it says where to drop it. The only
+			    panel left under the map since phase748. */}
+			{pinMode && (
 				<View
 					style={[
 						styles.sheet,
-						{ height: sheetH, paddingBottom: insets.bottom },
+						{
+							height: PIN_SHEET_H + insets.bottom,
+							paddingBottom: insets.bottom,
+						},
 					]}
 				>
-					<Pressable
-						style={styles.grabberArea}
-						onPress={() => setExpanded((v) => !v)}
-					>
-						<View style={styles.grabber} />
-					</Pressable>
-					<View style={styles.sheetHead}>
-						<Text style={styles.sheetTitle} numberOfLines={1}>
-							{`"${query.trim()}"`}
-							{poolLoading || search.loading ? "" : ` · ${hitCount}`}
-						</Text>
-						{/* The way out of a search (owner, 2026-11-27): clears the words,
-						    which takes the sheet away, and puts the keyboard down. */}
-						<Pressable
-							style={styles.sheetClose}
-							onPress={closeSearch}
-							hitSlop={12}
-							accessibilityRole="button"
-							accessibilityLabel="Close search"
-						>
-							<Text style={styles.sheetCloseGlyph}>✕</Text>
-						</Pressable>
-					</View>
-					{pinMode && (
-						<RequestPinPanel
-							query={query}
-							pinAt={pinAt}
-							onRequested={markRequested}
-							onBack={() => setPinning(false)}
-						/>
-					)}
-					{expanded && !pinMode && (
-						<ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-							{search.error && (
-								<View style={styles.stateBox}>
-									<Text style={styles.empty}>Couldn’t reach search.</Text>
-									<Pressable onPress={search.retry} style={styles.retryBtn}>
-										<Text style={styles.retryLabel}>Try again</Text>
-									</Pressable>
-								</View>
-							)}
-							{!search.error && !hits && (
-								<Text style={styles.empty}>Searching…</Text>
-							)}
-							{hits && hitCount === 0 && (
-								<Text style={styles.empty}>
-									{`Nothing matches "${query.trim()}" yet.`}
-								</Text>
-							)}
-
-							{/* Cities first: a city's page is the widest answer to a
-							    name (phase409 — cities could not be found at all). */}
-							{hits && hits.cities.length > 0 && (
-								<Text style={styles.groupTitle}>Cities</Text>
-							)}
-							{hits?.cities.map((c) => (
-								<Pressable
-									key={`city-${c.slug}`}
-									style={styles.row}
-									onPress={() => {
-										remember();
-										router.push(`/city/${c.slug}`);
-									}}
-								>
-									<Image
-										source={c.posterUrl ? { uri: c.posterUrl } : undefined}
-										style={styles.rowThumb}
-									/>
-									<View style={styles.rowText}>
-										<Text style={styles.rowName}>{c.name}</Text>
-										<Text style={styles.rowSub}>
-											{c.county ? `${c.county} County, ${c.state}` : c.state}
-										</Text>
-									</View>
-								</Pressable>
-							))}
-
-							{hits && hits.communities.length > 0 && (
-								<Text style={styles.groupTitle}>Communities</Text>
-							)}
-							{hits?.communities.map((c) => (
-								<Pressable
-									key={`c-${c.id}`}
-									style={styles.row}
-									onPress={() => {
-										remember();
-										router.push(`/community/${c.slug}`);
-									}}
-								>
-									<Image
-										source={c.heroUrl ? { uri: c.heroUrl } : undefined}
-										style={styles.rowThumb}
-									/>
-									<View style={styles.rowText}>
-										<Text style={styles.rowName}>{c.name}</Text>
-										<Text style={styles.rowSub}>
-											{c.city}, {c.state}
-										</Text>
-									</View>
-								</Pressable>
-							))}
-
-							{hits && hits.schools.length > 0 && (
-								<Text style={styles.groupTitle}>Schools</Text>
-							)}
-							{hits?.schools.map((school) => (
-								<Pressable
-									key={`s-${school.id}`}
-									style={styles.row}
-									onPress={() => {
-										remember();
-										flyToSchool(school);
-									}}
-								>
-									<View style={[styles.rowThumb, styles.schoolThumb]}>
-										<Text style={styles.schoolThumbTxt}>
-											{school.level ? (LEVEL_SHORT[school.level] ?? "") : ""}
-										</Text>
-									</View>
-									<View style={styles.rowText}>
-										<Text style={styles.rowName} numberOfLines={1}>
-											{school.name}
-										</Text>
-										<Text style={styles.rowSub} numberOfLines={1}>
-											{[school.city, school.zip].filter(Boolean).join(" ")}
-										</Text>
-									</View>
-								</Pressable>
-							))}
-
-							{hits && hits.listings.length > 0 && (
-								<Text style={styles.groupTitle}>Homes</Text>
-							)}
-							{hits?.listings.map((l) => (
-								<Pressable
-									key={`l-${l.id}`}
-									style={styles.row}
-									onPress={() => {
-										remember();
-										router.push(`/listing/${l.id}`);
-									}}
-								>
-									<Image
-										source={l.coverUrl ? { uri: l.coverUrl } : undefined}
-										style={styles.rowThumb}
-									/>
-									<View style={styles.rowText}>
-										<Text style={styles.rowName} numberOfLines={1}>
-											{[formatPrice(l.price), l.address]
-												.filter(Boolean)
-												.join(" · ")}
-										</Text>
-										<Text style={styles.rowSub} numberOfLines={1}>
-											{[
-												`${l.city}, ${l.state}${l.zip ? ` ${l.zip}` : ""}`,
-												specsLine(l.beds, l.baths, l.sqft),
-											]
-												.filter(Boolean)
-												.join(" · ")}
-										</Text>
-										{!!fmlsNumberLabel(l.mlsNumber) && (
-											<Text style={styles.rowSub} numberOfLines={1}>
-												{fmlsNumberLabel(l.mlsNumber)}
-											</Text>
-										)}
-									</View>
-								</Pressable>
-							))}
-
-							{units.length > 0 && <Text style={styles.groupTitle}>Areas</Text>}
-							{units.map((u) => (
-								<Pressable
-									key={u.id}
-									style={styles.row}
-									onPress={() => {
-										remember();
-										flyTo(u);
-									}}
-								>
-									<Image source={{ uri: u.heroUrl }} style={styles.rowThumb} />
-									<View style={styles.rowText}>
-										<Text style={styles.rowName}>{u.name}</Text>
-										<Text style={styles.rowSub}>
-											{u.communityCount > 0
-												? `${u.communityCount} communities`
-												: "no communities yet"}
-										</Text>
-									</View>
-								</Pressable>
-							))}
-
-							{hits && showRequestActions(hits) && (
-								<EmptySearchActions
-									query={query}
-									placeKind={hits.placeKind}
-									placeName={hits.placeName}
-									placeCommunityId={hits.placeCommunityId}
-									candidates={hits.candidates}
-									picked={pick}
-									onPick={pickCandidate}
-									onPlacePin={() => {
-										Keyboard.dismiss();
-										setPinning(true);
-									}}
-									requested={requested === query.trim().toLowerCase()}
-									onRequested={markRequested}
-								/>
-							)}
-
-							{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
-							{hits?.listings.some((l) => fmlsNumberLabel(l.mlsNumber)) && (
-								<FmlsDisclosure variant="results" style={styles.fmls} />
-							)}
-						</ScrollView>
-					)}
+					<RequestPinPanel
+						query={query}
+						pinAt={pinAt}
+						onRequested={markRequested}
+						onBack={() => setPinning(false)}
+					/>
 				</View>
 			)}
 		</View>
@@ -2355,84 +2324,39 @@ const styles = StyleSheet.create({
 		shadowRadius: 12,
 		shadowOffset: { width: 0, height: -2 },
 	},
-	grabberArea: { alignItems: "center", paddingVertical: 8 },
-	grabber: {
-		width: 44,
-		height: 5,
-		borderRadius: 3,
-		backgroundColor: colors.border,
-	},
-	hintCard: {
-		position: "absolute",
-		left: 16,
-		right: 16,
-		backgroundColor: colors.surface,
-		borderRadius: radii.btn,
-		paddingTop: 12,
-		paddingBottom: 4,
-		shadowColor: "#000",
-		shadowOpacity: 0.12,
-		shadowRadius: 12,
-		shadowOffset: { width: 0, height: 4 },
-		elevation: 4,
-	},
-	hintHeadRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 16,
-		marginBottom: 2,
-	},
-	hintHead: { ...textStyles.caption, color: colors.ink2 },
-	hintClear: { ...textStyles.caption, fontWeight: "600", color: colors.accent },
-	hintRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		minHeight: 48,
-		paddingHorizontal: 16,
-		gap: 12,
-	},
-	hintRowRule: {
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
-	},
-	hintRowPressed: { backgroundColor: colors.surface2 },
-	hintExample: {
-		...textStyles.body,
-		color: colors.ink,
-		flex: 1,
-		fontWeight: "600",
-	},
-	hintChevron: { ...textStyles.body, color: colors.ink3 },
 	schoolThumb: {
 		backgroundColor: colors.surface2,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	schoolThumbTxt: { ...textStyles.caption, color: colors.ink2 },
-	sheetHead: {
+	/** A typed search's answers (phase748): a white page from the box down. */
+	results: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 0,
+		backgroundColor: colors.surface,
+	},
+	recentHead: {
 		flexDirection: "row",
 		alignItems: "center",
-		paddingLeft: 20,
-		paddingRight: 14,
-		marginBottom: 6,
-		gap: 8,
+		justifyContent: "space-between",
+		paddingRight: 8,
 	},
-	sheetTitle: {
-		...textStyles.caption,
-		color: colors.ink2,
-		flex: 1,
+	recentClear: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
 	},
-	sheetClose: {
-		width: 30,
-		height: 30,
-		borderRadius: 15,
-		backgroundColor: colors.surface2,
-		alignItems: "center",
+	recentRow: {
+		minHeight: 48,
 		justifyContent: "center",
+		paddingHorizontal: 8,
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: colors.border,
 	},
-	sheetCloseGlyph: { fontSize: 14, fontWeight: "600", color: colors.ink2 },
-	list: { flex: 1, paddingHorizontal: 12 },
+	recentTxt: { ...textStyles.body, color: colors.ink },
 	groupTitle: {
 		...textStyles.caption,
 		color: colors.ink3,

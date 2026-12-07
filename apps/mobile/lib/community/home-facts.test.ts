@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	builtLine,
-	homeFactRows,
-	homeFactsBasis,
-	homeKindsLine,
-	sizeLine,
-} from "./home-facts";
+import { builtLine, homeFactRows, homeKindsLine, sizeLine } from "./home-facts";
 
 /** Windward, as counted on 2026-12-07. */
 const WINDWARD = {
@@ -55,16 +49,5 @@ describe("homeFactRows", () => {
 			"0.03 – 0.1 acre",
 		);
 		expect(sizeLine(fresh)).toBe("2,500 – 7,300 sq ft");
-	});
-});
-
-describe("homeFactsBasis", () => {
-	it("says how many sales, and since when", () => {
-		expect(homeFactsBasis(WINDWARD)).toBe(
-			"From 129 homes sold here since December 2024.",
-		);
-		expect(homeFactsBasis({ ...WINDWARD, since: "?" })).toBe(
-			"From 129 homes sold here.",
-		);
 	});
 });
