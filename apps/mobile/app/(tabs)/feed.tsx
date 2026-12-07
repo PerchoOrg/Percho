@@ -825,8 +825,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				card: topCard,
 				geoUnits: pool.geoUnits,
 				communities: pool.communities,
+				answers: signals.answers,
 			}),
-		[topCard, pool.geoUnits, pool.communities],
+		[topCard, pool.geoUnits, pool.communities, signals.answers],
 	);
 
 	/**
@@ -1662,6 +1663,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						card,
 						geoUnits: pool.geoUnits,
 						communities: pool.communities,
+						answers: signals.answers,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
 		// A home shown as its photos carries its own price, and its
@@ -1741,6 +1743,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// address ("More homes ›" stood there for a day — owner,
 				// 2026-12-02: 「more homes 有点不协调 还是显示map」).
 				onOpenMap={homeTitle ? undefined : openMap}
+				onOpenYou={() => router.navigate("/(tabs)/you")}
 				onOpenCell={
 					explore !== null
 						? (cell) => {

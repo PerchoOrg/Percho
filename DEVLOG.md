@@ -22,13 +22,19 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 13:20 UTC — phase751.2: demo — B above the question card, the answers on the You tab
+## 2026-12-07 13:14 UTC — phase753: above a question card, how far through the opening questions; above a trade-off, where the answers are
 
-**Objective**: Owner on phase751's demo: 「我倾向b 吧反馈功能放到you里」 — a leaning, so one more sample, nothing built.
-**Actions**: `apps/web/public/demos/feed-question-header-v2/index.html` — a feed phone with B and two You tabs (today's, proposed) that follow its answers. B is corrected to the three opening questions (`first` 1–3: budget, side of town, house or townhome; v1 counted the gate trade-off as a fourth); after them the block says "Trade-off", the line, and "Your answers are on the You tab." with "You tab" as a link. The proposed "You said" leads YOUR PREFERENCES instead of closing it, each row the question's short name and the answer (Budget · Around $525K), the three opening questions held as "Not asked yet" rows until answered; a row opens the answer to change or remove, and the feed follows.
-**Decisions**: a short name per question is new data (`content.ts` has prompts and door labels only); today's rows are the door's label alone ("Up GA-400") and the group is absent until the first answer.
-**Verified**: driven in headless Chrome — answers through the run, a You row changed and removed (the removed opening question comes back in the feed), no script errors.
-**Next steps**: his explicit yes; then the block in `PlaceBlock` / `place-block.ts`, the You tab's group, and an OTA on his word.
+**Objective**: Owner on `/demos/feed-question-header-v2` (phase751.2): 「feed页改 you页不用动」 — build B in the feed; the You tab stays as it is.
+**Actions**:
+- `lib/feed/place-block.ts` — a question card's model is no longer "Your preferences" over nothing. An opening question (`first` 1–3) leads "Question 2 of 3" and carries a bar of three steps (`on` answered, `here` the one in front, `off`) and "Answers change the order, never hide a place."; any other question leads "Trade-off" and carries that line and the way to the You tab. The count is by the opening questions answered other than the card in front, plus one — so a question the deck skips (a budget it already has, a side already settled) leaves no gap; the card's own step fills once it is answered without the count moving. New `question` field on the model (null on every other card); `answers` is a new input.
+- `components/feed/PlaceBlock.tsx` — in the figures row's place and height: the bar and the line; "Your answers are on the You tab." with "You tab" a link (`onOpenYou` → `/(tabs)/you`). Each line is one line, as every text in the block.
+- `app/(tabs)/feed.tsx` — passes `signals.answers` to both block models and `onOpenYou`.
+- Tests: the trade-off's lead and line, the count from one, the skipped question, the answered step (`lib/feed/place-block.test.ts`); `theme/place-block.test.ts`'s source rules allow the nested link and the empty step's `colors.border`.
+- RELEASE.md, v1.12 bullet.
+**Decisions**: on a screen with room for the place row only (`page.rows === "place"`) the line is "Question 2 of 3" alone — the bar lives in the figures row, which that screen does not have.
+**Known**: if one of the three is never dealt (budget weight already ≥ 3, side settled, skipped twice, too few places a side), the bar ends unfilled and the trade-offs begin.
+**Verified**: mobile tsc 0, vitest mobile 1273, biome clean on the changed files (the one warning, `renderCard`'s deps in `feed.tsx`, is main's). **Not seen on a device.**
+**Next steps**: an OTA on his word.
 
 ---
 
@@ -45,13 +51,13 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 12:58 UTC — phase751: demo — what sits above a question or trade-off card in the feed
+## 2026-12-07 13:07 UTC — phase751.2: demo — B above the question card, the answers on the You tab
 
-**Objective**: Owner: 「feed里preference卡片上方 设计」. Above a place card the block says where it is, Map, and three figures; above a question / trade-off card it says only "Your preferences" (`TRADEOFF_LEAD`, `place-block.ts`) over an empty 54pt figures row. The block cannot go — the card's position is fixed by `page.rows` and would jump between cards — so the question is what fills it.
-**Actions**: `apps/web/public/demos/feed-question-header-v1/index.html` (Chinese, noindex) — three working phones on one run of cards (budget → side of town → house or townhome → gate or dues → quiet or walkable), each answered by a tap: today's; **A** — what the buyer has said as the figures row (the newest three, the place card's own figure style), each figure opening the answer to change or remove it, "Edit" for the You tab's "You said", a grey line before the first answer; **B** — "Question 2 of 4" over a four-step bar and "Answers change the order, never hide a place.", falling back to "Trade-off" and the line after the opening four.
-**Decisions**: recommended A — it turns the gap into the feedback the card lacks (the answer was kept, and can be turned from where it was given — today only the You tab can) with no new control, so it can go by OTA. B runs out after the opening questions: the trade-offs have no total. Nothing in the app is changed until he picks.
-**Verified**: driven in headless Chrome — every phone answered through the run, a figure's sheet changed an answer, reset; no script errors.
-**Next steps**: his pick (A / B / keep); then build it in `PlaceBlock` / `place-block.ts` and an OTA on his word.
+**Objective**: Owner on phase751's demo: 「我倾向b 吧反馈功能放到you里」 — a leaning, so one more sample, nothing built.
+**Actions**: `apps/web/public/demos/feed-question-header-v2/index.html` — a feed phone with B and two You tabs (today's, proposed) that follow its answers. B is corrected to the three opening questions (`first` 1–3: budget, side of town, house or townhome; v1 counted the gate trade-off as a fourth); after them the block says "Trade-off", the line, and "Your answers are on the You tab." with "You tab" as a link. The proposed "You said" leads YOUR PREFERENCES instead of closing it, each row the question's short name and the answer (Budget · Around $525K), the three opening questions held as "Not asked yet" rows until answered; a row opens the answer to change or remove, and the feed follows.
+**Decisions**: a short name per question is new data (`content.ts` has prompts and door labels only); today's rows are the door's label alone ("Up GA-400") and the group is absent until the first answer.
+**Verified**: driven in headless Chrome — answers through the run, a You row changed and removed (the removed opening question comes back in the feed), no script errors.
+**Next steps**: his explicit yes; then the block in `PlaceBlock` / `place-block.ts`, the You tab's group, and an OTA on his word.
 
 ---
 
@@ -60,6 +66,16 @@ rotation, not on the way in.
 **Objective**: Owner, on phase749's 3:17 am Pacific: 「用亚特兰大凌晨0点」.
 **Actions**: `supabase/migrations/20261207150000_city_geo_units_atlanta_midnight.sql` — `refresh-city-geo-units` rescheduled at `0 5 * * *` (05:00 UTC = 0:00 EST; 1:00 EDT while daylight saving is on — pg_cron schedules in UTC); table comment to match.
 **Verified**: dry run in a rolled-back transaction on production, then `db push`; the live job reads `0 5 * * *`.
+
+---
+
+## 2026-12-07 12:58 UTC — phase751: demo — what sits above a question or trade-off card in the feed
+
+**Objective**: Owner: 「feed里preference卡片上方 设计」. Above a place card the block says where it is, Map, and three figures; above a question / trade-off card it says only "Your preferences" (`TRADEOFF_LEAD`, `place-block.ts`) over an empty 54pt figures row. The block cannot go — the card's position is fixed by `page.rows` and would jump between cards — so the question is what fills it.
+**Actions**: `apps/web/public/demos/feed-question-header-v1/index.html` (Chinese, noindex) — three working phones on one run of cards (budget → side of town → house or townhome → gate or dues → quiet or walkable), each answered by a tap: today's; **A** — what the buyer has said as the figures row (the newest three, the place card's own figure style), each figure opening the answer to change or remove it, "Edit" for the You tab's "You said", a grey line before the first answer; **B** — "Question 2 of 4" over a four-step bar and "Answers change the order, never hide a place.", falling back to "Trade-off" and the line after the opening four.
+**Decisions**: recommended A — it turns the gap into the feedback the card lacks (the answer was kept, and can be turned from where it was given — today only the You tab can) with no new control, so it can go by OTA. B runs out after the opening questions: the trade-offs have no total. Nothing in the app is changed until he picks.
+**Verified**: driven in headless Chrome — every phone answered through the run, a figure's sheet changed an answer, reset; no script errors.
+**Next steps**: his pick (A / B / keep); then build it in `PlaceBlock` / `place-block.ts` and an OTA on his word.
 
 ---
 

@@ -49,6 +49,13 @@
  *     move when the first one lands.
  *   · **A rank above the stage's paper band** — see `wrap`.
  *
+ * ── A question card's row (phase753) ───────────────────────────────────────
+ *
+ * Over a question the figures row is the opening questions' bar and one line
+ * on what an answer does; over a trade-off, that line and the way to the You
+ * tab. `place-block.ts` says which; drawn at the figures row's height so the
+ * card does not move.
+ *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
  * A figure opens the place's Explore page on the part it belongs to. With no
@@ -100,6 +107,11 @@ const LABEL_MIN_SCALE = 0.8;
  */
 const CELL_BEFORE_RULE = 6;
 const CELL_AFTER_RULE = 10;
+
+// ─── A question card's row (phase753) ────────────────────────────────
+const STEP_HEIGHT = 4;
+const STEP_GAP = 4;
+const NOTE_SIZE = 13;
 
 // ─── Map control B (handoff §4) ──────────────────────────────────────
 const MAP_WIDTH = 68;
@@ -177,6 +189,8 @@ interface PlaceBlockProps {
 		| undefined;
 	/** Open the Explore page on a figure's part. Absent → figures are text. */
 	onOpenCell?: (cell: GlanceCell) => void;
+	/** A trade-off's "You tab": where the answers are kept and changed. */
+	onOpenYou?: () => void;
 }
 
 export function PlaceBlock({
@@ -184,6 +198,7 @@ export function PlaceBlock({
 	facts,
 	onOpenMap,
 	onOpenCell,
+	onOpenYou,
 	header,
 }: PlaceBlockProps) {
 	const { width } = useWindowDimensions();
@@ -308,7 +323,42 @@ export function PlaceBlock({
 				)}
 			</View>
 
-			{facts && (
+			{facts && model.question !== null && (
+				<View style={styles.questionRow}>
+					{model.question.steps !== undefined && (
+						<View style={styles.steps}>
+							{model.question.steps.map((step) => (
+								<View
+									key={step.id}
+									style={[
+										styles.step,
+										step.state === "on" && styles.stepOn,
+										step.state === "here" && styles.stepHere,
+									]}
+								/>
+							))}
+						</View>
+					)}
+					<Text style={styles.note} numberOfLines={1}>
+						{model.question.note}
+					</Text>
+					{model.question.toYou && onOpenYou !== undefined && (
+						<Text style={styles.note} numberOfLines={1}>
+							Your answers are on the{" "}
+							<Text
+								style={styles.noteLink}
+								onPress={onOpenYou}
+								accessibilityRole="link"
+							>
+								You tab
+							</Text>
+							.
+						</Text>
+					)}
+				</View>
+			)}
+
+			{facts && model.question === null && (
 				<View style={styles.factsRow}>
 					{model.cells.map((cell, i) =>
 						onOpenCell !== undefined ? (
@@ -644,5 +694,29 @@ function sheet(k: number) {
 			color: feedHeader.context,
 		},
 		centred: { textAlign: "center" },
+
+		/** The figures row's height and place, holding a bar and a line. */
+		questionRow: {
+			minHeight: FACTS_ROW * k,
+			marginTop: ROW_GAP * k,
+			justifyContent: "center",
+			gap: 6 * k,
+		},
+		steps: { flexDirection: "row", gap: STEP_GAP * k },
+		step: {
+			flex: 1,
+			height: STEP_HEIGHT * k,
+			borderRadius: (STEP_HEIGHT * k) / 2,
+			backgroundColor: colors.border,
+		},
+		stepOn: { backgroundColor: feedHeader.accent },
+		/** The question in front: the green, faint. */
+		stepHere: { backgroundColor: feedHeader.accent, opacity: 0.4 },
+		note: {
+			fontFamily: fonts.ui,
+			fontSize: NOTE_SIZE * k,
+			color: feedHeader.context,
+		},
+		noteLink: { color: feedHeader.accent, fontWeight: "600" },
 	});
 }

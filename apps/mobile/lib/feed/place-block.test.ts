@@ -280,10 +280,61 @@ describe("general trade-off", () => {
 	it("has one line of its own, no figures and no map", () => {
 		const m = model({ card: tradeoff() });
 		expect(m.kind).toBe("trade-off");
-		expect(m.lead).toBe("Your preferences");
+		expect(m.lead).toBe("Trade-off");
 		expect(m.cells).toEqual([]);
 		expect(m.explore).toBeNull();
 		expect(m.mapUnitId).toBeNull();
+	});
+
+	/** No bar — the trade-offs have no end to count to — and the way to You. */
+	it("says what an answer does and where the answers are", () => {
+		const q = model({ card: tradeoff() }).question;
+		expect(q?.steps).toBeUndefined();
+		expect(q?.note).toBe("Answers change the order, never hide a place.");
+		expect(q?.toYou).toBe(true);
+	});
+});
+
+describe("opening question (phase753)", () => {
+	const opener = (id: string, first: 1 | 2 | 3): TradeoffCardV3 => ({
+		...tradeoff(),
+		id,
+		first,
+	});
+	const states = (m: ReturnType<typeof model>) =>
+		m.question?.steps?.map((s) => s.state);
+
+	it("counts from one, with the question in front marked", () => {
+		const m = model({ card: opener("to-budget", 1), answers: [] });
+		expect(m.lead).toBe("Question 1 of 3");
+		expect(states(m)).toEqual(["here", "off", "off"]);
+		expect(m.question?.toYou).toBe(false);
+	});
+
+	/** A question the deck skipped leaves no gap: the side of town is "2". */
+	it("counts what was answered, not the card's own turn", () => {
+		const m = model({
+			card: opener("to-home-kind", 3),
+			answers: [{ cardId: "to-budget" }],
+		});
+		expect(m.lead).toBe("Question 2 of 3");
+		expect(states(m)).toEqual(["on", "here", "off"]);
+	});
+
+	/** Answered and still in front: its step fills, the count does not move. */
+	it("fills the step of the question just answered", () => {
+		const m = model({
+			card: opener("to-side", 2),
+			answers: [{ cardId: "to-budget" }, { cardId: "to-side" }],
+		});
+		expect(m.lead).toBe("Question 2 of 3");
+		expect(states(m)).toEqual(["on", "on", "off"]);
+	});
+
+	/** Other cards carry no question row. */
+	it("is absent from a place's card", () => {
+		expect(model({ card: tradeoff() }).question).not.toBeNull();
+		expect(model().question).toBeNull();
 	});
 });
 

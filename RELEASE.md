@@ -38,6 +38,7 @@ over the last two years.
 - Search: the filter choices no longer show a number beside each one, and the explanations of where the figures come from are gone; "Homes built" now reads "Year built" and "Shared amenities" reads "Amenities"
 - Search: List and Map switch with one button floating at the bottom of the screen — "Map" over the list, "List" over the map
 - Search: Where, Price, Home and More are outlined buttons; one turns green when something is chosen in it
+- Home feed: above a question card, "Question 1 of 3" and a short bar show how far through the opening questions you are; above the other question cards, a line says where your answers are kept
 - Search: the filter row reads Where · Price · Home · More; Price opens straight onto five price ranges to tap, with no chart or slider
 - Search: tapping the search box now shows your recent searches instead of the "You can look up" examples
 - Search: each neighbourhood in the list shows its city and price, without the school grade letter
