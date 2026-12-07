@@ -121,6 +121,7 @@ import {
 import { scoreContext, scoreSheet } from "../../lib/feed/place-score";
 import { rankedBody } from "../../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PREFETCH_DISTANCE } from "../../lib/feed/ratios";
+import { readAheadUrls } from "../../lib/feed/read-ahead";
 import { preferScope } from "../../lib/feed/scope";
 import {
 	INTEREST_WEIGHTS,
@@ -159,6 +160,7 @@ import {
 	RANKED_HOMES,
 	RANKED_HOMES_FIXTURE,
 } from "../../lib/listings-in-app";
+import { prefetchJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
@@ -818,6 +820,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				: `/city/${pendingShare.slug}`,
 		);
 	}, [pendingShare, deck.length, pool, exhausted, fetchMore, activeIndex]);
+
+	// The front card's and the next card's Explore pages, and the page after
+	// the next card's film, read while the film plays (`readAheadUrls`).
+	const front = deck[activeIndex];
+	const behind = deck[activeIndex + 1];
+	useEffect(() => {
+		for (const url of readAheadUrls(front, behind)) prefetchJson(url);
+	}, [front, behind]);
 
 	// Prefetch when the active card is 5 from the end (§1.7). Keyed on the
 	// DISTANCE to the end rather than on `activeIndex` and `deck.length`
