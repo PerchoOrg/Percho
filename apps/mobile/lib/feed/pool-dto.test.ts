@@ -222,6 +222,33 @@ describe("parseCommunity", () => {
 		expect(parseCommunity(COMMUNITY)?.spotlightBy).toBeUndefined();
 	});
 
+	it("carries what the homes sold there are, and drops what it cannot read", () => {
+		const homeFacts = {
+			sales: 130,
+			since: "2024-12",
+			kinds: ["townhome", "house", "castle"],
+			built: { lo: 1986, mid: 1996, hi: 2000 },
+			sqft: { lo: 2524, mid: 3914 },
+			duesMonthly: 81,
+			amenities: ["pool", "helipad", "lake"],
+		};
+		expect(parseCommunity({ ...COMMUNITY, homeFacts })?.homeFacts).toEqual({
+			sales: 130,
+			since: "2024-12",
+			// The server's order, less the kind this build has never heard of.
+			kinds: ["townhome", "house"],
+			built: { lo: 1986, mid: 1996, hi: 2000 },
+			duesMonthly: 81,
+			amenities: ["pool", "lake"],
+		});
+		// No count, no basis to print the figures with.
+		expect(
+			parseCommunity({ ...COMMUNITY, homeFacts: { since: "2024-12" } })
+				?.homeFacts,
+		).toBeUndefined();
+		expect(parseCommunity(COMMUNITY)?.homeFacts).toBeUndefined();
+	});
+
 	it("says when the Spotlight's film carries the talking portrait", () => {
 		const spotlightBy = { name: "Vivian", email: "agent@example.com" };
 		expect(

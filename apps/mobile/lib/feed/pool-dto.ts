@@ -1,4 +1,3 @@
-import { DIMS } from "@percho/shared/dims";
 /**
  * Wire → engine narrowing for `/api/mobile/feed`'s pool payload.
  *
@@ -12,6 +11,13 @@ import { DIMS } from "@percho/shared/dims";
  *
  * Pure: no react/react-native/expo/zustand, so it is testable on its own.
  */
+import {
+	type CommunityHomeFacts,
+	HOME_AMENITIES,
+	HOME_KINDS,
+	type HomeSpan,
+} from "@percho/shared/community-profile";
+import { DIMS } from "@percho/shared/dims";
 import { GLANCE_MAX_CELLS, GLANCE_TOPICS } from "@percho/shared/glance";
 import type { GlanceCell, PlaceGlance } from "@percho/shared/glance";
 import type { CardIconName } from "@percho/shared/icons";
@@ -194,6 +200,45 @@ function glance(v: unknown): PlaceGlance | undefined {
 		if (cells.length === GLANCE_MAX_CELLS) break;
 	}
 	return { place: { lead, ...(rest ? { rest } : {}) }, cells };
+}
+
+function homeSpan(v: unknown): HomeSpan | undefined {
+	const raw = rec(v);
+	const lo = num(raw?.lo);
+	const mid = num(raw?.mid);
+	const hi = num(raw?.hi);
+	return lo !== undefined && mid !== undefined && hi !== undefined
+		? { lo, mid, hi }
+		: undefined;
+}
+
+/**
+ * What the homes sold in a community are. Without the count the figures have
+ * no basis to print, so the block is dropped whole; a kind or an amenity this
+ * build does not know (a newer server) is left out on its own.
+ */
+function homeFacts(v: unknown): CommunityHomeFacts | undefined {
+	const raw = rec(v);
+	const sales = num(raw?.sales);
+	const since = str(raw?.since);
+	if (!raw || sales === undefined || !since) return undefined;
+	const built = homeSpan(raw.built);
+	const sqft = homeSpan(raw.sqft);
+	const lotAcres = homeSpan(raw.lotAcres);
+	const duesMonthly = num(raw.duesMonthly);
+	return {
+		sales,
+		since,
+		// The server's order — commonest first — is kept.
+		kinds: strings(raw.kinds).flatMap(
+			(k) => HOME_KINDS.find((known) => known === k) ?? [],
+		),
+		...(built ? { built } : {}),
+		...(sqft ? { sqft } : {}),
+		...(lotAcres ? { lotAcres } : {}),
+		...(duesMonthly !== undefined ? { duesMonthly } : {}),
+		amenities: HOME_AMENITIES.filter((a) => strings(raw.amenities).includes(a)),
+	};
 }
 
 /** The Spotlight's agent; dropped whole when the name or email is missing. */
@@ -470,6 +515,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const signalList = signals(raw.signals);
 	const segments = tourSegments(raw.tourSegments);
 	const placeGlance = glance(raw.glance);
+	const facts = homeFacts(raw.homeFacts);
 	const by = spotlightBy(raw.spotlightBy);
 	return {
 		kind: "community",
@@ -491,6 +537,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(signalList.length > 0 ? { signals: signalList } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
+		...(facts ? { homeFacts: facts } : {}),
 		...(by ? { spotlightBy: by } : {}),
 		...(by && raw.spotlightPortrait === true
 			? { spotlightPortrait: true as const }

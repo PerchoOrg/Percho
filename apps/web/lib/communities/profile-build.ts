@@ -140,6 +140,22 @@ export interface HighwayFacts {
   miles: number;
 }
 
+/**
+ * What `scripts/admin/build-community-facts.ts` counted in the FMLS feed's
+ * closed sales for one community (`community_home_facts`, phase740).
+ */
+export interface SoldFacts {
+  sales: number;
+  /** The first day of the window the sales fall in, YYYY-MM-DD. */
+  from: string;
+  kindShare: Record<'house' | 'townhome' | 'condo', number>;
+  built: HomeSpan | null;
+  sqft: HomeSpan | null;
+  lotAcres: HomeSpan | null;
+  duesMonthly: HomeSpan | null;
+  amenityShare: Partial<Record<HomeAmenity, number>>;
+}
+
 export interface BuildInputs {
   communities: readonly BuildCommunity[];
   schools: readonly BuildSchool[];
@@ -154,6 +170,8 @@ export interface BuildInputs {
   values?: ReadonlyMap<string, ValueFacts>;
   /** Keyed by slug. Only the communities someone ran the import for. */
   highways?: ReadonlyMap<string, HighwayFacts>;
+  /** Keyed by slug. The communities with five or more FMLS sales in the window. */
+  sold?: ReadonlyMap<string, SoldFacts>;
   /** The day the figures were gathered, YYYY-MM-DD. */
   asOf: string;
 }
@@ -388,6 +406,8 @@ export function buildContext(inputs: BuildInputs): BuildContext {
 // ─── one community ──────────────────────────────────────────────────────────
 
 type Profile = StoredCommunityProfile;
+type HomeSpan = NonNullable<NonNullable<Profile['homeFacts']>['built']>;
+type HomeAmenity = NonNullable<Profile['homeFacts']>['amenities'][number];
 type RankRow = NonNullable<Profile['ranks']>['rows'][number];
 
 /** "Matt Elementary" and "Matt Elementary School" are one school. */
@@ -912,6 +932,48 @@ function highway(c: BuildCommunity, ctx: BuildContext): Profile['highway'] | und
   };
 }
 
+/** A kind of home is the community's when a fifth of its sales are that kind. */
+const KIND_SHARE = 0.2;
+/**
+ * An amenity is the community's when half its listings name it. Agents type
+ * these unevenly — a pool the association owns goes unnamed on some listings —
+ * so the line is a rule of thumb, drawn where a miss is likelier than a slip.
+ */
+const AMENITY_SHARE = 0.5;
+const HOME_AMENITIES: readonly HomeAmenity[] = [
+  'pool',
+  'clubhouse',
+  'tennis',
+  'playground',
+  'pickleball',
+  'gated',
+  'golf',
+  'lake',
+];
+
+/**
+ * What the homes sold here are: kinds, age, size, lot, dues, amenities. The
+ * spans are passed on whole — the page prints a range, Search and the feed's
+ * questions read the middle.
+ */
+function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] | undefined {
+  const facts = ctx.inputs.sold?.get(c.slug);
+  if (!facts || !(facts.sales > 0)) return undefined;
+  const kinds = (['house', 'townhome', 'condo'] as const)
+    .filter((k) => facts.kindShare[k] >= KIND_SHARE)
+    .sort((a, b) => facts.kindShare[b] - facts.kindShare[a]);
+  return {
+    sales: facts.sales,
+    since: facts.from.slice(0, 7),
+    kinds,
+    ...(facts.built ? { built: facts.built } : {}),
+    ...(facts.sqft ? { sqft: facts.sqft } : {}),
+    ...(facts.lotAcres ? { lotAcres: facts.lotAcres } : {}),
+    ...(facts.duesMonthly ? { duesMonthly: facts.duesMonthly.mid } : {}),
+    amenities: HOME_AMENITIES.filter((a) => (facts.amenityShare[a] ?? 0) >= AMENITY_SHARE),
+  };
+}
+
 export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | null {
   const schools = schoolRows(c, ctx);
   const homes = homeRows(c, ctx);
@@ -925,6 +987,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const safe = safety(c, ctx);
   const worth = estimate(c, ctx);
   const ramp = highway(c, ctx);
+  const sold = homeFacts(c, ctx);
 
   const sources: Profile['sources'] = [];
   if (schools.length > 0) sources.push({ name: 'Georgia Milestones' });
@@ -937,6 +1000,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (safe || ramp) sources.push({ name: 'OpenStreetMap' });
   if (worth)
     sources.push({ name: `${ctx.inputs.values?.get(c.slug)?.county} County tax assessor` });
+  if (sold) sources.push({ name: 'First Multiple Listing Service (FMLS)' });
 
   return {
     asOf: ctx.inputs.asOf,
@@ -954,6 +1018,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(value ? { homeValue: value } : {}),
     ...(worth ? { estimate: worth } : {}),
     ...(ramp ? { highway: ramp } : {}),
+    ...(sold ? { homeFacts: sold } : {}),
     ...(said ? { words: said } : {}),
     ...(cityEvents ? { events: cityEvents.events } : {}),
     ...(safe ? { safety: safe } : {}),

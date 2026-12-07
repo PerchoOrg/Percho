@@ -23,6 +23,7 @@ import { publicCoverImageUrl } from '@/lib/communities/cover';
 import type { TourSegment } from '@/lib/feed/tour-segments';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import type { CommunityHomeFacts } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
 import type { CardIconName } from '@percho/shared/icons';
 import type { DimKey } from '@percho/shared/types';
@@ -135,6 +136,11 @@ export interface PoolCommunityDTO {
   spotlightPortrait?: true;
   /** The place line and figures the phone prints above the card (phase378). */
   glance?: PlaceGlance;
+  /**
+   * What the homes sold here are (phase740) — `profile.homeFacts` as stored.
+   * Search finds communities by it and the feed's questions are decided by it.
+   */
+  homeFacts?: CommunityHomeFacts;
 }
 
 type CommunityPoolRow = {
@@ -340,13 +346,14 @@ export function projectCommunityPool(
       const icon = signalIcon(label);
       return icon ? { label, icon } : { label };
     });
+    const profile = parseCommunityProfile(r.profile);
     const glance = communityGlance({
       city: r.city ?? '',
       state: r.state,
       county: r.county,
       lat: r.lat,
       lng: r.lng,
-      profile: parseCommunityProfile(r.profile),
+      profile,
     });
     out.push({
       id: r.id,
@@ -364,6 +371,7 @@ export function projectCommunityPool(
       ...(reasons.length > 0 ? { reasons } : {}),
       ...(signals.length > 0 ? { signals } : {}),
       ...(glance ? { glance } : {}),
+      ...(profile?.homeFacts ? { homeFacts: profile.homeFacts } : {}),
     });
   }
   return out;

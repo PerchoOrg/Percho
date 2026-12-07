@@ -48,6 +48,7 @@ import {
   type CountyCosts,
   type HighwayFacts,
   type SafetyFacts,
+  type SoldFacts,
   type ValueFacts,
   type ZhviExtract,
   buildContext,
@@ -265,6 +266,49 @@ async function main() {
         ),
       )
     : undefined;
+  // Counted from FMLS closed sales by `build-community-facts.ts`.
+  const slugOf = new Map(rows.map((c) => [c.id, c.slug]));
+  const soldRows = await pageAll<{
+    community_id: string;
+    sales: number;
+    window_from: string;
+    kind_share: SoldFacts['kindShare'];
+    built: SoldFacts['built'];
+    sqft: SoldFacts['sqft'];
+    lot_acres: SoldFacts['lotAcres'];
+    dues_monthly: SoldFacts['duesMonthly'];
+    amenity_share: SoldFacts['amenityShare'];
+  }>((from, to) =>
+    sb
+      .from('community_home_facts')
+      .select(
+        'community_id, sales, window_from, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share',
+      )
+      .order('community_id')
+      .range(from, to),
+  );
+  const sold = new Map<string, SoldFacts>(
+    soldRows.flatMap((r) => {
+      const slug = slugOf.get(r.community_id);
+      return slug
+        ? [
+            [
+              slug,
+              {
+                sales: r.sales,
+                from: r.window_from,
+                kindShare: r.kind_share,
+                built: r.built,
+                sqft: r.sqft,
+                lotAcres: r.lot_acres,
+                duesMonthly: r.dues_monthly,
+                amenityShare: r.amenity_share,
+              },
+            ] as const,
+          ]
+        : [];
+    }),
+  );
   const ctx = buildContext({
     communities,
     schools,
@@ -274,6 +318,7 @@ async function main() {
     ...(safety ? { safety } : {}),
     ...(values ? { values } : {}),
     ...(highways ? { highways } : {}),
+    sold,
     asOf: new Date().toISOString().slice(0, 10),
   });
   console.log(

@@ -1168,6 +1168,62 @@ export type Database = {
           },
         ]
       }
+      community_home_facts: {
+        Row: {
+          active: number
+          amenity_share: Json
+          built: Json | null
+          community_id: string
+          computed_at: string
+          dues_monthly: Json | null
+          fmls_names: string[]
+          kind_share: Json
+          lot_acres: Json | null
+          sales: number
+          sqft: Json | null
+          window_from: string
+          window_to: string
+        }
+        Insert: {
+          active?: number
+          amenity_share: Json
+          built?: Json | null
+          community_id: string
+          computed_at?: string
+          dues_monthly?: Json | null
+          fmls_names: string[]
+          kind_share: Json
+          lot_acres?: Json | null
+          sales: number
+          sqft?: Json | null
+          window_from: string
+          window_to: string
+        }
+        Update: {
+          active?: number
+          amenity_share?: Json
+          built?: Json | null
+          community_id?: string
+          computed_at?: string
+          dues_monthly?: Json | null
+          fmls_names?: string[]
+          kind_share?: Json
+          lot_acres?: Json | null
+          sales?: number
+          sqft?: Json | null
+          window_from?: string
+          window_to?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_home_facts_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: true
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_likes: {
         Row: {
           community_id: string
