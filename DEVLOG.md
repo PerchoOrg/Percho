@@ -22,6 +22,35 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 05:58 UTC — phase739: design — Search as the community finder, and the feed's question and trade-off cards as the way a buyer's preferences are learned
+
+**Objective**: Owner, on `/demos/community-filter-v2` (phase736): 「用版本四 并且在主feed里加问题以及tradeoff卡片引导取得用户preference 进行推荐 出详细设计方案」. A design, not a build.
+**Actions**:
+- `docs/design/community-finder.md` — the engineering design: the finder's screen, the result deck, what data it runs on, the changes to the question cards with the bank, the shared profile, the FMLS home-facts table and build, three steps, the tests that move.
+- `apps/web/public/demos/community-filter-v3/index.html` (Chinese, noindex) — the same for the owner, with two working phones sharing one profile: the Search finder (slots, kinds, grid, List | Map, a result's deck) and the feed (budget at the second card, side of town at the fourth, trade-offs after; beside it what has been learned and what will be dealt next, each learned thing removable). A switch shows step one (no FMLS) against step three.
+- Read first, by three read-only agents: the question-card and score code, the Search screen and its endpoints, the community data pipeline. What they found is cited in the design by file and line.
+**What the reading turned up** (all checked against the code, none changed here):
+- Question cards are live on production phones — positions 3, 7, 11…, the most even split first, +8 / −4 of 100 for an answer, the budget as two likes at its figure. `recommendation.md` §8 still says "every 9th" and "one a day"; §5 says one question a batch where the code can deal three; §4 lists a `film` part the code does not have.
+- A side with curated frames is asked with no place behind it (`to-club`'s left door): only pictures are counted, not places.
+- The bank's one-question-per-axis rule is not applied to place questions.
+- "You said" cannot be edited; `revertSwipe` refuses a trade-off.
+- Search loads the pool and uses only its city units; its marks come from `/api/mobile/map`, which gates communities by a different list than the pool does. Nothing in the app is a slider or a segmented control.
+- `/place` cannot page an arbitrary list, and a community focus never holds the community's own card.
+- `communities` is anon-readable and the pool reads `profile` with the anon key — a fact written to `profile` is in the iOS app. `community:profile` is its only writer. Closed sales are stored nowhere in the database. The `fmls:stats` launchd job is still not installed.
+**Findings from the figures** (59 filmed communities; 55 with FMLS figures):
+- Price, home size, lot, age and highway minutes move together (rank correlations 0.5–0.8): the three "location" trade-offs in the bank ask one thing. Dues and a gate are the independent axis.
+- The highway on the card cuts the catalogue 29 (GA-400) / 22 (I-85 with I-985 and GA-316) / 4 (I-575) / 4 — the most even question about place there is, and it needs no FMLS.
+- The tags the app already has make four kinds for step one: trails and water 26, quiet 22, golf club 14, walkable 11.
+**Decisions** (proposed):
+- Search removes, the feed only orders; one profile serves both (the grid is sorted by the score; a budget or a city chosen in Search counts as stated).
+- Two questions go to the heavy parts of the score (budget → price, side of town → place), asked second and fourth; everything else stays a tie-breaker, one per axis, measured among the places the buyer could still land on.
+- FMLS facts live in a table only the service role reads, are checked in the admin console, and reach `profile` — and so the app — only after FMLS's written word and the app amendment. Step one ships without them.
+- No new endpoint, no native module: step one is an OTA.
+**Verified**: both phones driven in headless Chrome (conditions, slider, kinds, map switch, a result's deck, door answers moving the grid's order and the next cards, removing an answer, the step switch), no script errors. Not on a real phone.
+**Open**: his five answers on the page (grid first; film or Explore from a tile; budget second and side fourth; the three new cards' copy; a letter to FMLS). The pool at a few hundred films needs a lean list for the finder — noted, not designed. Phase736's page still carries each community's real bands in public; he has not said whether to move it behind the login.
+
+---
+
 ## 2026-12-07 05:43 UTC — phase738.1: the notes no longer name the owner
 
 **Actions**: `demos/providence-builder-page-v1/notes.html` said "take it back to Roy" in three places — a name guessed from an email address. Now "the team" / "we".
