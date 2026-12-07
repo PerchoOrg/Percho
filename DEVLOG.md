@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 21:24 UTC — phase761: demo — the question card, second round: big-type buttons, Skip, and an opening that does not assume a buyer
+
+**Objective**: Owner on phase760's four: 「要那种字大大的 看上去就像是button 然后可以skip option 重新设计一下 还有一个基本问题就是我们不要assume他们都是买房子的人」. Samples and a proposal; the app is not changed.
+**Actions**: `apps/web/public/demos/question-card-v2/index.html` (Chinese, noindex), the phone at true size:
+- A working phone that runs the opening as proposed — an option or Skip moves on — in any of three looks, with what the path will ask beside it.
+- Three looks, each on three, four and six options: **A** white card, solid green buttons, white 23pt bold; **B** white card, the same type in a 2pt green outline that fills when chosen; **C** a film's still under the question, white buttons with ink type. In all: the question 31pt bold at the top left, the buttons from the foot up sharing the height, the chosen one ticked and the rest faded, "Skip" centred under them.
+- **The opening, not assuming a buyer.** phase759's first question offered three ways of moving, its second "Looking at homes / Ready to buy", and a budget in sale prices. Proposed: 1 "What brings you here?" — Buying a home / Renting / Just exploring; 2 "Do you live in Atlanta?"; 3 near where (or which area, for someone who lives here); then, **only for a buyer**, how far along, the budget, house or townhome; schools, outside the door and new-or-grown-in for a buyer and a renter alike. Nine questions for a buyer, six for a renter, one for someone exploring (more only after a like). Homes for sale only to a buyer who is looking at homes.
+**Decisions (proposed)**: A — it is the look most plainly a button and the app's own green button; B if three to six green blocks is too much green; C needs a frame per question. A renter is asked no budget because every price on file is a sale price. Skip is the swipe-past it already is (twice, and the question is not asked again), now with a control. Asked of him: the look; Skip's place and word; the three purposes (Selling? an agent?); the renter's path; whether the two-door cards get the same type and a Skip.
+**Verified**: driven in headless Chrome — buyer, renter and explorer paths, Skip, the three looks; no script errors.
+**Next steps**: his answers; then `OptionsFace.tsx`, the bank (`q-why` reworded, a `q-live` question, `opening.ts`'s path by purpose) and the tests.
+
+---
+
 ## 2026-12-07 17:22 UTC — phase760: demo — four designs for the list question card
 
 **Objective**: Owner, after seeing phase759 on the phone: 「现在的卡片设计太丑了，背景和字还有在空间里的布局太丑了。再出几版…让我来 review」. Samples; the app is not changed.

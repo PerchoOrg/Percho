@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>问题卡片 · 第二轮：大字按钮、可以跳过、不假设是买房的人</title><style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8A8A8A;--line:#E2E2E2;--green:#0E4534}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 70px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:var(--ink);background:#F4F4F2;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:44px 0 4px}
+h2 small{font-size:13px;font-weight:600;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:800px}
+p strong{color:var(--ink)}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+.slot{width:312px;height:676px;flex:0 0 312px}
+.phone{position:relative;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D6D6D2,0 6px 24px rgba(0,0,0,.10)}
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:16px;font-weight:600}
+.sb i{font-style:normal;font-size:12px;letter-spacing:1px}
+.blk{padding:0 20px;height:106px}
+.blk b{display:block;font-size:17px;font-weight:700;line-height:44px}
+.blk b span{font-weight:400;color:var(--ink2)}
+.bar{display:flex;gap:4px}
+.bar i{flex:1;height:4px;border-radius:2px;background:#E2E2E2}
+.bar i.on{background:var(--green)}.bar i.here{background:#9DB5AA}
+.blk small{display:block;font-size:13px;color:var(--ink2);margin-top:8px}
+.card{position:absolute;left:12px;top:174px;width:366px;height:531px;border-radius:22px;overflow:hidden}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:12px;font-size:11px;color:var(--ink3);background:#fff}
+.tabs b{color:var(--green)}
+
+/* every design: the question at the top, big buttons from the foot up, Skip under them */
+.card .top{position:absolute;top:24px;left:22px;right:22px}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.09em;margin-bottom:10px;color:var(--ink3)}
+.card .q{font-size:31px;line-height:35px;font-weight:700;letter-spacing:-.6px}
+.card .rows{position:absolute;left:16px;right:16px;top:138px;bottom:52px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.card.six .rows{gap:8px;top:128px}
+.card.six .q{font-size:28px;line-height:32px}
+.opt{flex:1;max-height:78px;min-height:44px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;cursor:pointer;transition:opacity .2s,background .2s}
+.opt span{font-size:23px;line-height:26px;font-weight:700;letter-spacing:-.3px}
+.opt small{display:block;font-size:14px;line-height:18px;font-weight:500;letter-spacing:0;opacity:.78}
+.opt u{flex:0 0 26px;height:26px;opacity:0;background:center/contain no-repeat}
+.opt.on u{opacity:1}
+.rows.picked .opt:not(.on){opacity:.32}
+.skip{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;cursor:pointer}
+
+/* A · white card, solid green buttons */
+.a{background:#fff;border:1px solid #DCDCD8}
+.a .opt{background:var(--green);color:#fff}
+.a .opt u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.a .skip{color:var(--ink2)}
+
+/* B · white card, big outlined buttons that fill when chosen */
+.b{background:#fff;border:1px solid #DCDCD8}
+.b .opt{border:2px solid var(--green);color:var(--green)}
+.b .opt.on{background:var(--green);color:#fff}
+.b .opt u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.b .skip{color:var(--ink2)}
+
+/* C · a film's still, white buttons */
+.c{background:#222 center/cover;color:#fff}
+.c::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.66) 0,rgba(0,0,0,.34) 30%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.62) 100%)}
+.c .k{color:rgba(255,255,255,.75)}
+.c .opt{background:#fff;color:var(--ink)}
+.c .opt.on{background:var(--green);color:#fff}
+.c .rows.picked .opt:not(.on){opacity:.62}
+.c .opt u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.c .skip{color:#fff}
+
+.film{background:#1b1b1b;color:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;line-height:1.6;padding:30px}
+.pickrow{display:flex;gap:8px;margin:10px 0 0}
+.pickrow b{font-size:14px;font-weight:600;padding:7px 14px;border-radius:10px;border:1px solid #CFCFCB;background:#fff;cursor:pointer;color:var(--ink2)}
+.pickrow b.on{background:var(--green);border-color:var(--green);color:#fff}
+.live{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.note{flex:1 1 360px;max-width:560px}
+.note h3{font-size:15px;margin:0 0 6px}
+.said{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;min-height:28px}
+.said i{font-style:normal;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 10px;color:var(--ink2)}
+.said i b{color:var(--ink)}
+.under{display:flex;gap:16px;margin-top:8px;font-size:13px}
+.under span{color:var(--green);cursor:pointer;text-decoration:underline}
+table{border-collapse:collapse;font-size:14px;margin:8px 0 4px;max-width:900px;background:#fff;border-radius:12px;overflow:hidden}
+th{font-size:12px;color:var(--ink3);text-align:left;font-weight:600;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 14px;vertical-align:top;color:var(--ink2);border-bottom:1px solid #F0F0F0;line-height:1.55}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+td b{color:var(--ink)}
+.ask{background:#fff;border-radius:12px;padding:14px 16px;margin-top:40px;max-width:800px;border:1px solid var(--line)}
+.ask p{margin:0 0 6px;color:var(--ink)}
+ol{font-size:14.5px;line-height:1.75;color:var(--ink2);max-width:800px;padding-left:22px;margin:6px 0}
+ol b{color:var(--ink)}
+</style></head><body>
+
+<h1>问题卡片 · 第二轮</h1>
+<p>按你说的三件事重做：<strong>字大、选项一看就是按钮</strong>；<strong>每张卡有 Skip</strong>；<strong>不假设来的人都是买房的</strong>，所以第一题先问来干什么，后面的题跟着答案变。</p>
+
+<h2>一、可以点的完整流程</h2>
+<p>左边手机从第一题开始，点选项或者点 Skip 都会往下走。上面三个按钮切换三种样子。先试「Buying a home」，再重来试「Renting」和「Just exploring」，看后面问的题怎么不一样。</p>
+<div class="pickrow" id="pick"><b data-v="a" class="on">A 绿色实心按钮</b><b data-v="b">B 描边大按钮</b><b data-v="c">C 片子画面 + 白按钮</b></div>
+<div class="live">
+ <div><div class="slot" id="live"></div><div class="under"><span onclick="restart()">↺ 重来</span></div></div>
+ <div class="note">
+  <h3>已经说的</h3><div class="said" id="said"></div>
+  <h3>这条路径会问什么</h3><div id="path" style="font-size:14.5px;line-height:1.8;color:#5E5E5E"></div>
+ </div>
+</div>
+
+<h2>二、问题怎么改：不假设是买房的人</h2>
+<p>之前的第一题三个答案都默认对方要搬家，第二题「Looking at homes / Ready to buy」和预算题默认对方要买。改成：</p>
+<table>
+<tr><th>问题</th><th>答案</th><th>问谁</th></tr>
+<tr><td>1. What brings you here?</td><td><b>Buying a home</b> · <b>Renting</b> · <b>Just exploring</b></td><td>所有人</td></tr>
+<tr><td>2. Do you live in Atlanta?</td><td>Yes, I live here · No, I’d be new</td><td>买房和租房的</td></tr>
+<tr><td>3. Where do you need to be near?<br>（本地人：Which area are you looking at?）</td><td>Midtown / Downtown · Perimeter · Alpharetta · Duluth / Gwinnett · Nowhere in particular</td><td>买房和租房的</td></tr>
+<tr><td>4. How far along are you?</td><td>Just starting · Choosing an area · Looking at homes · Ready to buy</td><td><b>只问买房的</b></td></tr>
+<tr><td>5. What’s your budget?</td><td>五个价位</td><td><b>只问买房的</b>（我们的价格是卖价，对租房的人没意义）</td></tr>
+<tr><td>6. A house, or a townhome?</td><td>两扇门</td><td><b>只问买房的</b></td></tr>
+<tr><td>7–9. 学校 · 门外是什么 · 新还是老</td><td>两扇门</td><td>买房和租房的；只是看看的人点了 like 以后才问</td></tr>
+</table>
+<p>结果：<strong>买房的 9 题</strong>，<strong>租房的 6 题</strong>，<strong>只是看看的 1 题</strong>。在售房子只给买房而且已经在看房的人。租房的人照样看社区片子，按「靠近哪里、学校、门外、新旧」排。</p>
+
+<h2>三、三种样子，各放三张对比</h2>
+<p>三个、四个、六个选项各一张。都可以点。</p>
+<h2><small>A</small>白底 · 绿色实心按钮</h2>
+<p>最像按钮。字 23 号加粗，白字绿底。选中的打勾，其余变淡。</p>
+<div class="row" id="ra"></div>
+<h2><small>B</small>白底 · 描边大按钮</h2>
+<p>同样的大字，按钮是深绿粗描边，选中才填绿。比 A 轻，绿色面积小。</p>
+<div class="row" id="rb"></div>
+<h2><small>C</small>片子画面做底 · 白色按钮</h2>
+<p>底是片子里的一帧，按钮是白色实心、黑色大字，选中变绿。和前后的片子卡最连贯。</p>
+<div class="row" id="rc"></div>
+
+<h2>需要你定的</h2>
+<ol>
+<li><b>样子：A、B 还是 C。</b>我建议 A：最像按钮，和 app 里别的绿色按钮是一种。A 一屏有三到六块绿，如果你觉得绿太多，选 B。C 好看，但每题要配画面。</li>
+<li><b>Skip 的位置和写法。</b>现在放在按钮下面正中，写 “Skip”。跳过两次的题不再问（现在就是这样）。</li>
+<li><b>第一题的三个答案</b>：Buying a home / Renting / Just exploring，够不够，要不要别的（比如 Selling、I’m an agent）。</li>
+<li><b>租房的人</b>：不问预算、不问房型、不出在售房子，其余照常。可以吗。</li>
+<li><b>两扇门的卡</b>（房型、学校、门外、新旧）要不要也加 Skip、把字放大成同一套。我建议要。</li>
+</ol>
+
+<div class="ask">
+<p><strong>回复：</strong>「可以」= 样子用 A，其余四条按建议。不同意的说编号，比如「1 用 C」「3 加 Selling」。定了我改 app。</p>
+</div>
+
+<script>
+const IMG={lake:"https://videodelivery.net/58d3da8a79b30fe76ffa91764650b53d/thumbnails/thumbnail.jpg?time=20.8s&height=1100",air:"https://videodelivery.net/0436a569bc50fcba010e51551324d35b/thumbnails/thumbnail.jpg?time=13.7s&height=1100",town:"https://videodelivery.net/77b494902ef288d8f59c20dc3a41ddfc/thumbnails/thumbnail.jpg?time=54.6s&height=1100"};
+const NOTE1="So we show you the right places.",NOTE2="Places that fit your answers come first.";
+const Q={
+ why:{q:"What brings you here?",note:NOTE1,img:IMG.lake,short:"Why",o:[["Buying a home",""],["Renting",""],["Just exploring",""]]},
+ live:{q:"Do you live in Atlanta?",note:NOTE1,img:IMG.air,short:"Atlanta",o:[["Yes, I live here",""],["No, I’d be new",""]]},
+ near:{q:"Where do you need to be near?",note:NOTE1,img:IMG.town,short:"Near",o:[["Midtown / Downtown",""],["Perimeter",""],["Alpharetta",""],["Duluth / Gwinnett",""],["Nowhere in particular",""]]},
+ area:{q:"Which area are you looking at?",note:NOTE1,img:IMG.town,short:"Area",o:[["Cumming",""],["Suwanee",""],["Alpharetta",""],["Johns Creek",""],["Canton",""],["Not sure yet",""]]},
+ stage:{q:"How far along are you?",note:NOTE1,img:IMG.air,short:"Stage",o:[["Just starting",""],["Choosing an area",""],["Looking at homes",""],["Ready to buy",""]]},
+ budget:{q:"What’s your budget?",note:NOTE2,img:IMG.lake,short:"Budget",o:[["Under $500K",""],["$500K – $750K",""],["$750K – $1M",""],["$1M – $1.5M",""],["Over $1.5M",""]]}
+};
+const DOORS=["A house, or a townhome?","Do schools decide it?","What’s outside the door?","Grown in, or brand new?"];
+function face(v,id,on,n,of,liveMode){
+ const x=Q[id];
+ const rows=x.o.map((o,i)=>`<div class="opt${i===on?" on":""}" onclick="${liveMode?`answer(${i})`:"pick(this)"}"><span>${o[0]}${o[1]?`<small>${o[1]}</small>`:""}</span><u></u></div>`).join("");
+ return `<div class="card ${v}${x.o.length>5?" six":""}"${v==="c"?` style="background-image:url('${x.img}')"`:""}><div class="top"><div class="k">QUESTION</div><div class="q">${x.q}</div></div><div class="rows${on>=0?" picked":""}">${rows}</div><div class="skip" onclick="${liveMode?"skip()":""}">Skip</div></div>`;
+}
+const shell=(n,of,note,inner)=>`<div class="phone"><div class="sb"><span>9:41</span><i>●●● ▂▄▆</i></div><div class="blk">${n?`<b>Question ${n} <span>of ${of}</span></b><div class="bar">${Array.from({length:of},(_,k)=>`<i class="${k<n-1?"on":k===n-1?"here":""}"></i>`).join("")}</div><small>${note}</small>`:`<b>Alpharetta, GA <span>· Fulton County</span></b>`}</div>${inner}<div class="tabs"><b>Home</b><span>Search</span><span>Saved</span><span>You</span></div></div>`;
+// the three static rows
+for(const v of ["a","b","c"])document.getElementById("r"+v).innerHTML=[["why",0,1,9],["stage",1,4,9],["area",-1,3,9]].map(([id,on,n,of])=>`<div class="slot">${shell(n,of,Q[id].note,face(v,id,on,n,of,false))}</div>`).join("");
+function pick(el){const r=el.parentNode;r.classList.add("picked");r.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===el))}
+
+// the live phone
+let V="a",S;
+function fresh(){S={ans:{},at:0,picked:-1}}
+function path(){
+ const why=S.ans.why;           // 0 buy · 1 rent · 2 explore · undefined not said · null skipped
+ if(why===2)return["why"];
+ const p=["why","live",S.ans.live===0?"area":"near"];
+ if(why===0||why==null)p.push("stage","budget");
+ return p;
+}
+function later(){const why=S.ans.why;return why===2?[]:(why===1?DOORS.slice(1):DOORS)}
+function total(){return path().length+later().length}
+function render(){
+ const p=path(),id=p[S.at];
+ const el=document.getElementById("live");
+ if(id)el.innerHTML=shell(S.at+1,total(),Q[id].note,face(V,id,S.picked,S.at+1,total(),true));
+ else el.innerHTML=shell(0,0,"",`<div class="card film">${S.ans.why===2?"直接看片子，不再问。<br>点了 like 以后，<br>才每隔几张问一题。":"接下来是片子，<br>其余的题夹在片子中间。"}</div>`);
+ document.getElementById("said").innerHTML=Object.keys(S.ans).length?Object.entries(S.ans).map(([k,a])=>`<i>${Q[k].short} · <b>${a===null?"skipped":Q[k].o[a][0]}</b></i>`).join(""):`<i>还没回答</i>`;
+ const why=S.ans.why;
+ document.getElementById("path").innerHTML=p.map((k,i)=>`${i===S.at?"<b style='color:#0E4534'>▸ ":""}${Q[k].q}${i===S.at?"</b>":""}`).join("<br>")+(later().length?`<br><span style="color:#8A8A8A">片子中间：${later().join(" · ")}</span>`:"")+`<br><br>${why===0?"买房：问阶段、预算、房型；在看房以后出在售房子。":why===1?"租房：不问阶段、预算、房型，不出在售房子。":why===2?"只是看看：不再追问。":"还没说来干什么：先按买房的问法走。"}`;
+}
+function answer(i){if(S.picked>=0)return;S.picked=i;render();setTimeout(()=>{S.ans[path()[S.at]]=i;S.picked=-1;S.at++;render()},520)}
+function skip(){const id=path()[S.at];if(!id)return;S.ans[id]=null;S.at++;render()}
+function restart(){fresh();render()}
+document.querySelectorAll("#pick b").forEach(b=>b.onclick=()=>{V=b.dataset.v;document.querySelectorAll("#pick b").forEach(x=>x.classList.toggle("on",x===b));render()});
+restart();
+</script>
+</body></html>
