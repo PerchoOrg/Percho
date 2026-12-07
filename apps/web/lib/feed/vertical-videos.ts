@@ -143,27 +143,38 @@ export async function fetchVerticalVideos(
    * callers, whose own TTL bounds the staleness.
    */
   supabase: TypedClient = createServiceClient(),
+  /**
+   * One community's films only (phase775): its Explore page waited ~2 s on a
+   * read of every ready assembly on the site — clip lists and all — and the
+   * segment joins for every film, to pick one community's. The rule that picks
+   * is the same code; listings are not read.
+   */
+  only?: { communityId: string },
 ): Promise<HeroVideoIndex> {
+  const assemblies = supabase
+    .from('tour_assemblies')
+    .select(
+      'id, community_id, cf_stream_uid, body_stream_uid, created_at, ordered_clips, agent_film_id, portrait',
+    )
+    .eq('status', 'ready');
   const [listingRes, assemblyRes, spotlightRes] = await Promise.all([
-    supabase
-      .from('listing_videos')
-      .select('listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, sort_order')
-      .eq('status', 'ready')
-      .eq('kind', 'walkthrough')
-      // NO approval gate: a finished render goes live on iOS and web
-      // immediately (owner 2026-08-03 — the manual approve step was removed).
-      // `status='ready'` (set by the worker / CF webhook) is the only gate.
-      .order('sort_order', { ascending: true }),
+    only
+      ? Promise.resolve({ data: [] as ListingVideoRow[], error: null })
+      : supabase
+          .from('listing_videos')
+          .select('listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, sort_order')
+          .eq('status', 'ready')
+          .eq('kind', 'walkthrough')
+          // NO approval gate: a finished render goes live on iOS and web
+          // immediately (owner 2026-08-03 — the manual approve step was removed).
+          // `status='ready'` (set by the worker / CF webhook) is the only gate.
+          .order('sort_order', { ascending: true }),
     // Owner 2026-08-17: the assembled community tour (ffmpeg concat of the
     // Selected Photos clips) IS the community's video. Owner 2026-12-02: a
     // ready one is the only video a community plays.
-    supabase
-      .from('tour_assemblies')
-      .select(
-        'id, community_id, cf_stream_uid, body_stream_uid, created_at, ordered_clips, agent_film_id, portrait',
-      )
-      .eq('status', 'ready')
-      .order('created_at', { ascending: false }),
+    (only ? assemblies.eq('community_id', only.communityId) : assemblies).order('created_at', {
+      ascending: false,
+    }),
     // Every Spotlight's switch and the cut it points at: one switched off plays
     // nowhere (phase451), and one that is on plays only its pointed cut — it
     // keeps a cut in each voice and switches between them (phase471).

@@ -38,8 +38,8 @@
  */
 
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
-import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { AROUND_COMMUNITIES } from '@/lib/communities/around';
+import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
 import { type CommunityPhotoDTO, fetchCommunityPhotos } from '@/lib/communities/photos';
@@ -258,7 +258,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   const [poiCounts, videos, reviews, profile] = await Promise.all([
     fetchPoiCounts(supabase, [row.id]),
     // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
-    fetchVerticalVideos(createUncachedServiceClient()),
+    fetchVerticalVideos(createUncachedServiceClient(), { communityId: row.id }),
     fetchCommunityReviews(supabase, row.id),
     fetchCommunityProfile(row.id),
   ]);
