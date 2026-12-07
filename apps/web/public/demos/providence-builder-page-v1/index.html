@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho Builder Page - The Providence Group</title>
+<style>
+  :root { --green: #0E4534; --ink: #111; --ink2: #5E5E5E; --ink3: #737373; --border: #E2E2E2; --soft: #F2F5F3; --page: #F4F4F2; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .band { background: var(--green); color: #fff; padding: 34px 20px 38px; }
+  .in { max-width: 1120px; margin: 0 auto; }
+  .brand { font-weight: 600; font-size: 16px; letter-spacing: .01em; }
+  .brand span { opacity: .75; font-weight: 400; }
+  h1 { font: 700 38px/1.12 "New York", ui-serif, Georgia, serif; margin-top: 22px; max-width: 760px; letter-spacing: -.01em; }
+  .sub { font-size: 18px; line-height: 1.5; max-width: 720px; margin-top: 14px; opacity: .95; }
+  .for { display: inline-block; margin-top: 20px; font-size: 13px; font-weight: 600; letter-spacing: .05em; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 3px 10px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 8px 20px 70px; }
+  .row { display: flex; flex-wrap: wrap; gap: 34px; margin-top: 34px; align-items: flex-start; }
+  .opt { width: 330px; }
+  .opt .n { font-size: 12px; font-weight: 700; letter-spacing: .09em; color: var(--green); }
+  .opt h2 { font-size: 20px; line-height: 1.25; margin: 2px 0 6px; }
+  .opt p { color: #444; font-size: 15px; line-height: 1.55; margin-bottom: 14px; min-height: 96px; }
+  .phone { background: #fff; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.12); font-size: 15px; line-height: 1.5; }
+  .hero { position: relative; height: 250px; background-size: cover; background-position: center; }
+  .hero .bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 4px; }
+  .hero .bar b { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.45); }
+  .hero .bar b.on { background: #fff; }
+  .body { padding: 16px 16px 20px; }
+  .headline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .name { font: 700 24px/1.1 "New York", ui-serif, Georgia, serif; }
+  .place { font-size: 13px; color: var(--ink3); white-space: nowrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--green); background: var(--soft); border-radius: 99px; padding: 4px 10px 4px 5px; }
+  .logo { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; font-size: 8.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+  .head { font-size: 11px; font-weight: 700; letter-spacing: .09em; color: var(--ink2); margin: 18px 0 8px; }
+  .strip { display: flex; gap: 10px; overflow: hidden; }
+  .v { width: 92px; flex: none; }
+  .v .pic { position: relative; height: 118px; border-radius: 12px; background-size: cover; background-position: center; border: 2.5px solid transparent; }
+  .v.on .pic { border-color: var(--green); }
+  .v .pic u { position: absolute; left: 6px; bottom: 6px; text-decoration: none; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 99px; }
+  .v .pic u.b { background: #fff; color: var(--green); }
+  .v b { display: block; font-size: 12.5px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v span { display: block; font-size: 11px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .builder { margin-top: 18px; border: 1.5px solid var(--green); border-radius: 16px; padding: 12px 14px 14px; }
+  .builder .from { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: .07em; color: var(--green); }
+  .builder .big { font-size: 17px; font-weight: 700; margin-top: 10px; }
+  .home { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: .5px solid var(--border); font-size: 13.5px; }
+  .home:first-of-type { margin-top: 10px; }
+  .home em { font-style: normal; color: var(--ink3); font-size: 12px; }
+  .go { display: block; text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; background: var(--green); color: #fff; border-radius: 99px; padding: 9px 13px; }
+  .fine { font-size: 11px; color: var(--ink3); margin-top: 8px; text-align: center; }
+  .cardx { margin-top: 16px; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; color: var(--ink2); font-size: 13px; line-height: 1.5; }
+  .cardx b { display: block; color: var(--ink); font-size: 15px; }
+  .bhead { padding: 40px 16px 16px; background: var(--soft); }
+  .bhead .lg { width: 54px; height: 54px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+  .bhead .nm { font: 700 23px/1.15 "New York", ui-serif, Georgia, serif; margin-top: 10px; }
+  .bhead .m { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+  .bhead .sp { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ink2); border: 1px solid #c9cfcb; border-radius: 5px; padding: 1px 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+  .c { min-width: 0; }
+  .c .p { height: 96px; border-radius: 12px; background-size: cover; background-position: center; }
+  .c b { display: block; font-size: 13px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c span { display: block; font-size: 11.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search { margin: 44px 16px 0; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 14.5px; }
+  .res { display: flex; gap: 12px; padding: 12px 16px; border-bottom: .5px solid var(--border); }
+  .res > div:last-child { min-width: 0; }
+  .res .p { width: 96px; height: 78px; border-radius: 12px; background-size: cover; background-position: center; flex: none; }
+  .res b { display: block; font-size: 15px; line-height: 1.25; }
+  .res span { display: block; font-size: 12.5px; color: var(--ink3); }
+  .res span.chip { display: inline-flex; margin-top: 5px; font-size: 11px; padding: 2px 9px 2px 4px; color: var(--green); }
+  .res .chip .logo { width: 16px; height: 16px; font-size: 7px; }
+  .panel { background: #fff; border-radius: 18px; padding: 26px 28px; margin-top: 44px; max-width: 980px; }
+  .panel h3 { font: 700 24px/1.2 "New York", ui-serif, Georgia, serif; margin-bottom: 4px; }
+  .panel .k { color: #444; margin-bottom: 14px; max-width: 700px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-top: 1px solid var(--border); }
+  th { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--green); border-top: 0; }
+  td:first-child { font-weight: 600; }
+  .scrollx { overflow-x: auto; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px 40px; margin-top: 6px; }
+  .two h4 { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--green); margin-bottom: 8px; }
+  .two li { margin-left: 18px; margin-bottom: 5px; color: #333; }
+  .small { color: #77736b; font-size: 13px; margin-top: 26px; max-width: 980px; line-height: 1.55; }
+  @media (max-width: 520px) { h1 { font-size: 30px; } .panel { padding: 20px 18px; } }
+</style>
+</head>
+<body>
+<div class="band"><div class="in">
+  <div class="brand">Percho <span>for Builders</span></div>
+  <h1>A page of your own on Percho.</h1>
+  <p class="sub">Buyers choose the neighborhood first, and many of them can't come and look: about 270,000 people move to Georgia from another state every year. Your Builder Page puts your communities, your homes and your sales center in front of them, in your own words.</p>
+  <span class="for">PREPARED FOR THE PROVIDENCE GROUP · DESIGN PREVIEW</span>
+</div></div>
+
+<div class="wrap">
+<div class="row">
+  <div class="opt">
+    <div class="n">1 · ON EVERY COMMUNITY PAGE</div>
+    <h2>Your section, right under the film</h2>
+    <p>The page opens on Percho's film of the community. Right below it is your section: your starting price, your available homes, your floor plans and one button to your sales center. Your own video sits beside ours.</p>
+    <div class="phone">
+      <div class="hero" style="background-image:url(/demos/providence-builder-page-v1/waterside-norcross.jpg)">
+        <div class="bar"><b class="on"></b><b></b><b></b><b></b><b></b></div>
+      </div>
+      <div class="body">
+        <div class="headline"><div class="name">Waterside</div><div class="place">Peachtree Corners, GA</div></div>
+        <span class="chip"><i class="logo">TPG</i>The Providence Group ›</span>
+        <div class="head">VIDEOS · 2</div>
+        <div class="strip">
+          <div class="v on"><div class="pic" style="background-image:url(/demos/providence-builder-page-v1/waterside-norcross.jpg)"><u>Percho</u></div><b>Percho</b><span>Playing</span></div>
+          <div class="v"><div class="pic" style="background-image:url(/demos/providence-builder-page-v1/millcroft.jpg)"><u class="b">Builder</u></div><b>Model home tour</b><span>The Providence Group</span></div>
+        </div>
+        <div class="builder">
+          <div class="from"><i class="logo">TPG</i>FROM THE BUILDER</div>
+          <div class="big">New homes from $410K</div>
+          <div class="home"><span>Move-in ready homes</span><em>See all ›</em></div>
+          <div class="home"><span>Floor plans</span><em>See all ›</em></div>
+          <div class="home"><span>Waterside Information Center</span><em>Directions ›</em></div>
+          <span class="go">Contact the sales center</span>
+          <div class="fine">Provided by The Providence Group</div>
+        </div>
+        <div class="cardx"><b>Schools</b>Schools, prices, commute and safety follow, the same as on every community.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <div class="n">2 · YOUR BUILDER PAGE</div>
+    <h2>All your communities in one place</h2>
+    <p>Tap your name anywhere in the app and the buyer lands here. Only your communities, your story and your contact. Nobody else's homes are on this page.</p>
+    <div class="phone">
+      <div class="bhead">
+        <div class="lg">TPG</div>
+        <div class="nm">The Providence Group</div>
+        <div class="m">Home builder · 6 communities on Percho</div>
+        <span class="sp">BUILDER PAGE</span>
+      </div>
+      <div class="body">
+        <span class="go" style="margin-top:0">Contact The Providence Group</span>
+        <div class="head">COMMUNITIES</div>
+        <div class="grid">
+          <div class="c"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/waterside-norcross.jpg)"></div><b>Waterside</b><span>Peachtree Corners · from $410K</span></div>
+          <div class="c"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/wards-crossing.jpg)"></div><b>Ward's Crossing</b><span>Johns Creek · from $675K</span></div>
+          <div class="c"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/bellmoore-park.jpg)"></div><b>Bellmoore Park</b><span>Johns Creek</span></div>
+          <div class="c"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/millcroft.jpg)"></div><b>Millcroft</b><span>Buford</span></div>
+          <div class="c"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/sawnee-village.jpg)"></div><b>Sawnee Village</b><span>Cumming</span></div>
+          <div class="c"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/waterhaven.jpg)"></div><b>Waterhaven</b><span>Cumming</span></div>
+        </div>
+        <div class="cardx"><b>About</b>Your story, events and current incentives, written by you.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <div class="n">3 · WHERE BUYERS SEARCH</div>
+    <h2>Your name on your communities</h2>
+    <p>When a buyer searches a city, your communities carry your name and lead to your page. Search itself stays the same for everyone, which is why buyers trust what they find here.</p>
+    <div class="phone">
+      <div class="search">Johns Creek</div>
+      <div class="body" style="padding:8px 0 20px">
+        <div class="res"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/wards-crossing.jpg)"></div><div><b>Ward's Crossing</b><span>Johns Creek · $675K new homes from</span><span class="chip"><i class="logo">TPG</i>The Providence Group</span></div></div>
+        <div class="res"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/medlock-bridge.jpg)"></div><div><b>Medlock Bridge</b><span>Johns Creek · $800K median asking price</span></div></div>
+        <div class="res"><div class="p" style="background-image:url(/demos/providence-builder-page-v1/bellmoore-park.jpg)"></div><div><b>Bellmoore Park</b><span>Johns Creek · $1.1M median asking price</span><span class="chip"><i class="logo">TPG</i>The Providence Group</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>What's yours, what's ours</h3>
+  <p class="k">You run your page. We keep the rest the same for every community. That is what makes buyers trust it, and it is why being here is worth something.</p>
+  <div class="scrollx">
+  <table>
+    <tr><th></th><th>You decide</th><th>Percho decides</th></tr>
+    <tr><td>Your Builder Page and your section on each community</td><td>Everything in it: words, photos, video, homes, incentives, contact. No other builder appears there.</td><td>It is labeled as provided by you.</td></tr>
+    <tr><td>Percho's film of the community</td><td>Send us your own photos and footage for the cut. Tell us if a fact is wrong and we fix it.</td><td>What is filmed, how it is cut and what is said.</td></tr>
+    <tr><td>Schools, prices, commute, safety</td><td>Tell us if a fact is wrong and we fix it.</td><td>The sources and the wording, the same for every community.</td></tr>
+    <tr><td>Search, map, compare</td><td>Your communities carry your name and lead to your page.</td><td>Every community appears the same way. Ranking is not for sale.</td></tr>
+  </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Getting started</h3>
+  <div class="two">
+    <div>
+      <h4>What we need from you</h4>
+      <ul>
+        <li>Your logo and a short description</li>
+        <li>Photos and video you already have: model homes, amenities, new phases</li>
+        <li>Your available homes and floor plans, as a list or a link</li>
+        <li>Sales center name, hours, phone and address for each community</li>
+        <li>One person who signs off on your page</li>
+      </ul>
+    </div>
+    <div>
+      <h4>What is live today</h4>
+      <ul>
+        <li>Percho's films of Waterside, Ward's Crossing, Bellmoore Park, Millcroft, Sawnee Village and Waterhaven, in the iOS app and on percho.co</li>
+        <li>Your starting price on the Waterside and Ward's Crossing cards</li>
+        <li>Agents can share each film with their own buyers</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p class="small">These screens are a design preview of the Builder Page, to be built with our first builder partner. Community pictures and prices are what Percho shows today. The builder video, the home and floor-plan rows and the round mark are placeholders for your own material. "About 270,000 people" is the U.S. Census Bureau's estimate of people who moved to Georgia from another state, 2023 to 2024. Percho, Inc. · hello@percho.co</p>
+</div>
+</body>
+</html>
