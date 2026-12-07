@@ -28,6 +28,27 @@ const SAMPLER_PAGE_SIZE = 40;
 /** §1.9: two consecutive failures is offline; one is a blip worth retrying. */
 const OFFLINE_AFTER_FAILURES = PAGE_RETRIES;
 
+/**
+ * A request that has not answered in this long has failed (2026-12-07). The
+ * endpoint answers in 1–4 s; under a busy database some requests hung for
+ * minutes, and with no limit the feed waited on them with its skeleton up.
+ */
+const FETCH_TIMEOUT_MS = 20_000;
+
+/** A failed load tries again after 2 s, 4 s, 8 s … at most 30 s apart. */
+const RETRY_FIRST_MS = 2_000;
+const RETRY_MAX_MS = 30_000;
+
+async function fetchWithin(url: string, init?: RequestInit): Promise<Response> {
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+	try {
+		return await fetch(url, { ...init, signal: controller.signal });
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 interface UseFeedPoolArgs {
 	stage: FunnelStage;
 	/** Funnel city scope + liked communities — the stage-3 preview join keys. */
@@ -129,7 +150,7 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 async function rankedPage(
 	body: RankedBody,
 ): Promise<{ pool: FeedPool; done: boolean }> {
-	const res = await fetch(feedRankedUrl(), {
+	const res = await fetchWithin(feedRankedUrl(), {
 		method: "POST",
 		headers: { "content-type": "application/json" },
 		body: JSON.stringify(body),
@@ -167,6 +188,18 @@ export function useFeedPool({
 	// A stage change invalidates in-flight work; the token lets a late response
 	// from the old stage be discarded instead of merged into the new pool.
 	const token = useRef(0);
+	/**
+	 * The next try after a failure. Nothing else asks again: the deck's
+	 * prefetch only runs once a deck exists, so a first page that failed left
+	 * the feed on its skeleton until the app was restarted (2026-12-07), and
+	 * the offline bar, once up, stopped every later page.
+	 */
+	const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const clearRetry = useCallback(() => {
+		if (retryTimer.current) clearTimeout(retryTimer.current);
+		retryTimer.current = null;
+	}, []);
+	useEffect(() => clearRetry, [clearRetry]);
 
 	// Joined, because the caller derives these arrays per render: depending on
 	// array identity would re-run the effect every render and refetch forever.
@@ -235,7 +268,7 @@ export function useFeedPool({
 				}
 				const scopedCities = citiesRef.current;
 				const scopedLiked = likedRef.current;
-				const res = await fetch(
+				const res = await fetchWithin(
 					feedPoolUrl({
 						// DEV SAMPLER: request the pool as stage 4 so listings and
 						// communities are in the payload at all. The §0.2 gate is not
@@ -313,13 +346,23 @@ export function useFeedPool({
 				// appears only once the network looks genuinely gone, so a single slow
 				// request does not flash an offline warning at a buyer who is online.
 				if (failures.current >= OFFLINE_AFTER_FAILURES) setOffline(true);
+				clearRetry();
+				retryTimer.current = setTimeout(
+					() => {
+						retryTimer.current = null;
+						if (mine === token.current) void loadRef.current(reset);
+					},
+					Math.min(RETRY_FIRST_MS * 2 ** (failures.current - 1), RETRY_MAX_MS),
+				);
 			} finally {
 				if (mine === token.current) setLoading(false);
 				inFlight.current = false;
 			}
 		},
-		[stage, focusKind, focusId, rankedMode],
+		[stage, focusKind, focusId, rankedMode, clearRetry],
 	);
+	const loadRef = useRef(load);
+	loadRef.current = load;
 
 	// ONLY a stage change rebuilds the pool: the server gates its listing rows by
 	// stage, so a stage-4 deck must not be composed from the stage-1 payload.
@@ -328,11 +371,12 @@ export function useFeedPool({
 	useEffect(() => {
 		if (!enabled) return;
 		token.current += 1;
+		clearRetry();
 		offsetRef.current = 0;
 		failures.current = 0;
 		setExhausted(false);
 		void load(true);
-	}, [enabled, load]);
+	}, [enabled, load, clearRetry]);
 
 	const fetchMore = useCallback(() => {
 		if (exhausted || offline) return;
@@ -340,10 +384,11 @@ export function useFeedPool({
 	}, [exhausted, offline, load]);
 
 	const retry = useCallback(() => {
+		clearRetry();
 		failures.current = 0;
 		setOffline(false);
 		void load(offsetRef.current === 0);
-	}, [load]);
+	}, [load, clearRetry]);
 
 	/*
 	 * A fresh ranked page for the buyer as they are now. Not through `load`:

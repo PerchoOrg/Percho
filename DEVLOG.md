@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 12:35 UTC — phase746: the feed tries again when its first page fails
+
+**Objective**: Owner: 「正式版 feed里load不出来card」.
+**Found**: `vercel logs` for `/api/mobile/feed`, 12:17–12:24 UTC: every request logged `city_geo_units read failed: canceling statement due to statement timeout` (the view's cache revalidating), one `community-by-id fetch failed`, and three requests with status 0 — never answered; a stage-1 curl from this Mac hung past two minutes. The database was busy, not the code: `explain analyze` of the view ran 3.2 s and then 44 ms a minute later; `pg_stat_statements` is led by the render workers' `poi_photos` read (297k calls) and `photo_clips` update (298k). From 12:25 the endpoint answered 200 in 1.4–4 s. The live pools for stages 1–4, put through `parsePoolResponse` + `generateFeed`, deal 8 / 8 / 12 / 12 cards — the app's dealing is fine.
+What kept the cards away is the app: `useFeedPool` never asks again after a failure. The deck's prefetch runs only once a deck exists, so a failed first page left the feed on its skeleton until the app was killed; a hung request (no time limit) did the same; and once the offline bar was up (`offline` after two failures) `fetchMore` refused every later page, with nothing calling `retry`.
+**Actions**: `hooks/use-feed-pool.ts` — the pool and ranked requests give up after 20 s (`fetchWithin`, an `AbortController`); a failed load tries again by itself after 2 s, 4 s, 8 s … at most 30 s apart, until one succeeds (which clears the offline bar). A stage change or `retry` cancels the pending try; so does unmount.
+**Decisions**: the retry is in the hook, not the screen, so the five other screens on `useFeedPool` (Saved, You, Search, AlsoLike, PlaceDeckLink) recover the same way. The database load is left alone here: the workers' polling is the steady background, and the view's 8 s timeout under it is known since phase461.
+**Verified**: mobile tsc 0, vitest mobile 1265, biome clean on the file. Not seen on a device; needs an OTA.
+**Next steps**: an OTA on his word. Separately worth a look: the render workers' poll rate against `poi_photos` / `photo_clips`, and a materialised `city_geo_units` (it scans 21k communities each revalidation).
+
+---
+
 ## 2026-12-07 12:20 UTC — phase745.1: production OTA — the finder's second round (phase744–745)
 
 **Objective**: Owner: 「ota」, told what it carries. (A first try straight after his picks, read as "send it together", was refused by the permission check — an OTA goes on the word itself.)
