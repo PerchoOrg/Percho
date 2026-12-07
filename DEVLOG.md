@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 23:06 UTC — phase777: the question card keeps its question and its buttons together
+
+**Objective**: Owner on the phone: 「问题卡 问题和选项之间空隙太大了吧？」 — on the list question card (phase763) the question sat at the top and the buttons stood from the foot up, so on a real card most of the white was between them (the demo's 676-pt slot hid it; a 2-answer card like "Do you live in Atlanta?" showed it worst).
+**Actions**: `apps/mobile/components/cards/OptionsFace.tsx` — the question, the buttons and "Skip" are one block in the middle of the card (`face` centres it, 16/20 padding); the buttons follow the question at `ASK_GAP` 26, each 78 tall, shrinking toward 44 only when the card is short; "Skip" right under the last button, its own 48-pt target as before. The absolute `top: 138` / `bottom` layout and the `foot` view are gone. Taps, ticks and fades unchanged.
+**Decisions**: centred, not top-anchored — with the block hung from the top a two-answer card would leave the same gap under "Skip" instead. If he wants the question fixed at the top with the buttons right under it, that is one line (`justifyContent`). The two-door card (`TradeoffFace`) is photos filling the card, not this gap; untouched.
+**Verified**: mobile tsc 0, vitest mobile 1318, biome clean on the file. **Not seen on a device.**
+**Next steps**: his look on the phone (Metro).
+
+---
+
 ## 2026-12-07 23:01 UTC — phase775: a community's Explore page reads its own films, not the site's
 
 **Objective**: Owner: 「每次点击explore都要等半天 咋回事」.
