@@ -345,7 +345,7 @@ describe('buildProfile', () => {
             {
               sales: 130,
               from: '2024-12-01',
-              kindShare: { house: 0.75, townhome: 0.25, condo: 0.1 },
+              kindShare: { house: 0.5, townhome: 0.4, condo: 0.1 },
               built: { lo: 1986, mid: 1996, hi: 2000 },
               sqft: { lo: 2524, mid: 3914, hi: 7346 },
               lotAcres: { lo: 0.21, mid: 0.41, hi: 0.78 },
@@ -359,7 +359,7 @@ describe('buildProfile', () => {
     expect(counted?.homeFacts).toEqual({
       sales: 130,
       since: '2024-12',
-      // A fifth of the sales makes a kind the community's; a tenth does not.
+      // Two fifths of the sales make a kind the community's; a tenth does not.
       kinds: ['house', 'townhome'],
       built: { lo: 1986, mid: 1996, hi: 2000 },
       sqft: { lo: 2524, mid: 3914, hi: 7346 },
@@ -368,6 +368,29 @@ describe('buildProfile', () => {
       // Named on half the listings or more.
       amenities: ['pool', 'tennis', 'lake'],
     });
+    // Seven houses and three townhouses sold is a community of houses.
+    const mostly = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        sold: new Map([
+          [
+            'windward',
+            {
+              sales: 10,
+              from: '2024-12-01',
+              kindShare: { house: 0.7, townhome: 0.3, condo: 0 },
+              built: null,
+              sqft: null,
+              lotAcres: null,
+              duesMonthly: null,
+              amenityShare: {},
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(mostly?.homeFacts?.kinds).toEqual(['house']);
     expect(counted?.sources.some((s) => /FMLS/.test(s.name))).toBe(true);
     expect(communityProfileSchema.safeParse(counted).success).toBe(true);
   });

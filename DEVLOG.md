@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-07 07:12 UTC — phase744: the finder after his first look — plain price bands, past searches, slots that name themselves, a kind at two fifths of the sales
+
+**Objective**: Owner, after the OTA of phase741–743: 「再参考一下别的app 优化一下ui和交互 / you can look up不需要那个了 并且要记住历史搜索记录 / list map swtich有别的方格设计吗 / filtering简单一点 Price instead of anyprice / townhome里我看swanee green里也是house 你这个数据怎么来的？ / 结果preview去掉学校评级的字母 / filtering要简洁 price进去直接给区间就好 不用图」.
+**Where Suwanee Green's "townhome" came from**: the FMLS rows. Ten sales under its name since 2024-12, all within 200 m of its point: seven `Single Family Residence`, three `Townhouse` (built 2017–2019). `profile-build.ts` called a kind the community's at a fifth of its sales, so three in ten put it under Townhomes in Search — true of the listings, and not what anyone means by a townhome community. Of the filmed places, eight sat between a fifth and a half (Beacon at Old Peachtree and Hemingway 48%, Waterside 41%, Harvest Park 34%, Palisades at Sawnee Village 32%, Suwanee Green 30%, Sawnee Village 29%, River Green 26%).
+**Actions**:
+- `KIND_SHARE` 0.2 → 0.4 (`profile-build.ts`, + a test for seven houses and three townhouses): a community that sells both about evenly is both; one with a few attached homes is houses. A data change — `community:profile` for the filmed slugs after the merge, no OTA.
+- Price is a list of five bands to tap (`PRICE_BANDS`: under $500K, to $750K, to $1M, to $1.5M, over), any of them, each with its count — the histogram, the two-thumb slider (`RangeSlider.tsx`, deleted), the "you" mark, the stops and bars, and `BottomSheet`'s `tall` detent are gone. The kept filter reads an old range as no band.
+- An unset slot names itself: Where · Price · Home · More.
+- A tile's line is city and price; the school letter is gone.
+- The "You can look up" examples card is gone. In its place, when the box has the keyboard and nothing typed: the last six searches (`lib/search/history.ts`, `state/search-history.ts`), each a tap to search again, with Clear. A search is remembered when it led somewhere — a result or a mark opened, or Search pressed on the keyboard — not at every pause in typing.
+- `/demos/search-switch-v1` — what changed, and for his pick: four ways to place List | Map (as now in the box; a floating Map button at the foot, as Airbnb and Zillow have it — my recommendation; a square icon button beside the box; two tabs under the box) and two looks for the filter row (words, as now; outlined buttons as Zillow and Redfin have them).
+**Decisions**: the switch and the row's look are not changed until he picks — a control's look is his to choose off a drawing. The counts stay beside every option: they are what keeps a buyer from choosing their way to nothing.
+**Verified**: mobile tsc 0, web tsc 0, vitest mobile 1265, the profile test; biome clean on the changed files. Not seen on a device.
+**Next steps**: his pick of the switch (A–D) and the row (1–2); an OTA on his word.
+
+---
+
 ## 2026-12-07 06:50 UTC — phase743.1: production OTA — the community finder, the feed's opening questions, "Homes here"
 
 **Objective**: Owner: 「ota」, told what it carries (phase741–743) and that none of it has been seen on a device.

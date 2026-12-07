@@ -13,9 +13,6 @@ import {
 	kindsWords,
 	moreCount,
 	nearPlaces,
-	priceBars,
-	priceOfStops,
-	priceStops,
 	priceWords,
 	toggled,
 	whereWords,
@@ -55,13 +52,26 @@ describe("findPlaces", () => {
 		const dear = findPlaces(PLACES, {
 			...NO_FILTERS,
 			where: ["Cumming", "Suwanee"],
-			price: [1_000_000, null],
+			price: ["to1500", "over1500"],
 		});
 		expect(dear.length).toBeGreaterThan(0);
 		expect(dear.length).toBeLessThan(19);
 		for (const p of dear) {
 			expect(p.features.price).toBeGreaterThanOrEqual(1_000_000);
 		}
+		// A band holds its lower edge and not its upper.
+		const mid = findPlaces(PLACES, { ...NO_FILTERS, price: ["to750"] });
+		for (const p of mid) {
+			expect(p.features.price).toBeGreaterThanOrEqual(500_000);
+			expect(p.features.price).toBeLessThan(750_000);
+		}
+		// The five bands hold every place between them.
+		expect(
+			findPlaces(PLACES, {
+				...NO_FILTERS,
+				price: ["under500", "to750", "to1m", "to1500", "over1500"],
+			}),
+		).toHaveLength(59);
 	});
 
 	it("reads the homes sold there: kinds, age, size, dues, what is shared", () => {
@@ -126,6 +136,9 @@ describe("counts beside the options", () => {
 			findPlaces(PLACES, { ...NO_FILTERS, amenities: ["gated", "golf"] })
 				.length,
 		);
+		expect(countWith(PLACES, f, "all", "price", "to750")).toBe(
+			findPlaces(PLACES, { ...f, price: ["to750"] }).length,
+		);
 		expect(countWith(PLACES, f, "all", "minutes", 10)).toBe(
 			findPlaces(PLACES, { ...f, minutes: 10 }).length,
 		);
@@ -151,36 +164,15 @@ describe("nearPlaces", () => {
 	});
 });
 
-describe("the price picker", () => {
-	it("counts the places between each pair of stops, and all of them", () => {
-		const bars = priceBars(PLACES, NO_FILTERS, "all");
-		expect(bars).toHaveLength(10);
-		expect(bars.reduce((a, b) => a + b, 0)).toBe(59);
-		// A price already chosen does not empty its own picture.
-		expect(
-			priceBars(PLACES, { ...NO_FILTERS, price: [null, 500_000] }, "all"),
-		).toEqual(bars);
-	});
-
-	it("goes from stops to a range and back", () => {
-		expect(priceOfStops(0, 10)).toBeNull();
-		expect(priceOfStops(2, 5)).toEqual([500_000, 800_000]);
-		expect(priceOfStops(0, 4)).toEqual([null, 700_000]);
-		expect(priceStops([500_000, 800_000])).toEqual([2, 5]);
-		expect(priceStops([null, 700_000])).toEqual([0, 4]);
-		expect(priceStops(null)).toEqual([0, 10]);
-	});
-});
-
 describe("words", () => {
 	it("says the conditions as the slots print them", () => {
-		expect(priceWords(null)).toBe("Any price");
-		expect(priceWords([null, 700_000])).toBe("$700K or less");
-		expect(priceWords([1_250_000, null])).toBe("$1.25M or more");
-		expect(priceWords([500_000, 800_000])).toBe("$500K – $800K");
-		expect(whereWords([])).toBe("Anywhere");
+		// Unset, a slot names itself.
+		expect(priceWords([])).toBe("Price");
+		expect(priceWords(["to750"])).toBe("$500K – $750K");
+		expect(priceWords(["to1m", "under500"])).toBe("Under $500K +1");
+		expect(whereWords([])).toBe("Where");
 		expect(whereWords(["Cumming", "Suwanee", "Duluth"])).toBe("Cumming +2");
-		expect(kindsWords([])).toBe("Any home");
+		expect(kindsWords([])).toBe("Home");
 		expect(kindsWords(["townhome"])).toBe("Townhomes");
 		expect(moreCount({ ...NO_FILTERS, grade: 2, dues: ["low"] })).toBe(2);
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);

@@ -200,7 +200,7 @@ export interface CommunityProfile {
     sales: number;
     /** The first month of the window: "2024-12". */
     since: string;
-    /** Kinds that are a fifth or more of the sales, commonest first. */
+    /** Kinds that are two fifths or more of the sales, commonest first. */
     kinds: HomeKind[];
     /** Year built — the 10th, middle and 90th sale. */
     built?: HomeSpan;

@@ -932,8 +932,16 @@ function highway(c: BuildCommunity, ctx: BuildContext): Profile['highway'] | und
   };
 }
 
-/** A kind of home is the community's when a fifth of its sales are that kind. */
-const KIND_SHARE = 0.2;
+/**
+ * A kind of home is the community's when two fifths of its sales are that
+ * kind — so one that sells houses and townhomes about evenly is both, and one
+ * with a few attached homes among its houses is houses. A fifth until
+ * phase744: Suwanee Green, seven houses and three townhouses sold, stood
+ * under "Townhomes" in Search, and the owner, who knows the place as houses,
+ * asked where that came from (2026-12-07: 「swanee green里也是house 你这个
+ * 数据怎么来的」).
+ */
+const KIND_SHARE = 0.4;
 /**
  * An amenity is the community's when half its listings name it. Agents type
  * these unevenly — a pool the association owns goes unnamed on some listings —

@@ -52,7 +52,6 @@ const GAP = 10;
 export function Finder({
 	entries,
 	ordered,
-	youPrice,
 	topInset,
 	bottomInset,
 	onOpen,
@@ -61,7 +60,6 @@ export function Finder({
 	entries: readonly FinderEntry[];
 	/** Whether that order is the buyer's own — said under the count. */
 	ordered: boolean;
-	youPrice?: number | undefined;
 	/** Room for the search box that floats over the top. */
 	topInset: number;
 	bottomInset: number;
@@ -108,7 +106,7 @@ export function Finder({
 			<View style={styles.slots}>
 				{slot("where", whereWords(filters.where), filters.where.length > 0)}
 				<View style={styles.rule} />
-				{slot("price", priceWords(filters.price), filters.price !== null)}
+				{slot("price", priceWords(filters.price), filters.price.length > 0)}
 				<View style={styles.rule} />
 				{slot("kinds", kindsWords(filters.kinds), filters.kinds.length > 0)}
 				<Pressable
@@ -185,7 +183,6 @@ export function Finder({
 				places={entries}
 				filters={filters}
 				kind={kind}
-				youPrice={youPrice}
 				onChange={setFilters}
 				onClose={() => setSheet(null)}
 			/>
@@ -193,7 +190,11 @@ export function Finder({
 	);
 }
 
-/** A community: its cover, its name, and the line its card would say first. */
+/**
+ * A community: its cover, its name, its city and what homes there ask. The
+ * school grade's letter stood at the end of the line until phase744 (owner,
+ * 2026-12-07: 「结果preview去掉学校评级的字母」).
+ */
 function Tile({
 	entry,
 	onPress,
@@ -204,7 +205,6 @@ function Tile({
 	const { card } = entry;
 	const cells = card.glance?.cells ?? [];
 	const price = cells[0]?.value;
-	const grade = cells.find((c) => c.topic === "schools")?.value;
 	return (
 		<Pressable
 			style={styles.tile}
@@ -224,7 +224,6 @@ function Tile({
 						<Text style={styles.linePrice}>{price}</Text>
 					</>
 				) : null}
-				{grade ? ` · ${grade}` : ""}
 			</Text>
 		</Pressable>
 	);
