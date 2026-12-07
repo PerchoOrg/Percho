@@ -100,8 +100,10 @@ import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import { homeSpecCells, placeBlockModel } from "../../lib/feed/place-block";
 import {
+	type DeckFocus,
 	type PlaceFocus,
 	type SwipeHistory,
+	listStart,
 	narrowPool,
 	placeButtonLabel,
 	placeDeck,
@@ -324,7 +326,12 @@ function swipeHistory(): SwipeHistory {
  * screen over a pool the server narrowed to that place — its cards in order,
  * a back bar, an end. Absent, this is the feed tab.
  */
-export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
+export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
+	/**
+	 * The one place the page is of — none on the main feed, and none for a
+	 * `list` (phase742), a search's result cut from the whole pool by id.
+	 */
+	const place = focus?.kind === "list" ? undefined : focus;
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
 
@@ -502,7 +509,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			cities,
 			likedCommunityIds: signals.likedCommunityIds,
 			enabled: hydrated,
-			focus,
+			focus: place,
 			...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
 		});
 
@@ -630,14 +637,17 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		if (focus) {
 			setDeck(
 				placeDeck(
-					placePool(dealPool(), focus, testHomesRef.current),
+					place
+						? placePool(dealPool(), place, testHomesRef.current)
+						: dealPool(),
 					focus.kind,
 					swipeHistory(),
 				),
 			);
 			setComposedPoolReady(poolReady);
 			setEngineExhausted(true);
-			setActiveIndex(0);
+			// A search's result opens on the tile that was tapped.
+			setActiveIndex(focus.kind === "list" ? listStart() : 0);
 			return;
 		}
 		/**
@@ -718,7 +728,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
 			const more = placeDeck(
-				placePool(dealPool(), focus, testHomesRef.current),
+				place ? placePool(dealPool(), place, testHomesRef.current) : dealPool(),
 				focus.kind,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
@@ -740,7 +750,7 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 		setDeck((d) => [...d, ...result.cards]);
 
 		setEngineExhausted(result.exhausted);
-	}, [stage, focus, dealPool]);
+	}, [stage, focus, place, dealPool]);
 
 	/**
 	 * A shared link opened the app here (phase337, owner: "跳转到app的explore页面
@@ -1698,7 +1708,15 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 				facts={page.rows === "both"}
 				header={
 					focus
-						? { ...placeHeader(focus, pool), onBack: backOrFeed }
+						? {
+								...placeHeader(focus, pool),
+								// A search's result holds places from many cities: the
+								// line under its count says where this one is.
+								...(focus.kind === "list" && card?.kind === "community"
+									? { subtitle: `${card.city}, ${card.state}` }
+									: {}),
+								onBack: backOrFeed,
+							}
 						: homeTitle
 				}
 				// A home's map is behind its title's "more" on the feed; on its
@@ -1849,7 +1867,11 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 					) : showExhausted && focus ? (
 						<View style={styles.cardContainer}>
 							<ExhaustedCard
-								headline={`That’s all of ${focus.name || "this place"} for now`}
+								headline={
+									focus.kind === "list"
+										? "That’s the end of what you found"
+										: `That’s all of ${focus.name || "this place"} for now`
+								}
 								onBack={backOrFeed}
 							/>
 						</View>
@@ -1920,7 +1942,12 @@ export default function FeedScreen({ focus }: { focus?: PlaceFocus } = {}) {
 			 * feed does, and a tab leaves the page for that tab.
 			 */}
 			{inPlace && (
-				<TabBar tabs={APP_TABS} activeKey="feed" onSelect={leaveToTab} />
+				<TabBar
+					tabs={APP_TABS}
+					// A search's result is still Search.
+					activeKey={focus?.kind === "list" ? "search" : "feed"}
+					onSelect={leaveToTab}
+				/>
 			)}
 			{/* A home card's "more" (phase543). Mounted only while open. */}
 			{more && (

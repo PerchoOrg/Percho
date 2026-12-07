@@ -62,6 +62,31 @@ export interface PlaceFocus {
 }
 
 /**
+ * What a place's page may be opened on: a place — or, since phase742, a
+ * `list`, the communities the Search tab's finder found, in its order
+ * (`primeList`). A list's `name` is what its header says ("16 places").
+ */
+export type DeckFocus = PlaceFocus | { kind: "list"; id: string; name: string };
+
+/**
+ * The finder's result, handed to the page that opens over it: which
+ * communities, in what order, and the one that was tapped. In memory only — a
+ * result is of the moment, and a page reopened cold has nothing to show and
+ * goes back to the feed (`parsePlaceFocus` still accepts it; the deck is
+ * empty and the page says so).
+ */
+let listed: { ids: readonly string[]; start: number } = { ids: [], start: 0 };
+
+export function primeList(ids: readonly string[], start: number): void {
+	listed = { ids, start: Math.max(0, Math.min(ids.length - 1, start)) };
+}
+
+/** Where in the list the page opens: the tile that was tapped. */
+export function listStart(): number {
+	return listed.start;
+}
+
+/**
  * The part of a pool that is one place's — what the server would answer for
  * it (`apps/web/lib/feed/pool-focus.ts`), cut from a pool the phone already
  * holds. A place's page opens on this instead of on a skeleton (phase404.10;
@@ -149,9 +174,12 @@ export function placeLinkAccessibilityLabel(focus: PlaceFocus): string {
  * neighbourhood's row; the place's name alone until it has landed.
  */
 export function placeHeader(
-	focus: PlaceFocus,
+	focus: DeckFocus,
 	pool: Pick<FeedPool, "geoUnits" | "communities">,
 ): { title: string; subtitle: string } {
+	if (focus.kind === "list") {
+		return { title: focus.name, subtitle: "From your search" };
+	}
 	const holds = placeLinkLabel(focus);
 	if (focus.kind === "city") {
 		const unit = pool.geoUnits.find((u) => u.id === focus.id);
@@ -177,9 +205,9 @@ export function parsePlaceFocus(params: {
 	kind?: string | string[];
 	id?: string | string[];
 	name?: string | string[];
-}): PlaceFocus | null {
+}): DeckFocus | null {
 	const { kind, id, name } = params;
-	if (kind !== "city" && kind !== "community") return null;
+	if (kind !== "city" && kind !== "community" && kind !== "list") return null;
 	if (typeof id !== "string" || id.length === 0) return null;
 	return { kind, id, name: typeof name === "string" ? name : "" };
 }
@@ -196,9 +224,15 @@ export function parsePlaceFocus(params: {
  */
 export function placeDeck(
 	pool: FeedPool,
-	kind: PlaceFocus["kind"],
+	kind: DeckFocus["kind"],
 	history: SwipeHistory,
 ): FeedCardV3[] {
+	// A search's result in the finder's order, seen or not: the buyer chose
+	// where in it to start, and pages both ways from there.
+	if (kind === "list") {
+		const byId = new Map(pool.communities.map((c) => [c.id, c]));
+		return listed.ids.flatMap((id) => byId.get(id) ?? []);
+	}
 	return [
 		...(kind === "city" ? freshFirst(pool.communities, history) : []),
 		...freshFirst(pool.listings, history),

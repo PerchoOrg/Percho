@@ -1,7 +1,7 @@
 /**
  * BottomSheet (§0.6 #8) — minimal custom Reanimated sheet (owner-approved #5,
- * no @gorhom dependency). --surface base, 24pt top-corner radius, grabber, two
- * detents: medium (50%) / large (90%). Backdrop tap or the ✕ dismisses —
+ * no @gorhom dependency). --surface base, 24pt top-corner radius, grabber, three
+ * detents: medium (50%) / tall (66%) / large (90%). Backdrop tap or the ✕ dismisses —
  * the ✕ because a tap on the dimmed map behind is not something a buyer
  * thinks to try (owner, 2026-11-27). Opening fires the `cardSettle` impact
  * (§0.5 "sheet 弹出").
@@ -27,8 +27,13 @@ import Animated, {
 import { haptics } from "../lib/haptics";
 import { colors, radii } from "../theme/tokens";
 
-type Detent = "medium" | "large";
-const DETENT_FRACTION: Record<Detent, number> = { medium: 0.5, large: 0.9 };
+type Detent = "medium" | "tall" | "large";
+/** `tall` (phase742): the finder's budget — a picture and a slider are more than half a small phone. */
+const DETENT_FRACTION: Record<Detent, number> = {
+	medium: 0.5,
+	tall: 0.66,
+	large: 0.9,
+};
 const IN_MS = 260;
 const OUT_MS = 200;
 

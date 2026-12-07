@@ -1,6 +1,30 @@
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 /**
- * Search tab (spec-v3 `04-search.md`) — map + collapsible list.
+ * Search tab (spec-v3 `04-search.md`) — the finder's list, with the map
+ * behind a switch.
+ *
+ * ── It opens on a list, found by conditions (phase742) ──────────────────────
+ * Owner, 2026-12-06: 「主feed现在需要一个一个滑动看community 太多了用户滑几个不
+ * 感兴趣就走了 我们需要加一些filtering」; of four ways drawn, 2026-12-07: 「用
+ * 版本四」 — the feed untouched, this tab the place to find — and 「可以」 to
+ * "Search 一进来是格子、地图退到右上角", told it overturns three rules below.
+ *
+ *   · the tab's first face is `components/search/Finder.tsx`: Where · Budget ·
+ *     Home · More, a row of kinds, and the filmed communities that pass, two
+ *     across. A tile opens the film in a deck of that result (`/place`,
+ *     kind `list`).
+ *   · `List | Map` sits in the search box. Map is everything below this
+ *     section, unchanged, drawing only what the conditions leave.
+ *   · a typed search, and a link to a point (the feed's Map button), bring
+ *     the map up: both answer ON the map.
+ *   · the list is laid OVER the map, which stays mounted — the switch is
+ *     instant and the map keeps where it was left.
+ *
+ * Superseded, and kept below as the record of how the map got its shape:
+ * "No filter UI anywhere" (the conditions are the finder's), "No lens chips"
+ * (the kinds are a row of words over the LIST, not a recolouring of the map)
+ * and "the sheet is for typed search" (it still is; the list is not that
+ * sheet, and the map it covers is one tap away).
  *
  * ── v1 scope vs §4.1 ────────────────────────────────────────────────────────
  * The spec's full version wants: 3-detent sheet, pin↔row two-way sync,
@@ -83,9 +107,10 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * and this surface just searches. The familiar-first sort stays because it
  * reads the same `areaFamiliarity` source, so the two faces cannot disagree.
  *
- * ── No filter UI anywhere ───────────────────────────────────────────────────
- * The only narrowing affordances are the search box and the viewport
- * (§4.1 铁律). There is no price/bed/bath picker on this screen.
+ * ── No filter UI anywhere (superseded by phase742 — see the top) ────────────
+ * The only narrowing affordances were the search box and the viewport
+ * (§4.1 铁律): no price/bed/bath picker on this screen. The finder's
+ * conditions replaced this on the owner's word, 2026-12-07.
  *
  * ── The preview rail (phase503) ─────────────────────────────────────────────
  * Owner, 2026-12-01: 「可以一边看地图 一边在下面看到preview 再点开」. From the
@@ -141,6 +166,7 @@ import {
 	EmptySearchActions,
 	RequestPinPanel,
 } from "../../components/search/EmptySearchActions";
+import { Finder, type FinderEntry } from "../../components/search/Finder";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
@@ -152,6 +178,12 @@ import { familiarityFor } from "../../lib/area-familiarity";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import { savedCitiesByCounty, savedCityNote } from "../../lib/areas/locate";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
+import { primeList } from "../../lib/feed/place-deck";
+import {
+	communityFeatures,
+	scoreContext,
+	scorePlace,
+} from "../../lib/feed/place-score";
 import { areaUnitId, formatPrice, specsLine } from "../../lib/saved/rows";
 import {
 	type MapRegion,
@@ -163,13 +195,17 @@ import {
 	visibleSchools,
 } from "../../lib/schools/school-pins";
 import { showRequestActions } from "../../lib/search/empty-actions";
+import { findPlaces, groupsOn } from "../../lib/search/finder";
 import {
 	clusterAt,
 	clusterPlaces,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
+import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
+import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
+import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -309,6 +345,73 @@ export default function SearchTab() {
 		likedCommunityIds: [],
 		enabled: true,
 	});
+
+	// ── The finder (phase742) ─────────────────────────────────────────────────
+	// The tab opens on a list of the filmed communities, found by conditions;
+	// the map is behind the switch in the search box. See the header.
+	const view = useFinderStore((s) => s.view);
+	const setView = useFinderStore((s) => s.setView);
+	const finderFilters = useFinderStore((s) => s.filters);
+	const finderKind = useFinderStore((s) => s.kind);
+	const priorities = usePriorityStore((s) => s.weights);
+	const finder = useMemo(() => {
+		const ctx = scoreContext(signals, pool, priorities);
+		const scored = pool.communities.map((card) => {
+			const features = communityFeatures(card);
+			const entry: FinderEntry = {
+				id: card.id,
+				city: card.city,
+				features,
+				card,
+			};
+			return { entry, score: scorePlace(features, ctx).total };
+		});
+		// Best match first once the buyer has said or liked anything; the
+		// pool's own order until then (a stable sort keeps it among equals).
+		const ordered = scored.some((x) => x.score !== 0);
+		const price = ctx.taste.price;
+		return {
+			entries: (ordered
+				? [...scored].sort((a, b) => b.score - a.score)
+				: scored
+			).map((x) => x.entry),
+			ordered,
+			youPrice: price && price.weight >= 1 ? Math.exp(price.centre) : undefined,
+		};
+	}, [signals, pool, priorities]);
+	/** The communities the conditions leave — what the map draws too; null when nothing is set. */
+	const foundIds = useMemo(
+		() =>
+			groupsOn(finderFilters).length > 0 || finderKind !== "all"
+				? new Set(
+						findPlaces(finder.entries, finderFilters, finderKind).map(
+							(e) => e.id,
+						),
+					)
+				: null,
+		[finder.entries, finderFilters, finderKind],
+	);
+	const openFound = (cards: readonly FinderEntry["card"][], index: number) => {
+		primeList(
+			cards.map((c) => c.id),
+			index,
+		);
+		trackUsage({
+			type: "finder_open",
+			places: cards.length,
+			index,
+			conditions: groupsOn(finderFilters),
+			kind: finderKind,
+		});
+		router.push({
+			pathname: "/place",
+			params: {
+				kind: "list",
+				id: "finder",
+				name: `${cards.length} ${cards.length === 1 ? "place" : "places"}`,
+			},
+		});
+	};
 
 	const [query, setQuery] = useState("");
 	// v1: the sheet is one expanded panel (half) or collapsed (peek).
@@ -697,6 +800,12 @@ export default function SearchTab() {
 	 */
 	const [mapReady, setMapReady] = useState(false);
 
+	// A link here is to a place ON THE MAP — the feed's Map button, a saved
+	// area's row — so it brings the map up over the list.
+	useEffect(() => {
+		if (focus || focusLat) setView("map");
+	}, [focus, focusLat, setView]);
+
 	const handledFocus = useRef<string | null>(null);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: flyTo is a new closure every render; the effect is keyed on the three values that decide whether to fly
 	useEffect(() => {
@@ -780,13 +889,25 @@ export default function SearchTab() {
 
 	/** What the marks draw from: a typed question shows what IT found, and
 	 *  browsing shows the viewport feed. */
-	const shown = searching ? hits : mapContent.result;
+	const mapFeed = useMemo(() => {
+		const feed = mapContent.result;
+		// The finder's conditions hold on the map as on the list.
+		return feed && foundIds
+			? {
+					...feed,
+					communities: feed.communities.filter((c) => foundIds.has(c.id)),
+				}
+			: feed;
+	}, [mapContent.result, foundIds]);
+	const shown = searching ? hits : mapFeed;
+	/** The map is up: asked for, or a typed search is showing what it found on it. */
+	const showMap = view === "map" || searching;
 
 	// ── The preview rail ──────────────────────────────────────────────────────
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
 	// a card for a mark that is off the glass would be a card for nothing.
 	const railCards = useMemo((): MapRailCard[] => {
-		const feed = mapContent.result;
+		const feed = mapFeed;
 		if (searching || !cityBand || !feed) return [];
 		const inView = (lat?: number, lng?: number) =>
 			lat !== undefined &&
@@ -817,7 +938,7 @@ export default function SearchTab() {
 					...(l.mlsNumber ? { mlsNumber: l.mlsNumber } : {}),
 				})),
 		];
-	}, [mapContent.result, searching, cityBand, homesBand, region]);
+	}, [mapFeed, searching, cityBand, homesBand, region]);
 	/** The mark last tapped, or the card last swiped to. */
 	const [activeMark, setActiveMark] = useState<string | null>(null);
 	/** The card that is up: that one while it is still in view, else the
@@ -1276,6 +1397,20 @@ export default function SearchTab() {
 					</View>
 				)}
 
+				{/* The list (phase742): the tab's first face. Laid over the map,
+				    which stays mounted under it — the switch is then instant and
+				    the map keeps where the buyer left it. */}
+				{!showMap && (
+					<Finder
+						entries={finder.entries}
+						ordered={finder.ordered}
+						youPrice={finder.youPrice}
+						topInset={insets.top + 62}
+						bottomInset={0}
+						onOpen={openFound}
+					/>
+				)}
+
 				{/* Search pill (floats above map, §4.1 #1) */}
 				<View style={[styles.searchPill, { top: insets.top + 8 }]}>
 					<TextInput
@@ -1310,7 +1445,44 @@ export default function SearchTab() {
 							<Text style={styles.searchClear}>×</Text>
 						</Pressable>
 					)}
+					{/* List | Map — away while the box is in use, where the × is. */}
+					{query.length === 0 && !focused && (
+						<View style={styles.viewSwitch} accessibilityRole="tablist">
+							{(["list", "map"] as const).map((v) => (
+								<Pressable
+									key={v}
+									style={[styles.viewBtn, view === v && styles.viewBtnOn]}
+									onPress={() => setView(v)}
+									hitSlop={6}
+									accessibilityRole="tab"
+									accessibilityState={{ selected: view === v }}
+								>
+									<Text
+										style={[styles.viewTxt, view === v && styles.viewTxtOn]}
+									>
+										{v === "list" ? "List" : "Map"}
+									</Text>
+								</Pressable>
+							))}
+						</View>
+					)}
 				</View>
+
+				{/* On the map with conditions set: the list's slots are out of
+				    sight, so the map says it is drawing some of the places, and
+				    the way back to where that is changed. */}
+				{showMap && !searching && !focused && foundIds && (
+					<Pressable
+						style={[styles.foundNote, { top: insets.top + 62 }]}
+						onPress={() => setView("list")}
+						accessibilityRole="button"
+					>
+						<Text style={styles.foundNoteTxt}>
+							{foundIds.size} of {finder.entries.length} places match
+							<Text style={styles.foundNoteLink}>{"  Change"}</Text>
+						</Text>
+					</Pressable>
+				)}
 
 				{/* What the box finds, before anything is typed (owner 2026-11-27,
 				    on a "Try" chip row over the map: 「try看不清 重新设计」): a solid
@@ -1343,7 +1515,7 @@ export default function SearchTab() {
 
 				{/* The marks in view, as cards: tap a mark and its card comes up,
 				    tap the card to open it. See "The preview rail" in the header. */}
-				{railCards.length > 0 && (
+				{showMap && railCards.length > 0 && (
 					<View style={styles.railFoot}>
 						<MapRail
 							cards={railCards}
@@ -1361,7 +1533,7 @@ export default function SearchTab() {
 				{/* The county pill — kept by owner decision (2026-09-13, "保留").
 				    A metro-zoom county tap opens it; it never moves the map. Its
 				    body opens `/area/[key]`; the ‹ just puts it away. */}
-				{!searching && openedArea && railCards.length === 0 && (
+				{showMap && !searching && openedArea && railCards.length === 0 && (
 					<View style={[styles.contextBar, { bottom: insets.bottom + 16 }]}>
 						<View style={styles.contextPill}>
 							<Pressable onPress={() => setOpenArea(null)} hitSlop={12}>
@@ -2130,6 +2302,28 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 2 },
 	},
 	searchInput: { flex: 1, ...textStyles.body, color: colors.ink },
+	/** List | Map, in the box's right end: two words, the one in front filled. */
+	viewSwitch: {
+		flexDirection: "row",
+		backgroundColor: colors.surface2,
+		borderRadius: 10,
+		padding: 2,
+		marginRight: -6,
+	},
+	viewBtn: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: 8 },
+	viewBtnOn: { backgroundColor: colors.accent },
+	viewTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
+	viewTxtOn: { color: colors.surface },
+	foundNote: {
+		position: "absolute",
+		alignSelf: "center",
+		backgroundColor: colors.glass,
+		borderRadius: 14,
+		paddingHorizontal: 12,
+		paddingVertical: 6,
+	},
+	foundNoteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
+	foundNoteLink: { fontWeight: "600", color: colors.accent },
 	searchClear: { ...textStyles.title2, color: colors.ink2 },
 	sheet: {
 		backgroundColor: colors.surface,

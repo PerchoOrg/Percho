@@ -6,6 +6,33 @@
 
 ---
 
+## v1.12 — Find a neighbourhood by what you want
+
+Search now opens on a list of every neighbourhood with a film, and four words
+across the top to narrow it: where, your budget, the kind of home, and more
+(schools, the drive to the highway, a pool or a gate, how new the homes are,
+how big, what the HOA charges). Every choice shows how many places it leaves
+before you make it, and the budget is drawn as what homes there actually ask.
+A row underneath picks a kind in one tap — new, gated, on a lake, golf,
+townhomes, big lots, low dues. Tap a place to watch its film and swipe on
+through the rest of what you found; the map is one tap away in the search box.
+
+The home feed also learns what you want sooner. Its second card asks your
+budget and its fourth which side of town, then, now and again, a choice
+between two good things — a gate or lower dues, brand new or grown in. What
+you answer moves the places that fit to the front and removes nothing, and
+every answer can be changed or taken back on the You tab.
+
+The figures behind all of it — kinds of home, year built, size, lot, dues,
+amenities — are counted from the homes actually sold in each neighbourhood
+over the last two years.
+
+### 2026-12-07
+- Search opens on the list of neighbourhoods, with the map behind a List | Map switch in the search box
+- The home feed asks your budget on its second card and which side of town on its fourth
+- New questions between videos: a house or a townhome; behind a gate or lower dues
+- "You said" on the You tab is now a list — tap an answer to switch it or remove it
+
 ## v1.11 — Send a neighbourhood to anyone
 
 Any neighbourhood or city card can now be sent to someone else — an agent to

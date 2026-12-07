@@ -104,6 +104,19 @@ export interface AuthEvent extends UsageBase {
 	ok: boolean;
 }
 
+/** A place opened from the Search tab's finder: what had been asked, and where in the result it was. */
+export interface FinderOpenEvent extends UsageBase {
+	type: "finder_open";
+	/** How many places the conditions left. */
+	places: number;
+	/** The tile tapped, from 0. */
+	index: number;
+	/** The groups a condition was set in: "where", "price", "kinds"… */
+	conditions: string[];
+	/** The kind picked from the row of words; "all" for none. */
+	kind: string;
+}
+
 export type UsageEvent =
 	| AppOpenEvent
 	| AppBackgroundEvent
@@ -113,6 +126,7 @@ export type UsageEvent =
 	| SaveEvent
 	| ShareEvent
 	| SearchEvent
+	| FinderOpenEvent
 	| TutorialEndEvent
 	| AuthEvent;
 

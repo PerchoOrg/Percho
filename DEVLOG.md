@@ -22,7 +22,28 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 06:42 UTC — phase741: the feed asks the budget second and the side of town fourth; three new cards on the FMLS home facts; answers can be changed
+## 2026-12-07 06:37 UTC — phase742: Search opens on the finder — conditions, kinds, a grid; a tile opens the film in a deck of the result
+
+**Objective**: `docs/design/community-finder.md` §2, on the owner's 「用版本四」, 「可以」 (Search opens on the grid, the map behind a switch) and 「片子」 (a tile opens the film).
+**Actions**:
+- `lib/search/finder.ts` (+ tests on the live pool of 2026-12-07) — a community read as the score reads it; nine groups of conditions (where, price, home kinds, school grade, highway minutes, amenities, built, size, dues); nine kinds (All, New, Swim & tennis, Golf, Gated, On a lake, Townhomes, Big lots, Low dues); `findPlaces`, `nearPlaces` (what misses one thing when nothing passes, the asked city first, six at most), `countWith` (how many are left if an option is chosen — the figure beside every option), `priceBars` and the slider's stops, the slots' words.
+- `state/finder.ts` — the conditions and the kind, kept on the device; list or map is not kept (Search opens on the list).
+- `components/search/Finder.tsx` — the slots as words (Where · Budget · Home · More), the kinds as words with an underline and their counts, the count ("23 places · best match first"), a two-column grid of cover / name / city · price · grade. `FinderSheet.tsx` — the four sheets: Where (the communities as dots over the cities with counts), Budget (a bar per band of asking prices over a two-thumb slider, the buyer's own price marked "you"), Home, More; choosing applies at once and the foot says what is left. `RangeSlider.tsx` — two thumbs over stops, on the responder system: no native module, so it goes by OTA. `BottomSheet` gains a `tall` detent (66%) for the budget.
+- `app/(tabs)/search.tsx` — the list is laid over the map, which stays mounted; `List | Map` in the search box; a typed search or a link to a point brings the map up; on the map, only the communities the conditions leave are drawn (marks and rail), with a line saying "8 of 59 places match · Change". The grid is ordered by the feed's own score once the buyer has said or liked anything. The header's rules are rewritten: three superseded (no filter UI; no lens chips; the sheet only for typed search), the map's own untouched.
+- A tile opens `/place` on a new focus, `list` (`lib/feed/place-deck.ts`: `DeckFocus`, `primeList`, `listStart`): the result's communities from the whole pool in the grid's order, starting on the tile tapped; header "23 places" over the current card's city, the Search tab lit, the end card "That’s the end of what you found".
+- `finder_open` usage event: how many places, which tile, which groups were set, the kind.
+- RELEASE.md v1.12; the design doc's status.
+**Decisions**:
+- An overlay rather than unmounting the map: the screen's gestures, bands and deep links are 2,300 lines nobody can test without a phone, and the map keeping its place is what a switch should do. The cost is a map alive under the list.
+- Conditions are kept across launches and the slots always say them; "Clear" sits by the count whenever anything narrows the list.
+- A place thumbed down in the feed is still found here: Search finds, the feed recommends.
+- No lean list endpoint: the pool already on the phone holds every filmed community (59; ~410 KB). At a few hundred it will need one.
+**Verified**: mobile tsc 0, biome clean on the changed files, vitest mobile 1260. **Not seen on a device** — no simulator here; the layout, the slider under a finger and the sheet heights are untested by eye.
+**Next steps**: "Homes here" on the Explore page. An OTA on his word; then what he sees.
+
+---
+
+## 2026-12-07 06:27 UTC — phase741: the feed asks the budget second and the side of town fourth; three new cards on the FMLS home facts; answers can be changed
 
 **Objective**: The feed half of `docs/design/community-finder.md` §3, as the owner approved it on `/demos/community-filter-v3` (「可以」 to the budget second and the side of town fourth, 「可以」 to the three new cards' copy), built on the home facts of phase740.
 **Data, first**: phase740's migration is applied (`20261207060000_community_home_facts.sql`), `community:facts --apply` wrote 445 rows from 141,680 closed sales (59 filmed communities asked, 55 with facts — Fripp Island, Millwater Crossing at Hamilton Mill, Nottingham Gate and The View at Shiloh Ridge have under five sales), and `community:profile --apply` for the 59 filmed slugs wrote 55 profiles (the dry run showed exactly those 55 differing: nothing else in them moved). The live pool now sends `homeFacts` on 55 of 59.
