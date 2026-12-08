@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 09:40 UTC — phase802: 1.1.4 (32) from main whole — replaces 31 on the version; new store screenshots to come; not submitted
+
+**Objective**: Owner, after being told what a stable store release still waits on: 「带所有改动 做一个新的build 发布 有新的截图」 — every app change on main, a new build, new screenshots, release.
+**Actions**:
+- Every `ws` workspace was claimed or dirty, so this ran in the session's own isolated worktree (not the reference one), `pnpm install` from the root. Branch `phase802/ios-1-1-4-build-32` off main `6f798ead`. Mobile tsc 0, vitest 1345.
+- `eas build --platform ios --profile production --non-interactive` (ASC env key) → EAS `e83bf708-c480-4424-ba5f-3364a9945793`, FINISHED, **1.1.4 (32)**, runtime `6c844bbc3a350b9123381993407c4a102b7eb22f`, from `6f798ead`. No native change since 31 — the build carries main's 34 files of app work never sent by OTA (the opening question, Search signals in the feed, regions, the city name block, no Map over a home). `eas submit --id e83bf708…` (ASC key in `eas.json` locally, reverted).
+- ASC version 1.1.4 (`23cbf75a…`, MANUAL): What's New rewritten (one question, Search list + filters + feed, price range and "Homes here", the name block, the places page, sharing, Video / Photos, first-time guide). No homes line — the owner's 「低调」 of phase631.1 held. Review notes (`256ab0e9…`, 3,582 characters) rewritten where they had become untrue: the opening question card; homes ≈580 in filmed neighborhoods, FMLS every six hours, IDX logo; the video-shrink module named (AVFoundation); the price range from FMLS sales and "Homes here"; deletion path You → the initial → Delete account.
+**⚠ OTA**: main's fingerprint is now `6c844bbc…`. Nothing is published to it until 1.1.4 is released; then OTAs go to three runtimes (25 `e762540b…`, 27 `d4a72525…`, 32 `6c844bbc…`).
+**Next steps**: his captures from 32 on TestFlight (installing it replaces dev client 1.1.2 (23)); captioned set to him for review; upload both sets; he presses Add for Review, then Release.
+
+
 ## 2026-12-08 08:52 UTC — phase801: a city's card is written as a community's — its name first; no Map over a home
 
 **Objective**: Owner, after phase796.1's OTA: 「city卡也保持一致的格式 并且房子卡上面也不要这个map button」.
