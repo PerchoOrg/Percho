@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 21:56 UTC — phase821: the feed's first question no longer offers "I'm an agent"
+
+**Objective**: Owner, on a phone screenshot of `/welcome` ("I'm a real estate agent" / "I'm looking for a home"): 「第一个问题也问这个 重复了」. A signed-in person answered agent-or-buyer at sign-in, then the feed's first card, `q-why` "What brings you here?", asked it again with "I'm an agent" as one of four answers.
+**Actions**: `apps/mobile/lib/feed/content.ts` — `q-why` is now Buying a home / Renting / Just exploring; `opening.test.ts` expects the three.
+**Decisions**: Took the agent answer out of the feed question rather than the welcome screen — the welcome screen is where an agent is sent on to their card (`/agent/join`), and the You tab keeps its "I'm an agent" row. `whyOf` / `asks` still read an "agent" answer already given, so someone who chose it keeps a deck with no questions. Not done: hiding `q-why` from an account that is an agent — such a person now sees the three answers and can Skip. Wiring the agent store into the deal is more code than the complaint asked for; flagged to the owner.
+**Issues**: none.
+**Resolution**: opening + place-block tests 61/61, mobile `tsc --noEmit` clean, biome clean. Reaches his phone via Metro; not OTA'd (needs his 「ota」).
+**Learnings**: Two places ask who someone is — `/welcome` (signed-in only) and `q-why` (everyone, signed out too). Any new "who are you" answer belongs in one of them, not both.
+**Next steps**: If he wants agents to skip the feed's question too, pass `isAgent` into the deal and treat it like an "agent" answer.
+
 ## 2026-12-08 21:49 UTC — phase820: the site has no sign-up and no "Sign in" link — `/login` is the team's way to the admin console
 
 **Objective**: Owner asked 「sign in 对除了admin之外的人有什么作用呢？」. Answer given: almost none — a non-admin who signs in lands on `/welcome`, and making an account or resetting a password can both be done in the app. Proposed taking them off; his reply: 「👌」.
