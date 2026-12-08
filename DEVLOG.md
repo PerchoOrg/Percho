@@ -22,7 +22,25 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-08 20:22 UTC — phase814: "places, not people" taken back off About and Fair Housing — it was not true
+## 2026-12-08 20:12 UTC — phase815: a neighborhood's page, a city's page and a home's page in the new look — the old ones are gone
+
+**Objective**: step 1's second half of the plan the owner agreed (phase811's entry): 「然后接续」.
+**Actions** (`apps/web/app/(site)/`):
+- `c/[slug]/page.tsx` — the neighborhood. What the app's own page reads (`fetchCommunityDetail`): name, city (a link when the city has a page), the card's three figures, "In its favor" / "Worth knowing", the tour beside them; The facts — schools' state ranks, what homes sold for and are, the nearest hospital and fire station and the flood zone, the drive to the highway, with the profile's sources and date; twelve of the tour's photographs with the photographers credited; the homes for sale; its own sites; the app.
+- `city/[slug]/page.tsx` — the city: tagline and tour; rankings and school ranks each with who published them, linked; the city's figures; getting around; the neighborhoods in it that have a tour, each a link to its page; credits (Google names, Wikimedia Commons authors with licence and link).
+- `v/fmls/[sourceId]/page.tsx` — one home: price, address, beds / baths / size / year, every photograph, the description, and beside them the FMLS number, update date, status, "Listing courtesy of", and the detail disclosure (`FmlsListingTag`, `FmlsDisclosure`, unchanged).
+- Homes on a neighborhood's page carry the same things the old grid did — FMLS logo, number, "Updated from FMLS", status — and the results disclosure under them.
+- The home page's directory now opens `/c/<slug>` (it opened `/watch/c/` while that page was the old look).
+- Removed: `(public)/c/[slug]/page.tsx` and its `CommunityBody`, boundary map, save button and loading shell; `(public)/city/[slug]/page.tsx`; `(public)/v/fmls/[sourceId]/page.tsx` (the swipe view); `CommunityFilm`, which only those drew. `/c/<slug>/feed` and the agents' own listing pages are still the old product — step 2.
+**Decisions**:
+- No figure about residents on the new neighborhood page (phase814's finding): no resident count, owner-occupancy, age or income tiles; no Nextdoor "interests" or attribute words; no blurb — several read "family-friendly", which is a fair-housing phrase.
+- Not on the web page, in the app only: reviews, saving, the compare tools, the places map, history and plans for a city, the crime line. The page's job is the tour, the facts and the way to the app.
+- Each page keeps `sharedPageMetadata`, so a link still draws its card and Safari still offers the app on the same place.
+**Corrected here**: the headings of my phase813 and phase814 entries carried times I had guessed ahead of the clock (20:10, 20:22); they now carry their commits' times.
+**Checked before merge**, on a local run against production data: Windward 200 with 14 homes, each with its FMLS line; Alpharetta 200; a home 200; an unknown slug 404; no broken image and no old chrome on any, at 1280 and 390 wide. Typecheck clean; tests 2,009 of 2,010 (the known phase804/805 ordering failure).
+**Next**: step 2 — sign-in pages in the new look ending on "continue in the app"; the old buyer pages and `/dashboard` off, admin's three imports moved first; the count of real agents' July listings for him.
+
+## 2026-12-08 20:06 UTC — phase814: "places, not people" taken back off About and Fair Housing — it was not true
 
 **What happened**: in phase811 and phase813 I wrote "We describe places, not people" on `/about` and `/fair-housing`. Reading the neighborhood page's data for its redesign showed otherwise: the app's page draws "Residents on Nextdoor", "Owner-occupied" and "Median adult age" (`CommunityDetailDTO.stats`, `StatBand` in `apps/mobile/app/community/[slug].tsx`), and the old web page at `/c/<slug>` also shows average income and average age (`CommunityBody`), which the app's data deliberately leaves out (`lib/communities/detail.ts`).
 **Actions**: both pages now say only what holds — Percho does not rate a neighborhood by who lives there, or say who a neighborhood is for.
@@ -33,7 +51,7 @@ rotation, not on the way in.
 **Status**: version 1.1.4 `READY_FOR_SALE` (`READY_FOR_DISTRIBUTION`), build 33, app name "Percho: Neighborhood Tours". Owner asked for a launch announcement (drafted in chat, in his voice).
 **⚠ OTA**: production updates now go to three runtimes — 1.1.2 (25) `e762540b…`, 1.1.3 (27) `d4a72525…`, 1.1.4 (33) `8aeb975e…` (main's own fingerprint). Each still needs his word.
 
-## 2026-12-08 20:10 UTC — phase813: privacy, terms and fair housing rewritten for the product as it is
+## 2026-12-08 20:04 UTC — phase813: privacy, terms and fair housing rewritten for the product as it is
 
 **Objective**: Owner on phase811's legal pages: 「这个是9月份的 需要根据最新的context更新」.
 **What was out of date**, each checked against the code: the privacy policy said sign-in is Apple or an emailed code and that no password is stored (it is Apple, Google, or email and password — `apps/mobile/lib/auth.ts`); that a review is shown only after a team member has read it (shown when written since the reviews change); that the app collects no location or photos (it reads location while a Spotlight photo is taken — `lib/agent/device.ts` — and people send photos, video and a voice recording: `/api/mobile/contributions`, Spotlights); it did not say that what people send is processed by AI models, nor name Google sign-in, Expo or the AI providers among who receives data; "tour requests" described a form the app does not have (its Contact opens the phone's own mail app). The terms spoke of agents "listing properties", gave the upload licence to agents only and in three verbs, and had no copyright contact. Fair housing spoke of listing copy and "lead routing and inbox tools".

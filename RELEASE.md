@@ -19,6 +19,8 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-08
+- Every neighbourhood and city now has a page in the new look: its tour, the facts with their sources, photos from the tour, the homes for sale there and a way into the app. Each name in the home page's list opens that page
+- A home for sale has a new page too: all its photos, price, size and who lists it
 - Privacy, Terms, Fair Housing, Contact and Credits now look like the rest of the new site
 - Privacy Policy, Terms and Fair Housing rewritten for how Percho works today: how you sign in, what you can send us and how it is used, how reviews are shown, how to share a tour, and who to write to about a photo you own
 - Contact: one address for each kind of message — buyers, agents and builders, press, legal

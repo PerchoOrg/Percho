@@ -149,6 +149,8 @@ const CHROME_HIDDEN_PREFIXES = [
   '/privacy',
   '/terms',
   '/fair-housing',
+  '/c/',
+  '/city/',
 ];
 
 const COMMUNITY_FEED_RE = /^\/c\/[^/]+\/feed(?:\/|$)/;
