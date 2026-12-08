@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:13 UTC — phase782: a tap anywhere moves the tutorial on; demo — four ways to teach the app
+
+**Objective**: Owner: 「再优化一下辅助流程 给我几个设计 并且点击不是next的空白区域应该也可以进行下一步？」
+**Actions**:
+- `apps/mobile/components/TutorialOverlay.tsx` — `onResponderRelease={onNext}` on the page: a tap anywhere but Skip is Next, the lit window included, on both the feed's and Search's walk-throughs. Skip and Next are pressables of their own and take their taps first. A swipe let go on the page counts too (on the swipe step that is what the buyer was asked to do).
+- Demo `apps/web/public/demos/tutorial-v1/index.html` (Chinese, noindex), each phone working: **A** today's dark page with steps merged (feed 7 → 4: heart + thumbs-down, Explore + Homes, the three tabs together; Search 5 → 3); **B** learn by doing — no dark page, a hand shows the swipe, the heart then Explore pulse, each step ends when the buyer really does it; **C** one page — every control lit and labelled at once, "Got it" or a tap anywhere; Search one page numbered 1–3; **D** no tutorial up front, a one-line bubble the first time each thing matters (film playing a few seconds, third card, first like, first Search).
+**Decisions**: recommended C for the build being prepared (one tap, nothing behind step 5, the measured positions reused), D's lines later as a back-up, B as its own piece of work. Not built until he picks.
+**Known**: there is no replay in the app — a phone that finished `feed-tutorial:v2` (his) sees the tap-anywhere change only after a reinstall.
+**Verified**: mobile tsc 0, biome clean on the file. Demo driven in headless Chrome (A tapped through, B dragged / hearted / Explored, C, D fast-forwarded), no script errors. **Not seen on a device.**
+**Next steps**: his pick (A / B / C / D or C+D).
+
+---
+
 ## 2026-12-07 23:46 UTC — phase781: batch 2's sample — Sterling on the Lake trimmed of its surplus shops, ending on its places
 
 **Objective**: Owner: 「做」 — the sample before the other sixteen films that need 4–8 shop shots removed.

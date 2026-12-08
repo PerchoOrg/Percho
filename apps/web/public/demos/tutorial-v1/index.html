@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>新手教程 · 四种做法</title><style>
+@font-face{font-family:"DM Serif Display";src:url("/demos/feed-chrome-v1/DMSerifDisplay-Regular.ttf")}
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8A8A8A;--line:#E2E2E2;--green:#0E4534}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 70px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:var(--ink);background:#F4F4F2;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:48px 0 4px}
+h2 small{font-size:13px;font-weight:600;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:800px}
+p strong{color:var(--ink)}
+ul,ol{font-size:14.5px;line-height:1.75;color:var(--ink2);max-width:800px;padding-left:22px;margin:6px 0 10px}
+li b{color:var(--ink)}
+.row{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}
+.slot{width:312px;height:676px;flex:0 0 312px;user-select:none;-webkit-user-select:none}
+.cap{font-size:13px;color:var(--ink3);margin:6px 0 0}
+.under{display:flex;gap:16px;margin-top:6px;font-size:13px}
+.under span{color:var(--green);cursor:pointer;text-decoration:underline}
+.ask{background:#fff;border-radius:12px;padding:14px 16px;margin-top:44px;max-width:800px;border:1px solid var(--line)}
+.ask p{margin:0 0 6px;color:var(--ink)}
+.done{background:#E7EFEA;border-radius:12px;padding:12px 16px;max-width:800px;margin:14px 0 6px;font-size:14.5px;line-height:1.65;color:#23493b}
+
+/* the phone */
+.phone{position:relative;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D6D6D2,0 6px 24px rgba(0,0,0,.10);touch-action:none}
+.sb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:16px;font-weight:600}
+.sb i{font-style:normal;font-size:12px;letter-spacing:1px}
+.tabs{position:absolute;left:0;right:0;top:761px;height:83px;border-top:1px solid var(--line);display:flex;background:#fff}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:9px;font-size:12px;color:var(--ink3);cursor:pointer}
+.tabs div svg{width:24px;height:24px;margin-bottom:3px}
+.tabs div.on{color:var(--green);font-weight:700}
+
+/* the feed card, in its own coordinates (card at 8,56) */
+.card{position:absolute;left:8px;top:56px;width:374px;height:700px;border-radius:20px;overflow:hidden;background:#333 center/cover;transition:transform .28s ease,opacity .28s}
+.card.out{transform:translateX(-110%);opacity:.4}
+.card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.30) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 62%,rgba(0,0,0,.62) 100%)}
+.pill{position:absolute;left:14px;top:17px;height:30px;padding:0 13px;border-radius:15px;background:rgba(255,255,255,.92);font-size:14px;font-weight:600;display:flex;align-items:center}
+.disc{position:absolute;top:14px;width:36px;height:36px;border-radius:18px;background:rgba(30,30,30,.38);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.disc svg{width:19px;height:19px}
+.colb{position:absolute;left:299px;width:72px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.colb b{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center}
+.colb b svg{width:24px;height:24px}
+.colb span{font-size:11.5px;font-weight:600;color:#fff;margin-top:4px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.name{position:absolute;left:16px;top:630px;font-family:"DM Serif Display",Georgia,serif;font-size:30px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.prog{position:absolute;left:16px;right:16px;top:690px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}
+.prog i{display:block;height:3px;width:38%;border-radius:2px;background:#fff}
+
+/* Search's list face */
+.sbox{position:absolute;left:16px;top:66px;width:276px;height:44px;border-radius:22px;background:#F1F1EF;display:flex;align-items:center;padding:0 16px;font-size:15px;color:var(--ink3)}
+.mapb{position:absolute;left:302px;top:66px;width:72px;height:44px;border-radius:22px;border:1.5px solid var(--green);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.slots{position:absolute;left:16px;top:124px;right:16px;display:flex;gap:8px}
+.slots div{flex:1;height:42px;border-radius:12px;border:1px solid #D8D8D4;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;cursor:pointer}
+.slots div.on{background:var(--green);border-color:var(--green);color:#fff}
+.kinds{position:absolute;left:16px;top:178px;right:0;display:flex;gap:8px;white-space:nowrap}
+.kinds div{height:32px;padding:0 13px;border-radius:16px;background:#F1F1EF;font-size:14px;display:flex;align-items:center}
+.grid{position:absolute;left:16px;top:228px;right:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{height:250px;border-radius:14px;background:#ccc center/cover;position:relative;overflow:hidden;cursor:pointer}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6))}
+.tile b{position:absolute;left:10px;bottom:28px;color:#fff;font-size:15px;z-index:1}
+.tile small{position:absolute;left:10px;bottom:10px;color:rgba(255,255,255,.88);font-size:12px;z-index:1}
+.tile i{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.85);z-index:1}
+
+/* tutorial layers */
+.ov{position:absolute;inset:0;z-index:50}
+.ov svg.scrim{position:absolute;inset:0}
+.ring{position:absolute;border:2px solid rgba(255,255,255,.95);border-radius:18px;pointer-events:none}
+.capt{position:absolute;left:24px;right:24px;color:#fff}
+.capt h4{margin:0;font-size:24px;line-height:29px;font-weight:700}
+.capt p{margin:8px 0 0;font-size:18px;line-height:25px;color:rgba(255,255,255,.92)}
+.capt .arrows{font-size:40px;line-height:48px;margin-bottom:12px}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}
+.next{height:44px;padding:0 22px;border-radius:22px;background:#fff;color:var(--ink);font-size:17px;font-weight:600;display:flex;align-items:center;cursor:pointer}
+.skipf{color:rgba(255,255,255,.86);font-size:17px;cursor:pointer;margin-left:auto;margin-right:20px}
+.foot .hint{margin-left:14px}
+.hint{font-size:14px;color:rgba(255,255,255,.6)}
+.lab{position:absolute;color:#fff;font-size:15px;line-height:19px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.lab.r{text-align:right}
+.num{position:absolute;width:26px;height:26px;border-radius:13px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.legend{position:absolute;left:28px;right:28px;color:#fff}
+.legend div{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:23px;margin-bottom:14px}
+.legend div i{flex:0 0 26px;height:26px;border-radius:13px;background:#fff;color:var(--ink);font-style:normal;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.big{position:absolute;left:0;right:0;text-align:center;color:#fff}
+.got{display:inline-flex;height:48px;padding:0 30px;border-radius:24px;background:#fff;color:var(--ink);font-size:17px;font-weight:700;align-items:center;cursor:pointer}
+/* B and D: no dark page, a bubble by the control */
+.bub{position:absolute;z-index:40;background:rgba(17,17,17,.88);color:#fff;font-size:16px;line-height:21px;font-weight:600;padding:11px 14px;border-radius:14px;max-width:250px;cursor:pointer;animation:pop .25s ease}
+.bub small{display:block;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.65);margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pulse{position:absolute;z-index:39;border-radius:50%;border:3px solid #fff;pointer-events:none;animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.55);opacity:0}}
+.hand{position:absolute;z-index:39;width:54px;height:54px;border-radius:27px;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.3);pointer-events:none;animation:hand 1.8s ease-in-out infinite}
+@keyframes hand{0%{transform:translateX(70px);opacity:0}15%{opacity:1}70%{transform:translateX(-80px);opacity:1}100%{transform:translateX(-80px);opacity:0}}
+.toast{position:absolute;z-index:60;left:50%;top:380px;transform:translateX(-50%);background:rgba(17,17,17,.9);color:#fff;padding:12px 20px;border-radius:14px;font-size:16px;font-weight:600;white-space:nowrap;animation:pop .2s ease}
+.sheet{position:absolute;z-index:45;left:8px;right:8px;top:56px;height:700px;border-radius:20px;background:#fff;padding:24px 20px;animation:pop .2s}
+.sheet h5{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:30px;margin:0 0 6px}
+.sheet p{font-size:15px;margin:0 0 14px}
+.sheet div{height:90px;border-radius:12px;background:#F1F1EF;margin-bottom:10px}
+</style></head><body>
+
+<h1>新手教程 · 四种做法</h1>
+<p>现在：第一次进 Feed 要点 <strong>7 次 Next</strong>（左右滑、心、踩、Explore、Homes、You、Search），第一次进 Search 再点 <strong>5 次</strong>。一般人点两下就 Skip 了，后面的都没看到。下面四种做法，手机都能点。</p>
+<div class="done"><b>已经做好：</b>教程里点 Next 以外的任何地方（Skip 除外）都算下一步。已经在 main 上，Metro 重开 app 就是新的。你的手机已经看过教程了，要再看到得删掉 app 重装。</div>
+
+<h2><small>A</small>还是现在的样子，步数减半</h2>
+<p>黑底、亮框、文字都不变。把挨着的合成一步：心和踩一起亮；Explore 和 Homes 一起亮；Search、Saved、You 三个 tab 一起亮。<strong>Feed 7 步 → 4 步，Search 5 步 → 3 步</strong>。点哪里都往下走。</p>
+<div class="row">
+ <div><div class="slot" id="A1"></div><div class="under"><span data-reset="A1">↺ 重来</span></div><p class="cap">Feed：4 步</p></div>
+ <div><div class="slot" id="A2"></div><div class="under"><span data-reset="A2">↺ 重来</span></div><p class="cap">Search：3 步</p></div>
+</div>
+
+<h2><small>B</small>边做边学：让他真的做一遍</h2>
+<p>没有黑底，没有 Next。片子照常放，画面上一只手在示范左滑，下面一句 “Swipe left for the next place”。<strong>他真的滑了</strong>，下一张卡出来，提示跳到心上（心在一圈一圈闪）：“Like it? Tap the heart.” <strong>他真的点了</strong>，出现 “Saved”，提示跳到 Explore。三下做完就结束。点别的地方就跳过这一条。</p>
+<p>只教三件事：滑、心、Explore。踩和下面几个 tab 不教（踩和心长得一样好懂；tab 下面有字）。在 demo 里拖动卡片往左就是“滑”。</p>
+<div class="row">
+ <div><div class="slot" id="B1"></div><div class="under"><span data-reset="B1">↺ 重来</span></div><p class="cap">Feed：做三下</p></div>
+</div>
+
+<h2><small>C</small>一屏看完，点一下就开始</h2>
+<p>只有一页：黑底上把所有按钮同时亮出来，每个旁边写两三个字（Hide、Save、Schools, commute, homes…），中间写 “Swipe for the next place”，下面一个 “Got it”。<strong>点任何地方就关掉</strong>。Search 也是一页：三个地方标 1、2、3，下面三行字。</p>
+<div class="row">
+ <div><div class="slot" id="C1"></div><div class="under"><span data-reset="C1">↺ 重来</span></div><p class="cap">Feed：1 页</p></div>
+ <div><div class="slot" id="C2"></div><div class="under"><span data-reset="C2">↺ 重来</span></div><p class="cap">Search：1 页</p></div>
+</div>
+
+<h2><small>D</small>不先教，用到的时候再提一句</h2>
+<p>一打开就是片子，什么都不挡。到了合适的时候，按钮旁边冒一个小黑框，一句话：</p>
+<ul>
+<li>第一部片子放了几秒还没滑 → 底下 “Swipe left for the next place”</li>
+<li>滑到第三张 → 心旁边 “Like it? The heart saves it.”</li>
+<li>第一次点了心 → Saved 上面 “Your likes are kept here”</li>
+<li>再滑一张 → Explore 旁边 “Explore: schools, the commute, the homes”</li>
+<li>第一次进 Search → 四个格子下面 “Tap Where, Price, Home or More”；点了一个之后 → 第一个结果上 “Tap to watch its film”</li>
+</ul>
+<p>每句只出现一次，点它或者做了那件事就消失。demo 里拖卡片往左是滑，下面的 “⏩” 是快进到下一个时机。</p>
+<div class="row">
+ <div><div class="slot" id="D1"></div><div class="under"><span data-reset="D1">↺ 重来</span><span data-swipe="D1">← 模拟左滑</span></div><p class="cap">Feed：随用随提</p></div>
+ <div><div class="slot" id="D2"></div><div class="under"><span data-reset="D2">↺ 重来</span></div><p class="cap">Search：第一次进来</p></div>
+</div>
+
+<h2>我的建议</h2>
+<ol>
+<li><b>马上要打的这个包：C。</b>一页看完、点一下就走，新用户最可能真的看一眼；所有按钮都还在原来的位置被指出来，没有一样藏在第 5 步后面。改动不大：现在量好的位置都能直接用。</li>
+<li><b>以后再加 D 的几句</b>，给 C 一眼没记住的人兜底。D 单独用也行，但第一部片子上什么都不说，有人会不知道要滑。</li>
+<li>B 最好，但最费事、最容易出错（要接住真的滑动和点击），适合以后专门做一次，现在打包前不建议。</li>
+<li>A 是最小的改动，如果你喜欢现在的样子只是嫌长，选 A。</li>
+</ol>
+
+<div class="ask">
+<p><strong>回复：</strong>「C」就照 C 改 Feed 和 Search 两页。也可以「A」「B」「D」，或者「C+D」。哪句英文想改，直接说。</p>
+</div>
+
+<script>
+const IMG=["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/windermere.jpg","https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/wild-timber.jpg","https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/medlock-bridge.jpg"];
+const PLACES=[["Windermere","Cumming"],["Wild Timber","Suwanee"],["Medlock Bridge","Johns Creek"]];
+const W=390,H=844,SCRIM="rgba(14,13,11,0.78)";
+const I={
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M8 4h8.5l2.5 8v2h-6l1 5-2 1-4-7z"/><path d="M4 4h3v10H4z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.3a4.2 4.2 0 017.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+ heartOn:'<svg viewBox="0 0 24 24" fill="#E5484D" stroke="#E5484D" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.3a4.2 4.2 0 017.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v7h14v-7"/></svg>',
+ compass:'<svg viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#0E4534"/></svg>',
+ homes:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M2.5 12L8 7l5.5 5v8h-11z"/><path d="M11 9.5L15.5 5.5 21.5 11v9H13.5"/></svg>',
+ t_feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>',
+ t_search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5" stroke-linecap="round"/></svg>',
+ t_saved:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.3a4.2 4.2 0 017.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+ t_you:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-6.5 8-6.5s7 2 8 6.5"/></svg>'
+};
+// Controls in phone coordinates (the card's own offset 8,56 added).
+const BOX={
+ dislike:{x:240,y:70,w:36,h:36},heart:{x:286,y:70,w:36,h:36},
+ likeRow:{x:240,y:70,w:82,h:36},
+ homes:{x:315,y:530,w:46,h:46},explore:{x:315,y:604,w:46,h:46},
+ column:{x:307,y:530,w:72,h:138},
+ bar:{x:0,y:761,w:390,h:83},
+ tabSaved:{x:195,y:761,w:97.5,h:60},
+ slots:{x:16,y:124,w:358,h:42},kindsSlots:{x:16,y:124,w:374,h:86},
+ tile:{x:16,y:228,w:174,h:250},boxMap:{x:16,y:66,w:358,h:44}
+};
+const pad=(b,p=8)=>({x:b.x-p,y:b.y-p,w:b.w+2*p,h:b.h+2*p});
+
+function tabs(on){return `<div class="tabs">${[["feed","Feed"],["search","Search"],["saved","Saved"],["you","You"]].map(([k,l])=>`<div data-act="tab-${k}" class="${k===on?"on":""}">${I["t_"+k]}${l}</div>`).join("")}</div>`}
+function card(i,s={}){const [n,c]=PLACES[i%3];return `<div class="card${s.out?" out":""}" data-act="card" style="background-image:url('${IMG[i%3]}')"><div class="shade"></div><div class="pill">${c}</div>
+ <div class="disc" style="left:186px">${I.mute}</div><div class="disc" data-act="dislike" style="left:232px">${I.down}</div><div class="disc" data-act="heart" style="left:278px">${s.liked?I.heartOn:I.heart}</div><div class="disc" style="left:324px">${I.share}</div>
+ <div class="colb" data-act="homes" style="top:474px"><b style="background:rgba(30,30,30,.38)">${I.homes}</b><span>Homes</span></div>
+ <div class="colb" data-act="explore" style="top:548px"><b style="background:#fff">${I.compass}</b><span>Explore</span></div>
+ <div class="name">${n}</div><div class="prog"><i></i></div></div>`}
+function feedPage(i,s){return `<div class="sb">9:41<i>●●● ▮</i></div>${card(i,s)}${tabs("feed")}`}
+function searchPage(on){const t=[0,1,2,0].map((k,j)=>`<div class="tile" data-act="tile" style="background-image:url('${IMG[(k+j)%3]}')"><i>Community</i><b>${PLACES[(k+j)%3][0]}</b><small>$450K – $900K</small></div>`).join("");
+ return `<div class="sb">9:41<i>●●● ▮</i></div><div class="sbox">⌕&nbsp; City, community or school</div><div class="mapb">Map</div>
+ <div class="slots">${["Where","Price","Home","More"].map(x=>`<div data-act="slot" class="${on===x?"on":""}" data-v="${x}">${x}</div>`).join("")}</div>
+ <div class="kinds"><div>New</div><div>Gated</div><div>On a lake</div><div>Golf</div><div>Pool</div></div>
+ <div class="grid">${t}</div>${tabs("search")}`}
+let uid=0;
+function scrim(holes){const id="m"+(++uid);return `<svg class="scrim" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><mask id="${id}"><rect width="${W}" height="${H}" fill="#fff"/>${holes.map(h=>`<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="${h.r??18}" fill="#000"/>`).join("")}</mask></defs><rect width="${W}" height="${H}" fill="${SCRIM}" mask="url(#${id})"/></svg>`+holes.filter(h=>h.ring!==false).map(h=>`<div class="ring" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px;border-radius:${h.r??18}px"></div>`).join("")}
+
+/* ---------- A: the coach marks as now, fewer steps ---------- */
+function coach(el,page,steps){
+ let k=0;
+ const draw=()=>{
+  if(k>=steps.length){el.querySelector(".ov")?.remove();return}
+  const s=steps[k],h=s.hole?pad(s.hole):null;h&&s.r!==undefined&&(h.r=s.r);
+  const below=h&&h.y+h.h/2<H/2;
+  const pos=s.foot?`bottom:${H-761+18}px`:!h?"top:34%":below?`top:${h.y+h.h+18}px`:`bottom:${H-h.y+18}px`;
+  const last=k===steps.length-1;
+  el.querySelector(".ov").innerHTML=(h?scrim([h]):scrim([]))+`
+  <div class="capt" style="${pos}">${s.arrows?'<div class="arrows">←　　→</div>':""}<h4>${s.title}</h4><p>${s.body}</p>
+  <div class="foot"><div class="dots">${steps.map((_,j)=>`<i class="${j===k?"on":""}"></i>`).join("")}</div><span class="hint">tap anywhere</span>${last?"":'<span class="skipf" data-act="skip">Skip</span>'}<div class="next" data-act="next">${last?"Done":"Next"}</div></div></div>`;
+ };
+ el.innerHTML=`<div class="phone">${page}<div class="ov"></div></div>`;
+ el.querySelector(".ov").addEventListener("click",e=>{const a=e.target.closest("[data-act]")?.dataset.act;if(a==="skip")k=steps.length;else k++;draw()});
+ draw();
+}
+const A_FEED=[
+ {hole:null,arrows:true,title:"Swipe to look around",body:"Swipe left for the next place. Swipe right to go back."},
+ {hole:BOX.likeRow,title:"Like it, or not",body:"The heart keeps it in Saved and brings more like it. The thumbs-down hides it."},
+ {hole:BOX.column,title:"Find out more",body:"Explore: schools, the commute and the homes there. Homes: what’s for sale inside."},
+ {hole:{...BOX.bar,x:97.5,w:292.5,h:70},r:16,foot:true,title:"Search, Saved, You",body:"Search finds places by budget, schools and the commute. Saved keeps what you liked. Your answers are on You."}
+];
+const A_SEARCH=[
+ {hole:BOX.kindsSlots,title:"Say what you need",body:"Tap Where, Price, Home or More, or pick a kind. The list changes as you choose."},
+ {hole:BOX.tile,title:"Watch a place",body:"Tap one to watch its film, then swipe through the rest of what you found."},
+ {hole:BOX.boxMap,title:"Know a name? Want a map?",body:"Type a city, a community or a school. Map shows the same places where they are."}
+];
+
+/* ---------- C: one page ---------- */
+function onePageFeed(el){
+ el.innerHTML=`<div class="phone">${feedPage(0,{})}<div class="ov"></div></div>`;
+ const holes=[pad(BOX.likeRow,7),pad(BOX.column,4),{x:97.5,y:764,w:292.5,h:62,r:16}];
+ el.querySelector(".ov").innerHTML=scrim(holes)+`
+ <div class="lab" style="left:228px;top:124px;width:56px;text-align:center">Hide</div>
+ <div class="lab" style="left:276px;top:124px;width:56px;text-align:center">Save</div>
+ <div class="lab r" style="right:96px;top:543px;width:190px">Homes for sale here&nbsp;→</div>
+ <div class="lab r" style="right:96px;top:617px;width:190px">Schools, commute,<br>the homes there&nbsp;→</div>
+ <div class="lab" style="left:97px;top:716px;width:98px;text-align:center;font-size:13px">Find by budget</div>
+ <div class="lab" style="left:195px;top:716px;width:98px;text-align:center;font-size:13px">What you liked</div>
+ <div class="lab" style="left:292px;top:716px;width:98px;text-align:center;font-size:13px">Your answers</div>
+ <div class="big" style="top:230px"><div style="font-size:44px;line-height:52px">←　　→</div><div style="font-size:24px;font-weight:700;margin-top:8px">Swipe for the next place</div>
+ <div style="margin-top:44px"><span class="got">Got it</span></div><div class="hint" style="margin-top:12px">or tap anywhere</div></div>`;
+ el.querySelector(".ov").addEventListener("click",()=>el.querySelector(".ov").remove());
+}
+function onePageSearch(el){
+ el.innerHTML=`<div class="phone">${searchPage()}<div class="ov"></div></div>`;
+ const b=pad(BOX.boxMap,6),s=pad(BOX.kindsSlots,6),t=pad(BOX.tile,6);
+ const n=(h,x)=>`<div class="num" style="left:${h.x+h.w-16}px;top:${h.y-10}px">${x}</div>`;
+ el.querySelector(".ov").innerHTML=scrim([b,s,t])+n(b,1)+n(s,2)+`<div class="num" style="left:${t.x+t.w-16}px;top:${t.y+8}px">3</div>
+ <div class="legend" style="top:520px"><div><i>1</i>Type a city, a community or a school — or open the Map.</div><div><i>2</i>Say what you need. The list changes as you choose.</div><div><i>3</i>Tap a place to watch its film.</div>
+ <div style="justify-content:center;margin-top:16px"><span class="got">Got it</span></div></div>`;
+ el.querySelector(".ov").addEventListener("click",()=>el.querySelector(".ov").remove());
+}
+
+/* ---------- swipe on the card (B, D) ---------- */
+function onSwipe(el,fn){let x0=null;
+ el.addEventListener("pointerdown",e=>{if(e.target.closest(".card"))x0=e.clientX});
+ el.addEventListener("pointerup",e=>{if(x0!==null&&x0-e.clientX>25){e.stopPropagation();fn()}x0=null});
+}
+function toast(ph,t,ms=1100){const d=document.createElement("div");d.className="toast";d.textContent=t;ph.appendChild(d);setTimeout(()=>d.remove(),ms)}
+
+/* ---------- B: learn by doing ---------- */
+function doing(el){
+ let i=0,liked=false,step=0;
+ el.innerHTML=`<div class="phone"></div>`;const ph=el.firstChild;
+ const tips=[
+  ()=>`<div class="hand" style="left:168px;top:330px"></div><div class="bub" style="left:70px;top:430px;max-width:none">Swipe left for the next place<small>tap anywhere else to skip</small></div>`,
+  ()=>`<div class="pulse" style="left:286px;top:70px;width:36px;height:36px"></div><div class="bub" style="right:20px;top:122px">Like it? Tap the heart.<small>it goes to Saved</small></div>`,
+  ()=>`<div class="pulse" style="left:315px;top:604px;width:46px;height:46px"></div><div class="bub" style="right:92px;top:600px">Tap Explore<small>schools, the commute, the homes</small></div>`
+ ];
+ const draw=(out)=>{ph.innerHTML=feedPage(i,{liked,out})+(step<3&&!out?tips[step]():"")};
+ const go=()=>{step++;draw();if(step===3)toast(ph,"That’s it. Enjoy!",1600)};
+ const swipe=()=>{draw(true);setTimeout(()=>{i++;liked=false;if(step===0)go();else draw()},260)};
+ onSwipe(ph,swipe);
+ ph.addEventListener("click",e=>{const a=e.target.closest("[data-act]")?.dataset.act;
+  if(step===1&&a==="heart"){liked=true;toast(ph,"Saved");go();return}
+  if(step===2&&a==="explore"){ph.insertAdjacentHTML("beforeend",`<div class="sheet"><h5>${PLACES[i%3][0]}</h5><p>Explore — schools, the commute, the homes</p><div></div><div></div><div></div></div>`);setTimeout(go,1300);return}
+  if(a==="heart"){liked=!liked;draw();return}
+  if(step<3&&!(step===0&&a==="card"))go();
+ });
+ draw();
+}
+
+/* ---------- D: a line when it is needed ---------- */
+function later(el,ff){
+ let i=0,liked=false,tip=null,seen=new Set(),timer=null;
+ el.innerHTML=`<div class="phone"></div>`;const ph=el.firstChild;
+ const T={
+  swipe:`<div class="bub" style="left:60px;top:560px">← Swipe left for the next place</div>`,
+  heart:`<div class="bub" style="right:20px;top:118px">Like it? The heart saves it.</div>`,
+  saved:`<div class="bub" style="left:150px;top:700px">Your likes are kept here ↓</div>`,
+  explore:`<div class="bub" style="right:92px;top:606px">Explore: schools, the commute, the homes →</div>`
+ };
+ const draw=(out)=>{ph.innerHTML=feedPage(i,{liked,out})+(tip&&!out?T[tip]:"")};
+ const show=k=>{if(seen.has(k))return;seen.add(k);tip=k;draw()};
+ const order=["swipe","heart","saved","explore"];
+ ff.onclick=()=>{const k=order.find(x=>!seen.has(x));if(k){if(k==="saved"){liked=true}show(k)}};
+ const swipe=()=>{clearTimeout(timer);if(tip==="swipe")tip=null;draw(true);setTimeout(()=>{i++;liked=false;if(tip)tip=null;draw();
+  if(i===2)setTimeout(()=>show("heart"),500);if(i>=3&&seen.has("saved"))setTimeout(()=>show("explore"),500)},260)};
+ el._swipe=swipe;onSwipe(ph,swipe);
+ ph.addEventListener("click",e=>{const a=e.target.closest("[data-act]")?.dataset.act;
+  if(e.target.closest(".bub")){tip=null;draw();return}
+  if(a==="heart"){liked=!liked;tip=null;draw();if(liked)setTimeout(()=>show("saved"),300);return}
+  if(a==="explore"&&tip==="explore"){tip=null;draw()}
+ });
+ draw();timer=setTimeout(()=>show("swipe"),2500);
+}
+function laterSearch(el){
+ let on=null,tip="slots";el.innerHTML=`<div class="phone"></div>`;const ph=el.firstChild;
+ const T={slots:`<div class="bub" style="left:30px;top:176px;z-index:41">Tap Where, Price, Home or More</div>`,tile:`<div class="bub" style="left:30px;top:330px">Tap to watch its film</div>`};
+ const draw=()=>{ph.innerHTML=searchPage(on)+(tip?T[tip]:"")};
+ ph.addEventListener("click",e=>{const t=e.target.closest("[data-act]");
+  if(e.target.closest(".bub")){tip=tip==="slots"?null:null;draw();return}
+  if(t?.dataset.act==="slot"){on=on===t.dataset.v?null:t.dataset.v;tip=tip==="slots"?"tile":tip;draw();return}
+  if(t?.dataset.act==="tile"&&tip==="tile"){tip=null;draw()}
+ });
+ draw();
+}
+
+const BUILD={
+ A1:el=>coach(el,feedPage(0,{}),A_FEED),
+ A2:el=>coach(el,searchPage(),A_SEARCH),
+ B1:doing,
+ C1:onePageFeed,C2:onePageSearch,
+ D1:el=>later(el,document.getElementById("ffD1")),
+ D2:laterSearch
+};
+document.querySelector('[data-swipe="D1"]').insertAdjacentHTML("afterend",'<span id="ffD1">⏩ 下一个时机</span>');
+const build=id=>BUILD[id](document.getElementById(id));
+Object.keys(BUILD).forEach(build);
+document.querySelectorAll("[data-reset]").forEach(s=>s.onclick=()=>build(s.dataset.reset));
+document.querySelector('[data-swipe="D1"]').onclick=()=>document.getElementById("D1")._swipe();
+</script>
+</body></html>
