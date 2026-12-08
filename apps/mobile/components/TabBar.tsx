@@ -22,7 +22,8 @@
  * No floating capsule: the bar stays flush to the bottom edge (owner,
  * 2026-08-14), and the cards stay the visual centre.
  * phase756: while the feed's tutorial is up the bar is dimmed with it and
- * takes no taps; a step about a tab leaves that tab lit, in a ring (`spot`).
+ * takes no taps; a tab it is about is left lit, in a ring (`spot`) — since
+ * phase784's one page, several at once.
  */
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -69,10 +70,10 @@ interface TabBarProps {
 	activeKey: string;
 	onSelect: (key: string) => void;
 	/**
-	 * The feed's tutorial is up: `"none"` dims the whole bar, a tab's key
-	 * leaves that tab lit. Absent or null when it is not up.
+	 * A tutorial page is up: the bar dims, but for the tabs named here, which
+	 * are left lit. Absent or null when none is up.
 	 */
-	spot?: string | null;
+	spot?: readonly string[] | null;
 }
 
 const BAR_HEIGHT = 62;
@@ -120,7 +121,7 @@ export function TabBar({ tabs, activeKey, onSelect, spot }: TabBarProps) {
 				>
 					<View style={styles.tutorialRow}>
 						{tabs.map((t) =>
-							t.key === spot ? (
+							spot.includes(t.key) ? (
 								<View key={t.key} style={styles.tutorialLit}>
 									<View style={styles.tutorialRing} />
 								</View>

@@ -170,6 +170,7 @@ import MapView, {
 } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { TipBubble } from "../../components/TipBubble";
 import {
 	EmptySearchActions,
 	RequestPinPanel,
@@ -201,6 +202,7 @@ import {
 	scoreContext,
 	scorePlace,
 } from "../../lib/feed/place-score";
+import { TIP_SHOWN_MS } from "../../lib/feed/tutorial";
 import { areaUnitId, formatPrice, specsLine } from "../../lib/saved/rows";
 import {
 	type MapRegion,
@@ -218,6 +220,12 @@ import {
 	clusterPlaces,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
+import {
+	SEARCH_TIP_AFTER_MS,
+	SEARCH_TIP_WORDS,
+	type SearchTip,
+	searchTip,
+} from "../../lib/search/tutorial";
 import { matchPlaces } from "../../lib/search/typed";
 import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
@@ -1123,6 +1131,44 @@ export default function SearchTab() {
 		!!guide.box &&
 		!!guide.switch;
 
+	/**
+	 * The one-line tips (phase784, `lib/search/tutorial.ts`): on a later visit
+	 * to the list, once each — the slots while nothing is chosen, a place once
+	 * something is. Not on the visit the page was shown in: it has just said
+	 * all of this.
+	 */
+	const [tip, setTip] = useState<SearchTip | null>(null);
+	const listUp =
+		tabFocused &&
+		guideHydrated &&
+		guideDone &&
+		!showMap &&
+		!showResults &&
+		!focused &&
+		!pinMode;
+	const chosen = foundIds !== null;
+	const pageShownHere = useRef(false);
+	useEffect(() => {
+		if (showGuide) pageShownHere.current = true;
+		else if (!tabFocused) pageShownHere.current = false;
+	}, [showGuide, tabFocused]);
+	useEffect(() => {
+		setTip(null);
+		if (!listUp || pageShownHere.current) return;
+		const owed = searchTip(chosen, useTutorialStore.getState().tipsSeen);
+		if (!owed) return;
+		const timer = setTimeout(() => {
+			useTutorialStore.getState().seeTip(owed);
+			setTip(owed);
+		}, SEARCH_TIP_AFTER_MS);
+		return () => clearTimeout(timer);
+	}, [listUp, chosen]);
+	useEffect(() => {
+		if (!tip) return;
+		const timer = setTimeout(() => setTip(null), TIP_SHOWN_MS);
+		return () => clearTimeout(timer);
+	}, [tip]);
+
 	return (
 		<View style={styles.screen}>
 			{/* Map body */}
@@ -1806,6 +1852,13 @@ export default function SearchTab() {
 				)}
 
 				{showGuide && <SearchTutorial boxes={guide} onDone={finishGuide} />}
+				{tip && listUp && (
+					<TipBubble
+						words={SEARCH_TIP_WORDS[tip]}
+						place={styles.tip}
+						onDismiss={() => setTip(null)}
+					/>
+				)}
 			</View>
 
 			{/* A request's pin (phase625): the map is up with a pin at its
@@ -2134,6 +2187,13 @@ function CandidatePin({
 }
 
 const styles = StyleSheet.create({
+	/** A one-line tip (phase784): over the Map button, at the list's foot. */
+	tip: {
+		left: 16,
+		right: 16,
+		bottom: SWITCH_FOOT + VIEW_SWITCH_HEIGHT + 12,
+		alignItems: "center",
+	},
 	screen: { flex: 1, backgroundColor: colors.bg },
 	candidateDotOn: { backgroundColor: colors.cta },
 	centerPinWrap: {

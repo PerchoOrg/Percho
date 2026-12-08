@@ -1,25 +1,29 @@
 /**
  * The feed's first-visit tutorial (phase416; owner, 2026-11-28: 「第一次使用
- * 应该给一套教程」): a few steps over the first card, each one lighting the
- * control it is about, then two about tabs in the bar (phase756).
+ * 应该给一套教程」). One page since phase784 (owner, off `/demos/tutorial-v1`:
+ * 「c+d」): over the first film, the thumbs-down and the heart, Explore (and
+ * the button over it) and the Search, Saved and You tabs are lit at once,
+ * each with a few words beside it; "Swipe for the next place" in the middle.
+ * A tap anywhere closes it.
  *
- * The steps are data (`lib/feed/tutorial.ts`). This file only knows where on
+ * The words are data (`lib/feed/tutorial.ts`). This file only knows where on
  * the card each control is — which it reads from the same constants the card
- * draws them with. The page itself is `TutorialOverlay` (phase758, shared
- * with the Search tab's walk-through).
+ * draws them with (`cardControls`, which the one-line tips use too). The page
+ * itself is `TutorialOverlay`.
  */
-import { useEffect, useState } from "react";
-import {
-	type TutorialTarget,
-	isTabTarget,
-	tutorialSteps,
-} from "../../lib/feed/tutorial";
+import { useEffect } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { FEED_PAGE, deckWords, union } from "../../lib/feed/tutorial";
 import { trackUsage } from "../../lib/usage/track";
 import { useTutorialStore } from "../../state/tutorial";
+import { textStyles } from "../../theme/typography";
 import {
+	GotIt,
+	TUTORIAL_LABEL_LINE,
 	type TutorialBox,
 	TutorialOverlay,
-	WINDOW_PAD,
+	padded,
+	tutorialLabel,
 } from "../TutorialOverlay";
 import { CORNER_DISC, CORNER_GAP, CORNER_INSET } from "../cards/CardCorner";
 import {
@@ -30,34 +34,30 @@ import {
 	ACTION_GAP,
 } from "../cards/CommunityFace";
 
-interface FeedTutorialProps {
-	/** The card in front, in the coordinates of the view this fills. */
-	card: TutorialBox;
-	/** The card has a share disc, which sits in the corner past the heart. */
-	shared: boolean;
-	/** The button over Explore, when the card has one. */
-	deckLabel?: string;
-	/** The last step's button, or Skip. */
-	onDone: () => void;
+/** Where the card's controls are, in the coordinates the card box is in. */
+export interface CardControls {
+	dislike: TutorialBox;
+	heart: TutorialBox;
+	explore: TutorialBox;
+	/** The button over Explore (`Homes` / `Community`). */
+	deck: TutorialBox;
 }
 
-/** Where a step's control is on the card; null for a step that is not about one. */
-function windowFor(
-	target: TutorialTarget,
+export function cardControls(
 	card: TutorialBox,
+	/** The card has a share disc, which sits in the corner past the heart. */
 	shared: boolean,
-): TutorialBox | null {
+): CardControls {
 	const disc = (fromRight: number): TutorialBox => ({
 		x:
 			card.x +
 			card.width -
 			CORNER_INSET -
 			CORNER_DISC -
-			fromRight * (CORNER_DISC + CORNER_GAP) -
-			WINDOW_PAD,
-		y: card.y + CORNER_INSET - WINDOW_PAD,
-		width: CORNER_DISC + WINDOW_PAD * 2,
-		height: CORNER_DISC + WINDOW_PAD * 2,
+			fromRight * (CORNER_DISC + CORNER_GAP),
+		y: card.y + CORNER_INSET,
+		width: CORNER_DISC,
+		height: CORNER_DISC,
 	});
 	// The column at the card's lower right: Explore, and the deck over it
 	// when the card has one. `fromBottom` counts buttons up from the lowest.
@@ -68,27 +68,36 @@ function windowFor(
 			card.height -
 			ACTIONS_BOTTOM -
 			(fromBottom + 1) * ACTION_CELL -
-			fromBottom * ACTION_GAP -
-			WINDOW_PAD,
+			fromBottom * ACTION_GAP,
 		width: ACTIONS_WIDTH,
-		height: ACTION_CELL + WINDOW_PAD * 2,
+		height: ACTION_CELL,
 	});
-	switch (target) {
-		case "none":
-		case "you":
-		case "search":
-			return null;
-		// The row reads mute, thumbs-down, heart, share: the heart is one in
-		// from the corner when the card can be shared.
-		case "heart":
-			return disc(shared ? 1 : 0);
-		case "dislike":
-			return disc(shared ? 2 : 1);
-		case "explore":
-			return action(0);
-		case "deck":
-			return action(1);
-	}
+	// The row reads mute, thumbs-down, heart, share: the heart is one in from
+	// the corner when the card can be shared.
+	return {
+		heart: disc(shared ? 1 : 0),
+		dislike: disc(shared ? 2 : 1),
+		explore: action(0),
+		deck: action(1),
+	};
+}
+
+/** A label's width beside the column. */
+const SIDE_LABEL = 200;
+/** A label under a corner disc. */
+const DISC_LABEL = 64;
+/** The tabs the page lights. */
+const LIT_TABS = FEED_PAGE.tabs.map((t) => t.key);
+/** The bar's four tabs, in order — where each lit tab's words sit. */
+const BAR_ORDER = ["feed", "search", "saved", "you"];
+
+interface FeedTutorialProps {
+	/** The card in front, in the coordinates of the view this fills. */
+	card: TutorialBox;
+	shared: boolean;
+	/** The button over Explore, when the card has one. */
+	deckLabel?: string;
+	onDone: () => void;
 }
 
 export function FeedTutorial({
@@ -97,43 +106,100 @@ export function FeedTutorial({
 	deckLabel,
 	onDone,
 }: FeedTutorialProps) {
-	const steps = tutorialSteps(deckLabel);
-	const [index, setIndex] = useState(0);
-
-	const step = steps[Math.min(index, steps.length - 1)];
-	// The tab bar is not on this page: it dims, and lights a step's tab, from
-	// the store (`TabBar`'s `spot`).
+	// The tab bar is not on this page: it dims, and lights the three tabs,
+	// from the store (`TabBar`'s `spot`).
 	const setBarSpot = useTutorialStore((s) => s.setBarSpot);
-	const target = step?.target ?? "none";
 	useEffect(() => {
-		setBarSpot(isTabTarget(target) ? target : "none");
-	}, [target, setBarSpot]);
-	useEffect(() => () => setBarSpot(null), [setBarSpot]);
-	if (!step) return null;
-	const last = index >= steps.length - 1;
-	const end = (skipped: boolean) => {
-		trackUsage({
-			type: "tutorial_end",
-			step: index,
-			steps: steps.length,
-			skipped,
-		});
+		setBarSpot(LIT_TABS);
+		return () => setBarSpot(null);
+	}, [setBarSpot]);
+
+	const c = cardControls(card, shared);
+	const row = padded(union(c.dislike, c.heart));
+	const column = padded(deckLabel ? union(c.deck, c.explore) : c.explore);
+	// The view this fills is the card's width and a gutter each side.
+	const pageWidth = card.x * 2 + card.width;
+	const tabWidth = pageWidth / BAR_ORDER.length;
+	const underDisc = (b: TutorialBox) => ({
+		left: b.x + b.width / 2 - DISC_LABEL / 2,
+		top: row.y + row.height + 6,
+		width: DISC_LABEL,
+	});
+	const besideColumn = (b: TutorialBox, lines: number) => ({
+		left: column.x - 10 - SIDE_LABEL,
+		top: b.y + b.height / 2 - (lines * TUTORIAL_LABEL_LINE) / 2,
+		width: SIDE_LABEL,
+	});
+
+	const done = () => {
+		trackUsage({ type: "tutorial_end", step: 0, steps: 1, skipped: false });
 		onDone();
 	};
 
 	return (
 		<TutorialOverlay
-			hole={windowFor(step.target, card, shared)}
-			title={step.title}
-			body={step.body}
-			arrows={step.target === "none"}
-			captionAtFoot={isTabTarget(step.target)}
-			dots={steps.map((s) => s.target)}
-			index={index}
-			lastLabel="Start exploring"
-			skipLabel="Skip the tutorial"
-			onNext={() => (last ? end(false) : setIndex(index + 1))}
-			onSkip={() => end(true)}
-		/>
+			holes={[row, column]}
+			closeLabel="How the feed works. Tap to start exploring."
+			onDone={done}
+		>
+			<Text style={[styles.under, underDisc(c.dislike)]}>
+				{FEED_PAGE.dislike}
+			</Text>
+			<Text style={[styles.under, underDisc(c.heart)]}>{FEED_PAGE.heart}</Text>
+			{deckLabel && (
+				<Text style={[styles.side, besideColumn(c.deck, 1)]}>
+					{deckWords(deckLabel)} →
+				</Text>
+			)}
+			<Text style={[styles.side, besideColumn(c.explore, 2)]}>
+				{FEED_PAGE.explore} →
+			</Text>
+			<View
+				style={[
+					styles.middle,
+					{ left: card.x, width: card.width, top: card.y + card.height * 0.26 },
+				]}
+			>
+				<Text style={styles.arrows}>←　　→</Text>
+				<Text style={styles.swipe}>{FEED_PAGE.swipe}</Text>
+				<View style={styles.gotIt}>
+					<GotIt />
+				</View>
+			</View>
+			{FEED_PAGE.tabs.map((t) => (
+				<Text
+					key={t.key}
+					style={[
+						styles.tab,
+						{ left: BAR_ORDER.indexOf(t.key) * tabWidth, width: tabWidth },
+					]}
+				>
+					{t.words}
+				</Text>
+			))}
+		</TutorialOverlay>
 	);
 }
+
+const styles = StyleSheet.create({
+	under: { ...tutorialLabel, position: "absolute", textAlign: "center" },
+	side: { ...tutorialLabel, position: "absolute", textAlign: "right" },
+	middle: { position: "absolute", alignItems: "center" },
+	arrows: { fontSize: 44, lineHeight: 52, color: "#FFFFFF" },
+	swipe: {
+		...textStyles.title2,
+		color: "#FFFFFF",
+		marginTop: 8,
+		textAlign: "center",
+	},
+	gotIt: { marginTop: 40 },
+	/** Just over the bar, over the tab it is about. */
+	tab: {
+		...tutorialLabel,
+		position: "absolute",
+		bottom: 8,
+		fontSize: 13,
+		lineHeight: 17,
+		textAlign: "center",
+	},
+});

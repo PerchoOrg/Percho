@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:29 UTC — phase784: the tutorial is one page (C) and one-line tips (D)
+
+**Objective**: Owner, off `/demos/tutorial-v1` (phase782): 「c+d」.
+**Actions** (`apps/mobile`):
+- `components/TutorialOverlay.tsx` — one page: the dark page is one SVG path with a hole per window (`scrimPath`, `fillRule="evenodd"`; `react-native-svg` was already in the build), a ring on each, the caller's words over it; a tap anywhere (or VoiceOver's activate) closes it. `GotIt`, `tutorialLabel`. The steps, dots, Next and Skip are gone.
+- `components/feed/FeedTutorial.tsx` — lights the thumbs-down + heart ("Hide" / "Save" under them), Explore and the button over it ("Schools, the commute, the homes there →", "Homes for sale here →" / "The communities here →"), and the Search, Saved and You tabs ("Find by budget", "What you liked", "Your answers"); "Swipe for the next place" and Got it in the middle. `cardControls` (the card's controls from its constants) is shared with the tips.
+- `components/search/SearchTutorial.tsx` — the box, slots + kinds, first tile and Map button lit and numbered 1–4; the four lines in a dark box over the Map button (its own ground, so it reads over a lit tile on a short phone).
+- `components/TabBar.tsx` / `state/tutorial.ts` — `barSpot` is a list of tabs left lit (none = all dim), so the feed page can light three.
+- Tips (D): `components/TipBubble.tsx` (small dark box, covers only itself, tap puts it away, goes after 7 s), `components/feed/FeedTips.tsx`; rules in `lib/feed/tutorial.ts` (`tipForFilm`) and `lib/search/tutorial.ts` (`searchTip`). Feed: swipe — a film 8 s unswiped (never once the buyer has left the first card); heart — the third film; Saved — the first like (which also retires the heart's); Explore — the fifth film or later, community cards only (a home's card lifts the column), retired by any Explore tap. Search: on a later visit than the page's, 4 s on the list — the slots while nothing is chosen, "Tap a place to watch its film" once something is; above the Map button, pointing at nothing (the list scrolls). Each shown once, kept in `tipsSeen`.
+- Store key `feed-tutorial:v2` → `v3`: every phone sees the one page once, his included (there is no replay).
+- Tests rewritten: `lib/feed/tutorial.test.ts`, `lib/search/tutorial.test.ts`, `state/tutorial.test.ts`. RELEASE.md: two bullets under 2026-12-08.
+**Decisions**: tips only after the page is closed; tips never chain on one card; `tutorial_end` now reports `steps: 1`.
+**Verified**: mobile tsc 0, vitest 1339, biome clean on the changed files except `renderCard`'s deps in `feed.tsx` (on main before this). **Not seen on a device** — positions are from the card's constants and the measured Search boxes; the labels beside the column and the middle block may crowd on an SE-sized phone.
+**Next steps**: his look on the phone (Metro; the page shows on the next feed open, Search's on the next Search open). OTA only on his word.
+
+---
+
 ## 2026-12-08 03:13 UTC — phase782: a tap anywhere moves the tutorial on; demo — four ways to teach the app
 
 **Objective**: Owner: 「再优化一下辅助流程 给我几个设计 并且点击不是next的空白区域应该也可以进行下一步？」

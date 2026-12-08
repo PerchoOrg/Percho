@@ -27,6 +27,10 @@ The figures behind all of it — kinds of home, year built, size, lot, dues,
 amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
+### 2026-12-08
+- First-time guide: the home feed and Search each explain themselves on one page — every button lit at once with a few words beside it — and one tap anywhere closes it, instead of seven steps of "Next"
+- Short tips appear once each, the first time a button matters: how to move to the next place, the heart, where your likes are kept, Explore, and Search's filters
+
 ### 2026-12-07
 - Home feed: the opening questions show again which one you are on and how many there are ("Question 2 of 5"), with a short progress bar — the count follows your own answers, so someone renting sees 3
 - Search and Saved: each neighbourhood now shows a price range — what most homes there sold for over the last two years, or what is listed now where few have sold — and the Price filter finds a neighbourhood when any of its range fits
