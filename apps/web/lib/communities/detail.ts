@@ -38,7 +38,6 @@
  */
 
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
-import { AROUND_COMMUNITIES } from '@/lib/communities/around';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
@@ -291,7 +290,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   const segments = uid ? videos.segmentsByCommunity.get(row.id) : undefined;
   // The feed's rule (`/api/mobile/feed`): the body cut only where the card
   // draws its own last page.
-  const body = AROUND_COMMUNITIES.has(row.slug) ? videos.bodyByCommunity.get(row.id) : undefined;
+  const body = videos.bodyByCommunity.get(row.id);
   const detail = projectCommunityDetail(row, poiCounts[row.id], videoUrl, segments);
   if (!detail) return detail;
   const glance = communityGlance({

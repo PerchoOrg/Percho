@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 16:15 UTC — phase807: every Percho film ends on its places page — no list
+
+**Objective**: Owner after reviewing the remaining 26: 「尾页去掉字 加上hightlights是默认的 现在是管线里的默认一部 全部都要」, then 「对剩余的26部 重新拍管线 fmls做社区内容 不要有重复的！做好一个我查一个 我一个一个审核」.
+**Actions**: `AROUND_COMMUNITIES` / `AROUND_CITIES` removed. `fetchCommunityAround` and the city answer no longer return an empty page for an unlisted slug; the feed card, a community's and a city's detail hand out the cut without the end card wherever one exists. A Spotlight still ends on its agent's card (the phone asks only for Percho's films). A film without that cut — the 26 not yet re-made — stops just before its name card on the whole film and shows the page; its music stops there rather than fading (the cut that fades comes with each re-make).
+**Also**: an interrupted command of mine had run `around` for Aberdeen and Arbors at Richland Creek before he stopped it (places linked, notes) — harmless, part of their re-make anyway.
+**Verified**: web tsc 0 (a stale `.next/types` in ws7 cleared), vitest lib/communities + lib/cities + lib/feed 441, biome clean.
+**Next**: the 26, one at a time — full pipeline, FMLS photos read on a contact sheet, no repeated shots, off air, he reviews each before it goes live.
+
 ## 2026-12-08 16:14 UTC — phase806.2: landing demo v3 — four tabs (Buyers, Agents, Builders, About) and the information a landing page carries
 
 **Objective**: Owner on `/demos/landing-v2`: 「应该有不同的tab / buyer是第一位 agents builders在另外tabs 同时还要有别的信息 你参考参考别的landing page」.

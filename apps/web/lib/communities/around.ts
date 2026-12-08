@@ -43,64 +43,14 @@ import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
 
 /**
- * The communities whose cards end on this page (phase667). Every other
- * community gets an empty answer, and its film plays to its own end as before.
- * Owner 2026-12-04, sending the page to store users: 「只做Avensong一个 之前说过了
- * 没有approval之前不要大规模重组」 — one community until he approves the rest.
- * Windward on his word, 2026-12-05 (phase710). Five more 2026-12-07 (phase755),
- * films already inside the shot rules, each its shipped cut unchanged:
- * 「先做需要改动少 争议少的 再一个一个看剩下的」.
+ * Every Percho film ends on this page — a community's and a city's (phase807;
+ * owner 2026-12-08: 「尾页去掉字 加上hightlights是默认的 现在是管线里的默认一部 全部
+ * 都要」). Until then a list named the films that did (phase667 Avensong alone,
+ * then 28 communities and the 8 cities); the rest stopped on their name card.
+ * A Spotlight still ends on its agent's card: the phone asks for this page only
+ * for Percho's own films (`CommunityFace`). A film without a cut that leaves the
+ * card out stops just before it (`endCardAt` on the whole film).
  */
-export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set([
-  'avensong',
-  'windward',
-  'bellmoore-park',
-  'riverwalk-3',
-  'grand-cascades',
-  'arden-on-lanier',
-  'fripp-island',
-  // phase766: the first films trimmed of their surplus shops.
-  'martin-s-landing-2',
-  'cardinal-lake',
-  'suwanee-green',
-  'towne-village-at-suwanee-dam',
-  'millcroft',
-  'great-sky',
-  'westside-commons',
-  'hedgerows',
-  // phase781: batch 2's sample.
-  'sterling-on-the-lake',
-  // phase789: batch 2.
-  'waterside-norcross',
-  'st-marlo',
-  'northbrooke-cumming',
-  'wild-timber',
-  'harvest-park',
-  'rivermoore-park',
-  'sugarloaf-country-club',
-  'millwater-crossing-at-hamilton-mill',
-  'wards-crossing',
-  'reunion-country-club',
-  'hillshire-commons',
-  'governors-preserve',
-]);
-/**
- * The cities whose cards end on it (phase714): Suwanee first, on his word
- * (2026-12-06). A city goes in only once the app that draws a city's page is
- * on phones — this set is also what hands a city's card the cut without its
- * end card, and an app that cannot draw the page would just lose the card.
- * (The OTA that carries it went out 2026-12-06, groups `90e8f95f` / `3e1d4c68`.)
- */
-export const AROUND_CITIES: ReadonlySet<string> = new Set([
-  'suwanee-ga',
-  'alpharetta-ga',
-  'johns-creek-ga',
-  'cumming-ga',
-  'buford-ga',
-  'duluth-ga',
-  'peachtree-corners-ga',
-  'sugar-hill-ga',
-]);
 
 /** How long before the end card the phone stops the film. */
 const END_CARD_LEAD_S = 1;
@@ -813,9 +763,6 @@ export async function fetchCommunityAround(
     .maybeSingle();
   if (error) throw new Error(`around: community read failed: ${error.message}`);
   if (!community) return null;
-  const empty: AroundDTO = { community: { name: community.name }, kinds: [] };
-  if (!AROUND_COMMUNITIES.has(community.slug)) return empty;
-
   const [film, links, notes] = await Promise.all([
     sb
       .from('tour_assemblies')
@@ -881,9 +828,6 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     .maybeSingle();
   if (error) throw new Error(`around: city read failed: ${error.message}`);
   if (!city) return null;
-  const empty: AroundDTO = { community: { name: city.name }, scope: 'city', kinds: [] };
-  if (!AROUND_CITIES.has(city.slug)) return empty;
-
   const [film, links] = await Promise.all([
     sb
       .from('city_tour_assemblies')

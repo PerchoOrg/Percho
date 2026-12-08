@@ -21,7 +21,6 @@
  * notes, of no use to a reader.
  */
 
-import { AROUND_CITIES } from '@/lib/communities/around';
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
@@ -126,12 +125,11 @@ type AssemblyRow = {
 };
 
 /**
- * The cut without the end card, for a city whose film ends on the page after
- * it (phase714, `AROUND_CITIES`) — the phone draws that page where the card
- * was. Null for every other city, and for a cut that has no such copy.
+ * The cut without the end card — every city's film ends on the page after it
+ * (phase714; for all since phase807), drawn where the card was. Null for a cut
+ * that has no such copy.
  */
-function bodyUid(slug: string, row: AssemblyRow): string | null {
-  if (!AROUND_CITIES.has(slug)) return null;
+function bodyUid(row: AssemblyRow): string | null {
   return row.body_stream_uid && row.body_stream_uid !== row.cf_stream_uid
     ? row.body_stream_uid
     : null;
@@ -169,7 +167,7 @@ export async function fetchCityFilms(
     if (!film?.cf_stream_uid || !city.geo_unit_id) continue;
     // The card plays the body cut where it draws its own last page, and its
     // place labels and chapters are measured on that cut.
-    const body = bodyUid(city.slug, film);
+    const body = bodyUid(film);
     const cut = tourSegments(film.ordered_clips, undefined, body !== null);
     films.set(city.geo_unit_id, {
       slug: city.slug,
@@ -294,7 +292,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
           }),
         );
       segments = pageSegments(false);
-      const body = bodyUid(city.slug, row);
+      const body = bodyUid(row);
       if (body) {
         bodyCut = { bodyVideoUrl: streamManifestUrl(body), bodyTourSegments: pageSegments(true) };
       }
