@@ -428,8 +428,8 @@ function PlaceCard(props: {
 			<Text style={styles.foundSmall}>
 				{[place.city, place.state].filter(Boolean).join(", ")}
 				{place.hasFilm
-					? " · it has a Percho film — yours will be your own version"
-					: " · no film yet — yours will be the one buyers see"}
+					? " · it has a Percho tour — yours will be your own version"
+					: " · no tour yet — yours will be the one buyers see"}
 			</Text>
 			<View style={styles.two}>
 				<Pressable

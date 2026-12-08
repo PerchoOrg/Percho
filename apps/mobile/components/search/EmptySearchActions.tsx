@@ -149,7 +149,7 @@ export function EmptySearchActions({
 										{c.name}
 									</Text>
 									<Text style={styles.candSub} numberOfLines={1}>
-										{[c.city, c.slug ? "Watch its film" : null]
+										{[c.city, c.slug ? "Watch its tour" : null]
 											.filter(Boolean)
 											.join(" · ") || "Community"}
 									</Text>

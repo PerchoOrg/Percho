@@ -313,7 +313,7 @@ function PlacesTile({
 			<Text style={parts.tileLabel}>On Percho here</Text>
 			{cities.length === 0 && communities.length === 0 ? (
 				<Text style={[parts.foot, styles.placesEmpty]}>
-					No films in this county yet.
+					No tours in this county yet.
 				</Text>
 			) : (
 				<ScrollView

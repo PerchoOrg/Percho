@@ -33,7 +33,7 @@ const STEPS: readonly SearchTutorialStep[] = [
 	{
 		targets: ["tile"],
 		title: "Watch a place",
-		body: "Tap one to watch its film, then swipe through the rest of what you found.",
+		body: "Tap one to watch its tour, then swipe through the rest of what you found.",
 	},
 	{
 		targets: ["box", "switch"],

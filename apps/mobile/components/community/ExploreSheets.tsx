@@ -404,7 +404,7 @@ function Nearby({
 					</Text>
 				</View>
 			)}
-			<Text style={styles.title}>Places in the film, by distance</Text>
+			<Text style={styles.title}>Places in the tour, by distance</Text>
 			<View style={styles.block}>
 				<StopStrip view={view} selected={stop} onSelect={setStop} />
 				<Text style={styles.caption}>

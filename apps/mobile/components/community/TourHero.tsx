@@ -642,7 +642,7 @@ export function TourHero(props: TourHeroProps) {
 					hitSlop={8}
 					accessibilityRole="button"
 					accessibilityLabel={
-						expanded ? "Back to the page" : "Watch the film full screen"
+						expanded ? "Back to the page" : "Watch the tour full screen"
 					}
 					style={({ pressed }) => [
 						styles.openFilm,

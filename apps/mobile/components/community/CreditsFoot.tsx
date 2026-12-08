@@ -45,12 +45,12 @@ export function CreditsFoot({
 					{!!sources && <Text style={styles.line}>{sources}</Text>}
 					{google.length > 0 && (
 						<Text style={styles.line}>
-							Film photos by {google.join(", ")}, via Google Maps.
+							Tour photos by {google.join(", ")}, via Google Maps.
 						</Text>
 					)}
 					{commons.length > 0 && (
 						<Text style={styles.line}>
-							Film photos from Wikimedia Commons by{" "}
+							Tour photos from Wikimedia Commons by{" "}
 							{commons.map((c, i) => (
 								<Text
 									key={c.url}

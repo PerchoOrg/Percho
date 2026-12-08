@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 10:35 UTC — phase804: the app says "tour", not "film" — 1.1.4 (33) replaces 32; store screenshots uploaded
+
+**Objective**: Owner, offered build 33 or an OTA for the app's own "film" wording after phase802.1: 「33」. Then 「ok」 on the screenshots.
+**Actions**:
+- `apps/mobile`, every "film" a person reads or hears: "Watch its tour" (empty search), "Tap one to watch its tour…" (Search guide), "Places in the tour, by distance" (Explore sheet), "Watch the tour full screen" (VoiceOver), "No tours in this county yet.", "Tour photos by … / from Wikimedia Commons" (credits), the Spotlight form's "it has a Percho tour" / "no tour yet". Code names, routes, comments and debug labels keep "film". The mobile API sends no "film" text. Mobile tsc 0, vitest 1345, biome clean.
+- `eas build` from the branch before merging (main `11163a49` + the strings commit) → EAS `fbc383f5-ad94-40e1-bc09-23de7193999b`, FINISHED, **1.1.4 (33)**, runtime `8aeb975e516d3ab6f89f42bdf37381178254212a`; `eas submit` (ASC key in `eas.json` locally, reverted); to `Internal` and attached to version 1.1.4 in place of 32.
+- Screenshots: the ten of phase802.1 uploaded to version 1.1.4's `APP_IPHONE_65` and `APP_IPHONE_67` (the nine carried over from 1.1.3 replaced; 1.1.3's own sets untouched), all `COMPLETE` (`~/.asc-tools/shots-114.mjs`). Taken on 32 — none of the changed words is on them.
+- Phase number: first pushed as `phase803/tour-not-film`; another session had merged a phase803 minutes earlier, so this is phase804.
+- A stray `{"expo":{}}` `app.json` at the repo root, written by `eas` when run from there, deleted (never committed).
+**⚠ OTA**: main's fingerprint is now `8aeb975e…`; nothing goes to it until 1.1.4 is released.
+**Not changed**: the website still says "film" — not asked to.
+**Next steps**: he presses Add for Review in App Store Connect, then Release when approved.
+
 ## 2026-12-08 09:27 UTC — phase803: demo — eight community films re-made under phase800 (FMLS footage, shops last, about a minute), off air
 
 **Objective**: Owner: 「把剩下几个也按照这个重新做了 总体时间控制在60秒左右」 — Rivermoore, Sugarloaf, Millwater, Ward's Crossing, Reunion, Hillshire, Governors Preserve, and Harvest Park again for the length.
