@@ -26,6 +26,7 @@
  * ··· menu instead: Open in Safari, and the link opens the app on this place.
  */
 import { attachHls } from '@/app/(public)/_components/feed/attach-hls';
+import { VISION } from '@/lib/copy/site';
 import type { WatchCta } from '@/lib/share/app-links';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -58,9 +59,6 @@ export type WatchFilmProps = {
     credit: string;
   };
 };
-
-/** What Percho is for, in the owner's words. */
-const VISION = 'Feel the neighborhood first, then find your home.';
 
 export function WatchFilm({ name, line, film, cta, footnote, agent }: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);

@@ -1,4 +1,5 @@
 import './globals.css';
+import { SITE_DESCRIPTION } from '@/lib/copy/site';
 import { APP_STORE_ID } from '@/lib/share/app-links';
 import type { Metadata } from 'next';
 import { Inter, Source_Serif_4 } from 'next/font/google';
@@ -24,7 +25,7 @@ const serifDisplay = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: { default: 'Percho', template: '%s | Percho' },
-  description: 'Property swipe platform for US homebuyers — vertical video feed for listings.',
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
   // Safari's Smart App Banner on every page (phase544). A shared page sets its
   // own, with the page as the app's argument (`sharedPageMetadata`).

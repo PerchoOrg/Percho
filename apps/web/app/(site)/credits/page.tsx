@@ -1,12 +1,12 @@
-import { LegalLayout } from '@/app/_components/LegalLayout';
+import { LegalLayout } from '../_components/LegalLayout';
 
 export const metadata = {
   title: 'Credits — Percho',
-  description: 'Music and photo credits for the films in Percho.',
+  description: 'Music and photo credits for the tours in Percho.',
 };
 
 /**
- * The CC BY 4.0 attribution for the film soundtrack. The iOS You tab links
+ * The CC BY 4.0 attribution for the tours' soundtrack. The iOS You tab links
  * here instead of printing the credit (owner, 2026-11-24) — 4.0 §3(a)(2)
  * allows the attribution to be a link to a page that carries it.
  *
@@ -41,7 +41,7 @@ export default function CreditsPage() {
       </p>
 
       <h2>Photos</h2>
-      <p>The photos in each film are credited on that neighbourhood&apos;s page.</p>
+      <p>The photos in each tour are credited on that neighborhood&apos;s page.</p>
     </LegalLayout>
   );
 }
