@@ -68,25 +68,27 @@ export type PlaceBlockKind =
 	| "empty";
 
 /**
- * A question card has no place and must not borrow one. In its place, how far
- * through the opening questions this person is:
+ * A question card has no place and must not borrow one. In its place, a
+ * title that says how few questions there are, and what an answer is for:
  *
- *     Question 2 of 2
- *     ▬▬ ▭▭
+ *     One quick question
  *     So we show you the right places.
  *
- * and, on the trade-offs after the opening, "Trade-off" over what an answer
- * does and the way to the You tab, where the answers are kept and changed.
+ * — "One last question" on the last of this person's own path
+ * (`openingPath`), when there was one before it — and, on the trade-offs
+ * after the opening, "Trade-off" over what an answer does and the way to the
+ * You tab, where the answers are kept and changed.
  *
- * The count and the bar came in with phase753, went out with phase763 (「不用
- * 写一共几个问题 还有进度」, when there were nine) and came back with phase779
- * (「还是改成之前问题进度模式 现在很confuse」): with questions between films,
- * nothing else says how many are left. The count is of this person's own path
- * (`openingPath`) — fewer once the first answer says they are not buying.
+ * A count and a bar of steps came in with phase753, went out with phase763
+ * (「不用写一共几个问题 还有进度」, when there were nine), came back with
+ * phase779 (「还是改成之前问题进度模式 现在很confuse」) and went out again with
+ * phase788, once there were two (「1 of 2 没必要了 换一个title」).
  *
  * The line read "never hide a place" until a buyer looking at homes could be
  * dealt a deck without the places over their budget (phase759).
  */
+const FIRST_LEAD = "One quick question";
+const LAST_LEAD = "One last question";
 const TRADEOFF_LEAD = "Trade-off";
 const MOVE_NOTE = "So we show you the right places.";
 const QUESTION_NOTE = "Places that fit your answers come first.";
@@ -116,15 +118,9 @@ export interface PlaceBlockModel {
 	mapPoint: { lat: number; lng: number; kind: "community" | "home" } | null;
 	/**
 	 * A question card's row under the line, in place of the figures; null on
-	 * every other card. `steps` is the opening questions' bar — one per
-	 * question, `on` once answered, `here` the one in front — and absent on a
-	 * trade-off; `toYou` is the link to the You tab's answers.
+	 * every other card. `toYou` is the link to the You tab's answers.
 	 */
-	question: {
-		steps?: readonly { id: string; state: "on" | "here" | "off" }[];
-		note: string;
-		toYou: boolean;
-	} | null;
+	question: { note: string; toYou: boolean } | null;
 }
 
 export interface PlaceBlockInput {
@@ -359,12 +355,8 @@ export function placeBlockModel({
 				...EMPTY,
 				activeCardId: card.id,
 				kind: "trade-off",
-				lead: `Question ${number} of ${steps.length}`,
+				lead: number > 1 && number === steps.length ? LAST_LEAD : FIRST_LEAD,
 				question: {
-					steps: steps.map((s) => ({
-						id: s.id,
-						state: s.done ? "on" : s.here ? "here" : "off",
-					})),
 					note: card.part === "move" ? MOVE_NOTE : QUESTION_NOTE,
 					toYou: false,
 				},

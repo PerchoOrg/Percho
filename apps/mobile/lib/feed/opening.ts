@@ -119,8 +119,9 @@ export function openingPath(
 /**
  * Where a question stands in this person's opening: its number, the path's
  * length, and which are answered. Counted by the answers given, so a question
- * swiped past leaves no gap. Back in phase779 (owner, 2026-12-07: 「还是改成之
- * 前问题进度模式 现在很confuse」) after phase763 took it out.
+ * swiped past leaves no gap. Drawn as "Question n of N" over a bar in
+ * phase779; since phase788 the place block reads it only to title the last
+ * question "One last question".
  */
 export function openingProgress(
 	cardId: string,

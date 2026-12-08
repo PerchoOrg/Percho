@@ -308,52 +308,44 @@ describe("opening question", () => {
 		chose: "left" as const,
 		...(option ? { option } : {}),
 	});
-	const states = (m: ReturnType<typeof model>) =>
-		m.question?.steps?.map((s) => s.state);
 
-	/** Owner, 2026-12-07: 「还是改成之前问题进度模式」 (phase779); two since phase786. */
-	it("counts from one of the two, with the question in front marked", () => {
+	/** Owner, 2026-12-08: 「1 of 2 没必要了 换一个title」 (phase788). */
+	it("titles the first question as one quick one — no count, no bar", () => {
 		const m = model({ card: opener("q-why", "move"), answers: [] });
-		expect(m.lead).toBe("Question 1 of 2");
-		expect(states(m)).toEqual(["here", "off"]);
-		expect(m.question?.toYou).toBe(false);
-		expect(m.question?.note).toBe("So we show you the right places.");
+		expect(m.lead).toBe("One quick question");
+		expect(m.lead).not.toMatch(/\d/);
+		expect(m.question).toEqual({
+			note: "So we show you the right places.",
+			toYou: false,
+		});
 	});
 
-	/** A question the deck skipped leaves no gap: the count is by answers. */
-	it("counts what was answered, not the card's own turn", () => {
+	it("titles a buyer's budget, after it, as the last", () => {
 		const m = model({
 			card: opener("q-budget", "live"),
 			answers: [answer("q-why", "buying")],
 		});
-		expect(m.lead).toBe("Question 2 of 2");
-		expect(states(m)).toEqual(["on", "here"]);
+		expect(m.lead).toBe("One last question");
 		expect(m.question?.note).toBe("Places that fit your answers come first.");
 	});
 
-	/** Answered and still in front: its step fills, the count does not move. */
-	it("fills the step of the question just answered", () => {
-		const m = model({
-			card: opener("q-why", "move"),
-			answers: [answer("q-why", "buying")],
-		});
-		expect(m.lead).toBe("Question 1 of 2");
-		expect(states(m)).toEqual(["on", "off"]);
-	});
-
-	/** A renter is asked one; so is a buyer who chose a Price in Search. */
-	it("counts to the length of this person's own path", () => {
+	/** The only question on a path is not "the last" of anything. */
+	it("calls a question with none before it a quick one", () => {
 		const renter = model({
 			card: opener("q-why", "move"),
 			answers: [answer("q-why", "renting")],
 		});
-		expect(renter.lead).toBe("Question 1 of 1");
+		expect(renter.lead).toBe("One quick question");
 		const priced = model({
 			card: opener("q-why", "move"),
 			answers: [],
 			settled: new Set(["q-budget"]),
 		});
-		expect(priced.lead).toBe("Question 1 of 1");
+		expect(priced.lead).toBe("One quick question");
+		// The budget, when why was swiped past.
+		expect(model({ card: opener("q-budget", "live"), answers: [] }).lead).toBe(
+			"One quick question",
+		);
 	});
 
 	/** Other cards carry no question row. */

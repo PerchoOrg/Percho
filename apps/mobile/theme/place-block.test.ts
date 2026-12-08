@@ -276,10 +276,8 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
-		// The page's white, and a question's bar's empty step (phase753, phase779).
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
 			"backgroundColor: colors.bg",
-			"backgroundColor: colors.border",
 		]);
 	});
 

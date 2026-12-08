@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:53 UTC — phase788: the opening questions are titled, not counted — "One quick question", "One last question"
+
+**Objective**: Owner after phase786: 「1 of 2 没必要了 换一个title」.
+**Actions** (`apps/mobile`): `lib/feed/place-block.ts` — the opener's lead is `One quick question`, or `One last question` on the last of the person's path when one came before it (a buyer's budget); `question.steps` gone. `components/feed/PlaceBlock.tsx` and `theme/place-block.test.ts` back to their state before phase779 (no bar; note 15). `openingProgress` stays, read for the number and the path's length. Tests: `place-block.test.ts` three on the titles (renter, a Price set in Search, a budget with why swiped past are all "quick").
+**Decisions**: the title is mine — he asked for one and named none. Took the bar out with the count: with two questions it carries the same "1 of 2". "One quick/last question" says how few there are without a number, which was the confusion phase779 answered.
+**Verified**: mobile tsc 0, vitest mobile 1340, biome clean on the changed files. **Not seen on a device.**
+**Next steps**: his look; an OTA on his word.
+
+---
+
 ## 2026-12-08 03:48 UTC — phase787: demo — five facts above a community card (nothing built)
 
 **Objective**: Owner sent the five things a buyer wants to know, in order (price, school, commute, what the budget buys, why here) and asked for the design of the block above the feed's community card.
