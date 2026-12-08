@@ -94,7 +94,7 @@ async function readCuts(svc: Svc): Promise<FilmCut[]> {
 
 export default async function MusicPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect('/dashboard');
+  if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
   const svc = createServiceClient();
   const [state, cuts, ...lists] = await Promise.all([

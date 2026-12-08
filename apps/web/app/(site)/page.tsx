@@ -8,6 +8,9 @@ import { PlayButton } from './_components/Player';
 import { TourFrame, TourTile } from './_components/Tour';
 import { siteMetadata } from './_components/metadata';
 
+/** Rebuilt at most every ten minutes, so a new tour and the counts reach the page without a deploy. */
+export const revalidate = 600;
+
 export const generateMetadata = () =>
   siteMetadata({ title: `Percho — ${VISION.replace(/\.$/, '')}`, path: '/' });
 

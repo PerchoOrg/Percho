@@ -14,7 +14,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     <div className="site">
       <PlayerProvider>
         <Header />
-        {children}
+        <main>{children}</main>
         <Footer />
       </PlayerProvider>
     </div>

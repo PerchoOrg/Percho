@@ -19,6 +19,8 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-08
+- The website is now only the new site: the older pages for browsing, searching and saving homes, and the agents' web dashboard, are gone — all of that is in the iPhone app. Old links lead to the new site
+- Signing in or creating an account on the website now ends on a page that sends you to the app, where the account works
 - Every neighbourhood and city now has a page in the new look: its tour, the facts with their sources, photos from the tour, the homes for sale there and a way into the app. Each name in the home page's list opens that page
 - A home for sale has a new page too: all its photos, price, size and who lists it
 - Privacy, Terms, Fair Housing, Contact and Credits now look like the rest of the new site

@@ -24,6 +24,31 @@ const nextConfig = {
       bodySizeLimit: '2mb',
     },
   },
+  // The older web product — the buyer pages and the agent dashboard — was
+  // removed in phase816; what it did is in the iOS app. Its addresses are in
+  // old messages, bookmarks and search results, so each still leads somewhere.
+  async redirects() {
+    const to = (destination) => (source) => ({ source, destination, permanent: false });
+    return [
+      ...[
+        '/browse',
+        '/browse/:path*',
+        '/search',
+        '/saved',
+        '/saved/:path*',
+        '/compare',
+        '/profile',
+        '/nearby',
+        '/communities',
+        '/communities/:path*',
+        '/a/:agent',
+        // An agent's own listing page; a home from FMLS lives on at `/v/fmls/<id>`.
+        '/v/:agent((?!fmls/)[^/]+)/:listing',
+      ].map(to('/')),
+      ...['/dashboard', '/dashboard/:path*'].map(to('/agents')),
+      { source: '/c/:slug/feed', destination: '/c/:slug', permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

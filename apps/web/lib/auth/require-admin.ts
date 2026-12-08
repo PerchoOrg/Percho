@@ -2,8 +2,9 @@
  * requireAdmin — server-side gate for /admin/* routes.
  *
  * Uses the normal user client (RLS-scoped) to fetch the agent row for the
- * current session. If missing, returns null (caller redirects to /login).
- * If is_admin=false, returns null (caller redirects to /dashboard).
+ * current session. Returns null when there is no session or the account is
+ * not an admin; the caller sends both to `/auth/continue`, which shows the
+ * sign-in page to one and `/welcome` to the other.
  *
  * Returns the agent row on success so the page can show "logged in as X".
  *

@@ -25,7 +25,7 @@
  * app — WeChat keeps every link in its own browser — so it points at WeChat's
  * ··· menu instead: Open in Safari, and the link opens the app on this place.
  */
-import { attachHls } from '@/app/(public)/_components/feed/attach-hls';
+import { attachHls } from '@/app/_components/attach-hls';
 import { VISION } from '@/lib/copy/site';
 import type { WatchCta } from '@/lib/share/app-links';
 import { type ReactNode, useEffect, useRef, useState } from 'react';

@@ -26,6 +26,7 @@ export function Footer() {
             <h4>For professionals</h4>
             <Link href="/agents">Agents</Link>
             <Link href="/builders">Builders</Link>
+            <Link href="/login">Sign in</Link>
           </div>
           <div>
             <h4>Company</h4>

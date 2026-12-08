@@ -7,10 +7,10 @@ describe('safeRedirectPath', () => {
   });
 
   it('falls back on missing or relative input', () => {
-    expect(safeRedirectPath(null)).toBe('/dashboard');
+    expect(safeRedirectPath(null)).toBe('/');
     expect(safeRedirectPath(undefined, '/browse')).toBe('/browse');
-    expect(safeRedirectPath('dashboard')).toBe('/dashboard');
-    expect(safeRedirectPath('https://evil.com')).toBe('/dashboard');
+    expect(safeRedirectPath('dashboard')).toBe('/');
+    expect(safeRedirectPath('https://evil.com')).toBe('/');
   });
 
   it('rejects every spelling that leaves the origin', () => {
@@ -21,7 +21,7 @@ describe('safeRedirectPath', () => {
       '/\n/evil.com',
       '/\\/evil.com',
     ]) {
-      expect(safeRedirectPath(raw)).toBe('/dashboard');
+      expect(safeRedirectPath(raw)).toBe('/');
     }
   });
 });

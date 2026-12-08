@@ -31,7 +31,7 @@ const LINK_SECONDS = 600;
 
 export default async function FmlsPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect('/dashboard');
+  if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
   const sb = createServiceClient();
   const { data } = await sb.storage

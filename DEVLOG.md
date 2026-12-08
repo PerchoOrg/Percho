@@ -22,6 +22,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 20:42 UTC — phase816: the older web product is gone — sign-in in the new look ending on the app, admin kept with its own bar and the leads list
+
+**Objective**: step 2 and step 3 of the plan the owner agreed; his word on the last report: 「全部步骤做完给我review 不要再停了」.
+**Sign-in** (owner: 「可以注册登录等 但是redirect到app上用」):
+- `/login`, `/signup`, `/forgot-password`, `/reset-password` moved into `(site)/` and drawn with the site's classes; the old `(auth)` layout and `BrandMark` deleted.
+- Every sign-in — the password form, sign-up, a reset, Google's callback — ends at `GET /auth/continue`, which sends an admin to `/admin` (or the admin page asked for) and everyone else to `/welcome`: "Percho lives in the app.", the app button, the QR code, Sign out. `lib/auth/after-sign-in.ts` is the rule, with tests: a `?redirect=` is honoured only for an admin and only into `/admin`.
+- Sign-up no longer asks "Homebuyer or Agent": an account is an account, and an agent registers in the app. (The metadata still says `buyer`, so nothing downstream changes.) "Sign in" is back in the site's footer.
+**Removed**:
+- `app/(public)/` whole: browse and its swipe feed, search, saved, compare, profile, nearby, the communities grid, a community's video feed, agents' portfolio and listing pages, the lead modal.
+- `app/dashboard/` whole: listing and community editors, uploads, analytics. `app/_actions/`. The site chrome that framed them: sidebar, top bar, bottom nav, upload sheet, the grid components, `nav-config.ts`, `MainShell`. The root layout is now `<body>{children}</body>`.
+- API routes nothing calls any more: `communities/nearby`, `nearby`, `places/*`, `video/*`, `mls/autofill`, `events`. Library modules only they used: `lib/analytics/`, `lib/buyer/`, `lib/zod/community`, `lib/zod/compare`, `lib/geo/find-community`, `lib/listings/address-autocomplete`, `lib/mls/address-autofill`, `lib/auth/viewer`, `lib/auth/login-href`; `BUYER_HOME` and `isListingRoute`. Tests of removed code went with it.
+- The middleware no longer gates `/dashboard` or redirects listing routes; it refreshes the session and nothing else.
+**Kept, and why**:
+- `POST /api/leads` — the iOS app's "Request a tour" posts it (`TourRequestSheet`). With the dashboard gone nothing would have listed what arrives, so the leads pages moved as they were to `/admin/leads` (a tab in the console), with `leads/export` and `leads/[id]/follow-up`.
+- `/api/browse/feed` — `scripts/admin/audit-listing-tax.ts` reads it. `/api/billing/*`, the webhooks, `/api/research/responses`, `/api/auth/signout`.
+- Admin: `CommunityNearbyPanel` moved from `dashboard/` to `admin/_components/`. `AdminNav` now carries the console's name and Sign out, since the site's bar above it is gone. A visitor who is not an admin goes to `/auth/continue`.
+**Old addresses** (`next.config.mjs` redirects, temporary): the buyer pages and an agent's `/a/…`, `/v/<agent>/<listing>` → `/`; `/dashboard…` → `/agents`; `/c/<slug>/feed` → `/c/<slug>`. `/v/fmls/<id>` is not caught — my first pattern did catch it and sent every home to the home page; found on the local run before anything was pushed.
+**Agents' July listings**: with the public key, 578 listings are readable signed out and all 578 are FMLS — no agent-uploaded listing was publicly shown, so their pages going takes nothing out of view. Nothing in the database or Storage was deleted. Drafts were not counted (that read needs the service key).
+**Corrected again**: the privacy policy and terms I rewrote in phase813 said the app only opens the phone's mail app to reach an agent. A home's page in the app has "Request a tour", which sends name, email, phone and message to `/api/leads`. Both now say so (§1, §2, §3, §6 of the policy; §7 of the terms).
+**Side effect worth knowing**: with no session read in the root layout, the site's pages are prerendered; `/` and `/builders` rebuild every ten minutes (`revalidate = 600`) so the counts and tours stay current.
+**Checks**: typecheck clean; `next build` succeeds; tests 1,978 pass and `devlog-order.test.ts` still fails — I set three of today's headings (phase802, 802.1, 804) to their commits' times, which cleared the pairs it had been stopping on, and it now stops on a 2026-12-07 pair (phase768 / 769) further down, with more behind it; not chased; the files I touched lint clean. On a local run against production data: the four sign-in pages 200 in the new look; `/welcome`, `/admin`, `/admin/leads` signed out → the sign-in page; every old address redirects as listed; `/v/fmls/<id>` 200.
+**Not verified**: the admin console signed in — the sign-in-as-the-owner step was refused by the permission classifier, so I have not seen `/admin` render since the chrome around it was removed. Its layout never depended on that chrome (own bar, own `<main>`), but he should open it.
+**Left as found**: `lib/poi/ingest-listing-page-photos`, `lib/poi/listing-tour-steps/job-state`, `lib/poi/outpaint` had no importer before this change either. A deeper sweep of `lib/` for code only the old pages reached (parts of `lib/feed/browse-cards`, `lib/communities/list`) is still to do. `CLAUDE.md` still describes the dashboard in places.
+
 ## 2026-12-08 20:12 UTC — phase815: a neighborhood's page, a city's page and a home's page in the new look — the old ones are gone
 
 **Objective**: step 1's second half of the plan the owner agreed (phase811's entry): 「然后接续」.
@@ -181,7 +205,7 @@ rotation, not on the way in.
 - Clip rows changed for the three re-assemblies put back. Read from production: all eight serve the new cut and its body; after-film pages 28–33 places.
 - Memory `fmls-is-the-community-footage-source` updated with what the contact sheets showed.
 
-## 2026-12-08 10:35 UTC — phase804: the app says "tour", not "film" — 1.1.4 (33) replaces 32; store screenshots uploaded
+## 2026-12-08 09:35 UTC — phase804: the app says "tour", not "film" — 1.1.4 (33) replaces 32; store screenshots uploaded
 
 **Objective**: Owner, offered build 33 or an OTA for the app's own "film" wording after phase802.1: 「33」. Then 「ok」 on the screenshots.
 **Actions**:
@@ -203,7 +227,7 @@ rotation, not on the way in.
 **Off air** (`created_at` 2026-09-01, one film at a time because they share Suwanee's park clips): Rivermoore `33a368c4`, Sugarloaf `b063c69f`, Millwater `74b83cca`, Ward's `a28b7d89`, Reunion `515faa48`, Hillshire `c53cd0f3`, Governors `6684bc09`, Harvest `ee76c094`. Read from production after: none of the eight is live. Governors voiced line by line and dropped one line (likely its last, "Riverstone Plaza storefronts…") — to fix before it goes live.
 **Page**: `/demos/batch2-recut-v1` — live and re-made side by side for each.
 
-## 2026-12-08 10:00 UTC — phase802.1: "tour", not "film", on the store page — the app is "Percho: Neighborhood Tours"; ten captioned screenshots for his review
+## 2026-12-08 09:26 UTC — phase802.1: "tour", not "film", on the store page — the app is "Percho: Neighborhood Tours"; ten captioned screenshots for his review
 
 **Objective**: Owner sent twelve captures from 1.1.4 (32) with 「不要用film这个词 用tour 包括app名字里换掉」.
 **Actions**:
@@ -212,7 +236,7 @@ rotation, not on the way in.
 **Open**: the app itself still says "film" in a few places a person reads — "Watch its film" (empty search), "Tap one to watch its film…" (Search guide), "Places in the film, by distance" (Explore sheet), the Spotlight form's "it has a Percho film…" lines, a VoiceOver label — and so does the website. Not changed: they are in the binary (build 33, or an OTA after release); asked him.
 **Next steps**: his OK on the screenshots → upload both sets; his answer on the in-app wording; he presses Add for Review.
 
-## 2026-12-08 09:40 UTC — phase802: 1.1.4 (32) from main whole — replaces 31 on the version; new store screenshots to come; not submitted
+## 2026-12-08 09:15 UTC — phase802: 1.1.4 (32) from main whole — replaces 31 on the version; new store screenshots to come; not submitted
 
 **Objective**: Owner, after being told what a stable store release still waits on: 「带所有改动 做一个新的build 发布 有新的截图」 — every app change on main, a new build, new screenshots, release.
 **Actions**:
