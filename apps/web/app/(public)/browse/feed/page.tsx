@@ -1,5 +1,9 @@
 import { BrowseFeed } from '@/app/(public)/browse/_components/BrowseFeed';
-import { fetchBrowseCards, fetchBrowseCardsByCommunitySlug } from '@/lib/feed/browse-cards';
+import {
+  EXPLORE_TAIL,
+  fetchBrowseCards,
+  fetchBrowseCardsByCommunitySlug,
+} from '@/lib/feed/browse-cards';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -54,5 +58,12 @@ export default async function BrowseFeedPage({
     if (idx >= 0) initialIndex = idx;
   }
 
-  return <BrowseFeed cards={cards} initialIndex={initialIndex} />;
+  // The whole feed is not handed to the browser at once (phase783: 4 MB at
+  // six hundred homes). `BrowseFeed` reads the next page from
+  // `/api/browse/feed` by how many cards it holds, so the unscoped feed sends
+  // its first page — through the card it was opened on — and pages from there.
+  const scoped = Boolean(community) && allCards.length > 0;
+  const first = scoped ? cards : cards.slice(0, Math.max(EXPLORE_TAIL, initialIndex + 1));
+
+  return <BrowseFeed cards={first} initialIndex={initialIndex} />;
 }

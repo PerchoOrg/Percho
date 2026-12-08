@@ -6,6 +6,23 @@
 
 ---
 
+## v1.13 — The homes for sale in every neighbourhood with a film
+
+Every neighbourhood with a film now carries the homes for sale in it — about
+580 across 55 neighbourhoods, kept up to date with FMLS every six hours. Open
+a neighbourhood and tap "Homes for sale" to swipe through them: each home is
+its own photos, all of them, moving up the screen with music, with the price,
+beds, baths and size above. A home that sells or comes off the market leaves
+on its own, and a new listing appears within hours.
+
+On the website the same homes are on each neighbourhood's page and in Explore
+today. In the app they arrive with the next update.
+
+### 2026-12-08
+- Website: Explore and home pages load a first page of homes and fetch more as you go, instead of everything at once
+
+---
+
 ## v1.12 — Find a neighbourhood by what you want
 
 Search now opens on a list of every neighbourhood with a film, and four words
