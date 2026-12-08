@@ -13,13 +13,14 @@
  * community at a time and on his word each time (Harvest Park, Vickery,
  * Hillbrooke — `ingest-community-photos.ts` with a listing's source note).
  *
- * A FALLBACK, not a second source: it runs only when the community's own
- * places hold no photo that is pending or approved — the site and Google gave
- * nothing, or `tag` rejected all of it. A community with footage of its own
- * never reaches the feed — unless a run asks for it by hand (`anyway`):
- * Palisades at Sawnee Village's own photos were a site plan and rows of
- * townhomes, so the step stood aside and the film had no pool, no playground
- * and no street of its own (owner 2026-12-03: 「pali这个没有社区的照片吗」).
+ * THE source of a community's own footage, run for every community (owner
+ * 2026-12-08: 「fmls里拿社区素材是必做步骤 主要内容来源 Google的有legal问题 我们有
+ * fmls的数据access」). It was a fallback until then — only when the community's
+ * own places had no photo (phase589), then fewer than ten (phase799) — and
+ * Harvest Park's three Google photos kept out the ten FMLS shots of its pool,
+ * clubhouse and green. Its photos land as `community_site`, which the plan
+ * ranks ahead of Places photos (`handPicked` in `shots.ts`), so Google fills
+ * only what FMLS leaves.
  *
  * Which photos is the feed's call, not a model's: `pickCommunityMedia` reads
  * `ImageOf`. Every photo lands `pending` on one synthetic place and goes
@@ -103,21 +104,7 @@ function sourceNote(p: ResoProperty): string {
     .join(', ')}`;
 }
 
-/**
- * A community with fewer photos of its own than this also gets its FMLS
- * galleries (phase799). Until then the step ran only when it had none, and
- * Harvest Park's three photos kept it out: its re-plan held two shots of the
- * community where its listings had ten (owner 2026-12-08: 「小区内的素材从fmls里看到
- * 很多高质量的 这也是管线的一部分」). Their labels are not to be trusted — read the
- * contact sheet before planning (phase641).
- */
-const OWN_PHOTOS_ENOUGH = 10;
-
-export async function runListingGalleries(
-  sb: TourDb,
-  run: RunRow,
-  { anyway = false }: { anyway?: boolean } = {},
-) {
+export async function runListingGalleries(sb: TourDb, run: RunRow) {
   if (run.scope.kind !== 'community') {
     return {
       error: 'not_supported',
@@ -129,23 +116,6 @@ export async function runListingGalleries(
     return { ok: true, added: 0, listings: 0, ...result };
   };
 
-  const { data: links } = await sb
-    .from('community_pois')
-    .select('poi_id')
-    .eq('community_id', run.entity_id)
-    .eq('intent_bucket', 'amenities');
-  const ownPoiIds = (links ?? []).map((l) => l.poi_id);
-  if (ownPoiIds.length > 0 && !anyway) {
-    const { count } = await sb
-      .from('poi_photos')
-      .select('id', { count: 'exact', head: true })
-      .in('poi_id', ownPoiIds)
-      .in('status', ['pending', 'approved']);
-    if ((count ?? 0) >= OWN_PHOTOS_ENOUGH)
-      return done({
-        skipped: `the community has ${count} photo(s) of its own`,
-      });
-  }
   if (!hasBridgeCredentials()) return done({ skipped: 'no FMLS feed credentials' });
 
   const { data: community } = await sb
