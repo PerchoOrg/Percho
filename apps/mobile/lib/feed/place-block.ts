@@ -71,8 +71,8 @@ export type PlaceBlockKind =
  * A question card has no place and must not borrow one. In its place, how far
  * through the opening questions this person is:
  *
- *     Question 2 of 5
- *     ▬▬ ▭▭ ▭▭ ▭▭ ▭▭
+ *     Question 2 of 2
+ *     ▬▬ ▭▭
  *     So we show you the right places.
  *
  * and, on the trade-offs after the opening, "Trade-off" over what an answer
@@ -134,6 +134,8 @@ export interface PlaceBlockInput {
 	communities: readonly CommunityCardV3[];
 	/** The questions answered — a question card's progress. */
 	answers?: readonly TradeoffAnswer[] | undefined;
+	/** The questions Search answered (`settledBySearch`): not counted. */
+	settled?: ReadonlySet<string>;
 }
 
 /**
@@ -253,6 +255,7 @@ export function placeBlockModel({
 	geoUnits,
 	communities,
 	answers,
+	settled,
 }: PlaceBlockInput): PlaceBlockModel {
 	// No card, no claim.
 	if (card === undefined) return EMPTY;
@@ -351,7 +354,7 @@ export function placeBlockModel({
 					question: { note: QUESTION_NOTE, toYou: true },
 				};
 			}
-			const { number, steps } = openingProgress(card.id, answers);
+			const { number, steps } = openingProgress(card.id, answers, settled);
 			return {
 				...EMPTY,
 				activeCardId: card.id,

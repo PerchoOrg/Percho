@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:48 UTC — phase786: the feed opens on one question; where someone wants to be is read from Search
+
+**Objective**: Owner on phase779's five: 「你住在亚特兰大吗 想住在哪一带附近 这些没必要， 如果没有明显的用户的benefit，多余的动作只会增加用户的流失 用户很多的动作已经说明需求了，比如filter的筛选，search的小区和城市 再想想」. My plan (nine points in chat): opening = why only, a buyer's budget after the first film unless Search has a Price; drop "how far along" too (it only set strictness, which no one sees); the feed reads the finder's conditions and the typed searches; a trade-off Search already answered is not asked. His word: 「可以」.
+**Actions** (`apps/mobile`):
+- `lib/feed/content.ts` — `q-live`, `q-near`, `q-area`, `q-stage` lose `first`/`part` and are `retired` (kept so old answers still read on You); `q-budget` is `first: 2`, `part: "live"`.
+- `lib/feed/opening.ts` — header rewritten; `newHereOf`, `stageOf`, `Stage`, the `strict` strength, `Condition.strict` and `standingOf().out` removed; `strengthOf` = `strong` for a buyer else `soft`; `dealsHomes` = a buyer; `openingPath(answers, settled?)` and `openingProgress(…, settled?)` drop what Search settled; the retired region branch of `conditionsOf` removed.
+- **New `lib/feed/search-signals.ts`** — `SearchSignals` {finder filters, kind, typed queries}; `searchMisses` (the shared finder's `misses` + the kind row), `citySearchMisses` (Where only, for a city film), `searchedLift` (a community typed by name +60, others in its city / a city typed +30), `citySearched`, `settledBySearch` (Price → `q-budget`, Home → `to-home-kind`, schools → `q-schools`, Where → `to-side`, minutes → `to-highway`, built/New → `to-trees-vs-new-streets`, dues/Low dues → `to-gate` + `to-hoa`, gated → `to-gate`, golf → `to-club`).
+- `lib/feed/generate-feed.ts` — `search` on `GenerateFeedInput` and `rerankTail`'s opts; a Search miss costs `SEARCH_MISS` (= strong, 200) and any Search condition puts the deck in fit-first order — nothing removed; `ctx.settled` skips settled questions in `pickOpener`, `pickPlaceQuestion`, `askableForHomes`. Positions: `MOVE_POSITIONS` 1, openers at even cards 2–12, trade-offs at %4==2 from `PLACE_FROM` 6. City films for everyone (`CITY_FILM_MIX` whenever a city has a film; `CITY_FIRST` gone). `HOME_AT` 1 → 3 so the first film is a community. `regionCard` / `REGION_CITIES` / `STRICT_FLOOR` removed.
+- `app/(tabs)/feed.tsx` — `searchNow()` passed to both `generateFeed` calls and `recomposeTail`; the finder and search-history stores are subscribed and the tail re-dealt on change; `settled` handed to `placeBlockModel` so the count is "1 of 1" when Search has the price.
+- `lib/feed/place-block.ts` — `settled` input. Tests: `opening.test.ts` rewritten to the two (30), `place-block.test.ts` counts of two/one, `place-score.test.ts` second question is `q-budget`, new `search-signals.test.ts` (7, on the live pool).
+**Decisions**: Search conditions order but never remove (my wording to him: 「其他社区不删，只是往后排」). Typed searches lift rather than condition — a query is weaker than a chosen filter; 60/30 against a score scale of ~100 is my call. A typed search's "那一带" is read as the same city, not the region. Finder state reaches the deck by re-dealing the unmounted tail, so the next ~4 cards held on the phone do not change. Old answers to the retired questions are ignored by the deck (a phone that answered "near where" loses that lean); the `ota/*` tags do not record their source commit, so whether phase759–779 reached store phones was not established.
+**Verified**: mobile tsc 0, vitest mobile 1341, biome clean on the changed files (the one warning, `renderCard`'s deps in `feed.tsx`, is main's). **Not seen on a device.**
+**Next steps**: his look (Reset preferences on You, and clear Search, to see the cold path); then an OTA on his word.
+
+---
+
 ## 2026-12-08 03:44 UTC — phase783: every home for sale in a filmed community is on its community — 578 homes, photos served by the feed
 
 **Objective**: Owner: 「现在把fmls 的listing全面接入communities」. Plan put to him first (nothing was built on the first ask); his answers: 「现场动 / 只做有片子的小区」 — the homes are drawn from their photos in the app (no film rendered), and only communities with a film get homes.
