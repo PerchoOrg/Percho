@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 22:04 UTC — phase822: the You tab's Recent fills with every film shown, not only hearts and thumbs-downs
+
+**Objective**: Owner: 「you tab recent里没有实时更新」; asked which case, he picked 「刷过的片子没进 Recent」. Since phase414 a swipe only turns the page, so RECENT took a row only on a heart or a thumbs-down — a buyer who had watched ten films found the strip unchanged.
+**Actions**: `lib/feed/recent.ts` — `RecentEntry.verdict` is optional (absent = only shown); `recentEntryFor` takes `undefined`; `pushRecent` keeps a row's verdict when the place is only shown again. `state/feed-session.ts` — new `recordShown(card, at)` (RECENT only: no signals, no `seenIds`); `setVerdict` / `bringBack` revert only a row that has a verdict; `bringBack` now leaves the row in RECENT, unlit, instead of removing it. `app/(tabs)/feed.tsx` — the card in front is recorded as it arrives (keyed on its id, after hydration). `app/(tabs)/you.tsx` — a tile's thumbs-down is lit only for a "left" row; a row with no verdict lights its heart from Saved. `lib/feed/taste-merge.ts` — `readTaste` keeps rows with no verdict. Tests in `recent`, `feed-session`, `taste-merge`, `verdict`.
+**Decisions**: Recorded on ARRIVAL at the front, not on leaving (`recordView`): the film he is watching when he taps You is the one he expects first. Quick flicks count too — RECENT is now a history of what was shown. `recordShown` writes nothing to `seenIds`, so dealing is unchanged. A taken-back verdict keeps its row (it is still a place he saw) — before, the row vanished; that was right only while RECENT was a verdict log. Heart lit from Saved for no-verdict rows, else a place hearted long ago (its row fallen off the 30 cap) would show an unlit heart whose tap UNsaves it. `mergeTaste` unchanged: newest row wins; a newer row with no verdict keeps both liked/passed lists.
+**Issues**: First name `front` clashed with an existing `front` in `feed.tsx` → `inFront`. Main moved (phase821.1) while working.
+**Resolution**: mobile `tsc --noEmit` clean; 1352/1352 tests; biome clean on the changed files (`pnpm lint` still reports the pre-existing errors in `app/agent/*`, `lib/agent/contact.ts`, `app.json`, `scripts/probe-session.ts`, `lib/community/around.test.ts`, and the `feed.tsx:1373` deps warning — none in this change). Reaches his phone via Metro; not OTA'd (needs his 「ota」).
+**Learnings**: Older builds reading the account's taste drop the no-verdict rows (`readTaste` used to require one) and push back without them — harmless, the rows are history only.
+**Next steps**: Look on the phone: swipe a few films, open You — the strip should start with the film just watched. If quick flicks clutter it, gate `recordShown` on a dwell time.
 ## 2026-12-08 22:02 UTC — phase821.1: an agent's account is asked no feed questions
 
 **Objective**: Owner's 「要」 to my follow-up on phase821: someone who said "I'm a real estate agent" at sign-in should not get the feed's "What brings you here?" at all.

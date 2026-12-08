@@ -83,6 +83,16 @@ describe("readTaste", () => {
 		expect(t?.signals.interest).toEqual({ b: 1 });
 		expect(t?.recent).toHaveLength(1);
 	});
+
+	it("keeps a row with no verdict — a film only shown (phase822)", () => {
+		const { verdict: _v, ...shown } = entry("c2", "right", 2);
+		const t = readTaste({
+			v: 1,
+			signals: {},
+			recent: [shown, { ...entry("c3", "right", 3), verdict: "up" }],
+		});
+		expect(t?.recent).toEqual([shown]);
+	});
 });
 
 describe("isBlankTaste", () => {

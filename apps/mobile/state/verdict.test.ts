@@ -58,7 +58,8 @@ describe("toggleLike", () => {
 		expect(toggleLike(place)).toBe(false);
 		expect(saved.ids.has("c1")).toBe(false);
 		expect(s().signals.likedCommunityIds).toEqual([]);
-		expect(s().recent).toEqual([]);
+		// The row stays, unlit (phase822).
+		expect(s().recent[0]?.verdict).toBeUndefined();
 	});
 
 	it("records nothing for a buyer who is not signed in", () => {
@@ -96,7 +97,7 @@ describe("toggleDislike", () => {
 		toggleDislike(place);
 		expect(toggleDislike(place)).toBe(false);
 		expect(s().hiddenIds).toEqual([]);
-		expect(s().recent).toEqual([]);
+		expect(s().recent[0]?.verdict).toBeUndefined();
 	});
 
 	it("needs no account", () => {
