@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 21:09 UTC — phase817: batch 3, films 1–5 re-made off air (Aberdeen, Arbors at Richland Creek, Beacon at Old Peachtree, Del Webb at Chateau Elan, Edinburgh)
+
+**Objective**: owner 「批量做5部」 — the first five of the 26 remaining batch-3 films, re-made through the full pipeline (FMLS galleries as the community's own footage, ~60 s target, no repeated shots), rendered off air for his one-by-one review.
+**Actions**:
+- FMLS contact sheets read and non-community photos marked unused before `plan` (Aberdeen 4, Arbors 11, Beacon 10, Del Webb 5, Edinburgh 16 — repeats, listing markers, labels).
+- Each plan's contact sheet read; drops recorded, then `trim-film-shops.ts --drop … --keep-line-time --off-air` after the off-air render: Aberdeen one of two near-identical tennis-court shots; Arbors a second Lanier High facade; Beacon a townhome construction site, a repeated school sign, a school sign screenshot with a web carousel's arrows; Del Webb another club's lap pool (Reunion), a school-event photo of people's backs, a second Mill Creek High; Edinburgh two of four near-identical Chattahoochee river shots and a stadium game shot.
+- Beacon's bronze "boy fishing" statue was refused by Seedance ("may contain real person") and the worker SKIPped the shot, which shortened the film and dropped its last line. The plan's shot was switched to `kenburns`/`push_in` and Beacon rendered again: 5/5 lines.
+- `scripts/admin/trim-film-shops.ts`: `--say <line>=<words>` now replaces a line the cut leaves alone too. Two lines described dropped shots without naming a place the edit finder ties to them (Beacon's "townhome streets under construction", Del Webb's "lap pools" at Reunion); the automatic rewrite of Del Webb's school line came out broken ("Middle School sets campus stages; …"). All three hand-written.
+- Shared `photo_clips` rows lengthened by `--keep-line-time` (7) restored to their first-saved lengths and re-rendered.
+- Comparison page `apps/web/public/demos/batch3a-recut-v1/` (live vs re-made, shot order, narration).
+**Results** (off air, `created_at` 2026-09-01; live → new): Aberdeen a8a3ca99 90 → 52 s · Arbors e44ba851 70 → 46 s · Beacon 5b9aea87 68 → 48 s · Del Webb 1e49f7b7 59 → 40 s · Edinburgh 3bb270a0 84 → 46 s. Every take ends below −35 dBFS; no SKIPs; no dropped lines.
+**Issues**: the films land at 40–52 s, under the 50–65 s target — the plans are 14–21 shots after the drops. Not lengthened; raise with the owner if he wants them longer.
+**Learnings**: a Seedance refusal leaves the plan naming an engine with no clip and the worker silently drops the shot — grep the assembly log for `SKIP` before reviewing a film. `offair.sh`'s narration anchor moved from the `end card` log line (gone since phase812) to `N clips`.
+**Next steps**: owner reviews each at www.percho.co/demos/batch3a-recut-v1/; go live only on his word (set `created_at` to now). Then the next five of batch 3.
+
 ## 2026-12-08 20:49 UTC — phase816.1: the home page lost its tours for a few minutes — fixed
 
 **What happened**: phase816 took the session read out of the root layout, so Next began prerendering the site's pages at build time. In a prerender the tour reads do not run (they are uncached fetches); they answer with nothing rather than failing; `fetchSiteData` took "no tours" as the answer and `unstable_cache` kept it for ten minutes. percho.co went out with a home page that had its headline and no tour, tiles, figures or directory, and `/builders` with no tour. I had checked phase816 on `next dev` and with `next build` succeeding — neither shows this; the live check's playback probe came back empty and the page was 2,000 px shorter, which is how it was caught, minutes after the deploy.
