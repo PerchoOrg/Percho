@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 07:36 UTC — phase794: demo — the block above a community card, fifth round: the film drawn as it is (nothing built)
+
+**Objective**: Owner on `/demos/card-header-v4`: 「前两行的文字挤在一起 没有层次感 community tag的位置和location重叠了 再设计」.
+**Cause of the second**: the mock left out the film's top-left place label ("0.8 mi · Webb Bridge Park", phase595), so the tag was drawn on its spot.
+**Actions**: `apps/web/public/demos/card-header-v5` — every phone now carries the film's real furniture (place label, four discs, Homes / Explore, the progress bar). The block: the name alone at 28 pt bold, the city small and grey, a hairline, then the three figures two sizes down in green over grey labels. X: city at the right end of the name's line, the tag at the film's bottom left (12 pt off the card). Y: COMMUNITY · city as a line of small type over the name, no tag on the film (30 pt off). Each on a short, a middling and the longest name, beside today's card.
+**Next steps**: his pick.
+
+---
+
 ## 2026-12-08 07:24 UTC — phase793: demo — the block above a community card, fourth round: name and city alone, the tag on the film, Map on Explore (nothing built)
 
 **Objective**: Owner on `/demos/card-header-v3`: 「把map功能放到卡片里或者explore里？把community tag放到卡片上怎么样？」, then 「出」 to my answer — Map off the block and onto the Explore page (the film's corner already holds four discs), the tag back on the film.
