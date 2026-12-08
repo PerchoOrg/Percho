@@ -29,6 +29,8 @@
  * arguments, and what the app is told while it waits.
  */
 
+import { VISION } from '../copy/site';
+
 /** The closing card's length — long enough to read a name and point a second phone at the code. */
 export const END_CARD_S = 5;
 
@@ -36,7 +38,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '10';
+export const CUT_VERSION = '11';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -262,7 +264,7 @@ ${sharer}
 <div style="margin-top:calc(var(--u)*${who ? 9 : 13});width:100%;box-sizing:border-box;padding:calc(var(--u)*4.5);border-radius:calc(var(--u)*5);background:#F1F4F0;display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
 <div class="qr" style="flex:none;box-sizing:border-box;width:calc(var(--u)*30);height:calc(var(--u)*30);padding:calc(var(--u)*2.4);border-radius:calc(var(--u)*3);background:#fff">${qrSvg}</div>
 <div style="min-width:0">
-<div style="font-size:calc(var(--u)*5.2);line-height:1.22;font-weight:700;letter-spacing:-.01em;color:${INK}">Feel the neighborhood first, then find your home.</div>
+<div style="font-size:calc(var(--u)*5.2);line-height:1.22;font-weight:700;letter-spacing:-.01em;color:${INK}">${VISION}</div>
 <div style="margin-top:calc(var(--u)*3);font-size:calc(var(--u)*3.9);font-weight:700;color:${GREEN}">Free on the App Store</div>
 </div></div>
 </div>`,

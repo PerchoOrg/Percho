@@ -128,8 +128,9 @@ export function isSubTabActive(pathname: string, sub: SubTab, all: SubTab[]): bo
 
 /**
  * Routes where chrome (BottomNav + DesktopSidebar + TopBar) hides itself
- * entirely: the swipe feed, auth screens, the landing hero, and a shared
- * link's film (`/watch/`, phase336 — the film and the app, nothing else).
+ * entirely: the swipe feed, auth screens, a shared link's film (`/watch/`,
+ * phase336 — the film and the app, nothing else), and the public site
+ * (`app/(site)/`, phase811), which has a bar and footer of its own.
  */
 const CHROME_HIDDEN_PREFIXES = [
   '/v/',
@@ -140,6 +141,14 @@ const CHROME_HIDDEN_PREFIXES = [
   '/reset-password',
   '/auth/',
   '/watch/',
+  '/agents',
+  '/builders',
+  '/about',
+  '/contact',
+  '/credits',
+  '/privacy',
+  '/terms',
+  '/fair-housing',
 ];
 
 const COMMUNITY_FEED_RE = /^\/c\/[^/]+\/feed(?:\/|$)/;

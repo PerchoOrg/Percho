@@ -1,4 +1,4 @@
-import { LegalLayout } from '@/app/_components/LegalLayout';
+import { LegalLayout } from '../_components/LegalLayout';
 
 export const metadata = {
   title: 'Privacy Policy — Percho',

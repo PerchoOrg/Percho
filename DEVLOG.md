@@ -22,6 +22,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 19:58 UTC — phase811: the new public site is the site — four tabs, the legal pages in the same look, the vision line changed everywhere
+
+**Objective**: Owner on `/demos/landing-v3`: 「很好 就用这个版本」, then: 「privacy contact等page还是redirect到legacy system，我们需要全部都统一用新的style 不要混搭 至于legacy system, 只有admin 还有用 剩余的都在ios上 给我一个plan」. Plan given in three steps; his answers: homes on the web 「先留着」; the July agent listing pages — count the real ones and show him before they go, 「好」; web sign-in 「可以注册登录等 但是redirect到app上用」; mail 「hello在明确用 其他的 如果没有用 现在规范使用方式 可以接着用」; the vision line on the shared page and the video's closing card 「可以换」. This entry is step 1's first half.
+**Actions**:
+- `apps/web/app/(site)/` — a route group with its own layout (bar with the four tabs, footer, one tour player) and its own stylesheet `site.css`, every rule under `.site`. Pages: `/` (Buyers), `/agents`, `/builders`, `/about`, and — moved from `(public)/` — `/privacy`, `/terms`, `/fair-housing`, `/contact`, `/credits`. The legal text is unchanged; only what draws it changed.
+- `lib/site/data.ts`: the pages' figures and tiles from the feed's own reads (`fetchVerticalVideos`, `fetchCommunityPoolByIds`, `fetchCityFilms`), cached ten minutes; 59 tours, 8 city tours, 701 places on the day. A hand-picked tile whose tour is withdrawn is replaced by another (`pickTours`); with no data at all the page still renders its words. `lib/copy/site.ts`: the line, the picked slugs, the sources.
+- `/contact` rewritten: `hello@` buyers and anything else; `agents@` agents and builders; `press@`; `legal@` privacy, takedowns, fair housing. "payout questions" and "listing a home" are gone.
+- The vision line: `VISION` = "Live there before you move there." on the shared page's closing card (`WatchFilm`) and on the video file's closing page (`share-cut.ts`, `CUT_VERSION` 10 → 11, so every film's shared cut is drawn again by the Mac's job; the kept bodies are reused).
+- The footer carries FMLS's technical-entity statement, as the old one did — the demo's footer had dropped it.
+- Removed with what replaced them: `app/page.tsx` (the stock-video hero), `lib/copy/landing.ts`, the old `LegalLayout` and `SiteFooter`, the `/agents` redirect of phase806. Root description, which link cards and Google showed, was still "Property swipe platform…".
+- The old chrome hides itself on the new paths (`isChromeHidden`); it goes with step 2.
+**Decisions**:
+- A scoped stylesheet, not utility classes: the approved demo's two dozen blocks repeat on nine pages and several need a counter or a drawn mark. Scoping under `.site` keeps it off the admin console and the cream pages still standing; `globals.css` has an `.eyebrow` of its own, overridden inside `.site`.
+- The directory's 59 names open `/watch/c/<slug>` (the tour alone) for now, not `/c/<slug>`: that page is still the old look, and nothing on the new site should lead into it. They move to `/c/` when it is redone.
+- No "Sign in" in the new footer until the sign-in pages are redone in step 2 — same reason. `/login` still works by address.
+- Not ISR: the root layout's old chrome reads the session, so every page renders per request; the data is cached instead.
+**Issues**: `devlog-order.test.ts` still fails on main's phase804/805 pair (another session's timestamps); the other 2,009 tests pass, typecheck clean, the new files lint clean but for two a11y warnings of the kind the film players already carry (no caption track; `role="dialog"`).
+**Verified before merge** on a local run against production data: nine pages 200, no broken image, no old sidebar or nav in any; Windward plays muted beside the headline; a tile and a city name each open the player with sound, at 1280 and at 390 wide.
+**Not done yet (the plan's remainder)**: `/c/<slug>`, `/city/<slug>` and the home pages in the new look (homes kept, with their disclosures); sign-in, sign-up and password pages in the new look, ending on "continue in the app" for everyone but an admin; then the old buyer site and the agent dashboard off, with the three pieces of admin code under `dashboard/` moved first; the count of real agents' July listings for him before their pages go.
+**For him**: `agents@`, `press@` and `legal@` have to reach a mailbox — the privacy policy, the terms and the fair-housing page all send people to `legal@`. The privacy policy says a review is shown "only after a member of our team has read them"; since the reviews change they are shown when written — the text needs his word before it changes.
+
 ## 2026-12-08 19:51 UTC — phase810.1: Echelon's off-air cut with its last line whole
 
 **Actions**: the cut take removed; re-assembled off air with the phase810 worker — the line voiced again in one request, 8.9 s, ends in quiet (`_ends_cut` false). My first re-assembly (`d97c0641`) came out 3 s short: I had put back the three clips `--keep-line-time` lengthened, and the worker rewrites `ordered_clips` with the files' real lengths, so a copy of that cut kept the short ones. Rebuilt from `5e1eb6f1`'s clip list with Entrance 4.5 / Bell Memorial 4.4 / Creekland 3.6 rendered again, then put back: `80d9ccbc…`, whole `cb19f88c…`, body `5612b94c…` 43.1 s; 5/5 lines, stored takes; the last line runs 32.1–41.0 s. `/demos/echelon-recut-v1` shows it. Live stays the old film.

@@ -6,6 +6,26 @@
 
 ---
 
+## v1.14 — A website that says what Percho is
+
+percho.co is new. It opens on one line — "Live there before you move there." —
+with a neighbourhood tour playing beside it, and you can pick a neighbourhood or
+a city and watch its tour right on the page. Below that: how the app works on
+its own screens, where every fact comes from, every neighbourhood Percho covers
+listed by town, and answers to the common questions.
+
+Agents and builders each have a page of their own, a tab away: what they can do
+with Percho, how to start, and what it costs today. An About page says what
+Percho is and is not.
+
+### 2026-12-08
+- Privacy, Terms, Fair Housing, Contact and Credits now look like the rest of the new site
+- Contact: one address for each kind of message — buyers, agents and builders, press, legal
+- A shared tour, and the video an agent downloads, now end on the new line: "Live there before you move there."
+- The old agent waiting-list page from the July event is gone
+
+---
+
 ## v1.13 — The homes for sale in every neighbourhood with a film
 
 Every neighbourhood with a film now carries the homes for sale in it — about

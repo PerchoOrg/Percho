@@ -24,11 +24,6 @@ const nextConfig = {
       bodySizeLimit: '2mb',
     },
   },
-  // `/agents` was the July 2026 meetup's waitlist page (removed in phase806);
-  // its QR code is on printed table signs, so the address still leads somewhere.
-  async redirects() {
-    return [{ source: '/agents', destination: '/', permanent: false }];
-  },
 };
 
 export default nextConfig;

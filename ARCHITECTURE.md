@@ -71,7 +71,8 @@ no URL segment) or underscored (private, never routed).
 
 | Folder | Responsibility |
 |---|---|
-| `(public)/` | Anything an unauthenticated visitor can reach — the browse feed, community pages `c/[slug]`, city pages `city/[slug]` (phase335), listing pages `v/[agentSlug]/[listingSlug]`, saved, search, profile, legal. |
+| `(site)/` | The public site (phase811): what a visitor who is not in the iOS app reads. Four tabs, each a page — Buyers (`/`), `agents/`, `builders/`, `about/` — and the legal pages (`privacy/`, `terms/`, `fair-housing/`, `contact/`, `credits/`), under one bar and footer (`layout.tsx`) and one stylesheet, `site.css`, scoped to `.site` so it reaches nothing else. White and one green, the app's look — not the cream theme of `globals.css`. The pages read `lib/site/data.ts` and `lib/copy/site.ts`; their pictures are in `public/site/`. A tour plays in the one player `_components/Player.tsx` draws. |
+| `(public)/` | The older web product, on the cream theme and the old sidebar / top bar / bottom nav — the browse feed, community pages `c/[slug]`, city pages `city/[slug]` (phase335), listing pages `v/[agentSlug]/[listingSlug]`, saved, search, profile. Owner, 2026-12-08: of all of it only `/admin` is still wanted, the rest lives in the iOS app; `c/`, `city/` and the home pages move to `(site)/` and the others go. Do not build on it. |
 | `(auth)/` | Login, signup, password reset. Its own layout. |
 | `watch/` | What a link shared from the iOS app opens (phase336): `watch/c/[slug]`, `watch/city/[slug]` — the film alone, full screen, and one button to the app. No site chrome. `watch/home/[id]` (phase404.12) is the same for a shared home, with the FMLS number, brokerage and disclosure under the button; unlisted and not indexed — the one page that shows a home while `LISTINGS_ON_WEB` is off. |
 | `dashboard/` | The agent's workspace. Listing and community editors, leads, analytics. Everything here assumes an authenticated agent. |
@@ -112,7 +113,8 @@ No React in here. If it renders, it belongs in `app/`.
 | `cloudflare/` | Cloudflare Stream URLs and thumbnails. |
 | `billing/` | Community Partner billing (phase341): an agent pays monthly through Stripe for one of a community's two partner seats. `stripe.ts` is Stripe over plain fetch plus webhook signature checks (no SDK); `partnership.ts` is the rules without I/O — seat count, hold times, and the one row update each Stripe event implies. Routes: `api/billing/checkout`, `api/billing/portal` (both 404 unless `BILLING_ENABLED=true`) and `api/webhooks/stripe`, the only writer of a partnership's status. Seats are held in SQL by `claim_partner_seat`, which only the service role may run. Nothing in the dashboard or the app links to any of it yet. |
 | `buyer/` | Anonymous-buyer identity and likes (device id, no account required). |
-| `copy/` | Static marketing copy kept out of components. |
+| `copy/` | The public site's fixed words and choices (`site.ts`): the line, which tours the pages open on, the sources the facts are credited to. |
+| `site/` | What the public site's pages read: every neighborhood and city with a tour, projected for a tile, the directory and the figures strip (`data.ts`) — the feed's own reads, cached ten minutes, so the site's numbers are never typed in. |
 | `worker-hub/` | What the `/admin` Worker console reads: the queue specs the two local workers drain, the launchd/`ps`/log readers for the box they run on, and the alert rules over both. The host readers answer "not the worker host" everywhere but the Mac mini. |
 | `perf/` | Server timing helpers. |
 | `cleanup/` | What the admin Cloudflare Stream cleanup reads: every uid the database still points at (`refs.ts`, paged — a short read would offer live videos for deletion) and the live/superseded/orphan classification. |

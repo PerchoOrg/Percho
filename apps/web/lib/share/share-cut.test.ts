@@ -65,7 +65,7 @@ describe('the drawings', () => {
     const html = endCardHtml(frame, '<svg id="qr"></svg>', { ...place, sharer: null });
     expect(html).toContain('Laurel Springs');
     expect(html).toContain('Suwanee, GA');
-    expect(html).toContain('Feel the neighborhood first, then find your home.');
+    expect(html).toContain('Live there before you move there.');
     expect(html).toContain('Free on the App Store');
     expect(html).not.toContain('Scan');
     expect(html).toContain('<svg id="qr"></svg>');
@@ -79,7 +79,7 @@ describe('the drawings', () => {
     expect(html).toContain('Dana &lt;Cole&gt;');
     expect(html).toContain('Keller Williams · 678-555-0100');
     expect(html.indexOf('Laurel Springs')).toBeLessThan(html.indexOf('Shared by'));
-    expect(html.indexOf('Shared by')).toBeLessThan(html.indexOf('Feel the neighborhood'));
+    expect(html.indexOf('Shared by')).toBeLessThan(html.indexOf('Live there before'));
     // No photo: their initials.
     expect(html).toContain('>DC<');
   });
