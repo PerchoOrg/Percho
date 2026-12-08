@@ -922,6 +922,10 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	// below is `/demos/question-card-v2` as he answered it (「好」, a fourth
 	// answer to the first, 「不要超过4个」).
 	//
+	// No "I'm an agent" since phase821 (owner, 2026-12-08: 「第一个问题也问这个
+	// 重复了」): sign-in asks agent or buyer (`/welcome`), and the You tab has
+	// the row. An "agent" answer given before still reads (`whyOf`).
+	//
 	// Two since phase786 (owner, 2026-12-07: 「你住在亚特兰大吗 想住在哪一带附近
 	// 这些没必要， 如果没有明显的用户的benefit，多余的动作只会增加用户的流失 用户
 	// 很多的动作已经说明需求了，比如filter的筛选，search的小区和城市」, then
@@ -951,7 +955,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		options: [
 			{ id: "buying", label: "Buying a home" },
 			{ id: "renting", label: "Renting" },
-			{ id: "agent", label: "I’m an agent" },
 			{ id: "exploring", label: "Just exploring" },
 		],
 	},

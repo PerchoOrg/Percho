@@ -128,7 +128,6 @@ describe("the bank's opening questions", () => {
 		expect(question("q-why").options?.map((o) => o.label)).toEqual([
 			"Buying a home",
 			"Renting",
-			"I’m an agent",
 			"Just exploring",
 		]);
 		expect(question("q-budget").options?.map((o) => o.label)).toEqual([
