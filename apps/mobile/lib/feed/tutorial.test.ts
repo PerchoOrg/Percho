@@ -1,23 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { deckWords, grow, scrimPath, tipForFilm, union } from "./tutorial";
+import { scrimPath, tutorialSteps, union } from "./tutorial";
 
-describe("the page's boxes", () => {
-	it("holds both boxes in their union", () => {
+describe("tutorialSteps", () => {
+	it("is four steps: the swipe, yes or no, find out more, the tabs", () => {
+		expect(tutorialSteps().map((s) => s.target)).toEqual([
+			"none",
+			"verdicts",
+			"actions",
+			"tabs",
+		]);
+	});
+
+	it("names the button over Explore in its own word when the card has one", () => {
+		expect(tutorialSteps("Homes")[2]?.body).toContain(
+			"Homes: what’s for sale inside",
+		);
+		expect(tutorialSteps("Community")[2]?.body).toContain(
+			"Community: the communities inside",
+		);
+		expect(tutorialSteps()[2]?.body).not.toContain(":");
+	});
+
+	it("names each step once, so its dot has its own key", () => {
+		const targets = tutorialSteps("Homes").map((s) => s.target);
+		expect(new Set(targets).size).toBe(targets.length);
+	});
+});
+
+describe("union", () => {
+	it("holds both boxes", () => {
 		expect(
 			union(
 				{ x: 10, y: 20, width: 30, height: 10 },
 				{ x: 50, y: 0, width: 10, height: 50 },
 			),
 		).toEqual({ x: 10, y: 0, width: 50, height: 50 });
-	});
-
-	it("grows a box the same on every side", () => {
-		expect(grow({ x: 10, y: 10, width: 20, height: 20 }, 8)).toEqual({
-			x: 2,
-			y: 2,
-			width: 36,
-			height: 36,
-		});
 	});
 });
 
@@ -35,30 +52,5 @@ describe("scrimPath", () => {
 		expect(d).toContain("M28 10H32A18 18 0 0 1 50 28");
 		// A hole lower than twice the radius is rounded by half its height.
 		expect(d).toContain("M25 100H75A15 15 0 0 1 90 115");
-	});
-});
-
-describe("deckWords", () => {
-	it("says what the button over Explore opens", () => {
-		expect(deckWords("Homes")).toBe("Homes for sale here");
-		expect(deckWords("Community")).toBe("The communities here");
-	});
-});
-
-describe("tipForFilm", () => {
-	it("owes nothing on the first two films", () => {
-		expect(tipForFilm(1, [])).toBeNull();
-		expect(tipForFilm(2, [])).toBeNull();
-	});
-
-	it("brings the heart on the third film, Explore from the fifth", () => {
-		expect(tipForFilm(3, [])).toBe("heart");
-		expect(tipForFilm(4, ["heart"])).toBeNull();
-		expect(tipForFilm(5, ["heart"])).toBe("explore");
-		expect(tipForFilm(9, ["heart"])).toBe("explore");
-	});
-
-	it("does not bring a tip already seen", () => {
-		expect(tipForFilm(6, ["heart", "explore"])).toBeNull();
 	});
 });

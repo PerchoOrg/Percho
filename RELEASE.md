@@ -28,8 +28,7 @@ amenities — are counted from the homes actually sold in each neighbourhood
 over the last two years.
 
 ### 2026-12-08
-- First-time guide: the home feed and Search each explain themselves on one page — every button lit at once with a few words beside it — and one tap anywhere closes it, instead of seven steps of "Next"
-- Short tips appear once each, the first time a button matters: how to move to the next place, the heart, where your likes are kept, Explore, and Search's filters
+- First-time guide: shorter — four steps on the home feed instead of seven, three on Search instead of five, with buttons that sit together shown together; a tap anywhere moves on to the next step
 
 ### 2026-12-07
 - Home feed: the opening questions show again which one you are on and how many there are ("Question 2 of 5"), with a short progress bar — the count follows your own answers, so someone renting sees 3

@@ -1,82 +1,124 @@
 /**
- * A first-visit tutorial's page (phase416, shared since phase758; one page
- * since phase784): a dark page with a lit window over each control it is
- * about, and the words its caller lays over it. A tap anywhere closes it
- * (owner, 2026-12-07: 「点击不是next的空白区域应该也可以进行下一步」, then
- * 「c+d」 off `/demos/tutorial-v1`).
+ * A first-visit walk-through's page (phase416, shared since phase758): a dark
+ * page with a lit window over each control a step is about, its words beside
+ * them, Skip, the steps as dots, and Next.
  *
  * Used by the feed's tutorial (`components/feed/FeedTutorial.tsx`) and the
  * Search tab's (`components/search/SearchTutorial.tsx`). Each knows where its
- * controls are and what to say beside them; this file draws the page.
+ * controls are; this file only draws.
  *
- * The page is one SVG path with a hole per window (`scrimPath`), so any
- * number can be lit at once; the controls under them are shown as the page
- * really draws them.
+ * The page is one SVG path with a hole per window (`scrimPath`, phase785):
+ * a step may light two controls far apart (Search's box and Map button). The
+ * controls under the windows are shown as the page really draws them.
  *
- * The whole page takes touches while it is up, the windows included, so what
- * is underneath cannot be swiped or pressed by the tap that closes it.
+ * The whole page takes touches while it is up, the window included, so what
+ * is underneath cannot be swiped and the control in the window cannot be
+ * pressed by a finger that was aiming at "Next". A tap anywhere but Skip is
+ * "Next" (owner, 2026-12-07: 「点击不是next的空白区域应该也可以进行下一步」);
+ * Skip and Next are pressables of their own, so they take their taps first.
  */
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import {
 	type LayoutChangeEvent,
+	Pressable,
 	StyleSheet,
 	Text,
-	type TextStyle,
 	View,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import {
-	type Box,
-	TUTORIAL_SCRIM,
-	grow,
-	scrimPath,
-} from "../lib/feed/tutorial";
+import { TUTORIAL_SCRIM, scrimPath } from "../lib/feed/tutorial";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
 /** A box on the page, in the overlay's own coordinates. */
-export type TutorialBox = Box;
+export interface TutorialBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
 
 /** Air between a control and the window's edge. */
 export const WINDOW_PAD = 8;
+/** Caption → window. */
+const CAPTION_GAP = 18;
 
 /** A control's box, with the window's air around it. */
 export function padded(box: TutorialBox): TutorialBox {
-	return grow(box, WINDOW_PAD);
+	return {
+		x: box.x - WINDOW_PAD,
+		y: box.y - WINDOW_PAD,
+		width: box.width + WINDOW_PAD * 2,
+		height: box.height + WINDOW_PAD * 2,
+	};
 }
 
 export function TutorialOverlay({
 	holes,
-	closeLabel,
-	onDone,
-	children,
+	title,
+	body,
+	arrows,
+	captionAtFoot,
+	dots,
+	index,
+	lastLabel,
+	skipLabel,
+	skipInFoot,
+	onNext,
+	onSkip,
 }: {
-	/** The lit windows. */
+	/** The lit windows; none for a step about the whole page. */
 	holes: readonly TutorialBox[];
-	/** What the page says to a screen reader: it is one button that closes. */
-	closeLabel: string;
-	onDone: () => void;
-	/** The words, laid over the page by the caller; they take no touch. */
-	children: ReactNode;
+	title: string;
+	body: string;
+	/** ← → over the words: the feed's swipe step. */
+	arrows?: boolean;
+	/** The words at the foot of the page, over a tab in the bar. */
+	captionAtFoot?: boolean;
+	/** One key per step, for the dots. */
+	dots: readonly string[];
+	index: number;
+	/** The last step's button. */
+	lastLabel: string;
+	/** What Skip says to a screen reader. */
+	skipLabel: string;
+	/**
+	 * Skip beside Next rather than at the top left: for a page that runs up
+	 * under the status bar and has a control of its own up there (Search).
+	 */
+	skipInFoot?: boolean;
+	onNext: () => void;
+	onSkip: () => void;
 }) {
 	const [page, setPage] = useState({ width: 0, height: 0 });
 	const onLayout = (e: LayoutChangeEvent) => {
 		const { width, height } = e.nativeEvent.layout;
 		setPage({ width, height });
 	};
+	const last = index >= dots.length - 1;
+	// The caption goes on whichever side of the windows has the room; in the
+	// middle when they are at both ends of the page.
+	const upper = holes.filter((h) => h.y + h.height / 2 < page.height / 2);
+	const caption =
+		holes.length === 0 || (upper.length > 0 && upper.length < holes.length)
+			? styles.captionMiddle
+			: upper.length > 0
+				? {
+						top: Math.max(...holes.map((h) => h.y + h.height)) + CAPTION_GAP,
+					}
+				: {
+						bottom:
+							page.height - Math.min(...holes.map((h) => h.y)) + CAPTION_GAP,
+					};
 
 	return (
 		<View
 			style={styles.root}
 			onLayout={onLayout}
-			// Every touch on the page is the tutorial's while it is up, and the
-			// first one let go closes it.
+			// Every touch on the page is the walk-through's while it is up,
+			// and one let go off the buttons moves it on.
 			onStartShouldSetResponder={() => true}
-			onResponderRelease={onDone}
-			accessible
-			accessibilityRole="button"
-			accessibilityLabel={closeLabel}
-			onAccessibilityTap={onDone}
+			onResponderRelease={onNext}
 			accessibilityViewIsModal
 		>
 			{page.width > 0 && (
@@ -102,38 +144,68 @@ export function TutorialOverlay({
 					]}
 				/>
 			))}
-			<View style={StyleSheet.absoluteFill} pointerEvents="none">
-				{children}
+
+			{!skipInFoot && (
+				<Pressable
+					onPress={onSkip}
+					hitSlop={14}
+					accessibilityRole="button"
+					accessibilityLabel={skipLabel}
+					style={styles.skip}
+				>
+					<Text style={styles.skipText}>Skip</Text>
+				</Pressable>
+			)}
+
+			<View
+				style={[
+					styles.caption,
+					captionAtFoot
+						? // Just over the bar, so it stands over the tabs that are lit.
+							{ bottom: CAPTION_GAP }
+						: caption,
+				]}
+			>
+				{arrows && (
+					<Text style={styles.arrows} accessibilityElementsHidden>
+						←　　→
+					</Text>
+				)}
+				<Text style={styles.title}>{title}</Text>
+				<Text style={styles.body}>{body}</Text>
+				<View style={styles.foot}>
+					<View style={styles.dots}>
+						{dots.map((key, i) => (
+							<View
+								key={key}
+								style={[styles.dot, i === index && styles.dotOn]}
+							/>
+						))}
+					</View>
+					<View style={styles.buttons}>
+						{skipInFoot && !last && (
+							<Pressable
+								onPress={onSkip}
+								hitSlop={14}
+								accessibilityRole="button"
+								accessibilityLabel={skipLabel}
+							>
+								<Text style={styles.skipText}>Skip</Text>
+							</Pressable>
+						)}
+						<Pressable
+							onPress={onNext}
+							accessibilityRole="button"
+							style={({ pressed }) => [styles.next, pressed && styles.pressed]}
+						>
+							<Text style={styles.nextText}>{last ? lastLabel : "Next"}</Text>
+						</Pressable>
+					</View>
+				</View>
 			</View>
 		</View>
 	);
 }
-
-/** "Got it", over "or tap anywhere": the page's close, drawn (the page itself takes the tap). */
-export function GotIt() {
-	return (
-		<View style={styles.gotItWrap}>
-			<View style={styles.gotIt}>
-				<Text style={styles.gotItText}>Got it</Text>
-			</View>
-			<Text style={styles.anywhere}>or tap anywhere</Text>
-		</View>
-	);
-}
-
-/** A line of the words beside a lit control. */
-export const TUTORIAL_LABEL_LINE = 19;
-
-/** The words beside a lit control. */
-export const tutorialLabel: TextStyle = {
-	...textStyles.body,
-	fontSize: 15,
-	lineHeight: TUTORIAL_LABEL_LINE,
-	fontWeight: "600",
-	color: "#FFFFFF",
-	textShadowColor: "rgba(0,0,0,0.4)",
-	textShadowRadius: 4,
-};
 
 const styles = StyleSheet.create({
 	root: { ...StyleSheet.absoluteFill, zIndex: 200 },
@@ -144,19 +216,46 @@ const styles = StyleSheet.create({
 		borderWidth: 2,
 		borderColor: "rgba(255,255,255,0.95)",
 	},
-	gotItWrap: { alignItems: "center" },
-	gotIt: {
-		height: 48,
-		paddingHorizontal: 30,
-		borderRadius: 24,
+	skip: { position: "absolute", top: 10, left: 20 },
+	skipText: { ...textStyles.body, color: "rgba(255,255,255,0.86)" },
+	caption: { position: "absolute", left: 24, right: 24 },
+	captionMiddle: { top: "34%" },
+	arrows: {
+		fontSize: 40,
+		lineHeight: 48,
+		color: "#FFFFFF",
+		marginBottom: 14,
+	},
+	title: { ...textStyles.title2, color: "#FFFFFF" },
+	body: {
+		...textStyles.body,
+		fontSize: 18,
+		lineHeight: 25,
+		color: "rgba(255,255,255,0.92)",
+		marginTop: 8,
+	},
+	foot: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginTop: 22,
+	},
+	dots: { flexDirection: "row", gap: 6 },
+	buttons: { flexDirection: "row", alignItems: "center", gap: 22 },
+	dot: {
+		width: 7,
+		height: 7,
+		borderRadius: 3.5,
+		backgroundColor: "rgba(255,255,255,0.35)",
+	},
+	dotOn: { backgroundColor: "#FFFFFF" },
+	next: {
+		height: 44,
+		paddingHorizontal: 22,
+		borderRadius: 22,
 		justifyContent: "center",
 		backgroundColor: "#FFFFFF",
 	},
-	gotItText: { ...textStyles.body, fontWeight: "700", color: colors.ink },
-	anywhere: {
-		...textStyles.body,
-		fontSize: 14,
-		color: "rgba(255,255,255,0.6)",
-		marginTop: 12,
-	},
+	nextText: { ...textStyles.body, fontWeight: "600", color: colors.ink },
+	pressed: { opacity: 0.7 },
 });
