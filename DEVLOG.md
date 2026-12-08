@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 21:28 UTC — phase817.1: batch 3 review — Arbors, Del Webb, Edinburgh live; Aberdeen and Beacon cut again
+
+**Objective**: owner's review of /demos/batch3a-recut-v1/: Arbors, Del Webb, Edinburgh 「没问题」; Aberdeen 「最后一个照片很奇怪 中间声音空白有点长」; Beacon 「小孩照片」.
+**Actions**:
+- Live (`created_at` → 2026-12-08 21:21:32 UTC, confirmed newest ready non-agent cut): Arbors e44ba851, Del Webb 1e49f7b7, Edinburgh 3bb270a0.
+- Aberdeen 94abb1e3 (off air): Patel Brothers (glass facade behind car roofs, last shot) dropped. The gap was line 2 (four parks, 20.8 s voiced) over 29.6 s of park shots, then an unvoiced library shot — 6.3 s with no voice before line 3. Dropped the shots the line does not describe (Chattahoochee Pointe's orchard arbor, Sharon Springs' playground) and the library; line 3 now follows line 2 at once. 52 → 44 s.
+- Beacon 812e24b0 (off air): the bronze boy-fishing statue dropped — he reads it as a photo of a child. 48 → 43 s, five lines, longest pause 2.4 s.
+- Rows lengthened by `--keep-line-time` restored (3). Page /demos/batch3a-recut-v2/.
+**Learnings**: a line's voiced length against its shots' span is the silence check — `sim_narr.py` prints both; a span several seconds over the take is a gap he will hear. Treat statues of children like photos of children.
+**Next steps**: his word on Aberdeen and Beacon; then batch 3 films 6–10.
+
 ## 2026-12-08 21:17 UTC — phase818: the home page is a sample, tours play in place, and the site no longer says how tours are made
 
 **Objective**: Owner on the finished site: 「https://www.percho.co/about - 不用说我们怎么做的什么AI-assisted / 视频要在网页里直接播放 不要跳转出来 / 不需要把现在的内容全部搬到这个landing page上 就是打个样 然后让人下载app去看 这样每次有新的内容也不用一直更新这个页面」.
