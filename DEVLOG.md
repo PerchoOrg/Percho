@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 07:06 UTC — phase791: demo — the block above a community card, third round: the name first (nothing built)
+
+**Objective**: Owner on `/demos/card-header-v2`: 「b方案好一点」, and whether the block can open on the community's name with its tag, the city after it in small type.
+**Actions**: `apps/web/public/demos/card-header-v3` — B's three figures under two ways of writing the place, each on a short, a middling and the longest kind of name (Windward, Grand Cascades, Overlook at Peachtree Corners). B1: name → COMMUNITY tag → city on one line, Map at the right; the block is today's height. B2: name + tag on the first line, city and Map on a second; 22 pt off the card.
+**Found by drawing it**: at 390 pt one line holds all three only for a short name — "Grand Cascades" already loses its city and the end of its name. B2 holds the longest name of the 59 at a size smaller.
+**Next steps**: his pick; then `PlaceBlock`, `glance.ts`, the name off `CommunityFace`.
+
+---
+
 ## 2026-12-08 06:55 UTC — phase785.1: production OTA — the first-visit tutorial as plan A (narrow)
 
 **Objective**: Owner: 「ota」, to the message describing phase785 only.

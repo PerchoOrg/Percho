@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card header v3</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p{margin:6px 0;line-height:1.6;color:#333;max-width:900px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}.col{width:300px}.col h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+.h1{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;min-width:0}
+.h1 b{font-size:24px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.h1 b.long{font-size:20px}.h2 .h1 b.long{font-size:18.5px;letter-spacing:-.5px}.h1 .city{flex:0 1000 auto}.h1 .map{margin-left:auto}.cityrow{display:flex;align-items:center;padding:0 16px;height:30px}.cityrow .map{margin-left:auto}
+.tag{flex:none;font-size:10px;font-weight:700;letter-spacing:.7px;color:#0E4534;border:1px solid #0E4534;border-radius:5px;padding:2px 5px}
+.city{font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.sp{flex:1}.map{flex:none;font-size:13px;font-weight:600;color:#0E4534;background:#E7EFEA;border-radius:15px;padding:6px 10px;white-space:nowrap}
+.h2{flex:none;padding-bottom:6px}.h2 .h1{height:36px}
+.three{flex:none;display:flex;padding:8px 16px 0;height:46px;border-top:1px solid #eee}.three div{min-width:0;padding-right:10px}
+.three div:nth-child(1){flex:1.75}.three div:nth-child(2){flex:1.35}.three div:nth-child(3){flex:.9}
+.three b{display:block;font-size:19px;color:#0E4534;letter-spacing:-.3px;white-space:nowrap}.three small{display:block;font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{flex:1;margin:12px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.round{position:absolute;right:12px;bottom:18px;display:flex;flex-direction:column;gap:8px}.round b{background:#fff;color:#0E4534;font-size:12px;border-radius:22px;padding:10px 8px;text-align:center}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+</style></head><body><main>
+<h1>小区卡片上方 · 第三版（在 B 的基础上）</h1>
+<p>都以小区名字开头，名字后面紧跟 COMMUNITY 标签。两种放城市的办法，各用三个小区画出来：名字短的、中等的、最长的那类。</p>
+<h2>B1 · 一行：名字 → 标签 → 小字城市</h2>
+<p>名字、标签、城市都在同一行，Map 在最右。卡片上方和现在一样高，卡片不变矮。实际画出来：只有 Windward 这样的短名字三样都放得下；Grand Cascades 这种中等长度，城市就被挤没了，名字也开始被截；长名字只剩半截。</p>
+<div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div><div class="h1"><b>Windward</b><span class="tag">COMMUNITY</span><span class="city">Alpharetta, GA</span><span class="map">◎ Map</span></div><div class="three"><div><b>$690K–$1.9M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div><div class="h1"><b>Grand Cascades</b><span class="tag">COMMUNITY</span><span class="city">Suwanee, GA</span><span class="map">◎ Map</span></div><div class="three"><div><b>$760K–$1.1M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Lambert High</small></div>
+       <div><b>13 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners（长名字）</h3><div class="phone"><div class="status"></div><div class="h1"><b class="long">Overlook at Peachtree Corners</b><span class="tag">COMMUNITY</span><span class="city">Peachtree Corners, GA</span><span class="map">◎ Map</span></div><div class="three"><div><b>$560K–$620K</b><small>home prices here</small></div>
+       <div><b>B+</b><small>Norcross High</small></div>
+       <div><b>9 min</b><small>to I-285</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>B2 · 两行：名字 + 标签，城市在下面一行</h2>
+<p>第一行只有名字和标签，城市小字和 Map 在第二行。最长的名字也放得下（字略小一号），城市一直在。卡片比现在矮 22pt。</p>
+<div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div><div class="h2"><div class="h1"><b>Windward</b><span class="tag">COMMUNITY</span></div><div class="cityrow"><span class="city">Alpharetta, GA</span><span class="map">◎ Map</span></div></div><div class="three"><div><b>$690K–$1.9M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div><div class="h2"><div class="h1"><b>Grand Cascades</b><span class="tag">COMMUNITY</span></div><div class="cityrow"><span class="city">Suwanee, GA</span><span class="map">◎ Map</span></div></div><div class="three"><div><b>$760K–$1.1M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Lambert High</small></div>
+       <div><b>13 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners（长名字）</h3><div class="phone"><div class="status"></div><div class="h2"><div class="h1"><b class="long">Overlook at Peachtree Corners</b><span class="tag">COMMUNITY</span></div><div class="cityrow"><span class="city">Peachtree Corners, GA</span><span class="map">◎ Map</span></div></div><div class="three"><div><b>$560K–$620K</b><small>home prices here</small></div>
+       <div><b>B+</b><small>Norcross High</small></div>
+       <div><b>9 min</b><small>to I-285</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+</main></body></html>
