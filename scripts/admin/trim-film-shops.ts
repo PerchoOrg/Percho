@@ -29,7 +29,9 @@
  *     and the last lines of six films were dropped. The rows' previous state
  *     is written to `--save <file>` so they can be put back.
  *   · `--from <assembly>`: cut from that Percho film of the community instead
- *     of the newest — to redo a trim from the film it was made from.
+ *     of the newest — to redo a trim from the film it was made from (an off-air
+ *     cut too: one with an old `created_at`).
+ *   · `--drop <photo>`: take that shot out as well (an id or its first eight).
  *
  * Check the cut's clips against `photo_clips` before running it for real: a
  * clip file is one per photo and engine across films (see
@@ -61,6 +63,8 @@ const SAY = new Map(
 const fromAt = argv.indexOf('--from');
 const FROM = fromAt >= 0 ? argv[fromAt + 1] : undefined;
 const KEEP_LINE_TIME = argv.includes('--keep-line-time');
+/** `--drop <photo>`: a shot he asked to take out (phase805: a gym screen, a blurred aerial). */
+const DROP = new Set(argv.flatMap((a, i) => (a === '--drop' ? [argv[i + 1] ?? ''] : [])));
 const saveAt = argv.indexOf('--save');
 const SAVE = saveAt >= 0 ? argv[saveAt + 1] : undefined;
 /** The longest a lengthened shot may run. */
@@ -93,7 +97,7 @@ async function lineSeconds(voice: string, text: string): Promise<number> {
 }
 if (!SLUG) {
   console.error(
-    'Usage: --slug <community-slug> [--dry] [--say <line>=<words>]… [--from <assembly>] [--keep-line-time [--save <file>]]',
+    'Usage: --slug <community-slug> [--dry] [--say <line>=<words>]… [--from <assembly>] [--drop <photo>]… [--keep-line-time [--save <file>]]',
   );
   process.exit(1);
 }
@@ -184,7 +188,8 @@ async function main() {
       .filter(
         (c) =>
           (c.bucket !== 'amenities' && !kept.has(c.poi_id ?? '')) ||
-          rejectedPhotos.has(c.photo_id ?? ''),
+          rejectedPhotos.has(c.photo_id ?? '') ||
+          [...DROP].some((d) => d && (c.photo_id ?? '').startsWith(d)),
       )
       .map((c) => c.photo_id ?? ''),
   );
