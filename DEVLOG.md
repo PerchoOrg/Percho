@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 19:46 UTC — phase810: a narration take that stops mid-word is voiced again
+
+**Objective**: Owner on Echelon's re-make: 「最后一句话被剪掉了」, 「41秒的时候」.
+**Found**: not the timing — the line's own take. The film was voiced in one request (`tts_film`) and the model's audio stopped before the last word: the stored take of "…to Ace Hardware and Publix." ends at about −15 dBFS after a 0.3 s pause, i.e. on the first syllable of "Publix". Only a film's last line meets the end of that audio. Checked every stored last-line take of the live and off-air community films: Echelon's is the only one cut (films voiced before phase594 have no stored takes to check).
+**Actions** (`worker.py`): `_ends_cut(wav)` — the last 60 ms louder than `TAKE_END_MAX_DBFS` (−35 dBFS). `tts_film` voices the last line again alone (`tts_line_whole`) when the film's audio ends cut; `tts_line_whole` asks once more when a single take does. Line-by-line voicing uses it. 3 tests (real ffmpeg-free WAVs); against the stored takes: Echelon's last line → cut, a normal one → not. pytest 217 + 3.
+**Then**: workers restarted; Echelon's cut take removed from Storage (a pipeline file), Echelon re-assembled off air to voice that line again.
+
 ## 2026-12-08 16:25 UTC — phase809: the 26 one at a time — Echelon re-made, off air, for his look
 
 **Objective**: Owner: 「对剩余的26部 重新拍管线 fmls做社区内容 不要有重复的！做好一个我查一个 我一个一个审核」.
