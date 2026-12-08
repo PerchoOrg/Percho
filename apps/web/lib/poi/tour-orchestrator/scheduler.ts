@@ -741,6 +741,17 @@ function leadChapters(
   lead: readonly string[],
 ): Unit[][] {
   const bucketOf = (b: Unit[]) => b[0]?.bucket ?? '';
+  // A place's closer does not hold its chapter at the end when the film has
+  // shops (phase799): Harvest Park's closer was Town Center at dusk, and all
+  // six parks waited behind seven shops. Its chapter takes its place among the
+  // places — the closer still last in it. The opener keeps its pin: a place
+  // first never puts shops between places.
+  if (
+    closerBlock &&
+    !SHOP_KINDS.has(bucketOf(closerBlock)) &&
+    blocks.some((b) => SHOP_KINDS.has(bucketOf(b)))
+  )
+    closerBlock = undefined;
   let start = 0;
   const openerAt = openerBlock ? blocks.indexOf(openerBlock) : -1;
   if (openerAt === 0) {

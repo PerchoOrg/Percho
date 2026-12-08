@@ -202,6 +202,35 @@ describe('groupBuckets', () => {
     ]);
   });
 
+  it('does not let a park closer keep the parks behind the shops (phase799)', () => {
+    const opener = block('civic', 'Suwanee Library');
+    const closer = block('outdoor', 'Town Center on Main');
+    const out = groupBuckets(
+      [
+        opener,
+        block('schools', 'North Gwinnett High'),
+        block('dining', 'Cafe Amico'),
+        block('shopping', 'Publix'),
+        block('outdoor', 'Sims Lake Park'),
+        block('outdoor', 'Town Center Park'),
+        closer,
+      ],
+      opener,
+      closer,
+      false,
+      ['outdoor', 'civic', 'kids', 'dining', 'shopping', 'nightlife'],
+    );
+    expect(names(out)).toEqual([
+      'Suwanee Library',
+      'Sims Lake Park',
+      'Town Center Park',
+      'Town Center on Main',
+      'North Gwinnett High',
+      'Cafe Amico',
+      'Publix',
+    ]);
+  });
+
   it("plays the story's chapters first, after the opener's and before the closer (phase673)", () => {
     const opener = block('outdoor', 'Freedom Park');
     const closer = block('fitness', 'Planet Fitness');
