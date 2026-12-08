@@ -22,6 +22,35 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:44 UTC — phase783: every home for sale in a filmed community is on its community — 578 homes, photos served by the feed
+
+**Objective**: Owner: 「现在把fmls 的listing全面接入communities」. Plan put to him first (nothing was built on the first ask); his answers: 「现场动 / 只做有片子的小区」 — the homes are drawn from their photos in the app (no film rendered), and only communities with a film get homes.
+**State before**: 12 `fmls_bridge` listings, 6 active, all filmed by hand; the feed's ~28,000 Active homes existed only as each community's counted figures (`community_home_facts`).
+**Actions** (main `14ed3d5d`, then this commit):
+- `supabase/migrations/20261208030000_listings_remote_photos.sql` — `listings.remote_photos` (the gallery as the feed's own URLs, `[{url, w, h}]`, in the listing agent's order) and `listings.bgm_path`. Applied (`Applying migration 20261208030000_listings_remote_photos.sql...`); types added by hand.
+- `scripts/admin/refresh-fmls-listings.ts` — the 6-hourly job (already loaded: `com.percho.fmls-refresh`, unchanged plist) now also brings homes in: reads the Active residential feed, files each row under a filmed community with `rowsByCommunity` (`lib/fmls-stats/facts.ts` — the name rules the price range is read by; a row two communities claim goes to the nearer centre), reads each home's full record, and writes a listing on that community (`community_match = 'manual'`, so `relink-listings.ts` leaves it). Refused: display flags off, no address, no photo. A live home whose photos are the feed's has its gallery rewritten every run. `--community <slug>` brings in one community only. Output names listings by FMLS number, no values.
+- `lib/mls/community-homes.ts` (+ tests) — the gallery from `Media`, the place fields, and the track under the photos: `paletteForListing` / `selectBgm`, as a home tour chooses its own (price percentile in its city, year built, least-used).
+- `lib/listings/remote-photos.ts` (+ tests) — the gallery as `listing_photos`-shaped rows; `photoPublicUrl` / `photoRenderUrl` return an absolute URL as it is. Readers that add them: `browse-cards.ts`, `listings/detail.ts`, `summaries.ts`, `feed-load.ts` (`loadListingPhotos`), `c/[slug]/feed`.
+- `browse-cards.ts` — the phone's community deck and a named set read the whole gallery, the web's lists only the first photo (`remote_photos->0`); `.in()` reads over listing ids go in batches of 150; a home page's Explore tail is 30 cards (`EXPLORE_TAIL`), and `/browse/feed` sends its first page and pages from there (this commit).
+- `/api/mobile/feed` — each community carries `homesForSale` (active listings on it, whatever `listings` says); a home with no tour sends its `bgm_path` as `musicUrl`.
+- Phone (`apps/mobile`, not released): a community's own deck asks for its homes (`listings=1`, not `videosOnly`, stage 4); the card's "Homes" button and the Explore page's link are drawn from `homesForSale`; a community deck is ready when its homes are in; `withTestHomes` leaves a pool that already holds the community's homes. Each home is `HomePhotoFace` — the photo strip of phase537 — so nothing new is drawn.
+**Run**: dry run 572 to bring in (2 address withheld, 1 without a photo). Grand Cascades first (`--community grand-cascades --apply`: 6 homes, 371 photos measured), checked live, then all: **566 brought in, 12 refreshed, 0 failed; 578 active homes on 55 of 59 filmed communities** (none for sale in Fripp Island, Millwater Crossing at Hamilton Mill, Riverwalk, The View at Shiloh Ridge); 28,928 photo URLs, every one measured, all on the feed's CDN (`dvvjkgh94f2v6.cloudfront.net`, unsigned paths); nothing uploaded to Storage.
+**Decisions**:
+- The gallery on the listing row, not `listing_photos` rows: 29,000 rows sit behind PostgREST's 1000-row cap, and one community's deck of 56 homes would have lost most of its photos silently.
+- One job, not a second script: the refresh already read every live listing every six hours, and its launchd job is loaded (a new one would have needed `launchctl load`, which auto mode refuses).
+- No model anywhere: order is the agent's, music is from price and year built (licence §3.7).
+- The feed's main deck is unchanged — it still deals only the six filmed homes. Homes are reached from their community.
+**Verified live** (one request each): `/api/mobile/feed?community=twin-lakes-2` pages 12 at a time with galleries, music, FMLS number and brokerage; the whole pool sends `homesForSale` on 55 communities, 578 in all; `/api/mobile/listing/<id>` 43 photos with sizes; `/v/fmls/<key>`, `/c/<slug>`, `/browse` 200. Web tsc 0, vitest 1995 (the one red is `devlog-order`, on main before this); mobile tsc 0, vitest 1335; biome clean on the changed files. **Not seen on a phone.**
+**Issues / open**:
+- **Found while building**: an `.in()` of 400 listing ids fails outright ("fetch failed" after 8 s) and reads as an empty answer — at 578 listings every web list would have lost its films and photos. Fixed in `browse-cards.ts`; `lib/communities/list.ts` batches by 500 and may have the same fault (not touched).
+- **Web weight**: `/browse` is now a 1.8 MB page (a grid of all 584 homes). It works; it wants paging.
+- **Withdrawn homes are kept** as `inactive` rows (phase545's rule). FMLS's 2026-12-01 note says other statuses are to be removed from the database; at this volume that is tens of rows a week. Owner's call: delete feed-made rows on withdrawal, or keep.
+- **Names to look at**: Vickery's 12 include the feed's "Vickery Lake" (a neighbouring subdivision, counted as a section); Hemingway Farm reads "Hemingway", Hillshire Commons "Hillshire", Harlow East all of "Harlow" — the same rules its price range has used since phase740.
+- Pending / Under Contract homes still carry no mark on the card (owed since phase545). The FMLS amendment naming the iOS app is still open.
+**Next steps**: an OTA on his word (JS only) — until then the store app shows a community's filmed homes as before; then what he sees on the phone.
+
+---
+
 ## 2026-12-08 03:36 UTC — phase785: the tutorial as plan A — four steps on the feed, three on Search; phase784 taken back
 
 **Objective**: Owner on phase784's one page and tips: 「有点乱 选方案a」 — `/demos/tutorial-v1`'s A: today's dark page and Next, steps that sit together merged.
