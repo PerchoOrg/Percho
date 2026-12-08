@@ -2727,77 +2727,6 @@ def _label_font() -> str | None:
 
 END_CARD_S = 3.0
 END_CARD_FADE = 0.6
-# The luma the community's name should sit on, whatever photo is behind it.
-END_CARD_TARGET_LUMA = 64
-
-
-def _render_end_card(name: str, hero: Path, w: int, h: int, dest: Path) -> bool:
-    """The film's last three seconds: the community's name, and ours.
-
-    Owner 2026-08-20, on a film that ended on a supermarket: "the closing part
-    is weak, it needs better design… lets design some ending page, customized
-    for each community" — then, on the layout: "make it very simple just
-    community name and percho name".
-
-    The ground is the FIRST FRAME OF THE FIRST CLIP, so the film closes on the
-    image it opened with. That is the bookend the shot list could not give us:
-    the scheduler keeps each place to a single stretch (owner 2026-08-19), so
-    returning to the community for a closing shot would have broken the rule,
-    while a card is not a shot.
-
-    The wash is MEASURED, not fixed. A fixed one repeats the mistake the place
-    card just had fixed — a treatment tuned on one photo fails on the next. The
-    band behind the name is sampled and darkened until it lands on
-    END_CARD_TARGET_LUMA, so a dark calm photo keeps most of its light and a
-    blown-out one is pushed down hard. Verified across luma 96 / 113 / 241:
-    all three land the name on 68-75.
-    """
-    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
-
-    serif = REPO_ROOT / "apps/mobile/assets/fonts/DMSerifDisplay-Regular.ttf"
-    sans = _label_font()
-    if not serif.exists() or not sans or not hero.exists():
-        return False
-
-    src = Image.open(hero).convert("RGB")
-    ratio = max(w / src.width, h / src.height)
-    src = src.resize((round(src.width * ratio), round(src.height * ratio)), Image.LANCZOS)
-    x, y = (src.width - w) // 2, (src.height - h) // 2
-    img = src.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(round(w * 0.010)))
-
-    band = (0, round(h * 0.38), w, round(h * 0.55))
-    lum = ImageStat.Stat(img.crop(band).convert("L")).mean[0]
-    wash = min(0.86, max(0.10, (lum - END_CARD_TARGET_LUMA) / max(lum, 1)))
-    img = Image.blend(img, Image.new("RGB", (w, h), (12, 16, 20)), wash)
-
-    # A wide soft vignette, so the corners settle and the name is the only
-    # thing with edges.
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).ellipse((-w * 0.30, -h * 0.15, w * 1.30, h * 1.15), fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(round(w * 0.185)))
-    vignette = Image.new("RGBA", (w, h), (6, 9, 12, 255))
-    vignette.putalpha(Image.eval(mask, lambda v: round((255 - v) * 0.8)))
-    img = Image.alpha_composite(img.convert("RGBA"), vignette)
-
-    draw = ImageDraw.Draw(img)
-    size = round(w * 0.139)
-    while size > round(w * 0.06):
-        font = ImageFont.truetype(str(serif), size)
-        if draw.textlength(name, font=font) <= w * 0.82:
-            break
-        size -= 4
-    draw.text((w / 2, h * 0.455), name, font=font, fill=(255, 255, 255, 255), anchor="mm")
-
-    mark_font = ImageFont.truetype(sans, round(w * 0.023))
-    mark, track = "PERCHO", round(w * 0.0065)
-    total = sum(draw.textlength(c, font=mark_font) + track for c in mark) - track
-    mx = w / 2 - total / 2
-    for ch in mark:
-        draw.text((mx, h * 0.905), ch, font=mark_font, fill=(255, 255, 255, 130), anchor="la")
-        mx += draw.textlength(ch, font=mark_font) + track
-
-    img.convert("RGB").save(dest)
-    return True
 
 
 def process_assembly(row: dict[str, Any]) -> None:
@@ -3000,14 +2929,14 @@ def process_assembly(row: dict[str, Any]) -> None:
             check=False, timeout=60,
         )
         card_png = workdir / "end_card.png"
-        card_made = (
-            spotlight.render_agent_end_card(
-                agent, community_name, avatar, hero, scale_to[0], scale_to[1], card_png,
-                _label_font(),
-            )
-            if agent and agent["show_name"]
-            else bool(community_name)
-            and _render_end_card(community_name, hero, scale_to[0], scale_to[1], card_png)
+        # Percho's own films end on the film (phase812; owner 2026-12-08: 「网页也去掉
+        # 和 app 一样播完就结束 模块化视频本身和结尾部分 根据具体需求再组合 解耦声音和最后
+        # 一页的内容」): one file, its sound fading inside it; the phone draws the
+        # page after it and a shared file joins its own closing page. Only an
+        # agent's Spotlight still carries its card in the film.
+        card_made = bool(agent and agent["show_name"]) and spotlight.render_agent_end_card(
+            agent, community_name, avatar, hero, scale_to[0], scale_to[1], card_png,
+            _label_font(),
         )
         # The card is no longer cut into the picture here (phase678). The film
         # is made WITHOUT it — the BODY, whose music and narration end inside

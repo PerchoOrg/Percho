@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 20:04 UTC — phase812: Percho's films end on the film — the name card leaves the film; the end is composed where it is used
+
+**Objective**: Owner, asked who sees the name card (only the web watch page and the comparison pages): 「分享的链接有专属的页面 这个不会被看到 不会有人从网页上打开的 所以 网页也去掉，和 app 一样播完就结束 模块化视频本身和结尾部分 根据具体需求再组合 解耦声音和最后一页的内容」, then 「做」.
+**Actions**:
+- `worker.py`: a Percho community or city film gets no card — one file, its sound fading inside it (`body_stream_uid` = `cf_stream_uid`). A Spotlight still carries its agent's card. `_render_end_card` (the name card) removed, nothing calls it.
+- `vertical-videos.ts`: Percho's film is the cut without the card wherever it has one — `byCommunity`, the film list, the segments; so the feed, a community's detail, the web watch page and `/c/<slug>` all play it. `around.ts` and `cities/detail.ts`: a film with a body plays its body, the same file or not (`hasBody` = body present).
+- `photos.ts`, `film-credits.ts`: a film is found by either of its files (they matched `cf_stream_uid` only, and the page's Photos wall and credits would have lost the film).
+- `agent-films/server.ts`: an agent sharing Percho's film takes nothing off a film without its card (`trimS` 0); the whole film keeps `endCardTrim`. The share job itself (`run-share-cuts.ts`) is unchanged: `endCardTrim` reads `end_card_s`, 0 on a film with no card.
+- Films already made: the 28 with a body play it everywhere at once (read path). The 25 still to re-make have none and play whole until re-made.
+**Verified**: worker pytest 217 (incl. no-undefined-names), web tsc 0, vitest lib/feed + communities + cities + agent-films + share 502, biome clean.
+
 ## 2026-12-08 19:58 UTC — phase811: the new public site is the site — four tabs, the legal pages in the same look, the vision line changed everywhere
 
 **Objective**: Owner on `/demos/landing-v3`: 「很好 就用这个版本」, then: 「privacy contact等page还是redirect到legacy system，我们需要全部都统一用新的style 不要混搭 至于legacy system, 只有admin 还有用 剩余的都在ios上 给我一个plan」. Plan given in three steps; his answers: homes on the web 「先留着」; the July agent listing pages — count the real ones and show him before they go, 「好」; web sign-in 「可以注册登录等 但是redirect到app上用」; mail 「hello在明确用 其他的 如果没有用 现在规范使用方式 可以接着用」; the vision line on the shared page and the video's closing card 「可以换」. This entry is step 1's first half.

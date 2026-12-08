@@ -1,5 +1,5 @@
 /**
- * What the public site's own pages read (phase811): every neighborhood and
+ * What the public site's own pages read (phase812): every neighborhood and
  * city that has a tour, as the home page draws them — a tile, a name in the
  * directory, a figure in the strip under the headline.
  *

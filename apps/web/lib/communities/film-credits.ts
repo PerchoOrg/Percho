@@ -69,7 +69,7 @@ async function filmPhotoIds(streamUid: string | undefined): Promise<string[]> {
   const { data: assembly } = await createServiceClient()
     .from('tour_assemblies')
     .select('ordered_clips')
-    .eq('cf_stream_uid', streamUid)
+    .or(`cf_stream_uid.eq.${streamUid},body_stream_uid.eq.${streamUid}`)
     .limit(1)
     .maybeSingle();
   return assembly ? clipPhotoIds(assembly.ordered_clips) : [];
