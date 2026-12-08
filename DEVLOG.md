@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 07:07 UTC — phase792: demo — Northbrooke re-planned by today's pipeline, rendered off air, beside the live film
+
+**Objective**: Owner on Northbrooke's order (a jump to a park miles away right after the community, shops among the parks): 「到底这个research有没有按照一样的规则来」 — no: its run is from 2026-09-19 and the trims only removed shots; 52 of 54 live community films were planned before the 2026-12-04 rules. Then 「好 先对比」, then — after I proposed three new rules — 「没必要单独加三条规则 先给我看对比视频 之前以及对别的社区视频做了很多改进」. The rule edits were dropped uncommitted.
+**Actions**: `pnpm tour northbrooke-cumming --steps research,resolve,photos,ingest,listings,tag,around,plan` (run `3167c0bd…`; research reused; resolve 25 places; around 7 new; plan 25 shots, 7 in the community, story everyday), `--steps generate` (4 clips made, 10 re-rendered, all local; no Seedance bought). The cut inserted by hand as the assemble step builds it, but with `created_at` 2026-09-01 — older than the live cut, so `pickCommunityAssemblies` never chooses it: assembly `fd77b99f…`, whole `e120f0a4…` 78 s, body `f315293a…`; six lines in one TTS request, none dropped. The live film stays `6d9f9cef…` (`11e1c8ee…`), read from production after.
+**Page**: `apps/web/public/demos/northbrooke-recut-v1/` — both films in Stream's player, each one's places in order with distances, its lines.
+**Seen in the new plan, not changed (his call)**: it still opens on "Architectural rendering of a community clubhouse" (the live film's opener, kept by `openerFirst`); The UPS Store plays between the parks and Poole's Mill (story everyday leads schools → outdoor → daily_errands, and this community's Publix is filed `shopping`); Ducktown Park (6.7 mi, filed `fitness`) and Poole's Mill (5.8 mi) remain.
+**To make it live**: copy the row with today's `created_at` (or move this one's), then `northbrooke-cumming` is already in `AROUND_COMMUNITIES`.
+
 ## 2026-12-08 07:06 UTC — phase791: demo — the block above a community card, third round: the name first (nothing built)
 
 **Objective**: Owner on `/demos/card-header-v2`: 「b方案好一点」, and whether the block can open on the community's name with its tag, the city after it in small type.
