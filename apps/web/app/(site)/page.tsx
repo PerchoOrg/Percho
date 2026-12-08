@@ -8,8 +8,13 @@ import { PlayButton } from './_components/Player';
 import { TourFrame, TourTile } from './_components/Tour';
 import { siteMetadata } from './_components/metadata';
 
-/** Rebuilt at most every ten minutes, so a new tour and the counts reach the page without a deploy. */
-export const revalidate = 600;
+/**
+ * Rendered per request, not prerendered. The tours are read inside
+ * `fetchSiteData`, whose reads do not run at build time — a prerender got an
+ * empty site (phase816 went out with a home page that had no tours). The data
+ * itself is cached ten minutes, so a request is cheap.
+ */
+export const dynamic = 'force-dynamic';
 
 export const generateMetadata = () =>
   siteMetadata({ title: `Percho — ${VISION.replace(/\.$/, '')}`, path: '/' });

@@ -2,6 +2,9 @@ import { FACT_SOURCES, HELLO_EMAIL } from '@/lib/copy/site';
 import Link from 'next/link';
 import { siteMetadata } from '../_components/metadata';
 
+/** Per request, as `/` is: the link card's picture comes from `fetchSiteData`, which a prerender cannot read. */
+export const dynamic = 'force-dynamic';
+
 export const generateMetadata = () => siteMetadata({ title: 'About Percho', path: '/about' });
 
 /**

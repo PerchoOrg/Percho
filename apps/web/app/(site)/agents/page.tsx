@@ -3,6 +3,9 @@ import { AppQr } from '../_components/AppQr';
 import { Faq } from '../_components/Faq';
 import { siteMetadata } from '../_components/metadata';
 
+/** Per request, as `/` is: the link card's picture comes from `fetchSiteData`, which a prerender cannot read. */
+export const dynamic = 'force-dynamic';
+
 export const generateMetadata = () =>
   siteMetadata({
     title: 'Percho for agents',

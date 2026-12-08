@@ -147,9 +147,15 @@ const readSiteData = unstable_cache(
   async (): Promise<SiteData> => {
     const [films, cityFilms] = await Promise.all([fetchVerticalVideos(), fetchCityFilms()]);
     const rows = await fetchCommunityPoolByIds([...films.byCommunity.keys()]);
-    return projectSite(rows, films, [...cityFilms.values()]);
+    const site = projectSite(rows, films, [...cityFilms.values()]);
+    // The reads below this swallow their own failures and answer with nothing.
+    // An empty site must not be kept for ten minutes as if it were the answer:
+    // phase816's first build prerendered the home page, the reads did not run
+    // there, and "no tours" was cached and served.
+    if (site.tours.length === 0) throw new Error('no tours were read');
+    return site;
   },
-  ['site-data:v1'],
+  ['site-data:v2'],
   { revalidate: 600 },
 );
 

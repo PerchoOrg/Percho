@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 20:49 UTC — phase816.1: the home page lost its tours for a few minutes — fixed
+
+**What happened**: phase816 took the session read out of the root layout, so Next began prerendering the site's pages at build time. In a prerender the tour reads do not run (they are uncached fetches); they answer with nothing rather than failing; `fetchSiteData` took "no tours" as the answer and `unstable_cache` kept it for ten minutes. percho.co went out with a home page that had its headline and no tour, tiles, figures or directory, and `/builders` with no tour. I had checked phase816 on `next dev` and with `next build` succeeding — neither shows this; the live check's playback probe came back empty and the page was 2,000 px shorter, which is how it was caught, minutes after the deploy.
+**Fix**: `/`, `/agents`, `/builders`, `/about` are rendered per request again (`dynamic = 'force-dynamic'`), as they were before phase816; the data stays cached ten minutes. `readSiteData` refuses to cache a site with no tours, and its cache key moved to `v2` so the empty entry already stored is not read.
+**Proved** on a clean local production build (`rm -rf .next`, `next build`, `next start`) against production data: `/` 5 tiles and 17 towns, `/builders` its tour, a city its neighborhoods, `/agents` its link-card picture, Windward its 14 homes.
+**Learning**: after a change to what is rendered when, read the built site's HTML for the content, not its status code — on a production build, not the dev server. Reads that swallow their own failures need the caller to say what "nothing" means.
+
 ## 2026-12-08 20:42 UTC — phase816: the older web product is gone — sign-in in the new look ending on the app, admin kept with its own bar and the leads list
 
 **Objective**: step 2 and step 3 of the plan the owner agreed; his word on the last report: 「全部步骤做完给我review 不要再停了」.
