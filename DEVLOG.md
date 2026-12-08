@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:21 UTC — phase796.1: production OTA — homes for sale on every filmed community (phase783); a community's card opens on its name (phase795/796) (narrow)
+
+**Objective**: Owner: 「ota」, to the message naming these two things.
+**Actions**: NARROW, on the newest tags per runtime (`update:list` read before each publish: `c798e48b…` / `a5862c32…`, nothing newer). This session's `apps/mobile` + `packages/shared` diffs only — phase783 (`8da0e59d`), phase795 (`d64c4ae9`), phase796's comment — applied with `git apply --3way`. Two files conflicted on the store tree, which has no question row (phase753 is unreleased): `lib/feed/place-block.ts` and `components/feed/PlaceBlock.tsx` took the `named` parts and none of the question row's. 1.1.3 (27) `d4a72525…` group `f21f495f-9e75-4d4f-a907-18f40c4a8344`; 1.1.2 (25) `e762540b…` group `efa8e215-8b4e-4326-b8e5-cf164f08f75a` (the first tree's 16-file diff applied clean to `ota/a5862c32`). Fingerprints matched, tsc 0, vitest 1297 on each tree; both tagged.
+**What the store app gets**: a community's "Homes" button and its Explore page's "Homes in …" wherever homes are for sale (55 communities, 578 homes), each home as its photo strip with music; above a community's film its name, its city at the far end of the line, the price as a range, the school grade and the highway as before; Map on the community's Explore page, after its city.
+**Still held back** (on main, not in the store app): as phase785.1 lists — the opening question cards, regions and the rest. Next narrow base: `ota/f21f495f` / `ota/efa8e215`.
+**Not seen on a device.** Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
+---
+
 ## 2026-12-08 08:07 UTC — phase797: demo — Harvest Park re-planned by today's pipeline, rendered off air; batch 2 read against today's rules
 
 **Objective**: Owner: 「harvest rivermoore以及后面几个都重新review 如果和线上的规则差得太多就重新做一下」, then 「重做haevest」.
