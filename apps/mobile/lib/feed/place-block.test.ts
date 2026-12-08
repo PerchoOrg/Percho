@@ -120,7 +120,11 @@ describe("community tour", () => {
 		const m = model({
 			card: { ...RIVER_GREEN, glance: { ...GLANCE, named } },
 		});
-		expect(m.named).toEqual({ name: RIVER_GREEN.name, cells: named });
+		expect(m.named).toEqual({
+			name: RIVER_GREEN.name,
+			where: "Canton",
+			cells: named,
+		});
 		// The city is still the line's lead: it is what follows the name.
 		expect(m.lead).toBe("Canton");
 		// An older server: the line and the figures as before.
@@ -211,6 +215,13 @@ describe("city tour", () => {
 		expect(m.mapUnitId).toBe(CANTON.id);
 		// The unit IS the subject — no tighter point exists for a city.
 		expect(m.mapPoint).toBeNull();
+		// Written as a community's card is: the name, then where it is — its
+		// county and state, as the city's own page has them.
+		expect(m.named).toEqual({
+			name: CANTON.name,
+			where: `Cherokee County, ${CANTON.state}`,
+			cells: m.cells,
+		});
 	});
 
 	/**

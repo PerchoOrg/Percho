@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:52 UTC — phase801: a city's card is written as a community's — its name first; no Map over a home
+
+**Objective**: Owner, after phase796.1's OTA: 「city卡也保持一致的格式 并且房子卡上面也不要这个map button」.
+**Actions** (`apps/mobile`):
+- `lib/feed/place-block.ts` — `named` gains `where`, what follows the name: a community's city and state as before; a city's county and state as its own page writes them ("Fulton County, GA"). A city's card always carries `named` — its figures are `cells`, unchanged, so no server change.
+- `components/feed/PlaceBlock.tsx` — the name row prints `named.where`. A city's block on the feed is therefore the name at 26 pt, the county and state small at the far end, a hairline, the three figures at 20 pt; no Map.
+- `app/city/[slug].tsx` — Map on the city page's headline, after the county and state (the same jump to Search's map on the city), as phase795 put a community's.
+- `app/(tabs)/feed.tsx` — no `onOpenMap` for a home's card: on a place's own page its header's corner is empty (on the feed it was already behind the title's "more").
+**Verified**: mobile tsc 0, vitest 1345, biome clean on the changed files. Not seen on a phone.
+**Next steps**: an OTA on his word.
+
+---
+
 ## 2026-12-08 08:51 UTC — phase800: FMLS galleries for every community; community films about a minute
 
 **Objective**: Owner on Harvest Park's re-make: 「fmls里拿社区素材是必做步骤 主要内容来源 Google的有legal问题 我们有fmls的数据access 这个规则很重要 把剩下几个也按照这个重新做了 总体时间控制在60秒左右」.
