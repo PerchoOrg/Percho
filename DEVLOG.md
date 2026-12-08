@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 09:55 UTC — phase805: the eight re-made films are live — Sugarloaf without its gym screen, Hillshire without its blurred aerial, Governors' last line back
+
+**Objective**: Owner on `/demos/batch2-recut-v1`: 「sugarloaf 有个workout的截图 删掉 / hillshir最后一个社区内部的照片都糊了 删掉 / 其他的没问题上线 / 记住这个fmls社区内容的规则」.
+**Actions**:
+- `trim-film-shops.ts --drop <photo>` (an id or its first eight): a shot taken out on his word, the rest of the script's rules as before.
+- Sugarloaf: from off-air `b063c69f`, dropped `fd8b2f7a` (a Life Fitness console close-up, a Google photo); line 0's last sentence ("Inside the sports center, exercise consoles track morning workouts.") cut by hand → `3bfb786d…` (whole `a9e35733…`, body `51ee771c…`).
+- Hillshire: from off-air `c53cd0f3`, dropped `b8180426` (an 2048×1536 aerial of two houses, soft when cropped); `--keep-line-time` gave its golf-course shot 4 s → `29e79077…` (`8ac320da…` / `f03f0c89…`), stored takes.
+- Governors Preserve: its off-air cut had dropped its last line; The Buzz 3.5 → 4.5 s and Chick-fil-A 2.5 → 3.5 s re-rendered, re-assembled → `1db02b7c…` (`e52432b7…` / `e18dd290…`), 5/5 lines, stored takes.
+- Rivermoore `33a368c4`, Millwater `74b83cca`, Ward's `a28b7d89`, Reunion `515faa48`, Harvest `ee76c094`: off-air cuts given today's `created_at`.
+- Clip rows changed for the three re-assemblies put back. Read from production: all eight serve the new cut and its body; after-film pages 28–33 places.
+- Memory `fmls-is-the-community-footage-source` updated with what the contact sheets showed.
+
 ## 2026-12-08 10:35 UTC — phase804: the app says "tour", not "film" — 1.1.4 (33) replaces 32; store screenshots uploaded
 
 **Objective**: Owner, offered build 33 or an OTA for the app's own "film" wording after phase802.1: 「33」. Then 「ok」 on the screenshots.
