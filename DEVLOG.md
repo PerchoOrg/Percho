@@ -33,7 +33,8 @@ rotation, not on the way in.
 - A stray `{"expo":{}}` `app.json` at the repo root, written by `eas` when run from there, deleted (never committed).
 **⚠ OTA**: main's fingerprint is now `8aeb975e…`; nothing goes to it until 1.1.4 is released.
 **Not changed**: the website still says "film" — not asked to.
-**Next steps**: he presses Add for Review in App Store Connect, then Release when approved.
+**Submitted** (owner: 「你提交review」): reviewSubmission `ec32554e-0056-44ac-91e9-2b33b81e911a`, version 1.1.4 `WAITING_FOR_REVIEW` at 2026-12-08T09:51:46Z, build 33, release MANUAL.
+**Next steps**: watch the review; on approval he presses Release. No OTA to any runtime while 1.1.4 is in review.
 
 ## 2026-12-08 09:27 UTC — phase803: demo — eight community films re-made under phase800 (FMLS footage, shops last, about a minute), off air
 
