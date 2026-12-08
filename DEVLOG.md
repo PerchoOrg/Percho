@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:42 UTC — phase799: shops after places in every story; town and club lead with places; FMLS galleries below ten own photos; Harvest Park re-made off air
+
+**Objective**: Owner: 「做」 to (B) the town and club stories lead with the place itself and shops go last, and (2) a community with few photos of its own gets its FMLS galleries.
+**Actions**:
+- `scheduler.ts` `leadChapters`: a shop's kind (`SHOP_KINDS`, the same list as `COMMERCIAL_BUCKETS`) ranks behind every place's, the story's order holding within each half. A place's closer no longer holds its chapter at the end when the film has shops — Harvest Park's closer was Town Center at dusk and all six parks waited behind seven shops; the chapter takes its place among the places, the closer last in it. The opener keeps its pin. 2 tests (Harvest Park's shapes); the phase673 test unchanged.
+- `story.ts`: `town` leads outdoor · civic · kids · dining · shopping · nightlife (was dining · shopping · nightlife · outdoor); `club` outdoor · kids · fitness · dining (was fitness · dining · outdoor).
+- `listing-galleries.ts`: `OWN_PHOTOS_ENOUGH = 10` — the FMLS step runs below ten own photos, not only at none. Labels still need the contact sheet (phase641, phase798).
+- Harvest Park, run `e24a2994…`: `plan` → community 7 shots → six parks → library → North Gwinnett High → seven shops; `generate` (8 made, 9 re-rendered, local); cut off air (`created_at` 2026-09-01): assembly `2205dbc5…`, whole `f62f9ce1…` 80 s, body `e1d1d8b2…`; seven lines in one TTS request, none dropped. Contact sheet looked at: the opening is the FMLS pool, clubhouse, green and aerials. Live stays `c588d8e0…`. `/demos/harvest-park-recut-v1` now sets the live film beside this cut (`663f5593…` from phase797 superseded, left off air).
+**Verified**: web tsc 0, vitest lib/poi 557, biome clean.
+**Effect on other films**: none until each is re-planned; every re-plan from now on uses these.
+
 ## 2026-12-08 08:25 UTC — phase798: Harvest Park's own shots from its FMLS galleries; the town story then puts seven shops before the parks (not rendered)
 
 **Objective**: Owner on the Harvest Park comparison: 「小区内的素材从fmls里看到很多高质量的 这也是管线的一部分 你有做吗？」 — no: `listings` is a fallback that runs only when a community has no photo of its own, and in all nine re-plans of phase792–797 it printed "skipped — the community has N photo(s) of its own" (Harvest: 3).

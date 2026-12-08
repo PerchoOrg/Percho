@@ -175,6 +175,62 @@ describe('groupBuckets', () => {
     ]);
   });
 
+  it('puts every shop after every place, whatever the story leads with (phase799)', () => {
+    // Harvest Park's town story led with dining and shopping: the film went
+    // from the community straight into a café, Publix and a brewery.
+    const out = groupBuckets(
+      [
+        block('dining', 'Cafe Amico'),
+        block('shopping', 'Publix'),
+        block('schools', 'North Gwinnett High'),
+        block('civic', 'Suwanee Library'),
+        block('outdoor', 'Town Center Park'),
+        block('daily_errands', 'The UPS Store'),
+      ],
+      undefined,
+      undefined,
+      false,
+      ['outdoor', 'civic', 'kids', 'dining', 'shopping', 'nightlife'],
+    );
+    expect(names(out)).toEqual([
+      'Town Center Park',
+      'Suwanee Library',
+      'North Gwinnett High',
+      'Cafe Amico',
+      'Publix',
+      'The UPS Store',
+    ]);
+  });
+
+  it('does not let a park closer keep the parks behind the shops (phase799)', () => {
+    const opener = block('civic', 'Suwanee Library');
+    const closer = block('outdoor', 'Town Center on Main');
+    const out = groupBuckets(
+      [
+        opener,
+        block('schools', 'North Gwinnett High'),
+        block('dining', 'Cafe Amico'),
+        block('shopping', 'Publix'),
+        block('outdoor', 'Sims Lake Park'),
+        block('outdoor', 'Town Center Park'),
+        closer,
+      ],
+      opener,
+      closer,
+      false,
+      ['outdoor', 'civic', 'kids', 'dining', 'shopping', 'nightlife'],
+    );
+    expect(names(out)).toEqual([
+      'Suwanee Library',
+      'Sims Lake Park',
+      'Town Center Park',
+      'Town Center on Main',
+      'North Gwinnett High',
+      'Cafe Amico',
+      'Publix',
+    ]);
+  });
+
   it("plays the story's chapters first, after the opener's and before the closer (phase673)", () => {
     const opener = block('outdoor', 'Freedom Park');
     const closer = block('fitness', 'Planet Fitness');

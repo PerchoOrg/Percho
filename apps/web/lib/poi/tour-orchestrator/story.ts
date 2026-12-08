@@ -18,7 +18,12 @@ export type StoryKey = 'water' | 'club' | 'value' | 'town' | 'schools' | 'outdoo
 
 export interface Story {
   key: StoryKey;
-  /** Buckets, most wanted first; the rest keep their usual order after. */
+  /**
+   * Buckets, most wanted first; the rest keep their usual order after. A shop's
+   * kind never plays before a place's, whatever its rank here (`leadChapters`,
+   * phase799): the town and club stories led with dining and the gym, and their
+   * films went from the community straight into shops.
+   */
   lead: readonly string[];
   /** For the narration prompt. */
   brief: string;
@@ -87,7 +92,7 @@ export function chooseStory(f: StoryFacts): Story {
   if (club) {
     return {
       key: 'club',
-      lead: ['fitness', 'dining', 'outdoor'],
+      lead: ['outdoor', 'kids', 'fitness', 'dining'],
       why: `club: ${club}`,
       brief: `THE STORY IS CLUB LIFE — the course and the clubhouse are the community's centre. The surroundings are where the rest of the week happens: dinner, the gym, the park.${commute}`,
     };
@@ -116,7 +121,7 @@ export function chooseStory(f: StoryFacts): Story {
       .join(' and ');
     return {
       key: 'town',
-      lead: ['dining', 'shopping', 'nightlife', 'outdoor'],
+      lead: ['outdoor', 'civic', 'kids', 'dining', 'shopping', 'nightlife'],
       why: `town: ${names}`,
       brief: `THE STORY IS QUIET STREETS A SHORT DRIVE FROM ${names.toUpperCase()}: home is calm, and the evening out is minutes away. Move from the quiet of the community to the life around it.${commute}`,
     };

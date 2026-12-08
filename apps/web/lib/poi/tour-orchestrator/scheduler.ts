@@ -606,6 +606,21 @@ function orderSurroundingsAct(
   return groupBuckets(ordered, openerBlock, closerBlock, opensFilm, lead).flat();
 }
 
+/**
+ * The kinds of place a buyer passes on errands — `COMMERCIAL_BUCKETS` in
+ * `tour-steps/photos.ts`, repeated here so the scheduler stays free of the
+ * steps' imports.
+ */
+const SHOP_KINDS = new Set([
+  'shopping',
+  'dining',
+  'daily_errands',
+  'nightlife',
+  'fitness',
+  'asian_community',
+  'other',
+]);
+
 /** elementary → middle → high, the order a family moves through them. */
 const SCHOOL_TIER = [/\belementary\b|\bprimary\b/i, /\bmiddle\b|\bjunior\b/i, /\bhigh\b/i];
 
@@ -726,6 +741,17 @@ function leadChapters(
   lead: readonly string[],
 ): Unit[][] {
   const bucketOf = (b: Unit[]) => b[0]?.bucket ?? '';
+  // A place's closer does not hold its chapter at the end when the film has
+  // shops (phase799): Harvest Park's closer was Town Center at dusk, and all
+  // six parks waited behind seven shops. Its chapter takes its place among the
+  // places — the closer still last in it. The opener keeps its pin: a place
+  // first never puts shops between places.
+  if (
+    closerBlock &&
+    !SHOP_KINDS.has(bucketOf(closerBlock)) &&
+    blocks.some((b) => SHOP_KINDS.has(bucketOf(b)))
+  )
+    closerBlock = undefined;
   let start = 0;
   const openerAt = openerBlock ? blocks.indexOf(openerBlock) : -1;
   if (openerAt === 0) {
@@ -748,9 +774,13 @@ function leadChapters(
     if (last && bucketOf(last[0]!) === bucketOf(b)) last.push(b);
     else chapters.push([b]);
   }
+  // Shops after places, always (phase799; owner 2026-12-08 on Harvest Park and
+  // Northbrooke, community → shops → parks): a shop's kind ranks behind every
+  // place's, the story's order holding within each half.
   const rank = (c: Unit[][]) => {
-    const i = lead.indexOf(bucketOf(c[0]!));
-    return i === -1 ? lead.length : i;
+    const bucket = bucketOf(c[0]!);
+    const i = lead.indexOf(bucket);
+    return (SHOP_KINDS.has(bucket) ? lead.length + 1 : 0) + (i === -1 ? lead.length : i);
   };
   const sorted = chapters
     .map((c, i) => ({ c, i }))
