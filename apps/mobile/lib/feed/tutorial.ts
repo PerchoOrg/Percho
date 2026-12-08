@@ -1,23 +1,70 @@
 /**
- * The first-visit tutorial, as data and arithmetic. Two parts since phase784
- * (owner, 2026-12-07, off `/demos/tutorial-v1`: 「c+d」):
+ * The feed's first-visit tutorial (phase416), as data: which steps, in what
+ * order, pointing at what. `components/feed/FeedTutorial.tsx` draws it.
  *
- * - **One page** (C): the first time the feed shows a film, one dark page
- *   lights every control at once — the thumbs-down and the heart, Explore
- *   (and the deck over it), the tabs — each with two or three words beside
- *   it, and "Swipe for the next place" in the middle. A tap anywhere closes
- *   it. It replaced phase416/756's seven steps of Next, which most buyers
- *   skipped before step three. `components/feed/FeedTutorial.tsx` draws it.
- * - **Tips** (D): one line, once each, at the moment it matters — a film
- *   watched a while without a swipe, the third film, the first like, the
- *   fifth film. For whoever did not take the page in. `FeedTips` draws them.
- *
- * The dark page with its holes is shared with the Search tab's
- * (`lib/search/tutorial.ts`).
+ * Four steps since phase785 (owner, 2026-12-07, off `/demos/tutorial-v1`:
+ * 「选方案a」 — seven steps of Next were skipped before the third): controls
+ * that sit together are lit together. Look around; say yes or no (the heart
+ * and the thumbs-down); find out more (Explore, and the deck over it when the
+ * card has one); then the Search, Saved and You tabs in the bar.
  */
+
+/**
+ * What a step points at: the card itself (`none`), the heart and the
+ * thumbs-down, the column at the card's lower right, or the tab bar.
+ */
+export type TutorialTarget = "none" | "verdicts" | "actions" | "tabs";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
+
+/** The tabs the bar step leaves lit. */
+export const TUTORIAL_TABS: readonly string[] = ["search", "saved", "you"];
+
+export interface TutorialStep {
+	target: TutorialTarget;
+	title: string;
+	body: string;
+}
+
+/**
+ * @param deckLabel the button over Explore ("Homes" / "Community"), when
+ * the card in front has one.
+ */
+export function tutorialSteps(deckLabel?: string): TutorialStep[] {
+	return [
+		{
+			target: "none",
+			title: "Swipe to look around",
+			body: "Swipe left for the next place. Swipe right to go back.",
+		},
+		{
+			target: "verdicts",
+			title: "Like it, or not",
+			body: "The heart keeps it in Saved and brings more like it. The thumbs-down hides it.",
+		},
+		deckLabel
+			? {
+					target: "actions",
+					title: "Find out more",
+					body: `Explore: schools, the commute and the homes there. ${deckLabel}: ${
+						deckLabel === "Homes"
+							? "what’s for sale inside"
+							: "the communities inside"
+					}.`,
+				}
+			: {
+					target: "actions",
+					title: "See what it’s like to live there",
+					body: "Tap Explore for schools, the commute and the homes there.",
+				},
+		{
+			target: "tabs",
+			title: "Search, Saved, You",
+			body: "Search finds places by budget, schools and the commute. Saved keeps what you liked. Your answers are on You.",
+		},
+	];
+}
 
 /** A box on the page. */
 export interface Box {
@@ -39,20 +86,10 @@ export function union(a: Box, b: Box): Box {
 	};
 }
 
-/** A box with `pad` of air on every side. */
-export function grow(box: Box, pad: number): Box {
-	return {
-		x: box.x - pad,
-		y: box.y - pad,
-		width: box.width + pad * 2,
-		height: box.height + pad * 2,
-	};
-}
-
 /**
  * The dark page as one SVG path: the page, then each hole as a rounded box.
- * Drawn with `fillRule="evenodd"`, every hole is left clear — one view for
- * any number of windows, where four dark views around a hole managed one.
+ * Drawn with `fillRule="evenodd"`, every hole is left clear — Search's last
+ * step lights the box at the top and the Map button at the foot at once.
  */
 export function scrimPath(
 	width: number,
@@ -73,54 +110,4 @@ export function scrimPath(
 		);
 	}
 	return parts.join("");
-}
-
-/** The words on the feed's page. */
-export const FEED_PAGE = {
-	swipe: "Swipe for the next place",
-	dislike: "Hide",
-	heart: "Save",
-	explore: "Schools, the commute,\nthe homes there",
-	/** Over the three tabs the page lights, in bar order. */
-	tabs: [
-		{ key: "search", words: "Find by budget" },
-		{ key: "saved", words: "What you liked" },
-		{ key: "you", words: "Your answers" },
-	],
-} as const;
-
-/** What the button over Explore opens, in the page's words. */
-export function deckWords(deckLabel: string): string {
-	return deckLabel === "Homes" ? "Homes for sale here" : "The communities here";
-}
-
-/** A one-line tip on the feed (D). */
-export type FeedTip = "swipe" | "heart" | "saved" | "explore";
-
-export const FEED_TIP_WORDS: Readonly<Record<FeedTip, string>> = {
-	swipe: "← Swipe left for the next place",
-	heart: "Like it? The heart saves it.",
-	saved: "Your likes are kept here ↓",
-	explore: "Explore: schools, the commute, the homes →",
-};
-
-/** A film watched this long without a swipe brings the swipe tip. */
-export const SWIPE_TIP_AFTER_MS = 8000;
-/** A tip that arrives with a card waits for the card to settle. */
-export const CARD_TIP_AFTER_MS = 1500;
-/** A tip goes by itself after this long. */
-export const TIP_SHOWN_MS = 7000;
-
-/**
- * The tip a film brings as it comes to the front, by how many films the
- * buyer has reached (the first is 1): the heart on the third, Explore on the
- * fifth or any later one while it is owed. Null when nothing is owed.
- */
-export function tipForFilm(
-	nth: number,
-	seen: readonly string[],
-): FeedTip | null {
-	if (nth >= 3 && !seen.includes("heart")) return "heart";
-	if (nth >= 5 && !seen.includes("explore")) return "explore";
-	return null;
 }

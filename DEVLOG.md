@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:36 UTC — phase785: the tutorial as plan A — four steps on the feed, three on Search; phase784 taken back
+
+**Objective**: Owner on phase784's one page and tips: 「有点乱 选方案a」 — `/demos/tutorial-v1`'s A: today's dark page and Next, steps that sit together merged.
+**Actions** (`apps/mobile`): phase784's merge reverted (`git revert -m 1 8abfeb30`, its DEVLOG entry kept), then:
+- `lib/feed/tutorial.ts` — four steps: swipe (`none`), "Like it, or not" (`verdicts`: thumbs-down + heart in one window), "Find out more" (`actions`: Explore + the button over it in one window; "See what it’s like to live there" when the card has no deck), "Search, Saved, You" (`tabs`: the three tabs lit in the bar). `scrimPath` / `union` kept from phase784.
+- `lib/search/tutorial.ts` — three steps, each a list of targets: slots + kinds, the first tile, the box + the Map button (top and foot of the page, lit at once, caption in the middle).
+- `components/TutorialOverlay.tsx` — `holes` (several windows per step, one SVG path with `fillRule="evenodd"`) where it had one `hole` of four views; caption below / above the windows, or mid-page when they sit at both ends. Next, Skip, dots and tap-anywhere (phase782) as they were.
+- `components/feed/FeedTutorial.tsx`, `components/search/SearchTutorial.tsx` (rows closer than 24 pt lit as one window), `components/TabBar.tsx` + `state/tutorial.ts` (`barSpot` a list of lit tabs; key `v4`, so every phone — his included, which saw `v3` — gets the four steps once).
+- Gone with the revert: the one page, `TipBubble`, `FeedTips`, the tips' triggers in `feed.tsx` / `search.tsx`.
+**Decisions**: read 「选方案a」 as A alone — D's tips went with C; they come back on his word.
+**Verified**: mobile tsc 0, vitest 1337, biome clean on the changed files except `renderCard`'s deps in `feed.tsx` (main's). **Not seen on a device.**
+**Next steps**: his look on the phone (Metro). OTA on his word.
+
+---
+
 ## 2026-12-08 03:29 UTC — phase784: the tutorial is one page (C) and one-line tips (D)
 
 **Objective**: Owner, off `/demos/tutorial-v1` (phase782): 「c+d」.
