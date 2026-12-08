@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card header · five facts</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p{margin:6px 0;line-height:1.6;color:#333;max-width:900px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}.col{width:300px}.col h3{font-size:16px;margin:0 0 4px}.col p{font-size:13.5px;margin:0 0 10px;min-height:86px}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+.place{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:19px;font-weight:600}
+.map{font-size:13px;font-weight:600;color:#0E4534;background:#E7EFEA;border-radius:15px;padding:6px 10px}
+.three{flex:none;display:flex;padding:0 16px;height:48px}.three div{flex:1;min-width:0}
+.three b{display:block;font-size:22px;color:#0E4534;letter-spacing:-.3px;white-space:nowrap}.three small{font-size:11px;color:#666;white-space:nowrap}
+.three.a div:nth-child(1){flex:1.75}.three.a div:nth-child(2){flex:1.35}.three.a div:nth-child(3){flex:.9}.three.a b{font-size:19px}.three.a div{padding-right:10px}.three small{display:block;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.line{flex:none;padding:8px 16px 0;font-size:15px;font-weight:600;color:#111}
+.tags{flex:none;padding:8px 16px 0;display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}
+em{font-style:normal;font-size:12.5px;font-weight:600;color:#0E4534;background:#E7EFEA;border-radius:12px;padding:4px 9px;white-space:nowrap}
+.rows{flex:none;padding:0 16px;font-size:15px;color:#222}.rows div{height:25px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rows i{font-style:normal;width:20px;font-size:13px}.rows b{color:#0E4534}.rows .r1{height:34px}.rows .r1 b{font-size:25px;letter-spacing:-.4px}
+.card{flex:1;margin:12px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.cname{position:absolute;left:16px;bottom:22px;color:#fff;font-size:30px;font-weight:700}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.round{position:absolute;right:12px;bottom:18px;display:flex;flex-direction:column;gap:8px}.round b{background:#fff;color:#0E4534;font-size:12px;border-radius:22px;padding:10px 8px;text-align:center}
+.over{position:absolute;left:12px;top:60px;max-width:300px}.over span{display:inline-block;background:rgba(0,0,0,.5);color:#fff;font-size:12.5px;font-weight:600;border-radius:10px;padding:5px 8px}
+.over div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.over em{background:rgba(255,255,255,.9)}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+.note{background:#fff;border-radius:12px;padding:14px 18px;margin-top:14px;max-width:900px}.note li{margin:6px 0;line-height:1.55}
+</style></head><body><main>
+<h1>首页小区卡片上方：五条信息怎么放</h1>
+<p>数字都是这三个小区的真数据。先看第一排（同一个小区 Windward，四种样子），再看第二排（推荐的 A 放到另外两个小区上）。</p>
+<h2>第一排 · Windward</h2>
+<div class="row">
+ <div class="col"><h3>现在</h3><p>地名一行，下面三个数字：价格、学校等级、到高速几分钟。卡片上方共 92pt。</p><div class="phone"><div class="status"></div><div class="place"><span>Alpharetta, GA</span><span class="map">◎ Map</span></div><div class="three"><div><b>$1M</b><small>median asking price</small></div><div><b>A+</b><small>school grade</small></div><div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')">
+      <div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="cname">Windward</div>
+      <div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+ <div class="col"><h3>A · 三个大字 + 两行小字（推荐）</h3><p>前三条还是三个大数字：价格变成区间，学校写出高中名字，通勤不变。第四条是一行字，第五条是一排小标签。卡片矮 56pt。</p><div class="phone"><div class="status"></div><div class="place"><span>Alpharetta, GA</span><span class="map">◎ Map</span></div>
+     <div class="three a"><div><b>$690K–$1.9M</b><small>homes sold here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div>
+     <div class="line">4–7 Beds · 3,900 sqft · Built 1996</div>
+     <div class="tags"><em>Swim & Tennis</em><em>Lake</em><em>Playground</em></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')">
+      <div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="cname">Windward</div>
+      <div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+ <div class="col"><h3>B · 一条一行，从上到下</h3><p>五条各占一行，价格最大，顺序就是优先级。最清楚，但卡片矮 70pt，最占地方。</p><div class="phone"><div class="status"></div><div class="place"><span>Alpharetta, GA</span><span class="map">◎ Map</span></div>
+     <div class="rows"><div class="r1"><b>$690K–$1.9M</b></div>
+       <div><i>🎓</i>Alpharetta High · <b>A+</b></div>
+       <div><i>🚗</i><b>3 min</b> to GA-400</div>
+       <div><i>🏠</i>4–7 Beds · 3,900 sqft · Built 1996</div>
+       <div><i>✦</i>Swim & Tennis · Lake · Playground</div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')">
+      <div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="cname">Windward</div>
+      <div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+ <div class="col"><h3>C · 上面三条，后两条贴在片子上</h3><p>卡片上方高度和现在一样，卡片不变矮。房屋条件和特色放在片子左上角。代价是盖住片子一角。</p><div class="phone"><div class="status"></div><div class="place"><span>Alpharetta, GA</span><span class="map">◎ Map</span></div>
+     <div class="three a"><div><b>$690K–$1.9M</b><small>homes sold here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><div class="over"><span>4–7 Beds · 3,900 sqft · Built 1996</span><div><em>Swim & Tennis</em><em>Lake</em><em>Playground</em></div></div>
+      <div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="cname">Windward</div>
+      <div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+</div>
+<h2>第二排 · A 在另外两个小区上</h2>
+<p>看五条在不同小区之间差别够不够大：一个是老牌大地块小区，一个是新盘。</p>
+<div class="row"><div class="col"><h3>Grand Cascades · Suwanee</h3><div class="phone"><div class="status"></div><div class="place"><span>Suwanee, GA</span><span class="map">◎ Map</span></div>
+     <div class="three a"><div><b>$760K–$1.1M</b><small>homes sold here</small></div>
+       <div><b>A+</b><small>Lambert High</small></div>
+       <div><b>13 min</b><small>to GA-400</small></div></div>
+     <div class="line">3–6 Beds · 4,400 sqft · Built 1998</div>
+     <div class="tags"><em>Large lots</em><em>Swim & Tennis</em><em>Lake</em></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')">
+      <div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="cname">Grand Cascades</div>
+      <div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Twin Lakes · Hoschton</h3><div class="phone"><div class="status"></div><div class="place"><span>Hoschton, GA</span><span class="map">◎ Map</span></div>
+     <div class="three a"><div><b>$375K–$660K</b><small>homes sold here</small></div>
+       <div><b>B+</b><small>Jackson County High</small></div>
+       <div><b>9 min</b><small>to I-85</small></div></div>
+     <div class="line">3–5 Beds · 2,700 sqft · Built 2025</div>
+     <div class="tags"><em>New homes</em><em>Lake</em><em>Pool</em><em>Clubhouse</em></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8f49085b-7620-41b8-ba06-d240749533ab/694fa3d1-7ee8-4bf1-9317-1c8b8bc3ed40.jpg')">
+      <div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="cname">Twin Lakes</div>
+      <div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>三条和你表里不一样的地方</h2>
+<div class="note"><ul>
+<li><b>学校：</b>写的是 A+ 这样的等级，不是 9/10。9/10 是 GreatSchools 的评分，我们没有授权；A+ 是我们自己按州排名算的。高中是离小区最近的那所，不保证是学区对口。</li>
+<li><b>通勤：</b>“28 min to work” 需要知道买家在哪上班，现在 app 没问过。这里先用“到高速几分钟”。要做成 to work，得在开头的问题里加一条“你在哪上班”。</li>
+<li><b>特色：</b>泳池网球、湖、会所、门禁、新房、大地块这些能从 FMLS 数据直接得出，55 个小区都有。“Mature trees” 这类只能来自 Nextdoor 的居民用词，覆盖不全，这版没放。</li>
+</ul></div>
+</main></body></html>
