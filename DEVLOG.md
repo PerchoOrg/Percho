@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 22:02 UTC — phase821.1: an agent's account is asked no feed questions
+
+**Objective**: Owner's 「要」 to my follow-up on phase821: someone who said "I'm a real estate agent" at sign-in should not get the feed's "What brings you here?" at all.
+**Actions**: `lib/feed/generate-feed.ts` — `GenerateFeedInput.agent`, carried on `FillContext`; `asksNow` returns false for it (as an "agent" answer to `q-why` does). `app/(tabs)/feed.tsx` — `agentNow()` (signed-in user's agent card, `state/agent.ts`) passed to every `generateFeed` / `recomposeTail`; an effect on becoming an agent drops the question cards from the one in front onward and re-deals the tail — the deck was dealt under `/welcome` before the answer, with `q-why` first. `opening.test.ts` — an agent's deal of 26 holds no question.
+**Decisions**: A flag into the deal, not a stored "agent" answer: phase821 took "agent" out of `q-why`'s options, so `applyOption` cannot record it, and a made-up answer would show on the You tab as something they said. Keyed on the agent card, not the `/welcome` tap — an existing agent (never shown `/welcome`) is covered too, and a "buyer" tap who later joins from the You tab becomes one then. Only the place deck's `asksNow` path checks it; the homes deck's `pickTradeoff` never read `asks()` either, unchanged.
+**Issues**: none.
+**Resolution**: `lib/feed` tests 489/489, mobile `tsc --noEmit` clean, biome clean. Not OTA'd — he asked whether it works without one; it reaches Metro only.
+**Learnings**: The first deal happens under `/welcome`, so anything the welcome answer changes must also fix the already-dealt deck, not just later deals.
+**Next steps**: OTA on his 「ota」.
+
 ## 2026-12-08 21:56 UTC — phase821: the feed's first question no longer offers "I'm an agent"
 
 **Objective**: Owner, on a phone screenshot of `/welcome` ("I'm a real estate agent" / "I'm looking for a home"): 「第一个问题也问这个 重复了」. A signed-in person answered agent-or-buyer at sign-in, then the feed's first card, `q-why` "What brings you here?", asked it again with "I'm an agent" as one of four answers.

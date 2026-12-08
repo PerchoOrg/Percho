@@ -276,6 +276,22 @@ describe("why they are here", () => {
 		expect(deal(agent).some((c) => c.kind === "tradeoff")).toBe(false);
 	});
 
+	/** Owner, 2026-12-08: 「第一个问题也问这个 重复了」 — sign-in asked already. */
+	it("an agent's account is asked nothing, not even the first question", () => {
+		expect(deal(EMPTY_SIGNALS)[0]?.id).toBe("q-why");
+		const cards = generateFeed({
+			stage: 4,
+			signals: EMPTY_SIGNALS,
+			pool,
+			seenIds: [],
+			count: 26,
+			listings: false,
+			agent: true,
+		}).cards;
+		expect(cards.length).toBe(26);
+		expect(cards.some((c) => c.kind === "tradeoff")).toBe(false);
+	});
+
 	it("a renter is asked no budget, and the second card is a film", () => {
 		const cards = deal(said({ "q-why": "renting" }));
 		expect(cards[0]?.kind).not.toBe("tradeoff");
