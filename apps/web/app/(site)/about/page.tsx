@@ -29,7 +29,9 @@ export default function AboutPage() {
         Percho is a home-discovery platform. It is not a real estate broker, and it does not buy or
         sell homes. Homes for sale come from the local MLS, and each names its listing broker.
       </p>
-      <p>We describe places, not people. Percho does not rate a neighborhood by who lives there.</p>
+      <p>
+        Percho does not rate a neighborhood by who lives there, or say who a neighborhood is for.
+      </p>
 
       <h2>Where the facts come from</h2>
       <dl>

@@ -39,9 +39,8 @@ export default function FairHousingPage() {
       <h2>What this means on Percho</h2>
       <ul>
         <li>
-          Percho describes places, not people. A tour and its facts are about schools, drives,
-          prices, parks and shops. We do not rate a neighborhood by who lives there, or say who a
-          neighborhood is for.
+          A tour and its facts are about schools, drives, prices, parks and shops. We do not rate a
+          neighborhood by who lives there, or say who a neighborhood is for.
         </li>
         <li>
           Narration, Neighborhood Spotlights, agent profiles and reviews must not state preferences
