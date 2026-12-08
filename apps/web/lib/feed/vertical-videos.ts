@@ -218,17 +218,20 @@ export async function fetchVerticalVideos(
     );
     const won = pickCommunityAssemblies(playable);
     for (const [communityId, row] of won) {
-      byCommunity.set(communityId, row.uid);
-      if (row.bodyUid && row.bodyUid !== row.uid) {
+      // Percho's film is its cut without the card wherever it has one (phase812):
+      // every surface plays it and ends there. A Spotlight keeps its agent's card.
+      const body = !row.agentFilmId && row.bodyUid ? row.bodyUid : null;
+      byCommunity.set(communityId, body ?? row.uid);
+      if (body) {
         bodyByCommunity.set(communityId, {
-          uid: row.bodyUid,
+          uid: body,
           segments: tourSegments(row.orderedClips, undefined, true),
         });
       }
       // Read from the SAME row that won. Taking the structure from one
       // assembly and the uid from another would dash a film against a
       // different film's shot list.
-      const segments = tourSegments(row.orderedClips);
+      const segments = tourSegments(row.orderedClips, undefined, body !== null);
       if (segments.length > 0) segmentsByCommunity.set(communityId, segments);
       if (row.portrait) portraitCommunities.add(communityId);
     }
@@ -246,8 +249,12 @@ export async function fetchVerticalVideos(
       filmsByCommunity.set(
         communityId,
         rows.map((row) => ({
-          uid: row.cf_stream_uid as string,
-          segments: tourSegments(row.ordered_clips),
+          uid: (!row.agent_film_id && row.body_stream_uid) || (row.cf_stream_uid as string),
+          segments: tourSegments(
+            row.ordered_clips,
+            undefined,
+            !row.agent_film_id && !!row.body_stream_uid,
+          ),
           agentFilmId: row.agent_film_id,
           portrait: row.portrait === true,
         })),

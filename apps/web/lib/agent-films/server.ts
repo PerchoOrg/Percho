@@ -6,6 +6,14 @@ import {
 import { runAssemble } from '@/lib/poi/tour-steps/assemble';
 import { COMMUNITY_TOUR } from '@/lib/poi/tour-steps/scope';
 import { getRun } from '@/lib/poi/tour-steps/shared';
+import {
+  type CutDetails,
+  type CutRow,
+  RETRY_AFTER_S,
+  cutAnswer,
+  cutKey,
+  endCardTrim,
+} from '@/lib/share/share-cut';
 /**
  * The reads and writes behind the app's agent routes (`/api/mobile/agent/*`,
  * phase426). Every caller is the iOS app with its session token; the token
@@ -22,14 +30,6 @@ import {
   createServiceClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
-import {
-  type CutDetails,
-  type CutRow,
-  RETRY_AFTER_S,
-  cutAnswer,
-  cutKey,
-  endCardTrim,
-} from '@/lib/share/share-cut';
 import { NextResponse } from 'next/server';
 import {
   type FilmLine,
@@ -196,7 +196,9 @@ export async function spotlightCredits(
   if (agentFilmIds.length === 0) return out;
   const { data } = await createServiceClient()
     .from('agent_films')
-    .select('id, show_name, agents(name, brokerage, phone, email, headshot_url, video_share_enabled)')
+    .select(
+      'id, show_name, agents(name, brokerage, phone, email, headshot_url, video_share_enabled)',
+    )
     .in('id', [...agentFilmIds])
     .eq('active', true);
   for (const row of data ?? []) {
@@ -339,7 +341,6 @@ async function filmVideo(
     cutAt: data.created_at,
   };
 }
-
 
 function videoThumb(uid: string): string {
   return `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=1s&height=480`;
@@ -618,11 +619,13 @@ export async function sharedFilm(
   if (!uid) return null;
   const { data: cut } = await db
     .from('tour_assemblies')
-    .select('ordered_clips')
-    .eq('cf_stream_uid', uid)
+    .select('ordered_clips, cf_stream_uid')
+    .or(`cf_stream_uid.eq.${uid},body_stream_uid.eq.${uid}`)
     .limit(1)
     .maybeSingle();
-  return { uid, own: false, ...place, trimS: endCardTrim(cut?.ordered_clips) };
+  // The film without its card (phase812) has nothing of its own to take off.
+  const whole = cut?.cf_stream_uid === uid;
+  return { uid, own: false, ...place, trimS: whole ? endCardTrim(cut?.ordered_clips) : 0 };
 }
 
 /**

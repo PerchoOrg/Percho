@@ -130,9 +130,7 @@ type AssemblyRow = {
  * that has no such copy.
  */
 function bodyUid(row: AssemblyRow): string | null {
-  return row.body_stream_uid && row.body_stream_uid !== row.cf_stream_uid
-    ? row.body_stream_uid
-    : null;
+  return row.body_stream_uid ?? null;
 }
 
 /** Geo-unit id → the film of the city that unit is. Never throws: a film is an enhancement. */

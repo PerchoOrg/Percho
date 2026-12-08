@@ -255,7 +255,7 @@ export async function fetchCommunityPhotos(
         ? sb
             .from('tour_assemblies')
             .select('ordered_clips')
-            .eq('cf_stream_uid', streamUid)
+            .or(`cf_stream_uid.eq.${streamUid},body_stream_uid.eq.${streamUid}`)
             .limit(1)
             .maybeSingle()
         : Promise.resolve({ data: null }),

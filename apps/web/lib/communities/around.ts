@@ -798,11 +798,9 @@ export async function fetchCommunityAround(
         ? { lat: community.lat, lng: community.lng }
         : null,
     clips: film.data?.ordered_clips,
-    hasBody: !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid,
-    bodyUid:
-      film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid
-        ? film.data.body_stream_uid
-        : null,
+    // Since phase812 a film without its card is one file (body = whole).
+    hasBody: !!film.data?.body_stream_uid,
+    bodyUid: film.data?.body_stream_uid ?? null,
     links: links.data ?? [],
     highlights: ((notes.data?.[0] as { highlights?: unknown } | undefined)?.highlights ??
       {}) as Record<string, unknown>,
@@ -849,11 +847,9 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     name: city.name,
     home,
     clips: film.data?.ordered_clips,
-    hasBody: !!film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid,
-    bodyUid:
-      film.data?.body_stream_uid && film.data.body_stream_uid !== film.data.cf_stream_uid
-        ? film.data.body_stream_uid
-        : null,
+    // Since phase812 a film without its card is one file (body = whole).
+    hasBody: !!film.data?.body_stream_uid,
+    bodyUid: film.data?.body_stream_uid ?? null,
     links: links.data ?? [],
     highlights: {},
     pageLinks: cityLinks({
