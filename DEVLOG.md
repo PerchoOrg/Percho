@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:48 UTC — phase787: demo — five facts above a community card (nothing built)
+
+**Objective**: Owner sent the five things a buyer wants to know, in order (price, school, commute, what the budget buys, why here) and asked for the design of the block above the feed's community card.
+**Actions**: `apps/web/public/demos/card-header-v1` — Windward as today and as three layouts (A: three figures + a line + tags, card 56 pt shorter; B: one line each, 70 pt shorter; C: three figures above, the last two on the film), and A on Grand Cascades and Twin Lakes. Every figure is the community's own: `priceRange`, the nearest high school and letter grade from `profile.ranks`, `highway`, `homeFacts` (sqft, built, lot, amenities), beds from its active listings (phase783).
+**Said on the page**: no "9/10" (GreatSchools' rating, not licensed — our grade is from state rank, nearest school, not a zone); "min to work" needs a workplace the app has never asked for; "mature trees" would come from Nextdoor words, not held for every community.
+**Next steps**: his pick; then `glance.ts` (server-built cells) and `PlaceBlock`.
+
+---
+
 ## 2026-12-08 03:48 UTC — phase786: the feed opens on one question; where someone wants to be is read from Search
 
 **Objective**: Owner on phase779's five: 「你住在亚特兰大吗 想住在哪一带附近 这些没必要， 如果没有明显的用户的benefit，多余的动作只会增加用户的流失 用户很多的动作已经说明需求了，比如filter的筛选，search的小区和城市 再想想」. My plan (nine points in chat): opening = why only, a buyer's budget after the first film unless Search has a Price; drop "how far along" too (it only set strictness, which no one sees); the feed reads the finder's conditions and the typed searches; a trade-off Search already answered is not asked. His word: 「可以」.
