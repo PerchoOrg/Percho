@@ -187,7 +187,7 @@ export default async function BuyersPage() {
                     {town.neighborhoods.map((n, i) => (
                       <span key={n.slug}>
                         {i > 0 ? ' · ' : null}
-                        <Link href={`/watch/c/${n.slug}`}>{n.name}</Link>
+                        <Link href={`/c/${n.slug}`}>{n.name}</Link>
                       </span>
                     ))}
                   </p>
