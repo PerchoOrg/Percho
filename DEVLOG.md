@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:07 UTC — phase797: demo — Harvest Park re-planned by today's pipeline, rendered off air; batch 2 read against today's rules
+
+**Objective**: Owner: 「harvest rivermoore以及后面几个都重新review 如果和线上的规则差得太多就重新做一下」, then 「重做haevest」.
+**Read**: Harvest Park, Rivermoore, Sugarloaf, Millwater, Ward's Crossing, Reunion, Hillshire, Governors Preserve re-planned (`research … plan`, no render): Sugarloaf / Millwater / Governors come out close to live; Hillshire opens on its golf course, shops still mid-film; Harvest, Rivermoore, Ward's (story `town`, lead dining · shopping · nightlife) and Reunion (story `club`, lead fitness · dining) put shops right after the community — Harvest's own shots 3 → 2. Told him; proposed changing those two stories' lead (town centre / own club first, shops last) — not done, no answer on it.
+**Harvest Park**: run `e24a2994…` (story town), `generate` (1 made, 7 re-rendered, local), cut inserted with `created_at` 2026-09-01 (off air, as phase792): assembly `663f5593…`, whole `4ebaec54…` 56 s, body `32fc1592…`; five lines voiced line by line after the one-request audio did not split, none dropped. Live stays `c588d8e0…` (`ae7080bf…`). Page `/demos/harvest-park-recut-v1`.
+
 ## 2026-12-08 08:01 UTC — phase796: under a community's name only the price is new — the school and the drive as they were
 
 **Objective**: Owner, told that naming the high school under its own letter changes the letter on 31 of 59 cards: 「除了home price range 其他两个先不变」.
