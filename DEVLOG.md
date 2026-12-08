@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 06:55 UTC — phase785.1: production OTA — the first-visit tutorial as plan A (narrow)
+
+**Objective**: Owner: 「ota」, to the message describing phase785 only.
+**Actions**: NARROW, on the newest tags per runtime (`update:list` read before each publish: `e2a7210e…` / `4aacd19d…`, nothing newer). The store app had none of the tutorial work since phase416, so it carried phase756/758's pieces with phase782/785: from main whole — `TutorialOverlay.tsx`, `feed/FeedTutorial.tsx`, `search/SearchTutorial.tsx`, `lib/feed/tutorial.ts` (+test), `lib/search/tutorial.ts` (+test), `state/tutorial.ts`, `TabBar.tsx`, `app/(tabs)/_layout.tsx`, `search/Finder.tsx`, `search/ViewSwitch.tsx`, `app/(tabs)/search.tsx`, `lib/usage/events.ts` (each checked: their diff from the store tree is tutorial-only, bar comments); `app/(tabs)/feed.tsx` by hand — only phase759's "the tutorial waits for a card that is not a question". 1.1.3 (27) `d4a72525…` group `c798e48b…`; 1.1.2 (25) `e762540b…` group `a5862c32…` (the same 15-file diff applied to `ota/4aacd19d` with `git apply --3way`). Fingerprints matched, tsc 0, vitest 1289 on each tree; both tagged.
+**What the store app gets**: the feed's four steps (swipe; heart + thumbs-down; Explore + the button over it; Search, Saved, You lit in the bar) and Search's three (slots + kinds; a place; the box + Map), Next / Skip / a tap anywhere; key `feed-tutorial:v4`, so every store user sees the feed's once more.
+**Still held back** (on main, not in the store app): phase749–769, 773, 775, 777, 779, 788 — the opening question cards, regions, a community's Explore page reading its own films, and the rest listed in phase780.2. Next narrow base: `ota/c798e48b` / `ota/a5862c32`.
+**Note**: ws8 holds an untracked root `app.json` (`{"expo":{}}`) from before this claim; it was moved aside while tagging so the tags carry only the published tree, and put back.
+
+---
+
 ## 2026-12-08 06:51 UTC — phase790: demo — the block above a community card, second round (nothing built)
 
 **Objective**: Owner on `/demos/card-header-v1` (phase787): 「这个页面不要乱 不要放让人误以为是房子本身信息的内容」, and that the block's first line is the city while the community's tag and name sit low on the card.
