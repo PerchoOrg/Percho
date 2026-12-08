@@ -63,6 +63,35 @@ describe('initialVerdict — the editorial rejects', () => {
     }
   });
 
+  it('drops a pet by its breed too (phase808)', () => {
+    expect(
+      isEditorialReject({
+        primary_category: 'interior',
+        description:
+          'A French Bulldog standing on the tiled floor of a veterinary clinic waiting room.',
+      }),
+    ).toBe(true);
+    expect(
+      isEditorialReject({
+        primary_category: 'storefront',
+        description:
+          'Exterior facade of Free Home Animal Hospital at dusk with warm interior lights.',
+      }),
+    ).toBe(false);
+    expect(
+      isEditorialReject({
+        primary_category: 'landscape',
+        description: 'A golden retriever on a park trail.',
+      }),
+    ).toBe(true);
+    for (const description of [
+      'Exterior of Riverside Elementary School featuring a Bulldog mascot statue.',
+      "A night-time view of a high school football field with the school name 'BULLDOGS' painted in the end zone.",
+    ]) {
+      expect(isEditorialReject({ primary_category: 'landscape', description })).toBe(false);
+    }
+  });
+
   it('drops a map board, keeps a sign that names the place', () => {
     expect(
       isEditorialReject({
