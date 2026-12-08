@@ -2,7 +2,7 @@
  * Zod schemas for the auth surface (login / signup).
  *
  * V1 uses email + password via Supabase Auth (signInWithPassword / signUp).
- * Password recovery is via resetPasswordForEmail → /reset-password.
+ * Password recovery is in the iOS app (an emailed code); the site has none.
  *
  * Password min length 8 is stricter than Supabase's default 6. Confirmation
  * email is disabled in the Supabase project for internal beta — flip back on
@@ -21,18 +21,3 @@ export const LoginWithPassword = z.object({
   email: Email,
   password: Password,
 });
-
-const Role = z.enum(['agent', 'buyer']);
-export type Role = z.infer<typeof Role>;
-
-export const SignupWithPassword = z
-  .object({
-    email: Email,
-    password: Password,
-    confirm: Password,
-    role: Role,
-  })
-  .refine((v) => v.password === v.confirm, {
-    message: "Passwords don't match",
-    path: ['confirm'],
-  });

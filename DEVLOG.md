@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 21:49 UTC — phase820: the site has no sign-up and no "Sign in" link — `/login` is the team's way to the admin console
+
+**Objective**: Owner asked 「sign in 对除了admin之外的人有什么作用呢？」. Answer given: almost none — a non-admin who signs in lands on `/welcome`, and making an account or resetting a password can both be done in the app. Proposed taking them off; his reply: 「👌」.
+**Actions**: `/signup`, `/forgot-password`, `/reset-password` removed and redirected to `/`; "Sign in" off the footer; `/login` keeps its form and Google button, loses the links to the removed pages, and says who it is for. `/welcome` stays for anyone who signs in and is not an admin. The sign-up schema went with its page.
+**Note**: this reverses part of phase816, which he had asked for as 「可以注册登录等 但是redirect到app上用」.
+
 ## 2026-12-08 21:29 UTC — phase819: a tap on a tour pauses it; the Agents page says how an agent's name travels with a Spotlight
 
 **Objective**: Owner on phase818: 「点击视频应该可以暂停」 and 「make a spotlight - 在给点详细说明agent branding 怎么运作」.

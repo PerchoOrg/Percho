@@ -37,19 +37,9 @@ export default async function LoginPage({
       ) : null}
       <LoginForm redirect={safeRedirect} />
       <GoogleButton redirect={safeRedirect} label="Sign in with Google" />
-      <div className="alt">
-        <p>
-          <a href="/forgot-password">Forgot password?</a>
-        </p>
-        <p>
-          Don&apos;t have an account?{' '}
-          <a
-            href={safeRedirect ? `/signup?redirect=${encodeURIComponent(safeRedirect)}` : '/signup'}
-          >
-            Sign up
-          </a>
-        </p>
-      </div>
+      <p className="alt">
+        Percho is used in the iPhone app. This sign-in is for Percho&apos;s own team.
+      </p>
     </div>
   );
 }

@@ -41,6 +41,10 @@ const nextConfig = {
         '/nearby',
         '/communities',
         '/communities/:path*',
+        // Signing up and resetting a password happen in the app (phase820).
+        '/signup',
+        '/forgot-password',
+        '/reset-password',
         '/a/:agent',
         // An agent's own listing page; a home from FMLS lives on at `/v/fmls/<id>`.
         '/v/:agent((?!fmls/)[^/]+)/:listing',

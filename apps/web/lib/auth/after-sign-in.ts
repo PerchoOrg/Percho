@@ -1,12 +1,12 @@
 /**
  * Where the site sends someone who has just signed in (phase816).
  *
- * Percho is used in the iOS app. The site keeps sign-in, sign-up and password
- * reset — an account made here is the account the app signs in with — but has
- * nothing behind them for a buyer or an agent (owner, 2026-12-08: 「可以注册登录
- * 等 但是redirect到app上用」). So everyone lands on `/welcome`, which points at
- * the app; only an admin goes on to the admin console, and only an admin's
- * `?redirect=` is honoured, and only into `/admin`.
+ * Percho is used in the iOS app, and the site has nothing behind sign-in for
+ * a buyer or an agent. Since phase820 the site has no sign-up or password
+ * pages either and nothing links to `/login` — it is how Percho's own team
+ * reaches the admin console. Anyone else who does sign in lands on
+ * `/welcome`, which points at the app; only an admin goes on to the console,
+ * and only an admin's `?redirect=` is honoured, and only into `/admin`.
  */
 import { safeRedirectPath } from '@/lib/utils/safe-redirect';
 
