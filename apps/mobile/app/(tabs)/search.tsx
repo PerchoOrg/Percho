@@ -147,7 +147,7 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * no tap is involved, and this map's taps are not to be relied on.
  */
 import type { Area } from "@percho/shared/lenses";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -176,6 +176,10 @@ import {
 } from "../../components/search/EmptySearchActions";
 import { Finder, type FinderEntry } from "../../components/search/Finder";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
+import {
+	SearchTutorial,
+	type SearchTutorialBoxes,
+} from "../../components/search/SearchTutorial";
 import {
 	VIEW_SWITCH_HEIGHT,
 	ViewSwitch,
@@ -222,6 +226,7 @@ import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
+import { useTutorialStore } from "../../state/tutorial";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -1091,6 +1096,33 @@ export default function SearchTab() {
 	const showResults =
 		!pinMode && (query.length > 0 || (focused && pastSearches.length > 0));
 
+	/**
+	 * The tab's first-visit walk-through (phase758): over the list, once its
+	 * controls are on the page and measured, and only while nothing else is up.
+	 */
+	const tabFocused = useIsFocused();
+	const guideHydrated = useTutorialStore((s) => s.hydrated);
+	const guideDone = useTutorialStore((s) => s.searchDone);
+	const finishGuide = useTutorialStore((s) => s.finishSearch);
+	const [guide, setGuide] = useState<SearchTutorialBoxes>({});
+	const noteGuide = (
+		target: keyof SearchTutorialBoxes,
+		box: NonNullable<SearchTutorialBoxes[keyof SearchTutorialBoxes]>,
+	) => setGuide((g) => ({ ...g, [target]: box }));
+	const showGuide =
+		tabFocused &&
+		guideHydrated &&
+		!guideDone &&
+		!showMap &&
+		!showResults &&
+		!focused &&
+		!pinMode &&
+		!!guide.slots &&
+		!!guide.kinds &&
+		!!guide.tile &&
+		!!guide.box &&
+		!!guide.switch;
+
 	return (
 		<View style={styles.screen}>
 			{/* Map body */}
@@ -1404,11 +1436,15 @@ export default function SearchTab() {
 						// The last row clears the Map button floating over it.
 						bottomInset={SWITCH_FOOT + VIEW_SWITCH_HEIGHT}
 						onOpen={openFound}
+						onGuideLayout={noteGuide}
 					/>
 				)}
 
 				{/* Search pill (floats above map, §4.1 #1) */}
-				<View style={[styles.searchPill, { top: insets.top + 8 }]}>
+				<View
+					style={[styles.searchPill, { top: insets.top + 8 }]}
+					onLayout={(e) => noteGuide("box", e.nativeEvent.layout)}
+				>
 					<TextInput
 						value={query}
 						onChangeText={setQuery}
@@ -1765,8 +1801,11 @@ export default function SearchTab() {
 										: SWITCH_FOOT
 						}
 						onPress={() => setView(showMap ? "list" : "map")}
+						onButtonLayout={(box) => noteGuide("switch", box)}
 					/>
 				)}
+
+				{showGuide && <SearchTutorial boxes={guide} onDone={finishGuide} />}
 			</View>
 
 			{/* A request's pin (phase625): the map is up with a pin at its

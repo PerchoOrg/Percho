@@ -12,8 +12,11 @@
  */
 import { Tabs } from "expo-router";
 import { APP_TABS, TabBar } from "../../components/TabBar";
+import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
+	// The feed's tutorial dims the bar and lights the tab it is about.
+	const spot = useTutorialStore((s) => s.barSpot);
 	return (
 		<Tabs
 			screenOptions={{ headerShown: false }}
@@ -22,6 +25,7 @@ export default function TabsLayout() {
 					tabs={APP_TABS}
 					activeKey={state.routeNames[state.index] ?? "feed"}
 					onSelect={(key) => navigation.navigate(key)}
+					spot={spot}
 				/>
 			)}
 		>
