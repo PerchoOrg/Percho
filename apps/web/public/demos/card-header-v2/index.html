@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card header v2</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p{margin:6px 0;line-height:1.6;color:#333;max-width:900px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}.col{width:300px}.col h3{font-size:16px;margin:0 0 4px}.col p{font-size:13.5px;margin:0 0 10px}.r1 .col p{min-height:108px}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+.place{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:19px;font-weight:600}
+.map{font-size:13px;font-weight:600;color:#0E4534;background:#E7EFEA;border-radius:15px;padding:6px 10px;white-space:nowrap}
+.title{flex:none;padding:0 16px 8px}.title>div:first-child{display:flex;align-items:center;gap:8px;height:20px}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:#0E4534}.city{font-size:13px;color:#666}
+.nm{display:flex;align-items:center;justify-content:space-between;gap:10px}.nm b{font-size:28px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.three{flex:none;display:flex;padding:0 16px;height:46px;border-top:1px solid #eee;padding-top:8px}.three div{min-width:0;padding-right:10px}
+.three div:nth-child(1){flex:1.75}.three div:nth-child(2){flex:1.35}.three div:nth-child(3){flex:.9}
+.three b{display:block;font-size:19px;color:#0E4534;letter-spacing:-.3px;white-space:nowrap}.three small{display:block;font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.three.old{border:0;padding-top:0}.three.old div{flex:1}.three.old b{font-size:22px}
+.why{flex:none;padding:6px 16px 0;font-size:13.5px;color:#444}
+.card{flex:1;margin:12px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.cname{position:absolute;left:16px;bottom:22px;color:#fff;font-size:30px;font-weight:700}
+.ctag{position:absolute;left:16px;bottom:64px;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.8px;background:rgba(0,0,0,.4);padding:3px 7px;border-radius:6px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.round{position:absolute;right:12px;bottom:18px;display:flex;flex-direction:column;gap:8px}.round b{background:#fff;color:#0E4534;font-size:12px;border-radius:22px;padding:10px 8px;text-align:center}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+</style></head><body><main>
+<h1>小区卡片上方 · 第二版</h1>
+<p>改了三件事：① 小区的名字和 COMMUNITY 标签移到最上面，城市变成它旁边的小字，片子上不再重复名字；② 去掉了卧室数、面积、建造年份这类像单套房子的信息；③ 每个数字下面都写明它说的是这个小区。</p>
+<h2>第一排 · Windward</h2>
+<div class="row r1">
+ <div class="col"><h3>现在</h3><p>第一行是城市，小区的标签和名字在片子最下面。</p><div class="phone"><div class="status"></div><div class="place"><span>Alpharetta, GA</span><span class="map">◎ Map</span></div><div class="three old"><div><b>$1M</b><small>median asking price</small></div><div><b>A+</b><small>school grade</small></div><div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="ctag">COMMUNITY</div><div class="cname">Windward</div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+ <div class="col"><h3>A · 名字 + 三个数字 + 一句话</h3><p>最上面是 COMMUNITY · 城市，下面大字是小区名。然后三个数字：这里的房价区间、学校、到高速。最后一行灰字说这个小区有什么。卡片比现在矮 44pt。</p><div class="phone"><div class="status"></div><div class="title"><div><span class="tag">COMMUNITY</span><span class="city">Alpharetta, GA</span></div><div class="nm"><b>Windward</b><span class="map">◎ Map</span></div></div><div class="three"><div><b>$690K–$1.9M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="why">Swim &amp; tennis · Lake · Built in the 1990s</div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+ <div class="col"><h3>B · 名字 + 三个数字（最干净）</h3><p>和 A 一样，但没有最后那行灰字。小区有什么留给片子和 Explore 页去说。卡片比现在矮 22pt。</p><div class="phone"><div class="status"></div><div class="title"><div><span class="tag">COMMUNITY</span><span class="city">Alpharetta, GA</span></div><div class="nm"><b>Windward</b><span class="map">◎ Map</span></div></div><div class="three"><div><b>$690K–$1.9M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+</div>
+<h2>第二排 · A 在另外两个小区上</h2>
+<div class="row"><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div><div class="title"><div><span class="tag">COMMUNITY</span><span class="city">Suwanee, GA</span></div><div class="nm"><b>Grand Cascades</b><span class="map">◎ Map</span></div></div><div class="three"><div><b>$760K–$1.1M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Lambert High</small></div>
+       <div><b>13 min</b><small>to GA-400</small></div></div><div class="why">Large lots · Swim &amp; tennis · Lake</div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Twin Lakes</h3><div class="phone"><div class="status"></div><div class="title"><div><span class="tag">COMMUNITY</span><span class="city">Hoschton, GA</span></div><div class="nm"><b>Twin Lakes</b><span class="map">◎ Map</span></div></div><div class="three"><div><b>$375K–$660K</b><small>home prices here</small></div>
+       <div><b>B+</b><small>Jackson County High</small></div>
+       <div><b>9 min</b><small>to I-85</small></div></div><div class="why">New community · Lake · Pool &amp; clubhouse</div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8f49085b-7620-41b8-ba06-d240749533ab/694fa3d1-7ee8-4bf1-9317-1c8b8bc3ed40.jpg')"><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+</main></body></html>
