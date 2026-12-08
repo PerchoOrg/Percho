@@ -70,6 +70,19 @@ export const AROUND_COMMUNITIES: ReadonlySet<string> = new Set([
   'hedgerows',
   // phase781: batch 2's sample.
   'sterling-on-the-lake',
+  // phase789: batch 2.
+  'waterside-norcross',
+  'st-marlo',
+  'northbrooke-cumming',
+  'wild-timber',
+  'harvest-park',
+  'rivermoore-park',
+  'sugarloaf-country-club',
+  'millwater-crossing-at-hamilton-mill',
+  'wards-crossing',
+  'reunion-country-club',
+  'hillshire-commons',
+  'governors-preserve',
 ]);
 /**
  * The cities whose cards end on it (phase714): Suwanee first, on his word
