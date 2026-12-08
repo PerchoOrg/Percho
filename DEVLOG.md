@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 10:00 UTC — phase802.1: "tour", not "film", on the store page — the app is "Percho: Neighborhood Tours"; ten captioned screenshots for his review
+
+**Objective**: Owner sent twelve captures from 1.1.4 (32) with 「不要用film这个词 用tour 包括app名字里换掉」.
+**Actions**:
+- ASC: app name `Percho: Neighborhood Films` → **`Percho: Neighborhood Tours`** (appInfo `c509a522…`, the one in `PREPARE_FOR_SUBMISSION`; accepted, 200). Description, promotional text ("City tours, …"), What's New and review notes rewritten with no "film": "short video tours", "a short narrated tour" for Spotlight, "neighborhoods that have a video tour". The description's feature list also brought up to date (search by what you want, the places around a neighborhood on a map, "what homes sell for"); the AI-assisted-motion disclosure kept. Subtitle and keywords unchanged.
+- Screenshots: the App Store takes ten per size, so ten of the twelve — dropped the Map tab after Windward's tour (the full-screen Around map says the same) and the Tools tab (the page capture shows the Tools row). Same treatment as phase403/405.1: status bar cropped (150 px; 300 on the page's video top, whose buttons sat under it; 240 on Suwanee's page, whose green name bar sat under it), set at 1090 px with 64 px corners on #0E6B57 under a cream New York caption; rendered with headless Chrome (no Playwright on this Mac) at 1290×2796 and 1284×2778, no alpha, in `/tmp/rel802/shots`. Preview: `apps/web/public/demos/store-screenshots-v3/`.
+**Open**: the app itself still says "film" in a few places a person reads — "Watch its film" (empty search), "Tap one to watch its film…" (Search guide), "Places in the film, by distance" (Explore sheet), the Spotlight form's "it has a Percho film…" lines, a VoiceOver label — and so does the website. Not changed: they are in the binary (build 33, or an OTA after release); asked him.
+**Next steps**: his OK on the screenshots → upload both sets; his answer on the in-app wording; he presses Add for Review.
+
 ## 2026-12-08 09:40 UTC — phase802: 1.1.4 (32) from main whole — replaces 31 on the version; new store screenshots to come; not submitted
 
 **Objective**: Owner, after being told what a stable store release still waits on: 「带所有改动 做一个新的build 发布 有新的截图」 — every app change on main, a new build, new screenshots, release.
