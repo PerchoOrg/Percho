@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Percho — Live there before you move there</title>
+<meta name="description" content="Short video tours of neighborhoods around Atlanta, with the schools, the drive, the prices and everything nearby.">
+<style>
+:root{--green:#0E4534;--ink:#111;--ink2:#5b5b5b;--line:#e2e2de;--well:#f3f3f0;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 17px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+section,[id]{scroll-margin-top:72px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--green);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:7px}
+.nav{display:none;gap:26px;margin-left:auto;font-size:15px;font-weight:500}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--green)}
+.bar .btn{margin-left:auto;padding:9px 16px;font-size:15px}
+@media(min-width:820px){.nav{display:flex}.bar .btn{margin-left:0}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#fff;font-weight:600;font-size:17px;padding:15px 24px;border-radius:12px;text-decoration:none;text-align:center}
+.btn.line{background:transparent;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.note{font-size:14px;color:var(--ink2)}
+
+/* 1 — the line and a tour */
+.hero .wrap{display:grid;gap:34px;padding-top:40px;padding-bottom:52px}
+h1{font-size:clamp(42px,9vw,84px);line-height:.98;letter-spacing:-.04em;font-weight:800;color:var(--green)}
+.lede{margin-top:22px;font-size:clamp(18px,2.2vw,21px);line-height:1.45;max-width:27em}
+.cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta .btn{flex:1 1 220px}
+.cta + .note{margin-top:12px}
+.pros-link{display:inline-block;margin-top:22px;font-size:15px;color:var(--ink2);text-underline-offset:4px}
+.pros-link b{color:var(--green);font-weight:600}
+.qr{display:none;margin-top:30px;align-items:center;gap:16px}
+.qr svg{width:96px;height:96px;flex:none}
+.qr p{font-size:15px;line-height:1.4;color:var(--ink2);max-width:13em}
+.qr b{display:block;color:var(--ink);font-weight:600}
+.frame{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:1080/1576;border-radius:26px;overflow:hidden;background:#111;display:block}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .tag{position:absolute;left:14px;bottom:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.frame .tag b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.frame .tag span{font-size:14px}
+.frame .tag i{font-style:normal;font-size:14px;font-weight:600;background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;text-shadow:none}
+@media(min-width:900px){
+ .hero .wrap{grid-template-columns:1fr 400px;align-items:center;gap:56px;padding-top:68px;padding-bottom:84px}
+ .cta .btn{flex:0 0 auto}
+ .qr{display:flex}
+}
+
+/* shared heads */
+.eyebrow{font-size:14px;font-weight:700;color:var(--green);margin-bottom:12px}
+h2{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.sub{margin-top:14px;font-size:18px;color:var(--ink2);max-width:34em}
+
+/* 2 — the tours, on a grey floor: one large, four small */
+.tours{background:var(--well);padding:60px 0 56px}
+.tours .head{display:grid;gap:10px}
+@media(min-width:900px){.tours .head{grid-template-columns:1fr auto;align-items:end}.tours .sub{margin-top:0;text-align:right;max-width:20em}}
+.mosaic{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
+.tile{display:block}
+.tile.big{grid-column:1/-1}
+.cover{position:relative;display:block;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#ddd}
+.tile.big .cover{aspect-ratio:4/5;border-radius:22px}
+.cover img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;left:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:#fff}
+.play::after{content:"";position:absolute;left:16px;top:12px;border-left:12px solid var(--green);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.tile.big .play{width:60px;height:60px;left:18px;bottom:18px}
+.tile.big .play::after{left:24px;top:18px;border-left-width:18px;border-top-width:12px;border-bottom-width:12px}
+.t-name{display:block;margin-top:10px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.t-place{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.t-fig{display:block;font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.35}
+.t-fig b{display:block;color:var(--green);font-weight:700;font-size:15px}
+.tile.big .t-name{font-size:26px;margin-top:14px;letter-spacing:-.02em}
+.tile.big .t-place{font-size:16px}
+.tile.big .t-fig{font-size:15px}
+.tile.big .t-fig b{font-size:18px}
+@media(min-width:900px){
+ .mosaic{grid-template-columns:repeat(4,1fr);gap:26px 20px}
+ .tile.big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+ .tile.big .cover{flex:1;aspect-ratio:auto;min-height:0}
+}
+.citytours{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);font-size:17px;line-height:2}
+.citytours b{font-weight:700;margin-right:10px}
+.citylink{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-right:16px}
+
+/* 3 — buyers: the page's main story. One screen forward, two behind it */
+.buyers{padding:72px 0 64px}
+.buyers .head{max-width:760px}
+.phones{margin-top:36px;display:grid;grid-auto-flow:column;grid-auto-columns:74%;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:22px;margin-left:-22px;margin-right:-22px;padding:0 22px 6px;scrollbar-width:none}
+.phones::-webkit-scrollbar{display:none}
+.phone{scroll-snap-align:start}
+.phone img{width:100%;aspect-ratio:545/1052;object-fit:cover;object-position:top;border-radius:30px;box-shadow:0 0 0 1px var(--line)}
+.phone h3{margin-top:18px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.phone p{margin-top:6px;font-size:16px;color:var(--ink2)}
+@media(min-width:820px){
+ .phones{grid-auto-flow:row;grid-template-columns:1fr 1.22fr 1fr;align-items:start;gap:44px;overflow:visible;margin-left:0;margin-right:0;padding:0}
+ .phone.lead{order:2}
+ .phone.left{order:1;margin-top:84px}
+ .phone.right{order:3;margin-top:84px}
+ .phone.lead img{box-shadow:0 0 0 1px var(--line),0 30px 60px -20px rgba(0,0,0,.28)}
+ .phone.lead h3{font-size:24px}
+ .phone.lead p{font-size:17px}
+}
+.act{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.act .note{flex:1 1 240px;font-size:15px}
+
+/* 4 — the two who sell: a quieter floor, two cards side by side */
+.pros{background:var(--well);padding:60px 0}
+.pros h2{font-size:clamp(26px,3.6vw,36px)}
+.cards{margin-top:28px;display:grid;gap:18px}
+.card{background:#fff;border-radius:22px;padding:28px 24px 26px;display:flex;flex-direction:column}
+.card .who{font-size:14px;font-weight:700;color:var(--green)}
+.card h3{margin-top:8px;font-size:26px;line-height:1.12;letter-spacing:-.02em;font-weight:800}
+.card ul{list-style:none;margin:20px 0 26px}
+.card li{padding:13px 0;border-top:1px solid var(--line);font-size:16px;color:var(--ink2)}
+.card li b{color:var(--ink);font-weight:600}
+.card .btn{margin-top:auto;align-self:flex-start}
+.card .note{margin-top:12px}
+@media(min-width:820px){.cards{grid-template-columns:1fr 1fr;gap:22px}.card{padding:36px 36px 32px}}
+
+/* 5 — the line again */
+.end{padding:84px 0 76px;text-align:center}
+.end h2{color:var(--green);font-size:clamp(34px,6vw,64px);letter-spacing:-.035em}
+.end .btn{margin-top:28px}
+.end .qr{justify-content:center;text-align:left}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;line-height:1.6;color:var(--ink2);text-align:center}
+footer nav{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;font-size:14px}
+footer nav a{color:var(--ink);text-decoration:none}
+
+/* player */
+.player{position:fixed;inset:0;z-index:50;background:#0b0b0b;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.player.on{display:flex}
+.player video{max-height:calc(100dvh - 190px);max-width:100%;aspect-ratio:1080/1576;border-radius:18px;background:#000}
+.player .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;text-align:center}
+.player .meta{width:100%;max-width:420px;margin-top:14px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.player .meta b{font-size:20px;font-weight:700}
+.player .meta span{font-size:14px;color:#c9c9c9;margin-left:8px}
+.player .btn{background:#fff;color:var(--green)}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+ <a class="brand" href="#top"><img src="/demos/landing-v1/icon.png" alt="">Percho</a>
+ <nav class="nav"><a href="#tours">Tours</a><a href="#buyers">For buyers</a><a href="#agents">For agents</a><a href="#builders">For builders</a></nav>
+ <a class="btn app" data-s="landing-bar" href="/app?s=landing-bar">Get the app</a>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+ <div>
+  <h1>Live there before you move there.</h1>
+  <p class="lede">A one-minute video tour of a neighborhood, then everything a visit would tell you: the schools, the drive, the prices and what is around it.</p>
+  <div class="cta">
+   <a class="btn app" data-s="landing-hero" href="/app?s=landing-hero">Get the iPhone app</a>
+   <a class="btn line" href="#tours">Watch a tour</a>
+  </div>
+  <p class="note appnote">Free on the App Store.</p>
+  <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#0E4534" d="M0 0.5h7m3 0h3m1 0h1m1 0h1m1 0h3m1 0h7M0 1.5h1m5 0h1m3 0h1m4 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m2 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m4 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m6 0h1m1 0h3M0 8.5h1m1 0h5m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h5M3 9.5h1m3 0h1m1 0h5m2 0h1m2 0h2m1 0h3m3 0h1M2 10.5h1m1 0h1m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2M1 11.5h1m2 0h1m2 0h4m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1M0 12.5h1m1 0h2m1 0h3m2 0h2m2 0h1m2 0h2m6 0h2M3 13.5h1m1 0h1m2 0h1m2 0h2m3 0h2m1 0h4m1 0h1m3 0h1M0 14.5h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m5 0h1m1 0h2M0 15.5h1m2 0h1m1 0h1m2 0h4m2 0h2m3 0h2m2 0h2m2 0h1M0 16.5h5m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m3 0h1m1 0h2M0 17.5h1m3 0h2m1 0h2m1 0h2m1 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1M0 18.5h1m1 0h5m1 0h2m3 0h3m1 0h2m1 0h2m1 0h1m2 0h1M0 19.5h1m10 0h3m1 0h2m2 0h6m2 0h1M0 20.5h1m2 0h2m1 0h4m1 0h1m2 0h2m1 0h8m1 0h3M8 21.5h1m2 0h2m3 0h2m2 0h1m3 0h5M0 22.5h7m5 0h1m2 0h1m3 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h3m6 0h1m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m4 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h2m3 0h8M0 27.5h1m5 0h1m5 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m2 0h5"/></svg>
+<p><b>On a computer?</b>Point your iPhone camera here to get the app.</p></div>
+  <a class="pros-link" href="#pros">Agent or builder? <b>See what Percho does for you</b></a>
+ </div>
+ <button class="frame" type="button" aria-label="Play the Windward tour with sound" data-play="https://videodelivery.net/c94adfcc67207dcfb92db54607006e5f/manifest/video.m3u8" data-poster="https://videodelivery.net/c94adfcc67207dcfb92db54607006e5f/thumbnails/thumbnail.jpg?time=1s" data-name="Windward" data-place="Alpharetta, GA">
+  <video id="herovideo" muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5-page" x5-video-player-fullscreen="false" poster="https://videodelivery.net/c94adfcc67207dcfb92db54607006e5f/thumbnails/thumbnail.jpg?time=1s" data-src="https://videodelivery.net/c94adfcc67207dcfb92db54607006e5f/manifest/video.m3u8"></video>
+  <span class="tag"><span><b>Windward</b>Alpharetta, GA</span><i>Play with sound</i></span>
+ </button>
+</div></section>
+
+<section class="tours" id="tours"><div class="wrap">
+ <div class="head">
+  <h2>Pick a neighborhood.<br>Watch its tour.</h2>
+  <p class="sub">59 neighborhoods and 8 cities so far, most of them north of Atlanta.</p>
+ </div>
+ <div class="mosaic">
+<button class="tile big" type="button" data-play="https://videodelivery.net/bdc9d333e07aff458d6575d7236f05b3/manifest/video.m3u8" data-poster="https://videodelivery.net/bdc9d333e07aff458d6575d7236f05b3/thumbnails/thumbnail.jpg?time=1s" data-name="Vickery" data-place="Cumming, GA">
+<span class="cover"><img loading="lazy" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f6c17032-74c6-4535-8d08-6eb6ba352b3e/1be8a0c0-0372-4b74-9e25-adae85363708.jpg" alt=""><span class="play" aria-hidden="true"></span></span>
+<span class="t-name">Vickery</span>
+<span class="t-place">Cumming, GA</span>
+<span class="t-fig"><b>$605K–$1.6M</b>A schools · 11 min to GA-400</span>
+</button>
+<button class="tile" type="button" data-play="https://videodelivery.net/f69628708b91958da49d584365791fb3/manifest/video.m3u8" data-poster="https://videodelivery.net/f69628708b91958da49d584365791fb3/thumbnails/thumbnail.jpg?time=1s" data-name="Harvest Park" data-place="Suwanee, GA">
+<span class="cover"><img loading="lazy" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg" alt=""><span class="play" aria-hidden="true"></span></span>
+<span class="t-name">Harvest Park</span>
+<span class="t-place">Suwanee, GA</span>
+<span class="t-fig"><b>$523K–$810K</b>A+ schools · 6 min to I-85</span>
+</button>
+<button class="tile" type="button" data-play="https://videodelivery.net/51ee771cedb8513ec04f94ff6fd9a000/manifest/video.m3u8" data-poster="https://videodelivery.net/51ee771cedb8513ec04f94ff6fd9a000/thumbnails/thumbnail.jpg?time=1s" data-name="Sugarloaf Country Club" data-place="Duluth, GA">
+<span class="cover"><img loading="lazy" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/65451fbe-debb-4f78-9403-9a538a36994d/908591d8-40f1-4c87-9ad7-f780c0fa57b4.jpg" alt=""><span class="play" aria-hidden="true"></span></span>
+<span class="t-name">Sugarloaf Country Club</span>
+<span class="t-place">Duluth, GA</span>
+<span class="t-fig"><b>$1.4M–$2.8M</b>A schools · 11 min to I-85</span>
+</button>
+<button class="tile" type="button" data-play="https://videodelivery.net/77c0b73806787aa6fa517c6d654cfd7f/manifest/video.m3u8" data-poster="https://videodelivery.net/77c0b73806787aa6fa517c6d654cfd7f/thumbnails/thumbnail.jpg?time=1s" data-name="Medlock Bridge" data-place="Johns Creek, GA">
+<span class="cover"><img loading="lazy" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f1fe15ae-ca39-4b8f-b603-e835e166cf8e/75c6645c-c317-4ab3-b52c-94fbac1d9398.jpg" alt=""><span class="play" aria-hidden="true"></span></span>
+<span class="t-name">Medlock Bridge</span>
+<span class="t-place">Johns Creek, GA</span>
+<span class="t-fig"><b>$700K–$1.1M</b>A+ schools · 15 min to GA-400</span>
+</button>
+<button class="tile" type="button" data-play="https://videodelivery.net/16439d58f90451c0ffcc21e1fea5ceae/manifest/video.m3u8" data-poster="https://videodelivery.net/16439d58f90451c0ffcc21e1fea5ceae/thumbnails/thumbnail.jpg?time=1s" data-name="Reunion" data-place="Hoschton, GA">
+<span class="cover"><img loading="lazy" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg" alt=""><span class="play" aria-hidden="true"></span></span>
+<span class="t-name">Reunion</span>
+<span class="t-place">Hoschton, GA</span>
+<span class="t-fig"><b>$569K–$780K</b>A− schools · 11 min to I-985</span>
+</button>
+ </div>
+ <p class="citytours"><b>City tours</b><button class="citylink" type="button" data-play="https://videodelivery.net/8cc73917ba0c36bbef8ef8aa254842d9/manifest/video.m3u8" data-poster="https://videodelivery.net/dbd96f8d372adce15360feb9d265893b/thumbnails/thumbnail.jpg?time=1s" data-name="Alpharetta" data-place="City tour · Georgia">Alpharetta</button><button class="citylink" type="button" data-play="https://videodelivery.net/7bc1cf502822242c3ec178c1c869390e/manifest/video.m3u8" data-poster="https://videodelivery.net/11c70b836cbc2f326547f0440e7f141c/thumbnails/thumbnail.jpg?time=1s" data-name="Buford" data-place="City tour · Georgia">Buford</button><button class="citylink" type="button" data-play="https://videodelivery.net/5d9307687f3213bed881a6f1421f4a1f/manifest/video.m3u8" data-poster="https://videodelivery.net/3a5ce2b76d92d14511cf0f9bee5e1fa3/thumbnails/thumbnail.jpg?time=1s" data-name="Cumming" data-place="City tour · Georgia">Cumming</button><button class="citylink" type="button" data-play="https://videodelivery.net/034ed72047fff6630f6800d776cdb598/manifest/video.m3u8" data-poster="https://videodelivery.net/727594031288983f7aaa1b0002640dd4/thumbnails/thumbnail.jpg?time=1s" data-name="Duluth" data-place="City tour · Georgia">Duluth</button><button class="citylink" type="button" data-play="https://videodelivery.net/39b962fae9a3d159c21823f79e720a46/manifest/video.m3u8" data-poster="https://videodelivery.net/eb5f2ae2052d02bed4ddf20824258e43/thumbnails/thumbnail.jpg?time=1s" data-name="Johns Creek" data-place="City tour · Georgia">Johns Creek</button><button class="citylink" type="button" data-play="https://videodelivery.net/eb2641150ed6d880d1b8536c5dfc4914/manifest/video.m3u8" data-poster="https://videodelivery.net/58d89f9623ad57b90439f00fc3762bfa/thumbnails/thumbnail.jpg?time=1s" data-name="Peachtree Corners" data-place="City tour · Georgia">Peachtree Corners</button><button class="citylink" type="button" data-play="https://videodelivery.net/488ecdfa217615b483fd8cedfcd7257d/manifest/video.m3u8" data-poster="https://videodelivery.net/c662276713f458f2345eb8fec948a7d3/thumbnails/thumbnail.jpg?time=1s" data-name="Sugar Hill" data-place="City tour · Georgia">Sugar Hill</button><button class="citylink" type="button" data-play="https://videodelivery.net/195bd7657745166b5f8efdd03e89287d/manifest/video.m3u8" data-poster="https://videodelivery.net/207cfbec9135d45f3abf3384ee1c9475/thumbnails/thumbnail.jpg?time=1s" data-name="Suwanee" data-place="City tour · Georgia">Suwanee</button></p>
+</div></section>
+
+<section class="buyers" id="buyers"><div class="wrap">
+ <div class="head">
+  <p class="eyebrow">For buyers</p>
+  <h2>After the tour, what a visit would tell you.</h2>
+  <p class="sub">Moving from another city, or just another side of town. See how a place lives before you spend a weekend driving it.</p>
+ </div>
+ <div class="phones">
+  <div class="phone lead"><img loading="lazy" src="/demos/landing-v1/app-04.jpg" alt="The places around Windward in the Percho app"><h3>What is around it</h3><p>Groceries, parks, restaurants and schools near the neighborhood, each with a photo and the distance.</p></div>
+  <div class="phone left"><img loading="lazy" src="/demos/landing-v1/app-02.jpg" alt="Windward's page in the Percho app"><h3>The facts</h3><p>How the schools rank, the nearest hospital, the flood zone, what homes sell for.</p></div>
+  <div class="phone right"><img loading="lazy" src="/demos/landing-v1/app-07.jpg" alt="Search in the Percho app"><h3>The ones that fit</h3><p>Search by price, school grade, a lake, a golf course. Compare three side by side.</p></div>
+ </div>
+ <div class="act"><a class="btn app" data-s="landing-buyers" href="/app?s=landing-buyers">Get the iPhone app</a><p class="note">Don't see a neighborhood? Search for it in the app and tap Request.</p></div>
+</div></section>
+
+<section class="pros" id="pros"><div class="wrap">
+ <h2>Selling the neighborhood?</h2>
+ <div class="cards">
+  <div class="card" id="agents">
+   <p class="who">For agents</p>
+   <h3>The neighborhoods you sell, ready to send.</h3>
+   <ul>
+    <li><b>Share any tour.</b> A link, or the video for Instagram and Facebook. Free.</li>
+    <li><b>Make your own Spotlight.</b> Pick photos on your phone. Percho cuts and narrates it, with your name on it.</li>
+    <li><b>Ask for a neighborhood.</b> If one you work in is missing, we make its tour.</li>
+   </ul>
+   <a class="btn app" data-s="landing-agents" href="/app?s=landing-agents">Get the iPhone app</a>
+   <p class="note">All on your phone. In the app: You, your account, "I'm an agent".</p>
+  </div>
+  <div class="card" id="builders">
+   <p class="who">For builders</p>
+   <h3>Every community, shown as a place to live.</h3>
+   <ul>
+    <li><b>A tour for each community.</b> The entrance, the amenities, the streets and what is nearby.</li>
+    <li><b>Your homes beside it.</b> Your starting price on the card, the homes for sale under the tour.</li>
+    <li><b>Made to be passed on.</b> Your sales team and the agents who bring you buyers can send it.</li>
+   </ul>
+   <a class="btn" href="mailto:hello@percho.co?subject=Tours%20for%20our%20communities">Talk to us</a>
+   <p class="note">hello@percho.co. Name a community and we will send back its tour.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="end"><div class="wrap">
+ <h2>Live there before<br>you move there.</h2>
+ <a class="btn app" data-s="landing-end" href="/app?s=landing-end">Get the iPhone app</a>
+ <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#0E4534" d="M0 0.5h7m3 0h3m1 0h1m1 0h1m1 0h3m1 0h7M0 1.5h1m5 0h1m3 0h1m4 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m2 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m4 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m6 0h1m1 0h3M0 8.5h1m1 0h5m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h5M3 9.5h1m3 0h1m1 0h5m2 0h1m2 0h2m1 0h3m3 0h1M2 10.5h1m1 0h1m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2M1 11.5h1m2 0h1m2 0h4m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1M0 12.5h1m1 0h2m1 0h3m2 0h2m2 0h1m2 0h2m6 0h2M3 13.5h1m1 0h1m2 0h1m2 0h2m3 0h2m1 0h4m1 0h1m3 0h1M0 14.5h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m5 0h1m1 0h2M0 15.5h1m2 0h1m1 0h1m2 0h4m2 0h2m3 0h2m2 0h2m2 0h1M0 16.5h5m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m3 0h1m1 0h2M0 17.5h1m3 0h2m1 0h2m1 0h2m1 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1M0 18.5h1m1 0h5m1 0h2m3 0h3m1 0h2m1 0h2m1 0h1m2 0h1M0 19.5h1m10 0h3m1 0h2m2 0h6m2 0h1M0 20.5h1m2 0h2m1 0h4m1 0h1m2 0h2m1 0h8m1 0h3M8 21.5h1m2 0h2m3 0h2m2 0h1m3 0h5M0 22.5h7m5 0h1m2 0h1m3 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h3m6 0h1m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m4 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h2m3 0h8M0 27.5h1m5 0h1m5 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m2 0h5"/></svg>
+<p><b>On a computer?</b>Point your iPhone camera here to get the app.</p></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <nav><a href="/communities">All neighborhoods</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/fair-housing">Fair Housing</a><a href="/login">Sign in</a></nav>
+ <p>© 2026 Percho. All rights reserved. Percho is a home-discovery platform, not a licensed real estate broker. Equal Housing Opportunity.</p>
+</div></footer>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Tour">
+ <button class="x" type="button" id="px" aria-label="Close">✕</button>
+ <video id="pv" controls playsinline webkit-playsinline="true" x5-playsinline="true"></video>
+ <div class="meta"><p><b id="pn"></b><span id="pp"></span></p><a class="btn app" data-s="landing-tour" href="/app?s=landing-tour">See more in the Percho app</a></div>
+</div>
+
+<script src="/demos/landing-v1/hls.light.min.js"></script>
+<script>
+(function(){
+ function attach(video,src){
+  if(video.canPlayType('application/vnd.apple.mpegurl')||!window.Hls||!Hls.isSupported()){video.src=src;return null}
+  var h=new Hls({maxBufferLength:20});h.loadSource(src);h.attachMedia(video);return h
+ }
+ var hero=document.getElementById('herovideo');
+ attach(hero,hero.dataset.src);
+ var p=hero.play();if(p&&p.catch)p.catch(function(){});
+
+ var player=document.getElementById('player'),pv=document.getElementById('pv'),live=null;
+ function close(){player.classList.remove('on');pv.pause();if(live){live.destroy();live=null}pv.removeAttribute('src');pv.load();hero.play().catch(function(){})}
+ document.querySelectorAll('[data-play]').forEach(function(b){b.addEventListener('click',function(){
+  hero.pause();
+  document.getElementById('pn').textContent=b.dataset.name;
+  document.getElementById('pp').textContent=b.dataset.place;
+  pv.poster=b.dataset.poster;live=attach(pv,b.dataset.play);
+  player.classList.add('on');var q=pv.play();if(q&&q.catch)q.catch(function(){})
+ })});
+ document.getElementById('px').addEventListener('click',close);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&player.classList.contains('on'))close()});
+
+ // The app is on iPhone only: an Android phone is sent to the tours on the web.
+ if(/android/i.test(navigator.userAgent)){
+  document.querySelectorAll('a.app').forEach(function(a){a.textContent='Watch tours on the web';a.href=a.dataset.s==='landing-tour'?'/communities':'#tours'});
+  document.querySelectorAll('.appnote').forEach(function(n){n.textContent='The Percho app is on iPhone.'})
+ }
+})();
+</script>
+</body>
+</html>

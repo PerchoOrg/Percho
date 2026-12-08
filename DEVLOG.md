@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 10:36 UTC — phase806.1: landing demo v2 — the page in levels, not one list; the new-home block out
+
+**Objective**: Owner on `/demos/landing-v1`: 「不要new home那块 像是流水账 再设计一下有点层次感」.
+**What was flat in v1**: after the hero every section had the same shape and weight — a small label, a heading, three equal columns, a button — four times over, each on white with a hairline between. Nothing said which part mattered most.
+**Actions** — `apps/web/public/demos/landing-v2/` (v1 kept for comparison; v2 reuses its icon, app screens and hls.js by full path):
+- Five levels, each drawn differently. (1) The line, larger (up to 84 px), beside the tour. (2) The tours on a grey floor: one large tile (Vickery) and four small ones, not a grid of eight; the city tours under a rule. (3) Buyers, the page's main story, on white: three app screens with the middle one larger, raised and shadowed, the two beside it set lower. (4) Agents and builders together under "Selling the neighborhood?" on the grey floor, as two white cards side by side — each a heading, three ruled lines, one button — smaller than the buyers' part. (5) The line again, large, alone.
+- Removed: "New-home communities on Percho today" and its three tiles; the three-entry strip under the hero (one line there now: "Agent or builder? See what Percho does for you").
+- `#agents` and `#builders` still land on their own card.
+**Decisions**: buyers get the weight, agents and builders a quieter band — all three are on the page, but equal weight for all three was what read as a list. Layers come from white / neutral grey and size only: no green surface (the app's lesson of phase493–494), no gradient, no second colour.
+**Open — his**: unchanged from phase806 (the vision line elsewhere, the builder address, the copy).
+
 ## 2026-12-08 10:22 UTC — phase806: landing page demo for buyers, agents and builders; the July waitlist pages removed
 
 **Objective**: Owner: 「我们需要做一个网页上的landing page 你来设计一下方案」, then on the plan: 「买家 agents builder都需要 / live there before move there 用我们的vision / 删掉7月活动那些页面没有用 / 开始」.
