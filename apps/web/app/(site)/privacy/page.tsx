@@ -6,100 +6,149 @@ export const metadata = {
 };
 
 /*
- * Rewritten 2026-09-04 (phase172) to describe what the iOS app and the web
- * site actually do at store launch: Sign in with Apple / email code, saved
- * homes on the account, tour requests forwarded to an agent, resident
- * reviews, and product telemetry keyed by a random install id. It is the
- * URL App Store Connect points at. NOT yet reviewed by counsel — the entity
- * name ("Percho") and the governing-law clause in /terms are the owner's to
- * confirm before public release.
+ * What the iOS app and the site do with a person's information. It is the URL
+ * App Store Connect points at, and the app's You tab links to it.
+ *
+ * Rewritten 2026-12-08 (phase813; owner: 「这个是9月份的 需要根据最新的context
+ * 更新」) from the September text, against the code as it stood: sign-in is
+ * Apple / Google / email and password; reviews show when written (a team
+ * member no longer reads each first); people send photos, video and a voice
+ * recording (`/api/mobile/contributions`, Spotlights) that AI models process;
+ * the app reads location only while a Spotlight photo is taken
+ * (`lib/agent/device.ts`); the app's Contact opens the phone's own mail app.
+ * Change what the product collects and this page has to change with it.
+ * NOT reviewed by counsel.
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="September 4, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 8, 2026">
       <p>
-        This Privacy Policy describes how Percho (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
+        This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
         percho.co, and related services (together, the &ldquo;Service&rdquo;).
       </p>
       <p>
-        The short version: you can browse everything without an account. If you sign in, we keep
-        your saved homes and neighbourhoods on your account. If you ask for a tour, we pass your
-        details to the agent for that home. We do not sell your information and we do not show ads.
+        The short version: you can watch every tour without an account. If you sign in, we keep your
+        saves on your account. If you send us photos, video or a review, we use them as described
+        here. We do not sell your information and we do not show ads.
       </p>
 
       <h2>1. Information we collect</h2>
       <ul>
         <li>
-          <strong>Account information</strong> — when you sign in with Apple or with a code sent to
-          your email, we store the email address (or the private relay address Apple provides) and a
-          user id. We do not store a password. Apple may also share your name, which we do not
-          currently use.
+          <strong>Account information</strong> — when you sign in with Apple, with Google, or with
+          an email address and a password, we store the email address (or the private relay address
+          Apple provides) and a user id. A password is kept only in hashed form by our
+          authentication provider; we cannot read it. Apple or Google may also share your name,
+          which we do not currently use.
         </li>
         <li>
-          <strong>Saved homes and neighbourhoods</strong> — the listings and communities you save
-          are stored on your account so they follow you across devices. Before you sign in, saves
-          live only on your phone.
+          <strong>Saves</strong> — the neighborhoods, cities and homes you save are stored on your
+          account so they follow you across devices. Before you sign in, saves live only on your
+          phone.
         </li>
         <li>
-          <strong>Tour requests</strong> — when you request a tour of a home you give us your name,
-          email address, an optional phone number and a message. We forward these to the agent
-          responsible for that home and keep a copy so we can follow up.
+          <strong>What you tell the app</strong> — your answers to its opening questions (what
+          brings you here, a budget), what you search for, the filters you set, and neighborhoods
+          you ask us to add.
         </li>
         <li>
-          <strong>Resident reviews</strong> — if you review a neighbourhood, we store the rating and
-          text with your account. Reviews are shown to other people without your name or email, and
-          only after a member of our team has read them.
+          <strong>Usage information</strong> — which tours and pages you open, how long you watch,
+          and what you save, skip or share. In the app this is keyed to a random install identifier
+          generated on your phone; if you are signed in it is also linked to your account. We use it
+          to order the feed and to see which features work.
         </li>
         <li>
-          <strong>Usage information</strong> — which homes and neighbourhoods you view, how long you
-          watch, what you save, skip or search for, and the filters you set. In the app this is
-          keyed to a random install identifier generated on your phone; if you are signed in it is
-          also linked to your account. We use it to order the feed and to see which features work.
-          We do not collect your precise location, contacts, photos or advertising identifier.
+          <strong>Reviews</strong> — if you review a neighborhood, we store the rating and text with
+          your account. A review is shown to other people as soon as you post it, without your name
+          or email. We can hide a review that breaks our Terms.
         </li>
         <li>
-          <strong>Listing content</strong> — content agents upload: addresses, photos, videos,
-          descriptions, prices.
+          <strong>Photos, video and voice you send</strong> — if you send us material of a
+          neighborhood or a city, or make a Neighborhood Spotlight as an agent, we store the files,
+          where and when each was taken if the file says so, and the name you choose to be credited
+          by. When you take a photo or video in the app for a Spotlight, the app reads where you are
+          at that moment, to know which neighborhood it is. An agent may record their voice so that
+          a Spotlight is narrated in it.
+        </li>
+        <li>
+          <strong>Agent profiles</strong> — if you register as an agent: your name, brokerage,
+          license number if you give one, a phone number or email address, and a photo. These are
+          shown publicly with your Spotlights and with tours you share.
+        </li>
+        <li>
+          <strong>Feedback</strong> — what you write in the app&apos;s feedback form, with your
+          account if you are signed in.
+        </li>
+        <li>
+          <strong>Messages to an agent</strong> — the app&apos;s contact button opens your own phone
+          or mail app, and Percho does not see what you send. If you use a contact form on
+          percho.co, we receive your name, email address, an optional phone number and your message,
+          forward them to that agent, and keep a copy.
         </li>
         <li>
           <strong>Technical logs</strong> — our hosting providers record standard request logs (IP
           address, device and app version, time) for security and debugging, retained briefly.
         </li>
       </ul>
+      <p>
+        We do not collect your contacts or an advertising identifier. The app reads your location
+        only at the moment described above and never in the background, and it opens only the photos
+        you choose.
+      </p>
 
       <h2>2. How we use information</h2>
       <ul>
-        <li>
-          To operate the Service: show you homes, keep your saves, route tour requests to agents.
-        </li>
+        <li>To operate the Service: show you tours and homes, and keep your saves.</li>
         <li>To order what you see by what you have told us you care about.</li>
-        <li>To publish resident reviews after moderation.</li>
-        <li>To prevent fraud, abuse, and violations of our Terms.</li>
         <li>
-          To send transactional email (sign-in codes, confirmation of a tour request). We do not
-          send marketing email without asking first, and we do not sell your email.
+          To make tours. Material you send is processed with automated tools, including AI models,
+          that label photos, add camera movement, and write and voice narration.
+        </li>
+        <li>To show reviews and the names credited on a tour.</li>
+        <li>
+          To see which features are used, and to prevent fraud, abuse and violations of our Terms.
+        </li>
+        <li>
+          To send transactional email, such as a sign-in code. We do not send marketing email
+          without asking first, and we do not sell your email.
         </li>
       </ul>
 
       <h2>3. Sharing</h2>
       <p>
-        We share information with: (a) the agent for a home when you request a tour of it; (b)
-        service providers that run our infrastructure under data-processing terms — database and
-        authentication (Supabase), hosting (Vercel), video delivery (Cloudflare), email (Resend),
-        and Sign in with Apple (Apple); (c) law enforcement when required by valid legal process. We
-        do not sell personal information, and we do not share it with advertisers or data brokers.
+        Some things are public by their nature: a review (without your name), a Spotlight and the
+        agent profile on it, and the name you asked to be credited by.
+      </p>
+      <p>
+        Beyond that, we share information with: (a) service providers that run our infrastructure
+        under data-processing terms — database and authentication (Supabase), hosting (Vercel),
+        video delivery (Cloudflare), email (Resend), sign-in (Apple and Google) and app updates
+        (Expo); (b) AI service providers that process photos, video and voice recordings to make
+        tours — Google, and video models reached through OpenRouter; (c) an agent, when you write to
+        them through a form on percho.co; (d) law enforcement when required by valid legal process.
+        We do not sell personal information, and we do not share it with advertisers or data
+        brokers.
       </p>
 
       <h2>4. Your choices</h2>
       <ul>
         <li>
-          <strong>Delete your account</strong> from the You tab in the app. This permanently removes
-          your account, your saves and your reviews.
+          <strong>Delete your account</strong> in the app: You, then your account, then Delete
+          account. This permanently removes your account, your saves and your reviews.
         </li>
         <li>
-          <strong>Edit a review</strong> from the neighbourhood page at any time. To remove one
-          entirely, email us or delete your account.
+          <strong>Take back what you sent.</strong> To have photos, video or a voice recording
+          removed — including from a tour they are part of — email{' '}
+          <a href="mailto:legal@percho.co">legal@percho.co</a>.
+        </li>
+        <li>
+          <strong>Edit a review</strong> from the neighborhood&apos;s page at any time. To remove
+          one entirely, email us or delete your account.
+        </li>
+        <li>
+          <strong>Permissions.</strong> Location, photos, camera and microphone are each asked for
+          when first needed and can be turned off in iOS Settings.
         </li>
         <li>
           Request a copy of your data, or ask us to delete it, by emailing{' '}
@@ -113,15 +162,17 @@ export default function PrivacyPage() {
 
       <h2>5. Cookies</h2>
       <p>
-        On the website we use first-party cookies for authentication and to remember your
-        preferences. The app uses no cookies. We use no third-party advertising cookies or trackers.
+        On the website we use first-party cookies to keep you signed in. We count page views and
+        taps on links to the App Store, without identifying who made them. The app uses no cookies.
+        We use no third-party advertising cookies or trackers.
       </p>
 
       <h2>6. Retention</h2>
       <p>
-        Account data is kept until you delete your account. Tour requests are kept for as long as
-        the agent may reasonably need to follow up. Usage information is kept in aggregate; records
-        tied to an account are removed when the account is deleted.
+        Account data is kept until you delete your account. Material you sent is kept for as long as
+        it is used in a tour, or until you ask us to remove it. Usage information is kept under the
+        random install identifier; once you delete your account it can no longer be linked to an
+        account.
       </p>
 
       <h2>7. Children</h2>
