@@ -78,6 +78,55 @@ export default function AgentsPage() {
         </div>
       </section>
 
+      <section className="band" id="spotlight">
+        <div className="wrap spot">
+          <div>
+            <p className="eyebrow">Neighborhood Spotlight</p>
+            <h2 className="mid">Your name on the neighborhood you know best.</h2>
+            <p className="sub">
+              A Spotlight is your own tour of a neighborhood, made from your photos and clips. This
+              is where your name, face and voice appear on it.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>On the neighborhood&apos;s card in the app</dt>
+              <dd>
+                Your name is a button on the card while your tour plays. A buyer taps it to call or
+                email you.
+              </dd>
+            </div>
+            <div>
+              <dt>At the end of the tour</dt>
+              <dd>
+                The last thing a buyer sees is your card: your name, your brokerage and your photo.
+              </dd>
+            </div>
+            <div>
+              <dt>In your own voice, if you like</dt>
+              <dd>
+                Record a short sample in the app and the tour is narrated in your voice. Or keep
+                Percho&apos;s narrator.
+              </dd>
+            </div>
+            <div>
+              <dt>Wherever you send it</dt>
+              <dd>
+                Your link plays your Spotlight and opens with your name. Where Percho has no tour of
+                a neighborhood yet, yours is the one buyers see in the app.
+              </dd>
+            </div>
+            <div>
+              <dt>What stays Percho&apos;s</dt>
+              <dd>
+                Percho&apos;s own tours carry no agent&apos;s name and are the same for everyone.
+                Your brand lives on your Spotlight, and only you can change it.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
       <section className="band" id="start">
         <div className="wrap">
           <h2 className="mid">Start in a minute</h2>

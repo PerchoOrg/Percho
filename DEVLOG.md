@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 21:29 UTC — phase819: a tap on a tour pauses it; the Agents page says how an agent's name travels with a Spotlight
+
+**Objective**: Owner on phase818: 「点击视频应该可以暂停」 and 「make a spotlight - 在给点详细说明agent branding 怎么运作」.
+**Actions**:
+- `TourFrame.tsx`: a tap on the picture pauses the tour and a tap starts it again, in both kinds of frame; a paused frame shows the play mark. The headline tour's sound moved to a button of its own ("Play with sound" / "Mute"), since the tap now means pause. A sample no longer shows the browser's controls: first tap plays it with sound, later taps pause and resume.
+- `/agents`: a section "Your name on the neighborhood you know best." under the three cards — on the neighborhood's card in the app (the name is a button; a tap calls or emails), at the end of the tour (the agent's card), in the agent's own voice if they record a sample, wherever it is sent (the link plays their Spotlight and opens with their name; where Percho has no tour of a place, theirs is the one the app shows), and what stays Percho's (its own tours carry no agent's name). Each line checked against the worker (`spotlight.py`), the card (`CommunityFace`) and `pickCommunityAssemblies`. Nothing about price.
+**Issues**: I first named the section's class `brand`, which is the header logo's class — the header and the section both broke; seen on the local build's screenshot, renamed `spot` before anything was pushed.
+**Checked** on a clean local production build: tap pauses, tap resumes, the sound button starts the headline tour over with sound, a sample's first tap plays with sound and quiets the headline tour — at 1280 and 390 wide.
+
 ## 2026-12-08 21:17 UTC — phase818: the home page is a sample, tours play in place, and the site no longer says how tours are made
 
 **Objective**: Owner on the finished site: 「https://www.percho.co/about - 不用说我们怎么做的什么AI-assisted / 视频要在网页里直接播放 不要跳转出来 / 不需要把现在的内容全部搬到这个landing page上 就是打个样 然后让人下载app去看 这样每次有新的内容也不用一直更新这个页面」.

@@ -1196,3 +1196,42 @@ html:has(.site) {
     padding: 0;
   }
 }
+
+/* the sound button of the tour beside a headline, over the frame's lower right */
+.site .frame .snd {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* how an agent's name travels with a Spotlight: a ruled list beside its heading */
+.site .spot {
+  display: grid;
+  gap: 22px;
+}
+.site .spot dl > div {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.site .spot dt {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.site .spot dd {
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--ink2);
+}
+@media (min-width: 900px) {
+  .site .spot {
+    grid-template-columns: 340px 1fr;
+    gap: 60px;
+  }
+}
