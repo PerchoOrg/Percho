@@ -22,6 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 10:22 UTC — phase806: landing page demo for buyers, agents and builders; the July waitlist pages removed
+
+**Objective**: Owner: 「我们需要做一个网页上的landing page 你来设计一下方案」, then on the plan: 「买家 agents builder都需要 / live there before move there 用我们的vision / 删掉7月活动那些页面没有用 / 开始」.
+**State before**: `percho.co/` is one screen — a Pexels stock home video, "A video-first platform for discovering where to live.", a gold button to `/browse`. `/agents` was the July KW meetup's waitlist page (listing-video copy, nothing the product does now).
+**Actions**:
+- Demo, not the home page yet: `apps/web/public/demos/landing-v1/` (static, `noindex`). Top to bottom: headline "Live there before you move there." (his line; "you" added) beside Windward's tour playing muted; three entries (Buying a home / Agents / Builders); eight neighborhood tours and the eight city tours, each playing in place with sound; For buyers — three screens of the app (cropped from the phase802.1 store screenshots); For agents — share any tour, make a Spotlight, ask for a neighborhood, all in the app; For builders — a tour per community, starting price and homes beside it, shareable, three new-home communities playing, "Talk to us"; the headline and app button again; footer.
+- White, one green (`#0E4534`) as type and buttons, no gold, no gradient — the app's look, not the site's cream. "tour" throughout, never "film". No home listings on the page.
+- Names, covers, price ranges, grades, drive times, tour streams and the counts (59 neighborhoods, 8 city tours) were read once from production (`/api/mobile/feed?stage=3&videosOnly=1`) and are frozen in the demo; the built page will read them live. All 67 covers were laid on one contact sheet before the eight were chosen (eight towns, no two alike).
+- Every app button goes through `/app?s=landing-<where>` (`bar`, `hero`, `buyers`, `agents`, `end`, `tour`, `qr`). A computer gets a QR code beside the button; an Android phone's buttons read "Watch tours on the web".
+- Removed: `app/(public)/agents/` (page + `WaitlistForm`), `app/api/agents/waitlist/route.ts`, `app/dashboard/agents/waitlist/page.tsx`. `/agents` now redirects to `/` (the QR code on the July table signs). The `agent_waitlist_signups` table and its rows are untouched — nothing reads them now.
+**Decisions**:
+- One page for all three audiences rather than three pages: the hero and the tours are the same proof for each; the agent and builder sections are anchors (`#agents`, `#builders`) a link can point at.
+- Agents are sent to the app, not to a web sign-up (owner 2026-11-28: all agent work is on the phone). Builders get an email link — nothing self-serve exists for them.
+- Nothing on the page promises what is not built: no Builder Page, no prices for agents or builders, no report.
+- Tours play from Stream as on `/watch`; no file leaves the site.
+**Issues**: `pnpm web:lint` and `web:test` already fail on main and not from this change — 14 formatter/import errors in files this branch does not touch, and `devlog-order.test.ts` on the phase804 (10:35) / phase805 (09:55) pair. Typecheck clean; the other 1999 tests pass. Ran in the session's own worktree, not a `ws` slot.
+**Open — his**: (1) is "Live there before you move there." now the vision line everywhere (shared page, the video's closing card) or only here; (2) the builder contact address — the page uses `hello@percho.co`; (3) the copy, all of it mine.
+**Next steps**: on his 「可以」 build it as `app/page.tsx` reading live data (hand-picked slugs in `lib/copy/landing.ts`), new title / description / link-card image, point `/agents` at `/#agents`, release note. `/about` still describes the July product — not asked.
+
 ## 2026-12-08 09:55 UTC — phase805: the eight re-made films are live — Sugarloaf without its gym screen, Hillshire without its blurred aerial, Governors' last line back
 
 **Objective**: Owner on `/demos/batch2-recut-v1`: 「sugarloaf 有个workout的截图 删掉 / hillshir最后一个社区内部的照片都糊了 删掉 / 其他的没问题上线 / 记住这个fmls社区内容的规则」.
