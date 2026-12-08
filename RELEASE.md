@@ -19,6 +19,9 @@ On the website the same homes are on each neighbourhood's page and in Explore
 today. In the app they arrive with the next update.
 
 ### 2026-12-08
+- Home feed: just one question before the first video — what brings you here — and, if you are buying, your budget after it. No more "Do you live in Atlanta?", "Where do you need to be near?" or "How far along are you?"
+- Home feed: what you choose in Search — a city, a price, the kind of home, schools and more — and the neighbourhoods and cities you type there now put those places first in the feed; nothing is hidden
+- Home feed: a question you already answered in Search is not asked again — a price you picked is your budget, a home kind answers "A house, or a townhome?"
 - Website: Explore and home pages load a first page of homes and fetch more as you go, instead of everything at once
 
 ---

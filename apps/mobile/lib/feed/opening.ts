@@ -1,38 +1,35 @@
 /**
- * The opening questions (phase759; reworded phase763): what someone said
- * about why they are here and how they want to live, read as the deck needs
- * it.
+ * The opening questions (phase759; reworded phase763; two since phase786):
+ * what someone said about why they are here, and a buyer's budget, read as
+ * the deck needs it.
  *
  * Owner, 2026-12-07, on `/demos/feed-questions-v2`: 「可以」; then, on the
  * first set, 「我们不要assume他们都是买房子的人」 (`/demos/question-card-v2`).
  * So the first answer decides what is asked at all:
  *
- *       why     buying     everything below
- *               renting    not how far along or the budget — every price on
- *                          file is a sale price — and no homes for sale
+ *       why     buying     the budget, after the first film; places that fit
+ *                          come first (`strong`), and homes for sale are dealt
+ *               renting    nothing more — every price on file is a sale price
  *               exploring  nothing more; trade-offs once they like a place
  *               agent      nothing more
- *       live    new        city films first; asked "near where"
- *               yes        no city films; asked which part of Atlanta instead
- *       stage   starting   the answers lean the order (`soft`)
- *      (buyer)  choosing   places that fit come first (`strong`)
- *               homes /    and a place over the budget, or of the wrong kind
- *               ready      of home, is not dealt (`strict`)
- *               not said   as choosing, with homes for sale dealt, for someone
- *                          who said they are buying (phase769)
+ *               not said   the budget too; the answers lean the order (`soft`)
  *
- * Five since phase773 (owner: 「改成3个问题 最重要的就行」, then 「是否住在亚特兰
- * 大、进行到哪一步 这两个也要问 剩下的可以放到tradeoff卡里慢慢问」); schools,
- * the kind of home, what is outside the door and new or grown in are
- * trade-offs.
+ * phase773 asked five: also whether they live in Atlanta, near where (or
+ * which part) and how far along. The owner took them out (phase786):
+ * 「你住在亚特兰大吗 想住在哪一带附近 这些没必要， 如果没有明显的用户的
+ * benefit，多余的动作只会增加用户的流失 用户很多的动作已经说明需求了，比如
+ * filter的筛选，search的小区和城市」, and 「可以」 to how far along with them —
+ * it only set how hard the answers act, which no one sees. Where someone wants
+ * to be is now read from what they do: the Search tab's conditions and
+ * searches (`search-signals.ts`) and their likes. A Price chosen in Search
+ * is the budget said, and the question is not asked (`settled`).
  *
- * Near where (or which part) and the budget — and the kind of home, schools,
- * what is outside the door, new or grown in, from a phone that answered them
- * as openers in phase759–767 — are each a CONDITION on a place.
+ * The budget is a CONDITION on a place; so is each condition chosen in
+ * Search (`search-signals.ts`), counted beside it by the deck.
  *
  * A place stands by how many conditions it misses. That is counted here, on
  * the phone, beside the shared score (`@percho/shared/recommend`) rather than
- * inside it: the score's answers part is one answer wide, and six stated
+ * inside it: the score's answers part is one answer wide, and several stated
  * conditions have to add up. A trade-off answered later is not a condition —
  * it stays in the score, a tie-breaker among places that stand alike.
  *
@@ -45,13 +42,12 @@ import {
 } from "@percho/shared/recommend";
 import type { OptionMatch, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
-import { isRegion, regionOf } from "./regions";
+import { regionOf } from "./regions";
 import type { TradeoffAnswer } from "./signals";
 
 export type Why = "buying" | "renting" | "agent" | "exploring";
-export type Stage = "starting" | "choosing" | "homes" | "ready";
 /** How hard a stated condition acts on the order. */
-export type Strength = "soft" | "strong" | "strict";
+export type Strength = "soft" | "strong";
 
 type Answers = readonly TradeoffAnswer[] | undefined;
 
@@ -75,45 +71,19 @@ export function whyOf(answers: Answers): Why | undefined {
 		: undefined;
 }
 
-/**
- * Whether they would be new to Atlanta: true, false (they live here), or
- * undefined when not said. phase759 asked it inside "why".
- */
-export function newHereOf(answers: Answers): boolean | undefined {
-	const live = optionOf(answers, "q-live");
-	if (live === "new") return true;
-	if (live === "yes") return false;
-	const was = optionOf(answers, "q-why");
-	return was === "moving" ? true : was === "local" ? false : undefined;
-}
-
-export function stageOf(answers: Answers): Stage | undefined {
-	const v = optionOf(answers, "q-stage");
-	return v === "starting" || v === "choosing" || v === "homes" || v === "ready"
-		? v
-		: undefined;
-}
-
-/** A buyer, or someone who has not said: the questions about buying are theirs. */
+/** A buyer, or someone who has not said: the budget is theirs to be asked. */
 function mayBuy(why: Why | undefined): boolean {
 	return why === undefined || why === "buying";
 }
 
+/** Only someone who said they are buying is narrowed. */
 export function strengthOf(answers: Answers): Strength {
-	// Only a buyer is narrowed.
-	const why = whyOf(answers);
-	if (!mayBuy(why)) return "soft";
-	const stage = stageOf(answers);
-	// Not said — skipped, or from phase769's three: someone buying.
-	if (stage === undefined) return why === "buying" ? "strong" : "soft";
-	if (stage === "choosing") return "strong";
-	return stage === "homes" || stage === "ready" ? "strict" : "soft";
+	return whyOf(answers) === "buying" ? "strong" : "soft";
 }
 
-/** Whether homes for sale in the places that fit join the deck. */
+/** Whether homes for sale in the places that fit join the deck: a buyer's. */
 export function dealsHomes(answers: Answers): boolean {
-	if (stageOf(answers) === undefined) return whyOf(answers) === "buying";
-	return strengthOf(answers) === "strict";
+	return whyOf(answers) === "buying";
 }
 
 /**
@@ -130,35 +100,20 @@ export function asks(answers: Answers): "always" | "after-like" | "never" {
 			: "always";
 }
 
-/** The questions only a buyer is asked. */
-const BUYING = new Set(["q-stage", "q-budget"]);
-/** The questions about where: someone moving is asked them, someone exploring is not. */
-const WHERE = new Set(["q-live", "q-near", "q-area"]);
-
-/** Whether an opening question is on this person's path. */
-function applies(
-	q: TradeoffCardV3,
-	why: Why | undefined,
-	newHere: boolean | undefined,
-): boolean {
-	if (q.id === "q-why") return true;
-	if (why === "agent") return false;
-	if (BUYING.has(q.id)) return mayBuy(why);
-	if (WHERE.has(q.id)) {
-		if (why === "exploring") return false;
-		// "Near where" is for someone new, and for someone who has not said —
-		// anyone can answer it; "which part" for someone who lives here.
-		if (q.id === "q-near") return newHere !== false;
-		if (q.id === "q-area") return newHere === false;
-	}
-	return true;
-}
-
-/** The opening questions this person is asked, in order. */
-export function openingPath(answers: Answers): readonly TradeoffCardV3[] {
+/**
+ * The opening questions this person is asked, in order. `settled` holds the
+ * questions what they did in Search already answered (`settledBySearch`).
+ */
+export function openingPath(
+	answers: Answers,
+	settled?: ReadonlySet<string>,
+): readonly TradeoffCardV3[] {
 	const why = whyOf(answers);
-	const newHere = newHereOf(answers);
-	return OPENERS.filter((q) => applies(q, why, newHere));
+	return OPENERS.filter((q) => {
+		if (q.id === "q-why") return true;
+		if (settled?.has(q.id) || why === "agent") return false;
+		return q.id === "q-budget" ? mayBuy(why) : true;
+	});
 }
 
 /**
@@ -170,8 +125,9 @@ export function openingPath(answers: Answers): readonly TradeoffCardV3[] {
 export function openingProgress(
 	cardId: string,
 	answers: Answers,
+	settled?: ReadonlySet<string>,
 ): { number: number; steps: { id: string; done: boolean; here: boolean }[] } {
-	const path = openingPath(answers);
+	const path = openingPath(answers, settled);
 	const done = (id: string) => answers?.some((a) => a.cardId === id) ?? false;
 	const before = path.filter((q) => q.id !== cardId && done(q.id)).length;
 	const filled = before + (done(cardId) ? 1 : 0);
@@ -188,8 +144,6 @@ export function openingProgress(
 // ─── Conditions ──────────────────────────────────────────────────────────────
 
 export interface Condition {
-	/** Missing it takes the place out of a `strict` deck: the budget, the kind of home. */
-	strict: boolean;
 	/** Whether a place meets it; undefined when the place has no figure to say. */
 	fit: (f: ItemFeatures) => boolean | undefined;
 }
@@ -247,7 +201,9 @@ function doorFit(f: ItemFeatures, m: PlaceMatch): boolean | undefined {
 /**
  * What the buyer has asked of a place: one condition per opening question
  * answered with something that narrows. "Not for us" and the questions
- * about the person — why, whether they live here, how far along — state none.
+ * about the person — why, and the retired whether they live here and how
+ * far along — state none. A retired question's answer states none, but for
+ * the two-figure budget's.
  */
 export function conditionsOf(answers: Answers): Condition[] {
 	const out: Condition[] = [];
@@ -258,39 +214,25 @@ export function conditionsOf(answers: Answers): Condition[] {
 		if (q.retired) {
 			const value = a.value;
 			if (value !== undefined) {
-				out.push({
-					strict: true,
-					fit: (f) => doorFit(f, { field: "priceNear", value }),
-				});
+				out.push({ fit: (f) => doorFit(f, { field: "priceNear", value }) });
 			}
 			continue;
 		}
 		if (q.first === undefined) continue;
 		if (a.option !== undefined) {
-			// A row the bank has says what it asks; the parts of the metro are
-			// named when the card is dealt, and the option's id is the region.
+			// A row the bank has says what it asks.
 			const option = a.option;
-			const where: OptionMatch | undefined =
-				q.options?.find((o) => o.id === option)?.where ??
-				(q.axis === "near" && isRegion(option)
-					? { field: "region", value: option }
-					: undefined);
-			if (where) {
-				out.push({
-					strict: where.field === "priceBand",
-					fit: (f) => optionFit(f, where),
-				});
-			}
+			const where: OptionMatch | undefined = q.options?.find(
+				(o) => o.id === option,
+			)?.where;
+			if (where) out.push({ fit: (f) => optionFit(f, where) });
 			continue;
 		}
 		if (q.options !== undefined) continue;
 		const side = a.chose === "left" ? q.left : q.right;
 		const place = side.place;
 		if (side.open || place === undefined) continue;
-		out.push({
-			strict: place.field === "homeKind",
-			fit: (f) => doorFit(f, place),
-		});
+		out.push({ fit: (f) => doorFit(f, place) });
 	}
 	return out;
 }
@@ -302,18 +244,14 @@ const UNKNOWN = 0.5;
 export function standingOf(
 	f: ItemFeatures,
 	conditions: readonly Condition[],
-): { misses: number; out: boolean } {
+): { misses: number } {
 	let misses = 0;
-	let out = false;
 	for (const c of conditions) {
 		const fit = c.fit(f);
 		if (fit === undefined) misses += UNKNOWN;
-		else if (!fit) {
-			misses += 1;
-			if (c.strict) out = true;
-		}
+		else if (!fit) misses += 1;
 	}
-	return { misses, out };
+	return { misses };
 }
 
 /**

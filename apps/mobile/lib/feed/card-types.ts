@@ -561,8 +561,7 @@ export interface TradeoffCardV3 {
 	/**
 	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
 	 * `/demos/feed-questions-v2`: 「可以」): `move` is asked before the first
-	 * film — why, whether they live in Atlanta, near where; `live` between the
-	 * first films — a buyer's stage and budget, then how to live.
+	 * film — why; `live` after it — a buyer's budget (phase786).
 	 */
 	part?: "move" | "live";
 	/**
@@ -573,7 +572,9 @@ export interface TradeoffCardV3 {
 	options?: readonly QuestionOptionV3[];
 	/**
 	 * Kept for the answers it already has and never asked again: the
-	 * two-figure budget, which the price bands replaced (phase759).
+	 * two-figure budget, which the price bands replaced (phase759); whether
+	 * they live in Atlanta, near where, which part and how far along, which
+	 * what someone does in Search and on the deck replaced (phase786).
 	 */
 	retired?: true;
 	/**

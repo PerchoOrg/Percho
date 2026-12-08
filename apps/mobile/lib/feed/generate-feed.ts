@@ -36,7 +36,7 @@ import type {
 	TradeoffCardV3,
 	TradeoffSideV3,
 } from "./card-types";
-import { OPTIONS_MAX, TRADEOFFS } from "./content";
+import { TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import {
@@ -44,7 +44,6 @@ import {
 	conditionsOf,
 	dealsHomes,
 	missPenalty,
-	newHereOf,
 	openingPath,
 	standingOf,
 	strengthOf,
@@ -60,7 +59,7 @@ import {
 } from "./place-score";
 import type { Slot } from "./ratios";
 import { CITY_FILM_MIX, COMMUNITY_ONLY_MIX, STAGE_MIX } from "./ratios";
-import { REGION_LABEL, type Region, isRegion, regionOf } from "./regions";
+import { isRegion } from "./regions";
 import {
 	byStaleness,
 	kindForFill,
@@ -68,6 +67,15 @@ import {
 	runLimitsFor,
 	trailingRun,
 } from "./rhythm";
+import {
+	type SearchSignals,
+	citySearchMisses,
+	citySearched,
+	searchMisses,
+	searchNarrows,
+	searchedLift,
+	settledBySearch,
+} from "./search-signals";
 import type { SignalState } from "./signals";
 import { EMPTY_SIGNALS, isLayerSuppressed } from "./signals";
 
@@ -134,6 +142,12 @@ export interface GenerateFeedInput {
 	 * (`opening.ts`), from the places still in their deck. Absent → none.
 	 */
 	homes?: readonly ListingCardV3[];
+	/**
+	 * What was chosen and typed in the Search tab (`search-signals.ts`): the
+	 * places it names come first, and the questions it answered are not
+	 * asked. Absent → nothing.
+	 */
+	search?: SearchSignals;
 }
 
 export interface GenerateFeedResult {
@@ -174,8 +188,8 @@ function rankGeoUnits(
 	units: readonly GeoUnit[],
 	score: ScoreContext,
 	signals: SignalState,
+	search?: SearchSignals,
 ): GeoUnit[] {
-	// A city answers only to where the buyer needs to be (`opening.ts`).
 	const conditions = conditionsOf(signals.answers);
 	const penalty = missPenalty(strengthOf(signals.answers));
 	const total = new Map(
@@ -183,7 +197,10 @@ function rankGeoUnits(
 			const f = areaFeatures(u);
 			return [
 				u.id,
-				scorePlace(f, score).total - penalty * standingOf(f, conditions).misses,
+				scorePlace(f, score).total -
+					penalty * standingOf(f, conditions).misses -
+					SEARCH_MISS * citySearchMisses(u, search) +
+					citySearched(u, search?.queries),
 			];
 		}),
 	);
@@ -195,13 +212,19 @@ function rankGeoUnits(
 
 /** A thumbs-down outranks everything the score can say for a place. */
 const PLACE_PASSED = -1000;
-/** A `strict` deck keeps at least this many places, or it removes none. */
-const STRICT_FLOOR = 6;
-/** The first two films of a newcomer's deck — the cards after the opening three, a question between. */
-const CITY_FIRST: ReadonlySet<number> = new Set([3, 5]);
-/** A home, for a buyer looking at homes: one card in six, clear of every question position. */
+/**
+ * What a condition chosen in Search and missed takes off a place: as a
+ * buyer's answer does, more than the whole scale — the places that meet them
+ * come first — but nothing is removed (`search-signals.ts`).
+ */
+const SEARCH_MISS = missPenalty("strong");
+/**
+ * A home, for a buyer: one card in six, clear of every question position —
+ * odd, and not the first film (phase786: it was the 2nd card while three
+ * questions came first).
+ */
 const HOME_EVERY = 6;
-const HOME_AT = 1;
+const HOME_AT = 3;
 
 /**
  * The communities in the order the deck deals them (phase425).
@@ -220,18 +243,18 @@ function rankCommunities(
 	score: ScoreContext,
 	seen: ReadonlySet<string>,
 	knows: boolean,
+	search?: SearchSignals,
 ): CommunityCardV3[] {
 	const passed = new Set(signals.passedCommunityIds);
 	// What the opening questions asked of a place, and how hard (`opening.ts`).
 	const conditions = conditionsOf(signals.answers);
 	const strength = strengthOf(signals.answers);
 	const penalty = missPenalty(strength);
-	const out = new Set<string>();
+	// And what was chosen and typed in Search (`search-signals.ts`).
+	const lift = searchedLift(communities, search?.queries);
 	const ranked: Ranked<CommunityCardV3>[] = stableRank(
 		communities.map((item) => {
 			const features = communityFeatures(item);
-			const standing = standingOf(features, conditions);
-			if (standing.out) out.add(item.id);
 			return {
 				item,
 				features,
@@ -239,20 +262,16 @@ function rankCommunities(
 					(passed.has(item.id) ? PLACE_PASSED : 0) +
 					scorePlace(features, score).total +
 					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE -
-					penalty * standing.misses,
+					penalty * standingOf(features, conditions).misses -
+					SEARCH_MISS * searchMisses(item, search) +
+					lift(item),
 			};
 		}),
 		(r) => r.total,
 	);
-	let open = ranked.filter((r) => !passed.has(r.item.id));
+	const open = ranked.filter((r) => !passed.has(r.item.id));
 	const down = ranked.filter((r) => passed.has(r.item.id)).map((r) => r.item);
-	if (strength === "strict") {
-		// Over the budget, or the wrong kind of home: not dealt — unless that
-		// would leave a deck of a handful, which is worse than a wide one.
-		const kept = open.filter((r) => !out.has(r.item.id));
-		if (kept.length >= STRICT_FLOOR) open = kept;
-	}
-	if (strength !== "soft" && conditions.length > 0) {
+	if ((strength !== "soft" && conditions.length > 0) || searchNarrows(search)) {
 		// Fit first, all of it: no slot is kept for something else.
 		return [
 			...open.filter((r) => !seen.has(r.item.id)).map((r) => r.item),
@@ -368,6 +387,8 @@ interface FillContext {
 	knows: boolean;
 	/** The place score's context — the place questions read it too. */
 	score: ScoreContext;
+	/** The questions Search has answered (`settledBySearch`): not asked. */
+	settled: ReadonlySet<string>;
 	loopedIds: string[];
 	/**
 	 * When each card was last dealt: its last place in the caller's `seenIds`
@@ -674,6 +695,7 @@ export function lightHouseQuestion(
 			listingRanked: rankListings(pool, signals, score),
 			knows: false,
 			score,
+			settled: new Set(),
 			loopedIds: [],
 			lastDealt: new Map(),
 		},
@@ -717,7 +739,7 @@ function axesAsked(seen: ReadonlySet<string>): Set<string> {
  * question, whose figures only the place deck fills in.
  */
 function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
-	if (ctx.seen.has(card.id)) return false;
+	if (ctx.seen.has(card.id) || ctx.settled.has(card.id)) return false;
 	// Not a list question, which only the place deck's opening asks.
 	if (card.options !== undefined || card.retired) return false;
 	if (card.left.place?.field === "priceNear") return false;
@@ -727,16 +749,16 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 // ─── Place questions (phase427) ──────────────────────────────────────────────
 
 /**
- * Where in a deck the build without homes may ask (phase759; owner,
- * 2026-12-07, on `/demos/feed-questions-v2`: 「可以」):
+ * Where in a deck the build without homes may ask (phase759; two opening
+ * questions since phase786):
  *
- *     0 1 2            the move — why, whether they live here, near where —
- *                      before the first film (`MOVE_POSITIONS`)
- *     4 6 8 10 12      a buyer's how far along and budget (phase773), or an
+ *     0                why — before the first film (`MOVE_POSITIONS`)
+ *     2 4 … 12         a buyer's budget, after the first film, or an
  *                      opening question skipped once; a film between each two
  *     6 10 14 18 …     a trade-off, once no opening question is open there:
  *                      three places between two of them, and never on the
- *                      mix's city slot (every fourth from 0)
+ *                      mix's city slot (every fourth from 0); not before
+ *                      `PLACE_FROM`, so a renter's second card is a film
  *
  * Whether it does ask is `questionAt`'s: an open question is asked at the
  * next of these, and once none is, these are ordinary cards (owner,
@@ -745,16 +767,19 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
  * again keeps its question where it was.
  *
  * Until phase759 it was the 2nd card (one of three opening questions), the
- * 4th, then every 4th.
+ * 4th, then every 4th; phase759–785 opened on three questions (0 1 2) and
+ * asked the rest from the 4th.
  */
 export function isQuestionPosition(position: number): boolean {
 	if (position < MOVE_POSITIONS) return true;
-	if (position <= LIVE_LAST) return position >= 4 && position % 2 === 0;
+	if (position <= LIVE_LAST) return position >= 2 && position % 2 === 0;
 	return position % 4 === 2;
 }
 
-/** The deck's first three cards: the questions about the move. */
-export const MOVE_POSITIONS = 3;
+/** The deck's first card: why. */
+export const MOVE_POSITIONS = 1;
+/** No trade-off before this card. */
+const PLACE_FROM = 6;
 /** The last position kept for an opening question between films. */
 const LIVE_LAST = 12;
 
@@ -903,57 +928,9 @@ function plausible(
 
 // ─── The opening questions (phase759) ────────────────────────────────────────
 
-/** How many cities a region's button names under it. */
-const REGION_CITIES = 3;
-
 /**
- * "Which part of Atlanta?" and "Where do you need to be near?" with the
- * parts of the metro (`regions.ts`): the ones with filmed places, most
- * first, each naming the cities it has most of — after the rows the card
- * already has, four in all at most. Null with fewer than two rows — there is
- * no choice to offer.
- */
-function regionCard(
-	card: TradeoffCardV3,
-	communities: readonly CommunityCardV3[],
-): TradeoffCardV3 | null {
-	const count = new Map<Region, Map<string, number>>();
-	for (const c of communities) {
-		const region = regionOf(communityFeatures(c));
-		if (region === undefined) continue;
-		const cities = count.get(region) ?? new Map<string, number>();
-		cities.set(c.city, (cities.get(c.city) ?? 0) + 1);
-		count.set(region, cities);
-	}
-	const size = (cities: Map<string, number>) =>
-		[...cities.values()].reduce((a, b) => a + b, 0);
-	const regions = [...count]
-		.filter(([, cities]) => size(cities) >= SIDE_MIN)
-		.sort((a, b) => size(b[1]) - size(a[1]));
-	const fixed = card.options ?? [];
-	const options = [
-		...fixed,
-		...regions
-			// A row the card already has is not said twice.
-			.filter(([region]) => !fixed.some((o) => o.id === region))
-			.map(([region, cities]) => ({
-				id: region as string,
-				label: REGION_LABEL[region],
-				support: [...cities]
-					.sort((a, b) => b[1] - a[1])
-					.slice(0, REGION_CITIES)
-					.map(([city]) => city)
-					.join(" · "),
-				where: { field: "region" as const, value: region as string },
-			})),
-	].slice(0, OPTIONS_MAX);
-	if (options.length < 2) return null;
-	return { ...card, options };
-}
-
-/**
- * Whether the buyer has named a part of the metro, to either question that
- * offers them. "Intown" is not one here: it is a reach from Midtown, and
+ * Whether the buyer has named a part of the metro, to either of the retired
+ * questions that offered them (phase765–785). "Intown" is not one here: it is a reach from Midtown, and
  * leaves both highways open.
  */
 function saidRegion(
@@ -973,11 +950,7 @@ function dealOpener(
 	ctx: FillContext,
 	question: TradeoffCardV3,
 ): TradeoffCardV3 | null {
-	if (question.options !== undefined) {
-		return question.id === "q-area" || question.id === "q-near"
-			? regionCard(question, ctx.pool.communities)
-			: question;
-	}
+	if (question.options !== undefined) return question;
 	// Two doors: both pictured, each from the places it stands for.
 	const lm = question.left.place;
 	const rm = question.right.place;
@@ -1007,7 +980,7 @@ function dealOpener(
  */
 function pickOpener(ctx: FillContext, part?: "move"): TradeoffCardV3 | null {
 	const answers = ctx.signals.answers ?? [];
-	for (const question of openingPath(answers)) {
+	for (const question of openingPath(answers, ctx.settled)) {
 		if (part !== undefined && question.part !== part) continue;
 		if (ctx.seen.has(question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
@@ -1035,7 +1008,9 @@ function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
 	if (position < MOVE_POSITIONS) return pickOpener(ctx, "move");
 	const opener = position <= LIVE_LAST ? pickOpener(ctx) : null;
 	if (opener !== null) return opener;
-	return position % 4 === 2 ? pickPlaceQuestion(ctx) : null;
+	return position >= PLACE_FROM && position % 4 === 2
+		? pickPlaceQuestion(ctx)
+		: null;
 }
 
 /**
@@ -1115,6 +1090,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 	let bestGain = -1;
 	for (const question of TRADEOFFS) {
 		if (!question.places || ctx.seen.has(question.id)) continue;
+		if (ctx.settled.has(question.id)) continue;
 		// The opening questions are asked in their own order (`pickOpener`).
 		if (question.first !== undefined || question.retired) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
@@ -1622,17 +1598,13 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 			? pool.geoUnits.filter((u) => !!u.videoUrl)
 			: pool.geoUnits;
 	const level = finestAvailableLevel(geoUnits);
-	// Whether they live in Atlanta (`opening.ts`): someone who does knows its
-	// cities and is dealt none; someone new to it gets them first.
-	const newHere = newHereOf(signals.answers);
-	const cityFirst = newHere === true;
 	const homes =
 		input.homes !== undefined && dealsHomes(signals.answers)
 			? input.homes
 			: undefined;
 	const mix =
 		input.listings === false
-			? geoUnits.length > 0 && newHere !== false
+			? geoUnits.length > 0
 				? [...CITY_FILM_MIX]
 				: [...COMMUNITY_ONLY_MIX]
 			: mixFor(stage, level);
@@ -1645,17 +1617,19 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		pool,
 		seen,
 		level,
-		geoRanked: rankGeoUnits(geoUnits, score, signals),
+		geoRanked: rankGeoUnits(geoUnits, score, signals, input.search),
 		communityRanked: rankCommunities(
 			pool.communities,
 			signals,
 			score,
 			seen,
 			knows,
+			input.search,
 		),
 		listingRanked: rankListings(pool, signals, score),
 		knows,
 		score,
+		settled: settledBySearch(input.search),
 		loopedIds: [],
 		lastDealt: new Map(input.seenIds.map((id, i) => [id, i])),
 	};
@@ -1676,14 +1650,11 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 			}
 		}
 		if (input.listings === false) {
-			// Someone new to Atlanta sees cities first: the first two films.
-			const city = CITY_FIRST.has(wanted) && cityFirst ? pickGeo(ctx, 0) : null;
-			// Someone looking at homes sees one now and then.
+			// A buyer sees a home now and then.
 			const special =
-				city ??
-				(homes !== undefined && wanted % HOME_EVERY === HOME_AT
+				homes !== undefined && wanted % HOME_EVERY === HOME_AT
 					? pickHome(ctx, homes)
-					: null);
+					: null;
 			if (special !== null && isFresh(ctx, special)) {
 				cards.push(special);
 				seen.add(special.id);
@@ -1768,7 +1739,11 @@ export function rerankTail(
 	from: number,
 	signals: SignalState,
 	pool: FeedPool,
-	opts: { priorities?: PriorityWeights; seenIds?: readonly string[] } = {},
+	opts: {
+		priorities?: PriorityWeights;
+		seenIds?: readonly string[];
+		search?: SearchSignals;
+	} = {},
 ): readonly FeedCardV3[] {
 	if (from < 0 || from >= deck.length) return deck;
 	const ids = deck.map((c) => c.id);
@@ -1785,8 +1760,9 @@ export function rerankTail(
 		score,
 		seen,
 		knowsBuyer(signals, score),
+		opts.search,
 	).forEach((c, i) => rankOf.set(c.id, i));
-	rankGeoUnits(pool.geoUnits, score, signals).forEach((u, i) =>
+	rankGeoUnits(pool.geoUnits, score, signals, opts.search).forEach((u, i) =>
 		rankOf.set(`area-${u.id}`, i),
 	);
 
@@ -1853,6 +1829,7 @@ export function recomposeTail(
 		return rerankTail(deck, from, input.signals, input.pool, {
 			seenIds: input.seenIds,
 			...(input.priorities ? { priorities: input.priorities } : {}),
+			...(input.search ? { search: input.search } : {}),
 		});
 	}
 	if (fresh.cards.every((c, i) => c.id === deck[from + i]?.id)) return deck;

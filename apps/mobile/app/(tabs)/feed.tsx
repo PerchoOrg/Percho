@@ -124,6 +124,10 @@ import { FIRST_PAGE_SIZE, PREFETCH_DISTANCE } from "../../lib/feed/ratios";
 import { readAheadUrls } from "../../lib/feed/read-ahead";
 import { preferScope } from "../../lib/feed/scope";
 import {
+	type SearchSignals,
+	settledBySearch,
+} from "../../lib/feed/search-signals";
+import {
 	INTEREST_WEIGHTS,
 	type InterestKind,
 	type SignalState,
@@ -175,9 +179,11 @@ import { releaseSplash } from "../../lib/splash-gate";
 import { useAroundStore } from "../../state/around";
 import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
+import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
+import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
 import { useTutorialStore } from "../../state/tutorial";
 import { clearLike } from "../../state/verdict";
@@ -297,12 +303,22 @@ const ANSWERED_HOLD_MS = 850;
 /**
  * How many cards past the one in front an opening question's answer leaves as
  * they are: none (phase759). What comes next depends on it — "just looking"
- * takes the next two questions away, a local is asked the city in place of
- * "near where" — and the next film should already be one that fits. The
+ * takes the budget away, "buying" puts the places that fit first — and the
+ * next film should already be one that fits. The
  * neighbours are mounted but out of sight but for a strip, and the page does
  * not turn until the door has been open a moment (`ANSWERED_HOLD_MS`).
  */
 const OPENING_HOLD = 0;
+
+/** What the Search tab holds now, for the deal (`search-signals.ts`). */
+function searchNow(): SearchSignals {
+	const finder = useFinderStore.getState();
+	return {
+		filters: finder.filters,
+		kind: finder.kind,
+		queries: useSearchHistory.getState().queries,
+	};
+}
 
 /** Where each tab of a place's own bar goes. */
 const TAB_HREF = {
@@ -710,6 +726,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			homes: testHomesRef.current,
+			search: searchNow(),
 		});
 		rotate.current = result.nextRotate;
 		setDeck(result.cards);
@@ -774,6 +791,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			homes: testHomesRef.current,
+			search: searchNow(),
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
@@ -857,6 +875,18 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * under the outgoing card's place.
 	 */
 	const topCard = deck[activeIndex];
+	// The questions Search has answered: not asked, nor counted (phase786).
+	const finderFilters = useFinderStore((s) => s.filters);
+	const finderKind = useFinderStore((s) => s.kind);
+	const searchSettled = useMemo(
+		() =>
+			settledBySearch({
+				filters: finderFilters,
+				kind: finderKind,
+				queries: [],
+			}),
+		[finderFilters, finderKind],
+	);
 	const block = useMemo(
 		() =>
 			placeBlockModel({
@@ -864,8 +894,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				geoUnits: pool.geoUnits,
 				communities: pool.communities,
 				answers: signals.answers,
+				settled: searchSettled,
 			}),
-		[topCard, pool.geoUnits, pool.communities, signals.answers],
+		[topCard, pool.geoUnits, pool.communities, signals.answers, searchSettled],
 	);
 
 	/**
@@ -895,12 +926,34 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
 					homes: testHomesRef.current,
+					search: searchNow(),
 					rotateEnd: rotate.current,
 				}),
 			);
 		},
 		[inPlace, stage, dealPool],
 	);
+
+	/*
+	 * Something chosen or typed in Search orders the cards still to come
+	 * (phase786; `search-signals.ts`): the tail is dealt again as it changes,
+	 * so the deck the buyer comes back to already follows it.
+	 */
+	const redealRef = useRef(redealTail);
+	redealRef.current = redealTail;
+	useEffect(() => {
+		const again = () => redealRef.current(useFeedSession.getState().signals);
+		const offFinder = useFinderStore.subscribe((now, was) => {
+			if (now.filters !== was.filters || now.kind !== was.kind) again();
+		});
+		const offHistory = useSearchHistory.subscribe((now, was) => {
+			if (now.queries !== was.queries) again();
+		});
+		return () => {
+			offFinder();
+			offHistory();
+		};
+	}, []);
 
 	/*
 	 * Ranked homes (phase461): a signal also asks the server for the best homes
@@ -1777,6 +1830,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						geoUnits: pool.geoUnits,
 						communities: pool.communities,
 						answers: signals.answers,
+						settled: searchSettled,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
 		// A home shown as its photos carries its own price, and its
