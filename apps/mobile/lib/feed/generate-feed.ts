@@ -148,6 +148,12 @@ export interface GenerateFeedInput {
 	 * asked. Absent → nothing.
 	 */
 	search?: SearchSignals;
+	/**
+	 * The signed-in account is an agent (`state/agent.ts`): asked nothing, as
+	 * an "agent" answer to the first question is. Sign-in already asked agent
+	 * or buyer (`/welcome`), so the feed does not (phase821). Absent → not.
+	 */
+	agent?: boolean;
 }
 
 export interface GenerateFeedResult {
@@ -389,6 +395,8 @@ interface FillContext {
 	score: ScoreContext;
 	/** The questions Search has answered (`settledBySearch`): not asked. */
 	settled: ReadonlySet<string>;
+	/** An agent's account (`GenerateFeedInput.agent`): no questions. */
+	agent: boolean;
 	loopedIds: string[];
 	/**
 	 * When each card was last dealt: its last place in the caller's `seenIds`
@@ -696,6 +704,7 @@ export function lightHouseQuestion(
 			knows: false,
 			score,
 			settled: new Set(),
+			agent: false,
 			loopedIds: [],
 			lastDealt: new Map(),
 		},
@@ -992,7 +1001,9 @@ function pickOpener(ctx: FillContext, part?: "move"): TradeoffCardV3 | null {
 }
 
 /** Whether the deck may ask now (`asks`): an agent never, someone exploring once they like a place. */
-function asksNow(signals: SignalState): boolean {
+function asksNow(ctx: FillContext): boolean {
+	if (ctx.agent) return false;
+	const { signals } = ctx;
 	const when = asks(signals.answers);
 	if (when !== "after-like") return when === "always";
 	return (
@@ -1004,7 +1015,7 @@ function asksNow(signals: SignalState): boolean {
 
 /** The question for a question position (`isQuestionPosition`), or none. */
 function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
-	if (!asksNow(ctx.signals)) return null;
+	if (!asksNow(ctx)) return null;
 	if (position < MOVE_POSITIONS) return pickOpener(ctx, "move");
 	const opener = position <= LIVE_LAST ? pickOpener(ctx) : null;
 	if (opener !== null) return opener;
@@ -1630,6 +1641,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		knows,
 		score,
 		settled: settledBySearch(input.search),
+		agent: input.agent ?? false,
 		loopedIds: [],
 		lastDealt: new Map(input.seenIds.map((id, i) => [id, i])),
 	};
