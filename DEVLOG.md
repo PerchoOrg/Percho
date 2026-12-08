@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:01 UTC — phase796: under a community's name only the price is new — the school and the drive as they were
+
+**Objective**: Owner, told that naming the high school under its own letter changes the letter on 31 of 59 cards: 「除了home price range 其他两个先不变」.
+**Actions**: `apps/web/lib/feed/glance.ts` — `named` is `cells` with the price as the range ("$690K–$1.9M", "home prices here"); the school cell is the place's letter over "school grade" and the third the highway, exactly as `cells`. `highSchoolCell` is removed. Server only: the phone draws what is sent.
+**Verified**: web tsc 0; `glance.test.ts` (one test replaces two).
+**Next steps**: an OTA on his 「ota」 — phase783's homes and phase795's block.
+
+---
+
 ## 2026-12-08 07:46 UTC — phase795: a community's card opens on its name — the city after it, three figures that say they are the place's; Map on the Explore page
 
 **Objective**: Owner, off `/demos/card-header-v5` (phase794): 「用方案x 但是对长名字缩小字体 不要删掉city等信息 并且卡片上的内容不要变」. Five rounds of design before it (phase787, 790, 791, 793, 794): his five facts in order, then 「不要乱 不要放让人误以为是房子本身信息的内容」, the name before the city, Map off the block.
