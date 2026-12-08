@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 09:27 UTC — phase803: demo — eight community films re-made under phase800 (FMLS footage, shops last, about a minute), off air
+
+**Objective**: Owner: 「把剩下几个也按照这个重新做了 总体时间控制在60秒左右」 — Rivermoore, Sugarloaf, Millwater, Ward's Crossing, Reunion, Hillshire, Governors Preserve, and Harvest Park again for the length.
+**FMLS** (`listings,tag` on each film's re-plan run), every photo read on a contact sheet and the wrong ones marked `rejected` with a reason: Rivermoore 40 (15 out — listings' private backyard pools, an inset), Sugarloaf 16 (1 out — a house), Ward's 23 (6 out — a school, John's Creek Walk's and Technology Park's signs, a builder's sales sign), Reunion 26 (none; interiors already out), Hillshire 40 (all 40 out — Cumming City Center, Sawnee Mountain's visitor sign, Lake Lanier filed as the community), Governors 24 (7 out — private pools, a house, a school-logo graphic). Millwater: FMLS files it as "Millwater Crossing" / "MILLWATER CROSSING I-B" / "Hamilton Mill Millwater", all closed listings; the step takes displayable ones only, and "Hamilton Mill" (active) is the larger master community — not used.
+**Plans**: shops last, no split kinds in all eight; own shots 6–8; body 44–56 s (Millwater 44, Governors 48 — few places to draw on).
+**Off air** (`created_at` 2026-09-01, one film at a time because they share Suwanee's park clips): Rivermoore `33a368c4`, Sugarloaf `b063c69f`, Millwater `74b83cca`, Ward's `a28b7d89`, Reunion `515faa48`, Hillshire `c53cd0f3`, Governors `6684bc09`, Harvest `ee76c094`. Read from production after: none of the eight is live. Governors voiced line by line and dropped one line (likely its last, "Riverstone Plaza storefronts…") — to fix before it goes live.
+**Page**: `/demos/batch2-recut-v1` — live and re-made side by side for each.
+
 ## 2026-12-08 10:00 UTC — phase802.1: "tour", not "film", on the store page — the app is "Percho: Neighborhood Tours"; ten captioned screenshots for his review
 
 **Objective**: Owner sent twelve captures from 1.1.4 (32) with 「不要用film这个词 用tour 包括app名字里换掉」.
