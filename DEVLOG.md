@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 07:15 UTC — phase792.1: Northbrooke's re-planned film is live
+
+**Objective**: Owner on `/demos/northbrooke-recut-v1`: 「上线」.
+**Actions**: assembly `fd77b99f…` (the off-air cut) given today's `created_at`, so it is the newest ready Percho cut. Read from production after: the community answer serves whole `e120f0a4…` and body `f315293a…`; the after-film page's `bodyUid` is `f315293a…`, 24 places. The previous cut `6d9f9cef…` stays as it was (ready, older).
+**Next steps**: the other films the same way — re-plan by the current pipeline, render off air (an old `created_at`), a comparison page, live on his word.
+
 ## 2026-12-08 07:07 UTC — phase792: demo — Northbrooke re-planned by today's pipeline, rendered off air, beside the live film
 
 **Objective**: Owner on Northbrooke's order (a jump to a park miles away right after the community, shops among the parks): 「到底这个research有没有按照一样的规则来」 — no: its run is from 2026-09-19 and the trims only removed shots; 52 of 54 live community films were planned before the 2026-12-04 rules. Then 「好 先对比」, then — after I proposed three new rules — 「没必要单独加三条规则 先给我看对比视频 之前以及对别的社区视频做了很多改进」. The rule edits were dropped uncommitted.

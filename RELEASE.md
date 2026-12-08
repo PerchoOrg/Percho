@@ -52,6 +52,7 @@ over the last two years.
 - First-time guide: shorter — four steps on the home feed instead of seven, three on Search instead of five, with buttons that sit together shown together; a tap anywhere moves on to the next step
 
 ### 2026-12-07
+- Northbrooke's film is re-made: schools and parks first, kinds of place together, shops at the end
 - Twelve more neighbourhood films end on their places page and carry fewer shop shots, without blurry maps or food and indoor photos
 - Home feed: the opening questions show again which one you are on and how many there are ("Question 2 of 5"), with a short progress bar — the count follows your own answers, so someone renting sees 3
 - Search and Saved: each neighbourhood now shows a price range — what most homes there sold for over the last two years, or what is listed now where few have sold — and the Price filter finds a neighbourhood when any of its range fits
