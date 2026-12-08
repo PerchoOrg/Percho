@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Percho for agents</title>
+<meta name="description" content="Tours of the neighborhoods you sell, ready to send.">
+<style>
+:root{--green:#0E4534;--ink:#111;--ink2:#5b5b5b;--line:#e2e2de;--well:#f3f3f0;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 17px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+section,[id]{scroll-margin-top:120px}
+
+/* top bar with the audience tabs */
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center}
+.brand{display:flex;align-items:center;gap:9px;height:58px;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--green);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:7px}
+.bar .btn{margin-left:auto;padding:9px 16px;font-size:15px}
+.tabs{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr);margin:0 -6px}
+.tabs a{position:relative;padding:11px 0 13px;text-align:center;font-size:15px;font-weight:600;color:var(--ink2);text-decoration:none}
+.tabs a[aria-current]{color:var(--green)}
+.tabs a[aria-current]::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;background:var(--green);border-radius:2px 2px 0 0}
+@media(min-width:820px){
+ .tabs{order:0;width:auto;display:flex;gap:6px;margin:0 0 0 40px}
+ .tabs a{padding:0 16px;height:58px;display:flex;align-items:center;font-size:16px}
+ .tabs a[aria-current]::after{left:16px;right:16px}
+}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#fff;font-weight:600;font-size:17px;padding:15px 24px;border-radius:12px;text-decoration:none;text-align:center}
+.btn.line{background:transparent;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.note{font-size:14px;color:var(--ink2)}
+.eyebrow{font-size:14px;font-weight:700;color:var(--green);margin-bottom:12px}
+h2{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+h2.mid{font-size:clamp(26px,3.6vw,36px)}
+.sub{margin-top:14px;font-size:18px;color:var(--ink2);max-width:34em}
+.grey{background:var(--well)}
+.band{padding:64px 0}
+
+/* hero */
+.hero .wrap{display:grid;gap:34px;padding-top:40px;padding-bottom:44px}
+h1{font-size:clamp(42px,9vw,84px);line-height:.98;letter-spacing:-.04em;font-weight:800;color:var(--green)}
+h1.pro{font-size:clamp(38px,6.4vw,64px);line-height:1.02}
+.lede{margin-top:22px;font-size:clamp(18px,2.2vw,21px);line-height:1.45;max-width:27em}
+.cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta .btn{flex:1 1 220px}
+.cta + .note{margin-top:12px}
+.qr{display:none;margin-top:30px;align-items:center;gap:16px}
+.qr svg{width:96px;height:96px;flex:none}
+.qr p{font-size:15px;line-height:1.4;color:var(--ink2);max-width:13em}
+.qr b{display:block;color:var(--ink);font-weight:600}
+.frame{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:1080/1576;border-radius:26px;overflow:hidden;background:#111;display:block}
+.frame video,.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .tag{position:absolute;left:14px;bottom:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.frame .tag b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.frame .tag span{font-size:14px}
+.frame .tag i{font-style:normal;font-size:14px;font-weight:600;background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;text-shadow:none}
+.shot{max-width:330px;margin:0 auto}
+.shot img{width:100%;border-radius:34px;box-shadow:0 0 0 1px var(--line),0 30px 60px -24px rgba(0,0,0,.3)}
+.shot figcaption{margin-top:14px;text-align:center;font-size:14px;color:var(--ink2)}
+@media(min-width:900px){
+ .hero .wrap{grid-template-columns:1fr 400px;align-items:center;gap:56px;padding-top:64px;padding-bottom:64px}
+ .cta .btn{flex:0 0 auto}
+ .qr{display:flex}
+}
+
+/* figures strip */
+.nums{border-top:1px solid var(--line)}
+.nums .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.nums .wrap>div{padding:22px 0 26px}
+.nums .wrap>div + div{padding-left:16px;border-left:1px solid var(--line)}
+.nums b{display:block;font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--green)}
+.nums span{display:block;margin-top:6px;font-size:14px;color:var(--ink2);line-height:1.3}
+@media(min-width:820px){.nums .wrap>div + div{padding-left:32px}.nums span{font-size:16px}}
+
+/* tours */
+.head2{display:grid;gap:10px}
+@media(min-width:900px){.head2{grid-template-columns:1fr auto;align-items:end}.head2 .sub{margin-top:0;text-align:right;max-width:20em}}
+.mosaic{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
+.tile{display:block}
+.tile.big{grid-column:1/-1}
+.cover{position:relative;display:block;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#ddd}
+.tile.big .cover{aspect-ratio:4/5;border-radius:22px}
+.cover img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;left:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:#fff}
+.play::after{content:"";position:absolute;left:16px;top:12px;border-left:12px solid var(--green);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.tile.big .play{width:60px;height:60px;left:18px;bottom:18px}
+.tile.big .play::after{left:24px;top:18px;border-left-width:18px;border-top-width:12px;border-bottom-width:12px}
+.t-name{display:block;margin-top:10px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.t-place{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.t-fig{display:block;font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.35}
+.t-fig b{display:block;color:var(--green);font-weight:700;font-size:15px}
+.tile.big .t-name{font-size:26px;margin-top:14px;letter-spacing:-.02em}
+.tile.big .t-place{font-size:16px}
+.tile.big .t-fig{font-size:15px}
+.tile.big .t-fig b{font-size:18px}
+@media(min-width:900px){
+ .mosaic{grid-template-columns:repeat(4,1fr);gap:26px 20px}
+ .tile.big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+ .tile.big .cover{flex:1;aspect-ratio:auto;min-height:0}
+}
+.citytours{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);font-size:17px;line-height:2}
+.citytours b{font-weight:700;margin-right:10px}
+.citylink{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-right:16px}
+
+/* app screens: one forward, two behind */
+.phones{margin-top:36px;display:grid;grid-auto-flow:column;grid-auto-columns:74%;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:22px;margin-left:-22px;margin-right:-22px;padding:0 22px 6px;scrollbar-width:none}
+.phones::-webkit-scrollbar{display:none}
+.phone{scroll-snap-align:start}
+.phone img{width:100%;aspect-ratio:545/1052;object-fit:cover;object-position:top;border-radius:30px;box-shadow:0 0 0 1px var(--line)}
+.phone .n{display:block;margin-top:18px;font-size:14px;font-weight:700;color:var(--green)}
+.phone h3{margin-top:2px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.phone p{margin-top:6px;font-size:16px;color:var(--ink2)}
+@media(min-width:820px){
+ .phones{grid-auto-flow:row;grid-template-columns:1fr 1.22fr 1fr;align-items:start;gap:44px;overflow:visible;margin-left:0;margin-right:0;padding:0}
+ .phone.left,.phone.right{margin-top:84px}
+ .phone.lead img{box-shadow:0 0 0 1px var(--line),0 30px 60px -20px rgba(0,0,0,.28)}
+ .phone.lead h3{font-size:24px}
+}
+.act{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.act .note{flex:1 1 240px;font-size:15px}
+
+/* where the facts come from */
+.facts{margin-top:56px;padding-top:26px;border-top:2px solid var(--ink)}
+.facts h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.facts dl{margin-top:8px;display:grid}
+.facts div{padding:14px 0;border-top:1px solid var(--line)}
+.facts div:first-child{border-top:0}
+.facts dt{font-weight:700;font-size:16px}
+.facts dd{font-size:15px;color:var(--ink2);margin-top:2px}
+@media(min-width:820px){.facts{display:grid;grid-template-columns:220px 1fr;gap:30px}.facts dl{margin-top:0;grid-template-columns:repeat(4,1fr);gap:26px}.facts div{border-top:0;padding:0}}
+
+/* directory */
+.dir{margin-top:30px;display:grid;gap:0 34px}
+.town{padding:14px 0;border-top:1px solid var(--line);break-inside:avoid}
+.town h3{font-size:17px;font-weight:700}
+.town h3 span{font-weight:500;color:var(--ink2);font-size:14px;margin-left:4px}
+.town p{margin-top:4px;font-size:15px;line-height:1.7;color:var(--ink2)}
+.town a{color:var(--ink2);text-decoration:none}
+.town a:hover{color:var(--green);text-decoration:underline}
+@media(min-width:700px){.dir{display:block;columns:2}}
+@media(min-width:1000px){.dir{columns:3}}
+
+/* questions */
+.qa{display:grid;gap:26px}
+.qa details{border-top:1px solid var(--line)}
+.qa details:last-child{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;font-size:18px;font-weight:600;position:relative}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:26px;font-weight:400;color:var(--green)}
+.qa details[open] summary::after{content:"\2212"}
+.qa details p{padding:0 0 20px;font-size:16px;color:var(--ink2);max-width:40em}
+.qa details a{color:var(--green)}
+@media(min-width:900px){.qa{grid-template-columns:300px 1fr;gap:60px}}
+
+/* cards (the professional pages) */
+.cards{margin-top:28px;display:grid;gap:18px}
+.card{background:#fff;border-radius:22px;padding:28px 24px}
+.card .n{font-size:14px;font-weight:700;color:var(--green)}
+.card h3{margin-top:6px;font-size:22px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.card p{margin-top:10px;font-size:16px;color:var(--ink2)}
+.card.lead h3{font-size:clamp(26px,3.4vw,34px)}
+.card.lead p{font-size:18px;max-width:32em}
+@media(min-width:820px){.cards{grid-template-columns:1fr 1fr;gap:22px}.card{padding:34px 36px}.card.lead{grid-column:1/-1;padding:44px 44px}}
+
+/* steps */
+.steps{margin-top:30px;display:grid;gap:0;counter-reset:s}
+.steps li{list-style:none;counter-increment:s;padding:18px 0 18px 54px;border-top:1px solid var(--line);position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:14px;font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--green);line-height:1}
+.steps b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.steps span{display:block;margin-top:4px;font-size:16px;color:var(--ink2)}
+@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr);gap:34px}.steps li{padding:64px 0 0;border-top:2px solid var(--green)}.steps li::before{top:16px}}
+
+/* the line again */
+.end{padding:84px 0 76px;text-align:center}
+.end h2{color:var(--green);font-size:clamp(34px,6vw,64px);letter-spacing:-.035em}
+.end .btn{margin-top:28px}
+.end .note{margin-top:12px}
+.end .qr{justify-content:center;text-align:left}
+
+/* about */
+.prose{max-width:720px;padding-top:56px;padding-bottom:72px}
+.prose h1{font-size:clamp(36px,6vw,60px);line-height:1.03}
+.prose h2{margin-top:52px;font-size:28px;letter-spacing:-.02em}
+.prose p{margin-top:16px;font-size:18px;line-height:1.6}
+.prose p.big{font-size:21px;line-height:1.5;margin-top:26px}
+.prose dl{margin-top:14px}
+.prose dl div{padding:14px 0;border-top:1px solid var(--line)}
+.prose dt{font-weight:700}
+.prose dd{color:var(--ink2);margin-top:2px}
+.prose a{color:var(--green)}
+
+footer{border-top:1px solid var(--line);padding:40px 0 44px;font-size:14px;color:var(--ink2)}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:28px 20px}
+.fcols h4{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.fcols a{display:block;padding:4px 0;text-decoration:none}
+.fcols a:hover{color:var(--green)}
+footer .legal{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
+@media(min-width:820px){.fcols{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr}}
+.fbrand{grid-column:1/-1}
+.fbrand b{display:block;font-size:18px;color:var(--green);font-weight:800;letter-spacing:-.01em}
+@media(min-width:820px){.fbrand{grid-column:auto}}
+
+/* player */
+.player{position:fixed;inset:0;z-index:50;background:#0b0b0b;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.player.on{display:flex}
+.player video{max-height:calc(100dvh - 190px);max-width:100%;aspect-ratio:1080/1576;border-radius:18px;background:#000}
+.player .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;text-align:center}
+.player .meta{width:100%;max-width:420px;margin-top:14px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.player .meta b{font-size:20px;font-weight:700}
+.player .meta span{font-size:14px;color:#c9c9c9;margin-left:8px}
+.player .btn{background:#fff;color:var(--green)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+ <a class="brand" href="/demos/landing-v3"><img src="/demos/landing-v1/icon.png" alt="">Percho</a>
+ <nav class="tabs" aria-label="Who Percho is for"><a href="/demos/landing-v3">Buyers</a><a href="/demos/landing-v3/agents.html" aria-current="page">Agents</a><a href="/demos/landing-v3/builders.html">Builders</a><a href="/demos/landing-v3/about.html">About</a></nav>
+ <a class="btn app" data-s="landing-bar" href="/app?s=landing-bar">Get the app</a>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap">
+ <div>
+  <p class="eyebrow">For agents</p>
+  <h1 class="pro">The neighborhoods you sell, ready to send.</h1>
+  <p class="lede">Buyers ask about the neighborhood before they ask about the house. Send them the tour, with your name on it.</p>
+  <div class="cta"><a class="btn app" data-s="landing-agents" href="/app?s=landing-agents">Get the iPhone app</a><a class="btn line" href="#start">How to start</a></div>
+  <p class="note appnote">Free on the App Store. Everything is done on your phone.</p>
+ </div>
+ <figure class="shot"><img src="/demos/landing-v3/watch.jpg" alt="A shared Percho tour of Vickery, open on a phone"><figcaption>What your buyer opens when you send a tour.</figcaption></figure>
+</div></section>
+
+<section class="band grey"><div class="wrap">
+ <h2 class="mid">What you can do with it</h2>
+ <div class="cards">
+  <div class="card lead"><span class="n">Share</span><h3>Send any tour, as a link or a video.</h3><p>The link opens the tour on any phone. The video goes on Instagram, Facebook or into a text. Both are free for every agent, and the link opens with "Shared by" and your name.</p></div>
+  <div class="card"><span class="n">Spotlight</span><h3>Make your own Neighborhood Spotlight.</h3><p>Pick photos and clips on your phone. Percho cuts the tour, narrates it and adds what is nearby. Your name and brokerage are on the video.</p></div>
+  <div class="card"><span class="n">Request</span><h3>Ask for a neighborhood.</h3><p>If one you work in is missing, request it in the app and we make its tour.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="start"><div class="wrap">
+ <h2 class="mid">Start in a minute</h2>
+ <ol class="steps">
+  <li><b>Get the app</b><span>Percho, free on the App Store.</span></li>
+  <li><b>Say you are an agent</b><span>You, then your account, then "I'm an agent". Your name, brokerage, and a phone or email.</span></li>
+  <li><b>Share, or make a Spotlight</b><span>Open any neighborhood and tap share. Or tap New spotlight and pick your photos.</span></li>
+ </ol>
+</div></section>
+
+<section class="band grey"><div class="wrap qa">
+ <h2 class="mid">Questions</h2>
+ <div><details><summary>What does it cost?</summary><p>Getting the app, sharing tours and making a Spotlight cost nothing today.</p></details><details><summary>Is my name on what I share?</summary><p>Yes. A tour you share opens with "Shared by", your name and your brokerage. Your own Spotlight carries your name on the video itself.</p></details><details><summary>Can I change Percho&#x27;s tour of a neighborhood?</summary><p>No. Percho's tours are the same for everyone. A Spotlight is your own version of the neighborhood, made from your photos.</p></details><details><summary>What do I need to make a Spotlight?</summary><p>Photos or clips you took or have the right to use. MLS listing photos are not allowed. Percho adds the narration and the places nearby.</p></details><details><summary>What if my area is not on Percho?</summary><p>Ask. Most tours are around Atlanta, and we have made them elsewhere when an agent asked.</p></details></div>
+</div></section>
+
+<section class="end"><div class="wrap">
+ <h2>Send the neighborhood,<br>not just the listing.</h2>
+ <a class="btn app" data-s="landing-agents-end" href="/app?s=landing-agents-end">Get the iPhone app</a>
+ <p class="note appnote">Free on the App Store.</p>
+ <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#0E4534" d="M0 0.5h7m3 0h3m1 0h1m1 0h1m1 0h3m1 0h7M0 1.5h1m5 0h1m3 0h1m4 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m2 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m4 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m6 0h1m1 0h3M0 8.5h1m1 0h5m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h5M3 9.5h1m3 0h1m1 0h5m2 0h1m2 0h2m1 0h3m3 0h1M2 10.5h1m1 0h1m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2M1 11.5h1m2 0h1m2 0h4m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1M0 12.5h1m1 0h2m1 0h3m2 0h2m2 0h1m2 0h2m6 0h2M3 13.5h1m1 0h1m2 0h1m2 0h2m3 0h2m1 0h4m1 0h1m3 0h1M0 14.5h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m5 0h1m1 0h2M0 15.5h1m2 0h1m1 0h1m2 0h4m2 0h2m3 0h2m2 0h2m2 0h1M0 16.5h5m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m3 0h1m1 0h2M0 17.5h1m3 0h2m1 0h2m1 0h2m1 0h2m1 0h1m2 0h1m2 0h3m1 0h1m1 0h1M0 18.5h1m1 0h5m1 0h2m3 0h3m1 0h2m1 0h2m1 0h1m2 0h1M0 19.5h1m10 0h3m1 0h2m2 0h6m2 0h1M0 20.5h1m2 0h2m1 0h4m1 0h1m2 0h2m1 0h8m1 0h3M8 21.5h1m2 0h2m3 0h2m2 0h1m3 0h5M0 22.5h7m5 0h1m2 0h1m3 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m1 0h3m6 0h1m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m4 0h1m1 0h4M0 26.5h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h2m3 0h8M0 27.5h1m5 0h1m5 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1M0 28.5h7m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m2 0h5"/></svg>
+<p><b>On a computer?</b>Point your iPhone camera here to get the app.</p></div>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+ <div class="fcols">
+  <div class="fbrand"><b>Percho</b>Live there before you move there.</div>
+  <div><h4>Percho</h4><a href="/demos/landing-v3#tours">Tours</a><a href="/communities">All neighborhoods</a><a class="app" data-s="landing-footer" href="/app?s=landing-footer">Get the iPhone app</a></div>
+  <div><h4>For professionals</h4><a href="/demos/landing-v3/agents.html">Agents</a><a href="/demos/landing-v3/builders.html">Builders</a><a href="/login">Sign in</a></div>
+  <div><h4>Company</h4><a href="/demos/landing-v3/about.html">About</a><a href="/contact">Contact</a><a href="/credits">Photo credits</a></div>
+  <div><h4>Legal</h4><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/fair-housing">Fair Housing</a></div>
+ </div>
+ <p class="legal">© 2026 Percho. All rights reserved. Percho is a home-discovery platform, not a licensed real estate broker. Equal Housing Opportunity.</p>
+</div></footer>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Tour">
+ <button class="x" type="button" id="px" aria-label="Close">✕</button>
+ <video id="pv" controls playsinline webkit-playsinline="true" x5-playsinline="true"></video>
+ <div class="meta"><p><b id="pn"></b><span id="pp"></span></p><a class="btn app" data-s="landing-tour" href="/app?s=landing-tour">See more in the Percho app</a></div>
+</div>
+<script src="/demos/landing-v1/hls.light.min.js"></script>
+<script>
+(function(){
+ function attach(video,src){
+  if(video.canPlayType('application/vnd.apple.mpegurl')||!window.Hls||!Hls.isSupported()){video.src=src;return null}
+  var h=new Hls({maxBufferLength:20});h.loadSource(src);h.attachMedia(video);return h
+ }
+ var hero=document.getElementById('herovideo');
+ function heroPlay(){if(hero){var p=hero.play();if(p&&p.catch)p.catch(function(){})}}
+ if(hero){attach(hero,hero.dataset.src);heroPlay()}
+
+ var player=document.getElementById('player'),pv=document.getElementById('pv'),live=null;
+ function close(){player.classList.remove('on');pv.pause();if(live){live.destroy();live=null}pv.removeAttribute('src');pv.load();heroPlay()}
+ document.querySelectorAll('[data-play]').forEach(function(b){b.addEventListener('click',function(){
+  if(hero)hero.pause();
+  document.getElementById('pn').textContent=b.dataset.name;
+  document.getElementById('pp').textContent=b.dataset.place;
+  pv.poster=b.dataset.poster;live=attach(pv,b.dataset.play);
+  player.classList.add('on');var q=pv.play();if(q&&q.catch)q.catch(function(){})
+ })});
+ document.getElementById('px').addEventListener('click',close);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&player.classList.contains('on'))close()});
+
+ // The app is on iPhone only: an Android phone is sent to the tours on the web.
+ if(/android/i.test(navigator.userAgent)){
+  document.querySelectorAll('a.app').forEach(function(a){a.textContent='Watch tours on the web';a.href=a.dataset.s==='landing-tour'?'/communities':'/demos/landing-v3#tours'});
+  document.querySelectorAll('.appnote').forEach(function(n){n.textContent='The Percho app is on iPhone.'})
+ }
+})();
+</script>
+</body>
+</html>

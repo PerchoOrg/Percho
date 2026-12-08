@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 16:14 UTC — phase806.2: landing demo v3 — four tabs (Buyers, Agents, Builders, About) and the information a landing page carries
+
+**Objective**: Owner on `/demos/landing-v2`: 「应该有不同的tab / buyer是第一位 agents builders在另外tabs 同时还要有别的信息 你参考参考别的landing page」.
+**Reference pages read** (a fetch agent; Zillow Premier Agent, Homes.com, NewHomeSource and DoorDash refused it): uber.com, airbnb.com/host/homes, business.nextdoor.com, matterport.com, opendoor.com. What recurs: audiences split by tabs in the top bar, each a page of its own (Uber: Ride / Earn / Business); a figures strip under the hero; how-it-works steps; feature rows on app screens; a questions accordion; an app block with a QR code; a footer of link columns. Professional pages add a start-here sequence and a "talk to us" route. Testimonials, ratings and customer logos also recur — Percho has none to show, so none are on the page.
+**Actions** — `apps/web/public/demos/landing-v3/` (`index.html`, `agents.html`, `builders.html`, `about.html`; v1's icon, app screens and hls.js reused by full path):
+- Top bar: Buyers · Agents · Builders · About as tabs, the open one marked in green; a second row on a phone.
+- **Buyers** (the first tab, where the address lands): the line and Windward's tour; three figures (59 neighborhood tours, 8 city tours, 700+ places around them — 701 distinct places counted in the tours' own segments); the tours (one large, four small, city tours); "How it works" on three app screens numbered 1–3; "Where the facts come from"; "Where Percho is" — all 59 neighborhoods under their 17 towns, each a link to its page; six questions; the line again with the app button and QR code.
+- **Agents**: headline beside a capture of the live shared page (`/watch/c/vickery`, "What your buyer opens"); Share (large card), Spotlight, Request; "Start in a minute" in three steps; five questions.
+- **Builders**: headline beside a tour playing (Harvest Park); the tour (large card), your homes, reach; "How it works" in three steps; four questions; "Talk to us" (email).
+- **About**: why, what Percho is and is not (not a broker; "We describe places, not people"), the sources, how tours are made, contact.
+- Footer on every page: Percho / For professionals / Company / Legal.
+**Sources named on the page, each checked against the importer that reads it**: schools — Georgia Milestones via GOSA (`import-ga-schools.ts`); flood zone — FEMA NFHL (`import-community-safety.ts`); hospital, fire station, highway drive — OpenStreetMap (`import-community-safety.ts`, `import-community-highway.ts`); prices — the local MLS.
+**Decisions**: tabs are separate pages, not a switch inside one page — `percho.co/agents` and `/builders` can be handed out on their own (and `/agents` is the address already on the July signs). No new-home example tiles on Builders (his word on v1).
+**Open — his**, all copy being mine: "cost nothing today" for agents; "we will make a tour of one first" for builders; the tours-are-made answer (real photographs, AI-assisted camera movement in some shots, a computer voice); `hello@percho.co`; whether the line replaces "Feel the neighborhood first" elsewhere.
+**Next steps**: on his 「可以」 — `/`, `/agents`, `/builders`, `/about` as real routes reading live data.
+
 ## 2026-12-08 10:36 UTC — phase806.1: landing demo v2 — the page in levels, not one list; the new-home block out
 
 **Objective**: Owner on `/demos/landing-v1`: 「不要new home那块 像是流水账 再设计一下有点层次感」.
