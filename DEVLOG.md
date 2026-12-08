@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:25 UTC — phase798: Harvest Park's own shots from its FMLS galleries; the town story then puts seven shops before the parks (not rendered)
+
+**Objective**: Owner on the Harvest Park comparison: 「小区内的素材从fmls里看到很多高质量的 这也是管线的一部分 你有做吗？」 — no: `listings` is a fallback that runs only when a community has no photo of its own, and in all nine re-plans of phase792–797 it printed "skipped — the community has N photo(s) of its own" (Harvest: 3).
+**Actions**: `pnpm tour harvest-park --steps listings,tag --listings-anyway --run e24a2994…`: 31 photos from 5 FMLS listings, tagged. Contact sheet read photo by photo (phase641's lesson): kept 10 inside Harvest Park (pool and clubhouse ×4, the central green ×3, neighbourhood aerials ×3); marked `rejected` with a reason 21 — Suwanee Town Center Park's amphitheatre / bridge / waterfall pavilion and White Street Park's garden filed as "Community" (13), aerials with a listing's red marker (5), another complex's pool, a house front, an unsure park. `plan` again: 28 shots, 7 in the community (was 2).
+**Found**: with seven own shots the shop allowance rises (`commercialAllowance` = min(own, half the rest)), and story `town` leads dining · shopping · nightlife, so the plan reads community → Cafe Amico, Publix, StillFire, school, Tequila Mama, Seaside Kitchen, library, ASSI → six parks. Not rendered; the off-air cut `663f5593…` (phase797) and the live film are untouched.
+**Open (his)**: whether `town` / `club` lead with the place itself and shops last (the "B" put to him in phase797).
+
 ## 2026-12-08 08:21 UTC — phase796.1: production OTA — homes for sale on every filmed community (phase783); a community's card opens on its name (phase795/796) (narrow)
 
 **Objective**: Owner: 「ota」, to the message naming these two things.
