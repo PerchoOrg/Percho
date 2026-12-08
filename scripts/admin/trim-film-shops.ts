@@ -212,6 +212,10 @@ async function main() {
     if (!line) throw new Error(`line ${e.at} could not be rewritten — not queued`);
     rewritten.set(e.at, line);
   }
+  // `--say` on a line the cut leaves alone replaces it too: a line can describe
+  // a dropped own shot without naming a place the edits tie to it (Beacon's
+  // "townhome streets under construction").
+  for (const [at, words] of SAY) if (!rewritten.has(at)) rewritten.set(at, words);
   const narration = {
     ...(film.narration as object),
     segments: narrationFor(segments, to, edits, rewritten),
@@ -293,6 +297,11 @@ async function main() {
         : `  line ${e.at}${SAY.has(e.at) ? ' (by hand)' : ''}: "${was}"\n     → "${rewritten.get(e.at)}"`,
     );
   }
+  for (const [at, words] of SAY)
+    if (!edits.some((e) => e.at === at))
+      console.log(
+        `  line ${at} (by hand): "${String(segments[at]?.text ?? '')}"\n     → "${words}"`,
+      );
   if (DRY) return;
 
   if (lengthened.length > 0) {
