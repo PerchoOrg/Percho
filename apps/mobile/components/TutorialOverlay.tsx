@@ -13,7 +13,9 @@
  *
  * The whole page takes touches while it is up, the window included, so what
  * is underneath cannot be swiped and the control in the window cannot be
- * pressed by a finger that was aiming at "Next".
+ * pressed by a finger that was aiming at "Next". A tap anywhere but Skip is
+ * "Next" (owner, 2026-12-07: 「点击不是next的空白区域应该也可以进行下一步」);
+ * Skip and Next are pressables of their own, so they take their taps first.
  */
 import { useState } from "react";
 import {
@@ -101,8 +103,10 @@ export function TutorialOverlay({
 		<View
 			style={styles.root}
 			onLayout={onLayout}
-			// Every touch on the page is the walk-through's while it is up.
+			// Every touch on the page is the walk-through's while it is up,
+			// and one let go off the buttons moves it on.
 			onStartShouldSetResponder={() => true}
+			onResponderRelease={onNext}
 			accessibilityViewIsModal
 		>
 			{hole === null ? (
