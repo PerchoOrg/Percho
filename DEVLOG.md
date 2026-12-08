@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 07:24 UTC — phase793: demo — the block above a community card, fourth round: name and city alone, the tag on the film, Map on Explore (nothing built)
+
+**Objective**: Owner on `/demos/card-header-v3`: 「把map功能放到卡片里或者explore里？把community tag放到卡片上怎么样？」, then 「出」 to my answer — Map off the block and onto the Explore page (the film's corner already holds four discs), the tag back on the film.
+**Actions**: `apps/web/public/demos/card-header-v4` — the block's first line is the name with the city after it in small type, then B's three figures; today's height, so the card is not shorter. Drawn on a short, a middling and the longest kind of name (the longest drops its city and keeps its whole name). The COMMUNITY tag at the film's top left, and at its bottom left for comparison; an Explore page with Map at its top right.
+**Issues**: no idle workspace (`ws7` another session's, `ws8` marked dirty by an untracked `app.json` stub that is not mine) — the page was committed from this session's own worktree, which no other agent uses.
+**Next steps**: his word; then `PlaceBlock`, `glance.ts`, `CommunityFace` (tag moves, name leaves), the Explore page's header.
+
+---
+
 ## 2026-12-08 07:15 UTC — phase792.1: Northbrooke's re-planned film is live
 
 **Objective**: Owner on `/demos/northbrooke-recut-v1`: 「上线」.

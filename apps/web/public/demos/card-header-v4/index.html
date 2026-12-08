@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card header v4</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p{margin:6px 0;line-height:1.6;color:#333;max-width:900px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}.col{width:300px}.col h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+.h1{flex:none;height:44px;display:flex;align-items:baseline;gap:9px;padding:8px 16px 0;box-sizing:border-box;min-width:0}
+.h1 b{font-size:25px;letter-spacing:-.4px;white-space:nowrap;flex:none}.h1 b.long{font-size:22.5px;letter-spacing:-.6px}
+.city{font-size:14px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.three{flex:none;display:flex;padding:0 16px;height:48px}.three div{min-width:0;padding-right:10px}
+.three div:nth-child(1){flex:1.75}.three div:nth-child(2){flex:1.35}.three div:nth-child(3){flex:.9}
+.three b{display:block;font-size:19px;color:#0E4534;letter-spacing:-.3px;white-space:nowrap}.three small{display:block;font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{flex:1;margin:12px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.ctag{position:absolute;color:#fff;font-size:11px;font-weight:700;letter-spacing:.9px;background:rgba(0,0,0,.42);padding:5px 9px;border-radius:8px;z-index:2}
+.ctag.tl{left:12px;top:20px}.ctag.bl{left:14px;bottom:22px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.round{position:absolute;right:12px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:2}.round b{background:#fff;color:#0E4534;font-size:12px;border-radius:22px;padding:10px 8px;text-align:center}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+.ex-top{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px}.back{font-size:30px;color:#0E4534}.sp{flex:1}
+.map{font-size:13px;font-weight:600;color:#0E4534;background:#E7EFEA;border-radius:15px;padding:7px 11px}.disc2{width:34px;height:34px;border-radius:17px;background:#f1f1ef;display:flex;align-items:center;justify-content:center;color:#0E4534}
+.ex-name{padding:4px 16px 0;font-size:30px;font-weight:700;letter-spacing:-.5px}.ex-city{padding:2px 16px 12px;font-size:14px;color:#666}
+.tiles{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;align-content:start}.tiles div{border:1px solid #e6e6e3;border-radius:16px;padding:14px;height:74px}.tiles .wide{grid-column:1/3}
+.tiles b{display:block;font-size:20px;color:#0E4534}.tiles small{font-size:12px;color:#666}
+.cta{flex:none;margin:12px 16px 0;height:50px;border-radius:25px;background:#0E4534;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center}
+</style></head><body><main>
+<h1>小区卡片上方 · 第四版</h1>
+<p>三处变化：① 卡片上方第一行只有小区名字，后面跟小字城市；② COMMUNITY 标签回到片子上；③ Map 按钮从卡片上方拿走，放到 Explore 页顶部。卡片上方和现在一样高，卡片不变矮。</p>
+<h2>第一排 · 短、中、长三种名字（标签在片子左上角）</h2>
+<p>最长的那类名字放不下城市，城市自动省掉，名字完整显示（第三台）。</p>
+<div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div><div class="h1"><b>Windward</b><span class="city">Alpharetta, GA</span></div><div class="three"><div><b>$690K–$1.9M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><span class="ctag tl">COMMUNITY</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div><div class="h1"><b>Grand Cascades</b><span class="city">Suwanee, GA</span></div><div class="three"><div><b>$760K–$1.1M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Lambert High</small></div>
+       <div><b>13 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="ctag tl">COMMUNITY</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners</h3><div class="phone"><div class="status"></div><div class="h1"><b class="long">Overlook at Peachtree Corners</b></div><div class="three"><div><b>$560K–$620K</b><small>home prices here</small></div>
+       <div><b>B+</b><small>Norcross High</small></div>
+       <div><b>9 min</b><small>to I-285</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><span class="ctag tl">COMMUNITY</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>第二排 · 标签的另一个位置，和 Map 的新位置</h2>
+<div class="row"><div class="col"><h3>标签在片子左下角（现在的位置）</h3><div class="phone"><div class="status"></div><div class="h1"><b>Windward</b><span class="city">Alpharetta, GA</span></div><div class="three"><div><b>$690K–$1.9M</b><small>home prices here</small></div>
+       <div><b>A+</b><small>Alpharetta High</small></div>
+       <div><b>3 min</b><small>to GA-400</small></div></div><div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><span class="ctag bl">COMMUNITY</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+      <div class="scrim"></div><div class="round"><b>Explore</b><b>Homes</b></div></div>
+    <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Explore 页：Map 在顶部右边</h3><div class="phone"><div class="status"></div>
+ <div class="ex-top"><span class="back">‹</span><span class="sp"></span><span class="map">◎ Map</span><span class="disc2">♡</span><span class="disc2">↗</span></div>
+ <div class="ex-name">Windward</div><div class="ex-city">Alpharetta, GA · Fulton County</div>
+ <div class="tiles"><div><b>$690K–$1.9M</b><small>Home prices</small></div><div><b>A+</b><small>Schools</small></div><div><b>3 min</b><small>to GA-400</small></div><div><b>1986–2000</b><small>Homes here</small></div><div class="wide"><b>Nearby</b><small>Parks · groceries · restaurants from the film</small></div><div><b>Safety</b><small>Hospital 8 min</small></div><div><b>$81/mo</b><small>HOA dues</small></div></div>
+ <div class="cta">Homes for sale in Windward ›</div>
+ <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<p>Explore 页这张只有顶部的 Map 按钮是新加的，页面其余部分是示意，不改。</p>
+</main></body></html>
