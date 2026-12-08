@@ -2,7 +2,6 @@ import './site.css';
 import type { ReactNode } from 'react';
 import { Footer } from './_components/Footer';
 import { Header } from './_components/Header';
-import { PlayerProvider } from './_components/Player';
 
 /**
  * The public site (phase811): the pages a visitor who is not in the iOS app
@@ -12,11 +11,9 @@ import { PlayerProvider } from './_components/Player';
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <div className="site">
-      <PlayerProvider>
-        <Header />
-        <main>{children}</main>
-        <Footer />
-      </PlayerProvider>
+      <Header />
+      <main>{children}</main>
+      <Footer />
     </div>
   );
 }

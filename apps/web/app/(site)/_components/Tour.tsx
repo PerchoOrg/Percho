@@ -1,13 +1,36 @@
 import type { SiteTour } from '@/lib/site/data';
 import Link from 'next/link';
-import { HeroVideo, PlayButton, type PlayableTour } from './Player';
+import { type PlayableTour, TourFrame } from './TourFrame';
 
-function TileBody({ tour }: { tour: SiteTour }) {
+/** One of the home page's sample tours: the frame, and under it what the app's card says of the place. */
+export function SampleTour({
+  tour,
+  price,
+  facts = [],
+}: {
+  tour: PlayableTour;
+  price?: string | null;
+  facts?: readonly string[];
+}) {
   return (
-    <>
+    <div className="sample">
+      <TourFrame tour={tour} />
+      {price || facts.length > 0 ? (
+        <p className="t-fig">
+          {price ? <b>{price}</b> : null}
+          {facts.join(' · ')}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** A neighborhood as a way to its own page — on a city's page, where its tour is one tap further. */
+export function PlaceTile({ tour }: { tour: SiteTour }) {
+  return (
+    <Link className="tile" href={`/c/${tour.slug}`}>
       <span className="cover">
         <img loading="lazy" src={tour.cover} alt="" />
-        <span className="play" aria-hidden="true" />
       </span>
       <span className="t-name">{tour.name}</span>
       <span className="t-place">{tour.place}</span>
@@ -15,40 +38,6 @@ function TileBody({ tour }: { tour: SiteTour }) {
         {tour.price ? <b>{tour.price}</b> : null}
         {tour.facts.join(' · ')}
       </span>
-    </>
-  );
-}
-
-/** A neighborhood as a tile: its cover, its name and the card's figures. Tapping plays its tour. */
-export function TourTile({ tour, big = false }: { tour: SiteTour; big?: boolean }) {
-  return (
-    <PlayButton tour={tour} className={big ? 'tile big' : 'tile'}>
-      <TileBody tour={tour} />
-    </PlayButton>
-  );
-}
-
-/** The same tile as a way to the neighborhood's own page — on a city's page, where the tour is one tap further. */
-export function PlaceTile({ tour }: { tour: SiteTour }) {
-  return (
-    <Link className="tile" href={`/c/${tour.slug}`}>
-      <TileBody tour={tour} />
     </Link>
-  );
-}
-
-/** The tour beside a headline: playing muted, and opening with sound on a tap. */
-export function TourFrame({ tour, label }: { tour: PlayableTour; label: string }) {
-  return (
-    <PlayButton tour={tour} className="frame" label={`Play the ${tour.name} tour with sound`}>
-      <HeroVideo videoUrl={tour.videoUrl} posterUrl={tour.posterUrl} />
-      <span className="tag">
-        <span>
-          <b>{tour.name}</b>
-          {tour.place}
-        </span>
-        <i>{label}</i>
-      </span>
-    </PlayButton>
   );
 }

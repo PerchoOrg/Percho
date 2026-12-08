@@ -6,7 +6,8 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink, AppNote } from '../../_components/AppLink';
 import { AppQr } from '../../_components/AppQr';
-import { PlaceTile, TourFrame } from '../../_components/Tour';
+import { PlaceTile } from '../../_components/Tour';
+import { TourFrame } from '../../_components/TourFrame';
 
 /**
  * `/city/<slug>` — a city's page on the site (phase815), in place of the older
@@ -75,7 +76,7 @@ export default async function CityPage({ params }: Params) {
                 videoUrl,
                 posterUrl: city.posterUrl ?? '',
               }}
-              label="Play with sound"
+              live
             />
           ) : null}
         </div>

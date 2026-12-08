@@ -1,13 +1,12 @@
 /**
- * What the public site's own pages read (phase812): every neighborhood and
- * city that has a tour, as the home page draws them — a tile, a name in the
- * directory, a figure in the strip under the headline.
+ * The tours the public site's pages show (phase811, narrowed in phase818):
+ * every neighborhood and city that has a tour, as a frame or a tile draws it.
+ * The home page plays a few named samples; a city's page lists the
+ * neighborhoods in it. The site does not count or list what Percho covers.
  *
- * Nothing here is typed in by hand. The counts are the rows; a neighborhood
- * whose tour is withdrawn leaves the page on the next read, and one that gets
- * a tour joins it. The same reads the iOS feed makes (`fetchVerticalVideos`,
+ * The same reads the iOS feed makes (`fetchVerticalVideos`,
  * `fetchCommunityPoolByIds`, `fetchCityFilms`), so a tile's figures are the
- * card's figures.
+ * card's figures, and a re-cut tour plays as soon as it is live.
  */
 import { type CityFilm, fetchCityFilms } from '@/lib/cities/detail';
 import { type PoolCommunityDTO, fetchCommunityPoolByIds } from '@/lib/feed/community-pool';
@@ -36,22 +35,9 @@ export type SiteTour = {
 
 export type SiteCityTour = { slug: string; name: string; videoUrl: string; posterUrl: string };
 
-export type SiteTown = {
-  /** "Cumming", or "Fripp Island, SC" outside Georgia. */
-  name: string;
-  neighborhoods: Array<{ slug: string; name: string }>;
-};
+export type SiteData = { tours: SiteTour[]; cityTours: SiteCityTour[] };
 
-export type SiteData = {
-  tours: SiteTour[];
-  cityTours: SiteCityTour[];
-  /** Largest first. */
-  towns: SiteTown[];
-  /** Distinct places the tours show, the neighborhoods' own amenities included. */
-  placeCount: number;
-};
-
-export const EMPTY_SITE_DATA: SiteData = { tours: [], cityTours: [], towns: [], placeCount: 0 };
+export const EMPTY_SITE_DATA: SiteData = { tours: [], cityTours: [] };
 
 /** The card's three figures as a tile prints them: the price apart, the rest as short phrases. */
 export function tourFigures(glance: PlaceGlance | undefined): {
@@ -68,23 +54,19 @@ export function tourFigures(glance: PlaceGlance | undefined): {
   return { price, facts };
 }
 
-type Films = Pick<HeroVideoIndex, 'byCommunity' | 'bodyByCommunity' | 'segmentsByCommunity'>;
+type Films = Pick<HeroVideoIndex, 'byCommunity' | 'bodyByCommunity'>;
 
 export function projectSite(
   rows: readonly PoolCommunityDTO[],
   films: Films,
   cityFilms: readonly CityFilm[],
 ): SiteData {
-  const places = new Set<string>();
   const tours: SiteTour[] = [];
   for (const row of rows) {
     // The cut without its closing card where there is one, as the feed plays it.
     const body = films.bodyByCommunity.get(row.id);
     const uid = body?.uid ?? films.byCommunity.get(row.id);
     if (!uid) continue;
-    for (const s of body?.segments ?? films.segmentsByCommunity.get(row.id) ?? []) {
-      if (s.poiId) places.add(s.poiId);
-    }
     tours.push({
       slug: row.slug,
       name: row.name,
@@ -97,36 +79,16 @@ export function projectSite(
   }
   tours.sort((a, b) => a.name.localeCompare(b.name));
 
-  const byTown = new Map<string, SiteTown>();
-  for (const row of rows) {
-    if (!tours.some((t) => t.slug === row.slug)) continue;
-    const name = row.state === 'GA' ? row.city : `${row.city}, ${row.state}`;
-    const town = byTown.get(name) ?? { name, neighborhoods: [] };
-    town.neighborhoods.push({ slug: row.slug, name: row.name });
-    byTown.set(name, town);
-  }
-  const towns = [...byTown.values()]
-    .map((t) => ({
-      ...t,
-      neighborhoods: t.neighborhoods.sort((a, b) => a.name.localeCompare(b.name)),
-    }))
-    .sort(
-      (a, b) => b.neighborhoods.length - a.neighborhoods.length || a.name.localeCompare(b.name),
-    );
-
   const cityTours = cityFilms
-    .map((film) => {
-      for (const s of film.segments) if (s.poiId) places.add(s.poiId);
-      return {
-        slug: film.slug,
-        name: film.place.name,
-        videoUrl: film.videoUrl,
-        posterUrl: film.posterUrl,
-      };
-    })
+    .map((film) => ({
+      slug: film.slug,
+      name: film.place.name,
+      videoUrl: film.videoUrl,
+      posterUrl: film.posterUrl,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  return { tours, cityTours, towns, placeCount: places.size };
+  return { tours, cityTours };
 }
 
 /**

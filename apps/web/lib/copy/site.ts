@@ -11,17 +11,15 @@ export const SITE_DESCRIPTION =
   'Short video tours of neighborhoods around Atlanta, with the schools, the drive, the prices and everything nearby.';
 
 /**
- * Tours named by slug, chosen by eye so the tiles do not look alike. One whose
- * tour is withdrawn is replaced by another (`pickTours`), never left blank.
+ * The tours the site shows, named by slug and chosen by eye. They are samples
+ * (owner, 2026-12-08: 「就是打个样 然后让人下载app去看 这样每次有新的内容也不用
+ * 一直更新这个页面」): the site does not list what Percho covers or count it —
+ * the app does. A sample whose tour is withdrawn is replaced by another
+ * (`pickTours`), never left blank.
  */
 export const HERO_TOUR = 'windward';
-export const LEAD_TOUR = 'vickery';
-export const TOUR_TILES = [
-  'harvest-park',
-  'sugarloaf-country-club',
-  'medlock-bridge',
-  'reunion-country-club',
-] as const;
+export const SAMPLE_TOURS = ['vickery', 'harvest-park', 'sugarloaf-country-club'] as const;
+export const SAMPLE_CITY_TOUR = 'suwanee-ga';
 export const BUILDER_HERO_TOUR = 'harvest-park';
 
 /**

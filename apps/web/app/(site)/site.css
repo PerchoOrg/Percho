@@ -326,43 +326,6 @@ html:has(.site) {
     display: flex;
   }
 }
-.site .nums {
-  border-top: 1px solid var(--line);
-}
-.site .nums .wrap {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.site .nums .wrap > div {
-  padding: 22px 0 26px;
-}
-.site .nums .wrap > div + div {
-  padding-left: 16px;
-  border-left: 1px solid var(--line);
-}
-.site .nums b {
-  display: block;
-  font-size: clamp(30px, 5vw, 46px);
-  font-weight: 800;
-  letter-spacing: -.03em;
-  line-height: 1;
-  color: var(--green);
-}
-.site .nums span {
-  display: block;
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--ink2);
-  line-height: 1.3;
-}
-@media (min-width: 820px) {
-  .site .nums .wrap > div + div {
-    padding-left: 32px;
-  }
-  .site .nums span {
-    font-size: 16px;
-  }
-}
 .site .head2 {
   display: grid;
   gap: 10px;
@@ -387,9 +350,6 @@ html:has(.site) {
 .site .tile {
   display: block;
 }
-.site .tile.big {
-  grid-column: 1 / -1;
-}
 .site .cover {
   position: relative;
   display: block;
@@ -398,45 +358,10 @@ html:has(.site) {
   overflow: hidden;
   background: #ddd;
 }
-.site .tile.big .cover {
-  aspect-ratio: 4 / 5;
-  border-radius: 22px;
-}
 .site .cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.site .play {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #fff;
-}
-.site .play::after {
-  content: "";
-  position: absolute;
-  left: 16px;
-  top: 12px;
-  border-left: 12px solid var(--green);
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-}
-.site .tile.big .play {
-  width: 60px;
-  height: 60px;
-  left: 18px;
-  bottom: 18px;
-}
-.site .tile.big .play::after {
-  left: 24px;
-  top: 18px;
-  border-left-width: 18px;
-  border-top-width: 12px;
-  border-bottom-width: 12px;
 }
 .site .t-name {
   display: block;
@@ -465,54 +390,11 @@ html:has(.site) {
   font-weight: 700;
   font-size: 15px;
 }
-.site .tile.big .t-name {
-  font-size: 26px;
-  margin-top: 14px;
-  letter-spacing: -.02em;
-}
-.site .tile.big .t-place {
-  font-size: 16px;
-}
-.site .tile.big .t-fig {
-  font-size: 15px;
-}
-.site .tile.big .t-fig b {
-  font-size: 18px;
-}
 @media (min-width: 900px) {
   .site .mosaic {
     grid-template-columns: repeat(4, 1fr);
     gap: 26px 20px;
   }
-  .site .tile.big {
-    grid-column: span 2;
-    grid-row: span 2;
-    display: flex;
-    flex-direction: column;
-  }
-  .site .tile.big .cover {
-    flex: 1;
-    aspect-ratio: auto;
-    min-height: 0;
-  }
-}
-.site .citytours {
-  margin-top: 34px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-  font-size: 17px;
-  line-height: 2;
-}
-.site .citytours b {
-  font-weight: 700;
-  margin-right: 10px;
-}
-.site .citylink {
-  color: var(--green);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  margin-right: 16px;
 }
 .site .phones {
   margin-top: 36px;
@@ -637,51 +519,6 @@ html:has(.site) {
   .site .facts div {
     border-top: 0;
     padding: 0;
-  }
-}
-.site .dir {
-  margin-top: 30px;
-  display: grid;
-  gap: 0 34px;
-}
-.site .town {
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  break-inside: avoid;
-}
-.site .town h3 {
-  font-size: 17px;
-  font-weight: 700;
-}
-.site .town h3 span {
-  font-weight: 500;
-  color: var(--ink2);
-  font-size: 14px;
-  margin-left: 4px;
-}
-.site .town p {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--ink2);
-}
-.site .town a {
-  color: var(--ink2);
-  text-decoration: none;
-}
-.site .town a:hover {
-  color: var(--green);
-  text-decoration: underline;
-}
-@media (min-width: 700px) {
-  .site .dir {
-    display: block;
-    columns: 2;
-  }
-}
-@media (min-width: 1000px) {
-  .site .dir {
-    columns: 3;
   }
 }
 .site .qa {
@@ -939,61 +776,6 @@ html:has(.site) {
   .site .fbrand {
     grid-column: auto;
   }
-}
-.site .player {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: #0b0b0b;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-.site .player.on {
-  display: flex;
-}
-.site .player video {
-  max-height: calc(100dvh - 190px);
-  max-width: 100%;
-  aspect-ratio: 1080 / 1576;
-  border-radius: 18px;
-  background: #000;
-}
-.site .player .x {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: 14px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-size: 22px;
-  text-align: center;
-}
-.site .player .meta {
-  width: 100%;
-  max-width: 420px;
-  margin-top: 14px;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.site .player .meta b {
-  font-size: 20px;
-  font-weight: 700;
-}
-.site .player .meta span {
-  font-size: 14px;
-  color: #c9c9c9;
-  margin-left: 8px;
-}
-.site .player .btn {
-  background: #fff;
-  color: var(--green);
 }
 
 /* legal and information pages: one column of text */
@@ -1337,4 +1119,80 @@ html:has(.site) {
 }
 .site .auth .google:disabled {
   opacity: 0.6;
+}
+
+/* a tour playing where it stands: the frame, and the tap that turns its sound on */
+.site .frame .hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.site .frame .play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: #fff;
+}
+.site .frame .play::after {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 19px;
+  border-left: 20px solid var(--green);
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+}
+
+/* the home page's samples: a row of frames, each played in place */
+.site .samples {
+  margin-top: 30px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 70%;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 22px;
+  margin-left: -22px;
+  margin-right: -22px;
+  padding: 0 22px 6px;
+  scrollbar-width: none;
+}
+.site .samples::-webkit-scrollbar {
+  display: none;
+}
+.site .sample {
+  scroll-snap-align: start;
+}
+.site .sample .frame {
+  max-width: none;
+  border-radius: 20px;
+}
+.site .sample .frame .tag b {
+  font-size: 19px;
+}
+.site .sample .t-fig {
+  margin-top: 10px;
+  font-size: 14px;
+}
+@media (min-width: 620px) {
+  .site .samples {
+    grid-auto-columns: 38%;
+  }
+}
+@media (min-width: 900px) {
+  .site .samples {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    overflow: visible;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0;
+  }
 }

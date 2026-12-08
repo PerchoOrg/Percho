@@ -14,7 +14,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink, AppNote } from '../../_components/AppLink';
 import { AppQr } from '../../_components/AppQr';
-import { TourFrame } from '../../_components/Tour';
+import { TourFrame } from '../../_components/TourFrame';
 
 /**
  * `/c/<slug>` — a neighborhood's page on the site (phase815), in place of the
@@ -125,7 +125,7 @@ export default async function NeighborhoodPage({ params }: Params) {
                 videoUrl,
                 posterUrl: place.heroUrl ?? '',
               }}
-              label="Play with sound"
+              live
             />
           ) : null}
         </div>

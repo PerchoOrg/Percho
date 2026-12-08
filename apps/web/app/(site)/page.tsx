@@ -1,11 +1,10 @@
-import { FACT_SOURCES, HERO_TOUR, LEAD_TOUR, TOUR_TILES, VISION } from '@/lib/copy/site';
+import { FACT_SOURCES, HERO_TOUR, SAMPLE_CITY_TOUR, SAMPLE_TOURS, VISION } from '@/lib/copy/site';
 import { fetchSiteData, pickTours } from '@/lib/site/data';
-import Link from 'next/link';
 import { AppLink, AppNote } from './_components/AppLink';
 import { AppQr } from './_components/AppQr';
 import { Faq } from './_components/Faq';
-import { PlayButton } from './_components/Player';
-import { TourFrame, TourTile } from './_components/Tour';
+import { SampleTour } from './_components/Tour';
+import { TourFrame } from './_components/TourFrame';
 import { siteMetadata } from './_components/metadata';
 
 /**
@@ -21,20 +20,22 @@ export const generateMetadata = () =>
 
 /**
  * `/` — the Buyers tab, and where the address lands (phase811). The line, a
- * tour playing, then what other landing pages carry: the figures, the tours,
- * how it works on the app's own screens, where the facts come from, every
- * neighborhood by town, the questions, and the app again.
+ * tour playing, a few more to play in place, how the app works on its own
+ * screens, where the facts come from, the questions, and the app again.
+ *
+ * It is a sample, not a catalogue (owner, 2026-12-08: 「不需要把现在的内容全部搬
+ * 到这个landing page上 就是打个样 然后让人下载app去看」): no count of tours, no
+ * list of neighborhoods — nothing that has to change when Percho adds a place.
  */
 export default async function BuyersPage() {
   const site = await fetchSiteData();
   const [hero] = pickTours(site.tours, [HERO_TOUR], 1);
-  const [lead, ...tiles] = pickTours(
+  const samples = pickTours(
     site.tours.filter((t) => t !== hero),
-    [LEAD_TOUR, ...TOUR_TILES],
-    5,
+    SAMPLE_TOURS,
+    SAMPLE_TOURS.length,
   );
-  // To the hundred below: the count moves with every tour made.
-  const places = Math.floor(site.placeCount / 100) * 100;
+  const city = site.cityTours.find((c) => c.slug === SAMPLE_CITY_TOUR) ?? site.cityTours[0];
 
   return (
     <>
@@ -57,60 +58,29 @@ export default async function BuyersPage() {
             <AppNote />
             <AppQr />
           </div>
-          {hero ? <TourFrame tour={hero} label="Play with sound" /> : null}
+          {hero ? <TourFrame tour={hero} live /> : null}
         </div>
       </section>
 
-      {site.tours.length > 0 ? (
-        <div className="nums">
-          <div className="wrap">
-            <div>
-              <b>{site.tours.length}</b>
-              <span>neighborhood tours</span>
-            </div>
-            <div>
-              <b>{site.cityTours.length}</b>
-              <span>city tours</span>
-            </div>
-            <div>
-              <b>{places > 0 ? `${places}+` : site.placeCount}</b>
-              <span>places around them, photographed</span>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {lead ? (
+      {samples.length > 0 ? (
         <section className="band grey" id="tours">
           <div className="wrap">
             <div className="head2">
-              <h2>
-                Pick a neighborhood.
-                <br />
-                Watch its tour.
-              </h2>
-              <p className="sub">Most of them north of Atlanta so far. Tap one to play it here.</p>
+              <h2>Watch a tour.</h2>
+              <p className="sub">A few to start with. The app has every neighborhood and city.</p>
             </div>
-            <div className="mosaic">
-              <TourTile tour={lead} big />
-              {tiles.map((tour) => (
-                <TourTile key={tour.slug} tour={tour} />
+            <div className="samples">
+              {samples.map((tour) => (
+                <SampleTour
+                  key={tour.slug}
+                  // The still is the place's chosen cover, not the tour's first frame — often its sign.
+                  tour={{ ...tour, posterUrl: tour.cover }}
+                  price={tour.price}
+                  facts={tour.facts}
+                />
               ))}
+              {city ? <SampleTour tour={{ ...city, place: 'City tour' }} /> : null}
             </div>
-            {site.cityTours.length > 0 ? (
-              <p className="citytours">
-                <b>City tours</b>
-                {site.cityTours.map((city) => (
-                  <PlayButton
-                    key={city.slug}
-                    className="citylink"
-                    tour={{ ...city, place: 'City tour' }}
-                  >
-                    {city.name}
-                  </PlayButton>
-                ))}
-              </p>
-            ) : null}
           </div>
         </section>
       ) : null}
@@ -178,34 +148,6 @@ export default async function BuyersPage() {
         </div>
       </section>
 
-      {site.towns.length > 0 ? (
-        <section className="band grey" id="where">
-          <div className="wrap">
-            <div className="head2">
-              <h2 className="mid">Where Percho is</h2>
-              <p className="sub">Not here yet? Search for it in the app and tap Request.</p>
-            </div>
-            <div className="dir">
-              {site.towns.map((town) => (
-                <div className="town" key={town.name}>
-                  <h3>
-                    {town.name} <span>{town.neighborhoods.length}</span>
-                  </h3>
-                  <p>
-                    {town.neighborhoods.map((n, i) => (
-                      <span key={n.slug}>
-                        {i > 0 ? ' · ' : null}
-                        <Link href={`/c/${n.slug}`}>{n.name}</Link>
-                      </span>
-                    ))}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
       <section className="band" id="questions">
         <div className="wrap qa">
           <h2 className="mid">Questions</h2>
@@ -221,11 +163,7 @@ export default async function BuyersPage() {
               },
               {
                 q: 'Which areas do you cover?',
-                a: `${site.tours.length} neighborhoods and ${site.cityTours.length} cities so far, most of them in the suburbs north of Atlanta. If yours is missing, search for it in the app and tap Request.`,
-              },
-              {
-                q: 'How are the tours made?',
-                a: 'Each tour is cut from real photographs of the neighborhood and the places around it. The camera movement in some shots is AI-assisted, and the narration is a computer voice.',
+                a: 'Mostly the suburbs north of Atlanta, and more all the time. The app has every neighborhood and city. If yours is missing, search for it there and tap Request.',
               },
               {
                 q: 'Where do the numbers come from?',
