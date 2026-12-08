@@ -76,6 +76,7 @@ import {
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { DislikeStamp } from "../../components/feed/DislikeStamp";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
+import { FeedTips } from "../../components/feed/FeedTips";
 import { FeedTutorial } from "../../components/feed/FeedTutorial";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
@@ -129,6 +130,13 @@ import {
 	type SignalState,
 } from "../../lib/feed/signals";
 import { placePool, poolAround } from "../../lib/feed/test-homes";
+import {
+	CARD_TIP_AFTER_MS,
+	type FeedTip,
+	SWIPE_TIP_AFTER_MS,
+	TIP_SHOWN_MS,
+	tipForFilm,
+} from "../../lib/feed/tutorial";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	AGENT_TAP_TARGET,
@@ -391,6 +399,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
 	const tutorialDone = useTutorialStore((s) => s.done);
 	const finishTutorial = useTutorialStore((s) => s.finish);
+	/** The one-line tip up now (phase784); one shown is never owed again. */
+	const [tip, setTip] = useState<FeedTip | null>(null);
+	const showTip = useCallback((t: FeedTip) => {
+		useTutorialStore.getState().seeTip(t);
+		setTip(t);
+	}, []);
 
 	// BOTH stores must be read back before a deck is built, or the first render
 	// composes a stage-0 deck for a returning stage-3 buyer (§1.7).
@@ -1265,6 +1279,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const emitGesture = useCallback(
 		(type: "explore_tap" | "datapoint_tap", card: FeedCardV3) => {
 			noteInterest(card, type === "explore_tap" ? "explore" : "figure");
+			// Explore found on its own: its tip is not owed (phase784).
+			if (type === "explore_tap") useTutorialStore.getState().seeTip("explore");
 			enqueue(
 				buildGestureEvent({
 					seq: takeSeq(),
@@ -1300,6 +1316,44 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		deck[activeIndex]?.kind !== "tradeoff";
 	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
 	const held = !focused || paused || showTutorial;
+
+	/**
+	 * The one-line tips (phase784, `lib/feed/tutorial.ts`): after the
+	 * tutorial's page, each once, by the card in front — the swipe when a film
+	 * has played a while unswiped, the heart on the third film, Explore on the
+	 * fifth, Saved on the first like.
+	 */
+	const tipsOn = focused && !inPlace && tutorialDone;
+	// The card in front, by id: a tip belongs to the card it came with.
+	const tipCardId = topCard?.id;
+	const tipCardKind = topCard?.kind;
+	useEffect(() => {
+		setTip(null);
+		if (!tipsOn || !tipCardId || tipCardKind === "tradeoff") return;
+		const tips = useTutorialStore.getState();
+		// Off the first card: the buyer has swiped, and needs no telling.
+		if (activeIndexRef.current > 0) tips.seeTip("swipe");
+		const seen = useTutorialStore.getState().tipsSeen;
+		const nth = deckRef.current
+			.slice(0, activeIndexRef.current + 1)
+			.filter((c) => c.kind !== "tradeoff").length;
+		const owed = tipForFilm(nth, seen);
+		// Explore is pointed at where a community's card draws it; a home's
+		// card lifts the column, so its tip waits for a community.
+		const card =
+			owed && (owed !== "explore" || tipCardKind === "community") ? owed : null;
+		const timer = card
+			? setTimeout(() => showTip(card), CARD_TIP_AFTER_MS)
+			: !seen.includes("swipe")
+				? setTimeout(() => showTip("swipe"), SWIPE_TIP_AFTER_MS)
+				: undefined;
+		return () => clearTimeout(timer);
+	}, [tipCardId, tipCardKind, tipsOn, showTip]);
+	useEffect(() => {
+		if (!tip) return;
+		const timer = setTimeout(() => setTip(null), TIP_SHOWN_MS);
+		return () => clearTimeout(timer);
+	}, [tip]);
 
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
@@ -1612,6 +1666,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					if (now && !was) {
 						haptics.cardSettle();
 						recordVerdict(top, "right");
+						// The tips (phase784): a like makes the heart's needless and
+						// owes Saved's.
+						const tips = useTutorialStore.getState();
+						tips.seeTip("heart");
+						if (tips.done && !tips.tipsSeen.includes("saved")) showTip("saved");
 					} else if (was && !now) {
 						// Taking the heart back takes the like back.
 						bringBack(top.id);
@@ -1749,6 +1808,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		[
 			activeIndex,
 			toggleSaved,
+			showTip,
 			toggleSound,
 			emitGesture,
 			recordVerdict,
@@ -2065,6 +2125,19 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						shared={!!topCard && !!shareTargetForCard(topCard)}
 						{...(tutorialDeck ? { deckLabel: tutorialDeck } : {})}
 						onDone={finishTutorial}
+					/>
+				)}
+				{tip && tipsOn && stageY !== null && (
+					<FeedTips
+						tip={tip}
+						card={{
+							x: GUTTER,
+							y: stageY,
+							width: cardWidth,
+							height: page.cardHeight,
+						}}
+						shared={!!topCard && !!shareTargetForCard(topCard)}
+						onDismiss={() => setTip(null)}
 					/>
 				)}
 			</View>

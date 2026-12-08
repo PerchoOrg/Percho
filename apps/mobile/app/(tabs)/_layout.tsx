@@ -15,7 +15,7 @@ import { APP_TABS, TabBar } from "../../components/TabBar";
 import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
-	// The feed's tutorial dims the bar and lights the tab it is about.
+	// A tutorial page dims the bar and lights the tabs it is about.
 	const spot = useTutorialStore((s) => s.barSpot);
 	return (
 		<Tabs
