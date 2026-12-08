@@ -317,6 +317,13 @@ export interface CommunityCardV3 {
 	 */
 	priceRange?: NonNullable<CommunityProfile["priceRange"]>;
 	/**
+	 * How many homes are for sale here on Percho (phase783): the homes this
+	 * community's own deck holds. Absent when there are none, and from an older
+	 * server. The card's "Homes" button is drawn from it — the homes themselves
+	 * are read when the deck is opened.
+	 */
+	homesForSale?: number;
+	/**
 	 * The agent whose Neighborhood Spotlight `videoUrl` is (phase442) — the
 	 * button under the heart. Absent whenever the film is Percho's own.
 	 */

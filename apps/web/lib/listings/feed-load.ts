@@ -20,6 +20,7 @@
 
 import type { BrowseCard } from '@/lib/feed/browse-card';
 import { webVideoUid } from '@/lib/feed/video-uid';
+import { remotePhotoRows } from '@/lib/listings/remote-photos';
 import { type TypedClient, createClient } from '@/lib/supabase/server';
 import {
   COMMUNITY_VIDEO_CATEGORIES,
@@ -490,5 +491,19 @@ export async function loadListingPhotos(listingId: string) {
       | { id: string; storage_path: string; alt_text: string | null; sort_order: number }[]
       | null;
   };
-  return data ?? [];
+  if (data && data.length > 0) return data;
+
+  // An FMLS home's photos are the feed's own, on its listing row
+  // (`lib/listings/remote-photos.ts`).
+  const { data: listing } = await supabase
+    .from('listings')
+    .select('remote_photos')
+    .eq('id', listingId)
+    .maybeSingle();
+  return remotePhotoRows(listingId, listing?.remote_photos).map((r) => ({
+    id: `${listingId}:${r.sort_order}`,
+    storage_path: r.storage_path,
+    alt_text: null,
+    sort_order: r.sort_order,
+  }));
 }

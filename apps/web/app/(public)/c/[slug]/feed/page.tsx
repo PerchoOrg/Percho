@@ -12,6 +12,7 @@
  */
 
 import { LISTINGS_ON_WEB } from '@/lib/listings/listings-on-web';
+import { remotePhotoRows } from '@/lib/listings/remote-photos';
 import { createClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
 import type { Metadata } from 'next';
@@ -157,7 +158,7 @@ export default async function CommunityFeedPage({
       ? await supabase
           .from('listings')
           .select(
-            'id, slug, address, city, state, zip, price, beds, baths, sqft, agent_id, created_at, fmls_synced_at, fmls_status:home_details->>status, mls_number',
+            'id, slug, address, city, state, zip, price, beds, baths, sqft, agent_id, created_at, fmls_synced_at, fmls_status:home_details->>status, mls_number, remote_cover:remote_photos->0',
           )
           .eq('community_id', community.id)
           .eq('status', 'active')
@@ -180,6 +181,8 @@ export default async function CommunityFeedPage({
       fmls_synced_at: string | null;
       fmls_status: string | null;
       mls_number: string | null;
+      /** An FMLS home's first photo, served by the feed (`lib/listings/remote-photos.ts`). */
+      remote_cover: unknown;
     }> | null;
   };
 
@@ -236,7 +239,10 @@ export default async function CommunityFeedPage({
   const listings: CommunityListingItem[] = (listingRows ?? [])
     .map((l) => {
       const heroCf = heroVideoByListing.get(l.id) ?? null;
-      const heroPhotoPath = heroPhotoByListing.get(l.id) ?? null;
+      const heroPhotoPath =
+        heroPhotoByListing.get(l.id) ??
+        remotePhotoRows(l.id, l.remote_cover ? [l.remote_cover] : null)[0]?.storage_path ??
+        null;
       // Per V1 buyer experience: only show listings that have media — a
       // home with no video and no photo can't be browsed visually.
       if (!heroCf && !heroPhotoPath) return null;

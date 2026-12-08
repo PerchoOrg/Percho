@@ -1,5 +1,5 @@
 import { thumbnailUrl } from '@/lib/cloudflare/stream';
-import { fetchBrowseCards } from '@/lib/feed/browse-cards';
+import { EXPLORE_TAIL, fetchBrowseCards } from '@/lib/feed/browse-cards';
 import {
   buildListingCards,
   loadListingFeedBySlug,
@@ -127,7 +127,7 @@ export default async function PublicListingPage({
 
   let cards = localCards;
   if (headCard) {
-    const exploreCards = await fetchBrowseCards();
+    const exploreCards = await fetchBrowseCards(0, EXPLORE_TAIL);
     const tail = exploreCards.filter((c) => c.listing.id !== data.listing.id);
     cards = [headCard, ...tail];
   }

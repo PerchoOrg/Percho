@@ -36,6 +36,7 @@ import type { NeighborhoodScores } from '@/lib/feed/neighborhood-score';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
 import { type HomeDetails, homeHighlights, parseHomeDetails } from '@/lib/listings/home-details';
+import { remotePhotoRows } from '@/lib/listings/remote-photos';
 import { type RentEstimateDTO, rentEstimateForZip } from '@/lib/listings/rent-index';
 import { type NearestSchoolRow, type SchoolDTO, projectSchools } from '@/lib/listings/schools';
 import type { Database } from '@/lib/supabase/database.types';
@@ -226,6 +227,8 @@ type ListingRow = {
   external_agent_name?: string | null;
   external_office?: string | null;
   home_details?: unknown;
+  /** An FMLS home's gallery, served by the feed (`lib/listings/remote-photos.ts`). */
+  remote_photos?: unknown;
   /** PostgREST embed of the owning agent's slug; null for FMLS imports. */
   agents?: { slug: string | null } | null;
 };
@@ -459,7 +462,7 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
   const supabase = createUncachedAnonClient();
   // `agents(slug)` embeds the owning agent for the share link; null for FMLS rows.
   const columns =
-    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, fmls_synced_at, external_agent_name, external_office, home_details, agents(slug)';
+    'id, slug, address, city, state, price, beds, baths, sqft, year_built, hoa, description, community_id, status, lot_size, zip, neighborhood, lat, lng, source, source_id, mls_number, created_at, fmls_synced_at, external_agent_name, external_office, home_details, remote_photos, agents(slug)';
 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const { data: rows, error } = await supabase
@@ -479,7 +482,9 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
     [
       supabase
         .from('listing_photos')
-        .select('id, storage_path, enhanced_path, enhanced_status, ai_tags, sort_order, width, height')
+        .select(
+          'id, storage_path, enhanced_path, enhanced_status, ai_tags, sort_order, width, height',
+        )
         .eq('listing_id', row.id)
         .eq('status', 'ready'),
       supabase
@@ -554,7 +559,15 @@ export async function fetchListingDetail(idOrSlug: string): Promise<ListingDetai
 
   return projectDetail(
     row,
-    (photoRes.data ?? []) as PhotoRow[],
+    [
+      ...((photoRes.data ?? []) as PhotoRow[]),
+      // The feed's own photos carry no row id; their place in the gallery is one.
+      ...remotePhotoRows(row.id, row.remote_photos).map((r) => ({
+        ...r,
+        id: `${row.id}:${r.sort_order}`,
+        ai_tags: null,
+      })),
+    ],
     (compRes.data ?? []) as CompRow[],
     {
       mls,

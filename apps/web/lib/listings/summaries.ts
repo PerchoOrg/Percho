@@ -15,6 +15,7 @@
  * Same projection rule as `detail.ts`: absent means the key is OMITTED.
  */
 
+import { remotePhotoRows } from '@/lib/listings/remote-photos';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
 
@@ -45,6 +46,8 @@ type SummaryRow = {
   baths: number | null;
   sqft: number | null;
   mls_number?: string | null;
+  /** An FMLS home's first photo, served by the feed (`lib/listings/remote-photos.ts`). */
+  remote_cover?: unknown;
 };
 
 type ThumbRow = { listing_id: string; storage_path: string; sort_order: number | null };
@@ -107,7 +110,9 @@ export async function fetchListingSummaries(ids: readonly string[]): Promise<Lis
   const [rowRes, thumbRes] = await Promise.all([
     supabase
       .from('listings')
-      .select('id, address, city, state, price, beds, baths, sqft, mls_number')
+      .select(
+        'id, address, city, state, price, beds, baths, sqft, mls_number, remote_cover:remote_photos->0',
+      )
       .in('id', [...ids])
       .eq('status', 'active'),
     supabase
@@ -119,7 +124,11 @@ export async function fetchListingSummaries(ids: readonly string[]): Promise<Lis
 
   if (rowRes.error) throw new Error(`listing-summaries: read failed: ${rowRes.error.message}`);
   // Thumbs are decoration; a photo-read failure degrades to text-only cards.
-  const thumbs = thumbRes.error ? [] : ((thumbRes.data ?? []) as ThumbRow[]);
+  const rows = (rowRes.data ?? []) as SummaryRow[];
+  const thumbs = [
+    ...(thumbRes.error ? [] : ((thumbRes.data ?? []) as ThumbRow[])),
+    ...rows.flatMap((r) => remotePhotoRows(r.id, r.remote_cover ? [r.remote_cover] : null)),
+  ];
 
-  return projectSummaries(ids, (rowRes.data ?? []) as SummaryRow[], thumbs);
+  return projectSummaries(ids, rows, thumbs);
 }

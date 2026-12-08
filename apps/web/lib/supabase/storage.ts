@@ -73,7 +73,7 @@ export function photoRenderUrl(
   opts: { width: number; height: number; quality?: number },
 ): string {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base) return photoPublicUrl(storagePath);
+  if (!base || isRemotePhoto(storagePath)) return photoPublicUrl(storagePath);
   const params = new URLSearchParams({
     width: String(opts.width),
     height: String(opts.height),
@@ -83,7 +83,17 @@ export function photoRenderUrl(
   return `${base.replace(/\/$/, '')}/storage/v1/render/image/public/${BUCKET}/${storagePath}?${params.toString()}`;
 }
 
+/**
+ * A photo that is not in Storage: an FMLS home's, served from the feed's own
+ * CDN (`lib/listings/remote-photos.ts`). Its "path" is the whole URL, and it
+ * is served as it is — nothing of ours can resize it.
+ */
+function isRemotePhoto(storagePath: string): boolean {
+  return storagePath.startsWith('https://');
+}
+
 export function photoPublicUrl(storagePath: string): string {
+  if (isRemotePhoto(storagePath)) return storagePath;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) {
     // In SSR contexts we always have it; this branch is just defensive.

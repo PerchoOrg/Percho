@@ -222,6 +222,16 @@ describe("parseCommunity", () => {
 		expect(parseCommunity(COMMUNITY)?.spotlightBy).toBeUndefined();
 	});
 
+	it("carries how many homes are for sale there, when there are any", () => {
+		expect(
+			parseCommunity({ ...COMMUNITY, homesForSale: 12 })?.homesForSale,
+		).toBe(12);
+		expect(
+			parseCommunity({ ...COMMUNITY, homesForSale: 0 }),
+		).not.toHaveProperty("homesForSale");
+		expect(parseCommunity(COMMUNITY)).not.toHaveProperty("homesForSale");
+	});
+
 	it("carries what the homes sold there are, and drops what it cannot read", () => {
 		const homeFacts = {
 			sales: 130,

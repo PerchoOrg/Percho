@@ -3040,6 +3040,7 @@ export type Database = {
           agent_id: string | null
           ai_style: Json | null
           baths: number | null
+          bgm_path: string | null
           beds: number | null
           city: string
           community_distance_m: number | null
@@ -3065,6 +3066,7 @@ export type Database = {
           price: number | null
           published_at: string | null
           shares: number
+          remote_photos: Json | null
           slug: string
           source: string | null
           source_id: string | null
@@ -3082,6 +3084,7 @@ export type Database = {
           agent_id?: string | null
           ai_style?: Json | null
           baths?: number | null
+          bgm_path?: string | null
           beds?: number | null
           city: string
           community_distance_m?: number | null
@@ -3107,6 +3110,7 @@ export type Database = {
           price?: number | null
           published_at?: string | null
           shares?: number
+          remote_photos?: Json | null
           slug: string
           source?: string | null
           source_id?: string | null
@@ -3124,6 +3128,7 @@ export type Database = {
           agent_id?: string | null
           ai_style?: Json | null
           baths?: number | null
+          bgm_path?: string | null
           beds?: number | null
           city?: string
           community_distance_m?: number | null
@@ -3149,6 +3154,7 @@ export type Database = {
           price?: number | null
           published_at?: string | null
           shares?: number
+          remote_photos?: Json | null
           slug?: string
           source?: string | null
           source_id?: string | null

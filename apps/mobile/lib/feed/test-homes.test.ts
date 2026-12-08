@@ -134,6 +134,23 @@ describe("withTestHomes / poolAround / placePool", () => {
 		});
 	});
 
+	it("leaves a pool that already holds the neighbourhood's homes as it is", () => {
+		// Its own deck's pool, read from the server: all of its homes, not only
+		// the filmed one the feed knows.
+		const forSale: ListingCardV3 = {
+			...sandbox,
+			id: "l-for-sale",
+			communityId: "edinburgh",
+		};
+		const filmed: ListingCardV3 = {
+			...sandbox,
+			id: "l-filmed",
+			communityId: "edinburgh",
+		};
+		const own: FeedPool = { ...pool, listings: [forSale, filmed] };
+		expect(withTestHomes(own, edinburgh, [filmed])).toBe(own);
+	});
+
 	it("gives a neighbourhood its own live home, as it is, and nobody else's", () => {
 		const meadowClub: ListingCardV3 = {
 			...sandbox,

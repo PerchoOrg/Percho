@@ -21,6 +21,7 @@
 import type { SpotlightBy } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import type { TourSegment } from '@/lib/feed/tour-segments';
+import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
 import type { CommunityHomeFacts, CommunityProfile } from '@percho/shared/community-profile';
@@ -143,6 +144,12 @@ export interface PoolCommunityDTO {
   homeFacts?: CommunityHomeFacts;
   /** What homes here cost (phase776) — `profile.priceRange` as stored. */
   priceRange?: CommunityProfile['priceRange'];
+  /**
+   * How many homes are for sale here on Percho (phase783) — the listings the
+   * community's own deck holds. Absent when there are none: the card's
+   * "Homes" button goes by it.
+   */
+  homesForSale?: number;
 }
 
 type CommunityPoolRow = {
@@ -274,6 +281,34 @@ export async function fetchCommunityPoolByIds(ids: string[]): Promise<PoolCommun
     rows.map((r) => r.id),
   );
   return projectCommunityPool(rows, poiCounts);
+}
+
+/**
+ * Active listings per community, for `homesForSale`. An empty map on error:
+ * the cards go out without their "Homes" button rather than not at all.
+ */
+export async function fetchHomesForSale(communityIds: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (communityIds.length === 0) return out;
+  const supabase = createUncachedAnonClient();
+  try {
+    const rows = await readAllPages<{ community_id: string | null }>((from, to) =>
+      supabase
+        .from('listings')
+        .select('community_id')
+        .eq('status', 'active')
+        .in('community_id', communityIds)
+        .order('id')
+        .range(from, to),
+    );
+    for (const { community_id: id } of rows) if (id) out.set(id, (out.get(id) ?? 0) + 1);
+  } catch (err) {
+    console.warn(
+      '[feed] homes-for-sale counts unavailable:',
+      err instanceof Error ? err.message : err,
+    );
+  }
+  return out;
 }
 
 /**

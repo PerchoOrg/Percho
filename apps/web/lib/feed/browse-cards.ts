@@ -19,6 +19,7 @@
 import type { BrowseCard } from '@/lib/feed/browse-card';
 import { webVideoUid } from '@/lib/feed/video-uid';
 import { haversineMiles, latLngBoundingBox } from '@/lib/geo/distance';
+import { remotePhotoRows } from '@/lib/listings/remote-photos';
 import { type TypedClient, createClient } from '@/lib/supabase/server';
 import {
   COMMUNITY_VIDEO_CATEGORIES,
@@ -73,7 +74,40 @@ type ListingRow = {
   fmls_synced_at: string | null;
   /** `home_details.status` — the feed's `StandardStatus` at the last refresh. */
   fmls_status: string | null;
+  /** An FMLS home's whole gallery (`GALLERY`), or its first photo (`COVER`). */
+  remote_photos?: unknown;
+  remote_cover?: unknown;
+  bgm_path?: string | null;
 };
+
+/**
+ * An FMLS home's gallery rides on its listing row, not in `listing_photos`
+ * (`lib/listings/remote-photos.ts`). `GALLERY` reads all of it — for the
+ * phone's deck of one community's homes, which draws every photo, and for a
+ * named set. `COVER` reads its first photo only, for the web's lists: 580
+ * homes' galleries is a 4 MB read to draw one photo of each, and a home's own
+ * page reads its gallery itself.
+ */
+const GALLERY = ', remote_photos, bgm_path';
+const COVER = ', remote_cover:remote_photos->0, bgm_path';
+
+/**
+ * `.in()` batch size. An id is 37 characters of URL, and a request for 400
+ * of them fails outright (measured 2026-12-08: "fetch failed" after 8 s) —
+ * silently, as an empty answer, which cost every listing its film and photos.
+ */
+const IN_CHUNK = 150;
+
+/** `read` over `ids` a batch at a time, the answers joined in order. */
+async function inChunks<T>(
+  ids: string[],
+  read: (batch: string[]) => PromiseLike<{ data: T[] | null }>,
+): Promise<{ data: T[] }> {
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += IN_CHUNK) batches.push(ids.slice(i, i + IN_CHUNK));
+  const answers = await Promise.all(batches.map((batch) => read(batch)));
+  return { data: answers.flatMap((a) => a.data ?? []) };
+}
 
 /**
  * The tagger's style call, when it is worth ranking on. `ai_style` rows are
@@ -171,28 +205,34 @@ async function assembleCards(
     listingCountResp,
     listingBucketVidsResp,
   ] = await Promise.all([
-    supabase
-      .from('listing_videos')
-      .select(
-        'listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, external_url, title, kind, sort_order',
-      )
-      .in('listing_id', listingIds)
-      .eq('status', 'ready')
-      .order('sort_order', { ascending: true }),
+    inChunks<ListingVideoRow>(listingIds, (batch) =>
+      supabase
+        .from('listing_videos')
+        .select(
+          'listing_id, cf_video_id, cf_video_id_landscape, cf_video_id_square, external_url, title, kind, sort_order',
+        )
+        .in('listing_id', batch)
+        .eq('status', 'ready')
+        .order('sort_order', { ascending: true }),
+    ),
     // photos parallel for photo-only fallback. If migration 0011
     // hasn't run yet, supabase-js returns { data: null, error } rather than
     // throwing — `.then` second arg is belt-and-suspenders against future
     // client revisions that throw.
-    supabase
-      .from('listing_photos')
-      .select('listing_id, storage_path, enhanced_path, enhanced_status, sort_order, width, height')
-      .in('listing_id', listingIds)
-      .eq('status', 'ready')
-      .order('sort_order', { ascending: true })
-      .then(
-        (r: { data: ListingPhotoRow[] | null }) => r,
-        () => ({ data: [] }),
-      ),
+    inChunks<ListingPhotoRow>(listingIds, (batch) =>
+      supabase
+        .from('listing_photos')
+        .select(
+          'listing_id, storage_path, enhanced_path, enhanced_status, sort_order, width, height',
+        )
+        .in('listing_id', batch)
+        .eq('status', 'ready')
+        .order('sort_order', { ascending: true })
+        .then(
+          (r: { data: ListingPhotoRow[] | null }) => r,
+          () => ({ data: [] }),
+        ),
+    ),
     supabase.from('agents').select('id, slug, name, email, phone').in('id', agentIds),
     communityIds.length > 0
       ? supabase
@@ -227,16 +267,25 @@ async function assembleCards(
     // listing-scoped nearby bucket videos so
     // community-less listings (external FMLS imports) still surface the
     // Nearby rail on /browse/feed. Mirrors `lib/listings/feed-load.ts`.
-    supabase
-      .from('generated_videos')
-      .select('listing_id, cf_stream_uid, intent_bucket, narrative')
-      .in('listing_id', listingIds)
-      .eq('scope', 'listing_intent_bucket')
-      .eq('status', 'ready'),
+    inChunks(listingIds, (batch) =>
+      supabase
+        .from('generated_videos')
+        .select('listing_id, cf_stream_uid, intent_bucket, narrative')
+        .in('listing_id', batch)
+        .eq('scope', 'listing_intent_bucket')
+        .eq('status', 'ready'),
+    ),
   ]);
 
   const listingVideos = (listingVidsResp.data ?? []) as ListingVideoRow[];
-  const listingPhotos = (listingPhotosResp.data ?? []) as ListingPhotoRow[];
+  // A home has its photos one way or the other: rows in `listing_photos`, or
+  // the feed's own on its listing row.
+  const listingPhotos: ListingPhotoRow[] = [
+    ...((listingPhotosResp.data ?? []) as ListingPhotoRow[]),
+    ...listings.flatMap((l) =>
+      remotePhotoRows(l.id, l.remote_photos ?? (l.remote_cover ? [l.remote_cover] : null)),
+    ),
+  ];
   const agents = (agentsResp.data ?? []) as AgentRow[];
   const commVideos = (commVidsResp.data ?? []) as CommunityVideoRow[];
   const communities = (communitiesResp.data ?? []) as CommunityRow[];
@@ -454,6 +503,7 @@ async function assembleCards(
         // FMLS rows are written once, by the import, so creation is the last update from FMLS.
         fmlsUpdatedAt: l.mls_number ? (l.fmls_synced_at ?? l.created_at) : null,
         fmlsStatus: l.mls_number ? l.fmls_status : null,
+        bgmPath: l.bgm_path ?? null,
       },
       agent: {
         slug: agent.slug,
@@ -489,6 +539,13 @@ async function assembleCards(
 }
 
 /**
+ * How many of Explore's cards follow a home on its own page. The page hands
+ * them to the browser whole: all of Explore was right at a dozen listings and
+ * is a megabyte at six hundred (phase783).
+ */
+export const EXPLORE_TAIL = 30;
+
+/**
  * One place a listing page can be narrowed to — the mobile feed's focus
  * (phase404, `lib/feed/pool-focus.ts`). A city is matched on the listing's own
  * postal `city` + `state`, exactly as `city_geo_units` joins its listing
@@ -507,7 +564,7 @@ export async function fetchBrowseCards(
   let query = supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url',
+      `id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url${place && 'communityId' in place ? GALLERY : COVER}`,
     )
     .eq('status', 'active');
   if (place && 'communityId' in place) query = query.eq('community_id', place.communityId);
@@ -555,7 +612,7 @@ export async function fetchBrowseCardsVideosOnly(
   let query = supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url',
+      `id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url${place && 'communityId' in place ? GALLERY : COVER}`,
     )
     .in('id', ids)
     .eq('status', 'active');
@@ -593,7 +650,7 @@ export async function fetchBrowseCardsByCommunitySlug(slug: string): Promise<Bro
   const { data: rawListings } = (await supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url',
+      `id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url${COVER}`,
     )
     .eq('status', 'active')
     .eq('community_id', community.id)
@@ -615,7 +672,7 @@ export async function fetchBrowseCardsByIds(ids: string[]): Promise<BrowseCard[]
   const { data: rawListings } = (await supabase
     .from('listings')
     .select(
-      'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url',
+      `id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url${GALLERY}`,
     )
     .in('id', ids)
     .eq('status', 'active')) as { data: ListingRow[] | null };
@@ -647,7 +704,7 @@ export async function fetchNearbyCards(args: {
     const r = (await supabase
       .from('listings')
       .select(
-        'id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url',
+        `id, slug, address, city, state, zip, price, beds, baths, sqft, year_built, ai_style, description, community_id, agent_id, cover_url, external_agent_name, external_agent_phone, external_office, source, source_id, mls_number, created_at, fmls_synced_at, fmls_status:home_details->>status, lat, lng, map_url${COVER}`,
       )
       .eq('status', 'active')
       .not('lat', 'is', null)

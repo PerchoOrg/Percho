@@ -283,6 +283,40 @@ export interface FactsInput {
   aliases?: ReadonlyMap<string, readonly string[]>;
 }
 
+/**
+ * The feed rows that are each community's, by the rules in the header — for
+ * the homes brought in as listings (phase783), so a community's own deck is
+ * the homes its "for sale" figures were read from. A row two communities
+ * claim (a master community and its section, both asked) goes to the one
+ * centred nearer to it; without a point, to the first that claimed it.
+ */
+export function rowsByCommunity(
+  input: Pick<FactsInput, 'communities' | 'aliases'> & { rows: readonly FactsRow[] },
+): Map<string, FactsRow[]> {
+  const groups = groupRows(input.rows);
+  const byName = index(groups);
+  const owner = new Map<string, { community: PerchoCommunity; row: FactsRow; away: number }>();
+  for (const community of input.communities) {
+    const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
+    for (const row of rowsOf(community, groups, byName, aliases).rows) {
+      const away =
+        typeof row.Latitude === 'number' &&
+        typeof row.Longitude === 'number' &&
+        community.lat !== null &&
+        community.lng !== null
+          ? km(row.Latitude, row.Longitude, community.lat, community.lng)
+          : Number.POSITIVE_INFINITY;
+      const held = owner.get(row.ListingKey);
+      if (!held || away < held.away) owner.set(row.ListingKey, { community, row, away });
+    }
+  }
+  const out = new Map<string, FactsRow[]>();
+  for (const { community, row } of owner.values()) {
+    out.set(community.id, [...(out.get(community.id) ?? []), row]);
+  }
+  return out;
+}
+
 function prices(rows: readonly FactsRow[], field: 'ClosePrice' | 'ListPrice'): number[] {
   return rows
     .map((r) => r[field])
