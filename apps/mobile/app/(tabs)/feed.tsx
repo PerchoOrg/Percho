@@ -1209,7 +1209,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		tutorialHydrated &&
 		!tutorialDone &&
 		stageY !== null &&
-		deck[activeIndex] !== undefined;
+		deck[activeIndex] !== undefined &&
+		// It points at a film's controls: the opening questions come first, and
+		// it waits for the first card that has them (phase759).
+		deck[activeIndex]?.kind !== "tradeoff";
 	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
 	const held = !focused || paused || showTutorial;
 

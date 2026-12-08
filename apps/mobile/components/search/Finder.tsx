@@ -27,7 +27,7 @@ import {
  * Order: the caller's — the score's, best match first, once the buyer has
  * said or liked anything; the pool's own before that.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
 	FlatList,
 	Pressable,
@@ -53,6 +53,13 @@ export interface FinderEntry extends FinderPlace {
 const GUTTER = 16;
 const GAP = 10;
 
+interface GuideBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
 export function Finder({
 	entries,
 	answered,
@@ -60,6 +67,7 @@ export function Finder({
 	topInset,
 	bottomInset,
 	onOpen,
+	onGuideLayout,
 }: {
 	/** Every filmed community, best match first. */
 	entries: readonly FinderEntry[];
@@ -75,7 +83,33 @@ export function Finder({
 	bottomInset: number;
 	/** A tile tapped: the whole result, and which of it. */
 	onOpen: (result: readonly CommunityCardV3[], index: number) => void;
+	/**
+	 * Where the slots, the kinds and the first tile are, in this view's
+	 * coordinates — the Search tutorial lights them (phase758).
+	 */
+	onGuideLayout?: (target: "slots" | "kinds" | "tile", box: GuideBox) => void;
 }) {
+	const listY = useRef<number | null>(null);
+	const firstTile = useRef<GuideBox | null>(null);
+	const reportTile = () => {
+		if (listY.current === null || firstTile.current === null) return;
+		onGuideLayout?.("tile", {
+			...firstTile.current,
+			y: listY.current + firstTile.current.y,
+		});
+	};
+	/** A row across the page, held in from the edges as its content is. */
+	const row =
+		(target: "slots" | "kinds") =>
+		(e: { nativeEvent: { layout: GuideBox } }) => {
+			const { y, width, height } = e.nativeEvent.layout;
+			onGuideLayout?.(target, {
+				x: GUTTER,
+				y,
+				width: width - GUTTER * 2,
+				height,
+			});
+		};
 	const filters = useFinderStore((s) => s.filters);
 	const kind = useFinderStore((s) => s.kind);
 	const setFilters = useFinderStore((s) => s.setFilters);
@@ -114,7 +148,7 @@ export function Finder({
 	return (
 		<View style={[styles.fill, { paddingTop: topInset }]}>
 			{/* A row that scrolls: a slot grows with what is chosen in it. */}
-			<View>
+			<View onLayout={row("slots")}>
 				<ScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
@@ -127,7 +161,7 @@ export function Finder({
 				</ScrollView>
 			</View>
 
-			<View>
+			<View onLayout={row("kinds")}>
 				<ScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
@@ -168,6 +202,10 @@ export function Finder({
 			</View>
 
 			<FlatList
+				onLayout={(e) => {
+					listY.current = e.nativeEvent.layout.y;
+					reportTile();
+				}}
 				style={styles.list}
 				data={shown}
 				keyExtractor={(e) => e.id}
@@ -178,7 +216,19 @@ export function Finder({
 					{ paddingBottom: bottomInset + 16 },
 				]}
 				renderItem={({ item, index }) => (
-					<Tile entry={item} onPress={() => onOpen(cards, index)} />
+					<Tile
+						entry={item}
+						onPress={() => onOpen(cards, index)}
+						// The first tile sits at the list's top, in from the gutter.
+						{...(index === 0
+							? {
+									onLayout: (box: GuideBox) => {
+										firstTile.current = { ...box, x: GUTTER + box.x };
+										reportTile();
+									},
+								}
+							: {})}
+					/>
 				)}
 			/>
 
@@ -195,16 +245,22 @@ export function Finder({
 }
 
 /**
- * A community: its cover, its name, its city and what homes there ask. The
+ * A community: its cover, its name, its city and what homes there ask — the
+ * shared `PlaceTile`, which the Saved tab's grid draws too (phase772), with
+ * Saved's "Community" tag on the cover (phase774, owner: 「Search 应该显示
+ * community tag similar to saved」). The
  * school grade's letter stood at the end of the line until phase744 (owner,
  * 2026-12-07: 「结果preview去掉学校评级的字母」).
  */
 function Tile({
 	entry,
 	onPress,
+	onLayout,
 }: {
 	entry: FinderEntry;
 	onPress: () => void;
+	/** Its box in its row, for the first tile only. */
+	onLayout?: (box: GuideBox) => void;
 }) {
 	const { card } = entry;
 	const cells = card.glance?.cells ?? [];
@@ -219,6 +275,7 @@ function Tile({
 			{...(price ? { price } : {})}
 			corner={<KindTag kind="community" onPhoto />}
 			onPress={onPress}
+			{...(onLayout ? { onLayout } : {})}
 			accessibilityLabel={`${card.name}, ${card.city}${price ? `, ${price}` : ""}. Watch`}
 		/>
 	);

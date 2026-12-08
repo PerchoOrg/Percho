@@ -1,32 +1,24 @@
 /**
  * The feed's first-visit tutorial (phase416; owner, 2026-11-28: 「第一次使用
- * 应该给一套教程」): a few steps over the first card, each one lighting the
- * control it is about.
+ * 应该给一套教程」): four steps over the first card since phase785 — the
+ * swipe, the heart and thumbs-down lit together, Explore and the button over
+ * it lit together, then the Search, Saved and You tabs in the bar.
  *
  * The steps are data (`lib/feed/tutorial.ts`). This file only knows where on
  * the card each control is — which it reads from the same constants the card
- * draws them with — and draws a dark page with a lit window over it.
- *
- * The window is four dark views AROUND a hole rather than one view with a
- * hole in it: nothing here needs `react-native-svg` or a mask, and the control
- * under the window is shown as the card really draws it.
- *
- * The whole page takes touches while it is up, the window included, so the
- * deck underneath cannot be swiped and the control in the window cannot be
- * pressed by a finger that was aiming at "Next".
+ * draws them with. The page itself is `TutorialOverlay` (phase758, shared
+ * with the Search tab's walk-through).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-	type LayoutChangeEvent,
-	Pressable,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
-import { type TutorialTarget, tutorialSteps } from "../../lib/feed/tutorial";
+	TUTORIAL_TABS,
+	type TutorialTarget,
+	tutorialSteps,
+	union,
+} from "../../lib/feed/tutorial";
 import { trackUsage } from "../../lib/usage/track";
-import { colors } from "../../theme/tokens";
-import { textStyles } from "../../theme/typography";
+import { useTutorialStore } from "../../state/tutorial";
+import { type TutorialBox, TutorialOverlay, padded } from "../TutorialOverlay";
 import { CORNER_DISC, CORNER_GAP, CORNER_INSET } from "../cards/CardCorner";
 import {
 	ACTIONS_BOTTOM,
@@ -35,14 +27,6 @@ import {
 	ACTION_CELL,
 	ACTION_GAP,
 } from "../cards/CommunityFace";
-
-/** A box on the page, in the tutorial's own coordinates. */
-export interface TutorialBox {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-}
 
 interface FeedTutorialProps {
 	/** The card in front, in the coordinates of the view this fills. */
@@ -55,29 +39,23 @@ interface FeedTutorialProps {
 	onDone: () => void;
 }
 
-/** Air between a control and the window's edge. */
-const WINDOW_PAD = 8;
-/** Caption → window. */
-const CAPTION_GAP = 18;
-const SCRIM = "rgba(14,13,11,0.78)";
-
-/** Where a step's control is on the card. */
-function windowFor(
+/** The windows a step lights on the card; none for a step not about it. */
+function windowsFor(
 	target: TutorialTarget,
 	card: TutorialBox,
 	shared: boolean,
-): TutorialBox | null {
+	hasDeck: boolean,
+): TutorialBox[] {
 	const disc = (fromRight: number): TutorialBox => ({
 		x:
 			card.x +
 			card.width -
 			CORNER_INSET -
 			CORNER_DISC -
-			fromRight * (CORNER_DISC + CORNER_GAP) -
-			WINDOW_PAD,
-		y: card.y + CORNER_INSET - WINDOW_PAD,
-		width: CORNER_DISC + WINDOW_PAD * 2,
-		height: CORNER_DISC + WINDOW_PAD * 2,
+			fromRight * (CORNER_DISC + CORNER_GAP),
+		y: card.y + CORNER_INSET,
+		width: CORNER_DISC,
+		height: CORNER_DISC,
 	});
 	// The column at the card's lower right: Explore, and the deck over it
 	// when the card has one. `fromBottom` counts buttons up from the lowest.
@@ -88,24 +66,20 @@ function windowFor(
 			card.height -
 			ACTIONS_BOTTOM -
 			(fromBottom + 1) * ACTION_CELL -
-			fromBottom * ACTION_GAP -
-			WINDOW_PAD,
+			fromBottom * ACTION_GAP,
 		width: ACTIONS_WIDTH,
-		height: ACTION_CELL + WINDOW_PAD * 2,
+		height: ACTION_CELL,
 	});
 	switch (target) {
 		case "none":
-			return null;
+		case "tabs":
+			return [];
 		// The row reads mute, thumbs-down, heart, share: the heart is one in
 		// from the corner when the card can be shared.
-		case "heart":
-			return disc(shared ? 1 : 0);
-		case "dislike":
-			return disc(shared ? 2 : 1);
-		case "explore":
-			return action(0);
-		case "deck":
-			return action(1);
+		case "verdicts":
+			return [padded(union(disc(shared ? 2 : 1), disc(shared ? 1 : 0)))];
+		case "actions":
+			return [padded(hasDeck ? union(action(1), action(0)) : action(0))];
 	}
 }
 
@@ -117,13 +91,16 @@ export function FeedTutorial({
 }: FeedTutorialProps) {
 	const steps = tutorialSteps(deckLabel);
 	const [index, setIndex] = useState(0);
-	const [page, setPage] = useState({ width: 0, height: 0 });
-	const onLayout = (e: LayoutChangeEvent) => {
-		const { width, height } = e.nativeEvent.layout;
-		setPage({ width, height });
-	};
 
 	const step = steps[Math.min(index, steps.length - 1)];
+	// The tab bar is not on this page: it dims, and lights the tabs step's
+	// tabs, from the store (`TabBar`'s `spot`).
+	const setBarSpot = useTutorialStore((s) => s.setBarSpot);
+	const target = step?.target ?? "none";
+	useEffect(() => {
+		setBarSpot(target === "tabs" ? TUTORIAL_TABS : []);
+	}, [target, setBarSpot]);
+	useEffect(() => () => setBarSpot(null), [setBarSpot]);
 	if (!step) return null;
 	const last = index >= steps.length - 1;
 	const end = (skipped: boolean) => {
@@ -135,177 +112,20 @@ export function FeedTutorial({
 		});
 		onDone();
 	};
-	const hole = windowFor(step.target, card, shared);
-	// The caption goes on whichever side of the window has the room.
-	const captionBelow =
-		hole !== null && hole.y + hole.height / 2 < page.height / 2;
 
 	return (
-		<View
-			style={styles.root}
-			onLayout={onLayout}
-			// Every touch on the page is the tutorial's while it is up.
-			onStartShouldSetResponder={() => true}
-			accessibilityViewIsModal
-		>
-			{hole === null ? (
-				<View style={[StyleSheet.absoluteFill, styles.scrim]} />
-			) : (
-				<>
-					<View
-						style={[
-							styles.scrim,
-							styles.piece,
-							{ left: 0, right: 0, top: 0, height: Math.max(0, hole.y) },
-						]}
-					/>
-					<View
-						style={[
-							styles.scrim,
-							styles.piece,
-							{ left: 0, right: 0, top: hole.y + hole.height, bottom: 0 },
-						]}
-					/>
-					<View
-						style={[
-							styles.scrim,
-							styles.piece,
-							{
-								left: 0,
-								top: hole.y,
-								width: Math.max(0, hole.x),
-								height: hole.height,
-							},
-						]}
-					/>
-					<View
-						style={[
-							styles.scrim,
-							styles.piece,
-							{
-								left: hole.x + hole.width,
-								right: 0,
-								top: hole.y,
-								height: hole.height,
-							},
-						]}
-					/>
-					<View
-						pointerEvents="none"
-						style={[
-							styles.ring,
-							{
-								left: hole.x,
-								top: hole.y,
-								width: hole.width,
-								height: hole.height,
-							},
-						]}
-					/>
-				</>
-			)}
-
-			<Pressable
-				onPress={() => end(true)}
-				hitSlop={14}
-				accessibilityRole="button"
-				accessibilityLabel="Skip the tutorial"
-				style={styles.skip}
-			>
-				<Text style={styles.skipText}>Skip</Text>
-			</Pressable>
-
-			<View
-				style={[
-					styles.caption,
-					hole === null
-						? styles.captionMiddle
-						: captionBelow
-							? { top: hole.y + hole.height + CAPTION_GAP }
-							: { bottom: page.height - hole.y + CAPTION_GAP },
-				]}
-			>
-				{step.target === "none" && (
-					<Text style={styles.arrows} accessibilityElementsHidden>
-						←　　→
-					</Text>
-				)}
-				<Text style={styles.title}>{step.title}</Text>
-				<Text style={styles.body}>{step.body}</Text>
-				<View style={styles.foot}>
-					<View style={styles.dots}>
-						{steps.map((s, i) => (
-							<View
-								key={s.target}
-								style={[styles.dot, i === index && styles.dotOn]}
-							/>
-						))}
-					</View>
-					<Pressable
-						onPress={() => (last ? end(false) : setIndex(index + 1))}
-						accessibilityRole="button"
-						style={({ pressed }) => [styles.next, pressed && styles.pressed]}
-					>
-						<Text style={styles.nextText}>
-							{last ? "Start exploring" : "Next"}
-						</Text>
-					</Pressable>
-				</View>
-			</View>
-		</View>
+		<TutorialOverlay
+			holes={windowsFor(step.target, card, shared, !!deckLabel)}
+			title={step.title}
+			body={step.body}
+			arrows={step.target === "none"}
+			captionAtFoot={step.target === "tabs"}
+			dots={steps.map((s) => s.target)}
+			index={index}
+			lastLabel="Start exploring"
+			skipLabel="Skip the tutorial"
+			onNext={() => (last ? end(false) : setIndex(index + 1))}
+			onSkip={() => end(true)}
+		/>
 	);
 }
-
-const styles = StyleSheet.create({
-	root: { ...StyleSheet.absoluteFill, zIndex: 200 },
-	scrim: { backgroundColor: SCRIM },
-	piece: { position: "absolute" },
-	/** The window's edge: what makes the lit control read as pointed at. */
-	ring: {
-		position: "absolute",
-		borderRadius: 18,
-		borderWidth: 2,
-		borderColor: "rgba(255,255,255,0.95)",
-	},
-	skip: { position: "absolute", top: 10, left: 20 },
-	skipText: { ...textStyles.body, color: "rgba(255,255,255,0.86)" },
-	caption: { position: "absolute", left: 24, right: 24 },
-	captionMiddle: { top: "34%" },
-	arrows: {
-		fontSize: 40,
-		lineHeight: 48,
-		color: "#FFFFFF",
-		marginBottom: 14,
-	},
-	title: { ...textStyles.title2, color: "#FFFFFF" },
-	body: {
-		...textStyles.body,
-		fontSize: 18,
-		lineHeight: 25,
-		color: "rgba(255,255,255,0.92)",
-		marginTop: 8,
-	},
-	foot: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		marginTop: 22,
-	},
-	dots: { flexDirection: "row", gap: 6 },
-	dot: {
-		width: 7,
-		height: 7,
-		borderRadius: 3.5,
-		backgroundColor: "rgba(255,255,255,0.35)",
-	},
-	dotOn: { backgroundColor: "#FFFFFF" },
-	next: {
-		height: 44,
-		paddingHorizontal: 22,
-		borderRadius: 22,
-		justifyContent: "center",
-		backgroundColor: "#FFFFFF",
-	},
-	nextText: { ...textStyles.body, fontWeight: "600", color: colors.ink },
-	pressed: { opacity: 0.7 },
-});
