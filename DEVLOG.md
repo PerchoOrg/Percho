@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 06:51 UTC — phase790: demo — the block above a community card, second round (nothing built)
+
+**Objective**: Owner on `/demos/card-header-v1` (phase787): 「这个页面不要乱 不要放让人误以为是房子本身信息的内容」, and that the block's first line is the city while the community's tag and name sit low on the card.
+**Actions**: `apps/web/public/demos/card-header-v2` — the block leads with COMMUNITY · city in small type over the community's name (the name leaves the film); three figures, each labelled as the community's ("home prices here", the high school's name, "to GA-400"); beds, square feet and year built are gone. A adds one grey line of what the place has (amenities, lot, era — no home figures), 44 pt off the card; B stops at the figures, 22 pt. A drawn on Grand Cascades and Twin Lakes too.
+**Next steps**: his pick; then `glance.ts`, `PlaceBlock`, and the name off `CommunityFace`.
+
+---
+
 ## 2026-12-08 03:58 UTC — phase789: batch 2 — twelve films trimmed of their surplus shops, ending on their places; a line keeps the time it needs
 
 **Objective**: Owner on the Sterling sample: 「做剩下的 完了我review」 — the sixteen films with 4–8 shop shots over the allowance.
