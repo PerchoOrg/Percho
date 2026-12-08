@@ -32,7 +32,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 
 export default async function AdminFeedbackPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect('/dashboard');
+  if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
   const sb = createServiceClient();
   const { data, error } = await sb

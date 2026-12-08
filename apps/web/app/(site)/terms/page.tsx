@@ -96,12 +96,12 @@ export default function TermsPage() {
         or alter them, or present a Percho tour as your own work.
       </p>
 
-      <h2>7. Contacting an agent</h2>
+      <h2>7. Tour requests</h2>
       <p>
-        The app&apos;s contact button opens your own phone or mail app. If you write to an agent
-        through a form on percho.co, we forward your name, contact details and message to that
-        agent. Percho is not a party to any conversation or transaction that follows, and does not
-        guarantee that an agent will respond.
+        When you request a tour of a home, we forward your name, contact details and message to the
+        agent responsible for that home. The contact button on an agent&apos;s own card opens your
+        phone or mail app instead. Percho is not a party to any conversation or transaction that
+        follows, and does not guarantee that an agent will respond.
       </p>
 
       <h2>8. Copyright</h2>

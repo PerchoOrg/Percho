@@ -23,6 +23,7 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import {
   BarChart3,
   Building2,
+  Inbox,
   Landmark,
   LayoutDashboard,
   ListVideo,
@@ -72,12 +73,13 @@ const TABS: AdminNavTab[] = [
     href: '/admin/feedback',
     icon: <MessageSquare size={15} />,
   },
+  { id: 'leads', label: 'Leads', href: '/admin/leads', icon: <Inbox size={15} /> },
   { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/dashboard');
+  if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
   return (
     <div className="min-h-screen bg-bg text-ink">

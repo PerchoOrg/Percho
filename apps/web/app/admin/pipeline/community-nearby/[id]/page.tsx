@@ -4,7 +4,7 @@
  * agent-facing community edit page. Admin-scoped now.
  */
 
-import { CommunityNearbyPanel } from '@/app/dashboard/communities/[id]/CommunityNearbyPanel';
+import { CommunityNearbyPanel } from '@/app/admin/_components/CommunityNearbyPanel';
 import { loadNearbyPhotos } from '@/lib/poi/admin-nearby-photos';
 import { loadNearbyPoisForCommunity } from '@/lib/poi/community-actions';
 import { createServiceClient } from '@/lib/supabase/server';

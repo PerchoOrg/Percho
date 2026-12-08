@@ -30,8 +30,14 @@ export function AdminNav({ tabs }: { tabs: AdminNavTab[] }) {
 
   return (
     <header className="sticky top-0 z-20 border-line border-b bg-white/95 backdrop-blur">
-      {/* No wordmark: the site's own bar above this one already reads "Admin". */}
+      {/* The console's whole bar since phase816: the site's sidebar and top bar are gone. */}
       <div className="mx-auto flex max-w-screen-2xl items-stretch px-1 sm:px-4">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center pr-2 pl-1.5 font-semibold text-[#0E4534] text-sm sm:pr-4"
+        >
+          Percho admin
+        </Link>
         <nav
           className="-mb-px flex min-w-0 items-stretch gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Admin sections"
@@ -55,6 +61,15 @@ export function AdminNav({ tabs }: { tabs: AdminNavTab[] }) {
             );
           })}
         </nav>
+        <form
+          action="/api/auth/signout"
+          method="post"
+          className="ml-auto flex shrink-0 items-center pl-3"
+        >
+          <button type="submit" className="text-ink2 text-sm hover:text-ink">
+            Sign out
+          </button>
+        </form>
       </div>
     </header>
   );

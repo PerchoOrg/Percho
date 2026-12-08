@@ -1,6 +1,6 @@
 'use client';
 
-import { attachHls } from '@/app/(public)/_components/feed/attach-hls';
+import { attachHls } from '@/app/_components/attach-hls';
 import {
   type ReactNode,
   createContext,

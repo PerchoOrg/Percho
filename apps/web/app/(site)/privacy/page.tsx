@@ -15,7 +15,8 @@ export const metadata = {
  * member no longer reads each first); people send photos, video and a voice
  * recording (`/api/mobile/contributions`, Spotlights) that AI models process;
  * the app reads location only while a Spotlight photo is taken
- * (`lib/agent/device.ts`); the app's Contact opens the phone's own mail app.
+ * (`lib/agent/device.ts`); a home's "Request a tour" posts `/api/leads`, while
+ * an agent card's Contact opens the phone's own mail app.
  * Change what the product collects and this page has to change with it.
  * NOT reviewed by counsel.
  */
@@ -81,10 +82,11 @@ export default function PrivacyPage() {
           account if you are signed in.
         </li>
         <li>
-          <strong>Messages to an agent</strong> — the app&apos;s contact button opens your own phone
-          or mail app, and Percho does not see what you send. If you use a contact form on
-          percho.co, we receive your name, email address, an optional phone number and your message,
-          forward them to that agent, and keep a copy.
+          <strong>Tour requests</strong> — when you ask for a tour of a home in the app, you give us
+          your name, email address, an optional phone number and a message. We forward these to the
+          agent responsible for that home and keep a copy so we can follow up. The contact button on
+          an agent&apos;s own card is different: it opens your phone or mail app, and Percho does
+          not see what you send.
         </li>
         <li>
           <strong>Technical logs</strong> — our hosting providers record standard request logs (IP
@@ -99,7 +101,10 @@ export default function PrivacyPage() {
 
       <h2>2. How we use information</h2>
       <ul>
-        <li>To operate the Service: show you tours and homes, and keep your saves.</li>
+        <li>
+          To operate the Service: show you tours and homes, keep your saves, and route tour requests
+          to agents.
+        </li>
         <li>To order what you see by what you have told us you care about.</li>
         <li>
           To make tours. Material you send is processed with automated tools, including AI models,
@@ -125,10 +130,9 @@ export default function PrivacyPage() {
         under data-processing terms — database and authentication (Supabase), hosting (Vercel),
         video delivery (Cloudflare), email (Resend), sign-in (Apple and Google) and app updates
         (Expo); (b) AI service providers that process photos, video and voice recordings to make
-        tours — Google, and video models reached through OpenRouter; (c) an agent, when you write to
-        them through a form on percho.co; (d) law enforcement when required by valid legal process.
-        We do not sell personal information, and we do not share it with advertisers or data
-        brokers.
+        tours — Google, and video models reached through OpenRouter; (c) the agent for a home, when
+        you request a tour of it; (d) law enforcement when required by valid legal process. We do
+        not sell personal information, and we do not share it with advertisers or data brokers.
       </p>
 
       <h2>4. Your choices</h2>
@@ -169,10 +173,10 @@ export default function PrivacyPage() {
 
       <h2>6. Retention</h2>
       <p>
-        Account data is kept until you delete your account. Material you sent is kept for as long as
-        it is used in a tour, or until you ask us to remove it. Usage information is kept under the
-        random install identifier; once you delete your account it can no longer be linked to an
-        account.
+        Account data is kept until you delete your account. Tour requests are kept for as long as
+        the agent may reasonably need to follow up. Material you sent is kept for as long as it is
+        used in a tour, or until you ask us to remove it. Usage information is kept under the random
+        install identifier; once you delete your account it can no longer be linked to an account.
       </p>
 
       <h2>7. Children</h2>

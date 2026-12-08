@@ -220,7 +220,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ days?: string; team?: string; install?: string }>;
 }) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/dashboard');
+  if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
   const { days: window, team, install } = paramsSchema.parse(await searchParams);
   const showTeam = team === '1';
