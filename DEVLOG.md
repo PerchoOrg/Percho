@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 19:51 UTC — phase810.1: Echelon's off-air cut with its last line whole
+
+**Actions**: the cut take removed; re-assembled off air with the phase810 worker — the line voiced again in one request, 8.9 s, ends in quiet (`_ends_cut` false). My first re-assembly (`d97c0641`) came out 3 s short: I had put back the three clips `--keep-line-time` lengthened, and the worker rewrites `ordered_clips` with the files' real lengths, so a copy of that cut kept the short ones. Rebuilt from `5e1eb6f1`'s clip list with Entrance 4.5 / Bell Memorial 4.4 / Creekland 3.6 rendered again, then put back: `80d9ccbc…`, whole `cb19f88c…`, body `5612b94c…` 43.1 s; 5/5 lines, stored takes; the last line runs 32.1–41.0 s. `/demos/echelon-recut-v1` shows it. Live stays the old film.
+**Learning**: a cut's `ordered_clips` after assembly holds the clips' real lengths — re-assemble from the clip list the plan or the trim wrote, not from a later copy.
+
 ## 2026-12-08 19:46 UTC — phase810: a narration take that stops mid-word is voiced again
 
 **Objective**: Owner on Echelon's re-make: 「最后一句话被剪掉了」, 「41秒的时候」.
