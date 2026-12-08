@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 — phase804.2: 1.1.4 (33) is live on the App Store
+
+**Status**: version 1.1.4 `READY_FOR_SALE` (`READY_FOR_DISTRIBUTION`), build 33, app name "Percho: Neighborhood Tours". Owner asked for a launch announcement (drafted in chat, in his voice).
+**⚠ OTA**: production updates now go to three runtimes — 1.1.2 (25) `e762540b…`, 1.1.3 (27) `d4a72525…`, 1.1.4 (33) `8aeb975e…` (main's own fingerprint). Each still needs his word.
+
 ## 2026-12-08 20:10 UTC — phase813: privacy, terms and fair housing rewritten for the product as it is
 
 **Objective**: Owner on phase811's legal pages: 「这个是9月份的 需要根据最新的context更新」.
