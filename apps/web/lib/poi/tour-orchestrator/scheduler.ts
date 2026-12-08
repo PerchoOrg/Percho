@@ -95,8 +95,12 @@ export const DURATION_MAX = 4.5;
  * clips toward their 2s floor. If clips start reading as too short, this is
  * the number, and `tour_duration_off_target` is the warning that says so.
  */
-export const TOUR_TARGET_MIN_S = 45;
-export const TOUR_TARGET_MAX_S = 90;
+// About a minute (owner 2026-12-08: 「总体时间控制在60秒左右」), with
+// `SURROUNDING_POI_BUDGET` lowered to match so clips are not crushed to their
+// floor. A community film's (and a Spotlight's) only — a city film plans
+// elsewhere.
+export const TOUR_TARGET_MIN_S = 50;
+export const TOUR_TARGET_MAX_S = 65;
 /** Durations move in half seconds; anything finer is invisible on screen. */
 const DURATION_STEP = 0.5;
 /** Short side at/above which resolution stops shortening a clip. */

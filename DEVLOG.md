@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 08:51 UTC — phase800: FMLS galleries for every community; community films about a minute
+
+**Objective**: Owner on Harvest Park's re-make: 「fmls里拿社区素材是必做步骤 主要内容来源 Google的有legal问题 我们有fmls的数据access 这个规则很重要 把剩下几个也按照这个重新做了 总体时间控制在60秒左右」.
+**Actions**:
+- `listing-galleries.ts`: the step runs for every community — no own-photo gate (phase589: none; phase799: fewer than ten). Its photos land `community_site`, which `computeFinalShots` already ranks ahead of Places photos (`handPicked`), so Google fills only what FMLS leaves. `anyway` and `--listings-anyway` removed (nothing to override).
+- `scheduler.ts`: `TOUR_TARGET_MIN_S` / `MAX_S` 45–90 → 50–65 (community films and Spotlights; city films plan in `city-plan.ts`). `photos.ts`: `SURROUNDING_POI_BUDGET` 15 → 9, so a minute is not met by crushing clips to their 2 s floor.
+- Memory: `fmls-is-the-community-footage-source`.
+**Verified**: web tsc 0, vitest lib/poi 557, biome clean on the files.
+**Next**: Rivermoore, Sugarloaf, Millwater, Ward's Crossing, Reunion, Hillshire, Governors Preserve and Harvest Park re-made under these — FMLS photos read on a contact sheet first, rendered off air, compared.
+
 ## 2026-12-08 08:42 UTC — phase799: shops after places in every story; town and club lead with places; FMLS galleries below ten own photos; Harvest Park re-made off air
 
 **Objective**: Owner: 「做」 to (B) the town and club stories lead with the place itself and shops go last, and (2) a community with few photos of its own gets its FMLS galleries.

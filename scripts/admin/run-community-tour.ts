@@ -17,7 +17,6 @@
  *   pnpm tour st-ives --steps assemble --run <id> --agent-film <spotlight-id>
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
- *   pnpm tour palisades-at-sawnee-village --steps listings,tag --listings-anyway
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
@@ -85,7 +84,6 @@ function parseArgs(): {
   steps: Step[];
   runId?: string;
   city: boolean;
-  listingsAnyway: boolean;
   notesOnly: boolean;
   fresh: boolean;
   agentFilm?: string;
@@ -117,7 +115,6 @@ function parseArgs(): {
     steps,
     runId: flagValue(argv, 'run'),
     city: argv.includes('--city'),
-    listingsAnyway: argv.includes('--listings-anyway'),
     notesOnly: argv.includes('--notes-only'),
     fresh: argv.includes('--fresh'),
     ...(agentFilm ? { agentFilm } : {}),
@@ -125,16 +122,7 @@ function parseArgs(): {
 }
 
 async function main() {
-  const {
-    slug,
-    steps,
-    runId: explicitRun,
-    city,
-    agentFilm,
-    listingsAnyway,
-    notesOnly,
-    fresh,
-  } = parseArgs();
+  const { slug, steps, runId: explicitRun, city, agentFilm, notesOnly, fresh } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
   const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
@@ -277,11 +265,8 @@ async function main() {
         result = await runIngest(sb, run);
         break;
       case 'listings':
-        // Community only, and only when its own places have nothing — or when
-        // `--listings-anyway` says their photos are not footage.
-        result = city
-          ? { skipped: 'city film' }
-          : await runListingGalleries(sb, run, { anyway: listingsAnyway });
+        // Community only: the FMLS galleries are a community's own footage.
+        result = city ? { skipped: 'city film' } : await runListingGalleries(sb, run);
         break;
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,

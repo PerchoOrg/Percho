@@ -29,8 +29,10 @@ import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shar
  * `tour_duration_off_target` when even the floors overshoot. So the cost of a
  * bigger budget is paid in seconds per clip, and the warning is where it shows
  * up — watch it rather than assuming 15 places fit.
+ *
+ * 9 since 2026-12-08, with the film at about a minute (`TOUR_TARGET_MAX_S`).
  */
-export const SURROUNDING_POI_BUDGET = 15;
+export const SURROUNDING_POI_BUDGET = 9;
 
 /**
  * Slots reserved for schools, before every other kind of place competes.
