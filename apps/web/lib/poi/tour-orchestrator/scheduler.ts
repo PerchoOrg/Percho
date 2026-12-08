@@ -606,6 +606,21 @@ function orderSurroundingsAct(
   return groupBuckets(ordered, openerBlock, closerBlock, opensFilm, lead).flat();
 }
 
+/**
+ * The kinds of place a buyer passes on errands — `COMMERCIAL_BUCKETS` in
+ * `tour-steps/photos.ts`, repeated here so the scheduler stays free of the
+ * steps' imports.
+ */
+const SHOP_KINDS = new Set([
+  'shopping',
+  'dining',
+  'daily_errands',
+  'nightlife',
+  'fitness',
+  'asian_community',
+  'other',
+]);
+
 /** elementary → middle → high, the order a family moves through them. */
 const SCHOOL_TIER = [/\belementary\b|\bprimary\b/i, /\bmiddle\b|\bjunior\b/i, /\bhigh\b/i];
 
@@ -748,9 +763,13 @@ function leadChapters(
     if (last && bucketOf(last[0]!) === bucketOf(b)) last.push(b);
     else chapters.push([b]);
   }
+  // Shops after places, always (phase799; owner 2026-12-08 on Harvest Park and
+  // Northbrooke, community → shops → parks): a shop's kind ranks behind every
+  // place's, the story's order holding within each half.
   const rank = (c: Unit[][]) => {
-    const i = lead.indexOf(bucketOf(c[0]!));
-    return i === -1 ? lead.length : i;
+    const bucket = bucketOf(c[0]!);
+    const i = lead.indexOf(bucket);
+    return (SHOP_KINDS.has(bucket) ? lead.length + 1 : 0) + (i === -1 ? lead.length : i);
   };
   const sorted = chapters
     .map((c, i) => ({ c, i }))

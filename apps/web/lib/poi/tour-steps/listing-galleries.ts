@@ -103,6 +103,16 @@ function sourceNote(p: ResoProperty): string {
     .join(', ')}`;
 }
 
+/**
+ * A community with fewer photos of its own than this also gets its FMLS
+ * galleries (phase799). Until then the step ran only when it had none, and
+ * Harvest Park's three photos kept it out: its re-plan held two shots of the
+ * community where its listings had ten (owner 2026-12-08: 「小区内的素材从fmls里看到
+ * 很多高质量的 这也是管线的一部分」). Their labels are not to be trusted — read the
+ * contact sheet before planning (phase641).
+ */
+const OWN_PHOTOS_ENOUGH = 10;
+
 export async function runListingGalleries(
   sb: TourDb,
   run: RunRow,
@@ -131,7 +141,7 @@ export async function runListingGalleries(
       .select('id', { count: 'exact', head: true })
       .in('poi_id', ownPoiIds)
       .in('status', ['pending', 'approved']);
-    if (count)
+    if ((count ?? 0) >= OWN_PHOTOS_ENOUGH)
       return done({
         skipped: `the community has ${count} photo(s) of its own`,
       });
