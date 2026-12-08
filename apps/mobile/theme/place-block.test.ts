@@ -122,8 +122,10 @@ describe("the block's rows", () => {
 		const lines = CODE.match(/numberOfLines=\{1\}/g) ?? [];
 		expect(lines).toHaveLength(texts.length);
 		// The figure and its label — each alone in its column — and a place
-		// page's title, alone on its line.
-		expect(CODE.match(/adjustsFontSizeToFit/g) ?? []).toHaveLength(3);
+		// page's title, alone on its line. Since phase795 a community's name,
+		// which gives up size so its city stays beside it, and the figure and
+		// label under it.
+		expect(CODE.match(/adjustsFontSizeToFit/g) ?? []).toHaveLength(6);
 		expect(n("FIGURE_MIN_SCALE")).toBeGreaterThanOrEqual(0.75);
 		expect(n("LABEL_MIN_SCALE")).toBeGreaterThanOrEqual(0.75);
 		expect(CODE.slice(CODE.indexOf("function sheet"))).not.toContain(
@@ -287,7 +289,8 @@ describe("what the block must not become", () => {
 	 * block.
 	 */
 	it("wraps no shared button around the block", () => {
-		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(4);
+		// Back, more, Map, a figure — and a figure under a community's name.
+		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(5);
 		const wrap = CODE.slice(CODE.indexOf("<View style={[styles.wrap"));
 		expect(wrap.slice(0, 80)).not.toContain("Pressable");
 	});
@@ -295,5 +298,39 @@ describe("what the block must not become", () => {
 	/** A figure with nowhere to go is text: nothing dims under a finger. */
 	it("makes a figure a control only when it opens something", () => {
 		expect(CODE).toContain("onOpenCell !== undefined ? (");
+	});
+});
+
+describe("a community's card: its name first (phase795)", () => {
+	/**
+	 * Owner, 2026-12-08 (「用方案x 但是对长名字缩小字体 不要删掉city等信息」):
+	 * the name shrinks; the city beside it is never dropped and never shrinks.
+	 */
+	it("shrinks a long name and keeps the city whole", () => {
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(n("NAME_MIN_SCALE")).toBeLessThanOrEqual(0.6);
+		expect(sheetCode).toMatch(/name: \{\s*flexShrink: 1,\s*minWidth: 0,/);
+		expect(sheetCode).toMatch(/nameCity: \{\s*flexShrink: 0,/);
+	});
+
+	/** The card under the block is where every other card is. */
+	it("keeps the two rows' heights", () => {
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(sheetCode).toMatch(/nameRow: \{\s*minHeight: PLACE_ROW \* k,/);
+		expect(sheetCode).toMatch(
+			/namedRow: \{\s*minHeight: FACTS_ROW \* k,\s*marginTop: ROW_GAP \* k,/,
+		);
+	});
+
+	/** Map is on the Explore page; and a place's own page keeps its header. */
+	it("draws no Map, and only where no header is drawn", () => {
+		const branch = CODE.slice(
+			CODE.indexOf("if (named !== null)"),
+			CODE.indexOf("style={styles.placeRow}"),
+		);
+		expect(branch).not.toContain("onOpenMap");
+		expect(CODE).toContain(
+			"const named = header === undefined ? model.named : null;",
+		);
 	});
 });

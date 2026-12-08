@@ -114,6 +114,10 @@ export function narrowPool(pool: FeedPool, focus: PlaceFocus): FeedPool {
  * a city with a neighbourhood, a neighbourhood with a home. Whatever the buyer
  * has seen or passed — the link to a place does not wait for a like, and its
  * page shows all of it.
+ *
+ * A neighbourhood's homes are not in the feed's pool (phase783): the card
+ * says how many are for sale there (`homesForSale`) and its deck reads them
+ * when it is opened.
  */
 export function placeWithin(
 	card: FeedCardV3,
@@ -125,7 +129,8 @@ export function placeWithin(
 			: null;
 	}
 	if (card.kind === "community") {
-		return pool.listings.some((l) => l.communityId === card.slug)
+		return (card.homesForSale ?? 0) > 0 ||
+			pool.listings.some((l) => l.communityId === card.slug)
 			? { kind: "community", id: card.slug, name: card.name }
 			: null;
 	}

@@ -626,9 +626,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 *
 	 * A boolean, not a count: false → true exactly once per stage, so the
 	 * effect re-fires for the bootstrap and never again for a later page.
+	 *
+	 * A neighbourhood's own deck is its homes and nothing else (phase783), and
+	 * it opens on a pool that holds the neighbourhood before its homes are
+	 * read — so there, ready means the homes are in.
 	 */
 	const poolReady =
-		pool.listings.length + pool.communities.length + pool.geoUnits.length > 0;
+		place?.kind === "community"
+			? pool.listings.length > 0
+			: pool.listings.length + pool.communities.length + pool.geoUnits.length >
+				0;
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `samplerPoolSize` (DEV-only), `poolReady` and `scope?.unitId` are recompose TRIGGERS, not values this effect reads directly (it reads `poolRef`). Biome sees no read and calls them unnecessary; without `poolReady` the production deck composes once from the still-empty pool and stays blank forever.
 	useEffect(() => {

@@ -189,8 +189,18 @@ function glance(v: unknown): PlaceGlance | undefined {
 	const lead = str(place?.lead);
 	if (!raw || !lead) return undefined;
 	const rest = str(place?.rest);
+	const cells = glanceCells(raw.cells);
+	const named = glanceCells(raw.named);
+	return {
+		place: { lead, ...(rest ? { rest } : {}) },
+		cells,
+		...(named.length > 0 ? { named } : {}),
+	};
+}
+
+function glanceCells(v: unknown): GlanceCell[] {
 	const cells: GlanceCell[] = [];
-	for (const item of Array.isArray(raw.cells) ? raw.cells : []) {
+	for (const item of Array.isArray(v) ? v : []) {
 		const cell = rec(item);
 		const value = str(cell?.value);
 		const label = str(cell?.label);
@@ -199,7 +209,7 @@ function glance(v: unknown): PlaceGlance | undefined {
 		cells.push({ value, label, ...(topic ? { topic } : {}) });
 		if (cells.length === GLANCE_MAX_CELLS) break;
 	}
-	return { place: { lead, ...(rest ? { rest } : {}) }, cells };
+	return cells;
 }
 
 function homeSpan(v: unknown): HomeSpan | undefined {
@@ -528,6 +538,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
 	const prices = priceRange(raw.priceRange);
+	const forSale = num(raw.homesForSale);
 	const by = spotlightBy(raw.spotlightBy);
 	return {
 		kind: "community",
@@ -551,6 +562,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
 		...(prices ? { priceRange: prices } : {}),
+		...(forSale !== undefined && forSale > 0 ? { homesForSale: forSale } : {}),
 		...(by ? { spotlightBy: by } : {}),
 		...(by && raw.spotlightPortrait === true
 			? { spotlightPortrait: true as const }
