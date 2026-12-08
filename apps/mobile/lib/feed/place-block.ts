@@ -129,8 +129,13 @@ export interface PlaceBlockModel {
 	 * on the film. Null for every other card, and for a community from a
 	 * server that sends no such figures — those keep `lead` / `rest` / `cells`.
 	 * A place's own page keeps them too: its header already names the place.
+	 *
+	 * A city's card is written the same way (phase801; owner, 2026-12-08:
+	 * 「city卡也保持一致的格式」): the city's name, then its county and state
+	 * as its own page writes them ("Fulton County, GA"), over its figures.
+	 * `where` is what follows the name.
 	 */
-	named: { name: string; cells: readonly GlanceCell[] } | null;
+	named: { name: string; where: string; cells: readonly GlanceCell[] } | null;
 }
 
 export interface PlaceBlockInput {
@@ -282,6 +287,12 @@ export function placeBlockModel({
 				lead: place?.lead ?? cityState(card.unit.name, card.unit.state) ?? "",
 				rest: place?.rest ?? "",
 				cells: card.unit.glance?.cells ?? [],
+				named: {
+					name: card.unit.name,
+					// The county is the line's second half; the state follows it.
+					where: present(place?.rest, card.unit.state).join(", "),
+					cells: card.unit.glance?.cells ?? [],
+				},
 				explore: card.unit.citySlug
 					? { kind: "city", slug: card.unit.citySlug }
 					: null,
@@ -305,7 +316,7 @@ export function placeBlockModel({
 				rest,
 				cells: card.glance?.cells ?? [],
 				named: card.glance?.named
-					? { name: card.name, cells: card.glance.named }
+					? { name: card.name, where: lead, cells: card.glance.named }
 					: null,
 				explore: { kind: "community", slug: card.slug },
 				mapName: card.name,

@@ -1909,7 +1909,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// neighbourhood's page the corner is Map again, on the home's own
 				// address ("More homes ›" stood there for a day — owner,
 				// 2026-12-02: 「more homes 有点不协调 还是显示map」).
-				onOpenMap={homeTitle ? undefined : openMap}
+				// No Map over a home at all since phase801 (owner, 2026-12-08:
+				// 「房子卡上面也不要这个map button」) — its map is on its own page.
+				onOpenMap={homeTitle || card?.kind === "listing" ? undefined : openMap}
 				onOpenYou={() => router.navigate("/(tabs)/you")}
 				onOpenCell={
 					explore !== null

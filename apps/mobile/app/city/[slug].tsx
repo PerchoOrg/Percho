@@ -263,6 +263,7 @@ export default function CityScreen() {
 		);
 	}
 
+	const geoUnitId = data.geoUnitId;
 	const where = [data.county ? `${data.county} County` : null, data.state]
 		.filter(Boolean)
 		.join(", ");
@@ -372,7 +373,30 @@ export default function CityScreen() {
 				<View style={styles.body}>
 					<View style={styles.headline}>
 						<Text style={styles.name}>{data.name}</Text>
-						{!!where && <Text style={styles.place}>{where}</Text>}
+						<View style={styles.where}>
+							{!!where && <Text style={styles.place}>{where}</Text>}
+							{/* Map, which stood over the city's card on the feed until
+							    that block opened on the name (phase801). */}
+							{!!geoUnitId && (
+								<Pressable
+									onPress={() =>
+										router.navigate({
+											pathname: "/(tabs)/search",
+											params: { focus: geoUnitId },
+										})
+									}
+									hitSlop={10}
+									accessibilityRole="button"
+									accessibilityLabel={`Show ${data.name} on the map`}
+									style={({ pressed }) => [
+										styles.mapPill,
+										pressed && styles.mapPressed,
+									]}
+								>
+									<Text style={styles.mapLabel}>Map</Text>
+								</Pressable>
+							)}
+						</View>
 					</View>
 
 					{/* Into the city's own deck (phase404.3) — its neighbourhoods. */}
@@ -1008,6 +1032,18 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 	},
 	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
+	/** The county and state and, after them, Map — as a community's page has it. */
+	where: { flexDirection: "row", alignItems: "center", gap: 10 },
+	mapPill: {
+		height: 28,
+		borderRadius: 14,
+		paddingHorizontal: 12,
+		justifyContent: "center",
+		borderWidth: 1.5,
+		borderColor: colors.onBand,
+	},
+	mapPressed: { opacity: 0.6 },
+	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	badges: { marginTop: 18, marginHorizontal: -18, paddingLeft: 18 },
 	sectionHead: {
 		...textStyles.caption,

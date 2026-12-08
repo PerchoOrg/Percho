@@ -227,8 +227,8 @@ export function PlaceBlock({
 			? 0
 			: (mapWidth || MAP_WIDTH * k) + PLACE_MAP_GAP * k;
 
-	// A community's card on the feed: its name, its city, its three figures.
-	// Map is on the place's Explore page, not here.
+	// A community's or a city's card on the feed: its name, where it is, its
+	// three figures. Map is on the place's Explore page, not here.
 	const named = header === undefined ? model.named : null;
 	if (named !== null) {
 		return (
@@ -237,7 +237,9 @@ export function PlaceBlock({
 					style={styles.nameRow}
 					accessible
 					accessibilityRole="header"
-					accessibilityLabel={`${named.name}, ${model.lead}`}
+					accessibilityLabel={
+						named.where ? `${named.name}, ${named.where}` : named.name
+					}
 				>
 					<View style={styles.nameLine}>
 						<Text
@@ -249,7 +251,7 @@ export function PlaceBlock({
 							{named.name}
 						</Text>
 						<Text style={styles.nameCity} numberOfLines={1}>
-							{model.lead}
+							{named.where}
 						</Text>
 					</View>
 				</View>
