@@ -528,6 +528,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
 	const prices = priceRange(raw.priceRange);
+	const forSale = num(raw.homesForSale);
 	const by = spotlightBy(raw.spotlightBy);
 	return {
 		kind: "community",
@@ -551,6 +552,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
 		...(prices ? { priceRange: prices } : {}),
+		...(forSale !== undefined && forSale > 0 ? { homesForSale: forSale } : {}),
 		...(by ? { spotlightBy: by } : {}),
 		...(by && raw.spotlightPortrait === true
 			? { spotlightPortrait: true as const }

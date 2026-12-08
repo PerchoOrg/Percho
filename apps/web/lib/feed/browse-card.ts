@@ -174,6 +174,8 @@ export type BrowseCard = {
     fmlsUpdatedAt?: string | null;
     /** The feed's status for an FMLS listing ("Pending"…); the card marks one that is not plain Active. */
     fmlsStatus?: string | null;
+    /** Music for the home's photo strip when it has no tour's ("vibe/file.mp3"). */
+    bgmPath?: string | null;
   };
   agent: {
     /**

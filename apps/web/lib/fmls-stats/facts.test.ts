@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type FactsRow, buildHomeFacts, monthlyDues } from './facts';
+import { type FactsRow, buildHomeFacts, monthlyDues, rowsByCommunity } from './facts';
 
 const AT = { lat: 34.05, lng: -84.2 };
 
@@ -178,5 +178,42 @@ describe('buildHomeFacts', () => {
     ];
     const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
     expect(facts?.kindShare).toEqual({ house: 0.6, townhome: 0.4, condo: 0 });
+  });
+});
+
+describe('rowsByCommunity', () => {
+  const keys = (rows: FactsRow[] | undefined) => (rows ?? []).map((r) => r.ListingKey).sort();
+
+  it('files a home for sale under the community whose name it carries, sections included', () => {
+    const rows = [
+      sale({ ListingKey: 'a' }),
+      sale({ ListingKey: 'b', SubdivisionName: 'Windward Lake Shore' }),
+      sale({ ListingKey: 'c', SubdivisionName: 'Somewhere Else' }),
+    ];
+    const by = rowsByCommunity({ rows, communities: [windward] });
+    expect(keys(by.get('w'))).toEqual(['a', 'b']);
+    expect(by.size).toBe(1);
+  });
+
+  it('gives a home two communities claim to the one centred nearer to it', () => {
+    // The section is its own community here, a kilometre up the road.
+    const shore = {
+      id: 's',
+      name: 'Windward Lake Shore',
+      county: 'Fulton',
+      lat: 34.06,
+      lng: -84.2,
+    };
+    const rows = [
+      sale({ ListingKey: 'near-master' }),
+      sale({
+        ListingKey: 'in-section',
+        SubdivisionName: 'Windward Lake Shore',
+        Latitude: 34.059,
+      }),
+    ];
+    const by = rowsByCommunity({ rows, communities: [windward, shore] });
+    expect(keys(by.get('w'))).toEqual(['near-master']);
+    expect(keys(by.get('s'))).toEqual(['in-section']);
   });
 });

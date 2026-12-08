@@ -111,7 +111,9 @@ function feedHasDeck(
 	const pool = placePool(whole, focus, testHomes);
 	return focus.kind === "city"
 		? pool.communities.some((c) => c.geoUnitId === focus.id)
-		: pool.listings.some((l) => l.communityId === focus.id);
+		: pool.listings.some((l) => l.communityId === focus.id) ||
+				(whole.communities.find((c) => c.slug === focus.id)?.homesForSale ??
+					0) > 0;
 }
 
 const styles = StyleSheet.create({

@@ -22,7 +22,7 @@
  * producing a proper hero + neighbour tail like the internal one.
  */
 
-import { fetchBrowseCards } from '@/lib/feed/browse-cards';
+import { EXPLORE_TAIL, fetchBrowseCards } from '@/lib/feed/browse-cards';
 import {
   buildListingCards,
   loadListingFeedBySource,
@@ -99,7 +99,7 @@ export default async function ExternalListingPage({
   const head = cards[0];
   if (!head) notFound();
 
-  const exploreCards = await fetchBrowseCards();
+  const exploreCards = await fetchBrowseCards(0, EXPLORE_TAIL);
   const tail = exploreCards.filter((c) => c.listing.id !== data.listing.id);
 
   return <VideoFeed listingId={data.listing.id} cards={[head, ...tail]} />;

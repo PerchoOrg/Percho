@@ -33,6 +33,7 @@
  */
 
 import { spotlightCredits } from '@/lib/agent-films/server';
+import { bgmPublicUrl } from '@/lib/bgm/storage';
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { AROUND_COMMUNITIES } from '@/lib/communities/around';
 import type { BrowseCard } from '@/lib/feed/browse-card';
@@ -45,6 +46,7 @@ import {
   type PoolCommunityDTO,
   fetchCommunityPool,
   fetchCommunityPoolByIds,
+  fetchHomesForSale,
 } from '@/lib/feed/community-pool';
 import {
   type DimPhoto,
@@ -336,6 +338,13 @@ export async function GET(request: Request) {
   const likedRefs: LikedCommunityRef[] =
     liked.length > 0 ? liked : cities.map((city) => ({ id: `city:${city}`, city }));
 
+  const bgmUrlByListing = new Map(
+    rows.flatMap((card) => {
+      const [vibe, file] = (card.listing.bgmPath ?? '').split('/');
+      return vibe && file ? [[card.listing.id, bgmPublicUrl(vibe, file)] as const] : [];
+    }),
+  );
+
   const projected = rows.map((card) =>
     projectListing(card, verticalVideos.byListing.get(card.listing.id)),
   );
@@ -512,7 +521,8 @@ export async function GET(request: Request) {
 
   const listings = gated.map((l) => {
     const s = scoresByListing.get(l.id);
-    const musicUrl = musicByListing.get(l.id);
+    // A home with no tour carries the track chosen for it at import (phase783).
+    const musicUrl = musicByListing.get(l.id) ?? bgmUrlByListing.get(l.id);
     return { ...l, ...(s ? { scores: s } : {}), ...(musicUrl ? { musicUrl } : {}) };
   });
 
@@ -529,13 +539,21 @@ export async function GET(request: Request) {
   // `CardVideo` when `videoUrl` is set; the DTO just never carried the field.
   // A community whose film is an agent's Spotlight credits the agent on its
   // card (phase442) — one read for the page's communities.
-  const credits = await spotlightCredits(
-    communityRowsWithGeo.flatMap((c) => {
-      const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
-      return filmId ? [filmId] : [];
-    }),
-  );
-  const communitiesWithVideo = communityRowsWithGeo.map((c) => {
+  const [credits, homesForSale] = await Promise.all([
+    spotlightCredits(
+      communityRowsWithGeo.flatMap((c) => {
+        const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
+        return filmId ? [filmId] : [];
+      }),
+    ),
+    // The homes each community's own deck holds (phase783). Counted whatever
+    // `listings` says: a number is not a listing, and the card's "Homes"
+    // button is drawn from it.
+    fetchHomesForSale(communityRowsWithGeo.map((c) => c.id)),
+  ]);
+  const communitiesWithVideo = communityRowsWithGeo.map((row) => {
+    const homes = homesForSale.get(row.id);
+    const c = homes ? { ...row, homesForSale: homes } : row;
     // A card that draws its own last page plays the film without its end card
     // (phase678), so the film's sound ends where the film does.
     const body = AROUND_COMMUNITIES.has(c.slug)
