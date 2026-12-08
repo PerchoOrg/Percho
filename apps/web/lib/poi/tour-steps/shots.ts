@@ -166,7 +166,16 @@ export const LISTING_PHOTO_DROP_REASON = 'listing photo — one home, not the co
  * pipeline, he reviews at the end). The owner can still promote any of them.
  */
 const EDITORIAL_CATEGORIES = new Set(['food', 'interior']);
-const PET_WORDS = /\b(dog|dogs|puppy|puppies|cat|cats)\b/i;
+// A breed is a dog too: "A French Bulldog standing on the tiled floor of a
+// veterinary clinic" played in Echelon's re-make (phase808). A school's mascot
+// is not a pet — "a Bulldog mascot statue", a field painted 'BULLDOGS' — so
+// quoted words and a mascot do not count.
+const isPet = (description: string) => {
+  const said = description.replace(/'[^']*'|"[^"]*"/g, '');
+  return PET_WORDS.test(said) && !/\bmascots?\b/i.test(said);
+};
+const PET_WORDS =
+  /\b(dogs?|puppy|puppies|cats?|kittens?|\w*dogs?|retrievers?|terriers?|poodles?|labradors?|shepherds?|spaniels?|beagles?|corgis?|huskies|husky|chihuahuas?|dachshunds?|pugs?)\b/i;
 /**
  * A logo or an event flyer from a site's news page — the tagger files both as
  * `signage`, next to the entrance monuments it should keep. Judged on how the
@@ -202,7 +211,7 @@ export const EDITORIAL_DROP_REASON =
 export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
   return (
     EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
-    PET_WORDS.test(tags.description ?? '') ||
+    isPet(tags.description ?? '') ||
     GRAPHIC_START.test((tags.description ?? '').trim()) ||
     BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
     PLAN_START.test((tags.description ?? '').trim())
