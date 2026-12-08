@@ -107,6 +107,23 @@ const LABEL_MIN_SCALE = 0.8;
 const CELL_BEFORE_RULE = 6;
 const CELL_AFTER_RULE = 10;
 
+// ─── A community's card: its name first (phase795) ───────────────────
+//
+// Owner, 2026-12-08, off `/demos/card-header-v5` (「用方案x 但是对长名字缩小
+// 字体 不要删掉city等信息」): the name alone and large, the city small and grey
+// at the far end of its line, a hairline, then the three figures two sizes
+// down. The rows keep the place row's and the figures row's heights, so the
+// card under the block is where every other card is.
+const NAME_SIZE = 26;
+/** A long name gives up size, never its end and never the city beside it. */
+const NAME_MIN_SCALE = 0.55;
+const NAME_CITY_SIZE = 13;
+const NAME_CITY_GAP = 12;
+const NAMED_FIGURE_SIZE = 20;
+const NAMED_LABEL_SIZE = 12.5;
+/** Between two of these figures: no rule, only room. */
+const NAMED_CELL_GAP = 14;
+
 // ─── A question card's row (phase753) ────────────────────────────────
 const NOTE_SIZE = 15;
 
@@ -209,6 +226,66 @@ export function PlaceBlock({
 		onOpenMap === undefined
 			? 0
 			: (mapWidth || MAP_WIDTH * k) + PLACE_MAP_GAP * k;
+
+	// A community's card on the feed: its name, its city, its three figures.
+	// Map is on the place's Explore page, not here.
+	const named = header === undefined ? model.named : null;
+	if (named !== null) {
+		return (
+			<View style={styles.wrap}>
+				<View
+					style={styles.nameRow}
+					accessible
+					accessibilityRole="header"
+					accessibilityLabel={`${named.name}, ${model.lead}`}
+				>
+					<View style={styles.nameLine}>
+						<Text
+							style={styles.name}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={NAME_MIN_SCALE}
+						>
+							{named.name}
+						</Text>
+						<Text style={styles.nameCity} numberOfLines={1}>
+							{model.lead}
+						</Text>
+					</View>
+				</View>
+				{facts && (
+					<View style={styles.namedRow}>
+						{named.cells.map((cell, i) =>
+							onOpenCell !== undefined ? (
+								<Pressable
+									key={cell.label}
+									onPress={() => onOpenCell(cell)}
+									accessibilityRole="button"
+									accessibilityLabel={cellAccessibilityLabel(cell)}
+									style={({ pressed }) => [
+										styles.cell,
+										i > 0 && styles.namedCellAfter,
+										pressed && styles.dim,
+									]}
+								>
+									<NamedFigure cell={cell} styles={styles} />
+								</Pressable>
+							) : (
+								<View
+									key={cell.label}
+									style={[styles.cell, i > 0 && styles.namedCellAfter]}
+									accessible
+									accessibilityLabel={cellAccessibilityLabel(cell)}
+								>
+									<NamedFigure cell={cell} styles={styles} />
+								</View>
+							),
+						)}
+					</View>
+				)}
+			</View>
+		);
+	}
 
 	return (
 		<View style={styles.wrap}>
@@ -391,6 +468,36 @@ function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
 			</Text>
 			<Text
 				style={[styles.label, centred]}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+				minimumFontScale={LABEL_MIN_SCALE}
+			>
+				{cell.label}
+			</Text>
+		</>
+	);
+}
+
+/** A community's figure under its name: smaller than `Figure`, at the column's left. */
+function NamedFigure({
+	cell,
+	styles,
+}: {
+	cell: GlanceCell;
+	styles: BlockStyles;
+}) {
+	return (
+		<>
+			<Text
+				style={styles.namedFigure}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+				minimumFontScale={FIGURE_MIN_SCALE}
+			>
+				{cell.value}
+			</Text>
+			<Text
+				style={styles.namedLabel}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={LABEL_MIN_SCALE}
@@ -677,6 +784,56 @@ function sheet(k: number) {
 			color: feedHeader.context,
 		},
 		centred: { textAlign: "center" },
+
+		/** A community's name and, at the far end of its line, its city. */
+		nameRow: {
+			minHeight: PLACE_ROW * k,
+			justifyContent: "center",
+		},
+		nameLine: {
+			flexDirection: "row",
+			alignItems: "baseline",
+			justifyContent: "space-between",
+		},
+		/** Shrinks to the room the city leaves; the city never gives way. */
+		name: {
+			flexShrink: 1,
+			minWidth: 0,
+			fontFamily: fonts.ui,
+			fontSize: NAME_SIZE * k,
+			fontWeight: "700",
+			letterSpacing: -0.5,
+			color: feedHeader.title,
+		},
+		nameCity: {
+			flexShrink: 0,
+			marginLeft: NAME_CITY_GAP * k,
+			fontFamily: fonts.ui,
+			fontSize: NAME_CITY_SIZE * k,
+			color: feedHeader.context,
+		},
+		/** The figures row's height and place, under a hairline. */
+		namedRow: {
+			minHeight: FACTS_ROW * k,
+			marginTop: ROW_GAP * k,
+			flexDirection: "row",
+			borderTopWidth: StyleSheet.hairlineWidth,
+			borderTopColor: colors.border,
+		},
+		namedCellAfter: { marginLeft: NAMED_CELL_GAP * k },
+		namedFigure: {
+			fontFamily: fonts.ui,
+			fontSize: NAMED_FIGURE_SIZE * k,
+			fontWeight: "600",
+			color: feedHeader.figure,
+			fontVariant: ["tabular-nums"],
+		},
+		namedLabel: {
+			marginTop: 2 * k,
+			fontFamily: fonts.ui,
+			fontSize: NAMED_LABEL_SIZE * k,
+			color: feedHeader.context,
+		},
 
 		/** The figures row's height and place, holding a line or two. */
 		questionRow: {

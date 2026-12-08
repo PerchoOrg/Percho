@@ -39,6 +39,14 @@ export interface PlaceGlance {
   place: { lead: string; rest?: string };
   /** Three at most, in the order they are drawn. */
   cells: GlanceCell[];
+  /**
+   * The same three for a block that opens on the place's NAME (phase795): each
+   * says whose figure it is, since the line above no longer does — the price
+   * as the range homes here sell in, the high school by name with its own
+   * letter. Communities only; absent from an older server, and a phone that
+   * does not know it draws `cells`.
+   */
+  named?: GlanceCell[];
 }
 
 export const GLANCE_MAX_CELLS = 3;

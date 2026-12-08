@@ -112,8 +112,25 @@ describe("community tour", () => {
 		expect(m.explore).toEqual({ kind: "community", slug: "river-green" });
 	});
 
+	it("opens on the community's name when the server sends its figures for that", () => {
+		const named = [
+			{ value: "$690K–$1.9M", label: "home prices here" },
+			{ value: "A", label: "Alpharetta High" },
+		];
+		const m = model({
+			card: { ...RIVER_GREEN, glance: { ...GLANCE, named } },
+		});
+		expect(m.named).toEqual({ name: RIVER_GREEN.name, cells: named });
+		// The city is still the line's lead: it is what follows the name.
+		expect(m.lead).toBe("Canton");
+		// An older server: the line and the figures as before.
+		expect(
+			model({ card: { ...RIVER_GREEN, glance: GLANCE } }).named,
+		).toBeNull();
+	});
+
 	/**
-	 * The whole reason for the block (owner, 2026-11-23: "信息本身也和卡片有
+	 * Until phase795 the block never said the card's name (owner, 2026-11-23: "信息本身也和卡片有
 	 * 重合"): the card says its own name, at 27pt, and nothing under it says it
 	 * again. Only VoiceOver's Map label names the card.
 	 */
