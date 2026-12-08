@@ -121,11 +121,6 @@ function schoolsCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell |
 }
 
 /**
- * A place's own figure in the schools slot — "3 mi" over "of beach" on Fripp
- * Island, where the owner did not want a school grade (2026-12-01). Text, not
- * a way in: no Explore tile is about it.
- */
-/**
  * The price as a range, for the block that opens on the community's name
  * (phase795; owner, 2026-12-08: the block must not read as one home's
  * figures): the span `profile.priceRange` holds — the 10th to the 90th sale,
@@ -142,26 +137,11 @@ function priceRangeCell(range: CommunityProfile['priceRange'] | undefined): Glan
   };
 }
 
-/** "Alpharetta HS", "Lambert", "West Forsyth High School" → "… High". */
-function highSchoolName(note: string): string {
-  const name = note.replace(/\s+(HS|High(\s+School)?)$/i, '').trim();
-  return name ? `${name} High` : '';
-}
-
 /**
- * The high school by name, under ITS letter — not the best of the three
- * levels, which `schoolsCell` prints: a letter over a school's name is read
- * as that school's. Null when the profile names no high school (two that
- * share a zone carry no one name); the caller falls back to `schoolsCell`.
+ * A place's own figure in the schools slot — "3 mi" over "of beach" on Fripp
+ * Island, where the owner did not want a school grade (2026-12-01). Text, not
+ * a way in: no Explore tile is about it.
  */
-function highSchoolCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell | null {
-  const row = (ranks?.rows ?? []).find((r) => r.group === SCHOOLS_GROUP && r.label === 'High');
-  const name = row?.note ? highSchoolName(row.note) : '';
-  if (!row || !name || /\bserve\b/i.test(row.note ?? '')) return null;
-  const share = rankShare(row);
-  return { value: schoolGrade(share) ?? `Top ${share}%`, label: name, topic: 'schools' };
-}
-
 function featureCell(feature: CommunityProfile['feature'] | undefined): GlanceCell | null {
   if (!feature) return null;
   return { value: feature.display, label: feature.label };
@@ -226,9 +206,7 @@ export function communityGlance(
     ]),
     named: present([
       priceRangeCell(c.profile?.priceRange) ?? homesCell(c.profile),
-      featureCell(c.profile?.feature) ??
-        highSchoolCell(c.profile?.ranks) ??
-        schoolsCell(c.profile?.ranks),
+      featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
       highwayCell(c.profile?.highway) ?? distanceCell(pointOf(c)),
     ]),
   };

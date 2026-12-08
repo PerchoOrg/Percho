@@ -19,7 +19,7 @@ On the website the same homes are on each neighbourhood's page and in Explore
 today. In the app they arrive with the next update.
 
 ### 2026-12-08
-- Home feed (with the next app update): above a neighbourhood's film, its name now comes first with the city beside it, then three figures about the neighbourhood itself — the range homes there sell for, its high school with that school's grade, and the drive to the highway. The Map button moves to the neighbourhood's own page, next to its city
+- Home feed (with the next app update): above a neighbourhood's film, its name now comes first with the city beside it, then its three figures — the price is now the range homes there sell for; the school grade and the drive to the highway are as before. The Map button moves to the neighbourhood's own page, next to its city
 - Home feed: the opening questions no longer show a count or a progress bar — the first is titled "One quick question", a buyer's budget after it "One last question"
 - Home feed: just one question before the first video — what brings you here — and, if you are buying, your budget after it. No more "Do you live in Atlanta?", "Where do you need to be near?" or "How far along are you?"
 - Home feed: what you choose in Search — a city, a price, the kind of home, schools and more — and the neighbourhoods and cities you type there now put those places first in the feed; nothing is hidden

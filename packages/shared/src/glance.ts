@@ -41,10 +41,10 @@ export interface PlaceGlance {
   cells: GlanceCell[];
   /**
    * The same three for a block that opens on the place's NAME (phase795): each
-   * says whose figure it is, since the line above no longer does — the price
-   * as the range homes here sell in, the high school by name with its own
-   * letter. Communities only; absent from an older server, and a phone that
-   * does not know it draws `cells`.
+   * `cells` with the price as the range homes here sell in, under words that
+   * say it is the place's. The other two are `cells`' own (owner, 2026-12-08:
+   * 「除了home price range 其他两个先不变」). Communities only; absent from an
+   * older server, and a phone that does not know it draws `cells`.
    */
   named?: GlanceCell[];
 }

@@ -310,23 +310,14 @@ describe('communityGlance — the figures for a block that opens on the name', (
     expect(named(windward)?.[0]?.value).toBe('$747K');
   });
 
-  it('names the high school under its own letter, not the best level’s', () => {
-    // #31 of 443 is the top 7%: an A. The elementaries make the place an A+.
-    expect(named(withHigh('Alpharetta HS'))?.[1]).toEqual({
-      value: 'A',
-      label: 'Alpharetta High',
-      topic: 'schools',
+  it('leaves the school and the drive as the other block prints them', () => {
+    const glance = communityGlance({
+      city: 'Alpharetta',
+      state: 'GA',
+      ...at,
+      profile: withHigh('Alpharetta HS'),
     });
-    expect(named(withHigh('Lambert'))?.[1]?.label).toBe('Lambert High');
-    expect(named(withHigh('West Forsyth High School'))?.[1]?.label).toBe('West Forsyth High');
-  });
-
-  it('keeps the place’s letter when no one high school is named', () => {
-    expect(named(withHigh('two serve it'))?.[1]).toEqual({
-      value: 'A+',
-      label: 'school grade',
-      topic: 'schools',
-    });
-    expect(named(windward)?.[1]?.label).toBe('school grade');
+    expect(glance?.named?.slice(1)).toEqual(glance?.cells.slice(1));
+    expect(glance?.named?.[1]).toEqual({ value: 'A+', label: 'school grade', topic: 'schools' });
   });
 });
