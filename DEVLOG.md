@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 16:25 UTC — phase809: the 26 one at a time — Echelon re-made, off air, for his look
+
+**Objective**: Owner: 「对剩余的26部 重新拍管线 fmls做社区内容 不要有重复的！做好一个我查一个 我一个一个审核」.
+**Echelon**, run `228ef548…`: research reused; resolve 25; `listings` 32 FMLS photos from 4 listings — contact sheet read, 5 marked out (listings' backyard pools, an inset, houses close up; 4 already out by `tag`); `around` 4 new. `plan`: 19 shots; its contact sheet showed a French Bulldog in a vet's waiting room (Hamby Road Animal Hospital) — `PET_WORDS` missed a breed, fixed in phase808 — and repeats: two near-identical amenity-centre aerials (marked out, FMLS, Echelon's own), Bell Memorial Park's two fields, Creekland Middle's two entrances, two house aerials. Re-planned: 17 shots, the dog gone; `generate` (7 local), full cut off air `67948019…`; then `trim-film-shops.ts --from … --drop ×3 --keep-line-time --off-air` (new `--off-air`: the cut is dated 2026-09-01 so it never plays until moved) → `5e1eb6f1…`, whole `9dd76914…` 45 s, body `e8d29ba5…`; 5/5 lines, stored takes; 3 lengthened rows put back. Contact sheet of the film: 14 shots, no repeat — entrance, clubhouse, courts, golf, neighbourhood, Bell Memorial, Cherokee Veterans, Creekland, the vet's front, Scottsdale Farms, Ace, Publix. Live stays `6d91017b…`.
+**Old film's faults gone**: three Publix (one now), the trail-map board, shops between parks, kinds split.
+**Left (his call)**: 45 s, under the minute — the repeats were the length. Cherokee Veterans Park (6.1 mi) and Ace (5.4 mi) stay; no distance rule (his word, phase792).
+**Page**: `/demos/echelon-recut-v1`.
+
 ## 2026-12-08 16:15 UTC — phase807: every Percho film ends on its places page — no list
 
 **Objective**: Owner after reviewing the remaining 26: 「尾页去掉字 加上hightlights是默认的 现在是管线里的默认一部 全部都要」, then 「对剩余的26部 重新拍管线 fmls做社区内容 不要有重复的！做好一个我查一个 我一个一个审核」.

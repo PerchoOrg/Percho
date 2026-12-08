@@ -64,6 +64,8 @@ const fromAt = argv.indexOf('--from');
 const FROM = fromAt >= 0 ? argv[fromAt + 1] : undefined;
 const KEEP_LINE_TIME = argv.includes('--keep-line-time');
 /** `--drop <photo>`: a shot he asked to take out (phase805: a gym screen, a blurred aerial). */
+/** `--off-air`: queue the cut dated before the live one, so it never plays until moved (phase792's way). */
+const OFF_AIR = argv.includes('--off-air');
 const DROP = new Set(argv.flatMap((a, i) => (a === '--drop' ? [argv[i + 1] ?? ''] : [])));
 const saveAt = argv.indexOf('--save');
 const SAVE = saveAt >= 0 ? argv[saveAt + 1] : undefined;
@@ -97,7 +99,7 @@ async function lineSeconds(voice: string, text: string): Promise<number> {
 }
 if (!SLUG) {
   console.error(
-    'Usage: --slug <community-slug> [--dry] [--say <line>=<words>]… [--from <assembly>] [--drop <photo>]… [--keep-line-time [--save <file>]]',
+    'Usage: --slug <community-slug> [--dry] [--say <line>=<words>]… [--from <assembly>] [--drop <photo>]… [--off-air] [--keep-line-time [--save <file>]]',
   );
   process.exit(1);
 }
@@ -341,6 +343,7 @@ async function main() {
       run_id: film.run_id,
       status: 'pending',
       ordered_clips: next,
+      ...(OFF_AIR ? { created_at: '2026-09-01T00:00:00Z' } : {}),
       photos_dropped: film.photos_dropped,
       narration,
       bgm: film.bgm,
