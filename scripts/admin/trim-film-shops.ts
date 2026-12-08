@@ -21,6 +21,15 @@
  *     `--say <line>=<words>` puts a line written by hand in its place, when the
  *     model's leaves a half sentence or moves a place's detail onto another.
  *   · The worker voices the changed lines only; the rest are stored takes.
+ *   · `--keep-line-time` (phase789): a line that lost shots gets back the time
+ *     it needs to be said, never more than it had — its remaining local shots
+ *     are lengthened (to MAX_SHOT_S at most;
+ *     a Seedance clip is never re-made) and re-rendered before the cut is
+ *     queued. Without it a line left over one short shot ran past its place
+ *     and the last lines of six films were dropped. The rows' previous state
+ *     is written to `--save <file>` so they can be put back.
+ *   · `--from <assembly>`: cut from that Percho film of the community instead
+ *     of the newest — to redo a trim from the film it was made from.
  *
  * Check the cut's clips against `photo_clips` before running it for real: a
  * clip file is one per photo and engine across films (see
@@ -49,8 +58,43 @@ const SAY = new Map(
     return eq > 0 ? [[Number(v.slice(0, eq)), v.slice(eq + 1)] as const] : [];
   }),
 );
+const fromAt = argv.indexOf('--from');
+const FROM = fromAt >= 0 ? argv[fromAt + 1] : undefined;
+const KEEP_LINE_TIME = argv.includes('--keep-line-time');
+const saveAt = argv.indexOf('--save');
+const SAVE = saveAt >= 0 ? argv[saveAt + 1] : undefined;
+/** The longest a lengthened shot may run. */
+const MAX_SHOT_S = 6;
+const XFADE_S = 0.5;
+/** The pause the worker keeps after a line. */
+const LINE_GAP_S = 0.4;
+/** A line not voiced yet: the house voices say a short line at under two words a second. */
+const NEW_LINE_WORDS_PER_S = 1.8;
+
+/**
+ * How long a line is said, in seconds: its stored take (`narration_line_path`
+ * in the worker — voice and words), read off the WAV header; a line not voiced
+ * yet, from its words.
+ */
+async function lineSeconds(voice: string, text: string): Promise<number> {
+  const words = text.split(/\s+/).filter(Boolean).join(' ');
+  const { createHash } = await import('node:crypto');
+  const digest = createHash('sha256').update(`${voice}\n${words}`).digest('hex').slice(0, 40);
+  const { data } = await sb.storage
+    .from('clip-renders')
+    .download(`narration/${voice}/${digest}.wav`);
+  if (data) {
+    const b = Buffer.from(await data.arrayBuffer());
+    const at = b.indexOf('data');
+    const rate = b.readUInt32LE(28); // bytes per second
+    if (at > 0 && rate > 0) return b.readUInt32LE(at + 4) / rate;
+  }
+  return words.split(' ').length / NEW_LINE_WORDS_PER_S;
+}
 if (!SLUG) {
-  console.error('Usage: --slug <community-slug> [--dry] [--say <line>=<words>]…');
+  console.error(
+    'Usage: --slug <community-slug> [--dry] [--say <line>=<words>]… [--from <assembly>] [--keep-line-time [--save <file>]]',
+  );
   process.exit(1);
 }
 
@@ -59,6 +103,9 @@ interface Clip {
   poi_id?: string;
   poi_name?: string;
   bucket?: string;
+  engine?: string;
+  move?: unknown;
+  duration_s?: unknown;
   [k: string]: unknown;
 }
 
@@ -76,15 +123,16 @@ async function main() {
     .eq('slug', SLUG)
     .single();
   if (!community) throw new Error(`no community "${SLUG}"`);
-  const { data: film } = await sb
+  const films = sb
     .from('tour_assemblies')
     .select('*')
     .eq('community_id', community.id)
     .eq('status', 'ready')
-    .is('agent_film_id', null)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .single();
+    .is('agent_film_id', null);
+  const { data: film } = await (FROM
+    ? films.eq('id', FROM)
+    : films.order('created_at', { ascending: false }).limit(1)
+  ).single();
   if (!film) throw new Error(`no film for "${SLUG}"`);
 
   const clips = film.ordered_clips as Clip[];
@@ -162,11 +210,73 @@ async function main() {
     segments: narrationFor(segments, to, edits, rewritten),
   };
 
+  // A line keeps the time it needs: its remaining local shots take up what its
+  // removed shots held (less their crossfades), only as far as the line's own
+  // words need, each to MAX_SHOT_S.
+  const lengthened: Array<{ photo_id: string; engine: string; move: unknown; duration_s: number }> =
+    [];
+  if (KEEP_LINE_TIME) {
+    const ids = [...new Set(next.map((c) => c.photo_id ?? ''))].filter(Boolean);
+    const { data: ai } = await sb
+      .from('photo_clips')
+      .select('photo_id')
+      .in('photo_id', ids)
+      .eq('engine', 'seedance')
+      .eq('status', 'ready');
+    // The worker plays a ready Seedance clip whatever the shot names (AI-first).
+    const fixed = new Set((ai ?? []).map((r) => r.photo_id as string));
+    const secs = (c: Clip) => Number(c.duration_s ?? 0);
+    const voice = String((film.narration as { voice?: string } | null)?.voice ?? 'Kore');
+    // The old line each new one came from, in `narrationFor`'s own order.
+    const dropped = new Set(edits.filter((e) => e.drop).map((e) => e.at));
+    const from = segments.flatMap((o, at) => {
+      if (dropped.has(at)) return [];
+      if (typeof o.startClip !== 'number') return [at];
+      const end = Number(o.endClip ?? o.startClip);
+      return to.slice(o.startClip, end + 1).some((i) => i !== -1) ? [at] : [];
+    });
+    const newSegs = narration.segments as Array<Record<string, unknown>>;
+    for (const [k, seg] of newSegs.entries()) {
+      const old = segments[from[k] ?? -1];
+      if (!old || typeof seg.startClip !== 'number' || typeof old.startClip !== 'number') continue;
+      const oldRange = clips.slice(old.startClip, Number(old.endClip ?? old.startClip) + 1);
+      const newRange = next.slice(seg.startClip, Number(seg.endClip ?? seg.startClip) + 1);
+      // As much as the line needs to be said — never more than it had. A shop
+      // stays a garnish: a 2 s Publix becomes as long as its sentence, not 6 s.
+      const said = await lineSeconds(voice, String(seg.text ?? ''));
+      const has = newRange.reduce((a, c) => a + secs(c), 0) - XFADE_S * (newRange.length - 1);
+      let short = Math.min(
+        oldRange.reduce((a, c) => a + secs(c), 0) -
+          newRange.reduce((a, c) => a + secs(c), 0) -
+          XFADE_S * (oldRange.length - newRange.length),
+        said + LINE_GAP_S - has,
+      );
+      for (const c of newRange) {
+        if (short <= 0.05) break;
+        if (c.engine === 'seedance' || fixed.has(c.photo_id ?? '')) continue;
+        const add = Math.min(short, MAX_SHOT_S - secs(c));
+        if (add <= 0.05) continue;
+        c.duration_s = Math.round((secs(c) + add) * 10) / 10;
+        short -= add;
+        lengthened.push({
+          photo_id: c.photo_id ?? '',
+          engine: String(c.engine),
+          move: c.move,
+          duration_s: c.duration_s as number,
+        });
+      }
+    }
+  }
+
   console.log(`${community.name}: ${clips.length} → ${next.length} shots (allowance ${allowed})`);
+  for (const l of lengthened) {
+    const c = next.find((x) => x.photo_id === l.photo_id);
+    console.log(`  ↔ ${c?.poi_name}: ${l.engine} → ${l.duration_s} s`);
+  }
   for (const c of clips)
     if (removed.has(c.photo_id ?? ''))
       console.log(
-        `  − ${c.bucket}: ${c.poi_name}${rejectedPhotos.has(c.photo_id ?? '') ? ' (map / logo / flyer)' : ''}`,
+        `  − ${c.bucket}: ${c.poi_name}${rejectedPhotos.has(c.photo_id ?? '') ? ' (a photo the plan drops: food, an interior, a logo, a flyer, a map)' : ''}`,
       );
   for (const e of edits) {
     const was = String(segments[e.at]?.text ?? '');
@@ -177,6 +287,47 @@ async function main() {
     );
   }
   if (DRY) return;
+
+  if (lengthened.length > 0) {
+    const rows: Array<Record<string, unknown>> = [];
+    for (const l of lengthened) {
+      const { data: r } = await sb
+        .from('photo_clips')
+        .select('id, duration_s, move, render_key')
+        .eq('photo_id', l.photo_id)
+        .eq('engine', l.engine)
+        .single();
+      if (!r) throw new Error(`no ${l.engine} clip for ${l.photo_id} — not queued`);
+      rows.push(r);
+      const key = String(r.render_key ?? '')
+        .replace(/\|d=[^|]*/, `|d=${l.duration_s.toFixed(2)}`)
+        .replace(/\|m=[^|]*/, `|m=${String(l.move)}`);
+      const { error: e } = await sb
+        .from('photo_clips')
+        .update({
+          duration_s: l.duration_s,
+          move: l.move as string,
+          render_key: key,
+          status: 'pending',
+          error: null,
+        })
+        .eq('id', r.id);
+      if (e) throw new Error(e.message);
+    }
+    if (SAVE) {
+      const { appendFileSync } = await import('node:fs');
+      for (const r of rows) appendFileSync(SAVE, `${JSON.stringify(r)}\n`);
+    }
+    // The assembly skips a clip that is not ready, so the cut waits for them.
+    const ids = rows.map((r) => r.id as string);
+    for (let i = 0; ; i++) {
+      const { data: st } = await sb.from('photo_clips').select('status').in('id', ids);
+      if ((st ?? []).every((r) => r.status === 'ready')) break;
+      if ((st ?? []).some((r) => r.status === 'failed') || i > 120)
+        throw new Error('a lengthened clip did not render — not queued');
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
 
   const { data: row, error } = await sb
     .from('tour_assemblies')

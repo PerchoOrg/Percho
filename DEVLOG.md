@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 03:58 UTC — phase789: batch 2 — twelve films trimmed of their surplus shops, ending on their places; a line keeps the time it needs
+
+**Objective**: Owner on the Sterling sample: 「做剩下的 完了我review」 — the sixteen films with 4–8 shop shots over the allowance.
+**Screened out (to the re-plan batch, not trimmed)**: Heritage at Roswell (one own shot), Martin Springs (two: pool, street) — the Towne Village case; Overlook at Peachtree Corners (opens on a trail, its own three shots at the end, Trader Joe's / post office / Life Time between parks and schools); Windermere (shops in three places).
+**Trimmed (12)**: Waterside 26→17, St Marlo 31→20, Northbrooke 32→24 (its site-plan rendering out), Wild Timber 29→23, Harvest Park 23→17, Rivermoore Park 28→23, Sugarloaf 32→18 (fitness-centre interior, Kroger and school interiors and food shots out by `isEditorialReject`), Millwater Crossing 27→24, Ward's Crossing 25→20, Reunion 22→18, Hillshire 27→24, Governors Preserve 25→19 (its plot map out). Every changed line written by hand (`--say`), removals only; each read against the shots it now plays over (a throwaway view of `narrationFor`'s ranges, not committed). Wrong model rewrites replaced, e.g. Waterside "…glass windows face shops like.", Rivermoore's Tequila Mama statues moved onto CafeFoam, Wild Timber's line still naming Rushing Trading Co.
+**Clip rows**: 16 drifted local clips set to the films' values for the cuts and put back after; no conflicts inside the batch.
+**Issue — lines dropped**: the first cuts of Northbrooke (2 lines), Ward's Crossing, Rivermoore, Wild Timber, Reunion and Millwater (1 each) left a line over one short shot; the worker pushed the next lines later and dropped what ran past the end. Hedgerows (phase766) had the same: "Publix supplies daily groceries." — confirmed by replaying the stored takes through `plan_narration_starts`.
+**Fix — `trim-film-shops.ts`**: `--keep-line-time` lengthens a line's remaining local shots by what its removed shots held, but only as far as the line's stored take (read from its WAV header; a new line estimated at 1.8 words/s) plus the 0.4 s gap needs, each shot to 6 s; Seedance clips untouched. The rows are re-rendered and waited for before the cut is queued; their previous state goes to `--save`. `--from <assembly>` cuts from a given film. The six re-done from their shipped cuts: shop shots grew to 2.8–5.1 s (not 6); every line kept, all stored takes, no TTS.
+**Live** (assembly): Waterside `c5d76ce3`, St Marlo `b06c42bf`, Northbrooke `6d9f9cef`, Wild Timber `0d80be3c`, Harvest Park `c588d8e0`, Rivermoore `246e280d`, Sugarloaf `b0e3601c`, Millwater `faba4dc6`, Ward's `21984a3b`, Reunion `04e8591b`, Hillshire `74c67de7`, Governors Preserve `cc98c035`. Files match shot lists; last frames looked at, no name. 11 lengthened + 16 drift rows restored.
+**Seen, not changed**: Sugarloaf's last shot is labelled Gas South Arena and shows a DTLR store; Northbrooke's last is labelled Maxfield Medical Urgent Care and shows The UPS Store. Hedgerows left as he approved it, its last line missing.
+**Next steps**: owner reviews the twelve. Re-plan batch (one by one, shown first): Cardinal Lake, Towne Village, Heritage at Roswell, Martin Springs, Overlook, Windermere, and the 21 with split kinds.
+
 ## 2026-12-08 03:53 UTC — phase788: the opening questions are titled, not counted — "One quick question", "One last question"
 
 **Objective**: Owner after phase786: 「1 of 2 没必要了 换一个title」.
