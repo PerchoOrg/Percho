@@ -12,11 +12,14 @@ const SOUND_EVENT = 'percho:tour-sound';
  * A tour, playing in the page where it stands (owner, 2026-12-08: 「视频要在网页
  * 里直接播放 不要跳转出来」 — the first version opened a player over the page).
  *
- * `live` is the tour beside a headline: it plays at once, muted and looping,
- * and a tap turns its sound on from the start; another tap turns it off.
- * Without `live` the frame is a still with a play mark, and a tap plays it in
- * place with sound and the browser's own controls. A browser only lets sound
- * start from a tap, which is why neither starts with it.
+ * A tap on the picture pauses it and a tap starts it again (owner: 「点击视频
+ * 应该可以暂停」), in both kinds of frame:
+ *   - `live`, the tour beside a headline: it plays at once, muted and looping;
+ *     its sound has a button of its own, which starts the tour over with sound.
+ *   - otherwise a still with a play mark: the first tap plays it in place,
+ *     with sound.
+ * A browser only lets sound start from a tap, which is why neither starts
+ * with it. Turning one frame's sound on quiets the others.
  *
  * The extra attributes keep WeChat's browser from swapping the video for its
  * own play button.
@@ -25,6 +28,7 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
   const id = useId();
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(live);
+  const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
 
   // The stream is attached when the frame first plays: at once for a live
@@ -50,7 +54,27 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
     return () => window.removeEventListener(SOUND_EVENT, onSound);
   }, [id, live]);
 
-  function toggle() {
+  const announce = () => window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: id }));
+
+  function tap() {
+    const video = ref.current;
+    if (!video) return;
+    if (!started) {
+      // A still frame's first tap: play it here, with sound.
+      setStarted(true);
+      setSound(true);
+      announce();
+      return;
+    }
+    if (video.paused) {
+      video.play().catch(() => {});
+      if (!video.muted) announce();
+    } else {
+      video.pause();
+    }
+  }
+
+  function toggleSound() {
     const video = ref.current;
     if (!video) return;
     if (sound) {
@@ -59,15 +83,12 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
       return;
     }
     video.muted = false;
-    if (live) video.currentTime = 0;
+    video.currentTime = 0;
     video.play().catch(() => {});
-    setStarted(true);
     setSound(true);
-    window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: id }));
+    announce();
   }
 
-  // Once a still frame is playing, the browser's controls take over from the tap.
-  const tappable = live || !started;
   return (
     <div className="frame">
       <video
@@ -75,37 +96,32 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
         muted={live}
         loop={live}
         playsInline
-        controls={!live && started}
         preload="none"
         webkit-playsinline="true"
         x5-playsinline="true"
         x5-video-player-type="h5-page"
         x5-video-player-fullscreen="false"
         poster={tour.posterUrl}
-        // Resumed from its own controls, a still frame quiets the others as a tap would.
-        onPlay={
-          live
-            ? undefined
-            : () => window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: id }))
-        }
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
       />
-      {tappable ? (
-        <button
-          type="button"
-          className="hit"
-          onClick={toggle}
-          aria-label={
-            sound ? `Mute the ${tour.name} tour` : `Play the ${tour.name} tour with sound`
-          }
-        >
-          {live ? null : <span className="play" aria-hidden="true" />}
-          <span className="tag">
-            <span>
-              <b>{tour.name}</b>
-              {tour.place}
-            </span>
-            {live ? <i>{sound ? 'Mute' : 'Play with sound'}</i> : null}
+      <button
+        type="button"
+        className="hit"
+        onClick={tap}
+        aria-label={playing ? `Pause the ${tour.name} tour` : `Play the ${tour.name} tour`}
+      >
+        {playing ? null : <span className="play" aria-hidden="true" />}
+        <span className="tag">
+          <span>
+            <b>{tour.name}</b>
+            {tour.place}
           </span>
+        </span>
+      </button>
+      {live ? (
+        <button type="button" className="snd" onClick={toggleSound}>
+          {sound ? 'Mute' : 'Play with sound'}
         </button>
       ) : null}
     </div>
