@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 20:10 UTC — phase813: privacy, terms and fair housing rewritten for the product as it is
+
+**Objective**: Owner on phase811's legal pages: 「这个是9月份的 需要根据最新的context更新」.
+**What was out of date**, each checked against the code: the privacy policy said sign-in is Apple or an emailed code and that no password is stored (it is Apple, Google, or email and password — `apps/mobile/lib/auth.ts`); that a review is shown only after a team member has read it (shown when written since the reviews change); that the app collects no location or photos (it reads location while a Spotlight photo is taken — `lib/agent/device.ts` — and people send photos, video and a voice recording: `/api/mobile/contributions`, Spotlights); it did not say that what people send is processed by AI models, nor name Google sign-in, Expo or the AI providers among who receives data; "tour requests" described a form the app does not have (its Contact opens the phone's own mail app). The terms spoke of agents "listing properties", gave the upload licence to agents only and in three verbs, and had no copyright contact. Fair housing spoke of listing copy and "lead routing and inbox tools".
+**Actions** (`apps/web/app/(site)/{privacy,terms,fair-housing}/page.tsx`, dated December 8, 2026):
+- Privacy: what is collected, item by item, as above; what is not (contacts, advertising identifier, background location, photos not chosen); use for making tours with AI named; who receives data; choices — delete in the app, take back what you sent by email, iOS permissions; cookies and counting; retention.
+- Terms: "Percho, Inc."; a new §4 on what a tour and a figure are; §5 the upload licence the owner approved on 2026-12-05 (every uploader, derivative works, AI processing, use in Percho's tours and in what people share), Spotlights, reviews as they work now; §6 sharing and the mark on a shared video; §7 contact; §8 copyright, 24 hours; conduct; deletion path.
+- Fair housing: places not people; narration, Spotlights, profiles and reviews; reporting by link.
+**Not changed, his to decide**: §13 still names Delaware law — the company is a Georgia corporation; nothing here has been read by a lawyer.
+**Gap found, not fixed**: `mobile_events.user_id` has no link to the account table, so deleting an account leaves its id on its usage rows. The policy now says what is true — those rows can no longer be linked to an account — but clearing the column on deletion would be cleaner; one line in `DELETE /api/mobile/account`, on his word.
+**Checks**: typecheck clean, the three pages lint clean.
+
 ## 2026-12-08 20:04 UTC — phase812: Percho's films end on the film — the name card leaves the film; the end is composed where it is used
 
 **Objective**: Owner, asked who sees the name card (only the web watch page and the comparison pages): 「分享的链接有专属的页面 这个不会被看到 不会有人从网页上打开的 所以 网页也去掉，和 app 一样播完就结束 模块化视频本身和结尾部分 根据具体需求再组合 解耦声音和最后一页的内容」, then 「做」.

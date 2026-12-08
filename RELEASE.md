@@ -20,6 +20,7 @@ Percho is and is not.
 
 ### 2026-12-08
 - Privacy, Terms, Fair Housing, Contact and Credits now look like the rest of the new site
+- Privacy Policy, Terms and Fair Housing rewritten for how Percho works today: how you sign in, what you can send us and how it is used, how reviews are shown, how to share a tour, and who to write to about a photo you own
 - Contact: one address for each kind of message — buyers, agents and builders, press, legal
 - A shared tour, and the video an agent downloads, now end on the new line: "Live there before you move there."
 - The old agent waiting-list page from the July event is gone
