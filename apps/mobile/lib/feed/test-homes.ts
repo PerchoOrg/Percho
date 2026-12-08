@@ -61,6 +61,9 @@ export function withTestHomes(
 	homes: readonly ListingCardV3[],
 ): FeedPool {
 	if (community === undefined || homes.length === 0) return pool;
+	// The pool already holds this neighbourhood's homes — its own deck's pool,
+	// read from the server (phase783). Those are all of them.
+	if (pool.listings.some((l) => l.communityId === community.slug)) return pool;
 	const own = homes.filter((h) => h.communityId === community.slug);
 	if (own.length > 0) return { ...pool, listings: own };
 	const sandbox = homes.filter((h) => !h.communityId);

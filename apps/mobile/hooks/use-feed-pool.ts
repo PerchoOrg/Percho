@@ -242,6 +242,8 @@ export function useFeedPool({
 	rankedRef.current = ranked;
 	/** Ranked homes are on for this pool: never on a place's own page. */
 	const rankedMode = ranked !== undefined && focusKind === undefined;
+	/** This pool is one neighbourhood's: its homes for sale. */
+	const homesOfPlace = focusKind === "community";
 
 	const load = useCallback(
 		async (reset: boolean) => {
@@ -275,7 +277,11 @@ export function useFeedPool({
 						// bypassed — stage 4 IS the unlocked stage, and the funnel store's
 						// real stage is untouched; only this fetch asks for a fuller pool so
 						// every card kind is testable without walking the funnel.
-						stage: samplerEnabled() ? 4 : stage,
+						// A neighbourhood's own deck likewise: the buyer asked for its
+						// homes by name, which is what stage 4 is — the gate is on what
+						// the feed offers unasked (`hooks/use-test-homes.ts` asks the
+						// same way).
+						stage: samplerEnabled() || homesOfPlace ? 4 : stage,
 						offset,
 						// The sampler asks for the server's maximum in one go. Its deck
 						// is composed from whatever the pool holds, so a 12-card page
@@ -299,8 +305,13 @@ export function useFeedPool({
 						 * `videoFirst` is still what the dev sampler wants — it keeps the
 						 * whole pool and only reorders, so the sampler can still exercise
 						 * a photo-only card.
+						 *
+						 * A neighbourhood's own deck is the exception (phase783; owner,
+						 * 2026-12-07: 「现在把fmls 的listing全面接入communities」): every
+						 * home for sale there, filmed or not — a home's card is drawn
+						 * from its photos (`HomePhotoFace`), not from a film.
 						 */
-						videosOnly: true,
+						videosOnly: !homesOfPlace,
 						// Dev sampler wants the video cards in the payload at all; the
 						// server has to FETCH them, sorting a page cannot surface a row it
 						// never read. See lib/feed/dev-sampler.ts.
@@ -309,7 +320,13 @@ export function useFeedPool({
 							? { focus: { kind: focusKind, id: focusId } }
 							: {}),
 						// Ranked: no homes from the pool's pages — the ranking sends them.
-						...(rankedMode ? { listings: false } : {}),
+						// A neighbourhood's deck: its homes, whatever the build shows
+						// elsewhere (`useHomesOn` — everyone since phase562).
+						...(rankedMode
+							? { listings: false }
+							: homesOfPlace
+								? { listings: true }
+								: {}),
 					}),
 				);
 				if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
@@ -359,7 +376,7 @@ export function useFeedPool({
 				inFlight.current = false;
 			}
 		},
-		[stage, focusKind, focusId, rankedMode, clearRetry],
+		[stage, focusKind, focusId, rankedMode, homesOfPlace, clearRetry],
 	);
 	const loadRef = useRef(load);
 	loadRef.current = load;

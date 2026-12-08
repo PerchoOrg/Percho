@@ -222,6 +222,34 @@ describe("parseCommunity", () => {
 		expect(parseCommunity(COMMUNITY)?.spotlightBy).toBeUndefined();
 	});
 
+	it("carries the figures for a block that opens on the name", () => {
+		const glance = {
+			place: { lead: "Alpharetta, GA" },
+			cells: [{ value: "$1M", label: "median asking price" }],
+			named: [
+				{ value: "$690K–$1.9M", label: "home prices here", topic: "potential" },
+				{ value: "A" },
+			],
+		};
+		expect(parseCommunity({ ...COMMUNITY, glance })?.glance?.named).toEqual([
+			{ value: "$690K–$1.9M", label: "home prices here", topic: "potential" },
+		]);
+		const { named: _named, ...older } = glance;
+		expect(
+			parseCommunity({ ...COMMUNITY, glance: older })?.glance,
+		).not.toHaveProperty("named");
+	});
+
+	it("carries how many homes are for sale there, when there are any", () => {
+		expect(
+			parseCommunity({ ...COMMUNITY, homesForSale: 12 })?.homesForSale,
+		).toBe(12);
+		expect(
+			parseCommunity({ ...COMMUNITY, homesForSale: 0 }),
+		).not.toHaveProperty("homesForSale");
+		expect(parseCommunity(COMMUNITY)).not.toHaveProperty("homesForSale");
+	});
+
 	it("carries what the homes sold there are, and drops what it cannot read", () => {
 		const homeFacts = {
 			sales: 130,

@@ -194,6 +194,15 @@ describe("placeWithin — the place a card is the way into", () => {
 		});
 	});
 
+	it("a neighbourhood that says it has homes for sale, before any is read", () => {
+		const noHomes = { ...pool, listings: [] };
+		expect(placeWithin({ ...edinburgh, homesForSale: 9 }, noHomes)).toEqual({
+			kind: "community",
+			id: "edinburgh",
+			name: "edinburgh",
+		});
+	});
+
 	it("no place for a card with nothing inside it", () => {
 		expect(placeWithin(city("city:nowhere-ga"), pool)).toBeNull();
 		// The store build's pool has no homes: no neighbourhood has a link.
