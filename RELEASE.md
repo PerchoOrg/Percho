@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-08
+- App: the You tab's Recent now shows every film you've watched, as you watch it — not only the places you hearted or turned down. Taking back a heart or a thumbs-down there keeps the place in the row
 - Website: tap a tour to pause it, tap again to go on. The Agents page now explains where an agent's name, card and voice appear on their Neighborhood Spotlight
 - Website: a tour now plays right where it is on the page instead of opening over it. The home page shows a handful of tours as a sample and sends you to the app for the rest
 - The website is now only the new site: the older pages for browsing, searching and saving homes, and the agents' web dashboard, are gone — all of that is in the iPhone app. Old links lead to the new site

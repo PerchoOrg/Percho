@@ -162,7 +162,18 @@ describe("recent + bringBack", () => {
 		s().bringBack("l1");
 		expect(s().seenIds).not.toContain("l1");
 		expect(s().signals.likedListingIds).not.toContain("l1");
-		expect(s().recent.map((e) => e.id)).not.toContain("l1");
+		// Still a place the buyer saw (phase822): the row stays, unlit.
+		expect(s().recent).toHaveLength(1);
+		expect(s().recent[0]).toMatchObject({ id: "l1", at: 1_000 });
+		expect(s().recent[0]?.verdict).toBeUndefined();
+		expect(s().recent[0]?.weight).toBeUndefined();
+	});
+
+	it("does nothing to the signals for a row that was only shown", () => {
+		s().recordShown(listing("l1"), 1_000);
+		s().bringBack("l1");
+		expect(s().signals).toBe(EMPTY_SIGNALS);
+		expect(s().recent).toHaveLength(1);
 	});
 
 	it("keeps seenListingIds — the buyer did see the home", () => {
@@ -182,6 +193,32 @@ describe("recent + bringBack", () => {
 		s().recordSwipe(listing("l1"), "left", 1_000);
 		s().clearSignals();
 		expect(s().recent).toEqual([]);
+	});
+});
+
+describe("recordShown — a card came to the front (phase822)", () => {
+	it("puts the place in RECENT with no verdict, and nothing else", () => {
+		s().recordShown(listing("l1"), 1_000);
+		expect(s().recent).toHaveLength(1);
+		expect(s().recent[0]).toMatchObject({ id: "l1", at: 1_000 });
+		expect(s().recent[0]?.verdict).toBeUndefined();
+		expect(s().signals).toBe(EMPTY_SIGNALS);
+		expect(s().seenIds).toEqual([]);
+	});
+
+	it("moves a place shown again to the front, keeping its verdict", () => {
+		s().recordSwipe(listing("l1"), "right", 1_000);
+		s().recordShown(listing("l2"), 2_000);
+		s().recordShown(listing("l1"), 3_000);
+		expect(s().recent.map((e) => e.id)).toEqual(["l1", "l2"]);
+		expect(s().recent[0]).toMatchObject({ verdict: "right", at: 3_000 });
+	});
+
+	it("a verdict given after is written onto the same row", () => {
+		s().recordShown(listing("l1"), 1_000);
+		s().recordSwipe(listing("l1"), "right", 2_000);
+		expect(s().recent).toHaveLength(1);
+		expect(s().recent[0]?.verdict).toBe("right");
 	});
 });
 
@@ -218,7 +255,7 @@ describe("hide — the card's cross (phase414)", () => {
 		s().bringBack("l1");
 		expect(s().hiddenIds).toEqual([]);
 		expect(s().signals.geo).toEqual([]);
-		expect(s().recent).toEqual([]);
+		expect(s().recent[0]?.verdict).toBeUndefined();
 	});
 
 	it("un-hides a card whose verdict has fallen off the recent list", () => {
@@ -293,6 +330,17 @@ describe("setVerdict — a verdict given away from the deck (phase416)", () => {
 		s().bringBack("c1");
 		expect(s().hiddenIds).toEqual([]);
 		expect(s().signals.geo).toEqual([]);
-		expect(s().recent).toEqual([]);
+		expect(s().recent[0]?.verdict).toBeUndefined();
+	});
+
+	it("on a place only shown, takes back nothing first", () => {
+		useFeedSession.setState({
+			recent: [{ ...place, at: 1 }],
+		});
+		s().setVerdict(place, "right", 5);
+		expect(s().signals.likedCommunityIds).toEqual(["c1"]);
+		expect(s().signals.geo).toEqual([
+			{ unitId: "city:johns-creek-ga", level: "city", right: 1, left: 0 },
+		]);
 	});
 });

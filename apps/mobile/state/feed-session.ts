@@ -107,6 +107,11 @@ interface FeedSessionState {
 	) => SignalState;
 	/** The buyer turned the page past a card: seen, and nothing said about it. */
 	recordView: (card: FeedCardV3) => void;
+	/**
+	 * A card came to the front of the deck: into RECENT with no verdict
+	 * (phase822). Nothing else — whether it is dealt again is `recordView`'s.
+	 */
+	recordShown: (card: FeedCardV3, at: number) => void;
 	/** The card's thumbs-down: a "left" verdict, and the card leaves every deck. */
 	hide: (
 		card: FeedCardV3,
@@ -138,7 +143,8 @@ interface FeedSessionState {
 	/**
 	 * You-tab "Bring back": undo one recorded verdict and let the card be
 	 * composed into the deck again — a hidden card is no longer hidden. The
-	 * verdict itself can only be undone while the list still holds it.
+	 * verdict itself can only be undone while the list still holds it. The
+	 * place stays in RECENT, seen and with no verdict (phase822).
 	 */
 	bringBack: (id: string) => void;
 	/** You-tab evidence correction: "No, remove" on one preference dim. */
@@ -150,12 +156,12 @@ interface FeedSessionState {
 	clearSignals: () => void;
 }
 
-/** A RECENT row, as the reducers that undo it want it. */
-function recorded(entry: RecentEntry): RevertibleSwipe {
+/** A RECENT row with its verdict, as the reducers that undo it want it. */
+function recorded(entry: RecentEntry, verdict: SwipeVerdict): RevertibleSwipe {
 	return {
 		id: entry.id,
 		kind: entry.kind,
-		verdict: entry.verdict,
+		verdict,
 		...(entry.geoUnitId ? { geoUnitId: entry.geoUnitId } : {}),
 		...(entry.weight !== undefined ? { weight: entry.weight } : {}),
 	};
@@ -243,6 +249,11 @@ export const useFeedSession = create<FeedSessionState>()(
 							},
 				),
 
+			recordShown: (card, at) => {
+				const entry = recentEntryFor(card, undefined, at);
+				if (entry) set((s) => ({ recent: pushRecent(s.recent, entry) }));
+			},
+
 			hide: (card, at, engagement) => {
 				const signals = get().recordSwipe(card, "left", at, engagement);
 				set((s) => ({
@@ -274,13 +285,13 @@ export const useFeedSession = create<FeedSessionState>()(
 			setVerdict: (place, verdict, at) =>
 				set((s) => {
 					const before = s.recent.find((e) => e.id === place.id);
-					const cleared = before
-						? revertSwipe(s.signals, recorded(before))
+					const cleared = before?.verdict
+						? revertSwipe(s.signals, recorded(before, before.verdict))
 						: s.signals;
 					const entry: RecentEntry = { ...place, verdict, at };
 					const hidden = s.hiddenIds.filter((x) => x !== place.id);
 					return {
-						signals: applyRecorded(cleared, recorded(entry)),
+						signals: applyRecorded(cleared, recorded(entry, verdict)),
 						recent: pushRecent(s.recent, entry),
 						hiddenIds: verdict === "left" ? [...hidden, place.id] : hidden,
 						seenIds: s.seenIds.includes(place.id)
@@ -299,17 +310,19 @@ export const useFeedSession = create<FeedSessionState>()(
 				set((s) => {
 					const hiddenIds = s.hiddenIds.filter((x) => x !== id);
 					const entry = s.recent.find((e) => e.id === id);
-					if (!entry) {
+					if (!entry?.verdict) {
 						return hiddenIds.length === s.hiddenIds.length ? s : { hiddenIds };
 					}
+					const { verdict, weight: _weight, ...seen } = entry;
 					return {
 						hiddenIds,
-						signals: revertSwipe(s.signals, recorded(entry)),
+						signals: revertSwipe(s.signals, recorded(entry, verdict)),
 						// Dropping the id from `seenIds` is what actually brings the
 						// card back: the composer dedupes against it, so until it is
 						// gone the engine will not emit the card again.
 						seenIds: s.seenIds.filter((x) => x !== id),
-						recent: s.recent.filter((e) => e.id !== id),
+						// Still a place the buyer saw — in its place, with no verdict.
+						recent: s.recent.map((e) => (e.id === id ? seen : e)),
 						// `seenListingIds` is deliberately NOT touched: it is the
 						// FitCard's "from N homes you've seen" denominator, and the
 						// buyer did see this one.
