@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 20:22 UTC — phase814: "places, not people" taken back off About and Fair Housing — it was not true
+
+**What happened**: in phase811 and phase813 I wrote "We describe places, not people" on `/about` and `/fair-housing`. Reading the neighborhood page's data for its redesign showed otherwise: the app's page draws "Residents on Nextdoor", "Owner-occupied" and "Median adult age" (`CommunityDetailDTO.stats`, `StatBand` in `apps/mobile/app/community/[slug].tsx`), and the old web page at `/c/<slug>` also shows average income and average age (`CommunityBody`), which the app's data deliberately leaves out (`lib/communities/detail.ts`).
+**Actions**: both pages now say only what holds — Percho does not rate a neighborhood by who lives there, or say who a neighborhood is for.
+**For the owner**: whether the app keeps "Median adult age" is his call (age is a protected class in some states' fair-housing law, and the figure is Nextdoor's). The web's income and age figures go with the old `/c/<slug>` page, which the redesign replaces; the new page will carry no resident figures.
+**Learning**: a sentence about what the product never does needs the same check as a figure — grep for the thing before publishing the claim.
 ## 2026-12-08 — phase804.2: 1.1.4 (33) is live on the App Store
 
 **Status**: version 1.1.4 `READY_FOR_SALE` (`READY_FOR_DISTRIBUTION`), build 33, app name "Percho: Neighborhood Tours". Owner asked for a launch announcement (drafted in chat, in his voice).
