@@ -55,7 +55,7 @@ describe('communityGlance', () => {
         ...at,
         profile: windward,
       }),
-    ).toEqual({
+    ).toMatchObject({
       // The city as an address writes it, then the county.
       place: { lead: 'Alpharetta, GA', rest: 'Fulton County' },
       cells: [
@@ -119,7 +119,7 @@ describe('communityGlance', () => {
 
   it('leaves out what it has no figure for', () => {
     const glance = communityGlance({ city: 'Duluth', county: null, profile: null });
-    expect(glance).toEqual({ place: { lead: 'Duluth' }, cells: [] });
+    expect(glance).toEqual({ place: { lead: 'Duluth' }, cells: [], named: [] });
   });
 
   it('prints one school as it stands, in the singular', () => {
@@ -285,5 +285,48 @@ describe('cityGlance', () => {
       cells: [],
     });
     expect(cityGlance({ name: 'Cumming', profile: null })?.place).toEqual({ lead: 'Cumming' });
+  });
+});
+
+describe('communityGlance — the figures for a block that opens on the name', () => {
+  const named = (profile: CommunityProfile) =>
+    communityGlance({ city: 'Alpharetta', state: 'GA', ...at, profile })?.named;
+  const withHigh = (note: string) =>
+    ({
+      ...windward,
+      priceRange: { lo: 689_900, mid: 900_000, hi: 1_900_000, basis: 'sold', count: 129 },
+      ranks: {
+        rows: windward.ranks?.rows.map((r) => (r.label === 'High' ? { ...r, note } : r)),
+      },
+    }) as unknown as CommunityProfile;
+
+  it('prints the price as the range homes there sell in, and says it is the place’s', () => {
+    expect(named(withHigh('Alpharetta HS'))?.[0]).toEqual({
+      value: '$690K–$1.9M',
+      label: 'home prices here',
+      topic: 'potential',
+    });
+    // No range held: the single figure, as the other block prints it.
+    expect(named(windward)?.[0]?.value).toBe('$747K');
+  });
+
+  it('names the high school under its own letter, not the best level’s', () => {
+    // #31 of 443 is the top 7%: an A. The elementaries make the place an A+.
+    expect(named(withHigh('Alpharetta HS'))?.[1]).toEqual({
+      value: 'A',
+      label: 'Alpharetta High',
+      topic: 'schools',
+    });
+    expect(named(withHigh('Lambert'))?.[1]?.label).toBe('Lambert High');
+    expect(named(withHigh('West Forsyth High School'))?.[1]?.label).toBe('West Forsyth High');
+  });
+
+  it('keeps the place’s letter when no one high school is named', () => {
+    expect(named(withHigh('two serve it'))?.[1]).toEqual({
+      value: 'A+',
+      label: 'school grade',
+      topic: 'schools',
+    });
+    expect(named(windward)?.[1]?.label).toBe('school grade');
   });
 });

@@ -242,6 +242,7 @@ export default function CommunityWhyScreen() {
 	}
 
 	const place = [data.city, data.state].filter(Boolean).join(", ");
+	const center = data.center;
 	/** This community as a verdict knows it — the row RECENT will show. */
 	const verdictPlace: RecentPlace = {
 		id: data.id,
@@ -373,7 +374,35 @@ export default function CommunityWhyScreen() {
 						<Text style={styles.name} numberOfLines={2}>
 							{data.name}
 						</Text>
-						{!!place && <Text style={styles.place}>{place}</Text>}
+						<View style={styles.where}>
+							{!!place && <Text style={styles.place}>{place}</Text>}
+							{/* The way to the map, which stood over the place's card on
+							    the feed until the block there opened on the name
+							    (phase795; owner, 2026-12-08: Map here, not on the film). */}
+							{center && (
+								<Pressable
+									onPress={() =>
+										router.navigate({
+											pathname: "/(tabs)/search",
+											params: {
+												focusLat: String(center.lat),
+												focusLng: String(center.lng),
+												focusKind: "community",
+											},
+										})
+									}
+									hitSlop={10}
+									accessibilityRole="button"
+									accessibilityLabel={`Show ${data.name} on the map`}
+									style={({ pressed }) => [
+										styles.mapPill,
+										pressed && styles.mapPressed,
+									]}
+								>
+									<Text style={styles.mapLabel}>Map</Text>
+								</Pressable>
+							)}
+						</View>
 					</View>
 
 					{/* Into the neighbourhood's own deck (phase404.4) — its homes. A
@@ -565,6 +594,18 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 	},
 	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
+	/** The city and, after it, Map. */
+	where: { flexDirection: "row", alignItems: "center", gap: 10 },
+	mapPill: {
+		height: 28,
+		borderRadius: 14,
+		paddingHorizontal: 12,
+		justifyContent: "center",
+		borderWidth: 1.5,
+		borderColor: colors.onBand,
+	},
+	mapPressed: { opacity: 0.6 },
+	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	bandWrap: { marginTop: 16 },
 	sectionHead: {
 		...textStyles.caption,

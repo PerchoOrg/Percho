@@ -189,8 +189,18 @@ function glance(v: unknown): PlaceGlance | undefined {
 	const lead = str(place?.lead);
 	if (!raw || !lead) return undefined;
 	const rest = str(place?.rest);
+	const cells = glanceCells(raw.cells);
+	const named = glanceCells(raw.named);
+	return {
+		place: { lead, ...(rest ? { rest } : {}) },
+		cells,
+		...(named.length > 0 ? { named } : {}),
+	};
+}
+
+function glanceCells(v: unknown): GlanceCell[] {
 	const cells: GlanceCell[] = [];
-	for (const item of Array.isArray(raw.cells) ? raw.cells : []) {
+	for (const item of Array.isArray(v) ? v : []) {
 		const cell = rec(item);
 		const value = str(cell?.value);
 		const label = str(cell?.label);
@@ -199,7 +209,7 @@ function glance(v: unknown): PlaceGlance | undefined {
 		cells.push({ value, label, ...(topic ? { topic } : {}) });
 		if (cells.length === GLANCE_MAX_CELLS) break;
 	}
-	return { place: { lead, ...(rest ? { rest } : {}) }, cells };
+	return cells;
 }
 
 function homeSpan(v: unknown): HomeSpan | undefined {

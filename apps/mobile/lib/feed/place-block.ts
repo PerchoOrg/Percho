@@ -121,6 +121,16 @@ export interface PlaceBlockModel {
 	 * every other card. `toYou` is the link to the You tab's answers.
 	 */
 	question: { note: string; toYou: boolean } | null;
+	/**
+	 * A community's card on the feed (phase795): the block opens on the
+	 * community's NAME with its city after it in small type, over three
+	 * figures that each say they are the place's (`glance.named`). Owner,
+	 * 2026-12-08: the block's first line was the city while the name sat low
+	 * on the film. Null for every other card, and for a community from a
+	 * server that sends no such figures — those keep `lead` / `rest` / `cells`.
+	 * A place's own page keeps them too: its header already names the place.
+	 */
+	named: { name: string; cells: readonly GlanceCell[] } | null;
 }
 
 export interface PlaceBlockInput {
@@ -196,6 +206,7 @@ const EMPTY: PlaceBlockModel = {
 	mapUnitId: null,
 	mapPoint: null,
 	question: null,
+	named: null,
 };
 
 /**
@@ -293,6 +304,9 @@ export function placeBlockModel({
 				lead,
 				rest,
 				cells: card.glance?.cells ?? [],
+				named: card.glance?.named
+					? { name: card.name, cells: card.glance.named }
+					: null,
 				explore: { kind: "community", slug: card.slug },
 				mapName: card.name,
 				mapUnitId: unitOf(card.geoUnitId, geoUnits)?.id ?? null,

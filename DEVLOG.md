@@ -22,6 +22,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 07:46 UTC — phase795: a community's card opens on its name — the city after it, three figures that say they are the place's; Map on the Explore page
+
+**Objective**: Owner, off `/demos/card-header-v5` (phase794): 「用方案x 但是对长名字缩小字体 不要删掉city等信息 并且卡片上的内容不要变」. Five rounds of design before it (phase787, 790, 791, 793, 794): his five facts in order, then 「不要乱 不要放让人误以为是房子本身信息的内容」, the name before the city, Map off the block.
+**Actions**:
+- `packages/shared/src/glance.ts` — `PlaceGlance.named`: the figures for a block that opens on the place's name. `apps/web/lib/feed/glance.ts` builds them for a community: the price as `profile.priceRange` ("$690K–$1.9M", "home prices here"; the single figure where no range is held), the HIGH school by name under its own letter (`highSchoolCell`; the place's letter where two share the zone or none is named), the highway as before. `cells` is unchanged, so the released app draws what it drew.
+- `apps/mobile`: `pool-dto.ts` parses `named`; `place-block.ts` — `model.named` ({name, cells}) for a community whose server sends them; `PlaceBlock.tsx` — on the feed (no page header) such a card's block is the name at 26 pt bold, shrinking to 0.55 before anything is cut, the city at 13 pt grey at the far end of its line and never dropped; a hairline; the three figures at 20 pt over 12.5 pt labels, no rules between. Both rows keep their heights (44 / 54), so the card is where it was — the demo's 12 pt was not needed. No Map there. A place's own page, a city's card, a home's and a question's are untouched.
+- `app/community/[slug].tsx` — Map on the Explore page's headline, after the city: the same jump to Search's map on the community's point.
+- The film is untouched: tag, name, place label, buttons.
+**Decisions**:
+- A second set of figures rather than new words in `cells`: the store app prints `cells` at 30 pt in three equal columns, where a price range would be cut off.
+- The letter over a school's name is that school's own. The old cell printed the best of the three levels over "school grade"; under "Alpharetta High" that A+ would be read as the high school's, which is an A. **On the 59 filmed communities the letter changes on 31** (Windward A+ → A; Waterside A+ → "Top 63%", Norcross High; Sugarloaf Country Club A → B+). Printed for all 59 before merging; put to the owner before any OTA.
+- The name is now said twice, above the card and on it — his word (「卡片上的内容不要变」), over his own of 2026-11-23 (the name once, on the card).
+**Verified**: web tsc 0, vitest 1998 (the one red is `devlog-order`, on main before this); mobile tsc 0, vitest 1345; biome clean on the changed files. `theme/place-block.test.ts`'s counts of shrinking texts and of buttons moved on purpose (3 → 6, 4 → 5), with three new checks. **Not seen on a phone** — no simulator here: the name's baseline against the city's, and a long name's size, are untested by eye.
+**Issues**: no idle workspace again (`ws8` still marked dirty by an `app.json` stub that is not mine); built in this session's own worktree.
+**Next steps**: his word on the school letter, then an OTA on his 「ota」 (with phase783's homes, also waiting).
+
+---
+
 ## 2026-12-08 07:36 UTC — phase794: demo — the block above a community card, fifth round: the film drawn as it is (nothing built)
 
 **Objective**: Owner on `/demos/card-header-v4`: 「前两行的文字挤在一起 没有层次感 community tag的位置和location重叠了 再设计」.
