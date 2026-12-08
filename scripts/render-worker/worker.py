@@ -23,8 +23,10 @@ Systemd unit:  scripts/render-worker/percho-render-worker.service
 
 from __future__ import annotations
 
+import array
 import base64
 import json
+import math
 import os
 import random
 import re
@@ -34,6 +36,7 @@ import sys
 import tempfile
 import time
 import traceback
+import wave
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -510,6 +513,40 @@ def tts_line(text: str, voice: str, out_wav: Path, model: str = TTS_MODEL) -> bo
     return out_wav.exists()
 
 
+#: A take whose last 60 ms are louder than this was cut off mid-word: the
+#: model stopped before it finished (phase810 — Echelon's last line ended on
+#: "…Ace Hardware and Pub", at about −15 dBFS). A finished take ends in quiet.
+TAKE_END_MAX_DBFS = -35.0
+
+
+def _ends_cut(wav: Path) -> bool:
+    """Whether a take stops while still speaking."""
+    try:
+        with wave.open(str(wav)) as w:
+            rate, width, frames = w.getframerate(), w.getsampwidth(), w.getnframes()
+            if width != 2 or frames == 0:
+                return False
+            n = min(frames, max(1, int(rate * 0.06)))
+            w.setpos(frames - n)
+            tail = array.array("h", w.readframes(n))
+    except Exception:  # noqa: BLE001 — unreadable is not proof of a cut
+        return False
+    if not tail:
+        return False
+    rms = math.sqrt(sum(x * x for x in tail) / len(tail))
+    return 20 * math.log10(max(rms, 1.0) / 32768.0) > TAKE_END_MAX_DBFS
+
+
+def tts_line_whole(text: str, voice: str, out_wav: Path, model: str) -> bool:
+    """`tts_line`, asked once more when the take stops mid-word."""
+    if not tts_line(text, voice, out_wav, model):
+        return False
+    if _ends_cut(out_wav):
+        print("[narration] a take stopped mid-word; voicing it again", flush=True)
+        tts_line(text, voice, out_wav, model)
+    return True
+
+
 def _silences(wav: Path) -> list[tuple[float, float]]:
     """(start, end) of every pause of 0.4 s or more in a narration wav."""
     err = subprocess.run(
@@ -557,7 +594,17 @@ def tts_film(
             print("[narration] one-request audio did not split into its lines", flush=True)
             return None
         out: dict[int, Path] = {}
-        for (idx, _), (start, end) in zip(lines, spans):
+        # The model can stop before the last word (phase810); only the last line
+        # meets the end of the audio, so only it is voiced again, alone.
+        last_cut = _ends_cut(whole)
+        for (idx, text), (start, end) in zip(lines, spans):
+            if last_cut and idx == lines[-1][0]:
+                wav = workdir / f"vo-{idx}.wav"
+                print("[narration] the film's audio stopped mid-word; its last line again, alone", flush=True)
+                if not tts_line_whole(text, voice, wav, model):
+                    return None
+                out[idx] = wav
+                continue
             wav = workdir / f"vo-{idx}.wav"
             # A breath of silence either side, so a cut never clips a consonant.
             a, b = max(0.0, start - 0.05), end + 0.05
@@ -694,7 +741,7 @@ def render_narration(
                 how = "line by line"
                 for idx, text in lines:
                     wav = workdir / f"vo-{idx}.wav"
-                    if tts_line(text, voice, wav, model):
+                    if tts_line_whole(text, voice, wav, model):
                         made.append(
                             {"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav), "idx": idx}
                         )
