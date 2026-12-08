@@ -9,7 +9,8 @@ export const generateMetadata = () => siteMetadata({ title: 'About Percho', path
 
 /**
  * `/about` — the About tab (phase811): why Percho exists, what it is and is
- * not, where its facts come from and how its tours are made.
+ * not, and where its facts come from. Not how the tours are made (owner,
+ * 2026-12-08: 「不用说我们怎么做的什么AI-assisted」).
  */
 export default function AboutPage() {
   return (
@@ -45,13 +46,6 @@ export default function AboutPage() {
           </div>
         ))}
       </dl>
-
-      <h2>How the tours are made</h2>
-      <p>
-        Each tour is cut from real photographs of the neighborhood and the places around it. The
-        camera movement in some shots is AI-assisted, and the narration is a computer voice. Music
-        and photo credits are on <Link href="/credits">the credits page</Link>.
-      </p>
 
       <h2>Get in touch</h2>
       <p>

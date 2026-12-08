@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-08 21:17 UTC — phase818: the home page is a sample, tours play in place, and the site no longer says how tours are made
+
+**Objective**: Owner on the finished site: 「https://www.percho.co/about - 不用说我们怎么做的什么AI-assisted / 视频要在网页里直接播放 不要跳转出来 / 不需要把现在的内容全部搬到这个landing page上 就是打个样 然后让人下载app去看 这样每次有新的内容也不用一直更新这个页面」.
+**Actions**:
+- **In place, not over the page**: the player that opened over the page (`Player.tsx`) is deleted. `TourFrame.tsx` plays a tour where it stands. The tour beside a headline plays muted at once and a tap turns its sound on from the start, another turns it off; a sample is a still with a play mark and a tap plays it there with sound and the browser's controls. Turning one on quiets the others. Same frame on the neighborhood, city and builders pages.
+- **A sample, not a catalogue**: `/` loses the three counts, the mosaic of five, the list of eight city tours and the directory of 59 neighborhoods under 17 towns. It has the tour beside the headline and one row of four — three neighborhoods and one city (`SAMPLE_TOURS`, `SAMPLE_CITY_TOUR` in `lib/copy/site.ts`) — under "Watch a tour. A few to start with. The app has every neighborhood and city." The answer to "Which areas do you cover?" names no number. Nothing on the page changes when Percho adds a place. `lib/site/data.ts` no longer builds the towns or the place count.
+- **Not how it is made**: "How the tours are made" is off `/about`, and the same question is off the home page's list.
+- A sample's still is the neighborhood's chosen cover, not the tour's first frame, which for Vickery is its entrance sign.
+**Decisions**:
+- The samples are still read by slug at request time, not pasted in as video ids: a tour that is re-cut gets a new stream, and a pasted id would play the old one or nothing.
+- Left as they are: the terms' §4 and the privacy policy still say AI is involved — one is the disclaimer about what a tour shows, the other the disclosure of what is done with what people send. His line was about the About page; said to him so he can rule on those too.
+- Left as they are: a neighborhood's, a city's and a home's own pages. They are what a shared link opens on Android and where FMLS's disclosures show, and they fill themselves from the app's data. The home page no longer links to all of them.
+**Checked** on a clean local production build against production data: `/` has four samples and no counts, directory or overlay; tapping a sample plays it in place with sound and controls and the address does not change; tapping the headline's tour turns its sound on and pauses the sample; tapping again mutes it — at 1280 and at 390 wide. Typecheck clean; tests pass but for the known `DEVLOG.md` ordering one.
+
 ## 2026-12-08 21:09 UTC — phase817: batch 3, films 1–5 re-made off air (Aberdeen, Arbors at Richland Creek, Beacon at Old Peachtree, Del Webb at Chateau Elan, Edinburgh)
 
 **Objective**: owner 「批量做5部」 — the first five of the 26 remaining batch-3 films, re-made through the full pipeline (FMLS galleries as the community's own footage, ~60 s target, no repeated shots), rendered off air for his one-by-one review.

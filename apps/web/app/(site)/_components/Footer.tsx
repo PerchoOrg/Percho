@@ -19,7 +19,6 @@ export function Footer() {
           <div>
             <h4>Percho</h4>
             <Link href="/#tours">Tours</Link>
-            <Link href="/#where">All neighborhoods</Link>
             <AppLink source="landing-footer">Get the iPhone app</AppLink>
           </div>
           <div>

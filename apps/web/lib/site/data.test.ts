@@ -13,21 +13,7 @@ const row = (over: Partial<PoolCommunityDTO> & { id: string; slug: string }): Po
 
 const films = (ids: Record<string, string>, bodies: Record<string, string> = {}) => ({
   byCommunity: new Map(Object.entries(ids)),
-  bodyByCommunity: new Map(
-    Object.entries(bodies).map(([id, uid]) => [
-      id,
-      { uid, segments: [{ name: 'Pool', endFraction: 1, poiId: `${id}-pool` }] },
-    ]),
-  ),
-  segmentsByCommunity: new Map(
-    Object.keys(ids).map((id) => [
-      id,
-      [
-        { name: 'Gate', endFraction: 0.5, poiId: 'shared-park' },
-        { name: 'Park', endFraction: 1, poiId: `${id}-gate` },
-      ],
-    ]),
-  ),
+  bodyByCommunity: new Map(Object.entries(bodies).map(([id, uid]) => [id, { uid, segments: [] }])),
 });
 
 describe('tourFigures', () => {
@@ -62,7 +48,7 @@ describe('projectSite', () => {
     slug: 'suwanee-ga',
     videoUrl: 'https://v/city.m3u8',
     posterUrl: 'https://v/city.jpg',
-    segments: [{ name: 'Town Center', endFraction: 1, poiId: 'shared-park' }],
+    segments: [],
     chapters: [],
     place: { name: 'Suwanee', state: 'GA', county: null, lat: null, lng: null, profile: null },
   } as unknown as CityFilm;
@@ -79,25 +65,6 @@ describe('projectSite', () => {
   it('plays the cut without its closing card where there is one', () => {
     expect(site.tours.find((t) => t.slug === 'vickery')?.videoUrl).toContain('body-a');
     expect(site.tours.find((t) => t.slug === 'windward')?.videoUrl).toContain('uid-b');
-  });
-
-  it('groups them by town, the largest first, and names the state outside Georgia', () => {
-    expect(site.towns).toEqual([
-      {
-        name: 'Cumming',
-        neighborhoods: [
-          { slug: 'arden', name: 'Arden on Lanier' },
-          { slug: 'vickery', name: 'vickery' },
-        ],
-      },
-      { name: 'Alpharetta', neighborhoods: [{ slug: 'windward', name: 'windward' }] },
-      { name: 'Fripp Island, SC', neighborhoods: [{ slug: 'fripp-island', name: 'fripp-island' }] },
-    ]);
-  });
-
-  it('counts a place once however many tours show it', () => {
-    // a: its body's one place; b, c, d: their own gate each and the shared park; the city: the park again.
-    expect(site.placeCount).toBe(5);
   });
 
   it('carries the city tours', () => {

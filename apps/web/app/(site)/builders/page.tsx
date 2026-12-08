@@ -1,7 +1,7 @@
 import { BUILDER_HERO_TOUR, BUILDER_MAILTO, HELLO_EMAIL } from '@/lib/copy/site';
 import { fetchSiteData, pickTours } from '@/lib/site/data';
 import { Faq } from '../_components/Faq';
-import { TourFrame } from '../_components/Tour';
+import { TourFrame } from '../_components/TourFrame';
 import { siteMetadata } from '../_components/metadata';
 
 /**
@@ -48,7 +48,7 @@ export default async function BuildersPage() {
             </div>
             <p className="note">{HELLO_EMAIL}. Name a community and we will send back its tour.</p>
           </div>
-          {tour ? <TourFrame tour={tour} label="Play this tour" /> : null}
+          {tour ? <TourFrame tour={tour} live /> : null}
         </div>
       </section>
 

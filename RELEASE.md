@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-08
+- Website: a tour now plays right where it is on the page instead of opening over it. The home page shows a handful of tours as a sample and sends you to the app for the rest
 - The website is now only the new site: the older pages for browsing, searching and saving homes, and the agents' web dashboard, are gone — all of that is in the iPhone app. Old links lead to the new site
 - Signing in or creating an account on the website now ends on a page that sends you to the app, where the account works
 - Every neighbourhood and city now has a page in the new look: its tour, the facts with their sources, photos from the tour, the homes for sale there and a way into the app. Each name in the home page's list opens that page
