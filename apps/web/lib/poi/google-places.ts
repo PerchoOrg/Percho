@@ -252,11 +252,18 @@ export async function locateText(
   });
   if (!res.ok) throw new Error(`Places searchText failed: ${res.status}`);
   const data = (await res.json()) as {
-    places?: { location?: { latitude: number; longitude: number }; displayName?: { text?: string } }[];
+    places?: {
+      location?: { latitude: number; longitude: number };
+      displayName?: { text?: string };
+    }[];
   };
   const hit = data.places?.[0];
   if (!hit?.location) return null;
-  return { lat: hit.location.latitude, lng: hit.location.longitude, label: hit.displayName?.text ?? query };
+  return {
+    lat: hit.location.latitude,
+    lng: hit.location.longitude,
+    label: hit.displayName?.text ?? query,
+  };
 }
 
 export type PhotoBlob = {
@@ -271,6 +278,26 @@ export type PhotoBlob = {
  * @param photoName e.g. "places/xxx/photos/yyy"
  * @param maxHeightPx clamp for cost (10..4800)
  */
+/**
+ * A place's own website, or null (phase837). Not in `NEARBY_FIELD_MASK`: it is
+ * a pricier field and only the `schools` step needs it, for a school Google has
+ * no photo of.
+ */
+export async function getPlaceWebsite(placeId: string): Promise<string | null> {
+  const res = await fetch(`${PLACES_BASE}/places/${placeId}`, {
+    headers: { 'X-Goog-Api-Key': apiKey(), 'X-Goog-FieldMask': 'websiteUri' },
+    signal: AbortSignal.timeout(JSON_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    console.error(
+      `[places] website ${placeId} failed: ${res.status} ${(await res.text()).slice(0, 200)}`,
+    );
+    return null;
+  }
+  const body = (await res.json()) as { websiteUri?: string };
+  return body.websiteUri ?? null;
+}
+
 /**
  * One place by id. Used to backfill `pois.raw_place` for rows created before
  * the resolve step carried it — the photo fetch reads its references out of

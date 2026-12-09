@@ -277,6 +277,13 @@ export interface NarrationContext {
    * Beats the automatic choice, and no re-run overwrites it.
    */
   voiceOverride?: string | null;
+  /**
+   * Schools near the community that the film has no picture of (phase837):
+   * Google has none and the school's own site gave none either. A buyer hears
+   * them instead (owner 2026-12-09: 「如果实在没有照片就先在介绍里说一下 至少
+   * buyer可以听到」).
+   */
+  unseenSchools?: Array<{ name: string; miles: number }>;
   sections: NarrationSection[];
 }
 
@@ -288,7 +295,7 @@ export interface NarrationContext {
  * angle to open from instead — so a lakeside community can open on water and a
  * school-heavy one on the morning run.
  */
-function buildNarrationPrompt(ctx: NarrationContext): string {
+export function buildNarrationPrompt(ctx: NarrationContext): string {
   const where = [ctx.city, ctx.state].filter(Boolean).join(', ');
   const facts = ctx.facts ?? {};
   const timeline = ctx.sections
@@ -315,7 +322,7 @@ function buildNarrationPrompt(ctx: NarrationContext): string {
 
   return `Write the spoken narration for a ${ctx.sections.at(-1)?.endS.toFixed(0)}-second video tour of ${ctx.communityName}${where ? `, ${where}` : ''}.
 
-${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
+${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, with its distance, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
 The film is already cut. Here is what is on screen, when — with what we know
 about each place under it:
 

@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 06:36 UTC — phase837: a school with no Google photo gets its own website's; a school with none at all is said in the narration
+
+**Objective**: owner 2026-12-09 on Twin Lakes (three schools found, Google has no photo of any): 「可以找学校官网 如果实在没有照片就先在介绍里说一下 至少buyer可以听到 再确认一下最后一页里highlights有schools的吧」.
+**Actions**:
+- Migration `20261209060000_poi_photos_source_school_site.sql`: `poi_photos.source` may be `school_site`.
+- `google-places.ts` `getPlaceWebsite` (field mask `websiteUri` only).
+- New step `schools` (`tour-steps/school-sites.ts`), between `listings` and `tag` in `run-community-tour` and `run-community-batch`: for each school within 7 mi with no photo in play, its website → the page it lands on (a district link redirecting to the school's own subdomain is followed: `sameDistrict`) → `collectPagePhotos` → the 8 largest distinct images, `pending`, `school_site`, page and image in `attribution`. `tag` and the plan rules filter them like any photo. Probe: Sterling's three Hall County schools give 6, 27 and 36 usable images; Twin Lakes' Jackson County ones were blocked by the site-ingest redirect guard until `sameDistrict`.
+- Narration: `NarrationContext.unseenSchools` — up to three schools within 7 mi the film has no shot of, nearest first; the prompt asks for each by name with its distance. `buildNarrationPrompt` exported for its test.
+- Highlights: the after-film page lists only places with a photo, so Twin Lakes' and Sterling's had no Schools row. Once their schools have site photos they appear; a school with no photo anywhere still would not — that needs the app to show a place without a picture (not done).
+- Tests: `sameDistrict`; the prompt names unseen schools and says nothing when there are none. vitest lib/poi lib/feed lib/communities 952 passed; tsc clean.
+**Next steps**: `db:push`; run `schools,tag,around,plan` for Twin Lakes and Sterling on the Lake, render off air, check the Highlights answer, send for review.
+
 ## 2026-12-09 06:26 UTC — phase835: schools are seated before a film's last cut — Waterhaven and Harvest Park had a school with photos and none in the film
 
 **Objective**: owner on /demos/batch3c-recut-v1/: 「twin lakes没有学校？ waterhaven也没有学校？ 如果有没有加进来那就是重大事故」.

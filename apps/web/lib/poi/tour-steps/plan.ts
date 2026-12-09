@@ -558,6 +558,9 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
  * call after paying for Curator is a regression. The reason is kept on the
  * step result so the admin table can say why the column is empty.
  */
+/** Schools within this of the community are said when the film cannot show them. */
+const UNSEEN_SCHOOL_RADIUS_M = 11_265;
+
 async function writeNarration(
   sb: TourDb,
   run: RunRow,
@@ -641,6 +644,29 @@ async function writeNarration(
     }
   }
 
+  // Schools the film has no picture of are said instead (phase837).
+  const unseenSchools: Array<{ name: string; miles: number }> = [];
+  if (run.scope.kind !== 'city') {
+    const { data: schools } = (await sb
+      .from('community_pois')
+      .select('poi_id, distance_m, poi:pois(display_name)')
+      .eq('community_id', run.entity_id)
+      .eq('intent_bucket', 'schools')
+      .lte('distance_m', UNSEEN_SCHOOL_RADIUS_M)
+      .order('distance_m', { ascending: true })) as {
+      data: Array<{
+        poi_id: string;
+        distance_m: number;
+        poi: { display_name: string | null } | null;
+      }> | null;
+    };
+    for (const s of schools ?? []) {
+      if (poiIds.includes(s.poi_id) || !s.poi?.display_name) continue;
+      if (unseenSchools.length >= 3) break;
+      unseenSchools.push({ name: s.poi.display_name, miles: s.distance_m / 1609 });
+    }
+  }
+
   const fresh = await runNarration(
     shots as Array<{
       bucket?: string | null;
@@ -658,6 +684,7 @@ async function writeNarration(
       story,
       seed: run.entity_id,
       voiceOverride: community?.narration_voice ?? null,
+      ...(unseenSchools.length ? { unseenSchools } : {}),
       facts,
     },
   );
