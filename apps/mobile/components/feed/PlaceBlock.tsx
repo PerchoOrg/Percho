@@ -190,8 +190,20 @@ interface PlaceBlockProps {
 				 * disc where Map sits.
 				 */
 				onMore?: (() => void) | undefined;
+				/**
+				 * A home on its neighbourhood's deck (phase826; owner off
+				 * `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
+				 * button」): the next card, where Map sits, and no title — the
+				 * home's card says all of it.
+				 */
+				next?: { label: string; onPress: () => void } | undefined;
 		  }
 		| undefined;
+	/**
+	 * A card in a place's own deck (phase823): the way back, before the card's
+	 * name. The deck's cards open on their own names, as on the feed.
+	 */
+	onBack?: () => void;
 	/** Open the Explore page on a figure's part. Absent → figures are text. */
 	onOpenCell?: (cell: GlanceCell) => void;
 }
@@ -201,6 +213,7 @@ export function PlaceBlock({
 	facts,
 	onOpenMap,
 	onOpenCell,
+	onBack,
 	header,
 }: PlaceBlockProps) {
 	const { width } = useWindowDimensions();
@@ -221,13 +234,21 @@ export function PlaceBlock({
 	if (named !== null) {
 		return (
 			<View style={styles.wrap}>
-				<View
-					style={styles.nameRow}
-					accessible
-					accessibilityRole="header"
-					accessibilityLabel={`${named.name}, ${model.lead}`}
-				>
-					<View style={styles.nameLine}>
+				<View style={styles.nameRow}>
+					{onBack !== undefined && (
+						<BackDisc
+							onPress={onBack}
+							k={k}
+							styles={styles}
+							extra={styles.nameBack}
+						/>
+					)}
+					<View
+						style={styles.nameLine}
+						accessible
+						accessibilityRole="header"
+						accessibilityLabel={`${named.name}, ${model.lead}`}
+					>
 						<Text
 							style={styles.name}
 							numberOfLines={1}
@@ -284,43 +305,29 @@ export function PlaceBlock({
 				{header !== undefined ? (
 					<>
 						{header.onBack !== undefined && (
-							<Pressable
-								onPress={header.onBack}
-								accessibilityRole="button"
-								accessibilityLabel="Back"
-								hitSlop={{
-									top: MAP_SLOP + TOUCH_SLOP,
-									bottom: MAP_SLOP + TOUCH_SLOP,
-									left: EDGE * k,
-									right: MAP_SLOP,
-								}}
-								style={({ pressed }) => [
-									styles.backDisc,
-									pressed && styles.backPressed,
-								]}
-							>
-								<View style={styles.backArm} />
-							</Pressable>
+							<BackDisc onPress={header.onBack} k={k} styles={styles} />
 						)}
-						<View
-							style={styles.headerTitle}
-							pointerEvents="none"
-							accessible
-							accessibilityRole="header"
-							accessibilityLabel={`${header.title}, ${header.subtitle}`}
-						>
-							<Text
-								style={styles.headerName}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={HEADER_MIN_SCALE}
+						{header.title !== "" && (
+							<View
+								style={styles.headerTitle}
+								pointerEvents="none"
+								accessible
+								accessibilityRole="header"
+								accessibilityLabel={`${header.title}, ${header.subtitle}`}
 							>
-								{header.title}
-							</Text>
-							<Text style={styles.headerSub} numberOfLines={1}>
-								{header.subtitle}
-							</Text>
-						</View>
+								<Text
+									style={styles.headerName}
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={HEADER_MIN_SCALE}
+								>
+									{header.title}
+								</Text>
+								<Text style={styles.headerSub} numberOfLines={1}>
+									{header.subtitle}
+								</Text>
+							</View>
+						)}
 						<View style={styles.fill} />
 					</>
 				) : (
@@ -357,6 +364,25 @@ export function PlaceBlock({
 						<View style={styles.moreDot} />
 						<View style={styles.moreDot} />
 						<View style={styles.moreDot} />
+					</Pressable>
+				)}
+
+				{header?.next !== undefined && (
+					<Pressable
+						onPress={header.next.onPress}
+						accessibilityRole="button"
+						accessibilityLabel={header.next.label}
+						hitSlop={{
+							top: MAP_SLOP + TOUCH_SLOP,
+							bottom: MAP_SLOP + TOUCH_SLOP,
+							left: MAP_SLOP,
+							right: EDGE * k,
+						}}
+						style={({ pressed }) => [styles.map, pressed && styles.mapPressed]}
+					>
+						<Text style={styles.nextLabel} numberOfLines={1}>
+							{`${header.next.label} ›`}
+						</Text>
 					</Pressable>
 				)}
 
@@ -416,6 +442,40 @@ export function PlaceBlock({
 				</View>
 			)}
 		</View>
+	);
+}
+
+/** The way back: a round disc with a chevron, at the row's left edge. */
+function BackDisc({
+	onPress,
+	k,
+	styles,
+	extra,
+}: {
+	onPress: () => void;
+	k: number;
+	styles: BlockStyles;
+	extra?: BlockStyles["nameBack"];
+}) {
+	return (
+		<Pressable
+			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel="Back"
+			hitSlop={{
+				top: MAP_SLOP + TOUCH_SLOP,
+				bottom: MAP_SLOP + TOUCH_SLOP,
+				left: EDGE * k,
+				right: MAP_SLOP,
+			}}
+			style={({ pressed }) => [
+				styles.backDisc,
+				extra,
+				pressed && styles.backPressed,
+			]}
+		>
+			<View style={styles.backArm} />
+		</Pressable>
 	);
 }
 
@@ -674,6 +734,13 @@ function sheet(k: number) {
 			gap: MAP_GAP * k,
 		},
 		mapPressed: { backgroundColor: feedHeader.mapPressed },
+		/** "Next home ›" in Map's pill, a step larger: it is the row's one word. */
+		nextLabel: {
+			fontFamily: fonts.ui,
+			fontSize: PLACE_SIZE * k - 2,
+			fontWeight: "600",
+			color: feedHeader.accent,
+		},
 		mapLabel: {
 			fontFamily: fonts.ui,
 			fontSize: MAP_LABEL_SIZE * k,
@@ -755,9 +822,14 @@ function sheet(k: number) {
 		/** A community's name and, at the far end of its line, its city. */
 		nameRow: {
 			minHeight: PLACE_ROW * k,
-			justifyContent: "center",
+			flexDirection: "row",
+			alignItems: "center",
 		},
+		/** In a place's deck: the back disc, then the name. */
+		nameBack: { marginRight: NAME_CITY_GAP * k },
 		nameLine: {
+			flex: 1,
+			minWidth: 0,
 			flexDirection: "row",
 			alignItems: "baseline",
 			justifyContent: "space-between",
