@@ -8,7 +8,19 @@
  * file is the shape both sides agree on, and reading a row back as a state.
  */
 
-export const MAC_STEPS = ['listings', 'explore'] as const;
+/**
+ * A community's: the FMLS galleries (the feed's token), the schools' own
+ * sites and the page after the film (minutes of fetching, phase843), and the
+ * Explore page.
+ */
+export const COMMUNITY_MAC_STEPS = ['listings', 'schools', 'around', 'explore'] as const;
+/**
+ * A city's (phase843): its profile — census figures and checked research —
+ * and its film's script. Minutes of searching and several drafts each, past
+ * what a request may run.
+ */
+export const CITY_MAC_STEPS = ['profile', 'script'] as const;
+export const MAC_STEPS = [...COMMUNITY_MAC_STEPS, ...CITY_MAC_STEPS] as const;
 export type MacStep = (typeof MAC_STEPS)[number];
 
 export function isMacStep(s: string): s is MacStep {

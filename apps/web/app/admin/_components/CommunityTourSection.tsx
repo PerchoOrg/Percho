@@ -75,6 +75,8 @@ interface AssemblyStatus {
   cf_stream_uid: string | null;
   error: string | null;
   created_at: string;
+  /** Cut but not on show (phase843): the owner reviews it first. */
+  off_air?: boolean;
 }
 
 interface Run {
@@ -160,17 +162,16 @@ export function CommunityTourSection({
     return () => clearInterval(t);
   }, [loadAssemblies]);
 
-  // The two steps the Mac runs (phase614): their state is the queue row's,
-  // not the run's. Community only — a city has neither.
+  // The steps the Mac runs (phase614; a city's since phase843): their state is
+  // the queue row's, not the run's.
   const [macSteps, setMacSteps] = useState<Partial<Record<MacStep, MacStepStatus>>>({});
   const loadMacSteps = useCallback(async () => {
-    if (placeKind === 'city') return;
     const res = await fetch(`${apiBase}/mac-step`);
     if (!res.ok) return;
     setMacSteps(
       ((await res.json()) as { steps: Partial<Record<MacStep, MacStepStatus>> }).steps ?? {},
     );
-  }, [apiBase, placeKind]);
+  }, [apiBase]);
 
   useEffect(() => {
     void loadMacSteps();
@@ -592,12 +593,34 @@ export function CommunityTourSection({
       return `rendering ${shotsRendered}/${plannedShots.length} clips`;
     }
     if (s === 'assemble' && latestAssembly) {
-      if (latestAssembly.status === 'ready') return 'film ready';
+      if (latestAssembly.status === 'ready') {
+        return latestAssembly.off_air ? 'ready — off air, review it' : 'film ready — on show';
+      }
       if (latestAssembly.status === 'failed') return latestAssembly.error ?? 'failed';
       return `${latestAssembly.status}…`;
     }
     return undefined;
   };
+
+  const [releasing, setReleasing] = useState(false);
+  async function release(assemblyId: string) {
+    setReleasing(true);
+    setStepError(null);
+    try {
+      const res = await fetch(`${apiBase}/assemblies`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ release: assemblyId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+        setStepError(`put on show: ${body.message ?? body.error ?? `HTTP ${res.status}`}`);
+      }
+      await loadAssemblies();
+    } finally {
+      setReleasing(false);
+    }
+  }
 
   async function generateClip(
     photoId: string,
@@ -681,6 +704,24 @@ export function CommunityTourSection({
         onRunAutomated={() => void runAutomated()}
         error={stepError}
       />
+
+      {/* A cut made here is off air until it is reviewed (phase843). */}
+      {latestAssembly?.status === 'ready' && latestAssembly.off_air ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+          <span>
+            The newest cut is <strong>off air</strong>: the film on show has not changed. Watch it
+            in the header, then put it on show.
+          </span>
+          <button
+            type="button"
+            disabled={releasing}
+            onClick={() => void release(latestAssembly.id)}
+            className="rounded-full bg-ink px-4 py-1.5 font-medium text-surface disabled:opacity-50"
+          >
+            {releasing ? 'Putting on show…' : 'Put on show'}
+          </button>
+        </div>
+      ) : null}
 
       {/* 3 · What the film will say. Written by plan, spoken at assembly —
            reviewable in between. Absent until plan has run. */}

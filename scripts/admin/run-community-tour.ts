@@ -14,6 +14,9 @@
  *   pnpm tour <community-slug>            # research -> resolve -> photos, then STOPS
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble   # after the manual review
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
+ *   pnpm tour roswell-ga --city --steps profile,script,plan,generate,assemble --off-air
+ *                      # a city film with nobody writing it: profile and script by the
+ *                      # pipeline, then the cut, off air (phase843)
  *   pnpm tour st-ives --steps assemble --run <id> --agent-film <spotlight-id>
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
@@ -53,6 +56,11 @@ const ALL_STEPS = [
   // The places for the page after the film (`tour-steps/around.ts`, phase673):
   // more of each kind than research found, one photo each. Not the film's.
   'around',
+  // A city film's profile and script, written by the pipeline (phase843):
+  // census figures and checked research, then the film's lines and their
+  // photos. City only; a city whose profile was written by hand keeps it.
+  'profile',
+  'script',
   'plan',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
@@ -235,6 +243,8 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
   );
   const { runSchoolSites } = await import('../../apps/web/lib/poi/tour-steps/school-sites.js');
+  const { runCityProfile } = await import('../../apps/web/lib/poi/tour-steps/city-profile.js');
+  const { runCityScript } = await import('../../apps/web/lib/poi/tour-steps/city-script.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
@@ -296,6 +306,12 @@ async function main() {
         break;
       case 'schools':
         result = city ? { skipped: 'city film' } : await runSchoolSites(sb, run);
+        break;
+      case 'profile':
+        result = city ? await runCityProfile(sb, run) : { skipped: 'community film' };
+        break;
+      case 'script':
+        result = city ? await runCityScript(sb, run) : { skipped: 'community film' };
         break;
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
@@ -594,6 +610,18 @@ function summarise(step: Step, result: unknown): string {
       return r.skipped
         ? `skipped — ${r.skipped}`
         : `${r.added} photo(s) from ${(r.schools as unknown[] | undefined)?.length ?? 0} school site(s)`;
+    case 'profile':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.rankings} ranking(s), ${r.history} history, ${r.planning} plan(s), ${r.schools} school(s) stood; ${r.dropped} dropped${(
+            (r.warnings as string[] | undefined) ?? []
+          )
+            .map((w) => `\n  WARNING ${w}`)
+            .join('')}`;
+    case 'script':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.lines} lines, ${r.seconds} s, draft ${r.attempts}`;
     case 'tag':
       return `${r.tagged}/${r.total} tagged${
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''

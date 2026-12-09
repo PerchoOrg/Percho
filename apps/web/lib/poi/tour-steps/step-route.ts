@@ -65,7 +65,11 @@ const STEP_HANDLERS: Record<
   plan: runPlan,
   generate: runGenerate,
   'regenerate-all': runRegenerateAll,
-  assemble: runAssemble,
+  // The page's cuts are made OFF AIR (phase843): the owner reviews a film
+  // before it is on show, and `…/assemblies` POST { release } puts it there.
+  // A person at a terminal chooses with `--off-air`.
+  assemble: (sb, run, photoIds, engine, approve) =>
+    runAssemble(sb, run, photoIds, engine, approve, undefined, undefined, true),
 };
 
 /**

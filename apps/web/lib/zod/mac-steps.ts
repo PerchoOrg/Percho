@@ -14,7 +14,10 @@ import { z } from 'zod';
 export const macStepArgs = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/),
   runId: z.string().uuid(),
+  /** The community's id — or the city's, when `city` is set (phase843). */
   communityId: z.string().uuid(),
+  /** A city film's step: the Mac adds `--city`. */
+  city: z.boolean().optional(),
 });
 export type MacStepArgs = z.infer<typeof macStepArgs>;
 

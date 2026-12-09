@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 08:29 UTC — phase843: a city film with nobody writing it — `profile` and `script` steps; every film step on the admin page; cuts made there are off air until released
+
+**Objective**: owner 「把管线做完 我在另一个thread里开始做下一个城市」 and 「像community一样（顺便查一下刚才关于community的流程和规则有没有都在网页上有对应的部分）city管线的每一步也应该在admin里控制以及能看到进度」.
+**Actions — city pipeline** (the eight cities so far were researched and scripted by hand):
+- `lib/cities/add-city.ts` + `pnpm city:add "<City>" <ST>` + "Add city" on /admin/pipeline/city-tours: the row every city step starts from — a Census incorporated place, centred on its city hall (Places), county from TIGERweb, created `inactive`.
+- `profile` step (`tour-steps/city-profile.ts`): figures from the Census Bureau's services, by code (`lib/cities/census.ts`: TIGERweb for the place and its 2010/2020 counts, Census Reporter's API for the ACS 5-year tables — both keyless; the Bureau's own data API now wants a key); drives from OSRM without traffic; rankings, history, plans, ranked schools and graduation rates from a searching model call in which every item names its page and quotes it — the page is fetched and the item kept only when it says so (`supportedBy`), rankings only from this year's list or last year's; a level with no checkable ranking is told by Georgia Milestones standing (`school-standing.ts`); tagline, summary and the schools note written from the kept facts by a call that cannot search. Saved on the run without a film. Refuses a city whose profile was written by hand.
+- `script` step (`tour-steps/city-script.ts`): the film's lines and their photos from that profile and the city's tagged photos (the community rules filter them: `isEditorialReject`, `showsPeople`, a city rejection). A draft is refused, with reasons fed back for up to four repairs, when a photo is unknown or used twice, a figure is not in the facts (`unknownFigures`), the schema or `buildCityFilm` refuses it (chapters, 15% sections, a line without its photo), or a reader call finds a claim the facts do not support. On success the whole profile is stored on the city and `plan` cuts it.
+- `pnpm tour <slug> --city --steps profile,script,plan,generate,assemble --off-air`.
+**Actions — admin page** (audit of the community flow against the strip): missing were `schools` (phase837), `around`, the off-air/review/release loop, and for a city everything above. Now: chips School Sites and Highlights (community) and Profile and Script (city), all run on the Mac through the `host_commands` queue (`lib/worker-hub/mac-step-route.ts` serves both kinds; the reporter adds `--city`); the Review chip is marked optional; **Assemble on the page cuts OFF AIR**, the newest cut shows "off air" with a **Put on show** button (`POST …/assemblies { release }` → `putOnShow`, which also makes a pipeline-created city `active`); the assemblies list is newest work first. The plan's rules (budget refill, people, FMLS frames, schools first, line room) are the plan step's own, so the page had them already.
+**Verified so far**: the profile builder on Roswell with no table written — 4 rankings, 4 history moments, 2 plans stood, 12 items dropped (pages that could not be read or did not say it); the script writer dry on Alpharetta's facts and photos — a valid 12-line, 109 s film on its second draft. vitest lib 1988 passed; tsc clean. Also: DEVLOG entries that sat out of order (one test was red on main) are back in order — order only, no text changed.
+**Not yet in the pipeline, still scripts**: more city photos (`city:photos topup`), the city's page-after-film places (`city:around`, needs the limits file), `city:schools` / `city:crime` data files.
+**Next steps**: end-to-end on a new city through `plan`; a Mac-step round trip.
+
 ## 2026-12-09 08:02 UTC — phase842.1: production OTA — the homes deck's card at its stage's height (phase842), all three runtimes, narrow
 
 **Objective**: Owner: 「ota」 after phase842.
@@ -237,6 +250,13 @@ rotation, not on the way in.
 **Decisions**: recommended C — most photo, and a home reads as the same family as the community cards before it in the deck, with no new gesture to learn. D and E add a state to explain. All three are JS-only (reanimated is in), so an OTA.
 **Next steps**: his pick among A / 透明 1 / 透明 2 / C / D / E.
 
+## 2026-12-09 01:25 UTC — phase823.3: demo v3 — the deck home's green foot laid over its photos, see-through
+
+**Objective**: Owner off v2: 「a不错 你再做一个透明度高一点可以看到后面画面的版本 能看到更多的内容」.
+**Actions**: `apps/web/public/demos/deck-titles-v3/index.html`: A (v2, opaque) beside two see-through feet over a strip that runs to the card's bottom — "透明 1" flat green at 72 %, "透明 2" a gradient from clear at its top edge to 88 % at the button. Text carries a faint shadow.
+**Decisions**: no frosted glass: `apps/mobile` has no blur module (`expo-blur` absent), and adding one is a native change — a store build, not an OTA. Said on the page.
+**Next steps**: his pick of A / 透明 1 / 透明 2, then build it for deck homes only.
+
 ## 2026-12-09 01:23 UTC — phase825: a film's freed slots are filled again; people up close, car-seat views and child statues leave the plan
 
 **Objective**: owner on batch 3 films 6–10 (36–52 s): 「1分钟左右 为啥有的周围这么少？时长才30多秒？信息量不够啊」 and 「不是只做删除和去重 我让你按照最新的一直改进的规则重新跑管线」. The films were short because (1) the plan capped shops INSIDE the nine places already chosen and nothing took the freed slots — Harlow kept 5 of 9 while Big Creek Greenway and Big Creek Park, a mile out, were never considered — and (2) I then cut crowds/children/bad shots by hand after the render with nothing refilling them.
@@ -264,13 +284,6 @@ rotation, not on the way in.
 - IveyBrooke has 4 FMLS photos and is 8 shots / 36 s.
 **Learnings**: restore shared rows BEFORE any re-cut without `--keep-line-time`, or the re-cut inherits the lengths. `finalcheck.py` seeks HLS before `-i`, which lands a shot early — read the clip list, not only the sheet.
 **Next steps**: his word per film; then batch 3 films 11–15.
-
-## 2026-12-09 01:25 UTC — phase823.3: demo v3 — the deck home's green foot laid over its photos, see-through
-
-**Objective**: Owner off v2: 「a不错 你再做一个透明度高一点可以看到后面画面的版本 能看到更多的内容」.
-**Actions**: `apps/web/public/demos/deck-titles-v3/index.html`: A (v2, opaque) beside two see-through feet over a strip that runs to the card's bottom — "透明 1" flat green at 72 %, "透明 2" a gradient from clear at its top edge to 88 % at the button. Text carries a faint shadow.
-**Decisions**: no frosted glass: `apps/mobile` has no blur module (`expo-blur` absent), and adding one is a native change — a store build, not an OTA. Said on the page.
-**Next steps**: his pick of A / 透明 1 / 透明 2, then build it for deck homes only.
 
 ## 2026-12-09 01:05 UTC — phase823.2: demo v2 — a home in a place's deck carries all its facts on a longer card; top row is Back + "Next home ›"
 
@@ -1055,21 +1068,6 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 22:40 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
-
-**Objective**: Owner reviewing phase766: 「ml - 一个地图 视频里很不清楚 要删掉 还是能看到名字页面？你到底有没有修 ？这一个问题一直出现」, 「cl - 结构很乱 没有社区内部的内容 很多商铺 名字页还在」, 「sg - 名字页…」.
-**Found**:
-- The name page: the links I sent were `https://percho.co/watch/c/<slug>`. The apex answers 308 to `www`, and iOS hands only `www.percho.co` links to the app, so they opened the WEB watch page — which plays the whole film, name card included (`cf_stream_uid`, the shared film's ending, unchanged by design). The app's cut (`body_stream_uid`) for Martin's Landing, Cardinal Lake and Suwanee Green was read to its last frame (−1.0 / −0.6 / −0.4 / −0.2 / −0.05 s): no name on any. Review links from now on are `www.percho.co`.
-- The map: Martin's Landing's shot 7 is "A color-coded site map of the Martin's Landing community…". `PLAN_START` (phase710) counted words as `\w+`, so a hyphen broke it. Scanned all 1,377 live shots: four maps — Martin's Landing and Northbrooke ("Top-down architectural site plan rendering…") missed by the hyphen, Echelon ("Information sign with a detailed trail map…") missed because the map is named late, Governors Preserve caught but cut before the rule.
-- Cardinal Lake: four own shots (pool, three lake views), H Mart between Duluth Town Green and the schools, three shops at the end, and the line "H Mart anchors regional dining." (a grocery, my phase766 rewrite kept it as dining). My batch-1 test was shop count and split kinds only; it does not see a thin own act or a shop out of place. Not a removal job.
-**Actions**:
-- `shots.ts` `PLAN_START`: words may carry `'` or `-`; an information / trail / park / wayfinding / directory sign, board or kiosk that mentions a map is a map. The existing keep case ("Entrance sign for Union Hill Park beside a trail map.") still keeps. Test with the three missed descriptions. Against the live shots it catches exactly the four maps.
-- `trim-film-shops.ts`: also removes a shot whose photo `isEditorialReject` now drops.
-- Martin's Landing `af4a302a…` (whole `4b5bd52d…`, body `113058fc…`): 27 → 26 shots, the map out; the line over it kept word for word with `--say` (the model had cut "to Martin's Landing"), so all four lines are stored takes, no voice model. Main Event Alpharetta's clip set to the film's pan_lr for the cut and put back. First 30 s looked at: no map.
-**Next steps**: Cardinal Lake goes to the re-plan batch (shown before it goes live). Northbrooke and Governors Preserve lose their maps in batch 2, Echelon in batch 3. White Columns' A/B.
-
----
-
 ## 2026-12-07 22:41 UTC — phase769: the feed opens on three questions — why, near where, the budget; the tutorial's answers step follows
 
 **Objective**: Owner, preparing a build that has to be stable for agents and users, on phase759's eight opening questions (13 first cards holding 8): 「改成3个问题 最重要的就行 改教程」.
@@ -1084,6 +1082,21 @@ rotation, not on the way in.
 **Known**: a phone that already answered phase759–767's questions keeps those answers (his included); "Reset preferences" on the You tab starts the three. The App Review notes should describe the three.
 **Verified**: mobile tsc 0, vitest mobile 1312, biome clean on `lib/feed`. **Not seen on a device.**
 **Next steps**: his look (Reset preferences, then the buyer / renter / exploring paths); then build 32.
+
+---
+
+## 2026-12-07 22:40 UTC — phase768: a hyphenated site map and a trail board with a map are maps; Martin's Landing without its site map; the review links were the web's
+
+**Objective**: Owner reviewing phase766: 「ml - 一个地图 视频里很不清楚 要删掉 还是能看到名字页面？你到底有没有修 ？这一个问题一直出现」, 「cl - 结构很乱 没有社区内部的内容 很多商铺 名字页还在」, 「sg - 名字页…」.
+**Found**:
+- The name page: the links I sent were `https://percho.co/watch/c/<slug>`. The apex answers 308 to `www`, and iOS hands only `www.percho.co` links to the app, so they opened the WEB watch page — which plays the whole film, name card included (`cf_stream_uid`, the shared film's ending, unchanged by design). The app's cut (`body_stream_uid`) for Martin's Landing, Cardinal Lake and Suwanee Green was read to its last frame (−1.0 / −0.6 / −0.4 / −0.2 / −0.05 s): no name on any. Review links from now on are `www.percho.co`.
+- The map: Martin's Landing's shot 7 is "A color-coded site map of the Martin's Landing community…". `PLAN_START` (phase710) counted words as `\w+`, so a hyphen broke it. Scanned all 1,377 live shots: four maps — Martin's Landing and Northbrooke ("Top-down architectural site plan rendering…") missed by the hyphen, Echelon ("Information sign with a detailed trail map…") missed because the map is named late, Governors Preserve caught but cut before the rule.
+- Cardinal Lake: four own shots (pool, three lake views), H Mart between Duluth Town Green and the schools, three shops at the end, and the line "H Mart anchors regional dining." (a grocery, my phase766 rewrite kept it as dining). My batch-1 test was shop count and split kinds only; it does not see a thin own act or a shop out of place. Not a removal job.
+**Actions**:
+- `shots.ts` `PLAN_START`: words may carry `'` or `-`; an information / trail / park / wayfinding / directory sign, board or kiosk that mentions a map is a map. The existing keep case ("Entrance sign for Union Hill Park beside a trail map.") still keeps. Test with the three missed descriptions. Against the live shots it catches exactly the four maps.
+- `trim-film-shops.ts`: also removes a shot whose photo `isEditorialReject` now drops.
+- Martin's Landing `af4a302a…` (whole `4b5bd52d…`, body `113058fc…`): 27 → 26 shots, the map out; the line over it kept word for word with `--say` (the model had cut "to Martin's Landing"), so all four lines are stored takes, no voice model. Main Event Alpharetta's clip set to the film's pan_lr for the cut and put back. First 30 s looked at: no map.
+**Next steps**: Cardinal Lake goes to the re-plan batch (shown before it goes live). Northbrooke and Governors Preserve lose their maps in batch 2, Echelon in batch 3. White Columns' A/B.
 
 ---
 
@@ -1370,16 +1383,6 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 12:54 UTC — phase748.1: production OTA — the feed's retry (phase746) and Search's one-page typed search (phase748)
-
-**Objective**: Owner: 「ota」, told it carries another session's phase746 as well.
-**Actions**: `update:list` first — the last were phase745.1's (`dcaeb5f2…` / `95eaa0e7…`). Main `b12200f7`'s `apps/mobile` and `packages/shared` differ from those tags by phase746 (the feed tries again when its first page fails) and phase748 only; phase747/749 are server-side. Main whole from ws7, each runtime's `app.json` from its last `ota/` tag, `modules/` out; tsc 0 on that tree; both fingerprints checked before publishing.
-- 1.1.3 (27): `d4a725257a…` — group `203139b5-0046-4c44-9fc5-d2289d59543f`, tagged.
-- 1.1.2 (25): `e762540b14…` — group `f6977363-d4be-4a15-9a11-00613b813950`, tagged.
-**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `b12200f7`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
-
----
-
 ## 2026-12-07 12:55 UTC — phase749: the city summary refreshes once a day
 
 **Objective**: Owner, on phase747's hourly job: 「不用每小时 每天凌晨跑一次就行」.
@@ -1389,15 +1392,13 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-07 12:45 UTC — phase747: the city summary is a table refreshed every hour
+## 2026-12-07 12:54 UTC — phase748.1: production OTA — the feed's retry (phase746) and Search's one-page typed search (phase748)
 
-**Objective**: Owner, on phase746's finding that the feed's `city_geo_units` read ran past the anon 3 s timeout: 「城市汇总是offline job 数据不要求100%准确 过一段时间更新一次就好 不能实时计算 fix it！」.
-**Actions**:
-- `supabase/migrations/20261207130000_city_geo_units_table.sql` — the view is dropped and a table of the same name and columns takes its place (`id` primary key, + `refreshed_at`), RLS on with a public read policy, select granted to anon/authenticated. `refresh_city_geo_units()` (security definer, execute revoked from public/anon/authenticated) deletes and re-inserts in one transaction with the view's aggregate unchanged; the migration runs it once and schedules it on pg_cron as `refresh-city-geo-units` at minute 17 of every hour.
-- `lib/supabase/database.types.ts` — `city_geo_units` moved from Views to Tables, by hand (no local database on this host).
-- `lib/feed/geo-units.ts` — the header says what it reads now. The read itself is unchanged.
-**Decisions**: a table + pg_cron rather than a materialized view: a table carries RLS like every other, and `delete` + `insert` in one transaction never blocks a reader (`refresh materialized view` without `concurrently` does). Same name, so nothing that reads it changes. Up to an hour behind the communities by design.
-**Verified**: the whole migration run in a transaction on production and rolled back — 110 units, 8,706 communities, as the view gives; the cron row rolled back with it. Web tsc 0, vitest `lib/feed` 235.
+**Objective**: Owner: 「ota」, told it carries another session's phase746 as well.
+**Actions**: `update:list` first — the last were phase745.1's (`dcaeb5f2…` / `95eaa0e7…`). Main `b12200f7`'s `apps/mobile` and `packages/shared` differ from those tags by phase746 (the feed tries again when its first page fails) and phase748 only; phase747/749 are server-side. Main whole from ws7, each runtime's `app.json` from its last `ota/` tag, `modules/` out; tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `203139b5-0046-4c44-9fc5-d2289d59543f`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `f6977363-d4be-4a15-9a11-00613b813950`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `b12200f7`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
 
 ---
 
@@ -1414,6 +1415,18 @@ rotation, not on the way in.
 **Decisions**: his question about counts was about More; they went from every sheet and the kinds row as well — the same plainness everywhere, and the greyed option still keeps a buyer from choosing their way to nothing. "Home size" keeps its name: a community has no size of its own.
 **Verified**: mobile tsc 0, biome clean on the changed files, vitest mobile 1268. Not seen on a device.
 **Next steps**: an OTA on his word.
+
+---
+
+## 2026-12-07 12:45 UTC — phase747: the city summary is a table refreshed every hour
+
+**Objective**: Owner, on phase746's finding that the feed's `city_geo_units` read ran past the anon 3 s timeout: 「城市汇总是offline job 数据不要求100%准确 过一段时间更新一次就好 不能实时计算 fix it！」.
+**Actions**:
+- `supabase/migrations/20261207130000_city_geo_units_table.sql` — the view is dropped and a table of the same name and columns takes its place (`id` primary key, + `refreshed_at`), RLS on with a public read policy, select granted to anon/authenticated. `refresh_city_geo_units()` (security definer, execute revoked from public/anon/authenticated) deletes and re-inserts in one transaction with the view's aggregate unchanged; the migration runs it once and schedules it on pg_cron as `refresh-city-geo-units` at minute 17 of every hour.
+- `lib/supabase/database.types.ts` — `city_geo_units` moved from Views to Tables, by hand (no local database on this host).
+- `lib/feed/geo-units.ts` — the header says what it reads now. The read itself is unchanged.
+**Decisions**: a table + pg_cron rather than a materialized view: a table carries RLS like every other, and `delete` + `insert` in one transaction never blocks a reader (`refresh materialized view` without `concurrently` does). Same name, so nothing that reads it changes. Up to an hour behind the communities by design.
+**Verified**: the whole migration run in a transaction on production and rolled back — 110 units, 8,706 communities, as the view gives; the cron row rolled back with it. Web tsc 0, vitest `lib/feed` 235.
 
 ---
 
@@ -1630,6 +1643,31 @@ What kept the cards away is the app: `useFeedPool` never asks again after a fail
 **Learnings**: none new.
 **Next steps**: none.
 
+## 2026-12-07 02:20 UTC — phase731: Cumming's film ends on its page
+
+**Objective**: Owner: 「做cummimg 如果一遍过 就批量做剩下的 都是管线来做对吧 不需要我们手动干预」, then 「先让我cumming」 — Cumming live before the rest.
+**Actions**: Cumming's order was already its own (the last on Overview → Schools → Homes → Commute → Life once the other three changed), so the script is untouched. `pnpm city:around cumming-ga --limits …` — limits stored (OpenStreetMap), 21 pictured places inside them linked, 20 places named by the model (none needed a lookup), 42 notes written; no Google call. `tour cumming-ga --city --steps plan,generate,assemble` (run `93048f7e…`): assembly `372f89db…` ready, whole `3a5ce2b76d92d14511cf0f9bee5e1fa3` 119.0 s, body `5d9307687f3213bed881a6f1421f4a1f` 116.6 s, 26 clips, none skipped, audio on both. `cumming-ga` into `AROUND_CITIES`.
+**Seen**: the film is 4.5 s longer than the cut it replaces (114.5 s) with the same script — ten shared clips had been re-rendered at a community film's lengths (the drift noted 2026-11-24) and `generate` put them back to this film's. Read against production the page holds 28 places in six kinds, a sentence on each.
+**Answer given on "pipeline, no hands"**: three commands a city and one line in `AROUND_CITIES`; I stop for a refused plan, a change to the words, or a page that reads wrong.
+**Next steps**: Buford, Duluth, Peachtree Corners and Sugar Hill are running the same three commands; switched on together once read.
+
+## 2026-12-07 01:20 UTC — phase727: the page's own photo rule — an interior stands in when a place has no exterior
+
+**Objective**: Owner on phase726's finding (the city's best-known gyms, restaurants and play parks have only interior photos, and the film's editorial rule kept them off the page): 「结尾页按照你说的建议」. Also 「不用压回去」 (Johns Creek stays 2:06.5) and 「不用换」 (Medley keeps its photo).
+**Actions**: `lib/communities/around.ts` `pagePhotoRank` — a tile's photo is an exterior that passes `initialVerdict` when the place has one, else an interior; food close-ups, pets, logos, maps, anything the tagger calls unusable and anything a PERSON rejected stay out (the film filter's own `rejected` stamp on an interior does not count against the page). The reader no longer drops `rejected` rows in SQL and reads `reviewed_by`. Films are untouched. 3 tests. `city:around`: a named place is matched to the library when one name holds the other, and a place found by lookup that the library already pictures is not counted as new; pictured = any stored photo.
+**Run for the three cities** (`pnpm city:around`): Johns Creek 17 named, Suwanee 19, Alpharetta 21 — about seven lookups each, several of which found places the library already had under a longer name (the reason for the looser match; ~$0.2 a city spent, part of it wasted).
+**Result, read against production**: Johns Creek 35 places — Things to do is The Country Club of the South, Crunch Fitness, Ninja Kidz Action Park, Catch Air, Regal Medlock Crossing, Life Time; Iron Tribe Fitness is gone. Alpharetta 33 (Topgolf, Pappadeaux, Delbar, North Point Mall in). Suwanee 30.
+**Seen on Johns Creek's sheet of 35**: Divine Coffee's tile is its room with two customers at a table (the tagger passed it); Market at Haynes Bridge's is the inside of one of its shops. Left; told to him.
+**Verified**: web tsc 0, vitest lib/communities 130.
+
+## 2026-12-07 00:20 UTC — phase725.1: production OTA — phase722, phase723, phase725
+
+**Objective**: Owner: 「ota全部」.
+**Actions**: `update:list` — last were phase717.1's (`a19d93c0…` / `4fc89271…`). Main `2077963c`'s `apps/mobile` differs from those tags by phase722 (a city's page shows no distances), phase723 (the city card's button says "Community") and phase725 (the end page's two buttons side by side) only — no other session's app change was waiting. Main whole, usual recipe from ws8 (each runtime's `app.json` from its last tag, `modules/` out); tsc 0 on that tree; both fingerprints checked before publishing.
+- 1.1.3 (27): `d4a725257a…` — group `4dd7ecac-0d26-48d9-bb32-65caa8711af1`, tagged.
+- 1.1.2 (25): `e762540b14…` — group `ad5276b2-845d-4b06-950a-5a4de1bdb69b`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `2077963c`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-07 00:16 UTC — phase735: a second ask for the kinds a city's page shows few of
 
 **Objective**: owner on the batch cities' pages: 「修薄的问题 其他不用重做」. Buford and Sugar Hill showed 20 places, Duluth 22; Buford had 2 Outdoors and 1 Shopping, Sugar Hill and Duluth no Shopping row.
@@ -1660,15 +1698,6 @@ What kept the cards away is the app: `useFeedPool` never asks again after a fail
 
 ---
 
-## 2026-12-07 00:09 UTC — phase733: the liked-places sheet's heart keeps its shape; RECENT missing on his phone, cause not found
-
-(Merged as "phase731" — `2d87ff72` / `567197ac` — a number another session had taken minutes before; renumbered here.)
-
-**Objective**: owner, on a screenshot of phase730's sheet: 「修爱心形状」 and 「之前的history section怎么没了？」.
-**Actions**: `components/you/LikedPlacesSheet.tsx` — the filled heart passes `matchOutline`, as the card's does: the fill font is set 1.18× larger and its heart's em box overflows the slot, clipping the right edge (the same bug as 2026-11-25's 「爱心点击以后就变形了」, documented on `RedlineIcon`).
-**Issues**: RECENT ("history") is drawn only when `useFeedSession.recent` is non-empty, unchanged by phase730 (the diff from the last OTA tag touched only the preferences card). `recent` syncs with the account (`state/taste-sync.ts`) while the hearts live in Saved, so nine hearts with an empty RECENT fits "Reset preferences" (`clearSignals` empties `recent`, keeps Saved). Reading his `buyer_tastes` row to confirm was refused by the auto-mode classifier; asked him instead.
-**Verified**: mobile tsc 0, biome clean on the file. Not seen on a phone by me.
-
 ## 2026-12-07 00:10 UTC — phase732: every city film ends on its page — Buford, Duluth, Peachtree Corners, Sugar Hill
 
 **Objective**: Owner, having watched Cumming (phase731): 「cumming的视频很好 全部打开开关」.
@@ -1681,13 +1710,23 @@ What kept the cards away is the app: `useFeedPool` never asks again after a fail
 **State at the merge**: Duluth's, Peachtree Corners' and Sugar Hill's assemblies were still rendering. Until each lands its card plays the film it has, stopped where its end card begins, and shows the page; the cut without the card takes over when the assembly is ready. Read and reported to him after.
 **Spend**: twelve place lookups (~$0.5) and the notes calls (cents). No Seedance.
 
-## 2026-12-07 02:20 UTC — phase731: Cumming's film ends on its page
+## 2026-12-07 00:09 UTC — phase733: the liked-places sheet's heart keeps its shape; RECENT missing on his phone, cause not found
 
-**Objective**: Owner: 「做cummimg 如果一遍过 就批量做剩下的 都是管线来做对吧 不需要我们手动干预」, then 「先让我cumming」 — Cumming live before the rest.
-**Actions**: Cumming's order was already its own (the last on Overview → Schools → Homes → Commute → Life once the other three changed), so the script is untouched. `pnpm city:around cumming-ga --limits …` — limits stored (OpenStreetMap), 21 pictured places inside them linked, 20 places named by the model (none needed a lookup), 42 notes written; no Google call. `tour cumming-ga --city --steps plan,generate,assemble` (run `93048f7e…`): assembly `372f89db…` ready, whole `3a5ce2b76d92d14511cf0f9bee5e1fa3` 119.0 s, body `5d9307687f3213bed881a6f1421f4a1f` 116.6 s, 26 clips, none skipped, audio on both. `cumming-ga` into `AROUND_CITIES`.
-**Seen**: the film is 4.5 s longer than the cut it replaces (114.5 s) with the same script — ten shared clips had been re-rendered at a community film's lengths (the drift noted 2026-11-24) and `generate` put them back to this film's. Read against production the page holds 28 places in six kinds, a sentence on each.
-**Answer given on "pipeline, no hands"**: three commands a city and one line in `AROUND_CITIES`; I stop for a refused plan, a change to the words, or a page that reads wrong.
-**Next steps**: Buford, Duluth, Peachtree Corners and Sugar Hill are running the same three commands; switched on together once read.
+(Merged as "phase731" — `2d87ff72` / `567197ac` — a number another session had taken minutes before; renumbered here.)
+
+**Objective**: owner, on a screenshot of phase730's sheet: 「修爱心形状」 and 「之前的history section怎么没了？」.
+**Actions**: `components/you/LikedPlacesSheet.tsx` — the filled heart passes `matchOutline`, as the card's does: the fill font is set 1.18× larger and its heart's em box overflows the slot, clipping the right edge (the same bug as 2026-11-25's 「爱心点击以后就变形了」, documented on `RedlineIcon`).
+**Issues**: RECENT ("history") is drawn only when `useFeedSession.recent` is non-empty, unchanged by phase730 (the diff from the last OTA tag touched only the preferences card). `recent` syncs with the account (`state/taste-sync.ts`) while the hearts live in Saved, so nine hearts with an empty RECENT fits "Reset preferences" (`clearSignals` empties `recent`, keeps Saved). Reading his `buyer_tastes` row to confirm was refused by the auto-mode classifier; asked him instead.
+**Verified**: mobile tsc 0, biome clean on the file. Not seen on a phone by me.
+
+## 2026-12-07 00:05 UTC — phase726: research is asked for the places a city is known for — and the page's real limit is the film's photo rule
+
+**Objective**: Owner, on my proposal of a per-kind popularity search for the city page (~$0.35 a city): 「research的结果应该已经包含了热门景点 如果没有 改进prompt就好 不要单独搜索这一步 尽量在前几步把ai用到极致」, then 「go」.
+**Actions**: `buildCityResearchPrompt` asks for `known` — four or five places of each kind (outdoors, do, eat, shop, errands) a resident would name first, each with one sentence; `buildCityKnownPrompt` is the same ask alone for a city researched before it. `lib/cities/known.ts` `parseKnownPlaces` (3 tests). `city:around` step 4: the names from the newest research that carries them, else that one call; a name the library pictures is linked, any other is looked up once by name inside the limits, given two photos, tagged, and its sentence kept as the place's note. No search by popularity.
+**Johns Creek**: the call named places almost all of which the library already held; four were new to the city (Life Time Johns Creek, Trattoria One41, Saddlebrook Shopping Center, Trader Joe's). The page did not change: 33 places, Iron Tribe Fitness still listed.
+**Found — what I had told him was wrong**: I said Crunch Fitness, Catch Air and Life Time were missing "because the library has no photo of them". It has. Catch Air holds three, Crunch three, Sugo three — every one an interior or a plate of food, and `initialVerdict` (the film's editorial rule, phase511/521: no food, no business interior) refuses those for the page too. A gym, a restaurant and an indoor play park are photographed from the inside; the rule that keeps a film off dining rooms keeps the city's best-known places off its page. Fetching more photos or naming better places does not help while the page is held to the film's rule.
+**Not decided (his)**: whether the page may show an interior when a place has no exterior (never a photo the tagger calls unusable, never people) — put to him.
+**Verified**: web tsc 0, vitest lib/cities/known 3; `city:around johns-creek-ga` ran end to end. Spend: one model call, four lookups, eight photos — about $0.2.
 
 ## 2026-12-06 23:59 UTC — phase730.1: production OTA — phase730
 
@@ -1696,6 +1735,14 @@ What kept the cards away is the app: `useFeedPool` never asks again after a fail
 - 1.1.3 (27): `d4a725257a…` — group `28eda1e4-8ebb-437f-a367-e7f77442df49`, tagged.
 - 1.1.2 (25): `e762540b14…` — group `f103be16-6663-4bc7-bd2e-d0a10c7b64f6`, tagged.
 **State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `15e86fdd`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
+
+## 2026-12-06 23:55 UTC — phase725: the end page's two ways on, side by side
+
+**Objective**: owner picked "C" off `/demos/end-page-buttons-v2` (phase724).
+**Actions**: `components/community/AroundPage.tsx` — `more` / `deck` sit in one row (`styles.ways`), each half the width, 54 pt tall: the card's own icon (the "i" ring; one house or two) then its words on two lines, the first filled green, the second outlined; no "›". Props gain `lines` (what shows) next to `label` (read aloud), and `deck.icon`. `CommunityFace.tsx` passes "More about" / name and "Communities" or "Homes for sale" / "in <name>". The round buttons' `ActionGlyph` moved to `components/cards/ActionGlyph.tsx` so both use it.
+**Decisions**: 14 pt (was 15) with `adjustsFontSizeToFit` down to 0.8 — half the page leaves ~110 pt for a line, and "Homes for sale" / "in Peachtree Corners" are at that edge. Split the words in the face, not by parsing the label.
+**Verified**: mobile tsc 0, biome clean on the three files, vitest 1232. Not seen on a phone yet.
+**Next steps**: reaches the store app only with an OTA — on his word.
 
 ## 2026-12-06 23:52 UTC — phase730: the You page's priority dots fill from the first, and the liked places can be un-liked from the facts
 
@@ -1726,40 +1773,6 @@ What kept the cards away is the app: `useFeedPool` never asks again after a fail
 **Actions**: `apps/web/public/demos/you-preferences-v1/` (Chinese, tappable, figures marked as examples): today's dots; A — 20 pt dots filling from the first up to the chosen step (one grey dot for "Not really"), the step's words under the name; B — the step's words at the right, a sheet of four to choose from. Then today's read-only facts beside a proposal: a "3 places you liked ›" row opening the list of liked places, a heart on each to un-like, the facts recomputed on the way back — it edits the likes themselves, no second store.
 **Decisions**: recommended A (fewest changes, still one tap). Did not offer free-text overrides of the facts: phase418 kept "what you said" and "what Percho sees" apart on purpose, and an override would be a third thing to keep in sync.
 **Next steps**: on his letters, change `prioStep*` and the row in `app/(tabs)/you.tsx` (and, if chosen, a liked-places screen); mobile, so it reaches the store app with an OTA.
-
-## 2026-12-07 01:20 UTC — phase727: the page's own photo rule — an interior stands in when a place has no exterior
-
-**Objective**: Owner on phase726's finding (the city's best-known gyms, restaurants and play parks have only interior photos, and the film's editorial rule kept them off the page): 「结尾页按照你说的建议」. Also 「不用压回去」 (Johns Creek stays 2:06.5) and 「不用换」 (Medley keeps its photo).
-**Actions**: `lib/communities/around.ts` `pagePhotoRank` — a tile's photo is an exterior that passes `initialVerdict` when the place has one, else an interior; food close-ups, pets, logos, maps, anything the tagger calls unusable and anything a PERSON rejected stay out (the film filter's own `rejected` stamp on an interior does not count against the page). The reader no longer drops `rejected` rows in SQL and reads `reviewed_by`. Films are untouched. 3 tests. `city:around`: a named place is matched to the library when one name holds the other, and a place found by lookup that the library already pictures is not counted as new; pictured = any stored photo.
-**Run for the three cities** (`pnpm city:around`): Johns Creek 17 named, Suwanee 19, Alpharetta 21 — about seven lookups each, several of which found places the library already had under a longer name (the reason for the looser match; ~$0.2 a city spent, part of it wasted).
-**Result, read against production**: Johns Creek 35 places — Things to do is The Country Club of the South, Crunch Fitness, Ninja Kidz Action Park, Catch Air, Regal Medlock Crossing, Life Time; Iron Tribe Fitness is gone. Alpharetta 33 (Topgolf, Pappadeaux, Delbar, North Point Mall in). Suwanee 30.
-**Seen on Johns Creek's sheet of 35**: Divine Coffee's tile is its room with two customers at a table (the tagger passed it); Market at Haynes Bridge's is the inside of one of its shops. Left; told to him.
-**Verified**: web tsc 0, vitest lib/communities 130.
-
-## 2026-12-07 00:05 UTC — phase726: research is asked for the places a city is known for — and the page's real limit is the film's photo rule
-
-**Objective**: Owner, on my proposal of a per-kind popularity search for the city page (~$0.35 a city): 「research的结果应该已经包含了热门景点 如果没有 改进prompt就好 不要单独搜索这一步 尽量在前几步把ai用到极致」, then 「go」.
-**Actions**: `buildCityResearchPrompt` asks for `known` — four or five places of each kind (outdoors, do, eat, shop, errands) a resident would name first, each with one sentence; `buildCityKnownPrompt` is the same ask alone for a city researched before it. `lib/cities/known.ts` `parseKnownPlaces` (3 tests). `city:around` step 4: the names from the newest research that carries them, else that one call; a name the library pictures is linked, any other is looked up once by name inside the limits, given two photos, tagged, and its sentence kept as the place's note. No search by popularity.
-**Johns Creek**: the call named places almost all of which the library already held; four were new to the city (Life Time Johns Creek, Trattoria One41, Saddlebrook Shopping Center, Trader Joe's). The page did not change: 33 places, Iron Tribe Fitness still listed.
-**Found — what I had told him was wrong**: I said Crunch Fitness, Catch Air and Life Time were missing "because the library has no photo of them". It has. Catch Air holds three, Crunch three, Sugo three — every one an interior or a plate of food, and `initialVerdict` (the film's editorial rule, phase511/521: no food, no business interior) refuses those for the page too. A gym, a restaurant and an indoor play park are photographed from the inside; the rule that keeps a film off dining rooms keeps the city's best-known places off its page. Fetching more photos or naming better places does not help while the page is held to the film's rule.
-**Not decided (his)**: whether the page may show an interior when a place has no exterior (never a photo the tagger calls unusable, never people) — put to him.
-**Verified**: web tsc 0, vitest lib/cities/known 3; `city:around johns-creek-ga` ran end to end. Spend: one model call, four lookups, eight photos — about $0.2.
-
-## 2026-12-07 00:20 UTC — phase725.1: production OTA — phase722, phase723, phase725
-
-**Objective**: Owner: 「ota全部」.
-**Actions**: `update:list` — last were phase717.1's (`a19d93c0…` / `4fc89271…`). Main `2077963c`'s `apps/mobile` differs from those tags by phase722 (a city's page shows no distances), phase723 (the city card's button says "Community") and phase725 (the end page's two buttons side by side) only — no other session's app change was waiting. Main whole, usual recipe from ws8 (each runtime's `app.json` from its last tag, `modules/` out); tsc 0 on that tree; both fingerprints checked before publishing.
-- 1.1.3 (27): `d4a725257a…` — group `4dd7ecac-0d26-48d9-bb32-65caa8711af1`, tagged.
-- 1.1.2 (25): `e762540b14…` — group `ad5276b2-845d-4b06-950a-5a4de1bdb69b`, tagged.
-**State**: the store app's JS equals main's `apps/mobile`; the next diff starts from `2077963c`. Not seen on a device by me. Arrives on the second cold start. Undo: `eas update:rollback --channel production`.
-
-## 2026-12-06 23:55 UTC — phase725: the end page's two ways on, side by side
-
-**Objective**: owner picked "C" off `/demos/end-page-buttons-v2` (phase724).
-**Actions**: `components/community/AroundPage.tsx` — `more` / `deck` sit in one row (`styles.ways`), each half the width, 54 pt tall: the card's own icon (the "i" ring; one house or two) then its words on two lines, the first filled green, the second outlined; no "›". Props gain `lines` (what shows) next to `label` (read aloud), and `deck.icon`. `CommunityFace.tsx` passes "More about" / name and "Communities" or "Homes for sale" / "in <name>". The round buttons' `ActionGlyph` moved to `components/cards/ActionGlyph.tsx` so both use it.
-**Decisions**: 14 pt (was 15) with `adjustsFontSizeToFit` down to 0.8 — half the page leaves ~110 pt for a line, and "Homes for sale" / "in Peachtree Corners" are at that edge. Split the words in the face, not by parsing the label.
-**Verified**: mobile tsc 0, biome clean on the three files, vitest 1232. Not seen on a phone yet.
-**Next steps**: reaches the store app only with an OTA — on his word.
 
 ## 2026-12-06 23:40 UTC — phase724: demo — the end page's two ways on, side by side
 
@@ -1977,6 +1990,34 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Not done**: worker-side findings (Spotlight: the agent's replicated-voice lines and the HeyGen portrait are bought again by every assembly; a kept-sound re-cut can lose the portrait; superseded Stream copies are never pruned) — reported, not changed. Google's terms on keeping place content beyond the place id were raised with the owner; the library was already kept, this leans on it more.
 **Next steps**: owner looks at the comparison; on his word `generate,assemble` for Windward (that makes it live) and `windward` into `AROUND_COMMUNITIES`. A second `around` run after the photo fix would add pictured places only.
 
+## 2026-12-05 07:55 UTC — phase699: production OTA — phase698 (a picked place with the community; the place card)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — nothing since phase697; main `8a9afe14` whole differs from it by phase698's app files only (`AroundPage.tsx`, `around/[slug].tsx`, `lib/community/around(.test).ts`). Usual recipe; tsc 0.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `dd63cef1-a906-40b4-a63e-c056b560d148`, tagged.
+- 1.1.2 (25): fingerprint `e762540b…` — group `6ebddc46-d749-487a-ab44-289af6b93364`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `8a9afe14`. Not seen on a device by me.
+
+## 2026-12-05 07:40 UTC — phase698: a picked place is shown with the community; its card says the distance from where, whose rating, and one sentence on every place
+
+**Objective**: Owner: 「点击某个highlight照片 redirect到地图 是单独的一个点 不够直观下面的距离数据是相对community的 / 下面的框框里 应该包括照片 名字 距离 Google评分（写清楚Google review）去掉xx reviews since we dont show them, and we need to add one highlight sentence for this poi on what it is and what you use it for, or why it is good - this we should modify the research prompt to get from the pipeline」.
+**Found**: research wrote a line only for places it named itself; the page's places come from the map search, so 13 of Avensong's 29 had one.
+**Actions**:
+- Mobile: `/around/<slug>?place=` opens on the community AND the place (`pairRegion`, the pair above the card), a dashed line from the heart to the picked place. `PlaceCard`: kind · "0.7 mi from Avensong", "★ 4.4 on Google reviews" (no count), the sentence.
+- Pipeline: the research prompt's AROUND line is now one sentence, 18 words — what it is, what you use it for or why it is good. `around` step: `placeNotes` — research's lines, then ONE from-memory call (`buildPlaceNotesPrompt`, the research model, 4k tokens out, short ids) for every linked place without one; `parsePlaceNotes` keeps strings of ≤ 160 chars. `pnpm tour <slug> --steps around --notes-only` writes notes without the map search.
+- Avensong: `--notes-only` on run `4bf46f7a…` — 53 written, 80 notes; the live `/around` has a sentence on all 29.
+**Cost**: one extra Gemini flash call per community run (15 s, a few cents at most).
+**Risks**: the new sentences are from the model's memory, not checked ("two championship thirty-six-hole courses"); Wills Park Recreation Center wears Wills Park's line (research's name matching).
+**Verified**: web tsc 0, around-step tests 4; mobile tsc 0, vitest 1223. **Not on a device.** No OTA.
+
+## 2026-12-05 07:35 UTC — phase703.1: production OTA — phase703 (Explore page buttons draw at once)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — last was phase701 (`8f574a73…` / `a99b612f…`); main `50f985b8` differs from it in `apps/mobile` by phase703's `FilmRecutBar.tsx` + `PlaceDeckLink.tsx` and phase704's `share-link.test.ts` (test only, not in the bundle). Main whole, usual recipe from ws6; tsc 0.
+- 1.1.3 (27): runtime `d4a72525…` — group `356fd856-ea5c-4e59-96f5-ca4b0f874f98`, tagged.
+- 1.1.2 (25): runtime `e762540b…` — group `b470c0d9-0cd1-4993-80f3-3e7c7e179e29`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `50f985b8`. Not seen on a device by me.
+
 ## 2026-12-05 07:26 UTC — phase706: the after-film map also shows the film's own places
 
 **Objective**: owner, on Avensong's "29 more places nearby" → Map: 「地图里有视频里包括的pois吗」. It did not — `groupAround` drops every `poi_id` in the live film's `ordered_clips` (phase663), and the map draws the same list. Offered (1) film places on the map only, page count unchanged, or (2) fold them into the count; he picked 1, 「不用区分 in the film」 — drawn exactly like the rest.
@@ -1986,13 +2027,15 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Resolution**: run against production for Avensong: page 29, `filmPlaces` 9 (Avensong Clubhouse, Cambridge HS, Cogburn Woods ES, Freedom Park, North Park, Target, Windward Park & Ride, Brooklyn Joe's Milton, Planet Fitness), all nine photo URLs 200 image/jpeg. Web + mobile tests, typecheck pass; biome clean on the touched files. The store app ignores `filmPlaces` until an OTA — not published, awaiting his word.
 **Next steps**: OTA on his go (both runtimes, tag each group).
 
-## 2026-12-05 07:35 UTC — phase703.1: production OTA — phase703 (Explore page buttons draw at once)
+## 2026-12-05 07:20 UTC — phase703: Explore page buttons draw at once
 
-**Objective**: Owner: 「ota」.
-**Actions**: `update:list` — last was phase701 (`8f574a73…` / `a99b612f…`); main `50f985b8` differs from it in `apps/mobile` by phase703's `FilmRecutBar.tsx` + `PlaceDeckLink.tsx` and phase704's `share-link.test.ts` (test only, not in the bundle). Main whole, usual recipe from ws6; tsc 0.
-- 1.1.3 (27): runtime `d4a72525…` — group `356fd856-ea5c-4e59-96f5-ca4b0f874f98`, tagged.
-- 1.1.2 (25): runtime `e762540b…` — group `b470c0d9-0cd1-4993-80f3-3e7c7e179e29`, tagged.
-**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `50f985b8`. Not seen on a device by me.
+**Objective**: owner: the buttons on an Explore page ("Communities in …" / "Homes in …", Re-cut video) 「总是过几秒才load出来」.
+**Issues**: both drew only after their own request answered, and both requests start only once the page's data has landed. The place pool (`/api/mobile/feed?city=…`) took 2.5–3.2 s uncached (0.1–0.2 s cached; ~400 KB for a city, read just to know whether any community is in it). `FilmRecutBar` returned null until `GET /film-recut` answered.
+**Actions**:
+- `PlaceDeckLink.tsx`: until the answer, shown by this place's last answer this session (`hasDeck` map), else by the feed's whole pool run through `placePool` — the same test `placeWithin` uses to put the pill over the place's card. The answer then rules (hides it if the deck is empty). A non-empty answer primes the place page's pool at once, so a revisit starts with a deck.
+- `FilmRecutBar.tsx`: drawn at once for a reviewer — the film's last answer this session (`lastAnswer` map), else "Checking for changes…" with "Review photos" (needs no answer) until the server says whether Re-cut applies.
+**Decisions**: no server change — a deck count on the detail endpoints would duplicate the client's deck rules (test homes, videos-only). Session-memory caches only; nothing persisted.
+**Remaining risk**: first open of a place the feed has not paged in yet still waits for the answer; a stale hint can show the deck button and then remove it. Re-cut on a first open still appears only once the answer comes back. Not seen on a device. tsc + biome clean.
 
 ## 2026-12-05 07:10 UTC — phase705: the shared film fills the screen
 
@@ -2010,16 +2053,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Not verified — needs his phone**: whether WeChat lets `x-safari-https:` through (it whitelists schemes; if not, the pointer shows, as in phase700). A buyer WITHOUT the app who reaches Safari this way gets Safari's "cannot open the page" alert from `percho://`, then the page as normal.
 **Open**: full-screen film — asked him (phase702 reply), unanswered.
 
-## 2026-12-05 07:20 UTC — phase703: Explore page buttons draw at once
-
-**Objective**: owner: the buttons on an Explore page ("Communities in …" / "Homes in …", Re-cut video) 「总是过几秒才load出来」.
-**Issues**: both drew only after their own request answered, and both requests start only once the page's data has landed. The place pool (`/api/mobile/feed?city=…`) took 2.5–3.2 s uncached (0.1–0.2 s cached; ~400 KB for a city, read just to know whether any community is in it). `FilmRecutBar` returned null until `GET /film-recut` answered.
-**Actions**:
-- `PlaceDeckLink.tsx`: until the answer, shown by this place's last answer this session (`hasDeck` map), else by the feed's whole pool run through `placePool` — the same test `placeWithin` uses to put the pill over the place's card. The answer then rules (hides it if the deck is empty). A non-empty answer primes the place page's pool at once, so a revisit starts with a deck.
-- `FilmRecutBar.tsx`: drawn at once for a reviewer — the film's last answer this session (`lastAnswer` map), else "Checking for changes…" with "Review photos" (needs no answer) until the server says whether Re-cut applies.
-**Decisions**: no server change — a deck count on the detail endpoints would duplicate the client's deck rules (test homes, videos-only). Session-memory caches only; nothing persisted.
-**Remaining risk**: first open of a place the feed has not paged in yet still waits for the answer; a stale hint can show the deck button and then remove it. Re-cut on a first open still appears only once the answer comes back. Not seen on a device. tsc + biome clean.
-
 ## 2026-12-05 07:05 UTC — phase701.1: production OTA — phase701 (Explore page deck button names the place)
 
 **Objective**: Owner: 「ota」.
@@ -2027,6 +2060,14 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 - 1.1.3 (27): runtime `d4a72525…` — group `8f574a73-2b56-4e37-a788-82cc8cd38739`, tagged.
 - 1.1.2 (25): runtime `e762540b…` — group `a99b612f-d7e6-4321-89ca-a2ddf9122d12`, tagged.
 **State**: the store app's JS equals main's `apps/mobile`; next diff starts from `d32c3469`. Not seen on a device by me.
+
+## 2026-12-05 07:00 UTC — phase697: production OTA — phase696 (the Explore page's Tools, short lines)
+
+**Objective**: Owner: 「ota」.
+**Actions**: `update:list` — nothing since phase695; main `017fa93f` whole differs from it by `ResourceGrid.tsx` only. Usual recipe (`modules/` out, `savePhotosPermission` false, version lines); tsc 0.
+- 1.1.3 (27): fingerprint `d4a72525…` — group `fe0f628a-ca6a-465d-91e7-10af6632d9b0`, tagged.
+- 1.1.2 (25): fingerprint `e762540b…` — group `0c5373c0-775b-4519-bd64-ab366e44ecbb`, tagged.
+**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `017fa93f`. Not seen on a device by me.
 
 ## 2026-12-05 06:55 UTC — phase702: in WeChat the shared film's button says "Open in Safari to open the Percho app"
 
@@ -2049,34 +2090,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Actions**: `watchCta` (`lib/share/app-links.ts`) sets `wechat` for an iPhone whose user agent says `MicroMessenger`; `WatchFilm` then turns both app buttons (under the film, on the end card) into a full-screen pointer: ↗ "Tap ··· at the top right, then Open in Safari", "With the Percho app on this phone, <name> opens right in the app." Tap anywhere closes it. Test added. tsc 0, biome clean, `app-links.test.ts` 10/10.
 **Not verified**: that WeChat's Open in Safari reaches the app rather than Safari. It hands the URL to iOS (`openURL`), which routes a claimed link to its app; if it lands in Safari instead, Safari's banner at the top opens the app on the same card. Owner to try on his phone.
 **Limits**: in WeChat the button cannot be counted at `/app` — it no longer goes there.
-
-## 2026-12-05 07:55 UTC — phase699: production OTA — phase698 (a picked place with the community; the place card)
-
-**Objective**: Owner: 「ota」.
-**Actions**: `update:list` — nothing since phase697; main `8a9afe14` whole differs from it by phase698's app files only (`AroundPage.tsx`, `around/[slug].tsx`, `lib/community/around(.test).ts`). Usual recipe; tsc 0.
-- 1.1.3 (27): fingerprint `d4a72525…` — group `dd63cef1-a906-40b4-a63e-c056b560d148`, tagged.
-- 1.1.2 (25): fingerprint `e762540b…` — group `6ebddc46-d749-487a-ab44-289af6b93364`, tagged.
-**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `8a9afe14`. Not seen on a device by me.
-
-## 2026-12-05 07:40 UTC — phase698: a picked place is shown with the community; its card says the distance from where, whose rating, and one sentence on every place
-
-**Objective**: Owner: 「点击某个highlight照片 redirect到地图 是单独的一个点 不够直观下面的距离数据是相对community的 / 下面的框框里 应该包括照片 名字 距离 Google评分（写清楚Google review）去掉xx reviews since we dont show them, and we need to add one highlight sentence for this poi on what it is and what you use it for, or why it is good - this we should modify the research prompt to get from the pipeline」.
-**Found**: research wrote a line only for places it named itself; the page's places come from the map search, so 13 of Avensong's 29 had one.
-**Actions**:
-- Mobile: `/around/<slug>?place=` opens on the community AND the place (`pairRegion`, the pair above the card), a dashed line from the heart to the picked place. `PlaceCard`: kind · "0.7 mi from Avensong", "★ 4.4 on Google reviews" (no count), the sentence.
-- Pipeline: the research prompt's AROUND line is now one sentence, 18 words — what it is, what you use it for or why it is good. `around` step: `placeNotes` — research's lines, then ONE from-memory call (`buildPlaceNotesPrompt`, the research model, 4k tokens out, short ids) for every linked place without one; `parsePlaceNotes` keeps strings of ≤ 160 chars. `pnpm tour <slug> --steps around --notes-only` writes notes without the map search.
-- Avensong: `--notes-only` on run `4bf46f7a…` — 53 written, 80 notes; the live `/around` has a sentence on all 29.
-**Cost**: one extra Gemini flash call per community run (15 s, a few cents at most).
-**Risks**: the new sentences are from the model's memory, not checked ("two championship thirty-six-hole courses"); Wills Park Recreation Center wears Wills Park's line (research's name matching).
-**Verified**: web tsc 0, around-step tests 4; mobile tsc 0, vitest 1223. **Not on a device.** No OTA.
-
-## 2026-12-05 07:00 UTC — phase697: production OTA — phase696 (the Explore page's Tools, short lines)
-
-**Objective**: Owner: 「ota」.
-**Actions**: `update:list` — nothing since phase695; main `017fa93f` whole differs from it by `ResourceGrid.tsx` only. Usual recipe (`modules/` out, `savePhotosPermission` false, version lines); tsc 0.
-- 1.1.3 (27): fingerprint `d4a72525…` — group `fe0f628a-ca6a-465d-91e7-10af6632d9b0`, tagged.
-- 1.1.2 (25): fingerprint `e762540b…` — group `0c5373c0-775b-4519-bd64-ab366e44ecbb`, tagged.
-**State**: the store app's JS equals main's `apps/mobile`; next diff starts from `017fa93f`. Not seen on a device by me.
 
 ## 2026-12-05 06:45 UTC — phase696: the Explore page's Tools is six short lines
 
@@ -2143,6 +2156,12 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Actions**: `AroundPage.titleAction` — a control at the right end of the "N more places nearby" line, armed like the page's own. `CommunityFace` passes its Explore there as a 36 pt green disc (same glyph, `EXPLORE_TAP_TARGET`) and leaves it out of the lower-right column while the page is up; Homes stays where it was. The Explore page's own hero has no such button and is unchanged.
 **Verified**: tsc, biome. Not on a device.
 
+## 2026-12-05 04:52 UTC — phase684: Delete account at the foot of the Account screen
+
+**Objective**: Owner: 「delete account 距离sign out 太近了。。。 需要者delete account吗？」. Kept: App Store Review Guideline 5.1.1(v) — an app that lets people create an account must let them delete it in the app.
+**Actions**: `app/account.tsx` — Delete account leaves the body (it sat 28 pt under the card's last row, Sign out) for the foot of the screen (`marginTop: "auto"`, above the home indicator), in grey `ink3` instead of red; the confirm's Delete stays red/destructive.
+**Verified**: typecheck. Not on a device.
+
 ## 2026-12-05 04:50 UTC — phase689: all profiles rebuilt; Reddit links open outside the app
 
 **Objective**: Owner: 「重跑」 (phase688's links for every community), then, from the Tools grid: 「it says been blocked by network security for reddit and website」.
@@ -2151,6 +2170,13 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 - `openLink`: a reddit.com link goes to Safari / the Reddit app instead of the in-app sheet. "You've been blocked by network security" is Reddit's own page for a signed-out request it distrusts, and the sheet (SFSafariViewController) shares no cookies with Safari, so it is always signed out.
 **Not reproduced**: both links answer 200 from this Mac with an iPhone user agent. The community website (avensong.org) showing a block is not explained — a VPN or iCloud Private Relay address being refused by the site would do it, and opening outside the app would not change that. Asked him what the page says.
 **Verified**: mobile tsc. Not on a device.
+
+## 2026-12-05 04:43 UTC — phase683: feedback without an account (already so); the add tile is a plus; Sign in is a button
+
+**Objective**: Owner: 「允许未注册的用户提供反馈 去掉上传框里的那个screenshot字 注册的按钮不明显」.
+**Found**: feedback needs no account anywhere — the You tab's card with Send feedback is shown signed out, `/feedback` and the place pages' line have no sign-in gate, and `POST /api/mobile/feedback` takes no token (phase665.1's production test was sent without one → 200). Signed out, the form asks for an optional email.
+**Actions**: `app/feedback.tsx` — the add tile is a plus alone (larger), "Add a screenshot" kept as its accessibility label. `app/(tabs)/you.tsx` — signed out, the top right is a filled green "Sign in" pill (`colors.cta`, 40 pt) instead of green text.
+**Verified**: typecheck. Not on a device.
 
 ## 2026-12-05 04:20 UTC — phase688: Resources is "Tools"; Nextdoor, GreatSchools and Niche for every community; Redfin for Milton
 
@@ -2188,19 +2214,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Settled**: Resources stays on the Explore page AND gets the tab.
 **Open (his)**: ground D/E/F; Resources 1/2/3. Where the app gets the icons from (bundled for the known sites vs fetched) is undecided — a favicon service would be a new third party (CLAUDE.md §8).
 **Verified**: mobile tsc, biome. Not on a device. No OTA.
-
-## 2026-12-05 04:52 UTC — phase684: Delete account at the foot of the Account screen
-
-**Objective**: Owner: 「delete account 距离sign out 太近了。。。 需要者delete account吗？」. Kept: App Store Review Guideline 5.1.1(v) — an app that lets people create an account must let them delete it in the app.
-**Actions**: `app/account.tsx` — Delete account leaves the body (it sat 28 pt under the card's last row, Sign out) for the foot of the screen (`marginTop: "auto"`, above the home indicator), in grey `ink3` instead of red; the confirm's Delete stays red/destructive.
-**Verified**: typecheck. Not on a device.
-
-## 2026-12-05 04:43 UTC — phase683: feedback without an account (already so); the add tile is a plus; Sign in is a button
-
-**Objective**: Owner: 「允许未注册的用户提供反馈 去掉上传框里的那个screenshot字 注册的按钮不明显」.
-**Found**: feedback needs no account anywhere — the You tab's card with Send feedback is shown signed out, `/feedback` and the place pages' line have no sign-in gate, and `POST /api/mobile/feedback` takes no token (phase665.1's production test was sent without one → 200). Signed out, the form asks for an optional email.
-**Actions**: `app/feedback.tsx` — the add tile is a plus alone (larger), "Add a screenshot" kept as its accessibility label. `app/(tabs)/you.tsx` — signed out, the top right is a filled green "Sign in" pill (`colors.cta`, 40 pt) instead of green text.
-**Verified**: typecheck. Not on a device.
 
 ## 2026-12-05 01:35 UTC — phase682: demo — the page after the film: ground, a Resources tab, the heart
 
@@ -2515,19 +2528,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 
 ---
 
-## 2026-12-03 22:08 UTC — phase656: Echelon re-filmed with its own entrance, courts, golf course and aerials — the boundary checked first
-
-**Objective**: Owner: 「echelon为啥没有community 内部的内容」, then 「先确定范围 再加进去」.
-**Found**: Echelon had 0 `community_photos` and its film (run `24f172ea`, 20 shots) held 3 shots from inside — all one Google place, Echelon Golf Club; the other 17 were parks, schools, Publix, a vet. Three causes: (1) `echelonhomeowners.com` (GoDaddy Website Builder) gave "No images found" on all 12 pages — its one real photo, `front gate.jpg`, is a CSS background the site reader does not see; (2) Google has no other place inside the boundary; (3) the `listings` fallback (phase589) only runs on `no_community_footage`, and the golf club counted as `amenities`, so FMLS galleries were never asked — the run also predates the step.
-**Boundary ("range")**: the row came from Nextdoor "traditionsalpharetta"; that is Echelon's main street. Every FMLS row under SubdivisionName "Echelon" (Alpharetta) sits on Traditions Dr / Traditions Ct / Founders Dr E / Founders Ct, all inside the polygon (lng −84.307…−84.285, lat 34.188…34.201); the golf club (501 Founders Dr E) is inside too. Highlands at Echelon (Milton, county GIS) is a separate row to the south-west and was not touched.
-**Actions**:
-- Read the feed (60 listings, 113 photos with a community-type `ImageOf`). Most `Pool` / `Aerial View` are the house's own; contact sheet of the 10 `Community` photos + two aerials per listing. Unlike Palisades (phase641), every one is inside Echelon — entrance monument, gatehouse, clubhouse, tennis, the course, neighbourhood aerials. Picked 10, no single homes or private pools: entrance ×2, clubhouse ×2, tennis ×1, golf course ×3, neighbourhood aerial ×2 (7421077, 7413136, 7869864, 7673239, 7867927, 7819856), plus the HOA site's front gate.
-- `ingest-community-photos.ts echelon` twice (FMLS set with the listing ids and offices in the source note; HOA set separately): 11 added under Echelon Entrance / Clubhouse / Golf Course / Tennis Courts / Neighborhood.
-- `pnpm tour echelon --run 24f172ea… --steps tag,plan,generate,explore,assemble`: tag 11/11, none rejected; plan 25 shots, 6 in the community; 9 clips queued; explore 28 links; assembly `b03eea15` ready, Stream `6d91017b36630ac66621ebb448c73d63`; `www.percho.co/watch/c/echelon` 200 and serves it. Frames 1–19 s: entrance sign → tennis → clubhouse/tennis aerial → green → homes-and-lake aerial → course-and-lake aerial, then Birmingham Park.
-**Cost**: re-plan → re-voiced (TTS quota); Cherokee Veterans Park now plays as Seedance (it was DepthFlow before; whether that clip was newly bought or shared from another film was not checked — at most ~$0.14).
-**Not used**: the clubhouse front and two of the three entrance photos (scheduler's pick). **Not fixed**: the site reader still misses CSS background images; one in-community photo still passes the `no_community_footage` gate, so a community like this never reaches the FMLS step on its own. FMLS licence §3.7 note as in phase589 — these photos go through the tagger and DepthFlow.
-**Next steps**: his look at the film; his word on the two fixes.
-
 ## 2026-12-03 22:25 UTC — phase656.1: the Shiloh Ridge Spotlight moved to Vivian's account
 
 **Objective**: Owner, of the live Spotlight of The View at Shiloh Ridge (`d1ad56ca…`): 「把这个给Vivian」 → asked which meaning; he picked "move it to her account" (not a link sent to her, not a second Spotlight).
@@ -2565,6 +2565,19 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Risks / open**: the plaza video is labelled "The View at Shiloh Ridge Amenities" — agent uploads all sit on the Spotlight's one place, so there is no nearby-place label for footage shot outside the community. A video uploaded after a Spotlight was ingested still waits for a hand re-run (`ingest-agent-film.ts <id>` then the tour steps); the runner does not watch for late uploads.
 **Verification**: web tsc 0; vitest `lib/poi/tour-orchestrator lib/poi/tour-steps lib/poi/name-sign.test.ts` 315 passed; biome clean on the new files. Detection checked live on all three videos.
 
+## 2026-12-03 22:08 UTC — phase656: Echelon re-filmed with its own entrance, courts, golf course and aerials — the boundary checked first
+
+**Objective**: Owner: 「echelon为啥没有community 内部的内容」, then 「先确定范围 再加进去」.
+**Found**: Echelon had 0 `community_photos` and its film (run `24f172ea`, 20 shots) held 3 shots from inside — all one Google place, Echelon Golf Club; the other 17 were parks, schools, Publix, a vet. Three causes: (1) `echelonhomeowners.com` (GoDaddy Website Builder) gave "No images found" on all 12 pages — its one real photo, `front gate.jpg`, is a CSS background the site reader does not see; (2) Google has no other place inside the boundary; (3) the `listings` fallback (phase589) only runs on `no_community_footage`, and the golf club counted as `amenities`, so FMLS galleries were never asked — the run also predates the step.
+**Boundary ("range")**: the row came from Nextdoor "traditionsalpharetta"; that is Echelon's main street. Every FMLS row under SubdivisionName "Echelon" (Alpharetta) sits on Traditions Dr / Traditions Ct / Founders Dr E / Founders Ct, all inside the polygon (lng −84.307…−84.285, lat 34.188…34.201); the golf club (501 Founders Dr E) is inside too. Highlands at Echelon (Milton, county GIS) is a separate row to the south-west and was not touched.
+**Actions**:
+- Read the feed (60 listings, 113 photos with a community-type `ImageOf`). Most `Pool` / `Aerial View` are the house's own; contact sheet of the 10 `Community` photos + two aerials per listing. Unlike Palisades (phase641), every one is inside Echelon — entrance monument, gatehouse, clubhouse, tennis, the course, neighbourhood aerials. Picked 10, no single homes or private pools: entrance ×2, clubhouse ×2, tennis ×1, golf course ×3, neighbourhood aerial ×2 (7421077, 7413136, 7869864, 7673239, 7867927, 7819856), plus the HOA site's front gate.
+- `ingest-community-photos.ts echelon` twice (FMLS set with the listing ids and offices in the source note; HOA set separately): 11 added under Echelon Entrance / Clubhouse / Golf Course / Tennis Courts / Neighborhood.
+- `pnpm tour echelon --run 24f172ea… --steps tag,plan,generate,explore,assemble`: tag 11/11, none rejected; plan 25 shots, 6 in the community; 9 clips queued; explore 28 links; assembly `b03eea15` ready, Stream `6d91017b36630ac66621ebb448c73d63`; `www.percho.co/watch/c/echelon` 200 and serves it. Frames 1–19 s: entrance sign → tennis → clubhouse/tennis aerial → green → homes-and-lake aerial → course-and-lake aerial, then Birmingham Park.
+**Cost**: re-plan → re-voiced (TTS quota); Cherokee Veterans Park now plays as Seedance (it was DepthFlow before; whether that clip was newly bought or shared from another film was not checked — at most ~$0.14).
+**Not used**: the clubhouse front and two of the three entrance photos (scheduler's pick). **Not fixed**: the site reader still misses CSS background images; one in-community photo still passes the `no_community_footage` gate, so a community like this never reaches the FMLS step on its own. FMLS licence §3.7 note as in phase589 — these photos go through the tagger and DepthFlow.
+**Next steps**: his look at the film; his word on the two fixes.
+
 ## 2026-12-03 22:06 UTC — phase646.6: 1.1.4 (31) replaces 30 on the version — carries the upload button in Reviews; not submitted
 
 **Objective**: Owner: 「重新打包」 — build 30 was cut from `9ff23919`, before phase646.5, so it still drew the "Upload yours" block.
@@ -2583,17 +2596,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 
 ---
 
-## 2026-12-03 21:45 UTC — phase654.1: forty-first production OTA — the FMLS number in the head of the home's page, both live runtimes
-
-**Objective**: Owner: 「ota」, after phase654.
-**Actions**: `eas-cli update:list` first — both runtimes last took the fortieth (phase653 resume, groups `32ab4e17…` / `61a6490e…`), published by another session with phase654 held back. Published from main `357b86ba` in ws6 with the fortieth's recipe: `apps/mobile/modules/` removed, `savePhotosPermission` false, phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075` — and, new, phase646.5's four files (`app/city/[slug].tsx`, `app/community/[slug].tsx`, `components/community/AddMaterialSection.tsx`, `components/community/ReviewsSection.tsx`) to `ccab0c37`: merged after the fortieth, not approved for an OTA. Against `ccab0c37` that tree differs only in those standing hold-backs, so against the fortieth it differs only in `app/listing/[id].tsx`. Mobile tsc 0.
-- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `05a93cb6-7d00-4fe6-abf0-f987a67b1172`.
-- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `e5720acf-f904-48f9-875d-cc41b9acd872`.
-**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631, phase639, phase644, phase646.5. ws6 reset (`git reset --hard` before anything else, per the phase633 trap) and released.
-**Learnings**: in zsh, `path=$(ws claim …)` overwrites `PATH` (`path` is tied to it) — use another variable name.
-
----
-
 ## 2026-12-03 21:50 UTC — phase653.2: fortieth production OTA — unfinished Spotlight uploads resume, both live runtimes; 1.1.4's review notes name the new permission
 
 **Objective**: Owner, to the three things left open after phase653.1 (submit for review, OTA of the resume half, a line in the review notes): 「都做」.
@@ -2608,13 +2610,16 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 
 ---
 
-## 2026-12-03 21:33 UTC — phase646.5: the upload button moves into Reviews; the "Upload yours" block is gone
+## 2026-12-03 21:45 UTC — phase654.1: forty-first production OTA — the FMLS number in the head of the home's page, both live runtimes
 
-**Objective**: Owner, after the thirty-ninth OTA: 「不好 把这个移动合并到review section里 review可以上传」. Asked which: attach photos to a review (new table, review form, moderation) or a button in Reviews — he picked **a button in Reviews**.
-**Actions**: `components/community/ReviewsSection.tsx` takes `onUpload` and draws "Upload photos or videos" (camera glyph, hairline-bordered, 48 pt) under the review field. Both pages pass it: signed out → `/auth`, else `/contribute` with `communityId` or `cityId` + `name`. `AddMaterialSection.tsx` deleted (no caller left). Demo page redrawn.
-**Decisions**: the material still goes into the place's video, not onto a review — the button only lives in the section.
-**Verification**: mobile tsc 0, vitest 1210 passed, biome clean. Not seen on a device. No OTA.
-**OTA trap**: phones now run the thirty-ninth's "Upload yours" block. `ReviewsSection.tsx` is one of the three phase631 files every OTA since the twenty-ninth has put back to `30ec0075`; shipping this needs either phase631's review copy to go too, or the `onUpload` button applied to the `30ec0075` copy of the file.
+**Objective**: Owner: 「ota」, after phase654.
+**Actions**: `eas-cli update:list` first — both runtimes last took the fortieth (phase653 resume, groups `32ab4e17…` / `61a6490e…`), published by another session with phase654 held back. Published from main `357b86ba` in ws6 with the fortieth's recipe: `apps/mobile/modules/` removed, `savePhotosPermission` false, phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075` — and, new, phase646.5's four files (`app/city/[slug].tsx`, `app/community/[slug].tsx`, `components/community/AddMaterialSection.tsx`, `components/community/ReviewsSection.tsx`) to `ccab0c37`: merged after the fortieth, not approved for an OTA. Against `ccab0c37` that tree differs only in those standing hold-backs, so against the fortieth it differs only in `app/listing/[id].tsx`. Mobile tsc 0.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `05a93cb6-7d00-4fe6-abf0-f987a67b1172`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `e5720acf-f904-48f9-875d-cc41b9acd872`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631, phase639, phase644, phase646.5. ws6 reset (`git reset --hard` before anything else, per the phase633 trap) and released.
+**Learnings**: in zsh, `path=$(ws claim …)` overwrites `PATH` (`path` is tied to it) — use another variable name.
+
+---
 
 ## 2026-12-03 21:35 UTC — phase653.1: 1.1.4 (30) replaces 29 on the version — not submitted
 
@@ -2625,6 +2630,14 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Next steps**: his 「提交」; an OTA of the resume half to 25 and 27 on his word; a look at build 30 on his phone (TestFlight) — the Swift has never run on a device.
 
 ---
+
+## 2026-12-03 21:33 UTC — phase646.5: the upload button moves into Reviews; the "Upload yours" block is gone
+
+**Objective**: Owner, after the thirty-ninth OTA: 「不好 把这个移动合并到review section里 review可以上传」. Asked which: attach photos to a review (new table, review form, moderation) or a button in Reviews — he picked **a button in Reviews**.
+**Actions**: `components/community/ReviewsSection.tsx` takes `onUpload` and draws "Upload photos or videos" (camera glyph, hairline-bordered, 48 pt) under the review field. Both pages pass it: signed out → `/auth`, else `/contribute` with `communityId` or `cityId` + `name`. `AddMaterialSection.tsx` deleted (no caller left). Demo page redrawn.
+**Decisions**: the material still goes into the place's video, not onto a review — the button only lives in the section.
+**Verification**: mobile tsc 0, vitest 1210 passed, biome clean. Not seen on a device. No OTA.
+**OTA trap**: phones now run the thirty-ninth's "Upload yours" block. `ReviewsSection.tsx` is one of the three phase631 files every OTA since the twenty-ninth has put back to `30ec0075`; shipping this needs either phase631's review copy to go too, or the `onUpload` button applied to the `30ec0075` copy of the file.
 
 ## 2026-12-03 21:30 UTC — phase654: the FMLS number moves up to the head of the home's page
 
@@ -2655,24 +2668,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 
 ---
 
-## 2026-12-03 21:10 UTC — phase646.4: thirty-ninth production OTA — "Upload yours" on every community and city Explore page, both live runtimes
-
-**Objective**: Owner: 「ota 触发」 (the OTA, and Vercel, which had not built main since `8b2a8a07` — it caught up on its own with `6e5a2a27` before I needed to trigger anything; my API trigger was refused by the auto-mode classifier).
-**Actions**: `eas-cli update:list` first — both runtimes last took phase651 (the thirty-eighth). Published from main `d09007ee` in ws6 with the same hold-backs as the thirty-eighth, less phase646's two pages: phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075`. Against the thirty-eighth's tree the only change is the `AddMaterialSection` placement on `app/city/[slug].tsx` and `app/community/[slug].tsx`. Mobile tsc 0, vitest 1208 on that tree.
-- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `bbd7ab35-fdf4-4b17-ba28-04fd1da22640`.
-- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `385cabef-3046-4c61-81ff-370789a0090c`.
-**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy, phase639's alert copy, phase644's review-bar change. ws6 reset and released.
-**Issues**: this Mac got Vercel's automatic "Security Checkpoint" (403, `x-vercel-mitigated: challenge`) on every percho.co path, `/api/mobile/*` included, after my 15-second polling of the demo page; from outside, a first request got 403 + `Retry-After: 3` and the retry 200. No firewall rule or attack mode on the project. Mac-side jobs that call percho.co may fail while it lasts. Don't poll percho.co in tight loops from this host — read `vercel api /v6/deployments` instead.
-
-## 2026-12-03 21:12 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
-
-**Objective**: The owner's Spotlight of The View at Shiloh Ridge (Kennesaw; `d1ad56ca…`, run `0ceb532b…`) stopped at `explore`: `community:highway` and `community:safety` both failed with `Unexpected token '<', "<?xml vers"... is not valid JSON`.
-**Actions**: Probed the servers at 21:10 UTC — `overpass-api.de` 502, `overpass.kumi.systems` 200 with an HTML error page ("open64: No such file or directory … osm3s_osm_base"), `overpass.openstreetmap.fr` 200 with JSON. Both scripts' `overpass()` stopped retrying at the first `res.ok` and then parsed the body, so a 200 that was an error page ended the import. Now a reply counts only when it parses and has `elements`; otherwise the next server is tried. `overpass.openstreetmap.fr` added as a third in both lists.
-**Verification**: web tsc 0, biome clean on both files (earlier warnings only).
-**Next steps**: re-run that Spotlight's `explore,assemble` on its own run.
-
----
-
 ## 2026-12-03 21:15 UTC — phase651.1: thirty-eighth production OTA — a Spotlight's upload percent, both live runtimes
 
 **Objective**: Owner: 「先a ota 再b」.
@@ -2683,6 +2678,24 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Next steps**: B — shots saved to the phone's library, resume after the app is closed, a smaller video from the camera; needs a new build.
 
 ---
+
+## 2026-12-03 21:12 UTC — phase652: the highway and safety imports pass over an Overpass server that answers without data
+
+**Objective**: The owner's Spotlight of The View at Shiloh Ridge (Kennesaw; `d1ad56ca…`, run `0ceb532b…`) stopped at `explore`: `community:highway` and `community:safety` both failed with `Unexpected token '<', "<?xml vers"... is not valid JSON`.
+**Actions**: Probed the servers at 21:10 UTC — `overpass-api.de` 502, `overpass.kumi.systems` 200 with an HTML error page ("open64: No such file or directory … osm3s_osm_base"), `overpass.openstreetmap.fr` 200 with JSON. Both scripts' `overpass()` stopped retrying at the first `res.ok` and then parsed the body, so a 200 that was an error page ended the import. Now a reply counts only when it parses and has `elements`; otherwise the next server is tried. `overpass.openstreetmap.fr` added as a third in both lists.
+**Verification**: web tsc 0, biome clean on both files (earlier warnings only).
+**Next steps**: re-run that Spotlight's `explore,assemble` on its own run.
+
+---
+
+## 2026-12-03 21:10 UTC — phase646.4: thirty-ninth production OTA — "Upload yours" on every community and city Explore page, both live runtimes
+
+**Objective**: Owner: 「ota 触发」 (the OTA, and Vercel, which had not built main since `8b2a8a07` — it caught up on its own with `6e5a2a27` before I needed to trigger anything; my API trigger was refused by the auto-mode classifier).
+**Actions**: `eas-cli update:list` first — both runtimes last took phase651 (the thirty-eighth). Published from main `d09007ee` in ws6 with the same hold-backs as the thirty-eighth, less phase646's two pages: phase644's `FilmRecutBar.tsx` / `lib/community/film-recut.ts` to `92809dba`, phase639's `lib/share/share-video.ts` to `ed756c53`, phase631's three review files to `30ec0075`. Against the thirty-eighth's tree the only change is the `AddMaterialSection` placement on `app/city/[slug].tsx` and `app/community/[slug].tsx`. Mobile tsc 0, vitest 1208 on that tree.
+- 1.1.3 (27): version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `bbd7ab35-fdf4-4b17-ba28-04fd1da22640`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `385cabef-3046-4c61-81ff-370789a0090c`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`. Still unreleased in the store app: phase631's review copy, phase639's alert copy, phase644's review-bar change. ws6 reset and released.
+**Issues**: this Mac got Vercel's automatic "Security Checkpoint" (403, `x-vercel-mitigated: challenge`) on every percho.co path, `/api/mobile/*` included, after my 15-second polling of the demo page; from outside, a first request got 403 + `Retry-After: 3` and the retry 200. No firewall rule or attack mode on the project. Mac-side jobs that call percho.co may fail while it lasts. Don't poll percho.co in tight loops from this host — read `vercel api /v6/deployments` instead.
 
 ## 2026-12-03 21:05 UTC — phase651: a Spotlight's upload shows its percent, goes two at a time, and no longer holds the screen
 
@@ -2704,12 +2717,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 
 ---
 
-## 2026-12-03 20:43 UTC — phase646.3: the Explore block reads "Upload yours" / "Upload"
-
-**Objective**: Owner, on the demo: 「标题改成Upload yours 按钮就说Upload就好」 (after phase646.1 "Add more community/city photos" and phase646.2 "Contribute photos or videos of <place>", which this replaces).
-**Actions**: `components/community/AddMaterialSection.tsx` heading "Upload yours", button "Upload" beside the camera glyph; the line under it ("They go into <place>’s video on Percho — with your name, if you like.") and `/contribute` unchanged. Demo page updated.
-**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent.
-
 ## 2026-12-03 20:45 UTC — phase650: the share cut's mark — icon and name at top centre, "Percho" large across the middle
 
 **Objective**: Owner approved "B" on `/demos/share-watermark-v1` (after 「现在的水印太小 很容易被截掉」, 「倾向大的」, 「再大一点？再深一点？」, 「上面的logo和字移到正中间上方」; phase647–648.4).
@@ -2718,6 +2725,12 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Verification**: `vitest run lib/share` 35 passed, web tsc 0 outside apps/mobile, biome clean on `lib/share`; closing page drawn and looked at.
 **Next steps**: delete the `-b1-` / `-b2-` / `-b3-` bodies in `~/Library/Caches/percho-share-cuts/` once the fill has been through (the job's own output). His look at a shared file on the phone.
 
+## 2026-12-03 20:43 UTC — phase646.3: the Explore block reads "Upload yours" / "Upload"
+
+**Objective**: Owner, on the demo: 「标题改成Upload yours 按钮就说Upload就好」 (after phase646.1 "Add more community/city photos" and phase646.2 "Contribute photos or videos of <place>", which this replaces).
+**Actions**: `components/community/AddMaterialSection.tsx` heading "Upload yours", button "Upload" beside the camera glyph; the line under it ("They go into <place>’s video on Percho — with your name, if you like.") and `/contribute` unchanged. Demo page updated.
+**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent.
+
 ## 2026-12-03 20:41 UTC — phase646.2: the Explore block's button reads "Contribute photos or videos of <place>"
 
 **Objective**: Owner, after I pointed out heading and button both began with "Add": 「改成contribute吧」.
@@ -2725,11 +2738,11 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Decisions**: read as the button, not the heading he had set a turn earlier — flagged to him.
 **Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent.
 
-## 2026-12-03 20:22 UTC — phase646.1: the Explore block's heading is "Add more community photos" / "Add more city photos"
+## 2026-12-03 20:40 UTC — phase648.3: centre mark — three sizes and strengths for the owner (demo only)
 
-**Objective**: Owner, on `/demos/explore-add-photos-v1`: 「可以做 title变成 Add more community/city photos」.
-**Actions**: `components/community/AddMaterialSection.tsx` heading `Add more ${kind} photos` (was "Your photos and videos"); button, line under it and `/contribute` unchanged. Demo page updated to match.
-**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent — awaits his word.
+**Objective**: Owner on the 26% proposal: 「中间这个再大一点？ 再深一点？」. Samples only — nothing in `share-cut.ts` (see phase648.2).
+**Actions**: `/demos/share-watermark-v1` now leads with three rows on four frames from four films: A the last proposal (21 u, white 26%); B 28 u — about the full width a 9:16 fit keeps — at 36%; C 28 u at 46%. Shadows 18 / 22 / 26%.
+**Next steps**: his letter; then `markHtml` with those numbers, versions 10 / 4.
 
 ## 2026-12-03 20:35 UTC — phase648.4: centre mark samples with the icon and name at top centre (demo only)
 
@@ -2738,18 +2751,18 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Issues**: Vercel built neither phase648.3's push nor the next agent's (no deployment for 25+ min); the page was not live when he answered. Triggering a deploy by hand needs his say-so.
 **Next steps**: his letter; then `markHtml` (both marks), the closing page's icon and name to top centre to match (he allowed either: 「要么左上角 要么中间上方」), versions 10 / 4.
 
-## 2026-12-03 20:40 UTC — phase648.3: centre mark — three sizes and strengths for the owner (demo only)
-
-**Objective**: Owner on the 26% proposal: 「中间这个再大一点？ 再深一点？」. Samples only — nothing in `share-cut.ts` (see phase648.2).
-**Actions**: `/demos/share-watermark-v1` now leads with three rows on four frames from four films: A the last proposal (21 u, white 26%); B 28 u — about the full width a 9:16 fit keeps — at 36%; C 28 u at 46%. Shadows 18 / 22 / 26%.
-**Next steps**: his letter; then `markHtml` with those numbers, versions 10 / 4.
-
 ## 2026-12-03 20:25 UTC — phase648.2: the centre mark taken back out — the owner had not approved it
 
 **Objective**: Owner, on being told phase648 was live: 「先别急着做 还没有approve」. I had read 「倾向大的 但是不要过于影响画面」 as a go-ahead; it was a leaning.
 **Actions**: `share-cut.ts` and its test back to what they were before phase648 — corner mark only, `CUT_VERSION` 7, `BODY_VERSION` 1. The design is the old one exactly, so the old numbers are right: the `-b1-` bodies still in `~/Library/Caches/percho-share-cuts/` are used again, and the cuts already remade with the centre mark are asked for again by the job's fill (closing page only, seconds each). RELEASE.md's line removed. The demo page stays, relabelled as a proposal.
 **Learnings**: a mark on every shared file is his to approve from the sample, in so many words, before any cut is remade.
 **Next steps**: his ruling on `/demos/share-watermark-v1` (centre mark at 26%). On approval: re-apply 654a968a's `markHtml`, versions to 10 / 4 (9 / 3 and 8 / 2 are used). The `-b2-` / `-b3-` bodies are orphans; they can go.
+
+## 2026-12-03 20:22 UTC — phase646.1: the Explore block's heading is "Add more community photos" / "Add more city photos"
+
+**Objective**: Owner, on `/demos/explore-add-photos-v1`: 「可以做 title变成 Add more community/city photos」.
+**Actions**: `components/community/AddMaterialSection.tsx` heading `Add more ${kind} photos` (was "Your photos and videos"); button, line under it and `/contribute` unchanged. Demo page updated to match.
+**Verification**: mobile tsc 0, biome clean. Not seen on a device; no OTA sent — awaits his word.
 
 ## 2026-12-03 20:10 UTC — phase648.1: the centre mark at 26% — 18% vanished on busy frames
 
@@ -2832,6 +2845,13 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Decisions**: The "rivewalk" request came from a different install with no account (2026-12-02 19:40), so nobody can be emailed for it; the email goes to Diane on the owner's word after he has watched the film, by hand, not through `requests:notify` (she has no River Walk request row).
 **Next steps**: owner watches; then the email to Diane. Worth his look: the railway museum (Duluth) and the post office near the end.
 
+## 2026-12-03 17:50 UTC — phase642: the other 26 unreviewed films re-cut with the model's subject boxes, on the owner's word
+
+**Objective**: Owner: 「现在跑剩下的」 — groups A and B of the phase640 list, less IveyBrooke and Palisades.
+**Actions**: The same one-off script as phase640 over 26 films (A 17, B 9; C — Millcroft, Waterside, Overlook, Waterhaven, Hillbrooke, Suwanee Green — left out): every unruled proposal in each film's cuts approved under the owner's agent id, reason "Owner in chat 2026-12-03 (「现在跑剩下的」) …", then `recutFilm`. His earlier rulings untouched. Hillshire: `nothing_to_do` (cut with these boxes in phase608.2). Grand Cascades: `busy` (see below), re-cut again at 17:40. 57 assemblies since 17:00 UTC, all `ready`, none failed. `pendingFilmChanges` over the 28 films afterwards: nothing open but Palisades' 5 new pool photos (proposals, not approved).
+**Issues**: (1) Clips are shared across films ([[shared-photo-clips-drift]]): a photo re-rendered for its approved box makes the worker re-assemble EVERY film showing it — Sugarloaf CC, Bellmoore Park, Ward's Crossing, Medlock Bridge, Wild Timber, St Marlo, Aberdeen, Arbors, Edinburgh, Towne Village, White Columns, Windermere, Millcroft, Waterhaven, Grand Cascades were re-cut though not named. All kept their sound; no shot removed. I should have said so before running. (2) Martin's Landing, Harlow and Westside Commons re-voiced: his earlier Deletes took shots out, so the cut is shorter (free TTS; stored lines reused).
+**Next steps**: his look at the films; group C and older films still carry unapproved proposals.
+
 ## 2026-12-03 17:40 UTC — phase642.1: thirty-seventh production OTA — the search examples card can be put away, both live runtimes
 
 **Objective**: Owner: 「ota」, right after phase642.
@@ -2848,13 +2868,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Actions**: `apps/mobile/app/(tabs)/search.tsx` — the × now also shows while the box is focused (it runs `closeSearch`, which dismisses the keyboard and so hides the card); a tap on the map while the box is focused only dismisses the keyboard (both `onMapPress` and the `Gesture.Tap` path return early), so the first tap does not also open a mark.
 **Verified**: mobile `tsc --noEmit` clean, biome clean on the file. Not seen on a device — reaches his phone via Metro from the reference worktree; no OTA sent.
 **Next steps**: he checks on the phone; an OTA only on his word.
-
-## 2026-12-03 17:50 UTC — phase642: the other 26 unreviewed films re-cut with the model's subject boxes, on the owner's word
-
-**Objective**: Owner: 「现在跑剩下的」 — groups A and B of the phase640 list, less IveyBrooke and Palisades.
-**Actions**: The same one-off script as phase640 over 26 films (A 17, B 9; C — Millcroft, Waterside, Overlook, Waterhaven, Hillbrooke, Suwanee Green — left out): every unruled proposal in each film's cuts approved under the owner's agent id, reason "Owner in chat 2026-12-03 (「现在跑剩下的」) …", then `recutFilm`. His earlier rulings untouched. Hillshire: `nothing_to_do` (cut with these boxes in phase608.2). Grand Cascades: `busy` (see below), re-cut again at 17:40. 57 assemblies since 17:00 UTC, all `ready`, none failed. `pendingFilmChanges` over the 28 films afterwards: nothing open but Palisades' 5 new pool photos (proposals, not approved).
-**Issues**: (1) Clips are shared across films ([[shared-photo-clips-drift]]): a photo re-rendered for its approved box makes the worker re-assemble EVERY film showing it — Sugarloaf CC, Bellmoore Park, Ward's Crossing, Medlock Bridge, Wild Timber, St Marlo, Aberdeen, Arbors, Edinburgh, Towne Village, White Columns, Windermere, Millcroft, Waterhaven, Grand Cascades were re-cut though not named. All kept their sound; no shot removed. I should have said so before running. (2) Martin's Landing, Harlow and Westside Commons re-voiced: his earlier Deletes took shots out, so the cut is shorter (free TTS; stored lines reused).
-**Next steps**: his look at the films; group C and older films still carry unapproved proposals.
 
 ## 2026-12-03 16:35 UTC — phase641: Palisades at Sawnee Village re-filmed with its own pool — the FMLS step on request, and why its automatic pick was wrong
 
@@ -2876,14 +2889,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Decisions**: The approvals are written in his name only because he said so for these two films in so many words; the reason column records it, and each can be redrawn in the app. Not touched: the other 26 unreviewed films (estimate he was given: A ~30–40 min, A+B ~50–60 min of local rendering).
 **Next steps**: his look at the two films; his word on group A / A+B.
 
-## 2026-12-03 15:30 UTC — phase639: a share cut an agent is waiting for goes before the background ones; the app says "not ready yet", not "check your connection"
-
-**Objective**: Owner, minutes after the thirty-sixth OTA, with a screenshot of Towne Village: "Couldn't get the video — Check your connection and try again." 「下载有问题」.
-**What was found**: not the connection and not the new two-part cut. At 15:21 UTC the job's ten-minute fill had asked for five cuts of films re-cut that hour; six film assemblies were running on the Mac at once (load average 116), and the first of the five took 240 s where a film's body takes 5 (the next, 252 s). His own cut — carded, so made when asked — was queued behind them, oldest first. The app asks for 120 s and the route says "later" after 100; it gave up and showed the only failure message it has. The cuts behind then went through in 6–11 s each, his among them.
-**Actions**: `scripts/admin/run-share-cuts.ts` `pass` takes one waiting row at a time and looks again after each, cuts that name an agent first — so a share someone is waiting for is at most one background cut behind. The log line says `(carded)`. App `lib/share/share-video.ts`: the alert reads "The video isn't ready yet — It is still being made. Try again in a minute." (needs an OTA).
-**Not fixed**: a body encode on a Mac that busy is still minutes; the first carded share of a film whose body is not kept yet can still time out, and the next tap finds it. The render workers are not this job's to slow down.
-**Verification**: biome clean, mobile tsc 0. The order is not exercised by a test — the job has none.
-
 ## 2026-12-03 15:45 UTC — phase638: Waterside's card shows the builder's starting price; a builder poster for the Providence Group meeting
 
 **Objective**: Owner, on his way to The Providence Group, to my note that Waterside's card showed Peachtree Corners' $537K and not their $409,900: 「现在就改」; and 「给我一个一页的海报 包括对builder有什么好处 用之前的海报模版 waterside小区」, with his "Experience Your Next Home." poster attached.
@@ -2895,15 +2900,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Risks**: the poster repeats three promises that are not built (sales center on the page and on every shared video, the monthly report) — phase624's list. The Explore page's "Home value $537K" row is the city's and is unchanged.
 **Next steps**: how the meeting went.
 
-
-## 2026-12-03 15:09 UTC — phase637.1: the thirty-sixth production OTA — an agent's share panel, both live runtimes
-
-**Objective**: Owner, after phase637: 「ota」.
-**Actions**: `eas-cli update:list` first — both runtimes last took phase633. Published from main `ed756c53` with phase631's three review-copy files (`app/community/review.tsx`, `components/community/ReviewsSection.tsx`, `lib/reviews/reviews.ts`) put back to `30ec0075` — that copy still waits for his word. Carries phase637's app half only (eleven files): the agent's share panel, `shareCard`, `ShareTarget.image` / `where`. Mobile tsc 0, vitest 1203 on the published tree.
-- 1.1.3 (27): app.json at version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `ab4d16fe-41d1-4078-bb81-3db20d1f6218`, iOS update `01a23c73-1538-7eb8-a3e8-6cf910f7d3de`.
-- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `bb13724b-175e-435d-82a0-9be4d338539f`, iOS update `01a23c73-9d23-75fa-9c2f-8a1babdccf79`.
-**Resolution**: Published; arrives on the second cold start. Unseen on a device by me — the panel, and a two-part share cut played on a phone. Undo: `eas update:rollback --channel production`. The tree was `git reset --hard` after.
-**Risks**: 1.1.4 (29) predates phase633 and phase637; once released it needs its own update. Still unreleased in the store app: phase631's review copy.
 
 ## 2026-12-03 15:40 UTC — phase637: an agent's share panel; a shared page credits an agent in one line unless their account carries the card; share cuts made in two parts
 
@@ -2917,6 +2913,23 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Verification**: web typecheck 0, vitest `lib/share lib/agent-films app/watch` 57; mobile tsc 0, vitest 1203; biome clean on the touched files; `pnpm share-cuts --once` loads and runs (nothing was waiting). Not seen on a device: the panel, and a joined file played by iOS, Instagram or Rednote.
 **Risks**: (1) agents without the switch (everyone but the owner and Vivian) lose their card on shared pages the moment this deploys — he chose that; whether the first agents are all switched on is not answered. (2) A two-part file that a phone or an app plays badly at the join would be every cut at once; `CUT_VERSION` back and `cutArgs` from phase634 is the way out. (3) The kept bodies are ~35 MB a film and are never pruned.
 **Next steps**: his 「ota」 for the panel (both runtimes; 1.1.4 (29) is unreleased and has no update of its own); a real share from a phone.
+
+## 2026-12-03 15:30 UTC — phase639: a share cut an agent is waiting for goes before the background ones; the app says "not ready yet", not "check your connection"
+
+**Objective**: Owner, minutes after the thirty-sixth OTA, with a screenshot of Towne Village: "Couldn't get the video — Check your connection and try again." 「下载有问题」.
+**What was found**: not the connection and not the new two-part cut. At 15:21 UTC the job's ten-minute fill had asked for five cuts of films re-cut that hour; six film assemblies were running on the Mac at once (load average 116), and the first of the five took 240 s where a film's body takes 5 (the next, 252 s). His own cut — carded, so made when asked — was queued behind them, oldest first. The app asks for 120 s and the route says "later" after 100; it gave up and showed the only failure message it has. The cuts behind then went through in 6–11 s each, his among them.
+**Actions**: `scripts/admin/run-share-cuts.ts` `pass` takes one waiting row at a time and looks again after each, cuts that name an agent first — so a share someone is waiting for is at most one background cut behind. The log line says `(carded)`. App `lib/share/share-video.ts`: the alert reads "The video isn't ready yet — It is still being made. Try again in a minute." (needs an OTA).
+**Not fixed**: a body encode on a Mac that busy is still minutes; the first carded share of a film whose body is not kept yet can still time out, and the next tap finds it. The render workers are not this job's to slow down.
+**Verification**: biome clean, mobile tsc 0. The order is not exercised by a test — the job has none.
+
+## 2026-12-03 15:09 UTC — phase637.1: the thirty-sixth production OTA — an agent's share panel, both live runtimes
+
+**Objective**: Owner, after phase637: 「ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took phase633. Published from main `ed756c53` with phase631's three review-copy files (`app/community/review.tsx`, `components/community/ReviewsSection.tsx`, `lib/reviews/reviews.ts`) put back to `30ec0075` — that copy still waits for his word. Carries phase637's app half only (eleven files): the agent's share panel, `shareCard`, `ShareTarget.image` / `where`. Mobile tsc 0, vitest 1203 on the published tree.
+- 1.1.3 (27): app.json at version 1.1.3 / buildNumber 27, fingerprint `d4a72525…` — group `ab4d16fe-41d1-4078-bb81-3db20d1f6218`, iOS update `01a23c73-1538-7eb8-a3e8-6cf910f7d3de`.
+- 1.1.2 (25): version 1.1.2 / buildNumber 25 / no `enableBackgroundPlayback` line, fingerprint `e762540b…` — group `bb13724b-175e-435d-82a0-9be4d338539f`, iOS update `01a23c73-9d23-75fa-9c2f-8a1babdccf79`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me — the panel, and a two-part share cut played on a phone. Undo: `eas update:rollback --channel production`. The tree was `git reset --hard` after.
+**Risks**: 1.1.4 (29) predates phase633 and phase637; once released it needs its own update. Still unreleased in the store app: phase631's review copy.
 
 ## 2026-12-03 15:00 UTC — phase636: /admin/dashboard refreshes itself every minute
 
@@ -2947,6 +2960,13 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Decisions**: a frame of the film, not the community's cover: the job already holds the film, a film opens on its place by the plan's rules, and it needs no second read. If an opening shot is a poor picture of the place, that is the film's opening to fix.
 **Verification**: vitest `lib/share` 33/33; four pages looked at side by side — "Keller Williams · vivzh123@gmail.com" and "470.514.6999 · 4415 E Jones Bridge Rd" each on one line; a 51-character line still wraps.
 
+## 2026-12-03 13:50 UTC — phase632: the closing page shows the agent's photo in the pack, a company's logo whole, and an email when there is no phone
+
+**Objective**: Owner, on phase630's pages: 「名片要加照片 最后建商要加他们的logo」.
+**What it was**: the card has drawn the agent's photo since phase624 (`headshot_url`); the pack's example was an invented agent with none, so it showed initials.
+**Actions**: `apps/web/lib/share/share-cut.ts` — `CutSharer.logo`: the picture is a company's logo, shown whole above the name instead of cropped to a circle (2 tests). `agentSharer`: brokerage · phone, or their email when they gave no phone (Vivian's card has none). No `CUT_VERSION` change: the cut everyone shares is the same; a carded cut whose line changes is re-keyed by its details. Pack: the agent still is Vivian's card as her account holds it (photo, "Keller Williams", her email — all already on her public share page); the builder still and the sample film carry The Providence Group's logo from their site, "Visit the community", the information center.
+**Risks**: their logo is used without asking, on a page meant to be shown to them.
+
 ## 2026-12-03 13:47 UTC — phase633: the re-cut bar is "Human review", one type size, always a state and a button
 
 **Objective**: Owner, on the bar under a film on its Explore page: 「photo review nothing waiting那块的字体很奇怪 大小也不一 … 该叫human review 然后再给具体状态和button」.
@@ -2957,12 +2977,12 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Risks**: not seen on a device. No OTA sent — production builds keep the old bar until one is.
 **Next steps**: owner looks at it on the dev client; OTA on his word. If "Review photos" should land on the first unreviewed photo, the changes endpoint needs to return which.
 
-## 2026-12-03 13:50 UTC — phase632: the closing page shows the agent's photo in the pack, a company's logo whole, and an email when there is no phone
+## 2026-12-03 13:45 UTC — phase630: the share cut's closing page in three levels, fewer words
 
-**Objective**: Owner, on phase630's pages: 「名片要加照片 最后建商要加他们的logo」.
-**What it was**: the card has drawn the agent's photo since phase624 (`headshot_url`); the pack's example was an invented agent with none, so it showed initials.
-**Actions**: `apps/web/lib/share/share-cut.ts` — `CutSharer.logo`: the picture is a company's logo, shown whole above the name instead of cropped to a circle (2 tests). `agentSharer`: brokerage · phone, or their email when they gave no phone (Vivian's card has none). No `CUT_VERSION` change: the cut everyone shares is the same; a carded cut whose line changes is re-keyed by its details. Pack: the agent still is Vivian's card as her account holds it (photo, "Keller Williams", her email — all already on her public share page); the builder still and the sample film carry The Providence Group's logo from their site, "Visit the community", the information center.
-**Risks**: their logo is used without asking, on a page meant to be shown to them.
+**Objective**: Owner, on the four closing pages in the Providence pack: 「页面种类没问题 但是每个看上去层次感不够 文字有点多」.
+**Actions**: `apps/web/lib/share/share-cut.ts` `endCardHtml` — the place is the page's largest type (a long name a size down); the sharer loses their grey box and reads as photo + small green capitals ("SHARED BY") + name + one line; Percho's part is one grey panel: the code on a white tile, beside it the vision line and "Free on the App Store". "Scan, or search “Percho”" is gone. `CUT_VERSION` 5 — the job's ten-minute fill asks for every cut again. Pack: sample film and the four stills remade.
+**Verification**: vitest `lib/share` 29/29; four pages (nobody, an agent, a Spotlight with a long place and brokerage, the builder) looked at side by side.
+**Open**: the vision line runs four short lines beside the code.
 
 ## 2026-12-03 13:43 UTC — phase631.1: 1.1.4 (29) replaces 28 on the version — not submitted
 
@@ -2972,13 +2992,6 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **⚠ OTA**: main's fingerprint moved with the build number, to `a6a41273…`. Nothing goes to it until 1.1.4 is released. Live runtimes are unchanged: 1.1.2 (25) `e762540b…` and 1.1.3 (27) `d4a72525…`, each from its own `version` / `buildNumber` (phase630). Both still carry phase603's "your review is up" copy — an OTA of phase631's copy awaits his word.
 **Next steps**: his 「提交」; the OTA; whether a new review should send an email.
 
-
-## 2026-12-03 13:45 UTC — phase630: the share cut's closing page in three levels, fewer words
-
-**Objective**: Owner, on the four closing pages in the Providence pack: 「页面种类没问题 但是每个看上去层次感不够 文字有点多」.
-**Actions**: `apps/web/lib/share/share-cut.ts` `endCardHtml` — the place is the page's largest type (a long name a size down); the sharer loses their grey box and reads as photo + small green capitals ("SHARED BY") + name + one line; Percho's part is one grey panel: the code on a white tile, beside it the vision line and "Free on the App Store". "Scan, or search “Percho”" is gone. `CUT_VERSION` 5 — the job's ten-minute fill asks for every cut again. Pack: sample film and the four stills remade.
-**Verification**: vitest `lib/share` 29/29; four pages (nobody, an agent, a Spotlight with a long place and brokerage, the builder) looked at side by side.
-**Open**: the vision line runs four short lines beside the code.
 
 ## 2026-12-03 13:30 UTC — phase631: reviews wait for approval again
 
@@ -2993,178 +3006,12 @@ Then `suwanee-ga` into `AROUND_CITIES` (server): Suwanee's card and page now pla
 **Next steps**: `db push`; build 29 in place of 28 on version 1.1.4, review notes back to "read before it appears"; his word on an OTA of the copy to the two live runtimes.
 
 
-## 2026-12-03 09:10 UTC — phase630: 1.1.4 (28) built, uploaded and attached — not submitted
-
-**Objective**: Owner, 2026-12-03: 「28是要的 等今天做完所有feature了再做」, then 「打28」. A store build that carries everything in its own bundle: since 1.1.3 (27) was released a fresh install's first session has run phase545-era code with no usage events (phase586.1) — an OTA only lands on the second cold start.
-**Actions**:
-- `apps/mobile/app.json`: `version` **1.1.4** (1.1.3 is released, so the store needs a higher one), `buildNumber` 28 (the two values only — autoIncrement re-indents the file).
-- `eas build --platform ios --profile production --non-interactive` from main `a28b3ca6` → `bdda1edf-c59f-4702-94ed-97a26267325c`, FINISHED, **1.1.4 (28)**, runtime `3139eea09c07…`. `eas submit --id bdda1edf…` (ASC key in `eas.json` locally, reverted) → submission `a3f41ce7…`; ASC build `04fbb91c-2516-4b02-a643-91e6a92a6aeb` `VALID`, `usesNonExemptEncryption: false`; added to `Internal`.
-- ASC version 1.1.4 `23cbf75a-2667-40b3-9550-ea638b7106dc`, `PREPARE_FOR_SUBMISSION`, MANUAL, build 28 attached. en-US What's New drafted (homes inside neighborhoods, Video / Photos, the progress bar, the two card buttons, community requests, the share closing screen, one-photo Spotlights). Name, subtitle, keywords, description, screenshots as 1.1.3.
-- Review notes (`256ab0e9…`, 3,966 of 4,000 characters) rewritten from 1.1.3's where they had become untrue: **homes** — six filmed FMLS homes are shown to every account in four neighborhoods, no home search (1.1.3 said two test accounts); **reviews** — live when written since phase603, with the Report link on each (`ReviewsSection.tsx`) and staff Hide (1.1.3 said held until approved); **Spotlights** — made automatically, shown after staff publish. Dropped to fit: the letter scale's percentages, "Nothing is tracked in the background".
-**Decisions**: Not submitted. As with 1.1.3, the What's New and the notes go to him first — and two of the notes' changes are things App Review may weigh: homes in the app while the FMLS agreement's Vendor System is still percho.co alone, and user reviews published with no approval step (guideline 1.2 asks for filtering, reporting and blocking; the app has reporting and staff removal, no block).
-**Resolution**: `pnpm typecheck` clean and mobile vitest 1201 pass on `a28b3ca6` before the build. Build 28 not opened on a device by me.
-**⚠ OTA**: main's fingerprint is now `3139eea0…`. Until 1.1.4 is released nothing is published to it (do not publish to a runtime in review). The two live runtimes need: **1.1.2 (25)** — `version` 1.1.2, `buildNumber` 25, no `enableBackgroundPlayback` line → `e762540b…`; **1.1.3 (27)** — `version` 1.1.3, `buildNumber` 27 → `d4a72525…`. Check the fingerprint before every publish.
-**Next steps**: his word on the What's New and the notes, then the review submission (`~/.asc-tools/submit.mjs` pattern with version `23cbf75a…`); he releases by hand. Installing 28 from TestFlight replaces the dev client on a phone.
-
-
-## 2026-12-03 08:50 UTC — phase629: Percho's logo and name at the upper left of the share cut's closing page
-
-**Objective**: Owner, on the Providence pack's sample (phase624): 「Percho logo和名字要么左上角 要么中间上方」 — they sat in the middle of the page, under the sharer's card.
-**Actions**: `apps/web/lib/share/share-cut.ts` `endCardHtml` — the icon and "Percho" at the upper left, the same place and size as the mark over the film (green on white), so they do not move when the page comes in; under them, centred, the place, the sharer's card, the vision line, the code. `CUT_VERSION` 4, so every cut is asked for again by the job's ten-minute fill. `run-share-cuts.ts`: two seconds between Chrome retries. Pack: `waterside-sample.mp4` and `ending.jpg` remade.
-**Decisions**: upper left over top centre — his two choices — because the mark is already there for the whole film.
-**Verification**: vitest `lib/share` 29/29; the three pages (nobody, an agent, the builder) and the frame before the join looked at side by side.
-
-## 2026-12-03 08:55 UTC — phase628: the "ready" email's replies go to the owner; the job is installed
-
-**Objective**: Owner, shown the draft for the one request waiting (Hillbrooke): 「回复地址设成我的 现在就用短版自动的」.
-**Actions**: `notify-community-requests.ts` sends `reply_to` from `RESEND_REPLY_TO_EMAIL` when set; `.env.example` says what it is. The address itself is in the Mac's `.env.local`, not in the repo.
-**Decisions**: An env value, not a constant — a person's address does not belong in the code. The email text is unchanged (the short one).
-**Next steps**: on the Mac — the env line, `--dry`, the plist into `~/Library/LaunchAgents`, bootstrap and kickstart; read the log for the first send.
-
-## 2026-12-03 08:45 UTC — phase627.1: the thirty-fourth production OTA — a request says which community
-
-**Objective**: Owner, on phase625 and the email: 「完了一起ota」.
-**Actions**: `eas-cli update:list` first — both runtimes last took the thirty-third. `git diff 3e9a24c3 30ec0075 -- apps/mobile packages/shared` is empty, so main's app is the store app plus phase625's six search files, the ones the thirty-third held back. Published from detached main `30ec0075`, same message twice:
-- 1.1.3 (27): app.json as committed, fingerprint `d4a72525…` — group `d8911d7d-41c6-48b5-a9ac-5d6dd89d4282`, iOS update `01a23b04-f9d9-79b9-885f-aa04eabc61a6`.
-- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `dc4d49e0-aa57-4827-a937-13b1e37b286a`, iOS update `01a23b05-7bc6-70f8-a9f4-7115ef71afce`.
-**Also**: phase627's migration applied (`Applying migration 20261203190000_community_requests_notified_at.sql...`). `pnpm requests:notify --dry` on production found one request already waiting — an account that asked for Hillbrooke, which has a film now. The launchd job is NOT installed: its first look would email that person, and the owner has not seen the email. Asked.
-**Resolution**: Published; arrives on the second cold start. The search change is unseen on a device by me. Undo: `eas update:rollback --channel production`. The store app now equals main's `apps/mobile`; the next OTA's diff starts from `30ec0075`.
-**Next steps**: his word on the first email, then install `com.percho.request-notify.plist`; require the token in `/api/mobile/community-request` once the bundles have spread.
-
-## 2026-12-03 08:30 UTC — phase627: a requester is emailed when their community has a film
-
-**Objective**: Owner, on phase625's open end (a signed-in requester is never told): 「做好发app notification怎么样？完了一起ota」. The app has no push — no `expo-notifications`, no token store — and push needs a new store build, not an OTA. Offered email now and push in the next build; he chose 「邮件吧 with link to new community」.
-**Actions**:
-- `supabase/migrations/20261203190000_community_requests_notified_at.sql` — `community_requests.notified_at`; types edited by hand.
-- `apps/web/lib/requests/ready-email.ts` — subject "<Name> is now on Percho", one line and the share link `/watch/c/<slug>` (opens the app where installed, plays the film where not); `maskEmail` for logs. 4 tests.
-- `scripts/admin/notify-community-requests.ts` (`pnpm requests:notify`, `--once`, `--dry`) — requests with a `community_id`, a `user_id` and no `notified_at`; "live" is the app's own `/api/mobile/map/places`; the address from `auth.admin.getUserById`; sent through Resend with the Mac's `RESEND_API_KEY` / `RESEND_FROM_EMAIL` (the pair the host alerts use). `notified_at` is claimed before the send by an update that only takes an empty row, and cleared if the send fails. 20 emails a pass at most.
-- `scripts/admin/com.percho.request-notify.plist` — a never-ending job that runs `--once` as its own process every ten minutes, the `run-share-cuts.ts` pattern (launchd on this Mac does not fire `StartInterval`).
-**Decisions**: A Mac job, not pg_cron: what counts as "has a film" is TypeScript (`fetchCommunityListCards`, two sources) and a SQL copy would drift; asking the app's public list means the link in the email always opens. Not a Vercel cron: there is none in this project and it would need a new secret. Only a request that names a community is written to — words alone or a pin name none. City requests are not covered (not asked). No in-app notice (he chose email only).
-**Risks**: a community with no coordinates is not in `/map/places` and would never trigger. The email has not been received by anyone yet — no request with an account and a community exists to test on. If the Mac is off, emails wait; nothing is lost.
-**Next steps**: db push, install the plist, `--dry` on production; then the OTA of phase625's six app files on both runtimes (he said together); then require the token in `/api/mobile/community-request`. Push notifications belong to the next store build.
-
-## 2026-12-03 09:00 UTC — phase626.1: the thirty-third production OTA — the Re-cut bar's spacing and stages, Photos follow the picked film
-
-**Objective**: Owner, told what was waiting in the app: 「ota」.
-**Actions**: `eas-cli update:list` first — both runtimes last took the thirty-second (main `edcb4d51`). Detached main `3e9a24c3`. Unreleased in the app since then: phase622 (bar margin), phase623 (re-cut stages), phase626 (a film's own photos) and another session's phase625 (search: a request with its place, six files) — its entry does not say it may go out, so it was held back for the publish (uncommitted, restored after): `app/(tabs)/search.tsx`, `components/search/EmptySearchActions.tsx`, `lib/search/empty-actions.ts`, `lib/search/search-dto.ts` and their two tests put back to `edcb4d51`. Mobile tsc 0 on that tree. Published twice, same message:
-- 1.1.3 (27): fingerprint `d4a72525…` — group `8cb6359f-2fc7-47e9-a29a-21743c737070`, iOS update `01a23b01-4d60-749a-b75f-f01be3549852`.
-- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `573279da-6245-418e-9699-f0b07e49cbb4`, iOS update `01a23b01-a967-70c2-8563-53b37eb07df9`.
-**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
-**Next steps**: phase625's search change is still not in the store app; it goes out on his word. The next OTA's diff starts from `3e9a24c3` minus those six files.
-
-## 2026-12-03 08:35 UTC — phase626: Photos follow the film picked on a community's page
-
-**Number**: merged as `d1f43d42` under the name phase624, which another session had taken minutes earlier (`a2ffc26e`); it is phase626 from here on.
-
-**Objective**: Owner, on Nottingham Gate (two Spotlights): 「我点了自己的视频 explore页面里video可以切换过去 photo切换不过去」.
-**What it was**: the page's `photos` are built once, from the film the page opens on (`fetchCommunityPhotos(row.id, uid)`). Picking another film in VIDEOS changed the video and its chips (phase515) and left the Photos tab — and the photo review behind it — on the first film's stills. So his review so far ran over Vivian's cut's photos; the ones only his cut uses were never offered.
-**Actions**: `apps/web/lib/communities/detail.ts` — each listed film carries its own `photos` (the same `fetchCommunityPhotos`, once per other film; only communities with two or more films pay for it). `apps/mobile` — `CommunityFilmDTO.photos`, and the page reads `wallPhotos(film?.photos ? film : data)`; the hero already remounts on a picked film. An app without the server change, or the reverse, shows what it showed before.
-**Also asked**: 「nottingham gate里还有我的一条 如果有一样的照片 可以一起重剪」 — that is what phase621 does: his 07:56 re-cut made a new cut of both Spotlights (ready 08:00:20 and 08:00:45).
-**Verification**: web tsc 0, mobile tsc 0, biome clean. Unseen on a device; no OTA sent.
-
-## 2026-12-03 08:15 UTC — phase625: a request says which community, or where
-
-**Objective**: Owner pasted a row from the admin "Places people asked for" card — `"rivewalk"`, 2026-12-02, no match — and asked where it is. It could not be answered: one letter short of any name, several River Walks around Atlanta, and a request stored only the words and an install id. His ruling on how to stop that: no form; 「request new must sign up and log in first」 and 「maybe show some pin on the map to be safe」.
-**Actions**:
-- `supabase/migrations/20261203180000_community_request_candidates_and_pin.sql` — `community_name_candidates(p_q, p_limit)`: active communities whose name contains the words or is a trigram match (`%`), nearest name first, served by `communities_name_trgm_idx`; granted to anon. `community_requests` gains `lat`, `lng`, `pin_near`. `database.types.ts` edited by hand to match (no local Supabase on this host).
-- `apps/web` — `searchCandidates` in `lib/listings/search-place.ts`; GET `/api/mobile/search` adds `candidates` (up to 6: id, name, city, point, and `slug` when the community has a film) whenever no filmed place came back and the words were not a city. POST `/api/mobile/community-request` takes `communityId` (read back for its name, stored as "Name, City") or `pin` (stored with the nearest community from `match_community`); either replaces an earlier bare request for the same words. Admin card shows `· pin near …`.
-- `apps/mobile` — `EmptySearchActions` lists the candidates under "Which one do you mean?", a filmed one opens its film, "None of these" (or no candidate) hands the sheet to `RequestPinPanel`: a fixed pin at the map's centre, the map moves under it, "Send request" / "Send without a location". The search map pins every candidate; a row (or its pin) picks it and flies there. Every send path pushes `/auth` first when signed out — `/auth` ends in `router.back()`, so the search is as it was.
-**Decisions**: The pin is an overlay read through `getCamera()`, not a tap — this map's taps have a long record of missing. Fuzzy matches are never promoted into results: a weak match would have hidden the Request button; they sit in the candidate list and a filmed one links to its film, which is the typo tolerance. `showRequestActions` is unchanged, so a misspelling that happens to match a school still shows no request. The server does not yet REQUIRE the token: bundles from before the OTA send without one — flip it once both runtimes carry this.
-**Issues**: I ran `biome format` from the repo root, which reformatted 57 web files at the wrong width; restored every file I had not edited and reverted the format-only hunks in the ones I had. A stray `git stash` in a check command put the work on the shared stash; applied back by SHA and dropped that entry only. Production reads were refused by the permission classifier, so who sent "rivewalk" is still unknown.
-**Verification**: tsc 0 in web, mobile, shared; web `search-place.test.ts` 8/8; mobile 1201/1201; biome clean on every touched file. Not verified: the SQL function before `db push`, and anything on a device. Already failing on main, untouched: `devlog-order.test.ts` (phase619.1 sits below phase620) and biome errors in `agent-films` / `county-plats` files.
-**Next steps**: db push, then read `/api/mobile/search?q=rivewalk` on production; OTA on his word (two runtimes); then require the token in the route. A signed-in requester is not yet told when the film is ready.
-
-## 2026-12-03 08:05 UTC — phase624: every agent shares the film as a file, on one closing page; The Providence Group demo pack
-
-**Objective**: Owner, after the pricing talk (file share free for agents, the agent's contact the paid part, buyers keep the link): 「把水印和分享那块，还有明天跟建商的准备材料做了」.
-**Actions — sharing**:
-- `apps/web/lib/share/share-cut.ts` (29 tests): the cut loses the film's own closing seconds (`endCardTrim`, from `end_card_s` on the last played clip + the worker's 0.6 s fade — 3.0 s) and ends on ONE page, 5 s: the place and its city; the sharer's card (photo or initials, "Shared by" / "Neighborhood Spotlight by", name, brokerage · phone) when the cut carries one; Percho, the vision line, the QR code. The film's sound plays to its end under the page, then silence. `cutAnswer` says `later`, never `bare`. QR source `video` or `video-<agent slug>`. `CUT_VERSION` 3.
-- `supabase/migrations/20261203170000_share_cuts_per_agent_card.sql`: `share_cuts.agent_id` (nullable) and `details` (jsonb); unique `(film_uid, agent_id)` nulls not distinct in place of unique `film_uid`. `database.types.ts` by hand.
-- `lib/agent-films/server.ts`: `sharedFilm` (the film, whether it is the agent's own Spotlight, the place, the trim), `shareCut(uid, agentId | null, details)`, `shareCardEnabled` (was `videoShareAllowed`). `POST /api/mobile/agent/share-video`: any agent; 503 `try_later` when there is no cut. `GET/POST /api/mobile/agent`: `canShareVideo` true for every agent — the app's sheet reads it, so no app change and no OTA.
-- `scripts/admin/run-share-cuts.ts`: draws from the row's `details`, fetches the sharer's photo, files a carded cut at `share-cuts/<uid>/<agent>.mp4`; `--fill` asks for the everyone-cut of each playing film, and the forever loop does so every ten minutes; headless Chrome is tried three times (it exited at once here when another was starting).
-**Actions — builder demo**: `apps/web/public/demos/providence-v1/` → `percho.co/demos/providence-v1`: `index.html` (Chinese: three things to answer, what to bring, a ten-minute run of show with the English lines, why they pay, the quote and what it rests on, their questions, what not to say, what the handout promises that is not built), `one-pager.html` / `.pdf` (English, Letter), `waterside-sample.mp4` (Waterside's live film `eeac437b…` cut with the new page carrying "Waterside Information Center · 470.514.6999 · 4415 E Jones Bridge Rd", 720 px, 8.5 MB), stills, a QR to `/watch/c/waterside-norcross`.
-**Decisions**:
-- `agents.video_share_enabled` keeps its name and now means the card. Whoever had it (the owner, Vivian) keeps a carded cut.
-- "Shared by" and the QR going to the App Store were put to him and not answered; built as proposed.
-- Prices on the handout ($750 a month pilot for up to seven communities over 90 days; $250 a community a month after) are mine, unconfirmed.
-- The sample's card is drawn by hand through `endCardHtml`; a builder's card is not a feature.
-**Verification**: web typecheck 0; vitest `lib/share` 29/29; biome clean on the touched files (`server.ts` keeps main's import-order complaint). Waterside cut locally with the new arguments: 77.6 s film → 79.6 s, frames either side of the join looked at (last shot, then the page; the film's own name card gone), sound falls to silence 2 s before the end. Not seen on a device.
-**Risks**: (1) a film whose row records no `end_card_s` keeps its own card before the page; (2) one cut per agent and film is ~40 MB in storage, and a re-cut film leaves its old cuts behind; (3) between the database push and the deploy the old route cannot write its row and hands out the bare film — minutes; (4) the handout promises a sales center on the community page, per-community numbers and the builder's price on the card — none built; (5) Waterhaven's community shots are the builder's FMLS gallery photos (§3.1(vii) for a paid placement); Harvest Park is not on the builder's site.
-**Next steps**: db push, then `pnpm share-cuts --fill` from the reference worktree; his answers on price, who is in the room, and importing their listings.
-## 2026-12-03 08:10 UTC — phase623: the Re-cut bar says where the re-cut stands
-
-**Objective**: Owner, after tapping Re-cut on Nottingham Gate: 「recut 之后要显示enum状态」. The bar said "Re-cut on its way, a few minutes." from the tap until whenever he next opened the page.
-**Actions**:
-- `apps/web/lib/poi/film-recut.ts` — `RecutStage`: `rendering` (a `held` cut waits for clips), `queued` (`pending`), `assembling` (`processing`), `failed` (a failed cut newer than the one its film shows), `idle`. `stageOf` is pure (3 tests); `recutStage` replaces `recutOnItsWay`. GET `/api/mobile/agent/film-recut` returns `stage` beside `busy` (kept for the app before this OTA). POST with nothing new to apply and a failed cut sets that cut `pending` again — its clips are already rendered.
-- `apps/mobile` — `FilmRecutBar` shows "1 of 3 · Rendering shots" / "2 of 3 · Waiting to assemble" / "3 of 3 · Assembling video", asks again every 5 s while one of those, then "Done. Reopen this page for the new video." (only when it watched the re-cut end) or "Re-cut failed." with Try again. Words in `lib/community/film-recut.ts` (`stageLine`, 3 tests).
-**Decisions**: With several films the furthest cut speaks, so two Spotlights assembled in turn do not read 3 → 2 → 3. "Done" is the app's, not the server's: nothing stored says a ready cut came from this button. The page does not reload the film by itself — not asked.
-**Verification**: web tsc 0, `film-recut.test.ts` 12/12; mobile tsc 0, 6/6; biome clean. Read-only on production while his re-cut ran: `stage: 'assembling'`, both Spotlights' new cuts `processing` with the old sound. The bar is unseen on a device; no OTA sent.
-
-## 2026-12-03 08:00 UTC — phase622: the Re-cut bar no longer sits on the name band
-
-**Objective**: Owner, with a screenshot of Nottingham Gate once phase621 gave the bar its button: 「这个recut部分上⬇️重合了」 — the bar's lower edge lay on the green name band.
-**Actions**: `apps/mobile/components/community/FilmRecutBar.tsx` — `marginBottom: 12`, the same as its top. The band is pulled flush under the film (`headline.marginTop: -20`), so a bar between them had no room below. Community and city pages both use the bar.
-**Verification**: mobile tsc 0. Unseen on a device. Owner-only UI (`canReviewPhotos`); no OTA sent — it goes out on his word.
-
-## 2026-12-03 07:50 UTC — phase621: the Re-cut bar reaches a community's Spotlights
-
-**Objective**: Owner: 「nottinghan gate 对每张照片review了 redraw了一些 完成后 没有button 可以recut」.
-**What it was**: Nottingham Gate has no film of Percho's — two Spotlights only (his and Vivian's, 27 shots each). `pendingFilmChanges` looked for the community's own film (`agent_film_id` null), found none and answered zeros, so the bar read "Nothing waiting" with no button. His rulings were stored all along: 8–9 on each film's photos (approved and redrawn), 7 photos with an approved box newer than their clip.
-**Actions**: `apps/web/lib/poi/film-recut.ts` — `filmsOnShow` replaces `filmOnShow`: a community's own film plus every Spotlight playing on its page (`agent_films` live + active, its pointed cut; a portrait Spotlight left out, as the worker does). `rulingsOn` reads the rulings once over all of them; `recutFilm` writes one held cut for each film a ruling touches (`cutChanges`, pure, 2 tests), with the film's `agent_film_id` and voice, then requeues the clips once. Counts are photos, not shots. `recutOnItsWay` now sees any waiting cut of the community. Server only — no app change, no OTA.
-**Decisions**: The button re-cuts Vivian's Spotlight as well as his. The box is one per photo and the clip is one row shared by every film, and with a film of Percho's present the worker already re-cut the Spotlights that show a re-framed photo (`recut_films_after`); a Spotlight-only community was the hole. A deleted photo now also leaves a Spotlight at this button — what the viewer's Delete line already says ("every video that uses it"); an agent's own upload still cannot be deleted by anyone else (phase616).
-**Verification**: web tsc 0, `film-recut.test.ts` 9/9, biome clean. Read-only on production with the new code: Nottingham Gate `{ deleted: 0, reframed: 7, proposals: 12, busy: false }`. No re-cut started by me.
-**Risks**: a removal in a Spotlight re-voices its changed lines in that Spotlight's voice (an agent's cloned voice included). One film that would be left under two shots refuses the whole re-cut.
-**Next steps**: he taps Re-cut on Nottingham Gate; 12 of the model's proposals there are still not ruled on and stay as they are.
-
-## 2026-12-03 07:20 UTC — phase619.2: the thirty-second production OTA — everything on main: the white Homes / Communities button, the reviews copy
-
-**Objective**: Owner, told the thirty-first OTA held back two other sessions' changes: 「都ota」.
-**Actions**: detached main `edcb4d51`, nothing reverted — the store app now runs main's app code whole. New to it: phase618 (`CommunityFace`, the Homes / Communities button white like Explore) and phase603's app copy, held since the twenty-ninth (`community/review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts`): a saved review reads "Thanks — your review is up", no "waiting to be read" — what the server has done since phase603. Mobile tsc 0, vitest 1197. Published twice, same message:
-- 1.1.3 (27): fingerprint `d4a72525…` — group `d04826bf-034a-4f5a-b369-6cd79398483c`, iOS update `01a23ab1-4721-74bc-9fdb-84e889c167fc`.
-- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `2ca09f2d-1c4d-417d-919c-f43e92cb905b`, iOS update `01a23ab1-864f-7366-b586-94d02ce9e5d0`.
-**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
-**Next steps**: nothing in `apps/mobile` on main is unreleased; the next OTA starts from `edcb4d51`.
-
-## 2026-12-03 06:56 UTC — phase620: the Music page counts films, not re-cuts
-
-**Objective**: Owner: 「Just Keep Walking 这个音乐重复了20次 还有别的重复很多次 但是有一些从来没用的音乐 你怎么解决？」, then 「做1 已经审过了」.
-**What it was**: the page's "In films" counted every `ready` assembly row, and every re-cut leaves one. Read-only count on production: Just Keep Walking 20 rows = 1 community film + 15 cuts of one city film that has since moved to another track + 4 home-film rows; Wallpaper 15 rows = 3 films; Wholesome 13 rows = 3 films. By film: 56 community + 8 city films over 30 tracks, no track on more than 3 community films — `selectBgm`'s least-used rule was working; the figure was not.
-**Actions**: `apps/web/lib/bgm/library.ts` — `currentUses` (pure, 3 tests): the newest finished row of each cut is the film's track; one use per film per track, a home's two surfaces on one track being one film. `app/admin/pipeline/bgm/page.tsx` reads the film id and `created_at` with each row and passes the result to `buildLibrary`. "Top five tracks" and the "never used" / "most used" flags follow from the same count. No film, no selection rule and no library state touched.
-**Never used**: the library's state now has 0 pending and 0 rejected (he reviewed it), so every track is a candidate and new films take the least-used first. Films already out keep their track on a re-cut (`incumbent`); not changed, not asked.
-**Verification**: web typecheck 0, vitest `lib/bgm` 50/50, biome clean on the three files.
-
-## 2026-12-03 07:05 UTC — phase619.1: the thirty-first production OTA — share in the corner
-
-**Objective**: Owner, after phase619 merged: 「ota」.
-**Actions**: `eas-cli update:list` first — both runtimes last took phase611–612. Detached main `b71dceca`. Unreleased in the app since then: phase619 (share last in the corner; four files), phase616's one line in `PhotoViewer` ("An agent uploaded this photo. Only they can remove it."), another session's phase618 (`CommunityFace`, white Homes / Communities button — its entry says no OTA without his word) and, still, another session's reviews change. Held back for the publish (uncommitted, restored after): `CommunityFace.tsx` put back to `931e95e7`; `community/review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts` put back to `05d79574`. Mobile tsc 0 on that tree. Published twice, same message:
-- 1.1.3 (27): fingerprint `d4a72525…` — group `4c7c8645-a8eb-4fb7-9b36-7cff703ff6f6`, iOS update `01a23aad-135c-7438-963a-b53db322d693`.
-- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `5989eb7a-3e66-43f3-9c89-b490aacde74d`, iOS update `01a23aad-8497-7b65-b7a7-51ba9fed819a`.
-**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
-**Next steps**: phase618's white button and the reviews change are still not in the store app; each goes out on his word.
-
 ## 2026-12-03 10:55 UTC — phase617.1: every live film's photos re-asked on the cheap model with the new prompt — and three films' strong-model boxes overwritten by mistake
 
 **Objective**: Owner, told the other films' proposals were still the old prompt's: 「重跑一下」.
 **Actions**: `findSubjectBoxes(…, { redo: true })` on flash-lite over the photos of the 60 live films (52 community, 8 city): 1,146 photos, 1,118 asked, 828 boxed, 290 "no subject", 0 failed, 477 s, about $0.50 by token count. Of the 828: 373 text, 455 place; 444 fit the frame, 384 are wider than it. Proposals only — no clip rendered, no film changed; nothing applies until he approves it.
 **Issue — mine**: I told him the four films the strong model had answered would be left alone, and filtered on `subject_box_model`. That column arrived in phase608; Great Sky, Hillbrooke and Millcroft were answered in phase607, before it, so their rows carry no model and were re-asked with the rest. Only Hillshire's 27 strong-model boxes were kept (plus one photo he had ruled on). The three films' boxes are now flash-lite's. Nothing he approved was touched: a ruled-on box is never re-asked.
 **Next steps**: his call whether to put the strong model back over those three films (85 photos, about $0.85).
-
-## 2026-12-03 06:45 UTC — phase619: share is the last disc in the corner, everywhere in the app
-
-**Objective**: Owner: 「在所有地方 把转发键的位置换到最右上角」.
-**Actions**: `CardCorner` draws share after the heart, so the row reads mute, thumbs-down, heart, share on every feed face (community, city, home) and on the explore hero of a community and a city, which use the same row. `MediaCarousel` (a home's page) swaps its two buttons: save, then share. `FeedTutorial` lit the heart and the thumbs-down by counting discs from the right; it now takes `shared` from the feed and counts one further in when the card in front has a share disc.
-**Decisions**: This undoes the heart's place from phase415 (「爱心放到最右边」); his newer word wins. The heart and the thumbs-down stay side by side. Not moved, because they are not the round share button: "Share" as a labelled button on an agent's own film page, "Share this home" and the share row in the More sheets. The web's old browse feed keeps share in its right-hand rail — it was moved there out of the top right on purpose, and he tests the app.
-**Verification**: mobile tsc 0, vitest 1197 passed, biome clean on the changed files but for one warning already in `feed.tsx`. Not seen on a device.
-**Next steps**: it reaches phones with the next OTA, on his word.
-## 2026-12-03 06:45 UTC — phase618: both card action buttons are white
-
-**Objective**: Owner asked why Explore is white when the other buttons are not, then: 「都白色」.
-**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — the deck button (Homes / Communities) wears `actionDiscWhite` with a dark glyph, as Explore does; `actionDiscGlass` removed. Comments brought in line.
-**Decisions**: Only the two lower-right buttons. The corner discs (mute, save, share, hide) stay glass — he was offered "all white" for the lower-right pair, and that is what he chose. Explore still breathes at 82%, so it is still the one that asks to be pressed.
-**Issues**: This worktree has no `node_modules`; checks ran against the reference worktree's by symlink (removed after). `biome check` reports 10 errors in `apps/mobile`, all there before this change (formatting, `organizeImports`, `scripts/probe-session.ts`).
-**Resolution**: typecheck clean, 1197 tests pass. Not seen on a device.
-**Next steps**: On his phone through Metro only. No OTA sent — that is his word to give.
-
 
 ## 2026-12-03 10:30 UTC — phase617: the subject proposal goes back to the cheap model; seven models compared first
 
@@ -3199,6 +3046,36 @@ Prices from third-party tables (pro $2/$12 per million, 3.5-flash $1.50/$9, 3-fl
 **Verification**: web tsc 0; `lib/poi` + `lib/cleanup` 523 (new: the stamp, an old unreferenced upload is never offered, another agent's upload is refused); mobile tsc 0.
 **Next steps**: whether the prune runs daily is still his to say.
 
+## 2026-12-03 09:10 UTC — phase630: 1.1.4 (28) built, uploaded and attached — not submitted
+
+**Objective**: Owner, 2026-12-03: 「28是要的 等今天做完所有feature了再做」, then 「打28」. A store build that carries everything in its own bundle: since 1.1.3 (27) was released a fresh install's first session has run phase545-era code with no usage events (phase586.1) — an OTA only lands on the second cold start.
+**Actions**:
+- `apps/mobile/app.json`: `version` **1.1.4** (1.1.3 is released, so the store needs a higher one), `buildNumber` 28 (the two values only — autoIncrement re-indents the file).
+- `eas build --platform ios --profile production --non-interactive` from main `a28b3ca6` → `bdda1edf-c59f-4702-94ed-97a26267325c`, FINISHED, **1.1.4 (28)**, runtime `3139eea09c07…`. `eas submit --id bdda1edf…` (ASC key in `eas.json` locally, reverted) → submission `a3f41ce7…`; ASC build `04fbb91c-2516-4b02-a643-91e6a92a6aeb` `VALID`, `usesNonExemptEncryption: false`; added to `Internal`.
+- ASC version 1.1.4 `23cbf75a-2667-40b3-9550-ea638b7106dc`, `PREPARE_FOR_SUBMISSION`, MANUAL, build 28 attached. en-US What's New drafted (homes inside neighborhoods, Video / Photos, the progress bar, the two card buttons, community requests, the share closing screen, one-photo Spotlights). Name, subtitle, keywords, description, screenshots as 1.1.3.
+- Review notes (`256ab0e9…`, 3,966 of 4,000 characters) rewritten from 1.1.3's where they had become untrue: **homes** — six filmed FMLS homes are shown to every account in four neighborhoods, no home search (1.1.3 said two test accounts); **reviews** — live when written since phase603, with the Report link on each (`ReviewsSection.tsx`) and staff Hide (1.1.3 said held until approved); **Spotlights** — made automatically, shown after staff publish. Dropped to fit: the letter scale's percentages, "Nothing is tracked in the background".
+**Decisions**: Not submitted. As with 1.1.3, the What's New and the notes go to him first — and two of the notes' changes are things App Review may weigh: homes in the app while the FMLS agreement's Vendor System is still percho.co alone, and user reviews published with no approval step (guideline 1.2 asks for filtering, reporting and blocking; the app has reporting and staff removal, no block).
+**Resolution**: `pnpm typecheck` clean and mobile vitest 1201 pass on `a28b3ca6` before the build. Build 28 not opened on a device by me.
+**⚠ OTA**: main's fingerprint is now `3139eea0…`. Until 1.1.4 is released nothing is published to it (do not publish to a runtime in review). The two live runtimes need: **1.1.2 (25)** — `version` 1.1.2, `buildNumber` 25, no `enableBackgroundPlayback` line → `e762540b…`; **1.1.3 (27)** — `version` 1.1.3, `buildNumber` 27 → `d4a72525…`. Check the fingerprint before every publish.
+**Next steps**: his word on the What's New and the notes, then the review submission (`~/.asc-tools/submit.mjs` pattern with version `23cbf75a…`); he releases by hand. Installing 28 from TestFlight replaces the dev client on a phone.
+
+
+## 2026-12-03 09:00 UTC — phase626.1: the thirty-third production OTA — the Re-cut bar's spacing and stages, Photos follow the picked film
+
+**Objective**: Owner, told what was waiting in the app: 「ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took the thirty-second (main `edcb4d51`). Detached main `3e9a24c3`. Unreleased in the app since then: phase622 (bar margin), phase623 (re-cut stages), phase626 (a film's own photos) and another session's phase625 (search: a request with its place, six files) — its entry does not say it may go out, so it was held back for the publish (uncommitted, restored after): `app/(tabs)/search.tsx`, `components/search/EmptySearchActions.tsx`, `lib/search/empty-actions.ts`, `lib/search/search-dto.ts` and their two tests put back to `edcb4d51`. Mobile tsc 0 on that tree. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `8cb6359f-2fc7-47e9-a29a-21743c737070`, iOS update `01a23b01-4d60-749a-b75f-f01be3549852`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `573279da-6245-418e-9699-f0b07e49cbb4`, iOS update `01a23b01-a967-70c2-8563-53b37eb07df9`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: phase625's search change is still not in the store app; it goes out on his word. The next OTA's diff starts from `3e9a24c3` minus those six files.
+
+## 2026-12-03 08:55 UTC — phase628: the "ready" email's replies go to the owner; the job is installed
+
+**Objective**: Owner, shown the draft for the one request waiting (Hillbrooke): 「回复地址设成我的 现在就用短版自动的」.
+**Actions**: `notify-community-requests.ts` sends `reply_to` from `RESEND_REPLY_TO_EMAIL` when set; `.env.example` says what it is. The address itself is in the Mac's `.env.local`, not in the repo.
+**Decisions**: An env value, not a constant — a person's address does not belong in the code. The email text is unchanged (the short one).
+**Next steps**: on the Mac — the env line, `--dry`, the plist into `~/Library/LaunchAgents`, bootstrap and kickstart; read the log for the first send.
+
 ## 2026-12-03 08:55 UTC — phase615.1: the thirtieth production OTA — the owner's photo review: Delete, one Re-cut per film, community and city
 
 **Objective**: Owner: 「修城市片 给我看看啥视频44条 完事之后ota」 — the first two are phase615.
@@ -3207,6 +3084,23 @@ Prices from third-party tables (pro $2/$12 per million, 3.5-flash $1.50/$9, 3-fl
 - 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `51722a03-a33b-4065-a8bb-65d21ec01ad0`, iOS update `01a23a54-8fc4-7ddf-9798-d37cfe88a7f0`.
 **Resolution**: Published; arrives on the second cold start. Only the owner's account is shown any of it. Unseen on a device by me: the Delete confirmation, the bar under the film, the field above the keyboard. Undo: `eas update:rollback --channel production`.
 **Next steps**: his rulings and the first real Re-cut (the first run of the held-cut and kept-sound path on a live film); his word on deleting the 44 old cuts and on running that daily.
+
+## 2026-12-03 08:50 UTC — phase629: Percho's logo and name at the upper left of the share cut's closing page
+
+**Objective**: Owner, on the Providence pack's sample (phase624): 「Percho logo和名字要么左上角 要么中间上方」 — they sat in the middle of the page, under the sharer's card.
+**Actions**: `apps/web/lib/share/share-cut.ts` `endCardHtml` — the icon and "Percho" at the upper left, the same place and size as the mark over the film (green on white), so they do not move when the page comes in; under them, centred, the place, the sharer's card, the vision line, the code. `CUT_VERSION` 4, so every cut is asked for again by the job's ten-minute fill. `run-share-cuts.ts`: two seconds between Chrome retries. Pack: `waterside-sample.mp4` and `ending.jpg` remade.
+**Decisions**: upper left over top centre — his two choices — because the mark is already there for the whole film.
+**Verification**: vitest `lib/share` 29/29; the three pages (nobody, an agent, the builder) and the frame before the join looked at side by side.
+
+## 2026-12-03 08:45 UTC — phase627.1: the thirty-fourth production OTA — a request says which community
+
+**Objective**: Owner, on phase625 and the email: 「完了一起ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took the thirty-third. `git diff 3e9a24c3 30ec0075 -- apps/mobile packages/shared` is empty, so main's app is the store app plus phase625's six search files, the ones the thirty-third held back. Published from detached main `30ec0075`, same message twice:
+- 1.1.3 (27): app.json as committed, fingerprint `d4a72525…` — group `d8911d7d-41c6-48b5-a9ac-5d6dd89d4282`, iOS update `01a23b04-f9d9-79b9-885f-aa04eabc61a6`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `dc4d49e0-aa57-4827-a937-13b1e37b286a`, iOS update `01a23b05-7bc6-70f8-a9f4-7115ef71afce`.
+**Also**: phase627's migration applied (`Applying migration 20261203190000_community_requests_notified_at.sql...`). `pnpm requests:notify --dry` on production found one request already waiting — an account that asked for Hillbrooke, which has a film now. The launchd job is NOT installed: its first look would email that person, and the owner has not seen the email. Asked.
+**Resolution**: Published; arrives on the second cold start. The search change is unseen on a device by me. Undo: `eas update:rollback --channel production`. The store app now equals main's `apps/mobile`; the next OTA's diff starts from `30ec0075`.
+**Next steps**: his word on the first email, then install `com.percho.request-notify.plist`; require the token in `/api/mobile/community-request` once the bundles have spread.
 
 ## 2026-12-03 08:40 UTC — phase615: the Stream cleanup panel knows which place films are playing; the 44 old cuts laid out for the owner
 
@@ -3219,6 +3113,66 @@ Prices from third-party tables (pro $2/$12 per million, 3.5-flash $1.50/$9, 3-fl
 **Resolution**: On main. Nothing deleted.
 **Next steps**: his word on the 44 and on a daily run; OTA of the review's app half.
 
+## 2026-12-03 08:35 UTC — phase626: Photos follow the film picked on a community's page
+
+**Number**: merged as `d1f43d42` under the name phase624, which another session had taken minutes earlier (`a2ffc26e`); it is phase626 from here on.
+
+**Objective**: Owner, on Nottingham Gate (two Spotlights): 「我点了自己的视频 explore页面里video可以切换过去 photo切换不过去」.
+**What it was**: the page's `photos` are built once, from the film the page opens on (`fetchCommunityPhotos(row.id, uid)`). Picking another film in VIDEOS changed the video and its chips (phase515) and left the Photos tab — and the photo review behind it — on the first film's stills. So his review so far ran over Vivian's cut's photos; the ones only his cut uses were never offered.
+**Actions**: `apps/web/lib/communities/detail.ts` — each listed film carries its own `photos` (the same `fetchCommunityPhotos`, once per other film; only communities with two or more films pay for it). `apps/mobile` — `CommunityFilmDTO.photos`, and the page reads `wallPhotos(film?.photos ? film : data)`; the hero already remounts on a picked film. An app without the server change, or the reverse, shows what it showed before.
+**Also asked**: 「nottingham gate里还有我的一条 如果有一样的照片 可以一起重剪」 — that is what phase621 does: his 07:56 re-cut made a new cut of both Spotlights (ready 08:00:20 and 08:00:45).
+**Verification**: web tsc 0, mobile tsc 0, biome clean. Unseen on a device; no OTA sent.
+
+## 2026-12-03 08:30 UTC — phase627: a requester is emailed when their community has a film
+
+**Objective**: Owner, on phase625's open end (a signed-in requester is never told): 「做好发app notification怎么样？完了一起ota」. The app has no push — no `expo-notifications`, no token store — and push needs a new store build, not an OTA. Offered email now and push in the next build; he chose 「邮件吧 with link to new community」.
+**Actions**:
+- `supabase/migrations/20261203190000_community_requests_notified_at.sql` — `community_requests.notified_at`; types edited by hand.
+- `apps/web/lib/requests/ready-email.ts` — subject "<Name> is now on Percho", one line and the share link `/watch/c/<slug>` (opens the app where installed, plays the film where not); `maskEmail` for logs. 4 tests.
+- `scripts/admin/notify-community-requests.ts` (`pnpm requests:notify`, `--once`, `--dry`) — requests with a `community_id`, a `user_id` and no `notified_at`; "live" is the app's own `/api/mobile/map/places`; the address from `auth.admin.getUserById`; sent through Resend with the Mac's `RESEND_API_KEY` / `RESEND_FROM_EMAIL` (the pair the host alerts use). `notified_at` is claimed before the send by an update that only takes an empty row, and cleared if the send fails. 20 emails a pass at most.
+- `scripts/admin/com.percho.request-notify.plist` — a never-ending job that runs `--once` as its own process every ten minutes, the `run-share-cuts.ts` pattern (launchd on this Mac does not fire `StartInterval`).
+**Decisions**: A Mac job, not pg_cron: what counts as "has a film" is TypeScript (`fetchCommunityListCards`, two sources) and a SQL copy would drift; asking the app's public list means the link in the email always opens. Not a Vercel cron: there is none in this project and it would need a new secret. Only a request that names a community is written to — words alone or a pin name none. City requests are not covered (not asked). No in-app notice (he chose email only).
+**Risks**: a community with no coordinates is not in `/map/places` and would never trigger. The email has not been received by anyone yet — no request with an account and a community exists to test on. If the Mac is off, emails wait; nothing is lost.
+**Next steps**: db push, install the plist, `--dry` on production; then the OTA of phase625's six app files on both runtimes (he said together); then require the token in `/api/mobile/community-request`. Push notifications belong to the next store build.
+
+## 2026-12-03 08:15 UTC — phase625: a request says which community, or where
+
+**Objective**: Owner pasted a row from the admin "Places people asked for" card — `"rivewalk"`, 2026-12-02, no match — and asked where it is. It could not be answered: one letter short of any name, several River Walks around Atlanta, and a request stored only the words and an install id. His ruling on how to stop that: no form; 「request new must sign up and log in first」 and 「maybe show some pin on the map to be safe」.
+**Actions**:
+- `supabase/migrations/20261203180000_community_request_candidates_and_pin.sql` — `community_name_candidates(p_q, p_limit)`: active communities whose name contains the words or is a trigram match (`%`), nearest name first, served by `communities_name_trgm_idx`; granted to anon. `community_requests` gains `lat`, `lng`, `pin_near`. `database.types.ts` edited by hand to match (no local Supabase on this host).
+- `apps/web` — `searchCandidates` in `lib/listings/search-place.ts`; GET `/api/mobile/search` adds `candidates` (up to 6: id, name, city, point, and `slug` when the community has a film) whenever no filmed place came back and the words were not a city. POST `/api/mobile/community-request` takes `communityId` (read back for its name, stored as "Name, City") or `pin` (stored with the nearest community from `match_community`); either replaces an earlier bare request for the same words. Admin card shows `· pin near …`.
+- `apps/mobile` — `EmptySearchActions` lists the candidates under "Which one do you mean?", a filmed one opens its film, "None of these" (or no candidate) hands the sheet to `RequestPinPanel`: a fixed pin at the map's centre, the map moves under it, "Send request" / "Send without a location". The search map pins every candidate; a row (or its pin) picks it and flies there. Every send path pushes `/auth` first when signed out — `/auth` ends in `router.back()`, so the search is as it was.
+**Decisions**: The pin is an overlay read through `getCamera()`, not a tap — this map's taps have a long record of missing. Fuzzy matches are never promoted into results: a weak match would have hidden the Request button; they sit in the candidate list and a filmed one links to its film, which is the typo tolerance. `showRequestActions` is unchanged, so a misspelling that happens to match a school still shows no request. The server does not yet REQUIRE the token: bundles from before the OTA send without one — flip it once both runtimes carry this.
+**Issues**: I ran `biome format` from the repo root, which reformatted 57 web files at the wrong width; restored every file I had not edited and reverted the format-only hunks in the ones I had. A stray `git stash` in a check command put the work on the shared stash; applied back by SHA and dropped that entry only. Production reads were refused by the permission classifier, so who sent "rivewalk" is still unknown.
+**Verification**: tsc 0 in web, mobile, shared; web `search-place.test.ts` 8/8; mobile 1201/1201; biome clean on every touched file. Not verified: the SQL function before `db push`, and anything on a device. Already failing on main, untouched: `devlog-order.test.ts` (phase619.1 sits below phase620) and biome errors in `agent-films` / `county-plats` files.
+**Next steps**: db push, then read `/api/mobile/search?q=rivewalk` on production; OTA on his word (two runtimes); then require the token in the route. A signed-in requester is not yet told when the film is ready.
+
+## 2026-12-03 08:10 UTC — phase623: the Re-cut bar says where the re-cut stands
+
+**Objective**: Owner, after tapping Re-cut on Nottingham Gate: 「recut 之后要显示enum状态」. The bar said "Re-cut on its way, a few minutes." from the tap until whenever he next opened the page.
+**Actions**:
+- `apps/web/lib/poi/film-recut.ts` — `RecutStage`: `rendering` (a `held` cut waits for clips), `queued` (`pending`), `assembling` (`processing`), `failed` (a failed cut newer than the one its film shows), `idle`. `stageOf` is pure (3 tests); `recutStage` replaces `recutOnItsWay`. GET `/api/mobile/agent/film-recut` returns `stage` beside `busy` (kept for the app before this OTA). POST with nothing new to apply and a failed cut sets that cut `pending` again — its clips are already rendered.
+- `apps/mobile` — `FilmRecutBar` shows "1 of 3 · Rendering shots" / "2 of 3 · Waiting to assemble" / "3 of 3 · Assembling video", asks again every 5 s while one of those, then "Done. Reopen this page for the new video." (only when it watched the re-cut end) or "Re-cut failed." with Try again. Words in `lib/community/film-recut.ts` (`stageLine`, 3 tests).
+**Decisions**: With several films the furthest cut speaks, so two Spotlights assembled in turn do not read 3 → 2 → 3. "Done" is the app's, not the server's: nothing stored says a ready cut came from this button. The page does not reload the film by itself — not asked.
+**Verification**: web tsc 0, `film-recut.test.ts` 12/12; mobile tsc 0, 6/6; biome clean. Read-only on production while his re-cut ran: `stage: 'assembling'`, both Spotlights' new cuts `processing` with the old sound. The bar is unseen on a device; no OTA sent.
+
+## 2026-12-03 08:05 UTC — phase624: every agent shares the film as a file, on one closing page; The Providence Group demo pack
+
+**Objective**: Owner, after the pricing talk (file share free for agents, the agent's contact the paid part, buyers keep the link): 「把水印和分享那块，还有明天跟建商的准备材料做了」.
+**Actions — sharing**:
+- `apps/web/lib/share/share-cut.ts` (29 tests): the cut loses the film's own closing seconds (`endCardTrim`, from `end_card_s` on the last played clip + the worker's 0.6 s fade — 3.0 s) and ends on ONE page, 5 s: the place and its city; the sharer's card (photo or initials, "Shared by" / "Neighborhood Spotlight by", name, brokerage · phone) when the cut carries one; Percho, the vision line, the QR code. The film's sound plays to its end under the page, then silence. `cutAnswer` says `later`, never `bare`. QR source `video` or `video-<agent slug>`. `CUT_VERSION` 3.
+- `supabase/migrations/20261203170000_share_cuts_per_agent_card.sql`: `share_cuts.agent_id` (nullable) and `details` (jsonb); unique `(film_uid, agent_id)` nulls not distinct in place of unique `film_uid`. `database.types.ts` by hand.
+- `lib/agent-films/server.ts`: `sharedFilm` (the film, whether it is the agent's own Spotlight, the place, the trim), `shareCut(uid, agentId | null, details)`, `shareCardEnabled` (was `videoShareAllowed`). `POST /api/mobile/agent/share-video`: any agent; 503 `try_later` when there is no cut. `GET/POST /api/mobile/agent`: `canShareVideo` true for every agent — the app's sheet reads it, so no app change and no OTA.
+- `scripts/admin/run-share-cuts.ts`: draws from the row's `details`, fetches the sharer's photo, files a carded cut at `share-cuts/<uid>/<agent>.mp4`; `--fill` asks for the everyone-cut of each playing film, and the forever loop does so every ten minutes; headless Chrome is tried three times (it exited at once here when another was starting).
+**Actions — builder demo**: `apps/web/public/demos/providence-v1/` → `percho.co/demos/providence-v1`: `index.html` (Chinese: three things to answer, what to bring, a ten-minute run of show with the English lines, why they pay, the quote and what it rests on, their questions, what not to say, what the handout promises that is not built), `one-pager.html` / `.pdf` (English, Letter), `waterside-sample.mp4` (Waterside's live film `eeac437b…` cut with the new page carrying "Waterside Information Center · 470.514.6999 · 4415 E Jones Bridge Rd", 720 px, 8.5 MB), stills, a QR to `/watch/c/waterside-norcross`.
+**Decisions**:
+- `agents.video_share_enabled` keeps its name and now means the card. Whoever had it (the owner, Vivian) keeps a carded cut.
+- "Shared by" and the QR going to the App Store were put to him and not answered; built as proposed.
+- Prices on the handout ($750 a month pilot for up to seven communities over 90 days; $250 a community a month after) are mine, unconfirmed.
+- The sample's card is drawn by hand through `endCardHtml`; a builder's card is not a feature.
+**Verification**: web typecheck 0; vitest `lib/share` 29/29; biome clean on the touched files (`server.ts` keeps main's import-order complaint). Waterside cut locally with the new arguments: 77.6 s film → 79.6 s, frames either side of the join looked at (last shot, then the page; the film's own name card gone), sound falls to silence 2 s before the end. Not seen on a device.
+**Risks**: (1) a film whose row records no `end_card_s` keeps its own card before the page; (2) one cut per agent and film is ~40 MB in storage, and a re-cut film leaves its old cuts behind; (3) between the database push and the deploy the old route cannot write its row and hands out the bare film — minutes; (4) the handout promises a sales center on the community page, per-community numbers and the builder's price on the card — none built; (5) Waterhaven's community shots are the builder's FMLS gallery photos (§3.1(vii) for a paid placement); Harvest Park is not on the builder's site.
+**Next steps**: db push, then `pnpm share-cuts --fill` from the reference worktree; his answers on price, who is in the room, and importing their listings.
 ## 2026-12-03 08:05 UTC — phase613: a picture-only re-cut keeps the film's sound; replaced films leave Stream after 30 days (script, dry)
 
 **Objective**: Owner, on what one change costs: 「对用旧的音轨就好 第一次还是要重录的吧 存储旧的视频30天之后删掉」.
@@ -3231,6 +3185,31 @@ Prices from third-party tables (pro $2/$12 per million, 3.5-flash $1.50/$9, 3-fl
 **Issues**: Stream re-encodes every upload, so a track kept across many re-cuts is re-encoded once per re-cut on their side. `apps/web/lib/cleanup/refs.ts` (the admin cleanup panel) does not read `city_tour_assemblies` or `share_cuts`: to that panel a city's film is unreferenced. Not touched here; raised with the owner.
 **Next steps**: db push, restart workers, the dry count; OTA of phase611–612's app half on his word.
 
+## 2026-12-03 08:00 UTC — phase622: the Re-cut bar no longer sits on the name band
+
+**Objective**: Owner, with a screenshot of Nottingham Gate once phase621 gave the bar its button: 「这个recut部分上⬇️重合了」 — the bar's lower edge lay on the green name band.
+**Actions**: `apps/mobile/components/community/FilmRecutBar.tsx` — `marginBottom: 12`, the same as its top. The band is pulled flush under the film (`headline.marginTop: -20`), so a bar between them had no room below. Community and city pages both use the bar.
+**Verification**: mobile tsc 0. Unseen on a device. Owner-only UI (`canReviewPhotos`); no OTA sent — it goes out on his word.
+
+## 2026-12-03 07:50 UTC — phase621: the Re-cut bar reaches a community's Spotlights
+
+**Objective**: Owner: 「nottinghan gate 对每张照片review了 redraw了一些 完成后 没有button 可以recut」.
+**What it was**: Nottingham Gate has no film of Percho's — two Spotlights only (his and Vivian's, 27 shots each). `pendingFilmChanges` looked for the community's own film (`agent_film_id` null), found none and answered zeros, so the bar read "Nothing waiting" with no button. His rulings were stored all along: 8–9 on each film's photos (approved and redrawn), 7 photos with an approved box newer than their clip.
+**Actions**: `apps/web/lib/poi/film-recut.ts` — `filmsOnShow` replaces `filmOnShow`: a community's own film plus every Spotlight playing on its page (`agent_films` live + active, its pointed cut; a portrait Spotlight left out, as the worker does). `rulingsOn` reads the rulings once over all of them; `recutFilm` writes one held cut for each film a ruling touches (`cutChanges`, pure, 2 tests), with the film's `agent_film_id` and voice, then requeues the clips once. Counts are photos, not shots. `recutOnItsWay` now sees any waiting cut of the community. Server only — no app change, no OTA.
+**Decisions**: The button re-cuts Vivian's Spotlight as well as his. The box is one per photo and the clip is one row shared by every film, and with a film of Percho's present the worker already re-cut the Spotlights that show a re-framed photo (`recut_films_after`); a Spotlight-only community was the hole. A deleted photo now also leaves a Spotlight at this button — what the viewer's Delete line already says ("every video that uses it"); an agent's own upload still cannot be deleted by anyone else (phase616).
+**Verification**: web tsc 0, `film-recut.test.ts` 9/9, biome clean. Read-only on production with the new code: Nottingham Gate `{ deleted: 0, reframed: 7, proposals: 12, busy: false }`. No re-cut started by me.
+**Risks**: a removal in a Spotlight re-voices its changed lines in that Spotlight's voice (an agent's cloned voice included). One film that would be left under two shots refuses the whole re-cut.
+**Next steps**: he taps Re-cut on Nottingham Gate; 12 of the model's proposals there are still not ruled on and stay as they are.
+
+## 2026-12-03 07:20 UTC — phase619.2: the thirty-second production OTA — everything on main: the white Homes / Communities button, the reviews copy
+
+**Objective**: Owner, told the thirty-first OTA held back two other sessions' changes: 「都ota」.
+**Actions**: detached main `edcb4d51`, nothing reverted — the store app now runs main's app code whole. New to it: phase618 (`CommunityFace`, the Homes / Communities button white like Explore) and phase603's app copy, held since the twenty-ninth (`community/review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts`): a saved review reads "Thanks — your review is up", no "waiting to be read" — what the server has done since phase603. Mobile tsc 0, vitest 1197. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `d04826bf-034a-4f5a-b369-6cd79398483c`, iOS update `01a23ab1-4721-74bc-9fdb-84e889c167fc`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `2ca09f2d-1c4d-417d-919c-f43e92cb905b`, iOS update `01a23ab1-864f-7366-b586-94d02ce9e5d0`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: nothing in `apps/mobile` on main is unreleased; the next OTA starts from `edcb4d51`.
+
 ## 2026-12-03 07:20 UTC — phase612: a re-cut applies only what he ruled on; a city's film has the same Re-cut
 
 **Objective**: Owner, told that a film's Re-cut would also apply the model's boxes he had not looked at: 「city也一样recut包含的是所有approve的 ai或者我限定的 但是要approve 不然就不改」. And: what does one change cost, can it be zero.
@@ -3242,6 +3221,40 @@ Prices from third-party tables (pro $2/$12 per million, 3.5-flash $1.50/$9, 3-fl
 **Cost of one change** (told to him): a re-frame is a local render and a local assembly — no paid call. A delete adds one flash-lite line rewrite (~$0.0001) for a community film. Voicing uses the free daily TTS allowance, not money: a film's first re-cut re-voices it in one request, after which unchanged lines are read from the store and only a rewritten line is voiced. The model's box proposal (~$0.01 a photo) is paid when a film is generated, not per ruling. Each re-cut is a new upload to Stream, which bills stored minutes.
 **Verification**: web tsc 0, `lib/poi` 508; mobile tsc 0, vitest 1197; pytest 207. Read-only against production: Johns Creek's film has the same narration shape (`segments` with `startClip`/`endClip`, 29 clips); Great Sky reads 0 to re-frame, 18 not reviewed. No re-cut was run.
 **Next steps**: db push, workers, OTA on his word.
+
+## 2026-12-03 07:05 UTC — phase619.1: the thirty-first production OTA — share in the corner
+
+**Objective**: Owner, after phase619 merged: 「ota」.
+**Actions**: `eas-cli update:list` first — both runtimes last took phase611–612. Detached main `b71dceca`. Unreleased in the app since then: phase619 (share last in the corner; four files), phase616's one line in `PhotoViewer` ("An agent uploaded this photo. Only they can remove it."), another session's phase618 (`CommunityFace`, white Homes / Communities button — its entry says no OTA without his word) and, still, another session's reviews change. Held back for the publish (uncommitted, restored after): `CommunityFace.tsx` put back to `931e95e7`; `community/review.tsx`, `ReviewsSection.tsx`, `lib/reviews/reviews.ts` put back to `05d79574`. Mobile tsc 0 on that tree. Published twice, same message:
+- 1.1.3 (27): fingerprint `d4a72525…` — group `4c7c8645-a8eb-4fb7-9b36-7cff703ff6f6`, iOS update `01a23aad-135c-7438-963a-b53db322d693`.
+- 1.1.2 (25): `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed, fingerprint `e762540b…` — group `5989eb7a-3e66-43f3-9c89-b490aacde74d`, iOS update `01a23aad-8497-7b65-b7a7-51ba9fed819a`.
+**Resolution**: Published; arrives on the second cold start. Unseen on a device by me. Undo: `eas update:rollback --channel production`.
+**Next steps**: phase618's white button and the reviews change are still not in the store app; each goes out on his word.
+
+## 2026-12-03 06:56 UTC — phase620: the Music page counts films, not re-cuts
+
+**Objective**: Owner: 「Just Keep Walking 这个音乐重复了20次 还有别的重复很多次 但是有一些从来没用的音乐 你怎么解决？」, then 「做1 已经审过了」.
+**What it was**: the page's "In films" counted every `ready` assembly row, and every re-cut leaves one. Read-only count on production: Just Keep Walking 20 rows = 1 community film + 15 cuts of one city film that has since moved to another track + 4 home-film rows; Wallpaper 15 rows = 3 films; Wholesome 13 rows = 3 films. By film: 56 community + 8 city films over 30 tracks, no track on more than 3 community films — `selectBgm`'s least-used rule was working; the figure was not.
+**Actions**: `apps/web/lib/bgm/library.ts` — `currentUses` (pure, 3 tests): the newest finished row of each cut is the film's track; one use per film per track, a home's two surfaces on one track being one film. `app/admin/pipeline/bgm/page.tsx` reads the film id and `created_at` with each row and passes the result to `buildLibrary`. "Top five tracks" and the "never used" / "most used" flags follow from the same count. No film, no selection rule and no library state touched.
+**Never used**: the library's state now has 0 pending and 0 rejected (he reviewed it), so every track is a candidate and new films take the least-used first. Films already out keep their track on a re-cut (`incumbent`); not changed, not asked.
+**Verification**: web typecheck 0, vitest `lib/bgm` 50/50, biome clean on the three files.
+
+## 2026-12-03 06:45 UTC — phase619: share is the last disc in the corner, everywhere in the app
+
+**Objective**: Owner: 「在所有地方 把转发键的位置换到最右上角」.
+**Actions**: `CardCorner` draws share after the heart, so the row reads mute, thumbs-down, heart, share on every feed face (community, city, home) and on the explore hero of a community and a city, which use the same row. `MediaCarousel` (a home's page) swaps its two buttons: save, then share. `FeedTutorial` lit the heart and the thumbs-down by counting discs from the right; it now takes `shared` from the feed and counts one further in when the card in front has a share disc.
+**Decisions**: This undoes the heart's place from phase415 (「爱心放到最右边」); his newer word wins. The heart and the thumbs-down stay side by side. Not moved, because they are not the round share button: "Share" as a labelled button on an agent's own film page, "Share this home" and the share row in the More sheets. The web's old browse feed keeps share in its right-hand rail — it was moved there out of the top right on purpose, and he tests the app.
+**Verification**: mobile tsc 0, vitest 1197 passed, biome clean on the changed files but for one warning already in `feed.tsx`. Not seen on a device.
+**Next steps**: it reaches phones with the next OTA, on his word.
+## 2026-12-03 06:45 UTC — phase618: both card action buttons are white
+
+**Objective**: Owner asked why Explore is white when the other buttons are not, then: 「都白色」.
+**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — the deck button (Homes / Communities) wears `actionDiscWhite` with a dark glyph, as Explore does; `actionDiscGlass` removed. Comments brought in line.
+**Decisions**: Only the two lower-right buttons. The corner discs (mute, save, share, hide) stay glass — he was offered "all white" for the lower-right pair, and that is what he chose. Explore still breathes at 82%, so it is still the one that asks to be pressed.
+**Issues**: This worktree has no `node_modules`; checks ran against the reference worktree's by symlink (removed after). `biome check` reports 10 errors in `apps/mobile`, all there before this change (formatting, `organizeImports`, `scripts/probe-session.ts`).
+**Resolution**: typecheck clean, 1197 tests pass. Not seen on a device.
+**Next steps**: On his phone through Metro only. No OTA sent — that is his word to give.
+
 
 ## 2026-12-03 06:40 UTC — phase611: the photo review is the owner's alone; Delete in the viewer; one Re-cut per film, on its Explore page
 
@@ -3585,16 +3598,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Carries**: the place label on the corner buttons' middle line; Explore's word on the name's baseline; the label opens the map on the place the film is showing, with the place marked.
 **Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
 
-## 2026-12-03 01:18 UTC — phase586.1: the first OTA to 1.1.3 (27) — it had been live with none
-
-**Objective**: Owner, to "do the usage events go into 1.1.3 (27)?": 「ota 打进27！」.
-**Actions**: Checked first. `eas-cli update:list --branch production`: phase586's events already went to store 1.1.2 (25) in another session's twenty-fourth OTA (group `0342d5f1`), and they arrive — 7 `app_open`, 13 `film_watch`, from one install so far. App Store Connect: **1.1.3 is READY_FOR_DISTRIBUTION** — released — and its runtime `d4a72525…` had never been sent an update, so anyone installing or updating today ran build 27's own bundle (main `57e56027`, 2026-12-02 14:32 UTC): none of the eleventh-to-twenty-fifth OTAs' work, no usage events. Published from a detached checkout of `708311e8` (the twenty-fifth OTA's commit — exactly what 1.1.2 users have), `app.json` as committed; `expo-updates fingerprint:generate` read `d4a725257a2b…`, build 27's runtime. Group `b8bfc1ad-25b3-4694-80ad-7794e6598e4b`, iOS update `01a2397a-eb45-71a1-a798-31e0d9064fc9`.
-**Decisions**: From `708311e8`, not main: main also holds phase595 (card label, place line opens the map), which has not had his word. An update, not a build 28: a new build would mean a new review, and the update was owed to this runtime whatever the answer.
-**Resolution**: Published; a 1.1.3 phone has it from its second cold start. Not seen on a device. Undo: `eas update:rollback --channel production` (choose the `d4a72525` runtime).
-**Risks / learnings**: A fresh install's FIRST session still runs build 27's bundle — no usage events, and the app as it was at phase545. Only a new store build closes that. **There are two live runtimes now: every production OTA has to be published twice** — once from a checkout with `version` 1.1.2 / `buildNumber` 25 / no `enableBackgroundPlayback` line (runtime `e762540b…`), once with `app.json` as committed (runtime `d4a72525…`).
-**Next steps**: his word on a build 28 that carries everything in its own bundle; phase595 to both runtimes when he asks for it.
-
-
 ## 2026-12-03 01:25 UTC — phase594: a voiced narration line is kept and read back; a re-cut no longer re-voices a film
 
 **Objective**: Owner, on learning that re-assembling the eight city films had re-voiced them: 「为啥重新合成需要配音？顺序都不变 只是ui上的变化」, then 「修！ decouple this make all building blocks separate so they don't depend on each other」.
@@ -3617,6 +3620,16 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: Films and phones agree. Not seen on a device.
 **Risks**: on a card capped under about 460 pt a figure's last line nears the name. 1.1.3 (27) keeps the right rail until it has an update of its own, and there the narrower figures still clear it.
 
+
+
+## 2026-12-03 01:18 UTC — phase586.1: the first OTA to 1.1.3 (27) — it had been live with none
+
+**Objective**: Owner, to "do the usage events go into 1.1.3 (27)?": 「ota 打进27！」.
+**Actions**: Checked first. `eas-cli update:list --branch production`: phase586's events already went to store 1.1.2 (25) in another session's twenty-fourth OTA (group `0342d5f1`), and they arrive — 7 `app_open`, 13 `film_watch`, from one install so far. App Store Connect: **1.1.3 is READY_FOR_DISTRIBUTION** — released — and its runtime `d4a72525…` had never been sent an update, so anyone installing or updating today ran build 27's own bundle (main `57e56027`, 2026-12-02 14:32 UTC): none of the eleventh-to-twenty-fifth OTAs' work, no usage events. Published from a detached checkout of `708311e8` (the twenty-fifth OTA's commit — exactly what 1.1.2 users have), `app.json` as committed; `expo-updates fingerprint:generate` read `d4a725257a2b…`, build 27's runtime. Group `b8bfc1ad-25b3-4694-80ad-7794e6598e4b`, iOS update `01a2397a-eb45-71a1-a798-31e0d9064fc9`.
+**Decisions**: From `708311e8`, not main: main also holds phase595 (card label, place line opens the map), which has not had his word. An update, not a build 28: a new build would mean a new review, and the update was owed to this runtime whatever the answer.
+**Resolution**: Published; a 1.1.3 phone has it from its second cold start. Not seen on a device. Undo: `eas update:rollback --channel production` (choose the `d4a72525` runtime).
+**Risks / learnings**: A fresh install's FIRST session still runs build 27's bundle — no usage events, and the app as it was at phase545. Only a new store build closes that. **There are two live runtimes now: every production OTA has to be published twice** — once from a checkout with `version` 1.1.2 / `buildNumber` 25 / no `enableBackgroundPlayback` line (runtime `e762540b…`), once with `app.json` as committed (runtime `d4a72525…`).
+**Next steps**: his word on a build 28 that carries everything in its own bundle; phase595 to both runtimes when he asks for it.
 
 
 ## 2026-12-03 01:18 UTC — phase596: the card's place label opens the map on that place; phase595's place-line link taken back
@@ -3685,6 +3698,23 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Next steps**: OTA on his word; then a real post from Vivian's phone. Pricing and the paywall when billing is switched on.
 
 
+## 2026-12-03 00:50 UTC — phase587: the card's Explore button wears an "i"
+
+**Objective**: Owner, off `/demos/card-button-icons-v1` (phase585): 「E2 h1 c1」 — the info mark for Explore; Homes and Communities keep their houses.
+**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — `ActionGlyph`'s Explore drawing is a ring with an "i" (stem and a filled dot) in place of the compass needle.
+**Resolution**: On main. `pnpm typecheck` clean, mobile vitest passes. Not seen on a device. No OTA.
+**Next steps**: his word for the eight city re-cuts and the OTA (phase581). That OTA would also carry another session's phase586 app changes (usage events) — list them for him first.
+
+
+## 2026-12-03 00:35 UTC — phase585: demo — icons for the card's Explore, Homes and Communities buttons
+
+**Objective**: Owner: 「这个explore home communities 的icon有没有别的选择 给我几个设计方案」.
+**Actions**: `apps/web/public/demos/card-button-icons-v1/` — one row per button, six drawings each on the button's own disc, the first being phase580's: Explore (compass, info, bars, a fact card, an open arrow, an eye), Homes (house in outline, solid house, key, door, bed, price tag), Communities (two houses, three in a row, four squares, a map pin, a house and a tree, a folded map). Tapping one redraws the two cards at the foot — a community card with Homes and a city card with Communities, as phase581–583 lay them out — so any three can be seen together. Copy in Chinese; he replies with codes ("E3 H2 C5"). No app code.
+**Decisions**: No magnifier for Explore (it is the Search tab's) and no people for Communities.
+**Resolution**: On main; checked in headless Chrome at 2x.
+**Next steps**: his three codes; the eight city re-cuts and the OTA (phase581) still wait on his word.
+
+
 ## 2026-12-03 00:34 UTC — phase591: the shared-film page shows the app icon beside "Percho"
 
 **Objective**: Owner, with a screenshot of `/watch/city/suwanee` opened from Facebook: 「左上角加上logo 还有别的需要加的吗」.
@@ -3709,14 +3739,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Next steps**: owner watches the film; Gwinnett parcel 403; a `listings` chip on the admin strip if he wants it there.
 
 
-## 2026-12-03 00:50 UTC — phase587: the card's Explore button wears an "i"
-
-**Objective**: Owner, off `/demos/card-button-icons-v1` (phase585): 「E2 h1 c1」 — the info mark for Explore; Homes and Communities keep their houses.
-**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — `ActionGlyph`'s Explore drawing is a ring with an "i" (stem and a filled dot) in place of the compass needle.
-**Resolution**: On main. `pnpm typecheck` clean, mobile vitest passes. Not seen on a device. No OTA.
-**Next steps**: his word for the eight city re-cuts and the OTA (phase581). That OTA would also carry another session's phase586 app changes (usage events) — list them for him first.
-
-
 ## 2026-12-03 00:11 UTC — phase586: usage tracking — what people do in the app, read back at /admin/usage
 
 **Objective**: Owner: 「这两天开始小范围推广 需要track用户的行为 形成feedback loop 给我propose埋点策略」, then to the proposal: 「方向可以 现在开始做」. Before this the app recorded two things — the feed's swipes and the listing page's explore stream — and the site nothing; who came, through which link, whether a film was watched and whether anyone returned could not be answered.
@@ -3737,13 +3759,12 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: mobile `pnpm typecheck` clean, vitest 1177 pass, `expo export --platform ios` builds; web typecheck clean, `next build` clean, the 14 new tests pass. The app side is NOT seen on a device and NOT on any phone: it needs an OTA (his word) and, for a new install's first session, a store build — an OTA lands on the second cold start, so the first open of a fresh install runs the build's own bundle.
 **Risks**: `CardVideo` gains one more `timeUpdate` listener per top card — it only reads, but that file's behaviour was learned on a device. `/app` now writes a row per visit with no rate limit; rows are two columns.
 **Next steps**: his word on an OTA; whether these events go into 1.1.3 (27) before it is submitted; the list of agents / channels to mint `?s=` links for; step 2 — page views on the site's own pages (`/c`, `/city`, `/watch`, `/agents`) and the agent sign-up → upload → publish steps.
-## 2026-12-03 00:35 UTC — phase585: demo — icons for the card's Explore, Homes and Communities buttons
+## 2026-12-03 00:10 UTC — phase583: Explore is the lower of the card's two buttons
 
-**Objective**: Owner: 「这个explore home communities 的icon有没有别的选择 给我几个设计方案」.
-**Actions**: `apps/web/public/demos/card-button-icons-v1/` — one row per button, six drawings each on the button's own disc, the first being phase580's: Explore (compass, info, bars, a fact card, an open arrow, an eye), Homes (house in outline, solid house, key, door, bed, price tag), Communities (two houses, three in a row, four squares, a map pin, a house and a tree, a folded map). Tapping one redraws the two cards at the foot — a community card with Homes and a city card with Communities, as phase581–583 lay them out — so any three can be seen together. Copy in Chinese; he replies with codes ("E3 H2 C5"). No app code.
-**Decisions**: No magnifier for Explore (it is the Search tab's) and no people for Communities.
-**Resolution**: On main; checked in headless Chrome at 2x.
-**Next steps**: his three codes; the eight city re-cuts and the OTA (phase581) still wait on his word.
+**Objective**: Owner, off `/demos/card-rail-left-v1`: 「explore在下」.
+**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — in the column at the lower right the deck (`Homes` / `Communities`) is drawn first and Explore under it, so Explore stands on the progress bar on every card, with one button or two. `components/feed/FeedTutorial.tsx` — the Explore step points at the lowest button, the deck step at the one over it. The order test in `theme/community-panel-fit.test.ts` and the demo page follow.
+**Resolution**: On main. `pnpm typecheck` clean, mobile vitest 1171 pass. Not seen on a device. Still no worker restart, no city film re-cut, no OTA.
+**Next steps**: his word for the eight re-cuts and the OTA (phase581).
 
 
 ## 2026-12-03 00:04 UTC — phase584: Suwanee Green — the pipeline, untouched, stops at plan: no community footage
@@ -3754,14 +3775,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Why it stopped**: none of the 24 places is the community's own — `community_pois` has no `amenities` row for it. Research named no pool, clubhouse or entrance, and the one site it found (stored on `communities.website`: the builder's sold-out page, taylormorrison.com/ga/atlanta/suwanee/suwanee-green) gave no photo. What it did find is Suwanee Town Center at walking distance: Warm Waves Coffee 600 m, Tequila Mama 817 m, StillFire Brewing 957 m, Town Center Park 968 m, PlayTown 1.0 km, the library 1.1 km, Suwanee Creek Greenway 1.3 km, George Pierce Park 1.5–2.3 km; 20 approved photos across 13 of those places. Roberts Elementary and North Gwinnett Middle have no photo at all.
 **Decisions**: stopped there, as asked. Not done on purpose: no MLS-gallery ingest (the Hillbrooke route), no hand-added place, no change to the guard. The phase530 guard did what it was written for — without it the film would be Town Center under the community's name.
 **Next steps**: owner's call on footage — Vivian's own photos of the entrance / streets / green (her Spotlight, or an ingest), or the community shots in her listing gallery (FMLS photos: licence §3.7 again). Then `pnpm tour:batch suwanee-green` resumes from the places already stored.
-
-
-## 2026-12-03 00:10 UTC — phase583: Explore is the lower of the card's two buttons
-
-**Objective**: Owner, off `/demos/card-rail-left-v1`: 「explore在下」.
-**Actions**: `apps/mobile/components/cards/CommunityFace.tsx` — in the column at the lower right the deck (`Homes` / `Communities`) is drawn first and Explore under it, so Explore stands on the progress bar on every card, with one button or two. `components/feed/FeedTutorial.tsx` — the Explore step points at the lowest button, the deck step at the one over it. The order test in `theme/community-panel-fit.test.ts` and the demo page follow.
-**Resolution**: On main. `pnpm typecheck` clean, mobile vitest 1171 pass. Not seen on a device. Still no worker restart, no city film re-cut, no OTA.
-**Next steps**: his word for the eight re-cuts and the OTA (phase581).
 
 
 ## 2026-12-02 23:55 UTC — phase582: demo — phase581's card, before and after; which films carry burned figures
@@ -3806,15 +3819,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Next steps**: OTA on his word (given with the request); then his look, and the rail.
 
 
-## 2026-12-02 21:25 UTC — phase579: demo — Explore as its own button on the card, four ways
-
-**Objective**: Owner: 「explore page 太隐蔽了 根本找不到 单独做成button和另外一个button放在右下角 先给我你的想法 和设计」. Since phase404.9 the card's name is the way into the Explore page (a 26 pt white disc after it) and the bottom right holds only the deck pill (`Homes ›` / `Communities ›`). My first answer, in words — two pills stacked at the bottom right, Explore white over the deck pill in glass — he turned down: 「不太好 给我再设计一下别的方案」.
-**Actions**: `apps/web/public/demos/card-explore-button-v1/` — four drawings, each on a neighbourhood card and a city card, the card as it is now at the foot; copy in Chinese. A: a row of its own under the name, two pills side by side. B: two large round buttons with words, stacked on the right edge. C: two equal buttons across the foot. D: two icon tiles beside the name. Explore is white and the deck button glass in all four. No app code.
-**Decisions**: Drawn rather than described a second time — every earlier card-button round was picked off a page. D is drawn with its cost showing: beside two tiles a long name ("Cardinal Lake Estates") drops to about 14 pt. B shortens the city card's rail of parts to about 40 pt a part, under the 56 pt the planner's 15% floor assumes.
-**Resolution**: On main; page checked in headless Chrome. Nothing built in the app.
-**Next steps**: his letter; then `CommunityFace` (name stops carrying the disc, the 82% breath moves to Explore), the city rail's foot, and the tutorial's last step, which points at the deck pill.
-
-
 ## 2026-12-02 21:45 UTC — phase578.1: the twenty-second production OTA
 
 **Objective**: Owner: 「ota」, after phase578 — the Explore film's categories as a segmented progress bar and the square Video / Photos switch — to store build 25.
@@ -3830,6 +3834,15 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Decisions**: Community (five or six classes) and city (five chapters on all eight films) get the same bar — the hero is shared. Cells size to their names. The hero re-renders on each 0.25 s tick for the fill; the photos list is not mounted while the film plays.
 **Resolution**: On main. `pnpm typecheck` clean, mobile community suite passes, edited files lint clean. Not seen on a device. No OTA sent.
 **Next steps**: his word for the OTA.
+
+## 2026-12-02 21:25 UTC — phase579: demo — Explore as its own button on the card, four ways
+
+**Objective**: Owner: 「explore page 太隐蔽了 根本找不到 单独做成button和另外一个button放在右下角 先给我你的想法 和设计」. Since phase404.9 the card's name is the way into the Explore page (a 26 pt white disc after it) and the bottom right holds only the deck pill (`Homes ›` / `Communities ›`). My first answer, in words — two pills stacked at the bottom right, Explore white over the deck pill in glass — he turned down: 「不太好 给我再设计一下别的方案」.
+**Actions**: `apps/web/public/demos/card-explore-button-v1/` — four drawings, each on a neighbourhood card and a city card, the card as it is now at the foot; copy in Chinese. A: a row of its own under the name, two pills side by side. B: two large round buttons with words, stacked on the right edge. C: two equal buttons across the foot. D: two icon tiles beside the name. Explore is white and the deck button glass in all four. No app code.
+**Decisions**: Drawn rather than described a second time — every earlier card-button round was picked off a page. D is drawn with its cost showing: beside two tiles a long name ("Cardinal Lake Estates") drops to about 14 pt. B shortens the city card's rail of parts to about 40 pt a part, under the 56 pt the planner's 15% floor assumes.
+**Resolution**: On main; page checked in headless Chrome. Nothing built in the app.
+**Next steps**: his letter; then `CommunityFace` (name stops carrying the disc, the 82% breath moves to Explore), the city rail's foot, and the tutorial's last step, which points at the deck pill.
+
 
 ## 2026-12-02 21:15 UTC — phase577: The Providence Group's seven films checked for a demo; Bellmoore Park and Waterhaven re-cut
 
@@ -3937,16 +3950,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: Label on main. `pnpm typecheck` clean, 1165 mobile tests pass; `biome` reports 9 errors on main before and after, none in the two files edited here (`CommunityFace.tsx`'s is its import order, already there). Not seen on a device.
 **Next steps**: Owner's ruling on what the photo page holds. No OTA sent — store users get the label only with one.
 
-## 2026-12-02 19:15 UTC — phase567.1: the nineteenth production OTA
-
-**Objective**: Owner: 「ota」, after asking why Medlock Bridge never comes up in the feed and choosing "every film once round before any repeats" over ending the deck — phase567 (already on main from another session) to store build 25.
-**Actions**: ws7, detached main `84eb8e54`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `f3dfd2da-0b5a-457a-b683-e9a6874a3b9c`, iOS update `01a2382e-ca3c-7e91-9fc7-a942b8fa72b8`.
-**Decisions**: From main: the only app change since the eighteenth OTA (`42088a0c`) is phase567's five files (`git diff --stat 42088a0c 84eb8e54 -- apps/mobile packages`). Homes stay out of the main feed (owner: 「先不加home在主feed里」) — the six are reached from "Homes ›" on their four communities.
-**Issues**: My first answer to him was wrong: I composed the deck with `listings: true` and told him homes took six cards in ten. The store bundle deals `listings: false` (`DEAL_HOMES`); the repeats were the eight city films, one slot in four. A read of his `buyer_tastes` row with the service key was refused by the auto-mode classifier, so whether Medlock Bridge is passed or hidden on his phone is not known.
-**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Checked on production's pool (56 community films, 8 city films) with every film seen: 63 different films in the first 64, closest repeat 57 cards. Undo: `eas update:rollback --channel production`.
-**Learnings**: Why he never reached Medlock Bridge: the old loop began on the same cards at every launch, and it sat about 70 cards in. Compose with the flags the store bundle uses before quoting a deck to the owner.
-**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released.
-
 ## 2026-12-02 19:25 UTC — phase568: Vickery re-filmed from its own places; a shopfront or a site map is never a community's own shot
 
 **Objective**: owner on Vickery's film: 「vickery 质量不好 刚开始几张照片不是amenities 你再research一下」.
@@ -3975,6 +3978,16 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 
 ---
 
+## 2026-12-02 19:15 UTC — phase567.1: the nineteenth production OTA
+
+**Objective**: Owner: 「ota」, after asking why Medlock Bridge never comes up in the feed and choosing "every film once round before any repeats" over ending the deck — phase567 (already on main from another session) to store build 25.
+**Actions**: ws7, detached main `84eb8e54`; `app.json` set to `version` 1.1.2, `buildNumber` 25, `enableBackgroundPlayback` line removed (uncommitted, restored after); fingerprint read `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Update group `f3dfd2da-0b5a-457a-b683-e9a6874a3b9c`, iOS update `01a2382e-ca3c-7e91-9fc7-a942b8fa72b8`.
+**Decisions**: From main: the only app change since the eighteenth OTA (`42088a0c`) is phase567's five files (`git diff --stat 42088a0c 84eb8e54 -- apps/mobile packages`). Homes stay out of the main feed (owner: 「先不加home在主feed里」) — the six are reached from "Homes ›" on their four communities.
+**Issues**: My first answer to him was wrong: I composed the deck with `listings: true` and told him homes took six cards in ten. The store bundle deals `listings: false` (`DEAL_HOMES`); the repeats were the eight city films, one slot in four. A read of his `buyer_tastes` row with the service key was refused by the auto-mode classifier, so whether Medlock Bridge is passed or hidden on his phone is not known.
+**Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Checked on production's pool (56 community films, 8 city films) with every film seen: 63 different films in the first 64, closest repeat 57 cards. Undo: `eas update:rollback --channel production`.
+**Learnings**: Why he never reached Medlock Bridge: the old loop began on the same cards at every launch, and it sat about 70 cards in. Compose with the flags the store bundle uses before quoting a deck to the owner.
+**Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released.
+
 ## 2026-12-02 19:10 UTC — phase568: the audit no longer warns about an empty "In short"
 
 **Objective**: owner, on a pre-demo check of the live communities that listed 31 pages with `empty "In short"`: 「为啥有in short section？每个community 都需要吗？」, then 「好删掉」.
@@ -4002,6 +4015,12 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: Published; arrives on the second cold start. Not seen on a device by me. Undo: `eas update:rollback --channel production`.
 **Next steps**: 1.1.3 (27) still gets nothing from these updates; it needs its own once released.
 
+## 2026-12-02 18:55 UTC — phase565.1: the seventeenth production OTA
+
+**Objective**: owner, after phase565: 「ota」.
+**OTA**: this worktree, detached main `585ed2b1`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `8b1a3b06-efcd-4658-bb5d-fd7bf21db64a`, iOS update `01a23811-9aed-73af-a783-526aaec61c9f`. **Carries** (`git diff c202263c 585ed2b1 -- apps/mobile packages`): phase565 only — Map in the home card's corner with the home marked at its own address, the whole address, year built over the card. Not published to the 1.1.3 runtime (in review).
+**Risks**: published without a device look. Undo: `eas update:rollback --channel production`.
+
 ## 2026-12-02 18:51 UTC — phase566: a home's first photos are fetched before its deck opens
 
 **Objective**: Owner on the phone: 「打开homes button 自动开始滚动 但是第二张照片会有短暂空白 做preloading」. A community card's Homes pill opens its homes; the first home's strip starts drifting at once and its second photo was a grey box for a moment.
@@ -4011,12 +4030,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Resolution**: On main; not seen on a device by me. Reaches build 25 only with an OTA, which waits on the owner's word.
 **Learnings**: `Image.prefetch` only helps if the URL is the one the `<Image>` draws — a poster prefetch is not a gallery prefetch.
 **Next steps**: Owner checks on the phone via Metro; say the word for an OTA.
-
-## 2026-12-02 18:55 UTC — phase565.1: the seventeenth production OTA
-
-**Objective**: owner, after phase565: 「ota」.
-**OTA**: this worktree, detached main `585ed2b1`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `8b1a3b06-efcd-4658-bb5d-fd7bf21db64a`, iOS update `01a23811-9aed-73af-a783-526aaec61c9f`. **Carries** (`git diff c202263c 585ed2b1 -- apps/mobile packages`): phase565 only — Map in the home card's corner with the home marked at its own address, the whole address, year built over the card. Not published to the 1.1.3 runtime (in review).
-**Risks**: published without a device look. Undo: `eas update:rollback --channel production`.
 
 ## 2026-12-02 18:45 UTC — phase565: a home card's corner is Map again, on the home's own address; whole address; year built over the card
 
@@ -4030,6 +4043,16 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Decisions**: "built" was said as a thought (「我在想」); done because it is one cell and he judges on the phone. Four figures in the row instead of three — the widest today is "5 · 3 · 3,482 · 1991", well inside the row at 390.
 **Risks**: the pin stays on the map until Map is opened from another card (the route's params are what hold it). The swipe hint "More homes ›" gave is gone with it; nothing replaces it.
 **Next steps**: JS only — the dev client gets it through Metro once the reference worktree is pulled; store builds need an OTA, on the owner's word.
+
+## 2026-12-02 18:40 UTC — phase562: Hillbrooke's three homes in; homes shown to every account; fifteenth production OTA
+
+**Objective**: owner, after Hillbrooke's film (phase560): 「这个社区有active 房子吗？有的话放进去」, then 「现在让房源信息对所有人都能看 没几套 现在是小范围demo」.
+**Homes (data, no code)**: the FMLS feed has three Active homes in Hillbrooke 30005 and one Pending (330 Bristol Stone Lane, #7866426, $629,900 — not imported, he asked for active). `import-bridge-listings.ts 7825076 7844790 7853390 --apply` (photos as-is, `enhanced_status = 'rejected'`): 5325 Hillgate Crossing ($565,000, KW Realty Cityside, listing `30d196c9`), 5300 Johns View Street ($667,000, HomeSmart, `6a9763a0`), 5715 N Hillbrooke ($769,000, Harry Norman, `d1c8f5d3`). `match_community` puts all three inside Hillbrooke's boundary; linked with `community_match = 'boundary'`. Filmed with `fmls-home-tour.ts` (15 photos in FMLS order, Ken Burns, ≈47 s, no tag / enhance / Seedance / DepthFlow) — runs `8820f089`, `fd1fb31d`, `1bf01ca6`. `/v/fmls/<key>` 200 for all three; the homes request the app makes (`stage=4&videosOnly=1&listings=1`) now returns six homes, three of them Hillbrooke's.
+**The gate**: `apps/mobile/hooks/use-test-homes.ts` — `useHomesOn()` returns true for everyone, signed in or not; `HOME_TESTERS` removed. Effects, all previously tester-only: filmed homes in the feed, "Homes ›" on a community's card and page, the home page, the Saved tab's Homes filter and its "Homes you like will live here" wording, `/compare`. `LISTINGS_IN_APP` stays false — Search, the map and ranked homes are unchanged.
+**Decisions**: before doing it I told the owner the two conflicts — the signed FMLS agreement names percho.co as the only Vendor System (the iOS amendment is unsigned, and FMLS is reviewing the app on the review login now), and 1.1.3's App Review notes, in review, say the home screen is limited to two named accounts — and offered the web links / the web community page listing its homes instead. His answer: 「放开，发 OTA」. His call, recorded here and in the hook's comment.
+**OTA**: ws6, detached main `37360b1c`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `b1643e62-36a4-44cb-8829-c3ea229272e1`, iOS update `01a23805-4b0a-7ca5-a7b1-c397fed34212`. **Carries** (`git diff cf938aea 37360b1c -- apps/mobile packages`): this one file. **Not published to the 1.1.3 runtime** (in review) — when 1.1.3 is released its JS already has the open gate (main), which contradicts its review notes. **Not seen on a device.** **Undo**: `eas update:rollback --channel production`.
+**Verification**: mobile typecheck 0, vitest 1160 passed, biome clean on the file.
+**Risks / open**: FMLS amendment for the iOS app; 1.1.3 review notes now untrue of main — amend the notes or the build before release; six homes is the whole set, so "Homes ›" exists only on Hillbrooke, Harvest Park, Grand Cascades and Rivermoore Park; the web community page does not list its homes; the Pending home.
 
 ## 2026-12-02 18:35 UTC — phase564: community covers from each film's own shots
 
@@ -4071,16 +4094,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Decisions**: read "打开相机就好了" as "the tile opens the camera, with nothing of theirs behind it" — the screen's two ways in (camera / library, his pick "B", phase456) stay. A live camera preview in the tile would need expo-camera, a native module and so a new build; not done, not asked.
 **Verification**: mobile typecheck 0, vitest 1160 passed. Biome on `new.tsx` reports the same three findings as on main (import order, format, an effect's dependencies at the `MarkPlace` effect) — none from this change. Not seen on a device.
 **OTA** (owner: 「ota」, 2026-12-02 ~18:50 UTC — the sixteenth to production): ws6, detached main `c202263c`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `41749494-0f51-4fe0-abf2-a249c26abe88`, iOS update `01a2380d-b1a1-7d43-965d-60a4db60bad1`. **Carries** (`git diff 37360b1c c202263c -- apps/mobile packages`): this phase's four files only; phase564 does not touch the app. Not published to the 1.1.3 runtime (in review). Not seen on a device. **Undo**: `eas update:rollback --channel production`.
-
-## 2026-12-02 18:40 UTC — phase562: Hillbrooke's three homes in; homes shown to every account; fifteenth production OTA
-
-**Objective**: owner, after Hillbrooke's film (phase560): 「这个社区有active 房子吗？有的话放进去」, then 「现在让房源信息对所有人都能看 没几套 现在是小范围demo」.
-**Homes (data, no code)**: the FMLS feed has three Active homes in Hillbrooke 30005 and one Pending (330 Bristol Stone Lane, #7866426, $629,900 — not imported, he asked for active). `import-bridge-listings.ts 7825076 7844790 7853390 --apply` (photos as-is, `enhanced_status = 'rejected'`): 5325 Hillgate Crossing ($565,000, KW Realty Cityside, listing `30d196c9`), 5300 Johns View Street ($667,000, HomeSmart, `6a9763a0`), 5715 N Hillbrooke ($769,000, Harry Norman, `d1c8f5d3`). `match_community` puts all three inside Hillbrooke's boundary; linked with `community_match = 'boundary'`. Filmed with `fmls-home-tour.ts` (15 photos in FMLS order, Ken Burns, ≈47 s, no tag / enhance / Seedance / DepthFlow) — runs `8820f089`, `fd1fb31d`, `1bf01ca6`. `/v/fmls/<key>` 200 for all three; the homes request the app makes (`stage=4&videosOnly=1&listings=1`) now returns six homes, three of them Hillbrooke's.
-**The gate**: `apps/mobile/hooks/use-test-homes.ts` — `useHomesOn()` returns true for everyone, signed in or not; `HOME_TESTERS` removed. Effects, all previously tester-only: filmed homes in the feed, "Homes ›" on a community's card and page, the home page, the Saved tab's Homes filter and its "Homes you like will live here" wording, `/compare`. `LISTINGS_IN_APP` stays false — Search, the map and ranked homes are unchanged.
-**Decisions**: before doing it I told the owner the two conflicts — the signed FMLS agreement names percho.co as the only Vendor System (the iOS amendment is unsigned, and FMLS is reviewing the app on the review login now), and 1.1.3's App Review notes, in review, say the home screen is limited to two named accounts — and offered the web links / the web community page listing its homes instead. His answer: 「放开，发 OTA」. His call, recorded here and in the hook's comment.
-**OTA**: ws6, detached main `37360b1c`; `app.json` to the store build uncommitted (`version` 1.1.2, `buildNumber` 25, the `enableBackgroundPlayback` line removed) → fingerprint `e762540b…`; `npx -y eas-cli update --channel production --environment production --platform ios --non-interactive`. Group `b1643e62-36a4-44cb-8829-c3ea229272e1`, iOS update `01a23805-4b0a-7ca5-a7b1-c397fed34212`. **Carries** (`git diff cf938aea 37360b1c -- apps/mobile packages`): this one file. **Not published to the 1.1.3 runtime** (in review) — when 1.1.3 is released its JS already has the open gate (main), which contradicts its review notes. **Not seen on a device.** **Undo**: `eas update:rollback --channel production`.
-**Verification**: mobile typecheck 0, vitest 1160 passed, biome clean on the file.
-**Risks / open**: FMLS amendment for the iOS app; 1.1.3 review notes now untrue of main — amend the notes or the build before release; six homes is the whole set, so "Homes ›" exists only on Hillbrooke, Harvest Park, Grand Cascades and Rivermoore Park; the web community page does not list its homes; the Pending home.
 
 ## 2026-12-02 18:22 UTC — phase561: research waits ten minutes, then answers from memory, and says which
 
@@ -4182,6 +4195,16 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Actions**: `app/agent/[id].tsx` — phase555's button label "Publish" → "Activate" (its failure alert "Not activated"). Same route, same rule: super admin only, submitted with its film made → `live`. A live Spotlight's own Deactivate / Activate switch (phase451) is unchanged; the two never show together.
 **Verification**: mobile tsc 0. Not seen on a device; needs an OTA (the button has not shipped under either name).
 
+## 2026-12-02 16:58 UTC — phase555: the super admin publishes a Spotlight from its page; Park Meadows' first Spotlight made
+
+**Objective**: owner submitted his Park Meadows Spotlight (two videos, one photo), then: 「这个如何发布？给我admin一个button」.
+**Park Meadows run** (by hand, as every Spotlight still is): `ingest-agent-film 25f9961d…` → 3 items; `pnpm tour park-meadows --steps research,resolve,photos,ingest,tag,plan,generate,assemble --agent-film 25f9961d…` → run `f7d39e66`, 24 places, 26 shots, assembly `7bcb45d4` ready (Stream `931b0362…`, 74 s). His three items open the film (footage 4 s, photo 3.5 s, footage 3 s). Then `--steps explore` (skipped when `--agent-film` is given, but this community had no page): 27 links, 686 s; `scripts/admin/data/community-{values,highway,safety}.json` gain its entries (69 homes, Forsyth median $674,690; 7.8 min to GA-400; Emory Johns Creek 1.6 mi, Fire Station #6 0.4 mi, zone X).
+**Finding**: a one-item minimum (phase553) does not make a short film — the surroundings carry the length; only the in-community part shrinks.
+**Actions (button)**: `POST /api/mobile/agent/films/<id>/publish` — super admin only (403 otherwise); `canPublish` (rules.ts, tested): submitted and its film made → `status: live`, `live_at` now. `GET …/films/<id>` adds `film.canPublish` for the super admin. App: a green "Publish" button on the Spotlight page when the server says so.
+**Open — a ready cut already plays before it is published**: `vertical-videos.ts` plays any active Spotlight's pointed cut whatever its `status` (noted 2026-11-30). Park Meadows had no Percho film, so this cut became the community's film the moment it rendered. Publish today changes the badge, the Share button and `live_at`'s place in a community's film list — not who can see it. Making `live` the gate is a one-line change he has not ruled on.
+**Blocked**: owner: 「最后一张照片没有任何信息量 删掉」 (the Publix storefront, last shot). The re-cut was prepared — the same assembly less that shot, its narration line trimmed — but the write to `tour_assemblies` / `community_pois` was refused by the session's permission classifier. Not done.
+**Verification**: web tsc 0, `lib/agent-films` vitest 23; mobile tsc 0. Biome's complaints on the touched files are lines main already has. Button not seen on a device; needs an OTA.
+
 ## 2026-12-02 16:40 UTC — phase556: a submitted Spotlight is cut by itself; `live` is what buyers see
 
 **Objective**: owner and Vivian each submitted a Nottingham Gate Spotlight (16:19 / 16:21 UTC) and nothing started. Owner: 「为啥不自动开始跑？」 — offered (1) cut automatically, publish still by a person, or (2) straight to live; he chose 1.
@@ -4196,16 +4219,6 @@ Buyers see no change. Unseen on a device by me. Undo: `eas update:rollback --cha
 **Consequences to know**: Park Meadows' Spotlight (`25f9961d`, `submitted`, cut ready) stops showing to buyers on deploy until Publish is pressed — the button needs the OTA phase555 asked for, or the dev client. Percho's own film of a community still includes agents' uploaded places (unchanged, not asked).
 **Not covered**: "Make a new version" on a live Spotlight (`remake_requested_at`) is still a hand re-cut, and a re-cut of a live Spotlight plays without a second look. Nothing tells the owner a cut is waiting — he sees it on the Spotlight page. The `explore` step writes `scripts/admin/data/community-*.json` in the reference worktree; a first-film Spotlight leaves those uncommitted there.
 **Verification**: web tsc 0; vitest `lib/feed lib/poi/tour-steps lib/agent-films` 326 passed; biome clean on the new file (the tour script's `console.log` warnings are main's). The runner's four queries run read-only against production: queue = exactly the two Nottingham Gate Spotlights. End-to-end run: see the next entry.
-
-## 2026-12-02 16:58 UTC — phase555: the super admin publishes a Spotlight from its page; Park Meadows' first Spotlight made
-
-**Objective**: owner submitted his Park Meadows Spotlight (two videos, one photo), then: 「这个如何发布？给我admin一个button」.
-**Park Meadows run** (by hand, as every Spotlight still is): `ingest-agent-film 25f9961d…` → 3 items; `pnpm tour park-meadows --steps research,resolve,photos,ingest,tag,plan,generate,assemble --agent-film 25f9961d…` → run `f7d39e66`, 24 places, 26 shots, assembly `7bcb45d4` ready (Stream `931b0362…`, 74 s). His three items open the film (footage 4 s, photo 3.5 s, footage 3 s). Then `--steps explore` (skipped when `--agent-film` is given, but this community had no page): 27 links, 686 s; `scripts/admin/data/community-{values,highway,safety}.json` gain its entries (69 homes, Forsyth median $674,690; 7.8 min to GA-400; Emory Johns Creek 1.6 mi, Fire Station #6 0.4 mi, zone X).
-**Finding**: a one-item minimum (phase553) does not make a short film — the surroundings carry the length; only the in-community part shrinks.
-**Actions (button)**: `POST /api/mobile/agent/films/<id>/publish` — super admin only (403 otherwise); `canPublish` (rules.ts, tested): submitted and its film made → `status: live`, `live_at` now. `GET …/films/<id>` adds `film.canPublish` for the super admin. App: a green "Publish" button on the Spotlight page when the server says so.
-**Open — a ready cut already plays before it is published**: `vertical-videos.ts` plays any active Spotlight's pointed cut whatever its `status` (noted 2026-11-30). Park Meadows had no Percho film, so this cut became the community's film the moment it rendered. Publish today changes the badge, the Share button and `live_at`'s place in a community's film list — not who can see it. Making `live` the gate is a one-line change he has not ruled on.
-**Blocked**: owner: 「最后一张照片没有任何信息量 删掉」 (the Publix storefront, last shot). The re-cut was prepared — the same assembly less that shot, its narration line trimmed — but the write to `tour_assemblies` / `community_pois` was refused by the session's permission classifier. Not done.
-**Verification**: web tsc 0, `lib/agent-films` vitest 23; mobile tsc 0. Biome's complaints on the touched files are lines main already has. Button not seen on a device; needs an OTA.
 
 ## 2026-12-02 16:27 UTC — phase554.2: `/contribute` says what the sender gets
 

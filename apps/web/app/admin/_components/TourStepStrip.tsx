@@ -44,15 +44,25 @@ export type StepName =
   // The two steps that run on the Mac, not in a request (phase614): the page
   // leaves them in a queue the Mac polls — see `lib/worker-hub/mac-steps.ts`.
   | 'listings'
-  | 'explore';
+  | 'explore'
+  // More Mac steps (phase843). A community's: the schools' own sites, and the
+  // places for the page after the film. A city's: its profile and its script.
+  | 'schools'
+  | 'around'
+  | 'profile'
+  | 'script';
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
   | 'photos'
   | 'ingest'
   | 'listings'
+  | 'schools'
   | 'tag'
+  | 'around'
   | 'review'
+  | 'profile'
+  | 'script'
   | 'plan'
   | 'generate'
   | 'explore'
@@ -105,6 +115,13 @@ const TOUR_STEPS: StepSpec[] = [
     waitingHint: 'waiting for the Mac…',
   },
   {
+    // A school Google has no photo of gets its own website's (phase837).
+    name: 'schools',
+    label: 'School Sites',
+    hint: 'photos for schools Google has none of',
+    waitingHint: 'waiting for the Mac…',
+  },
+  {
     name: 'tag',
     label: 'Tag & Filter',
     // One chip since 2026-08-23 (owner: "tag and filtering can be combined").
@@ -114,7 +131,16 @@ const TOUR_STEPS: StepSpec[] = [
     hint: 'describe each photo, drop what cannot be used',
     waitingHint: 'tagging…',
   },
-  { name: 'review', label: 'Review', hint: 'yours — approve/reject in the table' },
+  {
+    // The places listed on the page after the film, one sentence each.
+    name: 'around',
+    label: 'Highlights',
+    hint: 'the places for the page after the film',
+    waitingHint: 'waiting for the Mac…',
+  },
+  // Optional since the rules do the filtering (phase825–840): Plan runs
+  // without it. Still a stage — a rejection here keeps a photo out for good.
+  { name: 'review', label: 'Review', hint: 'optional — reject in the table' },
   { name: 'plan', label: 'Plan', hint: 'shot list from what survived' },
   { name: 'generate', label: 'Render', hint: 'a clip for every shot' },
   {
@@ -147,10 +173,36 @@ export const AUTOMATABLE_STEPS: StepName[] = ['research', 'resolve', 'photos', '
  * A city film (phase318) has no website ingest — its photos come from Google
  * Places — so its strip and its automated run skip that step.
  */
+const COMMUNITY_ONLY: ReadonlySet<StripStep> = new Set([
+  'ingest',
+  // The Mac steps about a community: its listings, its schools, its pages.
+  'listings',
+  'schools',
+  'around',
+  'explore',
+]);
+/**
+ * A city film is its script. Until phase843 a person researched the city and
+ * wrote every line; `profile` and `script` are that work as steps, run on the
+ * Mac. A city whose profile was written by hand refuses `profile`.
+ */
+const CITY_ONLY: StepSpec[] = [
+  {
+    name: 'profile',
+    label: 'Profile',
+    hint: 'census figures + research, each fact checked on its page',
+    waitingHint: 'waiting for the Mac…',
+  },
+  {
+    name: 'script',
+    label: 'Script',
+    hint: "the film's lines, each over its photo",
+    waitingHint: 'waiting for the Mac…',
+  },
+];
 export const CITY_TOUR_STEPS: StepSpec[] = TOUR_STEPS.filter(
-  // Nor the two Mac steps: both are about a community (its listings, its page).
-  (s) => s.name !== 'ingest' && s.name !== 'listings' && s.name !== 'explore',
-);
+  (s) => !COMMUNITY_ONLY.has(s.name),
+).flatMap((s) => (s.name === 'plan' ? [...CITY_ONLY, s] : [s]));
 export const CITY_AUTOMATABLE_STEPS: StepName[] = AUTOMATABLE_STEPS.filter((s) => s !== 'ingest');
 
 /**

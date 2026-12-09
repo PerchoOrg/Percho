@@ -33,6 +33,7 @@
     "requests:notify": "tsx ../../scripts/admin/notify-community-requests.ts",
     "mac-report": "tsx ../../scripts/admin/mac-report.ts",
     "city:profile": "tsx ../../scripts/admin/upsert-city-profile.ts",
+    "city:add": "tsx ../../scripts/admin/add-city.ts",
     "community:profile": "tsx ../../scripts/admin/upsert-community-profile.ts",
     "community:audit": "tsx ../../scripts/admin/audit-community-explore.ts",
     "community:cover": "tsx ../../scripts/admin/set-community-cover.ts",

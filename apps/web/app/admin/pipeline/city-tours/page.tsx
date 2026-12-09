@@ -24,6 +24,8 @@ import CommunityNearbyTable, {
   type CommunityNearbyRow,
 } from '../community-nearby/CommunityNearbyTable';
 
+import { AddCity } from './AddCity';
+
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCityToursPage() {
@@ -77,6 +79,7 @@ export default async function AdminCityToursPage() {
       <p className="text-xs text-ink2">
         {`${rows.length} cit${rows.length === 1 ? 'y' : 'ies'} · ${withFilm} with a finished film.`}
       </p>
+      <AddCity />
       <CommunityNearbyTable rows={sortByLastActivity(rows)} kind="city" />
     </div>
   );
