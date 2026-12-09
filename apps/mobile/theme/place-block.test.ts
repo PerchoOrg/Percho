@@ -66,10 +66,11 @@ describe("the block's rows", () => {
 	 */
 	it("sets the text larger than phase379 did", () => {
 		// And larger again in phase492 (owner approved the scale off
-		// `/demos/visual-refresh-v1`): 17, 30, 14.
+		// `/demos/visual-refresh-v1`): 17, 30, 14. The figures came down to
+		// 19 / 12.5 in phase831, one row on every card (`/demos/card-figures-v1`).
 		expect(n("PLACE_SIZE")).toBe(17);
-		expect(n("FIGURE_SIZE")).toBe(30);
-		expect(n("LABEL_SIZE")).toBe(14);
+		expect(n("FIGURE_SIZE")).toBe(19);
+		expect(n("LABEL_SIZE")).toBe(12.5);
 	});
 
 	/**
@@ -123,9 +124,9 @@ describe("the block's rows", () => {
 		expect(lines).toHaveLength(texts.length);
 		// The figure and its label — each alone in its column — and a place
 		// page's title, alone on its line. Since phase795 a community's name,
-		// which gives up size so its city stays beside it, and the figure and
-		// label under it.
-		expect(CODE.match(/adjustsFontSizeToFit/g) ?? []).toHaveLength(6);
+		// which gives up size so its city stays beside it. One figures row
+		// for every card since phase831.
+		expect(CODE.match(/adjustsFontSizeToFit/g) ?? []).toHaveLength(4);
 		expect(n("FIGURE_MIN_SCALE")).toBeGreaterThanOrEqual(0.75);
 		expect(n("LABEL_MIN_SCALE")).toBeGreaterThanOrEqual(0.75);
 		expect(CODE.slice(CODE.indexOf("function sheet"))).not.toContain(
@@ -289,8 +290,8 @@ describe("what the block must not become", () => {
 	 * block.
 	 */
 	it("wraps no shared button around the block", () => {
-		// Back, more, Next home, Map, a figure — and a figure under a community's name.
-		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(6);
+		// Back, more, Next home, Map, a figure.
+		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(5);
 		const wrap = CODE.slice(CODE.indexOf("<View style={[styles.wrap"));
 		expect(wrap.slice(0, 80)).not.toContain("Pressable");
 	});
@@ -318,7 +319,7 @@ describe("a community's card: its name first (phase795)", () => {
 		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
 		expect(sheetCode).toMatch(/nameRow: \{\s*minHeight: PLACE_ROW \* k,/);
 		expect(sheetCode).toMatch(
-			/namedRow: \{\s*minHeight: FACTS_ROW \* k,\s*marginTop: ROW_GAP \* k,/,
+			/figuresRow: \{\s*minHeight: FACTS_ROW \* k,\s*marginTop: ROW_GAP \* k,/,
 		);
 	});
 
@@ -332,5 +333,16 @@ describe("a community's card: its name first (phase795)", () => {
 		expect(CODE).toContain(
 			"const named = header === undefined ? model.named : null;",
 		);
+	});
+});
+
+describe("one figures row on every card (phase831)", () => {
+	/** Owner: 「做a 所有卡片都用这个format」 — one row, drawn one way. */
+	it("draws a community's, a city's and a home's figures with one row", () => {
+		expect(CODE.match(/<FiguresRow\b/g) ?? []).toHaveLength(2);
+		expect(CODE).toContain("figureColumnWeights(cells.length)");
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(sheetCode).toMatch(/figure: \{[^}]*textAlign: "center"/);
+		expect(sheetCode).toMatch(/label: \{[^}]*textAlign: "center"/);
 	});
 });
