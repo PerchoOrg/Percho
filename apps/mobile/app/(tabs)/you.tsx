@@ -6,7 +6,9 @@
  *   · Persona card — always named (`lib/feed/persona.ts`), name only (owner,
  *     2026-09-12: "remove details from persona section, just high level").
  *     No "Stage X of 5": the funnel collapsed on 2026-08-15.
- *   · Recent — the verdicts as a horizontal strip. Each picture carries the
+ *   · Recent — the films shown and the verdicts, as a horizontal strip
+ *     (every film shown since phase822; owner, 2026-12-08: 「刷过的片子没进
+ *     Recent」). Each picture carries the
  *     card's own two controls, the thumbs-down and the heart, with the one
  *     the buyer chose lit: tap the other to choose again, tap the lit one to
  *     take the verdict back (phase416; owner, 2026-11-28: 「可以用统一的手势来
@@ -116,11 +118,13 @@ import { textStyles } from "../../theme/typography";
  * The lit control is the verdict the buyer gave. The rules are the card's
  * (`state/verdict.ts`): the heart is a like and a save, the thumbs-down hides
  * the place and takes a heart with it, and tapping the lit one takes the
- * verdict back — the place then leaves this strip and can be dealt again.
+ * verdict back — the place stays in this strip with neither lit, and can be
+ * dealt again.
  *
  * Lit is read off the ROW, not off Saved or the hidden list: a like or a pass
  * swiped before phase414 saved and hid nothing, and it is still the verdict
- * this row is showing.
+ * this row is showing. A row with no verdict — a film only shown (phase822) —
+ * lights its heart from Saved, for a place hearted before it fell off the list.
  *
  * The rest of the tile opens the place's page (phase496; owner: 「you里面
  * history的小区也要能点击进去」). A city is a page only once it has a film
@@ -128,7 +132,10 @@ import { textStyles } from "../../theme/typography";
  */
 function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 	const bringBack = useFeedSession((s) => s.bringBack);
-	const liked = entry.verdict === "right";
+	const saved = useSavedStore((s) => s.isSaved(entry.id));
+	const liked =
+		entry.verdict === "right" || (entry.verdict === undefined && saved);
+	const hidden = entry.verdict === "left";
 	const place: RecentPlace = {
 		id: entry.id,
 		kind: entry.kind,
@@ -158,9 +165,9 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 					<CardCorner
 						inline
 						hide={{
-							on: !liked,
+							on: hidden,
 							onPress: () =>
-								liked ? toggleDislike(place) : bringBack(entry.id),
+								hidden ? bringBack(entry.id) : toggleDislike(place),
 						}}
 						save={{
 							saved: liked,
@@ -439,7 +446,7 @@ export default function YouTab() {
 			)}
 
 			{/*
-			 * RECENT — what the buyer just did, and where to choose again.
+			 * RECENT — what the buyer just watched or did, and where to choose again.
 			 * Rows are SNAPSHOTS taken at swipe time (`lib/feed/recent.ts`), so
 			 * the strip paints instantly and shows the price the buyer actually
 			 * saw. Trade-off answers are absent by construction: §1.8 rules them
