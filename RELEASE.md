@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-09
+- App: places found from Search now look like the feed: each card is titled with the neighbourhood's own name and its city, with no count of places and no Map button above it
 - App: in a city's list of neighbourhoods, each neighbourhood is titled with its own name and its city, as on the feed, with no Map button beside it (the Map is on its Explore page). A neighbourhood's list of homes now shows each home on a taller card: its photos run to the bottom of the card, with the price, beds, baths, size, year built, full address and neighbourhood laid over them on a see-through green, and an "Explore this home" button. Above the card are only Back and "Next home"
 
 ### 2026-12-08

@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 05:20 UTC — phase829: a search's result deck titles each card by its own name, as the feed does; no "N places" header, no Map
+
+**Objective**: Owner, screenshot of a finder result ("1 place / Roswell, GA" header with Map over Harlow's card): 「搜索出来的结果也要符合feed里的格式 title要变 map要删掉」.
+**Actions** (`apps/mobile/app/(tabs)/feed.tsx`): `deckName` now applies to every focus, `list` included (phase823 had left the search's list out). A community card in the result opens on its own name over its city with Back before it and no Map — the same block a city's deck uses. The list header's per-card `City, ST` subtitle branch went with it (a community card now always takes `deckName`, so it could not run). `placeHeader`'s `list` line ("N places / From your search") stays for the empty deck.
+**Decisions**: The finder only ever deals communities (`FinderEntry.card: CommunityCardV3`), so every card in the deck gets the name block; no home or city branch needed.
+**Verified**: mobile tsc 0, vitest `lib/feed` 496/496; `pnpm lint` 7 errors / 10 warnings before and after (all pre-existing, none in the change). **Not seen on a phone** — no simulator here.
+**Next steps**: his look via Metro; an OTA on his word (bases per phase826.1: 33 `ota/7d35ce65…`, 27 `ota/ec9b523a…`, 25 `ota/d1fd1a4a…`).
+
 ## 2026-12-09 05:03 UTC — phase828.1: batch 3 films 6–10 live; pauses left as they are
 
 **Objective**: owner on /demos/batch3b-recut-v2/: 「都很好 全部上线 空档语速规则不用改」.
