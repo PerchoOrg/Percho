@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Next home v1</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p,li{line-height:1.6;color:#333;max-width:900px}p{margin:6px 0}ul{margin:6px 0;padding-left:22px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}.col{width:300px}.col h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+.back{width:32px;height:32px;border-radius:16px;background:#F0F0EE;flex:none;display:flex;align-items:center;justify-content:center}
+.back:after{content:"";width:9px;height:9px;margin-left:3px;border-left:2px solid #333;border-bottom:2px solid #333;transform:rotate(45deg)}
+.nm{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding:0 18px 0 16px;box-sizing:border-box}
+.nm .line{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.nm b{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}.nm b.long{font-size:21px;letter-spacing:-.4px}
+.nm .city{flex:none;font-size:13px;color:#8a8a86}
+.three{flex:none;display:flex;margin:10px 18px 0;padding-top:11px;height:44px;border-top:1px solid #e9e9e6}.three div{min-width:0;padding-right:14px}
+.three b{display:block;font-size:20px;font-weight:600;color:#0E4534;white-space:nowrap}.three small{display:block;margin-top:2px;font-size:12.5px;color:#8a8a86;white-space:nowrap}
+.topbar{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-sizing:border-box}
+.next{font-size:15px;font-weight:600;color:#0E4534;border:1.5px solid #0E4534;border-radius:17px;padding:6px 14px}
+.card{flex:1;margin:14px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.spot{position:absolute;left:12px;top:17px;background:rgba(255,255,255,.88);color:#111;font-size:12.5px;font-weight:600;border-radius:13px;padding:5px 10px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.bl{position:absolute;left:20px;bottom:28px;z-index:2}
+.tagpill{color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.7);border-radius:7px;padding:5px 9px;background:rgba(0,0,0,.25)}
+.cname{color:#fff;font-family:Georgia,serif;font-size:30px;font-weight:600;margin-top:8px}
+.round{position:absolute;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px;z-index:2}.round b{background:rgba(255,255,255,.3);color:#fff;font-size:12px;border-radius:24px;padding:12px 8px;text-align:center;width:44px}.round b.w{background:#fff;color:#0E4534}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:4px}.bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}.bar i:first-child{background:#fff}
+.home{flex:1;margin:14px 12px 0;border-radius:22px;border:1px solid #e3e3df;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0}
+.strip{flex:1;overflow:hidden;position:relative;min-height:0}.strip img{display:block;width:100%;margin-bottom:4px}
+.fmls{position:absolute;left:10px;top:10px;background:rgba(14,13,11,.55);color:#fff;font-size:11px;font-weight:600;border-radius:10px;padding:4px 8px}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(14,13,11,.55);color:#fff;font-size:11px;border-radius:10px;padding:4px 10px}
+.foot{flex:none;background:#0E4534;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 14px}
+.foot .ft{flex:1;min-width:0}.foot b{display:block;font-size:22px;font-weight:700}.foot small{display:block;font-size:13px;color:rgba(255,255,255,.84);margin-top:2px}
+.foot .ex{flex:none;background:#fff;color:#0E4534;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px}
+.foot2{flex:none;background:#0E4534;color:#fff;padding:14px 16px 16px}
+.panel{flex:none;background:#fff;color:#111;padding:14px 16px 16px;border-top:1px solid #ececea}
+.price{font-size:28px;font-weight:700;letter-spacing:-.4px}
+.specs{display:flex;gap:14px;margin-top:6px;font-size:14px}.specs b{font-weight:700}
+.foot2 .specs{color:rgba(255,255,255,.92)}.panel .specs{color:#333}
+.addr{margin-top:8px;font-size:14px}.foot2 .addr{color:rgba(255,255,255,.84)}.panel .addr{color:#555}
+.comm{margin-top:3px;font-size:14px}.foot2 .comm{color:rgba(255,255,255,.84)}.panel .comm{color:#0E4534;font-weight:600}.comm u{text-decoration:none;font-weight:600}
+.ex2,.ex3{display:block;margin-top:12px;text-align:center;font-size:15px;font-weight:600;border-radius:12px;padding:11px 0}
+.ex2{background:#fff;color:#0E4534}.ex3{background:#0E4534;color:#fff}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+.hl{outline:3px solid #E5484D;outline-offset:2px}
+
+.ov{position:relative}.ov .strip{position:absolute;inset:0}
+.ov .foot2{position:absolute;left:0;right:0;bottom:0}
+.t1{background:rgba(14,69,52,.72)}
+.t2{background:linear-gradient(rgba(14,69,52,0) 0,rgba(14,69,52,.55) 34px,rgba(14,69,52,.88) 100%);padding-top:44px}
+.ov .hint{bottom:auto;top:52px}
+.hint{white-space:nowrap}
+.foot2 .price,.foot2 .specs,.foot2 .addr,.foot2 .comm{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+.topbar{gap:12px}
+.cnt{flex:1;text-align:center;font-size:15px;color:#8a8a86;white-space:nowrap}.cnt b{color:#111;font-weight:700;font-size:17px}
+.last{font-size:14px;font-weight:600;color:#8a8a86;border:1.5px solid #e3e3df;border-radius:17px;padding:6px 14px}
+.segs{flex:1;display:flex;gap:3px;align-items:center}.segs i{flex:1;height:4px;border-radius:2px;background:#e3e3df}.segs i.on{background:#9DBDB0}.segs i.now{background:#0E4534;height:6px;border-radius:3px}
+.frac{flex:none;font-size:13px;font-weight:600;color:#0E4534;font-variant-numeric:tabular-nums}
+.nextd{width:32px;height:32px;border-radius:16px;background:#0E4534;flex:none;display:flex;align-items:center;justify-content:center}
+.nextd:after{content:"";width:9px;height:9px;margin-right:3px;border-right:2px solid #fff;border-top:2px solid #fff;transform:rotate(45deg)}
+.nextd.off{background:#F0F0EE}.nextd.off:after{border-color:#c4c4c0}
+.wide{flex:1;height:34px;border-radius:17px;border:1.5px solid #0E4534;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-sizing:border-box;position:relative;overflow:hidden;font-size:15px}
+.wide:before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);background:#DCEAE3}
+.wide span{position:relative}.wl{color:#333}.wl b{color:#0E4534}.wr{font-weight:600;color:#0E4534}
+.wide.done .wr{color:#8a8a86;font-weight:500}
+.zoom{margin-top:14px;display:flex;flex-direction:column;gap:10px}.zr{display:flex;align-items:center;gap:16px}.zl{width:110px;font-size:14px;font-weight:600;flex:none}.zbar{width:390px;background:#fff;border-radius:14px;zoom:1.5;padding:4px 0}
+</style></head><body><main>
+<h1>社区房源列表 · 顶部那一行：Next home 按钮 + 进度</h1>
+<p>从社区页点进 "Homes here" 以后，每张房子卡的顶上一行现在只有左边的返回和右边的 <b>Next home ›</b>。下面三种做法把「这是第几套、一共几套」放进这一行。例子是一个有 12 套在售的社区，左边一台是刷到第 3 套，右边一台是最后一套。红框是改动的地方，卡片本身不动。</p>
+<ul>
+<li><b>A 数字</b>：中间一行字「3 of 12 homes」，按钮缩短成「Next ›」。最后一套按钮变灰、写「Last one」，点不了。</li>
+<li><b>B 分段条</b>（我推荐）：中间一条分段进度条，一套房一段，看过的浅绿、当前这段深绿加粗，后面跟「3/12」；按钮变成和返回键对称的深绿圆钮「›」。最后一套圆钮变灰。超过 30 套的社区，分段改成一整条连续的条，不然每段太细。</li>
+<li><b>C 按钮即进度</b>：返回键右边整行是一个长按钮，左边写「Home 3 of 12」，右边「Next ›」，按钮底色按进度从左往右填浅绿。最后一套填满，右边写「Last one」。</li>
+</ul>
+<p>三种都是点一下翻到下一套，跟往左滑一样。卡片右边那条竖的照片进度（一套房里的照片看到哪）不变；这一行的进度是「这个社区的房子看到哪」，横着放，两者不会混。</p>
+<h2>放大看这一行</h2><div class="zoom"><div class="zr"><span class="zl">现在</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div></div></div><div class="zr"><span class="zl">A 第 3 套</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="cnt"><b>3</b> of 12 homes</span><span class="next">Next ›</span></div></div></div><div class="zr"><span class="zl">A 最后一套</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="cnt"><b>12</b> of 12 homes</span><span class="last">Last one</span></div></div></div><div class="zr"><span class="zl">B 第 3 套</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="segs"><i class="on"></i><i class="on"></i><i class="on now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="frac">3/12</span><span class="nextd"></span></div></div></div><div class="zr"><span class="zl">B 最后一套</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on now"></i></span><span class="frac">12/12</span><span class="nextd off"></span></div></div></div><div class="zr"><span class="zl">C 第 3 套</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="wide" style="--p:25%"><span class="wl">Home <b>3</b> of 12</span><span class="wr">Next ›</span></span></div></div></div><div class="zr"><span class="zl">C 最后一套</span><div class="zbar"><div class="topbar"><span class="back"></span><span class="wide done" style="--p:100%"><span class="wl">Home <b>12</b> of 12</span><span class="wr">Last one</span></span></div></div></div></div><h2>放在整屏里</h2><h3 style="font-size:15px;margin:10px 0 0">现在</h3><div class="row"><div class="col"><h3>现在（对照）</h3><div class="phone"><div class="status"></div><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>A 数字</h2><div class="row"><div class="col"><h3>第 3 套</h3><div class="phone"><div class="status"></div><div class="topbar hl"><span class="back"></span><span class="cnt"><b>3</b> of 12 homes</span><span class="next">Next ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>最后一套</h3><div class="phone"><div class="status"></div><div class="topbar hl"><span class="back"></span><span class="cnt"><b>12</b> of 12 homes</span><span class="last">Last one</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>B 分段条（推荐）</h2><div class="row"><div class="col"><h3>第 3 套</h3><div class="phone"><div class="status"></div><div class="topbar hl"><span class="back"></span><span class="segs"><i class="on"></i><i class="on"></i><i class="on now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="frac">3/12</span><span class="nextd"></span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>最后一套</h3><div class="phone"><div class="status"></div><div class="topbar hl"><span class="back"></span><span class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on now"></i></span><span class="frac">12/12</span><span class="nextd off"></span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>C 按钮即进度</h2><div class="row"><div class="col"><h3>第 3 套</h3><div class="phone"><div class="status"></div><div class="topbar hl"><span class="back"></span><span class="wide" style="--p:25%"><span class="wl">Home <b>3</b> of 12</span><span class="wr">Next ›</span></span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>最后一套</h3><div class="phone"><div class="status"></div><div class="topbar hl"><span class="back"></span><span class="wide done" style="--p:100%"><span class="wl">Home <b>12</b> of 12</span><span class="wr">Last one</span></span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="foot2 t2"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u></div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<p style="margin-top:28px">回「A」「B」或「C」，我就按那个做进 app（只改这一行，OTA 能发）。</p>
+</main></body></html>

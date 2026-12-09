@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 05:48 UTC — phase832: demo — the homes deck's top row shows how far through the neighbourhood's homes the buyer is
+
+**Objective**: Owner: 「next home那个button可以重新设计一下 那一行可以显示当前进度？ 设计一下」.
+**Actions**: `apps/web/public/demos/next-home-v1/index.html` — the phase826 deck home (v3's 「透明2」 card, unchanged), a 12-home neighbourhood at card 3 and at the last card, plus the top row alone at 1.5×: **A** "3 of 12 homes" centred, pill shortened to "Next ›", "Last one" (grey, inert) on the last card; **B** one segment per home (seen light green, current dark and thicker) + "3/12", Next becomes a dark-green disc mirroring Back, grey on the last card, a continuous bar past 30 homes; **C** the rest of the row is one long pill, "Home 3 of 12" left, "Next ›" right, filled light green to the share seen.
+**Decisions**: Recommended B. The count is the deck's length: a community deck is that community's homes alone (`placeDeck`, `narrowPool`), read in one go. The row's progress is horizontal so it does not read as the photo strip's vertical track. The last card today draws no Next at all; each option shows it greyed instead so the row does not jump.
+**Next steps**: his pick; build in `PlaceBlock` (`header.next` gains `at`/`of`) + `feed.tsx` `deckHome`. OTA-able (JS only).
+
 ## 2026-12-09 05:46 UTC — phase831: one figures row on every card — fixed columns, centred, hairlines between; "home price range" / "schools"
 
 **Objective**: Owner off `/demos/card-figures-v1` (after asking for "home price range" under A's price, phase830.1): 「做a 所有卡片都用这个format 具体的字不一样 但是格式要一致」.
