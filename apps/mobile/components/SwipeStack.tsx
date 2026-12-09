@@ -226,6 +226,11 @@ export interface SwipeStackProps<T> {
 	 * Explicit card height. 2026-08-13: the feed no longer passes one — the
 	 * card fills the container (`flex: 1`), so height is derived from the
 	 * available space.
+	 *
+	 * phase842: the feed passes its stage's height again. A neighbourhood's
+	 * homes deck makes the stage taller than the film (`homesDeckPage`), and
+	 * without this the card stayed the film's height and rested a third of
+	 * the way down, the rest of the room left blank under it.
 	 */
 	cardHeight?: number;
 	/** §1.3 per-item gesture capability. Resolved before the gesture is built. */

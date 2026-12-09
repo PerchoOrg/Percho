@@ -1975,6 +1975,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							renderCard={renderCard}
 							keyExtractor={keyOf}
 							cardWidth={cardWidth}
+							// The stage's own height, so a homes deck's taller card is
+							// drawn taller rather than as the film with slack around it.
+							cardHeight={page.cardHeight}
 							cardGap={CARD_GAP}
 							capability={capability}
 						/>
