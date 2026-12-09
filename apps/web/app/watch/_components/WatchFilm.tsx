@@ -34,6 +34,8 @@ export type WatchFilmProps = {
   name: string;
   /** A home's specs and address; a community or city has none (phase705). */
   line: string | null;
+  /** Under the place's name on the end card: a community's "Milton, GA". */
+  where?: string | null;
   film: { url: string; poster: string | null } | null;
   cta: WatchCta;
   /**
@@ -60,7 +62,7 @@ export type WatchFilmProps = {
   };
 };
 
-export function WatchFilm({ name, line, film, cta, footnote, agent }: WatchFilmProps) {
+export function WatchFilm({ name, line, where, film, cta, footnote, agent }: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
   /**
@@ -307,32 +309,99 @@ export function WatchFilm({ name, line, film, cta, footnote, agent }: WatchFilmP
       </div>
 
       {ended ? (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/85 px-8 text-center">
-          <p className="font-medium text-white/70 text-xs uppercase tracking-[0.14em]">{name}</p>
-          <p className="mt-3 font-semibold text-2xl leading-tight tracking-tight">{VISION}</p>
-          <a
-            href={cta.href}
-            onClick={openApp}
-            className="mt-7 block w-full max-w-xs rounded-full bg-white py-3 font-semibold text-ink"
-          >
-            {cta.label}
-          </a>
-          <p className="mt-2 text-white/70 text-xs">{cta.note}</p>
-          {agent && contactHref ? (
-            <a
-              href={contactHref}
-              className="mt-3 block w-full max-w-xs rounded-full border border-white/60 py-3 font-semibold"
+        // The end card is the shared video's closing page (phase852/855, owner
+        // 2026-12-09: 「不好看 按照刚才做的 重新设计一下」): above, the agent
+        // whose card this is — or, without one, the place; below, Percho's
+        // green band. Where the video has a code, this has the button: the
+        // viewer is on the phone it would be scanned with.
+        <div className="absolute inset-0 z-30 flex flex-col bg-white text-[#111111]">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-6 text-center">
+            {agent?.carded ? (
+              <>
+                <p className="font-bold text-[#0E4534] text-xs uppercase tracking-[0.12em]">
+                  {agent.credit}
+                </p>
+                {agent.photoUrl ? (
+                  <img
+                    src={agent.photoUrl}
+                    alt=""
+                    className="mt-5 h-[min(46vw,11rem,24vh)] w-[min(46vw,11rem,24vh)] rounded-full object-cover ring-4 ring-white ring-offset-1 ring-offset-[#E2E6E2]"
+                  />
+                ) : (
+                  <span className="mt-5 flex h-[min(46vw,11rem,24vh)] w-[min(46vw,11rem,24vh)] items-center justify-center rounded-full bg-[#0E4534] font-bold text-5xl text-white">
+                    {agent.name
+                      .split(/\s+/)
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                )}
+                <p className="mt-5 font-extrabold text-5xl leading-none tracking-tight">
+                  {agent.name}
+                </p>
+                {agent.brokerage ? (
+                  <p className="mt-3 font-semibold text-lg">{agent.brokerage}</p>
+                ) : null}
+                {agent.phone || agent.email ? (
+                  <p className="mt-1 text-[#5E5E5E]">{agent.phone || agent.email}</p>
+                ) : null}
+                {contactHref ? (
+                  <a
+                    href={contactHref}
+                    className="mt-5 rounded-full bg-[#0E4534] px-8 py-2.5 font-semibold text-white"
+                  >
+                    Contact {agent.name.trim().split(/\s+/)[0]}
+                  </a>
+                ) : null}
+              </>
+            ) : (
+              <>
+                {film?.poster ? (
+                  <img
+                    src={film.poster}
+                    alt=""
+                    className="aspect-square w-[min(62vw,15rem,30vh)] rounded-3xl object-cover"
+                  />
+                ) : null}
+                <p className="mt-5 font-extrabold text-4xl leading-tight tracking-tight">{name}</p>
+                {(where ?? line) ? <p className="mt-1.5 text-[#5E5E5E]">{where ?? line}</p> : null}
+                {agent ? (
+                  <p className="mt-3 text-[#5E5E5E] text-sm">
+                    {agent.credit}{' '}
+                    <span className="font-semibold text-[#111111]">{agent.name}</span>
+                    {agent.brokerage ? ` · ${agent.brokerage}` : ''}
+                  </p>
+                ) : null}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={watchAgain}
+              className="mt-5 text-[#5E5E5E] text-sm underline"
             >
-              Contact {agent.name}
+              Watch again
+            </button>
+          </div>
+          <div className="bg-[#0E4534] px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/site/icon.png"
+                alt=""
+                className="h-8 w-8 rounded-lg ring-2 ring-white/30"
+              />
+              <span className="font-extrabold text-2xl tracking-tight">Percho</span>
+            </div>
+            <p className="mt-2.5 font-semibold text-lg leading-snug">{VISION}</p>
+            <a
+              href={cta.href}
+              onClick={openApp}
+              className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-[#111111]"
+            >
+              {cta.label}
             </a>
-          ) : null}
-          <button
-            type="button"
-            onClick={watchAgain}
-            className="mt-5 text-sm text-white/80 underline"
-          >
-            Watch again
-          </button>
+            <p className="mt-2 text-center text-white/70 text-xs">{cta.note}</p>
+          </div>
         </div>
       ) : null}
 

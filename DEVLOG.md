@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 20:14 UTC — phase855: a shared link's end card is the video's closing page — the agent above, Percho's green band below
+
+**Objective**: Owner asked why the page a shared link opens ends differently from the video file (「链接打开的为啥不一样 能一样吗」), then, with a WeChat screenshot of the old end card (dark overlay: place, line, three buttons): 「不好看 按照刚才做的 重新设计一下」.
+**Actions**: `app/watch/_components/WatchFilm.tsx` — when the film ends the page turns white, drawn as phase853's closing page. Above: a carded agent's kicker (`credit`), face (initials without a photo), name, brokerage, phone else email, and "Contact <first name>"; with no card, the film's poster, the place's name and `where` (new prop; `/watch/c` passes "City, ST"), a home its `line`, and an uncarded sharer's one line "Shared by <name> · <brokerage>" as before. "Watch again" under it. Below: the green band — icon + "Percho", the vision line, and the app button with its note (`watchCta`: in WeChat "Open in Safari…" and its hint) where the video has its code.
+**Verified** on a local `next dev` against production data, iPhone 13 size, `ended` fired on the video: Vivian's link, the same in WeChat's user agent, and Windward with no agent. Web tsc clean for `apps/web`, biome clean.
+**Not seen**: an uncarded agent's link (same code path as before, one line).
+
 ## 2026-12-09 19:57 UTC — phase854: a city's direction states only checked figures and tells the four compared sections the way every city does; under two minutes; Story on the admin strip — Roswell v3
 
 **Objective**: I compared Roswell's v2 direction with the eight finished city films and proposed changes; owner: 「时长在2分钟以内就好 开头单词一样没关系 表达的意思不同就行 每个城市保证有变化 其他的按照你总结的 落实到管线 尤其是必讲的部分加上规则 重新设计给我看」.
