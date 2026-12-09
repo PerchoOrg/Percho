@@ -22,6 +22,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 16:40 UTC — phase844: a cold open deals the feed from the page kept on the phone; the film's poster shows until its first frame; the pool request is one cached URL for every phone
+
+**Objective**: owner 2026-12-09: 「第一次打开app 主feed渲染第一个视频延迟很久 甚至一直白屏 之前加了logo动画缓解 但是现在还是经常白屏 你查查」, then 「做」 on fixes A–D.
+**Findings**:
+- The "white screen" is the feed's skeleton (`#F2F2F2` on the white page). The launch layer leaves at `LAUNCH_MAX_MS` (5 s) whatever has arrived; the pool had often not.
+- `/api/mobile/feed` uncached: 2.4–3.4 s at the server (4 timed requests, 294 KB, 70 KB gzipped). CDN window is 60 s + 120 s, and the phone's URL carried the buyer's `cities` / `likedCommunityIds`, so a returning buyer's request never hit the cache.
+- Under `videosOnly` with no listing rows the route read the buyer's page of communities (`fetchCommunityPool`) and threw it away — the only thing `cities` changed.
+- A failed request left the card's place entirely blank between retries (skeleton only while `loading`); a hung one was waited on for 20 s.
+- The launch waited for the first card's poster (`Image.prefetch`), but `CardVideo` draws no poster under `fit="cover"` — every feed face — so the fade landed on the dark frame until the stream's first frame.
+- Not changed (owner's call, E): a first-time buyer's answer to the opening question re-deals the very next card (`OPENING_HOLD` 0), so the film preloading behind it is replaced and starts cold.
+**Actions**:
+- `apps/web/app/api/mobile/feed/route.ts`: `needsCommunityPage = needsCommunities && (!videosOnly || needsListingRows)` — the page is read only where it is used.
+- `lib/api/base.ts` `feedPoolUrl`: no `cities` / `likedCommunityIds` when `videosOnly` and no homes — every phone asks one URL. Test in `base.test.ts`.
+- `lib/feed/pool-cache.ts` (new): the first page's raw body kept in AsyncStorage (`percho-v3:feed-pool:v1`, with time and stage), read back through `parsePoolResponse`; not used past 3 days or for another stage. Read starts at import of `use-feed-pool.ts`.
+- `hooks/use-feed-pool.ts`: the whole pool (no focus, not the sampler) starts from the kept page when it has nothing yet; every first page the server sends is kept. First try at a page times out at 8 s (`FIRST_TRY_TIMEOUT_MS`), later tries at 20 s.
+- `lib/feed/refresh-media.ts` (new) + `feed.tsx`: when the pool changes, a deck card whose `videoUrl` / `heroUrl` differs from the fresh row takes the fresh row in its place (area cards: the fresh `unit`); the deck comes back by identity otherwise.
+- `feed.tsx`: skeleton whenever the deck is empty and not at its end (was: only while `loading` / composing).
+- `components/CardVideo.tsx`: the poster, sharp, at the applied fit, under the `VideoView` until `onFirstFrameRender`; removed after, so it does not sit behind a film.
+**Decisions**: the cache keeps the server's body rather than the parsed pool so a later build's parser reads it as it reads the server. Deck cards are patched rather than re-dealt so nothing in front moves; a re-cut film in front restarts on the new cut — rare, and the old stream may be deleted. The 8 s first try only applies to the first attempt, so a slow network is not aborted forever.
+**Verification**: mobile tsc clean, vitest 1375/1375 (new `pool-cache.test.ts`, `refresh-media.test.ts`); web tsc clean, vitest 2034/2034; biome clean on the touched files (the packages' existing errors are elsewhere). Not seen on a phone.
+**Next steps**: production OTA on all three runtimes; after the web deploy, check a `cities`-less request is a CDN HIT on a second ask. E (keep the film behind the opening question) awaits the owner.
+
 ## 2026-12-09 09:08 UTC — phase843.2: the city pipeline run end to end on Roswell, through `plan`
 
 **Objective**: verify phase843 on a city nobody wrote.

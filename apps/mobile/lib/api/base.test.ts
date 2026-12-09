@@ -46,6 +46,26 @@ describe("the listings flag on listing-bearing requests", () => {
 		expect(params().has("community")).toBe(false);
 	});
 
+	it("leaves the buyer's cities and likes off a filmed-places-only pool", () => {
+		const params = (listings: boolean) =>
+			new URL(
+				feedPoolUrl({
+					stage: 4,
+					offset: 0,
+					limit: 12,
+					cities: ["alpharetta-ga"],
+					likedCommunityIds: ["white-columns"],
+					videosOnly: true,
+					listings,
+				}),
+			).searchParams;
+		expect(params(false).has("cities")).toBe(false);
+		expect(params(false).has("likedCommunityIds")).toBe(false);
+		// With homes the server gates them by the buyer's places.
+		expect(params(true).get("cities")).toBe("alpharetta-ga");
+		expect(params(true).get("likedCommunityIds")).toBe("white-columns");
+	});
+
 	it("rides on text search, after the encoded query", () => {
 		const url = searchUrl("oak & pine");
 		expect(new URL(url).searchParams.get("q")).toBe("oak & pine");

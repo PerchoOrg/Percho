@@ -126,6 +126,7 @@ import { scoreContext, scoreSheet } from "../../lib/feed/place-score";
 import { rankedBody } from "../../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PREFETCH_DISTANCE } from "../../lib/feed/ratios";
 import { readAheadUrls } from "../../lib/feed/read-ahead";
+import { refreshDeckMedia } from "../../lib/feed/refresh-media";
 import { preferScope } from "../../lib/feed/scope";
 import {
 	type SearchSignals,
@@ -777,6 +778,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		// its deck holds no homes until a like queues them.
 		inPlace ? testHomes.length : 0,
 	]);
+
+	/**
+	 * A deck dealt from the page kept on the phone (`lib/feed/pool-cache.ts`)
+	 * takes the fresh page's films as it lands — a re-cut's old stream may be
+	 * gone (phase844). Nothing moves; the deck comes back by identity when no
+	 * film changed, which is every later page.
+	 */
+	useEffect(() => {
+		setDeck((d) => refreshDeckMedia(d, pool));
+	}, [pool]);
 
 	/**
 	 * §1.7 pagination: append from the pool already held, deduped by the deck.
@@ -2134,7 +2145,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					]}
 					onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
 				>
-					{(deck.length === 0 && (loading || composing)) || sharing ? (
+					{/*
+					 * The skeleton for as long as there is nothing to deal and the
+					 * end has not been reached — between a failed request's retries
+					 * too, where it used to leave the card's place blank (phase844).
+					 */}
+					{(deck.length === 0 && !showExhausted) || sharing ? (
 						<View style={styles.cardContainer}>
 							<CardSkeleton />
 						</View>
