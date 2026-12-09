@@ -314,6 +314,60 @@ export function isNotOwnPlace(tags: { primary_category?: string; description?: s
 }
 
 /**
+ * A listing's own frame, not the community's (phase840). The FMLS galleries
+ * are the community's footage (phase799–805), but
+ * a listing agent files plenty under "Community" that is the house for sale:
+ * its backyard pool, the view from its porch, an aerial with its lot outlined
+ * or a pin on it, its street by name — or a place in town. Until now a person
+ * read every gallery on a contact sheet and rejected these by hand (281 of
+ * 651 photos across 29 communities on 2026-12-08/09); the owner: 「fmls这个
+ * 人工部分一定要自动化！！」. Each pattern below is one of those rejections in
+ * the tagger's own words; against that hand-labelled set they catch 128 of the
+ * 281 (the rest are repeats and house aerials, which the plan's caps and
+ * `sameScene` already thin) and none of the 370 kept. PURE.
+ */
+const OWN_AMENITY =
+  /\b(community|amenit(y|ies)|clubhouse|club house|neighbou?rhood (pool|park)|hoa|swim (and|&) tennis|recreation (area|center|centre))\b/i;
+const LISTING_POOL =
+  /\b(backyard|back yard|residential (swimming )?pool|private (boat )?docks?|private (swimming )?pool|private (backyard|yard)|residential (backyard|patio|pool|deck)|(home|house|residence)'s (pool|backyard|patio|deck)|pool behind (a|the) (home|house)|attached to (a|the) (home|house))\b/i;
+const LISTING_MARKER =
+  /\b(inset|marker|map pin|location pin|marked with|specific (home|house|property|lot)|one (home|house|property) highlighted|outlined?|highlight(s|ed|ing)? (a|the|one) [^.]{0,20}\b(property|home|lot|house|parcel)|property (line|boundary|outline)|lot (line|boundary|outline)|(yellow|red|white) (line|lines|box|outline|border|marking))\b/i;
+/** A window is always a home's: never a community's amenity. */
+const WINDOW_VIEW = /\b(from|through) (a|the|an) [^.]{0,25}\bwindows?\b/i;
+/** A deck, porch or balcony is a home's unless the community's amenity is named. */
+const DECK_VIEW =
+  /\b(view|seen|looking out|overlooking)\b[^.]{0,80}\b(from|through) (a|the|an) [^.]{0,25}\b(porch|deck|balcony|patio)\b/i;
+const NAMED_STREET =
+  /\b(on|along) [A-Z][a-z]+( [A-Z][a-z]+)? (Ct|Court|Dr|Drive|Ln|Lane|Way|Rd|Road|Cir|Circle|Pl|Place|Trce|Trace)\b|\bstreet (label|name|sign)\b/;
+const IN_TOWN =
+  /\b(courthouse|city hall|restaurant|cantina|boutique|commercial plaza|shopping (center|centre|plaza)|city cent(er|re)|visitor cent(er|re)|office (park|building|block)|sales (center|centre|office)|elementary school|middle school|high school|church|retail shops|retail stores|commercial complex|lifestyle cent(er|re))\b/i;
+/**
+ * A "Pool" photo from a listing that has a pool of its own (FMLS
+ * `PoolPrivateYN`, recorded by the `listings` step): that pool, not the
+ * community's. 31 of 34 such photos were rejected by hand. PURE.
+ */
+export function isPrivatePoolPhoto(attribution: unknown): boolean {
+  const fmls = (attribution as { fmls?: { pool_private?: unknown; image_of?: unknown } } | null)
+    ?.fmls;
+  return fmls?.pool_private === true && /\bpool\b/i.test(String(fmls.image_of ?? ''));
+}
+export const LISTING_FRAME_DROP_REASON =
+  "a listing's own pool, view, marker or street, or a place in town — not the community";
+export function isListingFrame(description: string | undefined): boolean {
+  const s = description ?? '';
+  const own = OWN_AMENITY.test(s);
+  return (
+    LISTING_POOL.test(s) ||
+    (/\bpool\b/i.test(s) && /\b(house|home|residence|mansion)\b/i.test(s) && !own) ||
+    LISTING_MARKER.test(s) ||
+    WINDOW_VIEW.test(s) ||
+    (DECK_VIEW.test(s) && !own) ||
+    NAMED_STREET.test(s) ||
+    (IN_TOWN.test(s) && !own)
+  );
+}
+
+/**
  * Two photos of one place that show the same thing — the entrance monument
  * shot by two listing agents, a taqueria's front from two Google contributors
  * — read as the film repeating itself (owner 2026-12-03, Suwanee Green:
@@ -890,6 +944,14 @@ export async function computeFinalShots(
       }
       if (!ownerPick && p.source !== 'agent_upload' && isNotOwnPlace(tags)) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: NOT_OWN_PLACE_DROP_REASON });
+        continue;
+      }
+      if (
+        !ownerPick &&
+        p.source !== 'agent_upload' &&
+        (isListingFrame(tags.description) || isPrivatePoolPhoto(p.attribution))
+      ) {
+        dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: LISTING_FRAME_DROP_REASON });
         continue;
       }
       if (!ownerPick && p.source !== 'agent_upload' && namesOtherPlace(tags.description, ownName)) {

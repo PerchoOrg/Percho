@@ -63,3 +63,18 @@ describe('subdivisionFilter', () => {
     expect(f).not.toContain('Expired');
   });
 });
+
+describe('pickCommunityMedia — a listing with its own pool (phase840)', () => {
+  const gallery: ResoMedia[] = [
+    { MediaURL: 'a', Order: 1, ImageOf: 'Front of Home' },
+    { MediaURL: 'b', Order: 2, ImageOf: 'Pool' },
+    { MediaURL: 'c', Order: 3, ImageOf: 'Community' },
+    { MediaURL: 'd', Order: 4, ImageOf: 'Aerial View' },
+  ] as ResoMedia[];
+  it("leaves out its Pool photos and keeps the community's", () => {
+    expect(pickCommunityMedia(gallery, true).map((m) => m.Order)).toEqual([3, 4]);
+  });
+  it('keeps the Pool photos of a listing without one', () => {
+    expect(pickCommunityMedia(gallery, false).map((m) => m.Order)).toEqual([2, 3, 4]);
+  });
+});
