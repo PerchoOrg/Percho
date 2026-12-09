@@ -32,6 +32,14 @@ rotation, not on the way in.
 **Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
 **Next steps**: next narrow bases: 33 `ota/baa48954…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
 
+## 2026-12-09 17:44 UTC — phase847: the first film stays behind the opening question — an answer re-deals from the card after it
+
+**Objective**: owner 2026-12-09: 「e」 — option E of the phase844 findings: a first-time buyer's answer to "What brings you here?" re-dealt the very next card (`OPENING_HOLD` 0), so the film that had been loading behind the question was swapped for another that then started cold.
+**Actions**: `app/(tabs)/feed.tsx` `OPENING_HOLD` 0 → 1. `redealTail` starts at `activeIndex + 1 + hold`, so with the question at 0 the tail is dealt again from position 2 — the first question slot after the first film (`isQuestionPosition`), so "just looking" still takes the budget question away and the films after the first follow the answer. Opening trade-offs (`card.first`) go through the same constant.
+**Decisions**: the cost, accepted with E: the first film no longer follows the answer (it was dealt before any was given). Nothing else changes — every other signal keeps `RERANK_HOLD` (3).
+**Verification**: mobile tsc clean, vitest 1375/1375, biome clean on `feed.tsx` (its one warning is older). Not seen on a phone.
+**Next steps**: production OTA on the owner's word — narrow bases (after phase846.1) 33 `ota/baa48954…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
+
 ## 2026-12-09 17:34 UTC — phase846: a Spotlight's Share opens the agent's two-option panel
 
 **Objective**: Vivian could not post her Laurel Springs Spotlight to Rednote: the Spotlight page's Share handed iOS a link, and Rednote's share extension takes only photos and videos ("暂不支持该分享类型"). Owner: 「spotlight那个界面 点击share应该和别的地方一样有两个选项」.
@@ -50,14 +58,6 @@ rotation, not on the way in.
 - Exact figures are read out in full ("ninety-two thousand eight hundred thirty-three", "five hundred sixty-seven thousand one hundred dollars").
 - Life is two city projects; Canton Street, the river and the historic district are not in it.
 **Next steps**: his word on the film; the findings that he agrees with become script/plan rules, then Roswell is re-scripted by the pipeline. `film:review live roswell-ga --city` only on his word.
-
-## 2026-12-09 17:44 UTC — phase847: the first film stays behind the opening question — an answer re-deals from the card after it
-
-**Objective**: owner 2026-12-09: 「e」 — option E of the phase844 findings: a first-time buyer's answer to "What brings you here?" re-dealt the very next card (`OPENING_HOLD` 0), so the film that had been loading behind the question was swapped for another that then started cold.
-**Actions**: `app/(tabs)/feed.tsx` `OPENING_HOLD` 0 → 1. `redealTail` starts at `activeIndex + 1 + hold`, so with the question at 0 the tail is dealt again from position 2 — the first question slot after the first film (`isQuestionPosition`), so "just looking" still takes the budget question away and the films after the first follow the answer. Opening trade-offs (`card.first`) go through the same constant.
-**Decisions**: the cost, accepted with E: the first film no longer follows the answer (it was dealt before any was given). Nothing else changes — every other signal keeps `RERANK_HOLD` (3).
-**Verification**: mobile tsc clean, vitest 1375/1375, biome clean on `feed.tsx` (its one warning is older). Not seen on a phone.
-**Next steps**: production OTA on the owner's word — narrow bases 33 `ota/31ee278f…`, 27 `ota/6d069424…`, 25 `ota/31f335fd…`.
 
 ## 2026-12-09 16:58 UTC — phase844.1: production OTA — feed cold start (phase844), all three runtimes, narrow; web measured after deploy
 
