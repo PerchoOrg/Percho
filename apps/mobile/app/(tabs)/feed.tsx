@@ -1947,8 +1947,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		// its own name, as on the feed — a community over its city, a home's
 		// address over its community — with the way back before it and no Map
 		// (Explore has one). The page's own line is left for the deck's end.
-		const deckName =
-			focus && focus.kind !== "list" ? deckNamed(card, drawn) : null;
+		// A search's result too (phase829; owner, 2026-12-08: 「搜索出来的结果
+		// 也要符合feed里的格式 title要变 map要删掉」) — not "16 places" over a Map.
+		const deckName = focus ? deckNamed(card, drawn) : null;
 		// A home on its neighbourhood's deck (phase826; owner off
 		// `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
 		// button」): the way back and the next card; the card says the rest.
@@ -1980,15 +1981,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						: deckHome
 							? deckHome
 							: focus
-								? {
-										...placeHeader(focus, pool),
-										// A search's result holds places from many cities: the
-										// line under its count says where this one is.
-										...(focus.kind === "list" && card?.kind === "community"
-											? { subtitle: `${card.city}, ${card.state}` }
-											: {}),
-										onBack: backOrFeed,
-									}
+								? { ...placeHeader(focus, pool), onBack: backOrFeed }
 								: homeTitle
 				}
 				// A home's map is behind its title's "more" on the feed; on its

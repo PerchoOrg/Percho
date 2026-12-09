@@ -55,6 +55,14 @@
  * trade-off, that line and the way to the You tab. `place-block.ts` says
  * which; drawn at the figures row's height so the card does not move.
  *
+ * ── One figures row, on every card (phase831) ─────────────────────────────
+ *
+ * Owner off `/demos/card-figures-v1`: 「做a 所有卡片都用这个format 具体的字
+ * 不一样 但是格式要一致」. A community's, a city's and a home's figures are
+ * drawn the same way: under a hairline, in columns that stay put
+ * (`figureColumnWeights`), each figure centred over its words, a hairline
+ * between columns. The figure 19 bold, the words 12.5 grey.
+ *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
  * A figure opens the place's Explore page on the part it belongs to. With no
@@ -72,14 +80,13 @@ import {
 import type { PlaceBlockModel } from "../../lib/feed/place-block";
 import {
 	cellAccessibilityLabel,
-	isLetterFigure,
+	figureColumnWeights,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
 } from "../../lib/feed/place-block";
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
 import { colors, feedHeader, fonts } from "../../theme/tokens";
-import { textStyles } from "../../theme/typography";
 
 /**
  * "Header left = existing card left + 8", the handoff's rule for anything
@@ -92,20 +99,14 @@ const EDGE = GUTTER + CARD_EDGE_INSET;
 const PLACE_SIZE = 17;
 /** Wide enough to lay out any place line on one line, to learn its width. */
 const MEASURE_WIDTH = 1000;
-const FIGURE_SIZE = 30;
+
+// ─── The figures row (phase831) ──────────────────────────────────────
+const FIGURE_SIZE = 19;
 const FIGURE_MIN_SCALE = 0.75;
-const LABEL_SIZE = 14;
+const LABEL_SIZE = 12.5;
 const LABEL_MIN_SCALE = 0.8;
-/**
- * Between two figures: this much, a hairline, then this much.
- *
- * The sizes were set against the feed's real cards (2026-11-24, all 17
- * communities and 7 cities, laid out with the system fonts at every shipping
- * width). At 26 / 13 across this block's width, 6 of 24 rows give up a
- * little size and one gives up more — Apremont's "Top 30–63%", to 86%.
- */
-const CELL_BEFORE_RULE = 6;
-const CELL_AFTER_RULE = 10;
+/** Inside a column, either side of its figure, off the hairlines. */
+const CELL_PAD = 4;
 
 // ─── A community's card: its name first (phase795) ───────────────────
 //
@@ -119,10 +120,6 @@ const NAME_SIZE = 26;
 const NAME_MIN_SCALE = 0.55;
 const NAME_CITY_SIZE = 13;
 const NAME_CITY_GAP = 12;
-const NAMED_FIGURE_SIZE = 20;
-const NAMED_LABEL_SIZE = 12.5;
-/** Between two of these figures: no rule, only room. */
-const NAMED_CELL_GAP = 14;
 
 // ─── A question card's row (phase753) ────────────────────────────────
 const NOTE_SIZE = 15;
@@ -277,34 +274,11 @@ export function PlaceBlock({
 					</View>
 				</View>
 				{facts && (
-					<View style={styles.namedRow}>
-						{named.cells.map((cell, i) =>
-							onOpenCell !== undefined ? (
-								<Pressable
-									key={cell.label}
-									onPress={() => onOpenCell(cell)}
-									accessibilityRole="button"
-									accessibilityLabel={cellAccessibilityLabel(cell)}
-									style={({ pressed }) => [
-										styles.cell,
-										i > 0 && styles.namedCellAfter,
-										pressed && styles.dim,
-									]}
-								>
-									<NamedFigure cell={cell} styles={styles} />
-								</Pressable>
-							) : (
-								<View
-									key={cell.label}
-									style={[styles.cell, i > 0 && styles.namedCellAfter]}
-									accessible
-									accessibilityLabel={cellAccessibilityLabel(cell)}
-								>
-									<NamedFigure cell={cell} styles={styles} />
-								</View>
-							),
-						)}
-					</View>
+					<FiguresRow
+						cells={named.cells}
+						styles={styles}
+						{...(onOpenCell ? { onOpenCell } : {})}
+					/>
 				)}
 			</View>
 		);
@@ -447,34 +421,11 @@ export function PlaceBlock({
 			)}
 
 			{facts && model.question === null && (
-				<View style={styles.factsRow}>
-					{model.cells.map((cell, i) =>
-						onOpenCell !== undefined ? (
-							<Pressable
-								key={cell.label}
-								onPress={() => onOpenCell(cell)}
-								accessibilityRole="button"
-								accessibilityLabel={cellAccessibilityLabel(cell)}
-								style={({ pressed }) => [
-									styles.cell,
-									i > 0 && styles.cellAfter,
-									pressed && styles.dim,
-								]}
-							>
-								<Figure cell={cell} styles={styles} />
-							</Pressable>
-						) : (
-							<View
-								key={cell.label}
-								style={[styles.cell, i > 0 && styles.cellAfter]}
-								accessible
-								accessibilityLabel={cellAccessibilityLabel(cell)}
-							>
-								<Figure cell={cell} styles={styles} />
-							</View>
-						),
-					)}
-				</View>
+				<FiguresRow
+					cells={model.cells}
+					styles={styles}
+					{...(onOpenCell ? { onOpenCell } : {})}
+				/>
 			)}
 		</View>
 	);
@@ -514,44 +465,59 @@ function BackDisc({
 	);
 }
 
-/** A figure over what it is a figure of. */
-function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
-	// A letter is centred over its label; a number keeps the column's left edge.
-	const centred = isLetterFigure(cell.value) && styles.centred;
+/**
+ * The figures in their columns: each a way into its part of the place's
+ * page when there is one (`onOpenCell`), text when there is not.
+ */
+function FiguresRow({
+	cells,
+	styles,
+	onOpenCell,
+}: {
+	cells: readonly GlanceCell[];
+	styles: BlockStyles;
+	onOpenCell?: (cell: GlanceCell) => void;
+}) {
+	const weights = figureColumnWeights(cells.length);
 	return (
-		<>
-			<Text
-				style={[styles.figure, centred]}
-				numberOfLines={1}
-				adjustsFontSizeToFit
-				minimumFontScale={FIGURE_MIN_SCALE}
-			>
-				{cell.value}
-			</Text>
-			<Text
-				style={[styles.label, centred]}
-				numberOfLines={1}
-				adjustsFontSizeToFit
-				minimumFontScale={LABEL_MIN_SCALE}
-			>
-				{cell.label}
-			</Text>
-		</>
+		<View style={styles.figuresRow}>
+			{cells.map((cell, i) => {
+				const column = [
+					styles.cell,
+					{ flexGrow: weights[i] ?? 1 },
+					i > 0 && styles.cellAfter,
+				];
+				return onOpenCell !== undefined ? (
+					<Pressable
+						key={cell.label}
+						onPress={() => onOpenCell(cell)}
+						accessibilityRole="button"
+						accessibilityLabel={cellAccessibilityLabel(cell)}
+						style={({ pressed }) => [...column, pressed && styles.dim]}
+					>
+						<Figure cell={cell} styles={styles} />
+					</Pressable>
+				) : (
+					<View
+						key={cell.label}
+						style={column}
+						accessible
+						accessibilityLabel={cellAccessibilityLabel(cell)}
+					>
+						<Figure cell={cell} styles={styles} />
+					</View>
+				);
+			})}
+		</View>
 	);
 }
 
-/** A community's figure under its name: smaller than `Figure`, at the column's left. */
-function NamedFigure({
-	cell,
-	styles,
-}: {
-	cell: GlanceCell;
-	styles: BlockStyles;
-}) {
+/** A figure over what it is a figure of, centred in its column. */
+function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
 	return (
 		<>
 			<Text
-				style={styles.namedFigure}
+				style={styles.figure}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={FIGURE_MIN_SCALE}
@@ -559,7 +525,7 @@ function NamedFigure({
 				{cell.value}
 			</Text>
 			<Text
-				style={styles.namedLabel}
+				style={styles.label}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={LABEL_MIN_SCALE}
@@ -809,50 +775,48 @@ function sheet(k: number) {
 			backgroundColor: feedHeader.accent,
 		},
 
-		factsRow: {
+		/** The figures row's height and place, under a hairline. */
+		figuresRow: {
 			minHeight: FACTS_ROW * k,
 			marginTop: ROW_GAP * k,
 			flexDirection: "row",
+			alignItems: "center",
+			borderTopWidth: StyleSheet.hairlineWidth,
+			borderTopColor: colors.border,
 		},
-		/**
-		 * Each figure takes its own width plus an equal share of what is left,
-		 * so a long one ("Top 32–65%") is given room before a short one is.
-		 */
+		/** A column's share is `figureColumnWeights`'s, set per row. */
 		cell: {
-			flexGrow: 1,
 			flexShrink: 1,
-			flexBasis: "auto",
+			flexBasis: 0,
 			minWidth: 0,
-			justifyContent: "center",
+			alignItems: "center",
+			paddingHorizontal: CELL_PAD * k,
 		},
 		cellAfter: {
-			marginLeft: CELL_BEFORE_RULE * k,
-			paddingLeft: CELL_AFTER_RULE * k,
 			borderLeftWidth: StyleSheet.hairlineWidth,
 			borderLeftColor: colors.border,
 		},
 		/**
-		 * The Explore tiles' figure face (`ExploreParts`), so a number here and
-		 * the same number on its page read as one.
-		 *
 		 * No `lineHeight` on either line: iOS clips auto-shrunk text against an
 		 * explicit one (found on the header's title, phase183.3). The row's
 		 * `minHeight` holds the block's height instead.
 		 */
 		figure: {
-			...textStyles.title2,
+			fontFamily: fonts.ui,
 			fontSize: FIGURE_SIZE * k,
-			fontWeight: "800",
+			fontWeight: "700",
+			letterSpacing: -0.3,
 			color: feedHeader.figure,
 			fontVariant: ["tabular-nums"],
+			textAlign: "center",
 		},
 		label: {
+			marginTop: 2 * k,
 			fontFamily: fonts.ui,
 			fontSize: LABEL_SIZE * k,
-			fontWeight: "400",
 			color: feedHeader.context,
+			textAlign: "center",
 		},
-		centred: { textAlign: "center" },
 
 		/** A community's name and, at the far end of its line, its city. */
 		nameRow: {
@@ -886,29 +850,6 @@ function sheet(k: number) {
 			fontSize: NAME_CITY_SIZE * k,
 			color: feedHeader.context,
 		},
-		/** The figures row's height and place, under a hairline. */
-		namedRow: {
-			minHeight: FACTS_ROW * k,
-			marginTop: ROW_GAP * k,
-			flexDirection: "row",
-			borderTopWidth: StyleSheet.hairlineWidth,
-			borderTopColor: colors.border,
-		},
-		namedCellAfter: { marginLeft: NAMED_CELL_GAP * k },
-		namedFigure: {
-			fontFamily: fonts.ui,
-			fontSize: NAMED_FIGURE_SIZE * k,
-			fontWeight: "600",
-			color: feedHeader.figure,
-			fontVariant: ["tabular-nums"],
-		},
-		namedLabel: {
-			marginTop: 2 * k,
-			fontFamily: fonts.ui,
-			fontSize: NAMED_LABEL_SIZE * k,
-			color: feedHeader.context,
-		},
-
 		/** The figures row's height and place, holding a line or two. */
 		questionRow: {
 			minHeight: FACTS_ROW * k,

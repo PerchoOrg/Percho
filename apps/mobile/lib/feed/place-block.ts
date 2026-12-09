@@ -447,14 +447,17 @@ export function mapAccessibilityLabel(model: PlaceBlockModel): string {
 }
 
 /**
- * A figure that is a letter — a schools grade, "A+" (phase404.17). It sits
- * centred over its label (owner, 2026-11-27: 「字母居中」): two characters at
- * the left edge of a column, over a label five times their width, read as
- * something left behind. A number stays at the left, where the columns of
- * digits line up.
+ * How wide each column of the figures row is, as shares (phase831; owner off
+ * `/demos/card-figures-v1`: 「做a 所有卡片都用这个format」). The columns sit
+ * where they sit whatever their figures say, so nothing moves from card to
+ * card. Three figures open on a price — a community's range, a city's median,
+ * a home's list price — and the price is the long one ("$690K–$1.9M"), so
+ * its column takes 42 of 100 and the other two 29 each. Any other count is
+ * even (a home's beds, baths, sqft, built).
  */
-export function isLetterFigure(value: string): boolean {
-	return /^[A-D][+−-]?$/.test(value);
+export function figureColumnWeights(count: number): number[] {
+	if (count === 3) return [42, 29, 29];
+	return Array.from({ length: count }, () => 1);
 }
 
 /** A figure and what it is a figure of, read as one phrase. */
