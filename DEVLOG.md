@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 17:34 UTC — phase846: a Spotlight's Share opens the agent's two-option panel
+
+**Objective**: Vivian could not post her Laurel Springs Spotlight to Rednote: the Spotlight page's Share handed iOS a link, and Rednote's share extension takes only photos and videos ("暂不支持该分享类型"). Owner: 「spotlight那个界面 点击share应该和别的地方一样有两个选项」.
+**Actions**: `apps/mobile/app/agent/[id].tsx` — `share` on the agent's own Spotlight calls `openShareSheet` with the community (name, the Spotlight's poster, city), so it opens `AgentSharePanel`: "Send link" / "Download video", the same panel as a community or city card. The file is the server's existing share cut: `sharedFilm` already picks the agent's own live Spotlight of that community. The super admin on another agent's Spotlight keeps the old behaviour (that agent's link), since the panel sends the viewer's own link and file.
+**Verified**: mobile tsc 0, vitest lib/share + lib/agent 48. Biome reports import order / formatting in this file that predates the change (none on the lines touched); left as is. Not seen on a phone by me.
+**Next steps**: reaching Vivian's store build needs a production OTA, on the owner's word. Not done (proposed, unanswered): renaming "Download video" (it does not save to Photos) and fetching the file when the page opens.
+
 ## 2026-12-09 16:39 UTC — phase845: Roswell's film rendered by the pipeline, off air, for the owner's review
 
 **Objective**: owner 「Roswell 视频给我review」 — the first city film no one wrote (phase843.2 stopped at `plan`).
