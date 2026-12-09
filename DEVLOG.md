@@ -22,7 +22,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-09 08:12 UTC — phase842.1: production OTA — the homes deck's card at its stage's height (phase842), all three runtimes, narrow
+## 2026-12-09 08:02 UTC — phase842.1: production OTA — the homes deck's card at its stage's height (phase842), all three runtimes, narrow
 
 **Objective**: Owner: 「ota」 after phase842.
 **Actions**: `git diff 0dca38e1 ecf627eb -- apps/mobile` (only phase842 touched `apps/mobile` since phase834.1) applied with `git apply -3` on each runtime's last tag — clean on all three; per tree: `pnpm install`, fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
