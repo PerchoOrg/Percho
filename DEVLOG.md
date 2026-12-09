@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 07:56 UTC — phase842: the homes deck's card is drawn as tall as its stage — it had stayed the film's height with the extra room blank under it
+
+**Objective**: Owner: 「home卡片可以再长一点 上面可以 但是卡下面的空白应该和其他卡片一致 可以多看到一些内容」.
+**Issues**: phase826's `homesDeckPage` made the stage `(ROW_GAP + FACTS_ROW) · k` taller (68 pt on his 428), but the feed passed `SwipeStack` no `cardHeight`, so every card was still `cardFrameHeight` = the film's shape, and `restTop` put the stage's slack a third above the card and two thirds below. The deck's home card was never taller: it sat ~23 pt lower than designed with ~45 pt more blank under it than any other card.
+**Actions** (`apps/mobile`): `app/(tabs)/feed.tsx` passes `cardHeight={page.cardHeight}` to `SwipeStack` (the stage's own height; equal to the film on every other deck, 0 before measuring as before). `SwipeStack`'s prop doc says why. Source check in `theme/card-aspect.test.ts`.
+**Decisions**: The card fills the stage: its top moves up to the usual 14 pt under the top row, its bottom to the gap every card has over the tab bar — 68 pt more card on his phone, all photo. A home without a gallery in that deck (the film face) is cropped at the sides by `cover` on the taller card; that deck's homes come with galleries.
+**Verified**: mobile tsc 0, vitest 1365/1365, biome clean on the changed files (`feed.tsx`'s old dependency warning aside). **Not seen on a phone** — no simulator here.
+**Next steps**: his look via Metro; an OTA on his word.
+
 ## 2026-12-09 07:38 UTC — phase841: the film pipeline's last hand steps — off-air cut, review page and release are commands; a refused Seedance shot and a line with no room fix themselves
 
 **Objective**: owner 「做123」 on the three gaps between the pipeline and fully automatic films. This entry is 2 and 3; 1 (a city's script written by the pipeline) is a plan for him first.

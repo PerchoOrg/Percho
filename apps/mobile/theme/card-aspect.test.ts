@@ -233,6 +233,12 @@ describe("homesDeckPage — a neighbourhood's homes", () => {
 		}
 	});
 
+	it("is drawn at the stage's height, not the film's (phase842)", () => {
+		// Without it the deck's card kept the film's height and the extra
+		// room fell around it — two thirds of it under the card.
+		expect(FEED).toContain("cardHeight={page.cardHeight}");
+	});
+
 	it("leaves a screen with no figures row as it is", () => {
 		const small = { cardWidth: 300, cardHeight: 400, rows: "place" as const };
 		expect(homesDeckPage(small, 320)).toBe(small);
