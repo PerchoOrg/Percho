@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 01:25 UTC — phase823.3: demo v3 — the deck home's green foot laid over its photos, see-through
+
+**Objective**: Owner off v2: 「a不错 你再做一个透明度高一点可以看到后面画面的版本 能看到更多的内容」.
+**Actions**: `apps/web/public/demos/deck-titles-v3/index.html`: A (v2, opaque) beside two see-through feet over a strip that runs to the card's bottom — "透明 1" flat green at 72 %, "透明 2" a gradient from clear at its top edge to 88 % at the button. Text carries a faint shadow.
+**Decisions**: no frosted glass: `apps/mobile` has no blur module (`expo-blur` absent), and adding one is a native change — a store build, not an OTA. Said on the page.
+**Next steps**: his pick of A / 透明 1 / 透明 2, then build it for deck homes only.
+
 ## 2026-12-09 01:05 UTC — phase823.2: demo v2 — a home in a place's deck carries all its facts on a longer card; top row is Back + "Next home ›"
 
 **Objective**: Owner off `deck-titles-v1`: 「从 Suwanee点进去，碰到一个社区。顶部有社区的名字，卡片里也要有社区的名字。我觉得可以所有的信息都放到房子卡片里 地址 价格 房间等等 卡片可以放长一些看到更多的内容 顶部除了返回键就是 see next home之类的button 做个demo我看看」.
