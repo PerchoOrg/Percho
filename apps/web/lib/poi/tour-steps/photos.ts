@@ -202,6 +202,46 @@ export function capCommercialPois({
 }
 
 /**
+ * The surrounding places a film is cut from (phase825). PURE.
+ *
+ * Chosen from EVERY candidate each time the plan is made, so a place that
+ * leaves hands its slot to the next: a shop over the allowance, or a place
+ * whose every photo is out (`shown` false — rejected, or people up close).
+ * Until phase825 the shops were capped inside the nine already chosen and the
+ * freed slots stayed empty: Harlow's film kept 5 of 9 places while Big Creek
+ * Greenway and Big Creek Park, a mile away, were never considered, and batch
+ * 3's films came out at 36–52 s against a target of 50–65. Shops still never
+ * fill: the slots go to the places the budget ranks next.
+ */
+export function surroundingCut({
+  surrounding,
+  bucketOf,
+  distanceOf,
+  scoreOf,
+  incumbents,
+  shown,
+  shopAllowance = Number.POSITIVE_INFINITY,
+  budget = SURROUNDING_POI_BUDGET,
+}: {
+  surrounding: string[];
+  bucketOf: (id: string) => string;
+  distanceOf: (id: string) => number | null;
+  scoreOf: (id: string) => number;
+  incumbents: Set<string>;
+  shown: (id: string) => boolean;
+  shopAllowance?: number;
+  budget?: number;
+}): string[] {
+  const open = surrounding.filter(shown);
+  const pool = Number.isFinite(shopAllowance)
+    ? capCommercialPois({ surrounding: open, bucketOf, distanceOf, max: shopAllowance })
+    : open;
+  return pool.length > budget
+    ? selectSurroundingPois({ surrounding: pool, bucketOf, scoreOf, incumbents, budget })
+    : pool;
+}
+
+/**
  * @param actor 'user' (default) checks the caller's session, which is what the
  *   admin route needs. 'service' skips it for a script with no session — the
  *   whole step is otherwise service-role already. Must never be taken from

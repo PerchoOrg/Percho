@@ -204,8 +204,21 @@ const BRAND_LOGO_START =
  */
 const PLAN_START =
   /^(an? |the )?([\w'-]+ ){0,3}(map|site ?plan|master ?plan|plat)\b|^(an? |the )?(information(al)?|trail|park|wayfinding|directory) (sign|board|kiosk)\b.*\bmap\b/i;
+/**
+ * A place seen from a car seat: Crabapple Middle School's two photos were a
+ * dashboard and a traffic cone through the windscreen ("captured from a car"),
+ * and both played in Heritage at Roswell's re-make (phase825).
+ */
+const FROM_A_CAR =
+  /\b(from|inside|through) (a|the) (car|vehicle|car window|windshield|windscreen)\b|\bdashboard\b/i;
+/**
+ * A statue or sculpture of a child. The owner read Beacon at Old Peachtree's
+ * "bronze statue of a young boy fishing" as a photo of a child (phase817.1).
+ */
+const CHILD_FIGURE =
+  /\b(statue|sculpture|figure)s? of (an? |two |three )?(young |little |small )?(boy|girl|child|children|kids?|toddlers?)\b/i;
 export const EDITORIAL_DROP_REASON =
-  'food, a business interior, a pet, a logo, a flyer or a map — nothing for a buyer';
+  'food, a business interior, a pet, a logo, a flyer, a map, a view from a car or a figure of a child — nothing for a buyer';
 
 /** PURE. Shared by the filter and the shot list, so the two cannot disagree. */
 export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
@@ -214,7 +227,33 @@ export function isEditorialReject(tags: { primary_category?: string; description
     isPet(tags.description ?? '') ||
     GRAPHIC_START.test((tags.description ?? '').trim()) ||
     BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
-    PLAN_START.test((tags.description ?? '').trim())
+    PLAN_START.test((tags.description ?? '').trim()) ||
+    FROM_A_CAR.test(tags.description ?? '') ||
+    CHILD_FIGURE.test(tags.description ?? '')
+  );
+}
+
+/**
+ * People up close (phase825). Batch 3 lost a dozen shots by hand to them — a
+ * crowd under fireworks, a packed amphitheatre plaza, a marching band, walkers
+ * filling a boardwalk, children on playgrounds — and every one was already
+ * tagged by the Curator: `people_prominence` midground or foreground, or
+ * people at a playground, where the people are children. A distant figure on a
+ * street stays. Judged on the Curator's tags, which exist only once a photo has
+ * been in a plan, so `runPlan` re-plans without these until none is left.
+ * PURE.
+ */
+export const PEOPLE_DROP_REASON = 'people up close — a crowd, an event, or children at play';
+const PLAY_WORDS = /\b(playground|play area|play structure|splash pad|swings?|slides?)\b/i;
+export function showsPeople(
+  curator: unknown,
+  tags: { description?: string; tags?: string[] },
+): boolean {
+  const c = (curator ?? {}) as { has_visible_people?: unknown; people_prominence?: unknown };
+  if (c.people_prominence === 'midground' || c.people_prominence === 'foreground') return true;
+  return (
+    c.has_visible_people === true &&
+    (PLAY_WORDS.test(tags.description ?? '') || (tags.tags ?? []).some((t) => PLAY_WORDS.test(t)))
   );
 }
 
@@ -597,6 +636,8 @@ export async function computeFinalShots(
   lead: readonly string[] = [],
   /** The live film's opening clip, kept in the cut and first (`openerFirst`). */
   liveOpener?: LiveOpener,
+  /** Photos a previous pass found people up close in (`showsPeople`). */
+  crowded: ReadonlySet<string> = new Set(),
 ): Promise<{ shots: unknown[]; dropped: unknown[]; plan: unknown }> {
   const { data: photosRaw } = (await sb
     .from('poi_photos')
@@ -731,6 +772,10 @@ export async function computeFinalShots(
       isEditorialReject(tags)
     ) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: EDITORIAL_DROP_REASON });
+      continue;
+    }
+    if (crowded.has(p.id)) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: PEOPLE_DROP_REASON });
       continue;
     }
     // Measure the file the render will actually read. The worker reads the

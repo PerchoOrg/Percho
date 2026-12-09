@@ -13,16 +13,14 @@ import { tourPoiSet } from '../tour-poi-set';
 import { planCityFilm } from './city-plan';
 import {
   COMMERCIAL_BUCKETS,
-  SURROUNDING_POI_BUDGET,
-  capCommercialPois,
   commercialAllowance,
   oneStorePerChain,
   preferNearPois,
-  selectSurroundingPois,
+  surroundingCut,
 } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { type LiveOpener, asFootage, computeFinalShots, plannedShots } from './shots';
+import { type LiveOpener, asFootage, computeFinalShots, plannedShots, showsPeople } from './shots';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -201,24 +199,31 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
     distanceOf: (id) => distanceByPoiId.get(id) ?? null,
   });
-  let cutPoiIds = [...amenityIds, ...surrounding];
-  if (surrounding.length > SURROUNDING_POI_BUDGET) {
-    // Incumbents are the places in THIS community's last cut (phase660), not
-    // every photo some other community's plan stamped `approved`.
-    const lastCut = new Set(plannedShots(run).map((sh) => sh.poi_id));
-    // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
-    // written that column, so this ranking was comparing nulls and the winner
-    // was row order. See `tourPoiSet`.
-    cutPoiIds = [
-      ...amenityIds,
-      ...selectSurroundingPois({
-        surrounding,
-        bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
-        scoreOf: (id) => scoreByPoiId.get(id) ?? 0,
-        incumbents: lastCut,
-      }),
-    ];
-  }
+  const bucketOf = (id: string) => bucketByPoiId.get(id) ?? 'other';
+  // Incumbents are the places in THIS community's last cut (phase660), not
+  // every photo some other community's plan stamped `approved`.
+  const lastCut = new Set(plannedShots(run).map((sh) => sh.poi_id));
+  // Photos found to show people up close (`showsPeople`), and the shop
+  // allowance once the first cut has shown it is needed.
+  const crowded = new Set<string>();
+  let shopAllowance = Number.POSITIVE_INFINITY;
+  // Made again from every candidate each time — see `surroundingCut`.
+  // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
+  // written that column, so this ranking was comparing nulls and the winner
+  // was row order. See `tourPoiSet`.
+  const cut = () => [
+    ...amenityIds,
+    ...surroundingCut({
+      surrounding,
+      bucketOf,
+      distanceOf: (id) => distanceByPoiId.get(id) ?? null,
+      scoreOf: (id) => scoreByPoiId.get(id) ?? 0,
+      incumbents: lastCut,
+      shown: (id) =>
+        linkedPhotos.some((p) => p.poi_id === id && p.status !== 'rejected' && !crowded.has(p.id)),
+      shopAllowance,
+    }),
+  ];
 
   // The story this film tells (`story.ts`, phase673): which kinds of place it
   // reaches for first, and what the narration is about.
@@ -226,18 +231,21 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   const lead = story?.lead ?? [];
 
   const liveOpener = await liveOpenerOf(sb, run);
-  let computed = await computeFinalShots(
-    sb,
-    cutPoiIds,
-    bucketByPoiId,
-    { scope: run.scope, id: run.entity_id },
-    lead,
-    liveOpener,
-  );
+  const compute = (ids: string[]) =>
+    computeFinalShots(
+      sb,
+      ids,
+      bucketByPoiId,
+      { scope: run.scope, id: run.entity_id },
+      lead,
+      liveOpener,
+      crowded,
+    );
+  let cutPoiIds = cut();
+  let computed = await compute(cutPoiIds);
   // Shops are a garnish, never the filler — see `commercialAllowance`. Known
   // only once the cut is: the allowance follows the community's own shots.
   {
-    const bucketOf = (id: string) => bucketByPoiId.get(id) ?? 'other';
     const cutShots = computed.shots as Array<{ bucket?: string | null }>;
     const count = (test: (b: string) => boolean) =>
       cutShots.filter((sh) => sh.bucket && sh.bucket !== 'amenities' && test(sh.bucket)).length;
@@ -246,22 +254,42 @@ export async function runPlan(sb: TourDb, run: RunRow) {
       otherShots: count((b) => !COMMERCIAL_BUCKETS.has(b)),
     });
     if (count((b) => COMMERCIAL_BUCKETS.has(b)) > allowed) {
-      const capped = capCommercialPois({
-        surrounding: cutPoiIds.filter((id) => bucketOf(id) !== 'amenities'),
-        bucketOf,
-        distanceOf: (id) => distanceByPoiId.get(id) ?? null,
-        max: allowed,
-      });
-      cutPoiIds = [...amenityIds, ...capped];
-      computed = await computeFinalShots(
-        sb,
-        cutPoiIds,
-        bucketByPoiId,
-        { scope: run.scope, id: run.entity_id },
-        lead,
-        liveOpener,
-      );
+      shopAllowance = allowed;
+      cutPoiIds = cut();
+      computed = await compute(cutPoiIds);
     }
+  }
+  // People up close leave the cut and the plan is made again without them;
+  // the Curator tags a photo only once it is in a plan, so a replacement can
+  // bring its own crowd — three passes at most.
+  for (let pass = 0; pass < 3; pass++) {
+    const ids = (computed.shots as Array<{ photo_id?: string }>)
+      .map((sh) => sh.photo_id)
+      .filter((id): id is string => Boolean(id));
+    const { data: tagged } = (await sb
+      .from('poi_photos')
+      .select('id, source, status, reviewed_by, ai_tags, curator_tags')
+      .in('id', ids)) as {
+      data: Array<{
+        id: string;
+        source: string | null;
+        status: string | null;
+        reviewed_by: string | null;
+        ai_tags: { description?: string; tags?: string[] } | null;
+        curator_tags: unknown;
+      }> | null;
+    };
+    const found = (tagged ?? []).filter(
+      (p) =>
+        !crowded.has(p.id) &&
+        !(p.reviewed_by && p.status === 'approved') &&
+        p.source !== 'agent_upload' &&
+        showsPeople(p.curator_tags, p.ai_tags ?? {}),
+    );
+    if (found.length === 0) break;
+    for (const p of found) crowded.add(p.id);
+    cutPoiIds = cut();
+    computed = await compute(cutPoiIds);
   }
   const { dropped, plan } = computed;
 
