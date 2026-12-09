@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 06:26 UTC — phase835: schools are seated before a film's last cut — Waterhaven and Harvest Park had a school with photos and none in the film
+
+**Objective**: owner on /demos/batch3c-recut-v1/: 「twin lakes没有学校？ waterhaven也没有学校？ 如果有没有加进来那就是重大事故」.
+**Investigation**:
+- Waterhaven: three schools found; Forsyth Central High (1.6 mi) has three clean facade photos. `selectSurroundingPois` seated the INCUMBENTS (places of the run's last cut) before the school slots; the run carried the old film's nine places, which filled the budget, and no school could ever enter. The school was in `surrounding`, never in the cut. A real accident.
+- Twin Lakes: West Jackson Elementary, West Jackson Middle and Jackson County High are found and resolved, but Google Places has no photo of any of them (`raw_place.photos` empty; every other place of the run has photos). No pipeline error — no source.
+- Audit of the 54 live community films: 4 without a school shot — Harvest Park (North Gwinnett High has 2 usable photos: the same bug, live since phase805), Sterling on the Lake and Twin Lakes (no school photo anywhere), Fripp Island (no school within 7 mi). Of the 16 off-air films: Waterhaven (bug) and Twin Lakes (no photos); the other 14 carry 1–3 schools.
+**Actions**: `photos.ts` `selectSurroundingPois`: hand-picked, then SCHOOLS (up to three), then incumbents, then the round-robin. Test: a last cut of nine non-school places still seats the school. vitest lib/poi lib/feed lib/communities 948 passed; tsc clean.
+**Next steps**: re-plan and render Waterhaven and Harvest Park off air for the owner's review. Schools with no photo at all (Twin Lakes, Sterling on the Lake) need a source — owner's call.
+
 ## 2026-12-09 06:13 UTC — phase834.1: production OTA — the homes deck's progress row (phase834), all three runtimes, narrow
 
 **Objective**: Owner: 「ota」 after phase834.

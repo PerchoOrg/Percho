@@ -215,3 +215,29 @@ describe('selectSurroundingPois', () => {
     expect(kept).toEqual(expect.arrayContaining(['bigCreek', 'roswell']));
   });
 });
+
+describe('selectSurroundingPois — schools', () => {
+  it('seats the schools before a last cut that had none (Waterhaven, phase834)', () => {
+    const kinds: Record<string, string> = {
+      seats: 'outdoor',
+      cup: 'dining',
+      marina: 'waterfront',
+      library: 'kids',
+      steak: 'dining',
+      costco: 'shopping',
+      center: 'civic',
+      beach: 'outdoor',
+      aquatic: 'kids',
+      forsyth: 'schools',
+    };
+    const order = Object.keys(kinds);
+    const kept = selectSurroundingPois({
+      surrounding: order,
+      bucketOf: (id) => kinds[id] ?? 'other',
+      scoreOf: () => 0.5,
+      incumbents: new Set(order.filter((id) => id !== 'forsyth')),
+    });
+    expect(kept).toHaveLength(9);
+    expect(kept).toContain('forsyth');
+  });
+});

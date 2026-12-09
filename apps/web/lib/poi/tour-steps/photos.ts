@@ -258,7 +258,9 @@ export function surroundingCut({
  *     system and behaved as the weakest; seven of his approvals sat on POIs
  *     that never entered the competition at all.
  *
- *  1. INCUMBENTS — a POI already carrying an approved photo keeps its slot.
+ *  1. SCHOOLS — up to SCHOOL_SLOTS, before the incumbents (phase835).
+ *
+ *  2. INCUMBENTS — a POI already carrying an approved photo keeps its slot.
  *     Research is a grounded Gemini call and two runs a day apart agreed on
  *     only 53% of place_ids, so without this a re-run re-shuffles the budget
  *     and can silently drop a place whose photos the owner already reviewed
@@ -271,8 +273,6 @@ export function surroundingCut({
  *     Not permanent: rejecting a POI's photos empties it of approved rows and
  *     it stops being an incumbent next run. The way out is the review.
  *
- *  2. SCHOOLS — up to SCHOOL_SLOTS, counting any an incumbent already brought
- *     in, so three tiers stay three rather than becoming six.
  *
  *  3. ROUND-ROBIN across the remaining buckets, strongest bucket first, so
  *     when the budget runs out it is the weakest KIND of place that misses
@@ -314,16 +314,21 @@ export function selectSurroundingPois({
   for (const id of surrounding) {
     if (handPicked.has(id) && kept.length < budget) kept.push(id);
   }
-  for (const id of surrounding) {
-    if (incumbents.has(id) && !kept.includes(id) && kept.length < budget) kept.push(id);
-  }
-
+  // 1. SCHOOLS, before the incumbents (phase835). Seated after them, a film
+  //    whose last cut had no school could never gain one: Waterhaven's nine
+  //    incumbents filled the budget and Forsyth Central High, 1.6 miles away
+  //    with three clean photos, was left out (owner 2026-12-09: 「如果有没有
+  //    加进来那就是重大事故」).
   const allSchools = byBucket.get('schools') ?? [];
   const schoolsAlreadyKept = allSchools.filter((id) => kept.includes(id)).length;
   const schoolsFree = allSchools.filter((id) => !kept.includes(id));
   const slotsLeft = Math.max(0, schoolSlots - schoolsAlreadyKept);
   kept.push(...schoolsFree.slice(0, slotsLeft).slice(0, Math.max(0, budget - kept.length)));
   byBucket.set('schools', schoolsFree.slice(slotsLeft));
+
+  for (const id of surrounding) {
+    if (incumbents.has(id) && !kept.includes(id) && kept.length < budget) kept.push(id);
+  }
 
   for (let round = 0; kept.length < budget; round++) {
     // A round where every bucket's place is already seated is not the end:
