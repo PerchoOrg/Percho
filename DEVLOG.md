@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 06:05 UTC — phase833: batch 3's last 16 films rendered off air, pipeline only — for the owner's review
+
+**Objective**: owner 「剩下的16部一起做 渲染一遍 给我review」, then 「完全走管线和规则 不要介入修正 我来审 目的是做完这16个以后的规则可以完全自动化生产city和community」.
+**Actions**: James Creek, Martin Springs, Medlock Bridge, Overlook at Peachtree Corners, Palisades at Sawnee Village, River Club, River Green, Sawnee Village, Twin Lakes, Vickery, Water Oak Estates, Waterhaven, White Columns, Windermere, Woodmont, Cardinal Lake (Estates): research → listings → tag → around → plan → generate → assemble, off air. The one hand step was the FMLS contact-sheet pass (before the hands-off instruction): 198 photos marked unused — listings' private pools, single houses, lot outlines, inset/marker aerials, a porch's views, rooms, a plat, an "Around Town" graphic, The Forum's sign for Overlook, all 11 of River Club's. Nothing trimmed or rewritten after the plan. Page /demos/batch3c-recut-v1/.
+**Results**: 16 ready, no SKIPs, 52.6–61.6 s. Martin Springs 4/5 and Palisades 6/7 lines voiced — one line each dropped by the worker for want of room (Palisades: "Costco, four minutes away." over a 2.5 s last shot); left as found. No FMLS community photos for Martin Springs, Palisades and Sawnee Village (Overlook's one was a shopping centre's), so their own act is 2–5 shots from Google and the community's site.
+**Next steps**: his review; findings become rules (with tests), then the pipeline re-plans — no film patched by hand. Candidate rules from this batch: the FMLS reject classes above; a last line that cannot fit its last shot.
+
 ## 2026-12-09 05:54 UTC — phase831.1: production OTA — search results titled as the feed (phase829) and one figures row on every card (phase831), all three runtimes, narrow
 
 **Objective**: Owner: 「ota」 after phase831.
