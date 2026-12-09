@@ -256,7 +256,16 @@ async function runCommand(id: number): Promise<void> {
   say(`${cmd.target} for ${args.data.slug} (run ${args.data.runId})`);
   const run = spawnSync(
     'pnpm',
-    ['--silent', 'tour', args.data.slug, '--run', args.data.runId, '--steps', cmd.target],
+    [
+      '--silent',
+      'tour',
+      args.data.slug,
+      '--run',
+      args.data.runId,
+      '--steps',
+      cmd.target,
+      ...(args.data.city ? ['--city'] : []),
+    ],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 45 * 60_000 },
   );
   const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;

@@ -2,11 +2,52 @@
  * `assemble` step — turn the planned shot list into a `tour_assemblies` row
  * for the render worker to concat.
  */
-import { assembliesTableOf, ownerOf } from './scope';
+import { type TourScope, assembliesTableOf, ownerOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
 /** The date an off-air cut carries: older than any film on show. */
 export const OFF_AIR_AT = '2026-09-01T00:00:00Z';
+
+/** Whether a cut is off air: dated `OFF_AIR_AT`, whatever the zone it is printed in. */
+export const isOffAir = (createdAt: string) => Date.parse(createdAt) === Date.parse(OFF_AIR_AT);
+
+/**
+ * Put an off-air cut on show (phase843): date it now, so it is the newest
+ * ready film of its place. A city created by the pipeline is `inactive` until
+ * its first film is put on show; this is where it becomes `active`.
+ */
+export async function putOnShow(
+  sb: TourDb,
+  scope: TourScope,
+  assemblyId: string,
+): Promise<{ ok: true } | { error: string; message: string }> {
+  const { data: row } = (await sb
+    .from(assembliesTableOf(scope))
+    .select(`id, status, created_at, ${scope.idColumn}`)
+    .eq('id', assemblyId)
+    .maybeSingle()) as unknown as {
+    data: ({ id: string; status: string; created_at: string } & Record<string, string>) | null;
+  };
+  if (!row) return { error: 'not_found', message: 'No such cut.' };
+  if (row.status !== 'ready') {
+    return { error: 'not_ready', message: `This cut is ${row.status}, not ready.` };
+  }
+  if (!isOffAir(row.created_at))
+    return { error: 'on_show', message: 'This cut is already on show.' };
+  const { error } = await sb
+    .from(assembliesTableOf(scope))
+    .update({ created_at: new Date().toISOString() })
+    .eq('id', assemblyId);
+  if (error) return { error: 'update_failed', message: error.message };
+  if (scope.kind === 'city') {
+    await sb
+      .from('cities')
+      .update({ status: 'active' })
+      .eq('id', row[scope.idColumn] as string)
+      .eq('status', 'inactive');
+  }
+  return { ok: true };
+}
 
 export async function runAssemble(
   sb: TourDb,

@@ -24,7 +24,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
-import { OFF_AIR_AT } from '../../apps/web/lib/poi/tour-steps/assemble';
+import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '../../apps/web/lib/poi/tour-steps/photos';
 import { CITY_TOUR, COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope';
 
@@ -52,7 +52,7 @@ interface Film {
   narration: { segments?: Array<{ text?: string }> } | null;
 }
 
-const offAir = (f: Film) => Date.parse(f.created_at) === Date.parse(OFF_AIR_AT);
+const offAir = (f: Film) => isOffAir(f.created_at);
 const onScreen = (clips: Clip[]) =>
   Math.round(
     clips.reduce((n, c) => n + (c.duration_s ?? 0), 0) -
@@ -173,11 +173,9 @@ async function live(slugs: string[]) {
       console.log(`${slug}: no off-air cut — nothing to put on show`);
       continue;
     }
-    const { error } = await sb
-      .from(scope.assembliesTable)
-      .update({ created_at: new Date().toISOString() })
-      .eq('id', pending.id);
-    if (error) throw new Error(`${slug}: ${error.message}`);
+    // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
+    const shown = await putOnShow(sb as any, scope, pending.id);
+    if ('error' in shown) throw new Error(`${slug}: ${shown.message}`);
     const after = await filmsOf(slug);
     console.log(
       after.live?.id === pending.id

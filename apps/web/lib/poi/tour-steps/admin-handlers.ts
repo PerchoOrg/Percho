@@ -8,6 +8,7 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { isOffAir, putOnShow } from './assemble';
 import {
   type TourScope,
   assembliesTableOf,
@@ -76,12 +77,41 @@ export async function getTourAssemblies(scope: TourScope, entityId: string): Pro
   const sb = createServiceClient();
   const { data, error } = await sb
     .from(assembliesTableOf(scope))
-    .select('id, run_id, status, cf_stream_uid, video_url, error, created_at')
+    .select('id, run_id, status, cf_stream_uid, video_url, error, created_at, updated_at')
     .eq(idColumnOf(scope), entityId)
-    .order('created_at', { ascending: false });
+    // Newest WORK first: an off-air cut is dated in the past (`OFF_AIR_AT`),
+    // so its `created_at` would sort it under every film before it.
+    .order('updated_at', { ascending: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ assemblies: data ?? [] });
+  return NextResponse.json({
+    assemblies: (data ?? []).map((a) => ({ ...a, off_air: isOffAir(a.created_at) })),
+  });
+}
+
+/** POST …/assemblies { release: <assembly id> } — put an off-air cut on show. */
+export async function releaseTourAssembly(
+  req: Request,
+  scope: TourScope,
+  entityId: string,
+): Promise<Response> {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  const body = (await req.json().catch(() => null)) as { release?: unknown } | null;
+  const id = typeof body?.release === 'string' ? body.release : '';
+  if (!/^[0-9a-f-]{36}$/.test(id)) {
+    return NextResponse.json({ error: 'release: an assembly id' }, { status: 400 });
+  }
+  const sb = createServiceClient();
+  const { data: row } = await sb
+    .from(assembliesTableOf(scope))
+    .select('id')
+    .eq('id', id)
+    .eq(idColumnOf(scope), entityId)
+    .maybeSingle();
+  if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  const result = await putOnShow(sb, scope, id);
+  return 'error' in result ? NextResponse.json(result, { status: 409 }) : NextResponse.json(result);
 }
 
 /**

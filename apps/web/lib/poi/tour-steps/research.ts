@@ -13,7 +13,7 @@ import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
 
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /**
  * How long the grounded call may take. `fetch` gave it 300 s — undici's limit
@@ -76,7 +76,7 @@ export async function researchWithFallback(
 }
 
 /** POST JSON over node:https — no limit but the one given. */
-function postJson(
+export function postJson(
   url: string,
   headers: Record<string, string>,
   body: string,

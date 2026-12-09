@@ -1,0 +1,125 @@
+/**
+ * A city's census figures, read from the Census Bureau's own services — no
+ * model writes them (phase843).
+ *
+ *   TIGERweb             the place's id and its 2010 and 2020 census counts
+ *   Census Reporter API  the latest ACS 5-year tables, for the place and state
+ *
+ * Both are free and need no key (the Bureau's data API has required one since
+ * 2026). The eight hand-researched profiles took these same figures from pages
+ * that republish them; Georgia's median household income here, $77,353, is the
+ * one printed in them.
+ */
+
+const TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb';
+const REPORTER = 'https://api.censusreporter.org/1.0/data/show';
+const TABLES = ['B01003', 'B19013', 'B25077', 'B25064', 'B25003', 'B15003', 'B08303', 'B08013'];
+const TIMEOUT_MS = 20_000;
+
+export interface CensusPlace {
+  population: number;
+  medianIncome: number;
+  medianHomeValue: number;
+  medianRent: number;
+  /** Share of occupied homes lived in by their owner, 0–100. */
+  ownerPct: number;
+  /** Adults 25+ with a bachelor's degree or higher, 0–100. */
+  bachelorsPct: number;
+  /** Mean minutes to work, for those who travel to it. */
+  commuteMin: number;
+}
+
+export interface CityCensus {
+  geoid: string;
+  /** "ACS 2020–2024" */
+  acs: string;
+  acsYear: string;
+  pop2010: number | null;
+  pop2020: number | null;
+  city: CensusPlace;
+  state: CensusPlace;
+  stateName: string;
+}
+
+/** TIGERweb answers in a second or not at all: three tries. */
+async function getJson(url: string): Promise<unknown> {
+  let last: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url, {
+        // Census Reporter refuses a request with no client named.
+        headers: {
+          'User-Agent': 'PerchoBot/1.0 (+https://www.percho.co)',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      last = err;
+    }
+  }
+  throw new Error(`${new URL(url).hostname} did not answer: ${(last as Error).message}`);
+}
+
+type Features = { features?: Array<{ attributes: Record<string, string | number | null> }> };
+
+async function tiger(service: string, layer: number, where: string, fields: string) {
+  const url = `${TIGER}/${service}/MapServer/${layer}/query?where=${encodeURIComponent(where)}&outFields=${fields}&returnGeometry=false&f=json`;
+  return ((await getJson(url)) as Features).features ?? [];
+}
+
+type Estimates = Record<string, { estimate: Record<string, number | null> }>;
+
+/** The figures of one geography from its ACS tables. PURE. */
+export function placeFigures(tables: Estimates): CensusPlace | null {
+  const at = (table: string, column: string) => tables[table]?.estimate[`${table}${column}`];
+  const bachelors = ['022', '023', '024', '025'].reduce((n, c) => n + (at('B15003', c) ?? 0), 0);
+  const adults = at('B15003', '001');
+  const homes = at('B25003', '001');
+  const commuters = at('B08303', '001');
+  const figures = {
+    population: at('B01003', '001'),
+    medianIncome: at('B19013', '001'),
+    medianHomeValue: at('B25077', '001'),
+    medianRent: at('B25064', '001'),
+    ownerPct: homes ? ((at('B25003', '002') ?? 0) / homes) * 100 : null,
+    bachelorsPct: adults ? (bachelors / adults) * 100 : null,
+    commuteMin: commuters ? (at('B08013', '001') ?? 0) / commuters : null,
+  };
+  for (const v of Object.values(figures)) if (v == null || !(v > 0)) return null;
+  return figures as CensusPlace;
+}
+
+/** Null when the place cannot be found; throws when a service fails. */
+export async function fetchCityCensus(name: string, stateAbbr: string): Promise<CityCensus | null> {
+  const [state] = await tiger('tigerWMS_Current', 80, `STUSAB='${stateAbbr}'`, 'GEOID,NAME');
+  if (!state) return null;
+  const stateFips = String(state.attributes.GEOID);
+  const where = `BASENAME='${name.replace(/'/g, "''")}' AND STATE='${stateFips}'`;
+  const [now] = await tiger('tigerWMS_Census2020', 26, where, 'GEOID,POP100');
+  if (!now) return null;
+  const geoid = String(now.attributes.GEOID);
+  const [then] = await tiger('tigerWMS_Census2010', 34, `GEOID='${geoid}'`, 'POP100');
+
+  const place = `16000US${geoid}`;
+  const st = `04000US${stateFips}`;
+  const acs = (await getJson(
+    `${REPORTER}/latest?table_ids=${TABLES.join(',')}&geo_ids=${place},${st}`,
+  )) as { release?: { years?: string }; data?: Record<string, Estimates> };
+  const city = placeFigures(acs.data?.[place] ?? {});
+  const whole = placeFigures(acs.data?.[st] ?? {});
+  if (!city || !whole) return null;
+  const years = acs.release?.years ?? '';
+  return {
+    geoid,
+    acs: `ACS ${years.replace('-', '–')}`,
+    acsYear: years.split('-')[1] ?? '',
+    pop2010: then ? Number(then.attributes.POP100) || null : null,
+    pop2020: Number(now.attributes.POP100) || null,
+    city,
+    state: whole,
+    stateName: String(state.attributes.NAME),
+  };
+}
