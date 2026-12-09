@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 22:58 UTC — phase862.1: Roswell's film on show
+
+**Objective**: owner on v4 (phase862): 「上线」.
+**Actions**: `pnpm film:review live roswell-ga --city` → assembly 19d00c3c (the v4 cut, stream 2c3aa182) dated now and on show; the city went `active` (`putOnShow`). Checked: `GET /api/mobile/city/roswell-ga` serves that stream as `videoUrl` and `bodyVideoUrl`. RELEASE.md: Roswell under 2026-12-09.
+**Left as they were, for his call**: the four v4 findings (the Town Center shopping centre's clock tower under the Historic District beat, a City Hall lobby directory board, the rent callout over a wooded trail, no Atlanta Street in the first Commute beat). The city's page-after-film places (`city:around` + `AROUND_CITIES`), `city:schools` and `community:safety --cities` for Roswell have not been run.
+
 ## 2026-12-09 22:17 UTC — phase862: a city film's photos checked against their place; callouts on their own place; Schools lines on schools; earlier finds kept — Roswell v4
 
 **Objective**: owner on Roswell v3 (phase861): 「改」 — the three rules I proposed, and the green-domed "City Hall".
