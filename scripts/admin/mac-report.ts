@@ -266,7 +266,12 @@ async function runCommand(id: number): Promise<void> {
       cmd.target,
       ...(args.data.city ? ['--city'] : []),
     ],
-    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 45 * 60_000 },
+    // A city's whole film (`film`, phase861) runs every step: about an hour.
+    {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: (cmd.target === 'film' ? 120 : 45) * 60_000,
+    },
   );
   const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
   process.stdout.write(out);

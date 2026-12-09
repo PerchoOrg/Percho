@@ -104,6 +104,35 @@ const DEFAULT_STEPS: readonly Step[] = [
 ];
 
 /**
+ * A city's film from nothing to an off-air cut, every step by the pipeline
+ * (phase861 — owner 2026-12-09: 「出片 把所有流程都自动化进管线」): the
+ * checked figures, the direction set by the strongest model, the places it
+ * chose and every picture it asks for from every source, the fingerprints
+ * and scenes, the script beat by beat, the plan, the clips and the cut —
+ * which stays off air until the owner puts it on show.
+ *
+ *   pnpm tour <slug> --city --steps film     (the admin's "Run automated steps")
+ */
+const CITY_FILM_STEPS: readonly Step[] = [
+  'profile',
+  'story',
+  'research',
+  'resolve',
+  'photos',
+  'ingest',
+  'commons',
+  'listings',
+  'schools',
+  'shots',
+  'tag',
+  'fingerprint',
+  'script',
+  'plan',
+  'generate',
+  'assemble',
+];
+
+/**
  * A bare `pnpm tour <slug> --city`: the city's highlights and their photos
  * from every source, described and filtered (phase849). `profile`, `script`
  * and the cut follow by name.
@@ -159,7 +188,9 @@ function parseArgs(): {
   }
   const raw = flagValue(argv, 'steps');
   const steps = raw
-    ? (raw.split(',').map((s) => s.trim()) as Step[])
+    ? raw === 'film' && argv.includes('--city')
+      ? [...CITY_FILM_STEPS]
+      : (raw.split(',').map((s) => s.trim()) as Step[])
     : argv.includes('--city')
       ? [...CITY_DEFAULT_STEPS]
       : [...DEFAULT_STEPS];
@@ -178,7 +209,9 @@ function parseArgs(): {
     city: argv.includes('--city'),
     notesOnly: argv.includes('--notes-only'),
     fresh: argv.includes('--fresh'),
-    offAir: argv.includes('--off-air'),
+    // A city's cut is always off air: only the owner puts a city on show
+    // (`film:review live`, or Put on show on the page).
+    offAir: argv.includes('--off-air') || argv.includes('--city'),
     ...(agentFilm ? { agentFilm } : {}),
   };
 }
@@ -227,6 +260,8 @@ async function main() {
   // Reuse the newest run so a partial pipeline can be continued; `research`
   // makes a fresh one, matching what the Run button does on the page.
   let runId: string | undefined = explicitRun;
+  // A whole film on a run the page already made keeps it (`--run`); otherwise
+  // `research` or `story` starts a fresh one.
   if (!runId && !steps.includes('research') && !steps.includes('story')) {
     const { data: latest } = await sb
       .from(scope.runsTable)

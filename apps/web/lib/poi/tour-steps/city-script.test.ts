@@ -3,7 +3,9 @@ import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
+  directedBeats,
   figuresIn,
+  fitCallout,
   offeredPhotos,
   paceProblems,
   scriptPlaces,
@@ -287,5 +289,57 @@ describe('offeredPhotos', () => {
       4,
     );
     expect(got.map((p) => p.id)).toEqual(['a1', 'a2', 'b1', 'c1']);
+  });
+});
+
+describe('a directed script', () => {
+  const place = (key: string, ids: string[]): ScriptPlace => ({
+    key,
+    poiId: `poi-${key}`,
+    name: `Place ${key}`,
+    chapter: null,
+    fact: null,
+    general: false,
+    made: false,
+    photos: ids.map((id) => ({ id }) as PoolPhoto),
+  });
+  const places = [place('A', ['a1', 'a2']), place('B', ['b1', 'b2']), place('C', ['c1', 'c2'])];
+  const line = (...photos: string[]) => ({ say: 'x', shots: photos.map((photo) => ({ photo })) });
+  it('lets a line hold the three places its beat names, and a place return where the direction says', () => {
+    const lines = [line('a1', 'b1', 'c1'), line('a2', 'b2')];
+    expect(shapeProblems(lines, places, (id) => id)).toHaveLength(3);
+    expect(shapeProblems(lines, places, (id) => id, { mayRepeat: () => true })).toEqual([]);
+    expect(shapeProblems(lines, places, (id) => id, { mayRepeat: () => false })).toHaveLength(2);
+  });
+});
+
+describe('fitCallout', () => {
+  it('cuts a long source at a word and leaves the figure alone', () => {
+    expect(
+      fitCallout({
+        big: '$128,654',
+        source: 'U.S. Census Bureau, American Community Survey 5-year estimates 2020–2024',
+      }),
+    ).toEqual({ big: '$128,654', source: 'U.S. Census Bureau, American Community Survey' });
+    expect(fitCallout({ big: '#6', source: 'Niche, 2025' })).toEqual({
+      big: '#6',
+      source: 'Niche, 2025',
+    });
+  });
+});
+
+describe('directedBeats', () => {
+  const direction = [{}, {}, {}];
+  it('passes every beat in order, a long one in two lines', () => {
+    expect(directedBeats([{ beat: 1 }, { beat: 2 }, { beat: 2 }, { beat: 3 }], direction)).toEqual(
+      [],
+    );
+  });
+  it('names a missing beat, a beat out of order, and a line with none', () => {
+    expect(directedBeats([{ beat: 2 }, { beat: 1 }, {}], direction)).toEqual([
+      'line 2 goes back to beat 1 — the beats are told in order',
+      'line 3 has no "beat" from 1 to 3',
+      'beat 3 has no line — every beat is told',
+    ]);
   });
 });

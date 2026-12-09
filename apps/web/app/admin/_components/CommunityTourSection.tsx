@@ -697,7 +697,7 @@ export function CommunityTourSection({
           ? {
               steps: CITY_TOUR_STEPS,
               automatedHint:
-                'Runs research → resolve → fetch → tag & filter, then stops for your review',
+                'Runs the whole film on the Mac — profile, story, every fetch, script, plan, render — and cuts it off air for your review',
             }
           : {})}
         stateOf={stateOf}
