@@ -74,6 +74,8 @@ export interface CommunityFilmDTO {
 	spotlight?: true;
 	/** The Spotlight's agent — absent when they keep their name off it. */
 	by?: SpotlightBy;
+	/** The agent's talking portrait is burned into it (phase858). */
+	portrait?: true;
 }
 
 export interface CommunityDetailDTO {
@@ -98,6 +100,13 @@ export interface CommunityDetailDTO {
 	 */
 	bodyVideoUrl?: string;
 	bodyTourSegments?: TourSegment[];
+	/**
+	 * When `videoUrl` is an agent's Spotlight: its agent (absent when they keep
+	 * their name off it) and whether it carries their talking portrait — what
+	 * the feed card knows as `spotlightBy` / `spotlightPortrait` (phase858).
+	 */
+	videoBy?: SpotlightBy;
+	videoPortrait?: true;
 	/**
 	 * Every film of the community when it has more than one (phase515) —
 	 * Percho's own first, then each agent's Spotlight. Absent for a community
