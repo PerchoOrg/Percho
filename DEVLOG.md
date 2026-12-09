@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 17:55 UTC — phase846.1: production OTA — a Spotlight's Share opens the two-option panel (phase846), all three runtimes, narrow
+
+**Objective**: ship phase846 to the store app (owner: 「ota」).
+**Actions**: phase846's one-file diff (`git diff da1a8ba2^ da1a8ba2 -- apps/mobile`) applied with `git apply -3` on each runtime's last tag — clean on all three (the Spotlight page was identical to main's in each); per tree: `pnpm install`, fingerprint, mobile tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before and after, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` on `ota/31ee278f…` → group **`baa48954-365b-4b0b-9773-902e92ec6abb`** (tagged). 1375/1375.
+- 1.1.3 (27) `d4a72525…` on `ota/6d069424…` → group **`e2a9c46d-5f76-4811-b009-bd7e8f9df92b`** (tagged). 1326/1326.
+- 1.1.2 (25) `e762540b…` on `ota/31f335fd…` → group **`ae081261-2d2b-436d-9f92-39232c4e8266`** (tagged). 1326/1326.
+**Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Next steps**: next narrow bases: 33 `ota/baa48954…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
+
 ## 2026-12-09 17:34 UTC — phase846: a Spotlight's Share opens the agent's two-option panel
 
 **Objective**: Vivian could not post her Laurel Springs Spotlight to Rednote: the Spotlight page's Share handed iOS a link, and Rednote's share extension takes only photos and videos ("暂不支持该分享类型"). Owner: 「spotlight那个界面 点击share应该和别的地方一样有两个选项」.
