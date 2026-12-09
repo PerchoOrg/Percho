@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 01:05 UTC — phase823.2: demo v2 — a home in a place's deck carries all its facts on a longer card; top row is Back + "Next home ›"
+
+**Objective**: Owner off `deck-titles-v1`: 「从 Suwanee点进去，碰到一个社区。顶部有社区的名字，卡片里也要有社区的名字。我觉得可以所有的信息都放到房子卡片里 地址 价格 房间等等 卡片可以放长一些看到更多的内容 顶部除了返回键就是 see next home之类的button 做个demo我看看」.
+**Actions**: `apps/web/public/demos/deck-titles-v2/index.html` (static, noindex). Part 1: a community in Suwanee's deck as the app draws it — the name on the film card (tag + name, bottom left) was never removed; v1 had copied card-header-v5's option X, which dropped it, so the demo was wrong, not the app. Part 2: a home in a deck — top row Back + "Next home ›" (turns to the next card), no title and no figures row, so the card gains that height; its foot carries price, beds / baths / sqft / built, full address with ZIP, "In Grand Cascades ›", and "Explore this home ›". A: green foot; B: white panel, green button. Real data: 134 Riverview Drive (FMLS #7836395, built 1997) from `/v/fmls/2588d0ce…`.
+**Decisions**: the height the top row gives back goes to the foot, so the photo window is about what it is now — said on the page. Feed home cards unchanged.
+**Next steps**: his A / B (and the button's words); then build it in `feed.tsx` / `HomePhotoFace` for deck homes only.
+
 ## 2026-12-09 00:22 UTC — phase823: a place's own deck titles each card by its own name — a community over its city, a home by its address; no Map
 
 **Objective**: Owner: 「city卡点进去community后 title应该显示community名字类似community card 同时显示是suwanee city下面的 可以不要右边的map 因为explore里会有 / 再点击home 应该也以home为主体title 你设计一下 title放地址如何？」. In `/place` (a city's "Community ›" deck, a community's "Homes ›" deck) every card sat under the page's header — "Suwanee, GA / Communities", Map at the right — so the card in front was never named.
