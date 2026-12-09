@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 19:25 UTC — phase851: demo — the share video's closing page redrawn: agent first, Percho second, the place third
+
+**Objective**: Owner, with a phone screenshot of Vivian's closing page: 「这个页面主体不清楚 重新设计一下 突出agent 第二是percho 第三是community本身 充分利用空间」. Today's page (`endCardHtml`, phase632–650) puts the place largest at the top, the sharer in a small row, Percho's panel grey, and leaves the lower third empty.
+**Actions**: `apps/web/public/demos/end-card-v1/` — drawn at the cut's size (1080 × 1576) inside the 9:16 safe area (`sideCrop`), as one column that fills the page:
+- **A**: kicker, a round face twice today's size, the name as the page's largest type, brokerage and reach on lines of their own; then Percho as a deep-green panel (icon + name, the line, "Free on the App Store", the code on white); then the place as one row with its picture.
+- **B**: the same, but the face is a large photo card over the top half with the name, brokerage and reach on its lower edge.
+- Both with a photo (Vivian) and without one (initials; a made-up agent with a 555 number), and the page with no sharer (the free file): Percho first, then the place.
+- Today's page beside them for comparison (drawn with the current `endCardHtml`).
+**Decisions**: brokerage and reach split onto two lines (today `AGENT_LINE` joins them with " · "); building either means `CutSharer` carries them apart. A builder's logo: whole, in the face's place (A) or centred on white (B) — described, not drawn. B blows the 512 px headshots up to ~886 px wide; softer than A's circle.
+**Next steps**: on his pick, `endCardHtml` rewritten, `CUT_VERSION` 12 so every carded and free cut is drawn again on its next request (bodies kept).
+
 ## 2026-12-09 19:19 UTC — phase850: a city film's direction is set first, by the strongest model — `story` step; Roswell's research for review
 
 **Objective**: owner on phase849's Roswell cut: 「不是很满意 我们应该用比较好的大模型定下基调 包括叙事的故事线 和主要highlights 然后结合管线去取对应的内容 对于城市大概90-100秒 我们一步一步来先给我看research的结果」.

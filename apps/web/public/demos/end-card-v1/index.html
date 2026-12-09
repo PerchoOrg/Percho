@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho — 分享视频的最后一页</title>
+<style>
+:root{--ui:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;--green:#0E4534;--ink:#181B18;--ink2:#5E625E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E4E5E2;font-family:var(--ui);color:var(--ink);padding:22px 14px 80px}
+.nav{max-width:900px;margin:0 auto}
+h1{font:800 25px/1.25 var(--ui);letter-spacing:-.3px}
+h2{font:800 21px/1.3 var(--ui);margin-top:40px}
+p{font:400 16px/1.65 var(--ui);color:var(--ink2);margin-top:8px}
+b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:26px 22px;justify-content:center;margin:20px auto 0;max-width:1200px}
+figure{width:300px;display:flex;flex-direction:column;gap:10px}
+figure img{width:100%;border-radius:18px;box-shadow:0 3px 10px rgba(32,28,22,.05),0 16px 38px rgba(32,28,22,.16);background:#fff}
+figcaption{font:400 14px/1.5 var(--ui);color:var(--ink2);text-align:center}
+figcaption b{display:block;font-size:15px}
+.box{max-width:900px;margin:40px auto 0;background:rgba(255,255,255,.8);border-radius:14px;padding:14px 18px}
+.box li{font:400 16px/1.7 var(--ui);color:var(--ink2);margin-left:20px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <h1>分享视频的最后一页，重新排</h1>
+  <p>从上到下按你说的顺序：<b>最大的是 agent</b>（照片、名字、公司、联系方式），<b>其次是 Percho</b>（一块深绿色的牌子：logo、口号、二维码），<b>最小的是小区</b>（底下一行，带一张小图）。整页铺满，不留大片空白。两种排法，每种画了有照片和没照片的 agent。</p>
+</div>
+
+<div class="nav"><h2>现在的样子</h2></div>
+<div class="row">
+  <figure><img src="/demos/end-card-v1/now.jpg" alt=""><figcaption><b>现在</b>小区最大，agent 夹在中间，上下都空</figcaption></figure>
+</div>
+
+<div class="nav"><h2>A：居中，圆头像</h2><p>头像放大到原来的两倍，名字是全页最大的字。</p></div>
+<div class="row">
+  <figure><img src="/demos/end-card-v1/a-vivian.jpg" alt=""><figcaption><b>A · 有照片</b>Vivian</figcaption></figure>
+  <figure><img src="/demos/end-card-v1/a-nophoto.jpg" alt=""><figcaption><b>A · 没照片</b>用名字首字母</figcaption></figure>
+</div>
+
+<div class="nav"><h2>B：照片做成大卡片</h2><p>agent 的照片占上半页，名字和联系方式压在照片下沿。更像一张名片，也更占地方。</p></div>
+<div class="row">
+  <figure><img src="/demos/end-card-v1/b-vivian.jpg" alt=""><figcaption><b>B · 有照片</b>Vivian</figcaption></figure>
+  <figure><img src="/demos/end-card-v1/b-nophoto.jpg" alt=""><figcaption><b>B · 没照片</b>绿底加首字母</figcaption></figure>
+</div>
+
+<div class="nav"><h2>没有 agent 名片的视频（免费的那种）</h2><p>没有人可以放，就是 Percho 第一、小区第二。A 和 B 都用这一张。</p></div>
+<div class="row">
+  <figure><img src="/demos/end-card-v1/free.jpg" alt=""><figcaption><b>免费</b>Percho 在上，二维码，小区在下</figcaption></figure>
+</div>
+
+<div class="box"><ul>
+  <li>都是用真的绘制方式画出来的，尺寸和视频最后一页一样，左右也留出了 Instagram／小红书裁成竖屏时会切掉的边。</li>
+  <li>"没照片"那位是编的（Diane E. Kelly，电话 555 开头），只为看排版。</li>
+  <li>公司 logo（builder）那种：A 里 logo 放在头像的位置，整张显示不裁圆；B 里 logo 放在卡片中间，白底。</li>
+</ul></div>
+</body>
+</html>
