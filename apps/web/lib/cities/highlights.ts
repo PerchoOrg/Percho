@@ -74,6 +74,10 @@ export interface CityHighlight {
   place_id?: string | null;
   /** Set by `profile`: the cited page was read and says the fact. */
   verified?: boolean;
+  /** From the film's direction (phase856): the pictures it needs. */
+  shots?: string[];
+  /** The direction's id for it ("H3"), which its beats name. */
+  story_id?: string;
 }
 
 /** The synthetic place a neighbourhood's listing-gallery photos are filed under. */
@@ -216,7 +220,57 @@ export function highlightsOf(stepResults: unknown): CityHighlight[] {
     profile?: { highlights?: CityHighlight[] };
     resolve?: { highlights?: CityHighlight[] };
   };
-  return steps.profile?.highlights ?? steps.resolve?.highlights ?? [];
+  // Since phase856 `profile` runs before research, on no highlights at all.
+  return steps.profile?.highlights?.length
+    ? steps.profile.highlights
+    : (steps.resolve?.highlights ?? []);
+}
+
+/** The kind a direction's chapter is fetched as. */
+const CHAPTER_KIND: Record<CityFilmChapter, HighlightKind> = {
+  overview: 'signature',
+  signature: 'signature',
+  history: 'landmark',
+  growth: 'landmark',
+  future: 'future',
+  downtown: 'downtown',
+  events: 'events',
+  outdoor: 'outdoors',
+  daily: 'daily',
+  schools: 'schools',
+  homes: 'homes',
+  commute: 'commute',
+};
+
+/**
+ * The places the film's direction chose, as the fetch steps read highlights
+ * (phase856). Owner 2026-12-09: 「用比较好的大模型定下基调 … 然后结合管线去取
+ * 对应的内容」 — the direction decides which places; the pipeline gets their
+ * pictures. Its facts are carried unchecked: the figures the film prints come
+ * from the profile. PURE.
+ */
+export function highlightsFromStory(story: {
+  highlights: ReadonlyArray<{
+    id: string;
+    name: string;
+    chapter: CityFilmChapter;
+    why: string;
+    facts: ReadonlyArray<{ text: string; url?: string; quote?: string }>;
+    shots: readonly string[];
+  }>;
+}): CityHighlight[] {
+  return story.highlights.map((h) => {
+    const fact = h.facts[0];
+    return {
+      name: h.name,
+      kind: CHAPTER_KIND[h.chapter] ?? 'signature',
+      fact: fact?.text || h.why,
+      ...(fact?.url ? { url: fact.url } : {}),
+      ...(fact?.quote ? { quote: fact.quote } : {}),
+      shots: [...h.shots],
+      story_id: h.id,
+    };
+  });
 }
 
 /** Usable photos a highlight needs before the film may show it. */
