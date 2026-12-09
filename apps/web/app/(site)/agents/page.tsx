@@ -1,6 +1,7 @@
 import { AppLink, AppNote } from '../_components/AppLink';
 import { AppQr } from '../_components/AppQr';
 import { Faq } from '../_components/Faq';
+import { TourFrame } from '../_components/TourFrame';
 import { siteMetadata } from '../_components/metadata';
 
 /** Per request, as `/` is: the link card's picture comes from `fetchSiteData`, which a prerender cannot read. */
@@ -13,11 +14,26 @@ export const generateMetadata = () =>
     path: '/agents',
   });
 
+/** Pictures and video of a real Spotlight (Vivian's, The View at Shiloh Ridge), cut for this page (phase848). */
+const MEDIA = '/site/agents';
+
+/** The finished Spotlight in three parts, by frame (`f1`–`f7`). */
+const STRIP = [
+  { label: 'Your shots', look: 'mine', frames: [1, 2, 3] },
+  { label: "What's nearby, added by Percho", look: '', frames: [4, 5, 6] },
+  { label: 'Your card', look: 'tail', frames: [7] },
+] as const;
+
+/** The drawn voice sample's bars, in percent of their height (each differs: it is the key). */
+const WAVE = [22, 48, 74, 40, 92, 60, 30, 82, 52, 68, 26, 58, 86, 44, 20];
+
 /**
  * `/agents` — the Agents tab (phase811). Everything an agent does is in the
  * iOS app (owner, 2026-11-28), so the page explains and sends them there; it
  * takes no sign-up of its own. Nothing here is priced or promised beyond what
- * the app does today.
+ * the app does today. Since phase848 it is told in pictures (owner, 2026-12-09:
+ * 「多用画面和视频来展示他们的benefit」): a Spotlight playing, the two ways to
+ * share, photos in → tour out, and where the agent's name appears.
  */
 export default function AgentsPage() {
   return (
@@ -35,95 +51,202 @@ export default function AgentsPage() {
               <AppLink source="landing-agents" className="btn">
                 Get the iPhone app
               </AppLink>
-              <a className="btn line" href="#start">
-                How to start
+              <a className="btn line" href="#spotlight">
+                See how a Spotlight is made
               </a>
             </div>
             <AppNote>Free on the App Store. Everything is done on your phone.</AppNote>
           </div>
-          <figure className="shot">
-            <img src="/site/shared-tour.jpg" alt="A shared Percho tour, open on a phone" />
-            <figcaption>What your buyer opens when you send a tour.</figcaption>
+          <figure className="spot-film">
+            <TourFrame
+              live
+              tour={{
+                name: 'The View at Shiloh Ridge',
+                place: "Kennesaw, GA · Vivian's Spotlight",
+                videoUrl: `${MEDIA}/spotlight.mp4`,
+                posterUrl: `${MEDIA}/spotlight.jpg`,
+              }}
+            />
+            <figcaption>
+              A Neighborhood Spotlight, made from photos and clips taken on a phone. It ends on the
+              agent&apos;s card.
+            </figcaption>
           </figure>
         </div>
       </section>
 
-      <section className="band grey">
+      <section className="band grey" id="share">
         <div className="wrap">
-          <h2 className="mid">What you can do with it</h2>
-          <div className="cards">
-            <div className="card lead">
-              <span className="n">Share</span>
-              <h3>Send any tour, as a link or a video.</h3>
-              <p>
-                The link opens the tour on any phone. The video goes on Instagram, Facebook or into
-                a text. Both are free for every agent, and the link opens with "Shared by" and your
-                name.
-              </p>
+          <p className="eyebrow">Share</p>
+          <h2 className="mid">One tour, sent two ways.</h2>
+          <p className="sub">Tap share on any neighborhood in the app and pick one.</p>
+          <div className="ways">
+            <div className="way">
+              <span className="chip">Send link</span>
+              <div className="stage link">
+                <div className="bubble" aria-hidden="true">
+                  <div className="txt">Here&apos;s the neighborhood I mentioned</div>
+                  <div className="preview">
+                    <img src={`${MEDIA}/spotlight.jpg`} alt="" />
+                    <div>
+                      <b>The View at Shiloh Ridge</b>
+                      <span>percho.co</span>
+                    </div>
+                  </div>
+                </div>
+                <img
+                  className="phone"
+                  src={`${MEDIA}/shared-page.jpg`}
+                  alt="A shared tour open on a phone, with the agent's name and a Contact button"
+                />
+              </div>
+              <h3>It opens on any phone, with your name on it.</h3>
+              <p>No app needed to watch. The tour plays in the page, and your name is under it.</p>
             </div>
-            <div className="card">
-              <span className="n">Spotlight</span>
-              <h3>Make your own Neighborhood Spotlight.</h3>
+            <div className="way">
+              <span className="chip">Download video</span>
+              <div className="stage">
+                <TourFrame
+                  live
+                  tour={{
+                    name: 'The View at Shiloh Ridge',
+                    place: 'The video file',
+                    videoUrl: `${MEDIA}/reel.mp4`,
+                    posterUrl: `${MEDIA}/reel.jpg`,
+                  }}
+                />
+              </div>
+              <h3>Post it where your buyers scroll.</h3>
               <p>
-                Pick photos and clips on your phone. Percho cuts the tour, narrates it and adds what
-                is nearby. Your name and brokerage are on the video.
+                The tour as a video file, ready to post. It ends on a page with a code that opens
+                Percho.
               </p>
-            </div>
-            <div className="card">
-              <span className="n">Request</span>
-              <h3>Ask for a neighborhood.</h3>
-              <p>If one you work in is missing, request it in the app and we make its tour.</p>
+              <ul className="where">
+                {['Instagram Reels', 'Facebook', 'Rednote', 'WeChat', 'A text'].map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
       <section className="band" id="spotlight">
-        <div className="wrap spot">
-          <div>
-            <p className="eyebrow">Neighborhood Spotlight</p>
-            <h2 className="mid">Your name on the neighborhood you know best.</h2>
-            <p className="sub">
-              A Spotlight is your own tour of a neighborhood, made from your photos and clips. This
-              is where your name, face and voice appear on it.
-            </p>
+        <div className="wrap">
+          <p className="eyebrow">Neighborhood Spotlight</p>
+          <h2 className="mid">Your photos in. A narrated tour out.</h2>
+          <p className="sub">
+            Pick photos and clips of a neighborhood you know. Percho makes the tour: it cuts it,
+            narrates it and adds what is nearby.
+          </p>
+          <div className="flow">
+            <div className="picker" aria-hidden="true">
+              <div className="picker-top">
+                New spotlight <span>8 selected</span>
+              </div>
+              <div className="picker-grid">
+                {[1, 3, 5, 2, 6, 4, 8, 7].map((n) => (
+                  <img key={n} src={`${MEDIA}/p${n}.jpg`} alt="" />
+                ))}
+              </div>
+              <div className="picker-go">Make spotlight</div>
+              <p className="picker-fine">Where they were taken tells Percho the neighborhood.</p>
+            </div>
+            <svg className="flow-to" width="40" height="24" viewBox="0 0 40 24" aria-hidden="true">
+              <path d="M3 12h32M27 4l8 8-8 8" />
+            </svg>
+            <div className="strip">
+              {STRIP.map((g) => (
+                <div key={g.label} className={`strip-grp ${g.look}`}>
+                  <span className="strip-lab">{g.label}</span>
+                  <div className="strip-shots">
+                    {g.frames.map((n) => (
+                      <img key={n} src={`${MEDIA}/f${n}.jpg`} alt="" />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-          <dl>
+          <div className="made">
             <div>
-              <dt>On the neighborhood&apos;s card in the app</dt>
-              <dd>
-                Your name is a button on the card while your tour plays. A buyer taps it to call or
-                email you.
-              </dd>
+              <b>No editing</b>
+              <span>You choose the photos. Percho puts them in order and writes the words.</span>
             </div>
             <div>
-              <dt>At the end of the tour</dt>
-              <dd>
-                The last thing a buyer sees is your card: your name, your brokerage and your photo.
-              </dd>
+              <b>More than your photos</b>
+              <span>The square, the parks and the shops around it, narrated with yours.</span>
             </div>
             <div>
-              <dt>In your own voice, if you like</dt>
-              <dd>
+              <b>Yours alone</b>
+              <span>Your name is on it, and only you can change it.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="band grey" id="name">
+        <div className="wrap">
+          <p className="eyebrow">Your brand</p>
+          <h2 className="mid">Your name travels with the tour.</h2>
+          <p className="sub">
+            Wherever a Spotlight is watched, the buyer knows whose it is and how to reach you.
+          </p>
+          <div className="names">
+            <div>
+              <div className="pic">
+                <img src={`${MEDIA}/portrait.jpg`} alt="An agent's face in the corner of a tour" />
+                <span className="ask">Ask Vivian</span>
+                <div className="ask-sheet" aria-hidden="true">
+                  <b>Vivian · Keller Williams</b>
+                  <div>
+                    <span>Call</span>
+                    <span>Email</span>
+                  </div>
+                </div>
+              </div>
+              <h3>On the card in the app</h3>
+              <p>
+                Your name, or your face, sits on the tour. A buyer taps it to call or email you.
+              </p>
+            </div>
+            <div>
+              <div className="pic">
+                <img src={`${MEDIA}/end-card.jpg`} alt="The end of a tour: the agent's card" />
+              </div>
+              <h3>At the end of the tour</h3>
+              <p>The last thing a buyer sees is you: your photo, your name, your brokerage.</p>
+            </div>
+            <div>
+              <div className="pic">
+                <img
+                  src={`${MEDIA}/closing.jpg`}
+                  alt="The last page of the video file, with the agent's card and a code"
+                />
+              </div>
+              <h3>On the video you post</h3>
+              <p>It ends on the place, your card and a code that opens Percho.</p>
+            </div>
+            <div>
+              <div className="pic voice" aria-hidden="true">
+                <div className="wave">
+                  {WAVE.map((h) => (
+                    <i key={h} style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+                <div className="voice-seg">
+                  <span>Percho</span>
+                  <span className="on">Mine</span>
+                </div>
+                <small>Narration</small>
+              </div>
+              <h3>In your own voice</h3>
+              <p>
                 Record a short sample in the app and the tour is narrated in your voice. Or keep
-                Percho&apos;s narrator.
-              </dd>
+                Percho&apos;s.
+              </p>
             </div>
-            <div>
-              <dt>Wherever you send it</dt>
-              <dd>
-                Your link plays your Spotlight and opens with your name. Where Percho has no tour of
-                a neighborhood yet, yours is the one buyers see in the app.
-              </dd>
-            </div>
-            <div>
-              <dt>What stays Percho&apos;s</dt>
-              <dd>
-                Percho&apos;s own tours carry no agent&apos;s name and are the same for everyone.
-                Your brand lives on your Spotlight, and only you can change it.
-              </dd>
-            </div>
-          </dl>
+          </div>
         </div>
       </section>
 
