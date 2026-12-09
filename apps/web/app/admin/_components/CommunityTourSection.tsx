@@ -812,6 +812,8 @@ function macStepNote(step: MacStep, recorded: unknown): string | undefined {
         ? `${highlights.filter((h) => h.verified).length} of ${highlights.length} facts stood`
         : undefined;
     }
+    case 'page':
+      return Array.isArray(r.parts) ? `${r.parts.length} parts written` : undefined;
     case 'shots':
       return Array.isArray(r.searches)
         ? `${r.searches.filter((x: { photos?: unknown }) => typeof x.photos === 'number').length} places · ${r.searches.length} pictures`

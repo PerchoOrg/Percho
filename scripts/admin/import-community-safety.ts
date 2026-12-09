@@ -46,6 +46,11 @@
  * a city any more. A community's facts (hospital, fire station, flood zone)
  * are unchanged.
  *   pnpm --filter @percho/web community:safety --cities
+ *
+ * `--cities --city <slug>` (phase863) does one city, active or not, and
+ * writes its facts onto its row (`cities.page_data.hazards` / `.places`)
+ * instead of the files — the pipeline's `page` step, so a city made by the
+ * pipeline needs no commit to have them.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -460,10 +465,14 @@ async function main() {
   }
   const sb = createClient(url, serviceKey);
   if (CITIES) {
-    const { data: rows, error: cityError } = await sb
-      .from('cities')
-      .select('slug, lat, lng')
-      .eq('status', 'active');
+    const only = (() => {
+      const i = process.argv.indexOf('--city');
+      return i >= 0 ? process.argv[i + 1] : undefined;
+    })();
+    const query = sb.from('cities').select('slug, lat, lng, page_data');
+    const { data: rows, error: cityError } = await (only
+      ? query.eq('slug', only)
+      : query.eq('status', 'active'));
     if (cityError) throw new Error(`read failed: ${JSON.stringify(cityError)}`);
     const cities = (rows ?? []).flatMap((c) =>
       typeof c.lat === 'number' && typeof c.lng === 'number'
@@ -496,6 +505,23 @@ async function main() {
       );
     }
     const asOf = new Date().toISOString().slice(0, 10);
+    if (only) {
+      const before = ((rows ?? [])[0]?.page_data ?? {}) as Record<string, unknown>;
+      const { error: writeError } = await sb
+        .from('cities')
+        .update({
+          page_data: {
+            ...before,
+            ...(out[only] ? { hazards: out[only] } : {}),
+            ...(nearby[only] ? { places: nearby[only] } : {}),
+            as_of: asOf,
+          },
+        })
+        .eq('slug', only);
+      if (writeError) throw new Error(`write failed: ${JSON.stringify(writeError)}`);
+      console.log(`Wrote ${only}'s hazards and everyday places to its row`);
+      return;
+    }
     writeFileSync(CITY_FILE, `${JSON.stringify({ asOf, cities: out }, null, 2)}\n`);
     writeFileSync(CITY_PLACES_FILE, `${JSON.stringify({ asOf, cities: nearby }, null, 2)}\n`);
     console.log(`Wrote ${Object.keys(out).length} cities to ${CITY_FILE}`);

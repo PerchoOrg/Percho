@@ -142,7 +142,7 @@ export async function fetchCityFilms(
   const [cities, assemblies] = await Promise.all([
     supabase
       .from('cities')
-      .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile')
+      .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile, page_data')
       .eq('status', 'active')
       .not('geo_unit_id', 'is', null),
     supabase
@@ -192,7 +192,7 @@ export async function fetchCityFilms(
         lat: city.lat,
         lng: city.lng,
         profile: parseCityProfile(city.profile),
-        schools: citySchools(city.slug),
+        schools: citySchools(city.slug, city.page_data),
       },
     });
   }
@@ -245,7 +245,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   const anon = createUncachedAnonClient();
   const { data: city, error } = await anon
     .from('cities')
-    .select('id, slug, name, state, county, geo_unit_id, lat, lng, website, profile')
+    .select('id, slug, name, state, county, geo_unit_id, lat, lng, website, profile, page_data')
     .eq('slug', slug)
     .eq('status', 'active')
     .maybeSingle();
@@ -319,10 +319,10 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     return undefined;
   });
   const forecast = cityForecast(city.county);
-  const hazards = cityHazards(city.slug);
+  const hazards = cityHazards(city.slug, city.page_data);
   const crime = cityCrime(city.slug);
-  const allSchools = citySchools(city.slug);
-  const everyday = cityEveryday(city.slug);
+  const allSchools = citySchools(city.slug, city.page_data);
+  const everyday = cityEveryday(city.slug, city.page_data);
   return {
     id: city.id,
     slug: city.slug,
@@ -338,7 +338,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     education: {
       ...shared.education,
       schools: shared.education.schools.map((s) => {
-        const site = schoolSite(city.slug, s.name);
+        const site = schoolSite(city.slug, s.name, city.page_data);
         return site ? { ...s, site } : s;
       }),
     },
