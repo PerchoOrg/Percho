@@ -202,6 +202,8 @@ export function buildCityStoryPrompt(ctx: {
    * (owner 2026-12-09 on Roswell's first: 「叙事还可以」).
    */
   base?: unknown;
+  /** What to change in the kept direction, in words (phase860). */
+  notes?: string;
   others: readonly OtherFilm[];
   /**
    * The city's checked profile (phase854): the only figures the film may state.
@@ -225,7 +227,7 @@ ${
   ctx.base
     ? `THE OWNER HAS SEEN A DIRECTION FOR THIS FILM AND KEPT ITS STORY. Revise it — keep its angle, spine, opening and the order of its story wherever the rules below allow, and change what the rules require (the share of each section, the schools at every level, pictures without people). Write it out whole.
 ${JSON.stringify(ctx.base)}
-
+${ctx.notes ? `\nCHANGE THIS IN IT — the owner's notes, which come before everything else:\n${ctx.notes}\n` : ''}
 `
     : ''
 }Your job is to SET THE DIRECTION before anything is filmed: what this film is about, the story it tells beat by beat, the few highlights that carry it, and exactly which pictures each beat needs. A crew will then go and get those pictures, so name them precisely.
@@ -256,8 +258,8 @@ THE FOUR SECTIONS A BUYER COMPARES — every city says the same KIND of thing in
   Overview — chapters overview (first), then any of signature, history, growth, future. The first beat says what ${ctx.name} is and puts a RANKING from FIGURES on screen. A "signature" chapter needs "signature": its name on the chapter bar, at most 14 characters ("Golf", "Mill Town").
   Schools — chapter schools, 2 or 3 beats. Name schools at EVERY level that serves the city: an elementary, a middle and a high school (each a highlight with its "level"), and a college or university only if it grants degrees and stands inside the city — a career or trade school does not count; if there is none, say nothing about college. Callouts: a school's standing in Georgia from FIGURES, and the graduation rate against the district if FIGURES has it.
   Homes — chapter homes, 2 beats. Beat 1: the median home value against Georgia's, and how many homes are owner-occupied. Beat 2: the median rent and household income against Georgia's. Callouts carry the home value, the rent and the income. Pictures: named neighbourhoods from the air or along their streets.
-  Commute — chapter commute, 2 beats. Beat 1: downtown Atlanta — its miles and minutes from FIGURES (they are "without traffic": say so) and the road there. Beat 2: the city's own way to work — the average trip to work from FIGURES, and the road, job centre or rail station people use. Pictures: the named road, bridge, interchange or station, or the city's own streets — never traffic.
-  Life — chapters daily, outdoor, downtown, events: the places that make a week here, 2 or 3 beats.
+  Commute — chapter commute, 2 beats. Beat 1: downtown Atlanta — its miles and minutes from FIGURES (they are "without traffic": say so) and the road there. Beat 2: the city's own way to work — the average trip to work from FIGURES, and the road, job centre or rail station people use. Pictures: places INSIDE the city that people pass on the way — its main street, a named crossroads, a bridge over its river, City Hall, a park-and-ride — never the highway itself (its photos are traffic) and never a place outside the city.
+  Life — chapters daily, outdoor, downtown, events: the places that make a week here, 2 or 3 beats. A street known for its shops is shown by its historic buildings and its district — never by one shop's front.
 
 ${
   ctx.reference
@@ -514,6 +516,15 @@ export function storyProblems(
       if (describesPeople(shot)) {
         problems.push(
           `beat ${i + 1} asks for "${shot}" — people are never the picture; ask for the place itself`,
+        );
+      } else if (
+        b.chapter === 'commute' &&
+        /\b(highway|interstate|freeway|expressway|on-ramp|ramp|lanes|I-\d+|GA[- ]?\d+|SR[- ]?\d+|US[- ]?\d+|State Route)\b/i.test(
+          shot,
+        )
+      ) {
+        problems.push(
+          `beat ${i + 1} asks for "${shot}" — a highway's pictures are traffic; ask for a place inside the city people pass on the way`,
         );
       } else if (/\b(traffic|cars|vehicles)\b/i.test(shot)) {
         problems.push(

@@ -45,6 +45,16 @@ describe('oneCopyPerPicture', () => {
     expect(kept.map((r) => r.id)).toEqual(['mine']);
   });
 
+  it('drops a copy by its picture fingerprint — other bytes, another place — and keeps different pictures', () => {
+    const { kept, copies } = oneCopyPerPicture([
+      { ...row('google', null, 1200, 900), poi_id: 'a', dhash: 'ffff0000ffff0000' },
+      { ...row('site', null, 1600, 1200), poi_id: 'b', dhash: 'ffff0000ffff0003' },
+      { ...row('other', null, 1600, 1200), poi_id: 'b', dhash: '0000000000000fff' },
+      { ...row('unprinted', null, 800, 600), poi_id: 'b', dhash: null },
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['site', 'other', 'unprinted']);
+    expect(copies.map((r) => r.id)).toEqual(['google']);
+  });
   it('drops the same bytes on two places, with or without a source URL', () => {
     const { kept } = oneCopyPerPicture([
       row('a', null, 1200, 800, { content_hash: 'h' }),

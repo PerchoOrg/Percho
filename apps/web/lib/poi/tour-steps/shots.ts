@@ -5,6 +5,7 @@
  * persists it, assemble reads it back.
  */
 
+import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import { RELIGIOUS_PHOTO_DROP_REASON, isReligiousPhoto } from '@/lib/poi/religious-content';
 import { sameImage, variantKey } from '@/lib/poi/same-image';
 import {
@@ -683,7 +684,10 @@ export const COPY_DROP_REASON = 'another copy of a picture already in the plan';
  * can't keep up with every new ingest (owner 2026-12-02: 「删除不能从根本上杜绝」),
  * so the plan keeps one copy of each, whatever the table holds.
  *
- * Same bytes (`content_hash`), or a site photo whose file name minus its size
+ * Same bytes (`content_hash`), or the same picture by its fingerprint (`dhash`
+ * within `SAME_PICTURE_BITS`, phase860 — owner 2026-12-09: 「去重的技术也要apply
+ * 到community」: re-encoded, resized or from another source, which none of
+ * the other checks see), or a site photo whose file name minus its size
  * markers and whose shape match (`sameImage`), or a Places photo fetched twice
  * (`refetched`). The copy that speaks for the
  * picture is the owner's approval if there is one, else the largest — and its
@@ -702,6 +706,7 @@ export function oneCopyPerPicture<
     poi_id?: string;
     source?: string | null;
     bytes?: number | null;
+    dhash?: string | null;
   },
 >(rows: readonly T[]): { kept: T[]; copies: T[] } {
   // A Places photo fetched again months later comes back re-encoded: other
@@ -724,10 +729,16 @@ export function oneCopyPerPicture<
   const ownerPick = (r: T) => (r.reviewed_by && r.status === 'approved' ? 1 : 0);
   const preferred = [...rows].sort((a, b) => ownerPick(b) - ownerPick(a) || area(b) - area(a));
   const hashes = new Set<string>();
+  const prints: string[] = [];
   const byKey = new Map<string, Array<{ url: string; width: number; height: number }>>();
   const copyIds = new Set<string>();
   for (const r of preferred) {
     if (r.content_hash && hashes.has(r.content_hash)) {
+      copyIds.add(r.id);
+      continue;
+    }
+    const print = r.dhash;
+    if (print && prints.some((p) => fingerprintDistance(p, print) <= SAME_PICTURE_BITS)) {
       copyIds.add(r.id);
       continue;
     }
@@ -748,6 +759,7 @@ export function oneCopyPerPicture<
     }
     if (again) fetched.set(again, [...(fetched.get(again) ?? []), r.bytes as number]);
     if (r.content_hash) hashes.add(r.content_hash);
+    if (print) prints.push(print);
     if (img && key) byKey.set(key, [...(byKey.get(key) ?? []), img]);
   }
   return {
@@ -776,7 +788,7 @@ export async function computeFinalShots(
   const { data: photosRaw } = (await sb
     .from('poi_photos')
     .select(
-      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes, footage',
+      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes, footage, dhash',
     )
     .in('poi_id', poiIds)
     .order('created_at', { ascending: false, nullsFirst: false })) as {
@@ -801,6 +813,7 @@ export async function computeFinalShots(
       attribution: unknown;
       bytes: number | null;
       footage: { name_at_s?: number } | null;
+      dhash: string | null;
     }> | null;
   };
 

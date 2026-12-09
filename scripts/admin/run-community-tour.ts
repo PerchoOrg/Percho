@@ -150,7 +150,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--steps' &&
       argv[argv.indexOf(a) - 1] !== '--run' &&
       argv[argv.indexOf(a) - 1] !== '--agent-film' &&
-      argv[argv.indexOf(a) - 1] !== '--from',
+      argv[argv.indexOf(a) - 1] !== '--from' &&
+      argv[argv.indexOf(a) - 1] !== '--notes',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -335,7 +336,11 @@ async function main() {
       case 'story':
         // `--from <run>`: revise that run's direction instead of starting over.
         result = city
-          ? await runCityStory(sb, run, { from: flagValue(process.argv.slice(2), 'from') })
+          ? await runCityStory(sb, run, {
+              from: flagValue(process.argv.slice(2), 'from'),
+              // `--notes "…"`: what to change in the kept direction (phase860).
+              notes: flagValue(process.argv.slice(2), 'notes'),
+            })
           : { skipped: 'community film' };
         break;
       case 'research':
@@ -384,7 +389,15 @@ async function main() {
         result = city ? { skipped: 'city film' } : await runAround(sb, run, { notesOnly });
         break;
       case 'plan':
-        result = await runPlan(sb, run);
+        // Copies of one picture are found by fingerprint (phase860): the photos
+        // the plan can see are hashed first, on the Mac. Quick when they are.
+        if (!city) {
+          const printed = await runFingerprint(sb, run);
+          if ((printed as { hashed?: number }).hashed) {
+            process.stdout.write(`${(printed as { hashed: number }).hashed} fingerprinted · `);
+          }
+        }
+        result = await runPlan(sb, await getRun(sb, runId as string, scope).then((r) => r ?? run));
         // The community's own photos were all dropped by `tag`, so `listings`
         // saw them pending and stood aside. Now that they are gone it runs
         // (owner 2026-12-03: FMLS listing photos when there is no footage).
