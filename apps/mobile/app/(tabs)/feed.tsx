@@ -1953,21 +1953,23 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		// A home on its neighbourhood's deck (phase826; owner off
 		// `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
 		// button」): the way back and the next card; the card says the rest.
-		const after = card ? deck[deck.indexOf(card) + 1] : undefined;
+		// Between them, which home of how many (phase834, his pick B off
+		// `/demos/next-home-v1`); on the last home Next is there but greyed.
+		const homes = homesDeck ? deck.filter((c) => c.kind === "listing") : [];
+		const at = card?.kind === "listing" ? homes.indexOf(card) + 1 : 0;
 		const deckHome =
 			homesDeck && card?.kind === "listing"
 				? {
 						title: "",
 						subtitle: "",
 						onBack: backOrFeed,
-						...(after
-							? {
-									next: {
-										label: after.kind === "listing" ? "Next home" : "Next",
-										onPress: () => pager.current?.page(1),
-									},
-								}
-							: {}),
+						next: {
+							at,
+							of: homes.length,
+							...(deck.indexOf(card) < deck.length - 1
+								? { onPress: () => pager.current?.page(1) }
+								: {}),
+						},
 					}
 				: undefined;
 		return (

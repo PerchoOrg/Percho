@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 06:06 UTC — phase834: the homes deck's top row shows which home of how many — segments + "3/12", Next as a disc (pick B)
+
+**Objective**: Owner off `/demos/next-home-v1` (phase832): 「b」.
+**Actions** (`apps/mobile`):
+- `lib/feed/place-block.ts` — `deckProgress(at, of)`: one mark per home (`seen` / `now` / `ahead`), or past `DECK_SEGMENTS_MAX` (30) one bar filled to `at/of`. Tests in `place-block.test.ts`.
+- `components/feed/PlaceBlock.tsx` — `header.next` is now `{ at, of, onPress? }` (was `{ label, onPress }`). A `DeckTrack` takes the header's free middle (in place of `fill`): segments 4 pt (this home 6 pt, dark green; passed `#9DBDB0`; ahead `#E3E3DF`), 3 pt apart, then "3/12" 13 pt tabular. Next is Back's disc filled green with a white chevron; with no `onPress` (last home) it is the grey disc, chevron `#C4C4C0`, `disabled`. Pressable count unchanged (5).
+- `theme/tokens.ts` — `feedHeader.nextPressed`, `trackAhead`, `trackSeen`, `trackOff`.
+- `app/(tabs)/feed.tsx` — `deckHome` always carries `next`: `at` = the card's place among the deck's listings, `of` = their count; `onPress` only when a card follows. The "Next" (before a non-home) label went: the community deck holds homes alone.
+**Decisions**: The count is the deck's homes, which is all the neighbourhood's homes read in one go (`narrowPool` → server answer); if the server's answer lands after the phone's cut, the deck recomposes and the count follows. The last home keeps a greyed Next rather than dropping it, so the row does not jump (as shown on the demo).
+**Verified**: mobile tsc 0, vitest 1364/1364, biome clean on the changed files (`feed.tsx`'s old dependency warning at 1414 aside). **Not seen on a phone** — no simulator here.
+**Next steps**: his look via Metro; an OTA on his word.
+
 ## 2026-12-09 05:54 UTC — phase831.1: production OTA — search results titled as the feed (phase829) and one figures row on every card (phase831), all three runtimes, narrow
 
 **Objective**: Owner: 「ota」 after phase831.

@@ -308,6 +308,31 @@ export function homeAddressLine(card: ListingCardV3): string {
 	return card.zip && card.locality ? `${place} ${card.zip}` : place;
 }
 
+/** Past this many homes a segment each is too thin to read: one bar instead. */
+export const DECK_SEGMENTS_MAX = 30;
+
+/**
+ * Where a home stands in its neighbourhood's deck, for the row over it
+ * (phase834; owner's pick B off `/demos/next-home-v1`): a segment per home —
+ * the ones passed, this one, the ones ahead — or, past `DECK_SEGMENTS_MAX`,
+ * one bar filled to this home. `at` counts from 1.
+ */
+export type DeckProgress =
+	| { kind: "segments"; marks: ("seen" | "now" | "ahead")[] }
+	| { kind: "bar"; share: number };
+
+export function deckProgress(at: number, of: number): DeckProgress {
+	if (of > DECK_SEGMENTS_MAX) {
+		return { kind: "bar", share: Math.min(Math.max(at / of, 0), 1) };
+	}
+	return {
+		kind: "segments",
+		marks: Array.from({ length: of }, (_, i) =>
+			i < at - 1 ? "seen" : i === at - 1 ? "now" : "ahead",
+		),
+	};
+}
+
 export function placeBlockModel({
 	card,
 	geoUnits,
