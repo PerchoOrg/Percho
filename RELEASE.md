@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-09
+- Website: on the home page, the three app screens under "How it works" are now the same size on a computer, side by side in a row, as they already were on a phone
 - New city: Roswell now has its own film, about a minute and three-quarters — the Chattahoochee, the mill ruins and their waterfall where the town began, its neighbourhoods from the air with what homes cost and rent for, the drive to Atlanta and to work, its schools from elementary to high school with how they rank, the town square and the river parks. It is the first city film made start to finish by Percho's own pipeline
 - App: on a neighbourhood's page, an agent's video with their talking portrait no longer puts the portrait under the clock and the buttons at the top. The video sits lower so the portrait is clear of them, and tapping it ("Ask <name>" under it) reaches the agent, as on the feed
 - Shared links: when a shared neighbourhood video finishes playing, the page now ends the same way as the downloadable video — the agent's photo, name and contact large on white with a Contact button, and Percho's line and the app button in a green band below. Without an agent's card it shows the neighbourhood instead

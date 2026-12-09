@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 23:25 UTC — phase864: landing page "How it works" — three app screenshots the same size on desktop
+
+**Objective**: owner noticed the three app screenshots on the buyer landing page differ on desktop and asked whether the phone shows them the same; on hearing the phone shows three equal cards, he asked for 「三张一样的大小」.
+**Actions**: `apps/web/app/(site)/site.css` — the ≥820px `.phones` grid goes from `1fr 1.22fr 1fr` to `repeat(3, 1fr)`; removed the side cards' 84px drop, the middle card's extra shadow and its 24px title. `apps/web/app/(site)/page.tsx` — dropped the now-unused `left` / `lead` / `right` classes.
+**Decisions**: read "same size" as the phone layout's look — equal width, top-aligned, same shadow, same title size — since a staggered row of equal cards would still read as uneven. Phone layout (swipe row, 74% cards) unchanged.
+**Issues**: checked the phone layout on the live site in iPhone 14 emulation first: the same three images (`app-02`, `app-04`, `app-07`) at 256×494 each.
+**Next steps**: none.
+
 ## 2026-12-09 23:12 UTC — phase863: a city's page by the pipeline (`page` step, `cities.page_data`); Roswell's page filled; v4's findings made rules
 
 **Objective**: owner after Roswell went on show: 「要补 然后做成规则」 — the city page parts I listed as not run for Roswell, and the four v4 findings as rules.
