@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 19:31 UTC — phase852: a city's direction names its schools at every level and keeps Life short; revised from the story he kept — Roswell v2
+
+**Objective**: owner on Roswell's first direction (phase850): 「high level里要尽量包括小学和初中高中还有大学等如果有的话 叙事还可以 life有点长可以对其他部分增加比重 你也可以参考sugerhill的视频」.
+**Actions** (`lib/cities/story.ts`, `tour-steps/city-story.ts`):
+- Section shares, checked (`SECTION_SHARE`): Overview 15–30%, Schools 18–30%, Homes 17–25%, Commute 15–22%, Life 15–22%. Measured on Sugar Hill's film: Overview 28%, Life 26%, Homes 20%, Commute 18%, Schools 18%; Roswell's first direction had Life at 33%.
+- Schools: a highlight carries its `level`; the story must name an elementary, a middle and a high school (and a college inside the city if there is one), and every school highlight must be told in a Schools beat.
+- Sugar Hill's film is handed to the model line by line with its seconds (`REFERENCE_FILM`) as the model of balance and density — one checkable thing a beat — not of story or order.
+- The shot lists may not ask for people or for one house (`describesPeople`, a single-house pattern).
+- `--from <run>` revises a kept direction instead of starting over: the model is told the owner kept its story and to change only what the rules require. A fresh run (no `--from`) on the same rules came back with a flatter story ("history meeting modern life") and three shots of people — kept on run 7d3e892a for comparison, not shown.
+**Result on Roswell** (run 9b95d8b7, from run 1344a69d, 91 s): same spine ("History you can live in") and opening; 9 beats, 100 s; Overview 23 · Homes 20 · Commute 15 · Schools 23 · Life 19 s; schools Mountain Park Elementary, Crabapple Middle, Roswell High, Gwinnett College; home value now the Census median ($567,100). Page: percho.co/demos/roswell-story-v2/.
+**My notes**: Gwinnett College is a small private career school, not a university — the only college research found inside the city; the Commute beat has no drive time and still wants highway traffic pictures; the graduation rate (92%) is not yet checked — figures are checked by `profile` before a script; most cited pages still refuse a script (2 of 9 facts on their page).
+
 ## 2026-12-09 19:25 UTC — phase851: demo — the share video's closing page redrawn: agent first, Percho second, the place third
 
 **Objective**: Owner, with a phone screenshot of Vivian's closing page: 「这个页面主体不清楚 重新设计一下 突出agent 第二是percho 第三是community本身 充分利用空间」. Today's page (`endCardHtml`, phase632–650) puts the place largest at the top, the sharer in a small row, Percho's panel grey, and leaves the lower third empty.
