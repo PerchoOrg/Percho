@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 16:39 UTC — phase845: Roswell's film rendered by the pipeline, off air, for the owner's review
+
+**Objective**: owner 「Roswell 视频给我review」 — the first city film no one wrote (phase843.2 stopped at `plan`).
+**Actions**: `pnpm tour roswell-ga --city --steps generate,assemble --off-air` (run 7d6d4b14): 10 clips (3 requeued), cut b561c440 — 10 shots, 109 s, off air. `pnpm film:review page roswell-city-review-v1 roswell-ga --city` → percho.co/demos/roswell-city-review-v1/index.html. No hand changes.
+**Findings for his review** (proposals only, nothing re-run — [[review-after-every-render]]):
+- Roswell Town Square carries three lines (#3 ranking, home value, 33 min to Downtown) — the photo shortage phase843.2 noted.
+- The schools line names Mountain Park and Sweet Apple Elementary over a Centennial High sign; Centennial is never said, Roswell High is said and never shown.
+- The film ends on a 394-space parking deck over the Table & Main restaurant sign — a weak last fact on a shop sign.
+- Exact figures are read out in full ("ninety-two thousand eight hundred thirty-three", "five hundred sixty-seven thousand one hundred dollars").
+- Life is two city projects; Canton Street, the river and the historic district are not in it.
+**Next steps**: his word on the film; the findings that he agrees with become script/plan rules, then Roswell is re-scripted by the pipeline. `film:review live roswell-ga --city` only on his word.
+
 ## 2026-12-09 16:40 UTC — phase844: a cold open deals the feed from the page kept on the phone; the film's poster shows until its first frame; the pool request is one cached URL for every phone
 
 **Objective**: owner 2026-12-09: 「第一次打开app 主feed渲染第一个视频延迟很久 甚至一直白屏 之前加了logo动画缓解 但是现在还是经常白屏 你查查」, then 「做」 on fixes A–D.
