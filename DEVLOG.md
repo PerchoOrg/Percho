@@ -31,7 +31,8 @@ rotation, not on the way in.
 - `app/(tabs)/feed.tsx` — in a city or community deck, a card with a `deckNamed` block is drawn named, with `onBack` and no Map. The page's header ("Suwanee, GA / Communities") is left for the deck's end and an empty deck. The Search finder's list deck (`focus.kind === "list"`) is unchanged.
 **Decisions**: The home's title is the address, as he suggested — it is the one thing that names a home; its community is the small text after it, so in a city's deck the buyer still sees which neighbourhood it is in. The card's green foot still says price + address + locality, so in a deck the street is said twice; left as is (the card is the same everywhere) — trimming the foot in decks is a one-line follow-up if he finds it repetitive. No "more" disc on a deck home (there was none before either).
 **Verified**: mobile tsc 0, vitest 1358/1358, biome clean on the changed files (the one `useExhaustiveDependencies` warning in feed.tsx is old). Not seen on a phone.
-**Next steps**: his look on the phone; an OTA on his word.
+**Demo** (phase823.1, owner: 「给我看demo看看」): `percho.co/demos/deck-titles-v1` — before / after for Grand Cascades in Suwanee's deck and 134 Riverview Drive in Grand Cascades' deck (real data off the live feed and `/v/fmls/2588d0ce…`), plus option B: the home card's green foot without the address inside a deck. Live page loaded in headless Chrome, all three image URLs 200.
+**Next steps**: his look on the phone; his A / B on the foot; an OTA on his word.
 
 ## 2026-12-09 00:08 UTC — phase822.1: production OTA — the You tab's Recent shows every film watched (phase822), all three runtimes, narrow; a race with phase821.2 on 33, put right
 
