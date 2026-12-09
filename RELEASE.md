@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-09
+- Website: the Agents page now shows rather than tells. A real agent's Neighborhood Spotlight plays beside the headline; sharing is shown both ways — the link as it opens on a phone, and the video file as it would be posted; making a Spotlight is shown as the photos picked and the finished tour, with what Percho adds; and four pictures show where the agent's name and face appear
 - App: for someone opening the app for the first time, the first neighbourhood film starts sooner after they answer the opening question — it has been loading behind the question the whole time
 - App: opening the app is faster. The feed starts from what it showed last time and updates itself a moment later, so the first film is there as the logo fades instead of a blank grey card; a film shows its cover picture while it starts instead of a dark box, and a slow connection is asked again sooner
 - App: in a neighbourhood's list of homes, each home's card is now taller, so more of its photos show; the space under it matches every other card

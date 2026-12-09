@@ -36,7 +36,10 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
   useEffect(() => {
     const video = ref.current;
     if (!started || !video) return;
-    const detach = attachHls(video, tour.videoUrl);
+    // A file kept with the site (the Agents page's) plays as it is; a stream goes through hls.js.
+    let detach = () => {};
+    if (tour.videoUrl.endsWith('.mp4')) video.src = tour.videoUrl;
+    else detach = attachHls(video, tour.videoUrl);
     video.play().catch(() => {});
     return detach;
   }, [started, tour.videoUrl]);

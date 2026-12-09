@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 19:17 UTC — phase848.1: `/agents` told in pictures and video — the phase848 demo, built
+
+**Objective**: Owner on `/demos/agents-visual-v1`: 「可以」.
+**Actions**:
+- `app/(site)/agents/page.tsx`: the three text cards and the "where your name appears" list replaced by the demo's blocks — a Spotlight playing beside the headline (`TourFrame live`); Share as two panels (a drawn text with the link's preview beside the real shared page; the downloadable file playing, platforms under it); Spotlight as photos picked → the tour in three parts (your shots / what's nearby, added by Percho / your card) and three lines; "Your name travels with the tour." as four pictures (the app's card with "Ask Vivian" and Call / Email, the tour's end card, the file's closing page, the voice switch). Start, questions and the closing line as before. No price or paid/free line added (open questions put to him with the demo, unanswered — 「可以」 taken as the demo as drawn).
+- Media in `public/site/agents/` (7.1 MB): `spotlight.mp4` (the Spotlight's first 20 s + its last 4 s, 600 wide), `reel.mp4` (the carded share cut's first 8 s, then the closing page, with sound, 540 wide), frames and stills.
+- The closing page is drawn again with `endCardHtml` from `lib/share/share-cut.ts` (the cut's own code, Shiloh Ridge's kept `place.jpg`, Vivian's headshot), so it reads today's line "Live there before you move there." — her stored cut still has the old one. Its QR code opens `/app?s=landing-agents-card`, not her `video-vivzh123` count.
+- `TourFrame.tsx`: a `.mp4` address is set as the video's `src`; a stream still goes through `attachHls` (hls.js would refuse a file).
+- `site.css`: `.shot` and `.spot` (only the old Agents page drew them) out; the page's blocks in. Class names checked against the sheet first: the strip's last group was first `card`, then `end` — both existing site classes (`.site .card`, the closing band `.site .end`) that pulled it out of line; now `tail`.
+**Verified** on a local `next dev` against production data: `/agents` 200, no broken image, both videos load and play (`readyState` 4, advancing), at 1280 and 390 wide (no sideways scroll). Web tsc: no errors in `apps/web` (the 5 it prints are `apps/mobile` files not finding `@percho/shared` through the linked `node_modules` of the reference worktree); biome clean on the three files.
+
 ## 2026-12-09 18:52 UTC — phase849: a city film is made from its HIGHLIGHTS — research, fetch from every source, dedupe, checked facts, a new arrangement; every step on the admin page
 
 **Objective**: owner on Roswell's first pipeline film (phase845): 「城市的内容不够丰富，编排也比较呆板 … 第一个要解决的就是内容来源的问题 … 单纯从公开的网站上拿是不行的。和 community 一样，我们也需要有 research 阶段、fetch 阶段、去重处理 … 在 research 阶段，需要去把一个城市的 highlights 找到 … 可以很大程度上复用 community，只是范围变得更大，编排方式不完全一样」, then on my plan: 「可以 全部做完 告诉我 在admin里也要有city对应的管线步骤状态」.
