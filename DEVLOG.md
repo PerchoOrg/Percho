@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 06:13 UTC — phase834.1: production OTA — the homes deck's progress row (phase834), all three runtimes, narrow
+
+**Objective**: Owner: 「ota」 after phase834.
+**Actions**: `git diff 03f106b5 8e8631e6 -- apps/mobile` (only phase834 touched `apps/mobile` since phase831.1) applied with `git apply -3` on each runtime's last tag — clean on all three; per tree: `pnpm install`, fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
+- 1.1.4 (33) `8aeb975e…` on `ota/a651c052…` → group **`6fa2b686-8816-4afc-beeb-1d4537afdd49`** (tagged). 1364/1364.
+- 1.1.3 (27) `d4a72525…` on `ota/77d55808…` → group **`78fd2cb8-3775-4e27-8e3d-a84853d921b3`** (tagged). 1315/1315.
+- 1.1.2 (25) `e762540b…` on `ota/f2fe8615…` → group **`0c0cb10b-8cc4-4550-b68c-5e1cf12416bf`** (tagged). 1315/1315.
+**Issues**: after the 25 publish, an `eas-cli update:list` run from the REPO ROOT wrote an empty root `app.json` (`{"expo":{}}`), and `tag-ota.sh` (which commits `git add -A`) took it into the first `ota/0c0cb10b…` tag. The publish itself ran from `apps/mobile` before the file existed and is unaffected. The tag was deleted and re-made from the clean tree (now `be2083dc`). The reference worktree's untracked root `app.json` is likely the same artifact from an earlier session — left alone.
+**Resolution**: Live on the second cold start for all three; `update:list` shows the three new groups on top, nothing foreign between. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Learnings**: run every `eas-cli` command from `apps/mobile`, never the repo root.
+**Next steps**: Next narrow bases: 33 `ota/6fa2b686…`, 27 `ota/78fd2cb8…`, 25 `ota/0c0cb10b…`.
+
 ## 2026-12-09 06:06 UTC — phase834: the homes deck's top row shows which home of how many — segments + "3/12", Next as a disc (pick B)
 
 **Objective**: Owner off `/demos/next-home-v1` (phase832): 「b」.
