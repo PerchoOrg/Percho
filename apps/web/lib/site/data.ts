@@ -48,7 +48,6 @@ export function tourFigures(glance: PlaceGlance | undefined): {
   const facts: string[] = [];
   for (const cell of glance?.named ?? glance?.cells ?? []) {
     if (cell.topic === 'potential' && price === null) price = cell.value;
-    else if (cell.label === 'school grade') facts.push(`${cell.value} schools`);
     else facts.push(`${cell.value} ${cell.label}`);
   }
   return { price, facts };

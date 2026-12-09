@@ -23,8 +23,8 @@ describe('tourFigures', () => {
         place: { lead: 'Alpharetta, GA' },
         cells: [{ value: '$1M', label: 'median asking price', topic: 'potential' }],
         named: [
-          { value: '$690K–$1.9M', label: 'home prices here', topic: 'potential' },
-          { value: 'A+', label: 'school grade', topic: 'schools' },
+          { value: '$690K–$1.9M', label: 'home price range', topic: 'potential' },
+          { value: 'A+', label: 'schools', topic: 'schools' },
           { value: '3 min', label: 'to GA-400', topic: 'convenience' },
         ],
       }),

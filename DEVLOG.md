@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 05:46 UTC — phase831: one figures row on every card — fixed columns, centred, hairlines between; "home price range" / "schools"
+
+**Objective**: Owner off `/demos/card-figures-v1` (after asking for "home price range" under A's price, phase830.1): 「做a 所有卡片都用这个format 具体的字不一样 但是格式要一致」.
+**Actions**:
+- `apps/mobile/components/feed/PlaceBlock.tsx` — the two figure rows (a community's/city's `namedRow` + `NamedFigure`, 20 pt left-edged, no rules; everything else's `factsRow` + `Figure`, 30 pt, letters-only centred) are one `FiguresRow`: hairline over it, columns from `figureColumnWeights`, each figure centred over its words, hairline between columns, figure 19 pt bold, words 12.5 pt grey. Same `FACTS_ROW` height, so no card moves. Used for community and city cards on the feed, a place's deck, a search's result, and a home's figures under its title.
+- `apps/mobile/lib/feed/place-block.ts` — `figureColumnWeights(n)`: three columns are 42/29/29 (the first is always the price and the range is the long one), any other count even (a home's beds/baths/sqft/built). `isLetterFigure` deleted — its only use was the letter-only centring. Tests in `lib/feed/place-block.test.ts`, source checks in `theme/place-block.test.ts` updated (+1).
+- `apps/web/lib/feed/glance.ts` — labels: `home prices here` → `home price range`, `school grade` → `schools` (city cards too, same constant). `apps/web/lib/site/data.ts` lost its `school grade` → "schools" special case (the label is the word now). Tests updated.
+**Decisions**: The 8 filmed communities without a range keep their single price and its own words ("median asking price", "asking price", "new homes from"). The label change is server-side, so it reaches the released app at once (words only; the layout needs the OTA). The homes-deck card that carries its facts on its photos (phase826) is a different piece and is unchanged.
+**Verified**: mobile tsc 0, vitest 1361/1361; web tsc 0, `glance` + `site/data` tests 25/25; biome clean on the changed files; mobile `pnpm lint` 7 errors / 10 warnings as on main. **Not seen on a phone** — no simulator here: the 42/29/29 split with a long city label ("drive to downtown", "best school nearby") relies on the labels' auto-shrink (0.8).
+**Next steps**: his look via Metro; an OTA on his word together with phase829 (bases per phase826.1).
+
 ## 2026-12-09 05:29 UTC — phase830: demo — three ways to lay out the three figures over a community's card
 
 **Objective**: Owner: 「关于这三个数字的格式有点乱 你再设计一下 要不要居中 要不要换几个描述的词 给我设计几个方案」.
