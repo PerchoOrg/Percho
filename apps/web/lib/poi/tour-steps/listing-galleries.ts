@@ -114,6 +114,81 @@ function sourceNote(p: ResoProperty): string {
     .join(', ')}`;
 }
 
+/**
+ * Gallery photos onto one place, `pending`, each with the listing it came
+ * from. Shared with a city's neighbourhoods (`city-homes.ts`, phase849).
+ */
+export async function storeGalleryPhotos(
+  sb: TourDb,
+  poiId: string,
+  picked: ReadonlyArray<{ listing: ResoProperty; media: ResoMedia }>,
+  max: number,
+): Promise<{ added: number; used: Set<string> }> {
+  // Agents hand the same amenity set from listing to listing.
+  const { data: held } = await sb
+    .from('poi_photos')
+    .select('content_hash')
+    .eq('poi_id', poiId)
+    .not('content_hash', 'is', null);
+  const known = new Set((held ?? []).map((r) => r.content_hash));
+
+  let added = 0;
+  const used = new Set<string>();
+  for (const { listing, media } of picked) {
+    if (added >= max) break;
+    let bytes: Buffer;
+    let contentType: string;
+    try {
+      const res = await fetch(media.MediaURL, {
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!res.ok) continue;
+      contentType = res.headers.get('content-type') ?? 'image/jpeg';
+      bytes = Buffer.from(await res.arrayBuffer());
+    } catch {
+      continue;
+    }
+    const size = imageSizeOf(bytes);
+    if (!size || size.width < MIN_EDGE_PX || size.height < MIN_EDGE_PX) continue;
+    const contentHash = createHash('sha256').update(bytes).digest('hex');
+    if (known.has(contentHash)) continue;
+    known.add(contentHash);
+
+    const storagePath = `poi/${poiId}/${contentHash.slice(0, 32)}${extensionFor(contentType)}`;
+    const { error: upErr } = await sb.storage
+      .from(POI_PHOTO_BUCKET)
+      .upload(storagePath, bytes, { contentType, upsert: true });
+    if (upErr) continue;
+    await mustWrite(
+      'listings: poi_photos',
+      sb.from('poi_photos').insert({
+        poi_id: poiId,
+        source: 'community_site',
+        storage_path: storagePath,
+        content_hash: contentHash,
+        width_px: size.width,
+        height_px: size.height,
+        bytes: bytes.length,
+        attribution: {
+          source_note: sourceNote(listing),
+          fmls: {
+            listing_id: listing.ListingId ?? null,
+            listing_key: listing.ListingKey,
+            pool_private: listing.PoolPrivateYN ?? null,
+            order: media.Order,
+            image_of: media.ImageOf ?? null,
+          },
+        },
+        status: 'pending',
+        enhanced_status: 'queued',
+      }),
+    );
+    added += 1;
+    used.add(listing.ListingId ?? listing.ListingKey);
+  }
+  return { added, used };
+}
+
 export async function runListingGalleries(sb: TourDb, run: RunRow) {
   if (run.scope.kind !== 'community') {
     return {
@@ -188,68 +263,7 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
     ),
   );
 
-  // Agents hand the same amenity set from listing to listing.
-  const { data: held } = await sb
-    .from('poi_photos')
-    .select('content_hash')
-    .eq('poi_id', poi.id)
-    .not('content_hash', 'is', null);
-  const known = new Set((held ?? []).map((r) => r.content_hash));
-
-  let added = 0;
-  const used = new Set<string>();
-  for (const { listing, media } of picked) {
-    if (added >= MAX_PHOTOS) break;
-    let bytes: Buffer;
-    let contentType: string;
-    try {
-      const res = await fetch(media.MediaURL, {
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!res.ok) continue;
-      contentType = res.headers.get('content-type') ?? 'image/jpeg';
-      bytes = Buffer.from(await res.arrayBuffer());
-    } catch {
-      continue;
-    }
-    const size = imageSizeOf(bytes);
-    if (!size || size.width < MIN_EDGE_PX || size.height < MIN_EDGE_PX) continue;
-    const contentHash = createHash('sha256').update(bytes).digest('hex');
-    if (known.has(contentHash)) continue;
-    known.add(contentHash);
-
-    const storagePath = `poi/${poi.id}/${contentHash.slice(0, 32)}${extensionFor(contentType)}`;
-    const { error: upErr } = await sb.storage
-      .from(POI_PHOTO_BUCKET)
-      .upload(storagePath, bytes, { contentType, upsert: true });
-    if (upErr) continue;
-    await mustWrite(
-      'listings: poi_photos',
-      sb.from('poi_photos').insert({
-        poi_id: poi.id,
-        source: 'community_site',
-        storage_path: storagePath,
-        content_hash: contentHash,
-        width_px: size.width,
-        height_px: size.height,
-        bytes: bytes.length,
-        attribution: {
-          source_note: sourceNote(listing),
-          fmls: {
-            listing_id: listing.ListingId ?? null,
-            listing_key: listing.ListingKey,
-            pool_private: listing.PoolPrivateYN ?? null,
-            order: media.Order,
-            image_of: media.ImageOf ?? null,
-          },
-        },
-        status: 'pending',
-        enhanced_status: 'queued',
-      }),
-    );
-    added += 1;
-    used.add(listing.ListingId ?? listing.ListingKey);
-  }
+  const { added, used } = await storeGalleryPhotos(sb, poi.id, picked, MAX_PHOTOS);
 
   return done({ added, listings: used.size, listing_ids: [...used] });
 }

@@ -34,6 +34,9 @@ import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shar
  */
 export const SURROUNDING_POI_BUDGET = 9;
 
+/** Google photos fetched for each of a city's highlights. */
+const CITY_PHOTOS_PER_PLACE = 8;
+
 /**
  * Slots reserved for schools, before every other kind of place competes.
  *
@@ -512,7 +515,11 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
     const r = await fetchPhotosForPoi(run.scope.poiScope, run.entity_id, poiId!, {
       // The community's own clubhouse or pool is the film's subject, and the
       // amenity act picks per amenity from everything it is given (phase366).
-      max: poi.bucket === 'amenities' ? 10 : 3,
+      // A city film speaks a line over two or three photos of one place, so a
+      // highlight needs more than a community's stop does (phase849 — the
+      // first eight cities were topped up to ten by hand).
+      max: run.scope.kind === 'city' ? CITY_PHOTOS_PER_PLACE : poi.bucket === 'amenities' ? 10 : 3,
+      ...(run.scope.kind === 'city' ? { topUp: true } : {}),
       actor,
     });
     results[poi.place_id] = r;

@@ -14,6 +14,9 @@
  *   pnpm tour <community-slug>            # research -> resolve -> photos, then STOPS
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble   # after the manual review
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
+ *   pnpm tour roswell-ga --city
+ *                      # a city's highlights and their photos from every source, tagged:
+ *                      # research,resolve,photos,ingest,commons,listings,schools,tag (phase849)
  *   pnpm tour roswell-ga --city --steps profile,script,plan,generate,assemble --off-air
  *                      # a city film with nobody writing it: profile and script by the
  *                      # pipeline, then the cut, off air (phase843)
@@ -48,6 +51,9 @@ const ALL_STEPS = [
   // A school's own website, for a school Google has no photo of
   // (`tour-steps/school-sites.ts`, phase837). Before `tag`, like `listings`.
   'schools',
+  // Wikimedia Commons photos of a city's highlights (`tour-steps/city-commons.ts`,
+  // phase849). City only; before `tag`.
+  'commons',
   // `tag` was reachable only from the admin chip until 2026-09-03, which
   // made it unrunnable for photos that arrive outside the pipeline —
   // `ingest-community-photos.ts` creates amenity POIs after `photos` has
@@ -87,6 +93,22 @@ const DEFAULT_STEPS: readonly Step[] = [
   'schools',
 ];
 
+/**
+ * A bare `pnpm tour <slug> --city`: the city's highlights and their photos
+ * from every source, described and filtered (phase849). `profile`, `script`
+ * and the cut follow by name.
+ */
+const CITY_DEFAULT_STEPS: readonly Step[] = [
+  'research',
+  'resolve',
+  'photos',
+  'ingest',
+  'commons',
+  'listings',
+  'schools',
+  'tag',
+];
+
 function requireEnv(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`Missing ${name}. Source .env.local first.`);
@@ -122,7 +144,11 @@ function parseArgs(): {
     process.exit(1);
   }
   const raw = flagValue(argv, 'steps');
-  const steps = raw ? (raw.split(',').map((s) => s.trim()) as Step[]) : [...DEFAULT_STEPS];
+  const steps = raw
+    ? (raw.split(',').map((s) => s.trim()) as Step[])
+    : argv.includes('--city')
+      ? [...CITY_DEFAULT_STEPS]
+      : [...DEFAULT_STEPS];
   const bad = steps.filter((s) => !ALL_STEPS.includes(s));
   if (bad.length) {
     console.error(`Unknown step(s): ${bad.join(', ')}. Known: ${ALL_STEPS.join(', ')}`);
@@ -243,6 +269,9 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
   );
   const { runSchoolSites } = await import('../../apps/web/lib/poi/tour-steps/school-sites.js');
+  const { runCitySites } = await import('../../apps/web/lib/poi/tour-steps/city-sites.js');
+  const { runCityHomes } = await import('../../apps/web/lib/poi/tour-steps/city-homes.js');
+  const { runCityCommons } = await import('../../apps/web/lib/poi/tour-steps/city-commons.js');
   const { runCityProfile } = await import('../../apps/web/lib/poi/tour-steps/city-profile.js');
   const { runCityScript } = await import('../../apps/web/lib/poi/tour-steps/city-script.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
@@ -297,15 +326,18 @@ async function main() {
         result = await runPhotos(sb, run, 'service');
         break;
       case 'ingest':
-        // Community only; a city film's photos all come from Places.
-        result = await runIngest(sb, run);
+        // A community's own site; a city's government and visitors' sites.
+        result = city ? await runCitySites(sb, run) : await runIngest(sb, run);
         break;
       case 'listings':
-        // Community only: the FMLS galleries are a community's own footage.
-        result = city ? { skipped: 'city film' } : await runListingGalleries(sb, run);
+        // The FMLS galleries: a community's own footage, a city's neighbourhoods.
+        result = city ? await runCityHomes(sb, run) : await runListingGalleries(sb, run);
         break;
       case 'schools':
-        result = city ? { skipped: 'city film' } : await runSchoolSites(sb, run);
+        result = await runSchoolSites(sb, run);
+        break;
+      case 'commons':
+        result = city ? await runCityCommons(sb, run) : { skipped: 'community film' };
         break;
       case 'profile':
         result = city ? await runCityProfile(sb, run) : { skipped: 'community film' };
@@ -599,10 +631,18 @@ function summarise(step: Step, result: unknown): string {
     case 'photos':
       return `${(r.shots as unknown[] | undefined)?.length ?? 0} shots, ${(r.dropped as unknown[] | undefined)?.length ?? 0} dropped`;
     case 'ingest':
+      if (r.pages_read !== undefined)
+        return `${r.added ?? 0} photo(s) from ${r.pages_read} page(s) of the city's sites`;
       return `${r.added ?? 0} site photo(s) from ${r.pagesDone ?? 0} page(s)${
         r.pagesLeft ? `, ${r.pagesLeft} page(s) left — run ingest again` : ''
       }`;
+    case 'commons':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.added} Commons photo(s) for ${r.places} place(s)`;
     case 'listings':
+      if (r.neighbourhoods !== undefined)
+        return `${r.added} photo(s) of ${r.neighbourhoods} neighbourhood(s), ${r.linked} filmed communit${r.linked === 1 ? 'y' : 'ies'} linked`;
       return r.skipped
         ? `skipped — ${r.skipped}`
         : `${r.added} community photo(s) from ${r.listings} FMLS listing(s)`;
@@ -613,7 +653,7 @@ function summarise(step: Step, result: unknown): string {
     case 'profile':
       return r.skipped
         ? `skipped — ${r.skipped}`
-        : `${r.rankings} ranking(s), ${r.history} history, ${r.planning} plan(s), ${r.schools} school(s) stood; ${r.dropped} dropped${(
+        : `${r.rankings} ranking(s), ${r.history} history, ${r.planning} plan(s), ${r.schools} school(s) stood; ${r.dropped} dropped; highlights: ${r.highlights}${(
             (r.warnings as string[] | undefined) ?? []
           )
             .map((w) => `\n  WARNING ${w}`)
@@ -621,7 +661,7 @@ function summarise(step: Step, result: unknown): string {
     case 'script':
       return r.skipped
         ? `skipped — ${r.skipped}`
-        : `${r.lines} lines, ${r.seconds} s, draft ${r.attempts}`;
+        : `${r.lines} lines over ${r.shots} shots of ${r.places} places, ${r.seconds} s, ${r.order}, draft ${r.attempts}`;
     case 'tag':
       return `${r.tagged}/${r.total} tagged${
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''

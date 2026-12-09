@@ -1,6 +1,15 @@
 import { jsonIn } from '@/lib/cities/ask';
+import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
-import { figuresIn, unknownFigures } from './city-script';
+import {
+  type ScriptPlace,
+  figuresIn,
+  paceProblems,
+  scriptPlaces,
+  shapeProblems,
+  unknownFigures,
+  unnamedPlaces,
+} from './city-script';
 
 describe('figuresIn', () => {
   it('reads figures with their separators closed, and skips single digits', () => {
@@ -40,5 +49,224 @@ describe('jsonIn', () => {
     expect(jsonIn('Here it is:\n```json\n{"a":1}\n```')).toEqual({ a: 1 });
     expect(jsonIn('{"a":{"b":2}} trailing')).toEqual({ a: { b: 2 } });
     expect(jsonIn('no object')).toBeNull();
+  });
+});
+
+describe('scriptPlaces', () => {
+  const photo = (id: string, over: Partial<PoolPhoto> = {}): PoolPhoto => ({
+    id,
+    poiId: 'poi-mill',
+    placeId: 'g-mill',
+    place: 'Old Mill Park',
+    bucket: 'outdoor',
+    placeType: 'park',
+    width: 1600,
+    height: 1200,
+    score: 0.5,
+    description: `photo ${id}`,
+    source: 'google_places',
+    usable: true,
+    ...over,
+  });
+  const mill = {
+    name: 'Old Mill Park',
+    kind: 'signature' as const,
+    fact: 'Built in 1839.',
+    place_id: 'g-mill',
+  };
+
+  it('offers a highlight once it has three usable photos, with its checked fact', () => {
+    const two = [photo('a'), photo('b'), photo('c', { usable: false })];
+    expect(scriptPlaces(two, [mill], 'Roswell')).toEqual([]);
+    const [place] = scriptPlaces([...two, photo('d')], [{ ...mill, verified: true }], 'Roswell');
+    expect(place).toMatchObject({ key: 'P1', chapter: 'signature', fact: 'Built in 1839.' });
+    expect(place?.photos.map((p) => p.id)).toEqual(['a', 'b', 'd']);
+  });
+  it('withholds a fact that did not stand on its page', () => {
+    const photos = [photo('a'), photo('b'), photo('c')];
+    expect(scriptPlaces(photos, [mill], 'Roswell')[0]?.fact).toBeNull();
+  });
+  it('leaves out a place this research did not name', () => {
+    const cafe = ['a', 'b', 'c'].map((id) =>
+      photo(id, {
+        poiId: 'poi-cafe',
+        placeId: 'g-cafe',
+        place: 'Table & Main',
+        placeType: 'restaurant',
+      }),
+    );
+    expect(scriptPlaces(cafe, [mill], 'Roswell')).toEqual([]);
+  });
+  it("offers the city's general views and a filmed community's footage as they are", () => {
+    const views = photo('v', {
+      poiId: 'poi-v',
+      placeId: 'percho:city:c:views',
+      place: 'Roswell',
+      placeType: 'city_view',
+    });
+    const homes = photo('h', {
+      poiId: 'poi-h',
+      placeId: 'percho:community:x:listing-galleries',
+      place: 'Harlow Community',
+      placeType: 'community_amenity',
+    });
+    const places = scriptPlaces([views, homes], [], 'Roswell');
+    expect(places.find((p) => p.name === 'Roswell')).toMatchObject({
+      general: true,
+      chapter: null,
+    });
+    expect(places.find((p) => p.name === 'Harlow Community')).toMatchObject({
+      general: false,
+      chapter: 'homes',
+    });
+  });
+});
+
+describe('shapeProblems', () => {
+  const place = (key: string, ids: string[], general = false): ScriptPlace => ({
+    key,
+    poiId: `poi-${key}`,
+    name: `Place ${key}`,
+    chapter: null,
+    fact: null,
+    general,
+    made: general,
+    photos: ids.map((id) => ({ id }) as PoolPhoto),
+  });
+  const places = [
+    place('P1', ['aaaaaaaa', 'aaaaaaab', 'aaaaaaac', 'aaaaaaad']),
+    place('P2', ['bbbbbbbb', 'bbbbbbbc']),
+    place('P3', ['cccccccc', 'cccccccd']),
+    place('P4', ['dddddddd', 'ddddddde', 'dddddddf'], true),
+  ];
+  const short = (id: string) => id;
+  const line = (...photos: string[]) => ({ say: 'x', shots: photos.map((photo) => ({ photo })) });
+
+  it('passes lines of two or three photos, a place told once', () => {
+    expect(
+      shapeProblems(
+        [line('aaaaaaaa', 'aaaaaaab', 'aaaaaaac'), line('bbbbbbbb', 'cccccccc')],
+        places,
+        short,
+      ),
+    ).toEqual([]);
+  });
+  it('refuses a line over one photo', () => {
+    expect(shapeProblems([line('aaaaaaaa')], places, short)).toEqual([
+      'line 1 has 1 photo(s) — every line is spoken over 2 or 3 photos of its place',
+    ]);
+  });
+  it('refuses a place under two lines, a photo used twice, and a photo not offered', () => {
+    const problems = shapeProblems(
+      [line('aaaaaaaa', 'aaaaaaab'), line('aaaaaaac', 'aaaaaaab'), line('bbbbbbbb', 'zzzzzzzz')],
+      places,
+      short,
+    );
+    expect(problems).toEqual([
+      'line 2: photo aaaaaaab is used twice',
+      'Place P1 (P1) is under line 1 and line 2 — a place is told once; put line 2 over another place',
+      'line 3: photo zzzzzzzz is not in PLACES',
+    ]);
+  });
+  it("lets the city's general views sit under any number of lines", () => {
+    expect(
+      shapeProblems([line('dddddddd', 'bbbbbbbb'), line('ddddddde', 'cccccccc')], places, short),
+    ).toEqual([]);
+  });
+  it('refuses a callout that is not a figure', () => {
+    const captioned = {
+      say: 'x',
+      shots: [
+        { photo: 'aaaaaaaa', callout: { type: 'stat', big: 'Bike trails', label: 'x' } },
+        { photo: 'aaaaaaab', callout: { type: 'stat', big: '6.8 mi', label: 'of trails' } },
+      ],
+    };
+    expect(shapeProblems([captioned], places, short)).toEqual([
+      'line 1: the callout "Bike trails" is not a figure — a callout prints a number from the facts, or the shot has none',
+    ]);
+  });
+  it('refuses a line spread over three places', () => {
+    expect(shapeProblems([line('aaaaaaaa', 'bbbbbbbb', 'cccccccc')], places, short)).toEqual([
+      'line 1 is spoken over 3 places — a line is about one place, two at most',
+    ]);
+  });
+});
+
+describe('paceProblems', () => {
+  const shot = (duration_s: number, engine = 'kenburns') => ({ duration_s, engine }) as never;
+  const line = (index: number, startClip: number, endClip: number) =>
+    ({ index, startClip, endClip }) as never;
+  it('passes a film of three-to-five-second photos', () => {
+    expect(
+      paceProblems({
+        shots: [shot(4), shot(4.5), shot(4)],
+        segments: [line(0, 0, 2)],
+        seconds: 100,
+      }),
+    ).toEqual([]);
+  });
+  it('names the line that holds a photo too long, a Seedance clip aside', () => {
+    const problems = paceProblems({
+      shots: [shot(4, 'seedance'), shot(7.5), shot(4), shot(4)],
+      segments: [line(0, 0, 1), line(1, 2, 3)],
+      seconds: 100,
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('line 1 holds a photo for 7.5 s over 2 photo(s)');
+  });
+  it('refuses a film that would end past two minutes', () => {
+    expect(paceProblems({ shots: [], segments: [], seconds: 119 })[0]).toContain('runs 119 s');
+  });
+});
+
+describe('unnamedPlaces', () => {
+  const place = (name: string, id: string, over: Partial<ScriptPlace> = {}): ScriptPlace => ({
+    key: 'P',
+    poiId: `poi-${id}`,
+    name,
+    chapter: 'history',
+    fact: null,
+    general: false,
+    made: false,
+    photos: [{ id } as PoolPhoto],
+    ...over,
+  });
+  const places = [
+    place('Bulloch Hall', 'aaaaaaaa'),
+    place('Town Square', 'bbbbbbbb', { chapter: 'downtown' }),
+    place('Heritage at Roswell Community', 'cccccccc', { chapter: 'homes', made: true }),
+  ];
+  const short = (id: string) => id;
+  const line = (say: string, photo: string) => ({ say, shots: [{ photo }] });
+
+  it('wants the city in the first line and a highlight named in its line', () => {
+    expect(
+      unnamedPlaces(
+        [
+          line('Martha Bulloch grew up in this Greek Revival mansion.', 'aaaaaaaa'),
+          line('She married here in 1853.', 'aaaaaaaa'),
+        ],
+        places,
+        short,
+        'Roswell',
+      ),
+    ).toEqual([
+      'line 1 opens the film without saying "Roswell" — name the city',
+      'line 2 is spoken over Bulloch Hall without naming it — say its name, so the line stands on its own',
+    ]);
+  });
+  it("passes a named place, a name of common words, and the pipeline's own places", () => {
+    expect(
+      unnamedPlaces(
+        [
+          line("Roswell grew up around Bulloch Hall's builders.", 'aaaaaaaa'),
+          line('The lawn at the centre of town hosts concerts.', 'bbbbbbbb'),
+          line('Homes here sell for about five hundred seventy thousand dollars.', 'cccccccc'),
+        ],
+        places,
+        short,
+        'Roswell',
+      ),
+    ).toEqual([]);
   });
 });

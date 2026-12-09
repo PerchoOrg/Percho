@@ -92,6 +92,20 @@ export function bySection<T extends { bucket?: string; bucketLabel?: string }>(
   });
 }
 
+/**
+ * The order a film tells its sections in, by label: "Overview → Life →
+ * Schools → Homes → Commute". No two cities share one (owner 2026-12-06:
+ * 「叙事顺序不要同质化」).
+ */
+export function sectionOrder(lines: ReadonlyArray<{ chapter?: string }>): string[] {
+  const order: string[] = [];
+  for (const line of lines) {
+    const label = line.chapter ? sectionOf(line.chapter)?.label : undefined;
+    if (label && order[order.length - 1] !== label) order.push(label);
+  }
+  return order;
+}
+
 /** In every city's film — what a buyer compares cities by. */
 export const REQUIRED_CHAPTERS: readonly CityFilmChapter[] = [
   'overview',

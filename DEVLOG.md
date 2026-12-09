@@ -22,6 +22,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 18:52 UTC — phase849: a city film is made from its HIGHLIGHTS — research, fetch from every source, dedupe, checked facts, a new arrangement; every step on the admin page
+
+**Objective**: owner on Roswell's first pipeline film (phase845): 「城市的内容不够丰富，编排也比较呆板 … 第一个要解决的就是内容来源的问题 … 单纯从公开的网站上拿是不行的。和 community 一样，我们也需要有 research 阶段、fetch 阶段、去重处理 … 在 research 阶段，需要去把一个城市的 highlights 找到 … 可以很大程度上复用 community，只是范围变得更大，编排方式不完全一样」, then on my plan: 「可以 全部做完 告诉我 在admin里也要有city对应的管线步骤状态」.
+**Why the first film was thin** (measured): the eight hand-made cities hold 77–100 places and 360–550 photos each (Google + 16–40 Commons files, found by a person); the pipeline's Roswell had 18 places, 137 photos, 74 usable. Its `script` could say only what `profile` held — census figures and rankings — so no line was about a place; one photo a line gave ten 11-second shots; the section order was fixed in the prompt.
+**Actions — the city pipeline, step by step** (flow and rules: `docs/pipelines/city-film-playbook.md` §0):
+- `research` (city): `lib/cities/highlights.ts` — two searching calls at once ask for the city's highlights in ten kinds (signature, landmark, downtown, events, future · outdoors, schools, homes, daily, commute), each a place with ONE fact, the page and quote for it, and the place's own page; stored in the community research shape so resolve / photos / the admin header read it unchanged. The old twelve-place city prompt is gone.
+- `resolve` (city): only inside the city's limits (a school and the way out of town excepted), no top-rated merchants; limits are read from the Census Bureau (TIGERweb) at `city:add` or on first need. Each highlight gets its place; a neighbourhood gets the place its gallery photos are filed under.
+- `photos` (city): eight Google photos per highlight (was three).
+- `ingest` (city) = `city-sites.ts`: the government site and the visitors' site research named, and any .gov page. A highlight's own page is found among the sites' links by the place's name (`pageNaming`) — the model's own URLs were dead for 15 of 17; the sites' pages about the city go onto the city's general views. New photo source `city_site` (migration 20261209180000, applied).
+- `commons` (new step) = `city-commons.ts`: Commons by each highlight's name, PD / CC0 / CC BY only, the title must name the place (`namesPlace`).
+- `listings` (city) = `city-homes.ts`: FMLS galleries of the neighbourhoods research named, aerials first; the city's filmed communities' gallery places are linked, not fetched again.
+- `schools` now runs for a city (a school under three photos).
+- `profile`: each highlight's fact is checked (`city-facts.ts`) — on the page research cited, else restated by a non-searching call from text the step fetched itself (the city's own page about the place, Wikipedia's article on the place and on the city) and kept only when code finds the quote and every figure in that text. A fact that tells nothing (hours, admission, who runs it — `tellsNothing`) does not stand. The step checks research's facts, never its own last answer.
+- `lib/cities/photo-pool.ts`: the usable photos — the community rules, plus one copy of a picture, one of each scene per place, and no photo whose own description has people in it.
+- `script`, rebuilt: written from PLACES (a highlight with ≥3 usable photos, a school with 1; its checked fact, or "show it"). Checked by code, with the reasons fed back for up to nine drafts: every line over 2–3 photos; a place under one line only; a line over two places at most; callouts are figures; no photo held past 5.5 s; the plan ends by 1:56; the first line names the city and each line the highlight it is over; chapters as before (`chapterProblems` was never run on a pipeline script); **the section order must be one no other city's film uses**; figures rounded aloud, exact on the callout. The reader call also names lines that only describe their picture.
+- `plan`: a Seedance request the Curator refuses plays on the free engines when the pipeline wrote the script (a hand-written script is still told).
+**Actions — admin**: the city strip is now Fetch POIs → Fetch Sites → Commons → Homes → School Sites → Tag & Filter → Review → Profile → Script → Plan → Render → Assemble; the four new fetch steps and Profile / Script run on the Mac through `host_commands` (`runsOnMac` — a community's `ingest` stays a request), each chip showing what it did off the run (photos added, facts stood, lines · shots · seconds) whoever ran it. A **Highlights** panel (`CityHighlightsPanel`, `GET …/city-tour/[id]/highlights`) lists every highlight by chapter: its fact, whether its page says it, photos by source, usable count, and what it still lacks.
+**Result on Roswell** (run 156fb407, every step by the pipeline, no hand change): 37 highlights, 30 placed; 479 photos (Google 263, city sites 79, Commons 46, FMLS 37 + two filmed communities' footage), 210 usable; 27 highlights film-ready; 17 facts stood. Script: 10 lines over 30 shots of 10 places, 96 s, Overview → Homes → Commute → Schools → Life, draft 5. Cut 88753277 off air → percho.co/demos/roswell-city-review-v2/.
+**Findings on the cut, for the owner's review** (not re-rendered — he sees it first):
+- one shot has people in it (five-a-side at the recreation centre): the description rule above is in this phase and takes it out of the next script;
+- two callouts sit on a shot they do not belong to (population over Bulloch Hall, "27 min" over the station);
+- the opening line still half-describes its picture; the last line (a community room) is a weak end; Life is two lines;
+- Canton Street — the city's best-known street — has one photo (Google has none for a street) and so no line.
+**Issues along the way**: the searching model's cited URLs are mostly dead or refuse a script (7 of 37 facts stood on them) and Gemini returns no grounding metadata for a JSON answer, hence the second check on fetched text; Fulton schools' sites answer 403; scripts differ a good deal run to run.
+**Verification**: vitest lib 2,030 passed and tsc clean (the one red test, DEVLOG order, is two earlier entries of other phases, red on main already); the admin page checked signed in after the deploy.
+**Next steps**: his review of the cut; a rule for a callout to belong to its line's subject; photos for a street or district (the places on it); `city:around` as a step.
+
 ## 2026-12-09 18:10 UTC — phase848: demo — the Agents page told in pictures and video (share and Spotlight)
 
 **Objective**: Owner: 「landing page里 对于agent的功能 包括分享和spotlight 多用画面和视频来展示他们的benefit 你设计一下」. Today `/agents` says it in words: three text cards and a list of where the name appears, one still of the shared page.

@@ -3,6 +3,9 @@
  * candidate POIs. A name the agents invented resolves to nothing and is
  * dropped here rather than reaching the photo fetch.
  */
+import { cityLimits } from '@/lib/cities/add-city';
+import { type CityHighlight, homesPlaceId } from '@/lib/cities/highlights';
+import { insideLimits } from '@/lib/cities/region';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep, setRunStatus } from './shared';
 
@@ -10,7 +13,10 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   const research = run.step_results.agent_research as
     | {
         agents: {
-          gemini_a?: { ok?: boolean; parsed?: { pois?: unknown[] } | null };
+          gemini_a?: {
+            ok?: boolean;
+            parsed?: { pois?: unknown[]; highlights?: CityHighlight[] } | null;
+          };
           gemini_b?: { ok?: boolean; parsed?: { pois?: unknown[] } | null };
         };
         community?: {
@@ -101,6 +107,42 @@ export async function runResolve(sb: TourDb, run: RunRow) {
     result.resolved = [...result.resolved, ...fill].sort((a, b) => b.score - a.score);
   }
 
+  // A city's places are its highlights (phase849): no top-rated merchants from
+  // the map, and nothing outside the city's limits but a school — research
+  // for Johns Creek returned Suwanee's park and Peachtree Corners' Forum.
+  let highlights: CityHighlight[] | undefined;
+  if (run.scope.kind === 'city') {
+    const limits = await cityLimits(sb, run.entity_id);
+    result.resolved = result.resolved.filter((r) => r.source !== 'google_top_rated');
+    // A school may stand just outside the limits, and the way out of town —
+    // the interchange, the station — usually does.
+    const outside = (r: (typeof result.resolved)[number]) =>
+      r.bucket !== 'schools' &&
+      r.bucket !== 'transit' &&
+      insideLimits(limits, { lat: r.lat, lng: r.lng }) === false;
+    for (const r of result.resolved.filter(outside)) {
+      result.dropped.push({
+        name: r.name,
+        bucket: r.bucket,
+        reason: "outside the city's limits",
+        agent: 'gemini_a',
+      });
+    }
+    result.resolved = result.resolved.filter((r) => !outside(r));
+    const placed = new Map(
+      result.resolved.flatMap((r) => {
+        const at = /^highlight:(\d+)$/.exec(r.shot_note)?.[1];
+        return at ? [[Number(at), r.place_id] as const] : [];
+      }),
+    );
+    highlights = (research.agents.gemini_a?.parsed?.highlights ?? []).map((h, i) => ({
+      ...h,
+      // A neighbourhood is not looked up on the map: its place is the one the
+      // `listings` step files its gallery photos under.
+      place_id: h.kind === 'homes' ? homesPlaceId(run.entity_id, h.name) : (placed.get(i) ?? null),
+    }));
+  }
+
   // Mark which of these the community ALREADY has, and which already earn
   // their place in the film.
   //
@@ -136,7 +178,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
       return { ...r, is_new: !poiId, in_film: !!poiId && inFilm.has(poiId) };
     }),
   };
-  await saveStep(sb, run, 'resolve', annotated);
+  await saveStep(sb, run, 'resolve', highlights ? { ...annotated, highlights } : annotated);
   await setRunStatus(sb, run, result.resolved.length >= 4 ? 'fetching_photos' : 'resolving');
   return {
     resolved: result.resolved.length,

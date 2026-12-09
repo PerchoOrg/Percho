@@ -27,11 +27,12 @@
 import {
   type MacStep,
   type MacStepStatus,
-  isMacStep,
   macStepState,
+  runsOnMac,
 } from '@/lib/worker-hub/mac-steps';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CityHighlightsPanel } from './CityHighlightsPanel';
 import { type BgmChoiceView, NarrationPanel, type NarrationSegmentView } from './NarrationPanel';
 import { PhotoSourcePanel } from './PhotoSourcePanel';
 import type { ClipStatus, PhotoRow } from './PhotoTable';
@@ -243,7 +244,9 @@ export function CommunityTourSection({
 
   const stateOf = (s: StripStep | StepName): StepState => {
     if (running === s) return 'running';
-    if (isMacStep(s)) return macStepState(macSteps[s], macRecord(s)).state;
+    if (runsOnMac(placeKind, s)) {
+      return macStepState(macSteps[s as MacStep], macRecord(s as MacStep)).state;
+    }
     if (active?.step === s) return activeStale ? 'failed' : 'running';
 
     // Both of these hand work to the render worker and return straight away,
@@ -349,7 +352,7 @@ export function CommunityTourSection({
         }
         // Left for the Mac rather than run in this request — it answers at
         // once, and the chip follows the queue row from there.
-        if (isMacStep(step)) {
+        if (runsOnMac(placeKind, step)) {
           const res = await fetch(`${apiBase}/mac-step`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -408,7 +411,7 @@ export function CommunityTourSection({
         await loadRuns();
       }
     },
-    [apiBase, runs, loadRuns, loadMacSteps],
+    [apiBase, runs, loadRuns, loadMacSteps, placeKind],
   );
 
   /** The automated half only — it stops at the review gate, by construction. */
@@ -528,16 +531,17 @@ export function CommunityTourSection({
 
   /** What a step is actually doing, when the chip alone would not say. */
   const noteOf = (s: StripStep): string | undefined => {
-    if (isMacStep(s)) {
-      const m = macSteps[s];
-      const shown = macStepState(m, macRecord(s));
+    if (runsOnMac(placeKind, s)) {
+      const m = macSteps[s as MacStep];
+      const shown = macStepState(m, macRecord(s as MacStep));
       if (m && (shown.state === 'waiting' || shown.state === 'running')) {
         const age = formatAge(Date.now() - Date.parse(m.at));
         return shown.state === 'waiting'
           ? `waiting for the Mac… ${age}`
           : `running on the Mac… ${age}`;
       }
-      return shown.message ?? undefined;
+      // What the step did, off the run — whoever ran it, page or terminal.
+      return shown.message ?? macStepNote(s as MacStep, run?.step_results[s]);
     }
     if (active?.step === s) {
       return activeStale
@@ -723,6 +727,10 @@ export function CommunityTourSection({
         </div>
       ) : null}
 
+      {/* A city's highlights against the photos each has (phase849): what the
+           script may be written from, and what is still missing. */}
+      {placeKind === 'city' ? <CityHighlightsPanel cityId={communityId} runId={run?.id} /> : null}
+
       {/* 3 · What the film will say. Written by plan, spoken at assembly —
            reviewable in between. Absent until plan has run. */}
       <NarrationPanel
@@ -774,6 +782,44 @@ export function CommunityTourSection({
  * margin for the clock.
  */
 const ACTIVE_STALE_MS = 330_000;
+
+/**
+ * One line of what a Mac step left on the run (phase849): how many photos a
+ * fetch added, how many facts stood, how long the script runs.
+ */
+function macStepNote(step: MacStep, recorded: unknown): string | undefined {
+  const r = recorded as Record<string, unknown> | undefined;
+  if (!r || r.error) return undefined;
+  const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+  switch (step) {
+    case 'ingest':
+      return r.pages_read === undefined
+        ? undefined
+        : `${n(r.added)} photos · ${n(r.pages_read)} pages`;
+    case 'commons':
+      return `${n(r.added)} photos`;
+    case 'listings':
+      return Array.isArray(r.neighbourhoods)
+        ? `${n(r.added)} photos · ${r.neighbourhoods.length} neighbourhoods`
+        : undefined;
+    case 'schools':
+      return `${n(r.added)} photos`;
+    case 'profile': {
+      const highlights = Array.isArray(r.highlights)
+        ? (r.highlights as { verified?: boolean }[])
+        : [];
+      return highlights.length > 0
+        ? `${highlights.filter((h) => h.verified).length} of ${highlights.length} facts stood`
+        : undefined;
+    }
+    case 'script':
+      return r.lines === undefined
+        ? undefined
+        : `${n(r.lines)} lines · ${n(r.shots)} shots · ${n(r.seconds)} s`;
+    default:
+      return undefined;
+  }
+}
 
 /** "42s" / "3m 05s" — long enough runs need the minutes. */
 function formatAge(ms: number): string {

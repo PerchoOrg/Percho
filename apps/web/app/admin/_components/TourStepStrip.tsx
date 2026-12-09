@@ -50,7 +50,9 @@ export type StepName =
   | 'schools'
   | 'around'
   | 'profile'
-  | 'script';
+  | 'script'
+  // A city's Wikimedia Commons photos (phase849).
+  | 'commons';
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
@@ -58,6 +60,7 @@ export type StripStep =
   | 'ingest'
   | 'listings'
   | 'schools'
+  | 'commons'
   | 'tag'
   | 'around'
   | 'review'
@@ -170,40 +173,72 @@ const TOUR_STEPS: StepSpec[] = [
 export const AUTOMATABLE_STEPS: StepName[] = ['research', 'resolve', 'photos', 'ingest', 'tag'];
 
 /**
- * A city film (phase318) has no website ingest — its photos come from Google
- * Places — so its strip and its automated run skip that step.
+ * A city film's line (phase849): its highlights' photos from every source,
+ * then the profile and the script a person used to write (phase843), then
+ * the cut. Research and Resolve — the highlights themselves — are in the
+ * header. Everything past Fetch POIs up to Script runs on the Mac.
  */
-const COMMUNITY_ONLY: ReadonlySet<StripStep> = new Set([
-  'ingest',
-  // The Mac steps about a community: its listings, its schools, its pages.
-  'listings',
-  'schools',
-  'around',
-  'explore',
-]);
-/**
- * A city film is its script. Until phase843 a person researched the city and
- * wrote every line; `profile` and `script` are that work as steps, run on the
- * Mac. A city whose profile was written by hand refuses `profile`.
- */
-const CITY_ONLY: StepSpec[] = [
-  {
+const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
+  photos: { name: 'photos', label: 'Fetch POIs', hint: "Google's photos of each highlight" },
+  ingest: {
+    name: 'ingest',
+    label: 'Fetch Sites',
+    hint: "the city's and its visitors' site",
+    waitingHint: 'waiting for the Mac…',
+  },
+  commons: {
+    name: 'commons',
+    label: 'Commons',
+    hint: 'licensed photos of each highlight',
+    waitingHint: 'waiting for the Mac…',
+  },
+  listings: {
+    name: 'listings',
+    label: 'Homes',
+    hint: 'neighbourhood shots from FMLS galleries',
+    waitingHint: 'waiting for the Mac…',
+  },
+  schools: {
+    name: 'schools',
+    label: 'School Sites',
+    hint: "photos from the schools' own sites",
+    waitingHint: 'waiting for the Mac…',
+  },
+  profile: {
     name: 'profile',
     label: 'Profile',
-    hint: 'census figures + research, each fact checked on its page',
+    hint: 'census figures + every fact checked on its page',
     waitingHint: 'waiting for the Mac…',
   },
-  {
+  script: {
     name: 'script',
     label: 'Script',
-    hint: "the film's lines, each over its photo",
+    hint: "the film's lines, each over its place's photos",
     waitingHint: 'waiting for the Mac…',
   },
+};
+const CITY_ORDER: StripStep[] = [
+  'photos',
+  'ingest',
+  'commons',
+  'listings',
+  'schools',
+  'tag',
+  'review',
+  'profile',
+  'script',
+  'plan',
+  'generate',
+  'assemble',
 ];
-export const CITY_TOUR_STEPS: StepSpec[] = TOUR_STEPS.filter(
-  (s) => !COMMUNITY_ONLY.has(s.name),
-).flatMap((s) => (s.name === 'plan' ? [...CITY_ONLY, s] : [s]));
-export const CITY_AUTOMATABLE_STEPS: StepName[] = AUTOMATABLE_STEPS.filter((s) => s !== 'ingest');
+export const CITY_TOUR_STEPS: StepSpec[] = CITY_ORDER.flatMap(
+  (name) => CITY_STEPS[name] ?? TOUR_STEPS.find((s) => s.name === name) ?? [],
+);
+/**
+ * A city's fetch steps past Google's run on the Mac, which only queues them:
+ * the button runs what a request can, and the chips do the rest.
+ */
+export const CITY_AUTOMATABLE_STEPS: StepName[] = ['research', 'resolve', 'photos'];
 
 /**
  * `running` is the REQUEST in flight. `waiting` is the request finished and the

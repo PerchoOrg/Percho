@@ -8,7 +8,16 @@
  * 100-330 s — see `researchWithFallback`.)
  */
 import { request } from 'node:https';
-import { buildCityResearchPrompt, buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
+import { KNOWN_PLACES_ASK, buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
+import { askJson } from '@/lib/cities/ask';
+import {
+  type CityHighlight,
+  HIGHLIGHT_PARTS,
+  type HighlightPart,
+  KIND_BUCKET,
+  buildCityHighlightsPrompt,
+  parseHighlights,
+} from '@/lib/cities/highlights';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
@@ -288,6 +297,91 @@ async function geminiResearch(opts: {
   };
 }
 
+/**
+ * A city's research (phase849): its highlights, asked in two searching calls
+ * at once — what the city IS, and what living there is made of — because one
+ * answer of forty cited places runs past the model's output limit. From the
+ * command line a call is asked again once if its answer cannot be read.
+ *
+ * The answer is stored in the shape a community's research has, so `resolve`,
+ * the photo steps and the admin header read it unchanged: every highlight
+ * that is a place on the map is a `pois` entry (a neighbourhood is not — its
+ * photos come from listing galleries), and the highlights themselves ride
+ * beside them for the `profile` and `script` steps.
+ */
+async function cityHighlightResearch(city: {
+  name: string;
+  state: string | null;
+  lat: number | null;
+  lng: number | null;
+}): Promise<{ ok: boolean; text: string; error?: string }> {
+  const ask = async (part: HighlightPart) => {
+    const prompt = buildCityHighlightsPrompt(
+      city,
+      part,
+      part === 'living' ? KNOWN_PLACES_ASK : undefined,
+    );
+    const first = await askJson(prompt, { grounded: true, maxOutputTokens: 16_000 });
+    // In a request there is time for one answer, not two (the function ends
+    // at 300 s); the step is run again from the page instead.
+    if (first.ok || process.env.VERCEL) return first;
+    return askJson(prompt, { grounded: true, maxOutputTokens: 16_000 });
+  };
+  const parts = Object.keys(HIGHLIGHT_PARTS) as HighlightPart[];
+  const answers = await Promise.all(parts.map(ask));
+  const read = answers.flatMap((a) => (a.ok ? [a.value as Record<string, unknown>] : []));
+  const failed = answers.flatMap((a, i) => (a.ok ? [] : [`${parts[i]}: ${a.error}`]));
+
+  const highlights: CityHighlight[] = [];
+  for (const answer of read) {
+    for (const h of parseHighlights(answer)) {
+      if (!highlights.some((x) => x.name.toLowerCase() === h.name.toLowerCase())) {
+        highlights.push(h);
+      }
+    }
+  }
+  const first = (key: string) =>
+    read.map((a) => a[key]).find((v): v is string => typeof v === 'string' && v.trim() !== '');
+  const ok = highlights.length >= 8;
+  const parsed = {
+    narrative_angle: first('narrative_angle') ?? '',
+    community_site: first('city_site'),
+    visit_site: first('visit_site'),
+    known: read.flatMap((a) => (Array.isArray(a.known) ? a.known : [])),
+    highlights,
+    pois: highlights
+      .map((h, i) => ({ h, i }))
+      .filter(({ h }) => h.kind !== 'homes')
+      .map(({ h, i }) => ({
+        name: h.name,
+        bucket: KIND_BUCKET[h.kind],
+        why: h.fact,
+        // Which highlight a resolved place is: `resolve` keeps this note.
+        shot_note: `highlight:${i}`,
+        source: h.source ?? '',
+        confidence: h.url && h.quote ? 'high' : 'medium',
+      })),
+    buckets_deliberately_skipped: [],
+  };
+  const error = ok
+    ? (failed[0] ?? null)
+    : `only ${highlights.length} highlight(s) found${failed.length ? ` — ${failed.join('; ')}` : ''}`;
+  return {
+    ok: true,
+    text: JSON.stringify({
+      gemini_a: {
+        ok,
+        raw: null,
+        parsed: ok ? parsed : null,
+        error,
+        usage: null,
+        mode: 'grounded',
+        grounded_error: null,
+      },
+    }),
+  };
+}
+
 function parseResearchJson(raw: string): { narrative_angle?: string; pois?: unknown[] } | null {
   const extracted = extractJsonObject(raw);
   if (!extracted) return null;
@@ -352,9 +446,14 @@ export async function runResearch(
     zip: place.zip ?? null,
   };
   const prompt =
-    run.scope.kind === 'city' ? buildCityResearchPrompt(community) : buildResearchPrompt(community);
+    run.scope.kind === 'city'
+      ? buildCityHighlightsPrompt(community, 'identity')
+      : buildResearchPrompt(community);
 
-  const result = await geminiResearch({ prompt, run, sb });
+  const result =
+    run.scope.kind === 'city'
+      ? await cityHighlightResearch(community)
+      : await geminiResearch({ prompt, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
   }
@@ -429,6 +528,9 @@ export async function runResearch(
       { ok?: boolean; mode?: string; error?: string | null; grounded_error?: string | null }
     >
   ).gemini_a;
+  if (run.scope.kind === 'city' && !agent?.ok) {
+    return { ok: false, started: true, error: agent?.error ?? 'research failed' };
+  }
   const fellBack = !agent?.ok
     ? { to: 'map' as const, why: agent?.error ?? 'research failed' }
     : agent.mode === 'from_memory'

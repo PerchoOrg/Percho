@@ -32,8 +32,10 @@ import {
   withoutRefused,
 } from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
+import { researchedHighlights } from '@/lib/cities/highlights';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
+import { checkHighlights } from './city-facts';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 export const cityFundamentalsSchema = cityProfileSchema.omit({ film: true });
@@ -120,7 +122,7 @@ THIS TIME answer only these keys, and leave the others out of the object: ${keys
  * A cited page, read the way a person's browser would: redirects followed (a
  * news link moves), and a browser's name, which a city's site expects.
  */
-async function readPage(url: string): Promise<string | null> {
+export async function readPage(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, {
       redirect: 'follow',
@@ -188,8 +190,26 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
     await saveStep(sb, run, 'profile', { ...previous, error: built.message });
     return built;
   }
-  await saveStep(sb, run, 'profile', built);
-  return { ok: true, ...built.kept, dropped: built.dropped.length, warnings: built.warnings };
+  // The highlights' facts, each checked against a page that was read
+  // (phase849, `city-facts.ts`). One that does not stand stays a place the
+  // film may show — the script is told to say only what its photos show.
+  const sitePages = (
+    (run.step_results.ingest as { pages?: Array<{ page: string; place: string }> } | undefined)
+      ?.pages ?? []
+  ).filter((p) => p.place !== city.name);
+  const highlights = await checkHighlights(researchedHighlights(run.step_results), {
+    city: city.name,
+    state: built.fundamentals.compare.against,
+    sitePages,
+  });
+  await saveStep(sb, run, 'profile', { ...built, highlights });
+  return {
+    ok: true,
+    ...built.kept,
+    highlights: `${highlights.filter((h) => h.verified).length} of ${highlights.length} facts stood`,
+    dropped: built.dropped.length,
+    warnings: built.warnings,
+  };
 }
 
 /**
