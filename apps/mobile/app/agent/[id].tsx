@@ -50,6 +50,7 @@ import { useAuthStore } from "../../state/auth";
 import { uploadsReady, useUploadsStore } from "../../state/uploads";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { haptics } from "../../lib/haptics";
+import { openShareSheet } from "../../lib/share/share-sheet";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -230,9 +231,27 @@ export default function SpotlightScreen() {
 			],
 		);
 
+	/**
+	 * The agent's own Spotlight opens the same panel as every other share
+	 * button — "Send link" or the video file, the one Rednote and Instagram
+	 * take (owner 2026-12-09: 「点击share应该和别的地方一样有两个选项」); the
+	 * server's file for this community is their live Spotlight. The super
+	 * admin on another agent's Spotlight still sends that agent's link.
+	 */
 	const share = () => {
 		const who = film?.owner ?? me;
 		if (!film?.community.slug || !who) return;
+		if (who.id === me?.id) {
+			const { city, state } = film.community;
+			openShareSheet({
+				kind: "community",
+				slug: film.community.slug,
+				name: film.community.name,
+				...(film.film ? { image: film.film.poster } : {}),
+				where: city ? `${city}, ${state}` : state,
+			});
+			return;
+		}
 		void Share.share({
 			url: shareUrl(film.community.slug, who.slug),
 			message: `${film.community.name} — a Neighborhood Spotlight by ${who.name}`,
