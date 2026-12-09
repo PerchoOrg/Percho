@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 19:57 UTC — phase854: a city's direction states only checked figures and tells the four compared sections the way every city does; under two minutes; Story on the admin strip — Roswell v3
+
+**Objective**: I compared Roswell's v2 direction with the eight finished city films and proposed changes; owner: 「时长在2分钟以内就好 开头单词一样没关系 表达的意思不同就行 每个城市保证有变化 其他的按照你总结的 落实到管线 尤其是必讲的部分加上规则 重新设计给我看」.
+**What the eight films do that v2 did not**: Homes = value vs Georgia + owner-occupied, then rent + household income vs Georgia; Commute = downtown miles and minutes + the road, then the city's average trip + its job centre or rail; Schools = a state rank and the graduation rate; Overview = a publisher's ranking (6 of 8); one or two callouts a line; a story hook (Bobby Jones's club, Hollywood saddles, the bag of sugar).
+**Actions** (`lib/cities/story.ts`, `tour-steps/city-story.ts`):
+- Order: `profile` first, then `story` — the step refuses without a profile, and the profile's figures (sources and prose stripped) are the only numbers it may print. Every callout is checked against them; `requiredFigures` reads from the profile what each compared section must put on screen (Overview a ranking; Homes value, rent, income; Commute downtown minutes, average trip; Schools a state standing, the graduation rate when the profile has one) and the step refuses a direction without them.
+- Schools, Homes, Commute two beats each at least; college only if it grants degrees inside the city ("a career or trade school does not count").
+- 90–116 s (assembly adds ~2.5 s), 9–12 beats of 8–14 s; one or two callouts a beat (`figures`).
+- A hook (the one true story people tell, and where), a `signature` name when the chapter is used; no praise words; every beat concrete (a figure, a digit, or its place's name); no traffic in the shot lists, besides people and single houses.
+- Openings: the same words as another city's are fine, the same point is not (prompt only).
+- Six attempts with the problems fed back. Admin strip (city): Profile → Story → Fetch POIs → … → Tag & Filter → Review → Script → Plan → Render → Assemble; Story runs on the Mac (`CITY_MAC_STEPS`), its chip shows beats · seconds · rules still open. The review page shows each section's share, the hook and whether every rule passed.
+**Result on Roswell** (run cbdab408, profile 189 s + story 46 s, revised from v2): every rule passed on the first answer. 10 beats, 110 s; Overview 22 · Homes 25 · Commute 20 · Schools 23 · Life 20 s. Hook: 1864, Union troops took the mills and the workers were sent north (Old Mill Park). Signature "Mill Town". Callouts: Niche #6 best suburb · $567,100 · 72% · $1,810 · $128,654 · 33 min · 27 min · Top 2% (Mountain Park Elem.) · Top 17% (Roswell High). No college (Gwinnett College is a career school). Page: percho.co/demos/roswell-story-v3/.
+**Open**: the highlights' own facts were carried over from v2 (a Zillow ZIP line under Martin's Landing) — not used for figures any more, still shown; the second Commute beat wants Perimeter Center's offices, which are outside the city; Bulloch Hall is still left out in favour of the 1864 story. The fetch and script steps do not yet read the story.
+
 ## 2026-12-09 19:52 UTC — phase853: the share video's closing page redrawn — the agent alone above, Percho's green band below
 
 **Note**: committed and merged as "phase852" (`1bc43089`, merge `f94c6657`) — another session had taken phase852 for Roswell's city direction minutes earlier; this entry is phase853.
