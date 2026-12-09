@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 18:10 UTC — phase848: demo — the Agents page told in pictures and video (share and Spotlight)
+
+**Objective**: Owner: 「landing page里 对于agent的功能 包括分享和spotlight 多用画面和视频来展示他们的benefit 你设计一下」. Today `/agents` says it in words: three text cards and a list of where the name appears, one still of the shared page.
+**Actions**: `apps/web/public/demos/agents-visual-v1/` (static, `noindex`, the site's look), top to bottom:
+- Headline as live, beside a Spotlight playing in place (tap pauses, "Sound on" button) — The View at Shiloh Ridge, Vivian's account (`d1ad56ca…`, stream `8452a60c…`): its first 20 s (the owner's own uploads — gate, streets, townhomes) and its last 4 s (her card), 600 wide, 4.4 MB.
+- **Share — "One tour, sent two ways."**: Send link = a drawn text bubble with the link's preview, beside today's capture of `/watch/c/the-view-at-shiloh-ridge?agent=vivzh123` on an iPhone 13 (her card + Contact); Download video = her carded share cut playing (`share-cuts/8452a60c…/6b018021….mp4`: 8 s with the mark, then its closing page), platforms underneath.
+- **Spotlight — "Your photos in. A narrated tour out."**: a drawn New spotlight picker with eight frames of those uploads checked → a strip of the finished tour in three groups: Your shots / What's nearby, added by Percho (Marietta Square, Kennesaw battlefield, the Square Market) / Your card. Three lines under it.
+- **"Your name travels with the tour."**: four tiles — the app's card (Laurel Springs frame with her portrait, an "Ask Vivian" pill and a drawn Call / Email), the tour's end card, the video's closing page, the voice switch (drawn, Percho | Mine).
+- Start in three steps; the closing line.
+**Decisions**: Shiloh Ridge, not Laurel Springs, carries the page — Laurel's material is Google contributors' photos stored with a not-for-publication note (phase475); only one frame of it is used, for the portrait. No current app screen recording exists of the share panel or the picker (the KW pitch's are pre-restyle), so those two are drawn, and said so on the page's note.
+**Issues**: Vivian's stored carded cut still ends on the old line "Feel the neighborhood first, then find your home." — it was made before `CUT_VERSION` 11 (phase811); the next request for it re-cuts (the key carries the version), so nothing is wrong for her, but the demo shows the old line.
+**Open — his**: the portrait tile shows a paid option (Live portrait) that is "Not available yet" for most agents; the closing-page card on the video is the paid part (`video_share_enabled`) — the page does not say which is paid, as the live page says nothing is charged today.
+**Next steps**: on his word, `(site)/agents/page.tsx` with these blocks, the media under `public/site/`.
+
 ## 2026-12-09 17:48 UTC — phase847.1: production OTA — the first film stays behind the opening question (phase847), 1.1.4 only
 
 **Objective**: ship phase847 (owner: 「ota」).
