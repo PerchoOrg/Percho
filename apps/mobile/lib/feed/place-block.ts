@@ -46,6 +46,7 @@
  * the city card's only (and correct) target.
  */
 import type { GlanceCell } from "@percho/shared/glance";
+import { abbreviateAddress } from "./abbreviate-address";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
 import { openingProgress } from "./opening";
@@ -128,7 +129,7 @@ export interface PlaceBlockModel {
 	 * 2026-12-08: the block's first line was the city while the name sat low
 	 * on the film. Null for every other card, and for a community from a
 	 * server that sends no such figures — those keep `lead` / `rest` / `cells`.
-	 * A place's own page keeps them too: its header already names the place.
+	 * A card in a place's own deck is named by `deckNamed` (phase823).
 	 *
 	 * A city's card is written the same way (phase801; owner, 2026-12-08:
 	 * 「city卡也保持一致的格式」): the city's name, then its county and state
@@ -260,6 +261,40 @@ export function homeSpecCells(card: ListingCardV3): GlanceCell[] {
 	if (card.yearBuilt !== undefined)
 		cells.push({ value: String(card.yearBuilt), label: "built" });
 	return cells;
+}
+
+/**
+ * What a card in a place's own deck opens on (phase823): the card's own name,
+ * as on the feed, not the page's. Owner, 2026-12-08: 「city卡点进去community后
+ * title应该显示community名字类似community card 同时显示是suwanee city下面的
+ * … 再点击home 应该也以home为主体title … title放地址如何？」.
+ *
+ *     Edinburgh                Suwanee, GA      a neighbourhood in a city's deck
+ *     1234 Oak Ln                Edinburgh      a home, its community after it
+ *
+ * A home's street address is its name; its community follows, else its
+ * locality. A community from a server without its own figures keeps the
+ * line's lead and figures under its name. Null for anything else.
+ *
+ * @param model the block as drawn — a photo home's cells already its specs
+ */
+export function deckNamed(
+	card: FeedCardV3 | undefined,
+	model: PlaceBlockModel,
+): PlaceBlockModel["named"] {
+	if (card?.kind === "listing") {
+		return {
+			name: abbreviateAddress(card.address),
+			where: card.communityName ?? card.locality ?? "",
+			cells: model.cells,
+		};
+	}
+	if (card?.kind === "community") {
+		return (
+			model.named ?? { name: card.name, where: model.lead, cells: model.cells }
+		);
+	}
+	return null;
 }
 
 export function placeBlockModel({

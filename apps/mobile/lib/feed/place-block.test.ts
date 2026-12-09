@@ -20,6 +20,7 @@ import type { GeoUnit } from "./geo-unit";
 import {
 	type PlaceBlockInput,
 	cellAccessibilityLabel,
+	deckNamed,
 	homeCells,
 	homeSpecCells,
 	isLetterFigure,
@@ -481,5 +482,51 @@ describe("home figures", () => {
 		expect(homeCells(listing({ bedBathSqft: "" }))).toEqual([
 			{ value: "$540,000", label: "list price" },
 		]);
+	});
+});
+
+describe("deckNamed — a card in a place's own deck opens on its own name", () => {
+	it("names a home by its street address, its community after it", () => {
+		const card = listing({
+			address: "4410 Hollow Court",
+			communityName: "River Green",
+			locality: "Canton, GA",
+			bedBathSqft: "4 bd · 3 ba · 2,910 sqft",
+		});
+		const drawn = { ...model({ card }), cells: homeSpecCells(card) };
+		expect(deckNamed(card, drawn)).toEqual({
+			name: "4410 Hollow Ct",
+			where: "River Green",
+			cells: homeSpecCells(card),
+		});
+	});
+
+	it("follows a home with its locality when it has no community", () => {
+		const card = listing({ locality: "Canton, GA" });
+		expect(deckNamed(card, model({ card }))?.where).toBe("Canton, GA");
+	});
+
+	it("keeps a community's own name block, its city after it", () => {
+		const named = [{ value: "$412K", label: "typical home" }];
+		const card = { ...RIVER_GREEN, glance: { ...GLANCE, named } };
+		expect(deckNamed(card, model({ card }))).toEqual({
+			name: "River Green",
+			where: "Canton",
+			cells: named,
+		});
+	});
+
+	it("names a community the server sent no own figures for", () => {
+		const card = { ...RIVER_GREEN, glance: GLANCE };
+		expect(deckNamed(card, model({ card }))).toEqual({
+			name: "River Green",
+			where: "Canton",
+			cells: GLANCE.cells,
+		});
+	});
+
+	it("names nothing else", () => {
+		expect(deckNamed(undefined, model())).toBeNull();
+		expect(deckNamed(tradeoff(), model({ card: tradeoff() }))).toBeNull();
 	});
 });

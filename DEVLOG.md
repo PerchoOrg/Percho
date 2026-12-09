@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 00:22 UTC — phase823: a place's own deck titles each card by its own name — a community over its city, a home by its address; no Map
+
+**Objective**: Owner: 「city卡点进去community后 title应该显示community名字类似community card 同时显示是suwanee city下面的 可以不要右边的map 因为explore里会有 / 再点击home 应该也以home为主体title 你设计一下 title放地址如何？」. In `/place` (a city's "Community ›" deck, a community's "Homes ›" deck) every card sat under the page's header — "Suwanee, GA / Communities", Map at the right — so the card in front was never named.
+**Actions** (`apps/mobile`):
+- `lib/feed/place-block.ts` — `deckNamed(card, model)`: a community → its own `named` block (name, then "Suwanee, GA" small at the far end, its three figures), or its name over the line's lead and figures when the server sent no `glance.named`; a home → its street address (`abbreviateAddress`) as the name, its community after it (else its locality), its figures as drawn (beds / baths / sqft / built for a photo home). Null for anything else. Tests in `place-block.test.ts`.
+- `components/feed/PlaceBlock.tsx` — new `onBack`: the named block draws the back disc before the name. The header's and the name row's back disc are one `BackDisc`.
+- `app/(tabs)/feed.tsx` — in a city or community deck, a card with a `deckNamed` block is drawn named, with `onBack` and no Map. The page's header ("Suwanee, GA / Communities") is left for the deck's end and an empty deck. The Search finder's list deck (`focus.kind === "list"`) is unchanged.
+**Decisions**: The home's title is the address, as he suggested — it is the one thing that names a home; its community is the small text after it, so in a city's deck the buyer still sees which neighbourhood it is in. The card's green foot still says price + address + locality, so in a deck the street is said twice; left as is (the card is the same everywhere) — trimming the foot in decks is a one-line follow-up if he finds it repetitive. No "more" disc on a deck home (there was none before either).
+**Verified**: mobile tsc 0, vitest 1358/1358, biome clean on the changed files (the one `useExhaustiveDependencies` warning in feed.tsx is old). Not seen on a phone.
+**Next steps**: his look on the phone; an OTA on his word.
+
 ## 2026-12-09 00:08 UTC — phase822.1: production OTA — the You tab's Recent shows every film watched (phase822), all three runtimes, narrow; a race with phase821.2 on 33, put right
 
 **Objective**: Owner: 「ota」 after phase822.
