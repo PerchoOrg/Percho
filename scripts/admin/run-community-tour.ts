@@ -18,6 +18,9 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble --off-air
+ *                      # cut it without putting it on show; `pnpm film:review` shows and
+ *                      # releases it (phase841)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -127,12 +130,22 @@ function parseArgs(): {
     city: argv.includes('--city'),
     notesOnly: argv.includes('--notes-only'),
     fresh: argv.includes('--fresh'),
+    offAir: argv.includes('--off-air'),
     ...(agentFilm ? { agentFilm } : {}),
   };
 }
 
 async function main() {
-  const { slug, steps, runId: explicitRun, city, agentFilm, notesOnly, fresh } = parseArgs();
+  const {
+    slug,
+    steps,
+    runId: explicitRun,
+    city,
+    agentFilm,
+    notesOnly,
+    fresh,
+    offAir,
+  } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
   const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
@@ -225,7 +238,9 @@ async function main() {
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
-  const { runGenerate } = await import('../../apps/web/lib/poi/tour-steps/generate.js');
+  const { runGenerate, fallBackRefusedShots } = await import(
+    '../../apps/web/lib/poi/tour-steps/generate.js'
+  );
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
   const { runExplore } = await import('./community-explore-step.js');
 
@@ -318,6 +333,18 @@ async function main() {
         // rendering: the assembly skips a shot whose clip is not ready, and
         // the film comes up short with no error anywhere.
         await waitForClips(sb, runId as string, scope);
+        // A Seedance shot that was refused plays as Ken Burns instead of
+        // being skipped (`fallBackRefusedShots`, phase841).
+        {
+          const settled = await getRun(sb, runId as string, scope);
+          const swapped = settled ? await fallBackRefusedShots(sb, settled) : 0;
+          const replanned = swapped > 0 ? await getRun(sb, runId as string, scope) : null;
+          if (replanned) {
+            console.log(`\n  ${swapped} refused Seedance shot(s) → Ken Burns`);
+            await runGenerate(sb, replanned);
+            await waitForClips(sb, runId as string, scope);
+          }
+        }
         break;
       case 'explore':
         // Community only: a city's page is built by its own scripts, and an
@@ -333,7 +360,20 @@ async function main() {
         if (!(result as { skipped?: boolean }).skipped) await saveStep(sb, run, 'explore', result);
         break;
       case 'assemble':
-        result = await runAssemble(sb, run, undefined, undefined, true, agentFilm);
+        result = await runAssemble(
+          sb,
+          run,
+          undefined,
+          undefined,
+          true,
+          agentFilm,
+          undefined,
+          offAir,
+        );
+        if (!('error' in result)) {
+          const [filmId] = (result as { assemblyIds?: string[] }).assemblyIds ?? [];
+          if (filmId) result = { ...result, film: await waitForFilm(sb, filmId, scope) };
+        }
         break;
     }
     const secs = ((Date.now() - startedAt) / 1000).toFixed(0);
@@ -396,6 +436,41 @@ async function waitForClips(
     }
     process.stdout.write(`\r  rendering ${pending} clip(s)…      `);
     await new Promise((r) => setTimeout(r, 5_000));
+  }
+}
+
+/**
+ * Wait for the worker to cut the film this run just queued, and say how it
+ * came out (phase841). `assemble` only enqueues; a batch that moved on at once
+ * never learned that a film failed or came out short of its plan.
+ */
+async function waitForFilm(
+  // biome-ignore lint/suspicious/noExplicitAny: service client
+  sb: any,
+  assemblyId: string,
+  scope: import('../../apps/web/lib/poi/tour-steps/scope.js').TourScope,
+): Promise<{ id: string; status: string; shots: number; error?: string }> {
+  const { assembliesTableOf } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
+  const deadline = Date.now() + 30 * 60_000;
+  for (;;) {
+    const { data } = await sb
+      .from(assembliesTableOf(scope))
+      .select('id, status, ordered_clips, error')
+      .eq('id', assemblyId)
+      .maybeSingle();
+    if (data && (data.status === 'ready' || data.status === 'failed')) {
+      return {
+        id: data.id,
+        status: data.status,
+        shots: (data.ordered_clips ?? []).length,
+        ...(data.error ? { error: data.error } : {}),
+      };
+    }
+    if (Date.now() > deadline) {
+      return { id: assemblyId, status: 'not finished after 30 min', shots: 0 };
+    }
+    process.stdout.write('\r  cutting the film…      ');
+    await new Promise((r) => setTimeout(r, 10_000));
   }
 }
 
@@ -547,10 +622,16 @@ function summarise(step: Step, result: unknown): string {
         : `${r.links} links${((r.warnings as string[] | undefined) ?? [])
             .map((w) => `\n  WARNING ${w}`)
             .join('')}`;
-    case 'assemble':
-      return r.approved
-        ? `enqueued ${(r.ordered as unknown[] | undefined)?.length ?? 0} clips — worker renders it`
-        : 'not approved';
+    case 'assemble': {
+      if (!r.approved) return 'not approved';
+      const film = r.film as { status?: string; shots?: number; error?: string } | undefined;
+      const planned = (r.ordered as unknown[] | undefined)?.length ?? 0;
+      if (!film) return `enqueued ${planned} clips — worker renders it`;
+      if (film.status !== 'ready') return `FAILED — ${film.error ?? film.status}`;
+      return `${film.shots} of ${planned} shots in the film${
+        film.shots === planned ? '' : '\n  WARNING the film is short of its plan'
+      }`;
+    }
   }
 }
 
