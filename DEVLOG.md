@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 19:45 UTC — phase851.1: demo — closing page round 2: the agent alone above, Percho's code, mark and line below
+
+**Objective**: Owner on `/demos/end-card-v1`: 「a agent部分应该 去掉小区的部分 重新设计二维码以及percho logo和vision 放在下面 现在有点乱」.
+**Actions**: `apps/web/public/demos/end-card-v2/` — A with the place taken off a carded page: kicker, face 56 u, name 15 u (11.5 u past 12 letters), brokerage and reach each on a line. The foot holds three things only — the code, icon + "Percho", the line; "Free on the App Store" dropped. Two feet: a green band the full width of the frame (code on white, left), and white under a hairline. The page with no sharer (the free file) puts the place on top — its picture large, its name — with the same foot.
+**Open — his**: band or white; whether the free page keeps the place on top.
+
 ## 2026-12-09 19:31 UTC — phase852: a city's direction names its schools at every level and keeps Life short; revised from the story he kept — Roswell v2
 
 **Objective**: owner on Roswell's first direction (phase850): 「high level里要尽量包括小学和初中高中还有大学等如果有的话 叙事还可以 life有点长可以对其他部分增加比重 你也可以参考sugerhill的视频」.
