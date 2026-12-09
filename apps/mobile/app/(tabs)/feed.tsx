@@ -104,7 +104,11 @@ import {
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
-import { homeSpecCells, placeBlockModel } from "../../lib/feed/place-block";
+import {
+	deckNamed,
+	homeSpecCells,
+	placeBlockModel,
+} from "../../lib/feed/place-block";
 import {
 	type DeckFocus,
 	type PlaceFocus,
@@ -1925,26 +1929,36 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							setMore({ card: photoHome, ...(openMap ? { openMap } : {}) }),
 					}
 				: undefined;
+		// Its price is on the card; the figures over it are the three the card
+		// leaves out.
+		const drawn = photoHome
+			? { ...model, cells: homeSpecCells(photoHome) }
+			: model;
+		// A city's or a neighbourhood's own deck (phase823): each card opens on
+		// its own name, as on the feed — a community over its city, a home's
+		// address over its community — with the way back before it and no Map
+		// (Explore has one). The page's own line is left for the deck's end.
+		const deckName =
+			focus && focus.kind !== "list" ? deckNamed(card, drawn) : null;
 		return (
 			<PlaceBlock
-				// Its price is on the card; the figures over it are the three
-				// the card leaves out.
-				model={
-					photoHome ? { ...model, cells: homeSpecCells(photoHome) } : model
-				}
+				model={deckName ? { ...drawn, named: deckName } : drawn}
 				facts={page.rows === "both"}
+				{...(deckName ? { onBack: backOrFeed } : {})}
 				header={
-					focus
-						? {
-								...placeHeader(focus, pool),
-								// A search's result holds places from many cities: the
-								// line under its count says where this one is.
-								...(focus.kind === "list" && card?.kind === "community"
-									? { subtitle: `${card.city}, ${card.state}` }
-									: {}),
-								onBack: backOrFeed,
-							}
-						: homeTitle
+					deckName
+						? undefined
+						: focus
+							? {
+									...placeHeader(focus, pool),
+									// A search's result holds places from many cities: the
+									// line under its count says where this one is.
+									...(focus.kind === "list" && card?.kind === "community"
+										? { subtitle: `${card.city}, ${card.state}` }
+										: {}),
+									onBack: backOrFeed,
+								}
+							: homeTitle
 				}
 				// A home's map is behind its title's "more" on the feed; on its
 				// neighbourhood's page the corner is Map again, on the home's own
@@ -1952,7 +1966,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// 2026-12-02: 「more homes 有点不协调 还是显示map」).
 				// No Map over a home at all since phase801 (owner, 2026-12-08:
 				// 「房子卡上面也不要这个map button」) — its map is on its own page.
-				onOpenMap={homeTitle || card?.kind === "listing" ? undefined : openMap}
+				onOpenMap={
+					deckName || homeTitle || card?.kind === "listing"
+						? undefined
+						: openMap
+				}
 				onOpenYou={() => router.navigate("/(tabs)/you")}
 				onOpenCell={
 					explore !== null

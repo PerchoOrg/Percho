@@ -201,6 +201,11 @@ interface PlaceBlockProps {
 				onMore?: (() => void) | undefined;
 		  }
 		| undefined;
+	/**
+	 * A card in a place's own deck (phase823): the way back, before the card's
+	 * name. The deck's cards open on their own names, as on the feed.
+	 */
+	onBack?: () => void;
 	/** Open the Explore page on a figure's part. Absent → figures are text. */
 	onOpenCell?: (cell: GlanceCell) => void;
 	/** A trade-off's "You tab": where the answers are kept and changed. */
@@ -213,6 +218,7 @@ export function PlaceBlock({
 	onOpenMap,
 	onOpenCell,
 	onOpenYou,
+	onBack,
 	header,
 }: PlaceBlockProps) {
 	const { width } = useWindowDimensions();
@@ -233,15 +239,23 @@ export function PlaceBlock({
 	if (named !== null) {
 		return (
 			<View style={styles.wrap}>
-				<View
-					style={styles.nameRow}
-					accessible
-					accessibilityRole="header"
-					accessibilityLabel={
-						named.where ? `${named.name}, ${named.where}` : named.name
-					}
-				>
-					<View style={styles.nameLine}>
+				<View style={styles.nameRow}>
+					{onBack !== undefined && (
+						<BackDisc
+							onPress={onBack}
+							k={k}
+							styles={styles}
+							extra={styles.nameBack}
+						/>
+					)}
+					<View
+						style={styles.nameLine}
+						accessible
+						accessibilityRole="header"
+						accessibilityLabel={
+							named.where ? `${named.name}, ${named.where}` : named.name
+						}
+					>
 						<Text
 							style={styles.name}
 							numberOfLines={1}
@@ -298,23 +312,7 @@ export function PlaceBlock({
 				{header !== undefined ? (
 					<>
 						{header.onBack !== undefined && (
-							<Pressable
-								onPress={header.onBack}
-								accessibilityRole="button"
-								accessibilityLabel="Back"
-								hitSlop={{
-									top: MAP_SLOP + TOUCH_SLOP,
-									bottom: MAP_SLOP + TOUCH_SLOP,
-									left: EDGE * k,
-									right: MAP_SLOP,
-								}}
-								style={({ pressed }) => [
-									styles.backDisc,
-									pressed && styles.backPressed,
-								]}
-							>
-								<View style={styles.backArm} />
-							</Pressable>
+							<BackDisc onPress={header.onBack} k={k} styles={styles} />
 						)}
 						<View
 							style={styles.headerTitle}
@@ -451,6 +449,40 @@ export function PlaceBlock({
 				</View>
 			)}
 		</View>
+	);
+}
+
+/** The way back: a round disc with a chevron, at the row's left edge. */
+function BackDisc({
+	onPress,
+	k,
+	styles,
+	extra,
+}: {
+	onPress: () => void;
+	k: number;
+	styles: BlockStyles;
+	extra?: BlockStyles["nameBack"];
+}) {
+	return (
+		<Pressable
+			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel="Back"
+			hitSlop={{
+				top: MAP_SLOP + TOUCH_SLOP,
+				bottom: MAP_SLOP + TOUCH_SLOP,
+				left: EDGE * k,
+				right: MAP_SLOP,
+			}}
+			style={({ pressed }) => [
+				styles.backDisc,
+				extra,
+				pressed && styles.backPressed,
+			]}
+		>
+			<View style={styles.backArm} />
+		</Pressable>
 	);
 }
 
@@ -790,9 +822,14 @@ function sheet(k: number) {
 		/** A community's name and, at the far end of its line, its city. */
 		nameRow: {
 			minHeight: PLACE_ROW * k,
-			justifyContent: "center",
+			flexDirection: "row",
+			alignItems: "center",
 		},
+		/** In a place's deck: the back disc, then the name. */
+		nameBack: { marginRight: NAME_CITY_GAP * k },
 		nameLine: {
+			flex: 1,
+			minWidth: 0,
 			flexDirection: "row",
 			alignItems: "baseline",
 			justifyContent: "space-between",

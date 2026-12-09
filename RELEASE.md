@@ -18,6 +18,9 @@ Agents and builders each have a page of their own, a tab away: what they can do
 with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
+### 2026-12-09
+- App: in a city's list of neighbourhoods, each neighbourhood is titled with its own name and its city, as on the feed, with no Map button beside it (the Map is on its Explore page). A home in those lists is titled with its street address and its neighbourhood
+
 ### 2026-12-08
 - App: "Are you an agent?" is asked once, at sign-in. The feed's first question no longer asks it again, and an agent's account sees no questions in the feed
 - App: the You tab's Recent now shows every film you've watched, as you watch it — not only the places you hearted or turned down. Taking back a heart or a thumbs-down there keeps the place in the row
