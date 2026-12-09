@@ -308,6 +308,14 @@ export interface AroundDTO {
   filmPlaces?: AroundPlaceDTO[];
 }
 
+/**
+ * The picture for a school nobody has a photo of (phase840): a white
+ * schoolhouse on the app's green, in the photo bucket. Owner 2026-12-09, on
+ * Twin Lakes' schools missing from the page after the film: 「要列出来给配个
+ * 什么logo图就好」. Its source is `scripts/admin/assets/school-tile.png`.
+ */
+export const SCHOOL_TILE_PATH = 'percho/school-tile.png';
+
 export interface AroundCandidate {
   poiId: string;
   name: string;
@@ -637,12 +645,15 @@ async function readAround(
     const poi = pois.get(r.poi_id);
     const photo = best.get(r.poi_id);
     const distanceM = r.distance_m ?? (poi && home ? metres(home, poi) : null);
-    if (!poi || !photo || distanceM == null) return [];
+    if (!poi || distanceM == null) return [];
     if (src.within && !src.within(poi)) return [];
     // Places of worship are on no page (CLAUDE.md, the films' own rule).
     if (isReligiousPlace({ name: poi.name, primaryType: poi.type, types: poi.types })) return [];
     const kind = aroundKind(poi.type, poi.types, r.intent_bucket ?? 'other', poi.name);
     if (!kind) return [];
+    // A school with no photo anywhere is still listed, on `SCHOOL_TILE_PATH`
+    // (phase840); any other place without one is left off.
+    if (!photo && kind !== 'schools') return [];
     return [
       {
         poiId: r.poi_id,
@@ -657,7 +668,7 @@ async function readAround(
         distanceM,
         lat: poi.lat,
         lng: poi.lng,
-        photoPath: preferredPhotoPath(photo),
+        photoPath: photo ? preferredPhotoPath(photo) : SCHOOL_TILE_PATH,
       },
     ];
   });
