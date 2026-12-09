@@ -84,7 +84,12 @@ interface Research {
   signature?: { name?: string; what?: string } | null;
 }
 
-function researchPrompt(city: string, state: string, year: number): string {
+function researchPrompt(
+  city: string,
+  state: string,
+  year: number,
+  keys: readonly string[],
+): string {
   return `You are researching ${city}, ${state} for a homebuyer's guide. Search the web and read the pages you cite.
 
 Return ONLY a JSON object, no prose:
@@ -106,7 +111,9 @@ RULES — an item that breaks one is thrown away:
 - planning: 2 to 4 things being planned or built now, or opened in the last three years.
 - schools: the best-ranked public schools at each level that serve the city (and a college inside it, if any), at most 12, each with the publisher's rank; the quote must contain the rank.
 - graduation: the four-year graduation rate of the city's high schools or its district, with the district or state as the "baseline" row, from the district or the state education department.
-- No crime or safety figures, and nothing about who lives there.`;
+- No crime or safety figures, and nothing about who lives there.
+
+THIS TIME answer only these keys, and leave the others out of the object: ${keys.join(', ')}.`;
 }
 
 /**
@@ -249,12 +256,24 @@ export async function buildCityFundamentals(
 
   // Research, then the check of every item against the page it cites.
   const now = new Date();
-  const asked = await askJson(researchPrompt(city.name, census.stateName, now.getUTCFullYear()), {
-    grounded: true,
-    maxOutputTokens: 12_000,
-  });
-  if (!asked.ok) return { error: 'research_failed', message: asked.error };
-  const found = asked.value as Research;
+  // Two questions, not one: the whole answer in one call ran past the model's
+  // output limit and came back cut off (Roswell, 9,350 characters). Each is
+  // asked again once if its answer cannot be read.
+  const ask = async (keys: readonly string[]) => {
+    const prompt = researchPrompt(city.name, census.stateName, now.getUTCFullYear(), keys);
+    const first = await askJson(prompt, { grounded: true, maxOutputTokens: 16_000 });
+    return first.ok ? first : askJson(prompt, { grounded: true, maxOutputTokens: 16_000 });
+  };
+  const [place, learning] = await Promise.all([
+    ask(['rankings', 'history', 'planning', 'signature']),
+    ask(['schools', 'graduation', 'district']),
+  ]);
+  if (!place.ok) return { error: 'research_failed', message: place.error };
+  if (!learning.ok) warnings.push(`schools research not read: ${learning.error.slice(0, 120)}`);
+  const found = {
+    ...(place.value as Research),
+    ...(learning.ok ? (learning.value as Research) : {}),
+  } as Research;
 
   const pages = new Map<string, Promise<string | null>>();
   const page = (url: string) => {
