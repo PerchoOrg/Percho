@@ -1,5 +1,6 @@
 import { jsonIn } from '@/lib/cities/ask';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
+import { parseIdentityAnswer } from '@/lib/cities/place-identity-answer';
 import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
@@ -8,6 +9,7 @@ import {
   fitCallout,
   offeredPhotos,
   paceProblems,
+  placeProblems,
   scriptPlaces,
   shapeProblems,
   unknownFigures,
@@ -341,5 +343,85 @@ describe('directedBeats', () => {
       'line 3 has no "beat" from 1 to 3',
       'beat 3 has no line — every beat is told',
     ]);
+  });
+});
+
+describe('placeProblems', () => {
+  const place = (
+    name: string,
+    ids: string[],
+    bucket = 'schools',
+    general = false,
+  ): ScriptPlace => ({
+    key: 'P',
+    poiId: `poi-${name}`,
+    name,
+    chapter: null,
+    fact: null,
+    general,
+    made: false,
+    bucket,
+    photos: ids.map((id) => ({ id }) as PoolPhoto),
+  });
+  const places = [
+    place('Crabapple Middle School', ['crab0001']),
+    place('Roswell High School', ['rhs00001']),
+    place('Roswell', ['view0001'], 'other', true),
+  ];
+  const shot = (photo: string, label?: string) => ({
+    photo,
+    ...(label ? { callout: { type: 'stat', big: 'Top 2%', label } } : {}),
+  });
+  const short = (id: string) => id;
+  it("refuses a callout on another place's photo, and one naming a place with no photo", () => {
+    expect(
+      placeProblems(
+        [
+          {
+            chapter: 'schools',
+            shots: [
+              shot('crab0001', 'Mountain Park Elementary School'),
+              shot('rhs00001', 'Crabapple Middle School'),
+            ],
+          },
+        ],
+        places,
+        short,
+        ['Mountain Park Elementary School'],
+        'Roswell',
+      ),
+    ).toEqual([
+      "line 1's callout names Mountain Park Elementary School, which has no photo — say its figure, but put no callout of it on screen",
+      "line 1's callout about Crabapple Middle School sits on a photo of Roswell High School — put it on a photo of Crabapple Middle School",
+    ]);
+  });
+  it('refuses a city view under a Schools line, and passes a callout on its own place', () => {
+    expect(
+      placeProblems(
+        [
+          {
+            chapter: 'schools',
+            shots: [shot('view0001'), shot('crab0001', 'Crabapple Middle School')],
+          },
+        ],
+        places,
+        short,
+        [],
+        'Roswell',
+      ),
+    ).toEqual([
+      "line 1 is about schools but photo view0001 is Roswell — a Schools line plays schools' photos only",
+    ]);
+  });
+});
+
+describe('parseIdentityAnswer', () => {
+  it('reads a verdict, and is unsure of anything else', () => {
+    expect(parseIdentityAnswer('{"verdict":"no","why":"Roswell, New Mexico"}')).toEqual({
+      verdict: 'no',
+      why: 'Roswell, New Mexico',
+    });
+    expect(parseIdentityAnswer('```json\n{"verdict":"maybe"}\n```').verdict).toBe('unsure');
+    expect(parseIdentityAnswer('no json').verdict).toBe('unsure');
   });
 });

@@ -41,8 +41,12 @@ import {
   highlightsOf,
 } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
+import { writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
+import { showsPlace } from '@/lib/cities/place-identity';
 import { STORY_MODEL } from '@/lib/cities/story';
+import { mapLimit } from '@/lib/utils/map-limit';
 import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
+import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { cityFundamentalsSchema } from './city-profile';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
 
@@ -111,6 +115,8 @@ export interface ScriptPlace {
   general: boolean;
   /** The pipeline's own place — general views, a neighbourhood's footage — not one research named. */
   made: boolean;
+  /** Its tour bucket: 'schools' for a school (phase862). */
+  bucket?: string;
   photos: PoolPhoto[];
 }
 
@@ -176,6 +182,7 @@ export function scriptPlaces(
       fact: highlight?.verified || highlight?.story_id ? (highlight?.fact ?? null) : null,
       general,
       made: !highlight,
+      bucket: first.bucket,
       photos: offeredPhotos(own, general ? PHOTOS_OF_THE_CITY : PHOTOS_PER_PLACE),
     });
   }
@@ -322,6 +329,75 @@ export function unnamedPlaces(
   return problems;
 }
 
+const NAME_STOP = new Set(
+  `the of and at park school high middle elementary center centre city historic district hall
+  square`.split(/\s+/),
+);
+
+/**
+ * What a line's pictures get wrong about its places (phase862), one line per
+ * problem. PURE.
+ *
+ *   A callout that names a place sits on that place's own photo — Roswell's
+ *   third cut put Mountain Park Elementary's "Top 2%" over Crabapple Middle,
+ *   and Crabapple's over the Crabapple Center shopping sign. A place with no
+ *   photo of its own gets no callout.
+ *   A Schools line plays schools' photos only.
+ */
+export function placeProblems(
+  lines: ReadonlyArray<DraftLine & { chapter?: string }>,
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  /** Places the film may name that hold no usable photo. */
+  photoless: readonly string[],
+  cityName: string,
+): string[] {
+  const placeOf = new Map<string, ScriptPlace>();
+  for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
+  const city = cityName.toLowerCase().split(/\s+/);
+  const words = (name: string) =>
+    name
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 2 && !NAME_STOP.has(w) && !city.includes(w));
+  const named = (label: string) => {
+    const said = new Set(label.toLowerCase().split(/[^a-z0-9]+/));
+    const hit = (name: string) => {
+      const w = words(name);
+      return w.length > 0 && w.every((x) => said.has(x));
+    };
+    const place = places.find((p) => !p.general && hit(p.name));
+    if (place) return { name: place.name, place };
+    const none = photoless.find(hit);
+    return none ? { name: none, place: null } : null;
+  };
+  const problems: string[] = [];
+  lines.forEach((line, i) => {
+    const n = i + 1;
+    for (const shot of line.shots ?? []) {
+      const at = placeOf.get(shot.photo ?? '');
+      if (line.chapter === 'schools' && at && at.bucket !== 'schools') {
+        problems.push(
+          `line ${n} is about schools but photo ${shot.photo} is ${at.name} — a Schools line plays schools' photos only`,
+        );
+      }
+      const label = `${String(shot.callout?.label ?? '')} ${String(shot.callout?.big ?? '')}`;
+      const who = shot.callout ? named(label) : null;
+      if (!who) continue;
+      if (!who.place) {
+        problems.push(
+          `line ${n}'s callout names ${who.name}, which has no photo — say its figure, but put no callout of it on screen`,
+        );
+      } else if (at && who.place.poiId !== at.poiId) {
+        problems.push(
+          `line ${n}'s callout about ${who.name} sits on a photo of ${at.name} — put it on a photo of ${who.name}`,
+        );
+      }
+    }
+  });
+  return problems;
+}
+
 /**
  * Where a cut drags: a photo held past `MAX_SHOT_S` (its line needs another
  * photo), or a film past `MAX_FILM_S`. A Seedance clip is four seconds
@@ -440,10 +516,11 @@ THE LINES
 - Keep what each beat says. Tighten it so it is spoken in about its seconds (2.3 words a second). A line is at most 26 words: a beat that needs more is two lines with the same "beat". Never invent a new claim.
 - A figure is said rounded in words; its exact value goes on the CALLOUT, as listed under the beat, on the shot it belongs to (each line's callouts on different shots). A year is written in digits. A callout's "big" is the figure alone, at most 12 characters ("$567,100", "Top 17%", "33 min"); its "label" at most 64; its "source" at most 48 ("U.S. Census Bureau, ACS 2020–2024").
 - Every line names the place it is over, and the first names ${input.city}.
+- A callout that names a place sits on that place's OWN photo. A place with no photo in PLACES may be said, never put on screen.
 - No praise words. Nothing about who lives there. No crime or safety.
 
 THE PHOTOS
-- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat a neighbourhood's photos, a Schools beat another school's, any other the city's general views — never a picture of something else the line is not about.
+- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat a neighbourhood's photos, a Schools beat another SCHOOL's (a Schools line plays schools' photos only), any other the city's general views — never a picture of something else the line is not about.
 - A photo is used once. A place is told under one line, except the city's general views.
 - Seedance: "seedance": true on at most 3 shots, the opening first — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
 
@@ -655,10 +732,21 @@ export async function runCityScript(
     ...(p.rejected ? { rejected: p.rejected } : {}),
   }));
 
+  // Photos the identity check found to be of somewhere else (phase862); and
+  // the names a line may say with no photo of their own.
+  const refused = new Set<string>();
+  const checked = new Map<string, { verdict: string; why: string }>();
+  const photoless = highlights
+    .filter((h) => !places.some((p) => p.name === h.name))
+    .map((h) => h.name);
+
   let problems: string[] = [];
   let last: string | null = null;
   let attempts = 0;
   for (; attempts < ATTEMPTS; attempts++) {
+    const live = places
+      .map((p) => ({ ...p, photos: p.photos.filter((ph) => !refused.has(ph.id)) }))
+      .filter((p) => p.photos.length > 0);
     const asked = await askJson(
       scriptPrompt({
         city: city.name,
@@ -666,7 +754,7 @@ export async function runCityScript(
         facts: fundamentals.data,
         angle: research?.narrative_angle ?? null,
         signature: saved?.signature ?? null,
-        places,
+        places: live,
         short,
         usedOrders,
         problems,
@@ -697,9 +785,10 @@ export async function runCityScript(
     const beatOfLine = (n: number) => lines[n - 1]?.beat ?? n;
     problems = [
       ...beatProblems,
+      ...placeProblems(lines, live, short, photoless, city.name),
       ...shapeProblems(
         lines,
-        places,
+        live,
         short,
         direction
           ? {
@@ -724,7 +813,7 @@ export async function runCityScript(
       ),
       ...unnamedPlaces(
         lines,
-        places,
+        live,
         short,
         city.name,
         // A beat's second line goes on from its first.
@@ -778,6 +867,46 @@ export async function runCityScript(
     const cut = buildCityFilm({ profile: profile.data, photos: filmPhotos });
     problems.push(...cut.problems, ...paceProblems(cut));
     if (problems.length > 0) continue;
+
+    // Is each photo of the place it is filed under? A neighbourhood's own
+    // listing photos are its own; everything else is looked at once.
+    const toCheck = cut.shots
+      .map((sh) => pool.find((p) => p.id === sh.photo_id))
+      .filter((p): p is PoolPhoto => !!p && p.source !== 'community_site' && !checked.has(p.id));
+    if (toCheck.length > 0) {
+      const { data: paths } = await sb
+        .from('poi_photos')
+        .select('id, storage_path')
+        .in(
+          'id',
+          toCheck.map((p) => p.id),
+        );
+      const stateName = String(fundamentals.data.compare.against ?? city.state);
+      await mapLimit(toCheck, 6, async (p) => {
+        const path = paths?.find((r) => r.id === p.id)?.storage_path;
+        if (!path) return;
+        const url = sb.storage.from(POI_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+        checked.set(p.id, await showsPlace(url, p.place, city.name, stateName));
+      });
+    }
+    const wrong = cut.shots.flatMap((sh) => {
+      const v = checked.get(sh.photo_id);
+      return v?.verdict === 'no' ? [{ id: sh.photo_id, why: v.why }] : [];
+    });
+    if (wrong.length > 0) {
+      for (const w of wrong) refused.add(w.id);
+      await writeCityVerdicts(
+        sb,
+        run.entity_id,
+        wrong.map((w) => w.id),
+        { status: 'rejected', reason: 'not this place — the identity check' },
+      );
+      problems = wrong.map(
+        (w) =>
+          `photo ${short(w.id)} is not what its place says it is (${w.why}) — it is withdrawn; choose another`,
+      );
+      continue;
+    }
 
     // A reader that cannot search checks the lines against the facts.
     const usedPhotos = profile.data.film.lines.flatMap((l) =>
