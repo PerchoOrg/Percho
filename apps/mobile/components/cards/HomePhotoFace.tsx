@@ -45,6 +45,7 @@
  * page and a sideways one still does.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
+import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer } from "expo-video";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -78,6 +79,7 @@ import {
 	stripItems,
 	stripLayout,
 } from "../../lib/feed/photo-strip";
+import { homeAddressLine, homeSpecLine } from "../../lib/feed/place-block";
 import {
 	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
@@ -117,6 +119,13 @@ interface HomePhotoFaceProps {
 	/** Absent when the title over the card has "more", which holds Share. */
 	onShare?: () => void;
 	onHide?: () => void;
+	/**
+	 * On its neighbourhood's deck (phase826; owner off `/demos/deck-titles-v3`,
+	 * 「透明2」): the card carries all its facts, and the photos run to its
+	 * bottom under them — a green that is clear at its top edge and deepest
+	 * at the button (`SHEET_GREENS`).
+	 */
+	overlay?: boolean;
 }
 
 export function HomePhotoFace({
@@ -128,6 +137,7 @@ export function HomePhotoFace({
 	deckGesture,
 	onShare,
 	onHide,
+	overlay = false,
 }: HomePhotoFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
 	const toggleSaved = useSavedStore((s) => s.toggle);
@@ -184,8 +194,12 @@ export function HomePhotoFace({
 		},
 	);
 
+	/** The sheet laid over the photos, on a deck; the track and hint stay above it. */
+	const [sheetH, setSheetH] = useState(0);
+	const under = overlay ? sheetH : 0;
+
 	const length = layout.length;
-	const trackH = box ? box.h - 2 * 14 : 0;
+	const trackH = box ? box.h - under - 2 * 14 : 0;
 	const stripStyle = useAnimatedStyle(() => ({
 		transform: [{ translateY: -offset.value }],
 	}));
@@ -294,7 +308,10 @@ export function HomePhotoFace({
 							))}
 						</Animated.View>
 					)}
-					<View style={styles.track} pointerEvents="none">
+					<View
+						style={[styles.track, { bottom: 14 + under }]}
+						pointerEvents="none"
+					>
 						<Animated.View style={[styles.thumb, thumbStyle]} />
 					</View>
 					<View style={styles.count} pointerEvents="none">
@@ -303,7 +320,10 @@ export function HomePhotoFace({
 						</Text>
 					</View>
 					{!learnt && !manual && (
-						<View style={styles.hint} pointerEvents="none">
+						<View
+							style={[styles.hint, overlay && { bottom: under + 16 }]}
+							pointerEvents="none"
+						>
 							<Text style={styles.hintText}>
 								Touch to browse at your own pace
 							</Text>
@@ -311,7 +331,7 @@ export function HomePhotoFace({
 					)}
 					{/* With the listing, on its photo: FMLS's logo (VOW 12.3(i)) and
 					    its number (IDX 13.7.b). */}
-					{!!fmlsNumber && (
+					{!!fmlsNumber && !overlay && (
 						<View style={styles.fmls} pointerEvents="none">
 							<FmlsLogo />
 							<Text style={styles.fmlsNumber}>{fmlsNumber}</Text>
@@ -353,42 +373,101 @@ export function HomePhotoFace({
 					: {})}
 			/>
 
-			<View style={styles.foot} onTouchStart={arm(EXPLORE_TAP_TARGET)}>
-				<View style={styles.footText}>
-					<Text
-						style={styles.price}
-						numberOfLines={1}
-						adjustsFontSizeToFit
-						minimumFontScale={0.8}
-					>
-						{card.priceLabel || abbreviateAddress(card.address)}
-					</Text>
-					{!!card.priceLabel && (
-						// Whole, on as many lines as it takes (owner, 2026-12-02:
-						// 「地址如果太长要分行显示 不能省略」).
-						<Text style={styles.address}>
-							{[abbreviateAddress(card.address), card.locality]
-								.filter(Boolean)
-								.join(", ")}
+			{overlay ? (
+				<LinearGradient
+					colors={SHEET_GREENS}
+					locations={SHEET_STOPS}
+					style={styles.sheet}
+					onLayout={(e) => setSheetH(e.nativeEvent.layout.height)}
+					onTouchStart={arm(EXPLORE_TAP_TARGET)}
+				>
+					<View style={styles.sheetTop}>
+						<Text
+							style={[styles.price, styles.shade, styles.sheetPrice]}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.8}
+						>
+							{card.priceLabel || abbreviateAddress(card.address)}
+						</Text>
+						{/* FMLS's logo and number stay with the listing, on the sheet
+						    now that the photo's corner is under it. */}
+						{!!fmlsNumber && (
+							<View style={styles.sheetFmls} pointerEvents="none">
+								<FmlsLogo />
+								<Text style={styles.fmlsNumber}>{fmlsNumber}</Text>
+							</View>
+						)}
+					</View>
+					{!!homeSpecLine(card) && (
+						<Text style={[styles.specs, styles.shade]}>
+							{homeSpecLine(card)}
 						</Text>
 					)}
+					<Text style={[styles.address, styles.shade]}>
+						{homeAddressLine(card)}
+					</Text>
+					{!!card.communityName && (
+						<Text style={[styles.address, styles.shade]}>
+							In {card.communityName}
+						</Text>
+					)}
+					<View
+						style={styles.sheetExplore}
+						accessibilityRole="button"
+						accessibilityLabel="Explore this home"
+					>
+						<Text style={styles.exploreLabel}>Explore this home ›</Text>
+					</View>
+				</LinearGradient>
+			) : (
+				<View style={styles.foot} onTouchStart={arm(EXPLORE_TAP_TARGET)}>
+					<View style={styles.footText}>
+						<Text
+							style={styles.price}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.8}
+						>
+							{card.priceLabel || abbreviateAddress(card.address)}
+						</Text>
+						{!!card.priceLabel && (
+							// Whole, on as many lines as it takes (owner, 2026-12-02:
+							// 「地址如果太长要分行显示 不能省略」).
+							<Text style={styles.address}>
+								{[abbreviateAddress(card.address), card.locality]
+									.filter(Boolean)
+									.join(", ")}
+							</Text>
+						)}
+					</View>
+					{/* The way into the home's page, said as a button (owner,
+					    2026-12-02: 「房子卡片没有一个明显的button可以看详情」). The
+					    whole foot is armed; this is what says so. */}
+					<View
+						style={styles.explore}
+						accessibilityRole="button"
+						accessibilityLabel="Explore this home"
+					>
+						<Text style={styles.exploreLabel}>Explore ›</Text>
+					</View>
 				</View>
-				{/* The way into the home's page, said as a button (owner,
-				    2026-12-02: 「房子卡片没有一个明显的button可以看详情」). The
-				    whole foot is armed; this is what says so. */}
-				<View
-					style={styles.explore}
-					accessibilityRole="button"
-					accessibilityLabel="Explore this home"
-				>
-					<Text style={styles.exploreLabel}>Explore ›</Text>
-				</View>
-			</View>
+			)}
 		</View>
 	);
 }
 
 const PILL = "rgba(14,13,11,0.55)";
+/**
+ * The sheet over a deck home's photos: clear at its top edge, then the app's
+ * green deepening to the button — the most photo where the type is fewest.
+ */
+const SHEET_GREENS = [
+	"rgba(14,69,52,0)",
+	"rgba(14,69,52,0.55)",
+	"rgba(14,69,52,0.88)",
+] as const;
+const SHEET_STOPS = [0, 0.22, 1] as const;
 /** Type on the green foot: the price, then the address. */
 const ON_GREEN = "#FFFFFF";
 const ON_GREEN_2 = "rgba(255,255,255,0.84)";
@@ -489,4 +568,48 @@ const styles = StyleSheet.create({
 		backgroundColor: "#FFFFFF",
 	},
 	exploreLabel: { ...textStyles.headline, fontSize: 16, color: colors.accent },
+	sheet: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 0,
+		paddingHorizontal: 16,
+		// Room for the clear top edge before the price.
+		paddingTop: 40,
+		paddingBottom: 16,
+		gap: 4,
+	},
+	sheetTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+	sheetPrice: { flexShrink: 1 },
+	sheetFmls: {
+		marginLeft: "auto",
+		height: 24,
+		paddingLeft: 3,
+		paddingRight: 8,
+		borderRadius: 6,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		backgroundColor: "rgba(255,255,255,0.94)",
+	},
+	specs: {
+		...textStyles.body,
+		fontSize: 15,
+		fontWeight: "600",
+		color: ON_GREEN,
+	},
+	/** Type laid on a photo keeps a faint shadow, so a bright sky does not eat it. */
+	shade: {
+		textShadowColor: "rgba(0,0,0,0.35)",
+		textShadowOffset: { width: 0, height: 1 },
+		textShadowRadius: 3,
+	},
+	sheetExplore: {
+		marginTop: 10,
+		minHeight: 44,
+		borderRadius: 12,
+		alignItems: "center",
+		justifyContent: "center",
+		backgroundColor: "#FFFFFF",
+	},
 });

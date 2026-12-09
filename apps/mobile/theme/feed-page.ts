@@ -144,3 +144,20 @@ export function feedPage(width: number, contentHeight: number): FeedPage {
 		rows: "none",
 	};
 }
+
+/**
+ * A neighbourhood's homes, on its own deck (phase826; owner, 2026-12-09, off
+ * `/demos/deck-titles-v3`, 「透明2」): every card there is a home, and a home
+ * says all it has on its own card. The row over it is only the way back and
+ * "Next home", so the figures row and the gap before it are given to the
+ * card, which grows up into them. Nothing else on the page moves.
+ */
+export function homesDeckPage(page: FeedPage, width: number): FeedPage {
+	if (page.rows !== "both" || page.cardHeight === 0) return page;
+	const k = headerScale(width);
+	return {
+		...page,
+		rows: "place",
+		cardHeight: page.cardHeight + (ROW_GAP + FACTS_ROW) * k,
+	};
+}

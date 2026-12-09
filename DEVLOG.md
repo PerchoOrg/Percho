@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 03:01 UTC — phase826: a neighbourhood's homes deck — a taller card that carries all its facts over its photos (v3's 「透明2」); Back + "Next home ›" on top
+
+**Objective**: Owner off `/demos/deck-titles-v3` and `-v4`: 「选上一版的透明2」.
+**Actions** (`apps/mobile`):
+- `theme/feed-page.ts` — `homesDeckPage`: on a screen with both block rows, the row stays and the figures row + its gap go to the card (`(ROW_GAP + FACTS_ROW) · k` taller); the page's total height is unchanged. Test in `theme/card-aspect.test.ts`.
+- `app/(tabs)/feed.tsx` — `homesDeck = focus.kind === "community"` (that deck holds only homes: `placeDeck` deals listings alone there, and the city deck is communities only while `LISTINGS_IN_APP` is false). Page from `homesDeckPage`; a home's block is `header` with no title, Back (`backOrFeed`) and `next` — "Next home" (or "Next" before a non-home) → `pager.page(1)`, absent on the last card; `HomePhotoFace` gets `overlay`.
+- `components/feed/PlaceBlock.tsx` — `header.next`: a pill in Map's place; an empty title draws no title.
+- `components/cards/HomePhotoFace.tsx` — `overlay`: the strip runs to the card's bottom; over it a `LinearGradient` sheet, clear at its top edge → 55 % green at 22 % → 88 % at the bottom, holding price (+ FMLS logo and number, moved off the photo's corner, which the sheet covers), `homeSpecLine` ("6 beds · 5 baths · 5,361 sqft · Built 1997"), `homeAddressLine` (street, locality, ZIP), "In <community>", and a full-width white "Explore this home ›". Faint text shadow. The progress track and the "Touch to browse" hint sit above the sheet (its measured height). The whole sheet arms Explore, as the foot did.
+- `lib/feed/place-block.ts` — `homeSpecLine`, `homeAddressLine` (tests); `deckNamed` loses its home branch (phase823's address-as-title is superseded).
+**Decisions**: "In Grand Cascades" is text, not the demo's link — in this deck the community is the place the buyer just came from, and Back goes there. No blur (no native module; would need a store build). Feed home cards untouched.
+**Verified**: mobile tsc 0, vitest 1360/1360, biome clean on the changed files (feed.tsx's old dependency warning aside). **Not seen on a phone** — no simulator here: the sheet's height over a short photo and the FMLS pill beside a long price are unchecked by eye.
+**Next steps**: his look via Metro; an OTA on his word.
+
 ## 2026-12-09 01:45 UTC — phase823.4: demo v4 — three more ways for a deck home to show more photo
 
 **Objective**: Owner off v3: 「还有别的方案吗」.
