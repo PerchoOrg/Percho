@@ -326,16 +326,21 @@ export function selectSurroundingPois({
   byBucket.set('schools', schoolsFree.slice(slotsLeft));
 
   for (let round = 0; kept.length < budget; round++) {
-    let placed = false;
+    // A round where every bucket's place is already seated is not the end:
+    // only a round where no bucket has a place left is. Until phase825 the
+    // first stopped the loop — IveyBrooke's incumbents held every bucket's
+    // first place, so Big Creek Park and two Roswell parks, third and fourth
+    // among the outdoors, never got a round, and the film had 7 of 9 places.
+    let more = false;
     for (const b of bucketOrder) {
       const id = byBucket.get(b)?.[round];
       if (!id) continue;
+      more = true;
       if (kept.includes(id)) continue;
       kept.push(id);
-      placed = true;
       if (kept.length >= budget) break;
     }
-    if (!placed) break; // every bucket exhausted
+    if (!more) break; // every bucket exhausted
   }
   return kept;
 }

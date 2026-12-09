@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { capCommercialPois, commercialAllowance, oneStorePerChain, surroundingCut } from './photos';
+import {
+  capCommercialPois,
+  commercialAllowance,
+  oneStorePerChain,
+  selectSurroundingPois,
+  surroundingCut,
+} from './photos';
 
 /** Avensong's surrounding places on 2026-12-04, with their distance in miles. */
 const AVENSONG: Record<string, [string, number]> = {
@@ -173,5 +179,39 @@ describe('surroundingCut', () => {
     const open = surroundingCut(harlow);
     expect(open).toHaveLength(9);
     expect(open).toEqual(expect.arrayContaining([...harlow.incumbents]));
+  });
+});
+
+describe('selectSurroundingPois', () => {
+  it('keeps going past a round whose places are all seated already (phase825)', () => {
+    const kinds: Record<string, string> = {
+      wills: 'outdoor',
+      greenway: 'outdoor',
+      bigCreek: 'outdoor',
+      roswell: 'outdoor',
+      mill: 'outdoor',
+      mainEvent: 'kids',
+      hembree: 'schools',
+      mansell: 'transit',
+      pickleball: 'fitness',
+      ameris: 'nightlife',
+    };
+    const order = Object.keys(kinds);
+    const kept = selectSurroundingPois({
+      surrounding: order,
+      bucketOf: (id) => kinds[id] ?? 'other',
+      scoreOf: (id) => order.length - order.indexOf(id),
+      incumbents: new Set([
+        'wills',
+        'greenway',
+        'mainEvent',
+        'hembree',
+        'pickleball',
+        'ameris',
+        'mansell',
+      ]),
+    });
+    expect(kept).toHaveLength(9);
+    expect(kept).toEqual(expect.arrayContaining(['bigCreek', 'roswell']));
   });
 });

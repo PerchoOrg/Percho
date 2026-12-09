@@ -18,6 +18,7 @@ import {
   durationFor,
   isPanorama,
   isTooLowRes,
+  onScreenS,
   overflow,
   scheduleClips,
   scheduleInOrder,
@@ -485,9 +486,9 @@ describe('scheduleClips — golden fixture', () => {
     }
   });
 
-  it('lands the film inside the 45-50s target', () => {
+  it('lands the film inside the target on screen, crossfades taken off', () => {
     const { clips } = plan();
-    const total = clips.reduce((n, c) => n + c.duration_s, 0);
+    const total = onScreenS(clips.map((c) => c.duration_s));
     expect(total).toBeGreaterThanOrEqual(TOUR_TARGET_MIN_S);
     expect(total).toBeLessThanOrEqual(TOUR_TARGET_MAX_S);
   });
@@ -572,7 +573,7 @@ describe('scheduleClips — degenerate inputs', () => {
       chip_label: `Place ${i}`,
     }));
     const { clips, warnings } = scheduleClips(annotations, photos);
-    const total = clips.reduce((n, c) => n + c.duration_s, 0);
+    const total = onScreenS(clips.map((c) => c.duration_s));
     expect(total).toBeLessThanOrEqual(TOUR_TARGET_MAX_S);
     expect(total).toBeGreaterThanOrEqual(TOUR_TARGET_MIN_S);
     for (const c of clips) {

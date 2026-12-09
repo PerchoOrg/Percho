@@ -22,6 +22,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 04:27 UTC — phase827: films measured on screen and aimed at 55–65 s; the budget's round-robin no longer stops early; more of what I cut by hand is now the pipeline's
+
+**Objective**: after phase825 the re-plans of batch 3 films 6–10 (credits topped up by the owner) still came out at 48–55 s with some films short of places, and the contact sheets still showed things I had been cutting by hand. Fix each in the pipeline, not in the films.
+**Actions**:
+- `scheduler.ts`: `onScreenS` — the target is held on screen, crossfades taken off. The clips' plain sum was held to [50, 65] and a half-second crossfade between every two clips left the films at 48–55 s. Target now [55, 65] on screen (owner: 「1分钟左右」).
+- `photos.ts` `selectSurroundingPois`: the round-robin stopped at the first round that seated nothing new — a round whose places were all incumbents already. IveyBrooke's incumbents held every bucket's first place, so Big Creek Park and two Roswell parks never got a round (7 of 9 places). It now stops only when no bucket has a place left.
+- `shots.ts`:
+  - `showsPeople` also counts a crowd named in the description (audience, concert, "during an evening event" …) — the Ameris Bank Amphitheatre's lawn full of people, filed background by the Curator;
+  - `runPlan` makes up to eight people passes (Ameris has a crowd in most of its photos; the third pass ended on one);
+  - `isEditorialReject` adds a building site ("under construction"), a parking lot as the subject, an advert in the frame (movie poster, billboard; the phase527 exception for "a bus shelter with a movie poster" is gone);
+  - `isNotOwnPlace` adds a storefront or a mixed-use development described as one (Crate & Barrel and a plaza played as IveyBrooke's own);
+  - `sameScene`: whole-description match across the community act's amenity groups and within them (one pergola from two sources, one lawn from Google and the community's site).
+- Tests for each; `vitest lib/poi lib/feed lib/communities` 947 passed; tsc clean.
+**Results** (plans, before render): Harlow 18 shots/9 places/54 s · Hemingway 16/8/53.5 s · Heritage 21/9/59.5 s · Hillbrooke 21/9/61.5 s · IveyBrooke 16/8/54.5 s, each narration written fresh.
+**Issues**: the Curator tags Hillbrooke's "dog park" playground as no people with a child on a spring rider; a stadium track cropped to a red band in the same film. Left for the owner rather than cut by hand. Heritage still opens on the Chattahoochee Nature Center (phase708 keeps the live opener) — his call pending.
+**Next steps**: renders off air, then gap and contact-sheet checks and the review page.
+
 ## 2026-12-09 03:35 UTC — phase826.1: production OTA — deck cards titled by their own name (phase823) and the homes deck's taller card (phase826), all three runtimes, narrow
 
 **Objective**: Owner: 「ota」 after phase826.

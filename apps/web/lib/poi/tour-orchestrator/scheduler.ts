@@ -11,6 +11,7 @@
  * canvas has to throw away (pixels).
  */
 
+import { TOUR_XFADE_S } from '../../feed/tour-segments';
 import { amenityOrder } from './amenity';
 import type {
   DominantSubject,
@@ -98,9 +99,17 @@ export const DURATION_MAX = 4.5;
 // About a minute (owner 2026-12-08: 「总体时间控制在60秒左右」), with
 // `SURROUNDING_POI_BUDGET` lowered to match so clips are not crushed to their
 // floor. A community film's (and a Spotlight's) only — a city film plans
-// elsewhere.
-export const TOUR_TARGET_MIN_S = 50;
+// elsewhere. Measured ON SCREEN, after the crossfades (`onScreenS`): until
+// phase827 the clips' plain sum was held to [50, 65], and with a half-second
+// crossfade between every two clips batch 3's films played 48–55 s.
+export const TOUR_TARGET_MIN_S = 55;
 export const TOUR_TARGET_MAX_S = 65;
+
+/** A film's length on screen: its clips, less the crossfades between them. PURE. */
+export function onScreenS(durations: readonly number[]): number {
+  const sum = durations.reduce((n, d) => n + d, 0);
+  return sum - TOUR_XFADE_S * Math.max(0, durations.length - 1);
+}
 /** Durations move in half seconds; anything finer is invisible on screen. */
 const DURATION_STEP = 0.5;
 /** Short side at/above which resolution stops shortening a clip. */
@@ -299,7 +308,7 @@ export function durationFor(
 }
 
 /**
- * Nudge clip lengths until the film lands in [45, 50]s.
+ * Nudge clip lengths until the film lands in [TOUR_TARGET_MIN_S, TOUR_TARGET_MAX_S] on screen.
  *
  * Per-clip duration is a judgement about that photo; film length is a
  * judgement about the viewer. Both matter, so the per-clip value sets the
@@ -313,7 +322,7 @@ export function durationFor(
 function fitTotalDuration(durations: number[], weights: number[], engines: Engine[]): boolean {
   const floorFor = (i: number) =>
     engines[i] === 'seedance' ? Math.max(DURATION_MIN, SEEDANCE_MIN_DURATION) : DURATION_MIN;
-  const total = () => durations.reduce((n, d) => n + d, 0);
+  const total = () => onScreenS(durations);
   // Longest-first when growing, shortest-first when trimming; index breaks
   // ties so the pass is deterministic.
   const order = durations.map((_, i) => i);
@@ -1098,7 +1107,7 @@ export function scheduleClips(
     c.duration_s = durations[i]!;
   });
   if (!fitted) {
-    const total = durations.reduce((n, d) => n + d, 0);
+    const total = onScreenS(durations);
     warnings.push({
       code: 'tour_duration_off_target',
       photo_id: '',

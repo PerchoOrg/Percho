@@ -261,8 +261,10 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   }
   // People up close leave the cut and the plan is made again without them;
   // the Curator tags a photo only once it is in a plan, so a replacement can
-  // bring its own crowd — three passes at most.
-  for (let pass = 0; pass < 3; pass++) {
+  // bring its own crowd — Ameris Bank Amphitheatre has a crowd in most of its
+  // photos, and three passes ended on one of them in Harlow's plan. Until
+  // none is found, eight passes at most.
+  for (let pass = 0; pass < 8; pass++) {
     const ids = (computed.shots as Array<{ photo_id?: string }>)
       .map((sh) => sh.photo_id)
       .filter((id): id is string => Boolean(id));

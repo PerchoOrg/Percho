@@ -4,6 +4,7 @@ import {
   initialVerdict,
   isEditorialReject,
   isNotOwnPlace,
+  sameScene,
   showsPeople,
 } from './shots';
 
@@ -58,7 +59,7 @@ describe('initialVerdict — the editorial rejects', () => {
     }
     for (const description of [
       'A welcoming sign at Harvest Farm with the park logo in the center.',
-      'Bus stop shelter with a movie poster advertisement.',
+      // A bus shelter's movie poster stayed here until phase825 (`AD_IN_FRAME`).
       'Stone entrance sign for Little Mulberry Park.',
       'Brick entrance wall with the community logo and a fountain.',
       'A storefront sign with the Kroger logo above the doors.',
@@ -218,7 +219,7 @@ describe("a car seat and a child's statue (phase825)", () => {
       true,
     );
     expect(said('A school entrance seen through the windshield, a cone on the road.')).toBe(true);
-    expect(said('A parking lot with a car and a tree.')).toBe(false);
+    expect(said('A quiet street with a car parked under a tree.')).toBe(false);
   });
 
   it('drops a statue of a child, not a statue', () => {
@@ -258,5 +259,84 @@ describe('showsPeople (phase825)', () => {
 
   it('keeps a photo the Curator has not tagged', () => {
     expect(showsPeople(null, none)).toBe(false);
+  });
+});
+
+describe('batch 3 re-plans, phase825: what the contact sheets still showed', () => {
+  const said = (description: string) =>
+    isEditorialReject({ primary_category: 'landscape', description });
+
+  it('drops a building site, a parking lot and an advert', () => {
+    expect(said('Aerial view of the East Forsyth High School campus under construction.')).toBe(
+      true,
+    );
+    expect(said('Row of townhomes under construction by Stanley Martin Homes.')).toBe(true);
+    expect(said('Parking lot with painted paw prints leading toward the athletic fields.')).toBe(
+      true,
+    );
+    expect(
+      said('Bus stop shelter with a movie poster advertisement at the Mansell Park & Ride.'),
+    ).toBe(true);
+    expect(said('A wooden boardwalk past a parking area at the trailhead.')).toBe(false);
+  });
+
+  it('counts a crowd the Curator filed as background', () => {
+    expect(
+      showsPeople(
+        { has_visible_people: true, people_prominence: 'background' },
+        { description: 'Wide-angle view of the Ameris Bank Amphitheatre during an evening event.' },
+      ),
+    ).toBe(true);
+  });
+
+  it('keeps a shop out of the community act', () => {
+    expect(
+      isNotOwnPlace({
+        primary_category: 'street_perspective',
+        description:
+          'Storefront of Crate & Barrel in an outdoor mixed-use retail and residential area.',
+      }),
+    ).toBe(true);
+    expect(
+      isNotOwnPlace({
+        primary_category: 'open_space',
+        description:
+          'Public plaza area within a mixed-use development featuring a large metal sculpture.',
+      }),
+    ).toBe(true);
+  });
+
+  it('knows one lawn from two sources', () => {
+    expect(
+      sameScene(
+        'A wide exterior shot of the IveyBrooke residential community showing a large manicured lawn, landscaping, and apartment/townhome buildings in the background.',
+        'A wide, grassy community lawn area with a residential building and a pergola-covered patio in the background.',
+        'IveyBrooke',
+      ),
+    ).toBe(true);
+    expect(
+      sameScene(
+        'A wide exterior shot of the IveyBrooke residential community showing a large manicured lawn, landscaping, and apartment/townhome buildings in the background.',
+        'A wide, grassy community lawn area in front of multi-story residential buildings and a pergola at IveyBrooke Community.',
+        'IveyBrooke',
+      ),
+    ).toBe(true);
+  });
+
+  it('knows one pergola from two sources', () => {
+    expect(
+      sameScene(
+        'A community amenity area featuring a paved patio with a dark wood pergola, a stone fire pit, and landscaped green space with a wooded backdrop.',
+        'A pergola over a paved patio area with a fire pit in a community greenspace.',
+        'IveyBrooke',
+      ),
+    ).toBe(true);
+    expect(
+      sameScene(
+        'Aerial view of a community swimming pool and clubhouse.',
+        'Aerial view of community tennis courts surrounded by trees.',
+        'Harlow',
+      ),
+    ).toBe(false);
   });
 });
