@@ -345,6 +345,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const sessionHydrated = useFeedSession((s) => s.hydrated);
 	const recordSwipe = useFeedSession((s) => s.recordSwipe);
 	const recordView = useFeedSession((s) => s.recordView);
+	const recordShown = useFeedSession((s) => s.recordShown);
 	const hideForGood = useFeedSession((s) => s.hide);
 	const recordInterest = useFeedSession((s) => s.recordInterest);
 	const recordSkip = useFeedSession((s) => s.recordSkip);
@@ -729,6 +730,15 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	deckRef.current = deck;
 	deckIds.current = deck.map((c) => c.id);
 	activeIndexRef.current = activeIndex;
+
+	// The card in front goes into the You tab's RECENT as it arrives, so the
+	// strip holds the films watched and not only the ones given a verdict
+	// (phase822; owner: 「刷过的片子没进 Recent」).
+	const inFront = deck[activeIndex];
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new card in front is the trigger; the same card in a re-dealt deck is not shown again
+	useEffect(() => {
+		if (inFront && sessionHydrated) recordShown(inFront, Date.now());
+	}, [inFront?.id, sessionHydrated, recordShown]);
 
 	const appendPage = useCallback(() => {
 		const s = useFeedSession.getState();

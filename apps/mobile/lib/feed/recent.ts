@@ -26,6 +26,14 @@
  * card was in the deck (2026-08-22); city films put it back (phase327), and
  * the card's hide button needs somewhere its verdict can be taken back from.
  *
+ * ── Every film shown, not only the verdicts (phase822) ──────────────────────
+ *
+ * Owner, 2026-12-08: 「you tab recent里没有实时更新」 — 「刷过的片子没进
+ * Recent」. Since a swipe stopped being a verdict (phase414) only a heart or a
+ * thumbs-down reached the list, so a buyer who had watched ten films found it
+ * unchanged. A place now goes in as it comes to the front of the deck, with no
+ * verdict; a heart or a thumbs-down given later is written onto the same row.
+ *
  * Pure: no react, no store, no clock — `at` is supplied by the caller.
  */
 import type { FeedCardV3, SwipeVerdict } from "./card-types";
@@ -36,8 +44,9 @@ export const RECENT_CAP = 30;
 export interface RecentEntry {
 	id: string;
 	kind: "listing" | "community" | "area";
-	verdict: SwipeVerdict;
-	/** Epoch ms of the swipe. */
+	/** The heart ("right") or the thumbs-down ("left"); absent when only seen. */
+	verdict?: SwipeVerdict;
+	/** Epoch ms of the verdict, or of the film coming to the front. */
 	at: number;
 	/** The card's own headline — an address, or a community's or city's name. */
 	title: string;
@@ -61,11 +70,12 @@ export interface RecentEntry {
 export type RecentPlace = Omit<RecentEntry, "verdict" | "at" | "weight">;
 
 /**
- * Snapshot one swipe, or `null` when the card is not one the You tab lists.
+ * Snapshot one swipe — or, with no verdict, one card shown — or `null` when
+ * the card is not one the You tab lists.
  */
 export function recentEntryFor(
 	card: FeedCardV3,
-	verdict: SwipeVerdict,
+	verdict: SwipeVerdict | undefined,
 	at: number,
 	weight?: number,
 ): RecentEntry | null {
@@ -73,7 +83,7 @@ export function recentEntryFor(
 		return {
 			id: card.id,
 			kind: "listing",
-			verdict,
+			...(verdict ? { verdict } : {}),
 			at,
 			title: card.address,
 			// Price and place only. `bedBathSqft` is a three-part string that
@@ -89,7 +99,7 @@ export function recentEntryFor(
 		return {
 			id: card.id,
 			kind: "community",
-			verdict,
+			...(verdict ? { verdict } : {}),
 			at,
 			title: card.name,
 			subtitle: `${card.city}, ${card.state}`,
@@ -102,7 +112,7 @@ export function recentEntryFor(
 		return {
 			id: card.id,
 			kind: "area",
-			verdict,
+			...(verdict ? { verdict } : {}),
 			at,
 			title: card.unit.name,
 			subtitle: card.unit.state,
@@ -121,11 +131,23 @@ export function recentEntryFor(
  * once fresh inventory runs out: without this the same home could occupy three
  * rows of a five-row list with three different verdicts, of which only the
  * newest is true.
+ *
+ * A place seen again keeps the verdict its row had: being shown a liked film
+ * once more does not take the heart away.
  */
 export function pushRecent(
 	list: readonly RecentEntry[],
 	entry: RecentEntry,
 	cap: number = RECENT_CAP,
 ): readonly RecentEntry[] {
-	return [entry, ...list.filter((e) => e.id !== entry.id)].slice(0, cap);
+	const had = list.find((e) => e.id === entry.id);
+	const row =
+		entry.verdict === undefined && had?.verdict !== undefined
+			? {
+					...entry,
+					verdict: had.verdict,
+					...(had.weight !== undefined ? { weight: had.weight } : {}),
+				}
+			: entry;
+	return [row, ...list.filter((e) => e.id !== entry.id)].slice(0, cap);
 }
