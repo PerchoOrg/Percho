@@ -44,6 +44,7 @@ import {
 	blockHeight,
 	cardWidthFor,
 	feedPage,
+	homesDeckPage,
 } from "./feed-page";
 
 const FEED = readFileSync("app/(tabs)/feed.tsx", "utf8");
@@ -211,5 +212,29 @@ describe("the shipping lineup", () => {
 				`${name}: card is ${k.toFixed(2)}x the source width`,
 			).toBeLessThan(1.18);
 		}
+	});
+});
+
+describe("homesDeckPage — a neighbourhood's homes", () => {
+	it("gives the figures row to the card, and the page stays the feed's height", () => {
+		for (const [w, h] of [
+			[375, 652],
+			[390, 700],
+			[430, 790],
+		] as const) {
+			const feed = feedPage(w, h);
+			const homes = homesDeckPage(feed, w);
+			expect(homes.rows).toBe("place");
+			expect(homes.cardHeight).toBeGreaterThan(feed.cardHeight);
+			// Block + gap + card: the same sum, so nothing under it moves.
+			expect(blockHeight(w, "place") + homes.cardHeight).toBeCloseTo(
+				blockHeight(w, "both") + feed.cardHeight,
+			);
+		}
+	});
+
+	it("leaves a screen with no figures row as it is", () => {
+		const small = { cardWidth: 300, cardHeight: 400, rows: "place" as const };
+		expect(homesDeckPage(small, 320)).toBe(small);
 	});
 });
