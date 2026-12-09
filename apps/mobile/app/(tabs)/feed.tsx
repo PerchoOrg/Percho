@@ -310,13 +310,15 @@ const ANSWERED_HOLD_MS = 850;
 
 /**
  * How many cards past the one in front an opening question's answer leaves as
- * they are: none (phase759). What comes next depends on it — "just looking"
- * takes the budget away, "buying" puts the places that fit first — and the
- * next film should already be one that fits. The
- * neighbours are mounted but out of sight but for a strip, and the page does
- * not turn until the door has been open a moment (`ANSWERED_HOLD_MS`).
+ * they are: one — the first film, which has been loading behind the question
+ * since the deck opened (phase847; owner, 2026-12-09, 「e」). From phase759 it
+ * was none, so that film too would fit the answer; but it was swapped for one
+ * that then started cold, and a first-time buyer's first film was the slowest
+ * of all. What comes after it still follows the answer — "just looking" takes
+ * the budget at the next question slot away, "buying" puts the places that
+ * fit first.
  */
-const OPENING_HOLD = 0;
+const OPENING_HOLD = 1;
 
 /** What the Search tab holds now, for the deal (`search-signals.ts`). */
 function searchNow(): SearchSignals {
