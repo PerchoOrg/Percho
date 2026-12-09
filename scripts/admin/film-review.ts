@@ -10,6 +10,10 @@
  *       show beside the newest off-air cut, with shot order, narration and
  *       what to look at. Commit and push it; the owner reviews at
  *       https://www.percho.co/demos/<name>/index.html
+ *   pnpm film:review story <name> <city-slug> --city
+ *       writes the review page of a city's DIRECTION (phase850): the angle, the
+ *       storyline beat by beat, its highlights with their facts and whether
+ *       each fact's page says it — before anything is fetched.
  *   pnpm film:review live <slug…> [--city]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
@@ -166,6 +170,110 @@ async function page(name: string, slugs: string[]) {
   console.log(`after the push: https://www.percho.co/demos/${name}/index.html`);
 }
 
+const STORY_CSS = `body{margin:0;font:15px/1.55 -apple-system,"PingFang SC",sans-serif;color:#141414;background:#fff}main{max-width:900px;margin:auto;padding:20px 16px 48px}h1{font-size:22px;margin:0 0 4px;color:#0E4534}h2{font-size:18px;margin:28px 0 8px;color:#0E4534}p{margin:6px 0}.sub{color:#555;font-size:13px}.card{border:1px solid #e5e5e5;border-radius:12px;padding:12px 14px;margin:8px 0}.beat{display:grid;grid-template-columns:64px 1fr;gap:10px}.t{color:#0E4534;font-weight:600;font-size:13px}.t small{display:block;color:#777;font-weight:400}.say{font-size:16px}.shots{margin:6px 0 0;padding-left:18px;color:#444;font-size:13px}.fig{display:inline-block;margin-top:6px;font-size:13px;background:#F1F5F3;border-radius:6px;padding:2px 8px}.tag{display:inline-block;font-size:12px;border:1px solid #ccc;border-radius:10px;padding:0 7px;margin-right:4px;color:#555}.ok{color:#0E7A3E}.no{color:#B3261E}.un{color:#A15C00}a{color:#0E4534}`;
+
+/** The review page of a city's direction, from its newest run's `story` step. */
+async function storyPage(name: string, slug: string) {
+	const { data: place } = await sb
+		.from("cities")
+		.select("id, name")
+		.eq("slug", slug)
+		.maybeSingle();
+	if (!place) throw new Error(`${slug}: no such city`);
+	const { data: runs } = await sb
+		.from("city_tour_runs")
+		.select("id, step_results")
+		.eq("city_id", place.id)
+		.order("created_at", { ascending: false })
+		.limit(10);
+	type Fact = { text: string; url?: string; checked?: string };
+	type Story = {
+		model: string;
+		angle: string;
+		tone: string;
+		spine: { name: string; why: string };
+		opening: string;
+		order: string;
+		seconds: number;
+		highlights: Array<{
+			id: string;
+			name: string;
+			chapter: string;
+			why: string;
+			facts: Fact[];
+			shots: string[];
+		}>;
+		beats: Array<{
+			chapter: string;
+			seconds: number;
+			say: string;
+			highlights: string[];
+			shots: string[];
+			figure?: { value: string; label: string; source?: string };
+		}>;
+		left_out: Array<{ name: string; why: string }>;
+	};
+	const run = (runs ?? []).find(
+		(r) => (r.step_results as { story?: { beats?: unknown } }).story?.beats,
+	);
+	if (!run)
+		throw new Error(
+			`${slug}: no run has a story — run \`pnpm tour ${slug} --city --steps story\``,
+		);
+	const story = (run.step_results as { story: Story }).story;
+	const nameOf = new Map(story.highlights.map((h) => [h.id, h.name]));
+	const CHECK: Record<string, [string, string]> = {
+		"on its page": ["ok", "出处页面上有这句话"],
+		"not on its page": ["no", "出处页面上没有这句话"],
+		"page unreadable": ["un", "出处页面打不开（挡脚本或已失效）"],
+		"no page": ["no", "没给出处"],
+	};
+	let at = 0;
+	const beats = story.beats
+		.map((b) => {
+			const from = at;
+			at += b.seconds;
+			return `<div class="card beat"><div class="t">${from}–${at}s<small>${esc(b.chapter)}</small></div><div><div class="say">${esc(b.say)}</div>${
+				b.figure
+					? `<div class="fig">字幕 <strong>${esc(b.figure.value)}</strong> ${esc(b.figure.label)}${b.figure.source ? ` · ${esc(b.figure.source)}` : ""}</div>`
+					: ""
+			}<ul class="shots">${b.shots.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="sub">${b.highlights.map((h) => `<span class="tag">${esc(nameOf.get(h) ?? h)}</span>`).join("")}</p></div></div>`;
+		})
+		.join("");
+	const highlights = story.highlights
+		.map(
+			(h) =>
+				`<div class="card"><strong>${esc(h.id)} · ${esc(h.name)}</strong> <span class="tag">${esc(h.chapter)}</span><p>${esc(h.why)}</p>${h.facts
+					.map((f) => {
+						const [cls, label] = CHECK[f.checked ?? "no page"] ?? [
+							"no",
+							f.checked ?? "",
+						];
+						return `<p class="sub">· ${esc(f.text)} — <span class="${cls}">${label}</span>${f.url ? ` <a href="${esc(f.url)}">出处</a>` : ""}</p>`;
+					})
+					.join(
+						"",
+					)}<p class="sub">要拍的画面：${h.shots.map(esc).join("；")}</p></div>`,
+		)
+		.join("");
+	const title = `${place.name} · 影片定调（research）`;
+	const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${STORY_CSS}</style></head><body><main>
+<h1>${title}</h1><p class="sub">${esc(story.model)} 带搜索一次写出 · ${story.seconds} 秒 · ${story.beats.length} 段 · ${story.highlights.length} 个 highlights · 顺序 ${esc(story.order)}。这是取素材之前的方向，还没有取任何照片。旁白是草稿，最后的词由写稿步骤定。</p>
+<h2>基调</h2>
+<div class="card"><p><strong>一句话：</strong>${esc(story.angle)}</p><p><strong>主线：</strong>${esc(story.spine.name)} — ${esc(story.spine.why)}</p><p><strong>感觉：</strong>${esc(story.tone)}</p><p><strong>开场：</strong>${esc(story.opening)}</p></div>
+<h2>故事线</h2>${beats}
+<h2>Highlights 和事实</h2>${highlights}
+<h2>考虑过但没用</h2>${story.left_out.map((l) => `<div class="card"><strong>${esc(l.name)}</strong><p class="sub">${esc(l.why)}</p></div>`).join("")}
+</main></body></html>`;
+	const dir = resolve(__dirname, "../../apps/web/public/demos", name);
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(resolve(dir, "index.html"), html);
+	console.log(
+		`run ${run.id.slice(0, 8)} → apps/web/public/demos/${name}/index.html`,
+	);
+	console.log(`after the push: https://www.percho.co/demos/${name}/index.html`);
+}
+
 async function live(slugs: string[]) {
   for (const slug of slugs) {
     const { pending } = await filmsOf(slug);
@@ -188,6 +296,7 @@ async function live(slugs: string[]) {
 async function main() {
   if (command === 'page' && rest.length >= 2) return page(rest[0] as string, rest.slice(1));
   if (command === 'live' && rest.length >= 1) return live(rest);
+  if (command === 'story' && rest.length === 2) return storyPage(rest[0] as string, rest[1] as string);
   console.error(
     'Usage: pnpm film:review page <name> <slug…> [--city]\n       pnpm film:review live <slug…> [--city]',
   );

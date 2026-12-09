@@ -29,11 +29,17 @@ export function jsonIn(text: string): unknown {
  */
 export async function askJson(
   prompt: string,
-  opts: { grounded?: boolean; maxOutputTokens?: number; temperature?: number } = {},
+  opts: {
+    grounded?: boolean;
+    maxOutputTokens?: number;
+    temperature?: number;
+    /** A stronger model than the research default, for the film's direction (phase850). */
+    model?: string;
+  } = {},
 ): Promise<{ ok: true; value: unknown } | { ok: false; error: string }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, error: 'GEMINI_API_KEY not set' };
-  const model = process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
+  const model = opts.model ?? process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
   try {
     const res = await postJson(
       `${GEMINI_API_BASE}/${model}:generateContent`,

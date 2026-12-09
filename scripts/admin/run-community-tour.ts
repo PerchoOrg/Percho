@@ -37,6 +37,10 @@
 import { createClient } from '@supabase/supabase-js';
 
 const ALL_STEPS = [
+  // A city film's direction — angle, storyline, highlights, the pictures each
+  // needs — set by the strongest model first (`tour-steps/city-story.ts`,
+  // phase850). City only.
+  'story',
   'research',
   'resolve',
   'photos',
@@ -213,7 +217,7 @@ async function main() {
   // Reuse the newest run so a partial pipeline can be continued; `research`
   // makes a fresh one, matching what the Run button does on the page.
   let runId: string | undefined = explicitRun;
-  if (!runId && !steps.includes('research')) {
+  if (!runId && !steps.includes('research') && !steps.includes('story')) {
     const { data: latest } = await sb
       .from(scope.runsTable)
       .select('id')
@@ -269,6 +273,7 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
   );
   const { runSchoolSites } = await import('../../apps/web/lib/poi/tour-steps/school-sites.js');
+  const { runCityStory } = await import('../../apps/web/lib/poi/tour-steps/city-story.js');
   const { runCitySites } = await import('../../apps/web/lib/poi/tour-steps/city-sites.js');
   const { runCityHomes } = await import('../../apps/web/lib/poi/tour-steps/city-homes.js');
   const { runCityCommons } = await import('../../apps/web/lib/poi/tour-steps/city-commons.js');
@@ -316,6 +321,9 @@ async function main() {
     process.stdout.write(`${step} … `);
     let result: unknown;
     switch (step) {
+      case 'story':
+        result = city ? await runCityStory(sb, run) : { skipped: 'community film' };
+        break;
       case 'research':
         result = carried ? { reused: `run ${carried.from}` } : await runResearch(sb, run);
         break;
@@ -636,6 +644,14 @@ function summarise(step: Step, result: unknown): string {
       return `${r.added ?? 0} site photo(s) from ${r.pagesDone ?? 0} page(s)${
         r.pagesLeft ? `, ${r.pagesLeft} page(s) left — run ingest again` : ''
       }`;
+    case 'story':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.beats} beats, ${r.seconds} s, ${r.highlights} highlights, ${r.order}${(
+            (r.problems as string[] | undefined) ?? []
+          )
+            .map((p) => `\n  WARNING ${p}`)
+            .join('')}`;
     case 'commons':
       return r.skipped
         ? `skipped — ${r.skipped}`
