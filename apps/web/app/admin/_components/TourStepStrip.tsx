@@ -54,7 +54,10 @@ export type StepName =
   // A city's Wikimedia Commons photos (phase849).
   | 'commons'
   // A city film's direction, set before anything is fetched (phase854).
-  | 'story';
+  | 'story'
+  // The direction's wanted pictures, and the copies' fingerprints (phase859).
+  | 'shots'
+  | 'fingerprint';
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
@@ -68,6 +71,8 @@ export type StripStep =
   | 'review'
   | 'profile'
   | 'story'
+  | 'shots'
+  | 'fingerprint'
   | 'script'
   | 'plan'
   | 'generate'
@@ -207,6 +212,18 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
     hint: "photos from the schools' own sites",
     waitingHint: 'waiting for the Mac…',
   },
+  shots: {
+    name: 'shots',
+    label: 'Pictures',
+    hint: 'each picture the story asks for, searched',
+    waitingHint: 'waiting for the Mac…',
+  },
+  fingerprint: {
+    name: 'fingerprint',
+    label: 'Fingerprint',
+    hint: 'finds copies of one picture',
+    waitingHint: 'waiting for the Mac…',
+  },
   profile: {
     name: 'profile',
     label: 'Profile',
@@ -236,7 +253,9 @@ const CITY_ORDER: StripStep[] = [
   'commons',
   'listings',
   'schools',
+  'shots',
   'tag',
+  'fingerprint',
   'review',
   'script',
   'plan',

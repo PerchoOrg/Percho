@@ -68,7 +68,56 @@ export function namesPlace(title: string, place: string, city: string): boolean 
   );
 }
 
-async function search(query: string): Promise<CommonsFile[]> {
+/**
+ * Up to `max` of `files` stored on a place — licence and width checked, each
+ * file once per run (`taken`). How many were stored. Shared with the `shots`
+ * step (phase859).
+ */
+export async function storeCommonsFiles(
+  sb: TourDb,
+  poiId: string,
+  files: readonly CommonsFile[],
+  max: number,
+  taken: Set<string>,
+): Promise<number> {
+  const held = await heldHashes(sb, poiId);
+  let here = 0;
+  for (const f of files) {
+    if (here >= max) break;
+    if (taken.has(f.title) || !commonsLicenceOk(f.licence) || f.width < MIN_WIDTH_PX) continue;
+    taken.add(f.title);
+    try {
+      const res = await fetch(f.downloadUrl, {
+        headers: { 'User-Agent': USER_AGENT },
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!res.ok) continue;
+      const bytes = Buffer.from(await res.arrayBuffer());
+      const size = imageSizeOf(bytes);
+      if (!size) continue;
+      const stored = await storePhoto(sb, poiId, held, {
+        bytes,
+        contentType: res.headers.get('content-type') ?? 'image/jpeg',
+        width: size.width,
+        height: size.height,
+        source: 'wikimedia_commons',
+        // What a CC BY credit needs: who, which licence, and the file's page.
+        attribution: {
+          commons_title: f.title,
+          author: f.author,
+          licence: f.licence,
+          source_page: f.pageUrl,
+        },
+      });
+      if (stored) here += 1;
+    } catch {
+      // One file that will not download is not the step's failure.
+    }
+  }
+  return here;
+}
+
+export async function searchCommons(query: string): Promise<CommonsFile[]> {
   try {
     const res = await fetch(commonsSearchUrl(query, 30), {
       headers: { 'User-Agent': USER_AGENT },
@@ -92,40 +141,7 @@ export async function runCityCommons(sb: TourDb, run: RunRow) {
   const places: Array<{ place: string; found: number; added: number }> = [];
   let added = 0;
   const take = async (poiId: string, place: string, files: CommonsFile[], max: number) => {
-    const held = await heldHashes(sb, poiId);
-    let here = 0;
-    for (const f of files) {
-      if (here >= max) break;
-      if (taken.has(f.title) || !commonsLicenceOk(f.licence) || f.width < MIN_WIDTH_PX) continue;
-      taken.add(f.title);
-      try {
-        const res = await fetch(f.downloadUrl, {
-          headers: { 'User-Agent': USER_AGENT },
-          signal: AbortSignal.timeout(30_000),
-        });
-        if (!res.ok) continue;
-        const bytes = Buffer.from(await res.arrayBuffer());
-        const size = imageSizeOf(bytes);
-        if (!size) continue;
-        const stored = await storePhoto(sb, poiId, held, {
-          bytes,
-          contentType: res.headers.get('content-type') ?? 'image/jpeg',
-          width: size.width,
-          height: size.height,
-          source: 'wikimedia_commons',
-          // What a CC BY credit needs: who, which licence, and the file's page.
-          attribution: {
-            commons_title: f.title,
-            author: f.author,
-            licence: f.licence,
-            source_page: f.pageUrl,
-          },
-        });
-        if (stored) here += 1;
-      } catch {
-        // One file that will not download is not the step's failure.
-      }
-    }
+    const here = await storeCommonsFiles(sb, poiId, files, max, taken);
     added += here;
     places.push({ place, found: files.length, added: here });
   };
@@ -134,14 +150,14 @@ export async function runCityCommons(sb: TourDb, run: RunRow) {
     if (!h.place_id || h.kind === 'homes') continue;
     const poiId = await poiIdOf(sb, h.place_id);
     if (!poiId) continue;
-    const files = (await search(`${h.name} ${city.name} ${state}`)).filter((f) =>
+    const files = (await searchCommons(`${h.name} ${city.name} ${state}`)).filter((f) =>
       namesPlace(f.title, h.name, city.name),
     );
     if (files.length > 0) await take(poiId, h.name, files, FILES_PER_HIGHLIGHT);
   }
 
   // The city itself: streets, aerials, the things no listed place owns.
-  const ofCity = (await search(`${city.name}, ${state}`)).filter((f) =>
+  const ofCity = (await searchCommons(`${city.name}, ${state}`)).filter((f) =>
     wordsOf(city.name).every((w) => wordsOf(f.title).includes(w)),
   );
   if (ofCity.length > 0) {

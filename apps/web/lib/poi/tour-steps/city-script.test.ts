@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
   figuresIn,
+  offeredPhotos,
   paceProblems,
   scriptPlaces,
   shapeProblems,
@@ -268,5 +269,23 @@ describe('unnamedPlaces', () => {
         'Roswell',
       ),
     ).toEqual([]);
+  });
+});
+
+describe('offeredPhotos', () => {
+  const photo = (id: string, score: number, scene: string, sceneRank: number) =>
+    ({ id, score, scene, sceneRank }) as PoolPhoto;
+  it('offers at most two of one scene, and the best of every scene before a second', () => {
+    const got = offeredPhotos(
+      [
+        photo('a1', 0.9, 'a', 1),
+        photo('a2', 0.85, 'a', 2),
+        photo('a3', 0.8, 'a', 3),
+        photo('b1', 0.5, 'b', 1),
+        photo('c1', 0.4, 'c', 1),
+      ],
+      4,
+    );
+    expect(got.map((p) => p.id)).toEqual(['a1', 'a2', 'b1', 'c1']);
   });
 });

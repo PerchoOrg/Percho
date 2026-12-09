@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 20:59 UTC — phase859: a city's wanted pictures searched one by one; copies removed by picture fingerprint, scenes grouped by description; materials v2
+
+**Objective**: owner on phase857's comparison: 「指纹是可以真正去掉相同的照片 文字是帮助决定同一个场景要不要取多个照片 去哪一个更好看 信息量更大 开始做」 — with the four items I proposed (fingerprint dedupe, a cap on one kind of picture per place, the materials page by beat, the shot-by-shot search).
+**Actions**:
+- Migration 20261209230000: `poi_photos.dhash` (16 hex), applied with `db:push`; types added by hand (no local DB here).
+- `fingerprint` step (city, Mac): hashes every photo of every place linked to the city with Pillow in `.venv-render` (`scripts/admin/dhash.py`; `PERCHO_PYTHON` or the main checkout's venv from a worktree), then one cheap text call per beat's places (else per place) groups usable photos into scenes, best first — saved on the run (`fingerprint.scenes`).
+- `photo-pool.ts`: copies by fingerprint (≤8 bits) or bytes, whatever place they are filed under — the better scored / larger kept (`copiesOf`); scenes from the run's grouping, else word overlap (`sceneGroups`) — nothing dropped by words any more. New exclusions: traffic, gas stations, parking lots, information boards (`describesNoPlace`), single shops, animals as the subject; rowing crews and rafters count as people.
+- `shots` step (city, Mac): a cheap call turns each wanted picture into a Maps query and a Commons query; Maps finds are checked (area, worship, 15 km, limits except schools/transit), linked `approved`, 6 photos fetched; Commons finds filed under the beat's first place; `beat_places` saved.
+- `script`: offers at most 2 of a scene (`offeredPhotos`) and the beat's found places; a short beat borrows by chapter.
+- Materials page v2: each photo given to one beat; a beat short of its own borrows by chapter (Homes → neighbourhoods, Schools → other schools, Commute → roads, else city views); each wanted picture shown with what its search found.
+- Admin strip: Pictures (after School Sites) and Fingerprint (after Tag & Filter), both Mac steps.
+**Result on Roswell** (run cbdab408): 16 wanted pictures searched — 10 places found (Vickery Creek Old Mill Machine Shop, Historic Roswell Mill Covered Bridge, Roswell Riverwalk Trail, Roswell Historic District …), 15 Commons photos; 553 photos, 304 newly fingerprinted, 14 copies, 275 usable, 217 grouped into scenes. Page: percho.co/demos/roswell-materials-v2/.
+**Still thin**: the opening river aerial (nothing found); Georgia 400 (two night photos); the average-trip beat borrows trails and a road; Canton Street (shop fronts now excluded, one photo left); Mountain Park Elementary (none). The covered bridge from four viewpoints stays four scenes. The script has not been run on this.
 ## 2026-12-09 20:58 UTC — phase858: on a community's page a talking portrait clears the top row, and is the agent's button
 
 **Objective**: owner's screenshot of Laurel Springs (`laurel-springs-2`, Suwanee — Vivian's Spotlight is its only film): the talking portrait's circle sat under the status bar and over the heart and share discs.
