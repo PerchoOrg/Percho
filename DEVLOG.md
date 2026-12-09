@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 04:45 UTC — phase828: batch 3 films 6–10 rendered off air on the phase825/827 pipeline — for the owner's review
+
+**Objective**: show the owner the five films the new pipeline made (plan only, no hand trims) before anything else changes.
+**Actions**: rendered off air — Harlow 8ea089b3 (78 → 54 s), Hemingway e1076aaa (63 → 54 s), Heritage d540f62d (59 → 60 s), Hillbrooke b1216584 (79 → 62 s), IveyBrooke 857eaee0 (65 → 54 s). No SKIPs, no dropped lines, every take ends clean. Page /demos/batch3b-recut-v2/.
+**Issues**: pauses between lines up to 5.7 s (Hemingway after the parks line), 4.8 s (Heritage after the community line), 4.0 s (IveyBrooke), 3.7 s (Harlow). A narration-budget change (measured 2.45 words/s, at most 3 s of air per section) is written and tested in ws7 but NOT merged: the owner asked to see the films first — 「刚才关于空当时间的问题 不一定需要重新渲染 给我看看再说」 — and to review after every render before anything else is done (「对每次渲染完先让我review」). A re-plan + re-render with it was started and stopped at the plan step: no assembly was queued; the five runs' saved plans now carry the new narration, the rendered films do not.
+**Next steps**: his review of the five; then decide on the pauses.
+
 ## 2026-12-09 04:27 UTC — phase827: films measured on screen and aimed at 55–65 s; the budget's round-robin no longer stops early; more of what I cut by hand is now the pipeline's
 
 **Objective**: after phase825 the re-plans of batch 3 films 6–10 (credits topped up by the owner) still came out at 48–55 s with some films short of places, and the contact sheets still showed things I had been cutting by hand. Fix each in the pipeline, not in the films.
