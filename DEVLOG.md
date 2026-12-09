@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 03:35 UTC — phase826.1: production OTA — deck cards titled by their own name (phase823) and the homes deck's taller card (phase826), all three runtimes, narrow
+
+**Objective**: Owner: 「ota」 after phase826.
+**Actions**: `git diff 26d90f3d 32cb8e71 -- apps/mobile` (only phase823 + phase826 touched `apps/mobile` since phase822.1) applied with `git apply -3` on each runtime's last tag; per tree: fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
+- 1.1.4 (33) `8aeb975e…` on `ota/1138f195…`: clean apply → group **`7d35ce65-e25f-4eea-b1f7-5cd0db410ce6`** (tagged). 1360/1360.
+- 1.1.3 (27) `d4a72525…` on `ota/858a4c1c…`: three files conflicted — that tree has no phase801 (`named` has no `where`; the name row's city is `model.lead`) and no phase753 (`onOpenYou`, `opening`). Resolved by hand to the tree's shape: `deckNamed` returns `{ name, cells }`, the name row's label uses `model.lead`, Map hidden for `deckName || deckHome || homeTitle` (phase801's "no Map over any home" not carried). Tests adjusted to match → group **`ec9b523a-8586-4408-9103-e9f2c067fe6c`** (tagged). 1311/1311.
+- 1.1.2 (25) `e762540b…` on `ota/87e0fac2…`: 27's published diff applied clean → group **`d1fd1a4a-30e3-45d8-86e1-e5970de3b9ba`** (tagged). 1311/1311.
+**Issues**: none; `update:list` after the last publish shows the three new groups on top, nothing foreign between.
+**Resolution**: Live on the second cold start for all three. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Next steps**: Next narrow bases: 33 `ota/7d35ce65…`, 27 `ota/ec9b523a…`, 25 `ota/d1fd1a4a…`.
+
 ## 2026-12-09 03:01 UTC — phase826: a neighbourhood's homes deck — a taller card that carries all its facts over its photos (v3's 「透明2」); Back + "Next home ›" on top
 
 **Objective**: Owner off `/demos/deck-titles-v3` and `-v4`: 「选上一版的透明2」.
