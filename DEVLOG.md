@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 06:51 UTC — phase839: batch 3 finished — the last 16 films and the four school fixes live
+
+**Objective**: owner 「全部上线」 after reviewing /demos/batch3c-recut-v1/ and /demos/schools-fix-v1, v2.
+**Actions**: `created_at` → 2026-12-09 06:50:43 UTC for 18 films, each confirmed the newest ready non-agent cut of its community: Vickery bbbd2692, Water Oak Estates 6a89122f, White Columns 7bd30c86, Windermere 66a8e4c2, Woodmont 5aa5aeda, Cardinal Lake 915f590b, James Creek ac420363, Martin Springs 7ef96089, Medlock Bridge 2e624adc, Overlook at Peachtree Corners 0c496d94, Palisades at Sawnee Village 60287779, River Club 472ad336, River Green ae11e849, Sawnee Village 3b738357, Waterhaven 86beac63 (school), Harvest Park 7eaec9a3 (school), Twin Lakes 868f48d7 (schools named), Sterling on the Lake b1a6bdf3 (school-site photos). RELEASE.md bullet.
+**Results**: school audit of the 54 live community films — every film has a school shot except Twin Lakes (no usable school photo anywhere; the narration names all three with distances) and Fripp Island (no school within 7 mi). Batch 3's 26 films are all re-made.
+**Issues**: Highlights lists only places with a photo, so a school with none is still missing there (Twin Lakes' elementary and high, two of Sterling's) — an app change, asked of the owner. Martin Springs and Palisades each lost one narration line for room (left as rendered).
+**Next steps**: owner's call on the photo-less Highlights tile; FMLS contact-sheet reject classes into rules so that hand step goes.
+
 ## 2026-12-09 06:36 UTC — phase837: a school with no Google photo gets its own website's; a school with none at all is said in the narration
 
 **Objective**: owner 2026-12-09 on Twin Lakes (three schools found, Google has no photo of any): 「可以找学校官网 如果实在没有照片就先在介绍里说一下 至少buyer可以听到 再确认一下最后一页里highlights有schools的吧」.
