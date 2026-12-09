@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MIN_SECTION_SECONDS,
+  buildNarrationPrompt,
   buildSections,
   mergeShortSections,
   parseNarration,
@@ -283,5 +284,28 @@ describe('school progression phrasing', () => {
     ]) {
       expect(findSchoolAssignment(line), line).toEqual([]);
     }
+  });
+});
+
+describe('buildNarrationPrompt — schools with no picture (phase837)', () => {
+  const base = {
+    communityName: 'Twin Lakes',
+    city: 'Hoschton',
+    state: 'GA',
+    sections: buildSections([clip('amenities', 'Pool', 20)]),
+  };
+  it('asks for every school the film cannot show, with its distance', () => {
+    const prompt = buildNarrationPrompt({
+      ...base,
+      unseenSchools: [
+        { name: 'West Jackson Elementary School', miles: 1.8 },
+        { name: 'Jackson County High School', miles: 4.4 },
+      ],
+    });
+    expect(prompt).toContain('West Jackson Elementary School (1.8 mi)');
+    expect(prompt).toContain('Jackson County High School (4.4 mi)');
+  });
+  it('says nothing about schools when the film shows them', () => {
+    expect(buildNarrationPrompt(base)).not.toContain('SCHOOLS WITH NO PICTURE');
   });
 });

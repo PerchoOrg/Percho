@@ -39,6 +39,9 @@ const ALL_STEPS = [
   // (`tour-steps/listing-galleries.ts`, owner 2026-12-03). Before `tag`, so
   // these are tagged and filtered with everything else.
   'listings',
+  // A school's own website, for a school Google has no photo of
+  // (`tour-steps/school-sites.ts`, phase837). Before `tag`, like `listings`.
+  'schools',
   // `tag` was reachable only from the admin chip until 2026-09-03, which
   // made it unrunnable for photos that arrive outside the pipeline —
   // `ingest-community-photos.ts` creates amenity POIs after `photos` has
@@ -64,7 +67,14 @@ type Step = (typeof ALL_STEPS)[number];
  * reviews the approved AND rejected photos by hand between `photos` and `plan`
  * (2026-08-19); resume with `--steps plan,generate,explore,assemble`.
  */
-const DEFAULT_STEPS: readonly Step[] = ['research', 'resolve', 'photos', 'ingest', 'listings'];
+const DEFAULT_STEPS: readonly Step[] = [
+  'research',
+  'resolve',
+  'photos',
+  'ingest',
+  'listings',
+  'schools',
+];
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -211,6 +221,7 @@ async function main() {
   const { runListingGalleries } = await import(
     '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
   );
+  const { runSchoolSites } = await import('../../apps/web/lib/poi/tour-steps/school-sites.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
@@ -267,6 +278,9 @@ async function main() {
       case 'listings':
         // Community only: the FMLS galleries are a community's own footage.
         result = city ? { skipped: 'city film' } : await runListingGalleries(sb, run);
+        break;
+      case 'schools':
+        result = city ? { skipped: 'city film' } : await runSchoolSites(sb, run);
         break;
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
@@ -501,6 +515,10 @@ function summarise(step: Step, result: unknown): string {
       return r.skipped
         ? `skipped — ${r.skipped}`
         : `${r.added} community photo(s) from ${r.listings} FMLS listing(s)`;
+    case 'schools':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.added} photo(s) from ${(r.schools as unknown[] | undefined)?.length ?? 0} school site(s)`;
     case 'tag':
       return `${r.tagged}/${r.total} tagged${
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''
