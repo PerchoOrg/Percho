@@ -430,23 +430,13 @@ html:has(.site) {
 @media (min-width: 820px) {
   .site .phones {
     grid-auto-flow: row;
-    grid-template-columns: 1fr 1.22fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     align-items: start;
     gap: 44px;
     overflow: visible;
     margin-left: 0;
     margin-right: 0;
     padding: 0;
-  }
-  .site .phone.left,
-  .site .phone.right {
-    margin-top: 84px;
-  }
-  .site .phone.lead img {
-    box-shadow: 0 0 0 1px var(--line), 0 30px 60px -20px rgba(0, 0, 0, 0.28);
-  }
-  .site .phone.lead h3 {
-    font-size: 24px;
   }
 }
 .site .act {

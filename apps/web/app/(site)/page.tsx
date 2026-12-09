@@ -94,7 +94,7 @@ export default async function BuyersPage() {
             spend a weekend driving it.
           </p>
           <div className="phones">
-            <div className="phone left">
+            <div className="phone">
               <img
                 loading="lazy"
                 src="/site/app-02.jpg"
@@ -106,7 +106,7 @@ export default async function BuyersPage() {
                 How the schools rank, the nearest hospital, the flood zone, what homes sell for.
               </p>
             </div>
-            <div className="phone lead">
+            <div className="phone">
               <img
                 loading="lazy"
                 src="/site/app-04.jpg"
@@ -119,7 +119,7 @@ export default async function BuyersPage() {
                 and the distance.
               </p>
             </div>
-            <div className="phone right">
+            <div className="phone">
               <img loading="lazy" src="/site/app-07.jpg" alt="Search in the Percho app" />
               <span className="n">3</span>
               <h3>Keep the ones that fit</h3>
