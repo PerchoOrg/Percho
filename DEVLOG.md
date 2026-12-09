@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 07:11 UTC — phase840: the FMLS contact-sheet pass is now rules; a school with no photo is listed after the film
+
+**Objective**: owner 2026-12-09: 「要列出来给配个什么logo图就好」 (schools with no photo on the page after the film) and 「fmls这个人工部分一定要自动化！！」.
+**Actions — page after the film**: `around.ts` lists a school with no photo on `SCHOOL_TILE_PATH` (`percho/school-tile.png` in the photo bucket: a white schoolhouse on the app's green; source `scripts/admin/assets/school-tile.png`). No app change: it is a photo URL like any other. Checked locally: Twin Lakes now lists West Jackson Elementary (tile), West Jackson Middle, Jackson County High (tile); Sterling lists Flowery Branch High, Spout Springs Elementary (tile), C W Davis Middle (tile). (Merged earlier as 2b16900c.)
+**Actions — FMLS rules**:
+- Labelled set: 651 FMLS photos in the 29 communities whose galleries I read on contact sheets — 281 rejected by hand, 370 kept.
+- `shots.ts` `isListingFrame` (community act): a listing's own pool or backyard, private dock, residential pool, a window view (always), a deck/porch view unless a community amenity is named, an inset/pin/outline/highlighted property, a named street, a place in town (courthouse, restaurant, school, shopping/lifestyle centre, visitor centre…) unless a community amenity is named.
+- `isPrivatePoolPhoto`: a "Pool" photo from a listing with `PoolPrivateYN` — 31 of 34 such photos had been rejected by hand.
+- `listing-galleries.ts`: such Pool photos are not ingested at all; `pool_private` is recorded in `attribution.fmls`.
+- `scripts/admin/backfill-fmls-pool-private.ts` wrote the flag on the 817 FMLS photos already ingested (137 listings, 71 photos on private-pool listings) — metadata only.
+**Measured**: on the labelled set the rules catch 129 of 281 rejects with no new false positive (the existing rules' 8 of 370 unchanged); the rest are repeats and house aerials, which the plan's per-amenity caps and `sameScene` already thin. Counterfactual: Medlock Bridge's and River Club's 28 hand rejects set back to pending, re-planned, restored — 26 of them stayed out of the plan; the two that got in were Medlock's lakeside aerial (its one Neighborhood shot, acceptable) and River Club's "private swimming pool" aerial, which the regex then took (re-measured).
+**Tests**: real descriptions rejected and kept; private-pool attribution; `pickCommunityMedia` with a private pool. vitest lib/poi lib/feed lib/communities lib/mls lib/listings 1099 passed; tsc clean.
+**Next steps**: run new communities with no contact sheet. What still needs a person: a town filed as the community (Hillshire's Cumming City Center) — text cannot tell; watch for it in review.
+
 ## 2026-12-09 06:51 UTC — phase839: batch 3 finished — the last 16 films and the four school fixes live
 
 **Objective**: owner 「全部上线」 after reviewing /demos/batch3c-recut-v1/ and /demos/schools-fix-v1, v2.

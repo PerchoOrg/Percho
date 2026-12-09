@@ -47,6 +47,8 @@ export interface ResoProperty {
   ListingId?: string | null;
   UnparsedAddress?: string | null;
   SubdivisionName?: string | null;
+  /** The home has a pool of its own (phase840: its "Pool" photos are not the community's). */
+  PoolPrivateYN?: boolean | null;
   /** The gallery, embedded in the Property record by Bridge. */
   Media?: ResoMedia[] | null;
 }

@@ -66,12 +66,22 @@ const unlabelled = (m: ResoMedia) => !m.ImageOf || m.ImageOf === 'Other';
  * two pool shots (529 Suwanee Pass Ln, #45) — so the unlabelled bedrooms
  * elsewhere in the gallery are not.
  */
-export function pickCommunityMedia(media: ResoMedia[]): ResoMedia[] {
+export function pickCommunityMedia(
+  media: ResoMedia[],
+  /**
+   * The listing has a pool of its own (`PoolPrivateYN`, phase840): its "Pool"
+   * photos are that pool, not the community's. On the contact sheets of
+   * 2026-12-08/09, 31 of the 34 such photos were rejected by hand — River
+   * Club's infinity pools, Rivermoore's and Governors' backyards.
+   */
+  privatePool = false,
+): ResoMedia[] {
   const ordered = media
     .filter((m) => m.MediaURL && (m.MediaCategory ?? 'Photo') === 'Photo')
     .sort((a, b) => (a.Order ?? 0) - (b.Order ?? 0));
   const isCommunity = (m: ResoMedia | undefined) => !!m?.ImageOf && COMMUNITY_IMAGE.test(m.ImageOf);
   return ordered.filter((m, i) => {
+    if (privatePool && /\bpool\b/i.test(m.ImageOf ?? '')) return false;
     if (isCommunity(m)) return true;
     if (!unlabelled(m)) return false;
     const before = ordered.slice(0, i).findLast((x) => !unlabelled(x));
@@ -132,7 +142,7 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
     'ListingContractDate desc',
   );
   const picked = feed.value.flatMap((p) =>
-    pickCommunityMedia(p.Media ?? [])
+    pickCommunityMedia(p.Media ?? [], p.PoolPrivateYN === true)
       .slice(0, MAX_PER_LISTING)
       .map((m) => ({ listing: p, media: m })),
   );
@@ -228,6 +238,7 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
           fmls: {
             listing_id: listing.ListingId ?? null,
             listing_key: listing.ListingKey,
+            pool_private: listing.PoolPrivateYN ?? null,
             order: media.Order,
             image_of: media.ImageOf ?? null,
           },
