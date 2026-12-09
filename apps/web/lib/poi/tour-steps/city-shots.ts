@@ -112,6 +112,41 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     });
   };
 
+  // What earlier runs found for the same wanted picture (phase862): a search
+  // answers differently from run to run — the mill ruins found the machine
+  // shop once and only the park the next time — so a find is kept and
+  // offered again beside whatever this run finds.
+  const { data: earlierRuns } = await sb
+    .from('city_tour_runs')
+    .select('id, step_results')
+    .eq('city_id', city.id)
+    .neq('id', run.id)
+    .not('step_results->shots', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(10);
+  const earlier = new Map<string, Set<string>>();
+  const { data: cityPlaces } = await sb
+    .from('city_pois')
+    .select('poi_id, pois!inner(display_name)')
+    .eq('city_id', city.id)
+    .neq('status', 'rejected');
+  const poiByName = new Map(
+    (
+      (cityPlaces ?? []) as Array<{ poi_id: string; pois: { display_name: string | null } | null }>
+    ).map((l) => [l.pois?.display_name ?? '', l.poi_id]),
+  );
+  for (const r of earlierRuns ?? []) {
+    const rows = ((r.step_results as { shots?: { searches?: Array<Record<string, unknown>> } })
+      .shots?.searches ?? []) as Array<{ shot?: string; place?: string; poi_id?: string }>;
+    for (const row of rows) {
+      const poiId = row.poi_id ?? (row.place ? poiByName.get(row.place) : undefined);
+      if (!row.shot || !poiId) continue;
+      const set = earlier.get(row.shot) ?? new Set<string>();
+      set.add(poiId);
+      earlier.set(row.shot, set);
+    }
+  }
+
   const beatPlaces: Record<string, string[]> = {};
   const found: Array<Record<string, unknown>> = [];
   const taken = new Set<string>();
@@ -215,8 +250,15 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
         row.place = '(searched above)';
       }
       const poiId = tried.get(q);
-      if (poiId) add(poiId);
+      if (poiId) {
+        add(poiId);
+        row.poi_id = poiId;
+      }
     }
+    // And what earlier runs found for the same picture.
+    const kept = [...(earlier.get(shot) ?? [])].filter((id) => id !== tried.get(q ?? ''));
+    for (const id of kept) add(id);
+    if (kept.length > 0) row.kept = kept.length;
 
     // Commons, filed under the beat's own place.
     const c = s.commons?.trim();

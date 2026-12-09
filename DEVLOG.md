@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 22:17 UTC — phase862: a city film's photos checked against their place; callouts on their own place; Schools lines on schools; earlier finds kept — Roswell v4
+
+**Objective**: owner on Roswell v3 (phase861): 「改」 — the three rules I proposed, and the green-domed "City Hall".
+**What the green dome was**: Google's "Roswell City Hall" (38 Hill St, Roswell GA) holds a photo of the Chaves County Courthouse in Roswell, New Mexico; the tagger had described it as "the historic Roswell City Hall … its iconic green dome".
+**Actions**:
+- `lib/cities/place-identity.ts`: every photo a draft picks (FMLS neighbourhood photos aside) is shown to the vision model (`GEMINI_VISION_MODEL`) with its place, city and state; only a clear "no" counts. A "no" is written as a city rejection ("not this place — the identity check"), the photo leaves the offer, and the writer chooses again. Tried on the two City Hall photos first: the courthouse "no — Chaves County Courthouse in Roswell, New Mexico", the real one "yes".
+- `placeProblems`: a callout naming a place sits on that place's own photo; a place with no usable photo may be said, never put on screen; a Schools line plays schools' photos only (the prompt said so; code now refuses it).
+- `shots` keeps what earlier runs found for the same wanted picture (by its words) beside this run's find; rows now carry `poi_id`.
+**Result on Roswell** (run a51b90fc: shots → tag → fingerprint → script → plan → generate → assemble): script 10 lines, 28 shots of 12 places, 106 s, draft 5; the identity check withdrew 2 photos; cut off air, 28 of 28 shots. Page: percho.co/demos/roswell-city-review-v4/. The mill ruins' waterfall is back in the signature beat; the school callouts sit on their schools; the courthouse is gone.
+**Still in the cut** (for the owner): the Historic District beat opens on the Roswell Town Center shopping centre's clock tower (a Commons file under the city's views); a City Hall shot is its lobby directory board; the rent callout plays over a wooded trail (a Homes line may borrow a city view); the first Commute beat still has no Atlanta Street.
+
 ## 2026-12-09 21:57 UTC — phase861: a city film from nothing to an off-air cut in one command (`--steps film`, the admin's "Run automated steps"); the directed script; Roswell rendered for review
 
 **Objective**: owner on materials v3: 「出片 把所有流程都自动化进管线」.
