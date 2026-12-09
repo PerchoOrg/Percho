@@ -279,6 +279,15 @@ export async function GET(request: Request) {
    * being serial was where it sat in the file.
    */
   const needsVideoCommunityIds = needsCommunities && (videosOnly || videoFirst);
+  /**
+   * The page of communities in the buyer's cities. Under `videosOnly` the
+   * response is every filmed community instead and `done` does not look at
+   * the page, so all it is still read for is pairing liked ids with a city
+   * for the listing gate — with no listing rows, nothing (phase844). It was
+   * read and thrown away on every phone request, and it is what made
+   * `cities` part of an answer it did not change.
+   */
+  const needsCommunityPage = needsCommunities && (!videosOnly || needsListingRows);
   const filmsClient = createUncachedServiceClient();
 
   const [pageRows, cityUnits, communities, verticalVideos, videoCommunityIds, cityFilms] =
@@ -289,7 +298,7 @@ export async function GET(request: Request) {
           : fetchBrowseCards(offset, limit, listingPlace)
         : Promise.resolve([] as BrowseCard[]),
       fetchCityGeoUnits(),
-      needsCommunities
+      needsCommunityPage
         ? focus?.kind === 'community'
           ? fetchCommunityPoolByIds([focus.communityId])
           : // A focused city pages its own communities, not the metro's.
