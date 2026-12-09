@@ -132,6 +132,18 @@ describe("pushRecent", () => {
 		expect(again[0]?.at).toBe(9);
 	});
 
+	it("keeps the verdict when the place is only shown again (phase822)", () => {
+		const liked = pushRecent([], {
+			...entry("a", 1),
+			verdict: "right",
+			weight: 2,
+		});
+		const { verdict: _v, ...shown } = entry("a", 9);
+		const again = pushRecent(pushRecent(liked, entry("b", 5)), shown);
+		expect(again.map((e) => e.id)).toEqual(["a", "b"]);
+		expect(again[0]).toMatchObject({ verdict: "right", weight: 2, at: 9 });
+	});
+
 	it("caps the list", () => {
 		let list: readonly RecentEntry[] = [];
 		for (let i = 0; i < RECENT_CAP + 5; i++)

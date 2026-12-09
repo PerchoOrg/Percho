@@ -103,12 +103,16 @@ function recentList(v: unknown): RecentEntry[] {
 		if (e.kind !== "listing" && e.kind !== "community" && e.kind !== "area") {
 			return [];
 		}
-		if (e.verdict !== "left" && e.verdict !== "right") return [];
+		// No verdict is a film only shown (phase822); anything else is not ours.
+		const verdict = e.verdict;
+		if (verdict !== undefined && verdict !== "left" && verdict !== "right") {
+			return [];
+		}
 		return [
 			{
 				id: e.id,
 				kind: e.kind,
-				verdict: e.verdict,
+				...(verdict ? { verdict } : {}),
 				at: e.at,
 				title: typeof e.title === "string" ? e.title : "",
 				subtitle: typeof e.subtitle === "string" ? e.subtitle : "",
