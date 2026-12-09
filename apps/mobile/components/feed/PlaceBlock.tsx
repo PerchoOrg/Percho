@@ -74,6 +74,7 @@ import {
 import type { PlaceBlockModel } from "../../lib/feed/place-block";
 import {
 	cellAccessibilityLabel,
+	deckProgress,
 	figureColumnWeights,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
@@ -143,6 +144,14 @@ const BACK_ARM = 9;
 const BACK_STROKE = 2;
 const MORE_DOT = 4;
 const MORE_GAP = 3;
+/** The homes deck's progress (phase834): segment height, this home's, gap. */
+const TRACK_H = 4;
+const TRACK_NOW_H = 6;
+const TRACK_GAP = 3;
+/** Between Back, the track, its "3/12" and Next. */
+const TRACK_SIDE = 12;
+const TRACK_COUNT_GAP = 10;
+const TRACK_COUNT_SIZE = 13;
 
 // ─── The pin (handoff §4: outlined; 14 tall since phase404.11) ───────
 //
@@ -191,9 +200,14 @@ interface PlaceBlockProps {
 				 * A home on its neighbourhood's deck (phase826; owner off
 				 * `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
 				 * button」): the next card, where Map sits, and no title — the
-				 * home's card says all of it.
+				 * home's card says all of it. Since phase834 (his pick B off
+				 * `/demos/next-home-v1`: 「那一行可以显示当前进度」) the row
+				 * between Back and Next shows which home of how many this is,
+				 * and Next is a disc that greys on the last home.
 				 */
-				next?: { label: string; onPress: () => void } | undefined;
+				next?:
+					| { at: number; of: number; onPress?: (() => void) | undefined }
+					| undefined;
 		  }
 		| undefined;
 	/**
@@ -302,7 +316,15 @@ export function PlaceBlock({
 								</Text>
 							</View>
 						)}
-						<View style={styles.fill} />
+						{header.next !== undefined ? (
+							<DeckTrack
+								at={header.next.at}
+								of={header.next.of}
+								styles={styles}
+							/>
+						) : (
+							<View style={styles.fill} />
+						)}
 					</>
 				) : (
 					<View
@@ -344,19 +366,33 @@ export function PlaceBlock({
 				{header?.next !== undefined && (
 					<Pressable
 						onPress={header.next.onPress}
+						disabled={header.next.onPress === undefined}
 						accessibilityRole="button"
-						accessibilityLabel={header.next.label}
+						accessibilityLabel="Next home"
+						accessibilityState={{
+							disabled: header.next.onPress === undefined,
+						}}
 						hitSlop={{
 							top: MAP_SLOP + TOUCH_SLOP,
 							bottom: MAP_SLOP + TOUCH_SLOP,
 							left: MAP_SLOP,
 							right: EDGE * k,
 						}}
-						style={({ pressed }) => [styles.map, pressed && styles.mapPressed]}
+						style={({ pressed }) => [
+							styles.backDisc,
+							header.next?.onPress === undefined
+								? null
+								: pressed
+									? styles.nextPressed
+									: styles.nextDisc,
+						]}
 					>
-						<Text style={styles.nextLabel} numberOfLines={1}>
-							{`${header.next.label} ›`}
-						</Text>
+						<View
+							style={[
+								styles.nextArm,
+								header.next.onPress === undefined && styles.nextArmOff,
+							]}
+						/>
 					</Pressable>
 				)}
 
@@ -392,6 +428,54 @@ export function PlaceBlock({
 					{...(onOpenCell ? { onOpenCell } : {})}
 				/>
 			)}
+		</View>
+	);
+}
+
+/**
+ * Which home of how many (phase834): a segment per home — passed, this one,
+ * ahead — then "3/12". Past `DECK_SEGMENTS_MAX` homes, one bar.
+ */
+function DeckTrack({
+	at,
+	of,
+	styles,
+}: {
+	at: number;
+	of: number;
+	styles: BlockStyles;
+}) {
+	const progress = deckProgress(at, of);
+	return (
+		<View
+			style={styles.track}
+			accessible
+			accessibilityLabel={`Home ${at} of ${of}`}
+		>
+			{progress.kind === "segments" ? (
+				<View style={styles.trackLine}>
+					{progress.marks.map((mark, i) => (
+						<View
+							// biome-ignore lint/suspicious/noArrayIndexKey: a segment IS its position in the deck
+							key={i}
+							style={[
+								styles.segment,
+								mark === "seen" && styles.segmentSeen,
+								mark === "now" && styles.segmentNow,
+							]}
+						/>
+					))}
+				</View>
+			) : (
+				<View style={[styles.trackLine, styles.segment]}>
+					<View
+						style={[styles.segmentNow, { width: `${progress.share * 100}%` }]}
+					/>
+				</View>
+			)}
+			<Text style={styles.trackCount} numberOfLines={1}>
+				{`${at}/${of}`}
+			</Text>
 		</View>
 	);
 }
@@ -700,11 +784,53 @@ function sheet(k: number) {
 			gap: MAP_GAP * k,
 		},
 		mapPressed: { backgroundColor: feedHeader.mapPressed },
-		/** "Next home ›" in Map's pill, a step larger: it is the row's one word. */
-		nextLabel: {
+		/** Next on the homes deck: Back's twin, filled green; grey when last. */
+		nextDisc: { backgroundColor: feedHeader.accent },
+		nextPressed: { backgroundColor: feedHeader.nextPressed },
+		/** Back's chevron turned to point right, white on the green. */
+		nextArm: {
+			width: BACK_ARM * k,
+			height: BACK_ARM * k,
+			marginRight: (BACK_ARM / 3) * k,
+			borderRightWidth: BACK_STROKE * k,
+			borderTopWidth: BACK_STROKE * k,
+			borderColor: feedHeader.mapFill,
+			transform: [{ rotate: "45deg" }],
+		},
+		nextArmOff: { borderColor: feedHeader.trackOff },
+		/** Between Back and Next: the segments, then "3/12". */
+		track: {
+			flex: 1,
+			minWidth: 0,
+			flexDirection: "row",
+			alignItems: "center",
+			marginHorizontal: TRACK_SIDE * k,
+			gap: TRACK_COUNT_GAP * k,
+		},
+		trackLine: {
+			flex: 1,
+			flexDirection: "row",
+			alignItems: "center",
+			gap: TRACK_GAP * k,
+		},
+		segment: {
+			flex: 1,
+			height: TRACK_H * k,
+			borderRadius: (TRACK_H / 2) * k,
+			overflow: "hidden",
+			backgroundColor: feedHeader.trackAhead,
+		},
+		segmentSeen: { backgroundColor: feedHeader.trackSeen },
+		segmentNow: {
+			height: TRACK_NOW_H * k,
+			borderRadius: (TRACK_NOW_H / 2) * k,
+			backgroundColor: feedHeader.accent,
+		},
+		trackCount: {
 			fontFamily: fonts.ui,
-			fontSize: PLACE_SIZE * k - 2,
+			fontSize: TRACK_COUNT_SIZE * k,
 			fontWeight: "600",
+			fontVariant: ["tabular-nums"],
 			color: feedHeader.accent,
 		},
 		mapLabel: {
