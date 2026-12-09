@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 20:36 UTC — phase857: demo — dedupe by picture (dHash) against dedupe by words, on Roswell's photos
+
+**Objective**: owner, on repeats in the materials page (phase856): 「这是去重之后吗？」, then on my proposal to dedupe by an image fingerprint: 「1的成本多大？」 and 「有没有例子给我看看 文字做不到的 这个哈希可以做的 并且不会错误去重」.
+**Actions**: all 513 of Roswell's photos hashed on the Mac (Pillow in `.venv-render`, 64-bit dHash): 16 s, no API. Scratch scripts in /tmp, nothing in the pipeline changed. Page: percho.co/demos/dedupe-hash-v1/.
+**Measured**: copies of one picture sit at distance 0–7; the closest two different usable photos in the city at 12 and 13; aerials of one lake from different angles at 22–38.
+- Hash catches what words cannot: the same Centennial High sign filed under Roswell High AND Centennial High (distance 0, both kept) — the word check only compares inside one place, and the byte hash misses a re-encoded copy. It also shows a mislabelled photo.
+- Words over-drop: of 62 photos dropped as "the same scene", 54 have no same-place photo within distance 20 — e.g. the Vickery Creek waterfall dropped for a picture of its rapids, Town Square at Christmas for its obelisk.
+- Hash cannot merge one place from different angles (Martin's Landing's lake aerials) — what the owner saw on the materials page.
+**Repeats on the materials page** were mostly the page: the three beats with no place each listed the same fallback pool.
+**Next**: on his word — dHash dedupe replacing the word check (one column, computed on the Mac), the materials page by beat, the shot-by-shot search, a per-place cap on one kind of picture.
+
 ## 2026-12-09 20:16 UTC — phase856: a city's fetch and script follow the approved direction; Roswell's materials for review
 
 **Objective**: owner approved Roswell's direction v3 (phase854): 「可以 开始做吧」.
