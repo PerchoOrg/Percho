@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 21:25 UTC — phase858.1: production OTA — a community page's talking portrait clears the top row (phase858), all three runtimes, narrow
+
+**Objective**: ship phase858 (owner: 「ota」).
+**Actions**: phase858's app diff (`git diff f1ea9bc0 e72e0d13 -- apps/mobile`) applied with `git apply -3` on each runtime's last tag, clean on all three; own `pnpm install --frozen-lockfile --ignore-scripts` per tag, fingerprint, tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before each publish and after the last, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` on `ota/eac216e1…` → group **`61ecd91c-3cce-4781-a27e-46aa2deec9b3`** (tagged). 1378/1378.
+- 1.1.3 (27) `d4a72525…` on `ota/e2a9c46d…` → group **`69eeb2f7-3147-4d8a-b5c0-d0ab0f136e8a`** (tagged). 1329/1329.
+- 1.1.2 (25) `e762540b…` on `ota/ae081261…` → group **`898fa10e-0799-49fa-a2cd-6ba6b5c45cec`** (tagged). 1329/1329.
+**Resolution**: live on the second cold start. The server half (`videoBy` / `videoPortrait`) was already on production, checked on `laurel-springs-2`. Rollback: `eas update:rollback --channel production`. Not seen on a phone.
+**Next steps**: next narrow bases: 33 `ota/61ecd91c…`, 27 `ota/69eeb2f7…`, 25 `ota/898fa10e…`.
+
 ## 2026-12-09 21:17 UTC — phase860: picture fingerprints dedupe community films too; a direction revised with the owner's notes; Roswell materials v3
 
 **Objective**: owner on materials v2: 「好听你的 去重的技术也要apply到community」 — option B (fix the opening, the commute and Canton Street before the script), and fingerprint dedupe for community films.
@@ -35,16 +45,6 @@ rotation, not on the way in.
 - Commute pictures must be places inside the city people pass (main street, a named crossroads, a river bridge, City Hall); a highway in a commute shot list is refused (its photos are traffic). A shopping street is shown by its historic buildings and district.
 **Result on Roswell** (run a51b90fc, from cbdab408, notes: open on the river; commute over Atlanta Street, its river bridge, City Hall; Canton Street beat → the Historic District): direction passed every rule, 10 beats, 111 s. Fetch: 19 wanted pictures searched, 13 places found, 12 Commons photos; 592 photos, 19 copies, 300 usable. Page: percho.co/demos/roswell-materials-v3/.
 **Open**: the mill-ruins search found Old Mill Park this time instead of the machine shop, so "the waterfall over the mill ruins" fell out of its beat — searches vary run to run; commute beat 1 got the River Landing (a wedding venue) and a sports field instead of Atlanta Street; Mountain Park Elementary still has no photo.
-## 2026-12-09 21:25 UTC — phase858.1: production OTA — a community page's talking portrait clears the top row (phase858), all three runtimes, narrow
-
-**Objective**: ship phase858 (owner: 「ota」).
-**Actions**: phase858's app diff (`git diff f1ea9bc0 e72e0d13 -- apps/mobile`) applied with `git apply -3` on each runtime's last tag, clean on all three; own `pnpm install --frozen-lockfile --ignore-scripts` per tag, fingerprint, tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before each publish and after the last, nothing foreign between.
-- 1.1.4 (33) `8aeb975e…` on `ota/eac216e1…` → group **`61ecd91c-3cce-4781-a27e-46aa2deec9b3`** (tagged). 1378/1378.
-- 1.1.3 (27) `d4a72525…` on `ota/e2a9c46d…` → group **`69eeb2f7-3147-4d8a-b5c0-d0ab0f136e8a`** (tagged). 1329/1329.
-- 1.1.2 (25) `e762540b…` on `ota/ae081261…` → group **`898fa10e-0799-49fa-a2cd-6ba6b5c45cec`** (tagged). 1329/1329.
-**Resolution**: live on the second cold start. The server half (`videoBy` / `videoPortrait`) was already on production, checked on `laurel-springs-2`. Rollback: `eas update:rollback --channel production`. Not seen on a phone.
-**Next steps**: next narrow bases: 33 `ota/61ecd91c…`, 27 `ota/69eeb2f7…`, 25 `ota/898fa10e…`.
-
 ## 2026-12-09 20:59 UTC — phase859: a city's wanted pictures searched one by one; copies removed by picture fingerprint, scenes grouped by description; materials v2
 
 **Objective**: owner on phase857's comparison: 「指纹是可以真正去掉相同的照片 文字是帮助决定同一个场景要不要取多个照片 去哪一个更好看 信息量更大 开始做」 — with the four items I proposed (fingerprint dedupe, a cap on one kind of picture per place, the materials page by beat, the shot-by-shot search).
