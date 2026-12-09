@@ -266,7 +266,11 @@ export default function CommunityWhyScreen() {
 		: film
 			? (film.tourSegments ?? [])
 			: (data.tourSegments ?? []);
-	const filmBy = film?.by;
+	// With one film the page's own fields say whose it is (phase858).
+	const filmBy = film ? film.by : data.videoBy;
+	const filmPortrait = film
+		? film.portrait === true
+		: data.videoPortrait === true;
 	// The picked film's own photos (phase626); the page's on an older API.
 	const photos = wallPhotos(film?.photos ? film : data);
 	// A researched community gets the one-screen page (phase339); the rest keep
@@ -335,6 +339,7 @@ export default function CommunityWhyScreen() {
 								},
 							}
 						: {})}
+					portrait={filmPortrait}
 					saved={saved}
 					hidden={hidden}
 					onBack={backOrFeed}
