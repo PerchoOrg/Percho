@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 20:00 UTC — phase851.2: demo — the green foot with the code on the right
+
+**Objective**: Owner on `/demos/end-card-v2`: 「收法1 二维码放在右边如何？」.
+**Actions**: the band's two parts swapped — icon + "Percho" and the line on the left, the code on white at the right — drawn for Vivian, an agent with no photo, and the free page; added at the top of `/demos/end-card-v2`, the earlier band kept under it.
+
 ## 2026-12-09 19:45 UTC — phase851.1: demo — closing page round 2: the agent alone above, Percho's code, mark and line below
 
 **Objective**: Owner on `/demos/end-card-v1`: 「a agent部分应该 去掉小区的部分 重新设计二维码以及percho logo和vision 放在下面 现在有点乱」.
