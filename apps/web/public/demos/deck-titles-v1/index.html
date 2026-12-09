@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Deck titles v1</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p{margin:6px 0;line-height:1.6;color:#333;max-width:900px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}.col{width:300px}.col h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+/* the old page header: back, centred title over subtitle, Map */
+.hdr{height:44px;flex:none;position:relative;display:flex;align-items:center;padding:0 16px}
+.back{width:32px;height:32px;border-radius:16px;background:#F0F0EE;flex:none;display:flex;align-items:center;justify-content:center}
+.back:after{content:"";width:9px;height:9px;margin-left:3px;border-left:2px solid #333;border-bottom:2px solid #333;transform:rotate(45deg)}
+.hdr .t{position:absolute;left:80px;right:80px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hdr .t b{font-size:20px;font-weight:600;white-space:nowrap}.hdr .t small{font-size:13px;color:#8a8a86}
+.map{margin-left:auto;font-size:14px;font-weight:600;color:#0E4534;background:#E7EFEA;border:1.5px solid #0E4534;border-radius:16px;padding:5px 12px}
+/* the new name row: back, name, where */
+.nm{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding:0 18px 0 16px;box-sizing:border-box}
+.nm .line{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.nm b{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nm b.long{font-size:21px;letter-spacing:-.4px;overflow:visible}
+.nm .city{flex:none;font-size:13px;color:#8a8a86}
+.three{flex:none;display:flex;margin:10px 18px 0;padding-top:11px;height:44px;border-top:1px solid #e9e9e6}.three div{min-width:0;padding-right:14px}
+.three b{display:block;font-size:20px;font-weight:600;color:#0E4534;letter-spacing:-.2px;white-space:nowrap}.three small{display:block;margin-top:2px;font-size:12.5px;color:#8a8a86;white-space:nowrap}
+.three.old{border:0;margin:10px 16px 0;padding:0;height:48px}.three.old div{flex:1;padding:0 0 0 10px;border-left:1px solid #e9e9e6;margin-left:6px}.three.old div:first-child{border:0;padding:0;margin:0}.three.old b{font-size:30px;font-weight:800;color:#111}.three.old small{font-size:14px}
+.card{flex:1;margin:14px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.spot{position:absolute;left:12px;top:17px;background:rgba(255,255,255,.88);color:#111;font-size:12.5px;font-weight:600;border-radius:13px;padding:5px 10px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.bl{position:absolute;left:20px;bottom:28px;z-index:2}
+.tagpill{color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.7);border-radius:7px;padding:5px 9px;background:rgba(0,0,0,.25)}
+.round{position:absolute;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px;z-index:2}.round b{background:rgba(255,255,255,.3);color:#fff;font-size:12px;border-radius:24px;padding:12px 8px;text-align:center;width:44px}.round b.w{background:#fff;color:#0E4534}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:4px}.bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}.bar i:first-child{background:#fff}
+/* a home as its photos, with its green foot */
+.home{flex:1;margin:14px 12px 0;border-radius:22px;border:1px solid #e3e3df;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.strip{flex:1;overflow:hidden;position:relative}.strip img{display:block;width:100%;margin-bottom:4px}
+.fmls{position:absolute;left:10px;top:10px;background:rgba(14,13,11,.55);color:#fff;font-size:11px;font-weight:600;border-radius:10px;padding:4px 8px}
+.home .discs{top:10px}
+.foot{flex:none;background:#0E4534;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 14px}
+.foot .ft{flex:1;min-width:0}.foot b{display:block;font-size:22px;font-weight:700}.foot small{display:block;font-size:13px;color:rgba(255,255,255,.84);margin-top:2px}
+.foot .ex{flex:none;background:#fff;color:#0E4534;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+.hl{outline:3px solid #E5484D;outline-offset:2px;border-radius:6px}
+</style></head><body><main>
+<h1>城市 / 社区列表里，每张卡的标题</h1>
+<p>从 Suwanee 的 city 卡点 "Community" 进去，或者从社区点 "Homes" 进去，就是这里的列表。现在顶上写的是列表本身（"Suwanee, GA / Communities"），刷到哪张卡都不变。改完后，顶上写的是<b>当前这张卡</b>自己的名字。</p>
+<p>数据都是真的：Grand Cascades（Suwanee），和它里面在售的 134 Riverview Drive。红框是改动的地方。</p>
+
+<h2>1 · 从 Suwanee 进去，刷到一个社区</h2>
+<p>左边是现在，右边是改完的。改完后：左边返回，大字是社区名，最右边灰色小字是 "Suwanee, GA"，看得出它在 Suwanee 下面。右边的 Map 去掉了，Explore 里有。下面三个数字和主 feed 上的 community 卡一样。</p>
+<div class="row">
+<div class="col"><h3>现在</h3><div class="phone"><div class="status"></div>
+  <div class="hdr"><span class="back"></span><div class="t"><b>Suwanee, GA</b><small>Communities</small></div><span class="map">◎ Map</span></div>
+  <div class="three old"><div><b>$790K</b><small>est. home value</small></div><div><b>A+</b><small>school grade</small></div><div><b>13 min</b><small>to GA-400</small></div></div>
+  <div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="spot">0 mi · Grand Cascades Pool</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+   <div class="scrim"></div><div class="bl"><span class="tagpill">COMMUNITY</span></div><div class="round"><b>Homes</b><b class="w">Explore</b></div><div class="bar"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+<div class="col"><h3>改完</h3><div class="phone"><div class="status"></div>
+  <div class="nm hl"><span class="back"></span><div class="line"><b>Grand Cascades</b><span class="city">Suwanee, GA</span></div></div>
+  <div class="three"><div><b>$760K–$1.1M</b><small>home prices here</small></div><div><b>A+</b><small>school grade</small></div><div><b>13 min</b><small>to GA-400</small></div></div>
+  <div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="spot">0 mi · Grand Cascades Pool</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+   <div class="scrim"></div><div class="bl"><span class="tagpill">COMMUNITY</span></div><div class="round"><b>Homes</b><b class="w">Explore</b></div><div class="bar"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+</div>
+
+<h2>2 · 刷到一套房子：标题放地址</h2>
+<p>现在顶上写的是社区（"Grand Cascades / Homes · Suwanee, GA"）。改完后，大字是门牌和街道，最右边灰色小字是它所在的社区，下面是几室、几卫、面积。</p>
+<p>A 和 B 只有底部绿条不同。<b>A 是已经做好的</b>：绿条还写着地址，跟标题重复。<b>B</b> 是在这两个列表里，绿条只留价格。主 feed 上的房卡两个方案都不变。</p>
+<div class="row">
+<div class="col"><h3>现在</h3><div class="phone"><div class="status"></div>
+  <div class="hdr"><span class="back"></span><div class="t"><b>Grand Cascades</b><small>Homes · Suwanee, GA</small></div></div>
+  <div class="three old"><div><b>6</b><small>beds</small></div><div><b>5</b><small>baths</small></div><div><b>5,361</b><small>sqft</small></div></div>
+  <div class="home"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><span class="fmls">FMLS</span><div class="discs"><i></i><i></i><i></i></div></div>
+   <div class="foot"><div class="ft"><b>$949,000</b><small>134 Riverview Drive, Suwanee, GA</small></div><span class="ex">Explore ›</span></div></div>
+  <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+<div class="col"><h3>改完 · A（已做好）</h3><div class="phone"><div class="status"></div>
+  <div class="nm hl"><span class="back"></span><div class="line"><b class="long">134 Riverview Drive</b><span class="city">Grand Cascades</span></div></div>
+  <div class="three"><div><b>6</b><small>beds</small></div><div><b>5</b><small>baths</small></div><div><b>5,361</b><small>sqft</small></div></div>
+  <div class="home"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><span class="fmls">FMLS</span><div class="discs"><i></i><i></i><i></i></div></div>
+   <div class="foot"><div class="ft"><b>$949,000</b><small>134 Riverview Drive, Suwanee, GA</small></div><span class="ex">Explore ›</span></div></div>
+  <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+<div class="col"><h3>改完 · B（绿条只留价格）</h3><div class="phone"><div class="status"></div>
+  <div class="nm hl"><span class="back"></span><div class="line"><b class="long">134 Riverview Drive</b><span class="city">Grand Cascades</span></div></div>
+  <div class="three"><div><b>6</b><small>beds</small></div><div><b>5</b><small>baths</small></div><div><b>5,361</b><small>sqft</small></div></div>
+  <div class="home"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><span class="fmls">FMLS</span><div class="discs"><i></i><i></i><i></i></div></div>
+   <div class="foot hl"><div class="ft"><b>$949,000</b></div><span class="ex">Explore ›</span></div></div>
+  <div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div>
+</div>
+<p style="margin-top:28px">已经做好、在 main 上的是第 1 部分和第 2 部分的 A。想要 B，回「B」。</p>
+</main></body></html>
