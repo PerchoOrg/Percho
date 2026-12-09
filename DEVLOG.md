@@ -22,7 +22,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-09 00:30 UTC — phase822.1: production OTA — the You tab's Recent shows every film watched (phase822), all three runtimes, narrow; a race with phase821.2 on 33, put right
+## 2026-12-09 00:08 UTC — phase822.1: production OTA — the You tab's Recent shows every film watched (phase822), all three runtimes, narrow; a race with phase821.2 on 33, put right
 
 **Objective**: Owner: 「ota」 after phase822.
 **Actions**: `git diff 32728add 1cc8efef -- apps/mobile` applied (`git apply -3`) on each runtime's last tree; per tree: fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
