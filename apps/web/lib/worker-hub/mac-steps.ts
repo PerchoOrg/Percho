@@ -25,6 +25,10 @@ export const CITY_MAC_STEPS = [
   // The film's direction, by the strongest model, after `profile` (phase854).
   'story',
   'ingest',
+  // The direction's wanted pictures, and the fingerprints that find copies
+  // (phase859; Pillow is the Mac's).
+  'shots',
+  'fingerprint',
   'commons',
   'listings',
   'schools',

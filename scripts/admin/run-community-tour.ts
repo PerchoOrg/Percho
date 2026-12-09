@@ -58,6 +58,9 @@ const ALL_STEPS = [
   // Wikimedia Commons photos of a city's highlights (`tour-steps/city-commons.ts`,
   // phase849). City only; before `tag`.
   'commons',
+  // The pictures a city's direction asks for, searched one by one
+  // (`tour-steps/city-shots.ts`, phase859). City only; before `tag`.
+  'shots',
   // `tag` was reachable only from the admin chip until 2026-09-03, which
   // made it unrunnable for photos that arrive outside the pipeline —
   // `ingest-community-photos.ts` creates amenity POIs after `photos` has
@@ -66,6 +69,9 @@ const ALL_STEPS = [
   // The places for the page after the film (`tour-steps/around.ts`, phase673):
   // more of each kind than research found, one photo each. Not the film's.
   'around',
+  // Picture fingerprints, which find copies of one picture (`tour-steps/
+  // fingerprint.ts`, phase859). After `tag`; on the Mac (Pillow).
+  'fingerprint',
   // A city film's profile and script, written by the pipeline (phase843):
   // census figures and checked research, then the film's lines and their
   // photos. City only; a city whose profile was written by hand keeps it.
@@ -110,7 +116,9 @@ const CITY_DEFAULT_STEPS: readonly Step[] = [
   'commons',
   'listings',
   'schools',
+  'shots',
   'tag',
+  'fingerprint',
 ];
 
 function requireEnv(name: string): string {
@@ -274,6 +282,8 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
   );
   const { runSchoolSites } = await import('../../apps/web/lib/poi/tour-steps/school-sites.js');
+  const { runCityShots } = await import('../../apps/web/lib/poi/tour-steps/city-shots.js');
+  const { runFingerprint } = await import('../../apps/web/lib/poi/tour-steps/fingerprint.js');
   const { runCityStory } = await import('../../apps/web/lib/poi/tour-steps/city-story.js');
   const { runCitySites } = await import('../../apps/web/lib/poi/tour-steps/city-sites.js');
   const { runCityHomes } = await import('../../apps/web/lib/poi/tour-steps/city-homes.js');
@@ -350,6 +360,12 @@ async function main() {
         break;
       case 'commons':
         result = city ? await runCityCommons(sb, run) : { skipped: 'community film' };
+        break;
+      case 'shots':
+        result = city ? await runCityShots(sb, run) : { skipped: 'community film' };
+        break;
+      case 'fingerprint':
+        result = await runFingerprint(sb, run);
         break;
       case 'profile':
         result = city ? await runCityProfile(sb, run) : { skipped: 'community film' };
@@ -648,6 +664,12 @@ function summarise(step: Step, result: unknown): string {
       return `${r.added ?? 0} site photo(s) from ${r.pagesDone ?? 0} page(s)${
         r.pagesLeft ? `, ${r.pagesLeft} page(s) left — run ingest again` : ''
       }`;
+    case 'shots':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.searched} wanted picture(s) searched: ${r.places} place(s) found, ${r.commons} Commons photo(s)`;
+    case 'fingerprint':
+      return `${r.hashed} photo(s) fingerprinted${r.failed ? `, ${r.failed} failed` : ''}, ${r.grouped ?? 0} photo(s) grouped into scenes`;
     case 'story':
       return r.skipped
         ? `skipped — ${r.skipped}`

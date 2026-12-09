@@ -3578,6 +3578,7 @@ export type Database = {
           curated_at: string | null
           curator_tags: Json | null
           curator_version: number | null
+          dhash: string | null
           enhanced_at: string | null
           enhanced_error: string | null
           enhanced_meta: Json | null
@@ -3621,6 +3622,7 @@ export type Database = {
           curated_at?: string | null
           curator_tags?: Json | null
           curator_version?: number | null
+          dhash?: string | null
           enhanced_at?: string | null
           enhanced_error?: string | null
           enhanced_meta?: Json | null
@@ -3664,6 +3666,7 @@ export type Database = {
           curated_at?: string | null
           curator_tags?: Json | null
           curator_version?: number | null
+          dhash?: string | null
           enhanced_at?: string | null
           enhanced_error?: string | null
           enhanced_meta?: Json | null

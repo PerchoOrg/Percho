@@ -7,7 +7,7 @@
  * admin page, which shows each highlight against the photos it has.
  */
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
-import { isEditorialReject, sameScene, showsPeople } from '@/lib/poi/tour-steps/shots';
+import { isEditorialReject, sameScene, sameSubject, showsPeople } from '@/lib/poi/tour-steps/shots';
 import type { Json } from '@/lib/supabase/database.types';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { cityVerdict } from './photo-verdict';
@@ -32,6 +32,54 @@ export interface PoolPhoto {
   why?: string;
   /** Rejected for this city, or everywhere — the plan refuses it by name. */
   rejected?: string;
+  /**
+   * The scene it shows, as the descriptions group a place's photos (phase859):
+   * the id of the scene's best photo. Not a verdict — which of a scene's
+   * photos a film takes, and how many, is the script's choice.
+   */
+  scene?: string;
+  /** 1 for the scene's best photo, 2 for the next … */
+  sceneRank?: number;
+}
+
+/** Bits two fingerprints may differ by and still be one picture (phase857: copies 0–7, the closest different photos 12). */
+export const SAME_PICTURE_BITS = 8;
+
+/** How far apart two fingerprints are, in bits. PURE. */
+export function fingerprintDistance(a: string, b: string): number {
+  let x = BigInt(`0x${a}`) ^ BigInt(`0x${b}`);
+  let n = 0;
+  while (x) {
+    n += Number(x & 1n);
+    x >>= 1n;
+  }
+  return n;
+}
+
+/**
+ * A city film's picture is of a place, not of the way to it: traffic, a gas
+ * station, a parking lot, an information board. Georgia 400's photos were
+ * night traffic and a QuikTrip (phase856). PURE.
+ */
+export function describesNoPlace(description: string): boolean {
+  return (
+    /\b(traffic|gas station|convenience store|parking lot|informational sign|signage|information board|plaque|interpretive sign)\b/i.test(
+      description,
+    ) ||
+    // One shop is never the place (playbook §3): Canton Street's beat came back
+    // with a boutique and a gallery's front (phase859).
+    /^\W*(a |an |the )?([a-z]+ ){0,2}(storefront|boutique|shop|store|restaurant|cafe|café|bakery|gallery)\b/i.test(
+      description,
+    ) ||
+    /\b(facade|exterior|front|entrance) of (the |a |an )?[\w'& ]{0,40}\b(gallery|boutique|store|shop|restaurant|cafe|café|bakery|market)\b/i.test(
+      description,
+    ) ||
+    // An animal is never the place (playbook §3): "Canada geese on the edge of
+    // the river at Azalea Park" stood in for the park (phase859).
+    /^\W*(a |an |the |two |several |a group of |a flock of )?(canada )?(geese|goose|ducks?|swans?|herons?|birds?|deer|turtles?|squirrels?|dogs?|horses?)\b/i.test(
+      description,
+    )
+  );
 }
 
 /**
@@ -43,7 +91,7 @@ export interface PoolPhoto {
  * so what the tagger saw is enough to keep the photo out. PURE.
  */
 export function describesPeople(description: string): boolean {
-  return /\b(people|person|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|performers?)\b/i.test(
+  return /\b(people|person|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
     description,
   );
 }
@@ -60,39 +108,93 @@ type Row = {
   curator_tags: Json;
   source: string;
   content_hash: string | null;
+  dhash: string | null;
 };
 
+/** Which of two photos to keep: the better scored, then the larger. */
+const better = <T extends { score: number; width: number | null; height: number | null }>(
+  a: T,
+  b: T,
+) => b.score - a.score || (b.width ?? 0) * (b.height ?? 0) - (a.width ?? 0) * (a.height ?? 0);
+
 /**
- * Which of a place's photos stand, best first: one copy of each picture, and
- * one of each scene — a place photographed from the same spot by Google, its
- * own site and Commons is one shot, not three. PURE.
+ * The copies among photos, by their picture (phase859): each photo within
+ * `SAME_PICTURE_BITS` of a better one — or with the same bytes — is a copy
+ * of it, whatever place it is filed under. Words never decide this: on
+ * Roswell they dropped 54 different photos as "the same scene" and kept one
+ * picture filed under two schools (phase857). PURE.
  */
-export function oneOfEach<T extends { id: string; hash: string | null; description: string }>(
-  best: readonly T[],
-  placeName: string,
-  seenHashes: Set<string>,
-): Map<string, string> {
-  const dropped = new Map<string, string>();
+export function copiesOf<
+  T extends {
+    id: string;
+    hash: string | null;
+    dhash: string | null;
+    score: number;
+    width: number | null;
+    height: number | null;
+  },
+>(photos: readonly T[]): Map<string, string> {
+  const copies = new Map<string, string>();
   const kept: T[] = [];
-  for (const photo of best) {
-    if (photo.hash && seenHashes.has(photo.hash)) {
-      dropped.set(photo.id, 'another copy of a picture already held');
-      continue;
-    }
-    if (kept.some((k) => sameScene(k.description, photo.description, placeName))) {
-      dropped.set(photo.id, 'the same scene as a better photo of this place');
-      continue;
-    }
-    if (photo.hash) seenHashes.add(photo.hash);
-    kept.push(photo);
+  for (const photo of [...photos].sort(better)) {
+    const of = kept.find(
+      (k) =>
+        (photo.hash && k.hash === photo.hash) ||
+        (photo.dhash && k.dhash && fingerprintDistance(photo.dhash, k.dhash) <= SAME_PICTURE_BITS),
+    );
+    if (of) copies.set(photo.id, of.id);
+    else kept.push(photo);
   }
-  return dropped;
+  return copies;
 }
+
+/**
+ * A place's photos grouped by the scene they show, as their descriptions say
+ * (phase859) — the best photo of each scene first. Owner 2026-12-09: 「文字是
+ * 帮助决定同一个场景要不要取多个照片 去哪一个更好看 信息量更大」. Nothing is
+ * dropped here: the script is offered a scene's best photos and chooses. PURE.
+ */
+export function sceneGroups<
+  T extends {
+    id: string;
+    description: string;
+    score: number;
+    width: number | null;
+    height: number | null;
+  },
+>(photos: readonly T[], placeName: string): Map<string, { scene: string; rank: number }> {
+  const groups: T[][] = [];
+  for (const photo of [...photos].sort(better)) {
+    const group = groups.find((g) =>
+      g.some(
+        (k) =>
+          sameScene(k.description, photo.description, placeName) ||
+          sameSubject(k.description, photo.description, placeName),
+      ),
+    );
+    if (group) group.push(photo);
+    else groups.push([photo]);
+  }
+  const out = new Map<string, { scene: string; rank: number }>();
+  for (const g of groups) {
+    g.forEach((p, i) => out.set(p.id, { scene: (g[0] as T).id, rank: i + 1 }));
+  }
+  return out;
+}
+
+/** A photo's scene, as the `fingerprint` step's reading of the descriptions grouped them. */
+export type SceneMap = Readonly<Record<string, { scene: string; rank: number }>>;
 
 export async function readCityPhotoPool(
   sb: TourDb,
   cityId: string,
   cityName: string,
+  /**
+   * Scenes a model grouped from the descriptions (phase859) — it sees "a lake
+   * from the air" in four wordings as one scene, which word overlap does not.
+   * Photos it did not group fall back on word overlap.
+   */
+  scenes: SceneMap = {},
 ): Promise<PoolPhoto[]> {
   const { data: links } = (await sb
     .from('city_pois')
@@ -120,7 +222,7 @@ export async function readCityPhotoPool(
         sb
           .from('poi_photos')
           .select(
-            'id, poi_id, width_px, height_px, status, rejection_reason, ai_score, ai_tags, curator_tags, source, content_hash',
+            'id, poi_id, width_px, height_px, status, rejection_reason, ai_score, ai_tags, curator_tags, source, content_hash, dhash',
           )
           .in('poi_id', chunk)
           .order('id')
@@ -131,7 +233,7 @@ export async function readCityPhotoPool(
   const verdictRows = await readCityVerdictRows(sb, cityId);
 
   type Tags = { description?: string; usable?: boolean; primary_category?: string };
-  const photos = rows.map((r): PoolPhoto & { hash: string | null } => {
+  const photos = rows.map((r): PoolPhoto & { hash: string | null; dhash: string | null } => {
     const tags = (r.ai_tags ?? {}) as Tags;
     const link = placeById.get(r.poi_id);
     const verdict = cityVerdict(r, verdictRows.get(r.id));
@@ -149,7 +251,9 @@ export async function readCityPhotoPool(
             ? 'food, an interior or a close-up — not a place'
             : showsPeople(r.curator_tags, tags) || describesPeople(tags.description)
               ? 'people in the picture'
-              : undefined;
+              : describesNoPlace(tags.description)
+                ? 'traffic, a gas station or a sign — not a place'
+                : undefined;
     return {
       id: r.id,
       poiId: r.poi_id,
@@ -166,21 +270,30 @@ export async function readCityPhotoPool(
       ...(why ? { why } : {}),
       ...(rejected ? { rejected } : {}),
       hash: r.content_hash,
+      dhash: r.dhash,
     };
   });
 
-  // One copy of a picture across the city, one of each scene within a place.
-  const seen = new Set<string>();
-  const byPlace = new Map<string, Array<PoolPhoto & { hash: string | null }>>();
-  for (const p of photos.filter((x) => x.usable).sort((a, b) => b.score - a.score)) {
+  // One copy of each picture across the city, by its fingerprint; then each
+  // place's photos grouped by scene, best first.
+  const usable = photos.filter((p) => p.usable);
+  const copies = copiesOf(usable);
+  const byPlace = new Map<string, typeof usable>();
+  for (const p of usable) {
+    if (copies.has(p.id)) continue;
     byPlace.set(p.poiId, [...(byPlace.get(p.poiId) ?? []), p]);
   }
-  const dropped = new Map<string, string>();
+  const grouped = new Map<string, { scene: string; rank: number }>();
   for (const [, own] of byPlace) {
-    for (const [id, why] of oneOfEach(own, own[0]?.place ?? '', seen)) dropped.set(id, why);
+    const known = own.filter((p) => scenes[p.id]);
+    for (const p of known) grouped.set(p.id, scenes[p.id] as { scene: string; rank: number });
+    const rest = own.filter((p) => !scenes[p.id]);
+    for (const [id, s] of sceneGroups(rest, own[0]?.place ?? '')) grouped.set(id, s);
   }
-  return photos.map(({ hash: _hash, ...p }) => {
-    const why = dropped.get(p.id);
-    return why ? { ...p, usable: false, why } : p;
+  return photos.map(({ hash: _hash, dhash: _dhash, ...p }) => {
+    const of = copies.get(p.id);
+    if (of) return { ...p, usable: false, why: `another copy of photo ${of.slice(0, 8)}` };
+    const s = grouped.get(p.id);
+    return s ? { ...p, scene: s.scene, sceneRank: s.rank } : p;
   });
 }

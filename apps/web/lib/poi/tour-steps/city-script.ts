@@ -40,7 +40,7 @@ import {
   KIND_CHAPTER,
   highlightsOf,
 } from '@/lib/cities/highlights';
-import { type PoolPhoto, readCityPhotoPool } from '@/lib/cities/photo-pool';
+import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
 import { cityFundamentalsSchema } from './city-profile';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
@@ -117,10 +117,27 @@ export interface ScriptPlace {
  * (a filmed community's footage, the city's general views) with whatever
  * they have; nothing else. Best photos first. PURE.
  */
+/** Photos of one scene a script is offered (phase859): its best two. */
+const PER_SCENE = 2;
+
+/**
+ * A place's photos as the writer is offered them: best first, at most
+ * `PER_SCENE` of any one scene, so the choice is between different pictures. PURE.
+ */
+export function offeredPhotos(own: readonly PoolPhoto[], max: number): PoolPhoto[] {
+  return [...own]
+    .filter((p) => (p.sceneRank ?? 1) <= PER_SCENE)
+    .sort((a, b) => (a.sceneRank ?? 1) - (b.sceneRank ?? 1) || b.score - a.score)
+    .slice(0, max)
+    .sort((a, b) => b.score - a.score);
+}
+
 export function scriptPlaces(
   pool: readonly PoolPhoto[],
   highlights: readonly CityHighlight[],
   cityName: string,
+  /** Places the `shots` step found for the direction's wanted pictures (phase859). */
+  found: ReadonlySet<string> = new Set(),
 ): ScriptPlace[] {
   const byPlace = new Map<string, PoolPhoto[]>();
   for (const p of pool) {
@@ -135,7 +152,7 @@ export function scriptPlaces(
     // pipeline made it — the city's general views, a neighbourhood's footage.
     // What an earlier research linked (a restaurant, a brewery) stays out.
     const made = first.placeType === 'city_view' || first.placeType === 'community_amenity';
-    if (!highlight && !made) continue;
+    if (!highlight && !made && !found.has(poiId)) continue;
     const need = !highlight
       ? 1
       : highlight.kind === 'schools'
@@ -156,9 +173,7 @@ export function scriptPlaces(
       fact: highlight?.verified || highlight?.story_id ? (highlight?.fact ?? null) : null,
       general,
       made: !highlight,
-      photos: [...own]
-        .sort((a, b) => b.score - a.score)
-        .slice(0, general ? PHOTOS_OF_THE_CITY : PHOTOS_PER_PLACE),
+      photos: offeredPhotos(own, general ? PHOTOS_OF_THE_CITY : PHOTOS_PER_PLACE),
     });
   }
   // Highlights with a fact first: they are what the film is made of.
@@ -367,7 +382,7 @@ THE LINES
 - No praise words. Nothing about who lives there. No crime or safety.
 
 THE PHOTOS
-- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place uses the city's general views or a neighbourhood's photos that show what it says.
+- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat a neighbourhood's photos, a Schools beat another school's, any other the city's general views — never a picture of something else the line is not about.
 - A photo is used once. A place is told under one line, except the city's general views.
 - Seedance: "seedance": true on at most 3 shots, the opening first — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
 
@@ -474,9 +489,19 @@ export async function runCityScript(
     .maybeSingle();
   if (!city) return { error: 'not_found', message: 'No such city.' };
 
-  const pool = await readCityPhotoPool(sb, run.entity_id, city.name);
+  const pool = await readCityPhotoPool(
+    sb,
+    run.entity_id,
+    city.name,
+    (run.step_results.fingerprint as { scenes?: SceneMap } | undefined)?.scenes,
+  );
   const highlights = highlightsOf(run.step_results);
-  const places = scriptPlaces(pool, highlights, city.name);
+  // The places the direction's wanted pictures were found at, by beat.
+  const beatPlaces = ((
+    run.step_results.shots as { beat_places?: Record<string, string[]> } | undefined
+  )?.beat_places ?? {}) as Record<string, string[]>;
+  const found = new Set(Object.values(beatPlaces).flat());
+  const places = scriptPlaces(pool, highlights, city.name, found);
   const offered = places.flatMap((p) => p.photos);
   if (offered.length < 24) {
     return {
@@ -516,11 +541,17 @@ export async function runCityScript(
         }>;
       }
     | undefined;
-  const direction: DirectionBeat[] | undefined = story?.beats?.map((b) => ({
+  const nameOfPoi = new Map(pool.map((p) => [p.poiId, p.place]));
+  const direction: DirectionBeat[] | undefined = story?.beats?.map((b, i) => ({
     chapter: b.chapter,
     seconds: b.seconds,
     say: b.say,
-    places: b.highlights.flatMap((id) => story.highlights?.find((h) => h.id === id)?.name ?? []),
+    places: [
+      ...new Set([
+        ...b.highlights.flatMap((id) => story.highlights?.find((h) => h.id === id)?.name ?? []),
+        ...(beatPlaces[String(i)] ?? []).flatMap((id) => nameOfPoi.get(id) ?? []),
+      ]),
+    ],
     shots: b.shots,
     figures: b.figures ?? [],
   }));

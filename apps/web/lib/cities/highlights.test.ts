@@ -11,7 +11,13 @@ import {
   parseHighlights,
   researchedHighlights,
 } from './highlights';
-import { describesPeople, oneOfEach } from './photo-pool';
+import {
+  copiesOf,
+  describesNoPlace,
+  describesPeople,
+  fingerprintDistance,
+  sceneGroups,
+} from './photo-pool';
 
 const roswell = { name: 'Roswell', state: 'GA', lat: 34.0232, lng: -84.3616 };
 
@@ -139,24 +145,81 @@ describe('sectionOrder', () => {
   });
 });
 
-describe('oneOfEach', () => {
-  const p = (id: string, hash: string | null, description: string) => ({ id, hash, description });
-  it('drops a second copy of a picture and a second photo of one scene', () => {
-    const dropped = oneOfEach(
+describe('copiesOf', () => {
+  const p = (id: string, dhash: string | null, score: number, hash: string | null = null) => ({
+    id,
+    hash,
+    dhash,
+    score,
+    width: 1600,
+    height: 1200,
+  });
+  it('finds a copy by its picture, whatever its bytes or place, and keeps the better one', () => {
+    const copies = copiesOf([
+      p('a', 'ffff0000ffff0000', 0.6),
+      p('b', 'ffff0000ffff0007', 0.9),
+      p('c', '0000ffff0000ffff', 0.8),
+      p('d', null, 0.5, 'h1'),
+      p('e', null, 0.4, 'h1'),
+    ]);
+    expect([...copies]).toEqual([
+      ['a', 'b'],
+      ['e', 'd'],
+    ]);
+  });
+  it('keeps two pictures twelve bits apart — the closest different photos measured', () => {
+    expect(copiesOf([p('a', '0000000000000fff', 0.5), p('b', '0000000000000000', 0.6)]).size).toBe(
+      0,
+    );
+    expect(fingerprintDistance('0000000000000fff', '0000000000000000')).toBe(12);
+  });
+});
+
+describe('sceneGroups', () => {
+  const p = (id: string, description: string, score: number) => ({
+    id,
+    description,
+    score,
+    width: 1600,
+    height: 1200,
+  });
+  it('groups a scene, best first, and drops nothing', () => {
+    const groups = sceneGroups(
       [
-        p('a', 'h1', 'A waterfall pours over a stone dam beside the brick ruins of a mill'),
-        p('b', 'h1', 'Something else entirely'),
-        p('c', 'h3', 'A stone dam with a waterfall beside brick mill ruins in summer'),
-        p('d', 'h4', 'A covered wooden footbridge crossing the creek among trees'),
+        p('a', 'A waterfall pours over a stone dam beside the brick ruins of a mill', 0.6),
+        p('c', 'A stone dam with a waterfall beside brick mill ruins in summer', 0.8),
+        p('d', 'A covered wooden footbridge crossing the creek among trees', 0.7),
       ],
       'Old Mill Park',
-      new Set(),
     );
-    expect([...dropped.keys()]).toEqual(['b', 'c']);
+    expect(groups.get('c')).toEqual({ scene: 'c', rank: 1 });
+    expect(groups.get('a')).toEqual({ scene: 'c', rank: 2 });
+    expect(groups.get('d')).toEqual({ scene: 'd', rank: 1 });
   });
-  it('knows a picture another place already holds', () => {
-    const seen = new Set(['h1']);
-    expect(oneOfEach([p('a', 'h1', 'A lawn')], 'Town Square', seen).has('a')).toBe(true);
+});
+
+describe('describesNoPlace', () => {
+  it('refuses traffic, a gas station and an information board, not a school sign', () => {
+    expect(describesNoPlace('View of traffic on Georgia 400 near exit 15')).toBe(true);
+    expect(describesNoPlace('QuikTrip gas station and convenience store at night')).toBe(true);
+    expect(describesNoPlace('Informational signage for Old Mill Park')).toBe(true);
+    expect(describesNoPlace('Exterior view of Centennial High School sign and main entrance')).toBe(
+      false,
+    );
+    expect(describesNoPlace('Canada geese on the edge of the river at Azalea Park')).toBe(true);
+    expect(describesNoPlace('A charming boutique store set in a converted historic house')).toBe(
+      true,
+    );
+    expect(
+      describesNoPlace('Exterior facade of the Buford Gallery in the Roswell Historic District'),
+    ).toBe(true);
+    expect(describesNoPlace('Storefront exterior of Canton Street Farmers Market')).toBe(true);
+    expect(describesNoPlace('Exterior view of the Roswell Cultural Arts Center with a sign')).toBe(
+      false,
+    );
+    expect(describesNoPlace('A wooden boardwalk winding along the river at Azalea Park')).toBe(
+      false,
+    );
   });
 });
 
