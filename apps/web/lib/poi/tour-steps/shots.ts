@@ -180,8 +180,8 @@ const PET_WORDS =
  * A logo or an event flyer from a site's news page — the tagger files both as
  * `signage`, next to the entrance monuments it should keep. Judged on how the
  * description STARTS ("Logo for Tutu School", "A digital flyer for 'Letters to
- * Santa'"), so "a welcome sign with the park logo" and "a bus shelter with a
- * movie poster" stay (phase527: Halcyon and Millwater re-plans).
+ * Santa'"), so "a welcome sign with the park logo" stays (phase527: Halcyon
+ * and Millwater re-plans). An advertisement in the frame is `AD_IN_FRAME`.
  */
 const GRAPHIC_START =
   /^(an? |the )?(digital |printed |promotional |event )?(flyer|logo|poster|announcement|advertisement|graphic|illustration)\b/i;
@@ -217,8 +217,22 @@ const FROM_A_CAR =
  */
 const CHILD_FIGURE =
   /\b(statue|sculpture|figure)s? of (an? |two |three )?(young |little |small )?(boy|girl|child|children|kids?|toddlers?)\b/i;
+/**
+ * A building site: East Forsyth High's campus "under construction" in
+ * Hemingway's plan, Stanley Martin's townhomes going up in Beacon at Old
+ * Peachtree's (phase817). Not the place a buyer will live beside.
+ */
+const BUILDING_SITE = /\b(under construction|construction site|being built)\b/i;
+/** A parking lot as the subject — Chattahoochee High's painted lot in Hillbrooke's plan. */
+const PARKING_START = /^(an? |the )?(empty |large |paved )?parking (lot|area|garage|deck)\b/i;
+/**
+ * An advertisement in the frame: the movie poster at the Mansell park-and-ride
+ * bus stop filled IveyBrooke's transit shot (phase825). Until then the
+ * graphic rule kept "a bus shelter with a movie poster" on purpose.
+ */
+const AD_IN_FRAME = /\b(movie poster|film poster|advertisement|advertising|billboard)s?\b/i;
 export const EDITORIAL_DROP_REASON =
-  'food, a business interior, a pet, a logo, a flyer, a map, a view from a car or a figure of a child — nothing for a buyer';
+  'food, a business interior, a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car or a figure of a child — nothing for a buyer';
 
 /** PURE. Shared by the filter and the shot list, so the two cannot disagree. */
 export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
@@ -229,7 +243,10 @@ export function isEditorialReject(tags: { primary_category?: string; description
     BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
     PLAN_START.test((tags.description ?? '').trim()) ||
     FROM_A_CAR.test(tags.description ?? '') ||
-    CHILD_FIGURE.test(tags.description ?? '')
+    CHILD_FIGURE.test(tags.description ?? '') ||
+    BUILDING_SITE.test(tags.description ?? '') ||
+    PARKING_START.test((tags.description ?? '').trim()) ||
+    AD_IN_FRAME.test(tags.description ?? '')
   );
 }
 
@@ -245,12 +262,20 @@ export function isEditorialReject(tags: { primary_category?: string; description
  */
 export const PEOPLE_DROP_REASON = 'people up close — a crowd, an event, or children at play';
 const PLAY_WORDS = /\b(playground|play area|play structure|splash pad|swings?|slides?)\b/i;
+/**
+ * A crowd the Curator files as background because each person is small: the
+ * Ameris Bank Amphitheatre "during an evening event", its lawn full, in
+ * Harlow's and IveyBrooke's plans (phase825).
+ */
+const CROWD_WORDS =
+  /\b(crowds?|crowded|audience|spectators|concert|festival|parade|marching band|game in progress|during an? (evening |night )?(event|concert|show|game|performance))\b/i;
 export function showsPeople(
   curator: unknown,
   tags: { description?: string; tags?: string[] },
 ): boolean {
   const c = (curator ?? {}) as { has_visible_people?: unknown; people_prominence?: unknown };
   if (c.people_prominence === 'midground' || c.people_prominence === 'foreground') return true;
+  if (CROWD_WORDS.test(tags.description ?? '')) return true;
   return (
     c.has_visible_people === true &&
     (PLAY_WORDS.test(tags.description ?? '') || (tags.tags ?? []).some((t) => PLAY_WORDS.test(t)))
@@ -271,11 +296,20 @@ const OWN_BUILDING =
 export const NOT_OWN_PLACE_DROP_REASON =
   "a business's shopfront or a site map — not the community's own place";
 
+/**
+ * A shop or a shopping district described as one, whatever the tagger filed it
+ * under: "Storefront of Crate & Barrel in an outdoor mixed-use retail and
+ * residential …" and "Public plaza area within a mixed-use development" played
+ * as IveyBrooke's own (phase825) — the first reads as residential too.
+ */
+const RETAIL_OWN =
+  /^(an? |the )?(exterior |front )?(storefronts?|shopfronts?)\b|\bmixed-use (development|retail|center|centre|district)\b/i;
 export function isNotOwnPlace(tags: { primary_category?: string; description?: string }) {
   const description = (tags.description ?? '').trim();
   return (
     (tags.primary_category === 'storefront' && !OWN_BUILDING.test(description)) ||
-    PLAN_START.test(description)
+    PLAN_START.test(description) ||
+    RETAIL_OWN.test(description)
   );
 }
 
@@ -359,6 +393,52 @@ export function sameSubject(a: string | undefined, b: string | undefined, placeN
   let shared = 0;
   for (const w of x) if (y.has(w)) shared += 1;
   return shared >= 2 && shared / Math.max(x.size, y.size) >= 0.5;
+}
+/**
+ * The same scene described twice, judged on the WHOLE description (phase825).
+ * For the community act across its amenity groups, where one place reaches the
+ * plan from two sources described from different ends: "A community amenity
+ * area featuring a paved patio with a dark wood pergola, a stone fire pit …"
+ * and "A pergola over a paved patio area with a fire pit …" — one pergola in
+ * IveyBrooke's plan twice, which `sameSubject`'s head words cannot see; and
+ * its lawn, from Google and from its own site, as two shots in a row. PURE.
+ */
+const SCENE_STOP = new Set([
+  'the',
+  'with',
+  'and',
+  'of',
+  'in',
+  'on',
+  'over',
+  'at',
+  'by',
+  'featuring',
+  'for',
+  'to',
+  'into',
+  'from',
+  'showing',
+  'background',
+  'foreground',
+]);
+/** "buildings" and "building" are one word here. */
+const singular = (w: string) =>
+  w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+export function sameScene(a: string | undefined, b: string | undefined, placeName = ''): boolean {
+  const name = new Set(wordsOf(placeName));
+  const words = (t: string | undefined) =>
+    new Set(
+      wordsOf(t ?? '')
+        .filter((w) => !SHOT_WORDS.has(w) && !SCENE_STOP.has(w) && !name.has(w))
+        .map(singular),
+    );
+  const x = words(a);
+  const y = words(b);
+  if (x.size === 0 || y.size === 0) return false;
+  let shared = 0;
+  for (const w of x) if (y.has(w)) shared += 1;
+  return shared >= 4 && shared / Math.min(x.size, y.size) >= 0.5;
 }
 export const SAME_SUBJECT_DROP_REASON =
   'shows the same thing as a photo already kept for this place';
@@ -854,6 +934,10 @@ export async function computeFinalShots(
   // allowance put two streetscapes in Towne Village's film past a cap of one.
   const slotsLeft = new Map(amenitySlots);
 
+  // What the community act has kept so far, across its amenity groups: one
+  // pergola arrived as "Green Space" from one source and "Amenities" from
+  // another and played twice in IveyBrooke's plan (phase825).
+  const actKept: Array<string | undefined> = [];
   for (const [groupKey, arr] of byPoi) {
     const ranked = [...arr].sort((a, b) => {
       const aTags = (a.ai_tags ?? {}) as { usable?: boolean };
@@ -939,7 +1023,9 @@ export async function computeFinalShots(
       const name = groupAmenity ? ownName : (poiName.get(r.poi_id) ?? '');
       if (
         r.status !== 'rejected' &&
-        kept.some((k) => sameSubject(describe(k), describe(r), name))
+        (kept.some((k) => sameSubject(describe(k), describe(r), name)) ||
+          (groupAmenity &&
+            [...actKept, ...kept.map(describe)].some((d) => sameScene(d, describe(r), name))))
       ) {
         repeats.add(r.id);
         continue;
@@ -952,6 +1038,7 @@ export async function computeFinalShots(
     }
     const keptIds = new Set(kept.map((r) => r.id));
     photos.push(...kept);
+    if (groupAmenity) actKept.push(...kept.map(describe));
     // Owner 2026-08-17: "另外一张放到drop table里并说明原因" — every photo
     // beyond the per-POI cap lands in dropped with the reason it lost.
     for (const row of ranked) {
