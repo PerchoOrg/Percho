@@ -21,8 +21,10 @@ import {
 	type PlaceBlockInput,
 	cellAccessibilityLabel,
 	deckNamed,
+	homeAddressLine,
 	homeCells,
 	homeSpecCells,
+	homeSpecLine,
 	isLetterFigure,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
@@ -486,26 +488,6 @@ describe("home figures", () => {
 });
 
 describe("deckNamed — a card in a place's own deck opens on its own name", () => {
-	it("names a home by its street address, its community after it", () => {
-		const card = listing({
-			address: "4410 Hollow Court",
-			communityName: "River Green",
-			locality: "Canton, GA",
-			bedBathSqft: "4 bd · 3 ba · 2,910 sqft",
-		});
-		const drawn = { ...model({ card }), cells: homeSpecCells(card) };
-		expect(deckNamed(card, drawn)).toEqual({
-			name: "4410 Hollow Ct",
-			where: "River Green",
-			cells: homeSpecCells(card),
-		});
-	});
-
-	it("follows a home with its locality when it has no community", () => {
-		const card = listing({ locality: "Canton, GA" });
-		expect(deckNamed(card, model({ card }))?.where).toBe("Canton, GA");
-	});
-
 	it("keeps a community's own name block, its city after it", () => {
 		const named = [{ value: "$412K", label: "typical home" }];
 		const card = { ...RIVER_GREEN, glance: { ...GLANCE, named } };
@@ -525,8 +507,33 @@ describe("deckNamed — a card in a place's own deck opens on its own name", () 
 		});
 	});
 
-	it("names nothing else", () => {
+	it("names nothing else — a home carries its facts on its card", () => {
 		expect(deckNamed(undefined, model())).toBeNull();
+		expect(deckNamed(listing(), model({ card: listing() }))).toBeNull();
 		expect(deckNamed(tradeoff(), model({ card: tradeoff() }))).toBeNull();
+	});
+});
+
+describe("a home's own lines on its card", () => {
+	it("says its figures in one line, the year last", () => {
+		expect(
+			homeSpecLine(
+				listing({ bedBathSqft: "6 bd · 5 ba · 5,361 sqft", yearBuilt: 1997 }),
+			),
+		).toBe("6 beds · 5 baths · 5,361 sqft · Built 1997");
+		expect(homeSpecLine(listing({ bedBathSqft: "" }))).toBe("");
+	});
+
+	it("says its whole address, the ZIP after the state", () => {
+		expect(
+			homeAddressLine(
+				listing({
+					address: "4410 Hollow Court",
+					locality: "Suwanee, GA",
+					zip: "30024",
+				}),
+			),
+		).toBe("4410 Hollow Ct, Suwanee, GA 30024");
+		expect(homeAddressLine(listing({ zip: "30024" }))).toBe("123 Oak St");
 	});
 });

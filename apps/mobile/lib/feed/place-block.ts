@@ -266,35 +266,46 @@ export function homeSpecCells(card: ListingCardV3): GlanceCell[] {
 /**
  * What a card in a place's own deck opens on (phase823): the card's own name,
  * as on the feed, not the page's. Owner, 2026-12-08: 「city卡点进去community后
- * title应该显示community名字类似community card 同时显示是suwanee city下面的
- * … 再点击home 应该也以home为主体title … title放地址如何？」.
+ * title应该显示community名字类似community card 同时显示是suwanee city下面的」.
  *
  *     Edinburgh                Suwanee, GA      a neighbourhood in a city's deck
- *     1234 Oak Ln                Edinburgh      a home, its community after it
  *
- * A home's street address is its name; its community follows, else its
- * locality. A community from a server without its own figures keeps the
- * line's lead and figures under its name. Null for anything else.
- *
- * @param model the block as drawn — a photo home's cells already its specs
+ * A community from a server without its own figures keeps the line's lead
+ * and figures under its name. Null for anything else — a home in its
+ * neighbourhood's deck carries everything on its card (phase826).
  */
 export function deckNamed(
 	card: FeedCardV3 | undefined,
 	model: PlaceBlockModel,
 ): PlaceBlockModel["named"] {
-	if (card?.kind === "listing") {
-		return {
-			name: abbreviateAddress(card.address),
-			where: card.communityName ?? card.locality ?? "",
-			cells: model.cells,
-		};
-	}
-	if (card?.kind === "community") {
-		return (
-			model.named ?? { name: card.name, where: model.lead, cells: model.cells }
-		);
-	}
-	return null;
+	if (card?.kind !== "community") return null;
+	return (
+		model.named ?? { name: card.name, where: model.lead, cells: model.cells }
+	);
+}
+
+/**
+ * A home's figures as one line, for the card that carries them itself
+ * (phase826): "6 beds · 5 baths · 5,361 sqft · Built 1997".
+ */
+export function homeSpecLine(card: ListingCardV3): string {
+	return homeSpecCells(card)
+		.map((c) =>
+			c.label === "built" ? `Built ${c.value}` : `${c.value} ${c.label}`,
+		)
+		.join(" · ");
+}
+
+/**
+ * A home's whole address, ZIP and all: "134 Riverview Drive, Suwanee, GA 30024".
+ * The ZIP only where the locality ends on a state, so it never stands alone
+ * after the street.
+ */
+export function homeAddressLine(card: ListingCardV3): string {
+	const place = [abbreviateAddress(card.address), card.locality]
+		.filter(Boolean)
+		.join(", ");
+	return card.zip && card.locality ? `${place} ${card.zip}` : place;
 }
 
 export function placeBlockModel({

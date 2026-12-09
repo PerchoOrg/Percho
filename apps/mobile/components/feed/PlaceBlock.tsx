@@ -199,6 +199,13 @@ interface PlaceBlockProps {
 				 * disc where Map sits.
 				 */
 				onMore?: (() => void) | undefined;
+				/**
+				 * A home on its neighbourhood's deck (phase826; owner off
+				 * `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
+				 * button」): the next card, where Map sits, and no title — the
+				 * home's card says all of it.
+				 */
+				next?: { label: string; onPress: () => void } | undefined;
 		  }
 		| undefined;
 	/**
@@ -314,25 +321,27 @@ export function PlaceBlock({
 						{header.onBack !== undefined && (
 							<BackDisc onPress={header.onBack} k={k} styles={styles} />
 						)}
-						<View
-							style={styles.headerTitle}
-							pointerEvents="none"
-							accessible
-							accessibilityRole="header"
-							accessibilityLabel={`${header.title}, ${header.subtitle}`}
-						>
-							<Text
-								style={styles.headerName}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={HEADER_MIN_SCALE}
+						{header.title !== "" && (
+							<View
+								style={styles.headerTitle}
+								pointerEvents="none"
+								accessible
+								accessibilityRole="header"
+								accessibilityLabel={`${header.title}, ${header.subtitle}`}
 							>
-								{header.title}
-							</Text>
-							<Text style={styles.headerSub} numberOfLines={1}>
-								{header.subtitle}
-							</Text>
-						</View>
+								<Text
+									style={styles.headerName}
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={HEADER_MIN_SCALE}
+								>
+									{header.title}
+								</Text>
+								<Text style={styles.headerSub} numberOfLines={1}>
+									{header.subtitle}
+								</Text>
+							</View>
+						)}
 						<View style={styles.fill} />
 					</>
 				) : (
@@ -369,6 +378,25 @@ export function PlaceBlock({
 						<View style={styles.moreDot} />
 						<View style={styles.moreDot} />
 						<View style={styles.moreDot} />
+					</Pressable>
+				)}
+
+				{header?.next !== undefined && (
+					<Pressable
+						onPress={header.next.onPress}
+						accessibilityRole="button"
+						accessibilityLabel={header.next.label}
+						hitSlop={{
+							top: MAP_SLOP + TOUCH_SLOP,
+							bottom: MAP_SLOP + TOUCH_SLOP,
+							left: MAP_SLOP,
+							right: EDGE * k,
+						}}
+						style={({ pressed }) => [styles.map, pressed && styles.mapPressed]}
+					>
+						<Text style={styles.nextLabel} numberOfLines={1}>
+							{`${header.next.label} ›`}
+						</Text>
 					</Pressable>
 				)}
 
@@ -741,6 +769,13 @@ function sheet(k: number) {
 			gap: MAP_GAP * k,
 		},
 		mapPressed: { backgroundColor: feedHeader.mapPressed },
+		/** "Next home ›" in Map's pill, a step larger: it is the row's one word. */
+		nextLabel: {
+			fontFamily: fonts.ui,
+			fontSize: PLACE_SIZE * k - 2,
+			fontWeight: "600",
+			color: feedHeader.accent,
+		},
 		mapLabel: {
 			fontFamily: fonts.ui,
 			fontSize: MAP_LABEL_SIZE * k,
