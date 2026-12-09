@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Card figures v1</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1300px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:48px 0 4px}p{margin:6px 0;line-height:1.65;color:#333;max-width:880px;font-size:15.5px}
+ul{margin:6px 0;padding-left:22px;max-width:880px;line-height:1.7;color:#333;font-size:15.5px}
+.row{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}.col{width:300px}.col h3{font-size:14px;margin:0 0 6px;font-weight:600;color:#555}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:54px;flex:none}
+.nm{flex:none;height:44px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 24px 0;box-sizing:border-box}
+.nm b{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;min-width:0}
+.nm b.long{font-size:13.5px;letter-spacing:-.4px}.nm .city{flex:none;font-size:13px;color:#5E5E5E}
+.f{flex:none;height:54px;margin:8px 24px 0;border-top:1px solid #e6e6e3;box-sizing:border-box;display:flex}
+.f b{color:#0E4534;font-variant-numeric:tabular-nums;white-space:nowrap}
+.f small{color:#5E5E5E;white-space:nowrap}
+/* now: each column as wide as its figure, 14 pt apart, left edges */
+.now{align-items:center}.now div{flex:1 1 auto;min-width:0}.now div+div{margin-left:14px}
+.now b{display:block;font-size:20px;font-weight:600}.now small{display:block;margin-top:2px;font-size:12.5px}
+/* A: equal thirds, centred, hairlines between */
+.a{align-items:center}.a div{flex:29 1 0;min-width:0;text-align:center}.a div:first-child{flex-grow:42}.a div+div{border-left:1px solid #d6d6d2}
+.a b{display:block;font-size:19px;font-weight:700;letter-spacing:-.3px}.a small{display:block;margin-top:2px;font-size:12.5px}
+/* B: equal thirds, left edges, small heading over the figure */
+.b{align-items:center}.b div{flex:29 1 0;min-width:0}.b div:first-child{flex-grow:42}.b div+div{padding-left:12px}
+.b small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.8px;color:#8a8a86}.b b{display:block;margin-top:3px;font-size:19px;font-weight:700;letter-spacing:-.3px}
+/* C: one line, centred */
+.c{align-items:center;justify-content:center;gap:6px;font-size:13px;color:#5E5E5E;white-space:nowrap}
+.c b{font-size:16px;font-weight:700;letter-spacing:-.2px}.c i{font-style:normal;color:#c4c4c0}
+.card{flex:1;margin:10px 16px 0;border-radius:26px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.spot{position:absolute;left:12px;top:16px;max-width:170px;overflow:hidden;text-overflow:ellipsis;background:rgba(60,60,60,.55);color:#fff;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px;white-space:nowrap}.spot em{font-style:normal;opacity:.5;margin:0 3px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:38px;height:38px;border-radius:19px;background:rgba(0,0,0,.3)}
+.bl{position:absolute;left:22px;bottom:30px;z-index:2;right:110px}.eyebrow{color:#fff;font-size:12px;font-weight:700;letter-spacing:2px}.cname{color:#fff;font-size:34px;font-weight:700;margin-top:4px;letter-spacing:-.5px}.cname.long{font-size:26px}
+.round{position:absolute;right:14px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:2;align-items:center}
+.round span{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:13px;font-weight:600}.round b{width:52px;height:52px;border-radius:26px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:4px}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:4px}.bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}.bar i:first-child{background:#fff}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:12px;color:#777;box-sizing:border-box;margin-top:12px;border-top:1px solid #eee}
+</style></head><body><main>
+<h1>卡片上方三个数字 · 第一版</h1>
+<p>只改名字下面那一行三个数字（价格、学校、到高速）。名字、城市、卡片本身都不动，整块高度也不变，卡片不会变矮。三个社区用的是真实数据：价格区间最长的一种（Windward）、普通的（Grand Cascades）、名字很长、学校 B+ 的（Overlook）。</p>
+<p>现在看着乱，主要是三个原因：</p>
+<ul>
+<li><b>没对齐</b>：每一格有多宽，取决于里面的数字有多长。价格「$690K–$1.9M」很长，「A+」很短，所以三格的起点每张卡都不一样，A+ 那一格看起来像是挤在中间。</li>
+<li><b>说明的词说法不统一</b>：「home prices here」是一句话，「school grade」是一个名词，「to GA-400」是半句话，三种说法放在一排。</li>
+<li><b>粗细太接近</b>：数字和下面的灰字差得不够多，一眼看过去分不清哪个是主角。</li>
+</ul>
+<h2>现在（对照）</h2><p>每格按数字长短自己占宽度，都靠左。</p><div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Windward</b><span class="city">Alpharetta, GA</span></div><div class="f now"><div><b>$690K–$1.9M</b><small>home prices here</small></div><div><b>A+</b><small>school grade</small></div><div><b>3 min</b><small>to GA-400</small></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><span class="spot">0.8 mi <em>|</em> Webb Bridge Park</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Windward</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Grand Cascades</b><span class="city">Suwanee, GA</span></div><div class="f now"><div><b>$760K–$1.1M</b><small>home prices here</small></div><div><b>A+</b><small>school grade</small></div><div><b>13 min</b><small>to GA-400</small></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="spot">1.2 mi <em>|</em> Riverwatch Middle</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Grand Cascades</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="long">Overlook at Peachtree Corners</b><span class="city">Peachtree Corners, GA</span></div><div class="f now"><div><b>$560K–$620K</b><small>home prices here</small></div><div><b>B+</b><small>school grade</small></div><div><b>9 min</b><small>to I-285</small></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><span class="spot">0.2 mi <em>|</em> Simpson Elementary</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname long">Overlook at Peachtree Corners</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>方案 A · 三格位置固定、居中，中间两条细竖线</h2><p>三格位置固定（价格那格宽一点，因为价格区间最长），数字和说明都在格子里居中，格子之间一条细竖线。说明改短：<b>home prices</b>（去掉 here）、<b>schools</b>（替换 school grade，读起来就是「A+ schools」）、<b>to GA-400</b> 不变。数字稍微加粗。</p><p>三格永远在同样的位置，换卡的时候不会跳。这是我推荐的。</p><div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Windward</b><span class="city">Alpharetta, GA</span></div><div class="f a"><div><b>$690K–$1.9M</b><small>home prices</small></div><div><b>A+</b><small>schools</small></div><div><b>3 min</b><small>to GA-400</small></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><span class="spot">0.8 mi <em>|</em> Webb Bridge Park</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Windward</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Grand Cascades</b><span class="city">Suwanee, GA</span></div><div class="f a"><div><b>$760K–$1.1M</b><small>home prices</small></div><div><b>A+</b><small>schools</small></div><div><b>13 min</b><small>to GA-400</small></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="spot">1.2 mi <em>|</em> Riverwatch Middle</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Grand Cascades</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="long">Overlook at Peachtree Corners</b><span class="city">Peachtree Corners, GA</span></div><div class="f a"><div><b>$560K–$620K</b><small>home prices</small></div><div><b>B+</b><small>schools</small></div><div><b>9 min</b><small>to I-285</small></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><span class="spot">0.2 mi <em>|</em> Simpson Elementary</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname long">Overlook at Peachtree Corners</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>方案 B · 三格位置固定、靠左，小标题在上、数字在下</h2><p>像一张表：上面一行灰色大写小字说这是什么（<b>HOME PRICES / SCHOOLS / TO GA-400</b>），下面是数字。三格位置固定（价格那格宽一点），都靠左。</p><p>先读到「这是什么」再看到数字；比 A 更像数据表，没有 A 那么对称。</p><div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Windward</b><span class="city">Alpharetta, GA</span></div><div class="f b"><div><small>HOME PRICES</small><b>$690K–$1.9M</b></div><div><small>SCHOOLS</small><b>A+</b></div><div><small>TO GA-400</small><b>3 min</b></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><span class="spot">0.8 mi <em>|</em> Webb Bridge Park</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Windward</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Grand Cascades</b><span class="city">Suwanee, GA</span></div><div class="f b"><div><small>HOME PRICES</small><b>$760K–$1.1M</b></div><div><small>SCHOOLS</small><b>A+</b></div><div><small>TO GA-400</small><b>13 min</b></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="spot">1.2 mi <em>|</em> Riverwatch Middle</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Grand Cascades</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="long">Overlook at Peachtree Corners</b><span class="city">Peachtree Corners, GA</span></div><div class="f b"><div><small>HOME PRICES</small><b>$560K–$620K</b></div><div><small>SCHOOLS</small><b>B+</b></div><div><small>TO I-285</small><b>9 min</b></div></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><span class="spot">0.2 mi <em>|</em> Simpson Elementary</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname long">Overlook at Peachtree Corners</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>方案 C · 一行写完，居中</h2><p>不分格子，一句话：<b>$690K–$1.9M · A+ schools · 3 min to GA-400</b>。数字是绿色粗体，说明词是灰色，跟在数字后面；价格前面有 $，就不再写 homes，不然一行放不下。</p><p>读起来最像一句话，但字要比 A、B 小一号，三个数字没有那么突出；这一行基本是满的，没有余地再加字。</p><div class="row"><div class="col"><h3>Windward</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Windward</b><span class="city">Alpharetta, GA</span></div><div class="f c"><span><b>$690K–$1.9M</b></span><i>·</i><span><b>A+</b> schools</span><i>·</i><span><b>3 min</b> to GA-400</span></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg')"><span class="spot">0.8 mi <em>|</em> Webb Bridge Park</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Windward</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Grand Cascades</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="">Grand Cascades</b><span class="city">Suwanee, GA</span></div><div class="f c"><span><b>$760K–$1.1M</b></span><i>·</i><span><b>A+</b> schools</span><i>·</i><span><b>13 min</b> to GA-400</span></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg')"><span class="spot">1.2 mi <em>|</em> Riverwatch Middle</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname">Grand Cascades</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>Overlook at Peachtree Corners</h3><div class="phone"><div class="status"></div>
+<div class="nm"><b class="long">Overlook at Peachtree Corners</b><span class="city">Peachtree Corners, GA</span></div><div class="f c"><span><b>$560K–$620K</b></span><i>·</i><span><b>B+</b> schools</span><i>·</i><span><b>9 min</b> to I-285</span></div>
+<div class="card" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/f194f681-fcd4-4bb3-ad78-f38a63dc14bd/b2b589c5-1523-463b-a52e-f1a63ea79a5d.jpg')"><span class="spot">0.2 mi <em>|</em> Simpson Elementary</span><div class="discs"><i></i><i></i><i></i><i></i></div>
+<div class="scrim"></div><div class="bl"><span class="eyebrow">COMMUNITY</span><div class="cname long">Overlook at Peachtree Corners</div></div><div class="round"><span><b>⌂</b>Homes</span><span><b>i</b>Explore</span></div><div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+<h2>请回复</h2>
+<p>回「A」「B」或「C」就行；也可以混着说，比如「A 的样子，B 的说明词」。说明词也可以直接告诉我想用哪个词。</p>
+</main></body></html>
