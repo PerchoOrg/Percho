@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 17:48 UTC — phase847.1: production OTA — the first film stays behind the opening question (phase847), 1.1.4 only
+
+**Objective**: ship phase847 (owner: 「ota」).
+**Actions**: phase847's one-file diff (`git diff ce7c316b^ ce7c316b -- apps/mobile`) applied with `git apply -3` on each runtime's last tag (phase846.1's); fingerprint, mobile tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before and after, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` on `ota/baa48954…` → group **`eac216e1-d7d9-42ed-99d9-62b75c5c746e`** (tagged). 1375/1375.
+- 1.1.3 (27) and 1.1.2 (25): not published. The patch conflicted on 27, and neither tree has the opening questions at all (no `OPENING_HOLD`, `answerOption` or `pickOpener` in `ota/e2a9c46d…` / `ota/ae081261…`) — there is nothing there for the change to act on.
+**Resolution**: live on the second cold start for 1.1.4, and only seen by someone opening the app for the first time (an answered question is not asked again). Rollback: `eas update:rollback --channel production` (runtime 8aeb975e). Not seen on a phone.
+**Next steps**: next narrow bases: 33 `ota/eac216e1…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
+
 ## 2026-12-09 17:55 UTC — phase846.1: production OTA — a Spotlight's Share opens the two-option panel (phase846), all three runtimes, narrow
 
 **Objective**: ship phase846 to the store app (owner: 「ota」).
