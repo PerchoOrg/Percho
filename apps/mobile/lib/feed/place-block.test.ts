@@ -21,11 +21,11 @@ import {
 	type PlaceBlockInput,
 	cellAccessibilityLabel,
 	deckNamed,
+	figureColumnWeights,
 	homeAddressLine,
 	homeCells,
 	homeSpecCells,
 	homeSpecLine,
-	isLetterFigure,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
 	placeBlockModel,
@@ -352,11 +352,11 @@ describe("accessibility labels", () => {
 		expect(placeAccessibilityLabel(model({ card: area() }))).toBe("Canton, GA");
 	});
 
-	it("knows a schools letter from a number", () => {
-		for (const letter of ["A+", "A", "A−", "B+", "B−"])
-			expect(isLetterFigure(letter)).toBe(true);
-		for (const number of ["$1.2M", "Top 61%", "62 min", "28 mi", "97.5%"])
-			expect(isLetterFigure(number)).toBe(false);
+	it("gives the price's column more room when there are three", () => {
+		expect(figureColumnWeights(3)).toEqual([42, 29, 29]);
+		expect(figureColumnWeights(4)).toEqual([1, 1, 1, 1]);
+		expect(figureColumnWeights(2)).toEqual([1, 1]);
+		expect(figureColumnWeights(0)).toEqual([]);
 	});
 
 	it("reads a figure with what it is a figure of", () => {
