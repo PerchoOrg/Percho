@@ -106,14 +106,19 @@ export function feedPoolUrl(params: {
 		offset: String(params.offset),
 		limit: String(params.limit),
 	});
-	if (params.cities?.length) q.set("cities", params.cities.join(","));
-	if (params.likedCommunityIds?.length) {
+	const listings = params.listings ?? LISTINGS_IN_APP;
+	// Filmed places only and no homes: the server answers with every filmed
+	// place whoever asks, so the buyer's cities and likes would only make the
+	// URL theirs alone and keep it out of the CDN's cache (phase844).
+	const scoped = !params.videosOnly || listings;
+	if (scoped && params.cities?.length) q.set("cities", params.cities.join(","));
+	if (scoped && params.likedCommunityIds?.length) {
 		q.set("likedCommunityIds", params.likedCommunityIds.join(","));
 	}
 	if (params.videosOnly) q.set("videosOnly", "1");
 	if (params.videoFirst) q.set("videoFirst", "1");
 	if (params.focus) q.set(params.focus.kind, params.focus.id);
-	if (!(params.listings ?? LISTINGS_IN_APP)) q.set("listings", "0");
+	if (!listings) q.set("listings", "0");
 	return `${apiBase()}/api/mobile/feed?${q.toString()}`;
 }
 

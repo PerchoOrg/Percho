@@ -1,7 +1,8 @@
 /**
  * CardVideo — expo-video wrapper enforcing the §0.7 video rules.
  *
- *   - mounts muted + looped with a poster behind it,
+ *   - mounts muted + looped with a poster behind it, and the poster itself,
+ *     sharp, until the film's first frame is drawn (phase844),
  *   - only the top card plays; on becoming top it resets to currentTime=0 then
  *     plays, everything else pauses + mutes,
  *   - `suspended` (the feed screen lost focus) pauses + mutes the top card
@@ -231,6 +232,15 @@ export function CardVideo({
 	const [size, setSize] = useState<MediaSize | null>(null);
 
 	/**
+	 * The film has drawn a frame. Until then the card shows its poster, sharp
+	 * — under `cover` there was nothing but the dark frame, so a cold open
+	 * faded from the launch mark onto an empty card for the seconds a stream
+	 * takes to start, though the launch had waited for this very picture
+	 * (phase844).
+	 */
+	const [framed, setFramed] = useState(false);
+
+	/**
 	 * Whether this card's film is loaded. The top card's always is; a card
 	 * behind it waits while the one in front is starting cold, so the two do
 	 * not share the connection through the first seconds of sound
@@ -259,6 +269,11 @@ export function CardVideo({
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 	});
 	useFilmWatch(player, watchId, "feed", isTop);
+	// A new source is a new player, and it starts unframed.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new player is the trigger
+	useEffect(() => {
+		setFramed(false);
+	}, [player]);
 
 	/**
 	 * Jump to a fraction of the duration, for the scrubber (see `seekTo`).
@@ -569,8 +584,21 @@ export function CardVideo({
 					<View style={styles.scrim} />
 				</>
 			)}
+			{/*
+			 * The poster until the first frame (`framed`). Under the film, whose
+			 * view is see-through until it draws, and gone once it has — so it is
+			 * not left behind the film to hide a fit that went wrong.
+			 */}
+			{!framed && !!poster && (
+				<Image
+					source={{ uri: poster }}
+					style={StyleSheet.absoluteFill}
+					resizeMode={appliedFit}
+				/>
+			)}
 			<VideoView
 				player={player}
+				onFirstFrameRender={() => setFramed(true)}
 				style={StyleSheet.absoluteFill}
 				// The owner's rule, for every aspect ratio. Never `cover` —
 				// EXCEPT when the caller knows the source aspect already matches
