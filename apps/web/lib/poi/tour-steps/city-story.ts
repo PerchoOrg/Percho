@@ -39,7 +39,7 @@ export async function runCityStory(
    * The run whose direction to revise rather than start over (`--from <run>`):
    * the owner kept its story and asked for changes.
    */
-  opts: { from?: string } = {},
+  opts: { from?: string; notes?: string } = {},
 ) {
   if (run.scope.kind !== 'city') {
     return { error: 'not_supported', message: "A story is a city film's step." };
@@ -50,9 +50,24 @@ export async function runCityStory(
     .eq('id', run.entity_id)
     .maybeSingle();
   if (!city) return { error: 'not_found', message: 'No such city.' };
-  const fundamentals = (
+  let fundamentals = (
     run.step_results.profile as { fundamentals?: Record<string, unknown> } | undefined
   )?.fundamentals;
+  // A revision on a fresh run takes the kept direction's checked figures
+  // rather than researching them again (phase860).
+  let profileFrom: Record<string, unknown> | undefined;
+  if (!fundamentals && opts.from) {
+    const { data: from } = await sb
+      .from('city_tour_runs')
+      .select('city_id, step_results')
+      .eq('id', opts.from)
+      .maybeSingle();
+    const kept = (from?.step_results as { profile?: Record<string, unknown> } | undefined)?.profile;
+    if (from?.city_id === city.id && kept?.fundamentals) {
+      profileFrom = kept;
+      fundamentals = kept.fundamentals as Record<string, unknown>;
+    }
+  }
   if (!fundamentals) {
     return {
       error: 'no_profile',
@@ -136,6 +151,7 @@ export async function runCityStory(
     others,
     ...(reference ? { reference } : {}),
     ...(keptStory ? { base: keptStory } : {}),
+    ...(opts.notes ? { notes: opts.notes } : {}),
     facts,
   });
   let story: CityStory | null = null;
@@ -201,8 +217,10 @@ export async function runCityStory(
     })),
   );
 
+  if (profileFrom) await saveStep(sb, run, 'profile', profileFrom);
   const result = {
     model,
+    ...(opts.notes ? { notes: opts.notes } : {}),
     ...(opts.from ? { revised_from: opts.from } : {}),
     ...story,
     highlights,

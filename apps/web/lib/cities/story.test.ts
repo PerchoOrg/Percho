@@ -282,3 +282,30 @@ describe('buildCityStoryPrompt', () => {
     expect(revise).toContain('History you can live in');
   });
 });
+
+describe('the commute pictures', () => {
+  it('refuses a highway — its photos are traffic', () => {
+    const story = parsed([
+      ...good.slice(0, 8),
+      {
+        ...(good[8] as Beat),
+        shots: ['empty lanes of Georgia State Route 400 on a clear morning'],
+      },
+      { ...(good[9] as Beat), shots: ['the bridge over the Chattahoochee on Atlanta Street'] },
+    ]);
+    expect(storyProblems(story, [], facts)).toEqual([
+      'beat 9 asks for "empty lanes of Georgia State Route 400 on a clear morning" — a highway\'s pictures are traffic; ask for a place inside the city people pass on the way',
+    ]);
+  });
+  it("carries the owner's notes into a revision", () => {
+    const prompt = buildCityStoryPrompt({
+      name: 'Roswell',
+      state: 'GA',
+      others: [],
+      base: { spine: { name: 'x' } },
+      notes: 'Open on the river itself.',
+    });
+    expect(prompt).toContain("CHANGE THIS IN IT — the owner's notes");
+    expect(prompt).toContain('Open on the river itself.');
+  });
+});

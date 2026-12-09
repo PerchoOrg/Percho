@@ -143,6 +143,14 @@ const TOUR_STEPS: StepSpec[] = [
     waitingHint: 'tagging…',
   },
   {
+    // Copies of one picture, found by its fingerprint (phase860). Plan runs it
+    // first from the Mac; the chip is for a plan run from this page.
+    name: 'fingerprint',
+    label: 'Fingerprint',
+    hint: 'finds copies of one picture',
+    waitingHint: 'waiting for the Mac…',
+  },
+  {
     // The places listed on the page after the film, one sentence each.
     name: 'around',
     label: 'Highlights',

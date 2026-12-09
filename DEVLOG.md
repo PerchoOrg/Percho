@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 21:17 UTC — phase860: picture fingerprints dedupe community films too; a direction revised with the owner's notes; Roswell materials v3
+
+**Objective**: owner on materials v2: 「好听你的 去重的技术也要apply到community」 — option B (fix the opening, the commute and Canton Street before the script), and fingerprint dedupe for community films.
+**Actions — community**:
+- `oneCopyPerPicture` (the community plan's one-row-per-picture check) also drops a photo within `SAME_PICTURE_BITS` of a kept one's `dhash` — other bytes, another place, another source. The comparison moved to `lib/poi/fingerprint-distance.ts` (shared with the city pool, no import cycle).
+- `pnpm tour <slug> --steps plan` fingerprints the plan's photos first (on the Mac; only new photos, seconds when none) — so `tour:batch`'s second half and every Mac re-plan use it. A Fingerprint chip on the community strip (Mac step) for a plan run from the page.
+- The same-subject skip inside a place stays: it is the "take another of this scene?" choice the owner gave to the descriptions.
+- Measured on three Roswell communities: Martin's Landing 3 more copies found (Google photos of one picture under two places, distance 0); Heritage at Roswell and Harlow East none. No community re-planned; existing films unchanged until re-run.
+**Actions — city direction**:
+- `story --from <run> --notes "…"`: the owner's changes in words, ahead of every other rule; on a fresh run the kept run's checked profile is carried.
+- Commute pictures must be places inside the city people pass (main street, a named crossroads, a river bridge, City Hall); a highway in a commute shot list is refused (its photos are traffic). A shopping street is shown by its historic buildings and district.
+**Result on Roswell** (run a51b90fc, from cbdab408, notes: open on the river; commute over Atlanta Street, its river bridge, City Hall; Canton Street beat → the Historic District): direction passed every rule, 10 beats, 111 s. Fetch: 19 wanted pictures searched, 13 places found, 12 Commons photos; 592 photos, 19 copies, 300 usable. Page: percho.co/demos/roswell-materials-v3/.
+**Open**: the mill-ruins search found Old Mill Park this time instead of the machine shop, so "the waterfall over the mill ruins" fell out of its beat — searches vary run to run; commute beat 1 got the River Landing (a wedding venue) and a sports field instead of Atlanta Street; Mountain Park Elementary still has no photo.
 ## 2026-12-09 21:25 UTC — phase858.1: production OTA — a community page's talking portrait clears the top row (phase858), all three runtimes, narrow
 
 **Objective**: ship phase858 (owner: 「ota」).

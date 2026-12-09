@@ -13,7 +13,14 @@
  * sites and the page after the film (minutes of fetching, phase843), and the
  * Explore page.
  */
-export const COMMUNITY_MAC_STEPS = ['listings', 'schools', 'around', 'explore'] as const;
+export const COMMUNITY_MAC_STEPS = [
+  'listings',
+  'schools',
+  // Picture fingerprints, which find copies of one picture (phase860).
+  'fingerprint',
+  'around',
+  'explore',
+] as const;
 /**
  * A city's: the fetch steps past Google's photos (phase849) — its own sites,
  * Commons, its neighbourhoods' listing galleries (the feed's token), its
@@ -37,7 +44,7 @@ export const CITY_MAC_STEPS = [
 ] as const;
 export const MAC_STEPS = [
   ...COMMUNITY_MAC_STEPS,
-  ...CITY_MAC_STEPS.filter((s) => s !== 'listings' && s !== 'schools'),
+  ...CITY_MAC_STEPS.filter((s) => s !== 'listings' && s !== 'schools' && s !== 'fingerprint'),
 ] as const;
 export type MacStep = (typeof MAC_STEPS)[number];
 

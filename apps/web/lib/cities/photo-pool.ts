@@ -6,6 +6,7 @@
  * Read by the `script` step, which chooses from the usable ones, and by the
  * admin page, which shows each highlight against the photos it has.
  */
+import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { isEditorialReject, sameScene, sameSubject, showsPeople } from '@/lib/poi/tour-steps/shots';
 import type { Json } from '@/lib/supabase/database.types';
@@ -40,20 +41,6 @@ export interface PoolPhoto {
   scene?: string;
   /** 1 for the scene's best photo, 2 for the next … */
   sceneRank?: number;
-}
-
-/** Bits two fingerprints may differ by and still be one picture (phase857: copies 0–7, the closest different photos 12). */
-export const SAME_PICTURE_BITS = 8;
-
-/** How far apart two fingerprints are, in bits. PURE. */
-export function fingerprintDistance(a: string, b: string): number {
-  let x = BigInt(`0x${a}`) ^ BigInt(`0x${b}`);
-  let n = 0;
-  while (x) {
-    n += Number(x & 1n);
-    x >>= 1n;
-  }
-  return n;
 }
 
 /**
@@ -184,6 +171,8 @@ export function sceneGroups<
 
 /** A photo's scene, as the `fingerprint` step's reading of the descriptions grouped them. */
 export type SceneMap = Readonly<Record<string, { scene: string; rank: number }>>;
+
+export { SAME_PICTURE_BITS, fingerprintDistance };
 
 export async function readCityPhotoPool(
   sb: TourDb,
