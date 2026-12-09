@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 05:29 UTC — phase830: demo — three ways to lay out the three figures over a community's card
+
+**Objective**: Owner: 「关于这三个数字的格式有点乱 你再设计一下 要不要居中 要不要换几个描述的词 给我设计几个方案」.
+**Actions**: `apps/web/public/demos/card-figures-v1/index.html` — Windward ($690K–$1.9M, the widest range on the 58 filmed profiles alongside $1.6M–$3.3M), Grand Cascades, Overlook at Peachtree Corners (long name, B+), current row vs **A** fixed columns 42/29/29, centred, hairlines between, labels `home prices` / `schools` / `to GA-400`; **B** same columns, left edges, small caps heading over the figure (`HOME PRICES` / `SCHOOLS` / `TO GA-400`); **C** one centred line `$690K–$1.9M · A+ schools · 3 min to GA-400`. Name row, card and block height unchanged in all three.
+**Decisions**: What reads as messy now: the columns take their figure's width (start points move card to card), three label grammars, figure and label weights too close. Equal thirds do not fit the widest range at 19 pt in 342 pt, hence 42/29/29. C drops "homes" to fit one line. Recommended A. Figures themselves unchanged (phase796 ruling); only words and layout.
+**Next steps**: his pick; build in `PlaceBlock` (`namedRow`/`NamedFigure`) + labels in `apps/web/lib/feed/glance.ts` — a server label change reaches the released app too.
+
 ## 2026-12-09 05:20 UTC — phase829: a search's result deck titles each card by its own name, as the feed does; no "N places" header, no Map
 
 **Objective**: Owner, screenshot of a finder result ("1 place / Roswell, GA" header with Map over Harlow's card): 「搜索出来的结果也要符合feed里的格式 title要变 map要删掉」.
