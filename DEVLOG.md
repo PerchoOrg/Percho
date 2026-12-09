@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 05:54 UTC — phase831.1: production OTA — search results titled as the feed (phase829) and one figures row on every card (phase831), all three runtimes, narrow
+
+**Objective**: Owner: 「ota」 after phase831.
+**Actions**: `git diff 32cb8e71 03f106b5 -- apps/mobile` (only phase829 + phase831 touched `apps/mobile` since phase826.1) applied with `git apply -3` on each runtime's last tag; per tree: fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
+- 1.1.4 (33) `8aeb975e…` on `ota/7d35ce65…`: clean apply → group **`a651c052-4f71-4ec9-a05d-d98782cea2e4`** (tagged). 1361/1361.
+- 1.1.3 (27) `d4a72525…` on `ota/ec9b523a…`: `PlaceBlock.tsx` conflicted — that tree has no phase753 question row. Resolved to the tree's shape: `FiguresRow` in place of `factsRow`, no question row or its styles carried; the phase831 doc section only → group **`77d55808-eeb8-4b1a-add9-494544ed5cb2`** (tagged). 1312/1312.
+- 1.1.2 (25) `e762540b…` on `ota/d1fd1a4a…`: 27's published diff applied clean → group **`f2fe8615-7ab6-4874-b3d4-4d1e03e0ff20`** (tagged). 1312/1312.
+**Issues**: No idle ws (all eight claimed / dirty), so published from this session's own `.claude/worktrees` checkout with its own `pnpm install` (not symlinked): all three fingerprints matched their store builds. A first read seemed to give `c324e7dc…` for 33 — that was the `.gitignore` source's hash picked by a grep, not the fingerprint; read `.hash` of the JSON.
+**Resolution**: Live on the second cold start for all three; `update:list` after the last publish shows the three new groups on top, nothing foreign between. Server words ("home price range", "schools") were live from the phase831 deploy. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Next steps**: Next narrow bases: 33 `ota/a651c052…`, 27 `ota/77d55808…`, 25 `ota/f2fe8615…`.
+
 ## 2026-12-09 05:48 UTC — phase832: demo — the homes deck's top row shows how far through the neighbourhood's homes the buyer is
 
 **Objective**: Owner: 「next home那个button可以重新设计一下 那一行可以显示当前进度？ 设计一下」.
