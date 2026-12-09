@@ -136,6 +136,7 @@ export default async function WatchCommunityPage({
     <WatchFilm
       name={community.name}
       line={null}
+      where={community.city ? `${community.city}, ${community.state}` : community.state}
       film={url ? { url, poster: filmUid ? streamPosterUrl(filmUid) : null } : null}
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
