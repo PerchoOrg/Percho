@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 19:19 UTC — phase850: a city film's direction is set first, by the strongest model — `story` step; Roswell's research for review
+
+**Objective**: owner on phase849's Roswell cut: 「不是很满意 我们应该用比较好的大模型定下基调 包括叙事的故事线 和主要highlights 然后结合管线去取对应的内容 对于城市大概90-100秒 我们一步一步来先给我看research的结果」.
+**Why**: phase849 built the film bottom-up — forty researched places, photographed, and a script that used whichever had photos — so the story was whatever survived the fetch.
+**Actions**: `lib/cities/story.ts` + `tour-steps/city-story.ts` + `pnpm tour <slug> --city --steps story` (city only, starts a fresh run): one searching call on `gemini-3.1-pro-preview` (the strongest model this key can use; `GEMINI_STORY_MODEL` overrides; `askJson` takes a `model`) writes the film's DIRECTION — angle, tone, spine, opening, 7–10 beats of 9–16 s totalling 90–100 s each with draft narration, the pictures it plays over and at most one figure, 6–9 highlights each with facts (page + quote) and the pictures it needs, and what was left out. It is told the other cities' section orders and opening lines. Code checks the shape (`storyProblems`: 90–100 s, five sections unbroken and ≥15% each, Overview first, an order no other city uses, beats name real highlights) and asks again with the problems; every cited fact is then read on its page and marked. `pnpm film:review story <name> <slug> --city` writes the review page.
+**Result on Roswell** (run 1344a69d, 76 s, first answer in shape): spine "History you can live in" — a suburb grown out of an 1839 mill; 8 beats, 100 s, 7 highlights, Overview → Homes → Commute → Schools → Life. Review page: percho.co/demos/roswell-story-v1/. Facts: 2 of 7 on their page, 4 pages unreadable (exploregeorgia.org, zillow.com, ajc.com refuse a script), 1 highlight without a fact.
+**My notes for his review**: the Homes figure is a Zillow ZIP average ($697,398) the profile cannot check — the Census median ($567,100) is what we can stand behind; Schools names only the two high schools; the Commute beat wants pictures of highway traffic, which no source we have holds; the Alive in Roswell beat wants a crowd at night (people as the subject — against the rules); Life is 33 s, the heaviest section.
+**Not yet done**: nothing is fetched from the story — the next step, on his word, is to let the highlights and shot lists drive the fetch and the script.
 ## 2026-12-09 19:17 UTC — phase848.1: `/agents` told in pictures and video — the phase848 demo, built
 
 **Objective**: Owner on `/demos/agents-visual-v1`: 「可以」.
