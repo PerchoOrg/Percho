@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capCommercialPois, commercialAllowance, oneStorePerChain } from './photos';
+import { capCommercialPois, commercialAllowance, oneStorePerChain, surroundingCut } from './photos';
 
 /** Avensong's surrounding places on 2026-12-04, with their distance in miles. */
 const AVENSONG: Record<string, [string, number]> = {
@@ -97,5 +97,81 @@ describe('oneStorePerChain', () => {
       'shakerag',
       'park',
     ]);
+  });
+});
+
+/**
+ * Harlow's candidates on 2026-12-08 (bucket, miles, resolve score). The live
+ * film's places are the incumbents. Topgolf's photos were all rejected.
+ */
+const HARLOW: Record<string, [string, number, number]> = {
+  'Ameris Bank Amphitheatre': ['other', 0.4, 0.8],
+  Topgolf: ['kids', 0.5, 0.7],
+  'Main Event': ['dining', 0.6, 0.6],
+  '967 Coffee Co': ['other', 0.8, 0.5],
+  "Pop's Coffee Co.": ['dining', 0.9, 0.6],
+  'Big Creek Greenway': ['outdoor', 1.1, 0.7],
+  'Wills Park': ['outdoor', 1.3, 0.8],
+  'Wills Park Recreation Center': ['other', 1.3, 0.5],
+  'Big Creek Park': ['outdoor', 1.8, 0.7],
+  Publix: ['daily_errands', 1.8, 0.6],
+  'Brookwood Grill': ['other', 2.0, 0.5],
+  'Crunch Fitness': ['fitness', 2.1, 0.5],
+  'Whole Foods': ['shopping', 2.3, 0.6],
+  Avalon: ['shopping', 2.4, 0.9],
+  'Regal Avalon': ['nightlife', 2.5, 0.5],
+  'Roswell Area Park': ['outdoor', 3.0, 0.7],
+  'Northwestern Middle School': ['schools', 3.3, 0.6],
+  'Milton High School': ['schools', 3.5, 0.6],
+  'Roswell Mill Waterfall': ['outdoor', 3.7, 0.6],
+};
+const harlow = {
+  surrounding: Object.keys(HARLOW),
+  bucketOf: (id: string) => HARLOW[id]?.[0] ?? 'other',
+  distanceOf: (id: string) => (HARLOW[id] ? HARLOW[id][1] * 1609 : null),
+  scoreOf: (id: string) => HARLOW[id]?.[2] ?? 0,
+  incumbents: new Set([
+    'Roswell Area Park',
+    'Wills Park',
+    'Northwestern Middle School',
+    "Pop's Coffee Co.",
+    'Ameris Bank Amphitheatre',
+  ]),
+  shown: (id: string) => id !== 'Topgolf',
+};
+const shops = (ids: string[]) => ids.filter((id) => COMMERCIAL.has(harlow.bucketOf(id)));
+const COMMERCIAL = new Set([
+  'shopping',
+  'dining',
+  'daily_errands',
+  'nightlife',
+  'fitness',
+  'other',
+]);
+
+describe('surroundingCut', () => {
+  it("gives a capped shop's slot to the next place, not to nobody (phase825)", () => {
+    const cut = surroundingCut({ ...harlow, shopAllowance: 2 });
+    expect(cut).toHaveLength(9);
+    expect(shops(cut)).toHaveLength(2);
+    expect(cut).toEqual(expect.arrayContaining(['Big Creek Greenway', 'Big Creek Park']));
+  });
+
+  it('skips a place with nothing left to show', () => {
+    expect(surroundingCut({ ...harlow, shopAllowance: 2 })).not.toContain('Topgolf');
+    const noWills = surroundingCut({
+      ...harlow,
+      shopAllowance: 2,
+      shown: (id) => id !== 'Topgolf' && id !== 'Wills Park',
+    });
+    expect(noWills).not.toContain('Wills Park');
+    // Six places that are not shops, and two shops: every one there is.
+    expect(noWills).toHaveLength(8);
+  });
+
+  it('leaves the pick alone while the shops are within the allowance', () => {
+    const open = surroundingCut(harlow);
+    expect(open).toHaveLength(9);
+    expect(open).toEqual(expect.arrayContaining([...harlow.incumbents]));
   });
 });

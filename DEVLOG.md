@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 01:23 UTC — phase825: a film's freed slots are filled again; people up close, car-seat views and child statues leave the plan
+
+**Objective**: owner on batch 3 films 6–10 (36–52 s): 「1分钟左右 为啥有的周围这么少？时长才30多秒？信息量不够啊」 and 「不是只做删除和去重 我让你按照最新的一直改进的规则重新跑管线」. The films were short because (1) the plan capped shops INSIDE the nine places already chosen and nothing took the freed slots — Harlow kept 5 of 9 while Big Creek Greenway and Big Creek Park, a mile out, were never considered — and (2) I then cut crowds/children/bad shots by hand after the render with nothing refilling them.
+**Actions**:
+- `photos.ts`: `surroundingCut` — the surrounding places are chosen from EVERY candidate each time: places with nothing left to show out, the shop allowance applied over the whole list, then the budget. `plan.ts` uses it for the first cut, after the shop allowance is known, and after each people pass.
+- `shots.ts`: `showsPeople` — Curator `people_prominence` midground/foreground, or people at a playground (children). `runPlan` re-plans without such photos up to three passes (the Curator tags a photo only once it has been in a plan); `computeFinalShots` takes the set and drops them as "people up close". Every photo I cut by hand for people in batch 3 was already tagged midground/foreground or playground+people. Owner approvals and agent uploads are exempt.
+- `isEditorialReject`: a view from a car ("captured from a car", windscreen, dashboard) and a statue/figure of a child.
+- Tests: `surroundingCut` on Harlow's real candidates (9 places, 2 shops, Big Creek Greenway and Big Creek Park in); car/child-statue; `showsPeople`. `vitest lib/poi` 566 passed; tsc clean.
+**Issues**: re-planning films 6–10 stopped — Gemini returned 402 "prepayment credits are depleted" for the Curator (Harlow, Heritage, Hillbrooke, IveyBrooke) and for narration. Hemingway re-planned on cached tags: 9 places, 63 s planned, one photo out for people — but its narration call failed and the step kept the OLD narration (segments 0–16 against 20 shots) with `ok: true`. Not usable; it re-plans once credits are back. TTS is on the same key.
+**Learnings**: a narration failure leaving the previous script in place with `ok: true` is a trap — a re-plan can look done when its script belongs to another cut.
+**Next steps**: owner tops up the Gemini project; then re-plan all five (plan only — no hand trims), render off air, contact-sheet and gap checks, page for review. Films 1–5 stay as they are (owner).
+
 ## 2026-12-09 01:07 UTC — phase824: batch 3, films 6–10 re-made off air (Harlow, Hemingway, Heritage at Roswell, Hillbrooke, IveyBrooke)
 
 **Objective**: owner 「做」 — the next five of batch 3, same flow as phase817: FMLS galleries read on a contact sheet first, plan, repeats/people/bad photos dropped, rendered off air, for his review.

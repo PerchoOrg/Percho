@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { EDITORIAL_DROP_REASON, initialVerdict, isEditorialReject, isNotOwnPlace } from './shots';
+import {
+  EDITORIAL_DROP_REASON,
+  initialVerdict,
+  isEditorialReject,
+  isNotOwnPlace,
+  showsPeople,
+} from './shots';
 
 const photo = (tags: Record<string, unknown>, source?: string) => ({
   ai_tags: { description: 'x', usable: true, residential_scope: 'none', ...tags },
@@ -200,5 +206,57 @@ describe("isNotOwnPlace — the community's own act", () => {
         description: 'A stone monument with a map pin logo.',
       }),
     ).toBe(false);
+  });
+});
+
+describe("a car seat and a child's statue (phase825)", () => {
+  const said = (description: string) =>
+    isEditorialReject({ primary_category: 'landscape', description });
+
+  it('drops a place seen from a car', () => {
+    expect(said('Exterior view of Crabapple Middle School entrance captured from a car.')).toBe(
+      true,
+    );
+    expect(said('A school entrance seen through the windshield, a cone on the road.')).toBe(true);
+    expect(said('A parking lot with a car and a tree.')).toBe(false);
+  });
+
+  it('drops a statue of a child, not a statue', () => {
+    expect(said('A bronze statue of a young boy fishing beside a small pond.')).toBe(true);
+    expect(said('A bronze statue of a baseball player in front of a fence.')).toBe(false);
+  });
+});
+
+describe('showsPeople (phase825)', () => {
+  const none = { description: 'A park pond.', tags: ['park'] };
+  it('drops people in the midground or foreground', () => {
+    expect(showsPeople({ has_visible_people: true, people_prominence: 'foreground' }, none)).toBe(
+      true,
+    );
+    expect(showsPeople({ has_visible_people: true, people_prominence: 'midground' }, none)).toBe(
+      true,
+    );
+  });
+
+  it('keeps a distant figure, except at a playground', () => {
+    expect(showsPeople({ has_visible_people: true, people_prominence: 'background' }, none)).toBe(
+      false,
+    );
+    expect(
+      showsPeople(
+        { has_visible_people: true, people_prominence: 'background' },
+        { description: 'A playground with climbing structures and swings.', tags: ['park'] },
+      ),
+    ).toBe(true);
+    expect(
+      showsPeople(
+        { has_visible_people: false, people_prominence: 'none' },
+        { description: 'A playground with climbing structures and swings.', tags: ['playground'] },
+      ),
+    ).toBe(false);
+  });
+
+  it('keeps a photo the Curator has not tagged', () => {
+    expect(showsPeople(null, none)).toBe(false);
   });
 });
