@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 00:05 UTC — phase821.2: production OTA — one agent-or-buyer question (phase821 + 821.1), 1.1.4 (33) only, narrow
+
+**Objective**: Owner: 「ota」, after asking whether phase821/821.1 reach the store app without one.
+**Actions**: Published from `d84bf4fd` — build 33's tree (`8581af45`) plus phase821 and 821.1 only; app.json as committed, `modules/` kept (33 has the native module). Fingerprint `8aeb975e516d3ab6f89f42bdf37381178254212a` = 1.1.4 (33). Group `91229004-787e-4d0f-bfe8-22d6d553b0d9`, tagged `ota/91229004…` (`8c9da385`). The first update ever sent to runtime `8aeb975e…`. `update:list` read before and after — no other publish in between.
+**Decisions**: Runtime 33 only: the live trees on 1.1.3 (27) `ota/f21f495f` and 1.1.2 (25) `ota/efa8e215` have no `q-why` (the feed questions were never released there), so the duplicate does not exist on them and the change does not apply. Held back: another session's phase822 (You tab Recent, `1cc8efef`) — merged minutes earlier, not approved for this OTA.
+**Issues**: all eight ws workspaces claimed; published from this session's worktree, which has its own install (fingerprint matched).
+**Resolution**: Live for 1.1.4 (33) on the second cold start. Rollback: `eas update:rollback --channel production` (runtime 8aeb975e).
+**Next steps**: Next OTA base for 33: `ota/91229004…`. Unreleased on 33: phase822.
+
 ## 2026-12-08 22:04 UTC — phase822: the You tab's Recent fills with every film shown, not only hearts and thumbs-downs
 
 **Objective**: Owner: 「you tab recent里没有实时更新」; asked which case, he picked 「刷过的片子没进 Recent」. Since phase414 a swipe only turns the page, so RECENT took a row only on a heart or a thumbs-down — a buyer who had watched ten films found the strip unchanged.
