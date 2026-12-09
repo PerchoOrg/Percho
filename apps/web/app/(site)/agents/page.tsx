@@ -225,7 +225,7 @@ export default function AgentsPage() {
                 />
               </div>
               <h3>On the video you post</h3>
-              <p>It ends on the place, your card and a code that opens Percho.</p>
+              <p>It ends on your card, with a code that opens Percho.</p>
             </div>
             <div>
               <div className="pic voice" aria-hidden="true">

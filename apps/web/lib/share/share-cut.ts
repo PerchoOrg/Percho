@@ -24,6 +24,9 @@
  * without re-encoding (`joinArgs`). The cut everyone shares is unchanged:
  * Percho alone on its closing page (owner: 「免费只有percho 付费有agent card」).
  *
+ * phase852: the closing page redrawn — the agent above, alone; Percho in a
+ * green band below; the place only on the page that carries no card.
+ *
  * Made on the render Mac by `scripts/admin/run-share-cuts.ts`. This file is
  * the pure half: the two drawings (HTML, shot by headless Chrome), the ffmpeg
  * arguments, and what the app is told while it waits.
@@ -38,7 +41,7 @@ export const END_CARD_S = 5;
  * The cut's design. A row drawn to another version is asked for again, so
  * bump it when the mark or the card changes.
  */
-export const CUT_VERSION = '11';
+export const CUT_VERSION = '12';
 
 /**
  * What the card's QR code opens: the counted link to the App Store (`/app?s=`,
@@ -48,15 +51,16 @@ export const CUT_VERSION = '11';
 export const cutQrUrl = (agentSlug?: string | null) =>
   `https://www.percho.co/app?s=${agentSlug ? `video-${agentSlug}`.slice(0, 40) : 'video'}`;
 
-/** Who is named on the closing card, between the place and Percho. */
+/** Who the closing card is about, when the cut carries their card. */
 export type CutSharer = {
   /** The line above the name: "Shared by", "Neighborhood Spotlight by". */
   kicker: string;
   name: string;
-  /** Brokerage · phone (their email when they gave no phone). */
-  line: string | null;
+  brokerage: string | null;
+  /** How to reach them: their phone, else their email. */
+  reach: string | null;
   photoUrl: string | null;
-  /** The picture is a company's logo: shown whole above the name, not cropped to a circle. */
+  /** The picture is a company's logo: shown whole in the face's place, not cropped to a circle. */
   logo?: boolean;
   /** For the QR code's source; null counts the scan as `video`. */
   slug: string | null;
@@ -94,9 +98,6 @@ export function endCardTrim(orderedClips: unknown): number {
   return 0;
 }
 
-const AGENT_LINE = (brokerage: string | null, reach: string | null) =>
-  [brokerage, reach].filter(Boolean).join(' · ') || null;
-
 /** An agent as the card names them; `own` is their own Spotlight rather than Percho's film. */
 export function agentSharer(
   agent: {
@@ -112,7 +113,8 @@ export function agentSharer(
   return {
     kicker: own ? 'Neighborhood Spotlight by' : 'Shared by',
     name: agent.name,
-    line: AGENT_LINE(agent.brokerage, agent.phone || agent.email || null),
+    brokerage: agent.brokerage,
+    reach: agent.phone || agent.email || null,
     photoUrl: agent.headshot_url,
     slug: agent.slug,
   };
@@ -207,14 +209,17 @@ const initials = (name: string) => {
 };
 
 /**
- * The closing card, one page, in three levels (owner 2026-12-03: 「层次感不够
- * 文字有点多」): the place, large; whoever shared it, when the cut carries
- * their card; and one grey panel that is Percho's — the code beside the
- * vision line and where to get the app. Percho's icon and name stay where
- * the mark sits over the film, at the top, centred (「要么左上角 要么中间上方」).
- * The place has a picture beside its name — a frame of the film — and a
- * sharer's line is kept to one line where it can be (「community名字旁边加一个
- * 照片 地址尽量写在一行」).
+ * The closing card (phase852; owner 2026-12-09 on `/demos/end-card-v2`:
+ * 「这个页面主体不清楚 重新设计一下 突出agent 第二是percho 第三是community本身
+ * 充分利用空间」, then 「a agent部分应该 去掉小区的部分 重新设计二维码以及percho
+ * logo和vision 放在下面」, 「收法1 二维码放在右边如何？」, 「就用这个」).
+ *
+ * Two parts that fill the page. Above: whoever shared it, when the cut carries
+ * their card — a large round face, their name as the page's largest type,
+ * brokerage and how to reach them each on a line of its own — and nothing of
+ * the place; without a card, the place — its picture large and its name.
+ * Below: Percho, as a green band the frame's full width — the icon, the name
+ * and the vision line on the left, the code on the right.
  * `qrSvg` is the code as an `<svg>`; `photo` the sharer's picture and
  * `placePhoto` the place's, as data URIs (the job draws, fetches and grabs
  * them; this file stays free of all three).
@@ -227,48 +232,53 @@ export function endCardHtml(
   placePhoto: string | null = null,
 ): string {
   const who = details.sharer;
-  const face = photo
-    ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block">`
-    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${GREEN};color:#fff;font-size:calc(var(--u)*7.5);font-weight:700">${esc(initials(who?.name ?? ''))}</div>`;
-  const words = who
-    ? `<div style="font-size:calc(var(--u)*3.1);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${GREEN}">${esc(who.kicker)}</div>
-<div style="margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*6.8);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:${INK}">${esc(who.name)}</div>
-${who.line ? `<div style="margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*${oneLine(who.line, who.logo && photo ? 86 : 60, 4, 3.1)});line-height:1.3;color:${INK2}">${esc(who.line)}</div>` : ''}`
-    : '';
-  const sharer = !who
-    ? ''
-    : who.logo && photo
-      ? `<div style="margin-top:calc(var(--u)*7)"><img src="${photo}" style="display:block;margin:0 auto calc(var(--u)*4);width:calc(var(--u)*40);max-height:calc(var(--u)*19);object-fit:contain">${words}</div>`
-      : `<div style="margin-top:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
-<div style="flex:none;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;overflow:hidden">${face}</div>
-<div style="min-width:0">${words}</div></div>`;
-  const name = (size: number) =>
-    `<div style="font-size:calc(var(--u)*${size});line-height:1.05;font-weight:800;letter-spacing:-.03em;color:${INK}">${esc(details.place)}</div>
-${details.sub ? `<div style="margin-top:calc(var(--u)*2);font-size:calc(var(--u)*4.4);color:${INK2}">${esc(details.sub)}</div>` : ''}`;
-  const long = details.place.length > 16;
-  const place = placePhoto
-    ? `<div style="display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left;max-width:100%">
-<div style="flex:none;width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:calc(var(--u)*4.5);overflow:hidden"><img src="${placePhoto}" style="width:100%;height:100%;object-fit:cover;display:block"></div>
-<div style="min-width:0">${name(long ? 7 : details.place.length > 10 ? 8.6 : 10.5)}</div></div>`
-    : `<div>${name(long ? 9.5 : 12)}</div>`;
+  // The safe width is 100 u; a margin of 6 u each side leaves 88.
+  const inside = 'left:calc(var(--crop) + var(--u)*6);right:calc(var(--crop) + var(--u)*6)';
+  const top = who ? sharerBlock(who, photo) : placeBlock(details, placePhoto);
   return page(
     frame,
     '#FFFFFF',
-    `<div style="position:absolute;left:0;right:0;top:calc(var(--u)*5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.2)">
-<div class="icon" style="width:calc(var(--u)*10);height:calc(var(--u)*10)">${ICON}</div>
-<div style="color:${GREEN};font-size:calc(var(--u)*5.6);font-weight:700;letter-spacing:-.01em">Percho</div>
+    `<div style="position:absolute;${inside};top:calc(var(--u)*10);bottom:calc(var(--u)*58);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+${top}
 </div>
-<div style="position:absolute;inset:calc(var(--u)*14) calc(var(--crop) + var(--u)*7) calc(var(--u)*10);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-${place}
-${sharer}
-<div style="margin-top:calc(var(--u)*${who ? 9 : 13});width:100%;box-sizing:border-box;padding:calc(var(--u)*4.5);border-radius:calc(var(--u)*5);background:#F1F4F0;display:flex;align-items:center;gap:calc(var(--u)*5);text-align:left">
-<div class="qr" style="flex:none;box-sizing:border-box;width:calc(var(--u)*30);height:calc(var(--u)*30);padding:calc(var(--u)*2.4);border-radius:calc(var(--u)*3);background:#fff">${qrSvg}</div>
-<div style="min-width:0">
-<div style="font-size:calc(var(--u)*5.2);line-height:1.22;font-weight:700;letter-spacing:-.01em;color:${INK}">${VISION}</div>
-<div style="margin-top:calc(var(--u)*3);font-size:calc(var(--u)*3.9);font-weight:700;color:${GREEN}">Free on the App Store</div>
-</div></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*50);background:${GREEN}">
+<div style="position:absolute;${inside};top:0;bottom:0;display:flex;align-items:center;gap:calc(var(--u)*7)">
+<div style="flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:calc(var(--u)*2.4)">
+<div class="icon" style="width:calc(var(--u)*9);height:calc(var(--u)*9);box-shadow:0 0 0 2px rgba(255,255,255,.3)">${ICON}</div>
+<div style="color:#fff;font-size:calc(var(--u)*7);font-weight:800;letter-spacing:-.02em">Percho</div>
+</div>
+<div style="margin-top:calc(var(--u)*3.6);color:#fff;font-size:calc(var(--u)*5.6);line-height:1.2;font-weight:600">${VISION}</div>
+</div>
+<div class="qr" style="flex:none;box-sizing:border-box;width:calc(var(--u)*32);height:calc(var(--u)*32);padding:calc(var(--u)*2.4);border-radius:calc(var(--u)*3.5);background:#fff">${qrSvg}</div>
+</div>
 </div>`,
   );
+}
+
+/** The card's upper part for a sharer: kicker, face (or a company's logo, whole), name, brokerage, reach. */
+function sharerBlock(who: CutSharer, photo: string | null): string {
+  const picture =
+    who.logo && photo
+      ? `<img src="${photo}" style="display:block;width:calc(var(--u)*60);max-height:calc(var(--u)*40);object-fit:contain">`
+      : `<div style="width:calc(var(--u)*56);height:calc(var(--u)*56);border-radius:50%;overflow:hidden;box-shadow:0 0 0 calc(var(--u)*1.4) #fff,0 0 0 calc(var(--u)*1.8) #E2E6E2">${
+          photo
+            ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block">`
+            : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${GREEN};color:#fff;font-size:calc(var(--u)*21);font-weight:700">${esc(initials(who.name))}</div>`
+        }</div>`;
+  return `<div style="font-size:calc(var(--u)*3.8);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${GREEN}">${esc(who.kicker)}</div>
+<div style="margin-top:calc(var(--u)*6)">${picture}</div>
+<div style="margin-top:calc(var(--u)*6);max-width:100%;font-size:calc(var(--u)*${oneLine(who.name, 80, 15, 9)});line-height:1.02;font-weight:800;letter-spacing:-.03em;color:${INK}">${esc(who.name)}</div>
+${who.brokerage ? `<div style="margin-top:calc(var(--u)*3.2);font-size:calc(var(--u)*${oneLine(who.brokerage, 88, 6, 4)});line-height:1.25;font-weight:600;color:${INK}">${esc(who.brokerage)}</div>` : ''}
+${who.reach ? `<div style="margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*${oneLine(who.reach, 88, 5.2, 3.8)});line-height:1.25;color:${INK2}">${esc(who.reach)}</div>` : ''}`;
+}
+
+/** The card's upper part when no one's card is on it: the place, its picture large. */
+function placeBlock(details: Pick<CutDetails, 'place' | 'sub'>, placePhoto: string | null): string {
+  const long = details.place.length > 16;
+  return `${placePhoto ? `<div style="width:calc(var(--u)*70);height:calc(var(--u)*70);margin-bottom:calc(var(--u)*7);border-radius:calc(var(--u)*8);overflow:hidden"><img src="${placePhoto}" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : ''}
+<div style="font-size:calc(var(--u)*${placePhoto ? (long ? 9 : 11) : long ? 11 : 14});line-height:1.04;font-weight:800;letter-spacing:-.03em;color:${INK}">${esc(details.place)}</div>
+${details.sub ? `<div style="margin-top:calc(var(--u)*2.6);font-size:calc(var(--u)*5.2);color:${INK2}">${esc(details.sub)}</div>` : ''}`;
 }
 
 /**

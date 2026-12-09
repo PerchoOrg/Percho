@@ -22,7 +22,17 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-09 20:00 UTC — phase851.2: demo — the green foot with the code on the right
+## 2026-12-09 19:52 UTC — phase852: the share video's closing page redrawn — the agent alone above, Percho's green band below
+
+**Objective**: Owner on `/demos/end-card-v2`, green band with the code on the right: 「就用这个 更新所有分享页面 以及landing page」.
+**Actions**:
+- `lib/share/share-cut.ts` `endCardHtml`: two parts filling the page. Above — with a card on the cut: kicker, face 56 u (a company's logo whole instead), name as the largest type (`oneLine`, 15 → 9 u), brokerage and reach each on a line of their own, nothing of the place; without one: the place's picture 70 u and its name and sub. Below — a green band the frame's full width, 50 u: icon + "Percho" and the vision line left, the code on white right. "Free on the App Store" is gone from the page. `CutSharer.line` split into `brokerage` and `reach` (`AGENT_LINE` removed). `CUT_VERSION` 11 → 12: every cut is asked for again — Percho's films and cities by the job's ten-minute `--fill`, an agent's carded cut on their next share; kept bodies are reused, so each is the closing page only.
+- Tests: the card with and without a sharer (no place on a carded page, the place before Percho on a free one), reach by phone else email, cut keys. `lib/share` 36/36.
+- `/agents`: `closing.jpg` and the end of `reel.mp4` drawn again with the new `endCardHtml` (QR to `/app?s=landing-agents-card`); the tile's line now "It ends on your card, with a code that opens Percho."
+**Decisions**: "所有分享页面" read as every shared video's closing page. The shared web page (`/watch`, `WatchFilm`'s dark end card with buttons) is another thing and is unchanged.
+**Verified before merge**: the three cases drawn by the real `endCardHtml` at Shiloh Ridge's kept frame (Vivian; an agent with no photo; no card) match the approved drawing.
+
+## 2026-12-09 19:40 UTC — phase851.2: demo — the green foot with the code on the right
 
 **Objective**: Owner on `/demos/end-card-v2`: 「收法1 二维码放在右边如何？」.
 **Actions**: the band's two parts swapped — icon + "Percho" and the line on the left, the code on white at the right — drawn for Vivian, an agent with no photo, and the free page; added at the top of `/demos/end-card-v2`, the earlier band kept under it.

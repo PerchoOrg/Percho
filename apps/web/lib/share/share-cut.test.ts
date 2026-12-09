@@ -61,24 +61,25 @@ describe('the drawings', () => {
     false,
   );
 
-  it('the card names the place, then says how to get the app — no web address in words', () => {
+  it('with no card on it, the card names the place, then Percho — no web address in words', () => {
     const html = endCardHtml(frame, '<svg id="qr"></svg>', { ...place, sharer: null });
     expect(html).toContain('Laurel Springs');
     expect(html).toContain('Suwanee, GA');
     expect(html).toContain('Live there before you move there.');
-    expect(html).toContain('Free on the App Store');
+    expect(html.indexOf('Laurel Springs')).toBeLessThan(html.indexOf('Live there before'));
     expect(html).not.toContain('Scan');
     expect(html).toContain('<svg id="qr"></svg>');
     expect(html).not.toContain('percho.co');
     expect(html).not.toContain('Shared by');
   });
 
-  it('carries the sharer between the place and Percho, their words escaped', () => {
+  it('with a card on it, the sharer above Percho and no place, their words escaped', () => {
     const html = endCardHtml(frame, '<svg id="qr"></svg>', { ...place, sharer: dana });
     expect(html).toContain('Shared by');
     expect(html).toContain('Dana &lt;Cole&gt;');
-    expect(html).toContain('Keller Williams · 678-555-0100');
-    expect(html.indexOf('Laurel Springs')).toBeLessThan(html.indexOf('Shared by'));
+    expect(html).toContain('>Keller Williams<');
+    expect(html).toContain('>678-555-0100<');
+    expect(html).not.toContain('Laurel Springs');
     expect(html.indexOf('Shared by')).toBeLessThan(html.indexOf('Live there before'));
     // No photo: their initials.
     expect(html).toContain('>DC<');
@@ -96,21 +97,23 @@ describe('the drawings', () => {
       true,
     );
     expect(own.kicker).toBe('Neighborhood Spotlight by');
-    expect(own.line).toBeNull();
+    expect(own.brokerage).toBeNull();
+    expect(own.reach).toBeNull();
   });
 });
 
 describe('the sharer', () => {
   const agent = { name: 'V', brokerage: 'KW', phone: null, headshot_url: null, slug: 'v' };
   it('is reached by email when they gave no phone', () => {
-    expect(agentSharer({ ...agent, email: 'v@x.co' }, false).line).toBe('KW · v@x.co');
-    expect(agentSharer({ ...agent, phone: '1', email: 'v@x.co' }, false).line).toBe('KW · 1');
+    expect(agentSharer({ ...agent, email: 'v@x.co' }, false).reach).toBe('v@x.co');
+    expect(agentSharer({ ...agent, phone: '1', email: 'v@x.co' }, false).reach).toBe('1');
   });
   it("a company's logo is shown whole, not in a circle", () => {
     const who = {
       kicker: 'New homes by',
       name: 'Sales Center',
-      line: null,
+      brokerage: null,
+      reach: null,
       photoUrl: null,
       slug: null,
     };
@@ -147,9 +150,16 @@ describe('the place', () => {
 describe('what a cut is keyed and kept by', () => {
   const details = { place: 'Laurel Springs', sub: 'Suwanee, GA', trimS: 3, sharer: null };
   it('a changed phone is another key', () => {
-    const who = { kicker: 'Shared by', name: 'D', line: 'KW · 1', photoUrl: null, slug: 'd' };
+    const who = {
+      kicker: 'Shared by',
+      name: 'D',
+      brokerage: 'KW',
+      reach: '1',
+      photoUrl: null,
+      slug: 'd',
+    };
     expect(cutKey({ ...details, sharer: who })).not.toBe(
-      cutKey({ ...details, sharer: { ...who, line: 'KW · 2' } }),
+      cutKey({ ...details, sharer: { ...who, reach: '2' } }),
     );
     expect(cutKey(details)).toBe(cutKey({ ...details }));
   });
