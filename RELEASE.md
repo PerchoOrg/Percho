@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-09
+- App: for someone opening the app for the first time, the first neighbourhood film starts sooner after they answer the opening question — it has been loading behind the question the whole time
 - App: opening the app is faster. The feed starts from what it showed last time and updates itself a moment later, so the first film is there as the logo fades instead of a blank grey card; a film shows its cover picture while it starts instead of a dark box, and a slow connection is asked again sooner
 - App: in a neighbourhood's list of homes, each home's card is now taller, so more of its photos show; the space under it matches every other card
 - Neighbourhood films: 39 more films re-made this week and live. Each runs about a minute, opens on the neighbourhood itself — its pool, courts, clubhouse and green, mostly from local listing photos — then the parks and schools around it, with shops last. Crowds, children at play, building sites and car-park shots are left out. Every film now shows a nearby school whenever one has a usable picture, taken from the school's own website when Google has none; where no picture exists the narrator names the schools and how far away they are
