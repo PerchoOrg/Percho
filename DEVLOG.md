@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 08:12 UTC — phase842.1: production OTA — the homes deck's card at its stage's height (phase842), all three runtimes, narrow
+
+**Objective**: Owner: 「ota」 after phase842.
+**Actions**: `git diff 0dca38e1 ecf627eb -- apps/mobile` (only phase842 touched `apps/mobile` since phase834.1) applied with `git apply -3` on each runtime's last tag — clean on all three; per tree: `pnpm install`, fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
+- 1.1.4 (33) `8aeb975e…` on `ota/6fa2b686…` → group **`4f2f8555-d7d8-4228-8442-38cc3bff9eb7`** (tagged). 1365/1365.
+- 1.1.3 (27) `d4a72525…` on `ota/78fd2cb8…` → group **`af18c144-8c60-4bc4-be04-9fdf6a8733de`** (tagged). 1316/1316.
+- 1.1.2 (25) `e762540b…` on `ota/0c0cb10b…` → group **`c025e4dc-1a1b-4b42-945e-bb09de05b80d`** (tagged). 1316/1316.
+**Resolution**: Live on the second cold start for all three; `update:list` shows the three new groups on top, nothing foreign between. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Next steps**: Next narrow bases: 33 `ota/4f2f8555…`, 27 `ota/af18c144…`, 25 `ota/c025e4dc…`.
+
 ## 2026-12-09 07:56 UTC — phase842: the homes deck's card is drawn as tall as its stage — it had stayed the film's height with the extra room blank under it
 
 **Objective**: Owner: 「home卡片可以再长一点 上面可以 但是卡下面的空白应该和其他卡片一致 可以多看到一些内容」.
