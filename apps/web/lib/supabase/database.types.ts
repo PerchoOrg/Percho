@@ -648,6 +648,7 @@ export type Database = {
           lat: number | null
           lng: number | null
           name: string
+          page_data: Json | null
           profile: Json | null
           slug: string
           state: string
@@ -667,6 +668,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           name: string
+          page_data?: Json | null
           profile?: Json | null
           slug: string
           state?: string
@@ -686,6 +688,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           name?: string
+          page_data?: Json | null
           profile?: Json | null
           slug?: string
           state?: string

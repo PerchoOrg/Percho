@@ -43,6 +43,7 @@ import {
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { showsPlace } from '@/lib/cities/place-identity';
+import { NOT_SHOWN_SUBJECTS, type parseIdentityAnswer } from '@/lib/cities/place-identity-answer';
 import { STORY_MODEL } from '@/lib/cities/story';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
@@ -381,6 +382,12 @@ export function placeProblems(
           `line ${n} is about schools but photo ${shot.photo} is ${at.name} — a Schools line plays schools' photos only`,
         );
       }
+      // Homes are shown by homes (phase863: the rent played over a wooded trail).
+      if (line.chapter === 'homes' && at && at.chapter !== 'homes') {
+        problems.push(
+          `line ${n} is about homes but photo ${shot.photo} is ${at.name} — a Homes line plays neighbourhoods' photos only`,
+        );
+      }
       const label = `${String(shot.callout?.label ?? '')} ${String(shot.callout?.big ?? '')}`;
       const who = shot.callout ? named(label) : null;
       if (!who) continue;
@@ -520,7 +527,7 @@ THE LINES
 - No praise words. Nothing about who lives there. No crime or safety.
 
 THE PHOTOS
-- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat a neighbourhood's photos, a Schools beat another SCHOOL's (a Schools line plays schools' photos only), any other the city's general views — never a picture of something else the line is not about.
+- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat another NEIGHBOURHOOD's photos (a Homes line plays neighbourhoods' photos only), a Schools beat another SCHOOL's (a Schools line plays schools' photos only), any other the city's general views — never a picture of something else the line is not about.
 - A photo is used once. A place is told under one line, except the city's general views.
 - Seedance: "seedance": true on at most 3 shots, the opening first — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
 
@@ -735,7 +742,7 @@ export async function runCityScript(
   // Photos the identity check found to be of somewhere else (phase862); and
   // the names a line may say with no photo of their own.
   const refused = new Set<string>();
-  const checked = new Map<string, { verdict: string; why: string }>();
+  const checked = new Map<string, ReturnType<typeof parseIdentityAnswer>>();
   const photoless = highlights
     .filter((h) => !places.some((p) => p.name === h.name))
     .map((h) => h.name);
@@ -891,7 +898,14 @@ export async function runCityScript(
     }
     const wrong = cut.shots.flatMap((sh) => {
       const v = checked.get(sh.photo_id);
-      return v?.verdict === 'no' ? [{ id: sh.photo_id, why: v.why }] : [];
+      if (v?.verdict === 'no') return [{ id: sh.photo_id, why: v.why }];
+      // Of the right town but not a place to show (phase863).
+      if (v?.subject && (NOT_SHOWN_SUBJECTS as readonly string[]).includes(v.subject)) {
+        return [
+          { id: sh.photo_id, why: `its subject is ${v.subject.replace('_', ' ')} — ${v.why}` },
+        ];
+      }
+      return [];
     });
     if (wrong.length > 0) {
       for (const w of wrong) refused.add(w.id);
@@ -899,7 +913,7 @@ export async function runCityScript(
         sb,
         run.entity_id,
         wrong.map((w) => w.id),
-        { status: 'rejected', reason: 'not this place — the identity check' },
+        { status: 'rejected', reason: 'not this place, or not a place — the identity check' },
       );
       problems = wrong.map(
         (w) =>

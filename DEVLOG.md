@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 23:12 UTC — phase863: a city's page by the pipeline (`page` step, `cities.page_data`); Roswell's page filled; v4's findings made rules
+
+**Objective**: owner after Roswell went on show: 「要补 然后做成规则」 — the city page parts I listed as not run for Roswell, and the four v4 findings as rules.
+**Actions — the page**:
+- Migration 20261210000000: `cities.page_data jsonb` (applied). `lib/cities/links.ts` reads it first (`citySchools`, `cityHazards`, `cityEveryday`, `schoolSite` take the row's data) and the old `city-*.json` files only for the first eight cities; `detail.ts` selects it.
+- `city:schools --city <slug>` and `community:safety --cities --city <slug>` do one city, active or not, and write onto its row instead of the files.
+- `page` step (`tour-steps/city-page.ts`, city Mac step, "City Page" chip, last of `--steps film`): runs those two and `city:around <slug>` (on the limits `city:add`/`resolve` store) from `apps/web`.
+- Roswell: 21 schools and its hazards and everyday places on its row; `city:around` linked its places and wrote 53 sentences; `/api/mobile/city/roswell-ga/around` serves 6 kinds. City crime (FBI data for four cities) stays out of the step.
+**Actions — rules from v4**:
+- The identity check also names the photo's subject; a shopping centre, one business, an interior or a sign is withdrawn like a photo of somewhere else. Tried on the four photos: Town Center clock tower → shopping_centre, City Hall directory → sign, City Hall front and the Town Square obelisk → place.
+- A Homes line plays neighbourhoods' photos only (`placeProblems`).
+- A street in a story is found by a named building or square on it (prompt). Street View would photograph the street itself but is a new paid Google API — not added, proposed.
+**Not re-rendered**: Roswell's film stays as put on show; the rules apply to the next film.
+
 ## 2026-12-09 22:58 UTC — phase862.1: Roswell's film on show
 
 **Objective**: owner on v4 (phase862): 「上线」.

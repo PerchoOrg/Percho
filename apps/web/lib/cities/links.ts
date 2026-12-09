@@ -144,6 +144,23 @@ export function cityLinks(c: CityPlace): Links {
   return links;
 }
 
+/**
+ * A city's computed page facts on its own row (`cities.page_data`, phase863),
+ * written by the pipeline's `page` step. Read first; the JSON files below
+ * stand for the cities computed before the step existed.
+ */
+export interface CityPageData {
+  schools?: NonNullable<CityDetailDTO['allSchools']>;
+  hazards?: NonNullable<CityDetailDTO['hazards']>;
+  places?: {
+    everyday: NonNullable<CityDetailDTO['everyday']>;
+    schoolSites: Record<string, string>;
+  };
+  as_of?: string;
+}
+
+const pageOf = (pageData: unknown) => (pageData ?? {}) as CityPageData;
+
 const HAZARDS = hazardsFile as {
   cities: Record<string, NonNullable<CityDetailDTO['hazards']>>;
 };
@@ -153,8 +170,11 @@ const HAZARDS = hazardsFile as {
  * FEMA's National Risk Index ratings for the tracts around its centre, as
  * `import-community-safety.ts --cities` found them. Nothing about crime.
  */
-export function cityHazards(slug: string): CityDetailDTO['hazards'] | undefined {
-  return HAZARDS.cities[slug];
+export function cityHazards(
+  slug: string,
+  pageData?: unknown,
+): CityDetailDTO['hazards'] | undefined {
+  return pageOf(pageData).hazards ?? HAZARDS.cities[slug];
 }
 
 const CRIME = crimeFile as {
@@ -205,8 +225,11 @@ const PLACES = placesFile as {
 };
 
 /** The everyday places around the city's centre, by kind, nearest first. */
-export function cityEveryday(slug: string): CityDetailDTO['everyday'] | undefined {
-  const kinds = PLACES.cities[slug]?.everyday;
+export function cityEveryday(
+  slug: string,
+  pageData?: unknown,
+): CityDetailDTO['everyday'] | undefined {
+  const kinds = pageOf(pageData).places?.everyday ?? PLACES.cities[slug]?.everyday;
   return kinds && kinds.length > 0 ? kinds : undefined;
 }
 
@@ -219,8 +242,9 @@ const schoolKey = (name: string) =>
     .trim();
 
 /** The school's own website, when one school of that name is in reach of the city. */
-export function schoolSite(slug: string, name: string): string | undefined {
-  return PLACES.cities[slug]?.schoolSites[schoolKey(name)];
+export function schoolSite(slug: string, name: string, pageData?: unknown): string | undefined {
+  const sites = pageOf(pageData).places?.schoolSites ?? PLACES.cities[slug]?.schoolSites;
+  return sites?.[schoolKey(name)];
 }
 
 /** Publishers of figures and official pages — sources, but not something to read about the city. */
@@ -264,11 +288,14 @@ const SCHOOLS = schoolsFile as {
 };
 
 /** Every scored school in and around the city (`build-city-schools.ts`). */
-export function citySchools(slug: string): CityDetailDTO['allSchools'] | undefined {
-  const list = SCHOOLS.cities[slug];
+export function citySchools(
+  slug: string,
+  pageData?: unknown,
+): CityDetailDTO['allSchools'] | undefined {
+  const list = pageOf(pageData).schools ?? SCHOOLS.cities[slug];
   if (!list || list.length === 0) return undefined;
   return list.map((s) => {
-    const site = schoolSite(slug, s.name);
+    const site = schoolSite(slug, s.name, pageData);
     return site ? { ...s, site } : s;
   });
 }

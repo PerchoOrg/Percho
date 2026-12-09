@@ -24,7 +24,7 @@ export async function showsPlace(
   place: string,
   city: string,
   state: string,
-): Promise<{ verdict: 'yes' | 'no' | 'unsure'; why: string }> {
+): Promise<ReturnType<typeof parseIdentityAnswer>> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { verdict: 'unsure', why: 'no key' };
   try {
@@ -50,7 +50,9 @@ export async function showsPlace(
                 {
                   text: `This photo is filed on Google Maps under "${place}" in ${city}, ${state}. People sometimes upload a photo of a same-named place in another state, or of something else entirely. Could this photo show "${place}" in ${city}, ${state}? Judge by what you can see — the architecture, the landscape, the climate, any sign — against what you know of the place. Answer "no" only when it clearly shows somewhere else or something unrelated.
 
-Return ONLY JSON: {"verdict":"yes"|"no"|"unsure","why":"one short sentence"}`,
+Then say what the photo's SUBJECT is: "place" (a building, park, street, river or view a visitor would come to see), "shopping_centre" (a mall, a shopping centre, a strip of shops), "business" (one shop, restaurant, office or its sign), "interior" (inside a building), "sign" (a sign, a board, a map, a plaque as the subject), or "other".
+
+Return ONLY JSON: {"verdict":"yes"|"no"|"unsure","subject":"place"|"shopping_centre"|"business"|"interior"|"sign"|"other","why":"one short sentence"}`,
                 },
               ],
             },

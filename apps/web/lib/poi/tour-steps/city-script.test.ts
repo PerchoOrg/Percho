@@ -425,3 +425,40 @@ describe('parseIdentityAnswer', () => {
     expect(parseIdentityAnswer('no json').verdict).toBe('unsure');
   });
 });
+
+describe('the rules of phase863', () => {
+  const place = (name: string, id: string, over: Partial<ScriptPlace>): ScriptPlace => ({
+    key: 'P',
+    poiId: `poi-${name}`,
+    name,
+    chapter: null,
+    fact: null,
+    general: false,
+    made: false,
+    photos: [{ id } as PoolPhoto],
+    ...over,
+  });
+  it('plays a Homes line over neighbourhoods only', () => {
+    const places = [
+      place('Heritage at Roswell', 'home0001', { chapter: 'homes', made: true }),
+      place('Roswell', 'view0001', { general: true }),
+    ];
+    expect(
+      placeProblems(
+        [{ chapter: 'homes', shots: [{ photo: 'home0001' }, { photo: 'view0001' }] }],
+        places,
+        (id) => id,
+        [],
+        'Roswell',
+      ),
+    ).toEqual([
+      "line 1 is about homes but photo view0001 is Roswell — a Homes line plays neighbourhoods' photos only",
+    ]);
+  });
+  it("reads the photo's subject from the vision model's answer", () => {
+    expect(
+      parseIdentityAnswer('{"verdict":"yes","subject":"shopping_centre","why":"a mall"}').subject,
+    ).toBe('shopping_centre');
+    expect(parseIdentityAnswer('{"verdict":"yes","subject":"a lobby"}').subject).toBeUndefined();
+  });
+});

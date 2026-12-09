@@ -59,7 +59,9 @@ export type StepName =
   | 'film'
   // The direction's wanted pictures, and the copies' fingerprints (phase859).
   | 'shots'
-  | 'fingerprint';
+  | 'fingerprint'
+  // A city's page beside its film (phase863).
+  | 'page';
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
@@ -75,6 +77,7 @@ export type StripStep =
   | 'story'
   | 'shots'
   | 'fingerprint'
+  | 'page'
   | 'script'
   | 'plan'
   | 'generate'
@@ -222,6 +225,12 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
     hint: "photos from the schools' own sites",
     waitingHint: 'waiting for the Mac…',
   },
+  page: {
+    name: 'page',
+    label: 'City Page',
+    hint: 'schools, hazards, everyday places, places after the film',
+    waitingHint: 'waiting for the Mac…',
+  },
   shots: {
     name: 'shots',
     label: 'Pictures',
@@ -271,6 +280,7 @@ const CITY_ORDER: StripStep[] = [
   'plan',
   'generate',
   'assemble',
+  'page',
 ];
 export const CITY_TOUR_STEPS: StepSpec[] = CITY_ORDER.flatMap(
   (name) => CITY_STEPS[name] ?? TOUR_STEPS.find((s) => s.name === name) ?? [],

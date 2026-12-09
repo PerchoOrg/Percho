@@ -84,6 +84,9 @@ const ALL_STEPS = [
   // purpose: a film whose page is incomplete is never cut.
   'explore',
   'assemble',
+  // The rest of a city's page — its schools, hazards, everyday places and the
+  // places after the film (`tour-steps/city-page.ts`, phase863). City only.
+  'page',
 ] as const;
 type Step = (typeof ALL_STEPS)[number];
 
@@ -130,6 +133,7 @@ const CITY_FILM_STEPS: readonly Step[] = [
   'plan',
   'generate',
   'assemble',
+  'page',
 ];
 
 /**
@@ -318,6 +322,7 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/listing-galleries.js'
   );
   const { runSchoolSites } = await import('../../apps/web/lib/poi/tour-steps/school-sites.js');
+  const { runCityPage } = await import('../../apps/web/lib/poi/tour-steps/city-page.js');
   const { runCityShots } = await import('../../apps/web/lib/poi/tour-steps/city-shots.js');
   const { runFingerprint } = await import('../../apps/web/lib/poi/tour-steps/fingerprint.js');
   const { runCityStory } = await import('../../apps/web/lib/poi/tour-steps/city-story.js');
@@ -400,6 +405,9 @@ async function main() {
         break;
       case 'commons':
         result = city ? await runCityCommons(sb, run) : { skipped: 'community film' };
+        break;
+      case 'page':
+        result = city ? await runCityPage(sb, run) : { skipped: 'community film' };
         break;
       case 'shots':
         result = city ? await runCityShots(sb, run) : { skipped: 'community film' };
@@ -712,6 +720,12 @@ function summarise(step: Step, result: unknown): string {
       return `${r.added ?? 0} site photo(s) from ${r.pagesDone ?? 0} page(s)${
         r.pagesLeft ? `, ${r.pagesLeft} page(s) left — run ingest again` : ''
       }`;
+    case 'page':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : ((r.parts as Array<{ what: string; said: string }> | undefined) ?? [])
+            .map((p) => `${p.what}: ${p.said}`)
+            .join(' · ');
     case 'shots':
       return r.skipped
         ? `skipped — ${r.skipped}`

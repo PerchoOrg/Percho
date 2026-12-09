@@ -44,6 +44,8 @@ export const CITY_MAC_STEPS = [
   'schools',
   'profile',
   'script',
+  // Schools, hazards, everyday places, the places after the film (phase863).
+  'page',
 ] as const;
 export const MAC_STEPS = [
   ...COMMUNITY_MAC_STEPS,

@@ -19,6 +19,10 @@
  *   pnpm --filter @percho/web city:schools
  *
  * Re-run after a school-score import or when a city is added. Reads only.
+ *
+ * `--city <slug>` (phase863) does one city, active or not, and writes its
+ * list onto its row (`cities.page_data.schools`) instead of the file — the
+ * pipeline's `page` step.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -84,10 +88,14 @@ async function main() {
     LEVELS.map((l) => [l, scored.filter((s) => s.level === l).map((s) => s.pct)]),
   ) as Record<Level, number[]>;
 
-  const { data: cities, error } = await sb
-    .from('cities')
-    .select('slug, name, lat, lng')
-    .eq('status', 'active');
+  const only = (() => {
+    const i = process.argv.indexOf('--city');
+    return i >= 0 ? process.argv[i + 1] : undefined;
+  })();
+  const cityQuery = sb.from('cities').select('slug, name, lat, lng, page_data');
+  const { data: cities, error } = await (only
+    ? cityQuery.eq('slug', only)
+    : cityQuery.eq('status', 'active'));
   if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
 
   const out: Record<
@@ -124,6 +132,16 @@ async function main() {
           a.name.localeCompare(b.name),
       );
     console.log(`  ${c.slug}: ${out[c.slug]?.length ?? 0} schools`);
+  }
+  if (only) {
+    const before = ((cities ?? [])[0]?.page_data ?? {}) as Record<string, unknown>;
+    const { error: writeError } = await sb
+      .from('cities')
+      .update({ page_data: { ...before, schools: out[only] ?? [] } })
+      .eq('slug', only);
+    if (writeError) throw new Error(`write failed: ${JSON.stringify(writeError)}`);
+    console.log(`Wrote ${out[only]?.length ?? 0} schools to ${only}'s row`);
+    return;
   }
   writeFileSync(
     FILE,
