@@ -504,3 +504,58 @@ export async function runRegenerateAll(sb: TourDb, run: RunRow) {
 // FINAL shot list (2 per POI + engine/category/duration) and persists it as
 // step_results.photos.shots. Assemble is now a pure job enqueue: it reads the
 // saved shots and inserts a pending tour_assemblies row. No re-selection.
+
+/**
+ * Planned Seedance shots that came back with nothing, as Ken Burns (phase841).
+ * PURE.
+ *
+ * Seedance refuses some photos — Beacon at Old Peachtree's bronze of a boy
+ * fishing "may contain real person" — and the assembly skips a shot with no
+ * ready clip, so the film came out a shot and a narration line short until the
+ * shot was switched by hand. A refused shot is now a plain push-in on the same
+ * photo, at its planned length.
+ */
+export function asKenBurns<T extends { photo_id: string; engine: string }>(
+  shots: readonly T[],
+  hasReadyClip: ReadonlySet<string>,
+): { shots: T[]; swapped: string[] } {
+  const swapped: string[] = [];
+  const out = shots.map((s) => {
+    if (s.engine !== 'seedance' || hasReadyClip.has(s.photo_id)) return s;
+    swapped.push(s.photo_id);
+    return {
+      ...s,
+      engine: 'kenburns',
+      move: 'push_in',
+      prompt: null,
+      ai_generated: false,
+      camera_fixed: false,
+    };
+  });
+  return { shots: out, swapped };
+}
+
+/**
+ * Run after the clips have rendered: rewrites the plan's refused Seedance
+ * shots (`asKenBurns`) and says how many, so the caller generates again.
+ */
+export async function fallBackRefusedShots(sb: TourDb, run: RunRow): Promise<number> {
+  const planned = plannedShots(run);
+  const photoIds = [...new Set(planned.map((s) => s.photo_id))];
+  const ready = new Set<string>();
+  for (let i = 0; i < photoIds.length; i += 100) {
+    const { data } = (await sb
+      .from('photo_clips')
+      .select('photo_id')
+      .in('photo_id', photoIds.slice(i, i + 100))
+      .eq('status', 'ready')) as { data: Array<{ photo_id: string }> | null };
+    for (const r of data ?? []) ready.add(r.photo_id);
+  }
+  const { shots, swapped } = asKenBurns(planned, ready);
+  if (swapped.length === 0) return 0;
+  await saveStep(sb, run, 'photos', {
+    ...(run.step_results.photos as Record<string, unknown>),
+    shots,
+  });
+  return swapped.length;
+}

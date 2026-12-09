@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 07:38 UTC — phase841: the film pipeline's last hand steps — off-air cut, review page and release are commands; a refused Seedance shot and a line with no room fix themselves
+
+**Objective**: owner 「做123」 on the three gaps between the pipeline and fully automatic films. This entry is 2 and 3; 1 (a city's script written by the pipeline) is a plan for him first.
+**Actions — the review loop (was throwaway shell scripts)**:
+- `runAssemble(…, offAir)` dates the cut `OFF_AIR_AT` (2026-09-01) so the film on show stays; `pnpm tour … --off-air`; `tour:batch` always cuts off air now.
+- The runner waits for the film it queued (`waitForFilm`, by the inserted row's id) and prints "N of M shots in the film", FAILED, or a warning when the film is short of its plan.
+- `pnpm film:review page <name> <slug…>` writes the owner's comparison page (on show vs newest off-air cut; shots, seconds, own/around/shops, the schools shown or a red "no school shot", order and narration) to `public/demos/<name>/`; `pnpm film:review live <slug…>` re-dates the cut and checks it is the one served. `--city` for city films.
+**Actions — gaps**:
+- `line-room.ts` `roomForLines`: after the narration is written, each line's shots are lengthened (shortest first, 0.5 s steps, ≤ 6 s, never Seedance or footage) until the line's words fit at 2.3 words/s + the worker's gap. The worker dropped a line that could not finish before the film did (Martin Springs 4/5, Palisades 6/7).
+- `generate.ts` `asKenBurns` / `fallBackRefusedShots`: after the clips render, a planned Seedance shot with no ready clip (refused: Beacon's bronze boy "may contain real person") becomes a Ken Burns push-in on the same photo and is generated again, instead of being skipped by the assembly.
+- `plan.ts`: a failed narration call no longer leaves the previous cut's script in place marked ok — the plan stops with `narration_failed` and saves nothing (the Hemingway trap of phase825).
+**Verified**: Palisades and Martin Springs re-planned and cut with `--steps plan,generate,assemble --off-air`: d13a1408 7/7 lines, f9b6fc7f 5/5 lines, no SKIPs; page built by `film:review` at /demos/pipeline-check-v1/. Tests for `roomForLines` and `asKenBurns`; vitest lib/poi lib/feed lib/communities 978 passed; tsc clean.
+**Not solved**: a whole town filed as the community in FMLS (Hillshire = Cumming City Center) — nothing in the text or the feed tells it apart; listing photos carry no location.
+**Next steps**: owner reviews the two films; plan for city scripts.
+
 ## 2026-12-09 07:11 UTC — phase840: the FMLS contact-sheet pass is now rules; a school with no photo is listed after the film
 
 **Objective**: owner 2026-12-09: 「要列出来给配个什么logo图就好」 (schools with no photo on the page after the film) and 「fmls这个人工部分一定要自动化！！」.

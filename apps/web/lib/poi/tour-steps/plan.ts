@@ -9,6 +9,7 @@
  */
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import type { PlaceFact } from '../tour-orchestrator/insights';
+import { roomForLines } from '../tour-orchestrator/line-room';
 import { tourPoiSet } from '../tour-poi-set';
 import { planCityFilm } from './city-plan';
 import {
@@ -328,7 +329,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
       if (Number.isFinite(d) && d > 0) footageS.set(r.id, d);
     }
   }
-  const shots = asFootage(computed.shots as Array<{ photo_id: string }>, footageS);
+  const plannedCut = asFootage(computed.shots as Array<{ photo_id: string }>, footageS);
 
   // NARRATION — written here, because the cut only exists here.
   //
@@ -340,7 +341,23 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   //
   // Text only. Synthesis and placement belong to the worker, which is the only
   // place the real timeline is known — see `NarrationSection.startClip`.
-  const narration = await writeNarration(sb, run, shots, story?.brief ?? null);
+  const narration = await writeNarration(sb, run, plannedCut, story?.brief ?? null);
+  // A failed call used to leave the previous cut's script in place, marked ok
+  // (phase825: Hemingway re-planned to 20 shots under a script written for
+  // 17). A script belongs to its cut: with no fresh one the plan stops, and
+  // nothing is saved.
+  if ('stale' in narration) {
+    return {
+      error: 'narration_failed',
+      message: `the narration could not be written (${String(narration.error).slice(0, 200)}) — plan again`,
+    };
+  }
+  // Each line's shots are given the time its words need, so the worker never
+  // has to push a line later or drop the last one (`roomForLines`, phase841).
+  const shots = roomForLines(
+    plannedCut as Array<{ duration_s: number; engine?: string | null }>,
+    (narration.segments ?? []) as Array<{ text?: string; startClip?: number; endClip?: number }>,
+  );
 
   // THE MUSIC, chosen here rather than rolled by the worker.
   //

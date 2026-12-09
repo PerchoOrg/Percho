@@ -19,6 +19,9 @@
  *     builds the Explore page and the card's figures and sets a cover, and
  *     fails the community — before its film is cut — when the page is
  *     incomplete. The batch ends with `community:audit` over what it built.
+ *     Films are cut OFF AIR (phase841): `pnpm film:review page <name> <slug…>`
+ *     builds the owner's review page and `pnpm film:review live <slug…>` puts
+ *     a film on show, on his word.
  *
  * Options: --parallel N (default 3) for plan → assemble, which the render
  * workers bound; --api-parallel N (default 6) for research → tag, which only
@@ -112,7 +115,17 @@ async function main() {
   const tour = (slug: string, steps: string) =>
     run(
       'pnpm',
-      ['--silent', 'tour', slug, '--steps', steps, ...(fresh ? ['--fresh'] : [])],
+      [
+        '--silent',
+        'tour',
+        slug,
+        '--steps',
+        steps,
+        ...(fresh ? ['--fresh'] : []),
+        // Every batch film is cut off air (phase841): the owner reviews it on
+        // `pnpm film:review page` and `… live` puts it on show.
+        ...(steps === SECOND_HALF ? ['--off-air'] : []),
+      ],
       path.join(logs, `${slug}.log`),
     );
 

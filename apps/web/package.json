@@ -27,6 +27,7 @@
     "insights": "tsx ../../scripts/admin/generate-move-in-insights.ts",
     "tour": "tsx ../../scripts/admin/run-community-tour.ts",
     "tour:batch": "tsx ../../scripts/admin/run-community-batch.ts",
+    "film:review": "tsx ../../scripts/admin/film-review.ts",
     "spotlights": "tsx ../../scripts/admin/run-spotlights.ts",
     "share-cuts": "tsx ../../scripts/admin/run-share-cuts.ts",
     "requests:notify": "tsx ../../scripts/admin/notify-community-requests.ts",

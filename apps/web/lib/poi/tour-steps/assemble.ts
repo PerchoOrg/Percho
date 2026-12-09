@@ -5,6 +5,9 @@
 import { assembliesTableOf, ownerOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
+/** The date an off-air cut carries: older than any film on show. */
+export const OFF_AIR_AT = '2026-09-01T00:00:00Z';
+
 export async function runAssemble(
   sb: TourDb,
   run: RunRow,
@@ -26,6 +29,13 @@ export async function runAssemble(
    * 不是所有的都出两版 每个都需要用户手动选择才会生成」, phase472).
    */
   voices?: ReadonlyArray<'percho' | 'agent'>,
+  /**
+   * Cut the film without putting it on show (phase841): the row is dated
+   * `OFF_AIR_AT`, so the newest-ready rule keeps the film already live until
+   * `scripts/admin/film-review.ts live` re-dates it. The owner reviews every
+   * render before it goes live (2026-12-09: 「对每次渲染完先让我review」).
+   */
+  offAir = false,
 ) {
   // Final shot list is computed + persisted by the photos step (owner 2026-08-17).
   const photosStep = run.step_results.photos as
@@ -85,23 +95,27 @@ export async function runAssemble(
     // The talking portrait (phase475) goes on every cut of a Spotlight that
     // asked for it.
     const portrait = spotlight ? await spotlightPortrait(sb, spotlight) : false;
-    const { error: insErr } = await sb.from(assembliesTableOf(run.scope)).insert(
-      cuts.map((voice) => ({
-        ...ownerOf(run.scope, run.entity_id),
-        run_id: run.id,
-        status: 'pending',
-        ordered_clips: asJson(shots),
-        photos_dropped: asJson(dropped),
-        // Carried, not recomputed: the script belongs to the cut it was written
-        // against, and `shots` above is that same cut.
-        narration: narration ? asJson(narration) : null,
-        // The planner's pick. Null leaves the worker to choose, which is what
-        // every assembly written before this did.
-        bgm: bgm ? asJson(bgm) : null,
-        ...(spotlight ? { agent_film_id: spotlight, narration_voice: voice, portrait } : {}),
-      })),
-    );
-    if (insErr) return { error: 'insert_failed', message: (insErr as { message: string }).message };
+    const { data: inserted, error: insErr } = (await sb
+      .from(assembliesTableOf(run.scope))
+      .insert(
+        cuts.map((voice) => ({
+          ...ownerOf(run.scope, run.entity_id),
+          run_id: run.id,
+          status: 'pending',
+          ...(offAir ? { created_at: OFF_AIR_AT } : {}),
+          ordered_clips: asJson(shots),
+          photos_dropped: asJson(dropped),
+          // Carried, not recomputed: the script belongs to the cut it was written
+          // against, and `shots` above is that same cut.
+          narration: narration ? asJson(narration) : null,
+          // The planner's pick. Null leaves the worker to choose, which is what
+          // every assembly written before this did.
+          bgm: bgm ? asJson(bgm) : null,
+          ...(spotlight ? { agent_film_id: spotlight, narration_voice: voice, portrait } : {}),
+        })),
+      )
+      .select('id')) as { data: Array<{ id: string }> | null; error: { message: string } | null };
+    if (insErr) return { error: 'insert_failed', message: insErr.message };
     await setRunStatus(sb, run, 'assembled');
     await saveStep(sb, run, 'assemble', { approved: true, ordered: shots, dropped, notReady });
     return {
@@ -110,6 +124,7 @@ export async function runAssemble(
       dropped,
       notReady,
       narrated: narration?.segments?.length ?? 0,
+      assemblyIds: (inserted ?? []).map((r) => r.id),
     };
   }
 
