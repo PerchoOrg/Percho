@@ -15,16 +15,38 @@
  */
 export const COMMUNITY_MAC_STEPS = ['listings', 'schools', 'around', 'explore'] as const;
 /**
- * A city's (phase843): its profile — census figures and checked research —
- * and its film's script. Minutes of searching and several drafts each, past
- * what a request may run.
+ * A city's: the fetch steps past Google's photos (phase849) — its own sites,
+ * Commons, its neighbourhoods' listing galleries (the feed's token), its
+ * schools' sites — then its profile (census figures and checked research) and
+ * its film's script (phase843). Minutes of fetching, searching and drafting
+ * each, past what a request may run.
  */
-export const CITY_MAC_STEPS = ['profile', 'script'] as const;
-export const MAC_STEPS = [...COMMUNITY_MAC_STEPS, ...CITY_MAC_STEPS] as const;
+export const CITY_MAC_STEPS = [
+  'ingest',
+  'commons',
+  'listings',
+  'schools',
+  'profile',
+  'script',
+] as const;
+export const MAC_STEPS = [
+  ...COMMUNITY_MAC_STEPS,
+  ...CITY_MAC_STEPS.filter((s) => s !== 'listings' && s !== 'schools'),
+] as const;
 export type MacStep = (typeof MAC_STEPS)[number];
 
 export function isMacStep(s: string): s is MacStep {
   return (MAC_STEPS as readonly string[]).includes(s);
+}
+
+/**
+ * Whether the Mac runs this step for this kind of film. A community's
+ * `ingest` is a request's work; a city's is the Mac's.
+ */
+export function runsOnMac(kind: 'community' | 'city', s: string): boolean {
+  return ((kind === 'city' ? CITY_MAC_STEPS : COMMUNITY_MAC_STEPS) as readonly string[]).includes(
+    s,
+  );
 }
 
 export interface MacStepRow {

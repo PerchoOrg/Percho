@@ -11,6 +11,7 @@
  */
 import { locateText } from '@/lib/poi/google-places';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
+import type { Json } from '@/lib/supabase/database.types';
 
 const TIGER =
   'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer';
@@ -24,6 +25,56 @@ async function tiger(layer: number, query: string) {
     features?: Array<{ attributes: Record<string, string | number | null> }>;
   };
   return body.features ?? [];
+}
+
+/** "GA" → "Georgia", as the Census Bureau names the state. Null for no such state. */
+export async function stateName(state: string): Promise<string | null> {
+  const [st] = await tiger(
+    80,
+    `where=${encodeURIComponent(`STUSAB='${state}'`)}&outFields=BASENAME`,
+  );
+  return st ? String(st.attributes.BASENAME) : null;
+}
+
+/**
+ * The city's limits, as the Census Bureau draws them: a GeoJSON Polygon or
+ * MultiPolygon, or null when the Bureau lists no such place.
+ */
+export async function fetchCityLimits(name: string, state: string): Promise<unknown> {
+  const [st] = await tiger(80, `where=${encodeURIComponent(`STUSAB='${state}'`)}&outFields=GEOID`);
+  if (!st) return null;
+  const where = encodeURIComponent(
+    `BASENAME='${name.replace(/'/g, "''")}' AND STATE='${st.attributes.GEOID}'`,
+  );
+  const res = await fetch(
+    `${TIGER}/28/query?where=${where}&outFields=BASENAME&returnGeometry=true&outSR=4326&geometryPrecision=5&f=geojson`,
+    { signal: AbortSignal.timeout(30_000) },
+  );
+  if (!res.ok) throw new Error(`TIGERweb returned ${res.status}`);
+  const body = (await res.json()) as { features?: Array<{ geometry?: unknown }> };
+  return body.features?.[0]?.geometry ?? null;
+}
+
+/**
+ * The limits a city's row holds, read from the Bureau and stored the first
+ * time they are needed (phase849): `resolve` keeps a city's highlights inside
+ * them. Null when they cannot be had — the caller then keeps what it has.
+ */
+export async function cityLimits(sb: TourDb, cityId: string): Promise<unknown> {
+  const { data: city } = (await sb
+    .from('cities')
+    .select('name, state, boundary')
+    .eq('id', cityId)
+    .maybeSingle()) as { data: { name: string; state: string; boundary: unknown } | null };
+  if (!city) return null;
+  if (city.boundary) return city.boundary;
+  const limits = await fetchCityLimits(city.name, city.state).catch(() => null);
+  if (limits)
+    await sb
+      .from('cities')
+      .update({ boundary: limits as Json })
+      .eq('id', cityId);
+  return limits;
 }
 
 export const citySlug = (name: string, state: string) =>
@@ -82,6 +133,7 @@ export async function addCity(
       lat: centre.lat,
       lng: centre.lng,
       geo_unit_id: `city:${slug}`,
+      boundary: ((await fetchCityLimits(name, state).catch(() => null)) ?? null) as Json,
       status: 'inactive',
     })
     .select('id, slug')

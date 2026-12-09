@@ -127,7 +127,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     })(),
   }));
 
-  const film = buildCityFilm({ profile, photos });
+  let film = buildCityFilm({ profile, photos });
   if (film.problems.length > 0) {
     // Owner 2026-11-15: "最好是全部都有对应的照片". A line without its photo is
     // fixed in the script or in the photo table, never by planning around it.
@@ -139,7 +139,37 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // Direct it: engine and move per shot, by the code that directs a community
   // tour, and a Seedance prompt for the shots the script spends one on.
   const { annotations, metas } = await readShots(sb, film.shots);
-  const directed = directCityFilm({ shots: film.shots, annotations, metas, seedanceReady });
+  let directed = directCityFilm({ shots: film.shots, annotations, metas, seedanceReady });
+  // A script the pipeline wrote (phase849) asks for Seedance from a photo's
+  // description; the Curator has now looked at the photo itself. A shot it
+  // finds Seedance cannot do plays on the free engines instead — the guard
+  // stands, the request is dropped. A hand-written script is still told.
+  const refused = directed.problems.flatMap(
+    (p) => /^photo ([0-9a-f]{8}) cannot be a Seedance shot/.exec(p)?.[1] ?? [],
+  );
+  if (
+    refused.length > 0 &&
+    refused.length === directed.problems.length &&
+    run.step_results.script
+  ) {
+    const plain = {
+      ...profile,
+      film: {
+        ...profile.film,
+        lines: profile.film.lines.map((line) => ({
+          ...line,
+          shots: line.shots.map((shot) =>
+            refused.some((ref) => shot.photo.startsWith(ref)) ? { ...shot, seedance: false } : shot,
+          ),
+        })),
+      },
+    };
+    film = buildCityFilm({ profile: plain, photos });
+    film.warnings.push(
+      `${refused.length} shot(s) the script marked for Seedance play on the free engines: ${directed.problems.join('; ')}`,
+    );
+    directed = directCityFilm({ shots: film.shots, annotations, metas, seedanceReady });
+  }
   if (directed.problems.length > 0) {
     throw new Error(
       `the script cannot be directed as written:\n  ${directed.problems.join('\n  ')}`,

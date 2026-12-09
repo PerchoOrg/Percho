@@ -19,12 +19,15 @@ import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { getPlaceWebsite } from '../google-places';
 import { collectPagePhotos, extensionFor } from '../ingest-page-photos';
 import { sameImage } from '../same-image';
+import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 /** As far as the plan reaches for a school: seven miles. */
 const SCHOOL_RADIUS_M = 11_265;
 /** The largest of a site's photos, per school — the tagger is the filter. */
 const PHOTOS_PER_SCHOOL = 8;
+/** A city's school has its site read until it holds this many photos. */
+const CITY_SCHOOL_PHOTOS = 3;
 
 /**
  * Two URLs of one district: the same host, or the same last two labels
@@ -62,12 +65,19 @@ async function landing(url: string): Promise<string> {
 }
 
 export async function runSchoolSites(sb: TourDb, run: RunRow) {
-  const { data: links } = (await sb
-    .from('community_pois')
+  // A city's schools are its highlights, wherever they stand, and a city film
+  // speaks a line over two or three photos of one (phase849): its site is
+  // read whenever the school holds fewer than that.
+  const city = run.scope.kind === 'city';
+  const enough = city ? CITY_SCHOOL_PHOTOS : 1;
+  const linksQuery = sb
+    .from(poisTableOf(run.scope))
     .select('poi_id, distance_m, pois(display_name, google_place_id)')
-    .eq('community_id', run.entity_id)
-    .eq('intent_bucket', 'schools')
-    .lte('distance_m', SCHOOL_RADIUS_M)) as {
+    .eq(idColumnOf(run.scope), run.entity_id)
+    .eq('intent_bucket', 'schools');
+  const { data: links } = (await (city
+    ? linksQuery.neq('status', 'rejected')
+    : linksQuery.lte('distance_m', SCHOOL_RADIUS_M))) as {
     data: Array<{
       poi_id: string;
       distance_m: number | null;
@@ -84,7 +94,7 @@ export async function runSchoolSites(sb: TourDb, run: RunRow) {
       .select('id', { count: 'exact', head: true })
       .eq('poi_id', link.poi_id)
       .neq('status', 'rejected');
-    if ((count ?? 0) > 0) continue;
+    if ((count ?? 0) >= enough) continue;
 
     const placeId = link.pois?.google_place_id;
     const site = placeId && !placeId.startsWith('percho:') ? await getPlaceWebsite(placeId) : null;

@@ -1,12 +1,80 @@
 # City film & city card — playbook
 
-**Status**: in use · **Last updated**: 2026-11-20 · **Built on**: Suwanee, GA (phase318–333), Johns Creek, GA (phase344), Alpharetta, GA (phase346); all three recut as chapter films (phase354–355); Cumming, GA (phase356), Sugar Hill, GA (phase357), Buford, GA (phase358), Duluth, GA (phase364)
+**Status**: in use · **Last updated**: 2026-12-09 (§0: the pipeline makes a city film — phase843, phase849) · **Built on**: Suwanee, GA (phase318–333), Johns Creek, GA (phase344), Alpharetta, GA (phase346); all three recut as chapter films (phase354–355); Cumming, GA (phase356), Sugar Hill, GA (phase357), Buford, GA (phase358), Duluth, GA (phase364)
 **Read this before making the next city** (Johns Creek → Alpharetta → Milton → Cumming → Sugar Hill/Buford).
 
 Suwanee took fifteen phases, two rejected finished films and a dozen assemblies.
 Everything below is what the owner's feedback settled, so the next city should
 take one pass. The DEVLOG entries from 2026-11-14 to 2026-11-15 carry the full
 history; this is the distilled version.
+
+---
+
+## 0. The pipeline (phase843, rebuilt on highlights in phase849)
+
+Since 2026-12-09 a city film is made by the pipeline, nobody writing it. §1–§3
+are still the rules — they are what the steps check — and §4's hand steps are
+how the first eight cities were made; a new city follows this section.
+
+The first pipeline film (Roswell, phase843–845) was written from 18 places,
+74 usable photos and census figures: ten shots of eleven seconds, the town
+square under three lines. Owner: 「城市的内容不够丰富，编排也比较呆板 … 和
+community 一样，我们也需要有 research 阶段、fetch 阶段、去重处理 … 在 research
+阶段，需要去把一个城市的 highlights 找到」. The hand-made cities had 77–100 places
+and 360–550 photos each. So the city pipeline is the community pipeline at city
+scale, with its own arrangement:
+
+| Step (`pnpm tour <slug> --city --steps …`) | Admin chip | What it does |
+|---|---|---|
+| `city:add "<City>" <ST>` | Add city | the row, centred on city hall, its limits from the Census Bureau, `inactive` |
+| `research` | Research (header) | the city's HIGHLIGHTS: two searching calls ask for places of ten kinds — signature, landmark, downtown, events, future, outdoors, schools, homes (neighbourhoods), daily, commute — each with ONE fact, the page that says it, and the place's own page (`lib/cities/highlights.ts`); plus the page-after-the-film places |
+| `resolve` | Resolve (header) | each highlight on Google Maps, kept only inside the city's limits (a school and the way out of town excepted); no top-rated merchants |
+| `photos` | Fetch POIs | eight Google photos per highlight |
+| `ingest` | Fetch Sites | the city's government site and its visitors' site: each highlight's own page (found among the sites' links by the place's name) onto its place, the sites' pages about the city onto the city's general views. Only official pages and .gov (`city-sites.ts`) |
+| `commons` | Commons | Wikimedia Commons by each highlight's name and the city's: PD / CC0 / CC BY only, title must name the place (`city-commons.ts`) |
+| `listings` | Homes | FMLS listing galleries of the neighbourhoods research named, aerials first; the city's already-filmed communities' footage is linked, not fetched again (`city-homes.ts`) |
+| `schools` | School Sites | a school holding fewer than three photos has its own site read |
+| `tag` | Tag & Filter | describes and filters, the community rules |
+| `profile` | Profile | census figures, drives, checked rankings/history/plans/schools — and every highlight's fact checked: on the page research cited, else restated from text the step fetched itself (the city's own page about the place, Wikipedia) and kept only when the quote and every figure are in that text (`city-facts.ts`) |
+| `script` | Script | the film's lines from the highlights and the figures (below) |
+| `plan` → `generate` → `assemble --off-air` | Plan · Render · Assemble | as before; a Seedance request the Curator refuses plays on the free engines |
+
+A bare `pnpm tour <slug> --city` runs `research` through `tag`. The page's
+**Highlights** panel lists every highlight by chapter with its fact, whether its
+page says it, its photos by source and how many are usable, and what it still
+lacks — look there before asking for a script.
+
+**What a script may be written from** (`city-script.ts`):
+- a highlight is offered once it has **three usable photos** (a school: one);
+  usable = tagged, not rejected for the city, not food / an interior / people up
+  close, one copy of a picture and one of each scene per place (`photo-pool.ts`);
+- a highlight whose fact did not stand is offered to be SHOWN, and its line
+  has to say something from the city's checked figures instead — a fact that
+  tells nothing (opening hours, admission, who runs it) does not stand either
+  (`tellsNothing`);
+- places an earlier research linked (a restaurant, a brewery) are not offered.
+
+**The arrangement** — every rule is checked, and a refused draft goes back to
+the writer with the reasons (nine drafts):
+- 10–12 lines; **every line over two or three photos of the place it is about**
+  (two places of one kind may share a line), so the picture changes every 3–5 s;
+- **a place is told under one line only**; a photo once; the city's general
+  views may sit under any line;
+- no photo is held past 5.5 s (`paceProblems`) and the plan ends by 1:56;
+- the first line names the city and every line names the highlight it is over
+  (`unnamedPlaces`); **a line never describes its picture** — it says what the
+  viewer cannot see, and a place with nothing to say about it is not used (the
+  reader call names such lines);
+- chapters and sections as §2.2, opening on the Overview; **the order of the
+  other four sections is chosen for the city and must be one no other city's
+  film uses** (`sectionOrder`);
+- figures are spoken ROUNDED in words and printed exactly on a callout; a figure
+  in digits must be in the facts (`unknownFigures`); a reader call that cannot
+  search names any claim the facts and the photos do not support;
+- Seedance on at most three shots, the opening first, water and foliage only.
+
+Still by hand after a film: `city:around` (the page-after-film places),
+`city:schools`, `community:safety --cities`.
 
 ---
 
