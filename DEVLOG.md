@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 01:07 UTC — phase824: batch 3, films 6–10 re-made off air (Harlow, Hemingway, Heritage at Roswell, Hillbrooke, IveyBrooke)
+
+**Objective**: owner 「做」 — the next five of batch 3, same flow as phase817: FMLS galleries read on a contact sheet first, plan, repeats/people/bad photos dropped, rendered off air, for his review.
+**Actions**:
+- FMLS photos marked unused before `plan`: Harlow 13 (repeat pool/clubhouse aerials, a street, Harlow West's sign — the next section), Hemingway 6 (repeat aerials, graded land), Heritage 8, Hillbrooke 7 (repeats, single houses from above), IveyBrooke 1 of its only 4.
+- Plan shots dropped after the off-air render: crowd photos (Wills Park fireworks, Ameris Bank Amphitheatre plaza, a school marching band, a boardwalk full of walkers); photos with children (Mabry Park, a "dog park" playground); Crabapple Middle shot from inside a car (dashboard, cone); a single townhouse front; a statue mostly behind a fence; two of four playgrounds; IveyBrooke's repeated pergola and lawn, a mixed-use plaza, a Crate & Barrel storefront filed as an amenity, a bus-stop film poster.
+- 11 lines hand-written (`--say`) where a line still spoke of a dropped shot (fireworks, the townhomes, the statue, the boardwalk, playgrounds, Crate & Barrel, stadium lights) or where Heritage's community line (15 s over 26 s of its own shots) left a gap — rewritten longer from what the shots show.
+- Harlow and Hemingway re-cut WITHOUT `--keep-line-time`: it sized the shots for the old, longer lines and left 4–5 s gaps. That needed the shared rows restored first — the worker plays a row's current file, so a re-cut on lengthened rows came out as long as before. Their last shop shot (Pop's Coffee 3.0 → 4.5 s, Hammond's Fishing 2.5 → 4.0 s) lengthened so the last line is not dropped, then restored.
+- All rows lengthened in this batch restored (17 + 2). Page /demos/batch3b-recut-v1/.
+**Results** (off air; live → new): Harlow 4989abb5 78 → 38 s · Hemingway c5c4b18d 63 → 37 s · Heritage be65387a 59 → 52 s · Hillbrooke e1396077 79 → 49 s · IveyBrooke d3694aa1 65 → 36 s. No SKIPs, no dropped lines, every take ends below −35 dBFS, longest pause between lines ~3 s.
+**Issues**:
+- Heritage opens on the Chattahoochee Nature Center's lake, not the community: phase708 keeps the live film's opening shot through a re-plan, and the live film opened there. That rule and "the community opens every film" disagree — asked the owner.
+- IveyBrooke has 4 FMLS photos and is 8 shots / 36 s.
+**Learnings**: restore shared rows BEFORE any re-cut without `--keep-line-time`, or the re-cut inherits the lengths. `finalcheck.py` seeks HLS before `-i`, which lands a shot early — read the clip list, not only the sheet.
+**Next steps**: his word per film; then batch 3 films 11–15.
+
 ## 2026-12-09 01:25 UTC — phase823.3: demo v3 — the deck home's green foot laid over its photos, see-through
 
 **Objective**: Owner off v2: 「a不错 你再做一个透明度高一点可以看到后面画面的版本 能看到更多的内容」.
