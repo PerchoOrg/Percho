@@ -3,6 +3,11 @@
  * anything is fetched (phase850). City films only; the first step after
  * `city:add`.
  *
+ * Runs after `profile` (phase854): the city's checked figures are the only
+ * numbers the direction may state, and each section a buyer compares must
+ * put its own on screen (`requiredFigures`). The first directions fetched
+ * their own numbers — a Zillow ZIP average, an unsourced graduation rate.
+ *
  * See `lib/cities/story.ts` for why. The step asks once, checks the answer
  * against the film's fixed shape (`storyProblems`) and asks once more with
  * the problems if it breaks it, then reads every cited page and marks each
@@ -45,6 +50,17 @@ export async function runCityStory(
     .eq('id', run.entity_id)
     .maybeSingle();
   if (!city) return { error: 'not_found', message: 'No such city.' };
+  const fundamentals = (
+    run.step_results.profile as { fundamentals?: Record<string, unknown> } | undefined
+  )?.fundamentals;
+  if (!fundamentals) {
+    return {
+      error: 'no_profile',
+      message: 'Run the profile step first: the story states only checked figures.',
+    };
+  }
+  // What the model needs of it: the figures, not the page's prose or its links.
+  const { sources: _s, summary: _m, tagline: _t, ...facts } = fundamentals;
 
   // How the other cities' films run, so this one is not a copy of them.
   const { data: rows } = await sb
@@ -120,11 +136,12 @@ export async function runCityStory(
     others,
     ...(reference ? { reference } : {}),
     ...(keptStory ? { base: keptStory } : {}),
+    facts,
   });
   let story: CityStory | null = null;
   let problems: string[] = [];
   let last = '';
-  for (let attempt = 0; attempt < 4 && (!story || problems.length > 0); attempt++) {
+  for (let attempt = 0; attempt < 6 && (!story || problems.length > 0); attempt++) {
     const prompt =
       problems.length > 0
         ? `${base}\n\nYOUR LAST ANSWER BROKE THE SHAPE. Fix exactly these and return the whole answer again:\n- ${problems.join('\n- ')}\n\nYOUR LAST ANSWER\n${last}`
@@ -146,7 +163,7 @@ export async function runCityStory(
     }
     story = parsed;
     last = JSON.stringify(asked.value);
-    problems = storyProblems(parsed, usedOrders);
+    problems = storyProblems(parsed, usedOrders, facts);
   }
   if (!story) {
     const result = { error: 'story_failed', message: problems.join('; ') };

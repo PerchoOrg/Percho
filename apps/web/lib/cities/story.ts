@@ -18,8 +18,11 @@ import { CITY_FILM_CHAPTERS, type CityFilmChapter } from '@/lib/zod/city-profile
 import { sectionOf } from './chapters';
 import { describesPeople } from './photo-pool';
 
-/** Owner 2026-12-09: 「对于城市大概90-100秒」. */
-export const STORY_SECONDS = { min: 90, max: 100 } as const;
+/**
+ * Owner 2026-12-09: first 「对于城市大概90-100秒」, then 「时长在2分钟以内就好」
+ * (phase854). The assembly adds about 2.5 s, so a plan ends by 116.
+ */
+export const STORY_SECONDS = { min: 90, max: 116 } as const;
 /** The narrator's measured pace (`film.ts`), for the words a beat can hold. */
 const WORDS_PER_SECOND = 2.3;
 
@@ -77,8 +80,14 @@ export interface StoryBeat {
   say: string;
   highlights: string[];
   shots: string[];
-  /** A figure for the callout, with its source. */
-  figure?: { value: string; label: string; source?: string };
+  /** Callouts over its pictures, one or two, each a figure from FIGURES. */
+  figures: StoryFigure[];
+}
+
+export interface StoryFigure {
+  value: string;
+  label: string;
+  source?: string;
 }
 
 export interface CityStory {
@@ -86,11 +95,97 @@ export interface CityStory {
   tone: string;
   spine: { name: string; why: string };
   opening: string;
+  /** The one true story people tell about the city, and the highlight it happens at. */
+  hook: { story: string; highlight: string };
+  /** The chips' name for the `signature` chapter ("Golf", "Mill Town"). */
+  signature?: string;
   highlights: StoryHighlight[];
   beats: StoryBeat[];
   /** Places considered and left out, and why. */
   left_out: Array<{ name: string; why: string }>;
 }
+
+/** Every number in a text, thousands separators closed up. PURE. */
+export const numbersIn = (text: string): string[] =>
+  text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) ?? [];
+
+/**
+ * The figures each required section must put on screen, read from the city's
+ * checked profile (phase854). Owner 2026-11-17: the four required chapters
+ * say the same KIND of thing in every city, so one city's Homes can be
+ * watched against another's — and the eight hand-made films do:
+ *
+ *   Overview  a ranking a named publisher made
+ *   Homes     median home value · median rent · household income (each vs Georgia)
+ *   Commute   downtown Atlanta's drive · the average trip to work
+ *   Schools   a school's standing in the state · the graduation rate, when known
+ *
+ * Each entry is the numbers that identify the figure; an empty list means the
+ * profile does not hold it and nothing is required. PURE.
+ */
+export interface RequiredFigure {
+  section: 'Overview' | 'Homes' | 'Commute' | 'Schools';
+  what: string;
+  /** Any one of these identifies it. */
+  options: string[][];
+}
+export function requiredFigures(facts: unknown): RequiredFigure[] {
+  const f = (facts ?? {}) as {
+    rankings?: Array<{ rank?: string; title?: string; scope?: string }>;
+    stats?: Array<{ label?: string; value?: string }>;
+    compare?: { rows?: Array<{ label?: string; city?: { display?: string } }> };
+    gettingAround?: Array<{ label?: string; value?: string }>;
+    education?: {
+      schools?: Array<{ name?: string; rank?: string; detail?: string }>;
+      rows?: Array<{ label?: string; pct?: number }>;
+    };
+  };
+  const row = (re: RegExp) => f.compare?.rows?.find((r) => re.test(r.label ?? ''))?.city?.display;
+  const stat = (re: RegExp) => f.stats?.find((s) => re.test(s.label ?? ''))?.value;
+  const drive = (re: RegExp) =>
+    f.gettingAround?.find((g) => re.test(g.label ?? ''))?.value?.match(/\d+/)?.[0];
+  const one = (v: string | undefined) => (v ? [numbersIn(v)] : []);
+  const out: RequiredFigure[] = [
+    {
+      section: 'Overview',
+      what: 'a ranking',
+      options: (f.rankings ?? []).flatMap((r) => (r.rank ? [numbersIn(r.rank)] : [])),
+    },
+    { section: 'Homes', what: 'the median home value', options: one(row(/home value/i)) },
+    { section: 'Homes', what: 'the median rent', options: one(stat(/rent/i)) },
+    {
+      section: 'Homes',
+      what: 'the median household income',
+      options: one(row(/household income/i)),
+    },
+    {
+      section: 'Commute',
+      what: "downtown Atlanta's drive in minutes",
+      options: one(drive(/^downtown/i)),
+    },
+    { section: 'Commute', what: 'the average trip to work', options: one(drive(/trip to work/i)) },
+    {
+      section: 'Schools',
+      what: "a school's standing in the state",
+      options: (f.education?.schools ?? []).flatMap((s) => {
+        const top = s.detail?.match(/Top (\d+)%/)?.[1];
+        return [...(s.rank ? [numbersIn(s.rank)] : []), ...(top ? [[top]] : [])];
+      }),
+    },
+    {
+      section: 'Schools',
+      what: 'the graduation rate',
+      options: (f.education?.rows ?? []).flatMap((r) =>
+        typeof r.pct === 'number' ? [numbersIn(String(r.pct))] : [],
+      ),
+    },
+  ];
+  return out.filter((r) => r.options.some((o) => o.length > 0));
+}
+
+/** Words that praise instead of saying something. */
+const PRAISE =
+  /\b(vibrant|charming|thriving|nestled|boasts?|massive|beloved|bustling|picturesque|iconic|stunning|quaint|hidden gem|affluent|world-class|premier|idyllic)\b/i;
 
 /** How other cities' films open and run, so this one is not a copy. */
 export interface OtherFilm {
@@ -108,6 +203,11 @@ export function buildCityStoryPrompt(ctx: {
    */
   base?: unknown;
   others: readonly OtherFilm[];
+  /**
+   * The city's checked profile (phase854): the only figures the film may state.
+   * The film's own research fetched numbers it could not stand behind.
+   */
+  facts?: unknown;
   /** A finished film the owner likes, line by line with its seconds. */
   reference?: {
     city: string;
@@ -132,35 +232,41 @@ ${JSON.stringify(ctx.base)}
 
 WHAT MAKES IT GOOD
 - An angle that is true of ${ctx.name} and of no town next to it. If your angle would fit the next suburb, keep looking.
+- THE HOOK: the one true story people tell about this city — how it got its name, who lived or married there, what it made, what happened there. Find it, put it in the film, and say where it happened.
 - A STORY, not a list: each beat leads to the next; the viewer should feel what living here is like and come away knowing the basics.
-- Few places, told well: 6 to 9 highlights carry the whole film. A highlight is a real place you can photograph. Better one place shown three ways than three places shown once.
-- Every beat is spoken over pictures of what it says — never a related picture, never a picture of a single shop or restaurant, never people as the subject.
-- Figures are few and land on the picture they belong to (one callout per beat at most): a ranking, a home value, a drive time.
+- Every beat carries something concrete and checkable — a year, a figure, a name. No praise words (vibrant, charming, thriving, nestled, boasts, massive, bustling, affluent, picturesque); say the fact instead of the adjective.
+- Few places, told well: 7 to 10 highlights carry the whole film. A highlight is a real place you can photograph. Better one place shown three ways than three places shown once.
+- Every beat is spoken over pictures of what it says — never a related picture, never a single shop or restaurant, never people, never one house, never traffic.
+
+FIGURES — the only numbers the film may print or say, all checked. A callout ("figures" on a beat, one or two) is one of these, exactly as written here, with its source. In the narration a figure is said rounded in words; a year in digits.
+${JSON.stringify(ctx.facts ?? {})}
 
 THE SHAPE (fixed — the app's chapter bar depends on it)
-- Five sections, each one unbroken run of beats, each taking its share of the film: ${shares}. Life is the easiest to fill and the least a buyer decides on — keep it short and give the time to Schools, Homes and Commute.
-    Overview — chapters: overview (always first), signature, history, growth, future
-    Schools  — chapter: schools — name the schools at EVERY level the city has: an elementary, a middle and a high school that serve it, and a college or university inside it if there is one. Each is a highlight with its "level". Two beats at least, with a ranking or a graduation rate where one can be found
-    Homes    — chapter: homes — what living here costs and what the neighbourhoods are like (show streets and neighbourhoods from the air or the street, never one house)
-    Commute  — chapter: commute — downtown Atlanta and the city's own way to work
-    Life     — chapters: daily, outdoor, downtown, events
+- Five sections, each one unbroken run of beats, each taking its share of the film: ${shares}.
 - The film OPENS on the Overview. The order of the other four is yours, chosen for this city's story.${
     ctx.others.length
       ? ` It must not repeat an order already used:\n${ctx.others.map((o) => `    ${o.order}   (${o.city})`).join('\n')}`
       : ''
   }
-- 7 to 10 beats. A beat is 9 to 16 seconds: its draft narration holds about ${words(9)} to ${words(16)} words. Total ${STORY_SECONDS.min}–${STORY_SECONDS.max} seconds.
-- History: one beat at most, unless history IS the reason to live here.
-- Never: crime or safety, who lives here (race, religion, income of residents), places of worship.
+- 9 to 12 beats. A beat is 8 to 14 seconds: its draft narration holds about ${words(8)} to ${words(14)} words. Total ${STORY_SECONDS.min}–${STORY_SECONDS.max} seconds.
+- History: one beat at most, unless history IS the reason to live here (then the hook and the history may share the Overview).
+- Never: crime or safety, who lives here (race, religion, income of residents as people), places of worship.
+
+THE FOUR SECTIONS A BUYER COMPARES — every city says the same KIND of thing in them, so one city's Schools can be watched against another's. Each is told this way, in this city's own words and pictures:
+  Overview — chapters overview (first), then any of signature, history, growth, future. The first beat says what ${ctx.name} is and puts a RANKING from FIGURES on screen. A "signature" chapter needs "signature": its name on the chapter bar, at most 14 characters ("Golf", "Mill Town").
+  Schools — chapter schools, 2 or 3 beats. Name schools at EVERY level that serves the city: an elementary, a middle and a high school (each a highlight with its "level"), and a college or university only if it grants degrees and stands inside the city — a career or trade school does not count; if there is none, say nothing about college. Callouts: a school's standing in Georgia from FIGURES, and the graduation rate against the district if FIGURES has it.
+  Homes — chapter homes, 2 beats. Beat 1: the median home value against Georgia's, and how many homes are owner-occupied. Beat 2: the median rent and household income against Georgia's. Callouts carry the home value, the rent and the income. Pictures: named neighbourhoods from the air or along their streets.
+  Commute — chapter commute, 2 beats. Beat 1: downtown Atlanta — its miles and minutes from FIGURES (they are "without traffic": say so) and the road there. Beat 2: the city's own way to work — the average trip to work from FIGURES, and the road, job centre or rail station people use. Pictures: the named road, bridge, interchange or station, or the city's own streets — never traffic.
+  Life — chapters daily, outdoor, downtown, events: the places that make a week here, 2 or 3 beats.
 
 ${
   ctx.reference
-    ? `A FILM THE OWNER LIKES — ${ctx.reference.city}. Match its balance and density: every beat carries one concrete, checkable thing (a year, a figure, a name), Homes and Commute say real numbers, Schools names schools at each level. Do NOT copy its story, opening or order.
+    ? `A FILM THE OWNER LIKES — ${ctx.reference.city}. Match its balance and density: every beat carries one concrete, checkable thing, Homes and Commute say real numbers, Schools names schools at each level. Do NOT copy its story or order.
 ${ctx.reference.lines.map((l) => `  ${l.seconds}s [${l.chapter}] ${l.say}`).join('\n')}
 
 `
     : ''
-}HOW OTHER CITIES' FILMS OPEN — do not open the same way:
+}HOW OTHER CITIES' FILMS OPEN — the same words are fine; the same point is not. Say something none of them says:
 ${ctx.others.map((o) => `  ${o.city}: ${o.opening}`).join('\n') || '  (none yet)'}
 
 OUTPUT — JSON only, no fences, no preamble
@@ -169,6 +275,8 @@ OUTPUT — JSON only, no fences, no preamble
   "tone": "one sentence: how the film should feel — pace, voice, light",
   "spine": { "name": "two to four words", "why": "why this organising idea suits this city" },
   "opening": "the first image and the first line, and why they open the film",
+  "hook": { "story": "the one true story people tell about this city, in a sentence", "highlight": "H2" },
+  "signature": "the signature chapter's name, if the film has one",
   "highlights": [{
     "id": "H1",
     "name": "exact Google Maps name",
@@ -184,7 +292,7 @@ OUTPUT — JSON only, no fences, no preamble
     "say": "draft narration, spoken aloud, plain words",
     "highlights": ["H1"],
     "shots": ["the pictures this beat plays over, in order — 2 to 4"],
-    "figure": { "value": "$567,100", "label": "median home value", "source": "U.S. Census Bureau, ACS 2020–2024" }
+    "figures": [{ "value": "$567,100", "label": "median home value · 1.9× Georgia", "source": "U.S. Census Bureau, ACS 2020–2024" }]
   }],
   "left_out": [{ "name": "a place a lazier film would use", "why": "why it is not in this one" }]
 }`;
@@ -241,23 +349,21 @@ export function parseCityStory(answer: unknown): CityStory | { error: string } {
     const ch = chapter(raw?.chapter);
     const say = str(raw?.say, 400);
     if (!ch || !say) continue;
-    const fig = raw.figure as Record<string, unknown> | undefined;
-    const value = str(fig?.value, 24);
+    const listed = Array.isArray(raw.figures) ? raw.figures : raw.figure ? [raw.figure] : [];
     beats.push({
       chapter: ch,
       seconds: typeof raw.seconds === 'number' ? Math.round(raw.seconds) : 12,
       say,
       highlights: strs(raw.highlights, 4),
       shots: strs(raw.shots, 5),
-      ...(value
-        ? {
-            figure: {
-              value,
-              label: str(fig?.label, 80),
-              ...(str(fig?.source, 80) ? { source: str(fig?.source, 80) } : {}),
-            },
-          }
-        : {}),
+      figures: (listed as Array<Record<string, unknown>>)
+        .map((fig) => ({
+          value: str(fig?.value, 24),
+          label: str(fig?.label, 80),
+          ...(str(fig?.source, 80) ? { source: str(fig?.source, 80) } : {}),
+        }))
+        .filter((fig) => fig.value)
+        .slice(0, 2),
     });
   }
   if (highlights.length === 0 || beats.length === 0) {
@@ -271,6 +377,11 @@ export function parseCityStory(answer: unknown): CityStory | { error: string } {
     tone: str(a.tone),
     spine: { name: str(spine.name, 60), why: str(spine.why) },
     opening: str(a.opening),
+    hook: {
+      story: str((a.hook as Record<string, unknown> | undefined)?.story),
+      highlight: str((a.hook as Record<string, unknown> | undefined)?.highlight, 8),
+    },
+    ...(str(a.signature, 14) ? { signature: str(a.signature, 14) } : {}),
     highlights,
     beats,
     left_out: ((Array.isArray(a.left_out) ? a.left_out : []) as Array<Record<string, unknown>>)
@@ -284,7 +395,12 @@ export function parseCityStory(answer: unknown): CityStory | { error: string } {
  * What the story breaks of the film's fixed shape, one line per problem —
  * fed back to the model for a second draft. PURE.
  */
-export function storyProblems(story: CityStory, usedOrders: readonly string[]): string[] {
+export function storyProblems(
+  story: CityStory,
+  usedOrders: readonly string[],
+  /** The checked profile: what the callouts may print and must print. */
+  facts?: unknown,
+): string[] {
   const problems: string[] = [];
   const total = story.beats.reduce((n, b) => n + b.seconds, 0);
   if (total < STORY_SECONDS.min || total > STORY_SECONDS.max) {
@@ -331,12 +447,77 @@ export function storyProblems(story: CityStory, usedOrders: readonly string[]): 
   if (usedOrders.includes(order.join(' → '))) {
     problems.push(`the order ${order.join(' → ')} is another city's — choose another`);
   }
+  // Each section a buyer compares holds its beats and its figures.
+  const bySection = new Map<string, StoryBeat[]>();
+  for (const b of story.beats) {
+    const label = sectionOf(b.chapter)?.label ?? b.chapter;
+    bySection.set(label, [...(bySection.get(label) ?? []), b]);
+  }
+  for (const [label, least] of [
+    ['Schools', 2],
+    ['Homes', 2],
+    ['Commute', 2],
+  ] as const) {
+    const n = bySection.get(label)?.length ?? 0;
+    if (n < least) problems.push(`${label} has ${n} beat(s) — it is told in ${least}`);
+  }
+  if (facts) {
+    const known = new Set(numbersIn(JSON.stringify(facts)));
+    for (const [i, b] of story.beats.entries()) {
+      for (const fig of b.figures) {
+        const missing = numbersIn(fig.value).filter((n) => !known.has(n));
+        if (missing.length > 0) {
+          problems.push(
+            `beat ${i + 1}'s callout "${fig.value}" is not in FIGURES — a callout prints a checked figure exactly`,
+          );
+        }
+      }
+    }
+    for (const req of requiredFigures(facts)) {
+      const shown = (bySection.get(req.section) ?? []).flatMap((b) =>
+        b.figures.map((fig) => numbersIn(fig.value)),
+      );
+      const found = req.options.some((opt) =>
+        shown.some((nums) => opt.every((n) => nums.includes(n))),
+      );
+      if (!found) {
+        problems.push(
+          `the ${req.section} section puts no callout of ${req.what} on screen — every city's does`,
+        );
+      }
+    }
+  }
+  for (const [i, b] of story.beats.entries()) {
+    const praise = b.say.match(PRAISE)?.[0];
+    if (praise) problems.push(`beat ${i + 1} says "${praise}" — say the fact instead`);
+    const concrete =
+      b.figures.length > 0 ||
+      /\d/.test(b.say) ||
+      b.highlights.some((id) => {
+        const name = story.highlights.find((h) => h.id === id)?.name ?? '';
+        return name.split(/\s+/).some((w) => w.length > 3 && b.say.includes(w));
+      });
+    if (!concrete) {
+      problems.push(
+        `beat ${i + 1} carries nothing concrete — give it a year, a figure or the place's name`,
+      );
+    }
+  }
+  if (!story.hook.story) problems.push('no hook — the one true story people tell about the city');
+  if (story.beats.some((b) => b.chapter === 'signature') && !story.signature) {
+    problems.push('the signature chapter needs "signature": its name on the chapter bar');
+  }
+
   // The pictures asked for: places, not people, and never one house.
   for (const [i, b] of story.beats.entries()) {
     for (const shot of b.shots) {
       if (describesPeople(shot)) {
         problems.push(
           `beat ${i + 1} asks for "${shot}" — people are never the picture; ask for the place itself`,
+        );
+      } else if (/\b(traffic|cars|vehicles)\b/i.test(shot)) {
+        problems.push(
+          `beat ${i + 1} asks for "${shot}" — no traffic; ask for the named road, bridge or station, or the city's streets`,
         );
       } else if (/\b(a|one|single) [a-z -]*(home|house|cottage)\b/i.test(shot)) {
         problems.push(

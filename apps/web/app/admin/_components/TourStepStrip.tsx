@@ -52,7 +52,9 @@ export type StepName =
   | 'profile'
   | 'script'
   // A city's Wikimedia Commons photos (phase849).
-  | 'commons';
+  | 'commons'
+  // A city film's direction, set before anything is fetched (phase854).
+  | 'story';
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
@@ -65,6 +67,7 @@ export type StripStep =
   | 'around'
   | 'review'
   | 'profile'
+  | 'story'
   | 'script'
   | 'plan'
   | 'generate'
@@ -210,6 +213,12 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
     hint: 'census figures + every fact checked on its page',
     waitingHint: 'waiting for the Mac…',
   },
+  story: {
+    name: 'story',
+    label: 'Story',
+    hint: 'the direction: hook, beats, highlights, pictures',
+    waitingHint: 'waiting for the Mac…',
+  },
   script: {
     name: 'script',
     label: 'Script',
@@ -217,7 +226,11 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
     waitingHint: 'waiting for the Mac…',
   },
 };
+// The figures are checked and the direction set before anything is fetched
+// (phase854): the story says which places and pictures the fetch is for.
 const CITY_ORDER: StripStep[] = [
+  'profile',
+  'story',
   'photos',
   'ingest',
   'commons',
@@ -225,7 +238,6 @@ const CITY_ORDER: StripStep[] = [
   'schools',
   'tag',
   'review',
-  'profile',
   'script',
   'plan',
   'generate',
