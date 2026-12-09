@@ -21,6 +21,7 @@ import {
 	type PlaceBlockInput,
 	cellAccessibilityLabel,
 	deckNamed,
+	deckProgress,
 	figureColumnWeights,
 	homeAddressLine,
 	homeCells,
@@ -535,5 +536,26 @@ describe("a home's own lines on its card", () => {
 			),
 		).toBe("4410 Hollow Ct, Suwanee, GA 30024");
 		expect(homeAddressLine(listing({ zip: "30024" }))).toBe("123 Oak St");
+	});
+});
+
+describe("deckProgress (phase834)", () => {
+	it("marks the homes passed, this one and the ones ahead", () => {
+		expect(deckProgress(3, 5)).toEqual({
+			kind: "segments",
+			marks: ["seen", "seen", "now", "ahead", "ahead"],
+		});
+	});
+
+	it("leaves nothing ahead on the last home", () => {
+		expect(deckProgress(4, 4)).toEqual({
+			kind: "segments",
+			marks: ["seen", "seen", "seen", "now"],
+		});
+	});
+
+	it("draws one bar past thirty homes", () => {
+		expect(deckProgress(30, 30).kind).toBe("segments");
+		expect(deckProgress(10, 40)).toEqual({ kind: "bar", share: 0.25 });
 	});
 });
