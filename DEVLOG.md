@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 05:03 UTC — phase828.1: batch 3 films 6–10 live; pauses left as they are
+
+**Objective**: owner on /demos/batch3b-recut-v2/: 「都很好 全部上线 空档语速规则不用改」.
+**Actions**: `created_at` → 2026-12-09 05:02:48 UTC for Harlow 8ea089b3, Hemingway e1076aaa, Heritage at Roswell d540f62d, Hillbrooke b1216584, IveyBrooke 857eaee0; each confirmed the newest ready non-agent cut of its community. The narration-budget change (2.45 words/s, ≤ 3 s of air per section) is discarded, never merged.
+**Issues**: the stopped re-plan (phase828) left these five runs' saved plans (`step_results.photos`) holding narration written on that unmerged budget. The live films carry their own narration and shots and are untouched; a re-assemble from these runs would use the saved plan — re-plan first.
+**Next steps**: batch 3 films 11–15 (James Creek, Martin Springs, Medlock Bridge, Overlook at Peachtree Corners, Palisades at Sawnee Village) when he asks; render off air and send for review before any change.
+
 ## 2026-12-09 04:45 UTC — phase828: batch 3 films 6–10 rendered off air on the phase825/827 pipeline — for the owner's review
 
 **Objective**: show the owner the five films the new pipeline made (plan only, no hand trims) before anything else changes.
