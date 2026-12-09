@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 20:58 UTC — phase858: on a community's page a talking portrait clears the top row, and is the agent's button
+
+**Objective**: owner's screenshot of Laurel Springs (`laurel-springs-2`, Suwanee — Vivian's Spotlight is its only film): the talking portrait's circle sat under the status bar and over the heart and share discs.
+**Actions**:
+- Cause: the page's hero is about square (clamp(340, 46vh, 460) × the width) and the film 1080 × 1576, so `cover` centred trims ~23% off the top — the circle, at 17% of the film's height, landed ~8 pt from the hero's top.
+- `lib/media/portrait.ts` (new): `PORTRAIT_TOP/SIZE/RIGHT` moved here from `CardCorner`, and `portraitFrame(width, height, clearOf)` — the film's cover size, lowered until the circle's top reaches `clearOf`, never past its own top edge. 3 tests.
+- `TourHero`: `portrait` prop; with it `TourVideo` draws the film in that frame (row foot + 10 pt), and the circle is `PortraitAsk` — a clear button over it, "Ask <first name>" under it — instead of the photo tag under the row (phase500's rule). `CardCorner`'s portrait tag is the same `PortraitAsk`, exported.
+- `/api/mobile/community/[id]` (`lib/communities/detail.ts`): `films[].portrait`, and for the page's own film when it is a Spotlight `videoBy` + `videoPortrait` (the feed's `spotlightBy` / `spotlightPortrait`). Before, a community whose only film is a Spotlight had no credit on the page at all — no "Ask" anywhere.
+- `app/community/[slug].tsx`: the agent and the flag from the picked film, else from those page fields.
+**Decisions**: lower the film rather than shrink or hide the circle — the circle is in the pixels. On his phone (430 × 429 hero) the film ends up top-aligned: the circle starts right under the row and the foot loses ~32% instead of ~16%; a Spotlight has no burned captions, and its end card's photo, name and phone sit in the top 60%. Full screen is unchanged (the film already covers by height there).
+**Verified**: mobile typecheck 0, vitest 1378; web typecheck 0, `lib/communities` vitest 132; biome clean on the changed files. Not seen on a device. The page needs this deploy for the flag; the phone needs an OTA (not sent).
+
 ## 2026-12-09 20:36 UTC — phase857: demo — dedupe by picture (dHash) against dedupe by words, on Roswell's photos
 
 **Objective**: owner, on repeats in the materials page (phase856): 「这是去重之后吗？」, then on my proposal to dedupe by an image fingerprint: 「1的成本多大？」 and 「有没有例子给我看看 文字做不到的 这个哈希可以做的 并且不会错误去重」.

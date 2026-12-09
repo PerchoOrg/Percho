@@ -125,7 +125,20 @@
  * last disc now, on every face and on the explore hero; the heart, last since
  * phase415, is one in from it, the thumbs-down still beside it.
  */
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+	Image,
+	Pressable,
+	type StyleProp,
+	StyleSheet,
+	Text,
+	View,
+	type ViewStyle,
+} from "react-native";
+import {
+	PORTRAIT_RIGHT,
+	PORTRAIT_SIZE,
+	PORTRAIT_TOP,
+} from "../../lib/media/portrait";
 import { redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { RedlineIcon, type RedlineIconName } from "./redline/RedlineChrome";
@@ -136,15 +149,11 @@ const INK = redline.onPhoto;
 /** One control's disc. Under Apple's 44pt on its own; the slop makes it up. */
 export const CORNER_DISC = 36;
 /**
- * The talking portrait's circle on the card, from `portrait.py`: top at 17%
- * of the height, 24% of the width across, 3% in from the right. The feed card
- * shows the 1080 × 1576 film whole, so the shares carry over; where a short
- * screen caps the card, `cover` trims the film top and bottom and the circle
- * sits a few points higher than the button over it.
+ * The talking portrait's circle on the card (`lib/media/portrait.ts`). The
+ * feed card shows the 1080 × 1576 film whole, so the shares carry over; where
+ * a short screen caps the card, `cover` trims the film top and bottom and the
+ * circle sits a few points higher than the button over it.
  */
-const PORTRAIT_TOP = 0.17;
-const PORTRAIT_SIZE = 0.24;
-const PORTRAIT_RIGHT = 0.03;
 const PORTRAIT_SPAN = PORTRAIT_SIZE + 2 * PORTRAIT_RIGHT;
 
 /** The row's distance from the card's top and right edges. */
@@ -276,23 +285,12 @@ export function CardCorner({
 			</Text>
 		</Pressable>
 	);
-	// The film's own circle is the photo: a clear button over it, the words
-	// under it, one target for both.
 	const portraitTag = agent?.portrait && (
-		<Pressable
-			onTouchStart={agent.onTouchStart}
-			onPress={agent.onTouchStart ? undefined : agent.onPress}
-			accessibilityRole="button"
-			accessibilityLabel={`Contact ${agent.name}`}
-			style={({ pressed }) => [styles.portrait, pressed && styles.pressed]}
-		>
-			<View style={styles.portraitCircle} />
-			<View style={styles.portraitLabel}>
-				<Text style={styles.agentLabel} numberOfLines={1}>
-					{ask}
-				</Text>
-			</View>
-		</Pressable>
+		<PortraitAsk
+			agent={agent}
+			style={styles.portrait}
+			circleStyle={styles.portraitCircle}
+		/>
 	);
 	return (
 		<>
@@ -334,6 +332,38 @@ export function CardCorner({
 			</View>
 			{portraitTag}
 		</>
+	);
+}
+
+/**
+ * On a film with the talking portrait the film's own circle is the photo: a
+ * clear button over it, "Ask <first name>" under it, one target for both. The
+ * caller places it — `style` over the circle, `circleStyle` its size.
+ */
+export function PortraitAsk({
+	agent,
+	style,
+	circleStyle,
+}: {
+	agent: CornerControl & { name: string };
+	style: StyleProp<ViewStyle>;
+	circleStyle: StyleProp<ViewStyle>;
+}) {
+	return (
+		<Pressable
+			onTouchStart={agent.onTouchStart}
+			onPress={agent.onTouchStart ? undefined : agent.onPress}
+			accessibilityRole="button"
+			accessibilityLabel={`Contact ${agent.name}`}
+			style={({ pressed }) => [style, pressed && styles.pressed]}
+		>
+			<View style={circleStyle} />
+			<View style={styles.portraitLabel}>
+				<Text style={styles.agentLabel} numberOfLines={1}>
+					{`Ask ${agent.name.trim().split(/\s+/)[0]}`}
+				</Text>
+			</View>
+		</Pressable>
 	);
 }
 

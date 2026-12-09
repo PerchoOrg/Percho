@@ -75,6 +75,7 @@ import {
 	aroundPlaceId,
 } from "../../lib/gesture/tap-slot";
 import { letGo, takeOver } from "../../lib/media/one-player";
+import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
 import { openLink } from "../../lib/open-link";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import type { AroundMode } from "../../state/around";
@@ -88,6 +89,7 @@ import {
 	CORNER_GAP,
 	CORNER_INSET,
 	CardCorner,
+	PortraitAsk,
 } from "../cards/CardCorner";
 import { PinIcon } from "../cards/CommunityFace";
 import { AroundPage } from "./AroundPage";
@@ -121,6 +123,14 @@ export interface TourHeroProps {
 	 * under the row. Absent for Percho's own film.
 	 */
 	agent?: { name: string; photoUrl: string | null; onPress: () => void };
+	/**
+	 * The film carries the agent's talking portrait (phase475). The hero is
+	 * shorter than the film, and centred the circle rose under the status bar
+	 * and the row (phase858): the film is lowered until the circle clears the
+	 * row, and the circle is the agent's button, "Ask <name>" under it, as on
+	 * the feed card (phase500).
+	 */
+	portrait?: boolean;
 	/**
 	 * Name the place on screen, and how far it is, at the film's lower left —
 	 * the feed card's label (phase570; lower left since phase573, owner:
@@ -168,6 +178,9 @@ export interface TourHeroProps {
 	 */
 	aroundOf?: { slug: string; body: boolean; scope?: "city" };
 }
+
+/** Air between the row's foot and a talking portrait's circle. */
+const PORTRAIT_CLEAR = 10;
 
 /** A touch on the page after the film that moved less than this was a tap. */
 const TAP_SLOP = 10;
@@ -218,6 +231,7 @@ function TourVideo({
 	suspended,
 	stopAt,
 	onStop,
+	frame,
 }: {
 	url: string;
 	watchId?: string;
@@ -232,6 +246,8 @@ function TourVideo({
 	/** Where, 0..1, to say the film is over (`onStop`); the caller suspends it. */
 	stopAt?: number;
 	onStop?: () => void;
+	/** Where the film lands when it is not simply centred (`portraitFrame`). */
+	frame?: PortraitFrame;
 }) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const player = useVideoPlayer(url, (p) => {
@@ -297,6 +313,24 @@ function TourVideo({
 		return () => sub.remove();
 	}, [player, segments, onActiveChange, stopAt, onStop]);
 
+	if (frame) {
+		return (
+			<View style={{ width, height, overflow: "hidden" }}>
+				<VideoView
+					player={player}
+					style={{
+						position: "absolute",
+						left: frame.left,
+						top: frame.top,
+						width: frame.width,
+						height: frame.height,
+					}}
+					contentFit="cover"
+					nativeControls={false}
+				/>
+			</View>
+		);
+	}
 	return (
 		<VideoView
 			player={player}
@@ -323,6 +357,7 @@ export function TourHero(props: TourHeroProps) {
 		onToggleHide,
 		onShare,
 		agent,
+		portrait = false,
 		showPlace = false,
 		photos,
 		onOpenPhoto,
@@ -333,6 +368,14 @@ export function TourHero(props: TourHeroProps) {
 		aroundOf,
 	} = props;
 	const insets = useSafeAreaInsets();
+	const frame =
+		videoUrl && portrait
+			? portraitFrame(
+					width,
+					height,
+					insets.top + CORNER_INSET + CORNER_DISC + PORTRAIT_CLEAR,
+				)
+			: undefined;
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const toggleSound = useSoundStore((s) => s.toggle);
 	const [activeIndex, setActiveIndex] = useState(0);
@@ -501,6 +544,7 @@ export function TourHero(props: TourHeroProps) {
 						// The film and its sound wait under the photos too.
 						suspended={!pageFocused || showingPhotos || showAround || paused}
 						{...(stopAt !== undefined ? { stopAt, onStop } : {})}
+						{...(frame ? { frame } : {})}
 					/>
 				</Pressable>
 			) : heroUrl ? (
@@ -607,6 +651,20 @@ export function TourHero(props: TourHeroProps) {
 				</View>
 			)}
 
+			{frame && agent && !showingPhotos && !showAround && (
+				<PortraitAsk
+					agent={agent}
+					style={{
+						position: "absolute",
+						top: frame.circleTop,
+						right: Math.max(0, frame.circleRight - frame.circleSize / 8),
+						width: frame.circleSize * 1.25,
+						alignItems: "center",
+					}}
+					circleStyle={{ width: frame.circleSize, height: frame.circleSize }}
+				/>
+			)}
+
 			{/* Over the page after the film too: back, and the card's row — like,
 			    hide, share (phase681; owner: 「还要有其他按钮 尤其是退出按钮」). */}
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
@@ -632,7 +690,7 @@ export function TourHero(props: TourHeroProps) {
 					save={{ saved, onPress: onToggleSave }}
 					{...(onShare ? { share: { onPress: onShare } } : {})}
 					hide={{ on: hidden, onPress: onToggleHide }}
-					{...(agent ? { agent } : {})}
+					{...(agent && !frame ? { agent } : {})}
 				/>
 			</View>
 

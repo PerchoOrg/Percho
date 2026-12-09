@@ -102,6 +102,8 @@ export interface CommunityFilmDTO {
   spotlight?: true;
   /** The Spotlight's agent — absent when they keep their name off it. */
   by?: SpotlightBy;
+  /** The agent's talking portrait is burned into it (phase475, phase858). */
+  portrait?: true;
 }
 
 export interface CommunityDetailDTO {
@@ -144,6 +146,14 @@ export interface CommunityDetailDTO {
    */
   bodyVideoUrl?: string;
   bodyTourSegments?: TourSegment[];
+  /**
+   * When `videoUrl` is an agent's Spotlight (a community with no film of
+   * Percho's): its agent, absent when they keep their name off it, and whether
+   * it carries their talking portrait — the feed card's `spotlightBy` /
+   * `spotlightPortrait`, so the page credits the film the card did (phase858).
+   */
+  videoBy?: SpotlightBy;
+  videoPortrait?: true;
   /**
    * Every film of the community when it has more than one (phase515): Percho's
    * own first, then each agent's Spotlight, the earliest live first. The page
@@ -268,10 +278,14 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   const all = videos.filmsByCommunity.get(row.id) ?? [];
   const listed = all.length > 1 ? all : [];
   const videoUrl = uid ? streamManifestUrl(uid) : null;
+  const ownSpotlight = uid ? videos.agentFilmByCommunity.get(row.id) : undefined;
   const [photoCredits, photos, credits, otherWalls] = await Promise.all([
     fetchFilmPhotoCredits(uid),
     fetchCommunityPhotos(row.id, uid),
-    spotlightCredits(listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : []))),
+    spotlightCredits([
+      ...listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : [])),
+      ...(ownSpotlight ? [ownSpotlight] : []),
+    ]),
     // Each listed film's own wall; the one the page opens on is `photos`.
     Promise.all(listed.map((f) => (f.uid === uid ? null : fetchCommunityPhotos(row.id, f.uid)))),
   ]);
@@ -285,8 +299,10 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
       ...(wall.length > 0 ? { photos: wall } : {}),
       ...(f.agentFilmId ? { spotlight: true as const } : {}),
       ...(by ? { by } : {}),
+      ...(f.agentFilmId && f.portrait ? { portrait: true as const } : {}),
     };
   });
+  const videoBy = ownSpotlight ? credits.get(ownSpotlight) : undefined;
   const segments = uid ? videos.segmentsByCommunity.get(row.id) : undefined;
   // The feed's rule (`/api/mobile/feed`): the body cut only where the card
   // draws its own last page.
@@ -307,6 +323,10 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     ...(profile ? { profile } : {}),
     ...(glance ? { glance } : {}),
     ...(films.length > 0 ? { films } : {}),
+    ...(videoBy ? { videoBy } : {}),
+    ...(ownSpotlight && videos.portraitCommunities.has(row.id)
+      ? { videoPortrait: true as const }
+      : {}),
     ...(body ? { bodyVideoUrl: streamManifestUrl(body.uid), bodyTourSegments: body.segments } : {}),
     // A credit with no film on the page would credit nothing the buyer sees.
     ...(detail.videoUrl && photoCredits.length > 0 ? { photoCredits } : {}),

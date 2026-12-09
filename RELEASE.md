@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-09
+- App: on a neighbourhood's page, an agent's video with their talking portrait no longer puts the portrait under the clock and the buttons at the top. The video sits lower so the portrait is clear of them, and tapping it ("Ask <name>" under it) reaches the agent, as on the feed
 - Shared links: when a shared neighbourhood video finishes playing, the page now ends the same way as the downloadable video — the agent's photo, name and contact large on white with a Contact button, and Percho's line and the app button in a green band below. Without an agent's card it shows the neighbourhood instead
 - Shared videos: the last page of every shared video is redesigned. When an agent's card is on it, the page is about the agent — a large photo, their name, brokerage and how to reach them — with Percho's code and line in a green band at the bottom. A video without a card shows the neighbourhood above the same band
 - Website: the Agents page now shows rather than tells. A real agent's Neighborhood Spotlight plays beside the headline; sharing is shown both ways — the link as it opens on a phone, and the video file as it would be posted; making a Spotlight is shown as the photos picked and the finished tour, with what Percho adds; and four pictures show where the agent's name and face appear
