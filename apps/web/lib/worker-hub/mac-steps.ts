@@ -22,6 +22,8 @@ export const COMMUNITY_MAC_STEPS = ['listings', 'schools', 'around', 'explore'] 
  * each, past what a request may run.
  */
 export const CITY_MAC_STEPS = [
+  // The film's direction, by the strongest model, after `profile` (phase854).
+  'story',
   'ingest',
   'commons',
   'listings',

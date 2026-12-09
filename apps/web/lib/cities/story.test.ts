@@ -1,13 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { buildCityStoryPrompt, parseCityStory, storyOrder, storyProblems } from './story';
+import {
+  buildCityStoryPrompt,
+  parseCityStory,
+  requiredFigures,
+  storyOrder,
+  storyProblems,
+} from './story';
 
-const beat = (chapter: string, seconds: number, highlights: string[] = []) => ({
+const beat = (
+  chapter: string,
+  seconds: number,
+  highlights: string[] = [],
+  figures: string[] = [],
+) => ({
   chapter,
   seconds,
-  say: 'A line.',
+  say: 'A line from 1839.',
   highlights,
   shots: ['a picture'],
+  figures: figures.map((value) => ({ value, label: 'x' })),
 });
+type Beat = ReturnType<typeof beat>;
 const school = (id: string, level: string) => ({
   id,
   name: `${level} school`,
@@ -18,13 +31,15 @@ const school = (id: string, level: string) => ({
   shots: [],
 });
 const answer = (
-  beats: ReturnType<typeof beat>[],
+  beats: Beat[],
   schools = [school('S1', 'elementary'), school('S2', 'middle'), school('S3', 'high')],
 ) => ({
   angle: 'A mill town on a river.',
   tone: 'Unhurried.',
   spine: { name: 'The river', why: 'Everything runs to it.' },
   opening: 'The mill dam.',
+  hook: { story: "A president's mother married here.", highlight: 'H1' },
+  signature: 'Mill Town',
   highlights: [
     {
       id: 'H1',
@@ -48,24 +63,51 @@ const answer = (
   beats,
 });
 // 95 s: Overview 22 (23%), Life 18 (19%), Schools 20 (21%), Homes 19 (20%), Commute 16 (17%).
-const good = [
-  beat('overview', 10, ['H1']),
+const good: Beat[] = [
+  beat('overview', 10, ['H1'], ['#3']),
   beat('signature', 12, ['H1']),
   beat('outdoor', 10),
   beat('downtown', 8),
-  beat('schools', 10, ['S1', 'S2']),
+  beat('schools', 10, ['S1', 'S2'], ['Top 2%']),
   beat('schools', 10, ['S3']),
-  beat('homes', 19),
-  beat('commute', 16),
+  beat('homes', 10, [], ['$567,100']),
+  beat('homes', 9, [], ['$1,810', '$128,654']),
+  beat('commute', 8, [], ['~33 min']),
+  beat('commute', 8, [], ['27 min']),
 ];
-const parsed = (beats: ReturnType<typeof beat>[], schools?: ReturnType<typeof school>[]) => {
+/** As much of a checked profile as the rules read. */
+const facts = {
+  rankings: [{ rank: '#3', title: 'Best Places to Live', scope: 'in Georgia' }],
+  stats: [
+    { label: 'Median rent', value: '$1,810' },
+    { label: 'Average trip to work', value: '27 min' },
+  ],
+  compare: {
+    rows: [
+      { label: 'Median household income', city: { display: '$128,654' } },
+      { label: 'Median home value', city: { display: '$567,100' } },
+    ],
+  },
+  gettingAround: [
+    { label: 'Downtown Atlanta · 22 mi', value: 'about 33 min without traffic' },
+    { label: 'Average trip to work', value: '27 min · ACS 2020–2024' },
+  ],
+  education: {
+    schools: [
+      { name: 'Mountain Park Elementary', detail: "Top 2% of Georgia's elementary schools" },
+    ],
+    rows: [],
+  },
+  history: [{ year: '1839' }],
+};
+const parsed = (beats: Beat[], schools?: ReturnType<typeof school>[]) => {
   const s = parseCityStory(answer(beats, schools));
   if ('error' in s) throw new Error(s.error);
   return s;
 };
 
 describe('parseCityStory', () => {
-  it('keeps highlights of a known chapter and beats with words; a level only on a school', () => {
+  it('keeps highlights of a known chapter, beats with words, the hook and the figures', () => {
     const story = parsed([...good, { ...beat('homes', 5), say: '' }]);
     expect(story.highlights.map((h) => h.name)).toEqual([
       'Old Mill Park',
@@ -76,7 +118,10 @@ describe('parseCityStory', () => {
     expect(story.highlights[0]?.level).toBeUndefined();
     expect(story.highlights[3]?.level).toBe('high');
     expect(story.highlights[0]?.facts).toHaveLength(1);
-    expect(story.beats).toHaveLength(8);
+    expect(story.beats).toHaveLength(10);
+    expect(story.beats[7]?.figures.map((f) => f.value)).toEqual(['$1,810', '$128,654']);
+    expect(story.hook.highlight).toBe('H1');
+    expect(story.signature).toBe('Mill Town');
   });
   it('says why an answer is not a story', () => {
     expect(parseCityStory({ highlights: [], beats: [] })).toEqual({
@@ -86,15 +131,36 @@ describe('parseCityStory', () => {
 });
 
 describe('storyProblems', () => {
-  it('passes a 95-second film in its shares, overview first, schools at every level', () => {
+  it('passes a 95-second film in its shares, schools at every level, every figure shown', () => {
     const story = parsed(good);
     expect(storyOrder(story)).toBe('Overview → Life → Schools → Homes → Commute');
-    expect(storyProblems(story, [])).toEqual([]);
+    expect(storyProblems(story, [], facts)).toEqual([]);
   });
   it('holds Life to its share — the owner found 33% too long', () => {
     const long = [...good.slice(0, 2), beat('outdoor', 16), beat('events', 17), ...good.slice(4)];
     expect(storyProblems(parsed(long), [])).toContain(
       'the Life section runs 33 s, 30% of the film — it takes 15% to 22%',
+    );
+  });
+  it('wants each compared section to put its own figures on screen, and only checked ones', () => {
+    const zillow = good.map((b, i) =>
+      i === 7 ? { ...b, figures: [{ value: '$697,398', label: 'Zillow ZIP average' }] } : b,
+    );
+    const problems = storyProblems(parsed(zillow), [], facts);
+    expect(problems).toContain(
+      `beat 8's callout "$697,398" is not in FIGURES — a callout prints a checked figure exactly`,
+    );
+    expect(problems).toContain(
+      "the Homes section puts no callout of the median rent on screen — every city's does",
+    );
+    expect(problems).toContain(
+      "the Homes section puts no callout of the median household income on screen — every city's does",
+    );
+  });
+  it('wants two beats each for Schools, Homes and Commute', () => {
+    const one = [...good.slice(0, 8), beat('commute', 16, [], ['~33 min', '27 min'])];
+    expect(storyProblems(parsed(one), [], facts)).toContain(
+      'Commute has 1 beat(s) — it is told in 2',
     );
   });
   it('wants an elementary, a middle and a high school, each told', () => {
@@ -107,6 +173,30 @@ describe('storyProblems', () => {
     );
     expect(problems).toContain('college school is a school highlight no Schools beat names');
   });
+  it('refuses praise, an empty beat, people, traffic, one house, and a missing hook', () => {
+    const story = parsed([
+      { ...(good[0] as Beat), say: 'A vibrant suburb.' },
+      { ...(good[1] as Beat), say: 'It is lovely here.', highlights: [] },
+      ...good.slice(2, 8),
+      {
+        ...(good[8] as Beat),
+        shots: ['traffic on Georgia 400', 'diners on a patio', 'a classic brick home'],
+      },
+      good[9] as Beat,
+    ]);
+    story.hook = { story: '', highlight: '' };
+    const problems = storyProblems(story, [], facts);
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'beat 1 says "vibrant" — say the fact instead',
+        "beat 2 carries nothing concrete — give it a year, a figure or the place's name",
+        'no hook — the one true story people tell about the city',
+        `beat 9 asks for "traffic on Georgia 400" — no traffic; ask for the named road, bridge or station, or the city's streets`,
+        'beat 9 asks for "diners on a patio" — people are never the picture; ask for the place itself',
+        'beat 9 asks for "a classic brick home" — never one house; ask for a street or a neighbourhood from the air',
+      ]),
+    );
+  });
   it('names a split section, a wrong length, a used order and an unknown highlight', () => {
     expect(
       storyProblems(
@@ -114,7 +204,7 @@ describe('storyProblems', () => {
           ...good.slice(0, 6),
           beat('homes', 19, ['H9']),
           beat('outdoor', 6),
-          beat('commute', 16),
+          ...good.slice(8),
         ]),
         [],
       ),
@@ -124,10 +214,29 @@ describe('storyProblems', () => {
         'beat 7 names H9, which is not a highlight',
       ]),
     );
-    expect(storyProblems(parsed(good.slice(0, 7)), [])[0]).toContain('add up to 79 s');
+    expect(storyProblems(parsed(good.slice(0, 8)), [])[0]).toContain('add up to 79 s');
     expect(storyProblems(parsed(good), ['Overview → Life → Schools → Homes → Commute'])).toContain(
       "the order Overview → Life → Schools → Homes → Commute is another city's — choose another",
     );
+  });
+});
+
+describe('requiredFigures', () => {
+  it('reads what each compared section must show from the profile', () => {
+    expect(
+      requiredFigures(facts).map((r) => `${r.section}: ${r.what} ${JSON.stringify(r.options)}`),
+    ).toEqual([
+      'Overview: a ranking [["3"]]',
+      'Homes: the median home value [["567100"]]',
+      'Homes: the median rent [["1810"]]',
+      'Homes: the median household income [["128654"]]',
+      `Commute: downtown Atlanta's drive in minutes [["33"]]`,
+      'Commute: the average trip to work [["27"]]',
+      `Schools: a school's standing in the state [["2"]]`,
+    ]);
+  });
+  it('asks nothing the profile does not hold', () => {
+    expect(requiredFigures({})).toEqual([]);
   });
 });
 
@@ -142,53 +251,34 @@ describe('buildCityStoryPrompt', () => {
         opening: 'Most suburbs just spread.',
       },
     ],
+    facts,
     reference: {
       city: 'Sugar Hill',
       lines: [{ chapter: 'overview', seconds: 12, say: 'Named for a bag of sugar.' }],
     },
   });
-  it("lists the orders and openings other cities' films use", () => {
+  it("lists the orders and openings other cities' films use, the same point not allowed", () => {
     expect(prompt).toContain('Overview → Life → Schools → Homes → Commute   (Suwanee)');
     expect(prompt).toContain('Suwanee: Most suburbs just spread.');
-    expect(prompt).toContain('90 to 100 seconds');
+    expect(prompt).toContain('the same words are fine; the same point is not');
+    expect(prompt).toContain('90 to 116 seconds');
   });
-  it('carries the reference film, the shares and every school level', () => {
+  it('carries the checked figures, the compared sections, the reference and the hook', () => {
+    expect(prompt).toContain('"value":"$1,810"');
+    expect(prompt).toContain('Beat 2: the median rent and household income');
+    expect(prompt).toContain('a career or trade school does not count');
     expect(prompt).toContain('A FILM THE OWNER LIKES — Sugar Hill');
-    expect(prompt).toContain('12s [overview] Named for a bag of sugar.');
+    expect(prompt).toContain('THE HOOK');
     expect(prompt).toContain('Life 15%–22%');
-    expect(prompt).toContain('an elementary, a middle and a high school');
   });
-});
-
-describe('the pictures a story asks for', () => {
-  it('refuses people and a single house', () => {
-    const withPeople = [
-      ...good.slice(0, 7),
-      {
-        ...beat('commute', 16),
-        shots: [
-          'diners on a Canton Street patio',
-          'a classic brick home with a lawn',
-          'the river from the bridge',
-        ],
-      },
-    ];
-    expect(storyProblems(parsed(withPeople), [])).toEqual([
-      'beat 8 asks for "diners on a Canton Street patio" — people are never the picture; ask for the place itself',
-      'beat 8 asks for "a classic brick home with a lawn" — never one house; ask for a street or a neighbourhood from the air',
-    ]);
-  });
-});
-
-describe('a revised direction', () => {
-  it('hands the kept story to the model to revise', () => {
-    const prompt = buildCityStoryPrompt({
+  it('hands a kept story to the model to revise', () => {
+    const revise = buildCityStoryPrompt({
       name: 'Roswell',
       state: 'GA',
       others: [],
       base: { spine: { name: 'History you can live in' } },
     });
-    expect(prompt).toContain('KEPT ITS STORY');
-    expect(prompt).toContain('History you can live in');
+    expect(revise).toContain('KEPT ITS STORY');
+    expect(revise).toContain('History you can live in');
   });
 });

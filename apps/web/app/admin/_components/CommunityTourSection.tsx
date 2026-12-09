@@ -812,6 +812,10 @@ function macStepNote(step: MacStep, recorded: unknown): string | undefined {
         ? `${highlights.filter((h) => h.verified).length} of ${highlights.length} facts stood`
         : undefined;
     }
+    case 'story':
+      return Array.isArray(r.beats)
+        ? `${r.beats.length} beats · ${n(r.seconds)} s${Array.isArray(r.problems) && r.problems.length ? ` · ${r.problems.length} rule(s) open` : ''}`
+        : undefined;
     case 'script':
       return r.lines === undefined
         ? undefined
