@@ -34,6 +34,18 @@ rotation, not on the way in.
 - Life is two city projects; Canton Street, the river and the historic district are not in it.
 **Next steps**: his word on the film; the findings that he agrees with become script/plan rules, then Roswell is re-scripted by the pipeline. `film:review live roswell-ga --city` only on his word.
 
+## 2026-12-09 16:58 UTC — phase844.1: production OTA — feed cold start (phase844), all three runtimes, narrow; web measured after deploy
+
+**Objective**: ship phase844 to the store app (owner 「做」 on the plan that named the OTA).
+**Actions**: `git diff ecf627eb 9e215ac7 -- apps/mobile` (only phase844 touched `apps/mobile` since phase842.1) applied with `git apply -3` on each runtime's last tag — clean on all three; per tree: `pnpm install`, fingerprint, mobile tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before and after.
+- 1.1.4 (33) `8aeb975e…` on `ota/4f2f8555…` → group **`31ee278f-1667-4fab-9e85-0f112e157044`** (tagged). 1375/1375.
+- 1.1.3 (27) `d4a72525…` on `ota/af18c144…` → group **`6d069424-34a2-4da5-bdc1-eac538bee8e4`** (tagged). 1326/1326.
+- 1.1.2 (25) `e762540b…` on `ota/c025e4dc…` → group **`31f335fd-edad-4df3-9358-b5121006aaa6`** (tagged). 1326/1326.
+**Web, after the deploy of `9e215ac7`**: the phone's new URL (no `cities`) and one with `cities` + `likedCommunityIds` return the same body (59 communities, 110 units); the phone's URL asked twice: MISS 3.1 s, then HIT 0.12 s. Uncached requests still take 3.6–4.3 s — dropping the unused community page saved nothing measurable (it ran in parallel with the reads that are slow).
+**Issues**: my first `eas update:list` ran from the repo root and left an `app.json` (`{"expo":{}}`) there; removed before any tag. The reference worktree shows an untracked root `app.json` too — not checked whose.
+**Resolution**: Live on the second cold start for all three. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Next steps**: Next narrow bases: 33 `ota/31ee278f…`, 27 `ota/6d069424…`, 25 `ota/31f335fd…`. A first install still waits on the uncached ~3.5 s request; making the route itself faster is a separate job (find which of its reads is slow). E (keep the film behind the opening question) awaits the owner.
+
 ## 2026-12-09 16:40 UTC — phase844: a cold open deals the feed from the page kept on the phone; the film's poster shows until its first frame; the pool request is one cached URL for every phone
 
 **Objective**: owner 2026-12-09: 「第一次打开app 主feed渲染第一个视频延迟很久 甚至一直白屏 之前加了logo动画缓解 但是现在还是经常白屏 你查查」, then 「做」 on fixes A–D.
