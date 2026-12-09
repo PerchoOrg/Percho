@@ -63,7 +63,7 @@ describe('communityGlance', () => {
         // Each level as the Explore tile rounds it — #6 of 1,220 is 1%, #7 of
         // 472 is 2%, #31 of 443 is 7% — and the figure is the best of the
         // three as a letter, over two plain words.
-        { value: 'A+', label: 'school grade', topic: 'schools' },
+        { value: 'A+', label: 'schools', topic: 'schools' },
         { value: '25 mi', label: 'north of Atlanta', topic: 'convenience' },
       ],
     });
@@ -126,7 +126,7 @@ describe('communityGlance', () => {
     const one = { ...windward, ranks: { rows: [school('High', '#31', 'of 443 in GA', 93.2)] } };
     expect(communityGlance({ city: 'Alpharetta', profile: one })?.cells[1]).toEqual({
       value: 'A',
-      label: 'school grade',
+      label: 'schools',
       topic: 'schools',
     });
   });
@@ -256,14 +256,14 @@ describe('cityGlance', () => {
     const schools = shares.map((share) => ({ share }));
     expect(cityGlance({ ...place, profile: cityProfile(), schools })?.cells[1]).toEqual({
       value: 'A+',
-      label: 'school grade',
+      label: 'schools',
       topic: 'schools',
     });
     // Buford's thirteen: the middle one is in the top 14%.
     const buford = [6, 7, 7, 10, 10, 12, 14, 16, 18, 25, 29, 32, 47].map((share) => ({ share }));
     expect(cityGlance({ ...place, profile: cityProfile(), schools: buford })?.cells[1]).toEqual({
       value: 'A−',
-      label: 'school grade',
+      label: 'schools',
       topic: 'schools',
     });
     // No scored school, or a typical one past the scale: the graduation rate.
@@ -303,7 +303,7 @@ describe('communityGlance — the figures for a block that opens on the name', (
   it('prints the price as the range homes there sell in, and says it is the place’s', () => {
     expect(named(withHigh('Alpharetta HS'))?.[0]).toEqual({
       value: '$690K–$1.9M',
-      label: 'home prices here',
+      label: 'home price range',
       topic: 'potential',
     });
     // No range held: the single figure, as the other block prints it.
@@ -318,6 +318,6 @@ describe('communityGlance — the figures for a block that opens on the name', (
       profile: withHigh('Alpharetta HS'),
     });
     expect(glance?.named?.slice(1)).toEqual(glance?.cells.slice(1));
-    expect(glance?.named?.[1]).toEqual({ value: 'A+', label: 'school grade', topic: 'schools' });
+    expect(glance?.named?.[1]).toEqual({ value: 'A+', label: 'schools', topic: 'schools' });
   });
 });

@@ -89,14 +89,18 @@ function homesCell(profile: CommunityProfile | null): GlanceCell | null {
   return { value: homeValue.display, label: `${homeValue.area} homes`, topic: 'potential' };
 }
 
-/** What a schools letter is, under it — the same words on a city and a community. */
-const GRADE_LABEL = 'school grade';
+/**
+ * What a schools letter is, under it — the same words on a city and a
+ * community. "schools" since phase831 (owner, off `/demos/card-figures-v1`:
+ * 「做a」), so the row reads "A+ schools"; it was "school grade".
+ */
+const GRADE_LABEL = 'schools';
 
 /**
  * Where the nearby schools stand among Georgia's, as the Explore tile words
  * each one — "Top 1%", "Top 2%", "Top 7%" — and the figure is for the best of
  * them, as a letter (owner 2026-11-27: 「用字母」; the scale is
- * `@percho/shared/school-grade`): "A+" over "school grade".
+ * `@percho/shared/school-grade`): "A+" over "schools".
  *
  * The letter alone and two plain words. The label carried the standing
  * ("best school, top 1%") and for a day the figure carried the word
@@ -132,7 +136,7 @@ function priceRangeCell(range: CommunityProfile['priceRange'] | undefined): Glan
   const [lo, hi] = [usdShort(range.lo), usdShort(range.hi)];
   return {
     value: lo === hi ? lo : `${lo}–${hi}`,
-    label: 'home prices here',
+    label: 'home price range',
     topic: 'potential',
   };
 }
@@ -264,7 +268,7 @@ function graduationCell(education: CityFundamentals['education']): GlanceCell | 
 /**
  * A city's schools as one letter: where its typical school stands among
  * Georgia's, every scored school in and around it counted (the list its page
- * prints under Schools) — "A+" over "school grade".
+ * prints under Schools) — "A+" over "schools".
  *
  * The typical one, not the best: five of the first seven cities have a school
  * in Georgia's top 1%, and a figure that is the same on every card is the
