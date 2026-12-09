@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 00:30 UTC — phase822.1: production OTA — the You tab's Recent shows every film watched (phase822), all three runtimes, narrow; a race with phase821.2 on 33, put right
+
+**Objective**: Owner: 「ota」 after phase822.
+**Actions**: `git diff 32728add 1cc8efef -- apps/mobile` applied (`git apply -3`) on each runtime's last tree; per tree: fingerprint, mobile tsc, vitest, `update:list` before and after, publish, `tag-ota.sh`, `reset --hard`.
+- 1.1.4 (33) `8aeb975e…`: first published on build 33's own tree `8581af45` → group `e1111c32…` (tagged). That replaced phase821.2's group `91229004…` (phase821 + 821.1), published by another session between my `update:list` and my publish. Re-published on `ota/91229004…` + phase822 → group **`1138f195-d93a-40e1-b76b-98b16f9ba237`** (tagged) — carries both. 1353/1353 tests.
+- 1.1.3 (27) `d4a72525…`: on `ota/f21f495f…` → group **`858a4c1c-8327-4220-a744-81f4064acd65`** (tagged). 1304/1304.
+- 1.1.2 (25) `e762540b…`: on `ota/efa8e215…` → group **`87e0fac2-5b0a-4a39-bbcd-41bfe20e3261`** (tagged). 1304/1304.
+**Decisions**: Narrow — phase822's nine files only; the other unreleased app work on main stays off. On 25/27 the patch's only drift was a missing `recordOption` selector line (unreleased question work) next to the new selector; the 3-way apply took it cleanly and tsc confirms the trees.
+**Issues**: The race: phase821.2's publish landed between my check and my publish on 33. For a few minutes 33 ran phase822 without phase821/821.1. Put right by the combined publish; `update:list` after it showed nothing newer.
+**Resolution**: Live on the second cold start for all three. Rollback: `eas update:rollback --channel production` per runtime.
+**Next steps**: Next narrow bases: 33 `ota/1138f195…`, 27 `ota/858a4c1c…`, 25 `ota/87e0fac2…`.
+
 ## 2026-12-09 00:05 UTC — phase821.2: production OTA — one agent-or-buyer question (phase821 + 821.1), 1.1.4 (33) only, narrow
 
 **Objective**: Owner: 「ota」, after asking whether phase821/821.1 reach the store app without one.
