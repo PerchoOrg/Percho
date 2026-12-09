@@ -18,6 +18,7 @@ import { feedPoolUrl, feedRankedUrl } from "../lib/api/base";
 import type { FunnelStage } from "../lib/feed/card-types";
 import { samplerEnabled } from "../lib/feed/dev-sampler";
 import { EMPTY_POOL, type FeedPool } from "../lib/feed/generate-feed";
+import { readStoredPool, storePool, storedPool } from "../lib/feed/pool-cache";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
 import type { RankedBody } from "../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PAGE_RETRIES } from "../lib/feed/ratios";
@@ -35,13 +36,28 @@ const OFFLINE_AFTER_FAILURES = PAGE_RETRIES;
  */
 const FETCH_TIMEOUT_MS = 20_000;
 
+/**
+ * The first try at a page gives up sooner (phase844): the endpoint answers in
+ * about three seconds, and a request still hanging at eight is better asked
+ * again than waited on. Later tries keep the long limit, so a slow network
+ * that needs longer than eight still gets its page.
+ */
+const FIRST_TRY_TIMEOUT_MS = 8_000;
+
 /** A failed load tries again after 2 s, 4 s, 8 s … at most 30 s apart. */
 const RETRY_FIRST_MS = 2_000;
 const RETRY_MAX_MS = 30_000;
 
-async function fetchWithin(url: string, init?: RequestInit): Promise<Response> {
+// The page kept from the last visit is read while the stores hydrate.
+void readStoredPool();
+
+async function fetchWithin(
+	url: string,
+	init?: RequestInit,
+	timeoutMs = FETCH_TIMEOUT_MS,
+): Promise<Response> {
 	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+	const timer = setTimeout(() => controller.abort(), timeoutMs);
 	try {
 		return await fetch(url, { ...init, signal: controller.signal });
 	} finally {
@@ -328,10 +344,17 @@ export function useFeedPool({
 								? { listings: true }
 								: {}),
 					}),
+					undefined,
+					failures.current === 0 ? FIRST_TRY_TIMEOUT_MS : FETCH_TIMEOUT_MS,
 				);
 				if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
-				const parsed = parsePoolResponse(await res.json());
+				const body: unknown = await res.json();
+				const parsed = parsePoolResponse(body);
 				if (mine !== token.current) return;
+				// The whole pool's first page is what the next cold open deals from.
+				if (offset === 0 && focusKind === undefined && !samplerEnabled()) {
+					storePool(stage, body);
+				}
 
 				failures.current = 0;
 				setOffline(false);
@@ -380,6 +403,27 @@ export function useFeedPool({
 	);
 	const loadRef = useRef(load);
 	loadRef.current = load;
+
+	/**
+	 * The whole pool starts from the page kept on the phone, if this launch
+	 * has nothing yet (phase844, `lib/feed/pool-cache.ts`): the deck is dealt
+	 * from it at once, and the request below replaces it when it answers.
+	 */
+	useEffect(() => {
+		if (!enabled || focusKind !== undefined || samplerEnabled()) return;
+		let live = true;
+		void storedPool(stage).then((kept) => {
+			if (!live || !kept) return;
+			setPool((p) =>
+				p.geoUnits.length + p.communities.length + p.listings.length === 0
+					? kept
+					: p,
+			);
+		});
+		return () => {
+			live = false;
+		};
+	}, [enabled, focusKind, stage]);
 
 	// ONLY a stage change rebuilds the pool: the server gates its listing rows by
 	// stage, so a stage-4 deck must not be composed from the stage-1 payload.
