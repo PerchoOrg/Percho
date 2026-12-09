@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 09:08 UTC — phase843.2: the city pipeline run end to end on Roswell, through `plan`
+
+**Objective**: verify phase843 on a city nobody wrote.
+**Actions / results**: `pnpm city:add "Roswell" GA` → roswell-ga, Fulton, centred on City Hall, inactive. `tour --city` research/resolve/photos (18 places), `city:photos topup`, tag, then:
+- `profile`: first run failed — the one research answer ran past the model's output limit and came back cut off. Fixed in phase843.1 (two calls: place facts, school facts; each asked once more if unreadable). Then 5 rankings, 4 history moments, 3 plans, 6 schools stood; 7 items dropped.
+- `script`: 13 lines / 119 s on draft 3; a later run was refused after 5 drafts on the 15% section rule. The prompt now fixes the shape (Overview 2–3 lines; Schools, Homes, Commute, Life the same number each) and allows 7 drafts: two more runs gave 10 lines / ~108 s on drafts 3 and 5.
+- `plan`: cuts the stored script (16 shots on the first script).
+- Mac round trip: a `host_commands` row for the city's `script` step was picked up in 30 s, run with `--city` and closed with the step's own message.
+**Not done**: no clip rendered, no film cut — left for the owner's thread. The admin chips and Put on show have not been clicked in a browser.
+**Issues**: with ~50 usable photos several lines share one place (Roswell Town Square four times); more photos (`city:photos`) before `script` would spread them.
+
 ## 2026-12-09 08:29 UTC — phase843: a city film with nobody writing it — `profile` and `script` steps; every film step on the admin page; cuts made there are off air until released
 
 **Objective**: owner 「把管线做完 我在另一个thread里开始做下一个城市」 and 「像community一样（顺便查一下刚才关于community的流程和规则有没有都在网页上有对应的部分）city管线的每一步也应该在admin里控制以及能看到进度」.

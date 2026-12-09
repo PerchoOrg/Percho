@@ -36,8 +36,8 @@ import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared'
 import { isEditorialReject, showsPeople } from './shots';
 
 const MAX_PHOTOS_OFFERED = 160;
-/** A first draft and up to four repairs of it. */
-const ATTEMPTS = 5;
+/** A first draft and up to six repairs of it: Roswell needed five once. */
+const ATTEMPTS = 7;
 
 interface DraftLine {
   say?: string;
@@ -89,12 +89,12 @@ Return ONLY JSON:
   "lines": [ { "say": "one spoken line, at most 26 words", "chapter": "overview", "shots": [ { "photo": "8-character id from PHOTOS", "callout": { "type": "stat", "big": "#3", "label": "in Georgia · Best Places to Live", "source": "U.S. News, 2026" } } ] } ] }
 
 THE FILM
-- 12 to 16 lines. Each line is one or two plain sentences a person would say aloud; write amounts in words ("five hundred sixty-seven thousand dollars"), years in digits.
+- 10 to 15 lines, each 18 to 26 words. Each line is one or two plain sentences a person would say aloud; write amounts in words ("five hundred sixty-seven thousand dollars"), years in digits.
 - Chapters, in this order of sections, each chapter ONE unbroken block:
     Overview section: "overview" first, then any of "signature", "history", "growth", "future"
     "schools"   "homes"   "commute"
     Life section: any of "daily", "outdoor", "downtown", "events"
-  "overview", "schools", "homes" and "commute" are required. Every section must be at least 15% of the film: give Schools, Homes and Commute two lines each.
+  "overview", "schools", "homes" and "commute" are required. Every section must be at least 15% of the film, so keep them even: the Overview section has 2 or 3 lines, and Schools, Homes, Commute and Life all have the SAME number of lines — 2 each, or 3 each.
 - Open on what is true of this city and no other${input.signature ? ` — for instance ${input.signature.what}` : ''}. Its history is ONE line unless the history is the reason to live there. Do not tour the facts in the order they are listed.
 - No praise words (vibrant, charming, thriving, nestled, boasts). Nothing about who lives there. No crime or safety claims.
 
