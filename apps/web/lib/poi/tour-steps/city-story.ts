@@ -12,8 +12,10 @@
 import { askJson } from '@/lib/cities/ask';
 import { pageText, supportedBy } from '@/lib/cities/auto-profile';
 import { sectionOrder } from '@/lib/cities/chapters';
+import { buildCityFilm } from '@/lib/cities/film';
 import {
   type CityStory,
+  REFERENCE_FILM,
   STORY_MODEL,
   buildCityStoryPrompt,
   parseCityStory,
@@ -25,7 +27,15 @@ import { figuresOf } from './city-facts';
 import { readPage } from './city-profile';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
-export async function runCityStory(sb: TourDb, run: RunRow) {
+export async function runCityStory(
+  sb: TourDb,
+  run: RunRow,
+  /**
+   * The run whose direction to revise rather than start over (`--from <run>`):
+   * the owner kept its story and asked for changes.
+   */
+  opts: { from?: string } = {},
+) {
   if (run.scope.kind !== 'city') {
     return { error: 'not_supported', message: "A story is a city film's step." };
   }
@@ -51,12 +61,70 @@ export async function runCityStory(sb: TourDb, run: RunRow) {
   });
   const usedOrders = others.map((o) => o.order);
 
+  // The film the owner pointed to, line by line, timed as it was cut.
+  const { data: ref } = await sb
+    .from('cities')
+    .select('name, profile')
+    .eq('slug', REFERENCE_FILM)
+    .maybeSingle();
+  const refProfile = parseCityProfile(ref?.profile);
+  const reference =
+    ref && refProfile
+      ? {
+          city: ref.name,
+          lines: (() => {
+            // Timed by the cut's own rules; photo sizes do not change a line's length.
+            const photos = refProfile.film.lines.flatMap((l) =>
+              l.shots.map((s) => ({
+                id: s.photo,
+                poiId: '',
+                poiName: '',
+                bucket: '',
+                width: null,
+                height: null,
+                seedanceReady: false,
+              })),
+            );
+            const cut = buildCityFilm({ profile: refProfile, photos });
+            return refProfile.film.lines.map((l, i) => {
+              const seg = cut.segments[i];
+              return {
+                chapter: l.chapter ?? '',
+                seconds: seg ? Math.round(seg.endS - seg.startS) : 10,
+                say: l.say,
+              };
+            });
+          })(),
+        }
+      : undefined;
+
+  let keptStory: unknown;
+  if (opts.from) {
+    const { data: from } = await sb
+      .from('city_tour_runs')
+      .select('city_id, step_results')
+      .eq('id', opts.from)
+      .maybeSingle();
+    const kept = (from?.step_results as { story?: Record<string, unknown> } | undefined)?.story;
+    if (!from || from.city_id !== city.id || !kept?.beats) {
+      return { error: 'no_base', message: `run ${opts.from} holds no direction for ${city.name}` };
+    }
+    const { model: _m, ran_at: _r, problems: _p, ...story } = kept;
+    keptStory = story;
+  }
+
   const model = process.env.GEMINI_STORY_MODEL ?? STORY_MODEL;
-  const base = buildCityStoryPrompt({ name: city.name, state: city.state, others });
+  const base = buildCityStoryPrompt({
+    name: city.name,
+    state: city.state,
+    others,
+    ...(reference ? { reference } : {}),
+    ...(keptStory ? { base: keptStory } : {}),
+  });
   let story: CityStory | null = null;
   let problems: string[] = [];
   let last = '';
-  for (let attempt = 0; attempt < 3 && (!story || problems.length > 0); attempt++) {
+  for (let attempt = 0; attempt < 4 && (!story || problems.length > 0); attempt++) {
     const prompt =
       problems.length > 0
         ? `${base}\n\nYOUR LAST ANSWER BROKE THE SHAPE. Fix exactly these and return the whole answer again:\n- ${problems.join('\n- ')}\n\nYOUR LAST ANSWER\n${last}`
@@ -118,6 +186,7 @@ export async function runCityStory(sb: TourDb, run: RunRow) {
 
   const result = {
     model,
+    ...(opts.from ? { revised_from: opts.from } : {}),
     ...story,
     highlights,
     order: storyOrder(story),

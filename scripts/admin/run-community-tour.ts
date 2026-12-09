@@ -141,7 +141,8 @@ function parseArgs(): {
       !a.startsWith('--') &&
       argv[argv.indexOf(a) - 1] !== '--steps' &&
       argv[argv.indexOf(a) - 1] !== '--run' &&
-      argv[argv.indexOf(a) - 1] !== '--agent-film',
+      argv[argv.indexOf(a) - 1] !== '--agent-film' &&
+      argv[argv.indexOf(a) - 1] !== '--from',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -322,7 +323,10 @@ async function main() {
     let result: unknown;
     switch (step) {
       case 'story':
-        result = city ? await runCityStory(sb, run) : { skipped: 'community film' };
+        // `--from <run>`: revise that run's direction instead of starting over.
+        result = city
+          ? await runCityStory(sb, run, { from: flagValue(process.argv.slice(2), 'from') })
+          : { skipped: 'community film' };
         break;
       case 'research':
         result = carried ? { reused: `run ${carried.from}` } : await runResearch(sb, run);
