@@ -55,6 +55,8 @@ export type StepName =
   | 'commons'
   // A city film's direction, set before anything is fetched (phase854).
   | 'story'
+  // A city's whole film, queued on the Mac as one command (phase861).
+  | 'film'
   // The direction's wanted pictures, and the copies' fingerprints (phase859).
   | 'shots'
   | 'fingerprint';
@@ -274,10 +276,11 @@ export const CITY_TOUR_STEPS: StepSpec[] = CITY_ORDER.flatMap(
   (name) => CITY_STEPS[name] ?? TOUR_STEPS.find((s) => s.name === name) ?? [],
 );
 /**
- * A city's fetch steps past Google's run on the Mac, which only queues them:
- * the button runs what a request can, and the chips do the rest.
+ * A city's whole film runs on the Mac as one queued command (phase861): the
+ * button leaves `film` in the queue, and each chip lights as its step lands
+ * on the run.
  */
-export const CITY_AUTOMATABLE_STEPS: StepName[] = ['research', 'resolve', 'photos'];
+export const CITY_AUTOMATABLE_STEPS: StepName[] = ['film'];
 
 /**
  * `running` is the REQUEST in flight. `waiting` is the request finished and the

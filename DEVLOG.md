@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 21:57 UTC — phase861: a city film from nothing to an off-air cut in one command (`--steps film`, the admin's "Run automated steps"); the directed script; Roswell rendered for review
+
+**Objective**: owner on materials v3: 「出片 把所有流程都自动化进管线」.
+**Actions**:
+- `pnpm tour <slug> --city --steps film` = profile → story → research → resolve → photos → ingest → commons → listings → schools → shots → tag → fingerprint → script → plan → generate → assemble; a city's cut is always off air (`--city` implies `--off-air`). `film` is a city Mac step: the page's "Run automated steps" queues it on a fresh run, the chips light as each step lands on the run; the Mac gives it 120 min (`mac-report.ts`).
+- The directed script (one line per beat) failed nine drafts twice before it worked; what it now does in code: each line carries its `beat` and takes its chapter from it (the writer had filled a place name in); a beat may be two lines when it will not fit 26 words (`directedBeats`); a line may hold its beat's three places and a place may return where the direction put it or within one section (`shapeProblems(…, directed)`); long callout sources are cut at a word (`fitCallout`); the strongest model writes it; photos with a cached Seedance clip are counted at the script (the plan had refused 4 Seedance shots).
+- Playbook §0 opens on the one command.
+**Result on Roswell** (run a51b90fc): script 10 lines over 30 shots of 15 places, 116 s, draft 2; plan 30 shots; cut 93843cb2 off air, all 30 shots. Page: percho.co/demos/roswell-city-review-v3/.
+**Findings on the cut** (for the owner; nothing re-rendered): the Schools beats put Mountain Park Elementary's "Top 2%" over Crabapple Middle's photo (Mountain Park has none) and Crabapple's "Top 9%" over the Crabapple Center shopping sign — a school line borrowed a city view, which the prompt forbids but code does not; one of Google's "Roswell City Hall" photos shows an ornate green-domed building that does not look like Roswell's City Hall (possibly a mis-filed upload); the Historic District beat opens on the Roswell Town Center shopping centre's clock tower; the first Commute beat shows an antebellum house, a wedding venue's deck and the mill — not Atlanta Street; the mill ruins are not in the signature beat.
+**Not tested**: the `film` button on the page and its Mac round trip (an hour of paid steps) — the command it queues is the one run here step group by step group.
+
 ## 2026-12-09 21:25 UTC — phase858.1: production OTA — a community page's talking portrait clears the top row (phase858), all three runtimes, narrow
 
 **Objective**: ship phase858 (owner: 「ota」).

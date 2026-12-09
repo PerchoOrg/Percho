@@ -12,6 +12,13 @@ history; this is the distilled version.
 
 ## 0. The pipeline (phase843, rebuilt on highlights in phase849)
 
+**One command, start to finish (phase861)** — owner 2026-12-09: 「出片 把所有流程都自动化进管线」:
+
+    pnpm city:add "<City>" <ST>                 # or "Add city" on /admin/pipeline/city-tours
+    pnpm tour <slug> --city --steps film        # or "Run automated steps" on the city's page
+
+`film` runs profile → story → research → resolve → photos → ingest → commons → listings → schools → shots → tag → fingerprint → script → plan → generate → assemble, on the Mac (about an hour), and cuts OFF AIR — a city's cut always is. The owner reviews it on the page (or `pnpm film:review page <name> <slug> --city`) and puts it on show; a change to the direction is `--steps story --from <run> --notes "…"` and then the rest of the chain with `--run`.
+
 Since 2026-12-09 a city film is made by the pipeline, nobody writing it. §1–§3
 are still the rules — they are what the steps check — and §4's hand steps are
 how the first eight cities were made; a new city follows this section.

@@ -29,6 +29,9 @@ export const COMMUNITY_MAC_STEPS = [
  * each, past what a request may run.
  */
 export const CITY_MAC_STEPS = [
+  // The whole film, every step after the next, to an off-air cut (phase861):
+  // the admin's "Run automated steps" for a city.
+  'film',
   // The film's direction, by the strongest model, after `profile` (phase854).
   'story',
   'ingest',

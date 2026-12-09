@@ -31,7 +31,7 @@
  * and `plan` cuts it like any city film.
  */
 import { askJson } from '@/lib/cities/ask';
-import { chapterProblems, sectionOrder } from '@/lib/cities/chapters';
+import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import {
   type CityHighlight,
@@ -41,6 +41,7 @@ import {
   highlightsOf,
 } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
+import { STORY_MODEL } from '@/lib/cities/story';
 import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
 import { cityFundamentalsSchema } from './city-profile';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
@@ -60,6 +61,8 @@ const MAX_FILM_S = 116;
 interface DraftLine {
   say?: string;
   chapter?: string;
+  /** A directed script's line: the direction's beat it tells, from 1 (phase861). */
+  beat?: number;
   shots?: Array<{
     photo?: string;
     weight?: number;
@@ -200,7 +203,17 @@ export function shapeProblems(
   lines: readonly DraftLine[],
   places: readonly ScriptPlace[],
   short: (id: string) => string,
+  /**
+   * A script that follows an approved direction (phase861): the direction
+   * decides which places a line is over. A line may then hold up to three of
+   * them (Old Mill Park, its covered bridge and its machine shop are one
+   * beat), and a place may come back when `mayRepeat` says the direction
+   * put it there — Roswell High under both Schools beats, the Town Square
+   * under a Commute beat and a Life beat.
+   */
+  directed?: { mayRepeat: (poiId: string, lineA: number, lineB: number) => boolean },
 ): string[] {
+  const maxPlaces = directed ? 3 : 2;
   const placeOf = new Map<string, ScriptPlace>();
   for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
   const problems: string[] = [];
@@ -237,15 +250,15 @@ export function shapeProblems(
         );
       }
     }
-    if (here.size > 2) {
+    if (here.size > maxPlaces) {
       problems.push(
-        `line ${n} is spoken over ${here.size} places — a line is about one place, two at most`,
+        `line ${n} is spoken over ${here.size} places — a line is about one place, ${maxPlaces === 2 ? 'two' : 'three'} at most`,
       );
     }
     for (const place of here) {
       if (place.general) continue;
       const before = lineOf.get(place.poiId);
-      if (before !== undefined && before !== n) {
+      if (before !== undefined && before !== n && !directed?.mayRepeat(place.poiId, before, n)) {
         problems.push(
           `${place.name} (${place.key}) is under line ${before} and line ${n} — a place is told once; put line ${n} over another place`,
         );
@@ -275,6 +288,8 @@ export function unnamedPlaces(
   places: readonly ScriptPlace[],
   short: (id: string) => string,
   cityName: string,
+  /** Lines whose place was named by the line before, of the same beat (phase861). */
+  named: ReadonlySet<number> = new Set(),
 ): string[] {
   const placeOf = new Map<string, ScriptPlace>();
   for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
@@ -291,6 +306,7 @@ export function unnamedPlaces(
     if (i === 0 && !city.every((w) => said.has(w))) {
       problems.push(`line 1 opens the film without saying "${cityName}" — name the city`);
     }
+    if (named.has(i)) return;
     const here = new Set((line.shots ?? []).flatMap((s) => placeOf.get(s.photo ?? '') ?? []));
     for (const place of here) {
       // The pipeline's own places are shown under any line; a highlight is told.
@@ -333,6 +349,51 @@ export function paceProblems(cut: Pick<CityFilm, 'shots' | 'segments' | 'seconds
   return problems;
 }
 
+/**
+ * A callout's source cut to what the card prints (48 characters), at a word.
+ * The writer's sources ran long — "U.S. Census Bureau, American Community
+ * Survey 5-year estimates 2020–2024" — and every repair spent a draft on
+ * them (phase861). The figure itself is never touched. PURE.
+ */
+export function fitCallout(callout: Record<string, unknown>): Record<string, unknown> {
+  const source = callout.source;
+  if (typeof source !== 'string' || source.length <= 48) return callout;
+  const cut = source.slice(0, 48);
+  const at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '));
+  return { ...callout, source: (at > 20 ? cut.slice(0, at) : cut).replace(/[\s,·—-]+$/, '') };
+}
+
+/**
+ * How a directed draft's lines cover the direction: every beat, in order, in
+ * one line or two. PURE.
+ */
+export function directedBeats(
+  lines: ReadonlyArray<{ beat?: number }>,
+  direction: readonly unknown[],
+): string[] {
+  const problems: string[] = [];
+  const seen: number[] = [];
+  lines.forEach((line, i) => {
+    const b = line.beat;
+    if (typeof b !== 'number' || b < 1 || b > direction.length) {
+      problems.push(`line ${i + 1} has no "beat" from 1 to ${direction.length}`);
+      return;
+    }
+    const lastBeat = seen[seen.length - 1];
+    if (lastBeat !== undefined && b < lastBeat) {
+      problems.push(`line ${i + 1} goes back to beat ${b} — the beats are told in order`);
+    }
+    seen.push(b);
+  });
+  for (let b = 1; b <= direction.length; b++) {
+    const n = seen.filter((x) => x === b).length;
+    if (n === 0) problems.push(`beat ${b} has no line — every beat is told`);
+    if (n > 2)
+      problems.push(`beat ${b} has ${n} lines — one, or two when it will not fit in 26 words`);
+  }
+  return problems;
+}
+
 /** A beat of the approved direction, as the script is given it. */
 export interface DirectionBeat {
   chapter: string;
@@ -361,9 +422,9 @@ function directedPrompt(
   return `Write the final narration of a film about ${input.city}, ${input.state}, for someone deciding whether to buy a home there. Its DIRECTION is approved: follow it beat by beat. Your job is the final words and the photographs.
 
 Return ONLY JSON:
-{ "lines": [ { "say": "one spoken line", "chapter": "…", "shots": [ { "photo": "8-character id from PLACES", "seedance": true, "callout": { "type": "stat", "big": "$567,100", "label": "median home value · 1.9× Georgia", "source": "U.S. Census Bureau, ACS 2020–2024" } } ] } ] }
+{ "lines": [ { "beat": 1, "say": "one spoken line, at most 26 words", "shots": [ { "photo": "8-character id from PLACES", "seedance": true, "callout": { "type": "stat", "big": "$567,100", "label": "median home value · 1.9× Georgia", "source": "U.S. Census Bureau, ACS 2020–2024" } } ] } ] }
 
-THE DIRECTION — one line per beat, in this order, with the beat's chapter:
+THE DIRECTION — every beat told, in this order; "beat" on each line says which. A beat is one line, or two when its words will not fit in 26:
 ${input.direction
   .map(
     (b, i) =>
@@ -376,8 +437,8 @@ ${input.direction
   .join('\n')}
 
 THE LINES
-- Keep what each beat says. Tighten it so it is spoken in about its seconds (2.3 words a second); you may move a clause to the next beat of the same section, never invent a new claim.
-- A figure is said rounded in words; its exact value goes on the CALLOUT, as listed under the beat, on the shot it belongs to (each line's callouts on different shots). A year is written in digits.
+- Keep what each beat says. Tighten it so it is spoken in about its seconds (2.3 words a second). A line is at most 26 words: a beat that needs more is two lines with the same "beat". Never invent a new claim.
+- A figure is said rounded in words; its exact value goes on the CALLOUT, as listed under the beat, on the shot it belongs to (each line's callouts on different shots). A year is written in digits. A callout's "big" is the figure alone, at most 12 characters ("$567,100", "Top 17%", "33 min"); its "label" at most 64; its "source" at most 48 ("U.S. Census Bureau, ACS 2020–2024").
 - Every line names the place it is over, and the first names ${input.city}.
 - No praise words. Nothing about who lives there. No crime or safety.
 
@@ -530,6 +591,7 @@ export async function runCityScript(
   // The owner's approved direction, when there is one (phase856).
   const story = run.step_results.story as
     | {
+        signature?: string;
         highlights?: Array<{ id: string; name: string }>;
         beats?: Array<{
           chapter: string;
@@ -569,6 +631,19 @@ export async function runCityScript(
       | undefined
   )?.agents?.gemini_a?.parsed;
 
+  // Photos with a Seedance clip already rendered play as it and count toward
+  // the three (phase861: the plan refused a script that had not counted them).
+  const seedanceReady = new Set<string>();
+  const offeredIds = places.flatMap((p) => p.photos.map((ph) => ph.id));
+  for (let i = 0; i < offeredIds.length; i += 200) {
+    const { data } = await sb
+      .from('photo_clips')
+      .select('photo_id')
+      .in('photo_id', offeredIds.slice(i, i + 200))
+      .eq('engine', 'seedance')
+      .eq('status', 'ready');
+    for (const r of data ?? []) seedanceReady.add(r.photo_id);
+  }
   const filmPhotos: FilmPhoto[] = pool.map((p) => ({
     id: p.id,
     poiId: p.poiId,
@@ -576,7 +651,7 @@ export async function runCityScript(
     bucket: p.bucket,
     width: p.width,
     height: p.height,
-    seedanceReady: false,
+    seedanceReady: seedanceReady.has(p.id),
     ...(p.rejected ? { rejected: p.rejected } : {}),
   }));
 
@@ -598,7 +673,13 @@ export async function runCityScript(
         last,
         ...(direction ? { direction } : {}),
       }),
-      { maxOutputTokens: 8000, temperature: 0.7 },
+      // The approved direction is written up by the model that set it
+      // (phase861): the default writer kept breaking its shape.
+      {
+        maxOutputTokens: 8000,
+        temperature: 0.7,
+        ...(direction ? { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL } : {}),
+      },
     );
     if (!asked.ok) {
       problems = [asked.error];
@@ -607,9 +688,54 @@ export async function runCityScript(
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
     const lines = draft.lines ?? [];
     last = JSON.stringify(draft);
+    // A directed line's chapter is its beat's, set here — never the writer's.
+    const beatProblems = direction ? directedBeats(lines, direction) : [];
+    if (direction) {
+      for (const line of lines) line.chapter = direction[(line.beat ?? 0) - 1]?.chapter;
+      if (story?.signature) draft.signature = story.signature;
+    }
+    const beatOfLine = (n: number) => lines[n - 1]?.beat ?? n;
     problems = [
-      ...shapeProblems(lines, places, short),
-      ...unnamedPlaces(lines, places, short, city.name),
+      ...beatProblems,
+      ...shapeProblems(
+        lines,
+        places,
+        short,
+        direction
+          ? {
+              // Where the direction itself put the place, or two lines of one
+              // section (a Schools beat borrowing the high school the next
+              // beat is about).
+              mayRepeat: (poiId, a, b) => {
+                const listed = (line: number) =>
+                  (beatPlaces[String(beatOfLine(line) - 1)] ?? []).includes(poiId);
+                const section = (line: number) => {
+                  const ch = direction[beatOfLine(line) - 1]?.chapter;
+                  return ch ? (sectionOf(ch)?.label ?? ch) : '';
+                };
+                return (
+                  beatOfLine(a) === beatOfLine(b) ||
+                  (listed(a) && listed(b)) ||
+                  (section(a) !== '' && section(a) === section(b))
+                );
+              },
+            }
+          : undefined,
+      ),
+      ...unnamedPlaces(
+        lines,
+        places,
+        short,
+        city.name,
+        // A beat's second line goes on from its first.
+        new Set(
+          lines.flatMap((line, i) =>
+            direction && i > 0 && line.beat !== undefined && lines[i - 1]?.beat === line.beat
+              ? [i]
+              : [],
+          ),
+        ),
+      ),
       ...unknownFigures(lines, facts),
     ];
 
@@ -627,7 +753,7 @@ export async function runCityScript(
             ...(place && place !== city.name ? { label: place.slice(0, 40) } : {}),
             ...(typeof shot.weight === 'number' ? { weight: shot.weight } : {}),
             ...(shot.seedance === true ? { seedance: true } : {}),
-            ...(shot.callout ? { callout: shot.callout } : {}),
+            ...(shot.callout ? { callout: fitCallout(shot.callout) } : {}),
           };
         }),
       })),
