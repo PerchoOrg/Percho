@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 01:45 UTC — phase823.4: demo v4 — three more ways for a deck home to show more photo
+
+**Objective**: Owner off v3: 「还有别的方案吗」.
+**Actions**: `apps/web/public/demos/deck-titles-v4/index.html`, same home, same top row (Back + Next home ›): **C** the community card's treatment — strip full-bleed, dark gradient at the bottom, white type (HOME tag, price, specs, address, community), a round white Explore at the lower right; **D** one compact green bar (price + bd/ba/sqft + chevron) that a tap expands into the full foot; **E** the full foot when the card arrives, collapsing to that bar once the buyer drags the strip.
+**Decisions**: recommended C — most photo, and a home reads as the same family as the community cards before it in the deck, with no new gesture to learn. D and E add a state to explain. All three are JS-only (reanimated is in), so an OTA.
+**Next steps**: his pick among A / 透明 1 / 透明 2 / C / D / E.
+
 ## 2026-12-09 01:23 UTC — phase825: a film's freed slots are filled again; people up close, car-seat views and child statues leave the plan
 
 **Objective**: owner on batch 3 films 6–10 (36–52 s): 「1分钟左右 为啥有的周围这么少？时长才30多秒？信息量不够啊」 and 「不是只做删除和去重 我让你按照最新的一直改进的规则重新跑管线」. The films were short because (1) the plan capped shops INSIDE the nine places already chosen and nothing took the freed slots — Harlow kept 5 of 9 while Big Creek Greenway and Big Creek Park, a mile out, were never considered — and (2) I then cut crowds/children/bad shots by hand after the render with nothing refilling them.

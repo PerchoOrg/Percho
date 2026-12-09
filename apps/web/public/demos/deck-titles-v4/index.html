@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Deck titles v4</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}p,li{line-height:1.6;color:#333;max-width:900px}p{margin:6px 0}ul{margin:6px 0;padding-left:22px}
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}.col{width:300px}.col h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.74;margin:9px}
+.status{height:50px;flex:none}
+.back{width:32px;height:32px;border-radius:16px;background:#F0F0EE;flex:none;display:flex;align-items:center;justify-content:center}
+.back:after{content:"";width:9px;height:9px;margin-left:3px;border-left:2px solid #333;border-bottom:2px solid #333;transform:rotate(45deg)}
+.nm{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding:0 18px 0 16px;box-sizing:border-box}
+.nm .line{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.nm b{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}.nm b.long{font-size:21px;letter-spacing:-.4px}
+.nm .city{flex:none;font-size:13px;color:#8a8a86}
+.three{flex:none;display:flex;margin:10px 18px 0;padding-top:11px;height:44px;border-top:1px solid #e9e9e6}.three div{min-width:0;padding-right:14px}
+.three b{display:block;font-size:20px;font-weight:600;color:#0E4534;white-space:nowrap}.three small{display:block;margin-top:2px;font-size:12.5px;color:#8a8a86;white-space:nowrap}
+.topbar{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-sizing:border-box}
+.next{font-size:15px;font-weight:600;color:#0E4534;border:1.5px solid #0E4534;border-radius:17px;padding:6px 14px}
+.card{flex:1;margin:14px 12px 0;border-radius:22px;background:#ccc center/cover;position:relative;overflow:hidden}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.spot{position:absolute;left:12px;top:17px;background:rgba(255,255,255,.88);color:#111;font-size:12.5px;font-weight:600;border-radius:13px;padding:5px 10px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}.discs i{width:36px;height:36px;border-radius:18px;background:rgba(0,0,0,.38)}
+.bl{position:absolute;left:20px;bottom:28px;z-index:2}
+.tagpill{color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.7);border-radius:7px;padding:5px 9px;background:rgba(0,0,0,.25)}
+.cname{color:#fff;font-family:Georgia,serif;font-size:30px;font-weight:600;margin-top:8px}
+.round{position:absolute;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px;z-index:2}.round b{background:rgba(255,255,255,.3);color:#fff;font-size:12px;border-radius:24px;padding:12px 8px;text-align:center;width:44px}.round b.w{background:#fff;color:#0E4534}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:4px}.bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}.bar i:first-child{background:#fff}
+.home{flex:1;margin:14px 12px 0;border-radius:22px;border:1px solid #e3e3df;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0}
+.strip{flex:1;overflow:hidden;position:relative;min-height:0}.strip img{display:block;width:100%;margin-bottom:4px}
+.fmls{position:absolute;left:10px;top:10px;background:rgba(14,13,11,.55);color:#fff;font-size:11px;font-weight:600;border-radius:10px;padding:4px 8px}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(14,13,11,.55);color:#fff;font-size:11px;border-radius:10px;padding:4px 10px}
+.foot{flex:none;background:#0E4534;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 14px}
+.foot .ft{flex:1;min-width:0}.foot b{display:block;font-size:22px;font-weight:700}.foot small{display:block;font-size:13px;color:rgba(255,255,255,.84);margin-top:2px}
+.foot .ex{flex:none;background:#fff;color:#0E4534;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px}
+.foot2{flex:none;background:#0E4534;color:#fff;padding:14px 16px 16px}
+.panel{flex:none;background:#fff;color:#111;padding:14px 16px 16px;border-top:1px solid #ececea}
+.price{font-size:28px;font-weight:700;letter-spacing:-.4px}
+.specs{display:flex;gap:14px;margin-top:6px;font-size:14px}.specs b{font-weight:700}
+.foot2 .specs{color:rgba(255,255,255,.92)}.panel .specs{color:#333}
+.addr{margin-top:8px;font-size:14px}.foot2 .addr{color:rgba(255,255,255,.84)}.panel .addr{color:#555}
+.comm{margin-top:3px;font-size:14px}.foot2 .comm{color:rgba(255,255,255,.84)}.panel .comm{color:#0E4534;font-weight:600}.comm u{text-decoration:none;font-weight:600}
+.ex2,.ex3{display:block;margin-top:12px;text-align:center;font-size:15px;font-weight:600;border-radius:12px;padding:11px 0}
+.ex2{background:#fff;color:#0E4534}.ex3{background:#0E4534;color:#fff}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:11px;color:#777;box-sizing:border-box;margin-top:12px}
+.hl{outline:3px solid #E5484D;outline-offset:2px}
+
+.ov{position:relative}.ov .strip{position:absolute;inset:0}
+.ov .foot2{position:absolute;left:0;right:0;bottom:0}
+.t1{background:rgba(14,69,52,.72)}
+.t2{background:linear-gradient(rgba(14,69,52,0) 0,rgba(14,69,52,.55) 34px,rgba(14,69,52,.88) 100%);padding-top:44px}
+.ov .hint{bottom:auto;top:52px}
+.hint{white-space:nowrap}
+.foot2 .price,.foot2 .specs,.foot2 .addr,.foot2 .comm{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+/* C: the community card's treatment */
+.scrimC{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62));pointer-events:none}
+.infoC{position:absolute;left:18px;right:76px;bottom:26px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.infoC .tagpill{display:inline-block;margin-bottom:8px}
+.infoC .price{font-size:30px}.infoC .specs{color:#fff}.infoC .addr,.infoC .comm{color:rgba(255,255,255,.88)}
+.roundC{position:absolute;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px}.roundC b{background:#fff;color:#0E4534;font-size:12px;border-radius:24px;padding:12px 6px;text-align:center;width:48px}
+/* D / E: a compact bar */
+.bar1{position:absolute;left:10px;right:10px;bottom:10px;background:#0E4534;color:#fff;border-radius:16px;padding:11px 14px;display:flex;align-items:center;gap:10px}
+.bar1 .p{font-size:22px;font-weight:700}.bar1 .s{flex:1;font-size:13px;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden}
+.bar1 .up{flex:none;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:14px}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;background:#0E4534;color:#fff;border-radius:16px;padding:12px 16px 14px}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.4);margin:0 auto 10px}
+.sheet .specs{color:rgba(255,255,255,.92)}.sheet .addr,.sheet .comm{color:rgba(255,255,255,.84)}
+.tap{position:absolute;right:22px;bottom:64px;background:#E5484D;color:#fff;font-size:12px;font-weight:600;border-radius:10px;padding:3px 8px}
+</style></head><body><main>
+<h1>列表里的房子卡 · 第四版：另外三种做法</h1>
+<p>上一版的 A / 透明 1 / 透明 2 都是"一大块信息固定压在照片下半部分"。这一版换三种思路，都是为了让照片露得更多。顶上都还是返回和 Next home ›。三种都能用 OTA 发。</p>
+
+<h2>C · 跟社区卡一个样子</h2>
+<p>照片铺满整张卡，底部是一层渐变的暗影（社区卡的片子底下就是这个），白字直接写在照片上：HOME 标签、价格、几室几卫、地址、所在社区。右下角是圆的 Explore 按钮，跟社区卡同一个位置。没有绿色色块，照片露得最多；刷完社区再刷到房子，两种卡看起来是一家的。</p>
+<div class="row"><div class="col"><h3>C</h3><div class="phone"><div class="status"></div><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div></div><div class="scrimC"></div><div class="infoC"><span class="tagpill">HOME</span><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u> ›</div></div><div class="roundC"><b>Explore</b></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+
+<h2>D · 平时只有一条，点一下展开</h2>
+<p>平时底部只有一条：价格和几室几卫，其余全是照片。点这一条（或往上拉）就展开，地址、社区、Explore 按钮都出来；再点一下收回去。</p>
+<div class="row"><div class="col"><h3>D · 平时</h3><div class="phone"><div class="status"></div><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="bar1"><span class="p">$949,000</span><span class="s">6 bd · 5 ba · 5,361 sqft</span><span class="up">︿</span></div><span class="tap">点这里展开</span></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>D · 点开以后</h3><div class="phone"><div class="status"></div><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div></div><div class="sheet"><div class="grab"></div><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u> ›</div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+
+<h2>E · 一开始全显示，开始看照片就自动收起</h2>
+<p>刚刷到这套房时信息全部显示（跟 A 差不多）。一碰照片、开始往上拖，信息自动缩成一条，照片几乎占满整张卡；点那一条又能展开。</p>
+<div class="row"><div class="col"><h3>E · 刚刷到</h3><div class="phone"><div class="status"></div><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936717/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div><span class="hint">Touch to browse at your own pace</span></div><div class="sheet"><div class="price">$949,000</div>
+<div class="specs"><span><b>6</b> beds</span><span><b>5</b> baths</span><span><b>5,361</b> sqft</span><span>Built <b>1997</b></span></div>
+<div class="addr">134 Riverview Drive, Suwanee, GA 30024</div>
+<div class="comm">In <u>Grand Cascades</u> ›</div><span class="ex2">Explore this home ›</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div><div class="col"><h3>E · 开始拖照片以后</h3><div class="phone"><div class="status"></div><div class="topbar"><span class="back"></span><span class="next">Next home ›</span></div><div class="home tall ov"><div class="strip"><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936721/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936727/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936728/83dcefb7.jpeg" alt=""><img src="https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20615936731/83dcefb7.jpeg" alt=""><span class="fmls">FMLS #7836395</span><div class="discs"><i></i><i></i><i></i></div></div><div class="bar1"><span class="p">$949,000</span><span class="s">6 bd · 5 ba · 5,361 sqft</span><span class="up">︿</span></div></div><div class="tabs"><span>Home</span><span>Search</span><span>Saved</span><span>You</span></div></div></div></div>
+
+<p style="margin-top:28px">我推荐 <b>C</b>：照片最多，而且跟社区卡一致，不用多学一个点开的动作。回「C」「D」「E」，或者上一版的「A」「透明 1」「透明 2」都可以。</p>
+</main></body></html>
