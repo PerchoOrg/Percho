@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 21:25 UTC — phase858.1: production OTA — a community page's talking portrait clears the top row (phase858), all three runtimes, narrow
+
+**Objective**: ship phase858 (owner: 「ota」).
+**Actions**: phase858's app diff (`git diff f1ea9bc0 e72e0d13 -- apps/mobile`) applied with `git apply -3` on each runtime's last tag, clean on all three; own `pnpm install --frozen-lockfile --ignore-scripts` per tag, fingerprint, tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before each publish and after the last, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` on `ota/eac216e1…` → group **`61ecd91c-3cce-4781-a27e-46aa2deec9b3`** (tagged). 1378/1378.
+- 1.1.3 (27) `d4a72525…` on `ota/e2a9c46d…` → group **`69eeb2f7-3147-4d8a-b5c0-d0ab0f136e8a`** (tagged). 1329/1329.
+- 1.1.2 (25) `e762540b…` on `ota/ae081261…` → group **`898fa10e-0799-49fa-a2cd-6ba6b5c45cec`** (tagged). 1329/1329.
+**Resolution**: live on the second cold start. The server half (`videoBy` / `videoPortrait`) was already on production, checked on `laurel-springs-2`. Rollback: `eas update:rollback --channel production`. Not seen on a phone.
+**Next steps**: next narrow bases: 33 `ota/61ecd91c…`, 27 `ota/69eeb2f7…`, 25 `ota/898fa10e…`.
+
 ## 2026-12-09 20:59 UTC — phase859: a city's wanted pictures searched one by one; copies removed by picture fingerprint, scenes grouped by description; materials v2
 
 **Objective**: owner on phase857's comparison: 「指纹是可以真正去掉相同的照片 文字是帮助决定同一个场景要不要取多个照片 去哪一个更好看 信息量更大 开始做」 — with the four items I proposed (fingerprint dedupe, a cap on one kind of picture per place, the materials page by beat, the shot-by-shot search).
