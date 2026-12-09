@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-09 20:16 UTC — phase856: a city's fetch and script follow the approved direction; Roswell's materials for review
+
+**Objective**: owner approved Roswell's direction v3 (phase854): 「可以 开始做吧」.
+**Actions**:
+- `research` (city): when the run holds a story, its places ARE the story's highlights (`highlightsFromStory`: chapter → kind, the direction's fact and shot list carried, its id kept as `story_id`) — no second search; the city's sites are its row's and an earlier research's visitors' site. `resolve` and every fetch step then run unchanged.
+- `highlightsOf` reads `resolve`'s highlights when `profile` (now run first) checked none.
+- `script`: with a story, a directed prompt — one line per beat, in order, its chapter and callouts kept, words tightened to its seconds, photos chosen from its places for its "pictures wanted"; a beat with no place uses the city's general views or a neighbourhood's photos. The direction's own words count as facts for the reader call. Not run yet — after the owner sees the materials.
+- `pnpm film:review materials <name> <slug> --city`: each beat with its wanted pictures beside the usable photos its places hold.
+**Result on Roswell** (run cbdab408): 7 places resolved (+ Martin's Landing from FMLS, 10 photos; two filmed communities linked); 513 photos, 222 usable. Page: percho.co/demos/roswell-materials-v1/.
+**Gaps found** (proposals, not done): Mountain Park Elementary has no photo and Crabapple Middle one (Fulton's school sites answer 403); Canton Street one usable photo (a street has no Google photos); Georgia 400's photos are night traffic and a gas station — the "no traffic" rule covers what a story asks for, not the photos; the three beats with no place of their own (opening aerial, rent/income, average trip) fall back on FMLS community aerials — no river aerial, no Perimeter offices.
+
 ## 2026-12-09 20:14 UTC — phase855: a shared link's end card is the video's closing page — the agent above, Percho's green band below
 
 **Objective**: Owner asked why the page a shared link opens ends differently from the video file (「链接打开的为啥不一样 能一样吗」), then, with a WeChat screenshot of the old end card (dark overlay: place, line, three buttons): 「不好看 按照刚才做的 重新设计一下」.

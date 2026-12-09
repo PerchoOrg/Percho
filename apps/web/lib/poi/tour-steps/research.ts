@@ -16,6 +16,7 @@ import {
   type HighlightPart,
   KIND_BUCKET,
   buildCityHighlightsPrompt,
+  highlightsFromStory,
   parseHighlights,
 } from '@/lib/cities/highlights';
 import type { Json } from '@/lib/supabase/database.types';
@@ -382,6 +383,75 @@ async function cityHighlightResearch(city: {
   };
 }
 
+/**
+ * The direction's places in the research answer's shape, so `resolve` and the
+ * fetch steps read them unchanged. The city's sites are its own row's and
+ * the visitors' site an earlier research found — they are facts about the
+ * city, not about this film.
+ */
+async function storyResearch(
+  sb: TourDb,
+  cityId: string,
+  story: Parameters<typeof highlightsFromStory>[0],
+): Promise<{ ok: boolean; text: string; error?: string }> {
+  const highlights = highlightsFromStory(story);
+  const [{ data: city }, { data: earlier }] = await Promise.all([
+    sb.from('cities').select('website').eq('id', cityId).maybeSingle(),
+    sb
+      .from('city_tour_runs')
+      .select('step_results')
+      .eq('city_id', cityId)
+      .not('step_results->agent_research', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(5),
+  ]);
+  const sites = (earlier ?? [])
+    .map(
+      (r) =>
+        (
+          r.step_results as {
+            agent_research?: {
+              agents?: { gemini_a?: { parsed?: { community_site?: string; visit_site?: string } } };
+            };
+          }
+        ).agent_research?.agents?.gemini_a?.parsed,
+    )
+    .find((p) => p?.visit_site || p?.community_site);
+  const parsed = {
+    narrative_angle: (story as { angle?: string }).angle ?? '',
+    community_site: city?.website ?? sites?.community_site,
+    visit_site: sites?.visit_site,
+    known: [],
+    highlights,
+    pois: highlights
+      .map((h, i) => ({ h, i }))
+      .filter(({ h }) => h.kind !== 'homes')
+      .map(({ h, i }) => ({
+        name: h.name,
+        bucket: KIND_BUCKET[h.kind],
+        why: h.fact,
+        shot_note: `highlight:${i}`,
+        source: h.source ?? '',
+        confidence: 'high',
+      })),
+    buckets_deliberately_skipped: [],
+  };
+  return {
+    ok: true,
+    text: JSON.stringify({
+      gemini_a: {
+        ok: true,
+        raw: null,
+        parsed,
+        error: null,
+        usage: null,
+        mode: 'story',
+        grounded_error: null,
+      },
+    }),
+  };
+}
+
 function parseResearchJson(raw: string): { narrative_angle?: string; pois?: unknown[] } | null {
   const extracted = extractJsonObject(raw);
   if (!extracted) return null;
@@ -450,9 +520,14 @@ export async function runResearch(
       ? buildCityHighlightsPrompt(community, 'identity')
       : buildResearchPrompt(community);
 
+  // A city whose direction is set (phase856): its places are the story's, and
+  // no second search runs. Without one, research finds the highlights itself.
+  const story = run.step_results.story as Parameters<typeof highlightsFromStory>[0] | undefined;
   const result =
     run.scope.kind === 'city'
-      ? await cityHighlightResearch(community)
+      ? story?.highlights?.length
+        ? await storyResearch(sb, place.id, story)
+        : await cityHighlightResearch(community)
       : await geminiResearch({ prompt, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };

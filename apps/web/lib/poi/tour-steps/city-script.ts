@@ -151,7 +151,9 @@ export function scriptPlaces(
         : first.placeType === 'community_amenity'
           ? 'homes'
           : null,
-      fact: highlight?.verified ? highlight.fact : null,
+      // A place the owner's approved direction chose carries the direction's
+      // fact (phase856); a researched one only a fact that stood on its page.
+      fact: highlight?.verified || highlight?.story_id ? (highlight?.fact ?? null) : null,
       general,
       made: !highlight,
       photos: [...own]
@@ -316,6 +318,70 @@ export function paceProblems(cut: Pick<CityFilm, 'shots' | 'segments' | 'seconds
   return problems;
 }
 
+/** A beat of the approved direction, as the script is given it. */
+export interface DirectionBeat {
+  chapter: string;
+  seconds: number;
+  say: string;
+  /** The places it is about, by name. */
+  places: string[];
+  shots: string[];
+  figures: Array<{ value: string; label: string; source?: string }>;
+}
+
+/**
+ * The script of a film whose direction the owner approved (phase856): one
+ * line per beat, in its order, its callouts kept, its pictures chosen from
+ * what the fetch found. Owner 2026-12-09: 「用比较好的大模型定下基调 … 然后结合
+ * 管线去取对应的内容」 — the writer no longer chooses the story, only the words
+ * and the photos.
+ */
+function directedPrompt(
+  input: Parameters<typeof scriptPrompt>[0] & { direction: DirectionBeat[] },
+) {
+  const place = (p: ScriptPlace) =>
+    `[${p.key}] ${p.name}${p.general ? ' — general views of the city: any line may use them' : ''}\n${p.photos
+      .map((ph) => `  ${input.short(ph.id)} | ${ph.description.slice(0, 130)}`)
+      .join('\n')}`;
+  return `Write the final narration of a film about ${input.city}, ${input.state}, for someone deciding whether to buy a home there. Its DIRECTION is approved: follow it beat by beat. Your job is the final words and the photographs.
+
+Return ONLY JSON:
+{ "lines": [ { "say": "one spoken line", "chapter": "…", "shots": [ { "photo": "8-character id from PLACES", "seedance": true, "callout": { "type": "stat", "big": "$567,100", "label": "median home value · 1.9× Georgia", "source": "U.S. Census Bureau, ACS 2020–2024" } } ] } ] }
+
+THE DIRECTION — one line per beat, in this order, with the beat's chapter:
+${input.direction
+  .map(
+    (b, i) =>
+      `${i + 1}. [${b.chapter}] about ${b.seconds} s — ${b.say}\n   places: ${b.places.join(', ') || '(none named — use the general views or a neighbourhood)'}\n   pictures wanted: ${b.shots.join('; ')}${
+        b.figures.length
+          ? `\n   callouts: ${b.figures.map((f) => `${f.value} — ${f.label}${f.source ? ` (${f.source})` : ''}`).join('; ')}`
+          : ''
+      }`,
+  )
+  .join('\n')}
+
+THE LINES
+- Keep what each beat says. Tighten it so it is spoken in about its seconds (2.3 words a second); you may move a clause to the next beat of the same section, never invent a new claim.
+- A figure is said rounded in words; its exact value goes on the CALLOUT, as listed under the beat, on the shot it belongs to (each line's callouts on different shots). A year is written in digits.
+- Every line names the place it is over, and the first names ${input.city}.
+- No praise words. Nothing about who lives there. No crime or safety.
+
+THE PHOTOS
+- Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place uses the city's general views or a neighbourhood's photos that show what it says.
+- A photo is used once. A place is told under one line, except the city's general views.
+- Seedance: "seedance": true on at most 3 shots, the opening first — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
+
+FACTS — every figure on a callout must be here exactly:
+${JSON.stringify(input.facts)}
+
+PLACES — id | what the photo shows
+${input.places.map(place).join('\n')}${
+  input.problems.length
+    ? `\n\nYOUR LAST DRAFT WAS REFUSED. Fix exactly these, keep every other line and photo as it was, and return the whole film again:\n- ${input.problems.join('\n- ')}${input.last ? `\n\nTHE REFUSED DRAFT\n${input.last}` : ''}`
+    : ''
+}`;
+}
+
 function scriptPrompt(input: {
   city: string;
   state: string;
@@ -328,7 +394,10 @@ function scriptPrompt(input: {
   problems: string[];
   /** The refused draft, so a repair changes what was wrong and keeps the rest. */
   last: string | null;
+  /** The owner's approved direction (phase856): the script follows it beat by beat. */
+  direction?: DirectionBeat[];
 }): string {
+  if (input.direction?.length) return directedPrompt({ ...input, direction: input.direction });
   const place = (p: ScriptPlace) =>
     `[${p.key}] ${p.name}${p.general ? ' — general views of the city: any line may use them' : ''}${p.chapter ? ` — chapter "${p.chapter}"` : ''}\n  ${
       p.fact ? `FACT: ${p.fact}` : 'no checked fact — show it; say only what its photos show'
@@ -433,10 +502,35 @@ export async function runCityScript(
     ),
   ];
 
-  // What a line may state: the fundamentals, and the highlights' checked facts.
+  // The owner's approved direction, when there is one (phase856).
+  const story = run.step_results.story as
+    | {
+        highlights?: Array<{ id: string; name: string }>;
+        beats?: Array<{
+          chapter: string;
+          seconds: number;
+          say: string;
+          highlights: string[];
+          shots: string[];
+          figures?: DirectionBeat['figures'];
+        }>;
+      }
+    | undefined;
+  const direction: DirectionBeat[] | undefined = story?.beats?.map((b) => ({
+    chapter: b.chapter,
+    seconds: b.seconds,
+    say: b.say,
+    places: b.highlights.flatMap((id) => story.highlights?.find((h) => h.id === id)?.name ?? []),
+    shots: b.shots,
+    figures: b.figures ?? [],
+  }));
+
+  // What a line may state: the fundamentals, the highlights' facts, and the
+  // approved direction's own words.
   const facts = {
     ...fundamentals.data,
     places: places.flatMap((p) => (p.fact ? [{ place: p.name, fact: p.fact }] : [])),
+    ...(direction ? { direction: direction.map((b) => b.say) } : {}),
   };
   const research = (
     run.step_results.agent_research as
@@ -471,6 +565,7 @@ export async function runCityScript(
         usedOrders,
         problems,
         last,
+        ...(direction ? { direction } : {}),
       }),
       { maxOutputTokens: 8000, temperature: 0.7 },
     );

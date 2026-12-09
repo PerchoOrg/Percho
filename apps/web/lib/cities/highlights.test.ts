@@ -5,6 +5,7 @@ import {
   HIGHLIGHT_PARTS,
   buildCityHighlightsPrompt,
   highlightCoverage,
+  highlightsFromStory,
   highlightsOf,
   homesPlaceId,
   parseHighlights,
@@ -168,5 +169,48 @@ describe('describesPeople', () => {
   it('leaves a place on its own alone', () => {
     expect(describesPeople('A visitor center beside a pond with a wooden deck')).toBe(false);
     expect(describesPeople('An empty soccer field with goals and floodlights')).toBe(false);
+  });
+});
+
+describe('highlightsFromStory', () => {
+  it("turns the direction's places into highlights the fetch steps read", () => {
+    const got = highlightsFromStory({
+      highlights: [
+        {
+          id: 'H1',
+          name: 'Old Mill Park',
+          chapter: 'signature',
+          why: 'Where the town began.',
+          facts: [{ text: 'The mill ruins date from 1839.', url: 'https://x.gov/mill' }],
+          shots: ['the brick ruins'],
+        },
+        {
+          id: 'H2',
+          name: "Martin's Landing",
+          chapter: 'homes',
+          why: 'Lakes.',
+          facts: [],
+          shots: [],
+        },
+        {
+          id: 'H3',
+          name: 'Georgia 400',
+          chapter: 'commute',
+          why: 'The road south.',
+          facts: [],
+          shots: [],
+        },
+      ],
+    });
+    expect(got.map((h) => [h.name, h.kind, h.fact, h.story_id])).toEqual([
+      ['Old Mill Park', 'signature', 'The mill ruins date from 1839.', 'H1'],
+      ["Martin's Landing", 'homes', 'Lakes.', 'H2'],
+      ['Georgia 400', 'commute', 'The road south.', 'H3'],
+    ]);
+    expect(got[0]?.shots).toEqual(['the brick ruins']);
+  });
+  it("reads the fetch's highlights when the profile ran first and checked none", () => {
+    const resolve = { highlights: [{ name: 'A', kind: 'outdoors', fact: 'f' }] };
+    expect(highlightsOf({ resolve, profile: { highlights: [] } })).toHaveLength(1);
   });
 });

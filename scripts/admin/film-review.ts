@@ -14,6 +14,10 @@
  *       writes the review page of a city's DIRECTION (phase850): the angle, the
  *       storyline beat by beat, its highlights with their facts and whether
  *       each fact's page says it — before anything is fetched.
+ *   pnpm film:review materials <name> <city-slug> --city
+ *       writes the page of what the fetch found for each beat of a city's
+ *       direction (phase856): the pictures it wants beside the photos its
+ *       places hold — before the script is written.
  *   pnpm film:review live <slug…> [--city]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
@@ -302,6 +306,84 @@ async function storyPage(name: string, slug: string) {
 	console.log(`after the push: https://www.percho.co/demos/${name}/index.html`);
 }
 
+/** What the fetch found for each beat of a city's direction (phase856). */
+async function materialsPage(name: string, slug: string) {
+  const { readCityPhotoPool } = await import('../../apps/web/lib/cities/photo-pool');
+  const { highlightsOf } = await import('../../apps/web/lib/cities/highlights');
+  const { data: place } = await sb.from('cities').select('id, name').eq('slug', slug).maybeSingle();
+  if (!place) throw new Error(`${slug}: no such city`);
+  const { data: runs } = await sb
+    .from('city_tour_runs')
+    .select('id, step_results')
+    .eq('city_id', place.id)
+    .order('created_at', { ascending: false })
+    .limit(10);
+  type Beat = { chapter: string; seconds: number; say: string; highlights: string[]; shots: string[] };
+  const run = (runs ?? []).find((r) => {
+    const st = r.step_results as { story?: { beats?: unknown }; resolve?: unknown };
+    return st.story?.beats && st.resolve;
+  });
+  if (!run) throw new Error(`${slug}: no run has a story and its fetch`);
+  const story = (run.step_results as { story: { beats: Beat[]; highlights: Array<{ id: string; name: string }> } })
+    .story;
+  const highlights = highlightsOf(run.step_results);
+  // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
+  const pool = await readCityPhotoPool(sb as any, place.id, place.name);
+  const ids = pool.map((p) => p.id);
+  const paths = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await sb.from('poi_photos').select('id, storage_path').in('id', ids.slice(i, i + 200));
+    for (const r of data ?? []) paths.set(r.id, r.storage_path);
+  }
+  const SOURCE: Record<string, string> = {
+    google_places: 'Google',
+    city_site: '市政府/旅游局网站',
+    wikimedia_commons: 'Commons',
+    community_site: 'FMLS',
+    school_site: '学校官网',
+  };
+  const thumb = (p: (typeof pool)[number]) =>
+    `<figure><img loading="lazy" src="${URL}/storage/v1/object/public/listing-photos/${esc(paths.get(p.id) ?? '')}"><figcaption>${esc(SOURCE[p.source] ?? p.source)} · ${esc(p.description.slice(0, 90))}</figcaption></figure>`;
+  const usableOf = (placeId: string | null | undefined) =>
+    placeId ? pool.filter((p) => p.placeId === placeId && p.usable).sort((a, b) => b.score - a.score) : [];
+  const general = pool
+    .filter((p) => p.usable && (p.placeType === 'city_view' || p.placeType === 'community_amenity'))
+    .sort((a, b) => b.score - a.score);
+  let at = 0;
+  let thin = 0;
+  const beats = story.beats
+    .map((b, i) => {
+      const from = at;
+      at += b.seconds;
+      const places = b.highlights.flatMap((id) => {
+        const h = highlights.find((x) => x.story_id === id);
+        return h ? [h] : [];
+      });
+      const own = places.flatMap((h) => usableOf(h.place_id));
+      const shown = own.length > 0 ? own : general;
+      if (places.length > 0 && own.length < 2) thin += 1;
+      const placeLine = places
+        .map((h) => `${esc(h.name)}：${usableOf(h.place_id).length} 张可用${h.place_id ? '' : '（地图上没找到）'}`)
+        .join(' · ');
+      return `<section class="card"><div class="t">${i + 1} · ${from}–${at}s · ${esc(b.chapter)}</div><p class="say">${esc(b.say)}</p><p class="sub">要的画面：${b.shots.map(esc).join('；')}</p><p class="sub">${
+        placeLine || '这段没有指定地点 — 下面是城市通用画面和社区画面'
+      }${own.length < 2 && places.length ? ' <span class="no">· 素材不够，会用通用画面</span>' : ''}</p><div class="grid">${shown.slice(0, 8).map(thumb).join('')}</div></section>`;
+    })
+    .join('');
+  const title = `${place.name} · 素材（按定调取）`;
+  const total = pool.length;
+  const usable = pool.filter((p) => p.usable).length;
+  const css = `${STORY_CSS}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}figure{margin:0}img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#eee}figcaption{font-size:11px;color:#555;line-height:1.35;margin-top:3px}`;
+  const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${css}</style></head><body><main>
+<h1>${title}</h1><p class="sub">定调认可后，管线按它的地点去取照片（Google、市政府和旅游局网站、Commons、FMLS 社区图集、学校官网），再按规则过滤（有人的、重复的、同一场景的、食物和室内的都去掉）。这里每段列出它要的画面和找到的可用照片（最多 8 张，按质量排）。还没有写稿。共 ${total} 张照片，${usable} 张可用；${thin} 段自己的地点不到 2 张可用照片。</p>
+${beats}
+</main></body></html>`;
+  const dir = resolve(__dirname, '../../apps/web/public/demos', name);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'index.html'), html);
+  console.log(`run ${run.id.slice(0, 8)}: ${usable} usable of ${total}, ${thin} beat(s) thin → apps/web/public/demos/${name}/index.html`);
+}
+
 async function live(slugs: string[]) {
   for (const slug of slugs) {
     const { pending } = await filmsOf(slug);
@@ -324,6 +406,8 @@ async function live(slugs: string[]) {
 async function main() {
   if (command === 'page' && rest.length >= 2) return page(rest[0] as string, rest.slice(1));
   if (command === 'live' && rest.length >= 1) return live(rest);
+  if (command === 'materials' && rest.length === 2)
+    return materialsPage(rest[0] as string, rest[1] as string);
   if (command === 'story' && rest.length === 2) return storyPage(rest[0] as string, rest[1] as string);
   console.error(
     'Usage: pnpm film:review page <name> <slug…> [--city]\n       pnpm film:review live <slug…> [--city]',
