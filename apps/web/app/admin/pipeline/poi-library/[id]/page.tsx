@@ -11,7 +11,7 @@
  * state, enhancement state, and which videos used it.
  */
 
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import { PhotoTable } from '../../../_components/PhotoTable';
 
@@ -57,7 +57,7 @@ export default async function PoiDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = createServiceClient();
+  const supabase = createUncachedServiceClient();
 
   const [{ data: poi, error: poiError }, { data: photos }] = await Promise.all([
     supabase

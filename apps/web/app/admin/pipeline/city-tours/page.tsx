@@ -9,6 +9,11 @@
  * `community_id` slot those row types name.
  *
  * Cities are few, so everything is read and searched in the browser.
+ *
+ * phase871.1: read with `createUncachedServiceClient`, as every /admin page
+ * now is. With the cached client, a visit by the tab bar (a client navigation)
+ * got the cities query out of Next's fetch cache — the owner saw 8 cities until
+ * a reload showed 10; on the day of the fix it served 1, from mid-November.
  */
 
 import { loadFilmSummaries, loadOpenMacSteps, pickFilms } from '@/lib/communities/tour-films';
@@ -19,7 +24,7 @@ import {
   tourState,
 } from '@/lib/communities/tour-index';
 import { filmThumb } from '@/lib/communities/tour-watches';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import { AddPlace } from '../../_components/AddPlace';
 import CommunityNearbyTable, {
@@ -29,7 +34,7 @@ import CommunityNearbyTable, {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCityToursPage() {
-  const sb = createServiceClient();
+  const sb = createUncachedServiceClient();
   const [cities, runs, assemblies, pois, macSteps] = await Promise.all([
     sb.from('cities').select('id, name, state, updated_at').order('name'),
     sb.from('city_tour_runs').select('city_id, status, updated_at'),

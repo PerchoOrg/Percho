@@ -17,7 +17,7 @@
  */
 
 import { type JobCategory, type JobRow, type Span, summarize } from '@/lib/jobs/summary';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { formatAge, formatDuration, formatUsd } from '@/lib/worker-hub/format';
 
 export const dynamic = 'force-dynamic';
@@ -135,7 +135,7 @@ function CategoryRows({ c, now }: { c: JobCategory; now: number }) {
 }
 
 export default async function JobsPage() {
-  const sb = createServiceClient();
+  const sb = createUncachedServiceClient();
   const [clips, homeClips, films, cityFilms, homeFilms, cuts] = await Promise.all([
     readAll(
       (from, to) =>

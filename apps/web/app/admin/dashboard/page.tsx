@@ -19,7 +19,7 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { activeIn, activeSeries, cohortRows, retentionCurve, share } from '@/lib/usage/growth';
 import {
   type InstallRow,
@@ -231,7 +231,7 @@ export default async function DashboardPage({
   // Far enough back for the stretch before, and for a 30-day count on its first day.
   const since = new Date(now.getTime() - (window * 2 + 32) * DAY_MS).toISOString();
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS).toISOString();
-  const sb = createServiceClient();
+  const sb = createUncachedServiceClient();
   const href = (over: { days?: number; team?: boolean; install?: string }) => {
     const q = new URLSearchParams({ days: String(over.days ?? window) });
     if (over.team ?? showTeam) q.set('team', '1');

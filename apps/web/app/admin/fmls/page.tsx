@@ -19,7 +19,7 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { FMLS_STATS_BUCKET, FMLS_STATS_PATH } from '@/lib/fmls-stats/cube';
 import { readAllPages } from '@/lib/supabase/paginate';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { FmlsExplorer } from './FmlsExplorer';
 import type { FilmTargetRow } from './targets';
@@ -33,7 +33,7 @@ export default async function FmlsPage() {
   const admin = await requireAdmin();
   if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
-  const sb = createServiceClient();
+  const sb = createUncachedServiceClient();
   const { data } = await sb.storage
     .from(FMLS_STATS_BUCKET)
     .createSignedUrl(FMLS_STATS_PATH, LINK_SECONDS);
@@ -52,7 +52,9 @@ export default async function FmlsPage() {
 const PHASE = 1;
 
 /** The phase's film targets, each with whether Percho has it and has filmed it. */
-async function readTargets(sb: ReturnType<typeof createServiceClient>): Promise<FilmTargetRow[]> {
+async function readTargets(
+  sb: ReturnType<typeof createUncachedServiceClient>,
+): Promise<FilmTargetRow[]> {
   const [targets, films, cityFilms, cities] = await Promise.all([
     readAllPages((from, to) =>
       sb
