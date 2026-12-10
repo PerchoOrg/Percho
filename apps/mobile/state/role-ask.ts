@@ -1,25 +1,28 @@
 /**
- * Which accounts have answered "agent or buyer?" on this phone (phase506).
- * Held in memory as well as on disk: the answer has to be known the instant
- * the question's screen leaves, or the gate would ask again behind it.
+ * Where this phone is in "agent or buyer?" (phase876) — see
+ * `lib/agent/role-ask.ts`. Held in memory as well as on disk: the answer has
+ * to be known the instant a step's screen leaves, or the gate would put the
+ * step back behind it.
  */
 import { create } from "zustand";
-import { markAnswered, readAnswered } from "../lib/agent/role-ask";
+import { type RoleStage, readRole, writeRole } from "../lib/agent/role-ask";
 
 interface RoleAskState {
-	/** Null until the phone's list has been read. */
-	answered: string[] | null;
+	/** Null until the phone's answer has been read. */
+	stage: RoleStage | null;
+	legacy: string[];
 	read: () => Promise<void>;
-	mark: (userId: string) => void;
+	set: (stage: RoleStage) => void;
 }
 
 export const useRoleAsk = create<RoleAskState>()((set, get) => ({
-	answered: null,
+	stage: null,
+	legacy: [],
 	read: async () => {
-		if (get().answered === null) set({ answered: await readAnswered() });
+		if (get().stage === null) set(await readRole());
 	},
-	mark: (userId) => {
-		set({ answered: [...new Set([...(get().answered ?? []), userId])] });
-		void markAnswered(userId);
+	set: (stage) => {
+		set({ stage });
+		void writeRole(stage);
 	},
 }));
