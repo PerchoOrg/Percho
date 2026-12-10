@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 22:00 UTC — phase883: role choice copy v4 — no "free", branded video tours, personalized recommendations; awaiting the owner
+
+**Objective**: owner on v3: 「不用提free」, 「要mention agent branded video tours」, 「要mention personalized community recommendation」.
+**Actions**: `apps/web/public/demos/role-choice-v4/`. Buyer card #2 "Personalized community recommendations that fit your life" (in place of the schools/commute line); agent #1 "Branded community video tours that make you the local expert", #2 "More leads from every tour you share". Buyer sign-up: "Create your account" / "It only takes a few seconds." / #3 "Recommendations that get more personal with every like". Agent sign-up subtitle "Your branded video tours and the buyers they bring, in one place."
+**Next steps**: his answer; then copy into the three screens and OTA on his word.
+
 ## 2026-12-10 21:40 UTC — phase882: agent-or-buyer copy rewritten as benefits — demo v3, awaiting the owner
 
 **Objective**: owner on phase879 (on his phone): 「要让人看的是benefits 不是actions」, 「不要说让percho remember…」, 「重新propose 给我demo」.

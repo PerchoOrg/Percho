@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agent 还是 Buyer：写好处（第四版）</title>
+<style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;line-height:1.3;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 20px;max-width:720px}
+.steps{display:flex;gap:28px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory}
+.step{flex:0 0 auto;width:300px;scroll-snap-align:start}
+.cap{font-size:14px;color:var(--ink2);margin:10px 2px 0}
+.cap b{color:var(--ink)}
+.num{display:inline-block;width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font:600 13px/22px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;margin-right:6px}
+/* phone at 300/393 of an iPhone 15 */
+.phone{width:300px;height:650px;border:1px solid #CFCFCF;border-radius:38px;overflow:hidden;background:#fff;position:relative}
+.sb{height:45px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif}
+.scr{padding:0 15px 26px;height:605px;display:flex;flex-direction:column}
+.t1{font-weight:700;font-size:24px;line-height:1.2;margin:14px 0 3px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 11px}
+.choice{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px;margin-bottom:9px;display:flex;flex-direction:column;justify-content:space-between}
+.choice:last-child{margin-bottom:0}
+.choice h3{margin:0 0 3px;font-size:20px;line-height:1.2;color:var(--green)}
+.pt{display:flex;margin-top:7px;font-size:13px;line-height:17px}
+.dot{flex:none;width:5px;height:5px;border-radius:3px;background:var(--green);margin:6px 9px 0 0}
+.btn{border-radius:12px;background:var(--green);color:#fff;font:600 13px/37px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;margin-top:11px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;height:34px}
+.back{color:var(--green);font-weight:600}
+.prog{color:var(--ink3);font-size:10px;font-weight:600;letter-spacing:.05em}
+.in{background:var(--well);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink3);margin-bottom:9px}
+.in.v{color:var(--ink)}
+.or{text-align:center;color:var(--ink3);font-size:11px;margin:9px 0}
+.sso{border:1px solid #747775;border-radius:12px;font:600 13px/35px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;margin-bottom:9px}
+.sso.apple{background:#000;color:#fff;border-color:#000}
+.foot{margin-top:auto;text-align:center;font-size:11px;color:var(--ink2)}
+.foot a{color:var(--green);font-weight:600}
+.notnow{text-align:center;color:var(--ink3);font-size:11px;margin-top:12px}
+.keep{display:flex;margin-top:8px;font-size:13px;line-height:17px}
+.lab{font-size:10px;color:var(--ink2);margin:0 0 3px}
+.new{background:linear-gradient(transparent 62%,#DCEBE3 62%)}
+.changes{max-width:780px;margin-top:22px}
+.changes h2{font-size:18px;margin:24px 0 8px}
+.row{border-top:1px solid var(--line);padding:9px 0}
+.old{color:var(--ink3);text-decoration:line-through;font-size:14px}
+.nw{font-weight:600}
+.ask{background:var(--well);border-radius:14px;padding:14px 16px;margin-top:24px;max-width:780px}
+.ask p{margin:4px 0}
+.ask code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+@media (max-width:640px){.steps{gap:16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Agent 还是 Buyer：每句话写“得到什么”（第四版）</h1>
+<p class="lead">按你说的改了三处：不提 free；agent 卡片第一条写 <b>branded video tours</b>；buyer 卡片第二条写 <b>personalized community recommendations</b>。浅绿底的是和第三版比改了的句子。手机画面左右滑动，下面是逐句对照。</p>
+
+<div class="steps">
+
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="t1">Welcome to Percho</div>
+        <p class="sub">Which one are you?</p>
+        <div class="choice">
+          <div>
+            <h3>I’m buying a home</h3>
+            <div class="pt"><span class="dot"></span><span>Know a community before you ever visit</span></div>
+            <div class="pt"><span class="dot"></span><span class="new">Personalized community recommendations that fit your life</span></div>
+            <div class="pt"><span class="dot"></span><span>Fewer weekends lost touring the wrong places</span></div>
+          </div>
+          <div class="btn">Continue as a buyer</div>
+        </div>
+        <div class="choice">
+          <div>
+            <h3>I’m a real estate agent</h3>
+            <div class="pt"><span class="dot"></span><span class="new">Branded community video tours that make you the local expert</span></div>
+            <div class="pt"><span class="dot"></span><span class="new">More leads from every tour you share</span></div>
+            <div class="pt"><span class="dot"></span><span>Keep clients coming back with community picks and live listings</span></div>
+          </div>
+          <div class="btn">Continue as an agent</div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">1</span><b>选择页。</b>buyer 第二条换成“为你个性化推荐 community”。agent 第一条换成“带你品牌的 community video tour，让你成为当地专家”。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="top"><span class="back">‹ Back</span><span></span></div>
+        <div class="t1">Create your account</div>
+        <p class="sub new" style="margin-bottom:4px">It only takes a few seconds.</p>
+        <div class="keep"><span class="dot"></span><span>Your shortlist, safe on every device</span></div>
+        <div class="keep"><span class="dot"></span><span>Decide faster with your favorites side by side</span></div>
+        <div class="keep"><span class="dot"></span><span class="new">Recommendations that get more personal with every like</span></div>
+        <div style="height:16px"></div>
+        <div class="sso apple"> Sign up with Apple</div>
+        <div class="sso">G&nbsp; Sign up with Google</div>
+        <div class="or">or</div>
+        <div class="in">Email address</div>
+        <div class="in">Password (8+ characters)</div>
+        <div class="btn" style="margin-top:2px">Create account</div>
+        <div class="foot">Already have an account? <a>Sign in</a></div>
+        <div class="notnow">Not now</div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">2</span><b>Buyer 注册页。</b>标题和副标题都不再提“免费”，副标题只说“几秒钟就好”。第三条换成“推荐越用越懂你”，和选择页的个性化推荐对上。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="top"><span class="back">‹ Back</span><span class="prog">STEP 1 OF 2</span></div>
+        <div class="t1">Create your agent account</div>
+        <p class="sub new">Your branded video tours and the buyers they bring, in one place.</p>
+        <div class="in">Email address</div>
+        <div class="in">Password (8+ characters)</div>
+        <div class="btn" style="margin-top:2px">Create account</div>
+        <div class="or">or</div>
+        <div class="sso apple"> Sign up with Apple</div>
+        <div class="sso">G&nbsp; Sign up with Google</div>
+        <div class="foot">Already have an account? <a>Sign in</a></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">3</span><b>Agent 注册页。</b>副标题加上 branded：“你的品牌视频和它们带来的买家，都在一个地方”。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="top"><span></span><span class="prog">STEP 2 OF 2</span></div>
+        <div class="t1">Tell buyers who you are</div>
+        <p class="sub">Buyers who watch your video tours reach you straight from this card.</p>
+        <p class="lab">Name</p><div class="in v">Dana Cole</div>
+        <p class="lab">Brokerage</p><div class="in v">Keller Williams</div>
+        <p class="lab">Phone</p><div class="in">(404) 555-0123</div>
+        <p class="lab">Email</p><div class="in v">dana@kw.com</div>
+        <p class="lab">GA licence number (optional)</p><div class="in">123456</div>
+        <div class="btn">Finish</div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">4</span><b>Agent 名片页。</b>和第三版一样。</p>
+  </div>
+</div>
+
+<div class="changes">
+  <h2>逐句对照（和现在 app 里的比）</h2>
+  <p style="color:var(--ink2);margin:0 0 6px">灰色划掉的是现在 app 里的，黑色是新的。</p>
+  <div class="row"><b>Buyer 卡片</b></div>
+  <div class="row"><div class="old">Watch a short tour of each community before you visit</div><div class="nw">Know a community before you ever visit</div></div>
+  <div class="row"><div class="old">Schools, drive times, prices and safety, side by side</div><div class="nw">Personalized community recommendations that fit your life</div></div>
+  <div class="row"><div class="old">Save the places you like and see the homes for sale there</div><div class="nw">Fewer weekends lost touring the wrong places</div></div>
+  <div class="row"><b>Agent 卡片</b></div>
+  <div class="row"><div class="old">Your photos become a community video tour with your name and voice</div><div class="nw">Branded community video tours that make you the local expert</div></div>
+  <div class="row"><div class="old">Share the link. Buyers reach you from your card</div><div class="nw">More leads from every tour you share</div></div>
+  <div class="row"><div class="old">Community picks with active listings to send your clients</div><div class="nw">Keep clients coming back with community picks and live listings</div></div>
+  <div class="row"><b>Buyer 注册页</b></div>
+  <div class="row"><div class="old">Create your free account</div><div class="nw">Create your account</div></div>
+  <div class="row"><div class="old">So Percho remembers what you like.</div><div class="nw">It only takes a few seconds.</div></div>
+  <div class="row"><div class="old">Your saved places and homes, on any phone, never lost</div><div class="nw">Your shortlist, safe on every device</div></div>
+  <div class="row"><div class="old">Your feed keeps learning what you like</div><div class="nw">Decide faster with your favorites side by side</div></div>
+  <div class="row"><div class="old">Write reviews and share photos of your community</div><div class="nw">Recommendations that get more personal with every like</div></div>
+  <div class="row"><b>Agent 注册页 / 名片页</b></div>
+  <div class="row"><div class="old">Your Spotlights and your card live in this account.</div><div class="nw">Your branded video tours and the buyers they bring, in one place.</div></div>
+  <div class="row"><div class="old">This is the card under your spotlights. Buyers who contact you from it reach you directly.</div><div class="nw">Buyers who watch your video tours reach you straight from this card.</div></div>
+</div>
+
+<div class="ask">
+  <p><b>请回复：</b></p>
+  <p>• 照这个改并发 OTA：回 <code>可以 ota</code></p>
+  <p>• 哪句不对：直接写“第几条改成……”</p>
+</div>
+</div>
+</body>
+</html>
