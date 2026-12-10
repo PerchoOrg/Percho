@@ -24,7 +24,7 @@
  */
 
 import { AlertCircle, Check, Loader2, Play } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 export type StepName =
   | 'research'
@@ -65,6 +65,10 @@ export type StepName =
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
+  // A city's first two, in the strip since phase880; a community's sit in
+  // the header.
+  | 'research'
+  | 'resolve'
   | 'photos'
   | 'ingest'
   | 'listings'
@@ -200,6 +204,13 @@ export const AUTOMATABLE_STEPS: StepName[] = ['research', 'resolve', 'photos', '
  * header. Everything past Fetch POIs up to Script runs on the Mac.
  */
 const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
+  research: {
+    name: 'research',
+    label: 'Research',
+    hint: 'places, neighbourhoods, how it differs',
+    waitingHint: 'waiting for the Mac…',
+  },
+  resolve: { name: 'resolve', label: 'Resolve', hint: 'each place on the map' },
   photos: { name: 'photos', label: 'Fetch POIs', hint: "Google's photos of each highlight" },
   ingest: {
     name: 'ingest',
@@ -264,7 +275,10 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
 };
 // The figures are checked and the direction set before anything is fetched
 // (phase854): the story says which places and pictures the fetch is for.
+// Research first since phase875: everything after it stands on it.
 const CITY_ORDER: StripStep[] = [
+  'research',
+  'resolve',
   'profile',
   'story',
   'photos',
@@ -314,6 +328,9 @@ export function TourStepStrip({
   onRunAutomated,
   automatedHint = 'Runs research → resolve → fetch → ingest → tag & filter, then stops for your review',
   error,
+  selected,
+  onSelect,
+  detail,
 }: {
   steps?: StepSpec[];
   stateOf: (s: StripStep) => StepState;
@@ -328,6 +345,14 @@ export function TourStepStrip({
    *  not know which steps its caller considers automatable. */
   automatedHint?: string;
   error?: string | null;
+  /**
+   * A city's strip (phase880 — owner: 「Step input & output 结合到pipeline
+   * 里」): a chip clicked is chosen, and `detail` — what that step read and
+   * made — is drawn under the chips.
+   */
+  selected?: StripStep;
+  onSelect?: (s: StripStep) => void;
+  detail?: ReactNode;
 }) {
   // Seconds since the current step started. A step can run for minutes and the
   // page gives no other sign of life; a ticking number is the difference
@@ -381,6 +406,8 @@ export function TourStepStrip({
               {i > 0 && <span className="self-center text-ink2/40">→</span>}
               <div
                 className={`min-w-[9.5rem] rounded-xl border px-3 py-2 ${
+                  selected === s.name ? 'outline outline-2 outline-offset-1 outline-ink ' : ''
+                }${
                   isRunning
                     ? 'border-ink/40 bg-ink/5 ring-1 ring-ink/20'
                     : gated
@@ -394,10 +421,22 @@ export function TourStepStrip({
                             : 'border-line bg-bg'
                 }`}
               >
-                <div className="flex items-center gap-1.5">
-                  <StateIcon state={isRunning ? 'running' : state} />
-                  <span className="font-medium text-ink text-xs">{`${i + 1} · ${s.label}`}</span>
-                </div>
+                {onSelect ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelect(s.name)}
+                    className="flex items-center gap-1.5 text-left hover:underline"
+                    title="Show what this step read and made"
+                  >
+                    <StateIcon state={isRunning ? 'running' : state} />
+                    <span className="font-medium text-ink text-xs">{`${i + 1} · ${s.label}`}</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <StateIcon state={isRunning ? 'running' : state} />
+                    <span className="font-medium text-ink text-xs">{`${i + 1} · ${s.label}`}</span>
+                  </div>
+                )}
                 <div className="mt-0.5 text-[11px] text-ink2">
                   {/* Plan and Assemble run for a minute or more. A 12px spinner
                       on its own does not read as "this is working" (owner
@@ -453,6 +492,8 @@ export function TourStepStrip({
           );
         })}
       </ol>
+
+      {detail ? <div className="mt-4 border-line border-t pt-4">{detail}</div> : null}
 
       {awaitingReview && (
         <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-ink text-xs">

@@ -36,6 +36,11 @@ rotation, not on the way in.
 **Sound**: not reproduced (no device here). Likely the same first session: the film's HLS stream starts while expo-updates downloads the update bundle and the feed loads. To be checked on a second cold start.
 **Proposed** (awaiting the owner): a store build from main so the embedded JS is current; optionally `fallbackToCacheTimeout` > 0 so a first launch waits a few seconds for a pending OTA (native setting, same build). Nothing changed yet.
 
+## 2026-12-10 20:25 UTC — phase880: each step's input and output open under the pipeline strip; Research and Resolve are its first two chips
+
+**Objective**: owner on phase877: 「Step input & output 结合到pipeline 里」.
+**Actions**: `TourStepStrip` takes `selected` / `onSelect` / `detail`: on a city's run a chip's name is a button, the chosen chip is outlined, and `CityStepDetail` (now the body only — input left, output right) draws under the chips inside the Pipeline box. The separate panel is gone. `research` and `resolve` are strip steps for a city (`CITY_ORDER` starts with them; a community's stay in the header); their chips say "18 places · 6 neighbourhoods" and "18 on the map · 0 dropped". The automated button's hint names research first. The header's Research/Resolve buttons are unchanged.
+
 ## 2026-12-10 20:20 UTC — phase876.1: production OTA — agent or buyer on the first open (phase876), all three runtimes, narrow
 
 **Objective**: ship phase876 (owner: 「ota」).

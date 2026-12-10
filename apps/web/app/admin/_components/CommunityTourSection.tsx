@@ -182,6 +182,8 @@ export function CommunityTourSection({
   }, [loadMacSteps]);
 
   const run = runs[0];
+  // The city strip's chosen chip, whose input and output show under it.
+  const [chosenStep, setChosenStep] = useState<StripStep>('research');
 
   // `research` writes under `agent_research`; every other step uses its name.
   const resultKey = (s: StepName) => (s === 'research' ? 'agent_research' : s);
@@ -544,7 +546,10 @@ export function CommunityTourSection({
           : `running on the Mac… ${age}`;
       }
       // What the step did, off the run — whoever ran it, page or terminal.
-      return shown.message ?? macStepNote(s as MacStep, run?.step_results[s]);
+      return (
+        shown.message ??
+        macStepNote(s as MacStep, run?.step_results[s === 'research' ? 'agent_research' : s])
+      );
     }
     if (active?.step === s) {
       return activeStale
@@ -595,6 +600,9 @@ export function CommunityTourSection({
       return (r.failed ?? 0) > 0
         ? `${filterPart} · ${r.failed} undescribed`
         : `${r.tagged ?? 0} tagged · ${filterPart}`;
+    }
+    if (s === 'resolve' && resolveRaw) {
+      return `${resolveRaw.resolved?.length ?? 0} on the map · ${resolveRaw.dropped?.length ?? 0} dropped`;
     }
     if (s === 'generate' && plannedShots.length > 0 && shotsRendered < plannedShots.length) {
       return `rendering ${shotsRendered}/${plannedShots.length} clips`;
@@ -700,7 +708,17 @@ export function CommunityTourSection({
           ? {
               steps: CITY_TOUR_STEPS,
               automatedHint:
-                'Runs the whole film on the Mac — profile, story, every fetch, script, plan, render — and cuts it off air for your review',
+                'Runs the whole film on the Mac — research, profile, story, every fetch, script, plan, render — and cuts it off air for your review',
+              // What the chosen step read and made, under the chips (phase880).
+              selected: chosenStep,
+              onSelect: setChosenStep,
+              detail: run ? (
+                <CityStepDetail
+                  step={chosenStep === 'review' ? 'plan' : chosenStep}
+                  label={CITY_TOUR_STEPS.find((x) => x.name === chosenStep)?.label ?? chosenStep}
+                  stepResults={run.step_results}
+                />
+              ) : null,
             }
           : {})}
         stateOf={stateOf}
@@ -711,19 +729,6 @@ export function CommunityTourSection({
         onRunAutomated={() => void runAutomated()}
         error={stepError}
       />
-
-      {/* What each step read and made (phase875), research to the city page —
-           under the strip, where a step is chosen. */}
-      {placeKind === 'city' && run ? (
-        <CityStepDetail
-          steps={[
-            { name: 'research', label: 'Research' },
-            { name: 'resolve', label: 'Resolve' },
-            ...CITY_TOUR_STEPS.filter((s) => s.name !== 'review'),
-          ]}
-          stepResults={run.step_results}
-        />
-      ) : null}
 
       {/* A cut made here is off air until it is reviewed (phase843). */}
       {latestAssembly?.status === 'ready' && latestAssembly.off_air ? (
@@ -746,7 +751,6 @@ export function CommunityTourSection({
       {/* A city's highlights against the photos each has (phase849): what the
            script may be written from, and what is still missing. */}
       {placeKind === 'city' ? <CityHighlightsPanel cityId={communityId} runId={run?.id} /> : null}
-
 
       {/* 3 · What the film will say. Written by plan, spoken at assembly —
            reviewable in between. Absent until plan has run. */}
@@ -809,6 +813,14 @@ function macStepNote(step: MacStep, recorded: unknown): string | undefined {
   if (!r || r.error) return undefined;
   const n = (v: unknown) => (typeof v === 'number' ? v : 0);
   switch (step) {
+    case 'research': {
+      const places = (
+        r.agents as { gemini_a?: { parsed?: { highlights?: Array<{ kind?: string }> } | null } }
+      )?.gemini_a?.parsed?.highlights;
+      if (!places) return undefined;
+      const homes = places.filter((h) => h.kind === 'homes').length;
+      return `${places.length - homes} places · ${homes} neighbourhoods`;
+    }
     case 'ingest':
       return r.pages_read === undefined
         ? undefined
