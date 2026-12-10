@@ -330,6 +330,79 @@ export function unnamedPlaces(
   return problems;
 }
 
+/** The fewest pixels a 9:16 frame may take from a photo the film opens on. */
+const OPENING_MIN_PX = 1080;
+
+/** A photo whose description shows a place from above or across the whole of it. PURE. */
+export function isWideView(description: string): boolean {
+  return /\b(aerial|drone|bird['’]?s[- ]eye|overhead|panoram\w*|skyline|from above)\b/i.test(
+    description,
+  );
+}
+
+/** How many pixels across a 9:16 frame cut from a photo keeps. PURE. */
+function frameWidth(p: { width: number | null; height: number | null }): number {
+  return Math.round(Math.min(p.width ?? 0, ((p.height ?? 0) * 9) / 16));
+}
+
+/** The photos fit to open a film on: a wide view, sharp in a 9:16 frame. PURE. */
+export function openingPhotos(places: readonly ScriptPlace[]): PoolPhoto[] {
+  return places.flatMap((place) =>
+    place.photos.filter((p) => isWideView(p.description) && frameWidth(p) >= OPENING_MIN_PX),
+  );
+}
+
+/**
+ * What is wrong with the film's first picture (phase867). Milton's first cut
+ * opened on a blurred boardwalk trail, moved by Seedance, under a line about
+ * City Hall — the prompt had asked for Seedance on the opening. Owner: 「开头要
+ * 对应地方 并且格局要有」. So the opening shot is the place line 1 names (or
+ * the city's own views), a wide view of it — from the air or across the whole
+ * of it — sharp in the frame, and a photo, not a generated clip. When no
+ * photo is wide and sharp enough, only the place and the clip are held. PURE.
+ */
+export function openingProblems(
+  lines: readonly DraftLine[],
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  cityName: string,
+): string[] {
+  const first = lines[0]?.shots?.[0];
+  if (!first?.photo) return [];
+  const place = places.find((pl) => pl.photos.some((p) => short(p.id) === first.photo));
+  const photo = place?.photos.find((p) => short(p.id) === first.photo);
+  if (!place || !photo) return [];
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/['’]s\b/g, '')
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 2);
+  const city = words(cityName);
+  const said = new Set(words(lines[0]?.say ?? ''));
+  const own = words(place.name).filter((w) => !city.includes(w));
+  const problems: string[] = [];
+  if (first.seedance) {
+    problems.push(
+      `the opening shot ${first.photo} is marked seedance — the film opens on a photo of its place; Seedance may go on a later shot of water, trees or sky`,
+    );
+  }
+  if (!place.general && own.length > 0 && !own.every((w) => said.has(w))) {
+    problems.push(
+      `the film opens on ${place.name}, which line 1 does not name — open on the place line 1 is about`,
+    );
+  }
+  const fit = openingPhotos(places);
+  if (fit.length > 0 && !fit.some((p) => p.id === photo.id)) {
+    problems.push(
+      `the opening shot ${first.photo} ("${photo.description.slice(0, 80)}") is not a wide, sharp view — open on one of ${fit
+        .map((p) => short(p.id))
+        .join(', ')}, and have line 1 name its place`,
+    );
+  }
+  return problems;
+}
+
 const NAME_STOP = new Set(
   `the of and at park school high middle elementary center centre city historic district hall
   square`.split(/\s+/),
@@ -529,7 +602,8 @@ THE LINES
 THE PHOTOS
 - Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat another NEIGHBOURHOOD's photos (a Homes line plays neighbourhoods' photos only), a Schools beat another SCHOOL's (a Schools line plays schools' photos only), any other the city's general views — never a picture of something else the line is not about.
 - A photo is used once. A place is told under one line, except the city's general views.
-- Seedance: "seedance": true on at most 3 shots, the opening first — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
+- The OPENING shot (line 1's first) is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up.
+- Seedance: "seedance": true on at most 3 shots, never the opening — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
 
 FACTS — every figure on a callout must be here exactly:
 ${JSON.stringify(input.facts)}
@@ -556,6 +630,8 @@ function scriptPrompt(input: {
   last: string | null;
   /** The owner's approved direction (phase856): the script follows it beat by beat. */
   direction?: DirectionBeat[];
+  /** Short ids of the photos fit to open the film on (phase867). */
+  opening: readonly string[];
 }): string {
   if (input.direction?.length) return directedPrompt({ ...input, direction: input.direction });
   const place = (p: ScriptPlace) =>
@@ -595,7 +671,9 @@ SAYING NUMBERS
 - A drive time from FACTS reads "~37 min · 55 at rush": the first is off-peak, the second at rush hour — say which one you use. One reading "without traffic" is just that: say so, or say "off-peak" — never as how long the commute takes.
 - The exact figure goes on the CALLOUT over the shot: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters"}. At most one callout a line; only a figure from FACTS or a place's FACT, with its source. Not every line needs one.
 
-SEEDANCE — optional: "seedance": true on at most 3 shots in the film, the opening shot first. Only a photo that is water, trees or sky in motion — a river, a waterfall, a lake, a canopy — with no people, no readable sign and no building front filling the frame.
+OPENING — the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up.
+
+SEEDANCE — optional: "seedance": true on at most 3 shots in the film, never the opening shot. Only a photo that is water, trees or sky in motion — a river, a waterfall, a lake, a canopy — with no people, no readable sign and no building front filling the frame.
 
 FACTS — say nothing that is not here, under a place, or visible in a photo's description. Every figure printed on a callout must be here or in a place's FACT exactly.
 ${JSON.stringify(input.facts)}
@@ -766,6 +844,7 @@ export async function runCityScript(
         usedOrders,
         problems,
         last,
+        opening: openingPhotos(live).map((p) => short(p.id)),
         ...(direction ? { direction } : {}),
       }),
       // The approved direction is written up by the model that set it
@@ -793,6 +872,7 @@ export async function runCityScript(
     problems = [
       ...beatProblems,
       ...placeProblems(lines, live, short, photoless, city.name),
+      ...openingProblems(lines, live, short, city.name),
       ...shapeProblems(
         lines,
         live,
