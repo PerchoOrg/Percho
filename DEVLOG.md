@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 19:10 UTC — phase873.3: V2.0 on stronger models — Gemini 4 Carbon cites what it read; the others paraphrase and cite home pages
+
+**Objective**: owner: 「你说v2引用都是编的？？你确认一下到底来源是哪里 另外 你用最好的model再试同样的v2看有没有进一步提升」, then a pasted cross-vendor model table recommending Gemini 4 Neon.
+**Where V2-Flash's quotes came from** (cited pages fetched with curl and grepped, the quotes searched on the web): some are real sentences from another page — Autrey Mill's "contains 46 acres (19 ha) of land" and Northview's opening line are Wikipedia's, cited as the official sites; some state true facts in words no page has ("Cauley Creek Park is a 203-acre riverside destination", "our most ambitious vision"); the city's home page (193 KB, read fine) holds none of them. Facts mostly true; quote and URL mostly not.
+**Corrected**: I first told the owner the model had not searched, because no answer carried `groundingMetadata` while a one-line question did. Wrong: Neon and Carbon answers carry no metadata either, yet state October 2026 events, and Carbon's `url`s are `vertexaisearch.cloud.google.com/grounding-api-redirect/…` links — search results. Absent metadata does not mean no search.
+**Also found**: the key has `gemini-4-neon`, `-carbon`, `-hydrogen` (my first model filter matched only "pro"/"flash" names and missed them); `gemini-3.7-flash` is served by `gemini-3.8-flash` (`modelVersion`). Pricing page (paid, per 1M): Neon $3 / $15, Carbon $4 / $20, Hydrogen $1.50 / $7.50, thinking billed as output; grounding 5,000 free a month then $14 per 1,000.
+**Runs** (V2.0 prompt, Johns Creek, grounded, nothing written; ✓/✗/? = quote on its page / not on it / page unreadable):
+- 3.1 Pro: 162 s, ≈ $0.31; highlights 2/7/12, known 5/5/10; facts vaguer than Flash's.
+- Neon: 254 s (past undici's 300 s header wait with `fetch` the first time; `postJson` after), ≈ $0.58; highlights 2/14/8, known 1/23/1; 21 home-page URLs. Rich, current facts (Medley 2026-10-29, the 2025 arts-centre bond vote, Census housing shares).
+- Carbon: 606 s, ≈ $0.72, `finishReason: CONTINUATION` (95k chars, cut in `film_selection`; a `continuationToken` returned); the complete sections kept. Highlights 18/1/6, known 17/3/4, differentiator/trade-off evidence 8/2/3; no home-page URL; every school level; a townhome subdivision among the homes.
+**Pages**: `demos/city-research-compare-v2/` (the five runs in a table; V2-Flash vs V2-Carbon side by side). `v1` holds phase873 vs V2-Flash.
+**Open**: Carbon's citations are redirect links that expire — they would have to be resolved to the page before storing. 606 s is past Vercel's limit; Carbon could run only as a Mac step. `CONTINUATION` needs a second request. No other vendor has a key here.
+
 ## 2026-12-10 17:30 UTC — phase873.1: the owner's "City Tour Research Prompt V2.0" benchmarked against phase873's on Johns Creek — cost and quality
 
 **Objective**: owner: 「你用这个新的一版 跑1个城市 验证下效果 告诉我cost成本大不大」, with a pasted V2.0 prompt (~4,500 words: comparison cities, differentiators, residential character, trade-offs, film priority / visual hook, media rights, location scope, evidence records for every item, a 30-field schema).
