@@ -43,7 +43,8 @@
     "city:schools": "tsx ../../scripts/admin/build-city-schools.ts",
     "city:crime": "tsx ../../scripts/admin/import-city-crime.ts",
     "city:photos": "tsx ../../scripts/admin/city-photos.ts",
-    "city:around": "tsx ../../scripts/admin/city-around.ts"
+    "city:around": "tsx ../../scripts/admin/city-around.ts",
+    "city:drives": "tsx ../../scripts/admin/city-drives.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

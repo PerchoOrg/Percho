@@ -8,7 +8,9 @@
  * narrow on purpose:
  *
  *   figures    the Census Bureau's services, read by code (`lib/cities/census`)
- *   drives     OSRM's road network, without traffic — never a guessed rush hour
+ *   drives     Google's Routes service, off-peak and at rush (phase865,
+ *              `lib/cities/drive-times`); OSRM's free-flow minutes only when
+ *              Google does not answer — never a guessed rush hour
  *   research   rankings, history, plans, ranked schools, graduation rates: the
  *              model searches, and every item must name the page it is on and
  *              quote it. The page is fetched and the item is kept only when
@@ -32,6 +34,7 @@ import {
   withoutRefused,
 } from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
+import { driveTimes, driveValue } from '@/lib/cities/drive-times';
 import { researchedHighlights } from '@/lib/cities/highlights';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
@@ -40,14 +43,23 @@ import { type RunRow, type TourDb, saveStep } from './shared';
 
 export const cityFundamentalsSchema = cityProfileSchema.omit({ film: true });
 
-/** Where a metro's drives are measured to. Georgia's cities are Atlanta's. */
-const ANCHORS: Record<string, Array<{ name: string; lat: number; lng: number }>> = {
-  GA: [
-    { name: 'Downtown Atlanta', lat: 33.749, lng: -84.388 },
-    { name: 'Hartsfield-Jackson', lat: 33.6407, lng: -84.4277 },
-    { name: 'Buckhead', lat: 33.847, lng: -84.362 },
-    { name: 'Perimeter Center', lat: 33.9235, lng: -84.341 },
-  ],
+/**
+ * Where a metro's drives are measured to, and the clock its rush hour keeps.
+ * Georgia's cities are Atlanta's.
+ */
+export const ANCHORS: Record<
+  string,
+  { zone: string; places: Array<{ name: string; lat: number; lng: number }> }
+> = {
+  GA: {
+    zone: 'America/New_York',
+    places: [
+      { name: 'Downtown Atlanta', lat: 33.749, lng: -84.388 },
+      { name: 'Hartsfield-Jackson', lat: 33.6407, lng: -84.4277 },
+      { name: 'Buckhead', lat: 33.847, lng: -84.362 },
+      { name: 'Perimeter Center', lat: 33.9235, lng: -84.341 },
+    ],
+  },
 };
 
 interface Cited {
@@ -242,10 +254,31 @@ export async function buildCityFundamentals(
   }
   const blocks = censusBlocks(census);
 
-  // Drives, on the road network and without traffic.
-  const anchors = ANCHORS[city.state] ?? [];
-  const gettingAround: Array<{ label: string; value: string }> = [];
-  if (anchors.length > 0) {
+  // Drives, off-peak and at rush. The feed card prints their mean; a city
+  // without them had a card one figure short (Roswell, phase865).
+  const metro = ANCHORS[city.state];
+  const anchors = metro?.places ?? [];
+  const gettingAround: Array<{
+    label: string;
+    value: string;
+    minutes?: { min: number; max: number };
+  }> = [];
+  if (metro) {
+    try {
+      for (const a of anchors) {
+        const d = await driveTimes(city, a, metro.zone);
+        gettingAround.push({
+          label: `${a.name} · ${d.miles} mi`,
+          value: driveValue(d),
+          minutes: { min: d.min, max: d.max },
+        });
+      }
+    } catch (err) {
+      gettingAround.length = 0;
+      warnings.push(`drive times with traffic not read: ${(err as Error).message}`);
+    }
+  }
+  if (anchors.length > 0 && gettingAround.length === 0) {
     try {
       const points = [city, ...anchors].map((p) => `${p.lng},${p.lat}`).join(';');
       const res = await fetch(
