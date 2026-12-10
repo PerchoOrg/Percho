@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 17:30 UTC — phase873.1: the owner's "City Tour Research Prompt V2.0" benchmarked against phase873's on Johns Creek — cost and quality
+
+**Objective**: owner: 「你用这个新的一版 跑1个城市 验证下效果 告诉我cost成本大不大」, with a pasted V2.0 prompt (~4,500 words: comparison cities, differentiators, residential character, trade-offs, film priority / visual hook, media rights, location scope, evidence records for every item, a 30-field schema).
+**Actions**: one grounded call each on Johns Creek, at the same time, as `askJson` asks (gemini-3.7-flash, thinking budget 8,192, temperature 0.4; V2 given 48k answer tokens so it was not cut). Nothing written to the database. Every highlight's / known place's / evidence record's `quote` checked on its live page with `readPage` + `supportedBy` (the `profile` step's check).
+**Results**:
+- Time: phase873 161 s, V2 156 s. Both under Vercel's 240 s, with little room.
+- Tokens: phase873 4,588 in (3,906 cached) / 4,897 answer + 14,991 thinking; V2 8,889 in (5,017 cached) / 19,846 answer + 4,148 thinking. The thinking budget is not a cap — phase873's call thought 15k against 8,192.
+- Cost at the pricing page's Flash rate (3.7 is not listed; 3.8 Flash $0.75 in / $3.75 out incl. thinking, through 2026-12-31, doubling 2027-01-01): phase873 ≈ $0.075, V2 ≈ $0.093 a city (2027: $0.15 / $0.19). Search grounding: 5,000 free a month across Gemini 3 models, then $14 per 1,000. Neither answer carried `groundingMetadata`, so the number of searches is unknown.
+- Citations: phase873 cited deep pages (22 distinct apart from one), 16 of 22 unreadable by our fetcher (403s, script-built pages), 2 of the 6 readable say the quote. V2 cited the city's home page for most items — 1 of 13 readable highlight quotes, 1 of 21 known, 1 of 5 differentiator/trade-off quotes on their page.
+- Content: V2 alone gave comparison cities (Alpharetta, Roswell, Peachtree Corners, Duluth), three differentiators (an office-park origin, river parkland, a town centre retrofitted from Technology Park), three neutral trade-offs and takeaways — the strongest material in either answer. V2 dropped the elementary school its own rules require and wrote "luxury", "premier"; phase873 wrote "Georgia's highest-achieving public schools" in its angle and a school "ranks among Georgia's top five".
+- Downstream: V2's highlights/known keep `name`/`kind`/`fact`/`url`/`quote`/`source`, so `parseHighlights` reads it; everything new is unused by any step today, and its angle/takeaways overlap the `story` step's direction.
+**Not changed**: the prompt on main stays phase873's — the owner decides what of V2 to take.
+
 ## 2026-12-10 16:40 UTC — phase873: a city's research is one question again — Johns Creek's November prompt and Roswell's highlights prompt merged
 
 **Objective**: owner: 「agent research 的prompt变了 johns creek的和roswell的不一样 你都看看列出来区别 我们要优化一下然后统一」, then on the comparison 「15个poi还是要的 给我看两个版本的prompt 然后 融合成一个更好的」, then 「做」 on the merged draft.
