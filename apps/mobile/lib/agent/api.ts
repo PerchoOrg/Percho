@@ -4,6 +4,7 @@
  * carries the session token; the server acts only for the user it names.
  * Shapes mirror `apps/web/lib/agent-films/server.ts`.
  */
+import type { FinderFilters, FinderKind } from "@percho/shared/finder";
 import { apiBase } from "../api/base";
 import { supabase } from "../supabase";
 
@@ -457,3 +458,121 @@ export const createVoice = (samplePath: string, consentPath: string) =>
 
 export const deleteVoice = () =>
 	call<{ agent: AgentCard }>("/voice", { method: "DELETE" });
+
+// ─── Community Picks (phase888) ──────────────────────────────────────────────
+// An agent's list of filmed communities for one client, shared as one link.
+// Shapes mirror `apps/web/lib/picks/server.ts`.
+
+export type PickTile = {
+	id: string;
+	slug: string;
+	name: string;
+	/** "Suwanee, GA" */
+	place: string;
+	cover: string;
+	price: string | null;
+	/** "A+ schools", "6 min to I-85" */
+	facts: string[];
+	/** Active homes there in the list's budget. */
+	homes: number;
+	homesAll: number;
+};
+
+export type PickHome = {
+	id: string;
+	communityId: string;
+	price: number | null;
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	address: string | null;
+	photo: string | null;
+	mls: string | null;
+	office: string | null;
+	listedAt: string;
+};
+
+export type PickListItem = {
+	id: string;
+	code: string;
+	/** `https://www.percho.co/p/<code>` */
+	url: string;
+	clientName: string;
+	title: string;
+	communities: number;
+	liked: number;
+	passed: number;
+	notes: number;
+	watched: number;
+	openedAt: string | null;
+	/** Homes in budget the client has not been sent. */
+	newHomes: number;
+	closed: boolean;
+	createdAt: string;
+};
+
+export type PickReaction = {
+	verdict: "like" | "pass" | null;
+	note: string | null;
+	watchedAt: string | null;
+	openedHomes: { id: string; address: string | null }[];
+};
+
+export type PickDetail = PickListItem & {
+	note: string | null;
+	/** The conditions the list was found by. */
+	filters: FinderFilters;
+	kind: FinderKind;
+	watchNew: boolean;
+	sentAt: string;
+	places: (PickTile & { reaction: PickReaction | null })[];
+	fresh: PickHome[];
+	followers: number;
+};
+
+export type PickCreate = {
+	clientName: string;
+	title?: string;
+	note?: string;
+	filters: FinderFilters;
+	kind: FinderKind;
+	communityIds: string[];
+	watchNew: boolean;
+};
+
+export const listPicks = () => call<{ picks: PickListItem[] }>("/picks");
+
+export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
+	call<{ places: PickTile[]; title: string }>("/picks/preview", {
+		method: "POST",
+		body: { filters, kind },
+	});
+
+export const createPick = (input: PickCreate) =>
+	call<{ pick: PickDetail }>("/picks", { method: "POST", body: input });
+
+export const getPick = (id: string) =>
+	call<{ pick: PickDetail }>(`/picks/${id}`);
+
+export const updatePick = (
+	id: string,
+	patch: Partial<{
+		clientName: string;
+		title: string;
+		note: string | null;
+		communityIds: string[];
+		watchNew: boolean;
+		closed: boolean;
+	}>,
+) =>
+	call<{ pick: PickDetail }>(`/picks/${id}`, { method: "PATCH", body: patch });
+
+export const deletePick = (id: string) =>
+	call<{ deleted: true }>(`/picks/${id}`, { method: "DELETE" });
+
+/** The agent sent `sent` of the new homes and passed over `skipped`. */
+export const sendPickHomes = (id: string, sent: string[], skipped: string[]) =>
+	call<{ pick: PickDetail }>(`/picks/${id}/send`, {
+		method: "POST",
+		body: { sent, skipped },
+	});

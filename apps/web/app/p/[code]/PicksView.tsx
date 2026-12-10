@@ -1,0 +1,455 @@
+'use client';
+
+import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
+import { FmlsLogo } from '@/app/_components/FmlsListingTag';
+/**
+ * The page of an agent's Community Picks (phase888) — see `page.tsx`.
+ *
+ * Every answer the client gives is saved as it is given (a heart, a pass, a
+ * note) and the page tells the agent's side what was looked at: the list
+ * opened, a tour played, a home opened. Nothing waits on those calls; a
+ * failed one leaves the page as the client left it.
+ */
+import { attachHls } from '@/app/_components/attach-hls';
+import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
+import type { WatchCta } from '@/lib/share/app-links';
+import { fmlsNumberLabel } from '@percho/shared/fmls';
+import { useEffect, useRef, useState } from 'react';
+
+type OpenPage = Extract<PickPage, { closed: false }>;
+type Verdict = 'like' | 'pass' | null;
+
+const GREEN = '#0E4534';
+
+function post(code: string, path: string, body: unknown): Promise<boolean> {
+  return fetch(`/api/picks/${code}/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+    .then((r) => r.ok)
+    .catch(() => false);
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join('');
+
+const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+export function PicksView({ page, cta }: { page: OpenPage; cta: WatchCta }) {
+  useEffect(() => {
+    void post(page.code, 'seen', {});
+  }, [page.code]);
+
+  const { agent } = page;
+  return (
+    <main className="min-h-[100dvh] bg-white text-[#111]">
+      <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[560px] items-center gap-3 px-4 py-2.5">
+          {agent.photoUrl ? (
+            <img
+              src={agent.photoUrl}
+              alt=""
+              className="h-10 w-10 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D9E3DE] text-[14px] font-bold"
+              style={{ color: GREEN }}
+            >
+              {initials(agent.name)}
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
+            {agent.brokerage ? (
+              <p className="truncate text-[12px] text-[#5E5E5E]">{agent.brokerage}</p>
+            ) : null}
+          </div>
+          {agent.phone ? (
+            <>
+              <Pill href={`sms:${agent.phone}`}>Text</Pill>
+              <Pill href={`tel:${agent.phone}`}>Call</Pill>
+            </>
+          ) : (
+            <Pill href={`mailto:${agent.email}`}>Email</Pill>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
+        <h1 className="text-[24px] font-bold leading-tight">{page.title}</h1>
+        <p className="mt-1 text-[13px] text-[#5E5E5E]">
+          {[`Picked for ${page.clientName}`, ...page.criteria].join(' · ')}
+        </p>
+        {page.note ? (
+          <p
+            className="mt-3 whitespace-pre-line border-l-[3px] pl-3 text-[15px] leading-[1.5]"
+            style={{ borderColor: GREEN }}
+          >
+            {page.note}
+          </p>
+        ) : null}
+
+        <div className="mt-5 space-y-5">
+          {page.places.map((place) => (
+            <PlaceCard key={place.id} code={page.code} place={place} />
+          ))}
+        </div>
+
+        <Follow
+          code={page.code}
+          count={page.places.length}
+          agentFirst={agent.name.split(' ')[0] ?? agent.name}
+        />
+
+        <a
+          href={cta.href}
+          className="mt-3 block rounded-xl border-[1.5px] py-3 text-center text-[16px] font-semibold"
+          style={{ borderColor: GREEN, color: GREEN }}
+        >
+          {cta.wechat ? cta.label : 'Open in the Percho app'}
+        </a>
+        <p className="mt-1.5 text-center text-[12px] text-[#737373]">{cta.note}</p>
+
+        <FmlsDisclosure variant="results" className="mt-8" />
+      </div>
+    </main>
+  );
+}
+
+function Pill({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      className="shrink-0 rounded-full border-[1.5px] px-3 py-1 text-[13px] font-semibold"
+      style={{ borderColor: GREEN, color: GREEN }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function PlaceCard({ code, place }: { code: string; place: PickPagePlace }) {
+  const [playing, setPlaying] = useState(false);
+  const [homesOpen, setHomesOpen] = useState(false);
+  const [verdict, setVerdict] = useState<Verdict>(place.reaction.verdict);
+  const [note, setNote] = useState(place.reaction.note ?? '');
+  const [saved, setSaved] = useState(place.reaction.note ?? '');
+  const [writing, setWriting] = useState(false);
+
+  const choose = (v: Exclude<Verdict, null>) => {
+    const next = verdict === v ? null : v;
+    setVerdict(next);
+    void post(code, 'react', { communityId: place.id, verdict: next });
+  };
+  const saveNote = () => {
+    const text = note.trim();
+    setSaved(text);
+    setWriting(false);
+    void post(code, 'react', { communityId: place.id, note: text || null });
+  };
+
+  const homes = place.homesInBudget;
+  const outside = place.homesAll - homes.length;
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-[#E2E2E2]">
+      {playing && place.film ? (
+        <Film
+          url={place.film.url}
+          poster={place.film.poster}
+          onStart={() => void post(code, 'seen', { communityId: place.id, watched: true })}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => place.film && setPlaying(true)}
+          className="relative block aspect-[4/3] w-full bg-[#ddd] bg-cover bg-center text-left"
+          style={{ backgroundImage: `url(${place.cover})` }}
+          aria-label={`Watch the ${place.name} tour`}
+        >
+          {place.film ? (
+            <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3.5 py-1.5 text-[14px] font-semibold text-white">
+              ▶ Watch tour
+            </span>
+          ) : null}
+        </button>
+      )}
+
+      <div className="px-3.5 pb-3.5 pt-3">
+        <h2 className="text-[19px] font-bold leading-tight">{place.name}</h2>
+        <p className="text-[13px] text-[#5E5E5E]">{place.place}</p>
+
+        <div className="mt-2.5 flex gap-2">
+          {place.price ? <Figure value={place.price} label="asking" /> : null}
+          {place.facts.slice(0, 2).map((f) => {
+            // "A+ schools", "6 min to I-85": the figure, then what it is.
+            const m = /^(\S+(?: min)?)\s+(.*)$/.exec(f);
+            return <Figure key={f} value={m?.[1] ?? f} label={m?.[2] ?? ''} />;
+          })}
+        </div>
+
+        {homes.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setHomesOpen((o) => !o)}
+            className="mt-3 text-[14px] font-semibold"
+            style={{ color: GREEN }}
+          >
+            {homes.length} {homes.length === 1 ? 'home' : 'homes'} for sale in your budget{' '}
+            {homesOpen ? '▾' : '›'}
+          </button>
+        ) : (
+          <p className="mt-3 text-[14px] text-[#5E5E5E]">
+            No homes for sale in your budget right now
+          </p>
+        )}
+        {homesOpen ? (
+          <div className="mt-1">
+            {homes.map((h) => (
+              <HomeRow
+                key={h.id}
+                home={h}
+                onOpen={() => void post(code, 'seen', { communityId: place.id, homeId: h.id })}
+              />
+            ))}
+            {outside > 0 ? (
+              <p className="pt-2 text-[13px] text-[#5E5E5E]">
+                {outside} more for sale here outside your budget
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="mt-3 flex gap-2">
+          <Choice on={verdict === 'like'} onClick={() => choose('like')} tone="like">
+            ♥ Like
+          </Choice>
+          <Choice on={verdict === 'pass'} onClick={() => choose('pass')} tone="pass">
+            ✕ Not for us
+          </Choice>
+          <Choice on={writing || saved !== ''} onClick={() => setWriting((w) => !w)} tone="note">
+            ✎ Note
+          </Choice>
+        </div>
+        {saved && !writing ? (
+          <p className="mt-2 rounded-lg bg-[#F2F2F2] px-3 py-2 text-[14px] leading-[1.45]">
+            {saved}
+          </p>
+        ) : null}
+        {writing ? (
+          <div className="mt-2">
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={1000}
+              rows={3}
+              placeholder={`A note for your agent about ${place.name}`}
+              className="w-full rounded-lg bg-[#F2F2F2] px-3 py-2 text-[16px] outline-none"
+            />
+            <button
+              type="button"
+              onClick={saveNote}
+              className="mt-1.5 w-full rounded-xl py-2.5 text-[15px] font-semibold text-white"
+              style={{ background: GREEN }}
+            >
+              Save note
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="flex-1 rounded-lg bg-[#F2F2F2] px-2.5 py-1.5">
+      <p className="text-[15px] font-bold leading-tight">{value}</p>
+      <p className="text-[11px] text-[#5E5E5E]">{label}</p>
+    </div>
+  );
+}
+
+function Choice({
+  on,
+  onClick,
+  tone,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  tone: 'like' | 'pass' | 'note';
+  children: string;
+}) {
+  const active =
+    tone === 'like'
+      ? 'border-[#B3261E] bg-[#FCEDEC] text-[#B3261E]'
+      : tone === 'pass'
+        ? 'border-[#111] bg-[#F2F2F2] text-[#111]'
+        : 'border-[#0E4534] text-[#0E4534]';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`flex-1 rounded-xl border py-2 text-[14px] font-semibold ${on ? active : 'border-[#E2E2E2] text-[#111]'}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function HomeRow({ home, onOpen }: { home: PickPageHome; onOpen: () => void }) {
+  const specs = [
+    home.beds ? `${home.beds} bd` : null,
+    home.baths ? `${home.baths} ba` : null,
+    home.sqft ? `${home.sqft.toLocaleString('en-US')} sq ft` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const number = fmlsNumberLabel(home.mls);
+  const body = (
+    <>
+      <span
+        className="h-[78px] w-[104px] shrink-0 rounded-lg bg-[#E5E5E5] bg-cover bg-center"
+        style={home.photo ? { backgroundImage: `url(${home.photo})` } : undefined}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="text-[16px] font-bold">
+            {home.price ? money(home.price) : 'Price on request'}
+          </span>
+          {home.isNew ? (
+            <span
+              className="rounded px-1.5 text-[11px] font-bold text-white"
+              style={{ background: GREEN }}
+            >
+              NEW
+            </span>
+          ) : null}
+        </span>
+        {specs ? <span className="block text-[13px] text-[#5E5E5E]">{specs}</span> : null}
+        {home.address ? (
+          <span className="block truncate text-[13px] text-[#5E5E5E]">{home.address}</span>
+        ) : null}
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-[#737373]">
+          {number ? (
+            <>
+              <FmlsLogo height={12} />
+              <span>{number}</span>
+            </>
+          ) : null}
+          {home.office ? <span>· Listing courtesy of {home.office}</span> : null}
+        </span>
+      </span>
+    </>
+  );
+  return home.path ? (
+    <a
+      href={home.path}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onOpen}
+      className="flex gap-3 border-b border-[#E2E2E2] py-2.5 last:border-0"
+    >
+      {body}
+    </a>
+  ) : (
+    <div className="flex gap-3 border-b border-[#E2E2E2] py-2.5 last:border-0">{body}</div>
+  );
+}
+
+/** The tour, played in the card where the cover was; the tap that opened it lets it play with sound. */
+function Film({ url, poster, onStart }: { url: string; poster: string; onStart: () => void }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const started = useRef(false);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    const teardown = attachHls(video, url, { hd: true });
+    void video.play().catch(() => {});
+    return teardown;
+  }, [url]);
+  return (
+    // biome-ignore lint/a11y/useMediaCaption: the tours carry no caption track; the narration is the soundtrack.
+    <video
+      ref={ref}
+      poster={poster}
+      controls
+      playsInline
+      onPlay={() => {
+        if (started.current) return;
+        started.current = true;
+        onStart();
+      }}
+      className="block aspect-[4/5] max-h-[78dvh] w-full bg-black object-contain"
+    />
+  );
+}
+
+function Follow({ code, count, agentFirst }: { code: string; count: number; agentFirst: string }) {
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState('sending');
+    setState((await post(code, 'follow', { email, website })) ? 'done' : 'failed');
+  };
+  return (
+    <section className="mt-8 rounded-2xl border border-[#E2E2E2] p-4">
+      <h2 className="text-[18px] font-bold">
+        Follow {count === 1 ? 'this community' : `these ${count} communities`}
+      </h2>
+      {state === 'done' ? (
+        <p className="mt-1 text-[14px] text-[#5E5E5E]">
+          Done. We’ll email you when a home lists in your budget here.
+        </p>
+      ) : (
+        <form onSubmit={submit}>
+          <p className="mt-1 text-[14px] text-[#5E5E5E]">
+            Get an email when a home lists in your budget. {agentFirst} still sends you picks too.
+          </p>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Your email"
+            autoComplete="email"
+            className="mt-3 w-full rounded-xl bg-[#F2F2F2] px-3 py-2.5 text-[16px] outline-none"
+          />
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            className="hidden"
+          />
+          <button
+            type="submit"
+            disabled={state === 'sending'}
+            className="mt-2 w-full rounded-xl py-3 text-[16px] font-semibold text-white disabled:opacity-60"
+            style={{ background: GREEN }}
+          >
+            Follow
+          </button>
+          {state === 'failed' ? (
+            <p className="mt-2 text-[13px] text-[#B3261E]">
+              That didn’t go through. Please try again.
+            </p>
+          ) : null}
+        </form>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import type { PickListItem } from "./api";
+import {
+	ago,
+	answeredLine,
+	homeSpecs,
+	initials,
+	pickLine,
+	sendText,
+} from "./picks";
+
+const now = Date.parse("2026-12-10T22:00:00Z");
+const item: PickListItem = {
+	id: "p",
+	code: "abc",
+	url: "https://www.percho.co/p/abc",
+	clientName: "Lily & Tom Chen",
+	title: "Suwanee under $750K",
+	communities: 5,
+	liked: 2,
+	passed: 1,
+	notes: 1,
+	watched: 3,
+	openedAt: "2026-12-10T20:00:00Z",
+	newHomes: 0,
+	closed: false,
+	createdAt: "2026-12-09T22:00:00Z",
+};
+
+describe("ago", () => {
+	it("reads minutes, hours and days", () => {
+		expect(ago("2026-12-10T21:59:30Z", now)).toBe("just now");
+		expect(ago("2026-12-10T21:48:00Z", now)).toBe("12 min ago");
+		expect(ago("2026-12-10T20:00:00Z", now)).toBe("2 h ago");
+		expect(ago("2026-12-09T22:00:00Z", now)).toBe("yesterday");
+		expect(ago("2026-12-06T22:00:00Z", now)).toBe("4 days ago");
+	});
+});
+
+describe("pickLine / answeredLine", () => {
+	it("says how many communities and when it was opened", () => {
+		expect(pickLine(item, now)).toBe("5 communities · opened 2 h ago");
+		expect(pickLine({ ...item, openedAt: null, communities: 1 }, now)).toBe(
+			"1 community · not opened yet",
+		);
+		expect(pickLine({ ...item, closed: true }, now)).toBe(
+			"5 communities · closed",
+		);
+	});
+	it("says what the client answered, or nothing", () => {
+		expect(answeredLine(item)).toBe("♥ 2 · 1 note");
+		expect(answeredLine({ liked: 0, notes: 0 })).toBe("");
+	});
+});
+
+describe("homeSpecs / sendText / initials", () => {
+	it("writes rooms and size", () => {
+		expect(homeSpecs({ beds: 4, baths: 4, sqft: 2235 })).toBe(
+			"4 bd · 4 ba · 2,235 sq ft",
+		);
+		expect(homeSpecs({ beds: null, baths: null, sqft: null })).toBe("");
+	});
+	it("puts the link under the message", () => {
+		expect(sendText(" Two new ones ", "u")).toBe("Two new ones\n\nu");
+		expect(sendText("", "u")).toBe("u");
+	});
+	it("takes two initials from words that start with a letter", () => {
+		expect(initials("Lily & Tom Chen")).toBe("LT");
+		expect(initials("marcus")).toBe("M");
+	});
+});

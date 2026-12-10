@@ -1,0 +1,33 @@
+/**
+ * POST /api/mobile/agent/picks/<id>/send — the agent sent some of a list's
+ * new homes to the client (by the share sheet, with the list's link) and
+ * passed over the rest (phase888). The sent ones show NEW on the client's
+ * page; neither is new again.
+ *
+ *   body { sent: uuid[], skipped: uuid[] } → 200 { pick: PickDetail } | 400 | 404
+ */
+import { requireAgent } from '@/lib/agent-films/server';
+import { failed, readBody } from '@/lib/picks/http';
+import { sendHomes } from '@/lib/picks/server';
+import { pickSendSchema } from '@/lib/zod/community-picks';
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAgent(req);
+  if ('response' in auth) return auth.response;
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id))
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  const body = await readBody(req, pickSendSchema);
+  if ('response' in body) return body.response;
+  try {
+    const pick = await sendHomes(auth.agent.id, id, body.data.sent, body.data.skipped);
+    return pick
+      ? NextResponse.json({ pick })
+      : NextResponse.json({ error: 'not_found' }, { status: 404 });
+  } catch (err) {
+    return failed('send', err);
+  }
+}

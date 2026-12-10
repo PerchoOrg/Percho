@@ -1,0 +1,33 @@
+/**
+ * POST /api/mobile/agent/picks/preview — the filmed communities that pass the
+ * Search finder's conditions, as an agent picks them for a client (phase888):
+ * each with its card's figures and its Active homes in the budget counted.
+ *
+ *   body { filters, kind } → 200 { places: PickTile[], title } | 400 | 401 | 403
+ *
+ * `title` is what the list is called if the agent writes none.
+ */
+import { requireAgent } from '@/lib/agent-films/server';
+import { failed, readBody } from '@/lib/picks/http';
+import { defaultTitle } from '@/lib/picks/rules';
+import { previewPicks } from '@/lib/picks/server';
+import { pickPreviewSchema } from '@/lib/zod/community-picks';
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+export async function POST(req: Request) {
+  const auth = await requireAgent(req);
+  if ('response' in auth) return auth.response;
+  const body = await readBody(req, pickPreviewSchema);
+  if ('response' in body) return body.response;
+  try {
+    const { filters, kind } = body.data;
+    return NextResponse.json({
+      places: await previewPicks(filters, kind),
+      title: defaultTitle(filters),
+    });
+  } catch (err) {
+    return failed('preview', err);
+  }
+}

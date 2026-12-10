@@ -30,6 +30,7 @@
     "film:review": "tsx ../../scripts/admin/film-review.ts",
     "spotlights": "tsx ../../scripts/admin/run-spotlights.ts",
     "share-cuts": "tsx ../../scripts/admin/run-share-cuts.ts",
+    "picks:notify": "tsx ../../scripts/admin/notify-community-picks.ts",
     "requests:notify": "tsx ../../scripts/admin/notify-community-requests.ts",
     "mac-report": "tsx ../../scripts/admin/mac-report.ts",
     "city:profile": "tsx ../../scripts/admin/upsert-city-profile.ts",
