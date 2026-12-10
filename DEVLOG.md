@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 01:25 UTC — phase866: a new city's research adds the wide search to the direction's places; filmed communities and FMLS neighbourhoods by the city's limits — Milton's first cut, off air
+
+**Objective**: owner 「milton」 (next city after Roswell, order of 2026-11-27), then 「做」 on the fixes below.
+**Actions**:
+- `pnpm city:add "Milton" GA` → `milton-ga` (e0438252), inactive.
+- First `--steps film` (run 3163560e) stopped at `script` after nine drafts: 7 places, 53 photos. The direction names 7–10 places and since phase856 research took only those; Roswell had worked on earlier runs' 30 places. Homes lines had no neighbourhood photos: White Columns (Milton's by its limits) is `communities.city` Alpharetta and FMLS files it under Alpharetta too, so neither the filmed-community link nor the feed search (`City eq 'Milton'`, name "White Columns Country Club") found it.
+- `research.ts`: `storyResearch` also runs the wide two-call highlights search (`findCityHighlights`, split out of `cityHighlightResearch`) and appends its places after the direction's (whose `highlight:<i>` numbers stay).
+- `city-homes.ts`: filmed communities are those inside the city's limits (mailing city only where there are no limits or no point); FMLS neighbourhood listings are searched without the City filter and kept by their own point inside the limits; the name is also tried without "Country Club" / "Golf & Country Club" / "Subdivision" … (`subdivisionNames`, tested). A failed filmed-community read now stops the step instead of reading as "none".
+- Run a1337de8: profile (TIGERweb timed out once on run 7cfd0dd6, fine on retry) → story 10 beats → research 23 resolved → listings 60 photos of 6 neighbourhoods → 181 fingerprinted → script draft 6: 10 lines, 27 shots of 10 places, 102 s, Overview → Homes → Schools → Life → Commute → plan/generate → assemble failed on a Storage 544 for one clip; `--steps assemble` again: assembly a923e62a, 27 of 27 shots, Stream 770bf1d1…, off air. `page` wrote 15 schools, hazards, everyday places and 24 place notes.
+- Review page `apps/web/public/demos/milton-city-review-v1/`.
+**Issues**: the in-chain `listings` linked 0 filmed communities although the same query run by hand finds White Columns; run alone it linked 1. The read's error was swallowed (hence the new check) — most likely a failed read under load, not proven.
+**Findings on the cut (for the owner, nothing re-rendered)**: the film opens on a Commons boardwalk-trail photo filed under Milton City Hall (`shots` files a Commons find on its beat's first place; in run 3163560e the same photo was Birmingham Park's); a Commons "Milton" city view of a stone castle sits under the name-story line — likely another Milton; the rent callout is over a country-club pool; the Schools line names Innovation Academy (Alpharetta, 2.7 mi) and leaves out Cambridge High (Milton's other high school); the parks line shows a power-line corridor; the film ends on a plain residential street. No current ranking stood in `profile`.
+**Next steps**: his review at percho.co/demos/milton-city-review-v1/; findings he wants fixed become rules (Commons identity check on city views and beat finds; Schools only schools inside the limits).
+
 ## 2026-12-10 00:03 UTC — phase865: a city's drives off-peak and at rush from Google's Routes service; Roswell's card gets its third figure
 
 **Objective**: owner: 「roswell卡片上方只有两个数字」. The city card's third figure is the mean of `gettingAround`'s Downtown Atlanta `minutes` (off-peak, rush); the `profile` step (phase843) wrote OSRM free-flow rows ("about 33 min without traffic") with no `minutes`, so `driveCell` had nothing.

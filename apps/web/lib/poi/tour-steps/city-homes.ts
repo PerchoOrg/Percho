@@ -41,12 +41,13 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
 
   // The city's filmed communities: their gallery place, as it stands.
   const limits = await cityLimits(sb, city.id);
-  const { data: communities } = await sb
+  const { data: communities, error: filmedErr } = await sb
     .from('communities')
     .select('id, name, city, lat, lng, tour_assemblies!inner(status, agent_film_id)')
     .eq('state', city.state)
     .eq('tour_assemblies.status', 'ready')
     .is('tour_assemblies.agent_film_id', null);
+  if (filmedErr) return { error: 'read_failed', message: `filmed communities: ${filmedErr.message}` };
   const filmed = (communities ?? [])
     // `communities.city` is the mailing city — White Columns is Milton's by
     // its limits and Alpharetta's by post, and was missed (phase866). The
