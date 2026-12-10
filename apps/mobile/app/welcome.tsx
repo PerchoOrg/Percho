@@ -16,6 +16,12 @@
  * gets, not what they can do (phase884, owner: 「要让人看的是benefits 不是
  * actions」), with no subtitle (「不要小标题解释」); words from
  * `/demos/role-choice-v4`.
+ *
+ * Not "buying": 「不一定buy可能rent 可能旅居」 — the card is "I'm moving", and
+ * both buttons just say Continue (phase887). Type a step larger again so the
+ * cards are less empty on a big phone (「两个部分都有很多空白」): lines 19 on
+ * 25, card titles 30 — on an iPhone 15 the pair just fits; a 13 mini
+ * scrolls a little.
  */
 import { Stack, router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -94,8 +100,8 @@ export default function WelcomeScreen() {
 			style={styles.screen}
 			contentContainerStyle={{
 				flexGrow: 1,
-				paddingTop: insets.top + 24,
-				paddingBottom: insets.bottom + 24,
+				paddingTop: insets.top + 16,
+				paddingBottom: insets.bottom + 12,
 				paddingHorizontal: 20,
 			}}
 		>
@@ -103,15 +109,15 @@ export default function WelcomeScreen() {
 			<Text style={styles.title}>Welcome to Percho</Text>
 
 			<Choice
-				title="I’m buying a home"
+				title="I’m moving"
 				points={BUYER}
-				cta="Continue as a buyer"
+				cta="Continue"
 				onPress={() => answer("buyer")}
 			/>
 			<Choice
 				title="I’m a real estate agent"
 				points={AGENT}
-				cta="Continue as an agent"
+				cta="Continue"
 				onPress={() => answer("agent")}
 			/>
 		</ScrollView>
@@ -135,26 +141,33 @@ const styles = StyleSheet.create({
 	},
 	choiceTitle: {
 		...textStyles.title2,
+		fontSize: 30,
 		color: colors.accent,
 		marginBottom: 4,
 	},
-	point: { flexDirection: "row", alignItems: "flex-start", marginTop: 8 },
+	point: { flexDirection: "row", alignItems: "flex-start", marginTop: 12 },
 	dot: {
-		width: 6,
-		height: 6,
-		borderRadius: 3,
+		width: 7,
+		height: 7,
+		borderRadius: 4,
 		backgroundColor: colors.accent,
 		marginTop: 9,
 		marginRight: 12,
 	},
-	pointTxt: { ...textStyles.body, color: colors.ink, flex: 1 },
+	pointTxt: {
+		...textStyles.body,
+		fontSize: 19,
+		lineHeight: 25,
+		color: colors.ink,
+		flex: 1,
+	},
 	cta: {
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,
-		minHeight: 48,
+		minHeight: 52,
 		alignItems: "center",
 		justifyContent: "center",
-		marginTop: 14,
+		marginTop: 16,
 	},
 	ctaTxt: { ...textStyles.headline, color: colors.onCard },
 });
