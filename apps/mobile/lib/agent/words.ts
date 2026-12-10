@@ -45,3 +45,17 @@ export const STATE_LABEL = {
 	not_published: "Needs changes",
 	off: "Off",
 } as const;
+
+/**
+ * An agent's lists of communities for a client (phase888). Owner 2026-12-10,
+ * picking the name off `/demos/client-picks-v2`: 「a」 — "Community Picks",
+ * the words the agent card on the first open already uses.
+ */
+export const PICKS = {
+	section: "COMMUNITY PICKS",
+	create: "New picks for a client",
+	one: "Community Picks",
+	watch: "Watch for new homes",
+	watchLine:
+		"We’ll email you when one lists in budget here. You choose what to send.",
+} as const;

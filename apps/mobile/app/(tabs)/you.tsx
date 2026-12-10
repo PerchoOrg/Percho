@@ -87,7 +87,8 @@ import { CardCorner } from "../../components/cards/CardCorner";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
 import { LikedPlacesSheet } from "../../components/you/LikedPlacesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
-import { SPOTLIGHT } from "../../lib/agent/words";
+import { answeredLine, initials, pickLine } from "../../lib/agent/picks";
+import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
@@ -229,6 +230,7 @@ export default function YouTab() {
 	const agentOwn = agentFor !== null && agentFor === session?.user.id;
 	const agent = useAgentStore((s) => s.agent);
 	const spotlights = useAgentStore((s) => s.films);
+	const picks = useAgentStore((s) => s.picks);
 	const loadAgent = useAgentStore((s) => s.load);
 	const clearAgent = useAgentStore((s) => s.clear);
 	// Asked each time the tab is shown: a Spotlight's state moves on the
@@ -377,7 +379,8 @@ export default function YouTab() {
 			{session && agentOwn && agent ? (
 				<>
 					<Text style={styles.sectionHead}>{SPOTLIGHT.section}</Text>
-					<View style={[styles.card, styles.spotCard]}>
+					{/* COMMUNITY PICKS follows with its own gap above. */}
+					<View style={styles.card}>
 						<Pressable
 							style={[styles.row, styles.rowFirst]}
 							onPress={() => router.push("/agent/new")}
@@ -426,6 +429,59 @@ export default function YouTab() {
 								<Text style={styles.chevron}>›</Text>
 							</Pressable>
 						))}
+					</View>
+
+					{/* Community Picks (phase888): a list of communities for one
+					    client, shared as one link — owner on /demos/client-picks-v2:
+					    「可以」, 「a」. */}
+					<Text style={styles.sectionHead}>{PICKS.section}</Text>
+					<View style={[styles.card, styles.spotCard]}>
+						<Pressable
+							style={[styles.row, styles.rowFirst]}
+							onPress={() => router.push("/agent/picks/new")}
+							accessibilityRole="button"
+						>
+							<Text style={styles.newSpotlightTxt}>＋ {PICKS.create}</Text>
+						</Pressable>
+						{picks.map((p) => {
+							const answered = answeredLine(p);
+							return (
+								<Pressable
+									key={p.id}
+									style={styles.spot}
+									onPress={() =>
+										router.push({
+											pathname: "/agent/picks/[id]",
+											params: { id: p.id },
+										})
+									}
+									accessibilityRole="button"
+								>
+									<View style={styles.pickAvatar}>
+										<Text style={styles.pickInitials}>
+											{initials(p.clientName)}
+										</Text>
+									</View>
+									<View style={styles.spotText}>
+										<Text style={styles.spotName} numberOfLines={1}>
+											{p.clientName}
+										</Text>
+										<Text style={styles.rowSub} numberOfLines={1}>
+											{pickLine(p)}
+										</Text>
+										{answered ? (
+											<Text style={styles.pickAnswered}>{answered}</Text>
+										) : null}
+									</View>
+									{p.newHomes > 0 ? (
+										<View style={styles.pickNew}>
+											<Text style={styles.pickNewTxt}>{p.newHomes} new</Text>
+										</View>
+									) : null}
+									<Text style={styles.chevron}>›</Text>
+								</Pressable>
+							);
+						})}
 					</View>
 				</>
 			) : null}
@@ -873,6 +929,23 @@ const styles = StyleSheet.create({
 	spotText: { flex: 1, minWidth: 0 },
 	spotName: { ...textStyles.headline, color: colors.ink },
 	spotNameLong: { fontSize: 15, lineHeight: 20 },
+	pickAvatar: {
+		width: 44,
+		height: 44,
+		borderRadius: 22,
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	pickInitials: { ...textStyles.headline, color: colors.accent },
+	pickAnswered: { ...textStyles.footnote, color: colors.neg },
+	pickNew: {
+		backgroundColor: colors.accent,
+		borderRadius: radii.pill,
+		paddingHorizontal: 8,
+		paddingVertical: 2,
+	},
+	pickNewTxt: { ...textStyles.caption, color: colors.onCard },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
 	rowDanger: { ...textStyles.body, color: colors.neg },

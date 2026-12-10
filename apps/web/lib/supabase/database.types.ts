@@ -1480,6 +1480,166 @@ export type Database = {
           },
         ]
       }
+      community_pick_follows: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          mailed_at: string | null
+          pick_id: string
+          stopped_at: string | null
+          token: string
+          told: string[]
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          mailed_at?: string | null
+          pick_id: string
+          stopped_at?: string | null
+          token?: string
+          told?: string[]
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          mailed_at?: string | null
+          pick_id?: string
+          stopped_at?: string | null
+          token?: string
+          told?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_pick_follows_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_pick_reactions: {
+        Row: {
+          community_id: string
+          note: string | null
+          opened_homes: string[]
+          pick_id: string
+          updated_at: string
+          verdict: string | null
+          watched_at: string | null
+        }
+        Insert: {
+          community_id: string
+          note?: string | null
+          opened_homes?: string[]
+          pick_id: string
+          updated_at?: string
+          verdict?: string | null
+          watched_at?: string | null
+        }
+        Update: {
+          community_id?: string
+          note?: string | null
+          opened_homes?: string[]
+          pick_id?: string
+          updated_at?: string
+          verdict?: string | null
+          watched_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_pick_reactions_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_pick_reactions_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_picks: {
+        Row: {
+          agent_id: string
+          agent_told: string[]
+          client_name: string
+          closed_at: string | null
+          code: string
+          community_ids: string[]
+          created_at: string
+          filters: Json
+          homes_new: string[]
+          homes_sent: string[]
+          homes_skipped: string[]
+          id: string
+          kind: string
+          note: string | null
+          opened_at: string | null
+          sent_at: string
+          title: string
+          updated_at: string
+          watch_new: boolean
+        }
+        Insert: {
+          agent_id: string
+          agent_told?: string[]
+          client_name: string
+          closed_at?: string | null
+          code: string
+          community_ids: string[]
+          created_at?: string
+          filters: Json
+          homes_new?: string[]
+          homes_sent?: string[]
+          homes_skipped?: string[]
+          id?: string
+          kind?: string
+          note?: string | null
+          opened_at?: string | null
+          sent_at?: string
+          title: string
+          updated_at?: string
+          watch_new?: boolean
+        }
+        Update: {
+          agent_id?: string
+          agent_told?: string[]
+          client_name?: string
+          closed_at?: string | null
+          code?: string
+          community_ids?: string[]
+          created_at?: string
+          filters?: Json
+          homes_new?: string[]
+          homes_sent?: string[]
+          homes_skipped?: string[]
+          id?: string
+          kind?: string
+          note?: string | null
+          opened_at?: string | null
+          sent_at?: string
+          title?: string
+          updated_at?: string
+          watch_new?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_picks_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_poi_photos: {
         Row: {
           community_id: string

@@ -1,0 +1,72 @@
+/**
+ * /p/[code] — an agent's Community Picks, as the client opens the link
+ * (phase888; owner on `/demos/client-picks-v2`: 「可以」).
+ *
+ * The agent's card at the top, the title and their note, then one card per
+ * community: its tour (played in the page, never over it), its figures, the
+ * Active homes there in budget, and a heart / a pass / a note that the agent
+ * sees in the app. At the foot the client may follow the list by email.
+ *
+ * No account and no app: the link is the right to see and answer it, so it is
+ * kept out of search engines. A closed list says so and shows nothing else.
+ */
+import { pickPage } from '@/lib/picks/server';
+import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
+import { pickCodeSchema } from '@/lib/zod/community-picks';
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { PicksView } from './PicksView';
+
+export const dynamic = 'force-dynamic';
+
+type PageParams = { code: string };
+
+const getPage = cache(async (code: string) => {
+  const parsed = pickCodeSchema.safeParse(code);
+  return parsed.success ? pickPage(parsed.data) : null;
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<PageParams>;
+}): Promise<Metadata> {
+  const { code } = await params;
+  const page = await getPage(code);
+  if (!page) return { title: 'Not found', robots: { index: false, follow: false } };
+  if (page.closed) return { title: 'Percho', robots: { index: false, follow: false } };
+  const tours = page.places.length;
+  return {
+    ...sharedPageMetadata({
+      title: page.title,
+      description: `${tours} community video ${tours === 1 ? 'tour' : 'tours'} from ${page.agent.name}`,
+      path: `/p/${page.code}`,
+      image: page.places[0]?.cover ?? null,
+      origin: siteOrigin(),
+    }),
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function PicksPage({ params }: { params: Promise<PageParams> }) {
+  const { code } = await params;
+  const page = await getPage(code);
+  if (!page) notFound();
+  if (page.closed) {
+    return (
+      <main className="min-h-[100dvh] bg-white px-6 py-16 text-[#111]">
+        <p className="mx-auto max-w-[420px] text-[17px] leading-[1.5]">
+          This list was closed by {page.agentName}.
+        </p>
+      </main>
+    );
+  }
+  return (
+    <PicksView
+      page={page}
+      cta={watchCta({ userAgent: (await headers()).get('user-agent'), agent: page.agent.slug })}
+    />
+  );
+}
