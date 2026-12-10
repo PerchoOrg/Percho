@@ -17,9 +17,14 @@
  * Dismissal is driven by the SESSION, not the button handler: whichever path
  * signs in, `onAuthStateChange` fills the store and the effect below leaves
  * the screen — back to the caller, or on to Set a password after a reset.
+ *
+ * Opened by "agent or buyer?" (phase876, `lib/agent/role-ask.ts`) it carries
+ * `role`: no Cancel and no swipe, a Back to the question instead, and sign-up
+ * first. The agent's says it is step 1 of 2; the buyer's says what an account
+ * keeps, puts Apple and Google on top, and ends on "Not now".
  */
 import * as AppleAuthentication from "expo-apple-authentication";
-import { router } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -52,6 +57,7 @@ import {
 } from "../lib/auth-form";
 import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "../state/auth";
+import { useRoleAsk } from "../state/role-ask";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -65,12 +71,22 @@ const TITLES: Record<Mode, string> = {
 	reset: "Reset password",
 };
 
+/** What an account keeps for a buyer — the case for signing up (phase876). */
+const BUYER_KEEPS = [
+	"Your saved places and homes, on any phone, never lost",
+	"Your feed keeps learning what you like",
+	"Write reviews and share photos of your neighborhood",
+];
+
 export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
 	const session = useAuthStore((s) => s.session);
+	const setStage = useRoleAsk((s) => s.set);
+	const { role } = useLocalSearchParams<{ role?: string }>();
+	const flow = role === "agent" || role === "buyer" ? role : null;
 
 	const [appleAvailable, setAppleAvailable] = useState(false);
-	const [mode, setMode] = useState<Mode>("signIn");
+	const [mode, setMode] = useState<Mode>(flow ? "signUp" : "signIn");
 	/** Reset only: whether the code has been sent and we are waiting for it. */
 	const [codeSent, setCodeSent] = useState(false);
 	const [email, setEmail] = useState("");
@@ -198,6 +214,33 @@ export default function AuthScreen() {
 		/>
 	);
 
+	/** Back to "agent or buyer?", answered afresh. */
+	const backToQuestion = () => {
+		setStage("none");
+		router.replace("/welcome");
+	};
+
+	const notNow = () => {
+		setStage("done");
+		router.back();
+	};
+
+	const title =
+		mode === "signUp" && flow === "agent"
+			? "Create your agent account"
+			: mode === "signUp" && flow === "buyer"
+				? "Create your free account"
+				: TITLES[mode];
+
+	const sub =
+		mode === "reset"
+			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
+			: flow === "agent"
+				? "Your Spotlights and your card live in this account."
+				: flow === "buyer"
+					? "So Percho remembers what you like."
+					: "Keep what you save, and pick up on any device.";
+
 	const cta = (label: string, onPress: () => void) => (
 		<Pressable
 			style={[styles.cta, busy && styles.ctaDisabled]}
@@ -213,6 +256,39 @@ export default function AuthScreen() {
 		</Pressable>
 	);
 
+	/** Apple (where the phone offers it) and Google. */
+	const ssoFirst = flow === "buyer" && mode !== "reset";
+	const sso = (
+		<>
+			{appleAvailable ? (
+				<AppleAuthentication.AppleAuthenticationButton
+					buttonType={
+						mode === "signUp"
+							? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
+							: AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
+					}
+					buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+					cornerRadius={radii.btn}
+					style={styles.appleBtn}
+					onPress={busy ? () => {} : runApple}
+				/>
+			) : null}
+			{/* Google's branding rules: white, a grey outline, the
+				    full-colour G, and "Sign in / up with Google". */}
+			<Pressable
+				style={styles.googleBtn}
+				onPress={runGoogle}
+				disabled={busy}
+				accessibilityRole="button"
+			>
+				<Image source={GOOGLE_G} style={styles.googleG} />
+				<Text style={styles.googleTxt}>
+					{mode === "signUp" ? "Sign up with Google" : "Sign in with Google"}
+				</Text>
+			</Pressable>
+		</>
+	);
+
 	return (
 		<KeyboardAvoidingView
 			style={styles.screen}
@@ -225,21 +301,54 @@ export default function AuthScreen() {
 				]}
 				keyboardShouldPersistTaps="handled"
 			>
-				<Pressable
-					style={styles.cancel}
-					onPress={() => router.back()}
-					accessibilityRole="button"
-					accessibilityLabel="Close sign-in"
-				>
-					<Text style={styles.cancelTxt}>Cancel</Text>
-				</Pressable>
+				{flow ? (
+					<View style={styles.flowBar}>
+						<Stack.Screen options={{ gestureEnabled: false }} />
+						<Pressable
+							style={styles.back}
+							onPress={backToQuestion}
+							accessibilityRole="button"
+							accessibilityLabel="Back to agent or buyer"
+						>
+							<Text style={styles.backTxt}>‹ Back</Text>
+						</Pressable>
+						{flow === "agent" ? (
+							<Text style={styles.step}>STEP 1 OF 2</Text>
+						) : null}
+					</View>
+				) : (
+					<Pressable
+						style={styles.cancel}
+						onPress={() => router.back()}
+						accessibilityRole="button"
+						accessibilityLabel="Close sign-in"
+					>
+						<Text style={styles.cancelTxt}>Cancel</Text>
+					</Pressable>
+				)}
 
-				<Text style={styles.title}>{TITLES[mode]}</Text>
-				<Text style={styles.sub}>
-					{mode === "reset"
-						? "We’ll email you a 6-digit code. Enter it, then choose a new password."
-						: "Keep what you save, and pick up on any device."}
+				<Text style={styles.title}>{title}</Text>
+				<Text style={[styles.sub, flow === "buyer" && styles.subTight]}>
+					{sub}
 				</Text>
+				{flow === "buyer" && mode !== "reset"
+					? BUYER_KEEPS.map((k) => (
+							<View key={k} style={styles.keep}>
+								<View style={styles.dot} />
+								<Text style={styles.keepTxt}>{k}</Text>
+							</View>
+						))
+					: null}
+				{flow === "buyer" && mode !== "reset" ? (
+					<View style={styles.keepGap} />
+				) : null}
+
+				{ssoFirst ? (
+					<>
+						{sso}
+						<Text style={styles.divider}>or</Text>
+					</>
+				) : null}
 
 				{mode === "reset" ? (
 					<>
@@ -312,40 +421,13 @@ export default function AuthScreen() {
 				)}
 
 				{/* Apple and Google sit under the email form, after an "or"
-				    (owner 2026-11-14: "Sign in with Google 放到登录框下面"). */}
-				{mode !== "reset" ? (
+				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
+				    except on the buyer's page, where they lead (phase876,
+				    the drawing he approved). */}
+				{mode !== "reset" && !ssoFirst ? (
 					<>
 						<Text style={styles.divider}>or</Text>
-						{appleAvailable ? (
-							<AppleAuthentication.AppleAuthenticationButton
-								buttonType={
-									mode === "signUp"
-										? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-										: AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
-								}
-								buttonStyle={
-									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-								}
-								cornerRadius={radii.btn}
-								style={styles.appleBtn}
-								onPress={busy ? () => {} : runApple}
-							/>
-						) : null}
-						{/* Google's branding rules: white, a grey outline, the
-						    full-colour G, and "Sign in / up with Google". */}
-						<Pressable
-							style={styles.googleBtn}
-							onPress={runGoogle}
-							disabled={busy}
-							accessibilityRole="button"
-						>
-							<Image source={GOOGLE_G} style={styles.googleG} />
-							<Text style={styles.googleTxt}>
-								{mode === "signUp"
-									? "Sign up with Google"
-									: "Sign in with Google"}
-							</Text>
-						</Pressable>
+						{sso}
 					</>
 				) : null}
 
@@ -383,6 +465,15 @@ export default function AuthScreen() {
 							Back to sign in
 						</Text>
 					)}
+					{flow === "buyer" ? (
+						<Pressable
+							style={styles.notNow}
+							onPress={notNow}
+							accessibilityRole="button"
+						>
+							<Text style={styles.notNowTxt}>Not now</Text>
+						</Pressable>
+					) : null}
 				</View>
 			</ScrollView>
 		</KeyboardAvoidingView>
@@ -399,6 +490,29 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 4,
 	},
 	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
+	flowBar: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		minHeight: 44,
+	},
+	back: { minHeight: 44, justifyContent: "center", paddingRight: 12 },
+	backTxt: { ...textStyles.headline, color: colors.accent },
+	step: { ...textStyles.caption, color: colors.ink3 },
+	subTight: { marginBottom: 4 },
+	keep: { flexDirection: "row", alignItems: "flex-start", marginTop: 8 },
+	dot: {
+		width: 6,
+		height: 6,
+		borderRadius: 3,
+		backgroundColor: colors.accent,
+		marginTop: 9,
+		marginRight: 10,
+	},
+	keepTxt: { ...textStyles.body, color: colors.ink, flex: 1 },
+	keepGap: { height: 24 },
+	notNow: { minHeight: 44, justifyContent: "center", marginTop: 8 },
+	notNowTxt: { ...textStyles.footnote, color: colors.ink3 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
 	sub: {
 		...textStyles.body,
