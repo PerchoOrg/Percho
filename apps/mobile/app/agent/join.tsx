@@ -10,8 +10,12 @@
  * The agent's photo is edited here too (phase471): it is the card's, not a
  * Spotlight's — 「照片是系统设置」 — so it left the Spotlight page. It shows
  * once the card exists, since the photo is stored against it.
+ *
+ * Step 2 of 2 after "agent or buyer?" (phase876, `?first=1`): no Cancel and
+ * no swipe — 「如果是agent 必须要注册 不能skip」. The gate
+ * (`components/RoleGate.tsx`) brings it back until the card is saved.
  */
-import { router } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
 	ActivityIndicator,
@@ -61,6 +65,7 @@ export default function JoinScreen() {
 	const session = useAuthStore((s) => s.session);
 	const current = useAgentStore((s) => s.agent);
 	const setAgent = useAgentStore((s) => s.setAgent);
+	const first = useLocalSearchParams<{ first?: string }>().first === "1";
 
 	const [name, setName] = useState(current?.name ?? "");
 	const [brokerage, setBrokerage] = useState(current?.brokerage ?? "");
@@ -147,13 +152,20 @@ export default function JoinScreen() {
 				}}
 				keyboardShouldPersistTaps="handled"
 			>
-				<Pressable
-					style={styles.cancel}
-					onPress={() => router.back()}
-					accessibilityRole="button"
-				>
-					<Text style={styles.cancelTxt}>Cancel</Text>
-				</Pressable>
+				{first ? (
+					<View style={styles.cancel}>
+						<Stack.Screen options={{ gestureEnabled: false }} />
+						<Text style={styles.step}>STEP 2 OF 2</Text>
+					</View>
+				) : (
+					<Pressable
+						style={styles.cancel}
+						onPress={() => router.back()}
+						accessibilityRole="button"
+					>
+						<Text style={styles.cancelTxt}>Cancel</Text>
+					</Pressable>
+				)}
 
 				{current ? (
 					<Pressable
@@ -238,7 +250,9 @@ export default function JoinScreen() {
 					{busy ? (
 						<ActivityIndicator color={colors.onCard} />
 					) : (
-						<Text style={styles.ctaTxt}>{current ? "Save" : "Continue"}</Text>
+						<Text style={styles.ctaTxt}>
+							{current ? "Save" : first ? "Finish" : "Continue"}
+						</Text>
 					)}
 				</Pressable>
 				{error ? <Text style={styles.error}>{error}</Text> : null}
@@ -265,6 +279,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 4,
 	},
 	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
+	step: { ...textStyles.caption, color: colors.ink3 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
 	sub: {
 		...textStyles.body,

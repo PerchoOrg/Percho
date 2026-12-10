@@ -1,86 +1,154 @@
 /**
- * `/welcome` — "agent or buyer?", asked once after sign-in (phase506; the
- * rule is in `lib/agent/role-ask.ts`, the push in `components/RoleGate.tsx`).
+ * `/welcome` — "agent or buyer?", on the first open of the app (phase876;
+ * after sign-in only, phase506–874). The rule is in `lib/agent/role-ask.ts`,
+ * the push in `components/RoleGate.tsx`.
  *
- * Two answers and no way round them: an agent goes straight on to their card
- * (`/agent/join`, which ends on the You tab); a buyer goes back to
- * where they were. The You tab's "I'm an agent" row stays for a change of mind.
+ * Two cards, each saying what that side gets (owner 2026-12-10: 「在选择页面
+ * 要写清楚作为agent / buyer 分别的benefit 是什么 可以干什么」), and no way
+ * round them. Both go on to sign-up: the agent's cannot be skipped, the
+ * buyer's has "Not now". The agent's third line is not built yet — he asked
+ * for it on the card anyway, without a "soon" mark (「不要soon」).
  */
 import { Stack, router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { type RoleStage, roleRoute } from "../lib/agent/role-ask";
 import { SPOTLIGHT } from "../lib/agent/words";
+import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
 import { useRoleAsk } from "../state/role-ask";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
-export default function WelcomeScreen() {
-	const insets = useSafeAreaInsets();
-	const userId = useAuthStore((s) => s.session?.user.id ?? null);
+const BUYER = [
+	"Watch a short tour of each neighborhood before you visit",
+	"Schools, drive times, prices and safety, side by side",
+	"Save the places you like and see the homes for sale there",
+];
 
-	const mark = useRoleAsk((s) => s.mark);
+const AGENT = [
+	`Your photos become a ${SPOTLIGHT.full} video, with your name and your voice`,
+	"Share the link: it opens in Percho with your card, and buyers can reach you",
+	"Community picks with active listings, ready to send to your clients",
+];
 
-	const answer = (agent: boolean) => {
-		if (userId) mark(userId);
-		if (agent) router.replace("/agent/join");
-		else router.back();
-	};
-
+function Choice(props: {
+	title: string;
+	points: readonly string[];
+	cta: string;
+	onPress: () => void;
+}) {
 	return (
-		<View
-			style={[
-				styles.screen,
-				{ paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24 },
-			]}
-		>
-			<Stack.Screen options={{ gestureEnabled: false }} />
-			<Text style={styles.title}>Welcome to Percho</Text>
-			<Text style={styles.sub}>
-				One question, so we show you the right things.
-			</Text>
-
+		<View style={styles.choice}>
+			<Text style={styles.choiceTitle}>{props.title}</Text>
+			{props.points.map((p) => (
+				<View key={p} style={styles.point}>
+					<View style={styles.dot} />
+					<Text style={styles.pointTxt}>{p}</Text>
+				</View>
+			))}
 			<Pressable
-				style={styles.choice}
-				onPress={() => answer(true)}
+				style={styles.cta}
+				onPress={props.onPress}
 				accessibilityRole="button"
 			>
-				<Text style={styles.choiceTitle}>I’m a real estate agent</Text>
-				<Text style={styles.choiceSub}>
-					Make a {SPOTLIGHT.full} with your name on it
-				</Text>
-			</Pressable>
-			<Pressable
-				style={styles.choice}
-				onPress={() => answer(false)}
-				accessibilityRole="button"
-			>
-				<Text style={styles.choiceTitle}>I’m looking for a home</Text>
-				<Text style={styles.choiceSub}>
-					Find the neighborhoods that fit you
-				</Text>
+				<Text style={styles.ctaTxt}>{props.cta}</Text>
 			</Pressable>
 		</View>
 	);
 }
 
+export default function WelcomeScreen() {
+	const insets = useSafeAreaInsets();
+	const setStage = useRoleAsk((s) => s.set);
+
+	const answer = (stage: RoleStage) => {
+		setStage(stage);
+		const agent = useAgentStore.getState();
+		const next = roleRoute({
+			stage,
+			legacy: [],
+			userId: useAuthStore.getState().session?.user.id ?? null,
+			agentFor: agent.userId,
+			agentKnown: agent.known,
+			isAgent: !!agent.agent,
+		});
+		// The step owed next takes this screen's place; with none (or the
+		// server's answer still on its way) the gate takes it from where the
+		// phone was.
+		if (next && next !== "done") router.replace(next);
+		else router.back();
+	};
+
+	return (
+		<ScrollView
+			style={styles.screen}
+			contentContainerStyle={{
+				paddingTop: insets.top + 24,
+				paddingBottom: insets.bottom + 24,
+				paddingHorizontal: 20,
+			}}
+		>
+			<Stack.Screen options={{ gestureEnabled: false }} />
+			<Text style={styles.title}>Welcome to Percho</Text>
+			<Text style={styles.sub}>Which one are you?</Text>
+
+			<Choice
+				title="I’m buying a home"
+				points={BUYER}
+				cta="Continue as a buyer"
+				onPress={() => answer("buyer")}
+			/>
+			<Choice
+				title="I’m a real estate agent"
+				points={AGENT}
+				cta="Continue as an agent"
+				onPress={() => answer("agent")}
+			/>
+		</ScrollView>
+	);
+}
+
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
+	screen: { flex: 1, backgroundColor: colors.bg },
 	title: { ...textStyles.title1, color: colors.ink },
 	sub: {
 		...textStyles.body,
 		color: colors.ink2,
-		marginTop: 6,
-		marginBottom: 32,
+		marginTop: 4,
+		marginBottom: 18,
 	},
 	choice: {
-		borderWidth: 1.5,
-		borderColor: colors.accent,
+		borderWidth: 1,
+		borderColor: colors.border,
 		borderRadius: radii.btn,
-		paddingHorizontal: 18,
-		paddingVertical: 18,
-		marginBottom: 14,
+		paddingHorizontal: 16,
+		paddingTop: 14,
+		paddingBottom: 16,
+		marginBottom: 12,
 	},
-	choiceTitle: { ...textStyles.headline, color: colors.accent },
-	choiceSub: { ...textStyles.footnote, color: colors.ink2, marginTop: 4 },
+	choiceTitle: {
+		...textStyles.headline,
+		color: colors.accent,
+		marginBottom: 6,
+	},
+	point: { flexDirection: "row", alignItems: "flex-start", marginTop: 6 },
+	dot: {
+		width: 6,
+		height: 6,
+		borderRadius: 3,
+		backgroundColor: colors.accent,
+		marginTop: 8,
+		marginRight: 10,
+	},
+	pointTxt: { ...textStyles.footnote, color: colors.ink, flex: 1 },
+	cta: {
+		backgroundColor: colors.cta,
+		borderRadius: radii.btn,
+		minHeight: 48,
+		alignItems: "center",
+		justifyContent: "center",
+		marginTop: 14,
+	},
+	ctaTxt: { ...textStyles.headline, color: colors.onCard },
 });
