@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 23:30 UTC — phase887: "I'm moving", fuller cards, and an agent's feed opens with no question
+
+**Objective**: owner on phase885 (his phone): 「不要说I am buying a home, instead say I am moving 不一定buy可能rent 可能旅居」; 「第一个页面的里两个部分都有很多空白 能稍微减少空白的比例吗」; 「agent开始看卡片第一张还是出现了a quick question」.
+**Actions**:
+- `app/welcome.tsx` — buyer card "I'm moving"; both buttons "Continue" ("Continue as a buyer" no longer fits the card). Lines 19/25 (were 17), card titles 30 (were 26), wider gaps, 52 pt buttons; page padding top 16 / bottom 12 (were 24/24). Measured at 375/393/430 pt in headless Chrome: a card is 324 pt on an iPhone 15 against ~331 available; 299 on a Pro Max against ~371 (was 267 — the blank he saw); a 13 mini scrolls ~10 pt.
+- `app/(tabs)/feed.tsx` — `agentNow()` and the drop-the-questions effect also count `useRoleAsk` stage "agent". The deck is dealt under `/welcome` while signed out; an agent who signed in was sent back to the feed by `/auth` while their card was still loading (`RoleGate` waits for it), so the opening question stood in front until the card arrived. Now it leaves the moment "agent" is tapped.
+**Not fixable by OTA**: a fresh install's first launch runs the store build's own JS (phase878's finding) — 1.1.4 (33) still has the old "What brings you here?" with "I'm an agent" and no first-open question. Only a store build from main ends that.
+**Resolution**: tsc clean, 1379 tests, biome clean on both files. Not OTA'd (his word).
+
 ## 2026-12-10 23:00 UTC — phase885.1: production OTA — role choice benefit lines, no subtitles, sign-up pages alike (phase884 + 885), all three runtimes, narrow
 
 **Objective**: ship phase884 + phase885 (owner: 「ota」).
