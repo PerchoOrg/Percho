@@ -19,17 +19,17 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
 .num{display:inline-block;width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font:600 13px/22px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;margin-right:6px}
 
 /* phone */
-.phone{width:300px;height:640px;border:1px solid #CFCFCF;border-radius:38px;overflow:hidden;background:#fff;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.phone{width:300px;height:652px;border:1px solid #CFCFCF;border-radius:38px;overflow:hidden;background:#fff;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.04)}
 .sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif}
-.scr{padding:4px 18px 18px;height:600px;overflow:hidden;position:relative}
-.t1{font-weight:700;font-size:25px;line-height:1.2;margin:10px 0 4px}
+.scr{padding:0 18px 18px;height:612px;overflow:hidden;position:relative}
+.t1{font-weight:700;font-size:25px;line-height:1.2;margin:8px 0 4px}
 .sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
-.choice{border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;margin-bottom:12px}
+.choice{border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px;margin-bottom:10px}
 .choice h3{margin:0 0 6px;font-size:17px;color:var(--green)}
 .choice ul{margin:0;padding:0;list-style:none}
 .choice li{font-size:13px;line-height:1.4;padding-left:16px;position:relative;margin:4px 0}
 .choice li:before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:3px;background:var(--green)}
-.choice .foot{font-size:12px;color:var(--ink3);margin:8px 0 9px}
+.choice .foot{font-size:12px;color:var(--ink3);margin:6px 0 8px}
 .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;padding:11px 0;text-align:center}
 .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;height:26px}
@@ -66,7 +66,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
 .ask{background:var(--well);border-radius:14px;padding:14px 16px;margin-top:24px;max-width:760px}
 .ask p{margin:4px 0}
 .ask code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
-@media (max-width:640px){.steps{gap:16px}.step,.phone{width:280px}.phone{height:620px}.scr{height:580px;padding:4px 14px 14px}}
+@media (max-width:640px){.steps{gap:16px}}
 </style>
 </head>
 <body>
@@ -79,32 +79,30 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
   <!-- 1. Chooser -->
   <div class="step">
     <div class="phone">
-      <div class="sb"><span>9:41</span><span>● ● ●</span></div>
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
       <div class="scr">
         <div class="t1">Welcome to Percho</div>
-        <p class="sub">Which one are you? We set up the app around your answer.</p>
+        <p class="sub">Which one are you?</p>
 
         <div class="choice">
           <h3>I’m buying a home</h3>
           <ul>
-            <li>Watch a short film of a neighborhood before you visit</li>
-            <li>Schools, drive times, prices and safety for each community</li>
-            <li>Save the places you like and compare them side by side</li>
-            <li>See the homes for sale in them</li>
+            <li>Watch a short film of each neighborhood before you visit</li>
+            <li>Schools, drive times, prices and safety, side by side</li>
+            <li>Save the places you like and see the homes for sale there</li>
           </ul>
-          <div class="foot">Free. No account needed to start.</div>
+          <div class="foot">Free. No sign-up needed.</div>
           <div class="btn">Start exploring</div>
         </div>
 
         <div class="choice">
           <h3>I’m a real estate agent</h3>
           <ul>
-            <li>Send us your photos of a community. We make a Neighborhood Spotlight video with your name on it</li>
-            <li>Share the link. It opens in Percho with your contact card</li>
-            <li>Buyers who watch your Spotlight can call or email you</li>
-            <li>Have it narrated in your own voice</li>
+            <li>Your photos become a Neighborhood Spotlight video, with your name and your voice</li>
+            <li>Share the link: it opens in Percho with your card</li>
+            <li>Buyers who watch it can call or email you</li>
           </ul>
-          <div class="foot">Takes about a minute: an account and your card.</div>
+          <div class="foot">About a minute to set up.</div>
           <div class="btn">Set up my agent account</div>
         </div>
       </div>
@@ -115,7 +113,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
   <!-- 2. Agent: account -->
   <div class="step">
     <div class="phone">
-      <div class="sb"><span>9:41</span><span>● ● ●</span></div>
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
       <div class="scr">
         <div class="top"><span class="back">‹ Back</span><span class="prog">STEP 1 OF 2</span></div>
         <div class="t1">Create your agent account</div>
@@ -135,7 +133,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
   <!-- 3. Agent: card -->
   <div class="step">
     <div class="phone">
-      <div class="sb"><span>9:41</span><span>● ● ●</span></div>
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
       <div class="scr">
         <div class="top"><span></span><span class="prog">STEP 2 OF 2</span></div>
         <div class="t1">Tell buyers who you are</div>
@@ -155,7 +153,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
   <!-- 4. Agent: lands on You -->
   <div class="step">
     <div class="phone">
-      <div class="sb"><span>9:41</span><span>● ● ●</span></div>
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
       <div class="scr">
         <div class="me"><div class="av">DC</div><div><b>Dana Cole</b><br><span style="color:var(--ink2);font-size:13px">Keller Williams</span></div></div>
         <div class="sec">My Spotlights</div>
@@ -170,7 +168,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px}
   <!-- 5. Buyer -->
   <div class="step">
     <div class="phone">
-      <div class="sb"><span>9:41</span><span>● ● ●</span></div>
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
       <div class="feed">
         <div class="tag">Johns Creek</div>
         <div class="q"><p>THE FEED, AS TODAY</p><h4>Neighborhood films, one after another</h4><span>Swipe to browse</span><span>Heart to save</span></div>
