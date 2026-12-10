@@ -711,7 +711,7 @@ export function CommunityTourSection({
           ? {
               steps: CITY_TOUR_STEPS,
               automatedHint:
-                'Runs the whole film on the Mac — research, profile, story, every fetch, script, plan, render — and cuts it off air for your review',
+                'Runs the whole film on the Mac — research, profile, every fetch and tag, story, its pictures, script, plan, render — and cuts it off air for your review',
               // What the chosen step read and made, under the chips (phase880).
               selected: chosenStep,
               onSelect: setChosenStep,

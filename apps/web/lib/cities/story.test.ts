@@ -370,9 +370,33 @@ describe('a direction set from research (phase875)', () => {
         quote: 'the mill opened in 1839',
       },
     ]);
-    const problems = storyProblems(set, [], undefined, new Set(['R1', 'R2']));
+    const problems = storyProblems(set, [], undefined, places);
     expect(problems).toContain(
       'S1 "elementary school" is not one of RESEARCH\'s places — choose by RESEARCH id',
     );
+  });
+  it('refuses a place without the photos to show it, and tells the model each count (phase892)', () => {
+    const counted = researchPlaces([
+      { name: 'The Boardwalk', kind: 'signature', fact: 'Opened in 2026.', photos: 0 },
+      { name: 'Barnwell Elementary', kind: 'schools', fact: 'K–5.', photos: 1 },
+    ]);
+    const story = parsed(good);
+    const chosen = {
+      ...story,
+      highlights: story.highlights.slice(0, 2).map((h, i) => ({ ...h, id: `R${i + 1}` })),
+    };
+    const problems = storyProblems(chosen, [], undefined, counted);
+    expect(problems).toContain(
+      'The Boardwalk (R1) has 0 usable photo(s) — the film needs 3 to show it; choose a place that has them',
+    );
+    expect(problems.some((p) => p.includes('Barnwell'))).toBe(false);
+    const prompt = buildCityStoryPrompt({
+      name: 'Johns Creek',
+      state: 'GA',
+      others: [],
+      research: { places: counted },
+    });
+    expect(prompt).toContain('"photos":0');
+    expect(prompt).toContain('choose only places with 3 or more (a school 1 or more)');
   });
 });

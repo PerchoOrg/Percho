@@ -277,12 +277,15 @@ const CITY_ORDER: StripStep[] = [
   'research',
   'resolve',
   'profile',
-  'story',
+  // The places' photos before the direction (phase892): the story chooses
+  // among places the film can show. A whole-film run tags again after
+  // Pictures.
   'photos',
   'ingest',
   'listings',
-  'shots',
   'tag',
+  'story',
+  'shots',
   'script',
   'plan',
   'generate',

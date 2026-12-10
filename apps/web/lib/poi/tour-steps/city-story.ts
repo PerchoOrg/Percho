@@ -17,7 +17,8 @@
 import { askLong } from '@/lib/cities/ask';
 import { sectionOrder } from '@/lib/cities/chapters';
 import { buildCityFilm } from '@/lib/cities/film';
-import type { CityHighlight } from '@/lib/cities/highlights';
+import { type CityHighlight, highlightsOf } from '@/lib/cities/highlights';
+import { readCityPhotoPool } from '@/lib/cities/photo-pool';
 import {
   type CityStory,
   REFERENCE_FILM,
@@ -93,8 +94,23 @@ export async function runCityStory(
       message: 'Run the research step first: the direction is set from its places.',
     };
   }
-  const places = researchPlaces(researched.highlights);
-  const researchIds = new Set(places.map((p) => p.id));
+  // Each place's usable photos, fetched and tagged before the direction
+  // (phase892): it chooses among places the film can show. Johns Creek's
+  // first direction opened on The Boardwalk, which had none, and no script
+  // could be written from it.
+  const placeIds = new Map(
+    highlightsOf(run.step_results).map((h) => [h.name.toLowerCase(), h.place_id ?? null]),
+  );
+  const usable = new Map<string, number>();
+  for (const p of await readCityPhotoPool(sb, city.id, city.name)) {
+    if (p.usable) usable.set(p.placeId, (usable.get(p.placeId) ?? 0) + 1);
+  }
+  const places = researchPlaces(
+    researched.highlights.map((h) => {
+      const id = placeIds.get(h.name.toLowerCase());
+      return { ...h, photos: id ? (usable.get(id) ?? 0) : 0 };
+    }),
+  );
 
   // How the other cities' films run, so this one is not a copy of them — not
   // another row of the same city's (phase891), such as a preview copy.
@@ -204,7 +220,7 @@ export async function runCityStory(
     }
     story = withResearch(parsed, places);
     last = JSON.stringify(asked.value);
-    problems = storyProblems(story, usedOrders, facts, researchIds);
+    problems = storyProblems(story, usedOrders, facts, places);
   }
   if (!story) {
     const result = { error: 'story_failed', message: problems.join('; '), model, usage: spent };
