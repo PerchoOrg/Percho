@@ -11,7 +11,7 @@
  *   the neighbourhoods research named (`homes` highlights)
  *       →  the community shots of their newest listings' galleries, the
  *          aerials first, onto a place named for the neighbourhood;
- *   the communities of this city that already have a film
+ *   the communities inside its limits that already have a film
  *       →  their gallery place is linked to the city: nothing is fetched twice.
  *
  * Which photos is the feed's call (`pickCommunityMedia` reads `ImageOf`), and
@@ -43,19 +43,15 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
   const limits = await cityLimits(sb, city.id);
   const { data: communities } = await sb
     .from('communities')
-    .select('id, name, lat, lng, tour_assemblies!inner(status, agent_film_id)')
-    .ilike('city', city.name)
+    .select('id, name, city, lat, lng, tour_assemblies!inner(status, agent_film_id)')
     .eq('state', city.state)
     .eq('tour_assemblies.status', 'ready')
     .is('tour_assemblies.agent_film_id', null);
   const filmed = (communities ?? [])
-    // `communities.city` is the mailing city; the limits say whose it is.
-    .filter(
-      (c) =>
-        c.lat == null ||
-        c.lng == null ||
-        insideLimits(limits, { lat: Number(c.lat), lng: Number(c.lng) }) !== false,
-    )
+    // `communities.city` is the mailing city — White Columns is Milton's by
+    // its limits and Alpharetta's by post, and was missed (phase866). The
+    // limits say whose it is; the mailing city only where they cannot.
+    .filter((c) => inCity(limits, city.name, c.lat, c.lng, c.city))
     .slice(0, MAX_FILMED);
   const linked: string[] = [];
   for (const c of filmed) {
@@ -89,13 +85,8 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
     const feed = new BridgeClient();
     for (const h of named) {
       try {
-        const listings = await feed.listProperties(
-          { raw: subdivisionFilter(h.name, city.name) },
-          MAX_LISTINGS,
-          0,
-          'ListingContractDate desc',
-        );
-        const picked = listings.value
+        const listings = await neighbourhoodListings(feed, h.name, limits, city.name);
+        const picked = listings
           .flatMap((p) =>
             pickCommunityMedia(p.Media ?? [], p.PoolPrivateYN === true)
               .slice(0, MAX_PER_LISTING)
@@ -110,7 +101,7 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
         if (picked.length === 0) {
           neighbourhoods.push({
             name: h.name,
-            result: `no community photo in ${listings.value.length} listing(s)`,
+            result: `no community photo in ${listings.length} listing(s)`,
           });
           continue;
         }
@@ -134,4 +125,59 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
   const result = { added, filmed_communities: linked, neighbourhoods };
   await saveStep(sb, run, 'listings', result);
   return { ok: true, added, linked: linked.length, neighbourhoods: neighbourhoods.length };
+}
+
+/** Inside the city's limits; by the mailing city only where there are none. PURE. */
+function inCity(
+  limits: unknown,
+  cityName: string,
+  lat: number | string | null,
+  lng: number | string | null,
+  mailingCity: string | null | undefined,
+): boolean {
+  const inside =
+    lat == null || lng == null
+      ? null
+      : insideLimits(limits, { lat: Number(lat), lng: Number(lng) });
+  return inside ?? (mailingCity ?? '').toLowerCase() === cityName.toLowerCase();
+}
+
+/**
+ * The names a neighbourhood may be filed under in the feed: as research gave
+ * it, then without the "Country Club" an answer adds ("White Columns Country
+ * Club" is "White Columns" in FMLS, phase866). PURE.
+ */
+export function subdivisionNames(name: string): string[] {
+  const bare = name
+    .replace(
+      /\s+(golf (and|&) country club|country club|golf club|subdivision|neighbou?rhood|community)$/i,
+      '',
+    )
+    .trim();
+  return bare && bare.toLowerCase() !== name.trim().toLowerCase() ? [name, bare] : [name];
+}
+
+/**
+ * A neighbourhood's newest listings in the city. The feed's `City` is the
+ * mailing city too, so a listing's own point decides (phase866).
+ */
+async function neighbourhoodListings(
+  feed: BridgeClient,
+  name: string,
+  limits: unknown,
+  cityName: string,
+) {
+  for (const n of subdivisionNames(name)) {
+    const res = await feed.listProperties(
+      { raw: subdivisionFilter(n, null) },
+      MAX_LISTINGS * 3,
+      0,
+      'ListingContractDate desc',
+    );
+    const here = res.value
+      .filter((p) => inCity(limits, cityName, p.Latitude, p.Longitude, p.City))
+      .slice(0, MAX_LISTINGS);
+    if (here.length > 0) return here;
+  }
+  return [];
 }

@@ -310,12 +310,15 @@ async function geminiResearch(opts: {
  * photos come from listing galleries), and the highlights themselves ride
  * beside them for the `profile` and `script` steps.
  */
-async function cityHighlightResearch(city: {
+type CitySearchArea = {
   name: string;
   state: string | null;
   lat: number | null;
   lng: number | null;
-}): Promise<{ ok: boolean; text: string; error?: string }> {
+};
+
+/** The two searching calls for a city's highlights, merged by name. */
+async function findCityHighlights(city: CitySearchArea) {
   const ask = async (part: HighlightPart) => {
     const prompt = buildCityHighlightsPrompt(
       city,
@@ -343,6 +346,13 @@ async function cityHighlightResearch(city: {
   }
   const first = (key: string) =>
     read.map((a) => a[key]).find((v): v is string => typeof v === 'string' && v.trim() !== '');
+  return { highlights, read, failed, first };
+}
+
+async function cityHighlightResearch(
+  city: CitySearchArea,
+): Promise<{ ok: boolean; text: string; error?: string }> {
+  const { highlights, read, failed, first } = await findCityHighlights(city);
   const ok = highlights.length >= 8;
   const parsed = {
     narrative_angle: first('narrative_angle') ?? '',
@@ -388,13 +398,27 @@ async function cityHighlightResearch(city: {
  * fetch steps read them unchanged. The city's sites are its own row's and
  * the visitors' site an earlier research found — they are facts about the
  * city, not about this film.
+ *
+ * The direction names 7–10 places; a city met for the first time had nothing
+ * else (Milton, phase866: 7 places, 53 photos, a script that could not be
+ * written — Roswell's had lived on earlier runs' 30 places). So the wide
+ * search runs too, and its places follow the direction's: the direction's
+ * keep their `highlight:<i>` numbers, the rest are material to choose from.
  */
 async function storyResearch(
   sb: TourDb,
   cityId: string,
   story: Parameters<typeof highlightsFromStory>[0],
+  area: CitySearchArea,
 ): Promise<{ ok: boolean; text: string; error?: string }> {
-  const highlights = highlightsFromStory(story);
+  const directed = highlightsFromStory(story);
+  const wide = await findCityHighlights(area);
+  const highlights = [...directed];
+  for (const h of wide.highlights) {
+    if (!highlights.some((x) => x.name.toLowerCase() === h.name.toLowerCase())) {
+      highlights.push(h);
+    }
+  }
   const [{ data: city }, { data: earlier }] = await Promise.all([
     sb.from('cities').select('website').eq('id', cityId).maybeSingle(),
     sb
@@ -419,9 +443,9 @@ async function storyResearch(
     .find((p) => p?.visit_site || p?.community_site);
   const parsed = {
     narrative_angle: (story as { angle?: string }).angle ?? '',
-    community_site: city?.website ?? sites?.community_site,
-    visit_site: sites?.visit_site,
-    known: [],
+    community_site: city?.website ?? sites?.community_site ?? wide.first('city_site'),
+    visit_site: sites?.visit_site ?? wide.first('visit_site'),
+    known: wide.read.flatMap((a) => (Array.isArray(a.known) ? a.known : [])),
     highlights,
     pois: highlights
       .map((h, i) => ({ h, i }))
@@ -432,7 +456,7 @@ async function storyResearch(
         why: h.fact,
         shot_note: `highlight:${i}`,
         source: h.source ?? '',
-        confidence: 'high',
+        confidence: i < directed.length || (h.url && h.quote) ? 'high' : 'medium',
       })),
     buckets_deliberately_skipped: [],
   };
@@ -520,13 +544,14 @@ export async function runResearch(
       ? buildCityHighlightsPrompt(community, 'identity')
       : buildResearchPrompt(community);
 
-  // A city whose direction is set (phase856): its places are the story's, and
-  // no second search runs. Without one, research finds the highlights itself.
+  // A city whose direction is set (phase856): its places are the story's,
+  // then the wide search's (phase866). Without one, research finds the
+  // highlights itself.
   const story = run.step_results.story as Parameters<typeof highlightsFromStory>[0] | undefined;
   const result =
     run.scope.kind === 'city'
       ? story?.highlights?.length
-        ? await storyResearch(sb, place.id, story)
+        ? await storyResearch(sb, place.id, story, community)
         : await cityHighlightResearch(community)
       : await geminiResearch({ prompt, run, sb });
   if (!result.ok) {
