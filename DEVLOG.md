@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 00:59 UTC — phase866: /builders — Waterside beside the headline, "Talk to us" a form; demo of three better-looking examples for /agents
+
+**Objective**: owner on the landing pages: 「Builder demo用waterside 而且talk to us没有用 / agents的那个例子有点丑 换一个好看的行不？哪怕是自己编的 给我几个demo看看」.
+**Actions — builders (live)**:
+- `lib/copy/site.ts`: `BUILDER_HERO_TOUR` = `waterside-norcross` (The Providence Group's; `waterside` is an Alpharetta community). `BUILDER_MAILTO` removed.
+- "Talk to us" was a `mailto:` link — on a computer with no mail app set up it does nothing. Now both buttons go to `#talk`, where the closing band holds `(site)/builders/BuilderForm.tsx` (name, company, email, which communities; a hidden `website` field catches bots) posting to `POST /api/site/builder-enquiry`.
+- The route stores the message as an `app_feedback` row (kind `question`, screen `site`, `install_id` = the caller's IP hashed into uuid shape), so it is emailed by `app_feedback_notify()` with Reply-To the builder and listed in /admin/feedback. Caps: 3 a minute in memory, 10 a day from the table; the table's 20-emails-an-hour cap bounds the rest. Schema + body text in `lib/zod/builder-enquiry.ts` (tested).
+- Migration 20261210010000: `app_feedback.screen` may be `site`.
+**Actions — agents (demo only)**: `public/demos/agents-example-v1/` — `index.html` (three options side by side) and `a.html` / `b.html` / `c.html` (the whole /agents page, text unchanged, example swapped). A Windward · "Emily Carter, Northside Realty"; B Martin's Landing · "Michael Reyes, Roswell Home Group"; C River Green · "Grace Lin, Lakeview Realty". Names and brokerages invented, faces from thispersondoesnotexist.com (generated, no real person), phones 555. Video and photos are frames of Percho's own tour of each community (first 20–24 s, then the agent's end card); "nearby" frames from later in the same tour. End card by `spotlight.render_agent_end_card`, the posted video's closing page by `endCardHtml` and the mark by `markHtml` (the product's own code); the shared page is drawn after the real one. Media 20 MB.
+**Decisions**: a form rather than a different link — any mail link depends on the visitor's computer. Reused `app_feedback` rather than a new table: it already emails, lists and caps.
+**Open — his**: which example (or none) goes on /agents; invented brokerage names could coincide with real ones; the example's "Your shots" are not an agent's photos.
+**Next steps**: on his pick, copy that option's files over `public/site/agents/` and change the names in `(site)/agents/page.tsx`.
+
 ## 2026-12-10 00:03 UTC — phase865: a city's drives off-peak and at rush from Google's Routes service; Roswell's card gets its third figure
 
 **Objective**: owner: 「roswell卡片上方只有两个数字」. The city card's third figure is the mean of `gettingAround`'s Downtown Atlanta `minutes` (off-peak, rush); the `profile` step (phase843) wrote OSRM free-flow rows ("about 33 min without traffic") with no `minutes`, so `driveCell` had nothing.

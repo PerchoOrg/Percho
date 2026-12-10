@@ -1,8 +1,9 @@
-import { BUILDER_HERO_TOUR, BUILDER_MAILTO, HELLO_EMAIL } from '@/lib/copy/site';
+import { BUILDER_HERO_TOUR, HELLO_EMAIL } from '@/lib/copy/site';
 import { fetchSiteData, pickTours } from '@/lib/site/data';
 import { Faq } from '../_components/Faq';
 import { TourFrame } from '../_components/TourFrame';
 import { siteMetadata } from '../_components/metadata';
+import { BuilderForm } from './BuilderForm';
 
 /**
  * Rendered per request, not prerendered. The tours are read inside
@@ -21,7 +22,8 @@ export const generateMetadata = () =>
 
 /**
  * `/builders` — the Builders tab (phase811). There is nothing self-serve for a
- * builder, so the page's one action is an email. It names what exists — a tour
+ * builder, so the page's one action is a message — since phase866 a form at
+ * the foot of the page, not a mailto: link. It names what exists — a tour
  * per community, the starting price and homes beside it, sharing — and no
  * price, report or builder page, none of which is built.
  */
@@ -39,7 +41,7 @@ export default async function BuildersPage() {
               sales center already wanting to live there.
             </p>
             <div className="cta">
-              <a className="btn" href={BUILDER_MAILTO}>
+              <a className="btn" href="#talk">
                 Talk to us
               </a>
               <a className="btn line" href="#process">
@@ -136,13 +138,11 @@ export default async function BuildersPage() {
         </div>
       </section>
 
-      <section className="end">
+      <section className="end" id="talk">
         <div className="wrap">
           <h2>Show the place, not only the model home.</h2>
-          <a className="btn" href={BUILDER_MAILTO}>
-            Talk to us
-          </a>
-          <p className="note">{HELLO_EMAIL}</p>
+          <BuilderForm />
+          <p className="note">Or write to {HELLO_EMAIL}.</p>
         </div>
       </section>
     </>

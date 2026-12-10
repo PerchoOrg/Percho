@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-09
+- Website: on the Builders page, "Talk to us" now works on any computer — it opens a short form on the page (name, company, email, which communities) that reaches the Percho team directly, instead of trying to open a mail app. The tour beside the headline is now Waterside
 - App: Roswell's card now shows its third figure, the drive to downtown Atlanta (46 min, between a quiet hour and rush hour, as every other city's card counts it). Its page gives each drive both ways, e.g. downtown about 37 minutes, 55 at rush. New cities get these from traffic data from now on
 - Website: on the home page, the three app screens under "How it works" are now the same size on a computer, side by side in a row, as they already were on a phone
 - New city: Roswell now has its own film, about a minute and three-quarters — the Chattahoochee, the mill ruins and their waterfall where the town began, its neighbourhoods from the air with what homes cost and rent for, the drive to Atlanta and to work, its schools from elementary to high school with how they rank, the town square and the river parks. It is the first city film made start to finish by Percho's own pipeline
