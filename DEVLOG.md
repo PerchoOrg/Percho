@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 16:40 UTC — phase873: a city's research is one question again — Johns Creek's November prompt and Roswell's highlights prompt merged
+
+**Objective**: owner: 「agent research 的prompt变了 johns creek的和roswell的不一样 你都看看列出来区别 我们要优化一下然后统一」, then on the comparison 「15个poi还是要的 给我看两个版本的prompt 然后 融合成一个更好的」, then 「做」 on the merged draft.
+**Found**: the two differ by age, not by city. Johns Creek's only research (run cdaf7a4a, 2026-11-16) was asked the phase318-era prompt — 12–15 POIs in fifteen buckets, a ten-word `why`, no page, `approx_miles`, `buckets_deliberately_skipped` — which phase849 removed. Roswell's runs ask `buildCityHighlightsPrompt` in two parts (`identity`, `living` + KNOWN) beside the `story` step; the run stored only the `identity` text as `agent_research.prompt`. Johns Creek's angle said "exceptionally safe" — the old rules held only the facts, not the angle.
+**Actions**:
+- `lib/cities/highlights.ts`: `buildCityHighlightsPrompt(ctx, chosen?)` — one question: 15–18 highlights across the nine place kinds (each with a count), homes 4–6 beside them, KNOWN (`KNOWN_PLACES_ASK`), and `skipped` with the reason for a kind it cannot fill; fewer than 15 is a failure. Kept from the old prompt: the floor, the say-why rule, the suburb-chain exclusions, the fair-housing reason. Kept from phase849: kinds by chapter, fact + url + quote, source, visit_site, homes. The rules now cover every sentence, the angle included. `HIGHLIGHT_PARTS` removed; `parseSkipped` → `buckets_deliberately_skipped`.
+- `tour-steps/research.ts`: `findCityHighlights` makes one grounded call (asked again once off Vercel); with a direction set it is told the direction's places and asked not to list them again. `agent_research.prompt` is now the question actually asked.
+- `KNOWN_PLACES_ASK`: "separately from "pois"" → "a list of its own" (the city prompt has no `pois`).
+**Trial** (Johns Creek, gemini-3.7-flash, one call each, nothing written): first answer 174 s — 18 places + 4 homes, all with url and quote, 25 known; but a church's cemetery as a landmark and no elementary school (three high schools took the count). Rules tightened (anything belonging to a place of worship; always one elementary and one middle, then the high schools). Second answer 158 s: 18 + 5 homes, all cited, Medlock Bridge Elementary / River Trail Middle / three high schools, no religious place; skipped empty.
+**Open**: Autrey Mill's fact names "Warsaw Church" (a heritage-village building) — the fact, not a place; the commute highlight was Rogers Bridge, a footbridge. Johns Creek's stored research is unchanged — re-running it with the new prompt is the owner's call. vitest lib 2100 passed; tsc clean; `pnpm lint` fails only on `lib/zod/feed-ranked.ts` and `lib/agent-films/rules.test.ts`, as on main before this.
+
 ## 2026-12-10 11:40 UTC — phase872: a photo's source title read for religion; passers-by on a street keep it; a downtown search; a city's general photo shows what its line names — Roswell v5
 
 **Objective**: owner on Roswell's photo wall: 「roswell为啥没有市中心的照片？第三张照片是啥看不出来没有信息量」, then 「做出来看对比」 on the four rules (preview: `demos/roswell-photos-before-after-v1/`, phase870).

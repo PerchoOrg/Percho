@@ -15,6 +15,7 @@
  * `profile` step checks each fact on its page, and the `script` step may say
  * a highlight only when it has the photos to show it.
  */
+import { KNOWN_PLACES_ASK } from '@/lib/ai/community-tour-prompt';
 import type { CityFilmChapter } from '@/lib/zod/city-profile';
 
 export const HIGHLIGHT_KINDS = [
@@ -88,80 +89,95 @@ export function homesPlaceId(cityId: string, name: string): string {
     .replace(/^-|-$/g, '')}`;
 }
 
-/** The two questions a city is asked. One answer ran past the model's limit. */
-export const HIGHLIGHT_PARTS = {
-  identity: ['signature', 'landmark', 'downtown', 'events', 'future'],
-  living: ['outdoors', 'schools', 'homes', 'daily', 'commute'],
-} as const satisfies Record<string, readonly HighlightKind[]>;
-export type HighlightPart = keyof typeof HIGHLIGHT_PARTS;
-
+/** Each kind's line in the research question, with how many to name. */
 const KIND_ASK: Record<HighlightKind, string> = {
   signature:
-    'signature — what people name first when they say where they live, and the towns around it do not have: 2 to 4 places that ARE it',
+    'signature — what people name first when they say where they live, and the towns around it do not have: 1 to 2 places that ARE the city',
   landmark:
-    'landmark — places where the history can still be seen: the mill, the depot, the historic homes, the old square, a museum. 4 to 6',
+    'landmark  — where the history can still be seen: the mill, the depot, the historic homes, a museum. 2 to 3',
   downtown:
-    'downtown — the heart of town: the main street, the square, the town green, city hall, the arts centre. 3 to 5',
+    'downtown  — the heart of town: the main street, the square, the town green, city hall. 1 to 2',
   events:
-    'events — where the year happens: the venue of the festival, the concert lawn, the market, the theatre. 2 to 4, each with what happens there and when',
+    'events    — where the year happens: the festival grounds, the concert lawn, the market, the theatre — with what happens there and when. 1 to 2',
   future:
-    'future — what is being built now or opened in the last three years, at a place Google Maps already names. 1 to 3',
+    'future    — being built now or opened in the last three years, at a place Google Maps already names. 0 to 1',
   outdoors:
-    'outdoors — the parks, greenways, trails, river or lake access and preserves residents actually use. 5 to 7',
+    'outdoors  — the parks, greenways, trails, river or lake access residents actually use. 3',
   schools:
-    'schools — the public schools that serve the city: the best-regarded ELEMENTARY (2), MIDDLE (2) and every public HIGH school, plus a college inside the city if there is one',
+    'schools   — the public schools that serve the city: always one elementary and one middle — the best-regarded — then its public high schools; a college only if it grants degrees and stands inside the city. 3 to 5',
   homes:
-    'homes — the neighbourhoods and subdivisions people ask for by name, of different ages and prices: the historic district streets, the established swim-and-tennis subdivisions, the new townhome districts. 4 to 6, spelled as a listing would spell the subdivision',
+    'homes — 4 to 6 neighbourhoods and subdivisions people ask for by name, of different ages and prices: the historic district streets, an established swim-and-tennis subdivision, a new townhome district. Spelled as a listing spells the subdivision',
   daily:
-    'daily — what makes an ordinary week easy: the hospital, the library, the recreation centre, the shopping district people actually use. 3 to 5, no chain stores',
+    'daily     — what makes an ordinary week easy: the hospital, the library, the recreation centre. 1 to 2',
   commute:
-    'commute — how people leave town: the highway interchange, the bridge, the park-and-ride, the nearest rail station, as a place Google Maps names. 1 to 3',
+    'commute   — how people leave town: the interchange, the bridge, the park-and-ride, the rail station, as Google Maps names it. 1',
 };
 
+/** The kinds counted toward the fifteen: every kind but `homes`. */
+const PLACE_KINDS = HIGHLIGHT_KINDS.filter((k) => k !== 'homes');
+
 /**
- * One of the two research questions. The answer's places are spelled for
- * Google Maps, and every one carries the page that says its fact.
+ * A city's research question (phase873) — one searching call.
+ *
+ * Owner 2026-12-10, shown Johns Creek's November prompt (twelve to fifteen
+ * POIs, no sources) beside Roswell's two-question highlights prompt:
+ * 「15个poi还是要的 … 融合成一个更好的」. From the first: at least fifteen
+ * places, a kind that cannot be filled named in `skipped` (Milton's direction
+ * came back with seven, silently), what every suburb has left out. From the
+ * second: the kinds a film has chapters for, each fact with its page and
+ * quote, the neighbourhoods, the visitors' site, KNOWN. One answer of 15–18
+ * places fits where forty did not, so the two questions are one again.
+ *
+ * `chosen`: the places the film's direction already holds — not asked again.
  */
 export function buildCityHighlightsPrompt(
   ctx: { name: string; state: string | null; lat: number | null; lng: number | null },
-  part: HighlightPart,
-  /** Asked once, with the `living` part: the page-after-the-film places. */
-  knownAsk?: string,
+  chosen: readonly string[] = [],
 ): string {
   const state = ctx.state ?? 'GA';
   const coord =
     ctx.lat != null && ctx.lng != null
       ? ` (town centre ${ctx.lat.toFixed(4)}, ${ctx.lng.toFixed(4)})`
       : '';
-  const kinds = HIGHLIGHT_PARTS[part];
-  return `Research the city of ${ctx.name}, ${state}${coord} for a two-minute film aimed at a family deciding whether to move there. Search the web and read the pages you cite: the city's official site, its visitors' or tourism site, its parks department, the school district, the historical society, local news.
+  return `Research the city of ${ctx.name}, ${state}${coord} for a two-minute film aimed at a family deciding whether to move there. The film should make them feel what living in ${ctx.name} is like — and above all what it has that the towns around it do not. Search the web and read the pages you cite: the city's official site, its visitors' or tourism site, its parks department, the school district, the historical society, local news.
 
-Find the city's HIGHLIGHTS — the places a resident would take a newcomer to, and what they would say there. Not a directory: what this city has that the next town does not.
+STEP 1 — find the city's official website and its visitors' or tourism site.
 
-KINDS — answer every one:
-${kinds.map((k) => `  ${KIND_ASK[k]}`).join('\n')}
+STEP 2 — HIGHLIGHTS: the places a resident would take a newcomer to, and the one thing they would say there. Not a directory. 15 to 18 in all, from every kind below. A kind you cannot fill goes in "skipped" with the reason — fewer than 15 is a failure, never stop short quietly.
+${PLACE_KINDS.map((k) => `  ${KIND_ASK[k]}`).join('\n')}
 
-RULES
-- Every highlight is a PLACE with a name, inside ${ctx.name} (a school may sit just outside it). Spell the name exactly as Google Maps does; give no street address.
-- "fact": ONE sentence, at most 28 words, that a resident would say there — concrete and checkable: a year, a length, a count, what happens, what it was. No praise words (vibrant, charming, beloved, hidden gem), no ratings, nothing about who lives there, no crime or safety.
+STEP 3 — HOMES, in the same list as kind "homes", not counted in the 15: ${KIND_ASK.homes.replace(/^homes — /, '')}.
+
+STEP 4 — ${KNOWN_PLACES_ASK.replace(/^KNOWN — /, 'KNOWN, ')}
+
+RULES — for every sentence you write, the angle included
+- Every highlight is a PLACE with a name, inside ${ctx.name} (a school that serves it may sit just outside). Spell every name exactly as Google Maps does; give no street address.
+- "fact": ONE sentence, at most 28 words, that a resident would say there — concrete and checkable: a year, a length, a count, what happens, what it was.
 - "url": the page you read the fact on, and "quote": 10 to 25 consecutive words copied exactly from that page that state it. If no page says it, leave the highlight out.
 - "source": the place's OWN page (the park's page on the city site, the venue's site, the school's site) — where its photographs are. Omit if it has none.
-- No places of worship, of any religion. No single shops or restaurants unless the place is itself the landmark; a street or district of them is one highlight.
-- Do not repeat a place across kinds: file it under the kind it matters most for.${knownAsk ? `\n\n${knownAsk}` : ''}
+- Never: praise words (vibrant, charming, beloved, hidden gem, thriving, nestled), ratings, who lives here, crime or safety, places of worship of any religion or anything that belongs to one — its cemetery, school or hall (a fair-housing rule, not taste).
+- No single shop or restaurant as a highlight unless it is itself the landmark; a street or district of them is one highlight. Nowhere: chain pharmacies, banks, urgent care, car washes, self-storage.
+- One place, one kind: file it under the kind it matters most for.${
+    chosen.length
+      ? `\n- The film's direction already holds these places — do not list them again: ${chosen.join('; ')}.`
+      : ''
+  }
 
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what makes this city itself",
   "city_site": "the city's official website",
-  "visit_site": "its visitors' / tourism site — omit if none",${knownAsk ? '\n  "known": [{"name": "exact Google Maps name", "kind": "outdoors|do|eat|shop|errands", "highlight": "one sentence, 18 words at most"}],' : ''}
+  "visit_site": "its visitors' / tourism site — omit if none",
   "highlights": [{
     "name": "exact Google Maps name",
-    "kind": "${kinds.join('|')}",
+    "kind": "${HIGHLIGHT_KINDS.join('|')}",
     "fact": "one sentence, at most 28 words",
     "url": "the page that says it",
     "quote": "10 to 25 words copied from that page",
     "source": "the place's own page, for photos"
-  }]
+  }],
+  "known": [{"name": "exact Google Maps name", "kind": "outdoors|do|eat|shop|errands", "highlight": "one sentence, 18 words at most"}],
+  "skipped": [{"kind": "...", "why": "one line"}]
 }`;
 }
 
@@ -169,6 +185,17 @@ const text = (v: unknown, max: number): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined;
 const link = (v: unknown): string | undefined =>
   typeof v === 'string' && /^https?:\/\/\S+$/.test(v.trim()) ? v.trim() : undefined;
+
+/** The kinds research said it could not fill, and why. PURE. */
+export function parseSkipped(answer: unknown): Array<{ bucket: string; why: string }> {
+  const list = (answer as { skipped?: unknown } | null)?.skipped;
+  if (!Array.isArray(list)) return [];
+  return (list as Array<Record<string, unknown> | null>).flatMap((raw) => {
+    const kind = text(raw?.kind, 40);
+    const why = text(raw?.why, 240);
+    return kind && why ? [{ bucket: kind, why }] : [];
+  });
+}
 
 /**
  * The highlights in a research answer: named, of a known kind, with a fact;

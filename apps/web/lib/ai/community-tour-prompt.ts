@@ -166,7 +166,7 @@ OUTPUT — JSON only, no fences, no preamble
  * count — which would never have found Medley, nineteen reviews old and the
  * place the city is talking about.
  */
-export const KNOWN_PLACES_ASK = `KNOWN — separately from "pois": the places INSIDE the city that someone who
+export const KNOWN_PLACES_ASK = `KNOWN — a list of its own: the places INSIDE the city that someone who
 lives there would name first, by kind. Four or five of each:
   outdoors — parks, trails, preserves, the river or lake
   do       — somewhere to go: gyms and clubs people actually belong to, cinemas,

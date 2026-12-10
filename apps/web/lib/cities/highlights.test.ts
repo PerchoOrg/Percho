@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { sectionOrder } from './chapters';
 import {
   HIGHLIGHT_KINDS,
-  HIGHLIGHT_PARTS,
   buildCityHighlightsPrompt,
   highlightCoverage,
   highlightsFromStory,
   highlightsOf,
   homesPlaceId,
   parseHighlights,
+  parseSkipped,
   researchedHighlights,
 } from './highlights';
 import {
@@ -23,17 +23,35 @@ import {
 const roswell = { name: 'Roswell', state: 'GA', lat: 34.0232, lng: -84.3616 };
 
 describe('buildCityHighlightsPrompt', () => {
-  it('asks every kind once across the two questions', () => {
-    const asked = Object.values(HIGHLIGHT_PARTS).flat();
-    expect([...asked].sort()).toEqual([...HIGHLIGHT_KINDS].sort());
-    for (const [part, kinds] of Object.entries(HIGHLIGHT_PARTS)) {
-      const prompt = buildCityHighlightsPrompt(roswell, part as keyof typeof HIGHLIGHT_PARTS);
-      for (const kind of kinds) expect(prompt).toContain(`${kind} —`);
+  const prompt = buildCityHighlightsPrompt(roswell);
+  it('asks every kind in one question, with the fifteen-place floor', () => {
+    for (const kind of HIGHLIGHT_KINDS.filter((k) => k !== 'homes')) {
+      expect(prompt).toMatch(new RegExp(`^  ${kind}\\s+—`, 'm'));
     }
+    expect(prompt).toContain('HOMES, in the same list as kind "homes"');
+    expect(prompt).toContain('15 to 18 in all');
+    expect(prompt).toContain('"skipped"');
   });
-  it('asks for the page-after-the-film places only when given the ask', () => {
-    expect(buildCityHighlightsPrompt(roswell, 'identity')).not.toContain('"known"');
-    expect(buildCityHighlightsPrompt(roswell, 'living', 'KNOWN — …')).toContain('"known"');
+  it('asks for the page-after-the-film places', () => {
+    expect(prompt).toContain('"known"');
+    expect(prompt).not.toContain('"pois"');
+  });
+  it("names the direction's places only when there are some", () => {
+    expect(prompt).not.toContain('already holds');
+    expect(buildCityHighlightsPrompt(roswell, ['Old Mill Park', 'Azalea Park'])).toContain(
+      'do not list them again: Old Mill Park; Azalea Park.',
+    );
+  });
+});
+
+describe('parseSkipped', () => {
+  it('keeps a kind with a reason, as a skipped bucket', () => {
+    expect(
+      parseSkipped({
+        skipped: [{ kind: 'future', why: 'Nothing new is being built.' }, { kind: 'events' }, null],
+      }),
+    ).toEqual([{ bucket: 'future', why: 'Nothing new is being built.' }]);
+    expect(parseSkipped(null)).toEqual([]);
   });
 });
 
