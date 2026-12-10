@@ -189,6 +189,7 @@ import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
+import { useRoleAsk } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
@@ -332,9 +333,13 @@ function searchNow(): SearchSignals {
 
 /**
  * Whether the signed-in account is an agent, for the deal: asked no
- * questions, since sign-in already asked agent or buyer (phase821).
+ * questions, since sign-in already asked agent or buyer (phase821). Also
+ * true from the moment "I'm a real estate agent" is tapped on the first open
+ * (phase887): the deck is dealt under that question, and an agent signing in
+ * reached the feed while their card was still loading and saw a question.
  */
 function agentNow(): boolean {
+	if (useRoleAsk.getState().stage === "agent") return true;
 	const userId = useAuthStore.getState().session?.user.id;
 	const a = useAgentStore.getState();
 	return userId !== undefined && a.userId === userId && a.agent !== null;
@@ -1027,7 +1032,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * the tail is dealt again without them (`agentNow`).
 	 */
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
-	const isAgent = useAgentStore((s) => s.agent !== null && s.userId === userId);
+	const hasCard = useAgentStore((s) => s.agent !== null && s.userId === userId);
+	const saidAgent = useRoleAsk((s) => s.stage === "agent");
+	const isAgent = hasCard || saidAgent;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: becoming an agent is the trigger; the re-deal reads the stores itself
 	useEffect(() => {
 		if (!isAgent) return;
