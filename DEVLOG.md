@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 20:50 UTC — phase878: a fresh install runs the store build's own JS first — the agent saw the old "What brings you here?" card
+
+**Objective**: owner, after deleting and re-downloading the app: 「agent 登录后还是出现了第一张卡片 选择 buy rent or agent, 然后跳过了，应该直接skip掉这个环节 并且第一个视频卡片出来声音卡顿」.
+**Found**: the card with Buying a home / Renting / I'm an agent / Just exploring exists only in the JS embedded in store build 1.1.4 (33) (built at phase804, 2026-12-08); phase821 took the agent option out and skips every feed question for an agent, and phase876 added the first-open question — both reach the phone only by OTA. With `fallbackToCacheTimeout: 0` a fresh install runs the embedded JS on its first cold start and downloads the OTA in the background, so that whole first session is the phase804 app (phase506's after-sign-in question, the old feed question). The current OTA path was read through for an agent (RoleGate → `/auth?role=agent` → card → `isAgent` effect drops the question in front, `agentNow()` deals none) and holds; the deck is not persisted, so nothing dealt by the old JS survives the restart.
+**Sound**: not reproduced (no device here). Likely the same first session: the film's HLS stream starts while expo-updates downloads the update bundle and the feed loads. To be checked on a second cold start.
+**Proposed** (awaiting the owner): a store build from main so the embedded JS is current; optionally `fallbackToCacheTimeout` > 0 so a first launch waits a few seconds for a pending OTA (native setting, same build). Nothing changed yet.
+
 ## 2026-12-10 20:20 UTC — phase876.1: production OTA — agent or buyer on the first open (phase876), all three runtimes, narrow
 
 **Objective**: ship phase876 (owner: 「ota」).
