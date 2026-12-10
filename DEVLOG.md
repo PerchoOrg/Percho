@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 21:40 UTC — phase882: agent-or-buyer copy rewritten as benefits — demo v3, awaiting the owner
+
+**Objective**: owner on phase879 (on his phone): 「要让人看的是benefits 不是actions」, 「不要说让percho remember…」, 「重新propose 给我demo」.
+**Actions**: `apps/web/public/demos/role-choice-v3/` — the current layout (full-screen cards, large type) with every line rewritten as what the person gets: buyer "Know a community before you ever visit" / "Find your fit faster: schools, commute, price and safety in one place" / "Fewer weekends lost touring the wrong places"; agent "Be the local expert buyers remember" / "More leads from every video tour you share" / "Keep clients coming back with community picks and live listings"; buyer sign-up "Free, and it takes a few seconds." + "Your shortlist, safe on every device" / "Decide faster with your favorites side by side" / "A feed that gets sharper with every like"; agent sign-up and card subtitles without "Spotlight". Old → new table under the phones.
+**Decisions**: no promises of things the app does not do (no alerts, no "free" for agents — billing is undecided). "Compare" is a sign-in feature today (Saved needs an account), so it is an honest account benefit.
+**Next steps**: his answer; then copy into `app/welcome.tsx`, `app/auth.tsx`, `app/agent/join.tsx` and OTA on his word.
+
 ## 2026-12-10 21:40 UTC — phase881: client picks — an agent's bundle of community tours for a client, design only, awaiting the owner
 
 **Objective**: owner: 「做一个新的feature — agents generate a bundle of community tours that they can share with clients based on filtering criteria」, then 「design first」, and as the model an FMLS OneHome share link (an agent's saved search of 10 Johns Creek homes; each home has Favorite / Dislike / Add a Note, Compare, Map, and the client can sign in to follow the search). The welcome card already promises it: "Community picks with active listings to send your clients" (phase876/879).
