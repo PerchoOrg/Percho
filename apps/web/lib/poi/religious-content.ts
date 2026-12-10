@@ -52,6 +52,8 @@ const RELIGIOUS_NAME = new RegExp(
     '\\bconvent\\b',
     '\\bministr(y|ies)\\b',
     '\\bcongregation\\b',
+    '\\bunitarian\\b',
+    '\\buniversalist\\b',
     '\\bdiocese\\b',
     '\\bsaints?\\b(?!\\s+(row|street|avenue|road|drive|lane|park))',
   ].join('|'),
@@ -133,13 +135,31 @@ const RELIGIOUS_SUBJECT = new RegExp(
   'i',
 );
 
-/** True when a photo's own content is religious, whatever place it belongs to. */
+/**
+ * True when a photo's own content is religious, whatever place it belongs to.
+ *
+ * `title` is the source's own name for the picture — a Commons file title, a
+ * site's page address (`photoTitle`). The tagger saw "a stone-paved labyrinth
+ * in a park" where Commons says "Unitarian Universalist Metro Atlanta North
+ * labyrinth, Roswell GA": it opened Roswell's film under the city's name
+ * (phase872). A title is read for places of worship too.
+ */
 export function isReligiousPhoto(photo: {
   description?: string | null;
   tags?: readonly string[] | null;
+  title?: string | null;
 }): boolean {
   const text = [photo.description ?? '', ...(photo.tags ?? [])].join(' ');
-  return text.trim() ? RELIGIOUS_SUBJECT.test(text) : false;
+  if (text.trim() && RELIGIOUS_SUBJECT.test(text)) return true;
+  const title = (photo.title ?? '').replace(/[_-]+/g, ' ');
+  return title.trim() ? RELIGIOUS_SUBJECT.test(title) || RELIGIOUS_NAME.test(title) : false;
+}
+
+/** A photo's own title at its source: the Commons file title, else the page it came from. */
+export function photoTitle(attribution: unknown): string | null {
+  const a = (attribution ?? {}) as { commons_title?: unknown; source_page?: unknown };
+  if (typeof a.commons_title === 'string') return a.commons_title;
+  return typeof a.source_page === 'string' ? a.source_page : null;
 }
 
 /** Drop reason for a photo caught by subject matter rather than by place. */

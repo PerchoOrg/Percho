@@ -32,6 +32,8 @@ import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared'
 /** Google photos fetched for a place a wanted picture found. */
 const PHOTOS_PER_SHOT_PLACE = 6;
 const COMMONS_PER_SHOT = 3;
+/** The key `tried` holds once a run has searched its city's downtown. */
+const DOWNTOWN = '\u0000downtown';
 /** A place further than this from city hall is not this city's. */
 const MAX_DISTANCE_M = 15_000;
 /** Places a beat about places of a kind should stand on (phase868). */
@@ -42,6 +44,18 @@ const KIN_MIN_REVIEWS = 10;
 const KIN_CHAPTERS = new Set(['outdoor', 'daily', 'events', 'history', 'downtown']);
 /** One shop, restaurant or bar is never a kind a film shows more of. */
 const COMMERCIAL_TYPE = /restaurant|cafe|bar|store|shop|food|bakery|grocery|supermarket/;
+
+/**
+ * A wanted picture of a street or of downtown (phase872). Roswell's "wide brick
+ * sidewalks of Canton Street" searched Commons for "Canton Street Roswell
+ * Georgia" and found nothing; "downtown Roswell Georgia" finds two CC0 street
+ * views. Its line then played a shopping centre's clock tower. PURE.
+ */
+export function isStreetPicture(shot: string): boolean {
+  return /\b(downtown|main street|[A-Z][a-z]+ (Street|Avenue|Road)|storefronts?|sidewalks?)\b/.test(
+    shot,
+  );
+}
 
 /** What to search to find more places of a Google type: "stable" → "stables". PURE. */
 export function kindOf(primaryType: string | null): string | null {
@@ -310,6 +324,22 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
         : 0;
       row.commons = c;
       row.commons_added = n;
+      if (n > 0) add(home);
+    }
+    // A street's picture is searched as downtown too, once a run.
+    if (isStreetPicture(shot) && !tried.has(DOWNTOWN)) {
+      tried.set(DOWNTOWN, null);
+      const query = `downtown ${city.name} ${state}`;
+      const words = city.name.toLowerCase().split(/\s+/);
+      const files = (await searchCommons(query)).filter((f) =>
+        words.every((w) => f.title.toLowerCase().includes(w)),
+      );
+      const home = await beatHome(beat);
+      const n = files.length
+        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken)
+        : 0;
+      row.downtown = query;
+      row.downtown_added = n;
       if (n > 0) add(home);
     }
     found.push(row);

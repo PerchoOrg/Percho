@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isReligiousPhoto, isReligiousPlace } from './religious-content';
+import { isReligiousPhoto, isReligiousPlace, photoTitle } from './religious-content';
 
 describe('isReligiousPlace', () => {
   it('catches the temple that reached Aberdeen', () => {
@@ -84,5 +84,36 @@ describe('isReligiousPhoto', () => {
   it('is false for an empty annotation rather than throwing', () => {
     expect(isReligiousPhoto({})).toBe(false);
     expect(isReligiousPhoto({ description: null, tags: null })).toBe(false);
+  });
+});
+
+describe("a photo's own title (phase872)", () => {
+  it('catches the church labyrinth the tagger called a park', () => {
+    const attribution = {
+      commons_title: 'File:Unitarian Universalist Metro Atlanta North labyrinth, Roswell GA.jpg',
+    };
+    expect(
+      isReligiousPhoto({
+        description:
+          'A stone-paved labyrinth in a park setting featuring a bench under a small wooden pergola.',
+        tags: ['park', 'labyrinth'],
+        title: photoTitle(attribution),
+      }),
+    ).toBe(true);
+    expect(isReligiousPhoto({ title: 'https://example.org/first-baptist-church-gallery' })).toBe(
+      true,
+    );
+  });
+  it('leaves a secular title alone', () => {
+    expect(
+      isReligiousPhoto({
+        description: 'A street in downtown Roswell',
+        title: photoTitle({ commons_title: 'File:Downtown Roswell GA, Dec 2016 1.jpg' }),
+      }),
+    ).toBe(false);
+    expect(photoTitle({ source_page: 'https://www.roswellgov.com' })).toBe(
+      'https://www.roswellgov.com',
+    );
+    expect(photoTitle(null)).toBeNull();
   });
 });

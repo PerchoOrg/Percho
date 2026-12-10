@@ -17,6 +17,7 @@ import {
   describesPeople,
   fingerprintDistance,
   sceneGroups,
+  streetWithPassersBy,
 } from './photo-pool';
 
 const roswell = { name: 'Roswell', state: 'GA', lat: 34.0232, lng: -84.3616 };
@@ -220,6 +221,41 @@ describe('describesNoPlace', () => {
     expect(describesNoPlace('A wooden boardwalk winding along the river at Azalea Park')).toBe(
       false,
     );
+    // Roswell's City Hall line played its floor directory (phase872).
+    expect(describesNoPlace('Directory sign for Roswell City Hall')).toBe(true);
+  });
+});
+
+describe('streetWithPassersBy (phase872)', () => {
+  it("keeps a street whose people are passing by — Roswell's downtown", () => {
+    expect(
+      streetWithPassersBy(
+        'A streetscape view of historic brick storefronts, including a Public House restaurant, in downtown Roswell.',
+        { people_prominence: 'midground' },
+      ),
+    ).toBe(true);
+    expect(
+      streetWithPassersBy(
+        'A street view of Canton Street in Roswell, featuring historic brick buildings, restaurant patios, and pedestrians walking.',
+        null,
+      ),
+    ).toBe(true);
+  });
+  it('still refuses a crowd, children, someone in front, or a place that is not a street', () => {
+    expect(
+      streetWithPassersBy('Crowded downtown street during a festival', {
+        people_prominence: 'background',
+      }),
+    ).toBe(false);
+    expect(streetWithPassersBy('Children crossing a downtown street', null)).toBe(false);
+    expect(
+      streetWithPassersBy('A street view with two diners at a table', {
+        people_prominence: 'foreground',
+      }),
+    ).toBe(false);
+    expect(
+      streetWithPassersBy('Rowing crew on a misty lake', { people_prominence: 'midground' }),
+    ).toBe(false);
   });
 });
 

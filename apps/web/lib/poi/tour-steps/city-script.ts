@@ -456,6 +456,56 @@ export function openingProblems(
   return problems;
 }
 
+/**
+ * What a line's general photos of the city get wrong (phase872). A photo filed
+ * under the city itself — no place of its own — says nothing unless it shows
+ * what its line names or is a wide view of the city: Roswell's opening played
+ * a trail's zero-mile marker and a church labyrinth after its river, and its
+ * Historic District line a shopping centre's clock tower (owner: 「看不出来没有
+ * 信息量」). So such a photo is a wide view, or its description holds one of
+ * the names its line says — a capitalised word past a sentence's first, the
+ * city's and state's own names aside. PURE.
+ */
+export function cityViewProblems(
+  lines: readonly DraftLine[],
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  cityName: string,
+): string[] {
+  const general = new Map<string, PoolPhoto>();
+  for (const place of places) {
+    if (place.general) for (const p of place.photos) general.set(short(p.id), p);
+  }
+  const city = new Set(cityName.toLowerCase().split(/\s+/));
+  // "Roswell, Georgia": the state after the city's name is no place either.
+  const withState = new RegExp(`\\b${cityName},\\s+[A-Z][a-z]+`, 'g');
+  const problems: string[] = [];
+  lines.forEach((line, i) => {
+    const names = new Set(
+      (line.say ?? '')
+        .replace(withState, cityName)
+        .split(/(?<=[.!?])\s+/)
+        .flatMap((sentence) => sentence.split(/[^A-Za-z0-9'’-]+/).slice(1))
+        .filter((w) => /^[A-Z][a-z]/.test(w))
+        .map((w) => w.toLowerCase().replace(/['’]s$/, ''))
+        .filter((w) => !city.has(w)),
+    );
+    for (const shot of line.shots ?? []) {
+      const photo = general.get(shot.photo ?? '');
+      if (!photo || isWideView(photo.description)) continue;
+      const said = photo.description
+        .replace(withState, cityName)
+        .toLowerCase()
+        .split(/[^a-z0-9]+/);
+      if (said.some((w) => names.has(w))) continue;
+      problems.push(
+        `line ${i + 1} plays ${shot.photo} ("${photo.description.slice(0, 80)}"), a general photo of ${cityName} that shows nothing line ${i + 1} names — use a photo of a place the line names, or a wide view of the city`,
+      );
+    }
+  });
+  return problems;
+}
+
 const NAME_STOP = new Set(
   `the of and at park school high middle elementary center centre city historic district hall
   square`.split(/\s+/),
@@ -955,6 +1005,7 @@ export async function runCityScript(
       ...placeProblems(lines, live, short, photoless, city.name),
       ...openingProblems(lines, live, short, city.name, blanked),
       ...closingProblems(lines, live, short, blanked),
+      ...cityViewProblems(lines, live, short, city.name),
       ...shapeProblems(
         lines,
         live,

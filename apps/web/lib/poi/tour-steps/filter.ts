@@ -76,7 +76,7 @@ export async function runFilter(
     const q = sb
       .from('poi_photos')
       .select(
-        'id, status, rejection_reason, source, ai_tags, width_px, height_px, enhanced_status, enhanced_meta, storage_path',
+        'id, status, rejection_reason, source, ai_tags, width_px, height_px, enhanced_status, enhanced_meta, storage_path, attribution',
       )
       .in('poi_id', poiIds.slice(i, i + 100));
     const { data } = (await (cityRows ? q : q.eq('status', 'pending'))) as {
