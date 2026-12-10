@@ -32,6 +32,15 @@ rotation, not on the way in.
 **Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production`. A fresh install's first launch still runs 33's embedded JS (old question with "I'm an agent") until a store build from main.
 **Next steps**: next narrow bases: 33 `ota/80a0447c…`, 27 `ota/78d28944…`, 25 `ota/a3a66b5c…`.
 
+## 2026-12-10 23:40 UTC — phase892: a city's places are photographed before its direction; the direction may choose only places it can show
+
+**Objective**: owner on phase891's report (45 script drafts before he heard): 「卧槽这么简单的bug你跑了45轮？？花这么多钱才告诉我不行吗 错了一次就让我review」, then 「现在改规则」 — the recommended rule of the two offered.
+**Actions**:
+- Order (`CITY_FILM_STEPS`, strip `CITY_ORDER`): research → resolve → profile → Place Photos → Site Photos → Homes → Tag & Dedupe → story → Pictures → (tag again) → script → plan → render → assemble → page. The runner keeps a step listed twice (the film tags twice) and drops only a step repeated beside itself; `CITY_DEFAULT_STEPS` names the merged steps.
+- story: each RESEARCH place carries `photos` — usable photos the pipeline holds of it (`readCityPhotoPool`, the highlights panel's count, matched by resolve's `place_id`); the prompt says choose only places with 3 or more (a school 1); `storyProblems` refuses one with fewer (`photosNeeded`).
+- Working rule (memory): a pipeline step that fails once is stopped and shown to the owner — no retry loops on paid steps.
+**Not run**: nothing on the preview city since phase891 — waiting on the owner.
+
 ## 2026-12-10 23:30 UTC — phase887: "I'm moving", fuller cards, and an agent's feed opens with no question
 
 **Objective**: owner on phase885 (his phone): 「不要说I am buying a home, instead say I am moving 不一定buy可能rent 可能旅居」; 「第一个页面的里两个部分都有很多空白 能稍微减少空白的比例吗」; 「agent开始看卡片第一张还是出现了a quick question」.

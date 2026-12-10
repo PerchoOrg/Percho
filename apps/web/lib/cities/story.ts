@@ -16,6 +16,7 @@
  */
 import { CITY_FILM_CHAPTERS, type CityFilmChapter } from '@/lib/zod/city-profile';
 import { sectionOf } from './chapters';
+import { FILM_READY_PHOTOS, FILM_READY_SCHOOL_PHOTOS } from './highlights';
 import { describesPeople } from './photo-pool';
 
 /**
@@ -206,6 +207,8 @@ export interface ResearchPlace {
   priority?: string;
   hook?: string;
   why?: string;
+  /** Usable photos the pipeline holds of it (phase892): fetched before the direction. */
+  photos?: number;
 }
 
 /** The research's places, numbered for the direction. PURE. */
@@ -219,6 +222,7 @@ export function researchPlaces(
     film_priority?: string;
     visual_hook?: string;
     buyer_relevance?: string;
+    photos?: number;
   }>,
 ): ResearchPlace[] {
   return highlights.map((h, i) => ({
@@ -231,8 +235,17 @@ export function researchPlaces(
     ...(h.film_priority ? { priority: h.film_priority } : {}),
     ...(h.visual_hook ? { hook: h.visual_hook } : {}),
     ...(h.buyer_relevance ? { why: h.buyer_relevance } : {}),
+    ...(h.photos !== undefined ? { photos: h.photos } : {}),
   }));
 }
+
+/**
+ * The usable photos a place needs before the direction may choose it
+ * (phase892): what the film needs to show it. A school is shown with what
+ * it has.
+ */
+export const photosNeeded = (kind: string) =>
+  kind === 'schools' ? FILM_READY_SCHOOL_PHOTOS : FILM_READY_PHOTOS;
 
 /**
  * The direction with each highlight as research has it: research's spelling
@@ -324,7 +337,7 @@ WHAT MAKES IT GOOD
 - Every beat carries something concrete and checkable — a year, a figure, a name. No praise words (vibrant, charming, thriving, nestled, boasts, massive, bustling, affluent, picturesque); say the fact instead of the adjective.
 - Few places, told well: 7 to 10 highlights carry the whole film. A highlight is a real place you can photograph. Each highlight belongs to ONE beat — the script tells a place once — and within its beat it may be shown two or three ways.${
     ctx.research
-      ? ' Choose them from RESEARCH: a highlight\'s "id" is its RESEARCH id (R1, R2 …), and its facts are RESEARCH\'s — leave "facts" empty. Research marks the places it thinks carry the film ("priority": hero, supporting) and what the camera should show ("hook").'
+      ? ' Choose them from RESEARCH: a highlight\'s "id" is its RESEARCH id (R1, R2 …), and its facts are RESEARCH\'s — leave "facts" empty. Research marks the places it thinks carry the film ("priority": hero, supporting) and what the camera should show ("hook"). "photos" is how many usable photos the pipeline already holds of a place: choose only places with 3 or more (a school 1 or more) — a place with fewer cannot be shown, whatever research says of it.'
       : ''
   }
 - Every beat is spoken over pictures of what it says — never a related picture, never a single shop or restaurant, never people, never one house, never traffic.
@@ -498,15 +511,24 @@ export function storyProblems(
   usedOrders: readonly string[],
   /** The checked profile: what the callouts may print and must print. */
   facts?: unknown,
-  /** The research's ids, when the direction was set from it: no other place. */
-  researchIds?: ReadonlySet<string>,
+  /**
+   * Research's places, when the direction was set from them: no other place,
+   * and none without the photos to show it (phase892).
+   */
+  research?: readonly ResearchPlace[],
 ): string[] {
   const problems: string[] = [];
-  if (researchIds) {
+  if (research) {
+    const byId = new Map(research.map((p) => [p.id, p]));
     for (const h of story.highlights) {
-      if (!researchIds.has(h.id)) {
+      const place = byId.get(h.id);
+      if (!place) {
         problems.push(
           `${h.id} "${h.name}" is not one of RESEARCH's places — choose by RESEARCH id`,
+        );
+      } else if (place.photos !== undefined && place.photos < photosNeeded(place.kind)) {
+        problems.push(
+          `${place.name} (${h.id}) has ${place.photos} usable photo(s) — the film needs ${photosNeeded(place.kind)} to show it; choose a place that has them`,
         );
       }
     }

@@ -129,19 +129,22 @@ const CITY_STEP_PARTS: Partial<Record<Step, readonly Step[]>> = {
  *
  *   pnpm tour <slug> --city --steps film     (the admin's "Run automated steps")
  */
+//
+// The places' photos are fetched and tagged BEFORE the direction (phase892 —
+// owner: 「现在改规则」 after Johns Creek's direction chose places with none,
+// and no script could be written from it): the story chooses among places
+// the film can show; the pictures it then asks for are fetched and tagged.
 const CITY_FILM_STEPS: readonly Step[] = [
   'research',
   'resolve',
   'profile',
-  'story',
   'photos',
-  'commons',
   'ingest',
-  'schools',
   'listings',
+  'tag',
+  'story',
   'shots',
   'tag',
-  'fingerprint',
   'script',
   'plan',
   'generate',
@@ -181,12 +184,8 @@ const CITY_DEFAULT_STEPS: readonly Step[] = [
   'resolve',
   'photos',
   'ingest',
-  'commons',
   'listings',
-  'schools',
-  'shots',
   'tag',
-  'fingerprint',
 ];
 
 function requireEnv(name: string): string {
@@ -233,8 +232,12 @@ function parseArgs(): {
     : argv.includes('--city')
       ? [...CITY_DEFAULT_STEPS]
       : [...DEFAULT_STEPS];
+  // A merged step's parts, a step listed twice beside itself once; a step
+  // may come back later in the list (the film tags twice, phase892).
   const steps = argv.includes('--city')
-    ? [...new Set(listed.flatMap((s) => CITY_STEP_PARTS[s] ?? [s]))]
+    ? listed
+        .flatMap((s) => CITY_STEP_PARTS[s] ?? [s])
+        .filter((s, i, all) => i === 0 || all[i - 1] !== s)
     : listed;
   const bad = steps.filter((s) => !ALL_STEPS.includes(s));
   if (bad.length) {
