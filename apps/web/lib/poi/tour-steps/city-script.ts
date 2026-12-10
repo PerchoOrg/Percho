@@ -182,8 +182,12 @@ export function scriptPlaces(
           ? 'homes'
           : null,
       // A place the owner's approved direction chose carries the direction's
-      // fact (phase856); a researched one only a fact that stood on its page.
-      fact: highlight?.verified || highlight?.story_id ? (highlight?.fact ?? null) : null,
+      // fact (phase856); a researched one its fact when research cited a page
+      // and a quote for it (phase875 — research's citations are not re-read).
+      fact:
+        highlight?.verified || highlight?.story_id || (highlight?.url && highlight?.quote)
+          ? (highlight?.fact ?? null)
+          : null,
       general,
       made: !highlight,
       bucket: first.bucket,
@@ -831,10 +835,27 @@ export async function runCityScript(
   }
   const { data: city } = await sb
     .from('cities')
-    .select('id, name, state')
+    .select('id, slug, name, state, profile')
     .eq('id', run.entity_id)
     .maybeSingle();
   if (!city) return { error: 'not_found', message: 'No such city.' };
+
+  // A profile researched by hand is never replaced: only a city whose profile
+  // this pipeline wrote (some run of it carries a `script` result) is redone.
+  // Here since phase875 — `profile` only reads, and now runs on such a city.
+  if (city.profile && !opts.dry) {
+    const { count } = await sb
+      .from('city_tour_runs')
+      .select('id', { count: 'exact', head: true })
+      .eq('city_id', city.id)
+      .not('step_results->script', 'is', null);
+    if (!count) {
+      return {
+        error: 'hand_written_profile',
+        message: `${city.name}'s profile was researched by hand (scripts/admin/city-profiles/${city.slug}.json) — the pipeline does not replace it.`,
+      };
+    }
+  }
 
   const pool = await readCityPhotoPool(
     sb,
@@ -1179,6 +1200,13 @@ export async function runCityScript(
       spine: draft.spine ?? null,
       attempts: attempts + 1,
       warnings: cut.warnings,
+      // The lines as written, for the admin page (phase875): the city's
+      // profile holds only the newest run's.
+      said: profile.data.film.lines.map((l) => ({
+        chapter: l.chapter ?? null,
+        say: l.say,
+        shots: l.shots.length,
+      })),
     };
     if (opts.dry) return { ok: true, dry: true, ...summary, film: profile.data.film };
     await writeProfile(sb, run.entity_id, profile.data);

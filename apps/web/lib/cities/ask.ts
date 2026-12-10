@@ -80,3 +80,93 @@ export async function askJson(
     return { ok: false, error: (err as Error).message.slice(0, 300) };
   }
 }
+
+/** What one long answer cost: the tokens of every request it took. */
+export interface AskUsage {
+  input: number;
+  output: number;
+  thinking: number;
+}
+
+/**
+ * One long searching answer (phase875) — the city's research on the
+ * strongest model, which reads for ten minutes and writes tens of thousands
+ * of tokens. Its thinking is the model's own: no budget is set. An answer
+ * that stops at the request's limit (`finishReason: CONTINUATION`) is asked
+ * on from its `continuationToken`, the request otherwise unchanged, and the
+ * parts are joined (owner: 「不要停」). Mac only: past any request on Vercel.
+ */
+export async function askLong(
+  prompt: string,
+  opts: { model: string; grounded?: boolean; continuations?: number },
+): Promise<
+  | { ok: true; value: unknown; usage: AskUsage; seconds: number; continued: number }
+  | { ok: false; error: string; usage: AskUsage; seconds: number; continued: number }
+> {
+  const started = Date.now();
+  const usage: AskUsage = { input: 0, output: 0, thinking: 0 };
+  let continued = 0;
+  const done = <T extends object>(r: T) => ({
+    ...r,
+    usage,
+    seconds: Math.round((Date.now() - started) / 1000),
+    continued,
+  });
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return done({ ok: false as const, error: 'GEMINI_API_KEY not set' });
+  let text = '';
+  let token: string | undefined;
+  for (let request = 0; request <= (opts.continuations ?? 3); request++) {
+    try {
+      const res = await postJson(
+        `${GEMINI_API_BASE}/${opts.model}:generateContent`,
+        { 'x-goog-api-key': key, 'content-type': 'application/json' },
+        JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          ...(opts.grounded ? { tools: [{ google_search: {} }] } : {}),
+          generationConfig: { maxOutputTokens: 65_536 },
+          ...(token ? { continuationToken: token } : {}),
+        }),
+        30 * 60_000,
+      );
+      if (res.status < 200 || res.status >= 300) {
+        return done({
+          ok: false as const,
+          error: `Gemini HTTP ${res.status}: ${res.text.slice(0, 300)}`,
+        });
+      }
+      const data = JSON.parse(res.text) as {
+        candidates?: Array<{
+          content?: { parts?: { text?: string; thought?: boolean }[] };
+          finishReason?: string;
+          continuationToken?: string;
+        }>;
+        usageMetadata?: {
+          promptTokenCount?: number;
+          candidatesTokenCount?: number;
+          thoughtsTokenCount?: number;
+        };
+      };
+      usage.input += data.usageMetadata?.promptTokenCount ?? 0;
+      usage.output += data.usageMetadata?.candidatesTokenCount ?? 0;
+      usage.thinking += data.usageMetadata?.thoughtsTokenCount ?? 0;
+      const candidate = data.candidates?.[0];
+      text += (candidate?.content?.parts ?? [])
+        .filter((p) => p.text && !p.thought)
+        .map((p) => p.text)
+        .join('');
+      if (candidate?.finishReason !== 'CONTINUATION' || !candidate.continuationToken) break;
+      token = candidate.continuationToken;
+      continued++;
+    } catch (err) {
+      return done({ ok: false as const, error: (err as Error).message.slice(0, 300) });
+    }
+  }
+  const value = jsonIn(text);
+  return value === null
+    ? done({
+        ok: false as const,
+        error: `no JSON in the answer (${text.length} chars): ${text.slice(0, 120)} … ${text.slice(-160)}`,
+      })
+    : done({ ok: true as const, value });
+}

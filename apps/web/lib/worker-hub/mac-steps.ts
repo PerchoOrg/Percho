@@ -35,6 +35,9 @@ export const CITY_MAC_STEPS = [
   // The whole film, every step after the next, to an off-air cut (phase861):
   // the admin's "Run automated steps" for a city.
   'film',
+  // The research everything stands on: ten minutes on the strongest model
+  // (phase875).
+  'research',
   // The film's direction, by the strongest model, after `profile` (phase854).
   'story',
   'ingest',

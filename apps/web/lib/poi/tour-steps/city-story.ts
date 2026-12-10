@@ -1,7 +1,9 @@
 /**
  * `story` step — a city film's direction, set by the strongest model before
- * anything is fetched (phase850). City films only; the first step after
- * `city:add`.
+ * anything is fetched (phase850). City films only.
+ *
+ * Set from the run's research since phase875: research finds and cites the
+ * places, the direction chooses among them by id and does not search.
  *
  * Runs after `profile` (phase854): the city's checked figures are the only
  * numbers the direction may state, and each section a buyer compares must
@@ -10,26 +12,24 @@
  *
  * See `lib/cities/story.ts` for why. The step asks once, checks the answer
  * against the film's fixed shape (`storyProblems`) and asks once more with
- * the problems if it breaks it, then reads every cited page and marks each
- * fact by whether its page says it — the model's citations are not trusted
- * (phase849: 7 of 37 stood). Saved on the run as `step_results.story`.
+ * the problems if it breaks it. Saved on the run as `step_results.story`.
  */
-import { askJson } from '@/lib/cities/ask';
-import { pageText, supportedBy } from '@/lib/cities/auto-profile';
+import { askLong } from '@/lib/cities/ask';
 import { sectionOrder } from '@/lib/cities/chapters';
 import { buildCityFilm } from '@/lib/cities/film';
+import type { CityHighlight } from '@/lib/cities/highlights';
 import {
   type CityStory,
   REFERENCE_FILM,
   STORY_MODEL,
   buildCityStoryPrompt,
   parseCityStory,
+  researchPlaces,
   storyOrder,
   storyProblems,
+  withResearch,
 } from '@/lib/cities/story';
 import { parseCityProfile } from '@/lib/zod/city-profile';
-import { figuresOf } from './city-facts';
-import { readPage } from './city-profile';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 export async function runCityStory(
@@ -76,6 +76,25 @@ export async function runCityStory(
   }
   // What the model needs of it: the figures, not the page's prose or its links.
   const { sources: _s, summary: _m, tagline: _t, ...facts } = fundamentals;
+
+  // The places it chooses from are research's (phase875): the run's own.
+  const researched = (
+    run.step_results.agent_research as
+      | {
+          agents?: {
+            gemini_a?: { parsed?: { highlights?: CityHighlight[]; context?: unknown } | null };
+          };
+        }
+      | undefined
+  )?.agents?.gemini_a?.parsed;
+  if (!researched?.highlights?.length) {
+    return {
+      error: 'no_research',
+      message: 'Run the research step first: the direction is set from its places.',
+    };
+  }
+  const places = researchPlaces(researched.highlights);
+  const researchIds = new Set(places.map((p) => p.id));
 
   // How the other cities' films run, so this one is not a copy of them.
   const { data: rows } = await sb
@@ -153,8 +172,11 @@ export async function runCityStory(
     ...(keptStory ? { base: keptStory } : {}),
     ...(opts.notes ? { notes: opts.notes } : {}),
     facts,
+    research: { places, context: researched.context },
   });
   let story: CityStory | null = null;
+  // Every request the direction took, for the admin page's cost.
+  const spent = { asked: 0, input: 0, output: 0, thinking: 0, seconds: 0 };
   let problems: string[] = [];
   let last = '';
   for (let attempt = 0; attempt < 6 && (!story || problems.length > 0); attempt++) {
@@ -162,12 +184,13 @@ export async function runCityStory(
       problems.length > 0
         ? `${base}\n\nYOUR LAST ANSWER BROKE THE SHAPE. Fix exactly these and return the whole answer again:\n- ${problems.join('\n- ')}\n\nYOUR LAST ANSWER\n${last}`
         : base;
-    const asked = await askJson(prompt, {
-      grounded: true,
-      model,
-      maxOutputTokens: 16_000,
-      temperature: 0.7,
-    });
+    // Gemini 4 thinks to its own budget and may answer at length: the long call.
+    const asked = await askLong(prompt, { model, continuations: 1 });
+    spent.input += asked.usage.input;
+    spent.output += asked.usage.output;
+    spent.thinking += asked.usage.thinking;
+    spent.seconds += asked.seconds;
+    spent.asked++;
     if (!asked.ok) {
       problems = [asked.error];
       continue;
@@ -177,53 +200,25 @@ export async function runCityStory(
       problems = [parsed.error];
       continue;
     }
-    story = parsed;
+    story = withResearch(parsed, places);
     last = JSON.stringify(asked.value);
-    problems = storyProblems(parsed, usedOrders, facts);
+    problems = storyProblems(story, usedOrders, facts, researchIds);
   }
   if (!story) {
-    const result = { error: 'story_failed', message: problems.join('; ') };
+    const result = { error: 'story_failed', message: problems.join('; '), model, usage: spent };
     await saveStep(sb, run, 'story', result);
     return result;
   }
 
-  // Every cited fact against its page.
-  const pages = new Map<string, Promise<string | null>>();
-  const page = (url: string) => {
-    if (!pages.has(url)) {
-      pages.set(
-        url,
-        readPage(url).then((html) => (html ? pageText(html) : null)),
-      );
-    }
-    return pages.get(url) as Promise<string | null>;
-  };
-  const highlights = await Promise.all(
-    story.highlights.map(async (h) => ({
-      ...h,
-      facts: await Promise.all(
-        h.facts.map(async (f) => {
-          if (!f.url || !f.quote) return { ...f, checked: 'no page' as const };
-          const text = await page(f.url);
-          if (text === null) return { ...f, checked: 'page unreadable' as const };
-          return {
-            ...f,
-            checked: supportedBy(text, f.quote, figuresOf(f.text))
-              ? ('on its page' as const)
-              : ('not on its page' as const),
-          };
-        }),
-      ),
-    })),
-  );
-
+  // Each highlight's fact is research's, as research cited it (phase875):
+  // not read again — 「不要重复验证」.
   if (profileFrom) await saveStep(sb, run, 'profile', profileFrom);
   const result = {
     model,
+    usage: spent,
     ...(opts.notes ? { notes: opts.notes } : {}),
     ...(opts.from ? { revised_from: opts.from } : {}),
     ...story,
-    highlights,
     order: storyOrder(story),
     seconds: story.beats.reduce((n, b) => n + b.seconds, 0),
     problems,
@@ -231,7 +226,7 @@ export async function runCityStory(
   await saveStep(sb, run, 'story', result);
   return {
     ok: true,
-    highlights: highlights.length,
+    highlights: story.highlights.length,
     beats: story.beats.length,
     seconds: result.seconds,
     order: result.order,

@@ -50,8 +50,12 @@ export type SchoolLevel = (typeof SCHOOL_LEVELS)[number];
  */
 export const REFERENCE_FILM = 'sugar-hill-ga';
 
-/** The strongest model this key can use. Overridden by `GEMINI_STORY_MODEL`. */
-export const STORY_MODEL = 'gemini-3.1-pro-preview';
+/**
+ * The direction's model. Overridden by `GEMINI_STORY_MODEL`. Gemini 4
+ * since phase875 (owner: 「neon or carbon should do this」); Carbon by default,
+ * Neon beside it on Johns Creek for the owner to choose.
+ */
+export const STORY_MODEL = 'gemini-4-carbon';
 
 export interface StoryFact {
   text: string;
@@ -187,6 +191,77 @@ export function requiredFigures(facts: unknown): RequiredFigure[] {
 const PRAISE =
   /\b(vibrant|charming|thriving|nestled|boasts?|massive|beloved|bustling|picturesque|iconic|stunning|quaint|hidden gem|affluent|world-class|premier|idyllic)\b/i;
 
+/**
+ * A place of the city's research as the direction is offered it (phase875):
+ * the direction chooses among these by id and says nothing they do not.
+ */
+export interface ResearchPlace {
+  /** "R1", "R2" … — short, so the model copies it exactly. */
+  id: string;
+  name: string;
+  kind: string;
+  fact: string;
+  url?: string;
+  quote?: string;
+  priority?: string;
+  hook?: string;
+  why?: string;
+}
+
+/** The research's places, numbered for the direction. PURE. */
+export function researchPlaces(
+  highlights: ReadonlyArray<{
+    name: string;
+    kind: string;
+    fact: string;
+    url?: string;
+    quote?: string;
+    film_priority?: string;
+    visual_hook?: string;
+    buyer_relevance?: string;
+  }>,
+): ResearchPlace[] {
+  return highlights.map((h, i) => ({
+    id: `R${i + 1}`,
+    name: h.name,
+    kind: h.kind,
+    fact: h.fact,
+    ...(h.url ? { url: h.url } : {}),
+    ...(h.quote ? { quote: h.quote } : {}),
+    ...(h.film_priority ? { priority: h.film_priority } : {}),
+    ...(h.visual_hook ? { hook: h.visual_hook } : {}),
+    ...(h.buyer_relevance ? { why: h.buyer_relevance } : {}),
+  }));
+}
+
+/**
+ * The direction with each highlight as research has it: research's spelling
+ * (the fetch steps look it up) and research's fact, with its page — the
+ * direction's own wording of a fact is not one anybody checked. A highlight
+ * research does not hold is left as it is; `storyProblems` refuses it. PURE.
+ */
+export function withResearch(story: CityStory, places: readonly ResearchPlace[]): CityStory {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  return {
+    ...story,
+    highlights: story.highlights.map((h) => {
+      const p = byId.get(h.id);
+      if (!p) return h;
+      return {
+        ...h,
+        name: p.name,
+        facts: [
+          {
+            text: p.fact,
+            ...(p.url ? { url: p.url } : {}),
+            ...(p.quote ? { quote: p.quote } : {}),
+          },
+        ],
+      };
+    }),
+  };
+}
+
 /** How other cities' films open and run, so this one is not a copy. */
 export interface OtherFilm {
   city: string;
@@ -215,13 +290,23 @@ export function buildCityStoryPrompt(ctx: {
     city: string;
     lines: ReadonlyArray<{ chapter: string; seconds: number; say: string }>;
   };
+  /**
+   * The city's research (phase875 — owner: research is 「全部管线的基础」):
+   * the places the direction chooses from, and how the city differs from its
+   * neighbours. Given it, the direction does not search.
+   */
+  research?: { places: readonly ResearchPlace[]; context?: unknown };
 }): string {
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   const shares = Object.entries(SECTION_SHARE)
     .map(([label, s]) => `${label} ${pct(s.min)}–${pct(s.max)}`)
     .join(', ');
   const words = (s: number) => Math.round(s * WORDS_PER_SECOND);
-  return `You are the director and writer of a short documentary film about ${ctx.name}, ${ctx.state}, for a family deciding whether to buy a home there. It plays on a phone, vertical, ${STORY_SECONDS.min} to ${STORY_SECONDS.max} seconds, narrated over photographs of real places (still photos given gentle camera moves). Search the web and read what you cite: the city's own site, its visitors' bureau, the historical society, the school district, local news, Wikipedia.
+  return `You are the director and writer of a short documentary film about ${ctx.name}, ${ctx.state}, for a family deciding whether to buy a home there. It plays on a phone, vertical, ${STORY_SECONDS.min} to ${STORY_SECONDS.max} seconds, narrated over photographs of real places (still photos given gentle camera moves). ${
+    ctx.research
+      ? 'Everything you may tell about the city is in RESEARCH below — its places, each with a fact read on its page, and how it differs from the cities around it. Do not search, and add no place or fact of your own.'
+      : "Search the web and read what you cite: the city's own site, its visitors' bureau, the historical society, the school district, local news, Wikipedia."
+  }
 
 ${
   ctx.base
@@ -237,13 +322,24 @@ WHAT MAKES IT GOOD
 - THE HOOK: the one true story people tell about this city — how it got its name, who lived or married there, what it made, what happened there. Find it, put it in the film, and say where it happened.
 - A STORY, not a list: each beat leads to the next; the viewer should feel what living here is like and come away knowing the basics.
 - Every beat carries something concrete and checkable — a year, a figure, a name. No praise words (vibrant, charming, thriving, nestled, boasts, massive, bustling, affluent, picturesque); say the fact instead of the adjective.
-- Few places, told well: 7 to 10 highlights carry the whole film. A highlight is a real place you can photograph. Better one place shown three ways than three places shown once.
+- Few places, told well: 7 to 10 highlights carry the whole film. A highlight is a real place you can photograph. Better one place shown three ways than three places shown once.${
+    ctx.research
+      ? ' Choose them from RESEARCH: a highlight\'s "id" is its RESEARCH id (R1, R2 …), and its facts are RESEARCH\'s — leave "facts" empty. Research marks the places it thinks carry the film ("priority": hero, supporting) and what the camera should show ("hook").'
+      : ''
+  }
 - Every beat is spoken over pictures of what it says — never a related picture, never a single shop or restaurant, never people, never one house, never traffic.
 
 FIGURES — the only numbers the film may print or say, all checked. A callout ("figures" on a beat, one or two) is one of these, exactly as written here, with its source. In the narration a figure is said rounded in words; a year in digits.
 ${JSON.stringify(ctx.facts ?? {})}
 
-THE SHAPE (fixed — the app's chapter bar depends on it)
+${
+  ctx.research
+    ? `RESEARCH — the city's places and how it differs from its neighbours. Its "tradeoffs" are for you to weigh: say one only where it is a plain fact a buyer should hear in that section (the Commute's "no rail station"), never as a judgement.
+${JSON.stringify({ places: ctx.research.places, ...((ctx.research.context as object | undefined) ?? {}) })}
+
+`
+    : ''
+}THE SHAPE (fixed — the app's chapter bar depends on it)
 - Five sections, each one unbroken run of beats, each taking its share of the film: ${shares}.
 - The film OPENS on the Overview. The order of the other four is yours, chosen for this city's story.${
     ctx.others.length
@@ -402,8 +498,19 @@ export function storyProblems(
   usedOrders: readonly string[],
   /** The checked profile: what the callouts may print and must print. */
   facts?: unknown,
+  /** The research's ids, when the direction was set from it: no other place. */
+  researchIds?: ReadonlySet<string>,
 ): string[] {
   const problems: string[] = [];
+  if (researchIds) {
+    for (const h of story.highlights) {
+      if (!researchIds.has(h.id)) {
+        problems.push(
+          `${h.id} "${h.name}" is not one of RESEARCH's places — choose by RESEARCH id`,
+        );
+      }
+    }
+  }
   const total = story.beats.reduce((n, b) => n + b.seconds, 0);
   if (total < STORY_SECONDS.min || total > STORY_SECONDS.max) {
     problems.push(
