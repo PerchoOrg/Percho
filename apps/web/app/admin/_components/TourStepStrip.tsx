@@ -211,29 +211,30 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
     waitingHint: 'waiting for the Mac…',
   },
   resolve: { name: 'resolve', label: 'Resolve', hint: 'each place on the map' },
-  photos: { name: 'photos', label: 'Fetch POIs', hint: "Google's photos of each highlight" },
-  ingest: {
-    name: 'ingest',
-    label: 'Fetch Sites',
-    hint: "the city's and its visitors' site",
+  // Three chips are two steps each since phase886: the runner runs the parts
+  // one after the other (`CITY_STEP_PARTS`).
+  photos: {
+    name: 'photos',
+    label: 'Place Photos',
+    hint: "Google's and Wikimedia Commons' photos of each place",
     waitingHint: 'waiting for the Mac…',
   },
-  commons: {
-    name: 'commons',
-    label: 'Commons',
-    hint: 'licensed photos of each highlight',
+  ingest: {
+    name: 'ingest',
+    label: 'Site Photos',
+    hint: "the city's own sites, and each school's",
+    waitingHint: 'waiting for the Mac…',
+  },
+  tag: {
+    name: 'tag',
+    label: 'Tag & Dedupe',
+    hint: 'describe each photo, drop what cannot be used, find copies',
     waitingHint: 'waiting for the Mac…',
   },
   listings: {
     name: 'listings',
     label: 'Homes',
     hint: 'neighbourhood shots from FMLS galleries',
-    waitingHint: 'waiting for the Mac…',
-  },
-  schools: {
-    name: 'schools',
-    label: 'School Sites',
-    hint: "photos from the schools' own sites",
     waitingHint: 'waiting for the Mac…',
   },
   page: {
@@ -246,12 +247,6 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
     name: 'shots',
     label: 'Pictures',
     hint: 'each picture the story asks for, searched',
-    waitingHint: 'waiting for the Mac…',
-  },
-  fingerprint: {
-    name: 'fingerprint',
-    label: 'Fingerprint',
-    hint: 'finds copies of one picture',
     waitingHint: 'waiting for the Mac…',
   },
   profile: {
@@ -276,6 +271,8 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
 // The figures are checked and the direction set before anything is fetched
 // (phase854): the story says which places and pictures the fetch is for.
 // Research first since phase875: everything after it stands on it.
+// No Review chip (phase886): the film runs from the tags to the script; a
+// photo is still rejected in the table.
 const CITY_ORDER: StripStep[] = [
   'research',
   'resolve',
@@ -283,13 +280,9 @@ const CITY_ORDER: StripStep[] = [
   'story',
   'photos',
   'ingest',
-  'commons',
   'listings',
-  'schools',
   'shots',
   'tag',
-  'fingerprint',
-  'review',
   'script',
   'plan',
   'generate',

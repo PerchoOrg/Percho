@@ -40,6 +40,10 @@ export const CITY_MAC_STEPS = [
   'research',
   // The film's direction, by the strongest model, after `profile` (phase854).
   'story',
+  // A city's merged chips (phase886): Google's photos then Commons', tags
+  // then fingerprints — the second half of each is the Mac's.
+  'photos',
+  'tag',
   'ingest',
   // The direction's wanted pictures, and the fingerprints that find copies
   // (phase859; Pillow is the Mac's).

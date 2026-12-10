@@ -216,7 +216,9 @@ export function CommunityTourSection({
    * result (it was the second half of that step once), so a phase there
    * cannot distinguish "fetched" from "planned".
    */
-  const awaitingReview = filterResult?.phase === 'review' && plannedShots.length === 0;
+  // A city's film has no review stop (phase886): it runs from tags to script.
+  const awaitingReview =
+    placeKind === 'community' && filterResult?.phase === 'review' && plannedShots.length === 0;
 
   /** The newest assembly for the run on screen. */
   const latestAssembly = assemblies.find((a) => a.run_id === run?.id) ?? assemblies[0];
@@ -548,6 +550,7 @@ export function CommunityTourSection({
       // What the step did, off the run — whoever ran it, page or terminal.
       return (
         shown.message ??
+        (placeKind === 'city' ? cityPartsNote(s, run?.step_results) : undefined) ??
         macStepNote(s as MacStep, run?.step_results[s === 'research' ? 'agent_research' : s])
       );
     }
@@ -808,6 +811,28 @@ const ACTIVE_STALE_MS = 330_000;
  * One line of what a Mac step left on the run (phase849): how many photos a
  * fetch added, how many facts stood, how long the script runs.
  */
+/**
+ * A city's merged chip (phase886), both of its parts in one line: Google's
+ * photos and Commons', the city's sites and the schools', tags and
+ * fingerprints. Undefined for any other chip, or before the parts have run.
+ */
+function cityPartsNote(step: string, results: Record<string, unknown> | undefined) {
+  const r = (key: string) => (results?.[key] ?? undefined) as Record<string, unknown> | undefined;
+  const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+  if (step === 'photos' && r('photos')?.results) {
+    const places = Object.keys(r('photos')?.results as object).length;
+    return `${places} places · ${n(r('commons')?.added)} from Commons`;
+  }
+  if (step === 'ingest' && r('ingest')) {
+    return `${n(r('ingest')?.added)} from sites · ${n(r('schools')?.added)} from schools`;
+  }
+  if (step === 'tag' && r('tag')) {
+    const filter = r('filter');
+    return `${n(r('tag')?.tagged)} tagged · ${n(filter?.rejected)} dropped · ${n(r('fingerprint')?.hashed)} fingerprinted`;
+  }
+  return undefined;
+}
+
 function macStepNote(step: MacStep, recorded: unknown): string | undefined {
   const r = recorded as Record<string, unknown> | undefined;
   if (!r || r.error) return undefined;
