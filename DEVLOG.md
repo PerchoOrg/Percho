@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 20:20 UTC — phase876.1: production OTA — agent or buyer on the first open (phase876), all three runtimes, narrow
+
+**Objective**: ship phase876 (owner: 「ota」).
+**Actions**: phase876's app diff (`git diff 08091fe2^ 08091fe2 -- apps/mobile`) applied with `git apply -3` on each runtime's last tag, clean on all three; own `pnpm install --frozen-lockfile --ignore-scripts`, fingerprint, tsc, vitest, publish, `tag-ota.sh`; `update:list` before the first publish and after the last, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` on `ota/61ecd91c…` → group **`b1ce1a78-edc4-4660-8bda-acff909be8a9`** (tagged). 1379/1379.
+- 1.1.3 (27) `d4a72525…` on `ota/69eeb2f7…` → group **`a0355c6f-3c31-4291-9437-67bddad5a18b`** (tagged). 1330/1330.
+- 1.1.2 (25) `e762540b…` on `ota/898fa10e…` → group **`f9ea1aa0-832c-49e1-8429-f7496f3b6065`** (tagged). 1330/1330.
+**Resolution**: live on the second cold start. A fresh install opens on the old embedded JS first (no question while signed out), then on the next cold start the question. Rollback: `eas update:rollback --channel production`. Not seen on a phone.
+**Next steps**: next narrow bases: 33 `ota/b1ce1a78…`, 27 `ota/a0355c6f…`, 25 `ota/f9ea1aa0…`.
+
 ## 2026-12-10 19:45 UTC — phase876: agent or buyer on the first open — built (v2 drawing, no "soon", "tour" for film)
 
 **Objective**: owner on `/demos/role-choice-v2`: 「可以」, 「不要soon」, 「film - tour」.
