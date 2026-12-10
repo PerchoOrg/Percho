@@ -13,7 +13,8 @@
  *
  * Step 2 of 2 after "agent or buyer?" (phase876, `?first=1`): no Cancel and
  * no swipe — 「如果是agent 必须要注册 不能skip」. The gate
- * (`components/RoleGate.tsx`) brings it back until the card is saved.
+ * (`components/RoleGate.tsx`) brings it back until the card is saved. No
+ * subtitle there (phase884, owner: 「不要小标题解释」).
  */
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -198,10 +199,14 @@ export default function JoinScreen() {
 				) : null}
 
 				<Text style={styles.title}>Tell buyers who you are</Text>
-				<Text style={styles.sub}>
-					This is the card under your {SPOTLIGHT.one.toLowerCase()}s. Buyers who
-					contact you from it reach you directly.
-				</Text>
+				{first ? (
+					<View style={styles.titleGap} />
+				) : (
+					<Text style={styles.sub}>
+						This is the card under your {SPOTLIGHT.one.toLowerCase()}s. Buyers
+						who contact you from it reach you directly.
+					</Text>
+				)}
 
 				<Field
 					label="Name"
@@ -280,6 +285,7 @@ const styles = StyleSheet.create({
 	},
 	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
 	step: { ...textStyles.caption, color: colors.ink3 },
+	titleGap: { height: 22 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
 	sub: {
 		...textStyles.body,
