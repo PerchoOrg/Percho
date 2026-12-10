@@ -600,6 +600,28 @@ describe('the closing shot and the unseen place (phase868)', () => {
     expect(problems).toEqual([
       'line 1 names Thomas Byrd Sr. House, which the film has no photo of — leave it out and tell what the photos show',
     ]);
+    // A shown place whose name holds the unseen one's is that place.
+    const green = { ...park, name: 'The Green at Crabapple Market', poiId: 'poi-green' };
+    expect(
+      placeProblems(
+        [{ say: 'Neighbours meet on The Green at Crabapple Market.', shots: [] }],
+        [green],
+        short,
+        ['Crabapple Market'],
+        'Milton',
+      ),
+    ).toEqual([]);
+    // The same words are the same place, whatever the school is called.
+    const school = { ...park, name: 'Birmingham Falls Elementary', poiId: 'poi-bfe' };
+    expect(
+      placeProblems(
+        [{ say: 'It starts at Birmingham Falls Elementary.', shots: [] }],
+        [school],
+        short,
+        ['Birmingham Falls Elementary School'],
+        'Milton',
+      ),
+    ).toEqual([]);
     // One distinctive word is a road as often as a place.
     expect(
       placeProblems(

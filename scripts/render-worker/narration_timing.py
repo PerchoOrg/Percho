@@ -31,13 +31,10 @@ NARRATION_MAX_TEMPO = 1.15
 NARRATION_MAX_WPM = 150.0
 NARRATION_TARGET_WPM = 140.0
 NARRATION_MIN_TEMPO = 0.85
-# What every narration request asks of the voice (phase868). Without it the same
-# voice read one film at 138 words a minute and the next at 170; with it,
-# Milton's script read at 146 and still split into its lines.
-NARRATION_PACE = (
-    "Read this narration for a short film about a place, in a calm, unhurried "
-    "pace, like a documentary narrator, with a natural pause between sentences:"
-)
+# A pace asked of the voice in words was tried (phase868) and left out: the
+# film read in one request came back at 146 words a minute, but read line by
+# line at 112 — slower than the cut allows, so every line was sped up and one
+# dropped. The tempo above is measured, so it holds whichever way a take goes.
 # Float slop only. A line whose last syllable lands this close to the end card
 # is not being cut off.
 NARRATION_END_TOLERANCE_S = 0.1
