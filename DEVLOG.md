@@ -36,6 +36,7 @@ rotation, not on the way in.
 **Open — his**: which example (or none) goes on /agents; invented brokerage names could coincide with real ones; the example's "Your shots" are not an agent's photos.
 **His pick (same evening)**: 「a吧 agent头像不好只有一半人脸 重新做」. The StyleGAN face was a face-only close-up (and carries its tool's watermark), so no crop gives a headshot. Made three headshots with `gemini-3.1-flash-image` (one prompt: woman ~38, navy blazer, plain grey backdrop, head and shoulders; ~$0.10 for three), took the second, cropped head and shoulders for the circle, and re-drew A's end card, closing page, app-card tile, shared page and both videos.
 **Live page (this phase)**: A's files copied over `public/site/agents/` (same names); `(site)/agents/page.tsx` names Windward / Emily Carter · Northside Realty, and the caption now says "An example Neighborhood Spotlight" — the old "made from photos and clips taken on a phone" would be untrue of Percho's own aerials.
+**Merged and verified (2026-12-10 02:31 UTC)**: main `94dace0b`; `pnpm db:push` → "Applying migration 20261210010000_app_feedback_site_screen.sql... Finished". Live www.percho.co: `/agents` serves "Ask Emily" and "An example Neighborhood Spotlight"; `/builders` serves Waterside and the form; `/demos/agents-example-v1/` 200. One test enquiry POSTed to production → 200, row `3ec5c276` (screen `site`, "Claude Code (test - ignore)"), `emailed_at` 02:31:00 — the email went out. That row is mine.
 
 ## 2026-12-10 02:20 UTC — phase868: /admin/fmls finds a city added after the targets were built
 
