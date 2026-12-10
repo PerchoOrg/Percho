@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 22:05 UTC — phase881.1: client picks v2 — new homes go to the agent first, the client may follow too; name options
+
+**Objective**: owner on v1: 「可以」; on the name 「有别的选择吗」; on subscription 「我讲的是agent subscribe 有更新再给clients发 也可以client自己订阅 现在免费」.
+**Actions**: `apps/web/public/demos/client-picks-v2/` (v1 kept). Screen 3's switch is now the agent's own subscription, "Watch for new homes — we'll tell you when one lists in budget here. You choose what to send." Screen 4: "2 new homes since you sent" with "Review & send to Lily & Tom", and "Lily follows this list by email too". New screen 5: push → "New for Lily & Tom", new homes ticked, a message, "Send 2 homes" (share sheet, same link, those homes marked NEW on the client's page) or "Not now". Client foot: "Follow these 4 communities" → email straight from Percho under the agent's name, at most one a day. Rules updated: two paths, both free.
+**Name options on the page**: A Community Picks (recommended — the welcome card already says "Community picks with active listings to send your clients"), B Client Picks, C Shortlists, D Tour Lists. Asked him to reply with a letter, plus 「开始做」 if the new-home flow reads right.
+**Next steps**: on his letter + go, build in one phase: tables (picks, reactions, follows) with RLS, agent API under `/api/mobile/agent/picks*`, You tab section + two new screens + client page in the app, `percho.co/p/<code>` on the watch player; new-home matching hooked to the 6-hourly FMLS refresh, push to the agent, Resend digest to following clients. Phase numbers 882–885 were taken by other sessions meanwhile; the build gets a fresh number.
+
 ## 2026-12-10 22:40 UTC — phase885: buyer and agent sign-up pages laid out alike; agent card lines reordered
 
 **Objective**: owner: 「buyer account 和 agent account creation 页面应该是一致的」, and the agent card in the order 1 Branded community video tours… 2 Keep clients coming back… 3 More leads….
