@@ -48,7 +48,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ken-burns"))
 from xfade import crossfade_offsets, crossfade_total  # type: ignore  # noqa: E402
 from narration_timing import (  # type: ignore  # noqa: E402
-    NARRATION_PACE,
     TtsDailyQuota,
     film_script,
     pace_tempo,
@@ -497,7 +496,7 @@ def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> reques
             "content-type": "application/json",
         },
         json={
-            "contents": [{"parts": [{"text": f"{NARRATION_PACE}\n\n{text}"}]}],
+            "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {
@@ -796,9 +795,8 @@ def render_narration(
         model, how = "no model", "every line voiced before"
     made = kept_lines + made
 
-    # A rushed take is slowed as a whole (phase868): the pace instruction keeps
-    # most takes calm, and this holds the ones voiced before it, or that
-    # ignored it.
+    # A rushed take is slowed as a whole (phase868): the same voice reads one
+    # film at 138 words a minute and the next at 170.
     tempo = pace_tempo(
         sum(len(text_of[m["idx"]].split()) for m in made if m.get("idx") in text_of),
         sum(m["dur"] for m in made),

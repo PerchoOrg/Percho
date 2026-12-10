@@ -508,7 +508,14 @@ export function placeProblems(
     const unseen = photoless.find((name) => {
       // Two words at least: "Hopewell" alone is a road as often as a school.
       const w = words(name);
-      return w.length > 1 && w.every((x) => said.has(x));
+      if (w.length < 2 || !w.every((x) => said.has(x))) return false;
+      // Inside a shown place's name it is that place: "The Green at Crabapple
+      // Market" says "Crabapple Market" too, and "Birmingham Falls Elementary"
+      // is the direction's "Birmingham Falls Elementary School".
+      return !places.some((p) => {
+        const own = words(p.name);
+        return w.every((x) => own.includes(x)) && own.every((x) => said.has(x));
+      });
     });
     if (unseen) {
       problems.push(
@@ -1028,7 +1035,12 @@ export async function runCityScript(
     }
     const cut = buildCityFilm({ profile: profile.data, photos: filmPhotos });
     problems.push(...cut.problems, ...paceProblems(cut));
-    if (problems.length > 0) continue;
+    if (problems.length > 0) {
+      // Which rules a run of drafts trades between is the only way to tell a
+      // rule the writer cannot meet from one it keeps missing (phase868).
+      console.warn(`[script] draft ${attempts + 1} refused: ${problems.join(' | ')}`);
+      continue;
+    }
 
     // Is each photo of the place it is filed under? A neighbourhood's own
     // listing photos are its own; everything else is looked at once.
