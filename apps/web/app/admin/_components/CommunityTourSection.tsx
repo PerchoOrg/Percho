@@ -712,6 +712,19 @@ export function CommunityTourSection({
         error={stepError}
       />
 
+      {/* What each step read and made (phase875), research to the city page —
+           under the strip, where a step is chosen. */}
+      {placeKind === 'city' && run ? (
+        <CityStepDetail
+          steps={[
+            { name: 'research', label: 'Research' },
+            { name: 'resolve', label: 'Resolve' },
+            ...CITY_TOUR_STEPS.filter((s) => s.name !== 'review'),
+          ]}
+          stepResults={run.step_results}
+        />
+      ) : null}
+
       {/* A cut made here is off air until it is reviewed (phase843). */}
       {latestAssembly?.status === 'ready' && latestAssembly.off_air ? (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
@@ -734,17 +747,6 @@ export function CommunityTourSection({
            script may be written from, and what is still missing. */}
       {placeKind === 'city' ? <CityHighlightsPanel cityId={communityId} runId={run?.id} /> : null}
 
-      {/* What each step read and made (phase875), research to the city page. */}
-      {placeKind === 'city' && run ? (
-        <CityStepDetail
-          steps={[
-            { name: 'research', label: 'Research' },
-            { name: 'resolve', label: 'Resolve' },
-            ...CITY_TOUR_STEPS.filter((s) => s.name !== 'review'),
-          ]}
-          stepResults={run.step_results}
-        />
-      ) : null}
 
       {/* 3 · What the film will say. Written by plan, spoken at assembly —
            reviewable in between. Absent until plan has run. */}
