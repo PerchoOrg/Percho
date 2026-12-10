@@ -35,10 +35,8 @@ import {
 } from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
 import { driveTimes, driveValue } from '@/lib/cities/drive-times';
-import { researchedHighlights } from '@/lib/cities/highlights';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
-import { checkHighlights } from './city-facts';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 export const cityFundamentalsSchema = cityProfileSchema.omit({ film: true });
@@ -176,21 +174,8 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
   };
   if (!city) return { error: 'not_found', message: 'No such city.' };
 
-  // A profile researched by hand is never replaced: only a city whose profile
-  // this pipeline wrote (some run of it carries a `script` result) is redone.
-  if (city.profile) {
-    const { count } = await sb
-      .from('city_tour_runs')
-      .select('id', { count: 'exact', head: true })
-      .eq('city_id', city.id)
-      .not('step_results->script', 'is', null);
-    if (!count) {
-      return {
-        error: 'hand_written_profile',
-        message: `${city.name}'s profile was researched by hand (scripts/admin/city-profiles/${city.slug}.json) — the pipeline does not replace it.`,
-      };
-    }
-  }
+  // The profile is saved on the run only; `script` is what writes the city's
+  // own, and it is the step that leaves a hand-researched one alone (phase875).
 
   // GA only today: the scores table holds Georgia's schools.
   const scored = await cityScoredSchools(sb, city).catch(() => []);
@@ -202,23 +187,12 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
     await saveStep(sb, run, 'profile', { ...previous, error: built.message });
     return built;
   }
-  // The highlights' facts, each checked against a page that was read
-  // (phase849, `city-facts.ts`). One that does not stand stays a place the
-  // film may show — the script is told to say only what its photos show.
-  const sitePages = (
-    (run.step_results.ingest as { pages?: Array<{ page: string; place: string }> } | undefined)
-      ?.pages ?? []
-  ).filter((p) => p.place !== city.name);
-  const highlights = await checkHighlights(researchedHighlights(run.step_results), {
-    city: city.name,
-    state: built.fundamentals.compare.against,
-    sitePages,
-  });
-  await saveStep(sb, run, 'profile', { ...built, highlights });
+  // Research's places are not checked again (phase875): research cites a
+  // page and a quote for each — 「不要重复验证」.
+  await saveStep(sb, run, 'profile', built);
   return {
     ok: true,
     ...built.kept,
-    highlights: `${highlights.filter((h) => h.verified).length} of ${highlights.length} facts stood`,
     dropped: built.dropped.length,
     warnings: built.warnings,
   };

@@ -33,6 +33,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CityHighlightsPanel } from './CityHighlightsPanel';
+import { CityStepDetail } from './CityStepDetail';
 import { type BgmChoiceView, NarrationPanel, type NarrationSegmentView } from './NarrationPanel';
 import { PhotoSourcePanel } from './PhotoSourcePanel';
 import type { ClipStatus, PhotoRow } from './PhotoTable';
@@ -240,7 +241,9 @@ export function CommunityTourSection({
 
   /** What `pnpm tour` recorded for a Mac step on this run, wherever it ran. */
   const macRecord = (s: MacStep) =>
-    run?.step_results[s] as { error?: unknown; ran_at?: string } | undefined;
+    run?.step_results[s === 'research' ? 'agent_research' : s] as
+      | { error?: unknown; ran_at?: string }
+      | undefined;
 
   const stateOf = (s: StripStep | StepName): StepState => {
     if (running === s) return 'running';
@@ -730,6 +733,18 @@ export function CommunityTourSection({
       {/* A city's highlights against the photos each has (phase849): what the
            script may be written from, and what is still missing. */}
       {placeKind === 'city' ? <CityHighlightsPanel cityId={communityId} runId={run?.id} /> : null}
+
+      {/* What each step read and made (phase875), research to the city page. */}
+      {placeKind === 'city' && run ? (
+        <CityStepDetail
+          steps={[
+            { name: 'research', label: 'Research' },
+            { name: 'resolve', label: 'Resolve' },
+            ...CITY_TOUR_STEPS.filter((s) => s.name !== 'review'),
+          ]}
+          stepResults={run.step_results}
+        />
+      ) : null}
 
       {/* 3 · What the film will say. Written by plan, spoken at assembly —
            reviewable in between. Absent until plan has run. */}

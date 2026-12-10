@@ -110,18 +110,19 @@ const DEFAULT_STEPS: readonly Step[] = [
 /**
  * A city's film from nothing to an off-air cut, every step by the pipeline
  * (phase861 — owner 2026-12-09: 「出片 把所有流程都自动化进管线」): the
- * checked figures, the direction set by the strongest model, the places it
- * chose and every picture it asks for from every source, the fingerprints
- * and scenes, the script beat by beat, the plan, the clips and the cut —
- * which stays off air until the owner puts it on show.
+ * research everything stands on (phase875 — 「这一步应该是全部管线的基础」),
+ * its places on the map, the checked figures, the direction set from them by
+ * the strongest model, every picture it asks for from every source, the
+ * fingerprints and scenes, the script beat by beat, the plan, the clips and
+ * the cut — which stays off air until the owner puts it on show.
  *
  *   pnpm tour <slug> --city --steps film     (the admin's "Run automated steps")
  */
 const CITY_FILM_STEPS: readonly Step[] = [
-  'profile',
-  'story',
   'research',
   'resolve',
+  'profile',
+  'story',
   'photos',
   'ingest',
   'commons',
@@ -288,8 +289,9 @@ async function main() {
   // makes a fresh one, matching what the Run button does on the page.
   let runId: string | undefined = explicitRun;
   // A whole film on a run the page already made keeps it (`--run`); otherwise
-  // `research` or `story` starts a fresh one.
-  if (!runId && !steps.includes('research') && !steps.includes('story')) {
+  // `research` starts a fresh one. A city's `story` is set from its run's
+  // research (phase875), so it stays on the newest run.
+  if (!runId && !steps.includes('research')) {
     const { data: latest } = await sb
       .from(scope.runsTable)
       .select('id')

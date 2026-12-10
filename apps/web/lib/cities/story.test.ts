@@ -3,8 +3,10 @@ import {
   buildCityStoryPrompt,
   parseCityStory,
   requiredFigures,
+  researchPlaces,
   storyOrder,
   storyProblems,
+  withResearch,
 } from './story';
 
 const beat = (
@@ -307,5 +309,61 @@ describe('the commute pictures', () => {
     });
     expect(prompt).toContain("CHANGE THIS IN IT — the owner's notes");
     expect(prompt).toContain('Open on the river itself.');
+  });
+});
+
+describe('a direction set from research (phase875)', () => {
+  const places = researchPlaces([
+    {
+      name: 'Old Mill Park',
+      kind: 'signature',
+      fact: 'The mill opened in 1839 on Vickery Creek.',
+      url: 'https://roswellgov.com/mill',
+      quote: 'the mill opened in 1839',
+      film_priority: 'hero',
+      visual_hook: 'The dam from the covered bridge.',
+    },
+    { name: 'Azalea Park', kind: 'outdoors', fact: 'A river park.' },
+  ]);
+  it('numbers the places R1, R2 … with what research said for the film', () => {
+    expect(places.map((p) => p.id)).toEqual(['R1', 'R2']);
+    expect(places[0]).toMatchObject({ priority: 'hero', hook: 'The dam from the covered bridge.' });
+  });
+  it('gives the model the places and takes its search away', () => {
+    const prompt = buildCityStoryPrompt({
+      name: 'Roswell',
+      state: 'GA',
+      others: [],
+      research: { places, context: { tradeoffs: [{ fact: 'No rail station.' }] } },
+    });
+    expect(prompt).toContain('Do not search, and add no place or fact of your own.');
+    expect(prompt).not.toContain('Search the web');
+    expect(prompt).toContain('"id":"R1","name":"Old Mill Park"');
+    expect(prompt).toContain('No rail station.');
+  });
+  it("takes each highlight's name and fact from research, and refuses one it does not hold", () => {
+    const story = parsed(good);
+    const set = withResearch(
+      {
+        ...story,
+        highlights: story.highlights.map((h) =>
+          h.id === 'H1' ? { ...h, id: 'R1', name: 'The mill' } : h,
+        ),
+      },
+      places,
+    );
+    const mill = set.highlights.find((h) => h.id === 'R1');
+    expect(mill?.name).toBe('Old Mill Park');
+    expect(mill?.facts).toEqual([
+      {
+        text: 'The mill opened in 1839 on Vickery Creek.',
+        url: 'https://roswellgov.com/mill',
+        quote: 'the mill opened in 1839',
+      },
+    ]);
+    const problems = storyProblems(set, [], undefined, new Set(['R1', 'R2']));
+    expect(problems).toContain(
+      'S1 "elementary school" is not one of RESEARCH\'s places — choose by RESEARCH id',
+    );
   });
 });
