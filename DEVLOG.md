@@ -41,6 +41,12 @@ rotation, not on the way in.
 **Not fixable by OTA**: a fresh install's first launch runs the store build's own JS (phase878's finding) — 1.1.4 (33) still has the old "What brings you here?" with "I'm an agent" and no first-open question. Only a store build from main ends that.
 **Resolution**: tsc clean, 1379 tests, biome clean on both files. Not OTA'd (his word).
 
+## 2026-12-10 23:26 UTC — phase891: Community Picks v3 — design: button name, how a list's state reads, a four-step New flow, new-home notices; awaiting the owner
+
+**Objective**: owner on phase890 (Metro): 「有别的名字options吗 new picks for a client?」; 「community picks还有别的设计方案可以preview 状态」; 「点击new pick 空间有点逼仄 第一选client名字 一个或多个 第二可以给当前的picks起一个名字 可以给别的clients reuse where不要那个地图 就直接可以选城市 一次最多可以选10个分享 note share 的title 和note再想想更显得诚意一些」; 「watch for new home 可以有app提示」.
+**Design** (`apps/web/public/demos/client-picks-v3/`): (1) button A "Send picks to a client" (recommended) / B "Pick communities for a client" / C "New client picks" / D "Share communities". (2) list state S1 a status pill (2 new homes / Opened / Not opened / Closed), S2 a four-step bar (Sent → Opened → Watched → Liked), S3 a row of the list's covers with ♥ / ✕ on each and unseen ones grey (recommended). (3) New flow, one question a screen with STEP n OF 4: clients (several; each its own link so likes stay per person; "+ New client") → a saved, named set to reuse or "Find new communities" (cities as buttons, no dot map; results unticked; "4 of 10", at most 10) → name the set + optional "why I picked it" line per community, shown on the client's page in the agent's words with their picture → message per client (title "Lily & Tom, 4 neighborhoods I'd love to show you", a drafted letter signed by the agent; Preview; send one client after another). (4) N1 a count on the Agent tab, N2 an in-app banner on opening ("2 new homes for Lily & Tom · Review", once per home, OTA-able, recommended), N3 a real push (needs a store build + review).
+**Build notes for later**: sets become their own rows (name, communities, reasons) and a list per client points at a set; at most 10 communities; client records (name, optional phone/email) per agent. Schema change — additive.
+
 ## 2026-12-10 23:25 UTC — phase891: Johns Creek's whole film on a preview copy — no cut: the direction chose places with no photos; two rules fixed on the way
 
 **Objective**: owner: 「现在跑一边jc, 然后给我出对比视频 不要立刻上线」, then 「只跑管线 不要接入」.

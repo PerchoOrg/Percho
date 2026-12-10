@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Community Picks 第三版</title>
+<style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--red:#B3402A;--gbg:#E6EFEA}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.page{max-width:1720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;line-height:1.3;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 8px;max-width:820px}
+h2.row{font-size:19px;margin:34px 0 4px}
+.rowsub{color:var(--ink2);margin:0 0 12px;max-width:820px;font-size:14px}
+.steps{display:flex;gap:26px;overflow-x:auto;padding:4px 2px 18px}
+.step{flex:0 0 auto;width:300px}
+.cap{font-size:14px;color:var(--ink2);margin:10px 2px 0}
+.cap b{color:var(--ink)}
+.num{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font:600 13px/22px -apple-system,sans-serif;text-align:center;margin-right:6px;padding:0 6px}
+.rec{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--green);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.phone{width:300px;height:652px;border:1px solid #CFCFCF;border-radius:38px;overflow:hidden;background:#fff;position:relative}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px -apple-system,sans-serif}
+.scr{padding:0 16px 16px;position:relative;height:612px;overflow:hidden}
+.toprow{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px}
+.t1{font-weight:700;font-size:26px;line-height:1.2}
+.me{width:34px;height:34px;border-radius:17px;background:#D9E3DE;color:var(--green);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;height:30px}
+.nav .l{color:var(--green);font-weight:600}.nav .c{font-weight:700}.nav .r{color:var(--ink3);font-size:12px;font-weight:600}
+.big{display:flex;align-items:center;justify-content:center;background:var(--green);color:#fff;border-radius:13px;padding:12px 0;font-weight:600;font-size:14.5px}
+.big.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.big.off{opacity:.45}
+.sec{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--ink2);margin:18px 0 7px;display:flex;justify-content:space-between}
+.sec a{color:var(--green);letter-spacing:0;text-decoration:none}
+.card{border:1px solid var(--line);border-radius:14px;padding:2px 12px}
+.row1{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row1:first-child{border-top:0}
+.av{width:38px;height:38px;border-radius:19px;background:var(--well);color:var(--green);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-size:13.5px;line-height:1.25}
+.tx span{display:block;font-size:11.5px;color:var(--ink2);line-height:1.4}
+.ch{color:var(--ink3);font-size:18px}
+.pill{font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.p-new{background:var(--green);color:#fff}.p-open{background:var(--gbg);color:var(--green)}.p-wait{background:var(--well);color:var(--ink2)}.p-closed{background:var(--well);color:var(--ink3)}
+.steps4{display:flex;gap:3px;margin-top:4px}
+.steps4 i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps4 i.on{background:var(--green)}
+.steplbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);margin-top:2px}
+.thumbs{display:flex;gap:4px;margin-top:6px}
+.thumbs div{width:40px;height:40px;border-radius:7px;background:#ccc center/cover;position:relative}
+.thumbs div i{position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:8px;font-style:normal;font-size:9px;line-height:16px;text-align:center;color:#fff;border:1.5px solid #fff}
+.thumbs .h{background:var(--red)}.thumbs .x{background:#555}
+.thumbs .dim{opacity:.55}
+.prog{font-size:11px;color:var(--ink3);font-weight:700;letter-spacing:.05em;margin:4px 0 2px}
+.q{font-size:21px;font-weight:700;line-height:1.25;margin:4px 0 4px}
+.qs{font-size:12.5px;color:var(--ink2);margin:0 0 12px}
+.tick{width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font-size:12px;line-height:22px;text-align:center;flex:0 0 auto}
+.tick.off{background:#fff;border:1.5px solid #BDBDBD;color:transparent}
+.tick.no{background:var(--well);border:1.5px solid var(--line);color:transparent}
+.add{color:var(--green);font-weight:600;font-size:13.5px;padding:10px 0}
+.foot{position:absolute;left:16px;right:16px;bottom:16px}
+.hint{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);border-radius:16px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.set{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.set.on{border-color:var(--green);background:var(--gbg)}
+.set b{display:block;font-size:13px}.set span{font-size:11.5px;color:var(--ink2)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 10px}
+.slot{border:1.5px solid var(--green);background:var(--green);color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.off{background:#fff;color:var(--green)}
+.cnt{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:4px 0 0}
+.cnt span{color:var(--green)}
+.th{width:44px;height:44px;border-radius:9px;background:#ccc center/cover;flex:0 0 auto}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:3px}
+.field div{background:var(--well);border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.45}
+.field div.big2{font-size:16px;font-weight:600}
+.why{font-size:12px;color:var(--ink2);background:var(--well);border-radius:9px;padding:6px 9px;margin-top:4px}
+.why b{color:var(--ink);font-weight:600}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px 16px 22px;box-shadow:0 -3px 16px rgba(0,0,0,.14)}
+.seg{display:flex;background:var(--well);border-radius:9px;padding:2px;margin-bottom:10px}
+.seg div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:5px 0;border-radius:7px;color:var(--ink2)}
+.seg div.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* client page */
+.url{margin:0 10px 6px;background:var(--well);border-radius:9px;text-align:center;font-size:11px;color:var(--ink2);padding:5px}
+.hero{padding:6px 16px 10px;border-bottom:1px solid var(--line)}
+.hero .ph{width:56px;height:56px;border-radius:28px;background:#D9E3DE;color:var(--green);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hero h3{font-size:19px;line-height:1.25;margin:10px 0 6px}
+.hero p{font-size:13px;line-height:1.5;margin:0 0 6px}
+.hero .sig{font-size:12.5px;color:var(--ink2)}
+.cc{margin:12px 16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cc .cv{height:130px;background:#888 center/cover;position:relative}
+.cc .cv span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:600}
+.cc .bd{padding:8px 11px 10px}
+.cc .nm{font-size:16px;font-weight:700}
+.quote{display:flex;gap:7px;align-items:flex-start;margin-top:6px;font-size:12.5px;line-height:1.45}
+.quote .mini{width:22px;height:22px;border-radius:11px;background:#D9E3DE;color:var(--green);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+/* notices */
+.banner{position:absolute;left:10px;right:10px;top:46px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:3}
+.banner .ic{width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto}
+.banner b{display:block;font-size:13px}.banner span{display:block;font-size:11.5px;color:var(--ink2)}
+.banner .go{color:var(--green);font-weight:700;font-size:13px}
+.feedbg{position:absolute;inset:40px 0 58px 0;background:#3A4A40 center/cover}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:58px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:7px;font-size:10.5px;color:var(--ink3);background:#fff;z-index:2}
+.tabbar div{text-align:center;position:relative;width:52px}
+.tabbar i{display:block;font-style:normal;font-size:18px;line-height:22px}
+.tabbar .on{color:var(--green);font-weight:700}
+.badge{position:absolute;top:-3px;right:7px;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:13px;text-align:center;border:2px solid #fff;padding:0 3px}
+.lock{position:absolute;inset:0;background:linear-gradient(#2c3e50,#4a6070);color:#fff}
+.lock .time{text-align:center;font-size:58px;font-weight:300;margin-top:60px}
+.lock .date{text-align:center;font-size:15px;opacity:.85}
+.lock .noti{margin:40px 12px 0;background:rgba(255,255,255,.85);color:#111;border-radius:16px;padding:10px 12px;font-size:12.5px}
+.lock .noti b{font-size:12px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;max-width:1200px}
+.nm-opt{border:1px solid var(--line);border-radius:14px;padding:14px}
+.nm-opt .big{margin:8px 0 8px}
+.nm-opt p{margin:0;font-size:13.5px;color:var(--ink2)}
+.ask{background:var(--well);border-radius:14px;padding:14px 16px;margin-top:30px;max-width:860px}
+.ask p{margin:7px 0}
+.ask code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Community Picks 第三版 —— 按钮名字、清单状态、新建流程、新房提示</h1>
+<p class="lead">按你看完手机后的意见改的。已经直接改好的两处（Recent 放回 You 页、Agent 页顶部和 You 页一样、去掉名字那行）不在这页。下面四块，每块回一个字母就行，最下面有汇总。小区和价格是真数据，客户和 agent 是编的，新房和“为什么选它”那几句是示意。</p>
+
+<!-- 1 names -->
+<h2 class="row">1. 大按钮叫什么</h2>
+<p class="rowsub">现在是「＋ New picks for a client」。几个选择，按钮实际的样子：</p>
+<div class="names">
+  <div class="nm-opt"><b>A</b><span class="rec">推荐</span><div class="big">＋ Send picks to a client</div><p>说的是结果：发给客户。动词开头，一看就知道按了会干什么。</p></div>
+  <div class="nm-opt"><b>B</b><div class="big">＋ Pick communities for a client</div><p>最直白，但长一点。</p></div>
+  <div class="nm-opt"><b>C</b><div class="big">＋ New client picks</div><p>短，和 Community Picks 同一个词。</p></div>
+  <div class="nm-opt"><b>D</b><div class="big">＋ Share communities</div><p>最短，但没说是给谁的。</p></div>
+</div>
+
+<!-- 2 status -->
+<h2 class="row">2. 清单的状态怎么一眼看出来</h2>
+<p class="rowsub">同样 4 个客户，三种画法。看的是：发了没、打开了没、喜欢哪些、有没有新房要发。</p>
+<div class="steps">
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="toprow"><div class="t1">Agent</div><div class="me">DC</div></div>
+        <div class="big">＋ Send picks to a client</div>
+        <div class="sec"><span>COMMUNITY PICKS</span><a>See all ›</a></div>
+        <div class="card">
+          <div class="row1"><div class="av">LC</div><div class="tx"><b>Lily &amp; Tom Chen</b><span>Opened 2 h ago · ♥ 2 · 1 note</span></div><span class="pill p-new">2 new homes</span></div>
+          <div class="row1"><div class="av">JP</div><div class="tx"><b>Priya Patel</b><span>Opened yesterday · ♥ 3</span></div><span class="pill p-open">Opened</span></div>
+          <div class="row1"><div class="av">MR</div><div class="tx"><b>Marcus Reed</b><span>Sent today</span></div><span class="pill p-wait">Not opened</span></div>
+          <div class="row1"><div class="av">AW</div><div class="tx"><b>Ana Wright</b><span>Sent Dec 1</span></div><span class="pill p-closed">Closed</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">S1</span><b>右边一个状态标签</b>：「2 new homes」（绿底，要你动手）、「Opened」、「Not opened」、「Closed」。下面一行写时间和喜欢几个。最简单，一眼扫右边那列就行。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="toprow"><div class="t1">Agent</div><div class="me">DC</div></div>
+        <div class="big">＋ Send picks to a client</div>
+        <div class="sec"><span>COMMUNITY PICKS</span><a>See all ›</a></div>
+        <div class="card">
+          <div class="row1"><div class="av">LC</div><div class="tx"><b>Lily &amp; Tom Chen <em class="pill p-new" style="font-style:normal;margin-left:4px">2 new</em></b><div class="steps4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="steplbl"><span>Sent</span><span>Opened</span><span>Watched</span><span>Liked</span></div></div></div>
+          <div class="row1"><div class="av">JP</div><div class="tx"><b>Priya Patel</b><div class="steps4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="steplbl"><span>Sent</span><span>Opened</span><span>Watched</span><span>Liked</span></div></div></div>
+          <div class="row1"><div class="av">MR</div><div class="tx"><b>Marcus Reed</b><div class="steps4"><i class="on"></i><i></i><i></i><i></i></div><div class="steplbl"><span>Sent</span><span>Opened</span><span>Watched</span><span>Liked</span></div></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">S2</span><b>一条进度条</b>：发出 → 打开 → 看了视频 → 点了喜欢，走到哪一步亮到哪一格。像快递追踪，一看就知道客户走到哪了；但看不出喜欢的是哪个小区。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="toprow"><div class="t1">Agent</div><div class="me">DC</div></div>
+        <div class="big">＋ Send picks to a client</div>
+        <div class="sec"><span>COMMUNITY PICKS</span><a>See all ›</a></div>
+        <div class="card">
+          <div class="row1" style="align-items:flex-start"><div class="av">LC</div><div class="tx"><b>Lily &amp; Tom Chen</b><span>Opened 2 h ago</span>
+            <div class="thumbs"><div style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"><i class="h">♥</i></div><div style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg)"><i class="h">♥</i></div><div style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg)"><i class="x">✕</i></div><div class="dim" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg)"></div></div>
+          </div><span class="pill p-new">2 new</span></div>
+          <div class="row1" style="align-items:flex-start"><div class="av">MR</div><div class="tx"><b>Marcus Reed</b><span>Not opened yet · sent today</span>
+            <div class="thumbs"><div class="dim" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg)"></div><div class="dim" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div><div class="dim" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg)"></div></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">S3</span><b>每个客户下面一排小封面</b>，客户喜欢的封面上有红色 ♥、不要的有 ✕、还没看的发灰。<b>不点进去就知道客户喜欢哪个小区</b>，打电话前扫一眼就够。占的地方大一点。<span class="rec">推荐</span></p>
+  </div>
+</div>
+
+<!-- 3 flow -->
+<h2 class="row">3. 新建流程：4 步，每步一屏，不挤</h2>
+<p class="rowsub">顶上写「STEP 1 OF 4」，每屏只问一件事。</p>
+<div class="steps">
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">Cancel</span><span class="r">STEP 1 OF 4</span></div>
+        <div class="q">Who is it for?</div>
+        <p class="qs">Pick one or more. Each gets their own link, so you see what each one likes.</p>
+        <div class="card">
+          <div class="row1"><div class="tick">✓</div><div class="av">LC</div><div class="tx"><b>Lily &amp; Tom Chen</b><span>Last picks Dec 8</span></div></div>
+          <div class="row1"><div class="tick">✓</div><div class="av">MR</div><div class="tx"><b>Marcus Reed</b><span>Last picks today</span></div></div>
+          <div class="row1"><div class="tick off">✓</div><div class="av">JP</div><div class="tx"><b>Priya Patel</b><span>Last picks yesterday</span></div></div>
+          <div class="row1"><div class="add">＋ New client</div></div>
+        </div>
+        <div class="foot"><div class="big">Next · 2 clients</div></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">F1</span><b>先选客户，可以选几个。</b>以前发过的客户在列表里，点一下就勾上；新客户点「＋ New client」写名字（电话、邮箱可以不填）。几个客户收到的是<b>同一组小区，但各自一个链接</b>，这样你能分开看到每个人喜欢什么。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">‹ Back</span><span class="r">STEP 2 OF 4</span></div>
+        <div class="q">Which communities?</div>
+        <p class="qs">Start from a set you saved, or find new ones.</p>
+        <div class="set on"><b>Suwanee families under $750K</b><span>5 communities · sent to 3 clients</span></div>
+        <div class="set"><b>Johns Creek golf &amp; swim</b><span>4 communities · sent to 1 client</span></div>
+        <div class="set" style="border-style:dashed;color:var(--green);font-weight:600;font-size:13px">＋ Find new communities</div>
+        <div class="foot"><div class="big">Next</div><div class="hint">You can change the set on the next screen.</div></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">F2</span><b>可以直接复用存过的一组。</b>每组都有名字，写着发给过几个人。选一组直接进下一屏；也可以「＋ Find new communities」重新找。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">‹ Back</span><span class="r">STEP 2 OF 4</span></div>
+        <div class="q" style="font-size:18px">Find communities</div>
+        <div style="font-size:11.5px;color:var(--ink2);font-weight:700;margin:6px 0 5px">CITIES</div>
+        <div class="chips"><span class="chip on">Suwanee</span><span class="chip on">Johns Creek</span><span class="chip">Alpharetta</span><span class="chip">Cumming</span><span class="chip">Duluth</span><span class="chip">Roswell</span><span class="chip">Milton</span><span class="chip">+6</span></div>
+        <div class="slots" style="margin-top:9px"><div class="slot">$500K – $750K</div><div class="slot">Houses</div><div class="slot">A− schools</div><div class="slot off">More</div></div>
+        <div class="cnt">Pick up to 10<span>4 of 10</span></div>
+        <div class="row1"><div class="tick">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div><div class="tx"><b>Harvest Park</b><span>Suwanee · $523K–$810K · 2 for sale</span></div></div>
+        <div class="row1"><div class="tick">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg)"></div><div class="tx"><b>Suwanee Green</b><span>Suwanee · $539K–$715K · 1 for sale</span></div></div>
+        <div class="row1"><div class="tick off">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg)"></div><div class="tx"><b>Park Meadows</b><span>Suwanee · $613K–$752K · 1 for sale</span></div></div>
+        <div class="foot"><div class="big">Next · 4 communities</div></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">F2′</span><b>找新的：城市直接点，不要地图。</b>城市一排按钮，可以点几个；下面还是价格、房型、More。结果默认<b>不勾</b>，你挑；顶上写「4 of 10」，<b>最多 10 个</b>，满了其他的就勾不上。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">‹ Back</span><span class="r">STEP 3 OF 4</span></div>
+        <div class="q">Name this set</div>
+        <p class="qs">So you can send it to other clients later.</p>
+        <div class="field"><div class="big2">Suwanee families under $750K</div></div>
+        <div style="font-size:11.5px;color:var(--ink2);font-weight:700;margin:14px 0 6px">WHY YOU PICKED EACH ONE <span style="font-weight:400">(optional)</span></div>
+        <div class="row1" style="align-items:flex-start"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div><div class="tx"><b>Harvest Park</b><div class="why">Walk to the farm and the trail — great with kids.</div></div></div>
+        <div class="row1" style="align-items:flex-start"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg)"></div><div class="tx"><b>Suwanee Green</b><div class="why" style="color:var(--ink3)">Add a line…</div></div></div>
+        <div class="foot"><div class="big">Next</div></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">F3</span><b>给这组起名，存起来下次复用。</b>名字先按条件自动起，可改。下面每个小区可以写一句「<b>为什么选它</b>」（可以不写）。这句话会用你的口吻出现在客户页面上，是最显诚意的一处。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">‹ Back</span><span class="r">STEP 4 OF 4</span></div>
+        <div class="q">Your message</div>
+        <div class="seg"><div class="on">Lily &amp; Tom</div><div>Marcus</div></div>
+        <div class="field"><label>Title</label><div>Lily &amp; Tom, 4 neighborhoods I'd love to show you</div></div>
+        <div class="field"><label>Note</label><div style="min-height:150px">Hi Lily and Tom,<br><br>After our call I went through these myself. Each one has the yard size and schools you asked about, and I left a line on why I picked it. Watch the tours when you have ten minutes — tap ♥ on the ones you want to see in person and I'll set up a Saturday.<br><br>— Dana</div></div>
+        <div class="foot"><div class="big ghost" style="margin-bottom:8px">Preview what Lily &amp; Tom see</div><div class="big">Send to Lily &amp; Tom</div><div class="hint">Then Marcus</div></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">F4</span><b>标题和留言：像你本人写的。</b>标题默认是「<b>Lily &amp; Tom, 4 neighborhoods I'd love to show you</b>」，叫名字、用“我”；留言给一段写好的草稿，带客户名字和你的签名，你改两句就能发。选了几个客户，顶上可以切换，每人一份；先「Preview」看客户看到什么，再一个一个发。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr" style="padding:0">
+        <div class="url">percho.co/p/chen-k7q</div>
+        <div class="hero"><div class="ph">DC</div><h3>Lily &amp; Tom, 4 neighborhoods I'd love to show you</h3><p>Hi Lily and Tom, after our call I went through these myself. Each one has the yard size and schools you asked about…</p><div class="sig">Dana Cole · Realty Group · <span style="color:var(--green);font-weight:600">Text · Call</span></div></div>
+        <div class="cc"><div class="cv" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"><span>▶ Watch tour</span></div><div class="bd"><div class="nm">Harvest Park</div><div class="quote"><div class="mini">DC</div><div>“Walk to the farm and the trail — great with kids.”</div></div></div></div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">F5</span><b>客户看到的页面</b>：最上面是你的照片、标题、留言和签名，像一封信；每个小区下面有你那句「为什么选它」，带你的头像。其他（视频、在售房、♥ / ✕ / 留言、订阅）不变。</p>
+  </div>
+</div>
+
+<!-- 4 notices -->
+<h2 class="row">4. 有新房时怎么提醒 agent</h2>
+<p class="rowsub">现在只有 Agent 图标上的红点，另外会发邮件。可以加：</p>
+<div class="steps">
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="feedbg" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg)"></div>
+      <div class="tabbar"><div class="on"><i>▶</i>Feed</div><div><i>⌕</i>Search</div><div><i>♥</i>Saved</div><div><span class="badge">2</span><i>◆</i>Agent</div><div><i>☰</i>You</div></div>
+    </div>
+    <p class="cap"><span class="num">N1</span><b>红点换成数字</b>：Agent 图标上写「2」，是有几套新房等你发。</p>
+  </div>
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="feedbg" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg)"></div>
+      <div class="banner"><div class="ic">◆</div><div style="flex:1"><b>2 new homes for Lily &amp; Tom</b><span>Hillbrooke $689K · Harvest Park $549K</span></div><div class="go">Review</div></div>
+      <div class="tabbar"><div class="on"><i>▶</i>Feed</div><div><i>⌕</i>Search</div><div><i>♥</i>Saved</div><div><span class="badge">2</span><i>◆</i>Agent</div><div><i>☰</i>You</div></div>
+    </div>
+    <p class="cap"><span class="num">N2</span><b>打开 app 时顶上滑下一条提示</b>：「2 new homes for Lily &amp; Tom · Review」，点 Review 直接到发新房那屏，往上一划就关。每套新房只提示一次。<b>可以 OTA，马上能上。</b><span class="rec">推荐</span></p>
+  </div>
+  <div class="step">
+    <div class="phone"><div class="sb" style="position:relative;z-index:2;color:#fff"><span></span><span></span></div>
+      <div class="lock"><div class="time">9:41</div><div class="date">Thursday, December 10</div><div class="noti"><b>PERCHO · now</b><br><b style="font-size:13px">2 new homes for Lily &amp; Tom</b><br>Hillbrooke $689K and Harvest Park $549K just listed in their budget.</div></div>
+    </div>
+    <p class="cap"><span class="num">N3</span><b>真正的手机推送</b>（锁屏也能看到）。这个需要打一个新的 App Store 版本、过一次 Apple 审核，<b>不能 OTA</b>。建议跟下一个版本一起做。</p>
+  </div>
+</div>
+
+<div class="ask">
+<p><b>请回（例如 <code>A S3 可以 N1+N2</code>）：</b></p>
+<p>1. 按钮名字：<code>A</code> Send picks to a client（推荐）/ <code>B</code> / <code>C</code> / <code>D</code>。</p>
+<p>2. 清单状态：<code>S1</code> 状态标签 / <code>S2</code> 进度条 / <code>S3</code> 小封面带 ♥ ✕（推荐）。</p>
+<p>3. 新建 4 步（选客户可以多选 → 复用或新找、城市不用地图、最多 10 个 → 起名、可选「为什么选它」→ 像信一样的标题和留言）：回 <code>可以</code>，或者说哪一步要改。</p>
+<p>4. 新房提示：<code>N1</code> 数字 / <code>N2</code> 顶上提示（推荐，可以和 N1 一起）/ <code>N3</code> 推送（下一个 App Store 版本）。</p>
+</div>
+</div>
+</body>
+</html>
