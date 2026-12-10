@@ -1,90 +1,128 @@
 /**
- * New Community Picks for a client (phase888) — and, with `?id=`, changing
- * one. Owner on `/demos/client-picks-v2`: 「可以」, name 「a」.
+ * Send picks to a client (phase888; four steps since phase894 — owner off
+ * `/demos/client-picks-v3`: 「点击new pick 空间有点逼仄 第一选client名字 一个或
+ * 多个 第二可以给当前的picks起一个名字 可以给别的clients reuse where不要那个
+ * 地图 … 一次最多可以选10个分享」, 「好 不要用set 就用picks」).
  *
- * Two steps on one screen:
- *   1. Who it is for, and the conditions — the Search finder's four slots and
- *      sheets, the same options (never a second set). Under them, the filmed
- *      communities that pass, found by the server with their homes in budget
- *      counted; all ticked, the agent unticks what does not fit.
- *   2. A title (the places and budget unless written), a note, and "Watch for
- *      new homes" — the agent's own subscription: new homes in budget are told
- *      to them first, and they choose what to send. Then the link goes out by
- *      the share sheet, and the list's page opens.
+ *   1. Clients — one or more, from those sent to before or typed new.
+ *   2. Communities — picks saved before (then adjusted), or found by city,
+ *      price, home and more; at most ten, nothing ticked until chosen.
+ *   3. A name for these picks, kept to send again, and a line per community
+ *      on why it was picked.
+ *   4. A letter per client — title and note drafted in the agent's voice
+ *      (`@percho/shared/picks`). Preview opens the page the client will see;
+ *      Send shares that client's link, then the next client's.
  *
- * Changing a list keeps its conditions (its homes were counted by them); the
- * agent ticks and unticks among what they find, and rewrites the words.
+ * The lists are made the first time the agent previews or sends — one per
+ * client, so what each one likes is theirs — and from then on steps 1–3 are
+ * done: a changed title or note is saved onto that client's list before it
+ * goes. Changing a list sent before is `edit.tsx`.
  */
 import {
 	type FinderFilters,
 	type FinderKind,
 	NO_FILTERS,
-	kindsWords,
-	moreCount,
-	priceWords,
-	whereWords,
 } from "@percho/shared/finder";
-import { router, useLocalSearchParams } from "expo-router";
+import { PICKS_MAX, letterNote, letterTitle } from "@percho/shared/picks";
+import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-	ActivityIndicator,
 	Alert,
-	Image,
 	KeyboardAvoidingView,
 	Platform,
 	Pressable,
 	ScrollView,
 	Share,
 	StyleSheet,
-	Switch,
 	Text,
-	TextInput,
-	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Foot, StepBar, ui } from "../../../components/agent/picks/flow-ui";
+import {
+	type KnownClient,
+	type Letter,
+	StepClients,
+	StepFind,
+	StepMessage,
+	StepName,
+	StepSaved,
+} from "../../../components/agent/picks/steps";
 import {
 	FinderSheet,
 	type FinderSheetName,
 } from "../../../components/search/FinderSheet";
 import { useFeedPool } from "../../../hooks/use-feed-pool";
 import {
+	type PickDetail,
 	type PickTile,
-	createPick,
-	getPick,
+	type SavedPicks,
+	listSavedPicks,
 	previewPicks,
+	sendPicks,
 	updatePick,
 } from "../../../lib/agent/api";
 import { sendText } from "../../../lib/agent/picks";
-import { PICKS } from "../../../lib/agent/words";
 import { communityFeatures } from "../../../lib/feed/place-score";
+import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
 import { useFunnelStore } from "../../../state/funnel";
-import { colors, radii } from "../../../theme/tokens";
-import { textStyles } from "../../../theme/typography";
+import { colors } from "../../../theme/tokens";
 
-export default function NewPicksScreen() {
+type Step = 1 | 2 | 3 | 4;
+
+export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
-	const editing = useLocalSearchParams<{ id?: string }>().id ?? null;
+	const agent = useAgentStore((s) => s.agent);
+	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
 
-	const [step, setStep] = useState<"find" | "share">("find");
-	const [clientName, setClientName] = useState("");
+	const [step, setStep] = useState<Step>(1);
+	// ── 1 ──
+	const known = useMemo((): KnownClient[] => {
+		const last = new Map<string, string>();
+		for (const p of picks) {
+			const before = last.get(p.clientName);
+			if (!before || before < p.createdAt) last.set(p.clientName, p.createdAt);
+		}
+		return [...last]
+			.map(([name, at]) => ({ name, last: at }))
+			.sort((a, b) => (a.last < b.last ? 1 : -1));
+	}, [picks]);
+	const [clients, setClients] = useState<string[]>([]);
+	// ── 2 ──
+	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
+	const [mode, setMode] = useState<"saved" | "find">("saved");
+	const [savedId, setSavedId] = useState<string | null>(null);
 	const [filters, setFilters] = useState<FinderFilters>(NO_FILTERS);
 	const [kind, setKind] = useState<FinderKind>("all");
 	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
 	const [found, setFound] = useState<PickTile[] | null>(null);
 	const [finding, setFinding] = useState(false);
-	/** Unticked ids; everything else found is in the list. */
-	const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
-	const [title, setTitle] = useState("");
+	const [ticked, setTicked] = useState<string[]>([]);
+	/** Every tile seen, so step 3 can draw what was ticked under other conditions. */
+	const tiles = useRef(new Map<string, PickTile>());
 	const [titleHint, setTitleHint] = useState("");
-	const [note, setNote] = useState("");
+	// ── 3 ──
+	const [name, setName] = useState("");
+	const [reasons, setReasons] = useState<Record<string, string>>({});
+	// ── 4 ──
+	const [letters, setLetters] = useState<Record<string, Letter>>({});
+	const [active, setActive] = useState(0);
 	const [watchNew, setWatchNew] = useState(true);
+	const [created, setCreated] = useState<PickDetail[] | null>(null);
+	const [sent, setSent] = useState<string[]>([]);
 	const [busy, setBusy] = useState(false);
-	const [loaded, setLoaded] = useState(editing === null);
 
-	// The options greyed out in the sheets are read off the phone's own pool,
-	// as on the Search tab; the result itself is the server's.
+	useEffect(() => {
+		void listSavedPicks().then((r) => {
+			const list = r.ok ? r.data.saved : [];
+			setSaved(list);
+			if (list.length === 0) setMode("find");
+		});
+	}, []);
+
+	// The options greyed in the sheets and the cities offered are read off the
+	// phone's own pool, as on Search; the result itself is the server's.
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
 		stage,
@@ -103,32 +141,10 @@ export default function NewPicksScreen() {
 		[pool.communities],
 	);
 
-	/** What a list being changed holds, ticked when found. */
-	const held = useRef<ReadonlySet<string> | null>(null);
-	// Changing a list: its words, conditions and what it holds.
-	useEffect(() => {
-		if (!editing) return;
-		void getPick(editing).then((r) => {
-			if (!r.ok) {
-				Alert.alert("Couldn’t open this list", "Please try again.");
-				router.back();
-				return;
-			}
-			const p = r.data.pick;
-			setClientName(p.clientName);
-			setFilters({ ...NO_FILTERS, ...p.filters });
-			setKind(p.kind);
-			setTitle(p.title);
-			setNote(p.note ?? "");
-			setWatchNew(p.watchNew);
-			held.current = new Set(p.places.map((x) => x.id));
-			setLoaded(true);
-		});
-	}, [editing]);
-	// Ask the server each time the conditions change; the last answer wins.
+	// Ask the server whenever the conditions change; the last answer wins.
 	const asked = useRef(0);
 	useEffect(() => {
-		if (!loaded) return;
+		if (step !== 2 || mode !== "find") return;
 		const n = ++asked.current;
 		setFinding(true);
 		const timer = setTimeout(() => {
@@ -136,286 +152,271 @@ export default function NewPicksScreen() {
 				if (n !== asked.current) return;
 				setFinding(false);
 				if (!r.ok) return;
+				for (const t of r.data.places) tiles.current.set(t.id, t);
 				setFound(r.data.places);
 				setTitleHint(r.data.title);
-				const keep = held.current;
-				setLeft(
-					keep
-						? new Set(
-								r.data.places.filter((p) => !keep.has(p.id)).map((p) => p.id),
-							)
-						: new Set(),
-				);
 			});
 		}, 250);
 		return () => clearTimeout(timer);
-	}, [filters, kind, loaded]);
+	}, [filters, kind, step, mode]);
 
-	const chosen = (found ?? []).filter((p) => !left.has(p.id));
-	const homes = chosen.reduce((n, p) => n + p.homes, 0);
-	const more = moreCount(filters);
-	const toggle = (id: string) =>
-		setLeft((s) => {
-			const next = new Set(s);
-			if (next.has(id)) next.delete(id);
-			else next.add(id);
-			return next;
-		});
+	const chosenTiles = ticked.flatMap((id) => tiles.current.get(id) ?? []);
 
-	const next = () => {
-		if (!clientName.trim()) {
-			Alert.alert("Who is it for?", "Add your client’s name.");
-			return;
-		}
-		setStep("share");
+	const toggleClient = (c: string) =>
+		setClients((list) =>
+			list.includes(c) ? list.filter((x) => x !== c) : [...list, c],
+		);
+	const toggleTick = (id: string) =>
+		setTicked((list) =>
+			list.includes(id)
+				? list.filter((x) => x !== id)
+				: list.length >= PICKS_MAX
+					? list
+					: [...list, id],
+		);
+	const fromSaved = (p: SavedPicks) => {
+		setSavedId(p.id);
+		setFilters({ ...NO_FILTERS, ...p.filters });
+		setKind(p.kind);
+		setTicked(p.communityIds.slice(0, PICKS_MAX));
+		setReasons(p.reasons);
+		setName(p.name);
+		setMode("find");
 	};
 
-	const send = async () => {
-		setBusy(true);
-		const ids = chosen.map((p) => p.id);
-		const r = editing
-			? await updatePick(editing, {
-					clientName: clientName.trim(),
-					title: title.trim() || titleHint,
-					note: note.trim() || null,
-					communityIds: ids,
-					watchNew,
-				})
-			: await createPick({
-					clientName: clientName.trim(),
-					...(title.trim() ? { title: title.trim() } : {}),
-					...(note.trim() ? { note: note.trim() } : {}),
-					filters,
-					kind,
-					communityIds: ids,
-					watchNew,
-				});
-		setBusy(false);
-		if (!r.ok) {
-			Alert.alert("Couldn’t save the list", "Please try again.");
-			return;
+	const toStep = (next: Step) => {
+		if (next === 3 && !name.trim()) setName(titleHint);
+		if (next === 4) {
+			setLetters((before) => {
+				const out = { ...before };
+				for (const c of clients) {
+					out[c] ??= {
+						title: letterTitle(c, ticked.length),
+						note: letterNote(c, agent?.name ?? ""),
+					};
+				}
+				return out;
+			});
+			setActive(0);
 		}
-		void loadPicks();
-		const pick = r.data.pick;
-		if (editing) {
+		setStep(next);
+	};
+
+	const back = () => {
+		if (created || step === 1) {
 			router.back();
 			return;
 		}
-		// The link first; the list's page is what is left behind the sheet.
-		router.replace({ pathname: "/agent/picks/[id]", params: { id: pick.id } });
-		void Share.share({
-			message: sendText(
-				note.trim() || `${pick.title} — community video tours`,
-				pick.url,
-			),
-		});
+		if (step === 2 && mode === "find" && (saved?.length ?? 0) > 0)
+			setMode("saved");
+		else setStep((step - 1) as Step);
 	};
 
-	const slot = (name: FinderSheetName, words: string, set: boolean) => (
-		<Pressable
-			key={name}
-			style={[styles.slot, set && styles.slotOn]}
-			onPress={() => setSheet(name)}
-			disabled={editing !== null}
-			accessibilityRole="button"
-			accessibilityLabel={`${words}. Change`}
-		>
-			<Text style={[styles.slotTxt, set && styles.slotTxtOn]} numberOfLines={1}>
-				{words}
-			</Text>
-			{editing ? null : (
-				<Text style={[styles.caret, set && styles.slotTxtOn]}>▾</Text>
-			)}
-		</Pressable>
-	);
+	/** The lists, made the first time one is previewed or sent. */
+	const ensureCreated = async (): Promise<PickDetail[] | null> => {
+		if (created) return created;
+		const r = await sendPicks({
+			saved: {
+				...(savedId ? { id: savedId } : {}),
+				name: name.trim() || titleHint || "My picks",
+				filters,
+				kind,
+				communityIds: ticked,
+				reasons,
+			},
+			clients: clients.map((c) => ({
+				name: c,
+				title: letters[c]?.title.trim() || letterTitle(c, ticked.length),
+				note: letters[c]?.note ?? "",
+			})),
+			watchNew,
+		});
+		if (!r.ok) {
+			Alert.alert("Couldn’t save your picks", "Please try again.");
+			return null;
+		}
+		setCreated(r.data.picks);
+		void loadPicks();
+		return r.data.picks;
+	};
+
+	/** That client's list, with the title and note as they now read. */
+	const readyFor = async (i: number): Promise<PickDetail | null> => {
+		const lists = await ensureCreated();
+		const pick = lists?.[i];
+		const client = clients[i];
+		if (!pick || !client) return null;
+		const letter = letters[client];
+		const changed =
+			letter &&
+			(letter.title.trim() !== pick.title ||
+				(letter.note || null) !== pick.note ||
+				watchNew !== pick.watchNew);
+		if (!letter || !changed) return pick;
+		const r = await updatePick(pick.id, {
+			title: letter.title.trim() || pick.title,
+			note: letter.note || null,
+			watchNew,
+		});
+		if (!r.ok) return pick;
+		setCreated(
+			(list) => list?.map((p, k) => (k === i ? r.data.pick : p)) ?? null,
+		);
+		return r.data.pick;
+	};
+
+	const preview = async () => {
+		setBusy(true);
+		const pick = await readyFor(active);
+		setBusy(false);
+		if (pick) void openLink(pick.url);
+	};
+
+	const send = async () => {
+		const client = clients[active];
+		if (!client) return;
+		setBusy(true);
+		const pick = await readyFor(active);
+		setBusy(false);
+		if (!pick) return;
+		const shared = await Share.share({
+			message: sendText(pick.title, pick.url),
+		}).catch(() => null);
+		if (!shared || shared.action === Share.dismissedAction) return;
+		const done = [...sent, client];
+		setSent(done);
+		const next = clients.findIndex((c) => !done.includes(c));
+		if (next >= 0) {
+			setActive(next);
+			return;
+		}
+		void loadPicks();
+		if (clients.length === 1) {
+			router.replace({
+				pathname: "/agent/picks/[id]",
+				params: { id: pick.id },
+			});
+		} else router.back();
+	};
+
+	const activeClient = clients[active] ?? "";
+	const nextClient = clients.find((c, i) => i !== active && !sent.includes(c));
 
 	return (
 		<KeyboardAvoidingView
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-				<Pressable
-					onPress={() => (step === "share" ? setStep("find") : router.back())}
-					hitSlop={10}
-					accessibilityRole="button"
-				>
-					<Text style={styles.topSide}>
-						{step === "share" ? "‹ Back" : "Cancel"}
-					</Text>
-				</Pressable>
-				<Text style={styles.topTitle}>
-					{step === "share"
-						? "Note & share"
-						: editing
-							? "Edit picks"
-							: "New picks"}
-				</Text>
-				<Text style={[styles.topSide, styles.hidden]}>Cancel</Text>
-			</View>
+			<StepBar
+				step={step}
+				back={created ? "Done" : step === 1 ? "Cancel" : "‹ Back"}
+				onBack={back}
+				top={insets.top}
+			/>
+			<ScrollView
+				contentContainerStyle={ui.body}
+				keyboardShouldPersistTaps="handled"
+			>
+				{step === 1 ? (
+					<StepClients
+						known={known}
+						chosen={clients}
+						onToggle={toggleClient}
+						onAdd={(c) =>
+							setClients((list) => (list.includes(c) ? list : [...list, c]))
+						}
+					/>
+				) : step === 2 && mode === "saved" ? (
+					<StepSaved
+						saved={saved}
+						onPick={fromSaved}
+						onFind={() => setMode("find")}
+					/>
+				) : step === 2 ? (
+					<StepFind
+						places={places}
+						filters={filters}
+						onFilters={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+						onSheet={setSheet}
+						found={found}
+						finding={finding}
+						ticked={ticked}
+						onToggle={toggleTick}
+					/>
+				) : step === 3 ? (
+					<StepName
+						name={name}
+						onName={setName}
+						chosen={chosenTiles}
+						reasons={reasons}
+						onReason={(id, text) => setReasons((r) => ({ ...r, [id]: text }))}
+					/>
+				) : (
+					<StepMessage
+						clients={clients}
+						active={active}
+						onActive={setActive}
+						letters={letters}
+						onLetter={(c, patch) =>
+							setLetters((l) => ({
+								...l,
+								[c]: { title: "", note: "", ...l[c], ...patch },
+							}))
+						}
+						sent={sent}
+						watchNew={watchNew}
+						onWatchNew={setWatchNew}
+					/>
+				)}
+			</ScrollView>
 
-			{step === "find" ? (
-				<>
-					<ScrollView
-						contentContainerStyle={styles.body}
-						keyboardShouldPersistTaps="handled"
-					>
-						<View style={styles.field}>
-							<Text style={styles.fieldLabel}>For</Text>
-							<TextInput
-								style={styles.fieldInput}
-								value={clientName}
-								onChangeText={setClientName}
-								placeholder="Your client’s name"
-								placeholderTextColor={colors.ink3}
-								autoCorrect={false}
-								maxLength={80}
-							/>
-						</View>
-
-						<View style={styles.slots}>
-							{slot(
-								"where",
-								whereWords(filters.where),
-								filters.where.length > 0,
-							)}
-							{slot(
-								"price",
-								priceWords(filters.price),
-								filters.price.length > 0,
-							)}
-							{slot(
-								"kinds",
-								kindsWords(filters.kinds),
-								filters.kinds.length > 0,
-							)}
-							{slot("more", more > 0 ? `More · ${more}` : "More", more > 0)}
-						</View>
-
-						<View style={styles.countRow}>
-							<Text style={styles.count}>
-								{found === null
-									? "Finding communities…"
-									: found.length === 0
-										? "No communities with a tour match yet"
-										: `${chosen.length} ${chosen.length === 1 ? "community" : "communities"}`}
-								{found && found.length > 0 ? (
-									<Text style={styles.countSub}>
-										{" "}
-										· {homes} {homes === 1 ? "home" : "homes"} in budget
-									</Text>
-								) : null}
-							</Text>
-							{finding ? (
-								<ActivityIndicator size="small" color={colors.ink3} />
-							) : null}
-						</View>
-
-						{(found ?? []).map((p) => {
-							const on = !left.has(p.id);
-							return (
-								<Pressable
-									key={p.id}
-									style={styles.place}
-									onPress={() => toggle(p.id)}
-									accessibilityRole="checkbox"
-									accessibilityState={{ checked: on }}
-								>
-									<View style={[styles.tick, !on && styles.tickOff]}>
-										{on ? <Text style={styles.tickTxt}>✓</Text> : null}
-									</View>
-									<Image source={{ uri: p.cover }} style={styles.thumb} />
-									<View style={styles.placeText}>
-										<Text style={styles.placeName} numberOfLines={1}>
-											{p.name}
-										</Text>
-										<Text style={styles.placeSub} numberOfLines={1}>
-											{[p.place.split(",")[0], p.price, ...p.facts]
-												.filter(Boolean)
-												.join(" · ")}
-										</Text>
-										<Text style={styles.placeSub}>
-											{p.homes > 0
-												? `${p.homes} for sale in budget`
-												: "None for sale in budget now"}
-										</Text>
-									</View>
-								</Pressable>
-							);
-						})}
-					</ScrollView>
-					<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
-						<Pressable
-							style={[styles.cta, chosen.length === 0 && styles.ctaOff]}
-							onPress={next}
-							disabled={chosen.length === 0}
-							accessibilityRole="button"
-						>
-							<Text style={styles.ctaTxt}>
-								Next · {chosen.length}{" "}
-								{chosen.length === 1 ? "community" : "communities"}
-							</Text>
-						</Pressable>
-					</View>
-				</>
+			{step === 1 ? (
+				<Foot
+					label={
+						clients.length === 0
+							? "Next"
+							: `Next · ${clients.length} ${clients.length === 1 ? "client" : "clients"}`
+					}
+					onPress={() => toStep(2)}
+					disabled={clients.length === 0}
+					bottom={insets.bottom}
+				/>
+			) : step === 2 && mode === "saved" ? null : step === 2 ? (
+				<Foot
+					label={`Next · ${ticked.length} ${ticked.length === 1 ? "community" : "communities"}`}
+					onPress={() => toStep(3)}
+					disabled={ticked.length === 0}
+					bottom={insets.bottom}
+				/>
+			) : step === 3 ? (
+				<Foot
+					label="Next"
+					onPress={() => toStep(4)}
+					disabled={!name.trim()}
+					bottom={insets.bottom}
+				/>
 			) : (
-				<>
-					<ScrollView
-						contentContainerStyle={styles.body}
-						keyboardShouldPersistTaps="handled"
-					>
-						<View style={styles.field}>
-							<Text style={styles.fieldLabel}>Title</Text>
-							<TextInput
-								style={styles.fieldInput}
-								value={title}
-								onChangeText={setTitle}
-								placeholder={titleHint}
-								placeholderTextColor={colors.ink2}
-								maxLength={120}
-							/>
-						</View>
-						<View style={styles.field}>
-							<Text style={styles.fieldLabel}>A note from you</Text>
-							<TextInput
-								style={[styles.fieldInput, styles.note]}
-								value={note}
-								onChangeText={setNote}
-								placeholder={`Hi ${clientName.trim().split(/\s+/)[0] ?? ""}! A few communities that fit what we talked about.`}
-								placeholderTextColor={colors.ink3}
-								multiline
-								maxLength={1000}
-							/>
-						</View>
-						<View style={styles.switchRow}>
-							<View style={styles.switchText}>
-								<Text style={styles.switchTitle}>{PICKS.watch}</Text>
-								<Text style={styles.switchLine}>{PICKS.watchLine}</Text>
-							</View>
-							<Switch
-								value={watchNew}
-								onValueChange={setWatchNew}
-								trackColor={{ true: colors.accent, false: colors.border }}
-							/>
-						</View>
-					</ScrollView>
-					<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
+				<Foot
+					label={
+						sent.includes(activeClient)
+							? `Send to ${activeClient} again`
+							: `Send to ${activeClient}`
+					}
+					onPress={send}
+					busy={busy}
+					bottom={insets.bottom}
+					{...(nextClient ? { hint: `Then ${nextClient}` } : {})}
+					extra={
 						<Pressable
-							style={[styles.cta, busy && styles.ctaOff]}
-							onPress={send}
+							style={ui.ghost}
+							onPress={preview}
 							disabled={busy}
 							accessibilityRole="button"
 						>
-							{busy ? (
-								<ActivityIndicator color={colors.onCard} />
-							) : (
-								<Text style={styles.ctaTxt}>
-									{editing ? "Save" : "Share link"}
-								</Text>
-							)}
+							<Text style={ui.ghostTxt}>Preview what {activeClient} sees</Text>
 						</Pressable>
-					</View>
-				</>
+					}
+				/>
 			)}
 
 			<FinderSheet
@@ -432,111 +433,4 @@ export default function NewPicksScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 20,
-		paddingBottom: 8,
-	},
-	topSide: { ...textStyles.headline, color: colors.accent, minWidth: 64 },
-	topTitle: { ...textStyles.headline, color: colors.ink },
-	hidden: { opacity: 0 },
-	body: { paddingHorizontal: 20, paddingBottom: 24 },
-	field: {
-		backgroundColor: colors.surface2,
-		borderRadius: radii.btn,
-		paddingHorizontal: 16,
-		paddingTop: 9,
-		paddingBottom: 10,
-		marginBottom: 10,
-	},
-	fieldLabel: { ...textStyles.footnote, color: colors.ink2 },
-	fieldInput: { ...textStyles.body, color: colors.ink, paddingVertical: 3 },
-	note: { minHeight: 96, textAlignVertical: "top" },
-	slots: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
-	slot: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 4,
-		height: 36,
-		paddingHorizontal: 13,
-		borderRadius: 18,
-		borderWidth: 1,
-		borderColor: colors.border,
-		maxWidth: "100%",
-	},
-	slotOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	slotTxt: { ...textStyles.footnote, fontWeight: "500", color: colors.ink },
-	slotTxtOn: { color: colors.surface, fontWeight: "600" },
-	caret: { fontSize: 11, color: colors.ink2 },
-	countRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		marginTop: 16,
-		marginBottom: 2,
-	},
-	count: { ...textStyles.headline, color: colors.ink },
-	countSub: { ...textStyles.body, color: colors.ink2, fontWeight: "400" },
-	place: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingVertical: 10,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: colors.border,
-	},
-	tick: {
-		width: 24,
-		height: 24,
-		borderRadius: 12,
-		backgroundColor: colors.accent,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	tickOff: {
-		backgroundColor: colors.bg,
-		borderWidth: 1.5,
-		borderColor: colors.seriesMuted,
-	},
-	tickTxt: { color: colors.onCard, fontSize: 14, fontWeight: "700" },
-	thumb: {
-		width: 52,
-		height: 52,
-		borderRadius: 10,
-		backgroundColor: colors.surface2,
-	},
-	placeText: { flex: 1, minWidth: 0 },
-	placeName: { ...textStyles.headline, color: colors.ink },
-	placeSub: { ...textStyles.footnote, color: colors.ink2 },
-	switchRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingVertical: 12,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		marginTop: 6,
-	},
-	switchText: { flex: 1 },
-	switchTitle: { ...textStyles.headline, color: colors.ink },
-	switchLine: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
-	foot: {
-		paddingHorizontal: 20,
-		paddingTop: 10,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
-		backgroundColor: colors.bg,
-	},
-	cta: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.btn,
-		minHeight: 50,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	ctaOff: { opacity: 0.5 },
-	ctaTxt: { ...textStyles.headline, color: colors.onCard },
 });

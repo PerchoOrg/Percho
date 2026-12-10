@@ -2,11 +2,13 @@
  * An agent's Community Picks (phase888) — see `lib/picks/server.ts`.
  *
  *   GET  /api/mobile/agent/picks   → 200 { picks: PickListItem[] } | 401 | 403
- *   POST /api/mobile/agent/picks   body PickCreate → 200 { pick: PickDetail } | 400 | 401 | 403
+ *   POST /api/mobile/agent/picks   body PicksToSend → 200 { saved, picks: PickDetail[] } | 400 | 401 | 403
+ *
+ * POST (phase893) keeps the saved picks and makes one list per client.
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
-import { createPick, listPicks } from '@/lib/picks/server';
+import { listPicks, sendPicks } from '@/lib/picks/server';
 import { pickCreateSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
@@ -28,7 +30,7 @@ export async function POST(req: Request) {
   const body = await readBody(req, pickCreateSchema);
   if ('response' in body) return body.response;
   try {
-    return NextResponse.json({ pick: await createPick(auth.agent.id, body.data) });
+    return NextResponse.json(await sendPicks(auth.agent, body.data));
   } catch (err) {
     return failed('create', err);
   }

@@ -9,6 +9,7 @@
 import { HOME_AMENITIES, HOME_KINDS } from '@percho/shared/community-profile';
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
+import { PICKS_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
 import { z } from 'zod';
 
 const bands = PRICE_BANDS.map((b) => b.value) as [PriceBand, ...PriceBand[]];
@@ -50,13 +51,32 @@ export const pickPreviewSchema = z.object({
 
 const note = z.string().trim().max(1000);
 
+const uuid = z.string().uuid();
+
+/**
+ * New picks (phase893): the saved picks they come from — new, or one the
+ * agent saved before and may have changed — and the clients, each with their
+ * own title and note.
+ */
 export const pickCreateSchema = z.object({
-  clientName: z.string().trim().min(1).max(80),
-  title: z.string().trim().max(120).optional(),
-  note: note.optional(),
-  filters: pickFiltersSchema,
-  kind: z.enum(kindKeys).default('all'),
-  communityIds: z.array(z.string().uuid()).min(1).max(30),
+  saved: z.object({
+    id: uuid.optional(),
+    name: z.string().trim().min(1).max(120),
+    filters: pickFiltersSchema,
+    kind: z.enum(kindKeys).default('all'),
+    communityIds: z.array(uuid).min(1).max(PICKS_MAX),
+    reasons: z.record(uuid, z.string().max(PICKS_REASON_MAX)).default({}),
+  }),
+  clients: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(80),
+        title: z.string().trim().max(120).optional(),
+        note: note.optional(),
+      }),
+    )
+    .min(1)
+    .max(10),
   watchNew: z.boolean().default(true),
 });
 
@@ -65,9 +85,10 @@ export const pickPatchSchema = z
     clientName: z.string().trim().min(1).max(80),
     title: z.string().trim().min(1).max(120),
     note: note.nullable(),
-    communityIds: z.array(z.string().uuid()).min(1).max(30),
+    communityIds: z.array(z.string().uuid()).min(1).max(PICKS_MAX),
     watchNew: z.boolean(),
     closed: z.boolean(),
+    reasons: z.record(z.string().uuid(), z.string().max(PICKS_REASON_MAX)),
   })
   .partial();
 

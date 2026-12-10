@@ -74,3 +74,35 @@ export function picksInOrder(picks: readonly PickListItem[]): PickListItem[] {
 			rank(a) - rank(b) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
 	);
 }
+
+export type PickStatusTone = "act" | "open" | "wait" | "closed";
+
+/**
+ * The label at a list's top right (phase894; owner: S1 + S3 off
+ * `/demos/client-picks-v3`): new homes to send first — the one that asks for
+ * the agent — then opened, not opened, closed.
+ */
+export function pickStatus(p: PickListItem): {
+	label: string;
+	tone: PickStatusTone;
+} {
+	if (p.closed) return { label: "Closed", tone: "closed" };
+	if (p.newHomes > 0) {
+		return {
+			label: `${p.newHomes} new ${p.newHomes === 1 ? "home" : "homes"}`,
+			tone: "act",
+		};
+	}
+	if (p.openedAt) return { label: "Opened", tone: "open" };
+	return { label: "Not opened", tone: "wait" };
+}
+
+/** The line under the client's name: when it was opened, else when it was sent; notes. */
+export function pickWhen(p: PickListItem, now = Date.now()): string {
+	const when = p.openedAt
+		? `Opened ${ago(p.openedAt, now)}`
+		: `Sent ${ago(p.createdAt, now)}`;
+	return p.notes > 0
+		? `${when} · ${p.notes} ${p.notes === 1 ? "note" : "notes"}`
+		: when;
+}

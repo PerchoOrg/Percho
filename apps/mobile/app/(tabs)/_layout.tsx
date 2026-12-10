@@ -18,7 +18,9 @@
  */
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
+import { AppState, View } from "react-native";
 import { TabBar } from "../../components/TabBar";
+import { NewHomesBanner } from "../../components/agent/NewHomesBanner";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -27,31 +29,41 @@ import { useTutorialStore } from "../../state/tutorial";
 export default function TabsLayout() {
 	// The feed's tutorial dims the bar and lights the tab it is about.
 	const spot = useTutorialStore((s) => s.barSpot);
-	const { tabs, dots } = useBarTabs();
+	const { tabs, badges } = useBarTabs();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const loadAgent = useAgentStore((s) => s.load);
 	useEffect(() => {
-		if (userId) void loadAgent(userId);
+		if (!userId) return;
+		void loadAgent(userId);
+		// Back to the front: read the lists again, so new homes are counted
+		// and the banner can say so (phase894).
+		const sub = AppState.addEventListener("change", (state) => {
+			if (state === "active") void loadAgent(userId);
+		});
+		return () => sub.remove();
 	}, [userId, loadAgent]);
 	return (
-		<Tabs
-			screenOptions={{ headerShown: false }}
-			tabBar={({ state, navigation }) => (
-				<TabBar
-					tabs={tabs}
-					dots={dots}
-					activeKey={state.routeNames[state.index] ?? "feed"}
-					onSelect={(key) => navigation.navigate(key)}
-					spot={spot}
-				/>
-			)}
-		>
-			{/* Order fixes the bar order, so it must match the tab lists. */}
-			<Tabs.Screen name="feed" />
-			<Tabs.Screen name="search" />
-			<Tabs.Screen name="saved" />
-			<Tabs.Screen name="agent" />
-			<Tabs.Screen name="you" />
-		</Tabs>
+		<View style={{ flex: 1 }}>
+			<Tabs
+				screenOptions={{ headerShown: false }}
+				tabBar={({ state, navigation }) => (
+					<TabBar
+						tabs={tabs}
+						badges={badges}
+						activeKey={state.routeNames[state.index] ?? "feed"}
+						onSelect={(key) => navigation.navigate(key)}
+						spot={spot}
+					/>
+				)}
+			>
+				{/* Order fixes the bar order, so it must match the tab lists. */}
+				<Tabs.Screen name="feed" />
+				<Tabs.Screen name="search" />
+				<Tabs.Screen name="saved" />
+				<Tabs.Screen name="agent" />
+				<Tabs.Screen name="you" />
+			</Tabs>
+			<NewHomesBanner />
+		</View>
 	);
 }

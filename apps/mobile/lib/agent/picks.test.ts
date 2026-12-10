@@ -6,6 +6,8 @@ import {
 	homeSpecs,
 	initials,
 	pickLine,
+	pickStatus,
+	pickWhen,
 	picksInOrder,
 	sendText,
 } from "./picks";
@@ -90,5 +92,29 @@ describe("picksInOrder", () => {
 			at("latest", "2026-12-09T00:00:00Z"),
 		]).map((p) => p.id);
 		expect(order).toEqual(["new", "latest", "old", "closed"]);
+	});
+});
+
+describe("pickStatus / pickWhen", () => {
+	it("asks for the agent first, then says opened, not opened, closed", () => {
+		expect(pickStatus({ ...item, newHomes: 2 })).toEqual({
+			label: "2 new homes",
+			tone: "act",
+		});
+		expect(pickStatus({ ...item, newHomes: 1 }).label).toBe("1 new home");
+		expect(pickStatus(item)).toEqual({ label: "Opened", tone: "open" });
+		expect(pickStatus({ ...item, openedAt: null })).toEqual({
+			label: "Not opened",
+			tone: "wait",
+		});
+		expect(pickStatus({ ...item, closed: true, newHomes: 3 }).label).toBe(
+			"Closed",
+		);
+	});
+	it("says when it was opened or sent, and the notes", () => {
+		expect(pickWhen(item, now)).toBe("Opened 2 h ago · 1 note");
+		expect(pickWhen({ ...item, openedAt: null, notes: 0 }, now)).toBe(
+			"Sent yesterday",
+		);
 	});
 });
