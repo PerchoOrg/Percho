@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 03:45 UTC — phase868: narration pace measured and held; two tracks for a long city film; closing, blank-band, same-kind and unseen-place rules — Milton v3
+
+**Objective**: owner on Milton v2: 「语速有点快？ 背景音乐也可以从新加的音乐里选择」, then 「做」 on the plan (with v2's three open findings).
+**Found**: the scripts are not denser than other cities' (≈1.8 words per second of picture everywhere); the TAKE was fast — v2's Callirrhoe read at 170 words a minute, the approved films 128–142, the same voice averages 138 over its cached lines (Duluth's Zephyr take 166 against its 134). The 36 new tracks (Lyria, 85–89 s) were all approved and in Storage but `selectBgm`'s `minSeconds` left every one out of a ~117 s city film; and v1's off-air cut was taken as Milton's incumbent, so v2 kept "Under the Sun".
+**Actions**:
+- Worker: `pace_tempo` (narration_timing.py) — a film's take over 150 wpm is slowed as a whole toward 140, floor 0.85 (`atempo`, pitch kept). A pace asked in words ("calm, unhurried") was tried and removed (phase868.1): one request came back at 146, but line by line at 112 — every line sped up and one dropped in the first v3 cut. Those 10 slow cached lines (Milton's, pipeline-made) were deleted from `clip-renders/narration/Callirrhoe/`.
+- Music: `musicSwitchAt` (lib/bgm/select.ts) — a city film whose least-used track is shorter than the film takes a second of the same folder and changes at the latest chapter start the first still covers; plan's `bgm.next {path, title, at_s}`; worker `join_bgm` crossfades 3 s (each levelled first). Only an on-show cut holds its track as incumbent.
+- Script: `closingProblems` (last shot a wide view of the city's views or the last line's places, frame ≥ 720 px); `scripts/admin/blank-bands.py` measures flat white/black bands, and a photo over 12 % opens or closes nothing (v2's dusk aerial: 31 %); a line may not name a photoless place of two or more distinctive words unless a shown place's name holds the same words ("The Green at Crabapple Market", "Birmingham Falls Elementary" vs the direction's "… School"). Each refused draft is logged (`[script] draft N refused: …`).
+- Shots: a beat in outdoor/daily/events/history/downtown with under 3 places searches "<its first place's Google type, plural> in <city>, <state>" and takes the most-reviewed (≥10) inside the limits — Milton: Windsor Stables and The Farm at Pamelot for horse country, Bell Memorial Park for Life.
+- Workers kickstarted twice (19:00 and 19:30 local) after the merges; all on main 1ab7f267.
+- Milton v3: run 6dbf2ae5 (v2's direction kept) → script passed on draft 3 of the fourth try (the first three tries traded the new rules against each other: the Crabapple Market and Birmingham Falls cases above, then a Homes line on a city view) → 28 shots; assembly f5b0d482, Stream 0cc6c007…, off air; narration 140 wpm, 10/10 lines, 1 sped up; music changes to "Maple Street" (ai-acoustic-maple-street-8924) at 78.5 s. Review page `demos/milton-city-review-v3/`.
+**Open on v3**: the dusk aerial with the white sky still plays mid-film (the band rule holds the opening and closing only); the closing aerial centres on one house with a pool; the horse line shows paddocks and pasture, no horse.
+
 ## 2026-12-10 02:23 UTC — phase869: /builders — Waterside beside the headline, "Talk to us" a form; demo of three better-looking examples for /agents
 
 **Note**: first numbered phase866, then phase867; other sessions merged their own 866–868 first, so this is phase869.
