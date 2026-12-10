@@ -12,7 +12,10 @@
  * The two cards share the whole screen, in larger type (phase879, owner:
  * 「两个选项应该占据全屏 字也可以跟着大一点」). Words as he set them: "video
  * tour", not Spotlight, which needs explaining — 「就用video tour 大家都懂的」
- * — and "community", never "neighborhood".
+ * — and "community", never "neighborhood". Each line is what that person
+ * gets, not what they can do (phase884, owner: 「要让人看的是benefits 不是
+ * actions」), with no subtitle (「不要小标题解释」); words from
+ * `/demos/role-choice-v4`.
  */
 import { Stack, router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -25,15 +28,15 @@ import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
 const BUYER = [
-	"Watch a short tour of each community before you visit",
-	"Schools, drive times, prices and safety, side by side",
-	"Save the places you like and see the homes for sale there",
+	"Know a community before you ever visit",
+	"Personalized community recommendations that fit your life",
+	"Fewer weekends lost touring the wrong places",
 ];
 
 const AGENT = [
-	"Your photos become a community video tour with your name and voice",
-	"Share the link. Buyers reach you from your card",
-	"Community picks with active listings to send your clients",
+	"Branded community video tours that make you the local expert",
+	"More leads from every tour you share",
+	"Keep clients coming back with community picks and live listings",
 ];
 
 function Choice(props: {
@@ -98,7 +101,6 @@ export default function WelcomeScreen() {
 		>
 			<Stack.Screen options={{ gestureEnabled: false }} />
 			<Text style={styles.title}>Welcome to Percho</Text>
-			<Text style={styles.sub}>Which one are you?</Text>
 
 			<Choice
 				title="I’m buying a home"
@@ -118,13 +120,7 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	title: { ...textStyles.title1, color: colors.ink },
-	sub: {
-		...textStyles.body,
-		color: colors.ink2,
-		marginTop: 4,
-		marginBottom: 14,
-	},
+	title: { ...textStyles.title1, color: colors.ink, marginBottom: 16 },
 	choice: {
 		borderWidth: 1,
 		borderColor: colors.border,

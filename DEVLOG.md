@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 22:20 UTC — phase884: role choice — benefit lines in the app, no subtitles, no bullets past the first page (demo v5)
+
+**Objective**: owner on v4: 「不要小标题解释 以及除了第一页之外的其他bullet points」.
+**Actions**: `app/welcome.tsx` — v4's benefit lines (buyer: "Know a community before you ever visit" / "Personalized community recommendations that fit your life" / "Fewer weekends lost touring the wrong places"; agent: "Branded community video tours that make you the local expert" / "More leads from every tour you share" / "Keep clients coming back with community picks and live listings"); "Which one are you?" gone. `app/auth.tsx` — with `role`, no subtitle and no bullet list (`BUYER_KEEPS` removed); buyer title "Create your account". `app/agent/join.tsx` — no subtitle with `first=1` (the Account page's edit keeps its line). Demo `apps/web/public/demos/role-choice-v5/` drawn from the same words.
+**Resolution**: tsc clean, 1379 tests, biome clean on the three files. On main for Metro; not OTA'd (his word).
+
 ## 2026-12-10 22:00 UTC — phase883: role choice copy v4 — no "free", branded video tours, personalized recommendations; awaiting the owner
 
 **Objective**: owner on v3: 「不用提free」, 「要mention agent branded video tours」, 「要mention personalized community recommendation」.
