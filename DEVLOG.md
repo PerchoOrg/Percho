@@ -32,6 +32,12 @@ rotation, not on the way in.
 **Resolution**: live on the second cold start. A fresh install opens on the old embedded JS first (no question while signed out), then on the next cold start the question. Rollback: `eas update:rollback --channel production`. Not seen on a phone.
 **Next steps**: next narrow bases: 33 `ota/b1ce1a78…`, 27 `ota/a0355c6f…`, 25 `ota/f9ea1aa0…`.
 
+## 2026-12-10 19:45 UTC — phase877: the step input/output panel moves up under the pipeline strip
+
+**Objective**: owner on phase875's panel: 「johns creek 没看到这个」; on the direction's model: 「用carbon」 (already the default — no change).
+**Found**: signed in as him (the admin magic-link way) on /admin/pipeline/city-tours/cef9406e…: the panel was there and drew run a3ba5001 right — research's 18 places, 6 neighbourhoods, 3 differentiators, 3 trade-offs, 24 everyday places; story's 10 beats at $0.54 — but 2,843 px down a 22,993 px page, under the long highlights panel.
+**Actions**: `CommunityTourSection` — `CityStepDetail` directly under `TourStepStrip`.
+
 ## 2026-12-10 19:45 UTC — phase876: agent or buyer on the first open — built (v2 drawing, no "soon", "tour" for film)
 
 **Objective**: owner on `/demos/role-choice-v2`: 「可以」, 「不要soon」, 「film - tour」.
