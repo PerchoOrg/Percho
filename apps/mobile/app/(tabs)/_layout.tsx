@@ -9,30 +9,48 @@
  *
  * `Tabs` still owns navigation, so each tab keeps its own nav stack and the
  * feed's `activeIndex` survives a push to a detail screen and back (§1.9).
+ *
+ * An agent's bar has a fifth tab, Agent (phase890, `hooks/use-bar-tabs.ts`).
+ * Its screen is registered for everyone — a buyer's bar never names it, and
+ * the screen sends anyone who is not an agent to You. The agent's card and
+ * lists are read here once a session is known, so the bar does not wait for
+ * the You tab to be opened.
  */
 import { Tabs } from "expo-router";
-import { APP_TABS, TabBar } from "../../components/TabBar";
+import { useEffect } from "react";
+import { TabBar } from "../../components/TabBar";
+import { useBarTabs } from "../../hooks/use-bar-tabs";
+import { useAgentStore } from "../../state/agent";
+import { useAuthStore } from "../../state/auth";
 import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
 	// The feed's tutorial dims the bar and lights the tab it is about.
 	const spot = useTutorialStore((s) => s.barSpot);
+	const { tabs, dots } = useBarTabs();
+	const userId = useAuthStore((s) => s.session?.user.id ?? null);
+	const loadAgent = useAgentStore((s) => s.load);
+	useEffect(() => {
+		if (userId) void loadAgent(userId);
+	}, [userId, loadAgent]);
 	return (
 		<Tabs
 			screenOptions={{ headerShown: false }}
 			tabBar={({ state, navigation }) => (
 				<TabBar
-					tabs={APP_TABS}
+					tabs={tabs}
+					dots={dots}
 					activeKey={state.routeNames[state.index] ?? "feed"}
 					onSelect={(key) => navigation.navigate(key)}
 					spot={spot}
 				/>
 			)}
 		>
-			{/* Order fixes the bar order, so it must match APP_TABS. */}
+			{/* Order fixes the bar order, so it must match the tab lists. */}
 			<Tabs.Screen name="feed" />
 			<Tabs.Screen name="search" />
 			<Tabs.Screen name="saved" />
+			<Tabs.Screen name="agent" />
 			<Tabs.Screen name="you" />
 		</Tabs>
 	);

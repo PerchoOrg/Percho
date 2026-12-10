@@ -64,9 +64,24 @@ export const APP_TABS: readonly [TabItem, TabItem, TabItem, TabItem] = [
 	{ key: "you", label: "You" },
 ];
 
+/**
+ * An agent's bar: a fifth tab, Agent, before You (phase890; owner: 「a」 off
+ * `/demos/agent-tab-v1` — Community Picks and Spotlights out of a You tab
+ * that ran four screens). A buyer's bar stays the four above.
+ */
+export const AGENT_TABS: readonly TabItem[] = [
+	{ key: "feed", label: "Feed" },
+	{ key: "search", label: "Search" },
+	{ key: "saved", label: "Saved" },
+	{ key: "agent", label: "Agent" },
+	{ key: "you", label: "You" },
+];
+
 interface TabBarProps {
-	/** Exactly 4 (§0.6 #6). */
-	tabs: readonly [TabItem, TabItem, TabItem, TabItem];
+	/** Four (§0.6 #6), or an agent's five. */
+	tabs: readonly TabItem[];
+	/** Tabs with something waiting — a red dot on the icon (an agent's new homes). */
+	dots?: readonly string[];
 	activeKey: string;
 	onSelect: (key: string) => void;
 	/**
@@ -95,7 +110,7 @@ const INACTIVE_GRAY = "#8C8C8C";
 /** Opacity of the fill glyph under the outline on the active tab. */
 const DUOTONE_OPACITY = 0.22;
 
-export function TabBar({ tabs, activeKey, onSelect, spot }: TabBarProps) {
+export function TabBar({ tabs, dots, activeKey, onSelect, spot }: TabBarProps) {
 	const insets = useSafeAreaInsets();
 	return (
 		<View
@@ -109,6 +124,7 @@ export function TabBar({ tabs, activeKey, onSelect, spot }: TabBarProps) {
 					key={t.key}
 					item={t}
 					active={t.key === activeKey}
+					dot={dots?.includes(t.key) ?? false}
 					onSelect={onSelect}
 				/>
 			))}
@@ -144,10 +160,12 @@ export function TabBar({ tabs, activeKey, onSelect, spot }: TabBarProps) {
 function Tab({
 	item,
 	active,
+	dot,
 	onSelect,
 }: {
 	item: TabItem;
 	active: boolean;
+	dot: boolean;
 	onSelect: (key: string) => void;
 }) {
 	const name = item.key as TabBarIconName;
@@ -243,6 +261,7 @@ function Tab({
 						{glyph}
 					</Text>
 				</Animated.View>
+				{dot ? <View style={styles.dot} /> : null}
 			</View>
 			<Text style={[styles.label, active ? styles.active : styles.inactive]}>
 				{item.label}
@@ -290,6 +309,18 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	iconBox: { alignItems: "center", justifyContent: "center" },
+	/** Over the icon's top right corner, ringed in the bar's white. */
+	dot: {
+		position: "absolute",
+		top: 1,
+		right: PILL_WIDTH / 2 - ICON_SIZE / 2 - 4,
+		width: 10,
+		height: 10,
+		borderRadius: 5,
+		backgroundColor: colors.neg,
+		borderWidth: 2,
+		borderColor: colors.bg,
+	},
 	/**
 	 * Glyph text — the two duotone layers are absolutely positioned so they
 	 * stack in the same box. `includeFontPadding` off stops Android's line box

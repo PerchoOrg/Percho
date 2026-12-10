@@ -65,3 +65,12 @@ export function initials(name: string): string {
 		.map((w) => w.charAt(0).toUpperCase())
 		.join("");
 }
+
+/** New homes waiting first, then the latest; closed lists last. */
+export function picksInOrder(picks: readonly PickListItem[]): PickListItem[] {
+	const rank = (p: PickListItem) => (p.closed ? 2 : p.newHomes > 0 ? 0 : 1);
+	return [...picks].sort(
+		(a, b) =>
+			rank(a) - rank(b) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
+	);
+}

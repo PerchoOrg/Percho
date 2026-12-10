@@ -26,7 +26,7 @@
  * the official Phosphor TTFs, built by
  * `scripts/icon-fonts/build-tabbar-icon-font.py` (fontTools subset, ~2.5 KB each).
  */
-export type TabBarIconName = "feed" | "search" | "saved" | "you";
+export type TabBarIconName = "feed" | "search" | "saved" | "agent" | "you";
 
 /** The families registered with `expo-font`. */
 export const TAB_BAR_FONT = "TabBarIcons";
@@ -36,6 +36,7 @@ export const TAB_BAR_GLYPH: Record<TabBarIconName, string> = {
 	feed: "", // play-circle
 	search: "", // magnifying-glass
 	saved: "", // heart
+	agent: "", // briefcase — agents only (phase890)
 	you: "", // sliders-horizontal
 };
 
@@ -66,6 +67,8 @@ export const TAB_BAR_GLYPH_CENTER_Y: Record<TabBarIconName, number> = {
 	feed: 0.438,
 	search: 0.438,
 	saved: 0.406,
+	// Measured off the outline layer; the fill sits 0.02 em lower, under it.
+	agent: 0.492,
 	you: 0.438,
 };
 
@@ -86,6 +89,7 @@ export const TAB_BAR_GLYPH_SCALE: Record<TabBarIconName, number> = {
 	feed: 1,
 	search: 1,
 	saved: 1,
+	agent: 1,
 	you: 1,
 };
 
