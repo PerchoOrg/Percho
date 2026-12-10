@@ -18,6 +18,10 @@ Agents and builders each have a page of their own, a tab away: what they can do
 with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
+### 2026-12-10
+- New city: Milton now has its own film, just under two minutes — it opens on City Hall in Crabapple from the air, then its neighbourhoods with what homes cost and rent for, its schools from elementary to Milton High and Cambridge High, the library and the green at Crabapple, the horse country it kept, and the drive to Atlanta and to work
+- City films are narrated at an even pace — no faster than the films people liked — and the longer ones now play two of the newer music tracks, changing between chapters
+
 ### 2026-12-09
 - Website: the Agents page has a new, brighter example — a Neighborhood Spotlight of Windward in Alpharetta by an example agent, in place of the winter one
 - Website: on the Builders page, "Talk to us" now works on any computer — it opens a short form on the page (name, company, email, which communities) that reaches the Percho team directly, instead of trying to open a mail app. The tour beside the headline is now Waterside
