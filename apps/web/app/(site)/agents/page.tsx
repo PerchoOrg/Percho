@@ -14,7 +14,13 @@ export const generateMetadata = () =>
     path: '/agents',
   });
 
-/** Pictures and video of a real Spotlight (Vivian's, The View at Shiloh Ridge), cut for this page (phase848). */
+/**
+ * An example Spotlight, made up for this page (phase866; owner 2026-12-09: 「agents的那个例子有点丑
+ * 换一个好看的 哪怕是自己编的」, option A of `/demos/agents-example-v1`): Emily Carter and
+ * Northside Realty are invented, her face is generated, the phone is a 555 number. The
+ * pictures are Percho's own Windward tour; the end card, closing page and mark are drawn
+ * by the product's own code.
+ */
 const MEDIA = '/site/agents';
 
 /** The finished Spotlight in three parts, by frame (`f1`–`f7`). */
@@ -61,15 +67,14 @@ export default function AgentsPage() {
             <TourFrame
               live
               tour={{
-                name: 'The View at Shiloh Ridge',
-                place: "Kennesaw, GA · Vivian's Spotlight",
+                name: 'Windward',
+                place: "Alpharetta, GA · Emily Carter's Spotlight",
                 videoUrl: `${MEDIA}/spotlight.mp4`,
                 posterUrl: `${MEDIA}/spotlight.jpg`,
               }}
             />
             <figcaption>
-              A Neighborhood Spotlight, made from photos and clips taken on a phone. It ends on the
-              agent&apos;s card.
+              An example Neighborhood Spotlight. It ends on the agent&apos;s card.
             </figcaption>
           </figure>
         </div>
@@ -89,7 +94,7 @@ export default function AgentsPage() {
                   <div className="preview">
                     <img src={`${MEDIA}/spotlight.jpg`} alt="" />
                     <div>
-                      <b>The View at Shiloh Ridge</b>
+                      <b>Windward</b>
                       <span>percho.co</span>
                     </div>
                   </div>
@@ -109,7 +114,7 @@ export default function AgentsPage() {
                 <TourFrame
                   live
                   tour={{
-                    name: 'The View at Shiloh Ridge',
+                    name: 'Windward',
                     place: 'The video file',
                     videoUrl: `${MEDIA}/reel.mp4`,
                     posterUrl: `${MEDIA}/reel.jpg`,
@@ -196,9 +201,9 @@ export default function AgentsPage() {
             <div>
               <div className="pic">
                 <img src={`${MEDIA}/portrait.jpg`} alt="An agent's face in the corner of a tour" />
-                <span className="ask">Ask Vivian</span>
+                <span className="ask">Ask Emily</span>
                 <div className="ask-sheet" aria-hidden="true">
-                  <b>Vivian · Keller Williams</b>
+                  <b>Emily Carter · Northside Realty</b>
                   <div>
                     <span>Call</span>
                     <span>Email</span>
