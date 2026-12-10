@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 20:55 UTC — phase879: agent-or-buyer cards fill the screen, larger type; "community video tour", "community" throughout
+
+**Objective**: owner on phase876 (seen on the phone after the OTA): 「两个选项应该占据全屏 字也可以跟着大一点」; 「neighborhood spotlight 不用大写 并且不用spotlight 就用video tour 大家都懂的」; 「neighborhood / community 统一用community」.
+**Actions**: `app/welcome.tsx` — the two cards share the screen (`flexGrow` content, `flex: 1` cards, button at each card's foot); card title `title2` (26), lines `body` (17). Agent lines shortened so a card fits: "Your photos become a community video tour with your name and voice", "Share the link. Buyers reach you from your card", "Community picks with active listings to send your clients". Buyer: "…tour of each community…". `app/auth.tsx` buyer line "…photos of your community".
+**Decisions**: lines measured in headless Chrome at 393 pt with the app's sizes — the longer agent copy made a 305 pt card against ~303 available on an iPhone 15 and ~288 on a 13 mini; the short copy is 283 on both sides. An SE scrolls. Only these two screens: the app still says "neighborhood" in ~49 strings and "Spotlight" is the agent feature's name everywhere (`lib/agent/words.ts`) — asked him before renaming those.
+**Resolution**: tsc clean, 1379 tests. Not OTA'd (his word needed). Not seen on a device.
+
 ## 2026-12-10 20:50 UTC — phase878: a fresh install runs the store build's own JS first — the agent saw the old "What brings you here?" card
 
 **Objective**: owner, after deleting and re-downloading the app: 「agent 登录后还是出现了第一张卡片 选择 buy rent or agent, 然后跳过了，应该直接skip掉这个环节 并且第一个视频卡片出来声音卡顿」.
