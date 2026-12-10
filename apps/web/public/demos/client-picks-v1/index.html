@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agent 给客户的小区推荐包（设计第一版）</title>
+<style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--red:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.page{max-width:1280px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;line-height:1.3;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 8px;max-width:780px}
+h2.row{font-size:18px;margin:26px 0 10px}
+.steps{display:flex;gap:28px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory}
+.step{flex:0 0 auto;width:300px;scroll-snap-align:start}
+.cap{font-size:14px;color:var(--ink2);margin:10px 2px 0}
+.cap b{color:var(--ink)}
+.num{display:inline-block;width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font:600 13px/22px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;margin-right:6px}
+
+.phone{width:300px;height:652px;border:1px solid #CFCFCF;border-radius:38px;overflow:hidden;background:#fff;position:relative}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif}
+.scr{padding:0 16px 16px;height:612px;overflow:hidden;position:relative}
+.nav{display:flex;justify-content:space-between;align-items:center;font-size:14px;height:30px;margin-bottom:4px}
+.nav .l{color:var(--green);font-weight:600}
+.nav .c{font-weight:700}
+.nav .r{color:var(--green);font-weight:600}
+.t1{font-weight:700;font-size:24px;line-height:1.2;margin:4px 0 10px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--ink3);margin:16px 0 6px}
+.row1{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row1 .th{width:42px;height:42px;border-radius:9px;background:#ccc center/cover;flex:0 0 auto}
+.row1 .tx{flex:1;min-width:0}
+.row1 .tx b{display:block;font-size:14px;line-height:1.25}
+.row1 .tx span{display:block;font-size:12px;color:var(--ink2);line-height:1.35}
+.row1 .ch{color:var(--ink3);font-size:18px}
+.addrow{color:var(--green);font-weight:600;font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.me{display:flex;gap:12px;align-items:center;margin:2px 0 4px}
+.av{width:46px;height:46px;border-radius:23px;background:#D9E3DE;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--green);flex:0 0 auto}
+.av.s{width:36px;height:36px;border-radius:18px;font-size:13px}
+.me b{display:block;font-size:16px}
+.me span{font-size:12px;color:var(--ink2)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:58px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:9px;font-size:11px;color:var(--ink3);background:#fff}
+.tabbar .on{color:var(--green);font-weight:700}
+.new{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--green);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:3px}
+.field div{background:var(--well);border-radius:10px;padding:8px 11px;font-size:14px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.slot{border:1.5px solid var(--green);background:var(--green);color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.off{background:#fff;color:var(--green)}
+.found{font-size:13px;font-weight:700;margin:2px 0 2px}
+.found span{font-weight:400;color:var(--ink2)}
+.tick{width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font-size:13px;line-height:22px;text-align:center;flex:0 0 auto}
+.tick.off{background:#fff;border:1.5px solid #BDBDBD;color:transparent}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;padding:11px 0;text-align:center}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.foot{position:absolute;left:16px;right:16px;bottom:16px}
+.note{background:var(--well);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;min-height:78px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tog b{display:block;font-size:14px}
+.tog span{color:var(--ink2);font-size:12px}
+.sw{width:42px;height:25px;border-radius:13px;background:var(--green);position:relative;flex:0 0 auto}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:21px;height:21px;border-radius:11px;background:#fff}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F4F4F4;border-radius:16px 16px 0 0;padding:14px 16px 26px;box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+.sheet .lk{background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--ink2);margin-bottom:12px}
+.apps{display:flex;justify-content:space-between}
+.apps div{width:52px;text-align:center;font-size:10px;color:var(--ink2)}
+.apps i{display:block;width:48px;height:48px;border-radius:12px;margin:0 auto 4px;font-style:normal;color:#fff;font-weight:700;font-size:18px;line-height:48px}
+.react{font-size:12px;margin-top:2px}
+.row1 .tx .react span{display:inline;font-size:12px}
+.react .h{color:var(--red);font-weight:700}
+.react .x{color:var(--ink3);font-weight:700}
+.quote{font-size:12px;color:var(--ink);background:var(--well);border-radius:8px;padding:4px 8px;margin-top:4px;display:inline-block}
+.stat{display:flex;gap:8px;margin:2px 0 6px}
+.stat div{flex:1;background:var(--well);border-radius:10px;padding:7px 8px;text-align:center}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:11px;color:var(--ink2)}
+.alert{border:1px solid var(--green);border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0 2px;color:var(--green)}
+.alert b{color:var(--green)}
+
+/* messages */
+.msgs{background:#fff;height:100%;padding:8px 12px}
+.bub{max-width:82%;margin-left:auto;background:#1E88E5;color:#fff;border-radius:16px;padding:8px 11px;font-size:13px;margin-bottom:6px}
+.lp{max-width:82%;margin-left:auto;border-radius:16px;overflow:hidden;background:#E9E9EB;margin-bottom:6px}
+.lp .im{height:120px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
+.lp .im div{background:#ccc center/cover}
+.lp .im div:first-child{grid-row:1/3}
+.lp .t{padding:7px 10px 8px;font-size:12px}
+.lp .t b{display:block;font-size:13px;color:#111;line-height:1.3}
+.lp .t span{color:#666}
+.time{text-align:center;font-size:11px;color:#8E8E93;margin:6px 0 10px}
+
+/* client web page */
+.web{height:612px;overflow:hidden;position:relative}
+.url{margin:0 10px 6px;background:var(--well);border-radius:9px;text-align:center;font-size:11px;color:var(--ink2);padding:5px}
+.agentbar{display:flex;gap:10px;align-items:center;padding:6px 14px 8px;border-bottom:1px solid var(--line)}
+.agentbar .tx{flex:1}
+.agentbar b{display:block;font-size:14px}
+.agentbar span{font-size:11px;color:var(--ink2)}
+.pill{border:1.5px solid var(--green);color:var(--green);border-radius:16px;padding:3px 10px;font-size:12px;font-weight:600}
+.wpad{padding:8px 14px}
+.wt{font-size:19px;font-weight:700;line-height:1.25;margin:2px 0 4px}
+.crit{font-size:11px;color:var(--ink2);margin-bottom:8px}
+.wnote{font-size:12px;line-height:1.45;border-left:3px solid var(--green);padding:2px 0 2px 9px;margin-bottom:10px}
+.cc{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.cc .cv{height:150px;background:#888 center/cover;position:relative}
+.cc .cv .pl{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:16px;padding:4px 11px;font-size:12px;font-weight:600}
+.cc .bd{padding:8px 11px 10px}
+.cc .nm{font-size:16px;font-weight:700;line-height:1.2}
+.cc .ct{font-size:11px;color:var(--ink2)}
+.figs{display:flex;gap:6px;margin:7px 0}
+.figs div{flex:1;background:var(--well);border-radius:8px;padding:4px 6px}
+.figs b{display:block;font-size:13px}
+.figs span{font-size:10px;color:var(--ink2)}
+.homesln{font-size:12px;color:var(--green);font-weight:600;margin:2px 0 8px}
+.acts{display:flex;gap:6px}
+.acts div{flex:1;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:12px;padding:5px 0;font-weight:600}
+.acts .on{border-color:var(--red);color:var(--red);background:#FCEDEC}
+.film{height:240px;background:#222 center/cover;position:relative}
+.film:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+.film .tt{position:absolute;left:12px;bottom:18px;color:#fff;z-index:1}
+.film .tt b{display:block;font-size:20px}
+.film .tt span{font-size:12px}
+.film .bar{position:absolute;left:12px;right:12px;bottom:8px;height:3px;background:rgba(255,255,255,.35);border-radius:2px;z-index:1}
+.film .bar i{display:block;width:38%;height:3px;background:#fff;border-radius:2px}
+.film .x{position:absolute;right:10px;top:10px;color:#fff;z-index:1;font-size:18px}
+.hc{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hc .ph{width:96px;height:72px;border-radius:9px;background:#ccc center/cover;flex:0 0 auto}
+.hc b{display:block;font-size:15px}
+.hc span{display:block;font-size:11px;color:var(--ink2);line-height:1.4}
+.hc small{display:block;font-size:10px;color:var(--ink3);line-height:1.3;margin-top:2px}
+.disc{font-size:9.5px;color:var(--ink3);line-height:1.35;margin-top:8px}
+.sub{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 12px}
+.sub b{display:block;font-size:15px;margin-bottom:3px}
+.sub p{margin:0 0 8px;font-size:12px;color:var(--ink2)}
+.inp{background:var(--well);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink3);margin-bottom:8px}
+.mail{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px}
+.mail .from{color:var(--ink2);font-size:11px}
+
+.rules{max-width:820px;margin-top:20px}
+.rules h2{font-size:18px;margin:28px 0 8px}
+.rules ol,.rules ul{padding-left:22px;margin:0}
+.rules li{margin:7px 0}
+.ask{background:var(--well);border-radius:14px;padding:14px 16px;margin-top:26px;max-width:820px}
+.ask p{margin:6px 0}
+.ask code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+.ref{font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Agent 给客户的「小区推荐包」— 设计第一版</h1>
+<p class="lead">照你发的 FMLS OneHome 链接的路子：agent 定几个条件 → 得到一份清单 → 发一个链接给客户 → 客户在里面点喜欢 / 不要 / 留言 → 有新房上市自动通知。区别是 Percho 的一条不是一套房，是<b>一个小区：先看它的视频 tour，再看里面在你预算内在卖的房</b>。</p>
+<p class="ref">下面的小区、价格、学校、高速分钟数、在售房都是今天库里的真数据（Suwanee + Johns Creek，$500K–750K，独栋，学校 A− 以上 → 5 个小区、7 套在预算内的房）。agent「Dana Cole」是编的。手机画面左右滑动。</p>
+
+<h2 class="row">Agent 这边（在 app 里，You 页）</h2>
+<div class="steps">
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="t1">You</div>
+        <div class="me"><div class="av">DC</div><div><b>Dana Cole</b><span>Realty Group · (678) 555-0142</span></div></div>
+        <div class="sec">MY SPOTLIGHTS</div>
+        <div class="addrow">＋ New spotlight</div>
+        <div class="row1"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div><div class="tx"><b>Harvest Park</b><span>Live · 214 views</span></div><div class="ch">›</div></div>
+        <div class="sec">CLIENT PICKS <span class="new">NEW</span></div>
+        <div class="addrow">＋ New picks for a client</div>
+        <div class="row1"><div class="av s">LC</div><div class="tx"><b>Lily &amp; Tom Chen</b><span>5 communities · opened 2 h ago</span><span style="color:var(--red)">♥ 2 · 1 note</span></div><div class="ch">›</div></div>
+        <div class="row1"><div class="av s">MR</div><div class="tx"><b>Marcus Reed</b><span>4 communities · not opened yet</span></div><div class="ch">›</div></div>
+        <div class="tabbar"><span>Feed</span><span>Search</span><span>Saved</span><span class="on">You</span></div>
+      </div></div>
+    <p class="cap"><span class="num">1</span><b>入口在 You 页</b>，MY SPOTLIGHTS 下面新加一组 <b>CLIENT PICKS</b>。每个客户一行：几个小区、客户打开没有、点了几个喜欢。不加新 tab。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">Cancel</span><span class="c">New picks</span><span class="r" style="opacity:0">x</span></div>
+        <div class="field"><label>For</label><div>Lily &amp; Tom Chen</div></div>
+        <div class="slots">
+          <div class="slot">Suwanee +1</div>
+          <div class="slot">$500K–750K</div>
+          <div class="slot">House</div>
+          <div class="slot">A− schools</div>
+        </div>
+        <div class="found">5 communities <span>· 7 homes in budget</span></div>
+        <div class="row1"><div class="tick">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div><div class="tx"><b>Harvest Park</b><span>Suwanee · $538K · A+ · 6 min</span><span>2 for sale in budget</span></div></div>
+        <div class="row1"><div class="tick">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg)"></div><div class="tx"><b>Suwanee Green</b><span>Suwanee · $548K · A+ · 5 min</span><span>1 for sale in budget</span></div></div>
+        <div class="row1"><div class="tick">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg)"></div><div class="tx"><b>Aberdeen</b><span>Suwanee · $645K · A+ · 11 min</span><span>1 for sale in budget</span></div></div>
+        <div class="row1"><div class="tick">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg)"></div><div class="tx"><b>Hillbrooke</b><span>Johns Creek · $667K · A+ · 10 min</span><span>2 for sale in budget</span></div></div>
+        <div class="row1"><div class="tick off">✓</div><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg)"></div><div class="tx"><b>Park Meadows</b><span>Suwanee · $670K · A+ · 8 min</span><span>1 for sale in budget</span></div></div>
+        <div class="foot"><div class="btn">Next · 4 communities</div></div>
+      </div></div>
+    <p class="cap"><span class="num">2</span><b>定条件 = 搜索页那四个按钮</b>（Where · Price · Home · More，选项完全一样，不另做一套）。下面实时出符合的小区，默认全勾；agent 可以去掉一个（这里去掉了 Park Meadows），也可以长按拖动排顺序。只出<b>有视频 tour 的小区</b>。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">‹ Back</span><span class="c">Note &amp; share</span><span class="r" style="opacity:0">x</span></div>
+        <div class="field"><label>Title</label><div>Suwanee &amp; Johns Creek under $750K</div></div>
+        <div class="field"><label>A note from you</label><div class="note">Hi Lily and Tom! Four neighborhoods that fit what we talked about. Watch the tours, tap ♥ on the ones you like and I’ll set up showings this weekend.</div></div>
+        <div class="tog"><div><b>Tell them about new homes</b><span>Email when a home in these communities lists in budget</span></div><div class="sw"></div></div>
+        <div class="sheet">
+          <div class="lk">percho.co/p/chen-k7q · Suwanee &amp; Johns Creek under $750K</div>
+          <div class="apps">
+            <div><i style="background:#34C759">✉</i>Messages</div>
+            <div><i style="background:#07C160">W</i>WeChat</div>
+            <div><i style="background:#1E88E5">@</i>Mail</div>
+            <div><i style="background:#8E8E93">⧉</i>Copy</div>
+          </div>
+        </div>
+      </div></div>
+    <p class="cap"><span class="num">3</span><b>写一句话，发链接。</b>标题按条件自动起，可改。开关「Tell them about new homes」默认开 —— 这就是 OneHome 那种订阅：以后这几个小区有新房在预算内上市，客户收到邮件。发出去是一个链接，用 iPhone 自带的分享（短信、微信、邮件、复制）。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="nav"><span class="l">‹ You</span><span class="c">Lily &amp; Tom Chen</span><span class="r">Share</span></div>
+        <div class="stat"><div><b>2 h ago</b><span>last opened</span></div><div><b>3 of 4</b><span>tours watched</span></div><div><b style="color:var(--red)">♥ 2</b><span>liked</span></div></div>
+        <div class="alert"><b>New since you sent:</b> 1 home in Hillbrooke, $689K. Your clients were emailed.</div>
+        <div class="row1"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div><div class="tx"><b>Harvest Park</b><div class="react"><span class="h">♥ Liked</span> · watched the tour twice</div><div class="quote">“Love the trail by the pond. Can we see Reaping Ridge?”</div></div></div>
+        <div class="row1"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg)"></div><div class="tx"><b>Suwanee Green</b><div class="react"><span class="h">♥ Liked</span> · opened 529 Suwanee Pass Ln</div></div></div>
+        <div class="row1"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg)"></div><div class="tx"><b>Aberdeen</b><div class="react"><span class="x">✕ Not for us</span></div></div></div>
+        <div class="row1"><div class="th" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg)"></div><div class="tx"><b>Hillbrooke</b><div class="react" style="color:var(--ink3)">Not opened yet</div></div></div>
+        <div class="foot" style="display:flex;gap:8px"><div class="btn ghost">Edit picks</div><div class="btn">Call Lily</div></div>
+      </div></div>
+    <p class="cap"><span class="num">4</span><b>agent 看到客户的反应</b>：最后一次打开、看了几个 tour、每个小区点了 ♥ 还是 ✕、留了什么话、点开了哪套房。有新房上市会在顶上写出来（这一行的房是示意）。改清单（加减小区）用同一个链接，客户那边自动更新。客户有反应时 agent 收到推送。</p>
+  </div>
+</div>
+
+<h2 class="row">客户这边（点开链接，不用装 app、不用注册）</h2>
+<div class="steps">
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr" style="padding:0">
+        <div class="msgs">
+          <div class="nav" style="justify-content:center"><span class="c">Dana Cole</span></div>
+          <div class="time">Today 10:12 AM</div>
+          <div class="bub">Hi Lily and Tom! Here are the neighborhoods we talked about 👇</div>
+          <div class="lp">
+            <div class="im">
+              <div style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"></div>
+              <div style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/bf0e86ce-f471-49e3-a6d9-80277d210bd6/27e305cb-b362-4171-937c-eb12863d53de.jpg)"></div>
+              <div style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg)"></div>
+            </div>
+            <div class="t"><b>Suwanee &amp; Johns Creek under $750K</b><span>4 community video tours from Dana Cole · percho.co</span></div>
+          </div>
+        </div>
+      </div></div>
+    <p class="cap"><span class="num">5</span><b>客户在短信 / 微信里收到的样子</b>：三张小区封面拼图 + 标题 + 「4 community video tours from Dana Cole」。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="web">
+        <div class="url">percho.co/p/chen-k7q</div>
+        <div class="agentbar"><div class="av s">DC</div><div class="tx"><b>Dana Cole</b><span>Realty Group</span></div><div class="pill">Text</div><div class="pill">Call</div></div>
+        <div class="wpad">
+          <div class="wt">Suwanee &amp; Johns Creek under $750K</div>
+          <div class="crit">Picked for Lily &amp; Tom · House · $500K–750K · Schools A− or better</div>
+          <div class="wnote">Hi Lily and Tom! Four neighborhoods that fit what we talked about. Watch the tours, tap ♥ on the ones you like and I’ll set up showings this weekend.</div>
+          <div class="cc">
+            <div class="cv" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"><div class="pl">▶ Watch tour</div></div>
+            <div class="bd">
+              <div class="nm">Harvest Park</div><div class="ct">Suwanee</div>
+              <div class="figs"><div><b>$538K</b><span>asking</span></div><div><b>A+</b><span>schools</span></div><div><b>6 min</b><span>to I-85</span></div></div>
+              <div class="homesln">2 homes for sale in your budget ›</div>
+              <div class="acts"><div class="on">♥ Like</div><div>✕ Not for us</div><div>✎ Note</div></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    <p class="cap"><span class="num">6</span><b>链接打开的网页</b>：最上面是 agent 的卡（Text / Call），然后标题、agent 那句话，下面一个小区一张卡：封面 + Watch tour、三个数（价格 · 学校 · 高速）、在预算内的房几套、<b>♥ Like / ✕ Not for us / ✎ Note</b>。往下滑是下一个小区。装了 app 的人点开就进 app，同样的内容。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="web">
+        <div class="film" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg)"><div class="x">✕</div><div class="tt"><b>Harvest Park</b><span>Suwanee · community video tour</span></div><div class="bar"><i></i></div></div>
+        <div class="wpad">
+          <div style="font-size:14px;font-weight:700;margin:2px 0 2px">2 homes for sale in your budget</div>
+          <div class="hc"><div class="ph" style="background-image:url(https://dvvjkgh94f2v6.cloudfront.net/7f422b9d/123456%2C%20602665153/83dcefb7.jpeg)"></div><div><b>$539,000</b><span>4 bd · 4 ba · 2,235 sq ft</span><span>3488 Reaping Ridge</span><small>Listing by Duri Properties, LLC · FMLS #7821054</small></div></div>
+          <div class="hc"><div class="ph" style="background:#E5E5E5"></div><div><b>$538,000</b><span>4 bd · 4 ba · 2,235 sq ft</span><span>3383 Acorn Harvest Lane</span><small>Listing by Atlanta Communities · FMLS #7865593</small></div></div>
+          <div style="font-size:12px;color:var(--ink2);margin-top:8px">3 more homes for sale here outside your budget ›</div>
+          <div class="acts" style="margin-top:10px"><div class="on">♥ Like</div><div>✕ Not for us</div><div>✎ Note</div></div>
+          <div class="disc">Listings courtesy of FMLS. Information deemed reliable but not guaranteed.</div>
+        </div>
+      </div></div>
+    <p class="cap"><span class="num">7</span><b>点 Watch tour</b>：视频就在这页上方播（不跳走）。agent 自己做过这个小区的 Spotlight 就放 agent 那版，没有就放 Percho 的。下面是在预算内的房，每套带挂牌公司和 FMLS 号（FMLS 要求的）；点一套打开那套房的页。</p>
+  </div>
+
+  <div class="step">
+    <div class="phone"><div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="web">
+        <div class="url">percho.co/p/chen-k7q</div>
+        <div class="wpad">
+          <div style="font-size:12px;color:var(--ink3);margin:2px 0 8px">… after the 4th community</div>
+          <div class="sub">
+            <b>Get new homes in these 4 communities</b>
+            <p>We’ll email you when a home lists in your budget. Dana sees what you like.</p>
+            <div class="inp">Your email</div>
+            <div class="btn">Keep me posted</div>
+          </div>
+          <div class="btn ghost">Open in the Percho app</div>
+          <div class="sec" style="margin-top:20px">A WEEK LATER, IN LILY’S INBOX</div>
+          <div class="mail">
+            <div class="from">Dana Cole via Percho</div>
+            <div style="font-weight:700;margin:3px 0 6px">New in your picks: a home in Hillbrooke</div>
+            <div class="hc" style="border:0;padding:0"><div class="ph" style="background-image:url(https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg)"></div><div><b>$689,000</b><span>Hillbrooke · Johns Creek</span><span style="color:var(--green);font-weight:600">See it in your picks ›</span></div></div>
+          </div>
+        </div>
+      </div></div>
+    <p class="cap"><span class="num">8</span><b>页底：订阅新房</b>。客户留个邮箱（不用注册账号），以后有新房上市收到邮件，邮件里点回来还是同一个链接。也可以去 app 打开。邮件里的这套房是示意。</p>
+  </div>
+</div>
+
+<div class="rules">
+<h2>它是怎么运作的（规则）</h2>
+<ol>
+  <li><b>只放有视频 tour 的小区。</b>今天是 59 个（大多在 Suwanee / Johns Creek / Cumming / Alpharetta 一带），加上 agent 自己做的 Spotlight。条件太窄出 0 个时，写「No communities with a tour match yet」，并建议放宽哪一个。</li>
+  <li><b>条件就是搜索页的条件</b>，同一套选项、同一套数据（FMLS 成交数据算出来的价格、房型、年份、面积、HOA、设施）。不另做一套筛选。</li>
+  <li><b>每个小区下面的房 = 现在 FMLS 在卖、落在客户预算内的房</b>，每 6 小时随现有的 FMLS 同步更新。下市的房自动消失。预算外的只给一行「还有 N 套」。</li>
+  <li><b>一个链接一直有效</b>，agent 改清单、客户那边就变。agent 可以关掉链接（关掉后打开显示「This list was closed by Dana」）。</li>
+  <li><b>客户不用注册。</b>♥ / ✕ / 留言记在这个链接上，agent 在 app 里看到。客户留邮箱只为收新房通知；每封邮件底下有退订。</li>
+  <li><b>新房通知</b>：每天最多一封，只发「这几个小区、预算内、新上市或降价」的房；同一套房只通知一次。</li>
+  <li><b>Percho 的视频照旧中立</b>：agent 不能改 Percho 的片子；agent 的名字和卡只出现在这个页面的顶上和自己做的 Spotlight 里。</li>
+  <li><b>客户点 Text / Call 直接联系 agent</b>，Percho 不经手、不卖 lead。</li>
+</ol>
+
+<h2>要建的东西（给你心里有个数）</h2>
+<ul>
+  <li>App：You 页一组 CLIENT PICKS、新建两屏（条件 + 写话分享）、一个客户的反应页。纯 JS，可以 OTA。</li>
+  <li>网站：一个新页面 <code>percho.co/p/&lt;code&gt;</code>（和现在分享出去的 watch 页同一套播放器）。</li>
+  <li>后台：两张新表（清单、客户的反应），一个每天跑的新房通知（用现有的 Resend 发邮件）。</li>
+  <li>先做 1–5、7；新房邮件（8）可以第二步做。</li>
+</ul>
+</div>
+
+<div class="ask">
+<p><b>请回我这几个：</b></p>
+<p>1. 整体这样可以吗？还是哪一屏不对 —— 回 <code>可以</code> 或者说哪一屏。</p>
+<p>2. 名字：app 里叫 <b>CLIENT PICKS</b>（welcome 卡上写的是 “Community picks with active listings…”）。可以，还是你有别的名字？</p>
+<p>3. 你说的 “subscription”：我理解成<b>客户订阅新房通知</b>（OneHome 那种）。还是你指 <b>agent 付费订阅</b>这个功能？如果是付费，先免费上、以后再收，可以吗？</p>
+<p>4. 客户的 ♥ / ✕ / 留言要不要？（不要的话页面更简单，但 agent 看不到客户喜欢哪个。）</p>
+</div>
+</div>
+</body>
+</html>
