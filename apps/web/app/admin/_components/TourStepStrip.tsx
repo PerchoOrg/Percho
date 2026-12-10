@@ -257,7 +257,7 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
   profile: {
     name: 'profile',
     label: 'Profile',
-    hint: 'census figures + every fact checked on its page',
+    hint: 'census figures, drive times, rankings — each on its page',
     waitingHint: 'waiting for the Mac…',
   },
   story: {
