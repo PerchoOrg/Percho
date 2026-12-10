@@ -480,7 +480,7 @@ function stepIO(step: string, stepResults: unknown): StepIO | null {
       const results = Object.entries(obj(obj(r.photos).results));
       return {
         reads: upstream(r, 'resolve'),
-        summary: summary([['Places', String(results.length)]]),
+        summary: summary([['Places', results.length ? String(results.length) : undefined]]),
         sections: [
           {
             title: "Google's photos per place",
