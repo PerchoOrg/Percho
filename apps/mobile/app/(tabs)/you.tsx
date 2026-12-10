@@ -58,8 +58,9 @@
  *   · An agent's tools — MY SPOTLIGHTS (phase426) and COMMUNITY PICKS
  *     (phase888) — were first on this page; since phase890 they are the
  *     Agent tab's (`app/(tabs)/agent.tsx`; owner: 「you页面太长了」, 「a」).
- *     An agent's You tab is the account and settings: no persona card, no
- *     Recent, and their preferences one row that opens in place. Any other
+ *     An agent's You tab has no persona card and their preferences are one
+ *     row that opens in place; Recent stays (owner: 「Recent 需要在you tab里」).
+ *     Any other
  *     signed-in account gets one row on the Account page, "I'm an agent"
  *     (owner 2026-12-04: 「放进account里」), and a buyer never sees more of it.
  *   · The policy pages and the version are references, not settings — plain
@@ -227,8 +228,8 @@ export default function YouTab() {
 	const agentOwn = agentFor !== null && agentFor === session?.user.id;
 	const agent = useAgentStore((s) => s.agent);
 	/**
-	 * An agent's tools are on the Agent tab (phase890); their You tab is the
-	 * account and settings — no Recent, preferences behind one row.
+	 * An agent's tools are on the Agent tab (phase890); on their You tab the
+	 * preferences are behind one row.
 	 */
 	const isAgent = session !== null && agentOwn && agent !== null;
 	const [prefsOpen, setPrefsOpen] = useState(false);
@@ -398,7 +399,7 @@ export default function YouTab() {
 			 * saw. Trade-off answers are absent by construction: §1.8 rules them
 			 * out of undo, and `recentEntryFor` returns null for them.
 			 */}
-			{recent.length > 0 && !isAgent && (
+			{recent.length > 0 && (
 				<>
 					<Text style={styles.sectionHead}>RECENT</Text>
 					<ScrollView

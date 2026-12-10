@@ -41,6 +41,12 @@ rotation, not on the way in.
 **Not fixable by OTA**: a fresh install's first launch runs the store build's own JS (phase878's finding) — 1.1.4 (33) still has the old "What brings you here?" with "I'm an agent" and no first-open question. Only a store build from main ends that.
 **Resolution**: tsc clean, 1379 tests, biome clean on both files. Not OTA'd (his word).
 
+## 2026-12-10 23:23 UTC — phase890.1: Recent back on an agent's You tab; the Agent tab's header is the You tab's
+
+**Objective**: owner on phase890 (Metro): 「agent tab」 (the name stands), 「Recent 需要在you tab里」, 「agent tab和you tab顶部的位置应该是一致的 现在有点不一样 不需要写名字当解释 右上的卡片就够了」.
+**Actions**: `you.tsx` — RECENT shown to agents again. `agent.tsx` — the "name · brokerage" line under the title removed; the header row is the You tab's (title1, 38 pt picture, 12 pt under it, same insets).
+**Next**: his other notes (button name, how a list's state reads, a roomier New picks flow with several clients / a named and reusable set / cities without the map / at most 10 / a warmer title and note, an in-app notice for new homes) go to a design first — phase891.
+
 ## 2026-12-10 23:06 UTC — phase890: an Agent tab — Community Picks and Spotlights off the You tab (built, awaiting his look on Metro)
 
 **Objective**: owner 「a」 on `/demos/agent-tab-v1` (phase889). The other two questions went unanswered; built on the page's recommendations — tab named "Agent", RECENT off for agents — and said so.

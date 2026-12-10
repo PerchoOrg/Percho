@@ -72,13 +72,11 @@ export default function AgentScreen() {
 				paddingHorizontal: 20,
 			}}
 		>
+			{/* The You tab's header, to the point: the title and the account's
+			    picture, nothing under them (owner: 「agent tab和you tab顶部的位置
+			    应该是一致的 … 不需要写名字当解释 右上的卡片就够了」). */}
 			<View style={styles.top}>
-				<View style={styles.topText}>
-					<Text style={styles.title}>Agent</Text>
-					<Text style={styles.who} numberOfLines={1}>
-						{[agent.name, agent.brokerage].filter(Boolean).join(" · ")}
-					</Text>
-				</View>
+				<Text style={styles.title}>Agent</Text>
 				<Pressable
 					onPress={() => router.push("/account")}
 					hitSlop={8}
@@ -162,16 +160,14 @@ export default function AgentScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	/** As the You tab's: same paddings, same row, same gap under it. */
 	top: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		gap: 12,
-		marginBottom: 16,
+		marginBottom: 12,
 	},
-	topText: { flex: 1, minWidth: 0 },
 	title: { ...textStyles.title1, color: colors.ink },
-	who: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
 	me: {
 		width: 38,
 		height: 38,
