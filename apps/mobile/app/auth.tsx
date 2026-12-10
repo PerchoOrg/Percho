@@ -75,7 +75,7 @@ const TITLES: Record<Mode, string> = {
 const BUYER_KEEPS = [
 	"Your saved places and homes, on any phone, never lost",
 	"Your feed keeps learning what you like",
-	"Write reviews and share photos of your neighborhood",
+	"Write reviews and share photos of your community",
 ];
 
 export default function AuthScreen() {
