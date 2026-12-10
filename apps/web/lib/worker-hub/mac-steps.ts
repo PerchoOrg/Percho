@@ -14,6 +14,9 @@
  * Explore page.
  */
 export const COMMUNITY_MAC_STEPS = [
+  // The whole film, research to an off-air cut (phase871): what the admin's
+  // "Start film" box queues for a community not yet in the pipeline.
+  'film',
   'listings',
   'schools',
   // Picture fingerprints, which find copies of one picture (phase860).
@@ -49,7 +52,9 @@ export const CITY_MAC_STEPS = [
 ] as const;
 export const MAC_STEPS = [
   ...COMMUNITY_MAC_STEPS,
-  ...CITY_MAC_STEPS.filter((s) => s !== 'listings' && s !== 'schools' && s !== 'fingerprint'),
+  ...CITY_MAC_STEPS.filter(
+    (s) => s !== 'film' && s !== 'listings' && s !== 'schools' && s !== 'fingerprint',
+  ),
 ] as const;
 export type MacStep = (typeof MAC_STEPS)[number];
 

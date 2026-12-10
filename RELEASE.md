@@ -19,6 +19,9 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-10
+- Admin: the Community and City lists now describe each film — how many photos it uses, its parts in the order they play with the photos and seconds in each, its length, and where the pipeline stands (including a step waiting or running on the Mac, and a new cut waiting for review). The POIs, Cuts and Watches columns are gone
+- Admin: a box above both lists finds any city or community in Percho's library as you type; one not yet filmed has "Start film", which runs the whole pipeline on the Mac and leaves the film off air for review
+- Admin: the Leads tab is gone; the City list no longer shows an old count of cities until the page is reloaded
 - New city: Milton now has its own film, just under two minutes — it opens on City Hall in Crabapple from the air, then its neighbourhoods with what homes cost and rent for, its schools from elementary to Milton High and Cambridge High, the library and the green at Crabapple, the horse country it kept, and the drive to Atlanta and to work
 - City films are narrated at an even pace — no faster than the films people liked — and the longer ones now play two of the newer music tracks, changing between chapters
 

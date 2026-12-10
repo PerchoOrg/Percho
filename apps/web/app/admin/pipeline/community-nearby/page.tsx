@@ -30,6 +30,12 @@
 
 import { communitySearchFilter } from '@/lib/communities/admin-search';
 import {
+  type FilmPick,
+  loadFilmSummaries,
+  loadOpenMacSteps,
+  pickFilms,
+} from '@/lib/communities/tour-films';
+import {
   type TourActivity,
   type TourAssemblyRow,
   type TourPoiRow,
@@ -40,9 +46,10 @@ import {
   sortByLastActivity,
   tourState,
 } from '@/lib/communities/tour-index';
-import { filmThumb, loadFilmWatches } from '@/lib/communities/tour-watches';
+import { filmThumb } from '@/lib/communities/tour-watches';
 import { createServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
+import { AddPlace } from '../../_components/AddPlace';
 import CommunityNearbyTable, { type CommunityNearbyRow } from './CommunityNearbyTable';
 
 export const dynamic = 'force-dynamic';
@@ -70,7 +77,10 @@ const ACTIVITY_LIMIT = 4000;
  * run and per assembly — and `community_pois` is then filtered to the handful
  * of communities that have runs, which is what keeps that `.in()` list short.
  */
-async function loadTourActivity(supabase: SupabaseClient): Promise<Map<string, TourActivity>> {
+async function loadTourActivity(supabase: SupabaseClient): Promise<{
+  activity: Map<string, TourActivity>;
+  picks: Map<string, FilmPick>;
+}> {
   const [runsRes, asmRes] = (await Promise.all([
     supabase
       .from('community_tour_runs')
@@ -79,12 +89,15 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<Map<string, T
       .limit(ACTIVITY_LIMIT),
     supabase
       .from('tour_assemblies')
-      .select('community_id, status, updated_at, error, cf_stream_uid')
+      .select('id, community_id, status, created_at, updated_at, error, cf_stream_uid')
       .order('updated_at', { ascending: false })
       .limit(ACTIVITY_LIMIT),
   ])) as [
     { data: TourRunRow[] | null; error: { message: string } | null },
-    { data: TourAssemblyRow[] | null; error: { message: string } | null },
+    {
+      data: (TourAssemblyRow & { id: string; created_at: string })[] | null;
+      error: { message: string } | null;
+    },
   ];
   if (runsRes.error) throw new Error(`tour runs query failed: ${runsRes.error.message}`);
   if (asmRes.error) throw new Error(`tour assemblies query failed: ${asmRes.error.message}`);
@@ -105,7 +118,10 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<Map<string, T
     pois = data ?? [];
   }
 
-  return foldTourActivity({ runs, assemblies, pois });
+  return {
+    activity: foldTourActivity({ runs, assemblies, pois }),
+    picks: pickFilms(assemblies.map((a) => ({ ...a, placeId: a.community_id }))),
+  };
 }
 
 /**
@@ -139,12 +155,12 @@ async function loadCommunityWindow(
 async function loadCommunities(q?: string): Promise<{
   rows: CommunityNearbyRow[];
   matches: number;
-  states: Record<TourState, number>;
+  states: Record<TourState | 'offAir', number>;
 }> {
   const supabase = createServiceClient();
-  const [activity, watches] = await Promise.all([
+  const [{ activity, picks }, macSteps] = await Promise.all([
     loadTourActivity(supabase),
-    loadFilmWatches(supabase),
+    loadOpenMacSteps(supabase),
   ]);
 
   // Browsing: the places the pipeline has touched, and nothing else. The list
@@ -174,8 +190,17 @@ async function loadCommunities(q?: string): Promise<{
     matches = rows.length;
   }
 
+  const picked = rows.flatMap((r) => picks.get(r.id)?.id ?? []);
+  const summaries = await loadFilmSummaries(supabase, 'tour_assemblies', picked);
+  const cutOf = (id: string) => {
+    const pick = picks.get(id);
+    const summary = pick ? summaries.get(pick.id) : undefined;
+    return pick && summary ? { ...summary, offAir: pick.offAir } : null;
+  };
+
   const now = Date.now();
-  const states: Record<TourState, number> = {
+  const states: Record<TourState | 'offAir', number> = {
+    offAir: 0,
     live: 0,
     withdrawn: 0,
     failed: 0,
@@ -183,7 +208,10 @@ async function loadCommunities(q?: string): Promise<{
     working: 0,
     none: 0,
   };
-  for (const a of activity.values()) states[tourState(a, now)] += 1;
+  for (const [id, a] of activity) {
+    const s = tourState(a, now);
+    states[s === 'live' && picks.get(id)?.offAir ? 'offAir' : s] += 1;
+  }
 
   const mapped: CommunityNearbyRow[] = rows.map((r) => {
     const a = activity.get(r.id);
@@ -196,17 +224,15 @@ async function loadCommunities(q?: string): Promise<{
       state: r.state,
       stage: a?.stage ?? null,
       runCount: a?.runCount ?? 0,
-      poiCount: a?.poiCount ?? 0,
-      poiApproved: a?.poiApproved ?? 0,
-      videosReady: a?.videosReady ?? 0,
-      videosFailed: a?.videosFailed ?? 0,
+      cut: cutOf(r.id),
+      review: picks.get(r.id)?.review ?? false,
+      macStep: macSteps.get(r.id) ?? null,
       lastActivityAt,
       // Rendered server-side: `formatAge` reads the clock, and a client render
       // of the same row would disagree with the HTML it is hydrating.
       lastActivityLabel: formatAge(lastActivityAt, now),
       film: tourState(a, now),
-      thumb: a?.lastCut?.outcome === 'live' ? filmThumb(a.lastCut.uid) : null,
-      watches: watches.get(r.id) ?? 0,
+      thumb: filmThumb(picks.get(r.id)?.uid),
     };
   });
 
@@ -223,6 +249,7 @@ export default async function CommunityNearbyIndex({
   const { rows, matches, states } = await loadCommunities(query);
   const tiles: [string, number, string][] = [
     ['Live', states.live, 'a film buyers can watch'],
+    ['Off air', states.offAir, 'cut, waiting for review'],
     ['In progress', states.working, 'a run is moving'],
     ['Stuck', states.stuck, 'a run has not moved for a day'],
     ['Failed', states.failed, 'the last cut did not render'],
@@ -230,7 +257,8 @@ export default async function CommunityNearbyIndex({
   ];
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <AddPlace />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         {tiles.map(([label, value, sub]) => (
           <div key={label} className="rounded-2xl border border-line bg-surface p-4">
             <div className="text-ink2 text-xs">{label}</div>
