@@ -41,6 +41,16 @@ rotation, not on the way in.
 **Not fixable by OTA**: a fresh install's first launch runs the store build's own JS (phase878's finding) — 1.1.4 (33) still has the old "What brings you here?" with "I'm an agent" and no first-open question. Only a store build from main ends that.
 **Resolution**: tsc clean, 1379 tests, biome clean on both files. Not OTA'd (his word).
 
+## 2026-12-10 23:06 UTC — phase890: an Agent tab — Community Picks and Spotlights off the You tab (built, awaiting his look on Metro)
+
+**Objective**: owner 「a」 on `/demos/agent-tab-v1` (phase889). The other two questions went unanswered; built on the page's recommendations — tab named "Agent", RECENT off for agents — and said so.
+**Actions** (`apps/mobile`, JS + the tab icon font):
+- Bar: `AGENT_TABS` (Feed · Search · Saved · Agent · You) beside the buyer's four; `hooks/use-bar-tabs.ts` picks the list and puts a red dot on Agent while any open list has new homes (`TabBar` takes `dots`). Briefcase glyph (Phosphor U+E0EE, bold + fill) added to `TabBarIcons.ttf` / `TabBarIconsFill.ttf` by `scripts/icon-fonts/build-tabbar-icon-font.py` (fontTools 4.55.3 in a scratch venv); centre 0.492 measured off the outline (fill 0.469). The tabs layout reads the agent store once a session is known, registers an `agent` screen for everyone; a place page's bar uses the same hook and can leave to Agent.
+- `app/(tabs)/agent.tsx`: title + name · brokerage + account picture; big "＋ New picks for a client"; COMMUNITY PICKS — first three (`picksInOrder`: new homes waiting, then latest, closed last), See all past three; MY SPOTLIGHTS — a row of tall covers (`SpotlightTile`) led by a dashed "＋ New spotlight", See all. Not an agent → Redirect to You. `app/agent/picks/index.tsx` and `app/agent/spotlights.tsx` are the two See all lists. Rows shared in `components/agent/PickRow.tsx` / `SpotlightRow.tsx`.
+- You tab: the two agent sections removed; for an agent no RECENT and YOUR PREFERENCES behind one "Preferences ›" row that opens the block in place (not a page of its own — the block's state and sheets stay where they are; buyers see no change). A first agent sign-up now lands on the Agent tab (`agent/join.tsx`). The Community Picks page's back reads "‹ Back".
+- `picksInOrder` + test in `lib/agent/picks.ts`. typecheck clean, 1386 tests, lint clean on the files touched. A `biome --write` reformatted `agent/[id].tsx`, `agent/new.tsx`, `voice.tsx` (unformatted on main) — reverted, not part of this.
+**Not seen on a device.** The design's "Your card" row on You is left out — the account picture at the title already opens it. OTA only on his word; it would also carry phase888.
+
 ## 2026-12-10 23:00 UTC — phase885.1: production OTA — role choice benefit lines, no subtitles, sign-up pages alike (phase884 + 885), all three runtimes, narrow
 
 **Objective**: ship phase884 + phase885 (owner: 「ota」).
