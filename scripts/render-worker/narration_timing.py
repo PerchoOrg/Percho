@@ -24,6 +24,20 @@ NARRATION_MIN_GAP_S = 0.35
 # How much a line may be sped up to make it fit. Beyond this it starts to sound
 # hurried; below it the change is inaudible.
 NARRATION_MAX_TEMPO = 1.15
+# A film's narration faster than this is rushed (phase868): Milton's v2 came
+# back at 170 words a minute, while the films the owner approved run 128-142
+# and the scripts are timed for about 138. Such a film is slowed to the target,
+# but never past the floor, where the stretch begins to show.
+NARRATION_MAX_WPM = 150.0
+NARRATION_TARGET_WPM = 140.0
+NARRATION_MIN_TEMPO = 0.85
+# What every narration request asks of the voice (phase868). Without it the same
+# voice read one film at 138 words a minute and the next at 170; with it,
+# Milton's script read at 146 and still split into its lines.
+NARRATION_PACE = (
+    "Read this narration for a short film about a place, in a calm, unhurried "
+    "pace, like a documentary narrator, with a natural pause between sentences:"
+)
 # Float slop only. A line whose last syllable lands this close to the end card
 # is not being cut off.
 NARRATION_END_TOLERANCE_S = 0.1
@@ -218,3 +232,18 @@ def narration_line_path(voice: str, text: str) -> str:
     words = " ".join(text.split())
     digest = hashlib.sha256(f"{voice}\n{words}".encode()).hexdigest()[:40]
     return f"narration/{voice}/{digest}.wav"
+
+
+def pace_tempo(words: int, seconds: float) -> float:
+    """The tempo a film's narration is played at: 1.0, or slower when rushed.
+
+    `words` and `seconds` are the whole film's — the voice's pace is the
+    film's, and one line slowed beside its neighbours would sound like a
+    different narrator.
+    """
+    if words <= 0 or seconds <= 0:
+        return 1.0
+    wpm = words / seconds * 60
+    if wpm <= NARRATION_MAX_WPM:
+        return 1.0
+    return max(NARRATION_MIN_TEMPO, NARRATION_TARGET_WPM / wpm)

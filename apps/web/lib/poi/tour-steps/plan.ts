@@ -11,6 +11,7 @@ import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import { tourPoiSet } from '../tour-poi-set';
+import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
 import {
   COMMERCIAL_BUCKETS,
@@ -453,12 +454,15 @@ export async function runPlan(sb: TourDb, run: RunRow) {
  */
 async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
   try {
-    const [{ selectBgm, paletteForCommunity }, { readBgmState }, { BGM_BUCKET, BGM_VIBES }] =
-      await Promise.all([
-        import('@/lib/bgm/select'),
-        import('@/lib/bgm/state-store'),
-        import('@/lib/bgm/storage'),
-      ]);
+    const [
+      { selectBgm, paletteForCommunity, musicSwitchAt },
+      { readBgmState },
+      { BGM_BUCKET, BGM_VIBES },
+    ] = await Promise.all([
+      import('@/lib/bgm/select'),
+      import('@/lib/bgm/state-store'),
+      import('@/lib/bgm/storage'),
+    ]);
     type Candidate = Parameters<typeof selectBgm>[0]['candidates'][number];
     const state = await readBgmState();
     const blocked = new Set([...state.rejected, ...(state.pending ?? [])]);
@@ -520,18 +524,28 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
     const [{ data: shipped }, { data: cityShipped }] = await Promise.all([
       sb
         .from('tour_assemblies')
-        .select('community_id, bgm')
+        .select('community_id, bgm, created_at')
         .not('bgm', 'is', null)
         .order('created_at', { ascending: false }),
       sb
         .from('city_tour_assemblies')
-        .select('city_id, bgm')
+        .select('city_id, bgm, created_at')
         .not('bgm', 'is', null)
         .order('created_at', { ascending: false }),
     ]);
     const films = [
-      ...(shipped ?? []).map((r) => ({ kind: 'community', id: r.community_id, bgm: r.bgm })),
-      ...(cityShipped ?? []).map((r) => ({ kind: 'city', id: r.city_id, bgm: r.bgm })),
+      ...(shipped ?? []).map((r) => ({
+        kind: 'community',
+        id: r.community_id,
+        bgm: r.bgm,
+        at: r.created_at,
+      })),
+      ...(cityShipped ?? []).map((r) => ({
+        kind: 'city',
+        id: r.city_id,
+        bgm: r.bgm,
+        at: r.created_at,
+      })),
     ];
     const usage: Record<string, number> = {};
     const counted = new Set<string>();
@@ -540,13 +554,60 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
       const path = (film.bgm as { path?: string } | null)?.path;
       if (!path) continue;
       if (film.kind === run.scope.kind && film.id === run.entity_id) {
-        incumbent ??= path;
+        // Only a cut that went out holds its track: Milton's off-air v1 handed
+        // its old track to v2 (phase868).
+        if (!isOffAir(film.at)) incumbent ??= path;
         continue;
       }
       const key = `${film.kind} ${film.id} ${path}`;
       if (counted.has(key)) continue;
       counted.add(key);
       usage[path] = (usage[path] ?? 0) + 1;
+    }
+
+    // A city film longer than any one track of its choice plays two, changing
+    // at a chapter (phase868) — so the newer, shorter tracks are in its choice.
+    if (run.scope.kind === 'city') {
+      const first = selectBgm({
+        candidates,
+        vibe,
+        role: 'bed',
+        seed: run.entity_id,
+        incumbent,
+        usage,
+      });
+      if (first?.seconds !== undefined && first.seconds < filmSeconds) {
+        const second = selectBgm({
+          candidates: candidates.filter(
+            (c) => c.path !== first.path && c.path.split('/')[0] === first.path.split('/')[0],
+          ),
+          vibe,
+          role: 'bed',
+          seed: `${run.entity_id}:2`,
+          usage,
+        });
+        const boundaries: number[] = [];
+        let at = 0;
+        let prev: string | null = null;
+        for (const sh of shots as Array<{ bucket?: string | null; duration_s?: number }>) {
+          if (prev !== null && sh.bucket !== prev) boundaries.push(at);
+          prev = sh.bucket ?? null;
+          at += (sh.duration_s ?? 0) - TOUR_XFADE_S;
+        }
+        const switchAt =
+          second?.seconds !== undefined
+            ? musicSwitchAt(boundaries, first.seconds, second.seconds, filmSeconds)
+            : null;
+        if (second && switchAt !== null) {
+          return {
+            path: first.path,
+            title: first.meta?.title ?? null,
+            vibe,
+            role: 'bed' as const,
+            next: { path: second.path, title: second.meta?.title ?? null, at_s: switchAt },
+          };
+        }
+      }
     }
 
     // 'bed' always: this film is narrated, and a track that surges fights the

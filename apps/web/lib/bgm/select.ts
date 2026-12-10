@@ -245,3 +245,30 @@ export function selectBgm({
   const leastUsed = sorted.filter((c) => useCount(c) === fewest);
   return leastUsed[hash(seed) % leastUsed.length] ?? null;
 }
+
+/** How long two tracks overlap where a film's music changes (phase868). */
+export const BGM_SWITCH_FADE_S = 3;
+
+/**
+ * Where a film too long for one track changes to a second, or null (phase868).
+ *
+ * The library's newer tracks run 85–89 s and a city film about two minutes, so
+ * a city film could only ever take the older, longer ones. Two tracks change
+ * at a chapter's start — `boundaries`, seconds into the film — the latest the
+ * first track still covers through its crossfade, so it plays longest; the
+ * second must reach the end. PURE.
+ */
+export function musicSwitchAt(
+  boundaries: readonly number[],
+  firstSeconds: number,
+  secondSeconds: number,
+  filmSeconds: number,
+): number | null {
+  const fits = boundaries.filter(
+    (b) =>
+      b > BGM_SWITCH_FADE_S &&
+      b + BGM_SWITCH_FADE_S / 2 <= firstSeconds &&
+      filmSeconds - b + BGM_SWITCH_FADE_S / 2 <= secondSeconds,
+  );
+  return fits.length > 0 ? Math.max(...fits) : null;
+}
