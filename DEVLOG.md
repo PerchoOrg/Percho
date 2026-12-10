@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 21:15 UTC — phase879.1: production OTA — agent-or-buyer cards fill the screen (phase879), all three runtimes, narrow
+
+**Objective**: ship phase879 (owner: 「ota」).
+**Actions**: phase879's app diff (`8c5b9395`) applied with `git apply -3` on each runtime's last tag (phase876.1's), clean on all three; own install, fingerprint, tsc, vitest, publish, `tag-ota.sh`; `update:list` before and after, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` → group **`288b891d-a74d-4d5b-b710-0901be3339d4`** (tagged). 1379/1379.
+- 1.1.3 (27) `d4a72525…` → group **`85e8d9b6-78f6-4398-8c67-af2f47207ddf`** (tagged). 1330/1330.
+- 1.1.2 (25) `e762540b…` → group **`5074194b-ab54-45e1-944f-34eb99e3cbe0`** (tagged). 1330/1330.
+**Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production`.
+**Next steps**: next narrow bases: 33 `ota/288b891d…`, 27 `ota/85e8d9b6…`, 25 `ota/5074194b…`.
+
 ## 2026-12-10 20:55 UTC — phase879: agent-or-buyer cards fill the screen, larger type; "community video tour", "community" throughout
 
 **Objective**: owner on phase876 (seen on the phone after the OTA): 「两个选项应该占据全屏 字也可以跟着大一点」; 「neighborhood spotlight 不用大写 并且不用spotlight 就用video tour 大家都懂的」; 「neighborhood / community 统一用community」.
