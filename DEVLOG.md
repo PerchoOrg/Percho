@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 23:00 UTC — phase885.1: production OTA — role choice benefit lines, no subtitles, sign-up pages alike (phase884 + 885), all three runtimes, narrow
+
+**Objective**: ship phase884 + phase885 (owner: 「ota」).
+**Actions**: the two phases' app diffs (`39fbac85`, `7e2d6ee7`) applied in turn with `git apply -3` on phase879.1's tags, clean on all three; own install, fingerprint, tsc, vitest, publish, `tag-ota.sh`; `update:list` before and after, nothing foreign between. On 33 the six role-choice files equal main's.
+- 1.1.4 (33) `8aeb975e…` → group **`26aa074d-cd1d-40d3-acba-135ca0d2958c`** (tagged). 1379/1379.
+- 1.1.3 (27) `d4a72525…` → group **`9b40ede7-4bc0-4e50-bcc2-97e679f1d229`** (tagged). 1330/1330.
+- 1.1.2 (25) `e762540b…` → group **`b1113cc2-a3e1-4d46-9477-4dca24a55007`** (tagged). 1330/1330.
+**Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production`.
+**Next steps**: next narrow bases: 33 `ota/26aa074d…`, 27 `ota/9b40ede7…`, 25 `ota/b1113cc2…`.
+
 ## 2026-12-10 22:05 UTC — phase881.1: client picks v2 — new homes go to the agent first, the client may follow too; name options
 
 **Objective**: owner on v1: 「可以」; on the name 「有别的选择吗」; on subscription 「我讲的是agent subscribe 有更新再给clients发 也可以client自己订阅 现在免费」.
