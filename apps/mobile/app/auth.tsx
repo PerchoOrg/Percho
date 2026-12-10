@@ -20,8 +20,10 @@
  *
  * Opened by "agent or buyer?" (phase876, `lib/agent/role-ask.ts`) it carries
  * `role`: no Cancel and no swipe, a Back to the question instead, and sign-up
- * first. The agent's says it is step 1 of 2; the buyer's says what an account
- * keeps, puts Apple and Google on top, and ends on "Not now".
+ * first. The agent's says it is step 1 of 2; the buyer's puts Apple and
+ * Google on top and ends on "Not now". Neither has a subtitle (phase884,
+ * owner: 「不要小标题解释 以及除了第一页之外的其他bullet points」) — the
+ * reasons to sign up are on the question's own page.
  */
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -70,13 +72,6 @@ const TITLES: Record<Mode, string> = {
 	signUp: "Create account",
 	reset: "Reset password",
 };
-
-/** What an account keeps for a buyer — the case for signing up (phase876). */
-const BUYER_KEEPS = [
-	"Your saved places and homes, on any phone, never lost",
-	"Your feed keeps learning what you like",
-	"Write reviews and share photos of your community",
-];
 
 export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
@@ -229,17 +224,15 @@ export default function AuthScreen() {
 		mode === "signUp" && flow === "agent"
 			? "Create your agent account"
 			: mode === "signUp" && flow === "buyer"
-				? "Create your free account"
+				? "Create your account"
 				: TITLES[mode];
 
 	const sub =
 		mode === "reset"
 			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
-			: flow === "agent"
-				? "Your Spotlights and your card live in this account."
-				: flow === "buyer"
-					? "So Percho remembers what you like."
-					: "Keep what you save, and pick up on any device.";
+			: flow
+				? null
+				: "Keep what you save, and pick up on any device.";
 
 	const cta = (label: string, onPress: () => void) => (
 		<Pressable
@@ -328,20 +321,11 @@ export default function AuthScreen() {
 				)}
 
 				<Text style={styles.title}>{title}</Text>
-				<Text style={[styles.sub, flow === "buyer" && styles.subTight]}>
-					{sub}
-				</Text>
-				{flow === "buyer" && mode !== "reset"
-					? BUYER_KEEPS.map((k) => (
-							<View key={k} style={styles.keep}>
-								<View style={styles.dot} />
-								<Text style={styles.keepTxt}>{k}</Text>
-							</View>
-						))
-					: null}
-				{flow === "buyer" && mode !== "reset" ? (
-					<View style={styles.keepGap} />
-				) : null}
+				{sub ? (
+					<Text style={styles.sub}>{sub}</Text>
+				) : (
+					<View style={styles.titleGap} />
+				)}
 
 				{ssoFirst ? (
 					<>
@@ -499,18 +483,7 @@ const styles = StyleSheet.create({
 	back: { minHeight: 44, justifyContent: "center", paddingRight: 12 },
 	backTxt: { ...textStyles.headline, color: colors.accent },
 	step: { ...textStyles.caption, color: colors.ink3 },
-	subTight: { marginBottom: 4 },
-	keep: { flexDirection: "row", alignItems: "flex-start", marginTop: 8 },
-	dot: {
-		width: 6,
-		height: 6,
-		borderRadius: 3,
-		backgroundColor: colors.accent,
-		marginTop: 9,
-		marginRight: 10,
-	},
-	keepTxt: { ...textStyles.body, color: colors.ink, flex: 1 },
-	keepGap: { height: 24 },
+	titleGap: { height: 28 },
 	notNow: { minHeight: 44, justifyContent: "center", marginTop: 8 },
 	notNowTxt: { ...textStyles.footnote, color: colors.ink3 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
