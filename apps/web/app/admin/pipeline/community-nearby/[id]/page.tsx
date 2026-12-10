@@ -7,7 +7,7 @@
 import { CommunityNearbyPanel } from '@/app/admin/_components/CommunityNearbyPanel';
 import { loadNearbyPhotos } from '@/lib/poi/admin-nearby-photos';
 import { loadNearbyPoisForCommunity } from '@/lib/poi/community-actions';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import { CommunityTourSection } from '../../../_components/CommunityTourSection';
 
@@ -23,7 +23,7 @@ export default async function AdminCommunityNearbyPage({
   params: Promise<Params>;
 }) {
   const { id } = await params;
-  const supabase = createServiceClient();
+  const supabase = createUncachedServiceClient();
 
   const { data: community } = (await supabase
     .from('communities')

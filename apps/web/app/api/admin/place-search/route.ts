@@ -5,7 +5,7 @@
  */
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { searchPlaces } from '@/lib/communities/place-search';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { placeSearchQuery } from '@/lib/zod/place-search';
 import { NextResponse } from 'next/server';
 
@@ -20,7 +20,9 @@ export async function GET(req: Request) {
   });
   if (!parsed.success) return NextResponse.json({ places: [] });
   try {
-    return NextResponse.json({ places: await searchPlaces(createServiceClient(), parsed.data.q) });
+    return NextResponse.json({
+      places: await searchPlaces(createUncachedServiceClient(), parsed.data.q),
+    });
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'search failed' },

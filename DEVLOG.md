@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 04:25 UTC — phase871.1: admin pages read past Next's fetch cache — the City list's short count was the server's, not the browser's
+
+**Objective**: check phase871 on production (owner's account, headless Chrome) before reporting it.
+**Found**: phase871's diagnosis was wrong. Opened directly, /admin/pipeline/city-tours read "10 cities"; reached by the City tab from the Dashboard it read "1 city · 1 with a film on show" (Suwanee only) — the RSC request `?_rsc=` was a Vercel MISS with `no-store` headers, so the short list came from the server. Next 14's patched `fetch` caches supabase-js reads (the 2026-07-27 note on `noStoreFetch` in `lib/supabase/server.ts`: `force-dynamic` governs the route, not the inner fetch). Phase871 dropped `slug` from the cities select, which turned the query back into the one the page made in mid-November, when Suwanee was the only city — so the cache had an answer for it. The owner's 8 was the same thing from before Roswell (12-09).
+**Actions**: every server page under `app/admin` and `GET /api/admin/place-search` now read with `createUncachedServiceClient` (identical client, `cache: 'no-store'` on its fetch). Phase871's `prefetch={false}` on the admin bar and `experimental.staleTimes.dynamic: 0` were reverted — they answered a cause that was not the cause.
+**Remaining risk**: other server reads through `createServiceClient` (route handlers, lib loaders outside /admin) can be served from the same cache; not audited here.
+
 ## 2026-12-10 04:20 UTC — phase871: admin lists describe each film; a place box that starts the whole film; Leads tab off; City list no longer stale
 
 **Objective**: owner on /admin: 「去掉leads tab / community里 pois cuts watched数据不是每个都有 啥意思呢 你应该显示的是有多少照片被用 按照几个部分每个部分几张 多少时长 以及管线进行状态等等 / city也是一样 而且每次进去都是8个 刷新后才10个 / 加一个输入框输入后自动匹配库里的城市和社区 然后通过管线开始添加」.

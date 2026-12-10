@@ -7,7 +7,7 @@
  */
 
 import { loadNearbyPhotos } from '@/lib/poi/admin-nearby-photos';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import { CommunityTourSection } from '../../../_components/CommunityTourSection';
 
@@ -19,7 +19,7 @@ export default async function AdminCityTourPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const sb = createServiceClient();
+  const sb = createUncachedServiceClient();
 
   const { data: city } = await sb
     .from('cities')

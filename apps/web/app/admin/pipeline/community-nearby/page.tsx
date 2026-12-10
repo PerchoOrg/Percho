@@ -47,14 +47,14 @@ import {
   tourState,
 } from '@/lib/communities/tour-index';
 import { filmThumb } from '@/lib/communities/tour-watches';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import { AddPlace } from '../../_components/AddPlace';
 import CommunityNearbyTable, { type CommunityNearbyRow } from './CommunityNearbyTable';
 
 export const dynamic = 'force-dynamic';
 
-type SupabaseClient = ReturnType<typeof createServiceClient>;
+type SupabaseClient = ReturnType<typeof createUncachedServiceClient>;
 
 type DbRow = {
   id: string;
@@ -157,7 +157,7 @@ async function loadCommunities(q?: string): Promise<{
   matches: number;
   states: Record<TourState | 'offAir', number>;
 }> {
-  const supabase = createServiceClient();
+  const supabase = createUncachedServiceClient();
   const [{ activity, picks }, macSteps] = await Promise.all([
     loadTourActivity(supabase),
     loadOpenMacSteps(supabase),

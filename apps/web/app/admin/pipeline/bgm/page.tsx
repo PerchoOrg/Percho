@@ -22,7 +22,7 @@ import { type FilmCut, buildLibrary, currentUses, libraryCounts } from '@/lib/bg
 import { readBgmState } from '@/lib/bgm/state-store';
 import { BGM_BUCKET, BGM_VIBES, type BgmVibe, bgmPublicUrl } from '@/lib/bgm/storage';
 import type { Json } from '@/lib/supabase/database.types';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import { redirect } from 'next/navigation';
 import { type BgmTrack, BgmVibeSection } from './BgmVibeSection';
@@ -30,7 +30,7 @@ import { MusicLibrary, type MusicRow } from './MusicLibrary';
 
 export const dynamic = 'force-dynamic';
 
-type Svc = ReturnType<typeof createServiceClient>;
+type Svc = ReturnType<typeof createUncachedServiceClient>;
 
 async function listFiles(svc: Svc, vibe: BgmVibe): Promise<string[]> {
   const { data, error } = await svc.storage.from(BGM_BUCKET).list(vibe, {
@@ -96,7 +96,7 @@ export default async function MusicPage() {
   const admin = await requireAdmin();
   if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
-  const svc = createServiceClient();
+  const svc = createUncachedServiceClient();
   const [state, cuts, ...lists] = await Promise.all([
     readBgmState(),
     readCuts(svc),

@@ -8,7 +8,7 @@
  * new table's search + sortable columns cover the same ground.
  */
 
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import PoiLibraryTable, { type PoiRow } from './PoiLibraryTable';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,7 @@ type DbRow = {
 };
 
 export default async function PoiLibraryPage() {
-  const supabase = createServiceClient();
+  const supabase = createUncachedServiceClient();
 
   const [{ data, count }, photoAgg, poiIdsWithPhotos] = await Promise.all([
     supabase

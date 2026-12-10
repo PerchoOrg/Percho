@@ -13,7 +13,7 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { createServiceClient } from '@/lib/supabase/server';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { USAGE_TIME_ZONE } from '@/lib/usage/summary';
 import { redirect } from 'next/navigation';
 import { FeedbackList, type FeedbackRow } from './FeedbackList';
@@ -34,7 +34,7 @@ export default async function AdminFeedbackPage() {
   const admin = await requireAdmin();
   if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
-  const sb = createServiceClient();
+  const sb = createUncachedServiceClient();
   const { data, error } = await sb
     .from('app_feedback')
     .select(

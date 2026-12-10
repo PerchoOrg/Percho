@@ -23,12 +23,6 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: '2mb',
     },
-    // A dynamic page is fetched again on every visit, not kept in the
-    // browser's router cache for 30 s (phase871: the admin's City list came
-    // back short of the two newest cities until a reload).
-    staleTimes: {
-      dynamic: 0,
-    },
   },
   // The older web product — the buyer pages and the agent dashboard — was
   // removed in phase816; what it did is in the iOS app. Its addresses are in
