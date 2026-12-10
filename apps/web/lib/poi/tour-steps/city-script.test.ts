@@ -7,7 +7,9 @@ import {
   directedBeats,
   figuresIn,
   fitCallout,
+  isWideView,
   offeredPhotos,
+  openingProblems,
   paceProblems,
   placeProblems,
   scriptPlaces,
@@ -460,5 +462,84 @@ describe('the rules of phase863', () => {
       parseIdentityAnswer('{"verdict":"yes","subject":"shopping_centre","why":"a mall"}').subject,
     ).toBe('shopping_centre');
     expect(parseIdentityAnswer('{"verdict":"yes","subject":"a lobby"}').subject).toBeUndefined();
+  });
+});
+
+describe('the opening shot (phase867)', () => {
+  const photo = (id: string, description: string, width = 4000, height = 3000) =>
+    ({ id, description, width, height }) as PoolPhoto;
+  const place = (name: string, photos: PoolPhoto[], over: Partial<ScriptPlace> = {}) =>
+    ({
+      key: 'P',
+      poiId: `poi-${name}`,
+      name,
+      chapter: 'overview',
+      fact: null,
+      general: false,
+      made: false,
+      photos,
+      ...over,
+    }) as ScriptPlace;
+  const short = (id: string) => id.slice(0, 8);
+  const hall = place('Milton City Hall', [
+    photo('aerial01', 'Aerial view of the Milton City Hall complex'),
+    photo('front001', 'Exterior facade of Milton City Hall'),
+    photo('trail001', 'A wooden boardwalk trail winding through a forest', 1920, 1440),
+  ]);
+  const park = place('Birmingham Park', [photo('park0001', 'Drone view over Birmingham Park')]);
+  const line = (say: string, first: { photo: string; seedance?: boolean }) => [
+    { say, shots: [first, { photo: 'front001' }] },
+  ];
+
+  it('reads a wide view from its description', () => {
+    expect(isWideView('Aerial view of the campus')).toBe(true);
+    expect(isWideView("A bird's-eye view of the square")).toBe(true);
+    expect(isWideView('Exterior facade of the library')).toBe(false);
+  });
+
+  it('opens on a wide, sharp photo of the place line 1 names', () => {
+    const say = 'Milton, Georgia, is governed from its City Hall.';
+    expect(
+      openingProblems(line(say, { photo: 'aerial01' }), [hall, park], short, 'Milton'),
+    ).toEqual([]);
+  });
+
+  it('refuses Seedance, a close view and a small photo on the opening', () => {
+    const say = 'Milton, Georgia, is governed from its City Hall.';
+    const moved = openingProblems(
+      line(say, { photo: 'aerial01', seedance: true }),
+      [hall],
+      short,
+      'Milton',
+    );
+    expect(moved.join()).toMatch(/seedance/);
+    const close = openingProblems(line(say, { photo: 'front001' }), [hall], short, 'Milton');
+    expect(close.join()).toMatch(/not a wide, sharp view — open on one of aerial01/);
+    const small = openingProblems(line(say, { photo: 'trail001' }), [hall], short, 'Milton');
+    expect(small.join()).toMatch(/not a wide, sharp view/);
+  });
+
+  it('opens on the place line 1 is about', () => {
+    const problems = openingProblems(
+      line('Milton, Georgia, is governed from its City Hall.', { photo: 'park0001' }),
+      [hall, park],
+      short,
+      'Milton',
+    );
+    expect(problems.join()).toMatch(/opens on Birmingham Park, which line 1 does not name/);
+  });
+
+  it('holds only the place when no photo is wide and sharp', () => {
+    const plain = place('Milton City Hall', [
+      photo('front001', 'Exterior facade of Milton City Hall'),
+    ]);
+    expect(
+      openingProblems(
+        line('Milton is governed from its City Hall.', { photo: 'front001' }),
+        [plain],
+        short,
+        'Milton',
+      ),
+    ).toEqual([]);
   });
 });

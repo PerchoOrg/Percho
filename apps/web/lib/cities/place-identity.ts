@@ -12,6 +12,10 @@
  * the place, the city and the state, and asked whether they could be of it.
  * Only a clear "no" takes a photo out; the model is cheap, and a doubt is not
  * a verdict.
+ *
+ * "Could it be" let Milton's first cut open on a Commons boardwalk trail filed
+ * under Milton City Hall ("Milton has boardwalk trails", phase867): a picture
+ * of a different kind of thing than its place is now a "no".
  */
 import { parseIdentityAnswer } from './place-identity-answer';
 
@@ -48,7 +52,7 @@ export async function showsPlace(
                   },
                 },
                 {
-                  text: `This photo is filed on Google Maps under "${place}" in ${city}, ${state}. People sometimes upload a photo of a same-named place in another state, or of something else entirely. Could this photo show "${place}" in ${city}, ${state}? Judge by what you can see — the architecture, the landscape, the climate, any sign — against what you know of the place. Answer "no" only when it clearly shows somewhere else or something unrelated.
+                  text: `This photo is filed on Google Maps under "${place}" in ${city}, ${state}. People sometimes upload a photo of a same-named place in another state, or of something else entirely. Could this photo show "${place}" in ${city}, ${state}? Judge by what you can see — the architecture, the landscape, the climate, any sign — against what you know of the place. Answer "no" only when it clearly shows somewhere else or something unrelated. A different kind of thing is unrelated: woods, a trail or a creek filed under a building (a city hall, a school, a library), or a building filed under a trail or a creek. Its grounds, its lawn, its fields or a view of it from the air are the place.
 
 Then say what the photo's SUBJECT is: "place" (a building, park, street, river or view a visitor would come to see), "shopping_centre" (a mall, a shopping centre, a strip of shops), "business" (one shop, restaurant, office or its sign), "interior" (inside a building), "sign" (a sign, a board, a map, a plaque as the subject), or "other".
 
