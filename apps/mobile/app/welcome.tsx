@@ -35,8 +35,8 @@ const BUYER = [
 
 const AGENT = [
 	"Branded community video tours that make you the local expert",
-	"More leads from every tour you share",
 	"Keep clients coming back with community picks and live listings",
+	"More leads from every tour you share",
 ];
 
 function Choice(props: {

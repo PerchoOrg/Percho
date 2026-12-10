@@ -20,8 +20,9 @@
  *
  * Opened by "agent or buyer?" (phase876, `lib/agent/role-ask.ts`) it carries
  * `role`: no Cancel and no swipe, a Back to the question instead, and sign-up
- * first. The agent's says it is step 1 of 2; the buyer's puts Apple and
- * Google on top and ends on "Not now". Neither has a subtitle (phase884,
+ * first. The two pages are laid out alike (phase885, owner: 「buyer account
+ * 和 agent account creation 页面应该是一致的」): the agent's says it is step
+ * 1 of 2, the buyer's ends on "Not now". Neither has a subtitle (phase884,
  * owner: 「不要小标题解释 以及除了第一页之外的其他bullet points」) — the
  * reasons to sign up are on the question's own page.
  */
@@ -249,39 +250,6 @@ export default function AuthScreen() {
 		</Pressable>
 	);
 
-	/** Apple (where the phone offers it) and Google. */
-	const ssoFirst = flow === "buyer" && mode !== "reset";
-	const sso = (
-		<>
-			{appleAvailable ? (
-				<AppleAuthentication.AppleAuthenticationButton
-					buttonType={
-						mode === "signUp"
-							? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-							: AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
-					}
-					buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-					cornerRadius={radii.btn}
-					style={styles.appleBtn}
-					onPress={busy ? () => {} : runApple}
-				/>
-			) : null}
-			{/* Google's branding rules: white, a grey outline, the
-				    full-colour G, and "Sign in / up with Google". */}
-			<Pressable
-				style={styles.googleBtn}
-				onPress={runGoogle}
-				disabled={busy}
-				accessibilityRole="button"
-			>
-				<Image source={GOOGLE_G} style={styles.googleG} />
-				<Text style={styles.googleTxt}>
-					{mode === "signUp" ? "Sign up with Google" : "Sign in with Google"}
-				</Text>
-			</Pressable>
-		</>
-	);
-
 	return (
 		<KeyboardAvoidingView
 			style={styles.screen}
@@ -326,13 +294,6 @@ export default function AuthScreen() {
 				) : (
 					<View style={styles.titleGap} />
 				)}
-
-				{ssoFirst ? (
-					<>
-						{sso}
-						<Text style={styles.divider}>or</Text>
-					</>
-				) : null}
 
 				{mode === "reset" ? (
 					<>
@@ -406,12 +367,40 @@ export default function AuthScreen() {
 
 				{/* Apple and Google sit under the email form, after an "or"
 				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
-				    except on the buyer's page, where they lead (phase876,
-				    the drawing he approved). */}
-				{mode !== "reset" && !ssoFirst ? (
+				    on the agent's and the buyer's page alike (phase885). */}
+				{mode !== "reset" ? (
 					<>
 						<Text style={styles.divider}>or</Text>
-						{sso}
+						{appleAvailable ? (
+							<AppleAuthentication.AppleAuthenticationButton
+								buttonType={
+									mode === "signUp"
+										? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
+										: AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
+								}
+								buttonStyle={
+									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+								}
+								cornerRadius={radii.btn}
+								style={styles.appleBtn}
+								onPress={busy ? () => {} : runApple}
+							/>
+						) : null}
+						{/* Google's branding rules: white, a grey outline, the
+							    full-colour G, and "Sign in / up with Google". */}
+						<Pressable
+							style={styles.googleBtn}
+							onPress={runGoogle}
+							disabled={busy}
+							accessibilityRole="button"
+						>
+							<Image source={GOOGLE_G} style={styles.googleG} />
+							<Text style={styles.googleTxt}>
+								{mode === "signUp"
+									? "Sign up with Google"
+									: "Sign in with Google"}
+							</Text>
+						</Pressable>
 					</>
 				) : null}
 

@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 22:40 UTC — phase885: buyer and agent sign-up pages laid out alike; agent card lines reordered
+
+**Objective**: owner: 「buyer account 和 agent account creation 页面应该是一致的」, and the agent card in the order 1 Branded community video tours… 2 Keep clients coming back… 3 More leads….
+**Actions**: `app/auth.tsx` — the buyer's page no longer puts Apple and Google above the email form; both pages are title, email + password, Create account, "or", Apple, Google (the 2026-11-14 order), the extracted `sso` block back inline. What still differs: the agent's "STEP 1 OF 2" and title "Create your agent account"; the buyer's "Create your account" and "Not now". `app/welcome.tsx` — agent lines reordered.
+**Resolution**: tsc clean, 1379 tests. On main for Metro; not OTA'd (his word).
+
 ## 2026-12-10 22:20 UTC — phase884: role choice — benefit lines in the app, no subtitles, no bullets past the first page (demo v5)
 
 **Objective**: owner on v4: 「不要小标题解释 以及除了第一页之外的其他bullet points」.
