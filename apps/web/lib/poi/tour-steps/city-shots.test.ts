@@ -3,7 +3,7 @@
  * (phase868: Milton's horse-country beat stood on one stable).
  */
 import { describe, expect, it } from 'vitest';
-import { kindOf } from './city-shots';
+import { isStreetPicture, kindOf } from './city-shots';
 
 describe('kindOf', () => {
   it('searches a Google type as a plural', () => {
@@ -17,5 +17,19 @@ describe('kindOf', () => {
     expect(kindOf('point_of_interest')).toBeNull();
     expect(kindOf('restaurant')).toBeNull();
     expect(kindOf('book_store')).toBeNull();
+  });
+});
+
+describe('isStreetPicture (phase872)', () => {
+  it('reads a street or downtown from a wanted picture', () => {
+    expect(
+      isStreetPicture(
+        'the wide brick sidewalks of Canton Street lined with historic commercial buildings',
+      ),
+    ).toBe(true);
+    expect(isStreetPicture('historic brick buildings lining Atlanta Street')).toBe(true);
+    expect(isStreetPicture('a busy downtown block at dusk')).toBe(true);
+    expect(isStreetPicture('the covered pedestrian bridge crossing Vickery Creek')).toBe(false);
+    expect(isStreetPicture('a long residential street shaded by oak trees')).toBe(false);
   });
 });

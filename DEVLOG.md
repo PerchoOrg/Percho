@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 11:40 UTC — phase872: a photo's source title read for religion; passers-by on a street keep it; a downtown search; a city's general photo shows what its line names — Roswell v5
+
+**Objective**: owner on Roswell's photo wall: 「roswell为啥没有市中心的照片？第三张照片是啥看不出来没有信息量」, then 「做出来看对比」 on the four rules (preview: `demos/roswell-photos-before-after-v1/`, phase870).
+**Found**: photo 3 was Commons "Unitarian Universalist Metro Atlanta North labyrinth, Roswell GA" — beat 5's search "Atlanta Street Roswell Georgia" returned the church's three files (title holds "Metro Atlanta"), filed under the city's general views; the tagger described "a stone-paved labyrinth in a park", so the religion check (description + tags) passed it. Downtown: the street views in the pool were out for people (two small passers-by; `showsPeople` midground / `describesPeople` "pedestrians"), one filed under Barrington Hall at 1440×450, one 750×405; Commons "Canton Street Roswell Georgia" found nothing, "downtown Roswell Georgia" finds two CC0 street views. Line 9 (Historic District) played Roswell Town Center's clock tower; line 6 City Hall's floor directory.
+**Actions**:
+- `religious-content.ts`: `isReligiousPhoto` reads `title` (`photoTitle`: Commons title, else source page) against the subject and place-of-worship words; `unitarian`, `universalist` added. Passed from `initialVerdict` (filter selects `attribution` now), the community plan gate, and the city pool.
+- `photo-pool.ts`: `streetWithPassersBy` — a streetscape / street view / downtown / main street description with no crowd, children or foreground person is not "people in the picture" (owner's word: only people as the subject); "directory sign/board" is no place.
+- `city-shots.ts`: `isStreetPicture` — a wanted picture of a named street, downtown, storefronts or sidewalks also searches Commons for "downtown <city> <state>", once a run, filed to the beat's home.
+- `city-script.ts`: `cityViewProblems` — a shot of the city's general views is a wide view or its description holds a name its line says (capitalised word past a sentence's first; the city and "City, State" aside).
+- Roswell v5: `--steps shots,tag,fingerprint,script,plan,generate,assemble --run a51b90fc` → downtown search added 2 Commons files; script draft 4: 10 lines, 30 shots of 17 places, 113 s; assembly 63435a35, Stream 6bbb5cf1…, off air, 30/30 shots. Review page `demos/roswell-city-review-v5/`.
+**Findings on v5 (for the owner)**: opening is three river shots at Don White Memorial Park (labyrinth, marker trail gone); line 5 now says the Historic District over Canton Street and the Commons downtown street (a River Landing deck between); City Hall's directory sign gone. Not yet: line 9 (Historic District, storefronts, dining) plays Heart of Roswell Park's square (750×405), a terrace and the Town Square fountain — the downtown street views went to line 5 and Public House was not chosen.
+**Next steps**: his review; possible rule — a line naming a district's storefronts plays a street view when one is offered.
+
 ## 2026-12-10 04:25 UTC — phase871.1: admin pages read past Next's fetch cache — the City list's short count was the server's, not the browser's
 
 **Objective**: check phase871 on production (owner's account, headless Chrome) before reporting it.

@@ -7,8 +7,15 @@
  * admin page, which shows each highlight against the photos it has.
  */
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
+import { isReligiousPhoto, photoTitle } from '@/lib/poi/religious-content';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
-import { isEditorialReject, sameScene, sameSubject, showsPeople } from '@/lib/poi/tour-steps/shots';
+import {
+  CROWD_WORDS,
+  isEditorialReject,
+  sameScene,
+  sameSubject,
+  showsPeople,
+} from '@/lib/poi/tour-steps/shots';
 import type { Json } from '@/lib/supabase/database.types';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { cityVerdict } from './photo-verdict';
@@ -50,7 +57,7 @@ export interface PoolPhoto {
  */
 export function describesNoPlace(description: string): boolean {
   return (
-    /\b(traffic|gas station|convenience store|parking lot|informational sign|signage|information board|plaque|interpretive sign)\b/i.test(
+    /\b(traffic|gas station|convenience store|parking lot|informational sign|signage|information board|plaque|interpretive sign|directory sign|directory board)\b/i.test(
       description,
     ) ||
     // One shop is never the place (playbook §3): Canton Street's beat came back
@@ -83,6 +90,20 @@ export function describesPeople(description: string): boolean {
   );
 }
 
+/**
+ * A street with people walking along it (phase872). The street is the
+ * subject; the passers-by are not — owner 2026-12-10 on Roswell's downtown,
+ * where every street view had someone on the pavement and the film showed a
+ * shopping centre's clock tower instead: 「只有人是画面主体才排除；远处的小路人不算」.
+ * A crowd, a festival or someone in the foreground still keeps it out. PURE.
+ */
+export function streetWithPassersBy(description: string, curator: unknown): boolean {
+  if (!/\b(street ?scape|street view|downtown|main street)\b/i.test(description)) return false;
+  if (/\b(child(ren)?|kids?|students?|players?|playground)\b/i.test(description)) return false;
+  const c = (curator ?? {}) as { people_prominence?: unknown };
+  return c.people_prominence !== 'foreground' && !CROWD_WORDS.test(description);
+}
+
 type Row = {
   id: string;
   poi_id: string;
@@ -96,6 +117,7 @@ type Row = {
   source: string;
   content_hash: string | null;
   dhash: string | null;
+  attribution: Json;
 };
 
 /** Which of two photos to keep: the better scored, then the larger. */
@@ -211,7 +233,7 @@ export async function readCityPhotoPool(
         sb
           .from('poi_photos')
           .select(
-            'id, poi_id, width_px, height_px, status, rejection_reason, ai_score, ai_tags, curator_tags, source, content_hash, dhash',
+            'id, poi_id, width_px, height_px, status, rejection_reason, ai_score, ai_tags, curator_tags, source, content_hash, dhash, attribution',
           )
           .in('poi_id', chunk)
           .order('id')
@@ -221,7 +243,12 @@ export async function readCityPhotoPool(
   }
   const verdictRows = await readCityVerdictRows(sb, cityId);
 
-  type Tags = { description?: string; usable?: boolean; primary_category?: string };
+  type Tags = {
+    description?: string;
+    tags?: string[];
+    usable?: boolean;
+    primary_category?: string;
+  };
   const photos = rows.map((r): PoolPhoto & { hash: string | null; dhash: string | null } => {
     const tags = (r.ai_tags ?? {}) as Tags;
     const link = placeById.get(r.poi_id);
@@ -234,15 +261,18 @@ export async function readCityPhotoPool(
       ? rejected
       : !tags.description
         ? 'not tagged yet'
-        : tags.usable === false
-          ? 'the tagger found it unusable'
-          : isEditorialReject(tags)
-            ? 'food, an interior or a close-up — not a place'
-            : showsPeople(r.curator_tags, tags) || describesPeople(tags.description)
-              ? 'people in the picture'
-              : describesNoPlace(tags.description)
-                ? 'traffic, a gas station or a sign — not a place'
-                : undefined;
+        : isReligiousPhoto({ ...tags, title: photoTitle(r.attribution) })
+          ? 'religious subject matter'
+          : tags.usable === false
+            ? 'the tagger found it unusable'
+            : isEditorialReject(tags)
+              ? 'food, an interior or a close-up — not a place'
+              : (showsPeople(r.curator_tags, tags) || describesPeople(tags.description)) &&
+                  !streetWithPassersBy(tags.description, r.curator_tags)
+                ? 'people in the picture'
+                : describesNoPlace(tags.description)
+                  ? 'traffic, a gas station or a sign — not a place'
+                  : undefined;
     return {
       id: r.id,
       poiId: r.poi_id,

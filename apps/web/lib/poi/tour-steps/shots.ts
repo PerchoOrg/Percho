@@ -6,7 +6,11 @@
  */
 
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
-import { RELIGIOUS_PHOTO_DROP_REASON, isReligiousPhoto } from '@/lib/poi/religious-content';
+import {
+  RELIGIOUS_PHOTO_DROP_REASON,
+  isReligiousPhoto,
+  photoTitle,
+} from '@/lib/poi/religious-content';
 import { sameImage, variantKey } from '@/lib/poi/same-image';
 import {
   AMENITY_LABEL,
@@ -268,7 +272,7 @@ const PLAY_WORDS = /\b(playground|play area|play structure|splash pad|swings?|sl
  * Ameris Bank Amphitheatre "during an evening event", its lawn full, in
  * Harlow's and IveyBrooke's plans (phase825).
  */
-const CROWD_WORDS =
+export const CROWD_WORDS =
   /\b(crowds?|crowded|audience|spectators|concert|festival|parade|marching band|game in progress|during an? (evening |night )?(event|concert|show|game|performance))\b/i;
 export function showsPeople(
   curator: unknown,
@@ -540,6 +544,7 @@ export function initialVerdict(p: {
   enhanced_meta?: { width?: number; height?: number } | null;
   storage_path?: string | null;
   source?: string | null;
+  attribution?: unknown;
 }): { ok: true } | { ok: false; reason: string } {
   const tags = (p.ai_tags ?? {}) as {
     description?: string;
@@ -548,7 +553,13 @@ export function initialVerdict(p: {
     residential_scope?: string;
     primary_category?: string;
   };
-  if (isReligiousPhoto({ description: tags.description, tags: tags.tags })) {
+  if (
+    isReligiousPhoto({
+      description: tags.description,
+      tags: tags.tags,
+      title: photoTitle(p.attribution),
+    })
+  ) {
     return { ok: false, reason: RELIGIOUS_PHOTO_DROP_REASON };
   }
   // An agent's own Spotlight photo is used unless something is seriously
@@ -904,7 +915,13 @@ export async function computeFinalShots(
       primary_category?: string;
       residential_scope?: string;
     };
-    if (isReligiousPhoto({ description: tags.description, tags: tags.tags })) {
+    if (
+      isReligiousPhoto({
+        description: tags.description,
+        tags: tags.tags,
+        title: photoTitle(p.attribution),
+      })
+    ) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: RELIGIOUS_PHOTO_DROP_REASON });
       continue;
     }

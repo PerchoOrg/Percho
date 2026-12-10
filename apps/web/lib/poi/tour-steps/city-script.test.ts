@@ -4,6 +4,7 @@ import { parseIdentityAnswer } from '@/lib/cities/place-identity-answer';
 import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
+  cityViewProblems,
   closingProblems,
   directedBeats,
   figuresIn,
@@ -632,5 +633,70 @@ describe('the closing shot and the unseen place (phase868)', () => {
         'Milton',
       ),
     ).toEqual([]);
+  });
+});
+
+describe("a city's general photos (phase872)", () => {
+  const photo = (id: string, description: string) =>
+    ({ id, description, width: 1920, height: 1440 }) as PoolPhoto;
+  const views = {
+    key: 'P1',
+    poiId: 'poi-views',
+    name: 'Roswell',
+    chapter: null,
+    fact: null,
+    general: true,
+    made: true,
+    bucket: 'other',
+    photos: [
+      photo(
+        'river001',
+        'A view of the Chattahoochee River flowing through a wooded area in Roswell, Georgia.',
+      ),
+      photo('trail001', 'A paved walking trail in a wooded area with a zero-mile marker sign.'),
+      photo('tower001', 'Exterior facade and clock tower entrance of the Roswell Town Center.'),
+      photo('aerial01', 'Aerial view of downtown Roswell'),
+      photo('street01', 'A street view of downtown Roswell with historic brick storefronts.'),
+    ],
+  } as ScriptPlace;
+  const short = (id: string) => id;
+  const opening =
+    'Unlike most Atlanta suburbs, Roswell, Georgia, grew from a pre-Civil War mill on the Chattahoochee River.';
+  const downtown =
+    'Daily life centers on the Roswell Historic District. Its repurposed brick storefronts hold dozens of dining spots.';
+
+  it("refuses one that shows nothing its line names — Roswell's opening and Historic District", () => {
+    const problems = cityViewProblems(
+      [
+        { say: opening, shots: [{ photo: 'river001' }, { photo: 'trail001' }] },
+        { say: downtown, shots: [{ photo: 'tower001' }, { photo: 'street01' }] },
+      ],
+      [views],
+      short,
+      'Roswell',
+    );
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toContain('trail001');
+    expect(problems[1]).toContain('tower001');
+  });
+
+  it('takes a wide view anywhere, and does not count the state after the city', () => {
+    expect(
+      cityViewProblems(
+        [{ say: downtown, shots: [{ photo: 'aerial01' }] }],
+        [views],
+        short,
+        'Roswell',
+      ),
+    ).toEqual([]);
+    // "Roswell, Georgia" in both is no match on its own.
+    expect(
+      cityViewProblems(
+        [{ say: 'Roswell, Georgia, sits on a ridge.', shots: [{ photo: 'river001' }] }],
+        [views],
+        short,
+        'Roswell',
+      ),
+    ).toHaveLength(1);
   });
 });
