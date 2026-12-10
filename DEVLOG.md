@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 19:45 UTC — phase876: agent or buyer on the first open — built (v2 drawing, no "soon", "tour" for film)
+
+**Objective**: owner on `/demos/role-choice-v2`: 「可以」, 「不要soon」, 「film - tour」.
+**Actions** (`apps/mobile` only, JS — OTA-able):
+- `lib/agent/role-ask.ts`: one value per phone, `percho-v3:role:v2` = none / agent / buyer / done; `roleRoute` gives the screen owed next (`/welcome`, `/auth?role=agent|buyer`, `/agent/join?first=1`) or "done". An account with a card, a signed-in buyer, or an account in phase506's list (`role-asked:v1`, read only) is done.
+- `components/RoleGate.tsx`: pushes that screen whenever the phone is not on sign-in / `/welcome` / `/agent/*`, so a kill or a swipe brings the step back. Asks signed-out phones now (phase506 asked only after sign-in).
+- `app/welcome.tsx`: two cards, three lines each ("Watch a short tour of each neighborhood…"; agent's third "Community picks with active listings, ready to send to your clients" — not built, no mark, his word), "Continue as a buyer / an agent". Answer replaces the screen with the next step.
+- `app/auth.tsx` with `role`: no Cancel / swipe, "‹ Back" to the question, sign-up first. Agent: "Create your agent account", STEP 1 OF 2. Buyer: "Create your free account", three lines on what an account keeps, Apple + Google above the email form (the drawing), "Not now" at the foot → done.
+- `app/agent/join.tsx` with `first=1`: STEP 2 OF 2 in Cancel's place, no swipe, button "Finish". From the Account page's "I'm an agent" it is unchanged.
+- Tests: `role-ask.test.ts` rewritten (8 cases). typecheck clean, 1379 tests pass; `pnpm lint` fails only on files this did not touch (already failing on main).
+**Decisions**: the gate stays the only place that decides; after an agent signs up, `/auth` goes back and the gate pushes the card once the server says there is none (a brief look at the screen underneath, instead of a second rule in `/auth`). Buyer's email form keeps email + password (the drawing showed one email box; the sign-up call needs both). A phone that finished is not asked again after a sign-out.
+**Issues**: phase875 was taken by another session minutes before the merge — renumbered to 876. Never seen on a device (no simulator here).
+**Next steps**: owner looks on Metro; production OTA only on his word (would carry every app change merged since the last OTA).
+
 ## 2026-12-10 19:30 UTC — phase874.1: role choice v2 — agent picks bundle (soon), buyers led to sign up
 
 **Objective**: owner on v1: agents also get "subscription of bundle of communities recommendations with active listing that they can share with their clients … not ready yet, but we can add it for now"; "for buyers, we still encourage them to sign up, the current design makes them skip the login.. thats wrong, redesign".
