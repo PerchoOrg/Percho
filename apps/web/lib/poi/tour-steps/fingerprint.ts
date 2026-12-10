@@ -28,7 +28,7 @@ const ROOT = resolve(__dirname, '../../../../..');
  * checkout's own, else the main checkout's when this one is an agent's
  * worktree (`.claude/worktrees/<name>`, which has no virtualenv of its own).
  */
-function python(): string | null {
+export function renderPython(): string | null {
   const candidates = [
     process.env.PERCHO_PYTHON,
     resolve(ROOT, '.venv-render/bin/python'),
@@ -69,7 +69,7 @@ export async function runFingerprint(sb: TourDb, run: RunRow) {
   let hashed = 0;
   let failed = 0;
   if (todo.length > 0) {
-    const py = python();
+    const py = renderPython();
     if (!py) {
       const result = {
         error: 'no_python',
