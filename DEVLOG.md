@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 23:51 UTC — phase893–894: Community Picks v3 built — saved picks for several clients, a letter and reasons, four steps, status rows, a count and a banner for new homes
+
+**Objective**: owner on `/demos/client-picks-v3` (the percho.co page did not open for him; a copy went to him as a Claude page): 「a」 (button "Send picks to a client"), 「结合s1和s3 格式不要乱」, 「好 不要用set 就用picks」, 「n1n2n3」.
+**phase893 — server and the client's page**:
+- `supabase/migrations/20261210234500_community_picks_saved.sql`: `agent_saved_picks` (name, filters, kind, 1–10 community ids, reasons jsonb; RLS on, no policies); `community_picks.saved_id`, `community_picks.reasons`. Types hand-added.
+- `packages/shared/src/picks.ts` (new export `./picks`): `PICKS_MAX` 10, `PICKS_REASON_MAX` 200, `greetingName` ("Lily & Tom Chen" → "Lily & Tom"), `letterTitle` ("Lily & Tom, 4 communities I'd love to show you"), `letterNote` (a drafted note signed with the agent's first name). Tests in `apps/web/lib/picks/letter.test.ts`.
+- `lib/picks/server.ts`: `sendPicks` (keep or update the saved picks, then one list per client, each with its own title/note/link, reasons copied), `listSaved`, `deleteSaved`; list rows carry `marks` (each community's cover, verdict, seen) and `freshIds`; detail carries `reasons`, `savedId`; PATCH takes `reasons`; the page carries each community's `reason`. `POST /api/mobile/agent/picks` takes `{ saved, clients[], watchNew }` and answers `{ saved, picks[] }`; `GET /api/mobile/agent/picks/saved`, `DELETE …/saved/[id]`.
+- `/p/[code]`: opens as a letter — the agent's picture (64), the title, the note in full, the conditions small; under each community the agent's line in a grey box beside their small picture.
+**phase894 — app** (JS only): button "Send picks to a client". `PickRow` = S1 + S3: initials, name with the status at the top right (N new homes / Opened / Not opened / Closed, `pickStatus`), one line of when (`pickWhen`), a strip of up to six 38 pt covers with ♥ / ✕ on the corner and unseen ones faded, "+n". `app/agent/picks/new.tsx` rewritten as four steps (`components/agent/picks/flow-ui.tsx`, `steps.tsx`): clients (past names from the agent's lists + "New client", several allowed) → saved picks or "Find new communities" (city buttons, no dot map; Price / Home / More through `FinderSheet`; nothing ticked; "n of 10") → name + optional reason per community → a letter per client (segments, title + note drafted, Watch for new homes, Preview opens the client's page, Send shares that client's link then the next). The lists are made on the first Preview/Send; later title/note changes PATCH before sharing. `app/agent/picks/edit.tsx` changes a sent list (title, note, reasons, take communities out). N1: the Agent tab shows a count of new homes (`TabBar` `badges`). N2: `components/agent/NewHomesBanner.tsx` in the tabs layout — "2 new homes for Lily & Tom Chen · Review", swipe up / ✕ / 8 s, each home once (`state/picks-told.ts`); the tabs layout reads the lists again when the app comes to the front.
+- Checks: web 2167 tests, mobile 1390, typecheck and lint clean on the files touched. A `biome --write` reformatted `lib/agent/contact.ts` (not mine) — reverted.
+**N3 (push)**: not in this. It needs `expo-notifications` (a native module → new fingerprint → a store build and review; OTAs to the three current runtimes could not carry it), the Push capability on the App ID, an APNs key in EAS, a token table and sending from `notify-community-picks.ts`. Asked the owner before starting.
+
 ## 2026-12-10 23:50 UTC — phase887.1: production OTA — "I'm moving", fuller cards, agent's feed without a question (phase887), all three runtimes, narrow
 
 **Objective**: ship phase887 (owner: 「ota」).
