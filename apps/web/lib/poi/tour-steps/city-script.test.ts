@@ -4,11 +4,13 @@ import { parseIdentityAnswer } from '@/lib/cities/place-identity-answer';
 import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
+  closingProblems,
   directedBeats,
   figuresIn,
   fitCallout,
   isWideView,
   offeredPhotos,
+  openingPhotos,
   openingProblems,
   paceProblems,
   placeProblems,
@@ -538,6 +540,73 @@ describe('the opening shot (phase867)', () => {
         line('Milton is governed from its City Hall.', { photo: 'front001' }),
         [plain],
         short,
+        'Milton',
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('the closing shot and the unseen place (phase868)', () => {
+  const photo = (id: string, description: string, width = 4000, height = 3000) =>
+    ({ id, description, width, height }) as PoolPhoto;
+  const place = (name: string, photos: PoolPhoto[], over: Partial<ScriptPlace> = {}) =>
+    ({
+      key: 'P',
+      poiId: `poi-${name}`,
+      name,
+      chapter: null,
+      fact: null,
+      general: false,
+      made: false,
+      photos,
+      ...over,
+    }) as ScriptPlace;
+  const short = (id: string) => id.slice(0, 8);
+  const views = place('Milton', [photo('aerial02', 'Aerial view over Milton', 1920, 1440)], {
+    general: true,
+  });
+  const park = place('Birmingham Park', [
+    photo('trail002', 'A dirt hiking trail through a forest'),
+    photo('trail003', 'A creek in the woods'),
+  ]);
+  const lines = (last: string) => [
+    { say: 'Milton opens here.', shots: [{ photo: 'aerial01' }, { photo: 'x' }] },
+    { say: 'Birmingham Park ends it.', shots: [{ photo: 'trail003' }, { photo: last }] },
+  ];
+
+  it('ends on a wide view of the city when there is one', () => {
+    expect(closingProblems(lines('trail002'), [views, park], short).join()).toMatch(
+      /ends on trail002, not a wide view — end the last line on one of aerial02/,
+    );
+    expect(closingProblems(lines('aerial02'), [views, park], short)).toEqual([]);
+  });
+
+  it('holds nothing when no wide view is left, and refuses a blank one', () => {
+    expect(closingProblems(lines('trail002'), [park], short)).toEqual([]);
+    expect(closingProblems(lines('trail002'), [views, park], short, new Set(['aerial02']))).toEqual(
+      [],
+    );
+    expect(openingPhotos([views], new Set(['aerial02']), 720)).toEqual([]);
+  });
+
+  it('names no place the film has no photo of', () => {
+    const problems = placeProblems(
+      [{ say: 'From landmarks like the Thomas Byrd Senior House, Atlanta is near.', shots: [] }],
+      [park],
+      short,
+      ['Thomas Byrd Sr. House', 'Hopewell Middle School'],
+      'Milton',
+    );
+    expect(problems).toEqual([
+      'line 1 names Thomas Byrd Sr. House, which the film has no photo of — leave it out and tell what the photos show',
+    ]);
+    // One distinctive word is a road as often as a place.
+    expect(
+      placeProblems(
+        [{ say: 'Down Hopewell Road.', shots: [] }],
+        [park],
+        short,
+        ['Hopewell Middle School'],
         'Milton',
       ),
     ).toEqual([]);

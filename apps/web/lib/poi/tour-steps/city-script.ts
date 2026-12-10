@@ -30,6 +30,8 @@
  * success the whole profile — fundamentals and film — is stored on the city,
  * and `plan` cuts it like any city film.
  */
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { askJson } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
@@ -49,6 +51,7 @@ import { mapLimit } from '@/lib/utils/map-limit';
 import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { cityFundamentalsSchema } from './city-profile';
+import { renderPython } from './fingerprint';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
 
 /** Photos of one place shown to the writer; of the city's general views. */
@@ -330,6 +333,9 @@ export function unnamedPlaces(
   return problems;
 }
 
+/** Where the repository's root is, from this file. */
+const REPO_ROOT = resolve(__dirname, '../../../../..');
+
 /** The fewest pixels a 9:16 frame may take from a photo the film opens on. */
 const OPENING_MIN_PX = 1080;
 
@@ -345,11 +351,57 @@ function frameWidth(p: { width: number | null; height: number | null }): number 
   return Math.round(Math.min(p.width ?? 0, ((p.height ?? 0) * 9) / 16));
 }
 
-/** The photos fit to open a film on: a wide view, sharp in a 9:16 frame. PURE. */
-export function openingPhotos(places: readonly ScriptPlace[]): PoolPhoto[] {
+/** A closing shot may be softer than the opening: it is on screen as the film ends. */
+const CLOSING_MIN_PX = 720;
+
+/**
+ * The photos fit to open a film on: a wide view, sharp in a 9:16 frame, with
+ * no blank band (`blanked`, phase868 — Milton's v2 opened on a white sky). PURE.
+ */
+export function openingPhotos(
+  places: readonly ScriptPlace[],
+  blanked: ReadonlySet<string> = new Set(),
+  minPx = OPENING_MIN_PX,
+): PoolPhoto[] {
   return places.flatMap((place) =>
-    place.photos.filter((p) => isWideView(p.description) && frameWidth(p) >= OPENING_MIN_PX),
+    place.photos.filter(
+      (p) => isWideView(p.description) && frameWidth(p) >= minPx && !blanked.has(p.id),
+    ),
   );
+}
+
+/**
+ * What is wrong with the film's last picture (phase868): Milton's v1 and v2
+ * both ended on a path through the woods. The last shot is a wide view too —
+ * of the city's own views or of a place the last line is over, never the
+ * opening's photo — when there is one to end on. PURE.
+ */
+export function closingProblems(
+  lines: readonly DraftLine[],
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  blanked: ReadonlySet<string> = new Set(),
+): string[] {
+  const lastLine = lines[lines.length - 1];
+  const last = lastLine?.shots?.[lastLine.shots.length - 1];
+  if (!lastLine || !last?.photo || lines.length < 2) return [];
+  const opening = lines[0]?.shots?.[0]?.photo;
+  const own = new Set(
+    (lastLine.shots ?? []).flatMap(
+      (s) => places.find((pl) => pl.photos.some((p) => short(p.id) === s.photo))?.poiId ?? [],
+    ),
+  );
+  const fit = openingPhotos(
+    places.filter((pl) => pl.general || own.has(pl.poiId)),
+    blanked,
+    CLOSING_MIN_PX,
+  ).filter((p) => short(p.id) !== opening);
+  if (fit.length === 0 || fit.some((p) => short(p.id) === last.photo)) return [];
+  return [
+    `the film ends on ${last.photo}, not a wide view — end the last line on one of ${fit
+      .map((p) => short(p.id))
+      .join(', ')}`,
+  ];
 }
 
 /**
@@ -366,6 +418,7 @@ export function openingProblems(
   places: readonly ScriptPlace[],
   short: (id: string) => string,
   cityName: string,
+  blanked: ReadonlySet<string> = new Set(),
 ): string[] {
   const first = lines[0]?.shots?.[0];
   if (!first?.photo) return [];
@@ -392,7 +445,7 @@ export function openingProblems(
       `the film opens on ${place.name}, which line 1 does not name — open on the place line 1 is about`,
     );
   }
-  const fit = openingPhotos(places);
+  const fit = openingPhotos(places, blanked);
   if (fit.length > 0 && !fit.some((p) => p.id === photo.id)) {
     problems.push(
       `the opening shot ${first.photo} ("${photo.description.slice(0, 80)}") is not a wide, sharp view — open on one of ${fit
@@ -448,6 +501,20 @@ export function placeProblems(
   const problems: string[] = [];
   lines.forEach((line, i) => {
     const n = i + 1;
+    // A place the film cannot show is not named (phase868: Milton's v2 said
+    // "the Thomas Byrd Senior House" over an old chimney — the house was
+    // never found).
+    const said = new Set((line.say ?? '').toLowerCase().split(/[^a-z0-9]+/));
+    const unseen = photoless.find((name) => {
+      // Two words at least: "Hopewell" alone is a road as often as a school.
+      const w = words(name);
+      return w.length > 1 && w.every((x) => said.has(x));
+    });
+    if (unseen) {
+      problems.push(
+        `line ${n} names ${unseen}, which the film has no photo of — leave it out and tell what the photos show`,
+      );
+    }
     for (const shot of line.shots ?? []) {
       const at = placeOf.get(shot.photo ?? '');
       if (line.chapter === 'schools' && at && at.bucket !== 'schools') {
@@ -596,13 +663,13 @@ THE LINES
 - Keep what each beat says. Tighten it so it is spoken in about its seconds (2.3 words a second). A line is at most 26 words: a beat that needs more is two lines with the same "beat". Never invent a new claim.
 - A figure is said rounded in words; its exact value goes on the CALLOUT, as listed under the beat, on the shot it belongs to (each line's callouts on different shots). A year is written in digits. A callout's "big" is the figure alone, at most 12 characters ("$567,100", "Top 17%", "33 min"); its "label" at most 64; its "source" at most 48 ("U.S. Census Bureau, ACS 2020–2024").
 - Every line names the place it is over, and the first names ${input.city}.
-- A callout that names a place sits on that place's OWN photo. A place with no photo in PLACES may be said, never put on screen.
+- A callout that names a place sits on that place's OWN photo. A place with no photo in PLACES is not named at all — tell what the photos show.
 - No praise words. Nothing about who lives there. No crime or safety.
 
 THE PHOTOS
 - Every line plays over 2 or 3 photos (3 for a line over 20 words): from the PLACES its beat names, the ones that best show the "pictures wanted". A beat with no place, or too few photos of its own, borrows by its section: a Homes beat another NEIGHBOURHOOD's photos (a Homes line plays neighbourhoods' photos only), a Schools beat another SCHOOL's (a Schools line plays schools' photos only), any other the city's general views — never a picture of something else the line is not about.
 - A photo is used once. A place is told under one line, except the city's general views.
-- The OPENING shot (line 1's first) is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up.
+- The OPENING shot (line 1's first) is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.
 - Seedance: "seedance": true on at most 3 shots, never the opening — only water, trees or sky in motion; no people, no readable sign, no building front filling the frame.
 
 FACTS — every figure on a callout must be here exactly:
@@ -671,7 +738,7 @@ SAYING NUMBERS
 - A drive time from FACTS reads "~37 min · 55 at rush": the first is off-peak, the second at rush hour — say which one you use. One reading "without traffic" is just that: say so, or say "off-peak" — never as how long the commute takes.
 - The exact figure goes on the CALLOUT over the shot: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters"}. At most one callout a line; only a figure from FACTS or a place's FACT, with its source. Not every line needs one.
 
-OPENING — the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up.
+OPENING — the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.
 
 SEEDANCE — optional: "seedance": true on at most 3 shots in the film, never the opening shot. Only a photo that is water, trees or sky in motion — a river, a waterfall, a lake, a canopy — with no people, no readable sign and no building front filling the frame.
 
@@ -825,6 +892,13 @@ export async function runCityScript(
     .filter((h) => !places.some((p) => p.name === h.name))
     .map((h) => h.name);
 
+  // Wide photos with a blank band (a white sky, a black edge) open and close
+  // nothing (phase868).
+  const blanked = await blankBanded(
+    sb,
+    openingPhotos(places, new Set(), CLOSING_MIN_PX).map((p) => p.id),
+  );
+
   let problems: string[] = [];
   let last: string | null = null;
   let attempts = 0;
@@ -844,7 +918,7 @@ export async function runCityScript(
         usedOrders,
         problems,
         last,
-        opening: openingPhotos(live).map((p) => short(p.id)),
+        opening: openingPhotos(live, blanked).map((p) => short(p.id)),
         ...(direction ? { direction } : {}),
       }),
       // The approved direction is written up by the model that set it
@@ -872,7 +946,8 @@ export async function runCityScript(
     problems = [
       ...beatProblems,
       ...placeProblems(lines, live, short, photoless, city.name),
-      ...openingProblems(lines, live, short, city.name),
+      ...openingProblems(lines, live, short, city.name, blanked),
+      ...closingProblems(lines, live, short, blanked),
       ...shapeProblems(
         lines,
         live,
@@ -1062,4 +1137,43 @@ async function writeProfile(sb: TourDb, cityId: string, profile: CityProfile) {
       .update({ profile: asJson(profile), description: profile.summary.slice(0, 600) })
       .eq('id', cityId),
   );
+}
+
+/** The largest blank band a photo may have and still open or close a film. */
+const MAX_BLANK = 0.12;
+
+/**
+ * Which of these photos have a blank band past `MAX_BLANK`, measured by
+ * `scripts/admin/blank-bands.py` with the render worker's Python. Without that
+ * Python nothing is refused — the opening rules still hold. */
+async function blankBanded(sb: TourDb, ids: readonly string[]): Promise<Set<string>> {
+  const py = renderPython();
+  if (!py || ids.length === 0) return new Set();
+  const { data } = await sb
+    .from('poi_photos')
+    .select('id, storage_path')
+    .in('id', [...ids]);
+  const input = (data ?? [])
+    .filter((r) => r.storage_path)
+    .map((r) =>
+      JSON.stringify({
+        id: r.id,
+        url: sb.storage.from(POI_PHOTO_BUCKET).getPublicUrl(r.storage_path as string).data
+          .publicUrl,
+      }),
+    )
+    .join('\n');
+  const out = spawnSync(py, [resolve(REPO_ROOT, 'scripts/admin/blank-bands.py')], {
+    input,
+    encoding: 'utf8',
+    maxBuffer: 8 * 1024 * 1024,
+    timeout: 5 * 60_000,
+  });
+  const blank = new Set<string>();
+  for (const line of (out.stdout ?? '').split('\n')) {
+    if (!line.trim()) continue;
+    const row = JSON.parse(line) as { id: string; blank?: number };
+    if ((row.blank ?? 0) > MAX_BLANK) blank.add(row.id);
+  }
+  return blank;
 }

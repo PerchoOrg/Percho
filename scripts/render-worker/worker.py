@@ -48,8 +48,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ken-burns"))
 from xfade import crossfade_offsets, crossfade_total  # type: ignore  # noqa: E402
 from narration_timing import (  # type: ignore  # noqa: E402
+    NARRATION_PACE,
     TtsDailyQuota,
     film_script,
+    pace_tempo,
     is_daily_quota,
     plan_narration_starts,
     retry_after_s,
@@ -398,6 +400,39 @@ def pick_bgm(vibe: str = DEFAULT_BGM_VIBE) -> Path | None:
     return None
 
 
+#: How long two tracks overlap where a film's music changes — `BGM_SWITCH_FADE_S`
+#: in apps/web/lib/bgm/select.ts, which chose the moment.
+BGM_SWITCH_FADE_S = 3.0
+
+
+def join_bgm(first: Path, second: Path, at_s: float, workdir: Path) -> Path | None:
+    """`first` until `at_s`, crossfading into `second` from its start (phase868).
+
+    The newer tracks run 85-89 s and a city film about two minutes, so a city
+    film's plan may name two. Each is levelled before the join so the change is
+    of tune, not of volume; the bed is levelled again in `mux_audio`. None on
+    any failure — the film then plays the first track, looped, as before.
+    """
+    if at_s <= BGM_SWITCH_FADE_S:
+        return None
+    out = workdir / "bgm-joined.wav"
+    half = BGM_SWITCH_FADE_S / 2
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-i", str(first), "-i", str(second),
+             "-filter_complex",
+             f"[0:a]atrim=0:{at_s + half:.3f},loudnorm=I=-16[a];"
+             f"[1:a]loudnorm=I=-16[b];"
+             f"[a][b]acrossfade=d={BGM_SWITCH_FADE_S}:c1=tri:c2=tri[o]",
+             "-map", "[o]", "-ar", "48000", str(out)],
+            check=True, capture_output=True, timeout=180,
+        )
+        return out
+    except Exception as exc:  # noqa: BLE001 — one track looped is still a film
+        print(f"[bgm] join failed: {exc}", flush=True)
+        return None
+
+
 # ── narration ───────────────────────────────────────────────────────────────
 #
 # The script is written by the plan step (lib/poi/tour-orchestrator/narration.ts)
@@ -462,7 +497,7 @@ def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> reques
             "content-type": "application/json",
         },
         json={
-            "contents": [{"parts": [{"text": text}]}],
+            "contents": [{"parts": [{"text": f"{NARRATION_PACE}\n\n{text}"}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {
@@ -633,7 +668,7 @@ def _wav_seconds(path: Path) -> float:
 
 
 def _speed_up(src: Path, tempo: float, dest: Path) -> bool:
-    """Re-render a line slightly faster. Pitch is preserved by atempo."""
+    """Re-render a line at `tempo` — faster above 1, slower below. Pitch is preserved by atempo."""
     try:
         subprocess.run(
             ["ffmpeg", "-y", "-v", "error", "-i", str(src),
@@ -718,7 +753,9 @@ def render_narration(
     for idx, text in lines:
         wav = workdir / f"vo-{idx}.wav"
         if _narration_cached(voice, text, wav):
-            kept_lines.append({"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)})
+            kept_lines.append(
+                {"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav), "idx": idx}
+            )
         else:
             missing.append((idx, text))
     if kept_lines:
@@ -758,6 +795,20 @@ def render_narration(
     else:
         model, how = "no model", "every line voiced before"
     made = kept_lines + made
+
+    # A rushed take is slowed as a whole (phase868): the pace instruction keeps
+    # most takes calm, and this holds the ones voiced before it, or that
+    # ignored it.
+    tempo = pace_tempo(
+        sum(len(text_of[m["idx"]].split()) for m in made if m.get("idx") in text_of),
+        sum(m["dur"] for m in made),
+    )
+    if tempo < 1.0:
+        for m in made:
+            slow = m["wav"].with_name(f"{m['wav'].stem}-paced.wav")
+            if _speed_up(m["wav"], tempo, slow):
+                m["wav"], m["dur"] = slow, m["dur"] / tempo
+        print(f"[narration] rushed take slowed to {tempo:.2f}x", flush=True)
 
     made.sort(key=lambda m: m["start"])
     kept, shifted, sped, dropped = plan_narration_starts(made, total, _speed_up)
@@ -3011,6 +3062,19 @@ def process_assembly(row: dict[str, Any]) -> None:
                 )
         if bgm is None:
             bgm = pick_bgm()
+        # A film longer than one track plays a second from a chapter on (phase868).
+        nxt = (row.get("bgm") or {}).get("next") or {}
+        if bgm is not None and planned_bgm and nxt.get("path"):
+            second = BGM_DIR / nxt["path"]
+            joined = (
+                join_bgm(bgm, second, float(nxt.get("at_s") or 0), workdir)
+                if second.exists()
+                else None
+            )
+            if joined is not None:
+                print(f"[assembly {assembly_id}] music changes to {second.name} "
+                      f"at {float(nxt.get('at_s') or 0):.1f}s", flush=True)
+                bgm = joined
         placed: list[tuple[Path, float]] = []
         narration = row.get("narration") or {}
         if narration.get("segments") and not kept:

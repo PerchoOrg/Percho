@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type BgmCandidate,
   MIN_PRICE_PEERS,
+  musicSwitchAt,
   paletteForCommunity,
   paletteForListing,
   pricePercentile,
@@ -418,5 +419,25 @@ describe('selectBgm — length (phase366.25)', () => {
         minSeconds: 118,
       })?.path,
     ).toBe('acoustic/short.mp3');
+  });
+});
+
+describe('musicSwitchAt (phase868)', () => {
+  // Chapters change at 20, 45, 70 and 95 s of a 117 s city film.
+  const chapters = [20, 45, 70, 95];
+
+  it('changes at the latest chapter the first track still covers', () => {
+    // An 88 s track covers through 70 (+1.5 s of fade); the second, 86 s, reaches the end.
+    expect(musicSwitchAt(chapters, 88, 86, 117)).toBe(70);
+  });
+
+  it('needs the second track to reach the end', () => {
+    // From 45, a 60 s track ends at 105 — short of 117; from 70 it reaches 130.
+    expect(musicSwitchAt(chapters, 88, 60, 117)).toBe(70);
+    expect(musicSwitchAt(chapters, 50, 60, 117)).toBeNull();
+  });
+
+  it('has no switch without a chapter to change at', () => {
+    expect(musicSwitchAt([], 88, 88, 117)).toBeNull();
   });
 });
