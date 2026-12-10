@@ -32,13 +32,6 @@ rotation, not on the way in.
 **Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production`.
 **Next steps**: next narrow bases: 33 `ota/26aa074d…`, 27 `ota/9b40ede7…`, 25 `ota/b1113cc2…`.
 
-## 2026-12-10 22:05 UTC — phase881.1: client picks v2 — new homes go to the agent first, the client may follow too; name options
-
-**Objective**: owner on v1: 「可以」; on the name 「有别的选择吗」; on subscription 「我讲的是agent subscribe 有更新再给clients发 也可以client自己订阅 现在免费」.
-**Actions**: `apps/web/public/demos/client-picks-v2/` (v1 kept). Screen 3's switch is now the agent's own subscription, "Watch for new homes — we'll tell you when one lists in budget here. You choose what to send." Screen 4: "2 new homes since you sent" with "Review & send to Lily & Tom", and "Lily follows this list by email too". New screen 5: push → "New for Lily & Tom", new homes ticked, a message, "Send 2 homes" (share sheet, same link, those homes marked NEW on the client's page) or "Not now". Client foot: "Follow these 4 communities" → email straight from Percho under the agent's name, at most one a day. Rules updated: two paths, both free.
-**Name options on the page**: A Community Picks (recommended — the welcome card already says "Community picks with active listings to send your clients"), B Client Picks, C Shortlists, D Tour Lists. Asked him to reply with a letter, plus 「开始做」 if the new-home flow reads right.
-**Next steps**: on his letter + go, build in one phase: tables (picks, reactions, follows) with RLS, agent API under `/api/mobile/agent/picks*`, You tab section + two new screens + client page in the app, `percho.co/p/<code>` on the watch player; new-home matching hooked to the 6-hourly FMLS refresh, push to the agent, Resend digest to following clients. Phase numbers 882–885 were taken by other sessions meanwhile; the build gets a fresh number.
-
 ## 2026-12-10 22:40 UTC — phase885: buyer and agent sign-up pages laid out alike; agent card lines reordered
 
 **Objective**: owner: 「buyer account 和 agent account creation 页面应该是一致的」, and the agent card in the order 1 Branded community video tours… 2 Keep clients coming back… 3 More leads….
@@ -50,6 +43,13 @@ rotation, not on the way in.
 **Objective**: owner on v4: 「不要小标题解释 以及除了第一页之外的其他bullet points」.
 **Actions**: `app/welcome.tsx` — v4's benefit lines (buyer: "Know a community before you ever visit" / "Personalized community recommendations that fit your life" / "Fewer weekends lost touring the wrong places"; agent: "Branded community video tours that make you the local expert" / "More leads from every tour you share" / "Keep clients coming back with community picks and live listings"); "Which one are you?" gone. `app/auth.tsx` — with `role`, no subtitle and no bullet list (`BUYER_KEEPS` removed); buyer title "Create your account". `app/agent/join.tsx` — no subtitle with `first=1` (the Account page's edit keeps its line). Demo `apps/web/public/demos/role-choice-v5/` drawn from the same words.
 **Resolution**: tsc clean, 1379 tests, biome clean on the three files. On main for Metro; not OTA'd (his word).
+
+## 2026-12-10 22:05 UTC — phase881.1: client picks v2 — new homes go to the agent first, the client may follow too; name options
+
+**Objective**: owner on v1: 「可以」; on the name 「有别的选择吗」; on subscription 「我讲的是agent subscribe 有更新再给clients发 也可以client自己订阅 现在免费」.
+**Actions**: `apps/web/public/demos/client-picks-v2/` (v1 kept). Screen 3's switch is now the agent's own subscription, "Watch for new homes — we'll tell you when one lists in budget here. You choose what to send." Screen 4: "2 new homes since you sent" with "Review & send to Lily & Tom", and "Lily follows this list by email too". New screen 5: push → "New for Lily & Tom", new homes ticked, a message, "Send 2 homes" (share sheet, same link, those homes marked NEW on the client's page) or "Not now". Client foot: "Follow these 4 communities" → email straight from Percho under the agent's name, at most one a day. Rules updated: two paths, both free.
+**Name options on the page**: A Community Picks (recommended — the welcome card already says "Community picks with active listings to send your clients"), B Client Picks, C Shortlists, D Tour Lists. Asked him to reply with a letter, plus 「开始做」 if the new-home flow reads right.
+**Next steps**: on his letter + go, build in one phase: tables (picks, reactions, follows) with RLS, agent API under `/api/mobile/agent/picks*`, You tab section + two new screens + client page in the app, `percho.co/p/<code>` on the watch player; new-home matching hooked to the 6-hourly FMLS refresh, push to the agent, Resend digest to following clients. Phase numbers 882–885 were taken by other sessions meanwhile; the build gets a fresh number.
 
 ## 2026-12-10 22:00 UTC — phase883: role choice copy v4 — no "free", branded video tours, personalized recommendations; awaiting the owner
 
@@ -71,6 +71,17 @@ rotation, not on the way in.
 **Decisions**: the unit is a community, not a home (OneHome's is a home). Filters reuse `packages/shared/src/finder.ts` as-is — no second filter set. Only communities with a tour (59 + Spotlights). The agent's own Spotlight plays where they have one (the `?agent=` rule of `/watch/c`), else Percho's film, unchanged. One living link (edits show through; agent can close it). Client reactions without sign-up, stored on the link; email only for alerts, at most one a day, each home once, unsubscribe in every mail (Resend volume stays small). Web page because clients open links in Messages/WeChat, which keep links to themselves ([[wechat-keeps-shared-links]]); app users get the same in the app. Build would be: app JS (OTA-able), one web page, two tables, one daily alert job; alerts can be step two.
 **Open, asked on the page**: (1) yes / which screen; (2) name CLIENT PICKS; (3) "subscription" read as the client following new homes (OneHome) — or the agent paying for the feature? if paid, free first?; (4) keep ♥ / ✕ / note?
 **Not done**: nothing built. The FMLS amendment adding the iOS app as a Vendor System is still open; the web page is on percho.co, the licensed system. Agent "Dana Cole" on the page is made up; the new Hillbrooke home in the alert and on screen 4 is illustrative.
+
+## 2026-12-10 21:35 UTC — phase886: a city's pipeline is 14 chips — Place Photos, Site Photos and Tag & Dedupe each run two steps; no Review stop; generate no longer needs resolve
+
+**Objective**: owner on the step merges left from phase875's plan: 「之前我们讨论了步骤优化 做了吗」 — not yet — then 「做」 on the three items (merge three pairs, no Review for a city, generate's gate), not on renaming `photos` → `plan` (both pipelines read the shot list there).
+**Actions**:
+- Runner: `CITY_STEP_PARTS` — for a city `photos` runs photos then commons, `ingest` ingest then schools, `tag` tag then fingerprint (any `--steps` list, `film` included, expanded and de-duplicated); `CITY_FILM_STEPS` reordered to match.
+- Strip (`CITY_ORDER`, 18 → 14): Research, Resolve, Profile, Story, Place Photos, Site Photos, Homes, Pictures, Tag & Dedupe, Script, Plan, Render, Assemble, City Page. The Commons, School Sites and Fingerprint specs for cities removed (a community's strip unchanged). A city's `photos` and `tag` chips are Mac steps (`CITY_MAC_STEPS`), since their second half is. Chip notes name both parts (`cityPartsNote`: "22 places · 17 from Commons").
+- No Review chip and no "your review" banner for a city (`awaitingReview` is a community's); a photo is still rejected in the table.
+- `cityStepIO`: a merged chip's input and output are both parts', the second's figures and lists prefixed ("Commons: Photos added", "Commons — What it found").
+- `generate`: a city's run no longer needs `resolve.resolved` — its shots come from script by way of plan.
+- DEVLOG: phase881.1 moved below phase884, order only (the order test was red on main).
 
 ## 2026-12-10 21:15 UTC — phase879.1: production OTA — agent-or-buyer cards fill the screen (phase879), all three runtimes, narrow
 

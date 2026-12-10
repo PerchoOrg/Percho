@@ -108,6 +108,17 @@ const DEFAULT_STEPS: readonly Step[] = [
 ];
 
 /**
+ * A city's merged steps (phase886 — owner: 「做」 on 16 → 14): one chip on the
+ * admin page, its sources run one after the other — Google's photos then
+ * Commons', the city's sites then the schools', tags then fingerprints.
+ */
+const CITY_STEP_PARTS: Partial<Record<Step, readonly Step[]>> = {
+  photos: ['photos', 'commons'],
+  ingest: ['ingest', 'schools'],
+  tag: ['tag', 'fingerprint'],
+};
+
+/**
  * A city's film from nothing to an off-air cut, every step by the pipeline
  * (phase861 — owner 2026-12-09: 「出片 把所有流程都自动化进管线」): the
  * research everything stands on (phase875 — 「这一步应该是全部管线的基础」),
@@ -124,10 +135,10 @@ const CITY_FILM_STEPS: readonly Step[] = [
   'profile',
   'story',
   'photos',
-  'ingest',
   'commons',
-  'listings',
+  'ingest',
   'schools',
+  'listings',
   'shots',
   'tag',
   'fingerprint',
@@ -215,13 +226,16 @@ function parseArgs(): {
     process.exit(1);
   }
   const raw = flagValue(argv, 'steps');
-  const steps = raw
+  const listed = raw
     ? raw === 'film'
       ? [...(argv.includes('--city') ? CITY_FILM_STEPS : COMMUNITY_FILM_STEPS)]
       : (raw.split(',').map((s) => s.trim()) as Step[])
     : argv.includes('--city')
       ? [...CITY_DEFAULT_STEPS]
       : [...DEFAULT_STEPS];
+  const steps = argv.includes('--city')
+    ? [...new Set(listed.flatMap((s) => CITY_STEP_PARTS[s] ?? [s]))]
+    : listed;
   const bad = steps.filter((s) => !ALL_STEPS.includes(s));
   if (bad.length) {
     console.error(`Unknown step(s): ${bad.join(', ')}. Known: ${ALL_STEPS.join(', ')}`);

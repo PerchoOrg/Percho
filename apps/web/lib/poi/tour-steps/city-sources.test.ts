@@ -41,7 +41,10 @@ describe('runsOnMac', () => {
     expect(runsOnMac('community', 'ingest')).toBe(false);
     expect(runsOnMac('community', 'commons')).toBe(false);
     expect(runsOnMac('community', 'listings')).toBe(true);
-    expect(runsOnMac('city', 'photos')).toBe(false);
+    // A city's Place Photos and Tag & Dedupe chips end on the Mac (phase886).
+    expect(runsOnMac('city', 'photos')).toBe(true);
+    expect(runsOnMac('city', 'tag')).toBe(true);
+    expect(runsOnMac('community', 'photos')).toBe(false);
   });
 });
 

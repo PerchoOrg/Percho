@@ -95,6 +95,18 @@ describe('cityStepIO', () => {
     const rows = cityStepIO('photos', run)?.sections[0]?.rows ?? [];
     expect(rows[0]).toEqual({ title: 'Cauley Creek Park', text: '3 fetched, 5 already held' });
   });
+  it("shows a merged chip's two parts as one, the second named (phase886)", () => {
+    const io = cityStepIO('photos', {
+      ...run,
+      commons: { added: 4, places: [{ place: 'Cauley Creek Park', found: 6, added: 4 }] },
+    });
+    expect(io?.summary).toContainEqual(['Commons: Photos added', '4']);
+    expect(io?.sections.map((s) => s.title)).toEqual([
+      "Google's photos per place",
+      'Commons — What it found',
+    ]);
+    expect(io?.reads).toContain('Wikimedia Commons: licensed photos, one search per place');
+  });
   it('shows a step not run yet as empty, and nothing for a step it does not know', () => {
     expect(cityStepIO('script', {})?.sections.every((s) => s.rows.length === 0)).toBe(true);
     expect(cityStepIO('review', run)).toBeNull();

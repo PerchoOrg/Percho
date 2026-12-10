@@ -69,7 +69,9 @@ export async function runGenerate(sb: TourDb, run: RunRow, photoIds?: string[], 
     return enqueueClips(sb, run, selected, true);
   }
 
-  if (!resolve?.resolved?.length)
+  // A city's shots come from its script by way of the plan, not from resolve
+  // (phase886): only a community's need resolve's places.
+  if (run.scope.kind !== 'city' && !resolve?.resolved?.length)
     return { error: 'no_resolved', message: 'Run the resolve step first.' };
 
   // The plan is the shot list (orchestration layer, 2026-08-17). Generate no

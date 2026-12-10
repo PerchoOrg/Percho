@@ -427,8 +427,44 @@ function planIO(r: Rec): StepIO {
   };
 }
 
-/** One step's input and output, or null for a step with nothing to show. PURE. */
+/**
+ * A city's merged chip (phase886): its two parts' input and output as one,
+ * the second part's figures and lists named for it.
+ */
+function combined(first: StepIO | null, second: StepIO | null, part: string): StepIO | null {
+  if (!first || !second) return first ?? second;
+  return {
+    reads: [...new Set([...first.reads, ...second.reads])],
+    summary: [
+      ...first.summary,
+      ...second.summary.map(([k, v]) => [`${part}: ${k}`, v] as [string, string]),
+    ],
+    sections: [
+      ...first.sections,
+      ...second.sections.map((s) => ({ ...s, title: `${part} — ${s.title}` })),
+    ],
+  };
+}
+
+/** The chips that run two steps for a city, and the second step's name. */
+const CITY_PARTS: Record<string, [string, string]> = {
+  photos: ['commons', 'Commons'],
+  ingest: ['schools', 'Schools'],
+  tag: ['fingerprint', 'Fingerprint'],
+};
+
+/**
+ * One chip's input and output, or null for a step with nothing to show. A
+ * merged chip's is both its parts'. PURE.
+ */
 export function cityStepIO(step: string, stepResults: unknown): StepIO | null {
+  const part = CITY_PARTS[step];
+  return part
+    ? combined(stepIO(step, stepResults), stepIO(part[0], stepResults), part[1])
+    : stepIO(step, stepResults);
+}
+
+function stepIO(step: string, stepResults: unknown): StepIO | null {
   const r = obj(stepResults);
   switch (step) {
     case 'research':
