@@ -267,7 +267,7 @@ export default function PickScreen() {
 					style={[styles.cta, styles.ghost]}
 					onPress={() =>
 						router.push({
-							pathname: "/agent/picks/new",
+							pathname: "/agent/picks/edit",
 							params: { id: pick.id },
 						})
 					}

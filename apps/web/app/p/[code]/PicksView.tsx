@@ -51,20 +51,7 @@ export function PicksView({ page, cta }: { page: OpenPage; cta: WatchCta }) {
     <main className="min-h-[100dvh] bg-white text-[#111]">
       <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[560px] items-center gap-3 px-4 py-2.5">
-          {agent.photoUrl ? (
-            <img
-              src={agent.photoUrl}
-              alt=""
-              className="h-10 w-10 shrink-0 rounded-full object-cover"
-            />
-          ) : (
-            <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D9E3DE] text-[14px] font-bold"
-              style={{ color: GREEN }}
-            >
-              {initials(agent.name)}
-            </span>
-          )}
+          <Face agent={agent} size={40} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
             {agent.brokerage ? (
@@ -83,22 +70,22 @@ export function PicksView({ page, cta }: { page: OpenPage; cta: WatchCta }) {
       </header>
 
       <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
-        <h1 className="text-[24px] font-bold leading-tight">{page.title}</h1>
-        <p className="mt-1 text-[13px] text-[#5E5E5E]">
-          {[`Picked for ${page.clientName}`, ...page.criteria].join(' · ')}
-        </p>
+        {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
+            诚意一些」): their picture, the title, the note in their words. */}
+        <Face agent={agent} size={64} />
+        <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
+          {page.title}
+        </h1>
         {page.note ? (
-          <p
-            className="mt-3 whitespace-pre-line border-l-[3px] pl-3 text-[15px] leading-[1.5]"
-            style={{ borderColor: GREEN }}
-          >
-            {page.note}
-          </p>
+          <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55]">{page.note}</p>
+        ) : null}
+        {page.criteria.length > 0 ? (
+          <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
         ) : null}
 
         <div className="mt-5 space-y-5">
           {page.places.map((place) => (
-            <PlaceCard key={place.id} code={page.code} place={place} />
+            <PlaceCard key={place.id} code={page.code} place={place} agent={agent} />
           ))}
         </div>
 
@@ -123,6 +110,27 @@ export function PicksView({ page, cta }: { page: OpenPage; cta: WatchCta }) {
   );
 }
 
+/** The agent's picture, or their initials on the green's pale ground. */
+function Face({ agent, size }: { agent: OpenPage['agent']; size: number }) {
+  return agent.photoUrl ? (
+    <img
+      src={agent.photoUrl}
+      alt=""
+      width={size}
+      height={size}
+      className="shrink-0 rounded-full object-cover"
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <span
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#D9E3DE] font-bold"
+      style={{ width: size, height: size, color: GREEN, fontSize: Math.round(size * 0.36) }}
+    >
+      {initials(agent.name)}
+    </span>
+  );
+}
+
 function Pill({ href, children }: { href: string; children: string }) {
   return (
     <a
@@ -135,7 +143,15 @@ function Pill({ href, children }: { href: string; children: string }) {
   );
 }
 
-function PlaceCard({ code, place }: { code: string; place: PickPagePlace }) {
+function PlaceCard({
+  code,
+  place,
+  agent,
+}: {
+  code: string;
+  place: PickPagePlace;
+  agent: OpenPage['agent'];
+}) {
   const [playing, setPlaying] = useState(false);
   const [homesOpen, setHomesOpen] = useState(false);
   const [verdict, setVerdict] = useState<Verdict>(place.reaction.verdict);
@@ -185,6 +201,12 @@ function PlaceCard({ code, place }: { code: string; place: PickPagePlace }) {
       <div className="px-3.5 pb-3.5 pt-3">
         <h2 className="text-[19px] font-bold leading-tight">{place.name}</h2>
         <p className="text-[13px] text-[#5E5E5E]">{place.place}</p>
+        {place.reason ? (
+          <div className="mt-2 flex items-start gap-2 rounded-lg bg-[#F2F2F2] px-2.5 py-2">
+            <Face agent={agent} size={22} />
+            <p className="text-[14px] leading-[1.45]">“{place.reason}”</p>
+          </div>
+        ) : null}
 
         <div className="mt-2.5 flex gap-2">
           {place.price ? <Figure value={place.price} label="asking" /> : null}

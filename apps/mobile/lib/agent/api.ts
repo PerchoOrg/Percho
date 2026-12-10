@@ -507,8 +507,19 @@ export type PickListItem = {
 	openedAt: string | null;
 	/** Homes in budget the client has not been sent. */
 	newHomes: number;
+	/** Their ids — each is told to the agent once in the app (phase894). */
+	freshIds?: string[];
 	closed: boolean;
 	createdAt: string;
+	/** Each community in order: its cover, the client's answer, whether they looked. */
+	marks?: PickMark[];
+};
+
+export type PickMark = {
+	id: string;
+	cover: string | null;
+	verdict: "like" | "pass" | null;
+	seen: boolean;
 };
 
 export type PickReaction = {
@@ -523,6 +534,9 @@ export type PickDetail = PickListItem & {
 	/** The conditions the list was found by. */
 	filters: FinderFilters;
 	kind: FinderKind;
+	/** "Why I picked it", per community id. */
+	reasons?: Record<string, string>;
+	savedId?: string | null;
 	watchNew: boolean;
 	sentAt: string;
 	places: (PickTile & { reaction: PickReaction | null })[];
@@ -530,13 +544,29 @@ export type PickDetail = PickListItem & {
 	followers: number;
 };
 
-export type PickCreate = {
-	clientName: string;
-	title?: string;
-	note?: string;
+/** Picks the agent named and keeps, to send to other clients (phase893). */
+export type SavedPicks = {
+	id: string;
+	name: string;
 	filters: FinderFilters;
 	kind: FinderKind;
 	communityIds: string[];
+	reasons: Record<string, string>;
+	/** Clients it has gone to. */
+	sentTo: number;
+	updatedAt: string;
+};
+
+export type PicksToSend = {
+	saved: {
+		id?: string;
+		name: string;
+		filters: FinderFilters;
+		kind: FinderKind;
+		communityIds: string[];
+		reasons: Record<string, string>;
+	};
+	clients: { name: string; title?: string; note?: string }[];
 	watchNew: boolean;
 };
 
@@ -548,8 +578,18 @@ export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
 		body: { filters, kind },
 	});
 
-export const createPick = (input: PickCreate) =>
-	call<{ pick: PickDetail }>("/picks", { method: "POST", body: input });
+/** One list per client from the same picks, which are saved (phase893). */
+export const sendPicks = (input: PicksToSend) =>
+	call<{ saved: SavedPicks; picks: PickDetail[] }>("/picks", {
+		method: "POST",
+		body: input,
+	});
+
+export const listSavedPicks = () =>
+	call<{ saved: SavedPicks[] }>("/picks/saved");
+
+export const deleteSavedPicks = (id: string) =>
+	call<{ deleted: true }>(`/picks/saved/${id}`, { method: "DELETE" });
 
 export const getPick = (id: string) =>
 	call<{ pick: PickDetail }>(`/picks/${id}`);
@@ -563,6 +603,7 @@ export const updatePick = (
 		communityIds: string[];
 		watchNew: boolean;
 		closed: boolean;
+		reasons: Record<string, string>;
 	}>,
 ) =>
 	call<{ pick: PickDetail }>(`/picks/${id}`, { method: "PATCH", body: patch });

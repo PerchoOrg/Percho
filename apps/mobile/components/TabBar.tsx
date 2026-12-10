@@ -80,8 +80,11 @@ export const AGENT_TABS: readonly TabItem[] = [
 interface TabBarProps {
 	/** Four (§0.6 #6), or an agent's five. */
 	tabs: readonly TabItem[];
-	/** Tabs with something waiting — a red dot on the icon (an agent's new homes). */
-	dots?: readonly string[];
+	/**
+	 * Tabs with something waiting — a red count on the icon (an agent's new
+	 * homes to send, phase894; owner: N1 off `/demos/client-picks-v3`).
+	 */
+	badges?: Readonly<Record<string, number>>;
 	activeKey: string;
 	onSelect: (key: string) => void;
 	/**
@@ -110,7 +113,13 @@ const INACTIVE_GRAY = "#8C8C8C";
 /** Opacity of the fill glyph under the outline on the active tab. */
 const DUOTONE_OPACITY = 0.22;
 
-export function TabBar({ tabs, dots, activeKey, onSelect, spot }: TabBarProps) {
+export function TabBar({
+	tabs,
+	badges,
+	activeKey,
+	onSelect,
+	spot,
+}: TabBarProps) {
 	const insets = useSafeAreaInsets();
 	return (
 		<View
@@ -124,7 +133,7 @@ export function TabBar({ tabs, dots, activeKey, onSelect, spot }: TabBarProps) {
 					key={t.key}
 					item={t}
 					active={t.key === activeKey}
-					dot={dots?.includes(t.key) ?? false}
+					badge={badges?.[t.key] ?? 0}
 					onSelect={onSelect}
 				/>
 			))}
@@ -160,12 +169,12 @@ export function TabBar({ tabs, dots, activeKey, onSelect, spot }: TabBarProps) {
 function Tab({
 	item,
 	active,
-	dot,
+	badge,
 	onSelect,
 }: {
 	item: TabItem;
 	active: boolean;
-	dot: boolean;
+	badge: number;
 	onSelect: (key: string) => void;
 }) {
 	const name = item.key as TabBarIconName;
@@ -261,7 +270,13 @@ function Tab({
 						{glyph}
 					</Text>
 				</Animated.View>
-				{dot ? <View style={styles.dot} /> : null}
+				{badge > 0 ? (
+					<View style={styles.badge}>
+						<Text allowFontScaling={false} style={styles.badgeTxt}>
+							{badge > 9 ? "9+" : badge}
+						</Text>
+					</View>
+				) : null}
 			</View>
 			<Text style={[styles.label, active ? styles.active : styles.inactive]}>
 				{item.label}
@@ -310,16 +325,25 @@ const styles = StyleSheet.create({
 	},
 	iconBox: { alignItems: "center", justifyContent: "center" },
 	/** Over the icon's top right corner, ringed in the bar's white. */
-	dot: {
+	badge: {
 		position: "absolute",
-		top: 1,
-		right: PILL_WIDTH / 2 - ICON_SIZE / 2 - 4,
-		width: 10,
-		height: 10,
-		borderRadius: 5,
+		top: -2,
+		left: PILL_WIDTH / 2 + ICON_SIZE / 2 - 8,
+		minWidth: 19,
+		height: 19,
+		borderRadius: 10,
+		paddingHorizontal: 4,
 		backgroundColor: colors.neg,
 		borderWidth: 2,
 		borderColor: colors.bg,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	badgeTxt: {
+		color: colors.onCard,
+		fontSize: 10.5,
+		fontWeight: "700",
+		lineHeight: 13,
 	},
 	/**
 	 * Glyph text — the two duotone layers are absolutely positioned so they

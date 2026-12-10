@@ -20,7 +20,11 @@ describe('homeLine', () => {
 
 describe('agentMail', () => {
   it('names the client and says nothing is sent until the agent sends it', () => {
-    const m = agentMail({ clientName: 'Lily & Tom Chen', title: 'Suwanee under $750K', homes: [home, home] });
+    const m = agentMail({
+      clientName: 'Lily & Tom Chen',
+      title: 'Suwanee under $750K',
+      homes: [home, home],
+    });
     expect(m.subject).toBe('2 new homes for Lily & Tom Chen');
     expect(m.text).toContain('You → Community Picks → Lily & Tom Chen');
     expect(m.text).toContain('They are not sent until you do.');

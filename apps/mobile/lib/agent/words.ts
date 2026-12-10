@@ -53,7 +53,8 @@ export const STATE_LABEL = {
  */
 export const PICKS = {
 	section: "COMMUNITY PICKS",
-	create: "New picks for a client",
+	// Owner off `/demos/client-picks-v3`: 「a」.
+	create: "Send picks to a client",
 	one: "Community Picks",
 	watch: "Watch for new homes",
 	watchLine:

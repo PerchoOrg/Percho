@@ -193,6 +193,50 @@ export type Database = {
           },
         ]
       }
+      agent_saved_picks: {
+        Row: {
+          agent_id: string
+          community_ids: string[]
+          created_at: string
+          filters: Json
+          id: string
+          kind: string
+          name: string
+          reasons: Json
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          community_ids: string[]
+          created_at?: string
+          filters: Json
+          id?: string
+          kind?: string
+          name: string
+          reasons?: Json
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          community_ids?: string[]
+          created_at?: string
+          filters?: Json
+          id?: string
+          kind?: string
+          name?: string
+          reasons?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_saved_picks_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_waitlist_signups: {
         Row: {
           brokerage: string
@@ -1587,6 +1631,8 @@ export type Database = {
           title: string
           updated_at: string
           watch_new: boolean
+          reasons: Json
+          saved_id: string | null
         }
         Insert: {
           agent_id: string
@@ -1608,6 +1654,8 @@ export type Database = {
           title: string
           updated_at?: string
           watch_new?: boolean
+          reasons?: Json
+          saved_id?: string | null
         }
         Update: {
           agent_id?: string
@@ -1629,8 +1677,17 @@ export type Database = {
           title?: string
           updated_at?: string
           watch_new?: boolean
+          reasons?: Json
+          saved_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "community_picks_saved_id_fkey"
+            columns: ["saved_id"]
+            isOneToOne: false
+            referencedRelation: "agent_saved_picks"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "community_picks_agent_id_fkey"
             columns: ["agent_id"]

@@ -2250,7 +2250,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			{inPlace && (
 				<TabBar
 					tabs={barTabs.tabs}
-					dots={barTabs.dots}
+					badges={barTabs.badges}
 					// A search's result is still Search.
 					activeKey={focus?.kind === "list" ? "search" : "feed"}
 					onSelect={leaveToTab}

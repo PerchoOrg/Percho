@@ -24,12 +24,7 @@ export function homeLine(h: MailHome): string {
   const specs = [h.beds ? `${h.beds} bd` : null, h.baths ? `${h.baths} ba` : null]
     .filter(Boolean)
     .join(' · ');
-  return [
-    h.price ? money(h.price) : 'Price on request',
-    h.community,
-    h.address,
-    specs || null,
-  ]
+  return [h.price ? money(h.price) : 'Price on request', h.community, h.address, specs || null]
     .filter(Boolean)
     .join(' — ');
 }
