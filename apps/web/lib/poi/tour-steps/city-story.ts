@@ -96,11 +96,13 @@ export async function runCityStory(
   const places = researchPlaces(researched.highlights);
   const researchIds = new Set(places.map((p) => p.id));
 
-  // How the other cities' films run, so this one is not a copy of them.
+  // How the other cities' films run, so this one is not a copy of them — not
+  // another row of the same city's (phase891), such as a preview copy.
   const { data: rows } = await sb
     .from('cities')
     .select('name, profile')
     .neq('id', city.id)
+    .neq('name', city.name)
     .not('profile', 'is', null);
   const others = (rows ?? []).flatMap((c) => {
     const lines = parseCityProfile(c.profile)?.film.lines ?? [];

@@ -881,10 +881,13 @@ export async function runCityScript(
   const byShort = new Map(offered.map((r) => [short(r.id), r]));
 
   // The orders other cities' films tell their sections in: this one's differs.
+  // Another row of the same city is not another city (phase891): a preview
+  // copy of a city on show would otherwise be told its own film's order.
   const { data: others } = await sb
     .from('cities')
     .select('id, profile')
     .neq('id', run.entity_id)
+    .neq('name', city.name)
     .not('profile', 'is', null);
   const usedOrders = [
     ...new Set(

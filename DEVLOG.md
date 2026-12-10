@@ -41,6 +41,17 @@ rotation, not on the way in.
 **Not fixable by OTA**: a fresh install's first launch runs the store build's own JS (phase878's finding) — 1.1.4 (33) still has the old "What brings you here?" with "I'm an agent" and no first-open question. Only a store build from main ends that.
 **Resolution**: tsc clean, 1379 tests, biome clean on both files. Not OTA'd (his word).
 
+## 2026-12-10 23:25 UTC — phase891: Johns Creek's whole film on a preview copy — no cut: the direction chose places with no photos; two rules fixed on the way
+
+**Objective**: owner: 「现在跑一边jc, 然后给我出对比视频 不要立刻上线」, then 「只跑管线 不要接入」.
+**Why a copy**: the live city's around page lists every non-rejected `city_pois` link of an active city, and `script` writes `cities.profile`; a run on Johns Creek itself would have put new places and a new profile on show. So `johns-creek-ga-preview` (inactive, same name, state, county, centre, boundary, website, no profile) and run ff37bdee holding run a3ba5001's research, resolve, profile and story; `page` not run. The live city, its page and film a502e510 untouched.
+**Runs on ff37bdee**: Place Photos (Google + Commons: 26 for 7 places), Site Photos (55 from 13 city-site pages; schools 0), Homes (60 photos of 6 neighbourhoods, 4 filmed communities linked), Pictures (23 wanted, 11 places found), Tag & Dedupe (416 fingerprinted, 240 in scenes). Script refused five times (45 drafts):
+1. The live Johns Creek counted as "another city" whose order (Overview → Life → Homes → Schools → Commute) the preview could not reuse — the direction's order — fixed: the order and opening checks of story and script leave out cities of the same name.
+2. The direction put The Boardwalk (R1) under beats 1, 3 and 9; the script tells a place once and follows the beats — fixed: `storyProblems` refuses a highlight under two beats; the prompt's "better one place shown three ways" now says one beat per place, shown two or three ways within it. The new direction passed (11 beats, 111 s, Overview → Homes → Schools → Commute → Life).
+3. Still refused: places the direction chose have no photos of their own — The Boardwalk (looked up as "Creekside Park", a road: 0), Barnwell Elementary 0, Emory Johns Creek Hospital 0, Autrey Mill Middle 1 (filtered), the neighbourhood aerials not found — so each draft filled those lines with the city's general photos (a street, an office front, the municipal building) and was refused for it; one Carbon answer came back empty.
+**Cost so far (list price)**: research ≈ $0.64, two directions ≈ $1.05, script 45 Carbon drafts — not metered by the step, estimated $5–10 — plus Google/Commons lookups. No render, no Seedance.
+**Open, the owner's call**: (a) fetch photos before the direction and give it each place's usable-photo count, or (b) keep the order and send a direction back when its places lack photos. The preview city stays for the next try.
+
 ## 2026-12-10 23:23 UTC — phase890.1: Recent back on an agent's You tab; the Agent tab's header is the You tab's
 
 **Objective**: owner on phase890 (Metro): 「agent tab」 (the name stands), 「Recent 需要在you tab里」, 「agent tab和you tab顶部的位置应该是一致的 现在有点不一样 不需要写名字当解释 右上的卡片就够了」.
