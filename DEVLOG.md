@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 01:18 UTC — phase867: /builders — Waterside beside the headline, "Talk to us" a form; demo of three better-looking examples for /agents
+
+**Note**: first numbered phase866; another session merged its own phase866 first, so this is phase867.
+**Objective**: owner on the landing pages: 「Builder demo用waterside 而且talk to us没有用 / agents的那个例子有点丑 换一个好看的行不？哪怕是自己编的 给我几个demo看看」.
+**Actions — builders (live)**:
+- `lib/copy/site.ts`: `BUILDER_HERO_TOUR` = `waterside-norcross` (The Providence Group's; `waterside` is an Alpharetta community). `BUILDER_MAILTO` removed.
+- "Talk to us" was a `mailto:` link — on a computer with no mail app set up it does nothing. Now both buttons go to `#talk`, where the closing band holds `(site)/builders/BuilderForm.tsx` (name, company, email, which communities; a hidden `website` field catches bots) posting to `POST /api/site/builder-enquiry`.
+- The route stores the message as an `app_feedback` row (kind `question`, screen `site`, `install_id` = the caller's IP hashed into uuid shape), so it is emailed by `app_feedback_notify()` with Reply-To the builder and listed in /admin/feedback. Caps: 3 a minute in memory, 10 a day from the table; the table's 20-emails-an-hour cap bounds the rest. Schema + body text in `lib/zod/builder-enquiry.ts` (tested).
+- Migration 20261210010000: `app_feedback.screen` may be `site`.
+**Actions — agents (demo only)**: `public/demos/agents-example-v1/` — `index.html` (three options side by side) and `a.html` / `b.html` / `c.html` (the whole /agents page, text unchanged, example swapped). A Windward · "Emily Carter, Northside Realty"; B Martin's Landing · "Michael Reyes, Roswell Home Group"; C River Green · "Grace Lin, Lakeview Realty". Names and brokerages invented, faces from thispersondoesnotexist.com (generated, no real person), phones 555. Video and photos are frames of Percho's own tour of each community (first 20–24 s, then the agent's end card); "nearby" frames from later in the same tour. End card by `spotlight.render_agent_end_card`, the posted video's closing page by `endCardHtml` and the mark by `markHtml` (the product's own code); the shared page is drawn after the real one. Media 20 MB.
+**Decisions**: a form rather than a different link — any mail link depends on the visitor's computer. Reused `app_feedback` rather than a new table: it already emails, lists and caps.
+**Open — his**: which example (or none) goes on /agents; invented brokerage names could coincide with real ones; the example's "Your shots" are not an agent's photos.
+**His pick (same evening)**: 「a吧 agent头像不好只有一半人脸 重新做」. The StyleGAN face was a face-only close-up (and carries its tool's watermark), so no crop gives a headshot. Made three headshots with `gemini-3.1-flash-image` (one prompt: woman ~38, navy blazer, plain grey backdrop, head and shoulders; ~$0.10 for three), took the second, cropped head and shoulders for the circle, and re-drew A's end card, closing page, app-card tile, shared page and both videos.
+**Live page (this phase)**: A's files copied over `public/site/agents/` (same names); `(site)/agents/page.tsx` names Windward / Emily Carter · Northside Realty, and the caption now says "An example Neighborhood Spotlight" — the old "made from photos and clips taken on a phone" would be untrue of Percho's own aerials.
+
 ## 2026-12-10 01:25 UTC — phase866: a new city's research adds the wide search to the direction's places; filmed communities and FMLS neighbourhoods by the city's limits — Milton's first cut, off air
 
 **Objective**: owner 「milton」 (next city after Roswell, order of 2026-11-27), then 「做」 on the fixes below.

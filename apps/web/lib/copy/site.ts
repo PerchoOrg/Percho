@@ -20,7 +20,8 @@ export const SITE_DESCRIPTION =
 export const HERO_TOUR = 'windward';
 export const SAMPLE_TOURS = ['vickery', 'harvest-park', 'sugarloaf-country-club'] as const;
 export const SAMPLE_CITY_TOUR = 'suwanee-ga';
-export const BUILDER_HERO_TOUR = 'harvest-park';
+/** Owner 2026-12-09: 「Builder demo用waterside」 — a builder's own community (The Providence Group). */
+export const BUILDER_HERO_TOUR = 'waterside-norcross';
 
 /**
  * Where the app's figures come from. Each line was checked against the
@@ -43,4 +44,3 @@ export const FACT_SOURCES = [
 ] as const;
 
 export const HELLO_EMAIL = 'hello@percho.co';
-export const BUILDER_MAILTO = `mailto:${HELLO_EMAIL}?subject=${encodeURIComponent('Tours for our communities')}`;
