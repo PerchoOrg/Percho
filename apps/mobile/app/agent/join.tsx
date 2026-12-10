@@ -128,16 +128,16 @@ export default function JoinScreen() {
 		}
 		if (session) setAgent(session.user.id, r.data.agent);
 		// An edit goes back to where it came from. A first sign-up lands on
-		// the You tab, where the card and "New Spotlight" are — making one is
-		// the agent's own tap, not something sign-up opens (owner 2026-12-02:
-		// 「这个是单独的步骤和按钮， 不要直接打开」; phase426–562 went on to
-		// `/agent/new`).
+		// the Agent tab (phase890; the You tab until then), where "New picks"
+		// and "New spotlight" are — making one is the agent's own tap, not
+		// something sign-up opens (owner 2026-12-02: 「这个是单独的步骤和按钮，
+		// 不要直接打开」; phase426–562 went on to `/agent/new`).
 		if (current) {
 			router.back();
 			return;
 		}
 		if (router.canDismiss()) router.dismissAll();
-		router.navigate("/(tabs)/you");
+		router.navigate("/(tabs)/agent");
 	};
 
 	return (

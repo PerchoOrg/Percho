@@ -108,7 +108,7 @@ export default function PickScreen() {
 				hitSlop={10}
 				accessibilityRole="button"
 			>
-				<Text style={styles.topSide}>‹ You</Text>
+				<Text style={styles.topSide}>‹ Back</Text>
 			</Pressable>
 			<Text style={styles.topTitle} numberOfLines={1}>
 				{pick?.clientName ?? ""}

@@ -6,6 +6,7 @@ import {
 	homeSpecs,
 	initials,
 	pickLine,
+	picksInOrder,
 	sendText,
 } from "./picks";
 
@@ -67,5 +68,27 @@ describe("homeSpecs / sendText / initials", () => {
 	it("takes two initials from words that start with a letter", () => {
 		expect(initials("Lily & Tom Chen")).toBe("LT");
 		expect(initials("marcus")).toBe("M");
+	});
+});
+
+describe("picksInOrder", () => {
+	it("puts new homes first, then the latest, closed lists last", () => {
+		const at = (
+			id: string,
+			createdAt: string,
+			more: Partial<PickListItem> = {},
+		) => ({
+			...item,
+			id,
+			createdAt,
+			...more,
+		});
+		const order = picksInOrder([
+			at("old", "2026-12-01T00:00:00Z"),
+			at("closed", "2026-12-10T00:00:00Z", { closed: true, newHomes: 3 }),
+			at("new", "2026-12-02T00:00:00Z", { newHomes: 1 }),
+			at("latest", "2026-12-09T00:00:00Z"),
+		]).map((p) => p.id);
+		expect(order).toEqual(["new", "latest", "old", "closed"]);
 	});
 });

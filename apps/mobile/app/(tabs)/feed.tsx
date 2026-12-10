@@ -55,7 +55,7 @@ import {
 	type PagerHandle,
 	SwipeStack,
 } from "../../components/SwipeStack";
-import { APP_TABS, TabBar } from "../../components/TabBar";
+import { TabBar } from "../../components/TabBar";
 import { AreaFace } from "../../components/cards/AreaFace";
 import {
 	CHAPTER_TAP_TARGET,
@@ -80,6 +80,7 @@ import { FeedTutorial } from "../../components/feed/FeedTutorial";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
 import { PlaceBlock } from "../../components/feed/PlaceBlock";
+import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
@@ -350,6 +351,7 @@ const TAB_HREF = {
 	feed: "/(tabs)/feed",
 	search: "/(tabs)/search",
 	saved: "/(tabs)/saved",
+	agent: "/(tabs)/agent",
 	you: "/(tabs)/you",
 } as const;
 
@@ -395,6 +397,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const place = focus?.kind === "list" ? undefined : focus;
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
+	/** The bar a place's page draws under itself — an agent's has five tabs. */
+	const barTabs = useBarTabs();
 
 	const stage = useFunnelStore((s) => s.stage);
 	const stageHydrated = useFunnelStore((s) => s.hydrated);
@@ -2245,7 +2249,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			 */}
 			{inPlace && (
 				<TabBar
-					tabs={APP_TABS}
+					tabs={barTabs.tabs}
+					dots={barTabs.dots}
 					// A search's result is still Search.
 					activeKey={focus?.kind === "list" ? "search" : "feed"}
 					onSelect={leaveToTab}
