@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>第一次打开：Agent 还是 Buyer</title>
+<style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;line-height:1.3;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 22px;max-width:720px}
+.steps{display:flex;gap:28px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory}
+.step{flex:0 0 auto;width:300px;scroll-snap-align:start}
+.cap{font-size:14px;color:var(--ink2);margin:10px 2px 0}
+.cap b{color:var(--ink)}
+.num{display:inline-block;width:22px;height:22px;border-radius:11px;background:var(--green);color:#fff;font:600 13px/22px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;margin-right:6px}
+
+/* phone */
+.phone{width:300px;height:652px;border:1px solid #CFCFCF;border-radius:38px;overflow:hidden;background:#fff;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif}
+.scr{padding:0 18px 18px;height:612px;overflow:hidden;position:relative}
+.t1{font-weight:700;font-size:25px;line-height:1.2;margin:8px 0 4px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.choice{border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px;margin-bottom:10px}
+.choice h3{margin:0 0 6px;font-size:17px;color:var(--green)}
+.choice ul{margin:0;padding:0;list-style:none}
+.choice li{font-size:13px;line-height:1.4;padding-left:16px;position:relative;margin:4px 0}
+.choice li:before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:3px;background:var(--green)}
+.choice .foot{font-size:12px;color:var(--ink3);margin:6px 0 8px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;padding:11px 0;text-align:center}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;height:26px}
+.back{color:var(--green);font-weight:600}
+.prog{color:var(--ink3);font-size:12px;font-weight:600;letter-spacing:.04em}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:3px}
+.field div{background:var(--well);border-radius:10px;padding:9px 11px;font-size:14px;color:var(--ink3)}
+.field div.v{color:var(--ink)}
+.or{text-align:center;color:var(--ink3);font-size:12px;margin:10px 0}
+.sso{border:1px solid var(--line);border-radius:12px;padding:9px 0;text-align:center;font-size:14px;font-weight:600;margin-bottom:8px}
+.sso.apple{background:#111;color:#fff;border-color:#111}
+.small{font-size:12px;color:var(--ink2);text-align:center;margin-top:10px}
+.small a{color:var(--green);font-weight:600;text-decoration:none}
+.hint{font-size:12px;color:var(--ink3);margin:-3px 0 10px}
+.sec{font-size:17px;font-weight:700;margin:14px 0 8px}
+.empty{border:1px dashed #C9C9C9;border-radius:14px;padding:16px 14px;text-align:center;color:var(--ink2);font-size:13px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font-size:11px;color:var(--ink3);background:#fff}
+.tabbar .on{color:var(--green);font-weight:700}
+.me{display:flex;gap:12px;align-items:center;margin-top:6px}
+.av{width:46px;height:46px;border-radius:23px;background:var(--well);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink2)}
+.feed{position:absolute;inset:40px 0 62px 0;background:#3A4A40}
+.feed .q{position:absolute;left:16px;right:16px;bottom:20px;background:#fff;border-radius:14px;padding:14px}
+.feed .q p{margin:0 0 8px;font-size:12px;color:var(--ink3);font-weight:600}
+.feed .q h4{margin:0 0 10px;font-size:16px}
+.feed .q span{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;margin:0 6px 6px 0}
+.feed .tag{position:absolute;top:18px;left:16px;color:#fff;font-weight:700;font-size:20px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+.rules{max-width:760px;margin-top:26px}
+.rules h2{font-size:18px;margin:26px 0 8px}
+.rules ol{padding-left:22px;margin:0}
+.rules li{margin:7px 0}
+.ask{background:var(--well);border-radius:14px;padding:14px 16px;margin-top:24px;max-width:760px}
+.ask p{margin:4px 0}
+.ask code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+@media (max-width:640px){.steps{gap:16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>第一次打开 app：先选 Agent 还是 Buyer</h1>
+<p class="lead">左右滑动看手机画面。上面一排是 <b>agent</b> 的路，最后一台是 <b>buyer</b> 的路。下面是规则和要你回复的话。</p>
+
+<div class="steps">
+
+  <!-- 1. Chooser -->
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="t1">Welcome to Percho</div>
+        <p class="sub">Which one are you?</p>
+
+        <div class="choice">
+          <h3>I’m buying a home</h3>
+          <ul>
+            <li>Watch a short film of each neighborhood before you visit</li>
+            <li>Schools, drive times, prices and safety, side by side</li>
+            <li>Save the places you like and see the homes for sale there</li>
+          </ul>
+          <div class="foot">Free. No sign-up needed.</div>
+          <div class="btn">Start exploring</div>
+        </div>
+
+        <div class="choice">
+          <h3>I’m a real estate agent</h3>
+          <ul>
+            <li>Your photos become a Neighborhood Spotlight video, with your name and your voice</li>
+            <li>Share the link: it opens in Percho with your card</li>
+            <li>Buyers who watch it can call or email you</li>
+          </ul>
+          <div class="foot">About a minute to set up.</div>
+          <div class="btn">Set up my agent account</div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">1</span><b>第一次打开，开场动画之后</b>就是这一页。没有关闭、没有 Skip，左滑返回也关掉。两张卡片各写清楚能干什么。</p>
+  </div>
+
+  <!-- 2. Agent: account -->
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="top"><span class="back">‹ Back</span><span class="prog">STEP 1 OF 2</span></div>
+        <div class="t1">Create your agent account</div>
+        <p class="sub">Your Spotlights and your card live in this account.</p>
+        <div class="field"><label>Email</label><div>you@brokerage.com</div></div>
+        <div class="field"><label>Password</label><div>At least 8 characters</div></div>
+        <div class="btn" style="margin-top:12px">Create account</div>
+        <div class="or">or</div>
+        <div class="sso apple"> Continue with Apple</div>
+        <div class="sso">G&nbsp; Continue with Google</div>
+        <p class="small">Already have an account? <a>Sign in</a></p>
+      </div>
+    </div>
+    <p class="cap"><span class="num">2</span><b>Agent 第一步：注册或登录。</b>没有 Cancel。左上 Back 只回到第 1 页（点错了可以改选 buyer），不能进 app。</p>
+  </div>
+
+  <!-- 3. Agent: card -->
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="top"><span></span><span class="prog">STEP 2 OF 2</span></div>
+        <div class="t1">Tell buyers who you are</div>
+        <p class="sub">This is the card buyers see under your Spotlights.</p>
+        <div class="field"><label>Full name</label><div class="v">Dana Cole</div></div>
+        <div class="field"><label>Brokerage</label><div class="v">Keller Williams</div></div>
+        <div class="field"><label>Phone</label><div>(404) 555-0123</div></div>
+        <div class="field"><label>Email</label><div class="v">dana@kw.com</div></div>
+        <p class="hint">A phone number or an email is enough.</p>
+        <div class="field"><label>GA licence number (optional)</label><div>123456</div></div>
+        <div class="btn" style="margin-top:12px">Finish</div>
+      </div>
+    </div>
+    <p class="cap"><span class="num">3</span><b>Agent 第二步：名片。</b>就是现在的 “I’m an agent” 页，去掉 Cancel。名字、公司、电话或邮箱填了才能 Finish。</p>
+  </div>
+
+  <!-- 4. Agent: lands on You -->
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="scr">
+        <div class="me"><div class="av">DC</div><div><b>Dana Cole</b><br><span style="color:var(--ink2);font-size:13px">Keller Williams</span></div></div>
+        <div class="sec">My Spotlights</div>
+        <div class="empty"><b>Make your first Spotlight</b>Pick photos of a community you know. We do the rest.</div>
+        <div class="btn" style="margin-top:12px">New spotlight</div>
+      </div>
+      <div class="tabbar"><span>Feed</span><span>Search</span><span>Saved</span><span class="on">You</span></div>
+    </div>
+    <p class="cap"><span class="num">4</span><b>做完进 You 页</b>，和现在注册完 agent 一样：My Spotlights + New spotlight。不自动打开相册（你 12-02 说过那是单独一步）。</p>
+  </div>
+
+  <!-- 5. Buyer -->
+  <div class="step">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>▪▪▪</span></div>
+      <div class="feed">
+        <div class="tag">Johns Creek</div>
+        <div class="q"><p>THE FEED, AS TODAY</p><h4>Neighborhood films, one after another</h4><span>Swipe to browse</span><span>Heart to save</span></div>
+      </div>
+      <div class="tabbar"><span class="on">Feed</span><span>Search</span><span>Saved</span><span>You</span></div>
+    </div>
+    <p class="cap"><span class="num">5</span><b>Buyer：点 Start exploring 直接进 feed</b>，不用注册。后面和现在一样（手势教程、那一个问题）。收藏、写评论时照旧再让他登录。</p>
+  </div>
+
+</div>
+
+<div class="rules">
+  <h2>规则</h2>
+  <ol>
+    <li><b>只问一次。</b>选过了，这台手机以后不再问。</li>
+    <li><b>Agent 做不完进不了 app。</b>注册完没填名片就把 app 关了，下次打开直接回到第 2 步（名片）。</li>
+    <li><b>已经是 agent 的账号</b>（有名片）：在第 2 步登录后发现已有名片，直接进 You 页，不再填一遍。</li>
+    <li><b>Buyer 别人发来的 agent 分享链接</b>：新装 app 点链接进来，也先看到第 1 页，选完再播那个 Spotlight。</li>
+    <li><b>现在“登录后才问 agent 还是 buyer”的那一页拿掉</b>，被第 1 页取代。You 页的 “I’m an agent” 那一行留着，给后来改主意的 buyer。</li>
+    <li><b>已经装了 app、没回答过的人</b>：下次打开也会看到第 1 页一次（包括没登录的）。已经是 agent 的不问。</li>
+    <li>Buyer 那边不强制注册，所以苹果审核那条“不要求不必要的登录”不受影响；agent 的功能本来就要账号。</li>
+    <li>纯 app 代码改动，不需要新 build，可以 OTA 发。</li>
+  </ol>
+</div>
+
+<div class="ask">
+  <p><b>请回复：</b></p>
+  <p>• 照这个做：回 <code>可以</code></p>
+  <p>• 第 6 条只给新装的人看、老用户不问：回 <code>可以，老用户不问</code></p>
+  <p>• 卡片上的文字要改：直接写改成什么</p>
+</div>
+</div>
+</body>
+</html>

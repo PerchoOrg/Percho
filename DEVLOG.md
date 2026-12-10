@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 19:00 UTC — phase874: agent or buyer on first open — design, awaiting the owner
+
+**Objective**: owner: 「第一次下载的user 必须选择agent或者buyer 不能skip 如果是agent 必须要注册 不能skip 同时在选择页面要写清楚作为agent / buyer 分别的benefit 是什么 可以干什么 now design it」.
+**Today**: `/welcome` (phase506) is asked only AFTER sign-in, by `components/RoleGate.tsx` + `lib/agent/role-ask.ts`; anonymous installs never see it. The agent card (`/agent/join`) and `/auth` both have a Cancel.
+**Design** (`apps/web/public/demos/role-choice-v1/`): (1) chooser on first open, after the launch animation, no close / swipe-back — two cards, three benefits each (buyer: films, school/drive/price/safety side by side, save + homes for sale; "Free. No sign-up needed." / agent: photos → Spotlight with name and voice, share link opens in Percho with the card, buyers call or email). (2) agent step 1 = sign up / sign in, no Cancel, Back only to the chooser. (3) step 2 = the existing card screen without Cancel. (4) lands on the You tab as today. Buyer → feed, no sign-in. Resume at the unfinished step after a kill; an account with a card skips step 2; a shared agent link on a fresh install shows the chooser first, then plays; the post-sign-in question goes; existing installs that never answered are asked once (offered alternative: fresh installs only).
+**Decisions**: no money words on the agent card ("free" only on the buyer's) — billing is dark and paid extras undecided. Buyer path stays sign-in-free so App Review 5.1.1(v) is not in play. JS only → OTA-able.
+**Workspace**: every ws was claimed (most claims hundreds of hours old); worked in this session's own isolated worktree instead.
+**Next steps**: on his 「可以」 build it in `apps/mobile` (chooser replaces `/welcome`, gate moves from sign-in to first open, Cancel removed on the agent path), then OTA on his word.
+
 ## 2026-12-10 19:10 UTC — phase873.3: V2.0 on stronger models — Gemini 4 Carbon cites what it read; the others paraphrase and cite home pages
 
 **Objective**: owner: 「你说v2引用都是编的？？你确认一下到底来源是哪里 另外 你用最好的model再试同样的v2看有没有进一步提升」, then a pasted cross-vendor model table recommending Gemini 4 Neon.
