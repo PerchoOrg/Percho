@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 19:30 UTC — phase874.1: role choice v2 — agent picks bundle (soon), buyers led to sign up
+
+**Objective**: owner on v1: agents also get "subscription of bundle of communities recommendations with active listing that they can share with their clients … not ready yet, but we can add it for now"; "for buyers, we still encourage them to sign up, the current design makes them skip the login.. thats wrong, redesign".
+**Actions**: `apps/web/public/demos/role-choice-v2/` (v1 kept). Chooser buttons now "Continue as a buyer / an agent"; agent card's third benefit "Community picks with active listings, ready to send to your clients" with a SOON tag. Buyer path: chooser → "Create your free account" (why: saved places on any phone, feed keeps learning, reviews + photos; Apple / Google first, then email; Sign in) → feed. A grey "Not now" line stays at the foot; a buyer who took it is asked again on the first heart.
+**Decisions**: kept "Not now" for buyers — App Review 5.1.1(v) rejects forced sign-in for features that need no account (films, search); offered him "buyer 也必须注册" as the alternative. SOON tag because the bundle does not exist — advertising a missing feature is its own review risk (2.3.1); no entry to it in the app until built.
+**Next steps**: his answer; then build.
+
 ## 2026-12-10 19:00 UTC — phase874: agent or buyer on first open — design, awaiting the owner
 
 **Objective**: owner: 「第一次下载的user 必须选择agent或者buyer 不能skip 如果是agent 必须要注册 不能skip 同时在选择页面要写清楚作为agent / buyer 分别的benefit 是什么 可以干什么 now design it」.
