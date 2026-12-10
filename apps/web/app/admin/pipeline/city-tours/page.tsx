@@ -11,31 +11,33 @@
  * Cities are few, so everything is read and searched in the browser.
  */
 
+import { loadFilmSummaries, loadOpenMacSteps, pickFilms } from '@/lib/communities/tour-films';
 import {
   foldTourActivity,
   newerTimestamp,
   sortByLastActivity,
   tourState,
 } from '@/lib/communities/tour-index';
-import { filmThumb, loadFilmWatches } from '@/lib/communities/tour-watches';
+import { filmThumb } from '@/lib/communities/tour-watches';
 import { createServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
+import { AddPlace } from '../../_components/AddPlace';
 import CommunityNearbyTable, {
   type CommunityNearbyRow,
 } from '../community-nearby/CommunityNearbyTable';
-
-import { AddCity } from './AddCity';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCityToursPage() {
   const sb = createServiceClient();
-  const [cities, runs, assemblies, pois, watches] = await Promise.all([
-    sb.from('cities').select('id, name, slug, state, updated_at').order('name'),
+  const [cities, runs, assemblies, pois, macSteps] = await Promise.all([
+    sb.from('cities').select('id, name, state, updated_at').order('name'),
     sb.from('city_tour_runs').select('city_id, status, updated_at'),
-    sb.from('city_tour_assemblies').select('city_id, status, updated_at, error, cf_stream_uid'),
+    sb
+      .from('city_tour_assemblies')
+      .select('id, city_id, status, created_at, updated_at, error, cf_stream_uid'),
     sb.from('city_pois').select('city_id, status'),
-    loadFilmWatches(sb),
+    loadOpenMacSteps(sb),
   ]);
   for (const r of [cities, runs, assemblies, pois]) {
     if (r.error) throw new Error(`city tour index query failed: ${r.error.message}`);
@@ -48,10 +50,18 @@ export default async function AdminCityToursPage() {
     assemblies: asCommunity(assemblies.data),
     pois: asCommunity(pois.data),
   });
+  const picks = pickFilms((assemblies.data ?? []).map((a) => ({ ...a, placeId: a.city_id })));
+  const summaries = await loadFilmSummaries(
+    sb,
+    'city_tour_assemblies',
+    [...picks.values()].map((p) => p.id),
+  );
 
   const now = Date.now();
   const rows: CommunityNearbyRow[] = (cities.data ?? []).map((c) => {
     const a = activity.get(c.id);
+    const pick = picks.get(c.id);
+    const summary = pick ? summaries.get(pick.id) : undefined;
     const lastActivityAt = newerTimestamp(a?.lastActivityAt ?? null, c.updated_at);
     return {
       id: c.id,
@@ -60,26 +70,23 @@ export default async function AdminCityToursPage() {
       state: c.state,
       stage: a?.stage ?? null,
       runCount: a?.runCount ?? 0,
-      poiCount: a?.poiCount ?? 0,
-      poiApproved: a?.poiApproved ?? 0,
-      videosReady: a?.videosReady ?? 0,
-      videosFailed: a?.videosFailed ?? 0,
+      cut: pick && summary ? { ...summary, offAir: pick.offAir } : null,
+      review: pick?.review ?? false,
+      macStep: macSteps.get(c.id) ?? null,
       lastActivityAt,
       lastActivityLabel: formatAge(lastActivityAt, now),
       film: tourState(a, now),
-      thumb: a?.lastCut?.outcome === 'live' ? filmThumb(a.lastCut.uid) : null,
-      // The app names a city film two ways, by where it was watched.
-      watches: (watches.get(`city/${c.slug}`) ?? 0) + (watches.get(`area-city:${c.slug}`) ?? 0),
+      thumb: filmThumb(pick?.uid),
     };
   });
 
-  const withFilm = rows.filter((r) => r.videosReady > 0).length;
+  const withFilm = rows.filter((r) => r.cut && !r.cut.offAir).length;
   return (
     <div className="space-y-4">
       <p className="text-xs text-ink2">
-        {`${rows.length} cit${rows.length === 1 ? 'y' : 'ies'} · ${withFilm} with a finished film.`}
+        {`${rows.length} cit${rows.length === 1 ? 'y' : 'ies'} · ${withFilm} with a film on show.`}
       </p>
-      <AddCity />
+      <AddPlace />
       <CommunityNearbyTable rows={sortByLastActivity(rows)} kind="city" />
     </div>
   );

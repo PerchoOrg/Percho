@@ -13,6 +13,8 @@
  *
  * phase665: a seventh, Feedback — what people send from the app.
  * phase666: an eighth, FMLS — five years of the market, see `fmls/page.tsx`.
+ * phase871: Leads is off the bar (owner: 「去掉leads tab」); `/admin/leads`
+ * still answers at its address.
  *
  * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
  * the photo tables). Home Nearby (`/admin/pipeline/listing-nearby`) went with
@@ -23,7 +25,6 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 import {
   BarChart3,
   Building2,
-  Inbox,
   Landmark,
   LayoutDashboard,
   ListVideo,
@@ -73,7 +74,6 @@ const TABS: AdminNavTab[] = [
     href: '/admin/feedback',
     icon: <MessageSquare size={15} />,
   },
-  { id: 'leads', label: 'Leads', href: '/admin/leads', icon: <Inbox size={15} /> },
   { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
 ];
 

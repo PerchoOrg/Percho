@@ -1,6 +1,8 @@
 'use client';
 
 import { type AdminColumn, AdminTable } from '@/app/admin/_components/AdminTable';
+import type { FilmSummary } from '@/lib/communities/tour-films';
+import { formatLength } from '@/lib/communities/tour-films';
 import type { TourState } from '@/lib/communities/tour-index';
 import Link from 'next/link';
 
@@ -12,19 +14,19 @@ export type CommunityNearbyRow = {
   /** `community_tour_runs.status` of the newest run; null = never run. */
   stage: string | null;
   runCount: number;
-  poiCount: number;
-  poiApproved: number;
-  videosReady: number;
-  videosFailed: number;
+  /** The film on show (or, with none, the newest off-air cut); null = no film. */
+  cut: (FilmSummary & { offAir: boolean }) | null;
+  /** A ready off-air cut newer than the film on show, waiting for review. */
+  review: boolean;
+  /** A film step left for the Mac and not finished. */
+  macStep: { step: string; running: boolean } | null;
   lastActivityAt: string | null;
   /** Formatted on the server — see the note at the call site. */
   lastActivityLabel: string;
   /** Where the place stands, in a word (`tourState`). */
   film: TourState;
-  /** A frame of its newest film; null when it has none. */
+  /** A frame of the film described; null when it has none. */
   thumb: string | null;
-  /** Film watches in the app over the last 30 days. */
-  watches: number;
 };
 
 /** The state column: what to call it, how to colour it, where it sorts. */
@@ -36,6 +38,11 @@ const STATES: Record<TourState, { label: string; tone: string; rank: number }> =
   withdrawn: { label: 'Withdrawn', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 4 },
   none: { label: '—', tone: 'border-transparent text-ink2', rank: 5 },
 };
+
+/** A film cut but never put on show: `tourState` reads it as live. */
+const OFF_AIR = { label: 'Off air', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 3 };
+const stateOf = (r: CommunityNearbyRow) =>
+  r.film === 'live' && r.cut?.offAir ? OFF_AIR : STATES[r.film];
 
 /**
  * The pipeline's own status values, in the order they happen, with the label
@@ -95,16 +102,24 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
     // pipeline's own stage name follows only where it says something more —
     // which step a run is in, or stopped in.
     key: 'state',
-    header: 'Film',
-    sortValue: (r) => STATES[r.film].rank,
+    header: 'Status',
+    sortValue: (r) => stateOf(r).rank,
     render: (r) => {
-      const s = STATES[r.film];
+      const s = stateOf(r);
       const step = r.stage ? (STAGES[r.stage]?.label ?? r.stage) : null;
       return (
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className={`rounded-full border px-2 py-0.5 text-[11px] ${s.tone}`}>{s.label}</span>
           {(r.film === 'working' || r.film === 'stuck') && step && (
             <span className="text-ink2 text-xs">at {step}</span>
+          )}
+          {r.macStep && (
+            <span className="text-blue-600 text-xs">
+              Mac: {r.macStep.step} {r.macStep.running ? 'running' : 'queued'}
+            </span>
+          )}
+          {r.review && !r.cut?.offAir && (
+            <span className="text-amber-600 text-xs">new cut to review</span>
           )}
           {r.runCount > 1 && <span className="text-ink2 text-xs">{r.runCount} runs</span>}
         </span>
@@ -112,45 +127,50 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
     },
   },
   {
-    key: 'pois',
-    header: 'POIs',
+    key: 'photos',
+    header: 'Photos',
     align: 'right',
-    sortValue: (r) => r.poiCount,
+    sortValue: (r) => r.cut?.photos ?? -1,
     render: (r) =>
-      r.poiCount === 0 ? (
-        <span className="text-ink2">—</span>
+      r.cut ? (
+        <span className="tabular-nums">{r.cut.photos}</span>
       ) : (
-        <>
-          <span className="text-emerald-500">{r.poiApproved}</span>
-          <span className="text-ink2"> / {r.poiCount}</span>
-        </>
+        <span className="text-ink2">—</span>
       ),
   },
   {
-    // Finished films, from `tour_assemblies` — the thing the whole pipeline is
-    // for. This used to count `generated_videos` (the bucket-video pipeline),
-    // which is why every row read 0/0.
-    key: 'videos',
-    header: 'Cuts',
-    align: 'right',
-    sortValue: (r) => r.videosReady * 1000 + r.videosFailed,
+    // The film's parts as it plays them, each with its photos and seconds.
+    key: 'sections',
+    header: 'Parts',
+    sortValue: (r) => r.cut?.sections.length ?? -1,
     render: (r) =>
-      r.videosReady === 0 && r.videosFailed === 0 ? (
-        <span className="text-ink2">—</span>
+      r.cut ? (
+        <span className="flex max-w-[460px] flex-wrap gap-1">
+          {r.cut.sections.map((s) => (
+            <span
+              key={s.name}
+              className="whitespace-nowrap rounded-md border border-line bg-bg px-1.5 py-0.5 text-[11px]"
+            >
+              {s.name} <span className="font-medium tabular-nums">{s.photos}</span>
+              <span className="text-ink2 tabular-nums"> · {Math.round(s.seconds)}s</span>
+            </span>
+          ))}
+        </span>
       ) : (
-        <>
-          <span className="text-emerald-500">{r.videosReady}</span>
-          {r.videosFailed > 0 && <span className="text-red-500"> +{r.videosFailed} failed</span>}
-        </>
+        <span className="text-ink2 text-xs">No film yet</span>
       ),
   },
   {
-    key: 'watches',
-    header: 'Watches, 30 d',
+    key: 'length',
+    header: 'Length',
     align: 'right',
-    sortValue: (r) => r.watches,
+    sortValue: (r) => r.cut?.seconds ?? -1,
     render: (r) =>
-      r.watches === 0 ? <span className="text-ink2">—</span> : <span>{r.watches}</span>,
+      r.cut ? (
+        <span className="tabular-nums">{formatLength(r.cut.seconds)}</span>
+      ) : (
+        <span className="text-ink2">—</span>
+      ),
   },
   {
     // The page hands rows down newest-touched-first, where "touched" means the
@@ -194,7 +214,7 @@ export default function CommunityNearbyTable({
         searchable={(r) => `${r.name} ${r.state ?? ''}`}
         emptyMessage="No cities yet."
         searchPlaceholder="Search cities…"
-        minWidth={980}
+        minWidth={1180}
       />
     );
   }
@@ -209,7 +229,7 @@ export default function CommunityNearbyTable({
       serverSearchParam="q"
       emptyMessage="No communities found."
       searchPlaceholder="Search all communities…"
-      minWidth={980}
+      minWidth={1180}
     />
   );
 }

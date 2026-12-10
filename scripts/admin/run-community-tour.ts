@@ -24,6 +24,7 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour windward --steps film   # a community's whole film, off air (phase871)
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble --off-air
  *                      # cut it without putting it on show; `pnpm film:review` shows and
  *                      # releases it (phase841)
@@ -137,6 +138,28 @@ const CITY_FILM_STEPS: readonly Step[] = [
 ];
 
 /**
+ * A community's film from nothing to an off-air cut (phase871): the two halves
+ * `pnpm tour:batch` runs, as one command — what the admin's "Start film" box
+ * queues on the Mac.
+ *
+ *   pnpm tour <slug> --steps film
+ */
+const COMMUNITY_FILM_STEPS: readonly Step[] = [
+  'research',
+  'resolve',
+  'photos',
+  'ingest',
+  'listings',
+  'schools',
+  'tag',
+  'around',
+  'plan',
+  'generate',
+  'explore',
+  'assemble',
+];
+
+/**
  * A bare `pnpm tour <slug> --city`: the city's highlights and their photos
  * from every source, described and filtered (phase849). `profile`, `script`
  * and the cut follow by name.
@@ -192,8 +215,8 @@ function parseArgs(): {
   }
   const raw = flagValue(argv, 'steps');
   const steps = raw
-    ? raw === 'film' && argv.includes('--city')
-      ? [...CITY_FILM_STEPS]
+    ? raw === 'film'
+      ? [...(argv.includes('--city') ? CITY_FILM_STEPS : COMMUNITY_FILM_STEPS)]
       : (raw.split(',').map((s) => s.trim()) as Step[])
     : argv.includes('--city')
       ? [...CITY_DEFAULT_STEPS]
@@ -214,8 +237,8 @@ function parseArgs(): {
     notesOnly: argv.includes('--notes-only'),
     fresh: argv.includes('--fresh'),
     // A city's cut is always off air: only the owner puts a city on show
-    // (`film:review live`, or Put on show on the page).
-    offAir: argv.includes('--off-air') || argv.includes('--city'),
+    // (`film:review live`, or Put on show on the page). So is a whole film.
+    offAir: argv.includes('--off-air') || argv.includes('--city') || raw === 'film',
     ...(agentFilm ? { agentFilm } : {}),
   };
 }

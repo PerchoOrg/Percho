@@ -48,6 +48,10 @@ export function AdminNav({ tabs }: { tabs: AdminNavTab[] }) {
               <Link
                 key={t.id}
                 href={t.href}
+                // Fetched when clicked, never ahead: a list read early is a
+                // list read stale (phase871 — the City tab showed 8 cities
+                // until a reload showed 10).
+                prefetch={false}
                 aria-current={isActive ? 'page' : undefined}
                 className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-3 text-sm transition sm:px-3 ${
                   isActive

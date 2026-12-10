@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 04:20 UTC — phase871: admin lists describe each film; a place box that starts the whole film; Leads tab off; City list no longer stale
+
+**Objective**: owner on /admin: 「去掉leads tab / community里 pois cuts watched数据不是每个都有 啥意思呢 你应该显示的是有多少照片被用 按照几个部分每个部分几张 多少时长 以及管线进行状态等等 / city也是一样 而且每次进去都是8个 刷新后才10个 / 加一个输入框输入后自动匹配库里的城市和社区 然后通过管线开始添加」.
+**Actions**:
+- `lib/communities/tour-films.ts` (+ test): `pickFilms` — per place, the film on show (newest ready cut not `isOffAir`), else the newest off-air cut; `review` when a ready off-air cut is newer than the one on show. `summarizeFilm` — shots, seconds and each part (the shot's `bucket`) in play order. `loadOpenMacSteps` — an unfinished `host_commands` tour-step per place.
+- Community and City lists (`CommunityNearbyTable`): POIs / Cuts / Watches, 30 d → Photos, Parts ("Homes 6 · 28s" chips), Length; the Film column is Status and adds "Mac: <step> queued/running" and "new cut to review"; a place whose only cuts are off air reads "Off air" (tourState called it Live), with an Off air tile on the Community page. Thumbnails are the described film's. `loadFilmWatches` went with its column.
+- `AddPlace` above both lists (replaces the City tab's `AddCity` form): typing ≥2 letters asks `GET /api/admin/place-search` (`lib/communities/place-search.ts`) — cities from `city_geo_units` (110, every city the communities sit in) merged with `cities` by slug, communities by name, each marked started when it has a run. Started → Open; not → "Start film": a city with no row is added by `addCity` (POST /api/admin/city-tour), then a run is made and the `film` Mac step queued, and its page opens.
+- Community `film` Mac step: in `COMMUNITY_MAC_STEPS`; `pnpm tour <slug> --steps film` = the two halves `tour:batch` runs (research → … → around, plan → generate → explore → assemble), off air. The Mac's 120-minute limit for `film` applies.
+- Leads tab removed from the bar (`/admin/leads` still answers). AdminNav links `prefetch={false}`; `experimental.staleTimes.dynamic: 0` in next.config.
+- DEVLOG: three entries other sessions wrote out of order failed `devlog-order.test.ts` on main — phase867 (12-10 03:10) below 02:23/02:20, phase846.1 (12-09 17:55) below 17:48, phase844 (16:40) below 16:39; each moved up to its time, no text changed.
+**Decisions**: the "8 then 10" — the two missing were Roswell and Milton, the newest rows; the server query reads every city with no filter and a reload showed all ten, so the stale list came from the browser's router cache (a prefetched or recently visited page). Not reproduced; both caches are now off for the admin bar. Shots are counted, not distinct photos (a photo used twice is two). Length is the shots' durations added (Milton 2:05; the narration ends at 2:04.5); a community film's added end card is not counted.
+**Checked**: on the live database — cities: every film described (e.g. Milton 28 photos, 2:05, Overview 5 · Homes 6 · Schools 6 · Daily 3 · Outdoor 2 · Commute 6); 59 communities with a film, 2 with a newer cut waiting; search "law" → Lawrenceville (no row, 297 communities) + 8 communities, 115–200 ms. tsc (apps/web) clean, biome clean on the changed files, vitest 2137/2137.
+**Next**: the Mac's reporter runs `pnpm tour` from the reference worktree — it must be on this commit before a community "Start film" runs. Not yet clicked for any place.
+
 ## 2026-12-10 03:58 UTC — phase868.2: Milton's film on show
 
 **Objective**: owner on v3: 「上线」.
@@ -41,6 +55,17 @@ rotation, not on the way in.
 - Workers kickstarted twice (19:00 and 19:30 local) after the merges; all on main 1ab7f267.
 - Milton v3: run 6dbf2ae5 (v2's direction kept) → script passed on draft 3 of the fourth try (the first three tries traded the new rules against each other: the Crabapple Market and Birmingham Falls cases above, then a Homes line on a city view) → 28 shots; assembly f5b0d482, Stream 0cc6c007…, off air; narration 140 wpm, 10/10 lines, 1 sped up; music changes to "Maple Street" (ai-acoustic-maple-street-8924) at 78.5 s. Review page `demos/milton-city-review-v3/`.
 **Open on v3**: the dusk aerial with the white sky still plays mid-film (the band rule holds the opening and closing only); the closing aerial centres on one house with a pool; the horse line shows paddocks and pasture, no horse.
+
+## 2026-12-10 03:10 UTC — phase867: a city film opens on a wide, sharp photo of the place line 1 names; the identity check refuses a different kind of thing — Milton v2
+
+**Objective**: owner on Milton v1: 「第一个画面不好糊的 还有别的城市公共设施啥的 比如musume之类的吗」, then 「开头要对应地方 并且格局要有 做」.
+**Found**: v1 opened on a Commons photo "Big Creek Greenway Mile 4" (1920×1440: an 810 px 9:16 frame, then Seedance) filed under Milton City Hall by `shots`. Both script prompts asked for Seedance "on the opening first — only water, trees or sky". The identity check passed it ("Milton has boardwalk trails"): it asked only whether a photo COULD be of the place. The stone castle in v1 is Milton's Gnome Castle (Commons "Dwarf Castle, Milton GA") — my v1 note calling it another Milton was wrong. No museum inside Milton's limits (Google text search; the Alpharetta & Old Milton County one is in Alpharetta); inside: Milton Branch Library, two community centres, The Green at Crabapple Market, parks, stables, farms and vineyards.
+**Actions**:
+- `city-script.ts`: `openingProblems` — line 1's first shot is not Seedance, is of the place line 1 names (or the city's views), and is one of `openingPhotos` (description reads aerial/drone/overhead/panorama/skyline, 9:16 frame ≥ 1080 px) when any exist; both prompts list those ids as the OPENING and say Seedance never on it. Tests in `city-script.test.ts`.
+- `place-identity.ts`: a different kind of thing than the place (woods, a trail, a creek under a building; a building under a trail) is "no"; grounds, lawns, fields and aerials are the place. On 40 Milton photos: the trail under City Hall → no; a Cambridge High photo under Milton High and a Fields Crossroads marker under City Hall → no; every real one stayed yes.
+- Milton v2: `--steps story --from a1337de8 --notes` (open on City Hall from the air; Life = library, community centres, the Green, stables, farms; schools inside Milton only, no Innovation Academy) → run 6dbf2ae5: 29 resolved, script draft 5, 30 shots, 114 s; cut 891bbae0…, off air. Review page `demos/milton-city-review-v2/`.
+**Findings on v2 (for the owner)**: opens on the City Hall complex from the air under the population callout. The horse-country line plays over three Commons country roads: the direction named one stable (Sunny Brook, 2 usable photos of 8), and Crooked Creek Farm / Windsor Stables / the vineyards were never fetched. The commute line names "the Thomas Byrd Senior House" over a Commons "Old fireplace" (the house resolved to a church and was dropped). Income over a water-slide pool; the film ends on a dirt trail in Birmingham Park. FMLS neighbourhood photos are stored small (9:16 frames of 320–430 px).
+**Next steps**: his review; proposed — a beat whose places lack photos searches more places of its kind inside the limits (stables, farms); the closing shot held to the opening's rule; a line may name only a place the pipeline found.
 
 ## 2026-12-10 02:23 UTC — phase869: /builders — Waterside beside the headline, "Talk to us" a form; demo of three better-looking examples for /agents
 
@@ -65,17 +90,6 @@ rotation, not on the way in.
 **Actions**: `app/admin/fmls/page.tsx` `readTargets` reads `cities (id, name)` and, when a city target has no `city_id`, matches it by name — the same lowercase-name match the build script uses.
 **Decisions**: communities left as stored — none created since the build (0 active rows after 2026-12-06 23:47), and their match is the fuzzy name + place matcher, too heavy for every page load. A rebuild (`film:targets --apply`) refreshes them if that changes.
 **Next steps**: none.
-
-## 2026-12-10 03:10 UTC — phase867: a city film opens on a wide, sharp photo of the place line 1 names; the identity check refuses a different kind of thing — Milton v2
-
-**Objective**: owner on Milton v1: 「第一个画面不好糊的 还有别的城市公共设施啥的 比如musume之类的吗」, then 「开头要对应地方 并且格局要有 做」.
-**Found**: v1 opened on a Commons photo "Big Creek Greenway Mile 4" (1920×1440: an 810 px 9:16 frame, then Seedance) filed under Milton City Hall by `shots`. Both script prompts asked for Seedance "on the opening first — only water, trees or sky". The identity check passed it ("Milton has boardwalk trails"): it asked only whether a photo COULD be of the place. The stone castle in v1 is Milton's Gnome Castle (Commons "Dwarf Castle, Milton GA") — my v1 note calling it another Milton was wrong. No museum inside Milton's limits (Google text search; the Alpharetta & Old Milton County one is in Alpharetta); inside: Milton Branch Library, two community centres, The Green at Crabapple Market, parks, stables, farms and vineyards.
-**Actions**:
-- `city-script.ts`: `openingProblems` — line 1's first shot is not Seedance, is of the place line 1 names (or the city's views), and is one of `openingPhotos` (description reads aerial/drone/overhead/panorama/skyline, 9:16 frame ≥ 1080 px) when any exist; both prompts list those ids as the OPENING and say Seedance never on it. Tests in `city-script.test.ts`.
-- `place-identity.ts`: a different kind of thing than the place (woods, a trail, a creek under a building; a building under a trail) is "no"; grounds, lawns, fields and aerials are the place. On 40 Milton photos: the trail under City Hall → no; a Cambridge High photo under Milton High and a Fields Crossroads marker under City Hall → no; every real one stayed yes.
-- Milton v2: `--steps story --from a1337de8 --notes` (open on City Hall from the air; Life = library, community centres, the Green, stables, farms; schools inside Milton only, no Innovation Academy) → run 6dbf2ae5: 29 resolved, script draft 5, 30 shots, 114 s; cut 891bbae0…, off air. Review page `demos/milton-city-review-v2/`.
-**Findings on v2 (for the owner)**: opens on the City Hall complex from the air under the population callout. The horse-country line plays over three Commons country roads: the direction named one stable (Sunny Brook, 2 usable photos of 8), and Crooked Creek Farm / Windsor Stables / the vineyards were never fetched. The commute line names "the Thomas Byrd Senior House" over a Commons "Old fireplace" (the house resolved to a church and was dropped). Income over a water-slide pool; the film ends on a dirt trail in Birmingham Park. FMLS neighbourhood photos are stored small (9:16 frames of 320–430 px).
-**Next steps**: his review; proposed — a beat whose places lack photos searches more places of its kind inside the limits (stables, farms); the closing shot held to the opening's rule; a line may name only a place the pipeline found.
 
 ## 2026-12-10 01:25 UTC — phase866: a new city's research adds the wide search to the direction's places; filmed communities and FMLS neighbourhoods by the city's limits — Milton's first cut, off air
 
@@ -351,15 +365,6 @@ rotation, not on the way in.
 **Open — his**: the portrait tile shows a paid option (Live portrait) that is "Not available yet" for most agents; the closing-page card on the video is the paid part (`video_share_enabled`) — the page does not say which is paid, as the live page says nothing is charged today.
 **Next steps**: on his word, `(site)/agents/page.tsx` with these blocks, the media under `public/site/`.
 
-## 2026-12-09 17:48 UTC — phase847.1: production OTA — the first film stays behind the opening question (phase847), 1.1.4 only
-
-**Objective**: ship phase847 (owner: 「ota」).
-**Actions**: phase847's one-file diff (`git diff ce7c316b^ ce7c316b -- apps/mobile`) applied with `git apply -3` on each runtime's last tag (phase846.1's); fingerprint, mobile tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before and after, nothing foreign between.
-- 1.1.4 (33) `8aeb975e…` on `ota/baa48954…` → group **`eac216e1-d7d9-42ed-99d9-62b75c5c746e`** (tagged). 1375/1375.
-- 1.1.3 (27) and 1.1.2 (25): not published. The patch conflicted on 27, and neither tree has the opening questions at all (no `OPENING_HOLD`, `answerOption` or `pickOpener` in `ota/e2a9c46d…` / `ota/ae081261…`) — there is nothing there for the change to act on.
-**Resolution**: live on the second cold start for 1.1.4, and only seen by someone opening the app for the first time (an answered question is not asked again). Rollback: `eas update:rollback --channel production` (runtime 8aeb975e). Not seen on a phone.
-**Next steps**: next narrow bases: 33 `ota/eac216e1…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
-
 ## 2026-12-09 17:55 UTC — phase846.1: production OTA — a Spotlight's Share opens the two-option panel (phase846), all three runtimes, narrow
 
 **Objective**: ship phase846 to the store app (owner: 「ota」).
@@ -369,6 +374,15 @@ rotation, not on the way in.
 - 1.1.2 (25) `e762540b…` on `ota/31f335fd…` → group **`ae081261-2d2b-436d-9f92-39232c4e8266`** (tagged). 1326/1326.
 **Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
 **Next steps**: next narrow bases: 33 `ota/baa48954…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
+
+## 2026-12-09 17:48 UTC — phase847.1: production OTA — the first film stays behind the opening question (phase847), 1.1.4 only
+
+**Objective**: ship phase847 (owner: 「ota」).
+**Actions**: phase847's one-file diff (`git diff ce7c316b^ ce7c316b -- apps/mobile`) applied with `git apply -3` on each runtime's last tag (phase846.1's); fingerprint, mobile tsc, vitest, publish, `tag-ota.sh`, `reset --hard`; `update:list` before and after, nothing foreign between.
+- 1.1.4 (33) `8aeb975e…` on `ota/baa48954…` → group **`eac216e1-d7d9-42ed-99d9-62b75c5c746e`** (tagged). 1375/1375.
+- 1.1.3 (27) and 1.1.2 (25): not published. The patch conflicted on 27, and neither tree has the opening questions at all (no `OPENING_HOLD`, `answerOption` or `pickOpener` in `ota/e2a9c46d…` / `ota/ae081261…`) — there is nothing there for the change to act on.
+**Resolution**: live on the second cold start for 1.1.4, and only seen by someone opening the app for the first time (an answered question is not asked again). Rollback: `eas update:rollback --channel production` (runtime 8aeb975e). Not seen on a phone.
+**Next steps**: next narrow bases: 33 `ota/eac216e1…`, 27 `ota/e2a9c46d…`, 25 `ota/ae081261…`.
 
 ## 2026-12-09 17:44 UTC — phase847: the first film stays behind the opening question — an answer re-deals from the card after it
 
@@ -384,18 +398,6 @@ rotation, not on the way in.
 **Actions**: `apps/mobile/app/agent/[id].tsx` — `share` on the agent's own Spotlight calls `openShareSheet` with the community (name, the Spotlight's poster, city), so it opens `AgentSharePanel`: "Send link" / "Download video", the same panel as a community or city card. The file is the server's existing share cut: `sharedFilm` already picks the agent's own live Spotlight of that community. The super admin on another agent's Spotlight keeps the old behaviour (that agent's link), since the panel sends the viewer's own link and file.
 **Verified**: mobile tsc 0, vitest lib/share + lib/agent 48. Biome reports import order / formatting in this file that predates the change (none on the lines touched); left as is. Not seen on a phone by me.
 **Next steps**: reaching Vivian's store build needs a production OTA, on the owner's word. Not done (proposed, unanswered): renaming "Download video" (it does not save to Photos) and fetching the file when the page opens.
-
-## 2026-12-09 16:39 UTC — phase845: Roswell's film rendered by the pipeline, off air, for the owner's review
-
-**Objective**: owner 「Roswell 视频给我review」 — the first city film no one wrote (phase843.2 stopped at `plan`).
-**Actions**: `pnpm tour roswell-ga --city --steps generate,assemble --off-air` (run 7d6d4b14): 10 clips (3 requeued), cut b561c440 — 10 shots, 109 s, off air. `pnpm film:review page roswell-city-review-v1 roswell-ga --city` → percho.co/demos/roswell-city-review-v1/index.html. No hand changes.
-**Findings for his review** (proposals only, nothing re-run — [[review-after-every-render]]):
-- Roswell Town Square carries three lines (#3 ranking, home value, 33 min to Downtown) — the photo shortage phase843.2 noted.
-- The schools line names Mountain Park and Sweet Apple Elementary over a Centennial High sign; Centennial is never said, Roswell High is said and never shown.
-- The film ends on a 394-space parking deck over the Table & Main restaurant sign — a weak last fact on a shop sign.
-- Exact figures are read out in full ("ninety-two thousand eight hundred thirty-three", "five hundred sixty-seven thousand one hundred dollars").
-- Life is two city projects; Canton Street, the river and the historic district are not in it.
-**Next steps**: his word on the film; the findings that he agrees with become script/plan rules, then Roswell is re-scripted by the pipeline. `film:review live roswell-ga --city` only on his word.
 
 ## 2026-12-09 16:58 UTC — phase844.1: production OTA — feed cold start (phase844), all three runtimes, narrow; web measured after deploy
 
@@ -430,6 +432,18 @@ rotation, not on the way in.
 **Decisions**: the cache keeps the server's body rather than the parsed pool so a later build's parser reads it as it reads the server. Deck cards are patched rather than re-dealt so nothing in front moves; a re-cut film in front restarts on the new cut — rare, and the old stream may be deleted. The 8 s first try only applies to the first attempt, so a slow network is not aborted forever.
 **Verification**: mobile tsc clean, vitest 1375/1375 (new `pool-cache.test.ts`, `refresh-media.test.ts`); web tsc clean, vitest 2034/2034; biome clean on the touched files (the packages' existing errors are elsewhere). Not seen on a phone.
 **Next steps**: production OTA on all three runtimes; after the web deploy, check a `cities`-less request is a CDN HIT on a second ask. E (keep the film behind the opening question) awaits the owner.
+
+## 2026-12-09 16:39 UTC — phase845: Roswell's film rendered by the pipeline, off air, for the owner's review
+
+**Objective**: owner 「Roswell 视频给我review」 — the first city film no one wrote (phase843.2 stopped at `plan`).
+**Actions**: `pnpm tour roswell-ga --city --steps generate,assemble --off-air` (run 7d6d4b14): 10 clips (3 requeued), cut b561c440 — 10 shots, 109 s, off air. `pnpm film:review page roswell-city-review-v1 roswell-ga --city` → percho.co/demos/roswell-city-review-v1/index.html. No hand changes.
+**Findings for his review** (proposals only, nothing re-run — [[review-after-every-render]]):
+- Roswell Town Square carries three lines (#3 ranking, home value, 33 min to Downtown) — the photo shortage phase843.2 noted.
+- The schools line names Mountain Park and Sweet Apple Elementary over a Centennial High sign; Centennial is never said, Roswell High is said and never shown.
+- The film ends on a 394-space parking deck over the Table & Main restaurant sign — a weak last fact on a shop sign.
+- Exact figures are read out in full ("ninety-two thousand eight hundred thirty-three", "five hundred sixty-seven thousand one hundred dollars").
+- Life is two city projects; Canton Street, the river and the historic district are not in it.
+**Next steps**: his word on the film; the findings that he agrees with become script/plan rules, then Roswell is re-scripted by the pipeline. `film:review live roswell-ga --city` only on his word.
 
 ## 2026-12-09 09:08 UTC — phase843.2: the city pipeline run end to end on Roswell, through `plan`
 
