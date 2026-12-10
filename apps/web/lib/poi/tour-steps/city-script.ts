@@ -592,7 +592,7 @@ THE FILM
 
 SAYING NUMBERS
 - Aloud, a figure is ROUNDED and in words: "about ninety-three thousand people", "around five hundred seventy thousand dollars", "just over half an hour". Never read an exact figure digit by digit. A year is written in digits ("1839"), never spelled out.
-- A drive time from FACTS is "without traffic": say so, or say "off-peak" — never as how long the commute takes.
+- A drive time from FACTS reads "~37 min · 55 at rush": the first is off-peak, the second at rush hour — say which one you use. One reading "without traffic" is just that: say so, or say "off-peak" — never as how long the commute takes.
 - The exact figure goes on the CALLOUT over the shot: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters"}. At most one callout a line; only a figure from FACTS or a place's FACT, with its source. Not every line needs one.
 
 SEEDANCE — optional: "seedance": true on at most 3 shots in the film, the opening shot first. Only a photo that is water, trees or sky in motion — a river, a waterfall, a lake, a canopy — with no people, no readable sign and no building front filling the frame.

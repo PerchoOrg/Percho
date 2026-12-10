@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 00:03 UTC — phase865: a city's drives off-peak and at rush from Google's Routes service; Roswell's card gets its third figure
+
+**Objective**: owner: 「roswell卡片上方只有两个数字」. The city card's third figure is the mean of `gettingAround`'s Downtown Atlanta `minutes` (off-peak, rush); the `profile` step (phase843) wrote OSRM free-flow rows ("about 33 min without traffic") with no `minutes`, so `driveCell` had nothing.
+**Options put to him**: A free-flow 33 min (not comparable — the eight hand cities count rush); B OSRM × the eight cities' ratios (off-peak 1.16×, rush 1.75×, tight across all eight) ≈ 48; C Google's traffic-aware Routes service (new paid Google API, CLAUDE.md §8). He chose 「c」.
+**Calibration**: Routes `TRAFFIC_AWARE_OPTIMAL`, departure a future Tuesday, against the hand figures — 10:00 read 44 / 48 / 34 (Alpharetta / Duluth / Peachtree Corners; hand 45 / 48 / 39), 08:00 read 66 / 53 (hand 65 / 53); 13:00 and 15:00 fit worse. So off-peak = Tuesday 10:00, rush = Tuesday 08:00, city's own zone.
+**Actions**:
+- `lib/cities/drive-times.ts`: `driveTimes(from, to, zone)` (two Routes calls, `GOOGLE_PLACES_API_KEY` — the key already had Routes enabled), `nextWeekdayAt` (at least a day ahead; DST-safe; tested), `driveValue` → "~37 min · 55 at rush" (the hand cities' wording).
+- `tour-steps/city-profile.ts`: anchors carry their zone (`ANCHORS` exported); rows with `minutes` from Google; OSRM free-flow only if Google fails (warning on the run).
+- Prompts (`story.ts` Commute beat, `city-script.ts` SAYING NUMBERS): a drive figure is off-peak then rush; "without traffic" only where it says so.
+- `scripts/admin/city-drives.ts` (`pnpm city:drives <slug> [--apply]`): redo just the anchor rows on a stored profile. Run on Roswell: downtown 24 mi ~37 · 55, airport ~47 · 65, Buckhead ~27 · 39, Perimeter ~23 · 31 (Google's road miles are 1–2 mi longer than OSRM's).
+**Verified**: production `/api/mobile/feed` → roswell-ga `$567K · A− · 46 min drive to downtown` (Peachtree Corners, same distance, 46).
+**Cost**: 8 traffic-aware Routes calls a city (≤ ~$0.12), only when `profile` or `city:drives` runs.
+**Not done**: the eight hand cities keep their hand figures (Google would move them a few minutes; not asked). Roswell's film says nothing about the drive changing — its Commute line was written from the free-flow figure and stays as on show.
+
 ## 2026-12-09 23:25 UTC — phase864: landing page "How it works" — three app screenshots the same size on desktop
 
 **Objective**: owner noticed the three app screenshots on the buyer landing page differ on desktop and asked whether the phone shows them the same; on hearing the phone shows three equal cards, he asked for 「三张一样的大小」.
