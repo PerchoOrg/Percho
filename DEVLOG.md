@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 03:10 UTC — phase867: a city film opens on a wide, sharp photo of the place line 1 names; the identity check refuses a different kind of thing — Milton v2
+
+**Objective**: owner on Milton v1: 「第一个画面不好糊的 还有别的城市公共设施啥的 比如musume之类的吗」, then 「开头要对应地方 并且格局要有 做」.
+**Found**: v1 opened on a Commons photo "Big Creek Greenway Mile 4" (1920×1440: an 810 px 9:16 frame, then Seedance) filed under Milton City Hall by `shots`. Both script prompts asked for Seedance "on the opening first — only water, trees or sky". The identity check passed it ("Milton has boardwalk trails"): it asked only whether a photo COULD be of the place. The stone castle in v1 is Milton's Gnome Castle (Commons "Dwarf Castle, Milton GA") — my v1 note calling it another Milton was wrong. No museum inside Milton's limits (Google text search; the Alpharetta & Old Milton County one is in Alpharetta); inside: Milton Branch Library, two community centres, The Green at Crabapple Market, parks, stables, farms and vineyards.
+**Actions**:
+- `city-script.ts`: `openingProblems` — line 1's first shot is not Seedance, is of the place line 1 names (or the city's views), and is one of `openingPhotos` (description reads aerial/drone/overhead/panorama/skyline, 9:16 frame ≥ 1080 px) when any exist; both prompts list those ids as the OPENING and say Seedance never on it. Tests in `city-script.test.ts`.
+- `place-identity.ts`: a different kind of thing than the place (woods, a trail, a creek under a building; a building under a trail) is "no"; grounds, lawns, fields and aerials are the place. On 40 Milton photos: the trail under City Hall → no; a Cambridge High photo under Milton High and a Fields Crossroads marker under City Hall → no; every real one stayed yes.
+- Milton v2: `--steps story --from a1337de8 --notes` (open on City Hall from the air; Life = library, community centres, the Green, stables, farms; schools inside Milton only, no Innovation Academy) → run 6dbf2ae5: 29 resolved, script draft 5, 30 shots, 114 s; cut 891bbae0…, off air. Review page `demos/milton-city-review-v2/`.
+**Findings on v2 (for the owner)**: opens on the City Hall complex from the air under the population callout. The horse-country line plays over three Commons country roads: the direction named one stable (Sunny Brook, 2 usable photos of 8), and Crooked Creek Farm / Windsor Stables / the vineyards were never fetched. The commute line names "the Thomas Byrd Senior House" over a Commons "Old fireplace" (the house resolved to a church and was dropped). Income over a water-slide pool; the film ends on a dirt trail in Birmingham Park. FMLS neighbourhood photos are stored small (9:16 frames of 320–430 px).
+**Next steps**: his review; proposed — a beat whose places lack photos searches more places of its kind inside the limits (stables, farms); the closing shot held to the opening's rule; a line may name only a place the pipeline found.
+
 ## 2026-12-10 01:25 UTC — phase866: a new city's research adds the wide search to the direction's places; filmed communities and FMLS neighbourhoods by the city's limits — Milton's first cut, off air
 
 **Objective**: owner 「milton」 (next city after Roswell, order of 2026-11-27), then 「做」 on the fixes below.
