@@ -34,6 +34,25 @@ const PHOTOS_PER_SHOT_PLACE = 6;
 const COMMONS_PER_SHOT = 3;
 /** A place further than this from city hall is not this city's. */
 const MAX_DISTANCE_M = 15_000;
+/** Places a beat about places of a kind should stand on (phase868). */
+const KIN_MIN_PLACES = 3;
+/** A place this few people have reviewed is not one a film names. */
+const KIN_MIN_REVIEWS = 10;
+/** The chapters told by places of a kind; schools, homes and roads are found their own way. */
+const KIN_CHAPTERS = new Set(['outdoor', 'daily', 'events', 'history', 'downtown']);
+/** One shop, restaurant or bar is never a kind a film shows more of. */
+const COMMERCIAL_TYPE = /restaurant|cafe|bar|store|shop|food|bakery|grocery|supermarket/;
+
+/** What to search to find more places of a Google type: "stable" → "stables". PURE. */
+export function kindOf(primaryType: string | null): string | null {
+  if (!primaryType) return null;
+  if (/^(point_of_interest|establishment|tourist_attraction|premise|geocode)$/.test(primaryType))
+    return null;
+  if (COMMERCIAL_TYPE.test(primaryType)) return null;
+  const words = primaryType.replace(/_/g, ' ');
+  if (/s$/.test(words)) return words;
+  return /[^aeiou]y$/.test(words) ? `${words.slice(0, -1)}ies` : `${words}s`;
+}
 
 interface Beat {
   chapter: string;
@@ -147,6 +166,83 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     }
   }
 
+  /**
+   * A place found on the map, if it is one this city's film may show: stored,
+   * linked to the city and its photos fetched. `why` says why not.
+   */
+  type Found = Awaited<ReturnType<typeof searchText>>[number];
+  const takePlace = async (
+    place: Found | undefined,
+    fallbackName: string,
+    bucket: string,
+  ): Promise<{ poiId: string | null; why: string; name?: string; photos?: number }> => {
+    const at = place?.location
+      ? { lat: place.location.latitude, lng: place.location.longitude }
+      : null;
+    const transitOrSchool = /school|transit|station|highway|route/i.test(
+      (place?.types ?? []).join(' '),
+    );
+    if (!place?.id) return { poiId: null, why: 'nothing on the map' };
+    if (place.types?.some((t) => ADMINISTRATIVE_TYPES.has(t)))
+      return { poiId: null, why: 'an area, not a place' };
+    if (
+      isReligiousPlace({
+        name: place.displayName?.text ?? fallbackName,
+        primaryType: place.primaryType ?? null,
+        types: place.types ?? null,
+      })
+    )
+      return { poiId: null, why: 'a place of worship' };
+    if (at && haversineMeters(centre, at) > MAX_DISTANCE_M)
+      return { poiId: null, why: 'too far from the city' };
+    if (at && !transitOrSchool && insideLimits(limits, at) === false)
+      return { poiId: null, why: "outside the city's limits" };
+    const { data: poi, error } = await sb
+      .from('pois')
+      .upsert(
+        {
+          google_place_id: place.id,
+          display_name: place.displayName?.text ?? fallbackName,
+          formatted_address: place.formattedAddress ?? null,
+          primary_type: place.primaryType ?? null,
+          types: place.types ?? null,
+          rating: place.rating ?? null,
+          user_ratings_total: place.userRatingCount ?? null,
+          raw_place: asJson(place),
+          location: at ? `(${at.lng},${at.lat})` : null,
+          refreshed_at: new Date().toISOString(),
+        },
+        { onConflict: 'google_place_id' },
+      )
+      .select('id')
+      .single();
+    if (error || !poi) return { poiId: null, why: `not stored: ${error?.message ?? 'no row'}` };
+    await mustWrite(
+      "link a wanted picture's place",
+      sb.from('city_pois').upsert(
+        {
+          city_id: city.id,
+          poi_id: poi.id,
+          intent_bucket: bucket,
+          status: 'approved',
+          distance_m: at ? Math.round(haversineMeters(centre, at)) : null,
+        },
+        { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
+      ),
+    );
+    const got = await fetchPhotosForPoi(CITY_SCOPE, city.id, poi.id, {
+      max: PHOTOS_PER_SHOT_PLACE,
+      actor: 'service',
+      topUp: true,
+    });
+    return {
+      poiId: poi.id,
+      why: '',
+      name: place.displayName?.text ?? fallbackName,
+      photos: got.fetched + got.reused,
+    };
+  };
+
   const beatPlaces: Record<string, string[]> = {};
   const found: Array<Record<string, unknown>> = [];
   const taken = new Set<string>();
@@ -175,71 +271,12 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
             center: centre,
             radiusMeters: 10_000,
           });
-          const at = place?.location
-            ? { lat: place.location.latitude, lng: place.location.longitude }
-            : null;
-          const transitOrSchool = /school|transit|station|highway|route/i.test(
-            (place?.types ?? []).join(' '),
-          );
-          if (!place?.id) why = 'nothing on the map';
-          else if (place.types?.some((t) => ADMINISTRATIVE_TYPES.has(t)))
-            why = 'an area, not a place';
-          else if (
-            isReligiousPlace({
-              name: place.displayName?.text ?? q,
-              primaryType: place.primaryType ?? null,
-              types: place.types ?? null,
-            })
-          )
-            why = 'a place of worship';
-          else if (at && haversineMeters(centre, at) > MAX_DISTANCE_M)
-            why = 'too far from the city';
-          else if (at && !transitOrSchool && insideLimits(limits, at) === false)
-            why = "outside the city's limits";
-          else {
-            const { data: poi, error } = await sb
-              .from('pois')
-              .upsert(
-                {
-                  google_place_id: place.id,
-                  display_name: place.displayName?.text ?? q,
-                  formatted_address: place.formattedAddress ?? null,
-                  primary_type: place.primaryType ?? null,
-                  types: place.types ?? null,
-                  rating: place.rating ?? null,
-                  user_ratings_total: place.userRatingCount ?? null,
-                  raw_place: asJson(place),
-                  location: at ? `(${at.lng},${at.lat})` : null,
-                  refreshed_at: new Date().toISOString(),
-                },
-                { onConflict: 'google_place_id' },
-              )
-              .select('id')
-              .single();
-            if (error || !poi) why = `not stored: ${error?.message ?? 'no row'}`;
-            else {
-              poiId = poi.id;
-              await mustWrite(
-                "link a wanted picture's place",
-                sb.from('city_pois').upsert(
-                  {
-                    city_id: city.id,
-                    poi_id: poi.id,
-                    intent_bucket: CHAPTER_BUCKET[beat.chapter] ?? 'other',
-                    status: 'approved',
-                    distance_m: at ? Math.round(haversineMeters(centre, at)) : null,
-                  },
-                  { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
-                ),
-              );
-              const got = await fetchPhotosForPoi(CITY_SCOPE, city.id, poi.id, {
-                max: PHOTOS_PER_SHOT_PLACE,
-                actor: 'service',
-                topUp: true,
-              });
-              row.place = place.displayName?.text ?? q;
-              row.photos = got.fetched + got.reused;
-            }
+          const took = await takePlace(place, q, CHAPTER_BUCKET[beat.chapter] ?? 'other');
+          why = took.why;
+          poiId = took.poiId;
+          if (took.poiId) {
+            row.place = took.name;
+            row.photos = took.photos;
           }
         } catch (err) {
           why = (err as Error).message.slice(0, 160);
@@ -278,7 +315,59 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     found.push(row);
   }
 
-  const result = { searches: found, beat_places: beatPlaces };
+  // A beat about a KIND of place told by one of it (phase868): Milton's "horse
+  // country" beat named Sunny Brook Stables, whose 8 photos left 2 a film can
+  // use, and the line played over country roads. A beat with fewer than
+  // `KIN_MIN_PLACES` places, in a chapter that is about places of a kind,
+  // takes the best-known others of its first place's kind inside the limits.
+  const kin: Array<Record<string, unknown>> = [];
+  for (const [bi, beat] of story.beats.entries()) {
+    if (!KIN_CHAPTERS.has(beat.chapter)) continue;
+    const own = new Set(beatPlaces[String(bi)] ?? []);
+    const homes: string[] = [];
+    for (const id of beat.highlights) {
+      const h = highlights.find((x) => x.story_id === id);
+      const poiId = h?.place_id ? await poiIdOf(sb, h.place_id) : null;
+      if (poiId) {
+        own.add(poiId);
+        homes.push(poiId);
+      }
+    }
+    if (own.size >= KIN_MIN_PLACES || homes.length === 0) continue;
+    const { data: first } = await sb
+      .from('pois')
+      .select('display_name, primary_type')
+      .eq('id', homes[0] as string)
+      .maybeSingle();
+    const kind = kindOf(first?.primary_type ?? null);
+    if (!kind) continue;
+    const query = `${kind} in ${city.name}, ${state}`;
+    const results = await searchText(query, { center: centre, radiusMeters: MAX_DISTANCE_M }).catch(
+      () => [],
+    );
+    const ranked = results
+      .filter((r) => r.id && (r.userRatingCount ?? 0) >= KIN_MIN_REVIEWS)
+      .filter((r) => !COMMERCIAL_TYPE.test(r.primaryType ?? ''))
+      .sort((a, b) => (b.userRatingCount ?? 0) - (a.userRatingCount ?? 0));
+    const added: string[] = [];
+    for (const r of ranked) {
+      if (own.size >= KIN_MIN_PLACES) break;
+      const took = await takePlace(
+        r,
+        r.displayName?.text ?? kind,
+        CHAPTER_BUCKET[beat.chapter] ?? 'other',
+      );
+      if (!took.poiId || own.has(took.poiId)) continue;
+      own.add(took.poiId);
+      const list = beatPlaces[String(bi)] ?? [];
+      list.push(took.poiId);
+      beatPlaces[String(bi)] = list;
+      added.push(`${took.name} (${took.photos ?? 0})`);
+    }
+    kin.push({ beat: bi + 1, query, added });
+  }
+
+  const result = { searches: found, kin, beat_places: beatPlaces };
   await saveStep(sb, run, 'shots', result);
   return {
     ok: true,
