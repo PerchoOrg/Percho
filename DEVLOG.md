@@ -51,6 +51,13 @@ rotation, not on the way in.
 **Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production`.
 **Next steps**: next narrow bases: 33 `ota/26aa074d…`, 27 `ota/9b40ede7…`, 25 `ota/b1113cc2…`.
 
+## 2026-12-10 22:57 UTC — phase889: where an agent's two features live — design, awaiting the owner
+
+**Objective**: owner after trying Community Picks on Metro: 「很不错 现在我们来完善它 / you页面太长了 community picks和new spotlight两个feature是agent专属的 很重要 怎么设计一下呢？」
+**Today**: an agent's You tab runs about four screens — MY SPOTLIGHTS, COMMUNITY PICKS, then the buyer's RECENT, YOUR PREFERENCES (five priority rows, what Percho sees, what you said, reset), sound, feedback, footer.
+**Design** (`apps/web/public/demos/agent-tab-v1/`): (A, recommended) a fifth tab "Agent" for agents only (Feed · Search · Saved · Agent · You): a big "New picks for a client" button, the three latest clients with See all, Spotlights as a row of tall covers led by "+ New spotlight", a red dot on the tab when a list has new homes; the agent's You becomes one screen — your card, Preferences (one row opening today's block), sound, feedback; RECENT dropped for agents. (B) no new tab: two large tiles at the top of You (Community Picks / Spotlights) plus the two create buttons, preferences folded to one row. Buyers unchanged in both. JS only.
+**Asked**: A or B; the tab's name (Agent / Studio / Clients); RECENT off for agents.
+
 ## 2026-12-10 22:40 UTC — phase885: buyer and agent sign-up pages laid out alike; agent card lines reordered
 
 **Objective**: owner: 「buyer account 和 agent account creation 页面应该是一致的」, and the agent card in the order 1 Branded community video tours… 2 Keep clients coming back… 3 More leads….
