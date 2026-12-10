@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 03:58 UTC — phase868.2: Milton's film on show
+
+**Objective**: owner on v3: 「上线」.
+**Actions**: `pnpm film:review live milton-ga --city` → assembly f5b0d482 (Stream 0cc6c007…) dated now and on show; the city went active. Checked: `GET /api/mobile/city/milton-ga` serves that stream as `videoUrl` and `bodyVideoUrl`; `/around` 200 (filled by the `page` step on run a1337de8). RELEASE.md under 2026-12-10.
+**Left as they were, by his choice**: v3's three open findings (the white-sky dusk aerial mid-film, the closing aerial on one house with a pool, paddocks without a horse).
+**Next**: Lawrenceville is next in the 2026-11-27 order; Atlanta waits on his A/B call (phase866 conversation).
+
 ## 2026-12-10 03:45 UTC — phase868: narration pace measured and held; two tracks for a long city film; closing, blank-band, same-kind and unseen-place rules — Milton v3
 
 **Objective**: owner on Milton v2: 「语速有点快？ 背景音乐也可以从新加的音乐里选择」, then 「做」 on the plan (with v2's three open findings).
