@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho for agents — example B (Martin's Landing)</title>
+<style>
+:root{--green:#0e4534;--ink:#111;--ink2:#5b5b5b;--line:#e2e2de;--well:#f3f3f0;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 17px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* note for the owner, not part of the page */
+.note{background:#fff7d6;border-bottom:1px solid #eadc9a;font:400 15px/1.6 -apple-system,"PingFang SC",sans-serif;color:#4a4220}
+.note .wrap{padding-top:12px;padding-bottom:12px}
+.note b{color:#2a2410}
+
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:26px;height:64px}
+.brand{display:flex;align-items:center;gap:9px;font:700 20px var(--ui);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px}
+.tabs{display:flex;gap:22px;font:500 15px var(--ui);color:var(--ink2)}
+.tabs a{text-decoration:none}
+.tabs .on{color:var(--green);box-shadow:inset 0 -2px 0 var(--green);padding-bottom:20px;margin-bottom:-22px}
+.bar .get{margin-left:auto}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:999px;background:var(--green);color:#fff !important;font:600 16px var(--ui);text-decoration:none}
+.btn.line{background:none;color:var(--green) !important;box-shadow:inset 0 0 0 1.5px var(--green)}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.eyebrow{font:700 13px var(--ui);letter-spacing:1.2px;text-transform:uppercase;color:var(--green)}
+h1{font:700 52px/1.06 var(--ui);letter-spacing:-1.2px;margin:12px 0 16px}
+h2{font:700 38px/1.12 var(--ui);letter-spacing:-.7px}
+h3{font:700 20px/1.3 var(--ui);letter-spacing:-.2px}
+.lede{font-size:20px;line-height:1.5;color:var(--ink2);max-width:30em}
+.sub{font-size:18px;color:var(--ink2);margin-top:10px;max-width:36em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.small{font-size:14px;color:var(--ink2);margin-top:12px}
+.band{padding:84px 0}
+.band.grey{background:var(--well)}
+
+/* a tour's frame: the app's card shape (1080 × 1576) */
+.frame{position:relative;aspect-ratio:1080/1576;border-radius:26px;overflow:hidden;background:#222;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 30px 60px -24px rgba(0,0,0,.35)}
+.frame video,.frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pill{position:absolute;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font:600 13px var(--ui);white-space:nowrap}
+.sound{top:14px;right:14px;background:rgba(255,255,255,.92);color:var(--ink);padding:8px 13px;cursor:pointer;border:0}
+.paused::after{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='white'/%3E%3C/svg%3E") center/30px no-repeat}
+figcaption{font-size:14px;color:var(--ink2);margin-top:12px;line-height:1.45}
+
+/* hero */
+.hero{padding:64px 0 76px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.hero figure{max-width:360px;justify-self:center;width:100%}
+
+/* share: two ways */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.way{background:#fff;border-radius:28px;padding:34px 34px 30px;display:flex;flex-direction:column}
+.way .stage{position:relative;height:470px;display:flex;justify-content:center;align-items:flex-start}
+.way .stage .frame{height:100%;width:auto}
+.way h3{margin-top:26px}
+.way p{color:var(--ink2);margin-top:6px}
+.chip{display:inline-block;font:700 12px var(--ui);letter-spacing:1px;text-transform:uppercase;color:var(--green);background:#e6efe9;border-radius:999px;padding:5px 11px;align-self:flex-start;margin-bottom:22px}
+.bubble{position:absolute;left:0;top:34px;width:236px;z-index:2;filter:drop-shadow(0 14px 24px rgba(0,0,0,.18))}
+.bubble .txt{background:#e9e9eb;border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:15px;line-height:1.35;margin-bottom:6px;width:max-content;max-width:100%}
+.bubble .link{background:#e9e9eb;border-radius:16px;overflow:hidden}
+.bubble .link img{width:100%;height:118px;object-fit:cover;object-position:center 40%}
+.bubble .link div{padding:8px 12px 10px;font-size:13px;line-height:1.3}
+.bubble .link b{display:block;font-size:14px}
+.bubble .link span{color:#7a7a7e}
+.arrow{position:absolute;left:206px;top:250px;z-index:2;color:var(--green)}
+.way .stage.link .frame{margin-left:110px}
+.where{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.where span{font:500 13px var(--ui);color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff}
+
+/* spotlight: photos in, tour out */
+.flow{display:grid;grid-template-columns:300px 60px 1fr;gap:10px;align-items:center;margin-top:44px}
+.picker{background:#fff;border-radius:28px;box-shadow:0 0 0 1px var(--line),0 24px 50px -26px rgba(0,0,0,.3);padding:16px 14px 16px}
+.picker .top{display:flex;justify-content:space-between;font:600 14px var(--ui);padding:2px 4px 12px}
+.picker .top span{color:var(--ink2);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.grid div{position:relative;aspect-ratio:1;background-size:cover;background-position:center;border-radius:3px}
+.grid div::after{content:"";position:absolute;right:4px;bottom:4px;width:17px;height:17px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:0 0 0 1.5px #fff}
+.picker .go{margin-top:14px;height:44px;border-radius:999px;background:var(--green);color:#fff;font:600 15px var(--ui);display:flex;align-items:center;justify-content:center}
+.picker .fine{font-size:11.5px;line-height:1.35;color:var(--ink2);margin-top:9px;text-align:center}
+.flow>*,.ways>*,.names>*{min-width:0}
+.to{display:flex;justify-content:center;color:var(--green)}
+.strip{overflow-x:auto;padding-bottom:6px}
+.strip .row{display:grid;grid-template-columns:3fr 3fr 1fr;gap:14px;min-width:640px}
+.strip .grp{display:flex;flex-direction:column;gap:10px}
+.strip .lab{font:600 13px var(--ui);color:var(--ink2);border-top:2px solid var(--line);padding-top:8px}
+.strip .grp.mine .lab{border-color:var(--green);color:var(--green)}
+.strip .grp.card .lab{border-color:var(--ink);color:var(--ink)}
+.strip .shots{display:flex;gap:6px}
+.strip .shots img{flex:1;min-width:0;aspect-ratio:1080/1576;object-fit:cover;border-radius:10px}
+.made{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.made div{border-top:1px solid var(--line);padding-top:14px}
+.made b{display:block;font-size:17px}
+.made span{color:var(--ink2);font-size:15px}
+
+/* your name travels */
+.names{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px}
+.names .frame{border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 40px -24px rgba(0,0,0,.35)}
+.names h3{font-size:18px;margin-top:16px}
+.names p{color:var(--ink2);font-size:15px;margin-top:4px}
+.ask{left:84.5%;top:34.5%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:6px 11px;font-size:12px}
+.tap{position:absolute;left:8%;right:8%;bottom:6%;background:#fff;border-radius:16px;padding:12px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.tap b{display:block;font-size:14px;margin-bottom:6px}
+.tap div{display:flex;gap:8px}
+.tap span{flex:1;text-align:center;border-radius:999px;background:var(--green);color:#fff;font-weight:600;padding:7px 0}
+.tap span+span{background:#e6efe9;color:var(--green)}
+.voice{background:linear-gradient(160deg,#16523f,#0b3326);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;padding:0 10%}
+.wave{display:flex;align-items:center;gap:4px;height:90px}
+.wave i{display:block;width:5px;border-radius:3px;background:rgba(255,255,255,.85)}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px;font:600 14px var(--ui);color:rgba(255,255,255,.8)}
+.seg span{padding:7px 18px;border-radius:999px}
+.seg .on{background:#fff;color:var(--green)}
+.voice small{color:rgba(255,255,255,.7);font-size:12.5px;text-align:center}
+
+/* start */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid var(--line);padding-top:16px}
+.steps li::before{content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font:700 15px var(--ui);align-items:center;justify-content:center;margin-bottom:12px}
+.steps b{display:block;font-size:18px}
+.steps span{color:var(--ink2);font-size:15px}
+
+.end{background:var(--green);color:#fff;text-align:center;padding:84px 0}
+.end h2{color:#fff;margin-bottom:26px}
+.end .btn{background:#fff;color:var(--green) !important}
+.end .small{color:rgba(255,255,255,.75)}
+footer{padding:34px 0;font-size:13px;color:var(--ink2);border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  h1{font-size:38px}
+  h2{font-size:30px}
+  .band{padding:60px 0}
+  .tabs{display:none}
+  .hero .wrap{grid-template-columns:1fr;gap:38px}
+  .ways{grid-template-columns:1fr}
+  .way{padding:26px 20px 24px}
+  .way .stage{height:420px}
+  .flow{grid-template-columns:1fr;gap:18px}
+  .picker{max-width:340px;justify-self:center;width:100%}
+  .to{transform:rotate(90deg)}
+  .names{grid-template-columns:1fr 1fr;gap:18px}
+  .made,.steps{grid-template-columns:1fr}
+  .strip .row{grid-template-columns:1fr;min-width:0;gap:18px}
+  .strip .grp.card .shots{width:32%}
+  .ask{left:auto;right:3%;transform:none;font-size:11px;padding:5px 9px}
+  .tap{padding:9px 10px;font-size:12px}
+}
+@media (max-width:430px){
+  .bubble{width:200px;top:18px}
+  .bubble .link img{height:96px}
+  .arrow{display:none}
+  .way .stage.link .frame{margin-left:92px}
+}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.opts a{text-decoration:none;border:1px solid #d9cc8c;border-radius:999px;padding:4px 12px;background:#fff;font-size:14px}.opts a.on{background:#2a2410;color:#fff;border-color:#2a2410}
+</style>
+</head>
+<body>
+
+<div class="note"><div class="wrap"><b>Demo · /agents 换例子 — B：Martin's Landing（Roswell, GA），Michael Reyes · Roswell Home Group。</b> 页面文字和结构跟线上一样，只换了例子。Michael Reyes 和 Roswell Home Group 是编的，头像是 AI 生成的人（不是真人），电话是 555 假号。"Your shots" 和开头的视频用的是 Percho 自己那条 Martin's Landing tour 的画面，"nearby" 三张是同一条 tour 里周边的画面（a trail nearby, the town's fireworks, a café）。结尾卡、分享视频的结尾页、水印都是用产品自己的代码画的；分享链接打开的样子是照真页面画的。<nav class="opts"><a href="/demos/agents-example-v1/index.html">总览</a><a href="/demos/agents-example-v1/a.html">A · Windward · Emily Carter</a><a class="on" href="/demos/agents-example-v1/b.html">B · Martin's Landing · Michael Reyes</a><a href="/demos/agents-example-v1/c.html">C · River Green · Grace Lin</a></nav></div></div>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#"><img src="/site/icon.png" alt="">Percho</a>
+  <nav class="tabs"><a href="#">Buyers</a><a class="on" href="#">Agents</a><a href="#">Builders</a><a href="#">About</a></nav>
+  <a class="btn sm get" href="#">Get the app</a>
+</div></header>
+
+<!-- 1. The headline beside a Spotlight playing -->
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">For agents</p>
+    <h1>The neighborhoods you sell, ready to send.</h1>
+    <p class="lede">Buyers ask about the neighborhood before they ask about the house. Send them the tour, with your name on it.</p>
+    <div class="cta">
+      <a class="btn" href="#">Get the iPhone app</a>
+      <a class="btn line" href="#spotlight">See how a Spotlight is made</a>
+    </div>
+    <p class="small">Free on the App Store. Everything is done on your phone.</p>
+  </div>
+  <figure>
+    <div class="frame" data-tour>
+      <video src="/demos/agents-example-v1/b/spotlight.mp4" poster="/demos/agents-example-v1/b/spotlight-poster.jpg" autoplay muted loop playsinline></video>
+      <button class="pill sound" type="button">Sound on</button>
+    </div>
+    <figcaption>A Neighborhood Spotlight of Martin's Landing, made from photos and clips taken on a phone. It ends on Michael's card.</figcaption>
+  </figure>
+</div></section>
+
+<!-- 2. Share: link or video -->
+<section class="band grey" id="share"><div class="wrap">
+  <p class="eyebrow">Share</p>
+  <h2>One tour, sent two ways.</h2>
+  <p class="sub">Tap share on any neighborhood in the app and pick one.</p>
+  <div class="ways">
+    <div class="way">
+      <span class="chip">Send link</span>
+      <div class="stage link">
+        <div class="bubble">
+          <div class="txt">Here's the neighborhood I mentioned</div>
+          <div class="link">
+            <img src="/demos/agents-example-v1/b/spotlight-poster.jpg" alt="">
+            <div><b>Martin's Landing</b><span>percho.co</span></div>
+          </div>
+        </div>
+        <svg class="arrow" width="56" height="40" viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c14 0 30 6 40 24"/><path d="M34 30l10 3 2-10"/></svg>
+        <div class="frame"><img src="/demos/agents-example-v1/b/shared-page.jpg" alt="The shared tour open on a phone, with Michael's name and a Contact button"></div>
+      </div>
+      <h3>It opens on any phone, with your name on it.</h3>
+      <p>No app needed to watch. The tour plays in the page, and your name is under it.</p>
+    </div>
+    <div class="way">
+      <span class="chip">Download video</span>
+      <div class="stage">
+        <div class="frame" data-tour>
+          <video src="/demos/agents-example-v1/b/reel.mp4" poster="/demos/agents-example-v1/b/reel-poster.jpg" autoplay muted loop playsinline></video>
+        </div>
+      </div>
+      <h3>Post it where your buyers scroll.</h3>
+      <p>The tour as a video file, ready to post. It ends on a page with a code that opens Percho.</p>
+      <div class="where"><span>Instagram Reels</span><span>Facebook</span><span>Rednote</span><span>WeChat</span><span>A text</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3. Spotlight: photos in, tour out -->
+<section class="band" id="spotlight"><div class="wrap">
+  <p class="eyebrow">Neighborhood Spotlight</p>
+  <h2>Your photos in. A narrated tour out.</h2>
+  <p class="sub">Pick photos and clips of a neighborhood you know. Percho makes the tour: it cuts it, narrates it and adds what is nearby.</p>
+  <div class="flow">
+    <div class="picker">
+      <div class="top">New spotlight <span>8 selected</span></div>
+      <div class="grid">
+        <div style="background-image:url(/demos/agents-example-v1/b/p1.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p3.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p5.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p2.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p6.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p4.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p8.jpg)"></div>
+        <div style="background-image:url(/demos/agents-example-v1/b/p7.jpg)"></div>
+      </div>
+      <div class="go">Make spotlight</div>
+      <p class="fine">Where they were taken tells Percho the neighborhood.</p>
+    </div>
+    <div class="to"><svg width="40" height="24" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h32"/><path d="M27 4l8 8-8 8"/></svg></div>
+    <div class="strip"><div class="row">
+      <div class="grp mine"><span class="lab">Your shots</span><div class="shots">
+        <img src="/demos/agents-example-v1/b/f1.jpg" alt=""><img src="/demos/agents-example-v1/b/f2.jpg" alt=""><img src="/demos/agents-example-v1/b/f3.jpg" alt="">
+      </div></div>
+      <div class="grp"><span class="lab">What's nearby, added by Percho</span><div class="shots">
+        <img src="/demos/agents-example-v1/b/f4.jpg" alt=""><img src="/demos/agents-example-v1/b/f5.jpg" alt=""><img src="/demos/agents-example-v1/b/f6.jpg" alt="">
+      </div></div>
+      <div class="grp card"><span class="lab">Your card</span><div class="shots">
+        <img src="/demos/agents-example-v1/b/f7.jpg" alt="">
+      </div></div>
+    </div></div>
+  </div>
+  <div class="made">
+    <div><b>No editing</b><span>You choose the photos. Percho puts them in order and writes the words.</span></div>
+    <div><b>More than your photos</b><span>The square, the parks and the shops around it, narrated with yours.</span></div>
+    <div><b>Yours alone</b><span>Your name is on it, and only you can change it.</span></div>
+  </div>
+</div></section>
+
+<!-- 4. Where the agent's name shows -->
+<section class="band grey" id="name"><div class="wrap">
+  <p class="eyebrow">Your brand</p>
+  <h2>Your name travels with the tour.</h2>
+  <p class="sub">Wherever a Spotlight is watched, the buyer knows whose it is and how to reach you.</p>
+  <div class="names">
+    <div>
+      <div class="frame">
+        <img src="/demos/agents-example-v1/b/portrait.jpg" alt="Michael's photo in the corner of a tour">
+        <span class="pill ask">Ask Michael</span>
+        <div class="tap"><b>Michael Reyes · Roswell Home Group</b><div><span>Call</span><span>Email</span></div></div>
+      </div>
+      <h3>On the card in the app</h3>
+      <p>Your name, or your face, sits on the tour. A buyer taps it to call or email you.</p>
+    </div>
+    <div>
+      <div class="frame"><img src="/demos/agents-example-v1/b/end-card.jpg" alt="The end of the tour: Michael's card"></div>
+      <h3>At the end of the tour</h3>
+      <p>The last thing a buyer sees is you: your photo, your name, your brokerage.</p>
+    </div>
+    <div>
+      <div class="frame"><img src="/demos/agents-example-v1/b/closing.jpg" alt="The last page of the video file, with Michael's card and a code"></div>
+      <h3>On the video you post</h3>
+      <p>It ends on the place, your card and a code that opens Percho.</p>
+    </div>
+    <div>
+      <div class="frame voice">
+        <div class="wave"><i style="height:22%"></i><i style="height:48%"></i><i style="height:74%"></i><i style="height:40%"></i><i style="height:92%"></i><i style="height:60%"></i><i style="height:30%"></i><i style="height:82%"></i><i style="height:52%"></i><i style="height:68%"></i><i style="height:26%"></i><i style="height:58%"></i><i style="height:86%"></i><i style="height:44%"></i><i style="height:20%"></i></div>
+        <div class="seg"><span>Percho</span><span class="on">Mine</span></div>
+        <small>Narration</small>
+      </div>
+      <h3>In your own voice</h3>
+      <p>Record a short sample in the app and the tour is narrated in your voice. Or keep Percho's.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5. Start -->
+<section class="band"><div class="wrap">
+  <h2>Start in a minute</h2>
+  <ol class="steps">
+    <li><b>Get the app</b><span>Percho, free on the App Store.</span></li>
+    <li><b>Say you are an agent</b><span>You, then your account, then "I'm an agent". Your name, brokerage, and a phone or email.</span></li>
+    <li><b>Share, or make a Spotlight</b><span>Open any neighborhood and tap share. Or tap New spotlight and pick your photos.</span></li>
+  </ol>
+</div></section>
+
+<section class="end"><div class="wrap">
+  <h2>Send the neighborhood, not just the listing.</h2>
+  <a class="btn" href="#">Get the iPhone app</a>
+  <p class="small">Free on the App Store.</p>
+</div></section>
+
+<footer><div class="wrap">Percho · demo page, not the live site</div></footer>
+
+<script>
+// A tap on a tour pauses it and a tap starts it again (phase819). The headline
+// tour's sound is its own button.
+document.querySelectorAll('[data-tour]').forEach((f) => {
+  const v = f.querySelector('video');
+  const s = f.querySelector('.sound');
+  f.addEventListener('click', (e) => {
+    if (e.target === s) return;
+    if (v.paused) { v.play(); f.classList.remove('paused'); } else { v.pause(); f.classList.add('paused'); }
+  });
+  if (s) s.addEventListener('click', () => {
+    v.muted = !v.muted;
+    if (!v.muted) { v.currentTime = 0; v.play(); f.classList.remove('paused'); }
+    s.textContent = v.muted ? 'Sound on' : 'Mute';
+  });
+});
+</script>
+</body>
+</html>
