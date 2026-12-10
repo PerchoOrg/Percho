@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 23:50 UTC — phase887.1: production OTA — "I'm moving", fuller cards, agent's feed without a question (phase887), all three runtimes, narrow
+
+**Objective**: ship phase887 (owner: 「ota」).
+**Actions**: phase887's app diff (`72a99395`) with `git apply -3` on phase885.1's tags; own install, fingerprint, tsc, vitest, publish, `tag-ota.sh`; `update:list` before and after, nothing foreign between. 27 and 25 took `app/welcome.tsx` only — their feed has no opening questions (no `agentNow`), so the feed half has nothing to change there.
+- 1.1.4 (33) `8aeb975e…` → group **`80a0447c-7063-468e-86e3-36f70b920dee`** (tagged). 1379/1379. `welcome.tsx` and `feed.tsx` equal main's.
+- 1.1.3 (27) `d4a72525…` → group **`78d28944-c7ae-45a9-9023-692dfed24520`** (tagged). 1330/1330.
+- 1.1.2 (25) `e762540b…` → group **`a3a66b5c-6400-44b1-9fd4-d8f2e458d8ce`** (tagged). 1330/1330.
+**Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production`. A fresh install's first launch still runs 33's embedded JS (old question with "I'm an agent") until a store build from main.
+**Next steps**: next narrow bases: 33 `ota/80a0447c…`, 27 `ota/78d28944…`, 25 `ota/a3a66b5c…`.
+
 ## 2026-12-10 23:30 UTC — phase887: "I'm moving", fuller cards, and an agent's feed opens with no question
 
 **Objective**: owner on phase885 (his phone): 「不要说I am buying a home, instead say I am moving 不一定buy可能rent 可能旅居」; 「第一个页面的里两个部分都有很多空白 能稍微减少空白的比例吗」; 「agent开始看卡片第一张还是出现了a quick question」.
