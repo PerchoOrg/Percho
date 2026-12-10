@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-10 02:20 UTC — phase868: /admin/fmls finds a city added after the targets were built
+
+**Objective**: owner: 「roswell为啥不在admin的city里」.
+**Found**: `cities` has Roswell (created 2026-12-09 08:30) and Milton (2026-12-09 23:59), both with a `ready` city cut, and `/admin/pipeline/city-tours` lists all ten cities. The gap is `/admin/fmls`: `film_targets.city_id` is written once by `scripts/admin/build-film-targets.ts` (built 2026-12-06 23:47), so both rows had `city_id = null` and the Cities table showed them "Not in Percho".
+**Actions**: `app/admin/fmls/page.tsx` `readTargets` reads `cities (id, name)` and, when a city target has no `city_id`, matches it by name — the same lowercase-name match the build script uses.
+**Decisions**: communities left as stored — none created since the build (0 active rows after 2026-12-06 23:47), and their match is the fuzzy name + place matcher, too heavy for every page load. A rebuild (`film:targets --apply`) refreshes them if that changes.
+**Next steps**: none.
+
 ## 2026-12-10 03:10 UTC — phase867: a city film opens on a wide, sharp photo of the place line 1 names; the identity check refuses a different kind of thing — Milton v2
 
 **Objective**: owner on Milton v1: 「第一个画面不好糊的 还有别的城市公共设施啥的 比如musume之类的吗」, then 「开头要对应地方 并且格局要有 做」.

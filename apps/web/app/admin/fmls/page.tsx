@@ -53,7 +53,7 @@ const PHASE = 1;
 
 /** The phase's film targets, each with whether Percho has it and has filmed it. */
 async function readTargets(sb: ReturnType<typeof createServiceClient>): Promise<FilmTargetRow[]> {
-  const [targets, films, cityFilms] = await Promise.all([
+  const [targets, films, cityFilms, cities] = await Promise.all([
     readAllPages((from, to) =>
       sb
         .from('film_targets')
@@ -82,10 +82,18 @@ async function readTargets(sb: ReturnType<typeof createServiceClient>): Promise<
         .order('id')
         .range(from, to),
     ),
+    sb.from('cities').select('id, name'),
   ]);
+  if (cities.error) throw new Error(`cities: ${cities.error.message}`);
   const filmed = new Set([...films.map((f) => f.community_id), ...cityFilms.map((f) => f.city_id)]);
+  // `city_id` is written once, when the targets are built: a city added to
+  // Percho after that (Roswell, Milton) is matched here by name instead.
+  const cityId = new Map((cities.data ?? []).map((c) => [c.name.toLowerCase(), c.id]));
   return targets.map((t) => {
-    const perchoId = t.community_id ?? t.city_id;
+    const perchoId =
+      t.community_id ??
+      t.city_id ??
+      (t.kind === 'city' ? (cityId.get(t.name.toLowerCase()) ?? null) : null);
     return {
       kind: t.kind === 'city' ? 'city' : 'community',
       fmlsKey: t.fmls_key,
