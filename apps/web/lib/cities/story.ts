@@ -322,7 +322,7 @@ WHAT MAKES IT GOOD
 - THE HOOK: the one true story people tell about this city — how it got its name, who lived or married there, what it made, what happened there. Find it, put it in the film, and say where it happened.
 - A STORY, not a list: each beat leads to the next; the viewer should feel what living here is like and come away knowing the basics.
 - Every beat carries something concrete and checkable — a year, a figure, a name. No praise words (vibrant, charming, thriving, nestled, boasts, massive, bustling, affluent, picturesque); say the fact instead of the adjective.
-- Few places, told well: 7 to 10 highlights carry the whole film. A highlight is a real place you can photograph. Better one place shown three ways than three places shown once.${
+- Few places, told well: 7 to 10 highlights carry the whole film. A highlight is a real place you can photograph. Each highlight belongs to ONE beat — the script tells a place once — and within its beat it may be shown two or three ways.${
     ctx.research
       ? ' Choose them from RESEARCH: a highlight\'s "id" is its RESEARCH id (R1, R2 …), and its facts are RESEARCH\'s — leave "facts" empty. Research marks the places it thinks carry the film ("priority": hero, supporting) and what the camera should show ("hook").'
       : ''
@@ -648,6 +648,21 @@ export function storyProblems(
   for (const [i, b] of story.beats.entries()) {
     for (const id of b.highlights) {
       if (!ids.has(id)) problems.push(`beat ${i + 1} names ${id}, which is not a highlight`);
+    }
+  }
+  // The script tells a place once (phase891): a direction that puts one
+  // place under three beats asks for a script no draft can write — Johns
+  // Creek's put The Boardwalk under beats 1, 3 and 9, and 27 drafts failed.
+  const beatsOf = new Map<string, number[]>();
+  for (const [i, b] of story.beats.entries()) {
+    for (const id of new Set(b.highlights)) beatsOf.set(id, [...(beatsOf.get(id) ?? []), i + 1]);
+  }
+  for (const [id, beats] of beatsOf) {
+    if (beats.length > 1) {
+      const name = story.highlights.find((h) => h.id === id)?.name ?? id;
+      problems.push(
+        `${name} (${id}) is under beats ${beats.join(', ')} — a place is told once; give each of those beats its own place`,
+      );
     }
   }
   return problems;

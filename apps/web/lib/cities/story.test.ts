@@ -67,7 +67,7 @@ const answer = (
 // 95 s: Overview 22 (23%), Life 18 (19%), Schools 20 (21%), Homes 19 (20%), Commute 16 (17%).
 const good: Beat[] = [
   beat('overview', 10, ['H1'], ['#3']),
-  beat('signature', 12, ['H1']),
+  beat('signature', 12),
   beat('outdoor', 10),
   beat('downtown', 8),
   beat('schools', 10, ['S1', 'S2'], ['Top 2%']),
@@ -219,6 +219,15 @@ describe('storyProblems', () => {
     expect(storyProblems(parsed(good.slice(0, 8)), [])[0]).toContain('add up to 79 s');
     expect(storyProblems(parsed(good), ['Overview → Life → Schools → Homes → Commute'])).toContain(
       "the order Overview → Life → Schools → Homes → Commute is another city's — choose another",
+    );
+  });
+});
+
+describe('a place told once (phase891)', () => {
+  it('refuses a highlight under more than one beat', () => {
+    const story = parsed([...good.slice(0, 1), beat('signature', 12, ['H1']), ...good.slice(2)]);
+    expect(storyProblems(story, [])).toContain(
+      'Old Mill Park (H1) is under beats 1, 2 — a place is told once; give each of those beats its own place',
     );
   });
 });
