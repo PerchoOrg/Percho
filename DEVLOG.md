@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:05 UTC — phase910: after Follow, the client's page offers the app to sign up
+
+**Objective**: owner 「a」 on phase908's question — after a client follows a list, lead them to an account through the app (no web sign-up; phase820 keeps sign-up in the app).
+**Actions**: `/p/[code]` `Follow`: once "Done. We’ll email you…" shows, a pale-green card "Save these communities in the Percho app" — "Make an account to keep <agent>’s picks, the tours and every home you like in one place, on your phone." — and one button, "Get the app and sign up", to the same `watchCta` link the page's foot uses (`/app?s=share-<agent>`); in WeChat the button carries the Open-in-Safari words and note. No "free" (phase883's wording rule). web 2179 tests, typecheck and lint clean.
+
 ## 2026-12-11 04:04 UTC — phase909: a city's profile enhances the film — what the search found is taken as right; the narration follows its pictures
 
 **Objective**: owner after choosing the live Johns Creek film over the pipeline's: 「profile做成一个增强功能 假设数据是对的 除非找到明显的错误 绝大多数有素材就行 并且旁白要非常贴合画面」.

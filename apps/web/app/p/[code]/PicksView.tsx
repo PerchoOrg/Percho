@@ -93,6 +93,7 @@ export function PicksView({ page, cta }: { page: OpenPage; cta: WatchCta }) {
           code={page.code}
           count={page.places.length}
           agentFirst={agent.name.split(' ')[0] ?? agent.name}
+          cta={cta}
         />
 
         <a
@@ -492,7 +493,17 @@ function Film({ url, poster, onStart }: { url: string; poster: string; onStart: 
   );
 }
 
-function Follow({ code, count, agentFirst }: { code: string; count: number; agentFirst: string }) {
+function Follow({
+  code,
+  count,
+  agentFirst,
+  cta,
+}: {
+  code: string;
+  count: number;
+  agentFirst: string;
+  cta: WatchCta;
+}) {
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
@@ -507,9 +518,33 @@ function Follow({ code, count, agentFirst }: { code: string; count: number; agen
         Follow {count === 1 ? 'this community' : `these ${count} communities`}
       </h2>
       {state === 'done' ? (
-        <p className="mt-1 text-[14px] text-[#5E5E5E]">
-          Done. We’ll email you when a home lists in your budget here.
-        </p>
+        <>
+          <p className="mt-1 text-[14px] text-[#5E5E5E]">
+            Done. We’ll email you when a home lists in your budget here.
+          </p>
+          {/* Once they follow, the way to an account (phase910; owner: 「这里如果用户
+              选择follow communities可以给注册页面」, then 「a」 — sign-up stays in
+              the app, phase820). */}
+          <div className="mt-4 rounded-xl bg-[#E2EDE7] p-4">
+            <p className="text-[16px] font-bold" style={{ color: GREEN }}>
+              Save these communities in the Percho app
+            </p>
+            <p className="mt-1 text-[14px] leading-[1.45] text-[#2F3B35]">
+              Make an account to keep {agentFirst}’s picks, the tours and every home you like in one
+              place, on your phone.
+            </p>
+            <a
+              href={cta.href}
+              className="mt-3 block rounded-xl py-3 text-center text-[16px] font-semibold text-white"
+              style={{ background: GREEN }}
+            >
+              {cta.wechat ? cta.label : 'Get the app and sign up'}
+            </a>
+            {cta.wechat ? (
+              <p className="mt-1.5 text-center text-[12px] text-[#5E5E5E]">{cta.note}</p>
+            ) : null}
+          </div>
+        </>
       ) : (
         <form onSubmit={submit}>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
