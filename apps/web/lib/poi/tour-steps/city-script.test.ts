@@ -8,6 +8,7 @@ import {
   closingProblems,
   closingReserve,
   directedBeats,
+  fewerCards,
   figuresIn,
   fitCallout,
   isWideView,
@@ -981,5 +982,26 @@ describe('addCallouts (phase936)', () => {
       ],
     );
     expect(out?.shots.map((s) => s.callout?.big)).toEqual(['#12', undefined, undefined]);
+  });
+});
+
+describe('fewerCards (phase937)', () => {
+  const shot = (big?: string) => ({
+    photo: 'aaaaaaaa',
+    ...(big ? { callout: { type: 'stat', big, label: 'x' } } : {}),
+  });
+  it('drops years, keeps one card a line (a rank first) and a figure once', () => {
+    const out = fewerCards([
+      { say: 'a', shots: [shot('19 mi'), shot('#3'), shot('1839')] },
+      { say: 'b', shots: [shot('1853'), shot(), shot()] },
+      { say: 'c', shots: [shot('31 min'), shot('55 min')] },
+      { say: 'd', shots: [shot('#3'), shot('$567,100')] },
+    ]);
+    expect(out.map((l) => l.shots.map((s) => s.callout?.big ?? null))).toEqual([
+      [null, '#3', null],
+      [null, null, null],
+      ['31 min', null],
+      [null, '$567,100'],
+    ]);
   });
 });
