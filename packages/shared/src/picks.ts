@@ -116,11 +116,14 @@ export function conditionsWords(
 /**
  * What new picks are called until the agent names them (phase904; owner:
  * 「默认名字叫 community picks for xxx（filtering conditions）」):
- * "Community picks for Lily & Tom (Suwanee, $500K – $750K)".
+ * "Community picks for Lily & Tom (Suwanee, $500K – $750K)". Named for what
+ * they hold (phase918; owner: 「只有city在picks里 起名就city 混合就both 只有
+ * community 就community」): "City picks …", "City & community picks …".
  */
 export function picksName(
 	clients: readonly string[],
 	filters: Pick<FinderFilters, "where" | "price" | "kinds">,
+	places: { communities: number; cities: number } = { communities: 1, cities: 0 },
 ): string {
 	const names = clients.map(greetingName);
 	const who =
@@ -128,7 +131,13 @@ export function picksName(
 			? (names[0] ?? "")
 			: `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 	const conditions = conditionsWords(filters);
-	return [`Community picks${who ? ` for ${who}` : ""}`, conditions ? `(${conditions})` : null]
+	const what =
+		places.cities === 0
+			? "Community picks"
+			: places.communities === 0
+				? "City picks"
+				: "City & community picks";
+	return [`${what}${who ? ` for ${who}` : ""}`, conditions ? `(${conditions})` : null]
 		.filter(Boolean)
 		.join(" ");
 }

@@ -7,6 +7,7 @@
 import { picksName } from "@percho/shared/picks";
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { placeCounts } from "../../lib/agent/api";
 import { initials } from "../../lib/agent/picks";
 import type { PicksDraft } from "../../state/picks-draft";
 import { colors, radii } from "../../theme/tokens";
@@ -25,7 +26,11 @@ export function DraftRow({
 	const who = draft.clients.length > 0 ? draft.clients.join(", ") : "New picks";
 	const name = draft.nameEdited
 		? draft.name
-		: picksName(draft.clients, draft.filters);
+		: picksName(
+				draft.clients,
+				draft.filters,
+				placeCounts(draft.ticked, (id) => draft.tiles[id]),
+			);
 	const step = Math.min(4, draft.step);
 	const covers = draft.ticked.flatMap((id) => draft.tiles[id]?.cover ?? []);
 	return (

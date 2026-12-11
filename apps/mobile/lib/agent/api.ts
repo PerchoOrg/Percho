@@ -667,3 +667,12 @@ export function splitPlaces(
 		cityIds,
 	};
 }
+
+/** How many communities and cities those places are, for the picks' name (phase918). */
+export function placeCounts(
+	ids: readonly string[],
+	tileOf: (id: string) => Pick<PickTile, "kind"> | undefined,
+): { communities: number; cities: number } {
+	const { communityIds, cityIds } = splitPlaces(ids, tileOf);
+	return { communities: communityIds.length, cities: cityIds.length };
+}

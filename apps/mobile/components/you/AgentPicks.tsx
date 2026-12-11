@@ -2,14 +2,14 @@
  * FROM YOUR AGENT — the Community Picks an agent sent this buyer (phase912;
  * owner: 「buyer login后应该能看到share给他的community picks」, then 「a + b」).
  * Found by the account's email (`lib/you/agent-picks.ts`); nothing shows
- * until there is one. A row opens the page the agent sent, in the app's
- * browser sheet — the hearts and notes there reach the agent as before — and
- * the row reads again when the sheet closes.
+ * until there is one. A row opens the list in the app (`app/picks/[code].tsx`,
+ * phase918; owner: 「要in app 查看 不要跳转到网页最好」) — the hearts and notes
+ * there reach the agent as the web page's do — and the rows read again when
+ * the tab is shown.
  */
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { openLink } from "../../lib/open-link";
 import {
 	type BuyerPick,
 	buyerPickLine,
@@ -41,7 +41,12 @@ export function AgentPicks({ signedIn }: { signedIn: boolean }) {
 					<Pressable
 						key={p.code}
 						style={[styles.row, i === 0 && styles.rowFirst]}
-						onPress={() => void openLink(p.url).then(load)}
+						onPress={() =>
+							router.push({
+								pathname: "/picks/[code]",
+								params: { code: p.code },
+							})
+						}
 						accessibilityRole="button"
 					>
 						{p.covers[0] ? (

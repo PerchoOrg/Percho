@@ -73,6 +73,7 @@ import {
 	type PickTile,
 	type SavedPicks,
 	listSavedPicks,
+	placeCounts,
 	previewPicks,
 	sendPicks,
 	splitPlaces,
@@ -244,7 +245,9 @@ export default function SendPicksScreen() {
 		set({ filters: { ...now().filters, ...patch } });
 
 	// ── 3 ──
-	const name = d.nameEdited ? d.name : picksName(d.clients, d.filters);
+	const name = d.nameEdited
+		? d.name
+		: picksName(d.clients, d.filters, placeCounts(d.ticked, tileOf));
 
 	// ── moving ──
 	const go = (step: DraftStep) => {
@@ -292,8 +295,13 @@ export default function SendPicksScreen() {
 			saved: {
 				...(cur.savedId ? { id: cur.savedId } : {}),
 				name:
-					(cur.nameEdited ? cur.name : picksName(cur.clients, cur.filters)) ||
-					"Community picks",
+					(cur.nameEdited
+						? cur.name
+						: picksName(
+								cur.clients,
+								cur.filters,
+								placeCounts(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id)),
+							)) || "Community picks",
 				filters: cur.filters,
 				kind: cur.kind,
 				...places,

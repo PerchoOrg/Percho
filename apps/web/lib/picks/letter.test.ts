@@ -45,6 +45,18 @@ describe('picksName', () => {
     ).toBe('Community picks for Lily & Tom and Marcus (Suwanee, Johns Creek +2, Houses)');
     expect(picksName([], { where: [], price: [], kinds: [] })).toBe('Community picks');
   });
+  it('says city or both by what the picks hold (phase918)', () => {
+    const f = { where: ['Suwanee'], price: [], kinds: [] };
+    expect(picksName(['Lily'], f, { communities: 0, cities: 2 })).toBe(
+      'City picks for Lily (Suwanee)',
+    );
+    expect(picksName(['Lily'], f, { communities: 3, cities: 1 })).toBe(
+      'City & community picks for Lily (Suwanee)',
+    );
+    expect(picksName(['Lily'], f, { communities: 3, cities: 0 })).toBe(
+      'Community picks for Lily (Suwanee)',
+    );
+  });
 });
 
 describe('placesWords / letterTitle with cities (phase916)', () => {

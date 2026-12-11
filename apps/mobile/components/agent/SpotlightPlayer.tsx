@@ -16,6 +16,7 @@ export function SpotlightPlayer({
 	height,
 	width,
 	fit = "cover",
+	onStart,
 }: {
 	url: string;
 	poster: string;
@@ -24,6 +25,8 @@ export function SpotlightPlayer({
 	width?: number;
 	/** "contain" shows the whole frame, for material of any shape. */
 	fit?: "cover" | "contain";
+	/** Its first play — a client's picks tell the agent a tour was watched (phase918). */
+	onStart?: () => void;
 }) {
 	const [playing, setPlaying] = useState(false);
 	const [started, setStarted] = useState(false);
@@ -54,6 +57,7 @@ export function SpotlightPlayer({
 		}
 		takeOver(player, "spotlight page");
 		player.muted = false;
+		if (!started) onStart?.();
 		setStarted(true);
 		player.play();
 	};

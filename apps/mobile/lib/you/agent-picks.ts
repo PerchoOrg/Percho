@@ -48,3 +48,92 @@ export function buyerPickLine(
 	if (p.liked > 0) parts.push(`you liked ${p.liked}`);
 	return parts.join(" · ");
 }
+
+// ─── One list, read and answered in the app (phase918) ───────────────────────
+// The client page's own routes, `/api/picks/<code>/*`: the code is the right
+// to see and answer it, so no session goes along.
+
+export type BuyerPickHome = {
+	id: string;
+	price: number | null;
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	address: string | null;
+	photo: string | null;
+	mls: string | null;
+	office: string | null;
+	updatedAt: string | null;
+	isNew: boolean;
+};
+
+export type BuyerPickPlace = {
+	kind?: "community" | "city";
+	id: string;
+	slug: string;
+	name: string;
+	place: string;
+	cover: string;
+	price: string | null;
+	facts: string[];
+	homesAll: number;
+	reason: string | null;
+	film: { url: string; poster: string } | null;
+	homesInBudget: BuyerPickHome[];
+	reaction: { verdict: "like" | "pass" | null; note: string | null };
+};
+
+export type BuyerPickPage =
+	| { closed: true; agentName: string }
+	| {
+			closed: false;
+			code: string;
+			clientName: string;
+			title: string;
+			note: string | null;
+			criteria: string[];
+			agent: {
+				name: string;
+				brokerage: string | null;
+				phone: string | null;
+				email: string | null;
+				photoUrl: string | null;
+			};
+			places: BuyerPickPlace[];
+	  };
+
+export async function getPickPage(
+	code: string,
+): Promise<Result<{ page: BuyerPickPage }>> {
+	try {
+		const res = await fetch(
+			`${apiBase()}/api/picks/${encodeURIComponent(code)}`,
+		);
+		if (!res.ok)
+			return { ok: false, status: res.status, error: String(res.status) };
+		return { ok: true, data: (await res.json()) as { page: BuyerPickPage } };
+	} catch {
+		return { ok: false, status: 0, error: "network" };
+	}
+}
+
+/** A heart, a pass, a note — or what was looked at — as the page sends them. */
+export function answerPick(
+	code: string,
+	path: "react" | "seen",
+	body: {
+		communityId?: string;
+		verdict?: "like" | "pass" | null;
+		note?: string | null;
+		watched?: boolean;
+		homeId?: string;
+	},
+): Promise<boolean> {
+	return fetch(`${apiBase()}/api/picks/${encodeURIComponent(code)}/${path}`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	})
+		.then((r) => r.ok)
+		.catch(() => false);
+}
