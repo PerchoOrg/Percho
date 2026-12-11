@@ -30,6 +30,12 @@ Then 「大字改成Live there before you move there.」: the title is `VISION`.
 **Decisions**: no city for the team — not known to be Atlanta. The broker line kept (one sentence); the fair-housing line dropped from About (it has its own page and the footer says Equal Housing Opportunity).
 **Resolution**: typecheck, biome clean; local `next dev` at 1280 and 500 wide.
 
+## 2026-12-11 07:18 UTC — 1.2.0 (34) built, in TestFlight Internal, attached to ASC version 1.2.0 (not submitted)
+
+**Objective**: owner 「直接打包下一个正式发布版本」.
+**Actions**: EAS production build `174f8418-ce2b-478e-9b15-aa45e6b9260e` from main `0eb7c2ad` (clean detached checkout, own `pnpm install`), with the ASC API key env; the profile was regenerated with the new Push capability; buildNumber 33 → 34 committed (`bb2c9237`). `eas submit --id …` with the key put in `eas.json` for the call only (restored). ASC build `0f304142…` VALID, `usesNonExemptEncryption` false; added to TestFlight group Internal; ASC version 1.2.0 created (`d00cd727…`, MANUAL, PREPARE_FOR_SUBMISSION) with build 34 attached and a new What's New (features only: Community Picks for agents, buyers' picks in the app, new-home notifications, one back button and title). Screenshots and description carried over from 1.1.4.
+**Next steps**: his TestFlight check (push, picks links into the app) — installing 34 replaces the dev client; App Review on his word.
+
 ## 2026-12-11 07:10 UTC — phase942: Account — "Settings" holds Personal Voice; no phone-or-email hint
 
 **Objective**: owner: 「去掉account 里的 a phone number or an email is enough / 下面subtitle 的account 改成settings personal voice放到setting里面」.
