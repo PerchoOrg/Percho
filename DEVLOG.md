@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 22:46 UTC — phase960: Atlanta by the city pipeline — off air, review page; a city on downtown is not measured to it
+
+**Objective**: owner: 「下一个city atlanta」 — the city he had deferred (A one film / B per-neighbourhood films, 2026-12-10). Naming it as "the next city" taken as A: one city film by the pipeline, neighbourhoods in Homes.
+**Found before running**: `add-city` centres a city on its city hall; Atlanta's (33.7484, -84.3903) is 0.15 mi from the `Downtown Atlanta` anchor, so the profile step would have written "Downtown Atlanta · 0 mi" as the commute's first row and "0 mi … of downtown Atlanta" as the location note.
+**Code**:
+- `lib/cities/auto-profile.ts`: `anchorsAway` (pure, tested) drops a drive anchor within 3 straight-line miles of the city's centre; `locationNote`'s distance moved into `straightMiles`.
+- `city-profile.ts`: the profile measures only `anchorsAway`; the location note is from downtown or, when downtown is dropped, the county ("Fulton County, Georgia").
+- `lib/feed/glance.ts`: `driveCell` falls back to Hartsfield-Jackson ("drive to the airport") when a city has no downtown row, so Atlanta's card keeps three figures.
+**Actions**: `pnpm city:add "Atlanta" GA` → `atlanta-ga` (inactive, 92c7dbc1). `pnpm tour atlanta-ga --city --steps film --no-seedance` from ws1 with the reference env and `PERCHO_PYTHON`, run 4c3c780c, one pass, no failures: research 215 s; resolve 18 (3 dropped); profile 5 rankings, 5 history, 3 plans, 8 schools; Google photos 0; Commons 34 for 9 places; Site Photos 8; schools 0; listings 41 photos of 6 neighbourhoods; tag 211/212; Pictures 13 wanted, 10 places, 20 Commons; script one draft (note: line 6 holds a photo 7 s); plan 25 shots; 25 clips rendered locally; assembly ce66cc45 (Stream e0a43039…), off air; page step wrote 125 schools.
+**Result**: 11 lines, 25 shots of 14 places, 104 s, Overview → Homes → Life → Commute → Schools. Drives: airport 9 mi ~13 · 13 at rush, Buckhead 10 mi ~23 · 32, Perimeter 15 mi ~26 · 38, average trip 27 min.
+**Page**: `demos/atlanta-city-review-v1` with findings: airport 13 min at rush too (Google's answer); airport line's second shot a Concourse D night rendering; "Midtown Alliance" over a street sweeper with the worker's face; Inman Park aerial with an agent's red labels; Fox Theatre entrance with a display car and a "Natural Gas" banner; Schools holds Georgia Tech (a university), no elementary, Howard's first shot a skyline, North Atlanta's #56 from U.S. News 2024; opening "#2 Best Cities To Live" is Forbes 2025 on a world liveability list (2nd among U.S. cities, behind Honolulu); ends on Tech Tower, not a city view.
+**Not done**: `community:safety --cities` (active cities only — after it is on show).
+**Next steps**: his look; on 「上线」 `film:review live atlanta-ga --city`.
+
 ## 2026-12-11 22:45 UTC — phase958: Search and Saved write every place in three lines
 
 **Objective**: owner on `/demos/place-rows-v3`: 「改」.

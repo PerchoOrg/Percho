@@ -100,18 +100,37 @@ export function locationNote(
   anchor: { lat: number; lng: number; name: string },
 ): string {
   const rad = Math.PI / 180;
-  const dLat = (city.lat - anchor.lat) * rad;
   const dLng = (city.lng - anchor.lng) * rad;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(anchor.lat * rad) * Math.cos(city.lat * rad) * Math.sin(dLng / 2) ** 2;
-  const miles = 3958.8 * 2 * Math.asin(Math.sqrt(a));
+  const miles = straightMiles(city, anchor);
   const y = Math.sin(dLng) * Math.cos(city.lat * rad);
   const x =
     Math.cos(anchor.lat * rad) * Math.sin(city.lat * rad) -
     Math.sin(anchor.lat * rad) * Math.cos(city.lat * rad) * Math.cos(dLng);
   const bearing = (Math.atan2(y, x) / rad + 360) % 360;
   return `${Math.round(miles)} mi ${COMPASS[Math.round(bearing / 22.5) % 16]} of ${anchor.name}`;
+}
+
+function straightMiles(p: { lat: number; lng: number }, q: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180;
+  const dLat = (p.lat - q.lat) * rad;
+  const dLng = (p.lng - q.lng) * rad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(q.lat * rad) * Math.cos(p.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(a));
+}
+
+/**
+ * The drive anchors a city is not standing on. Atlanta's centre is its city
+ * hall, a few blocks from Five Points: "0 mi to downtown Atlanta" says
+ * nothing, so a city within 3 miles of an anchor is not measured to it.
+ * PURE.
+ */
+export function anchorsAway<A extends { lat: number; lng: number }>(
+  city: { lat: number; lng: number },
+  anchors: readonly A[],
+): A[] {
+  return anchors.filter((a) => straightMiles(city, a) >= 3);
 }
 
 /** A ranking is news for two years: this year's list or last year's. */
