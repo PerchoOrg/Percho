@@ -3,9 +3,10 @@
  * `SavedTile`s (`lib/saved/shelves.ts`) and leave what a tap means — open, or
  * pick for a comparison — to the tab, so Select works the same in every view.
  *
- * Both write a save in the three lines of `lib/place/lines.ts` (phase958): the
- * grid as `PlaceTile`, the kind a word tag on the photograph; the list as
- * `PlaceRow`, the kind leading the second line.
+ * Both write a save in the three lines of `lib/place/lines.ts` (phase958),
+ * the same words in both (phase961, owner: 「saved list 和grid保持文字一致格
+ * 式」): the grid as `PlaceTile`, the list as `PlaceRow` with the grid's 4:3
+ * photograph beside the lines — the kind a word tag on the photograph in both.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
@@ -76,7 +77,7 @@ export function SavedGrid(props: SavedViewProps) {
 	);
 }
 
-/** One row a save: a thumbnail and the same three lines, the kind leading the second. */
+/** One row a save: the grid's tile on its side — photograph and tag, then the same lines. */
 export function SavedList(props: SavedViewProps) {
 	return (
 		<View style={styles.list}>
@@ -87,8 +88,8 @@ export function SavedList(props: SavedViewProps) {
 					<PlaceRow
 						key={t.id}
 						{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
-						lines={t.lines}
-						kindWord={KIND_WORD[t.kind]}
+						lines={tileLines(t.lines, t.kind)}
+						corner={<PlaceTag word={KIND_WORD[t.kind]} />}
 						{...(foot ? { foot } : {})}
 						rule={i > 0}
 						dim={dim}

@@ -139,21 +139,6 @@ export function buildShelves(entries: readonly ShelfEntry[]): Shelves {
 	return { shelves: [...byPlace.values()], unplaced };
 }
 
-/** "2 homes · 1 community" — what is on the shelf, or "" when it is bare. */
-export function shelfCountLine(shelf: Shelf): string {
-	const homes = shelf.cards.filter((c) => c.kind === "listing").length;
-	const hoods = shelf.cards.filter((c) => c.kind === "community").length;
-	const parts: string[] = [];
-	if (homes) parts.push(`${homes} home${homes > 1 ? "s" : ""}`);
-	if (hoods) parts.push(`${hoods} ${hoods > 1 ? "communities" : "community"}`);
-	return parts.join(" · ");
-}
-
-/** The listing ids on a shelf — what its own "Compare N" hands to `/compare`. */
-export function shelfListingIds(shelf: Shelf): string[] {
-	return shelf.cards.filter((c) => c.kind === "listing").map((c) => c.id);
-}
-
 /**
  * One save as the grid, list and map views draw it (phase386).
  *

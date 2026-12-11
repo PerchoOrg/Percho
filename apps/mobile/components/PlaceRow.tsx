@@ -4,8 +4,10 @@
  * green — and a home's FMLS number under them. The Saved tab's List, a typed
  * search's answers and the cards under the Search map all draw this one.
  *
- * A row's photograph is too small for the kind's tag, so where kinds are
- * mixed the word leads the second line: "Community · Suwanee, GA".
+ * A square photograph is too small for the kind's tag, so on Search, where
+ * kinds are mixed, the word leads the second line: "Community · Suwanee, GA".
+ * The Saved list draws the grid's tile on its side instead (phase961, owner:
+ * 「saved list 和grid保持文字一致格式」): a 4:3 photograph with the tag on it.
  */
 import type { ReactNode } from "react";
 import {
@@ -25,6 +27,7 @@ import { Figures } from "./PlaceTile";
 export function PlaceRow({
 	imageUrl,
 	lines,
+	corner,
 	kindWord,
 	foot,
 	right,
@@ -37,6 +40,11 @@ export function PlaceRow({
 }: {
 	imageUrl?: string;
 	lines: PlaceLines;
+	/**
+	 * Drawn over the photograph's top left — the kind's tag. The photograph is
+	 * then the grid's 4:3, wide enough to hold it.
+	 */
+	corner?: ReactNode;
 	/** "Community" / "City" / "Home" — only where kinds are mixed. */
 	kindWord?: string;
 	/** A home's FMLS number. */
@@ -67,11 +75,12 @@ export function PlaceRow({
 				.filter(Boolean)
 				.join(", ")}
 		>
-			{imageUrl ? (
-				<Image source={{ uri: imageUrl }} style={styles.thumb} />
-			) : (
-				<View style={styles.thumb} />
-			)}
+			<View style={[styles.thumb, !!corner && styles.thumbWide]}>
+				{!!imageUrl && (
+					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+				)}
+				{!!corner && <View style={styles.corner}>{corner}</View>}
+			</View>
 			<View style={styles.body}>
 				<Text style={styles.name} numberOfLines={1}>
 					{lines.name}
@@ -111,8 +120,11 @@ const styles = StyleSheet.create({
 		width: 60,
 		height: 60,
 		borderRadius: 10,
+		overflow: "hidden",
 		backgroundColor: colors.surface2,
 	},
+	thumbWide: { width: 100, height: 75 },
+	corner: { position: "absolute", left: 5, top: 5 },
 	body: { flex: 1, minWidth: 0 },
 	name: { ...textStyles.headline, color: colors.ink },
 	line: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
