@@ -388,9 +388,10 @@ function Choice({
 
 const ICON = 'h-[22px] w-[22px] shrink-0';
 
+/** Red whether chosen or not (phase913; owner: 「preview的爱心是黑色的」). */
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`${ICON} text-[#B3261E]`} aria-hidden="true">
       <path
         d="M12 20.5s-7.5-4.4-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.6 3.4 4.3 6.8-1.8 4.8-9.3 9.2-9.3 9.2z"
         fill={filled ? 'currentColor' : 'none'}

@@ -45,7 +45,7 @@ import {
 	sendText,
 } from "../../../lib/agent/picks";
 import { useAgentStore } from "../../../state/agent";
-import { colors, explore, radii } from "../../../theme/tokens";
+import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
 export default function PickScreen() {
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
 	cardName: { ...textStyles.headline, color: colors.ink },
 	cardFigures: { ...textStyles.footnote, color: colors.ink2 },
 	answer: { ...textStyles.footnote, fontWeight: "700" },
-	liked: { color: colors.neg },
+	liked: { color: redline.saved },
 	passed: { color: colors.ink },
 	watched: { color: colors.accent },
 	unseen: { color: colors.ink3, fontWeight: "500" },

@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:34 UTC — phase913: no Done — the last send returns to the Agent tab; hearts red
+
+**Objective**: owner 「不要那个done 很丑 send 结束后就自动返回到agent页面」 and 「agent community picks preview的爱心是黑色的」.
+**Actions**: `app/agent/picks/new.tsx` — Done gone (both places). When the share sheet closes, that client counts as sent and the next unsent client is up; after the last, the draft is cleared and the app goes to the Agent tab (`dismissAll` + `navigate('/(tabs)/agent')`, as `agent/join.tsx` does). Any close counts — iOS reports some real shares as dismissed, which is what stuck phase911's page. Hearts: the pick row's summary ("♥ 2 · ✕ 1 · …") draws ♥ in the app's heart red (`redline.saved`, #FF3B4E), as do the cover marks and the list page's "♥ Liked" (were `colors.neg` brick); on the client's page the Like heart is red unchosen too (was black outline).
+**Decisions**: which "preview" he meant was not certain — the Agent tab's row summary or the client page opened by Preview as client — so both. A share the agent cancels now also ends the flow; the list is made and can be shared again from its page.
+**Next steps**: 「community picks允许选择city」 asked back (a city's own film as a pick, or the city filter); the sub-page header review is proposed to him.
+
 ## 2026-12-11 04:32 UTC — phase913: Johns Creek preview v2 — profile, script and cut again after phase909
 
 **Run** (ff37bdee, `--steps profile,script,plan,generate,assemble --no-seedance`, once, no error): profile 166 s — 2 rankings, 7 history, 3 plans, 5 schools, 0 dropped; script one draft, 11 lines, 32 shots of 14 places, 104 s, Overview → Life → Homes → Schools → Commute (note: the "Autrey Mill Middle School" false match again); plan 32 shots; generate 10 new clips, 12 reused; assemble ecc5c1ff, Stream 8dd6047d…, off air on the inactive preview city. Callouts: population, The Boardwalk's 20 acres, Cauley Creek's 203, home value, owner-occupied, Northview #8 in Georgia, 98.6% graduation, 30-minute trip.
