@@ -1,12 +1,12 @@
 /**
- * A place in a two-across grid (phase772): its cover, its name under it, then
- * where it is and what homes there ask. This is the Search finder's tile
- * (phase742); the Saved tab's Grid draws the same one, so the two grids read
- * as one. Until phase772 Saved drew its own — a taller photograph with the
- * name, the line above its card and every figure laid over the picture.
+ * A place in a two-across grid (phase772): its cover, and under it the three
+ * lines every place is written in on Search and Saved (phase958,
+ * `lib/place/lines.ts`) — its name, where it is, its figures with the price
+ * first in green. This is the Search finder's tile (phase742); the Saved
+ * tab's Grid and its city shelves draw the same one.
  *
- * What only Saved needs sits on the cover: the kind (Saved mixes cities,
- * communities and homes), the tick while selecting, the ring once picked.
+ * On the cover: the kind as a word tag (`PlaceTag`), the tick while
+ * selecting, the ring once picked.
  */
 import type { ReactNode } from "react";
 import {
@@ -15,9 +15,11 @@ import {
 	type StyleProp,
 	StyleSheet,
 	Text,
+	type TextStyle,
 	View,
 	type ViewStyle,
 } from "react-native";
+import { type PlaceLines, figuresLine } from "../lib/place/lines";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -30,9 +32,7 @@ interface Box {
 
 export function PlaceTile({
 	imageUrl,
-	title,
-	line,
-	price,
+	lines,
 	foot,
 	corner,
 	picked,
@@ -43,11 +43,8 @@ export function PlaceTile({
 	accessibilityLabel,
 }: {
 	imageUrl?: string;
-	title: string;
-	/** Where it is — the city, the county, a home's rooms. */
-	line?: string;
-	/** What homes there ask, in green after the line. */
-	price?: string;
+	/** Already cut to a tile's figures (`tileLines`). */
+	lines: PlaceLines;
 	/** A last small line — a home's FMLS number. */
 	foot?: string;
 	/** Drawn over the cover's top left. */
@@ -84,15 +81,14 @@ export function PlaceTile({
 				{picked && <View style={styles.ring} pointerEvents="none" />}
 			</View>
 			<Text style={styles.name} numberOfLines={1}>
-				{title}
+				{lines.name}
 			</Text>
-			{(!!line || !!price) && (
+			{!!lines.where && (
 				<Text style={styles.line} numberOfLines={1}>
-					{line}
-					{line && price ? " · " : null}
-					{price ? <Text style={styles.price}>{price}</Text> : null}
+					{lines.where}
 				</Text>
 			)}
+			<Figures lines={lines} style={styles.line} numberOfLines={2} />
 			{!!foot && (
 				<Text style={styles.foot} numberOfLines={1}>
 					{foot}
@@ -102,7 +98,44 @@ export function PlaceTile({
 	);
 }
 
-const RADIUS = 12;
+/**
+ * The figures line: the price in green, the rest after it in the line's own
+ * grey. Each figure carries no-break spaces, so a wrap moves one whole.
+ */
+export function Figures({
+	lines,
+	style,
+	numberOfLines,
+}: {
+	lines: PlaceLines;
+	style: StyleProp<TextStyle>;
+	numberOfLines: number;
+}) {
+	if (!figuresLine(lines)) return null;
+	return (
+		<Text style={style} numberOfLines={numberOfLines}>
+			{!!lines.price && <Text style={styles.price}>{lines.price}</Text>}
+			{lines.price && lines.figures.length > 0 ? " · " : null}
+			{lines.figures.join(" · ")}
+		</Text>
+	);
+}
+
+/**
+ * What a place is, in a word on its photograph — "Community", "City",
+ * "Home". A tag since phase404.25 (owner: 「city和community可以变成tag之类的
+ * 吗」); kept a word, not a drawn mark, in phase958 (「不要图标 还是文字tag」),
+ * and sentence case on a light chip — it was an uppercase tracked pill.
+ */
+export function PlaceTag({ word }: { word: string }) {
+	return (
+		<View style={styles.tag}>
+			<Text style={styles.tagTxt}>{word}</Text>
+		</View>
+	);
+}
+
+const RADIUS = 14;
 
 const styles = StyleSheet.create({
 	dim: { opacity: 0.34 },
@@ -113,7 +146,7 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
 	},
-	corner: { position: "absolute", left: 8, top: 8 },
+	corner: { position: "absolute", left: 7, top: 7 },
 	tick: {
 		position: "absolute",
 		right: 8,
@@ -139,9 +172,21 @@ const styles = StyleSheet.create({
 		...textStyles.headline,
 		fontSize: 16,
 		color: colors.ink,
-		marginTop: 6,
+		marginTop: 7,
 	},
 	line: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
 	price: { color: colors.accent, fontWeight: "600" },
-	foot: { ...textStyles.note, color: colors.ink3 },
+	foot: { ...textStyles.note, color: colors.ink3, marginTop: 1 },
+	tag: {
+		paddingHorizontal: 7,
+		paddingVertical: 3,
+		borderRadius: 6,
+		backgroundColor: colors.glass,
+	},
+	tagTxt: {
+		...textStyles.caption,
+		textTransform: "none",
+		letterSpacing: 0,
+		color: colors.ink,
+	},
 });
