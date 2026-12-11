@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:01 UTC — phase908: picks — three figures on one line, tours play in the in-app preview, Send by email or link; the client's page: "Explore this neighborhood", no side bars, larger answer buttons with drawn icons
+
+**Objective**: owner on phase904.1 (Metro): 「choose communities / preview里的3个数字被隐藏了一些 有办法在一行显示吗」; 「Preview里的视频没法播放」; 「最后应该支持send email或者share link」; 「watch tour改成explore this neighborhood」; 「发送给users的页面里视频点击了后左右有黑色的边框 并且几个图标都不正常 like not for us note 太小了」; 「这里如果用户选择follow communities可以给注册页面」.
+**Actions**:
+- App: every three-figure line (step 2's cards, the City/Community picker, the in-app client page, a list's community cards, saved picks) is one line that shrinks its words to 70% at most (`adjustsFontSizeToFit`).
+- Server: tiles carry `film` (the site's tour for the community, `filmsBySlug` over `fetchSiteData`); `ClientPage` plays it with `SpotlightPlayer` (300 pt) where the cover was — step 5's preview and a sent list's Preview.
+- Send (step 4's foot, step 5's "Send to …") asks "Email" or "Share link"; Email opens the mail app with the letter's title as subject and the note over the link (`emailUrl`, tested), the address left to the agent; either marks the client sent.
+- `/p/[code]`: the cover's button reads "Explore this neighborhood" with a drawn play mark; the film box is the tours' own shape (1080×1576, `object-cover`, ≤ 85 dvh) — no black side bars; Like / Not for us / Note are 56 px buttons with drawn icons (heart filled when chosen, cross, pencil) over their word.
+- Checks: mobile 1395, web 2180, typecheck and lint clean. Written as phase905; 905–907 were taken — renamed 908.
+**Asked, not built**: a sign-up after Follow. Sign-up on the web was removed in phase820 (the app only) — a page for it is a change to the auth flow (CLAUDE.md §8). Offered: after Follow, a "Get the app to save these" card into the app's sign-up (no auth change), or a web sign-up form on his word.
+**Not seen on a device.**
+
 ## 2026-12-11 03:49 UTC — phase907.1: Johns Creek stays on its live film — the owner prefers it to the pipeline's
 
 **Decision**: owner on `demos/jc-city-film-compare-v1`: 「不上线 现在的我感觉更好」. Live a502e510 stays; the preview cut 73e8f7b4 stays off air on the inactive `johns-creek-ga-preview`.

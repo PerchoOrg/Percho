@@ -52,6 +52,16 @@ export function homeSpecs(h: {
 		.join(" · ");
 }
 
+/**
+ * An email to the client, written in the phone's mail app (phase908): the
+ * letter's title as the subject, its note, the list's link. The agent fills
+ * in the address.
+ */
+export function emailUrl(title: string, note: string, url: string): string {
+	const body = note.trim() ? `${note.trim()}\n\n${url}` : url;
+	return `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
+
 /** What the agent sends with new homes: the message, then the list's link. */
 export function sendText(message: string, url: string): string {
 	const said = message.trim();
