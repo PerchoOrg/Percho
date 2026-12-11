@@ -1,3 +1,4 @@
+import { VISION } from '@/lib/copy/site';
 import { siteMetadata } from '../_components/metadata';
 
 /** Per request, as `/` is: the link card's picture comes from `fetchSiteData`, which a prerender cannot read. */
@@ -9,7 +10,8 @@ export const generateMetadata = () => siteMetadata({ title: 'About Percho', path
  * `/about` — the About tab (phase811): who Percho is and what it does, in three
  * paragraphs (phase939; owner: 「太复杂了 就写三段话 就行了 focus 在 who are we
  * and what we do」, and of phase938's head: 「第一段format只占据了左边」) — the
- * title on the left half, the words on the right. Not how the tours are made
+ * title (`VISION`; owner: 「大字改成Live there before you move there.」) on the
+ * left half, the words on the right. Not how the tours are made
  * (owner, 2026-12-08: 「不用说我们怎么做的什么AI-assisted」); no counts of what
  * Percho covers (2026-12-08).
  */
@@ -18,7 +20,7 @@ export default function AboutPage() {
     <div className="wrap about">
       <div>
         <p className="eyebrow">About</p>
-        <h1 className="pro">A listing shows you a house. Percho shows you where you would live.</h1>
+        <h1 className="pro">{VISION}</h1>
       </div>
       <div className="about-words">
         <p>
