@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 08:15 UTC — production OTA: phase947 to 1.1.4 (33), narrow
+
+**Objective**: owner 「ota」 after phase947.
+**Actions**: detached checkout of `ota/088fc6d4…` (c3c72fb7, what 33 runs) + phase947's four app files (`308e5c42`, applied cleanly), own `pnpm install --frozen-lockfile`; fingerprint `8aeb975e…` = 33's runtime; tsc 0, vitest 1409 passed. `eas update --channel production` → group `b3ac94f6-e7d7-4120-8296-da75ba9b0e5a`, tagged `ota/b3ac94f6…`; the update list shows nothing else since `088fc6d4`.
+**Decisions**: narrow, not from main — main carries 1.2.0's push (native, a different fingerprint). 1.1.2 / 1.1.3 got nothing (as with the last OTA). TestFlight 1.2.0 (34) not updated.
+**Next steps**: next narrow base for 33 is `ota/b3ac94f6…`. Arrives on the second cold start.
+
 ## 2026-12-11 08:00 UTC — phase947: New homes stand under their community; the buyer's picks card in the web's form
 
 **Objective**: owner on the "New for <client>" screen: 「这个页面重新设计一下 和community要关联一下」; and 「in app的buyer看到的community picks 格式还是老的 比如homes number还不是一个大button」.
