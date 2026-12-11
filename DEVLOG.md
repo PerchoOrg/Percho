@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 23:40 UTC — phase958: demo — one way to write a place on Search and Saved
+
+**Objective**: owner: 「search 和saved 页面里的community和city 还有home tag price 等等看上去有点乱糟糟的 能不能设计一个统一的样式 给我看demo」.
+**Found** (inventory of both tabs): the same community is drawn five ways — Finder tile (`PlaceTile`, sold range `$2.08M – $3.63M`), typed-search row (`glance.cells[0]`, `$589K` — for The River Club that is the Suwanee-wide figure), map rail card (no price), Saved List (`glanceFact`, bold 12 pt), Saved City shelf card (no price). Prices come in five formats and six colour/weight/position treatments; homes show specs on Search and the shelf but not in Saved Grid/List; location reads "Suwanee" / "Suwanee, GA" / "Suwanee, GA · Forsyth County"; five photo sizes and radii; uppercase pill kind tags only on some surfaces.
+**Actions**: `apps/web/public/demos/place-rows-v1/index.html` — the five appearances of The River Club now vs after, and now/after phones for Finder grid, typed results, map rail, Saved Grid / List / City. Real Suwanee communities and figures from production `GET /api/mobile/feed` + `/api/mobile/search` today; the two homes are stand-ins (made-up address, borrowed community photos).
+**Proposal drawn**: every place is three lines — name / where / figures, price first and green; a community's price is its range everywhere (one money format: `$535K–$746K`, `$2.1M`); a small grey kind word ("Community" / "City" / "Home for sale") above the name only where kinds mix; no uppercase pills; two photo shapes (4:3 tile, 60 pt square thumb); list rows on hairlines, no box, no chevron. Tiles carry the price and one figure, rows all three.
+**Not done**: no app code changed — awaits his word. Feed card, place pages and map marks untouched (map labels inherit uppercase from `caption` — noted, not drawn).
+
 ## 2026-12-11 21:50 UTC — phase957: Roswell's card has its third figure again; `city:drives` writes the runs' stored profile too
 
 **Objective**: owner: 「roswell还是只有两个数字」 — the city card printed price and schools, no drive to downtown, after phase865 had fixed it.
