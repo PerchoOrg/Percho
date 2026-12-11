@@ -43,6 +43,13 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
+## 2026-12-11 09:55 UTC — phase954: the email's links stop at `/go` — the app offered, the web one tap on
+
+**Objective**: owner: 「除了最底下的button 点击上面的一些按钮应给给一个下载注册的机会如果还没有 他们可以选择skip看网页though」.
+**Actions**: `apps/web/app/go/page.tsx` — Percho icon, "Live there before you move there.", a line on what the app holds (and that signing up with the email the list came to brings the picks — phase912), "Get the Percho app" → `/app?s=<source>` (counted), "Continue on the web ›" → the link's own page. noindex. `?to=` checked by `lib/zod/go-target.ts` (`/p/…` with `#slug`, `/v/…`, `/c/…`, `/city/…`; no host, no `//`, no query) — a bad one goes home, so no open redirect (tested). `mail.ts` `clientMail` takes `listPath` + `source` instead of `url` + `appUrl`; every home, cover, name and community button goes `/go?to=…&s=…`; the logo and the green app button go straight to `/app?s=`, Stop straight to unfollow (tested: no other href). Notifier passes them; its unused `pickUrl` import dropped.
+**Decisions**: everyone sees `/go`, app installed or not — the web cannot tell. Adding `/go/*` to the association file would let the app take it, but the store app (OTA `b3ac94f6`) does not know the path; it waits for the app to map `/go?to=` to its screen, then an OTA, then the AASA line. Remembering a "skip" was not asked for; not built.
+**Resolution**: web tsc 0; picks + go-target tests 52 passed; biome clean.
+
 ## 2026-12-11 09:35 UTC — phase953: the buyer email's links reviewed — homes to their page, logo, vision, the app
 
 **Objective**: owner on the test email: 「邮件里点击房子居然跳到地图上 重新review邮件里的链接 和布局 或许是一次下载app的机会 也可以加上percho的logo和vision」.

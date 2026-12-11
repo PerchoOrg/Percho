@@ -117,7 +117,8 @@ export const VISION = 'Live there before you move there.';
  * Every link in it goes somewhere of ours (phase953; owner: 「邮件里点击房子居然
  * 跳到地图上 重新review邮件里的链接 和布局 或许是一次下载app的机会 也可以加上
  * percho的logo和vision」): a home to its page, a community to its card on the
- * list, the logo and the app block to the App Store through `/app?s=`. Mail
+ * list, the logo and the app block to the App Store through `/app?s=`; the
+ * home and community links by way of `/go`, which offers the app (phase954). Mail
  * apps turn a bare street address into a map link, so each home is one link
  * and the address/phone detection is switched off.
  */
@@ -130,18 +131,25 @@ export function clientMail(p: {
   places?: readonly MailPlace[];
   /** `https://www.percho.co`, for a home's own page. */
   site: string;
-  url: string;
-  /** `https://www.percho.co/app?s=…`: the App Store, counted. */
-  appUrl: string;
+  /** The list's path, `/p/<code>`. */
+  listPath: string;
+  /** `picks-email-<agent>`: counts the app taps (`/app?s=`). */
+  source: string;
   stopUrl: string;
 }): { subject: string; text: string; html: string } {
   const groups = homesByPlace(p.homes, p.places ?? []);
   const head = `${capital(homesWord(p.homes.length))} ${wherePhrase(groups.map((g) => g.name))}`;
   const first = p.agentName.split(' ')[0] || p.agentName;
   const lead = `Just listed in your budget, in "${p.title}", the communities ${p.agentName} picked for you.`;
-  const linkOf = (g: (typeof groups)[number]) => (g.place ? `${p.url}#${g.place.slug}` : p.url);
-  const homeLink = (h: ClientHome, g: (typeof groups)[number]) =>
-    h.path ? `${p.site}${h.path}` : linkOf(g);
+  const appUrl = `${p.site}/app?s=${p.source}`;
+  // Every link but the app button and Stop passes `/go` first: the app is
+  // offered, the page is one tap on (phase954).
+  const go = (path: string) =>
+    `${p.site}/go?to=${encodeURIComponent(path)}&s=${encodeURIComponent(p.source)}`;
+  const pathOf = (g: (typeof groups)[number]) =>
+    g.place ? `${p.listPath}#${g.place.slug}` : p.listPath;
+  const linkOf = (g: (typeof groups)[number]) => go(pathOf(g));
+  const homeLink = (h: ClientHome, g: (typeof groups)[number]) => go(h.path ?? pathOf(g));
 
   const text = [
     `${head}.`,
@@ -161,7 +169,7 @@ export function clientMail(p: {
     ]),
     `Reply to this email to reach ${p.agentName}.`,
     '',
-    `Percho — ${VISION} Every neighborhood's tour, in the app: ${p.appUrl}`,
+    `Percho — ${VISION} Every neighborhood's tour, in the app: ${appUrl}`,
     '',
     `You get this because you followed this list on Percho. Stop these emails: ${p.stopUrl}`,
   ].join('\n');
@@ -217,7 +225,7 @@ export function clientMail(p: {
 <div style="display:none;max-height:0;overflow:hidden">${esc(lead)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F2F2"><tr><td align="center" style="padding:20px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td style="padding:0 4px 14px">
-    <a href="${esc(p.appUrl)}" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+    <a href="${esc(appUrl)}" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
       <td><img src="${esc(logo)}" alt="Percho" width="28" height="28" style="display:block;border:0;border-radius:7px"></td>
       <td style="padding-left:8px;font-family:${FONT};font-size:19px;font-weight:700;color:#111">Percho</td>
     </tr></table></a>
@@ -233,7 +241,7 @@ export function clientMail(p: {
     <img src="${esc(logo)}" alt="" width="44" height="44" style="display:block;border:0;border-radius:11px;margin:0 auto 12px">
     <div style="font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:28px;font-weight:700;color:#fff">${esc(VISION)}</div>
     <div style="margin:8px 0 18px;font-size:15px;line-height:21px;color:#CFE0D9">Every neighborhood's tour, what's for sale there, and your picks from ${esc(first)}, in the Percho app.</div>
-    <a href="${esc(p.appUrl)}" style="display:inline-block;padding:12px 26px;border-radius:12px;background:#fff;color:${GREEN};text-decoration:none;font-size:16px;font-weight:700">Get the Percho app</a>
+    <a href="${esc(appUrl)}" style="display:inline-block;padding:12px 26px;border-radius:12px;background:#fff;color:${GREEN};text-decoration:none;font-size:16px;font-weight:700">Get the Percho app</a>
   </td></tr></table>
   <p style="max-width:560px;margin:16px auto 0;font-family:${FONT};font-size:12px;line-height:17px;color:#737373">You get this because you followed this list on Percho. <a href="${esc(p.stopUrl)}" style="color:#737373">Stop these emails</a></p>
 </td></tr></table>

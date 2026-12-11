@@ -50,7 +50,7 @@ import {
   clientMail,
 } from '../../apps/web/lib/picks/mail.js';
 import { type PushHome, agentPush, buyerPush, buyerPushes } from '../../apps/web/lib/picks/push.js';
-import { inBudget, newHomes, pickUrl } from '../../apps/web/lib/picks/rules.js';
+import { inBudget, newHomes } from '../../apps/web/lib/picks/rules.js';
 import { type PushDevice, apnsFromEnv } from '../../apps/web/lib/push/apns.js';
 import type { PushMessage } from '../../apps/web/lib/push/payload.js';
 import { maskEmail } from '../../apps/web/lib/requests/ready-email.js';
@@ -518,9 +518,9 @@ async function once(dry: boolean): Promise<void> {
           homes: fresh,
           places: await placesOf(pick.code),
           site: HOST,
+          listPath: `/p/${pick.code}`,
           // Counted per agent, as the list page's app links are (phase933).
-          appUrl: `${HOST}/app?s=${`picks-email-${agent.slug ?? ''}`.slice(0, 40).replace(/-$/, '')}`,
-          url: pickUrl(HOST, pick.code),
+          source: `picks-email-${agent.slug ?? ''}`.slice(0, 40).replace(/-$/, ''),
           stopUrl: `${HOST}/api/picks/unfollow?token=${f.token}`,
         }),
         { name: `${agent.name} via Percho`, replyTo: agent.email },

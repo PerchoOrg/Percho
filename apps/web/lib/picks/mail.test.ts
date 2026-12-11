@@ -76,15 +76,15 @@ describe('clientMail', () => {
     agentBrokerage: 'Keller Williams',
     title: 'Suwanee under $750K',
     site: 'https://www.percho.co',
-    url: 'https://www.percho.co/p/abc',
-    appUrl: 'https://www.percho.co/app?s=picks-email-dana',
+    listPath: '/p/abc',
+    source: 'picks-email-dana',
     stopUrl: 'https://www.percho.co/api/picks/unfollow?token=t',
   };
 
   it('names where the homes are, links the list, says how to stop', () => {
     const m = clientMail({ ...base, homes: [home] });
     expect(m.subject).toBe('A new home in Harvest Park');
-    expect(m.text).toContain('https://www.percho.co/p/abc');
+    expect(m.text).toContain('https://www.percho.co/go?to=%2Fp%2Fabc&s=picks-email-dana');
     expect(m.text).toContain('Reply to this email to reach Dana Cole.');
     expect(m.text).toContain('unfollow?token=t');
     expect(m.html).toContain('unfollow?token=t');
@@ -100,8 +100,12 @@ describe('clientMail', () => {
     expect(m.html).toContain('https://x/hill.jpg');
     expect(m.html).toContain('10 min to GA-400');
     expect(m.html).toContain('3 for sale in your budget · 2 new');
-    expect(m.html).toContain('https://www.percho.co/p/abc#hillbrooke');
-    expect(m.text).toContain('See Hillbrooke and its tour: https://www.percho.co/p/abc#hillbrooke');
+    expect(m.html).toContain(
+      'https://www.percho.co/go?to=%2Fp%2Fabc%23hillbrooke&amp;s=picks-email-dana',
+    );
+    expect(m.text).toContain(
+      'See Hillbrooke and its tour: https://www.percho.co/go?to=%2Fp%2Fabc%23hillbrooke&s=picks-email-dana',
+    );
   });
 
   it('links each home to its page, never leaving the address bare', () => {
@@ -113,13 +117,27 @@ describe('clientMail', () => {
       ],
       places: [hill],
     });
-    expect(m.html).toContain('href="https://www.percho.co/v/fmls/123"');
+    expect(m.html).toContain(
+      'href="https://www.percho.co/go?to=%2Fv%2Ffmls%2F123&amp;s=picks-email-dana"',
+    );
     // A home without a page goes to its community's card on the list.
-    expect(m.html.match(/href="https:\/\/www\.percho\.co\/p\/abc#hillbrooke"/g)?.length).toBe(4);
+    expect(m.html.split('to=%2Fp%2Fabc%23hillbrooke&amp;').length - 1).toBe(4);
     expect(m.html).toContain('address=no');
     expect(m.text).toContain(
-      '5325 Hillgate Crossing — 4 bd · 3 ba: https://www.percho.co/v/fmls/123',
+      '5325 Hillgate Crossing — 4 bd · 3 ba: https://www.percho.co/go?to=%2Fv%2Ffmls%2F123&s=picks-email-dana',
     );
+  });
+
+  it('sends the app button and Stop straight, everything else by way of /go', () => {
+    const m = clientMail({ ...base, homes: [hillHome], places: [hill] });
+    const hrefs = [...m.html.matchAll(/href="([^"]+)"/g)].map((x) => x[1] ?? '');
+    for (const h of hrefs) {
+      expect(
+        h.startsWith('https://www.percho.co/go?to=') ||
+          h === 'https://www.percho.co/app?s=picks-email-dana' ||
+          h.includes('unfollow'),
+      ).toBe(true);
+    }
   });
 
   it('ends with the logo, the vision and the app, counted', () => {
