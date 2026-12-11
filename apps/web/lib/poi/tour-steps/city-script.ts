@@ -32,7 +32,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { askJson, askLong } from '@/lib/cities/ask';
+import { askLong } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import {
@@ -43,11 +43,7 @@ import {
   highlightsOf,
 } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
-import { writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
-import { showsPlace } from '@/lib/cities/place-identity';
-import { NOT_SHOWN_SUBJECTS, type parseIdentityAnswer } from '@/lib/cities/place-identity-answer';
 import { STORY_MODEL } from '@/lib/cities/story';
-import { mapLimit } from '@/lib/utils/map-limit';
 import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { cityFundamentalsSchema } from './city-profile';
@@ -70,7 +66,7 @@ const MAX_SHOT_S = 5.5;
 /** Planned length: the assembly adds about 2.5 s, and a film ends under two minutes. */
 const MAX_FILM_S = 116;
 /** Words a film of `MAX_FILM_S` holds at the narrator's measured ~2.2 a second, the end card aside. */
-const FILM_WORDS = 240;
+const FILM_WORDS = 220;
 
 interface DraftLine {
   say?: string;
@@ -978,6 +974,8 @@ function scriptPrompt(input: {
   usedOrders: readonly string[];
   /** Which schools the writer may name, from the photos (phase903). */
   schools?: string;
+  /** Places research named that the film has no photo of: never named (phase905). */
+  photoless?: readonly string[];
   problems: string[];
   /** The refused draft, so a repair changes what was wrong and keeps the rest. */
   last: string | null;
@@ -1027,7 +1025,11 @@ THE FILM
 ${JSON.stringify(input.telling)}`
       : ''
   }
-${input.schools ?? '- Schools: name the schools whose photos the line is over, at every level the places allow.'}
+${input.schools ?? '- Schools: name the schools whose photos the line is over, at every level the places allow.'}${
+  input.photoless?.length
+    ? `\n- Never name these places — the film has no photo of them, not even in passing: ${input.photoless.join('; ')}.`
+    : ''
+}
 - No praise words (vibrant, charming, thriving, nestled, boasts, beloved). Nothing about who lives there. No crime or safety claims.
 
 SAYING NUMBERS
@@ -1232,10 +1234,7 @@ export async function runCityScript(
     ...(p.rejected ? { rejected: p.rejected } : {}),
   }));
 
-  // Photos the identity check found to be of somewhere else (phase862); and
-  // the names a line may say with no photo of their own.
-  const refused = new Set<string>();
-  const checked = new Map<string, ReturnType<typeof parseIdentityAnswer>>();
+  // The names a line may not say: no photo of their own.
   const photoless = highlights
     .filter((h) => !places.some((p) => p.name === h.name))
     .map((h) => h.name);
@@ -1251,9 +1250,7 @@ export async function runCityScript(
   let last: string | null = null;
   let attempts = 0;
   for (; attempts < ATTEMPTS; attempts++) {
-    const live = places
-      .map((p) => ({ ...p, photos: p.photos.filter((ph) => !refused.has(ph.id)) }))
-      .filter((p) => p.photos.length > 0);
+    const live = places;
     // The last shot is the city's own wide view, kept back from the writer
     // (phase903); the checks still know it.
     const closing = direction ? null : closingReserve(live, blanked);
@@ -1276,6 +1273,7 @@ export async function runCityScript(
         last,
         opening: openingPhotos(offered, blanked).map((p) => short(p.id)),
         schools: schoolsRule(offered),
+        photoless,
         ...(direction ? { direction } : {}),
         ...(telling ? { telling } : {}),
       }),
@@ -1394,89 +1392,15 @@ export async function runCityScript(
     }
     const cut = buildCityFilm({ profile: profile.data, photos: filmPhotos });
     problems.push(...cut.problems, ...paceProblems(cut));
-    if (problems.length > 0) {
-      // Which rules a run of drafts trades between is the only way to tell a
-      // rule the writer cannot meet from one it keeps missing (phase868).
-      console.warn(`[script] draft ${attempts + 1} refused: ${problems.join(' | ')}`);
-      break;
-    }
-
-    // Is each photo of the place it is filed under? A neighbourhood's own
-    // listing photos are its own; everything else is looked at once.
-    const toCheck = cut.shots
-      .map((sh) => pool.find((p) => p.id === sh.photo_id))
-      .filter((p): p is PoolPhoto => !!p && p.source !== 'community_site' && !checked.has(p.id));
-    if (toCheck.length > 0) {
-      const { data: paths } = await sb
-        .from('poi_photos')
-        .select('id, storage_path')
-        .in(
-          'id',
-          toCheck.map((p) => p.id),
-        );
-      const stateName = String(fundamentals.data.compare.against ?? city.state);
-      await mapLimit(toCheck, 6, async (p) => {
-        const path = paths?.find((r) => r.id === p.id)?.storage_path;
-        if (!path) return;
-        const url = sb.storage.from(POI_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-        checked.set(p.id, await showsPlace(url, p.place, city.name, stateName));
-      });
-    }
-    const wrong = cut.shots.flatMap((sh) => {
-      const v = checked.get(sh.photo_id);
-      if (v?.verdict === 'no') return [{ id: sh.photo_id, why: v.why }];
-      // Of the right town but not a place to show (phase863).
-      if (v?.subject && (NOT_SHOWN_SUBJECTS as readonly string[]).includes(v.subject)) {
-        return [
-          { id: sh.photo_id, why: `its subject is ${v.subject.replace('_', ' ')} — ${v.why}` },
-        ];
-      }
-      return [];
-    });
-    if (wrong.length > 0) {
-      for (const w of wrong) refused.add(w.id);
-      await writeCityVerdicts(
-        sb,
-        run.entity_id,
-        wrong.map((w) => w.id),
-        { status: 'rejected', reason: 'not this place, or not a place — the identity check' },
-      );
-      problems = wrong.map(
-        (w) =>
-          `photo ${short(w.id)} is not what its place says it is (${w.why}) — it is withdrawn; choose another`,
-      );
-      break;
-    }
-
-    // A reader that cannot search checks the lines against the facts.
+    // No check after the draft (phase905 — owner: 「不要再做post check了 just
+    // give me the video」): what the rules find is kept as notes for review,
+    // and the draft is the film. Only a draft that cannot be a film at all
+    // (the schema above) stops the step. The identity check and the fact
+    // audit — two more model calls — are gone with the refusals.
+    if (problems.length > 0) console.warn(`[script] notes: ${problems.join(' | ')}`);
     const usedPhotos = profile.data.film.lines.flatMap((l) =>
       l.shots.flatMap((s) => byShort.get(s.photo) ?? []),
     );
-    const audit = await askJson(
-      `FACTS about ${city.name}:\n${JSON.stringify(facts)}\n\nPHOTOS the lines are spoken over (what each shows):\n${usedPhotos
-        .map((p) => `${p.place}: ${p.description}`)
-        .join(
-          '\n',
-        )}\n\nLINES:\n${profile.data.film.lines.map((l, i) => `${i + 1}. ${l.say}`).join('\n')}\n\nList every claim in LINES that neither FACTS nor a photo's description supports. Rounding a figure in words is fine, and so is naming a place a photo is of. Then list every line that only DESCRIBES ITS PICTURE — what the building, lawn or street looks like — and says nothing about the place that a viewer could not see. Return ONLY JSON: {"unsupported":[{"line":1,"claim":"…"}],"describes":[{"line":5}]} — empty lists when there are none.`,
-      { maxOutputTokens: 1500, temperature: 0 },
-    );
-    const describes = audit.ok
-      ? ((audit.value as { describes?: Array<{ line?: number }> }).describes ?? [])
-      : [];
-    const unsupported = audit.ok
-      ? (((audit.value as { unsupported?: Array<{ line?: number; claim?: string }> }).unsupported ??
-          []) as Array<{ line?: number; claim?: string }>)
-      : [];
-    if (unsupported.length > 0 || describes.length > 0) {
-      problems = [
-        ...unsupported.map((u) => `line ${u.line}: "${u.claim}" is not in the facts — cut it`),
-        ...describes.map(
-          (d) =>
-            `line ${d.line} only describes its picture — say something about the place from FACTS or its FACT that the viewer cannot see, or put the line over a place there is something to say about`,
-        ),
-      ];
-      break;
-    }
 
     const summary = {
       lines: profile.data.film.lines.length,
@@ -1487,6 +1411,8 @@ export async function runCityScript(
       spine: draft.spine ?? null,
       attempts: attempts + 1,
       warnings: cut.warnings,
+      // What the rules found, not acted on (phase905).
+      notes: problems,
       // The lines as written, for the admin page (phase875): the city's
       // profile holds only the newest run's.
       said: profile.data.film.lines.map((l) => ({

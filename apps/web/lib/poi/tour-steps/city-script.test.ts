@@ -1,6 +1,5 @@
 import { jsonIn } from '@/lib/cities/ask';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
-import { parseIdentityAnswer } from '@/lib/cities/place-identity-answer';
 import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
@@ -436,17 +435,6 @@ describe('placeProblems', () => {
   });
 });
 
-describe('parseIdentityAnswer', () => {
-  it('reads a verdict, and is unsure of anything else', () => {
-    expect(parseIdentityAnswer('{"verdict":"no","why":"Roswell, New Mexico"}')).toEqual({
-      verdict: 'no',
-      why: 'Roswell, New Mexico',
-    });
-    expect(parseIdentityAnswer('```json\n{"verdict":"maybe"}\n```').verdict).toBe('unsure');
-    expect(parseIdentityAnswer('no json').verdict).toBe('unsure');
-  });
-});
-
 describe('the rules of phase863', () => {
   const place = (name: string, id: string, over: Partial<ScriptPlace>): ScriptPlace => ({
     key: 'P',
@@ -475,12 +463,6 @@ describe('the rules of phase863', () => {
     ).toEqual([
       "line 1 is about homes but photo view0001 is Roswell — a Homes line plays neighbourhoods' photos only",
     ]);
-  });
-  it("reads the photo's subject from the vision model's answer", () => {
-    expect(
-      parseIdentityAnswer('{"verdict":"yes","subject":"shopping_centre","why":"a mall"}').subject,
-    ).toBe('shopping_centre');
-    expect(parseIdentityAnswer('{"verdict":"yes","subject":"a lobby"}').subject).toBeUndefined();
   });
 });
 

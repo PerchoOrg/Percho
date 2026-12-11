@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:31 UTC — phase905: the city script has no check after the draft — what the rules find is noted, the draft is the film
+
+**Objective**: owner, after phase903's draft stopped on four problems (two of them my code's: the photoless check took "Autrey Mill Nature Preserve" for Autrey Mill Middle School — so had the two drafts before, which I had put down to the writer — and the reserved closing view counted as a third place): 「不要再做post check了 just give me the video」.
+**Actions** (`city-script.ts`): the rules (`placeProblems`, opening/closing, city views, shape, names, figures, chapters, order, length) no longer refuse — they are logged and saved as `script.notes`; only a draft the profile schema refuses stops the step. The identity check and the fact audit (two more model calls) are gone; `place-identity.ts` and `place-identity-answer.ts` removed with their tests. Before the draft, the prompt now lists the places with no photo ("never name … not even in passing") and holds the film to 220 words.
+
 ## 2026-12-11 03:30 UTC — phase904: Send picks round 3 — name from the client and conditions, swipe back, one filter row over a name search, Use on saved picks, Preview + Send; a client's list page laid out again
 
 **Objective**: owner on phase902 (Metro): 「默认名字叫 community picks for xxx（filtering conditions）」; 「在这create 4步里 想返回上一层可以右滑」; 「add a line不要隐藏三个数字」; 「search or add clients - say client name(s) 这个搜索图标很奇怪太小了」; 「choose community有点乱 city price home more一行filterimg 下一行搜索community name 默认全部？搜索出来的结果直接可以点选？」; 「saved picks 可以看细节 或者直接选择 选择之后进入选名字阶段」; 「preview和send两个button」; 「agent界面打开某一个pick 重新设计一下 title有点小？」.
