@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:28 UTC — phase903: the city script is told which schools it may name; the last shot is the city's own wide view, kept back for it; a refused draft is kept
+
+**Run that stopped** (ff37bdee, one Carbon draft, 182 s ≈ $0.3): line 3 named Autrey Mill Middle School — not in the facts any more (phase901), but the photos held three high schools and no middle school, and the prompt asked for "every level", so the writer named one from memory; and the film did not end on a wide view — the city's two aerials were both used earlier, so `settleEnds` had none to move.
+**Actions** (`city-script.ts`):
+- `schoolsRule`: the prompt names the schools with photos and their levels, and the levels with none ("No elementary or middle school has photos: say nothing of those levels") — replaces "at every level the places allow".
+- `closingReserve` / `withClosing`: with two or more wide views of the city, the second is kept from the writer and played as the last line's last shot (a line of three gives up its last photo). A Schools or Homes line ends on its own place's view — never the city's (`ownKindOnly`, also in `closingProblems` and `settleEnds`).
+- A refused draft is saved on `step_results.script.draft`; the run page's Script step shows it.
+
 ## 2026-12-11 03:08 UTC — phase902: Send picks — a draft that saves itself, back to any step, dropdowns with search, Saved picks that open, preview then share; the Agent tab's lists filtered by state
 
 **Objective**: owner on phase900.1 (Metro): 「closed也放到community picks部分 加一个filter by state」; 「search or add client（s）？」; 「用continue instrad of next 不要数字」; 「my saved picks 改成 saved picks 不要数字 点进去和agent页面应该类似可以preview 点击到pick 页面 可以看细节以及edit share等」; 「find new city 和commujity应该是drop down with search … 三个数字放一行」; 「允许这四步骤可以返回到之前的页面 并且自动存draft」; 「根据client名字自动起一个picks name 允许修改」; 「why this one for them？ … 可以变成button 需要写再出现」; 「最后一页写preview and send preview里应该也有option去share」.

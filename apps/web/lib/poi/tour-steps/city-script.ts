@@ -377,6 +377,13 @@ function frameWidth(p: { width: number | null; height: number | null }): number 
 const CLOSING_MIN_PX = 720;
 
 /**
+ * A Schools or Homes line shows only its own kind (phase862/863), so a film
+ * that ends on one ends on that place's own wide view, never the city's.
+ */
+const ownKindOnly = (line: { chapter?: string } | undefined) =>
+  line?.chapter === 'schools' || line?.chapter === 'homes';
+
+/**
  * The photos fit to open a film on: a wide view, sharp in a 9:16 frame, with
  * no blank band (`blanked`, phase868 — Milton's v2 opened on a white sky). PURE.
  */
@@ -414,7 +421,7 @@ export function closingProblems(
     ),
   );
   const fit = openingPhotos(
-    places.filter((pl) => pl.general || own.has(pl.poiId)),
+    places.filter((pl) => (pl.general && !ownKindOnly(lastLine)) || own.has(pl.poiId)),
     blanked,
     CLOSING_MIN_PX,
   ).filter((p) => short(p.id) !== opening);
@@ -481,7 +488,7 @@ export function settleEnds(
       last,
       'last',
       openingPhotos(
-        places.filter((pl) => pl.general || own.has(pl.poiId)),
+        places.filter((pl) => (pl.general && !ownKindOnly(last)) || own.has(pl.poiId)),
         blanked,
         CLOSING_MIN_PX,
       ).filter((p) => short(p.id) !== opening),
@@ -668,6 +675,71 @@ export function settleCallouts(
     }
     return { ...line, shots };
   });
+}
+
+/** A school's level from its name. PURE. */
+export function schoolLevel(name: string): 'elementary' | 'middle' | 'high' | 'college' | null {
+  if (/\belementary\b|\bprimary\b/i.test(name)) return 'elementary';
+  if (/\bmiddle\b/i.test(name)) return 'middle';
+  if (/\bhigh\b/i.test(name)) return 'high';
+  if (/\bcollege\b|\buniversity\b/i.test(name)) return 'college';
+  return null;
+}
+
+/**
+ * What the writer is told about schools, from the photos there are (phase903).
+ * Johns Creek's preview had photos of three high schools and no middle
+ * school; told to name "every level", the writer named one from memory. Now
+ * it is given the schools it may name and the levels it may not. PURE.
+ */
+export function schoolsRule(places: readonly ScriptPlace[]): string {
+  const schools = places.filter((p) => p.bucket === 'schools' || p.chapter === 'schools');
+  if (schools.length === 0) {
+    return "- Schools: no school has photos. Tell the Schools section from FACTS over the city's views, and name no school.";
+  }
+  const levels = new Set(schools.map((p) => schoolLevel(p.name)));
+  const missing = (['elementary', 'middle', 'high'] as const).filter((l) => !levels.has(l));
+  return `- Schools: name ONLY these, each over its own photos: ${schools
+    .map((p) => `${p.name}${schoolLevel(p.name) ? ` (${schoolLevel(p.name)})` : ''}`)
+    .join('; ')}.${
+    missing.length
+      ? ` No ${missing.join(' or ')} school has photos: say nothing of ${missing.length === 1 ? 'that level' : 'those levels'}, and never name a school that is not listed here.`
+      : ' Never name a school that is not listed here.'
+  }`;
+}
+
+/**
+ * The city's own wide view kept for the film's last shot (phase903): Johns
+ * Creek's two aerials were both spent earlier in the draft, so the closing
+ * rule could not be met by moving shots. The second-best opening view is
+ * held back from the writer and played last; a city with one wide view
+ * opens on it and closes on the last place's own. PURE.
+ */
+export function closingReserve(
+  places: readonly ScriptPlace[],
+  blanked: ReadonlySet<string> = new Set(),
+): PoolPhoto | null {
+  const city = openingPhotos(
+    places.filter((p) => p.general),
+    blanked,
+    CLOSING_MIN_PX,
+  );
+  return city.length >= 2 ? (city[1] ?? null) : null;
+}
+
+/** The reserved closing view played as the film's last shot. PURE. */
+export function withClosing(
+  lines: readonly DraftLine[],
+  closing: PoolPhoto | null,
+  short: (id: string) => string,
+): DraftLine[] {
+  const last = lines[lines.length - 1];
+  if (!closing || !last || lines.length < 2 || ownKindOnly(last)) return [...lines];
+  const shots = [...(last.shots ?? [])];
+  // A line of three keeps its length: its last photo gives way.
+  if (shots.length >= 3) shots.pop();
+  shots.push({ photo: short(closing.id) });
+  return [...lines.slice(0, -1), { ...last, shots }];
 }
 
 /**
@@ -904,6 +976,8 @@ function scriptPrompt(input: {
   places: readonly ScriptPlace[];
   short: (id: string) => string;
   usedOrders: readonly string[];
+  /** Which schools the writer may name, from the photos (phase903). */
+  schools?: string;
   problems: string[];
   /** The refused draft, so a repair changes what was wrong and keeps the rest. */
   last: string | null;
@@ -953,7 +1027,7 @@ THE FILM
 ${JSON.stringify(input.telling)}`
       : ''
   }
-- Schools: name the schools whose photos the line is over, at every level the places allow.
+${input.schools ?? '- Schools: name the schools whose photos the line is over, at every level the places allow.'}
 - No praise words (vibrant, charming, thriving, nestled, boasts, beloved). Nothing about who lives there. No crime or safety claims.
 
 SAYING NUMBERS
@@ -1180,6 +1254,14 @@ export async function runCityScript(
     const live = places
       .map((p) => ({ ...p, photos: p.photos.filter((ph) => !refused.has(ph.id)) }))
       .filter((p) => p.photos.length > 0);
+    // The last shot is the city's own wide view, kept back from the writer
+    // (phase903); the checks still know it.
+    const closing = direction ? null : closingReserve(live, blanked);
+    const offered = closing
+      ? live
+          .map((p) => ({ ...p, photos: p.photos.filter((ph) => ph.id !== closing.id) }))
+          .filter((p) => p.photos.length > 0)
+      : live;
     const asked = await askLong(
       scriptPrompt({
         city: city.name,
@@ -1187,12 +1269,13 @@ export async function runCityScript(
         facts: shownFacts,
         angle: research?.narrative_angle ?? null,
         signature: saved?.signature ?? null,
-        places: live,
+        places: offered,
         short,
         usedOrders,
         problems,
         last,
-        opening: openingPhotos(live, blanked).map((p) => short(p.id)),
+        opening: openingPhotos(offered, blanked).map((p) => short(p.id)),
+        schools: schoolsRule(offered),
         ...(direction ? { direction } : {}),
         ...(telling ? { telling } : {}),
       }),
@@ -1211,7 +1294,7 @@ export async function runCityScript(
     // The first and last pictures are put right in code before any check.
     // …and each callout onto its own place's photo (phase901).
     const lines = settleCallouts(
-      settleEnds(draft.lines ?? [], live, short, blanked),
+      settleEnds(withClosing(draft.lines ?? [], closing, short), live, short, blanked),
       live,
       short,
       city.name,
@@ -1417,7 +1500,15 @@ export async function runCityScript(
     await saveStep(sb, run, 'script', summary);
     return { ok: true, ...summary };
   }
-  if (!opts.dry) await saveStep(sb, run, 'script', { error: 'script_refused', problems, attempts });
+  // The draft that did not pass, for the owner's review (phase903).
+  if (!opts.dry) {
+    await saveStep(sb, run, 'script', {
+      error: 'script_refused',
+      problems,
+      attempts,
+      draft: last ? JSON.parse(last) : null,
+    });
+  }
   return {
     error: 'script_refused',
     message: `the draft did not pass — stopped for review:\n  ${problems.join('\n  ')}`,
