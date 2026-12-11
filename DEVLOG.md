@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 22:35 UTC — phase959: Community Picks drop the compare link
+
+**Objective**: owner: 「Buyer community pick页面去掉compare side by side link」.
+**Actions**: removed the "Compare these N communities side by side ›" card from the client's web page (`apps/web/app/p/[code]/PicksView.tsx`) and the "Compare them side by side ›" button from the buyer's in-app picks screen (`apps/mobile/app/picks/[code].tsx`, with its two styles). Both were added in phase933.
+**Decisions**: removed on both surfaces — the app screen is the web page drawn natively (phase919) and its button said "as the web page offers". The compare screens themselves (`/compare-communities`) stay; Saved still opens them. `appLink` stays — Tours, More and Similar use it.
+**Next steps**: the app side reaches TestFlight / production only with the next OTA.
+
 ## 2026-12-12 00:30 UTC — phase958: demo v3 — word tags, one line fewer
 
 **Objective**: owner on v2's marks: 「不好 不要图标 还是文字tag」.
