@@ -1,5 +1,5 @@
 /**
- * Pushes to iPhones, straight to Apple (phaseXXX). Owner, 2026-12-10:
+ * Pushes to iPhones, straight to Apple (phase945). Owner, 2026-12-10:
  * 「watch for new home 可以有app提示」 — the new homes a Community Picks list
  * finds come to the phone, not only by email.
  *

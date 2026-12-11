@@ -1,5 +1,5 @@
 /**
- * What goes to Apple for one push (phaseXXX) — pure, so the sender
+ * What goes to Apple for one push (phase945) — pure, so the sender
  * (`lib/push/apns.ts`) and its callers can be tested without the network.
  *
  * Owner, 2026-12-10: 「watch for new home 可以有app提示」. A push says a line

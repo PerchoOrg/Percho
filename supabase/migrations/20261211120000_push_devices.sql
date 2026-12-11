@@ -1,4 +1,4 @@
--- Push notifications (phaseXXX). Owner, 2026-12-10: 「watch for new home 可以有
+-- Push notifications (phase945). Owner, 2026-12-10: 「watch for new home 可以有
 -- app提示」, then 「做…之前的一个n 关于notification」 — new homes in a Community
 -- Picks list come to the phone: the agent who follows the list, and a buyer
 -- who follows it or opened it in the app.

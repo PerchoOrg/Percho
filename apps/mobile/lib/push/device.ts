@@ -1,5 +1,5 @@
 /**
- * Pushes on this phone (phaseXXX). Owner, 2026-12-10: 「watch for new home
+ * Pushes on this phone (phase945). Owner, 2026-12-10: 「watch for new home
  * 可以有app提示」, then 「做…之前的一个n 关于notification」 — the new homes a
  * Community Picks list finds come to the phone: the agent's, for a list they
  * follow, and the buyer's, for a list they follow or opened here.
@@ -18,7 +18,7 @@
  *     start too, and one that arrives with the app open shows as a banner.
  *
  * expo-notifications and expo-application are NATIVE modules a build made
- * before phaseXXX (the store builds up to 1.1.4 (33), the dev client
+ * before phase945 (the store builds up to 1.1.4 (33), the dev client
  * 1.1.2 (23)) does not have: they are loaded lazily and guarded, the way
  * `lib/open-link.ts` loads the in-app browser, and on such a build all of
  * this quietly does nothing.

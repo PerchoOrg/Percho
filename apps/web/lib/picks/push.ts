@@ -1,5 +1,5 @@
 /**
- * New homes in a Community Picks list, told by push (phaseXXX) — who gets
+ * New homes in a Community Picks list, told by push (phase945) — who gets
  * which homes, and the words. Pure; `scripts/admin/notify-community-picks.ts`
  * reads the rows and sends.
  *

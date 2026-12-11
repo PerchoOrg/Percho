@@ -212,7 +212,7 @@ export async function verifyEmailCode(
 }
 
 export async function signOut(): Promise<void> {
-	// This phone stops getting the account's pushes (phaseXXX) — asked while
+	// This phone stops getting the account's pushes (phase945) — asked while
 	// the session that may ask still exists.
 	await forgetPushDevice();
 	// Local scope is enough — and it cannot strand the user in a half-state

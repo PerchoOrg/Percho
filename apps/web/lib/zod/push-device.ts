@@ -1,5 +1,5 @@
 /**
- * Zod schemas for `/api/mobile/push-device` (phaseXXX) — the app registering
+ * Zod schemas for `/api/mobile/push-device` (phase945) — the app registering
  * the phone it runs on for pushes, and forgetting it on sign-out.
  *
  * `token` is the native APNs device token as expo-notifications hands it

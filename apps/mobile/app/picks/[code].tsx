@@ -111,7 +111,7 @@ export default function BuyerPicksScreen() {
 				for (const p of r.data.page.places) {
 					if (p.reaction.verdict) matchApp(p, p.reaction.verdict);
 				}
-				// A new home in budget here comes to the phone first (phaseXXX).
+				// A new home in budget here comes to the phone first (phase945).
 				void askForPush();
 			}
 		});

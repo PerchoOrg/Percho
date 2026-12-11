@@ -347,7 +347,7 @@ export default function SendPicksScreen() {
 
 	/** The flow is over: the draft is cleared and the Agent tab shows. */
 	const finish = () => {
-		// New homes come by push when they follow the list (phaseXXX): asked
+		// New homes come by push when they follow the list (phase945): asked
 		// here, when there is something to be told about.
 		if (now().watchNew) void askForPush();
 		resetDraft(userId);

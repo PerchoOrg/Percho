@@ -1,5 +1,5 @@
 /**
- * The provider token APNs takes instead of a certificate (phaseXXX): an ES256
+ * The provider token APNs takes instead of a certificate (phase945): an ES256
  * JWT signed with the team's .p8 key, `{ alg, kid }` over `{ iss, iat }`.
  * Apple refuses one older than an hour and one renewed more often than every
  * 20 minutes, so the sender keeps one for `TOKEN_LIFE_MS`.

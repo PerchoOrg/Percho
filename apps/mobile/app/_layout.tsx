@@ -90,7 +90,7 @@ export default function RootLayout() {
 	}, [userId]);
 
 	// The phone's push token, again for whoever is signed in, when they have
-	// allowed notifications (phaseXXX). Asking is left to the moments in
+	// allowed notifications (phase945). Asking is left to the moments in
 	// `lib/push/device.ts`.
 	useEffect(() => {
 		if (userId) void registerPushIfAllowed();
@@ -113,7 +113,7 @@ export default function RootLayout() {
 	}, [ready, pathname]);
 
 	// A tapped notification opens its screen, the one that started the app
-	// included (phaseXXX) — once the stack is there to push onto.
+	// included (phase945) — once the stack is there to push onto.
 	useEffect(() => {
 		if (!ready) return;
 		let stop: (() => void) | null = null;

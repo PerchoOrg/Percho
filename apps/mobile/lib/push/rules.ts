@@ -1,5 +1,5 @@
 /**
- * Pushes (phaseXXX) — the pure part: which APNs host a build's tokens belong
+ * Pushes (phase945) — the pure part: which APNs host a build's tokens belong
  * to, and which screen a tapped notification opens. See `device.ts`.
  */
 

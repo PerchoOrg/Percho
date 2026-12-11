@@ -1,5 +1,5 @@
 /**
- * The phone the app runs on, for pushes (phaseXXX). Owner, 2026-12-10:
+ * The phone the app runs on, for pushes (phase945). Owner, 2026-12-10:
  * 「watch for new home 可以有app提示」.
  *
  *   POST   body { token, environment, platform: 'ios' } → 200 { ok } | 400 | 401 | 500

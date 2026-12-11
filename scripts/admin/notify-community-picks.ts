@@ -18,7 +18,7 @@
  * so two passes never mail the same home twice. At most MAX_PER_PASS mails a
  * pass, one at a time (CLAUDE.md §7).
  *
- * And by push (phaseXXX; owner: 「watch for new home 可以有app提示」), to the
+ * And by push (phase945; owner: 「watch for new home 可以有app提示」), to the
  * phones in `push_devices`, straight to Apple (`apps/web/lib/push/apns.ts`):
  *
  *   · the agent's phone, with their email: the same homes, the same
