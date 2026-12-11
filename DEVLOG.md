@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:53 UTC — phase923 ops: MapKit JS token in Vercel; the picks map is live
+
+**Objective**: switch on phase923's Map tab on `/p/<code>`.
+**Actions**: the owner made two MapKit JS tokens in the Apple developer account (team 5C84L6M8HT; origins `percho.co` and `www.percho.co`, no expiry). Added the `www.percho.co` one as `NEXT_PUBLIC_MAPKIT_TOKEN` to the Vercel project `percho`, Production only (`vercel env add … --project percho`; this checkout is not linked, so `--project` is needed). Redeployed the current production build (`vercel redeploy`), since `NEXT_PUBLIC_` values are inlined at build. Checked on www.percho.co/p/58xk53s9zc?preview=1: the Map tab opens Apple's map with the community's heart badge and the highlight photo pins; no console errors, no writes.
+**Decisions**: the apex token is not used — percho.co answers with a 308 to www, so pages only ever run on www. Preview deployments have no token (their domains are not in it), so their cards show no Map tab.
+**Learnings**: Apple's portal calls these "Maps Tokens" (Certificates, IDs & Profiles → Services); the owner could not find them under Keys.
+
 ## 2026-12-11 05:38 UTC — phase923 + phase924: Highlights / Map / Tools on the client's page; "N more ›" on the Agent tab
 
 **Objective**: owner 「网页上有没有可能显示我们app里卡片结束后的highlights 地图和tools？」 → map provider put to him → 「地图按你说的推荐方案」 (Apple MapKit JS). And 「agent页面 community picks没有显示完需要下面一个标注 more或者翻页之类的」.
