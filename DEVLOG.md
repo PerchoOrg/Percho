@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:00 UTC — phase917: a city film's figure card shows as its figure is said
+
+**Objective**: owner on the v2 preview: 「每次字幕显示的时候需要配合声音 旧的版本这点很好 让人有掌控感 你再做一次」.
+**Found** (assembly ecc5c1ff's clips against its narration): every card sat on its line's first photo — "about eighty-two thousand people" was said at ~9–11 s, its card showed 0–3.5 s; the home value was said ~64 s, its card showed at 55.5 s; "20 acres" (The Boardwalk) and "203 acres" (Cauley Creek) were never said at all. The live film's cards are on the shot where their figure is spoken.
+**Actions** (`city-script.ts`): the writer gives each callout "said" — the words of its line that say the figure; `timeCallouts` places the card on the shot on screen at those words (their middle as a share of the line, the line's photos sharing its time about evenly) and drops a card whose words the line does not say. Replaces `settleCallouts` (phase901), removed with its test. The prompt: a callout shows only a figure its line says aloud.
+
 ## 2026-12-11 04:55 UTC — phase916: cities in Community Picks
 
 **Objective**: owner 「community picks允许选择city」 → asked back → 「city 选1」 (a city's own film as a pick), then 「城市也要有反映 有可能只推动了几个城市」 — hearts / passes / notes on cities too, and a list may hold cities alone.

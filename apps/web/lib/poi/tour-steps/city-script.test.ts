@@ -18,9 +18,9 @@ import {
   placeProblems,
   schoolsRule,
   scriptPlaces,
-  settleCallouts,
   settleEnds,
   shapeProblems,
+  timeCallouts,
   unknownFigures,
   unnamedPlaces,
   withClosing,
@@ -772,22 +772,6 @@ describe("the writer's mechanical rules, in code (phase901)", () => {
     }) as ScriptPlace;
   const short = (id: string) => id.slice(0, 8);
 
-  it("moves a callout onto its own place's photo in the same line", () => {
-    const high = place('Johns Creek High School', [photo('high0001', 'The school front')], {
-      bucket: 'schools',
-    });
-    const park = place('Shakerag Park', [photo('park0001', 'The lake')]);
-    const callout = { type: 'stat', big: '66 acres', label: 'Shakerag Park', source: 'City' };
-    const [line] = settleCallouts(
-      [{ say: 'x', shots: [{ photo: 'high0001', callout }, { photo: 'park0001' }] }],
-      [high, park],
-      short,
-      'Johns Creek',
-    );
-    expect(line?.shots?.[0]?.callout).toBeUndefined();
-    expect(line?.shots?.[1]?.callout).toEqual(callout);
-  });
-
   it("ends on the city's own wide view when the last place has none", () => {
     const views = place('Johns Creek', [photo('aerialjc', 'Aerial view of Johns Creek')], {
       general: true,
@@ -931,5 +915,36 @@ describe('orderBySaying (phase909)', () => {
       'Johns Creek',
     );
     expect(line?.shots?.map((s) => s.photo)).toEqual(['libr0001', 'hosp0001', 'view0001']);
+  });
+});
+
+describe('timeCallouts (phase917)', () => {
+  const card = (said: string) => ({
+    type: 'stat',
+    big: '82,453',
+    label: 'Population',
+    source: 'Census',
+    said,
+  });
+  it('puts a card on the shot on screen as its words are said, and drops one never said', () => {
+    const [line] = timeCallouts([
+      {
+        say: 'Incorporated in 2006 near Shakerag Park, Johns Creek is a city of about eighty-two thousand people.',
+        shots: [
+          { photo: 'a', callout: card('about eighty-two thousand people') },
+          { photo: 'b' },
+          { photo: 'c' },
+        ],
+      },
+    ]);
+    expect(line?.shots?.map((s) => s.callout?.big ?? null)).toEqual([null, null, '82,453']);
+    expect(line?.shots?.[2]?.callout).not.toHaveProperty('said');
+    const [unsaid] = timeCallouts([
+      {
+        say: 'The Boardwalk opened in 2026.',
+        shots: [{ photo: 'a', callout: card('twenty acres') }],
+      },
+    ]);
+    expect(unsaid?.shots?.[0]?.callout).toBeUndefined();
   });
 });
