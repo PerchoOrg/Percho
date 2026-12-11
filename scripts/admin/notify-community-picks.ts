@@ -43,7 +43,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { type MailHome, agentMail, clientMail } from '../../apps/web/lib/picks/mail.js';
+import {
+  type MailHome,
+  type MailPlace,
+  agentMail,
+  clientMail,
+} from '../../apps/web/lib/picks/mail.js';
 import { type PushHome, agentPush, buyerPush, buyerPushes } from '../../apps/web/lib/picks/push.js';
 import { inBudget, newHomes, pickUrl } from '../../apps/web/lib/picks/rules.js';
 import { type PushDevice, apnsFromEnv } from '../../apps/web/lib/push/apns.js';
@@ -83,7 +88,7 @@ const fromAddress = from.includes('<') ? (from.match(/<(.+)>/)?.[1] ?? from) : f
 
 async function send(
   to: string,
-  mail: { subject: string; text: string },
+  mail: { subject: string; text: string; html?: string },
   opts: { name: string; replyTo?: string | null },
 ): Promise<void> {
   const res = await fetch('https://api.resend.com/emails', {
@@ -95,6 +100,7 @@ async function send(
       ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
       subject: mail.subject,
       text: mail.text,
+      ...(mail.html ? { html: mail.html } : {}),
     }),
   });
   if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -187,6 +193,48 @@ const inBudgetOf = (pick: Pick, homes: readonly Home[]) =>
       pick.community_ids.includes(h.communityId) && inBudget(h.price, pick.filters?.price ?? []),
   );
 
+/**
+ * A list's communities as its page draws them — cover, city, figures, homes in
+ * budget — for the client's mail (phase950). Read from the page's own public
+ * route so the mail says what the page says; on any failure the mail goes
+ * with the homes by name alone.
+ */
+async function placesOf(code: string): Promise<MailPlace[]> {
+  try {
+    const res = await fetch(`${HOST}/api/picks/${encodeURIComponent(code)}`);
+    if (!res.ok) return [];
+    const body = (await res.json()) as {
+      page?: {
+        closed: boolean;
+        places?: {
+          kind?: string;
+          id: string;
+          slug: string;
+          name: string;
+          place: string;
+          cover: string;
+          price: string | null;
+          facts: string[];
+          homesInBudget: unknown[];
+        }[];
+      };
+    };
+    return (body.page?.places ?? [])
+      .filter((x) => x.kind !== 'city')
+      .map((x) => ({
+        id: x.id,
+        slug: x.slug,
+        name: x.name,
+        place: x.place,
+        cover: x.cover,
+        figures: [x.price, ...x.facts.slice(0, 2)].filter(Boolean).join(' · '),
+        inBudget: x.homesInBudget.length,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 async function once(dry: boolean): Promise<void> {
   const { data: picks, error } = await sb
     .from('community_picks')
@@ -205,7 +253,7 @@ async function once(dry: boolean): Promise<void> {
   const agentIds = [...new Set(all.map((p) => p.agent_id))];
   const [communities, agents] = await Promise.all([
     sb.from('communities').select('id, name').in('id', communityIds),
-    sb.from('agents').select('id, name, email, user_id').in('id', agentIds),
+    sb.from('agents').select('id, name, email, user_id, brokerage').in('id', agentIds),
   ]);
   if (communities.error) throw new Error(`communities: ${communities.error.message}`);
   if (agents.error) throw new Error(`agents: ${agents.error.message}`);
@@ -460,8 +508,10 @@ async function once(dry: boolean): Promise<void> {
         f.email,
         clientMail({
           agentName: agent.name,
+          agentBrokerage: agent.brokerage,
           title: pick.title,
           homes: fresh,
+          places: await placesOf(pick.code),
           url: pickUrl(HOST, pick.code),
           stopUrl: `${HOST}/api/picks/unfollow?token=${f.token}`,
         }),

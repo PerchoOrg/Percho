@@ -33,6 +33,13 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
+## 2026-12-11 08:45 UTC — phase950: new homes said on the buyer's card; the follower's email under its communities
+
+**Objective**: owner: 「buyer界面没看到有更新的文字？ 并且buyer如果订阅了 给他发送的邮件也要重新设计 要和community关联」.
+**Actions**: (1) `apps/mobile/app/picks/[code].tsx` and `apps/web/app/p/[code]/PicksView.tsx` — over the homes button, "● 2 new homes just listed here" in green when the agent's last send put homes on that community (`isNew`); before, NEW showed only inside the opened list. The web card carries `id={slug}` (`scroll-mt-4`) so a link can land on it. (2) `apps/web/lib/picks/mail.ts` `clientMail` — now text + HTML. Subject "2 new homes in Hillbrooke" (`wherePhrase`: one, two, or "3 of your communities"). HTML: agent · brokerage, the head, one line of why; then a card per community (`homesByPlace`, in the list's order): cover, name (serif), city, the three figures, "2 new · 3 for sale in your budget", each home (price + NEW, rooms, address), and "See Hillbrooke and its tour ›" to `/p/<code>#<slug>`; reply-to-agent line; the stop link. All typed text escaped. (3) `scripts/admin/notify-community-picks.ts` — `placesOf(code)` reads the list's communities from the page's own `GET /api/picks/<code>` (what the client sees), failing to homes by name; `send` passes `html`; the agent's brokerage read.
+**Decisions**: no listing photos in the email — FMLS media stays on percho.co (contract §3.1(vii), memory); the community cover is ours. The agent's own email (`agentMail`) unchanged — not asked. Emailed homes are not marked NEW on the page (NEW stays "what the agent sent").
+**Resolution**: web tsc 0, mobile tsc 0, biome clean (the notifier's 7 `noConsoleLog` warnings are as before), web picks tests 47 passed. Email drawn from the real "my pick" list with the new template and shot in headless Chrome. The launchd notifier spawns `--once` each pass from the reference worktree, so the pull is enough. App half needs an OTA (his word).
+
 ## 2026-12-11 08:30 UTC — phase949: picks fixes found in a drawn screenshot
 
 _Committed and merged as phase948 (3971840c, 369fe213) while another session had just used that number for city film cards; renumbered here._

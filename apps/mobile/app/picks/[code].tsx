@@ -260,6 +260,7 @@ function PlaceCard({
 	const city = place.kind === "city";
 	const homes = place.homesInBudget;
 	const outside = place.homesAll - homes.length;
+	const freshCount = homes.filter((h) => h.isNew).length;
 	// The films are cut tall; the card shows them tall, not past most of a screen.
 	const filmHeight = Math.min(Math.round((width - 40) * 1.46), 520);
 
@@ -315,6 +316,14 @@ function PlaceCard({
 					))}
 				</View>
 
+				{/* The homes the agent just sent, said on the card, not only inside
+				    the list (phase950; owner: 「buyer界面没看到有更新的文字」). */}
+				{freshCount > 0 ? (
+					<Text style={styles.freshLine}>
+						● {freshCount === 1 ? "A new home" : `${freshCount} new homes`} just
+						listed here
+					</Text>
+				) : null}
 				{city ? null : homes.length > 0 ? (
 					<Pressable
 						style={styles.homesBtn}
@@ -622,6 +631,13 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 	},
 	homesTxt: { ...textStyles.headline, color: colors.accent },
+	freshLine: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.accent,
+		marginTop: 12,
+		marginBottom: -4,
+	},
 	homesNone: { ...textStyles.footnote, color: colors.ink2, marginTop: 12 },
 	home: {
 		flexDirection: "row",

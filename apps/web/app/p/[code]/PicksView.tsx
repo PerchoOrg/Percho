@@ -251,9 +251,14 @@ function PlaceCard({
 
   const homes = place.homesInBudget;
   const outside = place.homesAll - homes.length;
+  const freshCount = homes.filter((h) => h.isNew).length;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-[#E2E2E2]">
+    // The id is what a follower's email links to (phase950).
+    <article
+      id={place.slug}
+      className="scroll-mt-4 overflow-hidden rounded-2xl border border-[#E2E2E2]"
+    >
       {playing && place.film ? (
         <div className="relative">
           <Film
@@ -304,6 +309,12 @@ function PlaceCard({
         {/* The homes are a button of their own, first under the figures (phase926;
             owner: 「把 xx homes for sale in your budget 做成一个button 放在highlights
             / map / tool 上面」). */}
+        {/* The homes the agent just sent, said on the card (phase950). */}
+        {freshCount > 0 ? (
+          <p className="mt-3 -mb-1 text-[14px] font-bold" style={{ color: GREEN }}>
+            ● {freshCount === 1 ? 'A new home' : `${freshCount} new homes`} just listed here
+          </p>
+        ) : null}
         {place.kind === 'city' ? null : homes.length > 0 ? (
           <button
             type="button"
