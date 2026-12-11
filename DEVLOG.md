@@ -36,6 +36,16 @@ rotation, not on the way in.
 **Not done**: `community:safety --cities` (active cities only — after it is on show).
 **Next steps**: his look; on 「上线」 `film:review live atlanta-ga --city`.
 
+## 2026-12-11 23:05 UTC — phase958.1: production OTA — Search and Saved in three lines (33 and 34, narrow)
+
+**Objective**: owner: 「Ota」 on phase958.
+**Actions**: phase958's own app diff (`git diff c2c3f920c f9f18e34c -- apps/mobile`, 12 files) applied with `git apply -3` onto each runtime's last tag, in `/tmp` worktrees with their own `pnpm install --frozen-lockfile`:
+- **34** (TestFlight 1.2.0, `5e73a027…`): on `ota/f928ab4a…`; clean; differs from main only in `app/picks/[code].tsx` (phase959 held back — not asked for); fingerprint equal; tsc 0. Group `5d4edeef-2301-4bdb-ab4f-737049400099`, tag `ota/5d4edeef…`.
+- **33** (store 1.1.4, `8aeb975e…`): on `ota/2894354e…`; clean; the 12 files equal main's; fingerprint equal; tsc 0, vitest 1418. Group `820b59c9-b4f7-4c5d-b216-6be36a8618d3`, tag `ota/820b59c9…`.
+- 1.1.2 / 1.1.3: nothing, as with every OTA since phase887. `update:list` read before and after each publish: nothing foreign between.
+**Learnings**: `eas update --non-interactive` now refuses without `--environment production` (first attempt published nothing).
+**Next bases**: 34 → `ota/5d4edeef…` (or main once phase959 is released); 33 → `ota/820b59c9…`. Unreleased on main: phase959's app half (Picks without the compare link).
+
 ## 2026-12-11 22:45 UTC — phase958: Search and Saved write every place in three lines
 
 **Objective**: owner on `/demos/place-rows-v3`: 「改」.
