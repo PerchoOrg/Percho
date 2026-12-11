@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 07:20 UTC — phase939: About is three paragraphs — who Percho is and what it does
+
+**Objective**: owner on phase938: 「第一段format只占据了左边 太复杂了 就写三段话 就行了 focus 在 who are we and what we do」.
+**Actions**: `app/(site)/about/page.tsx` — the title on the left half, three paragraphs on the right (stacked below 900 px): who (a small team; where you live matters as much as the house; a listing shows almost nothing of the place), what (a narrated tour of each neighborhood and city with the facts and the homes for sale beside it), for whom and where (buyers, agents, builders; Atlanta first, an iPhone app; not a broker). The problem / is-not / vision / contact rows are gone. `site.css`: phase938's `about-*` rules replaced by `.about` (two halves from 900 px) and `.about-words`.
+Then 「大字改成Live there before you move there.」: the title is `VISION`.
+**Decisions**: no city for the team — not known to be Atlanta. The broker line kept (one sentence); the fair-housing line dropped from About (it has its own page and the footer says Equal Housing Opportunity).
+**Resolution**: typecheck, biome clean; local `next dev` at 1280 and 500 wide.
+
+## 2026-12-11 07:10 UTC — phase942: Account — "Settings" holds Personal Voice; no phone-or-email hint
+
+**Objective**: owner: 「去掉account 里的 a phone number or an email is enough / 下面subtitle 的account 改成settings personal voice放到setting里面」.
+**Actions**: `components/agent/AgentCardForm.tsx` — the "A phone number or an email is enough." line shows only with a `cta` (the join screen), not on the self-saving Account form. `app/account.tsx` — the head under the card reads "Settings"; Personal Voice (Ready · Re-record ›) is that card's first row, above Change password and Sign out, instead of a card of its own between the form and the head.
+**Resolution**: mobile typecheck 0 errors; biome clean on both files; vitest 1407 passed. Not seen on a device.
+**Next steps**: his look on the phone.
+
 ## 2026-12-11 07:08 UTC — phase941: Stripe test mode set up; API version pinned; webhook reads the live subscription
 
 **Objective**: owner asked to get started on Stripe (Payments + Billing + Connect requested) and review the phase341 integration. Answers: Community Partner is **$39/month**; **no Connect** (Percho is merchant of record, nothing is paid out to third parties); test end to end, no real charges.
@@ -43,27 +58,22 @@ rotation, not on the way in.
 **Resolution**: web typecheck clean, biome clean on `lib/picks/server.ts` (the package's 15 lint errors are pre-existing elsewhere), `lib/picks` tests 32 passed; mobile typecheck 0, vitest 1407 passed. The endpoint's time before/after is not measured — it needs a signed-in token and Vercel's logs carry no duration. Needs the Vercel deploy (server) and the next OTA for TestFlight users; on his phone via Metro now.
 **Next steps**: his look — the first open after launch should show the section with the tab.
 
+## 2026-12-11 07:05 UTC — phase938: About redone in one shape — title, then a row per part
+
+_First written as phase937; that number went to the city film cards first._
+
+**Objective**: owner on phase934's About: 「about页面太乱了 你再重新做一下」.
+**Found**: phase934 gave every part its own shape — a split hero, grey band with a lead card and two cards, a four-column row, two white cards on grey, a two-column pair, a grey contact band — and the background flipped grey/white five times. Six shapes in one page read as a patchwork (the landing v1 lesson, the other way round).
+**Actions**: `app/(site)/about/page.tsx` rewritten: eyebrow, title and one lede across the `wrap`; then five `Row`s (`<section className="about-row">`: name left, words right) — The problem, What Percho does (one line, then the four as a ruled list: A tour / The facts / The homes / For you, then the agents and builders line), What Percho is not, Where we are going (`VISION` in green, then today and next in one paragraph), Get in touch. All white, no cards. `site.css`: phase934's `about-*` and `.made.four` replaced by `.about`, `.about-head`, `.about-row`, `.about-does`, `.about-vision`; the row grid is the text pages' (260 px + up to 720 px, 72 px apart from 900 px), so About and Privacy line up.
+**Decisions**: words cut to two or three short paragraphs a part; the claims are phase934's (no new ones). The broker and fair-housing lines kept word for word.
+**Resolution**: typecheck, biome clean; checked on local `next dev` at 1280 and 500 wide.
+
 ## 2026-12-11 06:55 UTC — phase943: Roswell's new film on show (preview v3, 7dc67c40)
 
 **Objective**: owner on `demos/roswell-city-film-compare-v3`: 「上线」.
 **Actions**: assembly 7dc67c40 (Stream 3aa1e093…, 6 cards, cut on `roswell-ga-preview`) moved to Roswell (`city_tour_assemblies.city_id` → `roswell-ga`), then `film:review live roswell-ga --city` → "roswell-ga: on show — 7dc67c40". Checked: production `GET /api/mobile/city/roswell-ga` serves `videoUrl` / `bodyVideoUrl` 3aa1e093…; the old stream 2c3aa182… is gone from it. RELEASE.md under 2026-12-11.
 **Left as they were**: Roswell's `profile` and `page_data` (the city page, its rankings and figures) are the live city's own, not the preview's — the film is the only change. The phone reads segments and chapters from the assembly, not from `profile.film`. Phase928's three findings (Roswell NM courthouse at ~35 s, Milton High at ~58 s, two renderings) are in the film on show — not asked.
 **Risk**: the assembly's `run_id` is run ff30be91, which belongs to `roswell-ga-preview`; deleting that city cascades the run and with it the film on show. The preview city stays until its run is moved to Roswell.
-
-## 2026-12-11 07:10 UTC — phase942: Account — "Settings" holds Personal Voice; no phone-or-email hint
-
-**Objective**: owner: 「去掉account 里的 a phone number or an email is enough / 下面subtitle 的account 改成settings personal voice放到setting里面」.
-**Actions**: `components/agent/AgentCardForm.tsx` — the "A phone number or an email is enough." line shows only with a `cta` (the join screen), not on the self-saving Account form. `app/account.tsx` — the head under the card reads "Settings"; Personal Voice (Ready · Re-record ›) is that card's first row, above Change password and Sign out, instead of a card of its own between the form and the head.
-**Resolution**: mobile typecheck 0 errors; biome clean on both files; vitest 1407 passed. Not seen on a device.
-**Next steps**: his look on the phone.
-
-## 2026-12-11 07:20 UTC — phase939: About is three paragraphs — who Percho is and what it does
-
-**Objective**: owner on phase938: 「第一段format只占据了左边 太复杂了 就写三段话 就行了 focus 在 who are we and what we do」.
-**Actions**: `app/(site)/about/page.tsx` — the title on the left half, three paragraphs on the right (stacked below 900 px): who (a small team; where you live matters as much as the house; a listing shows almost nothing of the place), what (a narrated tour of each neighborhood and city with the facts and the homes for sale beside it), for whom and where (buyers, agents, builders; Atlanta first, an iPhone app; not a broker). The problem / is-not / vision / contact rows are gone. `site.css`: phase938's `about-*` rules replaced by `.about` (two halves from 900 px) and `.about-words`.
-Then 「大字改成Live there before you move there.」: the title is `VISION`.
-**Decisions**: no city for the team — not known to be Atlanta. The broker line kept (one sentence); the fair-housing line dropped from About (it has its own page and the footer says Equal Housing Opportunity).
-**Resolution**: typecheck, biome clean; local `next dev` at 1280 and 500 wide.
 
 ## 2026-12-11 06:55 UTC — phase940: one style for section heads across the app; Community Picks first on You; the card saves itself
 
@@ -75,23 +85,6 @@ Then 「大字改成Live there before you move there.」: the title is `VISION`.
 **Resolution**: mobile typecheck 0 errors; biome clean on the changed files (`lib/agent/contact.ts` format error pre-existing, untouched); vitest 1407 passed. Not seen on a device.
 **Next steps**: his look on the phone.
 
-## 2026-12-11 07:05 UTC — phase938: About redone in one shape — title, then a row per part
-
-_First written as phase937; that number went to the city film cards first._
-
-**Objective**: owner on phase934's About: 「about页面太乱了 你再重新做一下」.
-**Found**: phase934 gave every part its own shape — a split hero, grey band with a lead card and two cards, a four-column row, two white cards on grey, a two-column pair, a grey contact band — and the background flipped grey/white five times. Six shapes in one page read as a patchwork (the landing v1 lesson, the other way round).
-**Actions**: `app/(site)/about/page.tsx` rewritten: eyebrow, title and one lede across the `wrap`; then five `Row`s (`<section className="about-row">`: name left, words right) — The problem, What Percho does (one line, then the four as a ruled list: A tour / The facts / The homes / For you, then the agents and builders line), What Percho is not, Where we are going (`VISION` in green, then today and next in one paragraph), Get in touch. All white, no cards. `site.css`: phase934's `about-*` and `.made.four` replaced by `.about`, `.about-head`, `.about-row`, `.about-does`, `.about-vision`; the row grid is the text pages' (260 px + up to 720 px, 72 px apart from 900 px), so About and Privacy line up.
-**Decisions**: words cut to two or three short paragraphs a part; the claims are phase934's (no new ones). The broker and fair-housing lines kept word for word.
-**Resolution**: typecheck, biome clean; checked on local `next dev` at 1280 and 500 wide.
-
-## 2026-12-11 06:45 UTC — phase937: fewer city film cards — no years, one a line, a figure once; Roswell preview v3 has 6
-
-**Objective**: owner on v2's fifteen cards (phase936): 「矫枉过正 不要凑 频率太高了」.
-**Actions** (`city-script.ts`): `fewerCards` (pure, tested) — no card on a year alone, one card a line (a rank before a price, a share, minutes, the rest; ties to the first), a figure once in the film; applied after `timeCallouts` in the script and after `addCallouts` in `cards`. Both prompts now ask for a card only on a figure that tells what living there is like, never a year, one a line, not every number. Playbook §0 updated.
-**Run** (ff30be91): cards 15 → 6 (#3, 93.4%, 54 acres, 27 min, 31 min, $567,100; nothing new offered), then plan, generate (0 clips), assemble 7dc67c40, Stream 3aa1e093…, 33/33 shots, 106 s, off air. Frames every 2 s: the six show at ~4, 52, 62, 74, 90, 100 s.
-**Page**: `demos/roswell-city-film-compare-v3`. Phase928's three findings still in the cut.
-
 ## 2026-12-11 06:50 UTC — phase934: About tells the problem, the answer and where Percho is going; text pages as wide as the rest; `/agents` hero keeps two buttons
 
 **Objective**: owner 「agents 只留后两个buttons」; 「about 页面 去掉Where the facts come from， 文字不要只在左边 可以多讲讲我们的vision current situation or problems, and our solutions」; then 「landing page里的其他文字子页面也follow这个格式」.
@@ -99,6 +92,13 @@ _First written as phase937; that number went to the city film cards first._
 **Decisions**: About's words follow the standing lines — no word on how tours are made, no counts of what is covered, "beside the listing sites, not in place of them" (owner 2026-12-03: 「我们不会替代zillow」). "More of what you like" is the feed following likes and passes, which it does. The copy is mine and new: his to edit.
 **Resolution**: typecheck, biome clean on the four files; `/about`, `/privacy`, `/contact`, `/agents` checked on local `next dev` at 1280.
 **Next steps**: merge on his word; look at About and a text page on a phone.
+
+## 2026-12-11 06:45 UTC — phase937: fewer city film cards — no years, one a line, a figure once; Roswell preview v3 has 6
+
+**Objective**: owner on v2's fifteen cards (phase936): 「矫枉过正 不要凑 频率太高了」.
+**Actions** (`city-script.ts`): `fewerCards` (pure, tested) — no card on a year alone, one card a line (a rank before a price, a share, minutes, the rest; ties to the first), a figure once in the film; applied after `timeCallouts` in the script and after `addCallouts` in `cards`. Both prompts now ask for a card only on a figure that tells what living there is like, never a year, one a line, not every number. Playbook §0 updated.
+**Run** (ff30be91): cards 15 → 6 (#3, 93.4%, 54 acres, 27 min, 31 min, $567,100; nothing new offered), then plan, generate (0 clips), assemble 7dc67c40, Stream 3aa1e093…, 33/33 shots, 106 s, off air. Frames every 2 s: the six show at ~4, 52, 62, 74, 90, 100 s.
+**Page**: `demos/roswell-city-film-compare-v3`. Phase928's three findings still in the cut.
 
 ## 2026-12-11 06:35 UTC — phase936: a card for every figure a city film says — Roswell preview v2, 4 cards → 15
 
