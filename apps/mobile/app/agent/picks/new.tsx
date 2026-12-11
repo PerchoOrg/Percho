@@ -54,6 +54,7 @@ import {
 	type KnownClient,
 	StepClients,
 	StepCommunities,
+	StepMessage,
 	StepName,
 	StepPreview,
 	StepSent,
@@ -410,35 +411,25 @@ export default function SendPicksScreen() {
 						}
 					/>
 				) : d.step === 4 ? (
-					// Two buttons (owner: 「preview和send两个button」): see it first, or send now.
-					<View
-						style={[
-							ui.foot,
-							styles.pair,
-							{ paddingBottom: insets.bottom + 12 },
-						]}
-					>
-						<Pressable
-							style={[ui.ghost, styles.half]}
-							onPress={() => go(5)}
-							disabled={busy}
-							accessibilityRole="button"
-						>
-							<Text style={ui.ghostTxt}>Preview</Text>
-						</Pressable>
-						<Pressable
-							style={[ui.cta, styles.half, busy && ui.ctaOff]}
-							onPress={share}
-							disabled={busy}
-							accessibilityRole="button"
-						>
-							<Text style={ui.ctaTxt} numberOfLines={1}>
-								{d.sent.includes(activeClient)
-									? "Send again"
-									: `Send to ${who}`}
-							</Text>
-						</Pressable>
-					</View>
+					<StepMessage
+						agent={agent}
+						clients={d.clients}
+						active={active}
+						onActive={setActive}
+						letters={d.letters}
+						onLetter={(c, patch) =>
+							set({
+								letters: {
+									...now().letters,
+									[c]: { title: "", note: "", ...now().letters[c], ...patch },
+								},
+							})
+						}
+						sent={d.sent}
+						watchNew={d.watchNew}
+						onWatchNew={(watchNew) => set({ watchNew })}
+						greeting={greetingName}
+					/>
 				) : d.step === 5 ? (
 					<StepPreview
 						agent={agent}
@@ -479,11 +470,30 @@ export default function SendPicksScreen() {
 					bottom={insets.bottom}
 				/>
 			) : d.step === 4 ? (
-				<Foot
-					label="Preview and send"
-					onPress={() => go(5)}
-					bottom={insets.bottom}
-				/>
+				// The foot's one button split in two (owner: 「preview和send两个button」,
+				// then 「是把底部的preview and send 拆成两个」): see it first, or send now.
+				<View
+					style={[ui.foot, styles.pair, { paddingBottom: insets.bottom + 12 }]}
+				>
+					<Pressable
+						style={[ui.ghost, styles.half]}
+						onPress={() => go(5)}
+						disabled={busy}
+						accessibilityRole="button"
+					>
+						<Text style={ui.ghostTxt}>Preview</Text>
+					</Pressable>
+					<Pressable
+						style={[ui.cta, styles.half, busy && ui.ctaOff]}
+						onPress={share}
+						disabled={busy}
+						accessibilityRole="button"
+					>
+						<Text style={ui.ctaTxt} numberOfLines={1}>
+							{d.sent.includes(activeClient) ? "Send again" : "Send"}
+						</Text>
+					</Pressable>
+				</View>
 			) : d.step === 5 ? (
 				<Foot
 					label={

@@ -65,7 +65,7 @@ export function defaultTitle(filters: Pick<FinderFilters, 'where' | 'price'>): s
         ? filters.where.join(' & ')
         : whereWords(filters.where);
   const budget = budgetWords(filters.price);
-  if (!budget) return `${where} for you`;
+  if (!budget) return where;
   return budget.startsWith('$') ? `${where}, ${budget}` : `${where} ${budget}`;
 }
 
