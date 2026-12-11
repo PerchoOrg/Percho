@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:45 UTC — phase937: fewer city film cards — no years, one a line, a figure once; Roswell preview v3 has 6
+
+**Objective**: owner on v2's fifteen cards (phase936): 「矫枉过正 不要凑 频率太高了」.
+**Actions** (`city-script.ts`): `fewerCards` (pure, tested) — no card on a year alone, one card a line (a rank before a price, a share, minutes, the rest; ties to the first), a figure once in the film; applied after `timeCallouts` in the script and after `addCallouts` in `cards`. Both prompts now ask for a card only on a figure that tells what living there is like, never a year, one a line, not every number. Playbook §0 updated.
+**Run** (ff30be91): cards 15 → 6 (#3, 93.4%, 54 acres, 27 min, 31 min, $567,100; nothing new offered), then plan, generate (0 clips), assemble 7dc67c40, Stream 3aa1e093…, 33/33 shots, 106 s, off air. Frames every 2 s: the six show at ~4, 52, 62, 74, 90, 100 s.
+**Page**: `demos/roswell-city-film-compare-v3`. Phase928's three findings still in the cut.
+
 ## 2026-12-11 06:50 UTC — phase934: About tells the problem, the answer and where Percho is going; text pages as wide as the rest; `/agents` hero keeps two buttons
 
 **Objective**: owner 「agents 只留后两个buttons」; 「about 页面 去掉Where the facts come from， 文字不要只在左边 可以多讲讲我们的vision current situation or problems, and our solutions」; then 「landing page里的其他文字子页面也follow这个格式」.
