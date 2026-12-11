@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:36 UTC — phase922: saved homes load in the Saved tab
+
+**Objective**: owner 「saved 里homes一直loading不出来」.
+**Actions**: `apps/mobile/state/saved-rows.ts` — `refreshSavedRows` no longer skips `kind === "listing"` when `LISTINGS_IN_APP` is off (unused import dropped).
+**Issues**: phase465 skipped homes there because the communities-only build drew none. phase562 opened homes to every account (`useHomesOn()` → true, so `saved.tsx` shows them) but left this skip, so a saved home's row was never fetched and `LooseRow` drew `rows[id] ?? { status: "loading" }` — a spinner with no end and no retry.
+**Resolution**: homes are fetched like communities, from `/api/mobile/listing/<id>` (checked on production: 200 for a Johns Creek home). typecheck + 1406 mobile tests pass; lint's two errors are pre-existing elsewhere (`lib/agent/contact.ts` format etc.).
+**Next steps**: reaches store phones only with an OTA — his word.
+
 ## 2026-12-11 05:31 UTC — phase921: Active / Draft / Closed; picks answers reach the buyer's app
 
 **Objective**: owner 「状态很乱 open 不open是对clients说的 agent自己管理就三种状态 active closed draft 再加delete 你觉得呢」 (agreed: client activity is a line, not a state) and 「如果用户已经注册了 在picks里的喜欢与否应该直接反映在app里」.

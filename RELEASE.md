@@ -18,6 +18,9 @@ Agents and builders each have a page of their own, a tab away: what they can do
 with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
+### 2026-12-11
+- App: homes you saved now show in Saved again — they sat on a loading spinner that never finished
+
 ### 2026-12-10
 - App: the first time the app opens, it asks whether you are buying a home or are a real estate agent, and says what each gets. Agents create an account and fill in their card before going in; buyers are shown what an account keeps for them and can sign up with Apple, Google or email, or choose Not now
 - Admin: the Community and City lists now describe each film — how many photos it uses, its parts in the order they play with the photos and seconds in each, its length, and where the pipeline stands (including a step waiting or running on the Mac, and a new cut waiting for review). The POIs, Cuts and Watches columns are gone

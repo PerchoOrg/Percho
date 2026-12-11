@@ -25,7 +25,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { communityDetailUrl, listingDetailUrl } from "../lib/api/base";
-import { LISTINGS_IN_APP } from "../lib/listings-in-app";
 import { formatPrice, glanceFact, specsLine } from "../lib/saved/rows";
 import type { ShelfEntry } from "../lib/saved/shelves";
 import { type SavedItem, useSavedStore } from "./saved";
@@ -215,8 +214,9 @@ export function refreshSavedRows(): void {
 
 	const now = Date.now();
 	for (const item of items) {
-		// The communities-only build draws no homes, so it fetches none.
-		if (item.kind === "listing" && !LISTINGS_IN_APP) continue;
+		// Homes are fetched too: the tab draws them for every account since
+		// phase562 (`useHomesOn`), and a home skipped here sat under a spinner
+		// that never resolved (owner: 「saved 里homes一直loading不出来」).
 		const at = fetchedAt.get(item.id);
 		if (at !== undefined && now - at < FRESH_MS) continue;
 		void loadSavedRow(item);
