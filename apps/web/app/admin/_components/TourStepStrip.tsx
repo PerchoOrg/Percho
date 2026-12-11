@@ -246,7 +246,7 @@ const CITY_STEPS: Partial<Record<StripStep, StepSpec>> = {
   shots: {
     name: 'shots',
     label: 'Pictures',
-    hint: 'each picture the story asks for, searched',
+    hint: 'what research said the camera should show, searched',
     waitingHint: 'waiting for the Mac…',
   },
   profile: {
@@ -277,14 +277,13 @@ const CITY_ORDER: StripStep[] = [
   'research',
   'resolve',
   'profile',
-  // The places' photos before the direction (phase892): the story chooses
-  // among places the film can show. A whole-film run tags again after
-  // Pictures.
+  // The places' photos before the film is written (phase892); research sets
+  // the telling, so no Story chip (phase896). A whole-film run tags again
+  // after Pictures.
   'photos',
   'ingest',
   'listings',
   'tag',
-  'story',
   'shots',
   'script',
   'plan',

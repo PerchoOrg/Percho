@@ -3,7 +3,7 @@
  * (phase868: Milton's horse-country beat stood on one stable).
  */
 import { describe, expect, it } from 'vitest';
-import { isStreetPicture, kindOf } from './city-shots';
+import { isStreetPicture, kindOf, researchBeats } from './city-shots';
 
 describe('kindOf', () => {
   it('searches a Google type as a plural', () => {
@@ -31,5 +31,35 @@ describe('isStreetPicture (phase872)', () => {
     expect(isStreetPicture('a busy downtown block at dusk')).toBe(true);
     expect(isStreetPicture('the covered pedestrian bridge crossing Vickery Creek')).toBe(false);
     expect(isStreetPicture('a long residential street shaded by oak trees')).toBe(false);
+  });
+});
+
+describe('researchBeats (phase896)', () => {
+  it('asks for what research said the camera should show at the places that carry the film', () => {
+    expect(
+      researchBeats([
+        {
+          name: 'Cauley Creek Park',
+          kind: 'signature',
+          fact: 'f',
+          film_priority: 'hero',
+          visual_hook: 'The trail by the river.',
+        },
+        {
+          name: 'Ocee Library',
+          kind: 'daily',
+          fact: 'f',
+          film_priority: 'context',
+          visual_hook: 'The front.',
+        },
+        { name: 'Medley', kind: 'downtown', fact: 'f', film_priority: 'supporting' },
+      ]),
+    ).toEqual([
+      {
+        chapter: 'signature',
+        shots: ['The trail by the river.'],
+        highlights: ['Cauley Creek Park'],
+      },
+    ]);
   });
 });

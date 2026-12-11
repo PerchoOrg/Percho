@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 01:40 UTC — phase896: research sets each city's telling; no story step; the script tells it from the photos in one draft
+
+**Objective**: owner: 「这里一遍就够 只有报错才retry / 刚开始research定大方向 后来根据大方向取素材 后来选择好的素材 然后根据这些素材写出对应的脚本 - 这一步不要先写死脚本 要根据实际情况确定脚本 但是大方向已经订好了」; asked what story and script each do: 「我就是想每个city有一个独特的story telling， research 或者script 本身可以代替story这个步骤吗」 → split: the telling into research, the sections and lines into script → 「做」.
+**Actions**:
+- research: STEP 10 — STORYTELLING in the V2.0 prompt: hook (the true story and the highlight it happened at, with url/quote), spine, tone, opening — no lines or beats; told how other cities' films open (first line of every other city's profile, same-named rows left out) to find what only this city can say. Saved as `context.storytelling`.
+- Pipeline: no `story` in the film run or the strip (the step stays runnable by name for older runs). Film: research → resolve → profile → Place Photos → Site Photos → Homes → Tag & Dedupe → Pictures → Tag & Dedupe → script → plan → render → assemble → page.
+- Pictures: with no direction, `researchBeats` — each place research marked hero or supporting, its `visual_hook` as the wanted picture.
+- script: one draft; a second only when the first errs or breaks a rule (`ATTEMPTS` 9 → 2); always the strongest model (`STORY_MODEL`, Carbon); the prompt carries THE TELLING (storytelling, differences, takeaways, trade-offs to weigh) and marks research's hero/supporting places; `settleEnds` puts the opening and closing shots right in code (a line's own wide view moved first/last, or a spare wide view of its place swapped in; no Seedance on the opening) before any rule is checked. A research from before this phase passes its differences and takeaways.
+**Not run**: nothing; the owner sees the prompts first.
+
 ## 2026-12-11 01:26 UTC — phase895: photos resized by our own route, not Supabase's paid image transformations — the project was stopped by the spend cap
 
 **Found**: from 2026-12-10 23:51 UTC the database and sign-in answered 522 after 20 s on every request (REST, auth, the pooler's `auth_query secret check timed out`), storage's CDN fine, Supabase's status page all operational; the app's feed answered with 0 communities. The owner found it on the dashboard: "Your organization's usage has exceeded its included quota … projects can become unresponsive" — Storage Image Transformations 2,017 origin images in the period against 100 included on Pro (1,917 over), with the spend cap on. A management-API read to see the project's state was refused by the permission check (Supabase credential).

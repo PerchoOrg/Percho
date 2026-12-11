@@ -10,6 +10,11 @@
  * Carbon's full answer ran 95,000 characters and stopped at the request's
  * limit — 「不要停」. `askLong` continues an answer that stops anyway.
  *
+ * Since phase896 it also sets the film's telling — hook, spine, tone,
+ * opening (owner: 「我就是想每个city有一个独特的story telling」): the story step
+ * that set it before the photos were gathered is gone, and the script tells
+ * it from the photos the pipeline finds.
+ *
  * Carbon was the one model whose quotes stood on their pages (18 of 19 read,
  * against 1–2 for Flash, 3.1 Pro and Neon); it cites through Google's search
  * redirects, which expire, so `research` resolves every one before saving.
@@ -550,6 +555,17 @@ The better example illustrates the required level of specificity only. It is not
 
 Then identify three distinct takeaways that the finished film should communicate.
 
+STEP 10 — STORYTELLING
+
+Set how this city's film tells its story — the telling only this city could have. The film itself is written later, from the photographs the pipeline gathers of the places above; do not write lines, beats or a script here.
+
+* hook: the one true story people tell about this city — how it got its name, who lived or married there, what it made, what happened there — in one sentence, and the id of the highlight where it happened. Verified like any fact: give its url and quote.
+* spine: the organising idea of the film, in two to four words, and why it suits this city and no other.
+* tone: one sentence on how the film should feel — pace, voice, light.
+* opening: the first image and the first thing said, and why they open this film.
+
+{{OTHERS}}
+
 RESEARCH AND VERIFICATION RULES
 
 1. Source hierarchy
@@ -880,6 +896,12 @@ The output must follow this structure:
     "supporting_highlight_ids": [],
     "three_takeaways": []
   },
+  "storytelling": {
+    "hook": { "story": "", "highlight_id": "", "url": "", "quote": "" },
+    "spine": { "name": "", "why": "" },
+    "tone": "",
+    "opening": ""
+  },
   "skipped": [
     {
       "kind": "",
@@ -905,19 +927,32 @@ All film selection IDs must match existing IDs in highlights, including entries 
 Research thoroughly, verify the evidence, curate the strongest locations, and return only the final JSON.`;
 
 /** The research question for one city. */
-export function buildCityResearchPrompt(ctx: {
-  name: string;
-  state: string | null;
-  lat: number | null;
-  lng: number | null;
-}): string {
+export function buildCityResearchPrompt(
+  ctx: {
+    name: string;
+    state: string | null;
+    lat: number | null;
+    lng: number | null;
+  },
+  /**
+   * How other cities' films open (phase896): this city's telling says
+   * something none of them says.
+   */
+  others: ReadonlyArray<{ city: string; opening: string }> = [],
+): string {
   const center =
     ctx.lat != null && ctx.lng != null
       ? `${ctx.lat.toFixed(4)}, ${ctx.lng.toFixed(4)}`
       : 'the city hall';
   return PROMPT.replace('{{CITY}}', ctx.name)
     .replace('{{STATE}}', ctx.state ?? 'GA')
-    .replace('{{CENTER}}', center);
+    .replace('{{CENTER}}', center)
+    .replace(
+      '{{OTHERS}}',
+      others.length
+        ? `How other cities' films open — the same words are fine; the same point is not. Find what only ${ctx.name} can say:\n${others.map((o) => `* ${o.city}: ${o.opening}`).join('\n')}\n`
+        : '',
+    );
 }
 
 /** Google's link to a search result: it answers 302 to the page, for a while. */
@@ -966,6 +1001,8 @@ export interface CityResearchContext {
   school_context?: unknown;
   tradeoffs?: unknown;
   film_selection?: unknown;
+  /** How the film tells this city (phase896): hook, spine, tone, opening. */
+  storytelling?: unknown;
 }
 
 export interface CityResearch {
@@ -1023,6 +1060,7 @@ export function parseCityResearch(answer: unknown): CityResearch {
       school_context: a.school_context,
       tradeoffs: a.tradeoffs,
       film_selection: a.film_selection,
+      storytelling: a.storytelling,
     },
   };
 }
