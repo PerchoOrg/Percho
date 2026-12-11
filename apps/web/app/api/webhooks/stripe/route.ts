@@ -11,13 +11,17 @@
  *
  * Subscribe the endpoint to: checkout.session.completed,
  * checkout.session.expired, customer.subscription.created / updated / deleted.
+ * invoice.paid / payment_failed and charge.refunded / dispute.created are
+ * subscribed too but change nothing here: a failed renewal reaches the row
+ * through customer.subscription.updated, and Stripe emails the account on a
+ * dispute.
  * Runs whether or not BILLING_ENABLED is set: a subscription that exists must
  * keep its state even while checkout is switched off.
  */
 import { updateForEvent } from '@/lib/billing/partnership';
-import { verifyStripeSignature } from '@/lib/billing/stripe';
+import { stripeRequest, verifyStripeSignature } from '@/lib/billing/stripe';
 import { createServiceClient } from '@/lib/supabase/server';
-import { StripeEvent } from '@/lib/zod/billing';
+import { StripeEvent, StripeSubscription } from '@/lib/zod/billing';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -48,7 +52,28 @@ export async function POST(req: Request) {
   if (!event.success)
     return NextResponse.json({ ok: false, error: 'invalid event' }, { status: 400 });
 
-  const update = updateForEvent(event.data);
+  // A subscription event carries the subscription as it was when the event
+  // fired; deliveries can arrive late or out of order (two in the same second
+  // tie on `last_event_at`). Write the subscription as Stripe has it now.
+  let object = event.data.data.object;
+  if (event.data.type.startsWith('customer.subscription.')) {
+    const sub = StripeSubscription.safeParse(object);
+    if (sub.success) {
+      try {
+        object = await stripeRequest('GET', `/subscriptions/${encodeURIComponent(sub.data.id)}`);
+      } catch (err) {
+        // 500 makes Stripe retry.
+        console.error(
+          'stripe webhook: subscription fetch failed',
+          event.data.id,
+          err instanceof Error ? err.message : err,
+        );
+        return NextResponse.json({ ok: false }, { status: 500 });
+      }
+    }
+  }
+
+  const update = updateForEvent({ ...event.data, data: { object } });
   if (!update) return NextResponse.json({ ok: true, ignored: event.data.type });
 
   const eventAt = new Date(event.data.created * 1000).toISOString();

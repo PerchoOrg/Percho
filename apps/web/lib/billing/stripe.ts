@@ -12,6 +12,9 @@
  */
 
 const STRIPE_API = 'https://api.stripe.com/v1';
+/** Pinned so a change of the account's default version cannot reshape what
+ * the API returns. The webhook endpoint is created with the same version. */
+export const STRIPE_API_VERSION = '2026-11-18.endive';
 
 export class StripeError extends Error {
   constructor(
@@ -54,7 +57,10 @@ export async function stripeRequest(
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error('STRIPE_SECRET_KEY not set');
 
-  const headers: Record<string, string> = { Authorization: `Bearer ${key}` };
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${key}`,
+    'Stripe-Version': STRIPE_API_VERSION,
+  };
   let body: string | undefined;
   if (method === 'POST') {
     headers['Content-Type'] = 'application/x-www-form-urlencoded';

@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
-import { encodeForm, verifyStripeSignature } from './stripe';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { STRIPE_API_VERSION, encodeForm, stripeRequest, verifyStripeSignature } from './stripe';
 
 const SECRET = 'whsec_test_fixture';
 const BODY = '{"id":"evt_1","type":"checkout.session.completed"}';
@@ -24,6 +24,25 @@ describe('encodeForm', () => {
       ['line_items[0][quantity]', '1'],
       ['metadata[partnership_id]', 'p1'],
     ]);
+  });
+});
+
+describe('stripeRequest', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('pins the API version on every call', async () => {
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_fixture');
+    const fetchMock = vi.fn(async () => new Response('{"id":"sub_1"}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await stripeRequest('GET', '/subscriptions/sub_1');
+    await stripeRequest('POST', '/customers', { email: 'a@b.c' });
+    for (const [, init] of fetchMock.mock.calls as unknown as [string, RequestInit][]) {
+      expect((init.headers as Record<string, string>)['Stripe-Version']).toBe(STRIPE_API_VERSION);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 
