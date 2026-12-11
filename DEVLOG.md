@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:28 UTC — phase912: buyers see their Community Picks in the app, found by email
+
+**Objective**: owner 「buyer login后应该能看到share给他的community picks」; offered A (by email, OTA), B (the link opens in the app — universal links, a store build) or both; he chose 「a + b」: A now, B with the next store build (alongside N3 push).
+**Actions**: `lib/picks/rules.ts` `buyerPicks` (pure: agent, link, up to three covers, hearts counted on the list's own communities, newest first, a list without its agent dropped; tests in `rules.test.ts`). `lib/picks/server.ts` `picksForEmail`: `community_pick_follows` by the account's email (lowercased, as Follow stores it) → open lists (closed left out; a stopped follow still counts — it stopped the emails, not the list). `GET /api/mobile/picks` (signed-in, `mobileUser`). App: `lib/you/agent-picks.ts` (call + `buyerPickLine` "From Qiao · 3 communities · you liked 1", tested), `components/you/AgentPicks.tsx` — FROM YOUR AGENT under the You title, a row per list opening the page in the browser sheet and re-reading when it closes; nothing shown when there are none. Web: after Follow the sign-up card adds "Sign up with <email> and they’ll be there."
+**Issues**: I told the owner only verified emails would count. Production has email confirmation off (`enable_confirmations = false`): every password account is marked confirmed at sign-up, so "verified" cannot be told apart. Someone who knows a client's email and that they followed could sign up with it and see that list — the same page anyone with the link sees. Reported to the owner rather than half-guarded.
+**Next steps**: B with the next store build — Associated Domains for percho.co, an `apple-app-site-association` for `/p/*`, the app opening `/p/<code>` and tying it to the signed-in buyer (a table, not the email). OTA when he says 「ota」.
+
 ## 2026-12-11 04:19 UTC — phase911: Send picks' last page — Create picks, Preview as client, Send link, Done
 
 **Objective**: owner 「最后一页 不要in app preview, instead have a button to generate community picks, preview as client, and send (don't use email for now, an extra step) 并且应该有一个button可以完成这个流程 我现在分享后就卡在最后一页」.
