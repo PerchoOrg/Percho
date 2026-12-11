@@ -1,5 +1,7 @@
 /**
- * FROM YOUR AGENT — the Community Picks an agent sent this buyer (phase912;
+ * Community Picks — headed with the agent's own word for them since
+ * phase940 (owner: 「you的第一个小标题应该也要 community picks」; "FROM YOUR
+ * AGENT" until then). The Community Picks an agent sent this buyer (phase912;
  * owner: 「buyer login后应该能看到share给他的community picks」, then 「a + b」).
  * Found by the account's email (`lib/you/agent-picks.ts`); nothing shows
  * until there is one. A row opens the list in the app (`app/picks/[code].tsx`,
@@ -10,6 +12,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { PICKS } from "../../lib/agent/words";
 import {
 	type BuyerPick,
 	buyerPickLine,
@@ -35,7 +38,7 @@ export function AgentPicks({ signedIn }: { signedIn: boolean }) {
 	if (picks.length === 0) return null;
 	return (
 		<>
-			<Text style={styles.head}>FROM YOUR AGENT</Text>
+			<Text style={styles.head}>{PICKS.one}</Text>
 			<View style={styles.card}>
 				{picks.map((p, i) => (
 					<Pressable
@@ -72,10 +75,10 @@ export function AgentPicks({ signedIn }: { signedIn: boolean }) {
 
 const styles = StyleSheet.create({
 	head: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 22,
-		marginBottom: 8,
+		marginBottom: 10,
 	},
 	card: {
 		backgroundColor: colors.surface,

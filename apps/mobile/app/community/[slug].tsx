@@ -453,7 +453,7 @@ export default function CommunityWhyScreen() {
 					    numbers, and the evidence under half the reasons below. */}
 					{!profile && (data.nearby?.length ?? 0) > 0 && (
 						<>
-							<Text style={styles.sectionHead}>WHAT'S NEARBY</Text>
+							<Text style={styles.sectionHead}>What's nearby</Text>
 							<NearbyChart nearby={data.nearby ?? []} />
 						</>
 					)}
@@ -467,7 +467,7 @@ export default function CommunityWhyScreen() {
 					 */}
 					{!profile && data.topReasons.length > 0 && (
 						<>
-							<Text style={styles.sectionHead}>WHY PEOPLE LOVE IT</Text>
+							<Text style={styles.sectionHead}>Why people love it</Text>
 							<View style={styles.card}>
 								{data.topReasons.map((r) => (
 									<ReasonRow key={r.label} reason={r} />
@@ -485,7 +485,7 @@ export default function CommunityWhyScreen() {
 					 */}
 					{!profile && data.moreReasons.length > 0 && (
 						<>
-							<Text style={styles.sectionHead}>ALSO SAID BY RESIDENTS</Text>
+							<Text style={styles.sectionHead}>Also said by residents</Text>
 							<View style={styles.chips}>
 								{data.moreReasons.map((r) => (
 									<View key={r.label} style={styles.chip}>
@@ -499,7 +499,7 @@ export default function CommunityWhyScreen() {
 
 					{!profile && interests.length > 0 && (
 						<>
-							<Text style={styles.sectionHead}>WHAT RESIDENTS ARE INTO</Text>
+							<Text style={styles.sectionHead}>What residents are into</Text>
 							{/*
 							 * Nextdoor's own per-neighbourhood order, so the ranking is
 							 * still readable off the row. The ordinal badges are gone
@@ -610,9 +610,8 @@ const styles = StyleSheet.create({
 	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	bandWrap: { marginTop: 16 },
 	sectionHead: {
-		...textStyles.caption,
-		fontSize: 14,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,
 	},

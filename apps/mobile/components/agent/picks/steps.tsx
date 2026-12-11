@@ -128,7 +128,7 @@ export function StepClients({
 			) : null}
 			{shown.length > 0 ? (
 				<>
-					<Text style={ui.label}>{q ? "CLIENTS" : "RECENT CLIENTS"}</Text>
+					<Text style={ui.label}>{q ? "Clients" : "Recent clients"}</Text>
 					{shown.map((k, i) => (
 						<Pressable
 							key={k.name}
@@ -382,7 +382,7 @@ export function StepCommunities({
 					{cities.length > 0 && !q ? (
 						<>
 							<Text style={s.groupLabel}>
-								{cities.length === 1 ? "CITY TOUR" : "CITY TOURS"}
+								{cities.length === 1 ? "City tour" : "City tours"}
 							</Text>
 							{cities.map((c) => {
 								const on = ticked.includes(c.id);
@@ -396,7 +396,7 @@ export function StepCommunities({
 									/>
 								);
 							})}
-							<Text style={s.groupLabel}>COMMUNITIES</Text>
+							<Text style={s.groupLabel}>Communities</Text>
 						</>
 					) : null}
 					{found === null || (finding && found.length === 0) ? (
@@ -926,10 +926,10 @@ const s = StyleSheet.create({
 	wait: { marginTop: 24 },
 	none: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
 	groupLabel: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 6,
-		marginBottom: 8,
+		marginBottom: 10,
 	},
 	card: {
 		flexDirection: "row",

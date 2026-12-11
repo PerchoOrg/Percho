@@ -403,7 +403,7 @@ export default function YouTab() {
 			 */}
 			{recent.length > 0 && (
 				<>
-					<Text style={styles.sectionHead}>RECENT</Text>
+					<Text style={styles.sectionHead}>Recent</Text>
 					<ScrollView
 						horizontal
 						showsHorizontalScrollIndicator={false}
@@ -427,7 +427,7 @@ export default function YouTab() {
 			{/* Declared, then inferred — two groups, one card (see header). Open
 			    for an agent too (phase935; owner: 「preference 不要隐藏」 —
 			    phase890 had folded it to one row on an agent's tab). */}
-			<Text style={styles.sectionHead}>YOUR PREFERENCES</Text>
+			<Text style={styles.sectionHead}>Your preferences</Text>
 			<View style={styles.card}>
 				<Text style={styles.groupHead}>What matters to you</Text>
 				{PRIORITIES.map((p) => {
@@ -672,11 +672,12 @@ const styles = StyleSheet.create({
 	eyebrow: { ...textStyles.caption, color: colors.onCardDim },
 	personaName: { ...textStyles.title2, color: colors.onCard },
 	line: { ...textStyles.footnote, color: colors.onCardDim },
+	/** A section's head — the app's one style for it (phase940). */
 	sectionHead: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 22,
-		marginBottom: 8,
+		marginBottom: 10,
 	},
 	/** White on paper is 1.09:1 — the hairline is what makes this a card. */
 	card: {

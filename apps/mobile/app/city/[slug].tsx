@@ -656,12 +656,12 @@ export default function CityScreen() {
 						)}
 					</View>
 
-					<Section title="AT A GLANCE">
+					<Section title="At a glance">
 						<GlanceTiles city={data} only={(t) => glancePart(t) === "glance"} />
 					</Section>
 
 					{data.history.length > 0 && (
-						<Section title="HISTORY">
+						<Section title="History">
 							<HistoryTimeline history={data.history} />
 						</Section>
 					)}
@@ -1043,9 +1043,8 @@ const styles = StyleSheet.create({
 	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	badges: { marginTop: 18, marginHorizontal: -18, paddingLeft: 18 },
 	sectionHead: {
-		...textStyles.caption,
-		fontSize: 14,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,
 	},

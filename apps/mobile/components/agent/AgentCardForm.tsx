@@ -12,11 +12,15 @@
  * card's (phase471, 「照片是系统设置」), stored against it, so it shows only
  * once the card exists.
  *
- * An existing card's Save is dim until a field differs from what is stored —
- * after a save the store holds the new card, so it dims again: that is the
- * sign the save took.
+ * With a `cta` it has a Save button (the join screen), dim on an existing card
+ * until a field differs from what is stored. Without one it saves itself
+ * (the Account page, phase940; owner: 「不要有save button 默认自动保存」):
+ * `AUTO_SAVE_MS` after the last keystroke, and at once if the page closes
+ * first, with "Saving…" / "Saved" where the button was. What was last sent is
+ * remembered, so an answer the server words differently — a blank email
+ * comes back as the sign-in address — is not sent again and again.
  */
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Alert,
@@ -57,6 +61,9 @@ function Field(props: TextInputProps & { label: string }) {
 	);
 }
 
+/** How long typing must pause before the card saves itself. */
+const AUTO_SAVE_MS = 900;
+
 export function AgentCardForm({
 	header,
 	cta,
@@ -64,7 +71,8 @@ export function AgentCardForm({
 }: {
 	/** Drawn between the photo and the fields — the join screen's title. */
 	header?: ReactNode;
-	cta: string;
+	/** The Save button's words; without one the form saves itself. */
+	cta?: string;
 	/** After the server took it; `before` is the card there was, if any. */
 	onSaved?: (before: AgentCard | null) => void;
 }) {
@@ -82,6 +90,7 @@ export function AgentCardForm({
 	const [busy, setBusy] = useState(false);
 	const [photoBusy, setPhotoBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [saved, setSaved] = useState(false);
 
 	const changed =
 		!current ||
@@ -90,6 +99,17 @@ export function AgentCardForm({
 		phone.trim() !== (current.phone ?? "") ||
 		email.trim() !== (current.email ?? "") ||
 		licence.trim() !== (current.licence ?? "");
+	const card = {
+		name: name.trim(),
+		brokerage: brokerage.trim(),
+		phone: phone.trim() || null,
+		email: email.trim() || null,
+		licence: licence.trim() || null,
+	};
+	const key = JSON.stringify(card);
+	const lastSent = useRef<string | null>(null);
+	const auto = cta === undefined;
+	const unsaved = auto && changed && key !== lastSent.current;
 
 	const changePhoto = async () => {
 		const uri = await pickPhoto();
@@ -114,23 +134,20 @@ export function AgentCardForm({
 	};
 
 	const save = async () => {
-		if (name.trim().length < 2 || brokerage.trim().length < 2) {
+		// Remembered before the checks too: a card that does not pass waits
+		// for the next keystroke rather than being tried again.
+		lastSent.current = key;
+		if (card.name.length < 2 || card.brokerage.length < 2) {
 			setError("Add your name and your brokerage.");
 			return;
 		}
-		if (!phone.trim() && !email.trim()) {
+		if (!card.phone && !card.email) {
 			setError("Add a phone number or an email so buyers can reach you.");
 			return;
 		}
 		setError(null);
 		setBusy(true);
-		const r = await joinAsAgent({
-			name: name.trim(),
-			brokerage: brokerage.trim(),
-			phone: phone.trim() || null,
-			email: email.trim() || null,
-			licence: licence.trim() || null,
-		});
+		const r = await joinAsAgent(card);
 		setBusy(false);
 		if (!r.ok) {
 			setError(
@@ -140,8 +157,27 @@ export function AgentCardForm({
 		}
 		const before = current;
 		if (session) setAgent(session.user.id, r.data.agent);
+		setSaved(true);
 		onSaved?.(before);
 	};
+
+	// The latest render's save and state, for the timer and the unmount.
+	const latest = useRef({ save, unsaved });
+	latest.current = { save, unsaved };
+	// Each keystroke restarts the wait; one save at a time, and the next one
+	// goes when it is back if the fields moved on meanwhile.
+	useEffect(() => {
+		if (!auto || busy || !changed || key === lastSent.current) return;
+		const t = setTimeout(() => void latest.current.save(), AUTO_SAVE_MS);
+		return () => clearTimeout(t);
+	}, [auto, busy, changed, key]);
+	// Typing then leaving at once still saves.
+	useEffect(
+		() => () => {
+			if (latest.current.unsaved) void latest.current.save();
+		},
+		[],
+	);
 
 	return (
 		<View>
@@ -210,18 +246,24 @@ export function AgentCardForm({
 				autoCapitalize="characters"
 			/>
 
-			<Pressable
-				style={[styles.cta, (busy || !changed) && styles.ctaDisabled]}
-				onPress={save}
-				disabled={busy || !changed}
-				accessibilityRole="button"
-			>
-				{busy ? (
-					<ActivityIndicator color={colors.onCard} />
-				) : (
-					<Text style={styles.ctaTxt}>{cta}</Text>
-				)}
-			</Pressable>
+			{auto ? (
+				<Text style={styles.status}>
+					{busy || unsaved ? "Saving…" : saved ? "Saved" : " "}
+				</Text>
+			) : (
+				<Pressable
+					style={[styles.cta, (busy || !changed) && styles.ctaDisabled]}
+					onPress={save}
+					disabled={busy || !changed}
+					accessibilityRole="button"
+				>
+					{busy ? (
+						<ActivityIndicator color={colors.onCard} />
+					) : (
+						<Text style={styles.ctaTxt}>{cta}</Text>
+					)}
+				</Pressable>
+			)}
 			{error ? <Text style={styles.error}>{error}</Text> : null}
 		</View>
 	);
@@ -263,6 +305,14 @@ const styles = StyleSheet.create({
 		marginTop: 14,
 	},
 	ctaDisabled: { opacity: 0.6 },
+	/** Where the button would be, on the self-saving form. */
+	status: {
+		...textStyles.footnote,
+		color: colors.ink3,
+		textAlign: "right",
+		marginTop: 2,
+		marginRight: 4,
+	},
 	ctaTxt: { ...textStyles.headline, color: colors.onCard },
 	error: { ...textStyles.footnote, color: colors.neg, marginTop: 14 },
 });

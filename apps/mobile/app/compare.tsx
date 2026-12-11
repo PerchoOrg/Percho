@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 	},
 	btnTxt: { ...textStyles.headline, color: colors.surface },
-	factsHead: { ...textStyles.caption, color: colors.ink3, marginBottom: 10 },
+	factsHead: { ...textStyles.sectionHead, color: colors.ink, marginBottom: 10 },
 	headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
 	// Row/section geometry lives in `components/compare/CompareSection.tsx`
 	// since phase281 — one renderer for homes and communities.
