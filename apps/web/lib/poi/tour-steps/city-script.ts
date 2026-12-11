@@ -32,7 +32,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { askLong } from '@/lib/cities/ask';
+import { askJson, askLong } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import {
@@ -44,7 +44,12 @@ import {
 } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { STORY_MODEL } from '@/lib/cities/story';
-import { type CityProfile, cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
+import {
+  type CityProfile,
+  cityFilmCalloutSchema,
+  cityProfileSchema,
+  parseCityProfile,
+} from '@/lib/zod/city-profile';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { cityFundamentalsSchema } from './city-profile';
 import { renderPython } from './fingerprint';
@@ -687,20 +692,55 @@ export function timeCallouts(lines: readonly DraftLine[]): DraftLine[] {
     const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
     const cards = shots.flatMap((sh) => (sh.callout ? [sh.callout] : []));
     for (const sh of shots) sh.callout = undefined;
-    const say = (line.say ?? '').toLowerCase();
-    for (const card of cards) {
-      const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
-      const at = said ? say.indexOf(said) : -1;
-      if (at < 0 || shots.length === 0) continue;
-      const { said: _s, ...shown } = card;
-      // The middle of the words, as a share of the line.
-      const share = (at + said.length / 2) / Math.max(1, say.length);
-      const want = Math.min(shots.length - 1, Math.floor(share * shots.length));
-      const free = [...shots.keys()]
-        .filter((i) => !shots[i]?.callout)
-        .sort((x, y) => Math.abs(x - want) - Math.abs(y - want))[0];
-      const target = free !== undefined ? shots[free] : undefined;
-      if (target) target.callout = shown;
+    for (const card of cards) placeCard(shots, line.say ?? '', card);
+    return { ...line, shots };
+  });
+}
+
+/**
+ * Put one card on the free shot on screen as its "said" words are spoken —
+ * a line's photos share its time about evenly. A card whose words the line
+ * does not say, or a line with no free shot, places nothing. Mutates `shots`.
+ */
+function placeCard(
+  shots: Array<{ callout?: Record<string, unknown> }>,
+  sayText: string,
+  card: Record<string, unknown>,
+): boolean {
+  const say = sayText.toLowerCase();
+  const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
+  const at = said ? say.indexOf(said) : -1;
+  if (at < 0 || shots.length === 0) return false;
+  const { said: _s, ...shown } = card;
+  // The middle of the words, as a share of the line.
+  const share = (at + said.length / 2) / Math.max(1, say.length);
+  const want = Math.min(shots.length - 1, Math.floor(share * shots.length));
+  const free = [...shots.keys()]
+    .filter((i) => !shots[i]?.callout)
+    .sort((x, y) => Math.abs(x - want) - Math.abs(y - want))[0];
+  const target = free !== undefined ? shots[free] : undefined;
+  if (!target) return false;
+  target.callout = shown;
+  return true;
+}
+
+/**
+ * More cards on a film already written (phase936 — owner on Roswell's
+ * preview: 「给的字幕太少了 有数字就多给几个」, 「视频本身不错」): the cards a
+ * line already shows stay where they are; each new one goes on a free shot as
+ * its words are spoken, skipped when the line shows that figure already.
+ * PURE.
+ */
+export function addCallouts<L extends DraftLine>(
+  lines: readonly L[],
+  cards: ReadonlyArray<{ line: number } & Record<string, unknown>>,
+): L[] {
+  return lines.map((line, i) => {
+    const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
+    const shown = new Set(shots.flatMap((sh) => (sh.callout ? [String(sh.callout.big)] : [])));
+    for (const { line: n, ...card } of cards) {
+      if (n !== i + 1 || shown.has(String(card.big))) continue;
+      if (placeCard(shots, line.say ?? '', card)) shown.add(String(card.big));
     }
     return { ...line, shots };
   });
@@ -1069,7 +1109,7 @@ ${input.schools ?? '- Schools: name the schools whose photos the line is over, a
 SAYING NUMBERS
 - Aloud, a figure is ROUNDED and in words: "about ninety-three thousand people", "around five hundred seventy thousand dollars", "just over half an hour". Never read an exact figure digit by digit. A year is written in digits ("1839"), never spelled out.
 - A drive time from FACTS reads "~37 min · 55 at rush": the first is off-peak, the second at rush hour — say which one you use. One reading "without traffic" is just that: say so, or say "off-peak" — never as how long the commute takes.
-- The exact figure goes on the CALLOUT: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters","said":"the words of the line that say this figure, copied exactly from \"say\""}. A callout shows ONLY a figure its line says aloud — the card appears as those words are spoken, and code puts it on the shot on screen at that moment. A figure the line does not say gets no callout. At most one callout a line; only a figure from FACTS or a place's FACT, with its source. Not every line needs one.
+- The exact figure goes on the CALLOUT: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters","said":"the words of the line that say this figure, copied exactly from \"say\""}. A callout shows ONLY a figure its line says aloud — the card appears as those words are spoken, and code puts it on the shot on screen at that moment. A figure the line does not say gets no callout. EVERY figure a line says gets its own callout (owner: more cards whenever there is a number) — a line that says two figures shows two cards, three at most, each on a different shot; a year counts ("1839" · "Roswell Manufacturing Company founded"). Only a figure from FACTS or a place's FACT, with its source.
 
 OPENING — the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.
 
@@ -1488,6 +1528,97 @@ async function writeProfile(sb: TourDb, cityId: string, profile: CityProfile) {
       .update({ profile: asJson(profile), description: profile.summary.slice(0, 600) })
       .eq('id', cityId),
   );
+}
+
+/**
+ * `cards` (phase936): a card for every figure the film's lines already say,
+ * the lines and photos kept as they are. One cheap call names each figure's
+ * card from the facts; code keeps only a figure the facts hold, puts it on
+ * the shot on screen as it is said, and stores the film again. Then `plan`,
+ * `generate`, `assemble` cut it.
+ */
+export async function runCityCards(sb: TourDb, run: RunRow) {
+  if (run.scope.kind !== 'city') {
+    return { error: 'not_supported', message: "Cards are a city film's step." };
+  }
+  const fundamentals = cityFundamentalsSchema.safeParse(
+    (run.step_results.profile as { fundamentals?: unknown } | undefined)?.fundamentals,
+  );
+  const { data: city } = await sb
+    .from('cities')
+    .select('id, name, profile')
+    .eq('id', run.entity_id)
+    .maybeSingle();
+  const profile = parseCityProfile(city?.profile);
+  if (!city || !profile || !fundamentals.success) {
+    return { error: 'no_script', message: 'Run the profile and script steps first.' };
+  }
+  const pool = await readCityPhotoPool(sb, run.entity_id, city.name);
+  const places = scriptPlaces(pool, highlightsOf(run.step_results), city.name, new Set());
+  const facts = {
+    ...withShownSchools(fundamentals.data, places, city.name),
+    places: places.flatMap((p) => (p.fact ? [{ place: p.name, fact: p.fact }] : [])),
+  };
+  const lines = profile.film.lines;
+  const asked = await askJson(
+    `A city film's narration, line by line, with the figure cards each line already shows. A card is a figure printed over the picture while the narration says it.
+
+LINES:
+${lines
+  .map(
+    (l, i) =>
+      `${i + 1}. "${l.say}"${l.shots.some((s) => s.callout) ? `  [cards: ${l.shots.flatMap((s) => (s.callout?.type === 'stat' ? [s.callout.big] : [])).join(', ')}]` : ''}`,
+  )
+  .join('\n')}
+
+FACTS:
+${JSON.stringify(facts)}
+
+Give a card for EVERY figure a line says aloud that has no card yet — amounts, percentages, ranks, minutes, miles, acres, counts, years. Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. At most three cards a line, counting the ones it has. "source" is the source FACTS names for that figure, copied; leave it out when its entry names none — never guess one.
+
+Answer JSON only:
+{ "cards": [ { "line": 1, "type": "stat", "big": "the figure, at most 12 characters (\\"$567,100\\", \\"#3\\", \\"1839\\", \\"54 acres\\")", "label": "what it is, at most 64 characters", "source": "who says so, at most 48 characters", "said": "the words of the line that say this figure, copied exactly" } ] }`,
+    { maxOutputTokens: 4000, temperature: 0.2 },
+  );
+  if (!asked.ok) return { error: 'cards_failed', message: asked.error };
+  const known = new Set(figuresIn(JSON.stringify(facts)));
+  const factsText = JSON.stringify(facts).toLowerCase();
+  const answered = ((asked.value as { cards?: unknown[] }).cards ?? []).flatMap((c) => {
+    const card = c as Record<string, unknown>;
+    const parsed = cityFilmCalloutSchema.safeParse({
+      type: 'stat',
+      big: card.big,
+      label: card.label,
+      // A source the facts do not name is a guess (a drive time came back
+      // "U.S. Census Bureau"): left off.
+      ...(typeof card.source === 'string' && factsText.includes(card.source.toLowerCase())
+        ? { source: card.source.slice(0, 48) }
+        : {}),
+    });
+    const line = Number(card.line);
+    if (!parsed.success || !Number.isInteger(line) || typeof card.said !== 'string') return [];
+    const figures = figuresIn(parsed.data.type === 'stat' ? parsed.data.big : '');
+    if (figures.length === 0 || figures.some((n) => !known.has(n))) return [];
+    return [{ line, ...parsed.data, said: card.said }];
+  });
+  const before = lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
+  const film = { ...profile.film, lines: addCallouts(lines, answered) };
+  const after = film.lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
+  const next = cityProfileSchema.safeParse({ ...profile, film });
+  if (!next.success) {
+    return { error: 'cards_refused', message: next.error.issues[0]?.message ?? 'invalid film' };
+  }
+  await writeProfile(sb, city.id, next.data);
+  const summary = {
+    before,
+    after,
+    offered: answered.length,
+    cards: film.lines.flatMap((l, i) =>
+      l.shots.flatMap((s) => (s.callout?.type === 'stat' ? [`${i + 1}: ${s.callout.big}`] : [])),
+    ),
+  };
+  await saveStep(sb, run, 'cards', summary);
+  return { ok: true, ...summary };
 }
 
 /** The largest blank band a photo may have and still open or close a film. */
