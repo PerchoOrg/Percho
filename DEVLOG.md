@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:07 UTC — phase918: Johns Creek preview v3 — every figure card on the shot where its figure is said
+
+**Run** (ff37bdee, `--steps script,plan,generate,assemble --no-seedance`, once): script one draft, 11 lines, 33 shots of 13 places, 106 s planned (the cut runs to 122 s), Overview → Homes → Life → Schools → Commute; generate 6 new clips, 7 re-rendered, 3 Seedance shots as Ken Burns; assemble c88b7cf8, Stream 65adbf2b…, off air on the inactive preview city.
+**Checked** (clips against narration): all nine cards sit on the shot on screen as their figure is said — "about eighty-two thousand people" at 7.5–11.5 s, "twenty acres" 19–23, "forty-six acres" 23–26.5, the home value 41.5–45.5, "eighty percent" 52–55.5, "two hundred three acres" 59–63, "eighth in Georgia" 77.5–81, "ninety-nine percent" 95.5–99.5, "thirty minutes" 114.5–118; no card for a figure not said.
+**Page**: `demos/jc-city-film-compare-v3`.
+
 ## 2026-12-11 05:04 UTC — phase915: one page bar on every pushed screen (option C)
 
 **Objective**: owner 「有一个全局的问题 就是进入子页面后 子页面的返回按钮 和 子页面的title 字体 大小都不统一」 → inventory (29 pushed screens, 8 header patterns, ~10 back labels, 7 back styles, top gaps +0…+16) → design sheet https://claude.ai/artifact/5pHvpLoYfFtJ5uzKNHiybH (other apps; options A Apple text back, B Zillow chevron + small title, C Airbnb disc + large title) → 「c」.
