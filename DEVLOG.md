@@ -43,6 +43,12 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
+## 2026-12-11 09:00 UTC — phase951: the buyer's card — NEW in the corner, the button counts; a test of the follower email
+
+**Objective**: owner on phase950: 「发一个测试邮件」 and 「buyer在app里看到有点冗余 右上角标记一个new 然后下面一个button写清楚几个房子on sale 包括几个新的」.
+**Actions**: `apps/mobile/app/picks/[code].tsx`, `apps/web/app/p/[code]/PicksView.tsx` — phase950's "● N new homes just listed here" line removed; a green NEW badge at the card's top right (over the film, taps pass through) when the agent's last send put homes there; the homes button reads "3 for sale in your budget · 2 new ›" (`homesButtonLabel`, tested; without new homes it stays "3 homes for sale in your budget ›"), shrinking to 80% on a narrow phone. Test email: the phase950 template with the real "my pick" list (Hillbrooke, 2 new) sent once to the owner's address via Resend (`01a265e6…`), subject "[Test] 2 new homes in Hillbrooke"; its stop link points at the list, not a real unfollow token.
+**Resolution**: mobile tsc 0, 1414 tests; web tsc 0; biome clean. App half needs an OTA (his word).
+
 ## 2026-12-11 08:45 UTC — phase950: new homes said on the buyer's card; the follower's email under its communities
 
 **Objective**: owner: 「buyer界面没看到有更新的文字？ 并且buyer如果订阅了 给他发送的邮件也要重新设计 要和community关联」.

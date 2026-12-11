@@ -257,8 +257,17 @@ function PlaceCard({
     // The id is what a follower's email links to (phase950).
     <article
       id={place.slug}
-      className="scroll-mt-4 overflow-hidden rounded-2xl border border-[#E2E2E2]"
+      className="relative scroll-mt-4 overflow-hidden rounded-2xl border border-[#E2E2E2]"
     >
+      {/* New homes here since the agent last sent (phase951; owner: 「右上角标记一个new」). */}
+      {freshCount > 0 ? (
+        <span
+          className="pointer-events-none absolute top-3 right-3 z-10 rounded-md px-2 py-0.5 text-[13px] font-extrabold tracking-wide text-white"
+          style={{ background: GREEN }}
+        >
+          NEW
+        </span>
+      ) : null}
       {playing && place.film ? (
         <div className="relative">
           <Film
@@ -309,12 +318,6 @@ function PlaceCard({
         {/* The homes are a button of their own, first under the figures (phase926;
             owner: 「把 xx homes for sale in your budget 做成一个button 放在highlights
             / map / tool 上面」). */}
-        {/* The homes the agent just sent, said on the card (phase950). */}
-        {freshCount > 0 ? (
-          <p className="mt-3 -mb-1 text-[14px] font-bold" style={{ color: GREEN }}>
-            ● {freshCount === 1 ? 'A new home' : `${freshCount} new homes`} just listed here
-          </p>
-        ) : null}
         {place.kind === 'city' ? null : homes.length > 0 ? (
           <button
             type="button"
@@ -323,7 +326,10 @@ function PlaceCard({
             className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl border-[1.5px] text-[15px] font-semibold"
             style={{ color: GREEN, borderColor: GREEN }}
           >
-            {homes.length} {homes.length === 1 ? 'home' : 'homes'} for sale in your budget{' '}
+            {/* How many, and how many of them are new (phase951). */}
+            {freshCount > 0
+              ? `${homes.length} for sale in your budget · ${freshCount} new`
+              : `${homes.length} ${homes.length === 1 ? 'home' : 'homes'} for sale in your budget`}{' '}
             {homesOpen ? '▾' : '›'}
           </button>
         ) : (

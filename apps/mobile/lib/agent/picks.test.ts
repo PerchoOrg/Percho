@@ -7,6 +7,7 @@ import {
 	figureParts,
 	figuresLine,
 	homeSpecs,
+	homesButtonLabel,
 	initials,
 	newHomesMessage,
 	pickLine,
@@ -231,5 +232,13 @@ describe("figureParts", () => {
 			label: "to I-85",
 		});
 		expect(figureParts("Lake")).toEqual({ value: "Lake", label: "" });
+	});
+});
+
+describe("homesButtonLabel", () => {
+	it("says how many are for sale, and how many of them are new", () => {
+		expect(homesButtonLabel(3, 0)).toBe("3 homes for sale in your budget");
+		expect(homesButtonLabel(1, 0)).toBe("1 home for sale in your budget");
+		expect(homesButtonLabel(3, 2)).toBe("3 for sale in your budget · 2 new");
 	});
 });
