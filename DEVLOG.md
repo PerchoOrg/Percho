@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:23 UTC — phase899: the city script writes ONE draft; a broken rule stops it for review
+
+**Objective**: owner on phase898's report (two drafts again): 「为啥还是2稿？只跑一次！ 为啥空答案？思考额度上限是多少？」.
+**Answer given**: the empty answers came from `askJson`'s caps — 8,192 thinking + 8,000 answer = 16,192 tokens a request; Gemini does not hold to a thinking budget (Flash thought 15k against 8,192 in phase873.1), so Carbon's thinking used the whole request and left no answer. Inferred: that call records no usage. The long call (65,536 out, no thinking cap) never came back empty in six Carbon calls; the script has used it since phase898.
+**Actions**: `runCityScript` — a draft that breaks a rule (schema, shape, identity check, fact audit) stops the step with its problems (`break`, was `continue`); only a call that itself fails is asked once more. Message: "the draft did not pass — stopped for review".
+
 ## 2026-12-11 02:18 UTC — phase898: the city script asks Carbon through the long call — it answered nothing under askJson's thinking budget
 
 **Run** (ff37bdee, Johns Creek preview, `--steps shots,tag,script,plan,generate,assemble --no-seedance`, once): Pictures — research's 11 hero/supporting camera hooks, 8 places found, 5 Commons photos (89 s); tag 29/30 (one vision timeout), fingerprint 43 new, 258 in scenes. Script: draft 1 refused — line 3 named Autrey Mill Middle School, which has no usable photo; line 11 played two general street views that show nothing it names. Draft 2 (the one retry): `no JSON in the answer (0 chars)`. Stopped; nothing planned or rendered.
