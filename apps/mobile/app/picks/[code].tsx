@@ -31,7 +31,7 @@ import {
  *
  * A card runs as the web page's does since phase926 (phase947): name, the
  * agent's line, the three figures as tiles, "N homes for sale in your budget"
- * as a full-width button, the answers, then "Explore this neighborhood" at
+ * (with how many are new, phase951) as a full-width button, the answers, then "Explore this neighborhood" at
  * the foot — the app's own page standing for the web's Highlights / Map / Tools.
  */
 import { FmlsListingTag } from "../../components/FmlsListingTag";
@@ -45,6 +45,7 @@ import {
 	dollars,
 	figureParts,
 	homeSpecs,
+	homesButtonLabel,
 	initials,
 } from "../../lib/agent/picks";
 import type { RecentPlace } from "../../lib/feed/recent";
@@ -300,6 +301,13 @@ function PlaceCard({
 					style={[styles.cover, { height: Math.round((width - 40) * 0.75) }]}
 				/>
 			)}
+			{/* New homes here since the agent last sent (phase951; owner: 「右上角
+			    标记一个new」); the button below says how many. */}
+			{freshCount > 0 ? (
+				<View style={styles.newBadge} pointerEvents="none">
+					<Text style={styles.newBadgeTxt}>NEW</Text>
+				</View>
+			) : null}
 			<View style={styles.cardBody}>
 				<Text style={styles.name}>{place.name}</Text>
 				<Text style={styles.sub}>{place.place}</Text>
@@ -316,14 +324,6 @@ function PlaceCard({
 					))}
 				</View>
 
-				{/* The homes the agent just sent, said on the card, not only inside
-				    the list (phase950; owner: 「buyer界面没看到有更新的文字」). */}
-				{freshCount > 0 ? (
-					<Text style={styles.freshLine}>
-						● {freshCount === 1 ? "A new home" : `${freshCount} new homes`} just
-						listed here
-					</Text>
-				) : null}
 				{city ? null : homes.length > 0 ? (
 					<Pressable
 						style={styles.homesBtn}
@@ -331,9 +331,14 @@ function PlaceCard({
 						accessibilityRole="button"
 						accessibilityState={{ expanded: homesOpen }}
 					>
-						<Text style={styles.homesTxt}>
-							{homes.length} {homes.length === 1 ? "home" : "homes"} for sale in
-							your budget {homesOpen ? "▾" : "›"}
+						<Text
+							style={styles.homesTxt}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.8}
+						>
+							{homesButtonLabel(homes.length, freshCount)}{" "}
+							{homesOpen ? "▾" : "›"}
 						</Text>
 					</Pressable>
 				) : (
@@ -631,12 +636,20 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 	},
 	homesTxt: { ...textStyles.headline, color: colors.accent },
-	freshLine: {
-		...textStyles.footnote,
-		fontWeight: "700",
-		color: colors.accent,
-		marginTop: 12,
-		marginBottom: -4,
+	newBadge: {
+		position: "absolute",
+		top: 12,
+		right: 12,
+		backgroundColor: colors.accent,
+		borderRadius: 6,
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+	},
+	newBadgeTxt: {
+		fontSize: 13,
+		fontWeight: "800",
+		letterSpacing: 0.6,
+		color: colors.onCard,
 	},
 	homesNone: { ...textStyles.footnote, color: colors.ink2, marginTop: 12 },
 	home: {
