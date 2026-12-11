@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:32 UTC — phase913: Johns Creek preview v2 — profile, script and cut again after phase909
+
+**Run** (ff37bdee, `--steps profile,script,plan,generate,assemble --no-seedance`, once, no error): profile 166 s — 2 rankings, 7 history, 3 plans, 5 schools, 0 dropped; script one draft, 11 lines, 32 shots of 14 places, 104 s, Overview → Life → Homes → Schools → Commute (note: the "Autrey Mill Middle School" false match again); plan 32 shots; generate 10 new clips, 12 reused; assemble ecc5c1ff, Stream 8dd6047d…, off air on the inactive preview city. Callouts: population, The Boardwalk's 20 acres, Cauley Creek's 203, home value, owner-occupied, Northview #8 in Georgia, 98.6% graduation, 30-minute trip.
+**Flagged to the owner**: the kept ranking "U.S. News 2025 #1 in the U.S." (cited to a Patch article) is likely wrong — the hand-made profile has #1 in Georgia, #5 in America; "taken as right" kept it. The script did not use it.
+**Page**: `demos/jc-city-film-compare-v2`.
+
 ## 2026-12-11 04:28 UTC — phase912: buyers see their Community Picks in the app, found by email
 
 **Objective**: owner 「buyer login后应该能看到share给他的community picks」; offered A (by email, OTA), B (the link opens in the app — universal links, a store build) or both; he chose 「a + b」: A now, B with the next store build (alongside N3 push).
