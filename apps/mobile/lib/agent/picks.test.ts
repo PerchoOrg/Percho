@@ -4,9 +4,11 @@ import {
 	ago,
 	answeredLine,
 	emailUrl,
+	figureParts,
 	figuresLine,
 	homeSpecs,
 	initials,
+	newHomesMessage,
 	pickLine,
 	pickName,
 	pickStatus,
@@ -198,5 +200,36 @@ describe("emailUrl", () => {
 			"mailto:?subject=Lily%20%26%20Tom%2C%204%20communities&body=Hi!%0A%0Ahttps%3A%2F%2Fwww.percho.co%2Fp%2Fabc",
 		);
 		expect(emailUrl("T", "  ", "u")).toBe("mailto:?subject=T&body=u");
+	});
+});
+
+describe("newHomesMessage", () => {
+	it("names where the new homes are", () => {
+		expect(newHomesMessage(1, ["Hillbrooke"])).toBe(
+			"A new home just listed in Hillbrooke.",
+		);
+		expect(newHomesMessage(3, ["Hillbrooke", "Windward"])).toBe(
+			"3 new homes just listed in Hillbrooke and Windward.",
+		);
+		expect(newHomesMessage(5, ["A", "B", "C"])).toBe(
+			"5 new homes just listed in 3 of your communities.",
+		);
+		expect(newHomesMessage(2, [])).toBe(
+			"2 new homes just listed in your picks.",
+		);
+	});
+});
+
+describe("figureParts", () => {
+	it("splits a figure from what it is", () => {
+		expect(figureParts("A+ schools")).toEqual({
+			value: "A+",
+			label: "schools",
+		});
+		expect(figureParts("6 min to I-85")).toEqual({
+			value: "6 min",
+			label: "to I-85",
+		});
+		expect(figureParts("Lake")).toEqual({ value: "Lake", label: "" });
 	});
 });

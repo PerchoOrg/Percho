@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 08:00 UTC — phase947: New homes stand under their community; the buyer's picks card in the web's form
+
+**Objective**: owner on the "New for <client>" screen: 「这个页面重新设计一下 和community要关联一下」; and 「in app的buyer看到的community picks 格式还是老的 比如homes number还不是一个大button」.
+**Actions**: `app/agent/picks/send.tsx` — the new homes are grouped under their community, in the list's order: a header with its cover, name, city and three figures, and what the client said of it ("♥ Vivian liked" / "✕ Vivian passed"); tapping the header opens the community's page. Under it "2 new · 5 for sale in budget", then each home with a larger photo (112×84) and the tick on the right; the community name left each home's line. A line under the title: "In <list title> · since you last sent". The message names the communities of the ticked homes (`newHomesMessage`: "A new home just listed in Hillbrooke." / "… in Hillbrooke and Windward." / "… in 3 of your communities.") and follows the ticks until the agent types. `app/picks/[code].tsx` — the card in the web page's phase926 order: name, place, the agent's line, the three figures as tiles (`figureParts`, the web's split), "N homes for sale in your budget ›" as a full-width outlined button, Like / Not for us / Note, then "Explore this neighborhood ›" at the foot (the app's own page stands for the web's Highlights / Map / Tools). `lib/agent/picks.ts` — the two helpers, tested.
+**Decisions**: the client's verdict is shown but does not untick a passed community's homes — that is the agent's call; offered to the owner.
+**Resolution**: mobile typecheck 0 errors; biome clean on the four files; vitest 1413 passed. Not seen on a device.
+**Next steps**: his look on Metro; store phones need an OTA (his word).
+
 ## 2026-12-11 07:45 UTC — phase946: Lawrenceville made by the city pipeline — off air, review page
 
 **Objective**: owner: 「做下一个city」 — Lawrenceville, the next in the approved order (Roswell → Milton → Lawrenceville, 2026-11-27).
