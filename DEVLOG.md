@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 07:08 UTC — phase941: Stripe test mode set up; API version pinned; webhook reads the live subscription
+
+**Objective**: owner asked to get started on Stripe (Payments + Billing + Connect requested) and review the phase341 integration. Answers: Community Partner is **$39/month**; **no Connect** (Percho is merchant of record, nothing is paid out to third parties); test end to end, no real charges.
+**Planner**: Stripe plugin installed, but its MCP server needs OAuth (not possible in this session). Fallback `npx skills add https://docs.stripe.com` (11 skills, global `~/.claude/skills`). `stripe tools plan` (CLI 1.56.2) returns "Unrecognized request URL (POST: /v1/_unstable/implementation_planner/plans)" for this account, so the review followed the `stripe-best-practices` skill instead.
+**Stripe (test mode, account "Percho, Inc. sandbox", not activated for live)**: product `prod_VmxbeBcDZlKSH0`, price `price_1UlNg2JXbOqnvrwoshh98cIh` ($39/mo); portal config `bpc_1UlNgAJXbOqnvrwoYFfxpVaH` (cancel at period end, card update, invoices, no plan switching); webhook `we_1UlNgAJXbOqnvrwoYBYC2aPs` → `https://www.percho.co/api/webhooks/stripe`, API `2026-11-18.endive`, 9 events (the phase341 five + invoice.paid, invoice.payment_failed, charge.refunded, charge.dispute.created).
+**Vercel production env**: `STRIPE_SECRET_KEY` (sk_test), `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_COMMUNITY_PARTNER`, `BILLING_ENABLED=true`. Still no link to checkout anywhere in the product.
+**Code** (`3fed767e`): `stripeRequest` sends `Stripe-Version: 2026-11-18.endive`; the webhook re-reads the subscription (`GET /v1/subscriptions/:id`) on `customer.subscription.*` and writes that, because two deliveries in the same second tie on `last_event_at` and an older payload could win. The four new event types are acknowledged and change nothing.
+**Verified on production**: signed in as the owner's agent → `POST /api/billing/checkout` (arden-lake) 200 with a `cs_test_` session showing $39/month in Sandbox; `POST /api/billing/portal` 200. Paying in headless Chrome did not go through (form filled, Subscribe did nothing — likely Checkout's bot check), so the payment was made with the API instead: a test subscription carrying the seat's `partnership_id` → row `active`, `current_period_end` 2027-01-11 (read from the item, i.e. the pinned version), hold cleared; cancelling it → `canceled`. The open session was expired by hand.
+**Left in production DB**: partnership `04f1ef37…` (owner's agent, arden-lake) `canceled`; `billing_customers` row → `cus_VmxfY4nbTjfFjn` (test mode). Harmless; a live key will need a fresh customer (test ids do not exist in live mode) — the checkout route reuses the stored id, so clear `billing_customers` before switching keys.
+**Pre-existing, not touched**: 15 biome errors in other files; `devlog-order.test.ts` fails on phase938 (07:05) sitting below phase940 (06:55).
+**Next steps**: owner pays once by hand on a Mac (card 4242 4242 4242 4242) to see the Checkout redirect; before live: activate the account, restricted key (`rk_`), live webhook + price, clear test `billing_customers`, decide on Stripe Tax outside Georgia.
+
 ## 2026-12-11 07:05 UTC — phase944: Community Picks on You no longer arrive seconds late
 
 **Objective**: owner: 「you tab 第一次点击后community picks load有很大的延迟」.
