@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-11
+- App: Roswell has a new city film — it walks from the old mill and Bulloch Hall to the town square, the river parks, the schools, the commute and the neighbourhoods, with its key figures shown as they are said
 - App: on an agent's account page, Personal Voice now sits under Settings with the password and sign-out, and the card no longer carries the "phone or email" note
 - App: section titles look the same everywhere now — one clear, larger heading style instead of three. On the You tab, lists an agent sent you are headed "Community Picks". An agent's card on the account page saves as you type, with no Save button, and your sign-in email now sits under Sign out
 - Website: the About page is new — what is hard about choosing a neighbourhood today, what Percho does about it, what it is and is not, and where it is going. The privacy, terms, fair housing, contact and credits pages now use the full page width, with a list of their sections on the left to jump to
