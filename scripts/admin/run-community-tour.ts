@@ -81,6 +81,10 @@ const ALL_STEPS = [
   // More figure cards on a film already written, its lines and photos kept
   // (`city-script.ts` runCityCards, phase936). City only; by name, not in `film`.
   'cards',
+  // One section of a city film rewritten, the other four kept word for word
+  // (`city-section.ts`, phase955): `--section homes [--notes "…"]`. City
+  // only; by name, not in `film`.
+  'section',
   'plan',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
@@ -224,7 +228,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--run' &&
       argv[argv.indexOf(a) - 1] !== '--agent-film' &&
       argv[argv.indexOf(a) - 1] !== '--from' &&
-      argv[argv.indexOf(a) - 1] !== '--notes',
+      argv[argv.indexOf(a) - 1] !== '--notes' &&
+      argv[argv.indexOf(a) - 1] !== '--section',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -383,6 +388,7 @@ async function main() {
   const { runCityScript, runCityCards } = await import(
     '../../apps/web/lib/poi/tour-steps/city-script.js'
   );
+  const { runCitySection } = await import('../../apps/web/lib/poi/tour-steps/city-section.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
@@ -476,6 +482,18 @@ async function main() {
       case 'cards':
         result = city ? await runCityCards(sb, run) : { skipped: 'community film' };
         break;
+      case 'section': {
+        const argv = process.argv.slice(2);
+        const section = flagValue(argv, 'section');
+        const notes = flagValue(argv, 'notes');
+        result = city
+          ? await runCitySection(sb, run, {
+              ...(section ? { section } : {}),
+              ...(notes ? { notes } : {}),
+            })
+          : { skipped: 'community film' };
+        break;
+      }
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
         // which is what fills the statuses the review gate is about. Bounded
@@ -832,6 +850,10 @@ function summarise(step: Step, result: unknown): string {
       return r.skipped
         ? `skipped — ${r.skipped}`
         : `${r.lines} lines over ${r.shots} shots of ${r.places} places, ${r.seconds} s, ${r.order}, draft ${r.attempts}`;
+    case 'section':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.section}: ${(r.before as unknown[] | undefined)?.length ?? 0} line(s) → ${(r.after as unknown[] | undefined)?.length ?? 0}, ${r.kept} kept; cards ${((r.cards as string[] | undefined) ?? []).join(' · ') || 'none'}`;
     case 'cards':
       return r.skipped
         ? `skipped — ${r.skipped}`

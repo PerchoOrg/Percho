@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 17:30 UTC — phase955: rewrite one section of a city film, the rest kept — tried on Lawrenceville's Homes
+
+**Objective**: owner: 「城市的五个部分可以独立编辑照片和配音和字幕 然后再拼凑在一起 然后再加音乐吗 这样每次修改的成本就很小 并且模块化的视频有可能之后有别的组合的可能性」 → my two-step plan (1: rewrite one section only; 2: render sections apart and join them) → 「可以」 to step 1.
+**Found**: the film already stores its lines by chapter, so a section is the block of lines whose chapters fall in it (`CITY_FILM_SECTIONS`); no new structure needed. Pictures (one clip per photo+engine) and voice (per voice+words) were already cached; only the script was all-or-nothing.
+**Actions**: `lib/poi/tour-steps/city-section.ts` — `runCitySection` (`pnpm tour <slug> --city --steps section --section homes [--notes "…"]`): one Carbon call (`askLong`) with the whole film as context and the section's lines marked; places used by other sections not offered; the new lines go through `twoAPlace`, `orderBySaying`, the closing/opening settle when the section is first or last, `timeCallouts`, `dropShownCards` (a figure once in the film), `paceCards`; spliced back, other lines untouched; result saved as step `section`. Pure `sectionNamed`, `sectionRange`, `dropShownCards` tested (`city-section.test.ts`). `city-script.ts`: `storedLine` lifted out of `runCityScript` (shared), `DraftLine`, `writeProfile`, `blankBanded` exported. CLI step `section` with `--section`/`--notes`. Playbook §0 notes it.
+**Run** (57f962f2, Lawrenceville — the live city's `profile.film`, which never leaves the server; backed up first): `--section homes --notes "Show homes, not shops, sand lots or playgrounds; put the median home value on a picture of homes."`, 476 s, one call. Lines 1–9 and the rest of the profile byte-identical to the backup; Homes 2 lines → 2, cards $1,613 · 47% · $350,600. Then plan/generate/assemble: assembly 914d79a2, Stream c776338a…, 24 shots, 109 s, off air; narration "9/11 line(s) voiced before" — only the two new lines voiced.
+**Found in v5**: the mechanism holds; the Homes pictures do not improve — the material under these places is not homes: SouthLawn = sand lot, event lawn, a theatre banner; a "Henson Square" photo is the Gwinnett Historic Courthouse (~97 s), another a lake boardwalk; 47% sits over the Henson Square sign's lettering. The fix is the neighbourhoods' photos, not the script.
+**State**: v4 (162c1149) stays on show. `cities.profile.film` now holds v5's Homes lines; the v4 profile is backed up in the session scratchpad (`lawrenceville-profile-v4.json`) — put it back if v5 is not wanted.
+**Page**: `demos/lawrenceville-city-review-v5` (live v4 beside v5).
+**Next steps**: his look; step 2 (render sections apart, join, then music) waits for his word.
+
 ## 2026-12-11 16:40 UTC — phase948: Lawrenceville on show (v4, 162c1149)
 
 **Objective**: owner on v3: 「第三第四基本就是一个照片」 meant the Female Seminary's aerial and front, both by day — I had taken it for the courthouse day/night pair and fixed that instead (owner: 「why？？？ … 先解释为啥不听我说的」). Then 「不要改规则 就把一张照片拿掉 拼好给我看 一分钱不要花」, then 「上线」.

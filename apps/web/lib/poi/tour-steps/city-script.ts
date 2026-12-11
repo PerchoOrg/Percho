@@ -73,7 +73,7 @@ const MAX_FILM_S = 116;
 /** Words a film of `MAX_FILM_S` holds at the narrator's measured ~2.2 a second, the end card aside. */
 const FILM_WORDS = 220;
 
-interface DraftLine {
+export interface DraftLine {
   say?: string;
   chapter?: string;
   /** A directed script's line: the direction's beat it tells, from 1 (phase861). */
@@ -1550,29 +1550,8 @@ export async function runCityScript(
       ...unknownFigures(lines, facts),
     ];
 
-    // The place label is the photo's own place — never the writer's — and
-    // left off when the place is the city.
     const film = {
-      lines: lines.map((line) => ({
-        say: line.say,
-        chapter: line.chapter,
-        shots: (line.shots ?? []).map((shot) => {
-          // A filmed community's gallery place is stored as "<Name> Community".
-          const place = (byShort.get(shot.photo ?? '')?.place ?? '').replace(/ Community$/, '');
-          // A card the card cannot print ("600,000 sq ft" is 13 characters)
-          // is left off, not the film refused (phase948).
-          const card = shot.callout
-            ? cityFilmCalloutSchema.safeParse(fitCallout(shot.callout))
-            : null;
-          return {
-            photo: shot.photo,
-            ...(place && place !== city.name ? { label: place.slice(0, 40) } : {}),
-            ...(typeof shot.weight === 'number' ? { weight: shot.weight } : {}),
-            ...(shot.seedance === true ? { seedance: true } : {}),
-            ...(card?.success ? { callout: card.data } : {}),
-          };
-        }),
-      })),
+      lines: lines.map((line) => storedLine(line, byShort, city.name)),
       ...(draft.signature ? { signature: draft.signature.slice(0, 14) } : {}),
     };
     const profile = cityProfileSchema.safeParse({ ...fundamentals.data, film });
@@ -1642,7 +1621,36 @@ export async function runCityScript(
   };
 }
 
-async function writeProfile(sb: TourDb, cityId: string, profile: CityProfile) {
+/**
+ * A written line as the film stores it. The place label is the photo's own
+ * place — never the writer's — and left off when the place is the city.
+ */
+export function storedLine(
+  line: DraftLine,
+  byShort: ReadonlyMap<string, PoolPhoto>,
+  cityName: string,
+) {
+  return {
+    say: line.say,
+    chapter: line.chapter,
+    shots: (line.shots ?? []).map((shot) => {
+      // A filmed community's gallery place is stored as "<Name> Community".
+      const place = (byShort.get(shot.photo ?? '')?.place ?? '').replace(/ Community$/, '');
+      // A card the card cannot print ("600,000 sq ft" is 13 characters)
+      // is left off, not the film refused (phase948).
+      const card = shot.callout ? cityFilmCalloutSchema.safeParse(fitCallout(shot.callout)) : null;
+      return {
+        photo: shot.photo,
+        ...(place && place !== cityName ? { label: place.slice(0, 40) } : {}),
+        ...(typeof shot.weight === 'number' ? { weight: shot.weight } : {}),
+        ...(shot.seedance === true ? { seedance: true } : {}),
+        ...(card?.success ? { callout: card.data } : {}),
+      };
+    }),
+  };
+}
+
+export async function writeProfile(sb: TourDb, cityId: string, profile: CityProfile) {
   await mustWrite(
     "store the city's profile",
     sb
@@ -1752,7 +1760,7 @@ const MAX_BLANK = 0.12;
  * Which of these photos have a blank band past `MAX_BLANK`, measured by
  * `scripts/admin/blank-bands.py` with the render worker's Python. Without that
  * Python nothing is refused — the opening rules still hold. */
-async function blankBanded(sb: TourDb, ids: readonly string[]): Promise<Set<string>> {
+export async function blankBanded(sb: TourDb, ids: readonly string[]): Promise<Set<string>> {
   const py = renderPython();
   if (!py || ids.length === 0) return new Set();
   const { data } = await sb
