@@ -4,9 +4,9 @@
  * The eight profiles written by hand took weeks of research each. The
  * pipeline's `profile` step builds one in minutes, and the rule that makes it
  * believable is in this file: a figure comes from the Census Bureau's services
- * (`census.ts`), and anything a model found by searching — a ranking, a date
- * in the city's history, a plan — is kept only when the page it cites says it
- * (`supportedBy`).
+ * (`census.ts`). What a model found by searching — a ranking, a date in the
+ * city's history, a plan — is taken as right since phase909 and dropped only
+ * when obviously wrong (`isCurrent` for a ranking's year).
  */
 import type { CityCensus } from './census';
 
@@ -112,34 +112,6 @@ export function locationNote(
     Math.sin(anchor.lat * rad) * Math.cos(city.lat * rad) * Math.cos(dLng);
   const bearing = (Math.atan2(y, x) / rad + 360) % 360;
   return `${Math.round(miles)} mi ${COMPASS[Math.round(bearing / 22.5) % 16]} of ${anchor.name}`;
-}
-
-const words = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/&[a-z]+;|&#\d+;/g, ' ')
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
-
-/** A page's readable text: tags, scripts and styles out. */
-export function pageText(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ');
-}
-
-/**
- * Whether a page says what a researched fact claims: most of the quote's
- * words, and every figure in `must` (a rank, a year), are on it. A model that
- * searches can cite a real page for something the page does not say; Johns
- * Creek's "#1 in America" came from a list a year stale (phase355).
- */
-export function supportedBy(text: string, quote: string, must: readonly string[] = []): boolean {
-  const page = new Set(words(text));
-  const said = words(quote).filter((w) => w.length >= 4 || /\d/.test(w));
-  if (said.length < 3) return false;
-  const found = said.filter((w) => page.has(w)).length;
-  return found / said.length >= 0.75 && must.every((m) => words(m).every((w) => page.has(w)));
 }
 
 /** A ranking is news for two years: this year's list or last year's. */

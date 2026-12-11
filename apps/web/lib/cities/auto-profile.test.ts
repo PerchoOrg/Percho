@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  censusBlocks,
-  isCurrent,
-  locationNote,
-  pageText,
-  supportedBy,
-  takeaway,
-  withoutRefused,
-} from './auto-profile';
+import { censusBlocks, isCurrent, locationNote, takeaway, withoutRefused } from './auto-profile';
 import { placeFigures } from './census';
 
 // Roswell, GA and Georgia from the services on 2026-12-09.
@@ -72,22 +64,6 @@ describe('locationNote', () => {
         { lat: 33.749, lng: -84.388, name: 'downtown Atlanta' },
       ),
     ).toBe('19 mi north of downtown Atlanta');
-  });
-});
-
-describe('supportedBy', () => {
-  const page = pageText(
-    '<html><style>p{}</style><p>Johns Creek was named the No. 1 Best Place to Live in Georgia by U.S. News &amp; World Report for 2026-27, and fifth in the nation.</p></html>',
-  );
-  it('keeps a fact the page states', () => {
-    expect(
-      supportedBy(page, 'named the No. 1 Best Place to Live in Georgia by U.S. News', ['1']),
-    ).toBe(true);
-  });
-  it('drops one it does not', () => {
-    expect(supportedBy(page, 'ranked the safest city in America by SafeWise', [])).toBe(false);
-    expect(supportedBy(page, 'named the Best Place to Live in Georgia', ['3'])).toBe(false);
-    expect(supportedBy(page, 'Georgia', [])).toBe(false);
   });
 });
 

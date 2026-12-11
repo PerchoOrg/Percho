@@ -12,10 +12,10 @@
  *              `lib/cities/drive-times`); OSRM's free-flow minutes only when
  *              Google does not answer — never a guessed rush hour
  *   research   rankings, history, plans, ranked schools, graduation rates: the
- *              model searches, and every item must name the page it is on and
- *              quote it. The page is fetched and the item is kept only when
- *              the page says it (`supportedBy`); a ranking only from this
- *              year's list or last year's (`isCurrent`).
+ *              model searches and cites. Taken as right since phase909 —
+ *              dropped only when obviously wrong: a ranking with no number
+ *              or not from this year's list or last year's (`isCurrent`),
+ *              a history moment with no year.
  *   words      tagline, summary and the schools note, written from the kept
  *              facts alone by a call that cannot search.
  *
@@ -25,14 +25,7 @@
  * by hand is never replaced.
  */
 import { askJson } from '@/lib/cities/ask';
-import {
-  censusBlocks,
-  isCurrent,
-  locationNote,
-  pageText,
-  supportedBy,
-  withoutRefused,
-} from '@/lib/cities/auto-profile';
+import { censusBlocks, isCurrent, locationNote, withoutRefused } from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
 import { driveTimes, driveValue } from '@/lib/cities/drive-times';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
@@ -128,28 +121,7 @@ RULES — an item that breaks one is thrown away:
 THIS TIME answer only these keys, and leave the others out of the object: ${keys.join(', ')}.`;
 }
 
-/**
- * A cited page, read the way a person's browser would: redirects followed (a
- * news link moves), and a browser's name, which a city's site expects.
- */
-export async function readPage(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, {
-      redirect: 'follow',
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
-        Accept: 'text/html,application/xhtml+xml',
-      },
-      signal: AbortSignal.timeout(20_000),
-    });
-    return res.ok ? await res.text() : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Which figures the page must carry, besides the quote's words. */
+/** The figure a ranking must carry: its number. */
 const digits = (s: string | undefined) => (s ?? '').match(/\d+/g)?.slice(0, 1) ?? [];
 
 export async function runCityProfile(sb: TourDb, run: RunRow) {
@@ -302,85 +274,51 @@ export async function buildCityFundamentals(
     ...(learning.ok ? (learning.value as Research) : {}),
   } as Research;
 
-  const pages = new Map<string, Promise<string | null>>();
-  const page = (url: string) => {
-    if (!pages.has(url)) {
-      pages.set(
-        url,
-        readPage(url).then((html) => (html ? pageText(html) : null)),
-      );
-    }
-    return pages.get(url) as Promise<string | null>;
-  };
+  // The profile enhances the film, it does not gate it (phase909 — owner:
+  // 「profile做成一个增强功能 假设数据是对的 除非找到明显的错误」). What the
+  // search found is taken as right; only an obvious error drops an item — a
+  // ranking with no number or from an old list (phase355: Johns Creek's
+  // "#1 in America" was a list a year stale), a history moment with no year.
+  // Its pages are no longer read: Johns Creek's November profile kept no
+  // ranking at all because no cited page could be made to say it.
   const dropped: string[] = [];
-  const stands = async (what: string, item: Cited, must: readonly string[]) => {
-    if (!item.url || !item.quote) {
-      dropped.push(`${what}: no page or quote`);
-      return false;
-    }
-    const text = await page(item.url);
-    if (text === null) {
-      dropped.push(`${what}: ${item.url} could not be read`);
-      return false;
-    }
-    if (!supportedBy(text, item.quote, must)) {
-      dropped.push(`${what}: ${item.url} does not say it`);
-      return false;
-    }
-    return true;
-  };
-  const kept = async <T extends Cited>(
+  const kept = <T extends Cited>(
     items: T[] | undefined,
     what: (item: T) => string,
-    must: (item: T) => readonly string[],
-    also: (item: T) => boolean = () => true,
-  ): Promise<T[]> => {
-    const out: T[] = [];
-    await Promise.all(
-      (items ?? []).map(async (item) => {
-        if (!also(item)) {
-          dropped.push(`${what(item)}: not from this year's list or last year's`);
-          return;
-        }
-        if (await stands(what(item), item, must(item))) out.push(item);
-      }),
-    );
-    // In the order they were found, whatever order the pages answered in.
-    return (items ?? []).filter((i) => out.includes(i));
-  };
+    wrong: (item: T) => string | null,
+  ): T[] =>
+    (items ?? []).filter((item) => {
+      const why = wrong(item);
+      if (why) dropped.push(`${what(item)}: ${why}`);
+      return !why;
+    });
 
-  const [rankings, history, planning, schools] = await Promise.all([
-    kept(
-      found.rankings,
-      (r) => `ranking "${r.title}"`,
-      (r) => digits(r.rank),
-      (r) => isCurrent(r.year, now),
-    ),
-    kept(
-      found.history,
-      (h) => `history ${h.year}`,
-      (h) => (h.year?.match(/\d{4}/) ?? []).slice(0, 1),
-    ),
-    kept(
-      found.planning,
-      (p) => `plan "${p.title}"`,
-      () => [],
-    ),
-    kept(
-      found.schools,
-      (s) => `school ${s.name}`,
-      (s) => digits(s.rank),
-    ),
-  ]);
-  const graduation =
-    found.graduation &&
-    (await stands(
-      'graduation rates',
-      found.graduation,
-      (found.graduation.rows ?? []).map((r) => String(Math.floor(r.pct ?? 0))),
-    ))
-      ? found.graduation
-      : null;
+  const rankings = kept(
+    found.rankings,
+    (r) => `ranking "${r.title}"`,
+    (r) =>
+      digits(r.rank).length === 0
+        ? 'no rank'
+        : !isCurrent(r.year, now)
+          ? "not from this year's list or last year's"
+          : null,
+  );
+  const history = kept(
+    found.history,
+    (h) => `history ${h.year}`,
+    (h) => (/\d{4}/.test(h.year ?? '') ? null : 'no year'),
+  );
+  const planning = kept(
+    found.planning,
+    (p) => `plan "${p.title}"`,
+    () => null,
+  );
+  const schools = kept(
+    found.schools,
+    (s) => `school ${s.name}`,
+    (s) => (s.name ? null : 'no name'),
+  );
+  const graduation = found.graduation?.rows?.length ? found.graduation : null;
 
   const source = (name: string | undefined, year: string | undefined, url: string | undefined) => ({
     name: (name ?? 'Source').slice(0, 80),
