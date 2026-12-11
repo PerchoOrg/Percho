@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   budgetWords,
+  buyerPicks,
   criteriaWords,
   defaultTitle,
   inBudget,
@@ -76,5 +77,62 @@ describe('criteriaWords', () => {
     ]);
     expect(criteriaWords({ price: ['under500'] })).toEqual(['Under $500K']);
     expect(criteriaWords(null)).toEqual([]);
+  });
+});
+
+describe('buyerPicks', () => {
+  const row = (id: string, sent: string, agent = 'a1') => ({
+    id,
+    code: `code${id}`,
+    title: `List ${id}`,
+    agent_id: agent,
+    community_ids: ['c1', 'c2', 'c3', 'c4'],
+    sent_at: sent,
+  });
+  const agents = new Map([['a1', { name: 'Qiao', photoUrl: null, brokerage: 'KW' }]]);
+  const covers = new Map([
+    ['c1', 'u1'],
+    ['c3', 'u3'],
+    ['c4', 'u4'],
+  ]);
+
+  it('names the agent, links the page, counts hearts on its own communities only', () => {
+    const [p] = buyerPicks(
+      [row('p1', '2026-12-10T00:00:00Z')],
+      agents,
+      [
+        { pick_id: 'p1', community_id: 'c1', verdict: 'like' },
+        { pick_id: 'p1', community_id: 'c2', verdict: 'pass' },
+        { pick_id: 'p1', community_id: 'gone', verdict: 'like' },
+        { pick_id: 'p2', community_id: 'c3', verdict: 'like' },
+      ],
+      covers,
+      'https://www.percho.co',
+    );
+    expect(p).toEqual({
+      code: 'codep1',
+      url: 'https://www.percho.co/p/codep1',
+      title: 'List p1',
+      agent: { name: 'Qiao', photoUrl: null, brokerage: 'KW' },
+      communities: 4,
+      liked: 1,
+      covers: ['u1', 'u3', 'u4'],
+      sentAt: '2026-12-10T00:00:00Z',
+    });
+  });
+
+  it('puts the newest first and leaves out a list whose agent is gone', () => {
+    const out = buyerPicks(
+      [
+        row('old', '2026-12-01T00:00:00Z'),
+        row('new', '2026-12-09T00:00:00Z'),
+        row('orphan', '2026-12-10T00:00:00Z', 'gone'),
+      ],
+      agents,
+      [],
+      covers,
+      'o',
+    );
+    expect(out.map((p) => p.code)).toEqual(['codenew', 'codeold']);
   });
 });

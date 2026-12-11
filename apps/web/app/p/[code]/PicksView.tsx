@@ -566,6 +566,11 @@ function Follow({
               Make an account to keep {agentFirst}’s picks, the tours and every home you like in one
               place, on your phone.
             </p>
+            {/* The app finds the picks by this email (phase912). */}
+            <p className="mt-2 text-[14px] leading-[1.45] text-[#2F3B35]">
+              Sign up with <span className="font-semibold break-all">{email.trim()}</span> and
+              they’ll be there.
+            </p>
             <a
               href={cta.href}
               className="mt-3 block rounded-xl py-3 text-center text-[16px] font-semibold text-white"

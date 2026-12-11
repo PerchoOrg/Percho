@@ -25,7 +25,16 @@ import { photoPublicUrl } from '@/lib/supabase/storage';
 import type { PickFilters } from '@/lib/zod/community-picks';
 import type { FinderKind, PriceBand } from '@percho/shared/finder';
 import { letterNote, letterTitle } from '@percho/shared/picks';
-import { criteriaWords, inBudget, newHomes, pickCode, pickUrl, withAdded } from './rules';
+import {
+  type BuyerPick,
+  buyerPicks,
+  criteriaWords,
+  inBudget,
+  newHomes,
+  pickCode,
+  pickUrl,
+  withAdded,
+} from './rules';
 
 type PickRow = Database['public']['Tables']['community_picks']['Row'];
 type ReactionRow = Database['public']['Tables']['community_pick_reactions']['Row'];
@@ -983,4 +992,46 @@ export async function unfollow(token: string): Promise<boolean> {
     .select('id');
   if (error) throw new Error(`community_pick_follows stop: ${error.message}`);
   return (data ?? []).length > 0;
+}
+
+// ─── The client in the app ───────────────────────────────────────────────────
+
+/**
+ * The lists a signed-in buyer follows (phase912; owner: 「buyer login后应该能
+ * 看到share给他的community picks」, then 「a + b」 — A, by email, now; B, the
+ * link opening in the app, with the next store build): those whose Follow
+ * used the account's email, closed ones left out. A follow stopped by the
+ * unsubscribe link still counts — it stopped the emails, not the list.
+ */
+export async function picksForEmail(email: string): Promise<BuyerPick[]> {
+  const db = createUncachedServiceClient();
+  const { data: follows, error } = await db
+    .from('community_pick_follows')
+    .select('pick_id')
+    .eq('email', email.trim().toLowerCase());
+  if (error) throw new Error(`community_pick_follows read: ${error.message}`);
+  const ids = [...new Set((follows ?? []).map((f) => f.pick_id))];
+  if (ids.length === 0) return [];
+  const { data: rows, error: rowsError } = await db
+    .from('community_picks')
+    .select('id, code, title, agent_id, community_ids, sent_at')
+    .in('id', ids)
+    .is('closed_at', null);
+  if (rowsError) throw new Error(`community_picks read: ${rowsError.message}`);
+  if (!rows || rows.length === 0) return [];
+  const [{ data: agentRows }, reactions, covers] = await Promise.all([
+    db
+      .from('agents')
+      .select('id, name, headshot_url, brokerage')
+      .in('id', [...new Set(rows.map((r) => r.agent_id))]),
+    reactionsOf(rows.map((r) => r.id)),
+    coversOf(),
+  ]);
+  const agents = new Map(
+    (agentRows ?? []).map((a) => [
+      a.id,
+      { name: a.name, photoUrl: a.headshot_url, brokerage: a.brokerage },
+    ]),
+  );
+  return buyerPicks(rows, agents, reactions, covers, siteOrigin());
 }
