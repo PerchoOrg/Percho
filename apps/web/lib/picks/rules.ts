@@ -86,3 +86,59 @@ export function criteriaWords(filters: Partial<FinderFilters> | null): string[] 
     words.push(`${filters.minutes} min or less to a highway`);
   return words;
 }
+
+/**
+ * A list as its client sees it in the app (phase912): who sent it, its title,
+ * a few covers and how many of its communities they hearted. Newest first; a
+ * list whose agent is gone is left out.
+ */
+export type BuyerPick = {
+  code: string;
+  url: string;
+  title: string;
+  agent: { name: string; photoUrl: string | null; brokerage: string | null };
+  communities: number;
+  liked: number;
+  covers: string[];
+  sentAt: string;
+};
+
+export function buyerPicks(
+  rows: readonly {
+    id: string;
+    code: string;
+    title: string;
+    agent_id: string;
+    community_ids: readonly string[];
+    sent_at: string;
+  }[],
+  agents: ReadonlyMap<string, BuyerPick['agent']>,
+  reactions: readonly { pick_id: string; community_id: string; verdict: string | null }[],
+  covers: ReadonlyMap<string, string>,
+  origin: string,
+): BuyerPick[] {
+  return rows
+    .flatMap((row): BuyerPick[] => {
+      const agent = agents.get(row.agent_id);
+      if (!agent) return [];
+      const liked = reactions.filter(
+        (r) =>
+          r.pick_id === row.id &&
+          r.verdict === 'like' &&
+          row.community_ids.includes(r.community_id),
+      ).length;
+      return [
+        {
+          code: row.code,
+          url: pickUrl(origin, row.code),
+          title: row.title,
+          agent,
+          communities: row.community_ids.length,
+          liked,
+          covers: row.community_ids.flatMap((id) => covers.get(id) ?? []).slice(0, 3),
+          sentAt: row.sent_at,
+        },
+      ];
+    })
+    .sort((a, b) => (a.sentAt < b.sentAt ? 1 : -1));
+}

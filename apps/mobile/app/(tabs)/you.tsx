@@ -63,6 +63,9 @@
  *     Any other
  *     signed-in account gets one row on the Account page, "I'm an agent"
  *     (owner 2026-12-04: 「放进account里」), and a buyer never sees more of it.
+ *   · FROM YOUR AGENT (phase912) — the Community Picks an agent sent this
+ *     buyer, under the title (`components/you/AgentPicks.tsx`); none, no
+ *     section.
  *   · The policy pages and the version are references, not settings — plain
  *     text under the last card, no heading. "Contact & support" left with
  *     phase670 (Send feedback replaces it); account deletion is on `/account`.
@@ -84,6 +87,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CardCorner } from "../../components/cards/CardCorner";
+import { AgentPicks } from "../../components/you/AgentPicks";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
 import { LikedPlacesSheet } from "../../components/you/LikedPlacesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
@@ -376,6 +380,9 @@ export default function YouTab() {
 					</Pressable>
 				)}
 			</View>
+
+			{/* What an agent sent them, first (phase912). */}
+			<AgentPicks signedIn={session !== null} />
 
 			{/* Persona card — a buyer's; not on an agent's You tab (owner
 			    2026-11-29: 「my spotlights 里不要有percho type」). */}
