@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:25 UTC — phase930: `/about` as wide as the other pages
+
+**Objective**: owner 「landing page about页面宽度与其他保持一致」.
+**Found**: `/about` was `<div className="wrap prose">` — `.prose`'s `max-width: 720px` narrowed the `wrap` itself, and `wrap` centres, so the page's left edge sat ~180 px right of the logo and of every other page's content.
+**Actions**: `app/(site)/about/page.tsx` — the site's `wrap` outside, `prose` inside: the left edge is the logo's, the text keeps its 720 px reading width. `.prose` unchanged.
+**Decisions**: the legal pages (`LegalLayout`: privacy, terms, fair-housing) are built the same way and sit the same way; not touched — asked only about About.
+**Resolution**: typecheck and biome clean; checked on local `next dev` at 1280.
+
 ## 2026-12-11 06:20 UTC — phase928: Roswell re-made by the current city pipeline on an inactive copy — off air, comparison page
 
 **Objective**: owner: 「用现在的city 管线重做下一个城市 roswell」.
