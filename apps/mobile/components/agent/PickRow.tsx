@@ -91,7 +91,7 @@ export function PickRow({ pick }: { pick: PickListItem }) {
 				</View>
 			) : null}
 			<Text style={styles.summary} numberOfLines={1}>
-				{/* The hearts red, as everywhere in the app (phase913; owner:
+				{/* The hearts red, as everywhere in the app (phase914; owner:
 				    「agent community picks preview的爱心是黑色的」). */}
 				{pickSummary(pick)
 					.split(/(♥)/)

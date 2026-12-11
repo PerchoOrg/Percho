@@ -22,7 +22,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-11 04:34 UTC — phase913: no Done — the last send returns to the Agent tab; hearts red
+## 2026-12-11 04:34 UTC — phase914: no Done — the last send returns to the Agent tab; hearts red
+
+_Merged under the number phase913 (commits ddcf3c0c, 5b705854, merge 73df2977) while another session had just used it for the Johns Creek comparison; renumbered here._
 
 **Objective**: owner 「不要那个done 很丑 send 结束后就自动返回到agent页面」 and 「agent community picks preview的爱心是黑色的」.
 **Actions**: `app/agent/picks/new.tsx` — Done gone (both places). When the share sheet closes, that client counts as sent and the next unsent client is up; after the last, the draft is cleared and the app goes to the Agent tab (`dismissAll` + `navigate('/(tabs)/agent')`, as `agent/join.tsx` does). Any close counts — iOS reports some real shares as dismissed, which is what stuck phase911's page. Hearts: the pick row's summary ("♥ 2 · ✕ 1 · …") draws ♥ in the app's heart red (`redline.saved`, #FF3B4E), as do the cover marks and the list page's "♥ Liked" (were `colors.neg` brick); on the client's page the Like heart is red unchosen too (was black outline).
