@@ -53,6 +53,12 @@ const note = z.string().trim().max(1000);
 
 const uuid = z.string().uuid();
 
+/** A city as `city_geo_units` names it: "city:suwanee-ga" (phase916). */
+const cityId = z.string().regex(/^city:[a-z0-9-]{1,80}$/);
+
+/** A place of a list: a community's uuid or a city's id. */
+const placeId = z.union([uuid, cityId]);
+
 /** At least one place and at most ten, communities and cities together (phase916). */
 const placesInBounds = (v: {
   communityIds?: string[] | undefined;
@@ -75,8 +81,8 @@ export const pickCreateSchema = z.object({
       filters: pickFiltersSchema,
       kind: z.enum(kindKeys).default('all'),
       communityIds: z.array(uuid).max(PICKS_MAX).default([]),
-      cityIds: z.array(uuid).max(PICKS_MAX).default([]),
-      reasons: z.record(uuid, z.string().max(PICKS_REASON_MAX)).default({}),
+      cityIds: z.array(cityId).max(PICKS_MAX).default([]),
+      reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)).default({}),
     })
     .refine(placesInBounds, { message: 'one to ten places' }),
   clients: z
@@ -97,8 +103,8 @@ export const savedPatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
     communityIds: z.array(z.string().uuid()).max(PICKS_MAX),
-    cityIds: z.array(z.string().uuid()).max(PICKS_MAX),
-    reasons: z.record(z.string().uuid(), z.string().max(PICKS_REASON_MAX)),
+    cityIds: z.array(cityId).max(PICKS_MAX),
+    reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)),
   })
   .partial();
 
@@ -108,10 +114,10 @@ export const pickPatchSchema = z
     title: z.string().trim().min(1).max(120),
     note: note.nullable(),
     communityIds: z.array(z.string().uuid()).max(PICKS_MAX),
-    cityIds: z.array(z.string().uuid()).max(PICKS_MAX),
+    cityIds: z.array(cityId).max(PICKS_MAX),
     watchNew: z.boolean(),
     closed: z.boolean(),
-    reasons: z.record(z.string().uuid(), z.string().max(PICKS_REASON_MAX)),
+    reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)),
   })
   .partial();
 
@@ -127,7 +133,7 @@ export const pickCodeSchema = z.string().regex(/^[a-z0-9]{6,16}$/);
 
 /** `communityId` names a city of the list too (phase916). */
 export const pickReactSchema = z.object({
-  communityId: z.string().uuid(),
+  communityId: placeId,
   /** null takes a heart or a pass back. */
   verdict: z.enum(['like', 'pass']).nullable().optional(),
   note: note.nullable().optional(),
@@ -135,7 +141,7 @@ export const pickReactSchema = z.object({
 
 /** What the page saw: the list opened, a tour played, a home opened. */
 export const pickSeenSchema = z.object({
-  communityId: z.string().uuid().optional(),
+  communityId: placeId.optional(),
   watched: z.boolean().optional(),
   homeId: z.string().uuid().optional(),
 });
