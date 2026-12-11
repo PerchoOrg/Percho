@@ -1326,76 +1326,30 @@ html:has(.site) {
   color: var(--ink2);
 }
 
-/* About (phase938): the title, then one shape all the way down — a row per part, its name
-   on the left and its words on the right, on the text pages' grid (`.legal-grid`). */
+/* About (phase939): the title on the left half, three paragraphs on the right. */
 .site .about {
   padding-top: 56px;
-  padding-bottom: 80px;
-}
-.site .about-head .lede {
-  max-width: 34em;
-}
-.site .about-row {
-  margin-top: 48px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+  padding-bottom: 88px;
   display: grid;
-  gap: 14px;
+  gap: 32px;
 }
-.site .about-row + .about-row {
-  margin-top: 0;
-}
-.site .about-row h2 {
-  font-size: 22px;
-  letter-spacing: -0.01em;
-}
-.site .about-row > div {
-  max-width: 720px;
-  padding-bottom: 28px;
-}
-.site .about-row p {
-  font-size: 18px;
+.site .about-words p {
+  font-size: 19px;
   line-height: 1.6;
   color: #333;
 }
-.site .about-row p + p,
-.site .about-row dl + p,
-.site .about-row p + dl {
-  margin-top: 16px;
-}
-.site .about-row a {
-  color: var(--green);
-}
-.site .about-does div {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-.site .about-does div:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.site .about-does dt {
-  font-weight: 700;
-  color: var(--green);
-}
-.site .about-does dd {
-  font-size: 17px;
-  line-height: 1.55;
-  color: #333;
-}
-.site .about-row .about-vision {
-  font-size: clamp(26px, 3vw, 34px);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: 800;
-  color: var(--green);
+.site .about-words p + p {
+  margin-top: 20px;
 }
 @media (min-width: 900px) {
-  .site .about-row {
-    grid-template-columns: 260px minmax(0, 720px);
+  .site .about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 72px;
+    align-items: start;
+    padding-top: 80px;
+  }
+  .site .about-words {
+    padding-top: 30px;
   }
 }
 

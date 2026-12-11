@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 07:20 UTC — phase939: About is three paragraphs — who Percho is and what it does
+
+**Objective**: owner on phase938: 「第一段format只占据了左边 太复杂了 就写三段话 就行了 focus 在 who are we and what we do」.
+**Actions**: `app/(site)/about/page.tsx` — the title on the left half, three paragraphs on the right (stacked below 900 px): who (a small team; where you live matters as much as the house; a listing shows almost nothing of the place), what (a narrated tour of each neighborhood and city with the facts and the homes for sale beside it), for whom and where (buyers, agents, builders; Atlanta first, an iPhone app; not a broker). The problem / is-not / vision / contact rows are gone. `site.css`: phase938's `about-*` rules replaced by `.about` (two halves from 900 px) and `.about-words`.
+Then 「大字改成Live there before you move there.」: the title is `VISION`.
+**Decisions**: no city for the team — not known to be Atlanta. The broker line kept (one sentence); the fair-housing line dropped from About (it has its own page and the footer says Equal Housing Opportunity).
+**Resolution**: typecheck, biome clean; local `next dev` at 1280 and 500 wide.
+
 ## 2026-12-11 06:55 UTC — phase940: one style for section heads across the app; Community Picks first on You; the card saves itself
 
 **Objective**: owner: 「You 页面的小标题们的格式和别的不一样 你review整个app的小标题 保持统一 / you的第一个小标题应该也要 community picks / 头像页面里 不要有save button 默认自动保存 把email 放到signout下面一行删掉signed in with email」.
