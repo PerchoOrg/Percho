@@ -126,7 +126,7 @@ function Highlights({ rows, appHref }: { rows: PickExplore['highlights']; appHre
   const all = rows.reduce((n, r) => n + r.places.length, 0);
   return (
     <div className="mt-3">
-      <div className="-mx-3.5 flex snap-x gap-2 overflow-x-auto px-3.5 pb-1 [scrollbar-width:none]">
+      <div className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
         {tiles.map((p) => (
           <div key={p.id} className="w-[132px] shrink-0 snap-start">
             <img
