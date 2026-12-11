@@ -117,7 +117,13 @@ export function PicksView({
 
           <div className="mt-5 space-y-5">
             {page.places.map((place) => (
-              <PlaceCard key={place.id} code={page.code} place={place} agent={agent} />
+              <PlaceCard
+                key={place.id}
+                code={page.code}
+                place={place}
+                agent={agent}
+                appHref={cta.href}
+              />
             ))}
           </div>
 
@@ -184,10 +190,12 @@ function PlaceCard({
   code,
   place,
   agent,
+  appHref,
 }: {
   code: string;
   place: PickPagePlace;
   agent: OpenPage['agent'];
+  appHref: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const [homesOpen, setHomesOpen] = useState(false);
@@ -257,16 +265,17 @@ function PlaceCard({
           })}
         </div>
 
-        {/* What the app shows after the film (phase923), opened in the card. */}
-        <PlaceExplore code={code} placeId={place.id} />
-
         {/* A city (phase916) is its film, figures and answers; homes are its communities'. */}
+        {/* The homes are a button of their own, first under the figures (phase926;
+            owner: 「把 xx homes for sale in your budget 做成一个button 放在highlights
+            / map / tool 上面」). */}
         {place.kind === 'city' ? null : homes.length > 0 ? (
           <button
             type="button"
             onClick={() => setHomesOpen((o) => !o)}
-            className="mt-3 text-[14px] font-semibold"
-            style={{ color: GREEN }}
+            aria-expanded={homesOpen}
+            className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl border-[1.5px] text-[15px] font-semibold"
+            style={{ color: GREEN, borderColor: GREEN }}
           >
             {homes.length} {homes.length === 1 ? 'home' : 'homes'} for sale in your budget{' '}
             {homesOpen ? '▾' : '›'}
@@ -344,6 +353,9 @@ function PlaceCard({
             </button>
           </div>
         ) : null}
+
+        {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
+        <PlaceExplore code={code} placeId={place.id} appHref={appHref} />
       </div>
     </article>
   );

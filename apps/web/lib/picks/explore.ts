@@ -113,3 +113,24 @@ export function shapeExplore(around: AroundDTO): PickExplore {
     tools: toolGroups(around.links),
   };
 }
+
+/**
+ * A few from many, taking turns across the groups — the first of each, then
+ * the second of each, … — so a short strip still shows every kind (phase926;
+ * owner: 「highlights 和tool太占地方了 能不能短一些」).
+ */
+export function takeTurns<T>(groups: readonly (readonly T[])[], max: number): T[] {
+  const out: T[] = [];
+  for (let i = 0; out.length < max; i++) {
+    let any = false;
+    for (const g of groups) {
+      const item = g[i];
+      if (item === undefined) continue;
+      any = true;
+      out.push(item);
+      if (out.length === max) break;
+    }
+    if (!any) break;
+  }
+  return out;
+}

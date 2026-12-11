@@ -1,6 +1,6 @@
 import type { AroundDTO, AroundPlaceDTO } from '@/lib/communities/around';
 import { describe, expect, it } from 'vitest';
-import { alsoHereLine, logoFor, shapeExplore, toolGroups } from './explore';
+import { alsoHereLine, logoFor, shapeExplore, takeTurns, toolGroups } from './explore';
 
 const place = (id: string, extra: Partial<AroundPlaceDTO> = {}): AroundPlaceDTO => ({
   id,
@@ -98,5 +98,20 @@ describe('alsoHereLine', () => {
   it('names two and counts the rest', () => {
     expect(alsoHereLine(['A', 'B'])).toBe('A, B');
     expect(alsoHereLine([])).toBeNull();
+  });
+});
+
+describe('takeTurns (phase926)', () => {
+  it('takes the first of each group, then the second, up to the most', () => {
+    expect(takeTurns([['a1', 'a2', 'a3'], ['b1'], ['c1', 'c2']], 4)).toEqual([
+      'a1',
+      'b1',
+      'c1',
+      'a2',
+    ]);
+  });
+  it('stops when the groups run out', () => {
+    expect(takeTurns([['a1'], [], ['c1']], 8)).toEqual(['a1', 'c1']);
+    expect(takeTurns([], 8)).toEqual([]);
   });
 });
