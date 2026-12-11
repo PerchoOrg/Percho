@@ -14,7 +14,7 @@ import { attachHls } from '@/app/_components/attach-hls';
 import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import type { WatchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
 
 type OpenPage = Extract<PickPage, { closed: false }>;
 type Verdict = 'like' | 'pass' | null;
@@ -31,6 +31,19 @@ function post(code: string, path: string, body: unknown): Promise<boolean> {
     .catch(() => false);
 }
 
+/**
+ * The agent looking at their own list (`?preview=1`, phase911; owner: 「preview
+ * as client」): the page as the client sees it, but nothing tapped is sent —
+ * the list is not marked opened, no heart or note reaches the agent's side.
+ */
+const Previewing = createContext(false);
+
+function usePost(code: string) {
+  const previewing = useContext(Previewing);
+  return (path: string, body: unknown): Promise<boolean> =>
+    previewing ? Promise.resolve(true) : post(code, path, body);
+}
+
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -41,73 +54,91 @@ const initials = (name: string) =>
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-export function PicksView({ page, cta }: { page: OpenPage; cta: WatchCta }) {
+export function PicksView({
+  page,
+  cta,
+  preview,
+}: {
+  page: OpenPage;
+  cta: WatchCta;
+  preview: boolean;
+}) {
   useEffect(() => {
-    void post(page.code, 'seen', {});
-  }, [page.code]);
+    if (!preview) void post(page.code, 'seen', {});
+  }, [page.code, preview]);
 
   const { agent } = page;
   return (
-    <main className="min-h-[100dvh] bg-white text-[#111]">
-      <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[560px] items-center gap-3 px-4 py-2.5">
-          <Face agent={agent} size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
-            {agent.brokerage ? (
-              <p className="truncate text-[12px] text-[#5E5E5E]">{agent.brokerage}</p>
-            ) : null}
+    <Previewing.Provider value={preview}>
+      <main className="min-h-[100dvh] bg-white text-[#111]">
+        {preview ? (
+          <p
+            className="bg-[#E2EDE7] px-4 py-2 text-center text-[13px] font-semibold"
+            style={{ color: GREEN }}
+          >
+            Preview: the page {page.clientName} sees. Nothing you tap here is saved.
+          </p>
+        ) : null}
+        <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
+          <div className="mx-auto flex max-w-[560px] items-center gap-3 px-4 py-2.5">
+            <Face agent={agent} size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
+              {agent.brokerage ? (
+                <p className="truncate text-[12px] text-[#5E5E5E]">{agent.brokerage}</p>
+              ) : null}
+            </div>
+            {agent.phone ? (
+              <>
+                <Pill href={`sms:${agent.phone}`}>Text</Pill>
+                <Pill href={`tel:${agent.phone}`}>Call</Pill>
+              </>
+            ) : (
+              <Pill href={`mailto:${agent.email}`}>Email</Pill>
+            )}
           </div>
-          {agent.phone ? (
-            <>
-              <Pill href={`sms:${agent.phone}`}>Text</Pill>
-              <Pill href={`tel:${agent.phone}`}>Call</Pill>
-            </>
-          ) : (
-            <Pill href={`mailto:${agent.email}`}>Email</Pill>
-          )}
-        </div>
-      </header>
+        </header>
 
-      <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
-        {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
+        <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
+          {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
             诚意一些」): their picture, the title, the note in their words. */}
-        <Face agent={agent} size={64} />
-        <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
-          {page.title}
-        </h1>
-        {page.note ? (
-          <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55]">{page.note}</p>
-        ) : null}
-        {page.criteria.length > 0 ? (
-          <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
-        ) : null}
+          <Face agent={agent} size={64} />
+          <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
+            {page.title}
+          </h1>
+          {page.note ? (
+            <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55]">{page.note}</p>
+          ) : null}
+          {page.criteria.length > 0 ? (
+            <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
+          ) : null}
 
-        <div className="mt-5 space-y-5">
-          {page.places.map((place) => (
-            <PlaceCard key={place.id} code={page.code} place={place} agent={agent} />
-          ))}
+          <div className="mt-5 space-y-5">
+            {page.places.map((place) => (
+              <PlaceCard key={place.id} code={page.code} place={place} agent={agent} />
+            ))}
+          </div>
+
+          <Follow
+            code={page.code}
+            count={page.places.length}
+            agentFirst={agent.name.split(' ')[0] ?? agent.name}
+            cta={cta}
+          />
+
+          <a
+            href={cta.href}
+            className="mt-3 block rounded-xl border-[1.5px] py-3 text-center text-[16px] font-semibold"
+            style={{ borderColor: GREEN, color: GREEN }}
+          >
+            {cta.wechat ? cta.label : 'Open in the Percho app'}
+          </a>
+          <p className="mt-1.5 text-center text-[12px] text-[#737373]">{cta.note}</p>
+
+          <FmlsDisclosure variant="results" className="mt-8" />
         </div>
-
-        <Follow
-          code={page.code}
-          count={page.places.length}
-          agentFirst={agent.name.split(' ')[0] ?? agent.name}
-          cta={cta}
-        />
-
-        <a
-          href={cta.href}
-          className="mt-3 block rounded-xl border-[1.5px] py-3 text-center text-[16px] font-semibold"
-          style={{ borderColor: GREEN, color: GREEN }}
-        >
-          {cta.wechat ? cta.label : 'Open in the Percho app'}
-        </a>
-        <p className="mt-1.5 text-center text-[12px] text-[#737373]">{cta.note}</p>
-
-        <FmlsDisclosure variant="results" className="mt-8" />
-      </div>
-    </main>
+      </main>
+    </Previewing.Provider>
   );
 }
 
@@ -159,17 +190,18 @@ function PlaceCard({
   const [note, setNote] = useState(place.reaction.note ?? '');
   const [saved, setSaved] = useState(place.reaction.note ?? '');
   const [writing, setWriting] = useState(false);
+  const send = usePost(code);
 
   const choose = (v: Exclude<Verdict, null>) => {
     const next = verdict === v ? null : v;
     setVerdict(next);
-    void post(code, 'react', { communityId: place.id, verdict: next });
+    void send('react', { communityId: place.id, verdict: next });
   };
   const saveNote = () => {
     const text = note.trim();
     setSaved(text);
     setWriting(false);
-    void post(code, 'react', { communityId: place.id, note: text || null });
+    void send('react', { communityId: place.id, note: text || null });
   };
 
   const homes = place.homesInBudget;
@@ -181,7 +213,7 @@ function PlaceCard({
         <Film
           url={place.film.url}
           poster={place.film.poster}
-          onStart={() => void post(code, 'seen', { communityId: place.id, watched: true })}
+          onStart={() => void send('seen', { communityId: place.id, watched: true })}
         />
       ) : (
         <button
@@ -241,7 +273,7 @@ function PlaceCard({
               <HomeRow
                 key={h.id}
                 home={h}
-                onOpen={() => void post(code, 'seen', { communityId: place.id, homeId: h.id })}
+                onOpen={() => void send('seen', { communityId: place.id, homeId: h.id })}
               />
             ))}
             {outside > 0 ? (
@@ -507,10 +539,11 @@ function Follow({
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
+  const send = usePost(code);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setState('sending');
-    setState((await post(code, 'follow', { email, website })) ? 'done' : 'failed');
+    setState((await send('follow', { email, website })) ? 'done' : 'failed');
   };
   return (
     <section className="mt-8 rounded-2xl border border-[#E2E2E2] p-4">

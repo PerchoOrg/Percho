@@ -9,6 +9,7 @@
  *
  * No account and no app: the link is the right to see and answer it, so it is
  * kept out of search engines. A closed list says so and shows nothing else.
+ * `?preview=1` is the agent's own look at it (phase911): nothing is recorded.
  */
 import { pickPage } from '@/lib/picks/server';
 import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
@@ -50,7 +51,13 @@ export async function generateMetadata({
   };
 }
 
-export default async function PicksPage({ params }: { params: Promise<PageParams> }) {
+export default async function PicksPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<PageParams>;
+  searchParams: Promise<{ preview?: string }>;
+}) {
   const { code } = await params;
   const page = await getPage(code);
   if (!page) notFound();
@@ -67,6 +74,7 @@ export default async function PicksPage({ params }: { params: Promise<PageParams
     <PicksView
       page={page}
       cta={watchCta({ userAgent: (await headers()).get('user-agent'), agent: page.agent.slug })}
+      preview={(await searchParams).preview === '1'}
     />
   );
 }

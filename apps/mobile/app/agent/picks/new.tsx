@@ -11,15 +11,17 @@
  *      Price / Home / More) or Saved picks; at most ten, in a tray at the foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
- *   4. Message — a letter per client, drafted in the agent's voice.
- *   Then "Preview and send": the page the client will see, with Share at its
- *   foot (owner: 「最后一页写preview and send preview里应该也有option去share」);
- *   then "Sent".
+ *   4. Message — a letter per client, drafted in the agent's voice. At its
+ *      foot (phase911; owner: 「最后一页 不要in app preview, instead have a
+ *      button to generate community picks, preview as client, and send (don't
+ *      use email for now, an extra step) 并且应该有一个button可以完成这个流程」):
+ *      Create picks makes that client's list; then Preview as client opens
+ *      the real page (`?preview=1`, which records nothing), Send link opens
+ *      the share sheet, and Done ends the flow.
  *
- * A client's list is made at their first Share, from the draft as it stands;
- * the first one also saves the picks. Going back after that and changing
- * things changes the lists still to go; a client already sent to keeps theirs
- * until it is shared again.
+ * A client's list is made by Create picks, from the draft as it stands; the
+ * first one also saves the picks. Preview and Send bring it up to date with
+ * the letter first, so a change after Create is in what the client opens.
  */
 import {
 	type FinderFilters,
@@ -36,9 +38,9 @@ import {
 import { Stack, router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+	ActivityIndicator,
 	Alert,
 	KeyboardAvoidingView,
-	Linking,
 	PanResponder,
 	Platform,
 	Pressable,
@@ -57,8 +59,6 @@ import {
 	StepCommunities,
 	StepMessage,
 	StepName,
-	StepPreview,
-	StepSent,
 	Tray,
 } from "../../../components/agent/picks/steps";
 import {
@@ -75,8 +75,9 @@ import {
 	sendPicks,
 	updatePick,
 } from "../../../lib/agent/api";
-import { emailUrl, glanceLine, sendText } from "../../../lib/agent/picks";
+import { glanceLine, sendText } from "../../../lib/agent/picks";
 import { communityFeatures } from "../../../lib/feed/place-score";
+import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useFunnelStore } from "../../../state/funnel";
@@ -87,6 +88,7 @@ import {
 	usePicksDraft,
 } from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
+import { textStyles } from "../../../theme/typography";
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
@@ -101,11 +103,14 @@ export default function SendPicksScreen() {
 	/** The draft as it stands now, for the async steps of a send. */
 	const now = () => usePicksDraft.getState().draft;
 
-	// Another account's draft, or one already sent, is not continued.
+	// Another account's draft is not continued. One saved by an older build on
+	// its preview (5) goes back to the message; one it had finished (6) is done.
 	useEffect(() => {
 		const d = usePicksDraft.getState().draft;
-		if (d.userId !== userId || d.step === 6) resetDraft(userId);
-	}, [userId, resetDraft]);
+		const step: number = d.step;
+		if (d.userId !== userId || step >= 6) resetDraft(userId);
+		else if (step === 5) patchDraft(userId, { step: 4 });
+	}, [userId, resetDraft, patchDraft]);
 	const d = draft;
 
 	const [active, setActive] = useState(0);
@@ -284,54 +289,42 @@ export default function SendPicksScreen() {
 		return pick;
 	};
 
-	/** Send the active client their list — by email, or the link through the share sheet. */
-	const send = async (how: "email" | "share") => {
+	/** The active client's list, made or brought up to date — or an alert. */
+	const listNow = async (): Promise<PickDetail | null> => {
 		const client = d.clients[active];
-		if (!client) return;
+		if (!client) return null;
 		setBusy(true);
 		const pick = await listFor(client);
 		setBusy(false);
 		if (!pick) {
 			Alert.alert("Couldn’t save your picks", "Please try again.");
-			return;
+			return null;
 		}
 		void loadPicks();
-		if (how === "email") {
-			const url = emailUrl(
-				pick.title,
-				now().letters[client]?.note ?? "",
-				pick.url,
-			);
-			const opened = await Linking.openURL(url).then(
-				() => true,
-				() => false,
-			);
-			if (!opened) {
-				Alert.alert("No email app", "Share the link instead.");
-				return;
-			}
-		} else {
-			const shared = await Share.share({
-				message: sendText(pick.title, pick.url),
-			}).catch(() => null);
-			if (!shared || shared.action === Share.dismissedAction) return;
-		}
+		return pick;
+	};
+
+	const create = () => void listNow();
+
+	/** The real page, as the client will open it; `?preview=1` records nothing. */
+	const preview = async () => {
+		const pick = await listNow();
+		if (pick) void openLink(`${pick.url}?preview=1`);
+	};
+
+	/** The link through the share sheet; then on to the next client not yet sent. */
+	const share = async () => {
+		const client = d.clients[active];
+		const pick = await listNow();
+		if (!client || !pick) return;
+		const shared = await Share.share({
+			message: sendText(pick.title, pick.url),
+		}).catch(() => null);
+		if (!shared || shared.action === Share.dismissedAction) return;
 		const sent = [...new Set([...now().sent, client])];
 		set({ sent });
 		const next = now().clients.findIndex((c) => !sent.includes(c));
 		if (next >= 0) setActive(next);
-		else go(6);
-	};
-
-	/** Send asks how (owner: 「最后应该支持send email或者share link」). */
-	const share = () => {
-		const client = d.clients[active];
-		if (!client) return;
-		Alert.alert(`Send to ${greetingName(client)}`, undefined, [
-			{ text: "Email", onPress: () => void send("email") },
-			{ text: "Share link", onPress: () => void send("share") },
-			{ text: "Cancel", style: "cancel" },
-		]);
 	};
 
 	/**
@@ -360,10 +353,8 @@ export default function SendPicksScreen() {
 
 	const activeClient = d.clients[active] ?? d.clients[0] ?? "";
 	const who = activeClient ? greetingName(activeClient) : "";
-	const nextClient = d.clients.find(
-		(c, i) => i !== active && !d.sent.includes(c),
-	);
-	const letterNow = d.letters[activeClient] ?? { title: "", note: "" };
+	const made = Boolean(d.lists[activeClient]);
+	const anyMade = Object.keys(d.lists).length > 0;
 
 	return (
 		<KeyboardAvoidingView
@@ -373,9 +364,9 @@ export default function SendPicksScreen() {
 		>
 			<Stack.Screen options={{ gestureEnabled: false }} />
 			<StepBar
-				step={d.step <= 4 ? d.step : 0}
+				step={d.step}
 				reached={Math.min(4, d.reached)}
-				back={d.step === 1 ? "Close" : d.step === 6 ? "" : "‹ Back"}
+				back={d.step === 1 ? "Close" : "‹ Back"}
 				onBack={back}
 				onJump={(n) => go(n as DraftStep)}
 				top={insets.top}
@@ -459,21 +450,7 @@ export default function SendPicksScreen() {
 						onWatchNew={(watchNew) => set({ watchNew })}
 						greeting={greetingName}
 					/>
-				) : d.step === 5 ? (
-					<StepPreview
-						agent={agent}
-						clients={d.clients}
-						active={active}
-						onActive={setActive}
-						sent={d.sent}
-						greeting={greetingName}
-						letter={letterNow}
-						places={chosenTiles}
-						reasons={d.reasons}
-					/>
-				) : (
-					<StepSent clients={d.clients} name={name} />
-				)}
+				) : null}
 			</ScrollView>
 
 			{d.step === 1 ? (
@@ -498,55 +475,62 @@ export default function SendPicksScreen() {
 					disabled={!name.trim()}
 					bottom={insets.bottom}
 				/>
-			) : d.step === 4 ? (
-				// The foot's one button split in two (owner: 「preview和send两个button」,
-				// then 「是把底部的preview and send 拆成两个」): see it first, or send now.
-				<View
-					style={[ui.foot, styles.pair, { paddingBottom: insets.bottom + 12 }]}
-				>
-					<Pressable
-						style={[ui.ghost, styles.half]}
-						onPress={() => go(5)}
-						disabled={busy}
-						accessibilityRole="button"
-					>
-						<Text style={ui.ghostTxt}>Preview</Text>
-					</Pressable>
-					<Pressable
-						style={[ui.cta, styles.half, busy && ui.ctaOff]}
-						onPress={share}
-						disabled={busy}
-						accessibilityRole="button"
-					>
-						<Text style={ui.ctaTxt} numberOfLines={1}>
-							{d.sent.includes(activeClient) ? "Send again" : "Send"}
-						</Text>
-					</Pressable>
-				</View>
-			) : d.step === 5 ? (
-				<Foot
-					label={
-						d.sent.includes(activeClient)
-							? `Send to ${who} again`
-							: `Send to ${who}`
-					}
-					onPress={share}
-					busy={busy}
-					bottom={insets.bottom}
-					{...(nextClient ? { hint: `Then ${greetingName(nextClient)}` } : {})}
-					extra={
+			) : made ? (
+				<View style={[ui.foot, { paddingBottom: insets.bottom + 4 }]}>
+					<View style={styles.pair}>
 						<Pressable
-							style={ui.ghost}
-							onPress={() => go(4)}
+							style={[ui.ghost, styles.half]}
+							onPress={() => void preview()}
 							disabled={busy}
 							accessibilityRole="button"
 						>
-							<Text style={ui.ghostTxt}>Edit message</Text>
+							<Text style={ui.ghostTxt} numberOfLines={1}>
+								Preview as client
+							</Text>
 						</Pressable>
-					}
-				/>
+						<Pressable
+							style={[ui.cta, styles.half, busy && ui.ctaOff]}
+							onPress={() => void share()}
+							disabled={busy}
+							accessibilityRole="button"
+						>
+							{busy ? (
+								<ActivityIndicator color={colors.onCard} />
+							) : (
+								<Text style={ui.ctaTxt} numberOfLines={1}>
+									{d.sent.includes(activeClient) ? "Send again" : "Send link"}
+								</Text>
+							)}
+						</Pressable>
+					</View>
+					<DoneButton onPress={finish} />
+				</View>
 			) : (
-				<Foot label="Done" onPress={finish} bottom={insets.bottom} />
+				<View
+					style={[
+						ui.foot,
+						{ paddingBottom: insets.bottom + (anyMade ? 4 : 12) },
+					]}
+				>
+					<Pressable
+						style={[ui.cta, busy && ui.ctaOff]}
+						onPress={create}
+						disabled={busy}
+						accessibilityRole="button"
+					>
+						{busy ? (
+							<ActivityIndicator color={colors.onCard} />
+						) : (
+							<Text style={ui.ctaTxt} numberOfLines={1}>
+								{d.clients.length > 1
+									? `Create picks for ${who}`
+									: "Create picks"}
+							</Text>
+						)}
+					</Pressable>
+					{/* Another client's list is made: the flow can end here too. */}
+					{anyMade ? <DoneButton onPress={finish} /> : null}
+				</View>
 			)}
 
 			<FinderSheet
@@ -577,8 +561,24 @@ export default function SendPicksScreen() {
 	);
 }
 
+/** Ends the flow, whatever is left unsent (owner: 「应该有一个button可以完成这个流程」). */
+function DoneButton({ onPress }: { onPress: () => void }) {
+	return (
+		<Pressable
+			style={styles.done}
+			onPress={onPress}
+			hitSlop={6}
+			accessibilityRole="button"
+		>
+			<Text style={styles.doneTxt}>Done</Text>
+		</Pressable>
+	);
+}
+
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	done: { alignItems: "center", justifyContent: "center", height: 48 },
+	doneTxt: { ...textStyles.headline, color: colors.accent },
 	pair: { flexDirection: "row", gap: 10 },
 	half: { flex: 1 },
 });
