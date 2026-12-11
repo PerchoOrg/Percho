@@ -35,6 +35,17 @@ export interface CityPlace {
 }
 
 /**
+ * A city's own school district on its own page only. Atlanta's is Atlanta
+ * Public Schools, not Fulton's (phase962; atlantapublicschools.us refuses a
+ * script and was confirmed by search). Not in `CITY_DISTRICTS`: that is keyed
+ * by a community's mailing city, and an "Atlanta" address reaches DeKalb and
+ * south Fulton, which APS does not serve.
+ */
+const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
+  atlanta: 'https://www.atlantapublicschools.us/',
+};
+
+/**
  * The same sites a community's page links to (`profile-build.ts`), addressed
  * to the city: its own site and its county's, the homes sites by city, the
  * district, the two safety maps, and where people talk about it.
@@ -88,7 +99,8 @@ export function cityLinks(c: CityPlace): Links {
   }
   if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
 
-  const district = CITY_DISTRICTS[key(c.name)] ?? county?.district;
+  const district =
+    CITY_PAGE_DISTRICTS[key(c.name)] ?? CITY_DISTRICTS[key(c.name)] ?? county?.district;
   const slug = c.name.trim().toLowerCase().replace(/\s+/g, '-');
   // The sites a community's Tools lead its Schools and Community groups with
   // (owner 2026-12-05, on Avensong: 「schools 里为啥没有great schools」, 「community

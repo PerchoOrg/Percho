@@ -71,6 +71,21 @@ describe('cityLinks', () => {
     expect(labels.indexOf('Nextdoor')).toBeLessThan(labels.indexOf('Niche reviews'));
   });
 
+  it("gives Atlanta its own district and Redfin's page, not Fulton's district", () => {
+    const atlanta = cityLinks({
+      name: 'Atlanta',
+      county: 'Fulton',
+      lat: 33.7484,
+      lng: -84.3903,
+      website: 'https://www.atlantaga.gov',
+    });
+    const url = (label: string) => atlanta.find((l) => l.label === label)?.url;
+    expect(url('School district')).toBe('https://www.atlantapublicschools.us/');
+    expect(url('Redfin')).toBe('https://www.redfin.com/city/30756/GA/Atlanta');
+    expect(url('Trulia')).toBe('https://www.trulia.com/GA/Atlanta/');
+    expect(url('Homes.com')).toBe('https://www.homes.com/atlanta-ga/');
+  });
+
   it('links what residents wrote on Niche, by city and county', () => {
     expect(at('Niche reviews')).toBe('https://www.niche.com/places-to-live/johns-creek-fulton-ga/');
   });
