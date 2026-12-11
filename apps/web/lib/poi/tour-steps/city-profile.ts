@@ -25,7 +25,13 @@
  * by hand is never replaced.
  */
 import { askJson } from '@/lib/cities/ask';
-import { censusBlocks, isCurrent, locationNote, withoutRefused } from '@/lib/cities/auto-profile';
+import {
+  anchorsAway,
+  censusBlocks,
+  isCurrent,
+  locationNote,
+  withoutRefused,
+} from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
 import { driveTimes, driveValue } from '@/lib/cities/drive-times';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
@@ -203,7 +209,7 @@ export async function buildCityFundamentals(
   // Drives, off-peak and at rush. The feed card prints their mean; a city
   // without them had a card one figure short (Roswell, phase865).
   const metro = ANCHORS[city.state];
-  const anchors = metro?.places ?? [];
+  const anchors = anchorsAway(city, metro?.places ?? []);
   const gettingAround: Array<{
     label: string;
     value: string;
@@ -351,7 +357,8 @@ ${JSON.stringify(facts)}`,
   if (!written.ok) return { error: 'writing_failed', message: written.error };
   const words = written.value as { tagline?: string; summary?: string; schoolsNote?: string };
 
-  const anchor = anchors[0];
+  // "N mi … of downtown Atlanta" only: a city on downtown says its county.
+  const anchor = anchors[0]?.name === 'Downtown Atlanta' ? anchors[0] : undefined;
   const draft = {
     tagline: words.tagline ?? '',
     summary: words.summary ?? '',

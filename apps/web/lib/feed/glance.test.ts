@@ -274,6 +274,15 @@ describe('cityGlance', () => {
     }
   });
 
+  it('gives the drive to the airport for a city on downtown, which is not measured to it', () => {
+    const atlanta = cityProfile({ gettingAround: cityProfile().gettingAround.slice(1) });
+    expect(cityGlance({ ...place, profile: atlanta })?.cells[2]).toEqual({
+      value: '71 min',
+      label: 'drive to the airport',
+      topic: 'convenience',
+    });
+  });
+
   it('has two figures for a city whose page prices no home', () => {
     const bare = cityProfile({ compare: { ...cityProfile().compare, rows: [] } });
     expect(cityGlance({ ...place, profile: bare })?.cells).toHaveLength(2);

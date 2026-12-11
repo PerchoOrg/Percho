@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { censusBlocks, isCurrent, locationNote, takeaway, withoutRefused } from './auto-profile';
+import {
+  anchorsAway,
+  censusBlocks,
+  isCurrent,
+  locationNote,
+  takeaway,
+  withoutRefused,
+} from './auto-profile';
 import { placeFigures } from './census';
 
 // Roswell, GA and Georgia from the services on 2026-12-09.
@@ -64,6 +71,25 @@ describe('locationNote', () => {
         { lat: 33.749, lng: -84.388, name: 'downtown Atlanta' },
       ),
     ).toBe('19 mi north of downtown Atlanta');
+  });
+});
+
+describe('anchorsAway', () => {
+  const anchors = [
+    { name: 'Downtown Atlanta', lat: 33.749, lng: -84.388 },
+    { name: 'Hartsfield-Jackson', lat: 33.6407, lng: -84.4277 },
+    { name: 'Buckhead', lat: 33.847, lng: -84.362 },
+  ];
+
+  it("drops the anchor a city stands on — Atlanta's city hall is downtown", () => {
+    expect(anchorsAway({ lat: 33.7486, lng: -84.3909 }, anchors).map((a) => a.name)).toEqual([
+      'Hartsfield-Jackson',
+      'Buckhead',
+    ]);
+  });
+
+  it('keeps every anchor for a city out in the metro', () => {
+    expect(anchorsAway({ lat: 34.0232, lng: -84.3616 }, anchors)).toHaveLength(3);
   });
 });
 
