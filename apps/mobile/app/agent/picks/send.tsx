@@ -23,6 +23,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../../hooks/use-page-collapse";
 import {
 	type PickDetail,
 	getPick,
@@ -41,6 +46,7 @@ export default function SendHomesScreen() {
 	const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
 	const [message, setMessage] = useState("");
 	const [busy, setBusy] = useState(false);
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 
 	useEffect(() => {
 		if (!id) return;
@@ -63,11 +69,16 @@ export default function SendHomesScreen() {
 
 	if (!pick) {
 		return (
-			<View style={[styles.screen, styles.center]}>
-				<ActivityIndicator color={colors.ink3} />
+			<View style={styles.screen}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<ActivityIndicator color={colors.ink3} />
+				</View>
 			</View>
 		);
 	}
+
+	const title = `New for ${pick.clientName}`;
 
 	const sent = pick.fresh.filter((h) => !left.has(h.id)).map((h) => h.id);
 	const skipped = pick.fresh.filter((h) => left.has(h.id)).map((h) => h.id);
@@ -97,23 +108,20 @@ export default function SendHomesScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={10}
-					accessibilityRole="button"
-				>
-					<Text style={styles.topSide}>‹ Back</Text>
-				</Pressable>
-				<Text style={styles.topTitle} numberOfLines={1}>
-					New for {pick.clientName}
-				</Text>
-				<Text style={[styles.topSide, styles.hidden]}>‹ Back</Text>
-			</View>
+			<PageBar
+				onBack={() => router.back()}
+				title={title}
+				collapsed={collapsed}
+			/>
 			<ScrollView
 				contentContainerStyle={styles.body}
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
+				<PageTitle flush onLayout={onTitleLayout}>
+					{title}
+				</PageTitle>
 				{pick.fresh.length === 0 ? (
 					<Text style={styles.sub}>Nothing new since you last sent.</Text>
 				) : null}
@@ -202,18 +210,7 @@ export default function SendHomesScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	center: { alignItems: "center", justifyContent: "center" },
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 12,
-		paddingHorizontal: 20,
-		paddingBottom: 8,
-	},
-	topSide: { ...textStyles.headline, color: colors.accent, minWidth: 56 },
-	hidden: { opacity: 0 },
-	topTitle: { ...textStyles.headline, color: colors.ink, flexShrink: 1 },
+	center: { flex: 1, alignItems: "center", justifyContent: "center" },
 	body: { paddingHorizontal: 20, paddingBottom: 24 },
 	sub: { ...textStyles.body, color: colors.ink2, marginVertical: 16 },
 	home: {

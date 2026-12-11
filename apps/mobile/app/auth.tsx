@@ -42,6 +42,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../hooks/use-page-collapse";
 import {
 	appleSignInAvailable,
 	requestEmailCode,
@@ -76,6 +81,7 @@ const TITLES: Record<Mode, string> = {
 
 export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const session = useAuthStore((s) => s.session);
 	const setStage = useRoleAsk((s) => s.set);
 	const { role } = useLocalSearchParams<{ role?: string }>();
@@ -255,40 +261,39 @@ export default function AuthScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
+			{flow ? (
+				<>
+					<Stack.Screen options={{ gestureEnabled: false }} />
+					<PageBar
+						onBack={backToQuestion}
+						discLabel="Back to agent or buyer"
+						title={title}
+						collapsed={collapsed}
+						{...(flow === "agent"
+							? { right: <Text style={styles.step}>STEP 1 OF 2</Text> }
+							: {})}
+					/>
+				</>
+			) : (
+				<PageBar
+					onClose={() => router.back()}
+					discLabel="Close sign-in"
+					title={title}
+					collapsed={collapsed}
+				/>
+			)}
 			<ScrollView
 				contentContainerStyle={[
 					styles.body,
-					{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+					{ paddingBottom: insets.bottom + 24 },
 				]}
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
-				{flow ? (
-					<View style={styles.flowBar}>
-						<Stack.Screen options={{ gestureEnabled: false }} />
-						<Pressable
-							style={styles.back}
-							onPress={backToQuestion}
-							accessibilityRole="button"
-							accessibilityLabel="Back to agent or buyer"
-						>
-							<Text style={styles.backTxt}>‹ Back</Text>
-						</Pressable>
-						{flow === "agent" ? (
-							<Text style={styles.step}>STEP 1 OF 2</Text>
-						) : null}
-					</View>
-				) : (
-					<Pressable
-						style={styles.cancel}
-						onPress={() => router.back()}
-						accessibilityRole="button"
-						accessibilityLabel="Close sign-in"
-					>
-						<Text style={styles.cancelTxt}>Cancel</Text>
-					</Pressable>
-				)}
-
-				<Text style={styles.title}>{title}</Text>
+				<PageTitle flush onLayout={onTitleLayout}>
+					{title}
+				</PageTitle>
 				{sub ? (
 					<Text style={styles.sub}>{sub}</Text>
 				) : (
@@ -456,26 +461,10 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	body: { flexGrow: 1, paddingHorizontal: 24 },
-	cancel: {
-		alignSelf: "flex-end",
-		minHeight: 44,
-		justifyContent: "center",
-		paddingHorizontal: 4,
-	},
-	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
-	flowBar: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		minHeight: 44,
-	},
-	back: { minHeight: 44, justifyContent: "center", paddingRight: 12 },
-	backTxt: { ...textStyles.headline, color: colors.accent },
 	step: { ...textStyles.caption, color: colors.ink3 },
 	titleGap: { height: 28 },
 	notNow: { minHeight: 44, justifyContent: "center", marginTop: 8 },
 	notNowTxt: { ...textStyles.footnote, color: colors.ink3 },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
 	sub: {
 		...textStyles.body,
 		color: colors.ink2,

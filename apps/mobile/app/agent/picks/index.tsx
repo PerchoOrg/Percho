@@ -11,6 +11,11 @@ import {
 	type ListFilter,
 	PicksFilter,
 } from "../../../components/agent/PicksFilter";
+import { PageBar, PageTitle } from "../../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../../hooks/use-page-collapse";
 import { picksIn, picksInOrder } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
 import { useAgentStore } from "../../../state/agent";
@@ -19,6 +24,7 @@ import { textStyles } from "../../../theme/typography";
 
 export default function AllPicksScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
 	const [filter, setFilter] = useState<ListFilter>("all");
@@ -30,30 +36,33 @@ export default function AllPicksScreen() {
 	);
 	return (
 		<View style={styles.screen}>
-			<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={10}
-					accessibilityRole="button"
-				>
-					<Text style={styles.side}>‹ Agent</Text>
-				</Pressable>
-				<Text style={styles.title}>{PICKS.one}</Text>
-				<Pressable
-					onPress={() => router.push("/agent/picks/new")}
-					hitSlop={10}
-					accessibilityRole="button"
-					accessibilityLabel={PICKS.create}
-				>
-					<Text style={[styles.side, styles.right]}>＋</Text>
-				</Pressable>
-			</View>
+			<PageBar
+				onBack={() => router.back()}
+				title={PICKS.one}
+				collapsed={collapsed}
+				right={
+					<Pressable
+						onPress={() => router.push("/agent/picks/new")}
+						hitSlop={10}
+						accessibilityRole="button"
+						accessibilityLabel={PICKS.create}
+					>
+						<Text style={styles.plus}>＋</Text>
+					</Pressable>
+				}
+			/>
 			<ScrollView
 				contentContainerStyle={[
 					styles.body,
 					{ paddingBottom: insets.bottom + 24 },
 				]}
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
+				<PageTitle flush onLayout={onTitleLayout}>
+					{PICKS.one}
+				</PageTitle>
+				<View style={styles.gap} />
 				{/* Each list is its own card (phase900); closed ones come last, faded;
 				    a filter by state above them (phase902). */}
 				<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
@@ -67,15 +76,8 @@ export default function AllPicksScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 20,
-		paddingBottom: 8,
-	},
-	side: { ...textStyles.headline, color: colors.accent, minWidth: 64 },
-	right: { textAlign: "right", fontSize: 24 },
-	title: { ...textStyles.headline, color: colors.ink },
-	body: { paddingHorizontal: 20, paddingTop: 6 },
+	plus: { ...textStyles.headline, color: colors.accent, fontSize: 24 },
+	body: { paddingHorizontal: 20 },
+	/** Under the large title, before the filter. */
+	gap: { height: 14 },
 });

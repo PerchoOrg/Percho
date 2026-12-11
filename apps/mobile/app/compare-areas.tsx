@@ -21,6 +21,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TakeCard } from "../components/compare/TakeCard";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { useAreas } from "../hooks/use-areas";
 import { areasByKey } from "../lib/areas/areas-dto";
 import {
@@ -65,100 +66,99 @@ export default function CompareAreasScreen() {
 	const estimateNote = estimateNoteForRows(table.rows);
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<Text style={styles.back} onPress={() => router.back()}>
-				‹ Back
-			</Text>
-			<Text style={styles.title}>Side by side</Text>
-			<Text style={styles.sub}>
-				The same $500k home, in each of your areas.
-			</Text>
-
-			{areas.length === 0 ? (
-				<Text style={styles.empty}>
-					{loading ? "Loading…" : "We don’t have figures for these areas yet."}
+		<View style={styles.screen}>
+			<PageBar onBack={() => router.back()} />
+			<View style={styles.page}>
+				<PageTitle flush>Side by side</PageTitle>
+				<Text style={styles.sub}>
+					The same $500k home, in each of your areas.
 				</Text>
-			) : (
-				<ScrollView
-					style={styles.body}
-					contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-				>
-					{areas.length >= AREA_COMPARE_MIN && (
-						<TakeCard take={buildAreaTake(areas, weights)} />
-					)}
-					<View style={styles.headerRow}>
-						{table.headers.map((h) => (
-							<View key={h.key} style={styles.headerCell}>
-								<Text style={styles.headerName} numberOfLines={2}>
-									{h.name}
-								</Text>
-								<Text style={styles.headerSub}>County</Text>
+
+				{areas.length === 0 ? (
+					<Text style={styles.empty}>
+						{loading
+							? "Loading…"
+							: "We don’t have figures for these areas yet."}
+					</Text>
+				) : (
+					<ScrollView
+						style={styles.body}
+						contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+					>
+						{areas.length >= AREA_COMPARE_MIN && (
+							<TakeCard take={buildAreaTake(areas, weights)} />
+						)}
+						<View style={styles.headerRow}>
+							{table.headers.map((h) => (
+								<View key={h.key} style={styles.headerCell}>
+									<Text style={styles.headerName} numberOfLines={2}>
+										{h.name}
+									</Text>
+									<Text style={styles.headerSub}>County</Text>
+								</View>
+							))}
+						</View>
+
+						{shown.map((row) => (
+							<View key={row.label} style={styles.rowBlock}>
+								<Text style={styles.rowLabel}>{row.label}</Text>
+								{row.note ? (
+									<Text style={styles.rowNote}>{row.note}</Text>
+								) : null}
+								<View style={styles.cells}>
+									{row.cells.map((cell, i) => (
+										<View
+											// Column position is the identity here — the same area can
+											// legitimately appear under two different labels.
+											key={`${row.label}-${table.headers[i]?.key ?? i}`}
+											style={[styles.cell, cell.best && styles.cellBest]}
+										>
+											<Text
+												style={[
+													styles.cellValue,
+													cell.best && styles.cellBestTxt,
+												]}
+											>
+												{cell.text ?? "—"}
+												{cell.estimated ? "*" : ""}
+											</Text>
+										</View>
+									))}
+								</View>
 							</View>
 						))}
-					</View>
 
-					{shown.map((row) => (
-						<View key={row.label} style={styles.rowBlock}>
-							<Text style={styles.rowLabel}>{row.label}</Text>
-							{row.note ? <Text style={styles.rowNote}>{row.note}</Text> : null}
-							<View style={styles.cells}>
-								{row.cells.map((cell, i) => (
-									<View
-										// Column position is the identity here — the same area can
-										// legitimately appear under two different labels.
-										key={`${row.label}-${table.headers[i]?.key ?? i}`}
-										style={[styles.cell, cell.best && styles.cellBest]}
-									>
-										<Text
-											style={[
-												styles.cellValue,
-												cell.best && styles.cellBestTxt,
-											]}
-										>
-											{cell.text ?? "—"}
-											{cell.estimated ? "*" : ""}
-										</Text>
-									</View>
-								))}
-							</View>
-						</View>
-					))}
+						{collapsible && (
+							<Pressable
+								style={styles.more}
+								onPress={() => setShowAll((v) => !v)}
+								accessibilityRole="button"
+							>
+								<Text style={styles.moreTxt}>
+									{showAll
+										? "Show fewer"
+										: `Show all ${table.rows.length} figures`}
+								</Text>
+							</Pressable>
+						)}
 
-					{collapsible && (
-						<Pressable
-							style={styles.more}
-							onPress={() => setShowAll((v) => !v)}
-							accessibilityRole="button"
-						>
-							<Text style={styles.moreTxt}>
-								{showAll
-									? "Show fewer"
-									: `Show all ${table.rows.length} figures`}
-							</Text>
-						</Pressable>
-					)}
-
-					<Text style={styles.foot}>
-						Green marks the better figure in a row. The take at the top is our
-						read of these rows and nothing else — how much schools weigh against
-						cost is still your call, and no row below marks an overall winner.
-						{estimateNote ? ` ${estimateNote}` : ""}
-					</Text>
-				</ScrollView>
-			)}
+						<Text style={styles.foot}>
+							Green marks the better figure in a row. The take at the top is our
+							read of these rows and nothing else — how much schools weigh
+							against cost is still your call, and no row below marks an overall
+							winner.
+							{estimateNote ? ` ${estimateNote}` : ""}
+						</Text>
+					</ScrollView>
+				)}
+			</View>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
-	back: {
-		...textStyles.headline,
-		color: colors.accent,
-		minHeight: 44,
-		paddingTop: 10,
-	},
-	title: { ...textStyles.title1, color: colors.ink },
+	screen: { flex: 1, backgroundColor: colors.bg },
+	page: { flex: 1, paddingHorizontal: 20 },
 	sub: { ...textStyles.footnote, color: colors.ink2, marginTop: 4 },
 	body: { flex: 1, marginTop: 16 },
 	empty: { ...textStyles.body, color: colors.ink2, marginTop: 32 },

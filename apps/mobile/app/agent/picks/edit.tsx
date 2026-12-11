@@ -23,6 +23,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Foot, Tick, ui } from "../../../components/agent/picks/flow-ui";
+import { PageBar, PageTitle } from "../../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../../hooks/use-page-collapse";
 import {
 	type PickDetail,
 	getPick,
@@ -43,6 +48,7 @@ export default function EditPicksScreen() {
 	const [reasons, setReasons] = useState<Record<string, string>>({});
 	const [kept, setKept] = useState<string[]>([]);
 	const [busy, setBusy] = useState(false);
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 
 	useEffect(() => {
 		if (!id) return;
@@ -88,26 +94,24 @@ export default function EditPicksScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			<View style={[ui.bar, { paddingTop: insets.top + 4 }]}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={10}
-					accessibilityRole="button"
-				>
-					<Text style={ui.barSide}>Cancel</Text>
-				</Pressable>
-				<Text style={styles.barTitle} numberOfLines={1}>
-					{pick?.clientName ?? ""}
-				</Text>
-				<Text style={[ui.barSide, styles.hidden]}>Cancel</Text>
-			</View>
+			<PageBar
+				onClose={() => router.back()}
+				discLabel="Cancel"
+				title={pick?.clientName ?? ""}
+				collapsed={collapsed}
+			/>
 			{!pick ? (
 				<ActivityIndicator style={styles.wait} color={colors.ink3} />
 			) : (
 				<ScrollView
 					contentContainerStyle={ui.body}
 					keyboardShouldPersistTaps="handled"
+					onScroll={onScroll}
+					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 				>
+					<PageTitle flush onLayout={onTitleLayout}>
+						{pick.clientName}
+					</PageTitle>
 					<View style={ui.field}>
 						<Text style={ui.fieldLabel}>Title</Text>
 						<TextInput
@@ -198,8 +202,6 @@ export default function EditPicksScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	barTitle: { ...textStyles.headline, color: colors.ink, flexShrink: 1 },
-	hidden: { opacity: 0 },
 	wait: { marginTop: 40 },
 	note: { minHeight: 150, textAlignVertical: "top" },
 	place: { alignItems: "flex-start" },

@@ -36,6 +36,7 @@ import {
 	CompareBlock,
 } from "../components/compare/CompareSection";
 import { TakeCard } from "../components/compare/TakeCard";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { useHomesOn } from "../hooks/use-test-homes";
 import { listingDetailUrl } from "../lib/api/base";
 import {
@@ -130,129 +131,118 @@ function CompareScreen() {
 	const { shown, collapsible } = splitRows(table?.basics ?? [], showAll);
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.header}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={12}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					<Text style={styles.back}>‹ Saved</Text>
-				</Pressable>
-				<Text style={styles.title}>Compare</Text>
-			</View>
-
-			{state.status === "loading" && (
-				<View style={styles.center}>
-					<ActivityIndicator color={colors.ink2} />
+		<View style={styles.screen}>
+			<PageBar onBack={() => router.back()} />
+			<View style={styles.page}>
+				<View style={styles.header}>
+					<PageTitle flush>Compare</PageTitle>
 				</View>
-			)}
-			{state.status === "error" && (
-				<View style={styles.center}>
-					<Text style={styles.body}>Couldn’t load these homes.</Text>
-					<Pressable
-						style={styles.btn}
-						onPress={() => setNonce((n) => n + 1)}
-						accessibilityRole="button"
-					>
-						<Text style={styles.btnTxt}>Try again</Text>
-					</Pressable>
-				</View>
-			)}
 
-			{table && (
-				<ScrollView
-					contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-				>
-					{take && <TakeCard take={take} />}
-					<Text style={styles.factsHead}>The numbers behind it</Text>
-					<View style={styles.headerRow}>
-						<ColumnHeaderSpacer count={table.headers.length} />
-						{table.headers.map((h) => (
-							<Pressable
-								key={h.id}
-								style={styles.cell}
-								onPress={() => router.push(`/listing/${h.id}`)}
-								accessibilityRole="button"
-							>
-								{h.thumbUrl ? (
-									<Image source={{ uri: h.thumbUrl }} style={styles.thumb} />
-								) : (
-									<View style={styles.thumb} />
-								)}
-								<Text style={styles.headAddr} numberOfLines={2}>
-									{h.address}
-								</Text>
-								<Text style={styles.headCity} numberOfLines={2}>
-									{h.city}
-								</Text>
-								{!!fmlsNumberLabel(h.mlsNumber) && (
-									<Text style={styles.headCity} numberOfLines={1}>
-										{fmlsNumberLabel(h.mlsNumber)}
-									</Text>
-								)}
-								{h.price && <Text style={styles.headPrice}>{h.price}</Text>}
-							</Pressable>
-						))}
+				{state.status === "loading" && (
+					<View style={styles.center}>
+						<ActivityIndicator color={colors.ink2} />
 					</View>
+				)}
+				{state.status === "error" && (
+					<View style={styles.center}>
+						<Text style={styles.body}>Couldn’t load these homes.</Text>
+						<Pressable
+							style={styles.btn}
+							onPress={() => setNonce((n) => n + 1)}
+							accessibilityRole="button"
+						>
+							<Text style={styles.btnTxt}>Try again</Text>
+						</Pressable>
+					</View>
+				)}
 
-					{table.aspects.map((a) => (
-						<CompareBlock
-							key={a.key}
-							title={a.title}
-							{...(a.note ? { note: a.note } : {})}
-							rows={a.rows}
-							ids={table.headers.map((h) => h.id)}
-						/>
-					))}
-
-					<CompareBlock
-						title="The basics"
-						rows={shown}
-						ids={table.headers.map((h) => h.id)}
+				{table && (
+					<ScrollView
+						contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
 					>
-						{collapsible && (
-							<Pressable
-								style={styles.more}
-								onPress={() => setShowAll((v) => !v)}
-								accessibilityRole="button"
-							>
-								<Text style={styles.moreTxt}>
-									{showAll
-										? "Show fewer"
-										: `Show all ${table.basics.length} figures`}
-								</Text>
-							</Pressable>
+						{take && <TakeCard take={take} />}
+						<Text style={styles.factsHead}>The numbers behind it</Text>
+						<View style={styles.headerRow}>
+							<ColumnHeaderSpacer count={table.headers.length} />
+							{table.headers.map((h) => (
+								<Pressable
+									key={h.id}
+									style={styles.cell}
+									onPress={() => router.push(`/listing/${h.id}`)}
+									accessibilityRole="button"
+								>
+									{h.thumbUrl ? (
+										<Image source={{ uri: h.thumbUrl }} style={styles.thumb} />
+									) : (
+										<View style={styles.thumb} />
+									)}
+									<Text style={styles.headAddr} numberOfLines={2}>
+										{h.address}
+									</Text>
+									<Text style={styles.headCity} numberOfLines={2}>
+										{h.city}
+									</Text>
+									{!!fmlsNumberLabel(h.mlsNumber) && (
+										<Text style={styles.headCity} numberOfLines={1}>
+											{fmlsNumberLabel(h.mlsNumber)}
+										</Text>
+									)}
+									{h.price && <Text style={styles.headPrice}>{h.price}</Text>}
+								</Pressable>
+							))}
+						</View>
+
+						{table.aspects.map((a) => (
+							<CompareBlock
+								key={a.key}
+								title={a.title}
+								{...(a.note ? { note: a.note } : {})}
+								rows={a.rows}
+								ids={table.headers.map((h) => h.id)}
+							/>
+						))}
+
+						<CompareBlock
+							title="The basics"
+							rows={shown}
+							ids={table.headers.map((h) => h.id)}
+						>
+							{collapsible && (
+								<Pressable
+									style={styles.more}
+									onPress={() => setShowAll((v) => !v)}
+									accessibilityRole="button"
+								>
+									<Text style={styles.moreTxt}>
+										{showAll
+											? "Show fewer"
+											: `Show all ${table.basics.length} figures`}
+									</Text>
+								</Pressable>
+							)}
+						</CompareBlock>
+
+						<Text style={styles.foot}>
+							Built from these figures alone — feel free to disagree. Schools
+							are the nearest by distance, not an assignment; the basics follow
+							your You-tab priorities.
+						</Text>
+
+						{/* IDX rule 13.7(e)i — FMLS homes are on screen. */}
+						{table.headers.some((h) => fmlsNumberLabel(h.mlsNumber)) && (
+							<FmlsDisclosure variant="results" style={styles.fmls} />
 						)}
-					</CompareBlock>
-
-					<Text style={styles.foot}>
-						Built from these figures alone — feel free to disagree. Schools are
-						the nearest by distance, not an assignment; the basics follow your
-						You-tab priorities.
-					</Text>
-
-					{/* IDX rule 13.7(e)i — FMLS homes are on screen. */}
-					{table.headers.some((h) => fmlsNumberLabel(h.mlsNumber)) && (
-						<FmlsDisclosure variant="results" style={styles.fmls} />
-					)}
-				</ScrollView>
-			)}
+					</ScrollView>
+				)}
+			</View>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16 },
-	header: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		marginBottom: 12,
-	},
-	back: { ...textStyles.body, color: colors.accent },
-	title: { ...textStyles.title2, color: colors.ink },
+	screen: { flex: 1, backgroundColor: colors.bg },
+	page: { flex: 1, paddingHorizontal: 16 },
+	header: { marginBottom: 12 },
 	center: {
 		flex: 1,
 		alignItems: "center",

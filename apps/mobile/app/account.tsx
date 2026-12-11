@@ -30,6 +30,7 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { deleteAccount, signOut } from "../lib/auth";
 import { accountInitial, nameInitials } from "../lib/you/initial";
 import { useAgentStore } from "../state/agent";
@@ -76,19 +77,10 @@ export default function Account() {
 	};
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.bar}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={8}
-					accessibilityRole="button"
-				>
-					<Text style={styles.back}>‹ You</Text>
-				</Pressable>
-			</View>
+		<View style={styles.screen}>
+			<PageBar onBack={() => router.back()} />
+			<PageTitle>Account</PageTitle>
 			<View style={styles.body}>
-				<Text style={styles.title}>Account</Text>
-
 				<Pressable
 					style={styles.ident}
 					disabled={!card}
@@ -205,15 +197,7 @@ export default function Account() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	bar: {
-		height: 44,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 20,
-	},
-	back: { ...textStyles.headline, color: colors.accent },
 	body: { paddingHorizontal: 20 },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 4 },
 	ident: {
 		flexDirection: "row",
 		alignItems: "center",

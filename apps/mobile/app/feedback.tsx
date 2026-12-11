@@ -31,6 +31,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../hooks/use-page-collapse";
 import { problem } from "../lib/agent/api";
 import { pickScreenshots } from "../lib/agent/device";
 import {
@@ -66,6 +71,7 @@ const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Feedback() {
 	const insets = useSafeAreaInsets();
+	const collapse = usePageCollapse();
 	const params = useLocalSearchParams<{
 		communityId?: string;
 		cityId?: string;
@@ -122,23 +128,19 @@ export default function Feedback() {
 		setStep("done");
 	};
 
+	const pageTitle = onPage ? "What’s wrong?" : "Send feedback";
 	const hint = onPage
 		? PAGE_HINT
 		: (KINDS.find((k) => k.kind === kind)?.hint ?? "");
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.bar}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={8}
-					accessibilityRole="button"
-				>
-					<Text style={styles.barBtn}>
-						{step === "done" ? "Done" : "Cancel"}
-					</Text>
-				</Pressable>
-			</View>
+		<View style={styles.screen}>
+			<PageBar
+				onClose={() => router.back()}
+				{...(step === "write"
+					? { title: pageTitle, collapsed: collapse.collapsed }
+					: {})}
+			/>
 
 			{step === "sending" && (
 				<View style={styles.center}>
@@ -182,10 +184,12 @@ export default function Feedback() {
 						{ paddingBottom: insets.bottom + 24 },
 					]}
 					keyboardShouldPersistTaps="handled"
+					onScroll={collapse.onScroll}
+					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 				>
-					<Text style={styles.title}>
-						{onPage ? "What’s wrong?" : "Send feedback"}
-					</Text>
+					<PageTitle flush onLayout={collapse.onTitleLayout}>
+						{pageTitle}
+					</PageTitle>
 
 					{onPage ? (
 						<View style={styles.place}>
@@ -319,14 +323,7 @@ function sentWith(): string {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	bar: {
-		height: 44,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 20,
-	},
-	barBtn: { ...textStyles.headline, color: colors.accent, minWidth: 64 },
-	body: { paddingHorizontal: 24, paddingTop: 8 },
+	body: { paddingHorizontal: 24 },
 	center: {
 		flex: 1,
 		alignItems: "center",
@@ -335,7 +332,7 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	centerTxt: { textAlign: "center" },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 6 },
+	title: { ...textStyles.title1, color: colors.ink },
 	sub: { ...textStyles.body, color: colors.ink2 },
 	kinds: { flexDirection: "row", gap: 8, marginTop: 18 },
 	kind: {

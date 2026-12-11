@@ -12,8 +12,10 @@ import {
 	Text,
 	View,
 } from "react-native";
+import { PAGE_BAR_ROW, PAGE_BAR_TOP_GAP } from "../../../lib/page-bar";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
+import { BackDisc, CloseDisc } from "../../page-bar/PageBar";
 
 export const STEP_NAMES = [
 	"Clients",
@@ -26,7 +28,7 @@ export const STEPS = STEP_NAMES.length;
 export function StepBar({
 	step,
 	reached = step,
-	back,
+	closes,
 	onBack,
 	onJump,
 	top,
@@ -35,23 +37,26 @@ export function StepBar({
 	step: number;
 	/** The furthest step reached; its name and every one before open it (phase902). */
 	reached?: number;
-	back: string;
+	/**
+	 * Step 1 leaves the flow: the page bar's × disc. After it, the chevron
+	 * disc goes a step back (phase915; they were "Close" / "‹ Back" in words).
+	 */
+	closes: boolean;
 	onBack: () => void;
 	onJump?: (step: number) => void;
 	top: number;
 }) {
 	return (
-		<View style={[ui.bar, { paddingTop: top + 4 }]}>
-			<Pressable
-				onPress={onBack}
-				hitSlop={10}
-				accessibilityRole="button"
-				style={ui.barBack}
-			>
-				<Text style={ui.barSide}>{back}</Text>
-			</Pressable>
+		<View style={[ui.bar, { paddingTop: top + PAGE_BAR_TOP_GAP }]}>
+			<View style={ui.barRow}>
+				{closes ? (
+					<CloseDisc onPress={onBack} />
+				) : (
+					<BackDisc onPress={onBack} />
+				)}
+			</View>
 			{step > 0 ? (
-				<View>
+				<View style={ui.barProgress}>
 					<View style={ui.progress}>
 						{STEP_NAMES.map((n, i) => (
 							<View
@@ -159,10 +164,16 @@ export function Foot({
 }
 
 export const ui = StyleSheet.create({
-	bar: { paddingHorizontal: 20, paddingBottom: 4 },
-	barBack: { alignSelf: "flex-start", minHeight: 30, justifyContent: "center" },
-	barSide: { ...textStyles.headline, color: colors.accent },
-	progress: { flexDirection: "row", gap: 4, marginTop: 6 },
+	bar: { paddingBottom: 4 },
+	/** The shared page bar's row (`components/page-bar`): the disc alone. */
+	barRow: {
+		height: PAGE_BAR_ROW,
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 16,
+	},
+	barProgress: { paddingHorizontal: 20 },
+	progress: { flexDirection: "row", gap: 4, marginTop: 2 },
 	progressPart: {
 		flex: 1,
 		height: 4,

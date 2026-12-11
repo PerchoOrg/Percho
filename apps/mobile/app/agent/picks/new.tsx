@@ -393,7 +393,7 @@ export default function SendPicksScreen() {
 			<StepBar
 				step={d.step}
 				reached={Math.min(4, d.reached)}
-				back={d.step === 1 ? "Close" : "‹ Back"}
+				closes={d.step === 1}
 				onBack={back}
 				onJump={(n) => go(n as DraftStep)}
 				top={insets.top}

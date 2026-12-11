@@ -7,10 +7,14 @@
  *
  * It replaced four glass discs over the hero photo: the photos are shown
  * whole now, and nothing sits on them but their count.
+ *
+ * Back is the shared page bar's disc since phase915 (`components/page-bar`):
+ * every pushed screen now has this one way back.
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, feedHeader, fonts } from "../../../theme/tokens";
 import { SaveGlyph } from "../../SaveGlyph";
+import { BackDisc } from "../../page-bar/PageBar";
 
 const ROW = 44;
 const DISC = 32;
@@ -37,15 +41,7 @@ export function HomeTitleBar({
 	return (
 		<View style={[styles.wrap, { paddingTop: topInset }]}>
 			<View style={styles.row}>
-				<Pressable
-					onPress={onBack}
-					hitSlop={10}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-					style={({ pressed }) => [styles.disc, pressed && styles.pressed]}
-				>
-					<View style={styles.backArm} />
-				</Pressable>
+				<BackDisc onPress={onBack} />
 				<View
 					style={styles.title}
 					pointerEvents="none"
@@ -114,16 +110,6 @@ const styles = StyleSheet.create({
 		backgroundColor: feedHeader.backFill,
 	},
 	pressed: { backgroundColor: feedHeader.backPressed },
-	/** A chevron from two borders, pointing left; nudged to sit centred. */
-	backArm: {
-		width: 9,
-		height: 9,
-		marginLeft: 3,
-		borderLeftWidth: 2,
-		borderBottomWidth: 2,
-		borderColor: feedHeader.backArm,
-		transform: [{ rotate: "45deg" }],
-	},
 	/** Centred on the screen, clear of the two discs on the right. */
 	title: {
 		...StyleSheet.absoluteFill,

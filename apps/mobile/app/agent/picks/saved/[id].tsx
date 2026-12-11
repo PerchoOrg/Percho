@@ -31,6 +31,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickRow } from "../../../../components/agent/PickRow";
 import { Foot, ui } from "../../../../components/agent/picks/flow-ui";
 import {
+	PageBar,
+	PageBarAction,
+	PageTitle,
+} from "../../../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../../../hooks/use-page-collapse";
+import {
 	type SavedDetail,
 	deleteSavedPicks,
 	getSavedPicks,
@@ -43,8 +52,11 @@ import { fromSaved, usePicksDraft } from "../../../../state/picks-draft";
 import { colors, radii } from "../../../../theme/tokens";
 import { textStyles } from "../../../../theme/typography";
 
+const TITLE = "Saved picks";
+
 export default function SavedPicksScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
 	const fromDraft = from === "draft";
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
@@ -140,26 +152,20 @@ export default function SavedPicksScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-				<Pressable
-					onPress={() => (editing ? setEditing(false) : router.back())}
-					hitSlop={10}
-					accessibilityRole="button"
-				>
-					<Text style={styles.side}>{editing ? "Cancel" : "‹ Back"}</Text>
-				</Pressable>
-				<Text style={styles.topTitle}>Saved picks</Text>
-				<Pressable
-					onPress={() => (editing ? void save() : setEditing(true))}
-					hitSlop={10}
-					disabled={!saved || busy}
-					accessibilityRole="button"
-				>
-					<Text style={[styles.side, styles.right]}>
-						{editing ? "Save" : "Edit"}
-					</Text>
-				</Pressable>
-			</View>
+			<PageBar
+				{...(editing
+					? { onClose: () => setEditing(false), discLabel: "Cancel" }
+					: { onBack: () => router.back() })}
+				title={TITLE}
+				collapsed={collapsed}
+				right={
+					<PageBarAction
+						label={editing ? "Save" : "Edit"}
+						onPress={() => (editing ? void save() : setEditing(true))}
+						disabled={!saved || busy}
+					/>
+				}
+			/>
 
 			{!saved ? (
 				<View style={styles.center}>
@@ -173,7 +179,12 @@ export default function SavedPicksScreen() {
 				<ScrollView
 					contentContainerStyle={[ui.body, { paddingBottom: 24 }]}
 					keyboardShouldPersistTaps="handled"
+					onScroll={onScroll}
+					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 				>
+					<PageTitle flush onLayout={onTitleLayout}>
+						{TITLE}
+					</PageTitle>
 					{editing ? (
 						<View style={[ui.field, styles.nameField]}>
 							<TextInput
@@ -297,16 +308,6 @@ export default function SavedPicksScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 20,
-		paddingBottom: 8,
-	},
-	side: { ...textStyles.headline, color: colors.accent, minWidth: 64 },
-	right: { textAlign: "right" },
-	topTitle: { ...textStyles.headline, color: colors.ink },
 	name: {
 		...textStyles.title2,
 		fontSize: 24,

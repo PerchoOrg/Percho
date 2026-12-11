@@ -18,12 +18,16 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ui } from "../../../components/agent/picks/flow-ui";
 import { ClientPage } from "../../../components/agent/picks/steps";
+import { PageBar, PageTitle } from "../../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../../hooks/use-page-collapse";
 import { type PickDetail, getPick } from "../../../lib/agent/api";
 import { sendText } from "../../../lib/agent/picks";
 import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
-import { textStyles } from "../../../theme/typography";
 
 export default function PickPreviewScreen() {
 	const insets = useSafeAreaInsets();
@@ -31,6 +35,8 @@ export default function PickPreviewScreen() {
 	const agent = useAgentStore((s) => s.agent);
 	const [pick, setPick] = useState<PickDetail | null>(null);
 	const [failed, setFailed] = useState(false);
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
+	const title = pick ? `What ${pick.clientName} sees` : "Preview";
 
 	useEffect(() => {
 		if (!id) return;
@@ -42,19 +48,11 @@ export default function PickPreviewScreen() {
 
 	return (
 		<View style={styles.screen}>
-			<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={10}
-					accessibilityRole="button"
-				>
-					<Text style={styles.side}>‹ Back</Text>
-				</Pressable>
-				<Text style={styles.title} numberOfLines={1}>
-					{pick ? `What ${pick.clientName} sees` : "Preview"}
-				</Text>
-				<Text style={[styles.side, styles.hidden]}>‹ Back</Text>
-			</View>
+			<PageBar
+				onBack={() => router.back()}
+				title={title}
+				collapsed={collapsed}
+			/>
 			{!pick ? (
 				<View style={styles.center}>
 					{failed ? (
@@ -65,7 +63,15 @@ export default function PickPreviewScreen() {
 				</View>
 			) : (
 				<>
-					<ScrollView contentContainerStyle={[ui.body, styles.body]}>
+					<ScrollView
+						contentContainerStyle={ui.body}
+						onScroll={onScroll}
+						scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
+					>
+						<PageTitle flush onLayout={onTitleLayout}>
+							{title}
+						</PageTitle>
+						<View style={styles.gap} />
 						<ClientPage
 							agent={agent}
 							letter={{ title: pick.title, note: pick.note ?? "" }}
@@ -106,18 +112,8 @@ export default function PickPreviewScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 12,
-		paddingHorizontal: 20,
-		paddingBottom: 8,
-	},
-	side: { ...textStyles.headline, color: colors.accent, minWidth: 56 },
-	hidden: { opacity: 0 },
-	title: { ...textStyles.headline, color: colors.ink, flexShrink: 1 },
-	body: { paddingTop: 8 },
+	/** Under the large title, before the letter. */
+	gap: { height: 12 },
 	pair: { flexDirection: "row", gap: 10 },
 	half: { flex: 1 },
 });

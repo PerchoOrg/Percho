@@ -28,6 +28,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MediaViewer } from "../../components/agent/MediaViewer";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { StateBadge } from "../../components/agent/StateBadge";
+import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../hooks/use-page-collapse";
 import {
 	type FilmDetail,
 	type FilmOptions,
@@ -45,21 +51,20 @@ import {
 } from "../../lib/agent/api";
 import { pickMaterial, takeMaterial } from "../../lib/agent/device";
 import { SPOTLIGHT } from "../../lib/agent/words";
+import { haptics } from "../../lib/haptics";
+import { openShareSheet } from "../../lib/share/share-sheet";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { uploadsReady, useUploadsStore } from "../../state/uploads";
-import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
-import { haptics } from "../../lib/haptics";
-import { openShareSheet } from "../../lib/share/share-sheet";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /** Past this many characters a name drops from 22 pt to 17 and may take two lines. */
 const LONG_NAME = 22;
 
-
 export default function SpotlightScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const { width } = useWindowDimensions();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
@@ -110,7 +115,8 @@ export default function SpotlightScreen() {
 	}, [job, id, clearUpload, load, reload, userId]);
 	// While a cut in a voice is being made, look again every 10 s so the switch
 	// shows it the moment it is ready (phase472).
-	const making = film?.voices?.agent === "making" || film?.voices?.percho === "making";
+	const making =
+		film?.voices?.agent === "making" || film?.voices?.percho === "making";
 	useEffect(() => {
 		if (!making) return;
 		const t = setInterval(load, 10_000);
@@ -258,14 +264,17 @@ export default function SpotlightScreen() {
 		});
 	};
 
-
 	const setOption = async (patch: Partial<FilmOptions>) => {
 		if (!film) return;
 		const who = film.owner ?? me;
 		if (patch.narration === "agent" && !who?.hasVoice) {
 			// No voice yet: the agent records it once, from their own phone.
 			if (who?.id === me?.id) router.push("/agent/voice");
-			else Alert.alert("No voice yet", `${who?.name ?? "This agent"} hasn’t recorded one.`);
+			else
+				Alert.alert(
+					"No voice yet",
+					`${who?.name ?? "This agent"} hasn’t recorded one.`,
+				);
 			return;
 		}
 		setFilm({ ...film, options: { ...film.options, ...patch } });
@@ -278,12 +287,15 @@ export default function SpotlightScreen() {
 
 	if (!film) {
 		return (
-			<View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
-				{error ? (
-					<Text style={styles.error}>{error}</Text>
-				) : (
-					<ActivityIndicator color={colors.ink} />
-				)}
+			<View style={styles.screen}>
+				<PageBar onBack={() => router.back()} />
+				<View style={[styles.wait, styles.center]}>
+					{error ? (
+						<Text style={styles.error}>{error}</Text>
+					) : (
+						<ActivityIndicator color={colors.ink} />
+					)}
+				</View>
 			</View>
 		);
 	}
@@ -300,25 +312,24 @@ export default function SpotlightScreen() {
 	const cellSide = Math.floor((width - 40 - 15) / 4);
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 4 }]}>
-			<View style={styles.bar}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={8}
-					accessibilityRole="button"
-					style={styles.barSide}
-				>
-					<Text style={styles.back}>‹ You</Text>
-				</Pressable>
-				<Text style={styles.barTitle}>{SPOTLIGHT.page}</Text>
-				<View style={styles.barSide} />
-			</View>
+		<View style={styles.screen}>
+			{/* Opened from the Agent tab: the disc alone, no "‹ You" (phase915). */}
+			<PageBar
+				onBack={() => router.back()}
+				title={SPOTLIGHT.page}
+				collapsed={collapsed}
+			/>
 			<ScrollView
 				contentContainerStyle={[
 					styles.body,
 					{ paddingBottom: insets.bottom + 28 },
 				]}
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
+				<PageTitle flush onLayout={onTitleLayout}>
+					{SPOTLIGHT.page}
+				</PageTitle>
 				{film.film ? (
 					<SpotlightPlayer
 						url={film.film.url}
@@ -331,10 +342,10 @@ export default function SpotlightScreen() {
 							{uploading
 								? "Uploading"
 								: state === "checking"
-								? SPOTLIGHT.making
-								: state === "not_published"
-									? "Needs changes"
-									: (film.missing ?? "Ready to make")}
+									? SPOTLIGHT.making
+									: state === "not_published"
+										? "Needs changes"
+										: (film.missing ?? "Ready to make")}
 						</Text>
 						{/* One line under it only when it says something the title
 						    does not (owner 2026-11-29: 「很多废话」). */}
@@ -361,9 +372,7 @@ export default function SpotlightScreen() {
 				{job && uploading ? (
 					<View style={styles.upload}>
 						<View style={styles.uploadTrack}>
-							<View
-								style={[styles.uploadFill, { width: `${job.percent}%` }]}
-							/>
+							<View style={[styles.uploadFill, { width: `${job.percent}%` }]} />
 						</View>
 						<Text style={styles.uploadTxt}>
 							Uploading {job.percent}% · {job.done} of {job.total} done
@@ -488,14 +497,18 @@ export default function SpotlightScreen() {
 									{film.options.portraitAllowed === false ? (
 										<Text style={styles.optSub}>Not available yet</Text>
 									) : !owner.photoUrl ? (
-										<Text style={styles.optSub}>Add a photo to your card first</Text>
+										<Text style={styles.optSub}>
+											Add a photo to your card first
+										</Text>
 									) : film.options.portrait && making ? (
 										<Text style={styles.optSub}>Making it…</Text>
 									) : null}
 								</View>
 								<Switch
 									value={film.options.portrait ?? false}
-									disabled={!owner.photoUrl || film.options.portraitAllowed === false}
+									disabled={
+										!owner.photoUrl || film.options.portraitAllowed === false
+									}
 									onValueChange={(v) => void setOption({ portrait: v })}
 									trackColor={{ true: colors.pos }}
 								/>
@@ -680,7 +693,9 @@ function PageButton(props: {
 				<ActivityIndicator color={look.ink} />
 			) : (
 				<>
-					<Text style={[styles.btnTxt, { color: look.ink }]}>{props.label}</Text>
+					<Text style={[styles.btnTxt, { color: look.ink }]}>
+						{props.label}
+					</Text>
 					{props.sub ? (
 						<Text style={[styles.remakeSub, { color: look.ink }]}>
 							{props.sub}
@@ -699,21 +714,8 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		paddingHorizontal: 32,
 	},
-	bar: {
-		height: 44,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 20,
-	},
-	barSide: { minWidth: 64 },
+	wait: { flex: 1 },
 	delete: { flex: 0, marginTop: 28 },
-	barTitle: {
-		...textStyles.headline,
-		color: colors.ink,
-		flex: 1,
-		textAlign: "center",
-	},
-	back: { ...textStyles.headline, color: colors.accent },
 	body: { paddingHorizontal: 20 },
 	panel: {
 		borderRadius: radii.tile,
@@ -806,7 +808,11 @@ const styles = StyleSheet.create({
 	addPlus: { fontSize: 32, lineHeight: 37, color: colors.ink2 },
 	addCam: { backgroundColor: colors.cta, borderColor: colors.cta, gap: 4 },
 	addLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	addLabelOn: { ...textStyles.footnote, fontWeight: "600", color: colors.onCard },
+	addLabelOn: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.onCard,
+	},
 	addCount: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
 	remake: { flex: 0, marginTop: 16, paddingVertical: 10 },
 	remakeSub: { ...textStyles.footnote, color: colors.onCard, opacity: 0.75 },

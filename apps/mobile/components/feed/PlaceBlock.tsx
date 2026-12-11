@@ -88,6 +88,7 @@ import {
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
 import { colors, feedHeader, fonts } from "../../theme/tokens";
+import { BackDisc } from "../page-bar/PageBar";
 
 /**
  * "Header left = existing card left + 8", the handoff's rule for anything
@@ -259,12 +260,7 @@ export function PlaceBlock({
 			<View style={styles.wrap}>
 				<View style={styles.nameRow}>
 					{onBack !== undefined && (
-						<BackDisc
-							onPress={onBack}
-							k={k}
-							styles={styles}
-							extra={styles.nameBack}
-						/>
+						<PlaceBack onPress={onBack} k={k} extra={styles.nameBack} />
 					)}
 					<View
 						style={styles.nameLine}
@@ -307,7 +303,7 @@ export function PlaceBlock({
 				{header !== undefined ? (
 					<>
 						{header.onBack !== undefined && (
-							<BackDisc onPress={header.onBack} k={k} styles={styles} />
+							<PlaceBack onPress={header.onBack} k={k} />
 						)}
 						{header.title !== "" && (
 							<View
@@ -515,37 +511,31 @@ function DeckTrack({
 	);
 }
 
-/** The way back: a round disc with a chevron, at the row's left edge. */
-function BackDisc({
+/**
+ * The way back: the shared page bar's disc (phase915), at this block's scale
+ * and at the row's left edge.
+ */
+function PlaceBack({
 	onPress,
 	k,
-	styles,
 	extra,
 }: {
 	onPress: () => void;
 	k: number;
-	styles: BlockStyles;
 	extra?: BlockStyles["nameBack"];
 }) {
 	return (
-		<Pressable
+		<BackDisc
 			onPress={onPress}
-			accessibilityRole="button"
-			accessibilityLabel="Back"
+			scale={k}
 			hitSlop={{
 				top: MAP_SLOP + TOUCH_SLOP,
 				bottom: MAP_SLOP + TOUCH_SLOP,
 				left: EDGE * k,
 				right: MAP_SLOP,
 			}}
-			style={({ pressed }) => [
-				styles.backDisc,
-				extra,
-				pressed && styles.backPressed,
-			]}
-		>
-			<View style={styles.backArm} />
-		</Pressable>
+			style={extra}
+		/>
 	);
 }
 
@@ -714,8 +704,8 @@ function sheet(k: number) {
 		},
 		/** A place's page: what keeps Map at the far edge of its header. */
 		fill: { flex: 1 },
-		/** A place's page: the way back, at the Map pill's height — a quiet
-		 * neutral disc beside Map's outline. */
+		/** A place's page: More and Next, at the Map pill's height — the twins
+		 * of the way back (the shared `BackDisc` since phase915). */
 		backDisc: {
 			width: MAP_HEIGHT * k,
 			minHeight: MAP_HEIGHT * k,
@@ -733,16 +723,6 @@ function sheet(k: number) {
 			height: MORE_DOT * k,
 			borderRadius: (MORE_DOT / 2) * k,
 			backgroundColor: feedHeader.backArm,
-		},
-		/** A chevron from two borders, pointing left; nudged to sit centred. */
-		backArm: {
-			width: BACK_ARM * k,
-			height: BACK_ARM * k,
-			marginLeft: (BACK_ARM / 3) * k,
-			borderLeftWidth: BACK_STROKE * k,
-			borderBottomWidth: BACK_STROKE * k,
-			borderColor: feedHeader.backArm,
-			transform: [{ rotate: "45deg" }],
 		},
 		/**
 		 * Centred on the SCREEN, not between the two controls — the disc is

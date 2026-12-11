@@ -22,6 +22,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar } from "../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../hooks/use-page-collapse";
 import {
 	REVIEW_BODY_MAX,
 	type ReviewPlace,
@@ -72,6 +77,7 @@ function ScoreRow({
 
 export default function ReviewScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const { id, name, kind } = useLocalSearchParams<{
 		id: string;
 		name?: string;
@@ -83,6 +89,7 @@ export default function ReviewScreen() {
 		[kind, id],
 	);
 	const noun = place.kind === "city" ? "city" : "neighbourhood";
+	const title = name ?? `This ${noun}`;
 	const uid = useAuthStore((s) => s.session?.user.id);
 
 	const [rating, setRating] = useState<number | undefined>(undefined);
@@ -149,24 +156,28 @@ export default function ReviewScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
+			<PageBar
+				onClose={() => router.back()}
+				title={title}
+				collapsed={collapsed}
+			/>
 			<ScrollView
 				contentContainerStyle={[
 					styles.body,
-					{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+					{ paddingBottom: insets.bottom + 24 },
 				]}
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
-				<Pressable
-					style={styles.cancel}
-					onPress={() => router.back()}
-					accessibilityRole="button"
-					accessibilityLabel="Close"
-				>
-					<Text style={styles.cancelTxt}>{done ? "Done" : "Cancel"}</Text>
-				</Pressable>
-
 				<Text style={styles.eyebrow}>RESIDENT REVIEW</Text>
-				<Text style={styles.title}>{name ?? `This ${noun}`}</Text>
+				<Text
+					style={styles.title}
+					onLayout={onTitleLayout}
+					accessibilityRole="header"
+				>
+					{title}
+				</Text>
 
 				{done ? (
 					<View style={styles.doneBox}>
@@ -233,9 +244,7 @@ export default function ReviewScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	body: { paddingHorizontal: 20 },
-	cancel: { alignSelf: "flex-end", padding: 6 },
-	cancelTxt: { ...textStyles.body, color: colors.accent },
-	eyebrow: { ...textStyles.caption, color: colors.ink2, marginTop: 8 },
+	eyebrow: { ...textStyles.caption, color: colors.ink2, marginTop: 4 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 6 },
 	sub: {
 		...textStyles.footnote,

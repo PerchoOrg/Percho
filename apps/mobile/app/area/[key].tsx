@@ -48,7 +48,12 @@ import {
 	Tile,
 	parts,
 } from "../../components/community/ExploreParts";
+import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import { useAreas } from "../../hooks/use-areas";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../hooks/use-page-collapse";
 import { mapUrl, searchUrl } from "../../lib/api/base";
 import type { AreaShape } from "../../lib/areas/areas-dto";
 import { areasByKey } from "../../lib/areas/areas-dto";
@@ -118,6 +123,7 @@ function useCountyPlaces(
 
 export default function AreaDetailScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const { width } = useWindowDimensions();
 	const { key } = useLocalSearchParams<{ key?: string }>();
 	const { areas: data, loading } = useAreas();
@@ -161,20 +167,25 @@ export default function AreaDetailScreen() {
 	].filter(Boolean);
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<Pressable
-				onPress={() => router.back()}
-				hitSlop={10}
-				accessibilityRole="button"
-			>
-				<Text style={styles.back}>‹ Map</Text>
-			</Pressable>
+		<View style={styles.screen}>
+			<PageBar
+				onBack={() => router.back()}
+				title={name}
+				collapsed={collapsed}
+			/>
 
 			<ScrollView
-				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
+				contentContainerStyle={[
+					styles.page,
+					{ paddingBottom: insets.bottom + 28 },
+				]}
 				showsVerticalScrollIndicator={false}
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
-				<Text style={styles.title}>{name}</Text>
+				<PageTitle flush onLayout={onTitleLayout}>
+					{name}
+				</PageTitle>
 				<Text style={styles.sub}>
 					{here.length > 0
 						? `Georgia · ${here.join(" and ")} on Percho`
@@ -579,9 +590,8 @@ function StandingSheet({
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: PAGE_PAD },
-	back: { ...textStyles.footnote, color: colors.accent, fontWeight: "600" },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 10 },
+	screen: { flex: 1, backgroundColor: colors.bg },
+	page: { paddingHorizontal: PAGE_PAD },
 	sub: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
 	empty: { ...textStyles.body, color: colors.ink2, paddingVertical: 20 },
 	pressed: { opacity: 0.7 },

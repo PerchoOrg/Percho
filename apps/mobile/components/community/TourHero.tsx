@@ -85,13 +85,13 @@ import { colors, explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import {
 	CORNER_DISC,
-	CORNER_DISC_STYLE,
 	CORNER_GAP,
 	CORNER_INSET,
 	CardCorner,
 	PortraitAsk,
 } from "../cards/CardCorner";
 import { PinIcon } from "../cards/CommunityFace";
+import { BackDisc } from "../page-bar/PageBar";
 import { AroundPage } from "./AroundPage";
 
 export interface TourHeroProps {
@@ -668,18 +668,11 @@ export function TourHero(props: TourHeroProps) {
 			{/* Over the page after the film too: back, and the card's row — like,
 			    hide, share (phase681; owner: 「还要有其他按钮 尤其是退出按钮」). */}
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
-				<Pressable
+				{/* The page bar's disc on the film's glass (phase915), not a "←". */}
+				<BackDisc
 					onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
-					hitSlop={10}
-					style={({ pressed }) => [
-						CORNER_DISC_STYLE,
-						pressed && styles.pressed,
-					]}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					<Text style={styles.backGlyph}>←</Text>
-				</Pressable>
+					tone="onPhoto"
+				/>
 				{/* The feed card's row. Sound is the global setting, so muting
 				    here mutes the feed too, as before; only a film has one. */}
 				<CardCorner
@@ -841,6 +834,8 @@ const styles = StyleSheet.create({
 		right: GUTTER + CORNER_INSET,
 		flexDirection: "row",
 		justifyContent: "space-between",
+		// The back disc (32) on the line through the row's (36).
+		alignItems: "center",
 	},
 	/** The line over the segmented bar (its 38 with the 12 below it). */
 	foot: {
@@ -882,7 +877,6 @@ const styles = StyleSheet.create({
 		fontWeight: "400",
 		color: redline.onPhotoDim,
 	},
-	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
 	/**
 	 * Video | Photos: a square two-cell box on the label's glass, the half in

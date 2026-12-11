@@ -22,13 +22,16 @@ import {
 	LevelSwitch,
 	PlaceCard,
 } from "../../components/community/AroundPage";
+import { BackDisc } from "../../components/page-bar/PageBar";
 import { useCommunityAround } from "../../hooks/use-community-around";
 import {
 	type AroundLevel,
 	mapPlaces,
 	regionFrame,
 } from "../../lib/community/around";
+import { PAGE_BAR_ROW, PAGE_BAR_TOP_GAP } from "../../lib/page-bar";
 import { colors, fonts } from "../../theme/tokens";
+import { textStyles } from "../../theme/typography";
 
 export default function AroundScreen() {
 	const { slug, place, scope, level } = useLocalSearchParams<{
@@ -73,19 +76,21 @@ export default function AroundScreen() {
 			) : (
 				<Text style={styles.loading}>Loading…</Text>
 			)}
+			{/* The map is the page: the bar stays glass over it, with the page
+			    bar's disc and its title under it (phase915). */}
 			<View
-				style={[styles.top, { paddingTop: insets.top + 6 }]}
+				style={[styles.top, { paddingTop: insets.top + PAGE_BAR_TOP_GAP }]}
 				pointerEvents="box-none"
 			>
-				<Text style={styles.back} onPress={() => router.back()}>
-					‹ Back
-				</Text>
-				<Text style={styles.title} numberOfLines={1}>
+				<View style={styles.row} pointerEvents="box-none">
+					<BackDisc onPress={() => router.back()} />
+				</View>
+				<Text style={styles.title} numberOfLines={1} accessibilityRole="header">
 					{around ? `Around ${around.community.name}` : "Around"}
 				</Text>
 			</View>
 			{around && twoViews && (
-				<View style={[styles.levels, { top: insets.top + 6 }]}>
+				<View style={[styles.levels, { top: insets.top + PAGE_BAR_TOP_GAP }]}>
 					<LevelSwitch level={at} onPick={setAt} />
 				</View>
 			)}
@@ -122,18 +127,15 @@ const styles = StyleSheet.create({
 		paddingBottom: 10,
 		backgroundColor: colors.glass,
 	},
-	back: {
-		fontFamily: fonts.ui,
-		fontSize: 17,
-		color: colors.accent,
-		paddingVertical: 4,
+	row: { height: PAGE_BAR_ROW, flexDirection: "row", alignItems: "center" },
+	/** The tab roots' heading, 20 in from the screen's edge. */
+	title: { ...textStyles.title1, color: colors.ink, paddingHorizontal: 4 },
+	/** On the bar's row, at its right end. */
+	levels: {
+		position: "absolute",
+		right: 16,
+		height: PAGE_BAR_ROW,
+		justifyContent: "center",
 	},
-	title: {
-		fontFamily: fonts.display,
-		fontSize: 22,
-		fontWeight: "700",
-		color: colors.ink,
-	},
-	levels: { position: "absolute", right: 16 },
 	card: { position: "absolute", left: 16, right: 16 },
 });

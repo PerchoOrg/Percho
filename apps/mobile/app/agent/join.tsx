@@ -33,6 +33,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar } from "../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../hooks/use-page-collapse";
 import {
 	finishPhoto,
 	joinAsAgent,
@@ -45,6 +50,8 @@ import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+
+const TITLE = "Tell buyers who you are";
 
 function Field(props: TextInputProps & { label: string }) {
 	const { label, ...input } = props;
@@ -63,6 +70,7 @@ function Field(props: TextInputProps & { label: string }) {
 
 export default function JoinScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const session = useAuthStore((s) => s.session);
 	const current = useAgentStore((s) => s.agent);
 	const setAgent = useAgentStore((s) => s.setAgent);
@@ -145,29 +153,32 @@ export default function JoinScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
+			{first ? (
+				<>
+					<Stack.Screen options={{ gestureEnabled: false }} />
+					<PageBar
+						title={TITLE}
+						collapsed={collapsed}
+						right={<Text style={styles.step}>STEP 2 OF 2</Text>}
+					/>
+				</>
+			) : (
+				<PageBar
+					onClose={() => router.back()}
+					title={TITLE}
+					collapsed={collapsed}
+				/>
+			)}
 			<ScrollView
 				contentContainerStyle={{
-					paddingTop: insets.top + 8,
+					paddingTop: 4,
 					paddingBottom: insets.bottom + 24,
 					paddingHorizontal: 24,
 				}}
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
-				{first ? (
-					<View style={styles.cancel}>
-						<Stack.Screen options={{ gestureEnabled: false }} />
-						<Text style={styles.step}>STEP 2 OF 2</Text>
-					</View>
-				) : (
-					<Pressable
-						style={styles.cancel}
-						onPress={() => router.back()}
-						accessibilityRole="button"
-					>
-						<Text style={styles.cancelTxt}>Cancel</Text>
-					</Pressable>
-				)}
-
 				{current ? (
 					<Pressable
 						style={styles.photoWrap}
@@ -198,7 +209,13 @@ export default function JoinScreen() {
 					</Pressable>
 				) : null}
 
-				<Text style={styles.title}>Tell buyers who you are</Text>
+				<Text
+					style={styles.title}
+					onLayout={onTitleLayout}
+					accessibilityRole="header"
+				>
+					{TITLE}
+				</Text>
 				{first ? (
 					<View style={styles.titleGap} />
 				) : (
@@ -277,16 +294,9 @@ const styles = StyleSheet.create({
 	photoInitials: { ...textStyles.title2, color: colors.ink2 },
 	photoLink: { ...textStyles.headline, color: colors.accent },
 	screen: { flex: 1, backgroundColor: colors.bg },
-	cancel: {
-		alignSelf: "flex-end",
-		minHeight: 44,
-		justifyContent: "center",
-		paddingHorizontal: 4,
-	},
-	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
 	step: { ...textStyles.caption, color: colors.ink3 },
 	titleGap: { height: 22 },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
+	title: { ...textStyles.title1, color: colors.ink },
 	sub: {
 		...textStyles.body,
 		color: colors.ink2,

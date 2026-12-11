@@ -81,6 +81,7 @@ import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
+import { PageBar } from "../../components/page-bar/PageBar";
 import { cityDetailUrl } from "../../lib/api/base";
 import {
 	TILE_DRIVES,
@@ -107,7 +108,7 @@ import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
 import { useSavedStore } from "../../state/saved";
 import { toggleDislike, toggleLike } from "../../state/verdict";
-import { colors, radii } from "../../theme/tokens";
+import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 const openSite = (url: string) => void openLink(url);
@@ -246,19 +247,22 @@ export default function CityScreen() {
 
 	if (error) {
 		return (
-			<View style={[styles.center, { paddingTop: insets.top }]}>
-				<Text style={styles.err}>Couldn't load this city.</Text>
-				<Pressable onPress={backOrFeed} style={styles.backBtn}>
-					<Text style={styles.backTxt}>Back</Text>
-				</Pressable>
+			<View style={styles.root}>
+				<PageBar onBack={backOrFeed} />
+				<View style={styles.center}>
+					<Text style={styles.err}>Couldn't load this city.</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (!data) {
 		return (
-			<View style={[styles.center, { paddingTop: insets.top }]}>
-				<ActivityIndicator color={colors.accent} />
+			<View style={styles.root}>
+				<PageBar onBack={backOrFeed} />
+				<View style={styles.center}>
+					<ActivityIndicator color={colors.accent} />
+				</View>
 			</View>
 		);
 	}
@@ -999,13 +1003,6 @@ const styles = StyleSheet.create({
 		gap: 14,
 	},
 	err: { ...textStyles.footnote, fontSize: 17, color: colors.ink2 },
-	backBtn: {
-		paddingHorizontal: 18,
-		paddingVertical: 10,
-		borderRadius: radii.pill,
-		backgroundColor: colors.cta,
-	},
-	backTxt: { ...textStyles.footnote, color: colors.surface },
 
 	body: { paddingHorizontal: 18, paddingTop: 20 },
 	/**

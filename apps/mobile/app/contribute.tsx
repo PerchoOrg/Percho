@@ -31,6 +31,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../hooks/use-page-collapse";
 import { MAX_ITEMS, type NewMedia, problem } from "../lib/agent/api";
 import {
 	type Picked,
@@ -58,6 +63,7 @@ function accountName(meta: Record<string, unknown> | undefined): string {
 
 export default function Contribute() {
 	const insets = useSafeAreaInsets();
+	const collapse = usePageCollapse();
 	const params = useLocalSearchParams<{
 		communityId?: string;
 		cityId?: string;
@@ -136,20 +142,16 @@ export default function Contribute() {
 		setStep("done");
 	};
 
+	const pageTitle = `Photos or videos of ${params.name ?? `this ${what}`}`;
+
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.bar}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={8}
-					accessibilityRole="button"
-				>
-					<Text style={styles.barBtn}>
-						{step === "done" ? "Done" : "Cancel"}
-					</Text>
-				</Pressable>
-				<View style={styles.barSpacer} />
-			</View>
+		<View style={styles.screen}>
+			<PageBar
+				onClose={() => router.back()}
+				{...(step === "pick"
+					? { title: pageTitle, collapsed: collapse.collapsed }
+					: {})}
+			/>
 
 			{step === "sending" && (
 				<View style={styles.center}>
@@ -189,10 +191,12 @@ export default function Contribute() {
 						{ paddingBottom: insets.bottom + 24 },
 					]}
 					keyboardShouldPersistTaps="handled"
+					onScroll={collapse.onScroll}
+					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 				>
-					<Text style={styles.title}>
-						{`Photos or videos of ${params.name ?? `this ${what}`}`}
-					</Text>
+					<PageTitle flush onLayout={collapse.onTitleLayout}>
+						{pageTitle}
+					</PageTitle>
 					<Text style={styles.sub}>
 						{`${
 							params.cityId
@@ -299,15 +303,7 @@ export default function Contribute() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	bar: {
-		height: 44,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 20,
-	},
-	barBtn: { ...textStyles.headline, color: colors.accent, minWidth: 64 },
-	barSpacer: { flex: 1 },
-	body: { paddingHorizontal: 24, paddingTop: 8 },
+	body: { paddingHorizontal: 24 },
 	center: {
 		flex: 1,
 		alignItems: "center",
@@ -316,7 +312,7 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	centerTxt: { textAlign: "center" },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 6 },
+	title: { ...textStyles.title1, color: colors.ink },
 	sub: { ...textStyles.body, color: colors.ink2, marginTop: 6 },
 	strip: { marginTop: 18 },
 	thumb: {

@@ -29,6 +29,7 @@ import {
 	InShort,
 	placeColor,
 } from "../components/compare/CompareVisuals";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { apiBase } from "../lib/api/base";
 import {
 	CITY_COMPARE_MAX,
@@ -106,71 +107,60 @@ export default function CompareCitiesScreen() {
 	}));
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.header}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={12}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					<Text style={styles.back}>‹</Text>
-				</Pressable>
-				<Text style={styles.title}>Compare</Text>
-			</View>
-
-			{state.status === "loading" && (
-				<View style={styles.center}>
-					<ActivityIndicator color={colors.ink2} />
+		<View style={styles.screen}>
+			<PageBar onBack={() => router.back()} />
+			<View style={styles.page}>
+				<View style={styles.header}>
+					<PageTitle flush>Compare</PageTitle>
 				</View>
-			)}
-			{state.status === "error" && (
-				<View style={styles.center}>
-					<Text style={styles.body}>Couldn’t load these cities.</Text>
-					<Pressable
-						style={styles.btn}
-						onPress={() => setNonce((n) => n + 1)}
-						accessibilityRole="button"
+
+				{state.status === "loading" && (
+					<View style={styles.center}>
+						<ActivityIndicator color={colors.ink2} />
+					</View>
+				)}
+				{state.status === "error" && (
+					<View style={styles.center}>
+						<Text style={styles.body}>Couldn’t load these cities.</Text>
+						<Pressable
+							style={styles.btn}
+							onPress={() => setNonce((n) => n + 1)}
+							accessibilityRole="button"
+						>
+							<Text style={styles.btnTxt}>Try again</Text>
+						</Pressable>
+					</View>
+				)}
+
+				{visuals && (
+					<ScrollView
+						contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+						// The colour key (the second child) stays under the header.
+						stickyHeaderIndices={[1]}
+						showsVerticalScrollIndicator={false}
 					>
-						<Text style={styles.btnTxt}>Try again</Text>
-					</Pressable>
-				</View>
-			)}
-
-			{visuals && (
-				<ScrollView
-					contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-					// The colour key (the second child) stays under the header.
-					stickyHeaderIndices={[1]}
-					showsVerticalScrollIndicator={false}
-				>
-					<CompareHero
-						places={places}
-						onOpen={(slug) => router.push(`/city/${slug}`)}
-					/>
-					<CompareKey places={places} />
-					{short.length > 0 && <InShort lines={short} places={places} />}
-					<CompareCards visuals={visuals} places={places} />
-					<Text style={styles.foot}>
-						Each figure is the one on the city’s own page, with its source
-						there. Nothing here is ranked; crime is stated, never compared.
-					</Text>
-				</ScrollView>
-			)}
+						<CompareHero
+							places={places}
+							onOpen={(slug) => router.push(`/city/${slug}`)}
+						/>
+						<CompareKey places={places} />
+						{short.length > 0 && <InShort lines={short} places={places} />}
+						<CompareCards visuals={visuals} places={places} />
+						<Text style={styles.foot}>
+							Each figure is the one on the city’s own page, with its source
+							there. Nothing here is ranked; crime is stated, never compared.
+						</Text>
+					</ScrollView>
+				)}
+			</View>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16 },
-	header: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		marginBottom: 12,
-	},
-	back: { ...textStyles.title1, fontWeight: "400", color: colors.accent },
-	title: { ...textStyles.title2, color: colors.ink },
+	screen: { flex: 1, backgroundColor: colors.bg },
+	page: { flex: 1, paddingHorizontal: 16 },
+	header: { marginBottom: 12 },
 	center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
 	body: { ...textStyles.body, color: colors.ink2 },
 	btn: {

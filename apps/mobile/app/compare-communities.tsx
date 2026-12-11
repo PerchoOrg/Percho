@@ -65,6 +65,7 @@ import {
 	placeColor,
 } from "../components/compare/CompareVisuals";
 import { TakeCard } from "../components/compare/TakeCard";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { communityDetailUrl } from "../lib/api/base";
 import {
 	buildCompareVisuals,
@@ -163,154 +164,144 @@ export default function CompareCommunitiesScreen() {
 	const tableOpen = showTable || !drawn;
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.header}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={12}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					{/* A bare chevron: "‹ Saved" beside the title read as one phrase,
-					    "Saved Compare" (owner, phase388). */}
-					<Text style={styles.back}>‹</Text>
-				</Pressable>
-				<Text style={styles.title}>Compare</Text>
-			</View>
-
-			{state.status === "loading" && (
-				<View style={styles.center}>
-					<ActivityIndicator color={colors.ink2} />
+		<View style={styles.screen}>
+			{/* The way back carries no word: "‹ Saved" beside the title read as
+			    one phrase, "Saved Compare" (owner, phase388). The page bar's
+			    disc since phase915. */}
+			<PageBar onBack={() => router.back()} />
+			<View style={styles.page}>
+				<View style={styles.header}>
+					<PageTitle flush>Compare</PageTitle>
 				</View>
-			)}
-			{state.status === "error" && (
-				<View style={styles.center}>
-					<Text style={styles.body}>Couldn’t load these neighbourhoods.</Text>
-					<Pressable
-						style={styles.btn}
-						onPress={() => setNonce((n) => n + 1)}
-						accessibilityRole="button"
-					>
-						<Text style={styles.btnTxt}>Try again</Text>
-					</Pressable>
-				</View>
-			)}
 
-			{table && (
-				<ScrollView
-					contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-					// The colour key (the second child) stays under the header.
-					stickyHeaderIndices={[1]}
-					showsVerticalScrollIndicator={false}
-				>
-					<CompareHero
-						places={places}
-						onOpen={(id) => {
-							const h = table.headers.find((x) => x.id === id);
-							if (h) router.push(`/community/${h.slug}`);
-						}}
-					/>
-					<CompareKey places={places} />
-					{/* The phase270 take is written from the table; with profiles to
-					    draw, the page opens on what the cards say instead. */}
-					{!drawn && take && (
-						<View style={styles.take}>
-							<TakeCard take={take} />
-						</View>
-					)}
-					{short.length > 0 && <InShort lines={short} places={places} />}
-					{visuals && <CompareCards visuals={visuals} places={places} />}
-
-					{drawn && (
+				{state.status === "loading" && (
+					<View style={styles.center}>
+						<ActivityIndicator color={colors.ink2} />
+					</View>
+				)}
+				{state.status === "error" && (
+					<View style={styles.center}>
+						<Text style={styles.body}>Couldn’t load these neighbourhoods.</Text>
 						<Pressable
-							style={styles.tableToggle}
-							onPress={() => setShowTable((v) => !v)}
+							style={styles.btn}
+							onPress={() => setNonce((n) => n + 1)}
 							accessibilityRole="button"
-							accessibilityState={{ expanded: tableOpen }}
 						>
-							<Text style={styles.moreTxt}>
-								{showTable ? "Hide the full table" : "Show the full table"}
-							</Text>
+							<Text style={styles.btnTxt}>Try again</Text>
 						</Pressable>
-					)}
+					</View>
+				)}
 
-					{tableOpen && (
-						<>
-							<Text style={styles.factsHead}>The numbers behind it</Text>
-							<View style={styles.headerRow}>
-								<ColumnHeaderSpacer count={table.headers.length} />
-								{table.headers.map((h, i) => (
-									<View key={h.id} style={styles.cell}>
-										<View
-											style={[
-												styles.headKey,
-												{ backgroundColor: placeColor(i) },
-											]}
-										/>
-										<Text style={styles.headName} numberOfLines={2}>
-											{h.name}
-										</Text>
-									</View>
-								))}
+				{table && (
+					<ScrollView
+						contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+						// The colour key (the second child) stays under the header.
+						stickyHeaderIndices={[1]}
+						showsVerticalScrollIndicator={false}
+					>
+						<CompareHero
+							places={places}
+							onOpen={(id) => {
+								const h = table.headers.find((x) => x.id === id);
+								if (h) router.push(`/community/${h.slug}`);
+							}}
+						/>
+						<CompareKey places={places} />
+						{/* The phase270 take is written from the table; with profiles to
+					    draw, the page opens on what the cards say instead. */}
+						{!drawn && take && (
+							<View style={styles.take}>
+								<TakeCard take={take} />
 							</View>
+						)}
+						{short.length > 0 && <InShort lines={short} places={places} />}
+						{visuals && <CompareCards visuals={visuals} places={places} />}
 
-							{table.aspects.map((a) => (
-								<CompareBlock
-									key={a.key}
-									title={a.title}
-									{...(a.note ? { note: a.note } : {})}
-									rows={a.rows}
-									ids={table.headers.map((h) => h.id)}
-								/>
-							))}
-
-							<CompareBlock
-								title="The basics"
-								rows={shown}
-								ids={table.headers.map((h) => h.id)}
+						{drawn && (
+							<Pressable
+								style={styles.tableToggle}
+								onPress={() => setShowTable((v) => !v)}
+								accessibilityRole="button"
+								accessibilityState={{ expanded: tableOpen }}
 							>
-								{collapsible && (
-									<Pressable
-										style={styles.more}
-										onPress={() => setShowAll((v) => !v)}
-										accessibilityRole="button"
-									>
-										<Text style={styles.moreTxt}>
-											{showAll
-												? "Show fewer"
-												: `Show all ${table.basics.length} figures`}
-										</Text>
-									</Pressable>
-								)}
-							</CompareBlock>
-						</>
-					)}
+								<Text style={styles.moreTxt}>
+									{showTable ? "Hide the full table" : "Show the full table"}
+								</Text>
+							</Pressable>
+						)}
 
-					{/* The same promise the home table's foot makes, and it has to be
+						{tableOpen && (
+							<>
+								<Text style={styles.factsHead}>The numbers behind it</Text>
+								<View style={styles.headerRow}>
+									<ColumnHeaderSpacer count={table.headers.length} />
+									{table.headers.map((h, i) => (
+										<View key={h.id} style={styles.cell}>
+											<View
+												style={[
+													styles.headKey,
+													{ backgroundColor: placeColor(i) },
+												]}
+											/>
+											<Text style={styles.headName} numberOfLines={2}>
+												{h.name}
+											</Text>
+										</View>
+									))}
+								</View>
+
+								{table.aspects.map((a) => (
+									<CompareBlock
+										key={a.key}
+										title={a.title}
+										{...(a.note ? { note: a.note } : {})}
+										rows={a.rows}
+										ids={table.headers.map((h) => h.id)}
+									/>
+								))}
+
+								<CompareBlock
+									title="The basics"
+									rows={shown}
+									ids={table.headers.map((h) => h.id)}
+								>
+									{collapsible && (
+										<Pressable
+											style={styles.more}
+											onPress={() => setShowAll((v) => !v)}
+											accessibilityRole="button"
+										>
+											<Text style={styles.moreTxt}>
+												{showAll
+													? "Show fewer"
+													: `Show all ${table.basics.length} figures`}
+											</Text>
+										</Pressable>
+									)}
+								</CompareBlock>
+							</>
+						)}
+
+						{/* The same promise the home table's foot makes, and it has to be
 					    made here too: the table ranks nothing, the take is built from
 					    these rows alone, and the counts are of the places we know
 					    about rather than of every place that exists. */}
-					<Text style={styles.foot}>
-						Built from these figures alone. Ratings come from residents whose
-						review we approved, and a count is of the places we know about
-						nearby, not a census.
-					</Text>
-				</ScrollView>
-			)}
+						<Text style={styles.foot}>
+							Built from these figures alone. Ratings come from residents whose
+							review we approved, and a count is of the places we know about
+							nearby, not a census.
+						</Text>
+					</ScrollView>
+				)}
+			</View>
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16 },
-	header: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		marginBottom: 12,
-	},
-	back: { ...textStyles.title1, fontWeight: "400", color: colors.accent },
-	title: { ...textStyles.title2, color: colors.ink },
+	screen: { flex: 1, backgroundColor: colors.bg },
+	page: { flex: 1, paddingHorizontal: 16 },
+	header: { marginBottom: 12 },
 	center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
 	body: { ...textStyles.body, color: colors.ink2 },
 	btn: {

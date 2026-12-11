@@ -291,8 +291,10 @@ describe("what the block must not become", () => {
 	 * block.
 	 */
 	it("wraps no shared button around the block", () => {
-		// Back, more, Next home, Map, a figure.
-		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(5);
+		// More, Next home, Map, a figure — and Back, the page bar's shared
+		// disc since phase915.
+		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(4);
+		expect(CODE.match(/<BackDisc/g) ?? []).toHaveLength(1);
 		const wrap = CODE.slice(CODE.indexOf("<View style={[styles.wrap"));
 		expect(wrap.slice(0, 80)).not.toContain("Pressable");
 	});

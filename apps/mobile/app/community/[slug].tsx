@@ -71,6 +71,7 @@ import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
+import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { contactAgent } from "../../lib/agent/contact";
 import { communityDetailUrl } from "../../lib/api/base";
@@ -224,19 +225,22 @@ export default function CommunityWhyScreen() {
 
 	if (error) {
 		return (
-			<View style={[styles.center, { paddingTop: insets.top }]}>
-				<Text style={styles.err}>Couldn't load this neighbourhood.</Text>
-				<Pressable onPress={backOrFeed} style={styles.backBtn}>
-					<Text style={styles.backTxt}>Back</Text>
-				</Pressable>
+			<View style={styles.root}>
+				<PageBar onBack={backOrFeed} />
+				<View style={styles.center}>
+					<Text style={styles.err}>Couldn't load this neighbourhood.</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (!data) {
 		return (
-			<View style={[styles.center, { paddingTop: insets.top }]}>
-				<ActivityIndicator color={colors.accent} />
+			<View style={styles.root}>
+				<PageBar onBack={backOrFeed} />
+				<View style={styles.center}>
+					<ActivityIndicator color={colors.accent} />
+				</View>
 			</View>
 		);
 	}
@@ -566,13 +570,6 @@ const styles = StyleSheet.create({
 		textAlign: "center",
 		paddingHorizontal: 32,
 	},
-	backBtn: {
-		paddingHorizontal: 18,
-		paddingVertical: 10,
-		borderRadius: radii.btn,
-		backgroundColor: colors.cta,
-	},
-	backTxt: { ...textStyles.footnote, color: colors.surface },
 
 	body: { paddingHorizontal: 18, paddingTop: 20 },
 	/**

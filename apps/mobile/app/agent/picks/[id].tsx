@@ -29,6 +29,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar } from "../../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../../hooks/use-page-collapse";
 import {
 	type PickDetail,
 	deletePick,
@@ -50,6 +55,7 @@ import { textStyles } from "../../../theme/typography";
 
 export default function PickScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const loadPicks = useAgentStore((s) => s.loadPicks);
 	const [pick, setPick] = useState<PickDetail | null>(null);
@@ -129,24 +135,22 @@ export default function PickScreen() {
 	};
 
 	const top = (
-		<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-			<Pressable
-				onPress={() => router.back()}
-				hitSlop={10}
-				accessibilityRole="button"
-			>
-				<Text style={styles.topSide}>‹ Back</Text>
-			</Pressable>
-			<Pressable
-				onPress={more}
-				hitSlop={10}
-				disabled={!pick}
-				accessibilityRole="button"
-				accessibilityLabel="More"
-			>
-				<Text style={styles.more}>•••</Text>
-			</Pressable>
-		</View>
+		<PageBar
+			onBack={() => router.back()}
+			title={pick?.clientName ?? ""}
+			collapsed={collapsed}
+			right={
+				<Pressable
+					onPress={more}
+					hitSlop={10}
+					disabled={!pick}
+					accessibilityRole="button"
+					accessibilityLabel="More"
+				>
+					<Text style={styles.more}>•••</Text>
+				</Pressable>
+			}
+		/>
 	);
 
 	if (!pick) {
@@ -181,6 +185,8 @@ export default function PickScreen() {
 					styles.body,
 					{ paddingBottom: insets.bottom + 110 },
 				]}
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
 				{/* The head: who, how it stands, which picks, when. */}
 				<View style={styles.head}>
@@ -189,7 +195,14 @@ export default function PickScreen() {
 					</View>
 					<Text style={[styles.status, TONE[status.tone]]}>{status.label}</Text>
 				</View>
-				<Text style={styles.client}>{pick.clientName}</Text>
+				{/* The page's large title (the bar's small one once scrolled past). */}
+				<Text
+					style={styles.client}
+					onLayout={onTitleLayout}
+					accessibilityRole="header"
+				>
+					{pick.clientName}
+				</Text>
 				<Text style={styles.picksName}>{pickName(pick)}</Text>
 				<Text style={styles.sub}>
 					Sent {ago(pick.createdAt)}
@@ -359,14 +372,6 @@ const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
-	top: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 20,
-		paddingBottom: 6,
-	},
-	topSide: { ...textStyles.headline, color: colors.accent },
 	more: {
 		fontSize: 18,
 		letterSpacing: 1,

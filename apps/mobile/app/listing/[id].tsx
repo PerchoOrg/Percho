@@ -73,6 +73,7 @@ import {
 	PhotoHero,
 } from "../../components/listing/home/HomePhotos";
 import { HomeTitleBar } from "../../components/listing/home/HomeTitleBar";
+import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
@@ -235,33 +236,41 @@ function ListingExploreScreen() {
 		if (span) settleFitDwell(span.y < y + screenH && span.y + span.h > y);
 	};
 
+	// Not drawn yet: the page bar alone over the message, so there is a way
+	// back before the home's own title bar (phase915).
 	if (state.status === "loading") {
 		return (
-			<View style={styles.center}>
-				<Text style={styles.dim}>Loading…</Text>
+			<View style={styles.wait}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<Text style={styles.dim}>Loading…</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (state.status === "missing") {
 		return (
-			<View style={styles.center}>
-				<Text style={styles.centerTitle}>This home is no longer listed.</Text>
-				<Pressable onPress={() => router.back()} style={styles.backBtn}>
-					<Text style={styles.backLabel}>← Back</Text>
-				</Pressable>
+			<View style={styles.wait}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<Text style={styles.centerTitle}>This home is no longer listed.</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (state.status === "error") {
 		return (
-			<View style={styles.center}>
-				<Text style={styles.centerTitle}>Couldn't load this home.</Text>
-				<Text style={styles.dim}>{state.message}</Text>
-				<Pressable onPress={state.reload} style={styles.backBtn}>
-					<Text style={styles.backLabel}>Try again</Text>
-				</Pressable>
+			<View style={styles.wait}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<Text style={styles.centerTitle}>Couldn't load this home.</Text>
+					<Text style={styles.dim}>{state.message}</Text>
+					<Pressable onPress={state.reload} style={styles.backBtn}>
+						<Text style={styles.backLabel}>Try again</Text>
+					</Pressable>
+				</View>
 			</View>
 		);
 	}
@@ -667,6 +676,7 @@ function ListingExploreScreen() {
 const styles = StyleSheet.create({
 	/** Grey under white cards, so each card is its own (phase546). */
 	screen: { flex: 1, backgroundColor: colors.surface2 },
+	wait: { flex: 1, backgroundColor: explore.bg },
 	center: {
 		flex: 1,
 		alignItems: "center",

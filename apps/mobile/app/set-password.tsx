@@ -24,6 +24,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { setPassword } from "../lib/auth";
 import { MIN_PASSWORD_LENGTH, validateNewPassword } from "../lib/auth-form";
 import { useAuthStore } from "../state/auth";
@@ -76,22 +77,9 @@ export default function SetPasswordScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			<View
-				style={[
-					styles.body,
-					{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
-				]}
-			>
-				<Pressable
-					style={styles.cancel}
-					onPress={() => router.back()}
-					accessibilityRole="button"
-					accessibilityLabel="Close"
-				>
-					<Text style={styles.cancelTxt}>Cancel</Text>
-				</Pressable>
-
-				<Text style={styles.title}>Set a password</Text>
+			<PageBar onClose={() => router.back()} />
+			<View style={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
+				<PageTitle flush>Set a password</PageTitle>
 				<Text style={styles.sub}>
 					Then you can sign in without waiting for a code. At least{" "}
 					{MIN_PASSWORD_LENGTH} characters.
@@ -150,14 +138,6 @@ export default function SetPasswordScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	body: { flex: 1, paddingHorizontal: 24 },
-	cancel: {
-		alignSelf: "flex-end",
-		minHeight: 44,
-		justifyContent: "center",
-		paddingHorizontal: 4,
-	},
-	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
 	sub: {
 		...textStyles.body,
 		color: colors.ink2,
