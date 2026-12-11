@@ -10,7 +10,7 @@ import { PickRow } from "../../../components/agent/PickRow";
 import { picksInOrder } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
 import { useAgentStore } from "../../../state/agent";
-import { colors, radii } from "../../../theme/tokens";
+import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
 export default function AllPicksScreen() {
@@ -48,11 +48,10 @@ export default function AllPicksScreen() {
 					{ paddingBottom: insets.bottom + 24 },
 				]}
 			>
-				<View style={styles.card}>
-					{picksInOrder(picks).map((p, i) => (
-						<PickRow key={p.id} pick={p} first={i === 0} />
-					))}
-				</View>
+				{/* Each list is its own card (phase900); closed ones come last, faded. */}
+				{picksInOrder(picks).map((p) => (
+					<PickRow key={p.id} pick={p} />
+				))}
 			</ScrollView>
 		</View>
 	);
@@ -71,12 +70,4 @@ const styles = StyleSheet.create({
 	right: { textAlign: "right", fontSize: 24 },
 	title: { ...textStyles.headline, color: colors.ink },
 	body: { paddingHorizontal: 20, paddingTop: 6 },
-	card: {
-		backgroundColor: colors.surface,
-		borderRadius: radii.tile,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		paddingHorizontal: 14,
-		paddingVertical: 4,
-	},
 });

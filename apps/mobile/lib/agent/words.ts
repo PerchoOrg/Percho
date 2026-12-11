@@ -56,7 +56,7 @@ export const PICKS = {
 	// Owner off `/demos/client-picks-v3`: 「a」.
 	create: "Send picks to a client",
 	one: "Community Picks",
-	watch: "Watch for new homes",
-	watchLine:
-		"We’ll email you when one lists in budget here. You choose what to send.",
+	// Wording of phase900 (owner: 「a 可以」 off the v4 design).
+	watch: "Tell me about new homes",
+	watchLine: "When one lists in their budget here",
 } as const;

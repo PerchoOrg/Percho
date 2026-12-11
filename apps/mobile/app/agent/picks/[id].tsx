@@ -158,6 +158,7 @@ export default function PickScreen() {
 			>
 				<Text style={styles.title}>{pick.title}</Text>
 				<Text style={styles.sub}>
+					{pick.savedName ? `${pick.savedName} · ` : ""}
 					{pick.closed ? "Closed · " : ""}Sent {ago(pick.createdAt)}
 				</Text>
 
