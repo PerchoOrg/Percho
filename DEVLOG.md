@@ -54,6 +54,15 @@ rotation, not on the way in.
 **Not done**: `community:safety --cities` (active cities only — after it is on show).
 **Next steps**: his look; on 「上线」 `film:review live atlanta-ga --city`.
 
+## 2026-12-11 23:10 UTC — phase961.1: production OTA — Saved List = Grid, City into the Filter (33 and 34, narrow)
+
+**Objective**: owner: 「ota」 on phase961.
+**Actions**: phase961's app diff (`git diff 361f6ba20 856e3ca06 -- apps/mobile`, 6 files) on each runtime's last tag, `/tmp` worktrees with their own install; the six files equal main's on both.
+- **34** (TestFlight 1.2.0, `5e73a027…`): on `ota/5d4edeef…`; fingerprint equal; tsc 0, vitest 1419. Group `e4765816-800a-47cc-8d2d-08f61e6e9142`, tagged.
+- **33** (store 1.1.4, `8aeb975e…`): on `ota/820b59c9…`; fingerprint equal; tsc 0, vitest 1415. Group `1e81d90b-3052-4f43-aa4a-8bbefe176628`, tagged.
+- `update:list` before and after each: nothing foreign. phase959 still held back.
+**Next bases**: 34 → `ota/e4765816…`; 33 → `ota/1e81d90b…`.
+
 ## 2026-12-11 22:58 UTC — phase961: Saved List writes what the Grid writes; City view becomes the Filter's "Where"
 
 **Objective**: owner on phase958: 「saved list 和grid保持文字一致格式 city可以放到filter里」.
