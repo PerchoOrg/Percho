@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 07:05 UTC — phase944: Community Picks on You no longer arrive seconds late
+
+**Objective**: owner: 「you tab 第一次点击后community picks load有很大的延迟」.
+**Found**: two causes. (1) The app asked `GET /api/mobile/picks` only when You was shown and drew nothing until it answered. (2) The server's `coversOf()` (in `lib/picks/server.ts`) took the covers from `loadCatalogue` — the whole feed pool endpoint run in process, every filmed community and city — held five minutes per instance, so a cold instance or the first call after five minutes read the whole catalogue to show a few pictures. The same function serves the agent's own list (`listPicks`).
+**Actions**: `coversOf(rows)` reads `communities.cover_storage_path` for the lists' community ids and the city heroes from `fetchCityGeoUnits` (cached an hour) — same URLs as the cards (`publicCoverImageUrl`). New `apps/mobile/state/buyer-picks.ts` (zustand persist, per user, like `state/agent.ts`): the last answer drawn at once; the tab shell (`app/(tabs)/_layout.tsx`) reads it as soon as a session is known and on coming back to the front, beside the agent's lists; cleared on a known sign-out (after `hydrated`, so the cache is not wiped before the session is read). `components/you/AgentPicks.tsx` reads the store and refreshes on focus.
+**Decisions**: a community not in the filmed pool now gets its stored cover instead of none — more pictures, never fewer.
+**Resolution**: web typecheck clean, biome clean on `lib/picks/server.ts` (the package's 15 lint errors are pre-existing elsewhere), `lib/picks` tests 32 passed; mobile typecheck 0, vitest 1407 passed. The endpoint's time before/after is not measured — it needs a signed-in token and Vercel's logs carry no duration. Needs the Vercel deploy (server) and the next OTA for TestFlight users; on his phone via Metro now.
+**Next steps**: his look — the first open after launch should show the section with the tab.
+
 ## 2026-12-11 06:55 UTC — phase943: Roswell's new film on show (preview v3, 7dc67c40)
 
 **Objective**: owner on `demos/roswell-city-film-compare-v3`: 「上线」.

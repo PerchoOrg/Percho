@@ -377,7 +377,7 @@ export default function YouTab() {
 			</View>
 
 			{/* What an agent sent them, first (phase912). */}
-			<AgentPicks signedIn={session !== null} />
+			<AgentPicks userId={session?.user.id ?? null} />
 
 			{/* Persona card — a buyer's; not on an agent's You tab (owner
 			    2026-11-29: 「my spotlights 里不要有percho type」). */}

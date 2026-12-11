@@ -7,34 +7,29 @@
  * until there is one. A row opens the list in the app (`app/picks/[code].tsx`,
  * phase919; owner: 「要in app 查看 不要跳转到网页最好」) — the hearts and notes
  * there reach the agent as the web page's do — and the rows read again when
- * the tab is shown.
+ * the tab is shown. The last answer is kept on the phone and drawn at once
+ * (phase944, `state/buyer-picks.ts`).
  */
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { PICKS } from "../../lib/agent/words";
-import {
-	type BuyerPick,
-	buyerPickLine,
-	listMyPicks,
-} from "../../lib/you/agent-picks";
+import { buyerPickLine } from "../../lib/you/agent-picks";
+import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-export function AgentPicks({ signedIn }: { signedIn: boolean }) {
-	const [picks, setPicks] = useState<BuyerPick[]>([]);
+export function AgentPicks({ userId }: { userId: string | null }) {
+	const kept = useBuyerPicksStore((s) => s.picks);
+	const keptFor = useBuyerPicksStore((s) => s.userId);
+	const load = useBuyerPicksStore((s) => s.load);
+	useFocusEffect(
+		useCallback(() => {
+			if (userId) void load(userId);
+		}, [userId, load]),
+	);
 
-	const load = useCallback(() => {
-		if (!signedIn) {
-			setPicks([]);
-			return;
-		}
-		void listMyPicks().then((r) => {
-			if (r.ok) setPicks(r.data.picks);
-		});
-	}, [signedIn]);
-	useFocusEffect(load);
-
+	const picks = userId && keptFor === userId ? kept : [];
 	if (picks.length === 0) return null;
 	return (
 		<>

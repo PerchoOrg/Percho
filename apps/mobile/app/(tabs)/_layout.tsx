@@ -14,7 +14,8 @@
  * Its screen is registered for everyone — a buyer's bar never names it, and
  * the screen sends anyone who is not an agent to You. The agent's card and
  * lists are read here once a session is known, so the bar does not wait for
- * the You tab to be opened.
+ * the You tab to be opened — and so are the Community Picks sent to a buyer,
+ * so You has them when it opens (phase944).
  */
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
@@ -24,6 +25,7 @@ import { NewHomesBanner } from "../../components/agent/NewHomesBanner";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
@@ -31,17 +33,25 @@ export default function TabsLayout() {
 	const spot = useTutorialStore((s) => s.barSpot);
 	const { tabs, badges } = useBarTabs();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
+	const authKnown = useAuthStore((s) => s.hydrated);
 	const loadAgent = useAgentStore((s) => s.load);
+	const loadPicks = useBuyerPicksStore((s) => s.load);
+	const clearPicks = useBuyerPicksStore((s) => s.clear);
 	useEffect(() => {
-		if (!userId) return;
+		if (!userId) {
+			// Signed out — not merely not read yet: nothing of theirs stays.
+			if (authKnown) clearPicks();
+			return;
+		}
 		void loadAgent(userId);
+		void loadPicks(userId);
 		// Back to the front: read the lists again, so new homes are counted
 		// and the banner can say so (phase894).
 		const sub = AppState.addEventListener("change", (state) => {
 			if (state === "active") void loadAgent(userId);
 		});
 		return () => sub.remove();
-	}, [userId, loadAgent]);
+	}, [userId, authKnown, loadAgent, loadPicks, clearPicks]);
 	return (
 		<View style={{ flex: 1 }}>
 			<Tabs

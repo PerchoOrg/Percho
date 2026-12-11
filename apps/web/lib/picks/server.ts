@@ -14,7 +14,9 @@
 import type { AgentRow } from '@/lib/agent-films/server';
 import { agentCard } from '@/lib/agent-films/server';
 import { fetchCityAround, fetchCommunityAround } from '@/lib/communities/around';
+import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { findCommunities } from '@/lib/feed/finder';
+import { fetchCityGeoUnits } from '@/lib/feed/geo-units';
 import { loadCatalogue } from '@/lib/feed/ranked/catalogue';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { remotePhotosOf } from '@/lib/listings/remote-photos';
@@ -352,12 +354,36 @@ async function savedNamesOf(ids: readonly (string | null)[]): Promise<Map<string
   return new Map((data ?? []).map((r) => [r.id, r.name]));
 }
 
-/** Each filmed community's and city's cover, by id. */
-async function coversOf(): Promise<Map<string, string>> {
-  const { communities, cities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
+/**
+ * These lists' communities' and cities' covers, by id — the same pictures the
+ * feed's cards carry (`cover_storage_path`, the city unit's hero).
+ *
+ * Read for the ids alone since phase944. It was the whole catalogue
+ * (`loadCatalogue`, the feed's pool endpoint run in process), held five
+ * minutes per instance — so the first open after that read every filmed
+ * place, and the You tab's Community Picks came seconds late (owner: 「you
+ * tab 第一次点击后community picks load有很大的延迟」). Cities come from
+ * `fetchCityGeoUnits`, which is cached for an hour.
+ */
+async function coversOf(
+  rows: readonly Pick<PickRow, 'city_ids' | 'community_ids'>[],
+): Promise<Map<string, string>> {
+  const communityIds = [...new Set(rows.flatMap((r) => r.community_ids))];
+  const cityIds = new Set(rows.flatMap((r) => r.city_ids));
+  const [{ data }, cities] = await Promise.all([
+    communityIds.length > 0
+      ? createUncachedServiceClient()
+          .from('communities')
+          .select('id, cover_storage_path')
+          .in('id', communityIds)
+      : Promise.resolve({ data: [] as { id: string; cover_storage_path: string | null }[] }),
+    cityIds.size > 0 ? fetchCityGeoUnits() : Promise.resolve([]),
+  ]);
   return new Map([
-    ...communities.map((c) => [c.id, c.heroUrl] as const),
-    ...cities.flatMap((u) => (u.heroUrl ? [[u.id, u.heroUrl] as const] : [])),
+    ...(data ?? []).flatMap((c) =>
+      c.cover_storage_path ? [[c.id, publicCoverImageUrl(c.cover_storage_path)] as const] : [],
+    ),
+    ...cities.flatMap((u) => (cityIds.has(u.id) && u.heroUrl ? [[u.id, u.heroUrl] as const] : [])),
   ]);
 }
 
@@ -469,7 +495,7 @@ export async function listPicks(agentId: string): Promise<PickListItem[]> {
   const [reactions, homes, covers, savedNames] = await Promise.all([
     reactionsOf(rows.map((r) => r.id)),
     activeHomes([...new Set(rows.filter((r) => !r.closed_at).flatMap((r) => r.community_ids))]),
-    coversOf(),
+    coversOf(rows),
     savedNamesOf(rows.map((r) => r.saved_id)),
   ]);
   return rows.map((r) =>
@@ -1172,7 +1198,7 @@ export async function picksForBuyer(userId: string, email: string | null): Promi
       .select('id, name, headshot_url, brokerage')
       .in('id', [...new Set(rows.map((r) => r.agent_id))]),
     reactionsOf(rows.map((r) => r.id)),
-    coversOf(),
+    coversOf(rows),
   ]);
   const agents = new Map(
     (agentRows ?? []).map((a) => [
