@@ -57,9 +57,11 @@ import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared'
 /** Photos of one place shown to the writer; of the city's general views. */
 const PHOTOS_PER_PLACE = 5;
 const PHOTOS_OF_THE_CITY = 14;
-/** A first draft and up to eight repairs of it: Roswell's took six drafts once. */
-// One draft; a second only when the first errs or breaks a rule (phase896 —
-// owner: 「这里一遍就够 只有报错才retry」, after 45 drafts on Johns Creek).
+/**
+ * ONE draft (phase899 — owner: 「只跑一次！」): a draft that breaks a rule
+ * stops the step with its problems for the owner to see; only a call that
+ * itself fails (no answer, an HTTP error) is asked once more.
+ */
 const ATTEMPTS = 2;
 /** Shots under a line: enough for a cut every three to five seconds. */
 const MIN_SHOTS_PER_LINE = 2;
@@ -1207,7 +1209,7 @@ export async function runCityScript(
           .slice(0, 12)
           .map((issue) => `${issue.path.slice(1).join('.')}: ${issue.message}`),
       );
-      continue;
+      break;
     }
     problems.push(...chapterProblems(profile.data.film.lines, profile.data.film.signature));
     const order = sectionOrder(profile.data.film.lines).join(' → ');
@@ -1222,7 +1224,7 @@ export async function runCityScript(
       // Which rules a run of drafts trades between is the only way to tell a
       // rule the writer cannot meet from one it keeps missing (phase868).
       console.warn(`[script] draft ${attempts + 1} refused: ${problems.join(' | ')}`);
-      continue;
+      break;
     }
 
     // Is each photo of the place it is filed under? A neighbourhood's own
@@ -1269,7 +1271,7 @@ export async function runCityScript(
         (w) =>
           `photo ${short(w.id)} is not what its place says it is (${w.why}) — it is withdrawn; choose another`,
       );
-      continue;
+      break;
     }
 
     // A reader that cannot search checks the lines against the facts.
@@ -1299,7 +1301,7 @@ export async function runCityScript(
             `line ${d.line} only describes its picture — say something about the place from FACTS or its FACT that the viewer cannot see, or put the line over a place there is something to say about`,
         ),
       ];
-      continue;
+      break;
     }
 
     const summary = {
@@ -1327,7 +1329,7 @@ export async function runCityScript(
   if (!opts.dry) await saveStep(sb, run, 'script', { error: 'script_refused', problems, attempts });
   return {
     error: 'script_refused',
-    message: `after ${attempts} drafts the script still breaks the film's rules:\n  ${problems.join('\n  ')}`,
+    message: `the draft did not pass — stopped for review:\n  ${problems.join('\n  ')}`,
   };
 }
 
