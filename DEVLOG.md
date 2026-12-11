@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 18:30 UTC — phase955: a city film's picture cut section by section, each section kept; Lawrenceville put back
+
+**Objective**: owner: 「这个city不做任何变化 把这个新的模块库的改动在管线里做完 然后一会儿我做下一个city用」 — step 2 of the plan: sections cut apart, kept, joined, music last.
+**Lawrenceville**: `cities.profile.film` put back from the v4 backup (checked byte-identical); v4 (162c1149) on show throughout; the off-air v5 cut 914d79a2 is left as it is (nothing plays it).
+**Actions** (`scripts/render-worker/`): new `sections.py` (pure: chapter → section as `CITY_FILM_SECTIONS`, `section_runs`, `section_key` from each shot's photo, clip row/path/`updated_at` and card, canvas, crossfade, `SECTION_CUT_VERSION`), `tests/test_sections.py` (runs, key, joined sections = clip-by-clip timeline). `worker.py`: the clip choice (`tour_clip`), download + card burn (`fetch_clip`), `probe_seconds` and the crossfade concat (`xfade_concat`) lifted out of `process_assembly` unchanged; a city assembly now goes through `cut_city_sections` — each section's picture downloaded from `clip-renders/sections/<key>.mp4` (+ `.json`: clip durations, which shots played) when kept, else cut from its clips and kept — then the sections joined with the same 0.5 s crossfade; narration (per line, cached since phase594) and music are laid over the joined film as before. Community films and Spotlights take the old path. The clip query also reads `updated_at`.
+**Issues**: a new `pick_clip` clashed with the listing worker's `pick_clip` further down the file (the later one wins in Python) — would have broken every tour assembly; renamed `tour_clip`.
+**Verified** (locally, no rows written; section files written to Storage only): Lawrenceville v4's shots cut by section → 23 clips, 108.0 s = the clip-by-clip total, frames at 3/20/41/63/85 s match the live film (104 s differs: that clip was re-rendered after v4 by the v5 trial — shared photo clips); same film again → all five sections "kept", 27 s instead of 70; one Commute card edited → only `commute` cut again. Community path: 4 clips through `tour_clip`/`fetch_clip`/`xfade_concat`, 16.03 s vs 16.04 expected. Worker tests 225 pass (220 + 5 new).
+**Deploy**: reference worktree pulled; render workers restarted (they load code at start).
+**Next steps**: the next city runs the full pipeline; a later edit is `--steps section --section <name>` then `plan,generate,assemble` — only that section's lines voiced and its picture cut.
+
 ## 2026-12-11 17:30 UTC — phase955: rewrite one section of a city film, the rest kept — tried on Lawrenceville's Homes
 
 **Objective**: owner: 「城市的五个部分可以独立编辑照片和配音和字幕 然后再拼凑在一起 然后再加音乐吗 这样每次修改的成本就很小 并且模块化的视频有可能之后有别的组合的可能性」 → my two-step plan (1: rewrite one section only; 2: render sections apart and join them) → 「可以」 to step 1.

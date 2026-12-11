@@ -71,6 +71,7 @@ import footage  # type: ignore  # noqa: E402
 import kept_sound  # type: ignore  # noqa: E402
 import portrait  # type: ignore  # noqa: E402
 import spotlight  # type: ignore  # noqa: E402
+import sections  # type: ignore  # noqa: E402
 
 
 def _now_iso() -> str:
@@ -2778,6 +2779,219 @@ END_CARD_S = 3.0
 END_CARD_FADE = 0.6
 
 
+def tour_clip(c: dict[str, Any], by_photo: dict[str, list[dict[str, Any]]],
+              row: dict[str, Any]) -> dict[str, Any] | None:
+    """The ready clip a shot plays, or None when it has none."""
+    engine = c.get("engine") or "kenburns"
+    candidates = by_photo.get(c.get("photo_id"), [])
+    # AI-first: when BOTH a seedance (AI) clip and a local DA+KB clip are
+    # ready for the same photo, prefer seedance regardless of what the shot
+    # declared (owner 2026-08-17: "有ai 选ai"). Fall back to the shot's
+    # engine, then any ready row.
+    #
+    # Not in a city film (phase588). Its Seedance shots are named by the
+    # script, three at most, and a clip a community film made later
+    # from the same photo is not one of them: re-assembling the eight
+    # city films would have turned two more shots into AI clips.
+    seedance = (
+        next((r for r in candidates if r["engine"] == "seedance"), None)
+        if row.get("_kind") != "city" or engine == "seedance"
+        else None
+    )
+    ready = (
+        seedance
+        or next((r for r in candidates if r["engine"] == engine), None)
+        or (candidates[0] if candidates else None)
+    )
+    return ready if ready and ready.get("storage_path") else None
+
+
+def fetch_clip(assembly_id: str, i: int, c: dict[str, Any], ready: dict[str, Any] | None,
+               workdir: Path) -> Path | None:
+    """A shot's clip downloaded, its card drawn over it; None when it has no
+    ready clip."""
+    if ready is None:
+        # Shot has no ready clip yet (never generated or still pending) —
+        # skip it instead of failing the whole assembly. The user generates
+        # missing clips in the photos panel; a re-run picks them up.
+        print(
+            f"[assembly {assembly_id}] SKIP photo {c.get('photo_id')} "
+            f"(engine={c.get('engine') or 'kenburns'}) — no ready clip",
+            flush=True,
+        )
+        return None
+    path = ready["storage_path"]
+    bucket = (
+        "ai-videos"
+        if (ready.get("engine") or "kenburns") == "seedance"
+        else "clip-renders"
+    )
+    dest = workdir / f"{i:02d}.mp4"
+    storage_download(bucket, path, dest)
+    # A city film's facts (phase326): one figure or place name, drawn
+    # over the clip it belongs to. A callout that cannot be drawn is
+    # not worth the film — the clip plays without it.
+    callout = c.get("callout")
+    if callout:
+        plain = workdir / f"{i:02d}-plain.mp4"
+        dest.rename(plain)
+        try:
+            burn_callout(
+                plain, callout, dest, workdir / f"callout-{i:02d}",
+                TOUR_CANVAS_W, TOUR_CANVAS_H,
+            )
+        except Exception as exc:  # noqa: BLE001 — the film matters more
+            print(f"[assembly {assembly_id}] callout failed, clip plays plain: {exc}", flush=True)
+            plain.rename(dest)
+    print(f"[assembly {assembly_id}] downloaded {bucket}/{path}", flush=True)
+    return dest
+
+
+def probe_seconds(p: Path) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(p)],
+        capture_output=True, text=True, check=True, timeout=15,
+    )
+    return float(out.stdout.strip())
+
+
+def xfade_concat(paths: list[Path], durs: list[float], out_path: Path,
+                 scale_to: list[int], xfade: float, tag: str) -> None:
+    """Clips joined with a crossfade, at the canvas size, picture only.
+
+    The filter graph is built here rather than by generate.py because these
+    clips arrive at two different resolutions (seedance 496x864, local DA+KB
+    1080x1920) and have to be normalised first; the OFFSETS come from the
+    shared helper, which is the part that was wrong when this was a hand copy
+    (see xfade.py).
+    """
+    inputs = []
+    for p in paths:
+        inputs += ["-i", str(p)]
+    offsets = crossfade_offsets(durs, xfade)
+    filters: list[str] = []
+    # xfade requires every input at one resolution, and clips arrive at two:
+    # Seedance renders 496x864 (0.574) and the local DA+KB chain renders the
+    # canvas. Normalise to the CANVAS, not to the largest input — a fixed
+    # target is what lets a Seedance clip be reused across a canvas change.
+    #
+    # COVER-crop (increase + crop), not the fit-inside pad this used to do.
+    # Padding was invisible while the canvas was 0.5625 and Seedance 0.574,
+    # but against the 0.685 canvas that same filter would pillarbox every
+    # Seedance clip with ~16% black down each side. Cropping instead is also
+    # what keeps the owner's rule (2026-08-19: "for photos with seedance
+    # clips, never call it again!!!! always re-use") affordable — an aspect
+    # change costs zero Seedance calls.
+    for i in range(len(paths)):
+        filters.append(
+            f"[{i}:v]fps=30,scale={scale_to[0]}:{scale_to[1]}:"
+            f"force_original_aspect_ratio=increase,"
+            f"crop={scale_to[0]}:{scale_to[1]},setsar=1[s{i}]"
+        )
+    prev = "[s0]"
+    for i in range(1, len(paths)):
+        name = f"x{i}"
+        filters.append(
+            f"{prev}[s{i}]xfade=transition=fade:duration={xfade}:"
+            f"offset={offsets[i-1]:.3f}[{name}]"
+        )
+        prev = f"[{name}]"
+    vf = ";".join(filters) + f";{prev}format=yuv420p"
+    cmd = [
+        "ffmpeg", "-y",
+        *inputs,
+        "-filter_complex", vf,
+        "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+        "-movflags", "+faststart",
+        str(out_path),
+    ]
+    print(f"[{tag}] running: {' '.join(cmd)}", flush=True)
+    subprocess.run(cmd, check=True, cwd=str(REPO_ROOT), timeout=600)
+    if not out_path.exists():
+        raise RuntimeError("concat produced no output")
+
+
+def cut_city_sections(
+    assembly_id: str,
+    ordered: list[dict[str, Any]],
+    by_photo: dict[str, list[dict[str, Any]]],
+    workdir: Path,
+    xfade: float,
+    scale_to: list[int],
+) -> tuple[Path, list[float], list[int], list[str], Path]:
+    """A city film's picture cut section by section (phase955, see sections.py).
+
+    Each section's picture is looked up by what it is made of; one already cut
+    is downloaded, one not yet cut is cut from its clips and kept. The film is
+    the sections joined with the same crossfade, so the clip durations it
+    returns give the same timeline a clip-by-clip cut would.
+    Returns the picture, every played clip's duration, the played shots'
+    indices into `ordered`, the skipped photos and the first section's file.
+    """
+    city_row = {"_kind": "city"}
+    pictures: list[Path] = []
+    section_durs: list[float] = []
+    durs: list[float] = []
+    played_idx: list[int] = []
+    skipped: list[str] = []
+    for n, (section, idxs) in enumerate(sections.section_runs(ordered)):
+        shots = [ordered[i] for i in idxs]
+        clips = [tour_clip(c, by_photo, city_row) for c in shots]
+        key = sections.section_key(section, shots, clips, (scale_to[0], scale_to[1]), xfade)
+        picture = workdir / f"section-{n:02d}.mp4"
+        note_path = workdir / f"section-{n:02d}.json"
+        note: dict[str, Any] | None = None
+        try:
+            storage_download("clip-renders", sections.section_path(key, "json"), note_path)
+            storage_download("clip-renders", sections.section_path(key, "mp4"), picture)
+            note = json.loads(note_path.read_text())
+            print(f"[assembly {assembly_id}] section {section} kept ({key})", flush=True)
+        except Exception:  # noqa: BLE001 — not cut yet (or unreadable): cut it
+            note = None
+        if note is None:
+            paths: list[Path] = []
+            played: list[int] = []
+            for k, (i, c, clip) in enumerate(zip(idxs, shots, clips)):
+                dest = fetch_clip(assembly_id, i + 1, c, clip, workdir)
+                if dest is None:
+                    skipped.append(c.get("photo_id", ""))
+                    continue
+                paths.append(dest)
+                played.append(k)
+            if not paths:
+                continue
+            local = [probe_seconds(p) for p in paths]
+            xfade_concat(paths, local, picture, scale_to, xfade,
+                         f"assembly {assembly_id} section {section}")
+            note = {"durs": local, "played": played}
+            note_path.write_text(json.dumps(note))
+            storage_upload("clip-renders", sections.section_path(key, "mp4"), picture,
+                           content_type="video/mp4")
+            storage_upload("clip-renders", sections.section_path(key, "json"), note_path,
+                           content_type="application/json")
+            print(f"[assembly {assembly_id}] section {section} cut and kept ({key})", flush=True)
+        else:
+            skipped += [
+                shots[k].get("photo_id", "") for k in range(len(shots)) if k not in note["played"]
+            ]
+        durs += note["durs"]
+        played_idx += [idxs[k] for k in note["played"]]
+        pictures.append(picture)
+        section_durs.append(crossfade_total(note["durs"], xfade))
+    if len(durs) < 2:
+        raise RuntimeError(
+            f"need >=2 ready clips, got {len(durs)} (missing: {', '.join(skipped[:5]) or 'none'})"
+        )
+    out_path = workdir / "tour.mp4"
+    if len(pictures) == 1:
+        shutil.copyfile(pictures[0], out_path)
+    else:
+        xfade_concat(pictures, section_durs, out_path, scale_to, xfade,
+                     f"assembly {assembly_id} sections")
+    return out_path, durs, played_idx, skipped, pictures[0]
+
+
 def process_assembly(row: dict[str, Any]) -> None:
     assembly_id = row["id"]
     ordered = row.get("ordered_clips") or []
@@ -2821,7 +3035,7 @@ def process_assembly(row: dict[str, Any]) -> None:
             rows = sb_get(
                 "photo_clips",
                 {
-                    "select": "id,photo_id,engine,storage_path,status",
+                    "select": "id,photo_id,engine,storage_path,status,updated_at",
                     "status": "eq.ready",
                     "photo_id": f"in.({','.join(chunk)})",
                     "limit": str(len(chunk) * 4),  # a photo has at most a few engines
@@ -2829,119 +3043,29 @@ def process_assembly(row: dict[str, Any]) -> None:
             )
             for r in rows:
                 by_photo.setdefault(r["photo_id"], []).append(r)
-        for i, c in enumerate(ordered, start=1):
-            engine = c.get("engine") or "kenburns"
-            candidates = by_photo.get(c.get("photo_id"), [])
-            # AI-first: when BOTH a seedance (AI) clip and a local DA+KB clip are
-            # ready for the same photo, prefer seedance regardless of what the shot
-            # declared (owner 2026-08-17: "有ai 选ai"). Fall back to the shot's
-            # engine, then any ready row.
-            #
-            # Not in a city film (phase588). Its Seedance shots are named by the
-            # script, three at most, and a clip a community film made later
-            # from the same photo is not one of them: re-assembling the eight
-            # city films would have turned two more shots into AI clips.
-            seedance = (
-                next((r for r in candidates if r["engine"] == "seedance"), None)
-                if row.get("_kind") != "city" or engine == "seedance"
-                else None
-            )
-            ready = (
-                seedance
-                or next((r for r in candidates if r["engine"] == engine), None)
-                or (candidates[0] if candidates else None)
-            )
-            if not ready or not ready.get("storage_path"):
-                # Shot has no ready clip yet (never generated or still pending) —
-                # skip it instead of failing the whole assembly. The user generates
-                # missing clips in the photos panel; a re-run picks them up.
-                print(
-                    f"[assembly {assembly_id}] SKIP photo {c.get('photo_id')} (engine={engine}) — no ready clip",
-                    flush=True,
-                )
-                skipped.append(c.get("photo_id", ""))
-                continue
-            path = ready["storage_path"]
-            bucket = (
-                "ai-videos"
-                if (ready.get("engine") or "kenburns") == "seedance"
-                else "clip-renders"
-            )
-            dest = workdir / f"{i:02d}.mp4"
-            storage_download(bucket, path, dest)
-            # A city film's facts (phase326): one figure or place name, drawn
-            # over the clip it belongs to. A callout that cannot be drawn is
-            # not worth the film — the clip plays without it.
-            callout = c.get("callout")
-            if callout:
-                plain = workdir / f"{i:02d}-plain.mp4"
-                dest.rename(plain)
-                try:
-                    burn_callout(
-                        plain, callout, dest, workdir / f"callout-{i:02d}",
-                        TOUR_CANVAS_W, TOUR_CANVAS_H,
-                    )
-                except Exception as exc:  # noqa: BLE001 — the film matters more
-                    print(f"[assembly {assembly_id}] callout failed, clip plays plain: {exc}", flush=True)
-                    plain.rename(dest)
-            clip_paths.append(dest)
-            played_idx.append(i - 1)
-            print(f"[assembly {assembly_id}] downloaded {bucket}/{path}", flush=True)
-
-        if len(clip_paths) < 2:
-            raise RuntimeError(
-                f"need >=2 ready clips, got {len(clip_paths)} (missing: {', '.join(skipped[:5]) or 'none'})"
-            )
-
-        # Concat with crossfade. The filter graph is built here rather than by
-        # generate.py because these clips arrive at two different resolutions
-        # (seedance 496x864, local DA+KB 1080x1920) and have to be normalised
-        # first; the OFFSETS come from the shared helper, which is the part
-        # that was wrong when this was a hand copy (see xfade.py).
-        out_path = workdir / "tour.mp4"
-        inputs = []
-        for p in clip_paths:
-            inputs += ["-i", str(p)]
         xfade = 0.5
-        durs = []
-        for p in clip_paths:
-            out = subprocess.run(
-                ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                 "-of", "csv=p=0", str(p)],
-                capture_output=True, text=True, check=True, timeout=15,
-            )
-            durs.append(float(out.stdout.strip()))
-        offsets = crossfade_offsets(durs, xfade)
-        filters: list[str] = []
-        prev = "[0:v]"
-        # xfade requires every input at one resolution, and clips arrive at two:
-        # Seedance renders 496x864 (0.574) and the local DA+KB chain renders the
-        # canvas. Normalise to the CANVAS, not to the largest input — a fixed
-        # target is what lets a Seedance clip be reused across a canvas change.
-        #
-        # COVER-crop (increase + crop), not the fit-inside pad this used to do.
-        # Padding was invisible while the canvas was 0.5625 and Seedance 0.574,
-        # but against the 0.685 canvas that same filter would pillarbox every
-        # Seedance clip with ~16% black down each side. Cropping instead is also
-        # what keeps the owner's rule (2026-08-19: "for photos with seedance
-        # clips, never call it again!!!! always re-use") affordable — an aspect
-        # change costs zero Seedance calls.
         scale_to = [TOUR_CANVAS_W, TOUR_CANVAS_H]
-        for i in range(len(clip_paths)):
-            name = f"s{i}"
-            filters.append(
-                f"[{i}:v]fps=30,scale={scale_to[0]}:{scale_to[1]}:"
-                f"force_original_aspect_ratio=increase,"
-                f"crop={scale_to[0]}:{scale_to[1]},setsar=1[{name}]"
+        # A city film is cut section by section (phase955): each section's
+        # picture is kept and reused while its clips and cards are unchanged.
+        city_cut = row.get("_kind") == "city"
+        if city_cut:
+            out_path, durs, played_idx, skipped, first_clip = cut_city_sections(
+                assembly_id, ordered, by_photo, workdir, xfade, scale_to
             )
-        prev = "[s0]"
-        for i in range(1, len(clip_paths)):
-            name = f"x{i}"
-            filters.append(
-                f"{prev}[s{i}]xfade=transition=fade:duration={xfade}:"
-                f"offset={offsets[i-1]:.3f}[{name}]"
-            )
-            prev = f"[{name}]"
+        else:
+            for i, c in enumerate(ordered, start=1):
+                dest = fetch_clip(assembly_id, i, c, tour_clip(c, by_photo, row), workdir)
+                if dest is None:
+                    skipped.append(c.get("photo_id", ""))
+                    continue
+                clip_paths.append(dest)
+                played_idx.append(i - 1)
+            if len(clip_paths) < 2:
+                raise RuntimeError(
+                    f"need >=2 ready clips, got {len(clip_paths)} (missing: {', '.join(skipped[:5]) or 'none'})"
+                )
+            durs = [probe_seconds(p) for p in clip_paths]
+            first_clip = clip_paths[0]
         total = crossfade_total(durs, xfade)
         end_card_s = 0.0
 
@@ -2973,7 +3097,7 @@ def process_assembly(row: dict[str, Any]) -> None:
         community_name = (row.get("place") or {}).get("name") or ""
         hero = workdir / "hero.png"
         subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", str(clip_paths[0]),
+            ["ffmpeg", "-y", "-v", "error", "-i", str(first_clip),
              "-frames:v", "1", str(hero)],
             check=False, timeout=60,
         )
@@ -2998,19 +3122,9 @@ def process_assembly(row: dict[str, Any]) -> None:
             print(f"[assembly {assembly_id}] end card for {community_name}", flush=True)
         body_s = total
 
-        vf = ";".join(filters) + f";{prev}format=yuv420p"
-        cmd = [
-            "ffmpeg", "-y",
-            *inputs,
-            "-filter_complex", vf,
-            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-            "-movflags", "+faststart",
-            str(out_path),
-        ]
-        print(f"[assembly {assembly_id}] running: {' '.join(cmd)}", flush=True)
-        subprocess.run(cmd, check=True, cwd=str(REPO_ROOT), timeout=600)
-        if not out_path.exists():
-            raise RuntimeError("concat produced no output")
+        if not city_cut:
+            out_path = workdir / "tour.mp4"
+            xfade_concat(clip_paths, durs, out_path, scale_to, xfade, f"assembly {assembly_id}")
         lap("concat")
 
         # Owner 2026-08-17: "assemble要加音乐" — mux a warm-acoustic BGM track
