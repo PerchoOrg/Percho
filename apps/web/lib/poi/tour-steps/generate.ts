@@ -538,6 +538,36 @@ export function asKenBurns<T extends { photo_id: string; engine: string }>(
 }
 
 /**
+ * Before the clips are made, with `--no-seedance` (phase897 — the owner ran
+ * Johns Creek's preview with no Seedance bought): a Seedance shot whose clip
+ * is not already made becomes a Ken Burns push-in; a made one is reused.
+ * Says how many it rewrote.
+ */
+export async function withoutNewSeedance(sb: TourDb, run: RunRow): Promise<number> {
+  const planned = plannedShots(run);
+  const photoIds = [
+    ...new Set(planned.filter((s) => s.engine === 'seedance').map((s) => s.photo_id)),
+  ];
+  const made = new Set<string>();
+  for (let i = 0; i < photoIds.length; i += 100) {
+    const { data } = (await sb
+      .from('photo_clips')
+      .select('photo_id')
+      .in('photo_id', photoIds.slice(i, i + 100))
+      .eq('engine', 'seedance')
+      .eq('status', 'ready')) as { data: Array<{ photo_id: string }> | null };
+    for (const r of data ?? []) made.add(r.photo_id);
+  }
+  const { shots, swapped } = asKenBurns(planned, made);
+  if (swapped.length === 0) return 0;
+  await saveStep(sb, run, 'photos', {
+    ...(run.step_results.photos as Record<string, unknown>),
+    shots,
+  });
+  return swapped.length;
+}
+
+/**
  * Run after the clips have rendered: rewrites the plan's refused Seedance
  * shots (`asKenBurns`) and says how many, so the caller generates again.
  */

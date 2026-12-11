@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:10 UTC — phase897: `--no-seedance` for a film run; production DB timed out 02:01–02:08 UTC
+
+**Objective**: owner picked option 1 for Johns Creek's preview — no research re-run, no Seedance bought.
+**Actions**: `withoutNewSeedance` (generate.ts): before `generate`, a planned Seedance shot with no ready Seedance clip becomes a Ken Burns push-in (`asKenBurns`, checked per engine — `fallBackRefusedShots` counts any engine's clip); `pnpm tour … --no-seedance` calls it.
+**Issue**: the first preview run was stopped before it read anything: run ff37bdee still held phase891's `story`, which `shots` and `script` would have followed instead of research. Removing it hit Supabase 522s on every query from about 02:01 to 02:08 UTC; `/api/mobile/city/milton-ga` answered 500 the whole time, the site's pages 200. Nothing of mine was running; the Mac's long-lived jobs (render, Seedance, reporter, spotlights, notify-community-picks) were as usual. Back at 02:09.
+**Then**: `story` removed from ff37bdee (backup kept locally); the preview runs from Pictures with `--no-seedance`.
+
 ## 2026-12-11 01:40 UTC — phase896: research sets each city's telling; no story step; the script tells it from the photos in one draft
 
 **Objective**: owner: 「这里一遍就够 只有报错才retry / 刚开始research定大方向 后来根据大方向取素材 后来选择好的素材 然后根据这些素材写出对应的脚本 - 这一步不要先写死脚本 要根据实际情况确定脚本 但是大方向已经订好了」; asked what story and script each do: 「我就是想每个city有一个独特的story telling， research 或者script 本身可以代替story这个步骤吗」 → split: the telling into research, the sections and lines into script → 「做」.

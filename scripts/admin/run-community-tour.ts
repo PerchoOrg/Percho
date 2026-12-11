@@ -377,7 +377,7 @@ async function main() {
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
-  const { runGenerate, fallBackRefusedShots } = await import(
+  const { runGenerate, fallBackRefusedShots, withoutNewSeedance } = await import(
     '../../apps/web/lib/poi/tour-steps/generate.js'
   );
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
@@ -502,7 +502,20 @@ async function main() {
         }
         break;
       case 'generate':
-        result = await runGenerate(sb, run);
+        // `--no-seedance`: no Seedance clip is bought — a shot whose clip is
+        // not made yet plays as Ken Burns (phase897).
+        if (argv.includes('--no-seedance')) {
+          const swapped = await withoutNewSeedance(sb, run);
+          if (swapped > 0) {
+            console.warn(`  ${swapped} Seedance shot(s) play as Ken Burns (--no-seedance)`);
+          }
+        }
+        result = await runGenerate(
+          sb,
+          argv.includes('--no-seedance')
+            ? ((await getRun(sb, runId as string, scope)) ?? run)
+            : run,
+        );
         // Wait for the worker before moving on. `generate` only enqueues, so
         // `--steps generate,assemble` used to assemble while clips were still
         // rendering: the assembly skips a shot whose clip is not ready, and
