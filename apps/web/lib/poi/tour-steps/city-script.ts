@@ -725,7 +725,7 @@ function placeCard(
 }
 
 /**
- * More cards on a film already written (phase929 — owner on Roswell's
+ * More cards on a film already written (phase936 — owner on Roswell's
  * preview: 「给的字幕太少了 有数字就多给几个」, 「视频本身不错」): the cards a
  * line already shows stay where they are; each new one goes on a free shot as
  * its words are spoken, skipped when the line shows that figure already.
@@ -1531,7 +1531,7 @@ async function writeProfile(sb: TourDb, cityId: string, profile: CityProfile) {
 }
 
 /**
- * `cards` (phase929): a card for every figure the film's lines already say,
+ * `cards` (phase936): a card for every figure the film's lines already say,
  * the lines and photos kept as they are. One cheap call names each figure's
  * card from the facts; code keeps only a figure the facts hold, puts it on
  * the shot on screen as it is said, and stores the film again. Then `plan`,

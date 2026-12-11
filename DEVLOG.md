@@ -22,7 +22,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-11 06:35 UTC — phase929: a card for every figure a city film says — Roswell preview v2, 4 cards → 15
+## 2026-12-11 06:35 UTC — phase936: a card for every figure a city film says — Roswell preview v2, 4 cards → 15
+
+_Written as phase929, which another session had already merged (/agents Community Picks); renumbered before merging._
 
 **Objective**: owner on the Roswell preview (phase928): 「给的字幕太少了 有数字就多给几个」, then 「视频本身不错」 — more figure cards, the film otherwise as it is.
 **Found**: the script prompt said "At most one callout a line … Not every line needs one"; `timeCallouts` already places one card per shot.
