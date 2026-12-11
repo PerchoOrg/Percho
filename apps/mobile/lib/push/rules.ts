@@ -1,0 +1,51 @@
+/**
+ * Pushes (phaseXXX) — the pure part: which APNs host a build's tokens belong
+ * to, and which screen a tapped notification opens. See `device.ts`.
+ */
+
+export type ApnsEnvironment = "sandbox" | "production";
+
+/**
+ * The APNs host this build's tokens are for, from the `aps-environment` of the
+ * provisioning profile it was signed with (expo-application reads it, as
+ * expo-notifications does for Expo's own tokens). Only a build signed for
+ * development (`expo run:ios` with a development profile) says
+ * `development`: sandbox. An ad hoc build (EAS `distribution: internal`,
+ * the dev client included) says `production`, and TestFlight and the App
+ * Store strip the profile, which reads as no value: production both.
+ *
+ * Not `__DEV__` or the EAS profile name: the dev client is a development
+ * build in JS terms but is signed ad hoc or for the store, and Apple answers
+ * its tokens on the production host only.
+ */
+export function apnsEnvironment(
+	apsEnvironment: string | null | undefined,
+): ApnsEnvironment {
+	return apsEnvironment === "development" ? "sandbox" : "production";
+}
+
+/** The screens a push may open, as expo-router takes them. */
+export type PushHref =
+	| { pathname: "/agent/picks/send"; params: { id: string } }
+	| { pathname: "/picks/[code]"; params: { code: string } };
+
+const SEND = /^\/agent\/picks\/send\?id=([0-9a-zA-Z-]+)$/;
+const PICKS = /^\/picks\/([0-9a-zA-Z]+)$/;
+
+/**
+ * The screen for a notification's data (`{ path }`, put there by
+ * `apps/web/lib/push/payload.ts`); null for anything else, which opens the
+ * app where it was. Only the paths the server sends are taken.
+ */
+export function notificationHref(data: unknown): PushHref | null {
+	if (!data || typeof data !== "object") return null;
+	const path = (data as { path?: unknown }).path;
+	if (typeof path !== "string") return null;
+	const send = SEND.exec(path);
+	if (send?.[1])
+		return { pathname: "/agent/picks/send", params: { id: send[1] } };
+	const picks = PICKS.exec(path);
+	if (picks?.[1])
+		return { pathname: "/picks/[code]", params: { code: picks[1] } };
+	return null;
+}
