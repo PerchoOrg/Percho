@@ -1,4 +1,10 @@
-import { greetingName, letterNote, letterTitle, picksName } from '@percho/shared/picks';
+import {
+  greetingName,
+  letterNote,
+  letterTitle,
+  picksName,
+  placesWords,
+} from '@percho/shared/picks';
 import { describe, expect, it } from 'vitest';
 
 describe('greetingName', () => {
@@ -38,5 +44,19 @@ describe('picksName', () => {
       }),
     ).toBe('Community picks for Lily & Tom and Marcus (Suwanee, Johns Creek +2, Houses)');
     expect(picksName([], { where: [], price: [], kinds: [] })).toBe('Community picks');
+  });
+});
+
+describe('placesWords / letterTitle with cities (phase916)', () => {
+  it('names communities, cities, or places when both', () => {
+    expect(placesWords(3, 0)).toBe('3 communities');
+    expect(placesWords(0, 1)).toBe('1 city');
+    expect(placesWords(0, 2)).toBe('2 cities');
+    expect(placesWords(2, 1)).toBe('3 places');
+    expect(placesWords(1, 0, 'a')).toBe('a community');
+  });
+  it('titles a list of cities alone', () => {
+    expect(letterTitle('Lily & Tom Chen', 0, 1)).toBe("Lily & Tom, a city I'd love to show you");
+    expect(letterTitle('Marcus Reed', 2, 2)).toBe("Marcus, 4 places I'd love to show you");
   });
 });

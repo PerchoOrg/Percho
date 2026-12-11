@@ -23,7 +23,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Foot, Tick, ui } from "../../../components/agent/picks/flow-ui";
-import { type PickDetail, getPick, updatePick } from "../../../lib/agent/api";
+import {
+	type PickDetail,
+	getPick,
+	splitPlaces,
+	updatePick,
+} from "../../../lib/agent/api";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -63,9 +68,11 @@ export default function EditPicksScreen() {
 			title: title.trim() || pick.title,
 			note: note.trim() ? note : null,
 			reasons,
-			communityIds: pick.places
-				.filter((p) => kept.includes(p.id))
-				.map((p) => p.id),
+			// Cities apart from communities, as the server keeps them (phase916).
+			...splitPlaces(
+				pick.places.filter((p) => kept.includes(p.id)).map((p) => p.id),
+				(id) => pick.places.find((p) => p.id === id),
+			),
 		});
 		setBusy(false);
 		if (!r.ok) {

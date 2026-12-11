@@ -3,14 +3,16 @@
  * Search finder's conditions, as an agent picks them for a client (phase888):
  * each with its card's figures and its Active homes in the budget counted.
  *
- *   body { filters, kind } → 200 { places: PickTile[], title } | 400 | 401 | 403
+ *   body { filters, kind } → 200 { places: PickTile[], cities: PickTile[], title } | 400 | 401 | 403
  *
+ * `cities` (phase916) are the filmed cities named in the conditions — every
+ * one when none is named — for the agent to pick a city's own film.
  * `title` is what the list is called if the agent writes none.
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
 import { defaultTitle } from '@/lib/picks/rules';
-import { previewPicks } from '@/lib/picks/server';
+import { previewCities, previewPicks } from '@/lib/picks/server';
 import { pickPreviewSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
@@ -23,8 +25,13 @@ export async function POST(req: Request) {
   if ('response' in body) return body.response;
   try {
     const { filters, kind } = body.data;
+    const [places, cities] = await Promise.all([
+      previewPicks(filters, kind),
+      previewCities(filters),
+    ]);
     return NextResponse.json({
-      places: await previewPicks(filters, kind),
+      places,
+      cities,
       title: defaultTitle(filters),
     });
   } catch (err) {

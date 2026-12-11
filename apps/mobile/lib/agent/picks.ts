@@ -3,6 +3,7 @@
  * (phase888) — the lines under a client's name. Pure.
  */
 import type { PlaceGlance } from "@percho/shared/glance";
+import { placesWords } from "@percho/shared/picks";
 import type { PickListItem } from "./api";
 
 /** "just now", "12 min ago", "2 h ago", "3 days ago". */
@@ -16,9 +17,9 @@ export function ago(iso: string, now = Date.now()): string {
 	return d === 1 ? "yesterday" : `${d} days ago`;
 }
 
-/** "5 communities · opened 2 h ago", or "… · not opened yet". */
+/** "5 communities · opened 2 h ago", or "… · not opened yet"; "2 cities", "4 places" (phase916). */
 export function pickLine(p: PickListItem, now = Date.now()): string {
-	const places = `${p.communities} ${p.communities === 1 ? "community" : "communities"}`;
+	const places = placesWords(p.communities, p.cities ?? 0);
 	if (p.closed) return `${places} · closed`;
 	return `${places} · ${p.openedAt ? `opened ${ago(p.openedAt, now)}` : "not opened yet"}`;
 }
@@ -131,7 +132,7 @@ export function pickSummary(p: PickListItem, now = Date.now()): string {
 		p.passed > 0 ? `✕ ${p.passed}` : null,
 		p.notes > 0 ? `${p.notes} ${p.notes === 1 ? "note" : "notes"}` : null,
 	].filter(Boolean);
-	const watched = `watched ${p.watched} of ${p.communities}`;
+	const watched = `watched ${p.watched} of ${p.communities + (p.cities ?? 0)}`;
 	return answered.length > 0
 		? [...answered, watched].join(" · ")
 		: `Opened ${ago(p.openedAt, now)} · ${watched}`;

@@ -98,6 +98,8 @@ export type BuyerPick = {
   title: string;
   agent: { name: string; photoUrl: string | null; brokerage: string | null };
   communities: number;
+  /** Cities picked for their own film (phase916). */
+  cities: number;
   liked: number;
   covers: string[];
   sentAt: string;
@@ -110,6 +112,7 @@ export function buyerPicks(
     title: string;
     agent_id: string;
     community_ids: readonly string[];
+    city_ids: readonly string[];
     sent_at: string;
   }[],
   agents: ReadonlyMap<string, BuyerPick['agent']>,
@@ -121,11 +124,9 @@ export function buyerPicks(
     .flatMap((row): BuyerPick[] => {
       const agent = agents.get(row.agent_id);
       if (!agent) return [];
+      const places = [...row.city_ids, ...row.community_ids];
       const liked = reactions.filter(
-        (r) =>
-          r.pick_id === row.id &&
-          r.verdict === 'like' &&
-          row.community_ids.includes(r.community_id),
+        (r) => r.pick_id === row.id && r.verdict === 'like' && places.includes(r.community_id),
       ).length;
       return [
         {
@@ -134,8 +135,9 @@ export function buyerPicks(
           title: row.title,
           agent,
           communities: row.community_ids.length,
+          cities: row.city_ids.length,
           liked,
-          covers: row.community_ids.flatMap((id) => covers.get(id) ?? []).slice(0, 3),
+          covers: places.flatMap((id) => covers.get(id) ?? []).slice(0, 3),
           sentAt: row.sent_at,
         },
       ];

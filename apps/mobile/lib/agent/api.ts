@@ -464,6 +464,8 @@ export const deleteVoice = () =>
 // Shapes mirror `apps/web/lib/picks/server.ts`.
 
 export type PickTile = {
+	/** A city's own film is a pick too (phase916); absent from an older server — a community. */
+	kind?: "community" | "city";
 	id: string;
 	slug: string;
 	name: string;
@@ -505,6 +507,8 @@ export type PickListItem = {
 	savedName?: string | null;
 	savedId?: string | null;
 	communities: number;
+	/** Cities picked (phase916); absent from an older server. */
+	cities?: number;
 	liked: number;
 	passed: number;
 	notes: number;
@@ -555,6 +559,8 @@ export type SavedPicks = {
 	filters: FinderFilters;
 	kind: FinderKind;
 	communityIds: string[];
+	/** Cities (phase916); absent from an older server. */
+	cityIds?: string[];
 	reasons: Record<string, string>;
 	/** Clients it has gone to. */
 	sentTo: number;
@@ -568,6 +574,7 @@ export type PicksToSend = {
 		filters: FinderFilters;
 		kind: FinderKind;
 		communityIds: string[];
+		cityIds: string[];
 		reasons: Record<string, string>;
 	};
 	clients: { name: string; title?: string; note?: string }[];
@@ -577,10 +584,13 @@ export type PicksToSend = {
 export const listPicks = () => call<{ picks: PickListItem[] }>("/picks");
 
 export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
-	call<{ places: PickTile[]; title: string }>("/picks/preview", {
-		method: "POST",
-		body: { filters, kind },
-	});
+	call<{ places: PickTile[]; cities?: PickTile[]; title: string }>(
+		"/picks/preview",
+		{
+			method: "POST",
+			body: { filters, kind },
+		},
+	);
 
 /** One list per client from the same picks, which are saved (phase893). */
 export const sendPicks = (input: PicksToSend) =>
@@ -603,6 +613,7 @@ export const updateSavedPicks = (
 	patch: Partial<{
 		name: string;
 		communityIds: string[];
+		cityIds: string[];
 		reasons: Record<string, string>;
 	}>,
 ) =>
@@ -627,6 +638,7 @@ export const updatePick = (
 		title: string;
 		note: string | null;
 		communityIds: string[];
+		cityIds: string[];
 		watchNew: boolean;
 		closed: boolean;
 		reasons: Record<string, string>;
@@ -643,3 +655,15 @@ export const sendPickHomes = (id: string, sent: string[], skipped: string[]) =>
 		method: "POST",
 		body: { sent, skipped },
 	});
+
+/** Places' ids split as the server keeps them: cities apart from communities (phase916). */
+export function splitPlaces(
+	ids: readonly string[],
+	tileOf: (id: string) => Pick<PickTile, "kind"> | undefined,
+): { communityIds: string[]; cityIds: string[] } {
+	const cityIds = ids.filter((id) => tileOf(id)?.kind === "city");
+	return {
+		communityIds: ids.filter((id) => !cityIds.includes(id)),
+		cityIds,
+	};
+}

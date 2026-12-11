@@ -33,9 +33,35 @@ export function greetingName(clientName: string): string {
 }
 
 /** "Lily & Tom, 4 communities I'd love to show you" */
-export function letterTitle(clientName: string, count: number): string {
-	const n = count === 1 ? "a community" : `${count} communities`;
-	return `${greetingName(clientName)}, ${n} I'd love to show you`;
+export function letterTitle(
+	clientName: string,
+	communities: number,
+	cities = 0,
+): string {
+	return `${greetingName(clientName)}, ${placesWords(communities, cities, "a")} I'd love to show you`;
+}
+
+/**
+ * "3 communities", "a city", "2 cities", "4 places" when both (phase916) —
+ * `one` is how a single one starts: "a" in a sentence, "1" in a count.
+ */
+export function placesWords(
+	communities: number,
+	cities: number,
+	one: "a" | "1" = "1",
+): string {
+	const n = communities + cities;
+	const noun =
+		cities === 0
+			? n === 1
+				? "community"
+				: "communities"
+			: communities === 0
+				? n === 1
+					? "city"
+					: "cities"
+				: "places";
+	return `${n === 1 ? one : n} ${noun}`;
 }
 
 /** The note, drafted in the agent's voice and signed with their first name. */

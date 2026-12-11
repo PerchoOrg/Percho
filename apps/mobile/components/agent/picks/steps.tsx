@@ -25,7 +25,7 @@ import {
 	moreCount,
 	priceWords,
 } from "@percho/shared/finder";
-import { PICKS_MAX, PICKS_REASON_MAX } from "@percho/shared/picks";
+import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
 import { useState } from "react";
 import {
 	ActivityIndicator,
@@ -201,14 +201,20 @@ export function CommunityCard({
 				>
 					{figuresLine(place.price, place.facts)}
 				</Text>
-				<Text
-					style={[s.cardLine, place.homes > 0 && s.homes]}
-					numberOfLines={1}
-				>
-					{place.homes > 0
-						? `${place.homes} ${place.homes === 1 ? "home" : "homes"} for sale in budget`
-						: "None for sale in budget now"}
-				</Text>
+				{place.kind === "city" ? (
+					<Text style={[s.cardLine, s.homes]} numberOfLines={1}>
+						The city’s own tour
+					</Text>
+				) : (
+					<Text
+						style={[s.cardLine, place.homes > 0 && s.homes]}
+						numberOfLines={1}
+					>
+						{place.homes > 0
+							? `${place.homes} ${place.homes === 1 ? "home" : "homes"} for sale in budget`
+							: "None for sale in budget now"}
+					</Text>
+				)}
 			</View>
 		</Pressable>
 	);
@@ -226,6 +232,7 @@ export function StepCommunities({
 	filters,
 	onSheet,
 	found,
+	cities,
 	finding,
 	ticked,
 	onToggle,
@@ -245,6 +252,8 @@ export function StepCommunities({
 	filters: FinderFilters;
 	onSheet: (sheet: FinderSheetName) => void;
 	found: readonly PickTile[] | null;
+	/** The filmed cities the City filter names (phase916): a city's own film is a pick. */
+	cities: readonly PickTile[];
 	finding: boolean;
 	ticked: readonly string[];
 	onToggle: (id: string) => void;
@@ -296,21 +305,24 @@ export function StepCommunities({
 									{p.name}
 								</Text>
 								<View style={s.strip}>
-									{p.communityIds.slice(0, 5).map((id) => {
-										const uri = coverOf(id);
-										return uri ? (
-											<Image key={id} source={{ uri }} style={s.stripCover} />
-										) : (
-											<View key={id} style={s.stripCover} />
-										);
-									})}
-									{p.communityIds.length > 5 ? (
-										<Text style={s.more}>+{p.communityIds.length - 5}</Text>
+									{[...(p.cityIds ?? []), ...p.communityIds]
+										.slice(0, 5)
+										.map((id) => {
+											const uri = coverOf(id);
+											return uri ? (
+												<Image key={id} source={{ uri }} style={s.stripCover} />
+											) : (
+												<View key={id} style={s.stripCover} />
+											);
+										})}
+									{p.communityIds.length + (p.cityIds?.length ?? 0) > 5 ? (
+										<Text style={s.more}>
+											+{p.communityIds.length + (p.cityIds?.length ?? 0) - 5}
+										</Text>
 									) : null}
 								</View>
 								<Text style={ui.rowSub}>
-									{p.communityIds.length}{" "}
-									{p.communityIds.length === 1 ? "community" : "communities"}
+									{placesWords(p.communityIds.length, p.cityIds?.length ?? 0)}
 									{p.sentTo > 0
 										? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
 										: ""}
@@ -366,6 +378,27 @@ export function StepCommunities({
 							clearButtonMode="while-editing"
 						/>
 					</View>
+					{/* The city's own film first, a pick like a community (phase916). */}
+					{cities.length > 0 && !q ? (
+						<>
+							<Text style={s.groupLabel}>
+								{cities.length === 1 ? "CITY TOUR" : "CITY TOURS"}
+							</Text>
+							{cities.map((c) => {
+								const on = ticked.includes(c.id);
+								return (
+									<CommunityCard
+										key={c.id}
+										place={c}
+										on={on}
+										blocked={!on && full}
+										onPress={() => onToggle(c.id)}
+									/>
+								);
+							})}
+							<Text style={s.groupLabel}>COMMUNITIES</Text>
+						</>
+					) : null}
 					{found === null || (finding && found.length === 0) ? (
 						<ActivityIndicator style={s.wait} color={colors.ink3} />
 					) : list.length === 0 ? (
@@ -892,6 +925,12 @@ const s = StyleSheet.create({
 	filterTxtOn: { color: colors.accent },
 	wait: { marginTop: 24 },
 	none: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
+	groupLabel: {
+		...textStyles.caption,
+		color: colors.ink2,
+		marginTop: 6,
+		marginBottom: 8,
+	},
 	card: {
 		flexDirection: "row",
 		alignItems: "center",

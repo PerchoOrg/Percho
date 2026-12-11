@@ -45,6 +45,8 @@ const AGENT_STAGE = 4;
 // ─── Communities and homes ───────────────────────────────────────────────────
 
 export type PickTile = {
+  /** A city (phase916; owner: 「city 选1」) is a pick as a community is: its film, figures and answers. */
+  kind: 'community' | 'city';
   id: string;
   slug: string;
   name: string;
@@ -55,7 +57,7 @@ export type PickTile = {
   price: string | null;
   /** The card's other figures: "A+ schools", "6 min to I-85". */
   facts: string[];
-  /** Active homes there in the list's budget. */
+  /** Active homes there in the list's budget; a city counts none. */
   homes: number;
   /** All Active homes there. */
   homesAll: number;
@@ -167,6 +169,7 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
     const here = homes.filter((h) => h.communityId === id);
     return [
       {
+        kind: 'community' as const,
         id,
         slug: c.slug,
         name: c.name,
@@ -194,6 +197,7 @@ async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], hom
     const here = homes.filter((h) => h.communityId === id);
     return [
       {
+        kind: 'community',
         id,
         slug: c.slug,
         name: c.name,
@@ -208,6 +212,58 @@ async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], hom
   });
 }
 
+/**
+ * The filmed cities, as tiles (phase916): those named in the conditions, or
+ * every one when none is named. A city without a film is not offered.
+ */
+export async function previewCities(filters: Pick<PickFilters, 'where'>): Promise<PickTile[]> {
+  const all = await filmedCities();
+  return filters.where.length === 0 ? all : all.filter((c) => filters.where.includes(c.name));
+}
+
+async function filmedCities(): Promise<PickTile[]> {
+  const [{ cities }, site] = await Promise.all([
+    loadCatalogue({ stage: AGENT_STAGE, homes: false }),
+    fetchSiteData(),
+  ]);
+  const posterOf = new Map(site.cityTours.map((t) => [t.slug, t.posterUrl]));
+  return cities
+    .flatMap((u): PickTile[] =>
+      u.videoUrl && u.citySlug
+        ? [
+            {
+              kind: 'city',
+              id: u.id,
+              slug: u.citySlug,
+              name: u.name,
+              place: `${u.name}, ${u.state}`,
+              cover: u.heroUrl ?? '',
+              ...tourFigures(u.glance),
+              homes: 0,
+              homesAll: 0,
+              film: { url: u.videoUrl, poster: posterOf.get(u.citySlug) ?? u.heroUrl ?? '' },
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A list's places as tiles: its cities first, then its communities, each in the agent's order. */
+async function placesFor(
+  cityIds: readonly string[],
+  communityIds: readonly string[],
+  bands: readonly PriceBand[],
+  homes: PickHome[],
+): Promise<PickTile[]> {
+  const [cities, communities] = await Promise.all([
+    cityIds.length > 0 ? filmedCities() : Promise.resolve([]),
+    tilesFor(communityIds, bands, homes),
+  ]);
+  const byId = new Map(cities.map((c) => [c.id, c]));
+  return [...cityIds.flatMap((id) => byId.get(id) ?? []), ...communities];
+}
+
 // ─── The agent's side ────────────────────────────────────────────────────────
 
 export type PickListItem = {
@@ -220,6 +276,7 @@ export type PickListItem = {
   savedName: string | null;
   savedId: string | null;
   communities: number;
+  cities: number;
   liked: number;
   passed: number;
   notes: number;
@@ -232,8 +289,8 @@ export type PickListItem = {
   closed: boolean;
   createdAt: string;
   /**
-   * Each community of the list, in order, as the row's strip of covers draws
-   * it: the client's heart or pass, and whether they have looked at it
+   * Each place of the list — its cities, then its communities — as the row's
+   * strip of covers draws it: the client's heart or pass, and whether they have looked at it
    * (owner: S1 + S3 off `/demos/client-picks-v3`).
    */
   marks: PickMark[];
@@ -270,7 +327,7 @@ export type PickDetail = PickListItem & {
 };
 
 const PICK_COLUMNS =
-  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons';
+  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons';
 
 /** A stored `reasons` object, read safely. */
 export function reasonsOf(value: Json): Record<string, string> {
@@ -291,20 +348,48 @@ async function savedNamesOf(ids: readonly (string | null)[]): Promise<Map<string
   return new Map((data ?? []).map((r) => [r.id, r.name]));
 }
 
-/** Each filmed community's cover, by id. */
+/** Each filmed community's and city's cover, by id. */
 async function coversOf(): Promise<Map<string, string>> {
-  const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
-  return new Map(communities.map((c) => [c.id, c.heroUrl]));
+  const { communities, cities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
+  return new Map([
+    ...communities.map((c) => [c.id, c.heroUrl] as const),
+    ...cities.flatMap((u) => (u.heroUrl ? [[u.id, u.heroUrl] as const] : [])),
+  ]);
 }
 
+/**
+ * The client's answers on these lists, communities and cities alike: a
+ * city's (phase916) is read as a community's, its id in `community_id` and
+ * no homes opened.
+ */
 async function reactionsOf(pickIds: readonly string[]): Promise<ReactionRow[]> {
   if (pickIds.length === 0) return [];
-  const { data } = await createUncachedServiceClient()
-    .from('community_pick_reactions')
-    .select('*')
-    .in('pick_id', [...pickIds]);
-  return data ?? [];
+  const db = createUncachedServiceClient();
+  const [{ data }, { data: cities }] = await Promise.all([
+    db
+      .from('community_pick_reactions')
+      .select('*')
+      .in('pick_id', [...pickIds]),
+    db
+      .from('community_pick_city_reactions')
+      .select('*')
+      .in('pick_id', [...pickIds]),
+  ]);
+  return [
+    ...(data ?? []),
+    ...(cities ?? []).map(({ city_id, ...r }) => ({
+      ...r,
+      community_id: city_id,
+      opened_homes: [],
+    })),
+  ];
 }
+
+/** A list's places' ids, cities first, as the page and the row draw them. */
+const placeIds = (row: Pick<PickRow, 'city_ids' | 'community_ids'>) => [
+  ...row.city_ids,
+  ...row.community_ids,
+];
 
 function listItem(
   row: PickRow,
@@ -313,10 +398,9 @@ function listItem(
   covers: ReadonlyMap<string, string>,
   savedNames: ReadonlyMap<string, string>,
 ): PickListItem {
-  const mine = reactions.filter(
-    (r) => r.pick_id === row.id && row.community_ids.includes(r.community_id),
-  );
-  const marks = row.community_ids.map((id): PickMark => {
+  const ids = placeIds(row);
+  const mine = reactions.filter((r) => r.pick_id === row.id && ids.includes(r.community_id));
+  const marks = ids.map((id): PickMark => {
     const r = mine.find((x) => x.community_id === id);
     const verdict = r?.verdict === 'like' || r?.verdict === 'pass' ? r.verdict : null;
     return {
@@ -335,6 +419,7 @@ function listItem(
     savedName: row.saved_id ? (savedNames.get(row.saved_id) ?? null) : null,
     savedId: row.saved_id,
     communities: row.community_ids.length,
+    cities: row.city_ids.length,
     liked: mine.filter((r) => r.verdict === 'like').length,
     passed: mine.filter((r) => r.verdict === 'pass').length,
     notes: mine.filter((r) => r.note).length,
@@ -411,7 +496,7 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
       .is('stopped_at', null),
   ]);
   const bands = bandsOf(row.filters);
-  const tiles = await tilesFor(row.community_ids, bands, homes);
+  const tiles = await placesFor(row.city_ids, row.community_ids, bands, homes);
   const addressOf = new Map(homes.map((h) => [h.id, h.address]));
   const fresh = row.closed_at ? [] : freshHomes(row, homes);
   const covers = new Map(tiles.map((t) => [t.id, t.cover]));
@@ -454,6 +539,7 @@ export type SavedPicks = {
   filters: Json;
   kind: string;
   communityIds: string[];
+  cityIds: string[];
   reasons: Record<string, string>;
   /** Clients it has gone to. */
   sentTo: number;
@@ -489,6 +575,7 @@ export async function listSaved(agentId: string): Promise<SavedPicks[]> {
     filters: r.filters,
     kind: r.kind,
     communityIds: r.community_ids,
+    cityIds: r.city_ids,
     reasons: reasonsOf(r.reasons),
     sentTo: (sent ?? []).filter((s) => s.saved_id === r.id).length,
     updatedAt: r.updated_at,
@@ -503,6 +590,7 @@ export type PicksToSend = {
     filters: PickFilters;
     kind: FinderKind;
     communityIds: string[];
+    cityIds: string[];
     reasons: Record<string, string>;
   };
   clients: { name: string; title?: string | undefined; note?: string | undefined }[];
@@ -521,17 +609,19 @@ export async function sendPicks(
 ): Promise<{ saved: SavedPicks; picks: PickDetail[] }> {
   const db = createUncachedServiceClient();
   const ids = [...new Set(input.saved.communityIds)];
-  // Reasons only for communities in the list, trimmed, empty ones dropped.
+  const cityIds = [...new Set(input.saved.cityIds)];
+  // Reasons only for places in the list, trimmed, empty ones dropped.
   const reasons = Object.fromEntries(
     Object.entries(input.saved.reasons)
       .map(([k, v]) => [k, v.trim()] as const)
-      .filter(([k, v]) => ids.includes(k) && v.length > 0),
+      .filter(([k, v]) => (ids.includes(k) || cityIds.includes(k)) && v.length > 0),
   );
   const savedFields = {
     name: input.saved.name,
     filters: input.saved.filters as unknown as Json,
     kind: input.saved.kind,
     community_ids: ids,
+    city_ids: cityIds,
     reasons,
     updated_at: new Date().toISOString(),
   };
@@ -564,11 +654,12 @@ export async function sendPicks(
       code: pickCode(),
       agent_id: agent.id,
       client_name: client.name,
-      title: client.title || letterTitle(client.name, ids.length),
+      title: client.title || letterTitle(client.name, ids.length, cityIds.length),
       note: client.note ?? letterNote(client.name, agent.name),
       filters: input.saved.filters as unknown as Json,
       kind: input.saved.kind,
       community_ids: ids,
+      city_ids: cityIds,
       watch_new: input.watchNew,
       homes_sent: sent,
       saved_id: savedId,
@@ -603,7 +694,7 @@ async function insertPick(
 }
 
 export type SavedDetail = SavedPicks & {
-  /** Its communities as tiles, homes counted in its budget; one no longer filmed drops out. */
+  /** Its cities and communities as tiles, homes counted in its budget; one no longer filmed drops out. */
   places: PickTile[];
   /** The lists sent from it, newest first. */
   lists: PickListItem[];
@@ -615,7 +706,7 @@ export async function savedDetail(agentId: string, id: string): Promise<SavedDet
   if (!saved) return null;
   const homes = await activeHomes(saved.communityIds);
   const [places, lists] = await Promise.all([
-    tilesFor(saved.communityIds, bandsOf(saved.filters), homes),
+    placesFor(saved.cityIds, saved.communityIds, bandsOf(saved.filters), homes),
     listPicks(agentId),
   ]);
   return { ...saved, places, lists: lists.filter((l) => l.savedId === id) };
@@ -628,6 +719,7 @@ export async function patchSaved(
   patch: {
     name?: string | undefined;
     communityIds?: string[] | undefined;
+    cityIds?: string[] | undefined;
     reasons?: Record<string, string> | undefined;
   },
 ): Promise<SavedDetail | null> {
@@ -636,6 +728,7 @@ export async function patchSaved(
   };
   if (patch.name !== undefined) update.name = patch.name;
   if (patch.communityIds !== undefined) update.community_ids = [...new Set(patch.communityIds)];
+  if (patch.cityIds !== undefined) update.city_ids = [...new Set(patch.cityIds)];
   if (patch.reasons !== undefined) {
     update.reasons = Object.fromEntries(
       Object.entries(patch.reasons)
@@ -671,6 +764,7 @@ export type PickPatch = {
   title?: string | undefined;
   note?: string | null | undefined;
   communityIds?: string[] | undefined;
+  cityIds?: string[] | undefined;
   watchNew?: boolean | undefined;
   closed?: boolean | undefined;
   reasons?: Record<string, string> | undefined;
@@ -713,6 +807,7 @@ export async function patchPick(
     }
     update.community_ids = ids;
   }
+  if (patch.cityIds !== undefined) update.city_ids = [...new Set(patch.cityIds)];
   const { error } = await createUncachedServiceClient()
     .from('community_picks')
     .update(update)
@@ -819,19 +914,22 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     fetchSiteData(),
     agentSpotlights(row.agent_id, row.community_ids),
   ]);
-  const tiles = await tilesFor(row.community_ids, bands, homes);
+  const tiles = await placesFor(row.city_ids, row.community_ids, bands, homes);
   const reasons = reasonsOf(row.reasons);
   const tourBySlug = new Map(site.tours.map((t) => [t.slug, t]));
   const fresh = new Set(row.homes_new);
   const places = tiles.flatMap((t): PickPagePlace[] => {
-    // The agent's own Spotlight of it, else the film the app plays.
+    // The agent's own Spotlight of it, else the film the app plays; a city's is its own.
     const own = spotlights.get(t.id);
     const tour = tourBySlug.get(t.slug);
-    const film = own
-      ? { url: streamManifestUrl(own), poster: streamPosterUrl(own) }
-      : tour
-        ? { url: tour.videoUrl, poster: tour.posterUrl }
-        : null;
+    const film =
+      t.kind === 'city'
+        ? t.film
+        : own
+          ? { url: streamManifestUrl(own), poster: streamPosterUrl(own) }
+          : tour
+            ? { url: tour.videoUrl, poster: tour.posterUrl }
+            : null;
     const r = reactions.find((x) => x.community_id === t.id);
     const inBudgetHomes = homes
       .filter((h) => h.communityId === t.id && inBudget(h.price, bands))
@@ -912,14 +1010,33 @@ async function reactionRow(pickId: string, communityId: string): Promise<Reactio
   return data ?? null;
 }
 
-/** A heart, a pass or a note on one community of a list. False when the link or the community is not there. */
+/**
+ * A heart, a pass or a note on one place of a list — a community, or a city
+ * (phase916), whose answers are kept apart. False when the link or the place
+ * is not there.
+ */
 export async function react(
   code: string,
   communityId: string,
   change: { verdict?: 'like' | 'pass' | null | undefined; note?: string | null | undefined },
 ): Promise<boolean> {
   const row = await openByCode(code);
-  if (!row || !row.community_ids.includes(communityId)) return false;
+  if (!row) return false;
+  if (row.city_ids.includes(communityId)) {
+    const city: Database['public']['Tables']['community_pick_city_reactions']['Insert'] = {
+      pick_id: row.id,
+      city_id: communityId,
+      updated_at: new Date().toISOString(),
+    };
+    if (change.verdict !== undefined) city.verdict = change.verdict;
+    if (change.note !== undefined) city.note = change.note || null;
+    const { error } = await createUncachedServiceClient()
+      .from('community_pick_city_reactions')
+      .upsert(city, { onConflict: 'pick_id,city_id' });
+    if (error) throw new Error(`community_pick_city_reactions: ${error.message}`);
+    return true;
+  }
+  if (!row.community_ids.includes(communityId)) return false;
   const upsert: Database['public']['Tables']['community_pick_reactions']['Insert'] = {
     pick_id: row.id,
     community_id: communityId,
@@ -949,6 +1066,17 @@ export async function seen(
   const now = new Date().toISOString();
   const { error } = await db.from('community_picks').update({ opened_at: now }).eq('id', row.id);
   if (error) throw new Error(`community_picks opened: ${error.message}`);
+  // A city's film played (phase916).
+  if (what.communityId && what.watched && row.city_ids.includes(what.communityId)) {
+    const { error: cErr } = await db
+      .from('community_pick_city_reactions')
+      .upsert(
+        { pick_id: row.id, city_id: what.communityId, watched_at: now },
+        { onConflict: 'pick_id,city_id' },
+      );
+    if (cErr) throw new Error(`community_pick_city_reactions seen: ${cErr.message}`);
+    return true;
+  }
   if (!what.communityId || !row.community_ids.includes(what.communityId)) return true;
   const before = await reactionRow(row.id, what.communityId);
   const upsert: Database['public']['Tables']['community_pick_reactions']['Insert'] = {
@@ -1014,7 +1142,7 @@ export async function picksForEmail(email: string): Promise<BuyerPick[]> {
   if (ids.length === 0) return [];
   const { data: rows, error: rowsError } = await db
     .from('community_picks')
-    .select('id, code, title, agent_id, community_ids, sent_at')
+    .select('id, code, title, agent_id, community_ids, city_ids, sent_at')
     .in('id', ids)
     .is('closed_at', null);
   if (rowsError) throw new Error(`community_picks read: ${rowsError.message}`);

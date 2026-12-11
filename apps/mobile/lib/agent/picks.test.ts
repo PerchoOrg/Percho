@@ -55,6 +55,14 @@ describe("pickLine / answeredLine", () => {
 			"5 communities · closed",
 		);
 	});
+	it("counts cities as places (phase916)", () => {
+		expect(pickLine({ ...item, communities: 0, cities: 2 }, now)).toBe(
+			"2 cities · opened 2 h ago",
+		);
+		expect(pickLine({ ...item, communities: 3, cities: 1 }, now)).toBe(
+			"4 places · opened 2 h ago",
+		);
+	});
 	it("says what the client answered, or nothing", () => {
 		expect(answeredLine(item)).toBe("♥ 2 · 1 note");
 		expect(answeredLine({ liked: 0, notes: 0 })).toBe("");

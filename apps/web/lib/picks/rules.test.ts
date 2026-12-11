@@ -87,6 +87,7 @@ describe('buyerPicks', () => {
     title: `List ${id}`,
     agent_id: agent,
     community_ids: ['c1', 'c2', 'c3', 'c4'],
+    city_ids: [] as string[],
     sent_at: sent,
   });
   const agents = new Map([['a1', { name: 'Qiao', photoUrl: null, brokerage: 'KW' }]]);
@@ -115,10 +116,24 @@ describe('buyerPicks', () => {
       title: 'List p1',
       agent: { name: 'Qiao', photoUrl: null, brokerage: 'KW' },
       communities: 4,
+      cities: 0,
       liked: 1,
       covers: ['u1', 'u3', 'u4'],
       sentAt: '2026-12-10T00:00:00Z',
     });
+  });
+
+  it('counts a city as a place: first in the covers, its heart counted (phase916)', () => {
+    const [p] = buyerPicks(
+      [{ ...row('p1', '2026-12-10T00:00:00Z'), city_ids: ['town'] }],
+      agents,
+      [{ pick_id: 'p1', community_id: 'town', verdict: 'like' }],
+      new Map([...covers, ['town', 'ut']]),
+      'o',
+    );
+    expect(p?.cities).toBe(1);
+    expect(p?.liked).toBe(1);
+    expect(p?.covers).toEqual(['ut', 'u1', 'u3']);
   });
 
   it('puts the newest first and leaves out a list whose agent is gone', () => {
