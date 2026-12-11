@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:00 UTC — phase927: Saved's Filter moves beside the view switch
+
+**Objective**: owner 「saved 页面右上角只留一个compare 另外一个filtering感觉可以移到下面某个地方？」.
+**Actions**: `apps/mobile/app/(tabs)/saved.tsx` — the Filter button leaves the header and ends the Towns / Grid / List row (`viewRow`: the segment `flex: 1`, the button beside it at the segment's 38 pt height); its popover opens under that row (`popTop` from the row's `onLayout`, was `insets.top + 58`). Compare alone in the top right. Header comment updated.
+**Decisions**: the view row, not the bottom of the list — it is where "how the list is shown" already lives, and the popover still opens at the right edge under the button.
+**Issues**: not seen on a device; his look on Metro is the check. typecheck + 1406 mobile tests pass.
+**Next steps**: store phones need an OTA (his word).
+
 ## 2026-12-11 05:59 UTC — phase926: the client's card — homes button first, Highlights / Map / Tools short at the foot
 
 **Objective**: owner 「把 xx homes for sale in your budget 做成一个button 放在highlights / map / tool 上面 / highlights 和tool太占地方了 能不能短一些 已经影响后面的like not for us … 或者放到最底下 并且这三个在网页里做成button 不要混在一起」.

@@ -12,11 +12,13 @@ import {
  * area becomes a header, is argued once in `lib/saved/shelves.ts` — read it
  * there rather than here.
  *
- * Two controls in the top right, both his ask:
+ * Two controls, both his ask:
  *   · FILTER — Everything / Homes / Communities / Cities. Deliberately an
  *     icon and a popover, not the segment chips deleted in phase187: those
  *     were a permanent bar that ate a row and forced you into one segment,
- *     this costs nothing until opened and defaults to Everything.
+ *     this costs nothing until opened and defaults to Everything. It sits at
+ *     the end of the view switch, not in the top right (phase927, owner:
+ *     「右上角只留一个compare 另外一个filtering感觉可以移到下面」).
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
  *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
@@ -181,6 +183,8 @@ export default function SavedTab() {
 	const view = useSavedViewStore((s) => s.view);
 	const setView = useSavedViewStore((s) => s.setView);
 	const [popOpen, setPopOpen] = useState(false);
+	/** Where the view row ends on screen — the filter's popover opens under it. */
+	const [popTop, setPopTop] = useState(0);
 	const [selecting, setSelecting] = useState(false);
 	const [picked, setPicked] = useState<string[]>([]);
 
@@ -470,38 +474,48 @@ export default function SavedTab() {
 							</Text>
 						</Pressable>
 					)}
-					<Pressable
-						style={[styles.iconBtn, filter !== "all" && styles.iconBtnOn]}
-						onPress={() => setPopOpen((o) => !o)}
-						accessibilityRole="button"
-						accessibilityLabel="Filter saved items"
-						accessibilityState={{ expanded: popOpen }}
-					>
-						<Text
-							style={[styles.iconTxt, filter !== "all" && styles.iconTxtOn]}
-						>
-							{filter === "all" ? "Filter" : FILTER_LABEL[filter]}
-						</Text>
-					</Pressable>
 				</View>
 			</View>
 
-			{/* How the shortlist is laid out. Words, not glyphs: four small icons
-			    would have to be learned, and a word is its own label. */}
-			<View style={styles.views} accessibilityRole="tablist">
-				{SAVED_VIEWS.map((v) => (
-					<Pressable
-						key={v}
-						style={[styles.viewBtn, view === v && styles.viewBtnOn]}
-						onPress={() => setView(v)}
-						accessibilityRole="tab"
-						accessibilityState={{ selected: view === v }}
-					>
-						<Text style={[styles.viewTxt, view === v && styles.viewTxtOn]}>
-							{SAVED_VIEW_LABEL[v]}
-						</Text>
-					</Pressable>
-				))}
+			{/* How the shortlist is laid out, and what it shows. Words, not
+			    glyphs: four small icons would have to be learned, and a word is
+			    its own label. */}
+			<View
+				style={styles.viewRow}
+				onLayout={(e) =>
+					setPopTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)
+				}
+			>
+				<View style={styles.views} accessibilityRole="tablist">
+					{SAVED_VIEWS.map((v) => (
+						<Pressable
+							key={v}
+							style={[styles.viewBtn, view === v && styles.viewBtnOn]}
+							onPress={() => setView(v)}
+							accessibilityRole="tab"
+							accessibilityState={{ selected: view === v }}
+						>
+							<Text style={[styles.viewTxt, view === v && styles.viewTxtOn]}>
+								{SAVED_VIEW_LABEL[v]}
+							</Text>
+						</Pressable>
+					))}
+				</View>
+				<Pressable
+					style={[
+						styles.iconBtn,
+						styles.filterBtn,
+						filter !== "all" && styles.iconBtnOn,
+					]}
+					onPress={() => setPopOpen((o) => !o)}
+					accessibilityRole="button"
+					accessibilityLabel="Filter saved items"
+					accessibilityState={{ expanded: popOpen }}
+				>
+					<Text style={[styles.iconTxt, filter !== "all" && styles.iconTxtOn]}>
+						{filter === "all" ? "Filter" : FILTER_LABEL[filter]}
+					</Text>
+				</Pressable>
 			</View>
 
 			<ScrollView
@@ -565,7 +579,7 @@ export default function SavedTab() {
 						accessibilityRole="button"
 						accessibilityLabel="Close filter"
 					/>
-					<View style={[styles.pop, { top: insets.top + 58 }]}>
+					<View style={[styles.pop, { top: popTop + 6 }]}>
 						{FILTERS.map((f) => {
 							const n =
 								f === "all"
@@ -855,14 +869,21 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 		backgroundColor: colors.surface,
 	},
+	filterBtn: { minHeight: 38 },
 	iconBtnOn: { backgroundColor: colors.cta, borderColor: colors.cta },
 	iconTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
 	iconTxtOn: { color: colors.surface },
 	list: { flex: 1 },
-	views: {
+	viewRow: {
 		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
 		marginHorizontal: 20,
 		marginBottom: 14,
+	},
+	views: {
+		flex: 1,
+		flexDirection: "row",
 		padding: 3,
 		borderRadius: 12,
 		backgroundColor: colors.surface2,
