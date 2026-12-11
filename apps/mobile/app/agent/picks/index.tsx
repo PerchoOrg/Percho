@@ -2,7 +2,7 @@
  * Every Community Picks list an agent has made (phase890) — the Agent tab's
  * See all. New homes waiting first, then the latest; closed lists last.
  */
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,7 +27,13 @@ export default function AllPicksScreen() {
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
-	const [filter, setFilter] = useState<ListFilter>("all");
+	// Opened from the Agent tab's "more", on the filter chosen there (phase924).
+	const asked = useLocalSearchParams<{ filter?: string }>().filter;
+	const [filter, setFilter] = useState<ListFilter>(
+		asked === "active" || asked === "draft" || asked === "closed"
+			? asked
+			: "all",
+	);
 	const ordered = picksInOrder(picks);
 	useFocusEffect(
 		useCallback(() => {

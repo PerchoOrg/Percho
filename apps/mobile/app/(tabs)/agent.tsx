@@ -166,7 +166,24 @@ export default function AgentScreen() {
 				<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
 			) : null}
 			{shown.length > 0 ? (
-				shown.slice(0, FIRST).map((p) => <PickRow key={p.id} pick={p} />)
+				<>
+					{shown.slice(0, FIRST).map((p) => (
+						<PickRow key={p.id} pick={p} />
+					))}
+					{/* The rest, under the last card where the eye is (phase924; owner:
+					    「community picks没有显示完需要下面一个标注 more或者翻页之类的」). */}
+					{shown.length > FIRST ? (
+						<Pressable
+							style={({ pressed }) => [styles.more, pressed && styles.down]}
+							onPress={() =>
+								router.push({ pathname: "/agent/picks", params: { filter } })
+							}
+							accessibilityRole="button"
+						>
+							<Text style={styles.moreTxt}>{shown.length - FIRST} more ›</Text>
+						</Pressable>
+					) : null}
+				</>
 			) : hasDraft ? null : (
 				<Text style={styles.empty}>
 					Pick communities for a client and send them one link. You’ll see which
@@ -281,6 +298,15 @@ const styles = StyleSheet.create({
 	head: { ...textStyles.headline, fontSize: 18, color: colors.ink },
 	seeAll: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	empty: { ...textStyles.footnote, color: colors.ink2 },
+	more: {
+		alignItems: "center",
+		justifyContent: "center",
+		minHeight: 44,
+		borderRadius: radii.btn,
+		backgroundColor: colors.surface2,
+		marginTop: 2,
+	},
+	moreTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	strip: { marginHorizontal: -20 },
 	stripRow: { paddingHorizontal: 20, gap: 10 },
 	newTile: { width: TILE_WIDTH },
