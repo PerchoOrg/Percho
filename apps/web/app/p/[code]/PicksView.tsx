@@ -138,22 +138,6 @@ export function PicksView({
             ))}
           </div>
 
-          {/* Side by side is the app's (phase933): the natural next step after a few tours. */}
-          {communities >= 2 ? (
-            <a
-              href={appLink('compare')}
-              className="mt-6 block rounded-2xl border-[1.5px] px-4 py-3.5"
-              style={{ borderColor: GREEN }}
-            >
-              <p className="text-[17px] font-bold" style={{ color: GREEN }}>
-                Compare these {communities} communities side by side ›
-              </p>
-              <p className="mt-0.5 text-[14px] text-[#5E5E5E]">
-                Prices, schools, commute and more in one table, in the Percho app.
-              </p>
-            </a>
-          ) : null}
-
           {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
           {communities > 0 ? (
             <Follow
