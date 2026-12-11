@@ -163,3 +163,6 @@ export const pickExploreParamsSchema = z.object({
   code: pickCodeSchema,
   placeId,
 });
+
+/** A buyer keeps a list they opened in the app (phase931). */
+export const pickClaimSchema = z.object({ code: pickCodeSchema });

@@ -300,6 +300,7 @@ export type Database = {
           updated_at: string
           user_id: string
           video_share_enabled: boolean
+          watermark_off: boolean
           voice_id: string | null
           voice_created_at: string | null
         }
@@ -320,6 +321,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           video_share_enabled?: boolean
+          watermark_off?: boolean
           voice_id?: string | null
           voice_created_at?: string | null
         }
@@ -340,6 +342,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           video_share_enabled?: boolean
+          watermark_off?: boolean
           voice_id?: string | null
           voice_created_at?: string | null
         }
@@ -1561,6 +1564,32 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "community_pick_follows_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_pick_buyers: {
+        Row: {
+          opened_at: string
+          pick_id: string
+          user_id: string
+        }
+        Insert: {
+          opened_at?: string
+          pick_id: string
+          user_id: string
+        }
+        Update: {
+          opened_at?: string
+          pick_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_pick_buyers_pick_id_fkey"
             columns: ["pick_id"]
             isOneToOne: false
             referencedRelation: "community_picks"

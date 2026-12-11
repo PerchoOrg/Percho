@@ -117,6 +117,9 @@ export function appPathForSharedPath(path: string): string | null {
 	// on to the feed (`app/listing/[id].tsx`).
 	const home = /^\/watch\/home\/([^/]+)\/?$/.exec(bare);
 	if (home?.[1]) return `/listing/${home[1]}`;
+	// An agent's Community Picks open in the app (phase931; owner 「做b」).
+	const picks = /^\/p\/([a-z0-9]{6,16})\/?$/.exec(bare);
+	if (picks?.[1]) return `/picks/${picks[1]}`;
 	return null;
 }
 

@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { APP_STORE_ID, appleAppSiteAssociation, sharedPageMetadata, watchCta } from './app-links';
 
 describe('appleAppSiteAssociation', () => {
-  it('hands shared films, communities and cities to the app, and nothing else', () => {
+  it('hands shared films, communities, cities and picks to the app, and nothing else', () => {
     const [detail] = appleAppSiteAssociation().applinks.details;
     expect(detail?.appIDs).toEqual(['5C84L6M8HT.co.percho.app']);
-    expect(detail?.components.map((c) => c['/'])).toEqual(['/watch/*', '/c/*', '/city/*']);
+    expect(detail?.components.map((c) => c['/'])).toEqual([
+      '/watch/*',
+      '/c/*',
+      '/city/*',
+      '/p/*',
+      '/p/*',
+    ]);
+  });
+  it("keeps an agent's preview of their picks in the browser (phase931)", () => {
+    const [detail] = appleAppSiteAssociation().applinks.details;
+    const [preview, picks] = (detail?.components ?? []).filter((c) => c['/'] === '/p/*');
+    expect(preview).toMatchObject({ '?': { preview: '1' }, exclude: true });
+    expect(picks).not.toHaveProperty('exclude');
   });
 });
 

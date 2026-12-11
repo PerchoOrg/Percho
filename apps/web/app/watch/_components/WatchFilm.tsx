@@ -25,6 +25,7 @@
  * app — WeChat keeps every link in its own browser — so it points at WeChat's
  * ··· menu instead: Open in Safari, and the link opens the app on this place.
  */
+import { FilmMark } from '@/app/_components/FilmMark';
 import { attachHls } from '@/app/_components/attach-hls';
 import { VISION } from '@/lib/copy/site';
 import type { WatchCta } from '@/lib/share/app-links';
@@ -59,6 +60,8 @@ export type WatchFilmProps = {
     photoUrl: string | null;
     carded: boolean;
     credit: string;
+    /** Paid away, Percho's mark is not over the film (phase932). */
+    markOff?: boolean;
   };
 };
 
@@ -202,6 +205,8 @@ export function WatchFilm({ name, line, where, film, cta, footnote, agent }: Wat
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : null}
+      {/* Percho's mark over every shared film, unless the agent paid it away (phase932). */}
+      {film && !agent?.markOff ? <FilmMark /> : null}
 
       {film ? (
         <button

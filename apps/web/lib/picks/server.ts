@@ -904,6 +904,8 @@ export type PickPage =
       criteria: string[];
       agent: ReturnType<typeof agentCard>;
       places: PickPagePlace[];
+      /** Percho's mark over the films (phase932) — off when the agent has paid it away. */
+      mark: boolean;
     };
 
 export async function pickPage(code: string): Promise<PickPage | null> {
@@ -912,7 +914,9 @@ export async function pickPage(code: string): Promise<PickPage | null> {
   const db = createUncachedServiceClient();
   const { data: agentRow } = await db
     .from('agents')
-    .select('id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id,super_admin')
+    .select(
+      'id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id,super_admin,watermark_off',
+    )
     .eq('id', row.agent_id)
     .maybeSingle();
   if (!agentRow) return null;
@@ -968,6 +972,7 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     criteria: criteriaWords(row.filters as Partial<PickFilters> | null),
     agent: agentCard(agentRow as AgentRow),
     places,
+    mark: !agentRow.watermark_off,
   };
 }
 
@@ -1136,20 +1141,23 @@ export async function unfollow(token: string): Promise<boolean> {
 // ─── The client in the app ───────────────────────────────────────────────────
 
 /**
- * The lists a signed-in buyer follows (phase912; owner: 「buyer login后应该能
- * 看到share给他的community picks」, then 「a + b」 — A, by email, now; B, the
- * link opening in the app, with the next store build): those whose Follow
- * used the account's email, closed ones left out. A follow stopped by the
+ * The lists a signed-in buyer has (phase912; owner: 「buyer login后应该能
+ * 看到share给他的community picks」, then 「a + b」): those whose Follow used the
+ * account's email (A), and those they opened in the app signed in (B, phase931,
+ * `community_pick_buyers`). Closed ones left out. A follow stopped by the
  * unsubscribe link still counts — it stopped the emails, not the list.
  */
-export async function picksForEmail(email: string): Promise<BuyerPick[]> {
+export async function picksForBuyer(userId: string, email: string | null): Promise<BuyerPick[]> {
   const db = createUncachedServiceClient();
-  const { data: follows, error } = await db
-    .from('community_pick_follows')
-    .select('pick_id')
-    .eq('email', email.trim().toLowerCase());
+  const [{ data: follows, error }, { data: opened, error: openedError }] = await Promise.all([
+    email
+      ? db.from('community_pick_follows').select('pick_id').eq('email', email.trim().toLowerCase())
+      : Promise.resolve({ data: [] as { pick_id: string }[], error: null }),
+    db.from('community_pick_buyers').select('pick_id').eq('user_id', userId),
+  ]);
   if (error) throw new Error(`community_pick_follows read: ${error.message}`);
-  const ids = [...new Set((follows ?? []).map((f) => f.pick_id))];
+  if (openedError) throw new Error(`community_pick_buyers read: ${openedError.message}`);
+  const ids = [...new Set([...(follows ?? []), ...(opened ?? [])].map((f) => f.pick_id))];
   if (ids.length === 0) return [];
   const { data: rows, error: rowsError } = await db
     .from('community_picks')
@@ -1202,4 +1210,29 @@ export async function placeExplore(code: string, placeId: string): Promise<PickE
   if (!city) return null;
   const around = await fetchCityAround(city.slug);
   return around ? shapeExplore(around) : null;
+}
+
+/**
+ * A signed-in buyer opened this list in the app (phase931): it is theirs from
+ * now on, under FROM YOUR AGENT. Not for the agent who made it, nor a closed
+ * list. False when the link names nothing open.
+ */
+export async function claimPick(code: string, userId: string): Promise<boolean> {
+  const row = await openByCode(code);
+  if (!row) return false;
+  const db = createUncachedServiceClient();
+  const { data: agent } = await db
+    .from('agents')
+    .select('user_id')
+    .eq('id', row.agent_id)
+    .maybeSingle();
+  if (agent?.user_id === userId) return true;
+  const { error } = await db
+    .from('community_pick_buyers')
+    .upsert(
+      { pick_id: row.id, user_id: userId },
+      { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
+    );
+  if (error) throw new Error(`community_pick_buyers: ${error.message}`);
+  return true;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { FilmMark } from '@/app/_components/FilmMark';
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
 import { FmlsLogo } from '@/app/_components/FmlsListingTag';
 /**
@@ -70,6 +71,14 @@ export function PicksView({
 
   const { agent } = page;
   const communities = page.places.filter((p) => p.kind === 'community').length;
+  /**
+   * Where each of the page's ways into the app goes (phase933; owner 「都做」 on
+   * the download prompts): the app link counted by what was tapped and whose
+   * list it was. WeChat keeps links in its own browser, so there it is the
+   * page's own Open-in-Safari link.
+   */
+  const appLink = (what: string) =>
+    cta.wechat ? cta.href : `/app?s=${`picks-${what}-${agent.slug}`.slice(0, 40)}`;
   return (
     <Previewing.Provider value={preview}>
       <main className="min-h-[100dvh] bg-white text-[#111]">
@@ -122,10 +131,28 @@ export function PicksView({
                 code={page.code}
                 place={place}
                 agent={agent}
-                appHref={cta.href}
+                appHref={appLink('more')}
+                similarHref={appLink('similar')}
+                mark={page.mark}
               />
             ))}
           </div>
+
+          {/* Side by side is the app's (phase933): the natural next step after a few tours. */}
+          {communities >= 2 ? (
+            <a
+              href={appLink('compare')}
+              className="mt-6 block rounded-2xl border-[1.5px] px-4 py-3.5"
+              style={{ borderColor: GREEN }}
+            >
+              <p className="text-[17px] font-bold" style={{ color: GREEN }}>
+                Compare these {communities} communities side by side ›
+              </p>
+              <p className="mt-0.5 text-[14px] text-[#5E5E5E]">
+                Prices, schools, commute and more in one table, in the Percho app.
+              </p>
+            </a>
+          ) : null}
 
           {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
           {communities > 0 ? (
@@ -191,11 +218,16 @@ function PlaceCard({
   place,
   agent,
   appHref,
+  similarHref,
+  mark,
 }: {
   code: string;
   place: PickPagePlace;
   agent: OpenPage['agent'];
   appHref: string;
+  /** "Communities like this" is the app's (phase933). */
+  similarHref: string;
+  mark: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
   const [homesOpen, setHomesOpen] = useState(false);
@@ -223,11 +255,14 @@ function PlaceCard({
   return (
     <article className="overflow-hidden rounded-2xl border border-[#E2E2E2]">
       {playing && place.film ? (
-        <Film
-          url={place.film.url}
-          poster={place.film.poster}
-          onStart={() => void send('seen', { communityId: place.id, watched: true })}
-        />
+        <div className="relative">
+          <Film
+            url={place.film.url}
+            poster={place.film.poster}
+            onStart={() => void send('seen', { communityId: place.id, watched: true })}
+          />
+          {mark ? <FilmMark /> : null}
+        </div>
       ) : (
         <button
           type="button"
@@ -356,6 +391,15 @@ function PlaceCard({
 
         {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
         <PlaceExplore code={code} placeId={place.id} appHref={appHref} />
+        {place.kind === 'community' ? (
+          <a
+            href={similarHref}
+            className="mt-3 block text-center text-[14px] font-semibold"
+            style={{ color: GREEN }}
+          >
+            Communities like {place.name}, in the Percho app ›
+          </a>
+        ) : null}
       </div>
     </article>
   );

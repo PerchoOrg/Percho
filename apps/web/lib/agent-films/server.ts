@@ -162,6 +162,8 @@ export type SpotlightBy = {
    * shared file without it does not name them at all.
    */
   carded?: boolean;
+  /** Their films go out without Percho's mark (`agents.watermark_off`, phase932, paid). */
+  markOff?: boolean;
 };
 
 /**
@@ -179,6 +181,7 @@ export function linkAgent<T extends SpotlightBy>(by: T, credit: string) {
         email: '',
         photoUrl: null,
         carded: false as const,
+        markOff: by.markOff === true,
         credit,
       };
 }
@@ -197,7 +200,7 @@ export async function spotlightCredits(
   const { data } = await createServiceClient()
     .from('agent_films')
     .select(
-      'id, show_name, agents(name, brokerage, phone, email, headshot_url, video_share_enabled)',
+      'id, show_name, agents(name, brokerage, phone, email, headshot_url, video_share_enabled, watermark_off)',
     )
     .in('id', [...agentFilmIds])
     .eq('active', true);
@@ -211,6 +214,7 @@ export async function spotlightCredits(
       email: a.email,
       photoUrl: a.headshot_url,
       carded: a.video_share_enabled === true,
+      markOff: a.watermark_off === true,
     });
   }
   return out;
@@ -226,7 +230,7 @@ export async function sharingAgent(
   if (!slug || !/^[a-z0-9-]{1,64}$/.test(slug)) return null;
   const { data: a } = await createUncachedServiceClient()
     .from('agents')
-    .select('id,name,brokerage,phone,email,headshot_url,video_share_enabled')
+    .select('id,name,brokerage,phone,email,headshot_url,video_share_enabled,watermark_off')
     .eq('slug', slug)
     .maybeSingle();
   if (!a) return null;
@@ -238,6 +242,7 @@ export async function sharingAgent(
     email: a.email,
     photoUrl: a.headshot_url,
     carded: a.video_share_enabled === true,
+    markOff: a.watermark_off === true,
   };
 }
 

@@ -35,6 +35,10 @@ export function appleAppSiteAssociation() {
             { '/': '/watch/*', comment: 'A shared community or city film' },
             { '/': '/c/*', comment: 'A community' },
             { '/': '/city/*', comment: 'A city' },
+            // An agent's Community Picks (phase931; owner 「做b」), but not the agent's
+            // own look at it, which must stay in the browser.
+            { '/': '/p/*', '?': { preview: '1' }, exclude: true, comment: 'An agent previewing' },
+            { '/': '/p/*', comment: 'Community Picks' },
           ],
         },
       ],

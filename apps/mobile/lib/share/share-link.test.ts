@@ -94,6 +94,14 @@ describe("appPathForSharedPath", () => {
 		);
 	});
 
+	it("opens an agent's Community Picks on its own screen (phase931)", () => {
+		expect(appPathForSharedPath("https://www.percho.co/p/58xk53s9zc")).toBe(
+			"/picks/58xk53s9zc",
+		);
+		expect(appPathForSharedPath("/p/58xk53s9zc/")).toBe("/picks/58xk53s9zc");
+		expect(appPathForSharedPath("/p/58xk53s9zc/explore/x")).toBeNull();
+	});
+
 	it("takes the whole URL iOS hands over, and drops query and hash", () => {
 		expect(
 			appPathForSharedPath("https://www.percho.co/watch/c/northbrooke?x=1#t"),

@@ -137,3 +137,25 @@ export function answerPick(
 		.then((r) => r.ok)
 		.catch(() => false);
 }
+
+/**
+ * A signed-in buyer opened this list in the app (phase931): the server keeps it
+ * under their FROM YOUR AGENT. Signed out, nothing is sent.
+ */
+export async function claimPick(code: string): Promise<boolean> {
+	const { data } = await supabase()
+		.auth.getSession()
+		.catch(() => ({ data: { session: null } }));
+	const token = data.session?.access_token;
+	if (!token) return false;
+	return fetch(`${apiBase()}/api/mobile/picks/claim`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({ code }),
+	})
+		.then((r) => r.ok)
+		.catch(() => false);
+}

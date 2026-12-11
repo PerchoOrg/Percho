@@ -47,6 +47,7 @@ import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
 	answerPick,
+	claimPick,
 	getPickPage,
 } from "../../lib/you/agent-picks";
 import { useAuthStore } from "../../state/auth";
@@ -86,6 +87,13 @@ export default function BuyerPicksScreen() {
 	const [page, setPage] = useState<BuyerPickPage | null>(null);
 	const [failed, setFailed] = useState(false);
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
+	const signedIn = useAuthStore((s) => s.session !== null);
+
+	// Opened signed in — from the link (phase931) or after signing in here — the
+	// list is the buyer's, under FROM YOUR AGENT.
+	useEffect(() => {
+		if (code && signedIn) void claimPick(code);
+	}, [code, signedIn]);
 
 	useEffect(() => {
 		if (!code) return;
@@ -150,6 +158,26 @@ export default function BuyerPicksScreen() {
 							agent={page.agent}
 						/>
 					))}
+					{/* The communities side by side, as the web page offers (phase933). */}
+					{page.places.filter((p) => p.kind !== "city").length >= 2 ? (
+						<Pressable
+							style={styles.compare}
+							onPress={() =>
+								router.push({
+									pathname: "/compare-communities",
+									params: {
+										ids: page.places
+											.filter((p) => p.kind !== "city")
+											.map((p) => p.id)
+											.join(","),
+									},
+								})
+							}
+							accessibilityRole="button"
+						>
+							<Text style={styles.compareTxt}>Compare them side by side ›</Text>
+						</Pressable>
+					) : null}
 				</ScrollView>
 			)}
 		</View>
@@ -612,4 +640,13 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	savedNote: { ...textStyles.footnote, color: colors.ink, marginTop: 10 },
+	compare: {
+		marginTop: 20,
+		borderRadius: radii.btn,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		paddingVertical: 14,
+		alignItems: "center",
+	},
+	compareTxt: { ...textStyles.headline, color: colors.accent },
 });
