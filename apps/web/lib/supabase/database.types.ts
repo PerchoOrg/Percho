@@ -4107,6 +4107,65 @@ export type Database = {
         }
         Relationships: []
       }
+      push_devices: {
+        Row: {
+          created_at: string
+          environment: string
+          id: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          environment: string
+          id?: string
+          platform?: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          id?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_pick_told: {
+        Row: {
+          pick_id: string
+          pushed_at: string | null
+          told: string[]
+          user_id: string
+        }
+        Insert: {
+          pick_id: string
+          pushed_at?: string | null
+          told?: string[]
+          user_id: string
+        }
+        Update: {
+          pick_id?: string
+          pushed_at?: string | null
+          told?: string[]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_pick_told_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       render_jobs: {
         Row: {
           attempts: number
