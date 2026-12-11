@@ -673,34 +673,34 @@ export function orderBySaying(
 }
 
 /**
- * A callout put on its place's own photo in code (phase901): one that names a
- * place but sits on another place's photo moves to a shot of the same line
- * that shows its place and carries no callout. What cannot move is left for
- * `placeProblems` to name. PURE.
+ * Each callout on the shot that is on screen as its figure is spoken
+ * (phase917 — owner: 「每次字幕显示的时候需要配合声音 旧的版本这点很好 让人有
+ * 掌控感」). Johns Creek's preview put every card on its line's first photo:
+ * "about eighty-two thousand people" was said nine seconds after its card
+ * came and went, and two cards showed acres the narration never said. The
+ * writer copies the words that say the figure ("said"); where they sit in the
+ * line places the card — a line's photos share its time about evenly. A card
+ * whose words the line does not say is dropped. PURE.
  */
-export function settleCallouts(
-  lines: readonly DraftLine[],
-  places: readonly ScriptPlace[],
-  short: (id: string) => string,
-  cityName: string,
-): DraftLine[] {
-  const placeOf = new Map<string, ScriptPlace>();
-  for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
-  const { named } = placeNamer(places, [], cityName);
+export function timeCallouts(lines: readonly DraftLine[]): DraftLine[] {
   return lines.map((line) => {
     const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
-    for (const shot of shots) {
-      if (!shot.callout) continue;
-      const who = named(`${String(shot.callout.label ?? '')} ${String(shot.callout.big ?? '')}`);
-      const at = placeOf.get(shot.photo ?? '');
-      if (!who?.place || !at || who.place.poiId === at.poiId) continue;
-      const home = shots.find(
-        (sh) => !sh.callout && placeOf.get(sh.photo ?? '')?.poiId === who.place?.poiId,
-      );
-      if (home) {
-        home.callout = shot.callout;
-        shot.callout = undefined;
-      }
+    const cards = shots.flatMap((sh) => (sh.callout ? [sh.callout] : []));
+    for (const sh of shots) sh.callout = undefined;
+    const say = (line.say ?? '').toLowerCase();
+    for (const card of cards) {
+      const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
+      const at = said ? say.indexOf(said) : -1;
+      if (at < 0 || shots.length === 0) continue;
+      const { said: _s, ...shown } = card;
+      // The middle of the words, as a share of the line.
+      const share = (at + said.length / 2) / Math.max(1, say.length);
+      const want = Math.min(shots.length - 1, Math.floor(share * shots.length));
+      const free = [...shots.keys()]
+        .filter((i) => !shots[i]?.callout)
+        .sort((x, y) => Math.abs(x - want) - Math.abs(y - want))[0];
+      const target = free !== undefined ? shots[free] : undefined;
+      if (target) target.callout = shown;
     }
     return { ...line, shots };
   });
@@ -1032,7 +1032,7 @@ function scriptPrompt(input: {
 Return ONLY JSON:
 { "spine": "one sentence: the idea this film is organised around, true of this city and no other",
   "signature": "optional — the chips' name for the 'signature' chapter, at most 14 characters",
-  "lines": [ { "say": "one spoken line", "chapter": "overview", "shots": [ { "photo": "8-character id from PLACES", "seedance": true, "callout": { "type": "stat", "big": "#3", "label": "in Georgia · Best Places to Live", "source": "U.S. News, 2026" } } ] } ] }
+  "lines": [ { "say": "one spoken line", "chapter": "overview", "shots": [ { "photo": "8-character id from PLACES", "seedance": true, "callout": { "type": "stat", "big": "#3", "label": "in Georgia · Best Places to Live", "source": "U.S. News, 2026", "said": "third in Georgia" } } ] } ] }
 
 THE FILM
 - 10 to 11 lines, each 16 to 24 words: one or two plain sentences a person would say aloud to a friend, not a brochure. The whole film is AT MOST ${FILM_WORDS} words — it runs ${MAX_FILM_S} seconds at most at the narrator's pace: count them before you answer.
@@ -1069,7 +1069,7 @@ ${input.schools ?? '- Schools: name the schools whose photos the line is over, a
 SAYING NUMBERS
 - Aloud, a figure is ROUNDED and in words: "about ninety-three thousand people", "around five hundred seventy thousand dollars", "just over half an hour". Never read an exact figure digit by digit. A year is written in digits ("1839"), never spelled out.
 - A drive time from FACTS reads "~37 min · 55 at rush": the first is off-peak, the second at rush hour — say which one you use. One reading "without traffic" is just that: say so, or say "off-peak" — never as how long the commute takes.
-- The exact figure goes on the CALLOUT over the shot: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters"}. At most one callout a line; only a figure from FACTS or a place's FACT, with its source. Not every line needs one.
+- The exact figure goes on the CALLOUT: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters","said":"the words of the line that say this figure, copied exactly from \"say\""}. A callout shows ONLY a figure its line says aloud — the card appears as those words are spoken, and code puts it on the shot on screen at that moment. A figure the line does not say gets no callout. At most one callout a line; only a figure from FACTS or a place's FACT, with its source. Not every line needs one.
 
 OPENING — the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.
 
@@ -1327,16 +1327,14 @@ export async function runCityScript(
     // …and each callout onto its own place's photo (phase901).
     // …in the order the line names their places (phase909), before the ends
     // are settled.
-    const lines = settleCallouts(
+    // …and each card on the shot on screen as its figure is said (phase917).
+    const lines = timeCallouts(
       settleEnds(
         withClosing(orderBySaying(draft.lines ?? [], live, short, city.name), closing, short),
         live,
         short,
         blanked,
       ),
-      live,
-      short,
-      city.name,
     );
     draft.lines = lines;
     last = JSON.stringify(draft);
