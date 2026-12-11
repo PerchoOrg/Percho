@@ -78,42 +78,40 @@ export function initials(name: string): string {
 		.join("");
 }
 
-/** New homes waiting first, then the latest; closed lists last. */
+/** New homes waiting first, then the latest; drafts after them, closed lists last. */
 export function picksInOrder(picks: readonly PickListItem[]): PickListItem[] {
-	const rank = (p: PickListItem) => (p.closed ? 2 : p.newHomes > 0 ? 0 : 1);
+	const rank = (p: PickListItem) =>
+		p.closed ? 3 : p.draft ? 2 : p.newHomes > 0 ? 0 : 1;
 	return [...picks].sort(
 		(a, b) =>
 			rank(a) - rank(b) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
 	);
 }
 
-export type PickStatusTone = "act" | "open" | "wait" | "closed";
+export type PickStatusTone = "active" | "draft" | "closed";
 
 /**
- * The label at a list's top right (phase894; owner: S1 + S3 off
- * `/demos/client-picks-v3`): new homes to send first — the one that asks for
- * the agent — then opened, not opened, closed.
+ * The label at a list's top right: the agent's own three states (phase921;
+ * owner: 「open 不open是对clients说的 agent自己管理就三种状态 active closed
+ * draft」). What the client did — opened, hearts, new homes — is the line
+ * under it (`pickSummary`), not a state.
  */
 export function pickStatus(p: PickListItem): {
 	label: string;
 	tone: PickStatusTone;
 } {
 	if (p.closed) return { label: "Closed", tone: "closed" };
-	if (p.newHomes > 0) {
-		return {
-			label: `${p.newHomes} new ${p.newHomes === 1 ? "home" : "homes"}`,
-			tone: "act",
-		};
-	}
-	if (p.openedAt) return { label: "Opened", tone: "open" };
-	return { label: "Not opened", tone: "wait" };
+	if (p.draft) return { label: "Draft", tone: "draft" };
+	return { label: "Active", tone: "active" };
 }
 
 /** The line under the client's name: when it was opened, else when it was sent; notes. */
 export function pickWhen(p: PickListItem, now = Date.now()): string {
-	const when = p.openedAt
-		? `Opened ${ago(p.openedAt, now)}`
-		: `Sent ${ago(p.createdAt, now)}`;
+	const when = p.draft
+		? `Made ${ago(p.createdAt, now)} · not sent yet`
+		: p.openedAt
+			? `Opened ${ago(p.openedAt, now)}`
+			: `Sent ${ago(p.createdAt, now)}`;
 	return p.notes > 0
 		? `${when} · ${p.notes} ${p.notes === 1 ? "note" : "notes"}`
 		: when;
@@ -126,7 +124,18 @@ export function pickWhen(p: PickListItem, now = Date.now()): string {
  */
 export function pickSummary(p: PickListItem, now = Date.now()): string {
 	if (p.closed) return `Closed · sent ${ago(p.createdAt, now)}`;
-	if (!p.openedAt) return `Sent ${ago(p.createdAt, now)}`;
+	if (p.draft) return `Made ${ago(p.createdAt, now)} · not sent yet`;
+	// New homes to send lead the line: they ask for the agent (phase921).
+	const fresh =
+		p.newHomes > 0
+			? `${p.newHomes} new ${p.newHomes === 1 ? "home" : "homes"}`
+			: null;
+	const line = clientLine(p, now);
+	return fresh ? `${fresh} · ${line}` : line;
+}
+
+function clientLine(p: PickListItem, now: number): string {
+	if (!p.openedAt) return `Sent ${ago(p.createdAt, now)} · not opened yet`;
 	const answered = [
 		p.liked > 0 ? `♥ ${p.liked}` : null,
 		p.passed > 0 ? `✕ ${p.passed}` : null,

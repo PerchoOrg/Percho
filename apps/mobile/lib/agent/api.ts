@@ -519,6 +519,8 @@ export type PickListItem = {
 	/** Their ids — each is told to the agent once in the app (phase894). */
 	freshIds?: string[];
 	closed: boolean;
+	/** Made but not yet shared (phase921); absent from an older server. */
+	draft?: boolean;
 	createdAt: string;
 	/** Each community in order: its cover, the client's answer, whether they looked. */
 	marks?: PickMark[];
@@ -579,6 +581,8 @@ export type PicksToSend = {
 	};
 	clients: { name: string; title?: string; note?: string }[];
 	watchNew: boolean;
+	/** Made at Create picks, a draft until shared (phase921). */
+	draft?: boolean;
 };
 
 export const listPicks = () => call<{ picks: PickListItem[] }>("/picks");
@@ -641,6 +645,8 @@ export const updatePick = (
 		cityIds: string[];
 		watchNew: boolean;
 		closed: boolean;
+		/** It went out through the share sheet (phase921). */
+		shared: true;
 		reasons: Record<string, string>;
 	}>,
 ) =>

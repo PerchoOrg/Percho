@@ -287,6 +287,8 @@ export type PickListItem = {
   /** Their ids — the app tells the agent about each one once (phase893). */
   freshIds: string[];
   closed: boolean;
+  /** Made but not yet shared (phase921): the agent's draft. */
+  draft: boolean;
   createdAt: string;
   /**
    * Each place of the list — its cities, then its communities — as the row's
@@ -327,7 +329,7 @@ export type PickDetail = PickListItem & {
 };
 
 const PICK_COLUMNS =
-  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons';
+  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons';
 
 /** A stored `reasons` object, read safely. */
 export function reasonsOf(value: Json): Record<string, string> {
@@ -428,6 +430,7 @@ function listItem(
     newHomes: fresh.length,
     freshIds: fresh.map((h) => h.id),
     closed: row.closed_at !== null,
+    draft: row.draft,
     createdAt: row.created_at,
     marks,
   };
@@ -595,6 +598,8 @@ export type PicksToSend = {
   };
   clients: { name: string; title?: string | undefined; note?: string | undefined }[];
   watchNew: boolean;
+  /** Made at Create picks, shared after (phase921): a draft until `shared`. */
+  draft?: boolean | undefined;
 };
 
 /**
@@ -660,6 +665,7 @@ export async function sendPicks(
       kind: input.saved.kind,
       community_ids: ids,
       city_ids: cityIds,
+      draft: input.draft ?? false,
       watch_new: input.watchNew,
       homes_sent: sent,
       saved_id: savedId,
@@ -767,6 +773,8 @@ export type PickPatch = {
   cityIds?: string[] | undefined;
   watchNew?: boolean | undefined;
   closed?: boolean | undefined;
+  /** It went out through the share sheet: no longer a draft (phase921). */
+  shared?: true | undefined;
   reasons?: Record<string, string> | undefined;
 };
 
@@ -785,6 +793,7 @@ export async function patchPick(
   if (patch.note !== undefined) update.note = patch.note || null;
   if (patch.watchNew !== undefined) update.watch_new = patch.watchNew;
   if (patch.closed !== undefined) update.closed_at = patch.closed ? new Date().toISOString() : null;
+  if (patch.shared) update.draft = false;
   if (patch.reasons !== undefined) {
     update.reasons = Object.fromEntries(
       Object.entries(patch.reasons)

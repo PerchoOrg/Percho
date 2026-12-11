@@ -96,6 +96,8 @@ export const pickCreateSchema = z.object({
     .min(1)
     .max(10),
   watchNew: z.boolean().default(true),
+  /** Send picks makes the list before it is shared (phase921). */
+  draft: z.boolean().optional(),
 });
 
 /** Changing saved picks (phase902). */
@@ -117,6 +119,7 @@ export const pickPatchSchema = z
     cityIds: z.array(cityId).max(PICKS_MAX),
     watchNew: z.boolean(),
     closed: z.boolean(),
+    shared: z.literal(true),
     reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)),
   })
   .partial();

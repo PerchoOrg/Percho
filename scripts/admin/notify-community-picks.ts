@@ -140,6 +140,8 @@ async function once(dry: boolean): Promise<void> {
       'id, code, agent_id, client_name, title, filters, community_ids, watch_new, homes_sent, homes_skipped, agent_told',
     )
     .is('closed_at', null)
+    // A draft has not gone to the client yet (phase921): nothing to tell the agent.
+    .eq('draft', false)
     .limit(1000);
   if (error) throw new Error(`community_picks: ${error.message}`);
   if (!picks?.length) return;

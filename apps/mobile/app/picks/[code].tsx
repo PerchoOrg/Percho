@@ -23,6 +23,11 @@ import {
  * note that reach the agent as the page's do. "Explore this neighborhood"
  * (or city) opens the place's own page in the app, with its highlights, map
  * and tools. The list is marked opened when the screen loads.
+ *
+ * Signed in, an answer here is also the app's own (phase921; owner: 「如果用户
+ * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): a heart likes and saves
+ * the place, a pass hides it, as a card's buttons do (`state/verdict.ts`); and
+ * the answers given on the web page before are taken in when the list opens.
  */
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
@@ -37,17 +42,44 @@ import {
 	homeSpecs,
 	initials,
 } from "../../lib/agent/picks";
+import type { RecentPlace } from "../../lib/feed/recent";
 import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
 	answerPick,
 	getPickPage,
 } from "../../lib/you/agent-picks";
+import { useAuthStore } from "../../state/auth";
+import { useFeedSession } from "../../state/feed-session";
+import { useSavedStore } from "../../state/saved";
+import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
 import { colors, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 type Open = Extract<BuyerPickPage, { closed: false }>;
 type Agent = Open["agent"];
+
+/** A place as the app's hearts and Saved keep it: a city is an area. */
+const asPlace = (p: BuyerPickPlace): RecentPlace => ({
+	id: p.id,
+	kind: p.kind === "city" ? "area" : "community",
+	title: p.name,
+	subtitle: p.place,
+	...(p.cover ? { thumbUrl: p.cover } : {}),
+});
+
+/** Make the app's own verdict on a place match the one given on the list. */
+function matchApp(place: BuyerPickPlace, verdict: "like" | "pass" | null) {
+	const id = place.id;
+	const liked = useSavedStore.getState().isSaved(id);
+	const hidden = useFeedSession.getState().hiddenIds.includes(id);
+	if (verdict === "like" && !liked) toggleLike(asPlace(place));
+	else if (verdict === "pass" && !hidden) toggleDislike(asPlace(place));
+	else if (verdict === null) {
+		if (liked) clearLike(id, place.kind === "city" ? "area" : "community");
+		if (hidden) useFeedSession.getState().bringBack(id);
+	}
+}
 
 export default function BuyerPicksScreen() {
 	const { code } = useLocalSearchParams<{ code: string }>();
@@ -63,7 +95,14 @@ export default function BuyerPicksScreen() {
 				return;
 			}
 			setPage(r.data.page);
-			if (!r.data.page.closed) void answerPick(code, "seen", {});
+			if (r.data.page.closed) return;
+			void answerPick(code, "seen", {});
+			// What they answered on the web page, taken into the app.
+			if (useAuthStore.getState().session) {
+				for (const p of r.data.page.places) {
+					if (p.reaction.verdict) matchApp(p, p.reaction.verdict);
+				}
+			}
 		});
 	}, [code]);
 
@@ -192,6 +231,7 @@ function PlaceCard({
 		const next = verdict === v ? null : v;
 		setVerdict(next);
 		void answerPick(code, "react", { communityId: place.id, verdict: next });
+		if (useAuthStore.getState().session) matchApp(place, next);
 	};
 	const saveNote = () => {
 		const text = note.trim();

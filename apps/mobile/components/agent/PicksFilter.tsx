@@ -1,8 +1,9 @@
 /**
  * Community Picks by state (phase902; owner: 「closed也放到community picks部分
- * 加一个filter by state」): All, Draft (phase904, while one waits), New homes,
- * Opened, Not opened, Closed — a state with nothing in it is not offered.
- * Words only, no counts.
+ * 加一个filter by state」): All, Active, Draft, Closed — the agent's own states
+ * since phase921 (owner: 「agent自己管理就三种状态 active closed draft」). Draft
+ * holds the one in Send picks and the lists made but not shared. A state with
+ * nothing in it is not offered. Words only, no counts.
  */
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import type { PickListItem } from "../../lib/agent/api";
@@ -10,15 +11,12 @@ import { type PickFilter, picksIn } from "../../lib/agent/picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-/** A list's state, or the draft's. */
-export type ListFilter = PickFilter | "draft";
+export type ListFilter = PickFilter;
 
 const FILTERS: readonly { key: ListFilter; label: string }[] = [
 	{ key: "all", label: "All" },
+	{ key: "active", label: "Active" },
 	{ key: "draft", label: "Draft" },
-	{ key: "act", label: "New homes" },
-	{ key: "open", label: "Opened" },
-	{ key: "wait", label: "Not opened" },
 	{ key: "closed", label: "Closed" },
 ];
 
@@ -37,7 +35,7 @@ export function PicksFilter({
 		f.key === "all"
 			? true
 			: f.key === "draft"
-				? hasDraft
+				? hasDraft || picksIn(picks, "draft").length > 0
 				: picksIn(picks, f.key).length > 0,
 	);
 	if (shown.length <= 2) return null;

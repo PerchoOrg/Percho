@@ -103,22 +103,22 @@ describe("picksInOrder", () => {
 			at("closed", "2026-12-10T00:00:00Z", { closed: true, newHomes: 3 }),
 			at("new", "2026-12-02T00:00:00Z", { newHomes: 1 }),
 			at("latest", "2026-12-09T00:00:00Z"),
+			at("draft", "2026-12-10T00:00:00Z", { draft: true }),
 		]).map((p) => p.id);
-		expect(order).toEqual(["new", "latest", "old", "closed"]);
+		expect(order).toEqual(["new", "latest", "old", "draft", "closed"]);
 	});
 });
 
 describe("pickStatus / pickWhen", () => {
-	it("asks for the agent first, then says opened, not opened, closed", () => {
-		expect(pickStatus({ ...item, newHomes: 2 })).toEqual({
-			label: "2 new homes",
-			tone: "act",
+	it("is the agent's own three states: Active, Draft, Closed (phase921)", () => {
+		expect(pickStatus(item)).toEqual({ label: "Active", tone: "active" });
+		expect(pickStatus({ ...item, openedAt: null, newHomes: 2 })).toEqual({
+			label: "Active",
+			tone: "active",
 		});
-		expect(pickStatus({ ...item, newHomes: 1 }).label).toBe("1 new home");
-		expect(pickStatus(item)).toEqual({ label: "Opened", tone: "open" });
-		expect(pickStatus({ ...item, openedAt: null })).toEqual({
-			label: "Not opened",
-			tone: "wait",
+		expect(pickStatus({ ...item, draft: true })).toEqual({
+			label: "Draft",
+			tone: "draft",
 		});
 		expect(pickStatus({ ...item, closed: true, newHomes: 3 }).label).toBe(
 			"Closed",
@@ -128,6 +128,9 @@ describe("pickStatus / pickWhen", () => {
 		expect(pickWhen(item, now)).toBe("Opened 2 h ago · 1 note");
 		expect(pickWhen({ ...item, openedAt: null, notes: 0 }, now)).toBe(
 			"Sent yesterday",
+		);
+		expect(pickWhen({ ...item, draft: true, notes: 0 }, now)).toBe(
+			"Made yesterday · not sent yet",
 		);
 	});
 });
@@ -139,7 +142,13 @@ describe("pickSummary / pickName", () => {
 			pickSummary({ ...item, liked: 0, passed: 0, notes: 0, watched: 0 }, now),
 		).toBe("Opened 2 h ago · watched 0 of 5");
 		expect(pickSummary({ ...item, openedAt: null }, now)).toBe(
-			"Sent yesterday",
+			"Sent yesterday · not opened yet",
+		);
+		expect(pickSummary({ ...item, newHomes: 2 }, now)).toBe(
+			"2 new homes · ♥ 2 · ✕ 1 · 1 note · watched 3 of 5",
+		);
+		expect(pickSummary({ ...item, draft: true }, now)).toBe(
+			"Made yesterday · not sent yet",
 		);
 		expect(pickSummary({ ...item, closed: true }, now)).toBe(
 			"Closed · sent yesterday",
@@ -168,8 +177,12 @@ describe("figuresLine / picksIn", () => {
 		];
 		expect(picksIn(lists, "all")).toHaveLength(3);
 		expect(picksIn(lists, "closed").map((p) => p.id)).toEqual(["c"]);
-		expect(picksIn(lists, "act").map((p) => p.id)).toEqual(["n"]);
-		expect(picksIn(lists, "open").map((p) => p.id)).toEqual(["p"]);
+		expect(picksIn(lists, "active").map((p) => p.id)).toEqual(["p", "n"]);
+		expect(
+			picksIn([...lists, { ...item, id: "d", draft: true }], "draft").map(
+				(p) => p.id,
+			),
+		).toEqual(["d"]);
 	});
 });
 

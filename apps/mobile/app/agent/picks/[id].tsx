@@ -71,9 +71,16 @@ export default function PickScreen() {
 		}, [id]),
 	);
 
-	const share = () => {
+	/** Sharing a draft makes it Active (phase921). */
+	const share = async () => {
 		if (!pick) return;
-		void Share.share({ message: sendText(pick.title, pick.url) });
+		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
+			() => null,
+		);
+		if (!pick.draft) return;
+		const r = await updatePick(pick.id, { shared: true });
+		if (r.ok) setPick(r.data.pick);
+		void loadPicks();
 	};
 
 	const setClosed = async (closing: boolean) => {
@@ -333,7 +340,7 @@ export default function PickScreen() {
 				</Pressable>
 				<Pressable
 					style={styles.cta}
-					onPress={share}
+					onPress={() => void share()}
 					accessibilityRole="button"
 				>
 					<Text style={styles.ctaTxt}>Share link</Text>
@@ -363,9 +370,8 @@ function Stat({
 
 const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
 	{
-		act: { color: colors.onCard, backgroundColor: colors.accent },
-		open: { color: explore.posInk, backgroundColor: explore.posBg },
-		wait: { color: colors.ink2, backgroundColor: colors.surface2 },
+		active: { color: explore.posInk, backgroundColor: explore.posBg },
+		draft: { color: colors.ink2, backgroundColor: colors.surface2 },
 		closed: { color: colors.ink3, backgroundColor: colors.surface2 },
 	};
 

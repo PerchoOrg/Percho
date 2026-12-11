@@ -309,6 +309,8 @@ export default function SendPicksScreen() {
 			},
 			clients: [{ name: client, title, note: letter.note }],
 			watchNew: cur.watchNew,
+			// A draft until it is shared (phase921).
+			draft: true,
 		});
 		const pick = r.ok ? r.data.picks[0] : undefined;
 		if (!r.ok || !pick) return null;
@@ -361,6 +363,9 @@ export default function SendPicksScreen() {
 		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
 			() => null,
 		);
+		// Out of the drafts: the agent's lists say Active from here (phase921).
+		await updatePick(pick.id, { shared: true });
+		void loadPicks();
 		const sent = [...new Set([...now().sent, client])];
 		set({ sent });
 		const next = now().clients.findIndex((c) => !sent.includes(c));

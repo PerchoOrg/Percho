@@ -66,7 +66,7 @@ export default function AllPicksScreen() {
 				{/* Each list is its own card (phase900); closed ones come last, faded;
 				    a filter by state above them (phase902). */}
 				<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
-				{picksIn(ordered, filter === "draft" ? "all" : filter).map((p) => (
+				{picksIn(ordered, filter).map((p) => (
 					<PickRow key={p.id} pick={p} />
 				))}
 			</ScrollView>

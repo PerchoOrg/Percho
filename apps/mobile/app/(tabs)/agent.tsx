@@ -75,7 +75,7 @@ export default function AgentScreen() {
 
 	const ordered = picksInOrder(picks);
 	const open = ordered.filter((p) => !p.closed);
-	const shown = filter === "draft" ? [] : picksIn(ordered, filter);
+	const shown = picksIn(ordered, filter);
 	const waiting = open.filter((p) => p.newHomes > 0);
 	const userId = session.user.id;
 	const hasDraft = draftInProgress(draft, userId);
@@ -167,7 +167,7 @@ export default function AgentScreen() {
 			) : null}
 			{shown.length > 0 ? (
 				shown.slice(0, FIRST).map((p) => <PickRow key={p.id} pick={p} />)
-			) : filter === "draft" || hasDraft ? null : (
+			) : hasDraft ? null : (
 				<Text style={styles.empty}>
 					Pick communities for a client and send them one link. You’ll see which
 					ones they like.

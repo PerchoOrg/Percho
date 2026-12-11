@@ -1665,6 +1665,7 @@ export type Database = {
           code: string
           community_ids: string[]
           created_at: string
+          draft: boolean
           filters: Json
           homes_new: string[]
           homes_sent: string[]
@@ -1689,6 +1690,7 @@ export type Database = {
           code: string
           community_ids: string[]
           created_at?: string
+          draft?: boolean
           filters: Json
           homes_new?: string[]
           homes_sent?: string[]
@@ -1713,6 +1715,7 @@ export type Database = {
           code?: string
           community_ids?: string[]
           created_at?: string
+          draft?: boolean
           filters?: Json
           homes_new?: string[]
           homes_sent?: string[]

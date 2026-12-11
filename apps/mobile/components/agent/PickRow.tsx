@@ -112,9 +112,8 @@ export function PickRow({ pick }: { pick: PickListItem }) {
 
 const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
 	{
-		act: { color: colors.onCard, backgroundColor: colors.accent },
-		open: { color: explore.posInk, backgroundColor: explore.posBg },
-		wait: { color: colors.ink2, backgroundColor: colors.surface2 },
+		active: { color: explore.posInk, backgroundColor: explore.posBg },
+		draft: { color: colors.ink2, backgroundColor: colors.surface2 },
 		closed: { color: colors.ink3, backgroundColor: colors.surface2 },
 	};
 
