@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:55 UTC — phase943: Roswell's new film on show (preview v3, 7dc67c40)
+
+**Objective**: owner on `demos/roswell-city-film-compare-v3`: 「上线」.
+**Actions**: assembly 7dc67c40 (Stream 3aa1e093…, 6 cards, cut on `roswell-ga-preview`) moved to Roswell (`city_tour_assemblies.city_id` → `roswell-ga`), then `film:review live roswell-ga --city` → "roswell-ga: on show — 7dc67c40". Checked: production `GET /api/mobile/city/roswell-ga` serves `videoUrl` / `bodyVideoUrl` 3aa1e093…; the old stream 2c3aa182… is gone from it. RELEASE.md under 2026-12-11.
+**Left as they were**: Roswell's `profile` and `page_data` (the city page, its rankings and figures) are the live city's own, not the preview's — the film is the only change. The phone reads segments and chapters from the assembly, not from `profile.film`. Phase928's three findings (Roswell NM courthouse at ~35 s, Milton High at ~58 s, two renderings) are in the film on show — not asked.
+**Risk**: the assembly's `run_id` is run ff30be91, which belongs to `roswell-ga-preview`; deleting that city cascades the run and with it the film on show. The preview city stays until its run is moved to Roswell.
+
 ## 2026-12-11 07:10 UTC — phase942: Account — "Settings" holds Personal Voice; no phone-or-email hint
 
 **Objective**: owner: 「去掉account 里的 a phone number or an email is enough / 下面subtitle 的account 改成settings personal voice放到setting里面」.
