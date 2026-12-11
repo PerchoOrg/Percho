@@ -33,7 +33,9 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
-## 2026-12-11 08:30 UTC — phase948: picks fixes found in a drawn screenshot
+## 2026-12-11 08:30 UTC — phase949: picks fixes found in a drawn screenshot
+
+_Committed and merged as phase948 (3971840c, 369fe213) while another session had just used that number for city film cards; renumbered here._
 
 **Objective**: owner 「你改的什么给我个截图看看」. No simulator on the Mac and no web build of the app, so both screens were drawn in HTML from the app's own tokens with the real "My pick" list for Vivian (`/api/picks/r6g7tzquxm`) and shot in headless Chrome — a recreation, said so.
 **Found and fixed**: (1) the buyer card's price tile cut "$610K–$750K" (17 semibold in a third of the card): now 15 bold as the web's tiles, shrinking to 70% when it must. (2) "♥ Vivian liked" beside the community name pushed "Park Meadows" onto two lines: the verdict now sits at the right of the "1 new home" line. (3) The send screen's figures line would need ~70% shrink to fit: it wraps to two lines instead.
