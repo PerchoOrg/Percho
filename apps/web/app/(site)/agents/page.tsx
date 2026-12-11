@@ -180,10 +180,7 @@ export default function AgentsPage() {
               with your name on it.
             </p>
             <div className="cta">
-              <AppLink source="landing-agents" className="btn">
-                Get the iPhone app
-              </AppLink>
-              <a className="btn line" href="#picks">
+              <a className="btn" href="#picks">
                 See Community Picks
               </a>
               <a className="btn line" href="#spotlight">

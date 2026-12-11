@@ -841,28 +841,85 @@ html:has(.site) {
   font-size: 17px;
   line-height: 1.6;
 }
-.site .prose .updated {
+.site .legal .updated {
   margin-top: 14px;
   font-size: 14px;
   color: var(--ink2);
 }
-.site .prose.legal p,
-.site .prose.legal li {
+.site .legal .prose p,
+.site .legal .prose li {
   font-size: 16px;
   line-height: 1.7;
   color: #333;
 }
-.site .prose.legal h2 {
+.site .legal .prose h2 {
   font-size: 24px;
   margin-top: 44px;
+  scroll-margin-top: 90px;
+}
+/* The text pages (phase934): title across the page, the sections listed on the left, the
+   text at reading width on the right. */
+.site .legal {
+  padding-top: 56px;
+  padding-bottom: 80px;
+}
+.site .legal-grid {
+  margin-top: 40px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 32px;
+}
+.site .legal .prose {
+  max-width: 720px;
+  padding: 0;
+}
+.site .legal .prose > :first-child {
+  margin-top: 24px;
+}
+.site .legal-toc {
+  display: none;
+}
+@media (min-width: 900px) {
+  .site .legal-grid {
+    grid-template-columns: 260px minmax(0, 720px);
+    gap: 72px;
+  }
+  .site .legal-toc {
+    display: block;
+    position: sticky;
+    top: 90px;
+    align-self: start;
+    padding-top: 28px;
+  }
+  .site .legal-toc p {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .site .legal-toc ol {
+    margin-top: 10px;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+  .site .legal-toc a {
+    display: block;
+    padding: 6px 0 6px 14px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ink2);
+  }
+  .site .legal-toc a:hover {
+    color: var(--green);
+  }
 }
 
 /* a closing line breaks where it reads best, not where the column ends */
 .site .end h2 {
   text-wrap: balance;
 }
-.site .prose.legal h1 {
-  font-size: clamp(32px, 5vw, 44px);
+.site .legal-head h1 {
+  font-size: clamp(36px, 5vw, 56px);
 }
 
 /* a place's own page: a neighborhood, a city, a home */
@@ -1267,6 +1324,43 @@ html:has(.site) {
   text-align: center;
   font-size: 14px;
   color: var(--ink2);
+}
+
+/* About (phase934): the four things Percho does in a row, the today / next pair */
+.site .about-also {
+  margin-top: 34px;
+}
+.site .about-also a {
+  margin-left: 6px;
+  color: var(--green);
+  font-weight: 600;
+}
+.site .about-two {
+  margin-top: 30px;
+  display: grid;
+  gap: 22px;
+}
+.site .about-two div {
+  padding-top: 14px;
+  border-top: 2px solid var(--green);
+}
+.site .about-two b {
+  font-size: 19px;
+}
+.site .about-two p {
+  margin-top: 6px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+@media (min-width: 900px) {
+  .site .made.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .site .about-two {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
 }
 
 /* Community Picks: the client's page, drawn — the letter's head over three place cards side
