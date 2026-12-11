@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:08 UTC — phase902: Send picks — a draft that saves itself, back to any step, dropdowns with search, Saved picks that open, preview then share; the Agent tab's lists filtered by state
+
+**Objective**: owner on phase900.1 (Metro): 「closed也放到community picks部分 加一个filter by state」; 「search or add client（s）？」; 「用continue instrad of next 不要数字」; 「my saved picks 改成 saved picks 不要数字 点进去和agent页面应该类似可以preview 点击到pick 页面 可以看细节以及edit share等」; 「find new city 和commujity应该是drop down with search … 三个数字放一行」; 「允许这四步骤可以返回到之前的页面 并且自动存draft」; 「根据client名字自动起一个picks name 允许修改」; 「why this one for them？ … 可以变成button 需要写再出现」; 「最后一页写preview and send preview里应该也有option去share」.
+**Actions**:
+- Server: list items carry `savedId`; `savedDetail` (communities as tiles in its budget + the lists sent from it) and `patchSaved` (name, communities ≤ 10, reasons); `GET/PATCH /api/mobile/agent/picks/saved/[id]` (DELETE kept); `savedPatchSchema`.
+- `state/picks-draft.ts` — the whole flow persisted per account (step, furthest step reached, clients, mode, saved id, filters, ticked + their tiles, place/budget words, name + edited flag, reasons, letters, watch, list per client, sent); `draftInProgress`.
+- `app/agent/picks/new.tsx` on the draft: Back to the previous step at every step (Close keeps the draft), the progress line's names open any step reached; all buttons "Continue"; step 4's is "Preview and send"; step 5 is a preview drawn in the app (`StepPreview`: the agent's picture, title, note, each community's cover, three figures on one line, the line on why) with "Share with …" and "Edit message"; a client's list is made at their first Share from the draft as it stands (the first also saves the picks), later shares PATCH it; then "Sent", Done clears the draft.
+- `components/agent/picks/steps.tsx`: "Search or add clients"; step 2 segments "Find new / Saved picks" (no counts); Find new = City and Community dropdowns (`PickerSheet`: search + list, a city's line = its count + its glance figures from the pool's geo unit, a community's = city + three figures, cover), then Price / Home / More; result cards' figures on one line (`figuresLine`); Saved picks as cards (name, covers, sent to n, when) that open `app/agent/picks/saved/[id].tsx` — its communities, the lists sent from it (PickRow), Edit (rename, a line each, remove / put back), Delete, and "Use these picks" (from the flow: into the draft) or "Send to a client"; step 3's name follows the clients and places (`autoPicksName`: "For Lily & Tom · Suwanee under $750K") until typed; each community's line is behind "+ Add a line", with the ready phrases once open.
+- Agent tab: every list in Community Picks, closed ones too, with a state filter (`PicksFilter`: All / New homes / Opened / Not opened / Closed, states with none not offered, no counts) — also on See all; a dashed "Continue your draft · name · n communities" line with Discard. The separate Closed group is gone.
+- Tests: mobile 1395 (`autoPicksName`, `figuresLine`, `picksIn` new), web 2178; typecheck and lint clean on the files touched. biome put three files' imports above their header comments — moved back.
+**Not seen on a device.** The phase number was first written 901 in the code; 901 was another session's — renamed to 902 before merging.
+
 ## 2026-12-11 02:40 UTC — phase900.1: Agent page and Send picks built as the v4 design (A)
 
 **Objective**: owner 「a 可以」 on the v4 design (phase900).
