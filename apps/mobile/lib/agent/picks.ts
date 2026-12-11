@@ -88,6 +88,15 @@ export function newHomesMessage(homes: number, places: readonly string[]) {
 	return `${what} just listed in ${where}.`;
 }
 
+/**
+ * The homes button on a buyer's card (phase951; owner: 「下面一个button写清楚几个
+ * 房子on sale 包括几个新的」): "3 for sale in your budget · 2 new".
+ */
+export function homesButtonLabel(homes: number, fresh: number): string {
+	const sale = `${homes} ${homes === 1 ? "home" : "homes"} for sale in your budget`;
+	return fresh > 0 ? `${homes} for sale in your budget · ${fresh} new` : sale;
+}
+
 /** "A+ schools" → A+ over "schools"; "6 min to I-85" → 6 min over "to I-85" (as the web card). */
 export function figureParts(fact: string): { value: string; label: string } {
 	const m = /^(\S+(?: min)?)\s+(.*)$/.exec(fact);

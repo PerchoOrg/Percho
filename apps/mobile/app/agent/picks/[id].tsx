@@ -29,6 +29,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { NewBadge } from "../../../components/agent/picks/NewBadge";
 import { PageBar } from "../../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -290,12 +291,18 @@ export default function PickScreen() {
 									? { text: "Watched", style: styles.watched }
 									: { text: "Not looked at yet", style: styles.unseen };
 					const own = pick.reasons?.[p.id];
+					// New homes there not sent yet (phase952; owner: 「agent那边也要加」).
+					const fresh = pick.fresh.some((h) => h.communityId === p.id);
 					return (
 						<View key={p.id} style={styles.card}>
+							{fresh ? <NewBadge inset={10} /> : null}
 							<View style={styles.cardRow}>
 								<Image source={{ uri: p.cover }} style={styles.cover} />
 								<View style={styles.cardText}>
-									<Text style={styles.cardName} numberOfLines={1}>
+									<Text
+										style={[styles.cardName, fresh && styles.cardNameNew]}
+										numberOfLines={1}
+									>
 										{p.name}
 									</Text>
 									<Text
@@ -479,7 +486,10 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	cardText: { flex: 1, minWidth: 0, gap: 3 },
+
 	cardName: { ...textStyles.headline, color: colors.ink },
+	/** Room for the NEW in the corner, beside the name only. */
+	cardNameNew: { paddingRight: 48 },
 	cardFigures: { ...textStyles.footnote, color: colors.ink2 },
 	answer: { ...textStyles.footnote, fontWeight: "700" },
 	liked: { color: redline.saved },

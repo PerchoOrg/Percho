@@ -31,11 +31,12 @@ import {
  *
  * A card runs as the web page's does since phase926 (phase947): name, the
  * agent's line, the three figures as tiles, "N homes for sale in your budget"
- * as a full-width button, the answers, then "Explore this neighborhood" at
+ * (with how many are new, phase951) as a full-width button, the answers, then "Explore this neighborhood" at
  * the foot — the app's own page standing for the web's Highlights / Map / Tools.
  */
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
+import { NewBadge } from "../../components/agent/picks/NewBadge";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -45,6 +46,7 @@ import {
 	dollars,
 	figureParts,
 	homeSpecs,
+	homesButtonLabel,
 	initials,
 } from "../../lib/agent/picks";
 import type { RecentPlace } from "../../lib/feed/recent";
@@ -257,6 +259,7 @@ function PlaceCard({
 	const city = place.kind === "city";
 	const homes = place.homesInBudget;
 	const outside = place.homesAll - homes.length;
+	const freshCount = homes.filter((h) => h.isNew).length;
 	// The films are cut tall; the card shows them tall, not past most of a screen.
 	const filmHeight = Math.min(Math.round((width - 40) * 1.46), 520);
 
@@ -296,6 +299,9 @@ function PlaceCard({
 					style={[styles.cover, { height: Math.round((width - 40) * 0.75) }]}
 				/>
 			)}
+			{/* New homes here since the agent last sent (phase951; owner: 「右上角
+			    标记一个new」); the button below says how many. */}
+			{freshCount > 0 ? <NewBadge /> : null}
 			<View style={styles.cardBody}>
 				<Text style={styles.name}>{place.name}</Text>
 				<Text style={styles.sub}>{place.place}</Text>
@@ -319,9 +325,14 @@ function PlaceCard({
 						accessibilityRole="button"
 						accessibilityState={{ expanded: homesOpen }}
 					>
-						<Text style={styles.homesTxt}>
-							{homes.length} {homes.length === 1 ? "home" : "homes"} for sale in
-							your budget {homesOpen ? "▾" : "›"}
+						<Text
+							style={styles.homesTxt}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.8}
+						>
+							{homesButtonLabel(homes.length, freshCount)}{" "}
+							{homesOpen ? "▾" : "›"}
 						</Text>
 					</Pressable>
 				) : (
@@ -459,7 +470,12 @@ function PlaceCard({
 function Figure({ value, label }: { value: string; label: string }) {
 	return (
 		<View style={styles.figure}>
-			<Text style={styles.figureValue} numberOfLines={1}>
+			<Text
+				style={styles.figureValue}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+				minimumFontScale={0.7}
+			>
 				{value}
 			</Text>
 			<Text style={styles.figureLabel} numberOfLines={1}>
@@ -588,7 +604,12 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 10,
 		paddingVertical: 6,
 	},
-	figureValue: { ...textStyles.headline, color: colors.ink },
+	// 15 bold as the web's tiles, so a price range fits a third of the card.
+	figureValue: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.ink,
+	},
 	figureLabel: { ...textStyles.note, color: colors.ink2 },
 	explore: {
 		marginTop: 14,
