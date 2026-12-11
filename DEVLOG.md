@@ -71,6 +71,14 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
+## 2026-12-11 18:45 UTC — production OTA: picks phase947–952 to 1.1.4 (33) and 1.2.0 (34)
+
+**Objective**: owner 「Ota所有的」.
+**Carries**: every app change since OTA `b3ac94f6` — all this session's picks work: phase949 (filed as phase948 in git: price tiles fit, verdict line, figures wrap), phase950 / 951 / 952 (NEW badge on the buyer's card, the agent's list and the send screen; "3 for sale in your budget · 2 new"; the verdict under the figures). No other session touched `apps/mobile` since.
+**33** (store, runtime `8aeb975e…`): narrow — `ota/b3ac94f6…` + `git diff 308e5c42 origin/main -- apps/mobile`, fresh `pnpm install`; fingerprint equal; tsc 0, 1410 tests; the files equal main's but for `[code].tsx`'s three `askForPush` lines (1.2.0 push). Group `2894354e-ccfc-4827-8e15-6156df61aecf`, tag `ota/2894354e…`.
+**34** (TestFlight 1.2.0, runtime `5e73a027…` from `eas build:list`): straight from main `8fcb4b5e` in a fresh checkout; fingerprint equal; tsc 0. Group `f928ab4a-9144-4082-a364-94267d41b109`, tag `ota/f928ab4a…` — the first OTA to 34.
+**Next bases**: 33 → `ota/2894354e…` (narrow); 34 → main while main's fingerprint still reads `5e73a027…`. 1.1.2 / 1.1.3 nothing.
+
 ## 2026-12-11 09:55 UTC — phase954: the email's links stop at `/go` — the app offered, the web one tap on
 
 **Objective**: owner: 「除了最底下的button 点击上面的一些按钮应给给一个下载注册的机会如果还没有 他们可以选择skip看网页though」.
