@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 00:10 UTC — phase958: demo v2 — marks instead of kind words
+
+**Objective**: owner on v1: 「community city home能做成某种不用文字但是能让人一眼就知道的tag或者符号吗？文字有点多」.
+**Actions**: `apps/web/public/demos/place-rows-v2/index.html` — three filled grey marks (one house = home, two houses = community, buildings of uneven height = city), drawn two ways against v1's word line: A, the mark in front of the name (one line fewer per item); B, the mark on a white disc at the photo's top-left. Shown on Saved Grid, Saved List, map rail; the Saved Filter menu carries mark + word, which is where the marks are learned.
+**Decisions**: grey, not green — green stays the price. No mark on the Finder grid (every tile there is a community). Typed-search group heads stay words. `react-native-svg` is already a dependency, so the marks need nothing new.
+**Not done**: no app code — awaits his pick (A or B) and 「做」.
+
 ## 2026-12-11 23:40 UTC — phase958: demo — one way to write a place on Search and Saved
 
 **Objective**: owner: 「search 和saved 页面里的community和city 还有home tag price 等等看上去有点乱糟糟的 能不能设计一个统一的样式 给我看demo」.
