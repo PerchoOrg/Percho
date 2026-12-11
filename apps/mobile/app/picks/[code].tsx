@@ -14,7 +14,7 @@ import {
 } from "react-native";
 /**
  * An agent's Community Picks, read and answered in the app by the buyer they
- * were sent to (phase918; owner: 「作为buyer from your agent picks 要in app
+ * were sent to (phase919; owner: 「作为buyer from your agent picks 要in app
  * 查看 不要跳转到网页最好」). Opened from the You tab's FROM YOUR AGENT.
  *
  * What the web page `/p/<code>` shows, drawn natively: the agent's card, the

@@ -49,7 +49,7 @@ export function buyerPickLine(
 	return parts.join(" · ");
 }
 
-// ─── One list, read and answered in the app (phase918) ───────────────────────
+// ─── One list, read and answered in the app (phase919) ───────────────────────
 // The client page's own routes, `/api/picks/<code>/*`: the code is the right
 // to see and answer it, so no session goes along.
 

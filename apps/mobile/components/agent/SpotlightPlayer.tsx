@@ -25,7 +25,7 @@ export function SpotlightPlayer({
 	width?: number;
 	/** "contain" shows the whole frame, for material of any shape. */
 	fit?: "cover" | "contain";
-	/** Its first play — a client's picks tell the agent a tour was watched (phase918). */
+	/** Its first play — a client's picks tell the agent a tour was watched (phase919). */
 	onStart?: () => void;
 }) {
 	const [playing, setPlaying] = useState(false);

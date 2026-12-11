@@ -22,7 +22,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-11 05:16 UTC — phase918: picks named for what they hold; buyers read their picks in the app
+## 2026-12-11 05:16 UTC — phase919: picks named for what they hold; buyers read their picks in the app
+
+_Committed under phase918 (c97b7442, 2fad125e) while another session had just used it for the Johns Creek comparison v3; renumbered here._
 
 **Objective**: owner 「只有city在picks里 起名就city 混合就both 只有community 就community」 and 「作为buyer from your agent picks 要in app 查看 不要跳转到网页最好」.
 **Actions**: shared `picksName(clients, filters, places)` — "City picks for …", "City & community picks for …", "Community picks for …" (test in `letter.test.ts`); the app passes the draft's counts (`placeCounts` beside `splitPlaces` in `lib/agent/api.ts`) in Send picks and the Agent tab's draft row. `GET /api/picks/<code>` (public, as `/p/<code>`; per-IP limit 60/min) returns `pickPage`. App: `app/picks/[code].tsx` — the list drawn natively: agent row (Text / Call, else Email), title as `PageTitle` (phase915's bar), note, criteria, then each place: its film playing in place (`SpotlightPlayer` gained `onStart`, which posts `seen … watched`), the agent's line, three figures, "Explore this neighborhood / city ›" to the place's own page in the app (highlights, map, tools), homes in budget (a community's) opening `/listing/[id]` with the FMLS tag and office, and Like / Not for us / Note posting to the page's own `react` route. Opening the screen posts `seen`, as the page does. FROM YOUR AGENT rows push this screen instead of the browser sheet.

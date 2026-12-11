@@ -117,7 +117,7 @@ export function conditionsWords(
  * What new picks are called until the agent names them (phase904; owner:
  * 「默认名字叫 community picks for xxx（filtering conditions）」):
  * "Community picks for Lily & Tom (Suwanee, $500K – $750K)". Named for what
- * they hold (phase918; owner: 「只有city在picks里 起名就city 混合就both 只有
+ * they hold (phase919; owner: 「只有city在picks里 起名就city 混合就both 只有
  * community 就community」): "City picks …", "City & community picks …".
  */
 export function picksName(

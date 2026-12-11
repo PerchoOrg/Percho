@@ -3,7 +3,7 @@
  * owner: 「buyer login后应该能看到share给他的community picks」, then 「a + b」).
  * Found by the account's email (`lib/you/agent-picks.ts`); nothing shows
  * until there is one. A row opens the list in the app (`app/picks/[code].tsx`,
- * phase918; owner: 「要in app 查看 不要跳转到网页最好」) — the hearts and notes
+ * phase919; owner: 「要in app 查看 不要跳转到网页最好」) — the hearts and notes
  * there reach the agent as the web page's do — and the rows read again when
  * the tab is shown.
  */

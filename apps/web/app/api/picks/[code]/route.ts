@@ -1,6 +1,6 @@
 /**
  * GET /api/picks/<code> — an agent's Community Picks as their client sees
- * them, for the app (phase918; owner: 「作为buyer from your agent picks 要in
+ * them, for the app (phase919; owner: 「作为buyer from your agent picks 要in
  * app 查看 不要跳转到网页最好」). The same reading as `/p/<code>`: holding the
  * link is the right to see it, so no account is asked for.
  *
