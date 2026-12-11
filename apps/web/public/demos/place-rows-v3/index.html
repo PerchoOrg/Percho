@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>小区、城市、房子：文字标签，少占一行</title>
+<style>:root{--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--green:#0E4534;--glass:rgba(255,255,255,.92)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px 16px 60px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:var(--ink);background:#fff;max-width:1180px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:17px;margin:44px 0 10px}
+p,ol{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:760px}
+p b,ol b{color:var(--ink)}
+ol.rule{padding-left:22px}
+.small{font-size:13px;color:var(--ink3)}
+.g{color:var(--green)} .b{font-weight:600}
+.pair{display:flex;gap:22px;flex-wrap:wrap}
+figure{margin:0;width:360px}
+figcaption{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:8px 2px 0}
+figcaption b{color:var(--ink)}
+.phone{position:relative;width:360px;height:720px;border-radius:30px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.scr{position:absolute;left:0;right:0;top:0;bottom:56px;overflow:hidden;padding-top:14px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--ink3);background:#fff}
+.tabbar .on{color:var(--green);font-weight:600}
+.mw{min-width:0;flex:1}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.boxed{border:1px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 16px}
+.boxed.now{background:#FAFAFA}
+.cmp{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.cmp .cell{width:165px}
+.cmp .cell.wide{width:320px}
+.cmp h4{margin:0 0 8px;font-size:12px;color:var(--ink3);font-weight:500}
+.cmp .pad{padding:0}
+.m0{margin:0!important}
+
+/* shared search chrome */
+.sbox{margin:0 16px 10px;height:42px;border-radius:21px;background:var(--well);display:flex;align-items:center;padding:0 16px;font-size:16px;color:var(--ink3);position:relative}
+.sbox.typed{color:var(--ink)} .sbox .x{position:absolute;right:16px;color:var(--ink2);font-size:22px}
+.slots{display:flex;gap:8px;padding:0 16px 10px}
+.n-slot,.x-slot{height:34px;border:1px solid var(--line);border-radius:17px;padding:0 12px;display:flex;align-items:center;font-size:14px;font-weight:500}
+.n-slot.on,.x-slot.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.kinds{display:flex;gap:16px;padding:0 16px;font-size:14px;color:var(--ink2);border-bottom:1px solid var(--line)}
+.kinds span{padding:6px 0 8px;white-space:nowrap}
+.kinds .on{color:var(--green);font-weight:700;border-bottom:2px solid var(--green)}
+.count{font-size:13.5px;color:var(--ink2);padding:10px 16px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:16px;padding:0 16px}
+
+/* ── NOW ── */
+.n-pill{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--ink2);background:var(--well);border-radius:999px;padding:2px 7px}
+.n-pill.glass{background:var(--glass)}
+.n-lrow .n-pill{position:static;display:inline-block;margin-bottom:2px}
+.n-ph{position:relative;aspect-ratio:4/3;border-radius:12px;background:var(--well) center/cover}
+.n-tname{font-size:16px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-tline{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-tline .g{font-weight:600}
+.n-foot{font-size:12px;color:var(--ink3)}
+.n-gh{font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--ink3);padding:12px 16px 4px}
+.n-row{display:flex;gap:12px;align-items:center;padding:8px 16px}
+.n-th48{width:48px;height:48px;border-radius:14px;background:var(--well) center/cover;flex:none}
+.n-th60{width:60px;height:60px;border-radius:10px;background:var(--well) center/cover;flex:none}
+.n-th64{width:64px;height:64px;border-radius:10px;background:var(--well) center/cover;flex:none}
+.n-rname{font-size:17px;font-weight:600}
+.n-rsub{font-size:15px;color:var(--ink2)}
+.n-lcard{margin:10px 16px;border:1px solid var(--line);border-radius:14px;padding:0 10px}
+.n-lrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.n-lrow.first{border-top:0}
+.n-lsub{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-lfact{font-size:12px;font-weight:600}
+.n-chev{font-size:26px;color:var(--ink3);font-weight:300}
+.n-rail{display:flex;gap:10px;align-items:center;width:300px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.1);flex:none}
+.n-rail.act{border-color:var(--ink)}
+.n-rl{font-size:12px;color:var(--ink2)}
+.n-rchev{font-size:17px;font-weight:600;color:var(--ink3)}
+.n-scard{width:150px;border:1px solid var(--line);border-radius:14px;overflow:hidden;flex:none;background:#fff}
+.n-sph{position:relative;height:104px;background:var(--well) center/cover}
+.n-sph .n-pill{left:7px;top:7px}
+.n-sbody{padding:9px 7px 10px}
+.n-ssub{font-size:13px;color:var(--ink2)}
+.n-shead{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px 10px}
+.n-sname{font-size:26px;font-weight:700}
+.n-smeta{font-size:15px;color:var(--ink2)}
+.n-scmp{font-size:14px;font-weight:600;color:var(--green)}
+.shelf{display:flex;gap:10px;padding:0 16px;overflow:hidden}
+
+/* saved chrome (both) */
+.sv-top{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px}
+.sv-title{font-size:32px;font-weight:700}
+.sv-btn{border:1px solid var(--line);border-radius:11px;padding:6px 12px;font-size:14px;font-weight:600}
+.sv-bar{display:flex;gap:10px;align-items:center;padding:0 16px 12px}
+.seg{flex:1;display:flex;background:var(--well);border-radius:12px;padding:3px}
+.seg span{flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--ink2);padding:6px 0;border-radius:9px}
+.seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* map */
+.mapbg{position:absolute;inset:0;background:#EEF0EA;background-image:linear-gradient(90deg,rgba(255,255,255,.9) 3px,transparent 3px),linear-gradient(rgba(255,255,255,.9) 3px,transparent 3px);background-size:90px 70px,110px 120px}
+.mapbg i{position:absolute;width:24px;height:24px;border-radius:50%;background:#9DB59F;border:2px solid var(--green)}
+.mapbg u{position:absolute;text-decoration:none;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:3px 6px}
+.railwrap{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:10px;padding:0 16px;overflow:hidden}
+
+/* ── NEW ── */
+.x-ph{aspect-ratio:4/3;border-radius:14px;background:var(--well) center/cover;margin-bottom:7px}
+.x-th{width:60px;height:60px;border-radius:10px;background:var(--well) center/cover;flex:none}
+.x-kind{font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:1px}
+.x-name{font-size:16px;font-weight:600;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-where{font-size:14px;line-height:19px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-facts{font-size:14px;line-height:19px;color:var(--ink2);margin-top:1px}
+.x-facts .g{font-weight:600}
+.x-tile .x-facts{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.x-fmls{font-size:12px;line-height:16px;color:var(--ink3);margin-top:1px}
+.x-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;margin:0 16px;border-top:1px solid var(--line)}
+.cmp .x-row,.x-railcard .x-row{margin:0}
+.x-gh{font-size:13px;font-weight:600;color:var(--ink3);padding:14px 16px 4px}
+.x-gh + .x-row,.x-list .x-row:first-child,.cmp .x-row,.x-railcard .x-row{border-top:0}
+.x-list{padding-top:2px}
+.x-railcard{width:300px;flex:none;background:#fff;border-radius:14px;padding:0 12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.x-stile{width:150px;flex:none}
+.x-shead{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px 10px}
+.x-sname{font-size:19px;font-weight:700}
+.x-smeta{font-size:14px;color:var(--ink2)}
+.x-scmp{font-size:14px;font-weight:600;color:var(--green)}
+.grid>*{min-width:0}
+.nw{white-space:nowrap}
+
+a{color:var(--green)}
+.rel{position:relative}
+.ttag{position:absolute;left:7px;top:7px;background:rgba(255,255,255,.94);color:var(--ink);font-size:12px;font-weight:600;line-height:16px;padding:3px 7px;border-radius:6px}
+.kw{color:var(--ink);font-weight:600}
+.scr{position:absolute}
+</style>
+</head>
+<body>
+<h1>小区、城市、房子：文字标签，少占一行</h1>
+<p>不用图标，还是文字：Community / City / Home。和 <a href="/demos/place-rows-v1">上一版</a> 比，种类不再单独占一行：</p>
+<ol class="rule">
+<li><b>格子里</b>（Saved Grid、Saved City）：一个白色小标签贴在照片左上角，正常大小写，不再是全大写的胶囊。</li>
+<li><b>列表里</b>（Saved List、地图下方卡片）：种类写在第二行开头，深色，后面接地址，比如 “<b>Community</b> · Suwanee, GA”。</li>
+<li>“Home for sale” 缩成 “Home”。</li>
+</ol>
+<p>其他和上一版一样：名字 / 在哪 / 数字三行，价格排第一、绿色。Search 一进来的格子全是小区，不贴标签；打字搜索的结果照旧按 Cities / Communities / Homes 分组，不贴标签。</p>
+
+<h2>1　Saved 的 Grid</h2>
+<p>左边上一版，右边这一版。</p>
+<div class="pair"><figure><div class="phone"><div class="scr"><div class="sv-top"><div class="sv-title">Saved</div><span class="sv-btn">Compare</span></div><div class="sv-bar"><div class="seg"><span class=on>Grid</span><span>List</span><span>City</span></div><span class="sv-btn">Filter</span></div><div class="grid"><div class="x-tile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"></div><div class="x-kind">Community</div><div class="x-name">Aberdeen</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile"><div class="x-ph" style="background-image:url('https://videodelivery.net/207cfbec9135d45f3abf3384ee1c9475/thumbnails/thumbnail.jpg?time=1s&height=360')"></div><div class="x-kind">City</div><div class="x-name">Suwanee</div><div class="x-where">Gwinnett County, GA</div><div class="x-facts"><span class="nw"><b class="g">$481K</b></span> · <span class="nw">A schools</span></div></div><div class="x-tile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"></div><div class="x-kind">Home for sale</div><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span></div><div class="x-fmls">FMLS #7404568</div></div><div class="x-tile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg')"></div><div class="x-kind">Community</div><div class="x-name">The River Club</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$2.1M–$3.6M</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg')"></div><div class="x-kind">Community</div><div class="x-name">Harvest Park</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$523K–$810K</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg')"></div><div class="x-kind">Home for sale</div><div class="x-name">88 Laurel Bend Ct</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$899,000</b></span> · <span class="nw">5 bd</span> · <span class="nw">5 ba</span></div><div class="x-fmls">FMLS #7783090</div></div></div></div><div class="tabbar"><span>Feed</span><span>Search</span><span class=on>Saved</span><span>You</span></div></div><figcaption><b>上一版</b>：种类单独占一行。</figcaption></figure><figure><div class="phone"><div class="scr"><div class="sv-top"><div class="sv-title">Saved</div><span class="sv-btn">Compare</span></div><div class="sv-bar"><div class="seg"><span class=on>Grid</span><span>List</span><span>City</span></div><span class="sv-btn">Filter</span></div><div class="grid"><div class="x-tile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"><span class="ttag">Community</span></div><div class="x-name">Aberdeen</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile"><div class="x-ph rel" style="background-image:url('https://videodelivery.net/207cfbec9135d45f3abf3384ee1c9475/thumbnails/thumbnail.jpg?time=1s&height=360')"><span class="ttag">City</span></div><div class="x-name">Suwanee</div><div class="x-where">Gwinnett County, GA</div><div class="x-facts"><span class="nw"><b class="g">$481K</b></span> · <span class="nw">A schools</span></div></div><div class="x-tile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"><span class="ttag">Home</span></div><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span></div><div class="x-fmls">FMLS #7404568</div></div><div class="x-tile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg')"><span class="ttag">Community</span></div><div class="x-name">The River Club</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$2.1M–$3.6M</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg')"><span class="ttag">Community</span></div><div class="x-name">Harvest Park</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$523K–$810K</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/park-meadows.jpg')"><span class="ttag">Home</span></div><div class="x-name">88 Laurel Bend Ct</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$899,000</b></span> · <span class="nw">5 bd</span> · <span class="nw">5 ba</span></div><div class="x-fmls">FMLS #7783090</div></div></div></div><div class="tabbar"><span>Feed</span><span>Search</span><span class=on>Saved</span><span>You</span></div></div><figcaption><b>这一版</b>：种类是照片左上角的白色小标签，写 Community / City / Home，照片下面少一行。</figcaption></figure></div>
+
+<h2>2　Saved 的 List</h2>
+<div class="pair"><figure><div class="phone"><div class="scr"><div class="sv-top"><div class="sv-title">Saved</div><span class="sv-btn">Compare</span></div><div class="sv-bar"><div class="seg"><span>Grid</span><span class=on>List</span><span>City</span></div><span class="sv-btn">Filter</span></div><div class="x-list"><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"></div><div class="mw"><div class="x-kind">Community</div><div class="x-name">Aberdeen</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span> · <span class="nw">11 min to GA-400</span></div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://videodelivery.net/207cfbec9135d45f3abf3384ee1c9475/thumbnails/thumbnail.jpg?time=1s&height=360')"></div><div class="mw"><div class="x-kind">City</div><div class="x-name">Suwanee</div><div class="x-where">Gwinnett County, GA</div><div class="x-facts"><span class="nw"><b class="g">$481K</b></span> · <span class="nw">A schools</span> · <span class="nw">62 min to downtown</span></div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"></div><div class="mw"><div class="x-kind">Home for sale</div><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span> · <span class="nw">2,853 sqft</span></div><div class="x-fmls">FMLS #7404568</div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg')"></div><div class="mw"><div class="x-kind">Community</div><div class="x-name">The River Club</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$2.1M–$3.6M</b></span> · <span class="nw">A+ schools</span> · <span class="nw">13 min to I-85</span></div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg')"></div><div class="mw"><div class="x-kind">Community</div><div class="x-name">Harvest Park</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$523K–$810K</b></span> · <span class="nw">A+ schools</span> · <span class="nw">6 min to I-85</span></div></div></div></div></div><div class="tabbar"><span>Feed</span><span>Search</span><span class=on>Saved</span><span>You</span></div></div><figcaption><b>上一版</b></figcaption></figure><figure><div class="phone"><div class="scr"><div class="sv-top"><div class="sv-title">Saved</div><span class="sv-btn">Compare</span></div><div class="sv-bar"><div class="seg"><span>Grid</span><span class=on>List</span><span>City</span></div><span class="sv-btn">Filter</span></div><div class="x-list"><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"></div><div class="mw"><div class="x-name">Aberdeen</div><div class="x-where"><b class="kw">Community</b> · Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span> · <span class="nw">11 min to GA-400</span></div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://videodelivery.net/207cfbec9135d45f3abf3384ee1c9475/thumbnails/thumbnail.jpg?time=1s&height=360')"></div><div class="mw"><div class="x-name">Suwanee</div><div class="x-where"><b class="kw">City</b> · Gwinnett County, GA</div><div class="x-facts"><span class="nw"><b class="g">$481K</b></span> · <span class="nw">A schools</span> · <span class="nw">62 min to downtown</span></div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"></div><div class="mw"><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where"><b class="kw">Home</b> · Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span> · <span class="nw">2,853 sqft</span></div><div class="x-fmls">FMLS #7404568</div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg')"></div><div class="mw"><div class="x-name">The River Club</div><div class="x-where"><b class="kw">Community</b> · Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$2.1M–$3.6M</b></span> · <span class="nw">A+ schools</span> · <span class="nw">13 min to I-85</span></div></div></div><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg')"></div><div class="mw"><div class="x-name">Harvest Park</div><div class="x-where"><b class="kw">Community</b> · Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$523K–$810K</b></span> · <span class="nw">A+ schools</span> · <span class="nw">6 min to I-85</span></div></div></div></div></div><div class="tabbar"><span>Feed</span><span>Search</span><span class=on>Saved</span><span>You</span></div></div><figcaption><b>这一版</b>：左边小照片放不下标签，种类写在第二行开头（深色），后面接 “Suwanee, GA”。每行少一行。</figcaption></figure></div>
+
+<h2>3　Saved 的 City</h2>
+<div class="pair"><figure><div class="phone"><div class="scr"><div class="sv-top"><div class="sv-title">Saved</div><span class="sv-btn">Compare</span></div><div class="sv-bar"><div class="seg"><span>Grid</span><span>List</span><span class=on>City</span></div><span class="sv-btn">Filter</span></div><div class="n-shead"><div><div class="n-sname">Suwanee</div><div class="n-smeta">2 homes · 3 communities</div></div><span class="n-scmp">Compare these 3 ›</span></div><div class="shelf"><div class="x-tile x-stile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"></div><div class="x-kind">Community</div><div class="x-name">Aberdeen</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile x-stile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"></div><div class="x-kind">Home for sale</div><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span></div><div class="x-fmls">FMLS #7404568</div></div><div class="x-tile x-stile"><div class="x-ph" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg')"></div><div class="x-kind">Community</div><div class="x-name">The River Club</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$2.1M–$3.6M</b></span> · <span class="nw">A+ schools</span></div></div></div></div><div class="tabbar"><span>Feed</span><span>Search</span><span class=on>Saved</span><span>You</span></div></div><figcaption><b>上一版</b></figcaption></figure><figure><div class="phone"><div class="scr"><div class="sv-top"><div class="sv-title">Saved</div><span class="sv-btn">Compare</span></div><div class="sv-bar"><div class="seg"><span>Grid</span><span>List</span><span class=on>City</span></div><span class="sv-btn">Filter</span></div><div class="n-shead"><div><div class="n-sname">Suwanee</div><div class="n-smeta">2 homes · 3 communities</div></div><span class="n-scmp">Compare these 3 ›</span></div><div class="shelf"><div class="x-tile x-stile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"><span class="ttag">Community</span></div><div class="x-name">Aberdeen</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span></div></div><div class="x-tile x-stile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"><span class="ttag">Home</span></div><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span></div><div class="x-fmls">FMLS #7404568</div></div><div class="x-tile x-stile"><div class="x-ph rel" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/5fe482f0-fa0b-46b3-bec3-3c7642c32731/06797d5d-30cf-4412-bc9a-14a46ce6d559.jpg')"><span class="ttag">Community</span></div><div class="x-name">The River Club</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$2.1M–$3.6M</b></span> · <span class="nw">A+ schools</span></div></div></div></div><div class="tabbar"><span>Feed</span><span>Search</span><span class=on>Saved</span><span>You</span></div></div><figcaption><b>这一版</b>：和 Grid 同一张卡。</figcaption></figure></div>
+
+<h2>4　地图下方的卡片</h2>
+<div class="pair"><figure><div class="phone"><div class="scr"><div class="mapbg"><i style="left:40px;top:120px"></i><i style="left:180px;top:200px"></i><i style="left:250px;top:90px"></i><i style="left:110px;top:300px"></i><u style="left:200px;top:260px">$685K</u><u style="left:60px;top:220px">$899K</u></div><div class="railwrap"><div class="x-railcard"><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"></div><div class="mw"><div class="x-kind">Community</div><div class="x-name">Aberdeen</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span> · <span class="nw">11 min to GA-400</span></div></div></div></div><div class="x-railcard"><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"></div><div class="mw"><div class="x-kind">Home for sale</div><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where">Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span> · <span class="nw">2,853 sqft</span></div><div class="x-fmls">FMLS #7404568</div></div></div></div></div></div><div class="tabbar"><span>Feed</span><span class=on>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>上一版</b></figcaption></figure><figure><div class="phone"><div class="scr"><div class="mapbg"><i style="left:40px;top:120px"></i><i style="left:180px;top:200px"></i><i style="left:250px;top:90px"></i><i style="left:110px;top:300px"></i><u style="left:200px;top:260px">$685K</u><u style="left:60px;top:220px">$899K</u></div><div class="railwrap"><div class="x-railcard"><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg')"></div><div class="mw"><div class="x-name">Aberdeen</div><div class="x-where"><b class="kw">Community</b> · Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$535K–$746K</b></span> · <span class="nw">A+ schools</span> · <span class="nw">11 min to GA-400</span></div></div></div></div><div class="x-railcard"><div class="x-row"><div class="x-th" style="background-image:url('https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/nextdoor/laurel-springs-2.jpg')"></div><div class="mw"><div class="x-name">1234 Oak Ridge Dr</div><div class="x-where"><b class="kw">Home</b> · Suwanee, GA</div><div class="x-facts"><span class="nw"><b class="g">$685,000</b></span> · <span class="nw">4 bd</span> · <span class="nw">3 ba</span> · <span class="nw">2,853 sqft</span></div><div class="x-fmls">FMLS #7404568</div></div></div></div></div></div><div class="tabbar"><span>Feed</span><span class=on>Search</span><span>Saved</span><span>You</span></div></div><figcaption><b>这一版</b>：和列表同样写法。</figcaption></figure></div>
+</body>
+</html>
