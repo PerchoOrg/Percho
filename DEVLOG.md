@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:20 UTC — phase928: Roswell re-made by the current city pipeline on an inactive copy — off air, comparison page
+
+**Objective**: owner: 「用现在的city 管线重做下一个城市 roswell」.
+**Actions**: `roswell-ga-preview` (inactive, Roswell's name / state / county / centre / boundary / website, no profile, no geo unit) — Roswell itself (film 19d00c3c, on show) untouched. `pnpm tour roswell-ga-preview --city --steps film --no-seedance`, once, no step failed (run ff30be91): research 309 s; resolve 19; profile 5 rankings, 6 history, 3 plans, 6 schools, 0 dropped; Place Photos 0 new (the places' photos were already in the shared library); Commons 20 for 4 places; Site Photos 64 from 23 pages; Homes 60 of 6 neighbourhoods, 2 filmed communities linked; tag 168 + 26; Pictures 14 wanted, 11 places, 7 Commons; script one draft, no notes — 11 lines, 33 shots of 14 places, Overview → Life → Schools → Commute → Homes; plan 33; generate 23 queued, 8 requeued, 1 Seedance shot as Ken Burns; assemble fca8b54c, Stream de970f48…, 33/33 shots, off air; page (21 schools, hazards, 6 places' sentences) on the copy's row.
+**Found in the cut** (frames every 2 s against the shot list; for the owner, nothing re-run): (1) ~35–39 s the City Hall line plays the green-domed Chaves County Courthouse of Roswell, New Mexico — the phase862 identity check that withdrew it went in phase905, and its verdict on the live city reads `approved`; (2) ~58 s Schools names and shows Milton High School, outside the city limits; (3) ~74–76 s Southern Post and ~92–94 s Harlow are architects' renderings (a CG building, a site plan), not photos.
+**Learned**: the plan's narration `startS/endS` add to 122 s but the Stream video is 106 s — so are the live Roswell (narration to 119 s, video 105.6 s) and Johns Creek v3 (106 s); read lengths from the stream, not the plan.
+**Page**: `demos/roswell-city-film-compare-v1` — both films and both scripts, the findings with the fix I would make.
+**Next steps**: his look; the three findings become rules on his word; the copy stays until he decides.
+
 ## 2026-12-11 06:00 UTC — phase927: Saved's Filter moves beside the view switch
 
 **Objective**: owner 「saved 页面右上角只留一个compare 另外一个filtering感觉可以移到下面某个地方？」.
