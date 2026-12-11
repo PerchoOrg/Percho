@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:35 UTC — phase929: a card for every figure a city film says — Roswell preview v2, 4 cards → 15
+
+**Objective**: owner on the Roswell preview (phase928): 「给的字幕太少了 有数字就多给几个」, then 「视频本身不错」 — more figure cards, the film otherwise as it is.
+**Found**: the script prompt said "At most one callout a line … Not every line needs one"; `timeCallouts` already places one card per shot.
+**Actions** (`city-script.ts`): the prompt now asks for a card for EVERY figure a line says (three at most a line, each on its own shot; years count). New `cards` step (`runCityCards`, `pnpm tour <slug> --city --steps cards --run <id>`, not in `film`): the film's lines and photos kept; one cheap call (`askJson`, the research model) names a card for each figure said, from the facts; code keeps only figures the facts hold, drops a source the facts do not name (first answer put "U.S. Census Bureau" on Google drive times — the prompt now says copy it or leave it out), and `addCallouts` puts each on a free shot as its words are spoken, leaving the cards already there in place (`placeCard` shared with `timeCallouts`; test in `city-script.test.ts`). Playbook §0 notes both.
+**Run** (ff30be91, roswell-ga-preview): cards 4 → 15 (19 mi, #3, 1839 ×3, 1853, 2024, 93.4%, 54 acres, 27 min, 31 min, 55 min, 2016, $567,100, 53 acres) — run twice: the first answer's guessed sources were taken off and the step run again from the four original cards; then plan, generate (0 clips — all reused), assemble bea428bf, Stream 06f3fa8b…, 33/33 shots, 106 s, off air. Frames at 1 fps: every card shows, in the order the lines say them.
+**Issues**: `pnpm tour` once failed to start in a background shell ("Command \"tour\" not found", nothing ran); run through `node_modules/.bin/tsx` directly.
+**Page**: `demos/roswell-city-film-compare-v2`. Phase928's three findings (Roswell NM courthouse, Milton High, two renderings) are still in the cut — not asked.
+
 ## 2026-12-11 06:25 UTC — phase930: `/about` as wide as the other pages
 
 **Objective**: owner 「landing page about页面宽度与其他保持一致」.
