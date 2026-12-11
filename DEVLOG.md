@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:59 UTC — phase926: the client's card — homes button first, Highlights / Map / Tools short at the foot
+
+**Objective**: owner 「把 xx homes for sale in your budget 做成一个button 放在highlights / map / tool 上面 / highlights 和tool太占地方了 能不能短一些 已经影响后面的like not for us … 或者放到最底下 并且这三个在网页里做成button 不要混在一起」.
+**Actions**: `/p/[code]` card order is now film → name, line, figures → "N homes for sale in your budget ›" (a full-width outlined button; the list opens under it) → Like / Not for us / Note → three separate outlined buttons Highlights · Map · Tools (green-filled when open). Highlights is one strip of at most 8 tiles, a kind at a time (`takeTurns`, tested), each tile saying its kind and distance; Tools is two rows of at most 8 icons, a group at a time. When there is more, "More in the Percho app ›" goes to the page's app link (`watchCta`, with its source).
+**Decisions**: the "more" link is plain and points at the app; what else to hold back for the app is put to the owner (his question 「哪些内容可以藏一部分 然后prompt download？」).
+
 ## 2026-12-11 05:55 UTC — phase925: `/agents` tells Community Picks
 
 **Objective**: owner 「更新agent landing page关于新的community picks feature」.
