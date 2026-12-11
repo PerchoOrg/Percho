@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:11 UTC — phase895.1: the project is back; migration pushed; our photo route and Community Picks v3 checked live
+
+**Timeline**: database, auth and storage answered 522 / 544 (`DatabaseTimeout`) from 2026-12-10 23:51 until 2026-12-11 02:09 UTC, about 2 h 20 min, though the spend cap went off around 01:15 — the owner then acted on the dashboard again (asked to restart / clear restrictions) and it came back between 02:08 and 02:09.
+**Checks after**: `echo | pnpm db:push` — "Applying migration 20261210234500_community_picks_saved.sql... Finished supabase db push." The app's feed as the app asks it (`videosOnly=1&videoFirst=1&listings=0`): stage 4 → 59 communities (stage 0–2 hold none by design). `/api/photo` on a real 1.67 MB photo (`poi/00126ec2…/55f3eebc.jpg`): square 480×480 20 KB 1.55 s cold, plate 640×427 29 KB, around 480×360 19 KB, full 1600×1200 283 KB; a second request is a CDN HIT in 0.09 s; unknown size 400, missing photo 404. While the project was down the route answered 404 (cached 60 s) — the original could not be read.
+**Community Picks v3, live, throwaway agent**: saved picks of 4 communities with one reason sent to two clients → two lists, own links, drafted titles ("Lily & Tom, 4 communities I'd love to show you"; Marcus's own title kept) and notes signed "— Test"; 11 communities refused (400); saved list "· 4 · sentTo 2"; react / seen / follow as before; detail: 1 like, 1 pass, 1 note, 1 watched, 1 follower, 1 fresh home; list rows carry `freshIds` and `marks` ("like* pass* - -"). `/p/<code>` at 390×1100: the letter (64 pt initials, title, note, signature, conditions), the reason under Harvest Park with the agent's small picture; no sideways scroll. Test agent, lists and saved picks deleted; the link 404s. Two other lists (with a follow and six reactions) are someone's own — left alone.
+**Monitoring**: a reminder is set for 2027-01-01 15:00 UTC to turn the spend cap back on after checking transformations are near 0.
+
 ## 2026-12-11 02:10 UTC — phase897: `--no-seedance` for a film run; production DB timed out 02:01–02:08 UTC
 
 **Objective**: owner picked option 1 for Johns Creek's preview — no research re-run, no Seedance bought.
