@@ -31,6 +31,14 @@ rotation, not on the way in.
 **Page**: `demos/roswell-city-film-compare-v1` — both films and both scripts, the findings with the fix I would make.
 **Next steps**: his look; the three findings become rules on his word; the copy stays until he decides.
 
+## 2026-12-11 06:10 UTC — phase929: `/agents` Community Picks shows a list of three; a hero button to it
+
+**Objective**: owner on phase925 live: 「Community Picks 要展现多个communities的感觉 你只放了一个」; 「最上面要加一个 关于 community pick button」. _First written as phase928; that number went to the Roswell comparison first._ (Also asked the page's old title — unchanged: "Percho for agents", h1 "The neighborhoods you sell, ready to send.")
+**Actions**: `app/(site)/agents/page.tsx` — `PicksPage` redrawn: the letter's head (agent row, title, criteria) over three place cards side by side (`PICKED`: Windward, White Columns, Vickery), each with its cover, "Explore this neighborhood" (the page's own words since phase908), figures, the homes button (phase926's look) and Like / Not for us / Note — Windward liked with Emily's line, Vickery passed, White Columns unanswered. The four steps sit under it in a row. Hero: "See Community Picks" (`#picks`) beside "Get the iPhone app"; the Spotlight link shortened to "See Spotlights" so the three fit one row at 1280. `site.css` — `pick-*` rewritten: a grey panel; cards in a row that scrolls sideways on a phone (80% wide, the next one showing), three columns from 900 px; steps four columns there. New `public/site/agents/c-white-columns.jpg`, `c-vickery.jpg` — the two communities' covers (900 px), as the home page already shows them.
+**Decisions**: the three were picked off the finder for the example's own conditions (houses, $750K – $1.5M): all on GA-400, each card's figures as production gives them ($1M / A+ / 3 min; $1.2M / A+ / 20 min; $1.2M / A / 11 min). Homes counts and answers are made up, as the clients are. Covers checked side by side (lake from the air, an entrance bed, a lake at dusk): not alike.
+**Resolution**: typecheck clean, biome clean on the two files; checked on local `next dev` in headless Chrome at 1280 and 500 wide.
+**Next steps**: the OTA that brings the Agent tab (still not out), so the page's promise holds.
+
 ## 2026-12-11 06:00 UTC — phase927: Saved's Filter moves beside the view switch
 
 **Objective**: owner 「saved 页面右上角只留一个compare 另外一个filtering感觉可以移到下面某个地方？」.

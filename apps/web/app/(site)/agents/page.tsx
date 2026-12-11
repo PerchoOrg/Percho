@@ -54,56 +54,106 @@ const PICKS_HOW = [
 ] as const;
 
 /**
+ * The three places on the example list, with each card's own figures
+ * (production, 2026-12-11; all three in the list's $750K – $1.5M). The homes
+ * counts and the answers are made up, as Emily's clients are.
+ */
+const PICKED = [
+  {
+    name: 'Windward',
+    place: 'Alpharetta, GA',
+    cover: 'p7.jpg',
+    why: 'The lake is why people stay.',
+    figures: [
+      ['$1M', 'asking'],
+      ['A+', 'schools'],
+      ['3 min', 'to GA-400'],
+    ],
+    homes: 4,
+    answer: 'like',
+  },
+  {
+    name: 'White Columns',
+    place: 'Alpharetta, GA',
+    cover: 'c-white-columns.jpg',
+    why: null,
+    figures: [
+      ['$1.2M', 'asking'],
+      ['A+', 'schools'],
+      ['20 min', 'to GA-400'],
+    ],
+    homes: 2,
+    answer: null,
+  },
+  {
+    name: 'Vickery',
+    place: 'Cumming, GA',
+    cover: 'c-vickery.jpg',
+    why: null,
+    figures: [
+      ['$1.2M', 'asking'],
+      ['A', 'schools'],
+      ['11 min', 'to GA-400'],
+    ],
+    homes: 3,
+    answer: 'pass',
+  },
+] as const;
+
+/**
  * The client's page of a Community Picks list (`/p/<code>`), drawn rather than
- * captured: Emily's clients are invented, as she is; Windward's figures are its
- * card's own (production, 2026-12-11).
+ * captured: the letter's head, then a card per place side by side (the page
+ * stacks them; side by side shows it is a list at a glance). Emily's clients
+ * are invented, as she is.
  */
 function PicksPage() {
   return (
     <div className="pick-page" aria-hidden="true">
-      <div className="pick-agent">
-        <i>EC</i>
-        <div>
-          <b>Emily Carter</b>
-          <span>Northside Realty</span>
+      <div className="pick-head">
+        <div className="pick-agent">
+          <i>EC</i>
+          <div>
+            <b>Emily Carter</b>
+            <span>Northside Realty</span>
+          </div>
+          <em>Text</em>
+          <em>Call</em>
         </div>
-        <em>Text</em>
-        <em>Call</em>
-      </div>
-      <div className="pick-body">
         <b className="pick-title">Lily &amp; Tom, 3 neighborhoods I&apos;d love to show you</b>
         <p className="pick-crit">Houses · $750K – $1.5M</p>
-        <div className="pick-card">
-          <div className="pick-cover">
-            <img src={`${MEDIA}/p7.jpg`} alt="" />
-            <span>▶ Watch the tour</span>
-          </div>
-          <div className="pick-in">
-            <b>Windward</b>
-            <span className="pick-place">Alpharetta, GA</span>
-            <p className="pick-why">
-              <i>EC</i>“The lake is why people stay.”
-            </p>
-            <div className="pick-figs">
-              {[
-                ['$1M', 'asking'],
-                ['A+', 'schools'],
-                ['3 min', 'to GA-400'],
-              ].map(([v, l]) => (
-                <span key={l}>
-                  <b>{v}</b>
-                  {l}
-                </span>
-              ))}
+      </div>
+      <div className="pick-cards">
+        {PICKED.map((c) => (
+          <div key={c.name} className="pick-card">
+            <div className="pick-cover">
+              <img src={`${MEDIA}/${c.cover}`} alt="" />
+              <span>▶ Explore this neighborhood</span>
             </div>
-            <p className="pick-homes">4 homes for sale in your budget ›</p>
-            <div className="pick-say">
-              <span className="on">♥ Like</span>
-              <span>✕ Not for us</span>
-              <span>Note</span>
+            <div className="pick-in">
+              <b>{c.name}</b>
+              <span className="pick-place">{c.place}</span>
+              {c.why ? (
+                <p className="pick-why">
+                  <i>EC</i>“{c.why}”
+                </p>
+              ) : null}
+              <div className="pick-figs">
+                {c.figures.map(([v, l]) => (
+                  <span key={l}>
+                    <b>{v}</b>
+                    {l}
+                  </span>
+                ))}
+              </div>
+              <p className="pick-homes">{c.homes} homes for sale in your budget ›</p>
+              <div className="pick-say">
+                <span className={c.answer === 'like' ? 'like' : ''}>♥ Like</span>
+                <span className={c.answer === 'pass' ? 'pass' : ''}>✕ Not for us</span>
+                <span>Note</span>
+              </div>
             </div>
           </div>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -133,8 +183,11 @@ export default function AgentsPage() {
               <AppLink source="landing-agents" className="btn">
                 Get the iPhone app
               </AppLink>
+              <a className="btn line" href="#picks">
+                See Community Picks
+              </a>
               <a className="btn line" href="#spotlight">
-                See how a Spotlight is made
+                See Spotlights
               </a>
             </div>
             <AppNote>Free on the App Store. Everything is done on your phone.</AppNote>
@@ -164,17 +217,15 @@ export default function AgentsPage() {
             Pick the neighborhoods that fit what your client wants. They watch each tour, tell you
             what they think, and see the homes for sale in their budget.
           </p>
-          <div className="picks">
-            <PicksPage />
-            <ol className="pick-how">
-              {PICKS_HOW.map((s) => (
-                <li key={s.title}>
-                  <b>{s.title}</b>
-                  <span>{s.text}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <PicksPage />
+          <ol className="pick-how">
+            {PICKS_HOW.map((s) => (
+              <li key={s.title}>
+                <b>{s.title}</b>
+                <span>{s.text}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
