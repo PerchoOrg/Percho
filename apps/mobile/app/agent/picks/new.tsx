@@ -16,8 +16,10 @@
  *      button to generate community picks, preview as client, and send (don't
  *      use email for now, an extra step) 并且应该有一个button可以完成这个流程」):
  *      Create picks makes that client's list; then Preview as client opens
- *      the real page (`?preview=1`, which records nothing), Send link opens
- *      the share sheet, and Done ends the flow.
+ *      the real page (`?preview=1`, which records nothing) and Send link
+ *      opens the share sheet. When the sheet closes the next client is up, and
+ *      after the last the flow ends on the Agent tab (phase913; owner: 「不要
+ *      那个done 很丑 send 结束后就自动返回到agent页面」).
  *
  * A client's list is made by Create picks, from the draft as it stands; the
  * first one also saves the picks. Preview and Send bring it up to date with
@@ -88,7 +90,6 @@ import {
 	usePicksDraft,
 } from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
-import { textStyles } from "../../../theme/typography";
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
@@ -312,19 +313,30 @@ export default function SendPicksScreen() {
 		if (pick) void openLink(`${pick.url}?preview=1`);
 	};
 
-	/** The link through the share sheet; then on to the next client not yet sent. */
+	/** The flow is over: the draft is cleared and the Agent tab shows. */
+	const finish = () => {
+		resetDraft(userId);
+		if (router.canDismiss()) router.dismissAll();
+		router.navigate("/(tabs)/agent");
+	};
+
+	/**
+	 * The link through the share sheet; then the next client not yet sent, or
+	 * the Agent tab. Any close of the sheet counts as sent: iOS reports some
+	 * real shares as dismissed (phase911's "stuck on the last page").
+	 */
 	const share = async () => {
 		const client = d.clients[active];
 		const pick = await listNow();
 		if (!client || !pick) return;
-		const shared = await Share.share({
-			message: sendText(pick.title, pick.url),
-		}).catch(() => null);
-		if (!shared || shared.action === Share.dismissedAction) return;
+		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
+			() => null,
+		);
 		const sent = [...new Set([...now().sent, client])];
 		set({ sent });
 		const next = now().clients.findIndex((c) => !sent.includes(c));
 		if (next >= 0) setActive(next);
+		else finish();
 	};
 
 	/**
@@ -346,15 +358,9 @@ export default function SendPicksScreen() {
 		}),
 	).current;
 
-	const finish = () => {
-		resetDraft(userId);
-		router.back();
-	};
-
 	const activeClient = d.clients[active] ?? d.clients[0] ?? "";
 	const who = activeClient ? greetingName(activeClient) : "";
 	const made = Boolean(d.lists[activeClient]);
-	const anyMade = Object.keys(d.lists).length > 0;
 
 	return (
 		<KeyboardAvoidingView
@@ -476,7 +482,7 @@ export default function SendPicksScreen() {
 					bottom={insets.bottom}
 				/>
 			) : made ? (
-				<View style={[ui.foot, { paddingBottom: insets.bottom + 4 }]}>
+				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					<View style={styles.pair}>
 						<Pressable
 							style={[ui.ghost, styles.half]}
@@ -503,15 +509,9 @@ export default function SendPicksScreen() {
 							)}
 						</Pressable>
 					</View>
-					<DoneButton onPress={finish} />
 				</View>
 			) : (
-				<View
-					style={[
-						ui.foot,
-						{ paddingBottom: insets.bottom + (anyMade ? 4 : 12) },
-					]}
-				>
+				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					<Pressable
 						style={[ui.cta, busy && ui.ctaOff]}
 						onPress={create}
@@ -528,8 +528,6 @@ export default function SendPicksScreen() {
 							</Text>
 						)}
 					</Pressable>
-					{/* Another client's list is made: the flow can end here too. */}
-					{anyMade ? <DoneButton onPress={finish} /> : null}
 				</View>
 			)}
 
@@ -561,24 +559,8 @@ export default function SendPicksScreen() {
 	);
 }
 
-/** Ends the flow, whatever is left unsent (owner: 「应该有一个button可以完成这个流程」). */
-function DoneButton({ onPress }: { onPress: () => void }) {
-	return (
-		<Pressable
-			style={styles.done}
-			onPress={onPress}
-			hitSlop={6}
-			accessibilityRole="button"
-		>
-			<Text style={styles.doneTxt}>Done</Text>
-		</Pressable>
-	);
-}
-
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	done: { alignItems: "center", justifyContent: "center", height: 48 },
-	doneTxt: { ...textStyles.headline, color: colors.accent },
 	pair: { flexDirection: "row", gap: 10 },
 	half: { flex: 1 },
 });

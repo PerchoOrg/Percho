@@ -23,7 +23,7 @@ import {
 	pickStatus,
 	pickSummary,
 } from "../../lib/agent/picks";
-import { colors, explore, radii } from "../../theme/tokens";
+import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /** Covers drawn before "+n". */
@@ -91,7 +91,20 @@ export function PickRow({ pick }: { pick: PickListItem }) {
 				</View>
 			) : null}
 			<Text style={styles.summary} numberOfLines={1}>
-				{pickSummary(pick)}
+				{/* The hearts red, as everywhere in the app (phase913; owner:
+				    「agent community picks preview的爱心是黑色的」). */}
+				{pickSummary(pick)
+					.split(/(♥)/)
+					.map((part, i) =>
+						part === "♥" ? (
+							// biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one fixed line
+							<Text key={i} style={styles.heart}>
+								♥
+							</Text>
+						) : (
+							part
+						),
+					)}
 			</Text>
 		</Pressable>
 	);
@@ -171,7 +184,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	like: { backgroundColor: colors.neg },
+	like: { backgroundColor: redline.saved },
 	pass: { backgroundColor: colors.ink2 },
 	markTxt: {
 		color: colors.onCard,
@@ -180,6 +193,7 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 	},
 	more: { ...textStyles.footnote, color: colors.ink3, marginLeft: 2 },
+	heart: { color: redline.saved },
 	summary: {
 		...textStyles.footnote,
 		color: colors.ink2,
