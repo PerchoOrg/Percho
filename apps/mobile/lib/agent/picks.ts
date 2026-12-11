@@ -69,6 +69,31 @@ export function sendText(message: string, url: string): string {
 	return said ? `${said}\n\n${url}` : url;
 }
 
+/**
+ * The line new homes go with, naming where they are (phase947): "A new home
+ * just listed in Hillbrooke.", "3 new homes just listed in Hillbrooke and
+ * Windward.", "5 new homes just listed in 3 of your communities."
+ */
+export function newHomesMessage(homes: number, places: readonly string[]) {
+	const what = homes === 1 ? "A new home" : `${homes} new homes`;
+	const named = places.filter(Boolean);
+	const where =
+		named.length === 0
+			? "your picks"
+			: named.length === 1
+				? named[0]
+				: named.length === 2
+					? `${named[0]} and ${named[1]}`
+					: `${named.length} of your communities`;
+	return `${what} just listed in ${where}.`;
+}
+
+/** "A+ schools" → A+ over "schools"; "6 min to I-85" → 6 min over "to I-85" (as the web card). */
+export function figureParts(fact: string): { value: string; label: string } {
+	const m = /^(\S+(?: min)?)\s+(.*)$/.exec(fact);
+	return { value: m?.[1] ?? fact, label: m?.[2] ?? "" };
+}
+
 export function initials(name: string): string {
 	return name
 		.split(/\s+/)

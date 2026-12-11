@@ -5,6 +5,11 @@
  * line, send. It goes by the share sheet with the list's link; on the
  * client's page the sent homes are marked NEW. Unticked homes are passed over
  * and not offered again. Backing out changes nothing.
+ *
+ * The homes stand under their community (phase947; owner: 「和community要关联
+ * 一下」): its cover, name, figures and what the client said of it (liked /
+ * passed), the header opening the community's page. The message names the
+ * communities of the ticked homes until the agent edits it.
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -33,9 +38,16 @@ import {
 	getPick,
 	sendPickHomes,
 } from "../../../lib/agent/api";
-import { ago, dollars, homeSpecs, sendText } from "../../../lib/agent/picks";
+import {
+	ago,
+	dollars,
+	figuresLine,
+	homeSpecs,
+	newHomesMessage,
+	sendText,
+} from "../../../lib/agent/picks";
 import { useAgentStore } from "../../../state/agent";
-import { colors, radii } from "../../../theme/tokens";
+import { colors, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
 export default function SendHomesScreen() {
@@ -45,6 +57,8 @@ export default function SendHomesScreen() {
 	const [pick, setPick] = useState<PickDetail | null>(null);
 	const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
 	const [message, setMessage] = useState("");
+	/** The message follows the ticks until the agent writes their own. */
+	const [edited, setEdited] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 
@@ -56,14 +70,7 @@ export default function SendHomesScreen() {
 				router.back();
 				return;
 			}
-			const p = r.data.pick;
-			setPick(p);
-			const n = p.fresh.length;
-			setMessage(
-				n === 1
-					? "A new home just listed in your picks."
-					: `${n} new homes just listed in your picks.`,
-			);
+			setPick(r.data.pick);
 		});
 	}, [id]);
 
@@ -82,12 +89,40 @@ export default function SendHomesScreen() {
 
 	const sent = pick.fresh.filter((h) => !left.has(h.id)).map((h) => h.id);
 	const skipped = pick.fresh.filter((h) => left.has(h.id)).map((h) => h.id);
-	const nameOf = (communityId: string) =>
-		pick.places.find((p) => p.id === communityId)?.name ?? "";
+	// Each community with new homes, in the list's order; a home whose
+	// community is not on the list (should not happen) goes in a group of its own.
+	const groups = [
+		...pick.places.map((place) => ({
+			place,
+			homes: pick.fresh.filter((h) => h.communityId === place.id),
+		})),
+		{
+			place: null,
+			homes: pick.fresh.filter(
+				(h) => !pick.places.some((p) => p.id === h.communityId),
+			),
+		},
+	].filter((g) => g.homes.length > 0);
+	const said = edited
+		? message
+		: newHomesMessage(
+				sent.length,
+				groups
+					.filter((g) => g.homes.some((h) => !left.has(h.id)))
+					.map((g) => g.place?.name ?? ""),
+			);
+	const firstName = pick.clientName.split(" ")[0] ?? pick.clientName;
+	const toggle = (homeId: string) =>
+		setLeft((s) => {
+			const next = new Set(s);
+			if (next.has(homeId)) next.delete(homeId);
+			else next.add(homeId);
+			return next;
+		});
 
 	const send = async () => {
 		const shared = await Share.share({
-			message: sendText(message, pick.url),
+			message: sendText(said, pick.url),
 		}).catch(() => null);
 		if (!shared || shared.action === Share.dismissedAction) return;
 		setBusy(true);
@@ -122,57 +157,100 @@ export default function SendHomesScreen() {
 				<PageTitle flush onLayout={onTitleLayout}>
 					{title}
 				</PageTitle>
-				{pick.fresh.length === 0 ? (
-					<Text style={styles.sub}>Nothing new since you last sent.</Text>
-				) : null}
-				{pick.fresh.map((h) => {
-					const on = !left.has(h.id);
-					return (
-						<Pressable
-							key={h.id}
-							style={styles.home}
-							onPress={() =>
-								setLeft((s) => {
-									const next = new Set(s);
-									if (next.has(h.id)) next.delete(h.id);
-									else next.add(h.id);
-									return next;
-								})
-							}
-							accessibilityRole="checkbox"
-							accessibilityState={{ checked: on }}
-						>
-							<View style={[styles.tick, !on && styles.tickOff]}>
-								{on ? <Text style={styles.tickTxt}>✓</Text> : null}
-							</View>
-							{h.photo ? (
-								<Image source={{ uri: h.photo }} style={styles.photo} />
-							) : (
-								<View style={styles.photo} />
-							)}
-							<View style={styles.homeText}>
-								<Text style={styles.price}>{dollars(h.price)}</Text>
-								<Text style={styles.line} numberOfLines={1}>
-									{[nameOf(h.communityId), homeSpecs(h)]
-										.filter(Boolean)
-										.join(" · ")}
-								</Text>
-								{h.address ? (
-									<Text style={styles.line} numberOfLines={1}>
-										{h.address}
+				<Text style={styles.sub}>
+					{pick.fresh.length === 0
+						? "Nothing new since you last sent."
+						: `In ${pick.title} · since you last sent`}
+				</Text>
+				{groups.map(({ place, homes }) => (
+					<View key={place?.id ?? "other"} style={styles.group}>
+						{place ? (
+							<Pressable
+								style={styles.place}
+								onPress={() =>
+									router.push({
+										pathname: "/community/[slug]",
+										params: { slug: place.slug },
+									})
+								}
+								accessibilityRole="button"
+								accessibilityLabel={place.name}
+							>
+								<Image source={{ uri: place.cover }} style={styles.cover} />
+								<View style={styles.placeText}>
+									<Text style={styles.placeName} numberOfLines={1}>
+										{place.name}
 									</Text>
-								) : null}
-								<Text style={styles.small}>Listed {ago(h.listedAt)}</Text>
-							</View>
-						</Pressable>
-					);
-				})}
+									<Text style={styles.line} numberOfLines={1}>
+										{place.place}
+									</Text>
+									<Text
+										style={styles.figures}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={0.7}
+									>
+										{figuresLine(place.price, place.facts)}
+									</Text>
+								</View>
+								<Verdict
+									verdict={place.reaction?.verdict ?? null}
+									who={firstName}
+								/>
+							</Pressable>
+						) : null}
+						<Text style={styles.count}>
+							{homes.length} new{" "}
+							{place && place.homes > homes.length
+								? `· ${place.homes} for sale in budget`
+								: homes.length === 1
+									? "home"
+									: "homes"}
+						</Text>
+						{homes.map((h) => {
+							const on = !left.has(h.id);
+							return (
+								<Pressable
+									key={h.id}
+									style={styles.home}
+									onPress={() => toggle(h.id)}
+									accessibilityRole="checkbox"
+									accessibilityState={{ checked: on }}
+								>
+									{h.photo ? (
+										<Image source={{ uri: h.photo }} style={styles.photo} />
+									) : (
+										<View style={styles.photo} />
+									)}
+									<View style={styles.homeText}>
+										<Text style={styles.price}>{dollars(h.price)}</Text>
+										<Text style={styles.line} numberOfLines={1}>
+											{homeSpecs(h)}
+										</Text>
+										{h.address ? (
+											<Text style={styles.line} numberOfLines={1}>
+												{h.address}
+											</Text>
+										) : null}
+										<Text style={styles.small}>Listed {ago(h.listedAt)}</Text>
+									</View>
+									<View style={[styles.tick, !on && styles.tickOff]}>
+										{on ? <Text style={styles.tickTxt}>✓</Text> : null}
+									</View>
+								</Pressable>
+							);
+						})}
+					</View>
+				))}
 				<View style={styles.field}>
 					<Text style={styles.fieldLabel}>Your message</Text>
 					<TextInput
 						style={styles.fieldInput}
-						value={message}
-						onChangeText={setMessage}
+						value={said}
+						onChangeText={(t) => {
+							setEdited(true);
+							setMessage(t);
+						}}
 						multiline
 						maxLength={1000}
 					/>
@@ -208,16 +286,81 @@ export default function SendHomesScreen() {
 	);
 }
 
+/** What the client said of the community on the list, if anything. */
+function Verdict({
+	verdict,
+	who,
+}: {
+	verdict: "like" | "pass" | null;
+	who: string;
+}) {
+	if (!verdict) return null;
+	const like = verdict === "like";
+	return (
+		<View style={[styles.verdict, like ? styles.verdictLike : null]}>
+			<Text style={[styles.verdictTxt, like ? styles.heart : null]}>
+				{like ? `♥ ${who} liked` : `✕ ${who} passed`}
+			</Text>
+		</View>
+	);
+}
+
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
 	body: { paddingHorizontal: 20, paddingBottom: 24 },
-	sub: { ...textStyles.body, color: colors.ink2, marginVertical: 16 },
+	sub: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
+	group: {
+		marginTop: 16,
+		borderRadius: radii.tile + 4,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		backgroundColor: colors.surface,
+		overflow: "hidden",
+	},
+	place: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		padding: 12,
+		backgroundColor: colors.surface2,
+	},
+	cover: {
+		width: 64,
+		height: 64,
+		borderRadius: 10,
+		backgroundColor: colors.border,
+	},
+	placeText: { flex: 1, minWidth: 0 },
+	placeName: { ...textStyles.sectionHead, color: colors.ink },
+	figures: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink,
+		marginTop: 2,
+	},
+	verdict: {
+		alignSelf: "flex-start",
+		borderRadius: radii.pill,
+		paddingHorizontal: 9,
+		paddingVertical: 4,
+		backgroundColor: colors.bg,
+	},
+	verdictLike: { backgroundColor: "#FDECEE" },
+	verdictTxt: { ...textStyles.caption, color: colors.ink2 },
+	heart: { color: redline.saved },
+	count: {
+		...textStyles.caption,
+		color: colors.accent,
+		paddingHorizontal: 12,
+		paddingTop: 12,
+	},
 	home: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 10,
-		paddingVertical: 10,
+		gap: 12,
+		marginHorizontal: 12,
+		paddingVertical: 12,
 		borderBottomWidth: StyleSheet.hairlineWidth,
 		borderBottomColor: colors.border,
 	},
@@ -236,8 +379,8 @@ const styles = StyleSheet.create({
 	},
 	tickTxt: { color: colors.onCard, fontSize: 14, fontWeight: "700" },
 	photo: {
-		width: 84,
-		height: 64,
+		width: 112,
+		height: 84,
 		borderRadius: 9,
 		backgroundColor: colors.surface2,
 	},

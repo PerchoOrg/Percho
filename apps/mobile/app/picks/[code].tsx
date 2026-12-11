@@ -28,6 +28,11 @@ import {
  * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): a heart likes and saves
  * the place, a pass hides it, as a card's buttons do (`state/verdict.ts`); and
  * the answers given on the web page before are taken in when the list opens.
+ *
+ * A card runs as the web page's does since phase926 (phase947): name, the
+ * agent's line, the three figures as tiles, "N homes for sale in your budget"
+ * as a full-width button, the answers, then "Explore this neighborhood" at
+ * the foot — the app's own page standing for the web's Highlights / Map / Tools.
  */
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
@@ -38,7 +43,7 @@ import {
 } from "../../hooks/use-page-collapse";
 import {
 	dollars,
-	figuresLine,
+	figureParts,
 	homeSpecs,
 	initials,
 } from "../../lib/agent/picks";
@@ -300,41 +305,21 @@ function PlaceCard({
 						<Text style={styles.reasonTxt}>“{place.reason}”</Text>
 					</View>
 				) : null}
-				<Text
-					style={styles.figures}
-					numberOfLines={1}
-					adjustsFontSizeToFit
-					minimumFontScale={0.7}
-				>
-					{figuresLine(place.price, place.facts)}
-				</Text>
-
-				{/* Its own page in the app: the film's places, the map, the tools. */}
-				<Pressable
-					style={styles.explore}
-					onPress={() =>
-						router.push(
-							city
-								? { pathname: "/city/[slug]", params: { slug: place.slug } }
-								: {
-										pathname: "/community/[slug]",
-										params: { slug: place.slug },
-									},
-						)
-					}
-					accessibilityRole="button"
-				>
-					<Text style={styles.exploreTxt}>
-						{city ? "Explore this city ›" : "Explore this neighborhood ›"}
-					</Text>
-				</Pressable>
+				<View style={styles.figures}>
+					{place.price ? <Figure value={place.price} label="asking" /> : null}
+					{place.facts.slice(0, 2).map((f) => (
+						<Figure key={f} {...figureParts(f)} />
+					))}
+				</View>
 
 				{city ? null : homes.length > 0 ? (
 					<Pressable
+						style={styles.homesBtn}
 						onPress={() => setHomesOpen((o) => !o)}
 						accessibilityRole="button"
+						accessibilityState={{ expanded: homesOpen }}
 					>
-						<Text style={styles.homesLink}>
+						<Text style={styles.homesTxt}>
 							{homes.length} {homes.length === 1 ? "home" : "homes"} for sale in
 							your budget {homesOpen ? "▾" : "›"}
 						</Text>
@@ -445,7 +430,41 @@ function PlaceCard({
 				) : saved ? (
 					<Text style={styles.savedNote}>“{saved}”</Text>
 				) : null}
+
+				{/* Its own page in the app: the film's places, the map, the tools — the
+				    web card's Highlights / Map / Tools, at the foot as there. */}
+				<Pressable
+					style={styles.explore}
+					onPress={() =>
+						router.push(
+							city
+								? { pathname: "/city/[slug]", params: { slug: place.slug } }
+								: {
+										pathname: "/community/[slug]",
+										params: { slug: place.slug },
+									},
+						)
+					}
+					accessibilityRole="button"
+				>
+					<Text style={styles.exploreTxt}>
+						{city ? "Explore this city ›" : "Explore this neighborhood ›"}
+					</Text>
+				</Pressable>
 			</View>
+		</View>
+	);
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+	return (
+		<View style={styles.figure}>
+			<Text style={styles.figureValue} numberOfLines={1}>
+				{value}
+			</Text>
+			<Text style={styles.figureLabel} numberOfLines={1}>
+				{label}
+			</Text>
 		</View>
 	);
 }
@@ -560,26 +579,36 @@ const styles = StyleSheet.create({
 		marginTop: 10,
 	},
 	reasonTxt: { ...textStyles.footnote, color: colors.ink, flex: 1 },
-	figures: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink,
-		marginTop: 10,
+	figures: { flexDirection: "row", gap: 8, marginTop: 10 },
+	figure: {
+		flex: 1,
+		minWidth: 0,
+		backgroundColor: colors.surface2,
+		borderRadius: 8,
+		paddingHorizontal: 10,
+		paddingVertical: 6,
 	},
+	figureValue: { ...textStyles.headline, color: colors.ink },
+	figureLabel: { ...textStyles.note, color: colors.ink2 },
 	explore: {
-		marginTop: 12,
+		marginTop: 14,
 		borderRadius: radii.btn,
 		backgroundColor: colors.accent,
 		paddingVertical: 12,
 		alignItems: "center",
 	},
 	exploreTxt: { ...textStyles.headline, color: colors.onCard },
-	homesLink: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.accent,
+	homesBtn: {
 		marginTop: 12,
+		minHeight: 48,
+		borderRadius: radii.btn,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 12,
 	},
+	homesTxt: { ...textStyles.headline, color: colors.accent },
 	homesNone: { ...textStyles.footnote, color: colors.ink2, marginTop: 12 },
 	home: {
 		flexDirection: "row",
