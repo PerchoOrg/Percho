@@ -1574,7 +1574,7 @@ ${lines
 FACTS:
 ${JSON.stringify(facts)}
 
-Give a card for EVERY figure a line says aloud that has no card yet — amounts, percentages, ranks, minutes, miles, acres, counts, years. Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. At most three cards a line, counting the ones it has.
+Give a card for EVERY figure a line says aloud that has no card yet — amounts, percentages, ranks, minutes, miles, acres, counts, years. Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. At most three cards a line, counting the ones it has. "source" is the source FACTS names for that figure, copied; leave it out when its entry names none — never guess one.
 
 Answer JSON only:
 { "cards": [ { "line": 1, "type": "stat", "big": "the figure, at most 12 characters (\\"$567,100\\", \\"#3\\", \\"1839\\", \\"54 acres\\")", "label": "what it is, at most 64 characters", "source": "who says so, at most 48 characters", "said": "the words of the line that say this figure, copied exactly" } ] }`,
@@ -1582,13 +1582,18 @@ Answer JSON only:
   );
   if (!asked.ok) return { error: 'cards_failed', message: asked.error };
   const known = new Set(figuresIn(JSON.stringify(facts)));
+  const factsText = JSON.stringify(facts).toLowerCase();
   const answered = ((asked.value as { cards?: unknown[] }).cards ?? []).flatMap((c) => {
     const card = c as Record<string, unknown>;
     const parsed = cityFilmCalloutSchema.safeParse({
       type: 'stat',
       big: card.big,
       label: card.label,
-      ...(typeof card.source === 'string' ? { source: card.source.slice(0, 48) } : {}),
+      // A source the facts do not name is a guess (a drive time came back
+      // "U.S. Census Bureau"): left off.
+      ...(typeof card.source === 'string' && factsText.includes(card.source.toLowerCase())
+        ? { source: card.source.slice(0, 48) }
+        : {}),
     });
     const line = Number(card.line);
     if (!parsed.success || !Number.isInteger(line) || typeof card.said !== 'string') return [];
