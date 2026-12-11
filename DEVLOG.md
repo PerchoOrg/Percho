@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:28 UTC — phase896: Agent page and Send picks v4 — design, awaiting the owner
+
+**Objective**: owner, with a screenshot of the Agent tab on Metro: 「Can you resign this page?」, 「为啥第一个pick是浅颜色的？」, 「preview应该也显示pick的名字」, 「重新设计四个步骤create picks 重点主要是ui上和用的话 功能还是可以的」.
+**Why the first list was pale**: S3 faded the covers of communities the client had not looked at; "test2" was opened but no tour watched, so all ten covers were at 45%. It read as disabled.
+**Design** (a Claude page, https://claude.ai/artifact/4XGyqSwxmBiyKEqmJgAoGv — percho.co demo pages did not open for him on 2026-12-10): Agent page A (recommended) — the big button, a green "2 new homes to send · Review" line when any wait, each client a small card (name + status, the picks' name, full-colour covers with ♥ / ✕ only, "♥ 2 · ✕ 1 · 1 note · watched 4 of 5"), Spotlights below with the Live label top left, closed lists in their own faded group at the end; B — two segments (Picks / Spotlights) and a floating "+ Send picks". Send picks — a progress bar named Clients · Communities · Name · Message; clients by a search box ("+ Add “Jen” as a new client", chosen ones as green chips); communities as cards with large covers, Find new / My saved picks, a bottom tray of chosen covers "4 of 10"; Name with "Only you see this name…" and a line per community with ready phrases from the card's own figures; Message as a letter card with the agent's picture, clients switched by avatar, "Tell me about new homes", "Preview as …", "Send to …"; a "Sent to 2 clients" screen. A table of the wording changes.
+**Asked**: A or B; the four steps 「可以」 or which to change.
+
 ## 2026-12-11 02:23 UTC — phase899: the city script writes ONE draft; a broken rule stops it for review
 
 **Objective**: owner on phase898's report (two drafts again): 「为啥还是2稿？只跑一次！ 为啥空答案？思考额度上限是多少？」.
