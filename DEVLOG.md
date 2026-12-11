@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 00:30 UTC — phase958: demo v3 — word tags, one line fewer
+
+**Objective**: owner on v2's marks: 「不好 不要图标 还是文字tag」.
+**Actions**: `apps/web/public/demos/place-rows-v3/index.html` — v1 against v3 on Saved Grid / List / City and the map rail. Tiles: a small white word tag on the photo's top-left ("Community" / "City" / "Home", sentence case, radius 6 — not v0's uppercase pill). Rows (thumb too small for a tag): the word leads line two in ink 600, "Community · Suwanee, GA". "Home for sale" → "Home". Finder grid and typed-search rows carry no tag (all communities / grouped by kind).
+**Decisions**: marks dropped for good (memory: kind labels are words). v2's page stays up as the record.
+**Not done**: no app code — awaits 「做」.
+
 ## 2026-12-12 00:10 UTC — phase958: demo v2 — marks instead of kind words
 
 **Objective**: owner on v1: 「community city home能做成某种不用文字但是能让人一眼就知道的tag或者符号吗？文字有点多」.
