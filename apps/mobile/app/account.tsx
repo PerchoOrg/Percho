@@ -7,13 +7,19 @@
  *
  * An agent's page IS their card (phase935; owner 2026-12-10: 「如果是agent
  * 直接显示agent card的内容不要再加一层 包括personal voice 这里只留账号相关
- * 的」): the photo and the fields (`components/agent/AgentCardForm.tsx`),
- * then Personal Voice. Until then the card was a header row that opened
+ * 的」): the photo and the fields (`components/agent/AgentCardForm.tsx`).
+ * Until then the card was a header row that opened
  * `/agent/join`, with "Agent card" and "Personal Voice" rows beside the
  * account's own (phase674–675). The card saves itself as it is typed
  * (phase940; owner: 「不要有save button 默认自动保存」).
  *
- * Under it, the account and nothing else:
+ * Under it, "Settings" (phase942; owner: 「下面subtitle 的account 改成
+ * settings personal voice放到setting里面」 — the head read "Account" and
+ * Personal Voice was a card of its own between the two):
+ *   · Personal Voice: an agent's. The voice is the agent's, recorded once,
+ *     and every Spotlight narrates in it (owner 2026-11-29: 「这个每个用户
+ *     只用做一次 而不是每个spotlight都做」). "Ready" alone read as a status,
+ *     not something to tap (「不清楚能不能改」).
  *   · Change password: email accounts only. An Apple account has no
  *     password — Apple IS the credential.
  *   · I'm an agent: any signed-in account that is not an agent yet.
@@ -116,31 +122,27 @@ export default function Account() {
 					{card ? (
 						<>
 							<AgentCardForm />
-							{/* The voice is the agent's, recorded once, and every Spotlight
-							    narrates in it (owner 2026-11-29: 「这个每个用户只用做一次
-							    而不是每个spotlight都做」). "Ready" alone read as a status,
-							    not something to tap (「不清楚能不能改」). */}
-							<View style={[styles.card, styles.voiceCard]}>
-								<Pressable
-									style={[styles.row, styles.rowFirst]}
-									onPress={() => router.push("/agent/voice")}
-									accessibilityRole="button"
-								>
-									<Text style={styles.rowLabel}>Personal Voice</Text>
-									<Text style={styles.voiceRecord}>
-										{card.hasVoice ? (
-											<Text style={styles.voiceReady}>Ready · </Text>
-										) : null}
-										{card.hasVoice ? "Re-record ›" : "Record ›"}
-									</Text>
-								</Pressable>
-							</View>
-							<Text style={styles.sectionHead}>Account</Text>
+							<Text style={styles.sectionHead}>Settings</Text>
 						</>
 					) : null}
 
 					<View style={[styles.card, !card && styles.cardTop]}>
 						{[
+							card
+								? {
+										label: "Personal Voice",
+										onPress: () => router.push("/agent/voice"),
+										chevron: false,
+										right: (
+											<Text style={styles.voiceRecord}>
+												{card.hasVoice ? (
+													<Text style={styles.voiceReady}>Ready · </Text>
+												) : null}
+												{card.hasVoice ? "Re-record ›" : "Record ›"}
+											</Text>
+										),
+									}
+								: null,
 							email
 								? {
 										label: "Change password",
@@ -178,6 +180,7 @@ export default function Account() {
 											</Text>
 										) : null}
 									</View>
+									{"right" in r ? r.right : null}
 									{r.chevron ? <Text style={styles.chevron}>›</Text> : null}
 								</Pressable>
 							))}
@@ -222,7 +225,6 @@ const styles = StyleSheet.create({
 		borderTopColor: colors.border,
 	},
 	rowFirst: { borderTopWidth: 0 },
-	voiceCard: { marginTop: 22 },
 	sectionHead: {
 		...textStyles.sectionHead,
 		color: colors.ink,
