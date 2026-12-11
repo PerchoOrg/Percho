@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:39 UTC — phase907: Johns Creek's first film from the new pipeline — preview cut beside the live one, not on show
+
+**Objective**: owner: 「跑 给我看对比视频」 / 「just give me the video」.
+**Run** (johns-creek-ga-preview, inactive; run ff37bdee; `--no-seedance`): script one draft, no refusal — 11 lines, 33 shots of 13 places, 108 s, Overview → Homes → Life → Schools → Commute (notes: the "Autrey Mill Middle School" false match on the nature preserve; "1800s" not in the facts); plan 33 shots; generate — 2 Seedance shots played as Ken Burns, 1 reused its made Seedance clip, 27 clips rendered locally, 2 reused (20 Ken Burns, 12 DepthFlow, 1 Seedance); assemble 73e8f7b4, Stream 3e8dec46…, dated 2026-09-01 (off air) on the inactive city. Live Johns Creek (a502e510, Stream eb5f2ae2…) untouched.
+**Page**: `demos/jc-city-film-compare-v1` — both films and both scripts side by side.
+
 ## 2026-12-11 03:35 UTC — phase906: `--no-seedance` read where the flag is parsed
 
 **Issue**: Johns Creek's preview (ff37bdee) wrote its script in one draft (11 lines, 33 shots of 13 places, 108 s; notes: line 3 "Autrey Mill Middle School" — the photoless false match — and "1800" not in the facts) and planned 33 shots; `generate` then threw `argv is not defined` — phase897 read the flag inside the step loop, where `argv` is not in scope (tsx runs the script unchecked).
