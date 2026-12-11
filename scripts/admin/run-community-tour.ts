@@ -130,10 +130,12 @@ const CITY_STEP_PARTS: Partial<Record<Step, readonly Step[]>> = {
  *   pnpm tour <slug> --city --steps film     (the admin's "Run automated steps")
  */
 //
-// The places' photos are fetched and tagged BEFORE the direction (phase892 —
-// owner: 「现在改规则」 after Johns Creek's direction chose places with none,
-// and no script could be written from it): the story chooses among places
-// the film can show; the pictures it then asks for are fetched and tagged.
+// The places' photos are fetched and tagged BEFORE the film is written
+// (phase892 — owner: 「现在改规则」 after Johns Creek's direction chose places
+// with none). No separate direction since phase896 (owner: 「research 或者
+// script 本身可以代替story这个步骤吗」 → 「做」): research sets the telling,
+// Pictures searches what research said the camera should show, and the script
+// tells it from the photos there are.
 const CITY_FILM_STEPS: readonly Step[] = [
   'research',
   'resolve',
@@ -142,7 +144,6 @@ const CITY_FILM_STEPS: readonly Step[] = [
   'ingest',
   'listings',
   'tag',
-  'story',
   'shots',
   'tag',
   'script',

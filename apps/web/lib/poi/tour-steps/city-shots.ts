@@ -17,7 +17,12 @@ import { cityLimits, stateName } from '@/lib/cities/add-city';
  * other.
  */
 import { askJson } from '@/lib/cities/ask';
-import { KIND_BUCKET, highlightsOf } from '@/lib/cities/highlights';
+import {
+  type CityHighlight,
+  KIND_BUCKET,
+  KIND_CHAPTER,
+  highlightsOf,
+} from '@/lib/cities/highlights';
 import { insideLimits } from '@/lib/cities/region';
 import { haversineMeters } from '@/lib/geo/distance';
 import { ADMINISTRATIVE_TYPES } from '../community-tour';
@@ -74,6 +79,24 @@ interface Beat {
   highlights: string[];
 }
 
+/**
+ * The pictures research asked for (phase896): each place it marked to carry
+ * the film (hero, supporting) with what it said the camera should show, as
+ * a beat of one shot. Used when the run has no direction — none since the
+ * story step went. PURE.
+ */
+export function researchBeats(highlights: readonly CityHighlight[]): Beat[] {
+  return highlights
+    .filter(
+      (h) => (h.film_priority === 'hero' || h.film_priority === 'supporting') && h.visual_hook,
+    )
+    .map((h) => ({
+      chapter: KIND_CHAPTER[h.kind],
+      shots: [h.visual_hook as string],
+      highlights: [h.name],
+    }));
+}
+
 /** The bucket a beat's chapter files a found place under. */
 const CHAPTER_BUCKET: Record<string, string> = {
   schools: KIND_BUCKET.schools,
@@ -105,9 +128,12 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     return { error: 'not_supported', message: "Wanted pictures are a city film's step." };
   }
   const story = run.step_results.story as { beats?: Beat[] } | undefined;
-  if (!story?.beats?.length) {
-    // A city researched without a direction has no wanted pictures to find.
-    const result = { skipped: 'no story — nothing asks for particular pictures' };
+  const highlights = highlightsOf(run.step_results);
+  // A direction's beats (an older run's), else what research said the camera
+  // should show at the places that carry the film (phase896).
+  const beats = story?.beats?.length ? story.beats : researchBeats(highlights);
+  if (beats.length === 0) {
+    const result = { skipped: 'nothing asks for particular pictures' };
     await saveStep(sb, run, 'shots', result);
     return result;
   }
@@ -118,7 +144,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
   const centre = { lat: Number(city.lat), lng: Number(city.lng) };
   const limits = await cityLimits(sb, city.id);
 
-  const asked = await askJson(queriesPrompt(city.name, state, story.beats), {
+  const asked = await askJson(queriesPrompt(city.name, state, beats), {
     maxOutputTokens: 4000,
     temperature: 0.2,
   });
@@ -131,10 +157,10 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
   }>;
 
   // Where a beat's highlights are filed: a Commons find goes on its first one.
-  const highlights = highlightsOf(run.step_results);
+  // A direction names them by its ids, research's beats by name.
   const beatHome = async (b: Beat) => {
     for (const id of b.highlights) {
-      const h = highlights.find((x) => x.story_id === id);
+      const h = highlights.find((x) => x.story_id === id || x.name === id);
       const poiId = h?.place_id ? await poiIdOf(sb, h.place_id) : null;
       if (poiId) return poiId;
     }
@@ -263,7 +289,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
   const tried = new Map<string, string | null>();
   for (const s of searches) {
     const bi = (s.beat ?? 0) - 1;
-    const beat = story.beats[bi];
+    const beat = beats[bi];
     const shot = beat?.shots[(s.shot ?? 0) - 1];
     if (!beat || !shot) continue;
     const row: Record<string, unknown> = { beat: bi + 1, shot };
@@ -351,12 +377,12 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
   // `KIN_MIN_PLACES` places, in a chapter that is about places of a kind,
   // takes the best-known others of its first place's kind inside the limits.
   const kin: Array<Record<string, unknown>> = [];
-  for (const [bi, beat] of story.beats.entries()) {
+  for (const [bi, beat] of beats.entries()) {
     if (!KIN_CHAPTERS.has(beat.chapter)) continue;
     const own = new Set(beatPlaces[String(bi)] ?? []);
     const homes: string[] = [];
     for (const id of beat.highlights) {
-      const h = highlights.find((x) => x.story_id === id);
+      const h = highlights.find((x) => x.story_id === id || x.name === id);
       const poiId = h?.place_id ? await poiIdOf(sb, h.place_id) : null;
       if (poiId) {
         own.add(poiId);

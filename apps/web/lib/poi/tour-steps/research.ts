@@ -20,6 +20,7 @@ import {
 import { KIND_BUCKET } from '@/lib/cities/highlights';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
+import { parseCityProfile } from '@/lib/zod/city-profile';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
 
 export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -341,9 +342,21 @@ async function resolveRedirects(links: readonly string[]) {
 }
 
 async function cityResearch(
+  sb: TourDb,
   city: CitySearchArea,
 ): Promise<{ ok: boolean; text: string; error?: string; prompt: string }> {
-  const prompt = buildCityResearchPrompt(city);
+  // How the other cities' films open, so this one's telling is its own
+  // (phase896) — not another row of the same city's.
+  const { data: rows } = await sb
+    .from('cities')
+    .select('name, profile')
+    .neq('name', city.name)
+    .not('profile', 'is', null);
+  const others = (rows ?? []).flatMap((c) => {
+    const opening = parseCityProfile(c.profile)?.film.lines[0]?.say;
+    return opening ? [{ city: c.name, opening }] : [];
+  });
+  const prompt = buildCityResearchPrompt(city, others);
   const model = process.env.GEMINI_CITY_RESEARCH_MODEL ?? CITY_RESEARCH_MODEL;
   const asked = await askLong(prompt, { model, grounded: true });
   const run = {
@@ -475,7 +488,7 @@ export async function runResearch(
   const communityPrompt = buildResearchPrompt(community);
   const result: { ok: boolean; text: string; error?: string; prompt?: string } =
     run.scope.kind === 'city'
-      ? await cityResearch(community)
+      ? await cityResearch(sb, community)
       : await geminiResearch({ prompt: communityPrompt, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };

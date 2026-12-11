@@ -16,6 +16,7 @@ import {
   paceProblems,
   placeProblems,
   scriptPlaces,
+  settleEnds,
   shapeProblems,
   unknownFigures,
   unnamedPlaces,
@@ -698,5 +699,60 @@ describe("a city's general photos (phase872)", () => {
         'Roswell',
       ),
     ).toHaveLength(1);
+  });
+});
+
+describe('settleEnds (phase896)', () => {
+  const photo = (id: string, description: string) =>
+    ({ id, description, width: 4000, height: 3000 }) as PoolPhoto;
+  const place = (name: string, photos: PoolPhoto[], over: Partial<ScriptPlace> = {}) =>
+    ({
+      key: 'P',
+      poiId: `poi-${name}`,
+      name,
+      chapter: 'overview',
+      fact: null,
+      general: false,
+      made: false,
+      photos,
+      ...over,
+    }) as ScriptPlace;
+  const short = (id: string) => id.slice(0, 8);
+  const hall = place('City Hall', [
+    photo('front001', 'Exterior facade of City Hall'),
+    photo('aerial01', 'Aerial view of the City Hall complex'),
+  ]);
+  const park = place('River Park', [
+    photo('path0001', 'A path through the woods'),
+    photo('bench001', 'A bench by the river'),
+    photo('drone001', 'Drone view over River Park and the river'),
+  ]);
+
+  it("moves a line's own wide view to open the film, and takes Seedance off it", () => {
+    const [first] = settleEnds(
+      [
+        {
+          say: 'City Hall.',
+          shots: [{ photo: 'front001', seedance: true }, { photo: 'aerial01' }],
+        },
+        { say: 'River Park.', shots: [{ photo: 'path0001' }, { photo: 'drone001' }] },
+      ],
+      [hall, park],
+      short,
+    );
+    expect(first?.shots?.map((s) => s.photo)).toEqual(['aerial01', 'front001']);
+    expect(first?.shots?.[0]?.seedance).toBe(false);
+  });
+
+  it("ends on a wide view of the last line's place, swapping in one no line uses", () => {
+    const settled = settleEnds(
+      [
+        { say: 'City Hall.', shots: [{ photo: 'aerial01' }, { photo: 'front001' }] },
+        { say: 'River Park.', shots: [{ photo: 'path0001' }, { photo: 'bench001' }] },
+      ],
+      [hall, park],
+      short,
+    );
+    expect(settled[1]?.shots?.map((s) => s.photo)).toEqual(['path0001', 'drone001']);
   });
 });

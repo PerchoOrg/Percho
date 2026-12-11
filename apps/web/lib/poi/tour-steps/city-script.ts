@@ -58,7 +58,9 @@ import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared'
 const PHOTOS_PER_PLACE = 5;
 const PHOTOS_OF_THE_CITY = 14;
 /** A first draft and up to eight repairs of it: Roswell's took six drafts once. */
-const ATTEMPTS = 9;
+// One draft; a second only when the first errs or breaks a rule (phase896 —
+// owner: 「这里一遍就够 只有报错才retry」, after 45 drafts on Johns Creek).
+const ATTEMPTS = 2;
 /** Shots under a line: enough for a cut every three to five seconds. */
 const MIN_SHOTS_PER_LINE = 2;
 /** The longest a photo may stay up. Roswell's first highlight script held them 6–8 s. */
@@ -121,6 +123,8 @@ export interface ScriptPlace {
   made: boolean;
   /** Its tour bucket: 'schools' for a school (phase862). */
   bucket?: string;
+  /** Whether research marked it to carry the film (phase896). */
+  priority?: 'hero' | 'supporting' | 'context';
   photos: PoolPhoto[];
 }
 
@@ -191,6 +195,7 @@ export function scriptPlaces(
       general,
       made: !highlight,
       bucket: first.bucket,
+      ...(highlight?.film_priority ? { priority: highlight.film_priority } : {}),
       photos: offeredPhotos(own, general ? PHOTOS_OF_THE_CITY : PHOTOS_PER_PLACE),
     });
   }
@@ -406,6 +411,67 @@ export function closingProblems(
       .map((p) => short(p.id))
       .join(', ')}`,
   ];
+}
+
+/**
+ * The film's first and last pictures put right in code (phase896), before any
+ * rule is checked: the writer chooses lines and photos, and where a line
+ * already holds a fitting wide view — or its place has one no line uses — the
+ * opening and the closing shot become it. What cannot be put right this way
+ * is left for `openingProblems` / `closingProblems` to name. PURE.
+ */
+export function settleEnds(
+  lines: readonly DraftLine[],
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  blanked: ReadonlySet<string> = new Set(),
+): DraftLine[] {
+  const out = lines.map((l) => ({ ...l, shots: (l.shots ?? []).map((sh) => ({ ...sh })) }));
+  const used = () => new Set(out.flatMap((l) => l.shots.map((sh) => sh.photo)));
+  const placeOf = (photo: string | undefined) =>
+    places.find((pl) => pl.photos.some((p) => short(p.id) === photo));
+  const settle = (
+    line: DraftLine & { shots: NonNullable<DraftLine['shots']> },
+    at: 'first' | 'last',
+    fit: readonly PoolPhoto[],
+  ) => {
+    const ids = new Set(fit.map((p) => short(p.id)));
+    const i = at === 'first' ? 0 : line.shots.length - 1;
+    if (line.shots.length === 0 || ids.has(line.shots[i]?.photo ?? '')) return;
+    const held = line.shots.findIndex((sh) => ids.has(sh.photo ?? ''));
+    if (held >= 0) {
+      const [shot] = line.shots.splice(held, 1);
+      if (shot) at === 'first' ? line.shots.unshift(shot) : line.shots.push(shot);
+      return;
+    }
+    const place = placeOf(line.shots[i]?.photo);
+    const spare = fit.find(
+      (p) => place?.photos.some((q) => q.id === p.id) && !used().has(short(p.id)),
+    );
+    const target = line.shots[i];
+    if (spare && target) target.photo = short(spare.id);
+  };
+  const first = out[0];
+  if (first) {
+    settle(first, 'first', openingPhotos(places, blanked));
+    const opening = first.shots[0];
+    if (opening) opening.seedance = false;
+  }
+  const last = out[out.length - 1];
+  if (last && out.length > 1) {
+    const own = new Set(last.shots.flatMap((sh) => placeOf(sh.photo)?.poiId ?? []));
+    const opening = first?.shots[0]?.photo;
+    settle(
+      last,
+      'last',
+      openingPhotos(
+        places.filter((pl) => pl.general || own.has(pl.poiId)),
+        blanked,
+        CLOSING_MIN_PX,
+      ).filter((p) => short(p.id) !== opening),
+    );
+  }
+  return out;
 }
 
 /**
@@ -760,10 +826,15 @@ function scriptPrompt(input: {
   direction?: DirectionBeat[];
   /** Short ids of the photos fit to open the film on (phase867). */
   opening: readonly string[];
+  /**
+   * How research said this city's film tells it (phase896): hook, spine,
+   * tone, opening, how it differs, its takeaways, its trade-offs.
+   */
+  telling?: unknown;
 }): string {
   if (input.direction?.length) return directedPrompt({ ...input, direction: input.direction });
   const place = (p: ScriptPlace) =>
-    `[${p.key}] ${p.name}${p.general ? ' — general views of the city: any line may use them' : ''}${p.chapter ? ` — chapter "${p.chapter}"` : ''}\n  ${
+    `[${p.key}] ${p.name}${p.general ? ' — general views of the city: any line may use them' : ''}${p.chapter ? ` — chapter "${p.chapter}"` : ''}${p.priority === 'hero' || p.priority === 'supporting' ? ` — research: ${p.priority}` : ''}\n  ${
       p.fact ? `FACT: ${p.fact}` : 'no checked fact — show it; say only what its photos show'
     }\n${p.photos.map((ph) => `  ${input.short(ph.id)} | ${ph.description.slice(0, 130)}`).join('\n')}`;
   return `Write the narration of a film of about a minute and fifty seconds about ${input.city}, ${input.state}, for someone deciding whether to buy a home there. It is spoken over photographs of the city's places.
@@ -790,7 +861,13 @@ THE FILM
       ? ` It must NOT be one of the orders other cities' films already use:\n${input.usedOrders.map((o) => `    ${o}`).join('\n')}`
       : ''
   }
-- Open on what is true of this city and no other${input.signature ? ` — for instance ${input.signature.what}` : ''}${input.angle ? ` (research's reading of it: ${input.angle})` : ''}. Its history is ONE line unless the history is the reason to live there. Do not tour the facts in the order they are listed.
+- Open on what is true of this city and no other${input.signature ? ` — for instance ${input.signature.what}` : ''}${input.angle ? ` (research's reading of it: ${input.angle})` : ''}. Its history is ONE line unless the history is the reason to live there. Do not tour the facts in the order they are listed.${
+    input.telling
+      ? `
+- THE TELLING is set — research found this city's hook, spine, tone and opening, how it differs from the cities around it, and the three things the film should leave behind. Tell THAT story with the photos in PLACES: the hook's place and the places research marked "hero" carry the film when their photos allow; a part of the telling the photos cannot show is left out, never told over another place's pictures. A trade-off is said only where it is a plain fact a buyer should hear in its section (the Commute's "no rail station"), never as a judgement.
+${JSON.stringify(input.telling)}`
+      : ''
+  }
 - Schools: name the schools whose photos the line is over, at every level the places allow.
 - No praise words (vibrant, charming, thriving, nestled, boasts, beloved). Nothing about who lives there. No crime or safety claims.
 
@@ -928,18 +1005,47 @@ export async function runCityScript(
     figures: b.figures ?? [],
   }));
 
+  const research = (
+    run.step_results.agent_research as
+      | {
+          agents?: {
+            gemini_a?: {
+              parsed?: {
+                narrative_angle?: string;
+                context?: {
+                  storytelling?: unknown;
+                  differentiators?: Array<{ title?: string; fact?: string }>;
+                  tradeoffs?: Array<{ fact?: string }>;
+                  film_selection?: { three_takeaways?: unknown };
+                };
+              } | null;
+            };
+          };
+        }
+      | undefined
+  )?.agents?.gemini_a?.parsed;
+  // Research's telling (phase896), less its pages: what the film tells.
+  const context = research?.context;
+  // A research from before phase896 has no storytelling: its differences and
+  // takeaways are still the telling it can give.
+  const telling =
+    context?.storytelling || context?.differentiators?.length
+      ? {
+          ...((context.storytelling as object | undefined) ?? {}),
+          differs: (context.differentiators ?? []).map((d) => ({ title: d.title, fact: d.fact })),
+          takeaways: context.film_selection?.three_takeaways ?? [],
+          tradeoffs: (context.tradeoffs ?? []).map((t) => t.fact),
+        }
+      : undefined;
+
   // What a line may state: the fundamentals, the highlights' facts, and the
   // approved direction's own words.
   const facts = {
     ...fundamentals.data,
     places: places.flatMap((p) => (p.fact ? [{ place: p.name, fact: p.fact }] : [])),
     ...(direction ? { direction: direction.map((b) => b.say) } : {}),
+    ...(telling ? { telling } : {}),
   };
-  const research = (
-    run.step_results.agent_research as
-      | { agents?: { gemini_a?: { parsed?: { narrative_angle?: string } | null } } }
-      | undefined
-  )?.agents?.gemini_a?.parsed;
 
   // Photos with a Seedance clip already rendered play as it and count toward
   // the three (phase861: the plan refused a script that had not counted them).
@@ -1001,13 +1107,14 @@ export async function runCityScript(
         last,
         opening: openingPhotos(live, blanked).map((p) => short(p.id)),
         ...(direction ? { direction } : {}),
+        ...(telling ? { telling } : {}),
       }),
-      // The approved direction is written up by the model that set it
-      // (phase861): the default writer kept breaking its shape.
+      // The strongest model writes the film (phase861, and since phase896
+      // every film: it sets the sections and their order from the photos).
       {
         maxOutputTokens: 8000,
         temperature: 0.7,
-        ...(direction ? { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL } : {}),
+        model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL,
       },
     );
     if (!asked.ok) {
@@ -1015,7 +1122,9 @@ export async function runCityScript(
       continue;
     }
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
-    const lines = draft.lines ?? [];
+    // The first and last pictures are put right in code before any check.
+    const lines = settleEnds(draft.lines ?? [], live, short, blanked);
+    draft.lines = lines;
     last = JSON.stringify(draft);
     // A directed line's chapter is its beat's, set here — never the writer's.
     const beatProblems = direction ? directedBeats(lines, direction) : [];
