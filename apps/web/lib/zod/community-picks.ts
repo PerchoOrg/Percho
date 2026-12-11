@@ -80,6 +80,15 @@ export const pickCreateSchema = z.object({
   watchNew: z.boolean().default(true),
 });
 
+/** Changing saved picks (phase902). */
+export const savedPatchSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    communityIds: z.array(z.string().uuid()).min(1).max(PICKS_MAX),
+    reasons: z.record(z.string().uuid(), z.string().max(PICKS_REASON_MAX)),
+  })
+  .partial();
+
 export const pickPatchSchema = z
   .object({
     clientName: z.string().trim().min(1).max(80),

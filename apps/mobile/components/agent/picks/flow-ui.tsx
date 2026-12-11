@@ -25,14 +25,19 @@ export const STEPS = STEP_NAMES.length;
 
 export function StepBar({
 	step,
+	reached = step,
 	back,
 	onBack,
+	onJump,
 	top,
 }: {
-	/** 1–4; 0 draws the bar without the progress (the "Sent" screen). */
+	/** 1–4; 0 draws the bar without the progress (the preview, "Sent"). */
 	step: number;
+	/** The furthest step reached; its name and every one before open it (phase902). */
+	reached?: number;
 	back: string;
 	onBack: () => void;
+	onJump?: (step: number) => void;
 	top: number;
 }) {
 	return (
@@ -46,9 +51,7 @@ export function StepBar({
 				<Text style={ui.barSide}>{back}</Text>
 			</Pressable>
 			{step > 0 ? (
-				<View
-					accessibilityLabel={`Step ${step} of ${STEPS}: ${STEP_NAMES[step - 1]}`}
-				>
+				<View>
 					<View style={ui.progress}>
 						{STEP_NAMES.map((n, i) => (
 							<View
@@ -58,14 +61,35 @@ export function StepBar({
 						))}
 					</View>
 					<View style={ui.progressNames}>
-						{STEP_NAMES.map((n, i) => (
-							<Text
-								key={n}
-								style={[ui.progressName, i === step - 1 && ui.progressNameOn]}
-							>
-								{n}
-							</Text>
-						))}
+						{STEP_NAMES.map((n, i) => {
+							const open =
+								onJump !== undefined && i + 1 <= reached && i + 1 !== step;
+							return (
+								<Pressable
+									key={n}
+									style={ui.progressNameBox}
+									onPress={() => onJump?.(i + 1)}
+									disabled={!open}
+									hitSlop={6}
+									accessibilityRole="button"
+									accessibilityLabel={`Step ${i + 1}: ${n}`}
+									accessibilityState={{
+										selected: i + 1 === step,
+										disabled: !open,
+									}}
+								>
+									<Text
+										style={[
+											ui.progressName,
+											i + 1 <= reached && ui.progressNameReached,
+											i === step - 1 && ui.progressNameOn,
+										]}
+									>
+										{n}
+									</Text>
+								</Pressable>
+							);
+						})}
 					</View>
 				</View>
 			) : null}
@@ -147,8 +171,8 @@ export const ui = StyleSheet.create({
 	},
 	progressOn: { backgroundColor: colors.accent },
 	progressNames: { flexDirection: "row", marginTop: 4 },
+	progressNameBox: { flex: 1 },
 	progressName: {
-		flex: 1,
 		...textStyles.caption,
 		fontSize: 11,
 		textTransform: "none",
@@ -156,6 +180,7 @@ export const ui = StyleSheet.create({
 		color: colors.ink3,
 		fontWeight: "600",
 	},
+	progressNameReached: { color: colors.ink2 },
 	progressNameOn: { color: colors.accent },
 	question: { marginTop: 14, marginBottom: 14 },
 	questionTitle: {

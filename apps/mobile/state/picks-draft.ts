@@ -1,0 +1,127 @@
+/**
+ * Send picks, as far as the agent has got (phase902; owner: 「允许这四步骤可以
+ * 返回到之前的页面 并且自动存draft」). Every answer is written here as it is
+ * given and kept on the phone, so leaving the flow and coming back — or
+ * opening saved picks from step 2 and returning — finds it where it was. The
+ * Agent tab offers to continue it. It is cleared once every client is sent
+ * to, or when the agent discards it.
+ *
+ * Kept per account: a draft from another account signed in on the phone is
+ * never shown.
+ */
+import {
+	type FinderFilters,
+	type FinderKind,
+	NO_FILTERS,
+} from "@percho/shared/finder";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import type { PickTile } from "../lib/agent/api";
+
+export type DraftLetter = { title: string; note: string };
+
+/** 1–4 the steps, 5 the preview, 6 "Sent". */
+export type DraftStep = 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface PicksDraft {
+	userId: string | null;
+	step: DraftStep;
+	/** The furthest step reached — the progress line opens any up to it. */
+	reached: DraftStep;
+	clients: string[];
+	mode: "find" | "saved";
+	/** Saved picks this started from, or that the first send saved. */
+	savedId: string | null;
+	filters: FinderFilters;
+	kind: FinderKind;
+	ticked: string[];
+	/** The tiles of the ticked communities, so they draw without asking again. */
+	tiles: Record<string, PickTile>;
+	/** The places and budget of the conditions, from the server ("Suwanee under $750K"). */
+	titleHint: string;
+	name: string;
+	/** The agent typed the name; until then it follows the clients and the places. */
+	nameEdited: boolean;
+	reasons: Record<string, string>;
+	letters: Record<string, DraftLetter>;
+	watchNew: boolean;
+	/** The list made for each client at their first send, by name. */
+	lists: Record<string, string>;
+	sent: string[];
+	updatedAt: string;
+}
+
+const EMPTY: Omit<PicksDraft, "userId" | "updatedAt"> = {
+	step: 1,
+	reached: 1,
+	clients: [],
+	mode: "find",
+	savedId: null,
+	filters: NO_FILTERS,
+	kind: "all",
+	ticked: [],
+	tiles: {},
+	titleHint: "",
+	name: "",
+	nameEdited: false,
+	reasons: {},
+	letters: {},
+	watchNew: true,
+	lists: {},
+	sent: [],
+};
+
+interface DraftState {
+	draft: PicksDraft;
+	/** Write some answers; the step reached moves with `step`. */
+	patch: (userId: string | null, p: Partial<PicksDraft>) => void;
+	/** Start again — optionally from saved picks' communities, reasons and name. */
+	reset: (userId: string | null, start?: Partial<PicksDraft>) => void;
+}
+
+const fresh = (
+	userId: string | null,
+	start?: Partial<PicksDraft>,
+): PicksDraft => ({
+	...EMPTY,
+	...start,
+	userId,
+	updatedAt: new Date().toISOString(),
+});
+
+export const usePicksDraft = create<DraftState>()(
+	persist(
+		(set, get) => ({
+			draft: fresh(null),
+			patch: (userId, p) => {
+				const before =
+					get().draft.userId === userId ? get().draft : fresh(userId);
+				const step = p.step ?? before.step;
+				set({
+					draft: {
+						...before,
+						...p,
+						userId,
+						reached: Math.max(before.reached, step) as DraftStep,
+						updatedAt: new Date().toISOString(),
+					},
+				});
+			},
+			reset: (userId, start) => set({ draft: fresh(userId, start) }),
+		}),
+		{
+			name: "percho-v3:picks-draft:v1",
+			storage: createJSONStorage(() => AsyncStorage),
+		},
+	),
+);
+
+/** A draft worth continuing: someone or something chosen, and not all sent. */
+export function draftInProgress(d: PicksDraft, userId: string | null): boolean {
+	return (
+		d.userId === userId &&
+		d.step < 6 &&
+		(d.clients.length > 0 || d.ticked.length > 0)
+	);
+}

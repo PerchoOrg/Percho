@@ -501,6 +501,7 @@ export type PickListItem = {
 	title: string;
 	/** The saved picks it was sent from (phase900); absent from older lists. */
 	savedName?: string | null;
+	savedId?: string | null;
 	communities: number;
 	liked: number;
 	passed: number;
@@ -538,7 +539,6 @@ export type PickDetail = PickListItem & {
 	kind: FinderKind;
 	/** "Why I picked it", per community id. */
 	reasons?: Record<string, string>;
-	savedId?: string | null;
 	watchNew: boolean;
 	sentAt: string;
 	places: (PickTile & { reaction: PickReaction | null })[];
@@ -585,6 +585,28 @@ export const sendPicks = (input: PicksToSend) =>
 	call<{ saved: SavedPicks; picks: PickDetail[] }>("/picks", {
 		method: "POST",
 		body: input,
+	});
+
+/** One saved picks with its communities and the lists sent from it (phase902). */
+export type SavedDetail = SavedPicks & {
+	places: PickTile[];
+	lists: PickListItem[];
+};
+
+export const getSavedPicks = (id: string) =>
+	call<{ saved: SavedDetail }>(`/picks/saved/${id}`);
+
+export const updateSavedPicks = (
+	id: string,
+	patch: Partial<{
+		name: string;
+		communityIds: string[];
+		reasons: Record<string, string>;
+	}>,
+) =>
+	call<{ saved: SavedDetail }>(`/picks/saved/${id}`, {
+		method: "PATCH",
+		body: patch,
 	});
 
 export const listSavedPicks = () =>
