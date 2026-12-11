@@ -75,7 +75,9 @@ describe('clientMail', () => {
     agentName: 'Dana Cole',
     agentBrokerage: 'Keller Williams',
     title: 'Suwanee under $750K',
+    site: 'https://www.percho.co',
     url: 'https://www.percho.co/p/abc',
+    appUrl: 'https://www.percho.co/app?s=picks-email-dana',
     stopUrl: 'https://www.percho.co/api/picks/unfollow?token=t',
   };
 
@@ -100,6 +102,32 @@ describe('clientMail', () => {
     expect(m.html).toContain('3 for sale in your budget · 2 new');
     expect(m.html).toContain('https://www.percho.co/p/abc#hillbrooke');
     expect(m.text).toContain('See Hillbrooke and its tour: https://www.percho.co/p/abc#hillbrooke');
+  });
+
+  it('links each home to its page, never leaving the address bare', () => {
+    const m = clientMail({
+      ...base,
+      homes: [
+        { ...hillHome, path: '/v/fmls/123' },
+        { ...hillHome, address: '1 Other Way' },
+      ],
+      places: [hill],
+    });
+    expect(m.html).toContain('href="https://www.percho.co/v/fmls/123"');
+    // A home without a page goes to its community's card on the list.
+    expect(m.html.match(/href="https:\/\/www\.percho\.co\/p\/abc#hillbrooke"/g)?.length).toBe(4);
+    expect(m.html).toContain('address=no');
+    expect(m.text).toContain(
+      '5325 Hillgate Crossing — 4 bd · 3 ba: https://www.percho.co/v/fmls/123',
+    );
+  });
+
+  it('ends with the logo, the vision and the app, counted', () => {
+    const m = clientMail({ ...base, homes: [hillHome], places: [hill] });
+    expect(m.html).toContain('https://www.percho.co/site/icon.png');
+    expect(m.html).toContain('Live there before you move there.');
+    expect(m.html).toContain('href="https://www.percho.co/app?s=picks-email-dana"');
+    expect(m.text).toContain('https://www.percho.co/app?s=picks-email-dana');
   });
 
   it('escapes what people typed', () => {

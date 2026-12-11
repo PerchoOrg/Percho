@@ -43,6 +43,14 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
+## 2026-12-11 09:35 UTC — phase953: the buyer email's links reviewed — homes to their page, logo, vision, the app
+
+**Objective**: owner on the test email: 「邮件里点击房子居然跳到地图上 重新review邮件里的链接 和布局 或许是一次下载app的机会 也可以加上percho的logo和vision」.
+**Cause**: a home's address was bare text; Gmail and iOS Mail turn a street address into a Maps link.
+**Actions**: `apps/web/lib/picks/mail.ts` `clientMail` — every link is ours: each home row is one link ("View ›") to its page on percho.co (`/v/fmls/<id>`, the path the list page uses; the list's community card when it has none); the cover and the community's name go to its card on the list (`#<slug>`), as the button does; `format-detection` off for address / phone / email / date and Apple's data-detector links styled away. Above the letter the Percho icon + "Percho" (to the app link). Under it a green block: icon, `VISION` "Live there before you move there." (the About page's), "Every neighborhood's tour, what's for sale there, and your picks from <agent>, in the Percho app.", "Get the Percho app" → `/app?s=picks-email-<agent slug>` (counted in `link_clicks`, then the App Store). Text version: each home with its link, the app line. `scripts/admin/notify-community-picks.ts` — reads `source, source_id` for the home's path and the agent's `slug`; passes `site` and `appUrl`.
+**Checked**: tests (link per home, fallback to the card, `address=no`, logo/vision/app link) 9 passed; web tsc 0; biome clean (notifier's 7 old warnings); notifier `--dry` from the branch ran clean. Live: a home page, the list, `/app?s=` (307 → App Store; this check counted one `picks-email-test` click) and the icon all answer. A third test email sent to the owner.
+**Next steps**: his tap-through on the phone. The `/v/` home pages are not in the app's association file, so a home opens in the browser even with the app.
+
 ## 2026-12-11 09:15 UTC — phase952: NEW in the corner of every community card with new homes — buyer email and the agent's screens
 
 **Objective**: owner on phase951: 「所以社区的右上角都加new buyer 邮箱和agent那边也要加」.
