@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:19 UTC — phase911: Send picks' last page — Create picks, Preview as client, Send link, Done
+
+**Objective**: owner 「最后一页 不要in app preview, instead have a button to generate community picks, preview as client, and send (don't use email for now, an extra step) 并且应该有一个button可以完成这个流程 我现在分享后就卡在最后一页」.
+**Actions**: `app/agent/picks/new.tsx` step 4 (Message) foot: "Create picks" (or "Create picks for <name>" with several clients) makes that client's list; once made, "Preview as client" + "Send link", and "Done" under them (also under Create once any client's list is made). Preview and Send first bring the list up to date with the letter (`listFor`), so edits after Create are in it. Send opens the share sheet only; the email choice is gone (`emailUrl` kept in `lib/agent/picks.ts` for later). Steps 5 (in-app preview) and 6 ("Sent") removed with `StepPreview` / `StepSent` and their styles; `DraftStep` is 1–4, Done clears the draft; a draft an older build left on 5 goes back to 4, one on 6 is reset. Web: `/p/<code>?preview=1` draws the page with a band "Preview: the page <client> sees. Nothing you tap here is saved." and sends nothing — not seen, react or follow (`usePost` through a `Previewing` context).
+**Issues**: "stuck after sharing" — the flow only moved on when the share sheet reported a share; iOS reports some share targets (and Copy in some apps) as dismissed, so the page stayed. Done now ends it whatever the sheet says.
+**Decisions**: a sent list's own page (`agent/picks/[id]` → `preview.tsx`) keeps its in-app preview; the owner named the flow's last page only. Repo-wide `pnpm lint` fails on files outside this change (others' sessions); the changed files are clean.
+**Next steps**: buyer side — a signed-in buyer should see the picks shared to them (owner, same message); how a list finds its buyer is put to him.
+
 ## 2026-12-11 04:05 UTC — phase910: after Follow, the client's page offers the app to sign up
 
 **Objective**: owner 「a」 on phase908's question — after a client follows a list, lead them to an account through the app (no web sign-up; phase820 keeps sign-up in the app).
