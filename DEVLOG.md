@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:04 UTC — phase909: a city's profile enhances the film — what the search found is taken as right; the narration follows its pictures
+
+**Objective**: owner after choosing the live Johns Creek film over the pipeline's: 「profile做成一个增强功能 假设数据是对的 除非找到明显的错误 绝大多数有素材就行 并且旁白要非常贴合画面」.
+**Actions**:
+- `city-profile.ts`: rankings, history, plans, schools and graduation rates are kept as the search found them; dropped only when obviously wrong — a ranking with no number or not from this year's list or last year's (`isCurrent`), a history moment with no year, a school with no name. No cited page is read any more (Johns Creek's profile had kept no ranking because no page could be made to say one). `readPage`, `pageText` and `supportedBy` removed with their tests.
+- `city-script.ts`: the prompt says WHAT IS SAID IS WHAT IS ON SCREEN — a line's photos in the order its words come to them, each chosen for what its description shows of what is said, a figure over the place it belongs to, never one place spoken over another's picture. `orderBySaying` puts each line's photos in the order its words name their places, before the ends are settled.
+- "Most things have material": nothing new — the script is offered only places with photos and no longer refuses a draft (phase905).
+**Not run**: waiting on the owner.
+
 ## 2026-12-11 04:01 UTC — phase908: picks — three figures on one line, tours play in the in-app preview, Send by email or link; the client's page: "Explore this neighborhood", no side bars, larger answer buttons with drawn icons
 
 **Objective**: owner on phase904.1 (Metro): 「choose communities / preview里的3个数字被隐藏了一些 有办法在一行显示吗」; 「Preview里的视频没法播放」; 「最后应该支持send email或者share link」; 「watch tour改成explore this neighborhood」; 「发送给users的页面里视频点击了后左右有黑色的边框 并且几个图标都不正常 like not for us note 太小了」; 「这里如果用户选择follow communities可以给注册页面」.

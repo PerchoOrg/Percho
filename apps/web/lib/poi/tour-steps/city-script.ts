@@ -640,6 +640,39 @@ function placeNamer(
 }
 
 /**
+ * Each line's photos in the order its words name their places (phase909 —
+ * owner: 「旁白要非常贴合画面」): the place said first is on screen first. A
+ * photo of a place the line does not name (the city's view, a second photo
+ * of the same scene) keeps its place after those that are named. PURE.
+ */
+export function orderBySaying(
+  lines: readonly DraftLine[],
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  cityName: string,
+): DraftLine[] {
+  const placeOf = new Map<string, ScriptPlace>();
+  for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
+  const { words } = placeNamer(places, [], cityName);
+  return lines.map((line) => {
+    const said = (line.say ?? '').toLowerCase().split(/[^a-z0-9]+/);
+    const at = (shot: { photo?: string }) => {
+      const place = placeOf.get(shot.photo ?? '');
+      if (!place || place.general) return Number.POSITIVE_INFINITY;
+      const hits = words(place.name)
+        .map((w) => said.indexOf(w))
+        .filter((i) => i >= 0);
+      return hits.length ? Math.min(...hits) : Number.POSITIVE_INFINITY;
+    };
+    const shots = (line.shots ?? [])
+      .map((shot, i) => ({ shot, i, at: at(shot) }))
+      .sort((a, b) => a.at - b.at || a.i - b.i)
+      .map((x) => x.shot);
+    return { ...line, shots };
+  });
+}
+
+/**
  * A callout put on its place's own photo in code (phase901): one that names a
  * place but sits on another place's photo moves to a shot of the same line
  * that shows its place and carries no callout. What cannot move is left for
@@ -1006,6 +1039,7 @@ THE FILM
 - Every line is ABOUT A PLACE in PLACES and is spoken over 3 of that place's photos (2 only for a line of 16 words or fewer), so the picture changes every 3 to 5 seconds. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once.
 - A line about a figure with no place of its own (home value, income, the drive downtown) goes over a place that shows it: homes over a neighbourhood's photos, the commute over a road, a bridge or a station, or over the city's general views.
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
+- WHAT IS SAID IS WHAT IS ON SCREEN (owner: the narration fits the pictures closely). A line's photos play in the order its words come to them: the place it names first is on screen first. Choose each photo for what its description shows of what the line says — a line about the trail plays the trail, a line about the stage plays the stage, a line about the clubhouse plays the clubhouse. A figure is said over the place it belongs to, its callout on that shot. Never speak of a place, a school or a number over another place's picture.
 - NEVER DESCRIBE THE PICTURE. The viewer can see the lawn, the benches, the buses: a line says what cannot be seen — what the place is, when it was built, what happens there, what it means for living here. A place with no checked fact still gets a line that SAYS something, from FACTS: a school its standing, a neighbourhood what homes cost, a park the city's own figures. If nothing can be said about a place, do not use it.
 - The first line says "${input.city}" and what kind of place it is; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
 - Chapters, each ONE unbroken block:
@@ -1291,8 +1325,15 @@ export async function runCityScript(
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
     // The first and last pictures are put right in code before any check.
     // …and each callout onto its own place's photo (phase901).
+    // …in the order the line names their places (phase909), before the ends
+    // are settled.
     const lines = settleCallouts(
-      settleEnds(withClosing(draft.lines ?? [], closing, short), live, short, blanked),
+      settleEnds(
+        withClosing(orderBySaying(draft.lines ?? [], live, short, city.name), closing, short),
+        live,
+        short,
+        blanked,
+      ),
       live,
       short,
       city.name,

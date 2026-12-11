@@ -13,6 +13,7 @@ import {
   offeredPhotos,
   openingPhotos,
   openingProblems,
+  orderBySaying,
   paceProblems,
   placeProblems,
   schoolsRule,
@@ -895,5 +896,40 @@ describe('schools and the closing view, from the photos (phase903)', () => {
       short,
     );
     expect(lines[1]?.shots?.map((s) => s.photo)).toEqual(['s1', 's2']);
+  });
+});
+
+describe('orderBySaying (phase909)', () => {
+  const photo = (id: string) => ({ id, description: 'x', width: 4000, height: 3000 }) as PoolPhoto;
+  const place = (name: string, ids: string[], over: Partial<ScriptPlace> = {}) =>
+    ({
+      key: 'P',
+      poiId: `poi-${name}`,
+      name,
+      chapter: null,
+      fact: null,
+      general: false,
+      made: false,
+      photos: ids.map(photo),
+      ...over,
+    }) as ScriptPlace;
+  it('plays the place a line names first, first', () => {
+    const places = [
+      place('Emory Johns Creek Hospital', ['hosp0001']),
+      place('Ocee Library', ['libr0001']),
+      place('Johns Creek', ['view0001'], { general: true }),
+    ];
+    const [line] = orderBySaying(
+      [
+        {
+          say: 'Ocee Library sits a mile from Emory Johns Creek Hospital.',
+          shots: [{ photo: 'view0001' }, { photo: 'hosp0001' }, { photo: 'libr0001' }],
+        },
+      ],
+      places,
+      (id) => id.slice(0, 8),
+      'Johns Creek',
+    );
+    expect(line?.shots?.map((s) => s.photo)).toEqual(['libr0001', 'hosp0001', 'view0001']);
   });
 });
