@@ -82,6 +82,7 @@ import {
 import { glanceLine, sendText } from "../../../lib/agent/picks";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { openLink } from "../../../lib/open-link";
+import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useFunnelStore } from "../../../state/funnel";
@@ -346,6 +347,9 @@ export default function SendPicksScreen() {
 
 	/** The flow is over: the draft is cleared and the Agent tab shows. */
 	const finish = () => {
+		// New homes come by push when they follow the list (phaseXXX): asked
+		// here, when there is something to be told about.
+		if (now().watchNew) void askForPush();
 		resetDraft(userId);
 		if (router.canDismiss()) router.dismissAll();
 		router.navigate("/(tabs)/agent");
@@ -488,7 +492,10 @@ export default function SendPicksScreen() {
 						}
 						sent={d.sent}
 						watchNew={d.watchNew}
-						onWatchNew={(watchNew) => set({ watchNew })}
+						onWatchNew={(watchNew) => {
+							set({ watchNew });
+							if (watchNew) void askForPush();
+						}}
 						greeting={greetingName}
 					/>
 				) : null}

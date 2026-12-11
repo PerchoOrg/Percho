@@ -43,6 +43,7 @@ import {
 	initials,
 } from "../../lib/agent/picks";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { askForPush } from "../../lib/push/device";
 import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
@@ -110,6 +111,8 @@ export default function BuyerPicksScreen() {
 				for (const p of r.data.page.places) {
 					if (p.reaction.verdict) matchApp(p, p.reaction.verdict);
 				}
+				// A new home in budget here comes to the phone first (phaseXXX).
+				void askForPush();
 			}
 		});
 	}, [code]);

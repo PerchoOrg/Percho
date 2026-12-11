@@ -38,6 +38,7 @@ import {
 import * as AppleAuthentication from "expo-apple-authentication";
 import { accountUrl } from "./api/base";
 import { passwordFailureHint } from "./auth-form";
+import { forgetPushDevice } from "./push/device";
 import { supabase } from "./supabase";
 
 export interface AuthResult {
@@ -211,6 +212,9 @@ export async function verifyEmailCode(
 }
 
 export async function signOut(): Promise<void> {
+	// This phone stops getting the account's pushes (phaseXXX) — asked while
+	// the session that may ask still exists.
+	await forgetPushDevice();
 	// Local scope is enough — and it cannot strand the user in a half-state
 	// the way a failed network round-trip on global sign-out can.
 	await supabase().auth.signOut({ scope: "local" });

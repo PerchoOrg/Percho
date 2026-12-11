@@ -9,7 +9,7 @@
  * notched device.
  */
 import { useFonts } from "expo-font";
-import { Stack, usePathname } from "expo-router";
+import { Stack, router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { View } from "react-native";
@@ -22,6 +22,7 @@ import { ShareVideoNotice } from "../components/ShareVideoNotice";
 import { TAB_BAR_FONT, TAB_BAR_FONT_FILL } from "../components/TabBarIconFont";
 import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
+import { registerPushIfAllowed, routeNotifications } from "../lib/push/device";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
 import { trackUsage } from "../lib/usage/track";
@@ -88,6 +89,13 @@ export default function RootLayout() {
 		void uploadsReady().then(() => useUploadsStore.getState().resumeAll());
 	}, [userId]);
 
+	// The phone's push token, again for whoever is signed in, when they have
+	// allowed notifications (phaseXXX). Asking is left to the moments in
+	// `lib/push/device.ts`.
+	useEffect(() => {
+		if (userId) void registerPushIfAllowed();
+	}, [userId]);
+
 	const [fontsLoaded, fontsError] = useFonts({
 		[ICON_FONT]: require("../assets/fonts/PerchoIcons.ttf"),
 		[OUTLINE_FONT]: require("../assets/fonts/PerchoIconsOutline.ttf"),
@@ -103,6 +111,22 @@ export default function RootLayout() {
 	useEffect(() => {
 		if (ready && pathname !== "/" && pathname !== "/feed") releaseSplash();
 	}, [ready, pathname]);
+
+	// A tapped notification opens its screen, the one that started the app
+	// included (phaseXXX) — once the stack is there to push onto.
+	useEffect(() => {
+		if (!ready) return;
+		let stop: (() => void) | null = null;
+		let left = false;
+		void routeNotifications((href) => router.push(href)).then((s) => {
+			if (left) s();
+			else stop = s;
+		});
+		return () => {
+			left = true;
+			stop?.();
+		};
+	}, [ready]);
 
 	// Every page the buyer lands on (phase586).
 	useEffect(() => {
