@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:31 UTC — phase921: Active / Draft / Closed; picks answers reach the buyer's app
+
+**Objective**: owner 「状态很乱 open 不open是对clients说的 agent自己管理就三种状态 active closed draft 再加delete 你觉得呢」 (agreed: client activity is a line, not a state) and 「如果用户已经注册了 在picks里的喜欢与否应该直接反映在app里」.
+**Actions**: migration `20261211080000_community_picks_draft.sql` — `community_picks.draft boolean not null default false` (existing rows were all shared: no backfill). `sendPicks` takes `draft`; `patchPick` takes `shared: true` (draft off); list items carry `draft`; the new-homes notifier skips drafts. App: Send picks creates the list as a draft and marks it shared when the share sheet closes; a draft's own page shares it the same way. `pickStatus` is Active / Draft / Closed; the row's line says what the client did ("2 new homes · ♥ 2 · …", "Sent yesterday · not opened yet", "Made … · not sent yet"); filters All / Active / Draft / Closed (Draft = the flow in progress + lists not shared); drafts sort after active lists. Delete stays in the list page's ••• (already there). Buyer side: on `app/picks/[code]`, signed in, a heart likes and saves the place in the app, a pass hides it, taking either back undoes it (`state/verdict.ts`, a city as an "area"); answers given on the web page are taken in when the list opens.
+**Decisions**: a pass hides the place from the buyer's feed, as the card's thumbs-down does. Web answers sync when the buyer opens that list in the app, not in the background.
+**Next steps**: web Highlights / Map / Tools on `/p` in progress on a branch (MapKit JS; token from the owner).
+
 ## 2026-12-11 05:17 UTC — phase920: city pipeline tidied after the Johns Creek trials — preview city removed, playbook §0 rewritten; Johns Creek keeps its film
 
 **Objective**: owner on v3: 「很不错 清理整理一下 一会儿我会告诉你做下一个city 但是johns creek不用改 还用以前的」.
