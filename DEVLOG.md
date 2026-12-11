@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:55 UTC — phase925: `/agents` tells Community Picks
+
+**Objective**: owner 「更新agent landing page关于新的community picks feature」.
+**Actions**: `app/(site)/agents/page.tsx` — a Community Picks band right under the hero (the Agent tab's first button, so second on the page): the client's `/p/<code>` page drawn (`PicksPage`, aria-hidden, as the Spotlight picker is) beside four steps (`PICKS_HOW`: choose the client then the places; say why — drafted title and letter, a line per place; they answer on the page, no app; you see what they did and new homes in budget come to you first). Start step 3 is now "Send picks, share, or make a Spotlight" with the Agent tab's labels; FAQ: cost line names Community Picks, plus "Does my client need the app?". `site.css` — `.picks-band` (hairline, since it follows the white hero) and the `pick-*` classes; one column on phones, 340 px + text from 900 px.
+**Decisions**: drawn, not a screenshot — real lists belong to real agents and clients. Emily Carter and "Lily & Tom" are invented, as Emily already is on the page; Windward's figures are its card's own from production ($1M asking, A+ schools, 3 min to GA-400); criteria words in `criteriaWords`' form. Cover is `p7.jpg` (the lake), not the hero's clubhouse poster, so the two pictures one above the other differ. The Map tab is not drawn — the token went into Vercel while this was being written (phase923 ops); the steps' wording does not depend on it.
+**Issues**: the page says "nothing … promised beyond what the app does today", but the Agent tab and Send picks (phase890 on) have not been OTA'd — the last production OTA is phase887.1. Until one goes out, an agent who installs from this page finds no Send picks.
+**Resolution**: typecheck clean; biome clean on both files (`pnpm lint` still has its pre-existing errors elsewhere). Checked on a local `next dev` in headless Chrome at 1280 wide (phone width not checked: headless Chrome would not go below ~500 px). Merged on his word (「合并给我看」), ahead of the OTA; RELEASE.md bullet added.
+**Next steps**: an OTA that brings the Agent tab, so the page's promise holds; look at the band on a phone.
+
 ## 2026-12-11 05:53 UTC — phase923 ops: MapKit JS token in Vercel; the picks map is live
 
 **Objective**: switch on phase923's Map tab on `/p/<code>`.

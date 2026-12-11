@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-11
+- Website: the Agents page now shows Community Picks — a short list of neighbourhoods an agent picks for one client and sends as one link, where the client watches each tour, says what they like and sees the homes for sale in their budget
 - App: homes you saved now show in Saved again — they sat on a loading spinner that never finished
 
 ### 2026-12-10
