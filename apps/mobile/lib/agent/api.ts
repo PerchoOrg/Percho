@@ -499,6 +499,8 @@ export type PickListItem = {
 	url: string;
 	clientName: string;
 	title: string;
+	/** The saved picks it was sent from (phase900); absent from older lists. */
+	savedName?: string | null;
 	communities: number;
 	liked: number;
 	passed: number;

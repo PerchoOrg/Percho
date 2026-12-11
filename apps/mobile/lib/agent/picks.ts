@@ -106,3 +106,25 @@ export function pickWhen(p: PickListItem, now = Date.now()): string {
 		? `${when} · ${p.notes} ${p.notes === 1 ? "note" : "notes"}`
 		: when;
 }
+
+/**
+ * The line at the foot of a client's card (phase900): what they did, in
+ * figures — "♥ 2 · ✕ 1 · 1 note · watched 4 of 5" — or when it went, before
+ * they opened it.
+ */
+export function pickSummary(p: PickListItem, now = Date.now()): string {
+	if (p.closed) return `Closed · sent ${ago(p.createdAt, now)}`;
+	if (!p.openedAt) return `Sent ${ago(p.createdAt, now)}`;
+	const answered = [
+		p.liked > 0 ? `♥ ${p.liked}` : null,
+		p.passed > 0 ? `✕ ${p.passed}` : null,
+		p.notes > 0 ? `${p.notes} ${p.notes === 1 ? "note" : "notes"}` : null,
+	].filter(Boolean);
+	const watched = `watched ${p.watched} of ${p.communities}`;
+	return answered.length > 0
+		? [...answered, watched].join(" · ")
+		: `Opened ${ago(p.openedAt, now)} · ${watched}`;
+}
+
+/** The first line under a client's name: the picks' name, else the list's title. */
+export const pickName = (p: PickListItem) => p.savedName || p.title;

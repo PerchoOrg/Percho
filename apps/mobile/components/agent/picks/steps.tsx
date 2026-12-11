@@ -1,19 +1,23 @@
 /**
- * The four steps of New picks (phase894; owner off `/demos/client-picks-v3`:
- * 「好 不要用set 就用picks」). Each draws one question; `app/agent/picks/new.tsx`
- * holds the answers and moves between them.
+ * The four steps of Send picks (phase894; drawn again in phase900 — owner:
+ * 「重新设计四个步骤create picks 重点主要是ui上和用的话」, then 「a 可以」 off
+ * the v4 design). Each draws one question; `app/agent/picks/new.tsx` holds the
+ * answers and moves between them.
  *
- *   1. Who it is for — one client or several; each gets their own link.
- *   2. Which communities — picks saved before, or found by city (buttons, no
- *      map: 「where不要那个地图 就直接可以选城市」), price, home and more;
- *      nothing ticked until the agent ticks it, at most ten.
- *   3. A name for these picks, to send them again, and an optional line on
- *      why each one was picked.
- *   4. The letter, per client: a title and a note in the agent's voice.
+ *   1. Clients — a search box over the clients sent to before; a name not
+ *      among them is added ("+ Add “Jen” as a new client"); the chosen ones
+ *      ride above as green chips.
+ *   2. Communities — Find new (cities as a row of buttons, Price / Home /
+ *      More, results as cards with a large cover that tick) or My saved picks;
+ *      the chosen covers sit in a tray at the foot, "4 of 10".
+ *   3. Name — the picks' name ("Only you see this name…") and a line on each
+ *      community, with ready phrases from its card's own figures.
+ *   4. Message — a letter card with the agent's picture, title and note
+ *      written on it; the clients switched by their initials.
+ *   And a last screen once every client is sent to.
  */
 import {
 	type FinderFilters,
-	type FinderPlace,
 	kindsWords,
 	moreCount,
 	priceWords,
@@ -24,21 +28,22 @@ import {
 	ActivityIndicator,
 	Image,
 	Pressable,
+	ScrollView,
 	StyleSheet,
 	Switch,
 	Text,
 	TextInput,
 	View,
 } from "react-native";
-import type { PickTile, SavedPicks } from "../../../lib/agent/api";
+import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
 import { ago, initials } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
-import { colors, radii } from "../../../theme/tokens";
+import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import type { FinderSheetName } from "../../search/FinderSheet";
 import { Question, Tick, ui } from "./flow-ui";
 
-// ─── 1. Who it is for ───────────────────────────────────────────────────────
+// ─── 1. Clients ─────────────────────────────────────────────────────────────
 
 export type KnownClient = { name: string; last: string };
 
@@ -46,138 +51,114 @@ export function StepClients({
 	known,
 	chosen,
 	onToggle,
-	onAdd,
 }: {
 	known: readonly KnownClient[];
 	chosen: readonly string[];
+	/** Choose or drop a client; a new name is added by choosing it. */
 	onToggle: (name: string) => void;
-	onAdd: (name: string) => void;
 }) {
-	const [adding, setAdding] = useState(known.length === 0);
-	const [name, setName] = useState("");
+	const [query, setQuery] = useState("");
+	const q = query.trim();
+	const shown = q
+		? known.filter((k) => k.name.toLowerCase().includes(q.toLowerCase()))
+		: known;
+	const isNew =
+		q.length > 0 &&
+		![...known.map((k) => k.name), ...chosen].some(
+			(n) => n.toLowerCase() === q.toLowerCase(),
+		);
 	const add = () => {
-		const n = name.trim();
-		if (!n) return;
-		onAdd(n);
-		setName("");
-		setAdding(false);
+		if (!isNew) return;
+		onToggle(q);
+		setQuery("");
 	};
-	// Names typed this time come after the ones the agent has sent to before.
-	const typed = chosen.filter((c) => !known.some((k) => k.name === c));
 	return (
 		<>
 			<Question
-				title="Who is it for?"
-				line="Pick one or more. Each gets their own link, so you see what each one likes."
+				title="Who are these picks for?"
+				line="Pick one or more. Each gets their own link, so you see what each person likes."
 			/>
-			<View style={ui.card}>
-				{[
-					...known.map((k) => ({ ...k, isNew: false })),
-					...typed.map((n) => ({ name: n, last: "", isNew: true })),
-				].map((c, i) => (
-					<Pressable
-						key={c.name}
-						style={[ui.row, i === 0 && ui.rowFirst]}
-						onPress={() => onToggle(c.name)}
-						accessibilityRole="checkbox"
-						accessibilityState={{ checked: chosen.includes(c.name) }}
-					>
-						<Tick on={chosen.includes(c.name)} />
-						<View style={s.avatar}>
-							<Text style={s.initials}>{initials(c.name)}</Text>
-						</View>
-						<View style={ui.rowText}>
-							<Text style={ui.rowTitle} numberOfLines={1}>
-								{c.name}
-							</Text>
-							<Text style={ui.rowSub}>
-								{c.isNew ? "New client" : `Last picks ${ago(c.last)}`}
-							</Text>
-						</View>
-					</Pressable>
-				))}
-				{adding ? (
-					<View
-						style={[ui.row, known.length + typed.length === 0 && ui.rowFirst]}
-					>
-						<TextInput
-							style={[ui.fieldInput, s.newName]}
-							value={name}
-							onChangeText={setName}
-							placeholder="Client’s name"
-							placeholderTextColor={colors.ink3}
-							autoFocus={known.length > 0}
-							autoCorrect={false}
-							maxLength={80}
-							returnKeyType="done"
-							onSubmitEditing={add}
-						/>
-						<Pressable onPress={add} hitSlop={8} accessibilityRole="button">
-							<Text style={s.addTxt}>Add</Text>
-						</Pressable>
-					</View>
-				) : (
-					<Pressable
-						style={[ui.row, known.length + typed.length === 0 && ui.rowFirst]}
-						onPress={() => setAdding(true)}
-						accessibilityRole="button"
-					>
-						<Text style={s.addTxt}>＋ New client</Text>
-					</Pressable>
-				)}
+			<View style={s.search}>
+				<Text style={s.searchIcon}>⌕</Text>
+				<TextInput
+					style={s.searchInput}
+					value={query}
+					onChangeText={setQuery}
+					placeholder="Search or add a client"
+					placeholderTextColor={colors.ink3}
+					autoCorrect={false}
+					maxLength={80}
+					returnKeyType="done"
+					onSubmitEditing={add}
+				/>
 			</View>
-		</>
-	);
-}
-
-// ─── 2. Which communities: saved picks, or find new ones ────────────────────
-
-export function StepSaved({
-	saved,
-	onPick,
-	onFind,
-}: {
-	saved: readonly SavedPicks[] | null;
-	onPick: (p: SavedPicks) => void;
-	onFind: () => void;
-}) {
-	return (
-		<>
-			<Question
-				title="Which communities?"
-				line="Start from picks you saved, or find new ones."
-			/>
-			{saved === null ? <ActivityIndicator color={colors.ink3} /> : null}
-			{(saved ?? []).map((p) => (
+			{isNew ? (
 				<Pressable
-					key={p.id}
-					style={s.saved}
-					onPress={() => onPick(p)}
+					style={[s.addNew, ui.soft]}
+					onPress={add}
 					accessibilityRole="button"
 				>
-					<Text style={ui.rowTitle}>{p.name}</Text>
-					<Text style={ui.rowSub}>
-						{p.communityIds.length}{" "}
-						{p.communityIds.length === 1 ? "community" : "communities"}
-						{p.sentTo > 0
-							? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
-							: ""}
-					</Text>
+					<Text style={s.addNewTxt}>＋ Add “{q}” as a new client</Text>
 				</Pressable>
-			))}
-			<Pressable
-				style={[s.saved, s.findNew]}
-				onPress={onFind}
-				accessibilityRole="button"
-			>
-				<Text style={s.addTxt}>＋ Find new communities</Text>
-			</Pressable>
+			) : null}
+			{chosen.length > 0 ? (
+				<View style={s.chips}>
+					{chosen.map((c) => (
+						<Pressable
+							key={c}
+							style={s.chosen}
+							onPress={() => onToggle(c)}
+							accessibilityRole="button"
+							accessibilityLabel={`${c}. Remove`}
+						>
+							<View style={s.chosenAvatar}>
+								<Text style={s.chosenInitials}>{initials(c)}</Text>
+							</View>
+							<Text style={s.chosenTxt} numberOfLines={1}>
+								{c}
+							</Text>
+							<Text style={s.chosenX}>✕</Text>
+						</Pressable>
+					))}
+				</View>
+			) : null}
+			{shown.length > 0 ? (
+				<>
+					<Text style={ui.label}>{q ? "CLIENTS" : "RECENT CLIENTS"}</Text>
+					{shown.map((k, i) => (
+						<Pressable
+							key={k.name}
+							style={[ui.row, i === 0 && ui.rowFirst]}
+							onPress={() => onToggle(k.name)}
+							accessibilityRole="checkbox"
+							accessibilityState={{ checked: chosen.includes(k.name) }}
+						>
+							<Tick on={chosen.includes(k.name)} />
+							<View style={s.avatar}>
+								<Text style={s.initials}>{initials(k.name)}</Text>
+							</View>
+							<View style={ui.rowText}>
+								<Text style={ui.rowTitle} numberOfLines={1}>
+									{k.name}
+								</Text>
+								<Text style={ui.rowSub}>Last picks {ago(k.last)}</Text>
+							</View>
+						</Pressable>
+					))}
+				</>
+			) : null}
 		</>
 	);
 }
 
-export function StepFind({
-	places,
+// ─── 2. Communities ─────────────────────────────────────────────────────────
+
+export function StepCommunities({
+	mode,
+	onMode,
+	saved,
+	onSaved,
+	cities,
 	filters,
 	onFilters,
 	onSheet,
@@ -186,7 +167,12 @@ export function StepFind({
 	ticked,
 	onToggle,
 }: {
-	places: readonly FinderPlace[];
+	mode: "find" | "saved";
+	onMode: (m: "find" | "saved") => void;
+	saved: readonly SavedPicks[] | null;
+	onSaved: (p: SavedPicks) => void;
+	/** Cities with filmed communities, the most first. */
+	cities: readonly string[];
 	filters: FinderFilters;
 	onFilters: (patch: Partial<FinderFilters>) => void;
 	onSheet: (sheet: FinderSheetName) => void;
@@ -195,148 +181,201 @@ export function StepFind({
 	ticked: readonly string[];
 	onToggle: (id: string) => void;
 }) {
-	const [allCities, setAllCities] = useState(false);
-	const counts = new Map<string, number>();
-	for (const p of places) counts.set(p.city, (counts.get(p.city) ?? 0) + 1);
-	const cities = [...counts]
-		.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-		.map(([c]) => c);
-	// The chosen ones always show, then the most-filmed.
-	const shownCities = allCities
-		? cities
-		: [
-				...filters.where,
-				...cities.filter((c) => !filters.where.includes(c)),
-			].slice(0, 9);
 	const more = moreCount(filters);
 	const full = ticked.length >= PICKS_MAX;
-	// Ticked ones first, in the order found, so the count above means something.
-	const list = found
-		? [
-				...found.filter((p) => ticked.includes(p.id)),
-				...found.filter((p) => !ticked.includes(p.id)),
-			]
-		: [];
+	// The chosen cities first, then the rest, most-filmed first.
+	const cityRow = [
+		...filters.where,
+		...cities.filter((c) => !filters.where.includes(c)),
+	];
+	const savedCount = saved?.length ?? 0;
 	return (
 		<>
-			<Question title="Find communities" />
-			<Text style={[ui.label, s.firstLabel]}>CITIES</Text>
-			<View style={s.chips}>
-				{shownCities.map((c) => {
-					const on = filters.where.includes(c);
-					return (
+			<Question title="Choose communities" />
+			{savedCount > 0 ? (
+				<View style={s.seg}>
+					{(["find", "saved"] as const).map((m) => (
 						<Pressable
-							key={c}
-							style={[s.chip, on && s.chipOn]}
-							onPress={() =>
-								onFilters({
-									where: on
-										? filters.where.filter((w) => w !== c)
-										: [...filters.where, c],
-								})
-							}
-							accessibilityRole="button"
-							accessibilityState={{ selected: on }}
+							key={m}
+							style={[s.segItem, mode === m && s.segOn]}
+							onPress={() => onMode(m)}
+							accessibilityRole="tab"
+							accessibilityState={{ selected: mode === m }}
 						>
-							<Text style={[s.chipTxt, on && s.chipTxtOn]}>{c}</Text>
+							<Text style={[s.segTxt, mode === m && s.segTxtOn]}>
+								{m === "find" ? "Find new" : `My saved picks · ${savedCount}`}
+							</Text>
 						</Pressable>
-					);
-				})}
-				{!allCities && cities.length > shownCities.length ? (
-					<Pressable
-						style={s.chip}
-						onPress={() => setAllCities(true)}
-						accessibilityRole="button"
-					>
-						<Text style={s.chipTxt}>+{cities.length - shownCities.length}</Text>
-					</Pressable>
-				) : null}
-			</View>
-			<View style={s.slots}>
-				<Slot
-					words={priceWords(filters.price)}
-					on={filters.price.length > 0}
-					onPress={() => onSheet("price")}
-				/>
-				<Slot
-					words={kindsWords(filters.kinds)}
-					on={filters.kinds.length > 0}
-					onPress={() => onSheet("kinds")}
-				/>
-				<Slot
-					words={more > 0 ? `More · ${more}` : "More"}
-					on={more > 0}
-					onPress={() => onSheet("more")}
-				/>
-			</View>
-			<View style={s.count}>
-				<Text style={s.countTxt}>Pick up to {PICKS_MAX}</Text>
-				{finding ? (
-					<ActivityIndicator size="small" color={colors.ink3} />
-				) : null}
-				<Text style={[s.countTxt, s.countOn]}>
-					{ticked.length} of {PICKS_MAX}
-				</Text>
-			</View>
-			{found && found.length === 0 ? (
-				<Text style={ui.rowSub}>
-					No communities with a tour match yet. Try another city or price.
-				</Text>
+					))}
+				</View>
 			) : null}
-			{list.map((p, i) => {
-				const on = ticked.includes(p.id);
-				return (
+
+			{mode === "saved" ? (
+				(saved ?? []).map((p) => (
 					<Pressable
 						key={p.id}
-						style={[ui.row, i === 0 && ui.rowFirst]}
-						onPress={() => onToggle(p.id)}
-						disabled={!on && full}
-						accessibilityRole="checkbox"
-						accessibilityState={{ checked: on, disabled: !on && full }}
+						style={s.saved}
+						onPress={() => onSaved(p)}
+						accessibilityRole="button"
 					>
-						<Tick on={on} blocked={full} />
-						<Image source={{ uri: p.cover }} style={ui.thumb} />
-						<View style={ui.rowText}>
-							<Text style={ui.rowTitle} numberOfLines={1}>
-								{p.name}
-							</Text>
-							<Text style={ui.rowSub} numberOfLines={1}>
-								{[p.place.split(",")[0], p.price].filter(Boolean).join(" · ")}
-							</Text>
-							<Text style={ui.rowSub}>
-								{p.homes > 0
-									? `${p.homes} for sale in budget`
-									: "None for sale in budget now"}
-							</Text>
-						</View>
+						<Text style={ui.rowTitle}>{p.name}</Text>
+						<Text style={ui.rowSub}>
+							{p.communityIds.length}{" "}
+							{p.communityIds.length === 1 ? "community" : "communities"}
+							{p.sentTo > 0
+								? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
+								: ""}
+						</Text>
 					</Pressable>
-				);
-			})}
+				))
+			) : (
+				<>
+					<ScrollView
+						horizontal
+						showsHorizontalScrollIndicator={false}
+						style={s.cityScroll}
+						contentContainerStyle={s.cityRow}
+						keyboardShouldPersistTaps="handled"
+					>
+						{cityRow.map((c) => {
+							const on = filters.where.includes(c);
+							return (
+								<Pressable
+									key={c}
+									style={[s.city, on && s.cityOn]}
+									onPress={() =>
+										onFilters({
+											where: on
+												? filters.where.filter((w) => w !== c)
+												: [...filters.where, c],
+										})
+									}
+									accessibilityRole="button"
+									accessibilityState={{ selected: on }}
+								>
+									<Text style={[s.cityTxt, on && s.cityTxtOn]}>{c}</Text>
+								</Pressable>
+							);
+						})}
+					</ScrollView>
+					<View style={s.filters}>
+						<FilterButton
+							words={priceWords(filters.price)}
+							on={filters.price.length > 0}
+							onPress={() => onSheet("price")}
+						/>
+						<FilterButton
+							words={kindsWords(filters.kinds)}
+							on={filters.kinds.length > 0}
+							onPress={() => onSheet("kinds")}
+						/>
+						<FilterButton
+							words={more > 0 ? `More · ${more}` : "More"}
+							on={more > 0}
+							onPress={() => onSheet("more")}
+						/>
+					</View>
+					{found === null || (finding && found.length === 0) ? (
+						<ActivityIndicator style={s.wait} color={colors.ink3} />
+					) : found.length === 0 ? (
+						<Text style={s.none}>
+							No communities with a tour match yet. Try another city or price.
+						</Text>
+					) : (
+						found.map((p) => {
+							const on = ticked.includes(p.id);
+							const blocked = !on && full;
+							return (
+								<Pressable
+									key={p.id}
+									style={[s.card, on && s.cardOn, blocked && s.cardBlocked]}
+									onPress={() => onToggle(p.id)}
+									disabled={blocked}
+									accessibilityRole="checkbox"
+									accessibilityState={{ checked: on, disabled: blocked }}
+									accessibilityLabel={p.name}
+								>
+									<View style={s.cover}>
+										<Image
+											source={{ uri: p.cover }}
+											style={StyleSheet.absoluteFill}
+										/>
+										<View style={s.coverTick}>
+											<Tick on={on} />
+										</View>
+									</View>
+									<View style={ui.rowText}>
+										<Text style={ui.rowTitle} numberOfLines={1}>
+											{p.name}
+										</Text>
+										<Text style={s.cardLine} numberOfLines={1}>
+											{[p.place.split(",")[0], p.price]
+												.filter(Boolean)
+												.join(" · ")}
+										</Text>
+										{p.facts.length > 0 ? (
+											<Text style={s.cardLine} numberOfLines={1}>
+												{p.facts.join(" · ")}
+											</Text>
+										) : null}
+										<Text style={[s.cardLine, p.homes > 0 && s.homes]}>
+											{p.homes > 0
+												? `${p.homes} ${p.homes === 1 ? "home" : "homes"} for sale in budget`
+												: "None for sale in budget now"}
+										</Text>
+									</View>
+								</Pressable>
+							);
+						})
+					)}
+				</>
+			)}
 		</>
 	);
 }
 
-function Slot({
+function FilterButton({
 	words,
 	on,
 	onPress,
 }: { words: string; on: boolean; onPress: () => void }) {
 	return (
 		<Pressable
-			style={[s.slot, on && s.slotOn]}
+			style={[s.filter, on && s.filterOn]}
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={`${words}. Change`}
 		>
-			<Text style={[s.slotTxt, on && s.slotTxtOn]} numberOfLines={1}>
+			<Text style={[s.filterTxt, on && s.filterTxtOn]} numberOfLines={1}>
 				{words}
 			</Text>
-			<Text style={[s.caret, on && s.slotTxtOn]}>▾</Text>
 		</Pressable>
 	);
 }
 
-// ─── 3. A name, and why each one ────────────────────────────────────────────
+/** The covers chosen so far and how many of ten, over step 2's button. */
+export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
+	return (
+		<View style={s.tray}>
+			<View style={s.trayCovers}>
+				{chosen.slice(0, 7).map((p) => (
+					<Image key={p.id} source={{ uri: p.cover }} style={s.trayCover} />
+				))}
+				{chosen.length === 0 ? (
+					<Text style={ui.rowSub}>Tap a community to add it</Text>
+				) : null}
+			</View>
+			<Text style={s.trayCount}>
+				{chosen.length} of {PICKS_MAX}
+			</Text>
+		</View>
+	);
+}
+
+// ─── 3. Name ────────────────────────────────────────────────────────────────
+
+/** Phrase a ready word the way a sentence starts. */
+const asStart = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export function StepName({
 	name,
@@ -353,10 +392,7 @@ export function StepName({
 }) {
 	return (
 		<>
-			<Question
-				title="Name these picks"
-				line="So you can send them to other clients later."
-			/>
+			<Question title="Name these picks" />
 			<View style={ui.field}>
 				<TextInput
 					style={[ui.fieldInput, s.bigInput]}
@@ -367,40 +403,71 @@ export function StepName({
 					maxLength={120}
 				/>
 			</View>
-			<Text style={ui.label}>
-				WHY YOU PICKED EACH ONE <Text style={s.optional}>(optional)</Text>
+			<Text style={s.help}>
+				Only you see this name. Use it to send the same picks to another client.
 			</Text>
-			<Text style={[ui.rowSub, s.reasonHint]}>
-				Your client sees this under each community, with your photo.
-			</Text>
-			{chosen.map((p, i) => (
-				<View key={p.id} style={[ui.row, s.reasonRow, i === 0 && ui.rowFirst]}>
-					<Image source={{ uri: p.cover }} style={ui.thumb} />
-					<View style={ui.rowText}>
-						<Text style={ui.rowTitle} numberOfLines={1}>
-							{p.name}
-						</Text>
+			<Text style={ui.label}>A LINE ON EACH · OPTIONAL</Text>
+			{chosen.map((p) => {
+				const text = reasons[p.id] ?? "";
+				// Ready phrases from the card's own figures: schools, the drive, the price.
+				const ready = [
+					...p.facts,
+					...(p.price ? [`${p.price} asking`] : []),
+				].slice(0, 3);
+				return (
+					<View key={p.id} style={s.why}>
+						<View style={s.whyHead}>
+							<Image source={{ uri: p.cover }} style={s.whyCover} />
+							<Text style={ui.rowTitle} numberOfLines={1}>
+								{p.name}
+							</Text>
+						</View>
+						<View style={s.ready}>
+							{ready.map((w) => {
+								const used = text.toLowerCase().includes(w.toLowerCase());
+								return (
+									<Pressable
+										key={w}
+										style={[s.readyChip, used && s.readyOn]}
+										onPress={() =>
+											onReason(
+												p.id,
+												used
+													? text
+													: text.trim()
+														? `${text.trim()}, ${w}`
+														: asStart(w),
+											)
+										}
+										accessibilityRole="button"
+									>
+										<Text style={[s.readyTxt, used && s.readyTxtOn]}>{w}</Text>
+									</Pressable>
+								);
+							})}
+						</View>
 						<TextInput
 							style={s.reason}
-							value={reasons[p.id] ?? ""}
+							value={text}
 							onChangeText={(t) => onReason(p.id, t)}
-							placeholder="Add a line…"
+							placeholder="Why this one for them?"
 							placeholderTextColor={colors.ink3}
 							multiline
 							maxLength={PICKS_REASON_MAX}
 						/>
 					</View>
-				</View>
-			))}
+				);
+			})}
 		</>
 	);
 }
 
-// ─── 4. The letter ──────────────────────────────────────────────────────────
+// ─── 4. Message ─────────────────────────────────────────────────────────────
 
 export type Letter = { title: string; note: string };
 
 export function StepMessage({
+	agent,
 	clients,
 	active,
 	onActive,
@@ -409,7 +476,9 @@ export function StepMessage({
 	sent,
 	watchNew,
 	onWatchNew,
+	greeting,
 }: {
+	agent: AgentCard | null;
 	clients: readonly string[];
 	active: number;
 	onActive: (i: number) => void;
@@ -418,51 +487,64 @@ export function StepMessage({
 	sent: readonly string[];
 	watchNew: boolean;
 	onWatchNew: (on: boolean) => void;
+	/** "Lily & Tom" for "Lily & Tom Chen". */
+	greeting: (client: string) => string;
 }) {
 	const client = clients[active] ?? clients[0] ?? "";
 	const letter = letters[client] ?? { title: "", note: "" };
 	return (
 		<>
-			<Question title="Your message" />
+			<Question title={`Write to ${greeting(client)}`} />
 			{clients.length > 1 ? (
-				<View style={s.seg}>
+				<View style={s.who}>
 					{clients.map((c, i) => (
 						<Pressable
 							key={c}
-							style={[s.segItem, i === active && s.segOn]}
+							style={[s.whoItem, i === active && s.whoOn]}
 							onPress={() => onActive(i)}
 							accessibilityRole="tab"
 							accessibilityState={{ selected: i === active }}
 						>
+							<View style={s.whoAvatar}>
+								<Text style={s.chosenInitials}>
+									{sent.includes(c) ? "✓" : initials(c)}
+								</Text>
+							</View>
 							<Text
-								style={[s.segTxt, i === active && s.segTxtOn]}
+								style={[s.whoTxt, i === active && s.whoTxtOn]}
 								numberOfLines={1}
 							>
-								{sent.includes(c) ? "✓ " : ""}
-								{c}
+								{greeting(c)}
 							</Text>
 						</Pressable>
 					))}
 				</View>
 			) : null}
-			<View style={ui.field}>
-				<Text style={ui.fieldLabel}>Title</Text>
+			<View style={s.letter}>
+				{agent?.photoUrl ? (
+					<Image source={{ uri: agent.photoUrl }} style={s.letterFace} />
+				) : (
+					<View style={[s.letterFace, s.letterFaceEmpty]}>
+						<Text style={s.chosenInitials}>
+							{agent ? initials(agent.name) : ""}
+						</Text>
+					</View>
+				)}
 				<TextInput
-					style={ui.fieldInput}
+					style={s.letterTitle}
 					value={letter.title}
 					onChangeText={(t) => onLetter(client, { title: t })}
 					multiline
 					maxLength={120}
+					accessibilityLabel="Title"
 				/>
-			</View>
-			<View style={ui.field}>
-				<Text style={ui.fieldLabel}>Note</Text>
 				<TextInput
-					style={[ui.fieldInput, s.note]}
+					style={s.letterNote}
 					value={letter.note}
 					onChangeText={(t) => onLetter(client, { note: t })}
 					multiline
 					maxLength={1000}
+					accessibilityLabel="Note"
 				/>
 			</View>
 			<View style={s.switchRow}>
@@ -480,18 +562,122 @@ export function StepMessage({
 	);
 }
 
+// ─── Sent ───────────────────────────────────────────────────────────────────
+
+export function StepSent({
+	clients,
+	name,
+}: { clients: readonly string[]; name: string }) {
+	return (
+		<View style={s.done}>
+			<View style={[s.doneMark, ui.soft]}>
+				<Text style={s.doneMarkTxt}>✓</Text>
+			</View>
+			<Text style={s.doneTitle}>
+				Sent to {clients.length} {clients.length === 1 ? "client" : "clients"}
+			</Text>
+			<Text style={s.doneLine}>“{name}” is saved in your picks.</Text>
+			<View style={ui.card}>
+				{clients.map((c, i) => (
+					<View key={c} style={[ui.row, i === 0 && ui.rowFirst]}>
+						<View style={s.avatar}>
+							<Text style={s.initials}>{initials(c)}</Text>
+						</View>
+						<View style={ui.rowText}>
+							<Text style={ui.rowTitle} numberOfLines={1}>
+								{c}
+							</Text>
+							<Text style={s.sentTxt}>Sent</Text>
+						</View>
+					</View>
+				))}
+			</View>
+		</View>
+	);
+}
+
 const s = StyleSheet.create({
+	search: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		backgroundColor: colors.surface2,
+		borderRadius: radii.btn,
+		paddingHorizontal: 14,
+		height: 46,
+	},
+	searchIcon: { fontSize: 17, color: colors.ink3 },
+	searchInput: {
+		...textStyles.body,
+		color: colors.ink,
+		flex: 1,
+		paddingVertical: 0,
+	},
+	addNew: {
+		borderRadius: radii.tile,
+		paddingHorizontal: 14,
+		paddingVertical: 12,
+		marginTop: 8,
+	},
+	addNewTxt: { ...textStyles.headline, fontSize: 15, color: colors.accent },
+	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+	chosen: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		backgroundColor: colors.accent,
+		borderRadius: radii.pill,
+		paddingLeft: 4,
+		paddingRight: 10,
+		height: 32,
+		maxWidth: "100%",
+	},
+	chosenAvatar: {
+		width: 24,
+		height: 24,
+		borderRadius: 12,
+		backgroundColor: colors.bg,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	chosenInitials: {
+		...textStyles.caption,
+		fontSize: 10,
+		color: colors.accent,
+		fontWeight: "700",
+	},
+	chosenTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.onCard,
+		flexShrink: 1,
+	},
+	chosenX: { color: colors.onCard, fontSize: 12, opacity: 0.85 },
 	avatar: {
-		width: 38,
-		height: 38,
-		borderRadius: 19,
+		width: 36,
+		height: 36,
+		borderRadius: 18,
 		backgroundColor: colors.surface2,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	initials: { ...textStyles.headline, color: colors.accent },
-	newName: { flex: 1 },
-	addTxt: { ...textStyles.headline, color: colors.accent },
+	initials: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	seg: {
+		flexDirection: "row",
+		backgroundColor: colors.surface2,
+		borderRadius: 11,
+		padding: 3,
+		marginBottom: 12,
+	},
+	segItem: {
+		flex: 1,
+		alignItems: "center",
+		paddingVertical: 8,
+		borderRadius: 9,
+	},
+	segOn: { backgroundColor: colors.bg },
+	segTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
+	segTxtOn: { color: colors.ink },
 	saved: {
 		borderWidth: 1.5,
 		borderColor: colors.border,
@@ -500,91 +686,207 @@ const s = StyleSheet.create({
 		paddingVertical: 12,
 		marginBottom: 8,
 	},
-	findNew: { borderStyle: "dashed" },
-	firstLabel: { marginTop: 0 },
-	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-	chip: {
+	cityScroll: { marginHorizontal: -20 },
+	cityRow: { paddingHorizontal: 20, gap: 8 },
+	city: {
 		borderWidth: 1.5,
 		borderColor: colors.border,
 		borderRadius: radii.pill,
-		paddingHorizontal: 13,
-		height: 34,
+		paddingHorizontal: 14,
+		height: 36,
 		justifyContent: "center",
 	},
-	chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	chipTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	chipTxtOn: { color: colors.onCard },
-	slots: { flexDirection: "row", gap: 8, marginTop: 14 },
-	slot: {
+	cityOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+	cityTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
+	cityTxtOn: { color: colors.onCard },
+	filters: { flexDirection: "row", gap: 8, marginTop: 10, marginBottom: 12 },
+	filter: {
 		flex: 1,
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 4,
 		height: 36,
-		paddingHorizontal: 10,
-		borderRadius: 18,
+		borderRadius: 11,
 		borderWidth: 1,
 		borderColor: colors.border,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 8,
 	},
-	slotOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	slotTxt: {
-		...textStyles.footnote,
-		fontWeight: "500",
-		color: colors.ink,
-		flexShrink: 1,
-	},
-	slotTxtOn: { color: colors.surface, fontWeight: "600" },
-	caret: { fontSize: 11, color: colors.ink2 },
-	count: {
+	filterOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
+	filterTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
+	filterTxtOn: { color: colors.accent },
+	wait: { marginTop: 24 },
+	none: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
+	card: {
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
-		marginTop: 18,
-		marginBottom: 2,
+		gap: 12,
+		padding: 8,
+		borderRadius: radii.tile + 2,
+		borderWidth: 1.5,
+		borderColor: colors.border,
+		marginBottom: 8,
 	},
-	countTxt: { ...textStyles.headline, color: colors.ink },
-	countOn: { color: colors.accent },
-	bigInput: { ...textStyles.title2, color: colors.ink },
-	optional: { fontWeight: "400" },
-	reasonHint: { marginBottom: 4 },
-	reasonRow: { alignItems: "flex-start" },
+	cardOn: { borderColor: colors.accent, backgroundColor: colors.bg },
+	cardBlocked: { opacity: 0.45 },
+	cover: {
+		width: 72,
+		height: 72,
+		borderRadius: 11,
+		overflow: "hidden",
+		backgroundColor: colors.surface2,
+	},
+	coverTick: { position: "absolute", left: 5, top: 5 },
+	cardLine: { ...textStyles.footnote, color: colors.ink2 },
+	homes: { color: colors.accent, fontWeight: "600" },
+	tray: { flexDirection: "row", alignItems: "center", gap: 10 },
+	trayCovers: {
+		flex: 1,
+		flexDirection: "row",
+		gap: 5,
+		alignItems: "center",
+		minHeight: 30,
+	},
+	trayCover: {
+		width: 30,
+		height: 30,
+		borderRadius: 7,
+		backgroundColor: colors.surface2,
+	},
+	trayCount: { ...textStyles.headline, fontSize: 15, color: colors.accent },
+	bigInput: { ...textStyles.title2, fontSize: 20, color: colors.ink },
+	help: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		marginTop: -2,
+		marginHorizontal: 2,
+	},
+	why: {
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		borderRadius: radii.tile + 2,
+		padding: 12,
+		marginBottom: 10,
+	},
+	whyHead: { flexDirection: "row", alignItems: "center", gap: 10 },
+	whyCover: {
+		width: 34,
+		height: 34,
+		borderRadius: 8,
+		backgroundColor: colors.surface2,
+	},
+	ready: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
+	readyChip: {
+		borderWidth: 1,
+		borderColor: colors.border,
+		borderRadius: radii.pill,
+		paddingHorizontal: 10,
+		height: 28,
+		justifyContent: "center",
+	},
+	readyOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
+	readyTxt: { ...textStyles.footnote, fontSize: 12.5, color: colors.ink2 },
+	readyTxtOn: { color: colors.accent, fontWeight: "600" },
 	reason: {
 		...textStyles.footnote,
+		fontSize: 14,
 		color: colors.ink,
 		backgroundColor: colors.surface2,
-		borderRadius: 9,
-		paddingHorizontal: 10,
-		paddingTop: 7,
-		paddingBottom: 7,
-		marginTop: 5,
-		minHeight: 34,
-	},
-	seg: {
-		flexDirection: "row",
-		backgroundColor: colors.surface2,
 		borderRadius: 10,
-		padding: 2,
-		marginBottom: 12,
+		paddingHorizontal: 11,
+		paddingTop: 9,
+		paddingBottom: 9,
+		marginTop: 8,
+		minHeight: 40,
 	},
-	segItem: {
-		flex: 1,
+	who: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+	whoItem: {
+		flexDirection: "row",
 		alignItems: "center",
-		paddingVertical: 7,
-		borderRadius: 8,
+		gap: 6,
+		borderWidth: 1.5,
+		borderColor: colors.border,
+		borderRadius: radii.pill,
+		paddingLeft: 4,
+		paddingRight: 12,
+		height: 34,
 	},
-	segOn: { backgroundColor: colors.bg },
-	segTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
-	segTxtOn: { color: colors.ink },
-	note: { minHeight: 170, textAlignVertical: "top" },
+	whoOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
+	whoAvatar: {
+		width: 26,
+		height: 26,
+		borderRadius: 13,
+		backgroundColor: colors.bg,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	whoTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
+	whoTxtOn: { color: colors.accent },
+	letter: {
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		borderRadius: radii.tile + 4,
+		padding: 16,
+		backgroundColor: colors.surface,
+		shadowColor: "#000",
+		shadowOpacity: 0.06,
+		shadowRadius: 10,
+		shadowOffset: { width: 0, height: 2 },
+	},
+	letterFace: {
+		width: 44,
+		height: 44,
+		borderRadius: 22,
+		backgroundColor: colors.surface2,
+	},
+	letterFaceEmpty: { alignItems: "center", justifyContent: "center" },
+	letterTitle: {
+		...textStyles.headline,
+		fontSize: 18,
+		lineHeight: 24,
+		color: colors.ink,
+		marginTop: 10,
+		paddingBottom: 8,
+		borderBottomWidth: 1,
+		borderBottomColor: colors.border,
+		borderStyle: "dashed",
+	},
+	letterNote: {
+		...textStyles.body,
+		fontSize: 15,
+		lineHeight: 22,
+		color: colors.ink,
+		marginTop: 10,
+		minHeight: 150,
+		textAlignVertical: "top",
+	},
 	switchRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 12,
-		paddingVertical: 12,
+		paddingVertical: 14,
 		marginTop: 4,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
 	},
+	done: { paddingTop: 40 },
+	doneMark: {
+		width: 68,
+		height: 68,
+		borderRadius: 34,
+		alignItems: "center",
+		justifyContent: "center",
+		alignSelf: "center",
+	},
+	doneMarkTxt: { fontSize: 30, color: colors.accent, fontWeight: "700" },
+	doneTitle: {
+		...textStyles.title2,
+		color: colors.ink,
+		textAlign: "center",
+		marginTop: 16,
+	},
+	doneLine: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		textAlign: "center",
+		marginTop: 6,
+		marginBottom: 20,
+	},
+	sentTxt: { ...textStyles.footnote, color: colors.accent, fontWeight: "600" },
 });

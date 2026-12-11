@@ -6,7 +6,9 @@ import {
 	homeSpecs,
 	initials,
 	pickLine,
+	pickName,
 	pickStatus,
+	pickSummary,
 	pickWhen,
 	picksInOrder,
 	sendText,
@@ -116,5 +118,26 @@ describe("pickStatus / pickWhen", () => {
 		expect(pickWhen({ ...item, openedAt: null, notes: 0 }, now)).toBe(
 			"Sent yesterday",
 		);
+	});
+});
+
+describe("pickSummary / pickName", () => {
+	it("says what the client did, in figures", () => {
+		expect(pickSummary(item, now)).toBe("♥ 2 · ✕ 1 · 1 note · watched 3 of 5");
+		expect(
+			pickSummary({ ...item, liked: 0, passed: 0, notes: 0, watched: 0 }, now),
+		).toBe("Opened 2 h ago · watched 0 of 5");
+		expect(pickSummary({ ...item, openedAt: null }, now)).toBe(
+			"Sent yesterday",
+		);
+		expect(pickSummary({ ...item, closed: true }, now)).toBe(
+			"Closed · sent yesterday",
+		);
+	});
+	it("names the picks, else the title", () => {
+		expect(pickName({ ...item, savedName: "Suwanee families" })).toBe(
+			"Suwanee families",
+		);
+		expect(pickName(item)).toBe("Suwanee under $750K");
 	});
 });

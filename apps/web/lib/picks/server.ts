@@ -194,6 +194,8 @@ export type PickListItem = {
   url: string;
   clientName: string;
   title: string;
+  /** The name of the saved picks it was sent from; null for a list made before phase893. */
+  savedName: string | null;
   communities: number;
   liked: number;
   passed: number;
@@ -256,6 +258,17 @@ export function reasonsOf(value: Json): Record<string, string> {
   );
 }
 
+/** The names of these saved picks, by id. */
+async function savedNamesOf(ids: readonly (string | null)[]): Promise<Map<string, string>> {
+  const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (wanted.length === 0) return new Map();
+  const { data } = await createUncachedServiceClient()
+    .from('agent_saved_picks')
+    .select('id, name')
+    .in('id', wanted);
+  return new Map((data ?? []).map((r) => [r.id, r.name]));
+}
+
 /** Each filmed community's cover, by id. */
 async function coversOf(): Promise<Map<string, string>> {
   const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
@@ -276,6 +289,7 @@ function listItem(
   reactions: readonly ReactionRow[],
   fresh: readonly PickHome[],
   covers: ReadonlyMap<string, string>,
+  savedNames: ReadonlyMap<string, string>,
 ): PickListItem {
   const mine = reactions.filter(
     (r) => r.pick_id === row.id && row.community_ids.includes(r.community_id),
@@ -296,6 +310,7 @@ function listItem(
     url: pickUrl(siteOrigin(), row.code),
     clientName: row.client_name,
     title: row.title,
+    savedName: row.saved_id ? (savedNames.get(row.saved_id) ?? null) : null,
     communities: row.community_ids.length,
     liked: mine.filter((r) => r.verdict === 'like').length,
     passed: mine.filter((r) => r.verdict === 'pass').length,
@@ -338,12 +353,15 @@ export async function listPicks(agentId: string): Promise<PickListItem[]> {
     .limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
   const rows = (data ?? []) as PickRow[];
-  const [reactions, homes, covers] = await Promise.all([
+  const [reactions, homes, covers, savedNames] = await Promise.all([
     reactionsOf(rows.map((r) => r.id)),
     activeHomes([...new Set(rows.filter((r) => !r.closed_at).flatMap((r) => r.community_ids))]),
     coversOf(),
+    savedNamesOf(rows.map((r) => r.saved_id)),
   ]);
-  return rows.map((r) => listItem(r, reactions, r.closed_at ? [] : freshHomes(r, homes), covers));
+  return rows.map((r) =>
+    listItem(r, reactions, r.closed_at ? [] : freshHomes(r, homes), covers, savedNames),
+  );
 }
 
 async function ownRow(agentId: string, id: string): Promise<PickRow | null> {
@@ -374,8 +392,9 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
   const addressOf = new Map(homes.map((h) => [h.id, h.address]));
   const fresh = row.closed_at ? [] : freshHomes(row, homes);
   const covers = new Map(tiles.map((t) => [t.id, t.cover]));
+  const savedNames = await savedNamesOf([row.saved_id]);
   return {
-    ...listItem(row, reactions, fresh, covers),
+    ...listItem(row, reactions, fresh, covers, savedNames),
     note: row.note,
     filters: row.filters,
     kind: row.kind,

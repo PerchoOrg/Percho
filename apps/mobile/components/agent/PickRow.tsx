@@ -1,16 +1,17 @@
 /**
- * One client's Community Picks list as a row (phase888; drawn again in
- * phase894 — owner off `/demos/client-picks-v3`: 「结合s1和s3 格式不要乱」):
+ * One client's Community Picks list as a card (phase888; S1 + S3 in phase894;
+ * drawn again in phase900 — owner: 「a 可以」 off the v4 design, after
+ * 「为啥第一个pick是浅颜色的？」 and 「preview应该也显示pick的名字」):
  *
- *   [initials]  Client name ················ [status]
- *               Opened 2 h ago · 1 note
- *               [cover][cover][cover][cover] +2
+ *   (LC) Lily & Tom Chen ············ [Opened]
+ *        Suwanee families under $750K
+ *        [cover][cover♥][cover][cover✕] +2
+ *        ♥ 2 · ✕ 1 · 1 note · watched 4 of 6
  *
- * The status is at the top right of every row (new homes to send, Opened,
- * Not opened, Closed); under the name one line of when; then the list's
- * covers, the same size and gap on every row, each with the client's heart or
- * pass on its corner, the ones they have not looked at grey. Nothing wraps:
- * the name and the line are one line each, the strip stops at six.
+ * The covers are always in full colour: phase894 faded the ones the client
+ * had not looked at, and a list opened but not yet watched read as disabled.
+ * What they looked at is said in figures on the last line instead. Every card
+ * has the same four lines at the same insets; nothing wraps.
  */
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -18,80 +19,80 @@ import type { PickListItem } from "../../lib/agent/api";
 import {
 	type PickStatusTone,
 	initials,
+	pickName,
 	pickStatus,
-	pickWhen,
+	pickSummary,
 } from "../../lib/agent/picks";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /** Covers drawn before "+n". */
 const STRIP = 6;
-const COVER = 38;
+const COVER = 36;
+const AVATAR = 32;
+const INSET = AVATAR + 10;
 
-export function PickRow({
-	pick,
-	first,
-}: { pick: PickListItem; first?: boolean }) {
+export function PickRow({ pick }: { pick: PickListItem }) {
 	const status = pickStatus(pick);
 	const marks = pick.marks ?? [];
 	const more = marks.length - STRIP;
 	return (
 		<Pressable
-			style={[styles.row, first && styles.first]}
+			style={({ pressed }) => [
+				styles.card,
+				pick.closed && styles.closed,
+				pressed && styles.down,
+			]}
 			onPress={() =>
 				router.push({ pathname: "/agent/picks/[id]", params: { id: pick.id } })
 			}
 			accessibilityRole="button"
-			accessibilityLabel={`${pick.clientName}. ${status.label}`}
+			accessibilityLabel={`${pick.clientName}. ${pickName(pick)}. ${status.label}`}
 		>
-			<View style={styles.avatar}>
-				<Text style={styles.initials}>{initials(pick.clientName)}</Text>
-			</View>
-			<View style={styles.body}>
-				<View style={styles.head}>
-					<Text style={styles.name} numberOfLines={1}>
-						{pick.clientName}
-					</Text>
-					<Text style={[styles.status, TONE[status.tone]]}>{status.label}</Text>
+			<View style={styles.head}>
+				<View style={styles.avatar}>
+					<Text style={styles.initials}>{initials(pick.clientName)}</Text>
 				</View>
-				<Text style={styles.when} numberOfLines={1}>
-					{pickWhen(pick)}
+				<Text style={styles.name} numberOfLines={1}>
+					{pick.clientName}
 				</Text>
-				{marks.length > 0 ? (
-					<View style={styles.strip}>
-						{marks.slice(0, STRIP).map((m) => (
-							<View key={m.id} style={styles.coverBox}>
-								<View
-									style={[
-										styles.cover,
-										!m.seen && !pick.closed && styles.unseen,
-									]}
-								>
-									{m.cover ? (
-										<Image
-											source={{ uri: m.cover }}
-											style={StyleSheet.absoluteFill}
-										/>
-									) : null}
-								</View>
-								{m.verdict ? (
-									<View
-										style={[
-											styles.mark,
-											m.verdict === "like" ? styles.like : styles.pass,
-										]}
-									>
-										<Text style={styles.markTxt}>
-											{m.verdict === "like" ? "♥" : "✕"}
-										</Text>
-									</View>
+				<Text style={[styles.status, TONE[status.tone]]}>{status.label}</Text>
+			</View>
+			<Text style={styles.picks} numberOfLines={1}>
+				{pickName(pick)}
+			</Text>
+			{marks.length > 0 ? (
+				<View style={styles.strip}>
+					{marks.slice(0, STRIP).map((m) => (
+						<View key={m.id} style={styles.coverBox}>
+							<View style={styles.cover}>
+								{m.cover ? (
+									<Image
+										source={{ uri: m.cover }}
+										style={StyleSheet.absoluteFill}
+									/>
 								) : null}
 							</View>
-						))}
-						{more > 0 ? <Text style={styles.more}>+{more}</Text> : null}
-					</View>
-				) : null}
-			</View>
+							{m.verdict ? (
+								<View
+									style={[
+										styles.mark,
+										m.verdict === "like" ? styles.like : styles.pass,
+									]}
+								>
+									<Text style={styles.markTxt}>
+										{m.verdict === "like" ? "♥" : "✕"}
+									</Text>
+								</View>
+							) : null}
+						</View>
+					))}
+					{more > 0 ? <Text style={styles.more}>+{more}</Text> : null}
+				</View>
+			) : null}
+			<Text style={styles.summary} numberOfLines={1}>
+				{pickSummary(pick)}
+			</Text>
 		</Pressable>
 	);
 }
@@ -105,37 +106,51 @@ const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
 	};
 
 const styles = StyleSheet.create({
-	row: {
-		flexDirection: "row",
-		alignItems: "flex-start",
-		gap: 12,
-		paddingVertical: 12,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
+	card: {
+		backgroundColor: colors.surface,
+		borderRadius: radii.tile + 2,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		paddingHorizontal: 14,
+		paddingTop: 12,
+		paddingBottom: 12,
+		marginBottom: 10,
 	},
-	first: { borderTopWidth: 0 },
+	closed: { opacity: 0.6 },
+	down: { opacity: 0.85 },
+	head: { flexDirection: "row", alignItems: "center", gap: 10 },
 	avatar: {
-		width: 40,
-		height: 40,
-		borderRadius: 20,
+		width: AVATAR,
+		height: AVATAR,
+		borderRadius: AVATAR / 2,
 		backgroundColor: colors.surface2,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	initials: { ...textStyles.headline, color: colors.accent },
-	body: { flex: 1, minWidth: 0 },
-	head: { flexDirection: "row", alignItems: "center", gap: 8 },
+	initials: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
 	name: { ...textStyles.headline, color: colors.ink, flex: 1, minWidth: 0 },
 	status: {
-		...textStyles.caption,
+		...textStyles.footnote,
+		fontSize: 12,
 		fontWeight: "700",
 		borderRadius: radii.pill,
-		paddingHorizontal: 8,
+		paddingHorizontal: 9,
 		paddingVertical: 2,
 		overflow: "hidden",
 	},
-	when: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
-	strip: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
+	picks: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		marginLeft: INSET,
+		marginTop: 2,
+	},
+	strip: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		marginTop: 9,
+		marginLeft: INSET,
+	},
 	coverBox: { width: COVER, height: COVER },
 	cover: {
 		width: COVER,
@@ -144,7 +159,6 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
 	},
-	unseen: { opacity: 0.45 },
 	mark: {
 		position: "absolute",
 		top: -4,
@@ -166,4 +180,10 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 	},
 	more: { ...textStyles.footnote, color: colors.ink3, marginLeft: 2 },
+	summary: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		marginLeft: INSET,
+		marginTop: 8,
+	},
 });

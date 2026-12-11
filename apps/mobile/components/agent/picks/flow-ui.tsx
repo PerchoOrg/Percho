@@ -1,7 +1,8 @@
 /**
- * What every step of New picks shares (phase894): the bar with Back and
- * "STEP n OF 4", the question, the tick, and the button at the foot. One
- * question a screen (owner: 「点击new pick 空间有点逼仄」).
+ * What every step of Send picks shares (phase894; drawn again in phase900 —
+ * owner 「a 可以」 off the v4 design): the bar with Back and a progress line
+ * that names the four steps, the question, the tick, and the bar of buttons
+ * at the foot. One question a screen (owner: 「点击new pick 空间有点逼仄」).
  */
 import type { ReactNode } from "react";
 import {
@@ -11,10 +12,16 @@ import {
 	Text,
 	View,
 } from "react-native";
-import { colors, radii } from "../../../theme/tokens";
+import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
-export const STEPS = 4;
+export const STEP_NAMES = [
+	"Clients",
+	"Communities",
+	"Name",
+	"Message",
+] as const;
+export const STEPS = STEP_NAMES.length;
 
 export function StepBar({
 	step,
@@ -22,6 +29,7 @@ export function StepBar({
 	onBack,
 	top,
 }: {
+	/** 1–4; 0 draws the bar without the progress (the "Sent" screen). */
 	step: number;
 	back: string;
 	onBack: () => void;
@@ -29,12 +37,38 @@ export function StepBar({
 }) {
 	return (
 		<View style={[ui.bar, { paddingTop: top + 4 }]}>
-			<Pressable onPress={onBack} hitSlop={10} accessibilityRole="button">
+			<Pressable
+				onPress={onBack}
+				hitSlop={10}
+				accessibilityRole="button"
+				style={ui.barBack}
+			>
 				<Text style={ui.barSide}>{back}</Text>
 			</Pressable>
-			<Text style={ui.barStep}>
-				STEP {step} OF {STEPS}
-			</Text>
+			{step > 0 ? (
+				<View
+					accessibilityLabel={`Step ${step} of ${STEPS}: ${STEP_NAMES[step - 1]}`}
+				>
+					<View style={ui.progress}>
+						{STEP_NAMES.map((n, i) => (
+							<View
+								key={n}
+								style={[ui.progressPart, i < step && ui.progressOn]}
+							/>
+						))}
+					</View>
+					<View style={ui.progressNames}>
+						{STEP_NAMES.map((n, i) => (
+							<Text
+								key={n}
+								style={[ui.progressName, i === step - 1 && ui.progressNameOn]}
+							>
+								{n}
+							</Text>
+						))}
+					</View>
+				</View>
+			) : null}
 		</View>
 	);
 }
@@ -66,6 +100,7 @@ export function Foot({
 	bottom,
 	hint,
 	extra,
+	tray,
 }: {
 	label: string;
 	onPress: () => void;
@@ -75,9 +110,12 @@ export function Foot({
 	hint?: string;
 	/** A second, outlined button above the main one. */
 	extra?: ReactNode;
+	/** What is chosen so far, above the buttons (step 2's covers). */
+	tray?: ReactNode;
 }) {
 	return (
 		<View style={[ui.foot, { paddingBottom: bottom + 12 }]}>
+			{tray}
 			{extra}
 			<Pressable
 				style={[ui.cta, (disabled || busy) && ui.ctaOff]}
@@ -97,18 +135,42 @@ export function Foot({
 }
 
 export const ui = StyleSheet.create({
-	bar: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 20,
-		paddingBottom: 6,
-	},
+	bar: { paddingHorizontal: 20, paddingBottom: 4 },
+	barBack: { alignSelf: "flex-start", minHeight: 30, justifyContent: "center" },
 	barSide: { ...textStyles.headline, color: colors.accent },
-	barStep: { ...textStyles.caption, color: colors.ink3, fontWeight: "700" },
-	question: { marginTop: 6, marginBottom: 14 },
-	questionTitle: { ...textStyles.title1, color: colors.ink },
-	questionLine: { ...textStyles.body, color: colors.ink2, marginTop: 4 },
+	progress: { flexDirection: "row", gap: 4, marginTop: 6 },
+	progressPart: {
+		flex: 1,
+		height: 4,
+		borderRadius: 2,
+		backgroundColor: colors.border,
+	},
+	progressOn: { backgroundColor: colors.accent },
+	progressNames: { flexDirection: "row", marginTop: 4 },
+	progressName: {
+		flex: 1,
+		...textStyles.caption,
+		fontSize: 11,
+		textTransform: "none",
+		letterSpacing: 0,
+		color: colors.ink3,
+		fontWeight: "600",
+	},
+	progressNameOn: { color: colors.accent },
+	question: { marginTop: 14, marginBottom: 14 },
+	questionTitle: {
+		...textStyles.title2,
+		fontSize: 24,
+		lineHeight: 29,
+		color: colors.ink,
+	},
+	questionLine: {
+		...textStyles.footnote,
+		fontSize: 14,
+		lineHeight: 20,
+		color: colors.ink2,
+		marginTop: 6,
+	},
 	body: { paddingHorizontal: 20, paddingBottom: 24 },
 	card: {
 		backgroundColor: colors.surface,
@@ -188,6 +250,8 @@ export const ui = StyleSheet.create({
 	},
 	ghostTxt: { ...textStyles.headline, color: colors.accent },
 	hint: { ...textStyles.footnote, color: colors.ink2, textAlign: "center" },
+	/** The pale green of a chosen thing (an added client, a chosen card). */
+	soft: { backgroundColor: explore.posBg },
 	thumb: {
 		width: 48,
 		height: 48,

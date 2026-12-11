@@ -1,17 +1,17 @@
 /**
- * Send picks to a client (phase888; four steps since phase894 — owner off
- * `/demos/client-picks-v3`: 「点击new pick 空间有点逼仄 第一选client名字 一个或
- * 多个 第二可以给当前的picks起一个名字 可以给别的clients reuse where不要那个
- * 地图 … 一次最多可以选10个分享」, 「好 不要用set 就用picks」).
+ * Send picks to a client (phase888; four steps since phase894; drawn again in
+ * phase900 — owner: 「重新设计四个步骤create picks 重点主要是ui上和用的话 功能
+ * 还是可以的」, then 「a 可以」 off the v4 design). The steps are drawn in
+ * `components/agent/picks/steps.tsx`; this screen holds the answers.
  *
- *   1. Clients — one or more, from those sent to before or typed new.
- *   2. Communities — picks saved before (then adjusted), or found by city,
- *      price, home and more; at most ten, nothing ticked until chosen.
- *   3. A name for these picks, kept to send again, and a line per community
- *      on why it was picked.
- *   4. A letter per client — title and note drafted in the agent's voice
- *      (`@percho/shared/picks`). Preview opens the page the client will see;
- *      Send shares that client's link, then the next client's.
+ *   1. Clients — one or more, from those sent to before or added by name.
+ *   2. Communities — found by city, price, home and more, or My saved picks
+ *      (then adjusted); at most ten, the chosen ones in a tray at the foot.
+ *   3. Name — kept to send again — and a line per community on why.
+ *   4. Message — a letter per client, title and note drafted in the agent's
+ *      voice (`@percho/shared/picks`); Preview opens the page the client will
+ *      see; Send shares that client's link, then the next client's.
+ *   Then "Sent to n clients".
  *
  * The lists are made the first time the agent previews or sends — one per
  * client, so what each one likes is theirs — and from then on steps 1–3 are
@@ -23,7 +23,12 @@ import {
 	type FinderKind,
 	NO_FILTERS,
 } from "@percho/shared/finder";
-import { PICKS_MAX, letterNote, letterTitle } from "@percho/shared/picks";
+import {
+	PICKS_MAX,
+	greetingName,
+	letterNote,
+	letterTitle,
+} from "@percho/shared/picks";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -42,10 +47,11 @@ import {
 	type KnownClient,
 	type Letter,
 	StepClients,
-	StepFind,
+	StepCommunities,
 	StepMessage,
 	StepName,
-	StepSaved,
+	StepSent,
+	Tray,
 } from "../../../components/agent/picks/steps";
 import {
 	FinderSheet,
@@ -68,7 +74,8 @@ import { useAgentStore } from "../../../state/agent";
 import { useFunnelStore } from "../../../state/funnel";
 import { colors } from "../../../theme/tokens";
 
-type Step = 1 | 2 | 3 | 4;
+/** 5 is the "Sent" screen. */
+type Step = 1 | 2 | 3 | 4 | 5;
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
@@ -91,7 +98,7 @@ export default function SendPicksScreen() {
 	const [clients, setClients] = useState<string[]>([]);
 	// ── 2 ──
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
-	const [mode, setMode] = useState<"saved" | "find">("saved");
+	const [mode, setMode] = useState<"find" | "saved">("find");
 	const [savedId, setSavedId] = useState<string | null>(null);
 	const [filters, setFilters] = useState<FinderFilters>(NO_FILTERS);
 	const [kind, setKind] = useState<FinderKind>("all");
@@ -99,7 +106,7 @@ export default function SendPicksScreen() {
 	const [found, setFound] = useState<PickTile[] | null>(null);
 	const [finding, setFinding] = useState(false);
 	const [ticked, setTicked] = useState<string[]>([]);
-	/** Every tile seen, so step 3 can draw what was ticked under other conditions. */
+	/** Every tile seen, so the tray and step 3 can draw what was ticked under other conditions. */
 	const tiles = useRef(new Map<string, PickTile>());
 	const [titleHint, setTitleHint] = useState("");
 	// ── 3 ──
@@ -114,11 +121,7 @@ export default function SendPicksScreen() {
 	const [busy, setBusy] = useState(false);
 
 	useEffect(() => {
-		void listSavedPicks().then((r) => {
-			const list = r.ok ? r.data.saved : [];
-			setSaved(list);
-			if (list.length === 0) setMode("find");
-		});
+		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
 	}, []);
 
 	// The options greyed in the sheets and the cities offered are read off the
@@ -140,6 +143,13 @@ export default function SendPicksScreen() {
 			})),
 		[pool.communities],
 	);
+	const cities = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const p of places) counts.set(p.city, (counts.get(p.city) ?? 0) + 1);
+		return [...counts]
+			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+			.map(([c]) => c);
+	}, [places]);
 
 	// Ask the server whenever the conditions change; the last answer wins.
 	const asked = useRef(0);
@@ -203,13 +213,11 @@ export default function SendPicksScreen() {
 	};
 
 	const back = () => {
-		if (created || step === 1) {
+		if (created || step === 1 || step === 5) {
 			router.back();
 			return;
 		}
-		if (step === 2 && mode === "find" && (saved?.length ?? 0) > 0)
-			setMode("saved");
-		else setStep((step - 1) as Step);
+		setStep((step - 1) as Step);
 	};
 
 	/** The lists, made the first time one is previewed or sent. */
@@ -291,15 +299,11 @@ export default function SendPicksScreen() {
 			return;
 		}
 		void loadPicks();
-		if (clients.length === 1) {
-			router.replace({
-				pathname: "/agent/picks/[id]",
-				params: { id: pick.id },
-			});
-		} else router.back();
+		setStep(5);
 	};
 
 	const activeClient = clients[active] ?? "";
+	const who = activeClient ? greetingName(activeClient) : "";
 	const nextClient = clients.find((c, i) => i !== active && !sent.includes(c));
 
 	return (
@@ -308,8 +312,10 @@ export default function SendPicksScreen() {
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
 			<StepBar
-				step={step}
-				back={created ? "Done" : step === 1 ? "Cancel" : "‹ Back"}
+				step={step === 5 ? 0 : step}
+				back={
+					step === 5 ? "" : created ? "Done" : step === 1 ? "Cancel" : "‹ Back"
+				}
 				onBack={back}
 				top={insets.top}
 			/>
@@ -318,23 +324,14 @@ export default function SendPicksScreen() {
 				keyboardShouldPersistTaps="handled"
 			>
 				{step === 1 ? (
-					<StepClients
-						known={known}
-						chosen={clients}
-						onToggle={toggleClient}
-						onAdd={(c) =>
-							setClients((list) => (list.includes(c) ? list : [...list, c]))
-						}
-					/>
-				) : step === 2 && mode === "saved" ? (
-					<StepSaved
-						saved={saved}
-						onPick={fromSaved}
-						onFind={() => setMode("find")}
-					/>
+					<StepClients known={known} chosen={clients} onToggle={toggleClient} />
 				) : step === 2 ? (
-					<StepFind
-						places={places}
+					<StepCommunities
+						mode={mode}
+						onMode={setMode}
+						saved={saved}
+						onSaved={fromSaved}
+						cities={cities}
 						filters={filters}
 						onFilters={(patch) => setFilters((f) => ({ ...f, ...patch }))}
 						onSheet={setSheet}
@@ -351,8 +348,9 @@ export default function SendPicksScreen() {
 						reasons={reasons}
 						onReason={(id, text) => setReasons((r) => ({ ...r, [id]: text }))}
 					/>
-				) : (
+				) : step === 4 ? (
 					<StepMessage
+						agent={agent}
 						clients={clients}
 						active={active}
 						onActive={setActive}
@@ -366,7 +364,10 @@ export default function SendPicksScreen() {
 						sent={sent}
 						watchNew={watchNew}
 						onWatchNew={setWatchNew}
+						greeting={greetingName}
 					/>
+				) : (
+					<StepSent clients={clients} name={name.trim() || titleHint} />
 				)}
 			</ScrollView>
 
@@ -381,12 +382,13 @@ export default function SendPicksScreen() {
 					disabled={clients.length === 0}
 					bottom={insets.bottom}
 				/>
-			) : step === 2 && mode === "saved" ? null : step === 2 ? (
+			) : step === 2 ? (
 				<Foot
-					label={`Next · ${ticked.length} ${ticked.length === 1 ? "community" : "communities"}`}
+					label="Next"
 					onPress={() => toStep(3)}
 					disabled={ticked.length === 0}
 					bottom={insets.bottom}
+					tray={<Tray chosen={chosenTiles} />}
 				/>
 			) : step === 3 ? (
 				<Foot
@@ -395,17 +397,17 @@ export default function SendPicksScreen() {
 					disabled={!name.trim()}
 					bottom={insets.bottom}
 				/>
-			) : (
+			) : step === 4 ? (
 				<Foot
 					label={
 						sent.includes(activeClient)
-							? `Send to ${activeClient} again`
-							: `Send to ${activeClient}`
+							? `Send to ${who} again`
+							: `Send to ${who}`
 					}
 					onPress={send}
 					busy={busy}
 					bottom={insets.bottom}
-					{...(nextClient ? { hint: `Then ${nextClient}` } : {})}
+					{...(nextClient ? { hint: `Then ${greetingName(nextClient)}` } : {})}
 					extra={
 						<Pressable
 							style={ui.ghost}
@@ -413,9 +415,15 @@ export default function SendPicksScreen() {
 							disabled={busy}
 							accessibilityRole="button"
 						>
-							<Text style={ui.ghostTxt}>Preview what {activeClient} sees</Text>
+							<Text style={ui.ghostTxt}>Preview as {who}</Text>
 						</Pressable>
 					}
+				/>
+			) : (
+				<Foot
+					label="Done"
+					onPress={() => router.back()}
+					bottom={insets.bottom}
 				/>
 			)}
 

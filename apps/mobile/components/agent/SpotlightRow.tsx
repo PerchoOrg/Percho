@@ -7,6 +7,7 @@
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { FilmListItem } from "../../lib/agent/api";
+import { STATE_LABEL } from "../../lib/agent/words";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { StateBadge } from "./StateBadge";
@@ -75,9 +76,16 @@ export function SpotlightTile({ film }: { film: FilmListItem }) {
 						style={StyleSheet.absoluteFill}
 					/>
 				) : null}
-				<View style={styles.badge}>
-					<StateBadge state={film.line.state} />
-				</View>
+				{/* A small label of its own at the top left (phase900): the list's
+				    StateBadge over the picture's foot read as a smudge on the phone. */}
+				<Text
+					style={[
+						styles.tileState,
+						film.line.state === "live" && styles.tileLive,
+					]}
+				>
+					{STATE_LABEL[film.line.state] ?? STATE_LABEL.needs_material}
+				</Text>
 			</View>
 			<Text style={styles.tileName} numberOfLines={2}>
 				{film.community.name}
@@ -118,7 +126,20 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
 	},
-	badge: { position: "absolute", left: 6, bottom: 6 },
+	tileState: {
+		position: "absolute",
+		left: 6,
+		top: 6,
+		backgroundColor: colors.bg,
+		color: colors.ink2,
+		fontSize: 11,
+		fontWeight: "700",
+		borderRadius: 6,
+		paddingHorizontal: 6,
+		paddingVertical: 1,
+		overflow: "hidden",
+	},
+	tileLive: { color: colors.accent },
 	tileName: {
 		...textStyles.footnote,
 		fontWeight: "600",

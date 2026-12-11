@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:40 UTC — phase900.1: Agent page and Send picks built as the v4 design (A)
+
+**Objective**: owner 「a 可以」 on the v4 design (phase900).
+**Actions**:
+- Server: list and detail carry `savedName` (the saved picks a list came from; `savedNamesOf`).
+- `components/agent/PickRow.tsx` — a card per list: initials + client + status chip (sentence case, not the caption's capitals); the picks' name (`pickName`, else the title); up to six covers in full colour with ♥ / ✕ only (phase894's fading of unseen ones removed — owner: 「为啥第一个pick是浅颜色的？」); a summary line (`pickSummary`: "♥ 2 · ✕ 1 · 1 note · watched 4 of 5", "Opened 2 h ago · watched 0 of 10", "Sent 2 h ago"). Closed cards at 60%.
+- `app/(tabs)/agent.tsx` — header as You; the big button; a pale-green "N new homes to send · client · picks · Review ›" line that opens the send screen when any list waits; Community Picks (open lists, three, See all); My Spotlights; Closed lists in their own group last. Spotlight tiles carry their own small state label at the top left (the list's StateBadge at the foot read as a smudge on his screenshot).
+- Send picks (`flow-ui.tsx`, `steps.tsx`, `new.tsx`): a progress line naming Clients · Communities · Name · Message; 1 — a search box over past clients, "+ Add “Jen” as a new client", the chosen as green chips; 2 — Find new / My saved picks segments (only when some are saved), cities as a sideways row, Price / Home / More buttons, results as cards with a 72 pt cover that ticks, a tray of chosen covers with "n of 10" over Next; 3 — the name, "Only you see this name…", a card per community with up to three ready phrases from its figures (tap to add) over "Why this one for them?"; 4 — "Write to Lily & Tom", clients switched by initials chips, a letter card (agent picture, title, note written on it), "Tell me about new homes / When one lists in their budget here", "Preview as …", "Send to …", "Then …"; 5 — "Sent to n clients", "“…” is saved in your picks", Done. The list page's subtitle names the picks.
+- Checks: mobile 1392 tests (pickSummary, pickName new), web 2175, typecheck and lint clean on the files touched.
+**Not seen on a device.** Metro serves it once the reference worktree is pulled.
+
 ## 2026-12-11 02:38 UTC — phase901: the city script's mechanical rules settled in code — no photoless school, callouts on their own place, wide-only city views, closing on the city's view, a word budget
 
 **Objective**: owner on phase899's one-draft run, which stopped on six problems: 「做」 on the six fixes.
