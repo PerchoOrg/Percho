@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
 		marginTop: 26,
 		marginBottom: 10,
 	},
-	head: { ...textStyles.headline, fontSize: 18, color: colors.ink },
+	head: { ...textStyles.sectionHead, color: colors.ink },
 	seeAll: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	empty: { ...textStyles.footnote, color: colors.ink2 },
 	more: {

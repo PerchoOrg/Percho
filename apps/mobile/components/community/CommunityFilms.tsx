@@ -64,7 +64,7 @@ export function CommunityFilms({
 	const by = playing.by;
 	return (
 		<View>
-			<Text style={styles.head}>{`VIDEOS · ${films.length}`}</Text>
+			<Text style={styles.head}>{`Videos · ${films.length}`}</Text>
 			<ScrollView
 				horizontal
 				showsHorizontalScrollIndicator={false}
@@ -142,9 +142,8 @@ export function CommunityFilms({
 
 const styles = StyleSheet.create({
 	head: {
-		...textStyles.caption,
-		fontSize: 14,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 18,
 		marginBottom: 10,
 	},

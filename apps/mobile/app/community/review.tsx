@@ -199,10 +199,10 @@ export default function ReviewScreen() {
 								: "Only people who live or have lived here, please. Reviews are shown without your name."}
 						</Text>
 
-						<Text style={styles.sectionHead}>OVERALL</Text>
+						<Text style={styles.sectionHead}>Overall</Text>
 						<ScoreRow label="Rating" value={rating} onChange={setRating} />
 
-						<Text style={styles.sectionHead}>IN YOUR WORDS</Text>
+						<Text style={styles.sectionHead}>In your words</Text>
 						<TextInput
 							style={styles.input}
 							multiline
@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
 		lineHeight: 21,
 	},
 	sectionHead: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,
 	},

@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-11
+- App: section titles look the same everywhere now — one clear, larger heading style instead of three. On the You tab, lists an agent sent you are headed "Community Picks". An agent's card on the account page saves as you type, with no Save button, and your sign-in email now sits under Sign out
 - Website: the About page is new — what is hard about choosing a neighbourhood today, what Percho does about it, what it is and is not, and where it is going. The privacy, terms, fair housing, contact and credits pages now use the full page width, with a list of their sections on the left to jump to
 - App: on the You tab, an agent's preferences show in full again instead of behind one row. Tapping the picture at the top right takes an agent straight to their card to edit — photo, details and Personal Voice on one page — with only the account's own settings under it; Delete account is now red
 - App: in Saved, the Filter button now sits at the end of the Towns / Grid / List switch; the top right keeps only Compare

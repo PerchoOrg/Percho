@@ -458,8 +458,7 @@ const styles = StyleSheet.create({
 	previewTxt: { ...textStyles.headline, color: colors.accent },
 	follows: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
 	section: {
-		...textStyles.headline,
-		fontSize: 18,
+		...textStyles.sectionHead,
 		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,

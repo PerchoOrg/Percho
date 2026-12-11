@@ -132,7 +132,7 @@ export default function EditPicksScreen() {
 							maxLength={1000}
 						/>
 					</View>
-					<Text style={ui.label}>COMMUNITIES</Text>
+					<Text style={ui.label}>Communities</Text>
 					{pick.places.map((p, i) => {
 						const on = kept.includes(p.id);
 						return (

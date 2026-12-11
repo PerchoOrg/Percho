@@ -16,7 +16,7 @@ export const SPOTLIGHT = {
 	// "spotlight", never "film", on screen (owner 2026-11-29: 「用spotlight 不用film」).
 	ask: "Make spotlight",
 	making: "We're making your spotlight",
-	options: "IN YOUR SPOTLIGHT",
+	options: "In your Spotlight",
 	// Under the photos on a live Spotlight (phase446; owner 2026-11-29:
 	// 「下面再加一个button 说create a new spotlight啥的 如果没有新的照片 就说已经都加进去了」).
 	remake: "Make a new version",

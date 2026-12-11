@@ -208,7 +208,7 @@ export default function SavedPicksScreen() {
 							: ""}
 					</Text>
 
-					<Text style={ui.label}>COMMUNITIES</Text>
+					<Text style={ui.label}>Communities</Text>
 					{saved.places.map((p) => {
 						const on = kept.includes(p.id);
 						return (
@@ -275,7 +275,7 @@ export default function SavedPicksScreen() {
 
 					{!editing && saved.lists.length > 0 ? (
 						<>
-							<Text style={ui.label}>SENT TO</Text>
+							<Text style={ui.label}>Sent to</Text>
 							{saved.lists.map((l) => (
 								<PickRow key={l.id} pick={l} />
 							))}

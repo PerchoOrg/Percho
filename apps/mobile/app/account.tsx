@@ -7,16 +7,19 @@
  *
  * An agent's page IS their card (phase935; owner 2026-12-10: 「如果是agent
  * 直接显示agent card的内容不要再加一层 包括personal voice 这里只留账号相关
- * 的」): the photo, the fields and Save (`components/agent/AgentCardForm.tsx`),
+ * 的」): the photo and the fields (`components/agent/AgentCardForm.tsx`),
  * then Personal Voice. Until then the card was a header row that opened
  * `/agent/join`, with "Agent card" and "Personal Voice" rows beside the
- * account's own (phase674–675).
+ * account's own (phase674–675). The card saves itself as it is typed
+ * (phase940; owner: 「不要有save button 默认自动保存」).
  *
- * Under it, the account and nothing else: how they signed in, then
+ * Under it, the account and nothing else:
  *   · Change password: email accounts only. An Apple account has no
  *     password — Apple IS the credential.
  *   · I'm an agent: any signed-in account that is not an agent yet.
- *   · Sign out.
+ *   · Sign out, with the sign-in email on the line under it (phase940;
+ *     owner: 「把email 放到signout下面一行删掉signed in with email」 — it
+ *     was a block at the top, the email over "Signed in with email/Apple").
  *   · Delete account: App Review 5.1.1(v) requires it in-app, so it stays.
  *     It sits at the foot of the screen, far from Sign out (phase684; owner
  *     2026-12-04: 「delete account 距离sign out 太近了」), in red since
@@ -45,7 +48,6 @@ import {
 	usePageCollapse,
 } from "../hooks/use-page-collapse";
 import { deleteAccount, signOut } from "../lib/auth";
-import { accountInitial } from "../lib/you/initial";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
 import { colors, radii } from "../theme/tokens";
@@ -113,7 +115,7 @@ export default function Account() {
 				<View style={styles.body}>
 					{card ? (
 						<>
-							<AgentCardForm cta="Save" />
+							<AgentCardForm />
 							{/* The voice is the agent's, recorded once, and every Spotlight
 							    narrates in it (owner 2026-11-29: 「这个每个用户只用做一次
 							    而不是每个spotlight都做」). "Ready" alone read as a status,
@@ -133,27 +135,11 @@ export default function Account() {
 									</Text>
 								</Pressable>
 							</View>
-							<Text style={styles.sectionHead}>ACCOUNT</Text>
+							<Text style={styles.sectionHead}>Account</Text>
 						</>
 					) : null}
 
-					<View style={[styles.ident, card && styles.identAgent]}>
-						{card ? null : (
-							<View style={styles.initial}>
-								<Text style={styles.initialTxt}>{accountInitial(email)}</Text>
-							</View>
-						)}
-						<View style={styles.identText}>
-							<Text style={styles.email} numberOfLines={1}>
-								{email ?? "Apple ID"}
-							</Text>
-							<Text style={styles.how} numberOfLines={1}>
-								{email ? "Signed in with email" : "Signed in with Apple"}
-							</Text>
-						</View>
-					</View>
-
-					<View style={styles.card}>
+					<View style={[styles.card, !card && styles.cardTop]}>
 						{[
 							email
 								? {
@@ -171,6 +157,7 @@ export default function Account() {
 								: null,
 							{
 								label: "Sign out",
+								sub: email,
 								onPress: () => void signOut(),
 								chevron: false,
 							},
@@ -183,7 +170,14 @@ export default function Account() {
 									onPress={r.onPress}
 									accessibilityRole="button"
 								>
-									<Text style={styles.rowLabel}>{r.label}</Text>
+									<View>
+										<Text style={styles.rowLabel}>{r.label}</Text>
+										{"sub" in r && r.sub ? (
+											<Text style={styles.rowSub} numberOfLines={1}>
+												{r.sub}
+											</Text>
+										) : null}
+									</View>
 									{r.chevron ? <Text style={styles.chevron}>›</Text> : null}
 								</Pressable>
 							))}
@@ -208,29 +202,6 @@ const styles = StyleSheet.create({
 	/** Grows to the screen so the delete can sit at its foot. */
 	scroll: { flexGrow: 1 },
 	body: { paddingHorizontal: 20 },
-	ident: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		marginTop: 18,
-		marginBottom: 18,
-	},
-	/** An agent's: the card's photo is above, so just the sign-in. */
-	identAgent: { marginTop: 0, marginBottom: 12, paddingHorizontal: 4 },
-	initial: {
-		width: 48,
-		height: 48,
-		borderRadius: 24,
-		backgroundColor: colors.surface2,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	initialTxt: { ...textStyles.headline, fontSize: 19, color: colors.ink },
-	identText: { flex: 1 },
-	email: { ...textStyles.headline, color: colors.ink },
-	how: { ...textStyles.footnote, color: colors.ink3, marginTop: 2 },
 	card: {
 		backgroundColor: colors.surface,
 		borderRadius: radii.tile,
@@ -239,6 +210,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 14,
 		paddingVertical: 6,
 	},
+	/** Under the page title, with no card of the agent's above it. */
+	cardTop: { marginTop: 18 },
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -251,12 +224,13 @@ const styles = StyleSheet.create({
 	rowFirst: { borderTopWidth: 0 },
 	voiceCard: { marginTop: 22 },
 	sectionHead: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
-		marginBottom: 8,
+		marginBottom: 10,
 	},
 	rowLabel: { ...textStyles.body, color: colors.ink },
+	rowSub: { ...textStyles.footnote, color: colors.ink3, marginTop: 1 },
 	chevron: { ...textStyles.body, color: colors.ink3 },
 	/** `marginTop: "auto"` puts it at the foot of the screen. */
 	deleteBox: { alignSelf: "center", marginTop: "auto", paddingTop: 32 },

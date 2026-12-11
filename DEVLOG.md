@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:55 UTC — phase940: one style for section heads across the app; Community Picks first on You; the card saves itself
+
+**Objective**: owner: 「You 页面的小标题们的格式和别的不一样 你review整个app的小标题 保持统一 / you的第一个小标题应该也要 community picks / 头像页面里 不要有save button 默认自动保存 把email 放到signout下面一行删掉signed in with email」.
+**Review**: section heads were three styles — tracked 12pt capitals `caption` (You, Account, a Spotlight's page, the picks flow, a community's and a city's page, a review, the compare tables' "The numbers behind it"), 18pt `headline` (Agent tab, a pick's page), and the 19pt bold sentence-case `textStyles.sectionHead` that `theme/typography.ts` names as the rule since phase492 (Explore tiles, reviews, home cards, the finder). All now take `sectionHead`, `colors.ink`, sentence case ("Recent", "Your preferences", "What's nearby", "At a glance", "Videos · 3", "In your Spotlight", "Communities", "Sent to", "Recent clients", "City tours"); margins kept per screen, bottom 8 → 10.
+**Left as they are**: labels that are not a section's head — card kickers ("YOUR PERCHO TYPE", "RESIDENT REVIEW", "QUESTION", "CITY"), group labels inside a card (You's "What matters to you", compare rows, ResourceGrid), Saved's shelf names (a place's name, `title2`), and the Search tab's result-list group labels (Recent / Cities / Communities in the dropdown).
+**You**: the agent-sent lists are headed `PICKS.one` — "Community Picks" — not "FROM YOUR AGENT".
+**Account**: `AgentCardForm` without a `cta` saves itself — 900 ms after the last keystroke, at once on leaving; "Saving…" / "Saved" where the button was. It remembers the last payload sent, so the server's blank-email → sign-in-address answer is not re-sent in a loop, and a card that fails the checks waits for the next edit. The join screen keeps its button. The email/"Signed in with …" block is gone; the email is a grey line under Sign out. ACCOUNT head → "Account" in the shared style.
+**Resolution**: mobile typecheck 0 errors; biome clean on the changed files (`lib/agent/contact.ts` format error pre-existing, untouched); vitest 1407 passed. Not seen on a device.
+**Next steps**: his look on the phone.
+
 ## 2026-12-11 07:05 UTC — phase938: About redone in one shape — title, then a row per part
 
 _First written as phase937; that number went to the city film cards first._

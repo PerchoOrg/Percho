@@ -314,8 +314,8 @@ const styles = StyleSheet.create({
 	take: { marginTop: 12, marginBottom: -20 },
 	tableToggle: { minHeight: 44, justifyContent: "center", marginTop: 8 },
 	factsHead: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 8,
 		marginBottom: 10,
 	},

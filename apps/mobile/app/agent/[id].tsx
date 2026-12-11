@@ -518,7 +518,7 @@ export default function SpotlightScreen() {
 				) : null}
 
 				<Text style={styles.head}>
-					YOUR PHOTOS & VIDEOS · {film.media.length}
+					Your photos & videos · {film.media.length}
 				</Text>
 				<View style={styles.grid}>
 					{film.media.map((m, i) => (
@@ -757,10 +757,10 @@ const styles = StyleSheet.create({
 	btnDown: { opacity: 0.82, transform: [{ scale: 0.97 }] },
 	btnTxt: { ...textStyles.headline },
 	head: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 24,
-		marginBottom: 8,
+		marginBottom: 10,
 	},
 	card: {
 		backgroundColor: colors.surface,

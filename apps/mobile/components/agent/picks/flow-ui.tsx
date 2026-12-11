@@ -254,10 +254,10 @@ export const ui = StyleSheet.create({
 	fieldLabel: { ...textStyles.footnote, color: colors.ink2 },
 	fieldInput: { ...textStyles.body, color: colors.ink, paddingVertical: 3 },
 	label: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 16,
-		marginBottom: 8,
+		marginBottom: 10,
 	},
 	foot: {
 		paddingHorizontal: 20,
