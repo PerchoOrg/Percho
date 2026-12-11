@@ -25,8 +25,7 @@ function photo(
 const claims = (m: Record<string, DimKey[]>) => new Map(Object.entries(m));
 
 describe('pickDimPhotos', () => {
-  // `photoRenderUrl` falls back to the plain public URL without a project base,
-  // which is correct but is not what these tests are checking.
+  // A project base, as production has.
   beforeAll(() => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://project.supabase.co';
   });
@@ -138,14 +137,13 @@ describe('pickDimPhotos', () => {
     expect(out.outdoors).toHaveLength(1);
   });
 
-  it('asks Supabase for the plate size, not the full file', () => {
+  it('asks for the plate size, not the full file', () => {
     // The full enhanced file is 1600x1062 / ~310KB and a plate draws it at
     // ~152pt. Six of those per card is what made the card slow to swipe.
     const out = pickDimPhotos([photo('a', 'x/k.jpg', 'kitchen')], claims({}));
     const url = out.move_in?.[0]?.url ?? '';
-    expect(url).toContain('/render/image/public/');
-    expect(url).toContain('width=640');
-    expect(url).toContain('resize=cover');
+    // Our own sizes since phase895, not Supabase's paid transformations.
+    expect(url).toContain('/api/photo/plate/x/k.jpg');
   });
 
   it('ignores untagged rows without throwing', () => {

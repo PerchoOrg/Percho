@@ -30,6 +30,7 @@
  */
 
 import { isLegalRejection } from '@/lib/cities/photo-verdict';
+import { photoSizedUrl } from '@/lib/photos/sizes';
 import { clipLabel } from '@/lib/poi/tour-orchestrator/clip-label';
 import { initialVerdict, isNotOwnPlace, oneCopyPerPicture } from '@/lib/poi/tour-steps/shots';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -37,7 +38,7 @@ import { createServiceClient } from '@/lib/supabase/server';
 /** One photo on the wall. */
 export interface CommunityPhotoDTO {
   id: string;
-  /** The whole photo, at most `FULL_WIDTH` wide. */
+  /** The whole photo, at most 1600 wide (`PHOTO_SIZES.full`). */
   url: string;
   /** A square crop for the grid. */
   thumbUrl: string;
@@ -49,15 +50,6 @@ export interface CommunityPhotoDTO {
   credit?: string;
   width?: number;
   height?: number;
-}
-
-const BUCKET = 'listing-photos';
-const THUMB = 480;
-const FULL_WIDTH = 1600;
-
-function renderUrl(storagePath: string, params: Record<string, string>): string {
-  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
-  return `${base}/storage/v1/render/image/public/${BUCKET}/${storagePath}?${new URLSearchParams(params)}`;
 }
 
 export interface GalleryPhotoRow {
@@ -170,13 +162,9 @@ export function galleryPhotos(input: {
     const path = row.storage_path as string;
     return {
       id: row.id,
-      url: renderUrl(path, { width: String(FULL_WIDTH), resize: 'contain', quality: '80' }),
-      thumbUrl: renderUrl(path, {
-        width: String(THUMB),
-        height: String(THUMB),
-        resize: 'cover',
-        quality: '70',
-      }),
+      // Our own sizes, not Supabase's paid transformations (phase895).
+      url: photoSizedUrl(path, 'full'),
+      thumbUrl: photoSizedUrl(path, 'square'),
       name,
       ...(distance ? { distance } : {}),
       ...(by ? { credit: by } : {}),

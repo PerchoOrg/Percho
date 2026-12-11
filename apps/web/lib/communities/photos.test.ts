@@ -59,7 +59,7 @@ describe('galleryPhotos', () => {
       ['f1', 'Pool', '0 mi', undefined],
       ['f2', 'Fowler Park', '1.0 mi', 'Ana B'],
     ]);
-    expect(out[0]?.thumbUrl).toContain('/render/image/public/listing-photos/p/f1.jpg?width=480');
+    expect(out[0]?.thumbUrl).toContain('/api/photo/square/p/f1.jpg');
   });
 
   it('adds a hand-ingested own-place photo the film left out', () => {

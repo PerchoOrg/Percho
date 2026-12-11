@@ -1,4 +1,5 @@
-import { photoPublicUrl, photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
+import { photoSizedUrl } from '@/lib/photos/sizes';
+import { photoPublicUrl, preferredPhotoPath } from '@/lib/supabase/storage';
 import { describe, expect, it } from 'vitest';
 import { remotePhotoRows, remotePhotosOf } from './remote-photos';
 
@@ -37,6 +38,6 @@ describe('remotePhotoRows', () => {
     const first = rows[0];
     if (!first) throw new Error('no row');
     expect(photoPublicUrl(preferredPhotoPath(first))).toBe(A);
-    expect(photoRenderUrl(preferredPhotoPath(first), { width: 480, height: 360 })).toBe(A);
+    expect(photoSizedUrl(preferredPhotoPath(first), 'around')).toBe(A);
   });
 });
