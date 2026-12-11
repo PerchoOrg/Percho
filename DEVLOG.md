@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 16:15 UTC — phase948: one photo per scene, two shots of a place a line — Lawrenceville v3
+
+**Objective**: owner on v2: 「前三张全都是同一个建筑？」「第三第四基本就是一个照片？」, then 「可以」 to two rules (not the third, a same-façade scene rule).
+**Found**: the prompt put every line over 3 photos of its one place (32 shots, 11 lines — the courthouse opened for ~11 s); shots 2–3 were the courthouse by day and by night from one spot — `fingerprint` had grouped them as one scene, but `offeredPhotos` offered a scene's best two (`PER_SCENE = 2`).
+**Actions** (`city-script.ts`): `PER_SCENE` 2 → 1; prompt: a line is over 2 photos of its place, a third only of a second place it names; `twoAPlace` (pure, tested) drops a third shot of one place in a line before the cards are timed, moving its card to a kept shot. Tests 52 pass.
+**Run** (57f962f2): script one draft (20 s), 11 lines, 224 words, Overview → Schools → Life → Commute → Homes; plan 24; generate 6 queued, 16 requeued; assemble 12e1ec6c, Stream da1955c4…, 24/24 shots, 112 s, off air.
+**Found in v3**: the opening is the courthouse twice (day, night) — the same-spot pair is gone; cards 12 → 9 — two shots a line put a line's two cards side by side and `paceCards` keeps one (income, 7,700 jobs, 47% lost; +7% folded into the population card); shots held 4–7 s; $350,600 sits on a "Henson Square" photo that is a row of shops (~104 s); the Seminary's aerial and front are still near-alike, Purple Deck twice, SouthLawn's sand lot, people on stands in Schools.
+**Page**: `demos/lawrenceville-city-review-v3` — v2 and v3 side by side.
+**Next steps**: his look.
+
 ## 2026-12-11 09:40 UTC — phase948: city film cards by section, like the hand-made films; Lawrenceville v2 has 12
 
 **Objective**: owner on Lawrenceville v1's five cards (phase946): 「字幕还是有点少 你参考下suwanee或者jc 给一个规则出来」, then 「可以」 to the rule.
