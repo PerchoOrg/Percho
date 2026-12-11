@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentMail, clientMail, homeLine } from './mail';
+import { agentMail, clientMail, homeLine, homesByPlace, wherePhrase } from './mail';
 
 const home = {
   price: 539000,
@@ -31,18 +31,80 @@ describe('agentMail', () => {
   });
 });
 
+const hill = {
+  id: 'c-hill',
+  slug: 'hillbrooke',
+  name: 'Hillbrooke',
+  place: 'Johns Creek, GA',
+  cover: 'https://x/hill.jpg',
+  figures: '$610K–$750K · A+ schools · 10 min to GA-400',
+  inBudget: 3,
+};
+const hillHome = {
+  price: 565000,
+  beds: 4,
+  baths: 3,
+  address: '5325 Hillgate Crossing',
+  community: 'Hillbrooke',
+  communityId: 'c-hill',
+};
+
+describe('wherePhrase', () => {
+  it('names one or two places, counts more', () => {
+    expect(wherePhrase(['Hillbrooke'])).toBe('in Hillbrooke');
+    expect(wherePhrase(['Hillbrooke', 'Windward', 'Hillbrooke'])).toBe(
+      'in Hillbrooke and Windward',
+    );
+    expect(wherePhrase(['A', 'B', 'C'])).toBe('in 3 of your communities');
+    expect(wherePhrase([])).toBe('in your picks');
+  });
+});
+
+describe('homesByPlace', () => {
+  it('puts homes under their community, unknown ones by name last', () => {
+    const g = homesByPlace([{ ...home, communityId: 'c-hp' }, hillHome], [hill]);
+    expect(g.map((x) => [x.name, x.homes.length, x.place?.id ?? null])).toEqual([
+      ['Hillbrooke', 1, 'c-hill'],
+      ['Harvest Park', 1, null],
+    ]);
+  });
+});
+
 describe('clientMail', () => {
-  it('links the list, names the agent and says how to stop', () => {
-    const m = clientMail({
-      agentName: 'Dana Cole',
-      title: 'Suwanee under $750K',
-      homes: [home],
-      url: 'https://www.percho.co/p/abc',
-      stopUrl: 'https://www.percho.co/api/picks/unfollow?token=t',
-    });
-    expect(m.subject).toBe('New in your picks: a home in Harvest Park');
+  const base = {
+    agentName: 'Dana Cole',
+    agentBrokerage: 'Keller Williams',
+    title: 'Suwanee under $750K',
+    url: 'https://www.percho.co/p/abc',
+    stopUrl: 'https://www.percho.co/api/picks/unfollow?token=t',
+  };
+
+  it('names where the homes are, links the list, says how to stop', () => {
+    const m = clientMail({ ...base, homes: [home] });
+    expect(m.subject).toBe('A new home in Harvest Park');
     expect(m.text).toContain('https://www.percho.co/p/abc');
     expect(m.text).toContain('Reply to this email to reach Dana Cole.');
     expect(m.text).toContain('unfollow?token=t');
+    expect(m.html).toContain('unfollow?token=t');
+  });
+
+  it('draws each community with its cover, figures and a link to its card', () => {
+    const m = clientMail({
+      ...base,
+      homes: [hillHome, { ...hillHome, price: 585000 }],
+      places: [hill],
+    });
+    expect(m.subject).toBe('2 new homes in Hillbrooke');
+    expect(m.html).toContain('https://x/hill.jpg');
+    expect(m.html).toContain('10 min to GA-400');
+    expect(m.html).toContain('2 new · 3 for sale in your budget');
+    expect(m.html).toContain('https://www.percho.co/p/abc#hillbrooke');
+    expect(m.text).toContain('See Hillbrooke and its tour: https://www.percho.co/p/abc#hillbrooke');
+  });
+
+  it('escapes what people typed', () => {
+    const m = clientMail({ ...base, title: '<b>Mine</b>', homes: [home] });
+    expect(m.html).not.toContain('<b>Mine</b>');
+    expect(m.html).toContain('&lt;b&gt;Mine&lt;/b&gt;');
   });
 });
