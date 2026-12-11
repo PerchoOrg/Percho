@@ -31,18 +31,21 @@ import {
 	greetingName,
 	letterNote,
 	letterTitle,
+	picksName,
 } from "@percho/shared/picks";
-import { router } from "expo-router";
+import { Stack, router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Alert,
 	KeyboardAvoidingView,
+	PanResponder,
 	Platform,
 	Pressable,
 	ScrollView,
 	Share,
 	StyleSheet,
 	Text,
+	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerSheet } from "../../../components/agent/picks/PickerSheet";
@@ -51,7 +54,6 @@ import {
 	type KnownClient,
 	StepClients,
 	StepCommunities,
-	StepMessage,
 	StepName,
 	StepPreview,
 	StepSent,
@@ -71,12 +73,7 @@ import {
 	sendPicks,
 	updatePick,
 } from "../../../lib/agent/api";
-import {
-	autoPicksName,
-	figuresLine,
-	glanceLine,
-	sendText,
-} from "../../../lib/agent/picks";
+import { glanceLine, sendText } from "../../../lib/agent/picks";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
@@ -84,6 +81,7 @@ import { useFunnelStore } from "../../../state/funnel";
 import {
 	type DraftStep,
 	type PicksDraft,
+	fromSaved,
 	usePicksDraft,
 } from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
@@ -111,7 +109,7 @@ export default function SendPicksScreen() {
 	const [active, setActive] = useState(0);
 	const [busy, setBusy] = useState(false);
 	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
-	const [picker, setPicker] = useState<"city" | "community" | null>(null);
+	const [picker, setPicker] = useState<"city" | null>(null);
 	const [found, setFound] = useState<PickTile[] | null>(null);
 	const [finding, setFinding] = useState(false);
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
@@ -176,17 +174,6 @@ export default function SendPicksScreen() {
 				};
 			});
 	}, [catalogue, pool.geoUnits]);
-	const communityItems = useMemo(
-		() =>
-			(catalogue ?? []).map((t) => ({
-				key: t.id,
-				label: t.name,
-				line: `${t.place.split(",")[0]} · ${figuresLine(t.price, t.facts)}`,
-				cover: t.cover,
-				blocked: d.ticked.length >= PICKS_MAX,
-			})),
-		[catalogue, d.ticked.length],
-	);
 
 	// Ask the server whenever the conditions change; the last answer wins.
 	const asked = useRef(0);
@@ -229,7 +216,7 @@ export default function SendPicksScreen() {
 		set({ filters: { ...now().filters, ...patch } });
 
 	// ── 3 ──
-	const name = d.nameEdited ? d.name : autoPicksName(d.clients, d.titleHint);
+	const name = d.nameEdited ? d.name : picksName(d.clients, d.filters);
 
 	// ── moving ──
 	const go = (step: DraftStep) => {
@@ -276,9 +263,8 @@ export default function SendPicksScreen() {
 			saved: {
 				...(cur.savedId ? { id: cur.savedId } : {}),
 				name:
-					(cur.nameEdited
-						? cur.name
-						: autoPicksName(cur.clients, cur.titleHint)) || "My picks",
+					(cur.nameEdited ? cur.name : picksName(cur.clients, cur.filters)) ||
+					"Community picks",
 				filters: cur.filters,
 				kind: cur.kind,
 				communityIds: cur.ticked,
@@ -318,6 +304,25 @@ export default function SendPicksScreen() {
 		else go(6);
 	};
 
+	/**
+	 * A swipe in from the left edge goes back a step, as a pushed page would
+	 * (owner: 「在这create 4步里 想返回上一层可以右滑」); the stack's own swipe is
+	 * off here, so it does not close the whole flow from step 3.
+	 */
+	const backRef = useRef(back);
+	backRef.current = back;
+	const swipe = useRef(
+		PanResponder.create({
+			onMoveShouldSetPanResponderCapture: (e, g) =>
+				e.nativeEvent.pageX - g.dx < 32 &&
+				g.dx > 12 &&
+				Math.abs(g.dy) < Math.abs(g.dx),
+			onPanResponderRelease: (_, g) => {
+				if (g.dx > 60) backRef.current();
+			},
+		}),
+	).current;
+
 	const finish = () => {
 		resetDraft(userId);
 		router.back();
@@ -334,7 +339,9 @@ export default function SendPicksScreen() {
 		<KeyboardAvoidingView
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
+			{...swipe.panHandlers}
 		>
+			<Stack.Screen options={{ gestureEnabled: false }} />
 			<StepBar
 				step={d.step <= 4 ? d.step : 0}
 				reached={Math.min(4, d.reached)}
@@ -372,12 +379,19 @@ export default function SendPicksScreen() {
 								params: { id, from: "draft" },
 							})
 						}
+						onUseSaved={(p) => {
+							const tiles = Object.fromEntries(
+								p.communityIds.flatMap((id) => {
+									const tile = tileOf(id);
+									return tile ? [[id, tile] as const] : [];
+								}),
+							);
+							set(fromSaved(p, tiles));
+						}}
 						cityWords={
 							d.filters.where.length > 0 ? whereWords(d.filters.where) : "City"
 						}
-						communityWords="Community"
 						onCities={() => setPicker("city")}
-						onCommunities={() => setPicker("community")}
 						filters={d.filters}
 						onSheet={setSheet}
 						found={found}
@@ -396,25 +410,35 @@ export default function SendPicksScreen() {
 						}
 					/>
 				) : d.step === 4 ? (
-					<StepMessage
-						agent={agent}
-						clients={d.clients}
-						active={active}
-						onActive={setActive}
-						letters={d.letters}
-						onLetter={(c, patch) =>
-							set({
-								letters: {
-									...now().letters,
-									[c]: { title: "", note: "", ...now().letters[c], ...patch },
-								},
-							})
-						}
-						sent={d.sent}
-						watchNew={d.watchNew}
-						onWatchNew={(watchNew) => set({ watchNew })}
-						greeting={greetingName}
-					/>
+					// Two buttons (owner: 「preview和send两个button」): see it first, or send now.
+					<View
+						style={[
+							ui.foot,
+							styles.pair,
+							{ paddingBottom: insets.bottom + 12 },
+						]}
+					>
+						<Pressable
+							style={[ui.ghost, styles.half]}
+							onPress={() => go(5)}
+							disabled={busy}
+							accessibilityRole="button"
+						>
+							<Text style={ui.ghostTxt}>Preview</Text>
+						</Pressable>
+						<Pressable
+							style={[ui.cta, styles.half, busy && ui.ctaOff]}
+							onPress={share}
+							disabled={busy}
+							accessibilityRole="button"
+						>
+							<Text style={ui.ctaTxt} numberOfLines={1}>
+								{d.sent.includes(activeClient)
+									? "Send again"
+									: `Send to ${who}`}
+							</Text>
+						</Pressable>
+					</View>
 				) : d.step === 5 ? (
 					<StepPreview
 						agent={agent}
@@ -510,19 +534,12 @@ export default function SendPicksScreen() {
 				}}
 				onClose={() => setPicker(null)}
 			/>
-			<PickerSheet
-				visible={picker === "community"}
-				title="Community"
-				placeholder="Search communities"
-				items={communityItems}
-				selected={d.ticked}
-				onToggle={toggleTick}
-				onClose={() => setPicker(null)}
-			/>
 		</KeyboardAvoidingView>
 	);
 }
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	pair: { flexDirection: "row", gap: 10 },
+	half: { flex: 1 },
 });

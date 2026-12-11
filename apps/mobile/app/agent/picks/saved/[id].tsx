@@ -11,7 +11,6 @@
  *   · Edit: rename it, change a line, take a community out;
  *   · Delete: lists already sent keep working.
  */
-import { NO_FILTERS } from "@percho/shared/finder";
 import { PICKS_REASON_MAX } from "@percho/shared/picks";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
@@ -39,7 +38,7 @@ import {
 } from "../../../../lib/agent/api";
 import { figuresLine } from "../../../../lib/agent/picks";
 import { useAuthStore } from "../../../../state/auth";
-import { usePicksDraft } from "../../../../state/picks-draft";
+import { fromSaved, usePicksDraft } from "../../../../state/picks-draft";
 import { colors, radii } from "../../../../theme/tokens";
 import { textStyles } from "../../../../theme/typography";
 
@@ -75,18 +74,9 @@ export default function SavedPicksScreen() {
 		}, [id, take]),
 	);
 
-	/** Its communities, lines and name, as a draft starts from them. */
-	const asDraft = (s: SavedDetail) => ({
-		savedId: s.id,
-		filters: { ...NO_FILTERS, ...s.filters },
-		kind: s.kind,
-		ticked: s.places.map((p) => p.id),
-		tiles: Object.fromEntries(s.places.map((p) => [p.id, p])),
-		reasons: s.reasons,
-		name: s.name,
-		nameEdited: true,
-		mode: "find" as const,
-	});
+	/** Its communities, lines and name, as a draft takes them — on to the name. */
+	const asDraft = (s: SavedDetail) =>
+		fromSaved(s, Object.fromEntries(s.places.map((p) => [p.id, p])));
 
 	const use = () => {
 		if (!saved) return;
@@ -95,7 +85,8 @@ export default function SavedPicksScreen() {
 	};
 	const sendToClient = () => {
 		if (!saved) return;
-		resetDraft(userId, asDraft(saved));
+		// A new draft from these picks starts with who it is for.
+		resetDraft(userId, { ...asDraft(saved), step: 1 });
 		router.replace("/agent/picks/new");
 	};
 

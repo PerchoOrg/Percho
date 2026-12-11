@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:30 UTC — phase904: Send picks round 3 — name from the client and conditions, swipe back, one filter row over a name search, Use on saved picks, Preview + Send; a client's list page laid out again
+
+**Objective**: owner on phase902 (Metro): 「默认名字叫 community picks for xxx（filtering conditions）」; 「在这create 4步里 想返回上一层可以右滑」; 「add a line不要隐藏三个数字」; 「search or add clients - say client name(s) 这个搜索图标很奇怪太小了」; 「choose community有点乱 city price home more一行filterimg 下一行搜索community name 默认全部？搜索出来的结果直接可以点选？」; 「saved picks 可以看细节 或者直接选择 选择之后进入选名字阶段」; 「preview和send两个button」; 「agent界面打开某一个pick 重新设计一下 title有点小？」.
+**Actions**:
+- `packages/shared/src/picks.ts`: `budgetWords` moved here from `apps/web/lib/picks/rules.ts` (re-exported there), `conditionsWords`, `picksName` → "Community picks for Lily & Tom (Suwanee, $500K – $750K)"; tests in `apps/web/lib/picks/letter.test.ts`. The app's `autoPicksName` removed.
+- Step 1: placeholder "Client name(s)"; the magnifier is the Search tab's glyph (TabBarIcons font) at 19 pt in place of "⌕".
+- Step 2 Find new: City (opens the searchable `PickerSheet`) · Price · Home · More in one row, then a "Community name" search over every community that passes (all by default), each ticked by a tap; the Community dropdown is gone. Saved picks: each card opens its page ("Details ›") or "Use" puts it into the draft and goes to step 3 (`fromSaved` in `state/picks-draft.ts`); the saved page's "Use these picks" does the same.
+- Step 3: the ready phrases are always shown; "+ Write a line" (or a phrase) opens the line.
+- Step 4: "Preview" and "Send to …" side by side; Preview is the in-app page with Share, as before.
+- A swipe in from the left edge goes back a step (PanResponder on the screen; the stack's own swipe off for this screen so it does not close the flow).
+- `app/agent/picks/[id].tsx` laid out again: initials (56) and status, the client's name in title1, the picks' name, sent / opened; three stat tiles (♥ liked, tours watched, notes); new homes as a green "n new homes to send · Review ›" band; "What they received" — the letter's title, "Open their page ›"; Communities as cards (72 pt cover, three figures on one line, the client's answer — ♥ Liked / ✕ Not for us / Watched / Not looked at yet — their note, homes opened, "Your line: …"); foot Edit + Share link; Close and Delete behind "•••".
+- Checks: mobile 1394, web 2179, shared typecheck clean, lint clean on the files touched (biome moved one header comment below an import again — put back). Written as phase903 in the code; 903 was taken by then — renamed 904.
+**Not seen on a device.**
+
 ## 2026-12-11 03:28 UTC — phase903: the city script is told which schools it may name; the last shot is the city's own wide view, kept back for it; a refused draft is kept
 
 **Run that stopped** (ff37bdee, one Carbon draft, 182 s ≈ $0.3): line 3 named Autrey Mill Middle School — not in the facts any more (phase901), but the photos held three high schools and no middle school, and the prompt asked for "every level", so the writer named one from memory; and the film did not end on a wide view — the city's two aerials were both used earlier, so `settleEnds` had none to move.
