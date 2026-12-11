@@ -208,6 +208,8 @@ function parseArgs(): {
   runId?: string;
   city: boolean;
   notesOnly: boolean;
+  /** No Seedance clip is bought (phase897). */
+  noSeedance: boolean;
   fresh: boolean;
   agentFilm?: string;
 } {
@@ -254,6 +256,7 @@ function parseArgs(): {
     runId: flagValue(argv, 'run'),
     city: argv.includes('--city'),
     notesOnly: argv.includes('--notes-only'),
+    noSeedance: argv.includes('--no-seedance'),
     fresh: argv.includes('--fresh'),
     // A city's cut is always off air: only the owner puts a city on show
     // (`film:review live`, or Put on show on the page). So is a whole film.
@@ -270,6 +273,7 @@ async function main() {
     city,
     agentFilm,
     notesOnly,
+    noSeedance,
     fresh,
     offAir,
   } = parseArgs();
@@ -504,7 +508,7 @@ async function main() {
       case 'generate':
         // `--no-seedance`: no Seedance clip is bought — a shot whose clip is
         // not made yet plays as Ken Burns (phase897).
-        if (argv.includes('--no-seedance')) {
+        if (noSeedance) {
           const swapped = await withoutNewSeedance(sb, run);
           if (swapped > 0) {
             console.warn(`  ${swapped} Seedance shot(s) play as Ken Burns (--no-seedance)`);
@@ -512,9 +516,7 @@ async function main() {
         }
         result = await runGenerate(
           sb,
-          argv.includes('--no-seedance')
-            ? ((await getRun(sb, runId as string, scope)) ?? run)
-            : run,
+          noSeedance ? ((await getRun(sb, runId as string, scope)) ?? run) : run,
         );
         // Wait for the worker before moving on. `generate` only enqueues, so
         // `--steps generate,assemble` used to assemble while clips were still
