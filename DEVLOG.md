@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:45 UTC — phase904.1: step 4's letter restored with Preview + Send at its foot; step 3 is the name and "+ Agent note"; the draft is a state in Community Picks; a sent list's in-app preview; no "for you" titles
+
+**Objective**: owner on phase904 (Metro): 「不是communities for you 是communities for client names」; 「name section - remove "name these picks", just use the default one but make it ediable, remove "a line on each optional", dont say "write a line" instead say "+ agent note"」; 「message 你做错了 不是把主体变成2 buttons, 是把底部的preview and send 拆成两个 之前的message内容找回来」; 「agent 页面的draft 放到community picks 下面 是一个draft state」; 「what they received - 换一个preview button 在这个页面里 并且有没有可能同时做一个in app preview?」.
+**Found**: phase904's edit replaced the first `d.step === 4` branch it met — the screen's body — so step 4 showed two buttons and no letter, and its foot still said "Preview and send"; biome then dropped the unused `StepMessage` import. His two saved picks are named "Communities for you": the server's `defaultTitle` said "… for you" when no budget was chosen, and phase900.1 used it as the picks' name.
+**Actions**:
+- `new.tsx`: step 4's body is `StepMessage` again; its foot is "Preview" (outlined) + "Send" side by side.
+- `steps.tsx` step 3: no question title and no section label — the name field (default `picksName`, editable) with its one-line help, then each community's card with its ready phrases and "+ Agent note" (placeholder "Your note on why you picked it"). `ClientPage` drawn out of `StepPreview` so other screens can draw the client's page.
+- `app/agent/picks/preview.tsx` (new): a sent list as its client sees it, in the app (`ClientPage` from the list's title, note, places, reasons), foot "Open in browser" + "Share link". The list page's "What they received" card is now one outlined "Preview what … sees" button opening it.
+- Agent tab: the draft is a card among the lists (`components/agent/DraftRow.tsx`: who, a dashed "Draft" chip, the picks' name, chosen covers, "Stopped at <step> · Continue ›", Discard) and a "Draft" state in `PicksFilter` (`ListFilter`); the separate dashed line above is gone.
+- Server `defaultTitle`: "Suwanee +2", "Communities" — no "for you" (it now only feeds the preview answer's title). His two saved picks keep their name; renamed from Saved picks → Edit.
+- Checks: mobile 1394, web 2180, typecheck and lint clean.
+**Not seen on a device.**
+
 ## 2026-12-11 03:39 UTC — phase907: Johns Creek's first film from the new pipeline — preview cut beside the live one, not on show
 
 **Objective**: owner: 「跑 给我看对比视频」 / 「just give me the video」.
