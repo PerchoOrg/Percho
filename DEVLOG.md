@@ -22,7 +22,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-11 02:28 UTC — phase896: Agent page and Send picks v4 — design, awaiting the owner
+## 2026-12-11 02:28 UTC — phase900: Agent page and Send picks v4 — design, awaiting the owner (first written as phase896, a number another session had taken)
 
 **Objective**: owner, with a screenshot of the Agent tab on Metro: 「Can you resign this page?」, 「为啥第一个pick是浅颜色的？」, 「preview应该也显示pick的名字」, 「重新设计四个步骤create picks 重点主要是ui上和用的话 功能还是可以的」.
 **Why the first list was pale**: S3 faded the covers of communities the client had not looked at; "test2" was opened but no tour watched, so all ten covers were at 45%. It read as disabled.
