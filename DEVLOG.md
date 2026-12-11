@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 22:10 UTC — phase956: Canton v2 — Teasley Middle's blurred photo taken out
+
+**Objective**: owner on v1: 「删掉Teasley Middle School 已经糊的不行了」.
+**Actions**: `cities.profile.film` line 9 lost shot 712920b9 (Teasley's sign) by hand — the photo row is untouched, only out of this film (v1 profile backed up in `/tmp/canton-profile-v1.json` on the Mac); `--steps plan,generate,assemble --run c037bdb6 --no-seedance`: 23 shots, nothing rendered, voices reused, assembly 020c6b86 (Stream 020c6b86…, 124.5 s), off air. Frames 80–110 s: Teasley gone; Hasty's one photo holds the line ~11 s; the line still says Teasley.
+**Page**: `demos/canton-city-review-v2`.
+**Next steps**: his look; on 「上线」 `film:review live canton-ga --city`.
+
 ## 2026-12-11 21:40 UTC — phase956: Canton by the city pipeline — off air, review page; a script is never refused
 
 **Objective**: owner: 「下一个城市」. The approved order (Roswell → Milton → Lawrenceville) is done; the next by the phase729 film-target ranking is Canton (23 target communities, 548 active listings on 2026-12-01), ahead of Woodstock and Hoschton/Braselton. Atlanta stays deferred (his A/B call).
