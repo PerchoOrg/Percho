@@ -50,7 +50,7 @@
  *   · The account is the picture at the right of the title (phase674; owner
  *     2026-12-04: 「我的意思是都放到右上角」) — an agent's photo, else an
  *     initial; "Sign in" when signed out. It opens `/account`: the agent's
- *     card and its edit, Personal Voice, "Change password", "I'm an agent",
+ *     card as a form, Personal Voice, "Change password", "I'm an agent",
  *     Sign out and Delete account — what the agent's card box, the ACCOUNT
  *     section and the footer held (phase442). A bare letter there (phase670)
  *     did not read as the account; phase672 tried the first row instead.
@@ -58,8 +58,9 @@
  *   · An agent's tools — MY SPOTLIGHTS (phase426) and COMMUNITY PICKS
  *     (phase888) — were first on this page; since phase890 they are the
  *     Agent tab's (`app/(tabs)/agent.tsx`; owner: 「you页面太长了」, 「a」).
- *     An agent's You tab has no persona card and their preferences are one
- *     row that opens in place; Recent stays (owner: 「Recent 需要在you tab里」).
+ *     An agent's You tab has no persona card; Recent stays (owner: 「Recent
+ *     需要在you tab里」), and so do the preferences, open — phase890 folded
+ *     them to one row, phase935 undid it (owner: 「preference 不要隐藏」).
  *     Any other
  *     signed-in account gets one row on the Account page, "I'm an agent"
  *     (owner 2026-12-04: 「放进account里」), and a buyer never sees more of it.
@@ -231,12 +232,6 @@ export default function YouTab() {
 	const agentFor = useAgentStore((s) => s.userId);
 	const agentOwn = agentFor !== null && agentFor === session?.user.id;
 	const agent = useAgentStore((s) => s.agent);
-	/**
-	 * An agent's tools are on the Agent tab (phase890); on their You tab the
-	 * preferences are behind one row.
-	 */
-	const isAgent = session !== null && agentOwn && agent !== null;
-	const [prefsOpen, setPrefsOpen] = useState(false);
 	const loadAgent = useAgentStore((s) => s.load);
 	const clearAgent = useAgentStore((s) => s.clear);
 	// Asked each time the tab is shown: a Spotlight's state moves on the
@@ -429,137 +424,122 @@ export default function YouTab() {
 				</>
 			)}
 
-			{/* An agent's preferences are one row until opened (phase890). */}
-			{isAgent && !prefsOpen ? (
-				<View style={[styles.card, styles.agentCard]}>
-					<Pressable
-						style={[styles.row, styles.rowFirst]}
-						onPress={() => setPrefsOpen(true)}
-						accessibilityRole="button"
-					>
-						<Text style={styles.rowLabel}>Preferences</Text>
-						<Text style={styles.chevron}>›</Text>
-					</Pressable>
-				</View>
-			) : (
-				<>
-					{/* Declared, then inferred — two groups, one card (see header). */}
-					<Text style={styles.sectionHead}>YOUR PREFERENCES</Text>
-					<View style={styles.card}>
-						<Text style={styles.groupHead}>What matters to you</Text>
-						{PRIORITIES.map((p) => {
-							const weight = weights[p.key];
-							return (
-								<View key={p.key} style={styles.prioRow}>
-									<View style={styles.prioText}>
-										<Text style={styles.prioLabel}>{p.label}</Text>
-										<Text
-											style={[styles.prioWord, weight > 0 && styles.prioWordOn]}
-										>
-											{WEIGHT_LABELS[weight]}
-										</Text>
-									</View>
-									<View style={styles.prioSteps}>
-										{WEIGHT_LABELS.map((weightLabel, w) => (
-											<Pressable
-												// The step's own meaning is its identity — these four
-												// are fixed values, not a list that can reorder.
-												key={weightLabel}
-												onPress={() => setWeight(p.key, w)}
-												style={styles.prioHit}
-												accessibilityRole="button"
-												accessibilityState={{ selected: weight === w }}
-												accessibilityLabel={`${p.label}: ${weightLabel}`}
-											>
-												<View
-													style={[
-														styles.prioStep,
-														w <= weight &&
-															(weight === 0
-																? styles.prioStepNone
-																: styles.prioStepOn),
-													]}
-												/>
-											</Pressable>
-										))}
-									</View>
-								</View>
-							);
-						})}
-
-						{/* What Percho can SEE, beside what the buyer said: the four figures
-				    their hearted places share. Facts off those places' own cards —
-				    never a score, and never a guess at who the buyer is. */}
-						<Text style={[styles.groupHead, styles.groupHeadSplit]}>
-							From the places you liked
-						</Text>
-						{liked.rows.length === 0 ? (
-							<Text style={styles.emptyLine}>
-								Like a few places and what they have in common shows up here.
-							</Text>
-						) : (
-							<>
-								{liked.rows.map((row) => (
-									<View key={row.label} style={styles.factRow}>
-										<Text style={styles.factLabel}>{row.label}</Text>
-										<Text style={styles.factValue} numberOfLines={1}>
-											{row.value}
-										</Text>
-									</View>
-								))}
-								<Pressable
-									style={styles.factMore}
-									onPress={() =>
-										setLikedList(
-											likedPlaces(
-												savedItems.map((x) => x.id),
-												places,
-											),
-										)
-									}
-									accessibilityRole="button"
+			{/* Declared, then inferred — two groups, one card (see header). Open
+			    for an agent too (phase935; owner: 「preference 不要隐藏」 —
+			    phase890 had folded it to one row on an agent's tab). */}
+			<Text style={styles.sectionHead}>YOUR PREFERENCES</Text>
+			<View style={styles.card}>
+				<Text style={styles.groupHead}>What matters to you</Text>
+				{PRIORITIES.map((p) => {
+					const weight = weights[p.key];
+					return (
+						<View key={p.key} style={styles.prioRow}>
+							<View style={styles.prioText}>
+								<Text style={styles.prioLabel}>{p.label}</Text>
+								<Text
+									style={[styles.prioWord, weight > 0 && styles.prioWordOn]}
 								>
-									<Text style={styles.factMoreTxt}>
-										{liked.count} {liked.count === 1 ? "place" : "places"} you
-										liked
-									</Text>
-									<Text style={styles.chevron}>›</Text>
-								</Pressable>
-							</>
-						)}
-						{said.length > 0 && (
-							<>
-								<Text style={[styles.groupHead, styles.groupHeadSplit]}>
-									You said
+									{WEIGHT_LABELS[weight]}
 								</Text>
-								{said.map((row) => (
+							</View>
+							<View style={styles.prioSteps}>
+								{WEIGHT_LABELS.map((weightLabel, w) => (
 									<Pressable
-										key={row.cardId}
-										style={styles.factRow}
-										onPress={() => setEditing(row.cardId)}
+										// The step's own meaning is its identity — these four
+										// are fixed values, not a list that can reorder.
+										key={weightLabel}
+										onPress={() => setWeight(p.key, w)}
+										style={styles.prioHit}
 										accessibilityRole="button"
-										accessibilityLabel={`${row.prompt} ${row.label}. Change`}
+										accessibilityState={{ selected: weight === w }}
+										accessibilityLabel={`${p.label}: ${weightLabel}`}
 									>
-										<Text style={styles.factLabel} numberOfLines={1}>
-											{row.label}
-										</Text>
-										<Text style={styles.chevron}>›</Text>
+										<View
+											style={[
+												styles.prioStep,
+												w <= weight &&
+													(weight === 0
+														? styles.prioStepNone
+														: styles.prioStepOn),
+											]}
+										/>
 									</Pressable>
 								))}
-							</>
-						)}
-						{/* The reset lives with what it resets. The confirm carries the
-				    scope (§5.3: no bare reset without a recap). */}
+							</View>
+						</View>
+					);
+				})}
+
+				{/* What Percho can SEE, beside what the buyer said: the four figures
+				    their hearted places share. Facts off those places' own cards —
+				    never a score, and never a guess at who the buyer is. */}
+				<Text style={[styles.groupHead, styles.groupHeadSplit]}>
+					From the places you liked
+				</Text>
+				{liked.rows.length === 0 ? (
+					<Text style={styles.emptyLine}>
+						Like a few places and what they have in common shows up here.
+					</Text>
+				) : (
+					<>
+						{liked.rows.map((row) => (
+							<View key={row.label} style={styles.factRow}>
+								<Text style={styles.factLabel}>{row.label}</Text>
+								<Text style={styles.factValue} numberOfLines={1}>
+									{row.value}
+								</Text>
+							</View>
+						))}
 						<Pressable
-							style={styles.row}
-							onPress={confirmReset}
+							style={styles.factMore}
+							onPress={() =>
+								setLikedList(
+									likedPlaces(
+										savedItems.map((x) => x.id),
+										places,
+									),
+								)
+							}
 							accessibilityRole="button"
 						>
-							<Text style={styles.rowDanger}>Reset preferences</Text>
+							<Text style={styles.factMoreTxt}>
+								{liked.count} {liked.count === 1 ? "place" : "places"} you liked
+							</Text>
+							<Text style={styles.chevron}>›</Text>
 						</Pressable>
-					</View>
-				</>
-			)}
+					</>
+				)}
+				{said.length > 0 && (
+					<>
+						<Text style={[styles.groupHead, styles.groupHeadSplit]}>
+							You said
+						</Text>
+						{said.map((row) => (
+							<Pressable
+								key={row.cardId}
+								style={styles.factRow}
+								onPress={() => setEditing(row.cardId)}
+								accessibilityRole="button"
+								accessibilityLabel={`${row.prompt} ${row.label}. Change`}
+							>
+								<Text style={styles.factLabel} numberOfLines={1}>
+									{row.label}
+								</Text>
+								<Text style={styles.chevron}>›</Text>
+							</Pressable>
+						))}
+					</>
+				)}
+				{/* The reset lives with what it resets. The confirm carries the
+				    scope (§5.3: no bare reset without a recap). */}
+				<Pressable
+					style={styles.row}
+					onPress={confirmReset}
+					accessibilityRole="button"
+				>
+					<Text style={styles.rowDanger}>Reset preferences</Text>
+				</Pressable>
+			</View>
 
 			{/* One card, no heading (phase670; owner: 「you里的section太多」):
 			    the one switch, and the way to write to us (`/feedback`). */}
@@ -823,8 +803,6 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowGrow: { flex: 1 },
-	/** An agent's one-row preferences, apart from the title above. */
-	agentCard: { marginTop: 8 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
 	rowDanger: { ...textStyles.body, color: colors.neg },

@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:25 UTC — phase935: You keeps preferences open for agents; Account is the agent's card
+
+**Objective**: owner: 「you page 里的preference 不要隐藏 / 右上角的头像点击后如果是agent 直接显示agent card的内容不要再加一层 包括personal voice 这里只留账号相关的 下面的delete 变成红色」.
+**Actions**: `apps/mobile/app/(tabs)/you.tsx` — the phase890 one-row "Preferences" on an agent's tab is gone; YOUR PREFERENCES draws open for everyone. New `components/agent/AgentCardForm.tsx` (photo + Change photo, name / brokerage / phone / email / licence, Save) lifted out of `app/agent/join.tsx`, which now renders it. `app/account.tsx` — an agent's page is that form, then a Personal Voice row (Ready · Re-record ›), then ACCOUNT: the sign-in line (email or Apple, no second avatar), Change password, Sign out; "Agent card" row and the tappable card header gone. A non-agent's page is unchanged apart from Delete. Delete account in red (`colors.neg`), still at the screen's foot; the page scrolls (keyboard-avoiding) now that it holds a form.
+**Decisions**: Personal Voice stays a row — recording is a two-take recorder screen, too much to inline; the row shows its state on the page. An existing card's Save is dim until a field changes, so after saving it dims again (the sign it took); the edit no longer navigates away. `/agent/join` keeps serving sign-up ("I'm an agent", the first-run gate); its edit branch is now only reachable by deep link.
+**Resolution**: mobile typecheck 0 errors; biome clean on the four files (the package's other lint errors are pre-existing: feed.tsx, agent/new.tsx, around.test.ts, probe-session.ts, contact.ts); vitest 1407 passed. Not seen on a device yet.
+**Next steps**: his look on the phone (Metro); ships to TestFlight users with the next OTA.
+
 ## 2026-12-11 06:25 UTC — phase930: `/about` as wide as the other pages
 
 **Objective**: owner 「landing page about页面宽度与其他保持一致」.
