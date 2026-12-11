@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 23:05 UTC — phase962: Atlanta's Tools — Redfin, Trulia, Homes.com, and Atlanta Public Schools
+
+**Objective**: owner: 「检查tool里完整吗」 on Atlanta (on show since phase960).
+**Found**: production `GET /api/mobile/city/atlanta-ga` `links` held 21 against Canton's 19 + articles, but Homes had no Redfin / Trulia / Homes.com (no `REDFIN_CITIES` row) and "School district" pointed at Fulton County Schools — Atlanta is served by Atlanta Public Schools. Everything else on the page was there: 25 photos, 5 rankings, 5 history, 3 plans, hazards 5, everyday 5, 125 schools, 5 articles.
+**Actions**:
+- `lib/communities/local-links.ts`: `REDFIN_CITIES.atlanta` = redfin.com/city/30756/GA/Atlanta (answered 200, titled "Atlanta, GA Homes for Sale").
+- `lib/cities/links.ts`: `CITY_PAGE_DISTRICTS` — a district for a city's own page only; Atlanta → atlantapublicschools.us (403 to a script; confirmed as the official site by search). Not in `CITY_DISTRICTS`, which is keyed by a community's MAILING city: an "Atlanta" address reaches DeKalb and south Fulton, which APS does not serve.
+- Test in `links.test.ts`.
+**Side effect**: a community whose mailing city is Atlanta gets the Redfin Atlanta link the next time profiles are rebuilt (`community:profile`), as every other city's do.
+
 ## 2026-12-11 23:10 UTC — phase960: Atlanta on show (v1, ce66cc45)
 
 **Objective**: owner on v1: 「上线」.

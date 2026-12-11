@@ -87,6 +87,7 @@ export const CITY_SITES: Readonly<Record<string, string>> = {
 /** `https://www.redfin.com/city/<id>/GA/<Name>` — the id is Redfin's own. */
 export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   alpharetta: 'https://www.redfin.com/city/438/GA/Alpharetta',
+  atlanta: 'https://www.redfin.com/city/30756/GA/Atlanta',
   braselton: 'https://www.redfin.com/city/30763/GA/Braselton',
   buford: 'https://www.redfin.com/city/30771/GA/Buford',
   canton: 'https://www.redfin.com/city/3379/GA/Canton',
