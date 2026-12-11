@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 04:55 UTC — phase916: cities in Community Picks
+
+**Objective**: owner 「community picks允许选择city」 → asked back → 「city 选1」 (a city's own film as a pick), then 「城市也要有反映 有可能只推动了几个城市」 — hearts / passes / notes on cities too, and a list may hold cities alone.
+**Actions**: migration `20261211060000_community_picks_cities.sql` — `city_ids uuid[]` on `community_picks` and `agent_saved_picks` (default `{}`, no backfill); saved picks' check becomes communities + cities between 1 and 10; new `community_pick_city_reactions` (pick, `city_geo_units` id, verdict, note, watched_at; RLS on, no policies, as the other picks tables). Types hand-edited. Server (`lib/picks/server.ts`): `PickTile.kind`; `previewCities` / `filmedCities` (catalogue units with a film and a city slug; poster from the site's city tours); `placesFor` = cities first, then communities, for detail, saved detail and the page; `reactionsOf` reads both tables, a city's answer read as a community's (id in `community_id`, no homes) so the row's marks and counts need no second path; `react` / `seen` route a city id to the city table (the page still posts `communityId`); covers include cities. zod: `communityIds` may be empty, `cityIds` beside it, 1–10 together. Preview route returns `cities`. Shared: `letterTitle(client, communities, cities)` and `placesWords` ("2 cities", "4 places"). Client page: a city card says "Explore this city" and has no homes line; Follow is hidden on a list of cities alone (its emails are new homes in communities). App: step 2 shows "CITY TOUR(S)" cards above the communities once the City filter names a filmed city; ticked places stay one list in the draft and are split by tile kind when sent (`splitPlaces`); saved picks, edit, counts and lines use places words; buyer's "From your agent" line counts cities.
+**Decisions**: a city counts toward the ten. No homes on a city (they are its communities'). Agent Spotlights stay per community.
+**Next steps**: push the migration with the merge; OTA on his word.
+
 ## 2026-12-11 04:34 UTC — phase914: no Done — the last send returns to the Agent tab; hearts red
 
 _Merged under the number phase913 (commits ddcf3c0c, 5b705854, merge 73df2977) while another session had just used it for the Johns Creek comparison; renumbered here._
