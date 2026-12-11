@@ -6,6 +6,7 @@ import {
   type ScriptPlace,
   cityViewProblems,
   closingProblems,
+  closingReserve,
   directedBeats,
   figuresIn,
   fitCallout,
@@ -15,12 +16,14 @@ import {
   openingProblems,
   paceProblems,
   placeProblems,
+  schoolsRule,
   scriptPlaces,
   settleCallouts,
   settleEnds,
   shapeProblems,
   unknownFigures,
   unnamedPlaces,
+  withClosing,
   withShownSchools,
 } from './city-script';
 
@@ -840,5 +843,75 @@ describe("the writer's mechanical rules, in code (phase901)", () => {
       'Johns Creek',
     );
     expect(shown.education.schools.map((s) => s.name)).toEqual(['Shakerag Elementary School']);
+  });
+});
+
+describe('schools and the closing view, from the photos (phase903)', () => {
+  const photo = (id: string, description: string) =>
+    ({ id, description, width: 4000, height: 3000 }) as PoolPhoto;
+  const place = (name: string, photos: PoolPhoto[], over: Partial<ScriptPlace> = {}) =>
+    ({
+      key: 'P',
+      poiId: `poi-${name}`,
+      name,
+      chapter: null,
+      fact: null,
+      general: false,
+      made: false,
+      photos,
+      ...over,
+    }) as ScriptPlace;
+  const short = (id: string) => id.slice(0, 8);
+
+  it('names the schools the writer may use, and the levels it may not', () => {
+    const rule = schoolsRule([
+      place('Johns Creek High School', [photo('a', 'x')], { bucket: 'schools' }),
+      place('Northview High School', [photo('b', 'x')], { bucket: 'schools' }),
+      place('Cauley Creek Park', [photo('c', 'x')]),
+    ]);
+    expect(rule).toContain('Johns Creek High School (high); Northview High School (high)');
+    expect(rule).toContain('No elementary or middle school has photos');
+    expect(schoolsRule([])).toContain('no school has photos');
+  });
+
+  it("keeps the city's second wide view for the last shot, and plays it last", () => {
+    const views = place(
+      'Johns Creek',
+      [
+        photo('aerial01', 'Aerial view of Johns Creek'),
+        photo('aerial02', 'Drone view over the river'),
+      ],
+      { general: true },
+    );
+    const reserve = closingReserve([views]);
+    expect(reserve?.id).toBe('aerial02');
+    const lines = withClosing(
+      [
+        { say: 'a', shots: [{ photo: 'aerial01' }] },
+        {
+          say: 'b',
+          chapter: 'commute',
+          shots: [{ photo: 'x1' }, { photo: 'x2' }, { photo: 'x3' }],
+        },
+      ],
+      reserve,
+      short,
+    );
+    expect(lines[1]?.shots?.map((s) => s.photo)).toEqual(['x1', 'x2', 'aerial02']);
+    expect(
+      closingReserve([place('Johns Creek', [photo('aerial01', 'Aerial view')], { general: true })]),
+    ).toBeNull();
+  });
+
+  it("does not end a Schools or Homes line on the city's view", () => {
+    const lines = withClosing(
+      [
+        { say: 'a', shots: [{ photo: 'a1' }] },
+        { say: 'b', chapter: 'schools', shots: [{ photo: 's1' }, { photo: 's2' }] },
+      ],
+      photo('aerial02', 'Aerial view'),
+      short,
+    );
+    expect(lines[1]?.shots?.map((s) => s.photo)).toEqual(['s1', 's2']);
   });
 });

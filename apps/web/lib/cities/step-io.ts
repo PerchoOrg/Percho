@@ -622,6 +622,18 @@ function stepIO(step: string, stepResults: unknown): StepIO | null {
             })),
           },
           {
+            // The draft that did not pass (phase903), line by line.
+            title: 'Draft that did not pass',
+            rows: arr(obj(s.draft).lines).map((l, i) => ({
+              title: `${i + 1} · ${str(l.chapter) ?? ''}`,
+              text: str(l.say),
+              note: arr(l.shots)
+                .map((sh) => str(sh.photo))
+                .filter(Boolean)
+                .join(' '),
+            })),
+          },
+          {
             title: 'Problems',
             rows: [
               ...(Array.isArray(s.problems) ? (s.problems as unknown[]) : []),
