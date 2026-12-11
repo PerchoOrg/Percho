@@ -3,6 +3,7 @@ import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
 import {
   type ScriptPlace,
+  addCallouts,
   cityViewProblems,
   closingProblems,
   closingReserve,
@@ -946,5 +947,39 @@ describe('timeCallouts (phase917)', () => {
       },
     ]);
     expect(unsaid?.shots?.[0]?.callout).toBeUndefined();
+  });
+});
+
+describe('addCallouts (phase929)', () => {
+  const line = {
+    say: 'West Roswell attends Roswell High School, a fifty-four-acre campus opened in 1939.',
+    shots: [
+      { photo: 'aaaaaaaa', callout: { type: 'stat', big: '#12', label: 'in Georgia' } },
+      { photo: 'bbbbbbbb' },
+      { photo: 'cccccccc' },
+    ],
+  };
+  const card = (big: string, said: string, n = 1) => ({
+    line: n,
+    type: 'stat',
+    big,
+    label: 'x',
+    said,
+  });
+  it('keeps the cards a line has and puts new ones on free shots as their words are said', () => {
+    const [out] = addCallouts([line], [card('54 acres', 'fifty-four-acre'), card('1939', '1939')]);
+    expect(out?.shots.map((s) => s.callout?.big)).toEqual(['#12', '54 acres', '1939']);
+    expect(out?.shots[1]?.callout).not.toHaveProperty('said');
+  });
+  it('skips a figure the line already shows, one it does not say, and other lines’ cards', () => {
+    const [out] = addCallouts(
+      [line],
+      [
+        card('#12', 'Roswell High'),
+        card('2,000', 'two thousand'),
+        card('54 acres', 'fifty-four-acre', 2),
+      ],
+    );
+    expect(out?.shots.map((s) => s.callout?.big)).toEqual(['#12', undefined, undefined]);
   });
 });

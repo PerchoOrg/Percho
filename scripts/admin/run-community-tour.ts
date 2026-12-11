@@ -78,6 +78,9 @@ const ALL_STEPS = [
   // photos. City only; a city whose profile was written by hand keeps it.
   'profile',
   'script',
+  // More figure cards on a film already written, its lines and photos kept
+  // (`city-script.ts` runCityCards, phase929). City only; by name, not in `film`.
+  'cards',
   'plan',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
@@ -377,7 +380,9 @@ async function main() {
   const { runCityHomes } = await import('../../apps/web/lib/poi/tour-steps/city-homes.js');
   const { runCityCommons } = await import('../../apps/web/lib/poi/tour-steps/city-commons.js');
   const { runCityProfile } = await import('../../apps/web/lib/poi/tour-steps/city-profile.js');
-  const { runCityScript } = await import('../../apps/web/lib/poi/tour-steps/city-script.js');
+  const { runCityScript, runCityCards } = await import(
+    '../../apps/web/lib/poi/tour-steps/city-script.js'
+  );
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
@@ -467,6 +472,9 @@ async function main() {
         break;
       case 'script':
         result = city ? await runCityScript(sb, run) : { skipped: 'community film' };
+        break;
+      case 'cards':
+        result = city ? await runCityCards(sb, run) : { skipped: 'community film' };
         break;
       case 'tag':
         // Tags every untagged photo the tour can see and then filters them,
@@ -824,6 +832,10 @@ function summarise(step: Step, result: unknown): string {
       return r.skipped
         ? `skipped — ${r.skipped}`
         : `${r.lines} lines over ${r.shots} shots of ${r.places} places, ${r.seconds} s, ${r.order}, draft ${r.attempts}`;
+    case 'cards':
+      return r.skipped
+        ? `skipped — ${r.skipped}`
+        : `${r.before} → ${r.after} card(s) (${r.offered} offered): ${((r.cards as string[] | undefined) ?? []).join(' · ')}`;
     case 'tag':
       return `${r.tagged}/${r.total} tagged${
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''
