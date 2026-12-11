@@ -11,33 +11,34 @@
  * swiping the rail rings the mark the card belongs to — the map itself does
  * not move, since every card is already in view and a flight would re-ask
  * the viewport feed and reshuffle the rail under the finger.
+ *
+ * A card holds the same row as the Saved list (`PlaceRow`, phase958): the
+ * kind leads the second line, since communities and homes share the rail.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { useEffect, useRef } from "react";
 import {
-	Image,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
-	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
+import { KIND_WORD, type PlaceLines } from "../../lib/place/lines";
 import { colors, radii } from "../../theme/tokens";
-import { textStyles } from "../../theme/typography";
+import { PlaceRow } from "../PlaceRow";
 
 /** One mark on the map, as its card. */
 export interface MapRailCard {
 	/** The route it opens — also what identifies it to the map's tap resolver. */
 	path: string;
-	title: string;
-	sub: string;
+	kind: "community" | "listing";
+	lines: PlaceLines;
 	thumbUrl?: string;
 	mlsNumber?: string;
 }
 
-const CARD_W = 248;
+const CARD_W = 300;
 const CARD_GAP = 10;
 const RAIL_PAD = 16;
 
@@ -98,35 +99,23 @@ export function MapRail({
 			contentContainerStyle={styles.rail}
 			style={styles.railBox}
 		>
-			{cards.map((c) => (
-				<Pressable
-					key={c.path}
-					style={[styles.card, c.path === active && styles.cardActive]}
-					onPress={() => onOpen(c.path)}
-					accessibilityRole="button"
-					accessibilityLabel={`${c.title}, ${c.sub}`}
-				>
-					{c.thumbUrl ? (
-						<Image source={{ uri: c.thumbUrl }} style={styles.cardPh} />
-					) : (
-						<View style={styles.cardPh} />
-					)}
-					<View style={styles.cardBody}>
-						<Text style={styles.cardTitle} numberOfLines={1}>
-							{c.title}
-						</Text>
-						<Text style={styles.cardSub} numberOfLines={2}>
-							{c.sub}
-						</Text>
-						{!!fmlsNumberLabel(c.mlsNumber) && (
-							<Text style={styles.cardSub} numberOfLines={1}>
-								{fmlsNumberLabel(c.mlsNumber)}
-							</Text>
-						)}
+			{cards.map((c) => {
+				const foot = fmlsNumberLabel(c.mlsNumber);
+				return (
+					<View
+						key={c.path}
+						style={[styles.card, c.path === active && styles.cardActive]}
+					>
+						<PlaceRow
+							{...(c.thumbUrl ? { imageUrl: c.thumbUrl } : {})}
+							lines={c.lines}
+							kindWord={KIND_WORD[c.kind]}
+							{...(foot ? { foot } : {})}
+							onPress={() => onOpen(c.path)}
+						/>
 					</View>
-					<Text style={styles.cardChevron}>›</Text>
-				</Pressable>
-			))}
+				);
+			})}
 		</ScrollView>
 	);
 }
@@ -136,10 +125,7 @@ const styles = StyleSheet.create({
 	rail: { gap: CARD_GAP, paddingHorizontal: RAIL_PAD },
 	card: {
 		width: CARD_W,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 10,
-		padding: 8,
+		paddingHorizontal: 12,
 		backgroundColor: colors.surface,
 		borderRadius: radii.tile,
 		borderWidth: 1,
@@ -150,14 +136,4 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 2 },
 	},
 	cardActive: { borderColor: colors.ink },
-	cardPh: {
-		width: 64,
-		height: 64,
-		borderRadius: 10,
-		backgroundColor: colors.surface2,
-	},
-	cardBody: { flex: 1, gap: 1 },
-	cardTitle: { ...textStyles.headline, color: colors.ink },
-	cardSub: { ...textStyles.note, color: colors.ink2 },
-	cardChevron: { ...textStyles.headline, color: colors.ink3 },
 });

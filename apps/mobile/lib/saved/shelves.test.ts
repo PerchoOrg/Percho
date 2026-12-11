@@ -115,45 +115,42 @@ describe("shelfListingIds", () => {
 
 describe("buildTiles", () => {
 	it("makes a tile of every resolved save, an area included, in saved order", () => {
+		const lines = {
+			name: "Ashley Crossing",
+			where: "Cumming, GA",
+			price: "$450K–$900K",
+			figures: ["A+ schools"],
+		};
 		const tiles = buildTiles([
-			{ ...hood("c1", "Cumming"), fact: "Schools Top 12%" },
+			{ ...hood("c1", "Cumming"), lines },
 			{
 				...area("area-city:alpharetta", "Alpharetta", "fulton"),
 				href: "/city/alpharetta",
 			},
 			home("h1", "Cumming"),
 		]);
-		expect(tiles.map((t) => [t.kind, t.title, t.sub])).toEqual([
-			["community", "Ashley Crossing", "Cumming, GA · Forsyth County"],
-			["area", "Alpharetta", "Woodstock, GA · Cherokee County"],
-			["listing", "$624,000 · 4 bd", "Cumming"],
-		]);
-		expect(tiles[0]?.fact).toBe("Schools Top 12%");
+		expect(tiles.map((t) => t.kind)).toEqual(["community", "area", "listing"]);
+		expect(tiles[0]?.lines).toBe(lines);
 		expect(tiles[1]?.href).toBe("/city/alpharetta");
 	});
 
-	it("gives the grid the finder's line: where, then the price", () => {
+	it("falls back to the name and line a save kept from an older build had", () => {
 		const tiles = buildTiles([
-			{ ...hood("c1", "Cumming"), fact: "$685K · A+ school grade" },
-			{ ...area("area-city:alpharetta", "Alpharetta", "fulton"), fact: "A" },
-			home("h1", "Cumming"),
+			hood("c1", "Cumming"),
+			area("area-city:alpharetta", "Alpharetta"),
 		]);
-		expect(tiles.map((t) => [t.where, t.price])).toEqual([
-			["Cumming", "$685K"],
-			["Cherokee County", undefined],
-			["Cumming", undefined],
-		]);
-	});
-
-	it("prints a community's price range over its card's figure", () => {
-		const [tile] = buildTiles([
+		expect(tiles.map((t) => t.lines)).toEqual([
 			{
-				...hood("c1", "Cumming"),
-				fact: "$685K · A+ school grade",
-				priceRange: "$450K – $900K",
+				name: "Ashley Crossing",
+				where: "Cumming, GA · Forsyth County",
+				figures: [],
+			},
+			{
+				name: "Alpharetta",
+				where: "Woodstock, GA · Cherokee County",
+				figures: [],
 			},
 		]);
-		expect(tile?.price).toBe("$450K – $900K");
 	});
 
 	it("leaves out a save that has not resolved", () => {

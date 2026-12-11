@@ -170,6 +170,7 @@ import MapView, {
 } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { PlaceRow } from "../../components/PlaceRow";
 import {
 	EmptySearchActions,
 	RequestPinPanel,
@@ -201,7 +202,8 @@ import {
 	scoreContext,
 	scorePlace,
 } from "../../lib/feed/place-score";
-import { areaUnitId, formatPrice, specsLine } from "../../lib/saved/rows";
+import { cityLines, communityLines, homeLines } from "../../lib/place/lines";
+import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type MapRegion,
 	type SchoolPin,
@@ -917,6 +919,12 @@ export default function SearchTab() {
 	 */
 	const showMap = view === "map" || pinning;
 
+	/** The filmed communities, by id — what a map card and a row read figures from. */
+	const filmedById = useMemo(
+		() => new Map(pool.communities.map((c) => [c.id, c])),
+		[pool.communities],
+	);
+
 	// ── The preview rail ──────────────────────────────────────────────────────
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
 	// a card for a mark that is off the glass would be a card for nothing.
@@ -931,28 +939,28 @@ export default function SearchTab() {
 		return [
 			...feed.communities
 				.filter((c) => inView(c.lat, c.lng))
-				.map((c) => ({
-					path: `/community/${c.slug}`,
-					title: c.name,
-					sub: `${c.city}, ${c.state}`,
-					...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
-				})),
+				.map(
+					(c): MapRailCard => ({
+						path: `/community/${c.slug}`,
+						kind: "community",
+						// A filmed one is in the pool with its range and figures.
+						lines: communityLines(filmedById.get(c.id) ?? c),
+						...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
+					}),
+				),
 			...(homesBand ? feed.listings : [])
 				.filter((l) => inView(l.lat, l.lng))
-				.map((l) => ({
-					path: `/listing/${l.id}`,
-					title: [formatPrice(l.price), l.address].filter(Boolean).join(" · "),
-					sub: [
-						`${l.city}, ${l.state}${l.zip ? ` ${l.zip}` : ""}`,
-						specsLine(l.beds, l.baths, l.sqft),
-					]
-						.filter(Boolean)
-						.join(" · "),
-					...(l.coverUrl ? { thumbUrl: l.coverUrl } : {}),
-					...(l.mlsNumber ? { mlsNumber: l.mlsNumber } : {}),
-				})),
+				.map(
+					(l): MapRailCard => ({
+						path: `/listing/${l.id}`,
+						kind: "listing",
+						lines: homeLines(l),
+						...(l.coverUrl ? { thumbUrl: l.coverUrl } : {}),
+						...(l.mlsNumber ? { mlsNumber: l.mlsNumber } : {}),
+					}),
+				),
 		];
-	}, [mapFeed, searching, cityBand, homesBand, region]);
+	}, [mapFeed, searching, cityBand, homesBand, region, filmedById]);
 	/** The mark last tapped, or the card last swiped to. */
 	const [activeMark, setActiveMark] = useState<string | null>(null);
 	/** The card that is up: that one while it is still in view, else the
@@ -1562,27 +1570,29 @@ export default function SearchTab() {
 								{hits && hits.cities.length > 0 && (
 									<Text style={styles.groupTitle}>Cities</Text>
 								)}
-								{hits?.cities.map((c) => (
-									<Pressable
-										key={`city-${c.slug}`}
-										style={styles.row}
-										onPress={() => {
-											remember();
-											router.push(`/city/${c.slug}`);
-										}}
-									>
-										<Image
-											source={c.posterUrl ? { uri: c.posterUrl } : undefined}
-											style={styles.rowThumb}
+								{hits?.cities.map((c, i) => {
+									const glance = pool.geoUnits.find(
+										(u) => u.id === `city:${c.slug}`,
+									)?.glance;
+									return (
+										<PlaceRow
+											key={`city-${c.slug}`}
+											style={styles.placeRow}
+											rule={i > 0}
+											{...(c.posterUrl ? { imageUrl: c.posterUrl } : {})}
+											lines={cityLines({
+												name: c.name,
+												state: c.state,
+												...(c.county ? { county: c.county } : {}),
+												...(glance ? { glance } : {}),
+											})}
+											onPress={() => {
+												remember();
+												router.push(`/city/${c.slug}`);
+											}}
 										/>
-										<View style={styles.rowText}>
-											<Text style={styles.rowName}>{c.name}</Text>
-											<Text style={styles.rowSub}>
-												{c.county ? `${c.county} County, ${c.state}` : c.state}
-											</Text>
-										</View>
-									</Pressable>
-								))}
+									);
+								})}
 
 								{(localFound.length > 0 || serverOnly.length > 0) && (
 									<Text style={styles.groupTitle}>Communities</Text>
@@ -1590,9 +1600,12 @@ export default function SearchTab() {
 								{/* A filmed one opens its film, in a deck of what was
 								    found — as a tile in the list does (「片子」). */}
 								{localFound.map((e, i) => (
-									<Pressable
+									<PlaceRow
 										key={`c-${e.id}`}
-										style={styles.row}
+										style={styles.placeRow}
+										rule={i > 0}
+										imageUrl={e.card.heroUrl}
+										lines={communityLines(e.card)}
 										onPress={() => {
 											remember();
 											openFound(
@@ -1600,41 +1613,20 @@ export default function SearchTab() {
 												i,
 											);
 										}}
-									>
-										<Image
-											source={{ uri: e.card.heroUrl }}
-											style={styles.rowThumb}
-										/>
-										<View style={styles.rowText}>
-											<Text style={styles.rowName}>{e.card.name}</Text>
-											<Text style={styles.rowSub}>
-												{[e.card.city, e.card.glance?.cells[0]?.value]
-													.filter(Boolean)
-													.join(" · ")}
-											</Text>
-										</View>
-									</Pressable>
+									/>
 								))}
-								{serverOnly.map((c) => (
-									<Pressable
+								{serverOnly.map((c, i) => (
+									<PlaceRow
 										key={`c-${c.id}`}
-										style={styles.row}
+										style={styles.placeRow}
+										rule={localFound.length + i > 0}
+										{...(c.heroUrl ? { imageUrl: c.heroUrl } : {})}
+										lines={communityLines(c)}
 										onPress={() => {
 											remember();
 											router.push(`/community/${c.slug}`);
 										}}
-									>
-										<Image
-											source={c.heroUrl ? { uri: c.heroUrl } : undefined}
-											style={styles.rowThumb}
-										/>
-										<View style={styles.rowText}>
-											<Text style={styles.rowName}>{c.name}</Text>
-											<Text style={styles.rowSub}>
-												{c.city}, {c.state}
-											</Text>
-										</View>
-									</Pressable>
+									/>
 								))}
 
 								{hits && hits.schools.length > 0 && (
@@ -1671,41 +1663,23 @@ export default function SearchTab() {
 								{hits && hits.listings.length > 0 && (
 									<Text style={styles.groupTitle}>Homes</Text>
 								)}
-								{hits?.listings.map((l) => (
-									<Pressable
-										key={`l-${l.id}`}
-										style={styles.row}
-										onPress={() => {
-											remember();
-											router.push(`/listing/${l.id}`);
-										}}
-									>
-										<Image
-											source={l.coverUrl ? { uri: l.coverUrl } : undefined}
-											style={styles.rowThumb}
+								{hits?.listings.map((l, i) => {
+									const foot = fmlsNumberLabel(l.mlsNumber);
+									return (
+										<PlaceRow
+											key={`l-${l.id}`}
+											style={styles.placeRow}
+											rule={i > 0}
+											{...(l.coverUrl ? { imageUrl: l.coverUrl } : {})}
+											lines={homeLines(l)}
+											{...(foot ? { foot } : {})}
+											onPress={() => {
+												remember();
+												router.push(`/listing/${l.id}`);
+											}}
 										/>
-										<View style={styles.rowText}>
-											<Text style={styles.rowName} numberOfLines={1}>
-												{[formatPrice(l.price), l.address]
-													.filter(Boolean)
-													.join(" · ")}
-											</Text>
-											<Text style={styles.rowSub} numberOfLines={1}>
-												{[
-													`${l.city}, ${l.state}${l.zip ? ` ${l.zip}` : ""}`,
-													specsLine(l.beds, l.baths, l.sqft),
-												]
-													.filter(Boolean)
-													.join(" · ")}
-											</Text>
-											{!!fmlsNumberLabel(l.mlsNumber) && (
-												<Text style={styles.rowSub} numberOfLines={1}>
-													{fmlsNumberLabel(l.mlsNumber)}
-												</Text>
-											)}
-										</View>
-									</Pressable>
-								))}
+									);
+								})}
 
 								{hits &&
 									localFound.length === 0 &&
@@ -2408,14 +2382,15 @@ const styles = StyleSheet.create({
 		borderBottomColor: colors.border,
 	},
 	recentTxt: { ...textStyles.body, color: colors.ink },
+	/** "Cities", "Communities" — sentence case since phase958, not tracked caps. */
 	groupTitle: {
-		...textStyles.caption,
+		...textStyles.footnote,
+		fontSize: 13,
+		fontWeight: "600",
 		color: colors.ink3,
-		textTransform: "uppercase",
-		letterSpacing: 0.6,
 		paddingHorizontal: 8,
-		paddingTop: 12,
-		paddingBottom: 4,
+		paddingTop: 14,
+		paddingBottom: 2,
 	},
 	stateBox: { alignItems: "center", gap: 8, paddingBottom: 12 },
 	empty: {
@@ -2439,15 +2414,17 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 8,
 		borderRadius: radii.tile,
 	},
+	/** A school's square: the size and corner of `PlaceRow`'s photograph. */
 	rowThumb: {
-		width: 48,
-		height: 48,
-		borderRadius: radii.tile,
+		width: 60,
+		height: 60,
+		borderRadius: 10,
 		backgroundColor: colors.surface2,
 	},
 	rowText: { flex: 1, gap: 2 },
 	rowName: { ...textStyles.headline, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
+	placeRow: { marginHorizontal: 8 },
 	fmls: { paddingHorizontal: 16, paddingTop: 16 },
 
 	// ── The preview rail's place, along the foot of the map ───────────────────
