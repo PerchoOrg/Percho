@@ -32,7 +32,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { askJson } from '@/lib/cities/ask';
+import { askJson, askLong } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import {
@@ -1093,7 +1093,7 @@ export async function runCityScript(
     const live = places
       .map((p) => ({ ...p, photos: p.photos.filter((ph) => !refused.has(ph.id)) }))
       .filter((p) => p.photos.length > 0);
-    const asked = await askJson(
+    const asked = await askLong(
       scriptPrompt({
         city: city.name,
         state: city.state,
@@ -1110,12 +1110,11 @@ export async function runCityScript(
         ...(telling ? { telling } : {}),
       }),
       // The strongest model writes the film (phase861, and since phase896
-      // every film: it sets the sections and their order from the photos).
-      {
-        maxOutputTokens: 8000,
-        temperature: 0.7,
-        model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL,
-      },
+      // every film: it sets the sections and their order from the photos) —
+      // through the long call, no thinking budget (phase898): under
+      // askJson's 8k budget Carbon thought its whole allowance away and
+      // answered nothing, twice on Johns Creek's preview.
+      { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL, continuations: 1 },
     );
     if (!asked.ok) {
       problems = [asked.error];
