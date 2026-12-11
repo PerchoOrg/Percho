@@ -164,7 +164,7 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb
         .from('listings')
-        .select('id, community_id, price, beds, baths, address')
+        .select('id, community_id, price, beds, baths, address, source, source_id')
         .in('community_id', ids)
         .eq('status', 'active')
         .order('id')
@@ -179,6 +179,11 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
           baths: r.baths,
           address: r.address,
           community: names.get(r.community_id) ?? '',
+          // Its page on the site, as the list's own page links it (phase953).
+          path:
+            r.source === 'fmls_bridge' && r.source_id
+              ? `/v/fmls/${encodeURIComponent(r.source_id)}`
+              : null,
         });
       }
       if ((data ?? []).length < 1000) break;
@@ -253,7 +258,7 @@ async function once(dry: boolean): Promise<void> {
   const agentIds = [...new Set(all.map((p) => p.agent_id))];
   const [communities, agents] = await Promise.all([
     sb.from('communities').select('id, name').in('id', communityIds),
-    sb.from('agents').select('id, name, email, user_id, brokerage').in('id', agentIds),
+    sb.from('agents').select('id, name, email, user_id, brokerage, slug').in('id', agentIds),
   ]);
   if (communities.error) throw new Error(`communities: ${communities.error.message}`);
   if (agents.error) throw new Error(`agents: ${agents.error.message}`);
@@ -512,6 +517,9 @@ async function once(dry: boolean): Promise<void> {
           title: pick.title,
           homes: fresh,
           places: await placesOf(pick.code),
+          site: HOST,
+          // Counted per agent, as the list page's app links are (phase933).
+          appUrl: `${HOST}/app?s=${`picks-email-${agent.slug ?? ''}`.slice(0, 40).replace(/-$/, '')}`,
           url: pickUrl(HOST, pick.code),
           stopUrl: `${HOST}/api/picks/unfollow?token=${f.token}`,
         }),
