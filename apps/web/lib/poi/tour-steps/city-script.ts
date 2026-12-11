@@ -69,6 +69,8 @@ const MIN_SHOTS_PER_LINE = 2;
 const MAX_SHOT_S = 5.5;
 /** Planned length: the assembly adds about 2.5 s, and a film ends under two minutes. */
 const MAX_FILM_S = 116;
+/** Words a film of `MAX_FILM_S` holds at the narrator's measured ~2.2 a second, the end card aside. */
+const FILM_WORDS = 240;
 
 interface DraftLine {
   say?: string;
@@ -178,6 +180,7 @@ export function scriptPlaces(
         ? FILM_READY_SCHOOL_PHOTOS
         : FILM_READY_PHOTOS;
     if (own.length < need) continue;
+    if (general && !own.some((p) => isWideView(p.description))) continue;
     places.push({
       key: '',
       poiId,
@@ -198,7 +201,15 @@ export function scriptPlaces(
       made: !highlight,
       bucket: first.bucket,
       ...(highlight?.film_priority ? { priority: highlight.film_priority } : {}),
-      photos: offeredPhotos(own, general ? PHOTOS_OF_THE_CITY : PHOTOS_PER_PLACE),
+      // The city's general views are offered only wide (phase901): a quiet
+      // street or an office front says nothing a line names, and Johns
+      // Creek's drafts kept reaching for them.
+      photos: general
+        ? offeredPhotos(
+            own.filter((p) => isWideView(p.description)),
+            PHOTOS_OF_THE_CITY,
+          )
+        : offeredPhotos(own, PHOTOS_PER_PLACE),
     });
   }
   // Highlights with a fact first: they are what the film is made of.
@@ -446,10 +457,13 @@ export function settleEnds(
       if (shot) at === 'first' ? line.shots.unshift(shot) : line.shots.push(shot);
       return;
     }
+    // Its own place's wide view first; else any that fits (phase901: the
+    // closing may be the city's general view, as `closingProblems` allows).
     const place = placeOf(line.shots[i]?.photo);
-    const spare = fit.find(
-      (p) => place?.photos.some((q) => q.id === p.id) && !used().has(short(p.id)),
-    );
+    const free = fit.filter((p) => !used().has(short(p.id)));
+    const spare =
+      free.find((p) => place?.photos.some((q) => q.id === p.id)) ??
+      (at === 'last' ? free[0] : undefined);
     const target = line.shots[i];
     if (spare && target) target.photo = short(spare.id);
   };
@@ -593,16 +607,15 @@ const NAME_STOP = new Set(
  *   photo of its own gets no callout.
  *   A Schools line plays schools' photos only.
  */
-export function placeProblems(
-  lines: ReadonlyArray<DraftLine & { chapter?: string }>,
+/**
+ * The words of a place's name that tell it from others — the city's own name
+ * and filler left out — and which place a text names. PURE.
+ */
+function placeNamer(
   places: readonly ScriptPlace[],
-  short: (id: string) => string,
-  /** Places the film may name that hold no usable photo. */
   photoless: readonly string[],
   cityName: string,
-): string[] {
-  const placeOf = new Map<string, ScriptPlace>();
-  for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
+) {
   const city = cityName.toLowerCase().split(/\s+/);
   const words = (name: string) =>
     name
@@ -620,6 +633,76 @@ export function placeProblems(
     const none = photoless.find(hit);
     return none ? { name: none, place: null } : null;
   };
+  return { words, named };
+}
+
+/**
+ * A callout put on its place's own photo in code (phase901): one that names a
+ * place but sits on another place's photo moves to a shot of the same line
+ * that shows its place and carries no callout. What cannot move is left for
+ * `placeProblems` to name. PURE.
+ */
+export function settleCallouts(
+  lines: readonly DraftLine[],
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  cityName: string,
+): DraftLine[] {
+  const placeOf = new Map<string, ScriptPlace>();
+  for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
+  const { named } = placeNamer(places, [], cityName);
+  return lines.map((line) => {
+    const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
+    for (const shot of shots) {
+      if (!shot.callout) continue;
+      const who = named(`${String(shot.callout.label ?? '')} ${String(shot.callout.big ?? '')}`);
+      const at = placeOf.get(shot.photo ?? '');
+      if (!who?.place || !at || who.place.poiId === at.poiId) continue;
+      const home = shots.find(
+        (sh) => !sh.callout && placeOf.get(sh.photo ?? '')?.poiId === who.place?.poiId,
+      );
+      if (home) {
+        home.callout = shot.callout;
+        shot.callout = undefined;
+      }
+    }
+    return { ...line, shots };
+  });
+}
+
+/**
+ * The checked figures as the writer is shown them (phase901): the schools
+ * the film cannot show — no usable photo — are left out, so a line neither
+ * names one nor prints its standing. Johns Creek's draft named Autrey Mill
+ * Middle for the middle-school level and put its "Top 2%" on screen. PURE.
+ */
+export function withShownSchools<T extends { education?: unknown }>(
+  facts: T,
+  places: readonly ScriptPlace[],
+  cityName: string,
+): T {
+  const education = facts.education as { schools?: Array<{ name?: string }> } | undefined;
+  if (!education?.schools) return facts;
+  const { words } = placeNamer(places, [], cityName);
+  const shown = places.filter((p) => p.bucket === 'schools' || p.chapter === 'schools');
+  const schools = education.schools.filter((school) => {
+    const w = words(school.name ?? '');
+    return w.length > 0 && shown.some((p) => w.every((x) => words(p.name).includes(x)));
+  });
+  return { ...facts, education: { ...education, schools } };
+}
+
+export function placeProblems(
+  lines: ReadonlyArray<DraftLine & { chapter?: string }>,
+  places: readonly ScriptPlace[],
+  short: (id: string) => string,
+  /** Places the film may name that hold no usable photo. */
+  photoless: readonly string[],
+  cityName: string,
+): string[] {
+  const placeOf = new Map<string, ScriptPlace>();
+  for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
+  const { words, named } = placeNamer(places, photoless, cityName);
   const problems: string[] = [];
   lines.forEach((line, i) => {
     const n = i + 1;
@@ -847,7 +930,7 @@ Return ONLY JSON:
   "lines": [ { "say": "one spoken line", "chapter": "overview", "shots": [ { "photo": "8-character id from PLACES", "seedance": true, "callout": { "type": "stat", "big": "#3", "label": "in Georgia · Best Places to Live", "source": "U.S. News, 2026" } } ] } ] }
 
 THE FILM
-- 10 to 11 lines, each 16 to 24 words: one or two plain sentences a person would say aloud to a friend, not a brochure.
+- 10 to 11 lines, each 16 to 24 words: one or two plain sentences a person would say aloud to a friend, not a brochure. The whole film is AT MOST ${FILM_WORDS} words — it runs ${MAX_FILM_S} seconds at most at the narrator's pace: count them before you answer.
 - Every line is ABOUT A PLACE in PLACES and is spoken over 3 of that place's photos (2 only for a line of 16 words or fewer), so the picture changes every 3 to 5 seconds. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once.
 - A line about a figure with no place of its own (home value, income, the drive downtown) goes over a place that shows it: homes over a neighbourhood's photos, the commute over a road, a bridge or a station, or over the city's general views.
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
@@ -1042,8 +1125,10 @@ export async function runCityScript(
 
   // What a line may state: the fundamentals, the highlights' facts, and the
   // approved direction's own words.
+  // The schools the film cannot show are not offered (phase901).
+  const shownFacts = withShownSchools(fundamentals.data, places, city.name);
   const facts = {
-    ...fundamentals.data,
+    ...shownFacts,
     places: places.flatMap((p) => (p.fact ? [{ place: p.name, fact: p.fact }] : [])),
     ...(direction ? { direction: direction.map((b) => b.say) } : {}),
     ...(telling ? { telling } : {}),
@@ -1099,7 +1184,7 @@ export async function runCityScript(
       scriptPrompt({
         city: city.name,
         state: city.state,
-        facts: fundamentals.data,
+        facts: shownFacts,
         angle: research?.narrative_angle ?? null,
         signature: saved?.signature ?? null,
         places: live,
@@ -1124,7 +1209,13 @@ export async function runCityScript(
     }
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
     // The first and last pictures are put right in code before any check.
-    const lines = settleEnds(draft.lines ?? [], live, short, blanked);
+    // …and each callout onto its own place's photo (phase901).
+    const lines = settleCallouts(
+      settleEnds(draft.lines ?? [], live, short, blanked),
+      live,
+      short,
+      city.name,
+    );
     draft.lines = lines;
     last = JSON.stringify(draft);
     // A directed line's chapter is its beat's, set here — never the writer's.

@@ -16,10 +16,12 @@ import {
   paceProblems,
   placeProblems,
   scriptPlaces,
+  settleCallouts,
   settleEnds,
   shapeProblems,
   unknownFigures,
   unnamedPlaces,
+  withShownSchools,
 } from './city-script';
 
 describe('figuresIn', () => {
@@ -114,6 +116,15 @@ describe('scriptPlaces', () => {
       placeId: 'percho:city:c:views',
       place: 'Roswell',
       placeType: 'city_view',
+      description: 'Aerial view of downtown Roswell',
+    });
+    // A quiet street of the city says nothing a line names (phase901).
+    const street = photo('s', {
+      poiId: 'poi-v',
+      placeId: 'percho:city:c:views',
+      place: 'Roswell',
+      placeType: 'city_view',
+      description: 'A quiet residential street with mature trees',
     });
     const homes = photo('h', {
       poiId: 'poi-h',
@@ -121,11 +132,12 @@ describe('scriptPlaces', () => {
       place: 'Harlow Community',
       placeType: 'community_amenity',
     });
-    const places = scriptPlaces([views, homes], [], 'Roswell');
+    const places = scriptPlaces([views, street, homes], [], 'Roswell');
     expect(places.find((p) => p.name === 'Roswell')).toMatchObject({
       general: true,
       chapter: null,
     });
+    expect(places.find((p) => p.name === 'Roswell')?.photos.map((p) => p.id)).toEqual(['v']);
     expect(places.find((p) => p.name === 'Harlow Community')).toMatchObject({
       general: false,
       chapter: 'homes',
@@ -754,5 +766,79 @@ describe('settleEnds (phase896)', () => {
       short,
     );
     expect(settled[1]?.shots?.map((s) => s.photo)).toEqual(['path0001', 'drone001']);
+  });
+});
+
+describe("the writer's mechanical rules, in code (phase901)", () => {
+  const photo = (id: string, description: string) =>
+    ({ id, description, width: 4000, height: 3000 }) as PoolPhoto;
+  const place = (name: string, photos: PoolPhoto[], over: Partial<ScriptPlace> = {}) =>
+    ({
+      key: 'P',
+      poiId: `poi-${name}`,
+      name,
+      chapter: null,
+      fact: null,
+      general: false,
+      made: false,
+      photos,
+      ...over,
+    }) as ScriptPlace;
+  const short = (id: string) => id.slice(0, 8);
+
+  it("moves a callout onto its own place's photo in the same line", () => {
+    const high = place('Johns Creek High School', [photo('high0001', 'The school front')], {
+      bucket: 'schools',
+    });
+    const park = place('Shakerag Park', [photo('park0001', 'The lake')]);
+    const callout = { type: 'stat', big: '66 acres', label: 'Shakerag Park', source: 'City' };
+    const [line] = settleCallouts(
+      [{ say: 'x', shots: [{ photo: 'high0001', callout }, { photo: 'park0001' }] }],
+      [high, park],
+      short,
+      'Johns Creek',
+    );
+    expect(line?.shots?.[0]?.callout).toBeUndefined();
+    expect(line?.shots?.[1]?.callout).toEqual(callout);
+  });
+
+  it("ends on the city's own wide view when the last place has none", () => {
+    const views = place('Johns Creek', [photo('aerialjc', 'Aerial view of Johns Creek')], {
+      general: true,
+    });
+    const hospital = place('Emory Johns Creek Hospital', [
+      photo('hosp0001', 'The hospital entrance'),
+      photo('hosp0002', 'The hospital tower'),
+    ]);
+    const settled = settleEnds(
+      [
+        { say: 'a', shots: [{ photo: 'hosp0002' }] },
+        { say: 'b', shots: [{ photo: 'hosp0001' }] },
+      ],
+      [views, hospital],
+      short,
+    );
+    expect(settled[1]?.shots?.map((s) => s.photo)).toEqual(['aerialjc']);
+  });
+
+  it('shows the writer only the schools the film can show', () => {
+    const facts = {
+      education: {
+        schools: [
+          { name: 'Shakerag Elementary School', detail: 'Top 1%' },
+          { name: 'Autrey Mill Middle School', detail: 'Top 2%' },
+        ],
+      },
+    };
+    const shown = withShownSchools(
+      facts,
+      [
+        place('Shakerag Elementary School', [photo('shak0001', 'The school')], {
+          bucket: 'schools',
+        }),
+      ],
+      'Johns Creek',
+    );
+    expect(shown.education.schools.map((s) => s.name)).toEqual(['Shakerag Elementary School']);
   });
 });

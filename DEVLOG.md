@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:38 UTC — phase901: the city script's mechanical rules settled in code — no photoless school, callouts on their own place, wide-only city views, closing on the city's view, a word budget
+
+**Objective**: owner on phase899's one-draft run, which stopped on six problems: 「做」 on the six fixes.
+**Run that stopped** (ff37bdee, 41 s, one Carbon draft ≈ $0.3, nothing rendered): line 3 named Autrey Mill Middle School and put its standing on screen — no usable photo; line 10's Shakerag Park callout sat on a Johns Creek High photo; the film did not end on a wide view (the fitting ones were the city's general aerials); line 11 played a tree-lined road and a street view that show nothing it names; 139 s against 116.
+**Actions** (`city-script.ts`):
+- `withShownSchools`: the facts the writer sees (and the checks read) keep only the schools a place in PLACES shows.
+- `settleCallouts`: a callout naming a place moves to a shot of the same line that shows that place (`placeNamer`, shared with `placeProblems`).
+- `settleEnds`: the closing shot may be swapped for the city's own wide view when the last line's place has none.
+- `scriptPlaces`: the city's general views are offered wide only (`isWideView`); none, and the place is not offered.
+- Prompt: the whole film at most 240 words (`FILM_WORDS`, 116 s at ~2.2 words a second less the end card) — the one rule left to the writer; the cut's length check still stops a longer draft.
+**Not run**: waiting on the owner.
+
 ## 2026-12-11 02:28 UTC — phase900: Agent page and Send picks v4 — design, awaiting the owner (first written as phase896, a number another session had taken)
 
 **Objective**: owner, with a screenshot of the Agent tab on Metro: 「Can you resign this page?」, 「为啥第一个pick是浅颜色的？」, 「preview应该也显示pick的名字」, 「重新设计四个步骤create picks 重点主要是ui上和用的话 功能还是可以的」.
