@@ -184,29 +184,28 @@ export default function SendHomesScreen() {
 									<Text style={styles.line} numberOfLines={1}>
 										{place.place}
 									</Text>
-									<Text
-										style={styles.figures}
-										numberOfLines={1}
-										adjustsFontSizeToFit
-										minimumFontScale={0.7}
-									>
+									<Text style={styles.figures} numberOfLines={2}>
 										{figuresLine(place.price, place.facts)}
 									</Text>
 								</View>
-								<Verdict
-									verdict={place.reaction?.verdict ?? null}
-									who={firstName}
-								/>
 							</Pressable>
 						) : null}
-						<Text style={styles.count}>
-							{homes.length} new{" "}
-							{place && place.homes > homes.length
-								? `· ${place.homes} for sale in budget`
-								: homes.length === 1
-									? "home"
-									: "homes"}
-						</Text>
+						{/* What the client said sits on the count's line, not beside the
+						    name, which keeps its one line. */}
+						<View style={styles.countRow}>
+							<Text style={styles.count}>
+								{homes.length} new{" "}
+								{place && place.homes > homes.length
+									? `· ${place.homes} for sale in budget`
+									: homes.length === 1
+										? "home"
+										: "homes"}
+							</Text>
+							<Verdict
+								verdict={place?.reaction?.verdict ?? null}
+								who={firstName}
+							/>
+						</View>
 						{homes.map((h) => {
 							const on = !left.has(h.id);
 							return (
@@ -340,21 +339,23 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 	},
 	verdict: {
-		alignSelf: "flex-start",
 		borderRadius: radii.pill,
 		paddingHorizontal: 9,
 		paddingVertical: 4,
-		backgroundColor: colors.bg,
+		backgroundColor: colors.surface2,
 	},
 	verdictLike: { backgroundColor: "#FDECEE" },
 	verdictTxt: { ...textStyles.caption, color: colors.ink2 },
 	heart: { color: redline.saved },
-	count: {
-		...textStyles.caption,
-		color: colors.accent,
+	countRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 8,
 		paddingHorizontal: 12,
 		paddingTop: 12,
 	},
+	count: { ...textStyles.caption, color: colors.accent, flexShrink: 1 },
 	home: {
 		flexDirection: "row",
 		alignItems: "center",

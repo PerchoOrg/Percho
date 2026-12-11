@@ -462,7 +462,12 @@ function PlaceCard({
 function Figure({ value, label }: { value: string; label: string }) {
 	return (
 		<View style={styles.figure}>
-			<Text style={styles.figureValue} numberOfLines={1}>
+			<Text
+				style={styles.figureValue}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+				minimumFontScale={0.7}
+			>
 				{value}
 			</Text>
 			<Text style={styles.figureLabel} numberOfLines={1}>
@@ -591,7 +596,12 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 10,
 		paddingVertical: 6,
 	},
-	figureValue: { ...textStyles.headline, color: colors.ink },
+	// 15 bold as the web's tiles, so a price range fits a third of the card.
+	figureValue: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.ink,
+	},
 	figureLabel: { ...textStyles.note, color: colors.ink2 },
 	explore: {
 		marginTop: 14,
