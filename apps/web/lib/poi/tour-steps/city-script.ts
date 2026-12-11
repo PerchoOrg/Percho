@@ -139,8 +139,12 @@ export interface ScriptPlace {
  * (a filmed community's footage, the city's general views) with whatever
  * they have; nothing else. Best photos first. PURE.
  */
-/** Photos of one scene a script is offered (phase859): its best two. */
-const PER_SCENE = 2;
+/**
+ * Photos of one scene a script is offered: its best one (phase948 — owner on
+ * Lawrenceville v2's courthouse by day and by night from the same spot:
+ * 「第三第四基本就是一个照片？」; phase859 offered two).
+ */
+const PER_SCENE = 1;
 
 /**
  * A place's photos as the writer is offered them: best first, at most
@@ -798,6 +802,35 @@ export function paceCards<L extends DraftLine>(lines: readonly L[]): L[] {
 }
 
 /**
+ * At most two shots of one place in a line (phase948 — owner on Lawrenceville
+ * v2 opening on the courthouse three times: 「前三张全都是同一个建筑？」). A
+ * third of the same place is dropped, its card moved to a kept shot without
+ * one (the card is re-timed to its words after). PURE.
+ */
+export function twoAPlace<L extends DraftLine>(
+  lines: readonly L[],
+  placeOf: (photo: string) => string | undefined,
+): L[] {
+  return lines.map((line) => {
+    const count = new Map<string, number>();
+    const kept: NonNullable<DraftLine['shots']> = [];
+    const cards: Record<string, unknown>[] = [];
+    for (const shot of line.shots ?? []) {
+      const place = placeOf(shot.photo ?? '') ?? shot.photo ?? '';
+      const n = (count.get(place) ?? 0) + 1;
+      count.set(place, n);
+      if (n <= 2) kept.push({ ...shot });
+      else if (shot.callout) cards.push(shot.callout);
+    }
+    for (const card of cards) {
+      const free = kept.find((sh) => !sh.callout);
+      if (free) free.callout = card;
+    }
+    return { ...line, shots: kept };
+  });
+}
+
+/**
  * More cards on a film already written (phase936 — owner on Roswell's
  * preview: 「给的字幕太少了 有数字就多给几个」, 「视频本身不错」): the cards a
  * line already shows stay where they are; each new one goes on a free shot as
@@ -1149,7 +1182,7 @@ Return ONLY JSON:
 
 THE FILM
 - 10 to 11 lines, each 16 to 24 words: one or two plain sentences a person would say aloud to a friend, not a brochure. The whole film is AT MOST ${FILM_WORDS} words — it runs ${MAX_FILM_S} seconds at most at the narrator's pace: count them before you answer.
-- Every line is ABOUT A PLACE in PLACES and is spoken over 3 of that place's photos (2 only for a line of 16 words or fewer), so the picture changes every 3 to 5 seconds. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once.
+- Every line is ABOUT A PLACE in PLACES and is spoken over 2 of that place's photos, so the picture changes every 4 to 5 seconds — never 3 of one place (owner: 「前三张全都是同一个建筑？」). A third photo only of a second place the line names. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once.
 - A line about a figure with no place of its own (home value, income, the drive downtown) goes over a place that shows it: homes over a neighbourhood's photos, the commute over a road, a bridge or a station, or over the city's general views.
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
 - WHAT IS SAID IS WHAT IS ON SCREEN (owner: the narration fits the pictures closely). A line's photos play in the order its words come to them: the place it names first is on screen first. Choose each photo for what its description shows of what the line says — a line about the trail plays the trail, a line about the stage plays the stage, a line about the clubhouse plays the clubhouse. A figure is said over the place it belongs to, its callout on that shot. Never speak of a place, a school or a number over another place's picture.
@@ -1437,8 +1470,11 @@ export async function runCityScript(
       continue;
     }
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
+    const placeOfShort = (photo: string) =>
+      live.find((p) => p.photos.some((ph) => short(ph.id) === photo))?.poiId;
     // The first and last pictures are put right in code before any check.
     // …and each callout onto its own place's photo (phase901).
+    // …no more than two of one place a line (phase948).
     // …in the order the line names their places (phase909), before the ends
     // are settled.
     // …and each card on the shot on screen as its figure is said (phase917).
@@ -1446,7 +1482,11 @@ export async function runCityScript(
     const lines = paceCards(
       timeCallouts(
         settleEnds(
-          withClosing(orderBySaying(draft.lines ?? [], live, short, city.name), closing, short),
+          withClosing(
+            orderBySaying(twoAPlace(draft.lines ?? [], placeOfShort), live, short, city.name),
+            closing,
+            short,
+          ),
           live,
           short,
           blanked,

@@ -24,6 +24,7 @@ import {
   settleEnds,
   shapeProblems,
   timeCallouts,
+  twoAPlace,
   unknownFigures,
   unnamedPlaces,
   withClosing,
@@ -303,7 +304,7 @@ describe('unnamedPlaces', () => {
 describe('offeredPhotos', () => {
   const photo = (id: string, score: number, scene: string, sceneRank: number) =>
     ({ id, score, scene, sceneRank }) as PoolPhoto;
-  it('offers at most two of one scene, and the best of every scene before a second', () => {
+  it('offers one photo of a scene — its best', () => {
     const got = offeredPhotos(
       [
         photo('a1', 0.9, 'a', 1),
@@ -314,7 +315,32 @@ describe('offeredPhotos', () => {
       ],
       4,
     );
-    expect(got.map((p) => p.id)).toEqual(['a1', 'a2', 'b1', 'c1']);
+    expect(got.map((p) => p.id)).toEqual(['a1', 'b1', 'c1']);
+  });
+});
+
+describe('twoAPlace (phase948)', () => {
+  it('keeps two shots of one place a line, moving a dropped card to a kept shot', () => {
+    const place: Record<string, string> = { a1: 'A', a2: 'A', a3: 'A', b1: 'B' };
+    const out = twoAPlace(
+      [
+        {
+          say: 'x',
+          shots: [
+            { photo: 'a1', callout: { type: 'stat', big: '#1', label: 'x' } },
+            { photo: 'a2' },
+            { photo: 'a3', callout: { type: 'stat', big: '+7%', label: 'y' } },
+            { photo: 'b1' },
+          ],
+        },
+      ],
+      (p) => place[p],
+    );
+    expect(out[0]?.shots?.map((s) => [s.photo, s.callout?.big ?? null])).toEqual([
+      ['a1', '#1'],
+      ['a2', '+7%'],
+      ['b1', null],
+    ]);
   });
 });
 
