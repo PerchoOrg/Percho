@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 21:50 UTC — phase957: Roswell's card has its third figure again; `city:drives` writes the runs' stored profile too
+
+**Objective**: owner: 「roswell还是只有两个数字」 — the city card printed price and schools, no drive to downtown, after phase865 had fixed it.
+**Found**: `cities.profile.gettingAround` for `roswell-ga` was back to the OSRM row "Downtown Atlanta · 22 mi — about 33 min without traffic", no `minutes`, so `driveCell` (`lib/feed/glance.ts`) had nothing. Phase865's `city:drives --apply` (12-10 00:03) wrote only the city row; the `script` step builds the profile from the run's stored `step_results.profile.fundamentals`, and the Roswell v5 re-run on run a51b90fc (phase872, 12-10 11:33) stored that old copy over it.
+**Actions**:
+- Data (no Routes calls): the four anchor rows measured by Google on 12-11 05:31 for `roswell-ga-preview` (run ff30be91 — same centre, same method) copied onto `roswell-ga`'s profile and into the stored fundamentals of its runs 7d6d4b14, 156fb407, cbdab408, a51b90fc: downtown 24 mi ~36 · 55, airport 33 mi ~47 · 65, Buckhead 16 mi ~27 · 39, Perimeter 11 mi ~23 · 31.
+- `scripts/admin/city-drives.ts`: `--apply` also writes the measured rows into every run's stored `profile.fundamentals`, so a later script re-run keeps them.
+**Verified**: production `GET /api/mobile/feed` → `city:roswell-ga` glance `$567K · A− · 46 min drive to downtown`.
+**Not done**: the film on show (7dc67c40) is unchanged. Any other hand edit of a city's `profile` outside the pipeline has the same exposure to a script re-run — none known.
+
 ## 2026-12-11 22:10 UTC — phase956: Canton v2 — Teasley Middle's blurred photo taken out
 
 **Objective**: owner on v1: 「删掉Teasley Middle School 已经糊的不行了」.

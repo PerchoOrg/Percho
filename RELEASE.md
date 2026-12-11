@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-11
+- App: Roswell's card shows the drive to downtown again, beside its price and schools
 - App: Lawrenceville is the newest city, with its own city tour — the courthouse square, Georgia Gwinnett College, the hospital, Rhodes Jordan Park, the drive to Atlanta and what homes cost, with the figures shown on screen as they are said
 - App: agents get an Agent tab — Community Picks and their Spotlights in one place. Lists show as Active, Draft or Closed, and the page shows the first few with "more" under them
 - App: sending picks is four steps — clients, places, a name and a note — saves itself as a draft, and ends with Create, Preview as client and Send link

@@ -76,6 +76,33 @@ async function main() {
   const { error: upErr } = await sb.from('cities').update({ profile: next }).eq('id', city.id);
   if (upErr) throw new Error(upErr.message);
   console.warn(`\nwritten onto ${slug}`);
+
+  // The `script` step stores the profile from the run's saved fundamentals,
+  // not from the city: a later script re-run on Roswell's run a51b90fc
+  // (phase872) put the free-flow rows back and the card lost its third
+  // figure again (owner 2026-12-11: 「roswell还是只有两个数字」). So the
+  // runs' copies get the same rows.
+  const { data: runs, error: runErr } = await sb
+    .from('city_tour_runs')
+    .select('id, step_results')
+    .eq('city_id', city.id);
+  if (runErr) throw new Error(runErr.message);
+  for (const run of runs ?? []) {
+    const results = (run.step_results ?? {}) as Record<string, unknown>;
+    const step = results.profile as { fundamentals?: { gettingAround?: unknown } } | undefined;
+    if (!step?.fundamentals || !Array.isArray(step.fundamentals.gettingAround)) continue;
+    const rows = step.fundamentals.gettingAround as Array<{ label: string }>;
+    const fundamentals = {
+      ...step.fundamentals,
+      gettingAround: rows.map((row) => measured.get(anchorOf(row.label)) ?? row),
+    };
+    const { error: rErr } = await sb
+      .from('city_tour_runs')
+      .update({ step_results: { ...results, profile: { ...step, fundamentals } } })
+      .eq('id', run.id);
+    if (rErr) throw new Error(rErr.message);
+    console.warn(`and onto run ${run.id.slice(0, 8)}'s stored profile`);
+  }
 }
 
 main().catch((err) => {
