@@ -8,7 +8,7 @@
  *   · Three figures: liked, tours watched, last opened.
  *   · New homes in budget since the last send, with the way to send them —
  *     the agent decides (owner: 「agent subscribe 有更新再给clients发」).
- *   · What the client received: the letter's title, and their page to open.
+ *   · Preview: the client's page drawn in the app (`preview.tsx`).
  *   · Each community as a card: its cover and three figures, the client's
  *     answer, their note, the homes they opened, and the agent's own line.
  *   · At the foot: Edit and Share link; Close and Delete behind "…".
@@ -44,7 +44,6 @@ import {
 	pickStatus,
 	sendText,
 } from "../../../lib/agent/picks";
-import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -235,15 +234,21 @@ export default function PickScreen() {
 					</Pressable>
 				) : null}
 
-				{/* What they received, and their page as they see it. */}
+				{/* Their page as they see it, drawn in the app (phase904; owner: 「换一个
+				    preview button 在这个页面里 … in app preview」). */}
 				<Pressable
-					style={({ pressed }) => [styles.letter, pressed && styles.down]}
-					onPress={() => void openLink(pick.url)}
+					style={({ pressed }) => [styles.preview, pressed && styles.down]}
+					onPress={() =>
+						router.push({
+							pathname: "/agent/picks/preview",
+							params: { id: pick.id },
+						})
+					}
 					accessibilityRole="button"
 				>
-					<Text style={styles.letterLabel}>WHAT THEY RECEIVED</Text>
-					<Text style={styles.letterTitle}>{pick.title}</Text>
-					<Text style={styles.letterGo}>Open their page ›</Text>
+					<Text style={styles.previewTxt}>
+						Preview what {pick.clientName} sees
+					</Text>
 				</Pressable>
 				{pick.followers > 0 ? (
 					<Text style={styles.follows}>
@@ -425,27 +430,16 @@ const styles = StyleSheet.create({
 	freshTitle: { ...textStyles.headline, color: colors.onCard },
 	freshLine: { ...textStyles.footnote, color: colors.onBandDim },
 	freshGo: { ...textStyles.headline, fontSize: 15, color: colors.onCard },
-	letter: {
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		borderRadius: radii.tile + 2,
-		padding: 14,
+	preview: {
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		borderRadius: radii.btn,
+		minHeight: 48,
+		alignItems: "center",
+		justifyContent: "center",
 		marginTop: 14,
 	},
-	letterLabel: { ...textStyles.caption, color: colors.ink3 },
-	letterTitle: {
-		...textStyles.headline,
-		fontSize: 17,
-		lineHeight: 23,
-		color: colors.ink,
-		marginTop: 6,
-	},
-	letterGo: {
-		...textStyles.footnote,
-		fontWeight: "700",
-		color: colors.accent,
-		marginTop: 8,
-	},
+	previewTxt: { ...textStyles.headline, color: colors.accent },
 	follows: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
 	section: {
 		...textStyles.headline,

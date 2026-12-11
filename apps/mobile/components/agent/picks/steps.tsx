@@ -463,8 +463,10 @@ export function StepName({
 	const [open, setOpen] = useState<readonly string[]>([]);
 	return (
 		<>
-			<Question title="Name these picks" />
-			<View style={ui.field}>
+			{/* The name alone, drawn from the clients and conditions and open to
+			    typing (owner: 「remove "name these picks", just use the default
+			    one but make it editable」). */}
+			<View style={[ui.field, s.nameField]}>
 				<TextInput
 					style={[ui.fieldInput, s.bigInput]}
 					value={name}
@@ -478,7 +480,6 @@ export function StepName({
 			<Text style={s.help}>
 				Only you see this name. Use it to send the same picks to another client.
 			</Text>
-			<Text style={ui.label}>A LINE ON EACH · OPTIONAL</Text>
 			{chosen.map((p) => {
 				const text = reasons[p.id] ?? "";
 				const writing = open.includes(p.id) || text.length > 0;
@@ -524,9 +525,9 @@ export function StepName({
 									style={[s.readyChip, s.addChip]}
 									onPress={() => setOpen((o) => [...o, p.id])}
 									accessibilityRole="button"
-									accessibilityLabel={`Write a line on ${p.name}`}
+									accessibilityLabel={`Add your note on ${p.name}`}
 								>
-									<Text style={s.addLine}>＋ Write a line</Text>
+									<Text style={s.addLine}>＋ Agent note</Text>
 								</Pressable>
 							) : null}
 						</View>
@@ -535,7 +536,7 @@ export function StepName({
 								style={s.reason}
 								value={text}
 								onChangeText={(t) => onReason(p.id, t)}
-								placeholder="A line on why you picked it"
+								placeholder="Your note on why you picked it"
 								placeholderTextColor={colors.ink3}
 								multiline
 								autoFocus={text.length === 0}
@@ -691,6 +692,50 @@ export function StepMessage({
 // ─── Preview ────────────────────────────────────────────────────────────────
 
 /**
+ * The client's page as they will see it, drawn in the app (phase904): the
+ * agent's picture, the letter's title and note, then each community — cover,
+ * name, three figures on one line, the agent's note. Send picks' preview and
+ * a sent list's Preview both draw it.
+ */
+export function ClientPage({
+	agent,
+	letter,
+	places,
+	reasons,
+}: {
+	agent: AgentCard | null;
+	letter: Letter;
+	places: readonly PickTile[];
+	reasons: Readonly<Record<string, string>>;
+}) {
+	return (
+		<View style={s.page}>
+			<Face agent={agent} size={56} />
+			<Text style={s.pageTitle}>{letter.title}</Text>
+			{letter.note ? <Text style={s.pageNote}>{letter.note}</Text> : null}
+			{places.map((p) => (
+				<View key={p.id} style={s.pageCard}>
+					<Image source={{ uri: p.cover }} style={s.pageCover} />
+					<View style={s.pageCardBody}>
+						<Text style={ui.rowTitle}>{p.name}</Text>
+						<Text style={ui.rowSub}>{p.place}</Text>
+						<Text style={[s.figures, s.pageFigures]} numberOfLines={1}>
+							{figuresLine(p.price, p.facts)}
+						</Text>
+						{reasons[p.id] ? (
+							<View style={s.pageReason}>
+								<Face agent={agent} size={20} />
+								<Text style={s.pageReasonTxt}>“{reasons[p.id]}”</Text>
+							</View>
+						) : null}
+					</View>
+				</View>
+			))}
+		</View>
+	);
+}
+
+/**
  * The page the client will open, drawn here before it goes (phase902; owner:
  * 「最后一页写preview and send preview里应该也有option去share」): the letter,
  * then each community — cover, name, its three figures, the agent's line.
@@ -728,29 +773,12 @@ export function StepPreview({
 				sent={sent}
 				greeting={greeting}
 			/>
-			<View style={s.page}>
-				<Face agent={agent} size={56} />
-				<Text style={s.pageTitle}>{letter.title}</Text>
-				{letter.note ? <Text style={s.pageNote}>{letter.note}</Text> : null}
-				{places.map((p) => (
-					<View key={p.id} style={s.pageCard}>
-						<Image source={{ uri: p.cover }} style={s.pageCover} />
-						<View style={s.pageCardBody}>
-							<Text style={ui.rowTitle}>{p.name}</Text>
-							<Text style={ui.rowSub}>{p.place}</Text>
-							<Text style={[s.figures, s.pageFigures]} numberOfLines={1}>
-								{figuresLine(p.price, p.facts)}
-							</Text>
-							{reasons[p.id] ? (
-								<View style={s.pageReason}>
-									<Face agent={agent} size={20} />
-									<Text style={s.pageReasonTxt}>“{reasons[p.id]}”</Text>
-								</View>
-							) : null}
-						</View>
-					</View>
-				))}
-			</View>
+			<ClientPage
+				agent={agent}
+				letter={letter}
+				places={places}
+				reasons={reasons}
+			/>
 		</>
 	);
 }
@@ -973,7 +1001,9 @@ const s = StyleSheet.create({
 		color: colors.ink2,
 		marginTop: -2,
 		marginHorizontal: 2,
+		marginBottom: 16,
 	},
+	nameField: { marginTop: 14 },
 	why: {
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,

@@ -61,10 +61,8 @@ describe('budgetWords / defaultTitle', () => {
       'Suwanee & Johns Creek under $750K',
     );
     expect(defaultTitle({ where: ['Suwanee'], price: ['to750'] })).toBe('Suwanee, $500K – $750K');
-    expect(defaultTitle({ where: [], price: [] })).toBe('Communities for you');
-    expect(defaultTitle({ where: ['Suwanee', 'Cumming', 'Canton'], price: [] })).toBe(
-      'Suwanee +2 for you',
-    );
+    expect(defaultTitle({ where: [], price: [] })).toBe('Communities');
+    expect(defaultTitle({ where: ['Suwanee', 'Cumming', 'Canton'], price: [] })).toBe('Suwanee +2');
   });
 });
 

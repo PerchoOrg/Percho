@@ -18,7 +18,6 @@
  * else who reaches it is sent to You. The lists are read again each time it
  * is shown.
  */
-import { picksName } from "@percho/shared/picks";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -30,15 +29,14 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { DraftRow } from "../../components/agent/DraftRow";
 import { PickRow } from "../../components/agent/PickRow";
-import { PicksFilter } from "../../components/agent/PicksFilter";
-import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
 import {
-	type PickFilter,
-	pickName,
-	picksIn,
-	picksInOrder,
-} from "../../lib/agent/picks";
+	type ListFilter,
+	PicksFilter,
+} from "../../components/agent/PicksFilter";
+import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
+import { pickName, picksIn, picksInOrder } from "../../lib/agent/picks";
 import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { nameInitials } from "../../lib/you/initial";
@@ -62,7 +60,7 @@ export default function AgentScreen() {
 	const load = useAgentStore((s) => s.load);
 	const draft = usePicksDraft((s) => s.draft);
 	const resetDraft = usePicksDraft((s) => s.reset);
-	const [filter, setFilter] = useState<PickFilter>("all");
+	const [filter, setFilter] = useState<ListFilter>("all");
 
 	useFocusEffect(
 		useCallback(() => {
@@ -77,7 +75,7 @@ export default function AgentScreen() {
 
 	const ordered = picksInOrder(picks);
 	const open = ordered.filter((p) => !p.closed);
-	const shown = picksIn(ordered, filter);
+	const shown = filter === "draft" ? [] : picksIn(ordered, filter);
 	const waiting = open.filter((p) => p.newHomes > 0);
 	const userId = session.user.id;
 	const hasDraft = draftInProgress(draft, userId);
@@ -149,38 +147,6 @@ export default function AgentScreen() {
 				</Pressable>
 			) : null}
 
-			{hasDraft ? (
-				<View style={styles.draft}>
-					<Pressable
-						style={styles.draftMain}
-						onPress={() => router.push("/agent/picks/new")}
-						accessibilityRole="button"
-					>
-						<Text style={styles.draftTitle}>Continue your draft</Text>
-						<Text style={styles.draftLine} numberOfLines={1}>
-							{[
-								draft.nameEdited
-									? draft.name
-									: picksName(draft.clients, draft.filters),
-								draft.ticked.length > 0
-									? `${draft.ticked.length} ${draft.ticked.length === 1 ? "community" : "communities"}`
-									: null,
-							]
-								.filter(Boolean)
-								.join(" · ") || "Started"}
-						</Text>
-					</Pressable>
-					<Pressable
-						onPress={() => resetDraft(userId)}
-						hitSlop={10}
-						accessibilityRole="button"
-						accessibilityLabel="Discard the draft"
-					>
-						<Text style={styles.draftDiscard}>Discard</Text>
-					</Pressable>
-				</View>
-			) : null}
-
 			<View style={styles.headRow}>
 				<Text style={styles.head}>{PICKS.one}</Text>
 				{shown.length > FIRST ? (
@@ -189,10 +155,19 @@ export default function AgentScreen() {
 					</Pressable>
 				) : null}
 			</View>
-			<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
+			<PicksFilter
+				picks={ordered}
+				hasDraft={hasDraft}
+				value={filter}
+				onChange={setFilter}
+			/>
+			{/* The draft is a state of its own among the lists (phase904). */}
+			{hasDraft && (filter === "all" || filter === "draft") ? (
+				<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
+			) : null}
 			{shown.length > 0 ? (
 				shown.slice(0, FIRST).map((p) => <PickRow key={p.id} pick={p} />)
-			) : (
+			) : filter === "draft" || hasDraft ? null : (
 				<Text style={styles.empty}>
 					Pick communities for a client and send them one link. You’ll see which
 					ones they like.
@@ -306,26 +281,6 @@ const styles = StyleSheet.create({
 	head: { ...textStyles.headline, fontSize: 18, color: colors.ink },
 	seeAll: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	empty: { ...textStyles.footnote, color: colors.ink2 },
-	draft: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		borderWidth: 1.5,
-		borderStyle: "dashed",
-		borderColor: colors.seriesMuted,
-		borderRadius: radii.tile + 2,
-		paddingVertical: 11,
-		paddingHorizontal: 14,
-		marginTop: 12,
-	},
-	draftMain: { flex: 1, minWidth: 0 },
-	draftTitle: { ...textStyles.headline, color: colors.accent },
-	draftLine: { ...textStyles.footnote, color: colors.ink2 },
-	draftDiscard: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink3,
-	},
 	strip: { marginHorizontal: -20 },
 	stripRow: { paddingHorizontal: 20, gap: 10 },
 	newTile: { width: TILE_WIDTH },

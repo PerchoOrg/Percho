@@ -1,7 +1,8 @@
 /**
  * Community Picks by state (phase902; owner: 「closed也放到community picks部分
- * 加一个filter by state」): All, New homes, Opened, Not opened, Closed — a
- * state with no list in it is not offered. Words only, no counts.
+ * 加一个filter by state」): All, Draft (phase904, while one waits), New homes,
+ * Opened, Not opened, Closed — a state with nothing in it is not offered.
+ * Words only, no counts.
  */
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import type { PickListItem } from "../../lib/agent/api";
@@ -9,8 +10,12 @@ import { type PickFilter, picksIn } from "../../lib/agent/picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-const FILTERS: readonly { key: PickFilter; label: string }[] = [
+/** A list's state, or the draft's. */
+export type ListFilter = PickFilter | "draft";
+
+const FILTERS: readonly { key: ListFilter; label: string }[] = [
 	{ key: "all", label: "All" },
+	{ key: "draft", label: "Draft" },
 	{ key: "act", label: "New homes" },
 	{ key: "open", label: "Opened" },
 	{ key: "wait", label: "Not opened" },
@@ -19,15 +24,21 @@ const FILTERS: readonly { key: PickFilter; label: string }[] = [
 
 export function PicksFilter({
 	picks,
+	hasDraft = false,
 	value,
 	onChange,
 }: {
 	picks: readonly PickListItem[];
-	value: PickFilter;
-	onChange: (f: PickFilter) => void;
+	hasDraft?: boolean;
+	value: ListFilter;
+	onChange: (f: ListFilter) => void;
 }) {
-	const shown = FILTERS.filter(
-		(f) => f.key === "all" || picksIn(picks, f.key).length > 0,
+	const shown = FILTERS.filter((f) =>
+		f.key === "all"
+			? true
+			: f.key === "draft"
+				? hasDraft
+				: picksIn(picks, f.key).length > 0,
 	);
 	if (shown.length <= 2) return null;
 	return (

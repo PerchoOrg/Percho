@@ -7,12 +7,11 @@ import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickRow } from "../../../components/agent/PickRow";
-import { PicksFilter } from "../../../components/agent/PicksFilter";
 import {
-	type PickFilter,
-	picksIn,
-	picksInOrder,
-} from "../../../lib/agent/picks";
+	type ListFilter,
+	PicksFilter,
+} from "../../../components/agent/PicksFilter";
+import { picksIn, picksInOrder } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
@@ -22,7 +21,7 @@ export default function AllPicksScreen() {
 	const insets = useSafeAreaInsets();
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
-	const [filter, setFilter] = useState<PickFilter>("all");
+	const [filter, setFilter] = useState<ListFilter>("all");
 	const ordered = picksInOrder(picks);
 	useFocusEffect(
 		useCallback(() => {
@@ -58,7 +57,7 @@ export default function AllPicksScreen() {
 				{/* Each list is its own card (phase900); closed ones come last, faded;
 				    a filter by state above them (phase902). */}
 				<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
-				{picksIn(ordered, filter).map((p) => (
+				{picksIn(ordered, filter === "draft" ? "all" : filter).map((p) => (
 					<PickRow key={p.id} pick={p} />
 				))}
 			</ScrollView>
