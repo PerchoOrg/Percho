@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-11
+- App: Canton is the newest city, with its own city tour — the mill on the Etowah River, the river park, the reservoir, downtown, the new Cherokee High campus, the drive to Atlanta and what homes cost, with the figures shown on screen as they are said
 - App: Roswell's card shows the drive to downtown again, beside its price and schools
 - App: Lawrenceville is the newest city, with its own city tour — the courthouse square, Georgia Gwinnett College, the hospital, Rhodes Jordan Park, the drive to Atlanta and what homes cost, with the figures shown on screen as they are said
 - App: agents get an Agent tab — Community Picks and their Spotlights in one place. Lists show as Active, Draft or Closed, and the page shows the first few with "more" under them

@@ -32,6 +32,13 @@ rotation, not on the way in.
 **Verified**: production `GET /api/mobile/feed` → `city:roswell-ga` glance `$567K · A− · 46 min drive to downtown`.
 **Not done**: the film on show (7dc67c40) is unchanged. Any other hand edit of a city's `profile` outside the pipeline has the same exposure to a script re-run — none known.
 
+## 2026-12-11 23:05 UTC — phase956: Canton on show (v3, 43d59f47)
+
+**Objective**: owner on v3: 「上线」.
+**Actions**: `film:review live canton-ga --city` from the reference worktree → "on show — 43d59f47" (Stream 082ba4c4…); the city went active with it. Production `GET /api/mobile/city/canton-ga` → 200, serves 082ba4c4…. RELEASE.md under 2026-12-11.
+**Left as found**: v1's findings not asked about are in the film on show — the reservoir over a warplane-wing aerial, the library over a parking lot, #235 on the building-site aerial, Commute over a window view and a bare hillside, the closing on one house, 125 s.
+**Next steps**: the next city when he names it (by the phase729 ranking: Woodstock, then Hoschton/Braselton).
+
 ## 2026-12-11 22:55 UTC — phase956: Canton v3 — Cherokee High's new campus where Teasley was
 
 **Objective**: owner: 「有没有别的替代照片？如果有先给我看看」, then 「a」.
