@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 02:18 UTC — phase898: the city script asks Carbon through the long call — it answered nothing under askJson's thinking budget
+
+**Run** (ff37bdee, Johns Creek preview, `--steps shots,tag,script,plan,generate,assemble --no-seedance`, once): Pictures — research's 11 hero/supporting camera hooks, 8 places found, 5 Commons photos (89 s); tag 29/30 (one vision timeout), fingerprint 43 new, 258 in scenes. Script: draft 1 refused — line 3 named Autrey Mill Middle School, which has no usable photo; line 11 played two general street views that show nothing it names. Draft 2 (the one retry): `no JSON in the answer (0 chars)`. Stopped; nothing planned or rendered.
+**Cause of the empty answer**: the writer went through `askJson` (8k answer + 8,192 thinking cap); Carbon spent the cap thinking and wrote nothing — the same empty answer as phase891's draft. research and the story step use `askLong` (no thinking budget) and never came back empty.
+**Fix**: the script's writer uses `askLong` (Carbon, one continuation). Not re-run — waiting on the owner.
+
 ## 2026-12-11 02:11 UTC — phase895.1: the project is back; migration pushed; our photo route and Community Picks v3 checked live
 
 **Timeline**: database, auth and storage answered 522 / 544 (`DatabaseTimeout`) from 2026-12-10 23:51 until 2026-12-11 02:09 UTC, about 2 h 20 min, though the spend cap went off around 01:15 — the owner then acted on the dashboard again (asked to restart / clear restrictions) and it came back between 02:08 and 02:09.
