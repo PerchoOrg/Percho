@@ -24,6 +24,8 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour canton-ga --city --steps script --run <id> --draft draft.json
+ *                      # a draft the writer already wrote taken as the script, no call
  *   pnpm tour windward --steps film   # a community's whole film, off air (phase871)
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble --off-air
  *                      # cut it without putting it on show; `pnpm film:review` shows and
@@ -35,6 +37,7 @@
  * Steps run in the order given and stop at the first failure. `assemble`
  * enqueues the job; the render worker finishes it out of band.
  */
+import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 
 const ALL_STEPS = [
@@ -229,7 +232,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--agent-film' &&
       argv[argv.indexOf(a) - 1] !== '--from' &&
       argv[argv.indexOf(a) - 1] !== '--notes' &&
-      argv[argv.indexOf(a) - 1] !== '--section',
+      argv[argv.indexOf(a) - 1] !== '--section' &&
+      argv[argv.indexOf(a) - 1] !== '--draft',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -477,7 +481,16 @@ async function main() {
         result = city ? await runCityProfile(sb, run) : { skipped: 'community film' };
         break;
       case 'script':
-        result = city ? await runCityScript(sb, run) : { skipped: 'community film' };
+      {
+        const draft = flagValue(process.argv.slice(2), 'draft');
+        result = city
+          ? await runCityScript(
+              sb,
+              run,
+              draft ? { draft: JSON.parse(readFileSync(draft, 'utf8')) as unknown } : {},
+            )
+          : { skipped: 'community film' };
+      }
         break;
       case 'cards':
         result = city ? await runCityCards(sb, run) : { skipped: 'community film' };

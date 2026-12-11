@@ -12,6 +12,7 @@ import {
   figuresIn,
   fitCallout,
   isWideView,
+  longLines,
   offeredPhotos,
   openingPhotos,
   openingProblems,
@@ -23,6 +24,7 @@ import {
   scriptPlaces,
   settleEnds,
   shapeProblems,
+  storedLine,
   timeCallouts,
   twoAPlace,
   unknownFigures,
@@ -1051,5 +1053,31 @@ describe('paceCards (phase948)', () => {
       .filter((s) => s.callout);
     expect(out).toHaveLength(MAX_FILM_CARDS);
     expect(out.some((s) => String(s.callout?.big).endsWith('min'))).toBe(false);
+  });
+});
+
+describe('a line the film cannot hold as written is noted, never refused (owner 2026-12-11)', () => {
+  it('names lines over 26 words', () => {
+    const say = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
+    expect(longLines([{ say: say(26) }, { say: say(27) }])).toEqual([
+      'line 2 is 27 words (the aim is 26)',
+    ]);
+  });
+
+  it('stores a long line, drops an unknown chapter and a fifth shot', () => {
+    const shots = ['aaaaaaaa', 'bbbbbbbb', 'cccccccc', 'dddddddd', 'eeeeeeee'].map((photo) => ({
+      photo,
+    }));
+    const line = storedLine({ say: 'a b c', chapter: 'nightlife', shots }, new Map(), 'Canton');
+    expect(line.chapter).toBeUndefined();
+    expect(line.shots.map((s) => s.photo)).toEqual([
+      'aaaaaaaa',
+      'bbbbbbbb',
+      'cccccccc',
+      'dddddddd',
+    ]);
+    expect(storedLine({ say: 'a', chapter: 'homes', shots }, new Map(), 'Canton').chapter).toBe(
+      'homes',
+    );
   });
 });

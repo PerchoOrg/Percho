@@ -45,6 +45,7 @@ import {
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { STORY_MODEL } from '@/lib/cities/story';
 import {
+  CITY_FILM_CHAPTERS,
   type CityProfile,
   cityFilmCalloutSchema,
   cityProfileSchema,
@@ -1239,8 +1240,11 @@ export async function runCityScript(
   /**
    * `dry`: write nothing and return the lines — for trying the writer on a
    * city whose profile was written by hand, given as `fundamentals`.
+   * `draft`: a draft the writer already wrote (a run's `script.draft`) taken
+   * as its answer, no call made — Canton's first draft was refused on a rule
+   * since lifted, and the call after it came back empty twice.
    */
-  opts: { dry?: boolean; fundamentals?: unknown } = {},
+  opts: { dry?: boolean; fundamentals?: unknown; draft?: unknown } = {},
 ) {
   if (run.scope.kind !== 'city') {
     return { error: 'not_supported', message: "A script is a city film's step." };
@@ -1440,31 +1444,34 @@ export async function runCityScript(
           .map((p) => ({ ...p, photos: p.photos.filter((ph) => ph.id !== closing.id) }))
           .filter((p) => p.photos.length > 0)
       : live;
-    const asked = await askLong(
-      scriptPrompt({
-        city: city.name,
-        state: city.state,
-        facts: shownFacts,
-        angle: research?.narrative_angle ?? null,
-        signature: saved?.signature ?? null,
-        places: offered,
-        short,
-        usedOrders,
-        problems,
-        last,
-        opening: openingPhotos(offered, blanked).map((p) => short(p.id)),
-        schools: schoolsRule(offered),
-        photoless,
-        ...(direction ? { direction } : {}),
-        ...(telling ? { telling } : {}),
-      }),
-      // The strongest model writes the film (phase861, and since phase896
-      // every film: it sets the sections and their order from the photos) —
-      // through the long call, no thinking budget (phase898): under
-      // askJson's 8k budget Carbon thought its whole allowance away and
-      // answered nothing, twice on Johns Creek's preview.
-      { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL, continuations: 1 },
-    );
+    const asked =
+      opts.draft !== undefined && attempts === 0
+        ? { ok: true as const, value: opts.draft }
+        : await askLong(
+            scriptPrompt({
+              city: city.name,
+              state: city.state,
+              facts: shownFacts,
+              angle: research?.narrative_angle ?? null,
+              signature: saved?.signature ?? null,
+              places: offered,
+              short,
+              usedOrders,
+              problems,
+              last,
+              opening: openingPhotos(offered, blanked).map((p) => short(p.id)),
+              schools: schoolsRule(offered),
+              photoless,
+              ...(direction ? { direction } : {}),
+              ...(telling ? { telling } : {}),
+            }),
+            // The strongest model writes the film (phase861, and since phase896
+            // every film: it sets the sections and their order from the photos) —
+            // through the long call, no thinking budget (phase898): under
+            // askJson's 8k budget Carbon thought its whole allowance away and
+            // answered nothing, twice on Johns Creek's preview.
+            { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL, continuations: 1 },
+          );
     if (!asked.ok) {
       problems = [asked.error];
       continue;
@@ -1479,8 +1486,11 @@ export async function runCityScript(
     // are settled.
     // …and each card on the shot on screen as its figure is said (phase917).
     // …paced like the hand-made films: no two in a row, 16 at most (phase948).
+    // A draft taken from an earlier run was timed then: its cards have lost
+    // their "said" words and would all be dropped by timing them again.
+    const timed = opts.draft !== undefined && attempts === 0;
     const lines = paceCards(
-      timeCallouts(
+      (timed ? (l: DraftLine[]) => l : timeCallouts)(
         settleEnds(
           withClosing(
             orderBySaying(twoAPlace(draft.lines ?? [], placeOfShort), live, short, city.name),
@@ -1548,6 +1558,7 @@ export async function runCityScript(
         ),
       ),
       ...unknownFigures(lines, facts),
+      ...longLines(lines),
     ];
 
     const film = {
@@ -1621,6 +1632,14 @@ export async function runCityScript(
   };
 }
 
+/** Lines over the 26 words the writer aims for — notes, not refusals. PURE. */
+export function longLines(lines: readonly { say?: string }[]): string[] {
+  return lines.flatMap((line, i) => {
+    const words = (line.say ?? '').trim().split(/\s+/).length;
+    return words > 26 ? [`line ${i + 1} is ${words} words (the aim is 26)`] : [];
+  });
+}
+
 /**
  * A written line as the film stores it. The place label is the photo's own
  * place — never the writer's — and left off when the place is the city.
@@ -1632,8 +1651,12 @@ export function storedLine(
 ) {
   return {
     say: line.say,
-    chapter: line.chapter,
-    shots: (line.shots ?? []).map((shot) => {
+    // A chapter or a fifth shot the film cannot hold is left off, not the
+    // film refused (owner 2026-12-11: 「永远不要退稿」).
+    chapter: (CITY_FILM_CHAPTERS as readonly string[]).includes(line.chapter ?? '')
+      ? line.chapter
+      : undefined,
+    shots: (line.shots ?? []).slice(0, 4).map((shot) => {
       // A filmed community's gallery place is stored as "<Name> Community".
       const place = (byShort.get(shot.photo ?? '')?.place ?? '').replace(/ Community$/, '');
       // A card the card cannot print ("600,000 sq ft" is 13 characters)

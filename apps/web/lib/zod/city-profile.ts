@@ -58,11 +58,13 @@ const comparison = z.object({
 
 // ─── film ───────────────────────────────────────────────────────────────────
 
-/** A spoken line. ~2.3 words a second, so 26 words is an eleven-second line. */
-const say = z
-  .string()
-  .min(1)
-  .refine((s) => s.trim().split(/\s+/).length <= 26, { message: 'a line is at most 26 words' });
+/**
+ * A spoken line. ~2.3 words a second, so 26 words is an eleven-second line —
+ * the writer's aim, not a limit: a longer line is a note for review, never a
+ * refused film (owner 2026-12-11, on Canton's 27-word opening: 「永远不要退稿 …
+ * 27个词不是blocker」).
+ */
+const say = z.string().min(1);
 
 /**
  * One fact, drawn over the picture it belongs to.
