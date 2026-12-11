@@ -3,11 +3,16 @@
  * See all. New homes waiting first, then the latest; closed lists last.
  */
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickRow } from "../../../components/agent/PickRow";
-import { picksInOrder } from "../../../lib/agent/picks";
+import { PicksFilter } from "../../../components/agent/PicksFilter";
+import {
+	type PickFilter,
+	picksIn,
+	picksInOrder,
+} from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
@@ -17,6 +22,8 @@ export default function AllPicksScreen() {
 	const insets = useSafeAreaInsets();
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
+	const [filter, setFilter] = useState<PickFilter>("all");
+	const ordered = picksInOrder(picks);
 	useFocusEffect(
 		useCallback(() => {
 			void loadPicks();
@@ -48,8 +55,10 @@ export default function AllPicksScreen() {
 					{ paddingBottom: insets.bottom + 24 },
 				]}
 			>
-				{/* Each list is its own card (phase900); closed ones come last, faded. */}
-				{picksInOrder(picks).map((p) => (
+				{/* Each list is its own card (phase900); closed ones come last, faded;
+				    a filter by state above them (phase902). */}
+				<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
+				{picksIn(ordered, filter).map((p) => (
 					<PickRow key={p.id} pick={p} />
 				))}
 			</ScrollView>

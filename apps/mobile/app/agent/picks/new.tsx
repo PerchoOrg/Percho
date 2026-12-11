@@ -1,27 +1,30 @@
 /**
  * Send picks to a client (phase888; four steps since phase894; drawn again in
- * phase900 — owner: 「重新设计四个步骤create picks 重点主要是ui上和用的话 功能
- * 还是可以的」, then 「a 可以」 off the v4 design). The steps are drawn in
- * `components/agent/picks/steps.tsx`; this screen holds the answers.
+ * phase900 and phase902). The steps are drawn in
+ * `components/agent/picks/steps.tsx`; the answers live in a draft that saves
+ * itself (`state/picks-draft.ts`; owner: 「允许这四步骤可以返回到之前的页面 并且
+ * 自动存draft」), so Back, the progress line's names, leaving and returning,
+ * and a visit to saved picks all find the flow where it was.
  *
  *   1. Clients — one or more, from those sent to before or added by name.
- *   2. Communities — found by city, price, home and more, or My saved picks
- *      (then adjusted); at most ten, the chosen ones in a tray at the foot.
- *   3. Name — kept to send again — and a line per community on why.
- *   4. Message — a letter per client, title and note drafted in the agent's
- *      voice (`@percho/shared/picks`); Preview opens the page the client will
- *      see; Send shares that client's link, then the next client's.
- *   Then "Sent to n clients".
+ *   2. Communities — Find new (City and Community dropdowns with search,
+ *      Price / Home / More) or Saved picks; at most ten, in a tray at the foot.
+ *   3. Name — drawn from the clients and places until the agent types one —
+ *      and a line per community, behind "Add a line".
+ *   4. Message — a letter per client, drafted in the agent's voice.
+ *   Then "Preview and send": the page the client will see, with Share at its
+ *   foot (owner: 「最后一页写preview and send preview里应该也有option去share」);
+ *   then "Sent".
  *
- * The lists are made the first time the agent previews or sends — one per
- * client, so what each one likes is theirs — and from then on steps 1–3 are
- * done: a changed title or note is saved onto that client's list before it
- * goes. Changing a list sent before is `edit.tsx`.
+ * A client's list is made at their first Share, from the draft as it stands;
+ * the first one also saves the picks. Going back after that and changing
+ * things changes the lists still to go; a client already sent to keeps theirs
+ * until it is shared again.
  */
 import {
 	type FinderFilters,
-	type FinderKind,
 	NO_FILTERS,
+	whereWords,
 } from "@percho/shared/finder";
 import {
 	PICKS_MAX,
@@ -42,14 +45,15 @@ import {
 	Text,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PickerSheet } from "../../../components/agent/picks/PickerSheet";
 import { Foot, StepBar, ui } from "../../../components/agent/picks/flow-ui";
 import {
 	type KnownClient,
-	type Letter,
 	StepClients,
 	StepCommunities,
 	StepMessage,
 	StepName,
+	StepPreview,
 	StepSent,
 	Tray,
 } from "../../../components/agent/picks/steps";
@@ -67,23 +71,60 @@ import {
 	sendPicks,
 	updatePick,
 } from "../../../lib/agent/api";
-import { sendText } from "../../../lib/agent/picks";
+import {
+	autoPicksName,
+	figuresLine,
+	glanceLine,
+	sendText,
+} from "../../../lib/agent/picks";
 import { communityFeatures } from "../../../lib/feed/place-score";
-import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
+import { useAuthStore } from "../../../state/auth";
 import { useFunnelStore } from "../../../state/funnel";
+import {
+	type DraftStep,
+	type PicksDraft,
+	usePicksDraft,
+} from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
-
-/** 5 is the "Sent" screen. */
-type Step = 1 | 2 | 3 | 4 | 5;
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
+	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const agent = useAgentStore((s) => s.agent);
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
+	const draft = usePicksDraft((s) => s.draft);
+	const patchDraft = usePicksDraft((s) => s.patch);
+	const resetDraft = usePicksDraft((s) => s.reset);
+	const set = (p: Partial<PicksDraft>) => patchDraft(userId, p);
+	/** The draft as it stands now, for the async steps of a send. */
+	const now = () => usePicksDraft.getState().draft;
 
-	const [step, setStep] = useState<Step>(1);
+	// Another account's draft, or one already sent, is not continued.
+	useEffect(() => {
+		const d = usePicksDraft.getState().draft;
+		if (d.userId !== userId || d.step === 6) resetDraft(userId);
+	}, [userId, resetDraft]);
+	const d = draft;
+
+	const [active, setActive] = useState(0);
+	const [busy, setBusy] = useState(false);
+	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
+	const [picker, setPicker] = useState<"city" | "community" | null>(null);
+	const [found, setFound] = useState<PickTile[] | null>(null);
+	const [finding, setFinding] = useState(false);
+	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
+	/** Every filmed community, for the Community dropdown, the cities and saved picks' covers. */
+	const [catalogue, setCatalogue] = useState<PickTile[] | null>(null);
+
+	useEffect(() => {
+		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
+		void previewPicks(NO_FILTERS, "all").then((r) =>
+			setCatalogue(r.ok ? r.data.places : []),
+		);
+	}, []);
+
 	// ── 1 ──
 	const known = useMemo((): KnownClient[] => {
 		const last = new Map<string, string>();
@@ -95,37 +136,10 @@ export default function SendPicksScreen() {
 			.map(([name, at]) => ({ name, last: at }))
 			.sort((a, b) => (a.last < b.last ? 1 : -1));
 	}, [picks]);
-	const [clients, setClients] = useState<string[]>([]);
+
 	// ── 2 ──
-	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
-	const [mode, setMode] = useState<"find" | "saved">("find");
-	const [savedId, setSavedId] = useState<string | null>(null);
-	const [filters, setFilters] = useState<FinderFilters>(NO_FILTERS);
-	const [kind, setKind] = useState<FinderKind>("all");
-	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
-	const [found, setFound] = useState<PickTile[] | null>(null);
-	const [finding, setFinding] = useState(false);
-	const [ticked, setTicked] = useState<string[]>([]);
-	/** Every tile seen, so the tray and step 3 can draw what was ticked under other conditions. */
-	const tiles = useRef(new Map<string, PickTile>());
-	const [titleHint, setTitleHint] = useState("");
-	// ── 3 ──
-	const [name, setName] = useState("");
-	const [reasons, setReasons] = useState<Record<string, string>>({});
-	// ── 4 ──
-	const [letters, setLetters] = useState<Record<string, Letter>>({});
-	const [active, setActive] = useState(0);
-	const [watchNew, setWatchNew] = useState(true);
-	const [created, setCreated] = useState<PickDetail[] | null>(null);
-	const [sent, setSent] = useState<string[]>([]);
-	const [busy, setBusy] = useState(false);
-
-	useEffect(() => {
-		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
-	}, []);
-
-	// The options greyed in the sheets and the cities offered are read off the
-	// phone's own pool, as on Search; the result itself is the server's.
+	// The options greyed in the filter sheets, and each city's figures, are read
+	// off the phone's own pool, as on Search; the results are the server's.
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
 		stage,
@@ -143,168 +157,178 @@ export default function SendPicksScreen() {
 			})),
 		[pool.communities],
 	);
-	const cities = useMemo(() => {
+	const cityItems = useMemo(() => {
 		const counts = new Map<string, number>();
-		for (const p of places) counts.set(p.city, (counts.get(p.city) ?? 0) + 1);
+		for (const t of catalogue ?? []) {
+			const city = t.place.split(",")[0] ?? t.place;
+			counts.set(city, (counts.get(city) ?? 0) + 1);
+		}
 		return [...counts]
 			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-			.map(([c]) => c);
-	}, [places]);
+			.map(([city, n]) => {
+				const unit = pool.geoUnits.find((u) => u.name === city);
+				const figures = glanceLine(unit?.glance);
+				const count = `${n} ${n === 1 ? "community" : "communities"}`;
+				return {
+					key: city,
+					label: city,
+					line: figures ? `${count} · ${figures}` : count,
+				};
+			});
+	}, [catalogue, pool.geoUnits]);
+	const communityItems = useMemo(
+		() =>
+			(catalogue ?? []).map((t) => ({
+				key: t.id,
+				label: t.name,
+				line: `${t.place.split(",")[0]} · ${figuresLine(t.price, t.facts)}`,
+				cover: t.cover,
+				blocked: d.ticked.length >= PICKS_MAX,
+			})),
+		[catalogue, d.ticked.length],
+	);
 
 	// Ask the server whenever the conditions change; the last answer wins.
 	const asked = useRef(0);
 	useEffect(() => {
-		if (step !== 2 || mode !== "find") return;
+		if (d.step !== 2 || d.mode !== "find") return;
 		const n = ++asked.current;
 		setFinding(true);
 		const timer = setTimeout(() => {
-			void previewPicks(filters, kind).then((r) => {
+			void previewPicks(d.filters, d.kind).then((r) => {
 				if (n !== asked.current) return;
 				setFinding(false);
 				if (!r.ok) return;
-				for (const t of r.data.places) tiles.current.set(t.id, t);
 				setFound(r.data.places);
-				setTitleHint(r.data.title);
+				patchDraft(userId, { titleHint: r.data.title });
 			});
 		}, 250);
 		return () => clearTimeout(timer);
-	}, [filters, kind, step, mode]);
+	}, [d.filters, d.kind, d.step, d.mode, patchDraft, userId]);
 
-	const chosenTiles = ticked.flatMap((id) => tiles.current.get(id) ?? []);
+	const tileOf = (id: string) =>
+		d.tiles[id] ??
+		found?.find((t) => t.id === id) ??
+		catalogue?.find((t) => t.id === id);
+	const chosenTiles = d.ticked.flatMap((id) => tileOf(id) ?? []);
 
-	const toggleClient = (c: string) =>
-		setClients((list) =>
-			list.includes(c) ? list.filter((x) => x !== c) : [...list, c],
-		);
-	const toggleTick = (id: string) =>
-		setTicked((list) =>
-			list.includes(id)
-				? list.filter((x) => x !== id)
-				: list.length >= PICKS_MAX
-					? list
-					: [...list, id],
-		);
-	const fromSaved = (p: SavedPicks) => {
-		setSavedId(p.id);
-		setFilters({ ...NO_FILTERS, ...p.filters });
-		setKind(p.kind);
-		setTicked(p.communityIds.slice(0, PICKS_MAX));
-		setReasons(p.reasons);
-		setName(p.name);
-		setMode("find");
-	};
-
-	const toStep = (next: Step) => {
-		if (next === 3 && !name.trim()) setName(titleHint);
-		if (next === 4) {
-			setLetters((before) => {
-				const out = { ...before };
-				for (const c of clients) {
-					out[c] ??= {
-						title: letterTitle(c, ticked.length),
-						note: letterNote(c, agent?.name ?? ""),
-					};
-				}
-				return out;
-			});
-			setActive(0);
-		}
-		setStep(next);
-	};
-
-	const back = () => {
-		if (created || step === 1 || step === 5) {
-			router.back();
+	const toggleTick = (id: string) => {
+		const cur = now();
+		if (cur.ticked.includes(id)) {
+			set({ ticked: cur.ticked.filter((x) => x !== id) });
 			return;
 		}
-		setStep((step - 1) as Step);
+		if (cur.ticked.length >= PICKS_MAX) return;
+		const tile = tileOf(id);
+		set({
+			ticked: [...cur.ticked, id],
+			...(tile ? { tiles: { ...cur.tiles, [id]: tile } } : {}),
+		});
+	};
+	const setFilters = (patch: Partial<FinderFilters>) =>
+		set({ filters: { ...now().filters, ...patch } });
+
+	// ── 3 ──
+	const name = d.nameEdited ? d.name : autoPicksName(d.clients, d.titleHint);
+
+	// ── moving ──
+	const go = (step: DraftStep) => {
+		if (step === 4) {
+			const letters = { ...now().letters };
+			for (const c of now().clients) {
+				letters[c] ??= {
+					title: letterTitle(c, now().ticked.length),
+					note: letterNote(c, agent?.name ?? ""),
+				};
+			}
+			set({ letters, step });
+			setActive((i) => Math.min(i, Math.max(0, d.clients.length - 1)));
+			return;
+		}
+		set({ step });
+	};
+	const back = () => {
+		if (d.step === 1) router.back();
+		else go((d.step - 1) as DraftStep);
 	};
 
-	/** The lists, made the first time one is previewed or sent. */
-	const ensureCreated = async (): Promise<PickDetail[] | null> => {
-		if (created) return created;
+	// ── sending ──
+	/** That client's list, made at their first send or brought up to date. */
+	const listFor = async (client: string): Promise<PickDetail | null> => {
+		const cur = now();
+		const letter = cur.letters[client] ?? {
+			title: letterTitle(client, cur.ticked.length),
+			note: letterNote(client, agent?.name ?? ""),
+		};
+		const title = letter.title.trim() || letterTitle(client, cur.ticked.length);
+		const existing = cur.lists[client];
+		if (existing) {
+			const r = await updatePick(existing, {
+				title,
+				note: letter.note || null,
+				watchNew: cur.watchNew,
+				communityIds: cur.ticked,
+				reasons: cur.reasons,
+			});
+			return r.ok ? r.data.pick : null;
+		}
 		const r = await sendPicks({
 			saved: {
-				...(savedId ? { id: savedId } : {}),
-				name: name.trim() || titleHint || "My picks",
-				filters,
-				kind,
-				communityIds: ticked,
-				reasons,
+				...(cur.savedId ? { id: cur.savedId } : {}),
+				name:
+					(cur.nameEdited
+						? cur.name
+						: autoPicksName(cur.clients, cur.titleHint)) || "My picks",
+				filters: cur.filters,
+				kind: cur.kind,
+				communityIds: cur.ticked,
+				reasons: cur.reasons,
 			},
-			clients: clients.map((c) => ({
-				name: c,
-				title: letters[c]?.title.trim() || letterTitle(c, ticked.length),
-				note: letters[c]?.note ?? "",
-			})),
-			watchNew,
+			clients: [{ name: client, title, note: letter.note }],
+			watchNew: cur.watchNew,
 		});
-		if (!r.ok) {
-			Alert.alert("Couldn’t save your picks", "Please try again.");
-			return null;
-		}
-		setCreated(r.data.picks);
-		void loadPicks();
-		return r.data.picks;
-	};
-
-	/** That client's list, with the title and note as they now read. */
-	const readyFor = async (i: number): Promise<PickDetail | null> => {
-		const lists = await ensureCreated();
-		const pick = lists?.[i];
-		const client = clients[i];
-		if (!pick || !client) return null;
-		const letter = letters[client];
-		const changed =
-			letter &&
-			(letter.title.trim() !== pick.title ||
-				(letter.note || null) !== pick.note ||
-				watchNew !== pick.watchNew);
-		if (!letter || !changed) return pick;
-		const r = await updatePick(pick.id, {
-			title: letter.title.trim() || pick.title,
-			note: letter.note || null,
-			watchNew,
+		const pick = r.ok ? r.data.picks[0] : undefined;
+		if (!r.ok || !pick) return null;
+		set({
+			savedId: r.data.saved.id,
+			lists: { ...now().lists, [client]: pick.id },
 		});
-		if (!r.ok) return pick;
-		setCreated(
-			(list) => list?.map((p, k) => (k === i ? r.data.pick : p)) ?? null,
-		);
-		return r.data.pick;
+		return pick;
 	};
 
-	const preview = async () => {
-		setBusy(true);
-		const pick = await readyFor(active);
-		setBusy(false);
-		if (pick) void openLink(pick.url);
-	};
-
-	const send = async () => {
-		const client = clients[active];
+	const share = async () => {
+		const client = d.clients[active];
 		if (!client) return;
 		setBusy(true);
-		const pick = await readyFor(active);
+		const pick = await listFor(client);
 		setBusy(false);
-		if (!pick) return;
+		if (!pick) {
+			Alert.alert("Couldn’t save your picks", "Please try again.");
+			return;
+		}
+		void loadPicks();
 		const shared = await Share.share({
 			message: sendText(pick.title, pick.url),
 		}).catch(() => null);
 		if (!shared || shared.action === Share.dismissedAction) return;
-		const done = [...sent, client];
-		setSent(done);
-		const next = clients.findIndex((c) => !done.includes(c));
-		if (next >= 0) {
-			setActive(next);
-			return;
-		}
-		void loadPicks();
-		setStep(5);
+		const sent = [...new Set([...now().sent, client])];
+		set({ sent });
+		const next = now().clients.findIndex((c) => !sent.includes(c));
+		if (next >= 0) setActive(next);
+		else go(6);
 	};
 
-	const activeClient = clients[active] ?? "";
+	const finish = () => {
+		resetDraft(userId);
+		router.back();
+	};
+
+	const activeClient = d.clients[active] ?? d.clients[0] ?? "";
 	const who = activeClient ? greetingName(activeClient) : "";
-	const nextClient = clients.find((c, i) => i !== active && !sent.includes(c));
+	const nextClient = d.clients.find(
+		(c, i) => i !== active && !d.sent.includes(c),
+	);
+	const letterNow = d.letters[activeClient] ?? { title: "", note: "" };
 
 	return (
 		<KeyboardAvoidingView
@@ -312,128 +336,188 @@ export default function SendPicksScreen() {
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
 			<StepBar
-				step={step === 5 ? 0 : step}
-				back={
-					step === 5 ? "" : created ? "Done" : step === 1 ? "Cancel" : "‹ Back"
-				}
+				step={d.step <= 4 ? d.step : 0}
+				reached={Math.min(4, d.reached)}
+				back={d.step === 1 ? "Close" : d.step === 6 ? "" : "‹ Back"}
 				onBack={back}
+				onJump={(n) => go(n as DraftStep)}
 				top={insets.top}
 			/>
 			<ScrollView
 				contentContainerStyle={ui.body}
 				keyboardShouldPersistTaps="handled"
 			>
-				{step === 1 ? (
-					<StepClients known={known} chosen={clients} onToggle={toggleClient} />
-				) : step === 2 ? (
+				{d.step === 1 ? (
+					<StepClients
+						known={known}
+						chosen={d.clients}
+						onToggle={(c) => {
+							const list = now().clients;
+							set({
+								clients: list.includes(c)
+									? list.filter((x) => x !== c)
+									: [...list, c],
+							});
+						}}
+					/>
+				) : d.step === 2 ? (
 					<StepCommunities
-						mode={mode}
-						onMode={setMode}
+						mode={d.mode}
+						onMode={(mode) => set({ mode })}
 						saved={saved}
-						onSaved={fromSaved}
-						cities={cities}
-						filters={filters}
-						onFilters={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+						coverOf={(id) => catalogue?.find((t) => t.id === id)?.cover}
+						onOpenSaved={(id) =>
+							router.push({
+								pathname: "/agent/picks/saved/[id]",
+								params: { id, from: "draft" },
+							})
+						}
+						cityWords={
+							d.filters.where.length > 0 ? whereWords(d.filters.where) : "City"
+						}
+						communityWords="Community"
+						onCities={() => setPicker("city")}
+						onCommunities={() => setPicker("community")}
+						filters={d.filters}
 						onSheet={setSheet}
 						found={found}
 						finding={finding}
-						ticked={ticked}
+						ticked={d.ticked}
 						onToggle={toggleTick}
 					/>
-				) : step === 3 ? (
+				) : d.step === 3 ? (
 					<StepName
 						name={name}
-						onName={setName}
+						onName={(n) => set({ name: n, nameEdited: true })}
 						chosen={chosenTiles}
-						reasons={reasons}
-						onReason={(id, text) => setReasons((r) => ({ ...r, [id]: text }))}
+						reasons={d.reasons}
+						onReason={(id, text) =>
+							set({ reasons: { ...now().reasons, [id]: text } })
+						}
 					/>
-				) : step === 4 ? (
+				) : d.step === 4 ? (
 					<StepMessage
 						agent={agent}
-						clients={clients}
+						clients={d.clients}
 						active={active}
 						onActive={setActive}
-						letters={letters}
+						letters={d.letters}
 						onLetter={(c, patch) =>
-							setLetters((l) => ({
-								...l,
-								[c]: { title: "", note: "", ...l[c], ...patch },
-							}))
+							set({
+								letters: {
+									...now().letters,
+									[c]: { title: "", note: "", ...now().letters[c], ...patch },
+								},
+							})
 						}
-						sent={sent}
-						watchNew={watchNew}
-						onWatchNew={setWatchNew}
+						sent={d.sent}
+						watchNew={d.watchNew}
+						onWatchNew={(watchNew) => set({ watchNew })}
 						greeting={greetingName}
 					/>
+				) : d.step === 5 ? (
+					<StepPreview
+						agent={agent}
+						clients={d.clients}
+						active={active}
+						onActive={setActive}
+						sent={d.sent}
+						greeting={greetingName}
+						letter={letterNow}
+						places={chosenTiles}
+						reasons={d.reasons}
+					/>
 				) : (
-					<StepSent clients={clients} name={name.trim() || titleHint} />
+					<StepSent clients={d.clients} name={name} />
 				)}
 			</ScrollView>
 
-			{step === 1 ? (
+			{d.step === 1 ? (
 				<Foot
-					label={
-						clients.length === 0
-							? "Next"
-							: `Next · ${clients.length} ${clients.length === 1 ? "client" : "clients"}`
-					}
-					onPress={() => toStep(2)}
-					disabled={clients.length === 0}
+					label="Continue"
+					onPress={() => go(2)}
+					disabled={d.clients.length === 0}
 					bottom={insets.bottom}
 				/>
-			) : step === 2 ? (
+			) : d.step === 2 ? (
 				<Foot
-					label="Next"
-					onPress={() => toStep(3)}
-					disabled={ticked.length === 0}
+					label="Continue"
+					onPress={() => go(3)}
+					disabled={d.ticked.length === 0}
 					bottom={insets.bottom}
 					tray={<Tray chosen={chosenTiles} />}
 				/>
-			) : step === 3 ? (
+			) : d.step === 3 ? (
 				<Foot
-					label="Next"
-					onPress={() => toStep(4)}
+					label="Continue"
+					onPress={() => go(4)}
 					disabled={!name.trim()}
 					bottom={insets.bottom}
 				/>
-			) : step === 4 ? (
+			) : d.step === 4 ? (
+				<Foot
+					label="Preview and send"
+					onPress={() => go(5)}
+					bottom={insets.bottom}
+				/>
+			) : d.step === 5 ? (
 				<Foot
 					label={
-						sent.includes(activeClient)
-							? `Send to ${who} again`
-							: `Send to ${who}`
+						d.sent.includes(activeClient)
+							? `Share with ${who} again`
+							: `Share with ${who}`
 					}
-					onPress={send}
+					onPress={share}
 					busy={busy}
 					bottom={insets.bottom}
 					{...(nextClient ? { hint: `Then ${greetingName(nextClient)}` } : {})}
 					extra={
 						<Pressable
 							style={ui.ghost}
-							onPress={preview}
+							onPress={() => go(4)}
 							disabled={busy}
 							accessibilityRole="button"
 						>
-							<Text style={ui.ghostTxt}>Preview as {who}</Text>
+							<Text style={ui.ghostTxt}>Edit message</Text>
 						</Pressable>
 					}
 				/>
 			) : (
-				<Foot
-					label="Done"
-					onPress={() => router.back()}
-					bottom={insets.bottom}
-				/>
+				<Foot label="Done" onPress={finish} bottom={insets.bottom} />
 			)}
 
 			<FinderSheet
 				sheet={sheet}
 				places={places}
-				filters={filters}
-				kind={kind}
-				onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+				filters={d.filters}
+				kind={d.kind}
+				onChange={setFilters}
 				onClose={() => setSheet(null)}
+			/>
+			<PickerSheet
+				visible={picker === "city"}
+				title="City"
+				placeholder="Search cities"
+				items={cityItems}
+				selected={d.filters.where}
+				onToggle={(city) => {
+					const where = now().filters.where;
+					setFilters({
+						where: where.includes(city)
+							? where.filter((w) => w !== city)
+							: [...where, city],
+					});
+				}}
+				onClose={() => setPicker(null)}
+			/>
+			<PickerSheet
+				visible={picker === "community"}
+				title="Community"
+				placeholder="Search communities"
+				items={communityItems}
+				selected={d.ticked}
+				onToggle={toggleTick}
+				onClose={() => setPicker(null)}
 			/>
 		</KeyboardAvoidingView>
 	);

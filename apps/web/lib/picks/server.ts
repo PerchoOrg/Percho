@@ -196,6 +196,7 @@ export type PickListItem = {
   title: string;
   /** The name of the saved picks it was sent from; null for a list made before phase893. */
   savedName: string | null;
+  savedId: string | null;
   communities: number;
   liked: number;
   passed: number;
@@ -237,7 +238,6 @@ export type PickDetail = PickListItem & {
   kind: string;
   /** The agent's "why I picked it" line per community id. */
   reasons: Record<string, string>;
-  savedId: string | null;
   watchNew: boolean;
   sentAt: string;
   places: (PickTile & { reaction: PickReaction | null })[];
@@ -311,6 +311,7 @@ function listItem(
     clientName: row.client_name,
     title: row.title,
     savedName: row.saved_id ? (savedNames.get(row.saved_id) ?? null) : null,
+    savedId: row.saved_id,
     communities: row.community_ids.length,
     liked: mine.filter((r) => r.verdict === 'like').length,
     passed: mine.filter((r) => r.verdict === 'pass').length,
@@ -399,7 +400,6 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
     filters: row.filters,
     kind: row.kind,
     reasons: reasonsOf(row.reasons),
-    savedId: row.saved_id,
     watchNew: row.watch_new,
     sentAt: row.sent_at,
     places: tiles.map((t) => {
@@ -578,6 +578,58 @@ async function insertPick(
     return data.id;
   }
   throw new Error('community_picks: no free code');
+}
+
+export type SavedDetail = SavedPicks & {
+  /** Its communities as tiles, homes counted in its budget; one no longer filmed drops out. */
+  places: PickTile[];
+  /** The lists sent from it, newest first. */
+  lists: PickListItem[];
+};
+
+/** One of the agent's saved picks, with its communities and the lists sent from it (phase902). */
+export async function savedDetail(agentId: string, id: string): Promise<SavedDetail | null> {
+  const saved = (await listSaved(agentId)).find((s) => s.id === id);
+  if (!saved) return null;
+  const homes = await activeHomes(saved.communityIds);
+  const [places, lists] = await Promise.all([
+    tilesFor(saved.communityIds, bandsOf(saved.filters), homes),
+    listPicks(agentId),
+  ]);
+  return { ...saved, places, lists: lists.filter((l) => l.savedId === id) };
+}
+
+/** Rename saved picks, change their communities or their reasons (phase902). */
+export async function patchSaved(
+  agentId: string,
+  id: string,
+  patch: {
+    name?: string | undefined;
+    communityIds?: string[] | undefined;
+    reasons?: Record<string, string> | undefined;
+  },
+): Promise<SavedDetail | null> {
+  const update: Database['public']['Tables']['agent_saved_picks']['Update'] = {
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.name !== undefined) update.name = patch.name;
+  if (patch.communityIds !== undefined) update.community_ids = [...new Set(patch.communityIds)];
+  if (patch.reasons !== undefined) {
+    update.reasons = Object.fromEntries(
+      Object.entries(patch.reasons)
+        .map(([k, v]) => [k, v.trim()] as const)
+        .filter(([, v]) => v.length > 0),
+    );
+  }
+  const { data, error } = await createUncachedServiceClient()
+    .from('agent_saved_picks')
+    .update(update)
+    .eq('id', id)
+    .eq('agent_id', agentId)
+    .select('id');
+  if (error) throw new Error(`agent_saved_picks update: ${error.message}`);
+  if ((data ?? []).length === 0) return null;
+  return savedDetail(agentId, id);
 }
 
 /** Saved picks the agent no longer wants; lists already sent keep working. */

@@ -1,4 +1,3 @@
-import { PICKS_REASON_MAX } from "@percho/shared/picks";
 /**
  * Changing a list already sent (phase894): its title and note, the line on
  * why each community was picked, and which communities stay in it. The link
@@ -6,6 +5,7 @@ import { PICKS_REASON_MAX } from "@percho/shared/picks";
  * New communities go in by sending new picks; a list keeps the conditions its
  * homes were counted by.
  */
+import { PICKS_REASON_MAX } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {

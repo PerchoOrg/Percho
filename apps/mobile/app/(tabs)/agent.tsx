@@ -6,10 +6,12 @@
  *   · "Send picks to a client", first and largest.
  *   · When a list has new homes to send, one green line that says so and
  *     opens the screen that sends them — no hunting for which client.
- *   · Community Picks: each open list a card (`PickRow`), new homes waiting
- *     first, then the latest; See all past three.
+ *   · A draft of Send picks, when one is waiting, to continue or discard.
+ *   · Community Picks: every list, closed ones too, as cards (`PickRow`), new
+ *     homes waiting first, then the latest; a filter by state above them
+ *     (phase902; owner: 「closed也放到community picks部分 加一个filter by
+ *     state」); See all past three.
  *   · My Spotlights: a row of tall covers led by "New spotlight".
- *   · Closed lists last, in their own faded group.
  *
  * The header is the You tab's (title and the account's picture, nothing under
  * them). Only an agent's bar names this tab (`hooks/use-bar-tabs.ts`); anyone
@@ -17,7 +19,7 @@
  * is shown.
  */
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
 	Image,
 	Pressable,
@@ -28,13 +30,21 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickRow } from "../../components/agent/PickRow";
+import { PicksFilter } from "../../components/agent/PicksFilter";
 import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
-import { pickName, picksInOrder } from "../../lib/agent/picks";
+import {
+	type PickFilter,
+	autoPicksName,
+	pickName,
+	picksIn,
+	picksInOrder,
+} from "../../lib/agent/picks";
 import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { nameInitials } from "../../lib/you/initial";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { draftInProgress, usePicksDraft } from "../../state/picks-draft";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -50,6 +60,9 @@ export default function AgentScreen() {
 	const films = useAgentStore((s) => s.films);
 	const picks = useAgentStore((s) => s.picks);
 	const load = useAgentStore((s) => s.load);
+	const draft = usePicksDraft((s) => s.draft);
+	const resetDraft = usePicksDraft((s) => s.reset);
+	const [filter, setFilter] = useState<PickFilter>("all");
 
 	useFocusEffect(
 		useCallback(() => {
@@ -64,8 +77,10 @@ export default function AgentScreen() {
 
 	const ordered = picksInOrder(picks);
 	const open = ordered.filter((p) => !p.closed);
-	const closed = ordered.filter((p) => p.closed);
+	const shown = picksIn(ordered, filter);
 	const waiting = open.filter((p) => p.newHomes > 0);
+	const userId = session.user.id;
+	const hasDraft = draftInProgress(draft, userId);
 	const homesWaiting = waiting.reduce((n, p) => n + p.newHomes, 0);
 	const firstWaiting = waiting[0];
 
@@ -134,16 +149,49 @@ export default function AgentScreen() {
 				</Pressable>
 			) : null}
 
+			{hasDraft ? (
+				<View style={styles.draft}>
+					<Pressable
+						style={styles.draftMain}
+						onPress={() => router.push("/agent/picks/new")}
+						accessibilityRole="button"
+					>
+						<Text style={styles.draftTitle}>Continue your draft</Text>
+						<Text style={styles.draftLine} numberOfLines={1}>
+							{[
+								draft.nameEdited
+									? draft.name
+									: autoPicksName(draft.clients, draft.titleHint),
+								draft.ticked.length > 0
+									? `${draft.ticked.length} ${draft.ticked.length === 1 ? "community" : "communities"}`
+									: null,
+							]
+								.filter(Boolean)
+								.join(" · ") || "Started"}
+						</Text>
+					</Pressable>
+					<Pressable
+						onPress={() => resetDraft(userId)}
+						hitSlop={10}
+						accessibilityRole="button"
+						accessibilityLabel="Discard the draft"
+					>
+						<Text style={styles.draftDiscard}>Discard</Text>
+					</Pressable>
+				</View>
+			) : null}
+
 			<View style={styles.headRow}>
 				<Text style={styles.head}>{PICKS.one}</Text>
-				{open.length > FIRST ? (
+				{shown.length > FIRST ? (
 					<Pressable onPress={() => router.push("/agent/picks")} hitSlop={10}>
 						<Text style={styles.seeAll}>See all ›</Text>
 					</Pressable>
 				) : null}
 			</View>
-			{open.length > 0 ? (
-				open.slice(0, FIRST).map((p) => <PickRow key={p.id} pick={p} />)
+			<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
+			{shown.length > 0 ? (
+				shown.slice(0, FIRST).map((p) => <PickRow key={p.id} pick={p} />)
 			) : (
 				<Text style={styles.empty}>
 					Pick communities for a client and send them one link. You’ll see which
@@ -182,25 +230,6 @@ export default function AgentScreen() {
 					<SpotlightTile key={f.id} film={f} />
 				))}
 			</ScrollView>
-
-			{closed.length > 0 ? (
-				<>
-					<View style={styles.headRow}>
-						<Text style={styles.head}>Closed</Text>
-						{closed.length > FIRST ? (
-							<Pressable
-								onPress={() => router.push("/agent/picks")}
-								hitSlop={10}
-							>
-								<Text style={styles.seeAll}>See all ›</Text>
-							</Pressable>
-						) : null}
-					</View>
-					{closed.slice(0, FIRST).map((p) => (
-						<PickRow key={p.id} pick={p} />
-					))}
-				</>
-			) : null}
 		</ScrollView>
 	);
 }
@@ -277,6 +306,26 @@ const styles = StyleSheet.create({
 	head: { ...textStyles.headline, fontSize: 18, color: colors.ink },
 	seeAll: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	empty: { ...textStyles.footnote, color: colors.ink2 },
+	draft: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		borderWidth: 1.5,
+		borderStyle: "dashed",
+		borderColor: colors.seriesMuted,
+		borderRadius: radii.tile + 2,
+		paddingVertical: 11,
+		paddingHorizontal: 14,
+		marginTop: 12,
+	},
+	draftMain: { flex: 1, minWidth: 0 },
+	draftTitle: { ...textStyles.headline, color: colors.accent },
+	draftLine: { ...textStyles.footnote, color: colors.ink2 },
+	draftDiscard: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink3,
+	},
 	strip: { marginHorizontal: -20 },
 	stripRow: { paddingHorizontal: 20, gap: 10 },
 	newTile: { width: TILE_WIDTH },

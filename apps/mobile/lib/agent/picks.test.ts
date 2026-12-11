@@ -3,6 +3,8 @@ import type { PickListItem } from "./api";
 import {
 	ago,
 	answeredLine,
+	autoPicksName,
+	figuresLine,
 	homeSpecs,
 	initials,
 	pickLine,
@@ -10,6 +12,7 @@ import {
 	pickStatus,
 	pickSummary,
 	pickWhen,
+	picksIn,
 	picksInOrder,
 	sendText,
 } from "./picks";
@@ -139,5 +142,36 @@ describe("pickSummary / pickName", () => {
 			"Suwanee families",
 		);
 		expect(pickName(item)).toBe("Suwanee under $750K");
+	});
+});
+
+describe("autoPicksName / figuresLine / picksIn", () => {
+	it("names the picks after the clients, then the places", () => {
+		expect(autoPicksName(["Lily & Tom Chen"], "Suwanee under $750K")).toBe(
+			"For Lily & Tom · Suwanee under $750K",
+		);
+		expect(
+			autoPicksName(["Lily & Tom Chen", "Marcus Reed", "Ana Wright"], ""),
+		).toBe("For Lily & Tom, Marcus and Ana");
+		expect(autoPicksName([], "Suwanee under $750K")).toBe(
+			"Suwanee under $750K",
+		);
+	});
+	it("puts the three figures on one line", () => {
+		expect(figuresLine("$523K–$810K", ["A+ schools", "6 min to I-85"])).toBe(
+			"$523K–$810K · A+ schools · 6 min to I-85",
+		);
+		expect(figuresLine(null, ["A+ schools"])).toBe("A+ schools");
+	});
+	it("keeps the lists in a state", () => {
+		const lists = [
+			item,
+			{ ...item, id: "c", closed: true },
+			{ ...item, id: "n", newHomes: 2 },
+		];
+		expect(picksIn(lists, "all")).toHaveLength(3);
+		expect(picksIn(lists, "closed").map((p) => p.id)).toEqual(["c"]);
+		expect(picksIn(lists, "act").map((p) => p.id)).toEqual(["n"]);
+		expect(picksIn(lists, "open").map((p) => p.id)).toEqual(["p"]);
 	});
 });
