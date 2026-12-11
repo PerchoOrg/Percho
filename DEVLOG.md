@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:17 UTC — phase920: city pipeline tidied after the Johns Creek trials — preview city removed, playbook §0 rewritten; Johns Creek keeps its film
+
+**Objective**: owner on v3: 「很不错 清理整理一下 一会儿我会告诉你做下一个city 但是johns creek不用改 还用以前的」.
+**Actions**:
+- `johns-creek-ga-preview` (inactive) deleted — cascade took its run ff37bdee, 38 `city_pois` links, 232 `city_poi_photos` verdicts and the three off-air assemblies (73e8f7b4, ecc5c1ff, c88b7cf8). Their Stream videos are kept: the comparison pages v1–v3 play them. The photos it fetched stay in the shared library. Johns Creek itself untouched: live film a502e510; its run a3ba5001 still holds the Carbon research.
+- `docs/pipelines/city-film-playbook.md` §0: the current flow (research → resolve → profile → photos … → Pictures → script → cut; no story step; one draft, no post checks; the code-side rules) with the owner's words; the old §0 kept as §0.1 history.
+**State for the next city**: `pnpm city:add "<City>" GA`, then `pnpm tour <slug> --city --steps film --no-seedance` from a checkout with the env loaded; look at each step on the run page; stop at the first failure and show the owner.
+
 ## 2026-12-11 05:16 UTC — phase919: picks named for what they hold; buyers read their picks in the app
 
 _Committed under phase918 (c97b7442, 2fad125e) while another session had just used it for the Johns Creek comparison v3; renumbered here._

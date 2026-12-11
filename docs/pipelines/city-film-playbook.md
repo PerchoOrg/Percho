@@ -10,7 +10,26 @@ history; this is the distilled version.
 
 ---
 
-## 0. The pipeline (phase843, rebuilt on highlights in phase849)
+## 0. The pipeline — CURRENT (rebuilt 2026-12-10/11, phase875–918)
+
+    pnpm city:add "<City>" <ST>                              # or "Add city" on /admin/pipeline/city-tours
+    pnpm tour <slug> --city --steps film [--no-seedance]     # or "Run automated steps" on the city's page
+
+`film` runs research → resolve → profile → photos(+commons) → ingest(+schools) → listings → tag(+fingerprint) → shots → tag(+fingerprint) → script → plan → generate → assemble → page on the Mac, and cuts OFF AIR. The admin strip shows 14 chips; click one to see what it read and made.
+
+| Step | What it does now | Owner's words |
+|---|---|---|
+| research | gemini-4-carbon, the owner's V2.0 prompt: 15–18 places + neighbourhoods + everyday places, each fact with url/quote; comparison cities, differentiators, trade-offs, takeaways; and the TELLING (hook, spine, tone, opening — told other cities' openings). ~6 min, ~$0.64. Search links resolved to their pages. | 「这一步应该是全部管线的基础」 |
+| profile | census figures and drives by code; searched rankings/history/plans/schools TAKEN AS RIGHT, dropped only when obviously wrong (no rank, an old list, no year); no page re-checks | 「profile做成一个增强功能 假设数据是对的 除非找到明显的错误」 |
+| photos … tag | every place's photos fetched and tagged BEFORE anything is written | 「根据大方向取素材 … 选择好的素材」 |
+| shots (Pictures) | searches the `visual_hook` of the places research marked hero/supporting | |
+| script | ONE Carbon draft (`askLong`) from the telling and the photos there are — it sets sections, order, lines, photos. No check after the draft: rule findings are saved as `script.notes`. In code: only places with photos offered, photoless places listed "never name", schools rule from photos, wide-only city views, a reserved closing aerial, photos ordered as the line names places (`orderBySaying`), each figure card on the shot where its words are said (`timeCallouts`), 220 words. | 「一遍就够 只有报错才retry」「不要再做post check了」「旁白要非常贴合画面」「字幕显示的时候需要配合声音」 |
+
+No `story` step any more (research sets the telling; the script is written from the material). A step that fails is stopped and shown to the owner — never re-run in a loop. Test on a live city only through an inactive copy (its around page lists every `city_pois` link; `script` writes `cities.profile`).
+
+The rest of §0 is how the pipeline got here — kept for its reasons, superseded where it disagrees with the table above.
+
+## 0.1 History: the pipeline (phase843, rebuilt on highlights in phase849)
 
 **One command, start to finish (phase861)** — owner 2026-12-09: 「出片 把所有流程都自动化进管线」:
 
