@@ -31,7 +31,7 @@ export function StepBar({
 	onJump,
 	top,
 }: {
-	/** 1–4; 0 draws the bar without the progress (the preview, "Sent"). */
+	/** 1–4; 0 draws the bar without the progress. */
 	step: number;
 	/** The furthest step reached; its name and every one before open it (phase902). */
 	reached?: number;

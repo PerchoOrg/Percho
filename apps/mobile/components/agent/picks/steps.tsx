@@ -562,7 +562,7 @@ export function StepName({
 
 export type Letter = { title: string; note: string };
 
-/** The clients as chips to switch between — the message and the preview share it. */
+/** The clients as chips to switch between, on the message. */
 export function ClientSwitch({
 	clients,
 	active,
@@ -702,8 +702,8 @@ export function StepMessage({
 /**
  * The client's page as they will see it, drawn in the app (phase904): the
  * agent's picture, the letter's title and note, then each community — cover,
- * name, three figures on one line, the agent's note. Send picks' preview and
- * a sent list's Preview both draw it.
+ * name, three figures on one line, the agent's note. A sent list's Preview
+ * draws it.
  */
 export function ClientPage({
 	agent,
@@ -753,88 +753,6 @@ export function ClientPage({
 					</View>
 				</View>
 			))}
-		</View>
-	);
-}
-
-/**
- * The page the client will open, drawn here before it goes (phase902; owner:
- * 「最后一页写preview and send preview里应该也有option去share」): the letter,
- * then each community — cover, name, its three figures, the agent's line.
- */
-export function StepPreview({
-	agent,
-	clients,
-	active,
-	onActive,
-	sent,
-	greeting,
-	letter,
-	places,
-	reasons,
-}: {
-	agent: AgentCard | null;
-	clients: readonly string[];
-	active: number;
-	onActive: (i: number) => void;
-	sent: readonly string[];
-	greeting: (client: string) => string;
-	letter: Letter;
-	places: readonly PickTile[];
-	reasons: Readonly<Record<string, string>>;
-}) {
-	return (
-		<>
-			<Text style={s.previewLabel}>
-				WHAT {greeting(clients[active] ?? "").toUpperCase()} SEES
-			</Text>
-			<ClientSwitch
-				clients={clients}
-				active={active}
-				onActive={onActive}
-				sent={sent}
-				greeting={greeting}
-			/>
-			<ClientPage
-				agent={agent}
-				letter={letter}
-				places={places}
-				reasons={reasons}
-			/>
-		</>
-	);
-}
-
-// ─── Sent ───────────────────────────────────────────────────────────────────
-
-export function StepSent({
-	clients,
-	name,
-}: { clients: readonly string[]; name: string }) {
-	return (
-		<View style={s.done}>
-			<View style={[s.doneMark, ui.soft]}>
-				<Text style={s.doneMarkTxt}>✓</Text>
-			</View>
-			<Text style={s.doneTitle}>
-				Sent to {clients.length} {clients.length === 1 ? "client" : "clients"}
-			</Text>
-			<Text style={s.doneLine}>“{name}” is saved in your picks.</Text>
-			<View style={ui.card}>
-				{clients.map((c, i) => (
-					<View key={c} style={[ui.row, i === 0 && ui.rowFirst]}>
-						<View style={s.avatar}>
-							<Text style={s.initials}>{initials(c)}</Text>
-						</View>
-						<View style={ui.rowText}>
-							<Text style={ui.rowTitle} numberOfLines={1}>
-								{c}
-							</Text>
-							<Text style={s.sentTxt}>Sent</Text>
-						</View>
-					</View>
-				))}
-			</View>
 		</View>
 	);
 }
@@ -1138,12 +1056,6 @@ const s = StyleSheet.create({
 		paddingVertical: 14,
 		marginTop: 4,
 	},
-	previewLabel: {
-		...textStyles.caption,
-		color: colors.ink3,
-		marginTop: 8,
-		marginBottom: 10,
-	},
 	page: {
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
@@ -1194,28 +1106,4 @@ const s = StyleSheet.create({
 		color: colors.ink,
 		flex: 1,
 	},
-	done: { paddingTop: 40 },
-	doneMark: {
-		width: 68,
-		height: 68,
-		borderRadius: 34,
-		alignItems: "center",
-		justifyContent: "center",
-		alignSelf: "center",
-	},
-	doneMarkTxt: { fontSize: 30, color: colors.accent, fontWeight: "700" },
-	doneTitle: {
-		...textStyles.title2,
-		color: colors.ink,
-		textAlign: "center",
-		marginTop: 16,
-	},
-	doneLine: {
-		...textStyles.footnote,
-		color: colors.ink2,
-		textAlign: "center",
-		marginTop: 6,
-		marginBottom: 20,
-	},
-	sentTxt: { ...textStyles.footnote, color: colors.accent, fontWeight: "600" },
 });

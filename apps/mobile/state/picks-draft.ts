@@ -21,8 +21,8 @@ import type { PickTile, SavedPicks } from "../lib/agent/api";
 
 export type DraftLetter = { title: string; note: string };
 
-/** 1–4 the steps, 5 the preview, 6 "Sent". */
-export type DraftStep = 1 | 2 | 3 | 4 | 5 | 6;
+/** The four steps; Done ends the flow and clears the draft (phase911). */
+export type DraftStep = 1 | 2 | 3 | 4;
 
 export interface PicksDraft {
 	userId: string | null;
@@ -121,7 +121,7 @@ export const usePicksDraft = create<DraftState>()(
 export function draftInProgress(d: PicksDraft, userId: string | null): boolean {
 	return (
 		d.userId === userId &&
-		d.step < 6 &&
+		d.step <= 4 &&
 		(d.clients.length > 0 || d.ticked.length > 0)
 	);
 }
