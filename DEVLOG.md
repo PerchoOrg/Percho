@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 07:05 UTC — phase938: About redone in one shape — title, then a row per part
+
+_First written as phase937; that number went to the city film cards first._
+
+**Objective**: owner on phase934's About: 「about页面太乱了 你再重新做一下」.
+**Found**: phase934 gave every part its own shape — a split hero, grey band with a lead card and two cards, a four-column row, two white cards on grey, a two-column pair, a grey contact band — and the background flipped grey/white five times. Six shapes in one page read as a patchwork (the landing v1 lesson, the other way round).
+**Actions**: `app/(site)/about/page.tsx` rewritten: eyebrow, title and one lede across the `wrap`; then five `Row`s (`<section className="about-row">`: name left, words right) — The problem, What Percho does (one line, then the four as a ruled list: A tour / The facts / The homes / For you, then the agents and builders line), What Percho is not, Where we are going (`VISION` in green, then today and next in one paragraph), Get in touch. All white, no cards. `site.css`: phase934's `about-*` and `.made.four` replaced by `.about`, `.about-head`, `.about-row`, `.about-does`, `.about-vision`; the row grid is the text pages' (260 px + up to 720 px, 72 px apart from 900 px), so About and Privacy line up.
+**Decisions**: words cut to two or three short paragraphs a part; the claims are phase934's (no new ones). The broker and fair-housing lines kept word for word.
+**Resolution**: typecheck, biome clean; checked on local `next dev` at 1280 and 500 wide.
+
 ## 2026-12-11 06:45 UTC — phase937: fewer city film cards — no years, one a line, a figure once; Roswell preview v3 has 6
 
 **Objective**: owner on v2's fifteen cards (phase936): 「矫枉过正 不要凑 频率太高了」.
