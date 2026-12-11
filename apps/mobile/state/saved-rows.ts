@@ -1,5 +1,4 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
-import { rangeWords } from "@percho/shared/finder";
 import type { PlaceGlance } from "@percho/shared/glance";
 /**
  * What each saved id resolved to — the Saved tab's cards, kept (phase465).
@@ -25,7 +24,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { communityDetailUrl, listingDetailUrl } from "../lib/api/base";
-import { formatPrice, glanceFact, specsLine } from "../lib/saved/rows";
+import { type PlaceLines, communityLines, homeLines } from "../lib/place/lines";
+import { formatPrice, specsLine } from "../lib/saved/rows";
 import type { ShelfEntry } from "../lib/saved/shelves";
 import { type SavedItem, useSavedStore } from "./saved";
 
@@ -41,10 +41,11 @@ export type SavedRow =
 			thumbUrl?: string;
 			href: string;
 			mlsNumber?: string;
-			/** Its card's figures, for the flat views. Communities only. */
-			fact?: string;
-			/** "$450K – $900K" from its page (phase776). Communities only. */
-			priceRange?: string;
+			/**
+			 * Name, where, figures (phase958). Absent on a row kept from an
+			 * older build until it is fetched again — once a launch.
+			 */
+			lines?: PlaceLines;
 			center?: { lat: number; lng: number };
 	  }
 	| { status: "gone" }
@@ -106,6 +107,7 @@ async function fetchRow(item: SavedItem): Promise<SavedRow> {
 				thumbUrl: d.photos[0]?.url,
 				href: `/listing/${d.id}`,
 				...(d.mlsNumber ? { mlsNumber: d.mlsNumber } : {}),
+				lines: homeLines(d),
 			};
 		}
 		const d = (await res.json()) as {
@@ -118,9 +120,8 @@ async function fetchRow(item: SavedItem): Promise<SavedRow> {
 			glance?: PlaceGlance;
 			profile?: Pick<CommunityProfile, "priceRange">;
 		};
-		const fact = glanceFact(d.glance);
-		const range = d.profile?.priceRange;
 		const place = d.glance?.place;
+		const range = d.profile?.priceRange;
 		return {
 			status: "ready",
 			title: d.name,
@@ -131,8 +132,13 @@ async function fetchRow(item: SavedItem): Promise<SavedRow> {
 			place: placeOf(d.city),
 			thumbUrl: d.heroUrl,
 			href: `/community/${d.slug}`,
-			...(fact ? { fact } : {}),
-			...(range ? { priceRange: rangeWords(range) } : {}),
+			lines: communityLines({
+				name: d.name,
+				city: d.city,
+				state: d.state,
+				...(range ? { priceRange: range } : {}),
+				...(d.glance ? { glance: d.glance } : {}),
+			}),
 			...(d.center ? { center: d.center } : {}),
 		};
 	} catch {

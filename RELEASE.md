@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-11
+- App: Search and Saved now show every community, city and home the same way: its name, where it is, then its price in green and its key figures. A community shows the same price range everywhere, and its kind is a small "Community" / "City" / "Home" label
 - Community Picks: the page a client gets, on the website and in the app, no longer has the link to compare the neighborhoods side by side
 - App: Canton is the newest city, with its own city tour — the mill on the Etowah River, the river park, the reservoir, downtown, the new Cherokee High campus, the drive to Atlanta and what homes cost, with the figures shown on screen as they are said
 - App: Roswell's card shows the drive to downtown again, beside its price and schools

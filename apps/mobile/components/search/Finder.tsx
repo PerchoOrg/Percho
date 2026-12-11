@@ -6,7 +6,6 @@ import {
 	moreCount,
 	nearPlaces,
 	priceWords,
-	rangeWords,
 	whereWords,
 } from "@percho/shared/finder";
 /**
@@ -37,12 +36,12 @@ import {
 	View,
 } from "react-native";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
+import { communityLines, figuresLine, tileLines } from "../../lib/place/lines";
 import { foundAmong } from "../../lib/search/finder-answer";
 import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-import { PlaceTile } from "../PlaceTile";
-import { KindTag } from "../saved/SavedViews";
+import { PlaceTag, PlaceTile } from "../PlaceTile";
 import { FinderSheet, type FinderSheetName } from "./FinderSheet";
 
 /** A community with what the finder reads off it. */
@@ -245,12 +244,12 @@ export function Finder({
 }
 
 /**
- * A community: its cover, its name, its city and what homes there ask — the
- * shared `PlaceTile`, which the Saved tab's grid draws too (phase772), with
- * Saved's "Community" tag on the cover (phase774, owner: 「Search 应该显示
- * community tag similar to saved」). The
- * school grade's letter stood at the end of the line until phase744 (owner,
- * 2026-12-07: 「结果preview去掉学校评级的字母」).
+ * A community: its cover and the three lines of `lib/place/lines.ts`
+ * (phase958) — the shared `PlaceTile`, which the Saved tab's grid draws too
+ * (phase772), with Saved's "Community" tag on the cover (phase774, owner:
+ * 「Search 应该显示community tag similar to saved」). No school grade: the
+ * owner took its letter off in phase744 (2026-12-07: 「结果preview去掉学校评
+ * 级的字母」), which `tileLines` keeps for every tile.
  */
 function Tile({
 	entry,
@@ -263,20 +262,16 @@ function Tile({
 	onLayout?: (box: GuideBox) => void;
 }) {
 	const { card } = entry;
-	const cells = card.glance?.cells ?? [];
-	// The range where FMLS has one (phase776), else the card's own figure.
-	const price = card.priceRange ? rangeWords(card.priceRange) : cells[0]?.value;
+	const lines = tileLines(communityLines(card), "community");
 	return (
 		<PlaceTile
 			style={styles.tile}
 			imageUrl={card.heroUrl}
-			title={card.name}
-			line={card.city}
-			{...(price ? { price } : {})}
-			corner={<KindTag kind="community" onPhoto />}
+			lines={lines}
+			corner={<PlaceTag word="Community" />}
 			onPress={onPress}
 			{...(onLayout ? { onLayout } : {})}
-			accessibilityLabel={`${card.name}, ${card.city}${price ? `, ${price}` : ""}. Watch`}
+			accessibilityLabel={`${lines.name}, ${lines.where}, ${figuresLine(lines)}. Watch`}
 		/>
 	);
 }

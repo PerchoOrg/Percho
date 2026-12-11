@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 22:45 UTC — phase958: Search and Saved write every place in three lines
+
+**Objective**: owner on `/demos/place-rows-v3`: 「改」.
+**Actions** (`apps/mobile` only):
+- `lib/place/lines.ts` (new, tested): `communityLines` / `cityLines` / `homeLines` → name, where, price, figures. One money format (`$535K`, `$2.1M`, ranges `$535K–$746K`); a community's price is its range wherever shown, else its card's `$` figure; every figure carries no-break spaces so a wrap moves it whole. `tileLines` cuts a tile to the price (a home: price, beds, baths).
+- `components/PlaceTile.tsx`: name / where / figures (price green 600), radius 14; `PlaceTag` — the kind as a sentence-case word on a light chip, replacing `KindTag`'s uppercase tracked pill (removed). `components/PlaceRow.tsx` (new): 60 pt thumb radius 10, the same lines, optional kind word leading line two, hairline rule, no chevron.
+- Saved: Grid → `PlaceTile` + tag; List → `PlaceRow` with the kind word, no box; City shelves → the grid's tile at 150 wide (was a third card shape with no price). `state/saved-rows.ts` keeps `lines` on each row (`fact` / `priceRange` gone); a row kept from an older build draws its name and old line until its once-a-launch refetch.
+- Search: Finder tile → `communityLines` + tag; typed results → `PlaceRow` (cities with the pool's glance when it has one, communities, homes by address with price green); group heads sentence case; school squares 60/10 to match; map rail cards hold `PlaceRow` with the kind word, 300 wide (was 248).
+**Decisions**: two things the demos drew were left out because they overturn earlier rulings: the Finder tile keeps its "Community" tag (phase774, 「Search 应该显示community tag similar to saved」) and no tile prints the school grade (phase744, 「结果preview去掉学校评级的字母」) — rows do.
+**Verified**: `pnpm typecheck` clean; `pnpm test` 133 files / 1422 passed; biome clean on every changed file (the package's 8 lint errors are on main already: app.json, feed.tsx, agent/new.tsx, contact.ts, around.test.ts, probe-session.ts). Not seen on a device — no simulator here.
+**Next**: his look on the phone (Metro). Map labels still inherit uppercase from `caption` — untouched.
+
 ## 2026-12-11 22:35 UTC — phase959: Community Picks drop the compare link
 
 **Objective**: owner: 「Buyer community pick页面去掉compare side by side link」.
@@ -29,21 +41,21 @@ rotation, not on the way in.
 **Decisions**: removed on both surfaces — the app screen is the web page drawn natively (phase919) and its button said "as the web page offers". The compare screens themselves (`/compare-communities`) stay; Saved still opens them. `appLink` stays — Tours, More and Similar use it.
 **Next steps**: the app side reaches TestFlight / production only with the next OTA.
 
-## 2026-12-12 00:30 UTC — phase958: demo v3 — word tags, one line fewer
+## 2026-12-11 22:24 UTC — phase958: demo v3 — word tags, one line fewer
 
 **Objective**: owner on v2's marks: 「不好 不要图标 还是文字tag」.
 **Actions**: `apps/web/public/demos/place-rows-v3/index.html` — v1 against v3 on Saved Grid / List / City and the map rail. Tiles: a small white word tag on the photo's top-left ("Community" / "City" / "Home", sentence case, radius 6 — not v0's uppercase pill). Rows (thumb too small for a tag): the word leads line two in ink 600, "Community · Suwanee, GA". "Home for sale" → "Home". Finder grid and typed-search rows carry no tag (all communities / grouped by kind).
 **Decisions**: marks dropped for good (memory: kind labels are words). v2's page stays up as the record.
 **Not done**: no app code — awaits 「做」.
 
-## 2026-12-12 00:10 UTC — phase958: demo v2 — marks instead of kind words
+## 2026-12-11 22:18 UTC — phase958: demo v2 — marks instead of kind words
 
 **Objective**: owner on v1: 「community city home能做成某种不用文字但是能让人一眼就知道的tag或者符号吗？文字有点多」.
 **Actions**: `apps/web/public/demos/place-rows-v2/index.html` — three filled grey marks (one house = home, two houses = community, buildings of uneven height = city), drawn two ways against v1's word line: A, the mark in front of the name (one line fewer per item); B, the mark on a white disc at the photo's top-left. Shown on Saved Grid, Saved List, map rail; the Saved Filter menu carries mark + word, which is where the marks are learned.
 **Decisions**: grey, not green — green stays the price. No mark on the Finder grid (every tile there is a community). Typed-search group heads stay words. `react-native-svg` is already a dependency, so the marks need nothing new.
 **Not done**: no app code — awaits his pick (A or B) and 「做」.
 
-## 2026-12-11 23:40 UTC — phase958: demo — one way to write a place on Search and Saved
+## 2026-12-11 22:10 UTC — phase958: demo — one way to write a place on Search and Saved
 
 **Objective**: owner: 「search 和saved 页面里的community和city 还有home tag price 等等看上去有点乱糟糟的 能不能设计一个统一的样式 给我看demo」.
 **Found** (inventory of both tabs): the same community is drawn five ways — Finder tile (`PlaceTile`, sold range `$2.08M – $3.63M`), typed-search row (`glance.cells[0]`, `$589K` — for The River Club that is the Suwanee-wide figure), map rail card (no price), Saved List (`glanceFact`, bold 12 pt), Saved City shelf card (no price). Prices come in five formats and six colour/weight/position treatments; homes show specs on Search and the shelf but not in Saved Grid/List; location reads "Suwanee" / "Suwanee, GA" / "Suwanee, GA · Forsyth County"; five photo sizes and radii; uppercase pill kind tags only on some surfaces.

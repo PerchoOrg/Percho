@@ -26,6 +26,7 @@
  * name: the order is your own history, which is the only ranking this tab has
  * ever claimed.
  */
+import type { PlaceLines } from "../place/lines";
 
 /** A save that has resolved far enough to know where it belongs. */
 export interface ShelfEntry {
@@ -43,14 +44,15 @@ export interface ShelfEntry {
 	href?: string;
 	/** FMLS listing number, FMLS homes only (IDX rule 13.7.b). */
 	mlsNumber?: string;
-	/** `area` only: "Suwanee, GA · Gwinnett County", as above its card. */
+	/** Name, where, figures — how every view writes it (phase958). */
+	lines?: PlaceLines;
+	/**
+	 * `area` only, kept from builds before phase958: "Suwanee, GA · Gwinnett
+	 * County". Read only when `lines` is missing.
+	 */
 	placeLine?: string;
 	/** `area` only: the lens key, for `/compare-areas`. Absent outside metro. */
 	areaKey?: string;
-	/** What the place's own page found, in a line — see `communityFact`. */
-	fact?: string;
-	/** A community's "$450K – $900K" (phase776); the grid prints it over `fact`'s price. */
-	priceRange?: string;
 	/** Where it is, for the map view. */
 	center?: { lat: number; lng: number };
 }
@@ -58,8 +60,7 @@ export interface ShelfEntry {
 export interface ShelfCard {
 	id: string;
 	kind: "listing" | "community";
-	title: string;
-	sub: string;
+	lines: PlaceLines;
 	thumbUrl?: string;
 	href: string;
 	mlsNumber?: string;
@@ -79,6 +80,16 @@ export interface Shelves {
 	unplaced: ShelfEntry[];
 }
 
+/**
+ * An entry's three lines. A save kept from a build before phase958 has none
+ * until it is fetched again (once a launch): its name and the line it had.
+ */
+export function linesOf(e: ShelfEntry): PlaceLines {
+	if (e.lines) return e.lines;
+	const name = (e.kind === "area" ? e.place : e.title) ?? "";
+	return { name, where: e.sub ?? e.placeLine ?? "", figures: [] };
+}
+
 /** The card face of an entry, or null when it has not resolved to one. */
 function toCard(e: ShelfEntry): ShelfCard | null {
 	if (e.kind === "area") return null;
@@ -86,8 +97,7 @@ function toCard(e: ShelfEntry): ShelfCard | null {
 	return {
 		id: e.id,
 		kind: e.kind,
-		title: e.title,
-		sub: e.sub ?? "",
+		lines: linesOf(e),
 		...(e.thumbUrl ? { thumbUrl: e.thumbUrl } : {}),
 		href: e.href,
 		...(e.mlsNumber ? { mlsNumber: e.mlsNumber } : {}),
@@ -155,20 +165,7 @@ export function shelfListingIds(shelf: Shelf): string[] {
 export interface SavedTile {
 	id: string;
 	kind: ShelfEntry["kind"];
-	title: string;
-	/** The line above its card for a city or a community; a home's town. */
-	sub: string;
-	fact?: string;
-	/**
-	 * The grid's line under the name (phase772), the Search finder's: a
-	 * community's city, a city's county, a home's rooms.
-	 */
-	where: string;
-	/**
-	 * What homes there ask: a community's range (phase776), else the price in
-	 * `fact`, for a city or a community.
-	 */
-	price?: string;
+	lines: PlaceLines;
 	thumbUrl?: string;
 	href?: string;
 	center?: { lat: number; lng: number };
@@ -181,36 +178,11 @@ export function buildTiles(entries: readonly ShelfEntry[]): SavedTile[] {
 	return entries.flatMap((e): SavedTile[] => {
 		const title = e.kind === "area" ? e.place : e.title;
 		if (!e.place || !title) return [];
-		// The line above the place's own card for a city or a community; a
-		// home's town.
-		const sub =
-			e.kind === "area"
-				? (e.placeLine ?? "")
-				: e.kind === "community"
-					? e.sub || e.place
-					: e.place;
-		// A city's line reads "Suwanee, GA · Gwinnett County" and its name is
-		// already the title: the county is what is left to say.
-		const where =
-			e.kind === "area"
-				? (sub.split(" · ").at(-1) ?? "")
-				: e.kind === "community"
-					? e.place
-					: sub;
-		// `glanceFact` leaves a price as it is, so it is the part with a "$".
-		const price =
-			e.kind === "listing"
-				? undefined
-				: (e.priceRange ?? e.fact?.split(" · ").find((p) => p.startsWith("$")));
 		return [
 			{
 				id: e.id,
 				kind: e.kind,
-				title,
-				sub,
-				where,
-				...(price ? { price } : {}),
-				...(e.fact ? { fact: e.fact } : {}),
+				lines: linesOf(e),
 				...(e.thumbUrl ? { thumbUrl: e.thumbUrl } : {}),
 				...(e.href ? { href: e.href } : {}),
 				...(e.center ? { center: e.center } : {}),
