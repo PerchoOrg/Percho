@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 23:10 UTC — phase960: Atlanta on show (v1, ce66cc45)
+
+**Objective**: owner on v1: 「上线」.
+**Actions**: `film:review live atlanta-ga --city` from the reference worktree → "on show — ce66cc45"; the city went active with it. Production `GET /api/mobile/city/atlanta-ga` → 200, serves e0a43039…; `GET /api/mobile/feed` → `city:atlanta-ga` glance `$440K · 90.5% graduate in 4 years · 13 min drive to the airport` (phase960's fallback). RELEASE.md under 2026-12-11.
+**Left as found**: v1's findings are in the film on show — airport 13 min at rush too, Concourse D rendering, street sweeper with the worker's face, Inman Park aerial with an agent's red labels, Fox Theatre display car, Georgia Tech in Schools and no elementary, Forbes "#2" from a world list, ends on Tech Tower.
+**Not done**: `community:safety --cities` for Atlanta's `city-safety.json` entry.
+**Next steps**: the next city when he names it (by the phase729 ranking: Woodstock, then Hoschton/Braselton).
+
 ## 2026-12-11 22:46 UTC — phase960: Atlanta by the city pipeline — off air, review page; a city on downtown is not measured to it
 
 **Objective**: owner: 「下一个city atlanta」 — the city he had deferred (A one film / B per-neighbourhood films, 2026-12-10). Naming it as "the next city" taken as A: one city film by the pipeline, neighbourhoods in Homes.
