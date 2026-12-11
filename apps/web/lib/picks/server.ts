@@ -13,6 +13,7 @@
  */
 import type { AgentRow } from '@/lib/agent-films/server';
 import { agentCard } from '@/lib/agent-films/server';
+import { fetchCityAround, fetchCommunityAround } from '@/lib/communities/around';
 import { findCommunities } from '@/lib/feed/finder';
 import { loadCatalogue } from '@/lib/feed/ranked/catalogue';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
@@ -25,6 +26,7 @@ import { photoPublicUrl } from '@/lib/supabase/storage';
 import type { PickFilters } from '@/lib/zod/community-picks';
 import type { FinderKind, PriceBand } from '@percho/shared/finder';
 import { letterNote, letterTitle } from '@percho/shared/picks';
+import { type PickExplore, shapeExplore } from './explore';
 import {
   type BuyerPick,
   buyerPicks,
@@ -1162,4 +1164,33 @@ export async function picksForEmail(email: string): Promise<BuyerPick[]> {
     ]),
   );
   return buyerPicks(rows, agents, reactions, covers, siteOrigin());
+}
+
+// ─── What a card opens under its figures (phase920) ──────────────────────────
+
+/**
+ * The Highlights, Map and Tools of one place of an open list — the page the
+ * app shows after that place's film, read by the builders the app's own
+ * routes use (`/api/mobile/community/<id>/around?film=1`,
+ * `/api/mobile/city/<slug>/around`). Null when the list is closed or does not
+ * hold the place. Shaped by `./explore.ts`.
+ */
+export async function placeExplore(code: string, placeId: string): Promise<PickExplore | null> {
+  const row = await openByCode(code);
+  if (!row) return null;
+  if (row.community_ids.includes(placeId)) {
+    const around = await fetchCommunityAround(placeId, { withFilm: true });
+    return around ? shapeExplore(around) : null;
+  }
+  if (!row.city_ids.includes(placeId)) return null;
+  // A list names a city by its unit ("city:suwanee-ga"); its page by the city's slug.
+  const { data: city, error } = await createUncachedServiceClient()
+    .from('cities')
+    .select('slug')
+    .eq('geo_unit_id', placeId)
+    .maybeSingle();
+  if (error) throw new Error(`cities read: ${error.message}`);
+  if (!city) return null;
+  const around = await fetchCityAround(city.slug);
+  return around ? shapeExplore(around) : null;
 }

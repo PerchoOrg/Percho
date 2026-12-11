@@ -151,3 +151,12 @@ export const pickFollowSchema = z.object({
   /** A field people do not see; a bot fills it. */
   website: z.string().max(200).optional(),
 });
+
+/**
+ * `GET /api/picks/<code>/explore/<placeId>` (phase920): what a card opens
+ * under its figures. The place is a community's uuid or a city's id.
+ */
+export const pickExploreParamsSchema = z.object({
+  code: pickCodeSchema,
+  placeId,
+});

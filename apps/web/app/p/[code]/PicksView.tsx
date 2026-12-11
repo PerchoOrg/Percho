@@ -15,6 +15,7 @@ import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import type { WatchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { PlaceExplore } from './PlaceExplore';
 
 type OpenPage = Extract<PickPage, { closed: false }>;
 type Verdict = 'like' | 'pass' | null;
@@ -255,6 +256,9 @@ function PlaceCard({
             return <Figure key={f} value={m?.[1] ?? f} label={m?.[2] ?? ''} />;
           })}
         </div>
+
+        {/* What the app shows after the film (phase920), opened in the card. */}
+        <PlaceExplore code={code} placeId={place.id} />
 
         {/* A city (phase916) is its film, figures and answers; homes are its communities'. */}
         {place.kind === 'city' ? null : homes.length > 0 ? (
