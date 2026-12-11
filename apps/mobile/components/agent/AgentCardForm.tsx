@@ -238,7 +238,11 @@ export function AgentCardForm({
 				autoComplete="email"
 				textContentType="emailAddress"
 			/>
-			<Text style={styles.hint}>A phone number or an email is enough.</Text>
+			{/* The join screen's; not on the Account page (phase942, owner:
+			    「去掉account 里的 a phone number or an email is enough」). */}
+			{auto ? null : (
+				<Text style={styles.hint}>A phone number or an email is enough.</Text>
+			)}
 			<Field
 				label="Licence no. (optional)"
 				value={licence}

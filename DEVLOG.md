@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 07:10 UTC — phase942: Account — "Settings" holds Personal Voice; no phone-or-email hint
+
+**Objective**: owner: 「去掉account 里的 a phone number or an email is enough / 下面subtitle 的account 改成settings personal voice放到setting里面」.
+**Actions**: `components/agent/AgentCardForm.tsx` — the "A phone number or an email is enough." line shows only with a `cta` (the join screen), not on the self-saving Account form. `app/account.tsx` — the head under the card reads "Settings"; Personal Voice (Ready · Re-record ›) is that card's first row, above Change password and Sign out, instead of a card of its own between the form and the head.
+**Resolution**: mobile typecheck 0 errors; biome clean on both files; vitest 1407 passed. Not seen on a device.
+**Next steps**: his look on the phone.
+
 ## 2026-12-11 07:20 UTC — phase939: About is three paragraphs — who Percho is and what it does
 
 **Objective**: owner on phase938: 「第一段format只占据了左边 太复杂了 就写三段话 就行了 focus 在 who are we and what we do」.
