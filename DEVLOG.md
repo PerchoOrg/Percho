@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:49 UTC — phase907.1: Johns Creek stays on its live film — the owner prefers it to the pipeline's
+
+**Decision**: owner on `demos/jc-city-film-compare-v1`: 「不上线 现在的我感觉更好」. Live a502e510 stays; the preview cut 73e8f7b4 stays off air on the inactive `johns-creek-ga-preview`.
+**My read of why**: the live script carries hard facts in every line — U.S. News #1 in Georgia / #5 in America, Bobby Jones's Atlanta Athletic Club, Medley's October opening, the summer concerts, school ranks and a 97% graduation rate. The pipeline's has less to say: `profile` found no current ranking, Medley and Newtown Park had too few usable photos to be chosen, and only the high schools had photos. The gap is material and figures, not the writing.
+**Next, if the owner wants it**: rankings for the Overview and photos of the places research marked hero before the script is written.
+
 ## 2026-12-11 03:45 UTC — phase904.1: step 4's letter restored with Preview + Send at its foot; step 3 is the name and "+ Agent note"; the draft is a state in Community Picks; a sent list's in-app preview; no "for you" titles
 
 **Objective**: owner on phase904 (Metro): 「不是communities for you 是communities for client names」; 「name section - remove "name these picks", just use the default one but make it ediable, remove "a line on each optional", dont say "write a line" instead say "+ agent note"」; 「message 你做错了 不是把主体变成2 buttons, 是把底部的preview and send 拆成两个 之前的message内容找回来」; 「agent 页面的draft 放到community picks 下面 是一个draft state」; 「what they received - 换一个preview button 在这个页面里 并且有没有可能同时做一个in app preview?」.
