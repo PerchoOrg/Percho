@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 16:40 UTC — phase948: Lawrenceville on show (v4, 162c1149)
+
+**Objective**: owner on v3: 「第三第四基本就是一个照片」 meant the Female Seminary's aerial and front, both by day — I had taken it for the courthouse day/night pair and fixed that instead (owner: 「why？？？ … 先解释为啥不听我说的」). Then 「不要改规则 就把一张照片拿掉 拼好给我看 一分钱不要花」, then 「上线」.
+**Actions**: the Seminary's front photo (c8a6e0f7) taken out of line 2 in `cities.profile.film` by hand (aerial 7449f7f2 kept); `--steps plan,generate,assemble --run 57f962f2 --no-seedance`: 23 shots, 1 clip re-rendered locally, narration "11/11 line(s) … on no model, every line voiced before"; assembly 162c1149, Stream f3be18be…, 112 s. Page `demos/lawrenceville-city-review-v4` (v3 beside v4). `film:review live lawrenceville-ga --city` → "on show — 162c1149"; the city went active with it. Production `GET /api/mobile/city/lawrenceville-ga` serves f3be18be…. RELEASE.md under 2026-12-11.
+**Left as found**: v3's findings (Purple Deck twice, SouthLawn's sand lot under $1,613, $350,600 over a row of shops, people on the stands, 9 cards) are in the film on show — not asked.
+**Learned**: read the owner's "the Nth photo" against the cut's frames before naming the pair back to him.
+
 ## 2026-12-11 16:15 UTC — phase948: one photo per scene, two shots of a place a line — Lawrenceville v3
 
 **Objective**: owner on v2: 「前三张全都是同一个建筑？」「第三第四基本就是一个照片？」, then 「可以」 to two rules (not the third, a same-façade scene rule).
