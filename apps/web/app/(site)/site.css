@@ -1269,25 +1269,18 @@ html:has(.site) {
   color: var(--ink2);
 }
 
-/* Community Picks: the client's page, drawn, beside the four steps. It follows the white
+/* Community Picks: the client's page, drawn — the letter's head over three place cards side
+   by side (a row that scrolls sideways on a phone) — then the four steps. It follows the white
    hero, so a hairline marks where it starts. */
 .site .picks-band {
   border-top: 1px solid var(--line);
 }
-.site .picks {
-  margin-top: 36px;
-  display: grid;
-  gap: 34px;
-  align-items: start;
-}
 .site .pick-page {
-  width: 100%;
-  max-width: 340px;
-  justify-self: center;
-  overflow: hidden;
+  margin-top: 36px;
+  padding: 20px 0 22px;
   border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line), 0 24px 50px -26px rgba(0, 0, 0, 0.3);
+  background: var(--well);
+  overflow: hidden;
   font-size: 13px;
   line-height: 1.35;
 }
@@ -1301,20 +1294,22 @@ html:has(.site) {
   font-style: normal;
   font-weight: 700;
 }
+.site .pick-head {
+  max-width: 560px;
+  padding: 0 18px;
+}
 .site .pick-agent {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 16px 14px 10px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
 }
 .site .pick-agent i {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   font-size: 12px;
 }
 .site .pick-agent div {
-  flex: 1;
   min-width: 0;
 }
 .site .pick-agent b,
@@ -1334,24 +1329,39 @@ html:has(.site) {
   font-style: normal;
   font-weight: 600;
 }
-.site .pick-body {
-  padding: 14px;
+.site .pick-agent em:first-of-type {
+  margin-left: 6px;
 }
 .site .pick-title {
   display: block;
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 .site .pick-crit {
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink2);
 }
+.site .pick-cards {
+  margin-top: 16px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 80%;
+  gap: 12px;
+  padding: 0 18px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 18px;
+  scrollbar-width: none;
+}
 .site .pick-card {
-  margin-top: 12px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 16px;
+  background: #fff;
   overflow: hidden;
 }
 .site .pick-cover {
@@ -1366,18 +1376,20 @@ html:has(.site) {
   position: absolute;
   left: 10px;
   bottom: 10px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 .site .pick-in {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 10px 11px 12px;
 }
 .site .pick-in > b {
-  display: block;
   font-size: 16px;
 }
 .site .pick-place {
@@ -1399,7 +1411,7 @@ html:has(.site) {
   font-size: 8px;
 }
 .site .pick-figs {
-  margin-top: 8px;
+  margin: 8px 0 auto;
   display: flex;
   gap: 5px;
 }
@@ -1417,30 +1429,40 @@ html:has(.site) {
   color: var(--ink);
 }
 .site .pick-homes {
-  margin-top: 9px;
+  margin-top: 10px;
+  padding: 9px 0;
+  border: 1.5px solid var(--green);
+  border-radius: 10px;
+  text-align: center;
   font-weight: 600;
   color: var(--green);
 }
 .site .pick-say {
-  margin-top: 10px;
+  margin-top: 8px;
   display: flex;
   gap: 5px;
 }
 .site .pick-say span {
   flex: 1;
-  padding: 10px 0;
+  padding: 9px 0;
   border: 1.5px solid var(--line);
   border-radius: 12px;
   text-align: center;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
 }
-.site .pick-say .on {
+.site .pick-say .like {
   border-color: #ff3b4e;
   background: #fff1f2;
   color: #b3261e;
 }
+.site .pick-say .pass {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
 .site .pick-how {
+  margin-top: 30px;
   display: grid;
   counter-reset: p;
 }
@@ -1474,10 +1496,29 @@ html:has(.site) {
   color: var(--ink2);
 }
 @media (min-width: 900px) {
-  .site .picks {
-    grid-template-columns: 340px 1fr;
-    gap: 64px;
-    align-items: center;
+  .site .pick-page {
+    padding: 30px 0 30px;
+  }
+  .site .pick-head {
+    padding: 0 30px;
+  }
+  .site .pick-cards {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 0 30px;
+    overflow: visible;
+  }
+  .site .pick-how {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+  .site .pick-how li {
+    padding: 56px 0 0;
+    border-top: 2px solid var(--green);
+  }
+  .site .pick-how li::before {
+    top: 14px;
   }
 }
 
