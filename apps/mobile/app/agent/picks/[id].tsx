@@ -201,7 +201,7 @@ export default function PickScreen() {
 				<View style={styles.stats}>
 					<Stat value={`${pick.liked}`} label="liked" tone="like" />
 					<Stat
-						value={`${pick.watched} of ${pick.communities}`}
+						value={`${pick.watched} of ${pick.communities + (pick.cities ?? 0)}`}
 						label="tours watched"
 					/>
 					<Stat

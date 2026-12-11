@@ -68,6 +68,7 @@ export function PicksView({
   }, [page.code, preview]);
 
   const { agent } = page;
+  const communities = page.places.filter((p) => p.kind === 'community').length;
   return (
     <Previewing.Provider value={preview}>
       <main className="min-h-[100dvh] bg-white text-[#111]">
@@ -119,12 +120,15 @@ export function PicksView({
             ))}
           </div>
 
-          <Follow
-            code={page.code}
-            count={page.places.length}
-            agentFirst={agent.name.split(' ')[0] ?? agent.name}
-            cta={cta}
-          />
+          {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
+          {communities > 0 ? (
+            <Follow
+              code={page.code}
+              count={communities}
+              agentFirst={agent.name.split(' ')[0] ?? agent.name}
+              cta={cta}
+            />
+          ) : null}
 
           <a
             href={cta.href}
@@ -227,7 +231,7 @@ function PlaceCard({
           {place.film ? (
             <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/65 py-2 pr-4 pl-3 text-[15px] font-semibold text-white">
               <PlayIcon />
-              Explore this neighborhood
+              {place.kind === 'city' ? 'Explore this city' : 'Explore this neighborhood'}
             </span>
           ) : null}
         </button>
@@ -252,7 +256,8 @@ function PlaceCard({
           })}
         </div>
 
-        {homes.length > 0 ? (
+        {/* A city (phase916) is its film, figures and answers; homes are its communities'. */}
+        {place.kind === 'city' ? null : homes.length > 0 ? (
           <button
             type="button"
             onClick={() => setHomesOpen((o) => !o)}

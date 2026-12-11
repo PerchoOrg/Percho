@@ -75,6 +75,7 @@ import {
 	listSavedPicks,
 	previewPicks,
 	sendPicks,
+	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
 import { glanceLine, sendText } from "../../../lib/agent/picks";
@@ -123,12 +124,20 @@ export default function SendPicksScreen() {
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
 	/** Every filmed community, for the Community dropdown, the cities and saved picks' covers. */
 	const [catalogue, setCatalogue] = useState<PickTile[] | null>(null);
+	/**
+	 * The filmed cities the City filter names, each a pick of its own film
+	 * (phase916; owner: 「city 选1」, 「有可能只推动了几个城市」); and every one, for
+	 * saved picks' covers and tiles.
+	 */
+	const [foundCities, setFoundCities] = useState<PickTile[]>([]);
+	const [allCities, setAllCities] = useState<PickTile[]>([]);
 
 	useEffect(() => {
 		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
-		void previewPicks(NO_FILTERS, "all").then((r) =>
-			setCatalogue(r.ok ? r.data.places : []),
-		);
+		void previewPicks(NO_FILTERS, "all").then((r) => {
+			setCatalogue(r.ok ? r.data.places : []);
+			setAllCities(r.ok ? (r.data.cities ?? []) : []);
+		});
 	}, []);
 
 	// ── 1 ──
@@ -195,6 +204,7 @@ export default function SendPicksScreen() {
 				setFinding(false);
 				if (!r.ok) return;
 				setFound(r.data.places);
+				setFoundCities(r.data.cities ?? []);
 				patchDraft(userId, { titleHint: r.data.title });
 			});
 		}, 250);
@@ -204,7 +214,17 @@ export default function SendPicksScreen() {
 	const tileOf = (id: string) =>
 		d.tiles[id] ??
 		found?.find((t) => t.id === id) ??
-		catalogue?.find((t) => t.id === id);
+		catalogue?.find((t) => t.id === id) ??
+		allCities.find((t) => t.id === id);
+	/** The ticked places as the server keeps them, and how many of each for the title. */
+	const placesNow = () => {
+		const cur = now();
+		return splitPlaces(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id));
+	};
+	const titleFor = (client: string) => {
+		const { communityIds, cityIds } = placesNow();
+		return letterTitle(client, communityIds.length, cityIds.length);
+	};
 	const chosenTiles = d.ticked.flatMap((id) => tileOf(id) ?? []);
 
 	const toggleTick = (id: string) => {
@@ -232,7 +252,7 @@ export default function SendPicksScreen() {
 			const letters = { ...now().letters };
 			for (const c of now().clients) {
 				letters[c] ??= {
-					title: letterTitle(c, now().ticked.length),
+					title: titleFor(c),
 					note: letterNote(c, agent?.name ?? ""),
 				};
 			}
@@ -251,18 +271,19 @@ export default function SendPicksScreen() {
 	/** That client's list, made at their first send or brought up to date. */
 	const listFor = async (client: string): Promise<PickDetail | null> => {
 		const cur = now();
+		const places = placesNow();
 		const letter = cur.letters[client] ?? {
-			title: letterTitle(client, cur.ticked.length),
+			title: titleFor(client),
 			note: letterNote(client, agent?.name ?? ""),
 		};
-		const title = letter.title.trim() || letterTitle(client, cur.ticked.length);
+		const title = letter.title.trim() || titleFor(client);
 		const existing = cur.lists[client];
 		if (existing) {
 			const r = await updatePick(existing, {
 				title,
 				note: letter.note || null,
 				watchNew: cur.watchNew,
-				communityIds: cur.ticked,
+				...places,
 				reasons: cur.reasons,
 			});
 			return r.ok ? r.data.pick : null;
@@ -275,7 +296,7 @@ export default function SendPicksScreen() {
 					"Community picks",
 				filters: cur.filters,
 				kind: cur.kind,
-				communityIds: cur.ticked,
+				...places,
 				reasons: cur.reasons,
 			},
 			clients: [{ name: client, title, note: letter.note }],
@@ -399,7 +420,7 @@ export default function SendPicksScreen() {
 						mode={d.mode}
 						onMode={(mode) => set({ mode })}
 						saved={saved}
-						coverOf={(id) => catalogue?.find((t) => t.id === id)?.cover}
+						coverOf={(id) => tileOf(id)?.cover}
 						onOpenSaved={(id) =>
 							router.push({
 								pathname: "/agent/picks/saved/[id]",
@@ -408,7 +429,7 @@ export default function SendPicksScreen() {
 						}
 						onUseSaved={(p) => {
 							const tiles = Object.fromEntries(
-								p.communityIds.flatMap((id) => {
+								[...(p.cityIds ?? []), ...p.communityIds].flatMap((id) => {
 									const tile = tileOf(id);
 									return tile ? [[id, tile] as const] : [];
 								}),
@@ -422,6 +443,7 @@ export default function SendPicksScreen() {
 						filters={d.filters}
 						onSheet={setSheet}
 						found={found}
+						cities={d.filters.where.length > 0 ? foundCities : []}
 						finding={finding}
 						ticked={d.ticked}
 						onToggle={toggleTick}

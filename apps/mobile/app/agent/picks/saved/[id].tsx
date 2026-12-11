@@ -11,7 +11,7 @@
  *   · Edit: rename it, change a line, take a community out;
  *   · Delete: lists already sent keep working.
  */
-import { PICKS_REASON_MAX } from "@percho/shared/picks";
+import { PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -34,6 +34,7 @@ import {
 	type SavedDetail,
 	deleteSavedPicks,
 	getSavedPicks,
+	splitPlaces,
 	updateSavedPicks,
 } from "../../../../lib/agent/api";
 import { figuresLine } from "../../../../lib/agent/picks";
@@ -95,9 +96,11 @@ export default function SavedPicksScreen() {
 		setBusy(true);
 		const r = await updateSavedPicks(saved.id, {
 			name: name.trim() || saved.name,
-			communityIds: saved.places
-				.filter((p) => kept.includes(p.id))
-				.map((p) => p.id),
+			// Cities apart from communities, as the server keeps them (phase916).
+			...splitPlaces(
+				saved.places.filter((p) => kept.includes(p.id)).map((p) => p.id),
+				(pid) => saved.places.find((p) => p.id === pid),
+			),
 			reasons,
 		});
 		setBusy(false);
@@ -185,8 +188,10 @@ export default function SavedPicksScreen() {
 						<Text style={styles.name}>{saved.name}</Text>
 					)}
 					<Text style={ui.rowSub}>
-						{saved.places.length}{" "}
-						{saved.places.length === 1 ? "community" : "communities"}
+						{placesWords(
+							saved.places.filter((p) => p.kind !== "city").length,
+							saved.places.filter((p) => p.kind === "city").length,
+						)}
 						{saved.sentTo > 0
 							? ` · sent to ${saved.sentTo} ${saved.sentTo === 1 ? "client" : "clients"}`
 							: ""}

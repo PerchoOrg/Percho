@@ -196,6 +196,7 @@ export type Database = {
       agent_saved_picks: {
         Row: {
           agent_id: string
+          city_ids: string[]
           community_ids: string[]
           created_at: string
           filters: Json
@@ -207,6 +208,7 @@ export type Database = {
         }
         Insert: {
           agent_id: string
+          city_ids?: string[]
           community_ids: string[]
           created_at?: string
           filters: Json
@@ -218,6 +220,7 @@ export type Database = {
         }
         Update: {
           agent_id?: string
+          city_ids?: string[]
           community_ids?: string[]
           created_at?: string
           filters?: Json
@@ -1565,6 +1568,48 @@ export type Database = {
           },
         ]
       }
+      community_pick_city_reactions: {
+        Row: {
+          city_id: string
+          note: string | null
+          pick_id: string
+          updated_at: string
+          verdict: string | null
+          watched_at: string | null
+        }
+        Insert: {
+          city_id: string
+          note?: string | null
+          pick_id: string
+          updated_at?: string
+          verdict?: string | null
+          watched_at?: string | null
+        }
+        Update: {
+          city_id?: string
+          note?: string | null
+          pick_id?: string
+          updated_at?: string
+          verdict?: string | null
+          watched_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_pick_city_reactions_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "city_geo_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_pick_city_reactions_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_pick_reactions: {
         Row: {
           community_id: string
@@ -1614,6 +1659,7 @@ export type Database = {
         Row: {
           agent_id: string
           agent_told: string[]
+          city_ids: string[]
           client_name: string
           closed_at: string | null
           code: string
@@ -1637,6 +1683,7 @@ export type Database = {
         Insert: {
           agent_id: string
           agent_told?: string[]
+          city_ids?: string[]
           client_name: string
           closed_at?: string | null
           code: string
@@ -1660,6 +1707,7 @@ export type Database = {
         Update: {
           agent_id?: string
           agent_told?: string[]
+          city_ids?: string[]
           client_name?: string
           closed_at?: string | null
           code?: string

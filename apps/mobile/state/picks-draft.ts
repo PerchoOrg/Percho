@@ -139,7 +139,7 @@ export function fromSaved(
 		savedId: saved.id,
 		filters: { ...NO_FILTERS, ...saved.filters },
 		kind: saved.kind,
-		ticked: saved.communityIds,
+		ticked: [...(saved.cityIds ?? []), ...saved.communityIds],
 		tiles: { ...tiles },
 		reasons: saved.reasons,
 		name: saved.name,

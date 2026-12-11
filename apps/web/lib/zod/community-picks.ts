@@ -53,20 +53,32 @@ const note = z.string().trim().max(1000);
 
 const uuid = z.string().uuid();
 
+/** At least one place and at most ten, communities and cities together (phase916). */
+const placesInBounds = (v: {
+  communityIds?: string[] | undefined;
+  cityIds?: string[] | undefined;
+}) => {
+  const n = (v.communityIds?.length ?? 0) + (v.cityIds?.length ?? 0);
+  return n >= 1 && n <= PICKS_MAX;
+};
+
 /**
  * New picks (phase893): the saved picks they come from — new, or one the
  * agent saved before and may have changed — and the clients, each with their
  * own title and note.
  */
 export const pickCreateSchema = z.object({
-  saved: z.object({
-    id: uuid.optional(),
-    name: z.string().trim().min(1).max(120),
-    filters: pickFiltersSchema,
-    kind: z.enum(kindKeys).default('all'),
-    communityIds: z.array(uuid).min(1).max(PICKS_MAX),
-    reasons: z.record(uuid, z.string().max(PICKS_REASON_MAX)).default({}),
-  }),
+  saved: z
+    .object({
+      id: uuid.optional(),
+      name: z.string().trim().min(1).max(120),
+      filters: pickFiltersSchema,
+      kind: z.enum(kindKeys).default('all'),
+      communityIds: z.array(uuid).max(PICKS_MAX).default([]),
+      cityIds: z.array(uuid).max(PICKS_MAX).default([]),
+      reasons: z.record(uuid, z.string().max(PICKS_REASON_MAX)).default({}),
+    })
+    .refine(placesInBounds, { message: 'one to ten places' }),
   clients: z
     .array(
       z.object({
@@ -84,7 +96,8 @@ export const pickCreateSchema = z.object({
 export const savedPatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
-    communityIds: z.array(z.string().uuid()).min(1).max(PICKS_MAX),
+    communityIds: z.array(z.string().uuid()).max(PICKS_MAX),
+    cityIds: z.array(z.string().uuid()).max(PICKS_MAX),
     reasons: z.record(z.string().uuid(), z.string().max(PICKS_REASON_MAX)),
   })
   .partial();
@@ -94,7 +107,8 @@ export const pickPatchSchema = z
     clientName: z.string().trim().min(1).max(80),
     title: z.string().trim().min(1).max(120),
     note: note.nullable(),
-    communityIds: z.array(z.string().uuid()).min(1).max(PICKS_MAX),
+    communityIds: z.array(z.string().uuid()).max(PICKS_MAX),
+    cityIds: z.array(z.string().uuid()).max(PICKS_MAX),
     watchNew: z.boolean(),
     closed: z.boolean(),
     reasons: z.record(z.string().uuid(), z.string().max(PICKS_REASON_MAX)),
@@ -111,6 +125,7 @@ export const pickSendSchema = z.object({
 
 export const pickCodeSchema = z.string().regex(/^[a-z0-9]{6,16}$/);
 
+/** `communityId` names a city of the list too (phase916). */
 export const pickReactSchema = z.object({
   communityId: z.string().uuid(),
   /** null takes a heart or a pass back. */
