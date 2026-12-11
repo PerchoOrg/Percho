@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 06:50 UTC — phase934: About tells the problem, the answer and where Percho is going; text pages as wide as the rest; `/agents` hero keeps two buttons
+
+**Objective**: owner 「agents 只留后两个buttons」; 「about 页面 去掉Where the facts come from， 文字不要只在左边 可以多讲讲我们的vision current situation or problems, and our solutions」; then 「landing page里的其他文字子页面也follow这个格式」.
+**Actions**: `/agents` hero: "Get the iPhone app" removed; "See Community Picks" is the filled button, "See Spotlights" the outlined one (the app button stays at the page's end and in the bar). `/about` rewritten in the site's bands: hero (title left, what Percho does right) → The problem (grey; three cards: a listing stops at the property line, seeing a place takes a trip, the facts are scattered) → What Percho does (four in a row: tour, facts, homes for sale, more of what you like; a line for agents and builders with links) → What Percho is, and is not (two cards; the broker and fair-housing lines kept word for word) → Where we are going (`VISION`, Today / Next) → Get in touch. `FACT_SOURCES` left on `/` only. `LegalLayout` (privacy, terms, fair housing, credits, contact): title across the `wrap`, then from 900 px a sticky "On this page" list on the left — built on the server from the page's own `<h2>`s, each given an id (number dropped from the slug) — and the text at 720 px on the right; below 900 px the list is hidden. `site.css`: `.prose.legal` rules moved to `.legal .prose`, `.legal-*`, `.about-*`, `.made.four`.
+**Decisions**: About's words follow the standing lines — no word on how tours are made, no counts of what is covered, "beside the listing sites, not in place of them" (owner 2026-12-03: 「我们不会替代zillow」). "More of what you like" is the feed following likes and passes, which it does. The copy is mine and new: his to edit.
+**Resolution**: typecheck, biome clean on the four files; `/about`, `/privacy`, `/contact`, `/agents` checked on local `next dev` at 1280.
+**Next steps**: merge on his word; look at About and a text page on a phone.
+
 ## 2026-12-11 06:35 UTC — phase936: a card for every figure a city film says — Roswell preview v2, 4 cards → 15
 
 _Written as phase929, which another session had already merged (/agents Community Picks); renumbered before merging._
