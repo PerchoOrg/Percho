@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:55 UTC — phase925: `/agents` tells Community Picks
+
+**Objective**: owner 「更新agent landing page关于新的community picks feature」.
+**Actions**: `app/(site)/agents/page.tsx` — a Community Picks band right under the hero (the Agent tab's first button, so second on the page): the client's `/p/<code>` page drawn (`PicksPage`, aria-hidden, as the Spotlight picker is) beside four steps (`PICKS_HOW`: choose the client then the places; say why — drafted title and letter, a line per place; they answer on the page, no app; you see what they did and new homes in budget come to you first). Start step 3 is now "Send picks, share, or make a Spotlight" with the Agent tab's labels; FAQ: cost line names Community Picks, plus "Does my client need the app?". `site.css` — `.picks-band` (hairline, since it follows the white hero) and the `pick-*` classes; one column on phones, 340 px + text from 900 px.
+**Decisions**: drawn, not a screenshot — real lists belong to real agents and clients. Emily Carter and "Lily & Tom" are invented, as Emily already is on the page; Windward's figures are its card's own from production ($1M asking, A+ schools, 3 min to GA-400); criteria words in `criteriaWords`' form. Cover is `p7.jpg` (the lake), not the hero's clubhouse poster, so the two pictures one above the other differ. The Map tab is not shown or promised — it needs `NEXT_PUBLIC_MAPKIT_TOKEN`, not yet set.
+**Issues**: the page says "nothing … promised beyond what the app does today", but the Agent tab and Send picks (phase890 on) have not been OTA'd — the last production OTA is phase887.1. Until one goes out, an agent who installs from this page finds no Send picks.
+**Resolution**: typecheck clean; biome clean on both files (`pnpm lint` still has its pre-existing errors elsewhere). Checked on a local `next dev` in headless Chrome at 1280 wide. Not merged.
+**Next steps**: merge on his word, ideally together with the OTA that brings the Agent tab; then RELEASE.md.
+
 ## 2026-12-11 05:38 UTC — phase923 + phase924: Highlights / Map / Tools on the client's page; "N more ›" on the Agent tab
 
 **Objective**: owner 「网页上有没有可能显示我们app里卡片结束后的highlights 地图和tools？」 → map provider put to him → 「地图按你说的推荐方案」 (Apple MapKit JS). And 「agent页面 community picks没有显示完需要下面一个标注 more或者翻页之类的」.

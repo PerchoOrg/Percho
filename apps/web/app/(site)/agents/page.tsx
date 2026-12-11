@@ -33,6 +33,82 @@ const STRIP = [
 /** The drawn voice sample's bars, in percent of their height (each differs: it is the key). */
 const WAVE = [22, 48, 74, 40, 92, 60, 30, 82, 52, 68, 26, 58, 86, 44, 20];
 
+/** Community Picks (phase888 on) as the agent does it and the client answers it. */
+const PICKS_HOW = [
+  {
+    title: 'Choose the client, then the places',
+    text: 'Filter by city, price and kind of home, or start from picks you saved. Up to ten neighborhoods and cities.',
+  },
+  {
+    title: 'Say why, in your words',
+    text: 'Percho drafts the title and a short letter signed by you. Add a line under any neighborhood.',
+  },
+  {
+    title: 'They answer on the page',
+    text: 'Each tour plays right there. They tap Like or Not for us, or leave you a note. No app needed.',
+  },
+  {
+    title: 'You see what they did',
+    text: 'Each list shows if it was opened and what they liked. When a new home in their budget comes on, Percho tells you first, and you send it.',
+  },
+] as const;
+
+/**
+ * The client's page of a Community Picks list (`/p/<code>`), drawn rather than
+ * captured: Emily's clients are invented, as she is; Windward's figures are its
+ * card's own (production, 2026-12-11).
+ */
+function PicksPage() {
+  return (
+    <div className="pick-page" aria-hidden="true">
+      <div className="pick-agent">
+        <i>EC</i>
+        <div>
+          <b>Emily Carter</b>
+          <span>Northside Realty</span>
+        </div>
+        <em>Text</em>
+        <em>Call</em>
+      </div>
+      <div className="pick-body">
+        <b className="pick-title">Lily &amp; Tom, 3 neighborhoods I&apos;d love to show you</b>
+        <p className="pick-crit">Houses · $750K – $1.5M</p>
+        <div className="pick-card">
+          <div className="pick-cover">
+            <img src={`${MEDIA}/p7.jpg`} alt="" />
+            <span>▶ Watch the tour</span>
+          </div>
+          <div className="pick-in">
+            <b>Windward</b>
+            <span className="pick-place">Alpharetta, GA</span>
+            <p className="pick-why">
+              <i>EC</i>“The lake is why people stay.”
+            </p>
+            <div className="pick-figs">
+              {[
+                ['$1M', 'asking'],
+                ['A+', 'schools'],
+                ['3 min', 'to GA-400'],
+              ].map(([v, l]) => (
+                <span key={l}>
+                  <b>{v}</b>
+                  {l}
+                </span>
+              ))}
+            </div>
+            <p className="pick-homes">4 homes for sale in your budget ›</p>
+            <div className="pick-say">
+              <span className="on">♥ Like</span>
+              <span>✕ Not for us</span>
+              <span>Note</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * `/agents` — the Agents tab (phase811). Everything an agent does is in the
  * iOS app (owner, 2026-11-28), so the page explains and sends them there; it
@@ -77,6 +153,28 @@ export default function AgentsPage() {
               An example Neighborhood Spotlight. It ends on the agent&apos;s card.
             </figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="band picks-band" id="picks">
+        <div className="wrap">
+          <p className="eyebrow">Community Picks</p>
+          <h2 className="mid">A short list for each client, in one link.</h2>
+          <p className="sub">
+            Pick the neighborhoods that fit what your client wants. They watch each tour, tell you
+            what they think, and see the homes for sale in their budget.
+          </p>
+          <div className="picks">
+            <PicksPage />
+            <ol className="pick-how">
+              {PICKS_HOW.map((s) => (
+                <li key={s.title}>
+                  <b>{s.title}</b>
+                  <span>{s.text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -271,9 +369,10 @@ export default function AgentsPage() {
               </span>
             </li>
             <li>
-              <b>Share, or make a Spotlight</b>
+              <b>Send picks, share, or make a Spotlight</b>
               <span>
-                Open any neighborhood and tap share. Or tap New spotlight and pick your photos.
+                On the Agent tab, tap Send picks to a client or New spotlight. Or open any
+                neighborhood and tap share.
               </span>
             </li>
           </ol>
@@ -287,7 +386,11 @@ export default function AgentsPage() {
             items={[
               {
                 q: 'What does it cost?',
-                a: 'Getting the app, sharing tours and making a Spotlight cost nothing today.',
+                a: 'Getting the app, sending Community Picks, sharing tours and making a Spotlight cost nothing today.',
+              },
+              {
+                q: 'Does my client need the app for Community Picks?',
+                a: 'No. The link opens as a page on any phone, where the tours play and they answer. If they sign up for Percho with the email they gave on that page, the picks are in their app too.',
               },
               {
                 q: 'Is my name on what I share?',

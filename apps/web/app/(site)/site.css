@@ -1269,6 +1269,218 @@ html:has(.site) {
   color: var(--ink2);
 }
 
+/* Community Picks: the client's page, drawn, beside the four steps. It follows the white
+   hero, so a hairline marks where it starts. */
+.site .picks-band {
+  border-top: 1px solid var(--line);
+}
+.site .picks {
+  margin-top: 36px;
+  display: grid;
+  gap: 34px;
+  align-items: start;
+}
+.site .pick-page {
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 50px -26px rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.site .pick-page i {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #d9e3de;
+  font-style: normal;
+  font-weight: 700;
+}
+.site .pick-agent {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 14px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.site .pick-agent i {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+.site .pick-agent div {
+  flex: 1;
+  min-width: 0;
+}
+.site .pick-agent b,
+.site .pick-agent span {
+  display: block;
+}
+.site .pick-agent span {
+  font-size: 11px;
+  color: var(--ink2);
+}
+.site .pick-agent em {
+  padding: 3px 9px;
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+  color: var(--green);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+.site .pick-body {
+  padding: 14px;
+}
+.site .pick-title {
+  display: block;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.site .pick-crit {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--ink2);
+}
+.site .pick-card {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.site .pick-cover {
+  position: relative;
+}
+.site .pick-cover img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.site .pick-cover span {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.site .pick-in {
+  padding: 10px 11px 12px;
+}
+.site .pick-in > b {
+  display: block;
+  font-size: 16px;
+}
+.site .pick-place {
+  font-size: 11px;
+  color: var(--ink2);
+}
+.site .pick-why {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f2f2f2;
+}
+.site .pick-why i {
+  width: 20px;
+  height: 20px;
+  font-size: 8px;
+}
+.site .pick-figs {
+  margin-top: 8px;
+  display: flex;
+  gap: 5px;
+}
+.site .pick-figs span {
+  flex: 1;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: #f2f2f2;
+  font-size: 10px;
+  color: var(--ink2);
+}
+.site .pick-figs b {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+.site .pick-homes {
+  margin-top: 9px;
+  font-weight: 600;
+  color: var(--green);
+}
+.site .pick-say {
+  margin-top: 10px;
+  display: flex;
+  gap: 5px;
+}
+.site .pick-say span {
+  flex: 1;
+  padding: 10px 0;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.site .pick-say .on {
+  border-color: #ff3b4e;
+  background: #fff1f2;
+  color: #b3261e;
+}
+.site .pick-how {
+  display: grid;
+  counter-reset: p;
+}
+.site .pick-how li {
+  list-style: none;
+  counter-increment: p;
+  position: relative;
+  padding: 18px 0 18px 44px;
+  border-top: 1px solid var(--line);
+}
+.site .pick-how li::before {
+  content: counter(p);
+  position: absolute;
+  left: 0;
+  top: 15px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--green);
+}
+.site .pick-how b {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.site .pick-how span {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--ink2);
+}
+@media (min-width: 900px) {
+  .site .picks {
+    grid-template-columns: 340px 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+}
+
 /* share: the link and the file, side by side */
 .site .ways {
   margin-top: 34px;
