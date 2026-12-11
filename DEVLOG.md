@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:16 UTC — phase918: picks named for what they hold; buyers read their picks in the app
+
+**Objective**: owner 「只有city在picks里 起名就city 混合就both 只有community 就community」 and 「作为buyer from your agent picks 要in app 查看 不要跳转到网页最好」.
+**Actions**: shared `picksName(clients, filters, places)` — "City picks for …", "City & community picks for …", "Community picks for …" (test in `letter.test.ts`); the app passes the draft's counts (`placeCounts` beside `splitPlaces` in `lib/agent/api.ts`) in Send picks and the Agent tab's draft row. `GET /api/picks/<code>` (public, as `/p/<code>`; per-IP limit 60/min) returns `pickPage`. App: `app/picks/[code].tsx` — the list drawn natively: agent row (Text / Call, else Email), title as `PageTitle` (phase915's bar), note, criteria, then each place: its film playing in place (`SpotlightPlayer` gained `onStart`, which posts `seen … watched`), the agent's line, three figures, "Explore this neighborhood / city ›" to the place's own page in the app (highlights, map, tools), homes in budget (a community's) opening `/listing/[id]` with the FMLS tag and office, and Like / Not for us / Note posting to the page's own `react` route. Opening the screen posts `seen`, as the page does. FROM YOUR AGENT rows push this screen instead of the browser sheet.
+**Decisions**: no account sent with these calls — the code is the right, as on the web; the buyer's answers stay the client's answers on that list.
+**Issues**: not seen on a device (no simulator here); his look on Metro is the check.
+**Next steps**: owner asked whether the web page can show the after-film highlights / map / tools — answered with a plan (map needs a web map provider; his call). Also asked 「not opened 就是draft？」 — a list made by Create picks but never shared shows as sent / not opened; offered to show those as drafts.
+
 ## 2026-12-11 05:07 UTC — phase918: Johns Creek preview v3 — every figure card on the shot where its figure is said
 
 **Run** (ff37bdee, `--steps script,plan,generate,assemble --no-seedance`, once): script one draft, 11 lines, 33 shots of 13 places, 106 s planned (the cut runs to 122 s), Overview → Homes → Life → Schools → Commute; generate 6 new clips, 7 re-rendered, 3 Seedance shots as Ken Burns; assemble c88b7cf8, Stream 65adbf2b…, off air on the inactive preview city.
