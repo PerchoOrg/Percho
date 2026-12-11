@@ -38,12 +38,13 @@ import {
  *     "gone" signal and renders as such, at the foot.
  *
  * ── Views, as of phase386 ───────────────────────────────────────────────────
- * Owner: "saved 重新设计一下 支持多种视图". The shelves above are one of three
+ * Owner: "saved 重新设计一下 支持多种视图". The shelves above were one of three
  * ways to lay the same shortlist out, switched under the title and remembered
  * (`state/saved-view.ts`): Towns (the shelves), Grid (photographs) and List
- * (compact rows). The two new ones are flat — a saved area is a tile of its
- * own there — and each tile carries a line of what its page found. Filter and
- * Select work the same in all three. A fourth, Map, was taken out in phase502:
+ * (rows). Towns became the Filter's "Where" in phase961 (owner: 「city可以放
+ * 到filter里」): pick a city and Grid or List shows only what is saved there.
+ * Grid and List are flat — a saved area is a tile of its own — and write a
+ * save in the same words (phase961, 「saved list 和grid保持文字一致格式」). A fourth, Map, was taken out in phase502:
  * its map-over-a-rail-of-cards is the Search map's own preview now
  * (`components/search/MapRail.tsx`, phase503).
  *
@@ -51,7 +52,6 @@ import {
  * is kept on the device and fetched as soon as the saved list is known, so the
  * tab opens drawn; a kept row is fetched again each launch.
  */
-import { fmlsNumberLabel } from "@percho/shared/fmls";
 import type { Area } from "@percho/shared/lenses";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -65,7 +65,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import { PlaceTag, PlaceTile } from "../../components/PlaceTile";
 import { SavedGrid, SavedList } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
@@ -83,16 +82,13 @@ import {
 } from "../../lib/city/compare-visuals";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
-import { KIND_WORD, cityLines, tileLines } from "../../lib/place/lines";
+import { cityLines } from "../../lib/place/lines";
 import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type SavedTile,
-	type Shelf,
 	type ShelfEntry,
 	buildShelves,
 	buildTiles,
-	shelfCountLine,
-	shelfListingIds,
 } from "../../lib/saved/shelves";
 import { useAuthStore } from "../../state/auth";
 import { useFunnelStore } from "../../state/funnel";
@@ -177,6 +173,11 @@ export default function SavedTab() {
 	const rows = useSavedRowsStore((s) => s.rows);
 	const keptAreas = useSavedRowsStore((s) => s.areas);
 	const [filter, setFilter] = useState<Filter>("all");
+	/**
+	 * The one city the shortlist is narrowed to, or null (phase961, owner:
+	 * 「city可以放到filter里」 — it was a view of its own, a shelf per city).
+	 */
+	const [town, setTown] = useState<string | null>(null);
 	const view = useSavedViewStore((s) => s.view);
 	const setView = useSavedViewStore((s) => s.setView);
 	const [popOpen, setPopOpen] = useState(false);
@@ -286,11 +287,31 @@ export default function SavedTab() {
 		}
 	}, [entries]);
 
+	/** The cities the saves are in, with how many — the filter's second list. */
+	const towns = useMemo(() => {
+		const n = new Map<string, number>();
+		for (const e of entries) {
+			if (e.place) n.set(e.place, (n.get(e.place) ?? 0) + 1);
+		}
+		return [...n];
+	}, [entries]);
+	// The city's last save removed: back to every city.
+	const shownTown = town && towns.some(([t]) => t === town) ? town : null;
+
 	const shownEntries = useMemo(
 		() =>
-			filter === "all" ? entries : entries.filter((e) => e.kind === filter),
-		[entries, filter],
+			entries.filter(
+				(e) =>
+					(filter === "all" || e.kind === filter) &&
+					(shownTown === null || e.place === shownTown),
+			),
+		[entries, filter, shownTown],
 	);
+	/** What the Filter button says: "Filter", or what it is narrowed to. */
+	const filterWords =
+		[filter === "all" ? null : FILTER_LABEL[filter], shownTown]
+			.filter(Boolean)
+			.join(" · ") || null;
 	const { shelves, unplaced } = useMemo(
 		() => buildShelves(shownEntries),
 		[shownEntries],
@@ -510,15 +531,18 @@ export default function SavedTab() {
 					style={[
 						styles.iconBtn,
 						styles.filterBtn,
-						filter !== "all" && styles.iconBtnOn,
+						!!filterWords && styles.iconBtnOn,
 					]}
 					onPress={() => setPopOpen((o) => !o)}
 					accessibilityRole="button"
 					accessibilityLabel="Filter saved items"
 					accessibilityState={{ expanded: popOpen }}
 				>
-					<Text style={[styles.iconTxt, filter !== "all" && styles.iconTxtOn]}>
-						{filter === "all" ? "Filter" : FILTER_LABEL[filter]}
+					<Text
+						style={[styles.iconTxt, !!filterWords && styles.iconTxtOn]}
+						numberOfLines={1}
+					>
+						{filterWords ?? "Filter"}
 					</Text>
 				</Pressable>
 			</View>
@@ -529,17 +553,6 @@ export default function SavedTab() {
 					paddingBottom: insets.bottom + (selecting ? 108 : 24),
 				}}
 			>
-				{view === "towns" &&
-					shelves.map((shelf) => (
-						<ShelfBlock
-							key={shelf.place}
-							shelf={shelf}
-							selecting={selecting}
-							picked={picked}
-							lockedKind={lockedKind}
-							onPick={togglePick}
-						/>
-					))}
 				{view === "grid" && <SavedGrid {...flat} />}
 				{view === "list" && tiles.length > 0 && <SavedList {...flat} />}
 
@@ -548,7 +561,9 @@ export default function SavedTab() {
 				    over a column of spinners would be a lie that corrects itself. */}
 				{shelves.length === 0 && unplaced.length === 0 && (
 					<Text style={styles.note}>
-						Nothing saved under {FILTER_LABEL[filter].toLowerCase()} yet.
+						{shownTown
+							? `Nothing saved in ${shownTown}${filter === "all" ? "" : ` under ${FILTER_LABEL[filter].toLowerCase()}`} yet.`
+							: `Nothing saved under ${FILTER_LABEL[filter].toLowerCase()} yet.`}
 					</Text>
 				)}
 
@@ -584,37 +599,71 @@ export default function SavedTab() {
 						accessibilityRole="button"
 						accessibilityLabel="Close filter"
 					/>
-					<View style={[styles.pop, { top: popTop + 6 }]}>
+					<ScrollView
+						style={[styles.pop, { top: popTop + 6 }]}
+						contentContainerStyle={styles.popIn}
+					>
 						{FILTERS.map((f) => {
 							const n =
 								f === "all"
 									? items.length
 									: items.filter((i) => i.kind === f).length;
+							// Everything is everything: it lets go of the city too.
+							const on = filter === f && (f !== "all" || shownTown === null);
 							return (
 								<Pressable
 									key={f}
 									style={styles.popRow}
 									onPress={() => {
 										setFilter(f);
+										if (f === "all") setTown(null);
 										setPopOpen(false);
 									}}
 									accessibilityRole="button"
-									accessibilityState={{ selected: filter === f }}
+									accessibilityState={{ selected: on }}
 								>
-									<Text
-										style={[styles.popTxt, filter === f && styles.popTxtOn]}
-									>
+									<Text style={[styles.popTxt, on && styles.popTxtOn]}>
 										{FILTER_LABEL[f]}
 									</Text>
-									<Text
-										style={filter === f ? styles.popTxtOn : styles.popCount}
-									>
-										{filter === f ? "✓" : n}
+									<Text style={on ? styles.popTxtOn : styles.popCount}>
+										{on ? "✓" : n}
 									</Text>
 								</Pressable>
 							);
 						})}
-					</View>
+						{/* The cities, where the saves are in more than one. A tap
+						    narrows to that city; a second tap lets go. */}
+						{towns.length > 1 && (
+							<>
+								<Text style={styles.popHead}>Where</Text>
+								{towns.map(([t, n]) => {
+									const on = shownTown === t;
+									return (
+										<Pressable
+											key={t}
+											style={styles.popRow}
+											onPress={() => {
+												setTown(on ? null : t);
+												setPopOpen(false);
+											}}
+											accessibilityRole="button"
+											accessibilityState={{ selected: on }}
+										>
+											<Text
+												style={[styles.popTxt, on && styles.popTxtOn]}
+												numberOfLines={1}
+											>
+												{t}
+											</Text>
+											<Text style={on ? styles.popTxtOn : styles.popCount}>
+												{on ? "✓" : n}
+											</Text>
+										</Pressable>
+									);
+								})}
+							</>
+						)}
+					</ScrollView>
 				</>
 			)}
 
@@ -655,132 +704,6 @@ export default function SavedTab() {
 						<Text style={styles.barBtnTxt}>Get the take</Text>
 					</Pressable>
 				</View>
-			)}
-		</View>
-	);
-}
-
-/** One town: a header (the saved area, when there is one) and its rail. */
-function ShelfBlock({
-	shelf,
-	selecting,
-	picked,
-	lockedKind,
-	onPick,
-}: {
-	shelf: Shelf;
-	selecting: boolean;
-	picked: string[];
-	lockedKind: ShelfEntry["kind"] | null;
-	onPick: (id: string, kind: ShelfEntry["kind"]) => void;
-}) {
-	const counts = shelfCountLine(shelf);
-	const homes = shelfListingIds(shelf);
-	const area = shelf.area;
-	// The header is only a control when this town is itself a saved area:
-	// otherwise it is a label for a group, with nothing behind it to open.
-	const headerPicked = area ? picked.includes(area.id) : false;
-	const headerDim =
-		selecting && area ? lockedKind !== null && lockedKind !== "area" : false;
-
-	return (
-		<View style={styles.shelf}>
-			{/* The name block and the Compare shortcut are SIBLINGS, never nested.
-			    Two overlapping press targets is how phase268 lost every tap inside
-			    a community outline to the county underneath it, and a disabled
-			    outer Pressable does not reliably stop an inner one from firing. */}
-			<View style={styles.sHead}>
-				<Pressable
-					style={[styles.sHeadL, headerDim && styles.dim]}
-					disabled={!area || headerDim}
-					onPress={() => {
-						if (!area) return;
-						if (selecting) return onPick(area.id, "area");
-						router.navigate({
-							pathname: "/(tabs)/search",
-							params: { focus: areaUnitId(area.id) },
-						});
-					}}
-					accessibilityRole={
-						selecting && area ? "checkbox" : area ? "button" : "header"
-					}
-					accessibilityState={
-						selecting && area ? { checked: headerPicked } : undefined
-					}
-					accessibilityLabel={shelf.place}
-				>
-					<View style={styles.sNameRow}>
-						{selecting && area && (
-							<View style={[styles.tickSm, headerPicked && styles.tickOn]}>
-								{headerPicked && <Text style={styles.tickMark}>✓</Text>}
-							</View>
-						)}
-						<Text style={styles.sName} numberOfLines={1}>
-							{shelf.place}
-						</Text>
-						{!!area && <Text style={styles.sSaved}>◆ saved</Text>}
-					</View>
-					{!!counts && (
-						<Text style={styles.sMeta} numberOfLines={2}>
-							{counts}
-						</Text>
-					)}
-				</Pressable>
-				{/* A shelf's own shortcut: the homes in THIS town, which is the
-				    comparison a buyer standing in one place actually wants. */}
-				{!selecting && homes.length >= COMPARE_MIN && (
-					<Pressable
-						onPress={() =>
-							router.push({
-								pathname: "/compare",
-								params: { ids: homes.slice(0, COMPARE_MAX).join(",") },
-							})
-						}
-						hitSlop={8}
-						accessibilityRole="button"
-					>
-						{/* "these" is doing real work: it scopes the shortcut to this
-						    town, so its existence stops implying that comparing is a
-						    within-town act. Across towns is Select, which says so. */}
-						<Text style={styles.sCompare}>
-							Compare these {Math.min(homes.length, COMPARE_MAX)} ›
-						</Text>
-					</Pressable>
-				)}
-			</View>
-
-			{shelf.cards.length > 0 && (
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={styles.rail}
-				>
-					{shelf.cards.map((c) => {
-						const on = picked.includes(c.id);
-						const dim =
-							selecting && lockedKind !== null && lockedKind !== c.kind;
-						const foot = fmlsNumberLabel(c.mlsNumber);
-						// The grid's tile, narrower (phase958): the same three lines.
-						return (
-							<PlaceTile
-								key={c.id}
-								style={styles.card}
-								{...(c.thumbUrl ? { imageUrl: c.thumbUrl } : {})}
-								lines={tileLines(c.lines, c.kind)}
-								{...(foot ? { foot } : {})}
-								corner={<PlaceTag word={KIND_WORD[c.kind]} />}
-								{...(selecting ? { picked: on } : {})}
-								dim={dim}
-								onPress={() =>
-									selecting
-										? onPick(c.id, c.kind)
-										: router.push(c.href as never)
-								}
-								accessibilityLabel={`${KIND_WORD[c.kind]}, ${c.lines.name}, ${c.lines.where}`}
-							/>
-						);
-					})}
-				</ScrollView>
 			)}
 		</View>
 	);
@@ -852,7 +775,7 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 		backgroundColor: colors.surface,
 	},
-	filterBtn: { minHeight: 38 },
+	filterBtn: { minHeight: 38, maxWidth: 180 },
 	iconBtnOn: { backgroundColor: colors.cta, borderColor: colors.cta },
 	iconTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
 	iconTxtOn: { color: colors.surface },
@@ -882,38 +805,6 @@ const styles = StyleSheet.create({
 	viewTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
 	viewTxtOn: { color: colors.ink },
 
-	shelf: { marginBottom: 20 },
-	sHead: {
-		flexDirection: "row",
-		alignItems: "flex-end",
-		justifyContent: "space-between",
-		gap: 10,
-		paddingHorizontal: 20,
-		paddingBottom: 9,
-	},
-	sHeadL: { flex: 1 },
-	sNameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-	sName: { ...textStyles.title2, color: colors.ink, flexShrink: 1 },
-	sSaved: { ...textStyles.caption, color: colors.accent },
-	sMeta: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
-	sCompare: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
-
-	rail: { gap: 10, paddingHorizontal: 20, paddingBottom: 4 },
-	card: { width: 150 },
-	dim: { opacity: 0.34 },
-
-	tickSm: {
-		width: 20,
-		height: 20,
-		borderRadius: 10,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	tickOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	tickMark: { ...textStyles.caption, color: colors.surface },
-
 	loose: { paddingHorizontal: 20, gap: 8, marginTop: 4 },
 	looseRow: {
 		flexDirection: "row",
@@ -941,13 +832,26 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: colors.border,
 		borderRadius: 16,
-		padding: 6,
 		width: 216,
+		maxHeight: 440,
 		shadowColor: "#000",
 		shadowOpacity: 0.16,
 		shadowRadius: 20,
 		shadowOffset: { width: 0, height: 10 },
 		elevation: 8,
+	},
+	popIn: { padding: 6 },
+	popHead: {
+		...textStyles.footnote,
+		fontSize: 13,
+		fontWeight: "600",
+		color: colors.ink3,
+		paddingHorizontal: 10,
+		paddingTop: 10,
+		paddingBottom: 2,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+		marginTop: 4,
 	},
 	popRow: {
 		flexDirection: "row",

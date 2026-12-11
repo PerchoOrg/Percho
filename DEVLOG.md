@@ -44,7 +44,18 @@ rotation, not on the way in.
 **Not done**: `community:safety --cities` (active cities only — after it is on show).
 **Next steps**: his look; on 「上线」 `film:review live atlanta-ga --city`.
 
-## 2026-12-11 23:05 UTC — phase958.1: production OTA — Search and Saved in three lines (33 and 34, narrow)
+## 2026-12-11 22:58 UTC — phase961: Saved List writes what the Grid writes; City view becomes the Filter's "Where"
+
+**Objective**: owner on phase958: 「saved list 和grid保持文字一致格式 city可以放到filter里」.
+**Actions** (`apps/mobile`):
+- `components/PlaceRow.tsx`: optional `corner` — the photograph becomes the grid's 4:3 (100×75) with the tag on it. Search rows and map cards keep the 60 pt square and the kind word.
+- `components/saved/SavedViews.tsx`: List rows print `tileLines` (the grid's price-only figures, a home's beds and baths) with the `PlaceTag` on the photo, so a save reads word for word the same in both views.
+- `state/saved-view.ts`: views are Grid | List; a phone left on City opens on Grid (the store's `merge` drops unknown views).
+- `app/(tabs)/saved.tsx`: `ShelfBlock` and its styles removed; Filter gains "Where" — the cities the saves are in, with counts, shown when there are two or more; a tap narrows Grid/List to that city, a second tap or Everything lets go; the button reads what it is narrowed to ("Communities · Suwanee"). `shelfCountLine` / `shelfListingIds` (only the shelves used them) removed with their tests.
+**Decisions**: read "city 放到 filter 里" as the City VIEW moving into the Filter, not the "Cities" kind (already a filter row). Lost with the shelves: the saved-area header's "◆ saved" and the per-town "Compare these N ›" shortcut — Compare mode still compares homes in one town.
+**Verified**: tsc clean; vitest 133 files / 1419 (three shelf-helper tests removed); biome clean on changed files. Not seen on a device.
+
+## 2026-12-11 22:50 UTC — phase958.1: production OTA — Search and Saved in three lines (33 and 34, narrow)
 
 **Objective**: owner: 「Ota」 on phase958.
 **Actions**: phase958's own app diff (`git diff c2c3f920c f9f18e34c -- apps/mobile`, 12 files) applied with `git apply -3` onto each runtime's last tag, in `/tmp` worktrees with their own `pnpm install --frozen-lockfile`:

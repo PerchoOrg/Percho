@@ -4,21 +4,21 @@
  * left.
  *
  *   · grid  — photographs, two across, the default (phase404.25)
- *   · list  — one compact row a save, with what its page found
- *   · towns — a shelf per city (phase272), labelled "City"
+ *   · list  — one row a save, the grid's words beside a smaller photograph
  *
- * A fourth, map, was taken out in phase502; its rail of cards under a map is
- * the Search map's preview now (phase503).
+ * A third, towns — a shelf per city (phase272), labelled "City" — became the
+ * Filter's list of cities in phase961 (owner: 「city可以放到filter里」). A
+ * fourth, map, was taken out in phase502; its rail of cards under a map is the
+ * Search map's preview now (phase503).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const SAVED_VIEWS = ["grid", "list", "towns"] as const;
+export const SAVED_VIEWS = ["grid", "list"] as const;
 export type SavedView = (typeof SAVED_VIEWS)[number];
 
 export const SAVED_VIEW_LABEL: Record<SavedView, string> = {
-	towns: "City",
 	grid: "Grid",
 	list: "List",
 };
@@ -40,7 +40,8 @@ export const useSavedViewStore = create<SavedViewState>()(
 			name: "percho-v3:saved-view:v2",
 			storage: createJSONStorage(() => AsyncStorage),
 			partialize: (s) => ({ view: s.view }),
-			// A phone left on the Map view (removed in phase502) opens on Grid.
+			// A phone left on a view since removed — Map (phase502), City
+			// (phase961) — opens on Grid.
 			merge: (kept, current) => {
 				const view = (kept as { view?: unknown } | undefined)?.view;
 				const known = SAVED_VIEWS.find((v) => v === view);

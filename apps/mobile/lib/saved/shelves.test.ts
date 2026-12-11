@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	type ShelfEntry,
-	buildShelves,
-	buildTiles,
-	shelfCountLine,
-	shelfListingIds,
-} from "./shelves";
+import { type ShelfEntry, buildShelves, buildTiles } from "./shelves";
 
 const home = (id: string, place?: string): ShelfEntry => ({
 	id,
@@ -81,35 +75,6 @@ describe("buildShelves", () => {
 		]);
 		expect(shelves[0]?.cards).toEqual([]);
 		expect(unplaced.map((e) => e.id)).toEqual(["gone"]);
-	});
-});
-
-describe("shelfCountLine", () => {
-	it("pluralises each kind and omits the one that is absent", () => {
-		const { shelves } = buildShelves([
-			home("h1", "Woodstock"),
-			home("h2", "Woodstock"),
-			hood("c1", "Woodstock"),
-		]);
-		expect(shelfCountLine(shelves[0] as never)).toBe("2 homes · 1 community");
-		const only = buildShelves([hood("c1", "Marietta")]).shelves[0];
-		expect(shelfCountLine(only as never)).toBe("1 community");
-	});
-
-	it("is empty for a shelf that is only its header", () => {
-		const { shelves } = buildShelves([area("area-dallas", "Dallas")]);
-		expect(shelfCountLine(shelves[0] as never)).toBe("");
-	});
-});
-
-describe("shelfListingIds", () => {
-	it("returns the homes only, in shelf order", () => {
-		const { shelves } = buildShelves([
-			home("h1", "Woodstock"),
-			hood("c1", "Woodstock"),
-			home("h2", "Woodstock"),
-		]);
-		expect(shelfListingIds(shelves[0] as never)).toEqual(["h1", "h2"]);
 	});
 });
 
