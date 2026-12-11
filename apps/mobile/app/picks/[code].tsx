@@ -36,6 +36,7 @@ import {
  */
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
+import { NewBadge } from "../../components/agent/picks/NewBadge";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -303,11 +304,7 @@ function PlaceCard({
 			)}
 			{/* New homes here since the agent last sent (phase951; owner: 「右上角
 			    标记一个new」); the button below says how many. */}
-			{freshCount > 0 ? (
-				<View style={styles.newBadge} pointerEvents="none">
-					<Text style={styles.newBadgeTxt}>NEW</Text>
-				</View>
-			) : null}
+			{freshCount > 0 ? <NewBadge /> : null}
 			<View style={styles.cardBody}>
 				<Text style={styles.name}>{place.name}</Text>
 				<Text style={styles.sub}>{place.place}</Text>
@@ -636,21 +633,6 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 	},
 	homesTxt: { ...textStyles.headline, color: colors.accent },
-	newBadge: {
-		position: "absolute",
-		top: 12,
-		right: 12,
-		backgroundColor: colors.accent,
-		borderRadius: 6,
-		paddingHorizontal: 8,
-		paddingVertical: 3,
-	},
-	newBadgeTxt: {
-		fontSize: 13,
-		fontWeight: "800",
-		letterSpacing: 0.6,
-		color: colors.onCard,
-	},
 	homesNone: { ...textStyles.footnote, color: colors.ink2, marginTop: 12 },
 	home: {
 		flexDirection: "row",

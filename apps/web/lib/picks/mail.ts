@@ -9,7 +9,8 @@
  *     link, the agent's name, and the way to stop. Since phase950 (owner:
  *     「给他发送的邮件也要重新设计 要和community关联」) it is HTML too: the homes
  *     stand under their community — its cover, name, figures, how many are in
- *     budget — with a button to that community's card on the list. No listing
+ *     budget, NEW in its top right (phase952) — with a button to that
+ *     community's card on the list. No listing
  *     photos: FMLS media stays on percho.co (contract §3.1(vii)).
  *
  * Pure.
@@ -146,20 +147,25 @@ export function clientMail(p: {
 
   const homeRow = (h: ClientHome) => `
           <tr><td style="padding:12px 0;border-top:1px solid #E2E2E2;font-family:${FONT}">
-            <div style="font-size:17px;font-weight:700;color:#111">${h.price ? money(h.price) : 'Price on request'}
-              <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:${GREEN};color:#fff;font-size:11px;font-weight:700;vertical-align:2px">NEW</span></div>
+            <div style="font-size:17px;font-weight:700;color:#111">${h.price ? money(h.price) : 'Price on request'}</div>
             ${specsOf(h) ? `<div style="font-size:14px;color:#5E5E5E">${esc(specsOf(h))}</div>` : ''}
             ${h.address ? `<div style="font-size:14px;color:#5E5E5E">${esc(h.address)}</div>` : ''}
           </td></tr>`;
 
   const card = (g: (typeof groups)[number]) => {
     const pl = g.place;
-    const count = `${g.homes.length} new${pl && pl.inBudget > g.homes.length ? ` · ${pl.inBudget} for sale in your budget` : ''}`;
+    // Worded as the buyer's button in the app (phase952).
+    const count = pl
+      ? `${Math.max(pl.inBudget, g.homes.length)} for sale in your budget · ${g.homes.length} new`
+      : `${g.homes.length} new`;
     return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid #E2E2E2;border-radius:16px;border-collapse:separate;overflow:hidden">
       ${pl?.cover ? `<tr><td><a href="${esc(linkOf(g))}"><img src="${esc(pl.cover)}" alt="${esc(g.name)}" width="560" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0"></a></td></tr>` : ''}
       <tr><td style="padding:14px 16px 4px;font-family:${FONT}">
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#111">${esc(g.name)}</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td style="font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#111">${esc(g.name)}</td>
+          <td align="right" valign="top" style="padding-left:8px"><span style="display:inline-block;padding:3px 8px;border-radius:6px;background:${GREEN};color:#fff;font-family:${FONT};font-size:13px;font-weight:800;letter-spacing:0.6px">NEW</span></td>
+        </tr></table>
         ${pl ? `<div style="font-size:14px;color:#5E5E5E">${esc(pl.place)}</div>` : ''}
         ${pl?.figures ? `<div style="margin-top:6px;font-size:14px;font-weight:600;color:#111">${esc(pl.figures)}</div>` : ''}
         <div style="margin-top:12px;font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:${GREEN}">${esc(count)}</div>
