@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:04 UTC — phase915: one page bar on every pushed screen (option C)
+
+**Objective**: owner 「有一个全局的问题 就是进入子页面后 子页面的返回按钮 和 子页面的title 字体 大小都不统一」 → inventory (29 pushed screens, 8 header patterns, ~10 back labels, 7 back styles, top gaps +0…+16) → design sheet https://claude.ai/artifact/5pHvpLoYfFtJ5uzKNHiybH (other apps; options A Apple text back, B Zillow chevron + small title, C Airbnb disc + large title) → 「c」.
+**Actions**: `components/page-bar/PageBar.tsx` — `PageBar` (back or close disc at top left, 44pt row, `insets.top + 4`; small centred title + hairline when collapsed; right actions), `PageTitle` (title1, under the bar), `PageBarAction`, `BackDisc` / `CloseDisc` (32pt, drawn chevron / ×, 44×44 touch, `onPhoto` dark-glass tone). `lib/page-bar.ts` (+ test) holds sizes and the collapse threshold; `hooks/use-page-collapse.ts` the scroll hook. Every pushed screen moved onto it; `HomeTitleBar`, the feed's `PlaceBlock` and `TourHero` use the shared disc; `StepBar` takes `closes` (× on step 1, chevron after). Fixed on the way: picks/edit's bar stacked vertically; agent/[id] said "‹ You"; loading states of agent/[id], picks/send, listing/[id], community and city pages had no way back; compare-areas / around used a bare `<Text onPress>`. Built by a sub-agent on `phase915/page-bar` (a995813f) — `ws claim` found no idle workspace, so it worked in its own git worktree instead of stopping to ask; merged here.
+**Issues**: checked as react-native-web renders of the components (open, collapsed, close + STEP caption, onPhoto, listing bar), not on a device; the collapse on real screens is unverified until he looks on Metro. TourHero's disc is 32pt beside CardCorner's 36pt discs. On agent/voice's black screen the glass disc barely shows (the white × does).
+**Next steps**: his look on Metro; OTA on his word.
+
 ## 2026-12-11 05:00 UTC — phase917: a city film's figure card shows as its figure is said
 
 **Objective**: owner on the v2 preview: 「每次字幕显示的时候需要配合声音 旧的版本这点很好 让人有掌控感 你再做一次」.
