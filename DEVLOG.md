@@ -32,6 +32,13 @@ rotation, not on the way in.
 **Verified**: production `GET /api/mobile/feed` → `city:roswell-ga` glance `$567K · A− · 46 min drive to downtown`.
 **Not done**: the film on show (7dc67c40) is unchanged. Any other hand edit of a city's `profile` outside the pipeline has the same exposure to a script re-run — none known.
 
+## 2026-12-11 22:55 UTC — phase956: Canton v3 — Cherokee High's new campus where Teasley was
+
+**Objective**: owner: 「有没有别的替代照片？如果有先给我看看」, then 「a」.
+**Found**: no other Teasley Middle photo anywhere free — Google lists one (the blurred one), the library has one, Commons none, cherokeek12.net answers 403 (not worked around). Hasty's other photo is children with sheriff's deputies, faces — not offered. Page `demos/canton-school-photos-v1`: two Cherokee High new-campus aerials (the line says Teasley is next door to the high school); A = d2355836, nearly finished.
+**Actions**: line 9 got d2355836 as its second shot by hand; `plan` refused it — the city's verdict (`city_poi_photos`) had rejected it as a building site — so that one verdict set to approved for Canton only (his pick; rule unchanged). `plan,generate,assemble --no-seedance`: 1 clip rendered locally, voices reused, assembly 082ba4c4, off air. Page `demos/canton-city-review-v3`.
+**Next steps**: his look; on 「上线」 `film:review live canton-ga --city`.
+
 ## 2026-12-11 22:10 UTC — phase956: Canton v2 — Teasley Middle's blurred photo taken out
 
 **Objective**: owner on v1: 「删掉Teasley Middle School 已经糊的不行了」.
