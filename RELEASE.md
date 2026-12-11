@@ -6,6 +6,27 @@
 
 ---
 
+## v1.15 — Community Picks: agents send clients the neighborhoods they picked
+
+Agents now have their own tab in the app. From it they pick neighborhoods — and
+whole cities — for one client, add a line on why each one, write a short note,
+and send it all as one link. The client watches each tour, taps Like or Not for
+us, leaves a note, sees the homes for sale in their budget, and can look at
+what is nearby, a map and useful links. The agent sees what the client opened
+and liked, and is told when a new home in budget lists so they can send it.
+Clients with the app get the same list inside it, and a notification when a
+home in their budget comes up.
+
+### 2026-12-11
+- App: agents get an Agent tab — Community Picks and their Spotlights in one place. Lists show as Active, Draft or Closed, and the page shows the first few with "more" under them
+- App: sending picks is four steps — clients, places, a name and a note — saves itself as a draft, and ends with Create, Preview as client and Send link
+- App: a city's own tour can be a pick, alone or with neighborhoods
+- App: a buyer who signed in sees the picks an agent sent them under FROM YOUR AGENT, opens them in the app, and their likes and passes count in the app too; picks links open straight in the app when it is installed
+- App: every page you go into has the same back button and title
+- App: new homes in a list's budget can come as a notification, to the agent and to buyers who follow the list (needs the new app version)
+- Website: the page a client gets shows each tour with Percho's mark, a button for the homes in budget, and Highlights, Map and Tools under each place; a list of several neighborhoods offers to compare them in the app
+- Website: agents can preview the page exactly as their client sees it, without anything being recorded
+
 ## v1.14 — A website that says what Percho is
 
 percho.co is new. It opens on one line — "Live there before you move there." —
