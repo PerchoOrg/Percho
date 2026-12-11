@@ -57,7 +57,6 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
-	Image,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -66,11 +65,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import {
-	KindTag,
-	SavedGrid,
-	SavedList,
-} from "../../components/saved/SavedViews";
+import { PlaceTag, PlaceTile } from "../../components/PlaceTile";
+import { SavedGrid, SavedList } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
@@ -87,7 +83,8 @@ import {
 } from "../../lib/city/compare-visuals";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
-import { areaUnitId, glanceFact } from "../../lib/saved/rows";
+import { KIND_WORD, cityLines, tileLines } from "../../lib/place/lines";
+import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type SavedTile,
 	type Shelf,
@@ -244,14 +241,23 @@ export default function SavedTab() {
 				// The pool has not answered yet: what this area was last time.
 				const kept = keptAreas[item.id];
 				if (!geo && kept) return kept;
-				const fact = glanceFact(geo?.glance);
+				const county = geo?.glance?.place.rest ?? countyOf(unit)?.name;
 				return {
 					id: item.id,
 					kind: "area",
 					...(geo ? { place: geo.name, center: geo.centroid } : {}),
+					...(geo
+						? {
+								lines: cityLines({
+									name: geo.name,
+									state: geo.state,
+									...(county ? { county } : {}),
+									...(geo.glance ? { glance: geo.glance } : {}),
+								}),
+							}
+						: {}),
 					...(placeLine ? { placeLine } : {}),
 					...(key ? { areaKey: key } : {}),
-					...(fact ? { fact } : {}),
 					// The flat views draw an area as a tile: its photo, its page.
 					...(geo?.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
 					...(geo?.citySlug ? { href: `/city/${geo.citySlug}` } : {}),
@@ -268,8 +274,7 @@ export default function SavedTab() {
 				...(r.thumbUrl ? { thumbUrl: r.thumbUrl } : {}),
 				href: r.href,
 				...(r.mlsNumber ? { mlsNumber: r.mlsNumber } : {}),
-				...(r.fact ? { fact: r.fact } : {}),
-				...(r.priceRange ? { priceRange: r.priceRange } : {}),
+				...(r.lines ? { lines: r.lines } : {}),
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
@@ -754,47 +759,25 @@ function ShelfBlock({
 						const on = picked.includes(c.id);
 						const dim =
 							selecting && lockedKind !== null && lockedKind !== c.kind;
+						const foot = fmlsNumberLabel(c.mlsNumber);
+						// The grid's tile, narrower (phase958): the same three lines.
 						return (
-							<Pressable
+							<PlaceTile
 								key={c.id}
-								style={[styles.card, on && styles.cardOn, dim && styles.dim]}
-								disabled={dim}
+								style={styles.card}
+								{...(c.thumbUrl ? { imageUrl: c.thumbUrl } : {})}
+								lines={tileLines(c.lines, c.kind)}
+								{...(foot ? { foot } : {})}
+								corner={<PlaceTag word={KIND_WORD[c.kind]} />}
+								{...(selecting ? { picked: on } : {})}
+								dim={dim}
 								onPress={() =>
 									selecting
 										? onPick(c.id, c.kind)
 										: router.push(c.href as never)
 								}
-								accessibilityRole={selecting ? "checkbox" : "button"}
-								accessibilityState={selecting ? { checked: on } : undefined}
-								accessibilityLabel={`${c.title}, ${c.sub}`}
-							>
-								<View>
-									{c.thumbUrl ? (
-										<Image source={{ uri: c.thumbUrl }} style={styles.ph} />
-									) : (
-										<View style={styles.ph} />
-									)}
-									<KindTag kind={c.kind} onPhoto style={styles.phTag} />
-									{selecting && (
-										<View style={[styles.tick, on && styles.tickOn]}>
-											{on && <Text style={styles.tickMark}>✓</Text>}
-										</View>
-									)}
-								</View>
-								<View style={styles.cardBd}>
-									<Text style={styles.cardT} numberOfLines={1}>
-										{c.title}
-									</Text>
-									<Text style={styles.cardS} numberOfLines={2}>
-										{c.sub}
-									</Text>
-									{!!fmlsNumberLabel(c.mlsNumber) && (
-										<Text style={styles.cardS} numberOfLines={1}>
-											{fmlsNumberLabel(c.mlsNumber)}
-										</Text>
-									)}
-								</View>
-							</Pressable>
+								accessibilityLabel={`${KIND_WORD[c.kind]}, ${c.lines.name}, ${c.lines.where}`}
+							/>
 						);
 					})}
 				</ScrollView>
@@ -916,35 +899,9 @@ const styles = StyleSheet.create({
 	sCompare: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 
 	rail: { gap: 10, paddingHorizontal: 20, paddingBottom: 4 },
-	card: {
-		width: 150,
-		backgroundColor: colors.surface,
-		borderRadius: radii.tile,
-		borderWidth: 1,
-		borderColor: colors.border,
-		overflow: "hidden",
-	},
-	cardOn: { borderColor: colors.accent, borderWidth: 2 },
-	ph: { width: "100%", height: 104, backgroundColor: colors.surface2 },
-	phTag: { position: "absolute", left: 7, top: 7 },
-	cardBd: { paddingHorizontal: 9, paddingTop: 7, paddingBottom: 10 },
-	cardT: { ...textStyles.headline, color: colors.ink },
-	cardS: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
+	card: { width: 150 },
 	dim: { opacity: 0.34 },
 
-	tick: {
-		position: "absolute",
-		right: 7,
-		top: 7,
-		width: 24,
-		height: 24,
-		borderRadius: 12,
-		borderWidth: 2,
-		borderColor: colors.surface,
-		backgroundColor: "rgba(43,33,22,0.34)",
-		alignItems: "center",
-		justifyContent: "center",
-	},
 	tickSm: {
 		width: 20,
 		height: 20,
