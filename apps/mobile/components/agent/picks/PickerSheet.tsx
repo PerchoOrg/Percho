@@ -110,7 +110,12 @@ export function PickerSheet({
 										{item.label}
 									</Text>
 									{item.line ? (
-										<Text style={styles.line} numberOfLines={1}>
+										<Text
+											style={styles.line}
+											numberOfLines={1}
+											adjustsFontSizeToFit
+											minimumFontScale={0.7}
+										>
 											{item.line}
 										</Text>
 									) : null}

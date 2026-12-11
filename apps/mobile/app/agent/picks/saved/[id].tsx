@@ -227,7 +227,12 @@ export default function SavedPicksScreen() {
 										) : null}
 									</View>
 									<Text style={ui.rowSub}>{p.place}</Text>
-									<Text style={styles.figures} numberOfLines={1}>
+									<Text
+										style={styles.figures}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={0.7}
+									>
 										{figuresLine(p.price, p.facts)}
 									</Text>
 									{editing && on ? (

@@ -3,6 +3,7 @@ import type { PickListItem } from "./api";
 import {
 	ago,
 	answeredLine,
+	emailUrl,
 	figuresLine,
 	homeSpecs,
 	initials,
@@ -161,5 +162,20 @@ describe("figuresLine / picksIn", () => {
 		expect(picksIn(lists, "closed").map((p) => p.id)).toEqual(["c"]);
 		expect(picksIn(lists, "act").map((p) => p.id)).toEqual(["n"]);
 		expect(picksIn(lists, "open").map((p) => p.id)).toEqual(["p"]);
+	});
+});
+
+describe("emailUrl", () => {
+	it("puts the title in the subject and the note above the link", () => {
+		expect(
+			emailUrl(
+				"Lily & Tom, 4 communities",
+				"Hi!",
+				"https://www.percho.co/p/abc",
+			),
+		).toBe(
+			"mailto:?subject=Lily%20%26%20Tom%2C%204%20communities&body=Hi!%0A%0Ahttps%3A%2F%2Fwww.percho.co%2Fp%2Fabc",
+		);
+		expect(emailUrl("T", "  ", "u")).toBe("mailto:?subject=T&body=u");
 	});
 });

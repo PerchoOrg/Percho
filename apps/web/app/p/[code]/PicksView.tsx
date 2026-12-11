@@ -14,7 +14,7 @@ import { attachHls } from '@/app/_components/attach-hls';
 import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import type { WatchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 type OpenPage = Extract<PickPage, { closed: false }>;
 type Verdict = 'like' | 'pass' | null;
@@ -188,11 +188,13 @@ function PlaceCard({
           onClick={() => place.film && setPlaying(true)}
           className="relative block aspect-[4/3] w-full bg-[#ddd] bg-cover bg-center text-left"
           style={{ backgroundImage: `url(${place.cover})` }}
-          aria-label={`Watch the ${place.name} tour`}
+          aria-label={`Explore ${place.name}`}
         >
+          {/* Owner: 「watch tour改成explore this neighborhood」. */}
           {place.film ? (
-            <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3.5 py-1.5 text-[14px] font-semibold text-white">
-              ▶ Watch tour
+            <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/65 py-2 pr-4 pl-3 text-[15px] font-semibold text-white">
+              <PlayIcon />
+              Explore this neighborhood
             </span>
           ) : null}
         </button>
@@ -249,15 +251,30 @@ function PlaceCard({
           </div>
         ) : null}
 
-        <div className="mt-3 flex gap-2">
-          <Choice on={verdict === 'like'} onClick={() => choose('like')} tone="like">
-            ♥ Like
+        <div className="mt-4 flex gap-2">
+          <Choice
+            on={verdict === 'like'}
+            onClick={() => choose('like')}
+            tone="like"
+            icon={<HeartIcon filled={verdict === 'like'} />}
+          >
+            Like
           </Choice>
-          <Choice on={verdict === 'pass'} onClick={() => choose('pass')} tone="pass">
-            ✕ Not for us
+          <Choice
+            on={verdict === 'pass'}
+            onClick={() => choose('pass')}
+            tone="pass"
+            icon={<CrossIcon />}
+          >
+            Not for us
           </Choice>
-          <Choice on={writing || saved !== ''} onClick={() => setWriting((w) => !w)} tone="note">
-            ✎ Note
+          <Choice
+            on={writing || saved !== ''}
+            onClick={() => setWriting((w) => !w)}
+            tone="note"
+            icon={<PencilIcon />}
+          >
+            Note
           </Choice>
         </div>
         {saved && !writing ? (
@@ -299,15 +316,22 @@ function Figure({ value, label }: { value: string; label: string }) {
   );
 }
 
+/**
+ * One of a community's three answers (phase908; owner: 「几个图标都不正常 like
+ * not for us note 太小了」): a drawn icon over its word, in a button a thumb
+ * finds — 56 px tall — instead of a text glyph on a 36 px row.
+ */
 function Choice({
   on,
   onClick,
   tone,
+  icon,
   children,
 }: {
   on: boolean;
   onClick: () => void;
   tone: 'like' | 'pass' | 'note';
+  icon: ReactNode;
   children: string;
 }) {
   const active =
@@ -321,10 +345,62 @@ function Choice({
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`flex-1 rounded-xl border py-2 text-[14px] font-semibold ${on ? active : 'border-[#E2E2E2] text-[#111]'}`}
+      className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] px-1 text-[14px] font-semibold ${on ? active : 'border-[#E2E2E2] text-[#111]'}`}
     >
+      {icon}
       {children}
     </button>
+  );
+}
+
+const ICON = 'h-[22px] w-[22px] shrink-0';
+
+function HeartIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
+      <path
+        d="M12 20.5s-7.5-4.4-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.6 3.4 4.3 6.8-1.8 4.8-9.3 9.2-9.3 9.2z"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CrossIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
+      <path
+        d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -411,7 +487,7 @@ function Film({ url, poster, onStart }: { url: string; poster: string; onStart: 
         started.current = true;
         onStart();
       }}
-      className="block aspect-[4/5] max-h-[78dvh] w-full bg-black object-contain"
+      className="block aspect-[1080/1576] max-h-[85dvh] w-full bg-black object-cover"
     />
   );
 }

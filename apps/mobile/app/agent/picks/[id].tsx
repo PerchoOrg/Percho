@@ -278,7 +278,12 @@ export default function PickScreen() {
 									<Text style={styles.cardName} numberOfLines={1}>
 										{p.name}
 									</Text>
-									<Text style={styles.cardFigures} numberOfLines={1}>
+									<Text
+										style={styles.cardFigures}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={0.7}
+									>
 										{figuresLine(p.price, p.facts)}
 									</Text>
 									<Text style={[styles.answer, answer.style]}>

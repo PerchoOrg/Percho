@@ -44,6 +44,7 @@ import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
 import type { FinderSheetName } from "../../search/FinderSheet";
+import { SpotlightPlayer } from "../SpotlightPlayer";
 import { Question, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
@@ -190,7 +191,14 @@ export function CommunityCard({
 				<Text style={s.cardLine} numberOfLines={1}>
 					{place.place.split(",")[0]}
 				</Text>
-				<Text style={s.figures} numberOfLines={1}>
+				{/* All three on one line, the words a little smaller when they must be
+				    (owner: 「3个数字被隐藏了一些 有办法在一行显示吗」). */}
+				<Text
+					style={s.figures}
+					numberOfLines={1}
+					adjustsFontSizeToFit
+					minimumFontScale={0.7}
+				>
 					{figuresLine(place.price, place.facts)}
 				</Text>
 				<Text
@@ -715,11 +723,25 @@ export function ClientPage({
 			{letter.note ? <Text style={s.pageNote}>{letter.note}</Text> : null}
 			{places.map((p) => (
 				<View key={p.id} style={s.pageCard}>
-					<Image source={{ uri: p.cover }} style={s.pageCover} />
+					{/* The tour plays in place (owner: 「Preview里的视频没法播放」). */}
+					{p.film ? (
+						<SpotlightPlayer
+							url={p.film.url}
+							poster={p.film.poster || p.cover}
+							height={300}
+						/>
+					) : (
+						<Image source={{ uri: p.cover }} style={s.pageCover} />
+					)}
 					<View style={s.pageCardBody}>
 						<Text style={ui.rowTitle}>{p.name}</Text>
 						<Text style={ui.rowSub}>{p.place}</Text>
-						<Text style={[s.figures, s.pageFigures]} numberOfLines={1}>
+						<Text
+							style={[s.figures, s.pageFigures]}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.7}
+						>
 							{figuresLine(p.price, p.facts)}
 						</Text>
 						{reasons[p.id] ? (

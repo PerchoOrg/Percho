@@ -38,6 +38,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Alert,
 	KeyboardAvoidingView,
+	Linking,
 	PanResponder,
 	Platform,
 	Pressable,
@@ -74,7 +75,7 @@ import {
 	sendPicks,
 	updatePick,
 } from "../../../lib/agent/api";
-import { glanceLine, sendText } from "../../../lib/agent/picks";
+import { emailUrl, glanceLine, sendText } from "../../../lib/agent/picks";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
@@ -283,7 +284,8 @@ export default function SendPicksScreen() {
 		return pick;
 	};
 
-	const share = async () => {
+	/** Send the active client their list — by email, or the link through the share sheet. */
+	const send = async (how: "email" | "share") => {
 		const client = d.clients[active];
 		if (!client) return;
 		setBusy(true);
@@ -294,15 +296,42 @@ export default function SendPicksScreen() {
 			return;
 		}
 		void loadPicks();
-		const shared = await Share.share({
-			message: sendText(pick.title, pick.url),
-		}).catch(() => null);
-		if (!shared || shared.action === Share.dismissedAction) return;
+		if (how === "email") {
+			const url = emailUrl(
+				pick.title,
+				now().letters[client]?.note ?? "",
+				pick.url,
+			);
+			const opened = await Linking.openURL(url).then(
+				() => true,
+				() => false,
+			);
+			if (!opened) {
+				Alert.alert("No email app", "Share the link instead.");
+				return;
+			}
+		} else {
+			const shared = await Share.share({
+				message: sendText(pick.title, pick.url),
+			}).catch(() => null);
+			if (!shared || shared.action === Share.dismissedAction) return;
+		}
 		const sent = [...new Set([...now().sent, client])];
 		set({ sent });
 		const next = now().clients.findIndex((c) => !sent.includes(c));
 		if (next >= 0) setActive(next);
 		else go(6);
+	};
+
+	/** Send asks how (owner: 「最后应该支持send email或者share link」). */
+	const share = () => {
+		const client = d.clients[active];
+		if (!client) return;
+		Alert.alert(`Send to ${greetingName(client)}`, undefined, [
+			{ text: "Email", onPress: () => void send("email") },
+			{ text: "Share link", onPress: () => void send("share") },
+			{ text: "Cancel", style: "cancel" },
+		]);
 	};
 
 	/**
@@ -498,8 +527,8 @@ export default function SendPicksScreen() {
 				<Foot
 					label={
 						d.sent.includes(activeClient)
-							? `Share with ${who} again`
-							: `Share with ${who}`
+							? `Send to ${who} again`
+							: `Send to ${who}`
 					}
 					onPress={share}
 					busy={busy}

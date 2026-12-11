@@ -50,6 +50,8 @@ export type PickTile = {
   homes: number;
   /** All Active homes there. */
   homesAll: number;
+  /** Its tour, as the app plays it (phase908: the agent's in-app preview plays it). */
+  film: { url: string; poster: string } | null;
 };
 
 export type PickHome = {
@@ -138,12 +140,18 @@ const bandsOf = (filters: Json): PriceBand[] => {
   return Array.isArray(price) ? (price as PriceBand[]) : [];
 };
 
+/** Each filmed community's tour by slug, as the site and the app play it. */
+async function filmsBySlug(): Promise<Map<string, { url: string; poster: string }>> {
+  const site = await fetchSiteData();
+  return new Map(site.tours.map((t) => [t.slug, { url: t.videoUrl, poster: t.posterUrl }]));
+}
+
 /** The communities that pass the conditions, as tiles, with their homes in budget counted. */
 export async function previewPicks(filters: PickFilters, kind: FinderKind): Promise<PickTile[]> {
   const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
   const ids = findCommunities(communities, filters, kind);
   const byId = new Map(communities.map((c) => [c.id, c]));
-  const homes = await activeHomes(ids);
+  const [homes, films] = await Promise.all([activeHomes(ids), filmsBySlug()]);
   return ids.flatMap((id) => {
     const c = byId.get(id);
     if (!c) return [];
@@ -158,6 +166,7 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
         ...tourFigures(c.glance),
         homes: here.filter((h) => inBudget(h.price, filters.price)).length,
         homesAll: here.length,
+        film: films.get(c.slug) ?? null,
       },
     ];
   });
@@ -165,7 +174,10 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
 
 /** Tiles for the communities a list holds, in its order; one no longer filmed drops out. */
 async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], homes: PickHome[]) {
-  const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
+  const [{ communities }, films] = await Promise.all([
+    loadCatalogue({ stage: AGENT_STAGE, homes: false }),
+    filmsBySlug(),
+  ]);
   const byId = new Map(communities.map((c) => [c.id, c]));
   return ids.flatMap((id): PickTile[] => {
     const c = byId.get(id);
@@ -181,6 +193,7 @@ async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], hom
         ...tourFigures(c.glance),
         homes: here.filter((h) => inBudget(h.price, bands)).length,
         homesAll: here.length,
+        film: films.get(c.slug) ?? null,
       },
     ];
   });

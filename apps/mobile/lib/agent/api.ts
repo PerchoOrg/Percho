@@ -476,6 +476,8 @@ export type PickTile = {
 	/** Active homes there in the list's budget. */
 	homes: number;
 	homesAll: number;
+	/** Its tour (phase908), for the in-app preview; absent from an older server. */
+	film?: { url: string; poster: string } | null;
 };
 
 export type PickHome = {
