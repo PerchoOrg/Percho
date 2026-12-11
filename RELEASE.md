@@ -19,6 +19,7 @@ with Percho, how to start, and what it costs today. An About page says what
 Percho is and is not.
 
 ### 2026-12-11
+- App: on the You tab, an agent's preferences show in full again instead of behind one row. Tapping the picture at the top right takes an agent straight to their card to edit — photo, details and Personal Voice on one page — with only the account's own settings under it; Delete account is now red
 - App: in Saved, the Filter button now sits at the end of the Towns / Grid / List switch; the top right keeps only Compare
 - Website: the Agents page now shows Community Picks — a short list of neighbourhoods an agent picks for one client and sends as one link, where the client watches each tour, says what they like and sees the homes for sale in their budget
 - App: homes you saved now show in Saved again — they sat on a loading spinner that never finished
