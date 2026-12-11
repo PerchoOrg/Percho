@@ -22,6 +22,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 03:35 UTC — phase906: `--no-seedance` read where the flag is parsed
+
+**Issue**: Johns Creek's preview (ff37bdee) wrote its script in one draft (11 lines, 33 shots of 13 places, 108 s; notes: line 3 "Autrey Mill Middle School" — the photoless false match — and "1800" not in the facts) and planned 33 shots; `generate` then threw `argv is not defined` — phase897 read the flag inside the step loop, where `argv` is not in scope (tsx runs the script unchecked).
+**Fix**: `noSeedance` parsed with the other flags and passed down. The run resumes from `generate`.
+
 ## 2026-12-11 03:31 UTC — phase905: the city script has no check after the draft — what the rules find is noted, the draft is the film
 
 **Objective**: owner, after phase903's draft stopped on four problems (two of them my code's: the photoless check took "Autrey Mill Nature Preserve" for Autrey Mill Middle School — so had the two drafts before, which I had put down to the writer — and the reserved closing view counted as a third place): 「不要再做post check了 just give me the video」.
