@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-11
+- App: in Saved, List shows the same words as Grid, with the photo and its Community / City / Home label beside them; the City view is now a list of cities inside Filter, so you can narrow your saves to one city
 - App: Search and Saved now show every community, city and home the same way: its name, where it is, then its price in green and its key figures. A community shows the same price range everywhere, and its kind is a small "Community" / "City" / "Home" label
 - Community Picks: the page a client gets, on the website and in the app, no longer has the link to compare the neighborhoods side by side
 - App: Atlanta is the newest city, with its own city tour — Piedmont Park, the Beltline, Westside Park, the Fox Theatre, Inman Park and Virginia-Highland, the drive to the airport and what homes cost, with the figures shown on screen as they are said. Its card gives the drive to the airport, since the city is downtown
