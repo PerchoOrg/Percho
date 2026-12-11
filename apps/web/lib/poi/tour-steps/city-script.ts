@@ -734,25 +734,67 @@ function cardRank(card: Record<string, unknown>): number {
   return 4;
 }
 
+/** The most cards a film carries — the hand-made films had 16–18 in ~2 min. */
+export const MAX_FILM_CARDS = 16;
+
 /**
- * Fewer cards (phase937 — owner on fifteen cards in Roswell's 106 s:
- * 「矫枉过正 不要凑 频率太高了」; four had been too few): no card on a year
- * alone, one card a line — a rank before a price, a share, minutes, the rest —
- * and a figure once in the film. PURE.
+ * Each section's cards, as the hand-made films carry them (phase948). Told to
+ * both the script and the `cards` step.
  */
-export function fewerCards<L extends DraftLine>(lines: readonly L[]): L[] {
+export const CARD_KIT = `- CARDS, SECTION BY SECTION — 12 to 16 in the film, as the hand-made films carry them (owner: five and six were too few; fifteen that were years and repeats were 「矫枉过正」). Each section SAYS these figures in its lines, each with its card, wherever FACTS or a place's FACT holds them:
+    Overview: the city's ranking; with none, its population and its growth.
+    Schools: each school on screen, its standing — its state rank or share ("#9 in Georgia", "Top 7%"), or its graduation rate against its district's.
+    Homes: the median home value against the state's and the share of homes owned in one line; the median rent and household income against the state's in the other.
+    Commute: the drive to downtown, off-peak and at rush; the average trip to work.
+    Every other line: a place's size or count from its FACT — acres, seats, beds, jobs — one card a place.
+  A comparison FACTS holds goes on the card's label ("median home value · 1.2× Georgia", "to downtown Atlanta · 78 at rush"). A line may carry two cards, on shots apart; never cards on two shots in a row.
+  The figures take the place of words, not add to them: every line still at most 24 words, the film at most ${FILM_WORDS}.`;
+
+/**
+ * Cards paced like the hand-made films (phase948 — owner on Lawrenceville's
+ * five: 「字幕还是有点少 你参考下suwanee或者jc 给一个规则出来」). Suwanee,
+ * Johns Creek and Alpharetta carry 16–18 cards, one about every 7 s; phase937's
+ * one-a-line cap left Roswell 6 and Lawrenceville 5. Roswell v2's fifteen were
+ * 「矫枉过正」 for what they printed (1839 three times, bare years, 19 mi), so
+ * those rules stay: no card on a year alone, a figure once in the film. New:
+ * never cards on two shots in a row (~3 s apart reads as a flicker — the
+ * better kind stays: a rank, a price, a share, minutes, the rest), and at most
+ * MAX_FILM_CARDS, the weakest dropped. PURE.
+ */
+export function paceCards<L extends DraftLine>(lines: readonly L[]): L[] {
+  const out = lines.map((line) => ({
+    ...line,
+    shots: (line.shots ?? []).map((sh) => ({ ...sh })),
+  }));
+  const flat = out.flatMap((line) => line.shots);
   const seen = new Set<string>();
-  return lines.map((line) => {
-    const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
-    const keep = shots
-      .flatMap((sh, i) => (sh.callout ? [{ i, card: sh.callout }] : []))
-      .filter(({ card }) => !/^(1[6-9]|20)\d\d$/.test(String(card.big ?? '').trim()))
-      .filter(({ card }) => !seen.has(String(card.big)))
-      .sort((a, b) => cardRank(a.card) - cardRank(b.card) || a.i - b.i)[0];
-    for (const [i, sh] of shots.entries()) if (sh.callout && i !== keep?.i) sh.callout = undefined;
-    if (keep) seen.add(String(keep.card.big));
-    return { ...line, shots };
-  });
+  let last = -2;
+  for (const [i, sh] of flat.entries()) {
+    const card = sh.callout;
+    if (!card) continue;
+    const big = String(card.big ?? '').trim();
+    if (/^(1[6-9]|20)\d\d$/.test(big) || seen.has(big)) {
+      sh.callout = undefined;
+      continue;
+    }
+    const prev = flat[last];
+    if (i === last + 1 && prev?.callout) {
+      if (cardRank(card) >= cardRank(prev.callout)) {
+        sh.callout = undefined;
+        continue;
+      }
+      seen.delete(String(prev.callout.big ?? '').trim());
+      prev.callout = undefined;
+    }
+    seen.add(big);
+    last = i;
+  }
+  const kept = flat.flatMap((sh, i) => (sh.callout ? [{ i, rank: cardRank(sh.callout) }] : []));
+  for (const { i } of kept.sort((a, b) => a.rank - b.rank || a.i - b.i).slice(MAX_FILM_CARDS)) {
+    const sh = flat[i];
+    if (sh) sh.callout = undefined;
+  }
+  return out;
 }
 
 /**
@@ -1140,7 +1182,8 @@ ${input.schools ?? '- Schools: name the schools whose photos the line is over, a
 SAYING NUMBERS
 - Aloud, a figure is ROUNDED and in words: "about ninety-three thousand people", "around five hundred seventy thousand dollars", "just over half an hour". Never read an exact figure digit by digit. A year is written in digits ("1839"), never spelled out.
 - A drive time from FACTS reads "~37 min · 55 at rush": the first is off-peak, the second at rush hour — say which one you use. One reading "without traffic" is just that: say so, or say "off-peak" — never as how long the commute takes.
-- The exact figure goes on the CALLOUT: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters","said":"the words of the line that say this figure, copied exactly from \"say\""}. A callout shows ONLY a figure its line says aloud — the card appears as those words are spoken, and code puts it on the shot on screen at that moment. A figure the line does not say gets no callout. A card goes on a figure that tells what living there is like — a rank, a price, a share, minutes, a size — not on every number: never a year, at most one card a line, a figure once in the film (owner: four was too few, fifteen 「矫枉过正 不要凑 频率太高了」). Only a figure from FACTS or a place's FACT, with its source.
+- The exact figure goes on the CALLOUT: {"type":"stat","big":"at most 12 characters","label":"at most 64 characters","source":"at most 48 characters","said":"the words of the line that say this figure, copied exactly from \"say\""}. A callout shows ONLY a figure its line says aloud — the card appears as those words are spoken, and code puts it on the shot on screen at that moment. A figure the line does not say gets no callout. A card goes on a figure that tells what living there is like — a rank, a price, a share, minutes, a size — not on every number: never a year, a figure once in the film. Only a figure from FACTS or a place's FACT, with its source.
+${CARD_KIT}
 
 OPENING — the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}. Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.
 
@@ -1399,8 +1442,8 @@ export async function runCityScript(
     // …in the order the line names their places (phase909), before the ends
     // are settled.
     // …and each card on the shot on screen as its figure is said (phase917).
-    // …and no more cards than the film can carry (phase937).
-    const lines = fewerCards(
+    // …paced like the hand-made films: no two in a row, 16 at most (phase948).
+    const lines = paceCards(
       timeCallouts(
         settleEnds(
           withClosing(orderBySaying(draft.lines ?? [], live, short, city.name), closing, short),
@@ -1476,12 +1519,17 @@ export async function runCityScript(
         shots: (line.shots ?? []).map((shot) => {
           // A filmed community's gallery place is stored as "<Name> Community".
           const place = (byShort.get(shot.photo ?? '')?.place ?? '').replace(/ Community$/, '');
+          // A card the card cannot print ("600,000 sq ft" is 13 characters)
+          // is left off, not the film refused (phase948).
+          const card = shot.callout
+            ? cityFilmCalloutSchema.safeParse(fitCallout(shot.callout))
+            : null;
           return {
             photo: shot.photo,
             ...(place && place !== city.name ? { label: place.slice(0, 40) } : {}),
             ...(typeof shot.weight === 'number' ? { weight: shot.weight } : {}),
             ...(shot.seedance === true ? { seedance: true } : {}),
-            ...(shot.callout ? { callout: fitCallout(shot.callout) } : {}),
+            ...(card?.success ? { callout: card.data } : {}),
           };
         }),
       })),
@@ -1608,7 +1656,9 @@ ${lines
 FACTS:
 ${JSON.stringify(facts)}
 
-Give a card for a figure a line says aloud that tells what living there is like — a rank, a price, a share, minutes, a size — on a line that has no card yet. Not every number: never a year, at most one card a line, a figure once in the film. Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. "source" is the source FACTS names for that figure, copied; leave it out when its entry names none — never guess one.
+Give a card for a figure a line says aloud that tells what living there is like — a rank, a price, a share, minutes, a size — that has no card yet. Not every number: never a year, a figure once in the film; a line may carry two. The film's cards follow its sections:
+${CARD_KIT}
+Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. "source" is the source FACTS names for that figure, copied; leave it out when its entry names none — never guess one.
 
 Answer JSON only:
 { "cards": [ { "line": 1, "type": "stat", "big": "the figure, at most 12 characters (\\"$567,100\\", \\"#3\\", \\"1839\\", \\"54 acres\\")", "label": "what it is, at most 64 characters", "source": "who says so, at most 48 characters", "said": "the words of the line that say this figure, copied exactly" } ] }`,
@@ -1636,7 +1686,7 @@ Answer JSON only:
     return [{ line, ...parsed.data, said: card.said }];
   });
   const before = lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
-  const film = { ...profile.film, lines: fewerCards(addCallouts(lines, answered)) };
+  const film = { ...profile.film, lines: paceCards(addCallouts(lines, answered)) };
   const after = film.lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
   const next = cityProfileSchema.safeParse({ ...profile, film });
   if (!next.success) {

@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 09:40 UTC — phase948: city film cards by section, like the hand-made films; Lawrenceville v2 has 12
+
+**Objective**: owner on Lawrenceville v1's five cards (phase946): 「字幕还是有点少 你参考下suwanee或者jc 给一个规则出来」, then 「可以」 to the rule.
+**Found**: the hand-made films carry 16 (Suwanee), 18 (Johns Creek), 17 (Alpharetta) cards in ~2 min, one about every 7 s, as a set per section — Overview a rank; Schools each school's state rank; Homes value ×Georgia, change, rent + rented share, income ×Georgia; Commute downtown off-peak · rush, average trip. Phase937's "one card a line" left Roswell 6 and Lawrenceville 5. Roswell v2's fifteen (phase936) were too many for what they printed — 1839 three times, bare years, 19 mi — not for their number.
+**Actions** (`city-script.ts`): `CARD_KIT` — the per-section set (Overview ranking, else population + growth; Schools each school's standing; Homes value + owned share in one line, rent + income in the other, against the state; Commute downtown off-peak + rush, average trip; other lines a place's size), 12–16 a film, figures replacing words (24 a line, 220 a film); in the script prompt and the `cards` step's. `fewerCards` → `paceCards`: no bare year, a figure once, never cards on two shots in a row (the better kind stays), at most `MAX_FILM_CARDS` 16; tests replaced. A card the schema cannot print (13+ characters) is now left off instead of refusing the film. Playbook §0 updated.
+**Issues**: the first draft with the kit was refused (schema): three lines of 28–29 words, 255 words, "600,000 sq ft" on a card — stopped and shown; the fix above was approved and the script run once more.
+**Run** (57f962f2): script one draft, 11 lines, 211 words, Overview → Schools → Commute → Life → Homes; plan 32; generate 8 queued, 6 requeued (the rest reused); assemble a296b4d3, Stream c2b08cbd…, 32/32 shots, 105 s, off air. Cards 5 → 12: +7%, 160 acres, 600K sq ft, 88.3%, ~53 min, 32 min, 696 beds, 7,700+ jobs, 162 acres, $1,613, $61,561, 47%. Frames every 2 s: each shows as it is said. The Seminary dollhouse is gone.
+**Found in v2**: (1) $350,600 has no card — it fell on the shot after the income card and `paceCards` kept the first (proposed: shift a card one shot later before dropping it); (2) 88.3% sits on an interior (~38 s); (3) "600K sq ft" is not a living-there figure; (4) v1's Purple Deck, SouthLawn sand court under $1,613, no ranking, no elementary/middle school remain.
+**Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
+**Next steps**: his look; the findings become rules on his word.
+
 ## 2026-12-11 08:15 UTC — production OTA: phase947 to 1.1.4 (33), narrow
 
 **Objective**: owner 「ota」 after phase947.

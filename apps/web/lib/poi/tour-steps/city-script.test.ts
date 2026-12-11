@@ -2,13 +2,13 @@ import { jsonIn } from '@/lib/cities/ask';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_FILM_CARDS,
   type ScriptPlace,
   addCallouts,
   cityViewProblems,
   closingProblems,
   closingReserve,
   directedBeats,
-  fewerCards,
   figuresIn,
   fitCallout,
   isWideView,
@@ -16,6 +16,7 @@ import {
   openingPhotos,
   openingProblems,
   orderBySaying,
+  paceCards,
   paceProblems,
   placeProblems,
   schoolsRule,
@@ -985,23 +986,44 @@ describe('addCallouts (phase936)', () => {
   });
 });
 
-describe('fewerCards (phase937)', () => {
+describe('paceCards (phase948)', () => {
   const shot = (big?: string) => ({
     photo: 'aaaaaaaa',
     ...(big ? { callout: { type: 'stat', big, label: 'x' } } : {}),
   });
-  it('drops years, keeps one card a line (a rank first) and a figure once', () => {
-    const out = fewerCards([
-      { say: 'a', shots: [shot('19 mi'), shot('#3'), shot('1839')] },
-      { say: 'b', shots: [shot('1853'), shot(), shot()] },
-      { say: 'c', shots: [shot('31 min'), shot('55 min')] },
-      { say: 'd', shots: [shot('#3'), shot('$567,100')] },
+  const bigs = (lines: ReturnType<typeof paceCards>) =>
+    lines.map((l) => (l.shots ?? []).map((s) => s.callout?.big ?? null));
+  it('drops years and repeats, keeps two cards a line when shots apart', () => {
+    const out = paceCards([
+      { say: 'a', shots: [shot('30,629'), shot(), shot('1839')] },
+      { say: 'b', shots: [shot('$350,600'), shot(), shot('$1,613')] },
+      { say: 'c', shots: [shot(), shot('$350,600'), shot()] },
     ]);
-    expect(out.map((l) => l.shots.map((s) => s.callout?.big ?? null))).toEqual([
-      [null, '#3', null],
+    expect(bigs(out)).toEqual([
+      ['30,629', null, null],
+      ['$350,600', null, '$1,613'],
       [null, null, null],
-      ['31 min', null],
-      [null, '$567,100'],
     ]);
+  });
+  it('never two shots in a row — across lines too; the better kind stays', () => {
+    const out = paceCards([
+      { say: 'a', shots: [shot(), shot('160 acres')] },
+      { say: 'b', shots: [shot('88.3%'), shot('32 min'), shot('#1')] },
+    ]);
+    expect(bigs(out)).toEqual([
+      [null, null],
+      ['88.3%', null, '#1'],
+    ]);
+  });
+  it(`keeps at most ${MAX_FILM_CARDS}, dropping the weakest`, () => {
+    const lines = Array.from({ length: 20 }, (_, i) => ({
+      say: String(i),
+      shots: [shot(i < 2 ? `${i + 10} min` : `#${i}`), shot()],
+    }));
+    const out = paceCards(lines)
+      .flatMap((l) => l.shots ?? [])
+      .filter((s) => s.callout);
+    expect(out).toHaveLength(MAX_FILM_CARDS);
+    expect(out.some((s) => String(s.callout?.big).endsWith('min'))).toBe(false);
   });
 });
