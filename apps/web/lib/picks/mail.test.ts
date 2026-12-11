@@ -97,7 +97,7 @@ describe('clientMail', () => {
     expect(m.subject).toBe('2 new homes in Hillbrooke');
     expect(m.html).toContain('https://x/hill.jpg');
     expect(m.html).toContain('10 min to GA-400');
-    expect(m.html).toContain('2 new · 3 for sale in your budget');
+    expect(m.html).toContain('3 for sale in your budget · 2 new');
     expect(m.html).toContain('https://www.percho.co/p/abc#hillbrooke');
     expect(m.text).toContain('See Hillbrooke and its tour: https://www.percho.co/p/abc#hillbrooke');
   });

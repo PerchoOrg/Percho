@@ -28,6 +28,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { NewBadge } from "../../../components/agent/picks/NewBadge";
 import { PageBar, PageTitle } from "../../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -187,25 +188,21 @@ export default function SendHomesScreen() {
 									<Text style={styles.figures} numberOfLines={2}>
 										{figuresLine(place.price, place.facts)}
 									</Text>
+									{/* What the client said of it, a line of its own (phase952). */}
+									<Verdict
+										verdict={place.reaction?.verdict ?? null}
+										who={firstName}
+									/>
 								</View>
+								<NewBadge />
 							</Pressable>
 						) : null}
-						{/* What the client said sits on the count's line, not beside the
-						    name, which keeps its one line. */}
-						<View style={styles.countRow}>
-							<Text style={styles.count}>
-								{homes.length} new{" "}
-								{place && place.homes > homes.length
-									? `· ${place.homes} for sale in budget`
-									: homes.length === 1
-										? "home"
-										: "homes"}
-							</Text>
-							<Verdict
-								verdict={place?.reaction?.verdict ?? null}
-								who={firstName}
-							/>
-						</View>
+						{/* Worded as the buyer's button (phase952): how many, how many new. */}
+						<Text style={styles.count}>
+							{place
+								? `${Math.max(place.homes, homes.length)} for sale in budget · ${homes.length} new`
+								: `${homes.length} new`}
+						</Text>
 						{homes.map((h) => {
 							const on = !left.has(h.id);
 							return (
@@ -296,11 +293,9 @@ function Verdict({
 	if (!verdict) return null;
 	const like = verdict === "like";
 	return (
-		<View style={[styles.verdict, like ? styles.verdictLike : null]}>
-			<Text style={[styles.verdictTxt, like ? styles.heart : null]}>
-				{like ? `♥ ${who} liked` : `✕ ${who} passed`}
-			</Text>
-		</View>
+		<Text style={[styles.verdict, like ? styles.heart : null]}>
+			{like ? `♥ ${who} liked it` : `✕ ${who} passed on it`}
+		</Text>
 	);
 }
 
@@ -331,7 +326,8 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.border,
 	},
 	placeText: { flex: 1, minWidth: 0 },
-	placeName: { ...textStyles.sectionHead, color: colors.ink },
+	/** Room on the right for the NEW in the corner. */
+	placeName: { ...textStyles.sectionHead, color: colors.ink, paddingRight: 44 },
 	figures: {
 		...textStyles.footnote,
 		fontWeight: "600",
@@ -339,23 +335,18 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 	},
 	verdict: {
-		borderRadius: radii.pill,
-		paddingHorizontal: 9,
-		paddingVertical: 4,
-		backgroundColor: colors.surface2,
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.ink,
+		marginTop: 2,
 	},
-	verdictLike: { backgroundColor: "#FDECEE" },
-	verdictTxt: { ...textStyles.caption, color: colors.ink2 },
 	heart: { color: redline.saved },
-	countRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 8,
+	count: {
+		...textStyles.caption,
+		color: colors.accent,
 		paddingHorizontal: 12,
 		paddingTop: 12,
 	},
-	count: { ...textStyles.caption, color: colors.accent, flexShrink: 1 },
 	home: {
 		flexDirection: "row",
 		alignItems: "center",

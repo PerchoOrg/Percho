@@ -43,6 +43,13 @@ rotation, not on the way in.
 **Page**: `demos/lawrenceville-city-review-v2` — v1 and v2 side by side, the rule, the findings.
 **Next steps**: his look; the findings become rules on his word.
 
+## 2026-12-11 09:15 UTC — phase952: NEW in the corner of every community card with new homes — buyer email and the agent's screens
+
+**Objective**: owner on phase951: 「所以社区的右上角都加new buyer 邮箱和agent那边也要加」.
+**Actions**: `components/agent/picks/NewBadge.tsx` — the green NEW, absolute in a card's top right, taps through; used by the buyer's card (phase951's inline badge replaced), the agent's list page (`app/agent/picks/[id].tsx` Communities: a community with homes not sent yet; room kept beside the name only) and the send screen (`send.tsx`, every community header). Send screen: the count reads as the buyer's button ("3 for sale in budget · 2 new"); the client's verdict is a line under the figures ("♥ Vivian liked it" / "✕ … passed on it") — beside the count it folded both onto two lines in the drawn check. Buyer email (`mail.ts`): NEW at the right of the community's name row, the per-home NEW tags gone, the count "3 for sale in your budget · 2 new". A second test email sent to the owner with this version.
+**Decisions**: the email's NEW sits on the name row, not over the cover — overlaying an image needs CSS positioning many mail apps drop.
+**Resolution**: mobile tsc 0, 1414 tests; web tsc 0, picks tests 47; biome clean. Drawn screens and the email checked in headless Chrome. App half needs an OTA (his word).
+
 ## 2026-12-11 09:00 UTC — phase951: the buyer's card — NEW in the corner, the button counts; a test of the follower email
 
 **Objective**: owner on phase950: 「发一个测试邮件」 and 「buyer在app里看到有点冗余 右上角标记一个new 然后下面一个button写清楚几个房子on sale 包括几个新的」.
