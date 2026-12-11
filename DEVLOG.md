@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 01:26 UTC — phase895: photos resized by our own route, not Supabase's paid image transformations — the project was stopped by the spend cap
+
+**Found**: from 2026-12-10 23:51 UTC the database and sign-in answered 522 after 20 s on every request (REST, auth, the pooler's `auth_query secret check timed out`), storage's CDN fine, Supabase's status page all operational; the app's feed answered with 0 communities. The owner found it on the dashboard: "Your organization's usage has exceeded its included quota … projects can become unresponsive" — Storage Image Transformations 2,017 origin images in the period against 100 included on Pro (1,917 over), with the spend cap on. A management-API read to see the project's state was refused by the permission check (Supabase credential).
+**Owner**: 「怎么办 能优化吗」, then 「做了第一步」 (spend cap off), 「你现在做第二步 并且验证 接下里monitor 并且下个月开始重新enable 现在没有cost cap」.
+**Actions**: `lib/photos/sizes.ts` — four fixed sizes (full 1600 inside q80, square 480 cover q70, plate 640×427 cover q75, around 480×360 cover q75), `photoSizedUrl` (`https://www.percho.co/api/photo/<size>/<path>`; remote FMLS URLs untouched), path guard; `app/api/photo/[size]/[...path]/route.ts` — reads the public original, resizes with sharp 0.33.5 (new server-only dependency), `Cache-Control: public, max-age=31536000, s-maxage=31536000, immutable`; writes nothing, no service key. Callers switched: the community Photos wall (`lib/communities/photos.ts`, full + square), trade-off plates (`lib/feed/dim-photos.ts`), "around" tiles (`lib/communities/around.ts`); `photoRenderUrl` removed. No `/render/image` left in apps or scripts. Local sharp on a real 964 KB cover: square 40 KB 28 ms, plate 55 KB 31 ms, full 401 KB 160 ms. Tests: web 2171 (sizes 4 new; the wall and plate tests now expect the route).
+**Decisions**: a resize route cached at Vercel's CDN rather than a batch job writing sizes into Storage — one place, new photos covered with no pipeline hook, no service-role write from a public route; the cost is a function run per photo, size and CDN region on a cache miss. `next/image` keeps its Supabase remote pattern (Vercel's optimiser, not Supabase's).
+**Open**: the project was still 522 at 01:25 UTC after the cap came off — waiting on it; then push `20261210234500_community_picks_saved.sql` and run phase893–894's live check. Re-enable the spend cap at the start of next month's billing cycle (owner's word).
+
 ## 2026-12-10 23:51 UTC — phase893–894: Community Picks v3 built — saved picks for several clients, a letter and reasons, four steps, status rows, a count and a banner for new homes
 
 **Objective**: owner on `/demos/client-picks-v3` (the percho.co page did not open for him; a copy went to him as a Claude page): 「a」 (button "Send picks to a client"), 「结合s1和s3 格式不要乱」, 「好 不要用set 就用picks」, 「n1n2n3」.

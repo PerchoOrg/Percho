@@ -1,4 +1,5 @@
-import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
+import { photoSizedUrl } from '@/lib/photos/sizes';
+import { preferredPhotoPath } from '@/lib/supabase/storage';
 /**
  * One photograph per preference dimension, for the trade-off card's two doors.
  *
@@ -98,14 +99,6 @@ export interface DimPhoto {
  */
 const DIM_PICKS = 3;
 
-/**
- * The size a plate is actually drawn at, so the phone never downloads more.
- *
- * ~152pt wide at rest and ~210pt with the door dragged open; 640 covers both on
- * a 3x screen. See `photoRenderUrl` for what this saved.
- */
-const PLATE = { width: 640, height: 427, quality: 75 } as const;
-
 /** A photo row as this module needs it — `ai_tags` already narrowed. */
 export interface TaggedPhotoRow {
   listing_id: string;
@@ -184,7 +177,7 @@ export function pickDimPhotos(
       seenListings.add(entry.row.listing_id);
       const caption = usableCaption(entry.tags.caption);
       picks.push({
-        url: photoRenderUrl(preferredPhotoPath(entry.row), PLATE),
+        url: photoSizedUrl(preferredPhotoPath(entry.row), 'plate'),
         listingId: entry.row.listing_id,
         ...(caption === undefined ? {} : { caption }),
       });
@@ -278,7 +271,7 @@ export function pickRoomPhotos(photos: readonly TaggedPhotoRow[]): Record<string
       seenListings.add(entry.row.listing_id);
       const caption = usableCaption(entry.tags.caption);
       picks.push({
-        url: photoRenderUrl(preferredPhotoPath(entry.row), PLATE),
+        url: photoSizedUrl(preferredPhotoPath(entry.row), 'plate'),
         listingId: entry.row.listing_id,
         ...(caption === undefined ? {} : { caption }),
       });

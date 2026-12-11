@@ -2,6 +2,7 @@ import { cityLinks } from '@/lib/cities/links';
 import { type CityRegion, insideLimits, limitsRing, regionAnchors } from '@/lib/cities/region';
 import { parsePoint } from '@/lib/feed/segment-points';
 import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
+import { photoSizedUrl } from '@/lib/photos/sizes';
 import { CHAIN_NAMES } from '@/lib/poi/chains';
 import { isReligiousPlace } from '@/lib/poi/religious-content';
 /**
@@ -39,7 +40,7 @@ import {
   isEditorialReject,
 } from '@/lib/poi/tour-steps/shots';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
-import { photoRenderUrl, preferredPhotoPath } from '@/lib/supabase/storage';
+import { preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
 
 /**
@@ -719,7 +720,7 @@ async function readAround(
     ];
   });
 
-  const url = (path: string) => photoRenderUrl(path, { width: 480, height: 360 });
+  const url = (path: string) => photoSizedUrl(path, 'around');
   const kinds = groupAround(
     src.withFilm ? [...filmCandidates.filter((c) => c.kind), ...candidates] : candidates,
     inFilm,
