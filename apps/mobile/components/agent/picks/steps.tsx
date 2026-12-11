@@ -1,17 +1,20 @@
 /**
- * The steps of Send picks (phase894; drawn again in phase900 and phase902 —
- * owner's notes on the phone: Continue without counts, Saved picks as cards
- * that open, City and Community as dropdowns with search, three figures on
- * one line, "Why this one" behind a button, "Preview and send"). Each draws
+ * The steps of Send picks (phase894; drawn again in phase900, phase902 and
+ * phase904 — owner's notes on the phone: Continue without counts; Saved picks
+ * as cards that open or are used at once; City · Price · Home · More in one
+ * row over a search by community name; three figures on one line; a line on
+ * each community written only when wanted; Preview and Send). Each draws
  * one question; `app/agent/picks/new.tsx` holds the answers (a draft that
  * saves itself) and moves between them.
  *
  *   1. Clients — a search box over the clients sent to before; a name not
  *      among them is added; the chosen ones ride above as green chips.
- *   2. Communities — Find new (City and Community dropdowns, Price / Home /
- *      More, results that tick) or Saved picks (cards that open their page).
- *   3. Name — the picks' name, drawn from the clients until the agent types
- *      one — and, behind "Add a line", why each community was picked.
+ *   2. Communities — Find new (City · Price · Home · More, then a search by
+ *      name over every community that passes, each ticked by a tap) or Saved
+ *      picks (each card opens its page, or "Use" takes it on to the name).
+ *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
+ *      the agent types one — and each community's ready phrases, a tap away
+ *      from a line on why it was picked.
  *   4. Message — a letter card per client.
  *   Then the preview of what the client sees, with Share at its foot; then
  *   "Sent".
@@ -39,6 +42,7 @@ import { ago, figuresLine, initials } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
+import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
 import type { FinderSheetName } from "../../search/FinderSheet";
 import { Question, Tick, ui } from "./flow-ui";
 
@@ -78,12 +82,12 @@ export function StepClients({
 				line="Pick one or more. Each gets their own link, so you see what each person likes."
 			/>
 			<View style={s.search}>
-				<Text style={s.searchIcon}>⌕</Text>
+				<SearchIcon />
 				<TextInput
 					style={s.searchInput}
 					value={query}
 					onChangeText={setQuery}
-					placeholder="Search or add clients"
+					placeholder="Client name(s)"
 					placeholderTextColor={colors.ink3}
 					autoCorrect={false}
 					maxLength={80}
@@ -208,10 +212,9 @@ export function StepCommunities({
 	saved,
 	coverOf,
 	onOpenSaved,
+	onUseSaved,
 	cityWords,
-	communityWords,
 	onCities,
-	onCommunities,
 	filters,
 	onSheet,
 	found,
@@ -224,12 +227,13 @@ export function StepCommunities({
 	saved: readonly SavedPicks[] | null;
 	/** A community's cover, for the saved picks' strips. */
 	coverOf: (id: string) => string | undefined;
+	/** Its page: the communities, who it went to, edit. */
 	onOpenSaved: (id: string) => void;
-	/** What the City dropdown says: "City", "Suwanee", "Suwanee +1". */
+	/** Straight into the draft, on to the name (owner: 「选择之后进入选名字阶段」). */
+	onUseSaved: (p: SavedPicks) => void;
+	/** What the City filter says: "City", "Suwanee", "Suwanee +1". */
 	cityWords: string;
-	communityWords: string;
 	onCities: () => void;
-	onCommunities: () => void;
 	filters: FinderFilters;
 	onSheet: (sheet: FinderSheetName) => void;
 	found: readonly PickTile[] | null;
@@ -237,8 +241,13 @@ export function StepCommunities({
 	ticked: readonly string[];
 	onToggle: (id: string) => void;
 }) {
+	const [query, setQuery] = useState("");
 	const more = moreCount(filters);
 	const full = ticked.length >= PICKS_MAX;
+	const q = query.trim().toLowerCase();
+	const list = q
+		? (found ?? []).filter((p) => p.name.toLowerCase().includes(q))
+		: (found ?? []);
 	return (
 		<>
 			<Question title="Choose communities" />
@@ -268,53 +277,59 @@ export function StepCommunities({
 					</Text>
 				) : (
 					saved.map((p) => (
-						<Pressable
-							key={p.id}
-							style={({ pressed }) => [s.savedCard, pressed && s.down]}
-							onPress={() => onOpenSaved(p.id)}
-							accessibilityRole="button"
-						>
-							<View style={s.savedHead}>
-								<Text style={[ui.rowTitle, s.savedName]} numberOfLines={1}>
+						<View key={p.id} style={s.savedCard}>
+							<Pressable
+								style={({ pressed }) => [s.savedBody, pressed && s.down]}
+								onPress={() => onOpenSaved(p.id)}
+								accessibilityRole="button"
+								accessibilityLabel={`${p.name}. See details`}
+							>
+								<Text style={ui.rowTitle} numberOfLines={2}>
 									{p.name}
 								</Text>
-								<Text style={s.chevron}>›</Text>
-							</View>
-							<View style={s.strip}>
-								{p.communityIds.slice(0, 6).map((id) => {
-									const uri = coverOf(id);
-									return uri ? (
-										<Image key={id} source={{ uri }} style={s.stripCover} />
-									) : (
-										<View key={id} style={s.stripCover} />
-									);
-								})}
-								{p.communityIds.length > 6 ? (
-									<Text style={s.more}>+{p.communityIds.length - 6}</Text>
-								) : null}
-							</View>
-							<Text style={ui.rowSub}>
-								{p.communityIds.length}{" "}
-								{p.communityIds.length === 1 ? "community" : "communities"}
-								{p.sentTo > 0
-									? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
-									: ""}
-								{` · ${ago(p.updatedAt)}`}
-							</Text>
-						</Pressable>
+								<View style={s.strip}>
+									{p.communityIds.slice(0, 5).map((id) => {
+										const uri = coverOf(id);
+										return uri ? (
+											<Image key={id} source={{ uri }} style={s.stripCover} />
+										) : (
+											<View key={id} style={s.stripCover} />
+										);
+									})}
+									{p.communityIds.length > 5 ? (
+										<Text style={s.more}>+{p.communityIds.length - 5}</Text>
+									) : null}
+								</View>
+								<Text style={ui.rowSub}>
+									{p.communityIds.length}{" "}
+									{p.communityIds.length === 1 ? "community" : "communities"}
+									{p.sentTo > 0
+										? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
+										: ""}
+									{" · Details ›"}
+								</Text>
+							</Pressable>
+							<Pressable
+								style={s.use}
+								onPress={() => onUseSaved(p)}
+								accessibilityRole="button"
+								accessibilityLabel={`Use ${p.name}`}
+							>
+								<Text style={s.useTxt}>Use</Text>
+							</Pressable>
+						</View>
 					))
 				)
 			) : (
 				<>
-					<View style={s.dropdowns}>
-						<Dropdown label="City" words={cityWords} onPress={onCities} />
-						<Dropdown
-							label="Community"
-							words={communityWords}
-							onPress={onCommunities}
-						/>
-					</View>
+					{/* One row of filters, then a search by name, then every community that passes. */}
 					<View style={s.filters}>
+						<FilterButton
+							words={cityWords}
+							on={filters.where.length > 0}
+							onPress={onCities}
+							caret
+						/>
 						<FilterButton
 							words={priceWords(filters.price)}
 							on={filters.price.length > 0}
@@ -331,14 +346,28 @@ export function StepCommunities({
 							onPress={() => onSheet("more")}
 						/>
 					</View>
+					<View style={[s.search, s.nameSearch]}>
+						<SearchIcon />
+						<TextInput
+							style={s.searchInput}
+							value={query}
+							onChangeText={setQuery}
+							placeholder="Community name"
+							placeholderTextColor={colors.ink3}
+							autoCorrect={false}
+							clearButtonMode="while-editing"
+						/>
+					</View>
 					{found === null || (finding && found.length === 0) ? (
 						<ActivityIndicator style={s.wait} color={colors.ink3} />
-					) : found.length === 0 ? (
+					) : list.length === 0 ? (
 						<Text style={s.none}>
-							No communities with a tour match yet. Try another city or price.
+							{q
+								? "No community with a tour by that name here."
+								: "No communities with a tour match yet. Try another city or price."}
 						</Text>
 					) : (
-						found.map((p) => {
+						list.map((p) => {
 							const on = ticked.includes(p.id);
 							return (
 								<CommunityCard
@@ -357,24 +386,12 @@ export function StepCommunities({
 	);
 }
 
-function Dropdown({
-	label,
-	words,
-	onPress,
-}: { label: string; words: string; onPress: () => void }) {
-	const set = words !== label;
+/** The magnifier of the Search tab, at the size of the box's words. */
+function SearchIcon() {
 	return (
-		<Pressable
-			style={[s.dropdown, set && s.dropdownOn]}
-			onPress={onPress}
-			accessibilityRole="button"
-			accessibilityLabel={`${label}: ${words}. Change`}
-		>
-			<Text style={[s.dropdownTxt, set && s.dropdownTxtOn]} numberOfLines={1}>
-				{words}
-			</Text>
-			<Text style={[s.caret, set && s.dropdownTxtOn]}>▾</Text>
-		</Pressable>
+		<Text allowFontScaling={false} style={s.searchGlyph}>
+			{TAB_BAR_GLYPH.search}
+		</Text>
 	);
 }
 
@@ -382,10 +399,13 @@ function FilterButton({
 	words,
 	on,
 	onPress,
+	caret,
 }: {
 	words: string;
 	on: boolean;
 	onPress: () => void;
+	/** Opens a list to choose from (City). */
+	caret?: boolean;
 }) {
 	return (
 		<Pressable
@@ -397,6 +417,7 @@ function FilterButton({
 			<Text style={[s.filterTxt, on && s.filterTxtOn]} numberOfLines={1}>
 				{words}
 			</Text>
+			{caret ? <Text style={[s.caret, on && s.filterTxtOn]}>▾</Text> : null}
 		</Pressable>
 	);
 }
@@ -457,11 +478,12 @@ export function StepName({
 			<Text style={s.help}>
 				Only you see this name. Use it to send the same picks to another client.
 			</Text>
-			<Text style={ui.label}>WHY EACH ONE · OPTIONAL</Text>
+			<Text style={ui.label}>A LINE ON EACH · OPTIONAL</Text>
 			{chosen.map((p) => {
 				const text = reasons[p.id] ?? "";
 				const writing = open.includes(p.id) || text.length > 0;
-				// Ready phrases from the card's own figures: schools, the drive, the price.
+				// Ready phrases from the card's own figures: schools, the drive, the price —
+				// always in view (owner: 「add a line不要隐藏三个数字」); a tap starts the line.
 				const ready = [
 					...p.facts,
 					...(p.price ? [`${p.price} asking`] : []),
@@ -473,56 +495,52 @@ export function StepName({
 							<Text style={[ui.rowTitle, s.whyName]} numberOfLines={1}>
 								{p.name}
 							</Text>
+						</View>
+						<View style={s.ready}>
+							{ready.map((w) => {
+								const used = text.toLowerCase().includes(w.toLowerCase());
+								return (
+									<Pressable
+										key={w}
+										style={[s.readyChip, used && s.readyOn]}
+										onPress={() =>
+											onReason(
+												p.id,
+												used
+													? text
+													: text.trim()
+														? `${text.trim()}, ${w}`
+														: asStart(w),
+											)
+										}
+										accessibilityRole="button"
+									>
+										<Text style={[s.readyTxt, used && s.readyTxtOn]}>{w}</Text>
+									</Pressable>
+								);
+							})}
 							{!writing ? (
 								<Pressable
+									style={[s.readyChip, s.addChip]}
 									onPress={() => setOpen((o) => [...o, p.id])}
-									hitSlop={8}
 									accessibilityRole="button"
-									accessibilityLabel={`Add a line on ${p.name}`}
+									accessibilityLabel={`Write a line on ${p.name}`}
 								>
-									<Text style={s.addLine}>＋ Add a line</Text>
+									<Text style={s.addLine}>＋ Write a line</Text>
 								</Pressable>
 							) : null}
 						</View>
 						{writing ? (
-							<>
-								<View style={s.ready}>
-									{ready.map((w) => {
-										const used = text.toLowerCase().includes(w.toLowerCase());
-										return (
-											<Pressable
-												key={w}
-												style={[s.readyChip, used && s.readyOn]}
-												onPress={() =>
-													onReason(
-														p.id,
-														used
-															? text
-															: text.trim()
-																? `${text.trim()}, ${w}`
-																: asStart(w),
-													)
-												}
-												accessibilityRole="button"
-											>
-												<Text style={[s.readyTxt, used && s.readyTxtOn]}>
-													{w}
-												</Text>
-											</Pressable>
-										);
-									})}
-								</View>
-								<TextInput
-									style={s.reason}
-									value={text}
-									onChangeText={(t) => onReason(p.id, t)}
-									placeholder="A line on why you picked it"
-									placeholderTextColor={colors.ink3}
-									multiline
-									autoFocus={text.length === 0}
-									maxLength={PICKS_REASON_MAX}
-								/>
-							</>
+							<TextInput
+								style={s.reason}
+								value={text}
+								onChangeText={(t) => onReason(p.id, t)}
+								placeholder="A line on why you picked it"
+								placeholderTextColor={colors.ink3}
+								multiline
+								autoFocus={text.length === 0}
+								maxLength={PICKS_REASON_MAX}
+							/>
 						) : null}
 					</View>
 				);
@@ -781,7 +799,13 @@ const s = StyleSheet.create({
 		paddingHorizontal: 14,
 		height: 46,
 	},
-	searchIcon: { fontSize: 17, color: colors.ink3 },
+	searchGlyph: {
+		fontFamily: TAB_BAR_FONT,
+		fontSize: 19,
+		lineHeight: 22,
+		color: colors.ink2,
+	},
+	nameSearch: { marginBottom: 12 },
 	searchInput: {
 		...textStyles.body,
 		color: colors.ink,
@@ -855,16 +879,24 @@ const s = StyleSheet.create({
 	segTxtOn: { color: colors.ink },
 	down: { opacity: 0.85 },
 	savedCard: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
 		borderRadius: radii.tile + 2,
 		padding: 12,
 		marginBottom: 10,
-		gap: 8,
 	},
-	savedHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-	savedName: { flex: 1, minWidth: 0 },
-	chevron: { fontSize: 24, lineHeight: 26, color: colors.ink3 },
+	savedBody: { flex: 1, minWidth: 0, gap: 8 },
+	use: {
+		backgroundColor: colors.accent,
+		borderRadius: radii.pill,
+		paddingHorizontal: 16,
+		height: 34,
+		justifyContent: "center",
+	},
+	useTxt: { ...textStyles.footnote, fontWeight: "700", color: colors.onCard },
 	strip: { flexDirection: "row", alignItems: "center", gap: 6 },
 	stripCover: {
 		width: 36,
@@ -873,38 +905,19 @@ const s = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	more: { ...textStyles.footnote, color: colors.ink3, marginLeft: 2 },
-	dropdowns: { flexDirection: "row", gap: 8 },
-	dropdown: {
-		flex: 1,
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 6,
-		height: 44,
-		borderRadius: 12,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		paddingHorizontal: 12,
-	},
-	dropdownOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
-	dropdownTxt: {
-		...textStyles.headline,
-		fontSize: 15,
-		color: colors.ink,
-		flexShrink: 1,
-	},
-	dropdownTxtOn: { color: colors.accent },
 	caret: { fontSize: 12, color: colors.ink2 },
-	filters: { flexDirection: "row", gap: 8, marginTop: 8, marginBottom: 12 },
+	filters: { flexDirection: "row", gap: 6, marginBottom: 10 },
 	filter: {
 		flex: 1,
-		height: 36,
+		flexDirection: "row",
+		gap: 3,
+		height: 38,
 		borderRadius: 11,
 		borderWidth: 1,
 		borderColor: colors.border,
 		alignItems: "center",
 		justifyContent: "center",
-		paddingHorizontal: 8,
+		paddingHorizontal: 6,
 	},
 	filterOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
 	filterTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
@@ -976,7 +989,13 @@ const s = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	whyName: { flex: 1, minWidth: 0 },
-	addLine: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	addLine: {
+		...textStyles.footnote,
+		fontSize: 12.5,
+		fontWeight: "700",
+		color: colors.accent,
+	},
+	addChip: { borderStyle: "dashed", borderColor: colors.accent },
 	ready: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
 	readyChip: {
 		borderWidth: 1,

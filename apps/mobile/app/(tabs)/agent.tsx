@@ -18,6 +18,7 @@
  * else who reaches it is sent to You. The lists are read again each time it
  * is shown.
  */
+import { picksName } from "@percho/shared/picks";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -34,7 +35,6 @@ import { PicksFilter } from "../../components/agent/PicksFilter";
 import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
 import {
 	type PickFilter,
-	autoPicksName,
 	pickName,
 	picksIn,
 	picksInOrder,
@@ -161,7 +161,7 @@ export default function AgentScreen() {
 							{[
 								draft.nameEdited
 									? draft.name
-									: autoPicksName(draft.clients, draft.titleHint),
+									: picksName(draft.clients, draft.filters),
 								draft.ticked.length > 0
 									? `${draft.ticked.length} ${draft.ticked.length === 1 ? "community" : "communities"}`
 									: null,

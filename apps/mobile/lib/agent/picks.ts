@@ -3,7 +3,6 @@
  * (phase888) — the lines under a client's name. Pure.
  */
 import type { PlaceGlance } from "@percho/shared/glance";
-import { greetingName } from "@percho/shared/picks";
 import type { PickListItem } from "./api";
 
 /** "just now", "12 min ago", "2 h ago", "3 days ago". */
@@ -130,24 +129,6 @@ export function pickSummary(p: PickListItem, now = Date.now()): string {
 
 /** The first line under a client's name: the picks' name, else the list's title. */
 export const pickName = (p: PickListItem) => p.savedName || p.title;
-
-/**
- * What a new list of picks is called until the agent names it (phase902;
- * owner: 「根据client名字自动起一个picks name 允许修改」): who it is for, then
- * the places and budget — "For Lily & Tom · Suwanee under $750K".
- */
-export function autoPicksName(
-	clients: readonly string[],
-	placesAndBudget: string,
-): string {
-	const names = clients.map(greetingName);
-	const who =
-		names.length <= 1
-			? (names[0] ?? "")
-			: `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-	if (!who) return placesAndBudget;
-	return placesAndBudget ? `For ${who} · ${placesAndBudget}` : `For ${who}`;
-}
 
 /**
  * A place's three figures on one line (phase902; owner: 「三个数字放一行 不然太乱」):

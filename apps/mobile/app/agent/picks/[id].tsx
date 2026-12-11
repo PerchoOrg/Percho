@@ -1,11 +1,19 @@
 /**
- * One of an agent's Community Picks (phase888): what the client did with it.
+ * One client's Community Picks (phase888; laid out again in phase904 — owner:
+ * 「agent界面打开某一个pick 重新设计一下 title有点小？」): what the client did
+ * with it.
  *
- * Owner on `/demos/client-picks-v2`: 「可以」. When it was last opened, how
- * many tours were watched, and per community the client's heart or pass,
- * their note and the homes they opened. New homes in budget since the last
- * send sit at the top with the way to send them; the agent decides (owner:
- * 「agent subscribe 有更新再给clients发」). Read again each time it is shown.
+ *   · A large head: the client's initials and name, the state, the picks'
+ *     name and when it went.
+ *   · Three figures: liked, tours watched, last opened.
+ *   · New homes in budget since the last send, with the way to send them —
+ *     the agent decides (owner: 「agent subscribe 有更新再给clients发」).
+ *   · What the client received: the letter's title, and their page to open.
+ *   · Each community as a card: its cover and three figures, the client's
+ *     answer, their note, the homes they opened, and the agent's own line.
+ *   · At the foot: Edit and Share link; Close and Delete behind "…".
+ *
+ * Read again each time it is shown.
  */
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
@@ -27,9 +35,18 @@ import {
 	getPick,
 	updatePick,
 } from "../../../lib/agent/api";
-import { ago, sendText } from "../../../lib/agent/picks";
+import {
+	type PickStatusTone,
+	ago,
+	figuresLine,
+	initials,
+	pickName,
+	pickStatus,
+	sendText,
+} from "../../../lib/agent/picks";
+import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
-import { colors, radii } from "../../../theme/tokens";
+import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
 export default function PickScreen() {
@@ -54,27 +71,11 @@ export default function PickScreen() {
 		void Share.share({ message: sendText(pick.title, pick.url) });
 	};
 
-	const close = () => {
+	const setClosed = async (closing: boolean) => {
 		if (!pick) return;
-		const closing = !pick.closed;
-		Alert.alert(
-			closing ? "Close this link?" : "Open this link again?",
-			closing
-				? `${pick.clientName} will see that the list was closed.`
-				: `${pick.clientName} can see the list again.`,
-			[
-				{ text: "Cancel", style: "cancel" },
-				{
-					text: closing ? "Close link" : "Open again",
-					style: closing ? "destructive" : "default",
-					onPress: async () => {
-						const r = await updatePick(pick.id, { closed: closing });
-						if (r.ok) setPick(r.data.pick);
-						void loadPicks();
-					},
-				},
-			],
-		);
+		const r = await updatePick(pick.id, { closed: closing });
+		if (r.ok) setPick(r.data.pick);
+		void loadPicks();
 	};
 
 	const remove = () => {
@@ -101,6 +102,33 @@ export default function PickScreen() {
 		);
 	};
 
+	const more = () => {
+		if (!pick) return;
+		Alert.alert(pick.clientName, undefined, [
+			pick.closed
+				? { text: "Open the link again", onPress: () => void setClosed(false) }
+				: {
+						text: "Close the link",
+						style: "destructive",
+						onPress: () =>
+							Alert.alert(
+								"Close this link?",
+								`${pick.clientName} will see that the list was closed.`,
+								[
+									{ text: "Cancel", style: "cancel" },
+									{
+										text: "Close link",
+										style: "destructive",
+										onPress: () => void setClosed(true),
+									},
+								],
+							),
+					},
+			{ text: "Delete this list", style: "destructive", onPress: remove },
+			{ text: "Cancel", style: "cancel" },
+		]);
+	};
+
 	const top = (
 		<View style={[styles.top, { paddingTop: insets.top + 4 }]}>
 			<Pressable
@@ -110,16 +138,14 @@ export default function PickScreen() {
 			>
 				<Text style={styles.topSide}>‹ Back</Text>
 			</Pressable>
-			<Text style={styles.topTitle} numberOfLines={1}>
-				{pick?.clientName ?? ""}
-			</Text>
 			<Pressable
-				onPress={share}
+				onPress={more}
 				hitSlop={10}
-				accessibilityRole="button"
 				disabled={!pick}
+				accessibilityRole="button"
+				accessibilityLabel="More"
 			>
-				<Text style={[styles.topSide, styles.right]}>Share</Text>
+				<Text style={styles.more}>•••</Text>
 			</Pressable>
 		</View>
 	);
@@ -139,6 +165,7 @@ export default function PickScreen() {
 		);
 	}
 
+	const status = pickStatus(pick);
 	const freshNames = [
 		...new Set(
 			pick.fresh.map(
@@ -156,111 +183,116 @@ export default function PickScreen() {
 					{ paddingBottom: insets.bottom + 110 },
 				]}
 			>
-				<Text style={styles.title}>{pick.title}</Text>
+				{/* The head: who, how it stands, which picks, when. */}
+				<View style={styles.head}>
+					<View style={styles.avatar}>
+						<Text style={styles.avatarTxt}>{initials(pick.clientName)}</Text>
+					</View>
+					<Text style={[styles.status, TONE[status.tone]]}>{status.label}</Text>
+				</View>
+				<Text style={styles.client}>{pick.clientName}</Text>
+				<Text style={styles.picksName}>{pickName(pick)}</Text>
 				<Text style={styles.sub}>
-					{pick.savedName ? `${pick.savedName} · ` : ""}
-					{pick.closed ? "Closed · " : ""}Sent {ago(pick.createdAt)}
+					Sent {ago(pick.createdAt)}
+					{pick.openedAt
+						? ` · opened ${ago(pick.openedAt)}`
+						: " · not opened yet"}
 				</Text>
 
 				<View style={styles.stats}>
-					<Stat
-						value={pick.openedAt ? ago(pick.openedAt) : "Not yet"}
-						label="last opened"
-					/>
+					<Stat value={`${pick.liked}`} label="liked" tone="like" />
 					<Stat
 						value={`${pick.watched} of ${pick.communities}`}
 						label="tours watched"
 					/>
-					<Stat value={`♥ ${pick.liked}`} label="liked" tone="like" />
+					<Stat
+						value={`${pick.notes}`}
+						label={pick.notes === 1 ? "note" : "notes"}
+					/>
 				</View>
 
 				{pick.fresh.length > 0 ? (
-					<View style={styles.alert}>
-						<Text style={styles.alertTxt}>
-							<Text style={styles.alertBold}>
+					<Pressable
+						style={({ pressed }) => [styles.fresh, pressed && styles.down]}
+						onPress={() =>
+							router.push({
+								pathname: "/agent/picks/send",
+								params: { id: pick.id },
+							})
+						}
+						accessibilityRole="button"
+					>
+						<View style={styles.freshText}>
+							<Text style={styles.freshTitle}>
 								{pick.fresh.length} new{" "}
-								{pick.fresh.length === 1 ? "home" : "homes"} since you sent
+								{pick.fresh.length === 1 ? "home" : "homes"} to send
 							</Text>
-							{freshNames.length > 0 ? ` · ${freshNames.join(", ")}` : ""}
-						</Text>
-						<Pressable
-							style={styles.alertBtn}
-							onPress={() =>
-								router.push({
-									pathname: "/agent/picks/send",
-									params: { id: pick.id },
-								})
-							}
-							accessibilityRole="button"
-						>
-							<Text
-								style={styles.ctaTxt}
-							>{`Review & send to ${pick.clientName}`}</Text>
-						</Pressable>
-					</View>
+							<Text style={styles.freshLine} numberOfLines={1}>
+								{freshNames.join(", ")}
+							</Text>
+						</View>
+						<Text style={styles.freshGo}>Review ›</Text>
+					</Pressable>
 				) : null}
+
+				{/* What they received, and their page as they see it. */}
+				<Pressable
+					style={({ pressed }) => [styles.letter, pressed && styles.down]}
+					onPress={() => void openLink(pick.url)}
+					accessibilityRole="button"
+				>
+					<Text style={styles.letterLabel}>WHAT THEY RECEIVED</Text>
+					<Text style={styles.letterTitle}>{pick.title}</Text>
+					<Text style={styles.letterGo}>Open their page ›</Text>
+				</Pressable>
 				{pick.followers > 0 ? (
 					<Text style={styles.follows}>
 						{pick.followers === 1
-							? `${pick.clientName} follows this list by email too`
+							? `${pick.clientName} also follows this list by email`
 							: `${pick.followers} people follow this list by email`}
 					</Text>
 				) : null}
 
+				<Text style={styles.section}>Communities</Text>
 				{pick.places.map((p) => {
 					const r = p.reaction;
+					const answer =
+						r?.verdict === "like"
+							? { text: "♥ Liked", style: styles.liked }
+							: r?.verdict === "pass"
+								? { text: "✕ Not for us", style: styles.passed }
+								: r?.watchedAt
+									? { text: "Watched", style: styles.watched }
+									: { text: "Not looked at yet", style: styles.unseen };
+					const own = pick.reasons?.[p.id];
 					return (
-						<View key={p.id} style={styles.place}>
-							<Image source={{ uri: p.cover }} style={styles.thumb} />
-							<View style={styles.placeText}>
-								<Text style={styles.placeName}>{p.name}</Text>
-								<Text style={styles.react}>
-									{r?.verdict === "like" ? (
-										<Text style={styles.liked}>♥ Liked</Text>
-									) : r?.verdict === "pass" ? (
-										<Text style={styles.passed}>✕ Not for us</Text>
-									) : null}
-									{r?.verdict && r.watchedAt ? " · " : ""}
-									{r?.watchedAt
-										? "watched the tour"
-										: !r?.verdict
-											? "Not opened yet"
-											: ""}
-								</Text>
-								{r?.note ? <Text style={styles.quote}>“{r.note}”</Text> : null}
-								{(r?.openedHomes ?? []).map((h) =>
-									h.address ? (
-										<Text key={h.id} style={styles.opened}>
-											Opened {h.address}
-										</Text>
-									) : null,
-								)}
-								<Text style={styles.homes}>
-									{p.homes} for sale in budget · {p.homesAll} in all
-								</Text>
+						<View key={p.id} style={styles.card}>
+							<View style={styles.cardRow}>
+								<Image source={{ uri: p.cover }} style={styles.cover} />
+								<View style={styles.cardText}>
+									<Text style={styles.cardName} numberOfLines={1}>
+										{p.name}
+									</Text>
+									<Text style={styles.cardFigures} numberOfLines={1}>
+										{figuresLine(p.price, p.facts)}
+									</Text>
+									<Text style={[styles.answer, answer.style]}>
+										{answer.text}
+									</Text>
+								</View>
 							</View>
+							{r?.note ? <Text style={styles.quote}>“{r.note}”</Text> : null}
+							{(r?.openedHomes ?? []).map((h) =>
+								h.address ? (
+									<Text key={h.id} style={styles.opened}>
+										Opened {h.address}
+									</Text>
+								) : null,
+							)}
+							{own ? <Text style={styles.own}>Your line: {own}</Text> : null}
 						</View>
 					);
 				})}
-
-				<Pressable
-					onPress={close}
-					style={styles.textBtn}
-					accessibilityRole="button"
-				>
-					<Text style={styles.textBtnTxt}>
-						{pick.closed ? "Open the link again" : "Close the link"}
-					</Text>
-				</Pressable>
-				<Pressable
-					onPress={remove}
-					style={styles.textBtn}
-					accessibilityRole="button"
-				>
-					<Text style={[styles.textBtnTxt, styles.danger]}>
-						Delete this list
-					</Text>
-				</Pressable>
 			</ScrollView>
 
 			<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
@@ -274,7 +306,7 @@ export default function PickScreen() {
 					}
 					accessibilityRole="button"
 				>
-					<Text style={[styles.ctaTxt, styles.ghostTxt]}>Edit picks</Text>
+					<Text style={[styles.ctaTxt, styles.ghostTxt]}>Edit</Text>
 				</Pressable>
 				<Pressable
 					style={styles.cta}
@@ -299,12 +331,20 @@ function Stat({
 				style={[styles.statValue, tone === "like" && styles.liked]}
 				numberOfLines={1}
 			>
-				{value}
+				{tone === "like" ? `♥ ${value}` : value}
 			</Text>
 			<Text style={styles.statLabel}>{label}</Text>
 		</View>
 	);
 }
+
+const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
+	{
+		act: { color: colors.onCard, backgroundColor: colors.accent },
+		open: { color: explore.posInk, backgroundColor: explore.posBg },
+		wait: { color: colors.ink2, backgroundColor: colors.surface2 },
+		closed: { color: colors.ink3, backgroundColor: colors.surface2 },
+	};
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
@@ -313,79 +353,142 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		gap: 12,
 		paddingHorizontal: 20,
-		paddingBottom: 8,
+		paddingBottom: 6,
 	},
-	topSide: { ...textStyles.headline, color: colors.accent, minWidth: 56 },
-	right: { textAlign: "right" },
-	topTitle: { ...textStyles.headline, color: colors.ink, flexShrink: 1 },
+	topSide: { ...textStyles.headline, color: colors.accent },
+	more: {
+		fontSize: 18,
+		letterSpacing: 1,
+		color: colors.accent,
+		fontWeight: "700",
+	},
 	body: { paddingHorizontal: 20 },
-	title: { ...textStyles.title2, color: colors.ink, marginTop: 4 },
-	sub: { ...textStyles.footnote, color: colors.ink2, marginTop: 2 },
-	stats: { flexDirection: "row", gap: 8, marginTop: 14 },
+	head: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginTop: 8,
+	},
+	avatar: {
+		width: 56,
+		height: 56,
+		borderRadius: 28,
+		backgroundColor: explore.posBg,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	avatarTxt: { ...textStyles.title2, fontSize: 20, color: colors.accent },
+	status: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		borderRadius: radii.pill,
+		paddingHorizontal: 11,
+		paddingVertical: 4,
+		overflow: "hidden",
+	},
+	client: { ...textStyles.title1, color: colors.ink, marginTop: 12 },
+	picksName: {
+		...textStyles.headline,
+		fontWeight: "500",
+		color: colors.ink2,
+		marginTop: 4,
+	},
+	sub: { ...textStyles.footnote, color: colors.ink3, marginTop: 4 },
+	stats: { flexDirection: "row", gap: 8, marginTop: 18 },
 	stat: {
 		flex: 1,
 		backgroundColor: colors.surface2,
 		borderRadius: radii.tile,
-		paddingVertical: 10,
+		paddingVertical: 12,
 		paddingHorizontal: 8,
 		alignItems: "center",
 	},
-	statValue: { ...textStyles.headline, color: colors.ink },
-	statLabel: { ...textStyles.caption, color: colors.ink2, marginTop: 2 },
-	alert: {
-		borderWidth: 1,
-		borderColor: colors.accent,
-		borderRadius: radii.tile,
-		padding: 12,
-		marginTop: 14,
-		gap: 10,
+	statValue: { ...textStyles.title2, fontSize: 20, color: colors.ink },
+	statLabel: {
+		...textStyles.footnote,
+		fontSize: 12,
+		color: colors.ink2,
+		marginTop: 2,
 	},
-	alertTxt: { ...textStyles.footnote, color: colors.accent },
-	alertBold: { fontWeight: "700" },
-	alertBtn: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.btn,
-		minHeight: 42,
+	down: { opacity: 0.85 },
+	fresh: {
+		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "center",
-		paddingHorizontal: 12,
+		gap: 10,
+		backgroundColor: colors.accent,
+		borderRadius: radii.tile + 2,
+		padding: 14,
+		marginTop: 14,
+	},
+	freshText: { flex: 1, minWidth: 0 },
+	freshTitle: { ...textStyles.headline, color: colors.onCard },
+	freshLine: { ...textStyles.footnote, color: colors.onBandDim },
+	freshGo: { ...textStyles.headline, fontSize: 15, color: colors.onCard },
+	letter: {
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		borderRadius: radii.tile + 2,
+		padding: 14,
+		marginTop: 14,
+	},
+	letterLabel: { ...textStyles.caption, color: colors.ink3 },
+	letterTitle: {
+		...textStyles.headline,
+		fontSize: 17,
+		lineHeight: 23,
+		color: colors.ink,
+		marginTop: 6,
+	},
+	letterGo: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.accent,
+		marginTop: 8,
 	},
 	follows: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
-	place: {
-		flexDirection: "row",
-		gap: 12,
-		paddingVertical: 12,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: colors.border,
+	section: {
+		...textStyles.headline,
+		fontSize: 18,
+		color: colors.ink,
+		marginTop: 26,
+		marginBottom: 10,
 	},
-	thumb: {
-		width: 52,
-		height: 52,
-		borderRadius: 10,
+	card: {
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		borderRadius: radii.tile + 2,
+		padding: 10,
+		marginBottom: 10,
+		gap: 8,
+	},
+	cardRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+	cover: {
+		width: 72,
+		height: 72,
+		borderRadius: 11,
 		backgroundColor: colors.surface2,
 	},
-	placeText: { flex: 1, minWidth: 0, gap: 2 },
-	placeName: { ...textStyles.headline, color: colors.ink },
-	react: { ...textStyles.footnote, color: colors.ink2 },
-	liked: { color: colors.neg, fontWeight: "700" },
-	passed: { color: colors.ink, fontWeight: "700" },
+	cardText: { flex: 1, minWidth: 0, gap: 3 },
+	cardName: { ...textStyles.headline, color: colors.ink },
+	cardFigures: { ...textStyles.footnote, color: colors.ink2 },
+	answer: { ...textStyles.footnote, fontWeight: "700" },
+	liked: { color: colors.neg },
+	passed: { color: colors.ink },
+	watched: { color: colors.accent },
+	unseen: { color: colors.ink3, fontWeight: "500" },
 	quote: {
 		...textStyles.footnote,
+		fontSize: 14,
 		color: colors.ink,
 		backgroundColor: colors.surface2,
-		borderRadius: 8,
-		paddingHorizontal: 8,
-		paddingVertical: 5,
-		marginTop: 3,
+		borderRadius: 9,
+		paddingHorizontal: 10,
+		paddingVertical: 8,
 		overflow: "hidden",
 	},
 	opened: { ...textStyles.footnote, color: colors.ink2 },
-	homes: { ...textStyles.caption, color: colors.ink3, marginTop: 2 },
-	textBtn: { paddingVertical: 12, marginTop: 6 },
-	textBtnTxt: { ...textStyles.body, color: colors.accent },
-	danger: { color: colors.neg },
+	own: { ...textStyles.footnote, color: colors.ink3 },
 	foot: {
 		position: "absolute",
 		left: 0,

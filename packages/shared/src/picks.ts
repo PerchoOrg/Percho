@@ -9,6 +9,8 @@
  * (phase879). Pure.
  */
 
+import { KIND_WORDS, PRICE_BANDS, type FinderFilters, type PriceBand } from "./finder";
+
 /** At most this many communities in one list (owner: 「一次最多可以选10个分享」). */
 export const PICKS_MAX = 10;
 
@@ -46,4 +48,61 @@ export function letterNote(clientName: string, agentName: string): string {
 		"",
 		`— ${agentFirst}`,
 	].join("\n");
+}
+
+/** "$500K – $750K", "under $750K", "over $1.5M"; null when no band is chosen. */
+export function budgetWords(price: readonly PriceBand[]): string | null {
+	const bands = PRICE_BANDS.filter((b) => price.includes(b.value));
+	const first = bands[0];
+	const last = bands[bands.length - 1];
+	if (!first || !last) return null;
+	if (first.from === 0 && Number.isFinite(last.to)) return `under ${money(last.to)}`;
+	if (!Number.isFinite(last.to)) return `over ${money(first.from)}`;
+	return `${money(first.from)} – ${money(last.to)}`;
+}
+
+function money(value: number): string {
+	return value >= 1_000_000
+		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
+		: `$${Math.round(value / 1000)}K`;
+}
+
+/**
+ * The conditions in a few words (phase904): "Suwanee, Johns Creek,
+ * $500K – $750K, Houses". Cities past three are counted.
+ */
+export function conditionsWords(
+	filters: Pick<FinderFilters, "where" | "price" | "kinds">,
+): string {
+	const where =
+		filters.where.length <= 3
+			? filters.where.join(", ")
+			: `${filters.where.slice(0, 2).join(", ")} +${filters.where.length - 2}`;
+	return [
+		where,
+		budgetWords(filters.price),
+		filters.kinds.length > 0 ? filters.kinds.map((k) => KIND_WORDS[k]).join(" or ") : null,
+	]
+		.filter(Boolean)
+		.join(", ");
+}
+
+/**
+ * What new picks are called until the agent names them (phase904; owner:
+ * 「默认名字叫 community picks for xxx（filtering conditions）」):
+ * "Community picks for Lily & Tom (Suwanee, $500K – $750K)".
+ */
+export function picksName(
+	clients: readonly string[],
+	filters: Pick<FinderFilters, "where" | "price" | "kinds">,
+): string {
+	const names = clients.map(greetingName);
+	const who =
+		names.length <= 1
+			? (names[0] ?? "")
+			: `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+	const conditions = conditionsWords(filters);
+	return [`Community picks${who ? ` for ${who}` : ""}`, conditions ? `(${conditions})` : null]
+		.filter(Boolean)
+		.join(" ");
 }

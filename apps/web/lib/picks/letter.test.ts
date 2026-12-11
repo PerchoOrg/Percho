@@ -1,4 +1,4 @@
-import { greetingName, letterNote, letterTitle } from '@percho/shared/picks';
+import { greetingName, letterNote, letterTitle, picksName } from '@percho/shared/picks';
 import { describe, expect, it } from 'vitest';
 
 describe('greetingName', () => {
@@ -22,5 +22,21 @@ describe('letterTitle / letterNote', () => {
     const note = letterNote('Lily & Tom Chen', 'Dana Cole');
     expect(note.startsWith('Hi Lily & Tom,')).toBe(true);
     expect(note.endsWith('— Dana')).toBe(true);
+  });
+});
+
+describe('picksName', () => {
+  it('names the picks after the clients, the conditions in brackets', () => {
+    expect(
+      picksName(['Lily & Tom Chen'], { where: ['Suwanee'], price: ['to750'], kinds: [] }),
+    ).toBe('Community picks for Lily & Tom (Suwanee, $500K – $750K)');
+    expect(
+      picksName(['Lily & Tom Chen', 'Marcus Reed'], {
+        where: ['Suwanee', 'Johns Creek', 'Cumming', 'Duluth'],
+        price: [],
+        kinds: ['house'],
+      }),
+    ).toBe('Community picks for Lily & Tom and Marcus (Suwanee, Johns Creek +2, Houses)');
+    expect(picksName([], { where: [], price: [], kinds: [] })).toBe('Community picks');
   });
 });

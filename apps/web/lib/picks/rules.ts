@@ -17,6 +17,9 @@ import {
   whereWords,
 } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
+import { budgetWords } from '@percho/shared/picks';
+
+export { budgetWords };
 
 /** Inside one of the chosen price bands; any price when none is chosen. */
 export function inBudget(price: number | null, bands: readonly PriceBand[]): boolean {
@@ -50,17 +53,6 @@ export function pickCode(): string {
 
 export const pickUrl = (origin: string, code: string) => `${origin}/p/${code}`;
 
-/** "under $750K", "$500K – $1M", "over $1.5M"; null when no band is chosen. */
-export function budgetWords(price: readonly PriceBand[]): string | null {
-  const bands = PRICE_BANDS.filter((b) => price.includes(b.value));
-  const first = bands[0];
-  const last = bands[bands.length - 1];
-  if (!first || !last) return null;
-  if (first.from === 0 && Number.isFinite(last.to)) return `under ${money(last.to)}`;
-  if (!Number.isFinite(last.to)) return `over ${money(first.from)}`;
-  return `${money(first.from)} – ${money(last.to)}`;
-}
-
 /**
  * What a list is called until the agent says otherwise: the places and the
  * budget, "Suwanee & Johns Creek under $750K".
@@ -93,10 +85,4 @@ export function criteriaWords(filters: Partial<FinderFilters> | null): string[] 
   if (typeof filters?.minutes === 'number')
     words.push(`${filters.minutes} min or less to a highway`);
   return words;
-}
-
-function money(value: number): string {
-  return value >= 1_000_000
-    ? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, '')}M`
-    : `$${Math.round(value / 1000)}K`;
 }

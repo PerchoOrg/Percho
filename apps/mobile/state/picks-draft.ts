@@ -17,7 +17,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { PickTile } from "../lib/agent/api";
+import type { PickTile, SavedPicks } from "../lib/agent/api";
 
 export type DraftLetter = { title: string; note: string };
 
@@ -124,4 +124,27 @@ export function draftInProgress(d: PicksDraft, userId: string | null): boolean {
 		d.step < 6 &&
 		(d.clients.length > 0 || d.ticked.length > 0)
 	);
+}
+
+/**
+ * What saved picks put into a draft (phase904): their communities, lines and
+ * name, on to step 3 (owner: 「saved picks 可以看细节 或者直接选择 选择之后进入
+ * 选名字阶段」). Tiles are passed when the caller has them.
+ */
+export function fromSaved(
+	saved: SavedPicks,
+	tiles: Readonly<Record<string, PickTile>> = {},
+): Partial<PicksDraft> {
+	return {
+		savedId: saved.id,
+		filters: { ...NO_FILTERS, ...saved.filters },
+		kind: saved.kind,
+		ticked: saved.communityIds,
+		tiles: { ...tiles },
+		reasons: saved.reasons,
+		name: saved.name,
+		nameEdited: true,
+		mode: "find",
+		step: 3,
+	};
 }
