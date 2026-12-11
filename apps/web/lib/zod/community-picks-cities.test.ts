@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { pickCreateSchema, pickReactSchema, pickSeenSchema } from './community-picks';
+import {
+  pickCreateSchema,
+  pickExploreParamsSchema,
+  pickReactSchema,
+  pickSeenSchema,
+} from './community-picks';
 
 const C = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const create = (communityIds: string[], cityIds: string[]) => ({
@@ -33,5 +38,20 @@ describe('cities in the picks schemas (phase916)', () => {
       true,
     );
     expect(pickReactSchema.safeParse({ communityId: C, verdict: 'pass' }).success).toBe(true);
+  });
+});
+
+describe('the explore route params (phase923)', () => {
+  it('takes a community uuid or a city id with a list code', () => {
+    expect(pickExploreParamsSchema.safeParse({ code: 'abc234xy', placeId: C }).success).toBe(true);
+    expect(
+      pickExploreParamsSchema.safeParse({ code: 'abc234xy', placeId: 'city:suwanee-ga' }).success,
+    ).toBe(true);
+  });
+  it('refuses anything else', () => {
+    expect(
+      pickExploreParamsSchema.safeParse({ code: 'abc234xy', placeId: 'Suwanee' }).success,
+    ).toBe(false);
+    expect(pickExploreParamsSchema.safeParse({ code: 'ABC', placeId: C }).success).toBe(false);
   });
 });
