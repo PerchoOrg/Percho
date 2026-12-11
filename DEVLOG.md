@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-11 05:38 UTC — phase923 + phase924: Highlights / Map / Tools on the client's page; "N more ›" on the Agent tab
+
+**Objective**: owner 「网页上有没有可能显示我们app里卡片结束后的highlights 地图和tools？」 → map provider put to him → 「地图按你说的推荐方案」 (Apple MapKit JS). And 「agent页面 community picks没有显示完需要下面一个标注 more或者翻页之类的」.
+**Actions (phase923, built by a sub-agent on `phase920/picks-explore` 0412fb86, renumbered here — phase920 was taken)**: `/p/[code]` cards get three tabs under the figures, closed until tapped and opening in place: Highlights (the place's around-places by kind, photo tiles with distance and also-here), Map (MapKit JS from Apple's CDN, loaded on first open; community = white badge with a red heart, places = round photo pins, a city's limits drawn), Tools (the app's link grid by group). Data from `GET /api/picks/<code>/explore/<placeId>` (zod params, per-IP limit 60/min, only open lists and their own places) → `placeExplore` in `lib/picks/server.ts`, which calls the app's own builders (`fetchCommunityAround(…, withFilm)`, `fetchCityAround`); shaping is pure in `lib/picks/explore.ts` (8 tests). No Google Maps / Places / Routes calls (tool icons use the favicon service the app already uses). The Map tab only shows when `NEXT_PUBLIC_MAPKIT_TOKEN` is set (`.env.example` says how to make it); the site has no CSP, so none was added.
+**Actions (phase924)**: under the Agent tab's first three lists, a "N more ›" row opens the full list on the same filter (`/agent/picks?filter=`).
+**Issues**: the map is unverified with a real token (only a fake one: the page shows "The map could not load."); first loads of around photos can be slow while `/api/photo` resizes them. I committed onto phase922 once more without stopping at the number check; caught before the push this time.
+**Next steps**: the owner makes the MapKit JS token (developer.apple.com → Keys / Maps → MapKit JS, domains percho.co + www.percho.co), it goes into Vercel Production as `NEXT_PUBLIC_MAPKIT_TOKEN`, then a redeploy.
+
 ## 2026-12-11 05:36 UTC — phase922: saved homes load in the Saved tab
 
 **Objective**: owner 「saved 里homes一直loading不出来」.
