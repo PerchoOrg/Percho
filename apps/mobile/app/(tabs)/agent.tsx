@@ -37,7 +37,7 @@ import {
 } from "../../components/agent/PicksFilter";
 import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
 import { pickName, picksIn, picksInOrder } from "../../lib/agent/picks";
-import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
+import { LOOKUP, PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { nameInitials } from "../../lib/you/initial";
 import { useAgentStore } from "../../state/agent";
@@ -110,14 +110,33 @@ export default function AgentScreen() {
 				</Pressable>
 			</View>
 
-			<Pressable
-				style={({ pressed }) => [styles.big, pressed && styles.down]}
-				onPress={() => router.push("/agent/picks/new")}
-				onPressIn={() => haptics.press()}
-				accessibilityRole="button"
-			>
-				<Text style={styles.bigTxt}>＋ {PICKS.create}</Text>
-			</Pressable>
+			{/* Two tools side by side (phase977; owner off
+			    `/demos/address-lookup-v2`: 「1a不要那个小图标」). */}
+			<View style={styles.pair}>
+				<Pressable
+					style={({ pressed }) => [styles.big, pressed && styles.down]}
+					onPress={() => router.push("/agent/picks/new")}
+					onPressIn={() => haptics.press()}
+					accessibilityRole="button"
+					accessibilityLabel={PICKS.create}
+				>
+					<Text style={styles.bigTxt}>＋ {PICKS.short}</Text>
+				</Pressable>
+				<Pressable
+					style={({ pressed }) => [
+						styles.big,
+						styles.bigOutline,
+						pressed && styles.down,
+					]}
+					onPress={() => router.push("/lookup")}
+					onPressIn={() => haptics.press()}
+					accessibilityRole="button"
+				>
+					<Text style={[styles.bigTxt, styles.bigOutlineTxt]}>
+						{LOOKUP.open}
+					</Text>
+				</Pressable>
+			</View>
 
 			{firstWaiting ? (
 				<Pressable
@@ -247,7 +266,9 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	meTxt: { ...textStyles.headline, color: colors.ink },
+	pair: { flexDirection: "row", gap: 10 },
 	big: {
+		flex: 1,
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,
 		minHeight: 52,
@@ -255,6 +276,12 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	bigTxt: { ...textStyles.headline, color: colors.onCard },
+	bigOutline: {
+		backgroundColor: colors.bg,
+		borderWidth: 1.5,
+		borderColor: colors.cta,
+	},
+	bigOutlineTxt: { color: colors.cta },
 	down: { opacity: 0.8 },
 	waiting: {
 		flexDirection: "row",

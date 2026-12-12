@@ -55,8 +55,21 @@ export const PICKS = {
 	section: "COMMUNITY PICKS",
 	// Owner off `/demos/client-picks-v3`: 「a」.
 	create: "Send picks to a client",
+	/** The Agent tab's half-width button beside Look up a home (phase977). */
+	short: "Send picks",
 	one: "Community Picks",
 	// Wording of phase900 (owner: 「a 可以」 off the v4 design).
 	watch: "Tell me about new homes",
 	watchLine: "When one lists in their budget here",
+} as const;
+
+/**
+ * Look up a home (phase977) — a client's Zillow link or an address, to the
+ * community it is in. Owner off `/demos/address-lookup-v2`: 「1a不要那个小图标」.
+ */
+export const LOOKUP = {
+	open: "Look up a home",
+	placeholder: "Address or Zillow link",
+	send: "Send to a client",
+	nearby: "Filmed nearby:",
 } as const;

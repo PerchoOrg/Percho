@@ -168,6 +168,18 @@ export function searchUrl(q: string): string {
 	return `${apiBase()}/api/mobile/search?q=${encodeURIComponent(q)}${LISTINGS_FLAG}`;
 }
 
+/**
+ * `/api/mobile/lookup` — the community a home is in (phase977). `keep` when
+ * the lookup is opened (logged); the Search row's preview sends without it.
+ */
+export function lookupUrl(
+	q: string,
+	from: "agent" | "search",
+	keep: boolean,
+): string {
+	return `${apiBase()}/api/mobile/lookup?q=${encodeURIComponent(q)}&from=${from}&keep=${keep ? 1 : 0}${LISTINGS_FLAG}`;
+}
+
 /** `/api/mobile/community-request` — "Request this community" (phase507). */
 export function communityRequestUrl(): string {
 	return `${apiBase()}/api/mobile/community-request`;

@@ -188,6 +188,7 @@ import {
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useFinderAnswer } from "../../hooks/use-finder-answer";
+import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
 import { useSchools } from "../../hooks/use-schools";
@@ -465,6 +466,8 @@ export default function SearchTab() {
 	// The search endpoint answers TYPED questions only — browsing is the
 	// viewport feed (`useMapContent` below), not a hidden query.
 	const search = useSearch(searching ? query : "");
+	// A street address typed: which community that house is in (phase977).
+	const lookup = useLookupPreview(query);
 
 	const mapRef = useRef<MapView>(null);
 
@@ -1545,6 +1548,33 @@ export default function SearchTab() {
 							</>
 						) : (
 							<>
+								{/* The house the words name, and the community it is in
+								    (phase977; owner: 「buyer 搜索房子地址要有支持」). */}
+								{lookup?.address ? (
+									<>
+										<Text style={styles.groupTitle}>Address</Text>
+										<PlaceRow
+											style={styles.placeRow}
+											{...(lookup.card?.cover
+												? { imageUrl: lookup.card.cover }
+												: {})}
+											lines={{
+												name: lookup.address.line,
+												where: lookup.community
+													? `In ${lookup.community.name} · ${lookup.address.place}`
+													: lookup.address.place,
+												figures: [],
+											}}
+											onPress={() => {
+												remember();
+												router.push({
+													pathname: "/lookup/result",
+													params: { q: query, from: "search" },
+												});
+											}}
+										/>
+									</>
+								) : null}
 								{search.error && localFound.length === 0 && (
 									<View style={styles.stateBox}>
 										<Text style={styles.empty}>Search didn’t load.</Text>
@@ -1559,7 +1589,7 @@ export default function SearchTab() {
 									localFound.length === 0 && (
 										<Text style={styles.empty}>Searching…</Text>
 									)}
-								{hits && hitCount === 0 && (
+								{hits && hitCount === 0 && !lookup?.address && (
 									<Text style={styles.empty}>
 										{`Nothing matches "${query.trim()}" yet.`}
 									</Text>
@@ -1683,6 +1713,7 @@ export default function SearchTab() {
 
 								{hits &&
 									localFound.length === 0 &&
+									!lookup?.address &&
 									showRequestActions(hits) && (
 										<EmptySearchActions
 											query={query}
