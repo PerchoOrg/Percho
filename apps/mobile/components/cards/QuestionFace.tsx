@@ -18,9 +18,10 @@
  *     "Next up · Lakes and trails", which opens what comes next, and an arrow
  *     that takes it back.
  *
- * The card stays when it is answered: the foot is what an answer shows, and
- * the buyer turns the page. A tap on the answer chosen takes it back; a tap on
- * another changes it.
+ * An answer shows on the foot for a moment, then the feed turns the page by
+ * itself (phase989, `QUESTION_ADVANCE_MS`); "Skip for now" turns it at once.
+ * Back on an answered card, a tap on the answer chosen takes it back and a tap
+ * on another changes it.
  *
  * ── How it answers ──────────────────────────────────────────────────────────
  *

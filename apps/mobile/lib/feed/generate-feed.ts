@@ -759,39 +759,31 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 // ─── Place questions (phase427) ──────────────────────────────────────────────
 
 /**
- * Where in a deck the build without homes may ask (phase759; two opening
- * questions since phase786):
+ * Where in a deck the build without homes may ask:
  *
- *     0                why — before the first film (`MOVE_POSITIONS`)
- *     2 4 … 12         a buyer's budget, after the first film, or an
- *                      opening question skipped once; a film between each two
- *     6 10 14 18 …     a trade-off, once no opening question is open there:
- *                      three places between two of them, and never on the
- *                      mix's city slot (every fourth from 0); not before
- *                      `PLACE_FROM`, so a renter's second card is a film
+ *     0 1 … 7          the opening run (phase989): why, a buyer's budget,
+ *                      then the trade-offs, one after another, until none
+ *                      is left to ask — and then the films
+ *     10 14 18 …       after it, a question skipped once comes back here:
+ *                      three places between two of them, never on the
+ *                      mix's city slot (every fourth from 0)
  *
- * Whether it does ask is `questionAt`'s: an open question is asked at the
- * next of these, and once none is, these are ordinary cards (owner,
- * 2026-11-30: 「不用固定时间 或者卡片数量 如果我们觉得还不够了解用户想要的
- * 我们就可以问」). Positions count from the start of the deck, so a tail dealt
- * again keeps its question where it was.
+ * Owner, 2026-12-12, on `/demos/questions-and-guide-v1`: 「全部」 — the
+ * opening questions and the trade-offs all asked in a row at the start, each
+ * answer turning the page by itself. Until then (phase786–987) why was the
+ * first card, the budget came after the first film and a trade-off every
+ * fourth card from the sixth.
  *
- * Until phase759 it was the 2nd card (one of three opening questions), the
- * 4th, then every 4th; phase759–785 opened on three questions (0 1 2) and
- * asked the rest from the 4th.
+ * Whether a position does ask is `questionAt`'s: an open question is asked
+ * there, and once none is, it is an ordinary card. Positions count from the
+ * start of the deck, so a tail dealt again keeps its question where it was.
  */
 export function isQuestionPosition(position: number): boolean {
-	if (position < MOVE_POSITIONS) return true;
-	if (position <= LIVE_LAST) return position >= 2 && position % 2 === 0;
-	return position % 4 === 2;
+	return position < RUN_LENGTH || position % 4 === 2;
 }
 
-/** The deck's first card: why. */
-export const MOVE_POSITIONS = 1;
-/** No trade-off before this card. */
-const PLACE_FROM = 6;
-/** The last position kept for an opening question between films. */
-const LIVE_LAST = 12;
+/** The opening run's room: why, the budget and the six trade-offs. */
+export const RUN_LENGTH = 8;
 
 /**
  * A door shows at least this many pictures, and stands for at least this many
@@ -986,12 +978,11 @@ function dealOpener(
 /**
  * The opening question to ask now, or none: the first on the buyer's path
  * (`openingPath`) not answered, not swiped past twice and not already in this
- * deck. `part` keeps the deck's first cards for the questions about the move.
+ * deck.
  */
-function pickOpener(ctx: FillContext, part?: "move"): TradeoffCardV3 | null {
+function pickOpener(ctx: FillContext): TradeoffCardV3 | null {
 	const answers = ctx.signals.answers ?? [];
 	for (const question of openingPath(answers, ctx.settled)) {
-		if (part !== undefined && question.part !== part) continue;
 		if (ctx.seen.has(question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((ctx.signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
@@ -1015,14 +1006,12 @@ function asksNow(ctx: FillContext): boolean {
 }
 
 /** The question for a question position (`isQuestionPosition`), or none. */
-function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
+function questionAt(ctx: FillContext): TradeoffCardV3 | null {
 	if (!asksNow(ctx)) return null;
-	if (position < MOVE_POSITIONS) return pickOpener(ctx, "move");
-	const opener = position <= LIVE_LAST ? pickOpener(ctx) : null;
-	if (opener !== null) return opener;
-	return position >= PLACE_FROM && position % 4 === 2
-		? pickPlaceQuestion(ctx)
-		: null;
+	// The opening questions in their order, then the trade-offs — from the
+	// first card, so someone who said why on an earlier visit starts on the
+	// questions still open, not on a film with questions after it.
+	return pickOpener(ctx) ?? pickPlaceQuestion(ctx);
 }
 
 /**
@@ -1737,7 +1726,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		const wanted = rotate0 + i;
 		// The build without homes asks about places at fixed positions.
 		if (input.listings === false && isQuestionPosition(wanted)) {
-			const question = questionAt(ctx, wanted);
+			const question = questionAt(ctx);
 			if (question !== null) {
 				cards.push(question);
 				seen.add(question.id);

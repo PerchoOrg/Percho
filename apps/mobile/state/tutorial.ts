@@ -11,6 +11,11 @@
  * cards, the You tab's answers and Search's finder are new to everyone who
  * went through `v1`. `v4` (phase785): four steps where there were seven
  * (`v3` was phase784's one page, taken back the same night).
+ *
+ * `guideDone` (phase989): the walk-through of one thing a step, which everyone
+ * is shown once more — `done` is the four-step one they may have finished. A
+ * field rather than a new key, so the Search tab's walk-through is not shown
+ * again with it. `agentDone`: the Agent tab's own walk-through.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -18,6 +23,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 interface TutorialState {
 	done: boolean;
+	/** The one-thing-a-step walk-through (phase989), finished or skipped. */
+	guideDone: boolean;
 	/** True once the persisted state has been read back from AsyncStorage. */
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
@@ -25,6 +32,9 @@ interface TutorialState {
 	/** The Search tab's own walk-through (phase758), kept the same way. */
 	searchDone: boolean;
 	finishSearch: () => void;
+	/** The Agent tab's walk-through (phase989), kept the same way. */
+	agentDone: boolean;
+	finishAgent: () => void;
 	/**
 	 * What the tab bar shows while a walk-through is up (phase756): `null`
 	 * when none is, else the keys of the tabs left lit — none lit dims the
@@ -38,17 +48,25 @@ export const useTutorialStore = create<TutorialState>()(
 	persist(
 		(set) => ({
 			done: false,
+			guideDone: false,
 			hydrated: false,
-			finish: () => set({ done: true }),
+			finish: () => set({ done: true, guideDone: true }),
 			searchDone: false,
 			finishSearch: () => set({ searchDone: true }),
+			agentDone: false,
+			finishAgent: () => set({ agentDone: true }),
 			barSpot: null,
 			setBarSpot: (spot) => set({ barSpot: spot }),
 		}),
 		{
 			name: "percho-v3:feed-tutorial:v4",
 			storage: createJSONStorage(() => AsyncStorage),
-			partialize: (s) => ({ done: s.done, searchDone: s.searchDone }),
+			partialize: (s) => ({
+				done: s.done,
+				guideDone: s.guideDone,
+				searchDone: s.searchDone,
+				agentDone: s.agentDone,
+			}),
 			onRehydrateStorage: () => () => {
 				useTutorialStore.setState({ hydrated: true });
 			},

@@ -1,8 +1,8 @@
 /**
- * The feed's first-visit tutorial (phase416; owner, 2026-11-28: 「第一次使用
- * 应该给一套教程」): four steps over the first card since phase785 — the
- * swipe, the heart and thumbs-down lit together, Explore and the button over
- * it lit together, then the Search, Saved and You tabs in the bar.
+ * The feed's first-visit tutorial (phase416): one thing a step since phase989
+ * — the card (the swipe), the heart, the thumbs-down, share, the place's own
+ * deck, Explore, then each tab in the bar on its own (owner, 2026-12-12:
+ * 「一次一个」). phase785 lit neighbouring controls together.
  *
  * The steps are data (`lib/feed/tutorial.ts`). This file only knows where on
  * the card each control is — which it reads from the same constants the card
@@ -10,12 +10,7 @@
  * with the Search tab's walk-through).
  */
 import { useEffect, useState } from "react";
-import {
-	TUTORIAL_TABS,
-	type TutorialTarget,
-	tutorialSteps,
-	union,
-} from "../../lib/feed/tutorial";
+import { type TutorialTarget, tutorialSteps } from "../../lib/feed/tutorial";
 import { trackUsage } from "../../lib/usage/track";
 import { useTutorialStore } from "../../state/tutorial";
 import { type TutorialBox, TutorialOverlay, padded } from "../TutorialOverlay";
@@ -35,9 +30,14 @@ interface FeedTutorialProps {
 	shared: boolean;
 	/** The button over Explore, when the card has one. */
 	deckLabel?: string;
+	/** An agent's bar has an Agent tab, and the walk-through a step for it. */
+	agent: boolean;
 	/** The last step's button, or Skip. */
 	onDone: () => void;
 }
+
+/** Room the swipe step's words need above the card, to light the card. */
+const CARD_CAPTION_ROOM = 140;
 
 /** The windows a step lights on the card; none for a step not about it. */
 function windowsFor(
@@ -71,15 +71,24 @@ function windowsFor(
 		height: ACTION_CELL,
 	});
 	switch (target) {
-		case "none":
-		case "tabs":
+		case "tab":
 			return [];
+		// The card lit, its words over it — where there is room above it for
+		// them; on a short screen the whole page stays dark, as before phase989.
+		case "card":
+			return card.y >= CARD_CAPTION_ROOM ? [card] : [];
 		// The row reads mute, thumbs-down, heart, share: the heart is one in
 		// from the corner when the card can be shared.
-		case "verdicts":
-			return [padded(union(disc(shared ? 2 : 1), disc(shared ? 1 : 0)))];
-		case "actions":
-			return [padded(hasDeck ? union(action(1), action(0)) : action(0))];
+		case "heart":
+			return [padded(disc(shared ? 1 : 0))];
+		case "down":
+			return [padded(disc(shared ? 2 : 1))];
+		case "share":
+			return [padded(disc(0))];
+		case "deck":
+			return hasDeck ? [padded(action(1))] : [];
+		case "explore":
+			return [padded(action(0))];
 	}
 }
 
@@ -87,19 +96,21 @@ export function FeedTutorial({
 	card,
 	shared,
 	deckLabel,
+	agent,
 	onDone,
 }: FeedTutorialProps) {
-	const steps = tutorialSteps(deckLabel);
+	const steps = tutorialSteps({ deckLabel, shared, agent });
 	const [index, setIndex] = useState(0);
 
 	const step = steps[Math.min(index, steps.length - 1)];
-	// The tab bar is not on this page: it dims, and lights the tabs step's
-	// tabs, from the store (`TabBar`'s `spot`).
+	// The tab bar is not on this page: it dims, and lights a tab step's one
+	// tab, from the store (`TabBar`'s `spot`).
 	const setBarSpot = useTutorialStore((s) => s.setBarSpot);
-	const target = step?.target ?? "none";
+	const target = step?.target ?? "card";
+	const tab = step?.tab;
 	useEffect(() => {
-		setBarSpot(target === "tabs" ? TUTORIAL_TABS : []);
-	}, [target, setBarSpot]);
+		setBarSpot(target === "tab" && tab !== undefined ? [tab] : []);
+	}, [target, tab, setBarSpot]);
 	useEffect(() => () => setBarSpot(null), [setBarSpot]);
 	if (!step) return null;
 	const last = index >= steps.length - 1;
@@ -118,9 +129,9 @@ export function FeedTutorial({
 			holes={windowsFor(step.target, card, shared, !!deckLabel)}
 			title={step.title}
 			body={step.body}
-			arrows={step.target === "none"}
-			captionAtFoot={step.target === "tabs"}
-			dots={steps.map((s) => s.target)}
+			arrows={step.target === "card"}
+			captionAtFoot={step.target === "tab"}
+			dots={steps.map((s) => s.tab ?? s.target)}
 			index={index}
 			lastLabel="Start exploring"
 			skipLabel="Skip the tutorial"

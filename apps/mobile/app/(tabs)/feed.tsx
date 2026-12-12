@@ -339,10 +339,17 @@ const OPENING_HOLD = 1;
 /**
  * The same for a question card in the owner's look (phase979): none. Its foot
  * says "Next up · Lakes and trails", so the card after it is the first to
- * follow the answer — and the card stays up after an answer, which gives the
- * film dealt behind it time to load.
+ * follow the answer. Since phase989 the questions are asked in a row at the
+ * start, so the card after one is the next question, or the first film.
  */
 const QUESTION_HOLD = 0;
+
+/**
+ * How long an answered question shows its tick and its "Got it" / "Next up"
+ * before the page turns by itself (phase989; owner, 2026-12-12: 「选择之后
+ * 自动滑下一个」), counted from the tap.
+ */
+const QUESTION_ADVANCE_MS = 650;
 
 /** How long an answer shows as tapped before it is recorded (phase752's reason). */
 const QUESTION_MARK_MS = 180;
@@ -480,7 +487,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const toggleSaved = useSavedStore((s) => s.toggle);
 	// The first-visit tutorial (`FeedTutorial`): owed once, then never again.
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
-	const tutorialDone = useTutorialStore((s) => s.done);
+	const tutorialDone = useTutorialStore((s) => s.guideDone);
 	const finishTutorial = useTutorialStore((s) => s.finish);
 
 	// BOTH stores must be read back before a deck is built, or the first render
@@ -1337,9 +1344,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	/**
 	 * A question card in the owner's look (phase979): an answer is given,
-	 * changed, or — a tap on the one given — taken back, and the card stays;
-	 * its foot says what the answer did, and the buyer turns the page. The
-	 * tail is dealt again at once (`QUESTION_HOLD`).
+	 * changed, or — a tap on the one given — taken back. Its foot says what the
+	 * answer did, and since phase989 the page turns by itself a moment later
+	 * (`QUESTION_ADVANCE_MS`); a buyer who swipes back finds it answered, with
+	 * Undo. The tail is dealt again at once (`QUESTION_HOLD`).
 	 */
 	const questionTap = useSharedValue<QuestionTap | null>(null);
 	/** Cards whose "Skip for now" was pressed this visit: their foot says so. */
@@ -1387,7 +1395,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						? recordOption(card, option.id, at)
 						: recordSwipe(card, index === 1 ? "right" : "left", at);
 			}
-			afterSignal(fresh, card.part === "move" ? OPENING_HOLD : QUESTION_HOLD);
+			afterSignal(fresh, QUESTION_HOLD);
 		},
 		[
 			removeAnswer,
@@ -1412,10 +1420,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			questionTap.value = { cardId: card.id, index: next ?? -1 };
 			markSkipped(card.id, false);
 			haptics.cardSettle();
+			const at = activeIndexRef.current;
 			setTimeout(() => {
 				setAnswer(card, next);
 				questionTap.value = null;
 			}, QUESTION_MARK_MS);
+			// An answer given turns the page; one taken back does not.
+			if (next !== null) {
+				setTimeout(() => {
+					if (activeIndexRef.current === at) pager.current?.page(1);
+				}, QUESTION_ADVANCE_MS);
+			}
 		},
 		[questionTap, markSkipped, setAnswer],
 	);
@@ -1971,12 +1986,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === QUESTION_SKIP_TAP_TARGET) {
 				// "Skip" on a question card: the page turns, and `onPage` counts
 				// the question as swiped past. "Skip for now" on the owner's
-				// cards says so on the card and leaves the page to the buyer;
-				// turning it counts the skip the same way.
+				// cards is marked on the card too, for a buyer who comes back
+				// to it (phase989: it turns the page, as an answer does).
 				const top = deckRef.current[activeIndex];
 				if (top?.kind === "tradeoff") {
 					if (top.look !== undefined) markSkipped(top.id, true);
-					else pager.current?.page(1);
+					pager.current?.page(1);
 				}
 				return;
 			}
@@ -2467,6 +2482,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						}}
 						shared={!!topCard && !!shareTargetForCard(topCard)}
 						{...(tutorialDeck ? { deckLabel: tutorialDeck } : {})}
+						agent={isAgent}
 						onDone={finishTutorial}
 					/>
 				)}
