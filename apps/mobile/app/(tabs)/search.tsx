@@ -248,6 +248,17 @@ import { textStyles } from "../../theme/typography";
  *  way is not yet known (the log now says). Until the drawing is put right
  *  the reach covers the gap; the hit squares below are sized by this too. */
 const MARK_TAP_RADIUS_PX = 64;
+/**
+ * Under the open box before any search is kept (phase1001; owner: 「点击搜索没出
+ * 提示？」): one of each kind the box answers, each found on production
+ * 2026-12-12. An address answers too, through the lookup (phase977).
+ */
+const SEARCH_EXAMPLES = [
+	{ kind: "City", query: "Suwanee" },
+	{ kind: "Community", query: "Medlock Bridge" },
+	{ kind: "School", query: "Lambert High School" },
+	{ kind: "ZIP", query: "30024" },
+] as const;
 
 /** The zoom bands (see the header). Each is a `latitudeDelta` ceiling:
  *  CITY turns the viewport feed and the community dots on, HOME adds the
@@ -453,6 +464,10 @@ export default function SearchTab() {
 
 	const searching = query.trim().length >= MIN_QUERY_LEN;
 	const closeSearch = () => {
+		// Closed on what it found: that search was still made (phase1001 —
+		// only an opened result or the keyboard's Search kept one, so a buyer
+		// who read the list and left had no Recent).
+		if (searching && hitCount > 0) remember();
 		setQuery("");
 		setPinning(false);
 		Keyboard.dismiss();
@@ -1104,9 +1119,9 @@ export default function SearchTab() {
 		(hits
 			? hits.cities.length + hits.schools.length + hits.listings.length
 			: 0);
-	/** The results page: the box in use — words typed, or past searches to offer. */
-	const showResults =
-		!pinMode && (query.length > 0 || (focused && pastSearches.length > 0));
+	/** The results page: the box in use — words typed, or the box open with
+	 *  past searches or, with none yet, what it can search (phase1001). */
+	const showResults = !pinMode && (query.length > 0 || focused);
 
 	/**
 	 * The tab's first-visit walk-through (phase758): over the list, once its
@@ -1522,7 +1537,36 @@ export default function SearchTab() {
 						keyboardShouldPersistTaps="handled"
 						keyboardDismissMode="on-drag"
 					>
-						{query.length === 0 ? (
+						{query.length === 0 && pastSearches.length === 0 ? (
+							<>
+								<Text style={styles.groupTitle}>You can search</Text>
+								{SEARCH_EXAMPLES.map((ex) => (
+									<Pressable
+										key={ex.kind}
+										onPress={() => setQuery(ex.query)}
+										style={styles.exampleRow}
+										accessibilityRole="button"
+										accessibilityLabel={`Search ${ex.query}`}
+									>
+										<Text style={styles.exampleKind}>{ex.kind}</Text>
+										<Text style={styles.recentTxt} numberOfLines={1}>
+											{ex.query}
+										</Text>
+									</Pressable>
+								))}
+								<View style={styles.exampleRow}>
+									<Text style={styles.exampleKind}>Address</Text>
+									<View style={styles.exampleText}>
+										<Text style={[styles.recentTxt, { color: colors.ink2 }]}>
+											A home’s street address
+										</Text>
+										<Text style={styles.exampleNote}>
+											Shows the community it’s in
+										</Text>
+									</View>
+								</View>
+							</>
+						) : query.length === 0 ? (
 							<>
 								<View style={styles.recentHead}>
 									<Text style={styles.groupTitle}>Recent</Text>
@@ -1548,6 +1592,22 @@ export default function SearchTab() {
 										</Text>
 									</Pressable>
 								))}
+								<Text style={styles.groupTitle}>You can search</Text>
+								<Text style={styles.exampleLine}>
+									{SEARCH_EXAMPLES.map((ex, i) => (
+										<Text key={ex.kind}>
+											{i > 0 ? " · " : ""}
+											<Text
+												style={styles.exampleLink}
+												onPress={() => setQuery(ex.query)}
+												accessibilityRole="button"
+											>
+												{ex.query}
+											</Text>
+										</Text>
+									))}
+									{" · or a home’s address"}
+								</Text>
 							</>
 						) : (
 							<>
@@ -2417,6 +2477,24 @@ const styles = StyleSheet.create({
 		borderBottomColor: colors.border,
 	},
 	recentTxt: { ...textStyles.body, color: colors.ink },
+	exampleRow: {
+		minHeight: 48,
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 8,
+	},
+	exampleKind: { ...textStyles.footnote, color: colors.ink3, width: 96 },
+	exampleText: { flex: 1 },
+	exampleNote: { ...textStyles.footnote, color: colors.ink3 },
+	exampleLine: {
+		...textStyles.footnote,
+		fontSize: 15,
+		lineHeight: 22,
+		color: colors.ink2,
+		paddingHorizontal: 8,
+		paddingTop: 4,
+	},
+	exampleLink: { fontWeight: "600", color: colors.ink },
 	/** "Cities", "Communities" — sentence case since phase958, not tracked caps. */
 	groupTitle: {
 		...textStyles.footnote,

@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:30 UTC — phase1001: the open Search box shows what it searches; a search read and closed is kept
+
+**Objective**: owner after phase999 on the phone: 「点击搜索没出提示？也没有记录」.
+**Found**: by design, not a fault. Under a focused empty box only Recent showed (`showResults` needed `pastSearches.length > 0`), so with no history the box opened onto the Finder with nothing said. And a search was kept only when a result was opened or the keyboard's Search pressed (`lib/search/history.ts`, phase744) — typing, reading the list and leaving by × kept nothing.
+**Actions**: `apps/mobile/app/(tabs)/search.tsx` — `showResults` whenever the box is focused; with no past searches, "You can search": City Suwanee / Community Medlock Bridge / School Lambert High School / ZIP 30024 (`SEARCH_EXAMPLES`, each found on production today; a tap searches it) and Address as an untappable line "A home’s street address · Shows the community it’s in"; with past searches, Recent and under it the examples folded to one line (demo B of `/demos/search-hint-v1`, which he had not picked — his complaint asks for its lower half). `closeSearch` keeps the search when it found something (`hitCount > 0`).
+**Checks**: mobile `tsc` exit 0, biome clean on the file, vitest 136 files / 1440 tests (deps linked from the reference worktree for the run, links removed).
+**Next steps**: on his phone through Metro; not OTA'd — on his word (phase999 neither).
+
 ## 2026-12-12 18:20 UTC — phase1000: the empty Saved tab's heart whole, its covers small
 
 **Objective**: owner on the dev client, phase996's empty Saved tab: 「爱心形状fix 并且这里的图片load好久」.
