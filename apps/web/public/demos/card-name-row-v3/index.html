@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Card name row v3 — a Map button on the second line</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1380px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:44px 0 4px}h3{font-size:16px;margin:26px 0 2px}
+p{margin:6px 0;line-height:1.65;color:#333;max-width:900px;font-size:15.5px}
+ul{margin:6px 0;padding-left:22px;max-width:900px;line-height:1.7;color:#333;font-size:15.5px}
+.what{font-size:13.5px;color:#555;line-height:1.5;margin:0 0 6px;max-width:900px}
+.row{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.col{width:312px}.col h4{font-size:15px;margin:0 0 6px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,312px);gap:12px 22px;margin-top:8px}
+/* One card's top, drawn at 390 wide and shown at 0.8. */
+.s{width:390px;zoom:.8;background:#fff;overflow:hidden;box-shadow:0 0 0 1px #e2e2de;border-radius:14px}
+.s.phone{border-radius:40px 40px 0 0;box-shadow:0 0 0 9px #111;margin:9px 9px 0}
+.room{height:26px}.phone .room{height:70px;position:relative}
+.phone .room::before{content:'9:41';position:absolute;left:44px;top:19px;font-size:16px;font-weight:600}
+.blk{padding:0 19px}
+.nrow{height:44px;position:relative}
+.l1{position:absolute;left:0;right:0;height:31px;display:flex;align-items:center}
+.tag{flex:none;height:24px;line-height:24px;margin-right:9px;background:#0E4534;color:#fff;font-size:12.3px;font-weight:600;white-space:nowrap;padding:0 16px 0 11px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.nl{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between}
+.name{flex:0 1 auto;min-width:0;font-size:26px;line-height:31px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where{flex:none;margin-left:12px;font-size:13px;color:#5E5E5E;white-space:nowrap}
+.l2{position:absolute;right:0;height:17px;line-height:17px;font-size:13px;color:#5E5E5E;white-space:nowrap}
+.guide{position:absolute;left:-19px;right:-19px;height:0;pointer-events:none}
+.guide::before,.guide::after{content:"";position:absolute;top:-1px;width:13px;height:2px;background:#E0452F}.guide::before{left:0}.guide::after{right:0}
+.f{height:54px;margin-top:8px;border-top:1px solid #e2e2e2;box-sizing:border-box;display:flex;align-items:center}
+.f div{flex:29 1 0;min-width:0;text-align:center}.f div:first-child{flex-grow:42}.f div+div{border-left:1px solid #e2e2e2}
+.f b{display:block;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#0E4534;white-space:nowrap}.f small{display:block;margin-top:2px;font-size:12.5px;color:#5E5E5E;white-space:nowrap}
+.foot{height:10px}
+.card{height:150px;margin:14px 11px 0;border-radius:26px 26px 0 0;background:linear-gradient(#39424a,#20262A);position:relative}
+.spot{position:absolute;left:12px;top:16px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px;white-space:nowrap}
+.spot em{font-style:normal;opacity:.55;margin:0 5px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+.discs i{width:38px;height:38px;border-radius:19px;background:rgba(0,0,0,.34)}
+.ctl{margin-top:10px;display:flex;gap:10px;align-items:center;font-size:14px;color:#555}
+.ctl button{font:inherit;font-weight:600;padding:7px 16px;border-radius:18px;border:1px solid #0E4534;background:#fff;color:#0E4534}
+.meas{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap}
+.rule{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 0 0 1px #e2e2de;max-width:860px;font-size:14.5px;line-height:1.7;color:#333;margin-top:10px}
+.map{position:absolute;right:0;display:flex;align-items:center;gap:4px;height:24px;box-sizing:border-box;padding:0 10px 0 9px;border:1.3px solid #0E4534;border-radius:12px;color:#0E4534;font-size:12.5px;font-weight:600;white-space:nowrap}
+.map.link{border:0;padding:0;font-size:13.5px}
+.pin{width:8px;height:8px;box-sizing:border-box;border:1.3px solid #0E4534;border-radius:50% 50% 0 50%;transform:rotate(45deg);margin:0 2px 2px 1px}
+</style></head><body><main>
+<h1>第二行右边放 Map 按钮 · 三种</h1>
+<p>可以放，位置正好：灰字在第二行左边，Map 在同一行最右边，这一行两头都有东西，不空了。点 Map 就打开地图、落在这个社区或城市上（和以前卡片上方的 Map 按钮一样）。Explore 页里的 Map 还在，不动。</p>
+<ul>
+<li><b>M1 · 灰字 + Map 小按钮。</b>左边「Roswell, GA」，右边一个绿色描边的小按钮（图钉 + Map）。</li>
+<li><b>M2 · 灰字加县名 + Map 小按钮。</b>左边「Roswell, GA · Fulton County」，右边同样的小按钮。</li>
+<li><b>M3 · 灰字 + 文字「Map ›」。</b>不画按钮的框，只是绿色的字，更轻。</li>
+</ul>
+<p>三种里标签和名字的位置都固定，下面三个数字和卡片不动。按钮比以前的 Map 小一号（高 24），这样不会把第二行撑高。</p>
+
+<h2>一、滑卡片时的样子</h2>
+<p class="what">三台手机同时换卡，名字一长一短轮着来。</p>
+<div class="ctl"><button id="pause">暂停</button><span id="which"></span></div>
+<div class="row" id="phones"></div>
+
+<h2>二、不同长度并排看</h2>
+<p class="what">每种七张：从最短到最长的五个社区，加两个城市。</p>
+<div id="lists"></div>
+
+<h2>请回复</h2>
+<p>回 M1 / M2 / M3 就行。我推荐 <b>M1</b>。选好我就改进 App（卡片上方这一行 + Map 按钮），先在 Metro 上给你看。</p>
+</main>
+<script>
+const PLACES = [{"kind": "Community", "name": "White Columns", "where": "Alpharetta, GA", "cells": [["$1.2M–$2.4M", "home price range"], ["A+", "schools"], ["20 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Rivermoore Park", "where": "Suwanee, GA", "cells": [["$825K–$1.5M", "home price range"], ["A+", "schools"], ["10 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Hillshire", "where": "Cumming, GA", "cells": [["$575K–$855K", "home price range"], ["A−", "schools"], ["15 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Reunion", "where": "Hoschton, GA", "cells": [["$569K–$780K", "home price range"], ["A−", "schools"], ["11 min", "to I-985"]], "rest": "Hall County"}, {"kind": "Community", "name": "Great Sky", "where": "Canton, GA", "cells": [["$419K–$725K", "home price range"], ["B", "schools"], ["12 min", "to I-575"]], "rest": "Cherokee County"}, {"kind": "Community", "name": "Waterhaven", "where": "Cumming, GA", "cells": [["$490K–$860K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Fripp Island", "where": "Fripp Island, SC", "cells": [["$829K", "median asking price"], ["3 mi", "of beach"], ["40 min", "to Beaufort"]], "rest": "Beaufort County"}, {"kind": "Community", "name": "Del Webb at Chateau Elan", "where": "Hoschton, GA", "cells": [["$466K–$676K", "home price range"], ["A", "schools"], ["10 min", "to I-85"]], "rest": "Hall County"}, {"kind": "Community", "name": "IveyBrooke", "where": "Alpharetta, GA", "cells": [["$575K–$753K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Millcroft", "where": "Buford, GA", "cells": [["$460K–$566K", "home price range"], ["A−", "schools"], ["6 min", "to I-985"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Water Oak Estates", "where": "Lawrenceville, GA", "cells": [["$499K–$606K", "home price range"], ["B+", "schools"], ["7 min", "to GA-316"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Grand Cascades", "where": "Suwanee, GA", "cells": [["$760K–$1.1M", "home price range"], ["A+", "schools"], ["13 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Beacon at Old Peachtree", "where": "Lawrenceville, GA", "cells": [["$360K–$535K", "home price range"], ["A−", "schools"], ["5 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Ward's Crossing", "where": "Johns Creek, GA", "cells": [["$710K–$865K", "home price range"], ["A+", "schools"], ["11 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Woodmont", "where": "Canton, GA", "cells": [["$601K–$1.1M", "home price range"], ["A", "schools"], ["19 min", "to I-575"]], "rest": "Cherokee County"}, {"kind": "Community", "name": "Laurel Springs", "where": "Suwanee, GA", "cells": [["$950K–$1.7M", "home price range"], ["A+", "schools"], ["12 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "River Green", "where": "Canton, GA", "cells": [["$400K–$799K", "home price range"], ["B+", "schools"], ["7 min", "to I-575"]], "rest": "Cherokee County"}, {"kind": "Community", "name": "Towne Village", "where": "Sugar Hill, GA", "cells": [["$550K–$611K", "home price range"], ["A+", "schools"], ["11 min", "to I-985"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "The River Club", "where": "Suwanee, GA", "cells": [["$2.1M–$3.6M", "home price range"], ["A+", "schools"], ["13 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Echelon", "where": "Alpharetta, GA", "cells": [["$1.6M–$3.3M", "home price range"], ["A", "schools"], ["20 min", "to GA-400"]], "rest": "Cherokee County"}, {"kind": "Community", "name": "Sugarloaf Country Club", "where": "Duluth, GA", "cells": [["$1.4M–$2.8M", "home price range"], ["A", "schools"], ["11 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Edinburgh", "where": "Suwanee, GA", "cells": [["$775K–$1.7M", "home price range"], ["A+", "schools"], ["16 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Arden on Lanier", "where": "Cumming, GA", "cells": [["$825K–$2.1M", "home price range"], ["B+", "schools"], ["7 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Hedgerows", "where": "Buford, GA", "cells": [["$700K–$1.1M", "home price range"], ["A", "schools"], ["6 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Harvest Park", "where": "Suwanee, GA", "cells": [["$523K–$810K", "home price range"], ["A+", "schools"], ["6 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Millwater Crossing at Hamilton Mill", "where": "Dacula, GA", "cells": [["$599K", "median asking price"], ["A−", "schools"], ["6 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Wild Timber", "where": "Sugar Hill, GA", "cells": [["$700K–$960K", "home price range"], ["A+", "schools"], ["15 min", "to I-985"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Hillbrooke", "where": "Johns Creek, GA", "cells": [["$610K–$750K", "home price range"], ["A+", "schools"], ["10 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Martin Springs", "where": "Lawrenceville, GA", "cells": [["$395K–$543K", "home price range"], ["B", "schools"], ["5 min", "to GA-316"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Arbors at Richland Creek", "where": "Buford, GA", "cells": [["$525K–$633K", "home price range"], ["A−", "schools"], ["12 min", "to I-985"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Governors Preserve", "where": "Canton, GA", "cells": [["$670K–$970K", "home price range"], ["A", "schools"], ["13 min", "to I-575"]], "rest": "Cherokee County"}, {"kind": "Community", "name": "Twin Lakes", "where": "Hoschton, GA", "cells": [["$375K–$659K", "home price range"], ["B+", "schools"], ["9 min", "to I-85"]], "rest": "Jackson County"}, {"kind": "Community", "name": "Palisades at Sawnee Village", "where": "Cumming, GA", "cells": [["$468K–$675K", "home price range"], ["B+", "schools"], ["4 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Martin's Landing", "where": "Roswell, GA", "cells": [["$243K–$730K", "home price range"], ["B+", "schools"], ["5 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "River Walk", "where": "Johns Creek, GA", "cells": [["$525K–$767K", "home price range"], ["A+", "schools"], ["8 min", "to I-85"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Heritage at Roswell", "where": "Roswell, GA", "cells": [["$423K–$684K", "home price range"], ["A+", "schools"], ["10 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Suwanee Green", "where": "Suwanee, GA", "cells": [["$539K–$715K", "home price range"], ["A+", "schools"], ["5 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Northbrooke", "where": "Cumming, GA", "cells": [["$689K–$794K", "home price range"], ["A−", "schools"], ["12 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Sawnee Village", "where": "Cumming, GA", "cells": [["$380K–$767K", "home price range"], ["B+", "schools"], ["4 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Aberdeen", "where": "Suwanee, GA", "cells": [["$535K–$746K", "home price range"], ["A+", "schools"], ["11 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Park Meadows", "where": "Suwanee, GA", "cells": [["$613K–$752K", "home price range"], ["A+", "schools"], ["8 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Waterside", "where": "Peachtree Corners, GA", "cells": [["$500K–$1.4M", "home price range"], ["A+", "schools"], ["14 min", "to I-285"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Sterling on the Lake", "where": "Flowery Branch, GA", "cells": [["$413K–$723K", "home price range"], ["A−", "schools"], ["7 min", "to I-985"]], "rest": "Hall County"}, {"kind": "Community", "name": "Nottingham Gate", "where": "Alpharetta, GA", "cells": [["$600K", "home price range"], ["A+", "schools"], ["8 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Harlow", "where": "Roswell, GA", "cells": [["$600K–$880K", "home price range"], ["A+", "schools"], ["5 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Hemingway", "where": "Cumming, GA", "cells": [["$408K–$524K", "home price range"], ["B+", "schools"], ["2 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "St. Ives Country Club", "where": "Johns Creek, GA", "cells": [["$1.1M–$1.6M", "home price range"], ["A+", "schools"], ["16 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Windermere", "where": "Cumming, GA", "cells": [["$675K–$1.3M", "home price range"], ["A+", "schools"], ["13 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "St Marlo Country Club", "where": "Duluth, GA", "cells": [["$1.1M–$2M", "home price range"], ["A+", "schools"], ["14 min", "to I-85"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Windward", "where": "Alpharetta, GA", "cells": [["$690K–$1.9M", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Bellmoore Park", "where": "Johns Creek, GA", "cells": [["$850K–$1.4M", "home price range"], ["A+", "schools"], ["17 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Overlook at Peachtree Corners", "where": "Peachtree Corners, GA", "cells": [["$560K–$620K", "home price range"], ["B+", "schools"], ["9 min", "to I-285"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Medlock Bridge", "where": "Johns Creek, GA", "cells": [["$700K–$1.1M", "home price range"], ["A+", "schools"], ["15 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "Cardinal Lake Estates", "where": "Duluth, GA", "cells": [["$346K–$539K", "home price range"], ["B", "schools"], ["8 min", "to I-85"]], "rest": "Gwinnett County"}, {"kind": "Community", "name": "Vickery", "where": "Cumming, GA", "cells": [["$605K–$1.6M", "home price range"], ["A", "schools"], ["11 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "James Creek", "where": "Cumming, GA", "cells": [["$511K–$843K", "home price range"], ["A+", "schools"], ["9 min", "to GA-400"]], "rest": "Forsyth County"}, {"kind": "Community", "name": "Westside Commons", "where": "Alpharetta, GA", "cells": [["$280K–$370K", "home price range"], ["A+", "schools"], ["4 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "Community", "name": "The View at Shiloh Ridge", "where": "Kennesaw, GA", "cells": [["$403K", "Kennesaw homes"], ["B+", "schools"], ["5 min", "to I-75"]], "rest": "Cobb County"}, {"kind": "Community", "name": "Avensong", "where": "Milton, GA", "cells": [["$386K–$559K", "home price range"], ["A+", "schools"], ["7 min", "to GA-400"]], "rest": "Fulton County"}, {"kind": "City", "name": "Atlanta", "where": "Fulton County, GA", "cells": [["$440K", "median home value"], ["90.5%", "graduate in 4 years"], ["13 min", "drive to the airport"]], "rest": ""}, {"kind": "City", "name": "Alpharetta", "where": "Fulton County, GA", "cells": [["$649K", "median home value"], ["A+", "schools"], ["55 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Cumming", "where": "Forsyth County, GA", "cells": [["$550K", "median home · county"], ["A", "schools"], ["68 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Lawrenceville", "where": "Gwinnett County, GA", "cells": [["$351K", "median home value"], ["B−", "schools"], ["66 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Roswell", "where": "Fulton County, GA", "cells": [["$567K", "median home value"], ["A−", "schools"], ["46 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Buford", "where": "Gwinnett County, GA", "cells": [["$369K", "median home value"], ["A−", "schools"], ["69 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Duluth", "where": "Gwinnett County, GA", "cells": [["$401K", "median home value"], ["A", "schools"], ["60 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Woodstock", "where": "Cherokee County, GA", "cells": [["$437K", "median home value"], ["A−", "schools"], ["51 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Canton", "where": "Cherokee County, GA", "cells": [["$408K", "median home value"], ["A−", "schools"], ["56 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Suwanee", "where": "Gwinnett County, GA", "cells": [["$481K", "median home value"], ["A", "schools"], ["62 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Sugar Hill", "where": "Gwinnett County, GA", "cells": [["$413K", "median home value"], ["A", "schools"], ["69 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Peachtree Corners", "where": "Gwinnett County, GA", "cells": [["$485K", "median home value"], ["B", "schools"], ["46 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Johns Creek", "where": "Fulton County, GA", "cells": [["$629K", "median home value"], ["A+", "schools"], ["62 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Braselton", "where": "Jackson County, GA", "cells": [["$459K", "median home value"], ["B+", "schools"], ["75 min", "drive to downtown"]], "rest": ""}, {"kind": "City", "name": "Milton", "where": "Fulton County, GA", "cells": [["$789K", "median home value"], ["A", "schools"], ["62 min", "drive to downtown"]], "rest": ""}];
+const MODES = [
+  ['M1', 'M1 · 灰字 + Map 小按钮'],
+  ['M2', 'M2 · 灰字加县名 + Map 小按钮'],
+  ['M3', 'M3 · 灰字 + 文字 Map ›'],
+];
+const NAME = 26, NAME_MIN = 0.55, LINE = 31, UP = 5;
+const by = (name) => PLACES.find((p) => p.name === name);
+const TURN = ['Harlow', 'Overlook at Peachtree Corners', 'Milton', 'Sugarloaf Country Club', 'Waterhaven', 'Millwater Crossing at Hamilton Mill', 'Peachtree Corners', 'Medlock Bridge', 'Del Webb at Chateau Elan', 'Waterside', 'Sterling on the Lake', 'Johns Creek'].map(by);
+const SIDE = ['Harlow', 'Medlock Bridge', 'Waterside', 'Del Webb at Chateau Elan', 'Millwater Crossing at Hamilton Mill', 'Milton', 'Peachtree Corners'].map(by);
+
+const figures = (cells) => `<div class="f">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+const second = (p, mode) => (mode === 'M2' && p.rest ? `${p.where} · ${p.rest}` : p.where);
+const map = (mode) => (mode === 'M3' ? `<span class="map link" style="top:${UP + LINE / 2 - 1.5}px">Map ›</span>` : `<span class="map" style="top:${UP + LINE / 2 - 1.5}px"><i class="pin"></i>Map</span>`);
+const block = (p, mode) =>
+  `<div class="blk"><div class="nrow"><div class="l1" style="top:${UP - LINE / 2}px"><span class="tag">${p.kind}</span><div class="nl"><span class="name">${p.name}</span></div></div><div class="l2" style="top:${UP + LINE / 2}px;left:0;right:auto">${second(p, mode)}</div>${map(mode)}</div>${figures(p.cells)}</div>`;
+
+// The name alone on its line: it gives up size only when it does not fit.
+function lay(el) {
+  const name = el.querySelector('.name');
+  let size = NAME;
+  while (name.scrollWidth > name.clientWidth + 0.5 && size > NAME * NAME_MIN) {
+    size -= 0.5;
+    name.style.fontSize = `${size}px`;
+  }
+}
+
+const phones = document.getElementById('phones');
+const stages = MODES.map(([mode, title]) => {
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.innerHTML = `<h4>${title}</h4><div class="s phone"><div class="room"></div><div class="top"></div><div class="card"><span class="spot">0 mi<em>|</em>Entrance</span><div class="discs"><i></i><i></i><i></i></div></div></div>`;
+  phones.appendChild(col);
+  return [mode, col.querySelector('.s')];
+});
+let at = 0;
+let paused = false;
+function turn() {
+  const p = TURN[at % TURN.length];
+  for (const [mode, s] of stages) {
+    s.querySelector('.top').innerHTML = block(p, mode);
+    lay(s);
+  }
+  document.getElementById('which').textContent = `${p.kind} · ${p.name}`;
+}
+turn();
+setInterval(() => { if (!paused) { at += 1; turn(); } }, 1700);
+document.getElementById('pause').addEventListener('click', (e) => {
+  paused = !paused;
+  e.target.textContent = paused ? '继续' : '暂停';
+});
+
+const lists = document.getElementById('lists');
+for (const [mode, title] of MODES) {
+  const h = document.createElement('h3');
+  h.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  lists.append(h, grid);
+  for (const p of SIDE) {
+    const s = document.createElement('div');
+    s.className = 's';
+    s.innerHTML = `<div class="room"></div>${block(p, mode)}<div class="foot"></div>`;
+    grid.appendChild(s);
+    lay(s);
+  }
+}
+</script>
+</body></html>
