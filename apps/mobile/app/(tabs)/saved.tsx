@@ -144,7 +144,13 @@ const BOUNDS = {
 const FAN = [
 	{ left: 8, top: 26, transform: [{ rotate: "-8deg" }] },
 	{ left: 150, top: 24, transform: [{ rotate: "7deg" }] },
-	{ left: 77, top: 8, width: 136, height: 182, transform: [{ rotate: "-1deg" }] },
+	{
+		left: 77,
+		top: 8,
+		width: 136,
+		height: 182,
+		transform: [{ rotate: "-1deg" }],
+	},
 ] as const;
 
 export default function SavedTab() {
@@ -511,9 +517,7 @@ export default function SavedTab() {
 					<Pressable
 						style={[styles.emptyBtn, signedIn && styles.emptyBtnGhost]}
 						onPress={() =>
-							signedIn
-								? router.navigate("/(tabs)/feed")
-								: router.push("/auth")
+							signedIn ? router.navigate("/(tabs)/feed") : router.push("/auth")
 						}
 						accessibilityRole="button"
 					>
