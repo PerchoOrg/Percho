@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-24",
+  "asOf": "2026-12-12",
   "cities": {
     "alpharetta-ga": {
       "everyday": [
@@ -227,6 +227,376 @@
         "whitlow elementary": "https://www.forsyth.k12.ga.us/whitlow"
       }
     },
+    "atlanta-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Publix",
+              "miles": 0.7,
+              "site": "https://www.publix.com/locations/1825"
+            },
+            {
+              "name": "Walmart Neighborhood Market",
+              "miles": 1.4,
+              "site": "https://www.walmart.com/store/7601-atlanta-ga"
+            },
+            {
+              "name": "Kroger",
+              "miles": 1.8,
+              "site": "https://www.kroger.com/stores/grocery/ga/atlanta/glenwood-kroger/011/00672"
+            },
+            {
+              "name": "Whole Foods Market",
+              "miles": 2.3,
+              "site": "https://www.wholefoodsmarket.com/stores/poncedeleon"
+            },
+            {
+              "name": "Trader Joe's",
+              "miles": 2.5,
+              "site": "https://locations.traderjoes.com/GA/Atlanta/730/"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "Express Drugs",
+              "miles": 0.7
+            },
+            {
+              "name": "CVS Pharmacy",
+              "miles": 0.9,
+              "site": "https://www.cvs.com/store-locator/atlanta-ga-pharmacies/235-peachtree-st-ne-suite-c24-atlanta-ga-30303/storeid=10043"
+            },
+            {
+              "name": "Walmart Pharmacy",
+              "miles": 1.5,
+              "site": "https://www.walmart.com/store/7601-atlanta-ga/pharmacy"
+            },
+            {
+              "name": "Walgreens Specialty Pharmacy",
+              "miles": 1.5,
+              "site": "https://www.walgreens.com/locator/walgreens-565+peachtree+st+ne-atlanta-ga-30308/id=21146"
+            },
+            {
+              "name": "Walgreens",
+              "miles": 1.6
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Georgia Plaza Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Capitol Hill",
+              "miles": 0.1
+            },
+            {
+              "name": "Liberty Plaza",
+              "miles": 0.2
+            },
+            {
+              "name": "Steve Polk Plaza",
+              "miles": 0.2
+            },
+            {
+              "name": "Founders Green",
+              "miles": 0.3,
+              "site": "https://downtownatlantainc.com/go/founders-green"
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Library South",
+              "miles": 0.3,
+              "site": "https://library.gsu.edu/"
+            },
+            {
+              "name": "Library North",
+              "miles": 0.4,
+              "site": "https://library.gsu.edu/"
+            },
+            {
+              "name": "Mechanicsville Branch Library",
+              "miles": 0.4,
+              "site": "https://www.fulcolibrary.org/locations/mechvl/"
+            },
+            {
+              "name": "Auburn Avenue Research Library",
+              "miles": 0.6
+            },
+            {
+              "name": "Atlanta Central Library",
+              "miles": 0.7,
+              "site": "https://www.fulcolibrary.org/central-library/"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "Grady Health System",
+              "miles": 0.5,
+              "site": "https://www.gradyhealth.org/"
+            },
+            {
+              "name": "Hughes Spalding Hospital",
+              "miles": 0.6,
+              "site": "https://www.choa.org/locations/hughes-spalding-hospital"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "allgood elementary": "https://www.allgoodes.dekalb.k12.ga.us",
+        "ashford park elementary": "https://ashfordparkes.dekalb.k12.ga.us",
+        "atlanta for the deaf": "https://www.aasdweb.com/",
+        "atlanta international": "https://www.aischool.org/",
+        "avondale elementary": "https://www.avondaleelementary.org",
+        "barack h obama elementary magnet of technology": "https://barackobamaes.dekalb.k12.ga.us",
+        "bob mathis elementary": "https://bobmathises.dekalb.k12.ga.us",
+        "booker t washington high": "https://washington.atlantapublicschools.us/",
+        "briar vista elementary": "https://briarvistaes.dekalb.k12.ga.us",
+        "briarlake elementary": "https://briarlakees.dekalb.k12.ga.us",
+        "brockett elementary": "https://brockettes.dekalb.k12.ga.us",
+        "burgess peterson academy": "https://www.atlantapublicschools.us/bpes/",
+        "campbell middle": "https://www.cobbk12.org/campbellms/",
+        "canby lane elementary": "https://canbylanees.dekalb.k12.ga.us",
+        "cary reynolds elementary": "https://caryreynoldses.dekalb.k12.ga.us",
+        "cedar grove elementary": "https://cedargrovees.dekalb.k12.ga.us",
+        "cedar grove high": "https://cedargrovehs.dekalb.k12.ga.us",
+        "cedar grove middle": "https://cedargrovems.dekalb.k12.ga.us",
+        "chamblee high": "https://chambleehs.dekalb.k12.ga.us",
+        "chapel hill elementary": "https://chapelhilles.dekalb.k12.ga.us",
+        "chapel hill middle": "https://chapelhillms.dekalb.k12.ga.us",
+        "charles r drew charter": "https://www.drewcharterschool.org/",
+        "christ the king": "https://www.christking.org/",
+        "clairemont elementary": "https://clairemont.csdecatur.net/",
+        "clarkston high": "https://clarkstonhs.dekalb.k12.ga.us",
+        "cobb horizon high": "https://www.cobbk12.org/cobbhorizon",
+        "columbia elementary": "https://columbiaes.dekalb.k12.ga.us",
+        "columbia middle": "https://columbiams.dekalb.k12.ga.us",
+        "columbia theological seminary": "https://www.ctsnet.edu/",
+        "cross keys high": "https://crosskeyshs.dekalb.k12.ga.us",
+        "decatur first methodist kindergarten": "https://decaturfirst.org/preschool.html",
+        "dekalb agriculture technology environment": "https://dekalbacademy.org",
+        "dekalb alternate program": "https://dekalbalt.dekalb.k12.ga.us",
+        "dekalb arts academy": "https://desa.dekalb.k12.ga.us",
+        "dekalb of the arts": "https://dsa.dekalb.k12.ga.us",
+        "dekalb preparatory academy": "https://dekalbprepacademy.org",
+        "druid hills high": "https://www.druidhillshs.dekalb.k12.ga.us/",
+        "east clayton elementary": "https://106.clayton.k12.ga.us/",
+        "eldridge l miller elementary": "https://elmilleres.dekalb.k12.ga.us",
+        "evansdale magnet elementary": "https://evansdalees.dekalb.k12.ga.us",
+        "fernbank elementary": "https://fernbankes.dekalb.k12.ga.us",
+        "flat shoals elementary": "https://flatshoalses.dekalb.k12.ga.us",
+        "floyd middle": "https://www.cobbk12.org/Floyd/",
+        "frederick douglass high": "https://www.atlantapublicschools.us/douglass",
+        "freedom middle": "https://freedomms.dekalb.k12.ga.us",
+        "georgia state university perimeter college": "https://www.gsu.edu/",
+        "gideons elementary": "https://www.atlantapublicschools.us/gideons",
+        "glenwood lower elementary": "https://www.csdecatur.net/Domain/11",
+        "griffin middle": "https://www.cobbk12.org/Griffin/",
+        "hambrick elementary": "https://hambrickes.dekalb.k12.ga.us",
+        "harper archer elementary": "https://www.atlantapublicschools.us/Page/12754",
+        "hawthorne elementary": "https://hawthornees.dekalb.k12.ga.us",
+        "henderson middle": "https://hendersonms.dekalb.k12.ga.us",
+        "henderson mill elementary": "https://hendersonmilles.dekalb.k12.ga.us",
+        "huntley hills elementary and montessori": "https://huntleyhillses.dekalb.k12.ga.us",
+        "idlewood elementary": "https://idlewoodes.dekalb.k12.ga.us",
+        "indian creek elementary": "https://indiancreekes.dekalb.k12.ga.us",
+        "international community": "https://icsgeorgia.org",
+        "john robert lewis elementary": "https://johnlewises.dekalb.k12.ga.us",
+        "jolly elementary": "https://jollyes.dekalb.k12.ga.us",
+        "kelley lake elementary": "https://kelleylakees.dekalb.k12.ga.us",
+        "kittredge magnet": "https://kittredgees.dekalb.k12.ga.us",
+        "lakeside high": "https://lakesidehs.dekalb.k12.ga.us",
+        "laurel ridge elementary": "https://laurelridgees.dekalb.k12.ga.us",
+        "lindley middle": "https://www.cobbk12.org/Lindley/",
+        "lindley sixth grade academy": "https://www.cobbk12.org/lindley6/",
+        "mableton elementary": "https://www.cobbk12.org/Mableton",
+        "margaret harris comprehensive": "https://margaretharrisct.dekalb.k12.ga.us",
+        "maynard h jackson high": "https://www.atlantapublicschools.us/mhjackson",
+        "mclendon elementary": "https://mclendones.dekalb.k12.ga.us",
+        "midvale elementary": "https://midvalees.dekalb.k12.ga.us",
+        "miller grove middle": "https://millergrovems.dekalb.k12.ga.us",
+        "montgomery elementary": "https://montgomeryes.dekalb.k12.ga.us",
+        "mount vernon lower campus": "https://mountvernonschool.org/",
+        "narvie harris elementary": "https://narvieharrises.dekalb.k12.ga.us",
+        "oak grove elementary": "https://oakgrovees.dekalb.k12.ga.us",
+        "oak view elementary": "https://oakviewes.dekalb.k12.ga.us",
+        "our lady of the assumption": "https://www.olaschool.org/",
+        "pace academy": "https://www.paceacademy.org/",
+        "paideia": "https://www.paideiaschool.org",
+        "paideia junior high": "https://www.paideiaschool.org/academics/junior-high",
+        "pebblebrook high": "https://www.cobbk12.org/pebblebrook",
+        "riverdale elementary": "https://121.clayton.k12.ga.us/",
+        "ron clark academy": "https://ronclarkacademy.com/",
+        "ronald e mcnair high": "https://www.mcnairhs.dekalb.k12.ga.us/",
+        "saint pius x catholic high": "https://spx.org/",
+        "saint thomas more": "https://stmga.org/",
+        "smyrna elementary": "https://www.cobbk12.org/smyrna",
+        "stone mountain high": "https://stonemountainhs.dekalb.k12.ga.us",
+        "sutton middle": "https://www.atlantapublicschools.us/SUTTON",
+        "talley street upper elementary": "https://www.csdecatur.net/Domain/15",
+        "tapestry public charter": "https://tapestrycharter.org/dekalb",
+        "the globe academy": "https://www.theglobeacademy.org/",
+        "the museum of avondale estates": "https://themuseumschool.org",
+        "the zion": "https://www.thezionschool.com/",
+        "toney elementary": "https://toneyes.dekalb.k12.ga.us",
+        "towers high": "https://towershs.dekalb.k12.ga.us",
+        "usher collier heights elementary": "https://www.atlantapublicschools.us/usher",
+        "wadsworth magnet for high achievers": "https://wadsworthes.dekalb.k12.ga.us",
+        "waldorf of atlanta": "https://waldorfatlanta.org",
+        "warren t jackson elementary": "https://www.wtjackson.org/",
+        "whitefield academy": "https://www.whitefieldacademy.com/",
+        "winnona elementery": "https://www.csdecatur.net/winnonapark",
+        "woodridge elementary": "https://woodridgees.dekalb.k12.ga.us",
+        "woodward elementary": "https://woodwardes.dekalb.k12.ga.us"
+      }
+    },
+    "braselton-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Kroger Marketplace",
+              "miles": 1.2
+            },
+            {
+              "name": "Publix",
+              "miles": 1.4
+            },
+            {
+              "name": "Kroger",
+              "miles": 6.5,
+              "site": "https://www.kroger.com/stores/grocery/ga/flowery-branch/clearwater-crossing/011/00416"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "Publix Pharmacy",
+              "miles": 2.9,
+              "site": "https://www.publix.com/locations/1768-braselton-village"
+            },
+            {
+              "name": "CVS Pharmacy",
+              "miles": 3.6,
+              "site": "https://www.cvs.com/store-locator/hoschton-ga-pharmacies/5848-hwy-124-west-hoschton-ga-30548/storeid=7637"
+            },
+            {
+              "name": "Johnson's River Place Pharmacy",
+              "miles": 3.8,
+              "site": "https://johnsonsrx.com/"
+            },
+            {
+              "name": "Braselton Pharmacy",
+              "miles": 4
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Braselton Town Green",
+              "miles": 0.2
+            },
+            {
+              "name": "Hoschton Park",
+              "miles": 0.2
+            },
+            {
+              "name": "Outta Park",
+              "miles": 1.1
+            },
+            {
+              "name": "Hoschton Recreation Park",
+              "miles": 1.3
+            },
+            {
+              "name": "Historic Talmo Park",
+              "miles": 5.8
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Braselton Library",
+              "miles": 0.2,
+              "site": "https://www.braselton.net/government/departments/library/index.php"
+            },
+            {
+              "name": "Talmo Public Library",
+              "miles": 5.8
+            },
+            {
+              "name": "Pendergrass Library",
+              "miles": 6.1
+            },
+            {
+              "name": "Pendergrass Library and City Hall",
+              "miles": 6.1
+            },
+            {
+              "name": "Auburn Public Library",
+              "miles": 7.4
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "Northeast Georgia Medical Center Braselton",
+              "miles": 4.4,
+              "site": "https://www.nghs.com/locations/braselton"
+            },
+            {
+              "name": "Northeast Georgia Medical Center Barrow",
+              "miles": 7.5,
+              "site": "https://www.nghs.com/locations/barrow"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "apalachee high": "https://www.barrow.k12.ga.us/schools/ahs/index",
+        "barrow county schools": "https://www.barrow.k12.ga.us/",
+        "bethlehem christian academy": "https://www.bethlehemchristianacademy.org/",
+        "international montessori auburn": "https://imsauburn.com/",
+        "jackson county high": "https://jchs.jacksonschoolsga.org/",
+        "jefferson academy": "https://ja.jeffcityschools.org/",
+        "jefferson elementary": "https://jes.jeffcityschools.org/",
+        "jefferson high": "https://jhs.jeffcityschools.org/",
+        "jefferson middle": "https://jms.jeffcityschools.org/",
+        "jones middle": "https://jonesms.gcpsk12.org/",
+        "legacy knoll middle": "https://lkms.jacksonschoolsga.org/",
+        "mountain view high": "https://mountainviewhs.gcpsk12.org/",
+        "mountain view high campus": "https://mountainviewhs.gcpsk12.org/",
+        "north jackson elementary": "https://njes.jacksonschoolsga.org/",
+        "twin rivers middle": "https://twinriversms.gcpsk12.org/",
+        "twin rivers middle campus": "https://twinriversms.gcpsk12.org/",
+        "west jackson elementary": "https://wjes.jacksonschoolsga.org/"
+      }
+    },
     "buford-ga": {
       "everyday": [
         {
@@ -391,6 +761,139 @@
         "twin rivers middle campus": "https://twinriversms.gcpsk12.org/",
         "whitlow elementary": "https://www.forsyth.k12.ga.us/whitlow",
         "woodward mill elementary campus": "https://woodwardmilles.gcpsk12.org"
+      }
+    },
+    "canton-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "ALDI",
+              "miles": 0.8,
+              "site": "https://stores.aldi.us/ga/canton/553-riverstone-parkway"
+            },
+            {
+              "name": "Publix",
+              "miles": 1.5,
+              "site": "https://www.publix.com/locations/624-riverstone-plaza-shopping-center"
+            },
+            {
+              "name": "Target",
+              "miles": 2,
+              "site": "https://www.target.com/sl/canton/2476"
+            },
+            {
+              "name": "Walmart Supercenter",
+              "miles": 2.2,
+              "site": "https://www.walmart.com/store/518-canton-ga"
+            },
+            {
+              "name": "Kroger",
+              "miles": 3.1,
+              "site": "https://www.kroger.com/stores/grocery/ga/canton/canton/011/00402"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "Mid-City Pharmacy",
+              "miles": 0.2
+            },
+            {
+              "name": "CVS Pharmacy",
+              "miles": 5.2,
+              "site": "https://www.cvs.com/store-locator/canton-ga-pharmacies/3785-sixes-rd-canton-ga-30114/storeid=2470"
+            },
+            {
+              "name": "Walgreens",
+              "miles": 5.7,
+              "site": "https://www.walgreens.com/"
+            },
+            {
+              "name": "Northside Pharmacy",
+              "miles": 6.4
+            },
+            {
+              "name": "Publix",
+              "miles": 7.3
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Canton Commerical Historic District",
+              "miles": 0.1
+            },
+            {
+              "name": "Brown Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Historic Downtown Canton Cannon Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Heritage Park",
+              "miles": 0.4
+            },
+            {
+              "name": "Harmon Field",
+              "miles": 0.6
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "R.T. Jones Memorial Library",
+              "miles": 1.4,
+              "site": "https://www.sequoyahregionallibrary.org/"
+            },
+            {
+              "name": "Hickory Flat Public Library",
+              "miles": 6.1,
+              "site": "https://www.sequoyahregionallibrary.org/hickoryflat"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "Northside Hospital Cherokee",
+              "miles": 1.7,
+              "site": "https://www.northside.com/locations/northside-hospital-cherokee"
+            },
+            {
+              "name": "Piedmont Mountainside Hospital",
+              "miles": 14.8,
+              "site": "https://www.piedmont.org/locations/piedmont-mountainside"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "avery elementary": "https://www.cherokeek12.net/averyes",
+        "big blue marble academy": "https://bbmacademy.com/",
+        "cherokee christian": "https://www.cherokeechristian.org/",
+        "creekview high": "https://www.cherokeek12.net/creekviewhs",
+        "creekview middle": "https://www.cherokeek12.net/creeklandms/",
+        "dean rusk middle": "https://www.cherokeek12.net/deanruskms",
+        "free home elementary": "https://www.cherokeek12.net/FHES",
+        "hickory flat elementary": "https://www.cherokeek12.net/hickoryflates/home",
+        "keheley elementary": "https://www.cobbk12.org/Keheley",
+        "kids r kids learning academy": "https://kidsrkids.com/sandy-plains/contact-us/",
+        "klevin boston elementary": "https://www.cherokeek12.net/bostones/",
+        "mabry middle": "https://www.cobbk12.org/Mabry/",
+        "sequoyah high": "https://www.cherokeek12.net/sequoyahhs",
+        "woodstock high": "https://www.cherokeek12.net/woodstockhs",
+        "woodstock middle": "https://www.cherokeek12.net/woodstockms/"
       }
     },
     "cumming-ga": {
@@ -965,6 +1468,650 @@
         "woodward mill elementary campus": "https://woodwardmilles.gcpsk12.org"
       }
     },
+    "lawrenceville-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Kroger",
+              "miles": 0.9,
+              "site": "https://www.kroger.com/stores/grocery/ga/lawrenceville/lawrenceville-town-center/011/00352"
+            },
+            {
+              "name": "Walmart Supercenter",
+              "miles": 1.5,
+              "site": "https://www.walmart.com/store/548-lawrenceville-ga"
+            },
+            {
+              "name": "Publix",
+              "miles": 2.1,
+              "site": "https://www.publix.com/locations/1078"
+            },
+            {
+              "name": "Lidl",
+              "miles": 2.6
+            },
+            {
+              "name": "ALDI",
+              "miles": 2.6,
+              "site": "https://stores.aldi.us/ga/lawrenceville/996-duluth-highway"
+            }
+          ]
+        },
+        {
+          "kind": "Wholesale",
+          "places": [
+            {
+              "name": "Sam's Club",
+              "miles": 4.4,
+              "site": "https://www.samsclub.com/club/snellville-ga-sams-club/4739"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "TotalCare Pharmacy",
+              "miles": 2.3
+            },
+            {
+              "name": "CVS Pharmacy",
+              "miles": 2.4,
+              "site": "https://www.cvs.com/store-locator/lawrenceville-ga-pharmacies/1187-grayson-hwy-lawrenceville-ga-30045/storeid=4730"
+            },
+            {
+              "name": "Walgreens",
+              "miles": 4.3
+            },
+            {
+              "name": "Eastside Family Pharmacy",
+              "miles": 5.5
+            },
+            {
+              "name": "Kroger Pharmacy",
+              "miles": 5.8,
+              "site": "https://www.kroger.com/stores/pharmacy/ga/dacula/011/00635"
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Lawrenceville Lawn",
+              "miles": 0.3,
+              "site": "https://www.lawrencevillega.org/556/Lawrenceville-Lawn"
+            },
+            {
+              "name": "Gwinnett County Bicentennial Plaza",
+              "miles": 0.3,
+              "site": "https://www.gwinnettcounty.com/government/departments/parks-recreation/parks/bicentennial-plaza"
+            },
+            {
+              "name": "Gwinnett Courthouse Square",
+              "miles": 0.4
+            },
+            {
+              "name": "Rhodes Jordan Park",
+              "miles": 1
+            },
+            {
+              "name": "Bartow Jenkins Park",
+              "miles": 1.1
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Lawrenceville Hooper-Renwick Gwinnett County Public Library",
+              "miles": 0.2
+            },
+            {
+              "name": "Gwinnett County Public Library - Lawrenceville Branch",
+              "miles": 1.7,
+              "site": "https://www.gwinnettpl.org"
+            },
+            {
+              "name": "Georgia Gwinnett College Library",
+              "miles": 2.2
+            },
+            {
+              "name": "Gwinnett County Public Library, Grayson Branch",
+              "miles": 4.5
+            },
+            {
+              "name": "Collins Hill Library",
+              "miles": 4.6,
+              "site": "https://www.gwinnettpl.org/"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "Northside Hospital Gwinnett",
+              "miles": 1.9,
+              "site": "https://www.northside.com/locations/northside-hospital-gwinnett"
+            },
+            {
+              "name": "Piedmont Eastside Medical Center",
+              "miles": 5.4,
+              "site": "https://www.piedmont.org/locations/piedmont-eastside-medical-center"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "alton c crews middle": "https://crewsms.gcpsk12.org/",
+        "apalachee high": "https://www.barrow.k12.ga.us/schools/ahs/index",
+        "archer high": "https://archerhs.gcpsk12.org/",
+        "barrow county schools": "https://www.barrow.k12.ga.us/",
+        "benefield elementary": "https://schools.gcpsk12.org/BenefieldES",
+        "brookwood elementary": "https://brookwoodes.gcpsk12.org/",
+        "brookwood high": "https://www.gcpsk12.org/BrookwoodHS",
+        "central gwinnett high": "https://centralgwinnetths.gcpsk12.org/",
+        "collins hill high": "https://www.gcpsk12.org/CollinsHillHS",
+        "five forks middle": "https://fiveforksms.gcpsk12.org/",
+        "grayson elementary": "https://graysones.gcpsk12.org/",
+        "grayson high": "https://graysonhs.gcpsk12.org/",
+        "gwinnett online campus": "https://www.gcpsk12.org/gwinnettonline",
+        "international montessori auburn": "https://imsauburn.com/",
+        "jenkins elementary": "https://www.gcpsk12.org/JenkinsES",
+        "johns creek elementary": "https://www.forsyth.k12.ga.us/johnscreek",
+        "jones middle": "https://jonesms.gcpsk12.org/",
+        "jordan middle": "https://jordanms.gcpsk12.org/",
+        "lawrenceville elementary": "https://lawrencevillees.gcpsk12.org/",
+        "level creek elementary": "https://levelcreekes.gcpsk12.org/",
+        "lilburn middle": "https://lilburnms.gcpsk12.org/",
+        "mountain view high": "https://mountainviewhs.gcpsk12.org/",
+        "mountain view high campus": "https://mountainviewhs.gcpsk12.org/",
+        "of the arts": "https://sota.gcpsk12.org/",
+        "parkview high": "https://parkviewhs.gcpsk12.org/",
+        "peachtree ridge high": "https://peachtreeridgehs.gcpsk12.org/",
+        "phoenix high": "https://www.gcpsk12.org/phoenixhs",
+        "south gwinnett high": "https://schools.gcpsk12.org/SouthGwinnettHS",
+        "twin rivers middle": "https://twinriversms.gcpsk12.org/",
+        "twin rivers middle campus": "https://twinriversms.gcpsk12.org/",
+        "woodward mill elementary campus": "https://woodwardmilles.gcpsk12.org"
+      }
+    },
+    "marietta-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Lidl",
+              "miles": 1.5,
+              "site": "https://www.lidl.com/s/en-US/stores/marietta/whitlock-ave-sw-670/"
+            },
+            {
+              "name": "Grocery Outlet",
+              "miles": 1.5
+            },
+            {
+              "name": "Walmart Supercenter",
+              "miles": 1.5,
+              "site": "https://www.walmart.com/store/5390-marietta-ga"
+            },
+            {
+              "name": "ALDI",
+              "miles": 1.8,
+              "site": "https://stores.aldi.us/ga/marietta/249-cobb-parkway-se"
+            },
+            {
+              "name": "Kroger",
+              "miles": 2,
+              "site": "https://www.kroger.com/stores/grocery/ga/marietta/west-marietta-crossing/011/00455"
+            }
+          ]
+        },
+        {
+          "kind": "Wholesale",
+          "places": [
+            {
+              "name": "Sam's Club",
+              "miles": 1.5,
+              "site": "https://www.samsclub.com/club/marietta-ga-sams-club/8203"
+            },
+            {
+              "name": "Costco",
+              "miles": 3.8,
+              "site": "https://www.costco.com/warehouse-locations/town-center-kennesaw-ga-189.html"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "Walgreens",
+              "miles": 0.3,
+              "site": "https://www.walgreens.com/locator/walgreens-23+s+marietta+pkwy+sw-marietta-ga-30064/id=1646"
+            },
+            {
+              "name": "Lacey's Marietta Pharmacy",
+              "miles": 1.2,
+              "site": "https://laceydrug.com/"
+            },
+            {
+              "name": "PeachView Drugs",
+              "miles": 2.5,
+              "site": "https://peachviewdrugs.com/"
+            },
+            {
+              "name": "CVS Pharmacy",
+              "miles": 2.9,
+              "site": "https://www.cvs.com/store-locator/marietta-ga-pharmacies/1295-powder-springs-rd-marietta-ga-30064/storeid=3687"
+            },
+            {
+              "name": "Publix Pharmacy",
+              "miles": 5,
+              "site": "https://www.publix.com/locations/725-delk-spectrum-shopping-center"
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Woods Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Flournoy Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Joe Mack Wilson Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Hill Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Glover Park",
+              "miles": 0.2,
+              "site": "https://www.mariettaga.gov/Facilities/Facility/Details/Glover-Park-15"
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Charles D. Switzer Public Library",
+              "miles": 0.3,
+              "site": "https://www.cobbcounty.org/library/locations/switzer-library"
+            },
+            {
+              "name": "Building D",
+              "miles": 1.7
+            },
+            {
+              "name": "C - Lawrence V. Johnson Library",
+              "miles": 1.8
+            },
+            {
+              "name": "Sibley Library",
+              "miles": 2.6,
+              "site": "https://www.cobbcounty.org/library/locations/sibley-library"
+            },
+            {
+              "name": "Sewell Mill Library & Cultural Center",
+              "miles": 3.1,
+              "site": "https://www.cobbcounty.org/library/locations/sewell-mill-library"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "Wellstar Kennestone Hospital",
+              "miles": 1.1,
+              "site": "https://www.wellstar.org/locations/pages/wellstar-kennestone-hospital.aspx"
+            },
+            {
+              "name": "WellStar Cobb Hospital",
+              "miles": 7.4,
+              "site": "https://www.wellstar.org/locations/hospital/cobb-medical-center"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "acworth intermediate": "https://www.cobbk12.org/Acworth/",
+        "addison elementary": "https://www.cobbk12.org/addison",
+        "allatoona high": "https://www.cobbk12.org/allatoona/",
+        "austin elementary": "https://austines.dekalb.k12.ga.us",
+        "awtrey middle": "https://www.cobbk12.org/Awtrey",
+        "baker elementary": "https://www.cobbk12.org/Baker",
+        "barber middle": "https://www.cobbk12.org/Barber/",
+        "bascomb elementary": "https://cherokeek12.net/",
+        "bells ferry": "https://www.cobbk12.org/bellsferry",
+        "big shanty elementary": "https://www.cobbk12.org/BigShanty",
+        "blessed trinity catholic high": "https://btcatholic.org/",
+        "bullard elementary": "https://www.cobbk12.org/Bullard",
+        "campbell middle": "https://www.cobbk12.org/campbellms/",
+        "casa montessori": "https://www.casamontessori.com/",
+        "chalker elementary": "https://www.cobbk12.org/Chalker",
+        "cheatham hill elementary": "https://www.cobbk12.org/cheathamhill/",
+        "cherokee christian": "https://www.cherokeechristian.org/",
+        "clarkdale elementary": "https://www.cobbk12.org/Clarkdale",
+        "cobb horizon high": "https://www.cobbk12.org/cobbhorizon",
+        "compton elementary": "https://www.cobbk12.org/compton",
+        "cooper middle": "https://www.cobbk12.org/Cooper",
+        "covenant christian ministries academy": "https://www.ccmacademy.org/",
+        "daniell middle": "https://www.cobbk12.org/Daniell/",
+        "dickerson middle": "https://www.cobbk12.org/Dickerson/",
+        "dodgen middle": "https://www.cobbk12.org/Dodgen/",
+        "due west elementary": "https://duewest.blogs.com/duewest/",
+        "dunwoody prep": "https://www.dunwoodyprep.com/",
+        "east cobb christian": "https://www.eccs.org/",
+        "east paulding high": "https://www.paulding.k12.ga.us/Domain/36",
+        "east paulding middle": "https://www.paulding.k12.ga.us/Domain/29",
+        "eastvalley elementary": "https://www.cobbk12.org/eastvalley",
+        "floyd middle": "https://www.cobbk12.org/Floyd/",
+        "garrett middle": "https://www.cobbk12.org/Garrett/",
+        "griffin middle": "https://www.cobbk12.org/Griffin/",
+        "harmon pitner elementary": "https://www.cobbk12.org/Pitner/",
+        "hayes elementary": "https://www.cobbk12.org/Hayes",
+        "hightower trail middle": "https://www.cobbk12.org/HightowerTrail/",
+        "keheley elementary": "https://www.cobbk12.org/Keheley",
+        "kemp elementary": "https://www.cobbk12.org/Kemp",
+        "kennesaw elementary": "https://www.cobbk12.org/Kennesaw",
+        "kennesaw mountain high": "https://www.cobbk12.org/kennesawmountain/",
+        "kids r kids learning academy": "https://kidsrkids.com/sandy-plains/contact-us/",
+        "kincaid elementary": "https://www.cobbk12.org/kincaid/",
+        "lassiter high": "https://www.lassiterhigh.org/",
+        "lindley middle": "https://www.cobbk12.org/Lindley/",
+        "lindley sixth grade academy": "https://www.cobbk12.org/lindley6/",
+        "lost mountain middle": "https://www.cobbk12.org/LostMountain/",
+        "mableton elementary": "https://www.cobbk12.org/Mableton",
+        "mabry middle": "https://www.cobbk12.org/Mabry/",
+        "marietta community": "https://www.mariettacommunityschool.com/",
+        "marietta middle": "https://mms.marietta-city.org/site/default.aspx?PageID=27",
+        "mccleskey middle": "https://www.cobbk12.org/mccleskey/",
+        "mcclure middle": "https://www.cobbk12.org/McClure",
+        "mceachern high": "https://www.cobbk12.org/McEachern",
+        "mount bethel christian academy lower and middle schools campus": "https://www.mtbethelchristian.org/",
+        "mount bethel christian academy upper campus": "https://www.mtbethelchristian.org/",
+        "mount vernon lower campus": "https://mountvernonschool.org/",
+        "mount vernon upper campus": "https://mountvernonschool.org/",
+        "murdock elementary": "https://www.cobbk12.org/Murdock/",
+        "nicholson elementary": "https://www.cobbk12.org/Nicholson/",
+        "north cobb high": "https://www.cobbk12.org/NorthCobb",
+        "norton park elementary": "https://web.cobbk12.org/nortonpark",
+        "osborne high": "https://www.cobbk12.org/Osborne/",
+        "pace academy": "https://www.paceacademy.org/",
+        "palmer middle": "https://www.cobbk12.org/Palmer",
+        "pebblebrook high": "https://www.cobbk12.org/pebblebrook",
+        "pine mountain middle": "https://www.cobbk12.org/PineMountain",
+        "pope high": "https://www.cobbk12.org/Pope/",
+        "powers ferry elementary": "https://www.cobbk12.org/powersferry",
+        "rocky mount elementary": "https://www.cobbk12.org/rockymount",
+        "roswell high": "https://roswell.fultonschools.org/",
+        "saint catherine of siena catholic": "https://www.scsiena.org/",
+        "saint francis elementary and middle schools": "https://www.saintfrancisschools.com/",
+        "shallowford falls elementary": "https://www.shallowfordfalls.typepad.com/",
+        "simpson middle": "https://www.cobbk12.org/Simpson/",
+        "smitha middle": "https://www.cobbk12.org/Smitha/",
+        "smyrna elementary": "https://www.cobbk12.org/smyrna",
+        "sope creek elementary": "https://www.cobbk12.org/SopeCreek",
+        "south cobb high": "https://www.cobbk12.org/SouthCobb/",
+        "sprayberry high": "https://www.cobbk12.org/Sprayberry/",
+        "still elementary": "https://www.cobbk12.org/Still",
+        "sutton middle": "https://www.atlantapublicschools.us/SUTTON",
+        "tapp middle": "https://www.cobbk12.org/Tapp/",
+        "the walker": "https://www.thewalkerschool.org/",
+        "the wood acres": "https://woodacresschool.org/",
+        "timber ridge elementary": "https://www.timberridge.typepad.com/",
+        "vaughan elementary": "https://www.cobbk12.org/Vaughan",
+        "vickery mill elementary": "https://vickerymill.fultonschools.org/",
+        "walton high": "https://www.waltonhigh.org/",
+        "warren t jackson elementary": "https://www.wtjackson.org/",
+        "west side elementary": "https://westside.marietta-city.org/site/default.aspx?PageID=21",
+        "wheeler high": "https://www.cobbk12.org/wheeler",
+        "whitefield academy": "https://www.whitefieldacademy.com/",
+        "woodstock high": "https://www.cherokeek12.net/woodstockhs",
+        "woodstock middle": "https://www.cherokeek12.net/woodstockms/"
+      }
+    },
+    "milton-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Kroger",
+              "miles": 0.9,
+              "site": "https://www.kroger.com/stores/grocery/ga/alpharetta/crabapple/011/00415"
+            },
+            {
+              "name": "Publix",
+              "miles": 1.2,
+              "site": "https://www.publix.com/locations/1019"
+            },
+            {
+              "name": "Trader Joe's",
+              "miles": 3.1,
+              "site": "https://locations.traderjoes.com/ga/roswell/733/"
+            },
+            {
+              "name": "Walmart Supercenter",
+              "miles": 3.2,
+              "site": "https://www.walmart.com/store/1578-roswell-ga"
+            },
+            {
+              "name": "Sprouts Farmers Market",
+              "miles": 3.2,
+              "site": "https://www.sprouts.com/store/ga/roswell/roswell/"
+            }
+          ]
+        },
+        {
+          "kind": "Wholesale",
+          "places": [
+            {
+              "name": "Sam's Club",
+              "miles": 3.6,
+              "site": "https://www.samsclub.com/club/alpharetta-ga-sams-club/6646"
+            },
+            {
+              "name": "Costco",
+              "miles": 3.7,
+              "site": "https://www.costco.com/warehouse-locations/alpharetta-ga-743.html"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "CVS Pharmacy",
+              "miles": 2.1,
+              "site": "https://www.cvs.com/store-locator/roswell-ga-pharmacies/11710-alpharetta-hwy-roswell-ga-30076/storeid=2227"
+            },
+            {
+              "name": "Walgreens",
+              "miles": 2.9
+            },
+            {
+              "name": "Walmart Pharmacy",
+              "miles": 3.2,
+              "site": "https://www.walmart.com/store/1578-roswell-ga/pharmacy"
+            },
+            {
+              "name": "Kaiser Permanente Alpharetta Medical Center",
+              "miles": 5.2
+            },
+            {
+              "name": "Publix",
+              "miles": 5.3
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Legacy Park",
+              "miles": 1.4
+            },
+            {
+              "name": "Sweet Apple Park",
+              "miles": 1.8
+            },
+            {
+              "name": "Hembree Park",
+              "miles": 2
+            },
+            {
+              "name": "Veterans Memorial Park",
+              "miles": 2.1,
+              "site": "https://www.legion201.org/"
+            },
+            {
+              "name": "Wills Park",
+              "miles": 2.6
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Milton Library Branch",
+              "miles": 0.3
+            },
+            {
+              "name": "Alpharetta/Louie E. Jones & Gertrude C. Jones Memorial Library",
+              "miles": 2.6
+            },
+            {
+              "name": "Alpharetta Library",
+              "miles": 3.1,
+              "site": "https://www.fulcolibrary.org/locations/ALPH/"
+            },
+            {
+              "name": "Roswell Branch Library",
+              "miles": 4.6,
+              "site": "https://afplweb.com/cms/index.php?option=com_content&task=view&id=110"
+            },
+            {
+              "name": "East Roswell Branch Library",
+              "miles": 6.7,
+              "site": "https://www.fulcolibrary.org/locations/EAST_ROS/#"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "WellStar North Fulton Hospital",
+              "miles": 2.3,
+              "site": "https://www.wellstar.org/locations/pages/wellstar-north-fulton-hospital.aspx"
+            },
+            {
+              "name": "Emory Johns Creek Hospital",
+              "miles": 9.6,
+              "site": "https://www.emoryhealthcare.org/locations/hospitals/emory-johns-creek-hospital"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "addison elementary": "https://www.cobbk12.org/addison",
+        "alpharetta elementary": "https://alpharettaes.fultonschools.org/",
+        "amana academy": "https://amanaacademy.org/",
+        "austin elementary": "https://austines.dekalb.k12.ga.us",
+        "avery elementary": "https://www.cherokeek12.net/averyes",
+        "big blue marble academy": "https://bbmacademy.com/",
+        "big creek elementary": "https://www.forsyth.k12.ga.us/bigcreek",
+        "blessed trinity catholic high": "https://btcatholic.org/",
+        "brandywine elementary": "https://www.forsyth.k12.ga.us/brandywine",
+        "centennial high": "https://www.fultonschools.org/centennialhs",
+        "chattahoochee high": "https://www.fultonschools.org/chattahoocheehs",
+        "cherokee christian": "https://www.cherokeechristian.org/",
+        "chesnut": "https://chesnutes.dekalb.k12.ga.us",
+        "crabapple crossing elementary": "https://www.fultonschools.org/crabapplecrossinges",
+        "creekview high": "https://www.cherokeek12.net/creekviewhs",
+        "creekview middle": "https://www.cherokeek12.net/creeklandms/",
+        "daniell middle": "https://www.cobbk12.org/Daniell/",
+        "dean rusk middle": "https://www.cherokeek12.net/deanruskms",
+        "dickerson middle": "https://www.cobbk12.org/Dickerson/",
+        "dodgen middle": "https://www.cobbk12.org/Dodgen/",
+        "dolvin elementary": "https://www.fultonschools.org/dolvines",
+        "dunwoody prep": "https://www.dunwoodyprep.com/",
+        "east cobb christian": "https://www.eccs.org/",
+        "eastvalley elementary": "https://www.cobbk12.org/eastvalley",
+        "free home elementary": "https://www.cherokeek12.net/FHES",
+        "fulton science academy": "https://fultonscienceacademy.org",
+        "hendricks middle": "https://www.forsyth.k12.ga.us/hms",
+        "hickory flat elementary": "https://www.cherokeek12.net/hickoryflates/home",
+        "hightower elementary": "https://hightoweres.dekalb.k12.ga.us",
+        "hightower trail middle": "https://www.cobbk12.org/HightowerTrail/",
+        "hillside elementary": "https://www.fultonschools.org/Page/116",
+        "holcomb bridge middle": "https://www.fultonschools.org/holcombbridgems",
+        "hopewell middle": "https://hopewell.fultonschools.org/",
+        "ilm academy": "https://ilm-academy.com/",
+        "innovation academy": "https://www.fultonschools.org/innovationacademy",
+        "johns creek elementary": "https://www.forsyth.k12.ga.us/johnscreek",
+        "johns creek high": "https://www.fultonschools.org/johnscreekhs",
+        "keheley elementary": "https://www.cobbk12.org/Keheley",
+        "kids r kids learning academy": "https://kidsrkids.com/sandy-plains/contact-us/",
+        "kincaid elementary": "https://www.cobbk12.org/kincaid/",
+        "kingsley elementary": "https://kingsleyes.dekalb.k12.ga.us",
+        "lambert high": "https://www.forsyth.k12.ga.us/lhs",
+        "lassiter high": "https://www.lassiterhigh.org/",
+        "mabry middle": "https://www.cobbk12.org/Mabry/",
+        "mccleskey middle": "https://www.cobbk12.org/mccleskey/",
+        "midway elementary": "https://www.forsyth.k12.ga.us/midway",
+        "mount bethel christian academy lower and middle schools campus": "https://www.mtbethelchristian.org/",
+        "mount bethel christian academy upper campus": "https://www.mtbethelchristian.org/",
+        "mount vernon lower campus": "https://mountvernonschool.org/",
+        "mount vernon upper campus": "https://mountvernonschool.org/",
+        "murdock elementary": "https://www.cobbk12.org/Murdock/",
+        "new hope elementary": "https://www.forsyth.k12.ga.us/newhope",
+        "nicholson elementary": "https://www.cobbk12.org/Nicholson/",
+        "northwestern middle": "https://www.fultonschools.org/northwesternms",
+        "peachtree charter middle": "https://www.peachtreems.dekalb.k12.ga.us/",
+        "pope high": "https://www.cobbk12.org/Pope/",
+        "river eves elementary": "https://www.fultonschools.org/rivereveses",
+        "rocky mount elementary": "https://www.cobbk12.org/rockymount",
+        "roswell high": "https://roswell.fultonschools.org/",
+        "saint francis elementary and middle schools": "https://www.saintfrancisschools.com/",
+        "saint john bosco academy shiloh campus": "https://sjbacademy.org/",
+        "sequoyah high": "https://www.cherokeek12.net/sequoyahhs",
+        "shallowford falls elementary": "https://www.shallowfordfalls.typepad.com/",
+        "sharon elementary": "https://www.forsyth.k12.ga.us/sharon",
+        "simpson elementary": "https://www.gcpsk12.org/simpsones",
+        "simpson middle": "https://www.cobbk12.org/Simpson/",
+        "south forsyth middle": "https://www.forsyth.k12.ga.us/SFMS",
+        "sprayberry high": "https://www.cobbk12.org/Sprayberry/",
+        "taylor road middle": "https://www.fultonschools.org/taylorroadms",
+        "the wood acres": "https://woodacresschool.org/",
+        "timber ridge elementary": "https://www.timberridge.typepad.com/",
+        "vanderlyn elementary": "https://vanderlynes.dekalb.k12.ga.us",
+        "vickery creek elementary": "https://www.forsyth.k12.ga.us/vickerycreekelem",
+        "vickery creek middle": "https://www.forsyth.k12.ga.us/vcms",
+        "vickery mill elementary": "https://vickerymill.fultonschools.org/",
+        "walton high": "https://www.waltonhigh.org/",
+        "wesleyan": "https://www.wesleyanschool.org/",
+        "wheeler high": "https://www.cobbk12.org/wheeler",
+        "whitlow elementary": "https://www.forsyth.k12.ga.us/whitlow",
+        "woodstock high": "https://www.cherokeek12.net/woodstockhs",
+        "woodstock middle": "https://www.cherokeek12.net/woodstockms/"
+      }
+    },
     "peachtree-corners-ga": {
       "everyday": [
         {
@@ -1100,7 +2247,7 @@
             {
               "name": "Emory Johns Creek Hospital",
               "miles": 6.4,
-              "site": "https://www.emoryhealthcare.org/locations/hospitals/emory-johns-creek-hospital/"
+              "site": "https://www.emoryhealthcare.org/locations/hospitals/emory-johns-creek-hospital"
             }
           ]
         }
@@ -1108,36 +2255,67 @@
       "schoolSites": {
         "alpharetta elementary": "https://alpharettaes.fultonschools.org/",
         "amana academy": "https://amanaacademy.org/",
+        "ashford park elementary": "https://ashfordparkes.dekalb.k12.ga.us",
+        "atlanta for the deaf": "https://www.aasdweb.com/",
+        "austin elementary": "https://austines.dekalb.k12.ga.us",
         "benefield elementary": "https://schools.gcpsk12.org/BenefieldES",
         "big creek elementary": "https://www.forsyth.k12.ga.us/bigcreek",
         "blessed trinity catholic high": "https://btcatholic.org/",
         "brandywine elementary": "https://www.forsyth.k12.ga.us/brandywine",
+        "briarlake elementary": "https://briarlakees.dekalb.k12.ga.us",
+        "brockett elementary": "https://brockettes.dekalb.k12.ga.us",
         "brookwood high": "https://www.gcpsk12.org/BrookwoodHS",
+        "cary reynolds elementary": "https://caryreynoldses.dekalb.k12.ga.us",
         "centennial high": "https://www.fultonschools.org/centennialhs",
-        "chamblee high": "https://www.chambleehs.dekalb.k12.ga.us/",
+        "chamblee high": "https://chambleehs.dekalb.k12.ga.us",
         "chattahoochee high": "https://www.fultonschools.org/chattahoocheehs",
-        "chesnut": "https://chesnutes.dekalb.k12.ga.us/",
+        "chesnut": "https://chesnutes.dekalb.k12.ga.us",
         "collins hill high": "https://www.gcpsk12.org/CollinsHillHS",
         "crabapple crossing elementary": "https://www.fultonschools.org/crabapplecrossinges",
+        "cross keys high": "https://crosskeyshs.dekalb.k12.ga.us",
+        "dekalb agriculture technology environment": "https://dekalbacademy.org",
+        "dekalb early college academy": "https://deca.dekalb.k12.ga.us",
         "dickerson middle": "https://www.cobbk12.org/Dickerson/",
         "dolvin elementary": "https://www.fultonschools.org/dolvines",
         "dunwoody prep": "https://www.dunwoodyprep.com/",
         "east cobb christian": "https://www.eccs.org/",
+        "elizabeth andrews high": "https://www.andrewshs.dekalb.k12.ga.us/",
+        "evansdale magnet elementary": "https://evansdalees.dekalb.k12.ga.us",
         "five forks middle": "https://fiveforksms.gcpsk12.org/",
         "fulton science academy": "https://fultonscienceacademy.org",
+        "hambrick elementary": "https://hambrickes.dekalb.k12.ga.us",
+        "hawthorne elementary": "https://hawthornees.dekalb.k12.ga.us",
+        "henderson middle": "https://hendersonms.dekalb.k12.ga.us",
+        "henderson mill elementary": "https://hendersonmilles.dekalb.k12.ga.us",
+        "hightower elementary": "https://hightoweres.dekalb.k12.ga.us",
         "hillside elementary": "https://www.fultonschools.org/Page/116",
         "holcomb bridge middle": "https://www.fultonschools.org/holcombbridgems",
         "hopewell middle": "https://hopewell.fultonschools.org/",
+        "huntley hills elementary and montessori": "https://huntleyhillses.dekalb.k12.ga.us",
+        "idlewood elementary": "https://idlewoodes.dekalb.k12.ga.us",
         "ilm academy": "https://ilm-academy.com/",
         "innovation academy": "https://www.fultonschools.org/innovationacademy",
+        "john robert lewis elementary": "https://johnlewises.dekalb.k12.ga.us",
         "johns creek elementary": "https://www.forsyth.k12.ga.us/johnscreek",
         "johns creek high": "https://www.fultonschools.org/johnscreekhs",
+        "jolly elementary": "https://jollyes.dekalb.k12.ga.us",
+        "kingsley elementary": "https://kingsleyes.dekalb.k12.ga.us",
+        "kittredge magnet": "https://kittredgees.dekalb.k12.ga.us",
+        "lakeside high": "https://lakesidehs.dekalb.k12.ga.us",
         "lambert high": "https://www.forsyth.k12.ga.us/lhs",
+        "laurel ridge elementary": "https://laurelridgees.dekalb.k12.ga.us",
         "level creek elementary": "https://levelcreekes.gcpsk12.org/",
         "lilburn middle": "https://lilburnms.gcpsk12.org/",
+        "margaret harris comprehensive": "https://margaretharrisct.dekalb.k12.ga.us",
+        "midvale elementary": "https://midvalees.dekalb.k12.ga.us",
         "midway elementary": "https://www.forsyth.k12.ga.us/midway",
+        "montgomery elementary": "https://montgomeryes.dekalb.k12.ga.us",
         "mount bethel christian academy lower and middle schools campus": "https://www.mtbethelchristian.org/",
+        "mount vernon lower campus": "https://mountvernonschool.org/",
+        "mount vernon upper campus": "https://mountvernonschool.org/",
         "northwestern middle": "https://www.fultonschools.org/northwesternms",
+        "oak grove elementary": "https://oakgrovees.dekalb.k12.ga.us",
+        "oakcliff traditional theme": "https://oakcliffes.dekalb.k12.ga.us",
         "our lady of the assumption": "https://www.olaschool.org/",
         "parkview high": "https://parkviewhs.gcpsk12.org/",
         "peachtree charter middle": "https://www.peachtreems.dekalb.k12.ga.us/",
@@ -1147,16 +2325,263 @@
         "riverwatch middle": "https://www.forsyth.k12.ga.us/riverwatchms",
         "roswell high": "https://roswell.fultonschools.org/",
         "saint francis elementary and middle schools": "https://www.saintfrancisschools.com/",
+        "saint john bosco academy shiloh campus": "https://sjbacademy.org/",
         "saint pius x catholic high": "https://spx.org/",
         "settles bridge elementary": "https://www.forsyth.k12.ga.us/settlesbridge",
         "sharon elementary": "https://www.forsyth.k12.ga.us/sharon",
         "simpson elementary": "https://www.gcpsk12.org/simpsones",
         "south forsyth middle": "https://www.forsyth.k12.ga.us/SFMS",
+        "stone mountain high": "https://stonemountainhs.dekalb.k12.ga.us",
+        "tapestry public charter": "https://tapestrycharter.org/dekalb",
         "taylor road middle": "https://www.fultonschools.org/taylorroadms",
+        "the champion middle theme": "https://championms.dekalb.k12.ga.us",
         "the globe academy": "https://www.theglobeacademy.org/",
         "the wood acres": "https://woodacresschool.org/",
+        "timber ridge elementary": "https://www.timberridge.typepad.com/",
+        "vanderlyn elementary": "https://vanderlynes.dekalb.k12.ga.us",
         "vickery mill elementary": "https://vickerymill.fultonschools.org/",
-        "wesleyan": "https://www.wesleyanschool.org/"
+        "wesleyan": "https://www.wesleyanschool.org/",
+        "woodward elementary": "https://woodwardes.dekalb.k12.ga.us"
+      }
+    },
+    "roswell-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Lidl",
+              "miles": 1.4,
+              "site": "https://www.lidl.com/stores/US01420"
+            },
+            {
+              "name": "ALDI",
+              "miles": 1.4,
+              "site": "https://stores.aldi.us/ga/roswell/600-mansell-road"
+            },
+            {
+              "name": "Kroger",
+              "miles": 1.5,
+              "site": "https://www.kroger.com/stores/grocery/ga/roswell/mansell-village/011/00431"
+            },
+            {
+              "name": "Sprouts Farmers Market",
+              "miles": 1.8,
+              "site": "https://www.sprouts.com/store/ga/roswell/roswell/"
+            },
+            {
+              "name": "Publix",
+              "miles": 2.1,
+              "site": "https://www.publix.com/locations/514"
+            }
+          ]
+        },
+        {
+          "kind": "Wholesale",
+          "places": [
+            {
+              "name": "Sam's Club",
+              "miles": 3,
+              "site": "https://www.samsclub.com/club/alpharetta-ga-sams-club/6646"
+            },
+            {
+              "name": "Costco",
+              "miles": 6.5,
+              "site": "https://www.costco.com/warehouse-locations/perimeter-atlanta-ga-188.html"
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "Walmart Pharmacy",
+              "miles": 2.2,
+              "site": "https://www.walmart.com/store/1578-roswell-ga/pharmacy"
+            },
+            {
+              "name": "CVS Pharmacy",
+              "miles": 3.8,
+              "site": "https://www.cvs.com/store-locator/roswell-ga-pharmacies/11710-alpharetta-hwy-roswell-ga-30076/storeid=2227"
+            },
+            {
+              "name": "Publix Pharmacy",
+              "miles": 4.5,
+              "site": "https://www.publix.com/locations/1745-east-cobb-crossing"
+            },
+            {
+              "name": "Target Pharmacy",
+              "miles": 4.7,
+              "site": "https://www.target.com/sl/Marietta-East-Store/2121"
+            },
+            {
+              "name": "Walgreens",
+              "miles": 4.9
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "Canton Park",
+              "miles": 0.1
+            },
+            {
+              "name": "Sloan Street Park",
+              "miles": 0.5
+            },
+            {
+              "name": "Roswell Square Park",
+              "miles": 0.6
+            },
+            {
+              "name": "City Square Park",
+              "miles": 0.6
+            },
+            {
+              "name": "Waller Park",
+              "miles": 0.6
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Roswell Branch Library",
+              "miles": 0.2,
+              "site": "https://afplweb.com/cms/index.php?option=com_content&task=view&id=110"
+            },
+            {
+              "name": "East Roswell Branch Library",
+              "miles": 4,
+              "site": "https://www.fulcolibrary.org/locations/EAST_ROS/#"
+            },
+            {
+              "name": "Milton Library Branch",
+              "miles": 4.9
+            },
+            {
+              "name": "East Cobb Library",
+              "miles": 4.9,
+              "site": "https://www.cobbcounty.org/library/locations/east-cobb-library"
+            },
+            {
+              "name": "Alpharetta Library",
+              "miles": 5.3,
+              "site": "https://www.fulcolibrary.org/locations/ALPH/"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "WellStar North Fulton Hospital",
+              "miles": 3.6,
+              "site": "https://www.wellstar.org/locations/pages/wellstar-north-fulton-hospital.aspx"
+            },
+            {
+              "name": "Northside Hospital",
+              "miles": 7.8,
+              "site": "https://www.northside.com/"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "addison elementary": "https://www.cobbk12.org/addison",
+        "alpharetta elementary": "https://alpharettaes.fultonschools.org/",
+        "ashford park elementary": "https://ashfordparkes.dekalb.k12.ga.us",
+        "austin elementary": "https://austines.dekalb.k12.ga.us",
+        "bells ferry": "https://www.cobbk12.org/bellsferry",
+        "big creek elementary": "https://www.forsyth.k12.ga.us/bigcreek",
+        "blessed trinity catholic high": "https://btcatholic.org/",
+        "brandywine elementary": "https://www.forsyth.k12.ga.us/brandywine",
+        "cary reynolds elementary": "https://caryreynoldses.dekalb.k12.ga.us",
+        "casa montessori": "https://www.casamontessori.com/",
+        "centennial high": "https://www.fultonschools.org/centennialhs",
+        "chalker elementary": "https://www.cobbk12.org/Chalker",
+        "chamblee high": "https://chambleehs.dekalb.k12.ga.us",
+        "chattahoochee high": "https://www.fultonschools.org/chattahoocheehs",
+        "cherokee christian": "https://www.cherokeechristian.org/",
+        "chesnut": "https://chesnutes.dekalb.k12.ga.us",
+        "cobb horizon high": "https://www.cobbk12.org/cobbhorizon",
+        "covenant christian ministries academy": "https://www.ccmacademy.org/",
+        "crabapple crossing elementary": "https://www.fultonschools.org/crabapplecrossinges",
+        "daniell middle": "https://www.cobbk12.org/Daniell/",
+        "dean rusk middle": "https://www.cherokeek12.net/deanruskms",
+        "dickerson middle": "https://www.cobbk12.org/Dickerson/",
+        "dodgen middle": "https://www.cobbk12.org/Dodgen/",
+        "dolvin elementary": "https://www.fultonschools.org/dolvines",
+        "dunwoody prep": "https://www.dunwoodyprep.com/",
+        "east cobb christian": "https://www.eccs.org/",
+        "eastvalley elementary": "https://www.cobbk12.org/eastvalley",
+        "evansdale magnet elementary": "https://evansdalees.dekalb.k12.ga.us",
+        "fulton science academy": "https://fultonscienceacademy.org",
+        "hawthorne elementary": "https://hawthornees.dekalb.k12.ga.us",
+        "henderson middle": "https://hendersonms.dekalb.k12.ga.us",
+        "hickory flat elementary": "https://www.cherokeek12.net/hickoryflates/home",
+        "hightower elementary": "https://hightoweres.dekalb.k12.ga.us",
+        "hightower trail middle": "https://www.cobbk12.org/HightowerTrail/",
+        "hillside elementary": "https://www.fultonschools.org/Page/116",
+        "holcomb bridge middle": "https://www.fultonschools.org/holcombbridgems",
+        "hopewell middle": "https://hopewell.fultonschools.org/",
+        "huntley hills elementary and montessori": "https://huntleyhillses.dekalb.k12.ga.us",
+        "ilm academy": "https://ilm-academy.com/",
+        "innovation academy": "https://www.fultonschools.org/innovationacademy",
+        "john robert lewis elementary": "https://johnlewises.dekalb.k12.ga.us",
+        "johns creek high": "https://www.fultonschools.org/johnscreekhs",
+        "keheley elementary": "https://www.cobbk12.org/Keheley",
+        "kids r kids learning academy": "https://kidsrkids.com/sandy-plains/contact-us/",
+        "kincaid elementary": "https://www.cobbk12.org/kincaid/",
+        "kingsley elementary": "https://kingsleyes.dekalb.k12.ga.us",
+        "lassiter high": "https://www.lassiterhigh.org/",
+        "mabry middle": "https://www.cobbk12.org/Mabry/",
+        "marietta community": "https://www.mariettacommunityschool.com/",
+        "marietta middle": "https://mms.marietta-city.org/site/default.aspx?PageID=27",
+        "mccleskey middle": "https://www.cobbk12.org/mccleskey/",
+        "midway elementary": "https://www.forsyth.k12.ga.us/midway",
+        "montgomery elementary": "https://montgomeryes.dekalb.k12.ga.us",
+        "mount bethel christian academy lower and middle schools campus": "https://www.mtbethelchristian.org/",
+        "mount bethel christian academy upper campus": "https://www.mtbethelchristian.org/",
+        "mount vernon lower campus": "https://mountvernonschool.org/",
+        "mount vernon upper campus": "https://mountvernonschool.org/",
+        "murdock elementary": "https://www.cobbk12.org/Murdock/",
+        "nicholson elementary": "https://www.cobbk12.org/Nicholson/",
+        "northwestern middle": "https://www.fultonschools.org/northwesternms",
+        "oakcliff traditional theme": "https://oakcliffes.dekalb.k12.ga.us",
+        "our lady of the assumption": "https://www.olaschool.org/",
+        "palmer middle": "https://www.cobbk12.org/Palmer",
+        "peachtree charter middle": "https://www.peachtreems.dekalb.k12.ga.us/",
+        "pope high": "https://www.cobbk12.org/Pope/",
+        "powers ferry elementary": "https://www.cobbk12.org/powersferry",
+        "river eves elementary": "https://www.fultonschools.org/rivereveses",
+        "rocky mount elementary": "https://www.cobbk12.org/rockymount",
+        "roswell high": "https://roswell.fultonschools.org/",
+        "saint francis elementary and middle schools": "https://www.saintfrancisschools.com/",
+        "saint john bosco academy shiloh campus": "https://sjbacademy.org/",
+        "saint pius x catholic high": "https://spx.org/",
+        "sequoyah high": "https://www.cherokeek12.net/sequoyahhs",
+        "shallowford falls elementary": "https://www.shallowfordfalls.typepad.com/",
+        "simpson elementary": "https://www.gcpsk12.org/simpsones",
+        "simpson middle": "https://www.cobbk12.org/Simpson/",
+        "sope creek elementary": "https://www.cobbk12.org/SopeCreek",
+        "sprayberry high": "https://www.cobbk12.org/Sprayberry/",
+        "tapestry public charter": "https://tapestrycharter.org/dekalb",
+        "taylor road middle": "https://www.fultonschools.org/taylorroadms",
+        "the walker": "https://www.thewalkerschool.org/",
+        "the wood acres": "https://woodacresschool.org/",
+        "timber ridge elementary": "https://www.timberridge.typepad.com/",
+        "vanderlyn elementary": "https://vanderlynes.dekalb.k12.ga.us",
+        "vickery mill elementary": "https://vickerymill.fultonschools.org/",
+        "walton high": "https://www.waltonhigh.org/",
+        "warren t jackson elementary": "https://www.wtjackson.org/",
+        "wesleyan": "https://www.wesleyanschool.org/",
+        "wheeler high": "https://www.cobbk12.org/wheeler",
+        "woodstock high": "https://www.cherokeek12.net/woodstockhs",
+        "woodstock middle": "https://www.cherokeek12.net/woodstockms/"
       }
     },
     "sugar-hill-ga": {
@@ -1513,6 +2938,235 @@
         "wesleyan": "https://www.wesleyanschool.org/",
         "whitlow elementary": "https://www.forsyth.k12.ga.us/whitlow",
         "woodward mill elementary campus": "https://woodwardmilles.gcpsk12.org"
+      }
+    },
+    "woodstock-ga": {
+      "everyday": [
+        {
+          "kind": "Groceries",
+          "places": [
+            {
+              "name": "Publix",
+              "miles": 0.2,
+              "site": "https://www.publix.com/locations/636"
+            },
+            {
+              "name": "Walmart Supercenter",
+              "miles": 0.3,
+              "site": "https://www.walmart.com/store/575-woodstock-ga"
+            },
+            {
+              "name": "Kroger",
+              "miles": 0.3,
+              "site": "https://www.kroger.com/stores/grocery/ga/woodstock/woodstock-crossing/011/00419"
+            },
+            {
+              "name": "ALDI",
+              "miles": 0.7,
+              "site": "https://stores.aldi.us/ga/woodstock/200-west-village-dr"
+            },
+            {
+              "name": "Sprouts Farmers Market",
+              "miles": 3.6,
+              "site": "https://www.sprouts.com/store/ga/woodstock/woodstock/"
+            }
+          ]
+        },
+        {
+          "kind": "Wholesale",
+          "places": [
+            {
+              "name": "Sam's Club",
+              "miles": 2.3,
+              "site": "https://www.samsclub.com/club/woodstock-ga-sams-club/8158"
+            },
+            {
+              "name": "Costco",
+              "miles": 2.9,
+              "site": "https://www.costco.com/warehouse-locations/woodstock-ga-1295.html"
+            },
+            {
+              "name": "BJ's Wholesale Club",
+              "miles": 3.6
+            }
+          ]
+        },
+        {
+          "kind": "Pharmacy",
+          "places": [
+            {
+              "name": "Publix",
+              "miles": 0.2
+            },
+            {
+              "name": "Walgreens",
+              "miles": 0.3
+            },
+            {
+              "name": "Kroger Pharmacy",
+              "miles": 0.3,
+              "site": "https://www.kroger.com/stores/pharmacy/ga/woodstock/011/00419"
+            },
+            {
+              "name": "Wellstar Pharmacy",
+              "miles": 1.6
+            },
+            {
+              "name": "Walgreen's Pharmacy",
+              "miles": 3.7
+            }
+          ]
+        },
+        {
+          "kind": "Park",
+          "places": [
+            {
+              "name": "The Mill Office Park",
+              "miles": 0.6
+            },
+            {
+              "name": "Village at Weatherstone Playground",
+              "miles": 0.7
+            },
+            {
+              "name": "Dupree Park",
+              "miles": 1.4,
+              "site": "https://woodstock.recdesk.com"
+            },
+            {
+              "name": "JJ Biello Park - Riverside Athletic Complex",
+              "miles": 2.1
+            },
+            {
+              "name": "Sweat Mountain Park",
+              "miles": 2.1,
+              "site": "https://www.cobbcounty.org/parks/parks-and-nature/locations/sweat-mountain-park"
+            }
+          ]
+        },
+        {
+          "kind": "Library",
+          "places": [
+            {
+              "name": "Woodstock Public Library",
+              "miles": 2.6,
+              "site": "https://www.sequoyahregionallibrary.org/hours_and_locations.htm"
+            },
+            {
+              "name": "Mountain View Regional Library",
+              "miles": 4,
+              "site": "https://www.cobbcounty.org/library/locations/mountain-view-regional-library"
+            },
+            {
+              "name": "Gritters Library",
+              "miles": 5.1,
+              "site": "https://www.cobbcounty.org/library/locations/gritters-library"
+            },
+            {
+              "name": "Rose Creek Public Library",
+              "miles": 6
+            },
+            {
+              "name": "Hickory Flat Public Library",
+              "miles": 6.6,
+              "site": "https://www.sequoyahregionallibrary.org/hickoryflat"
+            }
+          ]
+        },
+        {
+          "kind": "Hospital",
+          "places": [
+            {
+              "name": "Wellstar Kennestone Hospital",
+              "miles": 9.2,
+              "site": "https://www.wellstar.org/locations/pages/wellstar-kennestone-hospital.aspx"
+            },
+            {
+              "name": "WellStar North Fulton Hospital",
+              "miles": 9.4,
+              "site": "https://www.wellstar.org/locations/pages/wellstar-north-fulton-hospital.aspx"
+            }
+          ]
+        }
+      ],
+      "schoolSites": {
+        "acworth intermediate": "https://www.cobbk12.org/Acworth/",
+        "addison elementary": "https://www.cobbk12.org/addison",
+        "alpharetta elementary": "https://alpharettaes.fultonschools.org/",
+        "amana academy": "https://amanaacademy.org/",
+        "austin elementary": "https://austines.dekalb.k12.ga.us",
+        "avery elementary": "https://www.cherokeek12.net/averyes",
+        "awtrey middle": "https://www.cobbk12.org/Awtrey",
+        "baker elementary": "https://www.cobbk12.org/Baker",
+        "barber middle": "https://www.cobbk12.org/Barber/",
+        "bells ferry": "https://www.cobbk12.org/bellsferry",
+        "big blue marble academy": "https://bbmacademy.com/",
+        "big shanty elementary": "https://www.cobbk12.org/BigShanty",
+        "blessed trinity catholic high": "https://btcatholic.org/",
+        "bullard elementary": "https://www.cobbk12.org/Bullard",
+        "casa montessori": "https://www.casamontessori.com/",
+        "centennial high": "https://www.fultonschools.org/centennialhs",
+        "chalker elementary": "https://www.cobbk12.org/Chalker",
+        "cherokee christian": "https://www.cherokeechristian.org/",
+        "cobb horizon high": "https://www.cobbk12.org/cobbhorizon",
+        "covenant christian ministries academy": "https://www.ccmacademy.org/",
+        "crabapple crossing elementary": "https://www.fultonschools.org/crabapplecrossinges",
+        "daniell middle": "https://www.cobbk12.org/Daniell/",
+        "dean rusk middle": "https://www.cherokeek12.net/deanruskms",
+        "dickerson middle": "https://www.cobbk12.org/Dickerson/",
+        "dodgen middle": "https://www.cobbk12.org/Dodgen/",
+        "east cobb christian": "https://www.eccs.org/",
+        "eastvalley elementary": "https://www.cobbk12.org/eastvalley",
+        "fulton science academy": "https://fultonscienceacademy.org",
+        "harmon pitner elementary": "https://www.cobbk12.org/Pitner/",
+        "hayes elementary": "https://www.cobbk12.org/Hayes",
+        "hickory flat elementary": "https://www.cherokeek12.net/hickoryflates/home",
+        "hightower trail middle": "https://www.cobbk12.org/HightowerTrail/",
+        "hillside elementary": "https://www.fultonschools.org/Page/116",
+        "hopewell middle": "https://hopewell.fultonschools.org/",
+        "ilm academy": "https://ilm-academy.com/",
+        "innovation academy": "https://www.fultonschools.org/innovationacademy",
+        "keheley elementary": "https://www.cobbk12.org/Keheley",
+        "kennesaw elementary": "https://www.cobbk12.org/Kennesaw",
+        "kennesaw mountain high": "https://www.cobbk12.org/kennesawmountain/",
+        "kids r kids learning academy": "https://kidsrkids.com/sandy-plains/contact-us/",
+        "kincaid elementary": "https://www.cobbk12.org/kincaid/",
+        "klevin boston elementary": "https://www.cherokeek12.net/bostones/",
+        "lassiter high": "https://www.lassiterhigh.org/",
+        "mabry middle": "https://www.cobbk12.org/Mabry/",
+        "marietta community": "https://www.mariettacommunityschool.com/",
+        "marietta middle": "https://mms.marietta-city.org/site/default.aspx?PageID=27",
+        "mccleskey middle": "https://www.cobbk12.org/mccleskey/",
+        "mcclure middle": "https://www.cobbk12.org/McClure",
+        "mount bethel christian academy lower and middle schools campus": "https://www.mtbethelchristian.org/",
+        "mount bethel christian academy upper campus": "https://www.mtbethelchristian.org/",
+        "murdock elementary": "https://www.cobbk12.org/Murdock/",
+        "nicholson elementary": "https://www.cobbk12.org/Nicholson/",
+        "north cobb high": "https://www.cobbk12.org/NorthCobb",
+        "northwestern middle": "https://www.fultonschools.org/northwesternms",
+        "palmer middle": "https://www.cobbk12.org/Palmer",
+        "pine mountain middle": "https://www.cobbk12.org/PineMountain",
+        "pope high": "https://www.cobbk12.org/Pope/",
+        "powers ferry elementary": "https://www.cobbk12.org/powersferry",
+        "river eves elementary": "https://www.fultonschools.org/rivereveses",
+        "rocky mount elementary": "https://www.cobbk12.org/rockymount",
+        "roswell high": "https://roswell.fultonschools.org/",
+        "saint catherine of siena catholic": "https://www.scsiena.org/",
+        "saint francis elementary and middle schools": "https://www.saintfrancisschools.com/",
+        "sequoyah high": "https://www.cherokeek12.net/sequoyahhs",
+        "shallowford falls elementary": "https://www.shallowfordfalls.typepad.com/",
+        "simpson middle": "https://www.cobbk12.org/Simpson/",
+        "sope creek elementary": "https://www.cobbk12.org/SopeCreek",
+        "sprayberry high": "https://www.cobbk12.org/Sprayberry/",
+        "the walker": "https://www.thewalkerschool.org/",
+        "the wood acres": "https://woodacresschool.org/",
+        "timber ridge elementary": "https://www.timberridge.typepad.com/",
+        "vickery mill elementary": "https://vickerymill.fultonschools.org/",
+        "walton high": "https://www.waltonhigh.org/",
+        "west side elementary": "https://westside.marietta-city.org/site/default.aspx?PageID=21",
+        "wheeler high": "https://www.cobbk12.org/wheeler",
+        "woodstock high": "https://www.cherokeek12.net/woodstockhs",
+        "woodstock middle": "https://www.cherokeek12.net/woodstockms/"
       }
     }
   }

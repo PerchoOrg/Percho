@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 21:45 UTC — phase1018: Bridgemill and Marietta on show; Claude's research told its search budget
+
+**Objective**: owner: 「都上线 然后做改进里的1」 — both films on show, then improvement 1: tell Claude its search budget and what to find first.
+**Actions**: `film:review live bridgemill` → on show d656e15e. `film:review live marietta-ga --city` first refused (page not whole: Tools lacked Property records, School district — Cobb County was not in `COUNTY_LINKS`); added `cobb` (cobbcounty.gov, assessor.cobbcounty.gov, cobbk12.org) and Marietta City Schools (marietta-city.org) as a city-page-only district (`CITY_PAGE_DISTRICTS`: most "Marietta" addresses outside the city are Cobb County's, so communities keep the county's), plus `REDFIN_CITIES.marietta` = redfin.com/city/12766/GA/Marietta. Second try: on show fc9d9a27, page whole (note: Shopping 3). `community:safety --cities` → 16 cities in `city-hazards.json` / `city-places.json` (Marietta and others not in the file before). `lib/ai/claude.ts` `withSearchBudget`: a searching Claude call ends with "at most 25 web searches and 15 page fetches … plan before your first search: <plan> … keep two in reserve"; community research's plan = own website → zoned schools → main grocery → nearest parks/amenities → dining → the rest. Tested (2 cases). Cities stay on Carbon, untouched.
+**Next steps**: the community batch on his word (Opus cached, by rank; the in-town Atlanta neighbourhoods and Morningside's match to `morningside-alpharetta` to settle first).
+
 ## 2026-12-12 21:15 UTC — phase1017: photos and order shown before the render; pins and words found after a photo was enhanced are now taken out; Hoschton / Dacula edits
 
 **Objective**: owner on the phase1010/1011 pages: 「hoschton第一个照片换掉」, 「dacula 有一个积分排很糊很糊 还有一个指针没有去除」, and 「以后给我review照片和编排 这样更快 不要等视频出来 字幕一般没啥问题 主要是照片」.
