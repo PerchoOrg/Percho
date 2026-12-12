@@ -115,8 +115,8 @@ def _fill(words: list[str], max_chars: int) -> list[str]:
 
 
 def _units(sentence: str, max_chars: int) -> list[str]:
-    """A sentence's words as shown, a spoken figure and the word it counts kept
-    as one unit: "four hundred forty thousand dollars" is not cut across two
+    """A sentence's words as shown, a name kept as one unit, and a spoken figure
+    with the word it counts: "four hundred forty thousand dollars" is not cut across two
     lines. A figure takes the next word only when nothing stands between them
     ("one hundred three thousand, beating" keeps "beating" apart)."""
     raw = [w for w in sentence.replace("—", " ").replace("–", " ").split() if _shown(w)]
@@ -126,6 +126,23 @@ def _units(sentence: str, max_chars: int) -> list[str]:
         j = i
         while j < len(raw) and _NUMBER.match(_shown(raw[j])):
             j += 1
+        if j == i:
+            # A name ("Forsyth County Public Library") is one unit too, cut at
+            # a comma: two or more capitalised words in a row.
+            while j < len(raw) and _shown(raw[j])[:1].isupper():
+                j += 1
+                if raw[j - 1][-1] in _EDGE_PUNCT:
+                    break
+            if j - i >= 2:
+                shown = " ".join(_shown(w) for w in raw[i:j])
+                # Whole, or word by word — never a name's tail grouped apart.
+                if len(shown) <= max_chars + FIGURE_SLACK:
+                    out.append(shown)
+                else:
+                    out.extend(_shown(w) for w in raw[i:j])
+                i = j
+                continue
+            j = i
         if j > i:
             counted = j < len(raw) and raw[j - 1][-1] not in _EDGE_PUNCT
             tries = ([raw[i : j + 1]] if counted else []) + [raw[i:j]]
