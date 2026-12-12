@@ -22,6 +22,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 00:20 UTC — phase963: Woodstock by the city pipeline — off air, review page
+
+**Objective**: owner: 「跑」 — one more `research` on run 1645cdef, then the film.
+**Actions**: `pnpm tour woodstock-ga --city --steps film --run 1645cdef --no-seedance` from ws1 with the reference env and `PERCHO_PYTHON`, one pass: research 611 s (20,729 out, no continuation — so "long requests come back empty" does not hold; the first empty answer stays unexplained); resolve 20 (1 dropped); profile 1 ranking, 7 history, 3 plans, 7 schools; Google photos 0 shots (duplicate-key errors on `city_poi_photos` / `poi_photos` in the log — not looked into); Commons 34 for 11 places; Site Photos 36 from 18 pages; schools 0; listings 60 photos of 6 neighbourhoods; tag 261; Pictures 13 wanted, 9 places, 11 Commons; script one draft (notes: Little River Park has no photo, three callouts on another place's photo, lines 3 and 9 hold a photo 6 s); plan 25; 25 clips local; assembly 46b2fd69 (Stream 2a68ac4c…), off air; page wrote 22 schools.
+**Result**: 11 lines, 25 shots of 14 places, 100 s, Overview → Homes → Commute → Life → Schools, 11 cards.
+**Page**: `demos/woodstock-city-review-v1` with findings: opening "#1 in Georgia" is a Houzeo blog list; map pins on two FMLS aerials; a downtown shot through a car window; Little River Park said over Olde Rope Mill Park; the Atlanta drive said "from Parkview at Towne Lake"; "30 min" over a roof seen from above; Event Green a bare lot; Woodstock High one photo ~6 s, "annexed in 2018" unchecked; ends on the school aerial.
+**Next steps**: his look; on 「上线」 `film:review live woodstock-ga --city`, then `community:safety --cities`.
+
+## 2026-12-11 23:40 UTC — phase963: Woodstock's research came back empty; why an empty answer ends is now kept
+
+**Objective**: owner: 「下一个city」 → Woodstock, next by the phase729 ranking. Then, on the failure: 「再查查原因」.
+**Actions**: `pnpm city:add "Woodstock" GA` → `woodstock-ga` (inactive, 9557941c). `pnpm tour woodstock-ga --city --steps film --no-seedance` from ws1 with the reference env and `PERCHO_PYTHON`, run 1645cdef: `research` FAILED after 438 s — `no JSON in the answer (0 chars)`. Stopped; nothing after it ran. Not retried.
+**Found**: the run's record says Carbon took the request (7,311 input tokens billed, ≈ $0.03) and generated nothing — 0 output, 0 thinking. Not our parsing (nothing to drop) and not a thinking budget (`askLong` sets none). Every Carbon research single request that answered took 215–373 s (Atlanta, Roswell, Canton, Johns Creek); the empty ones ran longer — Woodstock 438 s, Canton's two empty script answers ~540 s each. A pattern, not a proof: the reason was in the response's `finishReason`, which `askLong` threw away.
+**Code**: `lib/cities/ask.ts` `askLong` keeps the last request's `finishReason`, `finishMessage` and `promptFeedback.blockReason` and puts them in the "no JSON" error.
+**Next steps**: on his word, one more `research` on run 1645cdef (≈ $0.64) — it either goes on to the film or says why it ended.
+
 ## 2026-12-11 23:05 UTC — phase962: Atlanta's Tools — Redfin, Trulia, Homes.com, and Atlanta Public Schools
 
 **Objective**: owner: 「检查tool里完整吗」 on Atlanta (on show since phase960).
