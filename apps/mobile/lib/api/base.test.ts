@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { LISTINGS_IN_APP } from "../listings-in-app";
-import { feedPoolUrl, mapUrl, searchUrl } from "./base";
+import { coverCardUrl, feedPoolUrl, mapUrl, searchUrl } from "./base";
+
+describe("coverCardUrl", () => {
+	it("sends a community-covers original through the resize route", () => {
+		expect(
+			coverCardUrl(
+				"https://x.supabase.co/storage/v1/object/public/community-covers/a-1/b.jpg",
+			),
+		).toMatch(/\/api\/photo\/cover\/a-1\/b\.jpg$/);
+	});
+	it("leaves any other picture as it is", () => {
+		const u =
+			"https://x.supabase.co/storage/v1/object/public/listing-photos/a.jpg";
+		expect(coverCardUrl(u)).toBe(u);
+	});
+});
 
 /**
  * The communities-only build asks the server for no listings at all — the
