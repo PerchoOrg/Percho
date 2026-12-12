@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Card name row v1 — the first line stays put</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1380px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:44px 0 4px}h3{font-size:16px;margin:26px 0 2px}
+p{margin:6px 0;line-height:1.65;color:#333;max-width:900px;font-size:15.5px}
+ul{margin:6px 0;padding-left:22px;max-width:900px;line-height:1.7;color:#333;font-size:15.5px}
+.what{font-size:13.5px;color:#555;line-height:1.5;margin:0 0 6px;max-width:900px}
+.row{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.col{width:312px}.col h4{font-size:15px;margin:0 0 6px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,312px);gap:12px 22px;margin-top:8px}
+/* One card's top, drawn at 390 wide and shown at 0.8. */
+.s{width:390px;zoom:.8;background:#fff;overflow:hidden;box-shadow:0 0 0 1px #e2e2de;border-radius:14px}
+.s.phone{border-radius:40px 40px 0 0;box-shadow:0 0 0 9px #111;margin:9px 9px 0}
+.room{height:26px}.phone .room{height:70px;position:relative}
+.phone .room::before{content:'9:41';position:absolute;left:44px;top:19px;font-size:16px;font-weight:600}
+.blk{padding:0 19px}
+.nrow{height:44px;position:relative}
+.l1{position:absolute;left:0;right:0;height:31px;display:flex;align-items:center}
+.tag{flex:none;height:24px;line-height:24px;margin-right:9px;background:#0E4534;color:#fff;font-size:12.3px;font-weight:600;white-space:nowrap;padding:0 16px 0 11px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.nl{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between}
+.name{flex:0 1 auto;min-width:0;font-size:26px;line-height:31px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where{flex:none;margin-left:12px;font-size:13px;color:#5E5E5E;white-space:nowrap}
+.l2{position:absolute;right:0;height:17px;line-height:17px;font-size:13px;color:#5E5E5E;white-space:nowrap}
+.guide{position:absolute;left:-19px;right:-19px;height:0;pointer-events:none}
+.guide::before,.guide::after{content:"";position:absolute;top:-1px;width:13px;height:2px;background:#E0452F}.guide::before{left:0}.guide::after{right:0}
+.f{height:54px;margin-top:8px;border-top:1px solid #e2e2e2;box-sizing:border-box;display:flex;align-items:center}
+.f div{flex:29 1 0;min-width:0;text-align:center}.f div:first-child{flex-grow:42}.f div+div{border-left:1px solid #e2e2e2}
+.f b{display:block;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#0E4534;white-space:nowrap}.f small{display:block;margin-top:2px;font-size:12.5px;color:#5E5E5E;white-space:nowrap}
+.foot{height:10px}
+.card{height:150px;margin:14px 11px 0;border-radius:26px 26px 0 0;background:linear-gradient(#39424a,#20262A);position:relative}
+.spot{position:absolute;left:12px;top:16px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px;white-space:nowrap}
+.spot em{font-style:normal;opacity:.55;margin:0 5px}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+.discs i{width:38px;height:38px;border-radius:19px;background:rgba(0,0,0,.34)}
+.ctl{margin-top:10px;display:flex;gap:10px;align-items:center;font-size:14px;color:#555}
+.ctl button{font:inherit;font-weight:600;padding:7px 16px;border-radius:18px;border:1px solid #0E4534;background:#fff;color:#0E4534}
+.meas{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap}
+.rule{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 0 0 1px #e2e2de;max-width:860px;font-size:14.5px;line-height:1.7;color:#333;margin-top:10px}
+</style></head><body><main>
+<h1>卡片上方第一行固定位置 · 三种</h1>
+<p><b>现在为什么会动：</b>名字和右边的灰色小字（城市）一行放得下时，绿色标签和名字在这一栏的中间；放不下时，灰色小字换到第二行，标签和名字整行往上挪一行的高度。所以左右滑卡片时，标签一会儿高一会儿低。<span id="count"></span></p>
+<p><b>可以固定。</b>下面三种做法里，绿色标签和名字都不再上下动，区别只在灰色小字放哪里：</p>
+<ul>
+<li><b>A · 灰色小字永远在第二行右边。</b>每张卡都是两行，名字长短排法完全一样。</li>
+<li><b>B · 第一行固定在上面。</b>灰色小字放得下就留在第一行右边，放不下才去第二行。名字短的卡，名字下面会空出一行。</li>
+<li><b>C · 第一行固定在现在短名字的位置。</b>灰色小字放得下就在第一行右边，放不下就放到名字上面一行的右边。名字短的卡和现在一模一样。</li>
+</ul>
+<p>三种做法里，下面三个数字和卡片的位置都不变；名字太长时还是缩小字号（和现在一样），城市不删。</p>
+<div class="rule">全部挤在一行不行：<span id="tiny"></span>所以没有画。</div>
+
+<h2>一、滑卡片时的样子</h2>
+<p class="what">四台手机同时换卡，名字一长一短轮着来。左右两边的红色小横线标着标签的中线：「现在」那台，标签会离开红线的高度；A、B、C 三台，标签一直和红线对齐。</p>
+<div class="ctl"><button id="pause">暂停</button><span id="which"></span></div>
+<div class="row" id="phones"></div>
+
+<h2>二、不同长度并排看</h2>
+<p class="what">每种做法七张：从最短到最长的五个社区，加两个城市。红色小横线同上。</p>
+<div id="lists"></div>
+
+<h2>请回复</h2>
+<p>回一个字母 A / B / C 就行。我推荐 <b>A</b>：所有卡片排法完全一样，滑的时候上面什么都不动。选好我就改进 App（只动卡片上方这一行），先在 Metro 上给你看。</p>
+<div class="meas"><span class="name" id="mName" style="overflow:visible"></span><span class="where" id="mWhere" style="margin:0"></span></div>
+</main>
+<script>
+const PLACES = [{"kind": "Community", "name": "White Columns", "where": "Alpharetta, GA", "cells": [["$1.2M–$2.4M", "home price range"], ["A+", "schools"], ["20 min", "to GA-400"]]}, {"kind": "Community", "name": "Rivermoore Park", "where": "Suwanee, GA", "cells": [["$825K–$1.5M", "home price range"], ["A+", "schools"], ["10 min", "to I-85"]]}, {"kind": "Community", "name": "Hillshire", "where": "Cumming, GA", "cells": [["$575K–$855K", "home price range"], ["A−", "schools"], ["15 min", "to GA-400"]]}, {"kind": "Community", "name": "Reunion", "where": "Hoschton, GA", "cells": [["$569K–$780K", "home price range"], ["A−", "schools"], ["11 min", "to I-985"]]}, {"kind": "Community", "name": "Great Sky", "where": "Canton, GA", "cells": [["$419K–$725K", "home price range"], ["B", "schools"], ["12 min", "to I-575"]]}, {"kind": "Community", "name": "Waterhaven", "where": "Cumming, GA", "cells": [["$490K–$860K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]]}, {"kind": "Community", "name": "Fripp Island", "where": "Fripp Island, SC", "cells": [["$829K", "median asking price"], ["3 mi", "of beach"], ["40 min", "to Beaufort"]]}, {"kind": "Community", "name": "Del Webb at Chateau Elan", "where": "Hoschton, GA", "cells": [["$466K–$676K", "home price range"], ["A", "schools"], ["10 min", "to I-85"]]}, {"kind": "Community", "name": "IveyBrooke", "where": "Alpharetta, GA", "cells": [["$575K–$753K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]]}, {"kind": "Community", "name": "Millcroft", "where": "Buford, GA", "cells": [["$460K–$566K", "home price range"], ["A−", "schools"], ["6 min", "to I-985"]]}, {"kind": "Community", "name": "Water Oak Estates", "where": "Lawrenceville, GA", "cells": [["$499K–$606K", "home price range"], ["B+", "schools"], ["7 min", "to GA-316"]]}, {"kind": "Community", "name": "Grand Cascades", "where": "Suwanee, GA", "cells": [["$760K–$1.1M", "home price range"], ["A+", "schools"], ["13 min", "to GA-400"]]}, {"kind": "Community", "name": "Beacon at Old Peachtree", "where": "Lawrenceville, GA", "cells": [["$360K–$535K", "home price range"], ["A−", "schools"], ["5 min", "to I-85"]]}, {"kind": "Community", "name": "Ward's Crossing", "where": "Johns Creek, GA", "cells": [["$710K–$865K", "home price range"], ["A+", "schools"], ["11 min", "to GA-400"]]}, {"kind": "Community", "name": "Woodmont", "where": "Canton, GA", "cells": [["$601K–$1.1M", "home price range"], ["A", "schools"], ["19 min", "to I-575"]]}, {"kind": "Community", "name": "Laurel Springs", "where": "Suwanee, GA", "cells": [["$950K–$1.7M", "home price range"], ["A+", "schools"], ["12 min", "to GA-400"]]}, {"kind": "Community", "name": "River Green", "where": "Canton, GA", "cells": [["$400K–$799K", "home price range"], ["B+", "schools"], ["7 min", "to I-575"]]}, {"kind": "Community", "name": "Towne Village", "where": "Sugar Hill, GA", "cells": [["$550K–$611K", "home price range"], ["A+", "schools"], ["11 min", "to I-985"]]}, {"kind": "Community", "name": "The River Club", "where": "Suwanee, GA", "cells": [["$2.1M–$3.6M", "home price range"], ["A+", "schools"], ["13 min", "to I-85"]]}, {"kind": "Community", "name": "Echelon", "where": "Alpharetta, GA", "cells": [["$1.6M–$3.3M", "home price range"], ["A", "schools"], ["20 min", "to GA-400"]]}, {"kind": "Community", "name": "Sugarloaf Country Club", "where": "Duluth, GA", "cells": [["$1.4M–$2.8M", "home price range"], ["A", "schools"], ["11 min", "to I-85"]]}, {"kind": "Community", "name": "Edinburgh", "where": "Suwanee, GA", "cells": [["$775K–$1.7M", "home price range"], ["A+", "schools"], ["16 min", "to I-85"]]}, {"kind": "Community", "name": "Arden on Lanier", "where": "Cumming, GA", "cells": [["$825K–$2.1M", "home price range"], ["B+", "schools"], ["7 min", "to GA-400"]]}, {"kind": "Community", "name": "Hedgerows", "where": "Buford, GA", "cells": [["$700K–$1.1M", "home price range"], ["A", "schools"], ["6 min", "to I-85"]]}, {"kind": "Community", "name": "Harvest Park", "where": "Suwanee, GA", "cells": [["$523K–$810K", "home price range"], ["A+", "schools"], ["6 min", "to I-85"]]}, {"kind": "Community", "name": "Millwater Crossing at Hamilton Mill", "where": "Dacula, GA", "cells": [["$599K", "median asking price"], ["A−", "schools"], ["6 min", "to I-85"]]}, {"kind": "Community", "name": "Wild Timber", "where": "Sugar Hill, GA", "cells": [["$700K–$960K", "home price range"], ["A+", "schools"], ["15 min", "to I-985"]]}, {"kind": "Community", "name": "Hillbrooke", "where": "Johns Creek, GA", "cells": [["$610K–$750K", "home price range"], ["A+", "schools"], ["10 min", "to GA-400"]]}, {"kind": "Community", "name": "Martin Springs", "where": "Lawrenceville, GA", "cells": [["$395K–$543K", "home price range"], ["B", "schools"], ["5 min", "to GA-316"]]}, {"kind": "Community", "name": "Arbors at Richland Creek", "where": "Buford, GA", "cells": [["$525K–$633K", "home price range"], ["A−", "schools"], ["12 min", "to I-985"]]}, {"kind": "Community", "name": "Governors Preserve", "where": "Canton, GA", "cells": [["$670K–$970K", "home price range"], ["A", "schools"], ["13 min", "to I-575"]]}, {"kind": "Community", "name": "Twin Lakes", "where": "Hoschton, GA", "cells": [["$375K–$659K", "home price range"], ["B+", "schools"], ["9 min", "to I-85"]]}, {"kind": "Community", "name": "Palisades at Sawnee Village", "where": "Cumming, GA", "cells": [["$468K–$675K", "home price range"], ["B+", "schools"], ["4 min", "to GA-400"]]}, {"kind": "Community", "name": "Martin's Landing", "where": "Roswell, GA", "cells": [["$243K–$730K", "home price range"], ["B+", "schools"], ["5 min", "to GA-400"]]}, {"kind": "Community", "name": "River Walk", "where": "Johns Creek, GA", "cells": [["$525K–$767K", "home price range"], ["A+", "schools"], ["8 min", "to I-85"]]}, {"kind": "Community", "name": "Heritage at Roswell", "where": "Roswell, GA", "cells": [["$423K–$684K", "home price range"], ["A+", "schools"], ["10 min", "to GA-400"]]}, {"kind": "Community", "name": "Suwanee Green", "where": "Suwanee, GA", "cells": [["$539K–$715K", "home price range"], ["A+", "schools"], ["5 min", "to I-85"]]}, {"kind": "Community", "name": "Northbrooke", "where": "Cumming, GA", "cells": [["$689K–$794K", "home price range"], ["A−", "schools"], ["12 min", "to GA-400"]]}, {"kind": "Community", "name": "Sawnee Village", "where": "Cumming, GA", "cells": [["$380K–$767K", "home price range"], ["B+", "schools"], ["4 min", "to GA-400"]]}, {"kind": "Community", "name": "Aberdeen", "where": "Suwanee, GA", "cells": [["$535K–$746K", "home price range"], ["A+", "schools"], ["11 min", "to GA-400"]]}, {"kind": "Community", "name": "Park Meadows", "where": "Suwanee, GA", "cells": [["$613K–$752K", "home price range"], ["A+", "schools"], ["8 min", "to GA-400"]]}, {"kind": "Community", "name": "Waterside", "where": "Peachtree Corners, GA", "cells": [["$500K–$1.4M", "home price range"], ["A+", "schools"], ["14 min", "to I-285"]]}, {"kind": "Community", "name": "Sterling on the Lake", "where": "Flowery Branch, GA", "cells": [["$413K–$723K", "home price range"], ["A−", "schools"], ["7 min", "to I-985"]]}, {"kind": "Community", "name": "Nottingham Gate", "where": "Alpharetta, GA", "cells": [["$600K", "home price range"], ["A+", "schools"], ["8 min", "to GA-400"]]}, {"kind": "Community", "name": "Harlow", "where": "Roswell, GA", "cells": [["$600K–$880K", "home price range"], ["A+", "schools"], ["5 min", "to GA-400"]]}, {"kind": "Community", "name": "Hemingway", "where": "Cumming, GA", "cells": [["$408K–$524K", "home price range"], ["B+", "schools"], ["2 min", "to GA-400"]]}, {"kind": "Community", "name": "St. Ives Country Club", "where": "Johns Creek, GA", "cells": [["$1.1M–$1.6M", "home price range"], ["A+", "schools"], ["16 min", "to GA-400"]]}, {"kind": "Community", "name": "Windermere", "where": "Cumming, GA", "cells": [["$675K–$1.3M", "home price range"], ["A+", "schools"], ["13 min", "to GA-400"]]}, {"kind": "Community", "name": "St Marlo Country Club", "where": "Duluth, GA", "cells": [["$1.1M–$2M", "home price range"], ["A+", "schools"], ["14 min", "to I-85"]]}, {"kind": "Community", "name": "Windward", "where": "Alpharetta, GA", "cells": [["$690K–$1.9M", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]]}, {"kind": "Community", "name": "Bellmoore Park", "where": "Johns Creek, GA", "cells": [["$850K–$1.4M", "home price range"], ["A+", "schools"], ["17 min", "to GA-400"]]}, {"kind": "Community", "name": "Overlook at Peachtree Corners", "where": "Peachtree Corners, GA", "cells": [["$560K–$620K", "home price range"], ["B+", "schools"], ["9 min", "to I-285"]]}, {"kind": "Community", "name": "Medlock Bridge", "where": "Johns Creek, GA", "cells": [["$700K–$1.1M", "home price range"], ["A+", "schools"], ["15 min", "to GA-400"]]}, {"kind": "Community", "name": "Cardinal Lake Estates", "where": "Duluth, GA", "cells": [["$346K–$539K", "home price range"], ["B", "schools"], ["8 min", "to I-85"]]}, {"kind": "Community", "name": "Vickery", "where": "Cumming, GA", "cells": [["$605K–$1.6M", "home price range"], ["A", "schools"], ["11 min", "to GA-400"]]}, {"kind": "Community", "name": "James Creek", "where": "Cumming, GA", "cells": [["$511K–$843K", "home price range"], ["A+", "schools"], ["9 min", "to GA-400"]]}, {"kind": "Community", "name": "Westside Commons", "where": "Alpharetta, GA", "cells": [["$280K–$370K", "home price range"], ["A+", "schools"], ["4 min", "to GA-400"]]}, {"kind": "Community", "name": "The View at Shiloh Ridge", "where": "Kennesaw, GA", "cells": [["$403K", "Kennesaw homes"], ["B+", "schools"], ["5 min", "to I-75"]]}, {"kind": "Community", "name": "Avensong", "where": "Milton, GA", "cells": [["$386K–$559K", "home price range"], ["A+", "schools"], ["7 min", "to GA-400"]]}, {"kind": "City", "name": "Atlanta", "where": "Fulton County, GA", "cells": [["$440K", "median home value"], ["90.5%", "graduate in 4 years"], ["13 min", "drive to the airport"]]}, {"kind": "City", "name": "Alpharetta", "where": "Fulton County, GA", "cells": [["$649K", "median home value"], ["A+", "schools"], ["55 min", "drive to downtown"]]}, {"kind": "City", "name": "Cumming", "where": "Forsyth County, GA", "cells": [["$550K", "median home · county"], ["A", "schools"], ["68 min", "drive to downtown"]]}, {"kind": "City", "name": "Lawrenceville", "where": "Gwinnett County, GA", "cells": [["$351K", "median home value"], ["B−", "schools"], ["66 min", "drive to downtown"]]}, {"kind": "City", "name": "Roswell", "where": "Fulton County, GA", "cells": [["$567K", "median home value"], ["A−", "schools"], ["46 min", "drive to downtown"]]}, {"kind": "City", "name": "Buford", "where": "Gwinnett County, GA", "cells": [["$369K", "median home value"], ["A−", "schools"], ["69 min", "drive to downtown"]]}, {"kind": "City", "name": "Duluth", "where": "Gwinnett County, GA", "cells": [["$401K", "median home value"], ["A", "schools"], ["60 min", "drive to downtown"]]}, {"kind": "City", "name": "Woodstock", "where": "Cherokee County, GA", "cells": [["$437K", "median home value"], ["A−", "schools"], ["51 min", "drive to downtown"]]}, {"kind": "City", "name": "Canton", "where": "Cherokee County, GA", "cells": [["$408K", "median home value"], ["A−", "schools"], ["56 min", "drive to downtown"]]}, {"kind": "City", "name": "Suwanee", "where": "Gwinnett County, GA", "cells": [["$481K", "median home value"], ["A", "schools"], ["62 min", "drive to downtown"]]}, {"kind": "City", "name": "Sugar Hill", "where": "Gwinnett County, GA", "cells": [["$413K", "median home value"], ["A", "schools"], ["69 min", "drive to downtown"]]}, {"kind": "City", "name": "Peachtree Corners", "where": "Gwinnett County, GA", "cells": [["$485K", "median home value"], ["B", "schools"], ["46 min", "drive to downtown"]]}, {"kind": "City", "name": "Johns Creek", "where": "Fulton County, GA", "cells": [["$629K", "median home value"], ["A+", "schools"], ["62 min", "drive to downtown"]]}, {"kind": "City", "name": "Braselton", "where": "Jackson County, GA", "cells": [["$459K", "median home value"], ["B+", "schools"], ["75 min", "drive to downtown"]]}, {"kind": "City", "name": "Milton", "where": "Fulton County, GA", "cells": [["$789K", "median home value"], ["A", "schools"], ["62 min", "drive to downtown"]]}];
+const MODES = [
+  ['now', '现在'],
+  ['A', 'A · 灰色小字永远在第二行'],
+  ['B', 'B · 第一行固定在上面'],
+  ['C', 'C · 第一行固定在中间，小字放上面'],
+];
+const NAME = 26, NAME_MIN = 0.55, LINE = 31, WHERE_LINE = 17, MID = 22, UP = MID - WHERE_LINE;
+const by = (name) => PLACES.find((p) => p.name === name);
+// A long one after a short one, so the jump shows.
+const TURN = ['Harlow', 'Overlook at Peachtree Corners', 'Milton', 'Sugarloaf Country Club', 'Waterhaven', 'Millwater Crossing at Hamilton Mill', 'Peachtree Corners', 'Medlock Bridge', 'Del Webb at Chateau Elan', 'Waterside', 'Sterling on the Lake', 'Johns Creek'].map(by);
+const SIDE = ['Harlow', 'Medlock Bridge', 'Waterside', 'Del Webb at Chateau Elan', 'Millwater Crossing at Hamilton Mill', 'Milton', 'Peachtree Corners'].map(by);
+
+const figures = (cells) => `<div class="f">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+const block = (p) =>
+  `<div class="blk"><div class="nrow"><div class="guide"></div><div class="l1"><span class="tag">${p.kind}</span><div class="nl"><span class="name">${p.name}</span><span class="where">${p.where}</span></div></div><div class="l2">${p.where}</div></div>${figures(p.cells)}</div>`;
+
+const mName = document.getElementById('mName');
+const mWhere = document.getElementById('mWhere');
+function widths(p) {
+  mName.textContent = p.name;
+  mWhere.textContent = p.where;
+  return [mName.getBoundingClientRect().width, mWhere.getBoundingClientRect().width];
+}
+
+// Lays one block out as the app would under `mode`; returns whether the grey words left the name's line.
+function lay(el, p, mode) {
+  const l1 = el.querySelector('.l1');
+  const l2 = el.querySelector('.l2');
+  const name = el.querySelector('.name');
+  const where = el.querySelector('.where');
+  const guide = el.querySelector('.guide');
+  const room = el.querySelector('.nl').clientWidth;
+  const [nameW, whereW] = widths(p);
+  const fits = nameW + 12 + whereW <= room + 0.5;
+  const two = mode === 'A' ? true : !fits;
+  const mid = mode === 'now' ? (two ? UP : MID) : mode === 'C' ? MID : UP;
+  where.style.display = two ? 'none' : '';
+  l2.style.display = two ? '' : 'none';
+  l1.style.top = `${mid - LINE / 2}px`;
+  let size = NAME;
+  name.style.fontSize = '';
+  while (name.scrollWidth > name.clientWidth + 0.5 && size > NAME * NAME_MIN) {
+    size -= 0.5;
+    name.style.fontSize = `${size}px`;
+  }
+  // Today the second line hangs under the name's own height, so it rides up under a shrunk name.
+  const under = mode === 'now' ? Math.max(24, size * (LINE / NAME)) / 2 : LINE / 2;
+  l2.style.top = mode === 'C' ? `${mid - LINE / 2 - WHERE_LINE}px` : `${mid + under}px`;
+  guide.style.top = `${mode === 'now' ? MID : mid}px`;
+  return { two, size };
+}
+
+// How many cards take two lines today, and how small one line for all would make the longest names.
+{
+  const probe = document.createElement('div');
+  probe.className = 's';
+  probe.style.cssText = 'position:absolute;left:-9999px;top:0';
+  document.body.appendChild(probe);
+  let two = 0;
+  let least = NAME;
+  let leastName = '';
+  for (const p of PLACES) {
+    probe.innerHTML = block(p);
+    if (lay(probe, p, 'now').two) two += 1;
+    const room = probe.querySelector('.nl').clientWidth;
+    const [nameW, whereW] = widths(p);
+    const size = Math.min(NAME, (NAME * (room - 12 - whereW)) / nameW);
+    if (size < least) { least = size; leastName = p.name; }
+  }
+  probe.remove();
+  document.getElementById('count').textContent = `现在放映的 ${PLACES.length} 张卡里，有 ${two} 张是两行（往上挪的）。`;
+  document.getElementById('tiny').textContent = `名字、城市都留在一行的话，最长的 ${leastName} 名字要缩到 ${least.toFixed(0)} pt 左右，看不清。`;
+}
+
+// One: four phones turning the same cards.
+const phones = document.getElementById('phones');
+const stages = MODES.map(([mode, title]) => {
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.innerHTML = `<h4>${title}</h4><div class="s phone"><div class="room"></div><div class="top"></div><div class="card"><span class="spot">0 mi<em>|</em>Entrance</span><div class="discs"><i></i><i></i><i></i></div></div></div>`;
+  phones.appendChild(col);
+  return [mode, col.querySelector('.s')];
+});
+let at = 0;
+let paused = false;
+function turn() {
+  const p = TURN[at % TURN.length];
+  for (const [mode, s] of stages) {
+    s.querySelector('.top').innerHTML = block(p);
+    lay(s, p, mode);
+  }
+  document.getElementById('which').textContent = `${p.kind} · ${p.name} · ${p.where}`;
+}
+turn();
+setInterval(() => { if (!paused) { at += 1; turn(); } }, 1700);
+document.getElementById('pause').addEventListener('click', (e) => {
+  paused = !paused;
+  e.target.textContent = paused ? '继续' : '暂停';
+});
+
+// Two: the same seven cards under each way.
+const lists = document.getElementById('lists');
+for (const [mode, title] of MODES) {
+  const h = document.createElement('h3');
+  h.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  lists.append(h, grid);
+  for (const p of SIDE) {
+    const s = document.createElement('div');
+    s.className = 's';
+    s.innerHTML = `<div class="room"></div>${block(p)}<div class="foot"></div>`;
+    grid.appendChild(s);
+    lay(s, p, mode);
+  }
+}
+</script>
+</body></html>

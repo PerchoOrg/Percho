@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:00 UTC — phase1002: demo — the card's first line stays put
+
+**Objective**: owner: 「每张卡片上面的city community tag因长度位置在上小变化 有没有可能把第一行的位置固定？对不同长度给demo」.
+**Found**: phase990's `NamedLine` puts the grey words on a second line when they do not fit beside the name, and makes room for it with a negative top margin — so the tag and the name sit one grey line (17 pt × scale) higher on those cards. Measured at 390 over the 74 places on show (production feed, stage 3): 36 take the second line, so the tag changes height on about every other swipe. One line for all is not possible without cutting: Overlook at Peachtree Corners would need its name at ~7 pt.
+**Actions**: `apps/web/public/demos/card-name-row-v1/index.html` — four phones turning the same twelve real cards (now / A / B / C), then seven lengths side by side under each. A (my pick): grey words always on line two at the right, every card two lines. B: first line fixed at the upper place, grey words beside the name when they fit, else line two. C: first line fixed where a short name's is today, grey words on a line above at the right when they do not fit. Figures row and card unmoved in all three; the name still shrinks, the city is never dropped.
+**Next steps**: his letter; then `NamedLine` in `apps/mobile/components/feed/PlaceBlock.tsx` only, on Metro first.
+
 ## 2026-12-12 18:30 UTC — phase1001: the open Search box shows what it searches; a search read and closed is kept
 
 **Objective**: owner after phase999 on the phone: 「点击搜索没出提示？也没有记录」.
