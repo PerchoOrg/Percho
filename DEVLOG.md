@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 21:15 UTC — phase1017: photos and order shown before the render; pins and words found after a photo was enhanced are now taken out; Hoschton / Dacula edits
+
+**Objective**: owner on the phase1010/1011 pages: 「hoschton第一个照片换掉」, 「dacula 有一个积分排很糊很糊 还有一个指针没有去除」, and 「以后给我review照片和编排 这样更快 不要等视频出来 字幕一般没啥问题 主要是照片」.
+**Found (the pin)**: Dacula's Del Mar Club aerial (0a6a3b29, `community_site`) was enhanced at 18:44:59 and tagged at 18:45:11 — the tagger found the pin 12 s after the enhance job ran. The site, school and FMLS fetches (`ingest-page-photos`, `school-sites`, `listing-galleries`, `city-places`) queue enhancement as they insert a photo, so phase963.2's pins and phase971's words never reached those photos. 31 photos tagged on 2026-12-12 had pins or words their enhance never saw; two were in a film (Hoschton's Cambridge aerial b2c9bbfa, Dacula's 0a6a3b29); none in a film on show (Braselton, Woodstock, Marietta checked).
+**Code**:
+- `tour-steps/photos.ts` `missedOverlays` (PURE, tested): a finished enhance (`ready` / `approved`) whose tags carry pins / words and whose meta has no `pins_removed` / `text_removed`. `tag.ts` reads `ai_tags->pins`, `ai_tags->text`, `enhanced_meta` and queues those with `enhanceTargets`' — the worker re-reads the tags and works from the original.
+- `film:review board <name> <city-slug…> --city`: the storyboard — each line, its shots' enhanced photos in film order (9:16 crop), source, photo id, card, and whether a pin / words were taken out. Read from `cities.profile.film`, so it is ready after `script` (or `plan`), before `generate,assemble`.
+**Actions**: the 28 missed photos not rejected re-queued by hand (`enhanced_status = queued`); the workers re-enhanced them — 0a6a3b29 and b2c9bbfa `pins_removed: 1`, crop checked. `cities.profile.film` edited by hand on his word (v1 profiles backed up in `~/Workspace/Percho-backups/`): Hoschton line 1's first shot 5c74dcc1 (Legacy's metal building) → 7e19948e (downtown aerial with the HOSCHTON water tower), which was line 3's first shot — line 3 keeps 9e4af95e with the "2,666" card, the "18 townhomes" card dropped; Dacula line 4 loses 0e55a5f2 (the night scoreboard). Page `demos/city-photo-board-v1` with both boards and three other openers for Hoschton. Not rendered — waits on his look.
+**Also**: ws1 lacked `@anthropic-ai/sdk` (phase1012's dependency) — Flowery Branch's resume died on import before any step; `pnpm install`, then resumed `--steps research … script,plan --run 3aea0b5f` (no render: the board goes first).
+**Not done**: a photo the worker is already `processing` when the tagger answers is not caught (rare; it would need the worker to re-read the tags at the end).
+**Next steps**: his look at the board → `--steps plan,generate,assemble --run <id> --no-seedance` for Hoschton (4ffe1b8d) and Dacula (673c18b7); Flowery Branch's board.
+
 ## 2026-12-12 21:20 UTC — phase1016.1: Marietta by the city pipeline on Carbon default — off air, review page
 
 **Actions**: run 1e5ba274, one pass (`--steps film --no-seedance`): research 477 s (23 highlights, $0.84 in tokens); resolve 17 (1 dropped); profile 2 rankings, 7 history, 3 plans, 7 schools; 107 Google + 26 Commons + 36 site + 19 FMLS photos; shots 12 pictures searched, 10 places found; script draft 1 — 11 lines, 22 shots of 11 places, 105 s, Overview → Schools → Commute → Homes → Life; 1 Seedance shot played as Ken Burns; film fc9d9a27, off air; city page written (58 schools, 23 place notes). Page `demos/marietta-city-review-v1`.

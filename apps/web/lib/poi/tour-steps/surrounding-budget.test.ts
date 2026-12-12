@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { enhanceTargets, selectSurroundingPois } from './photos';
+import { enhanceTargets, missedOverlays, selectSurroundingPois } from './photos';
 
 /** ids are `bucket:n`, so bucketOf/scoreOf can be derived from the name. */
 const bucketOf = (id: string) => id.split(':')[0] as string;
@@ -157,5 +157,43 @@ describe('enhanceTargets', () => {
     expect(
       enhanceTargets([p('a', 'approved'), p('b', 'none'), p('c', 'processing'), p('d', 'failed')]),
     ).toEqual(['b', 'd']);
+  });
+});
+
+describe('missedOverlays', () => {
+  const pin = [[654, 477, 772, 538]];
+  const words = [[0, 0, 120, 1000]];
+
+  it('re-queues a finished enhance that was owed its pins (Dacula, Del Mar Club)', () => {
+    expect(
+      missedOverlays([{ id: 'a', enhanced_status: 'approved', pins: pin, text: [], enhanced_meta: { sr: 'x' } }]),
+    ).toEqual(['a']);
+  });
+
+  it('re-queues one that was owed its laid-on words', () => {
+    expect(
+      missedOverlays([{ id: 'a', enhanced_status: 'ready', pins: null, text: words, enhanced_meta: null }]),
+    ).toEqual(['a']);
+  });
+
+  it('leaves a photo whose pins and words were dealt with, even when none came off', () => {
+    expect(
+      missedOverlays([
+        { id: 'a', enhanced_status: 'approved', pins: pin, enhanced_meta: { pins_removed: 1 } },
+        { id: 'b', enhanced_status: 'approved', text: words, enhanced_meta: { text_removed: { error: 'x' } } },
+        { id: 'c', enhanced_status: 'approved', pins: pin, enhanced_meta: { pins_removed: 0, pins_error: 'no LaMa' } },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('leaves photos with nothing laid on them, and work not finished', () => {
+    expect(
+      missedOverlays([
+        { id: 'a', enhanced_status: 'approved', pins: [], text: [], enhanced_meta: {} },
+        { id: 'b', enhanced_status: 'queued', pins: pin, enhanced_meta: null },
+        { id: 'c', enhanced_status: 'none', pins: pin, enhanced_meta: null },
+        { id: 'd', enhanced_status: 'failed', text: words, enhanced_meta: null },
+      ]),
+    ).toEqual([]);
   });
 });
