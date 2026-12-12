@@ -304,6 +304,50 @@ export const feedHeader = {
  * slot for. Kept separate so `radii` stays the chrome's scale rather than growing
  * a step per card.
  */
+/**
+ * The question cards (phase979): the owner's own design, `Percho-V4.html`,
+ * shown on `/demos/question-cards-v7` and approved there (「可以」). Its values,
+ * as he drew them — the green is his #104E3D, a hair off `colors.accent`; the
+ * chosen answer's ring and tick a brighter green; the pale greens behind a
+ * chosen answer, a glyph and the reply line.
+ *
+ * Look B of `/demos/question-cards-v6` (his 「b」): a white card with a hairline
+ * and a soft shadow, so it reads as a card on the white feed.
+ */
+export const questionCard = {
+	green: "#104E3D",
+	ink: "#111F1A",
+	soft: "#576660",
+	/** The tick, ring and number on the answer chosen. */
+	brand: "#08724F",
+	/** Behind the answer chosen. */
+	chosenFill: "#EAF6EE",
+	chosenInk: "#0B543E",
+	chosenSoft: "#32594C",
+	/** Behind a glyph; behind it once chosen. */
+	glyphFill: "#EAF4ED",
+	glyphFillOn: "#D1EBDC",
+	glyph: "#125A44",
+	/** The reply line under the answers. */
+	glow: "#E9F5ED",
+	skip: "#5C6B64",
+	/** The card's hairline and an answer's. */
+	edge: "#D5DBD7",
+	answerEdge: "rgba(22,46,34,0.12)",
+	shadow: "#10281E",
+	/** An unchosen tick's ring on a list answer. */
+	tickRing: "#BDC9C4",
+	/** An unchosen tick on a picture. */
+	tickOnPhoto: "rgba(13,37,29,0.2)",
+	/** A picture not chosen, once one is: dimmed a little. */
+	dim: "rgba(0,0,0,0.12)",
+	sceneFill: "#E5F4F0",
+	photoFill: "#DCE8E4",
+	white: "#FFFFFF",
+	/** Nothing: an unchosen list tick's fill. */
+	clear: "rgba(255,255,255,0)",
+} as const;
+
 export const redlineRadii = {
 	/** Community lifestyle block. */
 	tile: 18,

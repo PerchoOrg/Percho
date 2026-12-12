@@ -107,16 +107,29 @@ describe("the bank's opening questions", () => {
 			expect(question(id).retired, id).toBe(true);
 			expect(question(id).first, id).toBeUndefined();
 		}
-		// Trade-offs, dealt between films; the side of town names highways.
+		// Trade-offs, dealt between films (phase968's six).
 		for (const id of [
-			"q-schools",
+			"to-saturday",
+			"to-drive",
+			"to-schools",
 			"to-home-kind",
-			"to-quiet-vs-walkable",
 			"to-trees-vs-new-streets",
-			"to-side",
+			"to-gate",
 		]) {
 			expect(question(id).first, id).toBeUndefined();
 			expect(question(id).retired, id).toBeUndefined();
+		}
+		// Folded into those, and kept for the answers they have (phase968).
+		for (const id of [
+			"q-schools",
+			"to-quiet-vs-walkable",
+			"to-side",
+			"to-club",
+			"to-outside-the-gate",
+			"to-highway",
+			"to-closer-vs-more",
+		]) {
+			expect(question(id).retired, id).toBe(true);
 		}
 	});
 
