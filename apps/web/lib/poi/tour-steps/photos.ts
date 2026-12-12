@@ -369,6 +369,42 @@ export function enhanceTargets(photos: Array<{ id: string; enhanced_status: stri
   return photos.filter((p) => !ENHANCE_SETTLED.has(p.enhanced_status)).map((p) => p.id);
 }
 
+/**
+ * Photos enhanced before the tagger found their map pins or laid-on words, so
+ * the enhance job had nothing to take out (phase1012). PURE.
+ *
+ * The site, school and FMLS fetches queue a photo for enhancement as they
+ * insert it; the tagger answers seconds to minutes later. Dacula's Del Mar
+ * Club aerial kept its pin that way (enhanced 18:44:59, pins tagged 18:45:11),
+ * as did 30 other photos tagged on 2026-12-12. A finished enhance whose meta
+ * says nothing of the pins or words it was owed goes back in the queue; the
+ * job re-reads `ai_tags` and works from the original.
+ */
+export function missedOverlays(
+  photos: Array<{
+    id: string;
+    enhanced_status: string;
+    pins?: unknown;
+    text?: unknown;
+    enhanced_meta?: unknown;
+  }>,
+): string[] {
+  const boxes = (v: unknown) => Array.isArray(v) && v.length > 0;
+  return photos
+    .filter((p) => {
+      if (p.enhanced_status !== 'ready' && p.enhanced_status !== 'approved') return false;
+      const meta =
+        p.enhanced_meta && typeof p.enhanced_meta === 'object'
+          ? (p.enhanced_meta as Record<string, unknown>)
+          : {};
+      return (
+        (boxes(p.pins) && !('pins_removed' in meta)) ||
+        (boxes(p.text) && !('text_removed' in meta))
+      );
+    })
+    .map((p) => p.id);
+}
+
 export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user') {
   const resolve = run.step_results.resolve as
     | {

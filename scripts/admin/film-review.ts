@@ -18,6 +18,9 @@
  *       writes the page of what the fetch found for each beat of a city's
  *       direction (phase856): the pictures it wants beside the photos its
  *       places hold — before the script is written.
+ *   pnpm film:review board <name> <city-slug…> --city
+ *       writes the storyboard of each city's written film (phase1012): every
+ *       shot's photo in film order with its line and card, before rendering.
  *   pnpm film:review live <slug…> [--city]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
@@ -447,6 +450,89 @@ ${beats}
   console.log(`run ${run.id.slice(0, 8)}: ${usable} usable of ${total}, ${copies} copies, ${thin} beat(s) thin → apps/web/public/demos/${name}/index.html`);
 }
 
+/**
+ * The storyboard of each city's written film (phase1012): every shot's photo
+ * as the film will show it (the enhanced file), in film order, with its line
+ * and card — sent BEFORE `generate,assemble`. Owner 2026-12-12: 「以后给我
+ * review照片和编排 这样更快 不要等视频出来 字幕一般没啥问题 主要是照片」.
+ */
+async function boardPage(name: string, slugs: string[]) {
+  const { readCityPhotoPool } = await import('../../apps/web/lib/cities/photo-pool');
+  const SOURCE: Record<string, string> = {
+    google_places: 'Google',
+    city_site: '市政府网站',
+    wikimedia_commons: 'Commons',
+    community_site: 'FMLS/社区网站',
+    school_site: '学校官网',
+  };
+  type Shot = { label?: string; photo?: string; callout?: { big?: string; label?: string } };
+  type Line = { say: string; chapter?: string; shots?: Shot[] };
+  const sections: string[] = [];
+  const nav: string[] = [];
+  for (const slug of slugs) {
+    const { data: place } = await sb
+      .from('cities')
+      .select('id, name, profile')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (!place) throw new Error(`${slug}: no such city`);
+    const lines = ((place.profile as { film?: { lines?: Line[] } } | null)?.film?.lines ?? []) as Line[];
+    if (lines.length === 0) throw new Error(`${slug}: no script written`);
+    // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
+    const pool = await readCityPhotoPool(sb as any, place.id, place.name, undefined);
+    const full = (prefix: string) => pool.find((p) => p.id.startsWith(prefix));
+    const ids = lines.flatMap((l) => (l.shots ?? []).flatMap((s) => (s.photo ? [full(s.photo)?.id ?? ''] : [])));
+    const rows = new Map<string, { path: string; pins: number; words: number; cleaned: boolean }>();
+    const { data } = await sb
+      .from('poi_photos')
+      .select('id, storage_path, enhanced_path, ai_tags, enhanced_meta')
+      .in('id', ids.filter(Boolean));
+    for (const r of data ?? []) {
+      const tags = (r.ai_tags ?? {}) as { pins?: unknown[]; text?: unknown[] };
+      const meta = (r.enhanced_meta ?? {}) as Record<string, unknown>;
+      rows.set(r.id, {
+        path: r.enhanced_path ?? r.storage_path,
+        pins: tags.pins?.length ?? 0,
+        words: tags.text?.length ?? 0,
+        cleaned: 'pins_removed' in meta || 'text_removed' in meta,
+      });
+    }
+    let n = 0;
+    const body = lines
+      .map((l, i) => {
+        const shots = (l.shots ?? []).map((s) => {
+          n += 1;
+          const p = s.photo ? full(s.photo) : undefined;
+          const r = p ? rows.get(p.id) : undefined;
+          const flags = [
+            r && (r.pins || r.words)
+              ? `<span class="${r.cleaned ? 'ok' : 'no'}">${r.pins ? '定位针' : '叠字'}${r.cleaned ? '已去掉' : '未去掉'}</span>`
+              : '',
+          ].join('');
+          const card = s.callout?.big
+            ? `<div class="fig">${esc(s.callout.big)} · ${esc(s.callout.label ?? '')}</div>`
+            : '';
+          return `<figure><img loading="lazy" src="${URL}/storage/v1/object/public/listing-photos/${esc(r?.path ?? '')}"><figcaption><b>${n}</b> · ${esc(s.label ?? p?.place ?? '')} · ${esc(p ? (SOURCE[p.source] ?? p.source) : '找不到照片')} · ${esc(s.photo ?? '')} ${flags}${card}</figcaption></figure>`;
+        });
+        return `<section class="card"><div class="t">第 ${i + 1} 句 · ${esc(SECTION_OF[l.chapter ?? ''] ?? l.chapter ?? '')}</div><p class="say">${esc(l.say)}</p><div class="grid">${shots.join('')}</div></section>`;
+      })
+      .join('');
+    nav.push(`<a href="#${slug}">${esc(place.name)}</a>`);
+    sections.push(`<h2 id="${slug}">${esc(place.name)} · ${lines.length} 句 · ${n} 个镜头</h2>${body}`);
+    console.log(`${slug}: ${lines.length} lines, ${n} shots`);
+  }
+  const title = `照片与编排 · ${name}`;
+  const css = `${STORY_CSS}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}figure{margin:0}img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#eee}figcaption{font-size:11px;color:#555;line-height:1.35;margin-top:3px}nav a{margin-right:12px}`;
+  const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${css}</style></head><body><main>
+<h1>${title}</h1><p class="sub">还没有渲染。每个镜头是片子里会用的那张照片（增强后的文件），按片中顺序，竖屏裁切预览；绿色卡片是这个镜头上的数字卡。看照片和顺序，有要换的告诉我编号。</p><nav>${nav.join('')}</nav>
+${sections.join('')}
+</main></body></html>`;
+  const dir = resolve(__dirname, '../../apps/web/public/demos', name);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'index.html'), html);
+  console.log(`→ apps/web/public/demos/${name}/index.html`);
+}
+
 /** A city's Tools and limits — what does not wait on the film. */
 async function cityToolsGaps(slug: string): Promise<string[]> {
   const { data: city, error } = await sb
@@ -525,6 +611,7 @@ async function main() {
   if (command === 'materials' && rest.length === 2)
     return materialsPage(rest[0] as string, rest[1] as string);
   if (command === 'story' && rest.length === 2) return storyPage(rest[0] as string, rest[1] as string);
+  if (command === 'board' && rest.length >= 2) return boardPage(rest[0] as string, rest.slice(1));
   console.error(
     'Usage: pnpm film:review page <name> <slug…> [--city]\n       pnpm film:review live <slug…> [--city]',
   );

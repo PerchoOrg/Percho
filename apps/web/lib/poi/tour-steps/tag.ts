@@ -24,7 +24,7 @@
 import { tourPoiIds } from '../tour-poi-set';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { runFilter } from './filter';
-import { enhanceTargets } from './photos';
+import { enhanceTargets, missedOverlays } from './photos';
 import { type RunRow, type TourDb, getRun, mustWrite, saveStep, setRunStatus } from './shared';
 
 /**
@@ -139,18 +139,26 @@ export async function runTag(sb: TourDb, run: RunRow) {
   // Enhance what the filter kept — queued here, not at fetch, so the render
   // worker never upscales a photo the filter is about to reject (phase524).
   // `enhanceTargets` leaves rows already queued, processing or settled alone.
-  const kept: Array<{ id: string; enhanced_status: string }> = [];
+  const kept: Array<{
+    id: string;
+    enhanced_status: string;
+    pins: unknown;
+    text: unknown;
+    enhanced_meta: unknown;
+  }> = [];
   for (let i = 0; i < poiIds.length; i += 100) {
     const { data } = (await sb
       .from('poi_photos')
-      .select('id, enhanced_status')
+      .select('id, enhanced_status, pins:ai_tags->pins, text:ai_tags->text, enhanced_meta')
       .in('poi_id', poiIds.slice(i, i + 100))
       .neq('status', 'rejected')) as {
-      data: Array<{ id: string; enhanced_status: string }> | null;
+      data: typeof kept | null;
     };
     kept.push(...(data ?? []));
   }
-  const toEnhance = enhanceTargets(kept);
+  // A photo the fetch enhanced before its pins / words were known is
+  // enhanced again (phase1012).
+  const toEnhance = [...enhanceTargets(kept), ...missedOverlays(kept)];
   if (toEnhance.length > 0) {
     await mustWrite(
       `queue ${toEnhance.length} photo(s) for enhancement`,
