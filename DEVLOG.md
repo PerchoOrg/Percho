@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 21:45 UTC — phase1019: Hoschton v2 and Dacula v2 rendered from the board; Flowery Branch paused
+
+**Objective**: owner on `demos/city-photo-board-v1`: 「渲染 先暂停一下下一步」.
+**Actions**: Flowery Branch's resume (run 3aea0b5f) stopped by hand in `shots` — research 434 s, resolve 15 (3 dropped), profile 1 ranking, photos, Commons 5, city sites 32 from 10 pages, schools 7, listings 39 of 5 neighbourhoods, tag + fingerprint 159 done; nothing after. `--steps plan,generate,assemble --no-seedance` on Hoschton (run 4ffe1b8d) → 20 shots, Stream 29df4dd5…, 121.6 s; Dacula (run 673c18b7) → 21 shots, Stream d78fc9ca…, 124 s; voices reused, both off air. Frames checked: Hoschton opens on the water-tower aerial, line 3 holds 9e4af95e ~12 s; Dacula's scoreboard gone, the Buckhead aerial clean at 64–67 s. Pages `demos/hoschton-city-review-v2`, `demos/dacula-city-review-v2`.
+**Next steps**: his look; on 「上线」 a `REDFIN_CITIES` row each, then `film:review live <slug> --city`. Flowery Branch resumes on his word with `--steps shots,tag,script,plan --run 3aea0b5f` and its board before any render.
+
 ## 2026-12-12 21:15 UTC — phase1017: photos and order shown before the render; pins and words found after a photo was enhanced are now taken out; Hoschton / Dacula edits
 
 **Objective**: owner on the phase1010/1011 pages: 「hoschton第一个照片换掉」, 「dacula 有一个积分排很糊很糊 还有一个指针没有去除」, and 「以后给我review照片和编排 这样更快 不要等视频出来 字幕一般没啥问题 主要是照片」.
