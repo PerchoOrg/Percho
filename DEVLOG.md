@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:27 UTC — phase1005.1: production OTA — subtitles, the kind tag and the Settings switch (33 and 34, narrow)
+
+**Objective**: owner: 「ota全部」 after the 13 re-cuts went on show.
+**Actions**: the app + `packages/shared` diffs of phase990 (merge `ba403e0ae`), phase997 (merge `33dc3fdb7`) and, on 34 only, phase991 (`6af47436b`, the push guard — 33 has no push code) applied with `git apply -3` on the newest trees of each runtime: 34 `ota/cb6a3233…`, 33 `ota/ef534e47…` (phase988). Clean applies, each tree's own `pnpm install --frozen-lockfile`, mobile tsc 0, vitest lib/feed + theme 652, fingerprints `5e73a027…` (34) / `8aeb975e…` (33) equal. `update:list` re-read before each publish and after: nothing foreign between. 34 → `1134d858-c246-4136-a0b0-9ca105498a21`, 33 → `edb98401-2a0e-4b2d-9200-ffd370a2a43a`, both tagged.
+**Next bases**: 34 `ota/1134d858…`, 33 `ota/edb98401…`.
+**RELEASE.md**: a bullet under v1.15 / 2026-12-12 — no version bump (not decided by the owner).
+
 ## 2026-12-12 18:23 UTC — phase1008: demo — the outline-free Map with a heavier pin
 
 **Objective**: owner on `/demos/card-name-row-v5` (phase1007): 「N2 有没有可能加重那个图标？」.

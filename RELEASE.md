@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-12
+- App: city and community tours now show subtitles — the narrator's words, one line at a time, where the name used to be on the card, and on the tour at the top of a community or city page. The name now sits above the card with a green Community / City tag before it, and the town at the right. Subtitles are on for everyone and can be turned off in Settings
 - App: the Search box now says what you can search — a city, community, school or ZIP code (a home's address works too)
 - App: tapping the Search box shows an example of each kind to tap, and your recent searches once you have some; a search you read and close now counts as a recent one
 - App: the first questions now come one after another before the first tour, and each answer moves on by itself; the first-time guide shows one button at a time; agents get a short guide the first time they open the Agent tab
