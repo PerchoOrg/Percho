@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 19:24 UTC — phase1012: the pipeline's text steps can run on Claude, under a spend cap
+
+**Objective**: owner, showing Claude Console ($351.77 credit, expires in 2 days): 「规则变了可以在监控下用 不要浪费了credit」, spend it on the rest of phase 1's city + community research, 「不要只停在research 要一步到位 具体怎么用model 等第二步测试完了定」.
+**Remaining (queried)**: cities with no research 7 of 20 (Marietta, Decatur, Acworth, Dallas, Brookhaven, Smyrna, Dacula — six have no `cities` row yet); communities researched 31 of 534, 411 of the rest have a Percho row, 92 have none (Atlanta 40, Dallas 14, Braselton 7 …). Past Gemini usage: community research median 5.3k in / 1.5k out; Carbon city research ~7k in / 17–25k out.
+**Actions**: `apps/web/lib/ai/claude.ts` (new; `@anthropic-ai/sdk` added, server only) — `askClaude` (stream, web_search + web_fetch when grounded, pause_turn continued, server-side refusal fallback), `claudeCost`, a JSONL ledger and a hard cap (default $330). Routed when a step's model variable starts with `claude-`: `askJson` / `askLong` (`lib/cities/ask.ts` — city research, profile, script, section, shots, fingerprint), community research + `askFromMemory` (`tour-steps/research.ts`, the saved agent now records `model`), community narration (`tour-orchestrator/narration.ts`). `pnpm --filter @percho/web claude:spend` prints the ledger. Claude prices added to `step-io.ts`. CLAUDE.md rule 0 carries the exception.
+**Decisions**: no model chosen in code — each step keeps its own `GEMINI_*_MODEL` variable and is switched by its value, so step 2's test decides per step. Key from a file, not `ANTHROPIC_API_KEY` (the CLI would bill agent sessions to it). Vision/video steps (tagger, curator, name-sign, subject-box, Python worker) stay Gemini: per-photo volume, and the curator reads video Claude does not take. Nothing changes until a variable names Claude.
+**Issues**: cost per call is estimated at list price; a fallback model's rates differ — the console is the truth, the cap sits $20 under the balance.
+**Test (same questions, nothing written to the database; $25.12)**: Woodmont, Harlow, Hemingway + Canton city on Opus 5.5 and Sonnet 5.5, default effort (Opus medium, Sonnet high), web_search ≤25 + web_fetch ≤15. Communities: Opus $1.63–2.14, Sonnet $1.53–3.02 (reads 2–3× the pages) vs Gemini ~$0.01; place lists mostly the same as Gemini's; Claude flags uncertainty (Harlow's two school zones) Gemini did not. Canton: Opus $7.35 / 19 highlights, Sonnet $4.92 / 15, both self-reported `incomplete` (search cap hit before eat/errands) vs Carbon $0.64 / 24 complete; quotes found on their pages (rough fetch check) Carbon 10/24, Opus 9/19, Sonnet 11/15. Input tokens (pages read) are >90% of the cost. Page: `/demos/research-compare-v1/index.html`.
+**Next steps**: owner reviews the page; open question whether Opus at `high` effort is worth one more pair (~$10–14); my recommendation: cities stay on Carbon, credit spent on top-ranked communities with Opus (~160 at ~$1.8).
+
 ## 2026-12-12 20:10 UTC — phase1011: Dacula by the city pipeline — off air, review page; Flowery Branch stopped at research (Gemini credits depleted)
 
 **Objective**: the owner's 「一个一个做city … 不要我提醒接着做下一个」 (phase1010), second city: Dacula. Then Flowery Branch.
