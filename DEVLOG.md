@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 05:31 UTC — phase966: demo — question cards v4: the block above the card and the card itself, three looks
+
+**Objective**: owner on phase965 (`/demos/question-cards-v3`): 「内容可以 再设计一下卡片上侧 以及卡片本身」 — v3's content (Saturday, drive, schools, "Next up", no side-of-town) is approved; the look of the place block over a question card and of the card is not settled.
+**Actions**: `apps/web/public/demos/question-cards-v4/index.html` — iPhone 15 geometry from `theme/feed-page.ts` (block at 90, 44 + 8 + 54; card 371 × 541 at 206; neighbours peeking 6 pt), a Rivermoore Park film card as the reference, then three looks × the three questions, each clickable:
+- **A**: the question in the block where a community's name sits (26 bold), a hairline, then "Pick one. The next places follow it." with Skip at the right; after a tap that line is green "Next up: …". The card is the answers: 2×2 photos edge to edge, or three bands; an answer with no picture is a white band with ink type (no large green surface — the phase493/494 ruling).
+- **B**: the same block; the card a white list, a 96 pt photo at the left of each answer, 22 bold + a 14 line.
+- **C**: v3's card (question inside it) under today's "Trade-off" label, Skip and "Next up" moved up into the block.
+- Skip leaves the card in all three. The drive card uses `question-doors/highway-2.jpg` (highway-1's I-985 sign sat under the label).
+**Decisions**: recommended A (the question card stays one picture between films). A first draft drew A's text answers as solid green — withdrawn before showing, against [[visual-refresh-proposal]]'s "no large green surface on the feed".
+**Next steps**: awaiting his pick (A / B / C), and whether Skip up top and the line's wording stand. Then build phase965's content in that look; OTA only on his word.
+
 ## 2026-12-12 05:15 UTC — phase965: demo — question cards v3, after My Atlanta Match: a four-picture Saturday card, a three-way drive card, schools in three steps, "Next up" on the answer
 
 **Objective**: owner asked for a deep look at the iOS app My Atlanta Match, then 「根据他的问题 你再设计一下我们的问题卡 和 tradeoff 卡」.
