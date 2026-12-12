@@ -19,7 +19,7 @@
  * is shown.
  */
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	Image,
 	Pressable,
@@ -29,6 +29,10 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+	AgentTutorial,
+	type AgentTutorialBoxes,
+} from "../../components/agent/AgentTutorial";
 import { DraftRow } from "../../components/agent/DraftRow";
 import { PickRow } from "../../components/agent/PickRow";
 import {
@@ -37,17 +41,24 @@ import {
 } from "../../components/agent/PicksFilter";
 import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
 import { pickName, picksIn, picksInOrder } from "../../lib/agent/picks";
+import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
 import { LOOKUP, PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { nameInitials } from "../../lib/you/initial";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { draftInProgress, usePicksDraft } from "../../state/picks-draft";
+import { useTutorialStore } from "../../state/tutorial";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /** Lists shown in each group before See all. */
 const FIRST = 3;
+
+/** How long the tab is let settle before its controls are measured for the walk-through. */
+const GUIDE_SETTLE_MS = 400;
+/** A lit window stops this far above the page's foot, so its words fit under the dots. */
+const GUIDE_FOOT = 96;
 
 export default function AgentScreen() {
 	const insets = useSafeAreaInsets();
@@ -69,6 +80,68 @@ export default function AgentScreen() {
 	);
 
 	const own = agentFor !== null && agentFor === session?.user.id;
+
+	// The first-visit walk-through (phase989): its controls, measured where
+	// they are drawn once the tab has settled, in the page's coordinates.
+	const rootRef = useRef<View>(null);
+	const sendRef = useRef<View>(null);
+	const lookRef = useRef<View>(null);
+	const waitingRef = useRef<View>(null);
+	const picksRef = useRef<View>(null);
+	const spotRef = useRef<View>(null);
+	const guideHydrated = useTutorialStore((s) => s.hydrated);
+	const guideDone = useTutorialStore((s) => s.agentDone);
+	const finishGuide = useTutorialStore((s) => s.finishAgent);
+	const [guide, setGuide] = useState<AgentTutorialBoxes | null>(null);
+	const [focused, setFocused] = useState(false);
+	useFocusEffect(
+		useCallback(() => {
+			setFocused(true);
+			return () => setFocused(false);
+		}, []),
+	);
+	const ready = own && agent !== null;
+	useEffect(() => {
+		if (!focused || !guideHydrated || guideDone || !ready || guide) return;
+		const t = setTimeout(() => {
+			rootRef.current?.measureInWindow((rx, ry, _rw, rh) => {
+				const refs: [AgentTutorialTarget, typeof sendRef][] = [
+					["send", sendRef],
+					["look", lookRef],
+					["waiting", waitingRef],
+					["picks", picksRef],
+					["spot", spotRef],
+				];
+				const out: AgentTutorialBoxes = {};
+				let pending = refs.length;
+				const settle = () => {
+					pending -= 1;
+					if (pending === 0) setGuide(out);
+				};
+				for (const [target, ref] of refs) {
+					if (!ref.current) {
+						settle();
+						continue;
+					}
+					ref.current.measureInWindow((x, y, width, height) => {
+						const top = y - ry;
+						// On the page, and cut to it: a long list of lists is lit
+						// down to where the words still fit below it.
+						if (width > 0 && height > 0 && top >= 0 && top < rh - GUIDE_FOOT) {
+							out[target] = {
+								x: x - rx,
+								y: top,
+								width,
+								height: Math.min(height, rh - GUIDE_FOOT - top),
+							};
+						}
+						settle();
+					});
+				}
+			});
+		}, GUIDE_SETTLE_MS);
+		return () => clearTimeout(t);
+	}, [focused, guideHydrated, guideDone, ready, guide]);
 	if (!session || (own && known && !agent))
 		return <Redirect href="/(tabs)/you" />;
 	if (!agent || !own) return <View style={styles.screen} />;
@@ -83,165 +156,192 @@ export default function AgentScreen() {
 	const firstWaiting = waiting[0];
 
 	return (
-		<ScrollView
-			style={styles.screen}
-			contentContainerStyle={{
-				paddingTop: insets.top + 12,
-				paddingBottom: insets.bottom + 32,
-				paddingHorizontal: 20,
-			}}
-		>
-			{/* The You tab's header: the title and the account's picture. */}
-			<View style={styles.top}>
-				<Text style={styles.title}>Agent</Text>
-				<Pressable
-					onPress={() => router.push("/account")}
-					hitSlop={8}
-					accessibilityRole="button"
-					accessibilityLabel="Your account"
-				>
-					{agent.photoUrl ? (
-						<Image source={{ uri: agent.photoUrl }} style={styles.me} />
-					) : (
-						<View style={styles.me}>
-							<Text style={styles.meTxt}>{nameInitials(agent.name)}</Text>
-						</View>
-					)}
-				</Pressable>
-			</View>
+		<View ref={rootRef} style={styles.screen} collapsable={false}>
+			<ScrollView
+				style={styles.screen}
+				contentContainerStyle={{
+					paddingTop: insets.top + 12,
+					paddingBottom: insets.bottom + 32,
+					paddingHorizontal: 20,
+				}}
+			>
+				{/* The You tab's header: the title and the account's picture. */}
+				<View style={styles.top}>
+					<Text style={styles.title}>Agent</Text>
+					<Pressable
+						onPress={() => router.push("/account")}
+						hitSlop={8}
+						accessibilityRole="button"
+						accessibilityLabel="Your account"
+					>
+						{agent.photoUrl ? (
+							<Image source={{ uri: agent.photoUrl }} style={styles.me} />
+						) : (
+							<View style={styles.me}>
+								<Text style={styles.meTxt}>{nameInitials(agent.name)}</Text>
+							</View>
+						)}
+					</Pressable>
+				</View>
 
-			{/* Two tools side by side (phase977; owner off
+				{/* Two tools side by side (phase977; owner off
 			    `/demos/address-lookup-v2`: 「1a不要那个小图标」). */}
-			<View style={styles.pair}>
-				<Pressable
-					style={({ pressed }) => [styles.big, pressed && styles.down]}
-					onPress={() => router.push("/agent/picks/new")}
-					onPressIn={() => haptics.press()}
-					accessibilityRole="button"
-					accessibilityLabel={PICKS.create}
-				>
-					<Text style={styles.bigTxt}>＋ {PICKS.short}</Text>
-				</Pressable>
-				<Pressable
-					style={({ pressed }) => [
-						styles.big,
-						styles.bigOutline,
-						pressed && styles.down,
-					]}
-					onPress={() => router.push("/lookup")}
-					onPressIn={() => haptics.press()}
-					accessibilityRole="button"
-				>
-					<Text style={[styles.bigTxt, styles.bigOutlineTxt]}>
-						{LOOKUP.open}
-					</Text>
-				</Pressable>
-			</View>
-
-			{firstWaiting ? (
-				<Pressable
-					style={({ pressed }) => [styles.waiting, pressed && styles.down]}
-					onPress={() =>
-						router.push({
-							pathname: "/agent/picks/send",
-							params: { id: firstWaiting.id },
-						})
-					}
-					accessibilityRole="button"
-				>
-					<View style={styles.waitingIcon}>
-						<Text style={styles.waitingIconTxt}>⌂</Text>
-					</View>
-					<View style={styles.waitingText}>
-						<Text style={styles.waitingTitle}>
-							{homesWaiting} new {homesWaiting === 1 ? "home" : "homes"} to send
+				<View style={styles.pair}>
+					<Pressable
+						ref={sendRef}
+						style={({ pressed }) => [styles.big, pressed && styles.down]}
+						onPress={() => router.push("/agent/picks/new")}
+						onPressIn={() => haptics.press()}
+						accessibilityRole="button"
+						accessibilityLabel={PICKS.create}
+					>
+						<Text style={styles.bigTxt}>＋ {PICKS.short}</Text>
+					</Pressable>
+					<Pressable
+						ref={lookRef}
+						style={({ pressed }) => [
+							styles.big,
+							styles.bigOutline,
+							pressed && styles.down,
+						]}
+						onPress={() => router.push("/lookup")}
+						onPressIn={() => haptics.press()}
+						accessibilityRole="button"
+					>
+						<Text style={[styles.bigTxt, styles.bigOutlineTxt]}>
+							{LOOKUP.open}
 						</Text>
-						<Text style={styles.waitingLine} numberOfLines={1}>
-							{waiting.length === 1
-								? `${firstWaiting.clientName} · ${pickName(firstWaiting)}`
-								: `${firstWaiting.clientName} and ${waiting.length - 1} more`}
-						</Text>
-					</View>
-					<Text style={styles.waitingGo}>Review ›</Text>
-				</Pressable>
-			) : null}
+					</Pressable>
+				</View>
 
-			<View style={styles.headRow}>
-				<Text style={styles.head}>{PICKS.one}</Text>
-				{shown.length > FIRST ? (
-					<Pressable onPress={() => router.push("/agent/picks")} hitSlop={10}>
-						<Text style={styles.seeAll}>See all ›</Text>
+				{firstWaiting ? (
+					<Pressable
+						ref={waitingRef}
+						style={({ pressed }) => [styles.waiting, pressed && styles.down]}
+						onPress={() =>
+							router.push({
+								pathname: "/agent/picks/send",
+								params: { id: firstWaiting.id },
+							})
+						}
+						accessibilityRole="button"
+					>
+						<View style={styles.waitingIcon}>
+							<Text style={styles.waitingIconTxt}>⌂</Text>
+						</View>
+						<View style={styles.waitingText}>
+							<Text style={styles.waitingTitle}>
+								{homesWaiting} new {homesWaiting === 1 ? "home" : "homes"} to
+								send
+							</Text>
+							<Text style={styles.waitingLine} numberOfLines={1}>
+								{waiting.length === 1
+									? `${firstWaiting.clientName} · ${pickName(firstWaiting)}`
+									: `${firstWaiting.clientName} and ${waiting.length - 1} more`}
+							</Text>
+						</View>
+						<Text style={styles.waitingGo}>Review ›</Text>
 					</Pressable>
 				) : null}
-			</View>
-			<PicksFilter
-				picks={ordered}
-				hasDraft={hasDraft}
-				value={filter}
-				onChange={setFilter}
-			/>
-			{/* The draft is a state of its own among the lists (phase904). */}
-			{hasDraft && (filter === "all" || filter === "draft") ? (
-				<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
-			) : null}
-			{shown.length > 0 ? (
-				<>
-					{shown.slice(0, FIRST).map((p) => (
-						<PickRow key={p.id} pick={p} />
-					))}
-					{/* The rest, under the last card where the eye is (phase924; owner:
+
+				{/* The lists, as one box for the walk-through. */}
+				<View ref={picksRef} collapsable={false}>
+					<View style={styles.headRow}>
+						<Text style={styles.head}>{PICKS.one}</Text>
+						{shown.length > FIRST ? (
+							<Pressable
+								onPress={() => router.push("/agent/picks")}
+								hitSlop={10}
+							>
+								<Text style={styles.seeAll}>See all ›</Text>
+							</Pressable>
+						) : null}
+					</View>
+					<PicksFilter
+						picks={ordered}
+						hasDraft={hasDraft}
+						value={filter}
+						onChange={setFilter}
+					/>
+					{/* The draft is a state of its own among the lists (phase904). */}
+					{hasDraft && (filter === "all" || filter === "draft") ? (
+						<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
+					) : null}
+					{shown.length > 0 ? (
+						<>
+							{shown.slice(0, FIRST).map((p) => (
+								<PickRow key={p.id} pick={p} />
+							))}
+							{/* The rest, under the last card where the eye is (phase924; owner:
 					    「community picks没有显示完需要下面一个标注 more或者翻页之类的」). */}
-					{shown.length > FIRST ? (
+							{shown.length > FIRST ? (
+								<Pressable
+									style={({ pressed }) => [styles.more, pressed && styles.down]}
+									onPress={() =>
+										router.push({
+											pathname: "/agent/picks",
+											params: { filter },
+										})
+									}
+									accessibilityRole="button"
+								>
+									<Text style={styles.moreTxt}>
+										{shown.length - FIRST} more ›
+									</Text>
+								</Pressable>
+							) : null}
+						</>
+					) : hasDraft ? null : (
+						<Text style={styles.empty}>
+							Pick communities for a client and send them one link. You’ll see
+							which ones they like.
+						</Text>
+					)}
+				</View>
+
+				<View style={styles.headRow}>
+					<Text style={styles.head}>My Spotlights</Text>
+					{films.length > 0 ? (
 						<Pressable
-							style={({ pressed }) => [styles.more, pressed && styles.down]}
-							onPress={() =>
-								router.push({ pathname: "/agent/picks", params: { filter } })
-							}
-							accessibilityRole="button"
+							onPress={() => router.push("/agent/spotlights")}
+							hitSlop={10}
 						>
-							<Text style={styles.moreTxt}>{shown.length - FIRST} more ›</Text>
+							<Text style={styles.seeAll}>See all ›</Text>
 						</Pressable>
 					) : null}
-				</>
-			) : hasDraft ? null : (
-				<Text style={styles.empty}>
-					Pick communities for a client and send them one link. You’ll see which
-					ones they like.
-				</Text>
-			)}
-
-			<View style={styles.headRow}>
-				<Text style={styles.head}>My Spotlights</Text>
-				{films.length > 0 ? (
-					<Pressable
-						onPress={() => router.push("/agent/spotlights")}
-						hitSlop={10}
-					>
-						<Text style={styles.seeAll}>See all ›</Text>
-					</Pressable>
-				) : null}
-			</View>
-			<ScrollView
-				horizontal
-				showsHorizontalScrollIndicator={false}
-				style={styles.strip}
-				contentContainerStyle={styles.stripRow}
-			>
-				<Pressable
-					style={styles.newTile}
-					onPress={() => router.push("/agent/new")}
-					accessibilityRole="button"
+				</View>
+				<ScrollView
+					horizontal
+					showsHorizontalScrollIndicator={false}
+					style={styles.strip}
+					contentContainerStyle={styles.stripRow}
 				>
-					<View style={styles.newCover}>
-						<Text style={styles.plus}>＋</Text>
-					</View>
-					<Text style={styles.newName}>{SPOTLIGHT.create}</Text>
-				</Pressable>
-				{films.map((f) => (
-					<SpotlightTile key={f.id} film={f} />
-				))}
+					<Pressable
+						ref={spotRef}
+						style={styles.newTile}
+						onPress={() => router.push("/agent/new")}
+						accessibilityRole="button"
+					>
+						<View style={styles.newCover}>
+							<Text style={styles.plus}>＋</Text>
+						</View>
+						<Text style={styles.newName}>{SPOTLIGHT.create}</Text>
+					</Pressable>
+					{films.map((f) => (
+						<SpotlightTile key={f.id} film={f} />
+					))}
+				</ScrollView>
 			</ScrollView>
-		</ScrollView>
+			{guide && Object.keys(guide).length > 0 ? (
+				<AgentTutorial
+					boxes={guide}
+					onDone={() => {
+						finishGuide();
+						setGuide(null);
+					}}
+				/>
+			) : null}
+		</View>
 	);
 }
 

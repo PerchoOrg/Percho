@@ -22,6 +22,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:26 UTC — phase989: the questions in a row at the start, each answer turning the page; the guide one thing a step; a guide for the Agent tab
+
+**Objective**: owner on `/demos/questions-and-guide-v1` (phase987): 「全部」 — why, the budget and the six trade-offs all asked one after another at the start — and 「剩下可以」 for the rest: an answer turns the page by itself, the feed's guide lights one control a step, the Agent tab gets a guide.
+**Actions** (`apps/mobile`, JS only):
+- Deal (`generate-feed.ts`): `RUN_LENGTH` 8 — positions 0–7 ask while a question is open (`pickOpener` then `pickPlaceQuestion`), then the films; after the run, one in four (10, 14, …) for a question skipped once. `questionAt` no longer keeps the first card for "why" alone (`MOVE_POSITIONS`, `PLACE_FROM`, `LIVE_LAST`, `pickOpener`'s `part` removed): someone who said why on an earlier visit starts on the questions still open.
+- Feed (`feed.tsx`): an answer on a question card turns the page `QUESTION_ADVANCE_MS` (650) after the tap; taking an answer back does not; "Skip for now" turns it at once; every question answer re-deals with `QUESTION_HOLD` 0 (why's `OPENING_HOLD` exception dropped — the card after it is the budget now, not a film).
+- Guide (`lib/feed/tutorial.ts`, `FeedTutorial.tsx`): steps card → heart → thumbs-down → share (when the card has it) → the deck button (Homes for sale / Communities) → Explore → Search → Saved → (Agent, for an agent) → You; one window or one lit tab each; the card is lit only with 140 pt above it for the words. `state/tutorial.ts`: `guideDone` (everyone sees the new guide once; Search's not reset), `agentDone`.
+- Agent tab (`lib/agent/tutorial.ts`, `components/agent/AgentTutorial.tsx`, `app/(tabs)/agent.tsx`): first visit, after 400 ms the controls are measured with `measureInWindow` against a wrapping view — Send picks, Look up a home, the new-homes notice (when shown), the lists (cut to the page), New spotlight — and walked one a step; off-page ones are left out; the bar dims.
+**Tests**: tsc 0; vitest 135 files / 1428 (position tests rewritten for the run; tutorial steps; agent steps); biome clean on changed files (the one feed.tsx warning predates this).
+**Not seen on a device.** Merged and pulled into the reference worktree for Metro. Not OTA'd — per [[reanimated-timing-is-not-a-number]], his look on the dev client first.
+
 ## 2026-12-12 08:20 UTC — phase988.1: production OTA — the address lookup's house reaches the phone (33 and 34, narrow)
 
 **Objective**: owner: 「ota」 after phase988.

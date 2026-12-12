@@ -2,28 +2,54 @@ import { describe, expect, it } from "vitest";
 import { scrimPath, tutorialSteps, union } from "./tutorial";
 
 describe("tutorialSteps", () => {
-	it("is four steps: the swipe, yes or no, find out more, the tabs", () => {
-		expect(tutorialSteps().map((s) => s.target)).toEqual([
-			"none",
-			"verdicts",
-			"actions",
-			"tabs",
+	const buyer = { shared: true, agent: false };
+
+	/** Owner, 2026-12-12: 「一次一个」 (phase989). */
+	it("is one thing a step: the card, each control, then each tab", () => {
+		expect(
+			tutorialSteps({ ...buyer, deckLabel: "Homes" }).map(
+				(s) => s.tab ?? s.target,
+			),
+		).toEqual([
+			"card",
+			"heart",
+			"down",
+			"share",
+			"deck",
+			"explore",
+			"search",
+			"saved",
+			"you",
 		]);
 	});
 
-	it("names the button over Explore in its own word when the card has one", () => {
-		expect(tutorialSteps("Homes")[2]?.body).toContain(
-			"Homes: what’s for sale inside",
+	it("leaves out what the card does not have, and adds Agent for an agent", () => {
+		const keys = tutorialSteps({ shared: false, agent: true }).map(
+			(s) => s.tab ?? s.target,
 		);
-		expect(tutorialSteps("Community")[2]?.body).toContain(
-			"Community: the communities inside",
+		expect(keys).not.toContain("share");
+		expect(keys).not.toContain("deck");
+		expect(keys.slice(-3)).toEqual(["saved", "agent", "you"]);
+	});
+
+	it("says what the button over Explore holds", () => {
+		const deck = (label: string) =>
+			tutorialSteps({ ...buyer, deckLabel: label }).find(
+				(s) => s.target === "deck",
+			);
+		expect(deck("Homes")?.title).toBe("Homes for sale");
+		expect(deck("Communities")?.body).toBe(
+			"The neighborhoods inside this city.",
 		);
-		expect(tutorialSteps()[2]?.body).not.toContain(":");
 	});
 
 	it("names each step once, so its dot has its own key", () => {
-		const targets = tutorialSteps("Homes").map((s) => s.target);
-		expect(new Set(targets).size).toBe(targets.length);
+		const keys = tutorialSteps({
+			shared: true,
+			agent: true,
+			deckLabel: "Homes",
+		}).map((s) => s.tab ?? s.target);
+		expect(new Set(keys).size).toBe(keys.length);
 	});
 });
 

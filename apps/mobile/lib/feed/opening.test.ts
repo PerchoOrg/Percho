@@ -16,6 +16,7 @@ import type {
 } from "./card-types";
 import { OPTIONS_MAX, TRADEOFFS } from "./content";
 import {
+	RUN_LENGTH,
 	generateFeed,
 	isQuestionPosition,
 	recomposeTail,
@@ -188,29 +189,29 @@ describe("the bank's opening questions", () => {
 });
 
 describe("where the deck asks", () => {
-	it("the first card, then every other to the 13th, then one in four", () => {
+	/**
+	 * Owner, 2026-12-12, on `/demos/questions-and-guide-v1`: 「全部」 — the
+	 * opening run (phase989): the first eight cards, then one in four.
+	 */
+	it("the first eight cards, then one in four", () => {
 		const at = Array.from({ length: 24 }, (_, i) => i).filter(
 			isQuestionPosition,
 		);
-		expect(at).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 18, 22]);
+		expect(at).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 18, 22]);
 	});
 
-	it("opens on why; the budget after the first film; then trade-offs", () => {
+	it("opens on why, the budget, then the trade-offs — one after another, then the films", () => {
 		const cards = deal(EMPTY_SIGNALS, 14);
 		expect(cards[0]?.id).toBe("q-why");
-		expect(cards[1]?.kind).not.toBe("tradeoff");
-		expect(cards[2]?.id).toBe("q-budget");
-		const asked = cards.flatMap((c, i) =>
-			i > 2 && c.kind === "tradeoff" ? [i] : [],
-		);
-		expect(asked.length).toBeGreaterThan(0);
-		// Three places between two questions once the opening is done.
-		for (const i of asked) {
-			expect(i % 4, `card ${i}`).toBe(2);
-			expect(i, `card ${i}`).toBeGreaterThanOrEqual(6);
-			const c = cards[i];
-			expect(c?.kind === "tradeoff" && c.first, c?.id).toBeUndefined();
+		expect(cards[1]?.id).toBe("q-budget");
+		const run = cards.findIndex((c) => c.kind !== "tradeoff");
+		// Every trade-off the live pool can ask, in a row, then no more.
+		expect(run).toBeGreaterThanOrEqual(6);
+		expect(run).toBeLessThanOrEqual(RUN_LENGTH);
+		for (const c of cards.slice(2, run)) {
+			expect(c.kind === "tradeoff" && c.first, c.id).toBeUndefined();
 		}
+		expect(cards.slice(run).some((c) => c.kind === "tradeoff")).toBe(false);
 	});
 
 	it("deals a door question with pictures on both doors, a list question with its rows", () => {
@@ -244,8 +245,12 @@ describe("where the deck asks", () => {
 
 	it("asks a question once answered no more, and a film takes its place", () => {
 		const done = said({ "q-why": "buying", "q-budget": "to750" });
-		const cards = deal(done, 6);
-		expect(cards.every((c) => c.kind !== "tradeoff")).toBe(true);
+		const cards = deal(done, 10);
+		expect(ids(cards)).not.toContain("q-why");
+		expect(ids(cards)).not.toContain("q-budget");
+		// The trade-offs still open come first, then the films.
+		expect(cards[0]?.kind).toBe("tradeoff");
+		expect(cards.findIndex((c) => c.kind !== "tradeoff")).toBeGreaterThan(0);
 	});
 
 	it("does not ask the budget of someone who chose a Price in Search", () => {
@@ -259,7 +264,8 @@ describe("where the deck asks", () => {
 			search: { ...NO_SEARCH, filters: { ...NO_FILTERS, price: ["to750"] } },
 		}).cards;
 		expect(ids(cards)).not.toContain("q-budget");
-		expect(cards[2]?.kind).not.toBe("tradeoff");
+		// The trade-offs follow why straight away.
+		expect(cards[1]?.kind).toBe("tradeoff");
 	});
 });
 
@@ -305,10 +311,11 @@ describe("why they are here", () => {
 		expect(cards.some((c) => c.kind === "tradeoff")).toBe(false);
 	});
 
-	it("a renter is asked no budget, and the second card is a film", () => {
+	it("a renter is asked no budget: the trade-offs, then the films", () => {
 		const cards = deal(said({ "q-why": "renting" }));
-		expect(cards[0]?.kind).not.toBe("tradeoff");
-		expect(cards[2]?.kind).not.toBe("tradeoff");
+		// why is said: the run opens on the trade-offs.
+		expect(cards[0]?.kind).toBe("tradeoff");
+		expect(cards[0]?.kind === "tradeoff" && cards[0].first).toBeUndefined();
 		expect(ids(cards)).not.toContain("q-budget");
 		expect(strengthOf(said({ "q-why": "renting" }).answers)).toBe("soft");
 	});
@@ -512,8 +519,8 @@ describe("an answer, as it is kept and read", () => {
 	it("just exploring, answered on the deck's first card, takes the budget away", () => {
 		const first = cold();
 		expect(first.cards[0]?.id).toBe("q-why");
-		expect(first.cards[2]?.id).toBe("q-budget");
-		// The feed deals again from the very next card (`OPENING_HOLD`).
+		expect(first.cards[1]?.id).toBe("q-budget");
+		// The feed deals again from the very next card (`QUESTION_HOLD`).
 		const next = recomposeTail(first.cards, 1, {
 			stage: 4,
 			signals: said({ "q-why": "exploring" }),
@@ -541,7 +548,7 @@ describe("an answer, as it is kept and read", () => {
 		expect(ids(next)).not.toContain("q-budget");
 	});
 
-	it("buying, answered on the deck's first card, keeps the budget after the first film", () => {
+	it("buying, answered on the deck's first card, asks the budget next", () => {
 		const first = cold();
 		const next = recomposeTail(first.cards, 1, {
 			stage: 4,
@@ -551,7 +558,7 @@ describe("an answer, as it is kept and read", () => {
 			listings: false,
 			rotateEnd: first.nextRotate,
 		});
-		expect(next[1]?.kind).not.toBe("tradeoff");
-		expect(next[2]?.id).toBe("q-budget");
+		expect(next[1]?.id).toBe("q-budget");
+		expect(next[2]?.kind).toBe("tradeoff");
 	});
 });

@@ -196,6 +196,20 @@ const pastOpening = (s: SignalState): SignalState => ({
 	},
 });
 
+/**
+ * A buyer who swiped past every question twice: the opening run (phase989)
+ * asks nothing, and the deck opens on its films.
+ */
+const pastQuestions = (s: SignalState): SignalState => ({
+	...s,
+	questionSkips: {
+		...Object.fromEntries(
+			TRADEOFFS.filter((q) => q.places).map((q) => [q.id, 2]),
+		),
+		...(s.questionSkips ?? {}),
+	},
+});
+
 /** The place questions, marked seen, for tests of the deck's order. */
 const NO_QUESTIONS = TRADEOFFS.filter((q) => q.places).map((q) => q.id);
 
@@ -470,7 +484,7 @@ describe("the deck follows a like (generateFeed, recomposeTail)", () => {
 	});
 
 	it("reads the city films from the top of the ranking once there is one", () => {
-		const s = pastOpening(like(EMPTY_SIGNALS, windermere));
+		const s = pastQuestions(like(EMPTY_SIGNALS, windermere));
 		expect(deal(s, [windermere.id]).cards[0]?.id).toBe("area-city:cumming");
 	});
 
@@ -844,11 +858,12 @@ describe("asking a place question (generateFeed)", () => {
 			listings: false,
 		}).cards;
 
-	it("asks a trade-off at the 7th card and every 4th after, once the opening is past", () => {
-		expect([3, 5, 6, 7, 10, 14, 16, 18].map(isQuestionPosition)).toEqual([
-			false,
-			false,
+	it("asks the trade-offs from the first card, in a row, then every 4th (phase989)", () => {
+		expect([0, 3, 7, 8, 9, 10, 14, 16, 18].map(isQuestionPosition)).toEqual([
 			true,
+			true,
+			true,
+			false,
 			false,
 			true,
 			true,
@@ -856,7 +871,7 @@ describe("asking a place question (generateFeed)", () => {
 			true,
 		]);
 		const cards = deal(pastOpening(EMPTY_SIGNALS), 13);
-		expect(cards[6]?.kind).toBe("tradeoff");
+		expect(cards[0]?.kind).toBe("tradeoff");
 		cards.forEach((c, i) => {
 			if (c.kind === "tradeoff") expect(isQuestionPosition(i)).toBe(true);
 		});
@@ -879,7 +894,7 @@ describe("asking a place question (generateFeed)", () => {
 	});
 
 	it("deals a trade-off pictured — both doors, or every answer of a picture card", () => {
-		const q = deal(pastOpening(EMPTY_SIGNALS), 7)[6];
+		const q = deal(pastOpening(EMPTY_SIGNALS), 7)[0];
 		expect(q?.kind).toBe("tradeoff");
 		if (q?.kind !== "tradeoff") return;
 		if (q.options !== undefined) {
@@ -898,7 +913,7 @@ describe("asking a place question (generateFeed)", () => {
 
 	it("never asks one answered, or one swiped past twice", () => {
 		const base = pastOpening(EMPTY_SIGNALS);
-		const at = (s: SignalState) => deal(s, 7)[6];
+		const at = (s: SignalState) => deal(s, 7)[0];
 		const first = at(base);
 		if (first?.kind !== "tradeoff") throw new Error("no question");
 		const answered = applySwipe(base, first, "left");

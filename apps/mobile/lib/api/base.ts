@@ -173,7 +173,7 @@ export function searchUrl(q: string): string {
  * the lookup is opened (logged); the Search row's preview sends without it.
  * `homes` is `useHomesOn()` — the house itself is shown under the rule the
  * filmed homes are (open to everyone since phase562), not `LISTINGS_IN_APP`,
- * which still keeps homes out of Search's results and the map (phase988:
+ * which still keeps homes out of Search's results and the map (phase989:
  * with `LISTINGS_FLAG` here the server was told to leave the house out).
  */
 export function lookupUrl(
