@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:52 UTC — phase1009.1: production OTA — the card's name row (33 and 34, narrow)
+
+**Objective**: owner: 「ota」 after phase1009.
+**Actions**: phase1009's app diff only (`git diff 2bc54a390^1 2bc54a390 -- apps/mobile packages/shared`: `PlaceBlock.tsx`, `place-block.test.ts`) applied with `git apply -3` on the newest trees — 34 `ota/1134d858…`, 33 `ota/edb98401…` (phase1005.1). Clean applies; both files byte-equal main's; each tree's own `pnpm install --frozen-lockfile --ignore-scripts`; mobile tsc 0; vitest 1434 (34) / 1430 (33); fingerprints `5e73a027…` / `8aeb975e…` equal the live runtimes. `update:list` read right before publishing (phase1005.1's two groups on top) and after (these two on top, nothing between). 34 → `5a18f6e6-92fa-4a00-9058-9063b9bb8b20`, 33 → `9f4fa4e9-8520-4b6d-97c6-832ce3400324`, both tagged.
+**Not carried**: phase999–1001 (Search box, Saved tab) — still not OTA'd, on his word. Not seen on a device before publishing; rollback is republishing `1134d858…` (34) / `edb98401…` (33).
+**Next bases**: 34 `ota/5a18f6e6…`, 33 `ota/9f4fa4e9…`.
+
 ## 2026-12-12 19:40 UTC — phase1010: Hoschton by the city pipeline — off air, review page
 
 **Objective**: owner: 「按照我们既定的方案 现在一个一个做city增加覆盖率 做好了发给我 不要我提醒接着做下一个」 (he is flying). Next by the approved 2026-12-02 order after Braselton: Hoschton, then Dacula, then Flowery Branch. Cobb/DeKalb stay the second cluster.
