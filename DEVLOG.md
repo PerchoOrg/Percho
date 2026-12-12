@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:06 UTC — phase978: demo — subtitles where the card's name was; three places for the kind tag
+
+**Objective**: owner on `/demos/film-subtitles-v1` (phase975): 「去掉卡片上的community 名字如何 上面已经有了 然后替换成字幕 community tag也换一个地方 你设计一下」.
+**Found**: the name is said twice since phase795 — in the block above the card and on the film. Drawn with the card's real furniture, v1's one line over the name runs under the Homes / Communities button; in the name's own place the words sit below a city film's figure card (which ends at 77% of the height) and beside the buttons, in 248 pt — two lines of about 28 characters, so the phrases are cut at 52.
+**Actions**: `apps/web/public/demos/film-subtitles-v2/` — Woodstock (city) and Waterhaven (community) as they are on show, each on four phones with the block above (its real figures), place label, corner discs, city rail, round buttons and dashed bar: now (name and tag on the card, a line of subtitle over them); 1 the tag in the block above, right of the name line; 2 the tag at the front of the top-left place label; 3 the tag small under the subtitle, over the bar. Sound per card, a bar to any moment, `?t=<s>` holds a frame.
+**Found in the demo**: 2 does not fit a community — tag + distance + place in the label leaves the place cut ("Wat…"). Between two spoken lines (up to ~3 s on Waterhaven) the lower left is empty in 1 and 2; 3 keeps the tag there.
+**Proposed, not decided**: with subtitles off in Settings, or a film that has no cues yet, the name stays where it is today.
+**Not done**: nothing in the app or the worker. Checked as headless-Chrome frames, not on a device.
+**Next steps**: his pick of 1 / 2 / 3, then phase975's steps.
+
 ## 2026-12-12 07:00 UTC — phase977: address lookup — a home's link or address to its community; Agent tab's two buttons; the address row in Search
 
 **Objective**: owner on `/demos/address-lookup-v2`: 「1a不要那个小图标 2之后再说但是buyer搜索房子地址要有支持 开始」 — build 1A (two buttons, no icon on Look up), the share-sheet extension later, and buyers' Search must handle a house address too.
