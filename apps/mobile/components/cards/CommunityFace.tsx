@@ -187,6 +187,7 @@ import {
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
+import { useSubtitlesStore } from "../../state/subtitles";
 import { colors, redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
@@ -294,6 +295,10 @@ const PLACE_RIGHT_WITH_HIDE = placeRight(4);
  * narrowest phone. Past that it is cut.
  */
 const NAME_MIN_SCALE = 0.6;
+/** A subtitle line that runs past the width shrinks this far, then is cut. */
+const SUBTITLE_MIN_SCALE = 0.8;
+/** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
+const SUBTITLE_LIFT = 5;
 
 interface CommunityFaceProps {
 	card: CommunityCardV3;
@@ -354,6 +359,15 @@ interface CommunityFaceProps {
 	onHide?: () => void;
 	/** The film passed `CardVideo`'s 82% mark — the buyer watched it through. */
 	onWatched?: () => void;
+	/**
+	 * The block above the card names this place (phase990): its name is not
+	 * said again on the film, and the film's subtitles take the name's place
+	 * in the lower left (owner, 2026-12-11/12: 「去掉卡片上的community 名字如何
+	 * 上面已经有了 然后替换成字幕」). The name stays where the block is not
+	 * drawn or does not name this card, and on a film with no subtitles or with
+	 * them switched off in Settings.
+	 */
+	nameAbove?: boolean;
 }
 
 export function CommunityFace({
@@ -370,6 +384,7 @@ export function CommunityFace({
 	onShare,
 	onHide,
 	onWatched,
+	nameAbove = false,
 }: CommunityFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
 	const toggleSaved = useSavedStore((s) => s.toggle);
@@ -481,6 +496,43 @@ export function CommunityFace({
 		[placeBounds, card.id],
 	);
 	const place = segments[placeIndex];
+
+	/**
+	 * The phrase being spoken (phase990), read off `progress` as the place is.
+	 * Stored with its card, as the place is, and for the same reason.
+	 */
+	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	const subtitles = useMemo(
+		() => (nameAbove && subtitlesOn && !lines ? (card.subtitles ?? []) : []),
+		[nameAbove, subtitlesOn, lines, card.subtitles],
+	);
+	/** `[from, to, from, to, …]` — plain numbers for the worklet. */
+	const subtitleBounds = useMemo(
+		() => subtitles.flatMap((sub) => [sub.from, sub.to]),
+		[subtitles],
+	);
+	const [spoken, setSpoken] = useState<{ id: string; index: number } | null>(
+		null,
+	);
+	useAnimatedReaction(
+		() => {
+			const at = progress.value;
+			for (let i = 0; i + 1 < subtitleBounds.length; i += 2) {
+				if (at < (subtitleBounds[i] ?? 1)) return -1;
+				if (at < (subtitleBounds[i + 1] ?? 0)) return i / 2;
+			}
+			return -1;
+		},
+		(index, previous) => {
+			if (index === previous) return;
+			runOnJS(setSpoken)({ id: card.id, index });
+		},
+		[subtitleBounds, card.id],
+	);
+	const subtitle =
+		spoken?.id === card.id && spoken.index >= 0
+			? subtitles[spoken.index]
+			: undefined;
 
 	/**
 	 * Which part the film is in — the lit word on the rail. Same derivation as
@@ -991,10 +1043,28 @@ export function CommunityFace({
 					(!!onExplore || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
 				]}
 			>
-				<View style={styles.tagRow}>
-					<Text style={styles.badgeLabel}>{tag}</Text>
-				</View>
-				<View style={styles.infoRow}>
+				{subtitles.length > 0 ? (
+					// The narrator's words where the name was (phase990), one line
+					// filled to the width (phase997) — the worker cuts the lines to
+					// fit; one that runs over shrinks a little rather than wrap.
+					// Between two spoken lines the place is empty.
+					<View style={styles.subtitleBox} pointerEvents="none">
+						<Text
+							style={styles.subtitle}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={SUBTITLE_MIN_SCALE}
+							accessibilityLiveRegion="polite"
+						>
+							{subtitle?.text ?? ""}
+						</Text>
+					</View>
+				) : (
+					<View style={styles.tagRow}>
+						<Text style={styles.badgeLabel}>{tag}</Text>
+					</View>
+				)}
+				<View style={[styles.infoRow, subtitles.length > 0 && styles.gone]}>
 					<View style={styles.infoLeft}>
 						{/* ONE line, and a long name gives up size before letters
 					    (phase404.12; owner, 2026-11-27, on "Sugarloaf Country /
@@ -1442,6 +1512,28 @@ const styles = StyleSheet.create({
 	tagRow: {
 		alignSelf: "flex-start",
 		marginBottom: 6,
+	},
+	/**
+	 * The subtitles' place (phase990): one line, 16 pt, white over the card's
+	 * scrim with a shadow for a bright picture — the owner's pick off
+	 * `/demos/film-subtitles-v2`. Its baseline is Explore's word's (phase997;
+	 * owner: 「字幕距离下面的progress 和 explore保持一致」), as the name's was
+	 * (phase595): the block ends 24 up, the word's baseline is 34 up, and a
+	 * 16/21 line sets its baseline about 5 above its box.
+	 */
+	subtitleBox: {
+		minHeight: 21,
+		marginBottom: SUBTITLE_LIFT,
+		justifyContent: "flex-end",
+	},
+	subtitle: {
+		fontSize: 16,
+		lineHeight: 21,
+		fontWeight: "600",
+		color: "#FFFFFF",
+		textShadowColor: "rgba(0,0,0,0.75)",
+		textShadowOffset: { width: 0, height: 1 },
+		textShadowRadius: 4,
 	},
 	/**
 	 * The rail of parts — down the card's LEFT edge since phase581 (owner,

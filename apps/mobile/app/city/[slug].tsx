@@ -99,6 +99,7 @@ import {
 import { linkGroups } from "../../lib/community/explore";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { parseSubtitles } from "../../lib/feed/subtitles";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
@@ -313,6 +314,8 @@ export default function CityScreen() {
 	const segments = bodyCut
 		? (data.bodyTourSegments ?? [])
 		: (data.tourSegments ?? []);
+	// The film's words (phase990), the same on either cut.
+	const subtitles = parseSubtitles(data.subtitles);
 
 	return (
 		<View style={styles.root}>
@@ -333,6 +336,7 @@ export default function CityScreen() {
 					{...(data.posterUrl ? { heroUrl: data.posterUrl } : {})}
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
+					subtitles={subtitles}
 					showPlace
 					photos={photos}
 					onOpenPhoto={setViewing}

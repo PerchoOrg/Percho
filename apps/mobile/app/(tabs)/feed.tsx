@@ -117,6 +117,7 @@ import {
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import {
+	blockNamesCard,
 	deckNamed,
 	homeSpecCells,
 	placeBlockModel,
@@ -1648,6 +1649,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								card={film}
 								tag="CITY"
 								saveKind="area"
+								nameAbove={
+									page.rows !== "none" && blockNamesCard(card, inPlace)
+								}
 								isTop={isTop}
 								suspended={held}
 								tapSlot={args.tapSlot}
@@ -1720,6 +1724,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					return (
 						<CommunityFace
 							card={card}
+							// Its name is over the card; the film says its words there (phase990).
+							nameAbove={page.rows !== "none" && blockNamesCard(card, inPlace)}
 							isTop={isTop}
 							suspended={held}
 							tapSlot={args.tapSlot}
@@ -1808,6 +1814,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			homesDeck,
 			skippedHere,
 			page.rows,
+			inPlace,
 			questionTap,
 		],
 	);

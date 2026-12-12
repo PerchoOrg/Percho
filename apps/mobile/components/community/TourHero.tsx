@@ -1,3 +1,4 @@
+import { type FilmSubtitle, subtitleAt } from "@percho/shared/subtitles";
 import {
 	type TourSegment,
 	buildTourGroups,
@@ -80,6 +81,7 @@ import { openLink } from "../../lib/open-link";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import type { AroundMode } from "../../state/around";
 import { useSoundStore } from "../../state/sound";
+import { useSubtitlesStore } from "../../state/subtitles";
 import { GUTTER } from "../../theme/feed-page";
 import { colors, explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
@@ -177,6 +179,12 @@ export interface TourHeroProps {
 	 * a Spotlight. `scope`: the place is a city (phase714), read by its slug.
 	 */
 	aroundOf?: { slug: string; body: boolean; scope?: "city" };
+	/**
+	 * The film's subtitles (phase990), over the place label at the lower left,
+	 * as the feed card shows them where its name was. Only for Percho's own
+	 * film; switched off in Settings, none are shown.
+	 */
+	subtitles?: readonly FilmSubtitle[];
 }
 
 /** Air between the row's foot and a talking portrait's circle. */
@@ -366,6 +374,7 @@ export function TourHero(props: TourHeroProps) {
 		onToggleExpand,
 		title,
 		aroundOf,
+		subtitles,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const frame =
@@ -405,6 +414,15 @@ export function TourHero(props: TourHeroProps) {
 			: videoUrl
 				? segments[activeIndex]
 				: undefined;
+	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	const spoken =
+		videoUrl &&
+		subtitlesOn &&
+		!showingPhotos &&
+		subtitles &&
+		subtitles.length > 0
+			? { text: subtitleAt(subtitles, ratio)?.text ?? "" }
+			: null;
 	const onPhotoScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
 		const next = Math.round(e.nativeEvent.contentOffset.x / width);
 		if (stills && next !== photoIndex && next >= 0 && next < stills.length) {
@@ -734,7 +752,7 @@ export function TourHero(props: TourHeroProps) {
 					{/* The card's label: the distance, then the place, on one line.
 				    At the whole screen the place's own name and town sit over it,
 				    as the card's do — the page's headline is off the screen. */}
-					{place?.name || (expanded && title) ? (
+					{place?.name || (expanded && title) || spoken ? (
 						<View style={styles.footLeft}>
 							{expanded && title && (
 								<View style={styles.titleBlock}>
@@ -746,6 +764,21 @@ export function TourHero(props: TourHeroProps) {
 											{title.where}
 										</Text>
 									)}
+								</View>
+							)}
+							{spoken && (
+								// One line, as on the card (phase997); a line's height
+								// whatever is said, so the label under it stays put.
+								<View style={styles.subtitleBox} pointerEvents="none">
+									<Text
+										style={styles.subtitle}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={0.8}
+										accessibilityLiveRegion="polite"
+									>
+										{spoken.text}
+									</Text>
 								</View>
 							)}
 							{!!place?.name && (
@@ -911,6 +944,17 @@ const styles = StyleSheet.create({
 		borderColor: explore.ink,
 	},
 	footLeft: { flexShrink: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
+	/** The subtitles, as the feed card draws them (phase990). */
+	subtitleBox: { minHeight: 21, justifyContent: "flex-end" },
+	subtitle: {
+		fontSize: 16,
+		lineHeight: 21,
+		fontWeight: "600",
+		color: "#FFFFFF",
+		textShadowColor: "rgba(0,0,0,0.75)",
+		textShadowOffset: { width: 0, height: 1 },
+		textShadowRadius: 4,
+	},
 	titleBlock: { gap: 1 },
 	titleName: {
 		fontFamily: fonts.ui,
