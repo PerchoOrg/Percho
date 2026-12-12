@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Saved 页未登录 / 空状态</title>
+<style>
+:root{
+  --bg:#fff; --surface2:#F2F2F2; --border:#E2E2E2; --ink:#111; --ink2:#5E5E5E; --ink3:#8A8A8A;
+  --green:#0E4534; --mint:#E3EEE9; --page:#F4F4F2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:var(--serif);font-size:28px;margin:0 0 8px}
+.lead{font-size:15px;line-height:1.65;color:#333;max-width:760px;margin:0}
+.step{margin-top:30px}
+.step h2{font-size:18px;margin:0 0 6px}
+.step p{font-size:14.5px;line-height:1.6;color:#444;max-width:760px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 12px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:600;margin:0 4px 8px}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.5;max-width:320px}
+
+.phone{width:320px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:100%;height:640px;border-radius:35px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:44px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:8px 28px 0;font-size:14px;font-weight:600;position:relative;z-index:3}
+.main{flex:1;position:relative;display:flex;flex-direction:column}
+.tabbar{height:70px;flex:0 0 auto;border-top:.5px solid var(--border);display:flex;justify-content:space-around;padding-top:9px;font-size:10.5px;color:var(--ink3);background:#fff;position:relative;z-index:3}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;width:60px}
+.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar .on{color:var(--green);font-weight:700}
+.tabbar .on .heart{fill:#CFE0D8}
+
+.pageTitle{font-family:var(--serif);font-weight:700;font-size:28px;padding:6px 20px 0}
+
+/* now */
+.now{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;text-align:center}
+.now h3{font-size:22px;line-height:1.25;margin:0 0 14px}
+.now .btn{background:var(--green);color:#fff;font-weight:600;font-size:15px;padding:12px 22px;border-radius:14px}
+.now .lnk{color:var(--green);font-size:15px;margin-top:20px}
+
+/* A */
+.a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 40px;text-align:center}
+.badge{width:76px;height:76px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.badge svg{width:36px;height:36px;fill:var(--green)}
+.a h3{font-family:var(--serif);font-size:24px;font-weight:700;margin:0 0 8px}
+.a .sub{font-size:14.5px;line-height:1.45;color:var(--ink2);margin:0 0 24px;max-width:240px}
+.cta{align-self:stretch;background:var(--green);color:#fff;font-weight:600;font-size:16px;text-align:center;padding:14px 0;border-radius:14px}
+.cta.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+
+/* B */
+.b{flex:1;display:flex;flex-direction:column}
+.stack{position:relative;height:250px;margin:14px 0 0}
+.stack .c{position:absolute;width:132px;height:176px;border-radius:14px;background-size:cover;background-position:center;box-shadow:0 8px 20px rgba(0,0,0,.16);border:3px solid #fff}
+.stack .c1{left:18px;top:30px;transform:rotate(-8deg);opacity:.9}
+.stack .c2{left:150px;top:28px;transform:rotate(7deg);opacity:.9}
+.stack .c3{left:84px;top:14px;transform:rotate(-1deg);z-index:2;width:136px;height:182px}
+.stack .h{position:absolute;z-index:4;left:180px;top:150px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+.stack .h svg{width:24px;height:24px;fill:var(--green)}
+.stack::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(rgba(255,255,255,0),#fff);z-index:3}
+.b .txt{padding:0 28px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.b h3{font-family:var(--serif);font-size:24px;font-weight:700;margin:4px 0 8px}
+.b .sub{font-size:14.5px;line-height:1.45;color:var(--ink2);margin:0 0 22px;max-width:250px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Saved 页：未登录 / 还没收藏</h1>
+<p class="lead">第一台是现在的样子。A 是一颗心 + 一句话 + 通栏按钮；B 在上面叠三张社区封面，告诉人这里以后会装什么。两种都把左上角的「Saved」标题加回来，和登录后的页面一样，并去掉「Back to feed」（底部的 Feed tab 就是回去的路）。登录了但还没收藏的时候，版式相同，按钮换成「Browse the feed」。</p>
+
+<div class="step">
+<h2>现在</h2>
+<div class="row" id="now"></div>
+</div>
+
+<div class="step">
+<h2>A — 一颗心</h2>
+<p>最省事，和 app 别处的空状态一样安静。</p>
+<div class="row" id="a"></div>
+</div>
+
+<div class="step">
+<h2>B — 叠几张社区封面</h2>
+<p>封面取自已上线的社区影片（这里用的是真实封面）。未登录时用热门社区的，登录后为空时也用同样三张。</p>
+<div class="row" id="b"></div>
+</div>
+</div>
+
+<script>
+const COVERS = [
+  "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg",
+  "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg",
+  "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/2225ec63-bd01-4f57-a831-83472a6d24ba/8eeff77c-02d4-435f-bffd-d84bb0e35d84.jpg",
+];
+const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6h2c.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/>';
+const tabbar = `<div class="tabbar">
+  <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>Feed</div>
+  <div><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>Search</div>
+  <div class="on"><svg viewBox="0 0 24 24"><path class="heart" d="M12 20.5s-7.8-4.6-9.2-9.4C1.8 7.6 4.2 4.5 7.4 4.5c2 0 3.6 1.1 4.6 2.6 1-1.5 2.6-2.6 4.6-2.6 3.2 0 5.6 3.1 4.6 6.6C19.8 15.9 12 20.5 12 20.5z"/></svg>Saved</div>
+  <div><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/><circle cx="9" cy="8" r="2.2" fill="#fff"/><circle cx="15" cy="16" r="2.2" fill="#fff"/></svg>You</div>
+</div>`;
+const phone = (inner) => `<div class="phone"><div class="scr"><div class="status"><span>9:24</span><span>5G+ ▮</span></div><div class="main">${inner}</div>${tabbar}</div></div>`;
+const col = (label, inner, cap) => `<div class="col"><div class="lbl">${label}</div>${phone(inner)}${cap ? `<div class="cap">${cap}</div>` : ""}</div>`;
+
+document.getElementById("now").innerHTML = col("现在（未登录）",
+  `<div class="now"><h3>Sign in to keep the homes you like</h3><div class="btn">Sign in</div><div class="lnk">Back to feed</div></div>`);
+
+const aBody = (title, sub, btn, ghost) => `<div class="pageTitle">Saved</div><div class="a">
+  <div class="badge"><svg viewBox="0 0 24 24">${HEART}</svg></div>
+  <h3>${title}</h3><p class="sub">${sub}</p><div class="cta${ghost ? " ghost" : ""}">${btn}</div></div>`;
+document.getElementById("a").innerHTML =
+  col("A · 未登录", aBody("Keep what you like", "Sign in, and every place you heart is saved here.", "Sign in"),
+      "标题一行写完；灰字说清楚登录换来什么。") +
+  col("A · 登录了，还没收藏", aBody("Nothing saved yet", "Tap the heart on a film and it lands here.", "Browse the feed", true),
+      "按钮用描边，和「Sign in」区分开。");
+
+const bBody = (title, sub, btn, ghost) => `<div class="pageTitle">Saved</div><div class="b">
+  <div class="stack">
+    <div class="c c1" style="background-image:url('${COVERS[0]}')"></div>
+    <div class="c c2" style="background-image:url('${COVERS[1]}')"></div>
+    <div class="c c3" style="background-image:url('${COVERS[2]}')"></div>
+    <div class="h"><svg viewBox="0 0 24 24">${HEART}</svg></div>
+  </div>
+  <div class="txt"><h3>${title}</h3><p class="sub">${sub}</p><div class="cta${ghost ? " ghost" : ""}" style="align-self:stretch">${btn}</div></div></div>`;
+document.getElementById("b").innerHTML =
+  col("B · 未登录", bBody("Keep what you like", "Sign in, and every place you heart is saved here.", "Sign in"),
+      "上面的封面是一眼能看懂的「这里会放什么」。") +
+  col("B · 登录了，还没收藏", bBody("Nothing saved yet", "Tap the heart on a film and it lands here.", "Browse the feed", true));
+</script>
+</body>
+</html>

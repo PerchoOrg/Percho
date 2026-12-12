@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 17:30 UTC — phase995: demo — the Saved tab signed out / empty
+
+**Objective**: owner on the signed-out Saved tab (「有点丑」, then 「给demo」): one line floating on a blank page, the title breaking with "like" alone, a small button, no page title.
+**Actions**: `apps/web/public/demos/saved-signin-v1/index.html` — now vs A (the Saved title back, a heart on a mint disc, "Keep what you like" + one grey line, a full-width Sign in; "Back to feed" dropped) vs B (the same over three real community covers fanned, a heart on the front one). Each also as signed in with nothing saved ("Nothing saved yet", outlined "Browse the feed").
+**Next steps**: build the one he picks in `app/(tabs)/saved.tsx`'s empty state.
+
 ## 2026-12-12 16:56 UTC — phase994: the guides' words on a solid panel where they fit, Skip beside Next, the lit tab holds its word
 
 **Objective**: owner on the dev client, three screenshots of phase989's guides: 「guide里的文字错位了 标记的功能也没有准确覆盖 skip统一放置 很多overlap」 — the swipe step's words over the status bar, the place block and its Skip; the Agent tab's words under the status bar and over its buttons, Done on Look up a home; the lit You tab cutting its word off, its white ring invisible on the white bar; Skip top left on the feed, beside Next on the Agent tab.
