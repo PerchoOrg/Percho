@@ -4,11 +4,13 @@ Its own module for the same reason `narration_timing.py` is: arithmetic that
 decides whether the film is right, testable without a worker environment.
 
 A narration line is a sentence or three, eight to twenty seconds of speech —
-too much to show at once. It is cut into phrases at its punctuation, a long
-phrase again between words, and each phrase is given the share of the line's
-time its letters are of the line's letters. Where the voice is known to have
-paused (`silences`, measured on the line's own audio) a boundary that falls
-near a pause is moved onto it, so a phrase changes when the voice breathes.
+too much to show at once. It is shown a line at a time, each line filled as
+far as the card's width allows (owner, 2026-12-12: 「尽量一行写满 不用逗号啥的」):
+a new line only where a sentence ends or the width runs out, and no commas or
+full stops on screen. Each line is given the share of the spoken line's time
+its letters are of the whole. Where the voice is known to have paused
+(`silences`, measured on the line's own audio) a boundary that falls near a
+pause is moved onto it, so a line changes when the voice breathes.
 
 The phone draws these (the words are not in the pixels), so what is returned is
 text and seconds on the finished film's clock.
@@ -19,16 +21,23 @@ from __future__ import annotations
 import re
 from typing import Any
 
-#: A phrase is at most this many characters: two lines in the card's lower
-#: left, beside its round buttons, at 16 pt (owner's pick off
-#: `/demos/film-subtitles-v2`, phase978).
-MAX_CHARS = 52
+#: A line is at most this many characters: one line in the card's lower left,
+#: beside its round buttons, at 16 pt — about 256 pt on a 390-wide phone, 296
+#: on the owner's 430. The phone shrinks a line a little rather than wrap it.
+MAX_CHARS = 32
+#: A line ending on a small word or a number is ended a word early, unless that
+#: leaves it shorter than this share of the width.
+MIN_FILL = 0.4
+#: A last line shorter than this share of the width is evened out with the one
+#: before it.
+SHORT_LAST = 0.4
+#: A spoken figure kept whole may run this many characters past the width; the
+#: phone shrinks such a line a little rather than cut the figure.
+FIGURE_SLACK = 4
 #: A boundary moves onto a measured pause no further away than this.
 SNAP_S = 0.6
 #: A pause is not taken when it would leave a phrase on screen less than this.
 MIN_CUE_S = 0.6
-#: A clause shorter than this ("Here,", "Steps away,") is shown with the next.
-SHORT_CLAUSE = 18
 #: Words a phrase should not end on when it is cut between words.
 _WEAK_ENDS = frozenset(
     "a an the of in on at to for and or but with by from as its their near over under "
@@ -43,61 +52,109 @@ _NUMBER = re.compile(
     re.IGNORECASE,
 )
 
-_CLAUSE_END = re.compile(r"(?<=[,;:.!?—])\s+")
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+#: Punctuation at a word's edges, which is not shown; a decimal point inside a
+#: number, an apostrophe and a hyphen stay.
+_EDGE_PUNCT = ",;:.!?\"“”‘’()"
 
 
 def _letters(text: str) -> int:
     return max(1, sum(1 for ch in text if ch.isalnum()))
 
 
-def _cut_long(words: list[str], max_chars: int) -> list[str]:
-    """One clause too long for a phrase, cut between words into even parts."""
-    text = " ".join(words)
-    if len(text) <= max_chars or len(words) < 2:
-        return [text]
-    parts = -(-len(text) // max_chars)
-    target = len(text) / parts
-    # The cut nearest an even share that does not leave a weak word hanging.
-    best, best_cost = 1, float("inf")
-    run = 0
-    for i, word in enumerate(words[:-1], start=1):
-        run += len(word) + (1 if i > 1 else 0)
-        cost = abs(run - target)
-        bare = word.strip(",.;:")
-        if bare.lower() in _WEAK_ENDS or _NUMBER.match(bare):
-            cost += max_chars / 4
-        # A name is not cut in two ("Community / Cup").
-        if i > 1 and bare[:1].isupper() and words[i][:1].isupper() and bare == word:
-            cost += max_chars / 4
-        if run > max_chars:
-            cost += max_chars
-        if cost < best_cost:
-            best, best_cost = i, cost
-    return [" ".join(words[:best]), *_cut_long(words[best:], max_chars)]
+def _shown(word: str) -> str:
+    """A word as shown: edge punctuation gone."""
+    return word.strip(_EDGE_PUNCT)
+
+
+def _bad_end(word: str, following: str | None) -> bool:
+    """A line should not end here: a small word, a figure, half of a name."""
+    last = word.split()[-1]
+    if last.lower() in _WEAK_ENDS or _NUMBER.match(last):
+        return True
+    return bool(following) and word[:1].isupper() and following[:1].isupper()
+
+
+def _fill(words: list[str], max_chars: int) -> list[str]:
+    """Words into lines, each as full as `max_chars` allows."""
+    lines: list[list[str]] = []
+    cur: list[str] = []
+    for word in words:
+        if cur and len(" ".join([*cur, word])) > max_chars:
+            moved: list[str] = []
+            while (
+                len(cur) > 1
+                and _bad_end(cur[-1], moved[0] if moved else word)
+                and len(" ".join(cur[:-1])) >= MIN_FILL * max_chars
+            ):
+                moved.insert(0, cur.pop())
+            # Moving words down must not make the next line too wide.
+            if moved and len(" ".join([*moved, word])) > max_chars + FIGURE_SLACK:
+                cur.extend(moved)
+                moved = []
+            lines.append(cur)
+            cur = [*moved, word]
+        else:
+            cur.append(word)
+    if cur:
+        lines.append(cur)
+    # A last line of a word or two is evened out with the one before it.
+    if len(lines) >= 2 and len(" ".join(lines[-1])) < SHORT_LAST * max_chars:
+        both = [*lines[-2], *lines[-1]]
+        best, best_cost = None, float("inf")
+        for k in range(1, len(both)):
+            head, tail = " ".join(both[:k]), " ".join(both[k:])
+            if len(head) > max_chars or len(tail) > max_chars:
+                continue
+            cost = abs(len(head) - len(tail)) + (max_chars if _bad_end(both[k - 1], both[k]) else 0)
+            if cost < best_cost:
+                best, best_cost = k, cost
+        if best is not None:
+            lines[-2:] = [both[:best], both[best:]]
+    return [" ".join(line) for line in lines]
+
+
+def _units(sentence: str, max_chars: int) -> list[str]:
+    """A sentence's words as shown, a spoken figure and the word it counts kept
+    as one unit: "four hundred forty thousand dollars" is not cut across two
+    lines. A figure takes the next word only when nothing stands between them
+    ("one hundred three thousand, beating" keeps "beating" apart)."""
+    raw = [w for w in sentence.replace("—", " ").replace("–", " ").split() if _shown(w)]
+    out: list[str] = []
+    i = 0
+    while i < len(raw):
+        j = i
+        while j < len(raw) and _NUMBER.match(_shown(raw[j])):
+            j += 1
+        if j > i:
+            counted = j < len(raw) and raw[j - 1][-1] not in _EDGE_PUNCT
+            tries = ([raw[i : j + 1]] if counted else []) + [raw[i:j]]
+            for group in tries:
+                shown = " ".join(_shown(w) for w in group)
+                if len(shown) <= max_chars + FIGURE_SLACK:
+                    out.append(shown)
+                    i += len(group)
+                    break
+            else:
+                out.extend(_shown(w) for w in raw[i:j])
+                i = j
+            continue
+        out.append(_shown(raw[i]))
+        i += 1
+    return out
 
 
 def split_line(text: str, max_chars: int = MAX_CHARS) -> list[str]:
-    """A spoken line as the phrases shown one after another. PURE."""
-    clauses: list[str] = []
-    lead = ""
-    for clause in (c for c in _CLAUSE_END.split(" ".join(text.split())) if c):
-        clause = f"{lead} {clause}".strip()
-        lead = ""
-        if len(clause) < SHORT_CLAUSE and not re.search(r"[.!?]$", clause):
-            lead = clause
-        else:
-            clauses.append(clause)
-    if lead:
-        clauses.append(lead)
-    phrases: list[str] = []
-    for clause in clauses:
-        if phrases and len(phrases[-1]) + 1 + len(clause) <= max_chars and not re.search(
-            r"[.!?]$", phrases[-1]
-        ):
-            phrases[-1] = f"{phrases[-1]} {clause}"
-        else:
-            phrases.extend(_cut_long(clause.split(), max_chars))
-    return phrases
+    """A spoken line as the lines shown one after another. PURE.
+
+    A sentence starts a new line; inside one, lines are filled to the width.
+    """
+    out: list[str] = []
+    for sentence in _SENTENCE_END.split(" ".join(text.split())):
+        words = _units(sentence, max_chars)
+        if words:
+            out.extend(_fill(words, max_chars))
+    return out
 
 
 def line_cues(
