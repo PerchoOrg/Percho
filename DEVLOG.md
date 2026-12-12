@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:23 UTC — phase981: address lookup shows the house itself from the FMLS feed; the two request buttons side by side; Look up a home lists what it reads
+
+**Objective**: owner after the phase977 OTA: 「搜索结果也要显示房子 我们有这个资源 下面两个button并列 look up a home的时候可以多说几个支持的格式 redfine啥的」.
+**Actions**:
+- Server: `lib/lookup/fmls-home.ts` — the house read live from the Bridge feed (`BridgeClient.findProperties`, new: `$filter` + `$select` + `$top`; `odataEscape` exported): StreetNumber AND (StreetName without its kind/direction (`streetNameOf`) OR the ZIP) AND Active / Active Under Contract; `feedHomeOf` keeps the row that is the same house (`sameHouse`; `STREET_KINDS` exported), drops rentals (`PropertyType` "… Lease" — Seven Oaks' one Active row was $3,600/month) and rows with `InternetEntireListingDisplayYN`/`InternetAddressDisplayYN` false; price, beds, baths, `BuildingAreaTotal`, `ListOfficeName`, FMLS number, first 8 photos. Held an hour per instance. `geocode.ts` now returns `number`, `route`, `zip`. `LookupResult.forSale` is a NEW field — the released app (phase977.1) reads `home` as a `listings` row and pushes `/listing/<id>`, so the feed's house is not put there. A feed error leaves `forSale` null, never the answer.
+- App: `components/lookup/HouseForSale.tsx` — swipeable photos, price (+ status if under contract), rooms, address, "Listing courtesy of <office> · FMLS #…", `FmlsDisclosure`; opens `/listing/<id>` only when the home is also in `listings`. On `/lookup/result` it comes first and the headline reads "It’s in Medlock Bridge" (`isInWords`). Search's Address row shows the house (first photo, price, rooms, "In Medlock Bridge · …", FMLS number, disclosure) — `lookupRowLines`, `lookupImage`. `EmptySearchActions` `side` prop: Request and "Take photos or videos" side by side, the Spotlight line under both (Search's own layout unchanged). `/lookup`: placeholder "Paste a link or type an address" and a "This works:" list (`LOOKUP.formats`: the five portals' home links, a link inside a pasted message, a street address).
+**Checks**: web tsc 0, `lib/lookup` + `lib/mls` tests 53 passed (feed reader tests: street name, the same house, rentals / closed / hidden refused); live feed read for 850 Lake Medlock Dr → Active $750,000, 8 photos, FMLS 7860747, its brokerage; app tsc 0, vitest 1425 passed; biome clean on changed files.
+**Next steps**: check `forSale` live; his look via Metro; OTA on his word.
+
 ## 2026-12-12 07:21 UTC — phase979.1: production OTA — the owner's question cards (33 and 34, narrow)
 
 **Objective**: owner: 「ota」 after the phase979 report.
