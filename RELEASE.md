@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-12
+- App: the name above each community and city tour now stays in the same place on every card, whatever its length; the town sits on the line under it at the right, with a Map button that opens the map on that place
 - App: the Search box now says what you can search — a city, community, school or ZIP code (a home's address works too)
 - App: tapping the Search box shows an example of each kind to tap, and your recent searches once you have some; a search you read and close now counts as a recent one
 - App: the first questions now come one after another before the first tour, and each answer moves on by itself; the first-time guide shows one button at a time; agents get a short guide the first time they open the Agent tab
