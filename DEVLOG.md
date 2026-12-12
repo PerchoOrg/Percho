@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:06 UTC — phase985: demo — the small words on their second line at the right
+
+**Objective**: owner on `/demos/film-subtitles-v6` (phase984, second line under the name or under the tag): 「这个小字要放到最右边」.
+**Actions**: `apps/web/public/demos/film-subtitles-v7/` — v6 with one layout: the grey words stay at the right end — on the name's line when they fit, else on a second line aligned right. Same phones (Waterhaven, Millwater Crossing at Hamilton Mill, playing with subtitles) and blocks as v6.
+**Not done**: a city's row is left as today — "Woodstock, GA · Cherokee County" in one size when it fits; only a wrapped county becomes grey at the right. Nothing in the app or the worker. Headless-Chrome frames only.
+**Next steps**: his 「可以」, then the build: the worker's cues, the app (subtitles, Settings switch, tag F, this row), OTA.
+
 ## 2026-12-12 08:04 UTC — phase979.3: production OTA — the question cards again, with the tick crash fixed (33 and 34, narrow)
 
 **Objective**: owner: 「ota」 on the phase979.2 report (offered: test on Metro first, or publish straight away).
