@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-12",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -45,6 +45,11 @@
       "road": "GA-400",
       "minutes": 6.1,
       "miles": 2.2
+    },
+    "bridgemill": {
+      "road": "I-575",
+      "minutes": 9.8,
+      "miles": 4.5
     },
     "bridgetowne": {
       "road": "GA-400",
