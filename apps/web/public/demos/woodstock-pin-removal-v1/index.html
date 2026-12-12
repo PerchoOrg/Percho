@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>去掉定位针 · woodstock-pin-removal-v1</title><style>body{margin:0;font:15px/1.5 -apple-system,"PingFang SC",sans-serif;color:#141414;background:#fff}main{max-width:900px;margin:auto;padding:20px 14px 40px}h1{font-size:22px;margin:0 0 6px;color:#0E4534}h2{font-size:18px;margin:24px 0 6px;border-top:1px solid #e5e5e5;padding-top:14px}p{margin:4px 0;color:#444}img{width:100%;display:block;border-radius:8px;margin:6px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two div{font-size:13px;color:#666}@media(max-width:600px){.two{grid-template-columns:1fr}}</style></head><body><main>
+<h1>去掉定位针 · Woodstock</h1>
+<p>片子里有两张航拍带着地图定位针。两张都是从 Woodstock 相关网站抓来的，不是 FMLS 照片。这里用 LaMa 在本机去掉了定位针：开源的擦除模型，在 Mac 上跑，<strong>没花钱</strong>。只改定位针那一块，图的其余部分一个像素都没动。原图还在，修好的图<strong>还没有放进片子</strong>。</p>
+<p>每张图先放局部放大（左边原图，右边修好的），下面是整张图的前后对比。</p>
+
+<h2>1. Woodstock Downtown 第二张（片子约 4–10 秒）</h2>
+<img src="/demos/woodstock-pin-removal-v1/a-crop.jpg" alt="Close-up: red pin, before and after">
+<div class="two"><div>原图<img src="/demos/woodstock-pin-removal-v1/a-before.jpg" alt="Before"></div><div>修好的<img src="/demos/woodstock-pin-removal-v1/a-after.jpg" alt="After"></div></div>
+
+<h2>2. Parkview at Towne Lake 第一张（片子约 46–50 秒）</h2>
+<img src="/demos/woodstock-pin-removal-v1/b-crop.jpg" alt="Close-up: white pin, before and after">
+<div class="two"><div>原图<img src="/demos/woodstock-pin-removal-v1/b-before.jpg" alt="Before"></div><div>修好的<img src="/demos/woodstock-pin-removal-v1/b-after.jpg" alt="After"></div></div>
+
+<h2>如果可以</h2>
+<p>修好的图另存为新文件，原图保留。然后只重新渲染这两个镜头，再剪一次片，旁白照用原来的，也不花钱。做出来是 v2，放到审核页上给你看。</p>
+</main></body></html>
