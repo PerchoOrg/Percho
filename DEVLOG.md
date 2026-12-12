@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 20:10 UTC — phase1011: Dacula by the city pipeline — off air, review page; Flowery Branch stopped at research (Gemini credits depleted)
+
+**Objective**: the owner's 「一个一个做city … 不要我提醒接着做下一个」 (phase1010), second city: Dacula. Then Flowery Branch.
+**Actions**: `pnpm city:add "Dacula" GA` → `dacula-ga` (inactive, 14bc78b3). `pnpm tour dacula-ga --city --steps film --no-seedance` from ws1 with the reference env and `PERCHO_PYTHON`, one pass, run 673c18b7: research 692 s; resolve 16 (1 dropped); profile 0 rankings, 7 history, 3 plans, 5 schools; Google 47 new / 56 held over 15 places (two duplicate-key errors on `poi_photos_poi_content_hash_key`, as Woodstock's — not looked into); Commons 3 for 2 places; city sites 2 from 1 page; schools 0 from 4 sites; listings 23 photos of 6 neighbourhoods; Pictures 11 wanted, 6 places, 3 Commons; script one draft (notes: Olde Mill Park, Del Mar Club, The Porches each under two lines; line 9's "0.5" not in the facts; lines held 6–7 s); plan 22 (DepthFlow quota warnings); assembly (Stream 6020d0a7…), off air, 124 s; page wrote 8 schools, hazards.
+**Result**: 11 lines, 22 shots of 10 places, 124 s, Overview → Schools → Commute → Life → Homes, 15 cards.
+**Page**: `demos/dacula-city-review-v1` with findings: no ranking; opens on Olde Mill Park's lawn, the park told twice; Dacula Middle's letter board under "~1,700"; Dacula High's only photo the fieldhouse with warped power lines; Archer High (Lawrenceville) a blurry night scoreboard with a head in front; no elementary; drives said from Del Mar Club / Harbins Road subdivisions; a map pin under "~51 min to Buckhead" (photo likely tagged before phase963.2); Homes cards over an amenity pavilion and a pool cabana; ends on a subdivision aerial; 124 s.
+**Flowery Branch**: `pnpm city:add "Flowery Branch" GA` → `flowery-branch-ga` (inactive, cc9345e6). `pnpm tour flowery-branch-ga --city --steps film --no-seedance`, run 3aea0b5f: `research` FAILED at once — `Gemini HTTP 402 … Your prepayment credits are depleted` (RESOURCE_EXHAUSTED). Nothing ran after it. Not retried — the Gemini project's prepaid credit is the owner's to top up in AI Studio.
+**Next steps**: owner tops up the Gemini credit → `pnpm tour flowery-branch-ga --city --steps film --no-seedance --run 3aea0b5f`. His look at Hoschton (phase1010) and Dacula; on 「上线」 a `REDFIN_CITIES` row each, `film:review live <slug> --city`, `community:safety --cities`. Checked: the one `GEMINI_API_KEY` answers 402 on `gemini-3.5-flash-lite` too (a 1-token call), so everything on that key — research, script, the tagger, narration TTS — is stopped until the credit is back, community films included.
+
 ## 2026-12-12 18:56 UTC — phase1009.2: production OTA — every unreleased app change on main (33 and 34)
 
 **Objective**: owner: 「全部ota」 after phase1009.1.
