@@ -144,6 +144,9 @@ export function TabBar({
 					onStartShouldSetResponder={() => true}
 					accessibilityElementsHidden
 				>
+					{/* A column a tab, the bar's whole height: a lit one holds its
+					    icon and its word whatever the safe area (phase994 — the
+					    word fell under a dimmed strip). */}
 					<View style={styles.tutorialRow}>
 						{tabs.map((t) =>
 							spot.includes(t.key) ? (
@@ -155,7 +158,6 @@ export function TabBar({
 							),
 						)}
 					</View>
-					<View style={[styles.tutorialDim, { height: insets.bottom }]} />
 				</View>
 			)}
 		</View>
@@ -302,12 +304,15 @@ const styles = StyleSheet.create({
 	tutorialRow: { flex: 1, flexDirection: "row" },
 	tutorialDim: { flex: 1, backgroundColor: TUTORIAL_SCRIM },
 	tutorialLit: { flex: 1, padding: 4 },
-	/** As the window's edge over the card (`FeedTutorial`). */
+	/**
+	 * The lit tab's edge: the green, as the bar is white (phase994 — a white
+	 * ring on the white bar did not show).
+	 */
 	tutorialRing: {
 		flex: 1,
-		borderRadius: 18,
+		borderRadius: 16,
 		borderWidth: 2,
-		borderColor: "rgba(255,255,255,0.95)",
+		borderColor: colors.accent,
 	},
 	tab: {
 		flex: 1,

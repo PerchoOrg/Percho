@@ -64,6 +64,18 @@ export function communityAroundUrl(idOrSlug: string): string {
 	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`;
 }
 
+/**
+ * A community cover as a small portrait card, resized by the site's own
+ * `/api/photo/cover/…` (phase1000) instead of the Storage original (up to
+ * 2.6 MB). A cover that is not in `community-covers` comes back as it is.
+ */
+export function coverCardUrl(heroUrl: string): string {
+	const m = /\/storage\/v1\/object\/public\/community-covers\/(.+)$/.exec(
+		heroUrl,
+	);
+	return m ? `${apiBase()}/api/photo/cover/${m[1]}` : heroUrl;
+}
+
 /** `/api/mobile/city/<slug>` — a city's Explore page. */
 export function cityDetailUrl(slug: string): string {
 	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`;
@@ -173,7 +185,7 @@ export function searchUrl(q: string): string {
  * the lookup is opened (logged); the Search row's preview sends without it.
  * `homes` is `useHomesOn()` — the house itself is shown under the rule the
  * filmed homes are (open to everyone since phase562), not `LISTINGS_IN_APP`,
- * which still keeps homes out of Search's results and the map (phase988:
+ * which still keeps homes out of Search's results and the map (phase989:
  * with `LISTINGS_FLAG` here the server was told to leave the house out).
  */
 export function lookupUrl(
