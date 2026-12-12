@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 17:55 UTC — phase996: the Saved tab signed out / empty — demo B built
+
+**Objective**: owner picked B off `/demos/saved-signin-v1` (「b」).
+**Actions**: `app/(tabs)/saved.tsx` empty state — the "Saved" title kept; the first three community covers in the feed pool (`useFeedPool`, now also enabled while the empty state shows; it starts from the pool the feed already holds) fanned at −8° / 7° / −1° with a heart in a white disc on the front one; "Keep what you like" + "Sign in, and every place you heart is saved here." + a full-width Sign in. Signed in with nothing saved: "Nothing saved yet" + "Tap the heart on a film and it lands here." + an outlined "Browse the feed". "Back to feed" dropped (the Feed tab is right below). Until the pool has three covers, a filled heart on a grey disc stands in. `SAVED_NOUN` and the `center` style went with the old layout.
+**Decisions**: the stand-in disc is `surface2` grey, not the demo's mint — the tokens allow no tint of the green.
+**Checks**: tsc 0, biome clean, vitest (below).
+**Not seen on a device.** Merged, pulled into the reference worktree for Metro. Not OTA'd.
+
 ## 2026-12-12 17:30 UTC — phase995: demo — the Saved tab signed out / empty
 
 **Objective**: owner on the signed-out Saved tab (「有点丑」, then 「给demo」): one line floating on a blank page, the title breaking with "like" alone, a small button, no page title.

@@ -57,6 +57,7 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
+	Image,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -65,6 +66,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { SavedGrid, SavedList } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
@@ -138,6 +140,19 @@ const BOUNDS = {
 	area: { min: AREA_COMPARE_MIN, max: AREA_COMPARE_MAX, noun: "cities" },
 } as const;
 
+/** The empty state's three covers: left and right behind, the third in front. */
+const FAN = [
+	{ left: 8, top: 26, transform: [{ rotate: "-8deg" }] },
+	{ left: 150, top: 24, transform: [{ rotate: "7deg" }] },
+	{
+		left: 77,
+		top: 8,
+		width: 136,
+		height: 182,
+		transform: [{ rotate: "-1deg" }],
+	},
+] as const;
+
 export default function SavedTab() {
 	const insets = useSafeAreaInsets();
 	const allItems = useSavedStore((s) => s.items);
@@ -148,8 +163,6 @@ export default function SavedTab() {
 	// owner: 「saved home 在saved里没显示」).
 	const showHomes = useHomesOn() === true || LISTINGS_IN_APP;
 	const FILTERS = showHomes ? FILTERS_WITH_HOMES : FILTERS_NO_HOMES;
-	/** What the empty state promises to keep. */
-	const SAVED_NOUN = showHomes ? "Homes" : "Communities";
 	const items = useMemo(
 		() => (showHomes ? allItems : allItems.filter((i) => i.kind !== "listing")),
 		[allItems, showHomes],
@@ -158,16 +171,23 @@ export default function SavedTab() {
 	const toggle = useSavedStore((s) => s.toggle);
 	const signedIn = useAuthStore((s) => s.session !== null);
 	const authHydrated = useAuthStore((s) => s.hydrated);
+	const emptyShown =
+		hydrated && (items.length === 0 || (authHydrated && !signedIn));
 
 	// Area rows resolve from the pool (a bookmarked CITY card's unit is pool
-	// data, not a detail endpoint) — same source the Search tab reads.
+	// data, not a detail endpoint) — same source the Search tab reads. The
+	// empty state reads it too, for the covers it fans above its words.
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
 		stage,
 		cities: [],
 		likedCommunityIds: [],
-		enabled: items.some((i) => i.kind === "area"),
+		enabled: emptyShown || items.some((i) => i.kind === "area"),
 	});
+	const covers = pool.communities
+		.map((c) => c.heroUrl)
+		.filter(Boolean)
+		.slice(0, 3);
 
 	// What each save resolved to, kept across launches (`state/saved-rows.ts`).
 	const rows = useSavedRowsStore((s) => s.rows);
@@ -441,36 +461,73 @@ export default function SavedTab() {
 		closeSelect();
 	};
 
-	if (hydrated && (items.length === 0 || (authHydrated && !signedIn))) {
+	if (emptyShown) {
 		// §5.5's Saved empty state — always a way back to the main loop. Signed
 		// out it doubles as the sign-in prompt: saves live on the account now,
 		// and signed out this tab shows nothing else — not even area entries
 		// an older build kept on the device, so compare needs an account too.
+		// Laid out as `/demos/saved-signin-v1` B (phase996; owner: 「有点丑」,
+		// then 「b」): the page keeps its title; three community covers from the
+		// feed, fanned, show what this tab will hold; one line, one full-width
+		// button. Until the feed has three covers, a heart on a disc stands in.
+		// No "Back to feed" — the Feed tab is right below.
 		return (
-			<View style={[styles.screen, styles.center]}>
-				<Text style={styles.emptyTitle}>
-					{signedIn
-						? `${SAVED_NOUN} you like will live here`
-						: `Sign in to keep the ${SAVED_NOUN.toLowerCase()} you like`}
-				</Text>
-				{!signedIn && (
+			<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+				<View style={styles.hdr}>
+					<Text style={styles.title}>Saved</Text>
+				</View>
+				<View style={styles.empty}>
+					{covers.length === 3 ? (
+						<View style={styles.fan}>
+							{covers.map((uri, i) => (
+								<Image
+									key={uri}
+									source={{ uri }}
+									style={[styles.fanCard, FAN[i]]}
+									resizeMode="cover"
+								/>
+							))}
+							<View style={styles.fanHeart}>
+								<RedlineIcon
+									name="heart"
+									size={24}
+									color={colors.accent}
+									weight="fill"
+								/>
+							</View>
+						</View>
+					) : (
+						<View style={styles.emptyDisc}>
+							<RedlineIcon
+								name="heart"
+								size={34}
+								color={colors.accent}
+								weight="fill"
+							/>
+						</View>
+					)}
+					<Text style={styles.emptyTitle}>
+						{signedIn ? "Nothing saved yet" : "Keep what you like"}
+					</Text>
+					<Text style={styles.emptySub}>
+						{signedIn
+							? "Tap the heart on a film and it lands here."
+							: "Sign in, and every place you heart is saved here."}
+					</Text>
 					<Pressable
-						style={styles.backBtn}
-						onPress={() => router.push("/auth")}
+						style={[styles.emptyBtn, signedIn && styles.emptyBtnGhost]}
+						onPress={() =>
+							signedIn ? router.navigate("/(tabs)/feed") : router.push("/auth")
+						}
 						accessibilityRole="button"
 					>
-						<Text style={styles.backTxt}>Sign in</Text>
+						<Text
+							style={[styles.emptyBtnTxt, signedIn && styles.emptyBtnTxtGhost]}
+						>
+							{signedIn ? "Browse the feed" : "Sign in"}
+						</Text>
 					</Pressable>
-				)}
-				<Pressable
-					style={signedIn ? styles.backBtn : styles.backLink}
-					onPress={() => router.navigate("/(tabs)/feed")}
-					accessibilityRole="button"
-				>
-					<Text style={signedIn ? styles.backTxt : styles.backLinkTxt}>
-						Back to feed
-					</Text>
-				</Pressable>
+				</View>
 			</View>
 		);
 	}
@@ -751,12 +808,6 @@ function LooseRow({
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	fmls: { paddingHorizontal: 20, paddingTop: 16 },
-	center: {
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 16,
-		paddingHorizontal: 20,
-	},
 	hdr: {
 		flexDirection: "row",
 		alignItems: "flex-end",
@@ -892,14 +943,68 @@ const styles = StyleSheet.create({
 	barBtnOff: { opacity: 0.35 },
 	barBtnTxt: { ...textStyles.headline, color: colors.surface },
 
+	empty: {
+		flex: 1,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 32,
+		paddingBottom: 48,
+	},
+	emptyDisc: {
+		width: 80,
+		height: 80,
+		borderRadius: 40,
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+		marginBottom: 22,
+	},
+	fan: { width: 290, height: 230, marginBottom: 18 },
+	fanCard: {
+		position: "absolute",
+		width: 132,
+		height: 176,
+		borderRadius: 14,
+		borderWidth: 3,
+		borderColor: colors.surface,
+		backgroundColor: colors.surface2,
+	},
+	fanHeart: {
+		position: "absolute",
+		left: 172,
+		top: 160,
+		width: 46,
+		height: 46,
+		borderRadius: 23,
+		backgroundColor: colors.surface,
+		alignItems: "center",
+		justifyContent: "center",
+		shadowColor: "#000",
+		shadowOpacity: 0.18,
+		shadowRadius: 10,
+		shadowOffset: { width: 0, height: 4 },
+		elevation: 4,
+	},
 	emptyTitle: { ...textStyles.title2, color: colors.ink, textAlign: "center" },
-	backBtn: {
+	emptySub: {
+		...textStyles.body,
+		color: colors.ink2,
+		textAlign: "center",
+		marginTop: 8,
+		marginBottom: 28,
+		maxWidth: 280,
+	},
+	emptyBtn: {
+		alignSelf: "stretch",
+		minHeight: 52,
+		alignItems: "center",
+		justifyContent: "center",
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,
-		paddingHorizontal: 20,
-		paddingVertical: 12,
+		borderWidth: 1.5,
+		borderColor: colors.cta,
 	},
-	backTxt: { ...textStyles.headline, color: colors.surface },
-	backLink: { minHeight: 44, justifyContent: "center", marginTop: 4 },
-	backLinkTxt: { ...textStyles.footnote, color: colors.accent },
+	emptyBtnGhost: { backgroundColor: colors.surface },
+	emptyBtnTxt: { ...textStyles.headline, color: colors.surface },
+	emptyBtnTxtGhost: { color: colors.accent },
 });
