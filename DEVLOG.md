@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:18 UTC — phase1007: demo — the small Map button, spaced evenly, with and without its outline
+
+**Objective**: owner on `/demos/card-name-row-v4` (phase1006): 「好多了 就小一点 map button上下距离要一致 让我看看不要边框长什么样」 — R1 (the pill at 0.8), the pill's room above and below equal, and a look without the outline.
+**Actions**: `apps/web/public/demos/card-name-row-v5/index.html` — the 26-high pill centred between a full-size name's baseline and the figures' hairline (~6 each side), the grey words on its centre line. N1: outlined (R1, re-spaced); N2: no outline, no fill — the green pin and "Map" alone; N3: no outline, a pale green fill (#E9F0ED).
+**Next steps**: his pick; then `NamedLine` + the pill on Metro.
+
 ## 2026-12-12 18:13 UTC — phase1006: demo — the name row's second line at the right, with the block's old Map pill
 
 _Planned as phase1005, which another session merged first; renumbered before merging._
