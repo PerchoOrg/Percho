@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:16 UTC — phase987: demo — the opening questions in a row, the guide one thing at a time, a guide for the Agent tab
+
+**Objective**: owner after phase979.4: 「刚开始这几个问题请连着问 选择之后自动滑下一个」 and 「之前guide说一次展示多个按钮 不好 一次一个 你重新做 agent页面要教」 (reverses his phase785 pick A of `/demos/tutorial-v1`, which lit neighbouring controls together).
+**Actions**: `apps/web/public/demos/questions-and-guide-v1/index.html` — three clickable phones in the feed's geometry: (1) why → (Buying) budget → first film, each answer ticked, "Got it · …" for 0.65 s, then the next card slides in; Renting / Just exploring / Skip go straight on; the six trade-offs between films unchanged. (2) the feed guide, one hole per step: the card (swipe), heart, thumbs-down, share, Homes, Explore, then Search, Saved, You one by one (an agent: + Agent) — positions from `CardCorner` / `CommunityFace` constants; dots, Skip, Next, tap anywhere. (3) the Agent tab's guide on first visit: Send picks, Look up a home, the new-homes notice, the lists, New spotlight.
+**Open, on the page**: whether "these questions" means why + budget (built that way) or the six trade-offs too; 9 / 10 steps or drop share and You; the English lines.
+**Next**: his answer; then the app, shown on the dev client before any OTA ([[reanimated-timing-is-not-a-number]]).
+
 ## 2026-12-12 08:14 UTC — phase986: demo — six tag shapes without the hole
 
 **Objective**: owner on `/demos/film-subtitles-v7` (phase985): 「换个形状 去掉点再看看」 — another shape for the tag, no hole.
