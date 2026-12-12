@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:04 UTC — phase979.3: production OTA — the question cards again, with the tick crash fixed (33 and 34, narrow)
+
+**Objective**: owner: 「ota」 on the phase979.2 report (offered: test on Metro first, or publish straight away).
+**Actions**: phase979's app diff (`8c43f22d6..ef9c93a35`) + phase979.2's (`0a3ea1747`) on the phase977 tags (what the rollback republished), `/tmp/ota9792-*` worktrees, own install; the 21 files equal main's at `0a3ea1747`; no `interpolateColor` left in `QuestionFace`.
+- **34** (1.2.0, `5e73a027…`): fingerprint equal; tsc 0, vitest 1422. Group `ee2ff0d0-fdbd-4d02-8124-b122b9e4bb12`, tagged.
+- **33** (1.1.4, `8aeb975e…`): fingerprint equal; tsc 0, vitest 1418. Group `ef3c5e5e-4859-42e5-bf8f-64d552bb6d6b`, tagged.
+- `update:list` before: the two rollback groups on top; after: these two on top, nothing foreign. RELEASE line restored.
+**Resolution**: live on the second cold start. If it crashes again: republish `91636c71…` (34) / `b3d8197f…` (33). Not seen on a phone.
+**Next bases**: 34 `ota/ee2ff0d0…`, 33 `ota/ef3c5e5e…`.
+
 ## 2026-12-12 08:04 UTC — phase981.1: production OTA — the house in the address lookup (33 and 34, narrow, on the phase977 trees)
 
 **Objective**: owner: 「ota」 after the feed settings went on Vercel and the house showed live.
