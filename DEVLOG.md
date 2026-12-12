@@ -33,6 +33,13 @@ rotation, not on the way in.
 **Checks**: web tsc 0; web tests `lib/lookup` 18 + `lib/picks` passed; app tsc 0, vitest 1426 + 7 new passed; biome clean on changed files (the app's two pre-existing format errors, `app.json` and `lib/agent/contact.ts`, untouched). `lookupHome` could not run outside Next (the catalogue reads through the feed route's `unstable_cache`) — verified on production after deploy (below).
 **Next steps**: db push; check `/api/mobile/lookup` live for the three cases; his phone via Metro; OTA on his word (then a RELEASE line — nothing user-visible until then).
 
+## 2026-12-12 07:00 UTC — phase976: demo — question cards v7: all eight cards in look B
+
+**Objective**: owner on phase974 (`/demos/question-cards-v6`): 「b」 — a white card with a hairline and a soft shadow, the question above it. As promised there, all eight cards in that look once more before the app.
+**Actions**: `apps/web/public/demos/question-cards-v7/index.html` — the two opening questions and the six trade-offs in B, every one clickable as before. The opening questions' rows now fill the card (they sat at the top over an empty middle), labels 19 pt.
+**Next steps**: on his 「可以」, build it on `wip/question-cards-v4-app` under a fresh phase number; OTA only on his word.
+
+
 ## 2026-12-12 06:58 UTC — phase975: demo — subtitles on city and community tours, four looks; the phrase cutter
 
 **Objective**: owner: 「给city和community视频加字幕 先设计一下」 → my design (the narrator's words drawn by the phone, not burned into the film; timings written back by the worker at assemble) → 「是的 / a」: subtitles are the spoken words, on by default with a switch in Settings. First step is a demo for him to pick a look.
