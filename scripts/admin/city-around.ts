@@ -314,6 +314,37 @@ async function main() {
     `known … ${dry || notesOnly ? `not asked (${dry ? 'dry' : '--notes'})` : `${known.length} named, ${gained.length} new to the library${gained.length ? `: ${gained.join(', ')}` : ''}`}`,
   );
 
+  // A linked place's photos that were never tagged (phase1021). The page lists
+  // only tagged photos, so a place whose tag call failed — Dacula's run hit
+  // Gemini's empty credit on 2026-12-12 and five restaurants stayed off its
+  // page — is invisible, and the loop above skips it next time because it
+  // already has photos. Every run tags what is still untagged.
+  if (!dry) {
+    const { data: nowLinked } = await sb
+      .from('city_pois')
+      .select('poi_id')
+      .eq('city_id', city.id)
+      .neq('status', 'rejected');
+    const ids = (nowLinked ?? []).map((l: { poi_id: string }) => l.poi_id);
+    let tagged = 0;
+    let failed = 0;
+    for (let i = 0; i < ids.length; i += 50) {
+      const { data: untagged } = await sb
+        .from('poi_photos')
+        .select('id')
+        .in('poi_id', ids.slice(i, i + 50))
+        .neq('status', 'rejected')
+        .is('tagged_at', null);
+      for (const ph of untagged ?? []) {
+        const r = await tagPoiPhoto(ph.id as string);
+        if (r.ok) tagged += 1;
+        else failed += 1;
+      }
+    }
+    console.log(`tag … ${tagged} untagged photo(s) tagged${failed ? `, ${failed} FAILED` : ''}`);
+    if (failed) process.exitCode = 1;
+  }
+
   // One sentence for every place the page may list that has none: the linked
   // ones inside the limits, and the film's own wherever they are.
   const byId = new Map(near.map((r) => [r.id, r]));

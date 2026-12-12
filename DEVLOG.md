@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 22:40 UTC — phase1021: thin kinds on a city's page are filled when it goes on show; a place whose photos were never tagged is tagged
+
+**Objective**: owner on phase1020's "thin kinds … `--fill` awaits his word": 「为啥少 为啥要我人工批准补？这不在管线里吗？」
+**Why thin** (Hoschton, Dacula, read through `fetchCityAround`):
+- A city's page lists places inside its limits only (owner 2026-12-06). Hoschton's limits hold 38 library places, Dacula's 34 — small towns: Hoschton has two parks inside them.
+- Dacula: seven linked places (The Galloping Galette, My Big Fat Greek Taverna, Sun & Bloom Cafe, Taki, La Tapatia, Tractor Supply, the post office) had photos never tagged. The film's `page` step ran `city:around` while Gemini answered 402 (credit gone, phase1011); `city:around` ignored `tagPoiPhoto`'s failure, and the page reads tagged photos only — so they were not on it, and the next run skipped them (they already had photos).
+- Places within 300 m of a shopping centre are listed under it (`alsoHere`, owner 2026-12-04): Dacula Village carries 7 (Dacula Diner, Waffle House, Hong Kong Chinese …) — by design.
+**Why not in the pipeline**: `--fill` reads the page as served (`fetchCityAround`: active city with a film), so it cannot run in the `page` step, where the city is still inactive; phase964 put it to his word for the Google lookups (≤25 a city, ~4¢ each). Wrong call — he wants it automatic.
+**Code**:
+- `scripts/admin/city-around.ts`: every run (not `--dry`) tags the still-untagged photos of the city's linked places; a failed tag is counted and exits 1 ("tag … N untagged photo(s) tagged, M FAILED").
+- `film:review live --city`: after the sentences, a page with a kind under four places runs `city:around <slug> --fill` and re-checks.
+**Actions**: `city:around --fill` on Hoschton (16 named, 1 new: Publix Pharmacy — no usable photo) and Dacula (25 named, 4 new, mostly inside Dacula Village); then `--notes` with the new tagging: Dacula 14 photos tagged — Eat & drink 3 → 6; Hoschton 2 tagged. Still under four: Hoschton Outdoors 2, Errands 3; Dacula Outdoors 3, Things to do 2, Shopping 2 (+7 under the centre), Errands 2. The post office and Tractor Supply have no kind in `aroundKind` (not changed).
+**Not done**: the nine other live cities with a thin kind (Atlanta shop 3; Braselton outdoors 3, errands 3; Buford outdoors 2, shop 2; Cumming errands 1; Duluth shop 2; Marietta shop 3; Sugar Hill shop 1, errands 2; Suwanee errands 3; Woodstock errands 3) — a batch `--fill` on live pages was refused by the session's permission check; awaits his word.
+
 ## 2026-12-12 22:10 UTC — phase1020: Hoschton (v3) and Dacula (v2) on show; Flowery Branch stays paused
 
 **Objective**: owner on the v2 pages: 「h去掉老人的照片 再上线」, 「d上线 玩了以后暂停一下」.
