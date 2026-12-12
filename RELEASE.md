@@ -18,6 +18,8 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-12
+- App: agents can look up a home — paste a client’s Zillow, Redfin or Realtor.com link, or type an address, from the Agent tab’s new "Look up a home" button, and see which community it is in, with its tour, and send it straight into that client’s Community Picks. When the community has no tour yet, the nearest ones that do are shown instead, with a button to request it or to take photos for a Spotlight
+- App: typing a street address in Search now shows which community that home is in
 - App: Woodstock is the newest city, with its own city tour — downtown by the railroad, Olde Rope Mill Park on the Little River, the amphitheater and Dupree Park, the neighborhoods and what homes cost, the drive to Atlanta and the high schools; its Tools include Redfin, Trulia and Homes.com
 - City tours: map pins drawn over a photo are now painted out before the photo is used
 

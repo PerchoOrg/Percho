@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:20 UTC — phase977.1: production OTA — address lookup (33 and 34, narrow)
+
+**Objective**: owner: 「ota」 after the phase977 report.
+**Actions**: phase977's app + `packages/shared` diff only (`git diff d40621866^ d40621866 -- apps/mobile packages/shared`), `git apply -3` clean on each runtime's last tag, in `git worktree add --detach /tmp/ota977-*` checkouts with their own `pnpm install --frozen-lockfile --ignore-scripts`. 1.2.0 (34): base `ota/59be72c9…`, fingerprint `5e73a027…` equal, tsc 0, lookup tests 7 → group `7709953c-0767-47ef-ac61-5b30117ff950`, tagged. 1.1.4 (33): base `ota/f504bd3f…`, fingerprint `8aeb975e…` equal, tsc 0 → group `a57cdf1e-c282-41ad-95bc-d6d8cbbefabb`, tagged. `update:list` before and after: nothing foreign between. Temp worktrees removed. RELEASE: two lines under 2026-12-12.
+**Next bases**: 34 `ota/7709953c…`, 33 `ota/a57cdf1e…`.
+
 ## 2026-12-12 07:06 UTC — phase978: demo — subtitles where the card's name was; three places for the kind tag
 
 **Objective**: owner on `/demos/film-subtitles-v1` (phase975): 「去掉卡片上的community 名字如何 上面已经有了 然后替换成字幕 community tag也换一个地方 你设计一下」.
