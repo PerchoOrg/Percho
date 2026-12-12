@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 20:25 UTC — phase1014: research comparison, round 2 — Opus cached, Carbon high, Neon high
+
+**Objective**: the second comparison phase1013 started (owner: 「所有都开启缓存！再比较opus」, 「比较carbon和neon high」).
+**Results** (Woodmont / Harlow / Hemingway, Canton; nothing written to the database): Opus 5.5 cached — communities $0.79–0.94 (were $1.63–2.14), Canton $2.08 (was $7.35), still hits the 25-search cap (Canton `incomplete`). Carbon `thinkingLevel: high` — communities $0.65–0.78 / 6–8 min, Canton $1.13 / 11 min, 24 highlights `complete`, quotes found 11/24 against default Carbon's 10/24 ($0.64). Neon high — communities $0.32–0.39 / 3 min, Canton $0.54, quotes found 4/23. Gemini costs exclude Google's per-query grounding fee: a separate check showed Carbon searching 15 times at high (8 at default) while `promptTokenCount` stayed the question alone (249).
+**Page**: `/demos/research-compare-v2/index.html` — four answers per place (stored Flash, Carbon high, Neon high, Opus cached; Canton: stored Carbon default instead of Flash).
+**Recommendation (mine, awaiting his word)**: cities stay on Carbon default; communities on Opus cached by rank until the $330 cap (~350 of 411), the rest on Neon high. Spent on Anthropic so far: $29.76.
+
 ## 2026-12-12 19:55 UTC — phase1013: every Claude call is cached; second research comparison started
 
 **Objective**: owner on `/demos/research-compare-v1`: why Gemini reads 8k tokens and Opus 412k / Sonnet 1M+ for about the same result — then 「所有都开启缓存！再比较opus」, 「比较carbon和neon high」.
