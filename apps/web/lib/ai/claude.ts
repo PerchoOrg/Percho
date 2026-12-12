@@ -36,6 +36,22 @@ const PRICE: Record<string, [number, number, number, number]> = {
 /** Web search is billed per search, on top of the tokens its results add. */
 const SEARCH_USD = 10 / 1000;
 
+/** The searches and page reads one answer may make (`max_uses`). */
+const SEARCHES = 25;
+const FETCHES = 15;
+
+/**
+ * The prompt with its search budget said out loud (phase1018). Not told,
+ * Opus spent its 25 searches on the first categories and wrote "search
+ * limit reached" for the rest — Bridgemill's post office, Canton's
+ * restaurants. `plan` names what must be answered first. PURE.
+ */
+export function withSearchBudget(prompt: string, plan?: string): string {
+  return `${prompt}
+
+SEARCH BUDGET: you have at most ${SEARCHES} web searches and ${FETCHES} page fetches for this whole answer, and none after that. Plan before your first search${plan ? `: ${plan}` : '.'} Keep two searches in reserve to check what you are unsure of.`;
+}
+
 /** True when a step's model setting names Claude. PURE. */
 export function isClaudeModel(model: string | undefined): model is string {
   return Boolean(model?.startsWith('claude-'));
@@ -104,7 +120,14 @@ export type ClaudeAnswer =
  */
 export async function askClaude(
   prompt: string,
-  opts: { model: string; label: string; search?: boolean; maxTokens?: number },
+  opts: {
+    model: string;
+    label: string;
+    search?: boolean;
+    /** What a searching answer must find first (see `withSearchBudget`). */
+    searchPlan?: string;
+    maxTokens?: number;
+  },
 ): Promise<ClaudeAnswer> {
   const started = Date.now();
   const usage: ClaudeUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, searches: 0 };
@@ -135,7 +158,9 @@ export async function askClaude(
     });
   }
 
-  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }];
+  const messages: Anthropic.Beta.BetaMessageParam[] = [
+    { role: 'user', content: opts.search ? withSearchBudget(prompt, opts.searchPlan) : prompt },
+  ];
   const effort = process.env.PERCHO_CLAUDE_EFFORT as
     | Anthropic.Beta.BetaOutputConfig['effort']
     | undefined;
@@ -152,8 +177,8 @@ export async function askClaude(
           ...(opts.search
             ? {
                 tools: [
-                  { type: 'web_search_20260209', name: 'web_search', max_uses: 25 },
-                  { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 15 },
+                  { type: 'web_search_20260209', name: 'web_search', max_uses: SEARCHES },
+                  { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: FETCHES },
                 ],
               }
             : {}),

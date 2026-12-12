@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claudeCost, isClaudeModel, ledgerTotal } from '../claude';
+import { claudeCost, isClaudeModel, ledgerTotal, withSearchBudget } from '../claude';
 
 const none = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, searches: 0 };
 
@@ -34,5 +34,17 @@ describe('ledgerTotal', () => {
       '\n',
     );
     expect(ledgerTotal(text)).toBeCloseTo(1.75);
+  });
+});
+
+describe('withSearchBudget', () => {
+  it('tells the model its limits and what to find first', () => {
+    const p = withSearchBudget('Research X.', 'schools first');
+    expect(p.startsWith('Research X.')).toBe(true);
+    expect(p).toContain('at most 25 web searches and 15 page fetches');
+    expect(p).toContain('Plan before your first search: schools first');
+  });
+  it('still states the budget with no plan', () => {
+    expect(withSearchBudget('Q')).toContain('Plan before your first search.');
   });
 });

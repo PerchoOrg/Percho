@@ -46,6 +46,13 @@ export interface ResearchAttempt {
   usage?: { input_tokens?: number; output_tokens?: number };
 }
 
+/**
+ * The order a community's searches go in on Claude (phase1018): what every
+ * film and Explore page needs first, the nice-to-haves last.
+ */
+const COMMUNITY_SEARCH_PLAN =
+  "answer the must-haves first: (1) the community's own website, (2) its zoned elementary, middle and high schools, (3) the main grocery store, (4) the parks, trails and amenities nearest it; then dining and coffee; then everything else (errands, pets, fitness, civic). Do not let the budget run out before 1 to 4 are answered";
+
 /** A Claude answer in the shape the research steps read (phase1012). PURE. */
 function fromClaude(asked: ClaudeAnswer): ResearchAttempt {
   const usage = {
@@ -251,6 +258,7 @@ async function geminiResearch(opts: {
             model,
             label: `research ${opts.run.entity_id}`,
             search: mode === 'grounded',
+            searchPlan: COMMUNITY_SEARCH_PLAN,
             maxTokens: 32_000,
           }),
         );
