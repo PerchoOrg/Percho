@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 06:34 UTC — phase970: demo — question cards v5: the owner's Percho-V4 design laid into the feed; app work parked on a branch
+
+**Objective**: owner sent `Percho-V4.html` (his own design: a "Tune your feed" header with My picks, the question large, three answer looks — 2×2 photos, a scene over glyph rows, two photos side by side — a ringed tick on the answer chosen, and a foot of "Skip for now" that becomes "Next up · …" with an undo) and asked to build it into the app; mid-build: 「只是问题和tradeoff 卡 先出demo」.
+**Actions**:
+- App work so far saved on `wip/question-cards-v4-app` (`0dfd2b52`, pushed, NOT merged; first pushed as `phase968/…`, renamed when another session took 968 and 969): the bank's six (to-saturday grid, to-drive list, to-schools list as new; to-trees-vs-new-streets, to-home-kind, to-gate restyled as duo with his copy), seven folded questions `retired` (answers still score), list answers scored through existing `PlaceMatch`es with optional `against` (no weight change), `litOptions` in `pickPlaceQuestion`, drive figures from the places, dues worded "Around $X/mo", Search settles to-drive / to-schools, `QuestionGlyph.tsx`. mobile tsc clean, 114 test files / 1186 tests pass (question-effect covers every new answer on the 2026-12-07 pool).
+- Demo `apps/web/public/demos/question-cards-v5/index.html`: iPhone 15 feed geometry (block 106 at 90, card 371 × 541 at 206, films peeking, the tab bar); the two opening questions and the six trade-offs in his look, every one clickable — choose, tap again to clear, change, Skip, Undo, "Next up" opening a sheet of the real places for that answer (fixture names), My picks listing and changing every answer. His two scene SVGs inlined; four community covers (Laurel Springs, Waterhaven, The River Club, Woodmont) resized into the demo folder for the House/Townhome/Gated/Lower-fees photos.
+**Decisions (on the page)**: the question sits in the block above the card at 29 pt (his 34 does not fit the block's 106 pt; on an SE it moves into the card); the card has no edge; an answer no longer turns the page by itself (his foot needs the card to stay); "Next up" lists the places actually dealt next; the opening questions' supports and replies are my copy; system font, not DM Sans.
+**Next steps**: his word on the demo; then finish the UI on the wip branch (QuestionFace, the block's header, the sheets, feed wiring with the re-deal hold) under a fresh phase number.
+
 ## 2026-12-12 07:00 UTC — phase969: demo — address lookup (a home's address or Zillow link → its community → into a client's Picks)
 
 **Objective**: owner, after a pasted strategy proposal for the agent side (8 scenarios; "Address Lookup" ranked 4th): 「做地址查询 先设计」. He also corrected me — Community Picks is already OTA'd (33 + 34, 2026-12-11) and in 1.2.0; my memory file had it as "awaiting OTA".
