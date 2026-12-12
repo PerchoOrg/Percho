@@ -11,7 +11,8 @@ describe("coverCardUrl", () => {
 		).toMatch(/\/api\/photo\/cover\/a-1\/b\.jpg$/);
 	});
 	it("leaves any other picture as it is", () => {
-		const u = "https://x.supabase.co/storage/v1/object/public/listing-photos/a.jpg";
+		const u =
+			"https://x.supabase.co/storage/v1/object/public/listing-photos/a.jpg";
 		expect(coverCardUrl(u)).toBe(u);
 	});
 });

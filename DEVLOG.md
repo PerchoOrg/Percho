@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:20 UTC — phase999: the empty Saved tab's heart whole, its covers small
+
+**Objective**: owner on the dev client, phase996's empty Saved tab: 「爱心形状fix 并且这里的图片load好久」.
+**Found**: the heart was the fill font's, 1.18× the outline's and clipped by its own box — the same fault the save control had on 2026-11-25. The covers were the `community-covers` originals: the first three in the pool are 2.6 MB, 325 KB and 749 KB. The pool itself answers in ~0.3 s.
+**Actions**: `saved.tsx` — both hearts `matchOutline`. `/api/photo` gains a `cover` size (420×560, q72) that names its own bucket, `community-covers` (`lib/photos/sizes.ts`; the route reads `spec.bucket` else `listing-photos`). App: `coverCardUrl` (`lib/api/base.ts`, tested) sends a `community-covers` URL through it; anything else is left as it is.
+**Checks**: app tsc 0, vitest 1442, biome clean; web tsc 0, photos tests 4, biome clean.
+**Not seen on a device.** The feed's own cards still load the cover originals as posters — not touched here.
+
 ## 2026-12-12 18:00 UTC — phase998: demo — Search's box says what it can search
 
 **Objective**: owner: 「搜索页面上的提示重新设计 有点太宽泛了」, then 「我们也能搜home？ zipcode没试过 到底能搜啥？」.
