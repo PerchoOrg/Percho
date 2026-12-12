@@ -2,6 +2,7 @@
  * One question to the research model, answered as JSON (phase843) — for the
  * city pipeline's `profile` and `script` steps.
  */
+import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 import { GEMINI_API_BASE, postJson } from '@/lib/poi/tour-steps/research';
 
 /** A searching call reads a dozen pages before it answers. */
@@ -37,9 +38,20 @@ export async function askJson(
     model?: string;
   } = {},
 ): Promise<{ ok: true; value: unknown } | { ok: false; error: string }> {
+  const model = opts.model ?? process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
+  if (isClaudeModel(model)) {
+    const asked = await askClaude(prompt, { model, label: 'askJson', search: opts.grounded });
+    if (!asked.ok) return asked;
+    const value = jsonIn(asked.text);
+    return value === null
+      ? {
+          ok: false,
+          error: `no JSON in the answer (${asked.text.length} chars): ${asked.text.slice(-160)}`,
+        }
+      : { ok: true, value };
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, error: 'GEMINI_API_KEY not set' };
-  const model = opts.model ?? process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
   try {
     const res = await postJson(
       `${GEMINI_API_BASE}/${model}:generateContent`,
@@ -112,6 +124,24 @@ export async function askLong(
     seconds: Math.round((Date.now() - started) / 1000),
     continued,
   });
+  if (isClaudeModel(opts.model)) {
+    const asked = await askClaude(prompt, {
+      model: opts.model,
+      label: 'askLong',
+      search: opts.grounded,
+      maxTokens: 128_000,
+    });
+    usage.input = asked.usage.input + asked.usage.cacheRead + asked.usage.cacheWrite;
+    usage.output = asked.usage.output;
+    if (!asked.ok) return done({ ok: false as const, error: asked.error });
+    const value = jsonIn(asked.text);
+    return value === null
+      ? done({
+          ok: false as const,
+          error: `no JSON in the answer (${asked.text.length} chars): ${asked.text.slice(0, 120)} … ${asked.text.slice(-160)}`,
+        })
+      : done({ ok: true as const, value });
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return done({ ok: false as const, error: 'GEMINI_API_KEY not set' });
   let text = '';
