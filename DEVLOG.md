@@ -22,6 +22,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:34 UTC — phase990: subtitles on city and community films; the kind as a tag before the name
+
+_Planned as phase989, which another session merged first; renumbered before merging._
+
+**Objective**: owner 「做」 to the build plan after the design rounds (phase975–986): subtitles = the narrator's words, on by default with a Settings switch (「a」); on the feed card they take the name's place (the block above names it); the kind moves to the block as a deep-green tag with a pointed right end (「b」 off `/demos/film-subtitles-v8`); the grey words stay at the row's right end, on a second line when the name is long (「这个小字要放到最右边」).
+**Actions**:
+- Worker: `render_narration(cues=…)` cuts each placed line into phrases (`captions.line_cues`, 52 characters, at punctuation, boundaries moved onto the voice's own pauses ≥0.18 s) on the film's clock; the ready patch writes `narration.cues` (`captions.film_narration`: replaced when re-voiced, dropped when nothing was voiced, kept on a cut whose sound was kept — the web re-cut copies the narration with them). No migration. Tests: `test_captions.py` 14.
+- `scripts/render-worker/backfill_film_cues.py` — for films on show: lines from the kept voice files (phase594), placed as the worker places them, then each line found in the film's own sound (cross-correlation); writes only when every line is within 0.15 s. `--playing` takes each community's / city's newest ready cut of Percho's own. Dry run on Waterhaven (86beac63): 6 lines within 0.01 s, 17 cues.
+- Web: `lib/feed/film-subtitles.ts` turns cues into fractions of the film (`filmSeconds` in `tour-segments.ts`; Stream durations match to 0.01 s on Waterhaven 61.63 / Woodstock 100.0); `subtitles` on the feed's community and city cards, `GET /api/mobile/community/<slug>` and `/city/<slug>`. Reads `cues:narration->cues` only — the feed reads every ready film per request and the script text is not needed. Percho's films only, never a Spotlight. Shared type `@percho/shared/subtitles` (`FilmSubtitle`, `subtitleAt`).
+- App: `CommunityFace` draws the phrase being spoken in the name's place (16/21 semibold white, shadow, two lines tall) when `nameAbove` — the feed passes `blockNamesCard` (a community with named figures or in its deck; a city on the feed) — and the switch is on and the film has subtitles; otherwise the tag and name as before. `TourHero` (community and city pages) draws them over the place label for Percho's own film. `PlaceBlock` named row: the kind tag (24 pt, 12.3 pt white word, deep green, border-triangle point), the name, the grey words at the right; when they do not fit beside the name they go to a second right-aligned line grown into the room above (negative top margin), so the figures and the card do not move. Settings: "Subtitles" switch (`state/subtitles.ts`, persisted, on). Two source-text guard tests widened for the two-line subtitle and the tag's fill.
+**Correction to phase984**: Millwater's Stream 1033b8f7… is its newest cut's `body_stream_uid`, not a missing row.
+**Not done / risks**: no OTA yet; the app part is on Metro for his look. Signed out, Settings cannot be reached and subtitles stay on. Phrase timing inside a line is by letters where the voice does not pause. Shared video files carry no subtitles; the website shows none. Films cut before phase594 have no kept lines and get no subtitles until they are re-voiced.
+**Next steps**: restart the render workers; backfill Waterhaven with `--apply` and check the API; his look on Metro; then `--playing --apply` for both tables and the OTA on his word.
+
 ## 2026-12-12 08:26 UTC — phase989: the questions in a row at the start, each answer turning the page; the guide one thing a step; a guide for the Agent tab
 
 **Objective**: owner on `/demos/questions-and-guide-v1` (phase987): 「全部」 — why, the budget and the six trade-offs all asked one after another at the start — and 「剩下可以」 for the rest: an answer turns the page by itself, the feed's guide lights one control a step, the Agent tab gets a guide.
