@@ -32,6 +32,7 @@ import type {
 	FeedCardV3,
 	FunnelStage,
 	ListingCardV3,
+	QuestionOptionV3,
 	SideMatch,
 	TradeoffCardV3,
 	TradeoffSideV3,
@@ -898,7 +899,7 @@ function withFigure(
 			? `Lots around ${mid < 0.1 ? mid.toFixed(2) : mid.toFixed(1)} acre`
 			: key === "homeSqft"
 				? `Homes around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`
-				: `Dues around $${Math.round(mid / 10) * 10} a month`;
+				: `Around $${Math.round(mid / 10) * 10}/mo`;
 	return { ...side, support };
 }
 
@@ -1108,6 +1109,17 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
 		if (question.asks !== undefined && asked.has(question.asks)) continue;
 
+		// A question of three or four answers (phase968): weighed as a door
+		// question is, answer by answer.
+		if (question.options !== undefined) {
+			const lit = litOptions(question, among, ctx.score, settled);
+			if (lit !== null && lit.gain > bestGain) {
+				bestGain = lit.gain;
+				best = lit.card;
+			}
+			continue;
+		}
+
 		let card: TradeoffCardV3 | null = question;
 		if (question.left.place?.field === "corridor") {
 			// Not of someone who has said which part of Atlanta: the highways
@@ -1159,6 +1171,77 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		}
 	}
 	return best;
+}
+
+/**
+ * A place question with three or four answers (phase968), ready to ask, and
+ * what asking it would move — or null, and then it is not asked. The rules
+ * of a door question, answer by answer:
+ *
+ *   · every answer that asks something stands for at least `SIDE_MIN`
+ *     places where the buyer could land; an answer that asks nothing
+ *     ("I work from home") stands for none and is always there;
+ *   · never once the likes have settled what one of its answers asks;
+ *   · a picture question has a picture for every answer.
+ *
+ * What it moves is a door question's measure stretched to n answers: the
+ * smallest answer's share of them, times n / 2 (so an even split scores as
+ * an even pair of doors does), times how much of what is left they cover.
+ */
+function litOptions(
+	question: TradeoffCardV3,
+	pool: readonly ItemFeatures[],
+	score: ScoreContext,
+	settled: (tag: string) => boolean,
+): { card: TradeoffCardV3; gain: number } | null {
+	if (pool.length === 0) return null;
+	const counts: number[] = [];
+	const covered = new Set<string>();
+	const options: QuestionOptionV3[] = [];
+	for (const option of question.options ?? []) {
+		const match = option.place;
+		if (option.open || match === undefined) {
+			options.push(option);
+			continue;
+		}
+		if (
+			(match.field === "tag" || match.field === "notTag") &&
+			settled(match.tag)
+		) {
+			return null;
+		}
+		if (question.look === "grid" && option.frame === undefined) return null;
+		const on = pool.filter((f) => placeMatches(f, match, score));
+		if (on.length < SIDE_MIN) return null;
+		counts.push(on.length);
+		for (const f of on) covered.add(f.id);
+		options.push(withOptionFigure(option, on));
+	}
+	if (counts.length < 2) return null;
+	const sum = counts.reduce((a, b) => a + b, 0);
+	const even = (Math.min(...counts) / sum) * (counts.length / 2);
+	const gain = even * Math.min(1, (covered.size / pool.length) * 1.5);
+	return { card: { ...question, options }, gain };
+}
+
+/** An answer's third line from the places it brings (`QuestionOptionV3.figure`). */
+function withOptionFigure(
+	option: QuestionOptionV3,
+	places: readonly ItemFeatures[],
+): QuestionOptionV3 {
+	if (option.figure === undefined) return option;
+	const key = option.figure;
+	const mid = middle(
+		places.flatMap((f) => {
+			const v = f[key];
+			return v === undefined ? [] : [v];
+		}),
+	);
+	if (mid === null) return option;
+	return {
+		...option,
+		detail: `Around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`,
+	};
 }
 
 /**

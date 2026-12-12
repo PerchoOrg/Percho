@@ -155,7 +155,17 @@ export function profileOf(
 			// A list question (phase759). A price band places the price as the
 			// two-figure budget did — at its middle; the rest are conditions,
 			// counted on the phone (`opening.ts`), and say nothing to the score.
-			const where = q.options.find((o) => o.id === a.option)?.where;
+			const option = q.options.find((o) => o.id === a.option);
+			// A place question's answer (phase968) counts as a door does: for
+			// the places it asks for, half against what it turned from.
+			if (option?.place !== undefined && !option.open) {
+				answers.push({
+					chosen: { place: option.place },
+					...(option.against ? { other: { place: option.against } } : {}),
+				});
+				continue;
+			}
+			const where = option?.where;
 			if (where?.field === "priceBand") {
 				const value = bandMiddle(where.from, where.to);
 				answers.push({
