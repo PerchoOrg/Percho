@@ -89,6 +89,7 @@ import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
 import { colors, feedHeader, fonts } from "../../theme/tokens";
 import { BackDisc } from "../page-bar/PageBar";
+import { QuestionHeader } from "./QuestionHeader";
 
 /**
  * "Header left = existing card left + 8", the handoff's rule for anything
@@ -229,6 +230,8 @@ interface PlaceBlockProps {
 	onOpenCell?: (cell: GlanceCell) => void;
 	/** A trade-off's "You tab": where the answers are kept and changed. */
 	onOpenYou?: () => void;
+	/** A question card's "My picks" (phase979): every answer, to change. */
+	onOpenPicks?: () => void;
 }
 
 export function PlaceBlock({
@@ -237,6 +240,7 @@ export function PlaceBlock({
 	onOpenMap,
 	onOpenCell,
 	onOpenYou,
+	onOpenPicks,
 	onBack,
 	header,
 }: PlaceBlockProps) {
@@ -251,6 +255,23 @@ export function PlaceBlock({
 		onOpenMap === undefined
 			? 0
 			: (mapWidth || MAP_WIDTH * k) + PLACE_MAP_GAP * k;
+
+	// A question card (phase979): the owner's header over the question
+	// (`QuestionHeader`). Where the screen has room for one row only, the
+	// question goes into the card (`QuestionFace`'s `titled`).
+	if (header === undefined && model.tune !== null) {
+		return (
+			<View style={styles.wrap}>
+				<QuestionHeader
+					title={model.tune.title}
+					withTitle={facts}
+					k={k}
+					edge={EDGE * k}
+					{...(onOpenPicks ? { onOpenPicks } : {})}
+				/>
+			</View>
+		);
+	}
 
 	// A community's or a city's card on the feed: its name, where it is, its
 	// three figures. Map is on the place's Explore page, not here.

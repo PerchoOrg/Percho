@@ -601,7 +601,7 @@ describe("place questions (phase427)", () => {
 		expect(order.indexOf("trees")).toBeLessThan(12);
 	});
 
-	it("are the seven the owner was shown, the three of phase741 and the opening's seven", () => {
+	it("are the seven the owner was shown, the three of phase741, the opening's seven and phase968's three", () => {
 		expect(
 			TRADEOFFS.filter((t) => t.places)
 				.map((t) => t.id)
@@ -617,11 +617,14 @@ describe("place questions (phase427)", () => {
 			"to-budget",
 			"to-closer-vs-more",
 			"to-club",
+			"to-drive",
 			"to-gate",
 			"to-highway",
 			"to-home-kind",
 			"to-outside-the-gate",
 			"to-quiet-vs-walkable",
+			"to-saturday",
+			"to-schools",
 			"to-side",
 			"to-trees-vs-new-streets",
 		]);
@@ -776,6 +779,29 @@ describe("place questions (phase427)", () => {
 		]);
 	});
 
+	it("counts an answer of a list or picture card as a door, an open one not at all (phase979)", () => {
+		const said = (id: string, option: string) =>
+			profileOf(applyOption(EMPTY_SIGNALS, question(id), option)).answers;
+		// For the places it asks for, half against what it turned from.
+		expect(said("to-drive", "highway")).toEqual([
+			{
+				chosen: { place: { field: "minutes", op: "lte", value: 8 } },
+				other: { place: { field: "minutes", op: "gte", value: 13 } },
+			},
+		]);
+		// A picture answer asks for its places and turns from none.
+		expect(said("to-saturday", "trails")).toEqual([
+			{ chosen: { place: { field: "tag", tag: "trails" } } },
+		]);
+		// Schools in three steps: the middle one a lift, never a push down.
+		expect(said("to-schools", "some")).toEqual([
+			{ chosen: { place: { field: "grade", op: "lte", value: 2 } } },
+		]);
+		// "I work from home" and "Not a factor" narrow nothing.
+		expect(said("to-drive", "remote")).toEqual([]);
+		expect(said("to-schools", "none")).toEqual([]);
+	});
+
 	it("lifts the side chosen and lowers the other by half", () => {
 		const s = answer(EMPTY_SIGNALS, "to-highway", "right");
 		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(
@@ -852,10 +878,19 @@ describe("asking a place question (generateFeed)", () => {
 		expect(cards.some((c) => c.kind === "tradeoff")).toBe(true);
 	});
 
-	it("deals a trade-off with both doors pictured", () => {
+	it("deals a trade-off pictured — both doors, or every answer of a picture card", () => {
 		const q = deal(pastOpening(EMPTY_SIGNALS), 7)[6];
 		expect(q?.kind).toBe("tradeoff");
 		if (q?.kind !== "tradeoff") return;
+		if (q.options !== undefined) {
+			// phase968: four pictures, or a list under its own picture.
+			if (q.look === "grid") {
+				for (const o of q.options) expect(o.frame, o.id).toBeDefined();
+			} else {
+				expect(q.scene, q.id).toBeDefined();
+			}
+			return;
+		}
 		const l = q.left.photos?.length ?? 0;
 		expect(l).toBeGreaterThanOrEqual(2);
 		expect(q.right.photos?.length).toBe(l);

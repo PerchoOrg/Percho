@@ -468,7 +468,7 @@ export interface TradeoffSideV3 {
 	 * A figure the door's second line says of the places on this side, worked
 	 * out when the card is dealt (phase741): the middle lot ("Lots around 0.4
 	 * acre"), the middle home ("Homes around 2,400 sq ft"), the middle dues
-	 * ("Dues around $240 a month"). What the choice costs or buys, in the
+	 * ("Around $240/mo"). What the choice costs or buys, in the
 	 * catalogue's own numbers. With too few places to say, `support` stands.
 	 */
 	figure?: "lotAcres" | "homeSqft" | "dues";
@@ -479,6 +479,10 @@ export interface TradeoffSideV3 {
 	 * none and keeps its unlit field.
 	 */
 	frames?: readonly string[];
+	/** What comes next once this door is chosen — "New construction" (phase968). */
+	next?: string;
+	/** One line on what choosing it does, for the "Up next" sheet (phase968). */
+	note?: string;
 
 	/**
 	 * What this door shows: up to three DETAIL photos, never a listing hero
@@ -525,7 +529,43 @@ export interface QuestionOptionV3 {
 	support?: string;
 	/** Absent: the option narrows nothing ("Nowhere in particular"). */
 	where?: OptionMatch;
+	/**
+	 * A place question's answer (phase968): what choosing it asks of a place,
+	 * read by the score as a door's `place` is. `against` is what it counts
+	 * half against, as the door not chosen does — absent, it counts against
+	 * nothing.
+	 */
+	place?: PlaceMatch;
+	against?: PlaceMatch;
+	/** Narrows nothing: "I work from home". Counted for and against no place. */
+	open?: true;
+	/** The photograph a picture question's answer shows (a film frame). */
+	frame?: string;
+	/** Where in the frame to hold, as a share of its height (0 top, 1 foot). */
+	focusY?: number;
+	/** The glyph a list answer wears (`QuestionGlyph`). */
+	glyph?: QuestionGlyphName;
+	/** A third line under `support`: "Around 2,400 sq ft". */
+	detail?: string;
+	/**
+	 * A figure the third line says of the places this answer brings, worked
+	 * out when the card is dealt, as a door's `figure` is: the middle home.
+	 */
+	figure?: "homeSqft";
+	/** What comes next once it is chosen — "Lakes and trails" (`QuestionFace`). */
+	next?: string;
 }
+
+/** The glyphs a list question's answers wear (`components/cards/QuestionGlyph`). */
+export type QuestionGlyphName =
+	| "highway"
+	| "house"
+	| "laptop"
+	| "school"
+	| "book"
+	| "leaf"
+	| "key"
+	| "compass";
 
 export interface TradeoffCardV3 {
 	kind: "tradeoff";
@@ -585,6 +625,21 @@ export interface TradeoffCardV3 {
 	 * one question, and one of them is asked.
 	 */
 	asks?: string;
+	/**
+	 * How the card is drawn (phase968, the owner's `Percho-V4.html`): four
+	 * pictures in a square (`grid`), a picture over a list of answers with
+	 * glyphs (`list`), or two pictures side by side (`duo`). Absent: the
+	 * older faces — `TradeoffFace`'s doors, `OptionsFace`'s buttons.
+	 */
+	look?: "grid" | "list" | "duo";
+	/** The question as the card sets it, its line break included. */
+	title?: string;
+	/** The line under it. */
+	hint?: string;
+	/** Its name on "My picks": "Weekends". */
+	topic?: string;
+	/** The picture over a `list` card's answers. */
+	scene?: "commute" | "school";
 }
 
 export type FeedCardV3 =

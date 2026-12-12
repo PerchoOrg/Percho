@@ -140,10 +140,12 @@ describe("the questions Search has answered", () => {
 			"q-budget",
 			"q-schools",
 			"to-club",
+			"to-drive",
 			"to-gate",
 			"to-highway",
 			"to-hoa",
 			"to-home-kind",
+			"to-schools",
 			"to-side",
 			"to-trees-vs-new-streets",
 		]);
@@ -174,9 +176,9 @@ describe("the questions Search has answered", () => {
 		};
 		const after = ask(kinds);
 		expect(after).not.toContain("to-home-kind");
-		expect(after).not.toContain("q-schools");
+		expect(after).not.toContain("to-schools");
 		// Without the conditions, at least one of them is asked.
-		expect(asked.includes("to-home-kind") || asked.includes("q-schools")).toBe(
+		expect(asked.includes("to-home-kind") || asked.includes("to-schools")).toBe(
 			true,
 		);
 	});
