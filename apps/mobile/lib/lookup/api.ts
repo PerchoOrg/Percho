@@ -23,14 +23,35 @@ export type LookupResult = {
 	} | null;
 	/** Its card, when it has a film. */
 	card: PickTile | null;
-	/** The house itself, when it is an Active home on the feed there. */
+	/** The house itself, when it is an Active home in `listings` there (it opens in the app). */
 	home: PickHome | null;
+	/** The house from the FMLS feed, live, wherever it is (phase981); absent from an older server. */
+	forSale?: FeedHome | null;
 	/** Active homes on the feed in that community, the house included. */
 	homesHere: number;
 	/** The filmed communities nearest the house, nearest first. */
 	nearby: (PickTile & { miles: number })[];
 	/** The film of the city the house is in. */
 	city: PickTile | null;
+};
+
+/** A house for sale, as the FMLS feed has it (phase981). */
+export type FeedHome = {
+	key: string;
+	/** The FMLS number. */
+	mls: string | null;
+	/** "Active" or "Active Under Contract". */
+	status: string;
+	address: string;
+	/** "Alpharetta, GA 30022" */
+	place: string;
+	price: number | null;
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	/** The listing brokerage, shown beside the home as the IDX rules ask. */
+	office: string | null;
+	photos: string[];
 };
 
 const ANSWER_WITHIN_MS = 10_000;

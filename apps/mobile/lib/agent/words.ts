@@ -69,7 +69,13 @@ export const PICKS = {
  */
 export const LOOKUP = {
 	open: "Look up a home",
-	placeholder: "Address or Zillow link",
+	placeholder: "Paste a link or type an address",
+	/** What the field reads (phase981; owner: 「多说几个支持的格式 redfin啥的」). */
+	formats: [
+		"A home’s link from Zillow, Redfin, Realtor.com, Homes.com or Trulia",
+		"A link inside a message, pasted whole",
+		"A street address, like 850 Lake Medlock Dr, Alpharetta",
+	],
 	send: "Send to a client",
 	nearby: "Filmed nearby:",
 } as const;

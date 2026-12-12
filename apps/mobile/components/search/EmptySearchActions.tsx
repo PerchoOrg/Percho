@@ -95,6 +95,7 @@ export function EmptySearchActions({
 	requested,
 	onRequested,
 	known,
+	side = false,
 }: {
 	query: string;
 	placeKind?: "city" | "community";
@@ -111,6 +112,11 @@ export function EmptySearchActions({
 	onRequested: () => void;
 	/** Where the request goes, already known (the address lookup): nothing is asked. */
 	known?: RequestWhere;
+	/**
+	 * The two buttons side by side (phase981; owner, on the address lookup:
+	 * 「下面两个button并列」), the camera's shorter words, the line under both.
+	 */
+	side?: boolean;
 }) {
 	const isCity = placeKind === "city";
 	const q = query.trim();
@@ -125,6 +131,10 @@ export function EmptySearchActions({
 	// The camera button knows the community once the requester has said it.
 	const shootName = placeName ?? choice?.name;
 	const shootCommunityId = placeCommunityId ?? choice?.id;
+
+	const spotlightLine = isAgent
+		? `Turn them into a ${SPOTLIGHT.one} with your name on it`
+		: `Agents: turn them into a ${SPOTLIGHT.one} with your name on it`;
 
 	const request = () => {
 		if (requested) return;
@@ -184,68 +194,72 @@ export function EmptySearchActions({
 					</Pressable>
 				</View>
 			)}
-			<Pressable
-				style={[
-					styles.btn,
-					styles.primary,
-					(requested || (asks && !choice)) && styles.doneBtn,
-				]}
-				onPress={request}
-				disabled={requested || sending || (asks && !choice)}
-				accessibilityRole="button"
-			>
-				<Text
-					style={[
-						styles.label,
-						styles.primaryLabel,
-						(requested || (asks && !choice)) && styles.doneLabel,
-					]}
-					numberOfLines={1}
-				>
-					{requested
-						? "Requested ✓"
-						: sending
-							? "Sending…"
-							: isCity
-								? "Request this city"
-								: choice
-									? `Request ${choice.name}`
-									: known && placeName
-										? `Request ${placeName}`
-										: "Request this community"}
-				</Text>
-			</Pressable>
-			{isCity ? null : (
+			<View style={side ? styles.sideRow : styles.stack}>
 				<Pressable
-					style={[styles.btn, styles.secondary]}
-					onPress={() =>
-						router.push(
-							takePhotosRoute({
-								signedIn: !!session,
-								agent: isAgent,
-								q,
-								communityId: shootCommunityId,
-								name: shootName,
-							}),
-						)
-					}
+					style={[
+						styles.btn,
+						styles.primary,
+						side && styles.half,
+						(requested || (asks && !choice)) && styles.doneBtn,
+					]}
+					onPress={request}
+					disabled={requested || sending || (asks && !choice)}
 					accessibilityRole="button"
 				>
-					<View style={styles.shootRow}>
-						<CameraGlyph />
-						<Text
-							style={[styles.label, styles.secondaryLabel, styles.shootLabel]}
-						>
-							{`Take photos or videos of ${shootName ?? "this community"}`}
-						</Text>
-					</View>
-					<Text style={styles.shootSub}>
-						{isAgent
-							? `Turn them into a ${SPOTLIGHT.one} with your name on it`
-							: `Agents: turn them into a ${SPOTLIGHT.one} with your name on it`}
+					<Text
+						style={[
+							styles.label,
+							styles.primaryLabel,
+							(requested || (asks && !choice)) && styles.doneLabel,
+						]}
+						numberOfLines={side ? 2 : 1}
+					>
+						{requested
+							? "Requested ✓"
+							: sending
+								? "Sending…"
+								: isCity
+									? "Request this city"
+									: choice
+										? `Request ${choice.name}`
+										: known && placeName
+											? `Request ${placeName}`
+											: "Request this community"}
 					</Text>
 				</Pressable>
-			)}
+				{isCity ? null : (
+					<Pressable
+						style={[styles.btn, styles.secondary, side && styles.half]}
+						onPress={() =>
+							router.push(
+								takePhotosRoute({
+									signedIn: !!session,
+									agent: isAgent,
+									q,
+									communityId: shootCommunityId,
+									name: shootName,
+								}),
+							)
+						}
+						accessibilityRole="button"
+					>
+						<View style={styles.shootRow}>
+							<CameraGlyph />
+							<Text
+								style={[styles.label, styles.secondaryLabel, styles.shootLabel]}
+							>
+								{side
+									? "Take photos or videos"
+									: `Take photos or videos of ${shootName ?? "this community"}`}
+							</Text>
+						</View>
+						{side ? null : <Text style={styles.shootSub}>{spotlightLine}</Text>}
+					</Pressable>
+				)}
+			</View>
+			{side && !isCity ? (
+				<Text style={styles.shootSub}>{spotlightLine}</Text>
+			) : null}
 		</View>
 	);
 }
@@ -343,6 +357,9 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 	primary: { backgroundColor: colors.cta },
+	stack: { gap: 10 },
+	sideRow: { flexDirection: "row", gap: 10, alignItems: "stretch" },
+	half: { flex: 1, justifyContent: "center", paddingHorizontal: 10 },
 	secondary: {
 		borderWidth: 1,
 		borderColor: colors.cta,

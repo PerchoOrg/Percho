@@ -66,12 +66,20 @@ export default function LookupScreen() {
 						}}
 						onPress={() => go(text)}
 					/>
-				) : text.trim().length > 0 ? (
-					<Text style={styles.hint}>
-						Paste a Zillow, Redfin, Realtor.com, Homes.com or Trulia link, or
-						type the street address.
-					</Text>
-				) : null}
+				) : (
+					<View style={styles.formats}>
+						<Text style={styles.formatsHead}>
+							{text.trim().length > 0
+								? "That isn’t a link or an address we can read. This works:"
+								: "This works:"}
+						</Text>
+						{LOOKUP.formats.map((f) => (
+							<Text key={f} style={styles.format}>
+								· {f}
+							</Text>
+						))}
+					</View>
+				)}
 
 				{mine && recent.length > 0 ? (
 					<>
@@ -106,7 +114,13 @@ const styles = StyleSheet.create({
 		marginTop: 4,
 	},
 	found: { marginTop: 8 },
-	hint: { ...textStyles.footnote, color: colors.ink2, marginTop: 10 },
+	formats: { marginTop: 12, gap: 4 },
+	formatsHead: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink2,
+	},
+	format: { ...textStyles.footnote, color: colors.ink2 },
 	head: {
 		...textStyles.sectionHead,
 		color: colors.ink,
