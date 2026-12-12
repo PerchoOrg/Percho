@@ -17,6 +17,10 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-12
+- App: Woodstock is the newest city, with its own city tour — downtown by the railroad, Olde Rope Mill Park on the Little River, the amphitheater and Dupree Park, the neighborhoods and what homes cost, the drive to Atlanta and the high schools; its Tools include Redfin, Trulia and Homes.com
+- City tours: map pins drawn over a photo are now painted out before the photo is used
+
 ### 2026-12-11
 - App: in Saved, List shows the same words as Grid, with the photo and its Community / City / Home label beside them; the City view is now a list of cities inside Filter, so you can narrow your saves to one city
 - App: Search and Saved now show every community, city and home the same way: its name, where it is, then its price in green and its key figures. A community shows the same price range everywhere, and its kind is a small "Community" / "City" / "Home" label
