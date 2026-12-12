@@ -39,6 +39,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      address_lookups: {
+        Row: {
+          address: string | null
+          community_id: string | null
+          created_at: string
+          filmed: boolean
+          from_link: boolean
+          id: string
+          lat: number | null
+          lng: number | null
+          q: string
+          source: string
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          community_id?: string | null
+          created_at?: string
+          filmed?: boolean
+          from_link?: boolean
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          q: string
+          source: string
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          community_id?: string | null
+          created_at?: string
+          filmed?: boolean
+          from_link?: boolean
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          q?: string
+          source?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "address_lookups_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_film_media: {
         Row: {
           bytes: number | null

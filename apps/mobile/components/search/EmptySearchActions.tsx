@@ -32,6 +32,11 @@
  *     fixed pin. The point goes with the request; it may also go without.
  *   · every way of sending asks a signed-out user to sign in first. `/auth`
  *     closes back onto this search, words and candidates as they were.
+ *
+ * The address lookup (phase977) draws the same two buttons under a home
+ * whose community has no film, or that is in none (owner: 「给request/spotlight
+ * 选项和搜不到一致」). There the place is already known — `known` — so nothing
+ * is asked: the request goes with that community, or with the home's point.
  */
 import { router } from "expo-router";
 import { useState } from "react";
@@ -89,6 +94,7 @@ export function EmptySearchActions({
 	onPlacePin,
 	requested,
 	onRequested,
+	known,
 }: {
 	query: string;
 	placeKind?: "city" | "community";
@@ -103,6 +109,8 @@ export function EmptySearchActions({
 	onPlacePin: () => void;
 	requested: boolean;
 	onRequested: () => void;
+	/** Where the request goes, already known (the address lookup): nothing is asked. */
+	known?: RequestWhere;
 }) {
 	const isCity = placeKind === "city";
 	const q = query.trim();
@@ -113,14 +121,15 @@ export function EmptySearchActions({
 
 	const { sending, send, signedIn } = useSendRequest(q, onRequested);
 	const choice = candidates.find((c) => c.id === picked && !c.slug);
-	const asks = !isCity && !requested && candidates.length > 0;
+	const asks = !known && !isCity && !requested && candidates.length > 0;
 	// The camera button knows the community once the requester has said it.
 	const shootName = placeName ?? choice?.name;
 	const shootCommunityId = placeCommunityId ?? choice?.id;
 
 	const request = () => {
 		if (requested) return;
-		if (isCity) void send();
+		if (known) void send(known);
+		else if (isCity) void send();
 		else if (choice) void send({ communityId: choice.id });
 		else if (signedIn()) onPlacePin();
 	};
@@ -201,7 +210,9 @@ export function EmptySearchActions({
 								? "Request this city"
 								: choice
 									? `Request ${choice.name}`
-									: "Request this community"}
+									: known && placeName
+										? `Request ${placeName}`
+										: "Request this community"}
 				</Text>
 			</Pressable>
 			{isCity ? null : (

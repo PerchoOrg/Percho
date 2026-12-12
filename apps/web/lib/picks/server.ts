@@ -216,6 +216,11 @@ async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], hom
   });
 }
 
+/** Filmed communities as tiles, every Active home counted — the address lookup's cards (phase977). */
+export async function communityTiles(ids: readonly string[]): Promise<PickTile[]> {
+  return ids.length === 0 ? [] : tilesFor(ids, [], await activeHomes(ids));
+}
+
 /**
  * The filmed cities, as tiles (phase916): those named in the conditions, or
  * every one when none is named. A city without a film is not offered.
@@ -225,7 +230,7 @@ export async function previewCities(filters: Pick<PickFilters, 'where'>): Promis
   return filters.where.length === 0 ? all : all.filter((c) => filters.where.includes(c.name));
 }
 
-async function filmedCities(): Promise<PickTile[]> {
+export async function filmedCities(): Promise<PickTile[]> {
   const [{ cities }, site] = await Promise.all([
     loadCatalogue({ stage: AGENT_STAGE, homes: false }),
     fetchSiteData(),
