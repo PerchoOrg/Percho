@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:45 UTC — phase973: Braselton on show (v3, 02dcace1)
+
+**Objective**: owner on v3: 「上线」.
+**Actions**: `film:review live braselton-ga --city` from the reference worktree (pulled to a4a1923f) → "on show — 02dcace1" (Stream a2ff5dbb…); the city went active with it; "page after the film whole — Tools, limits, every highlight with a photo and a sentence".
+**Checked on production** (`/api/mobile/city/braselton-ga`): served Stream a2ff5dbb; 19 Tools (Redfin, Trulia, Homes.com among them); hazards and everyday places present; rankings none.
+**Noticed, not changed**: thin kinds — Outdoors 3, Groceries & errands 3, Schools 3 (`city:around --fill` costs Google lookups, awaits his word). `allSchools` holds one school (West Jackson Elementary, 0.3 mi) against Woodstock's 22 — Braselton's four counties and school systems are not read; the film itself names West Jackson Middle and Mill Creek High. v1's other findings stay in the film (Riverstone roof under "74%", Del Webb named twice, the drive said from Laurel Park, "by the parking deck", the Golf Club line opening on the winery).
+**Next steps**: Hoschton, the next city by the approved order, when he names it.
+
 ## 2026-12-12 07:30 UTC — phase972: demo — address lookup v2: the Agent tab in two looks; no film → filmed nearby, then Search's own two buttons
 
 **Objective**: owner on `/demos/address-lookup-v1`: 「agent页有点乱重新设计一下 search页没问题 / 没片子就用附近的替代 然后给request/spotlight选项和搜不到一致」.
