@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:00 UTC — phase998: demo — Search's box says what it can search
+
+**Objective**: owner: 「搜索页面上的提示重新设计 有点太宽泛了」, then 「我们也能搜home？ zipcode没试过 到底能搜啥？」.
+**Found** (production `GET /api/mobile/search?listings=0`, as the app sends it): a city (Suwanee → the city, 9 communities, Suwanee Elementary), a community (Medlock Bridge; a misspelling gets candidates), a school (Lambert → Lambert High School), a ZIP (30024 → 10 communities, 16 schools; 30097 → 4, 9) and, through `use-lookup-preview` (phase977), a street address → the community it is in. Not homes by keyword: `LISTINGS_IN_APP = false` makes Search send `listings=0`, so "Suwanee" shows no Homes group; the server can. Not counties ("Forsyth" finds only schools by name) or conditions ("4 bedroom", "pool"). With the box focused and no past searches, nothing shows under it — the "Try" examples of phase410 were replaced by Recent in phase744.
+**Actions**: `apps/web/public/demos/search-hint-v1/index.html` — the table above; now ("I want to know about…"); A: placeholder "City, community, school or ZIP" (measured at the box's width: with "address" added it clips once the × shows, so the address goes unwritten — it still searches); B (my pick): A + under a focused empty box "You can search" with City Suwanee / Community Medlock Bridge / School Lambert High School / ZIP 30024 tappable and Address as a line, and with past searches Recent first and the examples folded to one line; C: a placeholder rotating "Try “Suwanee”" … every 2.5 s.
+**Next steps**: his pick; also whether the feed guide's Search line ("Find places by budget, schools and the commute.") changes with it.
+
 ## 2026-12-12 17:39 UTC — phase997: subtitles one full line, no punctuation; their baseline on Explore's word
 
 **Objective**: owner on Waterhaven's subtitles on the dev client: 「字幕距离下面的progress 和 explore保持一致 并且能不能尽量一行写满 不用逗号啥的」.
