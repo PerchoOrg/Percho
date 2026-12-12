@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:29 UTC — phase1009: the card's name row — the tag and name in one place, the grey words and Map always on the second line
+
+**Objective**: owner 「P2」 off `/demos/card-name-row-v6` (phase1002–1008): the tag and name no longer move with the name's length; line two at the right holds the grey words and Map — no outline, a solid pin.
+**Actions**: `apps/mobile/components/feed/PlaceBlock.tsx` — `NamedLine` no longer measures: the tag + name line is placed at a fixed centre 5 above the place row's top (where phase990's wrapped line sat), the second line at 20–46 with the grey words and, when the feed passes `onOpenMap`, "Map" (13.5/700 green) after a solid deep-green pin with a white dot (`solidPin*`, 15 tall); hit area 44 high. The name alone on its line shrinks to 0.55 as before. In a place's own deck the feed passes no Map (phase829) and the back disc is centred on the name's line. The header's accessibility label covers tag, name and grey words; Map is its own button. `theme/place-block.test.ts`: five Pressables; Map only when given; the name's line placed with no `onLayout`/`marginTop`. RELEASE bullet.
+**Checks**: mobile vitest 136 files / 1443 tests; biome clean on both files; tsc clean except `lib/push/device.ts` — `expo-notifications` / `expo-application` absent from the borrowed ws3 `node_modules` (deps linked from ws3 for the run, `@percho/shared` to this tree; links removed). Not drawn on a device yet.
+**Next steps**: on his phone through Metro; not OTA'd — on his word.
+
 ## 2026-12-12 18:27 UTC — phase1005.1: production OTA — subtitles, the kind tag and the Settings switch (33 and 34, narrow)
 
 **Objective**: owner: 「ota全部」 after the 13 re-cuts went on show.
