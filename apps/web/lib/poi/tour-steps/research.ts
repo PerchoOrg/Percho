@@ -8,6 +8,7 @@
  * 100-330 s — see `researchWithFallback`.)
  */
 import { request } from 'node:https';
+import { type ClaudeAnswer, askClaude, isClaudeModel } from '@/lib/ai/claude';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
 import { askLong } from '@/lib/cities/ask';
 import {
@@ -43,6 +44,17 @@ export interface ResearchAttempt {
   text: string;
   error?: string;
   usage?: { input_tokens?: number; output_tokens?: number };
+}
+
+/** A Claude answer in the shape the research steps read (phase1009). PURE. */
+function fromClaude(asked: ClaudeAnswer): ResearchAttempt {
+  const usage = {
+    input_tokens: asked.usage.input + asked.usage.cacheRead + asked.usage.cacheWrite,
+    output_tokens: asked.usage.output,
+  };
+  return asked.ok
+    ? { ok: true, text: asked.text, usage }
+    : { ok: false, text: '', error: asked.error, usage };
 }
 
 /**
@@ -120,9 +132,14 @@ export async function askFromMemory(
   prompt: string,
   maxOutputTokens: number,
 ): Promise<ResearchAttempt> {
+  const model = process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
+  if (isClaudeModel(model)) {
+    return fromClaude(
+      await askClaude(prompt, { model, label: 'askFromMemory', maxTokens: maxOutputTokens * 4 }),
+    );
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, text: '', error: 'GEMINI_API_KEY not set' };
-  const model = process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
   try {
     const res = await postJson(
       `${GEMINI_API_BASE}/${model}:generateContent`,
@@ -186,7 +203,8 @@ async function geminiResearch(opts: {
   // gemini-3.1-pro-preview to try Pro once its capacity settles.
   const model = process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return { ok: false, text: '', error: 'GEMINI_API_KEY not set' };
+  if (!key && !isClaudeModel(model))
+    return { ok: false, text: '', error: 'GEMINI_API_KEY not set' };
   const prompt = opts.prompt;
   const url = `${GEMINI_API_BASE}/${model}:generateContent`;
   const startedAt = new Date().toISOString();
@@ -227,10 +245,20 @@ async function geminiResearch(opts: {
   const agentsDone: string[] = [];
   for (const { name, temperature } of AGENTS) {
     const call = async (mode: ResearchMode): Promise<ResearchAttempt> => {
+      if (isClaudeModel(model)) {
+        return fromClaude(
+          await askClaude(prompt, {
+            model,
+            label: `research ${opts.run.entity_id}`,
+            search: mode === 'grounded',
+            maxTokens: 32_000,
+          }),
+        );
+      }
       try {
         const res = await postJson(
           url,
-          { 'x-goog-api-key': key, 'content-type': 'application/json' },
+          { 'x-goog-api-key': key ?? '', 'content-type': 'application/json' },
           JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             ...(mode === 'grounded' ? { tools: [{ google_search: {} }] } : {}),
@@ -286,6 +314,7 @@ async function geminiResearch(opts: {
       parsed: attempt.parsed,
       error: error ?? null,
       usage: usage ?? null,
+      model,
       // How the places were found, and why the search was not used (phase561).
       mode: attempt.mode,
       grounded_error: attempt.grounded_error ?? null,

@@ -40,6 +40,10 @@ const PRICE: Record<string, [number, number]> = {
   'gemini-4-hydrogen': [1.5, 7.5],
   'gemini-3.1-pro-preview': [2, 12],
   'gemini-3.7-flash': [0.75, 3.75],
+  // Searches are billed apart ($10 per 1,000) and not in these figures.
+  'claude-opus-5-5': [4, 20],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-haiku-5-5': [0.1, 0.5],
 };
 
 /** "$0.72", from a call's tokens at the model's list price. PURE. */

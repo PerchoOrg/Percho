@@ -22,6 +22,7 @@
  * and had never been read by anything.
  */
 
+import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 import {
   ANGLE_BRIEF,
   type InsightAngle,
@@ -705,9 +706,28 @@ export async function runNarration(
   const angles = ctx.angles ?? anglesForCommunity(ctx.seed ?? ctx.communityName);
   const base = { segments: [], sections, voice, angles, warnings: [] };
 
+  if (sections.length === 0) return { ...base, ok: true };
+  const prompt = buildNarrationPrompt({ ...ctx, sections, angles });
+  if (isClaudeModel(NARRATION_MODEL)) {
+    let error = 'unknown';
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const asked = await askClaude(prompt, {
+        model: NARRATION_MODEL,
+        label: `narration ${ctx.seed ?? ctx.communityName}`,
+        maxTokens: 16_384,
+      });
+      if (!asked.ok) {
+        error = asked.error;
+        continue;
+      }
+      const { segments, warnings } = parseNarration(asked.text, sections);
+      if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
+      error = warnings[0] ?? 'no lines';
+    }
+    return { ...base, ok: false, error };
+  }
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return { ...base, ok: false, error: 'GEMINI_API_KEY not set' };
-  if (sections.length === 0) return { ...base, ok: true };
 
   // Retried, because the failure mode is transient and the cost of accepting it
   // is a silent film. One live call came back with unparseable JSON — a
@@ -720,9 +740,7 @@ export async function runNarration(
         method: 'POST',
         headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
         body: JSON.stringify({
-          contents: [
-            { role: 'user', parts: [{ text: buildNarrationPrompt({ ...ctx, sections, angles }) }] },
-          ],
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             // Room for the reasoning AND the answer. 8192 was enough while the
             // sections carried only names; with facts under each one, and a

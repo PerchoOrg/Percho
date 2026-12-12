@@ -123,6 +123,14 @@ These are mandated by the owner. Breaking any of them ends the session badly:
    is now retired by owner decision; the plain `claude` CLI with its own auth
    is the supported path.
 
+   EXCEPTION (owner 2026-12-12, phase1009): 「规则变了可以在监控下用 不要
+   浪费了credit」 — his prepaid Anthropic credit (expires ~2026-12-14) may
+   be spent by the PIPELINE's text steps through `apps/web/lib/ai/claude.ts`
+   only: key in `~/.config/percho/anthropic-key` (never `.env.local`, never
+   `ANTHROPIC_API_KEY`), every call in the ledger, hard cap
+   (`pnpm --filter @percho/web claude:spend`). Agent sessions still run on
+   the plain CLI auth.
+
    NOTE: the app runtime (`apps/web/lib/poi/*`, `scripts/render-worker/*`)
    still reads `process.env.ANTHROPIC_API_KEY` and is currently BROKEN on
    this host as a result. Those call sites still need porting — see

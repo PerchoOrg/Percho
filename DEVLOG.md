@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:30 UTC — phase1009: the pipeline's text steps can run on Claude, under a spend cap
+
+**Objective**: owner, showing Claude Console ($351.77 credit, expires in 2 days): 「规则变了可以在监控下用 不要浪费了credit」, spend it on the rest of phase 1's city + community research, 「不要只停在research 要一步到位 具体怎么用model 等第二步测试完了定」.
+**Remaining (queried)**: cities with no research 7 of 20 (Marietta, Decatur, Acworth, Dallas, Brookhaven, Smyrna, Dacula — six have no `cities` row yet); communities researched 31 of 534, 411 of the rest have a Percho row, 92 have none (Atlanta 40, Dallas 14, Braselton 7 …). Past Gemini usage: community research median 5.3k in / 1.5k out; Carbon city research ~7k in / 17–25k out.
+**Actions**: `apps/web/lib/ai/claude.ts` (new; `@anthropic-ai/sdk` added, server only) — `askClaude` (stream, web_search + web_fetch when grounded, pause_turn continued, server-side refusal fallback), `claudeCost`, a JSONL ledger and a hard cap (default $330). Routed when a step's model variable starts with `claude-`: `askJson` / `askLong` (`lib/cities/ask.ts` — city research, profile, script, section, shots, fingerprint), community research + `askFromMemory` (`tour-steps/research.ts`, the saved agent now records `model`), community narration (`tour-orchestrator/narration.ts`). `pnpm --filter @percho/web claude:spend` prints the ledger. Claude prices added to `step-io.ts`. CLAUDE.md rule 0 carries the exception.
+**Decisions**: no model chosen in code — each step keeps its own `GEMINI_*_MODEL` variable and is switched by its value, so step 2's test decides per step. Key from a file, not `ANTHROPIC_API_KEY` (the CLI would bill agent sessions to it). Vision/video steps (tagger, curator, name-sign, subject-box, Python worker) stay Gemini: per-photo volume, and the curator reads video Claude does not take. Nothing changes until a variable names Claude.
+**Issues**: cost per call is estimated at list price; a fallback model's rates differ — the console is the truth, the cap sits $20 under the balance.
+**Next steps**: owner puts a new key in `~/.config/percho/anthropic-key`; test 1 city (Marietta, needs its row) + 3 communities on Claude, compare against Carbon/Gemini, price the full run from the ledger, then the batch on his word.
+
 ## 2026-12-12 18:23 UTC — phase1008: demo — the outline-free Map with a heavier pin
 
 **Objective**: owner on `/demos/card-name-row-v5` (phase1007): 「N2 有没有可能加重那个图标？」.
