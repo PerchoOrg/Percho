@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 16:44 UTC — phase992: a dev client on 1.2.0 (35) — build started
+
+**Objective**: owner: 「同时用最新的build做一个dev client 1.1.2太老了」 — the dev client 1.1.2 (23) lacks 1.2.0's push modules (phase945).
+**Actions**: `app.json` buildNumber 34 → 35 (`appVersionSource` local; the development-testflight profile does not increment). `eas build --platform ios --profile development-testflight --non-interactive` from a clean checkout of main, ASC key env as phase457.1.
+**Next steps**: submit to TestFlight, add to `Internal`; never attach 35 to a store version — the next store build is 36 or higher.
+
 ## 2026-12-12 16:41 UTC — phase991: the dev client opens again — push looks for its native side before loading
 
 **Objective**: the owner opened the dev client 1.1.2 (23) on Metro to look at phase990 and got a red screen: "Cannot find native module 'ExpoPushTokenManager'" (`getDevicePushTokenAsync`). I had told him that build would run main without push.
