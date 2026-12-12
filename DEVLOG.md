@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 22:10 UTC — phase1020: Hoschton (v3) and Dacula (v2) on show; Flowery Branch stays paused
+
+**Objective**: owner on the v2 pages: 「h去掉老人的照片 再上线」, 「d上线 玩了以后暂停一下」.
+**Hoschton v3**: line 1's third shot 478753f8 (the car show, a man up close, under "#1") taken out of `cities.profile.film` by hand (v2 profile backed up in `~/Workspace/Percho-backups/`); its "#1" and the City Hall shot's "#7" became one card on 9a11eb71 — "#1 · in Georgia · #7 in the U.S. · Fastest-Growing Cities" (the AJC source) — so neither ranking is lost and no shot carries two. `--steps plan,generate,assemble --run 4ffe1b8d --no-seedance`: 19 shots, Stream 840ff08f…, 121.6 s, voices reused. Frames 1–10 s checked. Page `demos/hoschton-city-review-v3`.
+**On show** (from the reference worktree at ccb7352c): `film:review live dacula-ga --city` → "on show — f7d8b568", but "page after the film NOT whole" (5 highlights without a sentence) — the reference worktree had no `@anthropic-ai/sdk` (phase1012's dependency), so the `city:around --notes` it spawns died on import and wrote nothing. `pnpm install` there, `city:around dacula-ga --notes` → 10 written; production `/around?film=1` then shows every highlight with a photo and a summary, 19 Tools. `film:review live hoschton-ga --city` → "on show — 676e7dcf", page whole. `/api/mobile/city/<slug>` serves 840ff08f (Hoschton) and d78fc9ca (Dacula).
+**Noticed, not changed**: thin kinds — Hoschton Outdoors 2, Groceries 3, Schools 3; Dacula Outdoors 3, Things to do 2, Eat & drink 3, Shopping 2, Groceries 2, Schools 3 (`city:around --fill` costs Google lookups, his word). Both films keep their v1 findings bar the ones he named.
+**Next steps**: paused by his word. Flowery Branch resumes with `--steps shots,tag,script,plan --run 3aea0b5f` and its board before any render.
+
 ## 2026-12-12 21:45 UTC — phase1019: Hoschton v2 and Dacula v2 rendered from the board; Flowery Branch paused
 
 **Objective**: owner on `demos/city-photo-board-v1`: 「渲染 先暂停一下下一步」.
