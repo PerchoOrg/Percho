@@ -33,7 +33,8 @@ rotation, not on the way in.
 
 **Objective**: owner: 「同时用最新的build做一个dev client 1.1.2太老了」 — the dev client 1.1.2 (23) lacks 1.2.0's push modules (phase945).
 **Actions**: `app.json` buildNumber 34 → 35 (`appVersionSource` local; the development-testflight profile does not increment). `eas build --platform ios --profile development-testflight --non-interactive` from a clean checkout of main, ASC key env as phase457.1.
-**Next steps**: submit to TestFlight, add to `Internal`; never attach 35 to a store version — the next store build is 36 or higher.
+**Done**: EAS `56361ea7-ef16-41ee-a393-d75f7da87c97` FINISHED, **1.2.0 (35)** from main `ec3151f41`. `eas submit --profile production` (ASC key put in `eas.json` locally — submit refuses the env key non-interactively — and restored) → ASC build `d4b7caa9-66e4-413b-b593-8ecc336c7126` `VALID`, added to `Internal` (204).
+**Next steps**: the owner installs 35 from TestFlight (it replaces 1.1.2 (23); automatic updates off). Never attach 35 to a store version — the next store build is 36 or higher.
 
 ## 2026-12-12 16:41 UTC — phase991: the dev client opens again — push looks for its native side before loading
 
