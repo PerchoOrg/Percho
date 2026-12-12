@@ -8,6 +8,7 @@
 import { looksLikeAddress } from "@percho/shared/lookup";
 import { useEffect, useState } from "react";
 import { type LookupResult, fetchLookup } from "../lib/lookup/api";
+import { useHomesOn } from "./use-test-homes";
 
 const PAUSE_MS = 700;
 /** "850 lake" is too little to place a house. */
@@ -17,6 +18,7 @@ const held = new Map<string, LookupResult | null>();
 
 export function useLookupPreview(query: string): LookupResult | null {
 	const q = query.trim().replace(/\s+/g, " ").toLowerCase();
+	const homes = useHomesOn() === true;
 	const asks = q.length >= MIN_LEN && looksLikeAddress(q);
 	const [result, setResult] = useState<LookupResult | null>(
 		asks ? (held.get(q) ?? null) : null,
@@ -34,7 +36,7 @@ export function useLookupPreview(query: string): LookupResult | null {
 		setResult(null);
 		let live = true;
 		const t = setTimeout(async () => {
-			const r = await fetchLookup(q, "search", false);
+			const r = await fetchLookup(q, "search", false, homes);
 			held.set(q, r?.address ? r : null);
 			if (live) setResult(r?.address ? r : null);
 		}, PAUSE_MS);
@@ -42,7 +44,7 @@ export function useLookupPreview(query: string): LookupResult | null {
 			live = false;
 			clearTimeout(t);
 		};
-	}, [q, asks]);
+	}, [q, asks, homes]);
 
 	return result;
 }

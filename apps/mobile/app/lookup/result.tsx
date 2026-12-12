@@ -33,6 +33,7 @@ import { HouseForSale } from "../../components/lookup/HouseForSale";
 import { SendToClient } from "../../components/lookup/SendToClient";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { EmptySearchActions } from "../../components/search/EmptySearchActions";
+import { useHomesOn } from "../../hooks/use-test-homes";
 import type { PickTile } from "../../lib/agent/api";
 import { figuresLine } from "../../lib/agent/picks";
 import { LOOKUP } from "../../lib/agent/words";
@@ -76,6 +77,7 @@ export default function LookupResultScreen() {
 	const agent = useAgentStore((s) => s.agent);
 	const isAgent = !!session && agentFor === session.user.id && !!agent;
 	const addRecent = useLookupsStore((s) => s.add);
+	const homesOn = useHomesOn();
 
 	const [result, setResult] = useState<LookupResult | null>(null);
 	const [failed, setFailed] = useState(false);
@@ -87,7 +89,8 @@ export default function LookupResultScreen() {
 	useEffect(() => {
 		let live = true;
 		setFailed(false);
-		void fetchLookup(q, source, true).then((r) => {
+		if (homesOn === undefined) return;
+		void fetchLookup(q, source, true, homesOn).then((r) => {
 			if (!live) return;
 			if (!r) return setFailed(true);
 			setResult(r);
@@ -105,7 +108,7 @@ export default function LookupResultScreen() {
 		return () => {
 			live = false;
 		};
-	}, [q, source, attempt]);
+	}, [q, source, attempt, homesOn]);
 
 	const filmHeight = Math.round((width - 40) * 0.75);
 

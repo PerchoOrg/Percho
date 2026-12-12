@@ -171,13 +171,18 @@ export function searchUrl(q: string): string {
 /**
  * `/api/mobile/lookup` — the community a home is in (phase977). `keep` when
  * the lookup is opened (logged); the Search row's preview sends without it.
+ * `homes` is `useHomesOn()` — the house itself is shown under the rule the
+ * filmed homes are (open to everyone since phase562), not `LISTINGS_IN_APP`,
+ * which still keeps homes out of Search's results and the map (phase988:
+ * with `LISTINGS_FLAG` here the server was told to leave the house out).
  */
 export function lookupUrl(
 	q: string,
 	from: "agent" | "search",
 	keep: boolean,
+	homes: boolean,
 ): string {
-	return `${apiBase()}/api/mobile/lookup?q=${encodeURIComponent(q)}&from=${from}&keep=${keep ? 1 : 0}${LISTINGS_FLAG}`;
+	return `${apiBase()}/api/mobile/lookup?q=${encodeURIComponent(q)}&from=${from}&keep=${keep ? 1 : 0}&listings=${homes ? 1 : 0}`;
 }
 
 /** `/api/mobile/community-request` — "Request this community" (phase507). */
