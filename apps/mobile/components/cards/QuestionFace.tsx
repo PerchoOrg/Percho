@@ -31,7 +31,6 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 import Animated, {
 	type SharedValue,
-	interpolateColor,
 	useAnimatedStyle,
 	withTiming,
 } from "react-native-reanimated";
@@ -317,23 +316,6 @@ function Choice({
 			}),
 		};
 	});
-	const tickFill = useAnimatedStyle(() => {
-		const t = tapped?.value;
-		const now = t?.cardId === cardId ? t.index : recorded;
-		const on = withTiming(now === index ? 1 : 0, { duration: MARK_MS });
-		return {
-			backgroundColor: interpolateColor(
-				on,
-				[0, 1],
-				[pictured ? q.tickOnPhoto : q.clear, q.brand],
-			),
-			borderColor: interpolateColor(
-				on,
-				[0, 1],
-				[pictured ? q.white : q.tickRing, pictured ? q.white : q.brand],
-			),
-		};
-	});
 	const on = chosen === index;
 
 	return (
@@ -406,22 +388,28 @@ function Choice({
 					</Text>
 				)}
 			</View>
-			<Animated.View
+			{/*
+			 * The tick: its ring as drawn unchosen, and over it the brand green
+			 * disc with its check, faded in with the rest of the mark. Opacity
+			 * only — a colour worked out on the UI thread from a timing crashed
+			 * the app (phase979.2).
+			 */}
+			<View
 				style={[
 					styles.tick,
 					pictured ? styles.tickOnPhoto : styles.tickInRow,
-					tickFill,
+					pictured ? styles.tickOffPhoto : styles.tickOffRow,
 				]}
 				pointerEvents="none"
 			>
-				<Animated.View style={mark}>
+				<Animated.View style={[styles.tickOn, mark]}>
 					<QuestionGlyph
 						name="check"
 						size={pictured ? 18 : 16}
 						color={q.white}
 					/>
 				</Animated.View>
-			</Animated.View>
+			</View>
 			{/* The ring: a hairline, and the brand green round an answer chosen. */}
 			<View style={styles.ring} pointerEvents="none" />
 			<Animated.View style={[styles.ringOn, mark]} pointerEvents="none" />
@@ -551,6 +539,22 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 1 },
 	},
 	tickInRow: { width: 20.7, height: 20.7 },
+	tickOffPhoto: { backgroundColor: q.tickOnPhoto, borderColor: q.white },
+	tickOffRow: { backgroundColor: q.clear, borderColor: q.tickRing },
+	/** The chosen tick, laid over the ring and its border. */
+	tickOn: {
+		position: "absolute",
+		top: -1.8,
+		left: -1.8,
+		right: -1.8,
+		bottom: -1.8,
+		borderRadius: 12,
+		backgroundColor: q.brand,
+		borderWidth: 1.8,
+		borderColor: q.white,
+		alignItems: "center",
+		justifyContent: "center",
+	},
 	ring: {
 		...StyleSheet.absoluteFill,
 		borderRadius: ANSWER_RADIUS,

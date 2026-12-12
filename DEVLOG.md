@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:54 UTC — phase979.2: question cards crashed the app — production rolled back to phase977; the tick's colour animation replaced
+
+**Objective**: owner, after signing out to see the question cards (his agent account is asked none, phase821.1): 「signout后 打开app 一直在闪退 进不去了」.
+**Actions**:
+- Production rolled back at once, both runtimes, by republishing the phase977 groups: 34 → group `91636c71-9ae5-4e3d-9fa2-0ab65cd7e241` (from `7709953c…`), 33 → group `b3d8197f-e2ca-4442-89e0-6cd266bc0c16` (from `a57cdf1e…`). Signed-out users and buyers see the first question at card 0, so every one of them would have hit it.
+- Cause (by reading, not seen in a log): `QuestionFace`'s tick style did `interpolateColor(withTiming(…), …)` inside `useAnimatedStyle`. In Reanimated 4 `withTiming` returns an animation object (typed as `number`), so the colour came out invalid on the UI thread — a native crash in a release build, on the first render of any question card. tsc could not see it.
+- Fix: the tick is its unchosen ring plus an absolutely laid brand-green disc with the check, faded in by the same opacity `mark` as the ring and fill; no colour is computed in a worklet now. tsc clean, vitest 1425, biome clean.
+**Not re-published.** Unverified on a device. Next: the owner tests it signed out on Metro (dev client) before any OTA; a phone stuck crashing recovers by deleting and reinstalling the app (its own bundle runs, then the rolled-back update).
+**Learnings**: never feed `withTiming`/`withSpring` into `interpolate`/`interpolateColor` — animate the value itself (or a shared value) and interpolate that; colour by opacity layers where possible. A new face on the deck's first card for signed-out users is the most exposed place in the app.
+
 ## 2026-12-12 07:53 UTC — phase982: demo — a mark for community and city instead of a word tag, six looks
 
 **Objective**: owner on `/demos/film-subtitles-v3` (phase980, six word tags): 「都不好 设计一个logo或者图标 圆的？ 或者别的形状」.
