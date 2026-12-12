@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:10 UTC — phase1005: subtitles on every film on show — 57 backfilled, 13 re-cut off air for review
+
+**Objective**: owner: 「不用改 现在对所有的卡片做同样改动」 (font size stays 16), then 「做这13个」.
+**Backfill** (`backfill_film_cues.py --playing --apply`, both tables): 46/54 community films and 11/16 city films given cues, every line heard within 0.01 s. No AI, no voicing; ~90 min of Stream audio read and ~200 MB of kept lines.
+**Skipped 13**: 12 whose sound does not match the kept lines (0.37–3.96 s) — cut 12-06…12-09, the same words voiced again later and the kept file replaced, so the stored take is not the film's; matching the lines in the film's own sound was tried and is unreliable under the music (normalised correlation 0.07–0.2, two of Buford's lines found 4–7 s away). Fripp Island's first line was never kept.
+**Re-cut**: a new cut of each, copied from the cut on show — its played shots (skipped ones left out, so the picture is the same), script, music — with no sound copied, dated `OFF_AIR_AT` so the film on show stays: River Club 396c0eb0, Water Oak Estates ea7ab089, Harvest Park 11791446, Ward's Crossing da276989, Towne Village 78f9ab1d, Arden on Lanier 02e9aac1, Fripp Island 49e9c2ef (its first line voiced again, 1 TTS request), Bellmoore Park e6aeb907; cities Peachtree Corners bbeaa783, Duluth 4d6e7966, Buford 3e2cefb4, Johns Creek f3292183, Suwanee 5f18f0ac. All ready with cues (11–59).
+**Review**: `demos/subtitles-recut-v1` (communities), `demos/subtitles-recut-cities-v1` (cities), by `film:review page`, with a note that only the sound was re-mixed.
+**Next steps**: on his 「上线」, `film:review live` for each; the OTA is still his separate word.
+
 ## 2026-12-12 18:10 UTC — phase1004: demo — a Map button on the name row's second line
 
 **Objective**: owner on `/demos/card-name-row-v2` (phase1003): 「加地图的按钮？」.
