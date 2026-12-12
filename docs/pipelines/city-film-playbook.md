@@ -38,6 +38,8 @@ The rest of §0 is how the pipeline got here — kept for its reasons, supersede
 
 `film` runs profile → story → research → resolve → photos → ingest → commons → listings → schools → shots → tag → fingerprint → script → plan → generate → assemble → page, on the Mac (about an hour), and cuts OFF AIR — a city's cut always is. The owner reviews it on the page (or `pnpm film:review page <name> <slug> --city`) and puts it on show; a change to the direction is `--steps story --from <run> --notes "…"` and then the rest of the chain with `--run`.
 
+Going on show is `pnpm film:review live <slug> --city`, and the page after the film goes with it (phase964): a city whose Tools lack a site every city carries (Redfin, Trulia and Homes.com need its row in `REDFIN_CITIES`) or whose limits are not stored is NOT put on show; once on show, a highlight without a sentence gets one (`city:around <slug> --notes`, no lookups), and a page still not whole fails the command. Kinds with fewer than four places are told, not held — `city:around <slug> --fill` asks again for them (Google lookups, about four cents a place).
+
 Since 2026-12-09 a city film is made by the pipeline, nobody writing it. §1–§3
 are still the rules — they are what the steps check — and §4's hand steps are
 how the first eight cities were made; a new city follows this section.

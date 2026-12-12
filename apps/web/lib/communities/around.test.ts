@@ -232,6 +232,13 @@ describe('aroundKind', () => {
     expect(aroundKind('shopping_mall', [], 'shopping', 'Avalon')).toBe('shop');
   });
 
+  it('lists a trail filed as a road in the outdoors (phase964)', () => {
+    expect(aroundKind(null, ['route'], 'other', 'Atlanta Beltline Eastside Trail')).toBe(
+      'outdoors',
+    );
+    expect(aroundKind('route', ['route'], 'other', 'Peachtree Parkway')).toBeNull();
+  });
+
   it('leaves off places nobody visits a neighbourhood for', () => {
     expect(aroundKind('car_dealer', ['car_dealer'], 'other', 'United BMW')).toBeNull();
     expect(aroundKind('dentist', [], 'healthcare', 'Smile Dental')).toBeNull();

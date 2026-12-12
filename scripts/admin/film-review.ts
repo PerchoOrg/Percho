@@ -21,18 +21,26 @@
  *   pnpm film:review live <slug…> [--city]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
- *       (2026-12-09: 「对每次渲染完先让我review」).
+ *       (2026-12-09: 「对每次渲染完先让我review」). A city's page after the
+ *       film goes with it (phase964, `lib/cities/page-check.ts`): a city whose
+ *       Tools or limits are missing is not put on show; once on show, a
+ *       highlight without a sentence gets one (`city:around`), and a page
+ *       still not whole is reported and the command fails.
  *
  * The page's words are Chinese: it is the owner's own review page, like every
  * page under /demos, not product UI.
  *
  * Runs as service role from scripts/admin/, invoked by hand (CLAUDE.md §3).
  */
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { CITY_FILM_SECTIONS } from '../../apps/web/lib/cities/chapters';
+import { cityLinks } from '../../apps/web/lib/cities/links';
+import { cityPageGaps } from '../../apps/web/lib/cities/page-check';
+import { fetchCityAround } from '../../apps/web/lib/communities/around';
 import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '../../apps/web/lib/poi/tour-steps/photos';
 import { CITY_TOUR, COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope';
@@ -439,12 +447,43 @@ ${beats}
   console.log(`run ${run.id.slice(0, 8)}: ${usable} usable of ${total}, ${copies} copies, ${thin} beat(s) thin → apps/web/public/demos/${name}/index.html`);
 }
 
+/** A city's Tools and limits — what does not wait on the film. */
+async function cityToolsGaps(slug: string): Promise<string[]> {
+  const { data: city, error } = await sb
+    .from('cities')
+    .select('name, county, lat, lng, website, boundary')
+    .eq('slug', slug)
+    .single();
+  if (error) throw new Error(`${slug}: ${error.message}`);
+  return cityPageGaps({ links: cityLinks(city), hasLimits: !!city.boundary }).blocking;
+}
+
+/** The page after the film, as the app reads it, once the film is on show. */
+async function cityPageAfterFilm(slug: string) {
+  const page = await fetchCityAround(slug);
+  const { data: city } = await sb.from('cities').select('boundary').eq('slug', slug).single();
+  return cityPageGaps({
+    links: page?.links ?? [],
+    hasLimits: !!city?.boundary,
+    kinds: page?.kinds ?? [],
+  });
+}
+
 async function live(slugs: string[]) {
+  let incomplete = false;
   for (const slug of slugs) {
     const { pending } = await filmsOf(slug);
     if (!pending) {
       console.log(`${slug}: no off-air cut — nothing to put on show`);
       continue;
+    }
+    if (scope.kind === 'city') {
+      const gaps = await cityToolsGaps(slug);
+      if (gaps.length) {
+        console.log(`${slug}: NOT put on show — its page is not whole: ${gaps.join('; ')}`);
+        incomplete = true;
+        continue;
+      }
     }
     // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
     const shown = await putOnShow(sb as any, scope, pending.id);
@@ -455,7 +494,29 @@ async function live(slugs: string[]) {
         ? `${slug}: on show — ${pending.id.slice(0, 8)}`
         : `${slug}: FAILED — ${after.live?.id.slice(0, 8)} is on show, not ${pending.id.slice(0, 8)}`,
     );
+    if (scope.kind !== 'city') continue;
+    let gaps = await cityPageAfterFilm(slug);
+    if (gaps.blocking.some((g) => g.startsWith('highlights without a sentence'))) {
+      // One model call writes the missing sentences (a few cents); nothing searched.
+      const out = spawnSync('pnpm', ['--silent', 'city:around', slug, '--notes'], {
+        cwd: resolve(__dirname, '../../apps/web'),
+        encoding: 'utf8',
+        env: process.env,
+      });
+      console.log(`${slug}: sentences written — ${(out.stdout ?? '').trim().split('\n').at(-1)}`);
+      gaps = await cityPageAfterFilm(slug);
+    }
+    for (const n of gaps.notes) console.log(`${slug}: note — ${n}`);
+    if (gaps.blocking.length) {
+      console.log(`${slug}: page after the film NOT whole — ${gaps.blocking.join('; ')}`);
+      incomplete = true;
+    } else {
+      console.log(
+        `${slug}: page after the film whole — Tools, limits, every highlight with a photo and a sentence`,
+      );
+    }
   }
+  if (incomplete) process.exitCode = 1;
 }
 
 async function main() {
