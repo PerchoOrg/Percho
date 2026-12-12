@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 20:40 UTC — phase1015: Stream at 84% — old film cuts go after 7 days, off-air drafts never
+
+**Objective**: owner asked why Cloudflare storage reads 83%. Stream: 837.3 of 1000 stored minutes, 765 videos. December alone added 587 min in 12 days (re-cuts of city and community films); at that pace the cap is 3–4 days off, after which every worker upload fails. Owner, offered a shorter keep window for replaced cuts: 「7天」.
+**Actions**: `scripts/admin/prune-superseded-films.ts` — keep window 30 → 7 days (default and floor); off-air cuts excluded from both sides of the comparison. Dry run, then `--apply`.
+**Issues**:
+- **The first 7-day dry run would have deleted drafts cut that morning.** An off-air cut is dated `OFF_AIR_AT` (2026-09-01) until it is put on show (phase843). The prune (phase613) predates that and read every off-air cut as a September film replaced months ago: 273 cuts listed, newest uploaded 06:27 today (Braselton), `roswell-ga-preview` among them, plus the Canton / Lawrenceville / Milton / Roswell drafts. Fixed by skipping `isOffAir` rows; the list fell to 215 cuts / 307.9 min, uploads 2026-09-05 … 2026-12-04, all on rows put on show and replaced ≥7 days ago, 0 still referenced.
+- **The admin Stream cleanup panel can delete nothing.** Its lock (`madeByPipeline`, phase616) needs `meta.scope`, but all 765 videos carry only `meta.name`: `cf_upload` in `worker.py` sends `meta` as a multipart form field on a basic upload, which Stream drops. Not fixed here. The fix is a `POST /stream/{uid}` with the meta after upload, plus stamping the existing pipeline videos.
+**Resolution**: `--apply` deleted 215 videos from Stream, 0 failures, rows' `cf_stream_uid` / `video_url` cleared. Stream 837.3 → 529.4 min (765 → 550 videos). All 149 live references still on Stream afterwards.
+**Breakdown before the prune** (`classifyStreamAssets`): live 149 / 151 min, superseded 402 / 524 min, unreferenced 216 / 162 min.
+**Decisions**: off-air drafts are not "replaced films", so the owner's 7-day word does not reach them; their storage stays until he rejects or shows them. Not scheduled: still run by hand.
+**Next steps**: owner may raise the Stream plan to 2000 min (+$5/mo, his click). Fix the worker meta stamp so the panel works. The 216 unreferenced videos (162 min) and old off-air drafts need their own pass.
+
 ## 2026-12-12 20:25 UTC — phase1014: research comparison, round 2 — Opus cached, Carbon high, Neon high
 
 **Objective**: the second comparison phase1013 started (owner: 「所有都开启缓存！再比较opus」, 「比较carbon和neon high」).

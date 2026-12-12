@@ -1,10 +1,11 @@
 /**
- * Delete from Cloudflare Stream the films that were replaced more than 30
- * days ago (phase613).
+ * Delete from Cloudflare Stream the films that were replaced more than 7
+ * days ago (phase613; 30 days until phase1015).
  *
  * Every re-cut uploads a new video and leaves the old one on Stream, which
  * bills by stored minute. Owner 2026-12-03, on what a re-cut costs:
- * 「存储旧的视频30天之后删掉」.
+ * 「存储旧的视频30天之后删掉」. Cut to 7 days 2026-12-12 (phase1015), with
+ * Stream at 837 of 1000 stored minutes after a December of re-cuts: 「7天」.
  *
  * What counts as replaced, narrowly:
  *
@@ -12,9 +13,15 @@
  *     a city's film,
  *   · that is not the newest ready one for its film,
  *   · whose successor — the next newer ready assembly — was made at least
- *     30 days ago. The clock starts when the replacement arrived, not when
- *     the old cut was made, so a film is always kept for 30 days after the
+ *     7 days ago. The clock starts when the replacement arrived, not when
+ *     the old cut was made, so a film is always kept for 7 days after the
  *     one that took its place.
+ *
+ * Off-air cuts are left out altogether (phase1015). A cut made off air is
+ * dated `OFF_AIR_AT` (2026-09-01) until it is put on show, so by its date it
+ * looks months old: the first 7-day dry run listed drafts cut that morning,
+ * `roswell-ga-preview` among them. A draft waiting for the owner's look is not
+ * a replaced film. It is neither deleted here nor counted as a successor.
  *
  * And never, whatever its age: a video anything else still points at
  * (`loadStreamRefs` says `live` — a cover, a community video row, a listing
@@ -27,19 +34,20 @@
  * so nothing is left pointing at a video that is gone. The row itself stays —
  * it is the record of that cut.
  *
- *   pnpm --filter @percho/web exec tsx ../../scripts/admin/prune-superseded-films.ts [--apply] [--days 30]
+ *   pnpm --filter @percho/web exec tsx ../../scripts/admin/prune-superseded-films.ts [--apply] [--days 7]
  */
 import { loadStreamRefs } from '@/lib/cleanup/refs';
 import { deleteVideo } from '@/lib/cloudflare/stream';
+import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
 
 const argv = process.argv.slice(2);
 const APPLY = argv.includes('--apply');
 const at = argv.indexOf('--days');
-const DAYS = at >= 0 ? Number(argv[at + 1]) : 30;
-if (!Number.isFinite(DAYS) || DAYS < 30) {
-  console.error('--days must be 30 or more');
+const DAYS = at >= 0 ? Number(argv[at + 1]) : 7;
+if (!Number.isFinite(DAYS) || DAYS < 7) {
+  console.error('--days must be 7 or more');
   process.exit(1);
 }
 
@@ -97,7 +105,7 @@ async function main() {
   const table = new Map<string, 'tour_assemblies' | 'city_tour_assemblies'>();
   const rows: Row[] = [];
   for (const r of community) {
-    if (r.status !== 'ready' || r.agent_film_id) continue;
+    if (r.status !== 'ready' || r.agent_film_id || isOffAir(r.created_at)) continue;
     rows.push({
       id: r.id,
       film: `community:${r.community_id}`,
@@ -107,7 +115,7 @@ async function main() {
     table.set(r.id, 'tour_assemblies');
   }
   for (const r of city) {
-    if (r.status !== 'ready') continue;
+    if (r.status !== 'ready' || isOffAir(r.created_at)) continue;
     rows.push({
       id: r.id,
       film: `city:${r.city_id}`,
