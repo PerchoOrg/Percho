@@ -14,6 +14,8 @@
  *                         a box a person drew.
  *   ai_tags.pins  map pins drawn over the photo, boxes 0-1000 (phase963.2) —
  *                 the enhance job paints them out; see lib/poi/map-pins.ts.
+ *   ai_tags.text  words laid over the photo, boxes 0-1000 (phase971) — the
+ *                 enhance job cuts or paints them out; lib/poi/overlay-text.ts.
  *
  * Called as fire-and-forget from lib/poi/community-actions.ts on photo approve.
  * Idempotent: if tagged_at is set we skip. Errors are logged but never thrown —
@@ -24,6 +26,7 @@
  */
 
 import { PIN_RULES, pinsFromModel } from '@/lib/poi/map-pins';
+import { TEXT_RULES, textFromModel } from '@/lib/poi/overlay-text';
 import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -76,6 +79,8 @@ export type PhotoAiTags = {
   residential_scope: ResidentialScope;
   /** Map pins drawn over the photo, [ymin, xmin, ymax, xmax] 0-1000. */
   pins: number[][];
+  /** Words laid over the photo, [ymin, xmin, ymax, xmax] 0-1000. */
+  text: number[][];
 };
 
 // ─── prompt ────────────────────────────────────────────────────────────────
@@ -177,6 +182,9 @@ ${SUBJECT_RULES}
 PINS:
 ${PIN_RULES}
 
+TEXT:
+${TEXT_RULES}
+
 Return STRICT JSON only, no prose:
 {
   "description": "storefront of Publix at dusk, warm interior glow",
@@ -190,7 +198,8 @@ Return STRICT JSON only, no prose:
   "score": 0.85,
   "subject_box": [392, 610, 910, 955],
   "subject_kind": "text",
-  "pins": []
+  "pins": [],
+  "text": []
 }`;
 
 function userPromptForPoi(poi: {
@@ -356,6 +365,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     subject_box?: unknown;
     subject_kind?: unknown;
     pins?: unknown;
+    text?: unknown;
   };
   try {
     parsed = JSON.parse(jsonStr);
@@ -394,6 +404,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     reason: typeof parsed.reason === 'string' ? parsed.reason : null,
     residential_scope: scope,
     pins: pinsFromModel(parsed.pins),
+    text: textFromModel(parsed.text),
   };
 
   const { error: updErr } = await admin

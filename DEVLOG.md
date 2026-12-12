@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:20 UTC — phase971: a figure said is a figure shown; words laid over a photo are taken out by the pipeline; Braselton v3
+
+**Objective**: owner on v2's cards: 「改规则 该出数字就出数字」; then 「发现有文字主动去除文字」.
+**Cards** (`city-script.ts` `paceCards`, `CARD_KIT`): phase948's "never cards on two shots in a row" lifted — it ate all three cards Braselton's `cards` step offered. Kept: no bare year, a figure once, ≤16, and new: no card for a figure another card's label prints (Braselton's step offered "91 min" beside "~58 min · 91 at rush"). Tests updated/added. Braselton: `--steps cards` twice (8 → 13, then 13 → 12 by the label rule), `plan,generate,assemble --no-seedance`, voices reused, assembly a2ff5dbb, 99 s, off air, 12 cards: 13,403 · +78% · $459,400 · 74% · $120,984 · $2,082 · #144 · #55 · ~58 min · 30 min · 2 · 18-hole. 35–55 s carries four in a row. Page `demos/braselton-city-review-v3`.
+**Words over a photo** (as the pins of phase963.2):
+- `lib/poi/overlay-text.ts` (`TEXT_RULES`, `textFromModel`, PURE, tested): the tagger's one call also returns `text` — boxes of words/logos/URLs ADDED on top of a photo (signs, storefront letters, a school's name on its building are part of the scene) — kept in `ai_tags.text` (≤6).
+- `scripts/render-worker/untext.py` (`.venv-lama`, reuses `unpin.py`'s `_lama` / `crop_around`): `text_plan` (PURE, pytest) — a box ≥30% of the width is cut off: the photo cropped to the tallest band free of such boxes when it keeps ≥45% of the height, words within 10% of the cut go with it; what is left in the band is painted by LaMa unless it covers >12% of the frame (then left, with the reason).
+- `worker.py` enhance job, after the pins: `text_to_remove` (original source only), `untext_files`; on a crop the `subject_box` is re-normalised to the kept rows (`box_after_crop`, starting from `box_before_crop` — the box saved before a first crop, so a re-enhance does not crop it twice); `enhanced_meta.text_removed` says what was done, and `height` follows the crop.
+- Tried, flash-lite with the full tag prompt: West Jackson Middle's poster — all five blocks found within a few px of the hand-measured ones, and `untext.py` on its old enhanced file gives the same picture as v2's hand cut; 12 photos with real signs (Lowe's, Braselton storefronts, The 1904, the RiverWalk monument, Mill Creek High, Town Hall) — none; a bakery photo with its brand pasted on — found.
+**Not done**: photos tagged before this carry no `text` — not re-tagged. A cropped photo's `subject_box` now refers to the enhanced file; the admin box editor draws it over the original.
+**Verified**: web tsc 0; vitest `lib/poi` 686 pass (+ new); pytest render-worker 239 + untext 9; biome clean on my files (older findings in `photos.ts` / `run-community-tour.ts` untouched). Render workers restarted after the merge.
+**Next steps**: his look at v3; on 「上线」 `film:review live braselton-ga --city`.
+
 ## 2026-12-12 06:34 UTC — phase970: demo — question cards v5: the owner's Percho-V4 design laid into the feed; app work parked on a branch
 
 **Objective**: owner sent `Percho-V4.html` (his own design: a "Tune your feed" header with My picks, the question large, three answer looks — 2×2 photos, a scene over glyph rows, two photos side by side — a ringed tick on the answer chosen, and a foot of "Skip for now" that becomes "Next up · …" with an undo) and asked to build it into the app; mid-build: 「只是问题和tradeoff 卡 先出demo」.

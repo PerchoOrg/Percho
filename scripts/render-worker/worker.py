@@ -2065,6 +2065,11 @@ UNPIN_SCRIPT = Path(__file__).resolve().parent / "unpin.py"
 LAMA_PYTHON = os.environ.get("PERCHO_LAMA_PYTHON") or str(REPO_ROOT / ".venv-lama/bin/python3")
 UNPIN_TIMEOUT_SEC = 120       # per photo with pins
 
+# Words laid over a photo — a news graphic's headline, a web address, a corner
+# logo — cut off or painted out after the pins (phase971, owner: 「发现有文字主动
+# 去除文字」). Same venv; see `untext.py`.
+UNTEXT_SCRIPT = Path(__file__).resolve().parent / "untext.py"
+
 
 def _enhance_select(table: str) -> str:
     """Columns to claim with, per table.
@@ -2079,7 +2084,7 @@ def _enhance_select(table: str) -> str:
     """
     cols = ["id", "storage_path", "enhanced_preset"]
     if table == "poi_photos":
-        cols += ["outpainted_path", "outpaint_status", "ai_tags"]
+        cols += ["outpainted_path", "outpaint_status", "ai_tags", "subject_box", "enhanced_meta"]
     if table == "listing_photos":
         cols += ["listing_id"]
     return ",".join(cols)
@@ -2117,6 +2122,65 @@ def unpin_files(pairs: list[tuple[Path, list[list[float]]]]) -> tuple[list[int],
     )
     if proc.returncode != 0:
         return [0] * len(pairs), f"unpin.py failed: {(proc.stderr or proc.stdout)[-300:]}"
+    return json.loads(proc.stdout.strip().splitlines()[-1]), None
+
+
+def text_to_remove(row: dict[str, Any], source: str) -> list[list[float]]:
+    """The tagger's boxes of words laid over this photo, when they can be taken
+    out of the file being enhanced — as `pins_to_remove`. PURE."""
+    if source != row.get("storage_path"):
+        return []
+    tags = row.get("ai_tags")
+    text = tags.get("text") if isinstance(tags, dict) else None
+    if not isinstance(text, list):
+        return []
+    return [b for b in text if isinstance(b, list) and len(b) == 4]
+
+
+def box_after_crop(box: Any, crop: list[float]) -> list[float] | None:
+    """A subject box [x, y, w, h] (0-1) on the full photo, on the band of rows
+    `crop` = [top, bottom] (0-1) that `untext.py` kept; None when the box is
+    not a box or falls outside the band. PURE."""
+    if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
+        return None
+    x, y, w, h = (float(v) for v in box)
+    top, bottom = crop
+    span = bottom - top
+    if span <= 0:
+        return None
+    y0 = max(0.0, (y - top) / span)
+    y1 = min(1.0, (y + h - top) / span)
+    if y1 <= y0:
+        return None
+    return [round(x, 4), round(y0, 4), round(w, 4), round(y1 - y0, 4)]
+
+
+def box_before_crop(row: dict[str, Any]) -> Any:
+    """The subject box on the full photo. A photo enhanced again was cropped
+    before, and its `subject_box` is on that crop: the box kept from the first
+    time is the one to start from. PURE."""
+    meta = row.get("enhanced_meta")
+    kept = meta.get("text_removed") if isinstance(meta, dict) else None
+    if isinstance(kept, dict) and "subject_box_before" in kept:
+        return kept["subject_box_before"]
+    return row.get("subject_box")
+
+
+def untext_files(pairs: list[tuple[Path, list[list[float]]]]) -> tuple[list[dict[str, Any]], str | None]:
+    """Take the words out of each enhanced file, in place — as `unpin_files`.
+    Per file what `untext.py` did; when it could not run, why."""
+    if not pairs:
+        return [], None
+    if not Path(LAMA_PYTHON).exists():
+        return [{}] * len(pairs), f"no LaMa python at {LAMA_PYTHON}"
+    proc = subprocess.run(
+        [LAMA_PYTHON, "-W", "ignore", str(UNTEXT_SCRIPT), "--json",
+         json.dumps({"pairs": [[str(p), boxes] for p, boxes in pairs]})],
+        capture_output=True, text=True, timeout=UNPIN_TIMEOUT_SEC * len(pairs),
+        cwd=str(UNTEXT_SCRIPT.parent),
+    )
+    if proc.returncode != 0:
+        return [{}] * len(pairs), f"untext.py failed: {(proc.stderr or proc.stdout)[-300:]}"
     return json.loads(proc.stdout.strip().splitlines()[-1]), None
 
 
@@ -2221,7 +2285,27 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
             print(f"[enhance {table}/{ok_rows[i]['id']}] pins removed: {n}"
                   f"{' — ' + unpin_error if unpin_error else ''}", flush=True)
 
-        for row, dest, meta in zip(ok_rows, dests, metas):
+        worded = [
+            (i, text_to_remove(row, source))
+            for i, (row, source) in enumerate(zip(ok_rows, sources))
+        ]
+        worded = [(i, boxes) for i, boxes in worded if boxes and dests[i].exists()]
+        done, untext_error = untext_files([(dests[i], boxes) for i, boxes in worded])
+        # A crop moves the subject: its box is put on the rows kept.
+        boxes_after: dict[int, list[float] | None] = {}
+        for (i, _), r in zip(worded, done):
+            crop = r.get("crop") if isinstance(r, dict) else None
+            note = {**(r if isinstance(r, dict) else {}),
+                    **({"error": untext_error} if untext_error else {})}
+            if crop:
+                before = box_before_crop(ok_rows[i])
+                boxes_after[i] = box_after_crop(before, crop)
+                note["subject_box_before"] = before
+                metas[i] = {**metas[i], "height": round(metas[i].get("height", 0) * (crop[1] - crop[0]))}
+            metas[i] = {**metas[i], "text_removed": note}
+            print(f"[enhance {table}/{ok_rows[i]['id']}] text: {json.dumps(note)}", flush=True)
+
+        for k, (row, dest, meta) in enumerate(zip(ok_rows, dests, metas)):
             try:
                 if not dest.exists():
                     raise RuntimeError("enhance.py produced no output")
@@ -2251,6 +2335,7 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
                     "enhanced_meta": {**meta, "bytes": dest.stat().st_size},
                     "enhanced_at": _now_iso(),
                     "enhanced_error": None,
+                    **({"subject_box": boxes_after[k]} if k in boxes_after else {}),
                 })
                 # Says what was written. The row goes to 'approved' now, and a
                 # log line still claiming 'ready' sends the next person looking
