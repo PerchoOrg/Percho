@@ -20,6 +20,10 @@ const BIAS_BOUNDS = '33.40,-85.00|34.60,-83.60';
 export type GeocodedAddress = {
   /** "850 Lake Medlock Dr" */
   line: string;
+  /** "850" and "Lake Medlock Dr" — the FMLS feed is asked by these. */
+  number: string;
+  route: string;
+  zip: string | null;
   /** "Alpharetta, GA 30022" */
   place: string;
   /** The postal city Google names, "Alpharetta" — not always the legal one. */
@@ -59,7 +63,7 @@ export function readGeocode(body: unknown): GeocodedAddress | null {
   const state = part('administrative_area_level_1', true);
   const zip = part('postal_code');
   const place = [locality, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  return { line: `${number} ${route}`, place, locality, state, lat, lng };
+  return { line: `${number} ${route}`, number, route, zip, place, locality, state, lat, lng };
 }
 
 const held = new Map<string, { at: number; answer: GeocodedAddress | null }>();

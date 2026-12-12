@@ -25,6 +25,7 @@ import {
 } from '@/lib/picks/server';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { lookupInput } from '@percho/shared/lookup';
+import { type FeedHome, fetchFeedHome } from './fmls-home';
 import { geocodeAddress } from './geocode';
 import { nearest, sameHouse } from './rules';
 
@@ -50,8 +51,15 @@ export type LookupResult = {
   } | null;
   /** Its card, when it has a film. */
   card: PickTile | null;
-  /** The house itself, when it is an Active home on the feed there. */
+  /** The house itself, when it is an Active home in `listings` there (it has a page in the app). */
   home: PickHome | null;
+  /**
+   * The house itself from the FMLS feed, live, wherever it is (phase981) —
+   * also for a home outside every filmed community. A separate field so the
+   * app released before it, which reads `home` as a `listings` row, is not
+   * handed a home it cannot open.
+   */
+  forSale: FeedHome | null;
   /** Active homes on the feed in that community, the house included. */
   homesHere: number;
   /** The filmed communities nearest the house, nearest first. */
@@ -65,6 +73,7 @@ const NOTHING: Omit<LookupResult, 'q' | 'fromLink'> = {
   community: null,
   card: null,
   home: null,
+  forSale: null,
   homesHere: 0,
   nearby: [],
   city: null,
@@ -88,11 +97,18 @@ export async function lookupHome(q: string, opts: { listings: boolean }): Promis
 
   const close = nearest(catalogue.communities, at, NEARBY, m?.community_id);
   const unit = m ? cityUnitId(m.city, m.state) : cityUnitId(house.locality, house.state);
-  const [cards, nearbyTiles, cities, homes] = await Promise.all([
+  const [cards, nearbyTiles, cities, homes, forSale] = await Promise.all([
     filmed && m ? communityTiles([m.community_id]) : Promise.resolve([]),
     communityTiles(close.map((c) => c.place.id)),
     filmedCities(),
     opts.listings && filmed && m ? activeHomes([m.community_id]) : Promise.resolve([]),
+    // The feed failing leaves the house out, never the answer.
+    opts.listings
+      ? fetchFeedHome(house).catch((err: unknown) => {
+          console.warn(`[lookup] feed: ${err instanceof Error ? err.message : String(err)}`);
+          return null;
+        })
+      : Promise.resolve(null),
   ]);
   const milesOf = new Map(close.map((c) => [c.place.id, Math.round(c.miles * 10) / 10]));
 
@@ -105,6 +121,7 @@ export async function lookupHome(q: string, opts: { listings: boolean }): Promis
       : null,
     card: cards[0] ?? null,
     home: homes.find((h) => sameHouse(h.address, house.line)) ?? null,
+    forSale,
     homesHere: homes.length,
     nearby: nearbyTiles.map((t) => ({ ...t, miles: milesOf.get(t.id) ?? 0 })),
     city: cities.find((c) => c.id === unit) ?? null,

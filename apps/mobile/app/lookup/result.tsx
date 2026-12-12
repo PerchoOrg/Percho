@@ -29,6 +29,7 @@ import {
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
+import { HouseForSale } from "../../components/lookup/HouseForSale";
 import { SendToClient } from "../../components/lookup/SendToClient";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { EmptySearchActions } from "../../components/search/EmptySearchActions";
@@ -48,6 +49,11 @@ import { useAuthStore } from "../../state/auth";
 import { useLookupsStore } from "../../state/lookups";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+
+/** A home's page in the app, when it has one. */
+function openHome(id: string | undefined) {
+	if (id) router.push({ pathname: "/listing/[id]", params: { id } });
+}
 
 /** A place's own page: a city's or a community's. */
 function openPlace(t: PickTile) {
@@ -159,11 +165,23 @@ export default function LookupResultScreen() {
 			<PageBar onBack={() => router.back()} />
 			<ScrollView contentContainerStyle={styles.body}>
 				<View style={styles.pad}>
-					{result.address ? (
+					{result.address && !result.forSale ? (
 						<Text style={styles.address}>
 							{result.address.line} · {result.address.place}
 						</Text>
 					) : null}
+				</View>
+				{/* The house itself, when it is for sale (phase981; owner: 「搜索结果
+				    也要显示房子 我们有这个资源」), then the community it is in. */}
+				{result.forSale ? (
+					<HouseForSale
+						home={result.forSale}
+						{...(result.home
+							? { onOpen: () => openHome(result.home?.id) }
+							: {})}
+					/>
+				) : null}
+				<View style={styles.pad}>
 					<Text style={styles.isIn}>
 						{view.kind === "missing"
 							? "Couldn’t find that address"
@@ -182,7 +200,7 @@ export default function LookupResultScreen() {
 				{view.kind === "filmed" ? (
 					<View style={styles.pad}>
 						{big(view.card)}
-						{result.home ? (
+						{result.home && !result.forSale ? (
 							<>
 								<PlaceRow
 									style={styles.home}
@@ -200,13 +218,7 @@ export default function LookupResultScreen() {
 									{...(fmlsNumberLabel(result.home.mls)
 										? { foot: fmlsNumberLabel(result.home.mls) }
 										: {})}
-									onPress={() =>
-										result.home &&
-										router.push({
-											pathname: "/listing/[id]",
-											params: { id: result.home.id },
-										})
-									}
+									onPress={() => openHome(result.home?.id)}
 								/>
 								<FmlsDisclosure variant="results" />
 							</>
@@ -273,6 +285,7 @@ export default function LookupResultScreen() {
 							onPlacePin={() => {}}
 							requested={requested}
 							onRequested={() => setRequested(true)}
+							side
 							known={
 								result.community
 									? { communityId: result.community.id }

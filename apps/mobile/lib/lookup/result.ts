@@ -5,7 +5,7 @@
  * community, 「用附近的替代 然后给request/spotlight选项和搜不到一致」. PURE.
  */
 import type { PickTile } from "../agent/api";
-import type { PlaceLines } from "../place/lines";
+import { type PlaceLines, homeLines } from "../place/lines";
 import type { LookupResult } from "./api";
 
 export type LookupView =
@@ -36,8 +36,15 @@ export function lookupView(r: LookupResult): LookupView {
 	return { kind: "standIn", name: r.community?.name ?? null, lead, rest };
 }
 
-/** The headline under the address: "is in Medlock Bridge". */
+/**
+ * The headline: under the address, "is in Medlock Bridge"; under the house's
+ * own photographs (phase981), "It’s in Medlock Bridge".
+ */
 export function isInWords(r: LookupResult): string {
+	if (r.forSale)
+		return r.community
+			? `It’s in ${r.community.name}`
+			: "It isn’t in a community we know";
 	return r.community
 		? `is in ${r.community.name}`
 		: "isn’t in a community we know";
@@ -66,4 +73,35 @@ export function sendMessage(r: LookupResult, place: PickTile): string {
 	return r.community
 		? `That one is in ${r.community.name}. Here’s ${place.name} nearby, which has a tour.`
 		: `Here’s ${place.name}, close to that one, with a tour.`;
+}
+
+/**
+ * The Search tab's address row (phase981): the house when it is for sale —
+ * its price and rooms — else the address; where it is, and its community.
+ */
+export function lookupRowLines(r: LookupResult): PlaceLines {
+	const where = (place: string) =>
+		r.community ? `In ${r.community.name} · ${place}` : place;
+	const h = r.forSale;
+	if (h) {
+		const lines = homeLines({
+			address: h.address,
+			city: h.place,
+			...(h.price ? { price: h.price } : {}),
+			...(h.beds ? { beds: h.beds } : {}),
+			...(h.baths ? { baths: h.baths } : {}),
+			...(h.sqft ? { sqft: h.sqft } : {}),
+		});
+		return { ...lines, where: where(h.place) };
+	}
+	return {
+		name: r.address?.line ?? r.q,
+		where: where(r.address?.place ?? ""),
+		figures: [],
+	};
+}
+
+/** The row's picture: the house's first photograph, else its community's. */
+export function lookupImage(r: LookupResult): string | undefined {
+	return r.forSale?.photos[0] ?? r.card?.cover ?? undefined;
 }

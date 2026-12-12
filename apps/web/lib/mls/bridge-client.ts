@@ -69,7 +69,7 @@ export function hasBridgeCredentials(): boolean {
  * v4: single quotes are doubled. No other escaping is required for
  * ASCII string filters.
  */
-function odataEscape(v: string): string {
+export function odataEscape(v: string): string {
   return v.replace(/'/g, "''");
 }
 
@@ -117,6 +117,19 @@ export class BridgeClient {
       `/OData/${this.config.datasetId}/Property`,
       params,
     );
+  }
+
+  /** A few rows a filter matches, carrying only the named fields (phase981: one house by its address). */
+  async findProperties<T>(filter: ODataFilter, select: readonly string[], top = 5): Promise<T[]> {
+    const params = new URLSearchParams();
+    params.set('$filter', filter.raw);
+    params.set('$select', select.join(','));
+    params.set('$top', String(top));
+    const res = await this.get<ODataListResponse<T>>(
+      `/OData/${this.config.datasetId}/Property`,
+      params,
+    );
+    return res.value;
   }
 
   async getProperty(listingKey: string): Promise<ResoProperty | null> {

@@ -5,7 +5,7 @@
  */
 
 /** Street kinds, dropped so "Dr" and "Drive" read alike. */
-const STREET_KINDS = new Set([
+export const STREET_KINDS = new Set([
   'dr',
   'drive',
   'rd',

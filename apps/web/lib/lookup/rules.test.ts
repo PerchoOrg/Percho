@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { type FeedRow, feedHomeOf, streetNameOf } from './fmls-home';
 import { readGeocode } from './geocode';
 import { milesBetween, nearest, sameHouse } from './rules';
 
@@ -58,6 +59,9 @@ describe('readGeocode', () => {
   it('reads a house', () => {
     expect(readGeocode(house)).toEqual({
       line: '850 Lake Medlock Dr',
+      number: '850',
+      route: 'Lake Medlock Dr',
+      zip: '30022',
       place: 'Alpharetta, GA 30022',
       locality: 'Alpharetta',
       state: 'GA',
@@ -74,5 +78,66 @@ describe('readGeocode', () => {
     expect(readGeocode(city)).toBeNull();
     expect(readGeocode({ status: 'ZERO_RESULTS', results: [] })).toBeNull();
     expect(readGeocode(null)).toBeNull();
+  });
+});
+
+describe('the FMLS house', () => {
+  const row: FeedRow = {
+    ListingKey: '6d0ca585630e08db8465c209500e0643',
+    ListingId: '7860747',
+    PropertyType: 'Residential',
+    StandardStatus: 'Active',
+    StreetNumber: '850',
+    StreetName: 'Lake Medlock',
+    StreetSuffix: 'Drive',
+    City: 'Alpharetta',
+    StateOrProvince: 'GA',
+    PostalCode: '30022',
+    ListPrice: 750000,
+    BedroomsTotal: 5,
+    BathroomsTotalInteger: 4,
+    BuildingAreaTotal: 4426,
+    ListOfficeName: 'Keller Williams Realty Chattahoochee North, LLC',
+    InternetEntireListingDisplayYN: true,
+    InternetAddressDisplayYN: true,
+    Media: [
+      { MediaURL: 'https://cdn/b.jpg', MediaCategory: 'Photo', Order: 2 },
+      { MediaURL: 'https://cdn/a.jpg', MediaCategory: 'Photo', Order: 1 },
+      { MediaURL: 'https://cdn/plan.pdf', MediaCategory: 'Document', Order: 0 },
+    ],
+  };
+
+  it('asks the feed by the street name without its kind or direction', () => {
+    expect(streetNameOf('Lake Medlock Dr')).toBe('Lake Medlock');
+    expect(streetNameOf('N Main St')).toBe('Main');
+    expect(streetNameOf('Peachtree Industrial Blvd')).toBe('Peachtree Industrial');
+    expect(streetNameOf('Broadway')).toBe('Broadway');
+  });
+
+  it('reads the house that is the street line, photos in order', () => {
+    expect(feedHomeOf([row], '850 Lake Medlock Dr')).toEqual({
+      key: '6d0ca585630e08db8465c209500e0643',
+      mls: '7860747',
+      status: 'Active',
+      address: '850 Lake Medlock Drive',
+      place: 'Alpharetta, GA 30022',
+      price: 750000,
+      beds: 5,
+      baths: 4,
+      sqft: 4426,
+      office: 'Keller Williams Realty Chattahoochee North, LLC',
+      photos: ['https://cdn/a.jpg', 'https://cdn/b.jpg'],
+    });
+  });
+
+  it('shows no house for another street, a closed listing, a rental or one kept off the internet', () => {
+    expect(feedHomeOf([row], '850 Lake Forest Dr')).toBeNull();
+    expect(feedHomeOf([{ ...row, StandardStatus: 'Closed' }], '850 Lake Medlock Dr')).toBeNull();
+    expect(
+      feedHomeOf([{ ...row, PropertyType: 'Residential Lease' }], '850 Lake Medlock Dr'),
+    ).toBeNull();
+    expect(
+      feedHomeOf([{ ...row, InternetAddressDisplayYN: false }], '850 Lake Medlock Dr'),
+    ).toBeNull();
   });
 });
