@@ -592,6 +592,21 @@ async function live(slugs: string[]) {
       console.log(`${slug}: sentences written — ${(out.stdout ?? '').trim().split('\n').at(-1)}`);
       gaps = await cityPageAfterFilm(slug);
     }
+    if (gaps.notes.some((n) => n.startsWith('thin kinds'))) {
+      // A kind with fewer than four places is asked for again — one model call
+      // and at most 25 Google lookups (about four cents a place). It needs the
+      // city on show (`fetchCityAround` reads only an active city with a film),
+      // so it runs here, not in the film's `page` step. Owner 2026-12-12:
+      // 「为啥要我人工批准补？这不在管线里吗？」
+      const out = spawnSync('pnpm', ['--silent', 'city:around', slug, '--fill'], {
+        cwd: resolve(__dirname, '../../apps/web'),
+        encoding: 'utf8',
+        env: process.env,
+      });
+      for (const l of (out.stdout ?? '').trim().split('\n').filter((x) => /^(fill|known|tag|notes) …/.test(x)))
+        console.log(`${slug}: ${l}`);
+      gaps = await cityPageAfterFilm(slug);
+    }
     for (const n of gaps.notes) console.log(`${slug}: note — ${n}`);
     if (gaps.blocking.length) {
       console.log(`${slug}: page after the film NOT whole — ${gaps.blocking.join('; ')}`);
