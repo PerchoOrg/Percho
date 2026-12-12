@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:10 UTC — phase1004: demo — a Map button on the name row's second line
+
+**Objective**: owner on `/demos/card-name-row-v2` (phase1003): 「加地图的按钮？」.
+**Actions**: `apps/web/public/demos/card-name-row-v3/index.html` — the grey words at the left of line two, Map at its right end. M1 (my pick): the words + an outlined pill (pin + "Map", 24 high, a size under the old 32 so line two is no taller); M2: the words with the county + the pill; M3: the words + a green "Map ›" with no outline.
+**Decisions**: Map left the block for the Explore page in phase795; this brings it back beside it, not instead. `PlaceBlock` still takes `onOpenMap` and the model still carries `mapPoint` / `mapUnitId`, so the build is the named row drawing the pill and the feed passing the handler again.
+**Next steps**: his pick; then `NamedLine` + the pill, on Metro first.
+
 ## 2026-12-12 18:05 UTC — phase1003: demo — what A's second line holds
 
 **Objective**: owner on `/demos/card-name-row-v1` (phase1002): 「a方案的第二行有时会很空 需要加点什么吗？」.
