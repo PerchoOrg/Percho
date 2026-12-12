@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:23 UTC — phase1008: demo — the outline-free Map with a heavier pin
+
+**Objective**: owner on `/demos/card-name-row-v5` (phase1007): 「N2 有没有可能加重那个图标？」.
+**Actions**: `apps/web/public/demos/card-name-row-v6/index.html` — v5's N2 first for comparison (the pill at 0.8, a 1.4 outline pin — that zoom is why it read weak), then three drawn at full size with "Map" 13.5/700: P1 the outlined pin with a 2.2 stroke, 15 tall; P2 (my pick) a solid deep-green pin with a white dot, 15 tall; P3 the same at 18 tall, "Map" 15. Spacing as v5: even above and below, on the grey words' centre line.
+**Next steps**: his pick; then `NamedLine` (first line fixed, grey words + Map always on line two at the right) on Metro.
+
 ## 2026-12-12 18:18 UTC — phase1007: demo — the small Map button, spaced evenly, with and without its outline
 
 **Objective**: owner on `/demos/card-name-row-v4` (phase1006): 「好多了 就小一点 map button上下距离要一致 让我看看不要边框长什么样」 — R1 (the pill at 0.8), the pill's room above and below equal, and a look without the outline.
