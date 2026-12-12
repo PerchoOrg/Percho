@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Search 框的提示</title>
+<style>
+:root{
+  --bg:#fff; --surface2:#F2F2F2; --border:#E2E2E2; --ink:#111; --ink2:#5E5E5E; --ink3:#8A8A8A;
+  --green:#0E4534; --mint:#E3EEE9; --page:#F4F4F2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:var(--serif);font-size:28px;margin:0 0 8px}
+.lead{font-size:15px;line-height:1.65;color:#333;max-width:760px;margin:0}
+.step{margin-top:30px}
+.step h2{font-size:18px;margin:0 0 6px}
+.step p{font-size:14.5px;line-height:1.6;color:#444;max-width:760px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 12px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:600;margin:0 4px 8px}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.5;max-width:320px}
+table.can{border-collapse:collapse;font-size:14px;margin:4px 0 0;background:#fff;border-radius:12px;overflow:hidden}
+table.can td,table.can th{padding:8px 14px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+table.can th{font-size:13px;color:#666;font-weight:600;background:#fafafa}
+.y{color:var(--green);font-weight:600}.n{color:#a33;font-weight:600}
+
+.phone{width:320px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:100%;height:640px;border-radius:35px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:44px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:8px 28px 0;font-size:14px;font-weight:600}
+.main{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden}
+
+/* search pill — 17 pt type on a 390 pt phone is 14 px on this 300 px screen */
+.pill{margin:6px 12px 0;display:flex;align-items:center;gap:6px;background:rgba(242,242,242,.96);border-radius:999px;padding:9px 12px;font-size:13.6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pill .ph{flex:1;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill .ph.typed{color:var(--ink)}
+.pill .ph .caret{display:inline-block;width:1.5px;height:16px;background:var(--green);vertical-align:-3px;margin-right:1px}
+.pill .x{color:var(--ink3);font-size:18px;line-height:1}
+.mapBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;background:#fff;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+
+/* the finder grid behind (browsing) */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 13px}
+.tile{height:118px;border-radius:12px;background:#ddd center/cover;position:relative}
+.tile span{position:absolute;left:8px;bottom:7px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.chips{display:flex;gap:6px;padding:12px 13px 0;font-size:12px;overflow:hidden}
+.chips span{white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 10px;color:var(--ink2)}
+
+.kb{position:absolute;left:0;right:0;bottom:0;height:206px;background:#D1D4DA;display:flex;flex-direction:column;gap:9px;padding:9px 4px}
+.kb div{display:flex;gap:5px;justify-content:center}
+.kb i{display:block;width:25px;height:36px;background:#fff;border-radius:5px;box-shadow:0 1px 0 #9a9ca1}
+.kb .sp{width:150px}.kb .go{width:70px;background:#ADB3BC}
+
+.dim{position:absolute;left:0;right:0;top:0;bottom:206px;background:#fff}
+.gt{font-size:12px;font-weight:600;color:var(--ink3);padding:12px 21px 4px}
+.ex{display:flex;align-items:center;gap:10px;padding:8px 21px}
+.ex .k{flex:0 0 74px;font-size:12px;color:var(--ink3)}
+.ex .v{font-size:14px;color:var(--ink)}
+.ex .v small{display:block;font-size:12px;color:var(--ink3);margin-top:1px}
+.rec{padding:9px 21px;font-size:14px;border-bottom:1px solid #f0f0f0}
+.recHead{display:flex;justify-content:space-between;align-items:baseline;padding-right:21px}
+.recHead b{font-size:12px;color:var(--green);font-weight:600}
+.line{font-size:13px;color:var(--ink2);padding:2px 21px 0;line-height:1.5}
+.line b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Search 框的提示：说清能搜什么</h1>
+<p class="lead">现在框里写的是 "I want to know about…"。第一次用的人点进去，下面什么都没有（只有搜过东西才出 Recent），不知道该输什么。下面是三种改法。灰字的字号、框的宽度都按 iPhone 的比例画，写不下的部分会像手机上一样被截成「…」。</p>
+
+<div class="step">
+<h2>这个框现在真正能搜的（2026-12-12 在线上实测）</h2>
+<table class="can">
+<tr><th>输入</th><th></th><th>出来什么</th></tr>
+<tr><td>城市 Suwanee</td><td class="y">能</td><td>城市 + 该城市的社区 + 名字带它的学校</td></tr>
+<tr><td>社区 Medlock Bridge</td><td class="y">能</td><td>社区（拼错也会给 "Which one do you mean?"）</td></tr>
+<tr><td>学校 Lambert</td><td class="y">能</td><td>Lambert High School，点开地图飞到学校、画出周围社区</td></tr>
+<tr><td>ZIP 30024</td><td class="y">能</td><td>10 个社区、16 所学校</td></tr>
+<tr><td>门牌地址</td><td class="y">能</td><td>顶上一行 "Address"：这栋房子在哪个社区（phase977）</td></tr>
+<tr><td>「Suwanee」里的在售房</td><td class="n">不出</td><td>app 里房源关着（LISTINGS_IN_APP = false），只有输完整地址才出那一栋</td></tr>
+<tr><td>郡 Forsyth、条件 4 bedroom / pool</td><td class="n">不能</td><td>价格、学校、通勤这类条件在框下面的 Finder 里选，不在框里打字</td></tr>
+</table>
+</div>
+
+<div class="step">
+<h2>现在</h2>
+<div class="row" id="now"></div>
+</div>
+
+<div class="step">
+<h2>A：灰字直接写出能搜什么</h2>
+<p>只改一行字。按手机的宽度量过：五样全写，点进框里右边多出「×」后就被截成「…」，所以灰字不写「address」。输地址照样能搜到。</p>
+<div class="row" id="a"></div>
+</div>
+
+<div class="step">
+<h2>B：A 的灰字 + 点进框里时给几个能点的例子（我推荐）</h2>
+<p>还没搜过东西时，框下面列五行：每行左边写种类，右边是一个能直接点的真实例子。搜过以后，Recent 排在最上面，例子缩成一行放在下面。</p>
+<div class="row" id="b"></div>
+</div>
+
+<div class="step">
+<h2>C：灰字轮流换例子</h2>
+<p>不加别的东西，灰字每 2.5 秒换一个例子：城市 → 社区 → 学校 → ZIP → 地址。缺点：要多看几秒才知道全部能搜什么，而且动的东西会让框有点吵。</p>
+<div class="row" id="c"></div>
+</div>
+</div>
+
+<script>
+const COVERS = [
+  "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/08928d9f-b149-41f2-a154-bfe177ad4492/b56a14b9-31a7-4001-93ad-d45677ac6190.jpg",
+  "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1449f494-4be7-4c54-9d06-f1f14afa8134/9ba0108a-d50a-4d2a-a8ee-031fe4e9e847.jpg",
+  "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/2225ec63-bd01-4f57-a831-83472a6d24ba/8eeff77c-02d4-435f-bffd-d84bb0e35d84.jpg",
+];
+const pill = (text, opts = {}) => `<div class="pill"><span class="ph${opts.typed ? " typed" : ""}">${opts.focus ? '<span class="caret"></span>' : ""}${text}</span>${opts.focus ? '<span class="x">×</span>' : ''}</div>`;
+const finder = `<div class="chips"><span>Price</span><span>Schools</span><span>Commute</span><span>Home kind</span></div>
+<div class="grid">${["Medlock Bridge", "The River Club", "Edinburgh", "Aberdeen"].map((n, i) => `<div class="tile" style="background-image:url('${COVERS[i % 3]}')"><span>${n}</span></div>`).join("")}</div>`;
+const kb = `<div class="kb"><div>${"<i></i>".repeat(10)}</div><div>${"<i></i>".repeat(9)}</div><div>${"<i></i>".repeat(7)}</div><div><i class="sp"></i><i class="go"></i></div></div>`;
+const phone = (inner) => `<div class="phone"><div class="scr"><div class="status"><span>9:24</span><span>5G+ ▮</span></div><div class="main">${inner}</div></div></div>`;
+const col = (label, inner, cap, id) => `<div class="col"><div class="lbl">${label}</div><div${id ? ` id="${id}"` : ""}>${phone(inner)}</div>${cap ? `<div class="cap">${cap}</div>` : ""}</div>`;
+
+const browse = (ph) => pill(ph) + finder + '<div class="mapBtn">Map</div>';
+const focusedEmpty = (ph, under = "") => `<div class="dim">${pill(ph, { focus: true })}${under}</div>${kb}`;
+const focusedOver = (ph) => `${pill(ph, { focus: true })}${finder}${kb}`;
+
+const NOW = "I want to know about…";
+const A = "City, community, school or ZIP";
+const ALONG = "City, community, school, ZIP or address";
+
+document.getElementById("now").innerHTML =
+  col("现在 · 打开 Search", browse(NOW)) +
+  col("现在 · 点进框里，没搜过东西", focusedOver(NOW), "框下面还是 Finder，什么提示都没有。");
+
+document.getElementById("a").innerHTML =
+  col("A · 打开 Search", browse(A)) +
+  col("A · 点进框里", focusedOver(A), "四样，点进去也放得下。") +
+  col("对照：五样全写，点进框里", focusedOver(ALONG), "末尾被截成「…」。");
+
+const EXAMPLES = `<div class="gt">You can search</div>
+  <div class="ex"><span class="k">City</span><span class="v">Suwanee</span></div>
+  <div class="ex"><span class="k">Community</span><span class="v">Medlock Bridge<small>Johns Creek, GA</small></span></div>
+  <div class="ex"><span class="k">School</span><span class="v">Lambert High School<small>Suwanee, GA</small></span></div>
+  <div class="ex"><span class="k">ZIP</span><span class="v">30024</span></div>
+  <div class="ex"><span class="k">Address</span><span class="v" style="color:var(--ink2)">A home’s street address<small>Shows the community it’s in</small></span></div>`;
+const WITH_RECENT = `<div class="recHead"><div class="gt">Recent</div><b>Clear</b></div>
+  <div class="rec">Johns Creek</div><div class="rec">Windermere</div><div class="rec">30097</div>
+  <div class="gt">You can search</div>
+  <div class="line"><b>Suwanee</b> · <b>Medlock Bridge</b> · <b>Lambert High</b> · <b>30024</b> · or a home’s address</div>`;
+
+document.getElementById("b").innerHTML =
+  col("B · 打开 Search", browse(A), "和 A 一样，只换一行灰字。") +
+  col("B · 点进框里，没搜过东西", focusedEmpty(A, EXAMPLES), "四个例子都是线上真有结果的，点一下就搜。地址那行只说明，不能点。") +
+  col("B · 点进框里，搜过东西", focusedEmpty(A, WITH_RECENT), "自己的记录排在最上面，例子缩成一行，粗体的能点。");
+
+const ROTATE = ["Try “Suwanee”", "Try “Medlock Bridge”", "Try “Lambert High”", "Try “30024”", "Try a home’s address"];
+document.getElementById("c").innerHTML = col("C · 打开 Search（灰字在动）", browse(ROTATE[0]), "灰字每 2.5 秒换一个，淡出淡入。", "cphone");
+let i = 0;
+setInterval(() => {
+  const ph = document.querySelector("#cphone .ph");
+  ph.style.transition = "opacity .25s";
+  ph.style.opacity = 0;
+  setTimeout(() => { i = (i + 1) % ROTATE.length; ph.textContent = ROTATE[i]; ph.style.opacity = 1; }, 260);
+}, 2500);
+</script>
+</body>
+</html>
