@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 06:58 UTC — phase975: demo — subtitles on city and community tours, four looks; the phrase cutter
+
+**Objective**: owner: 「给city和community视频加字幕 先设计一下」 → my design (the narrator's words drawn by the phone, not burned into the film; timings written back by the worker at assemble) → 「是的 / a」: subtitles are the spoken words, on by default with a switch in Settings. First step is a demo for him to pick a look.
+**Found**: the worker already knows where every line is spoken (`plan_narration_starts`) and throws it away after the mix. For a film on show it can be worked out again without rendering or voicing: the clips' real lengths are on the row (`film_timeline.py`), the voiced lines are kept (`narration/<voice>/<hash>.wav`, phase594). Checked against the films' own sound (each line's wav cross-correlated with the film's audio): Woodstock 532da26c 11 lines, Waterhaven 86beac63 6 lines, every line within 0.01 s of where the arithmetic puts it.
+**Actions**: `scripts/render-worker/captions.py` (pure, + `tests/test_captions.py`, 9) — `split_line` cuts a spoken line into phrases of at most 64 characters: at punctuation; a short opening ("Here,", "Steps away,") shown with what follows; a long clause cut between words into even parts, not after a weak word, not between a figure and what it counts, not inside a name. `line_cues` gives each phrase its share of the line's time by letters and moves a boundary onto the voice's own pause when one is within 0.6 s (pauses from `silencedetect` on the line's wav). Not yet called by the worker. Demo `apps/web/public/demos/film-subtitles-v1/` — the two films as they are on show, words drawn by the page over the stream; sound per card, a bar to any moment, four looks: A two lines over the name, B one short line (30 characters) over the name, C two lines under the place label, D A on a dark plate. `?t=<s>&look=<A-D>` holds a frame.
+**Found in the demo**: on a city tour a figure card ends just above the name, so A's two lines meet the figure's label on those shots (Woodstock 2 s, "#1 in Georgia"); B's one line fits between; C is clear of both.
+**Decisions**: the phone draws the words — no film is re-rendered, the words can be switched off, they sit right in every frame the film is cropped to (the reason place labels left the pixels in phase174), and another language later is a translation of text. Cost: a shared video file has none, and the web needs its own drawing.
+**Not done**: the worker does not write cues yet; nothing in the app; other films have no cues. Phrase timing inside a line is by letters where the voice does not pause — a few tenths of a second, unmeasured.
+**Next steps**: his pick of a look → worker writes cues at assemble (inside `narration`, no migration) → app (feed card, community and city page) + the Settings switch → web → cues for films on show, one first.
+
 ## 2026-12-12 06:52 UTC — phase974: demo — question cards v6: four ways to make the question card read as a card
 
 **Objective**: owner on phase970 (`/demos/question-cards-v5`): 「白色和背景混在一起 完全看不出是卡片了 重新设计」 — the edgeless white card vanished into the white feed.
