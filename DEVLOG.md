@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:13 UTC — phase1006: demo — the name row's second line at the right, with the block's old Map pill
+
+_Planned as phase1005, which another session merged first; renumbered before merging._
+
+**Objective**: owner on `/demos/card-name-row-v3` (phase1004): 「第二行靠右 地图图标用我们之前用过的那个地图样式」.
+**Actions**: `apps/web/public/demos/card-name-row-v4/index.html` — line two right-aligned: the grey words, then `PlaceBlock`'s own Map pill (1.5 outline, white inside, the outlined pin with its dot, "Map" 14/600) at the far right. R1 (my pick): the pill at 0.8 (26 high), the name's line untouched. R2: the pill at its 68 × 32 — taller than line two, so the name stops 78 short of the right edge: mid-length names shrink and Millwater Crossing at Hamilton Mill ends in "…" at the 0.55 floor.
+**Next steps**: his pick; then `NamedLine` (first line fixed, second line always) + the pill and `onOpenMap` on the named row, on Metro first.
+
 ## 2026-12-12 18:10 UTC — phase1005: subtitles on every film on show — 57 backfilled, 13 re-cut off air for review
 
 **Objective**: owner: 「不用改 现在对所有的卡片做同样改动」 (font size stays 16), then 「做这13个」.
