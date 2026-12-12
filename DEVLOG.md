@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 20:35 UTC — phase1016: first films on the chosen models — Bridgemill on Opus (off air), Marietta on Carbon started
+
+**Objective**: owner on `/demos/research-compare-v2`: 「research story等 社区用缓存opus 城市还用carbon默认 其他不变 各跑一个给我结果」, and Gemini's price with its search fee.
+**Actions**: Bridgemill (Canton; phase-1 rank 8, the first unfilmed target that is not an in-town Atlanta neighbourhood — rank 1 Morningside is matched to `morningside-alpharetta`, to be looked at): `GEMINI_RESEARCH_MODEL=claude-opus-5-5 GEMINI_VO_MODEL=claude-opus-5-5 pnpm tour bridgemill --steps film`, run c7a3b4c6, one pass: research 142 s (15 places, 28 resolved with around), 63 Google + 29 FMLS photos, 92 tagged, 20 shots (7 in the community), film d656e15e 55 s, off air. Claude cost $0.82 (research $0.66, place notes $0.03, narration $0.13); ledger at $30.58. Page `demos/bridgemill-review-v1`. Marietta: `pnpm city:add "Marietta" GA` → `marietta-ga` (inactive, 0a57a520), `pnpm tour marietta-ga --city --steps film --no-seedance`, run 1e5ba274, Carbon default: research 477 s, 23 highlights, 7.4k in / 15.1k out / 25.3k thinking = $0.84 in tokens.
+**Gemini's search fee**: Google's price page: $14 per 1,000 search queries on Gemini 3+, 5,000 free a month across models, 1,500 a day cap. `askLong` now adds `groundingMetadata.webSearchQueries` to `usage.searches` — but Carbon's long research answer carried none (0 on Marietta), so the count is not readable from the answer; a one-line question showed 8 queries at default, 15 at high. The bill in AI Studio is the truth.
+**Issues**: three temp comparison scripts (`apps/web/tmp-*.ts`) went into main with phase1012's `git add -A`; removed here. No secrets in them.
+**Next steps**: Marietta's film and review page; his look at both; then the batch on his word.
+
 ## 2026-12-12 20:40 UTC — phase1015: Stream at 84% — old film cuts go after 7 days, off-air drafts never
 
 **Objective**: owner asked why Cloudflare storage reads 83%. Stream: 837.3 of 1000 stored minutes, 765 videos. December alone added 587 min in 12 days (re-cuts of city and community films); at that pace the cap is 3–4 days off, after which every worker upload fails. Owner, offered a shorter keep window for replaced cuts: 「7天」.

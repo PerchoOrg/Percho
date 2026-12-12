@@ -98,6 +98,8 @@ export interface AskUsage {
   input: number;
   output: number;
   thinking: number;
+  /** Google searches the answer ran — billed apart, per search (phase1016). */
+  searches?: number;
 }
 
 /**
@@ -174,6 +176,7 @@ export async function askLong(
           finishReason?: string;
           finishMessage?: string;
           continuationToken?: string;
+          groundingMetadata?: { webSearchQueries?: string[] };
         }>;
         promptFeedback?: { blockReason?: string };
         usageMetadata?: {
@@ -186,6 +189,8 @@ export async function askLong(
       usage.output += data.usageMetadata?.candidatesTokenCount ?? 0;
       usage.thinking += data.usageMetadata?.thoughtsTokenCount ?? 0;
       const candidate = data.candidates?.[0];
+      usage.searches =
+        (usage.searches ?? 0) + (candidate?.groundingMetadata?.webSearchQueries?.length ?? 0);
       ended = [
         candidate ? `finish ${candidate.finishReason ?? '(none)'}` : 'no candidate',
         candidate?.finishMessage,

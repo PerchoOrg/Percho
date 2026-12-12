@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-12",
   "communities": {
     "aberdeen-2": {
       "hospital": {
@@ -129,6 +129,21 @@
       "fire": {
         "name": "Forsyth County Fire Station #5",
         "miles": 1.6
+      },
+      "flood": {
+        "zone": "X",
+        "subtype": "AREA OF MINIMAL FLOOD HAZARD",
+        "sfha": false
+      }
+    },
+    "bridgemill": {
+      "hospital": {
+        "name": "Northside Hospital Cherokee",
+        "miles": 5.7
+      },
+      "fire": {
+        "name": "Cherokee County Fire Station 22 - Bridgemill",
+        "miles": 0.7
       },
       "flood": {
         "zone": "X",
