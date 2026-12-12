@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:04 UTC — phase981.1: production OTA — the house in the address lookup (33 and 34, narrow, on the phase977 trees)
+
+**Objective**: owner: 「ota」 after the feed settings went on Vercel and the house showed live.
+**Actions**: production had been rolled back to phase977 by phase979.2 (question cards crashed signed-out launches: rollback groups `b3d8197f…` / `91636c71…` republish `a57cdf1e` / `7709953c`), so phase981's app diff alone (`git diff 2ca067610^ 2ca067610 -- apps/mobile packages/shared`, 9 files) went on `ota/7709953c…` (34) and `ota/a57cdf1e…` (33) — nothing of phase979. `git apply -3` clean on both; own `pnpm install --frozen-lockfile --ignore-scripts`; fingerprints `5e73a027…` / `8aeb975e…` equal; tsc 0; lookup tests 10. 34 → `c48e9bc3-2478-429f-bf68-51cb0ab1aea6`, 33 → `b6fc5e0c-e4e0-4325-9fb6-5ea78da09b70`, both tagged; `update:list` before and after, nothing foreign between. RELEASE: two lines under 2026-12-12.
+**Next bases**: 34 `ota/c48e9bc3…`, 33 `ota/b6fc5e0c…` — a question-cards fix (phase979.2) must be applied on these, not on its own `ota/3a416894` / `ota/f471f889`, or it takes the lookup back out.
+
 ## 2026-12-12 08:04 UTC — phase984: demo — tag F, and the small words on a second line when the name is long
 
 **Objective**: owner on `/demos/film-subtitles-v5` (phase983): 「f？如果字太长 后面的小字放到另一行如何看看demo」 — the price-tag shape (F), and a long name moves the grey words after it to a line of their own.

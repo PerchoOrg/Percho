@@ -18,6 +18,8 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-12
+- App: looking up a home now shows the home itself when it is for sale — its photos, price, rooms and size, and who lists it — above the community it is in, in Search as well as on the Agent tab, wherever in metro Atlanta it is
+- App: Look up a home says which links it reads (Zillow, Redfin, Realtor.com, Homes.com, Trulia) and that a street address works too; for a community with no tour yet, the Request and Take photos buttons sit side by side
 - App: (taken back the same morning — the new question cards made the app close on opening for people not signed in; the previous version is back while it is fixed) new question cards between tours — "What's your ideal Saturday?" with four pictures, "A shorter drive or more space?" and "How much do schools matter?" with three answers each, and new-or-established, house-or-townhome and gated-or-lower-fees side by side. The card stays after you answer, says what comes next (tap it to see the neighborhoods), and lets you undo; "My picks" at the top shows and changes every answer
 - App: agents can look up a home — paste a client’s Zillow, Redfin or Realtor.com link, or type an address, from the Agent tab’s new "Look up a home" button, and see which community it is in, with its tour, and send it straight into that client’s Community Picks. When the community has no tour yet, the nearest ones that do are shown instead, with a button to request it or to take photos for a Spotlight
 - App: typing a street address in Search now shows which community that home is in
