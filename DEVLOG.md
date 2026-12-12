@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:05 UTC — phase1003: demo — what A's second line holds
+
+**Objective**: owner on `/demos/card-name-row-v1` (phase1002): 「a方案的第二行有时会很空 需要加点什么吗？」.
+**Actions**: `apps/web/public/demos/card-name-row-v2/index.html` — A1: the grey words at the right (v1's A); A2 (my pick): the same words at the left, under the tag; A3: at the left with the county after them ("Roswell, GA · Fulton County" — `glance.place.rest`, on all 59 filmed communities; a city's words are its county already).
+**Decisions**: nothing new put on the line (no home counts, no price) — the figures are the row below. A2 goes against 「这个小字要放到最右边」 (phase985), said when the line only sometimes wrapped; the demo says so.
+**Next steps**: his pick; then `NamedLine` only, on Metro first.
+
 ## 2026-12-12 18:00 UTC — phase1002: demo — the card's first line stays put
 
 **Objective**: owner: 「每张卡片上面的city community tag因长度位置在上小变化 有没有可能把第一行的位置固定？对不同长度给demo」.
