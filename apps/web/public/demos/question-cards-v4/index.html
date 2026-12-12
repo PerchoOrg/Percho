@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>问题卡 · 第四轮：卡片上方和卡片本身</title><style>
+:root{--ink:#111;--ink2:#5E5E5E;--ink3:#8A8A8A;--line:#E2E2E2;--green:#0E4534}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 70px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:var(--ink);background:#F4F4F2;max-width:1040px}
+h1{font-size:21px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:44px 0 4px}
+h2 small{font-size:13px;font-weight:600;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:820px}
+p strong{color:var(--ink)}
+ol{font-size:14.5px;line-height:1.75;color:var(--ink2);max-width:820px;padding-left:22px;margin:6px 0}
+ol b{color:var(--ink)}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+.slot{width:314px;height:682px;flex:0 0 314px}
+.cap{font-size:13px;color:var(--ink2);margin:4px 0 0;display:flex;justify-content:space-between;width:314px}
+.cap span{color:var(--green);cursor:pointer;text-decoration:underline}
+
+/* iPhone 15, 393 × 852, laid out as feed-page.ts does it */
+.phone{position:relative;width:393px;height:852px;transform:scale(.8);transform-origin:0 0;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D6D6D2,0 6px 24px rgba(0,0,0,.10)}
+.sb{height:59px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 32px 10px;font-size:16px;font-weight:600}
+.sb i{font-style:normal;font-size:12px;letter-spacing:1px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:12px;font-size:11px;color:var(--ink3);background:#fff}
+.tabs b{color:var(--green)}
+.blk{position:absolute;left:20px;right:20px;top:90px;height:106px}
+.card{position:absolute;left:11px;top:206px;width:371px;height:541px;border-radius:20px;overflow:hidden}
+.peek{position:absolute;top:206px;width:371px;height:541px;border-radius:20px;background:#333 center/cover}
+.peek.l{left:-366px}.peek.r{left:388px}
+
+/* the community block, as on the phone today (phase795) */
+.name{height:44px;display:flex;align-items:center;gap:12px}
+.name b{font-size:26px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.name small{font-size:13px;color:var(--ink2);flex:1}
+.map{width:68px;height:32px;border:1.5px solid var(--green);border-radius:16px;color:var(--green);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.figs{margin-top:8px;height:54px;border-top:1px solid var(--line);display:flex;padding-top:6px}
+.figs div{flex:1}
+.figs b{display:block;font-size:19px;font-weight:700;color:var(--green)}
+.figs small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.film{background:#333 center/cover}
+
+/* new block: the question where a community's name sits */
+.qb{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:flex-end}
+.qb b{font-size:26px;line-height:30px;font-weight:700;letter-spacing:-.4px}
+.qn{position:absolute;left:0;right:0;top:74px;height:32px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--ink2)}
+.qn u{text-decoration:none;color:var(--green);font-weight:600;cursor:pointer}
+.qn .nx{display:none;color:var(--green);font-weight:600}
+.done .qn .was{display:none}.done .qn .nx{display:block}
+/* C's block: a label, as today */
+.lab{height:44px;display:flex;align-items:center;justify-content:space-between}
+.lab b{font-size:17px;font-weight:700}
+.lab u{text-decoration:none;color:var(--green);font-weight:600;font-size:15px;cursor:pointer}
+.labn{margin-top:8px;height:54px;border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:var(--ink2)}
+.labn .nx{display:none;color:var(--green);font-weight:600}
+.done .labn .was{display:none}.done .labn .nx{display:block}
+.done .skipx{visibility:hidden}
+
+.tk{position:absolute;width:28px;height:28px;border-radius:14px;background:#fff center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7' fill='none' stroke='%230E4534' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");opacity:0}
+.on .tk{opacity:1}
+
+/* A · the pictures are the card */
+.A{background:#fff;display:grid;gap:2px}
+.A.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.A.n3{grid-template-rows:1fr 1fr 1fr}
+.A .o{position:relative;background:#333 center/cover;cursor:pointer;transition:opacity .2s}
+.A .o.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.7) 100%)}
+.A .o.tx{background:#fff;box-shadow:inset 0 0 0 1px #DCDCD8}
+.A .o.tx div{color:var(--ink);top:50%;bottom:auto;transform:translateY(-50%)}
+.A{border:1px solid #DCDCD8}.A .o.tx small{color:var(--ink2);opacity:1}
+.A .o.tx .tk{background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.A .o.tx.on{box-shadow:inset 0 0 0 3px var(--green)}
+.A .o div{position:absolute;left:14px;right:12px;bottom:14px;z-index:1;color:#fff}
+.A .o span{display:block;font-size:22px;line-height:25px;font-weight:700;letter-spacing:-.3px}
+.A .o small{display:block;font-size:14px;line-height:18px;opacity:.85;margin-top:3px}
+.A .o .tk{right:10px;top:10px;z-index:1}
+.A.picked .o:not(.on){opacity:.28}
+.A .o.on{box-shadow:inset 0 0 0 4px #fff}
+
+/* B · a list, each answer with its picture */
+.B{background:#fff;border:1px solid #DCDCD8;display:flex;flex-direction:column}
+.B .o{flex:1;display:flex;align-items:center;gap:14px;padding:0 16px;border-top:1px solid var(--line);cursor:pointer;position:relative;transition:background .2s,opacity .2s}
+.B .o:first-child{border-top:0}
+.B .o i{flex:0 0 96px;height:96px;border-radius:12px;background:#ddd center/cover}
+.B .o span{display:block;font-size:22px;line-height:25px;font-weight:700;letter-spacing:-.3px}
+.B .o small{display:block;font-size:14px;line-height:18px;color:var(--ink2);margin-top:4px}
+.B .o .tk{right:16px;top:50%;margin-top:-14px;background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.4 4.4L19 7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.B .o div{padding-right:34px}
+.B.picked .o:not(.on){opacity:.32}
+.B .o.on{background:#F1F5F3}
+
+/* C · today's card (v3), question inside it */
+.C{background:#fff;border:1px solid #DCDCD8}
+.C .q{position:absolute;top:22px;left:22px;right:22px;font-size:31px;line-height:35px;font-weight:700;letter-spacing:-.6px}
+.C .grid{position:absolute;left:12px;right:12px;top:120px;bottom:16px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.C .rows{position:absolute;left:16px;right:16px;top:120px;bottom:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.C .t{position:relative;border-radius:14px;overflow:hidden;background:#333 center/cover;cursor:pointer;transition:opacity .2s}
+.C .t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.72) 100%)}
+.C .t div{position:absolute;left:12px;right:10px;bottom:10px;z-index:1;color:#fff}
+.C .t span{display:block;font-size:19px;line-height:22px;font-weight:700}
+.C .t small{display:block;font-size:13px;line-height:17px;opacity:.85;margin-top:3px}
+.C .t .tk{top:10px;right:10px;z-index:1}
+.C .b{flex:1;max-height:92px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 20px;background:var(--green);color:#fff;cursor:pointer;position:relative;transition:opacity .2s}
+.C .b span{display:block;font-size:22px;line-height:25px;font-weight:700}
+.C .b small{display:block;font-size:14px;opacity:.8;margin-top:3px}
+.C .b .tk{position:static;flex:0 0 28px}
+.C.picked .t:not(.on),.C.picked .b:not(.on){opacity:.3}
+
+.ask{background:#fff;border-radius:12px;padding:14px 16px;margin-top:40px;max-width:820px;border:1px solid var(--line)}
+.ask p{margin:0 0 6px;color:var(--ink)}
+</style></head><body>
+
+<h1>问题卡 · 第四轮：卡片上方和卡片本身</h1>
+<p>内容按上一轮定的不变。这一轮只改样子。下面三个版本，每个都把三道新题画出来，都能点：先点一个答案，看卡片上方那一行怎么变，再点「重来」。手机按 iPhone 15 的真实尺寸排版，左右露出的是前后两张片子卡。</p>
+
+<h2>先看现在的社区卡</h2>
+<p>新版本 A 和 B 的卡片上方照着它排：<strong>大字的位置放问题</strong>（社区卡这里放的是社区名字），<strong>细线下面那行放说明和 Skip</strong>（社区卡这里放的是三个数字）。这样从片子划到问题，上方的字不跳。</p>
+<div class="row" id="ref"></div>
+
+<h2><small>A</small>问题在上方 · 画面就是卡片</h2>
+<p>问题移到卡片上方，卡片整张都是选项：四个选项就是四宫格，三个就是上下三条，画面铺满、没有白边，和前后的片子卡是一个样子。没有画面的答案（「I work from home」和学校题三档）是白底黑字，不用大块绿色。选中的那格加白框和勾，其余变淡；上方那行变成绿字「Next up: …」。</p>
+<div class="row" id="rA"></div>
+
+<h2><small>B</small>问题在上方 · 白卡上一行一个答案，左边带图</h2>
+<p>问题同样在上方。卡片是白底列表，每个答案一行：左边一张方图，右边大字和一行小字。图小，字更好读，副标题里的数字（房子面积、离高速几分钟）看得最清楚。没有画面的答案只有字。选中的那行变浅绿并打勾。</p>
+<div class="row" id="rB"></div>
+
+<h2><small>C</small>对照：上一轮的样子，只把「接下来是什么」挪到上方</h2>
+<p>问题仍然在卡片里（上一轮你看到的样子）。上方还是小标题「Trade-off」，Skip 挪到右边，答完那行同样变成「Next up」。</p>
+<div class="row" id="rC"></div>
+
+<h2>需要你定的</h2>
+<ol>
+<li><b>选 A、B 还是 C。</b>我建议 A：从片子划过来，问题卡还是一整张画面，最不像在填表。B 的字最清楚，副标题里有数字的题读起来最轻松。学校题没有画面，A 和 B 画出来几乎一样，都是白底三行。</li>
+<li><b>Skip 放在上方细线那行的右边</b>（A、B、C 都是这样），卡片里不再放 Skip。可以吗。</li>
+<li><b>上方那行的说明文字</b>：答之前是「Pick one. The next places follow it.」，答之后是绿字「Next up: …」。要不要换说法。</li>
+</ol>
+<div class="ask"><p><strong>回复：</strong>比如「A」或者「A，学校题用 B」。第 2、3 条不说就按页面上的做。定了我改 app，发不发 OTA 等你说。</p></div>
+
+<script>
+const V="https://videodelivery.net/",T="/thumbnails/thumbnail.jpg?height=640&time=";
+const f=(id,t)=>`url('${V}${id}${T}${t}s')`;
+const IMG={
+ trails:f("748e5dfc8c83f5caf3a8719d7b7aaf5a",17.8),dinner:f("06bb18d584112a38291afb354049198c",40.5),
+ club:f("9f820d812f4f4f1391225b6abdfdd901",12.3),yard:f("0436a569bc50fcba010e51551324d35b",13.7),
+ highway:"url('https://www.percho.co/question-doors/highway-2.jpg')",further:f("58d3da8a79b30fe76ffa91764650b53d",20.8),
+ prev:f("54415aa6334abfcaa168b5dc0514dd31",8),next:f("c19695fefdf24a9e82993a5b8d6ad967",1.2),
+};
+const Q=[
+ {q:"A Saturday here looks like…",opts:[
+  {l:"Trails and water",s:"A lake loop before lunch",bg:IMG.trails,nx:"places with trails and water"},
+  {l:"Dinner out nearby",s:"Shops and tables close by",bg:IMG.dinner,nx:"places with dinner close by"},
+  {l:"Golf, pool and tennis",s:"The club is the back yard",bg:IMG.club,nx:"places with a club"},
+  {l:"A quiet street and a yard",s:"Lots around a third of an acre",bg:IMG.yard,nx:"quiet streets with a yard"}]},
+ {q:"How will you get around?",opts:[
+  {l:"Close to the highway",s:"5 min to GA-400 or I-85 · homes around 2,400 sq ft",bg:IMG.highway,nx:"places near the highway"},
+  {l:"More house, longer drive",s:"About 15 min out · homes around 4,800 sq ft",bg:IMG.further,nx:"bigger homes further out"},
+  {l:"I work from home",s:"The drive doesn’t matter",nx:null}]},
+ {q:"How much do schools weigh?",opts:[
+  {l:"They decide it",s:"A or better only",nx:"places with A-rated schools"},
+  {l:"They matter, among other things",s:"Better schools a little higher",nx:"better schools, a little higher"},
+  {l:"Not a factor right now",s:"Any school is fine",nx:null}]},
+];
+const tabs=`<div class="tabs"><b>Feed</b><span>Search</span><span>Saved</span><span>You</span></div>`;
+const peeks=`<div class="peek l" style="background-image:${IMG.prev}"></div><div class="peek r" style="background-image:${IMG.next}"></div>`;
+const phone=(blk,card)=>`<div class="phone"><div class="sb">9:41<i>●●● ▮</i></div>${peeks}<div class="blk">${blk}</div>${card}${tabs}</div>`;
+
+document.getElementById("ref").innerHTML=`<div><div class="slot">${phone(
+ `<div class="name"><b>Rivermoore Park</b><small>Suwanee</small><span class="map">Map</span></div>
+  <div class="figs"><div><b>$1.1M</b><small>median asking</small></div><div><b>A+</b><small>school grade</small></div><div><b>10 min</b><small>to I-85</small></div></div>`,
+ `<div class="card film" style="background-image:${IMG.prev}"></div>`)}</div><div class="cap">现在：社区片子卡</div></div>`;
+
+const note=`<span class="was">Pick one. The next places follow it.</span><span class="nx"></span>`;
+const newBlock=(q)=>`<div class="qb"><b>${q}</b></div><div class="qn">${note}<u class="skipx">Skip</u></div>`;
+const cBlock=`<div class="lab"><b>Trade-off</b><u class="skipx">Skip</u></div><div class="labn">${note}</div>`;
+
+function cardA(q){const n=q.opts.length;return `<div class="card A n${n}">${q.opts.map((o,k)=>`<div class="o ${o.bg?"ph":"tx"}" data-k="${k}" ${o.bg?`style="background-image:${o.bg}"`:""}><div><span>${o.l}</span><small>${o.s}</small></div><i class="tk"></i></div>`).join("")}</div>`}
+function cardB(q){return `<div class="card B">${q.opts.map((o,k)=>`<div class="o" data-k="${k}">${o.bg?`<i style="background-image:${o.bg}"></i>`:""}<div><span>${o.l}</span><small>${o.s}</small></div><b class="tk"></b></div>`).join("")}</div>`}
+function cardC(q){const tiles=q.opts.length===4;return `<div class="card C"><div class="q">${q.q}</div>${tiles
+ ?`<div class="grid">${q.opts.map((o,k)=>`<div class="t" data-k="${k}" style="background-image:${o.bg}"><i class="tk"></i><div><span>${o.l}</span><small>${o.s}</small></div></div>`).join("")}</div>`
+ :`<div class="rows">${q.opts.map((o,k)=>`<div class="b" data-k="${k}"><div><span>${o.l}</span><small>${o.s}</small></div><i class="tk"></i></div>`).join("")}</div>`}</div>`}
+
+const NAMES=["周末题","通勤题","学校题"];
+function render(v){
+ const host=document.getElementById("r"+v);
+ host.innerHTML=Q.map((q,i)=>`<div><div class="slot" id="s${v}${i}"></div><div class="cap">${NAMES[i]}<span data-r="${v}${i}">↺ 重来</span></div></div>`).join("");
+ Q.forEach((q,i)=>one(v,i));
+ host.querySelectorAll("[data-r]").forEach(r=>r.onclick=()=>one(v,+r.dataset.r[1]));
+}
+function one(v,i){
+ const q=Q[i],el=document.getElementById(`s${v}${i}`);
+ const blk=v==="C"?cBlock:newBlock(q.q);
+ const card=v==="A"?cardA(q):v==="B"?cardB(q):cardC(q);
+ el.innerHTML=phone(blk,card);
+ const ph=el.querySelector(".phone"),c=el.querySelector(".card");
+ c.querySelectorAll("[data-k]").forEach(o=>o.onclick=()=>{
+  if(ph.classList.contains("done"))return;
+  const a=q.opts[+o.dataset.k];
+  o.classList.add("on");c.classList.add("picked");ph.classList.add("done");
+  el.querySelector(".nx").textContent=a.nx?`Next up: ${a.nx} →`:"Got it. We won’t ask again.";
+ });
+ el.querySelector(".skipx").onclick=()=>{ph.classList.add("done");el.querySelector(".nx").textContent="Skipped.";el.querySelector(".nx").style.color="#8A8A8A"};
+}
+["A","B","C"].forEach(render);
+</script>
+</body></html>
