@@ -116,6 +116,9 @@ export async function askLong(
   if (!key) return done({ ok: false as const, error: 'GEMINI_API_KEY not set' });
   let text = '';
   let token: string | undefined;
+  // Why the last request ended, kept for the error: an empty answer said only
+  // "0 chars" (Woodstock's research, 2026-12-11 — 438 s, nothing generated).
+  let ended = '';
   for (let request = 0; request <= (opts.continuations ?? 3); request++) {
     try {
       const res = await postJson(
@@ -139,8 +142,10 @@ export async function askLong(
         candidates?: Array<{
           content?: { parts?: { text?: string; thought?: boolean }[] };
           finishReason?: string;
+          finishMessage?: string;
           continuationToken?: string;
         }>;
+        promptFeedback?: { blockReason?: string };
         usageMetadata?: {
           promptTokenCount?: number;
           candidatesTokenCount?: number;
@@ -151,6 +156,13 @@ export async function askLong(
       usage.output += data.usageMetadata?.candidatesTokenCount ?? 0;
       usage.thinking += data.usageMetadata?.thoughtsTokenCount ?? 0;
       const candidate = data.candidates?.[0];
+      ended = [
+        candidate ? `finish ${candidate.finishReason ?? '(none)'}` : 'no candidate',
+        candidate?.finishMessage,
+        data.promptFeedback?.blockReason && `blocked ${data.promptFeedback.blockReason}`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       text += (candidate?.content?.parts ?? [])
         .filter((p) => p.text && !p.thought)
         .map((p) => p.text)
@@ -166,7 +178,7 @@ export async function askLong(
   return value === null
     ? done({
         ok: false as const,
-        error: `no JSON in the answer (${text.length} chars): ${text.slice(0, 120)} … ${text.slice(-160)}`,
+        error: `no JSON in the answer (${text.length} chars; ${ended}): ${text.slice(0, 120)} … ${text.slice(-160)}`,
       })
     : done({ ok: true as const, value });
 }
