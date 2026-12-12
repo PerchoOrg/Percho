@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 19:40 UTC — phase1010: Hoschton by the city pipeline — off air, review page
+
+**Objective**: owner: 「按照我们既定的方案 现在一个一个做city增加覆盖率 做好了发给我 不要我提醒接着做下一个」 (he is flying). Next by the approved 2026-12-02 order after Braselton: Hoschton, then Dacula, then Flowery Branch. Cobb/DeKalb stay the second cluster.
+**Actions**: `pnpm city:add "Hoschton" GA` → `hoschton-ga` (inactive, 31e514b6). `pnpm tour hoschton-ga --city --steps film --no-seedance` from ws1 with the reference env and `PERCHO_PYTHON`, one pass, run 4ffe1b8d: research 488 s; resolve 15 (2 dropped); profile 2 rankings, 7 history, 3 plans, 3 schools (the line prints "highlights: undefined" — a print slip, not looked into); Google 37 new / 44 held over 15 places; Commons 5 for 1 place; city sites 1 photo from 2 pages; schools 5 from 4 sites; listings 41 photos of 6 neighbourhoods, 1 filmed community linked; tag 89 + 18; Pictures 13 wanted, 6 places, 5 Commons; script one draft (notes: Jackson County High named with no photo ×3, lines 6/7 one photo each ~12 s, line 4 27 words, same section order as another city, 122 s over 116); plan 21 (DepthFlow quota warnings); 20 clips local, 1 Seedance shot as Ken Burns; assembly feb4db1e (Stream 873c6652…), off air; page wrote 5 schools, hazards, 21 place notes. `pnpm city:add "Dacula" GA` → `dacula-ga` (inactive, 14bc78b3) for the next run.
+**Result**: 11 lines, 21 shots of 12 places, 122 s, Overview → Homes → Schools → Commute → Life, 11 cards (#7 US / #1 GA fastest-growing, 2,666, 18, 88%, $386,300, $97,083, $1,147, #144, 33 min, ~72 / ~62 min).
+**Page**: `demos/hoschton-city-review-v1` with findings: opens on the Legacy Sports Complex metal building; "#1" over a car-show photo of a man up close; two shots of the depot's historical marker; the voice says the city "passed 8,600" (unchecked, likely wrong) while the card prints 2,666; "18 townhomes" card; Homes cards over top-down parking / pool / roofs; Schools two middle schools only (West Jackson ~10 s one photo, Legacy Knoll ~12 s, mostly parking, said "outside city limits"), no elementary or high; the drive said from Deer Creek Farms, airport card before the downtown one, "~62 min" over bare treetops; a fisheye park photo; ends on a ballfield; 122 s; same section order as Braselton.
+**Learnings**: Woodstock / Braselton findings recur (drive said from a subdivision, cards over top-down roofs, a school photo held 10 s+) — rules on his word. Small towns get little from the city's own sites (1 photo).
+**Next steps**: his look; on 「上线」 a `REDFIN_CITIES` row, then `film:review live hoschton-ga --city`, `community:safety --cities`. Dacula running.
+
 ## 2026-12-12 18:29 UTC — phase1009: the card's name row — the tag and name in one place, the grey words and Map always on the second line
 
 **Objective**: owner 「P2」 off `/demos/card-name-row-v6` (phase1002–1008): the tag and name no longer move with the name's length; line two at the right holds the grey words and Map — no outline, a solid pin.
