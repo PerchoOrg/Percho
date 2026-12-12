@@ -105,3 +105,8 @@ def test_a_spoken_figure_stays_on_one_line():
     assert "four hundred forty thousand dollars" in lines
     assert any("one hundred three thousand" in x for x in lines)
     assert all(len(x) <= MAX_CHARS + FIGURE_SLACK for x in lines)
+
+
+def test_a_name_stays_on_one_line():
+    lines = split_line("The Forsyth County Public Library welcomes visitors under banner displays.")
+    assert lines[0] == "The Forsyth County Public Library"
