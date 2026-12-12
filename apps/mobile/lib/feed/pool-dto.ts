@@ -39,6 +39,7 @@ import { TRADEOFFS } from "./content";
 import type { FeedPool } from "./generate-feed";
 import type { GeoLevel, GeoStats, GeoUnit } from "./geo-unit";
 import { GEO_LEVELS } from "./geo-unit";
+import { parseSubtitles } from "./subtitles";
 
 function str(v: unknown): string | undefined {
 	return typeof v === "string" && v.length > 0 ? v : undefined;
@@ -320,6 +321,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		({ name, endFraction }) => ({ name, endFraction }),
 	);
 	const placeGlance = glance(raw.glance);
+	const subs = parseSubtitles(raw.subtitles);
 	return {
 		id,
 		level: lvl,
@@ -332,6 +334,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(citySlug ? { citySlug } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(chapters.length > 0 ? { tourChapters: chapters } : {}),
+		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		communityCount: num(raw.communityCount) ?? 0,
 		sampleCommunityNames: strings(raw.sampleCommunityNames).slice(0, 3),
@@ -535,6 +538,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	// vocabulary, and a stale build must not drop pills for the whole pool.
 	const signalList = signals(raw.signals);
 	const segments = tourSegments(raw.tourSegments);
+	const subs = parseSubtitles(raw.subtitles);
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
 	const prices = priceRange(raw.priceRange);
@@ -559,6 +563,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(r.length > 0 ? { reasons: r } : {}),
 		...(signalList.length > 0 ? { signals: signalList } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
+		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
 		...(prices ? { priceRange: prices } : {}),

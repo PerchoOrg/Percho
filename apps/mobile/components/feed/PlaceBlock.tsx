@@ -124,6 +124,25 @@ const NAME_MIN_SCALE = 0.55;
 const NAME_CITY_SIZE = 13;
 const NAME_CITY_GAP = 12;
 
+// ─── The kind, before the name (phase990) ────────────────────────────
+//
+// Owner, 2026-12-12, after word tags, drawn marks and a tag with a hole
+// (`/demos/film-subtitles-v3` … `-v8`): 「还是要写字进去 不要图」, then 「b」 —
+// the word in a deep-green tag with a pointed right end. The film no longer
+// says its name and kind; they are said here. The grey words after the name
+// stay at the row's right end; a name too long for both puts them on a line
+// of their own under it, still at the right (「这个小字要放到最右边」), grown
+// into the room above so the card does not move.
+const KIND_HEIGHT = 24;
+const KIND_SIZE = 12.3;
+const KIND_PAD_LEFT = 11;
+const KIND_PAD_RIGHT = 7;
+/** How far the point reaches past the body. */
+const KIND_POINT = 9;
+const KIND_GAP = 9;
+/** The grey line's height when it has a line of its own. */
+const WHERE_LINE = 17;
+
 // ─── A question card's row (phase753) ────────────────────────────────
 const NOTE_SIZE = 15;
 
@@ -283,26 +302,13 @@ export function PlaceBlock({
 					{onBack !== undefined && (
 						<PlaceBack onPress={onBack} k={k} extra={styles.nameBack} />
 					)}
-					<View
-						style={styles.nameLine}
-						accessible
-						accessibilityRole="header"
-						accessibilityLabel={
-							named.where ? `${named.name}, ${named.where}` : named.name
-						}
-					>
-						<Text
-							style={styles.name}
-							numberOfLines={1}
-							adjustsFontSizeToFit
-							minimumFontScale={NAME_MIN_SCALE}
-						>
-							{named.name}
-						</Text>
-						<Text style={styles.nameCity} numberOfLines={1}>
-							{named.where}
-						</Text>
-					</View>
+					<NamedLine
+						name={named.name}
+						where={named.where}
+						kind={model.kind === "city-tour" ? "City" : "Community"}
+						styles={styles}
+						k={k}
+					/>
 				</View>
 				{facts && (
 					<FiguresRow
@@ -686,6 +692,93 @@ function PlaceLine({
 	);
 }
 
+/**
+ * The kind's tag, the name, and the grey words at the right end — on the
+ * name's line when all three fit, else the grey words on a line of their own
+ * under it, at the right (phase990). Only then does the name give up size.
+ */
+function NamedLine({
+	name,
+	where,
+	kind,
+	styles,
+	k,
+}: {
+	name: string;
+	where: string;
+	kind: "Community" | "City";
+	styles: BlockStyles;
+	k: number;
+}) {
+	const [room, setRoom] = useState(0);
+	const [nameWidth, setNameWidth] = useState(0);
+	const [whereWidth, setWhereWidth] = useState(0);
+	const wraps =
+		where !== "" &&
+		room > 0 &&
+		nameWidth > 0 &&
+		nameWidth + NAME_CITY_GAP * k + whereWidth > room + 0.5;
+	return (
+		<View
+			style={[styles.namedBox, wraps && { marginTop: -WHERE_LINE * k }]}
+			accessible
+			accessibilityRole="header"
+			accessibilityLabel={`${kind}: ${where ? `${name}, ${where}` : name}`}
+		>
+			<View style={styles.namedTop}>
+				<View style={styles.kind}>
+					<View style={styles.kindBody}>
+						<Text style={styles.kindWord} numberOfLines={1}>
+							{kind}
+						</Text>
+					</View>
+					<View style={styles.kindPoint} />
+				</View>
+				<View
+					style={styles.nameLine}
+					onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
+				>
+					<Text
+						style={styles.name}
+						numberOfLines={1}
+						adjustsFontSizeToFit
+						minimumFontScale={NAME_MIN_SCALE}
+					>
+						{name}
+					</Text>
+					{!wraps && (
+						<Text style={styles.nameCity} numberOfLines={1}>
+							{where}
+						</Text>
+					)}
+				</View>
+			</View>
+			{wraps && (
+				<Text style={styles.whereLine} numberOfLines={1}>
+					{where}
+				</Text>
+			)}
+			<View style={styles.measure} pointerEvents="none">
+				<Text
+					style={styles.name}
+					numberOfLines={1}
+					onLayout={(e) => setNameWidth(e.nativeEvent.layout.width)}
+				>
+					{name}
+				</Text>
+				<Text
+					style={styles.nameCity}
+					numberOfLines={1}
+					// Its own width; the gap before it is a margin, added above.
+					onLayout={(e) => setWhereWidth(e.nativeEvent.layout.width)}
+				>
+					{where}
+				</Text>
+			</View>
+		</View>
+	);
+}
+
 /** The block's sheet at one scale. Memoised by the component. */
 function sheet(k: number) {
 	return StyleSheet.create({
@@ -953,6 +1046,48 @@ function sheet(k: number) {
 		},
 		/** In a place's deck: the back disc, then the name. */
 		nameBack: { marginRight: NAME_CITY_GAP * k },
+		/** The tag and the name's line, then — when it wraps — the grey line. */
+		namedBox: { flex: 1, minWidth: 0 },
+		namedTop: { flexDirection: "row", alignItems: "center" },
+		kind: {
+			flexDirection: "row",
+			flexShrink: 0,
+			marginRight: KIND_GAP * k,
+		},
+		kindBody: {
+			height: KIND_HEIGHT * k,
+			justifyContent: "center",
+			paddingLeft: KIND_PAD_LEFT * k,
+			paddingRight: KIND_PAD_RIGHT * k,
+			borderTopLeftRadius: 4 * k,
+			borderBottomLeftRadius: 4 * k,
+			backgroundColor: colors.accent,
+		},
+		kindWord: {
+			fontFamily: fonts.ui,
+			fontSize: KIND_SIZE * k,
+			fontWeight: "600",
+			color: "#FFFFFF",
+		},
+		/** The point: a triangle drawn with borders, the body's green. */
+		kindPoint: {
+			width: 0,
+			height: 0,
+			borderTopWidth: (KIND_HEIGHT / 2) * k,
+			borderBottomWidth: (KIND_HEIGHT / 2) * k,
+			borderLeftWidth: KIND_POINT * k,
+			borderTopColor: "transparent",
+			borderBottomColor: "transparent",
+			borderLeftColor: colors.accent,
+		},
+		/** The grey words on a line of their own, at the right. */
+		whereLine: {
+			height: WHERE_LINE * k,
+			textAlign: "right",
+			fontFamily: fonts.ui,
+			fontSize: NAME_CITY_SIZE * k,
+			color: feedHeader.context,
+		},
 		nameLine: {
 			flex: 1,
 			minWidth: 0,

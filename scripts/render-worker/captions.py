@@ -19,8 +19,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
-#: A phrase is at most this many characters: two lines on a phone card.
-MAX_CHARS = 64
+#: A phrase is at most this many characters: two lines in the card's lower
+#: left, beside its round buttons, at 16 pt (owner's pick off
+#: `/demos/film-subtitles-v2`, phase978).
+MAX_CHARS = 52
 #: A boundary moves onto a measured pause no further away than this.
 SNAP_S = 0.6
 #: A pause is not taken when it would leave a phrase on screen less than this.
@@ -138,3 +140,15 @@ def line_cues(
         for i, phrase in enumerate(phrases)
         if bounds[i + 1] > bounds[i]
     ]
+
+
+def film_narration(narration: dict[str, Any], cues: list[dict[str, Any]]) -> dict[str, Any]:
+    """The assembly's narration with the subtitles of what was spoken. PURE.
+
+    A cut copied from another (a re-cut, phase613) arrives with that cut's
+    `cues`; when it is voiced again they are replaced, and when nothing was
+    voiced (no script, a Spotlight's own voice) they are dropped, so a film
+    never shows words it does not say.
+    """
+    rest = {k: v for k, v in narration.items() if k != "cues"}
+    return {**rest, "cues": cues} if cues else rest

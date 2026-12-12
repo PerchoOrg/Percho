@@ -279,8 +279,11 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
+		// The block's own white, and the kind's green tag before the name
+		// (phase990, the owner's 「b」 off `/demos/film-subtitles-v8`).
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
 			"backgroundColor: colors.bg",
+			"backgroundColor: colors.accent",
 		]);
 	});
 

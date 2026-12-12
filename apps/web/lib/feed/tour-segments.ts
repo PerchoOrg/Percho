@@ -147,6 +147,23 @@ function parseClips(orderedClips: unknown): { clips: ParsedClip[]; endCard: numb
 }
 
 /**
+ * How long the finished film is, in seconds — the length every fraction in
+ * this file is a share of. Null for a clip list it cannot read.
+ */
+export function filmSeconds(
+  orderedClips: unknown,
+  /** The film without its end card (phase678's body cut). */
+  body = false,
+  xfade = TOUR_XFADE_S,
+): number | null {
+  const { clips, endCard } = parseClips(orderedClips);
+  if (clips.length === 0) return null;
+  const cut = clips.reduce((a, c) => a + c.seconds, 0) - xfade * (clips.length - 1);
+  if (cut <= 0) return null;
+  return cut + (body ? 0 : endCard);
+}
+
+/**
  * Where the phone stops the BODY cut (phase678), as a fraction of it: `leadS`
  * before its end, where its music has faded. Null for a clip list it cannot
  * read.

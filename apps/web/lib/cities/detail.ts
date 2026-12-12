@@ -23,6 +23,7 @@
 
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
+import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
@@ -34,6 +35,7 @@ import {
 } from '@/lib/supabase/server';
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import type { CityDetailDTO, CityFilmCredits, CityFundamentals } from '@percho/shared/city';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { buildTourChapters } from '@percho/shared/tour-buckets';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
@@ -57,6 +59,8 @@ export interface CityFilm {
   segments: TourSegment[];
   /** The film's chapters — the card's progress bar, when the film has them (phase345). */
   chapters: Array<{ name: string; endFraction: number }>;
+  /** The film's subtitles (phase990); empty when it has none. */
+  subtitles: FilmSubtitle[];
   /** What the card's glance is built from (`lib/feed/glance.ts`, phase378). */
   place: {
     name: string;
@@ -122,6 +126,8 @@ type AssemblyRow = {
   /** The same film without its end card (phase678); null on older cuts. */
   body_stream_uid?: string | null;
   ordered_clips?: unknown;
+  /** `narration.cues`, the subtitles of what was said (phase990), read alone. */
+  cues?: unknown;
 };
 
 /**
@@ -147,7 +153,7 @@ export async function fetchCityFilms(
       .not('geo_unit_id', 'is', null),
     supabase
       .from('city_tour_assemblies')
-      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips')
+      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues')
       .eq('status', 'ready')
       .not('cf_stream_uid', 'is', null)
       .order('created_at', { ascending: false }),
@@ -185,6 +191,7 @@ export async function fetchCityFilms(
         name: c.label,
         endFraction: c.endFraction,
       })),
+      subtitles: filmSubtitles(film.cues, film.ordered_clips, body !== null),
       place: {
         name: city.name,
         state: city.state,
@@ -261,13 +268,14 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   let video: { videoUrl: string; posterUrl: string } | undefined;
   let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
   let segments: CityDetailDTO['tourSegments'] = [];
+  let subtitles: CityDetailDTO['subtitles'] = [];
   let credits: CityFilmCredits = { google: [], commons: [] };
   let stills: CityDetailDTO['photos'] = [];
   try {
     const service = createUncachedServiceClient();
     const { data: assembly } = await service
       .from('city_tour_assemblies')
-      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips')
+      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues')
       .eq('city_id', city.id)
       .eq('status', 'ready')
       .not('cf_stream_uid', 'is', null)
@@ -291,6 +299,8 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
         );
       segments = pageSegments(false);
       const body = bodyUid(row);
+      // Percho's films carry no end card, so the whole cut and the body are one length.
+      subtitles = filmSubtitles(row.cues, row.ordered_clips, body !== null);
       if (body) {
         bodyCut = { bodyVideoUrl: streamManifestUrl(body), bodyTourSegments: pageSegments(true) };
       }
@@ -332,6 +342,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     ...(city.geo_unit_id ? { geoUnitId: city.geo_unit_id } : {}),
     ...(video ?? {}),
     tourSegments: segments,
+    ...(subtitles && subtitles.length > 0 ? { subtitles } : {}),
     ...bodyCut,
     ...(stills && stills.length > 0 ? { photos: stills } : {}),
     ...shared,
