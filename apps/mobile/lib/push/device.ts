@@ -22,7 +22,13 @@
  * 1.1.2 (23)) does not have: they are loaded lazily and guarded, the way
  * `lib/open-link.ts` loads the in-app browser, and on such a build all of
  * this quietly does nothing.
+ *
+ * The native side is looked for BEFORE the import (phase991): in a
+ * development build Metro shows a module that throws while it loads as a red
+ * screen even when the import's promise is caught, and dev client 1.1.2 (23)
+ * opened on "Cannot find native module 'ExpoPushTokenManager'".
  */
+import { requireOptionalNativeModule } from "expo";
 import type * as NotificationsModule from "expo-notifications";
 import { Platform } from "react-native";
 import { apiBase } from "../api/base";
@@ -36,6 +42,8 @@ let loading: Promise<Notifications | null> | null = null;
 /** The module, or null on a build without it (or off iOS). */
 function native(): Promise<Notifications | null> {
 	if (Platform.OS !== "ios") return Promise.resolve(null);
+	if (!requireOptionalNativeModule("ExpoPushTokenManager"))
+		return Promise.resolve(null);
 	loading ??= import("expo-notifications").then(
 		(m) => m,
 		() => null,
@@ -45,6 +53,7 @@ function native(): Promise<Notifications | null> {
 
 /** `aps-environment` of the profile this build was signed with, if any. */
 async function apsEnvironment(): Promise<string | null> {
+	if (!requireOptionalNativeModule("ExpoApplication")) return null;
 	try {
 		const app = await import("expo-application");
 		return await app.getIosPushNotificationServiceEnvironmentAsync();

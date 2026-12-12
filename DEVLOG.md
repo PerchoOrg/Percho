@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 16:41 UTC — phase991: the dev client opens again — push looks for its native side before loading
+
+**Objective**: the owner opened the dev client 1.1.2 (23) on Metro to look at phase990 and got a red screen: "Cannot find native module 'ExpoPushTokenManager'" (`getDevicePushTokenAsync`). I had told him that build would run main without push.
+**Found**: phase945 loads `expo-notifications` lazily and catches the import's rejection, but in a development build Metro reports a module that throws while it loads as a fatal red screen before the promise is caught. Store builds without push never get this code (their OTAs are narrow), so only the dev client hit it.
+**Actions**: `lib/push/device.ts` — `requireOptionalNativeModule("ExpoPushTokenManager")` before importing expo-notifications, `requireOptionalNativeModule("ExpoApplication")` before expo-application; on a build without them push does nothing, as the file's header always said.
+**Next steps**: he reloads the dev client; a 1.2.0 dev client (with push) is a separate EAS build, made when push is to be tested on Metro.
+
 ## 2026-12-12 08:34 UTC — phase990: subtitles on city and community films; the kind as a tag before the name
 
 _Planned as phase989, which another session merged first; renumbered before merging._
