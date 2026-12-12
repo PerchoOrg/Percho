@@ -294,9 +294,10 @@ describe("what the block must not become", () => {
 	 * block.
 	 */
 	it("wraps no shared button around the block", () => {
-		// More, Next home, Map, a figure — and Back, the page bar's shared
-		// disc since phase915.
-		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(4);
+		// More, Next home, Map (on a place's page and, since phase1009, after
+		// a named card's grey words), a figure — and Back, the page bar's
+		// shared disc since phase915.
+		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(5);
 		expect(CODE.match(/<BackDisc/g) ?? []).toHaveLength(1);
 		const wrap = CODE.slice(CODE.indexOf("<View style={[styles.wrap"));
 		expect(wrap.slice(0, 80)).not.toContain("Pressable");
@@ -329,15 +330,38 @@ describe("a community's card: its name first (phase795)", () => {
 		);
 	});
 
-	/** Map is on the Explore page; and a place's own page keeps its header. */
-	it("draws no Map, and only where no header is drawn", () => {
-		const branch = CODE.slice(
-			CODE.indexOf("if (named !== null)"),
-			CODE.indexOf("style={styles.placeRow}"),
-		);
-		expect(branch).not.toContain("onOpenMap");
+	/**
+	 * Map back over the card (phase1009, P2 off `/demos/card-name-row-v6`),
+	 * after the grey words, only when the feed hands it one — none in a
+	 * place's own deck; and a place's own page keeps its header.
+	 */
+	it("draws Map only when given one, and only where no header is drawn", () => {
+		const line = CODE.slice(CODE.indexOf("function NamedLine"));
+		expect(line).toContain("{onOpenMap !== undefined && (");
 		expect(CODE).toContain(
 			"const named = header === undefined ? model.named : null;",
+		);
+	});
+
+	/**
+	 * Owner, 2026-12-12: 「把第一行的位置固定」. The tag and name are placed,
+	 * not pushed: no measuring, no line that comes and goes.
+	 */
+	it("puts the name's line in one place on every card", () => {
+		const line = CODE.slice(
+			CODE.indexOf("function NamedLine"),
+			CODE.indexOf("function sheet"),
+		);
+		expect(line).not.toContain("onLayout");
+		expect(line).not.toContain("marginTop");
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(sheetCode).toMatch(
+			/namedTop: \{\s*position: "absolute",[^}]*top: \(NAME_LINE_CENTRE - NAME_LINE \/ 2\) \* k,/,
+		);
+		// Both lines are placed, not laid out, so the figures do not move; the
+		// second ends above the figures' hairline.
+		expect(n("SECOND_TOP") + n("SECOND_LINE")).toBeLessThan(
+			PLACE_ROW + ROW_GAP,
 		);
 	});
 });

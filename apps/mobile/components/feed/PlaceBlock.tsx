@@ -85,6 +85,7 @@ import {
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
 } from "../../lib/feed/place-block";
+import { PAGE_DISC } from "../../lib/page-bar";
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
 import { colors, feedHeader, fonts } from "../../theme/tokens";
@@ -129,10 +130,9 @@ const NAME_CITY_GAP = 12;
 // Owner, 2026-12-12, after word tags, drawn marks and a tag with a hole
 // (`/demos/film-subtitles-v3` … `-v8`): 「还是要写字进去 不要图」, then 「b」 —
 // the word in a deep-green tag with a pointed right end. The film no longer
-// says its name and kind; they are said here. The grey words after the name
-// stay at the row's right end; a name too long for both puts them on a line
-// of their own under it, still at the right (「这个小字要放到最右边」), grown
-// into the room above so the card does not move.
+// says its name and kind; they are said here. The grey words went under the
+// name only when they did not fit beside it — which moved the tag; since
+// phase1009 they are always there (below).
 const KIND_HEIGHT = 24;
 const KIND_SIZE = 12.3;
 const KIND_PAD_LEFT = 11;
@@ -140,8 +140,36 @@ const KIND_PAD_RIGHT = 7;
 /** How far the point reaches past the body. */
 const KIND_POINT = 9;
 const KIND_GAP = 9;
-/** The grey line's height when it has a line of its own. */
-const WHERE_LINE = 17;
+
+// ─── Two lines, always (phase1009) ───────────────────────────────────
+//
+// Owner, 2026-12-12: 「每张卡片上面的city community tag因长度位置在上小变化
+// 有没有可能把第一行的位置固定」 — the tag and name sat one grey line higher
+// on every card whose grey words wrapped, 36 of 74 on show. Off
+// `/demos/card-name-row-v1` … `-v6`: the grey words always on a second line at
+// the right (A, 「第二行靠右」), Map after them — the block's old pill at 0.8
+// then, 「不要边框」, no outline and a solid pin (P2). The name's line sits
+// where a wrapped one did, so the figures and the card do not move.
+/** The name's line: its height, and its centre above the place row's top. */
+const NAME_LINE = 31;
+const NAME_LINE_CENTRE = 5;
+/**
+ * The second line: its height and top — halfway between a full-size name's
+ * baseline (14.3) and the figures' hairline (52), ~6 either side (「map
+ * button上下距离要一致」).
+ */
+const SECOND_LINE = 26;
+const SECOND_TOP = 20;
+/** The grey words → Map. */
+const WHERE_MAP_GAP = 10;
+const MAP_WORD_SIZE = 13.5;
+/** Pin → "Map". */
+const MAP_WORD_GAP = 4;
+/** The solid pin: whole height, and the white dot in its head. */
+const SOLID_PIN = 15;
+const SOLID_PIN_DOT = 3.4;
+/** What the 26-high line leaves of a 44 target, above and below Map. */
+const NAMED_MAP_SLOP = (PLACE_ROW - SECOND_LINE) / 2;
 
 // ─── A question card's row (phase753) ────────────────────────────────
 const NOTE_SIZE = 15;
@@ -195,6 +223,8 @@ const PIN_TIP_RATIO = 1.207;
 const PIN_HEAD = PIN_SIZE / PIN_TIP_RATIO;
 const PIN_STROKE = 1.4;
 const PIN_DOT = 3;
+/** The solid pin's head (phase1009), drawn the same way. */
+const SOLID_HEAD = SOLID_PIN / PIN_TIP_RATIO;
 
 /** Below 390 the 44pt place row scales under the touch floor; this gives it back. */
 const TOUCH_SLOP = 4;
@@ -292,8 +322,8 @@ export function PlaceBlock({
 		);
 	}
 
-	// A community's or a city's card on the feed: its name, where it is, its
-	// three figures. Map is on the place's Explore page, not here.
+	// A community's or a city's card on the feed: its name, where it is and
+	// Map, its three figures. In a place's own deck, no Map (phase829).
 	const named = header === undefined ? model.named : null;
 	if (named !== null) {
 		return (
@@ -308,6 +338,9 @@ export function PlaceBlock({
 						kind={model.kind === "city-tour" ? "City" : "Community"}
 						styles={styles}
 						k={k}
+						{...(onOpenMap
+							? { onOpenMap, mapLabel: mapAccessibilityLabel(model) }
+							: {})}
 					/>
 				</View>
 				{facts && (
@@ -693,9 +726,9 @@ function PlaceLine({
 }
 
 /**
- * The kind's tag, the name, and the grey words at the right end — on the
- * name's line when all three fit, else the grey words on a line of their own
- * under it, at the right (phase990). Only then does the name give up size.
+ * The kind's tag and the name on the first line, the grey words and Map at
+ * the right of the second — on every card, whatever the name's length
+ * (phase1009). A name too long for its line gives up size, never its end.
  */
 function NamedLine({
 	name,
@@ -703,29 +736,26 @@ function NamedLine({
 	kind,
 	styles,
 	k,
+	onOpenMap,
+	mapLabel,
 }: {
 	name: string;
 	where: string;
 	kind: "Community" | "City";
 	styles: BlockStyles;
 	k: number;
+	/** Absent in a place's own deck: no Map there. */
+	onOpenMap?: () => void;
+	mapLabel?: string;
 }) {
-	const [room, setRoom] = useState(0);
-	const [nameWidth, setNameWidth] = useState(0);
-	const [whereWidth, setWhereWidth] = useState(0);
-	const wraps =
-		where !== "" &&
-		room > 0 &&
-		nameWidth > 0 &&
-		nameWidth + NAME_CITY_GAP * k + whereWidth > room + 0.5;
 	return (
-		<View
-			style={[styles.namedBox, wraps && { marginTop: -WHERE_LINE * k }]}
-			accessible
-			accessibilityRole="header"
-			accessibilityLabel={`${kind}: ${where ? `${name}, ${where}` : name}`}
-		>
-			<View style={styles.namedTop}>
+		<View style={styles.namedBox}>
+			<View
+				style={styles.namedTop}
+				accessible
+				accessibilityRole="header"
+				accessibilityLabel={`${kind}: ${where ? `${name}, ${where}` : name}`}
+			>
 				<View style={styles.kind}>
 					<View style={styles.kindBody}>
 						<Text style={styles.kindWord} numberOfLines={1}>
@@ -734,46 +764,47 @@ function NamedLine({
 					</View>
 					<View style={styles.kindPoint} />
 				</View>
-				<View
-					style={styles.nameLine}
-					onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
-				>
-					<Text
-						style={styles.name}
-						numberOfLines={1}
-						adjustsFontSizeToFit
-						minimumFontScale={NAME_MIN_SCALE}
-					>
-						{name}
-					</Text>
-					{!wraps && (
-						<Text style={styles.nameCity} numberOfLines={1}>
-							{where}
-						</Text>
-					)}
-				</View>
-			</View>
-			{wraps && (
-				<Text style={styles.whereLine} numberOfLines={1}>
-					{where}
-				</Text>
-			)}
-			<View style={styles.measure} pointerEvents="none">
 				<Text
 					style={styles.name}
 					numberOfLines={1}
-					onLayout={(e) => setNameWidth(e.nativeEvent.layout.width)}
+					adjustsFontSizeToFit
+					minimumFontScale={NAME_MIN_SCALE}
 				>
 					{name}
 				</Text>
+			</View>
+			<View style={styles.namedSecond}>
 				<Text
 					style={styles.nameCity}
 					numberOfLines={1}
-					// Its own width; the gap before it is a margin, added above.
-					onLayout={(e) => setWhereWidth(e.nativeEvent.layout.width)}
+					// Said with the name, in the header's label.
+					accessibilityElementsHidden
+					importantForAccessibility="no-hide-descendants"
 				>
 					{where}
 				</Text>
+				{onOpenMap !== undefined && (
+					<Pressable
+						onPress={onOpenMap}
+						accessibilityRole="button"
+						accessibilityLabel={mapLabel}
+						hitSlop={{
+							top: NAMED_MAP_SLOP * k,
+							bottom: NAMED_MAP_SLOP * k,
+							left: NAMED_MAP_SLOP * k,
+							right: EDGE * k,
+						}}
+						style={({ pressed }) => [styles.namedMap, pressed && styles.dim]}
+					>
+						<View style={styles.solidPin}>
+							<View style={styles.solidPinDrop} />
+							<View style={styles.solidPinDot} />
+						</View>
+						<Text style={styles.namedMapWord} numberOfLines={1}>
+							Map
+						</Text>
+					</Pressable>
+				)}
 			</View>
 		</View>
 	);
@@ -1042,13 +1073,37 @@ function sheet(k: number) {
 		nameRow: {
 			minHeight: PLACE_ROW * k,
 			flexDirection: "row",
+			alignItems: "stretch",
+		},
+		/** In a place's deck: the back disc, then the name — on its line. */
+		nameBack: {
+			alignSelf: "flex-start",
+			marginTop: (NAME_LINE_CENTRE - PAGE_DISC / 2) * k,
+			marginRight: NAME_CITY_GAP * k,
+		},
+		/** The row's whole height; its two lines are placed in it. */
+		namedBox: { flex: 1, minWidth: 0 },
+		/** The tag and the name: one place on every card, up into the room above. */
+		namedTop: {
+			position: "absolute",
+			left: 0,
+			right: 0,
+			top: (NAME_LINE_CENTRE - NAME_LINE / 2) * k,
+			height: NAME_LINE * k,
+			flexDirection: "row",
 			alignItems: "center",
 		},
-		/** In a place's deck: the back disc, then the name. */
-		nameBack: { marginRight: NAME_CITY_GAP * k },
-		/** The tag and the name's line, then — when it wraps — the grey line. */
-		namedBox: { flex: 1, minWidth: 0 },
-		namedTop: { flexDirection: "row", alignItems: "center" },
+		/** The grey words and Map, at the right of the second line. */
+		namedSecond: {
+			position: "absolute",
+			left: 0,
+			right: 0,
+			top: SECOND_TOP * k,
+			height: SECOND_LINE * k,
+			flexDirection: "row",
+			alignItems: "center",
+			justifyContent: "flex-end",
+		},
 		kind: {
 			flexDirection: "row",
 			flexShrink: 0,
@@ -1080,22 +1135,7 @@ function sheet(k: number) {
 			borderBottomColor: "transparent",
 			borderLeftColor: colors.accent,
 		},
-		/** The grey words on a line of their own, at the right. */
-		whereLine: {
-			height: WHERE_LINE * k,
-			textAlign: "right",
-			fontFamily: fonts.ui,
-			fontSize: NAME_CITY_SIZE * k,
-			color: feedHeader.context,
-		},
-		nameLine: {
-			flex: 1,
-			minWidth: 0,
-			flexDirection: "row",
-			alignItems: "baseline",
-			justifyContent: "space-between",
-		},
-		/** Shrinks to the room the city leaves; the city never gives way. */
+		/** Shrinks to the room its line has; the city is never cut. */
 		name: {
 			flexShrink: 1,
 			minWidth: 0,
@@ -1107,10 +1147,48 @@ function sheet(k: number) {
 		},
 		nameCity: {
 			flexShrink: 0,
-			marginLeft: NAME_CITY_GAP * k,
 			fontFamily: fonts.ui,
 			fontSize: NAME_CITY_SIZE * k,
 			color: feedHeader.context,
+		},
+		/** Map without an outline (P2): a solid pin and the word, in green. */
+		namedMap: {
+			height: SECOND_LINE * k,
+			flexShrink: 0,
+			marginLeft: WHERE_MAP_GAP * k,
+			flexDirection: "row",
+			alignItems: "center",
+			gap: MAP_WORD_GAP * k,
+		},
+		namedMapWord: {
+			fontFamily: fonts.ui,
+			fontSize: MAP_WORD_SIZE * k,
+			fontWeight: "700",
+			color: feedHeader.accent,
+		},
+		solidPin: { width: SOLID_HEAD * k, height: SOLID_PIN * k },
+		/** The drop, filled: the outlined pin's box with no hole but the dot. */
+		solidPinDrop: {
+			position: "absolute",
+			left: 0,
+			top: 0,
+			width: SOLID_HEAD * k,
+			height: SOLID_HEAD * k,
+			borderTopLeftRadius: (SOLID_HEAD / 2) * k,
+			borderTopRightRadius: (SOLID_HEAD / 2) * k,
+			borderBottomLeftRadius: (SOLID_HEAD / 2) * k,
+			borderBottomRightRadius: 0,
+			backgroundColor: feedHeader.accent,
+			transform: [{ rotate: "45deg" }],
+		},
+		solidPinDot: {
+			position: "absolute",
+			left: ((SOLID_HEAD - SOLID_PIN_DOT) / 2) * k,
+			top: ((SOLID_HEAD - SOLID_PIN_DOT) / 2) * k,
+			width: SOLID_PIN_DOT * k,
+			height: SOLID_PIN_DOT * k,
+			borderRadius: (SOLID_PIN_DOT / 2) * k,
+			backgroundColor: "#FFFFFF",
 		},
 		/** The figures row's height and place, holding a line or two. */
 		questionRow: {
