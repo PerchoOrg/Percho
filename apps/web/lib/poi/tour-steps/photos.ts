@@ -655,5 +655,10 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
     ok: true,
     poiCount: Object.keys(results).length,
     photoCount: scopePhotos.length,
+    // New from Google this run, for the CLI's line (phase968).
+    fetched: Object.values(results).reduce<number>(
+      (n, r) => n + ((r as { fetched?: number } | null)?.fetched ?? 0),
+      0,
+    ),
   };
 }

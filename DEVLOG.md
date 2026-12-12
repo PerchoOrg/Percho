@@ -22,14 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 06:40 UTC — phase968: Braselton v2 — the school's news poster without its words; Google was never 0
+
+**Objective**: owner on v1: 「google为啥是0？？ 去掉新闻海报的字 感觉数字卡片有点少？」
+**Google**: not 0. Run 088729f0's `photos` results: ~100 new Google photos fetched over 18 places, 17 reused. The CLI line read `r.shots`, which `runPhotos` has not returned since the fetch was split from the plan (2026-08) — every run printed "0 shots". The v1 page and the phase967 / phase963 entries that called it 0 were wrong. Fixed: `runPhotos` returns `fetched` (new this run); the line reads "N new Google photo(s), M held for K place(s)".
+**Poster**: West Jackson Middle's only photo (4b0b0756, `school_site`, from wjms.jacksonschoolsga.org) is a news graphic. Its enhanced file cropped to the top 56% (headline, URL, dark band gone) and the two corner logos (Georgia Council for the Arts, the school's paw) filled by LaMa (`.venv-lama`, `unpin.py`'s `_lama` and `crop_around` called with rectangle masks, a throwaway script). Stored as `…-notext.jpg` beside the old file; `enhanced_path` / `enhanced_at` moved, `enhanced_meta.text_removed` says from what; `subject_box` re-normalised to the crop ([0, 0.318, 0.999, 0.389], the old one kept in the meta). Original untouched.
+**Cards**: `--steps cards --run 088729f0`: 3 offered, 8 → 8. All three (population, rent, Mill Creek #55) sit on a shot next to an existing card (+78%, $120,984, #144) and `paceCards` drops a card on two shots in a row. Braselton's lines hold 1–2 shots, so its figures crowd. Not changed — two options put to him: A) Mill Creek's own entrance photo (4922ac3e, Google) as line 6's second shot, cards apart (~10); B) the no-two-in-a-row rule only when a shot is under ~4.5 s (~11, every city).
+**Result**: `--steps plan,generate,assemble --no-seedance`: 1 clip re-rendered, voices reused, assembly 9a6cd14a (Stream cca6895e…), 99 s, off air. Frames 44–50 s: the school, no words. Page `demos/braselton-city-review-v2`.
+**Learnings**: a fresh Stream uid answers 404 on its manifest for a minute after the assembly reports done.
+**Next steps**: his pick on cards (A / B / neither) and on 「上线」 → `film:review live braselton-ga --city`.
+
 ## 2026-12-12 06:15 UTC — phase967: Braselton by the city pipeline — off air, review page
 
 **Objective**: owner: 「下一个city」 with no name → Braselton. Woodstock is on show; the approved expansion order (2026-12-02: Hoschton/Braselton → Canton → Lawrenceville → Dacula → Flowery Branch) leaves Hoschton/Braselton; Braselton first (12 phase-one target communities against Hoschton's 10; Château Élan, Road Atlanta). Cobb/DeKalb cities (Marietta, Dallas, Acworth, Smyrna, Decatur, Brookhaven) stay the second cluster.
 **Actions**: `pnpm city:add "Braselton" GA` → `braselton-ga` (inactive, 6775b22c). `pnpm tour braselton-ga --city --steps film --no-seedance` from ws2 with the reference env and `PERCHO_PYTHON`, one pass, run 088729f0: research 346 s; resolve 19 (2 dropped); profile 0 rankings ("no current ranking stood"), 8 history, 3 plans, 4 schools; Google photos 0 shots; Commons 8 for 2 places; Site Photos 21 from 12 pages; schools 0 from 3 sites; listings 38 photos of 6 neighbourhoods, 1 filmed community linked; tag 163; Pictures 14 wanted, 9 places, 7 Commons; script one draft (notes: Jackson County High named with no photo, lines 5 and 6 one photo each held ~10 s, line 2 holds a photo 8 s); plan 20 (DepthFlow quota warning); 19 clips local; assembly 004652a6 (Stream 5ce40161…), off air, voiced; page wrote 1 school, hazards, 21 place notes.
 **Result**: 10 lines, 20 shots of 12 places, 99 s, Overview → Homes → Schools → Commute → Life, 8 cards (+78%, $459,400, 74%, $120,984, #144, ~58 min, 30 min, 2).
 **Page**: `demos/braselton-city-review-v1` with findings: no ranking; Riverstone Park one top-down roof under "74%"; Del Webb Chateau Elan named twice as two places, city income/rent said "around" a 55+ community; West Jackson Middle's only photo is a district news graphic ("WJMS AWARDED VIBRANT COMMUNITIES GRANT", URL, logos) under "#144", ~10 s; Mill Creek High one photo ~10 s, its #55 said with no card; no elementary; Atlanta drive said "from townhomes at Laurel Park" over the Town Green aerial; line 8 "by the parking deck"; "30 min" over an empty field; "2 lighted tennis courts" card; the Golf Club line opens on the Château Élan winery/inn; ends on the golf course.
-**Learnings**: Google place photos 0 again (Woodstock too) — not looked into. The Woodstock findings recur (a drive said from a subdivision, a top-down roof under a card): pipeline rules, on his word.
+**Learnings**: (Google "0" was the CLI line misreading the step — see phase968.) The Woodstock findings recur (a drive said from a subdivision, a top-down roof under a card): pipeline rules, on his word.
 **Next steps**: his look; on 「上线」 `film:review live braselton-ga --city`, then `community:safety --cities`. Hoschton after.
+
 ## 2026-12-12 05:31 UTC — phase966: demo — question cards v4: the block above the card and the card itself, three looks
 
 **Objective**: owner on phase965 (`/demos/question-cards-v3`): 「内容可以 再设计一下卡片上侧 以及卡片本身」 — v3's content (Saturday, drive, schools, "Next up", no side-of-town) is approved; the look of the place block over a question card and of the card is not settled.

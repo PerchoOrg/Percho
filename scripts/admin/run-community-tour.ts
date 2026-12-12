@@ -810,7 +810,9 @@ function summarise(step: Step, result: unknown): string {
     case 'resolve':
       return `${r.resolved} resolved, ${r.dropped} dropped`;
     case 'photos':
-      return `${(r.shots as unknown[] | undefined)?.length ?? 0} shots, ${(r.dropped as unknown[] | undefined)?.length ?? 0} dropped`;
+      // Read `shots`, which the step has not returned since the fetch was
+      // split from the plan — every run said "0 shots" (phase968).
+      return `${r.fetched ?? 0} new Google photo(s), ${r.photoCount ?? 0} held for ${r.poiCount ?? 0} place(s)`;
     case 'ingest':
       if (r.pages_read !== undefined)
         return `${r.added ?? 0} photo(s) from ${r.pages_read} page(s) of the city's sites`;
