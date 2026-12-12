@@ -71,6 +71,7 @@ import { SavedGrid, SavedList } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverCardUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import {
 	AREA_COMPARE_MAX,
@@ -187,7 +188,8 @@ export default function SavedTab() {
 	const covers = pool.communities
 		.map((c) => c.heroUrl)
 		.filter(Boolean)
-		.slice(0, 3);
+		.slice(0, 3)
+		.map(coverCardUrl);
 
 	// What each save resolved to, kept across launches (`state/saved-rows.ts`).
 	const rows = useSavedRowsStore((s) => s.rows);
@@ -493,6 +495,9 @@ export default function SavedTab() {
 									size={24}
 									color={colors.accent}
 									weight="fill"
+									// The fill font's heart overflows its box and is
+									// clipped; drawn at the outline's size it is whole.
+									matchOutline
 								/>
 							</View>
 						</View>
@@ -503,6 +508,7 @@ export default function SavedTab() {
 								size={34}
 								color={colors.accent}
 								weight="fill"
+								matchOutline
 							/>
 						</View>
 					)}

@@ -29,6 +29,12 @@ export const PHOTO_SIZES = {
   plate: { width: 640, height: 427, fit: 'cover', quality: 75 },
   /** A community's "around" tiles (`lib/communities/around.ts`). */
   around: { width: 480, height: 360, fit: 'cover', quality: 75 },
+  /**
+   * A community cover as a small portrait card — the phone's empty Saved tab
+   * fans three at ~136×182pt (phase999). Read from `community-covers`, whose
+   * originals run to 2.6 MB.
+   */
+  cover: { width: 420, height: 560, fit: 'cover', quality: 72, bucket: 'community-covers' },
 } as const;
 
 export type PhotoSize = keyof typeof PHOTO_SIZES;
