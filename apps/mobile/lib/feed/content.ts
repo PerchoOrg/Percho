@@ -428,6 +428,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-quiet-vs-walkable",
+		// Folded into the Saturday question (`to-saturday`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "density",
 		places: true,
@@ -452,6 +454,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-closer-vs-more",
+		// Folded into the drive question (`to-drive`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "commute",
 		places: true,
@@ -476,10 +480,16 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "neighborhood-age",
 		places: true,
-		prompt: "Grown in, or brand new?",
+		prompt: "Established or brand new?",
+		look: "duo",
+		title: "Established or\nbrand new?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Neighborhood age",
 		left: {
-			label: "Grown in",
+			label: "Established",
 			support: "Tall trees, built before 2005",
+			next: "Established neighborhoods",
+			note: "Tree-lined streets and larger lots will come up sooner in your feed.",
 			icon: "tree",
 			dim: "trails",
 			// By the homes sold there (phase741): until then only a place whose
@@ -491,6 +501,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		right: {
 			label: "Brand new",
 			support: "Built in the last ten years",
+			next: "New construction",
+			note: "Neighborhoods with newly built homes will come up sooner in your feed.",
 			icon: "sparkle",
 			dim: "move_in",
 			place: { field: "built", op: "gte", value: 2015 },
@@ -776,6 +788,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-highway",
+		// Folded into the drive question (`to-drive`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "highway",
 		places: true,
@@ -801,6 +815,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-club",
+		// Folded into the Saturday question (`to-saturday`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "money",
 		axis: "club",
 		places: true,
@@ -822,6 +838,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-outside-the-gate",
+		// Folded into the Saturday question (`to-saturday`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "daily",
 		axis: "outside",
 		places: true,
@@ -849,6 +867,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-side",
+		// Where to live is read from Search and likes (phase786); not asked since phase968.
+		retired: true,
 		theme: "location",
 		axis: "side-of-town",
 		places: true,
@@ -876,16 +896,24 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "layout",
 		axis: "home-kind",
 		places: true,
-		prompt: "A house, or a townhome?",
+		prompt: "A house or a townhome?",
+		look: "duo",
+		title: "A house or\na townhome?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Home type",
 		left: {
-			label: "A house and a yard",
-			support: "Your own four walls and grass",
+			label: "House",
+			support: "A detached home",
+			next: "Detached homes",
+			note: "You’ll see more neighborhoods with detached homes.",
 			icon: "yard",
 			place: { field: "homeKind", kind: "house", only: true },
 		},
 		right: {
-			label: "A townhome",
-			support: "Less to keep up",
+			label: "Townhome",
+			support: "Shared walls",
+			next: "Townhomes",
+			note: "You’ll see more neighborhoods with townhomes.",
 			icon: "check",
 			place: { field: "homeKind", kind: "townhome" },
 		},
@@ -896,17 +924,25 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "gate",
 		places: true,
-		prompt: "Behind a gate, or lower dues?",
+		prompt: "Gated access or lower HOA fees?",
+		look: "duo",
+		title: "Gated access or\nlower HOA fees?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "HOA fees",
 		left: {
-			label: "A gated community",
+			label: "Gated entry",
 			support: "The dues pay for the gate",
+			next: "Gated neighborhoods",
+			note: "Gated neighborhoods will come up sooner, even when they have higher HOA fees.",
 			icon: "shieldCheck",
 			place: { field: "amenity", amenity: "gated" },
 			figure: "dues",
 		},
 		right: {
-			label: "Open streets",
+			label: "Lower fees",
 			support: "Less to pay each month",
+			next: "Lower HOA fees",
+			note: "Neighborhoods with lower monthly dues will come up sooner.",
 			icon: "check",
 			place: { field: "dues", op: "lte", value: 100 },
 			figure: "dues",
@@ -950,12 +986,39 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		first: 1,
 		part: "move",
 		prompt: "What brings you here?",
+		// The owner's look (phase979, `/demos/question-cards-v7`: 「可以」); the
+		// supports and replies are mine, not his design's.
+		look: "list",
+		title: "What brings you\nhere?",
+		hint: "So we show you the right places.",
+		topic: "Why you’re here",
 		left: NO_DOOR,
 		right: NO_DOOR,
 		options: [
-			{ id: "buying", label: "Buying a home" },
-			{ id: "renting", label: "Renting" },
-			{ id: "exploring", label: "Just exploring" },
+			{
+				id: "buying",
+				label: "Buying a home",
+				support: "Homes for sale and their neighborhoods",
+				glyph: "house",
+				open: true,
+				next: "Your budget comes after the first film",
+			},
+			{
+				id: "renting",
+				label: "Renting",
+				support: "Neighborhoods to live in",
+				glyph: "key",
+				open: true,
+				next: "Neighborhood films first",
+			},
+			{
+				id: "exploring",
+				label: "Just exploring",
+				support: "A look around Atlanta",
+				glyph: "compass",
+				open: true,
+				next: "A mix of places",
+			},
 		],
 	},
 	{
@@ -1026,17 +1089,27 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		first: 2,
 		part: "live",
 		prompt: "What’s your budget?",
+		look: "list",
+		title: "What’s your\nbudget?",
+		hint: "Places in your range come first.",
+		topic: "Budget",
 		left: NO_DOOR,
 		right: NO_DOOR,
 		options: BUDGET_BANDS.map((b) => ({
 			id: b.id,
 			label: b.label,
 			where: { field: "priceBand" as const, from: b.from, to: b.to },
+			next:
+				b.to === Number.POSITIVE_INFINITY
+					? "Places over $1M"
+					: `Places ${b.label.replace(/^Under/, "under")}`,
 		})),
 	},
 	{
 		kind: "tradeoff",
 		id: "q-schools",
+		// Asked in three steps since phase968 (`to-schools`); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "schools",
 		places: true,
@@ -1055,5 +1128,155 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			place: { field: "grade", op: "gte", value: 2 },
 			open: true,
 		},
+	},
+	// ── The owner's question cards (phase968, `Percho-V4.html`) ─────────────
+	//
+	// Three that fold seven of the two-door questions into one card each, as
+	// `/demos/question-cards-v3` proposed (owner, 2026-12-12: 「内容可以」), in
+	// the look he then drew. Each answer states a condition the score already
+	// reads; an answer marked `open` narrows nothing.
+	{
+		kind: "tradeoff",
+		id: "to-saturday",
+		theme: "daily",
+		axis: "saturday",
+		places: true,
+		prompt: "What’s your ideal Saturday?",
+		look: "grid",
+		title: "What’s your ideal\nSaturday?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Weekends",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "trails",
+				label: "Lakeside trails",
+				support: "A walk by the water",
+				place: { field: "tag", tag: "trails" },
+				frame: QUESTION_FRAMES.trailsAndWater[0],
+				focusY: 0.41,
+				next: "Lakes and trails",
+			},
+			{
+				id: "dining",
+				label: "Dinner nearby",
+				support: "Patios and cafés",
+				// What "Coffee and dinner on foot" asked: eleven places, where
+				// the restaurant tag alone has four.
+				place: { field: "tag", tag: "walkable" },
+				frame: QUESTION_FRAMES.restaurants[0],
+				focusY: 0.48,
+				next: "Nearby dining",
+			},
+			{
+				id: "club",
+				label: "At the club",
+				support: "Golf, pool or tennis",
+				place: { field: "tag", tag: "club" },
+				frame: QUESTION_FRAMES.club[0],
+				focusY: 0.7,
+				next: "Neighborhoods with clubs",
+			},
+			{
+				id: "yard",
+				label: "A quiet yard",
+				support: "About ⅓ acre",
+				place: { field: "tag", tag: "quiet" },
+				frame: QUESTION_FRAMES.quietStreet[0],
+				focusY: 0.55,
+				next: "Quiet streets with yards",
+			},
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "to-drive",
+		theme: "location",
+		axis: "drive",
+		places: true,
+		prompt: "A shorter drive or more space?",
+		look: "list",
+		title: "A shorter drive or\nmore space?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Commute",
+		scene: "commute",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "highway",
+				label: "Closer to the highway",
+				support: "5 min to GA‑400 or I‑85",
+				glyph: "highway",
+				place: { field: "minutes", op: "lte", value: 8 },
+				against: { field: "minutes", op: "gte", value: 13 },
+				figure: "homeSqft",
+				next: "Easy highway access",
+			},
+			{
+				id: "space",
+				label: "A bigger home",
+				support: "15 min to the highway",
+				glyph: "house",
+				place: { field: "minutes", op: "gte", value: 13 },
+				against: { field: "minutes", op: "lte", value: 8 },
+				figure: "homeSqft",
+				next: "Larger homes farther out",
+			},
+			{
+				id: "remote",
+				label: "I work from home",
+				support: "Drive time doesn’t matter",
+				glyph: "laptop",
+				open: true,
+				next: "No commute preference",
+			},
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "to-schools",
+		theme: "location",
+		axis: "schools-weight",
+		places: true,
+		prompt: "How much do schools matter?",
+		look: "list",
+		title: "How much do\nschools matter?",
+		hint: "Your pick changes how we rank places.",
+		topic: "Schools",
+		scene: "school",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "top",
+				label: "A top priority",
+				support: "Put A-rated schools first",
+				glyph: "school",
+				// `SCHOOL_GRADES`: A+ is 0, A is 1. For A or better, and half
+				// against the rest, as "Yes, top-rated schools" was.
+				place: { field: "grade", op: "lte", value: 1 },
+				against: { field: "grade", op: "gte", value: 2 },
+				next: "A-rated schools first",
+			},
+			{
+				id: "some",
+				label: "One factor of many",
+				support: "Give school ratings some weight",
+				glyph: "book",
+				// A− or better, and against nothing: a lift, never a push down.
+				place: { field: "grade", op: "lte", value: 2 },
+				next: "A slight boost for schools",
+			},
+			{
+				id: "none",
+				label: "Not a factor",
+				support: "Leave school ratings out",
+				glyph: "leaf",
+				open: true,
+				next: "No school preference",
+			},
+		],
 	},
 ];
