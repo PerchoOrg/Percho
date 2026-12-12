@@ -158,6 +158,10 @@ export async function askClaude(
               }
             : {}),
           ...(effort ? { output_config: { effort } } : {}),
+          // A searching answer is many rounds, and each round reads the whole
+          // conversation so far again; cached, the repeat costs a tenth.
+          // Unset, Woodmont's research read 412k tokens to keep ~40k (phase1013).
+          cache_control: { type: 'ephemeral' },
           // A policy decline is answered by another model in the same call
           // rather than coming back empty.
           betas: ['server-side-fallback-2026-07-01'],

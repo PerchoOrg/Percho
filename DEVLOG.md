@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 19:55 UTC — phase1013: every Claude call is cached; second research comparison started
+
+**Objective**: owner on `/demos/research-compare-v1`: why Gemini reads 8k tokens and Opus 412k / Sonnet 1M+ for about the same result — then 「所有都开启缓存！再比较opus」, 「比较carbon和neon high」.
+**Found**: Gemini's `promptTokenCount` is the question (~1k for a community) plus Google's compact grounding snippets; Claude's server-side search loop re-reads the whole conversation on every round, and phase1012's calls had `cacheRead: 0` — Woodmont's 412k was mostly the same ~40k billed again round after round.
+**Actions**: `lib/ai/claude.ts` sends top-level `cache_control: { type: 'ephemeral' }` on every call. Checked: the same 2.4k-token prompt twice → `cacheWrite 2419` then `cacheRead 2419`, $0.0122 → $0.0006. Second comparison (temp script, nothing written to the database): Opus 5.5 cached (default medium), `gemini-4-carbon` and `gemini-4-neon` at `thinkingLevel: high` with `google_search`, on Woodmont / Harlow / Hemingway + Canton city.
+**Issues**: right after the Gemini top-up, Carbon and Neon answered 404 with an empty body a few times, then 200 to the same request — the comparison retries a 404/503 up to twice (not billed). Carbon's default thinking was 24 tokens on a one-line question, 363 at `high`.
+**Next steps**: the comparison page v2 with the six answers per place; owner picks model + level.
+
 ## 2026-12-12 19:24 UTC — phase1012: the pipeline's text steps can run on Claude, under a spend cap
 
 **Objective**: owner, showing Claude Console ($351.77 credit, expires in 2 days): 「规则变了可以在监控下用 不要浪费了credit」, spend it on the rest of phase 1's city + community research, 「不要只停在research 要一步到位 具体怎么用model 等第二步测试完了定」.
