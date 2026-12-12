@@ -1033,15 +1033,30 @@ describe('paceCards (phase948)', () => {
       [null, null, null],
     ]);
   });
-  it('never two shots in a row — across lines too; the better kind stays', () => {
+  it('keeps cards on shots in a row — a figure said is shown (phase971)', () => {
     const out = paceCards([
       { say: 'a', shots: [shot(), shot('160 acres')] },
       { say: 'b', shots: [shot('88.3%'), shot('32 min'), shot('#1')] },
     ]);
     expect(bigs(out)).toEqual([
-      [null, null],
-      ['88.3%', null, '#1'],
+      [null, '160 acres'],
+      ['88.3%', '32 min', '#1'],
     ]);
+  });
+  it("drops a card whose figure another card's label prints (phase971)", () => {
+    const out = paceCards([
+      {
+        say: 'a',
+        shots: [
+          shot('91 min'),
+          {
+            photo: 'bbbbbbbb',
+            callout: { type: 'stat', big: '~58 min', label: 'to downtown Atlanta · 91 at rush' },
+          },
+        ],
+      },
+    ]);
+    expect(bigs(out)).toEqual([[null, '~58 min']]);
   });
   it(`keeps at most ${MAX_FILM_CARDS}, dropping the weakest`, () => {
     const lines = Array.from({ length: 20 }, (_, i) => ({

@@ -752,7 +752,7 @@ export const CARD_KIT = `- CARDS, SECTION BY SECTION — 12 to 16 in the film, a
     Homes: the median home value against the state's and the share of homes owned in one line; the median rent and household income against the state's in the other.
     Commute: the drive to downtown, off-peak and at rush; the average trip to work.
     Every other line: a place's size or count from its FACT — acres, seats, beds, jobs — one card a place.
-  A comparison FACTS holds goes on the card's label ("median home value · 1.2× Georgia", "to downtown Atlanta · 78 at rush"). A line may carry two cards, on shots apart; never cards on two shots in a row.
+  A comparison FACTS holds goes on the card's label ("median home value · 1.2× Georgia", "to downtown Atlanta · 78 at rush"). A figure the narration says gets its card, on the shot it is said over — two in a row are fine; a line may carry two.
   The figures take the place of words, not add to them: every line still at most 24 words, the film at most ${FILM_WORDS}.`;
 
 /**
@@ -761,10 +761,12 @@ export const CARD_KIT = `- CARDS, SECTION BY SECTION — 12 to 16 in the film, a
  * Johns Creek and Alpharetta carry 16–18 cards, one about every 7 s; phase937's
  * one-a-line cap left Roswell 6 and Lawrenceville 5. Roswell v2's fifteen were
  * 「矫枉过正」 for what they printed (1839 three times, bare years, 19 mi), so
- * those rules stay: no card on a year alone, a figure once in the film. New:
- * never cards on two shots in a row (~3 s apart reads as a flicker — the
- * better kind stays: a rank, a price, a share, minutes, the rest), and at most
- * MAX_FILM_CARDS, the weakest dropped. PURE.
+ * those rules stay: no card on a year alone, a figure once in the film, and at
+ * most MAX_FILM_CARDS, the weakest dropped (a rank, a price, a share, minutes,
+ * the rest), and no card for a figure another card's label prints. Phase948
+ * also kept cards off two shots in a row; that rule ate
+ * every card Braselton's `cards` step offered (its lines hold one or two
+ * shots), and the owner lifted it: 「改规则 该出数字就出数字」 (phase971). PURE.
  */
 export function paceCards<L extends DraftLine>(lines: readonly L[]): L[] {
   const out = lines.map((line) => ({
@@ -773,26 +775,29 @@ export function paceCards<L extends DraftLine>(lines: readonly L[]): L[] {
   }));
   const flat = out.flatMap((line) => line.shots);
   const seen = new Set<string>();
-  let last = -2;
-  for (const [i, sh] of flat.entries()) {
+  // A figure another card's label already prints ("~58 min" · "91 at rush")
+  // is not a card of its own (phase971: Braselton's "91 min").
+  const inLabels = (own: Record<string, unknown>) =>
+    new Set(
+      flat.flatMap((sh) =>
+        sh.callout && sh.callout !== own ? figuresIn(String(sh.callout.label ?? '')) : [],
+      ),
+    );
+  for (const sh of flat) {
     const card = sh.callout;
     if (!card) continue;
     const big = String(card.big ?? '').trim();
-    if (/^(1[6-9]|20)\d\d$/.test(big) || seen.has(big)) {
+    const figures = figuresIn(big);
+    const labelled = inLabels(card);
+    if (
+      /^(1[6-9]|20)\d\d$/.test(big) ||
+      seen.has(big) ||
+      (figures.length > 0 && figures.every((n) => labelled.has(n)))
+    ) {
       sh.callout = undefined;
       continue;
     }
-    const prev = flat[last];
-    if (i === last + 1 && prev?.callout) {
-      if (cardRank(card) >= cardRank(prev.callout)) {
-        sh.callout = undefined;
-        continue;
-      }
-      seen.delete(String(prev.callout.big ?? '').trim());
-      prev.callout = undefined;
-    }
     seen.add(big);
-    last = i;
   }
   const kept = flat.flatMap((sh, i) => (sh.callout ? [{ i, rank: cardRank(sh.callout) }] : []));
   for (const { i } of kept.sort((a, b) => a.rank - b.rank || a.i - b.i).slice(MAX_FILM_CARDS)) {
@@ -1485,7 +1490,8 @@ export async function runCityScript(
     // …in the order the line names their places (phase909), before the ends
     // are settled.
     // …and each card on the shot on screen as its figure is said (phase917).
-    // …paced like the hand-made films: no two in a row, 16 at most (phase948).
+    // …paced like the hand-made films: no years, no repeats, 16 at most
+    // (phase948; two in a row allowed since phase971).
     // A draft taken from an earlier run was timed then: its cards have lost
     // their "said" words and would all be dropped by timing them again.
     const timed = opts.draft !== undefined && attempts === 0;
