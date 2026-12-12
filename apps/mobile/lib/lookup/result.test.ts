@@ -117,39 +117,6 @@ describe("words", () => {
 		).toBe("is in Seven Oaks");
 	});
 
-	it("says it of the house when the house is shown above", () => {
-		const forSale = {
-			key: "k",
-			mls: "7860747",
-			status: "Active",
-			address: "850 Lake Medlock Drive",
-			place: "Alpharetta, GA 30022",
-			price: 750000,
-			beds: 5,
-			baths: 4,
-			sqft: 4426,
-			office: "Keller Williams",
-			photos: [],
-		};
-		expect(isInWords({ ...base, forSale })).toBe(
-			"It isn’t in a community we know",
-		);
-		expect(
-			isInWords({
-				...base,
-				forSale,
-				community: {
-					id: "m",
-					slug: "m",
-					name: "Medlock Bridge",
-					city: "Johns Creek",
-					state: "GA",
-					filmed: true,
-				},
-			}),
-		).toBe("It’s in Medlock Bridge");
-	});
-
 	it("writes a stand-in's distance before its place", () => {
 		expect(tileLines({ ...tile("h", "Hillbrooke"), miles: 1.2 })).toEqual({
 			name: "Hillbrooke",

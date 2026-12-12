@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 16:55 UTC — phase993: the lookup answer puts the community first — Send and Explore side by side, the house below
+
+**Objective**: owner: 「look up后先展示community 两个button左右放置send 和explore 下方再放房子本身 已社区为主房子为辅」.
+**Actions**: `app/lookup/result.tsx` — the address line and "is in <community>" first again; the community's tour, figures and "N homes for sale in <name>"; then "Send to a client" (filled) and "Explore ›" (outlined) side by side for an agent, "Explore <name> ›" alone for a buyer; the house last, under a "This home" head (`HouseForSale` from the feed, else the filmed home's row). A community without a film keeps its stand-ins and the two request buttons above the house. `isInWords` lost phase981's "It’s in …" (the house is no longer above it); its test with it.
+**Checks**: app tsc 0, vitest 1435 passed, biome clean.
+**Next steps**: OTA on his word.
+
 ## 2026-12-12 16:44 UTC — phase992: a dev client on 1.2.0 (35) — build started
 
 **Objective**: owner: 「同时用最新的build做一个dev client 1.1.2太老了」 — the dev client 1.1.2 (23) lacks 1.2.0's push modules (phase945).

@@ -36,15 +36,8 @@ export function lookupView(r: LookupResult): LookupView {
 	return { kind: "standIn", name: r.community?.name ?? null, lead, rest };
 }
 
-/**
- * The headline: under the address, "is in Medlock Bridge"; under the house's
- * own photographs (phase981), "It’s in Medlock Bridge".
- */
+/** The headline under the address: "is in Medlock Bridge". */
 export function isInWords(r: LookupResult): string {
-	if (r.forSale)
-		return r.community
-			? `It’s in ${r.community.name}`
-			: "It isn’t in a community we know";
 	return r.community
 		? `is in ${r.community.name}`
 		: "isn’t in a community we know";

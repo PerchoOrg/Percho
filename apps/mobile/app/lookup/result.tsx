@@ -168,23 +168,11 @@ export default function LookupResultScreen() {
 			<PageBar onBack={() => router.back()} />
 			<ScrollView contentContainerStyle={styles.body}>
 				<View style={styles.pad}>
-					{result.address && !result.forSale ? (
+					{result.address ? (
 						<Text style={styles.address}>
 							{result.address.line} · {result.address.place}
 						</Text>
 					) : null}
-				</View>
-				{/* The house itself, when it is for sale (phase981; owner: 「搜索结果
-				    也要显示房子 我们有这个资源」), then the community it is in. */}
-				{result.forSale ? (
-					<HouseForSale
-						home={result.forSale}
-						{...(result.home
-							? { onOpen: () => openHome(result.home?.id) }
-							: {})}
-					/>
-				) : null}
-				<View style={styles.pad}>
 					<Text style={styles.isIn}>
 						{view.kind === "missing"
 							? "Couldn’t find that address"
@@ -203,53 +191,39 @@ export default function LookupResultScreen() {
 				{view.kind === "filmed" ? (
 					<View style={styles.pad}>
 						{big(view.card)}
-						{result.home && !result.forSale ? (
-							<>
-								<PlaceRow
-									style={styles.home}
-									{...(result.home.photo
-										? { imageUrl: result.home.photo }
-										: {})}
-									lines={homeLines({
-										address: result.home.address ?? result.address?.line ?? "",
-										city: result.address?.place ?? "",
-										...(result.home.price ? { price: result.home.price } : {}),
-										...(result.home.beds ? { beds: result.home.beds } : {}),
-										...(result.home.baths ? { baths: result.home.baths } : {}),
-										...(result.home.sqft ? { sqft: result.home.sqft } : {}),
-									})}
-									{...(fmlsNumberLabel(result.home.mls)
-										? { foot: fmlsNumberLabel(result.home.mls) }
-										: {})}
-									onPress={() => openHome(result.home?.id)}
-								/>
-								<FmlsDisclosure variant="results" />
-							</>
-						) : null}
-						{result.homesHere > (result.home ? 1 : 0) ? (
+						{result.homesHere > 0 ? (
 							<Text style={styles.muted}>
-								{result.homesHere - (result.home ? 1 : 0)}{" "}
-								{result.home ? "more" : "homes"} for sale in {view.card.name}
+								{result.homesHere === 1
+									? "1 home"
+									: `${result.homesHere} homes`}{" "}
+								for sale in {view.card.name}
 							</Text>
 						) : null}
-						{isAgent ? (
+						{/* Send and Explore side by side (phase993; owner: 「先展示community
+						    两个button左右放置send 和explore 下方再放房子本身 已社区为主房子为辅」). */}
+						<View style={styles.pair}>
+							{isAgent ? (
+								<Pressable
+									style={[styles.primary, styles.half]}
+									onPress={() => send(view.card)}
+									accessibilityRole="button"
+								>
+									<Text style={styles.primaryTxt}>{LOOKUP.send}</Text>
+								</Pressable>
+							) : null}
 							<Pressable
-								style={styles.primary}
-								onPress={() => send(view.card)}
+								style={[isAgent ? styles.outline : styles.primary, styles.half]}
+								onPress={() => openPlace(view.card)}
 								accessibilityRole="button"
 							>
-								<Text style={styles.primaryTxt}>{LOOKUP.send}</Text>
+								<Text
+									style={isAgent ? styles.outlineTxt : styles.primaryTxt}
+									numberOfLines={1}
+								>
+									Explore {isAgent ? "" : `${view.card.name} `}›
+								</Text>
 							</Pressable>
-						) : null}
-						<Pressable
-							style={isAgent ? styles.plain : styles.primary}
-							onPress={() => openPlace(view.card)}
-							accessibilityRole="button"
-						>
-							<Text style={isAgent ? styles.link : styles.primaryTxt}>
-								Explore {view.card.name} ›
-							</Text>
-						</Pressable>
+						</View>
 					</View>
 				) : null}
 
@@ -301,6 +275,41 @@ export default function LookupResultScreen() {
 							}
 						/>
 					</>
+				) : null}
+
+				{/* The house itself, under its community (phase993: 「已社区为主房子
+				    为辅」) — from the FMLS feed when it is for sale (phase981), or
+				    the filmed home's row when the feed did not answer. */}
+				{result.forSale ? (
+					<>
+						<Text style={[styles.head, styles.pad]}>This home</Text>
+						<HouseForSale
+							home={result.forSale}
+							{...(result.home
+								? { onOpen: () => openHome(result.home?.id) }
+								: {})}
+						/>
+					</>
+				) : result.home ? (
+					<View style={styles.pad}>
+						<Text style={styles.head}>This home</Text>
+						<PlaceRow
+							{...(result.home.photo ? { imageUrl: result.home.photo } : {})}
+							lines={homeLines({
+								address: result.home.address ?? result.address?.line ?? "",
+								city: result.address?.place ?? "",
+								...(result.home.price ? { price: result.home.price } : {}),
+								...(result.home.beds ? { beds: result.home.beds } : {}),
+								...(result.home.baths ? { baths: result.home.baths } : {}),
+								...(result.home.sqft ? { sqft: result.home.sqft } : {}),
+							})}
+							{...(fmlsNumberLabel(result.home.mls)
+								? { foot: fmlsNumberLabel(result.home.mls) }
+								: {})}
+							onPress={() => openHome(result.home?.id)}
+						/>
+						<FmlsDisclosure variant="results" />
+					</View>
 				) : null}
 			</ScrollView>
 			{sending && session ? (
@@ -361,7 +370,6 @@ const styles = StyleSheet.create({
 		marginBottom: 8,
 	},
 	muted: { ...textStyles.footnote, color: colors.ink2, marginBottom: 8 },
-	home: { marginTop: 4 },
 	primary: {
 		marginTop: 14,
 		backgroundColor: colors.cta,
@@ -371,7 +379,23 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	primaryTxt: { ...textStyles.headline, color: "#FFFFFF" },
-	plain: { alignItems: "center", paddingVertical: 12 },
+	pair: { flexDirection: "row", gap: 10, marginTop: 14 },
+	half: { flex: 1, marginTop: 0, paddingHorizontal: 8 },
+	outline: {
+		borderWidth: 1.5,
+		borderColor: colors.cta,
+		borderRadius: radii.btn,
+		minHeight: 50,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	outlineTxt: { ...textStyles.headline, color: colors.cta },
+	head: {
+		...textStyles.sectionHead,
+		color: colors.ink,
+		marginTop: 28,
+		marginBottom: 10,
+	},
 	link: { ...textStyles.body, fontWeight: "600", color: colors.cta },
 	pill: {
 		borderWidth: 1.5,
