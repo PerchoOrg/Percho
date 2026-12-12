@@ -3,7 +3,7 @@
  * `lib/agent/tutorial.ts`): one control a step — Send picks, Look up a home,
  * the new-homes notice when there is one, the lists, New spotlight — over the
  * tab, the first time an agent opens it. Skip or the last step ends it for
- * good (`useTutorialStore`'s `agentDone`).
+ * good (`useTutorialStore`'s `agentStepsDone`).
  *
  * Its controls are measured where they are drawn (`app/(tabs)/agent.tsx`), as
  * the Search tab's are. The tab bar dims with it (`TabBar`'s `spot`).
@@ -51,7 +51,6 @@ export function AgentTutorial({
 			index={index}
 			lastLabel="Done"
 			skipLabel="Skip the tour"
-			skipInFoot
 			onNext={() => (last ? onDone() : setIndex(index + 1))}
 			onSkip={onDone}
 		/>

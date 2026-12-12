@@ -81,7 +81,6 @@ export function SearchTutorial({
 			index={index}
 			lastLabel="Start searching"
 			skipLabel="Skip the Search tutorial"
-			skipInFoot
 			onNext={() => (last ? end(false) : setIndex(index + 1))}
 			onSkip={() => end(true)}
 		/>

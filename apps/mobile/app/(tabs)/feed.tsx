@@ -488,7 +488,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const toggleSaved = useSavedStore((s) => s.toggle);
 	// The first-visit tutorial (`FeedTutorial`): owed once, then never again.
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
-	const tutorialDone = useTutorialStore((s) => s.guideDone);
+	const tutorialDone = useTutorialStore((s) => s.stepsDone);
 	const finishTutorial = useTutorialStore((s) => s.finish);
 
 	// BOTH stores must be read back before a deck is built, or the first render

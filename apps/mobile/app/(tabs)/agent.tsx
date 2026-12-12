@@ -59,6 +59,11 @@ const FIRST = 3;
 const GUIDE_SETTLE_MS = 400;
 /** A lit window stops this far above the page's foot, so its words fit under the dots. */
 const GUIDE_FOOT = 96;
+/**
+ * The tallest a lit window is: the lists are lit down to about their first
+ * card, so the words' panel has room beside the window (phase994).
+ */
+const GUIDE_WINDOW_MAX = 240;
 
 export default function AgentScreen() {
 	const insets = useSafeAreaInsets();
@@ -90,7 +95,7 @@ export default function AgentScreen() {
 	const picksRef = useRef<View>(null);
 	const spotRef = useRef<View>(null);
 	const guideHydrated = useTutorialStore((s) => s.hydrated);
-	const guideDone = useTutorialStore((s) => s.agentDone);
+	const guideDone = useTutorialStore((s) => s.agentStepsDone);
 	const finishGuide = useTutorialStore((s) => s.finishAgent);
 	const [guide, setGuide] = useState<AgentTutorialBoxes | null>(null);
 	const [focused, setFocused] = useState(false);
@@ -132,7 +137,11 @@ export default function AgentScreen() {
 								x: x - rx,
 								y: top,
 								width,
-								height: Math.min(height, rh - GUIDE_FOOT - top),
+								height: Math.min(
+									height,
+									rh - GUIDE_FOOT - top,
+									GUIDE_WINDOW_MAX,
+								),
 							};
 						}
 						settle();
