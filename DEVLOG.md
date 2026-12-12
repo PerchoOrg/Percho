@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:21 UTC — phase979.1: production OTA — the owner's question cards (33 and 34, narrow)
+
+**Objective**: owner: 「ota」 after the phase979 report.
+**Actions**: phase979's app diff only (`git diff 8c43f22d6 ef9c93a35 -- apps/mobile`, 21 files incl. the two scene PNGs), `git apply -3` clean on each runtime's last tag in `/tmp/ota979-*` worktrees with their own `pnpm install --frozen-lockfile --ignore-scripts`; on both the 21 files equal main's.
+- **34** (TestFlight 1.2.0, `5e73a027…`): on `ota/7709953c…`; fingerprint equal; tsc 0, vitest 1422. Group `3a416894-6659-4fd8-908f-71d66bd1ad7c`, tagged.
+- **33** (store 1.1.4, `8aeb975e…`): on `ota/a57cdf1e…`; fingerprint equal; tsc 0, vitest 1418. Group `f471f889-65b4-48c1-9372-04543815fbdb`, tagged.
+- `update:list` before and after: nothing foreign between. Temp worktrees removed. RELEASE line made unconditional.
+**Resolution**: live on the second cold start. Rollback: `eas update:rollback --channel production` per runtime. Not seen on a phone.
+**Next bases**: 34 `ota/3a416894…`, 33 `ota/f471f889…`.
+
 ## 2026-12-12 07:18 UTC — phase980: demo — the kind tag above the card, six looks
 
 **Objective**: owner on `/demos/film-subtitles-v2` (phase978): 「方案1 但是不是现在的位置 你再设计几个样式 我看看 包括字体颜色大小等等」 — the tag leaves the card for the block above it (1), but not at the right end of the name line where v2 drew it; several looks, type, colour and size.
