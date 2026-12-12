@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:30 UTC — phase972: demo — address lookup v2: the Agent tab in two looks; no film → filmed nearby, then Search's own two buttons
+
+**Objective**: owner on `/demos/address-lookup-v1`: 「agent页有点乱重新设计一下 search页没问题 / 没片子就用附近的替代 然后给request/spotlight选项和搜不到一致」.
+**Actions**: `apps/web/public/demos/address-lookup-v2/index.html` (v1 kept). Agent tab drawn from the real one (title + initials, PickRow cards with status, cover strip and figures line, Spotlight tiles) in two looks: 1A "＋ Send picks" and "⌂ Look up a home" side by side in place of the one big button (my pick — no extra layer, no box in a box); 1B a Search-style bar above the unchanged "Send picks to a client". Screen 6 (community, no film) and 7 (no community): "No tour of <name> yet. Filmed nearby:" — the nearest filmed one large with its tour and distance, two more as rows, each "＋ Send"; screen 7 leads with the home's city tour. At the foot `EmptySearchActions`' own buttons and words: "Request Seven Oaks" / "Request this community", and "Take photos or videos of …" with "Turn them into a Spotlight with your name on it". Differences from Search: the community is already known (no "Which one do you mean?"); with no community the request carries the home's point (pin already placed). Ask now two questions (1A/1B; share extension later).
+**Next steps**: his pick; then build.
+
 ## 2026-12-12 07:20 UTC — phase971: a figure said is a figure shown; words laid over a photo are taken out by the pipeline; Braselton v3
 
 **Objective**: owner on v2's cards: 「改规则 该出数字就出数字」; then 「发现有文字主动去除文字」.
