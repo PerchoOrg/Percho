@@ -1,6 +1,7 @@
 /**
- * GET /api/photo/<size>/<path> — a photo from the `listing-photos` bucket at
- * one of four sizes (phase895, `lib/photos/sizes.ts`), resized here with sharp
+ * GET /api/photo/<size>/<path> — a photo from the `listing-photos` bucket (or
+ * the bucket its size names: `cover` reads `community-covers`) at one of our
+ * own sizes (phase895, `lib/photos/sizes.ts`), resized here with sharp
  * instead of by Supabase's paid transformations.
  *
  * Reads the original as anyone could (the bucket is public) and writes
@@ -31,8 +32,10 @@ export async function GET(
       headers: { 'Cache-Control': SHORT },
     });
   }
+  const spec = PHOTO_SIZES[size];
+  const bucket = 'bucket' in spec ? spec.bucket : BUCKET;
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
-  const source = `${base}/storage/v1/object/public/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const source = `${base}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
   let original: ArrayBuffer;
   try {
     const res = await fetch(source, { cache: 'no-store' });
@@ -47,7 +50,6 @@ export async function GET(
       headers: { 'Cache-Control': 'no-store' },
     });
   }
-  const spec = PHOTO_SIZES[size];
   try {
     const out = await sharp(Buffer.from(original))
       .rotate()

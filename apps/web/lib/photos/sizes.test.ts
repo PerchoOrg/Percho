@@ -22,7 +22,8 @@ describe('isPhotoPath / isPhotoSize', () => {
     expect(isPhotoPath('/abs')).toBe(false);
     expect(isPhotoPath('a/<script>')).toBe(false);
   });
-  it('knows only the four sizes', () => {
+  it('knows only its own sizes', () => {
+    expect(isPhotoSize('cover')).toBe(true);
     expect(isPhotoSize('square')).toBe(true);
     expect(isPhotoSize('huge')).toBe(false);
   });
