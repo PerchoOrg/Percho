@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:15 UTC — phase999: Search's placeholder names what it searches
+
+**Objective**: owner on `/demos/search-hint-v1`: 「a」.
+**Actions**: `apps/mobile/app/(tabs)/search.tsx` — placeholder "I want to know about…" → "City, community, school or ZIP". Nothing else: no examples under the focused box (that was B), the feed guide's Search line unchanged (asked, not answered). RELEASE.md bullet under v1.15.
+**Decisions**: "address" left out of the words — at the box's width it clips once the × shows (measured in the demo); an address still searches (phase977).
+**Checks**: biome clean on the file; a string-literal change, tsc/vitest not run in this worktree (no node_modules), no test names the string.
+**Next steps**: on his phone through Metro now; not OTA'd — on his word.
+
 ## 2026-12-12 18:00 UTC — phase998: demo — Search's box says what it can search
 
 **Objective**: owner: 「搜索页面上的提示重新设计 有点太宽泛了」, then 「我们也能搜home？ zipcode没试过 到底能搜啥？」.

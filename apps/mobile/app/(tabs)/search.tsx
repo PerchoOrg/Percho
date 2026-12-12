@@ -1460,8 +1460,10 @@ export default function SearchTab() {
 					<TextInput
 						value={query}
 						onChangeText={setQuery}
-						// Open wording (owner, 2026-11-27: 「不要太具体」).
-						placeholder="I want to know about…"
+						// What the box searches (phase999; owner on 2026-12-12 found
+						// "I want to know about…" 「太宽泛」). An address searches too,
+						// but written in it clips once the × shows.
+						placeholder="City, community, school or ZIP"
 						placeholderTextColor={colors.ink3}
 						style={styles.searchInput}
 						autoCorrect={false}

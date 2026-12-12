@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-12
+- App: the Search box now says what you can search — a city, community, school or ZIP code (a home's address works too)
 - App: the first questions now come one after another before the first tour, and each answer moves on by itself; the first-time guide shows one button at a time; agents get a short guide the first time they open the Agent tab
 - App: looking up a home now shows the home itself when it is for sale — its photos, price, rooms and size, and who lists it — above the community it is in, in Search as well as on the Agent tab, wherever in metro Atlanta it is
 - App: Look up a home says which links it reads (Zillow, Redfin, Realtor.com, Homes.com, Trulia) and that a street address works too; for a community with no tour yet, the Request and Take photos buttons sit side by side
