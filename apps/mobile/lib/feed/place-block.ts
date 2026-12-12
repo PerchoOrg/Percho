@@ -292,6 +292,23 @@ export function deckNamed(
 }
 
 /**
+ * Whether the block over this card writes the card's own name (phase990) —
+ * then the film need not, and shows its subtitles there instead. A community
+ * is named when the server sends its named figures, and always in a place's
+ * own deck (`deckNamed`); a city on the feed always (phase801), but in a
+ * place's deck the block is the deck's title, not the city's.
+ */
+export function blockNamesCard(
+	card: FeedCardV3,
+	/** The feed is showing a place's own deck or a search's result. */
+	inDeck: boolean,
+): boolean {
+	if (card.kind === "community") return inDeck || !!card.glance?.named;
+	if (card.kind === "area") return !inDeck;
+	return false;
+}
+
+/**
  * A home's figures as one line, for the card that carries them itself
  * (phase826): "6 beds · 5 baths · 5,361 sqft · Built 1997".
  */

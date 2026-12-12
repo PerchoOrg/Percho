@@ -67,6 +67,7 @@ from hero_prompt import choose_hero_prompt, fallback_hero, looks_aerial  # type:
 from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
 from film_timeline import played_timeline  # type: ignore  # noqa: E402
+from captions import film_narration, line_cues  # type: ignore  # noqa: E402
 import footage  # type: ignore  # noqa: E402
 import kept_sound  # type: ignore  # noqa: E402
 import portrait  # type: ignore  # noqa: E402
@@ -582,10 +583,10 @@ def tts_line_whole(text: str, voice: str, out_wav: Path, model: str) -> bool:
     return True
 
 
-def _silences(wav: Path) -> list[tuple[float, float]]:
-    """(start, end) of every pause of 0.4 s or more in a narration wav."""
+def _silences(wav: Path, min_s: float = 0.4) -> list[tuple[float, float]]:
+    """(start, end) of every pause of `min_s` or more in a narration wav."""
     err = subprocess.run(
-        ["ffmpeg", "-i", str(wav), "-af", "silencedetect=noise=-38dB:d=0.4",
+        ["ffmpeg", "-i", str(wav), "-af", f"silencedetect=noise=-38dB:d={min_s}",
          "-f", "null", "-"],
         capture_output=True, text=True, timeout=120,
     ).stderr
@@ -709,6 +710,7 @@ def render_narration(
     workdir: Path,
     total: float,
     replicated_voice: str | None = None,
+    cues: list[dict[str, Any]] | None = None,
 ) -> list[tuple[Path, float]]:
     """Synthesise each segment and place it. Overruns are resolved in
     `narration_timing.plan_narration_starts`, where the true durations are
@@ -717,6 +719,11 @@ def render_narration(
     `replicated_voice` (phase440): an agent's own voice for their Spotlight —
     every line on the one model that speaks a replicated voice, no fallback
     chain (another model would be a different narrator).
+
+    `cues` (phase990), when given, is filled with the subtitles of what was
+    placed: each line cut into phrases and timed on the film's clock
+    (`captions.line_cues`). Percho's own voices only — a Spotlight's film
+    shows none.
     """
     voice = replicated_voice or narration.get("voice") or "Kore"
     made: list[dict[str, Any]] = []
@@ -820,6 +827,12 @@ def render_narration(
         f"in voice {voice} on {model}, {how}{note}",
         flush=True,
     )
+    if cues is not None:
+        for m in kept:
+            text = text_of.get(m.get("idx", -1))
+            if text:
+                # Short pauses too: a phrase changes where the voice breathes.
+                cues.extend(line_cues(text, m["start"], m["dur"], _silences(m["wav"], 0.18)))
     return [(m["wav"], m["start"]) for m in kept]
 
 
@@ -3329,6 +3342,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                 bgm = joined
         placed: list[tuple[Path, float]] = []
         narration = row.get("narration") or {}
+        cues: list[dict[str, Any]] = []
         if narration.get("segments") and not kept:
             placed = render_narration(
                 narration,
@@ -3336,6 +3350,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                 workdir,
                 total,
                 replicated_voice=spotlight.voice_for(agent, row.get("narration_voice")),
+                cues=cues,
             )
         # The agent's photo speaking the narration, top right (phase475) —
         # only on a cut of a Spotlight that asked for it. Any failure leaves
@@ -3419,6 +3434,9 @@ def process_assembly(row: dict[str, Any]) -> None:
                 "ordered_clips": played_timeline(
                     ordered, dict(zip(played_idx, durs)), end_card_s
                 ),
+                # The phone's subtitles (phase990). A cut whose sound was kept
+                # keeps the cues its narration was copied with.
+                **({} if kept or not narration else {"narration": film_narration(narration, cues)}),
             },
         )
         # A Spotlight's new cut becomes the one its page and share link play

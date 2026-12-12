@@ -30,6 +30,7 @@
  */
 
 import type { ReviewDimension } from './review-dimensions';
+import type { FilmSubtitle } from './subtitles';
 
 /** How a city's violent-crime rate stands against its state's. */
 export type CrimeLevel = 'Well below' | 'Below' | 'Near' | 'Above' | 'Well above';
@@ -140,6 +141,8 @@ export interface CityDetailDTO extends CityFundamentals {
    */
   bodyVideoUrl?: string;
   bodyTourSegments?: CityDetailDTO['tourSegments'];
+  /** The film's subtitles (phase990) — the same on its body cut; absent when it has none. */
+  subtitles?: FilmSubtitle[];
   /**
    * The film's photos as stills, in film order (phase574) — the other half of
    * the hero's Video / Photos switch. The community page's shape

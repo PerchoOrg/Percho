@@ -23,6 +23,9 @@
  *   · Change password: email accounts only. An Apple account has no
  *     password — Apple IS the credential.
  *   · I'm an agent: any signed-in account that is not an agent yet.
+ *   · Subtitles (phase990): the narrator's words on city and community
+ *     films, on unless turned off here. Signed out, this page cannot be
+ *     reached and they stay on.
  *   · Sign out, with the sign-in email on the line under it (phase940;
  *     owner: 「把email 放到signout下面一行删掉signed in with email」 — it
  *     was a block at the top, the email over "Signed in with email/Apple").
@@ -43,6 +46,7 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
+	Switch,
 	Text,
 	View,
 } from "react-native";
@@ -56,6 +60,7 @@ import {
 import { deleteAccount, signOut } from "../lib/auth";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
+import { useSubtitlesStore } from "../state/subtitles";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -66,6 +71,8 @@ export default function Account() {
 	const agentKnown = useAgentStore((s) => s.known);
 	const agentFor = useAgentStore((s) => s.userId);
 	const agent = useAgentStore((s) => s.agent);
+	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	const setSubtitlesOn = useSubtitlesStore((s) => s.setSubtitlesOn);
 
 	// Signing out or deleting leaves nothing to show here.
 	useEffect(() => {
@@ -157,6 +164,20 @@ export default function Account() {
 										chevron: true,
 									}
 								: null,
+							{
+								label: "Subtitles",
+								sub: "The narrator's words on tours",
+								onPress: () => setSubtitlesOn(!subtitlesOn),
+								chevron: false,
+								right: (
+									<Switch
+										value={subtitlesOn}
+										onValueChange={setSubtitlesOn}
+										trackColor={{ true: colors.accent }}
+										accessibilityLabel="Subtitles"
+									/>
+								),
+							},
 							{
 								label: "Sign out",
 								sub: email,

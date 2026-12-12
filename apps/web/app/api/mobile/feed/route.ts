@@ -570,12 +570,14 @@ export async function GET(request: Request) {
       // The dashed progress bar's structure — `segmentsByCommunity` is
       // populated from the same row that produced this uid.
       const segments = body?.segments ?? verticalVideos.segmentsByCommunity.get(c.id);
+      const subtitles = verticalVideos.subtitlesByCommunity.get(c.id);
       const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
       const spotlightBy = filmId ? credits.get(filmId) : undefined;
       return {
         ...c,
         videoUrl: streamManifestUrl(uid),
         ...(segments ? { tourSegments: segments } : {}),
+        ...(subtitles ? { subtitles } : {}),
         ...(spotlightBy ? { spotlightBy } : {}),
         ...(spotlightBy && verticalVideos.portraitCommunities.has(c.id)
           ? { spotlightPortrait: true as const }
@@ -615,6 +617,7 @@ export async function GET(request: Request) {
       citySlug: film.slug,
       ...(film.segments.length > 0 ? { tourSegments: film.segments } : {}),
       ...(film.chapters.length > 0 ? { tourChapters: film.chapters } : {}),
+      ...(film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
       heroUrl: film.posterUrl,
       ...(glance ? { glance } : {}),
     };

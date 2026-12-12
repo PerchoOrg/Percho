@@ -39,10 +39,12 @@
  * belong to a listing's *surroundings*, not to the listing.
  */
 
+import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
 import { type TypedClient, createServiceClient } from '@/lib/supabase/server';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
 
 const CF_STREAM_BASE = 'https://videodelivery.net';
 
@@ -73,6 +75,8 @@ export type AssemblyRow = {
   created_at: string;
   id?: string;
   ordered_clips: unknown;
+  /** `narration.cues`, the subtitles of what was said (phase990), read alone. */
+  cues?: unknown;
   /** Set when an agent's Spotlight was cut from it (phase440). */
   agent_film_id: string | null;
   /** The agent's talking portrait is burned into it (phase475). */
@@ -99,6 +103,12 @@ export interface HeroVideoIndex {
    * bar — we must not invent a structure for it.
    */
   segmentsByCommunity: Map<string, TourSegment[]>;
+  /**
+   * community id → the subtitles of the film `byCommunity` names (phase990),
+   * read from the same row. Percho's own films only, and only those voiced
+   * since — or backfilled with — the cues.
+   */
+  subtitlesByCommunity: Map<string, FilmSubtitle[]>;
   /**
    * community id → the agent's Spotlight (`agent_films.id`) its film is, when
    * the community has no film of Percho's own (phase442). Absent for every
@@ -154,7 +164,7 @@ export async function fetchVerticalVideos(
   const assemblies = supabase
     .from('tour_assemblies')
     .select(
-      'id, community_id, cf_stream_uid, body_stream_uid, created_at, ordered_clips, agent_film_id, portrait',
+      'id, community_id, cf_stream_uid, body_stream_uid, created_at, ordered_clips, cues:narration->cues, agent_film_id, portrait',
     )
     .eq('status', 'ready');
   const [listingRes, assemblyRes, spotlightRes] = await Promise.all([
@@ -187,6 +197,7 @@ export async function fetchVerticalVideos(
   const byCommunity = new Map<string, string>();
   const bodyByCommunity = new Map<string, { uid: string; segments: TourSegment[] }>();
   const segmentsByCommunity = new Map<string, TourSegment[]>();
+  const subtitlesByCommunity = new Map<string, FilmSubtitle[]>();
 
   // A video is an enhancement, not the card. A failed read must not take the
   // whole feed down — the cards still render with photos.
@@ -233,6 +244,10 @@ export async function fetchVerticalVideos(
       // different film's shot list.
       const segments = tourSegments(row.orderedClips, undefined, body !== null);
       if (segments.length > 0) segmentsByCommunity.set(communityId, segments);
+      const subtitles = row.agentFilmId
+        ? []
+        : filmSubtitles(row.cues, row.orderedClips, body !== null);
+      if (subtitles.length > 0) subtitlesByCommunity.set(communityId, subtitles);
       if (row.portrait) portraitCommunities.add(communityId);
     }
     agentFilmByCommunity = new Map(
@@ -275,6 +290,7 @@ export async function fetchVerticalVideos(
     byCommunity,
     bodyByCommunity,
     segmentsByCommunity,
+    subtitlesByCommunity,
     agentFilmByCommunity,
     portraitCommunities,
     filmsByCommunity,
@@ -291,6 +307,7 @@ export function pickCommunityAssemblies(rows: readonly AssemblyRow[]): Map<
     uid: string;
     bodyUid: string | null;
     orderedClips: unknown;
+    cues: unknown;
     agentFilmId: string | null;
     portrait: boolean;
   }
@@ -301,6 +318,7 @@ export function pickCommunityAssemblies(rows: readonly AssemblyRow[]): Map<
       uid: string;
       bodyUid: string | null;
       orderedClips: unknown;
+      cues: unknown;
       agentFilmId: string | null;
       portrait: boolean;
     }
@@ -314,6 +332,7 @@ export function pickCommunityAssemblies(rows: readonly AssemblyRow[]): Map<
       uid: row.cf_stream_uid,
       bodyUid: row.body_stream_uid ?? null,
       orderedClips: row.ordered_clips,
+      cues: row.cues ?? null,
       agentFilmId: row.agent_film_id,
       portrait: row.portrait === true,
     });

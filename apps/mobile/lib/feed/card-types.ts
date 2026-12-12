@@ -21,6 +21,7 @@ import type {
 import type { PlaceGlance } from "@percho/shared/glance";
 import type { CardIconName } from "@percho/shared/icons";
 import type { PlaceMatch as SharedPlaceMatch } from "@percho/shared/recommend";
+import type { FilmSubtitle } from "@percho/shared/subtitles";
 import type { DimKey } from "@percho/shared/types";
 import type { GeoUnit } from "./geo-unit";
 
@@ -297,6 +298,11 @@ export interface CommunityCardV3 {
 	 * follows `tourSegments`. Never set for a community.
 	 */
 	tourChapters?: readonly { name: string; endFraction: number }[];
+	/**
+	 * The narrator's words, a phrase at a time (phase990) — drawn in the
+	 * card's lower left in place of the name. Absent for a film with none.
+	 */
+	subtitles?: readonly FilmSubtitle[];
 	/**
 	 * The place line and figures printed above the card (phase378) — worded
 	 * by the server, drawn as sent. Absent from an older server; the block

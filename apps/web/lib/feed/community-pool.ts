@@ -27,6 +27,7 @@ import { parseCommunityProfile } from '@/lib/zod/community-profile';
 import type { CommunityHomeFacts, CommunityProfile } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
 import type { CardIconName } from '@percho/shared/icons';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
 import type { DimKey } from '@percho/shared/types';
 import { communityHighlightDims } from './community-highlights';
 import { type CommunityReason, communityReasons } from './community-reasons';
@@ -125,6 +126,8 @@ export interface PoolCommunityDTO {
    * not come from an assembly, or came from one whose shot list is unreadable.
    */
   tourSegments?: TourSegment[];
+  /** The film's subtitles (phase990); absent when it has none. */
+  subtitles?: FilmSubtitle[];
   /**
    * The agent whose Spotlight `videoUrl` is (phase442) — the card's button
    * under the heart. Absent whenever the film is Percho's own.

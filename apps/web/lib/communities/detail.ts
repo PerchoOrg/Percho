@@ -55,6 +55,7 @@ import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/sup
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
 import {
   type CommunityReason,
   communityReasons,
@@ -146,6 +147,12 @@ export interface CommunityDetailDTO {
    */
   bodyVideoUrl?: string;
   bodyTourSegments?: TourSegment[];
+  /**
+   * The subtitles of the film `videoUrl` / `bodyVideoUrl` is (phase990) — one
+   * timeline, the two cuts being one length for Percho's films. Absent for a
+   * Spotlight and for a film with none.
+   */
+  subtitles?: FilmSubtitle[];
   /**
    * When `videoUrl` is an agent's Spotlight (a community with no film of
    * Percho's): its agent, absent when they keep their name off it, and whether
@@ -304,6 +311,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   });
   const videoBy = ownSpotlight ? credits.get(ownSpotlight) : undefined;
   const segments = uid ? videos.segmentsByCommunity.get(row.id) : undefined;
+  const subtitles = uid ? videos.subtitlesByCommunity.get(row.id) : undefined;
   // The feed's rule (`/api/mobile/feed`): the body cut only where the card
   // draws its own last page.
   const body = videos.bodyByCommunity.get(row.id);
@@ -328,6 +336,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
       ? { videoPortrait: true as const }
       : {}),
     ...(body ? { bodyVideoUrl: streamManifestUrl(body.uid), bodyTourSegments: body.segments } : {}),
+    ...(subtitles ? { subtitles } : {}),
     // A credit with no film on the page would credit nothing the buyer sees.
     ...(detail.videoUrl && photoCredits.length > 0 ? { photoCredits } : {}),
     ...(photos.length > 0 ? { photos } : {}),
