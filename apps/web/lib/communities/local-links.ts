@@ -30,6 +30,11 @@ export const COUNTY_LINKS: Readonly<
     district: 'https://www.cherokeek12.net/',
     zones: 'https://www.cherokeek12.net/fs/pages/7243',
   },
+  cobb: {
+    site: 'https://www.cobbcounty.gov/',
+    assessor: 'https://assessor.cobbcounty.gov/',
+    district: 'https://www.cobbk12.org/',
+  },
   forsyth: {
     site: 'https://www.forsythco.com/',
     assessor: 'https://www.forsythco.com/government/departments/board-of-assessors/',
