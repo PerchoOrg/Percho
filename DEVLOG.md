@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:53 UTC — phase982: demo — a mark for community and city instead of a word tag, six looks
+
+**Objective**: owner on `/demos/film-subtitles-v3` (phase980, six word tags): 「都不好 设计一个logo或者图标 圆的？ 或者别的形状」.
+**Actions**: `apps/web/public/demos/film-subtitles-v4/` — a 28 pt mark left of the name in the block above the card, drawn as what the place is: a community two houses, a city a skyline (16-unit line drawings, 1.45 stroke). Six looks: A deep-green disc, white drawing; B pale-sage disc (the Map control's), green drawing; C green ring; D the shape tells the kind — community a disc, city a rounded square; E a deep-green map pin; F a rounded square for both. Each with the pair at 56 pt, Waterhaven on a phone (film playing, subtitles where the card's name was, as v2's 1), Woodstock's block, and "Overlook at Peachtree Corners" shrunk as the app does.
+**Decisions**: the room above the name is left unused. Search / Saved rows keep their word tags (his 「不要图标 还是文字tag」 of 2026-12-11 was about those); only the card's block changes.
+**Found**: the mark costs ~37 pt of the name line; the long name shrinks a little further but fits.
+**Not done**: nothing in the app or the worker. Headless-Chrome frames only.
+**Next steps**: his pick; then the worker's cues, the app (subtitles + Settings switch + the mark), OTA.
+
 ## 2026-12-12 07:23 UTC — phase981: address lookup shows the house itself from the FMLS feed; the two request buttons side by side; Look up a home lists what it reads
 
 **Objective**: owner after the phase977 OTA: 「搜索结果也要显示房子 我们有这个资源 下面两个button并列 look up a home的时候可以多说几个支持的格式 redfine啥的」.
