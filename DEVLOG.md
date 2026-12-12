@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:04 UTC — phase984: demo — tag F, and the small words on a second line when the name is long
+
+**Objective**: owner on `/demos/film-subtitles-v5` (phase983): 「f？如果字太长 后面的小字放到另一行如何看看demo」 — the price-tag shape (F), and a long name moves the grey words after it to a line of their own.
+**Actions**: `apps/web/public/demos/film-subtitles-v6/` — F before the name; the rule: tag, name and grey words on one line when they fit; else the grey words (a community's town, a city's county) go whole to a second line and the name keeps 26 pt; only if the name alone still does not fit does it shrink (to 0.55, as today); nothing cut. The second line takes ~15 pt from the room above the block, so the card does not move. Two ways to start the second line: X under the name, Y at the tag's left edge. Phones: Waterhaven (fits) and Millwater Crossing at Hamilton Mill (35 letters, the longest filmed name), both playing with subtitles; blocks for Del Webb at Chateau Elan, Beacon at Old Peachtree, Palisades at Sawnee Village, Overlook at Peachtree Corners, and the cities Woodstock (fits) and Lawrenceville (wraps), real figures from the API.
+**Found**: Millwater's film on show (Stream 1033b8f7…) has no `tour_assemblies` row by that uid; the demo plays its latest ready assembly (ca937796…), whose subtitle timings were checked against its own sound (4 lines, within 0.01 s). Names over ~20 letters still shrink after the wrap — the tag takes ~85 pt of the line.
+**Not done**: nothing in the app or the worker. Headless-Chrome frames only.
+**Next steps**: his X or Y; then the worker's cues, the app (subtitles + Settings switch + tag), OTA.
+
 ## 2026-12-12 07:56 UTC — phase983: demo — the kind as a word in a shape, six looks
 
 **Objective**: owner on `/demos/film-subtitles-v4` (phase982, drawn marks): 「还是要写字进去 不要图」 — a shape, with the word in it, no drawing.
