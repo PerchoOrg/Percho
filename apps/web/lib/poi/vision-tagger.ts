@@ -12,6 +12,8 @@
  *                         (phase601 — asked in this call rather than one of its
  *                         own; see lib/poi/subject-box.ts). Never written over
  *                         a box a person drew.
+ *   ai_tags.pins  map pins drawn over the photo, boxes 0-1000 (phase963.2) —
+ *                 the enhance job paints them out; see lib/poi/map-pins.ts.
  *
  * Called as fire-and-forget from lib/poi/community-actions.ts on photo approve.
  * Idempotent: if tagged_at is set we skip. Errors are logged but never thrown —
@@ -21,6 +23,7 @@
  * listing refresh (~100 photos) is ~$0.02-0.05.
  */
 
+import { PIN_RULES, pinsFromModel } from '@/lib/poi/map-pins';
 import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -71,6 +74,8 @@ export type PhotoAiTags = {
   usable: boolean;
   reason: string | null;
   residential_scope: ResidentialScope;
+  /** Map pins drawn over the photo, [ymin, xmin, ymax, xmax] 0-1000. */
+  pins: number[][];
 };
 
 // ─── prompt ────────────────────────────────────────────────────────────────
@@ -169,6 +174,9 @@ QUALITY / RELEVANCE SCORE 0.0-1.0:
 SUBJECT BOX:
 ${SUBJECT_RULES}
 
+PINS:
+${PIN_RULES}
+
 Return STRICT JSON only, no prose:
 {
   "description": "storefront of Publix at dusk, warm interior glow",
@@ -181,7 +189,8 @@ Return STRICT JSON only, no prose:
   "applicable_buckets": ["dining"],
   "score": 0.85,
   "subject_box": [392, 610, 910, 955],
-  "subject_kind": "text"
+  "subject_kind": "text",
+  "pins": []
 }`;
 
 function userPromptForPoi(poi: {
@@ -346,6 +355,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     score?: number;
     subject_box?: unknown;
     subject_kind?: unknown;
+    pins?: unknown;
   };
   try {
     parsed = JSON.parse(jsonStr);
@@ -383,6 +393,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     usable: parsed.usable !== false,
     reason: typeof parsed.reason === 'string' ? parsed.reason : null,
     residential_scope: scope,
+    pins: pinsFromModel(parsed.pins),
   };
 
   const { error: updErr } = await admin

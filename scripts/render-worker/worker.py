@@ -2058,6 +2058,13 @@ ENHANCE_TABLES = ("listing_photos", "poi_photos")
 ENHANCE_GROUP_MAX = 24
 ENHANCE_TIMEOUT_SEC = 300     # per photo in the group
 
+# Map pins painted out of the enhanced file (phase963.2, owner: 「以后检测到针
+# 就用同样的方法修复」). LaMa needs torch, which `.venv-render` does not have, so
+# `unpin.py` runs in its own venv; see its docstring for the setup.
+UNPIN_SCRIPT = Path(__file__).resolve().parent / "unpin.py"
+LAMA_PYTHON = os.environ.get("PERCHO_LAMA_PYTHON") or str(REPO_ROOT / ".venv-lama/bin/python3")
+UNPIN_TIMEOUT_SEC = 120       # per photo with pins
+
 
 def _enhance_select(table: str) -> str:
     """Columns to claim with, per table.
@@ -2072,10 +2079,45 @@ def _enhance_select(table: str) -> str:
     """
     cols = ["id", "storage_path", "enhanced_preset"]
     if table == "poi_photos":
-        cols += ["outpainted_path", "outpaint_status"]
+        cols += ["outpainted_path", "outpaint_status", "ai_tags"]
     if table == "listing_photos":
         cols += ["listing_id"]
     return ",".join(cols)
+
+
+def pins_to_remove(row: dict[str, Any], source: str) -> list[list[float]]:
+    """The tagger's map pins on this photo, when they can be painted out of
+    the file being enhanced. PURE.
+
+    The boxes are on the ORIGINAL photo (the tagger reads `storage_path`), and
+    the enhancer only scales it, so they hold on its output. A reframed source
+    is a different picture: its pins are left alone.
+    """
+    if source != row.get("storage_path"):
+        return []
+    tags = row.get("ai_tags")
+    pins = tags.get("pins") if isinstance(tags, dict) else None
+    if not isinstance(pins, list):
+        return []
+    return [b for b in pins if isinstance(b, list) and len(b) == 4]
+
+
+def unpin_files(pairs: list[tuple[Path, list[list[float]]]]) -> tuple[list[int], str | None]:
+    """Paint the pins out of each enhanced file, in place. Returns pins removed
+    per file and, when it could not run, why: the photo is still enhanced, with
+    its pins, and the reason goes in its meta."""
+    if not pairs:
+        return [], None
+    if not Path(LAMA_PYTHON).exists():
+        return [0] * len(pairs), f"no LaMa python at {LAMA_PYTHON}"
+    proc = subprocess.run(
+        [LAMA_PYTHON, "-W", "ignore", str(UNPIN_SCRIPT), "--json",
+         json.dumps({"pairs": [[str(p), boxes] for p, boxes in pairs]})],
+        capture_output=True, text=True, timeout=UNPIN_TIMEOUT_SEC * len(pairs),
+    )
+    if proc.returncode != 0:
+        return [0] * len(pairs), f"unpin.py failed: {(proc.stderr or proc.stdout)[-300:]}"
+    return json.loads(proc.stdout.strip().splitlines()[-1]), None
 
 
 def claim_enhance_job() -> tuple[str, list[dict[str, Any]]] | None:
@@ -2132,7 +2174,7 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
     print(f"[enhance {table}] group of {len(rows)} preset={preset}", flush=True)
 
     try:
-        srcs, dests, ok_rows = [], [], []
+        srcs, dests, ok_rows, sources = [], [], [], []
         for row in rows:
             try:
                 # Upscale the REFRAMED file when outpainting produced one:
@@ -2150,6 +2192,7 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
                 srcs.append(src)
                 dests.append(workdir / f"{row['id']}-out.jpg")
                 ok_rows.append(row)
+                sources.append(source)
             except Exception as exc:  # noqa: BLE001
                 _fail_enhance(table, row["id"], exc)
 
@@ -2165,6 +2208,18 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
         if proc.returncode != 0:
             raise RuntimeError(f"enhance.py failed: {proc.stderr[-500:] or proc.stdout[-500:]}")
         metas = json.loads(proc.stdout.strip().splitlines()[-1])
+
+        pinned = [
+            (i, pins_to_remove(row, source))
+            for i, (row, source) in enumerate(zip(ok_rows, sources))
+        ]
+        pinned = [(i, pins) for i, pins in pinned if pins and dests[i].exists()]
+        removed, unpin_error = unpin_files([(dests[i], pins) for i, pins in pinned])
+        for (i, _), n in zip(pinned, removed):
+            metas[i] = {**metas[i], "pins_removed": n,
+                        **({"pins_error": unpin_error} if unpin_error else {})}
+            print(f"[enhance {table}/{ok_rows[i]['id']}] pins removed: {n}"
+                  f"{' — ' + unpin_error if unpin_error else ''}", flush=True)
 
         for row, dest, meta in zip(ok_rows, dests, metas):
             try:
