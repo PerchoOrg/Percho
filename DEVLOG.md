@@ -22,6 +22,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 05:15 UTC — phase965: demo — question cards v3, after My Atlanta Match: a four-picture Saturday card, a three-way drive card, schools in three steps, "Next up" on the answer
+
+**Objective**: owner asked for a deep look at the iOS app My Atlanta Match, then 「根据他的问题 你再设计一下我们的问题卡 和 tradeoff 卡」.
+**Research (My Atlanta Match)**: App Store id6761128879, Raymond Riley Jr (Atlanta agent, Magnetic Realtors; YouTube "ATLANTA GEORGIA LIVING" @raymondrileyjr, ~40K subscribers, 592 videos), $7.99, v1.0 of 2026-03-26, no ratings. A 9-question quiz (Intown or suburbs; ideal weekend, five scenes; commute trade-off with a "remote/hybrid" way out; north or south metro; schools in four steps; budget, home, walkability), then "Your Top 3 Matches" with a 0–100 "Atlanta Relocation Score" and a persona ("Smart Suburban Planner · Move-Up Buyer"), each suburb a card with "~$350k (approx.)", one line each for commute / schools / lifestyle, pros and cons tags, and "Why this matches your picks" (you chose X → signals Y). Then his videos and a call booking — a lead funnel for one agent; city/suburb level only, no subdivision.
+**Actions**: `apps/web/public/demos/question-cards-v3/index.html` — three clickable phones and a bank table:
+1. "A Saturday here looks like…" — four pictured tiles (Trails and water / Dinner out nearby / Golf, pool and tennis / A quiet street and a yard), frames from `QUESTION_FRAMES`; replaces to-outside-the-gate, to-quiet-vs-walkable, to-club.
+2. "How will you get around?" — Close to the highway (homes around 2,400 sq ft) / More house, longer drive (~4,800 sq ft) / I work from home (`open`); replaces to-highway + to-closer-vs-more (already one `asks: "room-or-reach"`).
+3. "How much do schools weigh?" — They decide it (A or better) / They matter, among other things (half weight) / Not a factor right now; replaces q-schools' two doors.
+4. After an answer the card's foot reads "Next up: places with trails and water" and the very next card follows the answer (today `RERANK_HOLD` 3). No reason text on feed cards — his rule stands.
+5. to-side ("Which side of town?") dropped — where to live is read from Search and likes (phase786). Two-door cards for grown-in/new, house/townhome, gate/dues unchanged. Bank ~10 → 6.
+**Figures** (fixture `live-pool-2026-12-07.json`, 59 communities): ≤8 min to a highway 26 places, median 2,373 sq ft; ≥13 min 16, 4,761 sq ft; built ≤2005 lot 0.36 ac vs ≥2015 0.17; gated dues $240 vs dues ≤$100 $78; A/A+ schools 37 places; "dining or walkable" only 12, "dining" alone 4 — the thinnest tile.
+**Not copied, and why (on the page)**: nine questions up front (his churn rule), intown/suburb and north/south (Search decides where), the score and persona (gimmick; "Family" guesses who is moving), "kids' sports", reasons on result cards, "approx." prices.
+**Build notes for later**: a lot-size `PlaceMatch` is needed for "a quiet street and a yard" (homeFacts has `lotAcres`, no matcher reads it); a soft weight for a list option; a re-deal hold of 1 after a trade-off answer; `OptionsFace` needs a 2×2 picture layout.
+**Next steps**: awaiting his answers to the page's five points. Nothing in the app changed.
+
 ## 2026-12-12 06:10 UTC — phase964: every city's Tools and highlights checked; a city goes on show with its page whole
 
 **Objective**: owner: 「检查之前城市的tools 和highlights 以及管线 保证以后上线的同时这部分也要完成」.
