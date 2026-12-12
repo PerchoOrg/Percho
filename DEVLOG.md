@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 18:56 UTC — phase1009.2: production OTA — every unreleased app change on main (33 and 34)
+
+**Objective**: owner: 「全部ota」 after phase1009.1.
+**Carries** (main `2f9d5f77` vs `ota/5a18f6e6…`, 23 app files): phase989 (opening questions in a row, auto-advance; the guide one control a step; the Agent tab guide), phase993 (lookup answer: community first, Send and Explore side by side, the house below), phase994 (guide panels, Skip beside Next, lit tab; `stepsDone` / `agentStepsDone` renamed, so everyone sees the guides once more), phase996 (Saved tab signed out / empty), phase999 (Search placeholder), phase1000 (Saved heart; covers through `/api/photo/cover/…`, checked live: 200, 64 KB), phase1001 (focused Search box: examples, a read search kept).
+**Actions**: that diff (`app.json` left out — main's buildNumber 35) applied on `ota/5a18f6e6…` (34) and `ota/9f4fa4e9…` (33); every file byte-equal main's on both (33 keeps having no push code — none of these files touch it); own `pnpm install --frozen-lockfile --ignore-scripts`; tsc 0; vitest 1443 (34) / 1439 (33); fingerprints `5e73a027…` / `8aeb975e…` equal. `update:list` before (phase1009.1's groups on top) and after (these on top). 34 → `5a680473-2f65-443f-bfa5-05720e72c58a`, 33 → `40d5cbd0-6e47-4f69-9c7c-8a4c9b96bffb`, both tagged. RELEASE bullets for these phases were written when they merged.
+**Risk**: phase989 changes the deck's first cards for a signed-out first launch — the spot phase979 crashed; he has run it on the dev client (phase994's screenshots), not signed out on a store build. Rollback: republish `5a18f6e6…` (34) / `9f4fa4e9…` (33).
+**Next bases**: 34 `ota/5a680473…`, 33 `ota/40d5cbd0…`.
+
 ## 2026-12-12 18:52 UTC — phase1009.1: production OTA — the card's name row (33 and 34, narrow)
 
 **Objective**: owner: 「ota」 after phase1009.
