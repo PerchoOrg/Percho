@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { PickTile } from "../agent/api";
 import type { LookupResult } from "./api";
-import { isInWords, lookupView, sendMessage, tileLines } from "./result";
+import {
+	isInWords,
+	lookupImage,
+	lookupRowLines,
+	lookupView,
+	sendMessage,
+	tileLines,
+} from "./result";
 
 const tile = (
 	id: string,
@@ -110,6 +117,39 @@ describe("words", () => {
 		).toBe("is in Seven Oaks");
 	});
 
+	it("says it of the house when the house is shown above", () => {
+		const forSale = {
+			key: "k",
+			mls: "7860747",
+			status: "Active",
+			address: "850 Lake Medlock Drive",
+			place: "Alpharetta, GA 30022",
+			price: 750000,
+			beds: 5,
+			baths: 4,
+			sqft: 4426,
+			office: "Keller Williams",
+			photos: [],
+		};
+		expect(isInWords({ ...base, forSale })).toBe(
+			"It isn’t in a community we know",
+		);
+		expect(
+			isInWords({
+				...base,
+				forSale,
+				community: {
+					id: "m",
+					slug: "m",
+					name: "Medlock Bridge",
+					city: "Johns Creek",
+					state: "GA",
+					filmed: true,
+				},
+			}),
+		).toBe("It’s in Medlock Bridge");
+	});
+
 	it("writes a stand-in's distance before its place", () => {
 		expect(tileLines({ ...tile("h", "Hillbrooke"), miles: 1.2 })).toEqual({
 			name: "Hillbrooke",
@@ -153,5 +193,50 @@ describe("words", () => {
 		expect(sendMessage(base, tile("c", "Milton", "city"))).toBe(
 			"That one is in Milton. Here’s a look at the city.",
 		);
+	});
+});
+
+describe("the Search row", () => {
+	const home = {
+		key: "k",
+		mls: "7860747",
+		status: "Active",
+		address: "850 Lake Medlock Drive",
+		place: "Alpharetta, GA 30022",
+		price: 750000,
+		beds: 5,
+		baths: 4,
+		sqft: 4426,
+		office: "Keller Williams",
+		photos: ["https://cdn/a.jpg"],
+	};
+	const inMb = {
+		...base,
+		community: {
+			id: "m",
+			slug: "m",
+			name: "Medlock Bridge",
+			city: "Johns Creek",
+			state: "GA",
+			filmed: true,
+		},
+	};
+
+	it("shows the house for sale with its community", () => {
+		const lines = lookupRowLines({ ...inMb, forSale: home });
+		expect(lines.name).toBe("850 Lake Medlock Drive");
+		expect(lines.where).toBe("In Medlock Bridge · Alpharetta, GA 30022");
+		expect(lines.price).toBe("$750,000");
+		expect(lines.figures.length).toBe(3);
+		expect(lookupImage({ ...inMb, forSale: home })).toBe("https://cdn/a.jpg");
+	});
+
+	it("shows the address when the house is not for sale", () => {
+		expect(lookupRowLines(inMb)).toEqual({
+			name: "850 Lake Medlock Dr",
+			where: "In Medlock Bridge · Alpharetta, GA 30022",
+			figures: [],
+		});
+		expect(lookupImage(base)).toBeUndefined();
 	});
 });

@@ -203,6 +203,7 @@ import {
 	scoreContext,
 	scorePlace,
 } from "../../lib/feed/place-score";
+import { lookupImage, lookupRowLines } from "../../lib/lookup/result";
 import { cityLines, communityLines, homeLines } from "../../lib/place/lines";
 import { areaUnitId } from "../../lib/saved/rows";
 import {
@@ -1555,16 +1556,13 @@ export default function SearchTab() {
 										<Text style={styles.groupTitle}>Address</Text>
 										<PlaceRow
 											style={styles.placeRow}
-											{...(lookup.card?.cover
-												? { imageUrl: lookup.card.cover }
+											{...(lookupImage(lookup)
+												? { imageUrl: lookupImage(lookup) }
 												: {})}
-											lines={{
-												name: lookup.address.line,
-												where: lookup.community
-													? `In ${lookup.community.name} · ${lookup.address.place}`
-													: lookup.address.place,
-												figures: [],
-											}}
+											lines={lookupRowLines(lookup)}
+											{...(fmlsNumberLabel(lookup.forSale?.mls)
+												? { foot: fmlsNumberLabel(lookup.forSale?.mls) }
+												: {})}
 											onPress={() => {
 												remember();
 												router.push({
@@ -1573,6 +1571,10 @@ export default function SearchTab() {
 												});
 											}}
 										/>
+										{/* IDX rule 13.7(e)i — under a list that shows an FMLS home. */}
+										{lookup.forSale ? (
+											<FmlsDisclosure variant="results" style={styles.fmls} />
+										) : null}
 									</>
 								) : null}
 								{search.error && localFound.length === 0 && (
