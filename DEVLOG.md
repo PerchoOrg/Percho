@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 21:20 UTC — phase1016.1: Marietta by the city pipeline on Carbon default — off air, review page
+
+**Actions**: run 1e5ba274, one pass (`--steps film --no-seedance`): research 477 s (23 highlights, $0.84 in tokens); resolve 17 (1 dropped); profile 2 rankings, 7 history, 3 plans, 7 schools; 107 Google + 26 Commons + 36 site + 19 FMLS photos; shots 12 pictures searched, 10 places found; script draft 1 — 11 lines, 22 shots of 11 places, 105 s, Overview → Schools → Commute → Homes → Life; 1 Seedance shot played as Ken Burns; film fc9d9a27, off air; city page written (58 schools, 23 place notes). Page `demos/marietta-city-review-v1`.
+**Script notes (not refusals)**: line 10 states "13", not in the facts; lines 1, 2, 10 hold a photo 6 s.
+**Owner on Bridgemill (phase1016)**: 「成片质量很高」; 2 of its 20 shots were Seedance. Not to be run again.
+**Next steps**: his look at Marietta; open proposal — tell Claude its 25-search budget and the order of must-haves, and note missing must-haves after research; then the community batch on his word.
+
 ## 2026-12-12 20:35 UTC — phase1016: first films on the chosen models — Bridgemill on Opus (off air), Marietta on Carbon started
 
 **Objective**: owner on `/demos/research-compare-v2`: 「research story等 社区用缓存opus 城市还用carbon默认 其他不变 各跑一个给我结果」, and Gemini's price with its search fee.
