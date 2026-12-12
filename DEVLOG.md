@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:56 UTC — phase983: demo — the kind as a word in a shape, six looks
+
+**Objective**: owner on `/demos/film-subtitles-v4` (phase982, drawn marks): 「还是要写字进去 不要图」 — a shape, with the word in it, no drawing.
+**Actions**: `apps/web/public/demos/film-subtitles-v5/` — same card as v4 (subtitles where the card's name was), the shape in the block above: A a 58 pt deep-green seal at the end of the name line, COMMUNITY / CITY along its top half and GA under it, in the grey city's place; B the same seal outlined; C a 41 pt deep-green disc left of the name, the word straight across; D a deep-green pill, "Community" / "City" in white; E the pill in pale sage, green word; F a price-tag shape (pointed left end, a hole), deep green. Each with the pair, Waterhaven playing, Woodstock's block, and "Overlook at Peachtree Corners".
+**Found**: a seal 58 pt across puts COMMUNITY at ~9 pt — hard to read; a second ring of words (the town, "Cumming") was tried and was unreadable, taken out. On a community the seal replaces the grey city; on Woodstock it cuts the line to "Cherokee Cou…". C's COMMUNITY is ~6.5 pt. C–F before the name cut the long name even at its smallest size; A/B leave the name more room than the grey city did.
+**Not done**: nothing in the app or the worker. Headless-Chrome frames only.
+**Next steps**: his pick; then the worker's cues, the app, OTA.
+
 ## 2026-12-12 07:54 UTC — phase979.2: question cards crashed the app — production rolled back to phase977; the tick's colour animation replaced
 
 **Objective**: owner, after signing out to see the question cards (his agent account is asked none, phase821.1): 「signout后 打开app 一直在闪退 进不去了」.
