@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:07 UTC — phase979.4: production OTA — question cards on top of phase981 (33 and 34); phase979.3 had taken the address lookup's house back out
+
+**Objective**: put phase981.1's address-lookup house back on production, which phase979.3 superseded.
+**What happened**: phase979.3 was built on the phase977 tags. `update:list` read before building showed the rollback groups on top; phase981.1 (`c48e9bc3…` / `b6fc5e0c…`, another session) was published between that read and my publish, so 979.3's `ee2ff0d0…` / `ef3c5e5e…` replaced it and the house was out of the lookup for ~10 minutes. phase981.1's own entry had already said to build on its tags.
+**Actions**: phase979 + phase979.2 app diffs on `ota/c48e9bc3…` (34) and `ota/b6fc5e0c…` (33): clean, the 21 files equal main's, phase981's files untouched; fingerprints equal; tsc 0; vitest 1425 (34) / 1421 (33). `update:list` re-read right before publishing. 34 → group `2c4598a8-6470-4da3-89a0-16bcf976ebc4`, 33 → group `80066660-df8b-4638-8597-3806eb8b2b07`, both tagged; list after: these two on top.
+**Live now**: phase977 + phase981 + phase979 (+ the .2 crash fix). Rollback if the cards crash again: republish `c48e9bc3…` (34) / `b6fc5e0c…` (33) — not the phase977 groups, which would take phase981 out again.
+**Learnings**: re-read `update:list` immediately before `eas update`, not before the build; other sessions publish to the same channel within minutes.
+**Next bases**: 34 `ota/2c4598a8…`, 33 `ota/80066660…`.
+
 ## 2026-12-12 08:06 UTC — phase985: demo — the small words on their second line at the right
 
 **Objective**: owner on `/demos/film-subtitles-v6` (phase984, second line under the name or under the tag): 「这个小字要放到最右边」.
