@@ -22,6 +22,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:20 UTC — phase988.1: production OTA — the address lookup's house reaches the phone (33 and 34, narrow)
+
+**Objective**: owner: 「ota」 after phase988.
+**Actions**: phase988's app diff (`git diff f5eaa1bce^ f5eaa1bce -- apps/mobile`, 4 files) on the live trees — phase979.4 (question cards with the tick fix, on phase981): 34 `ota/2c4598a8…`, 33 `ota/80066660…`. Clean applies; both trees hold HouseForSale and the question cards; fingerprints `5e73a027…` / `8aeb975e…` equal; tsc 0. 34 → `cb6a3233-2929-48dc-9467-299d4e1992a5`, 33 → `ef534e47-c8a5-4473-97f5-2c13c2672df6`, tagged; `update:list` before and after, nothing foreign between.
+**Next bases**: 34 `ota/cb6a3233…`, 33 `ota/ef534e47…`.
+
 ## 2026-12-12 08:17 UTC — phase988: the address lookup asks for the house under `useHomesOn`, not `LISTINGS_IN_APP`
 
 **Objective**: owner after phase981.1: 「没看到这个改动」.
