@@ -1,5 +1,6 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
 import type { ReviewDimension } from "@percho/shared/review-dimensions";
+import type { FilmSubtitle } from "@percho/shared/subtitles";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 /**
  * The community detail DTO client-side.
@@ -93,6 +94,11 @@ export interface CommunityDetailDTO {
 	videoUrl?: string;
 	/** Present only when `videoUrl` is the assembled tour. */
 	tourSegments?: TourSegment[];
+	/**
+	 * The film's subtitles (phase990) — the film `videoUrl` / `bodyVideoUrl`
+	 * is, not the Spotlights in `films`. Absent when it has none.
+	 */
+	subtitles?: FilmSubtitle[];
 	/**
 	 * The film without its end card, and its segments — what the feed card
 	 * plays where it draws its own last page. The page plays it too, so both

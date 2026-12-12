@@ -19,6 +19,7 @@ import type {
 import type { GeoUnit } from "./geo-unit";
 import {
 	type PlaceBlockInput,
+	blockNamesCard,
 	cellAccessibilityLabel,
 	deckNamed,
 	deckProgress,
@@ -579,5 +580,31 @@ describe("deckProgress (phase834)", () => {
 	it("draws one bar past thirty homes", () => {
 		expect(deckProgress(30, 30).kind).toBe("segments");
 		expect(deckProgress(10, 40)).toEqual({ kind: "bar", share: 0.25 });
+	});
+});
+
+describe("blockNamesCard (phase990)", () => {
+	const named = {
+		...GLANCE,
+		named: GLANCE.cells,
+	};
+
+	it("names a community the server sends named figures for", () => {
+		expect(blockNamesCard({ ...RIVER_GREEN, glance: named }, false)).toBe(true);
+	});
+
+	it("does not name a community without them, except in its deck", () => {
+		expect(blockNamesCard(RIVER_GREEN, false)).toBe(false);
+		expect(blockNamesCard(RIVER_GREEN, true)).toBe(true);
+	});
+
+	it("names a city on the feed but not in a place's deck", () => {
+		expect(blockNamesCard(area(), false)).toBe(true);
+		expect(blockNamesCard(area(), true)).toBe(false);
+	});
+
+	it("never names a home or a question for a film", () => {
+		expect(blockNamesCard(listing(), false)).toBe(false);
+		expect(blockNamesCard(tradeoff(), false)).toBe(false);
 	});
 });

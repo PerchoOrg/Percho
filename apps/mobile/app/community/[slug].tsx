@@ -82,6 +82,7 @@ import type {
 import { listedFilms, playingFilm } from "../../lib/community/films";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
@@ -270,6 +271,8 @@ export default function CommunityWhyScreen() {
 		: film
 			? (film.tourSegments ?? [])
 			: (data.tourSegments ?? []);
+	// Percho's own film's words (phase990); a Spotlight picked here has none.
+	const subtitles = ownFilm ? parseSubtitles(data.subtitles) : [];
 	// With one film the page's own fields say whose it is (phase858).
 	const filmBy = film ? film.by : data.videoBy;
 	const filmPortrait = film
@@ -326,6 +329,7 @@ export default function CommunityWhyScreen() {
 					{...(data.heroUrl ? { heroUrl: data.heroUrl } : {})}
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
+					subtitles={subtitles}
 					showPlace
 					chipClasses
 					photos={photos}
