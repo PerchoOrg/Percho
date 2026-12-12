@@ -86,6 +86,20 @@ describe('cityLinks', () => {
     expect(url('Homes.com')).toBe('https://www.homes.com/atlanta-ga/');
   });
 
+  it("gives Woodstock Redfin's page and the homes sites with it", () => {
+    const woodstock = cityLinks({
+      name: 'Woodstock',
+      county: 'Cherokee',
+      lat: 34.088,
+      lng: -84.4808,
+      website: null,
+    });
+    const url = (label: string) => woodstock.find((l) => l.label === label)?.url;
+    expect(url('Redfin')).toBe('https://www.redfin.com/city/20749/GA/Woodstock');
+    expect(url('Trulia')).toBe('https://www.trulia.com/GA/Woodstock/');
+    expect(url('Homes.com')).toBe('https://www.homes.com/woodstock-ga/');
+  });
+
   it('links what residents wrote on Niche, by city and county', () => {
     expect(at('Niche reviews')).toBe('https://www.niche.com/places-to-live/johns-creek-fulton-ga/');
   });

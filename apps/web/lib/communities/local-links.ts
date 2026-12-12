@@ -103,4 +103,5 @@ export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   roswell: 'https://www.redfin.com/city/17232/GA/Roswell',
   'sugar hill': 'https://www.redfin.com/city/18846/GA/Sugar-Hill',
   suwanee: 'https://www.redfin.com/city/18994/GA/Suwanee',
+  woodstock: 'https://www.redfin.com/city/20749/GA/Woodstock',
 };

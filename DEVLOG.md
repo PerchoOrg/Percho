@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 05:00 UTC — phase963.3: Woodstock on show (v2, 532da26c); its Tools get Redfin, Trulia, Homes.com
+
+**Objective**: owner on v2: 「上线」, then 「结尾页的highlights tool都有了吗」.
+**Actions**: `film:review live woodstock-ga --city` from the reference worktree (pulled to 3cadee47) → "on show — 532da26c"; the city went active with it.
+**Checked on production** (`/api/mobile/city/woodstock-ga` and `/around`, against Canton and Atlanta): highlights 31 places in 6 kinds (Outdoors 6, Things to do 5, Eat & drink 6, Shopping 6, Groceries & errands 3, Schools 5), every one with a photo and a note; every film place in them but Woodstock Downtown (a homes place, left out by rule); limits stored, Region anchors 4; page 25 photos, 1 ranking, 7 history, 3 plans, hazards 13, everyday 6, 22 schools. Tools 17 against Canton's 19: Homes had only Zillow and property records — no `REDFIN_CITIES` row.
+**Code**: `lib/communities/local-links.ts` `REDFIN_CITIES.woodstock` = redfin.com/city/20749/GA/Woodstock (Redfin's own Woodstock pages carry 20749; found by search — Redfin's autocomplete was not called); test in `links.test.ts`. Trulia and Homes.com come with it.
+**Noticed, not changed**: Woodstock's centre is its city hall on Highway 92 (Google's answer, confirmed by the city's own address), 2.4 mi east of the old downtown — so the page's distances read "Downtown Woodstock 2.4 mi". The Reeves House arts centre is under Eat & drink; Leaning Ladder (an olive-oil shop) under Groceries.
+**Not done**: `community:safety --cities` for Woodstock's `city-safety.json` entry (Atlanta's also still open).
+
 ## 2026-12-12 05:30 UTC — phase963.2: Woodstock v2 without its map pins; the pipeline paints out pins it finds
 
 **Objective**: owner on the LaMa sample: 「可以 重新装配」 and 「以后检测到针 就用同样的方法修复」.
