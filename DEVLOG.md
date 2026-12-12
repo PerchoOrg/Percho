@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:18 UTC — phase980: demo — the kind tag above the card, six looks
+
+**Objective**: owner on `/demos/film-subtitles-v2` (phase978): 「方案1 但是不是现在的位置 你再设计几个样式 我看看 包括字体颜色大小等等」 — the tag leaves the card for the block above it (1), but not at the right end of the name line where v2 drew it; several looks, type, colour and size.
+**Actions**: `apps/web/public/demos/film-subtitles-v3/` — the card as v2's 1 (no name or tag on the film, subtitles where the name was), Woodstock and Waterhaven playing, six tags in the block: A over the name, 11 pt tracked capitals, deep green; B over the name, 13 pt grey sentence case; C before the name, deep-green chip, white 10 pt capitals; D the same chip outlined; E over the name, 12.5 pt deep green on the Map control's pale sage; F folded into the grey line ("Community · Cumming, GA", "City · Woodstock, GA · Cherokee County"). A/B/E take the room above the block (`ROOM_ABOVE`), so the rows and the card do not move. A strip of the block alone with "Overlook at Peachtree Corners", the name shrunk as the app does (0.55 of 26 at least).
+**Found**: with the long name, A, B and E fit whole; C, D and F cut it even at the smallest size — they take the name's width.
+**Not done**: nothing in the app or the worker. Headless-Chrome frames only.
+**Next steps**: his pick, then the worker's cues, the app (subtitles + Settings switch + the tag), OTA.
+
 ## 2026-12-12 07:15 UTC — phase979: the owner's question cards in the app — eight cards in look B, a header with My picks, answers that stay
 
 **Objective**: owner on phase976 (`/demos/question-cards-v7`, all eight cards in look B): 「可以」 — build his `Percho-V4.html` design into the app, keeping the business logic, the ranking and the feed's swiping; only the UI and the interaction change.

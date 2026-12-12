@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Film subtitles v3 — the kind tag above the card</title><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1380px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:44px 0 4px}p{margin:6px 0;line-height:1.65;color:#333;max-width:900px;font-size:15.5px}
+ul{margin:6px 0;padding-left:22px;max-width:900px;line-height:1.7;color:#333;font-size:15.5px}
+.row{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px}.col{width:312px}.col h3{font-size:15px;margin:0 0 2px;font-weight:700}.col .what{font-size:13.5px;color:#555;line-height:1.5;min-height:62px;margin:0 0 4px}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.76;margin:9px}
+.status{height:54px;flex:none}
+/* the block above the card — rows keep their heights, so the card is where it is today */
+.nm{position:relative;flex:none;height:44px;display:flex;align-items:baseline;gap:10px;padding:6px 24px 0;box-sizing:border-box}
+.nm .name{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.nm .city{margin-left:auto;flex:none;font-size:13px;color:#5E5E5E;white-space:nowrap}
+.nm.place .name{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.f{flex:none;height:54px;margin:8px 24px 0;border-top:1px solid #e6e6e3;box-sizing:border-box;display:flex;align-items:center}
+.f div{flex:29 1 0;min-width:0;text-align:center}.f div:first-child{flex-grow:42}.f div+div{border-left:1px solid #d6d6d2}
+.f b{display:block;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#0E4534;white-space:nowrap}.f small{display:block;margin-top:2px;font-size:12.5px;color:#5E5E5E;white-space:nowrap}
+/* the tag, six ways */
+.tag{white-space:nowrap;flex:none}
+/* above the name: out of the row's flow, into the room above the block */
+.eb{position:absolute;left:24px;top:-14px}
+.A{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#0E4534}
+.B{font-size:13px;font-weight:500;color:#8A8A86}
+.C{align-self:center;position:relative;top:1px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:#fff;background:#0E4534;border-radius:5px;padding:4px 7px}
+.D{align-self:center;position:relative;top:1px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:#0E4534;border:1.2px solid #0E4534;border-radius:5px;padding:3px 6px}
+.E{font-size:12.5px;font-weight:600;color:#0E4534;background:#E3ECE6;border-radius:11px;padding:3px 9px}
+.F{font-size:13px;color:#5E5E5E}.F i{font-style:normal;color:#b5b5b0;margin:0 5px}
+/* the card */
+.card{flex:1;margin:10px 16px 0;border-radius:26px;background:#20262A;position:relative;overflow:hidden}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.62));pointer-events:none}
+.spot{position:absolute;left:12px;top:16px;max-width:196px;overflow:hidden;text-overflow:ellipsis;background:rgba(40,42,40,.55);color:#fff;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.spot em{font-style:normal;opacity:.55;margin:0 5px}.spot:empty{display:none}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:3}
+.discs button{width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.34);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.discs button.on{background:#fff;color:#111}
+.rail{position:absolute;top:58px;bottom:104px;left:0;width:112px;z-index:2}
+.rail .track{position:absolute;top:0;bottom:0;left:15px;width:2px;border-radius:1px;background:rgba(255,255,255,.26)}
+.rail .track b{display:block;width:100%;height:0;border-radius:1px;background:#fff}
+.rail span{position:absolute;left:28px;transform:translateY(-50%);font-size:12px;font-weight:500;color:rgba(255,255,255,.66);text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.rail span.on{color:#fff;font-weight:700}
+.bl{position:absolute;left:22px;bottom:28px;right:84px;z-index:2;color:#fff}
+.sub{font-size:16px;line-height:21px;font-weight:650;min-height:42px;display:flex;align-items:flex-end;text-wrap:balance;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.5)}
+.round{position:absolute;right:14px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:2;align-items:center}
+.round span{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.round b{width:50px;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:3px}
+.round .deck b{background:rgba(40,42,40,.5);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.round .go b{background:#fff;color:#111;font-family:Georgia,serif;font-style:italic;font-weight:700}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:3px;z-index:2}.bar i{height:3px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden}.bar i b{display:block;height:100%;width:0;background:#fff}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:12px;color:#777;box-sizing:border-box;margin-top:12px;border-top:1px solid #eee}
+.seek{width:296px;margin:6px 9px 0;accent-color:#0E4534}
+/* the long-name strip: the block alone */
+.strip{display:flex;gap:26px;flex-wrap:wrap;margin-top:12px}
+.strip .blk{width:312px}.strip .blk h3{font-size:14px;margin:0 0 6px;color:#555;font-weight:600}
+.strip .paper{width:390px;zoom:.8;background:#fff;border-radius:18px;padding:26px 0 14px;box-shadow:0 0 0 1px #e2e2de}
+</style></head><body><main>
+<h1>COMMUNITY / CITY 标签放到卡片上方 · 六种样式</h1>
+<p>按你选的方案 1：卡片上不再写名字和标签，原来名字的位置放字幕（和上一版一样）。这一版只改标签在卡片上方的<b>位置和样子</b>，有六种。卡片本身、三个数字、卡片的位置都不变，标签用的是名字上面本来就空着的地方。</p>
+<p>每种样式都放了 Woodstock（城市）和 Waterhaven（社区）两个在线视频，带声音、带字幕，可以直接播放和拖动。最下面一组只画卡片上方那一块，用一个很长的社区名字，看长名字会不会被挤。</p>
+<ul>
+<li><b>A · 名字上方，绿色大写小字</b>：11 号字，加粗，字距拉开，深绿色。</li>
+<li><b>B · 名字上方，灰色普通字</b>：13 号字，灰色，首字母大写（Community），最不显眼。</li>
+<li><b>C · 名字前面，绿底白字小块</b>：10 号字，大写，深绿底、白字，和名字在同一行。</li>
+<li><b>D · 名字前面，绿框绿字小块</b>：和 C 一样大，只描边、不填色，比 C 轻。</li>
+<li><b>E · 名字上方，浅绿底圆角</b>：12.5 号字，首字母大写，浅绿底、深绿字，和地图按钮用同一种浅绿。</li>
+<li><b>F · 写进城市那一行</b>：不单独做标签，右边那行灰字写成「Community · Cumming, GA」；城市卡片写成「City · Woodstock, GA · Cherokee County」。</li>
+</ul>
+<div id="out"></div>
+<h2>长名字：Overlook at Peachtree Corners</h2>
+<p>只画卡片上方那一块。名字太长时和现在的 App 一样缩小字号，不截断、不删城市。A、B、E 在名字上方，不占名字的宽度，这个名字缩小后能完整放下。C、D 在名字前面占了宽度，F 让右边那行灰字变长，这三种即使缩到最小，名字还是放不下，被截断了。</p>
+<div class="strip" id="long"></div>
+<h2>请回复</h2>
+<p>回一个字母（A–F）就行；也可以混着说，比如「A 的位置，E 的颜色」，或者直接说想要的字号、颜色。</p>
+</main>
+<script src="/demos/city-card-bottom-v1/hls.light.min.js"></script>
+<script>
+const FILMS = [{"kind": "CITY", "name": "Woodstock", "deck": "Communities", "place": "Woodstock, GA · Cherokee County", "cells": [["$437K", "median home value"], ["A−", "schools"], ["51 min", "drive to downtown"]], "uid": "ef34507cbb30eee12016d774cbcf59e4", "segs": [[0.1, "Woodstock Downtown", "", "Overview"], [0.185, "Downtown Woodstock", "", "Overview"], [0.275, "Olde Rope Mill Park", "", "Overview"], [0.34, "The Woodlands", "", "Homes"], [0.375, "Woodstock Knoll", "", "Homes"], [0.47, "South on Main", "", "Homes"], [0.55, "Parkview at Towne Lake", "", "Commute"], [0.64, "Whitfield at Ridgewalk", "", "Commute"], [0.695, "Northside Hospital-Cherokee Amphitheater", "", "Life"], [0.725, "Woodstock Arts Event Green", "", "Life"], [0.815, "Dupree Park", "", "Life"], [0.875, "River Ridge High School", "", "Schools"], [0.91, "Etowah High School", "", "Schools"], [1, "Woodstock High School", "", "Schools"]], "one": [[0.0, 2.34, "Woodstock is an 1897 railroad"], [2.34, 4.59, "city ranked first in Georgia,"], [4.59, 7.03, "where Woodstock Downtown puts"], [7.03, 9.28, "townhomes beside the tracks."], [10.0, 12.1, "Steps away, Downtown Woodstock"], [12.1, 13.96, "lines up over seventy shops"], [13.96, 15.58, "and restaurants inside"], [15.58, 16.79, "a Walk Your Wheels"], [16.79, 17.92, "pedestrian zone."], [18.5, 19.81, "Beside mill ruins"], [19.81, 21.25, "on Little River,"], [21.25, 22.86, "Olde Rope Mill Park offers"], [22.86, 24.96, "kayaking and fourteen miles"], [24.96, 26.7, "of mountain bike trails."], [27.5, 28.73, "At The Woodlands, median"], [28.73, 30.69, "home value nears four hundred"], [30.69, 32.1, "forty thousand dollars,"], [32.1, 33.27, "topping Georgia's,"], [33.27, 34.52, "while Woodstock Knoll"], [34.52, 36.23, "reflects sixty-four percent"], [36.23, 37.15, "homeownership."], [37.5, 38.93, "At South on Main,"], [38.93, 39.85, "median rent nears"], [39.85, 41.61, "eighteen hundred dollars,"], [41.61, 43.46, "while median income tops"], [43.46, 45.36, "one hundred three thousand,"], [45.36, 46.65, "beating Georgia's."], [47.0, 49.0, "From Parkview at Towne Lake,"], [49.0, 50.27, "downtown Atlanta"], [50.27, 52.23, "is about forty minutes"], [52.23, 53.8, "off-peak and an hour at rush."], [55.0, 56.07, "Woodstock lacks"], [56.07, 57.39, "passenger rail;"], [57.39, 58.44, "while an interchange"], [58.44, 59.59, "upgrade advances"], [59.59, 61.15, "near Whitfield at Ridgewalk,"], [61.15, 62.65, "work trips average"], [62.65, 63.65, "thirty minutes."], [64.0, 65.92, "Northside Hospital-Cherokee"], [65.92, 67.31, "Amphitheater covers"], [67.31, 68.92, "about two and a half acres"], [68.92, 69.82, "for free concerts,"], [69.82, 71.07, "near Woodstock"], [71.07, 72.15, "Arts Event Green."], [72.5, 73.92, "Dupree Park, the city's"], [73.92, 75.71, "oldest park,"], [75.71, 77.28, "pairs an eighteen-hole disc"], [77.28, 79.35, "golf course with a fishing"], [79.35, 80.94, "pond and bike trails."], [81.5, 82.94, "Cherokee County zones"], [82.94, 84.45, "split addresses across"], [84.45, 85.96, "River Ridge High School,"], [85.96, 86.42, "ranked"], [86.42, 87.82, "sixty-eighth in Georgia,"], [87.82, 89.13, "and Etowah High School,"], [89.13, 90.65, "ranked eighty-sixth."], [91.0, 92.96, "Annexed in 2018, Woodstock"], [92.96, 94.84, "High School offers career"], [94.84, 96.59, "pathways and graduates"], [96.59, 98.48, "about ninety-six percent,"], [98.48, 100.0, "topping the district."]], "mid": [[0.0, 2.34, "Woodstock is an 1897 railroad"], [2.34, 4.59, "city ranked first in Georgia,"], [4.59, 7.03, "where Woodstock Downtown puts"], [7.03, 9.28, "townhomes beside the tracks."], [10.0, 12.67, "Steps away, Downtown Woodstock lines up"], [12.67, 15.58, "over seventy shops and restaurants inside"], [15.58, 17.92, "a Walk Your Wheels pedestrian zone."], [18.5, 21.25, "Beside mill ruins on Little River,"], [21.25, 23.56, "Olde Rope Mill Park offers kayaking"], [23.56, 26.7, "and fourteen miles of mountain bike trails."], [27.5, 29.91, "At The Woodlands, median home value nears"], [29.91, 32.1, "four hundred forty thousand dollars,"], [32.1, 33.27, "topping Georgia's,"], [33.27, 35.09, "while Woodstock Knoll reflects"], [35.09, 37.15, "sixty-four percent homeownership."], [37.5, 38.93, "At South on Main, median rent"], [38.93, 41.61, "nears eighteen hundred dollars,"], [41.61, 45.36, "while median income tops one hundred three thousand,"], [45.36, 46.65, "beating Georgia's."], [47.0, 49.0, "From Parkview at Towne Lake,"], [49.0, 52.23, "downtown Atlanta is about forty minutes"], [52.23, 53.8, "off-peak and an hour at rush."], [55.0, 57.39, "Woodstock lacks passenger rail;"], [57.39, 59.59, "while an interchange upgrade advances"], [59.59, 61.15, "near Whitfield at Ridgewalk,"], [61.15, 63.65, "work trips average thirty minutes."], [64.0, 67.31, "Northside Hospital-Cherokee Amphitheater covers"], [67.31, 69.82, "about two and a half acres for free concerts,"], [69.82, 72.15, "near Woodstock Arts Event Green."], [72.5, 75.71, "Dupree Park, the city's oldest park,"], [75.71, 78.22, "pairs an eighteen-hole disc golf course"], [78.22, 80.94, "with a fishing pond and bike trails."], [81.5, 84.0, "Cherokee County zones split addresses"], [84.0, 85.88, "across River Ridge High School,"], [85.88, 87.82, "ranked sixty-eighth in Georgia,"], [87.82, 90.65, "and Etowah High School, ranked eighty-sixth."], [91.0, 94.84, "Annexed in 2018, Woodstock High School offers career"], [94.84, 98.48, "pathways and graduates about ninety-six percent,"], [98.48, 100.0, "topping the district."]]}, {"kind": "COMMUNITY", "name": "Waterhaven", "deck": "Homes", "city": "Cumming, GA", "cells": [["$490K–$860K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]], "uid": "3db2d86ce83e26b68b8f396c10b09d22", "segs": [[0.05679421023593937, "Waterhaven Entrance", "0 mi", ""], [0.10547496186674454, "Waterhaven Clubhouse", "0 mi", ""], [0.15415571349754972, "Waterhaven Pool", "0 mi", ""], [0.22717684094375748, "Waterhaven Courts", "0 mi", ""], [0.28397105117969684, "Waterhaven Lake", "0 mi", ""], [0.33265180281050205, "Waterhaven Green Space", "0 mi", ""], [0.373219095836173, "Waterhaven Neighborhood", "0 mi", ""], [0.46314867101548046, "Indian Seats At Sawnee", "3.4 mi", ""], [0.5206244117742511, "Mary Alice Park Beach", "1.3 mi", ""], [0.6511212799792295, "Bald Ridge Marina", "1.3 mi", ""], [0.7322558660305716, "Forsyth County Public Library - Cumming Library", "1.5 mi", ""], [0.8458442865024502, "Forsyth Central High School", "1.6 mi", ""], [0.8945250381332555, "Cumming City Center", "1.8 mi", ""], [0.9350923311589264, "Community Cup", "1.2 mi", ""], [0.9675461655794633, "The Ridge Steakhouse", "0.5 mi", ""], [1, "Costco Wholesale", "0.8 mi", ""]], "one": [[0.0, 2.02, "Waterhaven anchors daily life"], [2.02, 3.65, "around a brick clubhouse,"], [3.65, 5.52, "swimming pool, and dedicated"], [5.52, 7.25, "tennis and pickleball courts."], [7.25, 8.94, "Stone fire pits gather"], [8.94, 9.98, "neighbors outside,"], [9.98, 12.2, "beside multi-story townhouses"], [12.2, 14.25, "framing green outdoor space."], [14.25, 15.78, "Here, residential comfort"], [15.78, 16.94, "pairs seamlessly"], [16.94, 18.42, "with immediate access"], [18.42, 20.36, "to quiet neighborhood waters."], [23.0, 24.17, "Trail views across"], [24.17, 25.86, "Indian Seats at Sawnee give"], [25.86, 27.47, "way to sunset reflections"], [27.47, 29.15, "along Mary Alice Park Beach."], [32.08, 33.37, "At Bald Ridge Marina,"], [33.37, 35.11, "morning sun hits boat docks"], [35.11, 36.7, "just over a mile from home."], [40.13, 41.49, "The Forsyth County Public"], [41.49, 42.91, "Library welcomes visitors"], [42.91, 44.09, "under banner displays."], [45.13, 46.68, "Forsyth Central High School"], [46.68, 47.36, "stands nearby,"], [47.36, 48.55, "its stadium endzone"], [48.55, 49.9, "painted for the Bulldogs."], [52.13, 53.78, "From Cumming City Center"], [53.78, 54.83, "murals and Community Cup"], [54.83, 56.9, "to The Ridge Steakhouse"], [56.9, 57.71, "and Costco,"], [57.71, 58.42, "GA-400 sits"], [58.42, 59.67, "three minutes away."]], "mid": [[0.0, 2.02, "Waterhaven anchors daily life"], [2.02, 3.65, "around a brick clubhouse,"], [3.65, 5.52, "swimming pool, and dedicated"], [5.52, 7.25, "tennis and pickleball courts."], [7.25, 9.98, "Stone fire pits gather neighbors outside,"], [9.98, 12.2, "beside multi-story townhouses"], [12.2, 14.25, "framing green outdoor space."], [14.25, 16.94, "Here, residential comfort pairs seamlessly"], [16.94, 20.36, "with immediate access to quiet neighborhood waters."], [23.0, 26.08, "Trail views across Indian Seats at Sawnee give way"], [26.08, 29.15, "to sunset reflections along Mary Alice Park Beach."], [32.08, 33.37, "At Bald Ridge Marina,"], [33.37, 35.11, "morning sun hits boat docks"], [35.11, 36.7, "just over a mile from home."], [40.13, 41.92, "The Forsyth County Public Library"], [41.92, 44.09, "welcomes visitors under banner displays."], [45.13, 47.36, "Forsyth Central High School stands nearby,"], [47.36, 49.9, "its stadium endzone painted for the Bulldogs."], [52.13, 54.83, "From Cumming City Center murals and Community Cup"], [54.83, 57.71, "to The Ridge Steakhouse and Costco,"], [57.71, 59.67, "GA-400 sits three minutes away."]]}];
+const Q = new URLSearchParams(location.search);
+const FROZEN = Q.get('t');
+const SOUND = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2l3-3v10l-3-3H3zM11 5.5a3.5 3.5 0 0 1 0 5"/></svg>';
+const SHARE = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 9v4h10V9"/></svg>';
+const HEART = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 13.5S2.5 10 2.5 6.2A2.9 2.9 0 0 1 8 4.9a2.9 2.9 0 0 1 5.5 1.3C13.5 10 8 13.5 8 13.5z"/></svg>';
+const STYLES = [
+  ['A', 'A · 名字上方，绿色大写小字', '11 号，加粗，字距拉开，深绿。'],
+  ['B', 'B · 名字上方，灰色普通字', '13 号，灰色，首字母大写。'],
+  ['C', 'C · 名字前面，绿底白字', '10 号大写，深绿底白字，同一行。'],
+  ['D', 'D · 名字前面，绿框绿字', '和 C 一样大，只描边。'],
+  ['E', 'E · 名字上方，浅绿底圆角', '12.5 号，浅绿底，深绿字。'],
+  ['F', 'F · 写进城市那一行', '右边灰字写成「Community · Cumming, GA」。'],
+];
+const word = (kind, s) => (s === 'A' || s === 'C' || s === 'D' ? kind : kind[0] + kind.slice(1).toLowerCase());
+
+// The block above the card, in one of the six styles.
+function block(p, s) {
+  const tag = `<span class="tag ${s}${s === 'A' || s === 'B' || s === 'E' ? ' eb' : ''}">${word(p.kind, s)}</span>`;
+  const before = s === 'C' || s === 'D' ? tag : '';
+  const above = s === 'A' || s === 'B' || s === 'E' ? tag : '';
+  if (p.kind === 'CITY') {
+    const line = s === 'F' ? `<span class="tag F">City<i>·</i></span>` : '';
+    return `<div class="nm place">${above}${before}${line}<span class="name">${p.place}</span></div>`;
+  }
+  const city = s === 'F' ? `<span class="city F">Community<i>·</i>${p.city}</span>` : `<span class="city">${p.city}</span>`;
+  return `<div class="nm${p.long ? ' long' : ''}">${above}${before}<span class="name">${p.name}</span>${city}</div>`;
+}
+const figures = (cells) => `<div class="f">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+
+const videos = [];
+const out = document.getElementById('out');
+for (const film of FILMS) {
+  const h = document.createElement('h2');
+  h.textContent = `${film.name} — ${film.kind === 'CITY' ? '城市视频' : '社区视频'}`;
+  out.appendChild(h);
+  const row = document.createElement('div');
+  row.className = 'row';
+  out.appendChild(row);
+  for (const [s, title, what] of STYLES) {
+    const col = document.createElement('div');
+    col.className = 'col';
+    const sections = [...new Set(film.segs.map((x) => x[3]).filter(Boolean))];
+    const rail = sections.length ? `<div class="rail"><div class="track"><b></b></div>${sections.map((x, i) => `<span data-s="${x}" style="top:${((i + 0.5) / sections.length) * 100}%">${x}</span>`).join('')}</div>` : '';
+    const bars = film.segs.map((x, i) => `<i style="flex:${(x[0] - (i ? film.segs[i - 1][0] : 0)).toFixed(4)}"><b></b></i>`).join('');
+    const poster = `https://videodelivery.net/${film.uid}/thumbnails/thumbnail.jpg?time=${FROZEN ? Math.round(Number(FROZEN)) : 1}s&height=1200`;
+    col.innerHTML = `<h3>${title}</h3><p class="what">${what}</p>
+      <div class="phone"><div class="status"></div>${block(film, s)}${figures(film.cells)}
+        <div class="card"><video muted playsinline loop preload="metadata" poster="${poster}"></video><div class="scrim"></div>
+          <span class="spot"></span><div class="discs"><button aria-label="Sound">${SOUND}</button><button aria-label="Share">${SHARE}</button><button aria-label="Save">${HEART}</button></div>
+          ${rail}<div class="bl"><div class="sub"></div></div>
+          <div class="round"><span class="deck"><b>⌂</b>${film.deck}</span><span class="go"><b>i</b>Explore</span></div>
+          <div class="bar">${bars}</div>
+        </div>
+        <div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div>
+      </div>
+      <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Position">`;
+    row.appendChild(col);
+    wire(col, film);
+  }
+}
+
+const LONG = { kind: 'COMMUNITY', name: 'Overlook at Peachtree Corners', city: 'Peachtree Corners, GA', long: true,
+  cells: [['$560K–$620K', 'home price range'], ['B+', 'schools'], ['9 min', 'to I-285']] };
+const strip = document.getElementById('long');
+for (const [s, title] of STYLES) {
+  const d = document.createElement('div');
+  d.className = 'blk';
+  d.innerHTML = `<h3>${title}</h3><div class="paper">${block(LONG, s)}${figures(LONG.cells)}</div>`;
+  strip.appendChild(d);
+}
+
+// A long name gives up size, never its end (the app's NAME_MIN_SCALE, 0.55 of 26).
+function fitNames() {
+  for (const el of document.querySelectorAll('.nm:not(.place) .name')) {
+    let size = 26;
+    el.style.fontSize = `${size}px`;
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > 26 * 0.55) {
+      size -= 0.5;
+      el.style.fontSize = `${size}px`;
+    }
+  }
+}
+fitNames();
+
+function wire(col, film) {
+  const video = col.querySelector('video');
+  const sub = col.querySelector('.sub');
+  const spot = col.querySelector('.spot');
+  const seek = col.querySelector('.seek');
+  const sound = col.querySelector('.discs button');
+  const railFill = col.querySelector('.rail .track b');
+  const railWords = [...col.querySelectorAll('.rail span')];
+  const bars = [...col.querySelectorAll('.bar i b')];
+  const src = `https://videodelivery.net/${film.uid}/manifest/video.m3u8`;
+  videos.push(video);
+  if (FROZEN) { /* poster only */ }
+  else if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = src;
+  else if (window.Hls && Hls.isSupported()) { const h = new Hls({ capLevelToPlayerSize: true }); h.loadSource(src); h.attachMedia(video); }
+
+  // One film has the sound at a time.
+  sound.addEventListener('click', () => {
+    const on = video.muted;
+    for (const v of videos) { v.muted = true; v.closest('.card').querySelector('.discs button').classList.remove('on'); }
+    video.muted = !on;
+    sound.classList.toggle('on', on);
+    if (on) video.play().catch(() => {});
+  });
+  seek.addEventListener('input', () => { if (video.duration) video.currentTime = (seek.value / 1000) * video.duration; });
+
+  const total = film.mid[film.mid.length - 1][1] + 2.4;
+  let shown = null;
+  let spotShown = null;
+  const paint = () => {
+    const t = FROZEN ? Number(FROZEN) : video.currentTime;
+    const at = FROZEN ? t / total : video.duration ? t / video.duration : 0;
+    const cue = film.mid.find(([a, b]) => t >= a && t < b);
+    const text = cue ? cue[2] : '';
+    if (text !== shown) { sub.textContent = text; shown = text; }
+    const i = Math.max(0, film.segs.findIndex(([end]) => at <= end));
+    const seg = film.segs[i] || film.segs[film.segs.length - 1];
+    const label = `${seg[2] ? `${seg[2]}<em>|</em>` : ''}${seg[1]}`;
+    if (label !== spotShown) { spot.innerHTML = label; spotShown = label; }
+    bars.forEach((b, n) => {
+      const from = n ? film.segs[n - 1][0] : 0;
+      b.style.width = `${Math.max(0, Math.min(1, (at - from) / (film.segs[n][0] - from))) * 100}%`;
+    });
+    if (railFill) {
+      railFill.style.height = `${at * 100}%`;
+      for (const w of railWords) w.classList.toggle('on', w.dataset.s === seg[3]);
+    }
+    if (video.duration && document.activeElement !== seek) seek.value = String(Math.round(at * 1000));
+    requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }, { threshold: 0.4 }).observe(video);
+}
+</script>
+</body></html>
