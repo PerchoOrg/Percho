@@ -151,8 +151,8 @@ const SETTLES: Partial<Record<FilterGroup, readonly string[]>> = {
 	where: ["to-side"],
 	price: ["q-budget"],
 	kinds: ["to-home-kind"],
-	grade: ["q-schools"],
-	minutes: ["to-highway"],
+	grade: ["q-schools", "to-schools"],
+	minutes: ["to-highway", "to-drive"],
 	built: ["to-trees-vs-new-streets"],
 	dues: ["to-gate", "to-hoa"],
 };

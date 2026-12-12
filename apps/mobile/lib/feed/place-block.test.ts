@@ -326,6 +326,28 @@ describe("general trade-off", () => {
 	});
 });
 
+describe("the owner's question cards (phase979)", () => {
+	it("is the card's header and its question, its line break kept", () => {
+		const m = model({
+			card: {
+				...tradeoff(),
+				look: "grid",
+				title: "What’s your ideal\nSaturday?",
+			},
+		});
+		expect(m.kind).toBe("trade-off");
+		expect(m.tune).toEqual({ title: "What’s your ideal\nSaturday?" });
+		// No place line, no figures, no line of its own: the header says it.
+		expect(m.lead).toBe("");
+		expect(m.question).toBeNull();
+		expect(m.cells).toEqual([]);
+	});
+
+	it("is not drawn over any other card", () => {
+		expect(model({ card: tradeoff() }).tune).toBeNull();
+	});
+});
+
 describe("opening question", () => {
 	const opener = (id: string, part: "move" | "live"): TradeoffCardV3 => ({
 		...tradeoff(),

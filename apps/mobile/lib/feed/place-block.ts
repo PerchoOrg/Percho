@@ -137,6 +137,12 @@ export interface PlaceBlockModel {
 	 * `where` is what follows the name.
 	 */
 	named: { name: string; where: string; cells: readonly GlanceCell[] } | null;
+	/**
+	 * A question card in the owner's look (phase979, `/demos/question-cards-v7`):
+	 * the block is the card's header — the mark, "Tune your feed", My picks —
+	 * over the question itself, its line break kept. Null for every other card.
+	 */
+	tune: { title: string } | null;
 }
 
 export interface PlaceBlockInput {
@@ -213,6 +219,7 @@ const EMPTY: PlaceBlockModel = {
 	mapPoint: null,
 	question: null,
 	named: null,
+	tune: null,
 };
 
 /**
@@ -437,6 +444,14 @@ export function placeBlockModel({
 		case "tradeoff": {
 			// No place, no Map, no fabricated location. Its question and its
 			// doors stay on the card.
+			if (card.look !== undefined) {
+				return {
+					...EMPTY,
+					activeCardId: card.id,
+					kind: "trade-off",
+					tune: { title: card.title ?? card.prompt },
+				};
+			}
 			if (card.first === undefined) {
 				return {
 					...EMPTY,

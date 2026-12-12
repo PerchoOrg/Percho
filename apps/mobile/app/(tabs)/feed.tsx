@@ -69,6 +69,10 @@ import {
 } from "../../components/cards/ListingFace";
 import { OptionsFace } from "../../components/cards/OptionsFace";
 import {
+	QuestionFace,
+	type QuestionTap,
+} from "../../components/cards/QuestionFace";
+import {
 	DOOR_OPEN_MS,
 	type DoorOpening,
 	TradeoffFace,
@@ -80,6 +84,12 @@ import { FeedTutorial } from "../../components/feed/FeedTutorial";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
 import { PlaceBlock } from "../../components/feed/PlaceBlock";
+import {
+	type PickTopic,
+	PicksSheet,
+	type UpNext,
+	UpNextSheet,
+} from "../../components/feed/QuestionSheets";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
@@ -93,6 +103,7 @@ import type {
 	TradeoffCardV3,
 } from "../../lib/feed/card-types";
 import { aroundRouteParams, cityFilmCard } from "../../lib/feed/city-film-card";
+import { TRADEOFFS } from "../../lib/feed/content";
 import { deckKeys } from "../../lib/feed/deck-key";
 import { buildSamplerDeck, samplerEnabled } from "../../lib/feed/dev-sampler";
 import { buildGestureEvent, buildSwipeEvent } from "../../lib/feed/events";
@@ -137,6 +148,7 @@ import {
 	INTEREST_WEIGHTS,
 	type InterestKind,
 	type SignalState,
+	type TradeoffAnswer,
 } from "../../lib/feed/signals";
 import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
@@ -155,7 +167,9 @@ import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
 	HIDE_TAP_TARGET,
+	QUESTION_NEXT_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
+	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	aroundLinkUrl,
@@ -322,6 +336,36 @@ const ANSWERED_HOLD_MS = 850;
  */
 const OPENING_HOLD = 1;
 
+/**
+ * The same for a question card in the owner's look (phase979): none. Its foot
+ * says "Next up · Lakes and trails", so the card after it is the first to
+ * follow the answer — and the card stays up after an answer, which gives the
+ * film dealt behind it time to load.
+ */
+const QUESTION_HOLD = 0;
+
+/** How long an answer shows as tapped before it is recorded (phase752's reason). */
+const QUESTION_MARK_MS = 180;
+
+/** The answer given to a question card, by index (a door question: 0 left, 1 right). */
+function answerIndex(
+	card: TradeoffCardV3,
+	answers: readonly TradeoffAnswer[] | undefined,
+): number | null {
+	const a = answers?.find((x) => x.cardId === card.id);
+	if (a === undefined) return null;
+	if (card.options !== undefined) {
+		const i = card.options.findIndex((o) => o.id === a.option);
+		return i < 0 ? null : i;
+	}
+	return a.chose === "right" ? 1 : 0;
+}
+
+/** The question cards in the owner's look, for My picks: the opening's first. */
+const PICK_CARDS = TRADEOFFS.filter(
+	(t) => t.look !== undefined && !t.retired,
+).sort((a, b) => (a.first ?? 99) - (b.first ?? 99));
+
 /** What the Search tab holds now, for the deal (`search-signals.ts`). */
 function searchNow(): SearchSignals {
 	const finder = useFinderStore.getState();
@@ -408,6 +452,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const sessionHydrated = useFeedSession((s) => s.hydrated);
 	const recordSwipe = useFeedSession((s) => s.recordSwipe);
 	const recordOption = useFeedSession((s) => s.recordOption);
+	const removeAnswer = useFeedSession((s) => s.removeAnswer);
 	const recordView = useFeedSession((s) => s.recordView);
 	const recordShown = useFeedSession((s) => s.recordShown);
 	const hideForGood = useFeedSession((s) => s.hide);
@@ -1291,6 +1336,149 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	);
 
 	/**
+	 * A question card in the owner's look (phase979): an answer is given,
+	 * changed, or — a tap on the one given — taken back, and the card stays;
+	 * its foot says what the answer did, and the buyer turns the page. The
+	 * tail is dealt again at once (`QUESTION_HOLD`).
+	 */
+	const questionTap = useSharedValue<QuestionTap | null>(null);
+	/** Cards whose "Skip for now" was pressed this visit: their foot says so. */
+	const [skippedHere, setSkippedHere] = useState<ReadonlySet<string>>(
+		() => new Set(),
+	);
+	const markSkipped = useCallback((cardId: string, skipped: boolean) => {
+		setSkippedHere((was) => {
+			if (was.has(cardId) === skipped) return was;
+			const next = new Set(was);
+			if (skipped) next.add(cardId);
+			else next.delete(cardId);
+			return next;
+		});
+	}, []);
+	/** Record `index` as the card's answer, or none — replacing any it had. */
+	const setAnswer = useCallback(
+		(card: TradeoffCardV3, index: number | null) => {
+			const at = Date.now();
+			if (
+				answerIndex(card, useFeedSession.getState().signals.answers) !== null
+			) {
+				removeAnswer(card.id);
+			}
+			let fresh = useFeedSession.getState().signals;
+			if (index !== null) {
+				const duo = card.look === "duo";
+				const option = duo ? undefined : card.options?.[index];
+				if (!duo && option === undefined) return;
+				const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
+				enqueue(
+					buildSwipeEvent({
+						seq: takeSeq(),
+						at,
+						card,
+						verdict: duo && index === 1 ? "right" : "left",
+						funnelStage: stage,
+						sessionN,
+						activeIndex: activeIndexRef.current,
+						...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+					}),
+				);
+				fresh =
+					option !== undefined
+						? recordOption(card, option.id, at)
+						: recordSwipe(card, index === 1 ? "right" : "left", at);
+			}
+			afterSignal(fresh, card.part === "move" ? OPENING_HOLD : QUESTION_HOLD);
+		},
+		[
+			removeAnswer,
+			enqueue,
+			takeSeq,
+			stage,
+			sessionN,
+			recordOption,
+			recordSwipe,
+			afterSignal,
+		],
+	);
+	/** A tap on an answer: marked at once, recorded a moment later. */
+	const chooseAnswer = useCallback(
+		(card: TradeoffCardV3, index: number) => {
+			if (questionTap.value?.cardId === card.id) return;
+			const before = answerIndex(
+				card,
+				useFeedSession.getState().signals.answers,
+			);
+			const next = before === index ? null : index;
+			questionTap.value = { cardId: card.id, index: next ?? -1 };
+			markSkipped(card.id, false);
+			haptics.cardSettle();
+			setTimeout(() => {
+				setAnswer(card, next);
+				questionTap.value = null;
+			}, QUESTION_MARK_MS);
+		},
+		[questionTap, markSkipped, setAnswer],
+	);
+	/** The arrow on the reply line: the answer, or the skip, taken back. */
+	const undoQuestion = useCallback(
+		(card: TradeoffCardV3) => {
+			markSkipped(card.id, false);
+			if (
+				answerIndex(card, useFeedSession.getState().signals.answers) !== null
+			) {
+				setAnswer(card, null);
+			}
+		},
+		[markSkipped, setAnswer],
+	);
+
+	/** "Next up": the places the deck now holds after this card. */
+	const [upNext, setUpNext] = useState<UpNext | null>(null);
+	const openUpNext = useCallback((card: TradeoffCardV3) => {
+		const i = answerIndex(card, useFeedSession.getState().signals.answers);
+		if (i === null) return;
+		const side =
+			card.look === "duo" ? (i === 1 ? card.right : card.left) : undefined;
+		const option = side === undefined ? card.options?.[i] : undefined;
+		const places = deckRef.current
+			.slice(activeIndexRef.current + 1)
+			.flatMap((c) =>
+				c.kind === "community"
+					? [{ name: c.name, where: c.city }]
+					: c.kind === "area"
+						? [{ name: c.unit.name, where: "City film" }]
+						: [],
+			)
+			.slice(0, 5);
+		const photo = side?.photos?.[0]?.url;
+		setUpNext({
+			title: side?.next ?? option?.next ?? side?.label ?? option?.label ?? "",
+			...(side?.note !== undefined ? { note: side.note } : {}),
+			...(photo !== undefined ? { photo } : {}),
+			places,
+		});
+	}, []);
+
+	/** My picks: every question in the owner's look, with what was said. */
+	const [picksOpen, setPicksOpen] = useState(false);
+	const pickTopics: PickTopic[] = PICK_CARDS.map((card) => ({
+		cardId: card.id,
+		topic: card.topic ?? card.prompt,
+		answers:
+			card.look === "duo"
+				? [card.left.label, card.right.label]
+				: (card.options ?? []).map((o) => o.label),
+		chosen: answerIndex(card, signals.answers),
+		skipped:
+			(signals.questionSkips?.[card.id] ?? 0) > 0 || skippedHere.has(card.id),
+	}));
+	/** A question as the deck dealt it when it holds one, else the bank's. */
+	const pickCard = (cardId: string): TradeoffCardV3 | undefined =>
+		deckRef.current.find(
+			(c): c is TradeoffCardV3 => c.kind === "tradeoff" && c.id === cardId,
+		) ?? PICK_CARDS.find((c) => c.id === cardId);
+
+	/**
 	 * The stack has finished taking `card` out: take it out of the deck, every
 	 * copy of it (the composer repeats a card once fresh ones run out). The
 	 * cursor comes back by the copies that sat at or before it, which leaves it
@@ -1566,6 +1754,19 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						/>
 					);
 				case "tradeoff":
+					// The owner's question cards (phase979).
+					if (card.look !== undefined) {
+						return (
+							<QuestionFace
+								card={card}
+								chosen={answerIndex(card, answers)}
+								skipped={skippedHere.has(card.id)}
+								titled={page.rows !== "both"}
+								tapSlot={args.tapSlot}
+								tapped={questionTap}
+							/>
+						);
+					}
 					// A list question: rows in place of the two doors (phase759).
 					if (card.options !== undefined) {
 						return (
@@ -1605,6 +1806,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			titled,
 			opening,
 			homesDeck,
+			skippedHere,
+			page.rows,
+			questionTap,
 		],
 	);
 
@@ -1753,25 +1957,46 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === DOOR_LEFT_TAP_TARGET || target === DOOR_RIGHT_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top?.kind === "tradeoff") {
-					answerQuestion(
-						top,
-						target === DOOR_LEFT_TAP_TARGET ? "left" : "right",
-					);
+					if (top.look !== undefined) {
+						chooseAnswer(top, target === DOOR_LEFT_TAP_TARGET ? 0 : 1);
+					} else {
+						answerQuestion(
+							top,
+							target === DOOR_LEFT_TAP_TARGET ? "left" : "right",
+						);
+					}
 				}
 				return;
 			}
 			if (target === QUESTION_SKIP_TAP_TARGET) {
 				// "Skip" on a question card: the page turns, and `onPage` counts
-				// the question as swiped past.
-				if (deckRef.current[activeIndex]?.kind === "tradeoff") {
-					pager.current?.page(1);
+				// the question as swiped past. "Skip for now" on the owner's
+				// cards says so on the card and leaves the page to the buyer;
+				// turning it counts the skip the same way.
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "tradeoff") {
+					if (top.look !== undefined) markSkipped(top.id, true);
+					else pager.current?.page(1);
 				}
+				return;
+			}
+			if (
+				target === QUESTION_UNDO_TAP_TARGET ||
+				target === QUESTION_NEXT_TAP_TARGET
+			) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind !== "tradeoff") return;
+				if (target === QUESTION_UNDO_TAP_TARGET) undoQuestion(top);
+				else openUpNext(top);
 				return;
 			}
 			const optionIndex = optionTapIndex(target);
 			if (optionIndex !== null) {
 				const top = deckRef.current[activeIndex];
-				if (top?.kind === "tradeoff") answerOption(top, optionIndex);
+				if (top?.kind === "tradeoff") {
+					if (top.look !== undefined) chooseAnswer(top, optionIndex);
+					else answerOption(top, optionIndex);
+				}
 				return;
 			}
 			if (target === HIDE_TAP_TARGET) {
@@ -1889,6 +2114,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			shareCard,
 			answerQuestion,
 			answerOption,
+			chooseAnswer,
+			markSkipped,
+			undoQuestion,
+			openUpNext,
 		],
 	);
 
@@ -2022,6 +2251,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						: openMap
 				}
 				onOpenYou={() => router.navigate("/(tabs)/you")}
+				onOpenPicks={() => setPicksOpen(true)}
 				onOpenCell={
 					explore !== null
 						? (cell) => {
@@ -2302,6 +2532,20 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					</View>
 				</BottomSheet>
 			)}
+			<UpNextSheet next={upNext} onClose={() => setUpNext(null)} />
+			<PicksSheet
+				visible={picksOpen}
+				topics={pickTopics}
+				onPick={(cardId, index) => {
+					const card = pickCard(cardId);
+					if (card) setAnswer(card, index);
+				}}
+				onClear={(cardId) => {
+					const card = pickCard(cardId);
+					if (card) setAnswer(card, null);
+				}}
+				onClose={() => setPicksOpen(false)}
+			/>
 		</SafeAreaView>
 	);
 }
