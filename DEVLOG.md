@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 06:52 UTC — phase974: demo — question cards v6: four ways to make the question card read as a card
+
+**Objective**: owner on phase970 (`/demos/question-cards-v5`): 「白色和背景混在一起 完全看不出是卡片了 重新设计」 — the edgeless white card vanished into the white feed.
+**Actions**: `apps/web/public/demos/question-cards-v6/index.html` (v5's page, same content and interactions, the four covers copied in), three cards per version (Saturday grid, drive list, house/townhome duo): **A** a pale grey card (#EEF1EF) under white answers; **B** a white card with a hairline and a soft shadow; **C** the question's own picture, blurred and dimmed, under white answers; **D** as B with the question inside the card and only the header row above (title 27 pt, the scene shorter).
+**Decisions**: recommended B (clear edge, no extra colour); C needs a picture per question and makes the type on it harder to read.
+**Next steps**: his pick; then all eight cards in that look for one more look before the app (UI still parked on `wip/question-cards-v4-app`).
+
 ## 2026-12-12 07:45 UTC — phase973: Braselton on show (v3, 02dcace1)
 
 **Objective**: owner on v3: 「上线」.
