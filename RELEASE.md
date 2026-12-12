@@ -18,6 +18,8 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-12
+- App: Hoschton is a new city, with its own city tour — downtown and its water tower, the 1883 train depot, Twin Lakes and the newer townhomes, what homes cost, the middle schools, the drive to Atlanta and the parks
+- App: Dacula is a new city, with its own city tour — the historic downtown, Dacula's middle and high schools, the drive to Atlanta and Buckhead, Dacula Park and the library, Maple Creek Park and what homes cost
 - App: the name above each community and city tour now stays in the same place on every card, whatever its length; the town sits on the line under it at the right, with a Map button that opens the map on that place
 - App: city and community tours now show subtitles — the narrator's words, one line at a time, where the name used to be on the card, and on the tour at the top of a community or city page. The name now sits above the card with a green Community / City tag before it, and the town at the right. Subtitles are on for everyone and can be turned off in Settings
 - App: the Search box now says what you can search — a city, community, school or ZIP code (a home's address works too)
