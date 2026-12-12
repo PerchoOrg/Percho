@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:14 UTC — phase986: demo — six tag shapes without the hole
+
+**Objective**: owner on `/demos/film-subtitles-v7` (phase985): 「换个形状 去掉点再看看」 — another shape for the tag, no hole.
+**Actions**: `apps/web/public/demos/film-subtitles-v8/` — the tag deep green with "Community" / "City" in white, no hole, six shapes: A pointed left (v7's tag without the hole), B pointed right, C pointed both ends, D both ends slanted, E a swallowtail notch on the right, F a ticket with a half-round notch each end. Each with the pair enlarged, Millwater Crossing at Hamilton Mill on a phone (playing, subtitles, its town on a second line at the right), and the blocks of Waterhaven, Del Webb at Chateau Elan and Lawrenceville. The row's rule is v7's.
+**Not done**: nothing in the app or the worker. Headless-Chrome frames only.
+**Next steps**: his pick, then 「可以」 for the build.
+
 ## 2026-12-12 08:07 UTC — phase979.4: production OTA — question cards on top of phase981 (33 and 34); phase979.3 had taken the address lookup's house back out
 
 **Objective**: put phase981.1's address-lookup house back on production, which phase979.3 superseded.

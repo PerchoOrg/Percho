@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Film subtitles v8 — six tag shapes, no hole</title><style>
+
+body{margin:0;font-family:-apple-system,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;background:#f3f3f1;color:#111}
+main{max-width:1380px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:44px 0 4px}p{margin:6px 0;line-height:1.65;color:#333;max-width:900px;font-size:15.5px}
+ul{margin:6px 0;padding-left:22px;max-width:900px;line-height:1.7;color:#333;font-size:15.5px}
+.row{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px}.col{width:312px}.col h3{font-size:15px;margin:0 0 2px;font-weight:700}.col .what{font-size:13.5px;color:#555;line-height:1.5;min-height:42px;margin:0 0 4px}
+.pair{display:flex;gap:18px;align-items:center;margin:8px 0 10px;padding:14px 0;border-radius:14px;background:#fff;justify-content:center;box-shadow:0 0 0 1px #e2e2de}
+.pair figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#666}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 9px #111;zoom:.76;margin:9px}
+.status{height:54px;flex:none}
+.nm{position:relative;flex:none;height:44px;display:flex;align-items:center;gap:9px;padding:4px 24px 0;box-sizing:border-box}
+.nm .name{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.nm .city{margin-left:auto;flex:none;font-size:13px;color:#5E5E5E;white-space:nowrap;align-self:flex-end;padding-bottom:7px}
+.nm.place .name{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.f{flex:none;height:54px;margin:8px 24px 0;border-top:1px solid #e6e6e3;box-sizing:border-box;display:flex;align-items:center}
+.f div{flex:29 1 0;min-width:0;text-align:center}.f div:first-child{flex-grow:42}.f div+div{border-left:1px solid #d6d6d2}
+.f b{display:block;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#0E4534;white-space:nowrap}.f small{display:block;margin-top:2px;font-size:12.5px;color:#5E5E5E;white-space:nowrap}
+.mark{flex:none;display:flex;align-items:center;justify-content:center}
+.mark svg{display:block}
+.mark{white-space:nowrap;position:relative}
+.seal{margin-top:-14px}
+.nm .end{margin-left:auto;flex:none;align-self:flex-end;margin-bottom:-6px}
+.paper{overflow:visible}
+.card{flex:1;margin:10px 16px 0;border-radius:26px;background:#20262A;position:relative;overflow:hidden}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.62));pointer-events:none}
+.spot{position:absolute;left:12px;top:16px;max-width:196px;overflow:hidden;text-overflow:ellipsis;background:rgba(40,42,40,.55);color:#fff;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.spot em{font-style:normal;opacity:.55;margin:0 5px}.spot:empty{display:none}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:3}
+.discs button{width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.34);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.discs button.on{background:#fff;color:#111}
+.bl{position:absolute;left:22px;bottom:28px;right:84px;z-index:2;color:#fff}
+.sub{font-size:16px;line-height:21px;font-weight:650;min-height:42px;display:flex;align-items:flex-end;text-wrap:balance;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.5)}
+.round{position:absolute;right:14px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:2;align-items:center}
+.round span{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.round b{width:50px;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:3px}
+.round .deck b{background:rgba(40,42,40,.5);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.round .go b{background:#fff;color:#111;font-family:Georgia,serif;font-style:italic;font-weight:700}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:3px;z-index:2}.bar i{height:3px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden}.bar i b{display:block;height:100%;width:0;background:#fff}
+.tabs{height:83px;flex:none;display:flex;justify-content:space-around;padding-top:14px;font-size:12px;color:#777;box-sizing:border-box;margin-top:12px;border-top:1px solid #eee}
+.seek{width:296px;margin:6px 9px 0;accent-color:#0E4534}
+.paper{width:390px;zoom:.8;background:#fff;border-radius:18px;padding:18px 0 14px;box-shadow:0 0 0 1px #e2e2de;margin-top:10px}
+.paper-cap{font-size:12.5px;color:#777;margin:10px 0 0}
+
+.nm2{flex:none;padding:4px 24px 0;box-sizing:border-box}
+.nm2 .l1{height:40px;display:flex;align-items:center;gap:9px;min-width:0}
+.nm2 .l2{display:none;font-size:13px;color:#5E5E5E;white-space:nowrap;margin-top:-2px;height:17px}
+.nm2.wrap .l2{display:block}.nm2.wrap .l1 .city{display:none}
+.nm2.R.wrap .l2{text-align:right}
+.nm2 .name{font-size:26px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.nm2 .city{margin-left:auto;flex:none;font-size:13px;color:#5E5E5E;white-space:nowrap;align-self:flex-end;padding-bottom:7px}
+.nm2.place .name{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.nm2.place .city{margin-left:0;align-self:center;padding:0;font-size:17px;font-weight:600;color:#111;letter-spacing:-.2px}
+.nm2.place .city::before{content:'· ';}
+.nm2.place .l1 .city{margin-left:-5px}
+.grid{display:grid;grid-template-columns:repeat(2,312px);gap:14px 26px;margin-top:10px}
+.grid .paper{margin-top:0}
+.vh{font-size:16px;font-weight:700;margin:22px 0 2px}
+.rule{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 0 0 1px #e2e2de;max-width:860px;font-size:14.5px;line-height:1.7;color:#333;margin-top:10px}
+</style></head><body><main>
+<h1>标签换形状，去掉小圆点 · 六种</h1>
+<p>吊牌上的小圆点去掉了，换了六种形状。颜色和字不变：深绿底、白字，写 Community / City。名字那一行的排法也不变：灰色小字靠最右边，放不下就换到第二行，还是靠右。</p>
+<p>每种形状依次是：社区和城市两个放大看；一台手机，用名字最长的 Millwater Crossing at Hamilton Mill（视频在播，带字幕）；再下面是 Waterhaven、Del Webb at Chateau Elan、Lawrenceville（城市）三个卡片上方的样子。</p>
+<ul>
+<li><b>A · 左边尖</b>：原来的吊牌，只去掉圆点。</li>
+<li><b>B · 右边尖</b>：尖头朝右，像一个指向名字的箭头。</li>
+<li><b>C · 两头尖</b>：左右两边都是尖角。</li>
+<li><b>D · 斜边</b>：左右两边都斜切，像平行四边形。</li>
+<li><b>E · 燕尾</b>：右边剪了一个三角口，像丝带的尾巴。</li>
+<li><b>F · 票根</b>：左右两边各挖一个半圆缺口，像电影票。</li>
+</ul>
+<div id="out"></div>
+<h2>请回复</h2>
+<p>回一个字母（A–F）就行。选好以后回「可以」，我就开始做正式版：worker 写字幕时间，App 里的字幕、Settings 开关、标签和名字那一行的排法，然后发 OTA。</p>
+</main>
+<script src="/demos/city-card-bottom-v1/hls.light.min.js"></script>
+<script>
+const FILMS = [{"uid": "3db2d86ce83e26b68b8f396c10b09d22", "kind": "COMMUNITY", "deck": "Homes", "name": "Waterhaven", "city": "Cumming, GA", "cells": [["$490K–$860K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]], "segs": [[0.0547, "Waterhaven Entrance", "0 mi"], [0.1015, "Waterhaven Clubhouse", "0 mi"], [0.1484, "Waterhaven Pool", "0 mi"], [0.1874, "Waterhaven Courts", "0 mi"], [0.2187, "Waterhaven Courts", "0 mi"], [0.2733, "Waterhaven Lake", "0 mi"], [0.3202, "Waterhaven Green Space", "0 mi"], [0.3592, "Waterhaven Neighborhood", "0 mi"], [0.4146, "Indian Seats", "3.4 mi"], [0.4458, "Indian Seats", "3.4 mi"], [0.5011, "Mary Alice Park Beach", "1.3 mi"], [0.5558, "Bald Ridge Marina", "1.3 mi"], [0.6267, "Bald Ridge Marina", "1.3 mi"], [0.6736, "Cumming Library", "1.5 mi"], [0.7048, "Cumming Library", "1.5 mi"], [0.736, "Forsyth Central HS", "1.6 mi"], [0.7829, "Forsyth Central High", "1.6 mi"], [0.8141, "Forsyth Central High", "1.6 mi"], [0.861, "Cumming City Center", "1.8 mi"], [0.9, "Community Cup", "1.2 mi"], [0.9313, "The Ridge Steakhouse", "0.5 mi"], [1.0, "Costco Wholesale", "0.8 mi"]], "mid": [[0.0, 2.02, "Waterhaven anchors daily life"], [2.02, 3.65, "around a brick clubhouse,"], [3.65, 5.52, "swimming pool, and dedicated"], [5.52, 7.25, "tennis and pickleball courts."], [7.25, 9.98, "Stone fire pits gather neighbors outside,"], [9.98, 12.2, "beside multi-story townhouses"], [12.2, 14.25, "framing green outdoor space."], [14.25, 16.94, "Here, residential comfort pairs seamlessly"], [16.94, 20.36, "with immediate access to quiet neighborhood waters."], [23.0, 26.08, "Trail views across Indian Seats at Sawnee give way"], [26.08, 29.15, "to sunset reflections along Mary Alice Park Beach."], [32.08, 33.37, "At Bald Ridge Marina,"], [33.37, 35.11, "morning sun hits boat docks"], [35.11, 36.7, "just over a mile from home."], [40.13, 41.92, "The Forsyth County Public Library"], [41.92, 44.09, "welcomes visitors under banner displays."], [45.13, 47.36, "Forsyth Central High School stands nearby,"], [47.36, 49.9, "its stadium endzone painted for the Bulldogs."], [52.13, 54.83, "From Cumming City Center murals and Community Cup"], [54.83, 57.71, "to The Ridge Steakhouse and Costco,"], [57.71, 59.67, "GA-400 sits three minutes away."]]}, {"uid": "ca937796198bf8cd5fae71b1071660f0", "kind": "COMMUNITY", "deck": "Homes", "name": "Millwater Crossing at Hamilton Mill", "city": "Dacula, GA", "cells": [["$599K", "median asking price"], ["A−", "schools"], ["6 min", "to I-85"]], "segs": [[0.087, "Hamilton Mill Entrance", "0 mi"], [0.1522, "Hamilton Mill Clubhouse", "0 mi"], [0.2175, "Hamilton Mill Clubhouse", "0 mi"], [0.2827, "Hamilton Mill Pool", "0 mi"], [0.3371, "Hamilton Mill Courts", "0 mi"], [0.4141, "Hamilton Mill Lake", "0 mi"], [0.4911, "Little Mulberry Park", "0.8 mi"], [0.5346, "Little Mulberry Park", "0.8 mi"], [0.589, "Puckett's Mill Elementary", "1.7 mi"], [0.6434, "Mill Creek High", "2.3 mi"], [0.7086, "Mill Creek High", "2.3 mi"], [0.7738, "Gwinnett County Library", "1.1 mi"], [0.8391, "Hamilton Mill Golf Club", "0.6 mi"], [0.8826, "Austin's Burritos", "1.5 mi"], [1.0, "Gold's Gym", "1.3 mi"]], "mid": [[0.0, 2.47, "At Millwater Crossing at Hamilton Mill,"], [2.47, 5.98, "landscaped gardens and a water wheel mark the entry."], [5.98, 8.26, "Stone chimneys frame the clubhouse"], [8.26, 10.23, "pavilion beside a pool slide,"], [10.23, 12.08, "tennis courts, and homes along"], [12.08, 13.8, "the grassy lake shoreline."], [19.04, 20.38, "Under a mile away,"], [20.38, 23.6, "autumn trees encircle Little Mulberry Park's lake."], [24.58, 27.46, "Puckett's Mill Elementary frames a wooden pergola,"], [27.46, 29.13, "with Mill Creek High's campus"], [29.13, 30.44, "under three miles away."], [32.58, 35.61, "Pass the local library, Hamilton Mill Golf Club,"], [35.61, 38.16, "Austin's Burritos, and Gold's Gym."], [38.16, 41.34, "Interstate 85 is just six minutes away."]]}];
+const BLOCKS = [{"kind": "COMMUNITY", "name": "Waterhaven", "city": "Cumming, GA", "cells": [["$490K–$860K", "home price range"], ["A+", "schools"], ["3 min", "to GA-400"]]}, {"kind": "COMMUNITY", "name": "Del Webb at Chateau Elan", "city": "Hoschton, GA", "cells": [["$466K–$676K", "home price range"], ["A", "schools"], ["10 min", "to I-85"]]}, {"kind": "COMMUNITY", "name": "Beacon at Old Peachtree", "city": "Lawrenceville, GA", "cells": [["$360K–$535K", "home price range"], ["A−", "schools"], ["5 min", "to I-85"]]}, {"kind": "COMMUNITY", "name": "Palisades at Sawnee Village", "city": "Cumming, GA", "cells": [["$468K–$675K", "home price range"], ["B+", "schools"], ["4 min", "to GA-400"]]}, {"kind": "COMMUNITY", "name": "Overlook at Peachtree Corners", "city": "Peachtree Corners, GA", "cells": [["$560K–$620K", "home price range"], ["B+", "schools"], ["9 min", "to I-285"]]}, {"kind": "COMMUNITY", "name": "Millwater Crossing at Hamilton Mill", "city": "Dacula, GA", "cells": [["$599K", "median asking price"], ["A−", "schools"], ["6 min", "to I-85"]]}, {"kind": "CITY", "name": "Woodstock, GA", "city": "Cherokee County", "cells": [["$437K", "median home value"], ["A−", "schools"], ["51 min", "drive to downtown"]]}, {"kind": "CITY", "name": "Lawrenceville, GA", "city": "Gwinnett County", "cells": [["$351K", "median home value"], ["B−", "schools"], ["66 min", "drive to downtown"]]}];
+const Q = new URLSearchParams(location.search);
+const FROZEN = Q.get('t');
+const GREEN = '#0E4534';
+const SOUND = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2l3-3v10l-3-3H3zM11 5.5a3.5 3.5 0 0 1 0 5"/></svg>';
+const SHARE = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 9v4h10V9"/></svg>';
+const HEART = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 13.5S2.5 10 2.5 6.2A2.9 2.9 0 0 1 8 4.9a2.9 2.9 0 0 1 5.5 1.3C13.5 10 8 13.5 8 13.5z"/></svg>';
+const S = 28;
+// F: a price tag — pointed left end, a hole, deep green, the word in white.
+const P = 9; // how deep a point or a notch cuts in
+const word = (k) => (k === 'CITY' ? 'City' : 'Community');
+const SHAPES = [
+  ['A', 'A · 左边尖', `clip-path:polygon(${P}px 0,100% 0,100% 100%,${P}px 100%,0 50%);border-radius:0 4px 4px 0;padding:0 11px 0 ${P + 7}px`],
+  ['B', 'B · 右边尖', `clip-path:polygon(0 0,calc(100% - ${P}px) 0,100% 50%,calc(100% - ${P}px) 100%,0 100%);border-radius:4px 0 0 4px;padding:0 ${P + 7}px 0 11px`],
+  ['C', 'C · 两头尖', `clip-path:polygon(${P}px 0,calc(100% - ${P}px) 0,100% 50%,calc(100% - ${P}px) 100%,${P}px 100%,0 50%);padding:0 ${P + 6}px`],
+  ['D', 'D · 斜边', `clip-path:polygon(${P - 2}px 0,100% 0,calc(100% - ${P - 2}px) 100%,0 100%);padding:0 ${P + 6}px`],
+  ['E', 'E · 燕尾', `clip-path:polygon(0 0,100% 0,calc(100% - ${P - 1}px) 50%,100% 100%,0 100%);border-radius:4px 0 0 4px;padding:0 ${P + 7}px 0 11px`],
+  ['F', 'F · 票根', `-webkit-mask:radial-gradient(circle at 0 50%,#0000 5px,#000 5.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 5px,#000 5.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 5px,#000 5.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 5px,#000 5.5px) right/51% 100% no-repeat;border-radius:4px;padding:0 13px`],
+];
+const tag = (k, shape, scale = 1) =>
+  `<span class="mark" style="height:${24 * scale}px;background:${GREEN};color:#fff;font-size:${12.3 * scale}px;font-weight:650;${shape}${scale !== 1 ? `;zoom:${scale};height:24px;font-size:12.3px` : ''}">${word(k)}</span>`;
+const block = (p, v) =>
+  `<div class="nm2 R${p.kind === 'CITY' ? ' place' : ''}"><div class="l1">${tag(p.kind, v)}<span class="name">${p.name}</span><span class="city">${p.city}</span></div><div class="l2">${p.city}</div></div>`;
+const figures = (cells) => `<div class="f">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+
+// The rule: one line if it fits; else the small words go to line two; only then does the name shrink.
+function lay(el) {
+  const l1 = el.querySelector('.l1');
+  const name = el.querySelector('.name');
+  const mark = el.querySelector('.mark');
+  el.style.setProperty('--lead', `${mark.offsetWidth + 9}px`);
+  el.classList.remove('wrap');
+  name.style.fontSize = '';
+  const over = () => l1.scrollWidth > l1.clientWidth + 0.5 || name.scrollWidth > name.clientWidth + 0.5;
+  if (over()) el.classList.add('wrap');
+  const base = el.classList.contains('place') ? 17 : 26;
+  let size = base;
+  while (over() && size > base * 0.55) {
+    size -= 0.5;
+    name.style.fontSize = `${size}px`;
+  }
+  return el.classList.contains('wrap');
+}
+
+const videos = [];
+const out = document.getElementById('out');
+const row = document.createElement('div');
+row.className = 'row';
+out.appendChild(row);
+const film = FILMS.find((f) => f.name.startsWith('Millwater'));
+const others = BLOCKS.filter((b) => ['Waterhaven', 'Del Webb at Chateau Elan', 'Lawrenceville, GA'].includes(b.name));
+for (const [id, title, shape] of SHAPES) {
+  const col = document.createElement('div');
+  col.className = 'col';
+  const bars = film.segs.map((x, i) => `<i style="flex:${(x[0] - (i ? film.segs[i - 1][0] : 0)).toFixed(4)}"><b></b></i>`).join('');
+  const poster = `https://videodelivery.net/${film.uid}/thumbnails/thumbnail.jpg?time=${FROZEN ? Math.round(Number(FROZEN)) : 1}s&height=1200`;
+  col.innerHTML = `<h3>${title}</h3>
+    <div class="pair"><figure>${tag('COMMUNITY', shape, 1.8)}社区</figure><figure>${tag('CITY', shape, 1.8)}城市</figure></div>
+    <div class="phone"><div class="status"></div>${block(film, shape)}${figures(film.cells)}
+      <div class="card"><video muted playsinline loop preload="metadata" poster="${poster}"></video><div class="scrim"></div>
+        <span class="spot"></span><div class="discs"><button aria-label="Sound">${SOUND}</button><button aria-label="Share">${SHARE}</button><button aria-label="Save">${HEART}</button></div>
+        <div class="bl"><div class="sub"></div></div>
+        <div class="round"><span class="deck"><b>⌂</b>${film.deck}</span><span class="go"><b>i</b>Explore</span></div>
+        <div class="bar">${bars}</div>
+      </div>
+      <div class="tabs"><span>Feed</span><span>Search</span><span>Saved</span><span>You</span></div>
+    </div>
+    <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
+    ${others.map((b) => `<div class="paper">${block(b, shape)}${figures(b.cells)}</div>`).join('')}`;
+  row.appendChild(col);
+  wire(col, film);
+}
+// Lay every block out; a block that took a second line takes it from the room above, so the card stays put.
+for (const el of document.querySelectorAll('.nm2')) {
+  const wrapped = lay(el);
+  const status = el.closest('.phone')?.querySelector('.status');
+  if (status && wrapped) status.style.height = `${54 - 15}px`;
+}
+
+function wire(col, film) {
+  const video = col.querySelector('video');
+  const sub = col.querySelector('.sub');
+  const spot = col.querySelector('.spot');
+  const seek = col.querySelector('.seek');
+  const sound = col.querySelector('.discs button');
+  const bars = [...col.querySelectorAll('.bar i b')];
+  const src = `https://videodelivery.net/${film.uid}/manifest/video.m3u8`;
+  videos.push(video);
+  if (FROZEN) { /* poster only */ }
+  else if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = src;
+  else if (window.Hls && Hls.isSupported()) { const h = new Hls({ capLevelToPlayerSize: true }); h.loadSource(src); h.attachMedia(video); }
+  // One film has the sound at a time.
+  sound.addEventListener('click', () => {
+    const on = video.muted;
+    for (const v of videos) { v.muted = true; v.closest('.card').querySelector('.discs button').classList.remove('on'); }
+    video.muted = !on;
+    sound.classList.toggle('on', on);
+    if (on) video.play().catch(() => {});
+  });
+  seek.addEventListener('input', () => { if (video.duration) video.currentTime = (seek.value / 1000) * video.duration; });
+  const total = film.mid[film.mid.length - 1][1] + 2.4;
+  let shown = null;
+  let spotShown = null;
+  const paint = () => {
+    const t = FROZEN ? Number(FROZEN) : video.currentTime;
+    const at = FROZEN ? t / total : video.duration ? t / video.duration : 0;
+    const cue = film.mid.find(([a, b]) => t >= a && t < b);
+    const text = cue ? cue[2] : '';
+    if (text !== shown) { sub.textContent = text; shown = text; }
+    const i = Math.max(0, film.segs.findIndex(([end]) => at <= end));
+    const seg = film.segs[i] || film.segs[film.segs.length - 1];
+    const label = `${seg[2] ? `${seg[2]}<em>|</em>` : ''}${seg[1]}`;
+    if (label !== spotShown) { spot.innerHTML = label; spotShown = label; }
+    bars.forEach((b, n) => {
+      const from = n ? film.segs[n - 1][0] : 0;
+      b.style.width = `${Math.max(0, Math.min(1, (at - from) / (film.segs[n][0] - from))) * 100}%`;
+    });
+    if (video.duration && document.activeElement !== seek) seek.value = String(Math.round(at * 1000));
+    requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }, { threshold: 0.4 }).observe(video);
+}
+
+</script>
+</body></html>
