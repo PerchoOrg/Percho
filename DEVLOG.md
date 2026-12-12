@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 07:00 UTC — phase969: demo — address lookup (a home's address or Zillow link → its community → into a client's Picks)
+
+**Objective**: owner, after a pasted strategy proposal for the agent side (8 scenarios; "Address Lookup" ranked 4th): 「做地址查询 先设计」. He also corrected me — Community Picks is already OTA'd (33 + 34, 2026-12-11) and in 1.2.0; my memory file had it as "awaiting OTA".
+**Actions**: `apps/web/public/demos/address-lookup-v1/index.html` — ten drawn screens in three rows. Way in: a "What neighborhood is this home in?" box under "Send picks to a client" on the Agent tab (Paste); the look-up screen reading the address out of a Zillow/Redfin/Realtor/Homes.com link's own text (no fetch of their page) with Recent; Search recognising an address (buyers too); "Share → Percho" from the Zillow app marked for the next store build (native share extension). Results: in a filmed community (Medlock Bridge card + the FMLS home's price/rooms copied, no judgement, "Send to a client"); in a known community without a film (Seven Oaks: whatever figures exist, "Ask us to film it" / "Make a Spotlight", filmed communities by distance + the city tour); not in any community (>250 m, the city's tour). Send: the sheet adds the community to a client's Community Picks; the iMessage reply; the client's existing Picks card landing on `#medlock-bridge` with NEW.
+**Data (production, read-only)**: 54 communities have a ready film. FMLS 12-month closings in the 29 filmed phase-one targets ≈ 982 of 69,262 (1.4%; ~2% with the other 25) → most lookups will land on "community, no film". Of the proposal's five: Windward and Medlock Bridge filmed; Seven Oaks, Apremont, Highcroft (Peachtree Corners) not. 850 Lake Medlock Drive (FMLS, $750K) matches Medlock Bridge; Seven Oaks' nearest filmed: Hillbrooke 1.2 mi, Bellmoore Park 2.7 mi, Windward 3.0 mi.
+**Decisions**: no "match to the client's needs" score (Fair Housing steering); no "zoned schools" — `get_k12_school_pipeline` returns `in_zone=false` for these Fulton points (no attendance zones loaded), so only the community's existing school figure; nothing said about the listing itself (FMLS §3.7); Google Geocoding for address → point (~$5 / 1,000); every lookup logged like `search_log` so unfilmed communities agents ask about rank the film queue; "Send to a client" reuses Picks rather than a new share type.
+**Next steps**: his three answers (entry a/b, both buttons on screen 6, share extension later); then build — one endpoint (link parse, geocode, `match_community`, nearby filmed), a lookup log table with RLS, the app screens (JS only → OTA on his word).
+
 ## 2026-12-12 06:40 UTC — phase968: Braselton v2 — the school's news poster without its words; Google was never 0
 
 **Objective**: owner on v1: 「google为啥是0？？ 去掉新闻海报的字 感觉数字卡片有点少？」
