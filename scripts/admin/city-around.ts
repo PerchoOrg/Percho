@@ -30,6 +30,9 @@
  *   pnpm city:around suwanee-ga --limits /tmp/suwanee.json   # store the limits, then link + notes
  *   pnpm city:around suwanee-ga                              # link + notes on the stored limits
  *   pnpm city:around suwanee-ga --dry                        # say what it would do
+ *   pnpm city:around suwanee-ga --notes                      # link + notes only: no known
+ *                                                            # places looked up (phase964,
+ *                                                            # what `film:review live` runs)
  *   pnpm city:around buford-ga --fill                        # a thin page: ask again for the kinds
  *                                                            # that show fewer than four places
  */
@@ -80,9 +83,12 @@ async function main() {
   const limitsFile = limitsAt >= 0 ? argv[limitsAt + 1] : undefined;
   const dry = argv.includes('--dry');
   const fill = argv.includes('--fill');
+  const notesOnly = argv.includes('--notes');
   const slug = argv.find((a, i) => !a.startsWith('--') && (limitsAt < 0 || i !== limitsAt + 1));
   if (!slug || (limitsAt >= 0 && !limitsFile)) {
-    console.error('Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--fill] [--dry]');
+    console.error(
+      'Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--fill] [--notes] [--dry]',
+    );
     process.exit(1);
   }
   const sb = createClient(
@@ -210,7 +216,7 @@ async function main() {
 
   // The places the city is known for. A name the library already pictures is
   // just linked; any other is looked up once, by name, inside the limits.
-  const known = dry ? [] : await knownPlaces(sb, city, fill ? slug : null);
+  const known = dry || notesOnly ? [] : await knownPlaces(sb, city, fill ? slug : null);
   const gained: string[] = [];
   for (const k of known) {
     const key = nameKey(k.name);
@@ -305,7 +311,7 @@ async function main() {
     }
   }
   console.log(
-    `known … ${dry ? 'not asked (dry)' : `${known.length} named, ${gained.length} new to the library${gained.length ? `: ${gained.join(', ')}` : ''}`}`,
+    `known … ${dry || notesOnly ? `not asked (${dry ? 'dry' : '--notes'})` : `${known.length} named, ${gained.length} new to the library${gained.length ? `: ${gained.join(', ')}` : ''}`}`,
   );
 
   // One sentence for every place the page may list that has none: the linked

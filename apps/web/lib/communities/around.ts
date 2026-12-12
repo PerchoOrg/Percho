@@ -228,6 +228,10 @@ export function aroundKind(
   // and Funville Factory Indoor Playground, phase722).
   if (/\bindoor\b|trampoline|action park|fun park/i.test(name)) return 'do';
   if (primaryType === 'amusement_center' || primaryType === 'amusement_park') return 'do';
+  // A trail Google files as a road ("route") is the outdoors: Atlanta's film
+  // shows the Beltline Eastside Trail, which sat on the map in no kind (phase964).
+  if ((!primaryType || primaryType === 'route') && /\b(trail|greenway|riverwalk)\b/i.test(name))
+    return 'outdoors';
   // A park filed under another primary type is still a park; a golf club
   // filed as an "organization" is still somewhere to go.
   if (types.some((x) => OUTDOORS.has(x))) return 'outdoors';

@@ -22,6 +22,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 06:10 UTC — phase964: every city's Tools and highlights checked; a city goes on show with its page whole
+
+**Objective**: owner: 「检查之前城市的tools 和highlights 以及管线 保证以后上线的同时这部分也要完成」.
+**Checked** (14 active cities, production `/api/mobile/city/<slug>` and `/around?film=1` as the app asks): Tools — every city carries the same set (Redfin, Trulia, Homes.com, Zillow, property records, GreatSchools, district, Nextdoor, Niche, crime map, FEMA ×2, Walk Score, Maps, Wikipedia, its city and county); counts differ only by Articles (0 on Canton, Lawrenceville, Milton). Limits stored on all 14. Highlights 24–36 places, all with a photo; the film's places are listed among the kinds, the rest of them (roads, city halls, apartments, homes) on the map only, by rule.
+**Gaps found**: Milton — 9 places with no sentence, one listed (Windsor Stables); Atlanta's Beltline Eastside Trail (Google type `route`) in no kind, so on the map only; thin kinds (< 4) — Buford Outdoors 2 / Shopping 2, Cumming Groceries 1, Duluth Shopping 2, Sugar Hill Shopping 1 / Groceries 2, Atlanta Shopping 3, Suwanee and Woodstock Groceries 3.
+**Fixed**: Milton `city:around milton-ga --notes` → 9 written. `aroundKind`: a nameless-type or `route` place named trail / greenway / riverwalk is outdoors (tested) → the Beltline lists in Outdoors on deploy.
+**Pipeline**:
+- `lib/cities/page-check.ts` (PURE, tested): `CITY_TOOLS`, `missingTools`, `cityPageGaps` → blocking (a Tool missing, no limits, no highlights, a highlight without a photo or a sentence) and notes (thin kinds).
+- `film:review live --city`: before `putOnShow`, Tools from `cityLinks` + limits — missing → not put on show; after, the page as `fetchCityAround` serves it — a missing sentence runs `city:around <slug> --notes` and re-checks; still not whole → said, exit 1. Thin kinds are printed.
+- `city:around --notes`: link + notes, no known-place lookups (no Google spend).
+- Playbook §: going on show.
+**Not done**: thin kinds not filled — `city:around <slug> --fill` costs Google lookups (≈ 4¢ a place, ≤ 25 a city); awaits his word.
+
 ## 2026-12-12 05:00 UTC — phase963.3: Woodstock on show (v2, 532da26c); its Tools get Redfin, Trulia, Homes.com
 
 **Objective**: owner on v2: 「上线」, then 「结尾页的highlights tool都有了吗」.
