@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 05:30 UTC — phase963.2: Woodstock v2 without its map pins; the pipeline paints out pins it finds
+
+**Objective**: owner on the LaMa sample: 「可以 重新装配」 and 「以后检测到针 就用同样的方法修复」.
+**Woodstock v2**: the two cleaned files stored as new enhanced files (`…-nopin.jpg` beside the old ones; originals and old enhanced files untouched); `enhanced_path` / `enhanced_at` moved to them, `enhanced_meta.pins_removed` says from what. `--steps plan,generate,assemble --run 1645cdef --no-seedance`: 2 clips requeued and rendered locally (the render key follows `enhanced_at`), voices reused, 100 s, Stream ef34507c…, off air. Frames at 6/9/46/49 s: no pins. Page `demos/woodstock-city-review-v2`.
+**Pipeline**:
+- `lib/poi/map-pins.ts` (`PIN_RULES`, `pinsFromModel`, PURE, tested): the tagger's one call also returns `pins` — boxes [ymin, xmin, ymax, xmax] 0-1000 of a map pin drawn over the photo — kept in `ai_tags.pins` (≤4, none over a fifth of the frame). Tried with the full tag prompt on flash-lite: both Woodstock pins found within a few px of the hand-measured ones; 0 pins on 20 other Woodstock photos (signs, storefronts, a mosaic, a softball field).
+- `scripts/render-worker/unpin.py`: LaMa (`big-lama.pt`, torch hub cache) on a square crop around each pin; the hole is the pin's own shape (largest smooth patch in the model's box, holes filled, grown) — filling the whole box painted a ghost tree over the roof; falls back to the box. Only those pixels change.
+- `worker.py` enhance job: `pins_to_remove` (PURE, tested) takes a poi photo's pins when the source is the original (a reframed source keeps them); `unpin_files` runs `unpin.py` in `~/Workspace/Percho/.venv-lama` (`PERCHO_LAMA_PYTHON`) on the enhanced output before upload; `enhanced_meta.pins_removed` / `pins_error`. Without LaMa the photo is still enhanced, pins and all, with the reason. Listing (FMLS home) photos untouched.
+- `.venv-lama` made in the reference worktree (python3.12, torch 2.15, opencv-headless, numpy; gitignored).
+**Not done**: photos tagged before this have no `pins` — not re-tagged (films on show unchanged).
+**Next steps**: his look at v2; on 「上线」 `film:review live woodstock-ga --city`, then `community:safety --cities`.
+
 ## 2026-12-12 04:15 UTC — phase963.1: map pins taken out of two Woodstock photos, locally — sample page
 
 **Objective**: owner: 「能从照片里去掉定位针吗」, then 「本地做让我看看效果」.
