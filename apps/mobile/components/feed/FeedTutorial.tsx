@@ -36,9 +36,6 @@ interface FeedTutorialProps {
 	onDone: () => void;
 }
 
-/** Room the swipe step's words need above the card, to light the card. */
-const CARD_CAPTION_ROOM = 140;
-
 /** The windows a step lights on the card; none for a step not about it. */
 function windowsFor(
 	target: TutorialTarget,
@@ -73,10 +70,10 @@ function windowsFor(
 	switch (target) {
 		case "tab":
 			return [];
-		// The card lit, its words over it — where there is room above it for
-		// them; on a short screen the whole page stays dark, as before phase989.
+		// The swipe is the whole card's: no window, the words and the arrows in
+		// the middle of the page (phase994 — a lit card left no room for them).
 		case "card":
-			return card.y >= CARD_CAPTION_ROOM ? [card] : [];
+			return [];
 		// The row reads mute, thumbs-down, heart, share: the heart is one in
 		// from the corner when the card can be shared.
 		case "heart":

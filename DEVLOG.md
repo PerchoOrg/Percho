@@ -22,6 +22,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 16:56 UTC — phase994: the guides' words on a solid panel where they fit, Skip beside Next, the lit tab holds its word
+
+**Objective**: owner on the dev client, three screenshots of phase989's guides: 「guide里的文字错位了 标记的功能也没有准确覆盖 skip统一放置 很多overlap」 — the swipe step's words over the status bar, the place block and its Skip; the Agent tab's words under the status bar and over its buttons, Done on Look up a home; the lit You tab cutting its word off, its white ring invisible on the white bar; Skip top left on the feed, beside Next on the Agent tab.
+**Actions** (`apps/mobile`, JS):
+- `TutorialOverlay`: the words, dots, Skip and Next on one solid panel (`TUTORIAL_PANEL`), measured, then placed by `panelTop` (`lib/feed/tutorial.ts`, tested): the largest stretch the windows leave free — snug under a window near the top, over one near the foot, centred between two, centred with none, on the foot for a tab — clamped below the status bar (`insets.top` less where the page starts in the window) and above the foot. Skip always in the panel (not on the last step); the top-left Skip and `skipInFoot` gone.
+- `FeedTutorial`: the swipe step lights no window — its words and arrows mid-page.
+- `TabBar`: a lit tab is a column the bar's whole height (the word had fallen under the separate dimmed strip for the safe area), its ring the green.
+- Agent tab: a lit window at most 240 pt (the lists lit to about their first card).
+- `state/tutorial.ts`: `guideDone` / `agentDone` renamed `stepsDone` / `agentStepsDone`, so the owner — the only one who saw phase989's guides, which were not sent by update — sees the fixed ones.
+**Tests**: tsc 0; vitest 1441 (panelTop: under, over, clamped, between, centred, foot); biome clean.
+**Not seen on a device.** Merged, pulled into the reference worktree for Metro. Not OTA'd.
+
 ## 2026-12-12 16:55 UTC — phase993: the lookup answer puts the community first — Send and Explore side by side, the house below
 
 **Objective**: owner: 「look up后先展示community 两个button左右放置send 和explore 下方再放房子本身 已社区为主房子为辅」.
@@ -33,7 +45,8 @@ rotation, not on the way in.
 
 **Objective**: owner: 「同时用最新的build做一个dev client 1.1.2太老了」 — the dev client 1.1.2 (23) lacks 1.2.0's push modules (phase945).
 **Actions**: `app.json` buildNumber 34 → 35 (`appVersionSource` local; the development-testflight profile does not increment). `eas build --platform ios --profile development-testflight --non-interactive` from a clean checkout of main, ASC key env as phase457.1.
-**Next steps**: submit to TestFlight, add to `Internal`; never attach 35 to a store version — the next store build is 36 or higher.
+**Done**: EAS `56361ea7-ef16-41ee-a393-d75f7da87c97` FINISHED, **1.2.0 (35)** from main `ec3151f41`. `eas submit --profile production` (ASC key put in `eas.json` locally — submit refuses the env key non-interactively — and restored) → ASC build `d4b7caa9-66e4-413b-b593-8ecc336c7126` `VALID`, added to `Internal` (204).
+**Next steps**: the owner installs 35 from TestFlight (it replaces 1.1.2 (23); automatic updates off). Never attach 35 to a store version — the next store build is 36 or higher.
 
 ## 2026-12-12 16:41 UTC — phase991: the dev client opens again — push looks for its native side before loading
 

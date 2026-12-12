@@ -25,6 +25,13 @@ export type TutorialTarget =
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
 
+/**
+ * The panel the words sit on (phase994): solid, so they never read over what
+ * is under the dark page (owner, 2026-12-12: 「guide里的文字错位了 … 很多
+ * overlap」).
+ */
+export const TUTORIAL_PANEL = "rgba(22,24,23,0.97)";
+
 export interface TutorialStep {
 	target: TutorialTarget;
 	/** The tab a `tab` step lights, by its key in the bar. */
@@ -165,4 +172,63 @@ export function scrimPath(
 		);
 	}
 	return parts.join("");
+}
+
+/**
+ * Where the words' panel goes, as its top (phase994): in the largest stretch
+ * of the page the lit windows leave free — snug against the window it is
+ * about when that stretch is above or below them all, in the middle of a
+ * stretch between two — and never past `topLimit` (the status bar) or
+ * `bottomLimit`. `atFoot`: on the page's foot, over the tab it is about. No
+ * window: the middle of the page.
+ */
+export function panelTop({
+	holes,
+	panelHeight,
+	topLimit,
+	bottomLimit,
+	atFoot = false,
+	gap = 16,
+}: {
+	holes: readonly Box[];
+	panelHeight: number;
+	topLimit: number;
+	bottomLimit: number;
+	atFoot?: boolean;
+	gap?: number;
+}): number {
+	const clamp = (top: number) =>
+		Math.max(topLimit, Math.min(top, bottomLimit - panelHeight));
+	if (atFoot) return clamp(bottomLimit - panelHeight);
+	if (holes.length === 0) {
+		return clamp(topLimit + (bottomLimit - topLimit - panelHeight) / 2);
+	}
+	const sorted = [...holes].sort((a, b) => a.y - b.y);
+	type Stretch = {
+		from: number;
+		to: number;
+		place: "above" | "below" | "between";
+	};
+	const stretches: Stretch[] = [];
+	const first = sorted[0] as Box;
+	stretches.push({ from: topLimit, to: first.y - gap, place: "above" });
+	let reach = first.y + first.height;
+	for (const h of sorted.slice(1)) {
+		if (h.y > reach)
+			stretches.push({ from: reach + gap, to: h.y - gap, place: "between" });
+		reach = Math.max(reach, h.y + h.height);
+	}
+	stretches.push({ from: reach + gap, to: bottomLimit, place: "below" });
+	const room = (s: Stretch) => s.to - s.from;
+	const fits = stretches.filter((s) => room(s) >= panelHeight);
+	const pick = (fits.length > 0 ? fits : stretches).reduce((best, s) =>
+		room(s) > room(best) ? s : best,
+	);
+	const top =
+		pick.place === "above"
+			? pick.to - panelHeight
+			: pick.place === "below"
+				? pick.from
+				: pick.from + (room(pick) - panelHeight) / 2;
+	return clamp(top);
 }

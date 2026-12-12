@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scrimPath, tutorialSteps, union } from "./tutorial";
+import { panelTop, scrimPath, tutorialSteps, union } from "./tutorial";
 
 describe("tutorialSteps", () => {
 	const buyer = { shared: true, agent: false };
@@ -78,5 +78,40 @@ describe("scrimPath", () => {
 		expect(d).toContain("M28 10H32A18 18 0 0 1 50 28");
 		// A hole lower than twice the radius is rounded by half its height.
 		expect(d).toContain("M25 100H75A15 15 0 0 1 90 115");
+	});
+});
+
+describe("panelTop", () => {
+	const page = { topLimit: 60, bottomLimit: 760, panelHeight: 170, gap: 16 };
+
+	it("puts the words under a window near the top, snug against it", () => {
+		const heart = { x: 280, y: 150, width: 52, height: 52 };
+		expect(panelTop({ ...page, holes: [heart] })).toBe(150 + 52 + 16);
+	});
+
+	it("puts them over a window near the foot, snug against it", () => {
+		const explore = { x: 290, y: 620, width: 80, height: 70 };
+		expect(panelTop({ ...page, holes: [explore] })).toBe(620 - 16 - 170);
+	});
+
+	it("never under the status bar, nor past the foot", () => {
+		// No room on either side: the larger stretch, held inside the page.
+		const tall = { x: 10, y: 100, width: 370, height: 560 };
+		const top = panelTop({ ...page, holes: [tall] });
+		expect(top).toBeGreaterThanOrEqual(60);
+		expect(top + 170).toBeLessThanOrEqual(760);
+	});
+
+	it("goes between two windows at both ends of the page", () => {
+		const box = { x: 16, y: 70, width: 300, height: 44 };
+		const map = { x: 150, y: 700, width: 90, height: 44 };
+		const top = panelTop({ ...page, holes: [box, map] });
+		expect(top).toBeGreaterThan(70 + 44);
+		expect(top + 170).toBeLessThan(700);
+	});
+
+	it("sits in the middle with no window, and on the foot when told", () => {
+		expect(panelTop({ ...page, holes: [] })).toBe(60 + (700 - 170) / 2);
+		expect(panelTop({ ...page, holes: [], atFoot: true })).toBe(760 - 170);
 	});
 });

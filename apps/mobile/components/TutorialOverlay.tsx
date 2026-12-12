@@ -16,8 +16,14 @@
  * pressed by a finger that was aiming at "Next". A tap anywhere but Skip is
  * "Next" (owner, 2026-12-07: 「点击不是next的空白区域应该也可以进行下一步」);
  * Skip and Next are pressables of their own, so they take their taps first.
+ *
+ * Since phase994 (owner, 2026-12-12, on the phone: 「guide里的文字错位了 …
+ * skip统一放置 很多overlap」) the words sit on a solid panel, placed in the
+ * largest stretch the windows leave free and never under the status bar
+ * (`panelTop`, measured from the panel's own height), and Skip is always in
+ * the panel beside Next — no longer at the page's top left on the feed.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
 	type LayoutChangeEvent,
 	Pressable,
@@ -25,8 +31,14 @@ import {
 	Text,
 	View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { TUTORIAL_SCRIM, scrimPath } from "../lib/feed/tutorial";
+import {
+	TUTORIAL_PANEL,
+	TUTORIAL_SCRIM,
+	panelTop,
+	scrimPath,
+} from "../lib/feed/tutorial";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -40,8 +52,8 @@ export interface TutorialBox {
 
 /** Air between a control and the window's edge. */
 export const WINDOW_PAD = 8;
-/** Caption → window. */
-const CAPTION_GAP = 18;
+/** Panel → window, and panel → the page's edges. */
+const CAPTION_GAP = 16;
 
 /** A control's box, with the window's air around it. */
 export function padded(box: TutorialBox): TutorialBox {
@@ -63,7 +75,6 @@ export function TutorialOverlay({
 	index,
 	lastLabel,
 	skipLabel,
-	skipInFoot,
 	onNext,
 	onSkip,
 }: {
@@ -82,37 +93,36 @@ export function TutorialOverlay({
 	lastLabel: string;
 	/** What Skip says to a screen reader. */
 	skipLabel: string;
-	/**
-	 * Skip beside Next rather than at the top left: for a page that runs up
-	 * under the status bar and has a control of its own up there (Search).
-	 */
-	skipInFoot?: boolean;
 	onNext: () => void;
 	onSkip: () => void;
 }) {
+	const insets = useSafeAreaInsets();
+	const root = useRef<View>(null);
 	const [page, setPage] = useState({ width: 0, height: 0 });
+	/** How far down the window this page starts: the status bar may be over it. */
+	const [pageTop, setPageTop] = useState(0);
+	const [panelHeight, setPanelHeight] = useState(0);
 	const onLayout = (e: LayoutChangeEvent) => {
 		const { width, height } = e.nativeEvent.layout;
 		setPage({ width, height });
+		root.current?.measureInWindow((_x, y) => setPageTop(y));
 	};
 	const last = index >= dots.length - 1;
-	// The caption goes on whichever side of the windows has the room; in the
-	// middle when they are at both ends of the page.
-	const upper = holes.filter((h) => h.y + h.height / 2 < page.height / 2);
-	const caption =
-		holes.length === 0 || (upper.length > 0 && upper.length < holes.length)
-			? styles.captionMiddle
-			: upper.length > 0
-				? {
-						top: Math.max(...holes.map((h) => h.y + h.height)) + CAPTION_GAP,
-					}
-				: {
-						bottom:
-							page.height - Math.min(...holes.map((h) => h.y)) + CAPTION_GAP,
-					};
+	const top =
+		page.height > 0 && panelHeight > 0
+			? panelTop({
+					holes,
+					panelHeight,
+					topLimit: Math.max(CAPTION_GAP, insets.top - pageTop + 8),
+					bottomLimit: page.height - CAPTION_GAP,
+					atFoot: captionAtFoot ?? false,
+					gap: CAPTION_GAP,
+				})
+			: null;
 
 	return (
 		<View
+			ref={root}
 			style={styles.root}
 			onLayout={onLayout}
 			// Every touch on the page is the walk-through's while it is up,
@@ -145,26 +155,13 @@ export function TutorialOverlay({
 				/>
 			))}
 
-			{!skipInFoot && (
-				<Pressable
-					onPress={onSkip}
-					hitSlop={14}
-					accessibilityRole="button"
-					accessibilityLabel={skipLabel}
-					style={styles.skip}
-				>
-					<Text style={styles.skipText}>Skip</Text>
-				</Pressable>
-			)}
-
 			<View
 				style={[
-					styles.caption,
-					captionAtFoot
-						? // Just over the bar, so it stands over the tabs that are lit.
-							{ bottom: CAPTION_GAP }
-						: caption,
+					styles.panel,
+					// Drawn once its height is known, then where it fits.
+					top === null ? styles.unplaced : { top },
 				]}
+				onLayout={(e) => setPanelHeight(e.nativeEvent.layout.height)}
 			>
 				{arrows && (
 					<Text style={styles.arrows} accessibilityElementsHidden>
@@ -183,7 +180,7 @@ export function TutorialOverlay({
 						))}
 					</View>
 					<View style={styles.buttons}>
-						{skipInFoot && !last && (
+						{!last && (
 							<Pressable
 								onPress={onSkip}
 								hitSlop={14}
@@ -216,10 +213,17 @@ const styles = StyleSheet.create({
 		borderWidth: 2,
 		borderColor: "rgba(255,255,255,0.95)",
 	},
-	skip: { position: "absolute", top: 10, left: 20 },
 	skipText: { ...textStyles.body, color: "rgba(255,255,255,0.86)" },
-	caption: { position: "absolute", left: 24, right: 24 },
-	captionMiddle: { top: "34%" },
+	/** The words on a solid panel, so nothing under the dark page shows through them. */
+	panel: {
+		position: "absolute",
+		left: 16,
+		right: 16,
+		padding: 18,
+		borderRadius: 18,
+		backgroundColor: TUTORIAL_PANEL,
+	},
+	unplaced: { top: 0, opacity: 0 },
 	arrows: {
 		fontSize: 40,
 		lineHeight: 48,
@@ -238,7 +242,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginTop: 22,
+		marginTop: 16,
 	},
 	dots: { flexDirection: "row", gap: 6 },
 	buttons: { flexDirection: "row", alignItems: "center", gap: 22 },

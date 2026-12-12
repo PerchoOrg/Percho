@@ -12,10 +12,12 @@
  * went through `v1`. `v4` (phase785): four steps where there were seven
  * (`v3` was phase784's one page, taken back the same night).
  *
- * `guideDone` (phase989): the walk-through of one thing a step, which everyone
+ * `stepsDone` (phase989): the walk-through of one thing a step, which everyone
  * is shown once more — `done` is the four-step one they may have finished. A
  * field rather than a new key, so the Search tab's walk-through is not shown
- * again with it. `agentDone`: the Agent tab's own walk-through.
+ * again with it. `agentStepsDone`: the Agent tab's own walk-through. Both
+ * renamed from `guideDone` / `agentDone` in phase994, so the owner, the one
+ * person who had seen the first draw of them, sees the fixed one.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -24,7 +26,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 interface TutorialState {
 	done: boolean;
 	/** The one-thing-a-step walk-through (phase989), finished or skipped. */
-	guideDone: boolean;
+	stepsDone: boolean;
 	/** True once the persisted state has been read back from AsyncStorage. */
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
@@ -33,7 +35,7 @@ interface TutorialState {
 	searchDone: boolean;
 	finishSearch: () => void;
 	/** The Agent tab's walk-through (phase989), kept the same way. */
-	agentDone: boolean;
+	agentStepsDone: boolean;
 	finishAgent: () => void;
 	/**
 	 * What the tab bar shows while a walk-through is up (phase756): `null`
@@ -48,13 +50,13 @@ export const useTutorialStore = create<TutorialState>()(
 	persist(
 		(set) => ({
 			done: false,
-			guideDone: false,
+			stepsDone: false,
 			hydrated: false,
-			finish: () => set({ done: true, guideDone: true }),
+			finish: () => set({ done: true, stepsDone: true }),
 			searchDone: false,
 			finishSearch: () => set({ searchDone: true }),
-			agentDone: false,
-			finishAgent: () => set({ agentDone: true }),
+			agentStepsDone: false,
+			finishAgent: () => set({ agentStepsDone: true }),
 			barSpot: null,
 			setBarSpot: (spot) => set({ barSpot: spot }),
 		}),
@@ -63,9 +65,9 @@ export const useTutorialStore = create<TutorialState>()(
 			storage: createJSONStorage(() => AsyncStorage),
 			partialize: (s) => ({
 				done: s.done,
-				guideDone: s.guideDone,
+				stepsDone: s.stepsDone,
 				searchDone: s.searchDone,
-				agentDone: s.agentDone,
+				agentStepsDone: s.agentStepsDone,
 			}),
 			onRehydrateStorage: () => () => {
 				useTutorialStore.setState({ hydrated: true });
