@@ -22,6 +22,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 17:39 UTC — phase997: subtitles one full line, no punctuation; their baseline on Explore's word
+
+**Objective**: owner on Waterhaven's subtitles on the dev client: 「字幕距离下面的progress 和 explore保持一致 并且能不能尽量一行写满 不用逗号啥的」.
+**Actions**: `captions.split_line` rewritten — a new line only at a sentence's end or when the width (32 characters) runs out; commas, colons, full stops and dashes not shown (a decimal point, an apostrophe, a hyphen stay); a line does not end on a small word or half a name when moving it leaves the line ≥ 40% full; a spoken figure and the word it counts are one unit ("four hundred forty thousand dollars", up to 4 characters past the width), taking the next word only when no comma stands between; a last line under 40% is evened out with the one before. Tests 13. App: `CommunityFace` and `TourHero` draw one line (`numberOfLines=1`, shrinking to 0.8 before a cut); the card's line is lifted 5 pt so its baseline is Explore's word's (34 up), as the name's was (phase595).
+**Not done**: the phone's look; a film's lines are cut when it is voiced or backfilled — Waterhaven re-cut by the backfill, nothing else has cues yet.
+**Next steps**: restart the render workers; backfill Waterhaven again; his look; then the rest and the OTA on his word.
+
 ## 2026-12-12 17:55 UTC — phase996: the Saved tab signed out / empty — demo B built
 
 **Objective**: owner picked B off `/demos/saved-signin-v1` (「b」).

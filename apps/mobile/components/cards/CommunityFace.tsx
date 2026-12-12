@@ -295,6 +295,10 @@ const PLACE_RIGHT_WITH_HIDE = placeRight(4);
  * narrowest phone. Past that it is cut.
  */
 const NAME_MIN_SCALE = 0.6;
+/** A subtitle line that runs past the width shrinks this far, then is cut. */
+const SUBTITLE_MIN_SCALE = 0.8;
+/** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
+const SUBTITLE_LIFT = 5;
 
 interface CommunityFaceProps {
 	card: CommunityCardV3;
@@ -1040,13 +1044,16 @@ export function CommunityFace({
 				]}
 			>
 				{subtitles.length > 0 ? (
-					// The narrator's words where the name was (phase990), two
-					// lines at most — the worker cuts a phrase to fit them. Between
-					// two lines the place is empty.
+					// The narrator's words where the name was (phase990), one line
+					// filled to the width (phase997) — the worker cuts the lines to
+					// fit; one that runs over shrinks a little rather than wrap.
+					// Between two spoken lines the place is empty.
 					<View style={styles.subtitleBox} pointerEvents="none">
 						<Text
 							style={styles.subtitle}
-							numberOfLines={2}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={SUBTITLE_MIN_SCALE}
 							accessibilityLiveRegion="polite"
 						>
 							{subtitle?.text ?? ""}
@@ -1507,13 +1514,16 @@ const styles = StyleSheet.create({
 		marginBottom: 6,
 	},
 	/**
-	 * The subtitles' place (phase990): two lines tall whatever is said, so the
-	 * words sit on one bottom edge and nothing jumps between phrases. 16 pt,
-	 * white over the card's scrim with a shadow for a bright picture — the
-	 * owner's pick off `/demos/film-subtitles-v2`.
+	 * The subtitles' place (phase990): one line, 16 pt, white over the card's
+	 * scrim with a shadow for a bright picture — the owner's pick off
+	 * `/demos/film-subtitles-v2`. Its baseline is Explore's word's (phase997;
+	 * owner: 「字幕距离下面的progress 和 explore保持一致」), as the name's was
+	 * (phase595): the block ends 24 up, the word's baseline is 34 up, and a
+	 * 16/21 line sets its baseline about 5 above its box.
 	 */
 	subtitleBox: {
-		minHeight: 42,
+		minHeight: 21,
+		marginBottom: SUBTITLE_LIFT,
 		justifyContent: "flex-end",
 	},
 	subtitle: {

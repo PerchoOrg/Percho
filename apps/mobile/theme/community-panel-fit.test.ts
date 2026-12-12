@@ -125,9 +125,7 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		// One line, and a long name gives up size before letters (owner,
 		// 2026-11-27: 「名字太长两行不好看 控制在一行」; 2026-09-07: smaller
 		// size, not a cut). It wrapped to two lines from 2026-08-22.
-		// The only two-line text is the subtitles in the name's place (phase990).
-		expect(SRC.match(/numberOfLines=\{2\}/g)?.length ?? 0).toBe(1);
-		expect(SRC).toMatch(/style=\{styles\.subtitle\}\s+numberOfLines=\{2\}/);
+		expect(SRC).not.toContain("numberOfLines={2}");
 		expect(SRC).toContain("minimumFontScale={NAME_MIN_SCALE}");
 	});
 

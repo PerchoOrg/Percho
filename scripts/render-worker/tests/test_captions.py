@@ -6,7 +6,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "render-worker"))
 
-from captions import MAX_CHARS, film_narration, line_cues, split_line  # noqa: E402
+from captions import FIGURE_SLACK, MAX_CHARS, film_narration, line_cues, split_line  # noqa: E402
 
 WOODSTOCK = (
     "Woodstock is an 1897 railroad city ranked first in Georgia, "
@@ -14,14 +14,16 @@ WOODSTOCK = (
 )
 
 
-def test_a_line_is_cut_at_its_punctuation():
-    assert split_line(WOODSTOCK, 64) == [
-        "Woodstock is an 1897 railroad city ranked first in Georgia,",
-        "where Woodstock Downtown puts townhomes beside the tracks.",
+def test_each_line_is_filled_to_the_width_without_punctuation():
+    assert split_line(WOODSTOCK) == [
+        "Woodstock is an 1897 railroad",
+        "city ranked first in Georgia",
+        "where Woodstock Downtown puts",
+        "townhomes beside the tracks",
     ]
 
 
-def test_no_phrase_is_longer_than_two_lines_and_no_word_is_lost():
+def test_no_line_is_wider_than_one_line_and_no_word_is_lost():
     line = (
         "Waterhaven anchors daily life around a brick clubhouse, swimming pool, and "
         "dedicated tennis and pickleball courts. Stone fire pits gather neighbors "
@@ -29,23 +31,32 @@ def test_no_phrase_is_longer_than_two_lines_and_no_word_is_lost():
         "residential comfort pairs seamlessly with immediate access to quiet "
         "neighborhood waters."
     )
-    phrases = split_line(line)
-    assert all(len(p) <= MAX_CHARS for p in phrases)
-    assert " ".join(phrases) == line
+    lines = split_line(line)
+    assert all(len(x) <= MAX_CHARS for x in lines)
+    assert " ".join(lines).split() == [w.strip(",.") for w in line.split()]
 
 
-def test_a_short_opening_is_shown_with_what_follows():
-    phrases = split_line("Here, residential comfort pairs seamlessly with immediate access to quiet waters.")
-    assert phrases[0].startswith("Here, residential")
+def test_a_new_line_starts_with_each_sentence():
+    assert split_line("It is quiet. It is near.") == ["It is quiet", "It is near"]
 
 
-def test_a_sentence_ends_its_phrase():
-    assert split_line("It is quiet. It is near.") == ["It is quiet.", "It is near."]
+def test_commas_and_dashes_are_not_shown_but_a_decimal_point_is():
+    assert split_line("Trails, a pond — and 2.5 acres.") == ["Trails a pond and 2.5 acres"]
 
 
-def test_a_figure_stays_with_what_it_counts():
-    phrases = split_line("From Parkview at Towne Lake, downtown Atlanta is about forty minutes off-peak and an hour at rush.")
-    assert not any(p.endswith("forty") for p in phrases)
+def test_a_line_does_not_end_on_a_small_word_or_half_a_name():
+    lines = split_line(
+        "From Cumming City Center murals and Community Cup to The Ridge Steakhouse "
+        "and Costco, GA-400 sits three minutes away."
+    )
+    assert not any(x.split()[-1] in {"and", "to", "the", "a"} for x in lines)
+    assert "Community Cup" in " | ".join(lines).replace(" | ", " ")
+    assert not any(x.endswith("Community") for x in lines)
+
+
+def test_a_last_word_alone_is_evened_out_with_the_line_before():
+    lines = split_line("Stone fire pits gather neighbors outside beside multi-story townhouses framing green outdoor space.")
+    assert len(lines[-1].split()) > 1
 
 
 def test_phrases_share_the_lines_time_by_their_letters():
@@ -86,10 +97,11 @@ def test_cues_copied_from_another_cut_are_replaced_or_dropped():
     assert "cues" not in film_narration(old, [])
 
 
-def test_a_long_clause_is_cut_to_fit_beside_the_buttons():
-    assert split_line(WOODSTOCK) == [
-        "Woodstock is an 1897 railroad",
-        "city ranked first in Georgia,",
-        "where Woodstock Downtown puts",
-        "townhomes beside the tracks.",
-    ]
+def test_a_spoken_figure_stays_on_one_line():
+    lines = split_line(
+        "At The Woodlands, median home value nears four hundred forty thousand dollars, "
+        "topping Georgia's. Median income tops one hundred three thousand, beating Georgia's."
+    )
+    assert "four hundred forty thousand dollars" in lines
+    assert any("one hundred three thousand" in x for x in lines)
+    assert all(len(x) <= MAX_CHARS + FIGURE_SLACK for x in lines)

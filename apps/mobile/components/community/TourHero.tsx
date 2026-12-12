@@ -767,12 +767,14 @@ export function TourHero(props: TourHeroProps) {
 								</View>
 							)}
 							{spoken && (
-								// Two lines tall whatever is said, so the label under it
-								// does not jump between phrases.
+								// One line, as on the card (phase997); a line's height
+								// whatever is said, so the label under it stays put.
 								<View style={styles.subtitleBox} pointerEvents="none">
 									<Text
 										style={styles.subtitle}
-										numberOfLines={2}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={0.8}
 										accessibilityLiveRegion="polite"
 									>
 										{spoken.text}
@@ -943,7 +945,7 @@ const styles = StyleSheet.create({
 	},
 	footLeft: { flexShrink: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
 	/** The subtitles, as the feed card draws them (phase990). */
-	subtitleBox: { minHeight: 42, justifyContent: "flex-end" },
+	subtitleBox: { minHeight: 21, justifyContent: "flex-end" },
 	subtitle: {
 		fontSize: 16,
 		lineHeight: 21,
