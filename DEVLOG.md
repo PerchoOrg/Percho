@@ -22,6 +22,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 08:17 UTC — phase988: the address lookup asks for the house under `useHomesOn`, not `LISTINGS_IN_APP`
+
+**Objective**: owner after phase981.1: 「没看到这个改动」.
+**Found**: his phone (store 1.1.4, update `01a2694a…` = phase979.4's group `80066660`, which carries phase981) looked up "850 lake medlock" twice at 08:14 UTC; the server answers that with the house — but `lookupUrl` appended `LISTINGS_FLAG`, and `LISTINGS_IN_APP` is false in every store build, so the app asked with `listings=0` and the server left `forSale` (and `home`) out. My live checks had been sent without `listings=0` — not what the app sends.
+**Actions**: `lookupUrl(q, from, keep, homes)` sends `listings=1|0` from `useHomesOn()` (true for everyone since phase562 — the rule the filmed homes already follow); `fetchLookup` takes `homes`; `/lookup/result` waits for `useHomesOn()` and `useLookupPreview` passes it. `LISTINGS_IN_APP` still governs Search's own results and the map. No server change.
+**Checks**: app tsc 0, vitest 1425 passed, biome clean; `curl …/api/mobile/lookup?q=850 lake medlock&from=agent&keep=0&listings=1` → `forSale` $750,000, 8 photos; with `listings=0` → null (what his phone got).
+**Learnings**: check an endpoint live with the app's own URL (`lookupUrl`), flags included.
+**Next steps**: OTA on his word.
+
 ## 2026-12-12 08:16 UTC — phase987: demo — the opening questions in a row, the guide one thing at a time, a guide for the Agent tab
 
 **Objective**: owner after phase979.4: 「刚开始这几个问题请连着问 选择之后自动滑下一个」 and 「之前guide说一次展示多个按钮 不好 一次一个 你重新做 agent页面要教」 (reverses his phase785 pick A of `/demos/tutorial-v1`, which lit neighbouring controls together).

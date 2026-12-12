@@ -61,6 +61,8 @@ export async function fetchLookup(
 	q: string,
 	from: "agent" | "search",
 	keep: boolean,
+	/** `useHomesOn()`: whether the house itself may be shown. */
+	homes: boolean,
 ): Promise<LookupResult | null> {
 	const { data } = await supabase()
 		.auth.getSession()
@@ -69,7 +71,7 @@ export async function fetchLookup(
 	const abort = new AbortController();
 	const t = setTimeout(() => abort.abort(), ANSWER_WITHIN_MS);
 	try {
-		const res = await fetch(lookupUrl(q, from, keep), {
+		const res = await fetch(lookupUrl(q, from, keep, homes), {
 			signal: abort.signal,
 			...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
 		});
