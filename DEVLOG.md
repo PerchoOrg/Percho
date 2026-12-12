@@ -22,6 +22,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-12 04:15 UTC — phase963.1: map pins taken out of two Woodstock photos, locally — sample page
+
+**Objective**: owner: 「能从照片里去掉定位针吗」, then 「本地做让我看看效果」.
+**Found**: both pinned photos are `community_site` photos (from the city's sites), not FMLS — v1's page called them FMLS; corrected. 6c3d8439 (Woodstock Downtown, red pin) and 2676a992 (Parkview at Towne Lake, white pin).
+**Tried**: OpenCV `inpaint` (Telea) on a colour-picked pin mask — a visible smear, not shown. LaMa (`big-lama.pt`, already cached in `~/.cache/torch/hub/checkpoints` since 2026-08) in a throwaway venv (`/tmp/lama-venv`, torch 2.15, CPU): roof, driveway and trees filled in; only the mask's pixels replaced. Free.
+**Page**: `demos/woodstock-pin-removal-v1` — close-ups and whole photos before/after. Nothing written to Storage or the film.
+**Next steps**: on his word, store each cleaned photo as a new file (original kept), point the film at it, `plan,generate,assemble --no-seedance` (two clips, voices reused) → v2.
+
 ## 2026-12-12 00:20 UTC — phase963: Woodstock by the city pipeline — off air, review page
 
 **Objective**: owner: 「跑」 — one more `research` on run 1645cdef, then the film.
