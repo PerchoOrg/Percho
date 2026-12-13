@@ -290,48 +290,6 @@ export type Database = {
           },
         ]
       }
-      agent_waitlist_signups: {
-        Row: {
-          brokerage: string
-          created_at: string
-          email: string
-          id: string
-          ip_address: string | null
-          license_number: string | null
-          mls_association: string
-          name: string
-          phone: string
-          source: string
-          user_agent: string | null
-        }
-        Insert: {
-          brokerage: string
-          created_at?: string
-          email: string
-          id?: string
-          ip_address?: string | null
-          license_number?: string | null
-          mls_association: string
-          name: string
-          phone: string
-          source?: string
-          user_agent?: string | null
-        }
-        Update: {
-          brokerage?: string
-          created_at?: string
-          email?: string
-          id?: string
-          ip_address?: string | null
-          license_number?: string | null
-          mls_association?: string
-          name?: string
-          phone?: string
-          source?: string
-          user_agent?: string | null
-        }
-        Relationships: []
-      }
       agents: {
         Row: {
           bio: string | null
@@ -2497,59 +2455,6 @@ export type Database = {
           },
         ]
       }
-      k12_school_reviews: {
-        Row: {
-          gs_review_id: string | null
-          id: string
-          review_date: string | null
-          review_text: string | null
-          reviewer_type: string | null
-          school_id: string
-          school_response: string | null
-          scraped_at: string | null
-          source: string
-          star_rating: number | null
-          topical_ratings: Json | null
-          would_recommend: boolean | null
-        }
-        Insert: {
-          gs_review_id?: string | null
-          id?: string
-          review_date?: string | null
-          review_text?: string | null
-          reviewer_type?: string | null
-          school_id: string
-          school_response?: string | null
-          scraped_at?: string | null
-          source?: string
-          star_rating?: number | null
-          topical_ratings?: Json | null
-          would_recommend?: boolean | null
-        }
-        Update: {
-          gs_review_id?: string | null
-          id?: string
-          review_date?: string | null
-          review_text?: string | null
-          reviewer_type?: string | null
-          school_id?: string
-          school_response?: string | null
-          scraped_at?: string | null
-          source?: string
-          star_rating?: number | null
-          topical_ratings?: Json | null
-          would_recommend?: boolean | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "k12_school_reviews_school_id_fkey"
-            columns: ["school_id"]
-            isOneToOne: false
-            referencedRelation: "k12_schools"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       k12_schools: {
         Row: {
           address: string | null
@@ -3877,44 +3782,6 @@ export type Database = {
           },
         ]
       }
-      photos: {
-        Row: {
-          caption: string | null
-          category: string | null
-          created_at: string
-          id: string
-          listing_id: string
-          sort_order: number
-          storage_url: string
-        }
-        Insert: {
-          caption?: string | null
-          category?: string | null
-          created_at?: string
-          id?: string
-          listing_id: string
-          sort_order?: number
-          storage_url: string
-        }
-        Update: {
-          caption?: string | null
-          category?: string | null
-          created_at?: string
-          id?: string
-          listing_id?: string
-          sort_order?: number
-          storage_url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "photos_listing_id_fkey"
-            columns: ["listing_id"]
-            isOneToOne: false
-            referencedRelation: "listings"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       poi_photos: {
         Row: {
           ai_model: string | null
@@ -4068,57 +3935,6 @@ export type Database = {
             columns: ["subject_box_by"]
             isOneToOne: false
             referencedRelation: "agents"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      poi_traffic: {
-        Row: {
-          congestion_ratio: number | null
-          destination_label: string | null
-          duration_actual_s: number | null
-          duration_free_s: number | null
-          fetched_at: string
-          id: string
-          listing_id: string
-          poi_id: string | null
-          time_bucket: string
-        }
-        Insert: {
-          congestion_ratio?: number | null
-          destination_label?: string | null
-          duration_actual_s?: number | null
-          duration_free_s?: number | null
-          fetched_at?: string
-          id?: string
-          listing_id: string
-          poi_id?: string | null
-          time_bucket: string
-        }
-        Update: {
-          congestion_ratio?: number | null
-          destination_label?: string | null
-          duration_actual_s?: number | null
-          duration_free_s?: number | null
-          fetched_at?: string
-          id?: string
-          listing_id?: string
-          poi_id?: string | null
-          time_bucket?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "poi_traffic_listing_id_fkey"
-            columns: ["listing_id"]
-            isOneToOne: false
-            referencedRelation: "listings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "poi_traffic_poi_id_fkey"
-            columns: ["poi_id"]
-            isOneToOne: false
-            referencedRelation: "pois"
             referencedColumns: ["id"]
           },
         ]
@@ -4344,56 +4160,6 @@ export type Database = {
           user_agent?: string | null
         }
         Relationships: []
-      }
-      review_events: {
-        Row: {
-          action: string
-          ai_prediction: Json | null
-          created_at: string
-          entity_ref: Json
-          entity_type: string
-          human_note: string | null
-          human_value: Json | null
-          id: number
-          listing_id: string
-          reason_tags: string[] | null
-          reviewer_id: string | null
-        }
-        Insert: {
-          action: string
-          ai_prediction?: Json | null
-          created_at?: string
-          entity_ref: Json
-          entity_type: string
-          human_note?: string | null
-          human_value?: Json | null
-          id?: number
-          listing_id: string
-          reason_tags?: string[] | null
-          reviewer_id?: string | null
-        }
-        Update: {
-          action?: string
-          ai_prediction?: Json | null
-          created_at?: string
-          entity_ref?: Json
-          entity_type?: string
-          human_note?: string | null
-          human_value?: Json | null
-          id?: number
-          listing_id?: string
-          reason_tags?: string[] | null
-          reviewer_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "review_events_listing_id_fkey"
-            columns: ["listing_id"]
-            isOneToOne: false
-            referencedRelation: "listings"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       saved_communities: {
         Row: {
