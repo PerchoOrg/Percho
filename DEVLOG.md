@@ -26,7 +26,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-13 05:20 UTC — phase1022.5: Decatur, Dallas, Smyrna cut off air — review page; Brookhaven planned — board
+## 2026-12-13 05:41 UTC — phase1022.5: Decatur, Dallas, Smyrna cut off air — review page; Brookhaven planned — board
 
 **Actions**: render workers restarted (all nine, 21:01 local; the two `processing` enhance rows are August leftovers). Decatur re-assembled on phase1022.4: its Life section "cut, not kept" (413 again) and the film finished — assembly b3d2057f, Stream 55ada123…, 19 shots, 93 s. Review page `demos/city-wave1-review-v1`: Decatur 93 s, Dallas b0c285aa 104 s, Smyrna e498d2e7 104 s, all off air. Brookhaven: research re-run (owner 「brookhaven重跑」) answered whole this time — run 195d802c, 11 lines, 212 words, 106 s; `plan` re-run on phase1022.3 left out 77a62bb4 (City Centre's rooftop event) and 4e6fe7bc (Village Place's patio) for people → 23 shots. Board `demos/city-wave1-board-v3`.
 **Tried and reverted**: a frame-width floor on the city views the film opens on (Brookhaven's line 1 opens on a 1923 × 906 night aerial, ~509 px across in 9:16). It would also have refused Hoschton's opener (1024 × 681, ~383 px), which the owner approved on show — so it is his call, not a rule.
