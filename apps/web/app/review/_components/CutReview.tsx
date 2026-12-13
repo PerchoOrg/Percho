@@ -21,13 +21,13 @@ export function CutReview({ board }: { board: BoardDetail }) {
     setError(null);
     const r = await boardAction(board.id, body);
     setBusy(false);
-    if (r.ok) router.push('/review');
+    if (r.ok) router.push('/review?q=watch');
     else setError(r.error ?? 'failed');
   };
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-        <Link href="/review" className="text-ink2">
+        <Link href="/review?q=watch" className="text-ink2">
           ← Queue
         </Link>
         <span className="font-semibold text-[17px]">

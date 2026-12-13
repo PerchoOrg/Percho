@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 22:20 UTC — phase1039: /review on a phone — the five queues as count tiles, one queue at a time
+
+**Objective**: owner, phone screenshot of `/review`: 「admin review界面在手机上看不出几个queues 再增加一下易用程度 尽量简单明了让人一看就会」. On a phone the five columns stacked, so To review's 71 cards hid Fixing / Rendering / To watch / On show below them; the pill said "70 waiting" while the column said 71 (the pill left out a board another reviewer held).
+**Actions**: `apps/web/app/review/page.tsx` — the "Queue · N waiting" pill and the five stacked columns are replaced by five count tiles at the top (To review, Fixing, Rendering, To watch, On show; `?q=<key>`, To review by default), one line under them saying what to do in that queue ("Your turn. Open a board, tap any photo that is wrong, then Pass or Send back." / "Nothing to do. The Mac is …"), an Activity link on the same line, and only the chosen queue's cards below (1 column on a phone, 2–4 wider). A count is green on the two queues that wait on a person (To review, To watch) when it is above 0. Boards held by someone else sort last. `CutReview.tsx` returns to `?q=watch` instead of To review; the Dashboard's (phase1038) "cuts to watch" and "on the Mac" links open `?q=watch` / `?q=rendering`.
+**Decisions**: the same tiles at every width rather than tiles on a phone and columns on a desktop — one layout, and a 71-card column was no easier to read on a desktop either. Cards themselves unchanged.
+**Checked**: tsc (app + scripts) clean, biome clean on `app/review`. The tiles and cards rendered from the page's own components with made-up boards, the app's Tailwind config, headless Chrome at 390 px and 1280 px: all five tiles fit on one row at 390 px. Not yet seen on production signed in.
+**Next steps**: after the merge, open `percho.co/review` on the phone.
+
 ## 2026-12-13 22:15 UTC — phase1038: the admin Dashboard after two weeks of releases — what it got wrong, what waits on someone, spend, the website
 
 **Objective**: owner 「结合最新的功能发布 重新审查admin dashboard里有没有需要增加或者减少的数据」, then 「全做」 to the four packages I proposed (A: fix wrong counts / add what needs only the page; B: spend; C: question answers + first-open choice from the app; D: website visits).
