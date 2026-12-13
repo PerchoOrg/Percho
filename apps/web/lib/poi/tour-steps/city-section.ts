@@ -256,10 +256,10 @@ export async function runCitySection(
       sb,
       places.flatMap((p) => p.photos.map((ph) => ph.id)),
     );
-    if (last) lines = withClosing(lines, closingReserve(places, blanked), short);
+    if (last) lines = withClosing(lines, closingReserve(places, blanked, city.name), short);
     // The opening and closing pictures are settled over the section alone:
     // a section in the middle has neither.
-    const settled = settleEnds(lines, places, short, blanked);
+    const settled = settleEnds(lines, places, short, blanked, city.name);
     lines = settled.map((l, i) => ({
       ...l,
       shots: (first && i === 0) || (last && i === settled.length - 1) ? l.shots : lines[i]?.shots,

@@ -72,8 +72,32 @@ export function describesNoPlace(description: string): boolean {
     // the river at Azalea Park" stood in for the park (phase859).
     /^\W*(a |an |the |two |several |a group of |a flock of )?(canada )?(geese|goose|ducks?|swans?|herons?|birds?|deer|turtles?|squirrels?|dogs?|horses?)\b/i.test(
       description,
+    ) ||
+    // A sign, a marker or a scoreboard is not the place it stands at
+    // (phase1022): Hoschton's depot line played its historical marker, Dacula
+    // opened its history on the "Historic Downtown Dacula" sign, and Archer
+    // High was a scoreboard at night. A building with a sign on it stays.
+    /^\W*(a |an |the )?([\w'’-]+ ){0,5}(sign|marker|scoreboard)\b/i.test(description) ||
+    // A drawing of a place is not a photograph of it: Roswell's and Atlanta's
+    // films each played an architect's rendering, and Hoschton's general views
+    // were measured drawings of a log house.
+    /\b(drawing|blueprint|floor plans?|renderings?|rendered image|artist['’]s impression|illustration|diagram)\b/i.test(
+      description,
     )
   );
+}
+
+/**
+ * The fewest pixels across a 9:16 frame cut from a photo may keep (phase1022).
+ * Legacy Knoll Middle's only photo was a 1400 × 400 banner — 225 pixels across
+ * once cut to the frame — held twelve seconds under its line.
+ */
+export const MIN_FRAME_PX = 320;
+
+/** Whether a photo of this size fills a 9:16 frame; an unmeasured one passes. PURE. */
+export function fillsTheFrame(width: number | null, height: number | null): boolean {
+  if (!width || !height) return true;
+  return Math.min(width, (height * 9) / 16) >= MIN_FRAME_PX;
 }
 
 /**
@@ -85,8 +109,17 @@ export function describesNoPlace(description: string): boolean {
  * so what the tagger saw is enough to keep the photo out. PURE.
  */
 export function describesPeople(description: string): boolean {
-  return /\b(people|person|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
-    description,
+  return (
+    /\b(people|person|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
+      description,
+    ) ||
+    // An event is its crowd, whatever the description leaves out (phase1022):
+    // "A classic car show taking place in front of the Hoschton City Hall" was
+    // a man up close, under the film's "#1" card.
+    /\b(car show|parade|ceremony|graduation|tournament)\b/i.test(description) ||
+    /\b(game|match|event|festival|concert|market|fair) (taking place|in progress|under ?way)\b/i.test(
+      description,
+    )
   );
 }
 
@@ -272,7 +305,9 @@ export async function readCityPhotoPool(
                 ? 'people in the picture'
                 : describesNoPlace(tags.description)
                   ? 'traffic, a gas station or a sign — not a place'
-                  : undefined;
+                  : !fillsTheFrame(r.width_px, r.height_px)
+                    ? 'too small to fill the frame'
+                    : undefined;
     return {
       id: r.id,
       poiId: r.poi_id,

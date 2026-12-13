@@ -22,6 +22,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 02:55 UTC — phase1022: city expansion plan in three waves; six review findings made rules; `tour:batch --city`
+
+**Objective**: owner: 「这个thread你需要批量做city扩展 先review一下最近的进度以及改进 然后做增长计划」, then on the plan: 「波次可以 / 听你的建议 / 补规则 / 可以」.
+**State read** (database + the `fmls:stats` cache, 374,434 sales to 2026-11): 18 cities on show, Flowery Branch paused in `shots` (run 3aea0b5f). By FMLS mailing city the 18 hold 52.9% of the last twelve months' sold volume ($18.5B of $34.9B) and 42.5% of the sales. Phase 1's twenty still lack Decatur, Acworth, Dallas, Brookhaven, Smyrna. A clean city run is 40–65 min; ~$3 a city by my estimate.
+**Plan he approved** (ranked by twelve-month sold volume, not phase729's five-year community volume):
+- Wave 1 (6): Flowery Branch (resume), Decatur, Acworth, Dallas, Smyrna, Brookhaven → ~62%. New counties for the page links: DeKalb, Paulding.
+- Wave 2 (8): Gainesville, Kennesaw, Loganville, Sandy Springs, Powder Springs, Snellville, Lilburn, Mableton → ~72%. New: Walton.
+- Wave 3 (11): Douglasville, Cartersville, Dawsonville, McDonough, Conyers, Covington, Stone Mountain, Monroe, Jefferson, Lithonia, Winder → ~80%. New: Douglas, Bartow, Dawson, Henry, Rockdale, Newton, Barrow.
+- Decatur, Stone Mountain, Lithonia: the film is the city itself, not its mailing area (his 「听你的建议」).
+- Each wave: links first, `tour:batch --city` to the plan, ONE board page for the wave, his photo notes, render, 「上线」.
+**Rules** (each found on Hoschton / Dacula / Woodstock / Braselton reviews; all before or after the one draft, none a refusal):
+- `photo-pool.ts`: a sign, a marker or a scoreboard as the subject, and a drawing or rendering, are not a place (`describesNoPlace`); an event is its crowd — "car show … taking place" (`describesPeople`); a photo whose 9:16 frame keeps under 320 px is not offered (`fillsTheFrame` — Legacy Knoll Middle's 1400 × 400 banner).
+- `city-script.ts`: `homesFirst` / `showsHomes` — a neighbourhood's photos of homes are what a Homes line is offered when it has two (cards sat over a pool cabana, a clubhouse car park, a monument sign); `cityViews` — the film opens on a view of the city itself when there is one (general views, or any wide view whose description names the city / downtown), the writer told so and `settleEnds` holding it, and `closingReserve` counts those views; the Commute is told "from <city>", never from a subdivision, pictures roads → centre → a neighbourhood's aerial unnamed (prompt; `commuteFromANeighbourhood` notes a miss); lines 14–21 words (the old "16 to 24 × 10–11" allowed 264 words against a 220 budget — Hoschton 250 words / 122 s, Dacula 258 / 124 s) and `lineToDrop` takes a line out of a three-line section while the cut runs past 116 s; `schoolsRule` marks a school with one photo and has it share a line.
+- Tests: 9 new cases; `city-script`, `highlights`, `city-section` suites pass.
+**`tour:batch --city`**: research → plan, two cities at a time, nothing rendered, then prints the `film:review board` command; `--city --render` runs plan → generate → assemble → page, off air, `--no-seedance`. It takes the reference worktree's `.env.local` and `.venv-render` Python itself (the stale-workspace-env trap of phase956 / 1017). A failed city stops with its line; the others go on.
+**Not solved, said plainly**: school photos are a supply problem — Hoschton's four schools had two usable photos between them (their sites serve flyers and portraits; Google held one) — the rule only stops a single photo being held a whole line. The commute has no pictures of its own in a small town; the rule changes what is said and which photo is preferred, not what exists. No blur measure was added (the scoreboard is caught by its description).
+**Issues**: on main before this change — `pnpm typecheck` fails in `packages/shared/src/lookup.ts` (no `URL`, two implicit any), `pnpm lint` has 21 errors in files this phase does not touch, and `devlog-order.test.ts` fails on phase1016.1 sitting below phase1017. Not fixed here. `film_targets.city_id` is unset for 15 cities that now have rows (the list is his decision; not re-applied).
+**Next steps**: `city:add` Decatur, Acworth, Dallas, Smyrna, Brookhaven; resume Flowery Branch from `shots`; wave 1's board to him. Before 「上线」: `COUNTY_LINKS` for DeKalb and Paulding, `REDFIN_CITIES` rows, each URL opened first.
+
 ## 2026-12-12 22:40 UTC — phase1021: thin kinds on a city's page are filled when it goes on show; a place whose photos were never tagged is tagged
 
 **Objective**: owner on phase1020's "thin kinds … `--fill` awaits his word": 「为啥少 为啥要我人工批准补？这不在管线里吗？」

@@ -23,6 +23,19 @@
  *     builds the owner's review page and `pnpm film:review live <slug…>` puts
  *     a film on show, on his word.
  *
+ * City films (phase1022 — owner on the expansion plan: 「波次可以」):
+ *   pnpm tour:batch <city-slug…> --city
+ *     each city (added first with `pnpm city:add`) from research to `plan`,
+ *     two at a time, nothing rendered: `pnpm film:review board <name>
+ *     <slug…> --city` then shows the owner every film's photos in order
+ *     (phase1017 — he reviews the photos before the render).
+ *   pnpm tour:batch <city-slug…> --city --render
+ *     plan → generate → assemble → page for cities whose boards he has seen,
+ *     off air, no new Seedance clip.
+ *   A city whose step fails stops there with its line (never retried); the
+ *   others go on. The environment is the reference worktree's: a workspace's
+ *   own `.env.local` goes stale (Canton lost a run to one, phase956).
+ *
  * Options: --parallel N (default 3) for plan → assemble, which the render
  * workers bound; --api-parallel N (default 6) for research → tag, which only
  * waits on Gemini and Places; --logs <dir> (default /tmp/tour-batch); --fresh
@@ -33,12 +46,36 @@
  * Runs as service role from scripts/admin/, invoked by hand (CLAUDE.md §3).
  */
 import { spawn } from 'node:child_process';
-import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
 const FIRST_HALF = 'research,resolve,photos,ingest,listings,schools,tag,around';
 const SECOND_HALF = 'plan,generate,explore,assemble';
+/** A city film up to its plan — what the board shows — and from there to its page. */
+const CITY_TO_PLAN = 'research,resolve,profile,photos,ingest,listings,tag,shots,tag,script,plan';
+const CITY_RENDER = 'plan,generate,assemble,page';
+/** The worktree whose `.env.local` and render Python are kept current. */
+const REFERENCE = path.join(homedir(), 'Workspace', 'Percho');
+
+/**
+ * The reference worktree's environment for every variable this shell lacks,
+ * and its render Python (the `fingerprint` step needs Pillow).
+ */
+function referenceEnv() {
+  const file = path.join(REFERENCE, '.env.local');
+  if (existsSync(file)) {
+    for (const m of readFileSync(file, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
+      const [, name, value] = m;
+      if (name && value !== undefined && !process.env[name]) {
+        process.env[name] = value.trim().replace(/^"|"$/g, '');
+      }
+    }
+  }
+  const python = path.join(REFERENCE, '.venv-render', 'bin', 'python');
+  if (!process.env.PERCHO_PYTHON && existsSync(python)) process.env.PERCHO_PYTHON = python;
+}
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -80,14 +117,17 @@ async function main() {
   const argv = process.argv.slice(2);
   const triage = argv.includes('--triage');
   const fresh = argv.includes('--fresh');
-  const parallel = Number(flag(argv, 'parallel') ?? 3);
-  const apiParallel = Number(flag(argv, 'api-parallel') ?? 6);
+  const city = argv.includes('--city');
+  const render = argv.includes('--render');
+  if (city) referenceEnv();
+  const parallel = Number(flag(argv, 'parallel') ?? (city ? 2 : 3));
+  const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : 6));
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
   const valued = new Set([flag(argv, 'parallel'), flag(argv, 'api-parallel'), flag(argv, 'logs')]);
   const slugs = argv.filter((a) => !a.startsWith('--') && !valued.has(a));
   if (slugs.length === 0) {
     console.error(
-      'Usage: pnpm tour:batch <slug…> [--triage] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]',
+      'Usage: pnpm tour:batch <slug…> [--triage] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]\n       pnpm tour:batch <city-slug…> --city [--render]',
     );
     process.exit(1);
   }
@@ -102,11 +142,15 @@ async function main() {
     const s = stepLines(path.join(logs, `${slug}.log`));
     const failed = Object.entries(s).find(([, v]) => v.startsWith('FAILED'));
     const ok = code === 0 && !failed;
-    if (ok && stage === 'first' && !triage) return true;
+    if (ok && stage === 'first' && !triage && !city) return true;
     const line = ok
-      ? triage
-        ? `tag ${s.tag ?? '?'}`
-        : `plan ${s.plan ?? '?'} | explore ${s.explore ?? '?'} | ${s.assemble ?? '?'}`
+      ? city
+        ? stage === 'first'
+          ? `script ${s.script ?? '?'} | plan ${s.plan ?? '?'}`
+          : `${s.assemble ?? '?'} | page ${s.page ?? '?'}`
+        : triage
+          ? `tag ${s.tag ?? '?'}`
+          : `plan ${s.plan ?? '?'} | explore ${s.explore ?? '?'} | ${s.assemble ?? '?'}`
       : `FAILED at ${failed?.[0] ?? 'start'}: ${(failed?.[1] ?? `exit ${code}`).slice(0, 160)}`;
     results.set(slug, { ok, line });
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${slug} — ${line}`);
@@ -122,6 +166,8 @@ async function main() {
         '--steps',
         steps,
         ...(fresh ? ['--fresh'] : []),
+        // A city's cut is always off air, and buys no new Seedance clip.
+        ...(city ? ['--city', '--no-seedance'] : []),
         // Every batch film is cut off air (phase841): the owner reviews it on
         // `pnpm film:review page` and `… live` puts it on show.
         ...(steps === SECOND_HALF ? ['--off-air'] : []),
@@ -154,6 +200,24 @@ async function main() {
       await new Promise((r) => setTimeout(r, 2_000));
     }
   };
+  if (city) {
+    // One stage a call: to the plan (the board is next), or the render.
+    const queue = [...slugs];
+    const worker = async () => {
+      for (let slug = queue.shift(); slug; slug = queue.shift()) {
+        const code = await tour(slug, render ? CITY_RENDER : CITY_TO_PLAN);
+        finish(slug, code, render ? 'second' : 'first');
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(render ? parallel : apiParallel, slugs.length) }, worker),
+    );
+    const ready = slugs.filter((s) => results.get(s)?.ok);
+    if (!render && ready.length > 0) {
+      console.log(`\nnext: pnpm film:review board <name> ${ready.join(' ')} --city`);
+    }
+    return;
+  }
   await Promise.all([
     ...Array.from({ length: firstRunning }, first),
     ...(triage ? [] : Array.from({ length: Math.min(parallel, slugs.length) }, second)),

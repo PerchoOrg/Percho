@@ -11,6 +11,7 @@ import {
   copiesOf,
   describesNoPlace,
   describesPeople,
+  fillsTheFrame,
   fingerprintDistance,
   sceneGroups,
   streetWithPassersBy,
@@ -212,6 +213,40 @@ describe('describesNoPlace', () => {
     // Roswell's City Hall line played its floor directory (phase872).
     expect(describesNoPlace('Directory sign for Roswell City Hall')).toBe(true);
   });
+  it('refuses a sign, a marker, a scoreboard or a drawing as the place (phase1022)', () => {
+    expect(describesNoPlace('Historical marker sign for the Hoschton Train Depot')).toBe(true);
+    expect(describesNoPlace('Historic Downtown Dacula sign located by railroad tracks')).toBe(true);
+    expect(
+      describesNoPlace('Stone entrance monument sign for the Creekside Village community'),
+    ).toBe(true);
+    expect(describesNoPlace('illuminated scoreboard at Archer High School stadium at night')).toBe(
+      true,
+    );
+    expect(
+      describesNoPlace('Architectural elevation drawing of the Old Block House in Hoschton'),
+    ).toBe(true);
+    expect(describesNoPlace('Architectural rendering of the new Concourse D')).toBe(true);
+    // A building with a sign on it is still the building.
+    expect(
+      describesNoPlace(
+        'Exterior view of Dacula Middle School featuring the brick facade and a marquee sign.',
+      ),
+    ).toBe(false);
+    expect(
+      describesNoPlace(
+        'The historic train depot in Hoschton, Georgia, featuring its signature hanging name sign.',
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('fillsTheFrame (phase1022)', () => {
+  it('refuses a banner too short for a 9:16 frame, keeps a listing aerial', () => {
+    expect(fillsTheFrame(1400, 400)).toBe(false);
+    expect(fillsTheFrame(1024, 575)).toBe(true);
+    expect(fillsTheFrame(800, 1023)).toBe(true);
+    expect(fillsTheFrame(null, null)).toBe(true);
+  });
 });
 
 describe('streetWithPassersBy (phase872)', () => {
@@ -252,6 +287,13 @@ describe('describesPeople', () => {
     expect(describesPeople('Several players on an artificial turf soccer field')).toBe(true);
     expect(describesPeople('Rowing crews and kayakers on the river beside a boardwalk')).toBe(true);
     expect(describesPeople('Children at a playground with a parent')).toBe(true);
+  });
+  it('takes an event for its crowd (phase1022)', () => {
+    expect(
+      describesPeople('A classic car show taking place in front of the Hoschton City Hall building.'),
+    ).toBe(true);
+    expect(describesPeople('A farmers market in progress on the town green')).toBe(true);
+    expect(describesPeople('A stage on the event lawn beside the depot')).toBe(false);
   });
   it('leaves a place on its own alone', () => {
     expect(describesPeople('A visitor center beside a pond with a wooden deck')).toBe(false);
