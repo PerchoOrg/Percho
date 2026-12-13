@@ -5,8 +5,9 @@
  * 2026-12-03 (phase603, owner's review of the console): six tabs, and /admin
  * opens on the Dashboard.
  *   - Home Tour is gone, tab and pages: homes are filmed by
- *     `scripts/admin/fmls-home-tour.ts`, and the page's tag / Seedance steps
- *     are ones the FMLS licence does not allow on a live home.
+ *     `scripts/admin/fmls-home-tour.ts` (itself removed in phase1026, when
+ *     the home-tour pipeline was retired), and the page's tag / Seedance
+ *     steps are ones the FMLS licence does not allow on a live home.
  *   - Reviews is gone as a tab: the Dashboard lists them, the ones waiting
  *     first, with Approve and Hide (held for approval again since phase631).
  *   - Worker reads "Mac mini", Usage reads "Dashboard".

@@ -23,9 +23,6 @@ import sys
 # path -> why it stays though nothing reaches it
 KEPT = {
     "apps/web/lib/mls/sync-worker.ts": "docs/mls-integration/go-live.md is written around it; goes with the mls_* tables",
-    "apps/web/lib/poi/listing-tour-steps/plan.ts": "home-tour pipeline, retired as a whole (phase1023 plan, stage D)",
-    "apps/web/lib/poi/listing-tour-steps/tag.ts": "home-tour pipeline, retired as a whole (phase1023 plan, stage D)",
-    "apps/web/lib/poi/listing-tour-steps/job-state.ts": "home-tour pipeline, retired as a whole (phase1023 plan, stage D)",
 }
 
 IMPORT = re.compile(r"""(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+)['"]([^'"]+)['"]""")

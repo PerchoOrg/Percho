@@ -43,7 +43,7 @@ if (!URL || !KEY)
 
 const sb = createClient(URL, KEY);
 
-/** Timestamped, like `rerun-home-tours.ts` — these lines are read against the
+/** Timestamped — these lines are read against the
  *  render worker's own log, which is where the renders themselves report. */
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 

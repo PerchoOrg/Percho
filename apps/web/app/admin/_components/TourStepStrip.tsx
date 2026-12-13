@@ -33,10 +33,8 @@ export type StepName =
   // Photos from the community's own website. Community tour only — a home
   // already has its photos.
   | 'ingest'
-  // Also the HOME tour's first step, where it is the only fetch there is: a
-  // community FETCHES photos and then tags them, a home arrives with them
-  // (apps/web/lib/poi/listing-tour-steps/tag.ts). On the community tour it
-  // also runs the initial filter — see `tour-steps/tag.ts`.
+  // On the community tour it also runs the initial filter — see
+  // `tour-steps/tag.ts`.
   | 'tag'
   | 'plan'
   | 'generate'
