@@ -25,6 +25,7 @@ import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { type CityLimits, cityToCarry } from '../../apps/web/lib/communities/city-of-point.js';
 import {
   type CoverPhotoTags,
   type CoverShot,
@@ -159,6 +160,23 @@ export type ExploreResult =
 
 export async function runExplore(sb: SupabaseClient, slug: string): Promise<ExploreResult> {
   const notes: string[] = [];
+  // The city on the card is the one the community is inside (phase1034),
+  // set before the page's links and figures are read from it.
+  {
+    const { data: row } = await sb
+      .from('communities')
+      .select('id, city, lat, lng')
+      .eq('slug', slug)
+      .single();
+    const { data: limits } = await sb.from('cities').select('name, boundary');
+    if (row) {
+      const city = cityToCarry(row, (limits ?? []) as CityLimits[]);
+      if (city && city !== row.city) {
+        await sb.from('communities').update({ city }).eq('id', row.id);
+        notes.push(`city ${row.city ?? '—'} → ${city} (inside its limits)`);
+      }
+    }
+  }
   const applied = await withLock(async () => {
     for (const name of ['community:values', 'community:highway', 'community:safety']) {
       const r = script(name, [slug]);

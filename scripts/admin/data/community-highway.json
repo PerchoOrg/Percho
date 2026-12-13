@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-12",
+  "asOf": "2026-12-13",
   "communities": {
     "aberdeen-2": {
       "road": "GA-400",
@@ -25,6 +25,16 @@
       "road": "GA-400",
       "minutes": 9,
       "miles": 4.8
+    },
+    "atlanta-country-club": {
+      "road": "I-75",
+      "minutes": 12,
+      "miles": 5.3
+    },
+    "avalon": {
+      "road": "GA-400",
+      "minutes": 3.8,
+      "miles": 1.6
     },
     "avensong": {
       "road": "GA-400",
@@ -61,6 +71,11 @@
       "minutes": 8.2,
       "miles": 3.5
     },
+    "chateau-elan": {
+      "road": "I-85",
+      "minutes": 9.2,
+      "miles": 2.6
+    },
     "chattahoochee-river-club": {
       "road": "GA-400",
       "minutes": 13.7,
@@ -71,10 +86,25 @@
       "minutes": 12.5,
       "miles": 5.7
     },
+    "creekstone-estates": {
+      "road": "GA-400",
+      "minutes": 7.9,
+      "miles": 3.2
+    },
+    "crooked-creek-3": {
+      "road": "GA-400",
+      "minutes": 8.3,
+      "miles": 3.7
+    },
     "del-webb-at-chateau-elan": {
       "road": "I-85",
       "minutes": 10.4,
       "miles": 5
+    },
+    "eagle-watch-2": {
+      "road": "I-575",
+      "minutes": 10.6,
+      "miles": 4.3
     },
     "echelon": {
       "road": "GA-400",
@@ -85,6 +115,16 @@
       "road": "I-85",
       "minutes": 16.1,
       "miles": 8
+    },
+    "evanshire": {
+      "road": "I-85",
+      "minutes": 6.9,
+      "miles": 3.8
+    },
+    "glen-abbey": {
+      "road": "GA-400",
+      "minutes": 10.7,
+      "miles": 3.8
     },
     "governors-preserve": {
       "road": "I-575",
@@ -106,10 +146,20 @@
       "minutes": 2.5,
       "miles": 0.9
     },
+    "hamilton-mill": {
+      "road": "I-85",
+      "minutes": 4.8,
+      "miles": 2.4
+    },
     "harlow-east": {
       "road": "GA-400",
       "minutes": 4.9,
       "miles": 2.1
+    },
+    "harmony-on-the-lakes": {
+      "road": "I-575",
+      "minutes": 9.4,
+      "miles": 4.6
     },
     "harvest-park": {
       "road": "I-85",
@@ -140,6 +190,16 @@
       "road": "GA-400",
       "minutes": 15.1,
       "miles": 7.3
+    },
+    "horseshoe-bend": {
+      "road": "GA-400",
+      "minutes": 9.5,
+      "miles": 4.7
+    },
+    "indian-hills": {
+      "road": "I-75",
+      "minutes": 13.3,
+      "miles": 6.2
     },
     "iveybrooke-townhomes": {
       "road": "GA-400",
@@ -181,6 +241,11 @@
       "minutes": 5.8,
       "miles": 2.4
     },
+    "morningview": {
+      "road": "I-85",
+      "minutes": 8.4,
+      "miles": 3.7
+    },
     "northbrooke-cumming": {
       "road": "GA-400",
       "minutes": 12,
@@ -190,6 +255,11 @@
       "road": "GA-400",
       "minutes": 8.2,
       "miles": 3.9
+    },
+    "olde-atlanta-club": {
+      "road": "GA-400",
+      "minutes": 15.9,
+      "miles": 7.5
     },
     "overlook-at-peachtree-corners": {
       "road": "I-285",
@@ -206,6 +276,11 @@
       "minutes": 7.8,
       "miles": 5.3
     },
+    "polo-golf-country-club": {
+      "road": "GA-400",
+      "minutes": 9.2,
+      "miles": 3.9
+    },
     "reunion-country-club": {
       "road": "I-985",
       "minutes": 10.9,
@@ -221,6 +296,11 @@
       "minutes": 7.1,
       "miles": 3.6
     },
+    "rivermont": {
+      "road": "GA-400",
+      "minutes": 10.6,
+      "miles": 4.6
+    },
     "rivermoore-park": {
       "road": "I-85",
       "minutes": 9.9,
@@ -235,6 +315,16 @@
       "road": "GA-400",
       "minutes": 4.3,
       "miles": 2.2
+    },
+    "seven-oaks": {
+      "road": "GA-400",
+      "minutes": 10.2,
+      "miles": 4.8
+    },
+    "soleil": {
+      "road": "I-575",
+      "minutes": 12.7,
+      "miles": 5.6
     },
     "st-ives": {
       "road": "GA-400",
@@ -261,10 +351,30 @@
       "minutes": 4.9,
       "miles": 2
     },
+    "the-country-club-of-the-south": {
+      "road": "GA-400",
+      "minutes": 13.1,
+      "miles": 6.1
+    },
+    "the-falls-of-autry-mill": {
+      "road": "GA-400",
+      "minutes": 10.5,
+      "miles": 5.2
+    },
+    "the-manor": {
+      "road": "GA-400",
+      "minutes": 12.6,
+      "miles": 6.5
+    },
     "the-view-at-shiloh-ridge": {
       "road": "I-75",
       "minutes": 4.6,
       "miles": 1.9
+    },
+    "towne-mill": {
+      "road": "I-575",
+      "minutes": 10.9,
+      "miles": 4.6
     },
     "towne-village-at-suwanee-dam": {
       "road": "I-985",
@@ -285,6 +395,11 @@
       "road": "GA-400",
       "minutes": 11.5,
       "miles": 5.3
+    },
+    "village-at-deaton-creek": {
+      "road": "I-85",
+      "minutes": 5.8,
+      "miles": 3.2
     },
     "wards-crossing": {
       "road": "GA-400",
@@ -321,6 +436,11 @@
       "minutes": 15.2,
       "miles": 7.5
     },
+    "willow-springs": {
+      "road": "GA-400",
+      "minutes": 7.6,
+      "miles": 3.3
+    },
     "windermere": {
       "road": "GA-400",
       "minutes": 12.7,
@@ -330,6 +450,11 @@
       "road": "GA-400",
       "minutes": 2.8,
       "miles": 0.9
+    },
+    "woodlands-3": {
+      "road": "I-575",
+      "minutes": 12.1,
+      "miles": 6
     },
     "woodlands-at-chateau-elan": {
       "road": "I-85",

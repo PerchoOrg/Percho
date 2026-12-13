@@ -26,6 +26,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 07:30 UTC — phase1034: community batch 1 rendered — 25 films off air, review page; a community's city is the one it is inside
+
+**Objective**: owner 「可以」 on board v2 (phase1031): render the five; with the twenty already rendering, all of batch 1 to a review page.
+**Render**: `tour:batch <20> --render` and `tour:batch <5> --render --parallel 2`, off air, 25 ready, 0 failed; 14–23 shots, 55–66 s. `community:audit` on the 25: complete 25, warnings 13 — "no own home-value estimate" (`community:values`: the county parcel service answered 403 for Chateau Elan, Evanshire, Hamilton Mill, Morningview, 503 for Horseshoe Bend; the rest found no parcels). The card's price is the FMLS range, not this estimate. Claude ledger $55.97 of $330.
+**Found (checklist step 1, the city)**: 7 of the 25 rows carried the postal city of a community inside another city's limits — Country Club of the South, The Falls of Autry Mill, Rivermont, Seven Oaks (Alpharetta → Johns Creek), The Manor, Crooked Creek (Alpharetta → Milton), Avalon (Atlanta → Sandy Springs). 11 lie inside no limits (unincorporated: Hamilton Mill, Eagle Watch, Indian Hills …) and keep their postal city.
+**Code**: `lib/communities/city-of-point.ts` (`cityOfPoint`, `cityToCarry`, 3 tests) on `lib/geo/point-in-polygon`; `community-explore-step.ts` sets the row's city to the city whose limits hold it before the page is built, and notes the change as a warning. The checklist's hand step is now the pipeline's.
+**Actions**: `pnpm tour <slug> --steps explore` for the seven — each "city X → Y (inside its limits)", pages rebuilt (28–30 links). Narration read for the old city names: none (Avalon's "Roswell Mill" is the place). Data files from the runs' `explore` steps committed (`community-highway.json`, `community-safety.json`, `community-values.json`).
+**Page**: `demos/community-batch1-films-v1` — the 25 off-air cuts with shot order and narration.
+**Next steps**: his look; `film:review live <slug…>` on his word; batch 2 from `film:queue`.
+
 ## 2026-12-13 06:24 UTC — phase1033: the admin console in the site's look
 
 **Objective**: owner on the review-console sample: 「可以 喜欢这个新的风格 和landing一致 全站都改成这个」. The public site (`(site)/site.css`) was already white and one green; the admin console (44 files) and `watch/` were the last on the cream "Aman" palette.

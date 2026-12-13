@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-12",
+  "asOf": "2026-12-13",
   "communities": {
     "aberdeen-2": {
       "county": "Forsyth",
@@ -27,6 +27,12 @@
       "county": "Fulton",
       "homes": 61,
       "median": 369100,
+      "taxYear": 2023
+    },
+    "avalon": {
+      "county": "Fulton",
+      "homes": 133,
+      "median": 197300,
       "taxYear": 2023
     },
     "avensong": {
@@ -70,10 +76,28 @@
       "median": 796340,
       "taxYear": 2026
     },
+    "creekstone-estates": {
+      "county": "Forsyth",
+      "homes": 306,
+      "median": 1418955,
+      "taxYear": 2027
+    },
+    "crooked-creek-3": {
+      "county": "Fulton",
+      "homes": 642,
+      "median": 639800,
+      "taxYear": 2023
+    },
     "edinburgh": {
       "county": "Gwinnett",
       "homes": 393,
       "median": 1215000
+    },
+    "glen-abbey": {
+      "county": "Fulton",
+      "homes": 517,
+      "median": 747000,
+      "taxYear": 2023
     },
     "grand-cascades": {
       "county": "Forsyth",
@@ -157,6 +181,12 @@
       "median": 401900,
       "taxYear": 2023
     },
+    "olde-atlanta-club": {
+      "county": "Forsyth",
+      "homes": 266,
+      "median": 741195,
+      "taxYear": 2027
+    },
     "palisades-at-sawnee-village": {
       "county": "Forsyth",
       "homes": 33,
@@ -169,6 +199,18 @@
       "median": 674690,
       "taxYear": 2026
     },
+    "polo-golf-country-club": {
+      "county": "Forsyth",
+      "homes": 955,
+      "median": 805820,
+      "taxYear": 2027
+    },
+    "rivermont": {
+      "county": "Fulton",
+      "homes": 218,
+      "median": 422750,
+      "taxYear": 2023
+    },
     "riverwalk-3": {
       "county": "Fulton",
       "homes": 271,
@@ -180,6 +222,12 @@
       "homes": 110,
       "median": 674650,
       "taxYear": 2026
+    },
+    "seven-oaks": {
+      "county": "Fulton",
+      "homes": 592,
+      "median": 652950,
+      "taxYear": 2023
     },
     "st-ives": {
       "county": "Fulton",
@@ -197,6 +245,24 @@
       "county": "Gwinnett",
       "homes": 886,
       "median": 1712000
+    },
+    "the-country-club-of-the-south": {
+      "county": "Fulton",
+      "homes": 732,
+      "median": 1064450,
+      "taxYear": 2023
+    },
+    "the-falls-of-autry-mill": {
+      "county": "Fulton",
+      "homes": 471,
+      "median": 824900,
+      "taxYear": 2023
+    },
+    "the-manor": {
+      "county": "Fulton",
+      "homes": 239,
+      "median": 1638800,
+      "taxYear": 2023
     },
     "towne-village-at-suwanee-dam": {
       "county": "Gwinnett",
@@ -231,6 +297,12 @@
       "county": "Gwinnett",
       "homes": 418,
       "median": 845700
+    },
+    "willow-springs": {
+      "county": "Fulton",
+      "homes": 712,
+      "median": 541150,
+      "taxYear": 2023
     },
     "windermere": {
       "county": "Forsyth",
