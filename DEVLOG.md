@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 21:12 UTC — phase1022.16: Dec 11–13 cost $354 — search queries and Text Search; city research on Opus; a ledger of Maps calls
+
+**Objective**: owner's billing screenshots (Cloud Billing, Dec 11–13): $354.48 — Gemini API $219.90 (largest SKU "Generate content search query gemini 4 paid" $85.50, 39%) and Places API (New) $134.58 (Text Search Enterprise $75.11, 56%). Owner: 「都做 切换」 to (1) city research on Claude Opus, (2) a ledger of Google Maps calls.
+**Why research cost more than I priced it**: a grounded Gemini 4 call bills each search query it makes; Carbon's research runs many (Villa Rica's hit the tool-call limit and answered nothing). Over ~45 city researches in three days that is ≈ $1.9 a city in queries on top of ≈ $0.8 in tokens. Monitoring's `search_request_usage` counts requests, not queries — it read 126.
+**(1)** The six wave-4 cities whose research had failed or not run (Villa Rica, Fairburn, Stockbridge, Grayson, Dahlonega, Calhoun) research with `GEMINI_CITY_RESEARCH_MODEL=claude-opus-5-5` (`askClaude`, `withSearchBudget`: ≤25 searches + 15 fetches, a hard cap), two at a time, while Gemini is still 402; the rest of each run waits for Gemini. Set per run, not as the code default: the Anthropic credit (≈ $225 left under the $330 cap) expires about 2026-12-14, after which rule 0 is back.
+**(2)** `recordPlaces(method)` in `google-places.ts` (and `drive-times.ts` for Routes) writes `{at, method, step, place}` to `~/.config/percho/places-ledger.jsonl`; `run-community-tour.ts` sets `PERCHO_STEP` / `PERCHO_PLACE` per step, so a spawned `city:around` inherits them.
+**Not done, and why**: dropping `rating` / `userRatingCount` from the Text Search mask would move it from Enterprise to Pro (~$3 less per 1,000, ≈ $6 of the $75) but the around page's stars, `fill-places` ranking and the community's "top-rated nearby" read them. Fewer searches is the lever; the ledger shows which step makes them.
+
 ## 2026-12-13 20:21 UTC — phase1022.15: where the money went — Google usage read with gcloud; five photos a place; a $300 budget alert
 
 **Objective**: owner: 「好像交了100又花没了 你登陆给我好好查查哪里花的」 → 「你用我的帐号密码登录 或者gccloud 查！」, then on the findings 「改成每个地点抓5个 / 好 / 好 / 跑！」.

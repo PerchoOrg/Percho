@@ -12,6 +12,7 @@
  * Two calls a place, four places a Georgia city: at the traffic-aware price,
  * at most about twelve cents a city.
  */
+import { recordPlaces } from '@/lib/poi/google-places';
 
 const ROUTES_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 const TIMEOUT_MS = 20_000;
@@ -73,6 +74,7 @@ async function route(
   key: string,
 ): Promise<{ seconds: number; metres: number }> {
   const point = (p: LatLng) => ({ location: { latLng: { latitude: p.lat, longitude: p.lng } } });
+  recordPlaces('ComputeRoutes');
   const res = await fetch(ROUTES_URL, {
     method: 'POST',
     headers: {

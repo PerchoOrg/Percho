@@ -1,3 +1,6 @@
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
 /**
  * Google Places API (New) client — server-side only.
  *
@@ -118,6 +121,33 @@ function apiKey(): string {
  * calls, 60s for a photo binary — a 2400px JPEG is ~1.7 MB, well inside that
  * on any working connection.
  */
+/**
+ * One line per Google Maps call in a JSONL ledger on the Mac (phase1022.15 —
+ * owner on Dec 11–13's $134.58 of Places, $75 of it Text Search: 「都做」).
+ * Which step and which place made it: `PERCHO_STEP` / `PERCHO_PLACE`, set by
+ * the tour runner. Never throws; nothing on Vercel or under tests.
+ */
+const PLACES_LEDGER =
+  process.env.PERCHO_PLACES_LEDGER ?? join(homedir(), '.config', 'percho', 'places-ledger.jsonl');
+
+export function recordPlaces(method: string): void {
+  if (process.env.VERCEL || process.env.VITEST) return;
+  try {
+    mkdirSync(dirname(PLACES_LEDGER), { recursive: true });
+    appendFileSync(
+      PLACES_LEDGER,
+      `${JSON.stringify({
+        at: new Date().toISOString(),
+        method,
+        step: process.env.PERCHO_STEP ?? null,
+        place: process.env.PERCHO_PLACE ?? null,
+      })}\n`,
+    );
+  } catch {
+    // no ledger on this machine
+  }
+}
+
 const JSON_TIMEOUT_MS = 20_000;
 const MEDIA_TIMEOUT_MS = 60_000;
 
@@ -146,6 +176,7 @@ export async function searchNearby(input: NearbySearchInput): Promise<PlaceResul
     },
   };
 
+  recordPlaces('SearchNearby');
   const res = await fetch(`${PLACES_BASE}/places:searchNearby`, {
     method: 'POST',
     headers: {
@@ -181,6 +212,7 @@ export async function searchText(
   query: string,
   bias?: { center: { lat: number; lng: number }; radiusMeters: number },
 ): Promise<PlaceResult[]> {
+  recordPlaces('SearchText');
   const res = await fetch(`${PLACES_BASE}/places:searchText`, {
     method: 'POST',
     headers: {
@@ -229,6 +261,7 @@ export async function locateText(
   query: string,
   within: { low: { lat: number; lng: number }; high: { lat: number; lng: number } },
 ): Promise<{ lat: number; lng: number; label: string } | null> {
+  recordPlaces('SearchText (location only)');
   const res = await fetch(`${PLACES_BASE}/places:searchText`, {
     method: 'POST',
     headers: {
@@ -284,6 +317,7 @@ export type PhotoBlob = {
  * no photo of.
  */
 export async function getPlaceWebsite(placeId: string): Promise<string | null> {
+  recordPlaces('GetPlace (website)');
   const res = await fetch(`${PLACES_BASE}/places/${placeId}`, {
     headers: { 'X-Goog-Api-Key': apiKey(), 'X-Goog-FieldMask': 'websiteUri' },
     signal: AbortSignal.timeout(JSON_TIMEOUT_MS),
@@ -308,6 +342,7 @@ export async function getPlaceDetails(placeId: string): Promise<PlaceResult | nu
   // spell out `/places:searchText`. Without the `places/` segment this 404s,
   // and the old bare `return null` turned that into "this POI has no photos"
   // (2026-08-17: every backfilled POI came back empty and nothing said why).
+  recordPlaces('GetPlace');
   const res = await fetch(`${PLACES_BASE}/places/${placeId}`, {
     headers: {
       'X-Goog-Api-Key': apiKey(),
@@ -343,6 +378,7 @@ export async function fetchPhotoBinary(
   if (!opts.maxHeightPx && !opts.maxWidthPx) params.set('maxHeightPx', '2400');
 
   const url = `${PLACES_BASE}/${photoName}/media?${params.toString()}`;
+  recordPlaces('GetPhotoMedia');
   const res = await fetch(url, {
     headers: { 'X-Goog-Api-Key': apiKey() },
     signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS),

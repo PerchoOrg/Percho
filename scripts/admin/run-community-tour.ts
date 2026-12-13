@@ -466,6 +466,9 @@ async function main() {
     if (!run) throw new Error(`run ${runId} vanished`);
 
     const startedAt = Date.now();
+    // Which step and place each Google Maps call is for (`recordPlaces`, phase1022.15).
+    process.env.PERCHO_STEP = step;
+    process.env.PERCHO_PLACE = slug;
     process.stdout.write(`${step} … `);
     let result: unknown;
     switch (step) {
