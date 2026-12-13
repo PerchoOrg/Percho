@@ -26,6 +26,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 05:05 UTC — phase1029.1: community batch 1 — 25 films planned, one storyboard for the owner
+
+**Objective**: phase1029's batch 1 to the board: the other 24 after Chateau Elan, nothing rendered.
+**Actions**: `GEMINI_RESEARCH_MODEL=claude-opus-5-5 GEMINI_VO_MODEL=claude-opus-5-5 pnpm tour:batch <24> --board` from ws2 (6 wide) — 24 ok, 0 failed. `film:review board community-board-batch1-v1 <25>` → `demos/community-board-batch1-v1`.
+**Results**: 14–23 shots, 62–76 s of picture; in-community shots 6–8 for 21 of 25. Thin: Country Club of the South 2 (both Google — no FMLS community photo), Towne Mill 3, Avalon 3. Soleil's six own shots are all Google. Every plan holds 2 Seedance shots (~$0.28 a film at render, ~$7 for 25). No pin or words left on any planned photo. Claude: $55.32 of the $330 cap after the batch (~$1.00 a community).
+**Noticed, not changed (his review first)**:
+- The narration places schools inside the community that are miles off — "located in the heart of the community" (Chateau Elan's Duncan Creek Elementary 2.2 mi, Avalon's Dunwoody Springs 1.3 mi), "located within the community" (Towne Mill's / Soleil's Cherokee High 2.7–3.4 mi, Country Club of the South's Johns Creek High 2.9 mi). Candidate rule: a place's line may not put it in the community unless it is the community's own.
+- Avalon is the 30350 neighbourhood by the river (Sandy Springs side), not the Avalon development in Alpharetta; its row's city reads Atlanta. Card city to check before it goes on show.
+- Towne Mill and Soleil (Canton) share The Mill on Etowah, Northside Hospital Cherokee, Teasley Middle and Cherokee High with the same photos.
+**Next steps**: his notes per community → rules with tests → re-plan; `tour:batch <approved> --render`; `film:review page`, then `live` on his word.
+
 ## 2026-12-13 04:37 UTC — phase1022.3: the owner's notes on wave 1's board made rules; Flowery Branch and Acworth re-boarded; Decatur, Dallas, Smyrna rendering
 
 **Objective**: owner on `demos/city-wave1-board-v1`: 「fb - 第六张图有人 第11张图全是字 都不行 / d - 渲 / a - 25糊了 26人物照片不好看 / d - 渲 / s - 渲」, and 「brookhaven重跑」.
