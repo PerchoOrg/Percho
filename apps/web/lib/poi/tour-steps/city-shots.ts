@@ -28,6 +28,7 @@ import { haversineMeters } from '@/lib/geo/distance';
 import { ADMINISTRATIVE_TYPES } from '../community-tour';
 import { CITY_SCOPE } from '../entity-scope';
 import { searchText } from '../google-places';
+import { matchStoredPlace, storedPlacesNear } from '../stored-places';
 import { fetchPhotosForPoi } from '../poi-actions-core';
 import { isReligiousPlace } from '../religious-content';
 import { searchCommons, storeCommonsFiles } from './city-commons';
@@ -35,7 +36,7 @@ import { cityOfRun, cityViewsPlaceId, ensureCityPlace, poiIdOf } from './city-pl
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
 
 /** Google photos fetched for a place a wanted picture found. */
-const PHOTOS_PER_SHOT_PLACE = 6;
+const PHOTOS_PER_SHOT_PLACE = 5;
 const COMMONS_PER_SHOT = 3;
 /** The key `tried` holds once a run has searched its city's downtown. */
 const DOWNTOWN = '\u0000downtown';
@@ -142,6 +143,10 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     return { error: 'not_found', message: 'No such city.' };
   const state = (await stateName(city.state).catch(() => null)) ?? city.state;
   const centre = { lat: Number(city.lat), lng: Number(city.lng) };
+  // Places the library already holds here: a wanted picture's place that is
+  // one of them, whole, is not searched for again (phase1022.15 — a Text
+  // Search is a paid call; 2,342 were made on 2026-12-13 in eleven hours).
+  const stored = await storedPlacesNear(sb, centre, 10_000);
   const limits = await cityLimits(sb, city.id);
 
   const asked = await askJson(queriesPrompt(city.name, state, beats), {
@@ -307,10 +312,13 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
         let poiId: string | null = null;
         let why = '';
         try {
-          const [place] = await searchText(`${q}, ${city.name}, ${city.state}`, {
-            center: centre,
-            radiusMeters: 10_000,
-          });
+          const known = matchStoredPlace(q, stored, centre);
+          const [place] = known
+            ? [known]
+            : await searchText(`${q}, ${city.name}, ${city.state}`, {
+                center: centre,
+                radiusMeters: 10_000,
+              });
           const took = await takePlace(place, q, CHAPTER_BUCKET[beat.chapter] ?? 'other');
           why = took.why;
           poiId = took.poiId;

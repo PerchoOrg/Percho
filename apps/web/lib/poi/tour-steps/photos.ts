@@ -34,8 +34,10 @@ import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shar
  */
 export const SURROUNDING_POI_BUDGET = 9;
 
-/** Google photos fetched for each of a city's highlights. */
-const CITY_PHOTOS_PER_PLACE = 8;
+// Google photos fetched for each of a city's highlights. Five (phase1022.15 — owner: 「改成每个地点抓5个」): a city film uses
+// about twenty photos of ~250 fetched, and every fetch is a paid Place Photo
+// and a paid tag. 2026-12-13 fetched 8.5k Google photos in eleven hours.
+const CITY_PHOTOS_PER_PLACE = 5;
 
 /**
  * Slots reserved for schools, before every other kind of place competes.

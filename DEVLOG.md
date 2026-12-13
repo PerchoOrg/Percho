@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 20:21 UTC — phase1022.15: where the money went — Google usage read with gcloud; five photos a place; a $300 budget alert
+
+**Objective**: owner: 「好像交了100又花没了 你登陆给我好好查查哪里花的」 → 「你用我的帐号密码登录 或者gccloud 查！」, then on the findings 「改成每个地点抓5个 / 好 / 好 / 跑！」.
+**Access**: `gcloud` installed (Homebrew `gcloud-cli`) and signed in as the owner by his own browser consent (`auth login --no-launch-browser --update-adc`; no password handled). Gemini key → `gen-lang-client-0182399978` ("Percho"), Places key → `vicinity-498910`; both on billing account `01C53B-C9A9E8-79E6D1`. Cost by SKU needs a BigQuery billing export (none); usage comes from Cloud Monitoring.
+**Found (2026-12-13, list prices)**: Gemini all day ≈ $66–76 — Carbon ≈ $47 (2.13M output tokens incl. thinking; research and scripts), 3.8-flash ≈ $10, flash-lite (39M input; tagging, curator) ≈ $4–13, TTS ≈ $2, 126 grounded searches; since the 07:25 UTC top-up ≈ $35–40. Google Places since 07:00: 8,528 GetPhotoMedia + 2,342 SearchText + ~580 others ≈ $145 if the monthly free caps are spent — hourly counts match the batches (cities ≈ 70% of the Google photos stored, the community batch ≈ 30%). The request quotas count each call twice (per-minute and per-day limits); Monitoring's `api/request_count` is the true count. Our local ledger misses TTS, Places and production. Open: whether the AI Studio prepayment also pays Maps.
+**Changes**: `CITY_PHOTOS_PER_PLACE` 8 → 5, `PHOTOS_PER_SHOT_PLACE` 6 → 5; the Pictures step (`city-shots.ts`) takes a wanted picture's place from the library (`storedPlacesNear` + `matchStoredPlace`, as `resolve` does) before a Text Search. Not changed: the Text Search field mask (rating and review counts are read by `KIN_MIN_REVIEWS` and scoring); community photo counts (amenities 10, others 3 — the other session's pipeline).
+**Budget**: `gcloud billing budgets create` — "Percho monthly", $300 / month, email at 50%, 90%, 100% and forecast 100% (budget af6b2b64; billingbudgets API enabled on the Percho project, used as the quota project).
+
 ## 2026-12-13 09:20 UTC — phase1029.2: community batches 2 and 3 on /review — 48 boards
 
 **Objective**: owner: 「接着做下25个」, then 「是像city一样在admin review页面去做审核 第一步是审核照片和编排」 (no demo page: `/review`, phase1032), then 「再接着做」.
