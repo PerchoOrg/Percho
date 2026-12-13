@@ -35,6 +35,13 @@ export const COUNTY_LINKS: Readonly<
     assessor: 'https://assessor.cobbcounty.gov/',
     district: 'https://www.cobbk12.org/',
   },
+  // phase1022.6: city wave 1. dekalbcountyga.gov and paulding.gov answered a
+  // script; the two districts refuse one (403) and were confirmed by search.
+  dekalb: {
+    site: 'https://www.dekalbcountyga.gov/',
+    assessor: 'https://www.dekalbcountyga.gov/departments/property-appraisal',
+    district: 'https://www.dekalbschoolsga.org/',
+  },
   forsyth: {
     site: 'https://www.forsythco.com/',
     assessor: 'https://www.forsythco.com/government/departments/board-of-assessors/',
@@ -64,6 +71,11 @@ export const COUNTY_LINKS: Readonly<
     district: 'https://www.jacksonschoolsga.org/',
     zones: 'https://www.jacksonschoolsga.org/school-attendance-zones',
   },
+  paulding: {
+    site: 'https://www.paulding.gov/',
+    assessor: 'https://www.paulding.gov/252/Board-of-Assessors',
+    district: 'https://www.paulding.k12.ga.us/',
+  },
 };
 
 /** A city that runs its own schools, apart from its county's district. */
@@ -91,13 +103,17 @@ export const CITY_SITES: Readonly<Record<string, string>> = {
 
 /** `https://www.redfin.com/city/<id>/GA/<Name>` — the id is Redfin's own. */
 export const REDFIN_CITIES: Readonly<Record<string, string>> = {
+  acworth: 'https://www.redfin.com/city/81/GA/Acworth',
   alpharetta: 'https://www.redfin.com/city/438/GA/Alpharetta',
   atlanta: 'https://www.redfin.com/city/30756/GA/Atlanta',
   braselton: 'https://www.redfin.com/city/30763/GA/Braselton',
+  brookhaven: 'https://www.redfin.com/city/35852/GA/Brookhaven',
   buford: 'https://www.redfin.com/city/30771/GA/Buford',
   canton: 'https://www.redfin.com/city/3379/GA/Canton',
   cumming: 'https://www.redfin.com/city/5394/GA/Cumming',
   dacula: 'https://www.redfin.com/city/5457/GA/Dacula',
+  dallas: 'https://www.redfin.com/city/5500/GA/Dallas',
+  decatur: 'https://www.redfin.com/city/5684/GA/Decatur',
   duluth: 'https://www.redfin.com/city/6333/GA/Duluth',
   'flowery branch': 'https://www.redfin.com/city/7738/GA/Flowery-Branch',
   hoschton: 'https://www.redfin.com/city/10216/GA/Hoschton',
@@ -107,6 +123,7 @@ export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   milton: 'https://www.redfin.com/city/33985/GA/Milton',
   'peachtree corners': 'https://www.redfin.com/city/35853/GA/Peachtree-Corners',
   roswell: 'https://www.redfin.com/city/17232/GA/Roswell',
+  smyrna: 'https://www.redfin.com/city/18261/GA/Smyrna',
   'sugar hill': 'https://www.redfin.com/city/18846/GA/Sugar-Hill',
   suwanee: 'https://www.redfin.com/city/18994/GA/Suwanee',
   woodstock: 'https://www.redfin.com/city/20749/GA/Woodstock',
