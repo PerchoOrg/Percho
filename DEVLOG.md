@@ -26,6 +26,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 10:45 UTC — phase1029.3: community batch 4 on /review — 71 boards waiting
+
+**Objective**: owner: 「继续」 — batch 4 (ranks 217–259) to `/review`.
+**Actions**: `film:queue --take 25 --except Atlanta` → `tour:batch <25> --board` on Opus research, from ws2 on main 92479edd. 23 planned, 23 boards.
+**Results**: Ashebrooke and The Maxwell FAILED at `plan` with `no_community_footage` (not retried, no film). Thin: Adagio 3 shots, 1 own (a ~10 s film); Wildwood Springs 1 own of 15; The Palisades 3 of 14; North Farm 4 of 19; Orange Shoals 11 shots. Bailey Fence (Dacula) planned 15 shots, 5 own — the name reads like a fence company; its own shots are to be looked at in review.
+**Cost**: Claude ledger $105.04 → $144.83 — $39.79 for 25, ~$1.60 a community (batches 1–3 ran ~$1.00); not looked into.
+**State**: 71 community boards in `review`, version 1, none passed or sent back; queue after batch 4: 99 ready.
+**Open**: a plan this short (Adagio, 3 shots) reaches the board; a minimum-shots stop is a product call — put to the owner, not built.
+
 ## 2026-12-13 22:29 UTC — phase1040: demo — subtitles in digits, even lines, a face of their own
 
 **Objective**: owner on the city and community cards' subtitles: 「数字应该用阿拉伯数字 / 长短总不一致 一行要尽量占满 / 字体和大小其他地方一样 感觉辨识度不高？ 你觉得呢 看看别人怎么做的 给我设计」.
