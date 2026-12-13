@@ -26,6 +26,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 05:20 UTC — phase1022.5: Decatur, Dallas, Smyrna cut off air — review page; Brookhaven planned — board
+
+**Actions**: render workers restarted (all nine, 21:01 local; the two `processing` enhance rows are August leftovers). Decatur re-assembled on phase1022.4: its Life section "cut, not kept" (413 again) and the film finished — assembly b3d2057f, Stream 55ada123…, 19 shots, 93 s. Review page `demos/city-wave1-review-v1`: Decatur 93 s, Dallas b0c285aa 104 s, Smyrna e498d2e7 104 s, all off air. Brookhaven: research re-run (owner 「brookhaven重跑」) answered whole this time — run 195d802c, 11 lines, 212 words, 106 s; `plan` re-run on phase1022.3 left out 77a62bb4 (City Centre's rooftop event) and 4e6fe7bc (Village Place's patio) for people → 23 shots. Board `demos/city-wave1-board-v3`.
+**Tried and reverted**: a frame-width floor on the city views the film opens on (Brookhaven's line 1 opens on a 1923 × 906 night aerial, ~509 px across in 9:16). It would also have refused Hoschton's opener (1024 × 681, ~383 px), which the owner approved on show — so it is his call, not a rule.
+**Next steps**: his look at the review page (「上线」 per city) and at Brookhaven's board; Flowery Branch / Acworth boards v2 still awaiting him. Before any of wave 1 goes on show: `COUNTY_LINKS` DeKalb, Paulding and `REDFIN_CITIES` rows.
+
 ## 2026-12-13 05:40 UTC — phase1030: around a community, a sign is not the place; Chateau Elan re-planned — board v2 before the render
 
 **Objective**: owner on `demos/chateau-elan-board-v1`: 「ce 不要第九的标牌 修好后可以渲染」 — shot 9 was Duncan Creek Park as "The entrance sign for Duncan Creek Park located on Braselton Highway" (its rental phone number across the frame).
