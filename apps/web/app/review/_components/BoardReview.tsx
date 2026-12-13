@@ -22,7 +22,7 @@ type Mark = { reason: MarkReason; note: string | null };
 function Checklist() {
   return (
     <>
-      <ul className="m-0 pl-4">
+      <ul className="m-0 list-disc pl-4">
         {REVIEW_CHECKLIST.map((c) => (
           <li key={c} className="mb-1">
             {c}

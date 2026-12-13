@@ -51,7 +51,8 @@ rotation, not on the way in.
 **Order**: the migration went in BEFORE the merge (owner: 「你能做db push 的」; the first try had been refused by the auto-mode check) — the sign-in routes select `agents.is_reviewer`, so code before column would have sent his own sign-in to `/welcome`. `Applying migration 20261213060000_film_boards.sql... Finished supabase db push.`
 **Reviewers**: owner: 「vivian tia 都是审核人」 — `is_reviewer = true` on Vivian and tianrouwang0221 (both already admins, so it changes nothing they can open; it records the role).
 **Not verified yet**: the Mac's replan / render / live have not run end to end — the first real board is the test.
-**Next steps**: open /review on production signed in as the owner; the next `tour:batch --board` / city plan puts its films on the queue.
+**Checked on production** (signed in as the owner, two temporary boards on Hamilton Mill's and Brookhaven's real plans, deleted after — no mark, no Mac command was sent): queue, a community board (lines over their shots, a shot marked Blurry and undone, Send back 1 shot offered), a city board (cards), phone width, the hold (`hold` 200, "You are reviewing" on the queue); `/admin/dashboard` still opens. Fixed after: the checklist's bullets (Tailwind's reset). The reference checkout was fast-forwarded to b4418a6cc so the Mac's reporter runs board commands.
+**Next steps**: the next `tour:batch --board` / city plan puts its films on the queue; the first send-back and pass are the Mac path's first real run — watch its `~/Library/Logs/percho-tour-steps.log`.
 ## 2026-12-13 07:31 UTC — phase1022.9: a research answer with a stray backslash is mended, not lost; a kept answer can be used again — Gainesville
 
 **Objective**: owner 「重跑 Gainesville」 after its first research ended in ECONNRESET (437 s).
