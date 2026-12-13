@@ -12,6 +12,7 @@
  * phase343), so the review page and the film cannot disagree.
  */
 import { type CityFilm, type FilmPhoto, type FilmShot, buildCityFilm } from '@/lib/cities/film';
+import { describesPeople, streetWithPassersBy } from '@/lib/cities/photo-pool';
 import { directCityFilm } from '@/lib/cities/motion';
 import { type Verdict, approvalChanges, cityVerdict } from '@/lib/cities/photo-verdict';
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
@@ -20,7 +21,36 @@ import { parseCityProfile } from '@/lib/zod/city-profile';
 import { CURATOR_VERSION, type CuratorPhoto, curateBatch } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
-import { type RunRow, type TourDb, mustWrite } from './shared';
+import { showsPeople } from './shots';
+import { type RunRow, type TourDb, asJson, mustWrite } from './shared';
+
+/**
+ * A film's lines without the shots whose photos show people, where the line
+ * keeps another shot (phase1022.3). The script chooses photos by the tagger's
+ * words; the Curator first LOOKS at them here, in `plan` — Flowery Branch's
+ * Falcons patio ("Patio seating overlooking a large practice field") had a man
+ * sitting in it, and Acworth's school line carried its cheerleaders. Owner on
+ * the board: 「第六张图有人 … 不行」. A line whose only photo shows people
+ * keeps it and is named in `held`. PURE.
+ */
+export function withoutPeople<L extends { say: string; shots: ReadonlyArray<{ photo: string }> }>(
+  lines: readonly L[],
+  people: (photo: string) => boolean,
+): { lines: L[]; dropped: string[]; held: string[] } {
+  const dropped: string[] = [];
+  const held: string[] = [];
+  const out = lines.map((line, i) => {
+    const kept = line.shots.filter((sh) => !people(sh.photo));
+    if (kept.length === line.shots.length) return line;
+    if (kept.length === 0) {
+      held.push(`line ${i + 1} ("${line.say.slice(0, 40)}…") has only photos with people`);
+      return line;
+    }
+    dropped.push(...line.shots.filter((sh) => people(sh.photo)).map((sh) => sh.photo));
+    return { ...line, shots: kept };
+  });
+  return { lines: out, dropped, held };
+}
 
 export interface CityPlan {
   shots: CityFilm['shots'];
@@ -47,7 +77,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     .select('name, profile')
     .eq('id', run.entity_id)
     .maybeSingle();
-  const profile = parseCityProfile(city?.profile);
+  let profile = parseCityProfile(city?.profile);
   if (!city || !profile) {
     throw new Error(
       'this city has no film script — write its profile with scripts/admin/upsert-city-profile.ts, then plan again',
@@ -139,6 +169,34 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // Direct it: engine and move per shot, by the code that directs a community
   // tour, and a Seedance prompt for the shots the script spends one on.
   const { annotations, metas } = await readShots(sb, film.shots);
+
+  // A shot whose photo the Curator now sees people in leaves a script the
+  // pipeline wrote (phase1022.3); the film is stored without it, so the
+  // owner's board and the cut agree. A passer-by on a street stays (phase872).
+  if (run.step_results.script) {
+    const withPeople = new Set(
+      film.shots
+        .filter((s) => {
+          const a = annotations.get(s.photo_id);
+          const d = metas.get(s.photo_id)?.description ?? '';
+          return (showsPeople(a, { description: d }) || describesPeople(d)) && !streetWithPassersBy(d, a);
+        })
+        .map((s) => s.photo_id),
+    );
+    const trimmed = withoutPeople(profile.film.lines, (photo) =>
+      [...withPeople].some((id) => id.startsWith(photo)),
+    );
+    if (trimmed.dropped.length > 0) {
+      profile = { ...profile, film: { ...profile.film, lines: trimmed.lines } };
+      await mustWrite(
+        'store the film without its photos of people',
+        sb.from('cities').update({ profile: asJson(profile) }).eq('id', run.entity_id),
+      );
+      film = buildCityFilm({ profile, photos });
+      film.warnings.push(`left out ${trimmed.dropped.join(', ')}: people in the picture`);
+    }
+    film.warnings.push(...trimmed.held);
+  }
   let directed = directCityFilm({ shots: film.shots, annotations, metas, seedanceReady });
   // A script the pipeline wrote (phase849) asks for Seedance from a photo's
   // description; the Curator has now looked at the photo itself. A shot it

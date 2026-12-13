@@ -12,6 +12,7 @@ import {
   describesNoPlace,
   describesPeople,
   fillsTheFrame,
+  overlaidWords,
   fingerprintDistance,
   sceneGroups,
   streetWithPassersBy,
@@ -227,6 +228,18 @@ describe('describesNoPlace', () => {
     ).toBe(true);
     expect(describesNoPlace('Architectural rendering of the new Concourse D')).toBe(true);
     expect(describesNoPlace('A basket filled with various fresh, colorful vegetables')).toBe(true);
+    // phase1022.3 — Acworth's board.
+    expect(describesNoPlace('Exterior view of McCall Primary School seen from a moving vehicle.')).toBe(
+      true,
+    );
+    expect(
+      describesNoPlace(
+        "A wall display in McCall Primary School featuring a portrait of Mr. Price and historical plaques",
+      ),
+    ).toBe(true);
+    expect(
+      describesNoPlace('Art displayed on a school wall featuring a Dr. Seuss painting and a flag'),
+    ).toBe(true);
     // A building with a sign on it is still the building.
     expect(
       describesNoPlace(
@@ -237,6 +250,20 @@ describe('describesNoPlace', () => {
       describesNoPlace(
         'The historic train depot in Hoschton, Georgia, featuring its signature hanging name sign.',
       ),
+    ).toBe(false);
+  });
+});
+
+describe('overlaidWords (phase1022.3)', () => {
+  it('refuses words over the picture unless the enhance job took them off', () => {
+    const cherokee = 'Aerial view of Cherokee Bluff High School campus with overlaid text and logo.';
+    expect(overlaidWords(cherokee, null)).toBe(true);
+    expect(overlaidWords(cherokee, { text_removed: { by: 'crop+lama' } })).toBe(false);
+    expect(overlaidWords('Graphic overlay of school district news over a school building', {})).toBe(
+      true,
+    );
+    expect(
+      overlaidWords('Exterior view of Dacula Middle School featuring a marquee sign.', null),
     ).toBe(false);
   });
 });
@@ -298,6 +325,9 @@ describe('describesPeople', () => {
     expect(describesPeople('A farmers market in progress on the town green')).toBe(true);
     expect(
       describesPeople('A man relaxing under a red umbrella at the Flowery Branch Farmers Market'),
+    ).toBe(true);
+    expect(
+      describesPeople('Allatoona High School cheerleaders holding a team banner on the field'),
     ).toBe(true);
     expect(describesPeople('A stage on the event lawn beside the depot')).toBe(false);
   });

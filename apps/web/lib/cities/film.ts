@@ -21,7 +21,7 @@
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { WORDS_PER_SECOND } from '@/lib/poi/tour-orchestrator/pace';
 import type { CityFilmCallout, CityProfile } from '@/lib/zod/city-profile';
-import { shortSections } from './chapters';
+import { MIN_SECTION_SHARE, sectionOf, sectionStretch, shortSections } from './chapters';
 
 /** What the cut needs to know about one of the city's photos. */
 export interface FilmPhoto {
@@ -304,6 +304,40 @@ export function buildCityFilm(input: {
     problems.push(
       `${seedanceShots} shots play as Seedance — a film has at most ${MAX_SEEDANCE_SHOTS} (photos with a cached clip count)`,
     );
+  }
+
+  // A section a few seconds short of its share holds its pictures that much
+  // longer (phase1022.3) — spread over its shots, the voice unmoved — before
+  // anything is called a problem.
+  if (problems.length === 0 && lines.every((l) => l.chapter)) {
+    const stretch = sectionStretch(
+      segments.map((s, i) => ({ chapter: lines[i]?.chapter, seconds: s.endS - s.startS })),
+    );
+    if (stretch.size > 0) {
+      segments.forEach((seg, i) => {
+        const key = sectionOf(lines[i]?.chapter ?? '')?.key;
+        const add = key ? stretch.get(key) : undefined;
+        if (!add || !key) return;
+        // The section's seconds go to its lines by their share of it.
+        const lineShare = segments
+          .filter((_, j) => sectionOf(lines[j]?.chapter ?? '')?.key === key)
+          .reduce((a, x) => a + (x.endS - x.startS), 0);
+        const mine = halfUp((add * (seg.endS - seg.startS)) / Math.max(1, lineShare));
+        const last = shots[seg.endClip];
+        if (last && mine > 0) last.duration_s += mine;
+      });
+      // Re-time every line from its clips.
+      let t = 0;
+      for (const seg of segments) {
+        seg.startS = t;
+        for (let c = seg.startClip; c <= seg.endClip; c++) t += shots[c]?.duration_s ?? 0;
+        seg.endS = t;
+      }
+      at = t;
+      warnings.push(
+        `held ${[...stretch].map(([k, d]) => `${k} ${d}s`).join(', ')} longer to reach ${Math.round(MIN_SECTION_SHARE * 100)}% of the film`,
+      );
+    }
   }
 
   // Every section long enough to carry its name on the card's bar. Only for a
