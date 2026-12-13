@@ -24,6 +24,18 @@
 export const COUNTY_LINKS: Readonly<
   Record<string, { site: string; assessor: string; district: string; zones?: string }>
 > = {
+  // phase1022.12: city wave 3. Henry's, Rockdale's and Newton's district or
+  // county pages refuse a script (403); confirmed by search.
+  barrow: {
+    site: 'https://barrowga.org/',
+    assessor: 'https://barrowassessor.org/',
+    district: 'https://www.barrow.k12.ga.us/',
+  },
+  bartow: {
+    site: 'https://www.bartowcountyga.gov/',
+    assessor: 'https://www.bartowcountyga.gov/departments/tax_assessor/index.php',
+    district: 'https://bartow.k12.ga.us/',
+  },
   cherokee: {
     site: 'https://www.cherokeecountyga.gov/',
     assessor: 'https://www.cherokeecountyga.gov/Tax-Assessors-Office/',
@@ -35,12 +47,22 @@ export const COUNTY_LINKS: Readonly<
     assessor: 'https://assessor.cobbcounty.gov/',
     district: 'https://www.cobbk12.org/',
   },
+  dawson: {
+    site: 'https://www.dawsoncountyga.gov/',
+    assessor: 'https://www.dawsoncountyga.gov/382/Tax-Assessor',
+    district: 'https://www.dawsoncountyschools.org/',
+  },
   // phase1022.6: city wave 1. dekalbcountyga.gov and paulding.gov answered a
   // script; the two districts refuse one (403) and were confirmed by search.
   dekalb: {
     site: 'https://www.dekalbcountyga.gov/',
     assessor: 'https://www.dekalbcountyga.gov/departments/property-appraisal',
     district: 'https://www.dekalbschoolsga.org/',
+  },
+  douglas: {
+    site: 'https://www.douglascountyga.gov/',
+    assessor: 'https://www.douglascountyga.gov/221/Appraisal',
+    district: 'https://www.dcssga.org/',
   },
   forsyth: {
     site: 'https://www.forsythco.com/',
@@ -65,16 +87,31 @@ export const COUNTY_LINKS: Readonly<
     district: 'https://www.hallco.org/',
     zones: 'https://www.hallco.org/web/school-attendance-zones/',
   },
+  henry: {
+    site: 'https://www.henrycountyga.gov/',
+    assessor: 'https://www.henrycountyga.gov/782/Tax-Assessor',
+    district: 'https://www.henry.k12.ga.us/',
+  },
   jackson: {
     site: 'https://www.jacksoncountygov.com/',
     assessor: 'https://www.qpublic.net/ga/jackson/',
     district: 'https://www.jacksonschoolsga.org/',
     zones: 'https://www.jacksonschoolsga.org/school-attendance-zones',
   },
+  newton: {
+    site: 'https://www.newtoncountyga.gov/',
+    assessor: 'https://www.newtoncountyga.gov/546/Newton-County-Board-of-Tax-Assessors',
+    district: 'https://www.newtoncountyschools.org/',
+  },
   paulding: {
     site: 'https://www.paulding.gov/',
     assessor: 'https://www.paulding.gov/252/Board-of-Assessors',
     district: 'https://www.paulding.k12.ga.us/',
+  },
+  rockdale: {
+    site: 'https://www.rockdalecountyga.gov/',
+    assessor: 'https://www.rockdalecountyga.gov/board-of-assessors/',
+    district: 'https://www.rockdaleschools.org/',
   },
   // phase1022.7: city wave 2 (Loganville). The district refuses a script (403);
   // confirmed by search.
@@ -117,29 +154,40 @@ export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   brookhaven: 'https://www.redfin.com/city/35852/GA/Brookhaven',
   buford: 'https://www.redfin.com/city/30771/GA/Buford',
   canton: 'https://www.redfin.com/city/3379/GA/Canton',
+  cartersville: 'https://www.redfin.com/city/3562/GA/Cartersville',
+  conyers: 'https://www.redfin.com/city/4983/GA/Conyers',
+  covington: 'https://www.redfin.com/city/5173/GA/Covington',
   cumming: 'https://www.redfin.com/city/5394/GA/Cumming',
   dacula: 'https://www.redfin.com/city/5457/GA/Dacula',
   dallas: 'https://www.redfin.com/city/5500/GA/Dallas',
+  dawsonville: 'https://www.redfin.com/city/5654/GA/Dawsonville',
   decatur: 'https://www.redfin.com/city/5684/GA/Decatur',
+  douglasville: 'https://www.redfin.com/city/6147/GA/Douglasville',
   duluth: 'https://www.redfin.com/city/6333/GA/Duluth',
   'flowery branch': 'https://www.redfin.com/city/7738/GA/Flowery-Branch',
   gainesville: 'https://www.redfin.com/city/8150/GA/Gainesville',
   hoschton: 'https://www.redfin.com/city/10216/GA/Hoschton',
+  jefferson: 'https://www.redfin.com/city/10682/GA/Jefferson',
   'johns creek': 'https://www.redfin.com/city/33537/GA/Johns-Creek',
   kennesaw: 'https://www.redfin.com/city/10991/GA/Kennesaw',
   lawrenceville: 'https://www.redfin.com/city/11598/GA/Lawrenceville',
   lilburn: 'https://www.redfin.com/city/11823/GA/Lilburn',
+  lithonia: 'https://www.redfin.com/city/11956/GA/Lithonia',
   loganville: 'https://www.redfin.com/city/30755/GA/Loganville',
   mableton: 'https://www.redfin.com/city/24344/GA/Mableton',
   marietta: 'https://www.redfin.com/city/12766/GA/Marietta',
+  mcdonough: 'https://www.redfin.com/city/12439/GA/McDonough',
   milton: 'https://www.redfin.com/city/33985/GA/Milton',
+  monroe: 'https://www.redfin.com/city/13462/GA/Monroe',
   'peachtree corners': 'https://www.redfin.com/city/35853/GA/Peachtree-Corners',
   'powder springs': 'https://www.redfin.com/city/16060/GA/Powder-Springs',
   roswell: 'https://www.redfin.com/city/17232/GA/Roswell',
   'sandy springs': 'https://www.redfin.com/city/17553/GA/Sandy-Springs',
   smyrna: 'https://www.redfin.com/city/18261/GA/Smyrna',
   snellville: 'https://www.redfin.com/city/18285/GA/Snellville',
+  'stone mountain': 'https://www.redfin.com/city/18770/GA/Stone-Mountain',
   'sugar hill': 'https://www.redfin.com/city/18846/GA/Sugar-Hill',
   suwanee: 'https://www.redfin.com/city/18994/GA/Suwanee',
+  winder: 'https://www.redfin.com/city/20651/GA/Winder',
   woodstock: 'https://www.redfin.com/city/20749/GA/Woodstock',
 };
