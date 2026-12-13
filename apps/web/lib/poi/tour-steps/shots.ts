@@ -533,6 +533,22 @@ export function namesOtherPlace(description: string | undefined, communityName: 
   }
   return false;
 }
+/**
+ * Around the community, a sign is not the place it stands at (phase1030).
+ * Owner on Chateau Elan's board: 「不要第九的标牌」 — Duncan Creek Park played
+ * as "The entrance sign for Duncan Creek Park located on Braselton Highway",
+ * its rental phone number filling the frame. The sign must be the SUBJECT
+ * (named first, at most five words in), so "a pavilion with the park's sign"
+ * stays. The community's OWN entrance monument is its way in and is kept:
+ * this is judged only on places around it. The city film has the same rule
+ * (`describesNoPlace`, phase1022). PURE.
+ */
+const SIGN_START = /^\W*(an? |the )?([\w'’-]+ ){0,5}(signs?|signage|marker|scoreboard)\b/i;
+export function isSignOfPlace(description: string | undefined): boolean {
+  return SIGN_START.test((description ?? '').trim());
+}
+export const SIGN_DROP_REASON = 'a sign — not the place it stands at';
+
 export const OTHER_PLACE_DROP_REASON = "names another place — the town's, not the community's own";
 
 export function initialVerdict(p: {
@@ -998,6 +1014,13 @@ export async function computeFinalShots(
       // and a fairway, and its Google place — the stone clubhouse — got none
       // (phase366.12). Ranked together, the best of them win.
       key = `amenities${GROUP_SEP}${amenity}`;
+    } else if (
+      !(p.reviewed_by && p.status === 'approved') &&
+      p.source !== 'agent_upload' &&
+      isSignOfPlace(tags.description)
+    ) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: SIGN_DROP_REASON });
+      continue;
     }
     const arr = byPoi.get(key) ?? [];
     arr.push(p);
