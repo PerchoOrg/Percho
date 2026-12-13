@@ -22,6 +22,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 04:15 UTC — phase1022.2: wave 1's board — five cities planned, Brookhaven's research unreadable; a long answer that will not parse is kept
+
+**Objective**: wave 1 to `plan`, one board page for the owner (phase1022).
+**Result** (nothing rendered): Flowery Branch — second script on the fixed rules, 11 lines, 213 words, 103 s, 22 shots, Schools two lines; Decatur (run 40045083) 10 lines, 19 shots; Acworth (run 0bac6986) 11 lines, 27 shots; Dallas 11 lines, 104 s, 22 shots; Smyrna 11 lines, 104 s, 24 shots. Page `demos/city-wave1-board-v1` (114 photos, each URL answered 200).
+**Brookhaven**: `research` FAILED after 664 s — "no JSON in the answer (67,180 chars; finish STOP)": a whole answer, opening and closing brace, with a slip inside. `askLong` kept only its first 120 and last 160 characters, so the paid answer (~$1) cannot be read or mended. Not retried — the owner's word.
+**Code**: `lib/cities/ask.ts` `keepAnswer` — a long answer that does not parse is written to `$TMPDIR/percho-answers/<time>.txt` on the Mac and the error names the file.
+**Seen on Flowery Branch's board, not changed**: Cherokee Bluff High's only photo still carries its logo and name across the frame (tagged "with overlaid text and logo"; `untext` left it); line 7 says Flowery Branch High first and shows West Hall first (the city's own name is not a word `orderBySaying` reads); line 1's second shot is a downtown street during a car show (kept by `streetWithPassersBy`); the Falcons patio photo was read as people after the script chose it; both Commute lines play neighbourhood aerials — the city holds no road or station photo.
+**Issues**: the first resume of Decatur / Acworth had their run ids swapped; the loop's own check (run → city) skipped both, nothing ran.
+**Next steps**: his photo notes on the board → `tour:batch … --city --render`; Brookhaven on his word; before 「上线」 the DeKalb / Paulding links and five Redfin rows (ids read off Redfin's indexed pages: Decatur 5684, Acworth 81, Dallas 5500, Smyrna 18261, Brookhaven 35852; dekalbcountyga.gov, paulding.gov and paulding.gov/252/Board-of-Assessors answered 200; the three district sites refuse a script).
+
 ## 2026-12-13 03:10 UTC — phase1022.1: Flowery Branch's plan refused on a one-line Schools section — my new schools rule; three faults fixed
 
 **Objective**: wave 1 started (phase1022). Flowery Branch resumed from `shots` on run 3aea0b5f (the first try passed the short run id — "run vanished", nothing ran, nothing spent).
