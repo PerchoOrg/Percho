@@ -78,6 +78,9 @@ export function describesNoPlace(description: string): boolean {
     // opened its history on the "Historic Downtown Dacula" sign, and Archer
     // High was a scoreboard at night. A building with a sign on it stays.
     /^\W*(a |an |the )?([\w'’-]+ ){0,5}(sign|marker|scoreboard)\b/i.test(description) ||
+    // Nor is a thing on a table: Flowery Branch's farmers market was "a basket
+    // filled with various fresh, colorful vegetables" (phase1022.1).
+    /^\W*(a |an |the )?([\w-]+ ){0,2}(basket|plate|bowl|tray|bouquet|crate)\b/i.test(description) ||
     // A drawing of a place is not a photograph of it: Roswell's and Atlanta's
     // films each played an architect's rendering, and Hoschton's general views
     // were measured drawings of a log house.
@@ -110,7 +113,7 @@ export function fillsTheFrame(width: number | null, height: number | null): bool
  */
 export function describesPeople(description: string): boolean {
   return (
-    /\b(people|person|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
+    /\b(people|person|man|woman|men|women|visitors|vendors|guests|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
       description,
     ) ||
     // An event is its crowd, whatever the description leaves out (phase1022):

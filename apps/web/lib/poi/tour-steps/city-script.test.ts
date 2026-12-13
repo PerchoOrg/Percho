@@ -876,7 +876,8 @@ describe('schools and the closing view, from the photos (phase903)', () => {
       'Johns Creek High School (high, 1 photo); Northview High School (high, 1 photo)',
     );
     // A school with one photo shares its line (phase1022).
-    expect(rule).toContain('never has a line to itself');
+    expect(rule).toContain('shares its line with another school');
+    expect(rule).toContain('STILL has its 2 lines');
     expect(
       schoolsRule([
         place('Lambert High School', [photo('a', 'x'), photo('b', 'y')], { bucket: 'schools' }),
@@ -920,7 +921,7 @@ describe('schools and the closing view, from the photos (phase903)', () => {
       photo('centre01', 'Aerial view of Hoschton city center featuring a water tower'),
       photo('homes001', 'Aerial view showing a row of townhomes'),
     ]);
-    const hall = place('Hoschton City Hall', [photo('hall0001', 'Drone view of Hoschton City Hall')]);
+    const hall = place('Hoschton City Hall', [photo('hall0001', 'Drone view over downtown Hoschton')]);
     const school = place('West Jackson Middle', [photo('school01', 'Aerial view of Hoschton campus')], {
       bucket: 'schools',
     });
@@ -930,6 +931,15 @@ describe('schools and the closing view, from the photos (phase903)', () => {
       'hall0001',
     ]);
     expect(closingReserve([square, hall, school], new Set(), 'Hoschton')?.id).toBe('hall0001');
+    // A subdivision "in Flowery Branch" is not a view of Flowery Branch (phase1022.1).
+    const sterling = place('Sterling on the Lake', [
+      photo(
+        'sterl001',
+        'Aerial view of the Sterling on the Lake residential community in Flowery Branch, GA, showing houses',
+      ),
+      photo('main0001', 'Aerial view of downtown Flowery Branch with brick storefronts'),
+    ]);
+    expect(cityViews([sterling], 'Flowery Branch').map((p) => p.id)).toEqual(['main0001']);
   });
 
   it("does not end a Schools or Homes line on the city's view", () => {
