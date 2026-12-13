@@ -6,9 +6,14 @@
  * media fills the ENTIRE card, price/specs/address sit on a bottom scrim, and
  * the white text block under the media is GONE.
  *
- * This file reads `ListingFace.tsx` as text rather than importing it — the
- * mobile vitest suite is deliberately react-native-free (see
- * `redline-type.test.ts`), and the component pulls in `StyleSheet` / `View`.
+ * This file reads the faces as text rather than importing them — the mobile
+ * vitest suite is deliberately react-native-free (see `redline-type.test.ts`),
+ * and the components pull in `StyleSheet` / `View`.
+ *
+ * `ListingFace.tsx` itself — the August card this file was first written
+ * for — was removed in phase1028: nothing had rendered it since the home card
+ * became `HomePhotoFace`. What is asserted below is what the other faces and
+ * the shared corner still owe each other.
  *
  * ── The three fixed elements (owner, 2026-08-18) ────────────────────────────
  *
@@ -23,7 +28,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const LISTING = readFileSync("components/cards/ListingFace.tsx", "utf8");
 const AREA = readFileSync("components/cards/AreaFace.tsx", "utf8");
 const COMMUNITY = readFileSync("components/cards/CommunityFace.tsx", "utf8");
 /**
@@ -34,27 +38,10 @@ const COMMUNITY = readFileSync("components/cards/CommunityFace.tsx", "utf8");
 const CORNER = readFileSync("components/cards/CardCorner.tsx", "utf8");
 
 describe("listing card immersive full-bleed layout (2026-08-18)", () => {
-	it("fills the card with media — no white text block below", () => {
-		// The old face split card into media + white block; the new face has
-		// ONE media layer with the info overlaid. The white container
-		// (geo.block / textBlock) must be gone — from the STYLES, not from
-		// the history notes in the header.
-		expect(LISTING).not.toMatch(/styles\.(block|divider)/);
-		expect(LISTING).not.toContain("textBlock as geo");
-		expect(LISTING).not.toContain("media as mediaGeo");
-		expect(LISTING).not.toContain("flex: 1, minHeight: 0");
-		expect(LISTING).toContain('overflow: "hidden"');
-		expect(LISTING).toContain('fit="cover"');
-	});
-
 	it("carries a bottom scrim like the CITY card", () => {
-		expect(LISTING).toContain("LinearGradient");
-		expect(LISTING).toContain("rgba(0,0,0,0.5)");
 		// All three faces now share the DEEP gradient (owner 2026-08-19: 底部渐变
 		// + 信息文字条) — same 0.55 start, deep 0.92 end. The listing card led,
 		// then AreaFace and CommunityFace followed in the same pass.
-		expect(LISTING).toContain("locations={[0.55, 0.78, 1]}");
-		expect(LISTING).toContain("rgba(0,0,0,0.92)");
 		expect(AREA).toContain("locations={[0.55, 0.78, 1]}");
 		expect(COMMUNITY).toContain("locations={[0.55, 0.78, 1]}");
 	});
@@ -64,13 +51,7 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 	 * listing tag from top left of the card, since it is obvious". The bookmark
 	 * is untouched.
 	 */
-	it("drops the LISTING badge and keeps the bookmark", () => {
-		expect(LISTING).not.toMatch(/styles\.badge/);
-		expect(LISTING).toContain("SAVE_TAP_TARGET");
-		// The bookmark is drawn by the shared corner control since phase140 —
-		// the listing face mounts it and passes the saved state.
-		expect(LISTING).toContain("<CardCorner");
-		expect(LISTING).toContain("save={{");
+	it("draws the bookmark in the shared corner control", () => {
 		expect(CORNER).toContain('name="heart"');
 	});
 
@@ -106,9 +87,6 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 		expect(CORNER).toContain('name={sound.on ? "soundOn" : "soundOff"}');
 		expect(CORNER).not.toContain("function SpeakerIcon");
 		expect(CORNER).not.toContain("function BookmarkIcon");
-		// A photo-only card gets no speaker: the control must not promise audio
-		// the card does not have.
-		expect(LISTING).toContain("card.videoUrl");
 	});
 
 	/**
@@ -127,16 +105,6 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 		expect(CORNER).not.toContain("top?: number");
 		expect(CORNER).toContain("export const CORNER_INSET = 12;");
 		expect(CORNER).toContain("top: CORNER_INSET,");
-	});
-
-	it("renders price, specs and address on the photo — no white container", () => {
-		expect(LISTING).toContain("card.priceLabel");
-		expect(LISTING).toContain("card.bedBathSqft");
-		expect(LISTING).toContain("styles.address");
-		expect(LISTING).toContain("styles.info");
-		// The overlay block lives on the photo (absolute info), never in a
-		// natural-height white panel below the media.
-		expect(LISTING).toContain('position: "absolute"');
 	});
 
 	it("unifies the three fixed elements across City / Community / Listing", () => {
@@ -169,22 +137,12 @@ describe("listing card immersive full-bleed layout (2026-08-18)", () => {
 		expect(COMMUNITY).not.toContain(disc);
 
 		// Same explore CTA — label copy, size, weight, colour.
-		expect(LISTING).toContain(
-			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
-		);
 		expect(AREA).toContain(
 			'fontSize: 17,\n\t\tfontWeight: "500",\n\t\tcolor: "rgba(255,255,255,0.92)"',
 		);
-		// The community card's Explore is a round button with its word under it
-		// since phase580; it no longer carries the text link's style.
-		expect(LISTING).toContain("Explore\n");
 	});
 
-	it("keeps the CTA label and routes it through the shared tap target", () => {
-		// Owner, 2026-08-16: CTA → "Explore →" (the old "Why people love it"
-		// text link is gone with the white block). The listing card now says
-		// "Explore", not "Explore home", matching CITY / COMMUNITY.
-		expect(LISTING).toContain("arm(EXPLORE_TAP_TARGET)");
+	it("routes a home card's Explore through the shared tap target", () => {
 		// The feed must actually send that target somewhere, or the link is
 		// dead in the stack (a Pressable inside the pan gesture never fires —
 		// RNGH #3172).

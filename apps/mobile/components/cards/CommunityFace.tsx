@@ -200,7 +200,7 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 /**
  * Tour progress. 3pt and inset, up from a 2pt hairline flush with the card's

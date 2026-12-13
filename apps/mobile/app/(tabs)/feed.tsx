@@ -62,11 +62,6 @@ import {
 	CommunityFace,
 } from "../../components/cards/CommunityFace";
 import { HomePhotoFace } from "../../components/cards/HomePhotoFace";
-import {
-	EXPLORE_TAP_TARGET,
-	FMLS_DMCA_TAP_TARGET,
-	SAVE_TAP_TARGET,
-} from "../../components/cards/ListingFace";
 import { OptionsFace } from "../../components/cards/OptionsFace";
 import {
 	QuestionFace,
@@ -77,6 +72,11 @@ import {
 	type DoorOpening,
 	TradeoffFace,
 } from "../../components/cards/TradeoffFace";
+import {
+	EXPLORE_TAP_TARGET,
+	FMLS_DMCA_TAP_TARGET,
+	SAVE_TAP_TARGET,
+} from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { DislikeStamp } from "../../components/feed/DislikeStamp";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
