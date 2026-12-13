@@ -21,10 +21,21 @@ export function jsonIn(text: string): unknown {
   const from = body.indexOf('{');
   const to = body.lastIndexOf('}');
   if (from < 0 || to <= from) return null;
+  const json = body.slice(from, to + 1);
   try {
-    return JSON.parse(body.slice(from, to + 1));
+    return JSON.parse(json);
   } catch {
-    return null;
+    // A backslash before a character JSON does not escape (phase1022.9):
+    // Gainesville's research wrote "Gainesville\'s" — 74,674 characters
+    // otherwise whole — and Brookhaven's first answer likely the same. The
+    // backslash is dropped; nothing else is touched.
+    try {
+      return JSON.parse(
+        json.replace(/\\([\s\S])/g, (m, c: string) => ('"\\/bfnrtu'.includes(c) ? m : c)),
+      );
+    } catch {
+      return null;
+    }
   }
 }
 

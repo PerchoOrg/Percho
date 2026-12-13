@@ -77,6 +77,14 @@ describe('jsonIn', () => {
     expect(jsonIn('{"a":{"b":2}} trailing')).toEqual({ a: { b: 2 } });
     expect(jsonIn('no object')).toBeNull();
   });
+  it("drops a backslash JSON does not know, keeps the ones it does (phase1022.9)", () => {
+    expect(jsonIn(String.raw`{"fact":"Gainesville\'s daytime population"}`)).toEqual({
+      fact: "Gainesville's daytime population",
+    });
+    expect(jsonIn(String.raw`{"a":"line\nnext \"q\" C:\\dir \u00e9 x\'y"}`)).toEqual({
+      a: 'line\nnext "q" C:\\dir é x\'y',
+    });
+  });
 });
 
 describe('scriptPlaces', () => {

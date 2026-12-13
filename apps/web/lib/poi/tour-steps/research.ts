@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { request } from 'node:https';
 import { type ClaudeAnswer, askClaude, isClaudeModel } from '@/lib/ai/claude';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
@@ -11,7 +12,7 @@ import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
  * 100-330 s — see `researchWithFallback`.)
  */
 import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
-import { askLong } from '@/lib/cities/ask';
+import { askLong, jsonIn } from '@/lib/cities/ask';
 import {
   CITY_RESEARCH_MODEL,
   buildCityResearchPrompt,
@@ -403,7 +404,23 @@ async function cityResearch(
   });
   const prompt = buildCityResearchPrompt(city, others);
   const model = process.env.GEMINI_CITY_RESEARCH_MODEL ?? CITY_RESEARCH_MODEL;
-  const asked = await askLong(prompt, { model, grounded: true });
+  // An answer already paid for and kept on the Mac (`keepAnswer`, phase1022.2)
+  // is read instead of asking again (phase1022.9): `CITY_RESEARCH_ANSWER=<file>`.
+  const kept = process.env.CITY_RESEARCH_ANSWER;
+  const keptValue = kept ? jsonIn(readFileSync(kept, 'utf8')) : null;
+  if (kept && keptValue === null) {
+    return {
+      ok: true,
+      prompt,
+      text: JSON.stringify({
+        gemini_a: { model, ok: false, parsed: null, error: `${kept}: no JSON in the kept answer` },
+      }),
+    };
+  }
+  const asked =
+    keptValue !== null
+      ? { ok: true as const, value: keptValue, usage: { input: 0, output: 0, thinking: 0 }, seconds: 0, continued: 0 }
+      : await askLong(prompt, { model, grounded: true });
   const run = {
     model,
     usage: asked.usage,

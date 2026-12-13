@@ -26,6 +26,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 07:31 UTC — phase1022.9: a research answer with a stray backslash is mended, not lost; a kept answer can be used again — Gainesville
+
+**Objective**: owner 「重跑 Gainesville」 after its first research ended in ECONNRESET (437 s).
+**Issue**: the re-run's research came back whole (74,674 characters, `finish STOP`) and failed "no JSON in the answer" — the case Brookhaven hit first. phase1022.2 kept it this time: the model had written `Gainesville\'s`, an escape JSON does not have.
+**Code**: `jsonIn` (`lib/cities/ask.ts`) parses again with each unknown escape's backslash dropped (`\"`, `\\`, `\/`, `\b…\u` kept); tested. `CITY_RESEARCH_ANSWER=<file>` makes the city research step read a kept answer instead of asking (`tour-steps/research.ts`); usage records 0.
+**Actions**: answer copied to `~/Workspace/Percho-backups/research-answers/gainesville-ga-2026-12-13.txt`; it parses (26 highlights). `CITY_RESEARCH_ANSWER=… tour:batch gainesville-ga --city` — research "done (2s)", no new call. Total paid for Gainesville's research: the first (reset) call, possibly, and the second.
+
 ## 2026-12-13 07:30 UTC — phase1034: community batch 1 rendered — 25 films off air, review page; a community's city is the one it is inside
 
 **Objective**: owner 「可以」 on board v2 (phase1031): render the five; with the twenty already rendering, all of batch 1 to a review page.
