@@ -26,6 +26,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 03:18 UTC — phase1024: cleanup stage B — scripts typechecked and linted, Python tests in CI, one `pnpm check`; three small fixes
+
+**Objective**: owner on phase1023's open questions: 「按你的建议 然后做剩下的」 — the four recommendations (delete merged branches; FMLS statement follows homes; fix + deploy the lead email; drop the house questions with the feed's homes-deck in stage D), then stages B–E.
+**Actions**:
+- 297 merged `phase*` remote branches deleted (`git branch -r --merged origin/main`; 12 unmerged ones left alone). Remote now has 14 refs.
+- `scripts/` is typechecked and linted for the first time: `apps/web/tsconfig.scripts.json` (the scripts take their packages from the web app, as they do at run time) and `scripts/biome.json` (base rules, `console.log` allowed); both hang off `@percho/web`'s `typecheck` / `lint`. 150 type errors on first run — 121 were module resolution; the 29 real ones fixed. Two were live bugs: `audit-millage-districts.ts` compared `a.mo + a.bond` on rows that only have `mills` (always NaN, so the "one service, two halves" hint never printed); `import-ga-millage.ts` used a type it never imported. `run-community-tour.ts`'s `offAir` was missing from its own return type.
+- `scripts/community-tour/agent-research.ts` and its `community-tour-agent` entry removed: a two-agent copy of the research step from August that wrote the old `agent_research` shape into real runs.
+- Python: `scripts/render-worker/tests/conftest.py` gives `worker.py` placeholder env at import, so the 256 tests collect without `.env.local`; CI gains a `python` job (ffmpeg + pytest numpy pillow requests — checked in a clean venv: 247 pass, 1 skip); `pnpm test:py` locally.
+- `scripts/maintenance/unreachable-files.py`: the import-graph scan from the review, as a check — fails on a source file nothing that runs imports, or that only a test imports. Four files kept on purpose, each with its reason (`KEPT`). In CI and in `pnpm check`.
+- `pnpm check` = typecheck + lint + test + unreachable. CLAUDE.md §9 and ARCHITECTURE.md say to run it before every merge to `main`.
+- Fixes: (1) You tab's FMLS rule-13.8 statement now shows wherever homes do (`LISTINGS_IN_APP || useHomesOn()`); it was behind `LISTINGS_IN_APP` alone, which has stayed false since homes opened in phase562. The home's own page already carried it (`FmlsDisclosure`). (2) `notify-lead`: a lead on a community (no home) is named by the community instead of failing `related_rows_missing`; the button goes to `/admin/leads/<id>`, not the `/dashboard` page removed in phase816. (3) `city-script.ts`: a writer call that fails is asked again as it was — the error text is no longer put to the model as "YOUR LAST DRAFT WAS REFUSED"; the final message says the call failed.
+**Decisions**: the nine tests that read component source text are replaced as each component is split in stage E, not now — the constants they pin move at that point. A dead-code check written here (100 lines, no dependency) instead of adding knip.
+**Risks**: whether GitHub Actions is watched at all is unknown (`gh` is not signed in on this Mac); `pnpm check` before merge is the gate that actually holds.
+**Next steps**: stage C.
+
 ## 2026-12-13 03:10 UTC — phase1022.1: Flowery Branch's plan refused on a one-line Schools section — my new schools rule; three faults fixed
 
 **Objective**: wave 1 started (phase1022). Flowery Branch resumed from `shots` on run 3aea0b5f (the first try passed the short run id — "run vanished", nothing ran, nothing spent).
