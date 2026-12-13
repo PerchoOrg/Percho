@@ -26,6 +26,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 03:35 UTC — phase1026: cleanup stage D, part 1 — home-tour and bucket-video generators removed from the web side; five empty tables dropped
+
+**Objective**: owner's decisions on phase1023's plan — the per-bucket community video pipeline 「是的」 (retired), the home-tour pipeline 「下线」, zero-reference tables 「可 先查清楚」.
+**Checked first (production, read-only, 2026-12-13)**: `generated_videos` 8 rows, all `superseded`, newest 2026-08-02; `render_jobs` 12, all `done`, newest 2026-09-26; `listing_tour_runs` 12 / `listing_tour_assemblies` 26 ready / `listing_photo_clips` 312 ready, newest 2026-12-02 — nothing queued anywhere. Of the eleven tables with no reference in code: nine are empty; `events` has 117 rows, newest 2026-12-06 (something still writes it — not found, left alone); `k12_school_photos` has 65 (left alone). `community_videos` has 4 rows from July — agents' uploads, never to be deleted (CLAUDE.md §3 rule 8).
+**Actions**:
+- Home tour: `apps/web/lib/poi/listing-tour-steps/` (8 files) and `scripts/admin/{fmls-home-tour,rerun-home-tours}.ts` removed. The 26 finished home films and everything that READS them stay: `api/mobile/feed`, `lib/cleanup/refs.ts` (so Stream cleanup still sees their videos as live), the worker console.
+- Bucket video: the nearby panel's "Generated Videos" section, `lib/poi/{bucket-video-core,community-video-actions,narrative,bucket-label}.ts` and their scope plumbing removed. `/admin/pipeline/bucket-jobs` (history) stays.
+- Migration `20261213040000_drop_unused_empty_tables.sql`: drops `agent_waitlist_signups`, `photos`, `k12_school_reviews`, `poi_traffic`, `review_events` — each named by nothing outside its own DDL. It re-counts at apply time and stops if a row has appeared; no CASCADE. `database.types.ts` edited by hand to match.
+**Decisions**:
+- Not dropped though empty: `community_photos` (a gate function in `20260705120000` reads it), `k12_attendance_zones` (two school functions read it), `mls_*` (with `sync-worker.ts`, see phase1023), the four like/save count views.
+- The city `story` step (≈1,100 lines across `cities/story.ts`, `city-story.ts` and ~20 places in `city-script.ts`) is NOT removed in this phase: `city-script.ts` is being changed by the wave-1 city work today (phase1022, 1022.1), and nine city runs from before 12-11 still carry a `story` result a re-run would read. To do when the city pipeline is quiet.
+- Curator's unread `vo_line` not removed: taking a field out of the curator's prompt changes its answers; it needs a `curator-eval` run (Gemini spend) before and after.
+- `worker.py`'s legacy handlers and the phone's homes-deck are parts 2 and 3.
+**Verification**: `pnpm check` green, `next build` green.
+**Next steps**: `db:push` after merge and quote the applied line; part 2 (worker.py), part 3 (mobile).
+
 ## 2026-12-13 03:30 UTC — phase1025: cleanup stage C — one Gemini client with a ledger; duplicated constants and helpers defined once
 
 **Objective**: stage C of the phase1023 plan — remove the duplicates that had started to drift, without changing what a film or a page says.
