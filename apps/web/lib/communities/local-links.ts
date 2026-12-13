@@ -76,6 +76,13 @@ export const COUNTY_LINKS: Readonly<
     assessor: 'https://www.paulding.gov/252/Board-of-Assessors',
     district: 'https://www.paulding.k12.ga.us/',
   },
+  // phase1022.7: city wave 2 (Loganville). The district refuses a script (403);
+  // confirmed by search.
+  walton: {
+    site: 'https://www.waltoncountyga.gov/',
+    assessor: 'https://www.waltoncountyga.gov/255/Tax-Assessors',
+    district: 'https://www.walton.k12.ga.us/',
+  },
 };
 
 /** A city that runs its own schools, apart from its county's district. */
@@ -116,14 +123,22 @@ export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   decatur: 'https://www.redfin.com/city/5684/GA/Decatur',
   duluth: 'https://www.redfin.com/city/6333/GA/Duluth',
   'flowery branch': 'https://www.redfin.com/city/7738/GA/Flowery-Branch',
+  gainesville: 'https://www.redfin.com/city/8150/GA/Gainesville',
   hoschton: 'https://www.redfin.com/city/10216/GA/Hoschton',
   'johns creek': 'https://www.redfin.com/city/33537/GA/Johns-Creek',
+  kennesaw: 'https://www.redfin.com/city/10991/GA/Kennesaw',
   lawrenceville: 'https://www.redfin.com/city/11598/GA/Lawrenceville',
+  lilburn: 'https://www.redfin.com/city/11823/GA/Lilburn',
+  loganville: 'https://www.redfin.com/city/30755/GA/Loganville',
+  mableton: 'https://www.redfin.com/city/24344/GA/Mableton',
   marietta: 'https://www.redfin.com/city/12766/GA/Marietta',
   milton: 'https://www.redfin.com/city/33985/GA/Milton',
   'peachtree corners': 'https://www.redfin.com/city/35853/GA/Peachtree-Corners',
+  'powder springs': 'https://www.redfin.com/city/16060/GA/Powder-Springs',
   roswell: 'https://www.redfin.com/city/17232/GA/Roswell',
+  'sandy springs': 'https://www.redfin.com/city/17553/GA/Sandy-Springs',
   smyrna: 'https://www.redfin.com/city/18261/GA/Smyrna',
+  snellville: 'https://www.redfin.com/city/18285/GA/Snellville',
   'sugar hill': 'https://www.redfin.com/city/18846/GA/Sugar-Hill',
   suwanee: 'https://www.redfin.com/city/18994/GA/Suwanee',
   woodstock: 'https://www.redfin.com/city/20749/GA/Woodstock',

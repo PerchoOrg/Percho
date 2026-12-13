@@ -46,6 +46,9 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   // The city runs its own schools (City Schools of Decatur); a "Decatur"
   // address outside the city is DeKalb County's (phase1022.6).
   decatur: 'https://www.csdecatur.net/',
+  // Gainesville City Schools; "Gainesville" addresses outside the city are
+  // Hall County's (phase1022.7).
+  gainesville: 'https://www.gcssk12.net/',
   // The city runs its own schools; most "Marietta" addresses outside it are
   // Cobb County's, so this is the city page's only, not a community's.
   marietta: 'https://www.marietta-city.org/',
