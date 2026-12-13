@@ -3,6 +3,9 @@ import { askClaude, isClaudeModel } from '@/lib/ai/claude';
  * One question to the research model, answered as JSON (phase843) — for the
  * city pipeline's `profile` and `script` steps.
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
 import { GEMINI_API_BASE, postJson } from '@/lib/poi/tour-steps/research';
 
@@ -22,6 +25,26 @@ export function jsonIn(text: string): unknown {
     return JSON.parse(body.slice(from, to + 1));
   } catch {
     return null;
+  }
+}
+
+/**
+ * A long answer that would not parse, kept on the Mac (phase1022.2):
+ * Brookhaven's research came back whole — 67,180 characters, opening and
+ * closing brace — with a slip somewhere inside, and only its first and last
+ * lines were kept, so the paid answer could be neither read nor mended.
+ * Returns "; kept at <path>" for the error, or '' where there is no disk.
+ */
+function keepAnswer(text: string): string {
+  if (process.env.VERCEL || !text) return '';
+  try {
+    const dir = join(tmpdir(), 'percho-answers');
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.txt`);
+    writeFileSync(file, text);
+    return `; kept at ${file}`;
+  } catch {
+    return '';
   }
 }
 
@@ -221,7 +244,7 @@ export async function askLong(
   return value === null
     ? done({
         ok: false as const,
-        error: `no JSON in the answer (${text.length} chars; ${ended}): ${text.slice(0, 120)} … ${text.slice(-160)}`,
+        error: `no JSON in the answer (${text.length} chars; ${ended}${keepAnswer(text)}): ${text.slice(0, 120)} … ${text.slice(-160)}`,
       })
     : done({ ok: true as const, value });
 }
