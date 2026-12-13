@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 05:40 UTC — phase1030: around a community, a sign is not the place; Chateau Elan re-planned — board v2 before the render
+
+**Objective**: owner on `demos/chateau-elan-board-v1`: 「ce 不要第九的标牌 修好后可以渲染」 — shot 9 was Duncan Creek Park as "The entrance sign for Duncan Creek Park located on Braselton Highway" (its rental phone number across the frame).
+**Code**: `tour-steps/shots.ts` `isSignOfPlace` / `SIGN_DROP_REASON`: for a place AROUND the community (not the `amenities` act — its entrance monument is its way in), a photo whose description names a sign, signage, a marker or a scoreboard within its first five words is dropped; the owner's own approval or an agent's upload overrides. Same shape as the city rule (`describesNoPlace`, phase1022). Test `sign-of-place.test.ts` (Chateau Elan's caption, the Hoschton marker, the Archer scoreboard; a pavilion with a sign and a school facade kept). vitest lib/poi lib/communities lib/cities 940 passed; tsc clean.
+**Re-plan**: `pnpm tour chateau-elan --steps plan --run 98d3a792` → 18 shots, 8 in the community; 679f926c dropped with the new reason. The plan moved more than the one shot: + a second pool photo (44a68ed4), Little Mulberry Park (3.8 mi, Seedance), Braselton Mulberry RiverWalk ×2, Vineyards at Chateau Elan; − one golf photo (c6cbe201), Papa Jack's, Huey Magoo's, Culver's, LongHorn. Duncan Creek Park keeps its skate-park photo, whose line now opens "The park also includes …" with no line before it.
+**Decision**: not rendered. He approved v1's photos; the re-plan is a different set, so it goes back to him as `demos/chateau-elan-board-v2` first.
+**Learnings**: a re-plan is not "v1 minus one shot" — the plan re-ranks the surroundings each time. Removing a shot the owner names should keep the rest of the plan he saw; to look at before the next batch's notes.
+**Next steps**: his word on v2 → `pnpm tour:batch chateau-elan --render`. The other 24 boards keep their sign shots until each is re-planned.
 ## 2026-12-13 05:06 UTC — phase1022.4: Dallas and Smyrna cut off air; Decatur's cut failed on a section Storage would not keep
 
 **Result**: `tour:batch decatur-ga dallas-ga smyrna-ga --city --render` — Dallas ready (assembly b0c285aa, Stream b3ee0ece…), Smyrna ready (e498d2e7, Stream abe9739c…), both off air, pages written (Dallas 20 schools / 23 place notes; Smyrna 20 / 30). Decatur's assembly 06045982 FAILED: `storage upload failed 400 … 413 EntityTooLarge` — its Life section cut at ~19.5 Mbit/s came to more than Storage takes in one object, and keeping a section (phase955) was not optional.
