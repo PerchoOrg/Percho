@@ -26,6 +26,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 07:19 UTC — phase1036: Percho mobile design demo
+
+The owner needs a public link away from the Mac mini. The previously unused
+`/demos` redirects to `/demos/life-v1/index.html`. This standalone bilingual
+prototype uses St Ives and Laurel Springs footage, labels the figures as
+examples, and keeps all interactions local. Existing demo paths and the
+native app are unchanged. Checked both layouts with simulated actions and
+rendered the SVG views. In-app browser unavailable for a live UI check.
+
 ## 2026-12-13 08:05 UTC — phase1034.1: community batch 1 on show — 25 films
 
 **Objective**: owner on `demos/community-batch1-films-v1`: 「都有最后一页吧 全部上线」.

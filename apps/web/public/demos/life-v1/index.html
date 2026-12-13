@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho · 住在这里</title>
+<link rel="icon" href="../../site/icon.png">
+<style>
+@font-face{font-family:DM;src:url(../feed-header-v4/DMSerifDisplay-Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#18372e;background:#edf1ec;font:14px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+button{font:inherit;border:none;cursor:pointer;background:none;color:inherit;padding:0}
+header,main,footer{margin:auto;width:min(95vw,1280px,calc((100dvh - 138px)*1.57))}
+header,footer,header div,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:68px}
+.brand{font:30px DM,Georgia;letter-spacing:-1px}
+.brand img{width:34px;border-radius:10px}
+header button{border-radius:30px;background:#fff9;padding:9px 15px;font-weight:500}
+header button:hover{background:white}
+main{display:grid;grid-template-columns:repeat(3,30.9%);justify-content:space-between}
+section{min-width:0}
+.caption{display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0 12px 5px}
+.caption span{font:italic 17px Georgia;color:#547766}
+.phone{position:relative;aspect-ratio:390/820;border-radius:9% / 4.28%;overflow:hidden;background:white;box-shadow:0 18px 38px -18px #19362c40,0 0 0 1px #12261513;isolation:isolate}
+.page{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
+[role=button]{cursor:pointer;outline-offset:-2px;-webkit-tap-highlight-color:transparent}
+[role=button]:hover{opacity:.86}
+[role=button]:active{opacity:.65}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.film{position:relative;touch-action:pan-x}
+.dock,.top{position:absolute;left:0;right:0;background:#fff}
+.dock{bottom:0}
+.top{top:0}
+footer{color:#587065;font-size:12px;padding:16px 0}
+dialog{border:0;border-radius:24px;width:min(420px,90vw);padding:26px;color:#143d30;line-height:1.75}
+dialog::backdrop{background:#071d1799}
+dialog button{float:right;font-size:22px}
+dialog h2{margin-top:0;font-family:Georgia,'Songti SC',serif}
+dialog small{color:#65756e}
+@media(min-width:761px) and (max-height:710px){header,main,footer{width:min(95vw,930px)}}
+@media(max-width:760px){
+ body{background:white}
+ header,footer,.caption,section+section{display:none}
+ main{display:block;width:min(100vw,500px)}
+ .phone{height:100dvh;aspect-ratio:auto;border-radius:0;box-shadow:none}
+}
+@media(prefers-reduced-motion:no-preference){.page{animation:enter .26s ease-out}@keyframes enter{from{opacity:.55;transform:translateY(6px)}}}
+</style>
+<header><div class="brand"><img src="../../site/icon.png" alt="">Percho</div><div><button id="language">English</button><button id="reset">重置</button><button id="about">设计说明</button></div></header>
+<main></main>
+<footer><div id="hint"></div><div id="note"></div></footer>
+<dialog><button aria-label="Close" onclick="this.parentNode.close()">×</button><div></div></dialog>
+<script src="screens.js"></script>
+<script src="demo.js"></script>
+</html>
