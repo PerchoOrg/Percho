@@ -23,7 +23,8 @@
  *       shot's photo in film order with its line and card, before rendering.
  *   pnpm film:review board <name> <slug…>
  *       the same for communities (phase1029): the shots of each one's newest
- *       plan, after `pnpm tour:batch <slug…> --board`.
+ *       plan, after `pnpm tour:batch <slug…> --board`. Both also put the
+ *       film on the /review queue (phase1032).
  *   pnpm film:review live <slug…> [--city]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
@@ -50,6 +51,7 @@ import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '../../apps/web/lib/poi/tour-steps/photos';
 import { CITY_TOUR, COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope';
+import { openBoard } from '../../apps/web/lib/review/boards';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -549,6 +551,20 @@ async function boardPage(name: string, slugs: string[]) {
       `<h2 id="${slug}">${esc(place.name)} · ${lines.length} 句 · ${n} 个镜头</h2>${body}`,
     );
     console.log(`${slug}: ${lines.length} lines, ${n} shots`);
+    // On the /review queue too (phase1032), from the newest run's plan.
+    const { data: cityRun } = await sb
+      .from('city_tour_runs')
+      .select('id')
+      .eq('city_id', place.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (cityRun) {
+      // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb
+      await openBoard(sb as any, 'city', place.id, cityRun.id).catch((e: Error) =>
+        console.log(`  not on /review: ${e.message}`),
+      );
+    }
   }
   const title = `照片与编排 · ${name}`;
   const css = `${STORY_CSS}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}figure{margin:0}img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#eee}figcaption{font-size:11px;color:#555;line-height:1.35;margin-top:3px}nav a{margin-right:12px}`;
@@ -656,6 +672,11 @@ async function communityBoardPage(name: string, slugs: string[]) {
       ? ` · 和上次看的比：新 ${shots.filter((s) => !seen.has(s.photo_id)).length} 张，去掉 ${gone} 张`
       : '';
     if (run) {
+      // On the /review queue too (phase1032); the same plan already there is left as it is.
+      // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb
+      await openBoard(sb as any, 'community', place.id, run.id).catch((e: Error) =>
+        console.log(`  not on /review: ${e.message}`),
+      );
       await sb
         .from('community_tour_runs')
         .update({

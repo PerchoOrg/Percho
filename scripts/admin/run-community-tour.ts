@@ -30,6 +30,9 @@
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble --off-air
  *                      # cut it without putting it on show; `pnpm film:review` shows and
  *                      # releases it (phase841)
+ *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
+ *                      # re-plan after a /review send-back: only the marked shots change
+ *                      # (phase1032; the Mac runs it for the board)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -235,7 +238,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--from' &&
       argv[argv.indexOf(a) - 1] !== '--notes' &&
       argv[argv.indexOf(a) - 1] !== '--section' &&
-      argv[argv.indexOf(a) - 1] !== '--draft',
+      argv[argv.indexOf(a) - 1] !== '--draft' &&
+      argv[argv.indexOf(a) - 1] !== '--keep-board',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -276,6 +280,34 @@ function parseArgs(): {
     // (`film:review live`, or Put on show on the page). So is a whole film.
     offAir: argv.includes('--off-air') || argv.includes('--city') || raw === 'film',
     ...(agentFilm ? { agentFilm } : {}),
+  };
+}
+
+/**
+ * `--keep-board <id>` (phase1032): the board a reviewer sent shots back on —
+ * the shots it showed and the ones marked — so `plan` keeps every other shot
+ * where it was. Run by the Mac for /review; the board must be this run's.
+ */
+async function keepBoardOf(
+  // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
+  sb: any,
+  boardId: string | undefined,
+  runId: string,
+): Promise<{ shown: string[]; rejected: Set<string> } | undefined> {
+  if (!boardId) return undefined;
+  const { data: board } = await sb
+    .from('film_boards')
+    .select('run_id, photo_ids')
+    .eq('id', boardId)
+    .maybeSingle();
+  if (!board || board.run_id !== runId) throw new Error(`board ${boardId} is not run ${runId}'s`);
+  const { data: marks } = await sb
+    .from('film_board_marks')
+    .select('photo_id')
+    .eq('board_id', boardId);
+  return {
+    shown: board.photo_ids as string[],
+    rejected: new Set(((marks ?? []) as Array<{ photo_id: string }>).map((m) => m.photo_id)),
   };
 }
 
@@ -528,7 +560,11 @@ async function main() {
             process.stdout.write(`${(printed as { hashed: number }).hashed} fingerprinted · `);
           }
         }
-        result = await runPlan(sb, await getRun(sb, runId as string, scope).then((r) => r ?? run));
+        result = await runPlan(
+          sb,
+          await getRun(sb, runId as string, scope).then((r) => r ?? run),
+          await keepBoardOf(sb, flagValue(process.argv.slice(2), 'keep-board'), runId as string),
+        );
         // The community's own photos were all dropped by `tag`, so `listings`
         // saw them pending and stood aside. Now that they are gone it runs
         // (owner 2026-12-03: FMLS listing photos when there is no footage).

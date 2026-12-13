@@ -11,8 +11,9 @@
  *
  * and, with each report, runs what the page has left for it in
  * `host_commands`: a restart of one agent, or one of the two film steps that
- * only run here (`listings`, `explore` — phase614). Nothing reaches into the
- * Mac from outside; it asks.
+ * only run here (`listings`, `explore` — phase614), or a storyboard's next
+ * piece of work from /review (`board`: re-plan, render, put on show —
+ * phase1032). Nothing reaches into the Mac from outside; it asks.
  *
  * The email when something is down is not sent from here: a Mac that is off
  * cannot say so. `host_watch()` in the database reads `problems` and the
@@ -64,6 +65,11 @@ const SAMPLE_EVERY_MS = 5 * 60_000;
 const KEEP_SAMPLES_MS = 8 * 86_400_000;
 /** A restart nobody ran within this long was asked of a Mac that was away. */
 const COMMAND_TTL_MS = 10 * 60_000;
+/**
+ * Storyboard work at once (phase1032): renders contend for the render workers,
+ * as `tour:batch` runs three. The rest wait their turn — not expired.
+ */
+const BOARD_PARALLEL = 3;
 
 const exec = promisify(execFile);
 const stamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
@@ -182,17 +188,29 @@ async function once(dry: boolean): Promise<void> {
     .is('started_at', null)
     .order('id', { ascending: true })
     .limit(10);
+  const { count: boardsRunning } = await sb
+    .from('host_commands')
+    .select('id', { count: 'exact', head: true })
+    .eq('host', HOST_NAME)
+    .eq('action', 'board')
+    .is('done_at', null)
+    .not('started_at', 'is', null);
+  let boardSlots = BOARD_PARALLEL - (boardsRunning ?? 0);
   for (const cmd of waiting.data ?? []) {
+    if (cmd.action === 'board') {
+      if (boardSlots <= 0) continue;
+      boardSlots -= 1;
+    }
     const done = (ok: boolean, message: string) =>
       sb
         .from('host_commands')
         .update({ done_at: new Date().toISOString(), ok, message })
         .eq('id', cmd.id);
-    if (now - new Date(cmd.requested_at).getTime() > COMMAND_TTL_MS) {
+    if (cmd.action !== 'board' && now - new Date(cmd.requested_at).getTime() > COMMAND_TTL_MS) {
       await done(false, 'expired: the Mac was not reporting when this was asked');
       continue;
     }
-    if (cmd.action === 'tour-step') {
+    if (cmd.action === 'tour-step' || cmd.action === 'board') {
       // Minutes of work: handed to a process of its own, which outlives this
       // report and writes the row's ending itself.
       await sb
@@ -241,7 +259,12 @@ async function runCommand(id: number): Promise<void> {
     .eq('id', id)
     .eq('host', HOST_NAME)
     .maybeSingle();
-  if (!cmd || cmd.done_at || cmd.action !== 'tour-step') return;
+  if (!cmd || cmd.done_at) return;
+  if (cmd.action === 'board') {
+    await runBoardCommand(sb, cmd);
+    return;
+  }
+  if (cmd.action !== 'tour-step') return;
   const done = (ok: boolean, message: string) =>
     sb
       .from('host_commands')
@@ -289,6 +312,115 @@ async function runCommand(id: number): Promise<void> {
       ? last.replace(`${cmd.target} … `, '')
       : (stopped ?? last ?? (run.error ? run.error.message : `exit ${run.status}`)),
   );
+}
+
+/**
+ * A storyboard's next piece of work (phase1032), asked from /review:
+ *   replan  `pnpm tour <slug> --run <run> --steps plan --keep-board <id>` — the
+ *           marked shots replaced, every other kept — then a new board
+ *   render  the batch's render of a passed plan, off air — then To watch
+ *   live    `pnpm film:review live <slug>` — the owner's own command, with a
+ *           city's page checks — then On show
+ * A failure is written on the board, which keeps its place in the queue with
+ * Try again.
+ */
+async function runBoardCommand(
+  // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb; this client is untyped
+  db: any,
+  cmd: { id: number; target: string; args: unknown },
+): Promise<void> {
+  const { newestOffAirCut, openBoard } = await import('../../apps/web/lib/review/boards.js');
+  const { askedBoard } = await import('../../apps/web/lib/review/mac.js');
+  const finish = (ok: boolean, message: string) =>
+    db
+      .from('host_commands')
+      .update({ done_at: new Date().toISOString(), ok, message: message.slice(0, 300) })
+      .eq('id', cmd.id);
+  const asked = await askedBoard(db, cmd);
+  if ('refused' in asked) {
+    await finish(false, asked.refused);
+    return;
+  }
+  const { board, slug, placeId } = asked;
+  const city = board.kind === 'city';
+  const stopped = async (message: string) => {
+    await finish(false, message);
+    await db
+      .from('film_boards')
+      .update({ error: message.slice(0, 300), updated_at: new Date().toISOString() })
+      .eq('id', board.id);
+  };
+  const args =
+    cmd.target === 'replan'
+      ? ['tour', slug, '--run', board.run_id, '--steps', 'plan', '--keep-board', board.id]
+      : cmd.target === 'render'
+        ? city
+          ? [
+              'tour',
+              slug,
+              '--run',
+              board.run_id,
+              '--steps',
+              'plan,generate,assemble,page',
+              '--no-seedance',
+            ]
+          : [
+              'tour',
+              slug,
+              '--run',
+              board.run_id,
+              '--steps',
+              'generate,explore,assemble',
+              '--off-air',
+            ]
+        : ['film:review', 'live', slug];
+  say(`board ${cmd.target} for ${slug} (board ${board.id})`);
+  const run = spawnSync('pnpm', ['--silent', ...args, ...(city ? ['--city'] : [])], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: (cmd.target === 'render' ? 120 : 45) * 60_000,
+  });
+  const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
+  process.stdout.write(out);
+  const lines = out
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  // A step that fails stops the tour with exit 1; a render the worker could
+  // not finish is printed `assemble … FAILED` and exits 0.
+  const failed = lines.find((l) => / … FAILED/.test(l));
+  if (run.status !== 0 || failed) {
+    const why =
+      lines.find((l) => l.startsWith('stopped:')) ??
+      failed ??
+      lines.filter((l) => /FAILED|error/i.test(l)).at(-1) ??
+      lines.at(-1) ??
+      (run.error ? run.error.message : `exit ${run.status}`);
+    await stopped(why);
+    return;
+  }
+  const now = new Date().toISOString();
+  if (cmd.target === 'replan') {
+    const next = await openBoard(db, board.kind, placeId, board.run_id);
+    await finish(true, `board v${next.version}`);
+  } else if (cmd.target === 'render') {
+    const cut = await newestOffAirCut(db, board.kind, placeId);
+    if (!cut) {
+      await stopped('the render finished but no off-air cut is ready');
+      return;
+    }
+    await db
+      .from('film_boards')
+      .update({ state: 'watch', assembly_id: cut.id, error: null, updated_at: now })
+      .eq('id', board.id);
+    await finish(true, `cut ${cut.id.slice(0, 8)}`);
+  } else {
+    await db
+      .from('film_boards')
+      .update({ state: 'show', shown_at: now, error: null, updated_at: now })
+      .eq('id', board.id);
+    await finish(true, 'on show');
+  }
 }
 
 async function main() {

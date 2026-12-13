@@ -61,8 +61,10 @@ const STEP_HANDLERS: Record<
   // decide whether the untagged guard applies. Typecheck caught it; the
   // adapter is what keeps it caught.
   filter: (sb, run) => runFilter(sb, run),
-  // The owner's manual photo review sits between tagging and `plan`.
-  plan: runPlan,
+  // The owner's manual photo review sits between tagging and `plan`. Wrapped
+  // like `filter`: `runPlan`'s third argument is a board's keep (phase1032),
+  // which only the Mac's re-plan passes, never a request body.
+  plan: (sb, run) => runPlan(sb, run),
   generate: runGenerate,
   'regenerate-all': runRegenerateAll,
   // The page's cuts are made OFF AIR (phase843): the owner reviews a film

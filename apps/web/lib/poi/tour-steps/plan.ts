@@ -9,8 +9,11 @@
  */
 import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
+import { keepCityShots } from '../../review/keep-city';
+import { keepShots } from '../../review/keep-shots';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
+import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
@@ -32,7 +35,17 @@ import { type LiveOpener, asFootage, computeFinalShots, plannedShots, showsPeopl
  * gate. Selection lives here rather than in `assemble` (owner 2026-08-17);
  * assemble only enqueues what this produced.
  */
-export async function runPlan(sb: TourDb, run: RunRow) {
+/**
+ * A re-plan after a storyboard send-back (phase1032): the shots the board
+ * showed, in order, and the ones its reviewer marked. Every other shot stays
+ * as it was seen; only the marked slots are filled again.
+ */
+export interface KeepBoard {
+  shown: readonly string[];
+  rejected: ReadonlySet<string>;
+}
+
+export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   const photosStep = (run.step_results.photos ?? {}) as {
     results?: Record<string, unknown>;
     auto_tag?: unknown;
@@ -46,6 +59,9 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   // It leaves `poi_photos.status` alone: a city's verdicts are its own, on
   // `city_poi_photos` (phase343), and `planCityFilm` stamps the cut there.
   if (run.scope.kind === 'city') {
+    // A send-back swaps each marked photo for another of its place in the
+    // script itself (`swapCityPhotos`); the plan below then cuts that script.
+    const swap = keep ? await keepCityShots(sb, run, keep) : undefined;
     const city = await planCityFilm(sb, run);
     const bgm = await chooseBgm(sb, run, city.shots);
     await saveStep(sb, run, 'photos', {
@@ -55,6 +71,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
       shots: city.shots,
       dropped: [],
       plan: { city_film: { seconds: city.seconds, warnings: city.narration.warnings } },
+      ...(swap ? { kept: swap } : {}),
       narration: city.narration,
       bgm,
     });
@@ -68,6 +85,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
       plan: { seconds: city.seconds, warnings: city.narration.warnings },
       narration: { lines: city.narration.segments.length, voice: city.narration.voice },
       bgm,
+      ...(swap ? { kept: swap } : {}),
     };
   }
 
@@ -208,7 +226,18 @@ export async function runPlan(sb: TourDb, run: RunRow) {
   const lastCut = new Set(plannedShots(run).map((sh) => sh.poi_id));
   // Photos found to show people up close (`showsPeople`), and the shop
   // allowance once the first cut has shown it is needed.
-  const crowded = new Set<string>();
+  const crowded = new Set<string>(keep?.rejected ?? []);
+  // This community's own verdicts (phase1032): a photo rejected here — a
+  // board's send-back writes one — is never a candidate again. The shared
+  // `poi_photos.status` stays the verdict for everywhere.
+  {
+    const { data: refused } = await sb
+      .from('community_poi_photos')
+      .select('poi_photo_id')
+      .eq('community_id', run.entity_id)
+      .eq('status', 'rejected');
+    for (const r of refused ?? []) crowded.add(r.poi_photo_id);
+  }
   let shopAllowance = Number.POSITIVE_INFINITY;
   // Made again from every candidate each time — see `surroundingCut`.
   // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
@@ -295,6 +324,29 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     for (const p of found) crowded.add(p.id);
     cutPoiIds = cut();
     computed = await compute(cutPoiIds);
+  }
+  // A send-back keeps the board it answers (phase1032): the shots shown stay
+  // where they were, the marked ones take the fresh plan's nearest match.
+  let kept: { replaced: number[]; emptied: number[] } | undefined;
+  if (keep) {
+    const shown = plannedShots(run) as unknown as Array<{ photo_id: string }>;
+    if (shown.map((sh) => sh.photo_id).join() !== keep.shown.join()) {
+      return {
+        error: 'board_changed',
+        message: 'the plan is no longer the one the board showed — open a new board for it',
+      };
+    }
+    const out = keepShots(
+      shown as Array<{ photo_id: string; poi_id?: string | null; bucket?: string | null }>,
+      keep.rejected,
+      computed.shots as Array<{ photo_id: string }>,
+      COMMUNITY_SEEDANCE_MAX_CLIPS,
+    );
+    computed = { ...computed, shots: out.shots };
+    cutPoiIds = [
+      ...new Set(out.shots.map((sh) => (sh as { poi_id?: string | null }).poi_id ?? '')),
+    ].filter(Boolean);
+    kept = { replaced: out.replaced, emptied: out.emptied };
   }
   const { dropped, plan } = computed;
 
@@ -428,6 +480,7 @@ export async function runPlan(sb: TourDb, run: RunRow) {
     plan,
     narration,
     bgm,
+    ...(kept ? { kept } : {}),
   });
   await setRunStatus(sb, run, 'tagging');
   return {

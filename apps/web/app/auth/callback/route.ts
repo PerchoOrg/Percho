@@ -1,4 +1,4 @@
-import { afterSignIn } from '@/lib/auth/after-sign-in';
+import { afterSignIn, roleOf } from '@/lib/auth/after-sign-in';
 import { createClient } from '@/lib/supabase/server';
 /**
  * Auth callback. Two callers land here with `?code=`: an emailed sign-in or
@@ -26,8 +26,12 @@ export async function GET(request: NextRequest) {
   }
 
   const { data: agent } = data.user
-    ? await supabase.from('agents').select('is_admin').eq('user_id', data.user.id).maybeSingle()
+    ? await supabase
+        .from('agents')
+        .select('is_admin, is_reviewer')
+        .eq('user_id', data.user.id)
+        .maybeSingle()
     : { data: null };
-  const target = afterSignIn(agent?.is_admin === true, url.searchParams.get('redirect'));
+  const target = afterSignIn(roleOf(agent), url.searchParams.get('redirect'));
   return NextResponse.redirect(new URL(target, url));
 }

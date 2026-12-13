@@ -1,0 +1,748 @@
+/**
+ * Storyboards as the reviewers see them (phase1032): opened when a film's plan
+ * is made, held by one reviewer at a time, passed (rendered off air) or sent
+ * back (the marked shots replaced), the cut watched, then put on show.
+ *
+ * Everything here runs with the service key: from the /review routes after
+ * `requireReviewer`, and from the Mac's scripts (CLAUDE.md §3). The Mac does
+ * the minutes of work — re-plan, render, put on show — when a board leaves it
+ * a `host_commands` row (`action = 'board'`); `scripts/admin/mac-report.ts`
+ * runs it and moves the board on.
+ */
+import { photoSizedUrl } from '@/lib/photos/sizes';
+import { isOffAir } from '@/lib/poi/tour-steps/assemble';
+import { COMMERCIAL_BUCKETS } from '@/lib/poi/tour-steps/photos';
+import {
+  CITY_TOUR,
+  COMMUNITY_TOUR,
+  type TourScope,
+  assembliesTableOf,
+  idColumnOf,
+} from '@/lib/poi/tour-steps/scope';
+import type { TourDb } from '@/lib/poi/tour-steps/shared';
+import { HOST_NAME } from '@/lib/worker-hub/report';
+import { type BoardGroup, type BoardState, groupShots, heldByOther, newSince } from './board-view';
+
+export type BoardKind = 'community' | 'city';
+export const scopeOf = (kind: BoardKind): TourScope =>
+  kind === 'city' ? CITY_TOUR : COMMUNITY_TOUR;
+
+/** What the Mac is asked to do for a board. */
+export const BOARD_COMMANDS = ['replan', 'render', 'live'] as const;
+export type BoardCommand = (typeof BOARD_COMMANDS)[number];
+
+/** Boards past this state stay on the queue's last column this long. */
+const SHOWN_FOR_MS = 7 * 86_400_000;
+
+interface PlanShot {
+  photo_id: string;
+  poi_id?: string | null;
+  poi_name?: string | null;
+  label?: string | null;
+  bucket?: string | null;
+  engine?: string | null;
+  label_distance?: string | null;
+  callout?: { big?: string; label?: string } | null;
+}
+interface PlanStep {
+  shots?: PlanShot[];
+  narration?: { segments?: Array<{ text?: string; startClip?: number; endClip?: number }> };
+}
+
+const planOf = (stepResults: unknown): PlanStep =>
+  ((stepResults as { photos?: PlanStep } | null)?.photos ?? {}) as PlanStep;
+
+async function runOf(sb: TourDb, kind: BoardKind, runId: string) {
+  const { data } = await sb
+    .from(kind === 'city' ? 'city_tour_runs' : 'community_tour_runs')
+    .select('id, step_results')
+    .eq('id', runId)
+    .maybeSingle();
+  return data as { id: string; step_results: unknown } | null;
+}
+
+/**
+ * A new board for a place's run: the shots its plan holds now. Any board still
+ * open for the place is closed — the newest plan is the one to look at —
+ * unless it is this very plan, still waiting, which is returned as it is.
+ */
+export async function openBoard(
+  sb: TourDb,
+  kind: BoardKind,
+  placeId: string,
+  runId: string,
+  note: string | null = null,
+) {
+  const run = await runOf(sb, kind, runId);
+  const shots = planOf(run?.step_results).shots ?? [];
+  if (!run || shots.length === 0) throw new Error('that run has no plan to show');
+  const owner = kind === 'city' ? 'city_id' : 'community_id';
+  // The same plan already waiting is that board, not a new version: the batch
+  // opens one and `film:review board` may be run over the same films.
+  const ids = shots.map((s) => s.photo_id);
+  const { data: open } = await sb
+    .from('film_boards')
+    .select('id, version, run_id, photo_ids')
+    .eq(owner, placeId)
+    .eq('state', 'review')
+    .maybeSingle();
+  if (open && !note && open.run_id === runId && open.photo_ids.join() === ids.join()) {
+    return { id: open.id, version: open.version };
+  }
+  const { data: last } = await sb
+    .from('film_boards')
+    .select('version')
+    .eq(owner, placeId)
+    .order('version', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const closed = await sb
+    .from('film_boards')
+    .update({ state: 'closed', updated_at: new Date().toISOString() })
+    .eq(owner, placeId)
+    .neq('state', 'closed');
+  if (closed.error) throw new Error(closed.error.message);
+  const { data, error } = await sb
+    .from('film_boards')
+    .insert({
+      kind,
+      ...(kind === 'city' ? { city_id: placeId } : { community_id: placeId }),
+      run_id: runId,
+      version: (last?.version ?? 0) + 1,
+      photo_ids: ids,
+      note,
+    })
+    .select('id, version')
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Leave the Mac a board's next piece of work. */
+export async function askMac(
+  sb: TourDb,
+  boardId: string,
+  command: BoardCommand,
+  requestedBy: string | null,
+) {
+  const { error } = await sb.from('host_commands').insert({
+    host: HOST_NAME,
+    action: 'board',
+    target: command,
+    args: { boardId },
+    requested_by: requestedBy,
+  });
+  if (error) throw new Error(error.message);
+}
+
+// ─── reads ─────────────────────────────────────────────────────────────────
+
+export interface QueueItem {
+  id: string;
+  kind: BoardKind;
+  name: string;
+  place: string;
+  slug: string;
+  state: BoardState;
+  version: number;
+  shots: number;
+  fresh: number;
+  thumbs: string[];
+  heldBy: string | null;
+  heldMine: boolean;
+  error: string | null;
+  note: string | null;
+  who: string | null;
+  at: string;
+  /** The cut's Stream uid, once rendered. */
+  stream: string | null;
+}
+
+type BoardRow = {
+  id: string;
+  kind: string;
+  community_id: string | null;
+  city_id: string | null;
+  run_id: string;
+  version: number;
+  photo_ids: string[];
+  state: string;
+  error: string | null;
+  note: string | null;
+  held_by: string | null;
+  held_at: string | null;
+  passed_by: string | null;
+  passed_at: string | null;
+  assembly_id: string | null;
+  shown_by: string | null;
+  shown_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+const BOARD_COLUMNS =
+  'id, kind, community_id, city_id, run_id, version, photo_ids, state, error, note, held_by, held_at, passed_by, passed_at, assembly_id, shown_by, shown_at, created_at, updated_at';
+
+async function placesOf(sb: TourDb, boards: BoardRow[]) {
+  const ids = (k: 'community_id' | 'city_id') => [
+    ...new Set(boards.map((b) => b[k]).filter((x): x is string => Boolean(x))),
+  ];
+  const [communities, cities] = await Promise.all([
+    ids('community_id').length
+      ? sb.from('communities').select('id, name, slug, city, state').in('id', ids('community_id'))
+      : Promise.resolve({ data: [] }),
+    ids('city_id').length
+      ? sb.from('cities').select('id, name, slug, county').in('id', ids('city_id'))
+      : Promise.resolve({ data: [] }),
+  ]);
+  const out = new Map<string, { name: string; slug: string; place: string }>();
+  for (const c of (communities.data ?? []) as Array<{
+    id: string;
+    name: string;
+    slug: string;
+    city: string | null;
+    state: string | null;
+  }>)
+    out.set(c.id, { name: c.name, slug: c.slug, place: c.city ?? '' });
+  for (const c of (cities.data ?? []) as Array<{
+    id: string;
+    name: string;
+    slug: string;
+    county: string | null;
+  }>)
+    out.set(c.id, { name: c.name, slug: c.slug, place: c.county ? `${c.county} County` : '' });
+  return out;
+}
+
+async function agentNames(sb: TourDb, ids: Array<string | null>) {
+  const want = [...new Set(ids.filter((x): x is string => Boolean(x)))];
+  if (want.length === 0) return new Map<string, string>();
+  const { data } = await sb.from('agents').select('id, name').in('id', want);
+  return new Map((data ?? []).map((a) => [a.id, a.name.split(' ')[0] ?? a.name]));
+}
+
+async function photoPaths(sb: TourDb, ids: string[]) {
+  const out = new Map<
+    string,
+    {
+      path: string;
+      source: string;
+      fmls: boolean;
+      pins: number;
+      words: number;
+      cleaned: boolean;
+    }
+  >();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data } = await sb
+      .from('poi_photos')
+      .select('id, source, attribution, storage_path, enhanced_path, ai_tags, enhanced_meta')
+      .in('id', ids.slice(i, i + 100));
+    for (const r of data ?? []) {
+      const tags = (r.ai_tags ?? {}) as { pins?: unknown[]; text?: unknown[] };
+      const meta = (r.enhanced_meta ?? {}) as Record<string, unknown>;
+      out.set(r.id, {
+        path: r.enhanced_path ?? r.storage_path ?? '',
+        source: r.source ?? '',
+        fmls: Boolean((r.attribution as { fmls?: unknown } | null)?.fmls),
+        pins: tags.pins?.length ?? 0,
+        words: tags.text?.length ?? 0,
+        cleaned: 'pins_removed' in meta || 'text_removed' in meta,
+      });
+    }
+  }
+  return out;
+}
+
+/** The version before this one of the same place's board, for what is new. */
+async function previousIds(sb: TourDb, b: BoardRow): Promise<string[] | null> {
+  if (b.version <= 1) return null;
+  const owner = b.kind === 'city' ? 'city_id' : 'community_id';
+  const { data } = await sb
+    .from('film_boards')
+    .select('photo_ids')
+    .eq(owner, (b.city_id ?? b.community_id) as string)
+    .eq('version', b.version - 1)
+    .maybeSingle();
+  return data?.photo_ids ?? null;
+}
+
+async function streamOf(sb: TourDb, kind: BoardKind, assemblyId: string | null) {
+  if (!assemblyId) return null;
+  const { data } = await sb
+    .from(kind === 'city' ? 'city_tour_assemblies' : 'tour_assemblies')
+    .select('cf_stream_uid')
+    .eq('id', assemblyId)
+    .maybeSingle();
+  return (data as { cf_stream_uid: string | null } | null)?.cf_stream_uid ?? null;
+}
+
+export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
+  const since = new Date(Date.now() - SHOWN_FOR_MS).toISOString();
+  const { data, error } = await sb
+    .from('film_boards')
+    .select(BOARD_COLUMNS)
+    .neq('state', 'closed')
+    .order('updated_at', { ascending: false })
+    .limit(200);
+  if (error) throw new Error(error.message);
+  const boards = ((data ?? []) as BoardRow[]).filter(
+    (b) => b.state !== 'show' || b.updated_at >= since,
+  );
+  const [places, names, paths] = await Promise.all([
+    placesOf(sb, boards),
+    agentNames(
+      sb,
+      boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
+    ),
+    photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids.slice(0, 4)))]),
+  ]);
+  const now = Date.now();
+  return Promise.all(
+    boards.map(async (b) => {
+      const kind = b.kind as BoardKind;
+      const place = places.get((b.city_id ?? b.community_id) as string);
+      const before = b.state === 'review' ? await previousIds(sb, b) : null;
+      const held = b.state === 'review' && heldByOther(b, me, now);
+      const who = b.state === 'show' ? b.shown_by : b.state === 'review' ? null : b.passed_by;
+      return {
+        id: b.id,
+        kind,
+        name: place?.name ?? '—',
+        place: place?.place ?? '',
+        slug: place?.slug ?? '',
+        state: b.state as BoardState,
+        version: b.version,
+        shots: b.photo_ids.length,
+        fresh: newSince(b.photo_ids, before).size,
+        thumbs: b.photo_ids
+          .slice(0, 4)
+          .map((id) => paths.get(id)?.path)
+          .filter((p): p is string => Boolean(p))
+          .map((p) => photoSizedUrl(p, 'square')),
+        heldBy: held && b.held_by ? (names.get(b.held_by) ?? 'someone') : null,
+        heldMine: b.held_by === me && !heldByOther(b, me, now) && b.state === 'review',
+        error: b.error,
+        note: b.note,
+        who: who ? (names.get(who) ?? null) : null,
+        at: b.shown_at ?? b.passed_at ?? b.updated_at,
+        stream:
+          b.state === 'watch' || b.state === 'show' || b.state === 'live'
+            ? await streamOf(sb, kind, b.assembly_id)
+            : null,
+      };
+    }),
+  );
+}
+
+export interface BoardShot {
+  n: number;
+  photoId: string;
+  url: string;
+  label: string;
+  kind: string;
+  distance: string;
+  source: string;
+  paid: boolean;
+  fresh: boolean;
+  flag: string | null;
+  flagBad: boolean;
+  card: string | null;
+}
+
+export interface BoardDetail {
+  id: string;
+  kind: BoardKind;
+  name: string;
+  place: string;
+  slug: string;
+  state: BoardState;
+  version: number;
+  note: string | null;
+  error: string | null;
+  heldBy: string | null;
+  shots: BoardShot[];
+  groups: BoardGroup[];
+  own: number;
+  seconds: number;
+  gone: number;
+  stream: string | null;
+  /** The plan moved since this board was opened: it cannot be judged as shown. */
+  stale: boolean;
+}
+
+const SOURCE: Record<string, string> = {
+  google_places: 'Google',
+  google_streetview: 'Street View',
+  community_site: 'Community site',
+  school_site: 'School site',
+  city_site: 'City site',
+  wikimedia_commons: 'Commons',
+  agent_upload: 'Uploaded',
+};
+
+export async function readBoard(sb: TourDb, id: string, me: string): Promise<BoardDetail | null> {
+  const { data } = await sb.from('film_boards').select(BOARD_COLUMNS).eq('id', id).maybeSingle();
+  const b = data as BoardRow | null;
+  if (!b) return null;
+  const kind = b.kind as BoardKind;
+  const run = await runOf(sb, kind, b.run_id);
+  const plan = planOf(run?.step_results);
+  const byId = new Map((plan.shots ?? []).map((s) => [s.photo_id, s]));
+  const stale =
+    b.state === 'review' && (plan.shots ?? []).map((s) => s.photo_id).join() !== b.photo_ids.join();
+  const [places, names, paths, before] = await Promise.all([
+    placesOf(sb, [b]),
+    agentNames(sb, [b.held_by]),
+    photoPaths(sb, b.photo_ids),
+    previousIds(sb, b),
+  ]);
+  const fresh = newSince(b.photo_ids, before);
+  const place = places.get((b.city_id ?? b.community_id) as string);
+  const shots: BoardShot[] = b.photo_ids.map((photoId, i) => {
+    const s = byId.get(photoId);
+    const p = paths.get(photoId);
+    const marked = (p?.pins ?? 0) > 0 || (p?.words ?? 0) > 0;
+    const kindOf =
+      kind === 'city'
+        ? ''
+        : s?.bucket === 'amenities'
+          ? 'In community'
+          : s?.bucket && COMMERCIAL_BUCKETS.has(s.bucket)
+            ? 'Shops'
+            : 'Nearby';
+    return {
+      n: i + 1,
+      photoId,
+      url: p?.path ? photoSizedUrl(p.path, 'full') : '',
+      label: s?.label ?? s?.poi_name ?? '',
+      kind: kindOf,
+      distance: s?.label_distance ?? '',
+      source: p?.fmls ? 'FMLS' : (SOURCE[p?.source ?? ''] ?? p?.source ?? ''),
+      paid: s?.engine === 'seedance',
+      fresh: fresh.has(photoId),
+      flag: marked
+        ? `${p?.pins ? 'Map pin' : 'Overlaid words'} ${p?.cleaned ? 'removed' : 'NOT removed'}`
+        : null,
+      flagBad: marked && !p?.cleaned,
+      card: s?.callout?.big ? `${s.callout.big} · ${s.callout.label ?? ''}` : null,
+    };
+  });
+  const now = Date.now();
+  return {
+    id: b.id,
+    kind,
+    name: place?.name ?? '—',
+    place: place?.place ?? '',
+    slug: place?.slug ?? '',
+    state: b.state as BoardState,
+    version: b.version,
+    note: b.note,
+    error: b.error,
+    heldBy:
+      b.state === 'review' && heldByOther(b, me, now) && b.held_by
+        ? (names.get(b.held_by) ?? 'someone')
+        : null,
+    shots,
+    groups: stale
+      ? [{ say: null, from: 1, to: shots.length }]
+      : groupShots(shots.length, plan.narration?.segments ?? []),
+    own: (plan.shots ?? []).filter((s) => s.bucket === 'amenities').length,
+    seconds: Math.round(
+      (plan.shots ?? []).reduce(
+        (n, s) => n + Number((s as { duration_s?: number }).duration_s ?? 0),
+        0,
+      ),
+    ),
+    gone: before ? before.filter((x) => !b.photo_ids.includes(x)).length : 0,
+    stream: await streamOf(sb, kind, b.assembly_id),
+    stale,
+  };
+}
+
+// ─── writes ────────────────────────────────────────────────────────────────
+
+/**
+ * Take a board to review, or keep it: free, mine, or left alone past the hold
+ * time. One statement, so two reviewers opening it together cannot both win.
+ */
+export async function holdBoard(sb: TourDb, id: string, me: string): Promise<boolean> {
+  const stale = new Date(Date.now() - 30 * 60_000).toISOString();
+  const now = new Date().toISOString();
+  const { data, error } = await sb
+    .from('film_boards')
+    .update({ held_by: me, held_at: now })
+    .eq('id', id)
+    .eq('state', 'review')
+    .or(`held_by.is.null,held_by.eq.${me},held_at.lt.${stale}`)
+    .select('id');
+  if (error) throw new Error(error.message);
+  return (data ?? []).length === 1;
+}
+
+export async function releaseBoard(sb: TourDb, id: string, me: string) {
+  await sb
+    .from('film_boards')
+    .update({ held_by: null, held_at: null })
+    .eq('id', id)
+    .eq('held_by', me);
+}
+
+async function boardOf(sb: TourDb, id: string) {
+  const { data } = await sb.from('film_boards').select(BOARD_COLUMNS).eq('id', id).maybeSingle();
+  const b = data as BoardRow | null;
+  if (!b) throw new BoardError(404, 'no such board');
+  return b;
+}
+
+export class BoardError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Pass: the film is rendered as shown, off air. */
+export async function passBoard(sb: TourDb, id: string, me: string, userId: string) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
+  if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
+  const now = new Date().toISOString();
+  const { error } = await sb
+    .from('film_boards')
+    .update({
+      state: 'rendering',
+      passed_by: me,
+      passed_at: now,
+      held_by: null,
+      held_at: null,
+      error: null,
+      updated_at: now,
+    })
+    .eq('id', id)
+    .eq('state', 'review');
+  if (error) throw new Error(error.message);
+  await askMac(sb, id, 'render', userId);
+}
+
+/**
+ * Send back the marked shots: each is rejected for THIS place (its own verdict
+ * table — never `poi_photos.status`, never a delete) and the Mac re-plans
+ * keeping every other shot.
+ */
+export async function sendBack(
+  sb: TourDb,
+  id: string,
+  me: string,
+  userId: string,
+  marks: Array<{ position: number; reason: string; note?: string | null }>,
+) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
+  if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
+  const rows = marks.map((m) => {
+    const photo = b.photo_ids[m.position - 1];
+    if (!photo) throw new BoardError(400, `there is no shot ${m.position}`);
+    return {
+      board_id: id,
+      photo_id: photo,
+      position: m.position,
+      reason: m.reason,
+      note: m.note ?? null,
+      marked_by: me,
+    };
+  });
+  const ins = await sb.from('film_board_marks').insert(rows);
+  if (ins.error) throw new Error(ins.error.message);
+  const now = new Date().toISOString();
+  const v =
+    b.kind === 'city'
+      ? await sb.from('city_poi_photos').upsert(
+          rows.map((r) => ({
+            city_id: b.city_id as string,
+            poi_photo_id: r.photo_id,
+            status: 'rejected',
+            rejection_reason: `board: ${r.reason}`,
+            reviewed_by: me,
+            reviewed_at: now,
+          })),
+        )
+      : await sb.from('community_poi_photos').upsert(
+          rows.map((r) => ({
+            community_id: b.community_id as string,
+            poi_photo_id: r.photo_id,
+            status: 'rejected',
+            reviewed_at: now,
+          })),
+        );
+  if (v.error) throw new Error(v.error.message);
+  const { error } = await sb
+    .from('film_boards')
+    .update({ state: 'fixing', held_by: null, held_at: null, error: null, updated_at: now })
+    .eq('id', id);
+  if (error) throw new Error(error.message);
+  await askMac(sb, id, 'replan', userId);
+}
+
+/** Put the watched cut on show (the Mac runs `film:review live`, its checks with it). */
+export async function showCut(sb: TourDb, id: string, me: string, userId: string) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'watch') throw new BoardError(409, 'this cut is not waiting to be watched');
+  const now = new Date().toISOString();
+  const { error } = await sb
+    .from('film_boards')
+    .update({ state: 'live', shown_by: me, error: null, updated_at: now })
+    .eq('id', id);
+  if (error) throw new Error(error.message);
+  await askMac(sb, id, 'live', userId);
+}
+
+/**
+ * The cut is not right: the same shots go back on a new board with the note
+ * on top, so a reviewer can mark the photos the note is about.
+ */
+export async function cutBack(sb: TourDb, id: string, me: string, note: string) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'watch') throw new BoardError(409, 'this cut is not waiting to be watched');
+  const placeId = (b.city_id ?? b.community_id) as string;
+  const names = await agentNames(sb, [me]);
+  await openBoard(
+    sb,
+    b.kind as BoardKind,
+    placeId,
+    b.run_id,
+    `${names.get(me) ?? 'A reviewer'} on the cut: ${note}`,
+  );
+}
+
+/** Ask the Mac again for what failed. */
+export async function retryBoard(sb: TourDb, id: string, userId: string) {
+  const b = await boardOf(sb, id);
+  const command: BoardCommand | null =
+    b.state === 'fixing'
+      ? 'replan'
+      : b.state === 'rendering'
+        ? 'render'
+        : b.state === 'live'
+          ? 'live'
+          : null;
+  if (!command || !b.error) throw new BoardError(409, 'nothing to try again');
+  await sb
+    .from('film_boards')
+    .update({ error: null, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  await askMac(sb, id, command, userId);
+}
+
+// ─── activity ──────────────────────────────────────────────────────────────
+
+export interface Activity {
+  people: Array<{ name: string; passed: number; sentBack: number; shown: number }>;
+  reasons: Array<{ reason: string; count: number }>;
+  latest: Array<{ who: string; what: string; place: string; at: string; reasons?: string[] }>;
+}
+
+export async function readActivity(sb: TourDb, days = 7): Promise<Activity> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  const [{ data: boards }, { data: marks }] = await Promise.all([
+    sb
+      .from('film_boards')
+      .select(BOARD_COLUMNS)
+      .or(`passed_at.gte.${since},shown_at.gte.${since}`)
+      .limit(500),
+    sb
+      .from('film_board_marks')
+      .select('board_id, reason, marked_by, created_at')
+      .gte('created_at', since)
+      .limit(2000),
+  ]);
+  const markRows = (marks ?? []) as Array<{
+    board_id: string;
+    reason: string;
+    marked_by: string | null;
+    created_at: string;
+  }>;
+  const { data: markBoards } = markRows.length
+    ? await sb
+        .from('film_boards')
+        .select(BOARD_COLUMNS)
+        .in('id', [...new Set(markRows.map((m) => m.board_id))])
+    : { data: [] };
+  const all = [...((boards ?? []) as BoardRow[]), ...((markBoards ?? []) as BoardRow[])];
+  const [places, names] = await Promise.all([
+    placesOf(sb, all),
+    agentNames(sb, [
+      ...all.flatMap((b) => [b.passed_by, b.shown_by]),
+      ...markRows.map((m) => m.marked_by),
+    ]),
+  ]);
+  const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : 'someone');
+  const placeOf = (b: BoardRow) => places.get((b.city_id ?? b.community_id) as string)?.name ?? '—';
+  const people = new Map<string, { passed: number; sentBack: number; shown: number }>();
+  const tally = (id: string | null, key: 'passed' | 'sentBack' | 'shown') => {
+    const p = people.get(nameOf(id)) ?? { passed: 0, sentBack: 0, shown: 0 };
+    p[key] += 1;
+    people.set(nameOf(id), p);
+  };
+  const latest: Activity['latest'] = [];
+  for (const b of (boards ?? []) as BoardRow[]) {
+    if (b.passed_at && b.passed_at >= since) {
+      tally(b.passed_by, 'passed');
+      latest.push({ who: nameOf(b.passed_by), what: 'passed', place: placeOf(b), at: b.passed_at });
+    }
+    if (b.shown_at && b.shown_at >= since) {
+      tally(b.shown_by, 'shown');
+      latest.push({
+        who: nameOf(b.shown_by),
+        what: 'put on show',
+        place: placeOf(b),
+        at: b.shown_at,
+      });
+    }
+  }
+  const byBoard = new Map<string, typeof markRows>();
+  for (const m of markRows) byBoard.set(m.board_id, [...(byBoard.get(m.board_id) ?? []), m]);
+  const boardById = new Map(((markBoards ?? []) as BoardRow[]).map((b) => [b.id, b]));
+  for (const [boardId, ms] of byBoard) {
+    const b = boardById.get(boardId);
+    const first = ms[0];
+    if (!b || !first) continue;
+    tally(first.marked_by, 'sentBack');
+    latest.push({
+      who: nameOf(first.marked_by),
+      what: `sent back ${ms.length} shot${ms.length > 1 ? 's' : ''}`,
+      place: placeOf(b),
+      at: first.created_at,
+      reasons: [...new Set(ms.map((m) => m.reason))],
+    });
+  }
+  const reasons = new Map<string, number>();
+  for (const m of markRows) reasons.set(m.reason, (reasons.get(m.reason) ?? 0) + 1);
+  return {
+    people: [...people].map(([name, p]) => ({ name, ...p })),
+    reasons: [...reasons]
+      .map(([reason, count]) => ({ reason, count }))
+      .sort((a, b) => b.count - a.count),
+    latest: latest.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30),
+  };
+}
+
+/** The newest off-air cut of a board's place, once a render has made one. */
+export async function newestOffAirCut(sb: TourDb, kind: BoardKind, placeId: string) {
+  const scope = scopeOf(kind);
+  let q = sb
+    .from(assembliesTableOf(scope))
+    .select('id, created_at, updated_at')
+    .eq(idColumnOf(scope), placeId)
+    .eq('status', 'ready')
+    .order('updated_at', { ascending: false })
+    .limit(10);
+  if (kind === 'community') q = q.is('agent_film_id', null);
+  const { data } = await q;
+  return (
+    ((data ?? []) as Array<{ id: string; created_at: string }>).find((a) =>
+      isOffAir(a.created_at),
+    ) ?? null
+  );
+}

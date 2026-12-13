@@ -24,7 +24,9 @@
  *     a film on show, on his word.
  *
  * In batches the owner reviews before the render (phase1029 — 「批量跑 每次我
- * 批量review 照片和编排 在渲染视频之前 approve之后再出视频加配音」):
+ * 批量review 照片和编排 在渲染视频之前 approve之后再出视频加配音」). Since phase1032
+ * `--board` (and a city's plan stage) also puts each film on the /review
+ * queue, where several reviewers pass it or send shots back:
  *   pnpm tour:batch <slug…> --board
  *     research → plan, nothing rendered; `pnpm film:review board <name>
  *     <slug…>` then shows him every film's photos in order with its lines.
@@ -123,6 +125,46 @@ function stepLines(log: string): Record<string, string> {
         .trim();
   }
   return lines;
+}
+
+/**
+ * Each planned film onto the /review queue (phase1032), where several people
+ * review it — the board page `film:review board` writes is still there for
+ * the owner. The newest run of each place is the one just planned.
+ */
+async function openBoards(
+  // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb; this client is untyped
+  sb: any,
+  kind: 'community' | 'city',
+  slugs: string[],
+) {
+  const { openBoard } = await import('../../apps/web/lib/review/boards.js');
+  for (const slug of slugs) {
+    const { data: place } = await sb
+      .from(kind === 'city' ? 'cities' : 'communities')
+      .select('id')
+      .eq('slug', slug)
+      .maybeSingle();
+    const { data: run } = place
+      ? await sb
+          .from(kind === 'city' ? 'city_tour_runs' : 'community_tour_runs')
+          .select('id')
+          .eq(kind === 'city' ? 'city_id' : 'community_id', place.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : { data: null };
+    if (!place || !run) {
+      console.log(`     ${slug} — no board: no run found`);
+      continue;
+    }
+    try {
+      const b = await openBoard(sb, kind, place.id as string, run.id as string);
+      console.log(`     ${slug} — on /review as board v${b.version}`);
+    } catch (e) {
+      console.log(`     ${slug} — no board: ${e instanceof Error ? e.message : e}`);
+    }
+  }
 }
 
 async function main() {
@@ -229,6 +271,7 @@ async function main() {
     );
     const ready = slugs.filter((s) => results.get(s)?.ok);
     if (!render && ready.length > 0) {
+      await openBoards(sb, 'city', ready);
       console.log(`\nnext: pnpm film:review board <name> ${ready.join(' ')} --city`);
     }
     return;
@@ -247,6 +290,7 @@ async function main() {
     );
     const ready = slugs.filter((s) => results.get(s)?.ok);
     if (ready.length === 0) return;
+    if (board) await openBoards(sb, 'community', ready);
     console.log(
       board
         ? `\nnext: pnpm film:review board <name> ${ready.join(' ')}`
