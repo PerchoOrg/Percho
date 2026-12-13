@@ -26,6 +26,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 05:06 UTC — phase1022.4: Dallas and Smyrna cut off air; Decatur's cut failed on a section Storage would not keep
+
+**Result**: `tour:batch decatur-ga dallas-ga smyrna-ga --city --render` — Dallas ready (assembly b0c285aa, Stream b3ee0ece…), Smyrna ready (e498d2e7, Stream abe9739c…), both off air, pages written (Dallas 20 schools / 23 place notes; Smyrna 20 / 30). Decatur's assembly 06045982 FAILED: `storage upload failed 400 … 413 EntityTooLarge` — its Life section cut at ~19.5 Mbit/s came to more than Storage takes in one object, and keeping a section (phase955) was not optional.
+**Code**: `worker.py` — a section that cannot be kept is used from the local file and cut again next time (`section … cut, not kept`). `tour:batch` read "cutting the film… FAILED" as a success (the progress prefix was not stripped) and printed `ok` for Decatur; "cutting" is now stripped like the other progress words. Worker tests 237 pass.
+**Next steps**: restart the render workers (they load code at boot) once their queues are idle, then `--steps assemble` for Decatur (clips are made); the review page for the three.
+
 ## 2026-12-13 05:05 UTC — phase1029.1: community batch 1 — 25 films planned, one storyboard for the owner
 
 **Objective**: phase1029's batch 1 to the board: the other 24 after Chateau Elan, nothing rendered.

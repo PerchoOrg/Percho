@@ -2019,11 +2019,18 @@ def cut_city_sections(
                          f"assembly {assembly_id} section {section}")
             note = {"durs": local, "played": played}
             note_path.write_text(json.dumps(note))
-            storage_upload("clip-renders", sections.section_path(key, "mp4"), picture,
-                           content_type="video/mp4")
-            storage_upload("clip-renders", sections.section_path(key, "json"), note_path,
-                           content_type="application/json")
-            print(f"[assembly {assembly_id}] section {section} cut and kept ({key})", flush=True)
+            # Keeping a section is a saving, not the film (phase1022.3):
+            # Decatur's Life section came to more than Storage takes in one
+            # object (413) and failed the whole film. It is used from here and
+            # cut again next time.
+            try:
+                storage_upload("clip-renders", sections.section_path(key, "mp4"), picture,
+                               content_type="video/mp4")
+                storage_upload("clip-renders", sections.section_path(key, "json"), note_path,
+                               content_type="application/json")
+                print(f"[assembly {assembly_id}] section {section} cut and kept ({key})", flush=True)
+            except RuntimeError as err:
+                print(f"[assembly {assembly_id}] section {section} cut, not kept: {err}", flush=True)
         else:
             skipped += [
                 shots[k].get("photo_id", "") for k in range(len(shots)) if k not in note["played"]
