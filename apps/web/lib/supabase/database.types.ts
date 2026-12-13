@@ -299,6 +299,7 @@ export type Database = {
           headshot_url: string | null
           id: string
           is_admin: boolean
+          is_reviewer: boolean
           license_no: string | null
           name: string
           phone: string | null
@@ -320,6 +321,7 @@ export type Database = {
           headshot_url?: string | null
           id?: string
           is_admin?: boolean
+          is_reviewer?: boolean
           license_no?: string | null
           name: string
           phone?: string | null
@@ -341,6 +343,7 @@ export type Database = {
           headshot_url?: string | null
           id?: string
           is_admin?: boolean
+          is_reviewer?: boolean
           license_no?: string | null
           name?: string
           phone?: string | null
@@ -2195,6 +2198,105 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      film_board_marks: {
+        Row: {
+          board_id: string
+          created_at: string
+          id: number
+          marked_by: string | null
+          note: string | null
+          photo_id: string
+          position: number
+          reason: string
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          id?: never
+          marked_by?: string | null
+          note?: string | null
+          photo_id: string
+          position: number
+          reason: string
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          id?: never
+          marked_by?: string | null
+          note?: string | null
+          photo_id?: string
+          position?: number
+          reason?: string
+        }
+        Relationships: []
+      }
+      film_boards: {
+        Row: {
+          assembly_id: string | null
+          city_id: string | null
+          community_id: string | null
+          created_at: string
+          error: string | null
+          held_at: string | null
+          held_by: string | null
+          id: string
+          kind: string
+          note: string | null
+          passed_at: string | null
+          passed_by: string | null
+          photo_ids: string[]
+          run_id: string
+          shown_at: string | null
+          shown_by: string | null
+          state: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          assembly_id?: string | null
+          city_id?: string | null
+          community_id?: string | null
+          created_at?: string
+          error?: string | null
+          held_at?: string | null
+          held_by?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          passed_at?: string | null
+          passed_by?: string | null
+          photo_ids: string[]
+          run_id: string
+          shown_at?: string | null
+          shown_by?: string | null
+          state?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          assembly_id?: string | null
+          city_id?: string | null
+          community_id?: string | null
+          created_at?: string
+          error?: string | null
+          held_at?: string | null
+          held_by?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          passed_at?: string | null
+          passed_by?: string | null
+          photo_ids?: string[]
+          run_id?: string
+          shown_at?: string | null
+          shown_by?: string | null
+          state?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
       }
       film_targets: {
         Row: {

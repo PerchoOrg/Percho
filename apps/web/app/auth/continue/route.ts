@@ -6,7 +6,7 @@
  * everyone else to `/welcome`. With no session it is the way to the sign-in
  * page, which is also what a signed-out visit to `/admin` becomes.
  */
-import { afterSignIn } from '@/lib/auth/after-sign-in';
+import { afterSignIn, roleOf } from '@/lib/auth/after-sign-in';
 import { createClient } from '@/lib/supabase/server';
 import { safeRedirectPath } from '@/lib/utils/safe-redirect';
 import { type NextRequest, NextResponse } from 'next/server';
@@ -28,8 +28,8 @@ export async function GET(request: NextRequest) {
 
   const { data: agent } = await supabase
     .from('agents')
-    .select('is_admin')
+    .select('is_admin, is_reviewer')
     .eq('user_id', user.id)
     .maybeSingle();
-  return NextResponse.redirect(new URL(afterSignIn(agent?.is_admin === true, requested), url));
+  return NextResponse.redirect(new URL(afterSignIn(roleOf(agent), requested), url));
 }

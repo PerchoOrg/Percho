@@ -17,66 +17,18 @@
  * phase871: Leads is off the bar (owner: 「去掉leads tab」); `/admin/leads`
  * still answers at its address.
  *
+ * phase1032: a Review tab — it opens `/review`, outside this layout, whose
+ * gate also lets a reviewer in. The tab list is `app/_components/admin-tabs.tsx`.
+ *
  * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
  * the photo tables). Home Nearby (`/admin/pipeline/listing-nearby`) went with
  * the old Jobs list in phase610 — nothing linked to it any more.
  */
 
+import { AdminNav } from '@/app/_components/AdminNav';
+import { ADMIN_TABS } from '@/app/_components/admin-tabs';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import {
-  BarChart3,
-  Building2,
-  Landmark,
-  LayoutDashboard,
-  ListVideo,
-  MessageSquare,
-  Monitor,
-  Music,
-} from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { AdminNav, type AdminNavTab } from './_components/AdminNav';
-
-const TABS: AdminNavTab[] = [
-  {
-    id: 'dashboard',
-    label: 'Dashboard',
-    href: '/admin/dashboard',
-    icon: <LayoutDashboard size={15} />,
-  },
-  {
-    id: 'community',
-    label: 'Community',
-    href: '/admin/pipeline/community-nearby',
-    icon: <Building2 size={15} />,
-    match: ['/admin/pipeline/poi-library'],
-  },
-  {
-    id: 'city',
-    label: 'City',
-    href: '/admin/pipeline/city-tours',
-    icon: <Landmark size={15} />,
-  },
-  {
-    id: 'jobs',
-    label: 'Jobs',
-    href: '/admin/pipeline/bucket-jobs',
-    icon: <ListVideo size={15} />,
-  },
-  { id: 'music', label: 'Music', href: '/admin/pipeline/bgm', icon: <Music size={15} /> },
-  {
-    id: 'mac-mini',
-    label: 'Mac mini',
-    href: '/admin/pipeline/worker-health',
-    icon: <Monitor size={15} />,
-  },
-  {
-    id: 'feedback',
-    label: 'Feedback',
-    href: '/admin/feedback',
-    icon: <MessageSquare size={15} />,
-  },
-  { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
-];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
@@ -84,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <AdminNav tabs={TABS} />
+      <AdminNav tabs={ADMIN_TABS} />
       {/* max-w-screen-2xl, not 6xl. Every page under /admin is a wide data
           table, and 6xl (1152px) is a reading measure — it forced the photo
           table's ~15 columns into a horizontal scroll, which is where the Clip

@@ -1,0 +1,23 @@
+/** The one way the /review pages talk to `/api/review/boards/<id>`. */
+import type { BoardActionBody } from '@/lib/zod/film-board';
+
+export async function boardAction(
+  id: string,
+  body: BoardActionBody,
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await fetch(`/api/review/boards/${id}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  return res.ok
+    ? { ok: json.ok !== false }
+    : { ok: false, error: json.error ?? `failed (${res.status})` };
+}
+
+/** Let go of a board as the page closes; nothing waits for the answer. */
+export function releaseOnLeave(id: string) {
+  const blob = new Blob([JSON.stringify({ action: 'release' })], { type: 'application/json' });
+  navigator.sendBeacon(`/api/review/boards/${id}`, blob);
+}

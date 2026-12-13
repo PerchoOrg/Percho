@@ -1,0 +1,67 @@
+/**
+ * POST /api/review/boards/<id> — what a reviewer does with a storyboard
+ * (phase1032): hold / release it, pass it (render), send marked shots back
+ * (re-plan keeping the rest), put its cut on show, send the cut back with a
+ * note, or try the Mac's failed work again. See `lib/review/boards.ts`.
+ *
+ * Reviewer-gated; the board tables are service-role only, so the write runs
+ * with the service key after the check (CLAUDE.md §3 rule 7).
+ */
+import { requireReviewer } from '@/lib/auth/require-reviewer';
+import {
+  BoardError,
+  cutBack,
+  holdBoard,
+  passBoard,
+  releaseBoard,
+  retryBoard,
+  sendBack,
+  showCut,
+} from '@/lib/review/boards';
+import { createServiceClient } from '@/lib/supabase/server';
+import { boardActionBody } from '@/lib/zod/film-board';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const me = await requireReviewer();
+  if (!me) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: 'no such board' }, { status: 404 });
+  }
+  const parsed = boardActionBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'bad request' }, { status: 400 });
+  const body = parsed.data;
+  const sb = createServiceClient();
+  try {
+    switch (body.action) {
+      case 'hold':
+        return NextResponse.json({ ok: await holdBoard(sb, id, me.id) });
+      case 'release':
+        await releaseBoard(sb, id, me.id);
+        break;
+      case 'pass':
+        await passBoard(sb, id, me.id, me.user_id);
+        break;
+      case 'send-back':
+        await sendBack(sb, id, me.id, me.user_id, body.marks);
+        break;
+      case 'show':
+        await showCut(sb, id, me.id, me.user_id);
+        break;
+      case 'cut-back':
+        await cutBack(sb, id, me.id, body.note);
+        break;
+      case 'retry':
+        await retryBoard(sb, id, me.user_id);
+        break;
+    }
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    if (e instanceof BoardError)
+      return NextResponse.json({ error: e.message }, { status: e.status });
+    console.error('[review] board action failed', body.action, e);
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'failed' }, { status: 500 });
+  }
+}
