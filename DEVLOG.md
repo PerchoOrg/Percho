@@ -70,6 +70,15 @@ rotation, not on the way in.
 **Page**: `demos/community-batch1-films-v1` — the 25 off-air cuts with shot order and narration.
 **Next steps**: his look; `film:review live <slug…>` on his word; batch 2 from `film:queue`.
 
+## 2026-12-13 06:31 UTC — phase1035: 1.2.0 (36) built from main — replaces 34 on the store version; What's New and review notes rewritten short
+
+**Objective**: owner: 「我才发现1.2.0 还没有提交 正好把本地最近的改动全部打包到1.2.0 需要再review下ios app上的一些问题比如Notes 简单明了」.
+**Actions**: the reference worktree held no app changes (only untracked strays), so "local changes" = main since build 34. EAS production build `f9779a24-ec71-49bc-adcb-64634f5eaebc` from main `47bd7f98a` (own `pnpm install --frozen-lockfile`; mobile tsc 0, vitest 1419), autoIncrement 35 → **36**, runtime `18e8bc6a…` (34 was `5e73a027…`; phase1023's dep removal moved the fingerprint). `eas submit --profile production` with the ASC key put in `eas.json` for the call only (restored). ASC: What's New (en-US) cut to five short lines (Picks for agents, picks for clients, new-home notification, subtitles, fixes); review notes rewritten from ~3,500 to ~1,670 characters — the old ones still opened "Percho 1.1.4" — as How to test / Notifications / Content / Permissions / Account deletion. Old texts kept in the session scratchpad.
+**Checked**: demo account `app-review@percho.co` signs in (Supabase 200), but is not an agent (`/api/mobile/agent` 403) — the notes tell the reviewer to tap You > initial > I'm an agent. Push is asked only when a signed-in client opens a list or an agent turns on new homes (`askForPush` in `app/picks/[code].tsx`, `app/agent/picks/new.tsx`), never at launch. `LISTINGS_IN_APP` false (no homes in the feed), `useHomesOn()` true (homes inside filmed communities) — notes say so.
+**Issues**: `pnpm check` fails on main in `apps/web` lint (9 errors, e.g. `lib/poi/tour-orchestrator/scheduler.ts:767` noParameterAssign) — other sessions' code, untouched here; this change is one `buildNumber` line. Screenshots are still 1.1.4's.
+**Done**: ASC build `016ddfba-145d-4c37-9fcb-8e1cf4236a5c` VALID (`usesNonExemptEncryption` false), added to `Internal`, attached to version 1.2.0 `d00cd727…` in place of 34; state PREPARE_FOR_SUBMISSION.
+**Next steps**: App Review only on his 「提交」. After 1.2.0 is released, OTAs to it go to runtime `18e8bc6a…` (main's fingerprint while native is unchanged); 33 keeps its narrow-OTA base.
+
 ## 2026-12-13 06:24 UTC — phase1033: the admin console in the site's look
 
 **Objective**: owner on the review-console sample: 「可以 喜欢这个新的风格 和landing一致 全站都改成这个」. The public site (`(site)/site.css`) was already white and one green; the admin console (44 files) and `watch/` were the last on the cream "Aman" palette.
