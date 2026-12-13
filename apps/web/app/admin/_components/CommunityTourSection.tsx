@@ -744,7 +744,7 @@ export function CommunityTourSection({
             type="button"
             disabled={releasing}
             onClick={() => void release(latestAssembly.id)}
-            className="rounded-full bg-ink px-4 py-1.5 font-medium text-surface disabled:opacity-50"
+            className="rounded-full bg-green px-4 py-1.5 font-medium text-white disabled:opacity-50"
           >
             {releasing ? 'Putting on show…' : 'Put on show'}
           </button>

@@ -564,7 +564,9 @@ export default async function DashboardPage({
             key={n}
             href={href({ days: n })}
             className={`rounded-full border px-3 py-1 text-xs transition ${
-              n === window ? 'border-ink bg-ink text-bg' : 'bg-surface text-ink2 hover:text-ink'
+              n === window
+                ? 'border-green bg-green text-white'
+                : 'bg-surface text-ink2 hover:text-ink'
             }`}
           >
             {n} days
@@ -608,7 +610,7 @@ export default async function DashboardPage({
               describeEvent(r),
             ])}
           />
-          <Link href={href({})} className="mt-2 inline-block text-blue-500 text-sm hover:underline">
+          <Link href={href({})} className="mt-2 inline-block text-green text-sm hover:underline">
             ← Back to the dashboard
           </Link>
         </Card>
@@ -960,7 +962,7 @@ export default async function DashboardPage({
             <Link
               key={i.install_id}
               href={href({ install: i.install_id })}
-              className="font-mono text-blue-500 text-xs hover:underline"
+              className="font-mono text-green text-xs hover:underline"
             >
               {i.install_id.slice(0, 8)}
             </Link>,

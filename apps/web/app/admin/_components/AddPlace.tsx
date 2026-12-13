@@ -118,7 +118,7 @@ export function AddPlace() {
                 {p.started && p.id ? (
                   <Link
                     href={pageOf(p.kind, p.id)}
-                    className="shrink-0 text-blue-500 text-sm hover:underline"
+                    className="shrink-0 text-green text-sm hover:underline"
                   >
                     In pipeline · Open →
                   </Link>
@@ -127,7 +127,7 @@ export function AddPlace() {
                     type="button"
                     disabled={starting !== null}
                     onClick={() => void start(p)}
-                    className="shrink-0 rounded-full bg-ink px-3 py-1 font-medium text-surface text-xs disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-green px-3 py-1 font-medium text-white text-xs disabled:opacity-50"
                   >
                     {starting === key ? 'Starting…' : 'Start film'}
                   </button>

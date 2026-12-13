@@ -390,7 +390,7 @@ function SourcingStep({
               type="button"
               onClick={() => setShowInfo((v) => !v)}
               className={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border text-[8px] ${
-                showInfo ? 'border-ink bg-ink text-surface' : 'border-ink2/40 text-ink2'
+                showInfo ? 'border-green bg-green text-white' : 'border-ink2/40 text-ink2'
               }`}
               aria-label="Show the prompt"
               aria-expanded={showInfo}

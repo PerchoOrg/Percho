@@ -4,14 +4,16 @@
 
 :root {
   color-scheme: light;
-  /* Aman direction — warm cream, no chromatic accent. See DESIGN.md. */
-  --bg: #f3eee7;
-  --surface: #fbf8f3;
-  --ink: #313131;
-  --ink2: #5a5651;
-  --muted: #8a857d;
-  --line: rgba(49, 49, 49, 0.14);
-  --line-strong: rgba(49, 49, 49, 0.32);
+  /* The site's look since phase1033 — white, one green; same values as
+     tailwind.config.ts and `(site)/site.css`. Was the cream "Aman" palette. */
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --ink: #111111;
+  --ink2: #5b5b5b;
+  --muted: #8a8a86;
+  --line: #e2e2de;
+  --line-strong: #c9c9c4;
+  --green: #0e4534;
 
   /* Legacy aliases — kept so 73 files of existing classes don't break.
      Old "card", "border", "text", "brand" names now resolve to the light palette. */
@@ -31,7 +33,8 @@ body,
 }
 
 body {
-  font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), Inter, system-ui,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

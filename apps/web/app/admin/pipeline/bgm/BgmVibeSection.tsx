@@ -665,7 +665,7 @@ function ImportPicker({
               type="button"
               onClick={runImport}
               disabled={selected.size === 0 || importing}
-              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 font-medium text-bg text-xs disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-green px-3 py-1 font-medium text-white text-xs disabled:opacity-50"
             >
               {importing ? <Loader2 size={12} className="animate-spin" /> : <Globe size={12} />}
               {importing ? 'Fetching…' : `Import${selected.size ? ` ${selected.size}` : ''}`}
@@ -796,7 +796,7 @@ function GeneratePanel({
           type="button"
           onClick={run}
           disabled={running}
-          className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 font-medium text-bg text-xs disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full bg-green px-3 py-1.5 font-medium text-white text-xs disabled:opacity-50"
         >
           {running ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
           {running ? 'Generating…' : `Generate · $${(count * LYRIA_COST_USD).toFixed(2)}`}

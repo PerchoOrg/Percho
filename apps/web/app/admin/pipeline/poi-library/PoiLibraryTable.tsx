@@ -75,7 +75,7 @@ const columns: AdminColumn<PoiRow>[] = [
     render: (r) => (
       <Link
         href={`/admin/pipeline/poi-library/${r.id}`}
-        className="text-sm text-blue-500 hover:underline"
+        className="text-sm text-green hover:underline"
       >
         Review →
       </Link>

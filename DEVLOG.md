@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 06:24 UTC — phase1033: the admin console in the site's look
+
+**Objective**: owner on the review-console sample: 「可以 喜欢这个新的风格 和landing一致 全站都改成这个」. The public site (`(site)/site.css`) was already white and one green; the admin console (44 files) and `watch/` were the last on the cream "Aman" palette.
+**Actions**: the six Tailwind tokens and their `globals.css` twins now carry the site's values — `bg` #fafaf8, `surface` #fff, `ink` #111, `ink2` #5b5b5b, `muted` #8a8a86, `line` #e2e2de, `line-strong` #c9c9c4 — plus a `green` token (#0e4534); the body font is the site's system stack (Inter after it). Filled buttons and selected chips that were ink are green (Music, Dashboard's day range, Add place, Leads, the tour header, the community film's save); text links that were `text-blue-500` are green. Tooltips stay ink; blue/amber/emerald STATUS colours (in progress, rendering, ready) are untouched — they mean something. The FMLS map's two hard-coded cream strokes follow the new surface. ARCHITECTURE's `(site)/` row no longer says the rest is cream.
+**Checked**: local `next dev` signed in as the owner — Dashboard, Community, a community's film page, City, Jobs, Music, Mac mini, Feedback, FMLS, and `watch/city/decatur-ga` at phone width; nothing unreadable. tsc clean; vitest app + lib/docs 32 passed.
+**Not mine, found on the way**: `biome check` is red on main before this change — `lib/cities/{ask,chapters,chapters.test,highlights.test}.ts`, `lib/poi/tour-steps/city-plan.ts` (format / import order) and `scheduler.ts:767` (`noParameterAssign`). Left for their authors.
+**Next steps**: the review console itself (phase1032), built in this look.
+
 ## 2026-12-13 06:23 UTC — phase1022.8: wave 1 done — Flowery Branch, Acworth, Brookhaven on show; wave 2's links
 
 **Objective**: owner: 「三个故事版都渲染 然后上线 进行下一批」.

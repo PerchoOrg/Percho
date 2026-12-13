@@ -159,7 +159,7 @@ export function CleanupPanel() {
                 <button
                   type="button"
                   onClick={() => setExpanded((v) => !v)}
-                  className="text-blue-500 hover:underline"
+                  className="text-green hover:underline"
                 >
                   {expanded ? 'hide list' : 'show list'}
                 </button>

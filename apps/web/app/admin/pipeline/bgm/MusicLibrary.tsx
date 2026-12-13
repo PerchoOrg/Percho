@@ -154,7 +154,7 @@ export function MusicLibrary({ rows, counts }: { rows: MusicRow[]; counts: Libra
   ];
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1 text-xs transition ${
-      on ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink2 hover:text-ink'
+      on ? 'border-green bg-green text-white' : 'border-line bg-surface text-ink2 hover:text-ink'
     }`;
 
   return (
@@ -173,7 +173,7 @@ export function MusicLibrary({ rows, counts }: { rows: MusicRow[]; counts: Libra
             <button
               type="button"
               onClick={() => (current ? setPlaying((p) => !p) : step(1))}
-              className="rounded-full bg-ink p-2.5 text-bg"
+              className="rounded-full bg-green p-2.5 text-white"
               aria-label={playing ? 'Pause' : 'Play'}
             >
               {playing ? <Pause size={16} /> : <Play size={16} />}

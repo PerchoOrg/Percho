@@ -423,7 +423,7 @@ export function CityMap({ points, onPick }: { points: MapPoint[]; onPick: (key: 
             r={m.r}
             fill={MARK}
             fillOpacity={m.selected ? 1 : 0.7}
-            stroke={m.selected ? '#313131' : '#fbf8f3'}
+            stroke={m.selected ? '#111111' : '#ffffff'}
             strokeWidth={m.selected ? 3 : 2}
             role="button"
             tabIndex={0}
@@ -447,8 +447,8 @@ export function CityMap({ points, onPick }: { points: MapPoint[]; onPick: (key: 
             textAnchor="middle"
             fontSize="15"
             fontWeight="500"
-            fill="#313131"
-            stroke="#fbf8f3"
+            fill="#111111"
+            stroke="#ffffff"
             strokeWidth="4"
             paintOrder="stroke"
             strokeLinejoin="round"

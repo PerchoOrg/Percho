@@ -187,7 +187,7 @@ const columnsFor = (nameHeader: string, hrefBase: string): AdminColumn<Community
     header: '',
     align: 'right',
     render: (r) => (
-      <Link href={`${hrefBase}/${r.id}`} className="text-sm text-blue-500 hover:underline">
+      <Link href={`${hrefBase}/${r.id}`} className="text-sm text-green hover:underline">
         Open →
       </Link>
     ),
