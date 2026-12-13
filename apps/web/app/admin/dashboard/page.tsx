@@ -247,7 +247,7 @@ function Tile({ label, value, sub }: { label: string; value: React.ReactNode; su
 
 function Pairs({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[13px]">
+    <dl className="grid grid-cols-[1fr_auto] content-start gap-x-3 gap-y-1.5 text-[13px]">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt>{k}</dt>
