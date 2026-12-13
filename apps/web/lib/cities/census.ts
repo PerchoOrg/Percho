@@ -98,10 +98,17 @@ export async function fetchCityCensus(name: string, stateAbbr: string): Promise<
   if (!state) return null;
   const stateFips = String(state.attributes.GEOID);
   const where = `BASENAME='${name.replace(/'/g, "''")}' AND STATE='${stateFips}'`;
-  const [now] = await tiger('tigerWMS_Census2020', 26, where, 'GEOID,POP100');
+  // A city incorporated after 2020 was a census designated place at the census
+  // (phase1022.11 — Mableton, a city since 2023, was "Mableton CDP" with the
+  // same GEOID): its figures are the CDP's. Layers 26 / 34 are incorporated
+  // places in 2020 / 2010, 28 / 36 the designated ones.
+  const [incorporated] = await tiger('tigerWMS_Census2020', 26, where, 'GEOID,POP100');
+  const now = incorporated ?? (await tiger('tigerWMS_Census2020', 28, where, 'GEOID,POP100'))[0];
   if (!now) return null;
   const geoid = String(now.attributes.GEOID);
-  const [then] = await tiger('tigerWMS_Census2010', 34, `GEOID='${geoid}'`, 'POP100');
+  const then =
+    (await tiger('tigerWMS_Census2010', 34, `GEOID='${geoid}'`, 'POP100'))[0] ??
+    (await tiger('tigerWMS_Census2010', 36, `GEOID='${geoid}'`, 'POP100'))[0];
 
   const place = `16000US${geoid}`;
   const st = `04000US${stateFips}`;

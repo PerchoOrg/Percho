@@ -390,9 +390,16 @@ async function runBoardCommand(
   // not finish is printed `assemble … FAILED` and exits 0.
   const failed = lines.find((l) => / … FAILED/.test(l));
   if (run.status !== 0 || failed) {
+    // The step that stopped and what it printed after, on one line
+    // (phase1022.11): Loganville's board read only `"error": {` — the first
+    // line of a 402 whose message said Gemini's credit was gone.
+    const lastStep = lines.findLastIndex((l) => /^\w+ … /.test(l));
+    const stepTail =
+      lastStep >= 0 ? lines.slice(lastStep).join(' ').replace(/\s+/g, ' ') : undefined;
     const why =
       lines.find((l) => l.startsWith('stopped:')) ??
       failed ??
+      stepTail ??
       lines.filter((l) => /FAILED|error/i.test(l)).at(-1) ??
       lines.at(-1) ??
       (run.error ? run.error.message : `exit ${run.status}`);

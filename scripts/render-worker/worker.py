@@ -2284,6 +2284,14 @@ def process_assembly(row: dict[str, Any]) -> None:
                 # carry would be played as the portrait version (phase484).
                 row["portrait"] = False
                 sb_patch(row.get("_table", "tour_assemblies"), {"id": f"eq.{assembly_id}"}, {"portrait": False})
+        # A film whose lines were all left unvoiced is not a film (phase1022.11):
+        # Gainesville's cut went out silent when Gemini's credit ran out mid-render
+        # (HTTP 402 on every TTS model). Fail it, so the cut before it stays.
+        if narration.get("segments") and not kept and not placed:
+            raise RuntimeError(
+                f"no narration line was voiced ({len(narration['segments'])} line(s)) — "
+                "the voice service did not answer; the film would be silent"
+            )
         lap("narration")
         if (bgm or placed) and not kept:
             print(
