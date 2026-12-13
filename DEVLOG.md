@@ -26,6 +26,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 03:30 UTC — phase1025: cleanup stage C — one Gemini client with a ledger; duplicated constants and helpers defined once
+
+**Objective**: stage C of the phase1023 plan — remove the duplicates that had started to drift, without changing what a film or a page says.
+**Actions**:
+- `lib/ai/gemini.ts`: one `geminiGenerate(model, body, { label, timeoutMs, retries })` — URL, key, a deadline on every call, optional 429/503 back-off — and a ledger line per call (`~/.config/percho/gemini-ledger.jsonl`: label, model, tokens, seconds, and cost where the model's list price is known). Moved onto it: `vision-tagger`, `subject-box`, `name-sign`, `film-recut`, `tour-orchestrator/narration`, `tour-orchestrator/curator`. `cities/ask.ts` and `tour-steps/research.ts` keep `postJson` (answers longer than fetch allows) and write the same ledger. `pnpm --filter @percho/web gemini:spend [--since <date>]` reads it. Until now only Claude's calls were written down.
+- `lib/ai/prices.ts`: both price tables, import-free. `step-io.ts` carried its own copy of each; it is read by a client component, so the tables cannot live in the two clients (they import `node:fs`) — caught before push, and by `next build`.
+- One live call through the new client (`film-recut` on a made-up line, flash-lite, 106 tokens): answered, ledger line written.
+- Constants defined once, values unchanged: crossfade 0.5 s (`TOUR_XFADE_S`, was four definitions); 5 mi / 7 mi radii (`FIVE_MILES_M`, `SEVEN_MILES_M` in `lib/geo/distance.ts`, were seven bare numbers); narration pace in `tour-orchestrator/pace.ts` — 2.3 for timing shots, 2.25 for a section's word budget, kept apart on purpose with the reason.
+- One haversine: `lookup/rules.ts`, `communities/profile-build.ts`, `cities/auto-profile.ts`, `feed/glance.ts` now call `haversineMiles`. Its radius changes from 3959 to 3958.8 mi (the mean radius the four copies used) — 0.005%, below a displayed decimal except on a rounding edge.
+- `@percho/shared/money`: `usdShort` ("$1.2M", three identical copies in web and mobile) and `usdPrice` ("$1.25M", three). The other formatters round differently on purpose and are untouched.
+- `lib/utils/rate-limit.ts` replaces four pasted in-memory limiters (feedback, events, community-request, builder-enquiry), with tests; `mobileUser()` replaces two hand-written bearer reads.
+- `lib/poi/store-photo.ts`: the hash → `poi/<poi>/<hash32><ext>` → upload → pending `poi_photos` row sequence, written once; `ingest-page-photos`, `listing-galleries`, `city-places`, `school-sites` use it and keep their own handling of a failure.
+**Decisions (not done, with why)**:
+- The 14 wire types declared in both apps stay as they are. The phone's copies are a deliberate mirror: fields are optional there because a phone can be newer or older than the API, and they name phone-only types. One shared type would have to be the looser one. A check that the server's shape is assignable to the phone's is the better fix; not written yet.
+- The pace figures are not merged into one, and the Seedance caps are untouched: both change a film. They wait for a side-by-side cut.
+- Scripts' boilerplate (env loading ×4 styles, 63 inline clients, `--apply` vs `--dry`) untouched: these run by hand and from launchd against production, and flipping a dry-run default is a change to how the owner's jobs are invoked.
+- `bgm/lyria.ts`, the voice route and `poi/narrative.ts` not moved: different endpoints, and `narrative.ts` goes with the bucket-video pipeline in stage D.
+**Verification**: `pnpm check` green; `next build` green (run because typecheck cannot see a server module reaching a client bundle).
+**Next steps**: stage D — the two retired pipelines, the feed's homes-deck, the city `story` step, `vo_line`, then the schema.
+
 ## 2026-12-13 03:18 UTC — phase1024: cleanup stage B — scripts typechecked and linted, Python tests in CI, one `pnpm check`; three small fixes
 
 **Objective**: owner on phase1023's open questions: 「按你的建议 然后做剩下的」 — the four recommendations (delete merged branches; FMLS statement follows homes; fix + deploy the lead email; drop the house questions with the feed's homes-deck in stage D), then stages B–E.
