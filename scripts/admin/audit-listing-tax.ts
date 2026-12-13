@@ -102,8 +102,7 @@ async function main() {
 
   console.log(`\n${priced} listings priced against their own county.`);
   console.log(
-    `${understated} of them are UNDERSTATED by the flat rate` +
-      (understated === priced ? ' — every one.' : '.'),
+    `${understated} of them are UNDERSTATED by the flat rate${understated === priced ? ' — every one.' : '.'}`,
   );
   console.log(
     `Worst: ${worst.city}, ${Math.round(Math.abs(worst.pct) * 100)}% ` +

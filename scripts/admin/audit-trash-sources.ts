@@ -166,20 +166,17 @@ async function main() {
     const others = list.filter((x) => !x.isCounty);
     if (!county) noCountyCharge++;
     console.log(
-      `${name.padEnd(12)}${(county ? county.amount.toLocaleString() : '—').padStart(14)}` +
-        `${String(others.length).padStart(12)}  ` +
-        others
-          .sort((a, b) => b.amount - a.amount)
-          .slice(0, 2)
-          .map((o) => o.name)
-          .join(', ')
-          .slice(0, 46),
+      `${name.padEnd(12)}${(county ? county.amount.toLocaleString() : '—').padStart(14)}${String(others.length).padStart(12)}  ${others
+        .sort((a, b) => b.amount - a.amount)
+        .slice(0, 2)
+        .map((o) => o.name)
+        .join(', ')
+        .slice(0, 46)}`,
     );
   }
 
   console.log(
-    `\n${noCountyCharge} of ${shapes.counties.length} county governments report no solid-waste charge at all,` +
-      ' and in several of the rest the cities charge more than the county does.',
+    `\n${noCountyCharge} of ${shapes.counties.length} county governments report no solid-waste charge at all, and in several of the rest the cities charge more than the county does.`,
   );
   console.log(
     '\nCONCLUSION: A81 is total charge revenue, NOT decomposed by customer class,\n' +

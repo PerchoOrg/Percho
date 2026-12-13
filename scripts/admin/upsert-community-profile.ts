@@ -207,7 +207,9 @@ async function main() {
         .eq('intent_bucket', 'schools')
         .order('community_id')
         .order('poi_id')
-        .range(from, to),
+        .range(from, to)
+        // Typed as an array by supabase-js; a to-one join returns one row.
+        .returns<{ community_id: string; pois: { display_name: string } | null }[]>(),
     ),
   ]);
   const named = new Map<string, string[]>();

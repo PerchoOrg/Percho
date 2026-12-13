@@ -39,11 +39,11 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { CITY_FILM_SECTIONS } from '../../apps/web/lib/cities/chapters';
 import { cityLinks } from '../../apps/web/lib/cities/links';
 import { cityPageGaps } from '../../apps/web/lib/cities/page-check';
 import { fetchCityAround } from '../../apps/web/lib/communities/around';
+import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '../../apps/web/lib/poi/tour-steps/photos';
 import { CITY_TOUR, COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope';
@@ -189,132 +189,123 @@ async function page(name: string, slugs: string[]) {
 const STORY_CSS = `body{margin:0;font:15px/1.55 -apple-system,"PingFang SC",sans-serif;color:#141414;background:#fff}main{max-width:900px;margin:auto;padding:20px 16px 48px}h1{font-size:22px;margin:0 0 4px;color:#0E4534}h2{font-size:18px;margin:28px 0 8px;color:#0E4534}p{margin:6px 0}.sub{color:#555;font-size:13px}.card{border:1px solid #e5e5e5;border-radius:12px;padding:12px 14px;margin:8px 0}.beat{display:grid;grid-template-columns:64px 1fr;gap:10px}.t{color:#0E4534;font-weight:600;font-size:13px}.t small{display:block;color:#777;font-weight:400}.say{font-size:16px}.shots{margin:6px 0 0;padding-left:18px;color:#444;font-size:13px}.fig{display:inline-block;margin-top:6px;font-size:13px;background:#F1F5F3;border-radius:6px;padding:2px 8px}.tag{display:inline-block;font-size:12px;border:1px solid #ccc;border-radius:10px;padding:0 7px;margin-right:4px;color:#555}.ok{color:#0E7A3E}.no{color:#B3261E}.un{color:#A15C00}a{color:#0E4534}`;
 
 const SECTION_OF: Record<string, string> = Object.fromEntries(
-	CITY_FILM_SECTIONS.flatMap((s) => s.chapters.map((c) => [c, s.label])),
+  CITY_FILM_SECTIONS.flatMap((s) => s.chapters.map((c) => [c, s.label])),
 );
 
 /** The review page of a city's direction, from its newest run's `story` step. */
 async function storyPage(name: string, slug: string) {
-	const { data: place } = await sb
-		.from("cities")
-		.select("id, name")
-		.eq("slug", slug)
-		.maybeSingle();
-	if (!place) throw new Error(`${slug}: no such city`);
-	const { data: runs } = await sb
-		.from("city_tour_runs")
-		.select("id, step_results")
-		.eq("city_id", place.id)
-		.order("created_at", { ascending: false })
-		.limit(10);
-	type Fact = { text: string; url?: string; checked?: string };
-	type Story = {
-		model: string;
-		angle: string;
-		tone: string;
-		spine: { name: string; why: string };
-		opening: string;
-		order: string;
-		seconds: number;
-		highlights: Array<{
-			id: string;
-			name: string;
-			chapter: string;
-			why: string;
-			facts: Fact[];
-			shots: string[];
-		}>;
-		beats: Array<{
-			chapter: string;
-			seconds: number;
-			say: string;
-			highlights: string[];
-			shots: string[];
-			figure?: { value: string; label: string; source?: string };
-			figures?: Array<{ value: string; label: string; source?: string }>;
-		}>;
-		left_out: Array<{ name: string; why: string }>;
-		hook?: { story: string; highlight: string };
-		signature?: string;
-		problems?: string[];
-	};
-	const run = (runs ?? []).find(
-		(r) => (r.step_results as { story?: { beats?: unknown } }).story?.beats,
-	);
-	if (!run)
-		throw new Error(
-			`${slug}: no run has a story — run \`pnpm tour ${slug} --city --steps story\``,
-		);
-	const story = (run.step_results as { story: Story }).story;
-	const nameOf = new Map(story.highlights.map((h) => [h.id, h.name]));
-	const CHECK: Record<string, [string, string]> = {
-		"on its page": ["ok", "出处页面上有这句话"],
-		"not on its page": ["no", "出处页面上没有这句话"],
-		"page unreadable": ["un", "出处页面打不开（挡脚本或已失效）"],
-		"no page": ["no", "没给出处"],
-	};
-	let at = 0;
-	const beats = story.beats
-		.map((b) => {
-			const from = at;
-			at += b.seconds;
-			return `<div class="card beat"><div class="t">${from}–${at}s<small>${esc(b.chapter)}</small></div><div><div class="say">${esc(b.say)}</div>${
-				(b.figures ?? (b.figure ? [b.figure] : []))
-					.map(
-						(f) =>
-							`<div class="fig">字幕 <strong>${esc(f.value)}</strong> ${esc(f.label)}${f.source ? ` · ${esc(f.source)}` : ""}</div> `,
-					)
-					.join("")
-			}<ul class="shots">${b.shots.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="sub">${b.highlights.map((h) => `<span class="tag">${esc(nameOf.get(h) ?? h)}</span>`).join("")}</p></div></div>`;
-		})
-		.join("");
-	const highlights = story.highlights
-		.map(
-			(h) =>
-				`<div class="card"><strong>${esc(h.id)} · ${esc(h.name)}</strong> <span class="tag">${esc(h.chapter)}</span><p>${esc(h.why)}</p>${h.facts
-					.map((f) => {
-						const [cls, label] = CHECK[f.checked ?? "no page"] ?? [
-							"no",
-							f.checked ?? "",
-						];
-						return `<p class="sub">· ${esc(f.text)} — <span class="${cls}">${label}</span>${f.url ? ` <a href="${esc(f.url)}">出处</a>` : ""}</p>`;
-					})
-					.join(
-						"",
-					)}<p class="sub">要拍的画面：${h.shots.map(esc).join("；")}</p></div>`,
-		)
-		.join("");
-	const sectionSeconds = new Map<string, number>();
-	for (const b of story.beats) {
-		const label = SECTION_OF[b.chapter] ?? b.chapter;
-		sectionSeconds.set(label, (sectionSeconds.get(label) ?? 0) + b.seconds);
-	}
-	const title = `${place.name} · 影片定调（research）`;
-	const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${STORY_CSS}</style></head><body><main>
+  const { data: place } = await sb.from('cities').select('id, name').eq('slug', slug).maybeSingle();
+  if (!place) throw new Error(`${slug}: no such city`);
+  const { data: runs } = await sb
+    .from('city_tour_runs')
+    .select('id, step_results')
+    .eq('city_id', place.id)
+    .order('created_at', { ascending: false })
+    .limit(10);
+  type Fact = { text: string; url?: string; checked?: string };
+  type Story = {
+    model: string;
+    angle: string;
+    tone: string;
+    spine: { name: string; why: string };
+    opening: string;
+    order: string;
+    seconds: number;
+    highlights: Array<{
+      id: string;
+      name: string;
+      chapter: string;
+      why: string;
+      facts: Fact[];
+      shots: string[];
+    }>;
+    beats: Array<{
+      chapter: string;
+      seconds: number;
+      say: string;
+      highlights: string[];
+      shots: string[];
+      figure?: { value: string; label: string; source?: string };
+      figures?: Array<{ value: string; label: string; source?: string }>;
+    }>;
+    left_out: Array<{ name: string; why: string }>;
+    hook?: { story: string; highlight: string };
+    signature?: string;
+    problems?: string[];
+  };
+  const run = (runs ?? []).find(
+    (r) => (r.step_results as { story?: { beats?: unknown } }).story?.beats,
+  );
+  if (!run)
+    throw new Error(`${slug}: no run has a story — run \`pnpm tour ${slug} --city --steps story\``);
+  const story = (run.step_results as { story: Story }).story;
+  const nameOf = new Map(story.highlights.map((h) => [h.id, h.name]));
+  const CHECK: Record<string, [string, string]> = {
+    'on its page': ['ok', '出处页面上有这句话'],
+    'not on its page': ['no', '出处页面上没有这句话'],
+    'page unreadable': ['un', '出处页面打不开（挡脚本或已失效）'],
+    'no page': ['no', '没给出处'],
+  };
+  let at = 0;
+  const beats = story.beats
+    .map((b) => {
+      const from = at;
+      at += b.seconds;
+      return `<div class="card beat"><div class="t">${from}–${at}s<small>${esc(b.chapter)}</small></div><div><div class="say">${esc(b.say)}</div>${(
+        b.figures ?? (b.figure ? [b.figure] : [])
+      )
+        .map(
+          (f) =>
+            `<div class="fig">字幕 <strong>${esc(f.value)}</strong> ${esc(f.label)}${f.source ? ` · ${esc(f.source)}` : ''}</div> `,
+        )
+        .join(
+          '',
+        )}<ul class="shots">${b.shots.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="sub">${b.highlights.map((h) => `<span class="tag">${esc(nameOf.get(h) ?? h)}</span>`).join('')}</p></div></div>`;
+    })
+    .join('');
+  const highlights = story.highlights
+    .map(
+      (h) =>
+        `<div class="card"><strong>${esc(h.id)} · ${esc(h.name)}</strong> <span class="tag">${esc(h.chapter)}</span><p>${esc(h.why)}</p>${h.facts
+          .map((f) => {
+            const [cls, label] = CHECK[f.checked ?? 'no page'] ?? ['no', f.checked ?? ''];
+            return `<p class="sub">· ${esc(f.text)} — <span class="${cls}">${label}</span>${f.url ? ` <a href="${esc(f.url)}">出处</a>` : ''}</p>`;
+          })
+          .join('')}<p class="sub">要拍的画面：${h.shots.map(esc).join('；')}</p></div>`,
+    )
+    .join('');
+  const sectionSeconds = new Map<string, number>();
+  for (const b of story.beats) {
+    const label = SECTION_OF[b.chapter] ?? b.chapter;
+    sectionSeconds.set(label, (sectionSeconds.get(label) ?? 0) + b.seconds);
+  }
+  const title = `${place.name} · 影片定调（research）`;
+  const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${STORY_CSS}</style></head><body><main>
 <h1>${title}</h1><p class="sub">${esc(story.model)} 带搜索写出，数字只用核实过的 · ${story.seconds} 秒 · ${story.beats.length} 段 · ${story.highlights.length} 个 highlights · 顺序 ${esc(story.order)}。这是取素材之前的方向，还没有取任何照片。旁白是草稿，最后的词由写稿步骤定。</p>
 <h2>基调</h2>
 <div class="card"><p><strong>一句话：</strong>${esc(story.angle)}</p><p><strong>主线：</strong>${esc(story.spine.name)} — ${esc(story.spine.why)}</p><p><strong>感觉：</strong>${esc(story.tone)}</p><p><strong>开场：</strong>${esc(story.opening)}</p>${
-		story.hook?.story
-			? `<p><strong>故事钩子：</strong>${esc(story.hook.story)}（${esc(nameOf.get(story.hook.highlight) ?? story.hook.highlight)}）</p>`
-			: ""
-	}${story.signature ? `<p><strong>招牌章节名：</strong>${esc(story.signature)}</p>` : ""}</div>
+    story.hook?.story
+      ? `<p><strong>故事钩子：</strong>${esc(story.hook.story)}（${esc(nameOf.get(story.hook.highlight) ?? story.hook.highlight)}）</p>`
+      : ''
+  }${story.signature ? `<p><strong>招牌章节名：</strong>${esc(story.signature)}</p>` : ''}</div>
 <h2>各部分时长</h2><div class="card">${[...sectionSeconds]
-		.map(([label, n]) => `<p>${esc(label)} ${n} 秒（${Math.round((n / story.seconds) * 100)}%）</p>`)
-		.join("")}${
-		story.problems?.length
-			? `<p class="no">还没过的规则：${story.problems.map(esc).join("；")}</p>`
-			: '<p class="ok">所有规则都通过了</p>'
-	}</div>
+    .map(
+      ([label, n]) => `<p>${esc(label)} ${n} 秒（${Math.round((n / story.seconds) * 100)}%）</p>`,
+    )
+    .join('')}${
+    story.problems?.length
+      ? `<p class="no">还没过的规则：${story.problems.map(esc).join('；')}</p>`
+      : '<p class="ok">所有规则都通过了</p>'
+  }</div>
 <h2>故事线</h2>${beats}
 <h2>Highlights 和事实</h2>${highlights}
-<h2>考虑过但没用</h2>${story.left_out.map((l) => `<div class="card"><strong>${esc(l.name)}</strong><p class="sub">${esc(l.why)}</p></div>`).join("")}
+<h2>考虑过但没用</h2>${story.left_out.map((l) => `<div class="card"><strong>${esc(l.name)}</strong><p class="sub">${esc(l.why)}</p></div>`).join('')}
 </main></body></html>`;
-	const dir = resolve(__dirname, "../../apps/web/public/demos", name);
-	mkdirSync(dir, { recursive: true });
-	writeFileSync(resolve(dir, "index.html"), html);
-	console.log(
-		`run ${run.id.slice(0, 8)} → apps/web/public/demos/${name}/index.html`,
-	);
-	console.log(`after the push: https://www.percho.co/demos/${name}/index.html`);
+  const dir = resolve(__dirname, '../../apps/web/public/demos', name);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'index.html'), html);
+  console.log(`run ${run.id.slice(0, 8)} → apps/web/public/demos/${name}/index.html`);
+  console.log(`after the push: https://www.percho.co/demos/${name}/index.html`);
 }
 
 /**
@@ -336,7 +327,13 @@ async function materialsPage(name: string, slug: string) {
     .eq('city_id', place.id)
     .order('created_at', { ascending: false })
     .limit(10);
-  type Beat = { chapter: string; seconds: number; say: string; highlights: string[]; shots: string[] };
+  type Beat = {
+    chapter: string;
+    seconds: number;
+    say: string;
+    highlights: string[];
+    shots: string[];
+  };
   const run = (runs ?? []).find((r) => {
     const st = r.step_results as { story?: { beats?: unknown }; resolve?: unknown };
     return st.story?.beats && st.resolve;
@@ -346,7 +343,16 @@ async function materialsPage(name: string, slug: string) {
     story: { beats: Beat[] };
     shots?: {
       beat_places?: Record<string, string[]>;
-      searches?: Array<{ beat: number; shot: string; maps?: string; place?: string; photos?: number; skipped?: string; commons?: string; commons_added?: number }>;
+      searches?: Array<{
+        beat: number;
+        shot: string;
+        maps?: string;
+        place?: string;
+        photos?: number;
+        skipped?: string;
+        commons?: string;
+        commons_added?: number;
+      }>;
     };
   };
   const story = steps.story;
@@ -357,13 +363,19 @@ async function materialsPage(name: string, slug: string) {
     sb as any,
     place.id,
     place.name,
-    (run.step_results as { fingerprint?: { scenes?: Record<string, { scene: string; rank: number }> } })
-      .fingerprint?.scenes,
+    (
+      run.step_results as {
+        fingerprint?: { scenes?: Record<string, { scene: string; rank: number }> };
+      }
+    ).fingerprint?.scenes,
   );
   const ids = pool.map((p) => p.id);
   const paths = new Map<string, string>();
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await sb.from('poi_photos').select('id, storage_path').in('id', ids.slice(i, i + 200));
+    const { data } = await sb
+      .from('poi_photos')
+      .select('id, storage_path')
+      .in('id', ids.slice(i, i + 200));
     for (const r of data ?? []) paths.set(r.id, r.storage_path);
   }
   const SOURCE: Record<string, string> = {
@@ -377,14 +389,18 @@ async function materialsPage(name: string, slug: string) {
     `<figure><img loading="lazy" src="${URL}/storage/v1/object/public/listing-photos/${esc(paths.get(p.id) ?? '')}"><figcaption>${esc(p.place)} · ${esc(SOURCE[p.source] ?? p.source)}${(p.sceneRank ?? 1) > 1 ? ' · 同场景第 2 张' : ''}<br>${esc(p.description.slice(0, 90))}</figcaption></figure>`;
   const usableAt = (poiId: string) => pool.filter((p) => p.poiId === poiId && p.usable);
   const poiOfPlace = new Map(pool.map((p) => [p.placeId, p.poiId]));
-  const general = pool.filter((p) => p.usable && p.placeType === 'city_view' && p.place === place.name);
+  const general = pool.filter(
+    (p) => p.usable && p.placeType === 'city_view' && p.place === place.name,
+  );
   // What a beat short of its own photos borrows, by its chapter: a Homes beat
   // the neighbourhoods' footage, a Schools beat other schools — never the
   // river or City Hall (phase859: the first page put both under Schools).
   const neighbourhoods = pool.filter((p) => p.usable && p.placeType === 'community_amenity');
   const schools = pool.filter((p) => p.usable && p.bucket === 'schools');
   // A Commute beat's views are roads and bridges first.
-  const roads = general.filter((p) => /\b(road|street|highway|bridge|intersection|avenue|parkway|overpass)\b/i.test(p.description));
+  const roads = general.filter((p) =>
+    /\b(road|street|highway|bridge|intersection|avenue|parkway|overpass)\b/i.test(p.description),
+  );
   const borrow = (chapter: string) =>
     chapter === 'homes'
       ? [...neighbourhoods, ...general]
@@ -427,11 +443,14 @@ async function materialsPage(name: string, slug: string) {
       if (chosen.length < 2) thin += 1;
       const searched = (steps.shots?.searches ?? [])
         .filter((x) => x.beat === i + 1)
-        .map((x) =>
-          `${esc(x.shot)} → ${x.place ? `地图找到「${esc(x.place)}」${typeof x.photos === 'number' ? `（${x.photos} 张）` : ''}` : x.skipped ? `地图没用上（${esc(x.skipped)}）` : '地图未搜'}${x.commons_added ? ` · Commons ${x.commons_added} 张` : ''}`,
+        .map(
+          (x) =>
+            `${esc(x.shot)} → ${x.place ? `地图找到「${esc(x.place)}」${typeof x.photos === 'number' ? `（${x.photos} 张）` : ''}` : x.skipped ? `地图没用上（${esc(x.skipped)}）` : '地图未搜'}${x.commons_added ? ` · Commons ${x.commons_added} 张` : ''}`,
         )
         .join('<br>');
-      const names = places.map((poi) => pool.find((p) => p.poiId === poi)?.place ?? '').filter(Boolean);
+      const names = places
+        .map((poi) => pool.find((p) => p.poiId === poi)?.place ?? '')
+        .filter(Boolean);
       return `<section class="card"><div class="t">${i + 1} · ${from}–${at}s · ${esc(b.chapter)}</div><p class="say">${esc(b.say)}</p><p class="sub"><b>要的画面</b><br>${searched || b.shots.map(esc).join('；')}</p><p class="sub"><b>这段的地点</b>：${names.map(esc).join('、') || '没有'}${fallback ? ` <span class="un">· 自己的照片不够，补了${b.chapter === 'homes' ? '社区画面' : b.chapter === 'schools' ? '其他学校的照片' : '城市通用画面'}</span>` : ''}${chosen.length < 2 ? ' <span class="no">· 少于 2 张</span>' : ''}</p><div class="grid">${chosen.map(thumb).join('')}</div></section>`;
     })
     .join('');
@@ -447,7 +466,9 @@ ${beats}
   const dir = resolve(__dirname, '../../apps/web/public/demos', name);
   mkdirSync(dir, { recursive: true });
   writeFileSync(resolve(dir, 'index.html'), html);
-  console.log(`run ${run.id.slice(0, 8)}: ${usable} usable of ${total}, ${copies} copies, ${thin} beat(s) thin → apps/web/public/demos/${name}/index.html`);
+  console.log(
+    `run ${run.id.slice(0, 8)}: ${usable} usable of ${total}, ${copies} copies, ${thin} beat(s) thin → apps/web/public/demos/${name}/index.html`,
+  );
 }
 
 /**
@@ -476,12 +497,15 @@ async function boardPage(name: string, slugs: string[]) {
       .eq('slug', slug)
       .maybeSingle();
     if (!place) throw new Error(`${slug}: no such city`);
-    const lines = ((place.profile as { film?: { lines?: Line[] } } | null)?.film?.lines ?? []) as Line[];
+    const lines = ((place.profile as { film?: { lines?: Line[] } } | null)?.film?.lines ??
+      []) as Line[];
     if (lines.length === 0) throw new Error(`${slug}: no script written`);
     // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
     const pool = await readCityPhotoPool(sb as any, place.id, place.name, undefined);
     const full = (prefix: string) => pool.find((p) => p.id.startsWith(prefix));
-    const ids = lines.flatMap((l) => (l.shots ?? []).flatMap((s) => (s.photo ? [full(s.photo)?.id ?? ''] : [])));
+    const ids = lines.flatMap((l) =>
+      (l.shots ?? []).flatMap((s) => (s.photo ? [full(s.photo)?.id ?? ''] : [])),
+    );
     const rows = new Map<string, { path: string; pins: number; words: number; cleaned: boolean }>();
     const { data } = await sb
       .from('poi_photos')
@@ -518,7 +542,9 @@ async function boardPage(name: string, slugs: string[]) {
       })
       .join('');
     nav.push(`<a href="#${slug}">${esc(place.name)}</a>`);
-    sections.push(`<h2 id="${slug}">${esc(place.name)} · ${lines.length} 句 · ${n} 个镜头</h2>${body}`);
+    sections.push(
+      `<h2 id="${slug}">${esc(place.name)} · ${lines.length} 句 · ${n} 个镜头</h2>${body}`,
+    );
     console.log(`${slug}: ${lines.length} lines, ${n} shots`);
   }
   const title = `照片与编排 · ${name}`;
@@ -603,7 +629,10 @@ async function live(slugs: string[]) {
         encoding: 'utf8',
         env: process.env,
       });
-      for (const l of (out.stdout ?? '').trim().split('\n').filter((x) => /^(fill|known|tag|notes) …/.test(x)))
+      for (const l of (out.stdout ?? '')
+        .trim()
+        .split('\n')
+        .filter((x) => /^(fill|known|tag|notes) …/.test(x)))
         console.log(`${slug}: ${l}`);
       gaps = await cityPageAfterFilm(slug);
     }
@@ -625,7 +654,8 @@ async function main() {
   if (command === 'live' && rest.length >= 1) return live(rest);
   if (command === 'materials' && rest.length === 2)
     return materialsPage(rest[0] as string, rest[1] as string);
-  if (command === 'story' && rest.length === 2) return storyPage(rest[0] as string, rest[1] as string);
+  if (command === 'story' && rest.length === 2)
+    return storyPage(rest[0] as string, rest[1] as string);
   if (command === 'board' && rest.length >= 2) return boardPage(rest[0] as string, rest.slice(1));
   console.error(
     'Usage: pnpm film:review page <name> <slug…> [--city]\n       pnpm film:review live <slug…> [--city]',

@@ -43,8 +43,9 @@ const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!URL || !KEY)
   throw new Error('NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required');
 
-const listingId = process.argv.slice(2).find((a) => !a.startsWith('--'));
-if (!listingId) throw new Error('usage: fmls-home-tour <listing-id> [--dry-run]');
+const listingArg = process.argv.slice(2).find((a) => !a.startsWith('--'));
+if (!listingArg) throw new Error('usage: fmls-home-tour <listing-id> [--dry-run]');
+const listingId: string = listingArg;
 const DRY = process.argv.includes('--dry-run');
 const sb = createClient(URL, KEY) as unknown as TourDb;
 

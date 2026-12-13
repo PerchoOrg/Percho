@@ -15,11 +15,18 @@ import { basename, extname, resolve } from 'node:path';
 import { createClient } from '../../apps/web/node_modules/@supabase/supabase-js/dist/index.mjs';
 
 const BUCKET = 'demo-assets';
-const MIME = { '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif' };
+const MIME = {
+  '.mp4': 'video/mp4',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
+};
 
 function loadEnv() {
   const env = {};
-  for (const line of readFileSync(resolve(import.meta.dirname, '../../.env.local'), 'utf8').split('\n')) {
+  for (const line of readFileSync(resolve(import.meta.dirname, '../../.env.local'), 'utf8').split(
+    '\n',
+  )) {
     const m = line.match(/^([A-Z_0-9]+)=(.*)$/);
     if (m) env[m[1]] = m[2].replace(/^"|"$/g, '');
   }
@@ -53,4 +60,6 @@ for (const file of files) {
   if (error) throw error;
   console.log(`uploaded ${path}`);
 }
-console.log(`public base: ${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${prefix}/`);
+console.log(
+  `public base: ${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${prefix}/`,
+);

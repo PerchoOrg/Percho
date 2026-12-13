@@ -92,10 +92,14 @@ async function importOne(listingId: string) {
   const row = res.value[0] as unknown as BridgeListingRow | undefined;
   if (!row) throw new Error(`${listingId}: not in the Bridge dataset`);
   if (row.InternetEntireListingDisplayYN !== true) {
-    throw new Error(`${listingId}: InternetEntireListingDisplayYN is not true — may not be displayed`);
+    throw new Error(
+      `${listingId}: InternetEntireListingDisplayYN is not true — may not be displayed`,
+    );
   }
   if (row.InternetAddressDisplayYN !== true) {
-    throw new Error(`${listingId}: InternetAddressDisplayYN is not true — address must be withheld`);
+    throw new Error(
+      `${listingId}: InternetAddressDisplayYN is not true — address must be withheld`,
+    );
   }
   // "Houston - GA" → "Houston County"; only used when the sandbox has no city.
   const county = row.CountyOrParish?.split(' - ')[0]?.trim();
@@ -125,7 +129,9 @@ async function importOne(listingId: string) {
     fmls_synced_at: new Date().toISOString(),
   };
 
-  console.log(`\n${listingId} (${row.ListingKey}) — ${row.StandardStatus}, ${photos.length} photo(s)`);
+  console.log(
+    `\n${listingId} (${row.ListingKey}) — ${row.StandardStatus}, ${photos.length} photo(s)`,
+  );
   console.log(JSON.stringify(fields, null, 2));
   if (!APPLY) return;
 

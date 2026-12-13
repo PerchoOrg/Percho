@@ -53,12 +53,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import {
-  type PolygonLike,
-  blend,
-  coverage,
-  prepare,
-} from '../../apps/web/lib/areas/territory.js';
+import { type PolygonLike, blend, coverage, prepare } from '../../apps/web/lib/areas/territory.js';
 import { readXlsx, readZip } from '../../apps/web/lib/areas/xlsx.js';
 
 const APPLY = process.argv.includes('--apply');
@@ -119,7 +114,6 @@ const CROSS_CHECK_TOLERANCE = 0.15;
 const rateSourceFor = (year: number) => `EIA-861 ${year}, residential revenue ÷ sales`;
 const TERRITORY_SOURCE =
   'HIFLD Electric Retail Service Territories (2022), area-weighted against county boundaries';
-
 
 /**
  * Georgia's average residential consumption.
@@ -375,20 +369,19 @@ async function main() {
     const top = result.shares[0];
     const topRate = top ? rates.get(normalizeUtility(top.value))?.rate : undefined;
     if (mix.covered < MIN_COVERED) {
-      split.push(
-        `${county.name} (rated providers cover only ${(mix.covered * 100).toFixed(0)}%)`,
-      );
+      split.push(`${county.name} (rated providers cover only ${(mix.covered * 100).toFixed(0)}%)`);
       continue;
     }
     const monthly = Math.round(STATE_MONTHLY_KWH * mix.value);
     const wasMonthly = topRate ? Math.round(STATE_MONTHLY_KWH * topRate) : undefined;
     const lead = mix.parts[0];
-    const moved =
-      wasMonthly !== undefined && wasMonthly !== monthly
-        ? `  was $${wasMonthly}`
-        : '';
+    const moved = wasMonthly !== undefined && wasMonthly !== monthly ? `  was $${wasMonthly}` : '';
     console.log(
-      `  ${county.name.padEnd(11)} ${String(lead?.value ?? '').slice(0, 26).padEnd(27)} ${((lead?.share ?? 0) * 100).toFixed(0).padStart(3)}% of ${mix.parts.length}  ${(mix.value * 100).toFixed(2).padStart(6)}  $${String(monthly).padStart(4)}${moved}`,
+      `  ${county.name.padEnd(11)} ${String(lead?.value ?? '')
+        .slice(0, 26)
+        .padEnd(
+          27,
+        )} ${((lead?.share ?? 0) * 100).toFixed(0).padStart(3)}% of ${mix.parts.length}  ${(mix.value * 100).toFixed(2).padStart(6)}  $${String(monthly).padStart(4)}${moved}`,
     );
     rowsOut.push({
       area_kind: 'county',
@@ -419,7 +412,9 @@ async function main() {
   }
 
   if (split.length > 0) {
-    console.log(`\nToo little of the county has a known rate, left as an estimate:\n  ${split.join('\n  ')}`);
+    console.log(
+      `\nToo little of the county has a known rate, left as an estimate:\n  ${split.join('\n  ')}`,
+    );
   }
   if (noRate.length > 0) {
     console.log(`\nNo published rate, left as an estimate:\n  ${noRate.join('\n  ')}`);

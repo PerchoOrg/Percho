@@ -35,6 +35,7 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { buildAreaCompareTable } from '../../apps/mobile/lib/areas/compare-areas.js';
 import type { Area } from '../../packages/shared/src/lenses.js';
 import {
   REFERENCE_HOME_USD,
@@ -42,7 +43,6 @@ import {
   insuranceSourceLine,
   sourceSummary,
 } from '../../packages/shared/src/lenses.js';
-import { buildAreaCompareTable } from '../../apps/mobile/lib/areas/compare-areas.js';
 import { defaultWeights } from '../../packages/shared/src/priorities.js';
 
 const API = 'https://www.percho.co/api/mobile/areas';
@@ -132,10 +132,7 @@ async function main() {
     // job is showing what shipped, describing what used to.
     sources: [...sourceSummary(areas), insuranceSourceLine(areas.length)],
   };
-  const path = new URL(
-    '../../apps/web/public/demos/area-compare/data.js',
-    import.meta.url,
-  );
+  const path = new URL('../../apps/web/public/demos/area-compare/data.js', import.meta.url);
   writeFileSync(path, `window.__COMPARE__=${JSON.stringify(out)};\n`);
 
   console.log('');

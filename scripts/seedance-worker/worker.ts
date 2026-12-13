@@ -16,10 +16,10 @@
  * Install as launchd agent for always-on (see scripts/seedance-worker/README).
  */
 import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { loadEnv } from './loadEnv.js';
 
 const execFileP = promisify(execFile);
@@ -37,18 +37,30 @@ async function transcodeForStreaming(src: ArrayBuffer): Promise<ArrayBuffer> {
   const outPath = path.join(dir, 'out.mp4');
   try {
     await writeFile(inPath, Buffer.from(src));
-    await execFileP('ffmpeg', [
-      '-y',
-      '-i', inPath,
-      '-c:v', 'libx264',
-      '-crf', '26',
-      '-preset', 'veryfast',
-      '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac',
-      '-b:a', '128k',
-      '-movflags', '+faststart',
-      outPath,
-    ], { timeout: 120_000, maxBuffer: 64 * 1024 * 1024 });
+    await execFileP(
+      'ffmpeg',
+      [
+        '-y',
+        '-i',
+        inPath,
+        '-c:v',
+        'libx264',
+        '-crf',
+        '26',
+        '-preset',
+        'veryfast',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '128k',
+        '-movflags',
+        '+faststart',
+        outPath,
+      ],
+      { timeout: 120_000, maxBuffer: 64 * 1024 * 1024 },
+    );
     const out = await readFile(outPath);
     return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
   } finally {
@@ -56,14 +68,9 @@ async function transcodeForStreaming(src: ArrayBuffer): Promise<ArrayBuffer> {
   }
 }
 
-import {
-  SEEDANCE_MODEL,
-  downloadVideo,
-  pollVideo,
-  submitVideo,
-} from '../../apps/web/lib/ai/openrouter-video.js';
-import { createServiceClient } from '../../apps/web/lib/supabase/server.js';
+import { downloadVideo, pollVideo, submitVideo } from '../../apps/web/lib/ai/openrouter-video.js';
 import { AI_VIDEO_ASPECT, AI_VIDEO_BUCKET } from '../../apps/web/lib/poi/ai-tour-video.js';
+import { createServiceClient } from '../../apps/web/lib/supabase/server.js';
 
 const PHOTO_BUCKET = 'listing-photos';
 const POLL_DB_MS = 10_000; // how often we scan for work
@@ -91,7 +98,11 @@ function ageMs(row: { updated_at: string }): number {
 }
 
 /** An error on an in-flight paid job that is still worth retrying. */
-function retryLater(row: { status: string; polling_url: string | null; updated_at: string }): boolean {
+function retryLater(row: {
+  status: string;
+  polling_url: string | null;
+  updated_at: string;
+}): boolean {
   return row.status === 'processing' && !!row.polling_url && ageMs(row) < PROCESSING_GIVE_UP_MS;
 }
 
@@ -122,7 +133,12 @@ function log(...args: unknown[]) {
 async function claim(id: string): Promise<boolean> {
   const { data } = (await sb
     .from('ai_tour_videos')
-    .update({ status: 'submitting', provider_job_id: null, polling_url: null, updated_at: new Date().toISOString() })
+    .update({
+      status: 'submitting',
+      provider_job_id: null,
+      polling_url: null,
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', id)
     .eq('status', 'pending')
     .select('id')) as { data: Array<{ id: string }> | null };
@@ -135,7 +151,11 @@ async function fail(id: string, err: unknown): Promise<void> {
   log('fail', id, message.slice(0, 300));
   await sb
     .from('ai_tour_videos')
-    .update({ status: 'failed', error: message.slice(0, 500), updated_at: new Date().toISOString() })
+    .update({
+      status: 'failed',
+      error: message.slice(0, 500),
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', id);
 }
 
@@ -179,10 +199,10 @@ async function submitClip(row: Row): Promise<void> {
   if (missing.length > 0) throw new Error(`source photo(s) no longer exist: ${missing.join(', ')}`);
 
   // Photos are publicly readable in Supabase Storage — pass URLs directly.
-  const publicBase = sb.storage.from(PHOTO_BUCKET).getPublicUrl('__probe__').data.publicUrl.replace(
-    '/__probe__',
-    '',
-  );
+  const publicBase = sb.storage
+    .from(PHOTO_BUCKET)
+    .getPublicUrl('__probe__')
+    .data.publicUrl.replace('/__probe__', '');
   const frameUrls: string[] = [];
   for (const id of row.input_photo_ids ?? []) {
     const photo = photoMap.get(id)!;
@@ -207,7 +227,15 @@ async function submitClip(row: Row): Promise<void> {
     .eq('id', row.id);
   if (saveErr) {
     // The generation is paid for; this line is the only record of where it is.
-    log('SUBMITTED BUT NOT SAVED', row.id, 'job', job.id, 'polling_url', job.pollingUrl, saveErr.message);
+    log(
+      'SUBMITTED BUT NOT SAVED',
+      row.id,
+      'job',
+      job.id,
+      'polling_url',
+      job.pollingUrl,
+      saveErr.message,
+    );
     return;
   }
   log('submitted', row.id, 'job', job.id, `${frameUrls.length} frames`);
@@ -285,7 +313,11 @@ async function tick(): Promise<void> {
       }
     } catch (err) {
       if (retryLater(row)) {
-        log('retry next tick', row.id, (err instanceof Error ? err.message : String(err)).slice(0, 300));
+        log(
+          'retry next tick',
+          row.id,
+          (err instanceof Error ? err.message : String(err)).slice(0, 300),
+        );
         continue;
       }
       await fail(row.id, err);
@@ -421,7 +453,12 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
         // leaving the row pending forever (owner 2026-08-16).
         const { data: claimed } = (await sb
           .from(scope.clipTable)
-          .update({ status: 'processing', provider_job_id: null, polling_url: null, updated_at: new Date().toISOString() })
+          .update({
+            status: 'processing',
+            provider_job_id: null,
+            polling_url: null,
+            updated_at: new Date().toISOString(),
+          })
           .eq('id', row.id)
           .eq('status', 'pending')
           .select('id')) as { data: Array<{ id: string }> | null };
@@ -441,10 +478,10 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
         };
         if (!photo) throw new Error(`photo ${photoId} not found`);
 
-        const publicBase = sb.storage.from(PHOTO_BUCKET).getPublicUrl('__probe__').data.publicUrl.replace(
-          '/__probe__',
-          '',
-        );
+        const publicBase = sb.storage
+          .from(PHOTO_BUCKET)
+          .getPublicUrl('__probe__')
+          .data.publicUrl.replace('/__probe__', '');
 
         // A birdview hero carries a second REAL photo (the aerial); the pair's
         // role says which end of the clip it anchors. The provider rejects a
@@ -494,7 +531,16 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
           .eq('id', row.id);
         if (saveErr) {
           // The generation is paid for; this line is the only record of where it is.
-          log(scope.label, 'SUBMITTED BUT NOT SAVED', row.id, 'job', job.id, 'polling_url', job.pollingUrl, saveErr.message);
+          log(
+            scope.label,
+            'SUBMITTED BUT NOT SAVED',
+            row.id,
+            'job',
+            job.id,
+            'polling_url',
+            job.pollingUrl,
+            saveErr.message,
+          );
           done += 1;
           continue;
         }
@@ -505,7 +551,11 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
           if (ageMs(row) > STALE_PROCESSING_MS) {
             await sb
               .from(scope.clipTable)
-              .update({ status: 'failed', error: SUBMIT_OUTCOME_UNKNOWN, updated_at: new Date().toISOString() })
+              .update({
+                status: 'failed',
+                error: SUBMIT_OUTCOME_UNKNOWN,
+                updated_at: new Date().toISOString(),
+              })
               .eq('id', row.id);
             log(scope.label, 'stale with no polling_url -> failed', row.id);
           }
@@ -516,7 +566,11 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
         if (state.status === 'failed') {
           await sb
             .from(scope.clipTable)
-            .update({ status: 'failed', error: state.error.slice(0, 500), updated_at: new Date().toISOString() })
+            .update({
+              status: 'failed',
+              error: state.error.slice(0, 500),
+              updated_at: new Date().toISOString(),
+            })
             .eq('id', row.id);
           log(scope.label, 'failed', row.id, state.error.slice(0, 200));
           continue;
@@ -527,7 +581,8 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
         const { error: upErr } = await sb.storage
           .from(AI_VIDEO_BUCKET)
           .upload(storagePath, transcode, { contentType: 'video/mp4', upsert: true });
-        if (upErr) throw new Error(`storage upload failed: ${(upErr as { message: string }).message}`);
+        if (upErr)
+          throw new Error(`storage upload failed: ${(upErr as { message: string }).message}`);
         await sb
           .from(scope.clipTable)
           .update({
@@ -547,7 +602,11 @@ async function processClipQueue(scope: ClipScope, budget: number): Promise<numbe
       if (retryLater(row)) continue;
       await sb
         .from(scope.clipTable)
-        .update({ status: 'failed', error: message.slice(0, 500), updated_at: new Date().toISOString() })
+        .update({
+          status: 'failed',
+          error: message.slice(0, 500),
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', row.id);
     }
   }

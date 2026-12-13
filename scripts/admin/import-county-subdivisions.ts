@@ -42,6 +42,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
+import { type CountyLayer, LAYERS } from '../../apps/web/lib/communities/county-plats.js';
 import {
   cleanName,
   isPodOf,
@@ -58,9 +59,7 @@ import {
   pointInBbox,
   pointInPolygon,
 } from '../../apps/web/lib/geo/point-in-polygon.js';
-import { type CountyLayer, LAYERS } from '../../apps/web/lib/communities/county-plats.js';
 import { slugify } from '../../apps/web/lib/utils/slug.js';
-
 
 const APPLY = process.argv.includes('--apply');
 const countyArg = process.argv[process.argv.indexOf('--county') + 1];

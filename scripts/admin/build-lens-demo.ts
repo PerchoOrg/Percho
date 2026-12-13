@@ -105,9 +105,7 @@ async function main() {
   // One entry per county: the cost sheet exactly as the phone renders it.
   const details = areas.map((area) => {
     const lines = costBreakdown(area) ?? [];
-    const estimatedLines = lines
-      .filter((l) => l.estimated)
-      .map((l) => l.label.toLowerCase());
+    const estimatedLines = lines.filter((l) => l.estimated).map((l) => l.label.toLowerCase());
     const asOf = area.metrics
       .filter((m) => !m.estimated)
       .map((m) => m.asOf)
@@ -138,10 +136,7 @@ async function main() {
     // grouping now lives in @percho/shared rather than in each page.
     sources: [...sourceSummary(areas), insuranceSourceLine(areas.length)],
   };
-  const path = new URL(
-    '../../apps/web/public/demos/search-lenses/data.js',
-    import.meta.url,
-  );
+  const path = new URL('../../apps/web/public/demos/search-lenses/data.js', import.meta.url);
   writeFileSync(path, `window.__LENSES__=${JSON.stringify(out)};\n`);
 
   const bytes = Buffer.byteLength(JSON.stringify(out));

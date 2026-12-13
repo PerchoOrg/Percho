@@ -221,6 +221,8 @@ function parseArgs(): {
   /** No Seedance clip is bought (phase897). */
   noSeedance: boolean;
   fresh: boolean;
+  /** The cut stays off air (a city's always does). */
+  offAir: boolean;
   agentFilm?: string;
 } {
   const argv = process.argv.slice(2);
@@ -481,16 +483,16 @@ async function main() {
         result = city ? await runCityProfile(sb, run) : { skipped: 'community film' };
         break;
       case 'script':
-      {
-        const draft = flagValue(process.argv.slice(2), 'draft');
-        result = city
-          ? await runCityScript(
-              sb,
-              run,
-              draft ? { draft: JSON.parse(readFileSync(draft, 'utf8')) as unknown } : {},
-            )
-          : { skipped: 'community film' };
-      }
+        {
+          const draft = flagValue(process.argv.slice(2), 'draft');
+          result = city
+            ? await runCityScript(
+                sb,
+                run,
+                draft ? { draft: JSON.parse(readFileSync(draft, 'utf8')) as unknown } : {},
+              )
+            : { skipped: 'community film' };
+        }
         break;
       case 'cards':
         result = city ? await runCityCards(sb, run) : { skipped: 'community film' };
@@ -599,9 +601,10 @@ async function main() {
           undefined,
           offAir,
         );
-        if (!('error' in result)) {
-          const [filmId] = (result as { assemblyIds?: string[] }).assemblyIds ?? [];
-          if (filmId) result = { ...result, film: await waitForFilm(sb, filmId, scope) };
+        if (result && typeof result === 'object' && !('error' in result)) {
+          const assembled = result as { assemblyIds?: string[] };
+          const [filmId] = assembled.assemblyIds ?? [];
+          if (filmId) result = { ...assembled, film: await waitForFilm(sb, filmId, scope) };
         }
         break;
     }

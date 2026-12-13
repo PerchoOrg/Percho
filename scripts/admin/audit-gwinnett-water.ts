@@ -120,7 +120,8 @@
 
 import { contentStreams, textItems } from '../../apps/web/lib/areas/millage-pdf.js';
 
-const PDF = 'https://www.gwinnettcounty.com/documents/d/gwinnett-county/dwr-rates-fee-schedule-2026';
+const PDF =
+  'https://www.gwinnettcounty.com/documents/d/gwinnett-county/dwr-rates-fee-schedule-2026';
 
 /** Column centres of the three-tier table, from the headers above it. */
 const COLUMNS = [
@@ -151,9 +152,7 @@ async function main() {
 
   // The three-tier header is the anchor. If it moves, the schedule was
   // redesigned and every column centre below is meaningless.
-  const anchors = ['Tier 1', 'Tier 2', 'Tier 3'].map((t) =>
-    items.find((i) => i.text.trim() === t),
-  );
+  const anchors = ['Tier 1', 'Tier 2', 'Tier 3'].map((t) => items.find((i) => i.text.trim() === t));
   if (anchors.some((a) => a === undefined)) {
     console.error('The Tier 1/2/3 header is gone — the schedule changed shape. Stop and re-map.');
     process.exit(1);

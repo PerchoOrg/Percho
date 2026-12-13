@@ -50,7 +50,13 @@ const env = Object.fromEntries(
     .filter((l) => l.includes('=') && !l.trim().startsWith('#'))
     .map((l) => {
       const i = l.indexOf('=');
-      return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, '')];
+      return [
+        l.slice(0, i).trim(),
+        l
+          .slice(i + 1)
+          .trim()
+          .replace(/^["']|["']$/g, ''),
+      ];
     }),
 );
 // The generator reads these from the environment, exactly as it does on Vercel.
@@ -61,7 +67,10 @@ async function main() {
     '../../apps/web/lib/poi/tour-orchestrator/narration.js'
   );
   // biome-ignore lint/suspicious/noExplicitAny: an admin script, not app code.
-  const sb: any = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const sb: any = createClient(
+    env.NEXT_PUBLIC_SUPABASE_URL as string,
+    env.SUPABASE_SERVICE_ROLE_KEY as string,
+  );
 
   const { data: community } = await sb
     .from('communities')

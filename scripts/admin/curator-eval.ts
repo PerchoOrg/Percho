@@ -151,8 +151,7 @@ async function main(): Promise<void> {
       );
       console.log(`  lines longer than their clip: ${plan.narration.overlong.length}`);
       console.log(
-        `  AI disclosure on every Seedance clip: ` +
-          `${plan.shots.filter((s) => s.engine === 'seedance').every((s) => s.ai_generated) ? 'OK' : 'MISSING'}`,
+        `  AI disclosure on every Seedance clip: ${plan.shots.filter((s) => s.engine === 'seedance').every((s) => s.ai_generated) ? 'OK' : 'MISSING'}`,
       );
       console.log(`  school-assignment regex hits after VO Pass: ${schoolHits.length} (target 0)`);
     }

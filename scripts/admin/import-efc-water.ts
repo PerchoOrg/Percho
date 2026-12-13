@@ -71,7 +71,8 @@ import { readXlsx } from '../../apps/web/lib/areas/xlsx.js';
 
 const APPLY = process.argv.includes('--apply');
 
-const XLSX = 'https://efc.sog.unc.edu/wp-content/uploads/sites/1172/2019/11/GA-rate-tables-2022.xlsx';
+const XLSX =
+  'https://efc.sog.unc.edu/wp-content/uploads/sites/1172/2019/11/GA-rate-tables-2022.xlsx';
 const SOURCE =
   'UNC Environmental Finance Center / GEFA Georgia water and wastewater rate survey, January 2022 — residential bill at 4,000 gallons, inside-county';
 const AS_OF = '2022-01-01';
@@ -185,7 +186,9 @@ export function billsByCounty(rows: readonly string[][], counties: readonly stri
             (r[COL.label] ?? '').trim().toLowerCase() === label.toLowerCase(),
         );
         const at = (type: string) => {
-          const v = Number(hits.find((r) => (r[COL.serviceType] ?? '').trim() === type)?.[COL.at4000]);
+          const v = Number(
+            hits.find((r) => (r[COL.serviceType] ?? '').trim() === type)?.[COL.at4000],
+          );
           return Number.isFinite(v) && v > 0 ? v : undefined;
         };
         const servicePop = Number(hits[0]?.[COL.servicePop]);
@@ -216,7 +219,10 @@ export function billsByCounty(rows: readonly string[][], counties: readonly stri
         bill = {
           county,
           water: Number(water.toFixed(2)),
-          sewer: blend('sewer') === undefined ? undefined : Number((blend('sewer') as number).toFixed(2)),
+          sewer:
+            blend('sewer') === undefined
+              ? undefined
+              : Number((blend('sewer') as number).toFixed(2)),
           providers: systems.filter((x) => x.water !== undefined).map((x) => x.label),
           servesShare: city.servesShare,
         };
@@ -257,17 +263,24 @@ async function main() {
     );
   }
 
-  const bills = billsByCounty(residential.rows.slice(2), shapes.counties.map((c) => c.name));
+  const bills = billsByCounty(
+    residential.rows.slice(2),
+    shapes.counties.map((c) => c.name),
+  );
   const byName = new Map(shapes.counties.map((c) => [c.name, c.key]));
 
-  console.log(`\n${'county'.padEnd(12)}${'water'.padStart(8)}${'sewer'.padStart(8)}${'total'.padStart(8)}  provider`);
+  console.log(
+    `\n${'county'.padEnd(12)}${'water'.padStart(8)}${'sewer'.padStart(8)}${'total'.padStart(8)}  provider`,
+  );
   const rowsOut: Record<string, unknown>[] = [];
   const noWater: string[] = [];
   const noSewer: string[] = [];
   for (const b of bills) {
     const key = byName.get(b.county);
     if (key && KEEP.has(key)) {
-      console.log(`${b.county.padEnd(12)}${'—'.padStart(8)}${'—'.padStart(8)}${'kept'.padStart(8)}  already sourced from the county's own 2026 sheet`);
+      console.log(
+        `${b.county.padEnd(12)}${'—'.padStart(8)}${'—'.padStart(8)}${'kept'.padStart(8)}  already sourced from the county's own 2026 sheet`,
+      );
       continue;
     }
     if (b.water === undefined) {
@@ -299,20 +312,25 @@ async function main() {
         sewer_usd: b.sewer ?? null,
         has_county_sewer: b.sewer !== undefined,
         providers: b.providers,
-        ...(b.servesShare === undefined ? {} : { provider_share_of_billed_households: b.servesShare }),
+        ...(b.servesShare === undefined
+          ? {}
+          : { provider_share_of_billed_households: b.servesShare }),
         basis:
           b.servesShare !== undefined
-            ? `Water and sewer at 4,000 gallons a month from ${b.providers.length > 1 ? `${b.providers.length} systems (${b.providers.join(', ')})` : b.providers[0]}, ${b.providers.length > 1 ? `which together serve` : `which serves`} about ${Math.round(b.servesShare * 100)}% of the households in this county that have a water bill at all — there is no county-wide utility here. From the January 2022 GEFA/UNC rate survey, so it is a real published bill but not a current one.`
+            ? `Water and sewer at 4,000 gallons a month from ${b.providers.length > 1 ? `${b.providers.length} systems (${b.providers.join(', ')})` : b.providers[0]}, ${b.providers.length > 1 ? 'which together serve' : 'which serves'} about ${Math.round(b.servesShare * 100)}% of the households in this county that have a water bill at all — there is no county-wide utility here. From the January 2022 GEFA/UNC rate survey, so it is a real published bill but not a current one.`
             : b.sewer === undefined
-            ? 'Water only, at 4,000 gallons a month. This county has no county sewer utility in the survey, which matches its low share of homes on public supply — households here are largely on septic, so there is no sewer half to add rather than a sewer charge of zero.'
-            : 'Water and sewer at 4,000 gallons a month, the volume the survey and DeKalb’s own published example both price. From the January 2022 GEFA/UNC rate survey, so it is a real published bill but not a current one — bills rise roughly 6% a year, which is why it stays flagged.',
+              ? 'Water only, at 4,000 gallons a month. This county has no county sewer utility in the survey, which matches its low share of homes on public supply — households here are largely on septic, so there is no sewer half to add rather than a sewer charge of zero.'
+              : 'Water and sewer at 4,000 gallons a month, the volume the survey and DeKalb’s own published example both price. From the January 2022 GEFA/UNC rate survey, so it is a real published bill but not a current one — bills rise roughly 6% a year, which is why it stays flagged.',
       },
     });
   }
 
   if (noWater.length > 0) console.log(`\nNo water row, left as they were: ${noWater.join(', ')}`);
-  if (noSewer.length > 0) console.log(`Water only (no county sewer utility): ${noSewer.join(', ')}`);
-  console.log(`\n${rowsOut.length} counties would be written; ${KEEP.size} kept as already sourced.`);
+  if (noSewer.length > 0)
+    console.log(`Water only (no county sewer utility): ${noSewer.join(', ')}`);
+  console.log(
+    `\n${rowsOut.length} counties would be written; ${KEEP.size} kept as already sourced.`,
+  );
 
   if (!APPLY) {
     console.log('\nDRY RUN. Re-run with --apply to write.');

@@ -25,10 +25,34 @@ import { readFileSync, writeFileSync } from 'node:fs';
  * name — every county in the source file is available.
  */
 const METRO_COUNTIES = [
-  'Barrow', 'Bartow', 'Carroll', 'Cherokee', 'Clayton', 'Cobb', 'Coweta',
-  'Dawson', 'DeKalb', 'Douglas', 'Fayette', 'Forsyth', 'Fulton', 'Gwinnett',
-  'Hall', 'Haralson', 'Heard', 'Henry', 'Jackson', 'Lamar', 'Meriwether',
-  'Morgan', 'Newton', 'Paulding', 'Pickens', 'Pike', 'Rockdale', 'Spalding',
+  'Barrow',
+  'Bartow',
+  'Carroll',
+  'Cherokee',
+  'Clayton',
+  'Cobb',
+  'Coweta',
+  'Dawson',
+  'DeKalb',
+  'Douglas',
+  'Fayette',
+  'Forsyth',
+  'Fulton',
+  'Gwinnett',
+  'Hall',
+  'Haralson',
+  'Heard',
+  'Henry',
+  'Jackson',
+  'Lamar',
+  'Meriwether',
+  'Morgan',
+  'Newton',
+  'Paulding',
+  'Pickens',
+  'Pike',
+  'Rockdale',
+  'Spalding',
   'Walton',
 ];
 
@@ -96,7 +120,10 @@ function simplify(ring: Ring, tolerance: number): Ring {
 
 function simplifyGeometry(geom: Geometry): Geometry {
   if (geom.type === 'Polygon') {
-    return { type: 'Polygon', coordinates: geom.coordinates.map((r) => simplify(r, TOLERANCE_DEG)) };
+    return {
+      type: 'Polygon',
+      coordinates: geom.coordinates.map((r) => simplify(r, TOLERANCE_DEG)),
+    };
   }
   return {
     type: 'MultiPolygon',
@@ -127,10 +154,7 @@ function centreOf(geom: Geometry): [number, number] {
       if (y > maxY) maxY = y;
     }
   }
-  return [
-    Number(((minX + maxX) / 2).toFixed(4)),
-    Number(((minY + maxY) / 2).toFixed(4)),
-  ];
+  return [Number(((minX + maxX) / 2).toFixed(4)), Number(((minY + maxY) / 2).toFixed(4))];
 }
 
 const source = JSON.parse(

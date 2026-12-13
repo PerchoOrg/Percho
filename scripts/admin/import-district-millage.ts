@@ -63,7 +63,9 @@ async function main() {
   }
 
   const rowsOut: Record<string, unknown>[] = [];
-  console.log(`\n${'county'.padEnd(12)}${'floor'.padStart(8)}${'ceiling'.padStart(9)}  levies omitted`);
+  console.log(
+    `\n${'county'.padEnd(12)}${'floor'.padStart(8)}${'ceiling'.padStart(9)}  levies omitted`,
+  );
   for (const county of shapes.counties) {
     const all = parsed.filter((r) => r.county === county.name.toUpperCase());
     const extras = all.filter(
@@ -98,8 +100,16 @@ async function main() {
       },
     };
     rowsOut.push(
-      { ...shared, metric: 'district_millage_omitted_min_pct', value: Number(o.lowPoints.toFixed(4)) },
-      { ...shared, metric: 'district_millage_omitted_max_pct', value: Number(o.highPoints.toFixed(4)) },
+      {
+        ...shared,
+        metric: 'district_millage_omitted_min_pct',
+        value: Number(o.lowPoints.toFixed(4)),
+      },
+      {
+        ...shared,
+        metric: 'district_millage_omitted_max_pct',
+        value: Number(o.highPoints.toFixed(4)),
+      },
     );
   }
 

@@ -440,6 +440,11 @@ If a task requires any of the following, **stop and ask the owner first**:
 
 A task is done when **all** of the following are true:
 
+- [ ] `pnpm check` passes at the repo root — typecheck, lint, tests (both apps,
+      the shared package and `scripts/`) and the unreachable-file scan. Run it
+      before every merge to `main`: nothing else stops a red merge (main was
+      red on all three for a week before phase1023). After touching
+      `scripts/render-worker` or `scripts/ken-burns`: `pnpm test:py` too.
 - [ ] Code compiles: `pnpm typecheck` passes with zero errors.
 - [ ] Lint clean: `pnpm lint` passes with zero errors.
 - [ ] Tests added for new logic in `lib/` and API routes. Run: `pnpm test`.

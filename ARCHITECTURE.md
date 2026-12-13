@@ -177,7 +177,7 @@ job.
 | `admin/` | Operator utilities, run by hand against production: listing imports (Bridge, Redfin), area-metric importers (millage, water, electric, schools), community merges and purges, curator eval, demo assets. Allowed to use the service-role key (CLAUDE.md §3). `build-fmls-stats.ts` (daily, `com.percho.fmls-stats.plist`) builds the file `/admin/fmls` reads; `build-film-targets.ts` (by hand — a phase's list is a decision) marks the film targets from that run's cached sales. |
 | `nextdoor-seed/` | The one-shot July scrape that seeded the community layer. Its own README records that Nextdoor's terms forbid it — see `docs/references/content-provenance.md` before reusing anything here. |
 | `icon-fonts/` | Rebuilds the mobile app's subset icon fonts from `brand/icons/`. |
-| `maintenance/` | One-off backfills and requeues run by hand against production. |
+| `maintenance/` | One-off backfills and requeues run by hand against production. `unreachable-files.py` is the exception: CI and `pnpm check` run it, and it fails when a source file is no longer imported by anything that runs. |
 | `spikes/` | Experiments. Nothing in the product depends on them; treat as disposable. |
 
 ---
@@ -229,5 +229,8 @@ Loose file: `ios-release.md`, the App Store submission runbook.
 - **Row types are projected, never hand-written** — `Row<'listings'>` from
   `lib/supabase/rows.ts`, or `Pick<Row<'listings'>, …>` when a query selects a
   subset.
-- **CI is the gate.** `pnpm typecheck`, `pnpm lint` and `pnpm test` at the repo
-  root must all pass; they fan out across both apps and the shared package.
+- **CI is the gate.** `pnpm check` at the repo root must pass: typecheck, lint
+  and tests fan out across both apps and the shared package, and the web app's
+  typecheck and lint also cover `scripts/` (`apps/web/tsconfig.scripts.json`,
+  `scripts/biome.json`). CI also runs the render worker's Python tests
+  (`pnpm test:py` locally).

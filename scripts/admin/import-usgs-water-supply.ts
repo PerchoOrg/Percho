@@ -161,7 +161,9 @@ async function main() {
   }
 
   found.sort((a, b) => a.share - b.share);
-  console.log(`\n${'county'.padEnd(12)}${'people'.padStart(9)}${'public'.padStart(9)}${'well'.padStart(8)}${'public'.padStart(9)}`);
+  console.log(
+    `\n${'county'.padEnd(12)}${'people'.padStart(9)}${'public'.padStart(9)}${'well'.padStart(8)}${'public'.padStart(9)}`,
+  );
   for (const r of found) {
     const flag = r.share < MOSTLY_PUBLIC ? '  ←' : '';
     console.log(

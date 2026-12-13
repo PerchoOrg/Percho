@@ -46,12 +46,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import {
-  type Bucket,
-  classify,
-  millsToPoints as pct,
-  omissionFor,
-} from '../../apps/web/lib/areas/district-millage.js';
+import { type Bucket, classify, omissionFor } from '../../apps/web/lib/areas/district-millage.js';
 import {
   type DistrictRate,
   contentStreams,
@@ -134,7 +129,9 @@ function main() {
 
     // The floor, the ceiling and who pays what — all of it in
     // `lib/areas/district-millage.ts`, where it is tested.
-    const omission = omissionFor(extras.map((e) => ({ district: e.district, mills: e.mo + e.bond })));
+    const omission = omissionFor(
+      extras.map((e) => ({ district: e.district, mills: e.mo + e.bond })),
+    );
     const lowPoints = omission.lowPoints;
     const highPoints = omission.highPoints;
     if (highPoints > 0) countiesUnderstated++;
@@ -166,7 +163,7 @@ function main() {
       const ssdMatches = all.some(
         (r) =>
           r.district.startsWith('COUNTY SSD') &&
-          ambiguous.some((a) => Math.abs(a.mo + a.bond - (r.mo + r.bond)) < 0.001),
+          ambiguous.some((a) => Math.abs(a.mills - (r.mo + r.bond)) < 0.001),
       );
       console.log(
         ssdMatches
@@ -177,12 +174,7 @@ function main() {
   }
 
   console.log(
-    `\n${countiesUnderstated} of ${METRO_COUNTIES.length} counties UNDERSTATE the published figure.\n` +
-      `${countiesAffected} levy something extra, but in ${countiesAffected - countiesUnderstated} of those\n` +
-      'every extra row is a levy for one named city — the published figure is the\n' +
-      'unincorporated one, so a city levy is not part of it in either direction.\n' +
-      'Carroll is the whole of that difference, and "19 of 29 understate" — which\n' +
-      'this script used to print and I repeated for thirty phases — was one too many.',
+    `\n${countiesUnderstated} of ${METRO_COUNTIES.length} counties UNDERSTATE the published figure.\n${countiesAffected} levy something extra, but in ${countiesAffected - countiesUnderstated} of those\nevery extra row is a levy for one named city — the published figure is the\nunincorporated one, so a city levy is not part of it in either direction.\nCarroll is the whole of that difference, and "19 of 29 understate" — which\nthis script used to print and I repeated for thirty phases — was one too many.`,
   );
   console.log(
     `Worst case: ${worst.county}, up to ${worst.points.toFixed(3)} percentage points of market value.`,

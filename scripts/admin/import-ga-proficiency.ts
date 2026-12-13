@@ -244,8 +244,7 @@ async function main() {
   const asOf = schoolYearAsOf(urls);
   if (asOf === undefined) {
     console.error(
-      `No school year in the file names: ${urls.join(', ')}\n` +
-        'Refusing to write rather than stamping a vintage nobody verified.',
+      `No school year in the file names: ${urls.join(', ')}\nRefusing to write rather than stamping a vintage nobody verified.`,
     );
     process.exit(1);
   }

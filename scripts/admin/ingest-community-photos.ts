@@ -201,8 +201,7 @@ async function main() {
   }
 
   console.log(
-    `\n${queuedPhotoIds.length} photo(s) queued for enhancement. The render-worker picks them up; ` +
-      'run the tour pipeline\'s "tag" step afterwards to annotate them.',
+    `\n${queuedPhotoIds.length} photo(s) queued for enhancement. The render-worker picks them up; run the tour pipeline\'s "tag" step afterwards to annotate them.`,
   );
 }
 

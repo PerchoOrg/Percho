@@ -138,8 +138,7 @@ function assertStillPublished(pdf: Buffer, r: WaterRates): void {
   const missing = published(r).filter((amount) => !text.includes(amount));
   if (missing.length > 0) {
     throw new Error(
-      `the sheet no longer prints ${missing.join(', ')} — DeKalb has repriced, or the reader broke. ` +
-        'Re-read the sheet and update RATES deliberately.',
+      `the sheet no longer prints ${missing.join(', ')} — DeKalb has repriced, or the reader broke. Re-read the sheet and update RATES deliberately.`,
     );
   }
 }
@@ -182,8 +181,8 @@ async function main() {
   if (Math.abs(total - PUBLISHED_TOTAL) > TOLERANCE) {
     console.error(
       `\nREFUSING TO WRITE. The parsed rates do not reproduce the county's own\n` +
-        `published figure, so either it repriced or a column was misread. Fix the\n` +
-        `reader or update PUBLISHED_TOTAL deliberately — do not widen TOLERANCE.`,
+        'published figure, so either it repriced or a column was misread. Fix the\n' +
+        'reader or update PUBLISHED_TOTAL deliberately — do not widen TOLERANCE.',
     );
     process.exit(1);
   }

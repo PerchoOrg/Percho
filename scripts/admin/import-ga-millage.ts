@@ -119,7 +119,7 @@ import {
   textItems,
   totalMills,
 } from '../../apps/web/lib/areas/millage-pdf.js';
-import type { LevyMills } from '../../apps/web/lib/areas/millage-pdf.js';
+import type { DistrictRate, LevyMills } from '../../apps/web/lib/areas/millage-pdf.js';
 
 const APPLY = process.argv.includes('--apply');
 
@@ -198,11 +198,7 @@ async function main() {
   // 1,618 rows; anything under a few hundred means the file changed shape.
   if (parsed.length < MIN_PARSED_ROWS) {
     console.error(
-      `\nOnly ${parsed.length} rows parsed — expected at least ${MIN_PARSED_ROWS}.\n` +
-        'This edition is almost certainly one of the unreadable ones: its text\n' +
-        'draws as subset-font glyph indices with no mapping back to letters.\n' +
-        'See this script’s header for how to tell, and for the file-size tell.\n' +
-        'Nothing written.',
+      `\nOnly ${parsed.length} rows parsed — expected at least ${MIN_PARSED_ROWS}.\nThis edition is almost certainly one of the unreadable ones: its text\ndraws as subset-font glyph indices with no mapping back to letters.\nSee this script’s header for how to tell, and for the file-size tell.\nNothing written.`,
     );
     process.exit(1);
   }

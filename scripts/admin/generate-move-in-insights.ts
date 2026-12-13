@@ -84,7 +84,10 @@ type Listing = any;
 
 async function main() {
   // biome-ignore lint/suspicious/noExplicitAny: an admin script, not app code.
-  const sb: any = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const sb: any = createClient(
+    env.NEXT_PUBLIC_SUPABASE_URL as string,
+    env.SUPABASE_SERVICE_ROLE_KEY as string,
+  );
   const { buildInsightsPrompt } = await import('../../apps/web/lib/insights/prompt.js');
   const { parseInsightBatch } = await import('../../apps/web/lib/insights/parse.js');
   const { runCodex, DEFAULT_CODEX_MODEL, DEFAULT_CODEX_REASONING } = await import(

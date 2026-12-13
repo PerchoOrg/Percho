@@ -59,12 +59,21 @@ const env = Object.fromEntries(
     .filter((l) => l.includes('=') && !l.trim().startsWith('#'))
     .map((l) => {
       const i = l.indexOf('=');
-      return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, '')];
+      return [
+        l.slice(0, i).trim(),
+        l
+          .slice(i + 1)
+          .trim()
+          .replace(/^["']|["']$/g, ''),
+      ];
     }),
 );
 
 // biome-ignore lint/suspicious/noExplicitAny: an admin script, not app code.
-const sb: any = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const sb: any = createClient(
+  env.NEXT_PUBLIC_SUPABASE_URL as string,
+  env.SUPABASE_SERVICE_ROLE_KEY as string,
+);
 
 async function main() {
   const { data: community } = await sb
@@ -74,8 +83,8 @@ async function main() {
     .maybeSingle();
   if (!community) {
     console.error(`no community ${communityId}`);
-      process.exit(1);
-    }
+    process.exit(1);
+  }
   // The same yardstick the crawl uses: the community page's own path.
   const sitePrefix = community.website ? new URL(community.website).pathname : '/';
   console.log(`${community.name} — site ${community.website ?? '(none)'} — prefix ${sitePrefix}\n`);
@@ -84,7 +93,7 @@ async function main() {
     .from('community_pois')
     .select('poi_id')
     .eq('community_id', communityId);
-  const poiIds: string[] = [...new Set((links ?? []).map((l: { poi_id: string }) => l.poi_id))];
+  const poiIds = [...new Set<string>((links ?? []).map((l: { poi_id: string }) => l.poi_id))];
 
   interface Photo {
     id: string;
@@ -104,7 +113,10 @@ async function main() {
 
   const { data: pois } = await sb.from('pois').select('id, display_name').in('id', poiIds);
   const nameOf = new Map(
-    ((pois ?? []) as Array<{ id: string; display_name: string }>).map((p) => [p.id, p.display_name]),
+    ((pois ?? []) as Array<{ id: string; display_name: string }>).map((p) => [
+      p.id,
+      p.display_name,
+    ]),
   );
 
   // Only photos that came from the website ingest. A Places photo has no
@@ -121,9 +133,13 @@ async function main() {
     const k = p.attribution?.source_page ?? '?';
     byPage.set(k, [...(byPage.get(k) ?? []), p]);
   }
-  console.log(`${photos.length} photos, ${doomed.length} from pages the crawl would no longer follow\n`);
+  console.log(
+    `${photos.length} photos, ${doomed.length} from pages the crawl would no longer follow\n`,
+  );
   for (const [page, ps] of [...byPage].sort((a, b) => b[1].length - a[1].length)) {
-    console.log(`  ${String(ps.length).padStart(3)}  ${classifyPageLink(page, sitePrefix)}  ${page}`);
+    console.log(
+      `  ${String(ps.length).padStart(3)}  ${classifyPageLink(page, sitePrefix)}  ${page}`,
+    );
   }
 
   // A POI is removed only when EVERY photo it has is going. One that also holds
@@ -139,7 +155,7 @@ async function main() {
     console.log(`  ${String(n).padStart(3)} photos  ${nameOf.get(id)}`);
   }
 
-    const { data: srcRows } = await sb
+  const { data: srcRows } = await sb
     .from('community_photo_sources')
     .select('url, enabled')
     .eq('community_id', communityId)
@@ -176,7 +192,10 @@ async function main() {
 
   const ids = [...doomedIds];
   for (let i = 0; i < ids.length; i += 100) {
-    const { error } = await sb.from('poi_photos').delete().in('id', ids.slice(i, i + 100));
+    const { error } = await sb
+      .from('poi_photos')
+      .delete()
+      .in('id', ids.slice(i, i + 100));
     if (error) throw new Error(`photo delete failed: ${error.message}`);
   }
   console.log(`deleted ${ids.length} poi_photos row(s)`);
@@ -220,7 +239,10 @@ async function main() {
   }
 
   for (let i = 0; i < toDrop.length; i += 100) {
-    await sb.from('community_photo_sources').delete().in('id', toDrop.slice(i, i + 100));
+    await sb
+      .from('community_photo_sources')
+      .delete()
+      .in('id', toDrop.slice(i, i + 100));
   }
   for (let i = 0; i < toUntick.length; i += 100) {
     await sb
@@ -229,7 +251,6 @@ async function main() {
       .in('id', toUntick.slice(i, i + 100));
   }
   console.log(`sources: dropped ${toDrop.length}, unticked ${toUntick.length}`);
-
 }
 
 main().catch((err) => {

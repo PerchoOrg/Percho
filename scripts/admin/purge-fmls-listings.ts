@@ -60,7 +60,7 @@ if (!url || !key) {
 }
 const sb = createClient(url, key, { auth: { persistSession: false } });
 
-function chunk<T>(arr: T[], n: number): T[][] {
+function chunk<T>(arr: readonly T[], n: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
   return out;
@@ -77,14 +77,18 @@ async function selectIn<T>(table: string, cols: string, fk: string, ids: string[
 }
 
 function uids(rows: Record<string, unknown>[], cols: string[]): string[] {
-  return rows.flatMap((r) => cols.map((c) => r[c]).filter((u): u is string => typeof u === 'string'));
+  return rows.flatMap((r) =>
+    cols.map((c) => r[c]).filter((u): u is string => typeof u === 'string'),
+  );
 }
 
 /** Every object under `listing-photos/<prefix>/`, recursing into folders. */
 async function listPrefix(prefix: string): Promise<string[]> {
   const out: string[] = [];
   for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await sb.storage.from('listing-photos').list(prefix, { limit: 1000, offset });
+    const { data, error } = await sb.storage
+      .from('listing-photos')
+      .list(prefix, { limit: 1000, offset });
     if (error) throw new Error(`storage list ${prefix}: ${error.message}`);
     for (const o of data ?? []) {
       // Folders come back with a null id.
@@ -104,18 +108,35 @@ async function main() {
   const ids = (doomed ?? []).map((l) => l.id as string);
 
   console.log(`${ALL ? 'all' : 'fmls'} listings: ${ids.length}`);
-  for (const l of doomed ?? []) console.log(`  ${l.id}  ${l.source ?? 'agent'}  ${l.city} (${l.status})`);
+  for (const l of doomed ?? [])
+    console.log(`  ${l.id}  ${l.source ?? 'agent'}  ${l.city} (${l.status})`);
 
   type PhotoRow = { id: string; storage_path: string; enhanced_path: string | null };
-  const photos = await selectIn<PhotoRow>('listing_photos', 'id, storage_path, enhanced_path', 'listing_id', ids);
+  const photos = await selectIn<PhotoRow>(
+    'listing_photos',
+    'id, storage_path, enhanced_path',
+    'listing_id',
+    ids,
+  );
   type ClipRow = { storage_path: string | null };
   const clips = await selectIn<ClipRow>(
-    'listing_photo_clips', 'storage_path', 'listing_photo_id', photos.map((p) => p.id),
+    'listing_photo_clips',
+    'storage_path',
+    'listing_photo_id',
+    photos.map((p) => p.id),
   );
   const videos = await selectIn<Record<string, unknown>>('listing_videos', '*', 'listing_id', ids);
-  const generated = await selectIn<Record<string, unknown>>('generated_videos', 'cf_stream_uid', 'listing_id', ids);
+  const generated = await selectIn<Record<string, unknown>>(
+    'generated_videos',
+    'cf_stream_uid',
+    'listing_id',
+    ids,
+  );
   const assemblies = await selectIn<Record<string, unknown>>(
-    'listing_tour_assemblies', 'cf_stream_uid', 'listing_id', ids,
+    'listing_tour_assemblies',
+    'cf_stream_uid',
+    'listing_id',
+    ids,
   );
   const leads = await selectIn<{ id: string }>('leads', 'id', 'listing_id', ids);
   const { count: mirrorCount, error: mirrorErr } = await sb
@@ -188,7 +209,9 @@ async function main() {
   if (!ALL) countQuery = countQuery.eq('source', 'fmls');
   const { count } = await countQuery;
   const left = await listPrefix(SCRAPER_PREFIX);
-  console.log(`${ALL ? 'all' : 'fmls'} listings remaining: ${count}; ${SCRAPER_PREFIX}/ objects remaining: ${left.length}`);
+  console.log(
+    `${ALL ? 'all' : 'fmls'} listings remaining: ${count}; ${SCRAPER_PREFIX}/ objects remaining: ${left.length}`,
+  );
 }
 
 main().catch((e) => {

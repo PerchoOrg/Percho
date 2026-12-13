@@ -55,7 +55,9 @@ async function main(): Promise<void> {
 
   const listingId = process.argv[2];
   if (!listingId || listingId.startsWith('--')) {
-    throw new Error('usage: hero-model-probe.ts <listing-id> [--model X] [--resolution 720p] [--run]');
+    throw new Error(
+      'usage: hero-model-probe.ts <listing-id> [--model X] [--resolution 720p] [--run]',
+    );
   }
   const model = arg('model') ?? SEEDANCE_MODEL;
   const resolution = arg('resolution') ?? '480p';
@@ -74,7 +76,9 @@ async function main(): Promise<void> {
 
   const { data: clips, error: cErr } = await sb
     .from('listing_photo_clips')
-    .select('id, listing_photo_id, surface, prompt, duration_s, pair_photo_id, pair_role, status, created_at')
+    .select(
+      'id, listing_photo_id, surface, prompt, duration_s, pair_photo_id, pair_role, status, created_at',
+    )
     .in('listing_photo_id', [...byId.keys()])
     .eq('engine', 'seedance')
     .order('created_at', { ascending: false });
@@ -110,7 +114,11 @@ async function main(): Promise<void> {
 
   console.log('listing      ', listingId);
   console.log('hero photo   ', hero.id);
-  console.log('file sent    ', renderPhotoPath(hero), hero.enhanced_status === 'approved' ? '(enhanced)' : '(original)');
+  console.log(
+    'file sent    ',
+    renderPhotoPath(hero),
+    hero.enhanced_status === 'approved' ? '(enhanced)' : '(original)',
+  );
   console.log('pair         ', pairId ? `${pairId} (${pairRole})` : 'none');
   console.log('model        ', model);
   console.log('resolution   ', resolution);

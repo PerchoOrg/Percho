@@ -51,7 +51,10 @@ function loadEnv(): { url: string; key: string } {
     if (!existsSync(p)) continue;
     const text = readFileSync(p, 'utf8');
     const get = (name: string) =>
-      text.match(new RegExp(`^${name}=(.+)$`, 'm'))?.[1]?.trim().replace(/^"|"$/g, '');
+      text
+        .match(new RegExp(`^${name}=(.+)$`, 'm'))?.[1]
+        ?.trim()
+        .replace(/^"|"$/g, '');
     const url = get('NEXT_PUBLIC_SUPABASE_URL');
     const key = get('SUPABASE_SERVICE_ROLE_KEY');
     if (url && key) return { url, key };
@@ -102,7 +105,9 @@ async function main() {
   const doomedIds = doomed.map((l) => l.id as string);
   const kept = (allListings ?? []).filter((l) => keep.has(l.id as string));
 
-  console.log(`listings total: ${allListings?.length}  keep: ${kept.length}  delete: ${doomed.length}`);
+  console.log(
+    `listings total: ${allListings?.length}  keep: ${kept.length}  delete: ${doomed.length}`,
+  );
   for (const l of kept) console.log(`  KEEP  ${l.id}  ${l.address}, ${l.city} (${l.status})`);
   if (doomedIds.length === 0) {
     console.log('Nothing to delete.');
@@ -110,24 +115,48 @@ async function main() {
   }
 
   // ── 2. gather children that need explicit handling, and the backup ──────
-  type PhotoRow = { id: string; listing_id: string; storage_path: string; enhanced_path: string | null };
+  type PhotoRow = {
+    id: string;
+    listing_id: string;
+    storage_path: string;
+    enhanced_path: string | null;
+  };
   const photos = await selectIn<PhotoRow>(
-    'listing_photos', 'id, listing_id, storage_path, enhanced_path', 'listing_id', doomedIds,
+    'listing_photos',
+    'id, listing_id, storage_path, enhanced_path',
+    'listing_id',
+    doomedIds,
   );
   const photoIds = photos.map((p) => p.id);
 
   type ClipRow = { listing_photo_id: string; engine: string; storage_path: string | null };
   const clips: ClipRow[] = photoIds.length
-    ? await selectIn<ClipRow>('listing_photo_clips', 'listing_photo_id, engine, storage_path', 'listing_photo_id', photoIds)
+    ? await selectIn<ClipRow>(
+        'listing_photo_clips',
+        'listing_photo_id, engine, storage_path',
+        'listing_photo_id',
+        photoIds,
+      )
     : [];
 
   const legacyPhotos = await selectIn<{ listing_id: string; storage_url: string }>(
-    'photos', 'listing_id, storage_url', 'listing_id', doomedIds,
+    'photos',
+    'listing_id, storage_url',
+    'listing_id',
+    doomedIds,
   );
   const leads = await selectIn<Record<string, unknown>>('leads', '*', 'listing_id', doomedIds);
-  const videos = await selectIn<Record<string, unknown>>('listing_videos', '*', 'listing_id', doomedIds);
+  const videos = await selectIn<Record<string, unknown>>(
+    'listing_videos',
+    '*',
+    'listing_id',
+    doomedIds,
+  );
   const generated = await selectIn<Record<string, unknown>>(
-    'generated_videos', 'id, listing_id, scope, status, cf_stream_uid', 'listing_id', doomedIds,
+    'generated_videos',
+    'id, listing_id, scope, status, cf_stream_uid',
+    'listing_id',
+    doomedIds,
   );
 
   const photoPaths = [
@@ -140,7 +169,9 @@ async function main() {
   const clipPaths = clips.filter((c) => c.storage_path).map((c) => c.storage_path as string);
   const orphanCfUids = [
     ...videos.flatMap((v) =>
-      [v.cf_video_id, v.cf_video_id_landscape, v.cf_video_id_square].filter((u): u is string => typeof u === 'string'),
+      [v.cf_video_id, v.cf_video_id_landscape, v.cf_video_id_square].filter(
+        (u): u is string => typeof u === 'string',
+      ),
     ),
     ...generated.flatMap((g) => (typeof g.cf_stream_uid === 'string' ? [g.cf_stream_uid] : [])),
   ];
@@ -154,10 +185,17 @@ async function main() {
 
   const backupDir = join(homedir(), 'Percho-backups');
   mkdirSync(backupDir, { recursive: true });
-  const backupPath = join(backupDir, `delete-non-video-listings-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  const backupPath = join(
+    backupDir,
+    `delete-non-video-listings-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+  );
   writeFileSync(
     backupPath,
-    JSON.stringify({ doomed, photos, clips, legacyPhotos, leads, videos, generated, orphanCfUids }, null, 1),
+    JSON.stringify(
+      { doomed, photos, clips, legacyPhotos, leads, videos, generated, orphanCfUids },
+      null,
+      1,
+    ),
   );
   console.log(`backup written: ${backupPath}`);
 
